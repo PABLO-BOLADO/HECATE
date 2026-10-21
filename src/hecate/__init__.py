@@ -1,19 +1,26 @@
-"""HECATE · clúster doméstico de NCM distribuida.
+"""HECATE · plano de datos de la NCM distribuida (Python + PyTorch).
 
-HECATE reparte un modelo NCM (Neural Codebook Model) en fragmentos de capas y los
-ejecuta en varios equipos de la LAN en *pipeline*. El paquete expone las cinco piezas
-que se pueden usar por separado:
+HECATE es un clúster doméstico que reparte un modelo NCM (Neural Codebook Model) en
+fragmentos de capas y los ejecuta en pipeline sobre varios equipos.
 
-* :mod:`hecate.scheduler` — reparto ponderado de capas y mapa de redundancia.
-* :mod:`hecate.router` — enrutamiento por coste y failover por réplica.
-* :mod:`hecate.ncm_transformer` — fragmento transformer ejecutable.
+La arquitectura es **híbrida** y este paquete solo cubre la mitad de datos:
+
+===========================  ==========================================  ============
+Plano                        Tecnología                                  Dónde
+===========================  ==========================================  ============
+Control (red, plan, rutas)   Rust + Tokio + tonic (gRPC)                 ``crates/``
+Datos (tensores)             Python + PyTorch + gRPC                     ``src/hecate``
+Contrato entre ambos         Protobuf (``proto/hecate/mesh/v1``)         ambos
+===========================  ==========================================  ============
+
+* :mod:`hecate.ncm_transformer` — fragmentos ejecutables del transformer NCM.
 * :mod:`hecate.ncm_tokenizer` — tokenizador VQ-VAE residual.
-* :mod:`hecate.worker` — demonio de nodo (TCP).
-* :mod:`hecate.orchestrator` — coordinación del clúster.
-* :mod:`hecate.discovery` — anuncio y descubrimiento mDNS.
+* :mod:`hecate.dataplane` — servicio gRPC que el worker en Rust invoca.
+* :mod:`hecate.mesh.v1` — stubs generados del `.proto` compartido.
 
-La verificación es 100 % local (``scripts/verify.sh``): el proyecto no depende de
-GitHub Actions ni de ningún CI en la nube.
+El plano de control **no** está aquí: cualquier cosa que abra sockets de pipeline, planifique
+capas, enrute o haga failover vive en Rust. Si encuentras lógica de clúster en Python, es un
+error de diseño.
 """
 
 from __future__ import annotations
@@ -26,50 +33,16 @@ from hecate.ncm_tokenizer.tokenizer_wrapper import (
 from hecate.ncm_transformer.layer_fragment import (
     FragmentConfig,
     NcmLayerFragment,
-    decode_activations,
-    encode_activations,
-)
-from hecate.router.cost_aware_router import (
-    NodeState,
-    NoRouteAvailable,
-    Route,
-    RouteWeights,
-    RoutingFailure,
-    RoutingRequest,
-    failover,
-    score_route,
-)
-from hecate.scheduler.weighted_sharding import (
-    NodeCapacity,
-    ShardingPlan,
-    assign_layers,
-    capacity_score,
-    rebalance,
 )
 
-__version__ = "0.1.0"
-"""Versión de HECATE (sincronizada con ``pyproject.toml``)."""
+__version__ = "0.2.0"
+"""Versión del plano de datos (alineada con el workspace de Rust)."""
 
 __all__ = [
     "FragmentConfig",
     "NcmLayerFragment",
     "NcmTokenizer",
-    "NoRouteAvailable",
-    "NodeCapacity",
-    "NodeState",
-    "Route",
-    "RouteWeights",
-    "RoutingFailure",
-    "RoutingRequest",
-    "ShardingPlan",
     "TokenizerConfig",
     "VectorQuantizer",
     "__version__",
-    "assign_layers",
-    "capacity_score",
-    "decode_activations",
-    "encode_activations",
-    "failover",
-    "rebalance",
-    "score_route",
 ]

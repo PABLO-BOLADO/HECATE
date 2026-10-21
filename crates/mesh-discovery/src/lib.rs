@@ -1,0 +1,510 @@
+//! Descubrimiento de nodos HECATE en la LAN mediante mDNS.
+//!
+//! Cada nodo anuncia `_hecate._tcp.local.` con sus capacidades en las propiedades TXT.
+//! El registro de nodos ([`NodeRegistry`]) es puro y thread-safe: no sabe nada de mDNS,
+//! de modo que se puede probar sin red y sustituir el descubrimiento por una lista
+//! estática de semillas (`seed_nodes`) cuando el multicast no está disponible.
+
+#![deny(missing_docs)]
+
+use std::collections::BTreeMap;
+use std::net::IpAddr;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use mesh_scheduler::NodeCapacity;
+use serde::{Deserialize, Serialize};
+use thiserror::Error;
+
+/// Tipo de servicio mDNS anunciado por cada nodo.
+pub const SERVICE_TYPE: &str = "_hecate._tcp.local.";
+
+/// Antigüedad a partir de la cual un nodo anunciado se considera obsoleto.
+pub const DEFAULT_TTL: Duration = Duration::from_secs(60);
+
+/// Error del subsistema de descubrimiento.
+#[derive(Debug, Error)]
+pub enum DiscoveryError {
+    /// mDNS no está disponible en esta máquina.
+    #[error("mDNS no disponible: {0}")]
+    Unavailable(String),
+    /// El registro de nodos falló al actualizarse.
+    #[error("registro de nodos: {0}")]
+    Registry(String),
+    /// La configuración del anuncio es inválida.
+    #[error("configuración inválida: {0}")]
+    Config(String),
+}
+
+/// Nodo observado en la LAN.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DiscoveredNode {
+    /// Identificador anunciado.
+    pub node_id: String,
+    /// Dirección IP anunciada.
+    pub host: String,
+    /// Puerto TCP del worker.
+    pub port: u16,
+    /// Capacidades declaradas (`vram_gb`, `ram_gb`, `npu_tops`, `latency_ms`).
+    pub capacities: BTreeMap<String, f64>,
+    /// Marca de tiempo (segundos desde epoch) de la última observación.
+    pub last_seen: u64,
+    /// Origen del anuncio: `mdns` o `seed`.
+    pub source: String,
+}
+
+impl DiscoveredNode {
+    /// Crea un nodo observado con la marca de tiempo actual.
+    #[must_use]
+    pub fn new(
+        node_id: impl Into<String>,
+        host: impl Into<String>,
+        port: u16,
+        capacities: BTreeMap<String, f64>,
+    ) -> Self {
+        Self {
+            node_id: node_id.into(),
+            host: host.into(),
+            port,
+            capacities,
+            last_seen: now_secs(),
+            source: "mdns".to_owned(),
+        }
+    }
+
+    /// Convierte el anuncio en una [`NodeCapacity`] para el planificador.
+    #[must_use]
+    pub fn to_capacity(&self) -> NodeCapacity {
+        NodeCapacity {
+            node_id: self.node_id.clone(),
+            vram_gb: *self.capacities.get("vram_gb").unwrap_or(&0.0),
+            ram_gb: *self.capacities.get("ram_gb").unwrap_or(&0.0),
+            npu_tops: *self.capacities.get("npu_tops").unwrap_or(&0.0),
+            latency_ms: *self.capacities.get("latency_ms").unwrap_or(&1.0),
+            current_load: self
+                .capacities
+                .get("current_load")
+                .copied()
+                .unwrap_or(0.0)
+                .clamp(0.0, 1.0),
+            host: self.host.clone(),
+            port: self.port,
+        }
+    }
+
+    /// Antigüedad del anuncio.
+    #[must_use]
+    pub fn age(&self, now: u64) -> Duration {
+        Duration::from_secs(now.saturating_sub(self.last_seen))
+    }
+}
+
+fn now_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}
+
+/// Registro thread-safe de nodos vivos.
+#[derive(Debug, Clone)]
+pub struct NodeRegistry {
+    ttl: Duration,
+    nodes: Arc<Mutex<BTreeMap<String, DiscoveredNode>>>,
+}
+
+impl Default for NodeRegistry {
+    fn default() -> Self {
+        Self::new(DEFAULT_TTL)
+    }
+}
+
+impl NodeRegistry {
+    /// Crea un registro con el TTL indicado.
+    #[must_use]
+    pub fn new(ttl: Duration) -> Self {
+        Self {
+            ttl,
+            nodes: Arc::new(Mutex::new(BTreeMap::new())),
+        }
+    }
+
+    /// Inserta o actualiza un nodo, refrescando `last_seen`.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Registry`] si el mutex está envenenado.
+    pub fn upsert(&self, mut node: DiscoveredNode) -> Result<DiscoveredNode, DiscoveryError> {
+        node.last_seen = now_secs();
+        let mut guard = self.lock()?;
+        guard.insert(node.node_id.clone(), node.clone());
+        Ok(node)
+    }
+
+    /// Registra un nodo semilla (clúster sin mDNS).
+    ///
+    /// # Errors
+    /// Propaga los errores de [`NodeRegistry::upsert`].
+    pub fn add_seed(
+        &self,
+        node_id: impl Into<String>,
+        host: impl Into<String>,
+        port: u16,
+        capacities: BTreeMap<String, f64>,
+    ) -> Result<DiscoveredNode, DiscoveryError> {
+        let mut node = DiscoveredNode::new(node_id, host, port, capacities);
+        "seed".clone_into(&mut node.source);
+        self.upsert(node)
+    }
+
+    /// Devuelve un nodo registrado.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Registry`] si el mutex está envenenado.
+    pub fn get(&self, node_id: &str) -> Result<Option<DiscoveredNode>, DiscoveryError> {
+        Ok(self.lock()?.get(node_id).cloned())
+    }
+
+    /// Elimina un nodo. Devuelve `true` si existía.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Registry`] si el mutex está envenenado.
+    pub fn remove(&self, node_id: &str) -> Result<bool, DiscoveryError> {
+        Ok(self.lock()?.remove(node_id).is_some())
+    }
+
+    /// Elimina nodos obsoletos y devuelve sus identificadores.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Registry`] si el mutex está envenenado.
+    pub fn prune(&self) -> Result<Vec<String>, DiscoveryError> {
+        self.prune_at(now_secs())
+    }
+
+    /// Elimina los nodos que superan el TTL respecto a `now` (segundos desde epoch).
+    ///
+    /// Existe aparte de [`NodeRegistry::prune`] para que los tests y las herramientas
+    /// de diagnóstico puedan razonar sobre el tiempo sin esperar de verdad.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Registry`] si el mutex está envenenado.
+    pub fn prune_at(&self, now: u64) -> Result<Vec<String>, DiscoveryError> {
+        let mut guard = self.lock()?;
+        let stale: Vec<String> = guard
+            .iter()
+            .filter(|(_, node)| node.age(now) > self.ttl)
+            .map(|(node_id, _)| node_id.clone())
+            .collect();
+        for node_id in &stale {
+            guard.remove(node_id);
+        }
+        Ok(stale)
+    }
+
+    /// Copia ordenada de los nodos registrados.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Registry`] si el mutex está envenenado.
+    pub fn snapshot(&self) -> Result<Vec<DiscoveredNode>, DiscoveryError> {
+        Ok(self.lock()?.values().cloned().collect())
+    }
+
+    /// Capacidades listas para el planificador.
+    ///
+    /// # Errors
+    /// Propaga los errores de [`NodeRegistry::snapshot`].
+    pub fn capacities(&self) -> Result<Vec<NodeCapacity>, DiscoveryError> {
+        Ok(self
+            .snapshot()?
+            .iter()
+            .map(DiscoveredNode::to_capacity)
+            .collect())
+    }
+
+    /// Número de nodos registrados.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Registry`] si el mutex está envenenado.
+    pub fn len(&self) -> Result<usize, DiscoveryError> {
+        Ok(self.lock()?.len())
+    }
+
+    /// Indica si el registro está vacío.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Registry`] si el mutex está envenenado.
+    pub fn is_empty(&self) -> Result<bool, DiscoveryError> {
+        Ok(self.lock()?.is_empty())
+    }
+
+    fn lock(
+        &self,
+    ) -> Result<std::sync::MutexGuard<'_, BTreeMap<String, DiscoveredNode>>, DiscoveryError> {
+        self.nodes
+            .lock()
+            .map_err(|error| DiscoveryError::Registry(error.to_string()))
+    }
+}
+
+/// Anuncio mDNS de un nodo y navegador de otros nodos.
+///
+/// La parte de red se delega en `mdns-sd`; si el sistema no permite multicast el
+/// constructor devuelve [`DiscoveryError::Unavailable`] y el llamante puede seguir con
+/// una lista de semillas estática.
+pub struct MdnsDiscovery {
+    node_id: String,
+    port: u16,
+    capacities: BTreeMap<String, f64>,
+    registry: NodeRegistry,
+    daemon: Option<Arc<mdns_sd::ServiceDaemon>>,
+    fullname: Option<String>,
+}
+
+impl std::fmt::Debug for MdnsDiscovery {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("MdnsDiscovery")
+            .field("node_id", &self.node_id)
+            .field("port", &self.port)
+            .field("capacities", &self.capacities)
+            .field("registry", &self.registry)
+            .field("running", &self.daemon.is_some())
+            .field("fullname", &self.fullname)
+            .field("fullname", &self.fullname)
+            .finish()
+    }
+}
+
+impl MdnsDiscovery {
+    /// Prepara el anuncio. No abre sockets hasta [`MdnsDiscovery::start`].
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Config`] si el identificador o el puerto son inválidos.
+    pub fn new(
+        node_id: impl Into<String>,
+        port: u16,
+        capacities: BTreeMap<String, f64>,
+        registry: NodeRegistry,
+    ) -> Result<Self, DiscoveryError> {
+        let node_id = node_id.into();
+        if node_id.is_empty() {
+            return Err(DiscoveryError::Config("node_id vacío".to_owned()));
+        }
+        if port == 0 {
+            return Err(DiscoveryError::Config(
+                "el puerto anunciado no puede ser 0".to_owned(),
+            ));
+        }
+        Ok(Self {
+            node_id,
+            port,
+            capacities,
+            registry,
+            daemon: None,
+            fullname: None,
+        })
+    }
+
+    /// Nombre completo del servicio anunciado.
+    #[must_use]
+    pub fn service_name(&self) -> String {
+        format!("{}.{SERVICE_TYPE}", self.node_id)
+    }
+
+    /// Registro compartido de nodos.
+    #[must_use]
+    pub fn registry(&self) -> &NodeRegistry {
+        &self.registry
+    }
+
+    /// Publica el servicio y empieza a navegar.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Unavailable`] si mDNS no está operativo.
+    pub fn start(&mut self, host: IpAddr) -> Result<(), DiscoveryError> {
+        if self.daemon.is_some() {
+            return Ok(());
+        }
+        let daemon = mdns_sd::ServiceDaemon::new()
+            .map_err(|error| DiscoveryError::Unavailable(error.to_string()))?;
+        let properties: Vec<(&str, String)> = vec![
+            ("node_id", self.node_id.clone()),
+            (
+                "capacities",
+                serde_json::to_string(&self.capacities).unwrap_or_else(|_| "{}".to_owned()),
+            ),
+            ("protocol", "1".to_owned()),
+        ];
+        let host_name = format!("{}.local.", self.node_id);
+        let service = mdns_sd::ServiceInfo::new(
+            SERVICE_TYPE,
+            &self.node_id,
+            &host_name,
+            host,
+            self.port,
+            &properties[..],
+        )
+        .map_err(|error| DiscoveryError::Config(error.to_string()))?;
+        let fullname = service.get_fullname().to_owned();
+        daemon
+            .register(service)
+            .map_err(|error| DiscoveryError::Unavailable(error.to_string()))?;
+        self.fullname = Some(fullname);
+        self.daemon = Some(Arc::new(daemon));
+        Ok(())
+    }
+
+    /// Retira el anuncio y detiene el navegador. Es idempotente.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Unavailable`] si el demonio no responde.
+    pub fn stop(&mut self) -> Result<(), DiscoveryError> {
+        if let Some(daemon) = self.daemon.take() {
+            if let Some(fullname) = self.fullname.take() {
+                let _ = daemon.unregister(&fullname);
+            }
+            daemon
+                .shutdown()
+                .map_err(|error| DiscoveryError::Unavailable(error.to_string()))?;
+        }
+        Ok(())
+    }
+    /// Escucha mDNS durante `window` y devuelve los nodos descubiertos.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Unavailable`] si el navegador no arranca.
+    pub fn discover(&self, window: Duration) -> Result<Vec<DiscoveredNode>, DiscoveryError> {
+        let daemon = self
+            .daemon
+            .as_ref()
+            .ok_or_else(|| DiscoveryError::Unavailable("el anuncio no está activo".to_owned()))?;
+        let receiver = daemon
+            .browse(SERVICE_TYPE)
+            .map_err(|error| DiscoveryError::Unavailable(error.to_string()))?;
+        let deadline = std::time::Instant::now() + window;
+        while std::time::Instant::now() < deadline {
+            if let Ok(mdns_sd::ServiceEvent::ServiceResolved(info)) =
+                receiver.recv_timeout(Duration::from_millis(200))
+                && let Some(node) = node_from_service(&info)
+                && node.node_id != self.node_id
+            {
+                self.registry.upsert(node)?;
+            }
+        }
+        self.registry.snapshot()
+    }
+}
+
+fn node_from_service(info: &mdns_sd::ResolvedService) -> Option<DiscoveredNode> {
+    let node_id = info.get_property_val_str("node_id").map_or_else(
+        || info.fullname.split('.').next().unwrap_or("").to_owned(),
+        ToOwned::to_owned,
+    );
+    let capacities = info
+        .get_property_val_str("capacities")
+        .and_then(|raw| serde_json::from_str::<BTreeMap<String, f64>>(raw).ok())
+        .unwrap_or_default();
+    let host = info.addresses.iter().next().map(ToString::to_string)?;
+    Some(DiscoveredNode::new(node_id, host, info.port, capacities))
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(
+        clippy::len_zero,
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic
+    )]
+
+    use super::*;
+
+    fn capacities() -> BTreeMap<String, f64> {
+        BTreeMap::from([("vram_gb".to_owned(), 6.0), ("ram_gb".to_owned(), 32.0)])
+    }
+
+    #[test]
+    fn registry_tracks_and_prunes() {
+        let registry = NodeRegistry::new(Duration::from_secs(5));
+        let seed = registry
+            .add_seed("n1", "127.0.0.1", 9001, capacities())
+            .expect("semilla");
+        registry
+            .upsert(DiscoveredNode::new(
+                "n2",
+                "127.0.0.2",
+                9002,
+                BTreeMap::new(),
+            ))
+            .expect("nodo");
+        assert_eq!(registry.len().expect("len"), 2);
+        assert!(
+            !registry.is_empty().expect("vacío"),
+            "el registro no debe estar vacío"
+        );
+        assert_eq!(
+            registry.snapshot().expect("snapshot")[0].node_id,
+            "n1".to_owned()
+        );
+
+        // Nadie es obsoleto todavía.
+        assert_eq!(registry.prune_at(seed.last_seen).expect("prune").len(), 0);
+        // Con 10 s de antigüedad y TTL de 5 s, ambos caen.
+        let pruned = registry.prune_at(seed.last_seen + 10).expect("prune");
+        assert_eq!(pruned.len(), 2);
+        assert!(registry.is_empty().expect("vacío"));
+        assert_eq!(registry.prune().expect("prune").len(), 0);
+    }
+
+    #[test]
+    fn seed_maps_to_capacity() {
+        let registry = NodeRegistry::default();
+        let node = registry
+            .add_seed("n1", "10.0.0.5", 8123, capacities())
+            .expect("semilla");
+        assert_eq!(node.source, "seed");
+        let capacity = node.to_capacity();
+        assert_eq!(capacity.node_id, "n1");
+        assert_eq!(capacity.host, "10.0.0.5");
+        assert_eq!(capacity.port, 8123);
+        assert!((capacity.vram_gb - 6.0).abs() < f64::EPSILON);
+        assert!((capacity.latency_ms - 1.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn remove_reports_missing_nodes() {
+        let registry = NodeRegistry::default();
+        assert!(!registry.remove("nope").expect("remove"));
+        registry
+            .add_seed("n1", "127.0.0.1", 1, BTreeMap::new())
+            .expect("semilla");
+        assert!(registry.remove("n1").expect("remove"));
+        assert!(registry.get("n1").expect("consulta").is_none());
+        assert_eq!(registry.capacities().expect("capacidades").len(), 0);
+    }
+
+    #[test]
+    fn mdns_validates_configuration() {
+        let error = MdnsDiscovery::new("", 9000, BTreeMap::new(), NodeRegistry::default());
+        assert!(matches!(error, Err(DiscoveryError::Config(_))));
+        let error = MdnsDiscovery::new("n1", 0, BTreeMap::new(), NodeRegistry::default());
+        assert!(matches!(error, Err(DiscoveryError::Config(_))));
+        let discovery =
+            MdnsDiscovery::new("n1", 9000, capacities(), NodeRegistry::default()).expect("válido");
+        assert_eq!(discovery.service_name(), format!("n1.{SERVICE_TYPE}"));
+        assert_eq!(discovery.registry().len().expect("len"), 0);
+    }
+
+    #[test]
+    fn discover_without_start_is_an_error() {
+        let discovery =
+            MdnsDiscovery::new("n1", 9000, capacities(), NodeRegistry::default()).expect("válido");
+        let error = discovery.discover(Duration::from_millis(10));
+        assert!(matches!(error, Err(DiscoveryError::Unavailable(_))));
+    }
+
+    #[test]
+    fn node_age_is_monotonic() {
+        let node = DiscoveredNode::new("n1", "127.0.0.1", 1, BTreeMap::new());
+        assert_eq!(node.age(node.last_seen), Duration::ZERO);
+        assert!(node.age(node.last_seen + 10) >= Duration::from_secs(10));
+    }
+}

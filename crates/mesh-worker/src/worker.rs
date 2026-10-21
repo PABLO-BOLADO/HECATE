@@ -1,0 +1,546 @@
+//! Nodo del pipeline: bucle de red asíncrono sobre Tokio.
+//!
+//! El worker **no ejecuta matemáticas de tensor**. Su trabajo es:
+//!
+//! 1. Aceptar una trama con activaciones.
+//! 2. Pedir al plano de datos (gRPC, Python + PyTorch) que ejecute su fragmento.
+//! 3. Reenviar el resultado al siguiente nodo o devolverlo al cliente.
+//!
+//! Todo el bucle es asíncrono sobre Tokio con un `TcpStream` por conexión y
+//! `TCP_NODELAY` activado. El reenvío al siguiente salto usa un pool de conexiones
+//! ([`PeerPool`]) para no pagar un *handshake* por petición, y el cliente gRPC se
+//! multiplexa sobre HTTP/2, así que una petición solo cuesta un `Forward` por nodo.
+
+use std::collections::BTreeMap;
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::time::{Duration, Instant};
+
+use mesh_proto::{ActivationBuffer, ForwardRequest};
+use mesh_scheduler::LayerRange;
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::RwLock;
+use tracing::{debug, info, warn};
+
+use crate::{
+    dataplane::DataPlane,
+    error::WorkerError,
+    frame::{Frame, HopHeader, Op, io_error},
+    pool::PeerPool,
+};
+
+/// Factor de suavizado del EWMA de latencia del plano de datos.
+pub const EWMA_ALPHA: f64 = 0.3;
+
+/// Configuración de un nodo.
+#[derive(Debug, Clone)]
+pub struct WorkerConfig {
+    /// Identificador único del nodo.
+    pub node_id: String,
+    /// Dirección de escucha (`127.0.0.1:0` = puerto efímero).
+    pub listen: SocketAddr,
+    /// Fragmentos que el nodo puede ejecutar.
+    pub layers: Vec<LayerRange>,
+    /// Destino por capa de salida: `capa_siguiente -> dirección`.
+    pub routing: BTreeMap<u32, SocketAddr>,
+    /// Plano de datos gRPC. `None` = nodo sin plano de datos (solo relay).
+    pub data_plane: Option<DataPlane>,
+    /// Modelo servido (telemetría).
+    pub model: String,
+    /// Dimensión de activaciones esperada. `None` = se descubre con `Describe`.
+    pub d_model: Option<u32>,
+    /// Timeout de las llamadas al plano de datos y a los vecinos.
+    pub request_timeout: Duration,
+    /// Peticiones simultáneas que representan carga 1.0.
+    pub max_concurrent: u32,
+}
+
+impl WorkerConfig {
+    /// Configuración mínima de un nodo con plano de datos.
+    ///
+    /// # Errors
+    /// Devuelve [`WorkerError::Config`] si la lista de fragmentos está vacía.
+    pub fn new(
+        node_id: impl Into<String>,
+        listen: SocketAddr,
+        layers: Vec<LayerRange>,
+        data_plane: DataPlane,
+    ) -> Result<Self, WorkerError> {
+        if layers.is_empty() {
+            return Err(WorkerError::Config(
+                "el nodo necesita al menos un fragmento".to_owned(),
+            ));
+        }
+        Ok(Self {
+            node_id: node_id.into(),
+            listen,
+            layers,
+            routing: BTreeMap::new(),
+            data_plane: Some(data_plane),
+            model: "ncm".to_owned(),
+            d_model: None,
+            request_timeout: Duration::from_secs(5),
+            max_concurrent: 4,
+        })
+    }
+
+    /// Añade la tabla de reenvío por capa.
+    #[must_use]
+    pub fn with_routing(mut self, routing: BTreeMap<u32, SocketAddr>) -> Self {
+        self.routing = routing;
+        self
+    }
+
+    /// Añade el modelo servido.
+    #[must_use]
+    pub fn with_model(mut self, model: impl Into<String>) -> Self {
+        self.model = model.into();
+        self
+    }
+
+    /// Fija el timeout de peticiones.
+    #[must_use]
+    pub const fn with_timeout(mut self, timeout: Duration) -> Self {
+        self.request_timeout = timeout;
+        self
+    }
+
+    /// Fija la dimensión de activaciones.
+    #[must_use]
+    pub const fn with_d_model(mut self, d_model: u32) -> Self {
+        self.d_model = Some(d_model);
+        self
+    }
+}
+
+/// Estado compartido por todas las conexiones del nodo.
+#[derive(Debug)]
+pub struct WorkerState {
+    node_id: String,
+    model: String,
+    layers: Vec<LayerRange>,
+    routing: RwLock<BTreeMap<u32, SocketAddr>>,
+    data_plane: Option<DataPlane>,
+    d_model: RwLock<u32>,
+    request_timeout: Duration,
+    max_concurrent: u32,
+    served: AtomicU64,
+    failed: AtomicU64,
+    in_flight: AtomicU32,
+    ewma_us: AtomicU64,
+    pool: PeerPool,
+}
+
+impl WorkerState {
+    /// Identificador del nodo.
+    #[must_use]
+    pub fn node_id(&self) -> &str {
+        &self.node_id
+    }
+
+    /// Modelo servido.
+    #[must_use]
+    pub fn model(&self) -> &str {
+        &self.model
+    }
+
+    /// Fragmentos del nodo.
+    #[must_use]
+    pub fn layers(&self) -> &[LayerRange] {
+        &self.layers
+    }
+
+    /// Dimensión de activaciones.
+    pub async fn d_model(&self) -> u32 {
+        *self.d_model.read().await
+    }
+
+    /// Sustituye la tabla de reenvío (rewire tras un failover).
+    pub async fn set_routing(&self, routing: BTreeMap<u32, SocketAddr>) {
+        *self.routing.write().await = routing;
+        self.pool.clear().await;
+    }
+
+    /// Tabla de reenvío actual.
+    pub async fn routing(&self) -> BTreeMap<u32, SocketAddr> {
+        self.routing.read().await.clone()
+    }
+
+    /// Peticiones servidas.
+    #[must_use]
+    pub fn served(&self) -> u64 {
+        self.served.load(Ordering::Relaxed)
+    }
+
+    /// Peticiones fallidas.
+    #[must_use]
+    pub fn failed(&self) -> u64 {
+        self.failed.load(Ordering::Relaxed)
+    }
+
+    /// Latencia EWMA del plano de datos, en milisegundos.
+    #[must_use]
+    pub fn latency_ms(&self) -> f64 {
+        #[allow(clippy::cast_precision_loss)]
+        let micros = self.ewma_us.load(Ordering::Relaxed) as f64;
+        micros / 1000.0
+    }
+
+    /// Carga normalizada: mitad por concurrencia, mitad por latencia relativa.
+    #[must_use]
+    pub fn load(&self) -> f64 {
+        let in_flight = f64::from(self.in_flight.load(Ordering::Relaxed));
+        let max_concurrent = f64::from(self.max_concurrent.max(1));
+        let concurrency = in_flight / max_concurrent;
+        let latency_ratio = if self.ewma_us.load(Ordering::Relaxed) == 0 {
+            0.0
+        } else {
+            let target_us = 25_000.0;
+            #[allow(clippy::cast_precision_loss)]
+            let ewma = self.ewma_us.load(Ordering::Relaxed) as f64;
+            ewma / target_us
+        };
+        (0.5 * concurrency + 0.5 * latency_ratio).clamp(0.0, 1.0)
+    }
+
+    fn record_latency(&self, elapsed: Duration) {
+        #[allow(clippy::cast_precision_loss)]
+        let micros = elapsed.as_micros() as f64;
+        let previous = self.ewma_us.load(Ordering::Relaxed);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let next = if previous == 0 {
+            micros as u64
+        } else {
+            let smoothed = EWMA_ALPHA * micros + (1.0 - EWMA_ALPHA) * previous as f64;
+            smoothed as u64
+        };
+        self.ewma_us.store(next, Ordering::Relaxed);
+    }
+
+    /// Fragmento que **empieza** en `layer`.
+    fn fragment_starting_at(&self, layer: u32) -> Option<LayerRange> {
+        self.layers
+            .iter()
+            .copied()
+            .find(|range| range.first == layer)
+    }
+
+    async fn describe(&self) -> HopHeader {
+        HopHeader {
+            op: Op::Describe,
+            node_id: Some(self.node_id.clone()),
+            layers: self
+                .layers
+                .iter()
+                .map(|range| (range.first, range.last))
+                .collect(),
+            d_model: Some(self.d_model().await),
+            served_requests: Some(self.served()),
+            failed_requests: Some(self.failed()),
+            ..HopHeader::default()
+        }
+    }
+
+    async fn health(&self) -> HopHeader {
+        HopHeader {
+            op: Op::Health,
+            node_id: Some(self.node_id.clone()),
+            served_requests: Some(self.served()),
+            failed_requests: Some(self.failed()),
+            load: Some(self.load()),
+            latency_ms: Some(self.latency_ms()),
+            layers: self
+                .layers
+                .iter()
+                .map(|range| (range.first, range.last))
+                .collect(),
+            d_model: Some(self.d_model().await),
+            ..HopHeader::default()
+        }
+    }
+}
+
+/// Nodo listo para servir.
+#[derive(Debug)]
+pub struct Worker {
+    state: Arc<WorkerState>,
+    listener: TcpListener,
+}
+
+impl Worker {
+    /// Adecúa el estado, descubre `d_model` y abre el socket de escucha.
+    ///
+    /// # Errors
+    /// Devuelve [`WorkerError::DataPlane`] si el plano de datos no responde a
+    /// `Describe` y [`WorkerError::Io`] si el puerto no se puede abrir.
+    pub async fn bind(config: WorkerConfig) -> Result<Self, WorkerError> {
+        if config.layers.is_empty() {
+            return Err(WorkerError::Config(
+                "el nodo necesita al menos un fragmento".to_owned(),
+            ));
+        }
+        let mut d_model = config.d_model.unwrap_or(24);
+        if config.d_model.is_none()
+            && let Some(plane) = config.data_plane.as_ref()
+        {
+            match plane.describe().await {
+                Ok(descriptor) => {
+                    d_model = descriptor.d_model.max(1);
+                    info!(
+                        node = %config.node_id,
+                        d_model,
+                        model = %descriptor.model,
+                        device = %descriptor.device,
+                        "plano de datos descrito"
+                    );
+                }
+                Err(error) => {
+                    warn!(
+                        node = %config.node_id,
+                        %error,
+                        "no se pudo describir el plano de datos; se usa d_model por defecto"
+                    );
+                }
+            }
+        }
+        let listener = TcpListener::bind(config.listen)
+            .await
+            .map_err(|source| io_error("bind del worker", source))?;
+        let state = Arc::new(WorkerState {
+            node_id: config.node_id,
+            model: config.model,
+            layers: config.layers,
+            routing: RwLock::new(config.routing),
+            data_plane: config.data_plane,
+            d_model: RwLock::new(d_model),
+            request_timeout: config.request_timeout,
+            max_concurrent: config.max_concurrent.max(1),
+            served: AtomicU64::new(0),
+            failed: AtomicU64::new(0),
+            in_flight: AtomicU32::new(0),
+            ewma_us: AtomicU64::new(0),
+            pool: PeerPool::new(),
+        });
+        Ok(Self { state, listener })
+    }
+
+    /// Dirección efectiva de escucha.
+    ///
+    /// # Errors
+    /// Devuelve [`WorkerError::Io`] si el sistema no informa de la dirección local.
+    pub fn local_addr(&self) -> Result<SocketAddr, WorkerError> {
+        self.listener
+            .local_addr()
+            .map_err(|source| io_error("local_addr", source))
+    }
+
+    /// Estado compartido (para el orquestador y los tests).
+    #[must_use]
+    pub fn state(&self) -> &Arc<WorkerState> {
+        &self.state
+    }
+
+    /// Sirve peticiones hasta que se cierre el socket.
+    ///
+    /// # Errors
+    /// Devuelve [`WorkerError::Io`] si el bucle de aceptación falla de forma irrecuperable.
+    pub async fn serve(self) -> Result<(), WorkerError> {
+        self.serve_with_shutdown(std::future::pending::<()>()).await
+    }
+
+    /// Sirve peticiones hasta que el futuro `shutdown` se resuelva.
+    ///
+    /// # Errors
+    /// Devuelve [`WorkerError::Io`] si el bucle de aceptación falla de forma irrecuperable.
+    pub async fn serve_with_shutdown<S>(self, shutdown: S) -> Result<(), WorkerError>
+    where
+        S: std::future::Future<Output = ()> + Send,
+    {
+        let address = self.local_addr()?;
+        info!(
+            node = %self.state.node_id,
+            %address,
+            layers = ?self.state.layers,
+            "worker escuchando"
+        );
+        tokio::pin!(shutdown);
+        loop {
+            tokio::select! {
+                () = &mut shutdown => {
+                    info!(node = %self.state.node_id, "worker detenido");
+                    return Ok(());
+                }
+                accepted = self.listener.accept() => {
+                    let (stream, peer) = accepted
+                        .map_err(|source| io_error("accept", source))?;
+                    let state = Arc::clone(&self.state);
+                    tokio::spawn(async move {
+                        if let Err(error) = handle_connection(stream, peer, state).await {
+                            debug!(%peer, %error, "conexión terminada");
+                        }
+                    });
+                }
+            }
+        }
+    }
+}
+
+async fn handle_connection(
+    mut stream: TcpStream,
+    peer: SocketAddr,
+    state: Arc<WorkerState>,
+) -> Result<(), WorkerError> {
+    stream
+        .set_nodelay(true)
+        .map_err(|source| io_error("TCP_NODELAY", source))?;
+    loop {
+        let frame = match Frame::read_from(&mut stream).await {
+            Ok(frame) => frame,
+            Err(WorkerError::Io { .. }) => return Ok(()),
+            Err(error) => {
+                warn!(%peer, %error, "trama ilegible");
+                return Err(error);
+            }
+        };
+        let request_id = frame.header.request_id.clone();
+        let response = match frame.header.op {
+            Op::Forward => match handle_forward(&state, frame).await {
+                Ok(response) => response,
+                Err(error) => {
+                    state.failed.fetch_add(1, Ordering::Relaxed);
+                    warn!(node = %state.node_id, %error, "forward fallido");
+                    Frame::new(HopHeader::error(request_id, error.to_string()), Vec::new())
+                }
+            },
+            Op::Health => Frame::new(state.health().await, Vec::new()),
+            Op::Describe => Frame::new(state.describe().await, Vec::new()),
+            Op::Shutdown => {
+                Frame::new(HopHeader::query(Op::Shutdown), Vec::new())
+                    .write_to(&mut stream)
+                    .await?;
+                info!(node = %state.node_id, "shutdown solicitado");
+                return Ok(());
+            }
+            Op::Error | Op::ForwardResult | Op::Unknown => Frame::new(
+                HopHeader::error(request_id, "operación no soportada por el servidor"),
+                Vec::new(),
+            ),
+        };
+        response.write_to(&mut stream).await?;
+    }
+}
+
+async fn handle_forward(state: &Arc<WorkerState>, frame: Frame) -> Result<Frame, WorkerError> {
+    let start = Instant::now();
+    let Frame { header, payload } = frame;
+    let next_layer = header.next_layer;
+    let d_model = {
+        let mut guard = state.d_model.write().await;
+        if *guard == 0 {
+            *guard = header.cols.max(1);
+        }
+        *guard
+    };
+    let buffer = ActivationBuffer::new(&payload, header.rows, header.cols)
+        .map_err(|error| WorkerError::Activations(error.to_string()))?;
+    if buffer.cols() != d_model {
+        return Err(WorkerError::Activations(format!(
+            "{} espera d_model={d_model}, recibió {}",
+            state.node_id,
+            buffer.cols()
+        )));
+    }
+    let Some(fragment) = state.fragment_starting_at(next_layer) else {
+        return Err(WorkerError::UnservableLayer {
+            node: state.node_id.clone(),
+            layer: next_layer,
+            layers: format!(
+                "{:?}",
+                state
+                    .layers
+                    .iter()
+                    .map(|range| (range.first, range.last))
+                    .collect::<Vec<_>>()
+            ),
+        });
+    };
+    let Some(plane) = state.data_plane.as_ref() else {
+        return Err(WorkerError::Config(
+            "el nodo no tiene plano de datos configurado".to_owned(),
+        ));
+    };
+
+    state.in_flight.fetch_add(1, Ordering::Relaxed);
+    let request = ForwardRequest {
+        request_id: header.request_id.clone().unwrap_or_default(),
+        layer_start: next_layer,
+        token_count: header.rows,
+        d_model,
+        activations: payload.to_vec(),
+        want_trace: true,
+    };
+    let response = plane.forward(request).await;
+    let elapsed = start.elapsed();
+    state.in_flight.fetch_sub(1, Ordering::Relaxed);
+    state.record_latency(elapsed);
+    let response = response?;
+    state.served.fetch_add(1, Ordering::Relaxed);
+
+    let mut trace = header.trace.clone();
+    trace.extend(response.trace.iter().cloned());
+    if !trace.iter().any(|node| node == &state.node_id) {
+        trace.push(state.node_id.clone());
+    }
+    let layer_end = response.layer_end.min(fragment.last);
+
+    let routing = state.routing.read().await;
+    if let Some(peer) = routing.get(&(layer_end + 1)).copied() {
+        drop(routing);
+        let upstream = Frame::new(
+            HopHeader {
+                op: Op::Forward,
+                request_id: header.request_id.clone(),
+                next_layer: layer_end + 1,
+                rows: response.token_count,
+                cols: response.d_model,
+                trace,
+                ..HopHeader::default()
+            },
+            response.activations,
+        );
+        return tokio::time::timeout(state.request_timeout, state.pool.send(peer, &upstream))
+            .await
+            .map_err(|_| WorkerError::Peer {
+                peer: peer.to_string(),
+                detail: format!(
+                    "timeout de {} ms en el salto",
+                    state.request_timeout.as_millis()
+                ),
+            })?;
+    }
+    drop(routing);
+
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let compute_us = (response.compute_ms * 1000.0) as u64;
+    Ok(Frame::new(
+        HopHeader {
+            op: Op::ForwardResult,
+            request_id: header.request_id,
+            rows: response.token_count,
+            cols: response.d_model,
+            trace,
+            node_id: Some(state.node_id.clone()),
+            last_layer: Some(layer_end),
+            compute_us: Some(compute_us.max(u64::try_from(elapsed.as_micros()).unwrap_or(0))),
+            load: Some(state.load()),
+            latency_ms: Some(state.latency_ms()),
+            served_requests: Some(state.served()),
+            failed_requests: Some(state.failed()),
+            layers: vec![(fragment.first, fragment.last)],
+            d_model: Some(d_model),
+            ..HopHeader::default()
+        },
+        response.activations,
+    ))
+}

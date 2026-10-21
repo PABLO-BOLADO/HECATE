@@ -1,0 +1,20 @@
+[package]
+name = "mesh_discovery"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Anuncio y descubrimiento de nodos HECATE por mDNS, con registro thread-safe."
+
+[lints]
+workspace = true
+
+[dependencies]
+mesh_scheduler.workspace = true
+mdns-sd = "0.21.6"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

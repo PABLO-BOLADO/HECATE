@@ -1,0 +1,18 @@
+[package]
+name = "mesh_router"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Enrutamiento por coste (latencia, carga, capacidad) y failover por réplica de capas."
+
+[lints]
+workspace = true
+
+[dependencies]
+mesh_scheduler.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

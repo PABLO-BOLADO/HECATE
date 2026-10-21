@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hecate"
-version = "0.1.0"
-description = "Clúster doméstico de NCM distribuida con redundancia de capas y enrutamiento adaptativo."
+version = "0.2.0"
+description = "Clúster doméstico de NCM distribuida: plano de control en Rust (Tokio) y plano de datos en Python (PyTorch) unidos por gRPC."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "PABLO-BOLADO" }]
-keywords = ["ncm", "vq-vae", "distributed-inference", "layer-sharding", "home-cluster"]
+keywords = ["ncm", "vq-vae", "pytorch", "grpc", "rust", "distributed-inference", "layer-sharding"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -20,24 +20,31 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: System :: Distributed Computing",
 ]
-# El núcleo no necesita dependencias externas: sharding, routing, fragmentos NCM
-# y transporte TCP funcionan solo con la biblioteca estándar.
-dependencies = []
+# Plano de datos: PyTorch ejecuta los tensores y gRPC es la frontera con Rust.
+dependencies = [
+    "torch>=2.4",
+    "grpcio>=1.66",
+    "protobuf>=5.28",
+    "numpy>=1.26",
+]
 
 [project.optional-dependencies]
-# Descubrimiento mDNS real (si no está instalado, HECATE usa semillas estáticas).
-discovery = ["zeroconf>=0.132"]
 # Verificación local: sustituye por completo a cualquier CI en la nube.
 dev = [
     "ruff>=0.6.9",
     "mypy>=1.11.2",
     "pytest>=8.2.0",
     "pytest-cov>=5.0.0",
+    "grpcio-tools>=1.66",
 ]
-all = ["hecate[discovery,dev]"]
+all = ["hecate[dev]"]
+
+[project.scripts]
+hecate-dataplane = "hecate.dataplane.server:main"
 
 [project.urls]
 Homepage = "https://hecate-forge-comparado.example"
@@ -52,6 +59,9 @@ packages = ["src/hecate"]
 line-length = 100
 target-version = "py310"
 src = ["src", "tests"]
+# Los stubs de gRPC los genera `scripts/gen-proto.sh` a partir del `.proto`; no se
+# revisan ni se reformatean porque se regeneran.
+extend-exclude = ["src/hecate/mesh"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "RET", "ARG", "PL", "RUF"]
@@ -63,8 +73,11 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["ARG001", "ARG002", "S101", "PLR0915"]
+"tests/*" = ["ARG001", "ARG002", "S101", "PLR0915", "PLR2004"]
 "scripts/*" = ["ARG"]
+# Los nombres de los métodos RPC los fija el `.proto` (PascalCase por convención de
+# protobuf); renombrarlos rompería la frontera con Rust.
+"src/hecate/dataplane/service.py" = ["N802"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -78,23 +91,34 @@ warn_unreachable = true
 warn_redundant_casts = true
 show_error_codes = true
 pretty = true
-# zeroconf es una dependencia opcional: si no está instalada, mypy no debe romper.
+# Stubs generados por protoc: no cumplen el modo estricto y no se mantienen a mano.
+exclude = "^src/hecate/mesh/"
+
+[[tool.mypy.overrides]]
+module = ["grpc.*", "grpc_tools.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["zeroconf.*"]
-ignore_missing_imports = true
+module = ["hecate.mesh.*"]
+ignore_errors = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
-filterwarnings = ["error"]
+markers = [
+    "slow: pruebas que entrenan el tokenizador y tardan más de un segundo",
+]
+filterwarnings = [
+    "error",
+    # PyTorch avisa de la inicialización de NumPy en el primer tensor de cada proceso.
+    "ignore:Failed to initialize NumPy:UserWarning",
+]
 
 [tool.coverage.run]
 branch = true
 source = ["src/hecate"]
-omit = ["*/__init__.py"]
+omit = ["*/__init__.py", "src/hecate/mesh/*"]
 
 [tool.coverage.report]
 show_missing = true
@@ -105,4 +129,5 @@ exclude_lines = [
     "raise NotImplementedError",
     "if TYPE_CHECKING:",
     "\\.\\.\\.",
+    "if __name__ == .__main__.:",
 ]

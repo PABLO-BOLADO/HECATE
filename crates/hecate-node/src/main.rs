@@ -1,0 +1,683 @@
+//! `hecate-node` · CLI del plano de control.
+//!
+//! Subcomandos:
+//!
+//! * `serve` — arranca un nodo (plano de control en Rust + plano de datos gRPC).
+//! * `orchestrate` — levanta un clúster completo desde un fichero JSON.
+//! * `plan` — imprime el plan de reparto de una topología (sin levantar nada).
+//! * `probe` — consulta `Describe`/`Forward` de un plano de datos gRPC.
+//! * `bench` — mide latencia y concurrencia del pipeline y emite JSON.
+
+use std::collections::BTreeMap;
+use std::net::SocketAddr;
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::time::{Duration, Instant};
+
+use mesh_orchestrator::{Cluster, ClusterConfig};
+use mesh_proto::{ForwardRequest, deterministic_activations, encode_activations};
+use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
+use mesh_scheduler::{AssignOptions, LayerRange, NodeCapacity, assign_layers};
+use mesh_worker::{DataPlane, Worker, WorkerClient, WorkerConfig};
+use serde::{Deserialize, Serialize};
+use tracing::warn;
+use tracing_subscriber::EnvFilter;
+
+type CliResult = Result<(), Box<dyn std::error::Error>>;
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    let filter = EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| EnvFilter::new("info,mesh_worker=info,mesh_orchestrator=info"));
+    tracing_subscriber::fmt()
+        .with_env_filter(filter)
+        .with_target(false)
+        .init();
+
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match run(&args).await {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("error: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn run(args: &[String]) -> CliResult {
+    match args.first().map(String::as_str) {
+        Some("serve") => serve(&args[1..]).await,
+        Some("orchestrate") => orchestrate(&args[1..]).await,
+        Some("plan") => plan(&args[1..]),
+        Some("probe") => probe(&args[1..]).await,
+        Some("bench") => bench(&args[1..]).await,
+        Some("--help" | "-h" | "help") | None => {
+            print_help();
+            Ok(())
+        }
+        Some(other) => Err(format!("subcomando desconocido: {other} (usa --help)").into()),
+    }
+}
+
+fn print_help() {
+    println!(
+        "hecate-node {version}
+
+USO:
+  hecate-node <subcomando> [opciones]
+
+SUBCOMANDOS:
+  serve        Arranca un nodo del pipeline (control en Rust, datos por gRPC)
+  orchestrate  Levanta un clúster completo desde un fichero JSON de topología
+  plan         Imprime el plan de reparto de una topología
+  probe        Consulta Describe/Forward de un plano de datos gRPC
+  bench        Mide latencia y concurrencia del pipeline (emite JSON)
+
+OPCIONES DE `serve`:
+  --node-id <id>          Identificador del nodo (obligatorio)
+  --listen <host:port>    Dirección de escucha (por defecto 127.0.0.1:17010)
+  --layers <a-b[,c-d]>    Fragmentos que ejecuta el nodo (obligatorio)
+  --data-plane <url>      Endpoint gRPC del plano de datos
+  --route <L=host:port>   Destino para la capa siguiente L (repetible)
+  --model <nombre>        Nombre del modelo para telemetría
+  --d-model <n>           Dimensión de activaciones (se descubre si se omite)
+
+OPCIONES DE `orchestrate`:
+  --topology <fichero>    JSON con nodos, capas y endpoints gRPC
+  --serve                 Además expone los nodos hasta Ctrl-C (por defecto solo imprime)
+
+OPCIONES DE `plan`:
+  --topology <fichero>    JSON con la topología
+
+OPCIONES DE `bench`:
+  --nodes <n>             Número de nodos del clúster (por defecto 3)
+  --layers <n>            Capas del modelo (por defecto 12)
+  --tokens <n>            Tokens por petición (por defecto 8)
+  --d-model <n>           Dimensión de activaciones (por defecto 24)
+  --requests <n>          Peticiones por configuración (por defecto 200)
+  --concurrency <n[,m]>   Niveles de concurrencia a medir (por defecto 1,8,32)
+  --mock                  Usa el plano de datos simulado en Rust (aisla el control)
+  --data-plane <url>      Endpoint gRPC real (si no se usa --mock)
+  --json                  Emite el resultado como JSON
+",
+        version = env!("CARGO_PKG_VERSION")
+    );
+}
+
+fn value<'a>(args: &'a [String], flag: &str) -> Option<&'a str> {
+    args.iter()
+        .position(|arg| arg == flag)
+        .and_then(|index| args.get(index + 1))
+        .map(String::as_str)
+}
+
+fn flag(args: &[String], name: &str) -> bool {
+    args.iter().any(|arg| arg == name)
+}
+
+fn parse_layers(raw: &str) -> Result<Vec<LayerRange>, String> {
+    let mut ranges = Vec::new();
+    for chunk in raw.split(',') {
+        let chunk = chunk.trim();
+        if chunk.is_empty() {
+            continue;
+        }
+        let (first, last) = match chunk.split_once('-') {
+            Some((first, last)) => (first, last),
+            None => (chunk, chunk),
+        };
+        let first: u32 = first
+            .trim()
+            .parse()
+            .map_err(|_| format!("rango de capas inválido: {chunk} (formato: primera-última)"))?;
+        let last: u32 = last
+            .trim()
+            .parse()
+            .map_err(|_| format!("rango de capas inválido: {chunk} (formato: primera-última)"))?;
+        ranges.push(LayerRange::new(first, last).map_err(|error| error.to_string())?);
+    }
+    if ranges.is_empty() {
+        return Err("no se especificó ningún rango de capas".to_owned());
+    }
+    Ok(ranges)
+}
+
+fn parse_route(args: &[String]) -> Result<BTreeMap<u32, SocketAddr>, String> {
+    let mut routing = BTreeMap::new();
+    let mut index = 0;
+    while index < args.len() {
+        if args[index] == "--route" {
+            let raw = args
+                .get(index + 1)
+                .ok_or_else(|| "--route necesita L=host:port".to_owned())?;
+            let (layer, address) = raw
+                .split_once('=')
+                .ok_or_else(|| format!("--route inválido: {raw} (formato L=host:port)"))?;
+            let layer: u32 = layer
+                .trim()
+                .parse()
+                .map_err(|_| format!("capa inválida en --route: {layer}"))?;
+            let address: SocketAddr = address
+                .trim()
+                .parse()
+                .map_err(|_| format!("dirección inválida en --route: {address}"))?;
+            routing.insert(layer, address);
+            index += 2;
+            continue;
+        }
+        index += 1;
+    }
+    Ok(routing)
+}
+
+async fn serve(args: &[String]) -> CliResult {
+    let node_id = value(args, "--node-id")
+        .ok_or("falta --node-id")?
+        .to_owned();
+    let listen: SocketAddr = value(args, "--listen")
+        .unwrap_or("127.0.0.1:17010")
+        .parse()
+        .map_err(|error| format!("--listen inválido: {error}"))?;
+    let layers = parse_layers(value(args, "--layers").ok_or("falta --layers")?)?;
+    let routing = parse_route(args)?;
+    let data_plane = match value(args, "--data-plane") {
+        Some(endpoint) => Some(DataPlane::new(endpoint, Duration::from_secs(5))?),
+        None => None,
+    };
+    let d_model = match value(args, "--d-model") {
+        Some(raw) => Some(raw.parse().map_err(|_| "--d-model inválido")?),
+        None => None,
+    };
+    let config = WorkerConfig {
+        node_id: node_id.clone(),
+        listen,
+        layers,
+        routing,
+        data_plane,
+        model: value(args, "--model").unwrap_or("ncm").to_owned(),
+        d_model,
+        request_timeout: Duration::from_secs(5),
+        max_concurrent: 4,
+    };
+    let worker = Worker::bind(config).await?;
+    let address = worker.local_addr()?;
+    println!(
+        "{}",
+        serde_json::json!({ "node_id": node_id, "listen": address.to_string() })
+    );
+    worker
+        .serve_with_shutdown(async {
+            let _ = tokio::signal::ctrl_c().await;
+        })
+        .await?;
+    Ok(())
+}
+
+/// Topología en JSON para `orchestrate` y `plan`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+struct Topology {
+    total_layers: u32,
+    nodes: Vec<NodeCapacity>,
+    #[serde(default)]
+    data_plane: BTreeMap<String, String>,
+    #[serde(default)]
+    shared_data_plane: Option<String>,
+    #[serde(default)]
+    head_ratio: Option<f64>,
+    #[serde(default)]
+    base_port: Option<u16>,
+}
+
+fn load_topology(path: &PathBuf) -> Result<Topology, Box<dyn std::error::Error>> {
+    let raw = std::fs::read_to_string(path)?;
+    Ok(serde_json::from_str(&raw)?)
+}
+
+fn plan(args: &[String]) -> CliResult {
+    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let topology = load_topology(&PathBuf::from(path))?;
+    let options = AssignOptions {
+        replicate_head_ratio: topology.head_ratio.unwrap_or(0.25),
+        ..AssignOptions::default()
+    };
+    let plan = assign_layers(&topology.nodes, topology.total_layers, options)?;
+    let states: NodeStates = topology
+        .nodes
+        .iter()
+        .map(|node| {
+            (
+                node.node_id.clone(),
+                NodeState::new(node.node_id.clone(), plan.ranges_of(&node.node_id).to_vec())
+                    .with_latency_ms(node.latency_ms)
+                    .with_capacity_score(plan.scores[&node.node_id]),
+            )
+        })
+        .collect();
+    let route = score_route(
+        RoutingRequest::default(),
+        &states,
+        RouteWeights::default(),
+        "ncm",
+    )?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&serde_json::json!({
+            "plan": plan.summary(),
+            "route": route,
+        }))?
+    );
+    Ok(())
+}
+
+async fn orchestrate(args: &[String]) -> CliResult {
+    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let topology = load_topology(&PathBuf::from(path))?;
+    let mut config = ClusterConfig::new(topology.nodes.clone(), topology.total_layers)?;
+    if let Some(endpoint) = topology.shared_data_plane.clone() {
+        config = config.with_shared_data_plane(endpoint);
+    }
+    config = config.with_data_plane_map(topology.data_plane.clone());
+    if let Some(ratio) = topology.head_ratio {
+        config = config.with_head_ratio(ratio);
+    }
+    if let Some(port) = topology.base_port {
+        config = config.with_base_port(port);
+    }
+
+    let mut cluster = Cluster::start(config).await?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&serde_json::json!({
+            "state": cluster.state(),
+            "model": cluster.model(),
+            "route": cluster.route(),
+            "nodes": cluster.status().nodes,
+            "addresses": cluster.status().nodes.iter()
+                .filter_map(|node| cluster.address_of(node).map(|addr| (node.clone(), addr.to_string())))
+                .collect::<BTreeMap<_, _>>(),
+        }))?
+    );
+
+    if flag(args, "--serve") {
+        let shutdown = async {
+            let _ = tokio::signal::ctrl_c().await;
+        };
+        if let Err(error) = cluster.monitor_loop(shutdown).await {
+            warn!(%error, "monitor terminado con error");
+        }
+    }
+    cluster.shutdown();
+    Ok(())
+}
+
+async fn probe(args: &[String]) -> CliResult {
+    let endpoint = value(args, "--data-plane").ok_or("falta --data-plane")?;
+    let plane = DataPlane::new(endpoint, Duration::from_secs(5))?;
+    let descriptor = plane.describe().await?;
+    let health = plane.health().await?;
+    let (bytes, rows, cols) =
+        encode_activations(&deterministic_activations(1, descriptor.d_model))?;
+    let first_layer = descriptor
+        .layers
+        .iter()
+        .map(|range| range.first)
+        .min()
+        .ok_or("el plano de datos no declara capas")?;
+    let response = plane
+        .forward(ForwardRequest {
+            request_id: "probe".to_owned(),
+            layer_start: first_layer,
+            token_count: rows,
+            d_model: cols,
+            activations: bytes,
+            want_trace: true,
+        })
+        .await?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&serde_json::json!({
+            "describe": {
+                "node_id": descriptor.node_id,
+                "model": descriptor.model,
+                "d_model": descriptor.d_model,
+                "device": descriptor.device,
+                "layers": descriptor.layers,
+            },
+            "health": {
+                "alive": health.alive,
+                "load": health.load,
+                "latency_ms": health.latency_ms,
+                "served_requests": health.served_requests,
+            },
+            "forward": {
+                "layer_end": response.layer_end,
+                "bytes": response.activations.len(),
+                "trace": response.trace,
+            }
+        }))?
+    );
+    Ok(())
+}
+
+/// Resultado de una configuración de benchmark.
+#[derive(Debug, Clone, Serialize)]
+struct BenchResult {
+    nodes: usize,
+    concurrency: usize,
+    requests: usize,
+    data_plane: String,
+    p50_ms: f64,
+    p95_ms: f64,
+    p99_ms: f64,
+    mean_ms: f64,
+    throughput_rps: f64,
+    errors: usize,
+}
+
+fn percentile(sorted: &[f64], fraction: f64) -> f64 {
+    if sorted.is_empty() {
+        return 0.0;
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let index = ((sorted.len() - 1) as f64 * fraction).round() as usize;
+    sorted[index.min(sorted.len() - 1)]
+}
+
+async fn bench(args: &[String]) -> CliResult {
+    let node_count: usize = value(args, "--nodes")
+        .unwrap_or("3")
+        .parse()
+        .map_err(|_| "--nodes inválido")?;
+    let total_layers: u32 = value(args, "--layers")
+        .unwrap_or("12")
+        .parse()
+        .map_err(|_| "--layers inválido")?;
+    let tokens: u32 = value(args, "--tokens")
+        .unwrap_or("8")
+        .parse()
+        .map_err(|_| "--tokens inválido")?;
+    let d_model: u32 = value(args, "--d-model")
+        .unwrap_or("24")
+        .parse()
+        .map_err(|_| "--d-model inválido")?;
+    let requests: usize = value(args, "--requests")
+        .unwrap_or("200")
+        .parse()
+        .map_err(|_| "--requests inválido")?;
+    let levels: Vec<usize> = value(args, "--concurrency")
+        .unwrap_or("1,8,32")
+        .split(',')
+        .map(|raw| raw.trim().parse().map_err(|_| "--concurrency inválido"))
+        .collect::<Result<_, _>>()?;
+    let use_mock = flag(args, "--mock");
+    let real_endpoint = value(args, "--data-plane").map(ToOwned::to_owned);
+    if !use_mock && real_endpoint.is_none() {
+        return Err("indica --mock o --data-plane <url>".into());
+    }
+
+    let capacities = bench_nodes(node_count);
+    let probe_plan = assign_layers(&capacities, total_layers, AssignOptions::default())?;
+
+    // Un plano de datos simulado por nodo, cada uno con el fragmento del plan.
+    let mut endpoints: BTreeMap<String, String> = BTreeMap::new();
+    let mut mocks = Vec::new();
+    if use_mock {
+        for node in &capacities {
+            let ranges = probe_plan.ranges_of(&node.node_id).to_vec();
+            let endpoint = spawn_mock(&node.node_id, &ranges).await?;
+            endpoints.insert(node.node_id.clone(), endpoint.clone());
+            mocks.push(endpoint);
+        }
+    } else if let Some(endpoint) = real_endpoint.clone() {
+        for node in &capacities {
+            endpoints.insert(node.node_id.clone(), endpoint.clone());
+        }
+    }
+
+    let mut config = ClusterConfig::new(capacities.clone(), total_layers)?
+        .with_head_ratio(0.25)
+        .with_health_interval(Duration::from_millis(500))
+        .with_failure_threshold(3);
+    config = if use_mock {
+        config.with_data_plane_map(endpoints)
+    } else {
+        config.with_shared_data_plane(real_endpoint.unwrap_or_default())
+    };
+
+    let mut cluster = Cluster::start(config).await?;
+    let head = cluster
+        .route()
+        .and_then(|route| route.head().map(ToOwned::to_owned))
+        .ok_or("sin ruta activa")?;
+    let head_address = cluster.address_of(&head).ok_or("cabeza sin dirección")?;
+    let (bytes, rows, cols) = encode_activations(&deterministic_activations(tokens, d_model))?;
+    let mut results = Vec::new();
+
+    for concurrency in levels {
+        let workers = concurrency.max(1);
+        // Calentamiento: 10 peticiones descartadas antes de medir.
+        for _ in 0..10 {
+            let _ = cluster.forward(bytes.clone(), rows, cols).await;
+        }
+        let started = Instant::now();
+        let base = requests / workers;
+        let extra = requests % workers;
+        let mut handles = Vec::with_capacity(workers);
+        for index in 0..workers {
+            let batch = base + usize::from(index < extra);
+            if batch == 0 {
+                continue;
+            }
+            let client = WorkerClient::new(head_address, Duration::from_secs(10));
+            let payload = bytes.clone();
+            handles.push(tokio::spawn(async move {
+                let mut local = Vec::with_capacity(batch);
+                let mut failures = 0_usize;
+                for _ in 0..batch {
+                    let start = Instant::now();
+                    match client.forward(None, 0, payload.clone(), rows, cols).await {
+                        Ok(_) => {
+                            #[allow(clippy::cast_precision_loss)]
+                            local.push(start.elapsed().as_secs_f64() * 1000.0);
+                        }
+                        Err(_) => failures += 1,
+                    }
+                }
+                (local, failures)
+            }));
+        }
+        let mut samples: Vec<f64> = Vec::with_capacity(requests);
+        let mut errors = 0_usize;
+        for handle in handles {
+            let (local, failures) = handle.await?;
+            samples.extend(local);
+            errors += failures;
+        }
+        let elapsed = started.elapsed().as_secs_f64();
+        samples.sort_by(f64::total_cmp);
+        #[allow(clippy::cast_precision_loss)]
+        let mean = if samples.is_empty() {
+            0.0
+        } else {
+            samples.iter().sum::<f64>() / samples.len() as f64
+        };
+        results.push(BenchResult {
+            nodes: node_count,
+            concurrency,
+            requests,
+            data_plane: if use_mock {
+                "rust-mock".to_owned()
+            } else {
+                "python-grpc".to_owned()
+            },
+            p50_ms: round3(percentile(&samples, 0.50)),
+            p95_ms: round3(percentile(&samples, 0.95)),
+            p99_ms: round3(percentile(&samples, 0.99)),
+            mean_ms: round3(mean),
+            #[allow(clippy::cast_precision_loss)]
+            throughput_rps: round3(if elapsed > 0.0 {
+                samples.len() as f64 / elapsed
+            } else {
+                0.0
+            }),
+            errors,
+        });
+    }
+    cluster.shutdown();
+    drop(mocks);
+
+    if flag(args, "--json") {
+        println!("{}", serde_json::to_string_pretty(&results)?);
+    } else {
+        println!(
+            "{:>6} {:>12} {:>9} {:>9} {:>9} {:>12} {:>7}",
+            "nodes", "concurrency", "p50 ms", "p95 ms", "p99 ms", "thrpt rps", "errors"
+        );
+        for row in &results {
+            println!(
+                "{:>6} {:>12} {:>9.3} {:>9.3} {:>9.3} {:>12.1} {:>7}",
+                row.nodes,
+                row.concurrency,
+                row.p50_ms,
+                row.p95_ms,
+                row.p99_ms,
+                row.throughput_rps,
+                row.errors
+            );
+        }
+    }
+    Ok(())
+}
+
+fn round3(value: f64) -> f64 {
+    (value * 1000.0).round() / 1000.0
+}
+
+/// Topología sintética para el benchmark: GPU, NPU y portátil escalados a `n` nodos.
+fn bench_nodes(count: usize) -> Vec<NodeCapacity> {
+    let mut nodes = vec![
+        NodeCapacity::new("gpu", 6.0, 32.0).with_latency_ms(1.0),
+        NodeCapacity::new("mini", 0.0, 16.0)
+            .with_npu(8.0)
+            .with_latency_ms(2.0),
+        NodeCapacity::new("laptop", 1.0, 8.0)
+            .with_npu(2.0)
+            .with_latency_ms(3.0),
+    ];
+    nodes.truncate(count.max(1));
+    while nodes.len() < count.max(1) {
+        let index = nodes.len();
+        nodes.push(
+            NodeCapacity::new(format!("extra-{index}"), 1.0, 8.0)
+                .with_npu(1.0)
+                .with_latency_ms(4.0),
+        );
+    }
+    nodes
+}
+
+async fn spawn_mock(
+    node_id: &str,
+    layers: &[LayerRange],
+) -> Result<String, Box<dyn std::error::Error>> {
+    use mesh_proto::DataPlaneServer;
+    use mesh_worker::MockDataPlane;
+    use tonic::transport::Server;
+
+    let port = mesh_worker::testing::free_port();
+    let service = MockDataPlane::new(
+        node_id,
+        "ncm",
+        layers
+            .iter()
+            .map(|range| mesh_proto::LayerRange {
+                first: range.first,
+                last: range.last,
+            })
+            .collect(),
+    );
+    let address: SocketAddr = format!("127.0.0.1:{port}").parse()?;
+    tokio::spawn(async move {
+        let _ = Server::builder()
+            .add_service(DataPlaneServer::new(service))
+            .serve(address)
+            .await;
+    });
+    for _ in 0..200 {
+        if tokio::net::TcpStream::connect(address).await.is_ok() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    Ok(format!("http://127.0.0.1:{port}"))
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(
+        clippy::len_zero,
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic
+    )]
+
+    use super::*;
+    #[test]
+    fn parses_layer_ranges() {
+        let ranges = parse_layers("0-3,4-7,9").expect("válido");
+        assert_eq!(ranges.len(), 3);
+        assert_eq!(ranges[2], LayerRange { first: 9, last: 9 });
+        assert!(parse_layers("").is_err());
+        assert!(parse_layers("5-1").is_err());
+        assert!(parse_layers("abc").is_err());
+    }
+
+    #[test]
+    fn parses_routing_table() {
+        let args: Vec<String> = vec![
+            "--route".to_owned(),
+            "7=127.0.0.1:8001".to_owned(),
+            "--route".to_owned(),
+            "10=127.0.0.1:8002".to_owned(),
+        ];
+        let table = parse_route(&args).expect("válido");
+        assert_eq!(table.len(), 2);
+        assert_eq!(table[&7].port(), 8001);
+        assert!(parse_route(&["--route".to_owned()]).is_err());
+        assert!(parse_route(&["--route".to_owned(), "sin-igual".to_owned()]).is_err());
+    }
+
+    #[test]
+    fn percentiles_are_bounded() {
+        let values = vec![1.0, 2.0, 3.0, 4.0, 5.0];
+        assert!((percentile(&values, 0.0) - 1.0).abs() < f64::EPSILON);
+        assert!((percentile(&values, 1.0) - 5.0).abs() < f64::EPSILON);
+        assert!((percentile(&values, 0.5) - 3.0).abs() < f64::EPSILON);
+        assert!(percentile(&[], 0.5).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn bench_nodes_scales() {
+        assert_eq!(bench_nodes(2).len(), 2);
+        assert_eq!(bench_nodes(5).len(), 5);
+        assert_eq!(bench_nodes(0).len(), 1);
+        assert_eq!(bench_nodes(3)[0].node_id, "gpu");
+    }
+
+    #[test]
+    fn topology_parses_json() {
+        let raw = r#"{
+            "total_layers": 12,
+            "nodes": [
+                {"node_id": "a", "vram_gb": 6.0, "ram_gb": 32.0},
+                {"node_id": "b", "vram_gb": 0.0, "ram_gb": 16.0, "npu_tops": 8.0}
+            ],
+            "data_plane": {"a": "http://127.0.0.1:1", "b": "http://127.0.0.1:2"}
+        }"#;
+        let topology: Topology = serde_json::from_str(raw).expect("topología válida");
+        assert_eq!(topology.total_layers, 12);
+        assert_eq!(topology.nodes.len(), 2);
+        assert_eq!(topology.data_plane.len(), 2);
+        assert!(topology.shared_data_plane.is_none());
+    }
+}

@@ -111,34 +111,52 @@ $$
 
 ### 3.2 Inicialización determinista
 
-Los pesos se generan con `random.Random(seed)` y una escala $1/\sqrt{d}$:
+Los pesos se inicializan con el generador global de PyTorch sembrado con
+`FragmentConfig.seed`, y cada `nn.Linear` usa la inicialización Kaiming de PyTorch
+($\mathcal{U}(-1/\sqrt{d}, 1/\sqrt{d})$):
 
 $$
 W_{ij} \sim \mathcal{U}\!\left(-\frac{1}{\sqrt{d}}, \frac{1}{\sqrt{d}}\right)
 $$
 
-Dos nodos con la misma `FragmentConfig` obtienen **exactamente** los mismos pesos, lo que
-permite comparar la ejecución distribuida con la local en los tests
-(`pytest.approx(rel=1e-5)`) sin necesidad de transferir checkpoints.
+Dos procesos con la misma `FragmentConfig` obtienen **exactamente** los mismos pesos, lo
+que permite comparar la ejecución distribuida con la local en los tests
+(`assert_tensors_close(atol=1e-5)`) sin transferir checkpoints. `checksum()` (suma de
+cuadrados de todos los parámetros) es la huella barata que se usa para detectar si dos
+nodos cargaron fragmentos distintos.
 
 ### 3.3 Rangos de capas
 
 `FragmentConfig.layer_start`/`layer_end` definen qué capas globales ejecuta el fragmento.
 Un nodo puede tener varios fragmentos (por ejemplo, su tramo primario y una réplica de la
-cabeza). El protocolo transmite `next_layer`, y el worker elige el fragmento que cubre esa
-capa:
+cabeza). El contrato gRPC transmite `layer_start`, y el plano de datos elige el fragmento
+que **empieza** exactamente en esa capa:
 
 ```python
-fragment = worker.fragment_for(next_layer)  # (0,8) o (9,11)
+fragment = service.fragments[layer_start]  # p. ej. {0: (0-5), 6: (6-9), 10: (10-11)}
 salida = fragment.forward(activaciones)
 ```
 
+Un fragmento se ejecuta **completo**: entrar en mitad de uno recalcularía capas que otro
+nodo ya ha calculado. Si `layer_start` no es el inicio de ningún fragmento, el servicio
+responde `FAILED_PRECONDITION` con la lista de inicios disponibles.
+
 ### 3.4 Empaquetado binario
 
-`encode_activations()` produce `array('f')` con bytes invertidos si la máquina es
-little-endian, de modo que la red siempre transporta **big-endian**. `decode_activations()`
-valida que el tamaño del payload sea exactamente `rows × cols × 4` bytes antes de
-interpretarlo.
+Las activaciones viajan como `bytes` `float32` **little-endian** en orden de filas, sin
+cabecera ni padding:
+
+```python
+# Python (plano de datos)
+tensor = torch.frombuffer(bytearray(payload), dtype=torch.float32).reshape(rows, cols)
+payload = tensor.detach().to("cpu", dtype=torch.float32).contiguous().numpy().tobytes(order="C")
+```
+
+Se usa little-endian porque es el orden nativo de x86-64 y ARM64, y el mismo que escribe
+`prost` desde Rust: `f32::to_le_bytes` y `numpy.tobytes()` producen los mismos bytes sin
+*swap* en la frontera. `decode_activations()` valida que el payload mida exactamente
+`rows × cols × 4` bytes antes de interpretarlo, y `ActivationBuffer::validate` hace la
+misma comprobación en Rust antes de enviar.
 
 ## 4. Por qué el paralelismo por capas encaja con una NCM
 
@@ -167,9 +185,14 @@ interpretarlo.
 `NcmLayerFragment.forward()` es la única frontera que hay que respetar:
 
 ```python
-def forward(self, activations: Sequence[Sequence[float]]) -> list[list[float]]: ...
+def forward(self, activations: torch.Tensor) -> torch.Tensor: ...
 ```
 
-Sustituir la implementación por una que envuelva `torch.nn.Module` mantiene intactos el
-worker, el orquestador, el scheduler y el router. El empaquetado binario (`float32`
-big-endian) ya es el que usa la mayoría de librerías en su conversión a bytes.
+Acepta `[tokens, d_model]` o `[batch, tokens, d_model]` y devuelve la misma forma. Para
+sustituirlo por un transformer real (Hugging Face, `torch.nn.TransformerEncoder`…) basta
+con envolver el módulo y mantener esa firma: el worker en Rust, el orquestador, el
+scheduler, el router y el contrato Protobuf **no cambian**, porque ninguno de ellos sabe
+qué hay dentro del fragmento.
+
+La frontera ya usa `float32` little-endian, que es el orden nativo de NumPy y de `prost`,
+así que no hay conversión de extremidad en el camino crítico.

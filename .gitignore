@@ -28,16 +28,31 @@ htmlcov/
 .benchmarks/
 .hypothesis/
 
+# --- Herramientas de compilación (Rust) ---
+# El protoc vendorizado se descarga a un directorio de build cacheado, nunca al repo.
+*.orig
+*.rej
+
+# --- Plano de control (Rust) ---
+# `target/` es todo lo que produce cargo: compilación, incrementales y perfiles.
+target/
+# Cargo.lock SE VERSIONA: `hecate-node` es un binario, y el lock es lo que garantiza
+# una resolución de dependencias reproducible entre máquinas.
+
 # --- Artefactos HECATE ---
 # Checkpoints NCM, vocabularios VQ-VAE y datasets de benchmark NO se versionan
 # con el código: se publican en HECATE FORGE COMPARADO o en Releases.
 *.ncm
 *.ncm.json
 *.vqvae
+*.pt
+*.pth
 *.safetensors
 *.gguf
 *.bin
 benchmarks/results/
+bench_mock.json
+bench_*.txt
 runtime/
 logs/
 *.log

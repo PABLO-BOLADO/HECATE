@@ -1,9 +1,9 @@
-"""Tokenizador NCM basado en cuantización vectorial residual (VQ-VAE)."""
+"""Tokenizador NCM basado en cuantización vectorial residual (PyTorch)."""
 
 from __future__ import annotations
 
 from hecate.ncm_tokenizer.tokenizer_wrapper import (
-    Frame,
+    DTYPE,
     NcmTokenizer,
     TokenizerConfig,
     TokenizerError,
@@ -11,7 +11,7 @@ from hecate.ncm_tokenizer.tokenizer_wrapper import (
 )
 
 __all__ = [
-    "Frame",
+    "DTYPE",
     "NcmTokenizer",
     "TokenizerConfig",
     "TokenizerError",

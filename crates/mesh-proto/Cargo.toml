@@ -1,0 +1,24 @@
+[package]
+name = "mesh_proto"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Contrato Protobuf y codificación de activaciones entre el plano de control (Rust) y el de datos (Python)."
+
+[lints]
+workspace = true
+
+[dependencies]
+prost.workspace = true
+tonic.workspace = true
+thiserror.workspace = true
+tonic-prost = "0.14.6"
+
+[build-dependencies]
+prost-build = "0.14.4"
+protoc-bin-vendored = "3.3.0"
+tonic-build = "0.14.6"
+tonic-prost-build = "0.14.6"

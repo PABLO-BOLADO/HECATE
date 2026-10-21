@@ -17,7 +17,7 @@ $$
 $$
 
 | Símbolo | Peso por defecto | Significado |
-|---|---|---|
+| --- | --- | --- |
 | $w_\ell$ | 1.0 | La latencia medida pesa 1 a 1. |
 | $w_c$ | 1.0 | Un nodo al 100 % de carga añade 120 ms equivalentes. |
 | $w_k$ | 0.35 | Un nodo con score 1 añade 35 ms; con score 28, 1.25 ms. |
@@ -60,7 +60,7 @@ Si no existe camino completo se lanza `NoRouteAvailable` con la ventana en el me
 Tres nodos, `gpu` saturado pero potente, `mini` sano y `laptop` con réplica implícita:
 
 | Nodo | Latencia | Carga | Score | $\operatorname{cost}(n)$ |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | gpu | 40 ms | 0.8 | 10 | 40 + 96 + 3.5 = **139.5** |
 | mini | 6 ms | 0.2 | 6 | 6 + 24 + 5.8 = **35.8** |
 | laptop | 9 ms | 0.0 | 3 | 9 + 0 + 11.7 = **20.7** |
@@ -115,17 +115,25 @@ router funcione con respuestas de `health` llegadas por red:
 }
 ```
 
-`NodeWorker.health_check()` devuelve además `served_requests`, `failed_requests`,
-`d_model` y `next_hop`, que son útiles para diagnóstico pero no entran en el coste.
+`WorkerState::health()` devuelve además `served_requests`, `failed_requests`, `load` y
+`latency_ms`, que son útiles para diagnóstico pero no entran en el coste. El `load` del
+plano de datos llega por la RPC `Health` y se agrega en el nodo.
 
 ## 8. Ajuste de pesos
 
-```python
-from hecate.router.cost_aware_router import RouteWeights, score_route, RoutingRequest
+```rust
+use mesh_router::{RoutingRequest, RouteWeights, score_route};
 
-# Prioriza latencia sobre capacidad (LAN rápida, nodos pequeños)
-rapido = RouteWeights(latency=2.0, load=1.5, capacity=0.1, hop=0.05, prompt=0.2)
-ruta = score_route(RoutingRequest(), estados, rapido)
+// Prioriza latencia sobre capacidad (LAN rápida, nodos pequeños)
+let rapido = RouteWeights {
+    latency: 2.0,
+    load: 1.5,
+    capacity: 0.1,
+    hop: 0.05,
+    prompt: 0.2,
+};
+let ruta = score_route(RoutingRequest::default(), &estados, rapido, "ncm")?;
+println!("{} saltos, coste {:.1}", ruta.hops(), ruta.cost);
 ```
 
 Recomendaciones:
@@ -133,6 +141,8 @@ Recomendaciones:
 - **Ethernet 1 GbE**: subir `hop` a 0.3-0.5 si el pipeline tiene 3+ nodos.
 - **Nodos muy heterogéneos**: subir `capacity` para no cargar el mini-PC.
 - **Carga variable**: subir `load` para evitar el nodo caliente antes de que se sature.
+- **Plano de datos remoto**: el salto worker → DataPlane por gRPC no se modela como
+  `hop`; entra en `latency` porque el nodo lo mide con su propio EWMA.
 
 ## 9. Lo que el router no hace
 

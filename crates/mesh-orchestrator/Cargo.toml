@@ -1,0 +1,27 @@
+[package]
+name = "mesh_orchestrator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Orquestador del clúster: despliegue de workers, monitorización de salud y failover."
+
+[lints]
+workspace = true
+
+[dependencies]
+mesh_proto.workspace = true
+mesh_router.workspace = true
+mesh_scheduler.workspace = true
+mesh_worker.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tonic.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time"] }

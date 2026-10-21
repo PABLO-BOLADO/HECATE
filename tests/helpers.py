@@ -1,38 +1,25 @@
-"""Utilidades compartidas por la suite de tests de HECATE."""
+"""Utilidades compartidas por la suite de tests del plano de datos."""
 
 from __future__ import annotations
 
 import socket
-from collections.abc import Sequence
 
 import pytest
+import torch
 
 
-def flatten(rows: Sequence[Sequence[float]]) -> list[float]:
-    """Aplana una matriz de activaciones para compararla con ``pytest.approx``."""
-    return [value for row in rows for value in row]
-
-
-def assert_activations_close(
-    actual: Sequence[Sequence[float]],
-    expected: Sequence[Sequence[float]],
+def assert_tensors_close(
+    actual: torch.Tensor,
+    expected: torch.Tensor,
     *,
-    rel: float = 1e-5,
-    abs_tol: float = 1e-6,
+    rel: float = 1e-6,
+    abs_tol: float = 1e-7,
 ) -> None:
-    """Compara dos matrices de activaciones admitiendo el error de ``float32``."""
-    assert len(actual) == len(expected), "número de tokens distinto"
-    for index, (row_a, row_e) in enumerate(zip(actual, expected, strict=True)):
-        assert len(row_a) == len(row_e), f"token {index}: dimensión distinta"
-    assert flatten(actual) == pytest.approx(flatten(expected), rel=rel, abs=abs_tol)
-
-
-def activations(tokens: int = 3, dim: int = 24) -> list[list[float]]:
-    """Activaciones deterministas para comparar ejecuciones locales y remotas."""
-    return [
-        [((token + 1) * (channel + 1) % 7) / 7.0 for channel in range(dim)]
-        for token in range(tokens)
-    ]
+    """Compara dos tensores con tolerancia explícita y mensaje legible."""
+    assert actual.shape == expected.shape, (
+        f"formas distintas: {tuple(actual.shape)} != {tuple(expected.shape)}"
+    )
+    torch.testing.assert_close(actual, expected, rtol=rel, atol=abs_tol)
 
 
 def free_port() -> int:
@@ -40,3 +27,15 @@ def free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         probe.bind(("127.0.0.1", 0))
         return int(probe.getsockname()[1])
+
+
+def deterministic_activations(rows: int = 3, cols: int = 24) -> torch.Tensor:
+    """Activaciones deterministas: el mismo patrón que usa el benchmark en Rust."""
+    grid = torch.arange(1, rows + 1, dtype=torch.float64).reshape(rows, 1)
+    channels = torch.arange(1, cols + 1, dtype=torch.float64).reshape(1, cols)
+    return ((grid * channels) % 7 / 7.0).to(torch.float32)
+
+
+def assert_close(actual: float, expected: float, *, rel: float = 1e-6) -> None:
+    """Compara dos escalares con ``pytest.approx``."""
+    assert actual == pytest.approx(expected, rel=rel)

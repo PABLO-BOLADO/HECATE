@@ -124,8 +124,10 @@ Cuando no hay réplica para todas las capas perdidas:
 1. Se conservan los nodos vivos de la ruta (`route.nodes`).
 2. El orquestador recalcula el plan sobre los supervivientes con `rebalance()`, que
    mantiene el número total de capas y la proporción de cabeza del plan anterior.
-3. Se regeneran los fragmentos de cada superviviente (`NodeWorker.set_plan()`), se
-   reescribe la cadena y se sirve `fallback_model` (`ncm-tiny` por defecto).
+3. Se regeneran los fragmentos de cada superviviente (`WorkerState::set_routing()` con el
+   plan nuevo), se reescribe la cadena y se sirve `fallback_model` (`ncm-tiny` por
+   defecto). El plano de datos de cada nodo se reconfigura fuera de la ruta (`Describe`
+   al arrancar), así que el cambio no cuesta una recarga en caliente.
 4. `status()["state"] == "degraded"` y `status()["model"] == "ncm-tiny"`.
 
 Si no queda ningún superviviente, `status()["state"] == "failed"` y `forward()` lanza
@@ -133,17 +135,18 @@ Si no queda ningún superviviente, `status()["state"] == "failed"` y `forward()`
 
 ## 8. Rebalanceo al incorporar un nodo
 
-`ClusterOrchestrator.add_node()` añade la capacidad, recalcula el plan sobre todos los
-nodos vivos, redespliega (los workers existentes adoptan el plan nuevo con `set_plan()`,
-el nuevo arranca) y vuelve a elegir ruta. Si el plan no cabe (más nodos que capas con el
-mínimo configurado), el nodo se descarta y se lanza `ClusterError`.
+`Cluster::start()` despliega el plan inicial; el crecimiento del clúster se hace con
+`ClusterConfig::new(nodes, total_layers)`: se recalcula el plan sobre todos los nodos
+vivos, se redespliega (los workers existentes adoptan el plan nuevo con
+`WorkerState::set_routing()`, el nuevo arranca) y `rewire()` vuelve a elegir ruta. Si el
+plan no cabe (más nodos que capas con el mínimo configurado), se lanza
+`ClusterError::Scheduler`.
 
 ## 9. Límites del diseño
 
 - **La réplica cubre solo la cabeza** por defecto. Para replicar tramos intermedios basta
   con extender `assign_layers()`: el mapa ya es `capa → [nodos]`, no está limitado a la
-  cabeza.
-- **No hay consenso**: el orquestador es la única autoridad. Dos orquestadores sobre el
+  cabeza.- **No hay consenso**: el orquestador es la única autoridad. Dos orquestadores sobre el
   mismo clúster producirían planes divergentes.
 - **Cambiar un plan cambia pesos** en esta implementación (se regeneran por semilla); en
   un despliegue con checkpoints reales equivaldría a recargar el fragmento, con el coste

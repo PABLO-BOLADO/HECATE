@@ -1,0 +1,70 @@
+//! Worker del pipeline: bucle de red asíncrono en Tokio + cliente del plano de datos.
+//!
+//! # Por qué Rust aquí
+//!
+//! El bucle de red de un nodo hace tres cosas por petición: leer una trama, esperar al
+//! plano de datos y reenviar el resultado. Es **E/S pura**: no hay cómputo que
+//! paralelizar, sino miles de esperas concurrentes que hay que gestionar con el mínimo
+//! coste por tarea. Tokio da tareas de ~2 KiB en lugar de hilos de ~8 MiB de pila, y el
+//! `GIL` de Python no existe: N peticiones simultáneas no se serializan en el bucle de
+//! eventos.
+//!
+//! # Ejemplo
+//!
+//! ```no_run
+//! use std::net::SocketAddr;
+//! use std::time::Duration;
+//! use mesh_worker::{DataPlane, Worker, WorkerConfig};
+//!
+//! # async fn run() -> Result<(), Box<dyn std::error::Error>> {
+//! let plane = DataPlane::new("http://127.0.0.1:50051", Duration::from_secs(5))?;
+//! let config = WorkerConfig::new(
+//!     "nodo-a",
+//!     "127.0.0.1:0".parse::<SocketAddr>()?,
+//!     vec![mesh_scheduler::LayerRange { first: 0, last: 5 }],
+//!     plane,
+//! )?;
+//! let worker = Worker::bind(config).await?;
+//! println!("escuchando en {}", worker.local_addr()?);
+//! # Ok(())
+//! # }
+//! ```
+
+#![deny(missing_docs)]
+
+pub mod client;
+pub mod dataplane;
+pub mod error;
+pub mod frame;
+pub mod mock;
+pub mod pool;
+pub mod worker;
+
+pub use client::{DEFAULT_TIMEOUT, HealthSnapshot, PipelineResponse, WorkerClient};
+pub use dataplane::{DataPlane, DataPlaneDescriptor};
+pub use error::WorkerError;
+pub use frame::{Frame, HopHeader, Op};
+pub use mock::MockDataPlane;
+pub use pool::PeerPool;
+pub use worker::{EWMA_ALPHA, Worker, WorkerConfig, WorkerState};
+
+/// Utilidades compartidas por los tests del crate.
+#[doc(hidden)]
+pub mod testing {
+    /// Reserva un puerto TCP libre en loopback y lo cierra acto seguido.
+    #[must_use]
+    pub fn free_port() -> u16 {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("loopback disponible");
+        let port = listener.local_addr().expect("dirección local").port();
+        drop(listener);
+        port
+    }
+
+    /// Dirección de loopback con puerto libre.
+    #[must_use]
+    pub fn free_addr() -> std::net::SocketAddr {
+        format!("127.0.0.1:{}", free_port())
+            .parse()
+            .expect("dirección válida")
+    }
+}

@@ -1,31 +1,65 @@
-"""HECATE · envoltorio del tokenizador NCM basado en VQ-VAE residual.
+"""Tokenizador NCM basado en cuantización vectorial residual (VQ-VAE) con PyTorch.
 
-Una NCM no tokeniza texto en *subpalabras*: lo convierte en tramas continuas y las
+Una NCM no tokeniza texto en *subpalabras*: convierte la señal en tramas continuas y las
 cuantiza contra un libro de códigos aprendido. Este módulo implementa esa interfaz
-completa (codificar, decodificar, entrenar el libro de códigos, medir uso y
-persistir) con cuantización vectorial residual de varias etapas:
+completa con tensores: codificar, decodificar, entrenar el libro por EMA, medir uso y
+persistir.
 
-    trama -> [VQ etapa 0] -> residuo -> [VQ etapa 1] -> residuo -> [VQ etapa 2]
+Cuantización residual de varias etapas::
+
+    trama -> [VQ 0] -> residuo -> [VQ 1] -> residuo -> [VQ 2]
 
 Cada etapa corrige el error de la anterior, de modo que ``num_stages`` etapas
-multiplican la resolución efectiva del libro de códigos sin aumentar su tamaño.
-Todo el cálculo es determinista y solo usa la biblioteca estándar.
+multiplican la resolución efectiva del libro sin aumentar su tamaño.
+
+Como el fragmento transformer, esto es **plano de datos**: tensores y nada más.
 """
 
 from __future__ import annotations
 
-import json
+import io
 import math
-import random
-from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from typing import Final
+from pathlib import Path
+from typing import TYPE_CHECKING, Final
 
-Frame = list[float]
+import torch
+from torch import Tensor, nn
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+DTYPE: Final[torch.dtype] = torch.float32
+"""Tipo de coma flotante del tokenizador."""
+
+STATE_FORMAT_VERSION: Final[int] = 1
+"""Versión del formato de checkpoint del tokenizador."""
 
 
 class TokenizerError(ValueError):
     """Trama, código o configuración inválidos."""
+
+
+def _coerce_int(payload: Mapping[str, object], key: str, default: int | None = None) -> int:
+    """Lee un entero del payload validando el tipo en tiempo de ejecución."""
+    value = payload.get(key, default)
+    if isinstance(value, bool) or not isinstance(value, int | float | str):
+        raise TokenizerError(f"campo {key!r} ausente o no numérico: {value!r}")
+    try:
+        return int(value)
+    except (TypeError, ValueError) as exc:
+        raise TokenizerError(f"campo {key!r} no es un entero válido: {value!r}") from exc
+
+
+def _coerce_float(payload: Mapping[str, object], key: str, default: float) -> float:
+    """Lee un flotante del payload validando el tipo en tiempo de ejecución."""
+    value = payload.get(key, default)
+    if isinstance(value, bool) or not isinstance(value, int | float | str):
+        raise TokenizerError(f"campo {key!r} ausente o no numérico: {value!r}")
+    try:
+        return float(value)
+    except (TypeError, ValueError) as exc:
+        raise TokenizerError(f"campo {key!r} no es un número válido: {value!r}") from exc
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,9 +70,9 @@ class TokenizerConfig:
         frame_dim: Dimensión de cada trama (bytes por trama en el frontend de texto).
         codebook_size: Número de centroides por etapa.
         num_stages: Etapas de cuantización residual.
-        commitment: Factor de compromiso (peso del error de cuantización al entrenar).
+        commitment: Peso del reinicio de códigos muertos en ``[0, 1]``.
         seed: Semilla de inicialización del libro de códigos.
-        learning_rate: Tasa de actualización de centroides (EMA simplificada).
+        learning_rate: Tasa de actualización de centroides (EMA).
     """
 
     frame_dim: int = 16
@@ -62,180 +96,188 @@ class TokenizerConfig:
         if self.codebook_size**self.num_stages > 2**63:
             raise TokenizerError("demasiadas combinaciones de códigos para 64 bits")
 
+    @property
+    def vocab_size(self) -> int:
+        """Tamaño efectivo del vocabulario (códigos por etapa por número de etapas)."""
+        return self.codebook_size * self.num_stages
 
-class VectorQuantizer:
-    """Cuantizador vectorial de una etapa (búsqueda exhaustiva + EMA).
+    def to_dict(self) -> dict[str, float | int]:
+        """Serializa la configuración a un diccionario plano."""
+        return dict(asdict(self))
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> TokenizerConfig:
+        """Reconstruye la configuración desde un diccionario.
+
+        Raises:
+            TokenizerError: Si faltan campos o los tipos no encajan.
+        """
+        return cls(
+            frame_dim=_coerce_int(payload, "frame_dim"),
+            codebook_size=_coerce_int(payload, "codebook_size"),
+            num_stages=_coerce_int(payload, "num_stages"),
+            commitment=_coerce_float(payload, "commitment", 0.25),
+            seed=_coerce_int(payload, "seed", 7),
+            learning_rate=_coerce_float(payload, "learning_rate", 0.35),
+        )
+
+
+class VectorQuantizer(nn.Module):
+    """Cuantizador vectorial de una etapa con libro de códigos aprendido por EMA.
 
     Args:
-        config: Configuración del tokenizador (se usan ``frame_dim``, ``codebook_size``,
-            ``seed`` y ``learning_rate``).
-        stage: Índice de la etapa, usado para derivar la semilla.
+        codebook_size: Número de centroides.
+        frame_dim: Dimensión de cada trama.
+        seed: Semilla de inicialización del libro.
+        device: Dispositivo de ejecución.
     """
 
-    def __init__(self, config: TokenizerConfig, stage: int = 0) -> None:
-        self.config = config
-        self.stage = stage
-        rng = random.Random(config.seed + 7919 * stage)
-        self.codebook: list[Frame] = [
-            [rng.uniform(-1.0, 1.0) for _ in range(config.frame_dim)]
-            for _ in range(config.codebook_size)
-        ]
-        self._counts: list[int] = [0] * config.codebook_size
+    # Anotaciones de atributos dinámicos de ``nn.Module``: PyTorch los resuelve vía
+    # ``__setattr__``/``register_buffer`` y mypy solo vería ``Tensor | Module``.
+    codebook: nn.Parameter
+    counts: Tensor
+
+    def __init__(
+        self, codebook_size: int, frame_dim: int, seed: int = 7, device: str = "cpu"
+    ) -> None:
+        super().__init__()
+        generator = torch.Generator(device="cpu").manual_seed(seed)
+        initial = torch.empty(codebook_size, frame_dim).uniform_(-1.0, 1.0, generator=generator)
+        self.codebook = nn.Parameter(initial.to(device=device, dtype=DTYPE), requires_grad=False)
+        self.register_buffer(
+            "counts", torch.zeros(codebook_size, dtype=torch.long), persistent=True
+        )
 
     def __len__(self) -> int:
-        return len(self.codebook)
+        return int(self.codebook.shape[0])
 
-    def nearest(self, frame: Sequence[float]) -> tuple[int, float]:
-        """Busca el centroide más cercano en distancia euclídea al cuadrado.
+    @property
+    def frame_dim(self) -> int:
+        """Dimensión de trama del libro."""
+        return int(self.codebook.shape[1])
+
+    def nearest(self, frames: Tensor) -> tuple[Tensor, Tensor]:
+        """Busca el centroide más cercano de cada trama.
 
         Args:
-            frame: Trama de entrada.
+            frames: Tensor ``[N, frame_dim]``.
 
         Returns:
-            ``(índice, error)`` donde ``error`` es la distancia al cuadrado.
+            ``(indices, errors)`` con la forma ``[N]``; ``errors`` es la distancia
+            euclídea al cuadrado.
 
         Raises:
-            TokenizerError: Si la trama tiene dimensión incorrecta.
+            TokenizerError: Si la forma no coincide con la dimensión del libro.
         """
-        if len(frame) != self.config.frame_dim:
+        if frames.dim() != 2 or frames.shape[1] != self.frame_dim:
+            raise TokenizerError(f"se esperaba [N, {self.frame_dim}], llegó {tuple(frames.shape)}")
+        distances = torch.cdist(frames.to(dtype=DTYPE), self.codebook, p=2.0).pow(2)
+        errors, indices = distances.min(dim=1)
+        return indices, errors
+
+    def encode(self, frames: Tensor) -> tuple[Tensor, Tensor]:
+        """Cuantiza tramas y devuelve los códigos junto con el residuo."""
+        indices, _ = self.nearest(frames)
+        residual = frames - self.codebook[indices]
+        return indices, residual
+
+    def decode(self, indices: Tensor) -> Tensor:
+        """Reconstruye las tramas asociadas a los códigos.
+
+        Raises:
+            TokenizerError: Si algún código está fuera del libro.
+        """
+        if indices.dim() != 1:
+            raise TokenizerError("los códigos deben ser un tensor 1-D")
+        if indices.numel() == 0:
+            raise TokenizerError("no hay códigos que decodificar")
+        if int(indices.min()) < 0 or int(indices.max()) >= len(self):
             raise TokenizerError(
-                f"trama de dimensión {len(frame)} != frame_dim {self.config.frame_dim}"
+                f"código fuera del libro de {len(self)} entradas: "
+                f"[{int(indices.min())}, {int(indices.max())}]"
             )
-        best_index = 0
-        best_error = math.inf
-        for index, centroid in enumerate(self.codebook):
-            error = math.fsum((frame[d] - centroid[d]) ** 2 for d in range(len(frame)))
-            if error < best_error:
-                best_index, best_error = index, error
-        return best_index, best_error
+        return self.codebook[indices]
 
-    def encode(self, frame: Sequence[float]) -> tuple[int, Frame]:
-        """Cuantiza la trama y devuelve el código junto con el residuo."""
-        index, _ = self.nearest(frame)
-        centroid = self.codebook[index]
-        return index, [frame[d] - centroid[d] for d in range(len(centroid))]
+    @torch.no_grad()
+    def update(self, frames: Tensor, learning_rate: float, commitment: float) -> float:
+        """Ajusta los centroides hacia la media de las tramas asignadas (una pasada).
 
-    def decode(self, code: int) -> Frame:
-        """Reconstruye el centroide asociado a ``code``.
-
-        Raises:
-            TokenizerError: Si el código está fuera del libro.
-        """
-        if not 0 <= code < len(self.codebook):
-            raise TokenizerError(f"código {code} fuera del libro de {len(self.codebook)} entradas")
-        return list(self.codebook[code])
-
-    def update(
-        self, frames: Sequence[Sequence[float]], learning_rate: float | None = None
-    ) -> float:
-        """Ajusta los centroides hacia las tramas observadas (una pasada tipo k-means).
-
-        Cada centroide se mueve hacia la **media** de las tramas que lo han elegido, no
-        hacia la última trama vista: con una sola trama por centroide ambos
-        comportamientos coinciden, pero con tramas repetidas la media evita que el
-        libro oscile y garantiza convergencia.
-
-        Los códigos que no se usan en la pasada se re-siembran suavemente hacia una
-        trama de entrenamiento, con una intensidad proporcional al factor de
-        ``commitment`` (reinicio de códigos muertos). Así el libro no se queda con
-        entradas iniciales inútiles.
+        Los códigos que no se usan se re-siembran suavemente hacia tramas de
+        entrenamiento con una intensidad proporcional a ``commitment``, de modo que el
+        libro no se queda con entradas iniciales inútiles.
 
         Args:
-            frames: Tramas de entrenamiento.
-            learning_rate: Tasa de aprendizaje; ``None`` usa la de la configuración.
+            frames: Tensor ``[N, frame_dim]``.
+            learning_rate: Tasa de actualización en ``(0, 1]``.
+            commitment: Intensidad del reinicio de códigos muertos en ``[0, 1]``.
 
         Returns:
             Error de cuantización medio de la pasada, antes de actualizar.
-
-        Raises:
-            TokenizerError: Si no se aportan tramas o la tasa no es válida.
         """
-        if not frames:
-            raise TokenizerError("se necesita al menos una trama para entrenar")
-        rate = self.config.learning_rate if learning_rate is None else learning_rate
-        if not 0.0 < rate <= 1.0:
-            raise TokenizerError("learning_rate debe estar en (0, 1]")
-
-        groups: dict[int, list[Sequence[float]]] = {}
-        total_error = 0.0
-        for frame in frames:
-            index, error = self.nearest(frame)
-            groups.setdefault(index, []).append(frame)
-            total_error += error
-
-        for index, group in groups.items():
-            centroid = self.codebook[index]
-            for d in range(len(centroid)):
-                mean = math.fsum(frame[d] for frame in group) / len(group)
-                centroid[d] += rate * (mean - centroid[d])
-            self._counts[index] += len(group)
-
-        if self.config.commitment > 0.0:
-            unused = [index for index in range(len(self.codebook)) if index not in groups]
-            for offset, index in enumerate(unused):
-                sample = frames[-1 - (offset % len(frames))]
-                centroid = self.codebook[index]
-                for d in range(len(centroid)):
-                    centroid[d] += self.config.commitment * (sample[d] - centroid[d])
-
-        return total_error / len(frames)
+        indices, errors = self.nearest(frames)
+        means = float(errors.mean())
+        used = torch.zeros(len(self), dtype=torch.bool, device=self.codebook.device)
+        used[indices] = True
+        for code in torch.unique(indices).tolist():
+            mask = indices == code
+            target = frames[mask].mean(dim=0)
+            self.codebook[code] += learning_rate * (target - self.codebook[code])
+            self.counts[code] += int(mask.sum())
+        if commitment > 0.0:
+            unused = (~used).nonzero(as_tuple=True)[0]
+            if unused.numel() > 0:
+                samples = frames[torch.arange(unused.numel()) % frames.shape[0]]
+                self.codebook[unused] += commitment * (samples - self.codebook[unused])
+        return means
 
     def usage(self) -> dict[str, float]:
-        """Uso del libro: entradas utilizadas y reparto del tráfico."""
-        hits = sum(self._counts)
-        used = sum(1 for count in self._counts if count > 0)
-        share = max(self._counts) / hits if hits else 0.0
+        """Uso del libro: entradas utilizadas, cobertura y concentración del tráfico."""
+        hits = int(self.counts.sum())
+        used = int((self.counts > 0).sum())
+        dominant = float(self.counts.max()) / hits if hits else 0.0
         return {
-            "stage": float(self.stage),
             "entries_used": float(used),
-            "coverage": used / len(self.codebook),
-            "dominant_share": share,
+            "coverage": used / len(self),
+            "dominant_share": dominant,
+            "hits": float(hits),
         }
 
-    def state_dict(self) -> list[list[float]]:
-        """Copia defensiva del libro de códigos."""
-        return [list(centroid) for centroid in self.codebook]
 
-    def load_state_dict(self, state: Sequence[Sequence[float]]) -> None:
-        """Carga un libro de códigos validando dimensiones.
-
-        Raises:
-            TokenizerError: Si el número de entradas o su dimensión no coinciden.
-        """
-        if len(state) != len(self.codebook):
-            raise TokenizerError(f"{len(state)} entradas != {len(self.codebook)} esperadas")
-        for index, centroid in enumerate(state):
-            if len(centroid) != self.config.frame_dim:
-                raise TokenizerError(f"centroide {index}: dimensión incorrecta")
-            if not all(math.isfinite(value) for value in centroid):
-                raise TokenizerError(f"centroide {index}: valores no finitos")
-        self.codebook = [list(centroid) for centroid in state]
-
-
-class NcmTokenizer:
+class NcmTokenizer(nn.Module):
     """Tokenizador NCM completo: texto → tramas → códigos residuales → texto.
 
     Args:
         config: Configuración del tokenizador.
+        device: Dispositivo de ejecución.
 
     Example:
         >>> tokenizer = NcmTokenizer(TokenizerConfig(frame_dim=8, codebook_size=16))
-        >>> codes = tokenizer.encode_text("hecate")
-        >>> len(codes) == 1  # 6 bytes caben en una trama de 8
+        >>> len(tokenizer.encode_text("hecate")[0]) == 3  # 3 etapas
         True
     """
 
-    def __init__(self, config: TokenizerConfig | None = None) -> None:
+    def __init__(self, config: TokenizerConfig | None = None, device: str = "cpu") -> None:
+        super().__init__()
         self.config = config or TokenizerConfig()
-        self.stages = [
-            VectorQuantizer(self.config, stage) for stage in range(self.config.num_stages)
+        self.device_name = device
+        stages = [
+            VectorQuantizer(
+                self.config.codebook_size,
+                self.config.frame_dim,
+                seed=self.config.seed + 7919 * stage,
+                device=device,
+            )
+            for stage in range(self.config.num_stages)
         ]
+        self.stages = nn.ModuleList(stages)
+        # Referencia tipada a las etapas: ``nn.ModuleList`` itera como ``Module``.
+        self.typed_stages: tuple[VectorQuantizer, ...] = tuple(stages)
 
     # ------------------------------------------------------------------ metadatos
     @property
     def vocab_size(self) -> int:
-        """Tamaño efectivo del vocabulario (códigos por etapa por número de etapas)."""
-        return self.config.codebook_size * self.config.num_stages
+        """Tamaño efectivo del vocabulario."""
+        return self.config.vocab_size
 
     @property
     def frame_dim(self) -> int:
@@ -249,145 +291,136 @@ class NcmTokenizer:
         )
 
     # ------------------------------------------------------- frontend byte → trama
-    def text_to_frames(self, text: str) -> list[Frame]:
+    def text_to_frames(self, text: str) -> Tensor:
         """Convierte texto UTF-8 en tramas normalizadas a ``[-1, 1]``.
 
         Cada byte pasa a ser una componente de la trama: ``(byte - 127.5) / 127.5``.
         El último bloque se rellena con ceros si no llega a ``frame_dim``.
         """
         payload = text.encode("utf-8")
-        frames: list[Frame] = []
+        frames: list[list[float]] = []
         for offset in range(0, max(len(payload), 1), self.config.frame_dim):
             chunk = payload[offset : offset + self.config.frame_dim]
             padded = bytes(chunk) + b"\x00" * (self.config.frame_dim - len(chunk))
             frames.append([(byte - 127.5) / 127.5 for byte in padded])
-        return frames
+        return torch.tensor(frames, dtype=DTYPE, device=self.device_name)
 
-    def frames_to_text(self, frames: Sequence[Sequence[float]]) -> str:
+    def frames_to_text(self, frames: Tensor) -> str:
         """Reconstruye texto a partir de tramas (con reemplazo de bytes inválidos)."""
-        raw = bytearray()
-        for frame in frames:
-            for value in frame:
-                byte = round(value * 127.5 + 127.5)
-                raw.append(min(255, max(0, byte)))
-        return bytes(raw).rstrip(b"\x00").decode("utf-8", errors="replace")
+        values = (frames.detach().to("cpu", dtype=DTYPE) * 127.5 + 127.5).round()
+        raw = bytes(int(value) for value in values.flatten().to(torch.int64).clamp(0, 255))
+        return raw.rstrip(b"\x00").decode("utf-8", errors="replace")
 
     # -------------------------------------------------------------- cuantización
-    def encode_frames(self, frames: Sequence[Sequence[float]]) -> list[list[int]]:
-        """Cuantiza tramas en códigos residuales: una lista de códigos por trama.
+    @torch.no_grad()
+    def encode_frames(self, frames: Tensor) -> Tensor:
+        """Cuantiza tramas en códigos residuales: tensor ``[N, num_stages]``.
 
         Raises:
-            TokenizerError: Si no hay tramas o alguna tiene dimensión incorrecta.
+            TokenizerError: Si no hay tramas o la forma es incorrecta.
         """
-        if not frames:
-            raise TokenizerError("no hay tramas que codificar")
-        codes: list[list[int]] = []
-        for frame in frames:
-            residual: Frame = list(frame)
-            frame_codes: list[int] = []
-            for stage in self.stages:
-                code, residual = stage.encode(residual)
-                frame_codes.append(code)
-            codes.append(frame_codes)
-        return codes
+        if frames.dim() != 2 or frames.shape[0] == 0:
+            raise TokenizerError(f"se esperaba [N, frame_dim] con N>0, llegó {tuple(frames.shape)}")
+        residual = frames.to(device=self.device_name, dtype=DTYPE)
+        codes: list[Tensor] = []
+        for stage in self.typed_stages:
+            indices, residual = stage.encode(residual)
+            codes.append(indices)
+        return torch.stack(codes, dim=1)
 
-    def decode_codes(self, codes: Sequence[Sequence[int]]) -> list[Frame]:
+    @torch.no_grad()
+    def decode_codes(self, codes: Tensor) -> Tensor:
         """Reconstruye tramas sumando los centroides de todas las etapas.
 
         Raises:
-            TokenizerError: Si no hay códigos o su longitud no coincide con las etapas.
+            TokenizerError: Si la forma no coincide con el número de etapas.
         """
-        if not codes:
+        if codes.dim() != 2 or codes.shape[1] != self.config.num_stages:
+            raise TokenizerError(
+                f"se esperaban [N, {self.config.num_stages}] códigos, llegó {tuple(codes.shape)}"
+            )
+        if codes.shape[0] == 0:
             raise TokenizerError("no hay códigos que decodificar")
-        frames: list[Frame] = []
-        for frame_codes in codes:
-            if len(frame_codes) != len(self.stages):
-                raise TokenizerError(
-                    f"se esperaban {len(self.stages)} códigos por trama, "
-                    f"llegaron {len(frame_codes)}"
-                )
-            frame = [0.0] * self.config.frame_dim
-            for stage, code in zip(self.stages, frame_codes, strict=True):
-                centroid = stage.decode(code)
-                for d in range(self.config.frame_dim):
-                    frame[d] += centroid[d]
-            frames.append(frame)
+        frames = torch.zeros(
+            codes.shape[0], self.config.frame_dim, dtype=DTYPE, device=self.device_name
+        )
+        for position, stage in enumerate(self.typed_stages):
+            frames += stage.decode(codes[:, position].to(self.device_name))
         return frames
 
-    def quantize(self, frames: Sequence[Sequence[float]]) -> list[Frame]:
+    def quantize(self, frames: Tensor) -> Tensor:
         """Atajo: cuantiza y reconstruye (útil para medir el error de reconstrucción)."""
         return self.decode_codes(self.encode_frames(frames))
 
-    def reconstruction_error(self, frames: Sequence[Sequence[float]]) -> float:
-        """Error cuadrático medio por componente entre original y reconstrucción."""
-        if not frames:
+    @torch.no_grad()
+    def reconstruction_error(self, frames: Tensor) -> float:
+        """Error cuadrático medio por componente entre original y reconstrucción.
+
+        Raises:
+            TokenizerError: Si no hay tramas para evaluar.
+        """
+        if frames.dim() != 2 or frames.shape[0] == 0:
             raise TokenizerError("no hay tramas para evaluar")
         rebuilt = self.quantize(frames)
-        error = math.fsum(
-            (frames[i][d] - rebuilt[i][d]) ** 2
-            for i in range(len(frames))
-            for d in range(self.config.frame_dim)
-        )
-        return error / (len(frames) * self.config.frame_dim)
+        return float((frames.to(rebuilt.device) - rebuilt).pow(2).mean())
 
     # ---------------------------------------------------------------- API texto
-    def encode_text(self, text: str) -> list[list[int]]:
+    def encode_text(self, text: str) -> Tensor:
         """Codifica texto en códigos NCM."""
         return self.encode_frames(self.text_to_frames(text))
 
-    def decode_text(self, codes: Sequence[Sequence[int]]) -> str:
+    def decode_text(self, codes: Tensor) -> str:
         """Decodifica códigos NCM a texto (pérdida posible por cuantización)."""
         return self.frames_to_text(self.decode_codes(codes))
 
     # -------------------------------------------------------------- entrenamiento
-    def train(
+    def train_codebooks(
         self,
-        frames: Sequence[Sequence[float]],
+        frames: Tensor,
         *,
         epochs: int = 1,
         learning_rate: float | None = None,
     ) -> list[float]:
-        """Entrena el libro de códigos con descenso por EMA sobre las tramas.
+        """Entrena el libro de códigos por EMA sobre las tramas.
 
-        Cada etapa se entrena con el residuo que deja la etapa anterior, que es
-        exactamente lo que ocurre en inferencia.
+        Cada etapa se entrena con el residuo que deja la anterior, que es exactamente lo
+        que ocurre en inferencia.
 
         Args:
-            frames: Tramas de entrenamiento.
+            frames: Tramas de entrenamiento ``[N, frame_dim]``.
             epochs: Número de pasadas.
-            learning_rate: Tasa de aprendizaje; ``None`` usa la configuración.
+            learning_rate: Tasa de aprendizaje; ``None`` usa la de la configuración.
 
         Returns:
-            Error medio de reconstrucción por época (descendente en la práctica).
+            Error de reconstrucción por época (decreciente en la práctica).
 
         Raises:
             TokenizerError: Si no hay tramas o ``epochs`` no es positivo.
         """
-        if not frames:
+        if frames.dim() != 2 or frames.shape[0] == 0:
             raise TokenizerError("no hay tramas para entrenar")
         if epochs <= 0:
             raise TokenizerError("epochs debe ser positivo")
+        rate = self.config.learning_rate if learning_rate is None else learning_rate
+        if not 0.0 < rate <= 1.0:
+            raise TokenizerError("learning_rate debe estar en (0, 1]")
         history: list[float] = []
         for _ in range(epochs):
-            residuals: list[Frame] = [list(frame) for frame in frames]
-            for stage in self.stages:
-                stage.update(residuals, learning_rate)
-                next_residuals: list[Frame] = []
-                for frame in residuals:
-                    _, residual = stage.encode(frame)
-                    next_residuals.append(residual)
-                residuals = next_residuals
+            residual = frames.to(device=self.device_name, dtype=DTYPE)
+            for stage in self.typed_stages:
+                stage.update(residual, rate, self.config.commitment)
+                _, residual = stage.encode(residual)
             history.append(self.reconstruction_error(frames))
         return history
 
     def train_text(self, text: str, *, epochs: int = 10) -> list[float]:
         """Entrena el tokenizador sobre un corpus de texto arbitrario."""
-        return self.train(self.text_to_frames(text), epochs=epochs)
+        return self.train_codebooks(self.text_to_frames(text), epochs=epochs)
 
     # ------------------------------------------------------------------ métricas
     def codebook_usage(self) -> list[dict[str, float]]:
         """Uso agregado de cada etapa del libro de códigos."""
-        return [stage.usage() for stage in self.stages]
+        return [stage.usage() for stage in self.typed_stages]
 
     def summary(self) -> dict[str, object]:
         """Resumen serializable del tokenizador para logs y ``/status``."""
@@ -400,47 +433,84 @@ class NcmTokenizer:
         }
 
     # ------------------------------------------------------------------ estado
-    def to_json(self, *, indent: int | None = None) -> str:
-        """Serializa configuración y libros de códigos."""
-        return json.dumps(
+    def save(self, path: str | Path) -> None:
+        """Persiste configuración y libros de códigos."""
+        torch.save(
             {
-                "config": asdict(self.config),
-                "codebooks": [stage.state_dict() for stage in self.stages],
+                "format": STATE_FORMAT_VERSION,
+                "config": self.config.to_dict(),
+                "state_dict": {key: value.cpu() for key, value in self.state_dict().items()},
             },
-            indent=indent,
+            path,
         )
 
     @classmethod
-    def from_json(cls, payload: str) -> NcmTokenizer:
-        """Reconstruye un tokenizador desde :meth:`to_json`.
+    def load(cls, path: str | Path, device: str = "cpu") -> NcmTokenizer:
+        """Carga un tokenizador guardado con :meth:`save`.
 
         Raises:
-            TokenizerError: Si el JSON no es válido o las formas no coinciden.
+            TokenizerError: Si el fichero no tiene el formato esperado.
         """
         try:
-            data = json.loads(payload)
-            config = TokenizerConfig(**data["config"])
-        except (json.JSONDecodeError, KeyError, TypeError) as exc:
-            raise TokenizerError(f"checkpoint de tokenizador inválido: {exc}") from exc
-        tokenizer = cls(config)
-        codebooks = data["codebooks"]
-        if len(codebooks) != tokenizer.config.num_stages:
-            raise TokenizerError("número de libros de códigos incompatible con la configuración")
-        for stage, codebook in zip(tokenizer.stages, codebooks, strict=True):
-            stage.load_state_dict([[float(value) for value in entry] for entry in codebook])
-        return tokenizer
-
-    def save(self, path: str) -> None:
-        """Persiste el tokenizador en disco."""
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(self.to_json())
+            payload = torch.load(path, map_location="cpu", weights_only=True)
+        except (RuntimeError, OSError) as exc:
+            raise TokenizerError(f"checkpoint ilegible: {exc}") from exc
+        return cls.from_payload(payload, device=device)
 
     @classmethod
-    def load(cls, path: str) -> NcmTokenizer:
-        """Carga un tokenizador guardado con :meth:`save`."""
-        with open(path, encoding="utf-8") as handle:
-            return cls.from_json(handle.read())
+    def from_payload(cls, payload: dict[str, object], device: str = "cpu") -> NcmTokenizer:
+        """Reconstruye el tokenizador desde el diccionario de :meth:`save`.
+
+        Raises:
+            TokenizerError: Si la versión o las claves no coinciden.
+        """
+        if payload.get("format") != STATE_FORMAT_VERSION:
+            raise TokenizerError(f"versión de checkpoint {payload.get('format')!r} incompatible")
+        config_payload = payload.get("config")
+        if not isinstance(config_payload, dict):
+            raise TokenizerError("checkpoint sin configuración")
+        state = payload.get("state_dict")
+        if not isinstance(state, dict):
+            raise TokenizerError("checkpoint sin pesos")
+        tokenizer = cls(TokenizerConfig.from_dict(config_payload), device=device)
+        try:
+            tokenizer.load_state_dict(state)
+        except RuntimeError as exc:
+            raise TokenizerError(f"pesos incompatibles: {exc}") from exc
+        return tokenizer
+
+    def to_bytes(self) -> bytes:
+        """Serializa el tokenizador a memoria."""
+        buffer = io.BytesIO()
+        torch.save(
+            {
+                "format": STATE_FORMAT_VERSION,
+                "config": self.config.to_dict(),
+                "state_dict": {key: value.cpu() for key, value in self.state_dict().items()},
+            },
+            buffer,
+        )
+        return buffer.getvalue()
+
+    @classmethod
+    def from_bytes(cls, payload: bytes, device: str = "cpu") -> NcmTokenizer:
+        """Reconstruye un tokenizador serializado con :meth:`to_bytes`.
+
+        Raises:
+            TokenizerError: Si el contenido no es un checkpoint válido.
+        """
+        try:
+            state = torch.load(io.BytesIO(payload), map_location="cpu", weights_only=True)
+        except (RuntimeError, OSError) as exc:
+            raise TokenizerError(f"checkpoint ilegible: {exc}") from exc
+        return cls.from_payload(state, device=device)
 
 
-DEFAULT_FRAME_DIM: Final[int] = 16
-"""Dimensión de trama por defecto (16 bytes por trama)."""
+def _cosine(a: Tensor, b: Tensor) -> float:
+    """Similitud coseno entre dos tensores aplanados (utilidad de diagnóstico)."""
+    left = a.flatten().to(dtype=DTYPE)
+    right = b.flatten().to(dtype=DTYPE)
+    denominator = float(torch.linalg.vector_norm(left) * torch.linalg.vector_norm(right))
+    if math.isclose(denominator, 0.0):
+        return 0.0
+    return float(torch.dot(left, right)) / denominator

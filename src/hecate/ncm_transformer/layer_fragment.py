@@ -1,35 +1,65 @@
-"""HECATE · fragmento de capas del transformer NCM.
+"""Fragmento de capas del transformer NCM, implementado con PyTorch.
 
 Un *fragmento* es la unidad distribuible del modelo: un conjunto contiguo de bloques
 transformer con sus pesos, capaz de recibir activaciones ``[tokens, d_model]`` y
 devolver activaciones de la misma forma para el nodo siguiente del pipeline.
 
-La implementación es intencionadamente autocontenida (solo biblioteca estándar):
+Este módulo es **plano de datos**: solo hace matemáticas de tensor. No abre sockets, no
+sabe nada del clúster y no importa nada del plano de control. El worker en Rust lo
+invoca por gRPC una vez por salto y por fragmento.
 
-* RMSNorm pre-norm + atención causal multi-cabeza + SwiGLU, el mismo esqueleto que
-  usan las NCM reales.
-* Pesos inicializados de forma determinista a partir de una semilla, de modo que dos
-  nodos que carguen la misma configuración obtienen exactamente el mismo fragmento.
-* Serialización JSON del estado y empaquetado binario de activaciones para la red.
+Elección de ``float32``: es el formato del contrato gRPC (`bytes` little-endian, 4
+bytes por elemento). Los pesos se inicializan de forma determinista a partir de una
+semilla para que dos nodos que carguen la misma configuración obtengan exactamente el
+mismo fragmento, lo que permite comparar la ejecución distribuida con la local.
 """
 
 from __future__ import annotations
 
-import json
+import io
 import math
-import random
-import sys
-from array import array
-from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from typing import Final
+from pathlib import Path
+from typing import TYPE_CHECKING, Final
 
-Matrix = list[float]
-"""Matriz aplanada en orden de filas (``rows * cols`` elementos)."""
+import torch
+from torch import Tensor, nn
+from torch.nn import functional
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+DTYPE: Final[torch.dtype] = torch.float32
+"""Tipo de coma flotante del plano de datos (contrato gRPC: `f32` little-endian)."""
+
+STATE_FORMAT_VERSION: Final[int] = 1
+"""Versión del formato de checkpoint; se valida al cargar."""
 
 
 class FragmentError(ValueError):
     """Configuración o activaciones incompatibles con el fragmento."""
+
+
+def _coerce_int(payload: Mapping[str, object], key: str, default: int | None = None) -> int:
+    """Lee un entero del payload validando el tipo en tiempo de ejecución."""
+    value = payload.get(key, default)
+    if isinstance(value, bool) or not isinstance(value, int | float | str):
+        raise FragmentError(f"campo {key!r} ausente o no numérico: {value!r}")
+    try:
+        return int(value)
+    except (TypeError, ValueError) as exc:
+        raise FragmentError(f"campo {key!r} no es un entero válido: {value!r}") from exc
+
+
+def _coerce_float(payload: Mapping[str, object], key: str, default: float) -> float:
+    """Lee un flotante del payload validando el tipo en tiempo de ejecución."""
+    value = payload.get(key, default)
+    if isinstance(value, bool) or not isinstance(value, int | float | str):
+        raise FragmentError(f"campo {key!r} ausente o no numérico: {value!r}")
+    try:
+        return float(value)
+    except (TypeError, ValueError) as exc:
+        raise FragmentError(f"campo {key!r} no es un número válido: {value!r}") from exc
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,8 +91,8 @@ class FragmentConfig:
             raise FragmentError("d_model debe ser divisible por n_heads")
         if self.layer_end < self.layer_start:
             raise FragmentError("layer_end no puede ser menor que layer_start")
-        if self.rms_eps <= 0:
-            raise FragmentError("rms_eps debe ser positivo")
+        if not math.isfinite(self.rms_eps) or self.rms_eps <= 0:
+            raise FragmentError("rms_eps debe ser positivo y finito")
 
     @property
     def num_layers(self) -> int:
@@ -74,301 +104,240 @@ class FragmentConfig:
         """Dimensión de cada cabeza de atención."""
         return self.d_model // self.n_heads
 
+    def to_dict(self) -> dict[str, float | int]:
+        """Serializa la configuración a un diccionario plano."""
+        return dict(asdict(self))
 
-def _init_matrix(rng: random.Random, rows: int, cols: int, scale: float) -> Matrix:
-    """Inicializa una matriz aplanada con distribución uniforme centrada en cero."""
-    return [rng.uniform(-scale, scale) for _ in range(rows * cols)]
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> FragmentConfig:
+        """Reconstruye la configuración desde un diccionario.
 
-
-def _matvec(matrix: Sequence[float], rows: int, cols: int, vector: Sequence[float]) -> list[float]:
-    """Multiplica una matriz aplanada ``(rows, cols)`` por un vector columna."""
-    if len(vector) != cols:
-        raise FragmentError(f"dimensión incompatible: vector {len(vector)} vs matriz {cols}")
-    return [
-        math.fsum(matrix[row * cols + col] * vector[col] for col in range(cols))
-        for row in range(rows)
-    ]
-
-
-def _rms_norm(vector: Sequence[float], weight: Sequence[float], eps: float) -> list[float]:
-    """RMSNorm: normaliza por la raíz de la media cuadrática y escala por ``weight``."""
-    mean_square = math.fsum(value * value for value in vector) / len(vector)
-    scale = 1.0 / math.sqrt(mean_square + eps)
-    return [weight[index] * value * scale for index, value in enumerate(vector)]
-
-
-def _silu(value: float) -> float:
-    """SiLU/Swish numéricamente estable."""
-    if value >= 0:
-        return value / (1.0 + math.exp(-value))
-    exp_value = math.exp(value)
-    return value * exp_value / (1.0 + exp_value)
+        Raises:
+            FragmentError: Si faltan campos o los tipos no encajan.
+        """
+        return cls(
+            d_model=_coerce_int(payload, "d_model"),
+            n_heads=_coerce_int(payload, "n_heads"),
+            d_ff=_coerce_int(payload, "d_ff"),
+            layer_start=_coerce_int(payload, "layer_start"),
+            layer_end=_coerce_int(payload, "layer_end"),
+            seed=_coerce_int(payload, "seed", 1103),
+            rms_eps=_coerce_float(payload, "rms_eps", 1e-6),
+        )
 
 
-def _softmax(scores: Sequence[float]) -> list[float]:
-    """Softmax estable (resta el máximo antes de exponenciar)."""
-    peak = max(scores)
-    exps = [math.exp(score - peak) for score in scores]
-    total = math.fsum(exps)
-    return [value / total for value in exps]
+class RMSNorm(nn.Module):
+    """Normalización por raíz de la media cuadrática.
+
+    ``y = x / sqrt(mean(x^2) + eps) * weight``
+    """
+
+    def __init__(self, d_model: int, eps: float = 1e-6) -> None:
+        super().__init__()
+        self.eps = eps
+        self.weight = nn.Parameter(torch.ones(d_model))
+
+    def forward(self, hidden: Tensor) -> Tensor:
+        """Normaliza la última dimensión escalando por ``weight``."""
+        variance = hidden.pow(2).mean(dim=-1, keepdim=True)
+        return hidden * torch.rsqrt(variance + self.eps) * self.weight
 
 
-class NcmLayerFragment:
-    """Fragmento ejecutable de la red NCM.
+class NcmBlock(nn.Module):
+    """Bloque transformer pre-norm: atención causal + SwiGLU, ambos con residual."""
+
+    def __init__(self, config: FragmentConfig) -> None:
+        super().__init__()
+        self.n_heads = config.n_heads
+        self.head_dim = config.head_dim
+        self.d_model = config.d_model
+        self.norm_attn = RMSNorm(config.d_model, config.rms_eps)
+        self.qkv = nn.Linear(config.d_model, 3 * config.d_model, bias=False)
+        self.out_proj = nn.Linear(config.d_model, config.d_model, bias=False)
+        self.norm_ff = RMSNorm(config.d_model, config.rms_eps)
+        self.gate = nn.Linear(config.d_model, config.d_ff, bias=False)
+        self.up = nn.Linear(config.d_model, config.d_ff, bias=False)
+        self.down = nn.Linear(config.d_ff, config.d_model, bias=False)
+
+    def forward(self, hidden: Tensor) -> Tensor:
+        """Aplica atención causal y SwiGLU sobre ``hidden`` de forma ``[B, T, D]``."""
+        batch, tokens, _ = hidden.shape
+        normed = self.norm_attn(hidden)
+        qkv = self.qkv(normed).view(batch, tokens, 3, self.n_heads, self.head_dim)
+        query, key, value = qkv.unbind(dim=2)
+        query = query.transpose(1, 2)
+        key = key.transpose(1, 2)
+        value = value.transpose(1, 2)
+        attended: Tensor = functional.scaled_dot_product_attention(
+            query, key, value, is_causal=True, dropout_p=0.0
+        )
+        attended = attended.transpose(1, 2).reshape(batch, tokens, self.d_model)
+        after_attention = hidden + self.out_proj(attended)
+        gate: Tensor = functional.silu(self.gate(self.norm_ff(after_attention)))
+        output: Tensor = after_attention + self.down(gate * self.up(self.norm_ff(after_attention)))
+        return output
+
+
+class NcmLayerFragment(nn.Module):
+    """Fragmento ejecutable del modelo NCM.
 
     Args:
         config: Hiperparámetros y rango de capas del fragmento.
+        device: Dispositivo de ejecución (``cpu``, ``cuda``...). Por defecto ``cpu``.
 
     Raises:
         FragmentError: Si la configuración es inconsistente.
 
     Example:
         >>> fragment = NcmLayerFragment(FragmentConfig(layer_start=0, layer_end=1))
-        >>> len(fragment.forward([[0.1] * 24, [0.2] * 24]))
-        2
+        >>> output = fragment(torch.zeros(2, 24))
+        >>> tuple(output.shape)
+        (2, 24)
     """
 
-    def __init__(self, config: FragmentConfig | None = None) -> None:
+    def __init__(self, config: FragmentConfig | None = None, device: str = "cpu") -> None:
+        super().__init__()
         self.config = config or FragmentConfig()
-        rng = random.Random(self.config.seed)
-        d_model, d_ff = self.config.d_model, self.config.d_ff
-        proj_scale = 1.0 / math.sqrt(d_model)
-        ff_scale = 1.0 / math.sqrt(d_ff)
-        self._blocks: list[dict[str, Matrix]] = []
-        for _ in range(self.config.num_layers):
-            self._blocks.append(
-                {
-                    "ln1": [1.0] * d_model,
-                    "wq": _init_matrix(rng, d_model, d_model, proj_scale),
-                    "wk": _init_matrix(rng, d_model, d_model, proj_scale),
-                    "wv": _init_matrix(rng, d_model, d_model, proj_scale),
-                    "wo": _init_matrix(rng, d_model, d_model, proj_scale),
-                    "ln2": [1.0] * d_model,
-                    "w1": _init_matrix(rng, d_ff, d_model, proj_scale),
-                    "w2": _init_matrix(rng, d_model, d_ff, ff_scale),
-                    "w3": _init_matrix(rng, d_ff, d_model, proj_scale),
-                }
-            )
+        self.device_name = device
+        torch.manual_seed(self.config.seed)
+        self.blocks = nn.ModuleList(NcmBlock(self.config) for _ in range(self.config.num_layers))
+        self.to(device=device, dtype=DTYPE)
+        self.eval()
+        for parameter in self.parameters():
+            parameter.requires_grad_(False)
 
     # ------------------------------------------------------------------ metadatos
-    @property
-    def num_layers(self) -> int:
-        """Número de capas que ejecuta el fragmento."""
-        return len(self._blocks)
-
     @property
     def d_model(self) -> int:
         """Dimensión esperada de las activaciones de entrada y salida."""
         return self.config.d_model
 
+    @property
+    def layer_start(self) -> int:
+        """Primera capa global del fragmento."""
+        return self.config.layer_start
+
+    @property
+    def layer_end(self) -> int:
+        """Última capa global del fragmento (inclusive)."""
+        return self.config.layer_end
+
     def __repr__(self) -> str:
         return (
-            f"NcmLayerFragment(layers={self.config.layer_start}-{self.config.layer_end}, "
-            f"d_model={self.d_model}, n_heads={self.config.n_heads})"
+            f"NcmLayerFragment(layers={self.layer_start}-{self.layer_end}, "
+            f"d_model={self.d_model}, n_heads={self.config.n_heads}, "
+            f"device={self.device_name})"
         )
 
     def checksum(self) -> float:
-        """Suma de cuadrados de todos los pesos (verificación de integridad barata)."""
-        return math.fsum(
-            math.fsum(value * value for value in matrix)
-            for block in self._blocks
-            for matrix in block.values()
-        )
+        """Suma de cuadrados de todos los parámetros (verificación de integridad barata)."""
+        with torch.no_grad():
+            return sum(float(parameter.pow(2).sum()) for parameter in self.parameters())
 
     # ------------------------------------------------------------------ ejecución
-    def forward(self, activations: Sequence[Sequence[float]]) -> list[list[float]]:
-        """Ejecuta el fragmento sobre una secuencia de activaciones.
+    @torch.no_grad()
+    def forward(self, activations: Tensor) -> Tensor:
+        """Ejecuta el fragmento sobre las activaciones.
 
         Args:
-            activations: Secuencia ``[tokens][d_model]``.
+            activations: Tensor ``[tokens, d_model]`` o ``[batch, tokens, d_model]``.
 
         Returns:
-            Activaciones de salida con la misma forma.
+            Tensor de la misma forma que la entrada.
 
         Raises:
-            FragmentError: Si la secuencia está vacía o la dimensión no coincide.
+            FragmentError: Si la forma o la dimensión no coinciden.
         """
-        if not activations:
+        if activations.dim() == 2:
+            hidden = activations.unsqueeze(0)
+            squeeze = True
+        elif activations.dim() == 3:
+            hidden = activations
+            squeeze = False
+        else:
+            raise FragmentError(
+                "se esperaba [tokens, d_model] o [batch, tokens, d_model], "
+                f"llegó {tuple(activations.shape)}"
+            )
+        if hidden.shape[-1] != self.d_model:
+            raise FragmentError(f"dimensión {hidden.shape[-1]} != d_model {self.d_model}")
+        if hidden.shape[1] == 0:
             raise FragmentError("se necesita al menos un token")
-        hidden = [list(token) for token in activations]
-        for index, token in enumerate(hidden):
-            if len(token) != self.d_model:
-                raise FragmentError(
-                    f"token {index}: dimensión {len(token)} != d_model {self.d_model}"
-                )
-        for block in self._blocks:
-            hidden = self._block_forward(hidden, block)
-        return hidden
-
-    def _block_forward(
-        self, hidden: list[list[float]], block: dict[str, Matrix]
-    ) -> list[list[float]]:
-        """Aplica pre-norm + atención + pre-norm + SwiGLU con residuales."""
-        eps = self.config.rms_eps
-        d_model = self.d_model
-        normed = [_rms_norm(token, block["ln1"], eps) for token in hidden]
-        attended = self._attention(normed, block)
-        after_attention = [
-            [hidden[t][d] + attended[t][d] for d in range(d_model)] for t in range(len(hidden))
-        ]
-        normed_2 = [_rms_norm(token, block["ln2"], eps) for token in after_attention]
-        outputs: list[list[float]] = []
-        for position, token in enumerate(after_attention):
-            delta = self._mlp(normed_2[position], block)
-            outputs.append([token[d] + delta[d] for d in range(d_model)])
-        return outputs
-
-    def _attention(
-        self, hidden: Sequence[Sequence[float]], block: dict[str, Matrix]
-    ) -> list[list[float]]:
-        """Atención causal multi-cabeza seguida de proyección de salida."""
-        d_model = self.d_model
-        head_dim = self.config.head_dim
-        n_heads = self.config.n_heads
-        tokens = len(hidden)
-        queries = [_matvec(block["wq"], d_model, d_model, token) for token in hidden]
-        keys = [_matvec(block["wk"], d_model, d_model, token) for token in hidden]
-        values = [_matvec(block["wv"], d_model, d_model, token) for token in hidden]
-        scale = 1.0 / math.sqrt(head_dim)
-        heads: list[list[list[float]]] = [
-            [[0.0] * head_dim for _ in range(n_heads)] for _ in range(tokens)
-        ]
-        for position in range(tokens):
-            for head in range(n_heads):
-                start = head * head_dim
-                stop = start + head_dim
-                query = queries[position][start:stop]
-                scores = [
-                    math.fsum(query[d] * keys[source][start + d] for d in range(head_dim)) * scale
-                    for source in range(position + 1)
-                ]
-                weights = _softmax(scores)
-                for source in range(position + 1):
-                    weight = weights[source]
-                    for d in range(head_dim):
-                        heads[position][head][d] += weight * values[source][start + d]
-        flattened = [
-            [component for head in heads[position] for component in head]
-            for position in range(tokens)
-        ]
-        return [_matvec(block["wo"], d_model, d_model, vector) for vector in flattened]
-
-    def _mlp(self, vector: Sequence[float], block: dict[str, Matrix]) -> list[float]:
-        """Capa SwiGLU: ``w2(silu(w1 x) * w3 x)``."""
-        gate = _matvec(block["w1"], self.config.d_ff, self.d_model, vector)
-        up = _matvec(block["w3"], self.config.d_ff, self.d_model, vector)
-        activated = [_silu(gate[i]) * up[i] for i in range(len(gate))]
-        return _matvec(block["w2"], self.d_model, self.config.d_ff, activated)
+        hidden = hidden.to(device=self.device_name, dtype=DTYPE)
+        for block in self.blocks:
+            hidden = block(hidden)
+        return hidden.squeeze(0) if squeeze else hidden
 
     # ------------------------------------------------------------------ estado
-    def state_dict(self) -> dict[str, list[float]]:
-        """Estado plano del fragmento (clave ``block{i}.{matriz}`` → lista de floats)."""
-        state: dict[str, list[float]] = {}
-        for index, block in enumerate(self._blocks):
-            for name, matrix in block.items():
-                state[f"block{index}.{name}"] = list(matrix)
-        return state
-
-    def load_state_dict(self, state: dict[str, list[float]]) -> None:
-        """Carga el estado validando que todas las formas coincidan.
-
-        Raises:
-            FragmentError: Si falta una clave o su longitud es incorrecta.
-        """
-        expected = self.state_dict()
-        if set(state) != set(expected):
-            missing = sorted(set(expected) - set(state))
-            extra = sorted(set(state) - set(expected))
-            raise FragmentError(f"estado incompatible: faltan {missing}, sobran {extra}")
-        for key, target in expected.items():
-            if len(state[key]) != len(target):
-                raise FragmentError(f"{key}: {len(state[key])} valores != {len(target)} esperados")
-            if not all(math.isfinite(value) for value in state[key]):
-                raise FragmentError(f"{key}: contiene valores no finitos")
-        for index, block in enumerate(self._blocks):
-            for name in block:
-                block[name] = list(state[f"block{index}.{name}"])
-
-    def to_json(self, *, indent: int | None = None) -> str:
-        """Serializa configuración y pesos a JSON (checkpoints portables)."""
-        return json.dumps(
-            {"config": asdict(self.config), "weights": self.state_dict()},
-            indent=indent,
-            sort_keys=True,
-        )
+    def save(self, path: str | Path) -> None:
+        """Guarda configuración y pesos en un ``.pt`` con ``torch.save``."""
+        payload = {
+            "format": STATE_FORMAT_VERSION,
+            "config": self.config.to_dict(),
+            "state_dict": {key: value.cpu() for key, value in self.state_dict().items()},
+        }
+        torch.save(payload, path)
 
     @classmethod
-    def from_json(cls, payload: str) -> NcmLayerFragment:
-        """Reconstruye un fragmento desde :meth:`to_json`.
+    def load(cls, path: str | Path, device: str = "cpu") -> NcmLayerFragment:
+        """Carga un fragmento guardado con :meth:`save`.
 
         Raises:
-            FragmentError: Si el JSON no contiene configuración o pesos válidos.
+            FragmentError: Si el fichero no tiene el formato esperado.
         """
         try:
-            data = json.loads(payload)
-            config = FragmentConfig(**data["config"])
-        except (json.JSONDecodeError, KeyError, TypeError) as exc:
-            raise FragmentError(f"checkpoint inválido: {exc}") from exc
-        fragment = cls(config)
-        fragment.load_state_dict(
-            {key: [float(value) for value in values] for key, values in data["weights"].items()}
-        )
-        return fragment
-
-    def save(self, path: str) -> None:
-        """Guarda el fragmento en disco como JSON UTF-8."""
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(self.to_json())
+            payload = torch.load(path, map_location="cpu", weights_only=True)
+        except (RuntimeError, OSError) as exc:
+            raise FragmentError(f"checkpoint ilegible: {exc}") from exc
+        return cls.from_payload(payload, device=device)
 
     @classmethod
-    def load(cls, path: str) -> NcmLayerFragment:
-        """Carga un fragmento guardado con :meth:`save`."""
-        with open(path, encoding="utf-8") as handle:
-            return cls.from_json(handle.read())
+    def from_payload(cls, payload: dict[str, object], device: str = "cpu") -> NcmLayerFragment:
+        """Reconstruye el fragmento desde el diccionario de :meth:`save`.
 
+        Raises:
+            FragmentError: Si la versión o las claves no coinciden.
+        """
+        version = payload.get("format")
+        if version != STATE_FORMAT_VERSION:
+            raise FragmentError(
+                f"versión de checkpoint {version!r} incompatible con {STATE_FORMAT_VERSION}"
+            )
+        config_payload = payload.get("config")
+        if not isinstance(config_payload, dict):
+            raise FragmentError("checkpoint sin configuración")
+        state = payload.get("state_dict")
+        if not isinstance(state, dict):
+            raise FragmentError("checkpoint sin pesos")
+        fragment = cls(FragmentConfig.from_dict(config_payload), device=device)
+        try:
+            fragment.load_state_dict(state)
+        except RuntimeError as exc:
+            raise FragmentError(f"pesos incompatibles: {exc}") from exc
+        return fragment
 
-def encode_activations(tokens: Sequence[Sequence[float]]) -> tuple[bytes, int, int]:
-    """Empaqueta activaciones como ``float32`` big-endian para el transporte.
-
-    Args:
-        tokens: Secuencia ``[tokens][d_model]`` (todas las filas del mismo tamaño).
-
-    Returns:
-        ``(payload, filas, columnas)``.
-
-    Raises:
-        FragmentError: Si la secuencia está vacía o es irregular.
-    """
-    if not tokens:
-        raise FragmentError("no hay activaciones que empaquetar")
-    cols = len(tokens[0])
-    if any(len(row) != cols for row in tokens):
-        raise FragmentError("activaciones irregulares: todas las filas deben tener igual longitud")
-    values = array("f", [component for row in tokens for component in row])
-    if sys.byteorder == "little":
-        values.byteswap()
-    return values.tobytes(), len(tokens), cols
-
-
-def decode_activations(payload: bytes, rows: int, cols: int) -> list[list[float]]:
-    """Desempaqueta activaciones generadas por :func:`encode_activations`.
-
-    Raises:
-        FragmentError: Si el tamaño del payload no coincide con ``rows * cols``.
-    """
-    if rows <= 0 or cols <= 0:
-        raise FragmentError("filas y columnas deben ser positivas")
-    if len(payload) != rows * cols * 4:
-        raise FragmentError(
-            f"payload de {len(payload)} bytes incompatible con {rows}x{cols} float32"
+    def to_bytes(self) -> bytes:
+        """Serializa el fragmento a memoria (útil para transportarlo o hashearlo)."""
+        buffer = io.BytesIO()
+        torch.save(
+            {
+                "format": STATE_FORMAT_VERSION,
+                "config": self.config.to_dict(),
+                "state_dict": {key: value.cpu() for key, value in self.state_dict().items()},
+            },
+            buffer,
         )
-    values = array("f")
-    values.frombytes(payload)
-    if sys.byteorder == "little":
-        values.byteswap()
-    flat = values.tolist()
-    return [flat[row * cols : (row + 1) * cols] for row in range(rows)]
+        return buffer.getvalue()
 
+    @classmethod
+    def from_bytes(cls, payload: bytes, device: str = "cpu") -> NcmLayerFragment:
+        """Reconstruye un fragmento serializado con :meth:`to_bytes`.
 
-DEFAULT_FRAGMENT_LAYERS: Final[int] = 1
-"""Capas por defecto de un fragmento mínimo (útil en pruebas y nodos autónomos)."""
+        Raises:
+            FragmentError: Si el contenido no es un checkpoint válido.
+        """
+        try:
+            state = torch.load(io.BytesIO(payload), map_location="cpu", weights_only=True)
+        except (RuntimeError, OSError) as exc:
+            raise FragmentError(f"checkpoint ilegible: {exc}") from exc
+        return cls.from_payload(state, device=device)

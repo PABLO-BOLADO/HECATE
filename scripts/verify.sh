@@ -2,17 +2,30 @@
 #
 # HECATE · verificación local (sustituto íntegro de cualquier CI en la nube).
 #
-# Ejecuta, en este orden y abortando al primer fallo:
-#   1. ruff check          (lint)
-#   2. ruff format --check (formato)
-#   3. mypy                (tipado estático sobre src/hecate)
-#   4. pytest + cobertura  (tests/ con umbral mínimo)
-#   5. documentación       (README.md y docs/*.md existen y no están vacíos)
+# Cubre los DOS planos de la arquitectura híbrida:
+#
+#   Plano de datos — Python + PyTorch (`src/hecate`, `tests/`)
+#     1. ruff check              (lint)
+#     2. ruff format --check     (formato)
+#     3. mypy                    (tipado estático estricto)
+#     4. pytest + cobertura      (suite del plano de datos)
+#     5. contrato Protobuf       (los stubs de Python no derivan del `.proto`)
+#
+#   Contrato y plano de control — Rust + Tokio (`crates/`)
+#     6. cargo fmt --check       (formato de Rust)
+#     7. cargo clippy -D warnings(análisis estático con los lints del workspace)
+#     8. cargo test --workspace  (tests de unidad + integración de Rust)
+#     9. cargo build --release   (el binario `hecate-node` compila y enlaza)
+#
+#   Documentación
+#    10. README.md y docs/*.md existen y no están vacíos
 #
 # Uso:
-#   ./scripts/verify.sh              # verificación completa
-#   COVERAGE_MIN=80 ./scripts/verify.sh
+#   ./scripts/verify.sh                 # verificación completa (ambos planos)
+#   COVERAGE_MIN=80 ./scripts/verify.sh # umbral de cobertura del plano de datos
 #   PYTHON=/ruta/a/python ./scripts/verify.sh
+#   SKIP_RUST=1 ./scripts/verify.sh     # solo plano de datos (sin toolchain Rust)
+#   CARGO=/ruta/a/cargo ./scripts/verify.sh
 #
 # Código de salida: 0 si todo pasa, 1 si algo falla.
 set -Eeuo pipefail
@@ -22,6 +35,7 @@ cd "$ROOT_DIR"
 
 COVERAGE_MIN="${COVERAGE_MIN:-70}"
 MIN_DOC_BYTES="${MIN_DOC_BYTES:-200}"
+SKIP_RUST="${SKIP_RUST:-0}"
 REQUIRED_DOCS=(
   "README.md"
   "docs/architecture.md"
@@ -39,7 +53,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=5
+STEP_TOTAL=10
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=6
 STEP=0
 
 section() {
@@ -76,6 +91,33 @@ resolve_python() {
   fi
 }
 
+# ------------------------------------------------------------------ toolchain Rust
+# rustup instala los binarios en ~/.cargo/bin, que puede no estar en el PATH de un
+# shell no interactivo (hooks de git, tareas programadas). En Windows hay que exponer
+# además el linker de GNU (WinLibs) que usa el target *-pc-windows-gnu.
+prepare_rust_path() {
+  if ! command -v cargo >/dev/null 2>&1 && [[ -d "${HOME}/.cargo/bin" ]]; then
+    PATH="${HOME}/.cargo/bin:${PATH}"
+  fi
+  if [[ -n "${MSYSTEM:-}" || "$(uname -s 2>/dev/null || printf '')" == MINGW* ]]; then
+    if ! command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1; then
+      local winlibs
+      winlibs="$(find "${LOCALAPPDATA:-$HOME/AppData/Local}/Microsoft/WinGet/Packages" \
+        -maxdepth 3 -type d -name bin -path '*mingw64*' 2>/dev/null | head -n 1 || true)"
+      [[ -n "$winlibs" ]] && PATH="${winlibs}:${PATH}"
+    fi
+  fi
+  export PATH
+}
+
+resolve_cargo() {
+  if [[ -n "${CARGO:-}" ]]; then
+    printf '%s' "$CARGO"
+  else
+    printf 'cargo'
+  fi
+}
+
 printf '%s%sHECATE · verificación local%s\n' "$C_BOLD" "$C_BLUE" "$C_RESET"
 printf '  raíz:   %s\n' "$ROOT_DIR"
 printf '  rama:   %s\n' "$(git rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'sin-git')"
@@ -86,13 +128,30 @@ PY="$(resolve_python)"
 [[ -x "$PY" || -n "$(command -v "$PY" 2>/dev/null)" ]] || die "PYTHON=$PY no es ejecutable"
 printf '  python: %s (%s)\n' "$PY" "$("$PY" --version 2>&1)"
 
+if [[ "$SKIP_RUST" == "1" ]]; then
+  warn "SKIP_RUST=1: se omite el plano de control (Rust + Tokio)"
+else
+  prepare_rust_path
+  CARGO_BIN="$(resolve_cargo)"
+  if ! command -v "$CARGO_BIN" >/dev/null 2>&1; then
+    printf '\n%s  ✘ no se encontró cargo%s\n' "$C_RED" "$C_RESET" >&2
+    printf '    instala el toolchain con:\n' >&2
+    printf '      winget install Rustlang.Rustup\n' >&2
+    printf '      rustup default stable-x86_64-pc-windows-gnu\n' >&2
+    printf '      winget install BrechtSanders.WinLibs.POSIX.MSVCRT   (linker de GNU)\n' >&2
+    printf '    o verifica solo el plano de datos con SKIP_RUST=1.\n' >&2
+    exit 1
+  fi
+  printf '  cargo:  %s (%s)\n' "$CARGO_BIN" "$("$CARGO_BIN" --version 2>&1)"
+fi
+
 # --------------------------------------------------------------- 1. lint (ruff)
-section "ruff check · lint"
+section "ruff check · lint del plano de datos"
 "$PY" -m ruff check --no-fix .
 pass "sin avisos de lint"
 
 # ----------------------------------------------------------- 2. formato (ruff)
-section "ruff format --check · formato"
+section "ruff format --check · formato de Python"
 "$PY" -m ruff format --check .
 pass "formato consistente"
 
@@ -102,11 +161,45 @@ section "mypy · tipado estático de src/hecate"
 pass "tipado correcto (modo estricto)"
 
 # ------------------------------------------------------- 4. tests + cobertura
-section "pytest · suite con cobertura (mínimo ${COVERAGE_MIN} %)"
+section "pytest · suite del plano de datos (mínimo ${COVERAGE_MIN} %)"
 "$PY" -m pytest --cov=hecate --cov-report=term-missing --cov-report=xml --cov-fail-under="$COVERAGE_MIN"
 pass "tests en verde y cobertura suficiente"
 
-# ---------------------------------------------------------- 5. documentación
+# ------------------------------------------------------ 5. contrato Protobuf
+section "contrato Protobuf · stubs de Python alineados con proto/"
+[[ -f "scripts/gen-proto.sh" ]] || die "falta scripts/gen-proto.sh: no se puede verificar la deriva del contrato"
+bash scripts/gen-proto.sh --check
+pass "los stubs generados coinciden con proto/hecate/mesh/v1/dataplane.proto"
+
+# ------------------------------------------------------------- 6. cargo fmt
+if [[ "$SKIP_RUST" != "1" ]]; then
+  section "cargo fmt --check · formato de Rust"
+  "$CARGO_BIN" fmt --all -- --check
+  pass "formato consistente"
+fi
+
+# ------------------------------------------------------------ 7. cargo clippy
+if [[ "$SKIP_RUST" != "1" ]]; then
+  section "cargo clippy · lints del workspace (warnings = error)"
+  "$CARGO_BIN" clippy --workspace --all-targets --locked -- -D warnings
+  pass "clippy limpio"
+fi
+
+# -------------------------------------------------------------- 8. cargo test
+if [[ "$SKIP_RUST" != "1" ]]; then
+  section "cargo test · suite del plano de control (Rust + Tokio)"
+  "$CARGO_BIN" test --workspace --locked
+  pass "tests de Rust en verde"
+fi
+
+# --------------------------------------------------------- 9. build de release
+if [[ "$SKIP_RUST" != "1" ]]; then
+  section "cargo build --release · binario hecate-node"
+  "$CARGO_BIN" build --release --locked -p hecate_node
+  pass "binario de release compilado y enlazado"
+fi
+
+# ---------------------------------------------------------- 10. documentación
 section "documentación · README y docs"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do
@@ -130,5 +223,6 @@ fi
 [[ "$missing" -eq 0 ]] || die "documentación incompleta"
 pass "documentación completa"
 
-printf '\n%s%sTODO EN VERDE%s — la rama puede publicarse (hook pre-push satisfecho)\n\n' \
+printf '\n%s%sTODO EN VERDE%s — plano de datos (Python) y plano de control (Rust) verificados\n' \
   "$C_BOLD" "$C_GREEN" "$C_RESET"
+printf 'la rama puede publicarse (hook pre-push satisfecho)\n\n'

@@ -59,37 +59,40 @@ flowchart LR
 
 ### Script de referencia
 
-```python
-import statistics
-import time
+La medición es parte del binario: `hecate-node bench` arranca un clúster real (nodos en
+Tokio y, si se le da `--data-plane`, un plano de datos gRPC), calienta, mide y emite JSON.
 
-from hecate.orchestrator.cluster_orchestrator import ClusterOrchestrator
-from hecate.scheduler.weighted_sharding import NodeCapacity
+```bash
+# 1. Control aislado: plano de datos simulado en Rust (no hay PyTorch en la medida)
+cargo build --release
+./target/release/hecate-node bench --mock \
+  --nodes 3 --layers 12 --tokens 8 --d-model 24 \
+  --requests 400 --concurrency 1,4,8,32 --json
 
-nodos = [
-    NodeCapacity("a", vram_gb=6.0, ram_gb=32.0, port=7010),
-    NodeCapacity("b", vram_gb=0.0, ram_gb=16.0, npu_tops=8.0, port=7011),
-]
-entrada = [[0.05] * 24 for _ in range(8)]
+# 2. Pipeline híbrido real: el worker llama por gRPC al plano de datos en Python
+python -m hecate.dataplane --listen 127.0.0.1:50051 --layers 0-5,6-9,10-11 &
+./target/release/hecate-node bench --data-plane http://127.0.0.1:50051 \
+  --nodes 3 --layers 12 --tokens 8 --d-model 24 \
+  --requests 400 --concurrency 1,4,8,32 --json
 
-cluster = ClusterOrchestrator(nodos, total_layers=12)
-cluster.start()
-
-for _ in range(10):  # calentamiento
-    cluster.forward(entrada)
-
-muestras = []
-for _ in range(30):
-    inicio = time.perf_counter()
-    header, _ = cluster.forward(entrada)
-    muestras.append((time.perf_counter() - inicio) * 1000.0)
-    assert header["trace"] == ["a", "b"]
-
-print(
-    f"mediana {statistics.median(muestras):.2f} ms · p95 {statistics.quantiles(muestras, n=20)[18]:.2f} ms"
-)
-cluster.shutdown()
+# 3. Estado del plano de datos antes y después (sanity check)
+./target/release/hecate-node probe --data-plane http://127.0.0.1:50051
 ```
+
+El JSON incluye `nodes`, `concurrency`, `requests`, `data_plane`, `p50_ms`, `p95_ms`,
+`p99_ms`, `mean_ms`, `throughput_rps` y `errors`. **`errors` debe ser 0**: una medida con
+errores no es una medida.
+
+Diferencias metodológicas con un bench en proceso:
+
+- **Calentamiento**: 10 peticiones descartadas.
+- **Reparto**: las peticiones se dividen entre `concurrency` tareas Tokio; el reparto es
+  exacto (`base + 1` para las primeras).
+- **Percentiles**: `p50/p95/p99` por índice redondeado sobre la muestra ordenada.
+- **Puertos efímeros**: `DEFAULT_BASE_PORT = 0`, así dos benches pueden convivir.
+- **Dos medidas separadas**: `--mock` mide el plano de control puro; `--data-plane` mide
+  la suma. Restar la primera de la segunda da el coste del plano de datos. Publicar solo
+  una de las dos oculta información.
 
 ## 5. Qué comparar
 
@@ -99,8 +102,10 @@ cluster.shutdown()
 | **Heterogeneidad** | Reparto uniforme vs ponderado | El ponderado reduce la burbuja del nodo lento. |
 | **Redundancia** | `replicate_head_ratio` 0 / 0.25 / 0.5 | Más réplica = más memoria usada, menos tiempo de failover. |
 | **Failover** | Matar cabeza / cola | Con réplica: `healthy`; sin réplica: `degraded` con `ncm-tiny`. |
-| **Carga** | 1, 4, 16 peticiones concurrentes | Dónde aparece la cola y qué nodo se satura primero. |
+| **Carga** | 1, 4, 16, 32 peticiones concurrentes | Dónde aparece la cola y qué plano se satura primero. |
 | **Transporte** | loopback vs 1 GbE vs WiFi | Cuantifica el coste de los saltos. |
+| **Reparto de coste** | `--mock` vs `--data-plane` | Cuánto del total es control (Tokio) y cuánto es datos (PyTorch). |
+| **`max_workers`** | 1, 4, 8, 16 en el plano de datos | Punto donde el servidor gRPC satura antes que la GPU. |
 
 ## 6. Presentación de resultados
 
@@ -109,22 +114,25 @@ Plantilla obligatoria para publicar en la forja:
 ```markdown
 ### Configuración
 - commit: <sha>
-- python: <versión>, OS: <os>
+- rust: <rustc --version>, python: <versión>, OS: <os>
 - nodos: <tabla de hardware>
 - plan: <total_layers, assignments, head_layers>
+- plano de datos: <compartido o por nodo, device, max_workers>
 - pesos: <sharding y routing>
 
-### Resultados (30 repeticiones, entrada 8×24)
-| Configuración | TTFT (ms) | Total mediana (ms) | p95 (ms) | Throughput (req/s) | Fidelidad |
+### Resultados (400 peticiones por nivel, entrada 8×24)
+| Concurrencia | p50 | p95 | p99 | Throughput | Errores |
 |---|---|---|---|---|---|
-| 1 nodo (base) | | | | | referencia |
-| 2 nodos | | | | | ≤1e-5 |
-| 2 nodos + failover | | | | | ≤1e-5 |
+| control (`--mock`) 1 | | | | | 0 |
+| control (`--mock`) 8 | | | | | 0 |
+| híbrido (`--data-plane`) 1 | | | | | 0 |
+| híbrido (`--data-plane`) 8 | | | | | 0 |
 
 ### Observaciones
+- porcentaje del tiempo atribuible al plano de datos
 - ...
 ### Reproducir
-`python scripts/bench_....py` (adjunto en la release)
+`hecate-node bench ...` (comando exacto, adjunto en la release)
 ```
 
 ## 7. Errores que invalidan una medición

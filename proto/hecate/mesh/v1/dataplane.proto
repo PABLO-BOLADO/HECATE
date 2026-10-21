@@ -1,0 +1,81 @@
+// Contrato Protobuf entre el plano de control (Rust) y el plano de datos (Python).
+// Fuente única de verdad: el build de Rust (tonic-build) y el de Python
+// (grpcio-tools) generan su código a partir de este fichero.
+
+syntax = "proto3";
+
+package hecate.mesh.v1;
+
+// Servicio que expone el plano de datos (tokenizador VQ-VAE + fragmentos NCM).
+//
+// El worker en Rust es el único cliente: nunca ejecuta matemáticas de tensor, solo
+// mueve bytes. Esta frontera es la que permite que el plano de datos viva en Python
+// con PyTorch mientras el plano de control corre en Tokio.
+service DataPlane {
+  // Describe el modelo servido: dimensión, rango de capas y dispositivo.
+  // Se llama una vez al arrancar el nodo, nunca en la ruta crítica.
+  rpc Describe(DescribeRequest) returns (DescribeResponse);
+
+  // Salud del proceso de datos (carga, latencia EWMA, peticiones servidas).
+  // Se llama desde el monitor del orquestador, fuera de la ruta crítica.
+  rpc Health(HealthRequest) returns (HealthResponse);
+
+  // Ejecuta el fragmento NCM que empieza en `layer_start` sobre las activaciones.
+  // Es la única llamada en la ruta crítica de una petición de inferencia.
+  rpc Forward(ForwardRequest) returns (ForwardResponse);
+}
+
+message DescribeRequest {}
+
+message DescribeResponse {
+  string node_id = 1;
+  string model = 2;
+  uint32 d_model = 3;
+  repeated LayerRange layers = 4;
+  uint32 tokenizer_frame_dim = 5;
+  uint32 tokenizer_vocab_size = 6;
+  string device = 7;
+  uint32 dtype_bytes = 8;
+}
+
+// Rango de capas inclusivo en ambos extremos.
+message LayerRange {
+  uint32 first = 1;
+  uint32 last = 2;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool alive = 1;
+  double load = 2;
+  double latency_ms = 3;
+  uint64 served_requests = 4;
+  uint64 failed_requests = 5;
+}
+
+message ForwardRequest {
+  string request_id = 1;
+  // Capa por la que empieza el fragmento a ejecutar. Debe ser el inicio exacto de
+  // un fragmento del plano de datos: un fragmento se ejecuta completo.
+  uint32 layer_start = 2;
+  uint32 token_count = 3;
+  uint32 d_model = 4;
+  // Activaciones `float32` little-endian en orden de filas: token_count * d_model
+  // elementos, sin cabecera ni padding. Se usa un `bytes` crudo en lugar de un
+  // `repeated float` porque el varint de protobuf triplica el tamaño en la red.
+  bytes activations = 5;
+  bool want_trace = 6;
+}
+
+message ForwardResponse {
+  string request_id = 1;
+  uint32 token_count = 2;
+  uint32 d_model = 3;
+  // Activaciones de salida, mismo formato que la petición.
+  bytes activations = 4;
+  // Última capa ejecutada (inclusive). El worker reenvía a partir de layer_end + 1.
+  uint32 layer_end = 5;
+  double compute_ms = 6;
+  repeated string trace = 7;
+}

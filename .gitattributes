@@ -13,6 +13,18 @@
 *.svg text eol=lf
 *.cfg text eol=lf
 
+# Plano de control: código Rust y contrato Protobuf.
+*.rs text eol=lf
+*.proto text eol=lf
+Cargo.lock text eol=lf
+*.mermaid text eol=lf
+
+# Los stubs generados se marcan como generados para que GitHub no los muestre
+# en los diffs por defecto (se regeneran con scripts/gen-proto.sh).
+src/hecate/mesh/v1/*_pb2.py linguist-generated=true
+src/hecate/mesh/v1/*_pb2.pyi linguist-generated=true
+src/hecate/mesh/v1/*_pb2_grpc.py linguist-generated=true
+
 *.bat text eol=crlf
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
@@ -22,6 +34,8 @@
 *.vqvae binary
 *.safetensors binary
 *.gguf binary
+*.pt binary
+*.pth binary
 *.png binary
 *.jpg binary
 *.zip binary

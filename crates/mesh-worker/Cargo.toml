@@ -1,0 +1,35 @@
+[package]
+name = "mesh_worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Bucle de red asíncrono (Tokio) del nodo del pipeline y cliente gRPC del plano de datos."
+
+[lints]
+workspace = true
+
+[dependencies]
+bytes = "1.10"
+mesh_proto.workspace = true
+mesh_scheduler.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = [
+    "rt-multi-thread",
+    "macros",
+    "net",
+    "io-util",
+    "time",
+    "sync",
+    "signal",
+] }
+tonic.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time"] }
+tonic = { workspace = true, features = ["transport"] }

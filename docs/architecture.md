@@ -1,93 +1,119 @@
 # Arquitectura de HECATE
 
-Este documento describe cómo encajan las piezas, qué garantías ofrece cada capa y dónde
-están los límites del diseño.
+Documento de referencia del diseño híbrido: qué vive en Rust, qué vive en Python, dónde
+está la frontera y qué garantías ofrece cada capa.
 
 ## 1. Vista de componentes
 
 ```mermaid
 flowchart TD
-    subgraph Control["Plano de control"]
-        D[Discovery mDNS] --> R[NodeRegistry]
-        R --> S[Scheduler ponderado]
-        S --> P[ShardingPlan]
-        P --> O[ClusterOrchestrator]
-        RT[Cost-aware router] --> O
-        O --> RW[Rewire + failover]
+    subgraph Control["Plano de control · Rust + Tokio (`crates/`)"]
+        D[mesh-discovery<br/>mDNS + NodeRegistry] --> S[mesh-scheduler<br/>CapacityWeights + ShardingPlan]
+        S --> RT[mesh-router<br/>best_chain + failover]
+        RT --> O[mesh-orchestrator<br/>Cluster::start/monitor/rewire]
+        O --> W[mesh-worker<br/>PeerPool + handle_forward]
+        N[hecate-node CLI] -.-> O
+        N -.-> W
     end
 
-    subgraph Data["Plano de datos"]
-        W1[NodeWorker A] -->|float32 big-endian| W2[NodeWorker B]
-        W2 -->|float32 big-endian| W3[NodeWorker C]
+    subgraph Proto["Contrato · proto/hecate/mesh/v1/dataplane.proto"]
+        PB[["service DataPlane<br/>Describe · Health · Forward"]]
     end
 
-    P --> W1
-    RW --> W2
-    RW --> W3
+    subgraph Data["Plano de datos · Python + PyTorch (`src/hecate/`)"]
+        T[ncm_tokenizer<br/>VQ-VAE residual] --> SVC[dataplane.service<br/>DataPlaneService]
+        F[ncm_transformer<br/>NcmLayerFragment] --> SVC
+        SVC --> GRPC[dataplane.server<br/>grpc.server + workers]
+    end
+
+    W ==>|"gRPC Forward"| PB
+    PB ==> GRPC
+    GRPC -.->|"Describe al arrancar"| W
 ```
 
-- **Plano de control**: no mueve activaciones. Calcula el plan, decide rutas y recompone
-  la cadena ante fallos. Todo el control es Python puro, sin dependencias externas.
-- **Plano de datos**: solo mueve números. Cada worker conoce sus fragmentos, su siguiente
-  salto y nada más.
+- **Plano de control**: no mueve activaciones por sí mismo; decide *quién* ejecuta *qué*,
+  mantiene el pool de sockets y reenvía. Escrito en Rust con Tokio, sin `unsafe`.
+- **Contrato**: un `.proto` genera los stubs de ambos lados. Es la única fuente de verdad
+  de los mensajes; ningún stub se edita a mano.
+- **Plano de datos**: solo hace matemáticas de tensor. No conoce la topología del clúster
+  ni el estado de salud de nadie.
 
-Separar ambos planos permite razonar y probar el reparto (semana 1) sin levantar un solo
-socket, y probar el transporte (semana 2) sin volver a tocar el reparto.
+Separar así permite probar el reparto (Rust, sin sockets) y el transporte (Rust, con
+`--mock`) sin tocar PyTorch, y probar el modelo (Python, sin red) sin levantar un clúster.
 
 ## 2. Flujo de una petición
 
 ```mermaid
 sequenceDiagram
     participant C as Cliente
-    participant A as Nodo A (capas 0-6)
-    participant B as Nodo B (capas 7-9)
-    participant N as Nodo C (capas 10-11)
-    participant O as Orquestador
+    participant A as worker Rust A (capas 0-6)
+    participant PA as DataPlane A (gRPC)
+    participant B as worker Rust B (capas 7-9)
+    participant PB as DataPlane B (gRPC)
+    participant N as worker Rust N (capas 10-11)
+    participant O as Orchestrator
 
     C->>A: forward(activaciones, next_layer=0)
     activate A
-    A->>A: fragmento(0-6).forward(x)
+    A->>PA: Forward(layer_start=0, bytes)
+    PA-->>A: ForwardResponse(layer_end=6, bytes, compute_ms)
     A->>B: forward(activaciones, next_layer=7)
     activate B
-    B->>B: fragmento(7-9).forward(x)
+    B->>PB: Forward(layer_start=7, bytes)
+    PB-->>B: ForwardResponse(layer_end=9, bytes)
     B->>N: forward(activaciones, next_layer=10)
     activate N
-    N->>N: fragmento(10-11).forward(x)
-    N-->>B: forward_result
+    N-->>B: forward_result(trace=[...])
     deactivate N
     B-->>A: forward_result
     deactivate B
-    A-->>C: forward_result (trace=[A,B,C])
+    A-->>C: forward_result (trace=[A,B,N])
     deactivate A
-    O->>A: health (cada health_interval)
-    O->>B: health
-    O->>N: health
+    O->>A: Health (cada health_interval)
+    O->>B: Health
+    O->>N: Health
 ```
 
 El resultado se propaga **sin transformación**: el último nodo responde y los intermedios
-devuelven la misma cabecera, añadiendo su latencia total. El campo `trace` acumula el
-recorrido, lo que hace trivial verificar en los tests qué nodos han participado.
+devuelven la misma cabecera añadiendo su latencia. `trace` acumula el recorrido, lo que
+hace trivial verificar en los tests qué nodos han participado.
 
 ## 3. Mapa de módulos
 
+### Plano de control (Rust)
+
+| Crate | Símbolos públicos | Notas |
+| --- | --- | --- |
+| `crates/mesh-proto` | `v1::{DataPlaneClient, DataPlaneServer, ForwardRequest, ...}`, `ActivationBuffer`, `encode_activations`, `deterministic_activations` | Generado desde el `.proto` + helpers de validación de activaciones. |
+| `crates/mesh-scheduler` | `CapacityWeights`, `NodeCapacity`, `LayerRange`, `ShardingPlan`, `PlanSummary`, `AssignOptions`, `assign_layers`, `merge_ranges`, `rebalance` | Funciones puras; sin E/S. |
+| `crates/mesh-router` | `NodeState`, `NodeStates`, `RoutingRequest`, `Route`, `RouteWeights`, `score_route`, `failover`, `RoutingTrace` | Determinista: mismos estados → misma ruta. DP sobre fronteras de fragmento. |
+| `crates/mesh-discovery` | `DiscoveredNode`, `NodeRegistry`, `MdnsDiscovery`, `node_from_service` | `mdns-sd` 0.21; semillas estáticas como alternativa. |
+| `crates/mesh-worker` | `Worker`, `WorkerConfig`, `WorkerState`, `WorkerClient`, `PeerPool`, `DataPlane`, `HopHeader`, `Frame` | Bucle de red + conversión a gRPC. |
+| `crates/mesh-orchestrator` | `Cluster`, `ClusterConfig`, `ClusterStatus`, `ClusterEvent`, `ClusterError` | Despliegue, monitor, failover, `monitor_loop`. |
+| `crates/hecate-node` | CLI | `serve`, `orchestrate`, `plan`, `probe`, `bench`. |
+
+### Plano de datos (Python)
+
 | Ruta | Símbolos públicos | Notas |
-|---|---|---|
-| `src/hecate/scheduler/weighted_sharding.py` | `NodeCapacity`, `capacity_score`, `assign_layers`, `ShardingPlan`, `rebalance`, `merge_ranges` | Funciones puras; sin E/S. |
-| `src/hecate/router/cost_aware_router.py` | `NodeState`, `RoutingRequest`, `Route`, `score_route`, `failover`, `route_cost` | Determinista: mismos estados → misma ruta. |
-| `src/hecate/ncm_transformer/layer_fragment.py` | `FragmentConfig`, `NcmLayerFragment`, `encode_activations`, `decode_activations` | Transformer mínimo real (RMSNorm, atención causal, SwiGLU). |
-| `src/hecate/ncm_tokenizer/tokenizer_wrapper.py` | `TokenizerConfig`, `VectorQuantizer`, `NcmTokenizer` | Cuantización residual de varias etapas. |
-| `src/hecate/worker/node_worker.py` | `NodeWorker`, `send_message`, `recv_message`, `request` | TCP, hilo de aceptación + un hilo por conexión. |
-| `src/hecate/discovery/mdns_discovery.py` | `MdnsDiscovery`, `NodeRegistry`, `DiscoveredNode` | `zeroconf` opcional; semillas estáticas como alternativa. |
-| `src/hecate/orchestrator/cluster_orchestrator.py` | `ClusterOrchestrator`, `ClusterEvent` | Une scheduler + router + workers. |
+| --- | --- | --- |
+| `src/hecate/ncm_transformer/layer_fragment.py` | `FragmentConfig`, `NcmLayerFragment`, `NcmBlock`, `RMSNorm` | Transformer real en PyTorch: SDPA causal, SwiGLU, RMSNorm. Parámetros congelados. |
+| `src/hecate/ncm_tokenizer/tokenizer_wrapper.py` | `TokenizerConfig`, `VectorQuantizer`, `NcmTokenizer` | Cuantización residual de varias etapas, entrenamiento por EMA. |
+| `src/hecate/dataplane/service.py` | `DataPlaneService`, `PlaneSettings`, `decode_activations`, `encode_activations`, `build_fragments` | Implementa los tres RPC del contrato. |
+| `src/hecate/dataplane/server.py` | `serve`, `serve_in_background`, `build_server`, `parse_layers`, `main` | `grpc.server` con límites de mensaje y keepalive. |
+| `src/hecate/mesh/v1/` | Stubs generados | Regenerados por `scripts/gen-proto.sh`. |
 
 ## 4. Protocolo de red
+
+Hay **dos** protocolos en juego, deliberadamente distintos.
+
+### 4.1 Salto worker → worker (TCP crudo, Rust)
 
 Cada mensaje ocupa una trama:
 
 ```text
 +----------------+----------------+------------------+---------------------+
 | uint32 BE      | uint32 BE      | JSON (UTF-8)     | payload binario     |
-| longitud total | longitud cabec. | cabecera        | float32 BE          |
+| longitud total | longitud cabec. | cabecera        | float32 LE          |
 +----------------+----------------+------------------+---------------------+
        4 B              4 B            variable            rows*cols*4 B
 ```
@@ -127,74 +153,117 @@ Cabecera de respuesta:
 Decisiones y motivos:
 
 - **JSON para la cabecera**: legible con `tcpdump`/Wireshark y versionable (`protocol`).
-- **Binario para las activaciones**: `float32` big-endian evita ambigüedad de extremidad y
-  es el formato que cualquier tensor library convierte sin copia conceptual.
-- **Límite de 64 MiB por trama**: corta mensajes corruptos antes de reservar memoria.
+  Cuesta ~60 bytes y evita el *codegen* de un segundo contrato binario.
+- **Binario para las activaciones**: `float32` little-endian, el mismo orden que usa el
+  contrato gRPC; no hay byte-swap en la frontera con Rust ni con NumPy.
+- **Límite de 64 MiB por trama y 8 KiB de cabecera**: corta mensajes corruptos antes de
+  reservar memoria.
 - **`next_layer`**: imprescindible cuando un nodo tiene varios fragmentos (tramo primario
-  + réplica de cabeza); sin él, la réplica no sabría qué bloque ejecutar.
+  - réplica de cabeza); sin él, la réplica no sabría qué bloque ejecutar.
+
+### 4.2 Worker → DataPlane (gRPC/HTTP-2)
+
+Los detalles están en `proto/hecate/mesh/v1/dataplane.proto`:
+
+- `activations` es `bytes` `f32` LE crudo, no `repeated float`: el varint de protobuf
+  triplicaría el tamaño en la red.
+- `ForwardRequest.layer_start` debe ser el inicio exacto de un fragmento: un fragmento se
+  ejecuta completo (`FAILED_PRECONDITION` en caso contrario).
+- `ForwardResponse.layer_end` dice al worker por dónde continuar.
+- `Describe` y `Health` quedan fuera de la ruta crítica.
 
 ## 5. Concurrencia
 
-- El worker abre un socket de escucha y lanza un hilo demonio por conexión.
-- Un `threading.Lock` protege el contador de peticiones en vuelo y el EWMA de latencia.
-- La carga reportada combina concurrencia y latencia relativa:
+### 5.1 Plano de control (Tokio)
 
-  `load = min(1, 0.5 · (in_flight / max_concurrent) + 0.5 · (ewma / target_latency_ms))`
+- Cada nodo es un `Worker` que escucha con `TcpListener` y lanza **una tarea Tokio por
+  conexión**; no hay hilo por cliente ni bloqueo.
+- El `PeerPool` guarda hasta 32 conexiones ociosas **por par**, con `TCP_NODELAY`.
+- El contador de peticiones en vuelo y el EWMA de latencia viven bajo un `Mutex` pequeño;
+  la medición no toma el lock durante el trabajo.
+- `serve_with_shutdown` permite parar el nodo con una señal sin matar el proceso.
+- El `Cluster` del orquestador arranca todos los workers con `DEFAULT_BASE_PORT = 0`
+  (puertos efímeros): dos clústeres pueden convivir y los tests son deterministas.
 
-- `stop()` cierra el socket, lo que desbloquea `accept()` con `OSError`, y espera a los
-  hilos de conexión con *timeout*.
-- El reenvío abre una conexión nueva al siguiente salto: sin estado compartido entre
-  peticiones, sin HOL blocking entre clientes distintos.
-- El destino del reenvío se resuelve con una **tabla por capa**
-  (`set_routing_table({capa_siguiente: (host, puerto)})`). Un `next hop` único no basta
-  cuando un nodo aparece dos veces en la cadena (cabeza replicada + cola).
+La carga reportada combina concurrencia y latencia relativa:
+
+```text
+load = min(1, in_flight / max_concurrent)          (worker)
+load = EWMA de la duración del Forward              (plano de datos)
+```
+
+### 5.2 Plano de datos (Python)
+
+- `grpc.server` con `ThreadPoolExecutor(max_workers=8)`.
+- Contadores protegidos por `threading.Lock`; el EWMA usa `EWMA_ALPHA = 0.3`.
+- `Forward` decodifica con `torch.frombuffer` (sin copia) y ejecuta el fragmento bajo
+  `@torch.no_grad()`.
+- `max_workers` es el techo de paralelismo del proceso: con tensores densos la cola crece
+  antes que el throughput (ver README §3.2). El límite real de un despliegue con GPU lo
+  pone la GPU, no el servidor gRPC.
 
 ## 6. Despliegue
 
 ```mermaid
 flowchart LR
-    subgraph Host1["portátil · 127.0.0.1:7010"]
-        W1[NodeWorker A]
+    subgraph Host1["portátil · worker :17010"]
+        W1[worker Rust] --> P1[dataplane :50051]
     end
-    subgraph Host2["mini-PC · 127.0.0.1:7011"]
-        W2[NodeWorker B]
+    subgraph Host2["mini-PC · worker :17011"]
+        W2[worker Rust] --> P2[dataplane :50052]
     end
-    subgraph Host3["sobremesa · 127.0.0.1:7012"]
-        W3[NodeWorker C]
+    subgraph Host3["sobremesa · worker :17012"]
+        W3[worker Rust] --> P3[dataplane :50053]
     end
     W1 --> W2 --> W3
+    O[orchestrator] -.-> W1
+    O -.-> W2
+    O -.-> W3
 ```
 
-En una LAN real cada host ejecuta su worker con su propia IP; el orquestador corre en
-cualquiera de ellos (o en un cuarto equipo) y solo necesita alcanzar los puertos de los
-workers. `NodeCapacity.host/port` permite fijar la dirección anunciada y usada.
+Dos configuraciones válidas:
+
+| Configuración | Cuándo | Cómo |
+| --- | --- | --- |
+| **Plano de datos compartido** | Validar el control con un único PyTorch. | `shared_data_plane: "http://host:50051"` en la topología. |
+| **Plano de datos por nodo** | Despliegue real, cada nodo con su GPU. | `data_plane: {"gpu": "http://...", "mini": "http://..."}`. |
+
+El orquestador solo necesita alcanzar los puertos de los workers; los workers necesitan
+alcanzar su propio plano de datos.
 
 ## 7. Modos de fallo
 
 | Fallo | Detección | Respuesta |
-|---|---|---|
-| Nodo caído con réplica de sus capas | `remote_health()` falla `failure_threshold` veces | `failover()` empalma la réplica en la ruta y se reescribe el *next hop*. |
-| Nodo caído sin réplica | Igual | Redistribución entre supervivientes + modelo `ncm-tiny` (`state="degraded"`). |
-| Todos los nodos caídos | Igual | `state="failed"`; `forward()` lanza `ClusterError`. |
-| Activaciones con dimensión errónea | El worker valida `cols == d_model` | Respuesta `op="error"` → el cliente recibe `WorkerError`. |
-| Mensaje corrupto o gigante | Validación de trama | Conexión cerrada con `op="error"`. |
-| Nodo saturado (carga alta) | `health_check()` | El router lo evita si hay alternativa más barata. |
+| --- | --- | --- |
+| Nodo caído con réplica de sus capas | `Health` falla `failure_threshold` veces (`monitor_once`) | `failover()` empalma la réplica y se reescribe la tabla `{next_layer: addr}`. |
+| Nodo caído sin réplica | Igual | Redistribución entre supervivientes + modelo `ncm-tiny` (`state = degraded`). |
+| Todos los nodos caídos | Igual | `state = failed`; `Cluster::forward` devuelve `ClusterError`. |
+| Plano de datos de un nodo caído | `describe()`/`forward()` fallan con `Transport` | El nodo se marca no saludable y el monitor lo trata como caído. |
+| Activaciones con dimensión errónea | `ActivationBuffer::validate` (Rust) y `decode_activations` (Python) | `INVALID_ARGUMENT` antes de tocar un tensor. |
+| `layer_start` que no es inicio de fragmento | `DataPlaneService.Forward` | `FAILED_PRECONDITION` con la lista de inicios disponibles. |
+| Mensaje corrupto o gigante | Validación de trama | Conexión cerrada con `op="error"`; el cliente recibe `WorkerError::Header`/`FrameTooLarge`. |
+| Nodo saturado (carga alta) | `Health.load` | El router lo evita si hay alternativa más barata. |
 
 ## 8. Puntos de extensión
 
-- **Transporte**: sustituir `request()`/`_serve_connection()` por ZeroMQ o QUIC sin tocar
-  scheduler ni router (el protocolo es una frontera clara).
-- **Modelo**: implementar `forward()` sobre tensores reales (PyTorch/MLX) manteniendo la
-  interfaz `NcmLayerFragment`; el resto del sistema no cambia.
-- **Redundancia**: replicar tramos intermedios en lugar de solo la cabeza (el mapa ya es
-  `layer → [nodos]`, no está limitado a la cabeza).
-- **Descubrimiento**: sustituir mDNS por un registro estático, un fichero YAML o Consul.
+- **Contrato**: añadir un RPC (`BatchForward`, `Tokenize`) es editar el `.proto` y
+  regenerar; `verify.sh` detecta si alguien olvida regenerar.
+- **Transporte control**: sustituir el framing TCP por QUIC o `io_uring` sin tocar
+  scheduler, router ni plano de datos: la frontera es `Frame` + `HopHeader`.
+- **Modelo**: cambiar `NcmLayerFragment` por un transformer real de Hugging Face manteniendo
+  `forward(activaciones) -> activaciones`; el worker no se entera.
+- **Redundancia**: replicar tramos intermedios, no solo la cabeza (el mapa ya es
+  `layer → [nodos]`).
+- **Descubrimiento**: sustituir mDNS por un registro estático, YAML o Consul; el
+  `NodeRegistry` es la única superficie.
 
 ## 9. Qué no hace (y por qué)
 
-- No entrena modelos: es un plano de ejecución. El tokenizador sí entrena su libro de
+- No entrena modelos: es un plano de ejecución. El tokenizador sí ajusta su libro de
   códigos por EMA, que es barato y local.
-- No balancea por peticiones concurrentes con colas reales: `max_concurrent` es una
-  aproximación para el cálculo de carga.
-- No garantiza orden entre peticiones concurrentes: cada una lleva su `request_id` y su
-  propia conexión.
+- No balancea con colas reales: `max_concurrent` y `load` son aproximaciones para el
+  router, no un *load balancer*.
+- No garantiza orden entre peticiones concurrentes: cada una lleva `request_id` y su
+  propia tarea.
+- No persiste estado en el plano de control: el plan se recalcula al arrancar y en cada
+  `rewire`.

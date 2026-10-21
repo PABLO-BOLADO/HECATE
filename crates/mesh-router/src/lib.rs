@@ -1,0 +1,48 @@
+//! Enrutamiento consciente del coste y failover por réplica de capas.
+//!
+//! El router decide **qué nodos** atienden una petición y **qué hacer** cuando uno
+//! cae. No mueve datos: eso es trabajo del worker. Es determinista, de modo que la
+//! misma telemetría produce siempre la misma ruta.
+//!
+//! # Ejemplo
+//!
+//! ```
+//! use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
+//! use mesh_scheduler::LayerRange;
+//!
+//! let states = NodeStates::from([
+//!     (
+//!         "a".to_owned(),
+//!         NodeState::new("a", vec![LayerRange { first: 0, last: 5 }]),
+//!     ),
+//!     (
+//!         "b".to_owned(),
+//!         NodeState::new("b", vec![LayerRange { first: 6, last: 11 }]),
+//!     ),
+//! ]);
+//! let route = score_route(
+//!     RoutingRequest::default(),
+//!     &states,
+//!     RouteWeights::default(),
+//!     "ncm",
+//! )
+//! .expect("ruta válida");
+//! assert_eq!(route.nodes, vec!["a".to_owned(), "b".to_owned()]);
+//! ```
+
+#![deny(missing_docs)]
+
+pub mod cost;
+pub mod error;
+pub mod route;
+pub mod state;
+
+pub use cost::{
+    HOP_PENALTY_MS, LOAD_PENALTY_MS, NodeStates, PROMPT_PENALTY_MS, Route, RouteWeights,
+    RoutingRequest, node_cost, route_cost,
+};
+pub use error::{RoutingError, RoutingFailure};
+pub use route::{
+    Chain, DEFAULT_FALLBACK_MODEL, FailoverOptions, RoutingTrace, best_chain, failover, score_route,
+};
+pub use state::{DEFAULT_CAPACITY_SCORE, DEFAULT_LATENCY_MS, NodeState};

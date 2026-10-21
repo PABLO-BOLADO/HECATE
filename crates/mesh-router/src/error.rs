@@ -1,0 +1,39 @@
+//! Errores del subsistema de enrutamiento.
+
+use thiserror::Error;
+
+/// Error base del router.
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum RoutingError {
+    /// No hay ningún nodo vivo.
+    #[error("todos los nodos están caídos")]
+    NoAliveNodes,
+    /// Ningún nodo vivo cubre la ventana de capas solicitada.
+    #[error("ningún nodo vivo cubre las capas {first}-{last}")]
+    NoRouteAvailable {
+        /// Primera capa de la ventana.
+        first: u32,
+        /// Última capa de la ventana.
+        last: u32,
+    },
+    /// La ventana de capas solicitada es inválida.
+    #[error("ventana de capas inválida: {first} > {last}")]
+    InvalidWindow {
+        /// Primera capa.
+        first: u32,
+        /// Última capa.
+        last: u32,
+    },
+    /// Un nodo declara un estado inconsistente.
+    #[error("estado de nodo inválido: {0}")]
+    InvalidNodeState(String),
+    /// No hay réplica viable y la degradación está deshabilitada.
+    #[error("fallo de enrutamiento: {0}")]
+    Unrecoverable(String),
+    /// Los pesos del coste son inválidos.
+    #[error("pesos de coste inválidos: {0}")]
+    InvalidWeights(String),
+}
+
+/// Alias histórico: el fallo controlado de failover es un [`RoutingError`].
+pub type RoutingFailure = RoutingError;
