@@ -11,7 +11,7 @@ reconstruir esa trama con la máxima fidelidad posible.
 Esa diferencia tiene consecuencias directas para el reparto distribuido:
 
 | Propiedad | LLM denso | NCM |
-|---|---|---|
+| --- | --- | --- |
 | Unidad de entrada | token de texto | trama continua cuantizada |
 | Uniformidad entre capas | alta | baja (jerárquica) |
 | Coste de las primeras capas | medio | alto (más información) |
@@ -172,7 +172,7 @@ misma comprobación en Rust antes de enviar.
 ## 5. Parámetros recomendados
 
 | Parámetro | Valor de desarrollo | Valor de LAN doméstica | Motivo |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `d_model` | 16-24 | 256-512 | Los tests deben correr en milisegundos. |
 | `n_heads` | 4 | 8-16 | `d_model % n_heads == 0` es obligatorio. |
 | `d_ff` | 2 × `d_model` | 4 × `d_model` | Compromiso entre capacidad y coste. |

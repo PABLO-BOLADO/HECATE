@@ -10,7 +10,7 @@ capacidad).
 ## 2. Métricas
 
 | Métrica | Definición | Cómo se mide |
-|---|---|---|
+| --- | --- | --- |
 | **TTFT** | Tiempo desde el envío hasta la primera activación de salida. | `time.perf_counter()` antes de `orchestrator.forward()` y en la respuesta. |
 | **Latencia total** | Tiempo de una petición completa extremo a extremo. | `header["total_latency_ms"]` de la respuesta del último nodo. |
 | **Latencia por etapa** | Tiempo de cómputo de cada nodo. | `health_check()["latency_ms"]` (EWMA) tras calentar. |
@@ -18,7 +18,7 @@ capacidad).
 | **Coste de red** | Diferencia entre latencia total y suma de etapas. | `total − Σ etapas`; aísla saltos, serialización y colas. |
 | **Tiempo de failover** | Desde matar un nodo hasta `status()["state"]` estable. | Bucle de `monitor_once()` con marca de tiempo; con el monitor real, `health_interval × failure_threshold`. |
 | **Cobertura de capas** | Capas ejecutadas / capas totales. | `route` + `trace` de la respuesta. |
-| **Fidelidad** | Diferencia frente a ejecución local del mismo pipeline. | `max |distribuida − local|` con `pytest.approx(rel=1e-5)`. |
+| **Fidelidad** | Diferencia frente a ejecución local del mismo pipeline. | `max | distribuida − local | ` con `pytest.approx(rel=1e-5)`. |
 
 ## 3. Hardware de referencia
 
@@ -26,7 +26,7 @@ Cualquier resultado debe declarar esta tabla (valores del equipo de desarrollo d
 proyecto como ejemplo):
 
 | Rol | Equipo | CPU | RAM | GPU/NPU | Red |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Nodo A (cabeza) | portátil | 16 hilos | 64 GB DDR5 | 6 GB VRAM | 1 GbE |
 | Nodo B | mini-PC | 8 hilos | 16 GB | NPU 8 TOPS | 1 GbE |
 | Nodo C (cola) | sobremesa | 12 hilos | 64 GB | integrada | 1 GbE |
@@ -97,7 +97,7 @@ Diferencias metodológicas con un bench en proceso:
 ## 5. Qué comparar
 
 | Experimento | Variables | Qué debería mostrar |
-|---|---|---|
+| --- | --- | --- |
 | **Escalado de capas** | 2, 3, 4 nodos | La latencia total crece con los saltos; la capacidad de modelo también. |
 | **Heterogeneidad** | Reparto uniforme vs ponderado | El ponderado reduce la burbuja del nodo lento. |
 | **Redundancia** | `replicate_head_ratio` 0 / 0.25 / 0.5 | Más réplica = más memoria usada, menos tiempo de failover. |
