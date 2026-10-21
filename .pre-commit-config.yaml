@@ -1,0 +1,16 @@
+# Refuerzo opcional del hook local. Solo hooks `language: system`: no se descarga
+# nada de la nube ni se delega la verificación en ningún servicio externo.
+# Uso:  pre-commit install --hook-type pre-push   (requiere `pip install pre-commit`)
+default_stages: [pre-push]
+fail_fast: false
+
+repos:
+  - repo: local
+    hooks:
+      - id: hecate-verify
+        name: HECATE · verificación local completa
+        entry: ./scripts/verify.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+        verbose: true

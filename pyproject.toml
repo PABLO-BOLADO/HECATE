@@ -1,0 +1,108 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hecate"
+version = "0.1.0"
+description = "Clúster doméstico de NCM distribuida con redundancia de capas y enrutamiento adaptativo."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "PABLO-BOLADO" }]
+keywords = ["ncm", "vq-vae", "distributed-inference", "layer-sharding", "home-cluster"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: System :: Distributed Computing",
+]
+# El núcleo no necesita dependencias externas: sharding, routing, fragmentos NCM
+# y transporte TCP funcionan solo con la biblioteca estándar.
+dependencies = []
+
+[project.optional-dependencies]
+# Descubrimiento mDNS real (si no está instalado, HECATE usa semillas estáticas).
+discovery = ["zeroconf>=0.132"]
+# Verificación local: sustituye por completo a cualquier CI en la nube.
+dev = [
+    "ruff>=0.6.9",
+    "mypy>=1.11.2",
+    "pytest>=8.2.0",
+    "pytest-cov>=5.0.0",
+]
+all = ["hecate[discovery,dev]"]
+
+[project.urls]
+Homepage = "https://hecate-forge-comparado.example"
+Documentation = "https://hecate-forge-comparado.example/docs"
+Repository = "https://github.com/PABLO-BOLADO/HECATE"
+"Issue Tracker" = "https://github.com/PABLO-BOLADO/HECATE/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hecate"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "RET", "ARG", "PL", "RUF"]
+ignore = [
+    "PLR0913", # muchos argumentos: aceptable en constructores de clúster
+    "PLR2004", # números mágicos: los tests comparan umbrales explícitos
+    "RUF012",  # atributos de clase mutables en dataclasses documentadas
+    "N818",    # las excepciones forman parte de la API pública documentada
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ARG001", "ARG002", "S101", "PLR0915"]
+"scripts/*" = ["ARG"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src/hecate"]
+strict = true
+warn_unreachable = true
+warn_redundant_casts = true
+show_error_codes = true
+pretty = true
+# zeroconf es una dependencia opcional: si no está instalada, mypy no debe romper.
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["zeroconf.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["src/hecate"]
+omit = ["*/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 70
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "\\.\\.\\.",
+]
