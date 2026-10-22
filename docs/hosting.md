@@ -13,16 +13,16 @@ resolver, y no hay forma de enterarse salvo comprobándolo a propósito.
 
 ## La decisión: mover el repositorio a la organización
 
-El flag es de la **cuenta**, no del contenido. Por eso la solución no es esperar a una
-apelación: es sacar el repositorio de la cuenta marcada y ponerlo bajo la organización
-`PABLO-BOLADO` (id `198443207`, creada en 2025), que no está marcada. La organización ya publica
-`PABLO-BOLADO/MESH_SILOS`, visible sin credenciales, lo que confirma que el namespace sano sirve.
+La hipótesis de partida era que el flag afecta a la **cuenta** y no al contenido, así que
+bastaba con sacar el repositorio de la cuenta marcada y ponerlo bajo la organización
+`PABLO-BOLADO` (id `198443207`, creada en 2025). Se verificó con `PABLO-BOLADO/MESH_SILOS`, que
+respondía `200` sin credenciales en ese momento.
 
 Movimiento ejecutado (resultado real, no el previsto):
 
 | Antes | Después |
 | --- | --- |
-| `github.com/PABLO-BOLADO/HECATE` (404 público) | `github.com/PABLO-BOLADO/HECATE` (**sigue 404 público**) |
+| `github.com/PABLO-BOLADO/HECATE` (404 público) | `github.com/PABLO-BOLADO/HECATE` (404 público) |
 | Cuenta personal marcada | Organización también oculta a invitados |
 | Remoto `origin` con el owner antiguo | `git@github.com:PABLO-BOLADO/HECATE.git` |
 
@@ -30,6 +30,13 @@ El nombre del repositorio no cambia, así que la URL final es `github.com/PABLO-
 no aceptar GitHub la transferencia, el contenido se replicó con `git push`: se conservan
 historial, etiquetas y releases, pero **no** los metadatos del panel (issues, PRs, estrellas)
 del repositorio original.
+
+**Importante: para trabajar, el flag es irrelevante.** El titular, con sesión iniciada, crea
+repositorios, hace `push`, etiqueta, abre issues y ve todo con normalidad. La marca solo
+afecta a la visibilidad **anónima**, es decir, a cualquiera que abra la URL sin sesión. Por
+eso el repositorio es completamente funcional como entorno de desarrollo; lo que queda
+pendiente es que un desconocido pueda verlo.
+
 
 ## Por qué no Codeberg
 
@@ -49,13 +56,13 @@ una cuenta real y se documentará aquí antes de tocar los enlaces.
 | 4. Historial y etiquetas empujados a la organización | **hecho**: `24` commits y `v0.3.0`–`v0.6.0` verificados con `git ls-remote` |
 | 5. Remoto `origin` apuntando a la organización | **hecho** (`git@github.com:PABLO-BOLADO/HECATE.git`) |
 | 6. Enlaces públicos a `github.com/PABLO-BOLADO/HECATE` | **hecho** en `site/`, `pyproject.toml`, `Cargo.toml`, `CITATION.cff`, `.well-known/ai.txt` y `llms.txt` |
-| 7. Comprobación **sin credenciales** de que la URL nueva resuelve | **FALLA: sigue devolviendo `404`** |
-| 8. Apelación del flag en GitHub Support | **pendiente, lo abre el titular de la cuenta; es ahora el único camino** |
+| 7. Comprobación **sin credenciales** de que la URL nueva resuelve | **devuelve `404`**, que es el comportamiento esperado mientras la cuenta esté marcada |
+| 8. Apelación del flag en GitHub Support | **pendiente, lo abre el titular de la cuenta** |
 
-### El resultado que no es el esperado
+### Por qué el `404` anónimo no bloquea el trabajo
 
-Mover el repositorio a la organización **no** ha resuelto la visibilidad. Comprobado sin
-credenciales, después del traslado:
+Mover el repositorio a la organización **no** ha cambiado la visibilidad anónima. Comprobado
+sin credenciales, después del traslado:
 
 | Consulta anónima | Resultado |
 | --- | --- |
@@ -68,10 +75,14 @@ credenciales, después del traslado:
 | Proxy externo sobre `github.com/PABLO-BOLADO/HECATE` | `404`, confirmado desde otra red |
 
 La API de la organización sigue describiendo los repositorios como públicos mientras la web
-los oculta a los visitantes sin sesión. Es el mismo modo de fallo que motivó el traslado, y
-ahora alcanza también a la organización: el flag no es de un repositorio, se propaga a la
-identidad y a su namespace. Crear el repositorio nuevo no lo empeoró de forma demostrable,
-pero tampoco lo arregló.
+los oculta a los visitantes sin sesión. La consecuencia práctica es que el flag viaja con la
+identidad: cualquier namespace del titular, incluida la organización, queda oculto a
+guests. Crear el repositorio nuevo no lo empeoró de forma demostrable, pero tampoco lo
+arregló, y la hipótesis de que el flag era solo de la cuenta personal no se sostuvo.
+
+**Con sesión iniciada todo funciona**: crear repositorios, `push`, etiquetas, issues y la
+web del proyecto. El flag no limita el desarrollo, solo la audiencia. Ese es el motivo por el
+que este detalle se documenta y no se trata como un bloqueante.
 
 Lo que **sí** está resuelto, y no es poco: el contenido ya no vive en un único sitio. El
 historial completo, las cuatro etiquetas y el árbol de trabajo están replicados en un
@@ -96,15 +107,15 @@ delante nada que no esté ya replicado.
 
 Consecuencia de la alternativa: se conserva el 100 % del historial, pero no los metadatos del
 panel (issues, PRs, estrellas) del repositorio original. Y, como queda documentado arriba, la
-visibilidad pública sigue pendiente de la apelación.
+visibilidad anónima sigue dependiendo de la apelación.
 
 ## Si la apelación no prospera
 
-Un alojamiento cuyo modo de fallo es invisible no puede ser la única fuente. Las opciones, en
-orden de coste:
+Un alojamiento cuyo modo de fallo es invisible no puede ser la única fuente pública. Las
+opciones, en orden de coste:
 
 1. **Apelar** (`Account Questions` → `Appeal a flagged account`). Es lo primero y lo único que
-   devuelve la situación a la normalidad.
+   devuelve la visibilidad anónima a la normalidad.
 2. **Espejo en otra forja** con una cuenta distinta de la marcada. Requiere crear esa cuenta;
    hasta entonces no se anunciará ningún enlace, porque un espejo que no existe es peor que
    ninguno.

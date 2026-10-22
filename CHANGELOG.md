@@ -21,15 +21,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   remoto. La propuesta de `docs/hosting.md` de la 0.6.0 se sustituye por la migración a la
   organización, y los metadatos dejan de anunciar un espejo que no existía.
 
-### Conocido y no resuelto
+### Conocido y no bloqueante
 
-- **La visibilidad pública sigue fallando.** GitHub rechazó la transferencia del repositorio
-  (`422 · Repository transfers not available for this account`), así que el contenido se
-  replicó con `git push` en un repositorio nuevo. Aun así, `github.com/PABLO-BOLADO/HECATE` y la
-  propia página de la organización devuelven `404` a visitantes sin sesión, mientras la API
-  los describe como públicos. El flag alcanza a la identidad y a su namespace, no al
-  repositorio. Único camino: apelar en `Account Questions → Appeal a flagged account`. El
-  detalle y las comprobaciones están en `docs/hosting.md`.
+- **La visibilidad anónima sigue devolviendo `404`.** GitHub rechazó la transferencia del
+  repositorio (`422 · Repository transfers not available for this account`), así que el
+  contenido se replicó con `git push` en un repositorio nuevo de la organización. Aun así,
+  `github.com/PABLO-BOLADO/HECATE` y la propia página de la organización devuelven `404` a
+  visitantes sin sesión, mientras la API los describe como públicos: la marca que afecta a la
+  cuenta viaja también a su namespace. **Con sesión iniciada todo funciona** —crear
+  repositorios, `push`, etiquetas, issues—, así que no bloquea el desarrollo; solo limita la
+  audiencia. Para recuperar esa visibilidad hay que apelar en
+  `Account Questions → Appeal a flagged account`. El detalle y las comprobaciones están en
+  `docs/hosting.md`.
 
 ## [0.6.0] - 2026-10-22
 
