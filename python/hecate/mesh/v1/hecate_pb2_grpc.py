@@ -3,7 +3,7 @@
 import grpc
 import warnings
 
-from hecate.mesh.v1 import dataplane_pb2 as hecate_dot_mesh_dot_v1_dot_dataplane__pb2
+from hecate.mesh.v1 import hecate_pb2 as hecate__pb2
 
 GRPC_GENERATED_VERSION = '1.84.0'
 GRPC_VERSION = grpc.__version__
@@ -18,7 +18,7 @@ except ImportError:
 if _version_not_supported:
     raise RuntimeError(
         f'The grpc package installed is at version {GRPC_VERSION},'
-        + ' but the generated code in hecate/mesh/v1/dataplane_pb2_grpc.py depends on'
+        + ' but the generated code in hecate_pb2_grpc.py depends on'
         + f' grpcio>={GRPC_GENERATED_VERSION}.'
         + f' Please upgrade your grpc module to grpcio>={GRPC_GENERATED_VERSION}'
         + f' or downgrade your generated code using grpcio-tools<={GRPC_VERSION}.'
@@ -41,18 +41,18 @@ class DataPlaneStub:
         """
         self.Describe = channel.unary_unary(
                 '/hecate.mesh.v1.DataPlane/Describe',
-                request_serializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.DescribeRequest.SerializeToString,
-                response_deserializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.DescribeResponse.FromString,
+                request_serializer=hecate__pb2.DescribeRequest.SerializeToString,
+                response_deserializer=hecate__pb2.DescribeResponse.FromString,
                 _registered_method=True)
         self.Health = channel.unary_unary(
                 '/hecate.mesh.v1.DataPlane/Health',
-                request_serializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.HealthRequest.SerializeToString,
-                response_deserializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.HealthResponse.FromString,
+                request_serializer=hecate__pb2.HealthRequest.SerializeToString,
+                response_deserializer=hecate__pb2.HealthResponse.FromString,
                 _registered_method=True)
         self.Forward = channel.unary_unary(
                 '/hecate.mesh.v1.DataPlane/Forward',
-                request_serializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.ForwardRequest.SerializeToString,
-                response_deserializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.ForwardResponse.FromString,
+                request_serializer=hecate__pb2.ForwardRequest.SerializeToString,
+                response_deserializer=hecate__pb2.ForwardResponse.FromString,
                 _registered_method=True)
 
 
@@ -93,18 +93,18 @@ def add_DataPlaneServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'Describe': grpc.unary_unary_rpc_method_handler(
                     servicer.Describe,
-                    request_deserializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.DescribeRequest.FromString,
-                    response_serializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.DescribeResponse.SerializeToString,
+                    request_deserializer=hecate__pb2.DescribeRequest.FromString,
+                    response_serializer=hecate__pb2.DescribeResponse.SerializeToString,
             ),
             'Health': grpc.unary_unary_rpc_method_handler(
                     servicer.Health,
-                    request_deserializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.HealthRequest.FromString,
-                    response_serializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.HealthResponse.SerializeToString,
+                    request_deserializer=hecate__pb2.HealthRequest.FromString,
+                    response_serializer=hecate__pb2.HealthResponse.SerializeToString,
             ),
             'Forward': grpc.unary_unary_rpc_method_handler(
                     servicer.Forward,
-                    request_deserializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.ForwardRequest.FromString,
-                    response_serializer=hecate_dot_mesh_dot_v1_dot_dataplane__pb2.ForwardResponse.SerializeToString,
+                    request_deserializer=hecate__pb2.ForwardRequest.FromString,
+                    response_serializer=hecate__pb2.ForwardResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -137,8 +137,8 @@ class DataPlane:
             request,
             target,
             '/hecate.mesh.v1.DataPlane/Describe',
-            hecate_dot_mesh_dot_v1_dot_dataplane__pb2.DescribeRequest.SerializeToString,
-            hecate_dot_mesh_dot_v1_dot_dataplane__pb2.DescribeResponse.FromString,
+            hecate__pb2.DescribeRequest.SerializeToString,
+            hecate__pb2.DescribeResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -164,8 +164,8 @@ class DataPlane:
             request,
             target,
             '/hecate.mesh.v1.DataPlane/Health',
-            hecate_dot_mesh_dot_v1_dot_dataplane__pb2.HealthRequest.SerializeToString,
-            hecate_dot_mesh_dot_v1_dot_dataplane__pb2.HealthResponse.FromString,
+            hecate__pb2.HealthRequest.SerializeToString,
+            hecate__pb2.HealthResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -191,8 +191,8 @@ class DataPlane:
             request,
             target,
             '/hecate.mesh.v1.DataPlane/Forward',
-            hecate_dot_mesh_dot_v1_dot_dataplane__pb2.ForwardRequest.SerializeToString,
-            hecate_dot_mesh_dot_v1_dot_dataplane__pb2.ForwardResponse.FromString,
+            hecate__pb2.ForwardRequest.SerializeToString,
+            hecate__pb2.ForwardResponse.FromString,
             options,
             channel_credentials,
             insecure,

@@ -5,6 +5,7 @@
 //! * `serve` — arranca un nodo (plano de control en Rust + plano de datos gRPC).
 //! * `orchestrate` — levanta un clúster completo desde un fichero JSON.
 //! * `plan` — imprime el plan de reparto de una topología (sin levantar nada).
+//! * `swarm` — planifica N pipelines concurrentes y decide el crecimiento.
 //! * `probe` — consulta `Describe`/`Forward` de un plano de datos gRPC.
 //! * `bench` — mide latencia y concurrencia del pipeline y emite JSON.
 
@@ -18,7 +19,8 @@ use mesh_orchestrator::{Cluster, ClusterConfig};
 use mesh_proto::{ForwardRequest, deterministic_activations, encode_activations};
 use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
 use mesh_scheduler::{AssignOptions, LayerRange, NodeCapacity, assign_layers};
-use mesh_worker::{DataPlane, Worker, WorkerClient, WorkerConfig};
+use mesh_scheduler::{GrowthAction, NodeProfile, SwarmPlan, growth_decision, plan_swarm_named};
+use mesh_worker_net::{DataPlane, Worker, WorkerClient, WorkerConfig};
 use serde::{Deserialize, Serialize};
 use tracing::warn;
 use tracing_subscriber::EnvFilter;
@@ -28,7 +30,7 @@ type CliResult = Result<(), Box<dyn std::error::Error>>;
 #[tokio::main]
 async fn main() -> ExitCode {
     let filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("info,mesh_worker=info,mesh_orchestrator=info"));
+        .unwrap_or_else(|_| EnvFilter::new("info,mesh_worker_net=info,mesh_orchestrator=info"));
     tracing_subscriber::fmt()
         .with_env_filter(filter)
         .with_target(false)
@@ -49,6 +51,7 @@ async fn run(args: &[String]) -> CliResult {
         Some("serve") => serve(&args[1..]).await,
         Some("orchestrate") => orchestrate(&args[1..]).await,
         Some("plan") => plan(&args[1..]),
+        Some("swarm") => swarm(&args[1..]),
         Some("probe") => probe(&args[1..]).await,
         Some("bench") => bench(&args[1..]).await,
         Some("--help" | "-h" | "help") | None => {
@@ -70,6 +73,7 @@ SUBCOMANDOS:
   serve        Arranca un nodo del pipeline (control en Rust, datos por gRPC)
   orchestrate  Levanta un clúster completo desde un fichero JSON de topología
   plan         Imprime el plan de reparto de una topología
+  swarm        Planifica N pipelines concurrentes y decide el crecimiento
   probe        Consulta Describe/Forward de un plano de datos gRPC
   bench        Mide latencia y concurrencia del pipeline (emite JSON)
 
@@ -88,6 +92,10 @@ OPCIONES DE `orchestrate`:
 
 OPCIONES DE `plan`:
   --topology <fichero>    JSON con la topología
+
+OPCIONES DE `swarm`:
+  --topology <fichero>    JSON con perfiles de nodo, capas y pipelines objetivo
+  --newcomers <a,b>       Nodos de `newcomers` de los que se imprime la decisión
 
 OPCIONES DE `bench`:
   --nodes <n>             Número de nodos del clúster (por defecto 3)
@@ -264,6 +272,103 @@ fn plan(args: &[String]) -> CliResult {
         serde_json::to_string_pretty(&serde_json::json!({
             "plan": plan.summary(),
             "route": route,
+        }))?
+    );
+    Ok(())
+}
+
+/// Topología del enjambre: perfiles de nodo, capas y pipelines objetivo.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+struct SwarmTopology {
+    /// Capas del modelo que se despliega.
+    model_layers: u32,
+    /// Copias completas del modelo que se quieren mantener.
+    target_pipelines: usize,
+    /// Modelo desplegado; por defecto `ncm-base`.
+    #[serde(default)]
+    model_id: Option<String>,
+    /// Nodos que forman el enjambre.
+    nodes: Vec<NodeProfile>,
+    /// Nodos que se incorporan después; de cada uno se imprime la decisión.
+    #[serde(default)]
+    newcomers: Vec<NodeProfile>,
+}
+
+fn load_swarm_topology(path: &PathBuf) -> Result<SwarmTopology, Box<dyn std::error::Error>> {
+    let raw = std::fs::read_to_string(path)?;
+    Ok(serde_json::from_str(&raw)?)
+}
+
+/// Resumen serializable del plan de enjambre, sin el detalle capa a capa.
+fn swarm_summary(plan: &SwarmPlan) -> serde_json::Value {
+    serde_json::json!({
+        "model_id": plan.model_id,
+        "model_layers": plan.model_layers,
+        "requested_pipelines": plan.requested_pipelines,
+        "saturated": plan.saturated,
+        "pipeline_count": plan.pipeline_count(),
+        "min_replicas": plan.min_replicas(),
+        "mean_replicas": plan.mean_replicas(),
+        "uncovered_layers": plan.uncovered_layers().len(),
+        "pipelines": plan.pipelines.iter().map(|pipeline| serde_json::json!({
+            "pipeline_id": pipeline.pipeline_id,
+            "replica": pipeline.replica,
+            "hops": pipeline.hops(),
+            "score": pipeline.score,
+            "stages": pipeline.stages.iter().map(|stage| serde_json::json!({
+                "node_id": stage.node_id,
+                "first": stage.first_layer(),
+                "last": stage.last_layer(),
+            })).collect::<Vec<_>>(),
+        })).collect::<Vec<_>>(),
+        "deployments": plan.deployments,
+    })
+}
+
+fn swarm(args: &[String]) -> CliResult {
+    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let topology = load_swarm_topology(&PathBuf::from(path))?;
+    let model_id = topology.model_id.clone().unwrap_or_default();
+    let model_id = if model_id.is_empty() {
+        mesh_scheduler::DEFAULT_MODEL_ID
+    } else {
+        &model_id
+    };
+    let plan = plan_swarm_named(
+        &topology.nodes,
+        topology.model_layers,
+        topology.target_pipelines,
+        model_id,
+    )?;
+
+    let only: Option<Vec<String>> = value(args, "--newcomers").map(|raw| {
+        raw.split(',')
+            .map(|item| item.trim().to_owned())
+            .filter(|item| !item.is_empty())
+            .collect()
+    });
+
+    let mut decisions: Vec<serde_json::Value> = Vec::new();
+    for newcomer in &topology.newcomers {
+        if let Some(filter) = only.as_ref()
+            && !filter.iter().any(|name| name == &newcomer.node_id)
+        {
+            continue;
+        }
+        let action: GrowthAction = growth_decision(newcomer, &plan)?;
+        decisions.push(serde_json::json!({
+            "node_id": newcomer.node_id,
+            "kind": action.kind(),
+            "reason": action.reason(),
+            "action": action,
+        }));
+    }
+
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&serde_json::json!({
+            "swarm": swarm_summary(&plan),
+            "growth": decisions,
         }))?
     );
     Ok(())
@@ -581,10 +686,10 @@ async fn spawn_mock(
     layers: &[LayerRange],
 ) -> Result<String, Box<dyn std::error::Error>> {
     use mesh_proto::DataPlaneServer;
-    use mesh_worker::MockDataPlane;
+    use mesh_worker_net::MockDataPlane;
     use tonic::transport::Server;
 
-    let port = mesh_worker::testing::free_port();
+    let port = mesh_worker_net::testing::free_port();
     let service = MockDataPlane::new(
         node_id,
         "ncm",

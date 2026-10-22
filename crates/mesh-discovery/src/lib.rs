@@ -12,7 +12,7 @@ use std::net::IpAddr;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use mesh_scheduler::NodeCapacity;
+use mesh_scheduler::{NodeCapacity, NodeProfile};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -51,6 +51,12 @@ pub struct DiscoveredNode {
     pub last_seen: u64,
     /// Origen del anuncio: `mdns` o `seed`.
     pub source: String,
+    /// `true` si el nodo anuncia que puede ceder carga neuronal.
+    #[serde(default)]
+    pub has_telomerase: bool,
+    /// Modelos que el nodo ejecuta por su cuenta.
+    #[serde(default)]
+    pub local_models: Vec<String>,
 }
 
 impl DiscoveredNode {
@@ -69,6 +75,8 @@ impl DiscoveredNode {
             capacities,
             last_seen: now_secs(),
             source: "mdns".to_owned(),
+            has_telomerase: false,
+            local_models: Vec::new(),
         }
     }
 
@@ -96,6 +104,34 @@ impl DiscoveredNode {
     #[must_use]
     pub fn age(&self, now: u64) -> Duration {
         Duration::from_secs(now.saturating_sub(self.last_seen))
+    }
+
+    /// Marca el nodo como capaz de ceder carga neuronal.
+    #[must_use]
+    pub const fn with_telomerase(mut self, has_telomerase: bool) -> Self {
+        self.has_telomerase = has_telomerase;
+        self
+    }
+
+    /// Registra los modelos locales anunciados por el nodo.
+    #[must_use]
+    pub fn with_local_models(mut self, local_models: Vec<String>) -> Self {
+        self.local_models = local_models;
+        self
+    }
+
+    /// Convierte el anuncio en el perfil que consume el planificador del enjambre.
+    #[must_use]
+    pub fn to_profile(&self) -> NodeProfile {
+        NodeProfile {
+            node_id: self.node_id.clone(),
+            vram_gb: *self.capacities.get("vram_gb").unwrap_or(&0.0),
+            ram_gb: *self.capacities.get("ram_gb").unwrap_or(&0.0),
+            npu_tops: *self.capacities.get("npu_tops").unwrap_or(&0.0),
+            latency_ms: *self.capacities.get("latency_ms").unwrap_or(&1.0),
+            has_telomerase: self.has_telomerase,
+            local_models: self.local_models.clone(),
+        }
     }
 }
 
@@ -253,6 +289,8 @@ pub struct MdnsDiscovery {
     node_id: String,
     port: u16,
     capacities: BTreeMap<String, f64>,
+    has_telomerase: bool,
+    local_models: Vec<String>,
     registry: NodeRegistry,
     daemon: Option<Arc<mdns_sd::ServiceDaemon>>,
     fullname: Option<String>,
@@ -265,9 +303,10 @@ impl std::fmt::Debug for MdnsDiscovery {
             .field("node_id", &self.node_id)
             .field("port", &self.port)
             .field("capacities", &self.capacities)
+            .field("has_telomerase", &self.has_telomerase)
+            .field("local_models", &self.local_models)
             .field("registry", &self.registry)
             .field("running", &self.daemon.is_some())
-            .field("fullname", &self.fullname)
             .field("fullname", &self.fullname)
             .finish()
     }
@@ -297,10 +336,36 @@ impl MdnsDiscovery {
             node_id,
             port,
             capacities,
+            has_telomerase: false,
+            local_models: Vec::new(),
             registry,
             daemon: None,
             fullname: None,
         })
+    }
+
+    /// Prepara el anuncio a partir del perfil completo del nodo.
+    ///
+    /// Es la vía recomendada: anuncia capacidades, telomerasa y modelos locales en un
+    /// solo paso, de modo que el orquestador puede decidir el crecimiento con lo que
+    /// ve en el registro, sin sondear cada nodo.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Config`] si el identificador o el puerto son inválidos.
+    pub fn new_for_profile(
+        profile: &NodeProfile,
+        port: u16,
+        registry: NodeRegistry,
+    ) -> Result<Self, DiscoveryError> {
+        let mut capacities = BTreeMap::new();
+        capacities.insert("vram_gb".to_owned(), profile.vram_gb);
+        capacities.insert("ram_gb".to_owned(), profile.ram_gb);
+        capacities.insert("npu_tops".to_owned(), profile.npu_tops);
+        capacities.insert("latency_ms".to_owned(), profile.latency_ms);
+        let mut this = Self::new(profile.node_id.clone(), port, capacities, registry)?;
+        this.has_telomerase = profile.has_telomerase;
+        this.local_models.clone_from(&profile.local_models);
+        Ok(this)
     }
 
     /// Nombre completo del servicio anunciado.
@@ -330,6 +395,14 @@ impl MdnsDiscovery {
             (
                 "capacities",
                 serde_json::to_string(&self.capacities).unwrap_or_else(|_| "{}".to_owned()),
+            ),
+            (
+                "telomerase",
+                if self.has_telomerase { "1" } else { "0" }.to_owned(),
+            ),
+            (
+                "models",
+                serde_json::to_string(&self.local_models).unwrap_or_else(|_| "[]".to_owned()),
             ),
             ("protocol", "1".to_owned()),
         ];
@@ -402,8 +475,19 @@ fn node_from_service(info: &mdns_sd::ResolvedService) -> Option<DiscoveredNode> 
         .get_property_val_str("capacities")
         .and_then(|raw| serde_json::from_str::<BTreeMap<String, f64>>(raw).ok())
         .unwrap_or_default();
+    let has_telomerase = info
+        .get_property_val_str("telomerase")
+        .is_some_and(|raw| raw == "1" || raw.eq_ignore_ascii_case("true"));
+    let local_models = info
+        .get_property_val_str("models")
+        .and_then(|raw| serde_json::from_str::<Vec<String>>(raw).ok())
+        .unwrap_or_default();
     let host = info.addresses.iter().next().map(ToString::to_string)?;
-    Some(DiscoveredNode::new(node_id, host, info.port, capacities))
+    Some(
+        DiscoveredNode::new(node_id, host, info.port, capacities)
+            .with_telomerase(has_telomerase)
+            .with_local_models(local_models),
+    )
 }
 
 #[cfg(test)]

@@ -23,13 +23,24 @@
 pub mod assign;
 pub mod capacity;
 pub mod error;
+pub mod growth;
 pub mod plan;
+pub mod profile;
+pub mod swarm;
 pub mod weights;
 
 pub use assign::{AssignOptions, assign_layers, rebalance};
 pub use capacity::{MIN_SCORE, NodeCapacity};
 pub use error::ShardingError;
+pub use growth::{
+    DEFAULT_TARGET_REPLICAS, GrowthAction, apply_growth, growth_decision, growth_decision_with,
+    merge_expert, reference_pipeline,
+};
 pub use plan::{LayerRange, PlanSummary, ShardingPlan, merge_ranges};
+pub use profile::{ExtensionWeights, NodeProfile};
+pub use swarm::{
+    DEFAULT_MODEL_ID, Pipeline, PipelineStage, SwarmPlan, plan_swarm, plan_swarm_named,
+};
 pub use weights::{CapacityWeights, DEFAULT_WEIGHTS};
 
 #[cfg(test)]

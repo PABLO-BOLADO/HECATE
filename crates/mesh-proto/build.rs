@@ -12,7 +12,7 @@ use std::path::PathBuf;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR")?);
     let proto_root = manifest_dir.join("..").join("..").join("proto");
-    let proto = proto_root.join("hecate/mesh/v1/dataplane.proto");
+    let proto = proto_root.join("hecate.proto");
     println!("cargo:rerun-if-changed={}", proto.display());
 
     let mut config = prost_build::Config::new();

@@ -15,7 +15,7 @@ workspace = true
 mesh_proto.workspace = true
 mesh_router.workspace = true
 mesh_scheduler.workspace = true
-mesh_worker.workspace = true
+mesh-worker-net.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -25,3 +25,5 @@ tracing.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time"] }
+
+

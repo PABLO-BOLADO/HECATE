@@ -14,7 +14,7 @@
 //! ```no_run
 //! use std::net::SocketAddr;
 //! use std::time::Duration;
-//! use mesh_worker::{DataPlane, Worker, WorkerConfig};
+//! use mesh_worker_net::{DataPlane, Worker, WorkerConfig};
 //!
 //! # async fn run() -> Result<(), Box<dyn std::error::Error>> {
 //! let plane = DataPlane::new("http://127.0.0.1:50051", Duration::from_secs(5))?;

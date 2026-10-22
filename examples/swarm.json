@@ -1,0 +1,45 @@
+{
+    "model_layers": 12,
+    "target_pipelines": 2,
+    "nodes": [
+        {
+            "node_id": "gpu",
+            "vram_gb": 6.0,
+            "ram_gb": 32.0,
+            "latency_ms": 2.0
+        },
+        {
+            "node_id": "mini",
+            "vram_gb": 0.0,
+            "ram_gb": 16.0,
+            "npu_tops": 8.0,
+            "latency_ms": 4.0
+        },
+        {
+            "node_id": "laptop",
+            "vram_gb": 2.0,
+            "ram_gb": 16.0,
+            "npu_tops": 2.0,
+            "latency_ms": 8.0
+        }
+    ],
+    "newcomers": [
+        {
+            "node_id": "seer",
+            "vram_gb": 16.0,
+            "ram_gb": 64.0,
+            "npu_tops": 12.0,
+            "latency_ms": 3.0,
+            "has_telomerase": true,
+            "local_models": [
+                "ncm-vision"
+            ]
+        },
+        {
+            "node_id": "old-tablet",
+            "vram_gb": 0.0,
+            "ram_gb": 4.0,
+            "latency_ms": 60.0
+        }
+    ]
+}

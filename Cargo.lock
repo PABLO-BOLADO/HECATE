@@ -244,13 +244,13 @@ checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 
 [[package]]
 name = "hecate_node"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
+ "mesh-worker-net",
  "mesh_orchestrator",
  "mesh_proto",
  "mesh_router",
  "mesh_scheduler",
- "mesh_worker",
  "serde",
  "serde_json",
  "tokio",
@@ -471,8 +471,33 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "mesh-integration-tests"
+version = "0.3.0"
+dependencies = [
+ "mesh_proto",
+ "mesh_router",
+ "mesh_scheduler",
+ "serde_json",
+]
+
+[[package]]
+name = "mesh-worker-net"
+version = "0.3.0"
+dependencies = [
+ "bytes",
+ "mesh_proto",
+ "mesh_scheduler",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tonic",
+ "tracing",
+]
+
+[[package]]
 name = "mesh_discovery"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "mdns-sd",
  "mesh_scheduler",
@@ -484,12 +509,12 @@ dependencies = [
 
 [[package]]
 name = "mesh_orchestrator"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
+ "mesh-worker-net",
  "mesh_proto",
  "mesh_router",
  "mesh_scheduler",
- "mesh_worker",
  "serde",
  "serde_json",
  "thiserror",
@@ -500,7 +525,7 @@ dependencies = [
 
 [[package]]
 name = "mesh_proto"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "prost",
  "prost-build",
@@ -514,7 +539,7 @@ dependencies = [
 
 [[package]]
 name = "mesh_router"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "mesh_scheduler",
  "serde",
@@ -524,26 +549,11 @@ dependencies = [
 
 [[package]]
 name = "mesh_scheduler"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
  "thiserror",
-]
-
-[[package]]
-name = "mesh_worker"
-version = "0.2.0"
-dependencies = [
- "bytes",
- "mesh_proto",
- "mesh_scheduler",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
- "tonic",
- "tracing",
 ]
 
 [[package]]

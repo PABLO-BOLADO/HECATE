@@ -3,6 +3,12 @@
 Documento de referencia del diseño híbrido: qué vive en Rust, qué vive en Python, dónde
 está la frontera y qué garantías ofrece cada capa.
 
+HECATE es un **enjambre neuronal**: varias copias completas del modelo conviven a la vez
+(Pilar A), el hardware nuevo se integra sin reiniciar (Pilar B) y las IAs locales ceden su
+conocimiento mediante adaptadores fusionados (Pilar C). El protocolo de crecimiento se
+detalla en [`growth-protocol.md`](growth-protocol.md).
+
+
 ## 1. Vista de componentes
 
 ```mermaid

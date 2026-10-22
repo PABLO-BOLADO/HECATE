@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hecate"
-version = "0.2.0"
-description = "Clúster doméstico de NCM distribuida: plano de control en Rust (Tokio) y plano de datos en Python (PyTorch) unidos por gRPC."
+version = "0.3.0"
+description = "Enjambre neuronal auto-expandible: plano de control en Rust (Tokio) y plano de datos en Python (PyTorch) unidos por gRPC."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "PABLO-BOLADO" }]
-keywords = ["ncm", "vq-vae", "pytorch", "grpc", "rust", "distributed-inference", "layer-sharding"]
+keywords = ["ncm", "vq-vae", "pytorch", "grpc", "rust", "distributed-inference", "layer-sharding", "swarm", "lora", "federated"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -53,15 +53,15 @@ Repository = "https://github.com/PABLO-BOLADO/HECATE"
 "Issue Tracker" = "https://github.com/PABLO-BOLADO/HECATE/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/hecate"]
+packages = ["python/hecate"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-src = ["src", "tests"]
+src = ["python", "tests"]
 # Los stubs de gRPC los genera `scripts/gen-proto.sh` a partir del `.proto`; no se
 # revisan ni se reformatean porque se regeneran.
-extend-exclude = ["src/hecate/mesh"]
+extend-exclude = ["python/hecate/mesh"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "RET", "ARG", "PL", "RUF"]
@@ -77,7 +77,8 @@ ignore = [
 "scripts/*" = ["ARG"]
 # Los nombres de los métodos RPC los fija el `.proto` (PascalCase por convención de
 # protobuf); renombrarlos rompería la frontera con Rust.
-"src/hecate/dataplane/service.py" = ["N802"]
+"python/hecate/dataplane/service.py" = ["N802"]
+"python/hecate/telomerase/service.py" = ["N802"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -85,14 +86,14 @@ indent-style = "space"
 
 [tool.mypy]
 python_version = "3.10"
-files = ["src/hecate"]
+files = ["python/hecate"]
 strict = true
 warn_unreachable = true
 warn_redundant_casts = true
 show_error_codes = true
 pretty = true
 # Stubs generados por protoc: no cumplen el modo estricto y no se mantienen a mano.
-exclude = "^src/hecate/mesh/"
+exclude = "^python/hecate/mesh/"
 
 [[tool.mypy.overrides]]
 module = ["grpc.*", "grpc_tools.*"]
@@ -104,7 +105,9 @@ ignore_errors = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-testpaths = ["tests"]
+testpaths = ["tests/python"]
+# El paquete vive en python/hecate; con esto los tests lo importan sin instalar.
+pythonpath = ["python"]
 addopts = "-ra --strict-markers"
 markers = [
     "slow: pruebas que entrenan el tokenizador y tardan más de un segundo",
@@ -117,7 +120,7 @@ filterwarnings = [
 
 [tool.coverage.run]
 branch = true
-source = ["src/hecate"]
+source = ["python/hecate"]
 omit = ["*/__init__.py", "src/hecate/mesh/*"]
 
 [tool.coverage.report]
@@ -131,3 +134,5 @@ exclude_lines = [
     "\\.\\.\\.",
     "if __name__ == .__main__.:",
 ]
+
+

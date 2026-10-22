@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 import torch
+from helpers import assert_tensors_close, deterministic_activations
 
 from hecate.ncm_transformer.layer_fragment import (
     DTYPE,
@@ -15,7 +16,6 @@ from hecate.ncm_transformer.layer_fragment import (
     NcmLayerFragment,
     RMSNorm,
 )
-from helpers import assert_tensors_close, deterministic_activations
 
 
 # --------------------------------------------------------------------- configuración

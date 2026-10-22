@@ -22,7 +22,7 @@ from typing import TypedDict
 import grpc
 import torch
 
-from hecate.mesh.v1 import dataplane_pb2, dataplane_pb2_grpc
+from hecate.mesh.v1 import hecate_pb2, hecate_pb2_grpc
 from hecate.ncm_tokenizer.tokenizer_wrapper import NcmTokenizer, TokenizerConfig
 from hecate.ncm_transformer.layer_fragment import FragmentConfig, NcmLayerFragment
 
@@ -129,7 +129,7 @@ def encode_activations(tensor: torch.Tensor) -> bytes:
     return contiguous.numpy().tobytes(order="C")
 
 
-class DataPlaneService(dataplane_pb2_grpc.DataPlaneServicer):
+class DataPlaneService(hecate_pb2_grpc.DataPlaneServicer):
     """Servicio gRPC que ejecuta fragmentos NCM.
 
     Args:
@@ -225,18 +225,16 @@ class DataPlaneService(dataplane_pb2_grpc.DataPlaneServicer):
 
     # ---------------------------------------------------------------------- RPCs
     def Describe(
-        self, request: dataplane_pb2.DescribeRequest, context: grpc.ServicerContext
-    ) -> dataplane_pb2.DescribeResponse:
+        self, request: hecate_pb2.DescribeRequest, context: grpc.ServicerContext
+    ) -> hecate_pb2.DescribeResponse:
         """Devuelve la descripción del nodo. Se llama una vez al arrancar, fuera de ruta."""
         del request, context
         description = self.describe()
-        return dataplane_pb2.DescribeResponse(
+        return hecate_pb2.DescribeResponse(
             node_id=description["node_id"],
             model=description["model"],
             d_model=description["d_model"],
-            layers=[
-                dataplane_pb2.LayerRange(first=first, last=last) for first, last in self.layers()
-            ],
+            layers=[hecate_pb2.LayerRange(first=first, last=last) for first, last in self.layers()],
             tokenizer_frame_dim=description["tokenizer_frame_dim"],
             tokenizer_vocab_size=description["tokenizer_vocab_size"],
             device=description["device"],
@@ -244,12 +242,12 @@ class DataPlaneService(dataplane_pb2_grpc.DataPlaneServicer):
         )
 
     def Health(
-        self, request: dataplane_pb2.HealthRequest, context: grpc.ServicerContext
-    ) -> dataplane_pb2.HealthResponse:
+        self, request: hecate_pb2.HealthRequest, context: grpc.ServicerContext
+    ) -> hecate_pb2.HealthResponse:
         """Devuelve el estado del proceso. Lo consulta el monitor del orquestador."""
         del request, context
         state = self.health()
-        return dataplane_pb2.HealthResponse(
+        return hecate_pb2.HealthResponse(
             alive=state["alive"],
             load=state["load"],
             latency_ms=state["latency_ms"],
@@ -258,8 +256,8 @@ class DataPlaneService(dataplane_pb2_grpc.DataPlaneServicer):
         )
 
     def Forward(
-        self, request: dataplane_pb2.ForwardRequest, context: grpc.ServicerContext
-    ) -> dataplane_pb2.ForwardResponse:
+        self, request: hecate_pb2.ForwardRequest, context: grpc.ServicerContext
+    ) -> hecate_pb2.ForwardResponse:
         """Ejecuta el fragmento que empieza en ``layer_start``.
 
         Raises:
@@ -312,7 +310,7 @@ class DataPlaneService(dataplane_pb2_grpc.DataPlaneServicer):
         with self._lock:
             self._served += 1
         trace = [self.settings.node_id] if request.want_trace else []
-        return dataplane_pb2.ForwardResponse(
+        return hecate_pb2.ForwardResponse(
             request_id=request.request_id,
             token_count=int(output.shape[0]),
             d_model=int(output.shape[1]),

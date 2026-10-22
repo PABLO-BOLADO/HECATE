@@ -11,6 +11,9 @@ pub enum ShardingError {
     /// `total_layers` debe ser positivo.
     #[error("total_layers debe ser positivo")]
     NoLayers,
+    /// Se pidió un enjambre sin ningún pipeline.
+    #[error("se necesita al menos un pipeline")]
+    NoPipelines,
     /// Hay dos nodos con el mismo identificador.
     #[error("identificador de nodo duplicado: {0}")]
     DuplicateNode(String),

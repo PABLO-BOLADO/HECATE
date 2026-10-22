@@ -7,11 +7,12 @@ members = [
     "crates/mesh-proto",
     "crates/mesh-router",
     "crates/mesh-scheduler",
-    "crates/mesh-worker",
+    "crates/mesh-worker-net",
+    "tests/rust",
 ]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -24,7 +25,7 @@ mesh_proto = { path = "crates/mesh-proto" }
 mesh_scheduler = { path = "crates/mesh-scheduler" }
 mesh_router = { path = "crates/mesh-router" }
 mesh_discovery = { path = "crates/mesh-discovery" }
-mesh_worker = { path = "crates/mesh-worker" }
+mesh-worker-net = { path = "crates/mesh-worker-net" }
 mesh_orchestrator = { path = "crates/mesh-orchestrator" }
 
 prost = "0.14.4"
@@ -67,3 +68,5 @@ panic = "abort"
 [profile.bench]
 lto = "thin"
 codegen-units = 1
+
+

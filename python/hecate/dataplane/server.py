@@ -26,7 +26,7 @@ from hecate.dataplane.service import (
     PlaneSettings,
     build_fragments,
 )
-from hecate.mesh.v1 import dataplane_pb2_grpc
+from hecate.mesh.v1 import hecate_pb2_grpc
 from hecate.ncm_tokenizer.tokenizer_wrapper import TokenizerConfig
 from hecate.ncm_transformer.layer_fragment import FragmentConfig
 
@@ -86,7 +86,7 @@ def build_server(
         ],
     )
     # Código generado por ``grpc_tools.protoc`` sin anotaciones: no se puede tipar.
-    dataplane_pb2_grpc.add_DataPlaneServicer_to_server(  # type: ignore[no-untyped-call]
+    hecate_pb2_grpc.add_DataPlaneServicer_to_server(  # type: ignore[no-untyped-call]
         service, server
     )
     port = server.add_insecure_port(listen)

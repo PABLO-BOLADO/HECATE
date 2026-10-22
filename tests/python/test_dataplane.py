@@ -11,6 +11,7 @@ from collections.abc import Iterator
 import grpc
 import pytest
 import torch
+from helpers import assert_tensors_close, deterministic_activations
 
 from hecate.dataplane.server import parse_layers, serve_in_background
 from hecate.dataplane.service import (
@@ -23,10 +24,9 @@ from hecate.dataplane.service import (
     decode_activations,
     encode_activations,
 )
-from hecate.mesh.v1 import dataplane_pb2, dataplane_pb2_grpc
+from hecate.mesh.v1 import hecate_pb2, hecate_pb2_grpc
 from hecate.ncm_tokenizer.tokenizer_wrapper import TokenizerConfig
 from hecate.ncm_transformer.layer_fragment import FragmentConfig, NcmLayerFragment
-from helpers import assert_tensors_close, deterministic_activations
 
 
 def make_service(layers: str = "0-5,6-11", **settings: str) -> DataPlaneService:
@@ -142,8 +142,8 @@ def test_service_metadata(service: DataPlaneService) -> None:
 # ------------------------------------------------------------------------ RPCs
 def test_describe_rpc(channel: tuple[grpc.Channel, int]) -> None:
     grpc_channel, _ = channel
-    stub = dataplane_pb2_grpc.DataPlaneStub(grpc_channel)
-    response = stub.Describe(dataplane_pb2.DescribeRequest())
+    stub = hecate_pb2_grpc.DataPlaneStub(grpc_channel)
+    response = stub.Describe(hecate_pb2.DescribeRequest())
     assert response.node_id == "nodo-a"
     assert response.model == "ncm-dev"
     assert response.d_model == 24
@@ -157,10 +157,10 @@ def test_forward_rpc_matches_local_execution(
     channel: tuple[grpc.Channel, int], service: DataPlaneService
 ) -> None:
     grpc_channel, _ = channel
-    stub = dataplane_pb2_grpc.DataPlaneStub(grpc_channel)
+    stub = hecate_pb2_grpc.DataPlaneStub(grpc_channel)
     activations = deterministic_activations(3, 24)
     response = stub.Forward(
-        dataplane_pb2.ForwardRequest(
+        hecate_pb2.ForwardRequest(
             request_id="req-1",
             layer_start=0,
             token_count=3,
@@ -179,7 +179,7 @@ def test_forward_rpc_matches_local_execution(
     expected = service.fragments[0](activations)
     assert_tensors_close(decode_activations(response.activations, 3, 24), expected)
 
-    health = stub.Health(dataplane_pb2.HealthRequest())
+    health = stub.Health(hecate_pb2.HealthRequest())
     assert health.alive is True
     assert health.served_requests == 1
     assert health.latency_ms >= 0.0
@@ -187,11 +187,11 @@ def test_forward_rpc_matches_local_execution(
 
 def test_forward_rpc_rejects_unknown_layer(channel: tuple[grpc.Channel, int]) -> None:
     grpc_channel, _ = channel
-    stub = dataplane_pb2_grpc.DataPlaneStub(grpc_channel)
+    stub = hecate_pb2_grpc.DataPlaneStub(grpc_channel)
     activations = deterministic_activations(1, 24)
     with pytest.raises(grpc.RpcError) as error:
         stub.Forward(
-            dataplane_pb2.ForwardRequest(
+            hecate_pb2.ForwardRequest(
                 request_id="bad",
                 layer_start=3,
                 token_count=1,
@@ -205,11 +205,11 @@ def test_forward_rpc_rejects_unknown_layer(channel: tuple[grpc.Channel, int]) ->
 
 def test_forward_rpc_rejects_bad_dimension(channel: tuple[grpc.Channel, int]) -> None:
     grpc_channel, _ = channel
-    stub = dataplane_pb2_grpc.DataPlaneStub(grpc_channel)
+    stub = hecate_pb2_grpc.DataPlaneStub(grpc_channel)
     activations = deterministic_activations(1, 12)
     with pytest.raises(grpc.RpcError) as error:
         stub.Forward(
-            dataplane_pb2.ForwardRequest(
+            hecate_pb2.ForwardRequest(
                 request_id="bad",
                 layer_start=0,
                 token_count=1,
@@ -223,10 +223,10 @@ def test_forward_rpc_rejects_bad_dimension(channel: tuple[grpc.Channel, int]) ->
 
 def test_forward_rpc_rejects_bad_payload(channel: tuple[grpc.Channel, int]) -> None:
     grpc_channel, _ = channel
-    stub = dataplane_pb2_grpc.DataPlaneStub(grpc_channel)
+    stub = hecate_pb2_grpc.DataPlaneStub(grpc_channel)
     with pytest.raises(grpc.RpcError) as error:
         stub.Forward(
-            dataplane_pb2.ForwardRequest(
+            hecate_pb2.ForwardRequest(
                 request_id="bad",
                 layer_start=0,
                 token_count=2,
@@ -239,10 +239,10 @@ def test_forward_rpc_rejects_bad_payload(channel: tuple[grpc.Channel, int]) -> N
 
 def test_forward_without_trace(channel: tuple[grpc.Channel, int]) -> None:
     grpc_channel, _ = channel
-    stub = dataplane_pb2_grpc.DataPlaneStub(grpc_channel)
+    stub = hecate_pb2_grpc.DataPlaneStub(grpc_channel)
     activations = deterministic_activations(1, 24)
     response = stub.Forward(
-        dataplane_pb2.ForwardRequest(
+        hecate_pb2.ForwardRequest(
             request_id="quiet",
             layer_start=6,
             token_count=1,
@@ -260,10 +260,10 @@ def test_two_fragments_execute_different_math(
 ) -> None:
     """Cada fragmento tiene pesos propios: el segundo no reproduce al primero."""
     grpc_channel, _ = channel
-    stub = dataplane_pb2_grpc.DataPlaneStub(grpc_channel)
+    stub = hecate_pb2_grpc.DataPlaneStub(grpc_channel)
     activations = deterministic_activations(2, 24)
     first = stub.Forward(
-        dataplane_pb2.ForwardRequest(
+        hecate_pb2.ForwardRequest(
             request_id="a",
             layer_start=0,
             token_count=2,
@@ -272,7 +272,7 @@ def test_two_fragments_execute_different_math(
         )
     )
     second = stub.Forward(
-        dataplane_pb2.ForwardRequest(
+        hecate_pb2.ForwardRequest(
             request_id="b",
             layer_start=6,
             token_count=2,

@@ -25,7 +25,7 @@ use mesh_router::{
 use mesh_scheduler::{
     AssignOptions, LayerRange, NodeCapacity, ShardingPlan, assign_layers, rebalance,
 };
-use mesh_worker::{DataPlane, Worker, WorkerClient, WorkerConfig, WorkerState};
+use mesh_worker_net::{DataPlane, Worker, WorkerClient, WorkerConfig, WorkerState};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use tokio::task::JoinHandle;
@@ -681,7 +681,7 @@ impl Cluster {
         payload: Vec<u8>,
         rows: u32,
         cols: u32,
-    ) -> Result<mesh_worker::PipelineResponse, ClusterError> {
+    ) -> Result<mesh_worker_net::PipelineResponse, ClusterError> {
         let route = self
             .route
             .clone()
@@ -778,11 +778,11 @@ mod tests {
     use mesh_proto::{
         DataPlaneServer, LayerRange as ProtoRange, deterministic_activations, encode_activations,
     };
-    use mesh_worker::MockDataPlane;
+    use mesh_worker_net::MockDataPlane;
     use tonic::transport::Server;
 
     async fn spawn_mock(node_id: &str, layers: &[LayerRange]) -> String {
-        let port = mesh_worker::testing::free_port();
+        let port = mesh_worker_net::testing::free_port();
         let service = MockDataPlane::new(
             node_id,
             "ncm",
@@ -851,7 +851,7 @@ mod tests {
         let (bytes, rows, cols) =
             encode_activations(&deterministic_activations(2, 24)).expect("codifica");
         let response = cluster.forward(bytes, rows, cols).await.expect("forward");
-        assert_eq!(response.header.op, mesh_worker::Op::ForwardResult);
+        assert_eq!(response.header.op, mesh_worker_net::Op::ForwardResult);
         assert_eq!(response.payload.len(), 2 * 24 * 4);
         assert_eq!(response.header.last_layer, Some(11));
         assert_eq!(response.header.trace, vec!["a".to_owned(), "b".to_owned()]);

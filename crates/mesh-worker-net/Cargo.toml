@@ -1,12 +1,12 @@
 [package]
-name = "mesh_worker"
+name = "mesh-worker-net"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Bucle de red asíncrono (Tokio) del nodo del pipeline y cliente gRPC del plano de datos."
+description = "Bucle de red del worker (Tokio): framing, pool de pares y clientes gRPC de DataPlane y Telomerase."
 
 [lints]
 workspace = true
@@ -33,3 +33,4 @@ tracing.workspace = true
 [dev-dependencies]
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time"] }
 tonic = { workspace = true, features = ["transport"] }
+
