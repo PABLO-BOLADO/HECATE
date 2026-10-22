@@ -17,8 +17,9 @@
 #     8. cargo test --workspace  (tests de unidad + integración de Rust)
 #     9. cargo build --release   (el binario `hecate-node` compila y enlaza)
 #
-#   Documentación
-#    10. README.md y docs/*.md existen y no están vacíos
+#   Documentación y sitio web
+#    10. README.md, docs/*.md y site/* existen y no están vacíos; ninguna URL de
+#        relleno vuelve a colarse en la documentación ni en la landing.
 #
 # Uso:
 #   ./scripts/verify.sh                 # verificación completa (ambos planos)
@@ -47,6 +48,19 @@ REQUIRED_DOCS=(
   "docs/routing.md"
   "docs/verify.md"
   "docs/benchmarks/methodology.md"
+  "docs/benchmarks/methodology-v4.md"
+  "docs/deep-research/latency.md"
+  "docs/deep-research/decomposition.md"
+  "docs/deep-research/growth.md"
+  "docs/deep-research/jev.md"
+)
+# El sitio se publica tal cual (sin build): si falta un archivo, la landing se rompe.
+REQUIRED_SITE=(
+  "site/index.html"
+  "site/styles.css"
+  "site/404.html"
+  "site/_headers"
+  "site/_redirects"
 )
 
 if [[ -t 1 ]]; then
@@ -202,8 +216,8 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "binario de release compilado y enlazado"
 fi
 
-# ---------------------------------------------------------- 10. documentación
-section "documentación · README y docs"
+# --------------------------------------------- 10. documentación y sitio web
+section "documentación y sitio · README, docs y site/"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do
   if [[ ! -f "$doc" ]]; then
@@ -223,8 +237,27 @@ if [[ ! -d "docs/benchmarks" ]]; then
   warn "falta el directorio docs/benchmarks/"
   missing=1
 fi
-[[ "$missing" -eq 0 ]] || die "documentación incompleta"
-pass "documentación completa"
+for web in "${REQUIRED_SITE[@]}"; do
+  if [[ ! -f "$web" ]]; then
+    warn "falta $web"
+    missing=1
+    continue
+  fi
+  size=$(wc -c <"$web" | tr -d '[:space:]')
+  if [[ "$size" -lt 40 ]]; then
+    warn "$web tiene $size bytes: parece un esqueleto vacío"
+    missing=1
+    continue
+  fi
+  printf '  · %-38s %6s bytes\n' "$web" "$size"
+done
+# Una URL de relleno en la documentación es un enlace muerto publicado.
+if grep -RIl -e 'hecate-forge-comparado' README.md docs site >/dev/null 2>&1; then
+  warn "vuelve a haber una URL de relleno (hecate-forge-comparado) en README, docs o site"
+  missing=1
+fi
+[[ "$missing" -eq 0 ]] || die "documentación o sitio incompletos"
+pass "documentación y sitio completos"
 
 printf '\n%s%sTODO EN VERDE%s — plano de datos (Python) y plano de control (Rust) verificados\n' \
   "$C_BOLD" "$C_GREEN" "$C_RESET"

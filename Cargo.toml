@@ -18,6 +18,7 @@ rust-version = "1.88"
 license = "MIT"
 authors = ["PABLO-BOLADO / HECATE contributors"]
 repository = "https://github.com/PABLO-BOLADO/HECATE"
+homepage = "https://hecateforge.com"
 
 [workspace.dependencies]
 mesh_proto = { path = "crates/mesh-proto" }

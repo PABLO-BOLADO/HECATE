@@ -1,16 +1,46 @@
 {
-  "model_layers": 12,
-  "target_pipelines": 2,
-  "merge_node": "ncm-a",
-  "nodes": [
-    { "node_id": "ncm-a", "vram_gb": 6.0, "ram_gb": 32.0, "npu_tops": 2.0, "latency_ms": 2.0, "has_telomerase": true, "local_models": ["ncm-base"] },
-    { "node_id": "ncm-b", "vram_gb": 0.0, "ram_gb": 16.0, "npu_tops": 8.0, "latency_ms": 4.0, "has_telomerase": true, "local_models": ["ncm-base"] }
-  ],
-  "data_plane": {
-    "ncm-a": "http://127.0.0.1:50251",
-    "ncm-b": "http://127.0.0.1:50252"
-  },
-  "newcomers": [
-    { "node_id": "seer", "vram_gb": 16.0, "ram_gb": 64.0, "npu_tops": 12.0, "latency_ms": 3.0, "has_telomerase": true, "local_models": ["ncm-vision"] }
-  ]
+    "model_layers": 12,
+    "target_pipelines": 2,
+    "merge_node": "ncm-a",
+    "nodes": [
+        {
+            "node_id": "ncm-a",
+            "vram_gb": 6.0,
+            "ram_gb": 32.0,
+            "npu_tops": 2.0,
+            "latency_ms": 2.0,
+            "has_telomerase": true,
+            "local_models": [
+                "ncm-base"
+            ]
+        },
+        {
+            "node_id": "ncm-b",
+            "vram_gb": 0.0,
+            "ram_gb": 16.0,
+            "npu_tops": 8.0,
+            "latency_ms": 4.0,
+            "has_telomerase": true,
+            "local_models": [
+                "ncm-base"
+            ]
+        }
+    ],
+    "data_plane": {
+        "ncm-a": "http://127.0.0.1:50251",
+        "ncm-b": "http://127.0.0.1:50252"
+    },
+    "newcomers": [
+        {
+            "node_id": "seer",
+            "vram_gb": 16.0,
+            "ram_gb": 64.0,
+            "npu_tops": 12.0,
+            "latency_ms": 3.0,
+            "has_telomerase": true,
+            "local_models": [
+                "ncm-vision"
+            ]
+        }
+    ]
 }

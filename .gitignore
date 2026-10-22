@@ -57,6 +57,13 @@ runtime/
 logs/
 *.log
 
+# --- Sitio web (site/) ---
+# El sitio se publica tal cual: no necesita build. Si algún día se añade un paso de
+# empaquetado, ni los artefactos ni la caché de Wrangler se versionan.
+.wrangler/
+site/node_modules/
+site/dist/
+
 # --- Sistema operativo / editor ---
 .DS_Store
 Thumbs.db

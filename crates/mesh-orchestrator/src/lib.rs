@@ -12,9 +12,14 @@
 
 #![deny(missing_docs)]
 
+pub mod jev;
 pub mod swarm;
 pub mod telomerase;
 
+pub use jev::{
+    DEFAULT_ENDPOINT, DEFAULT_TIMEOUT, DecisionSource, DecisionState, JevClient, JevConfig,
+    JevDecision, JevError, RouteDecision, build_request, candidates_for, parse_decision,
+};
 pub use swarm::{GrowthRecord, Swarm, SwarmConfig, SwarmStatus, cold_node_states};
 pub use telomerase::{
     DEFAULT_MERGE_INTERVAL, GrpcTelomeraseLink, MergeReport, TelomeraseLink, TelomeraseRoundError,

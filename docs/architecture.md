@@ -8,7 +8,7 @@ HECATE es un **enjambre neuronal**: varias copias completas del modelo conviven 
 conocimiento mediante adaptadores fusionados (Pilar C).
 
 | Pilar | Documento |
-|---|---|
+| --- | --- |
 | A · Multi-pipeline y redundancia | [`swarm-routing.md`](swarm-routing.md) |
 | B · Crecimiento por hardware | [`growth-protocol.md`](growth-protocol.md) |
 | C · Telomerasa | [`telomerase.md`](telomerase.md) |
@@ -199,7 +199,7 @@ flowchart LR
 ```
 
 | Configuración | Cuándo | Cómo |
-|---|---|---|
+| --- | --- | --- |
 | **Plano de datos compartido** | Validar el control con un único PyTorch. | `shared_data_plane: "http://host:50251"`. |
 | **Plano de datos por nodo** | Despliegue real, cada nodo con su GPU. | `data_plane: {"gpu": "http://...", "mini": "http://..."}`. |
 

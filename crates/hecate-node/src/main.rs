@@ -21,6 +21,11 @@ use mesh_orchestrator::{
 use mesh_proto::{ForwardRequest, deterministic_activations, encode_activations};
 use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
 use mesh_scheduler::{AssignOptions, LayerRange, NodeCapacity, assign_layers};
+use mesh_scheduler::{
+    Granularity, MoEOptions, MoEProfile, MoEShardPlan, ModelProfile, PlanOptions,
+    distribute_sessions, lyapunov_stability_check, plan_fine_grained, plan_moe_experts,
+    sustainable_rate,
+};
 use mesh_scheduler::{GrowthAction, NodeProfile, SwarmPlan, growth_decision, plan_swarm_named};
 use mesh_worker_net::{DataPlane, Worker, WorkerClient, WorkerConfig};
 use serde::{Deserialize, Serialize};
@@ -56,6 +61,8 @@ async fn run(args: &[String]) -> CliResult {
         Some("swarm") => swarm(&args[1..]),
         Some("swarm-sim") => swarm_simulate(&args[1..]),
         Some("swarm-live") => swarm_live(&args[1..]).await,
+        Some("fine") => fine(&args[1..]),
+        Some("moe") => moe(&args[1..]),
         Some("probe") => probe(&args[1..]).await,
         Some("bench") => bench(&args[1..]).await,
         Some("--help" | "-h" | "help") | None => {
@@ -80,6 +87,8 @@ SUBCOMANDOS:
   swarm        Planifica N pipelines concurrentes y decide el crecimiento
   swarm-sim    Simula el ciclo de vida (caídas + nodos nuevos) sin red
   swarm-live   Ciclo de vida contra nodos reales (perfil gRPC + telomerasa)
+  fine         Planifica la partición de grano fino (cabezas + sub-bloques FFN)
+  moe          Reparte expertos con el tronco replicado (cero tráfico por token)
   probe        Consulta Describe/Forward de un plano de datos gRPC
   bench        Mide latencia y concurrencia del pipeline (emite JSON)
 
@@ -114,8 +123,18 @@ OPCIONES DE `swarm-live`:
   --pipelines <n>         Pipelines objetivo
   --merge                 Ejecuta una ronda de telomerasa contra los nodos
 
-OPCIONES DE `bench`:
-  --nodes <n>             Número de nodos del clúster (por defecto 3)
+OPCIONES DE `fine`:
+  --topology <fichero>      JSON con perfiles de nodo y capas del modelo
+  --granularity <g>         layer | attention | attention_and_ffn (por defecto, la mejor)
+  --hop-ms <ms>             Coste de un salto de red entre etapas (por defecto 0.4)
+  --rate <rps>              Peticiones por segundo para el test de estabilidad (4)
+
+OPCIONES DE `moe`:
+  --topology <fichero>      JSON con perfiles de nodo
+  --profile <nombre>        olmoe | mixtral (por defecto olmoe)
+  --overlap <n>             Nodos que alojan cada experto (por defecto 1)
+
+OPCIONES DE `bench`:  --nodes <n>             Número de nodos del clúster (por defecto 3)
   --layers <n>            Capas del modelo (por defecto 12)
   --tokens <n>            Tokens por petición (por defecto 8)
   --d-model <n>           Dimensión de activaciones (por defecto 24)
@@ -680,6 +699,95 @@ async fn orchestrate(args: &[String]) -> CliResult {
         }
     }
     cluster.shutdown();
+    Ok(())
+}
+
+/// Planificador de grano fino: parte cabezas de atención y sub-bloques FFN.
+fn fine(args: &[String]) -> CliResult {
+    let path = PathBuf::from(value(args, "--topology").ok_or("falta --topology")?);
+    let topology = load_swarm_topology(&path)?;
+
+    let mut options = PlanOptions::default();
+    if let Some(raw) = value(args, "--hop-ms") {
+        options.hop_ms = raw
+            .parse::<f64>()
+            .map_err(|_| format!("--hop-ms inválido: {raw}"))?;
+    }
+    if let Some(raw) = value(args, "--rate") {
+        options.request_rate_rps = raw
+            .parse::<f64>()
+            .map_err(|_| format!("--rate inválido: {raw}"))?;
+    }
+    if let Some(raw) = value(args, "--granularity") {
+        options.force_granularity = Some(match raw {
+            "layer" | "capa" => Granularity::Layer,
+            "attention" | "atencion" => Granularity::Attention,
+            "attention_and_ffn" | "ffn" | "fino" => Granularity::AttentionAndFfn,
+            other => return Err(format!("granularidad desconocida: {other}").into()),
+        });
+    }
+
+    let model = ModelProfile::ncm(topology.model_layers);
+    let plan = plan_fine_grained(&topology.nodes, &model, options)?;
+    let report = serde_json::json!({
+        "model": plan.model_id,
+        "granularity": plan.granularity,
+        "partitions": plan.partitions.len(),
+        "intra_layer_cuts": plan.intra_layer_cuts,
+        "covers_model": plan.covers_model(&model),
+        "cost": plan.cost,
+        "load": plan.load,
+        "utilization": plan.utilization,
+        "stable": lyapunov_stability_check(&plan),
+        "sustainable_rate_rps": sustainable_rate(&plan),
+        "pipeline": plan.pipeline(),
+        "bottleneck": plan.bottleneck().map(|(node, utilization)| serde_json::json!({
+            "node": node,
+            "utilization": utilization,
+        })),
+    });
+    println!("{}", serde_json::to_string_pretty(&report)?);
+    Ok(())
+}
+
+/// Reparto de expertos MoE con el tronco replicado en cada nodo.
+fn moe(args: &[String]) -> CliResult {
+    let path = PathBuf::from(value(args, "--topology").ok_or("falta --topology")?);
+    let topology = load_swarm_topology(&path)?;
+
+    let model = match value(args, "--profile").unwrap_or("olmoe") {
+        "olmoe" => MoEProfile::olmoe(),
+        "mixtral" => MoEProfile::mixtral(),
+        other => return Err(format!("perfil desconocido: {other} (olmoe | mixtral)").into()),
+    };
+    let overlap = match value(args, "--overlap") {
+        Some(raw) => raw
+            .parse::<u32>()
+            .map_err(|_| format!("--overlap inválido: {raw}"))?,
+        None => 1,
+    };
+    // Si el reparto no cabe en memoria, `plan_moe_experts` devuelve el motivo y se
+    // propaga: es mejor fallar aquí que generar un plan que reviente al cargar.
+    let plan = plan_moe_experts(
+        &model,
+        &topology.nodes,
+        MoEOptions::default().with_overlap(overlap),
+    )?;
+
+    let sessions: Vec<String> = (0..200).map(|index| format!("session-{index}")).collect();
+    let histogram = distribute_sessions(sessions.iter().map(String::as_str), &plan);
+    let report = serde_json::json!({
+        "model": plan.model_id,
+        "overlap": plan.overlap,
+        "nodes": plan.nodes,
+        "covered_experts": plan.covered_experts,
+        "total_experts": plan.total_experts,
+        "balanced": plan.balanced,
+        "peak_memory_utilization": plan.peak_memory_utilization(),
+        "per_token_cross_node_traffic_bytes": MoEShardPlan::per_token_cross_node_traffic(),
+        "session_histogram": histogram,
+    });
+    println!("{}", serde_json::to_string_pretty(&report)?);
     Ok(())
 }
 

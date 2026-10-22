@@ -36,4 +36,13 @@ pub enum ShardingError {
     /// El reparto no pudo completarse (invariante interno).
     #[error("no se pudo repartir: {0}")]
     Unassignable(String),
+    /// Perfil de modelo o de nodo con campos inconsistentes.
+    #[error("configuración inválida: {0}")]
+    InvalidConfig(String),
+    /// El plan generado no satisface sus invariantes.
+    #[error("plan inválido: {0}")]
+    InvalidPlan(String),
+    /// La memoria disponible no permite alojar el modelo.
+    #[error("capacidad insuficiente: {0}")]
+    InsufficientCapacity(String),
 }

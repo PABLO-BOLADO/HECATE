@@ -39,6 +39,7 @@ pub mod frame;
 pub mod mock;
 pub mod pool;
 pub mod telomerase;
+pub mod transport;
 pub mod worker;
 
 pub use client::{DEFAULT_TIMEOUT, HealthSnapshot, PipelineResponse, WorkerClient};
@@ -48,6 +49,10 @@ pub use frame::{Frame, HopHeader, Op};
 pub use mock::MockDataPlane;
 pub use pool::PeerPool;
 pub use telomerase::Telomerase;
+pub use transport::{
+    OpenedTransport, RdmaProbe, TcpEngine, TransportBackend, TransportEngine, TransportError,
+    TransportStats, open, open_strict, probe_rdma, select_backend,
+};
 pub use worker::{EWMA_ALPHA, Worker, WorkerConfig, WorkerState};
 
 /// Utilidades compartidas por los tests del crate.

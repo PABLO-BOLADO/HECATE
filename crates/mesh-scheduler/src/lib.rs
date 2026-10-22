@@ -24,6 +24,8 @@ pub mod assign;
 pub mod capacity;
 pub mod error;
 pub mod growth;
+pub mod moe;
+pub mod partition;
 pub mod plan;
 pub mod profile;
 pub mod swarm;
@@ -35,6 +37,14 @@ pub use error::ShardingError;
 pub use growth::{
     DEFAULT_TARGET_REPLICAS, GrowthAction, apply_growth, growth_decision, growth_decision_with,
     merge_expert, reference_pipeline,
+};
+pub use moe::{
+    ExpertSlot, MoENode, MoEOptions, MoEProfile, MoEShardPlan, distribute_sessions,
+    plan_moe_experts, route_session, stable_hash, unique_experts,
+};
+pub use partition::{
+    FineGrainedPlan, Granularity, ModelProfile, PlanCost, PlanOptions, SubLayerPartition,
+    lyapunov_stability_check, plan_fine_grained, sustainable_rate,
 };
 pub use plan::{LayerRange, PlanSummary, ShardingPlan, merge_ranges};
 pub use profile::{ExtensionWeights, NodeProfile};

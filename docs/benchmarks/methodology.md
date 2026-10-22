@@ -131,6 +131,7 @@ Y para el crecimiento:
 
 Regla: la puntuación publicada debe ser la **recalculada** por el plano de control, no la
 que anuncia el nodo. Si difieren, la del nodo está mal medida y hay que investigarlo.
+
 ## 5. Qué comparar
 
 | Experimento | Variables | Qué debería mostrar |
@@ -186,5 +187,3 @@ Plantilla obligatoria para publicar resultados:
 
 Los resultados y los scripts que los generan se adjuntan a la *release* correspondiente del
 repositorio. Los datasets grandes no se versionan.
-
-

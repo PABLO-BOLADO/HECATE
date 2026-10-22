@@ -56,11 +56,21 @@ from hecate.telomerase.federated import (
     merge_messages,
     merge_payloads,
 )
+from hecate.telomerase.growth import (
+    DEFAULT_NASH_FLOOR,
+    DepthGrowthReport,
+    GrowingSubstrate,
+    MixtureOfExperts,
+    NashWeights,
+    merge_with_nash,
+    nash_weights,
+)
 from hecate.telomerase.service import TelomeraseService, merge_client_payloads
 
 __all__ = [
     "ADAPTER_FORMAT_VERSION",
     "DEFAULT_ALPHA",
+    "DEFAULT_NASH_FLOOR",
     "DEFAULT_RANK",
     "DEFAULT_TARGETS",
     "ELEMENT_BYTES",
@@ -68,8 +78,12 @@ __all__ = [
     "MERGED_ADAPTER_ID",
     "MERGED_NODE_ID",
     "ApplyReport",
+    "DepthGrowthReport",
+    "GrowingSubstrate",
     "LoraConfig",
     "LoraLinear",
+    "MixtureOfExperts",
+    "NashWeights",
     "TelomeraseAdapter",
     "TelomeraseError",
     "TelomeraseService",
@@ -80,6 +94,8 @@ __all__ = [
     "merge_client_payloads",
     "merge_messages",
     "merge_payloads",
+    "merge_with_nash",
+    "nash_weights",
     "payload_to_bytes",
     "tensor_names",
     "validate_payload",

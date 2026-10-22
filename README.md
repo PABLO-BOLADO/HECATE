@@ -87,7 +87,7 @@ flowchart TB
 La biología no es decoración: cada término tiene una contrapartida exacta en el código.
 
 | Biología | HECATE | Qué significa técnicamente |
-|---|---|---|
+| --- | --- | --- |
 | **Telómero** | Adaptador LoRA local | Módulo de parámetros eficientes sobre el sustrato congelado. Pequeño, reemplazable, no toca el núcleo. |
 | **Telomerasa** | Protocolo de fusión federada | La enzima que renueva sin perder información: `merge_payloads` con promedio ponderado por muestras. |
 | **Carga neuronal** | `AdapterPayload` | Los pesos del adaptador serializados, con `samples` como peso de la fusión. |
@@ -102,7 +102,7 @@ La biología no es decoración: cada término tiene una contrapartida exacta en 
 ## 3. Modos de operación: cuatro, no tres
 
 | Modo | Cuándo | Qué hace | Estado |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Nodo autónomo** | Un equipo trabaja solo con su IA local. | Ejecuta sus fragmentos y entrena su adaptador; no depende del enjambre. | — |
 | **Enjambre** | 2–100 equipos en la misma LAN. | `N` pipelines concurrentes con réplicas por capa; el router elige la copia más barata por modelo. | `healthy` |
 | **Crecimiento** | Se añade hardware. | `growth_decision` decide replicar, extender profundidad o añadir experto, sin reiniciar. | `healthy` |
@@ -113,7 +113,7 @@ La biología no es decoración: cada término tiene una contrapartida exacta en 
 ## 4. Fundamento técnico
 
 | Referencia | Qué aporta al diseño |
-|---|---|
+| --- | --- |
 | **Mesh LLM** | Distintos nodos sirven modelos distintos simultáneamente y se enrutan por el campo `model` de la petición. Es la base del **Pilar A**: `route_request(model_id, …)` filtra pipelines por modelo en lugar de mezclarlos. |
 | **PipeBoost / SOLLOL** | Múltiples peticiones se distribuyen en paralelo por el clúster. Confirma que la concurrencia entre copias es la palanca correcta, y que el coste por salto debe medirse, no suponerse. |
 | **Growing Transformers** | Composición modular y expansión capa a capa sobre un sustrato congelado. Justifica `ExtendDepth`: añadir capas sin reentrenar lo que ya funciona. |
@@ -122,6 +122,55 @@ La biología no es decoración: cada término tiene una contrapartida exacta en 
 | **FedAvg / FedMerge** | Promedio federado de pesos con emparejamiento de capas. Justifica `merge_payloads`: el peso de cada nodo es su número de muestras locales. |
 
 La sección 6 mide lo que el diseño promete; la sección 9 dice lo que **no** promete.
+
+---
+
+## 4.bis Los cinco upgrades de la v4
+
+La v4 no cambia el diseño de tres pilares: **estresa las tres piezas donde el cuello de
+botella estaba mal resuelto**. Cada upgrade tiene su documento de investigación con las
+cifras, su procedencia y lo que falta por medir.
+
+| # | Upgrade | Módulo | Documento |
+| --- | --- | --- | --- |
+| 1 | Transporte con abstracción y sonda RDMA | `mesh-worker-net::transport` | [`docs/deep-research/latency.md`](docs/deep-research/latency.md) |
+| 2 | Partición de grano fino (cabezas + sub-bloques FFN) | `mesh-scheduler::partition` | [`docs/deep-research/decomposition.md`](docs/deep-research/decomposition.md) |
+| 3 | Sharding MoE con cero tráfico entre nodos | `mesh-scheduler::moe` | [`docs/deep-research/decomposition.md`](docs/deep-research/decomposition.md) |
+| 4 | Crecimiento modular (composición, profundidad, fusión) | `hecate.telomerase.growth` | [`docs/deep-research/growth.md`](docs/deep-research/growth.md) |
+| 5 | JEV como plano de decisión (System One) | `mesh-orchestrator::jev` | [`docs/deep-research/jev.md`](docs/deep-research/jev.md) |
+
+### Lo que la v4 añade, en una tabla
+
+| Antes (v3) | Ahora (v4) |
+| --- | --- |
+| gRPC sin alternativa | `TransportEngine` con TCP real, sonda RDMA honesta y degradación visible |
+| Corte por capas | `plan_fine_grained` evalúa capa, atención y atención+FFN |
+| Sólo pipeline denso | `plan_moe_experts`: tronco replicado, expertos repartidos, 0 bytes por token |
+| Telomerasa = LoRA + FedAvg | + `compose_experts`, `grow_depth`, `merge_with_nash` |
+| Router numérico | + `JevClient` con *timeout* y *fallback* determinista |
+
+### Dos comandos nuevos
+
+```bash
+# Partición de grano fino con su test de estabilidad de Lyapunov
+./target/release/hecate-node fine --topology examples/swarm.json
+
+# Reparto de expertos MoE (verifica 0 bytes de tráfico y equilibrio por nodo)
+./target/release/hecate-node moe --topology examples/swarm.json --profile olmoe
+```
+
+### Y una advertencia que va en serio
+
+**RoCEv2 no está implementado.** El trait, la sonda y la selección sí; el camino de datos
+no. La razón está en `docs/deep-research/latency.md` §4: `libibverbs` no existe en Windows y
+esta máquina no tiene ninguna NIC con RoCE, así que un motor RDMA sería código que no
+compila ni se puede probar. Preferí dejarlo fuera y documentar la ruta exacta antes que
+entregar un stub que parezca funcionar.
+
+Lo mismo con **JEV**: el cliente está probado contra un servidor local, pero el contrato
+(`POST /v1/systemone`) viene del informe del proyecto y **no se ha contrastado con el
+servicio real**. Está aislado en `build_request` y `parse_decision` para que un cambio de
+esquema no toque nada más.
 
 ---
 
@@ -164,7 +213,7 @@ flowchart TB
 ### Reparto de responsabilidades
 
 | Capa | Lenguaje | Qué hace | Qué **no** hace |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `crates/mesh-scheduler` | Rust | `NodeProfile`, `plan_swarm` (N pipelines), `growth_decision`, `apply_growth`, `merge_expert`. | No mueve bytes. |
 | `crates/mesh-router` | Rust | `route_request` por modelo, `failover_in_swarm` por redundancia. | No ejecuta capas. |
 | `crates/mesh-orchestrator` | Rust | `Swarm` (plan + telemetría + crecimiento) y `telomerase_round`. | No hace matemáticas de tensor. |
@@ -220,7 +269,7 @@ plano de datos en el mismo equipo.
 ### Enjambre: réplicas por capa según pipelines objetivo (3 nodos, 12 capas)
 
 | Pipelines pedidos | Pipelines construidos | Réplicas mínimas | Estado |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 1 | 1 | `healthy` |
 | 2 | 2 | 2 | `healthy` |
 | 3 | 3 | 3 | `healthy` |
@@ -229,7 +278,7 @@ plano de datos en el mismo equipo.
 ### Crecimiento: decisión con 3 nodos y 2 pipelines
 
 | Nodo que llega | Puntuación FSENNL | Decisión | Motivo |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `old-tablet` (0 GB VRAM, 60 ms) | −2.0 | `Replicate` | No sostiene un tramo nuevo, pero sí una réplica. |
 | `beast` (20 GB VRAM, 14 TOPS) | 20.9 | `ExtendDepth` | Capacidad para alargar el modelo. |
 | `seer` (16 GB, telomerasa + IA local) | 49.9 | `AddExpert` | Aporta conocimiento distinto, no más cómputo. |
@@ -247,7 +296,7 @@ plan_valid = true
 ### Latencia y concurrencia (heredado del plano híbrido)
 
 | Plano | p50 @ 1 | p99 @ 1 | Throughput @ 32 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Control aislado (`--mock`, 3 saltos) | 1.17 ms | 1.96 ms | 5 195 rps |
 | Híbrido con PyTorch real | 13.11 ms | 18.39 ms | 87.8 rps |
 
@@ -375,7 +424,7 @@ mitad sería un espejismo.
 ```
 
 | Paso | Comando | Qué garantiza |
-|---|---|---|
+| --- | --- | --- |
 | 1 | `ruff check` | Sin imports muertos ni patrones sospechosos en Python. |
 | 2 | `ruff format --check` | Formato estable. |
 | 3 | `mypy` (estricto) | Contratos de tipos reales en `python/hecate`. |
@@ -424,7 +473,7 @@ invoca `verify.sh` y aborta el `git push` si algo falla. Guía completa en
 ## 10. Plan de 4 semanas
 
 | Semana | Entregable | Criterio medible |
-|---|---|---|
+| --- | --- | --- |
 | **1 · Enjambre** | `mesh-discovery` con perfil, `plan_swarm` con N pipelines y `redundancy_map`. | 2 pipelines concurrentes con 3 nodos; todas las capas con 2 réplicas; plan determinista. ✅ |
 | **2 · Enrutamiento y failover** | `route_request` por modelo, `failover_in_swarm`, esqueleto del orquestador. | Matar un nodo no detiene las peticiones: se sirven por la réplica de otra copia. ✅ |
 | **3 · Telomerasa** | LoRA, fusión federada, servicio gRPC. | Un adaptador entrenado en un nodo mejora a otro que nunca vio esos datos. ✅ |

@@ -12,6 +12,7 @@ description = "Bucle de red del worker (Tokio): framing, pool de pares y cliente
 workspace = true
 
 [dependencies]
+async-trait = "0.1"
 bytes = "1.10"
 mesh_proto.workspace = true
 mesh_scheduler.workspace = true
