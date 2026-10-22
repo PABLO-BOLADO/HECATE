@@ -40,6 +40,7 @@ REQUIRED_DOCS=(
   "README.md"
   "docs/architecture.md"
   "docs/growth-protocol.md"
+  "docs/swarm-routing.md"
   "docs/ncm.md"
   "docs/redundancy.md"
   "docs/routing.md"
@@ -227,4 +228,5 @@ pass "documentación completa"
 printf '\n%s%sTODO EN VERDE%s — plano de datos (Python) y plano de control (Rust) verificados\n' \
   "$C_BOLD" "$C_GREEN" "$C_RESET"
 printf 'la rama puede publicarse (hook pre-push satisfecho)\n\n'
+
 

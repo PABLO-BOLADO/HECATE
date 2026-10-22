@@ -271,6 +271,7 @@ pub fn failover(
             model: route.model.clone(),
             failed_node: Some(failed_node.to_owned()),
             replaced: replacements,
+            pipeline_id: route.pipeline_id.clone(),
         });
     }
 
@@ -303,6 +304,7 @@ pub fn failover(
         reason: format!("{failed_node} caído y {detail}; modelo degradado a {fallback}"),
         failed_node: Some(failed_node.to_owned()),
         replaced: Vec::new(),
+        pipeline_id: None,
     })
 }
 

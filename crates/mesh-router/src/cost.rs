@@ -144,6 +144,8 @@ pub struct Route {
     pub failed_node: Option<String>,
     /// Nodos que sustituyen al caído.
     pub replaced: Vec<String>,
+    /// Pipeline del enjambre que sirve la petición, si se enrutó por plan.
+    pub pipeline_id: Option<String>,
 }
 
 impl Route {
@@ -158,7 +160,29 @@ impl Route {
             reason: String::new(),
             failed_node: None,
             replaced: Vec::new(),
+            pipeline_id: None,
         }
+    }
+
+    /// Fija el pipeline del enjambre que sirve la ruta.
+    #[must_use]
+    pub fn with_pipeline(mut self, pipeline_id: impl Into<String>) -> Self {
+        self.pipeline_id = Some(pipeline_id.into());
+        self
+    }
+
+    /// Marca la ruta como resultado de un failover por la caída de `failed_node`.
+    #[must_use]
+    pub fn with_failover(mut self, failed_node: impl Into<String>) -> Self {
+        self.failed_node = Some(failed_node.into());
+        self
+    }
+
+    /// Registra los nodos que sustituyen al caído.
+    #[must_use]
+    pub fn with_replaced(mut self, replaced: Vec<String>) -> Self {
+        self.replaced = replaced;
+        self
     }
 
     /// Añade una explicación legible.

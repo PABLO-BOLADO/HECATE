@@ -15,7 +15,9 @@ workspace = true
 [dependencies]
 
 [dev-dependencies]
+mesh_orchestrator.workspace = true
 mesh_proto.workspace = true
 mesh_router.workspace = true
 mesh_scheduler.workspace = true
 serde_json.workspace = true
+

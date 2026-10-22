@@ -15,7 +15,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
-use mesh_orchestrator::{Cluster, ClusterConfig};
+use mesh_orchestrator::{Cluster, ClusterConfig, Swarm, SwarmConfig};
 use mesh_proto::{ForwardRequest, deterministic_activations, encode_activations};
 use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
 use mesh_scheduler::{AssignOptions, LayerRange, NodeCapacity, assign_layers};
@@ -52,6 +52,7 @@ async fn run(args: &[String]) -> CliResult {
         Some("orchestrate") => orchestrate(&args[1..]).await,
         Some("plan") => plan(&args[1..]),
         Some("swarm") => swarm(&args[1..]),
+        Some("swarm-sim") => swarm_simulate(&args[1..]),
         Some("probe") => probe(&args[1..]).await,
         Some("bench") => bench(&args[1..]).await,
         Some("--help" | "-h" | "help") | None => {
@@ -74,6 +75,7 @@ SUBCOMANDOS:
   orchestrate  Levanta un clúster completo desde un fichero JSON de topología
   plan         Imprime el plan de reparto de una topología
   swarm        Planifica N pipelines concurrentes y decide el crecimiento
+  swarm-sim    Simula el ciclo de vida (caídas + nodos nuevos) sin red
   probe        Consulta Describe/Forward de un plano de datos gRPC
   bench        Mide latencia y concurrencia del pipeline (emite JSON)
 
@@ -96,6 +98,11 @@ OPCIONES DE `plan`:
 OPCIONES DE `swarm`:
   --topology <fichero>    JSON con perfiles de nodo, capas y pipelines objetivo
   --newcomers <a,b>       Nodos de `newcomers` de los que se imprime la decisión
+
+OPCIONES DE `swarm-sim`:
+  --topology <fichero>    JSON con perfiles de nodo y nodos que llegan
+  --kill <a,b>            Nodos que se caen durante la simulación
+  --pipelines <n>         Pipelines objetivo (por defecto, el de la topología)
 
 OPCIONES DE `bench`:
   --nodes <n>             Número de nodos del clúster (por defecto 3)
@@ -370,6 +377,94 @@ fn swarm(args: &[String]) -> CliResult {
             "swarm": swarm_summary(&plan),
             "growth": decisions,
         }))?
+    );
+    Ok(())
+}
+
+/// Resultado de simular el ciclo de vida del enjambre sin abrir un socket.
+fn swarm_lifecycle(
+    topology: &SwarmTopology,
+    killed: &[String],
+    target: usize,
+) -> serde_json::Value {
+    let model_id = topology
+        .model_id
+        .clone()
+        .unwrap_or_else(|| mesh_scheduler::DEFAULT_MODEL_ID.to_owned());
+    let config = SwarmConfig::new(topology.model_layers, target).with_model_id(model_id);
+    let profiles = topology.nodes.clone();
+
+    let mut steps: Vec<serde_json::Value> = Vec::new();
+    let mut swarm = match Swarm::new(profiles, config) {
+        Ok(swarm) => swarm,
+        Err(error) => {
+            return serde_json::json!({ "error": error.to_string() });
+        }
+    };
+    steps.push(serde_json::json!({
+        "step": "start",
+        "status": swarm.status(),
+        "route": swarm.route(RoutingRequest::default()).ok(),
+    }));
+
+    for node_id in killed {
+        match swarm.mark_down(node_id) {
+            Ok(route) => steps.push(serde_json::json!({
+                "step": "failover",
+                "node_id": node_id,
+                "route": route,
+                "status": swarm.status(),
+            })),
+            Err(error) => steps.push(serde_json::json!({
+                "step": "failover",
+                "node_id": node_id,
+                "error": error.to_string(),
+                "status": swarm.status(),
+            })),
+        }
+    }
+
+    for newcomer in &topology.newcomers {
+        match swarm.add_node(newcomer) {
+            Ok(action) => steps.push(serde_json::json!({
+                "step": "growth",
+                "node_id": newcomer.node_id,
+                "kind": action.kind(),
+                "action": action,
+                "status": swarm.status(),
+            })),
+            Err(error) => steps.push(serde_json::json!({
+                "step": "growth",
+                "node_id": newcomer.node_id,
+                "error": error.to_string(),
+            })),
+        }
+    }
+
+    serde_json::json!({
+        "steps": steps,
+        "final": swarm.status(),
+        "plan_valid": swarm.plan().validate().is_ok(),
+        "growth_log": swarm.growth_log(),
+    })
+}
+
+fn swarm_simulate(args: &[String]) -> CliResult {
+    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let topology = load_swarm_topology(&PathBuf::from(path))?;
+    let target = value(args, "--pipelines")
+        .and_then(|raw| raw.parse::<usize>().ok())
+        .unwrap_or(topology.target_pipelines.max(1));
+    let killed: Vec<String> = value(args, "--kill")
+        .unwrap_or("")
+        .split(',')
+        .map(|item| item.trim().to_owned())
+        .filter(|item| !item.is_empty())
+        .collect();
+
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&swarm_lifecycle(&topology, &killed, target))?
     );
     Ok(())
 }

@@ -268,7 +268,9 @@ pub fn apply_growth(
             )
         }
         GrowthAction::AddExpert { model_id, .. } => {
-            // Un experto es otro modelo: se planifica aparte con su propio modelo.
+            // Un experto es otro modelo: se planifica aparte y se **fusiona** con el
+            // plan base, porque los pipelines base deben seguir vivos. Devolver solo el
+            // plan del experto borraría el enjambre que ya estaba sirviendo.
             let mut expert_nodes = vec![new_node.clone()];
             expert_nodes.extend(
                 nodes
@@ -276,7 +278,9 @@ pub fn apply_growth(
                     .filter(|node| node.local_models.iter().any(|model| model == model_id))
                     .cloned(),
             );
-            crate::swarm::plan_swarm_named(&expert_nodes, plan.model_layers, 1, model_id)
+            let expert =
+                crate::swarm::plan_swarm_named(&expert_nodes, plan.model_layers, 1, model_id)?;
+            merge_expert(plan, &expert)
         }
     }
 }

@@ -36,6 +36,7 @@ pub mod cost;
 pub mod error;
 pub mod route;
 pub mod state;
+pub mod swarm_route;
 
 pub use cost::{
     HOP_PENALTY_MS, LOAD_PENALTY_MS, NodeStates, PROMPT_PENALTY_MS, Route, RouteWeights,
@@ -46,3 +47,6 @@ pub use route::{
     Chain, DEFAULT_FALLBACK_MODEL, FailoverOptions, RoutingTrace, best_chain, failover, score_route,
 };
 pub use state::{DEFAULT_CAPACITY_SCORE, DEFAULT_LATENCY_MS, NodeState};
+pub use swarm_route::{
+    SwarmState, degraded_route, failover_in_swarm, pipeline_cost, route_request, route_request_with,
+};

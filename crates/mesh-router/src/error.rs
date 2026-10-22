@@ -33,6 +33,9 @@ pub enum RoutingError {
     /// Los pesos del coste son inválidos.
     #[error("pesos de coste inválidos: {0}")]
     InvalidWeights(String),
+    /// Ningún pipeline del enjambre sirve el modelo solicitado.
+    #[error("ningún pipeline sirve el modelo {0:?}")]
+    NoSuchModel(String),
 }
 
 /// Alias histórico: el fallo controlado de failover es un [`RoutingError`].

@@ -12,6 +12,10 @@
 
 #![deny(missing_docs)]
 
+pub mod swarm;
+
+pub use swarm::{GrowthRecord, Swarm, SwarmConfig, SwarmStatus, cold_node_states};
+
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
