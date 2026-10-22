@@ -274,7 +274,25 @@ class DeviceAwareModelZoo:
 
         Returns:
             Módulo en modo evaluación.
+
+        Raises:
+            ModelZooError: Si la variante no pertenece al catálogo. Cargar una variante que
+                el zoo no conoce construía un módulo perfectamente funcional a partir de unos
+                metadatos que nadie había validado: el fallo aparecía mucho más tarde, en
+                forma de tensores del tamaño equivocado.
         """
+        known = self.zoo.by_id(variant.variant_id)
+        if known is None:
+            available = ", ".join(sorted(item.variant_id for item in self.zoo.variants))
+            raise ModelZooError(
+                f"la variante {variant.variant_id!r} no está en el catálogo; "
+                f"disponibles: {available}"
+            )
+        if known != variant:
+            raise ModelZooError(
+                f"la variante {variant.variant_id!r} no coincide con la del catálogo: se pidió "
+                f"{variant.quantization.value} y el catálogo declara {known.quantization.value}"
+            )
         if use_cache and variant.variant_id in self._loaded:
             return self._loaded[variant.variant_id]
         module = build_variant_module(variant)

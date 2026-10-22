@@ -8,6 +8,7 @@ salga del plano de control (Rust) y del plano de datos (Python). El catálogo ve
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -463,6 +464,35 @@ def test_loaded_variants_are_cached_and_can_be_released() -> None:
     assert zoo.loaded_variants() == ()
     third = zoo.load_variant(variant, use_cache=False)
     assert third is not first
+
+
+def test_an_unknown_variant_fails_loudly_instead_of_building_anything() -> None:
+    """Cargar una variante que el catálogo no conoce no puede "funcionar".
+
+    Antes construía un módulo válido a partir de metadatos que nadie había validado: el fallo
+    aparecía mucho después, como un tensor del tamaño equivocado en mitad de una inferencia.
+    """
+    zoo = DeviceAwareModelZoo.reference()
+    assert zoo.zoo.by_id("no-existe") is None
+    assert zoo.zoo.by_id("") is None
+    assert zoo.zoo.by_id("NCM-CHAT-INT4") is None, "los identificadores distinguen mayúsculas"
+
+    real = zoo.zoo.by_id("ncm-chat-int4")
+    assert real is not None
+    impostor = replace(real, variant_id="no-existe")
+    with pytest.raises(ModelZooError, match="no está en el catálogo"):
+        zoo.load_variant(impostor)
+    assert zoo.loaded_variants() == (), "un fallo no puede dejar la caché sucia"
+
+
+def test_a_variant_that_contradicts_the_catalog_is_rejected() -> None:
+    """Los metadatos de la variante tienen que coincidir con los del catálogo."""
+    zoo = DeviceAwareModelZoo.reference()
+    real = zoo.zoo.by_id("ncm-chat-int8")
+    assert real is not None
+    liar = replace(real, quantization=Quantization.TERNARY)
+    with pytest.raises(ModelZooError, match="no coincide con la del catálogo"):
+        zoo.load_variant(liar)
 
 
 def test_quantized_linear_matches_its_quantization() -> None:
