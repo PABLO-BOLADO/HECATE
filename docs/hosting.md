@@ -37,7 +37,6 @@ afecta a la visibilidad **anónima**, es decir, a cualquiera que abra la URL sin
 eso el repositorio es completamente funcional como entorno de desarrollo; lo que queda
 pendiente es que un desconocido pueda verlo.
 
-
 ## Por qué no Codeberg
 
 Una revisión anterior de este documento proponía Codeberg como fuente canónica. **No se usó
