@@ -11,9 +11,9 @@ authors:
     name: "PABLO-BOLADO"
 version: 0.6.0
 date-released: "2026-10-22"
-url: "https://codeberg.org/PABLO-BOLADO/HECATE"
-repository-code: "https://codeberg.org/PABLO-BOLADO/HECATE"
-repository-artifact: "https://github.com/PABLO-BOLADO/HECATE"
+url: "https://github.com/PABLO-BOLADO/HECATE"
+repository-code: "https://github.com/PABLO-BOLADO/HECATE"
+repository-artifact: "https://github.com/PABLO-BOLADO/HECATE/releases"
 license: MIT
 type: software
 keywords:

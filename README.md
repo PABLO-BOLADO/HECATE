@@ -341,7 +341,7 @@ HECATE/
 ├── docs/
 │   ├── architecture.md           # tres pilares
 │   ├── scm.md                    # segmentación core/experimental y versionado
-│   ├── hosting.md                # Codeberg como fuente canónica
+│   ├── hosting.md                # la organización PABLO-BOLADO como fuente canónica
 │   ├── audit/                    # concurrencia, cuantización, seguridad de red
 │   ├── benchmarks/               # hardware real y garantía con el host
 │   └── performance/              # caminos calientes y cerrojos

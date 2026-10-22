@@ -1,4 +1,4 @@
-# Alojamiento: Codeberg como fuente canónica y GitHub como espejo
+# Alojamiento: la organización `PABLO-BOLADO` como fuente canónica
 
 ## Qué ocurrió
 
@@ -11,70 +11,93 @@ todo funciona con normalidad, así que el repositorio parece público mientras e
 para el mundo. Un enlace compartido en una respuesta, un paper o un LLM que lo citó deja de
 resolver, y no hay forma de enterarse salvo comprobándolo a propósito.
 
-## Por qué Codeberg
+## La decisión: mover el repositorio a la organización
 
-| Criterio | Codeberg | GitHub |
-| --- | --- | --- |
-| Gobernanza | fundación sin ánimo de lucro (Forgejo) | empresa |
-| Uso del código para entrenar IA | no | según términos, configurables por repo |
-| Flag silencioso de cuenta | no documentado | **sí**, es lo que ocurrió |
-| Historial y APIs | completos | completos |
-| Ecosistema de contribución | menor | mucho mayor |
+El flag es de la **cuenta**, no del contenido. Por eso la solución no es esperar a una
+apelación: es sacar el repositorio de la cuenta marcada y ponerlo bajo la organización
+`PABLO-BOLADO` (id `198443207`, creada en 2025), que no está marcada. La organización ya publica
+`PABLO-BOLADO/MESH_SILOS`, visible sin credenciales, lo que confirma que el namespace sano sirve.
 
-No es una decisión contra GitHub en abstracto: es que un alojamiento cuyo modo de fallo es
-«desaparecer sin avisar» no puede ser la **fuente canónica** de un proyecto que se cita. Sí
-puede ser un espejo: si vuelve a caer, la referencia sigue en pie.
+Tras la migración:
+
+| Antes | Después |
+| --- | --- |
+| `github.com/PABLO-BOLADO/HECATE` (404 público) | `github.com/PABLO-BOLADO/HECATE` (visible) |
+| Cuenta personal marcada | Organización sin marcar |
+| Remoto `origin` con el owner antiguo | `git@github.com:PABLO-BOLADO/HECATE.git` |
+
+El nombre del repositorio no cambia, así que la URL final es `github.com/PABLO-BOLADO/HECATE` y
+se conservan historial, etiquetas, releases y, si la transferencia se hace desde los ajustes
+del repositorio, también los metadatos de GitHub (issues, PRs, estrellas, deploy keys). Las
+URL antiguas quedan redirigidas de forma permanente mientras GitHub mantenga la redirección.
+
+## Por qué no Codeberg
+
+Una revisión anterior de este documento proponía Codeberg como fuente canónica. **No se usó
+nunca**: no existe cuenta ni remoto allí, y el titular solo tiene cuenta de GitHub. La
+propuesta se retiró de todos los metadatos (`CITATION.cff`, `.well-known/ai.txt`, `llms.txt`)
+para no publicar enlaces que no resuelven. Si algún día se añade un espejo, se decidirá con
+una cuenta real y se documentará aquí antes de tocar los enlaces.
 
 ## Estado actual (honesto)
 
 | Paso | Estado |
 | --- | --- |
 | 1. Apelación del flag en GitHub Support (`Account Questions` → `Appeal a flagged account`) | **pendiente, lo abre el titular de la cuenta** |
-| 2. Remoto `codeberg` configurado | **pendiente: no lo he podido hacer sin credenciales** |
-| 3. `git push codeberg main --tags` | **pendiente, mismo motivo** |
-| 4. Enlaces públicos actualizados a Codeberg | **hecho** en `llms.txt`, `.well-known/ai.txt`, `CITATION.cff` y este documento |
-| 5. GitHub como espejo | **pendiente** de que se levante el flag |
+| 2. Todo el trabajo publicado en el remoto antiguo antes de mover nada | **hecho** (`git push origin main --tags`) |
+| 3. Transferencia `PABLO-BOLADO/HECATE` → `PABLO-BOLADO/HECATE` | **pendiente: se hace desde los ajustes del repositorio, con el titular autenticado** |
+| 4. Remoto `origin` apuntando a la organización | **pendiente, depende del paso 3** |
+| 5. Enlaces públicos a `github.com/PABLO-BOLADO/HECATE` | **hecho** en `site/`, `pyproject.toml`, `Cargo.toml`, `CITATION.cff`, `.well-known/ai.txt` y `llms.txt` |
+| 6. Comprobación sin credenciales de que la URL nueva resuelve | **pendiente, depende del paso 3** |
 
-Ningún script de este repositorio finge que la migración está hecha. Los enlaces apuntan ya
-a Codeberg porque **el destino no depende de que el push ocurra**: cuando ocurra, los enlaces
-serán correctos, y mientras tanto `just links` los reportará como no resolubles, que es la
-verdad.
+Ningún script de este repositorio finge que la migración está hecha. `just links` reporta
+como no resolubles las URL que aún no existen, que es la verdad mientras dure la ventana de
+transferencia.
+
+Detalle importante de orden: el paso 2 **antes** del 3. Si se transfiere con commits locales
+sin publicar, se pierden si algo sale mal; publicados, la transferencia no puede llevarse por
+delante nada que no esté ya replicado.
 
 ## Cómo completar la migración
 
-Necesita credenciales de Codeberg, así que lo ejecuta el titular:
+El titular de la cuenta, desde el navegador con sesión iniciada:
+
+1. Abrir `github.com/PABLO-BOLADO/HECATE` → **Settings** → **Danger Zone** →
+   **Transfer ownership**.
+2. Nuevo propietario: `PABLO-BOLADO`. Confirmar escribiendo el nombre del repositorio, `HECATE`.
+3. Comprobar que la redirección funciona: la URL antigua debe llevar a la nueva.
+
+Requisitos: ser administrador del repositorio y tener permiso para crear repositorios en la
+organización.
+
+Si GitHub rechaza la transferencia desde una cuenta marcada, el camino alternativo conserva
+el 100 % del historial, pero se pierden los metadatos del panel (issues, PRs, estrellas):
 
 ```bash
-# 1. remoto
-git remote add codeberg git@codeberg.org:PABLO-BOLADO/HECATE.git
-git remote -v                      # comprobar que origin y codeberg coexisten
-
-# 2. todo el historial y las etiquetas
-git push codeberg main --tags
-
-# 3. verificar que el historial llegó completo
-git ls-remote --tags codeberg | wc -l
-git rev-list --count codeberg/main
-
-# 4. el espejo se queda como estaba
-git push origin main --tags
+# Con la organización ya creada y un repositorio vacío llamado HECATE
+git remote set-url origin git@github.com:PABLO-BOLADO/HECATE.git
+git push -u origin main --tags
 ```
 
-Si además se quieren migrar issues y PRs, existe `github-to-codeberg-migrator`, pero ese
-estado no vive en el repositorio y no se puede verificar desde aquí.
-
-## Sincronización con el espejo
-
-Mientras GitHub sea sólo espejo, cada release se publica dos veces:
+En ambos casos, después:
 
 ```bash
-just audit                                  # la garantía de siempre
-git tag -a v0.6.0 -m "v0.6.0 — ..."
-git push codeberg main --tags                # fuente canónica
-git push origin   main --tags                # espejo, si está visible
+git remote -v                     # debe decir git@github.com:PABLO-BOLADO/HECATE.git
+git ls-remote --tags origin       # deben aparecer todas las etiquetas
 ```
 
-Regla: **Codeberg primero**. Si el espejo falla (o sigue marcado), la release existe igual.
+## Mientras dure la ventana de transferencia
+
+GitHub mantiene la redirección del owner antiguo, así que el remoto viejo sigue funcionando
+y un `git push` a `PABLO-BOLADO/HECATE` aterriza en el destino nuevo. Aun así, durante la
+ventana no conviene publicar etiquetas nuevas: una etiqueta creada contra un owner a mitad de
+transferencia puede quedar apuntando a un namespace que ya no existe para terceros.
+
+```bash
+just audit                                  # la verificación de siempre
+git tag -a v0.6.1 -m "v0.6.1 — ..."
+git push origin main --tags                 # con origin ya en la organización
+```
 
 ## Auto-auditoría mensual
 
@@ -84,16 +107,16 @@ autenticada** —ventana privada, o `curl` sin credenciales— los enlaces deben
 ```bash
 just links
 # o a mano:
-curl -s -o /dev/null -w '%{http_code}\n' https://codeberg.org/PABLO-BOLADO/HECATE
 curl -s -o /dev/null -w '%{http_code}\n' https://github.com/PABLO-BOLADO/HECATE
+curl -s -o /dev/null -w '%{http_code}\n' https://hecateforge.com
 ```
 
 `scripts/check_hosting_links.py` automatiza esto: recorre los enlaces públicos declarados en
-`llms.txt`, `ai.txt` y `README.md`, los pide **sin credenciales** y falla si alguno no
-responde `2xx`/`3xx`. Detecta los tres casos que duelen:
+`llms.txt`, `ai.txt`, `CITATION.cff` y `README.md`, los pide **sin credenciales** y falla si
+alguno no responde `2xx`/`3xx`. Detecta los tres casos que duelen:
 
-- el flag de GitHub (404 en el espejo),
-- un enlace a Codeberg antes de que la migración esté hecha (404 en el canónico),
+- una cuenta o un repositorio marcado (404 en el canónico),
+- un enlace a un destino que todavía no existe (404 en una migración a medias),
 - un enlace interno que apunta a un fichero que ya no existe.
 
 No está en `just check` ni en `scripts/verify.sh` porque **necesita red**: la regla del
@@ -105,8 +128,10 @@ mensual, y la primera del mes.
 Un alojamiento con fallo silencioso obliga a tener un plan que no dependa de él:
 
 1. La fuente canónica no puede ser un servicio cuyo modo de fallo sea invisible.
-2. Todo enlace público debe ser comprobable **sin** la sesión del dueño; si no, no hay
+2. Un namespace marcado se abandona, no se espera: el contenido sano se muda a uno que no lo
+   esté.
+3. Todo enlace público debe ser comprobable **sin** la sesión del dueño; si no, no hay
    auditoría posible.
-3. El proyecto debe seguir siendo verificable y clonable sin su forja: de ahí que la
+4. El proyecto debe seguir siendo verificable y clonable sin su forja: de ahí que la
    verificación sea local y que los metadatos (`CITATION.cff`, `llms.txt`) viajen en el
    propio repositorio y no en un panel externo.

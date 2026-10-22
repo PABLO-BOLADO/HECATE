@@ -9,6 +9,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Cambiado
+
+- **El repositorio canónico pasa a la organización `PABLO-BOLADO`.** La cuenta personal
+  `PABLO-BOLADO` quedó marcada (*flagged*) por el antispam de GitHub y devuelve `404` a
+  cualquier visitante sin sesión, aunque el dueño lo vea público. El flag es de la cuenta y
+  no del contenido, así que el repositorio se traslada a `github.com/PABLO-BOLADO/HECATE`, que sí
+  resuelve. Todas las URL publicadas —sitio, `Cargo.toml`, `pyproject.toml`, `CITATION.cff`,
+  `.well-known/ai.txt` y `llms.txt`— apuntan ya al owner nuevo.
+- **Se retira Codeberg de la estrategia de alojamiento.** Nunca se usó: no había cuenta ni
+  remoto. La propuesta de `docs/hosting.md` de la 0.6.0 se sustituye por la migración a la
+  organización, y los metadatos dejan de anunciar un espejo que no existía.
+
 ## [0.6.0] - 2026-10-22
 
 Fase de consolidación: **no se añade ninguna capacidad de IA**. Se formaliza el control de

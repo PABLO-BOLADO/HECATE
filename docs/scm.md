@@ -139,7 +139,7 @@ Cada release lleva una etiqueta anotada, no ligera:
 
 ```bash
 git tag -a v0.6.0 -m "v0.6.0 — consolidación: SCM, modularización y visibilidad"
-git push origin main --tags     # y el espejo en Codeberg
+git push origin main --tags     # publica commits y etiquetas en la organización
 ```
 
 Una etiqueta ligera es sólo un puntero; la anotada guarda quién, cuándo y por qué, que es lo
