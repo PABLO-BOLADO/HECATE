@@ -1,0 +1,56 @@
+{
+  "profile": {
+    "node_id": "local",
+    "cpu_cores": 16,
+    "cpu_ghz": 2.0,
+    "cpu_gflops": 35.864646567012926,
+    "ram_gb": 63.489070892333984,
+    "ram_available_gb": 32.91261672973633,
+    "memory_bandwidth_gbps": 12.511906928182565,
+    "gpu_vram_gb": 6.4,
+    "gpu_name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+    "npu_tops": 0.0,
+    "disk_type": "ssd",
+    "disk_read_mbps": 1388.773405294439,
+    "network_latency_ms": 0.034,
+    "current_load": 0.0,
+    "sources": {
+      "cpu_cores": "detected",
+      "cpu_gflops": "measured",
+      "cpu_ghz": "detected",
+      "current_load": "measured",
+      "disk_read_mbps": "measured",
+      "disk_type": "detected",
+      "gpu_vram_gb": "detected",
+      "memory_bandwidth_gbps": "measured",
+      "network_latency_ms": "measured",
+      "npu_tops": "absent",
+      "ram_available_gb": "detected",
+      "ram_gb": "detected"
+    },
+    "profiled_unix_ms": 1792666570774
+  },
+  "tier": "mid",
+  "benchmarks": {
+    "matmul": {
+      "size": 192,
+      "rounds": 3,
+      "elapsed_ms": 1.1841,
+      "gflops": 35.864646567012926
+    },
+    "memory": {
+      "bytes": 33554432,
+      "gbps": 12.511906928182565
+    },
+    "disk": {
+      "bytes": 25165824,
+      "write_mbps": 1523.4656270431267,
+      "read_mbps": 1388.773405294439
+    },
+    "network": {
+      "rtt_ms": 0.034,
+      "samples": 21
+    },
+    "total_ms": 77.89699999999999
+  }
+}

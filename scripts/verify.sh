@@ -10,15 +10,16 @@
 #     3. mypy                    (tipado estático estricto)
 #     4. pytest + cobertura      (suite del plano de datos)
 #     5. contrato Protobuf       (los stubs de Python no derivan del `.proto`)
+#     6. fixture de paridad      (congela lo que hace el cuantizador de Python)
 #
 #   Contrato y plano de control — Rust + Tokio (`crates/`)
-#     6. cargo fmt --check       (formato de Rust)
-#     7. cargo clippy -D warnings(análisis estático con los lints del workspace)
-#     8. cargo test --workspace  (tests de unidad + integración de Rust)
-#     9. cargo build --release   (el binario `hecate-node` compila y enlaza)
+#     7. cargo fmt --check       (formato de Rust)
+#     8. cargo clippy -D warnings(análisis estático con los lints del workspace)
+#     9. cargo test --workspace  (tests de unidad + integración de Rust)
+#    10. cargo build --release   (el binario `hecate-node` compila y enlaza)
 #
 #   Documentación
-#    10. README.md y docs/*.md existen y no están vacíos
+#    11. README.md y docs/*.md existen y no están vacíos
 #
 # Uso:
 #   ./scripts/verify.sh                 # verificación completa (ambos planos)
@@ -51,6 +52,12 @@ REQUIRED_DOCS=(
   "docs/data-architecture/model-zoo.md"
   "docs/data-architecture/host-coexistence.md"
   "docs/data-architecture/modularity.md"
+  "docs/audit/concurrency.md"
+  "docs/audit/quantization-consistency.md"
+  "docs/audit/network-security.md"
+  "docs/incidents/git-authorship.md"
+  "docs/benchmarks/hardware-real.md"
+  "docs/benchmarks/host-guarantee.md"
 )
 
 if [[ -t 1 ]]; then
@@ -60,8 +67,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=10
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=6
+STEP_TOTAL=11
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=7
 STEP=0
 
 section() {
@@ -178,35 +185,45 @@ section "contrato Protobuf · stubs de Python alineados con proto/"
 bash scripts/gen-proto.sh --check
 pass "los stubs generados coinciden con proto/hecate/mesh/v1/dataplane.proto"
 
-# ------------------------------------------------------------- 6. cargo fmt
+# ------------------------------------------------ 6. fixture de paridad cuantización
+# Rust no cuantiza: consume variantes ya cuantizadas. Lo que sí se puede comprobar —y es lo
+# que protege la garantía— es que el fixture congelado sigue describiendo lo que hace el
+# algoritmo de Python. Si alguien cambia el redondeo, el grupo o el orden de los nibbles sin
+# regenerarlo, este paso falla antes de que el test de paridad de Rust dé un falso verde.
+section "paridad de cuantización · el fixture coincide con el algoritmo de Python"
+[[ -f "scripts/emit_quant_fixture.py" ]] || die "falta scripts/emit_quant_fixture.py"
+"$PY" scripts/emit_quant_fixture.py --check
+pass "el fixture de paridad está al día"
+
+# ------------------------------------------------------------- 7. cargo fmt
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo fmt --check · formato de Rust"
   "$CARGO_BIN" fmt --all -- --check
   pass "formato consistente"
 fi
 
-# ------------------------------------------------------------ 7. cargo clippy
+# ------------------------------------------------------------ 8. cargo clippy
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo clippy · lints del workspace (warnings = error)"
   "$CARGO_BIN" clippy --workspace --all-targets --locked -- -D warnings
   pass "clippy limpio"
 fi
 
-# -------------------------------------------------------------- 8. cargo test
+# -------------------------------------------------------------- 9. cargo test
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo test · suite del plano de control (Rust + Tokio)"
   "$CARGO_BIN" test --workspace --locked
   pass "tests de Rust en verde"
 fi
 
-# --------------------------------------------------------- 9. build de release
+# -------------------------------------------------------- 10. build de release
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo build --release · binario hecate-node"
   "$CARGO_BIN" build --release --locked -p hecate_node
   pass "binario de release compilado y enlazado"
 fi
 
-# ---------------------------------------------------------- 10. documentación
+# ---------------------------------------------------------- 11. documentación
 section "documentación · README y docs"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do

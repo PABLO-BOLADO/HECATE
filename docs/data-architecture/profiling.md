@@ -44,7 +44,7 @@ Que el benchmark de cómputo sea un suelo es la razón de que el selector **no**
 ### Medido en esta máquina (Windows 11, Core Ultra 7 255H, RTX PRO 500)
 
 | Métrica | Binario `debug` | Binario `release` |
-|---|---|---|
+| --- | --- | --- |
 | GFLOPS fp32 | 0,49 | **34–37** (3 medidas) |
 | Ancho de banda | 1,32 GB/s | **12–20 GB/s** (varía entre ejecuciones) |
 | Tier resultante | `mid` | `mid` |
