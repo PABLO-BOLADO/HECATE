@@ -53,6 +53,7 @@ pub struct WorkerClient {
     address: SocketAddr,
     stream: Arc<Mutex<Option<TcpStream>>>,
     timeout: Duration,
+    token: Option<String>,
 }
 
 impl WorkerClient {
@@ -63,7 +64,15 @@ impl WorkerClient {
             address,
             stream: Arc::new(Mutex::new(None)),
             timeout,
+            token: None,
         }
+    }
+
+    /// Autentica las peticiones con el token del enjambre.
+    #[must_use]
+    pub fn with_token(mut self, token: Option<String>) -> Self {
+        self.token = token;
+        self
     }
 
     /// Dirección del worker.
@@ -78,6 +87,16 @@ impl WorkerClient {
     }
 
     async fn call(&self, request: &Frame) -> Result<(Frame, f64), WorkerError> {
+        // El token se inyecta aquí y no en cada constructor de cabecera: así no hay forma de
+        // olvidarlo al añadir una operación nueva al protocolo.
+        let authenticated = match (&self.token, &request.header.auth) {
+            (Some(token), None) => Frame {
+                header: request.header.clone().with_auth(Some(token.clone())),
+                payload: request.payload.clone(),
+            },
+            _ => request.clone(),
+        };
+        let request = &authenticated;
         let mut guard = self.stream.lock().await;
         if guard.is_none() {
             let stream = connect(self.address).await?;

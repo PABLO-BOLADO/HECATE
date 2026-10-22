@@ -116,6 +116,13 @@ pub struct HopHeader {
     /// Siguiente salto configurado (`host:port`), si lo hay.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_hop: Option<String>,
+    /// Token compartido del enjambre.
+    ///
+    /// Viaja en cada trama, no sólo en el saludo: una trama se atiende o se rechaza por sí
+    /// sola, así que la comprobación no puede depender del estado de la conexión. Un worker
+    /// con token configurado descarta cualquier trama que no lo traiga.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auth: Option<String>,
 }
 
 /// Predicado de `serde` para omitir campos numéricos con valor cero.
@@ -159,6 +166,13 @@ impl HopHeader {
             op,
             ..Self::default()
         }
+    }
+
+    /// Añade el token de enjambre a la cabecera.
+    #[must_use]
+    pub fn with_auth(mut self, token: Option<String>) -> Self {
+        self.auth = token;
+        self
     }
 }
 

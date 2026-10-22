@@ -57,6 +57,13 @@ pub struct DiscoveredNode {
     /// Modelos que el nodo ejecuta por su cuenta.
     #[serde(default)]
     pub local_models: Vec<String>,
+    /// `true` si el nodo exige el token del enjambre para atender peticiones.
+    ///
+    /// El anuncio dice **si** hace falta token, nunca **cuál** es: mDNS es multicast y
+    /// cualquiera en la LAN puede leerlo, así que publicar el secreto equivaldría a no tener
+    /// autenticación. El token se precomparte fuera de banda (configuración o entorno).
+    #[serde(default)]
+    pub requires_auth: bool,
 }
 
 impl DiscoveredNode {
@@ -77,6 +84,7 @@ impl DiscoveredNode {
             source: "mdns".to_owned(),
             has_telomerase: false,
             local_models: Vec::new(),
+            requires_auth: false,
         }
     }
 
@@ -117,6 +125,13 @@ impl DiscoveredNode {
     #[must_use]
     pub fn with_local_models(mut self, local_models: Vec<String>) -> Self {
         self.local_models = local_models;
+        self
+    }
+
+    /// Marca el nodo como protegido por el token del enjambre.
+    #[must_use]
+    pub const fn with_requires_auth(mut self, requires_auth: bool) -> Self {
+        self.requires_auth = requires_auth;
         self
     }
 
@@ -291,6 +306,7 @@ pub struct MdnsDiscovery {
     capacities: BTreeMap<String, f64>,
     has_telomerase: bool,
     local_models: Vec<String>,
+    requires_auth: bool,
     registry: NodeRegistry,
     daemon: Option<Arc<mdns_sd::ServiceDaemon>>,
     fullname: Option<String>,
@@ -305,6 +321,7 @@ impl std::fmt::Debug for MdnsDiscovery {
             .field("capacities", &self.capacities)
             .field("has_telomerase", &self.has_telomerase)
             .field("local_models", &self.local_models)
+            .field("requires_auth", &self.requires_auth)
             .field("registry", &self.registry)
             .field("running", &self.daemon.is_some())
             .field("fullname", &self.fullname)
@@ -338,10 +355,22 @@ impl MdnsDiscovery {
             capacities,
             has_telomerase: false,
             local_models: Vec::new(),
+            requires_auth: false,
             registry,
             daemon: None,
             fullname: None,
         })
+    }
+
+    /// Anuncia si el nodo exige el token del enjambre.
+    ///
+    /// El token **no** se anuncia nunca: mDNS es multicast y legible por cualquiera en la
+    /// LAN. El anuncio transporta sólo la necesidad de autenticación para que el orquestador
+    /// sepa que tiene que presentar credenciales.
+    #[must_use]
+    pub const fn with_requires_auth(mut self, requires_auth: bool) -> Self {
+        self.requires_auth = requires_auth;
+        self
     }
 
     /// Prepara el anuncio a partir del perfil completo del nodo.
@@ -403,6 +432,10 @@ impl MdnsDiscovery {
             (
                 "models",
                 serde_json::to_string(&self.local_models).unwrap_or_else(|_| "[]".to_owned()),
+            ),
+            (
+                "auth",
+                if self.requires_auth { "1" } else { "0" }.to_owned(),
             ),
             ("protocol", "1".to_owned()),
         ];
@@ -483,10 +516,14 @@ fn node_from_service(info: &mdns_sd::ResolvedService) -> Option<DiscoveredNode> 
         .and_then(|raw| serde_json::from_str::<Vec<String>>(raw).ok())
         .unwrap_or_default();
     let host = info.addresses.iter().next().map(ToString::to_string)?;
+    let requires_auth = info
+        .get_property_val_str("auth")
+        .is_some_and(|raw| raw == "1" || raw.eq_ignore_ascii_case("true"));
     Some(
         DiscoveredNode::new(node_id, host, info.port, capacities)
             .with_telomerase(has_telomerase)
-            .with_local_models(local_models),
+            .with_local_models(local_models)
+            .with_requires_auth(requires_auth),
     )
 }
 

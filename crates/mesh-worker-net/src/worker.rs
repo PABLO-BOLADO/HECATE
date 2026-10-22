@@ -33,6 +33,25 @@ use crate::{
 /// Factor de suavizado del EWMA de latencia del plano de datos.
 pub const EWMA_ALPHA: f64 = 0.3;
 
+/// Mensaje con el que se rechaza una trama sin el token del enjambre.
+pub const TOKEN_REJECTION: &str = "token de enjambre inválido: el nodo exige autenticación";
+
+/// Compara dos secretos sin filtrar por tiempo cuántos bytes iniciales coinciden.
+///
+/// Un `==` sobre cadenas termina en el primer byte distinto; medir la respuesta permitiría
+/// adivinar el token byte a byte. Aquí siempre se recorre la misma longitud.
+#[must_use]
+fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
+    if left.len() != right.len() {
+        return false;
+    }
+    let mut difference = 0_u8;
+    for (a, b) in left.iter().zip(right) {
+        difference |= a ^ b;
+    }
+    difference == 0
+}
+
 /// Configuración de un nodo.
 #[derive(Debug, Clone)]
 pub struct WorkerConfig {
@@ -54,6 +73,10 @@ pub struct WorkerConfig {
     pub request_timeout: Duration,
     /// Peticiones simultáneas que representan carga 1.0.
     pub max_concurrent: u32,
+    /// Token compartido del enjambre. `None` = nodo abierto (sólo para desarrollo local).
+    ///
+    /// Con token, toda trama que no lo traiga se rechaza antes de tocar el estado del nodo.
+    pub token: Option<String>,
 }
 
 impl WorkerConfig {
@@ -82,7 +105,15 @@ impl WorkerConfig {
             d_model: None,
             request_timeout: Duration::from_secs(5),
             max_concurrent: 4,
+            token: None,
         })
+    }
+
+    /// Exige un token compartido para atender peticiones.
+    #[must_use]
+    pub fn with_token(mut self, token: impl Into<String>) -> Self {
+        self.token = Some(token.into());
+        self
     }
 
     /// Añade la tabla de reenvío por capa.
@@ -130,6 +161,7 @@ pub struct WorkerState {
     in_flight: AtomicU32,
     ewma_us: AtomicU64,
     pool: PeerPool,
+    token: Option<String>,
 }
 
 impl WorkerState {
@@ -321,6 +353,7 @@ impl Worker {
             in_flight: AtomicU32::new(0),
             ewma_us: AtomicU64::new(0),
             pool: PeerPool::new(),
+            token: config.token,
         });
         Ok(Self { state, listener })
     }
@@ -353,36 +386,57 @@ impl Worker {
     ///
     /// # Errors
     /// Devuelve [`WorkerError::Io`] si el bucle de aceptación falla de forma irrecuperable.
+    ///
+    /// # Cierre ordenado
+    ///
+    /// Las conexiones vivas se rastrean en un [`JoinSet`](tokio::task::JoinSet) en lugar de
+    /// lanzarse detachadas. Con `tokio::spawn` suelto, el `JoinHandle` se descarta y la tarea
+    /// sigue ejecutándose después de que el worker se declare detenido: el socket permanece
+    /// abierto, el `Arc<WorkerState>` no se libera y no hay forma de pararla desde fuera. Al
+    /// terminar, aquí se abortan todas y se espera a que suelten el socket.
     pub async fn serve_with_shutdown<S>(self, shutdown: S) -> Result<(), WorkerError>
     where
         S: std::future::Future<Output = ()> + Send,
     {
         let address = self.local_addr()?;
+        let node_id = self.state.node_id.clone();
         info!(
-            node = %self.state.node_id,
+            node = %node_id,
             %address,
             layers = ?self.state.layers,
             "worker escuchando"
         );
         tokio::pin!(shutdown);
+        let mut connections: tokio::task::JoinSet<()> = tokio::task::JoinSet::new();
         loop {
             tokio::select! {
                 () = &mut shutdown => {
-                    info!(node = %self.state.node_id, "worker detenido");
-                    return Ok(());
+                    break;
                 }
                 accepted = self.listener.accept() => {
                     let (stream, peer) = accepted
                         .map_err(|source| io_error("accept", source))?;
                     let state = Arc::clone(&self.state);
-                    tokio::spawn(async move {
+                    connections.spawn(async move {
                         if let Err(error) = handle_connection(stream, peer, state).await {
                             debug!(%peer, %error, "conexión terminada");
                         }
                     });
                 }
+                // Recoge las conexiones que terminan solas para no acumular handles de
+                // tareas ya finalizadas durante una sesión larga.
+                Some(_) = connections.join_next(), if !connections.is_empty() => {}
             }
         }
+        // Corta lo que siga en vuelo y espera: cada `handle_connection` suelta su `TcpStream`
+        // al salir, así que aquí se cierran los sockets de verdad.
+        let abandoned = connections.len();
+        connections.shutdown().await;
+        if abandoned > 0 {
+            warn!(node = %node_id, abandoned, "conexiones cortadas al detener el worker");
+        }
+        info!(node = %node_id, "worker detenido");
+        Ok(())
     }
 }
 
@@ -404,6 +458,20 @@ async fn handle_connection(
             }
         };
         let request_id = frame.header.request_id.clone();
+        // El token se comprueba antes de tocar el estado y antes de responder cualquier otra
+        // cosa: una trama sin token no debe poder sondear qué capas sirve un nodo ni cuánta
+        // carga lleva. La respuesta de error no revela nada más que el rechazo.
+        if let Some(expected) = state.token.as_deref() {
+            let presented = frame.header.auth.as_deref().unwrap_or("");
+            if !constant_time_eq(presented.as_bytes(), expected.as_bytes()) {
+                state.failed.fetch_add(1, Ordering::Relaxed);
+                warn!(%peer, node = %state.node_id, "trama rechazada: token de enjambre inválido");
+                let rejection =
+                    Frame::new(HopHeader::error(request_id, TOKEN_REJECTION), Vec::new());
+                rejection.write_to(&mut stream).await?;
+                return Ok(());
+            }
+        }
         let response = match frame.header.op {
             Op::Forward => match handle_forward(&state, frame).await {
                 Ok(response) => response,

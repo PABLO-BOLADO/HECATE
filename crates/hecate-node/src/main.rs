@@ -274,6 +274,12 @@ async fn serve(args: &[String]) -> CliResult {
         d_model,
         request_timeout: Duration::from_secs(5),
         max_concurrent: 4,
+        // El token se toma del entorno antes que de la línea de órdenes: los argumentos
+        // quedan en el historial del shell y en la lista de procesos, que en Windows es
+        // legible por cualquier usuario local.
+        token: std::env::var("HECATE_TOKEN")
+            .ok()
+            .or_else(|| value(args, "--token").map(ToOwned::to_owned)),
     };
     let worker = Worker::bind(config).await?;
     let address = worker.local_addr()?;

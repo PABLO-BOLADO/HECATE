@@ -138,6 +138,12 @@ pub struct ClusterConfig {
     pub data_plane_locator: DataPlaneLocator,
     /// Timeout de las llamadas al plano de datos.
     pub request_timeout: Duration,
+    /// Token compartido del enjambre que los nodos del clúster deben exigir.
+    ///
+    /// `None` deja los nodos abiertos, que es lo razonable en un único equipo de desarrollo.
+    /// En cuanto el clúster cruza una red, el token debe estar puesto: sin él cualquier
+    /// proceso de la LAN puede pedir `health`, leer la topología o consumir cómputo.
+    pub token: Option<String>,
 }
 
 impl std::fmt::Debug for ClusterConfig {
@@ -186,7 +192,15 @@ impl ClusterConfig {
             base_port: DEFAULT_BASE_PORT,
             data_plane_locator: Arc::new(|_| None),
             request_timeout: Duration::from_secs(5),
+            token: None,
         })
+    }
+
+    /// Exige el token del enjambre en todos los nodos del clúster.
+    #[must_use]
+    pub fn with_token(mut self, token: impl Into<String>) -> Self {
+        self.token = Some(token.into());
+        self
     }
 
     /// Resuelve el endpoint de cada nodo con la misma URL.
@@ -371,6 +385,7 @@ impl Cluster {
                 d_model: Some(24),
                 request_timeout: self.config.request_timeout,
                 max_concurrent: 4,
+                token: self.config.token.clone(),
             };
             let worker = Worker::bind(config)
                 .await

@@ -53,7 +53,7 @@ pub use transport::{
     OpenedTransport, RdmaProbe, TcpEngine, TransportBackend, TransportEngine, TransportError,
     TransportStats, open, open_strict, probe_rdma, select_backend,
 };
-pub use worker::{EWMA_ALPHA, Worker, WorkerConfig, WorkerState};
+pub use worker::{EWMA_ALPHA, TOKEN_REJECTION, Worker, WorkerConfig, WorkerState};
 
 /// Utilidades compartidas por los tests del crate.
 #[doc(hidden)]
