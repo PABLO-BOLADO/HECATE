@@ -47,7 +47,7 @@ No hay una lista de «crates estables» en un documento que se pueda desincroniz
 hay dos directorios.
 
 | Grupo | Qué ofrece | Qué se exige para cambiarlo |
-|---|---|---|
+| --- | --- | --- |
 | `core` | API congelada para v1.0: lo que un tercero puede compilar sin romperse en un minor | ADR en `docs/adr/` + revisión en PR |
 | `experimental` | Nada: la API puede cambiar entre commits menores | `just check` en verde; misma calidad, distinta promesa |
 
@@ -124,7 +124,7 @@ requisito de compilación que hoy no hace falta.
 `scripts/check_versions.py` comprueba los cuatro sitios que deben contar la misma historia:
 
 | Sitio | Qué se comprueba |
-|---|---|
+| --- | --- |
 | `Cargo.toml` | es la fuente; se lee con `tomllib` |
 | `pyproject.toml` | `dynamic = ["version"]` y el patrón captura la versión correcta |
 | `CHANGELOG.md` | existe la sección `## [<versión>]` |

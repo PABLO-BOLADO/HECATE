@@ -7,7 +7,7 @@ ni asignaciones evitables, ni cerrojos exclusivos que se puedan evitar.
 ## 1. Inventario de caminos calientes
 
 | Camino | Frecuencia | Dónde | Presupuesto |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Recepción/reenvío de activaciones | cada petición y cada salto | `mesh-worker-net::worker::handle_forward` | p50 < 1 ms por salto |
 | Enrutamiento | cada petición del plano de control | `mesh-router::route_request` | puro, sin E/S |
 | `should_throttle` / `enforce` | cada ciclo de telemetría (~1 s) | `mesh-orchestrator::host_guard` | frío de facto |
@@ -25,7 +25,7 @@ para contadores, `RwLock` cuando la lectura domina, `Mutex` cuando hay mutación
 es trivial.
 
 | Cerrojo | Tipo | ¿En el hot path? | Decisión |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `WorkerState::d_model` | `tokio::sync::RwLock` | **sí** | **Optimizado**: era `write()` por petición |
 | `DataPlane::channel` | `tokio::sync::RwLock` | **sí** | **Optimizado**: era `Mutex` |
 | `Telomerase::channel` | `tokio::sync::RwLock` | sí (ronda de expansión) | **Optimizado**: era `Mutex` |
@@ -159,7 +159,7 @@ Los que **no** se promueven, a propósito:
 Regla: un `spawn` sin cancelación es una fuga. Inventario tras la fase 5:
 
 | Spawn | Cancelación |
-|---|---|
+| --- | --- |
 | `Worker::serve_with_shutdown` (conexiones) | `JoinSet` + `shutdown().await` (corregido en 0.5.1) |
 | `Cluster` (una tarea por nodo) | `NodeEntry::task: Option<JoinHandle>` + `abort()` en `stop()` |
 | `transport.rs` (eco de test) | `JoinHandle` abortado al final del test |
@@ -174,7 +174,7 @@ Medido en el equipo de `docs/benchmarks/hardware-real.md`, binario de **release*
 por configuración, con el mismo equipo y de forma consecutiva para reducir la deriva del host.
 
 | Concurrencia | Antes (rps) | Después (rps) | Antes p50 / p95 | Después p50 / p95 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 1 | 2 536 · 2 483 · 1 940 | 2 228 · 2 171 · 2 313 | 0,374 / 0,562 ms | 0,449 / 0,625 ms |
 | 8 | 7 028 · 7 177 · 7 928 | 7 820 · 7 853 · 8 025 | 0,902 / 1,221 ms | 0,904 / 1,245 ms |
 | 32 | 10 557 · 11 042 · 10 816 | 11 272 · 11 037 · 11 183 | 2,870 / 3,827 ms | 2,680 / 3,569 ms |

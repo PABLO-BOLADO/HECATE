@@ -14,7 +14,7 @@ resolver, y no hay forma de enterarse salvo comprobándolo a propósito.
 ## Por qué Codeberg
 
 | Criterio | Codeberg | GitHub |
-|---|---|---|
+| --- | --- | --- |
 | Gobernanza | fundación sin ánimo de lucro (Forgejo) | empresa |
 | Uso del código para entrenar IA | no | según términos, configurables por repo |
 | Flag silencioso de cuenta | no documentado | **sí**, es lo que ocurrió |
@@ -28,7 +28,7 @@ puede ser un espejo: si vuelve a caer, la referencia sigue en pie.
 ## Estado actual (honesto)
 
 | Paso | Estado |
-|---|---|
+| --- | --- |
 | 1. Apelación del flag en GitHub Support (`Account Questions` → `Appeal a flagged account`) | **pendiente, lo abre el titular de la cuenta** |
 | 2. Remoto `codeberg` configurado | **pendiente: no lo he podido hacer sin credenciales** |
 | 3. `git push codeberg main --tags` | **pendiente, mismo motivo** |

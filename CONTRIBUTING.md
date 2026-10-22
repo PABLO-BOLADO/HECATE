@@ -38,7 +38,7 @@ puede hacer (el hook comprueba que pasa, no que esté bien).
 Nombres de rama:
 
 | Prefijo | Para qué | Ejemplo |
-|---|---|---|
+| --- | --- | --- |
 | `feat/<scope>/<descripcion>` | funcionalidad nueva | `feat/router/prioridad-por-latencia` |
 | `fix/<scope>/<descripcion>` | corrección de un defecto | `fix/worker-net/fuga-de-sockets` |
 | `docs/<descripcion>` | sólo documentación | `docs/scm-modularizacion` |
@@ -134,7 +134,7 @@ búferes para que el número sea ancho de banda de lectura y no una mezcla.
 ## Qué se puede romper y qué no
 
 | Grupo | Crates | Política |
-|---|---|---|
+| --- | --- | --- |
 | **Core** | `mesh-profiler`, `mesh-scheduler`, `mesh-router`, `mesh-worker-net`, `mesh-orchestrator` (y `mesh-proto`, `mesh-discovery`, `hecate-node`) | API congelada para v1.0. Un cambio incompatible necesita ADR y revisión. |
 | **Experimental** | lo que viva en `crates/experimental/` | La API puede cambiar entre commits menores. La calidad no: pasa los mismos checks. |
 
