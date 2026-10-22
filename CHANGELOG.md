@@ -13,13 +13,23 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 - **El repositorio canónico pasa a la organización `PABLO-BOLADO`.** La cuenta personal
   `PABLO-BOLADO` quedó marcada (*flagged*) por el antispam de GitHub y devuelve `404` a
-  cualquier visitante sin sesión, aunque el dueño lo vea público. El flag es de la cuenta y
-  no del contenido, así que el repositorio se traslada a `github.com/PABLO-BOLADO/HECATE`, que sí
-  resuelve. Todas las URL publicadas —sitio, `Cargo.toml`, `pyproject.toml`, `CITATION.cff`,
+  cualquier visitante sin sesión, aunque el dueño lo vea público. El repositorio se replicó en
+  `github.com/PABLO-BOLADO/HECATE` con los 24 commits y las etiquetas `v0.3.0`–`v0.6.0`, y todas
+  las URL publicadas —sitio, `Cargo.toml`, `pyproject.toml`, `CITATION.cff`,
   `.well-known/ai.txt` y `llms.txt`— apuntan ya al owner nuevo.
 - **Se retira Codeberg de la estrategia de alojamiento.** Nunca se usó: no había cuenta ni
   remoto. La propuesta de `docs/hosting.md` de la 0.6.0 se sustituye por la migración a la
   organización, y los metadatos dejan de anunciar un espejo que no existía.
+
+### Conocido y no resuelto
+
+- **La visibilidad pública sigue fallando.** GitHub rechazó la transferencia del repositorio
+  (`422 · Repository transfers not available for this account`), así que el contenido se
+  replicó con `git push` en un repositorio nuevo. Aun así, `github.com/PABLO-BOLADO/HECATE` y la
+  propia página de la organización devuelven `404` a visitantes sin sesión, mientras la API
+  los describe como públicos. El flag alcanza a la identidad y a su namespace, no al
+  repositorio. Único camino: apelar en `Account Questions → Appeal a flagged account`. El
+  detalle y las comprobaciones están en `docs/hosting.md`.
 
 ## [0.6.0] - 2026-10-22
 

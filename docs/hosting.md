@@ -18,18 +18,18 @@ apelación: es sacar el repositorio de la cuenta marcada y ponerlo bajo la organ
 `PABLO-BOLADO` (id `198443207`, creada en 2025), que no está marcada. La organización ya publica
 `PABLO-BOLADO/MESH_SILOS`, visible sin credenciales, lo que confirma que el namespace sano sirve.
 
-Tras la migración:
+Movimiento ejecutado (resultado real, no el previsto):
 
 | Antes | Después |
 | --- | --- |
-| `github.com/PABLO-BOLADO/HECATE` (404 público) | `github.com/PABLO-BOLADO/HECATE` (visible) |
-| Cuenta personal marcada | Organización sin marcar |
+| `github.com/PABLO-BOLADO/HECATE` (404 público) | `github.com/PABLO-BOLADO/HECATE` (**sigue 404 público**) |
+| Cuenta personal marcada | Organización también oculta a invitados |
 | Remoto `origin` con el owner antiguo | `git@github.com:PABLO-BOLADO/HECATE.git` |
 
-El nombre del repositorio no cambia, así que la URL final es `github.com/PABLO-BOLADO/HECATE` y
-se conservan historial, etiquetas, releases y, si la transferencia se hace desde los ajustes
-del repositorio, también los metadatos de GitHub (issues, PRs, estrellas, deploy keys). Las
-URL antiguas quedan redirigidas de forma permanente mientras GitHub mantenga la redirección.
+El nombre del repositorio no cambia, así que la URL final es `github.com/PABLO-BOLADO/HECATE`. Al
+no aceptar GitHub la transferencia, el contenido se replicó con `git push`: se conservan
+historial, etiquetas y releases, pero **no** los metadatos del panel (issues, PRs, estrellas)
+del repositorio original.
 
 ## Por qué no Codeberg
 
@@ -43,61 +43,87 @@ una cuenta real y se documentará aquí antes de tocar los enlaces.
 
 | Paso | Estado |
 | --- | --- |
-| 1. Apelación del flag en GitHub Support (`Account Questions` → `Appeal a flagged account`) | **pendiente, lo abre el titular de la cuenta** |
-| 2. Todo el trabajo publicado en el remoto antiguo antes de mover nada | **hecho** (`git push origin main --tags`) |
-| 3. Transferencia `PABLO-BOLADO/HECATE` → `PABLO-BOLADO/HECATE` | **pendiente: se hace desde los ajustes del repositorio, con el titular autenticado** |
-| 4. Remoto `origin` apuntando a la organización | **pendiente, depende del paso 3** |
-| 5. Enlaces públicos a `github.com/PABLO-BOLADO/HECATE` | **hecho** en `site/`, `pyproject.toml`, `Cargo.toml`, `CITATION.cff`, `.well-known/ai.txt` y `llms.txt` |
-| 6. Comprobación sin credenciales de que la URL nueva resuelve | **pendiente, depende del paso 3** |
+| 1. Todo el trabajo publicado en el remoto antiguo antes de mover nada | **hecho** (`git push origin main --tags`) |
+| 2. Transferencia `PABLO-BOLADO/HECATE` → `PABLO-BOLADO/HECATE` desde los ajustes | **rechazada por GitHub**: `422 · Repository transfers not available for this account`. Una cuenta marcada no puede transferir. |
+| 3. Alternativa ejecutada: repositorio vacío creado en la organización | **hecho** (`PABLO-BOLADO/HECATE`, público) |
+| 4. Historial y etiquetas empujados a la organización | **hecho**: `24` commits y `v0.3.0`–`v0.6.0` verificados con `git ls-remote` |
+| 5. Remoto `origin` apuntando a la organización | **hecho** (`git@github.com:PABLO-BOLADO/HECATE.git`) |
+| 6. Enlaces públicos a `github.com/PABLO-BOLADO/HECATE` | **hecho** en `site/`, `pyproject.toml`, `Cargo.toml`, `CITATION.cff`, `.well-known/ai.txt` y `llms.txt` |
+| 7. Comprobación **sin credenciales** de que la URL nueva resuelve | **FALLA: sigue devolviendo `404`** |
+| 8. Apelación del flag en GitHub Support | **pendiente, lo abre el titular de la cuenta; es ahora el único camino** |
+
+### El resultado que no es el esperado
+
+Mover el repositorio a la organización **no** ha resuelto la visibilidad. Comprobado sin
+credenciales, después del traslado:
+
+| Consulta anónima | Resultado |
+| --- | --- |
+| `api.github.com/orgs/pbswork/repos` | `200` y lista `PABLO-BOLADO/HECATE` y `PABLO-BOLADO/MESH_SILOS` como `public` |
+| `api.github.com/repos/PABLO-BOLADO/HECATE` | `404` |
+| `github.com/PABLO-BOLADO/HECATE` | `404` |
+| `github.com/PABLO-BOLADO` (página de la organización) | `404` |
+| `github.com/PABLO-BOLADO/MESH_SILOS` | `404` — respondía `200` minutos antes del traslado |
+| `github.com/rust-lang/rust` (control) | `200` |
+| Proxy externo sobre `github.com/PABLO-BOLADO/HECATE` | `404`, confirmado desde otra red |
+
+La API de la organización sigue describiendo los repositorios como públicos mientras la web
+los oculta a los visitantes sin sesión. Es el mismo modo de fallo que motivó el traslado, y
+ahora alcanza también a la organización: el flag no es de un repositorio, se propaga a la
+identidad y a su namespace. Crear el repositorio nuevo no lo empeoró de forma demostrable,
+pero tampoco lo arregló.
+
+Lo que **sí** está resuelto, y no es poco: el contenido ya no vive en un único sitio. El
+historial completo, las cuatro etiquetas y el árbol de trabajo están replicados en un
+namespace distinto del marcado. La apelación deja de ser urgente para no perder trabajo.
 
 Ningún script de este repositorio finge que la migración está hecha. `just links` reporta
-como no resolubles las URL que aún no existen, que es la verdad mientras dure la ventana de
-transferencia.
+como no resolubles las URL que no responden, que es la verdad.
 
-Detalle importante de orden: el paso 2 **antes** del 3. Si se transfiere con commits locales
-sin publicar, se pierden si algo sale mal; publicados, la transferencia no puede llevarse por
+Detalle importante de orden: publicar **antes** de mover. Si se traslada con commits locales
+sin publicar, se pierden si algo sale mal; publicados, el traslado no puede llevarse por
 delante nada que no esté ya replicado.
 
-## Cómo completar la migración
+## Cómo se hizo el traslado
 
-El titular de la cuenta, desde el navegador con sesión iniciada:
+1. `git push origin main --tags` contra el remoto antiguo, para que nada quedara solo en local.
+2. **Settings → Danger Zone → Transfer ownership** con destino `PABLO-BOLADO`. GitHub lo rechazó
+   con `422`: una cuenta marcada no puede transferir.
+3. Alternativa: crear `PABLO-BOLADO/HECATE` vacío (público, sin README ni licencia) desde la
+   organización.
+4. `git remote set-url origin git@github.com:PABLO-BOLADO/HECATE.git`
+5. `git push -u origin main` y `git push origin --tags`.
 
-1. Abrir `github.com/PABLO-BOLADO/HECATE` → **Settings** → **Danger Zone** →
-   **Transfer ownership**.
-2. Nuevo propietario: `PABLO-BOLADO`. Confirmar escribiendo el nombre del repositorio, `HECATE`.
-3. Comprobar que la redirección funciona: la URL antigua debe llevar a la nueva.
+Consecuencia de la alternativa: se conserva el 100 % del historial, pero no los metadatos del
+panel (issues, PRs, estrellas) del repositorio original. Y, como queda documentado arriba, la
+visibilidad pública sigue pendiente de la apelación.
 
-Requisitos: ser administrador del repositorio y tener permiso para crear repositorios en la
-organización.
+## Si la apelación no prospera
 
-Si GitHub rechaza la transferencia desde una cuenta marcada, el camino alternativo conserva
-el 100 % del historial, pero se pierden los metadatos del panel (issues, PRs, estrellas):
+Un alojamiento cuyo modo de fallo es invisible no puede ser la única fuente. Las opciones, en
+orden de coste:
 
-```bash
-# Con la organización ya creada y un repositorio vacío llamado HECATE
-git remote set-url origin git@github.com:PABLO-BOLADO/HECATE.git
-git push -u origin main --tags
-```
+1. **Apelar** (`Account Questions` → `Appeal a flagged account`). Es lo primero y lo único que
+   devuelve la situación a la normalidad.
+2. **Espejo en otra forja** con una cuenta distinta de la marcada. Requiere crear esa cuenta;
+   hasta entonces no se anunciará ningún enlace, porque un espejo que no existe es peor que
+   ninguno.
+3. **Publicación de artefactos por otra vía**: el sitio en `hecateforge.com` (Cloudflare, no
+   depende de GitHub) y los binarios como artefactos de *release* alojados fuera del
+   repositorio.
 
-En ambos casos, después:
+## Publicar a partir de ahora
 
-```bash
-git remote -v                     # debe decir git@github.com:PABLO-BOLADO/HECATE.git
-git ls-remote --tags origin       # deben aparecer todas las etiquetas
-```
-
-## Mientras dure la ventana de transferencia
-
-GitHub mantiene la redirección del owner antiguo, así que el remoto viejo sigue funcionando
-y un `git push` a `PABLO-BOLADO/HECATE` aterriza en el destino nuevo. Aun así, durante la
-ventana no conviene publicar etiquetas nuevas: una etiqueta creada contra un owner a mitad de
-transferencia puede quedar apuntando a un namespace que ya no existe para terceros.
+El remoto ya es la organización, así que cada release se publica una sola vez:
 
 ```bash
 just audit                                  # la verificación de siempre
 git tag -a v0.6.1 -m "v0.6.1 — ..."
-git push origin main --tags                 # con origin ya en la organización
+git push origin main --tags
 ```
+
+Comprobar con `git remote -v` que `origin` sigue en `PABLO-BOLADO` antes de etiquetar. Si alguien
+restaura el remoto antiguo por error, las etiquetas acabarían en el namespace marcado.
 
 ## Auto-auditoría mensual
 
