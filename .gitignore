@@ -41,7 +41,7 @@ target/
 
 # --- Artefactos HECATE ---
 # Checkpoints NCM, vocabularios VQ-VAE y datasets de benchmark NO se versionan
-# con el código: se publican en HECATE FORGE COMPARADO o en Releases.
+# con el código: se publican como artefactos de cada release.
 *.ncm
 *.ncm.json
 *.vqvae

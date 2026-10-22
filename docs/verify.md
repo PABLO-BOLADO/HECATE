@@ -63,7 +63,7 @@ Diez pasos, en orden y con aborto al primer fallo:
 | 1 | `python -m ruff check --no-fix .` | Lint de Python: imports muertos, comparaciones sospechosas, complejidad. | `python -m ruff check --fix .` |
 | 2 | `python -m ruff format --check .` | Formato de Python estable. | `python -m ruff format .` |
 | 3 | `python -m mypy` | Tipado estricto de `src/hecate`. | Corregir anotaciones; no añadir `# type: ignore` sin motivo. |
-| 4 | `python -m pytest --cov=hecate --cov-fail-under=70` | Comportamiento + cobertura mínima del plano de datos. | Añadir tests; nunca bajar el umbral sin justificarlo. |
+| 4 | `pytest --cov=hecate --cov-fail-under=70` | 69 tests del plano de datos y telomerasa, cobertura mínima. | Añadir tests; nunca bajar el umbral sin justificarlo. |
 | 5 | `bash scripts/gen-proto.sh --check` | Los stubs de Python coinciden con el `.proto`. | `bash scripts/gen-proto.sh` |
 | 6 | `cargo fmt --all -- --check` | Formato de Rust. | `cargo fmt --all` |
 | 7 | `cargo clippy --workspace --all-targets --locked -- -D warnings` | Lints del workspace con warnings como error. | Corregir el aviso; no silenciarlo sin justificar el `#[allow]`. |
@@ -217,3 +217,4 @@ git push                         # el hook vuelve a verificar (red de seguridad)
   prueba entre dos equipos es manual (y recomendable antes de una release).
 - **Calidad del modelo**: los fragmentos se inicializan con una semilla. La verificación
   comprueba que las matemáticas y el contrato son correctos, no que el modelo sea bueno.
+

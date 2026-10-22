@@ -94,6 +94,43 @@ Diferencias metodológicas con un bench en proceso:
   la suma. Restar la primera de la segunda da el coste del plano de datos. Publicar solo
   una de las dos oculta información.
 
+## 4.bis Medir el enjambre (no solo el pipeline)
+
+Un enjambre tiene dos magnitudes propias que un bench de pipeline no captura: **cuántas
+réplicas por capa hay** y **cuánto tarda una decisión de crecimiento**. Ambas se miden sin
+red con `swarm-sim`.
+
+```bash
+# Réplicas por capa según pipelines objetivo
+./target/release/hecate-node swarm --topology examples/swarm.json
+
+# Ciclo de vida completo: caída + llegada, con estado tras cada paso
+./target/release/hecate-node swarm-sim \\
+  --topology examples/swarm.json --kill gpu --pipelines 2
+```
+
+Plantilla de publicación para el enjambre:
+
+```markdown
+| Pipelines pedidos | Construidos | Réplicas mínimas | saturado |
+|---|---|---|---|
+| 1 | 1 | 1 | no |
+| 2 | 2 | 2 | no |
+| 8 | 3 | 3 | sí (faltan nodos) |
+```
+
+Y para el crecimiento:
+
+```markdown
+| Nodo | Puntuación FSENNL | Decisión | Motivo |
+|---|---|---|---|
+| old-tablet | -2.00 | Replicate | no sostiene un tramo nuevo |
+| beast | 20.90 | ExtendDepth | capacidad para alargar |
+| seer | 49.85 | AddExpert | aporta IA local con telomerasa |
+```
+
+Regla: la puntuación publicada debe ser la **recalculada** por el plano de control, no la
+que anuncia el nodo. Si difieren, la del nodo está mal medida y hay que investigarlo.
 ## 5. Qué comparar
 
 | Experimento | Variables | Qué debería mostrar |
@@ -109,7 +146,7 @@ Diferencias metodológicas con un bench en proceso:
 
 ## 6. Presentación de resultados
 
-Plantilla obligatoria para publicar en la forja:
+Plantilla obligatoria para publicar resultados:
 
 ```markdown
 ### Configuración
@@ -147,6 +184,7 @@ Plantilla obligatoria para publicar en la forja:
 
 ## 8. Dónde se publica
 
-Los resultados y los scripts que los generan se adjuntan a la release correspondiente en
-**HECATE FORGE COMPARADO** (`https://hecate-forge-comparado.example`) y, si el tamaño lo
-permite, en la sección *Releases* del repositorio. Los datasets grandes no se versionan.
+Los resultados y los scripts que los generan se adjuntan a la *release* correspondiente del
+repositorio. Los datasets grandes no se versionan.
+
+

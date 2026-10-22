@@ -73,8 +73,8 @@ se usa. `reconstruction_error()` devuelve el error cuadrático medio por compone
 ### 2.4 Persistencia
 
 `to_json()` guarda configuración y libros; `from_json()` reconstruye el tokenizador
-exactamente igual (mismo `seed`, mismos centroides). Los ficheros se publican en la forja
-como `*.vqvae`.
+exactamente igual (mismo `seed`, mismos centroides). Los ficheros se publican como
+`*.vqvae` en las *releases* del repositorio.
 
 ## 3. Fragmento transformer
 

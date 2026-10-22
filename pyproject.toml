@@ -47,8 +47,6 @@ all = ["hecate[dev]"]
 hecate-dataplane = "hecate.dataplane.server:main"
 
 [project.urls]
-Homepage = "https://hecate-forge-comparado.example"
-Documentation = "https://hecate-forge-comparado.example/docs"
 Repository = "https://github.com/PABLO-BOLADO/HECATE"
 "Issue Tracker" = "https://github.com/PABLO-BOLADO/HECATE/issues"
 
