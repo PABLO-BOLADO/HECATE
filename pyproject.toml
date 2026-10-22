@@ -4,7 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hecate"
-version = "0.5.0"
+# La versión NO se escribe aquí: se lee de Cargo.toml con `tool.hatch.version`. Una sola
+# fuente de verdad para los dos planos; `scripts/check-versions.sh` comprueba además que
+# CHANGELOG.md y CITATION.cff no se hayan quedado atrás.
+dynamic = ["version"]
 description = "Enjambre neuronal auto-expandible: plano de control en Rust (Tokio) y plano de datos en Python (PyTorch) unidos por gRPC."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -54,6 +57,18 @@ Repository = "https://github.com/PABLO-BOLADO/HECATE"
 
 [tool.hatch.build.targets.wheel]
 packages = ["python/hecate"]
+
+# Fuente única de versión: `Cargo.toml` del workspace.
+#
+# maturin resuelve esto con `version-source`, pero HECATE no usa maturin: no hay
+# extensiones de Rust expuestas a Python (no hay PyO3), así que el plano de datos se
+# empaqueta como paquete Python puro con hatchling. El equivalente nativo de hatchling
+# es la fuente `regex`, que lee el mismo fichero. El patrón exige que `version` empiece
+# la línea para no capturar las versiones de dependencias (`tonic = { version = ... }`).
+[tool.hatch.version]
+source = "regex"
+path = "Cargo.toml"
+pattern = '(?m)^version = "(?P<version>[^"]+)"'
 
 [tool.ruff]
 line-length = 100

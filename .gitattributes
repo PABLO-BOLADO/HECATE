@@ -19,15 +19,17 @@
 Cargo.lock text eol=lf
 *.mermaid text eol=lf
 
-# Los stubs generados se marcan como generados para que GitHub no los muestre
+# Los stubs generados se marcan como generados para que las forjas no los muestren
 # en los diffs por defecto (se regeneran con scripts/gen-proto.sh).
-src/hecate/mesh/v1/*_pb2.py linguist-generated=true
-src/hecate/mesh/v1/*_pb2.pyi linguist-generated=true
-src/hecate/mesh/v1/*_pb2_grpc.py linguist-generated=true
+python/hecate/mesh/v1/*_pb2.py linguist-generated=true
+python/hecate/mesh/v1/*_pb2.pyi linguist-generated=true
+python/hecate/mesh/v1/*_pb2_grpc.py linguist-generated=true
 
 *.bat text eol=crlf
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
+*.cff text eol=lf
+justfile text eol=lf
 
 # Artefactos binarios: nunca normalizar.
 *.ncm binary

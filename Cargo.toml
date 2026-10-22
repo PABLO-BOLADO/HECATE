@@ -1,19 +1,19 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/hecate-node",
-    "crates/mesh-discovery",
-    "crates/mesh-orchestrator",
-    "crates/mesh-proto",
-    "crates/mesh-profiler",
-    "crates/mesh-router",
-    "crates/mesh-scheduler",
-    "crates/mesh-worker-net",
+    "crates/core/hecate-node",
+    "crates/core/mesh-discovery",
+    "crates/core/mesh-orchestrator",
+    "crates/core/mesh-proto",
+    "crates/core/mesh-profiler",
+    "crates/core/mesh-router",
+    "crates/core/mesh-scheduler",
+    "crates/core/mesh-worker-net",
     "tests/rust",
 ]
 
 [workspace.package]
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -22,13 +22,13 @@ repository = "https://github.com/PABLO-BOLADO/HECATE"
 homepage = "https://hecateforge.com"
 
 [workspace.dependencies]
-mesh_proto = { path = "crates/mesh-proto" }
-mesh_scheduler = { path = "crates/mesh-scheduler" }
-mesh_profiler = { path = "crates/mesh-profiler" }
-mesh_router = { path = "crates/mesh-router" }
-mesh_discovery = { path = "crates/mesh-discovery" }
-mesh-worker-net = { path = "crates/mesh-worker-net" }
-mesh_orchestrator = { path = "crates/mesh-orchestrator" }
+mesh_proto = { path = "crates/core/mesh-proto" }
+mesh_scheduler = { path = "crates/core/mesh-scheduler" }
+mesh_profiler = { path = "crates/core/mesh-profiler" }
+mesh_router = { path = "crates/core/mesh-router" }
+mesh_discovery = { path = "crates/core/mesh-discovery" }
+mesh-worker-net = { path = "crates/core/mesh-worker-net" }
+mesh_orchestrator = { path = "crates/core/mesh-orchestrator" }
 
 prost = "0.14.4"
 tonic = { version = "0.14.6", default-features = false, features = [
