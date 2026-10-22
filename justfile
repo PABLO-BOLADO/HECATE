@@ -53,8 +53,8 @@ test:
 # Auditoría completa del repositorio: versión, andamiaje, llms.txt y verify.sh.
 audit:
     {{py}} scripts/check_versions.py
-    & "{{bash_bin}}" scripts/check_scaffolding.sh
-    & "{{bash_bin}}" scripts/check_llms_txt.sh
+    & "{{bash_bin}}" scripts/check-scaffolding.sh
+    & "{{bash_bin}}" scripts/check-llms-txt.sh
     & "{{bash_bin}}" scripts/verify.sh
 
 # Verificación íntegra con scripts/verify.sh (el mismo que el hook pre-push).
