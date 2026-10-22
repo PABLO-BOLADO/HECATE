@@ -12,10 +12,16 @@
 
 #![deny(missing_docs)]
 
+pub mod host_guard;
 pub mod jev;
 pub mod swarm;
 pub mod telomerase;
 
+pub use host_guard::{
+    AdaptiveWorker, DEFAULT_CPU_THRESHOLD, DEFAULT_HYSTERESIS, DEFAULT_MEMORY_THRESHOLD,
+    DEFAULT_PAUSE_THRESHOLD, EnforcementReport, GuardError, HostMetrics, HostResourceGuard,
+    NodeWorker, ThrottleAction, downgrade_chain, worker_for,
+};
 pub use jev::{
     DEFAULT_ENDPOINT, DEFAULT_TIMEOUT, DecisionSource, DecisionState, JevClient, JevConfig,
     JevDecision, JevError, RouteDecision, build_request, candidates_for, parse_decision,

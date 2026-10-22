@@ -5,6 +5,7 @@ members = [
     "crates/mesh-discovery",
     "crates/mesh-orchestrator",
     "crates/mesh-proto",
+    "crates/mesh-profiler",
     "crates/mesh-router",
     "crates/mesh-scheduler",
     "crates/mesh-worker-net",
@@ -12,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -23,6 +24,7 @@ homepage = "https://hecateforge.com"
 [workspace.dependencies]
 mesh_proto = { path = "crates/mesh-proto" }
 mesh_scheduler = { path = "crates/mesh-scheduler" }
+mesh_profiler = { path = "crates/mesh-profiler" }
 mesh_router = { path = "crates/mesh-router" }
 mesh_discovery = { path = "crates/mesh-discovery" }
 mesh-worker-net = { path = "crates/mesh-worker-net" }

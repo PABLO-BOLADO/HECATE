@@ -57,12 +57,13 @@ runtime/
 logs/
 *.log
 
-# --- Sitio web (site/) ---
-# El sitio se publica tal cual: no necesita build. Si algún día se añade un paso de
-# empaquetado, ni los artefactos ni la caché de Wrangler se versionan.
+# --- Web del proyecto (`site/`) ---
+# El sitio es estático y sin build: su código SE VERSIONA en `site/`.
+# Este bloque solo cubre cachés de herramientas de previsualización opcionales.
+node_modules/
 .wrangler/
-site/node_modules/
-site/dist/
+.astro/
+.vite/
 
 # --- Sistema operativo / editor ---
 .DS_Store

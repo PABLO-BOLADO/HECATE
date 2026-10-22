@@ -24,10 +24,13 @@ pub mod assign;
 pub mod capacity;
 pub mod error;
 pub mod growth;
+pub mod interop;
+pub mod model_zoo;
 pub mod moe;
 pub mod partition;
 pub mod plan;
 pub mod profile;
+pub mod selector;
 pub mod swarm;
 pub mod weights;
 
@@ -38,6 +41,8 @@ pub use growth::{
     DEFAULT_TARGET_REPLICAS, GrowthAction, apply_growth, growth_decision, growth_decision_with,
     merge_expert, reference_pipeline,
 };
+pub use interop::{FALLBACK_LATENCY_MS, MeasuredProfileExt, servable_models};
+pub use model_zoo::{ModelVariant, ModelZoo, Quantization, ReferenceDevice};
 pub use moe::{
     ExpertSlot, MoENode, MoEOptions, MoEProfile, MoEShardPlan, distribute_sessions,
     plan_moe_experts, route_session, stable_hash, unique_experts,
@@ -48,6 +53,12 @@ pub use partition::{
 };
 pub use plan::{LayerRange, PlanSummary, ShardingPlan, merge_ranges};
 pub use profile::{ExtensionWeights, NodeProfile};
+pub use selector::{
+    CriterionWeights, DEFAULT_TOKENS, MAX_HOST_LOAD_FOR_ELIGIBILITY, Objective, RejectReason,
+    Rejection, ScoreBreakdown, Selection, SelectionError, TaskSpec, is_eligible, lighter_variants,
+    predict_cold_start_ms, predict_energy_j, predict_latency_ms, select_variant,
+    select_variant_excluding,
+};
 pub use swarm::{
     DEFAULT_MODEL_ID, Pipeline, PipelineStage, SwarmPlan, plan_swarm, plan_swarm_named,
 };

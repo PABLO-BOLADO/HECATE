@@ -106,7 +106,7 @@ expertos, sin reentrenamiento **[citado]**. No están implementados.
 Son dos ciclos distintos y complementarios:
 
 | Ciclo | Qué mueve | Cuándo | Coste |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Telomerasa** (`telomerase_round`) | conocimiento **entre** nodos (LoRA + FedAvg) | periódico (`merge_interval`) | red + una ronda de entrenamiento local por nodo |
 | **Crecimiento** (`compose`/`grow`/`merge`) | capacidad **dentro** del nodo | cuando hay hardware nuevo | entrenamiento de una capa o ninguna |
 

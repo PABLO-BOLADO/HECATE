@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 description = "Contrato Protobuf y codificación de activaciones entre el plano de control (Rust) y el de datos (Python)."
 
 [lints]

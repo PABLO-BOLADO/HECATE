@@ -76,7 +76,7 @@ la acción degradada es idéntica a la de la cascada **[medido aquí]**.
 ## 4. Degradación: cuatro reglas
 
 | Situación | Comportamiento | Test |
-|---|---|---|
+| --- | --- | --- |
 | JEV no responde en 500 ms | *fallback* determinista, `degraded` con el motivo | ✅ timeout respetado (< 350 ms) |
 | JEV devuelve un código ≠ 200 | *fallback*, `degraded` | ✅ |
 | JEV elige una opción que no estaba en las candidatas | se **descarta** y se degrada | ✅ |

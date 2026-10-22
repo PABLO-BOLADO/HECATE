@@ -1,0 +1,94 @@
+{
+  "name": "hecate-reference",
+  "version": "1",
+  "reference_device": {
+    "cpu_gflops": 40.0,
+    "bandwidth_gbps": 20.0
+  },
+  "variants": [
+    {
+      "variant_id": "ncm-chat-fp16",
+      "base_model": "ncm-base",
+      "task": "chat",
+      "quantization": "fp16",
+      "width_multiplier": 1.0,
+      "depth": 24,
+      "params_millions": 3500.0,
+      "min_vram_gb": 7.0,
+      "min_ram_gb": 8.0,
+      "reference_latency_ms": 180.0,
+      "expected_accuracy": 0.912,
+      "expected_energy_j": 3.4
+    },
+    {
+      "variant_id": "ncm-chat-int8",
+      "base_model": "ncm-base",
+      "task": "chat",
+      "quantization": "int8",
+      "width_multiplier": 1.0,
+      "depth": 24,
+      "params_millions": 3500.0,
+      "min_vram_gb": 3.5,
+      "min_ram_gb": 4.5,
+      "reference_latency_ms": 95.0,
+      "expected_accuracy": 0.905,
+      "expected_energy_j": 1.9
+    },
+    {
+      "variant_id": "ncm-chat-int4",
+      "base_model": "ncm-base",
+      "task": "chat",
+      "quantization": "int4",
+      "width_multiplier": 1.0,
+      "depth": 24,
+      "params_millions": 3500.0,
+      "min_vram_gb": 1.8,
+      "min_ram_gb": 2.4,
+      "reference_latency_ms": 61.0,
+      "expected_accuracy": 0.884,
+      "expected_energy_j": 1.2
+    },
+    {
+      "variant_id": "ncm-chat-ternary",
+      "base_model": "ncm-base",
+      "task": "chat",
+      "quantization": "ternary",
+      "width_multiplier": 0.75,
+      "depth": 16,
+      "params_millions": 1200.0,
+      "min_vram_gb": 0.0,
+      "min_ram_gb": 1.0,
+      "reference_latency_ms": 44.0,
+      "expected_accuracy": 0.798,
+      "expected_energy_j": 0.6
+    },
+    {
+      "variant_id": "ncm-embed-int8",
+      "base_model": "ncm-embed",
+      "task": "embedding",
+      "quantization": "int8",
+      "width_multiplier": 1.0,
+      "depth": 12,
+      "params_millions": 600.0,
+      "min_vram_gb": 0.0,
+      "min_ram_gb": 0.9,
+      "reference_latency_ms": 18.0,
+      "expected_accuracy": 0.941,
+      "expected_energy_j": 0.2
+    },
+    {
+      "variant_id": "ncm-embed-int4",
+      "base_model": "ncm-embed",
+      "task": "embedding",
+      "quantization": "int4",
+      "width_multiplier": 1.0,
+      "depth": 12,
+      "params_millions": 600.0,
+      "min_vram_gb": 0.0,
+      "min_ram_gb": 0.6,
+      "reference_latency_ms": 12.0,
+      "expected_accuracy": 0.928,
+      "expected_energy_j": 0.12
+    }
+  ]
+}

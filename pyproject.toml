@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hecate"
-version = "0.3.0"
+version = "0.5.0"
 description = "Enjambre neuronal auto-expandible: plano de control en Rust (Tokio) y plano de datos en Python (PyTorch) unidos por gRPC."
 readme = "README.md"
 requires-python = ">=3.10"

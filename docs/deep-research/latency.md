@@ -18,7 +18,7 @@ compensar?"**.
 ## 2. Comparativa
 
 | Transporte | RTT típico | Copia | Notas |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | gRPC sobre HTTP/2 con sidecar Envoy | ≥ 3× TCP **[citado]** | 2+ | El sidecar añade un salto de proceso y serialización extra |
 | gRPC sobre HTTP/2 directo | ~0.5–1 ms LAN | 2 | Lo que usa hoy el plano de datos de HECATE |
 | TCP con framing propio | ~0.25 ms loopback, ~0.2–0.8 ms LAN **[medido aquí, loopback]** | 2 | `TCP_NODELAY`, sin handshake por petición |
@@ -99,7 +99,7 @@ réplica del mismo modelo antes de degradar.
 ## 6. Decisión
 
 | Situación | Backend |
-|---|---|
+| --- | --- |
 | NIC RoCE disponible (Linux + rdma-core) | RoCEv2 (pendiente de implementar el motor) |
 | Cualquier otra | TCP con framing propio |
 

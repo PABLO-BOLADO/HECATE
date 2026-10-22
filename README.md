@@ -174,6 +174,61 @@ esquema no toque nada más.
 
 ---
 
+## 4.ter Asignación plástica: cada nodo recibe su modelo
+
+La v4 repartía un modelo dado. Eso falla cuando el parque va de un portátil de 2012 a una
+workstation con dos GPU: el grande queda infrautilizado y el pequeño se atraganta. La v5
+cambia la pregunta de "¿dónde reparto este modelo?" a **"¿qué variante corresponde a este
+nodo, medido ahora?"**.
+
+```text
+  benchmark real  →  NodeCapabilityProfile  →  selector  →  ModelVariant  →  módulo cargado
+        │                     │                    │              │
+   matmul, memoria,      tier + procedencia   filtros duros    cuantización
+   disco, red            de cada campo        + banda de       empaquetada
+   (medido)              (measured/detected)  calidad          (int4/ternary)
+```
+
+| Pieza | Módulo | Documento |
+| --- | --- | --- |
+| Perfilado por benchmark y clasificación por tiers | `mesh-profiler` | [`profiling.md`](docs/data-architecture/profiling.md) |
+| Catálogo de variantes y selector device-aware | `mesh-scheduler::{model_zoo, selector}` | [`model-zoo.md`](docs/data-architecture/model-zoo.md) |
+| Cesión de recursos al host (degradar / pausar) | `mesh-orchestrator::host_guard` | [`host-coexistence.md`](docs/data-architecture/host-coexistence.md) |
+| Abstracción de hardware y sus huecos | — | [`modularity.md`](docs/data-architecture/modularity.md) |
+| Catálogo versionado (contrato Rust ↔ Python) | `examples/model-zoo.json` | — |
+
+### El mismo catálogo, tres respuestas
+
+Con el catálogo de referencia y el objetivo equilibrado:
+
+| Nodo | VRAM | Variante | Huella de pesos |
+| --- | --- | --- | --- |
+| Geekom (2× 3080) | 24 GB | `ncm-chat-int8` | 3.50 GB |
+| ThinkPad T14 | 6 GB | `ncm-chat-int4` | 1.75 GB |
+| Portátil antiguo | 0 GB | `ncm-chat-ternary` | 0.30 GB |
+
+Y cuando el host se ocupa, el nodo cede en lugar de competir:
+
+```bash
+./target/release/hecate-node profile          # benchmarks reales + tier
+./target/release/hecate-node zoo --task chat  # qué variante le toca a este nodo
+./target/release/hecate-node guard --ramp     # int8 → int4 → ternary → pause → recupera
+```
+
+### Tres cosas que no se asumen
+
+1. **Ningún número del perfil es un valor típico.** Cada campo lleva su origen
+   (`measured`/`detected`/`declared`/`absent`), y un TOPS de NPU declarado no se confunde con
+   un GFLOPS medido.
+2. **Ningún dato del catálogo es una promesa.** `resident_gb` se calcula de los parámetros y
+   la cuantización, y una variante cuyos mínimos no cubran su huella se rechaza al cargar el
+   catálogo.
+3. **Ninguna degradación sube de huella.** Bajar de nivel se filtra por memoria y se hace un
+   paso cada vez; un test de rampa lo verifica, porque la primera versión *subía* de `int4` a
+   `int8` y lo detectó el test, no una revisión.
+
+---
+
 ## 5. Arquitectura: dos planos y un contrato
 
 ```mermaid
@@ -495,7 +550,9 @@ Cada *release* del repositorio distribuye:
 - **Resultados de benchmark** reproducibles según
   [`docs/benchmarks/methodology.md`](docs/benchmarks/methodology.md).
 
-Los ficheros grandes nunca se versionan con el código.
+Los ficheros grandes nunca se versionan con el código. La web del proyecto vivirá en
+`hecateforge.com`; hasta entonces, la sección *Releases* de este repositorio es la única
+fuente de artefactos.
 
 ---
 

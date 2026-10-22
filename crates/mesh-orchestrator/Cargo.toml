@@ -6,12 +6,14 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 description = "Orquestador del clúster: despliegue de workers, monitorización de salud y failover."
 
 [lints]
 workspace = true
 
 [dependencies]
+mesh_profiler.workspace = true
 mesh_proto.workspace = true
 mesh_router.workspace = true
 mesh_scheduler.workspace = true

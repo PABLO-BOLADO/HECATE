@@ -8,7 +8,7 @@
 ## 1. Qué se mide
 
 | Magnitud | Unidad | Por qué importa |
-|---|---|---|
+| --- | --- | --- |
 | Latencia p50 / p95 / p99 por token | ms | p50 engaña: el clúster se juzga por la cola |
 | Throughput sostenible | tok/s | lo que aguanta sin divergir |
 | Tiempo de failover | ms | cuánto se degrada el servicio cuando cae un nodo |
@@ -24,7 +24,7 @@ clúster, está midiendo una máquina. La cola es donde aparece el comportamient
 ### 2.1 Latencia de red
 
 | | v3 | v4 | Cómo se mide |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Transporte | gRPC sobre HTTP/2 | `TransportEngine` con TCP + sonda RDMA | `transport::tests` (loopback) |
 | Framing | Protobuf por mensaje | `u32` BE + payload crudo | `round_trip_preserves_bytes` |
 | Coste por salto en el planificador | no modelado | `PlanOptions::hop_ms` | `network_hops_cost_proportionally` |
@@ -41,7 +41,7 @@ de transporte no toca la lógica), no en un número de milisegundos medido.
 ### 2.2 Partición
 
 | | v3 | v4 |
-|---|---|---|
+| --- | --- | --- |
 | Unidad | capa completa | capa, cabeza de atención o sub-bloque FFN |
 | Selección | reparto ponderado fijo | mínimo coste entre 3 granularidades |
 | Estabilidad | no comprobada | `lyapunov_stability_check` con margen 0.95 |
@@ -50,7 +50,7 @@ de transporte no toca la lógica), no en un número de milisegundos medido.
 capas-equivalentes de capacidad):
 
 | Granularidad | Capas colocadas | Desbordamiento | Latencia estimada |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `layer` | 9.0 | 3.0 capas → 120 ms | ~165 ms |
 | `attention` | 11.04 | ~1.0 capa → 40 ms | ~44 ms |
 
@@ -142,7 +142,7 @@ Rust: <versión>   Python: <versión>   Modelo: <nombre> <cuantización>
 ## 5. Estado real de la campaña
 
 | Semana | Entregable | Estado |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Transporte con abstracción | ✅ TCP completo + sonda RDMA · ❌ motor RoCEv2 |
 | 2 | Partición de grano fino | ✅ planificador · ❌ medida end-to-end con LLaMA-7B |
 | 3 | MoE sin tráfico entre nodos | ✅ planificador · ❌ captura de red |

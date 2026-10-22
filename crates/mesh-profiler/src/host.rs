@@ -1,0 +1,334 @@
+//! Telemetría del host y contención observada.
+//!
+//! # Por qué se mide contención y no sólo "CPU %"
+//!
+//! El guardián de recursos necesita saber si el host está ocupado. La cifra obvia es el
+//! porcentaje de CPU, y `sysinfo` la da. Pero hay un segundo dato que importa más para la
+//! IA local: **cuánto se ha ralentizado este proceso**. Un nodo con la CPU al 85 % pero con
+//! núcleos libres sigue sirviendo; uno al 40 % con el *scheduler* saturado, no.
+//!
+//! Ese dato no se puede inferir del porcentaje: se mide. [`ContentionProbe`] ejecuta la
+//! misma carga aritmética dos veces —una al perfilary otra al muestrear— y compara. La
+//! diferencia es el factor de contención real que sufre la IA local.
+
+use std::time::Instant;
+
+use crate::bench::bench_matmul;
+use crate::error::ProfilerError;
+
+/// Bytes de un gibibyte.
+const BYTES_PER_GIB: f64 = 1_073_741_824.0;
+
+/// Instantánea de la carga del host.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
+pub struct HostMetrics {
+    /// Uso de CPU del sistema en `[0, 1]`.
+    pub cpu_utilization: f64,
+    /// Uso de memoria en `[0, 1]`.
+    pub memory_utilization: f64,
+    /// Contención medida en `[0, 1]`: cuánto se ha ralentizado este proceso frente a su
+    /// línea base. `0` es un host que no estorba.
+    pub contention: f64,
+    /// Memoria disponible, en GB.
+    pub available_gb: f64,
+    /// Momento de la muestra (ms desde la época Unix).
+    pub sampled_unix_ms: u64,
+}
+
+impl HostMetrics {
+    /// Muestra "host ocioso": útil como valor inicial y en tests.
+    #[must_use]
+    pub const fn idle() -> Self {
+        Self {
+            cpu_utilization: 0.0,
+            memory_utilization: 0.0,
+            contention: 0.0,
+            available_gb: 0.0,
+            sampled_unix_ms: 0,
+        }
+    }
+
+    /// Carga efectiva del host: el máximo entre el uso de CPU y la contención medida.
+    ///
+    /// Se toma el máximo porque las dos señales detectan problemas distintos (CPU ocupada
+    /// frente a proceso estrangulado) y basta con que una esté mal para que la IA local
+    /// deba ceder.
+    #[must_use]
+    pub fn effective_load(&self) -> f64 {
+        self.cpu_utilization.max(self.contention).clamp(0.0, 1.0)
+    }
+
+    /// Construye una muestra con los valores indicados.
+    #[must_use]
+    pub fn new(cpu_utilization: f64, memory_utilization: f64) -> Self {
+        Self {
+            cpu_utilization: cpu_utilization.clamp(0.0, 1.0),
+            memory_utilization: memory_utilization.clamp(0.0, 1.0),
+            contention: 0.0,
+            available_gb: 0.0,
+            sampled_unix_ms: 0,
+        }
+    }
+
+    /// Añade la contención medida y la memoria disponible.
+    #[must_use]
+    pub const fn with_contention(mut self, contention: f64, available_gb: f64) -> Self {
+        self.contention = contention;
+        self.available_gb = available_gb;
+        self
+    }
+}
+
+/// Línea base de rendimiento para medir contención.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
+pub struct ContentionBaseline {
+    /// GFLOPS medidos con el host en el estado de referencia.
+    pub gflops: f64,
+}
+
+impl ContentionBaseline {
+    /// Captura la línea base ejecutando el benchmark de cómputo.
+    ///
+    /// # Errors
+    ///
+    /// Propaga el error del benchmark si el nodo no puede ejecutarlo.
+    pub fn capture() -> Result<Self, ProfilerError> {
+        let result = bench_matmul(96, 2)?;
+        Ok(Self {
+            gflops: result.gflops,
+        })
+    }
+
+    /// Crea una línea base con un valor conocido (para tests y para persistir).
+    #[must_use]
+    pub const fn from_gflops(gflops: f64) -> Self {
+        Self { gflops }
+    }
+
+    /// Mide la contención actual comparando con la línea base.
+    ///
+    /// # Errors
+    ///
+    /// Propaga el error del benchmark si el nodo no puede ejecutarlo.
+    pub fn sample_contention(&self) -> Result<f64, ProfilerError> {
+        if self.gflops <= 0.0 {
+            return Ok(0.0);
+        }
+        let current = bench_matmul(96, 2)?;
+        Ok(contention_from_slowdown(self.gflops, current.gflops))
+    }
+}
+
+/// Convierte una caída de rendimiento en factor de contención en `[0, 1]`.
+///
+/// Si el nodo rinde igual que en su línea base, la contención es `0`. Si rinde la mitad,
+/// es `0.5`. Un nodo que rinde **más** que su línea base (turbo, caché caliente) da `0`:
+/// no hay contención negativa.
+#[must_use]
+pub fn contention_from_slowdown(baseline_gflops: f64, current_gflops: f64) -> f64 {
+    if baseline_gflops <= 0.0 {
+        return 0.0;
+    }
+    // Un nodo que rinde más que su línea base no tiene contención negativa: el exceso se
+    // ignora, no se resta.
+    let ratio = (current_gflops / baseline_gflops).clamp(0.0, 1.0);
+    (1.0 - ratio).clamp(0.0, 1.0)
+}
+
+/// Muestreador de carga del host basado en `sysinfo`.
+///
+/// `sysinfo` calcula el uso de CPU como diferencia entre dos refrescos, así que la primera
+/// muestra sale a cero. [`HostSampler::new`] ya ejecuta el refresco inicial y espera el
+/// intervalo mínimo, de modo que la primera llamada a [`HostSampler::sample`] devuelve un
+/// valor real.
+pub struct HostSampler {
+    system: sysinfo::System,
+    baseline: Option<ContentionBaseline>,
+}
+
+impl HostSampler {
+    /// Crea el muestreador y espera el intervalo mínimo de `sysinfo`.
+    ///
+    /// Es una función bloqueante de ~200 ms: se llama al arrancar el nodo, no en el bucle
+    /// de servicio.
+    #[must_use]
+    pub fn new() -> Self {
+        let mut system = sysinfo::System::new();
+        system.refresh_cpu_usage();
+        system.refresh_memory();
+        std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
+        system.refresh_cpu_usage();
+        Self {
+            system,
+            baseline: None,
+        }
+    }
+
+    /// Añade una línea base de contención al muestreador.
+    #[must_use]
+    pub const fn with_baseline(mut self, baseline: ContentionBaseline) -> Self {
+        self.baseline = Some(baseline);
+        self
+    }
+
+    /// Toma una muestra de la carga del host.
+    ///
+    /// Si no hay línea base, la contención se queda en `0` y la decisión se apoya sólo en
+    /// el uso de CPU y memoria. Es un modo degradado consciente: mejor un guardián ciego a
+    /// la contención que uno que se invente el dato.
+    pub fn sample(&mut self) -> HostMetrics {
+        self.system.refresh_cpu_usage();
+        self.system.refresh_memory();
+        let cpu = f64::from(self.system.global_cpu_usage()) / 100.0;
+        let total = self.system.total_memory();
+        let available = self.system.available_memory();
+        let memory = if total == 0 {
+            0.0
+        } else {
+            1.0 - (available as f64 / total as f64)
+        };
+        let contention = self
+            .baseline
+            .and_then(|baseline| baseline.sample_contention().ok())
+            .unwrap_or(0.0);
+        HostMetrics {
+            cpu_utilization: cpu.clamp(0.0, 1.0),
+            memory_utilization: memory.clamp(0.0, 1.0),
+            contention,
+            available_gb: available as f64 / BYTES_PER_GIB,
+            sampled_unix_ms: unix_millis(),
+        }
+    }
+
+    /// Memoria disponible según el último refresco, en GB.
+    #[must_use]
+    pub fn available_gb(&self) -> f64 {
+        self.system.available_memory() as f64 / BYTES_PER_GIB
+    }
+}
+
+impl Default for HostSampler {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Milisegundos desde la época Unix.
+#[must_use]
+pub fn unix_millis() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |duration| {
+            u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)
+        })
+}
+
+/// Mide cuánto tarda una operación trivial, para diagnósticos.
+#[must_use]
+pub fn measure_latency_of<F: FnOnce()>(work: F) -> f64 {
+    let started = Instant::now();
+    work();
+    started.elapsed().as_secs_f64() * 1000.0
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        clippy::float_cmp
+    )]
+
+    use super::*;
+
+    #[test]
+    fn contention_is_zero_when_nothing_changed() {
+        assert_eq!(contention_from_slowdown(100.0, 100.0), 0.0);
+    }
+
+    #[test]
+    fn contention_grows_as_throughput_falls() {
+        let light = contention_from_slowdown(100.0, 90.0);
+        let heavy = contention_from_slowdown(100.0, 40.0);
+        assert!(heavy > light);
+        assert!(light > 0.0);
+        assert!(heavy <= 1.0);
+    }
+
+    #[test]
+    fn contention_ignores_improvements_and_degenerate_baselines() {
+        // Un nodo más rápido que su línea base no tiene contención negativa.
+        assert_eq!(contention_from_slowdown(50.0, 400.0), 0.0);
+        assert_eq!(contention_from_slowdown(0.0, 100.0), 0.0);
+        // Un nodo totalmente parado sí está al 100 % de contención.
+        assert_eq!(contention_from_slowdown(100.0, 0.0), 1.0);
+    }
+
+    #[test]
+    fn effective_load_takes_the_worst_signal() {
+        let busy_cpu = HostMetrics::new(0.9, 0.1);
+        assert!((busy_cpu.effective_load() - 0.9).abs() < 1e-9);
+        let throttled = HostMetrics::new(0.1, 0.1).with_contention(0.8, 4.0);
+        assert!((throttled.effective_load() - 0.8).abs() < 1e-9);
+        assert_eq!(HostMetrics::idle().effective_load(), 0.0);
+    }
+
+    #[test]
+    fn metrics_clamp_out_of_range_input() {
+        let metrics = HostMetrics::new(3.5, -2.0);
+        assert_eq!(metrics.cpu_utilization, 1.0);
+        assert_eq!(metrics.memory_utilization, 0.0);
+    }
+
+    #[test]
+    fn baseline_captures_a_positive_throughput() {
+        let baseline = ContentionBaseline::capture().expect("captura");
+        assert!(baseline.gflops > 0.0);
+        let contention = baseline.sample_contention().expect("muestrea");
+        assert!((0.0..=1.0).contains(&contention), "contención {contention}");
+        // Repetir la misma medición no debe dar contención alta: el nodo está igual.
+        assert!(contention < 0.9, "contención inverosímil: {contention}");
+    }
+
+    #[test]
+    fn baseline_with_zero_throughput_reports_no_contention() {
+        assert_eq!(
+            ContentionBaseline::from_gflops(0.0)
+                .sample_contention()
+                .unwrap(),
+            0.0
+        );
+    }
+
+    #[test]
+    fn sampler_reports_bounded_values() {
+        let mut sampler = HostSampler::new();
+        let metrics = sampler.sample();
+        assert!((0.0..=1.0).contains(&metrics.cpu_utilization));
+        assert!((0.0..=1.0).contains(&metrics.memory_utilization));
+        assert!(metrics.available_gb >= 0.0);
+        assert!(metrics.sampled_unix_ms > 0);
+        assert!(sampler.available_gb() >= 0.0);
+    }
+
+    #[test]
+    fn sampler_without_baseline_does_not_invent_contention() {
+        let mut sampler = HostSampler::new();
+        assert_eq!(sampler.sample().contention, 0.0);
+    }
+
+    #[test]
+    fn unix_millis_is_plausible() {
+        // Cualquier fecha posterior a 2020 supera 1.6e12 ms.
+        assert!(unix_millis() > 1_600_000_000_000);
+    }
+
+    #[test]
+    fn latency_helper_measures_something() {
+        let elapsed = measure_latency_of(|| {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        });
+        assert!(elapsed >= 4.0, "midió {elapsed} ms");
+    }
+}

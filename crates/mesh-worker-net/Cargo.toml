@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 description = "Bucle de red del worker (Tokio): framing, pool de pares y clientes gRPC de DataPlane y Telomerase."
 
 [lints]

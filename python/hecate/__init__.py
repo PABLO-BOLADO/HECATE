@@ -35,7 +35,7 @@ from hecate.ncm_transformer.layer_fragment import (
     NcmLayerFragment,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.5.0"
 """Versión del plano de datos (alineada con el workspace de Rust)."""
 
 __all__ = [

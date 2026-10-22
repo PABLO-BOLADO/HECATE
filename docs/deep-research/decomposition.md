@@ -31,7 +31,7 @@ LLaMA-7B y LLaMA-13B sobre Jetson Orin NX, Galaxy S23 y Raspberry Pi 5 **[citado
 `crates/mesh-scheduler/src/partition.rs`:
 
 | Pieza | Qué hace |
-|---|---|
+| --- | --- |
 | `Granularity` | `Layer`, `Attention`, `AttentionAndFfn` |
 | `ModelProfile` | capas, cabezas, sub-bloques FFN, parámetros |
 | `SubLayerPartition` | `{node_id, layer, attention_heads: Range, ffn_blocks: Range}` |
@@ -101,7 +101,7 @@ que cambia es qué expertos se activan. La estrategia ganadora es la opuesta a l
 modelo denso:
 
 | Modelo | Estrategia | Tráfico por token |
-|---|---|---|
+| --- | --- | --- |
 | denso (NCM, LLaMA) | pipeline por capas / sub-bloques | un salto por etapa |
 | MoE (Mixtral, Qwen-MoE, OLMoE) | **tronco replicado + expertos repartidos** | **cero** |
 

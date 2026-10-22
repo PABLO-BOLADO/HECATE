@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 description = "Tests de integración del plano de control: scheduler, crecimiento y enjambre."
 publish = false
 
@@ -16,6 +17,7 @@ workspace = true
 
 [dev-dependencies]
 mesh_orchestrator.workspace = true
+mesh_profiler.workspace = true
 mesh_proto.workspace = true
 mesh_router.workspace = true
 mesh_scheduler.workspace = true

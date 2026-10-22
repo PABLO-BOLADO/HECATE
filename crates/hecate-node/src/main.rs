@@ -16,15 +16,17 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use mesh_orchestrator::{
-    Cluster, ClusterConfig, GrpcTelomeraseLink, Swarm, SwarmConfig, telomerase_round,
+    Cluster, ClusterConfig, GrpcTelomeraseLink, HostResourceGuard, Swarm, SwarmConfig,
+    telomerase_round, worker_for,
 };
+use mesh_profiler::{ProfileOptions, TierThresholds, profile_node_with};
 use mesh_proto::{ForwardRequest, deterministic_activations, encode_activations};
 use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
 use mesh_scheduler::{AssignOptions, LayerRange, NodeCapacity, assign_layers};
 use mesh_scheduler::{
-    Granularity, MoEOptions, MoEProfile, MoEShardPlan, ModelProfile, PlanOptions,
-    distribute_sessions, lyapunov_stability_check, plan_fine_grained, plan_moe_experts,
-    sustainable_rate,
+    Granularity, MoEOptions, MoEProfile, MoEShardPlan, ModelProfile, ModelZoo, Objective,
+    PlanOptions, TaskSpec, distribute_sessions, lyapunov_stability_check, plan_fine_grained,
+    plan_moe_experts, select_variant, servable_models, sustainable_rate,
 };
 use mesh_scheduler::{GrowthAction, NodeProfile, SwarmPlan, growth_decision, plan_swarm_named};
 use mesh_worker_net::{DataPlane, Worker, WorkerClient, WorkerConfig};
@@ -63,6 +65,9 @@ async fn run(args: &[String]) -> CliResult {
         Some("swarm-live") => swarm_live(&args[1..]).await,
         Some("fine") => fine(&args[1..]),
         Some("moe") => moe(&args[1..]),
+        Some("profile") => profile_node_cmd(&args[1..]).await,
+        Some("zoo") => zoo_cmd(&args[1..]).await,
+        Some("guard") => guard_cmd(&args[1..]),
         Some("probe") => probe(&args[1..]).await,
         Some("bench") => bench(&args[1..]).await,
         Some("--help" | "-h" | "help") | None => {
@@ -89,6 +94,9 @@ SUBCOMANDOS:
   swarm-live   Ciclo de vida contra nodos reales (perfil gRPC + telomerasa)
   fine         Planifica la partición de grano fino (cabezas + sub-bloques FFN)
   moe          Reparte expertos con el tronco replicado (cero tráfico por token)
+  profile      Perfila el nodo local (benchmark real) y clasifica su tier
+  zoo          Selecciona la variante de modelo que corresponde a este nodo
+  guard        Decide si la IA local debe continuar, degradarse o pausarse
   probe        Consulta Describe/Forward de un plano de datos gRPC
   bench        Mide latencia y concurrencia del pipeline (emite JSON)
 
@@ -134,7 +142,31 @@ OPCIONES DE `moe`:
   --profile <nombre>        olmoe | mixtral (por defecto olmoe)
   --overlap <n>             Nodos que alojan cada experto (por defecto 1)
 
-OPCIONES DE `bench`:  --nodes <n>             Número de nodos del clúster (por defecto 3)
+OPCIONES DE `profile`:
+  --node-id <id>            Identificador del nodo (por defecto `local`)
+  --npu-tops <n>            TOPS de NPU declarados (no son medibles)
+  --fast                    Omite los benchmarks de disco y red
+  --out <fichero>           Guarda el perfil en JSON además de imprimirlo
+
+OPCIONES DE `zoo`:
+  --catalog <fichero>       Catálogo JSON (por defecto, el de referencia)
+  --task <nombre>           Tarea a servir (por defecto `chat`)
+  --objective <obj>         balanced | latency | accuracy | energy
+  --profile <fichero>       Perfil medido; si se omite, se perfila el nodo local
+  --latency-budget <ms>     Presupuesto duro de latencia
+  --min-accuracy <f>        Precisión mínima exigida
+  --emit                    Imprime el catálogo en JSON y termina
+
+OPCIONES DE `guard`:
+  --cpu <0..1>              Carga de CPU simulada (por defecto 0.75)
+  --mem <0..1>              Uso de memoria simulado (por defecto 0.50)
+  --task <nombre>           Tarea servida (por defecto `chat`)
+  --catalog <fichero>       Catálogo JSON (por defecto, el de referencia)
+  --vram-gb <n>             VRAM del nodo simulado (por defecto 8)
+  --ramp                    Recorre una rampa de carga y muestra cada decisión
+
+OPCIONES DE `bench`:
+  --nodes <n>             Número de nodos del clúster (por defecto 3)
   --layers <n>            Capas del modelo (por defecto 12)
   --tokens <n>            Tokens por petición (por defecto 8)
   --d-model <n>           Dimensión de activaciones (por defecto 24)
@@ -788,6 +820,191 @@ fn moe(args: &[String]) -> CliResult {
         "session_histogram": histogram,
     });
     println!("{}", serde_json::to_string_pretty(&report)?);
+    Ok(())
+}
+
+/// Perfila el nodo local con benchmarks reales y clasifica su tier.
+async fn profile_node_cmd(args: &[String]) -> CliResult {
+    let node_id = value(args, "--node-id").unwrap_or("local");
+    let mut options = ProfileOptions::new(node_id);
+    if let Some(raw) = value(args, "--npu-tops") {
+        options = options.with_npu_tops(
+            raw.parse::<f64>()
+                .map_err(|_| format!("--npu-tops inválido: {raw}"))?,
+        );
+    }
+    if flag(args, "--fast") {
+        options = options.with_slow_benchmarks(false);
+    }
+    let report = profile_node_with(options).await?;
+    let json = serde_json::to_string_pretty(&report)?;
+    if let Some(path) = value(args, "--out") {
+        std::fs::write(path, &json)?;
+        // El perfil se escribe para que el selector pueda reutilizarlo sin volver a medir.
+        println!("perfil escrito en {path}");
+    }
+    println!("{json}");
+    Ok(())
+}
+
+/// Carga un catálogo o usa el de referencia.
+fn load_zoo(args: &[String]) -> Result<ModelZoo, Box<dyn std::error::Error>> {
+    match value(args, "--catalog") {
+        Some(path) => Ok(ModelZoo::from_path(path)?),
+        None => Ok(ModelZoo::hecate_reference()),
+    }
+}
+
+/// Selecciona la variante que corresponde a este nodo (o a un perfil dado).
+async fn zoo_cmd(args: &[String]) -> CliResult {
+    let zoo = load_zoo(args)?;
+    if flag(args, "--emit") {
+        println!("{}", zoo.to_json()?);
+        return Ok(());
+    }
+
+    let profile = match value(args, "--profile") {
+        Some(path) => {
+            let raw = std::fs::read_to_string(path)?;
+            serde_json::from_str::<mesh_profiler::NodeCapabilityProfile>(&raw)?
+        }
+        None => {
+            profile_node_with(
+                ProfileOptions::new(value(args, "--node-id").unwrap_or("local"))
+                    .with_slow_benchmarks(false),
+            )
+            .await?
+            .profile
+        }
+    };
+
+    let mut task = TaskSpec::new(value(args, "--task").unwrap_or("chat"));
+    task.objective = match value(args, "--objective").unwrap_or("balanced") {
+        "balanced" => Objective::Balanced,
+        "latency" => Objective::Latency,
+        "accuracy" => Objective::Accuracy,
+        "energy" => Objective::Energy,
+        other => return Err(format!("objetivo desconocido: {other}").into()),
+    };
+    if let Some(raw) = value(args, "--latency-budget") {
+        task = task.with_latency_budget(
+            raw.parse::<f64>()
+                .map_err(|_| format!("--latency-budget inválido: {raw}"))?,
+        );
+    }
+    if let Some(raw) = value(args, "--min-accuracy") {
+        task = task.with_min_accuracy(
+            raw.parse::<f64>()
+                .map_err(|_| format!("--min-accuracy inválido: {raw}"))?,
+        );
+    }
+
+    let outcome = select_variant(&profile, &task, &zoo);
+    let report = match outcome {
+        Ok(selection) => serde_json::json!({
+            "node_id": profile.node_id,
+            "tier": mesh_profiler::classify_tier(&profile, TierThresholds::default()).ok(),
+            "capability_score": profile.capability_score(),
+            "usable_memory_gb": profile.usable_memory_gb(),
+            "selection": selection,
+            "servable_models": servable_models(&profile, &zoo),
+        }),
+        Err(error) => serde_json::json!({
+            "node_id": profile.node_id,
+            "tier": mesh_profiler::classify_tier(&profile, TierThresholds::default()).ok(),
+            "capability_score": profile.capability_score(),
+            "usable_memory_gb": profile.usable_memory_gb(),
+            "error": error.to_string(),
+            "catalog": zoo.name,
+        }),
+    };
+    println!("{}", serde_json::to_string_pretty(&report)?);
+    Ok(())
+}
+
+/// Decide si la IA local debe continuar, degradarse o pausarse, y muestra el resultado.
+fn guard_cmd(args: &[String]) -> CliResult {
+    let zoo = load_zoo(args)?;
+    let task = value(args, "--task").unwrap_or("chat").to_owned();
+    let vram = match value(args, "--vram-gb") {
+        Some(raw) => raw
+            .parse::<f64>()
+            .map_err(|_| format!("--vram-gb inválido: {raw}"))?,
+        None => 8.0,
+    };
+
+    let profile = mesh_profiler::NodeCapabilityProfile {
+        node_id: "simulado".to_owned(),
+        cpu_cores: 8,
+        cpu_ghz: 3.0,
+        cpu_gflops: 60.0,
+        ram_gb: 32.0,
+        ram_available_gb: 20.0,
+        memory_bandwidth_gbps: 25.0,
+        gpu_vram_gb: vram,
+        gpu_name: None,
+        npu_tops: 0.0,
+        disk_type: mesh_profiler::StorageKind::Ssd,
+        disk_read_mbps: 2000.0,
+        network_latency_ms: 0.4,
+        current_load: 0.0,
+        sources: std::collections::BTreeMap::new(),
+        profiled_unix_ms: mesh_profiler::unix_millis(),
+    };
+    let mut worker = worker_for(profile, &zoo, &task)?;
+    let guard = HostResourceGuard::default();
+
+    let steps: Vec<(f64, f64)> = if flag(args, "--ramp") {
+        vec![
+            (0.20, 0.30),
+            (0.75, 0.50),
+            (0.85, 0.60),
+            (0.95, 0.70),
+            (0.30, 0.30),
+        ]
+    } else {
+        let cpu = match value(args, "--cpu") {
+            Some(raw) => raw
+                .parse::<f64>()
+                .map_err(|_| format!("--cpu inválido: {raw}"))?,
+            None => 0.75,
+        };
+        let memory = match value(args, "--mem") {
+            Some(raw) => raw
+                .parse::<f64>()
+                .map_err(|_| format!("--mem inválido: {raw}"))?,
+            None => 0.50,
+        };
+        vec![(cpu, memory)]
+    };
+
+    let mut history = Vec::new();
+    for (cpu, memory) in steps {
+        let metrics = mesh_profiler::HostMetrics::new(cpu, memory);
+        let report = guard.enforce(&mut worker, &metrics)?;
+        history.push(serde_json::json!({
+            "cpu": cpu,
+            "memory": memory,
+            "action": report.action,
+            "changed": report.changed,
+            "active_variant": report.active_variant,
+            "paused": worker.is_paused(),
+        }));
+    }
+
+    let output = serde_json::json!({
+        "node_id": "simulado",
+        "task": task,
+        "policy": {
+            "cpu_threshold": guard.cpu_threshold,
+            "memory_threshold": guard.memory_threshold,
+            "pause_threshold": guard.pause_threshold,
+            "hysteresis": guard.hysteresis,
+        },
+        "steps": history,
+        "transitions": worker.transitions(),
+    });
+    println!("{}", serde_json::to_string_pretty(&output)?);
     Ok(())
 }
 
