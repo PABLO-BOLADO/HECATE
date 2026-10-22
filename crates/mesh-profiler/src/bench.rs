@@ -170,6 +170,15 @@ pub fn bench_matmul(size: usize, rounds: u32) -> Result<MatmulResult, ProfilerEr
 
 /// Mide el ancho de banda de memoria leyendo un buffer grande.
 ///
+/// # Por qué cuatro acumuladores
+///
+/// Una suma escalar (`sum += x`) tiene una dependencia encadenada por iteración: cada suma
+/// espera a la anterior, y el bucle se queda en ~1 elemento por ciclo aunque la memoria
+/// pueda servir muchos más. Con cuatro acumuladores independientes el procesador puede
+/// solapar cuatro lecturas, y la medida pasa a reflejar la memoria en lugar de la unidad de
+/// coma flotante. Con un solo acumulador esta prueba daba **7.5 GB/s** en una máquina que
+/// sostiene bastantes más: el número era del bucle, no del hardware.
+///
 /// # Errors
 ///
 /// Devuelve [`ProfilerError::BenchmarkUnavailable`] si el buffer es menor de 1 MiB.
@@ -186,11 +195,22 @@ pub fn bench_memory(bytes: usize) -> Result<MemoryResult, ProfilerError> {
     // Tres pasadas: una sola mide sobre todo el coste de arranque de página.
     let mut total = 0.0_f64;
     for _ in 0..3 {
-        let mut sum = 0.0_f32;
-        for value in &buffer {
-            sum += *value;
+        let mut lanes = [0.0_f32; 4];
+        let mut chunks = buffer.chunks(4);
+        for chunk in &mut chunks {
+            if let [a, b, c, d] = chunk {
+                lanes[0] += *a;
+                lanes[1] += *b;
+                lanes[2] += *c;
+                lanes[3] += *d;
+            } else {
+                // Resto final: menos de cuatro elementos.
+                for value in chunk {
+                    lanes[0] += *value;
+                }
+            }
         }
-        total += f64::from(black_box(sum));
+        total += f64::from(black_box(lanes.iter().sum::<f32>()));
     }
     let elapsed = started.elapsed();
     let read_bytes = 3.0 * (bytes as f64);

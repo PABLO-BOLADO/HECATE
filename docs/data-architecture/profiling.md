@@ -29,7 +29,7 @@ ronde uno o dos segundos:
 | Prueba | Método | Qué obtiene | Límite declarado |
 | --- | --- | --- | --- |
 | Cómputo | multiplicación de matrices `192³` × 3, orden `i-k-j` | GFLOPS fp32 | sin SIMD ni BLAS: es un **suelo**, no el techo del nodo |
-| Memoria | suma de un buffer de 32 MiB × 3 pasadas | GB/s | ancho de banda secuencial; no mide latencia aleatoria |
+| Memoria | suma de un buffer de 32 MiB × 3 pasadas, **cuatro acumuladores** | GB/s | un solo hilo: no satura un bus multicalanal |
 | Disco | escritura y lectura de 24 MiB con `sync_all` | MB/s | secuencial; no mide IOPS |
 | Red | eco TCP en `127.0.0.1`, 21 muestras, mediana | RTT en ms | mide la **pila del sistema**, no el enlace entre máquinas |
 
@@ -40,6 +40,29 @@ suelo, no como predicción.
 Que el benchmark de cómputo sea un suelo es la razón de que el selector **no** use un
 *roofline* clásico sobre esos GFLOPS: predeciría segundos donde hay milisegundos. Ver
 [`model-zoo.md`](model-zoo.md) §4.
+
+### Medido en esta máquina (Windows 11, Core Ultra 7 255H, RTX PRO 500)
+
+| Métrica | Binario `debug` | Binario `release` |
+|---|---|---|
+| GFLOPS fp32 | 0,49 | **34–37** (3 medidas) |
+| Ancho de banda | 1,32 GB/s | **12–20 GB/s** (varía entre ejecuciones) |
+| Tier resultante | `mid` | `mid` |
+
+Dos conclusiones que no son obvias y conviene tener escritas:
+
+1. **Hay que perfilar con el binario de release.** La diferencia es de **70×** en cómputo. Un
+   perfil tomado con `cargo run` describe un nodo que no existe, y el tier podría caer a
+   `low` en un equipo que no lo es. Los benchmarks viven en el mismo crate que el resto, así
+   que el compilador de depuración también los ralentiza.
+2. **El benchmark de memoria mejoró al romper la cadena de dependencias.** Con un solo
+   acumulador daba 7,5 GB/s; con cuatro, entre 12 y 20 según la ejecución. La primera cifra
+   era del bucle, no de la memoria. La **varianza** de la segunda (casi 2× entre pasadas) es
+   en sí un dato: tres pasadas de 32 MiB son pocas para un benchmark estable, y el selector
+   sólo necesita el orden de magnitud. Si se quiere una cifra publicable, hay que subir
+   `MEMORY_BYTES` y repetir. Aun así, 12–20 GB/s sigue por debajo de los ~50 GB/s que esta
+   máquina sostiene con una herramienta multihilo: un hilo escalar no satura el bus, y por eso
+   el límite está declarado en la tabla.
 
 ## 3. Qué detecta el sistema operativo
 
@@ -139,6 +162,9 @@ para que la IA local deba ceder.
 ./target/release/hecate-node profile --fast --out perfil-t14.json
 ```
 
+Usa siempre `./target/release/...`: con el binario de depuración las cifras no describen el
+nodo (ver §2).
+
 ## 8. Estado real de la campaña de perfiles
 
 | Semana | Entregable | Estado |
@@ -153,6 +179,9 @@ predicción hasta que se ejecute en ellos.
 ## 9. Límites
 
 * El benchmark de cómputo no usa SIMD ni BLAS: sus GFLOPS son un suelo.
+* El benchmark de memoria usa un solo hilo: mide menos de la mitad del bus real.
+* Hay que perfilar con el binario de release; `cargo run` infravalora por un orden de
+  magnitud.
 * El benchmark de red mide el bucle local, no el enlace con otros nodos.
 * No se detectan GPU AMD ni Apple, ni TOPS de NPU.
 * El re-perfilado no está programado; hay que invocarlo.
