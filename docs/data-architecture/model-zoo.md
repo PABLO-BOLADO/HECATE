@@ -32,7 +32,7 @@ Antes de puntuar nada, una variante tiene que pasar tres filtros. Si no, se desc
 motivo escrito:
 
 | Filtro | Condición | Motivo del descarte |
-|---|---|---|
+| --- | --- | --- |
 | Memoria | `resident_gb ≤ usable_memory_gb × 0.9` y `min_vram_gb ≤ VRAM` si la declara | `InsufficientMemory` |
 | Latencia | `predicted ≤ max_latency_ms` si la tarea lo impone | `OverLatencyBudget` |
 | Precisión | `expected_accuracy ≥ min_accuracy` si la tarea lo impone | `BelowAccuracyFloor` |
@@ -67,7 +67,7 @@ parque recibirían la misma variante, que es justo lo que este rediseño quiere 
 Con la banda aplicada sobre la topología de ejemplo:
 
 | Nodo | VRAM | Variante elegida (equilibrado) | Motivo |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Geekom (2× 3080) | 24 GB | `ncm-chat-int8` | 0.905 de precisión a la mitad de huella que fp16 |
 | ThinkPad T14 | 6 GB | `ncm-chat-int4` | fp16 no cabe; int8 cabe pero int4 aprovecha mejor el nodo |
 | Portátil antiguo | 0 GB | `ncm-chat-ternary` | única que cabe en 1.2 GB libres |
@@ -107,7 +107,7 @@ fingir que está vacío produciría decisiones optimistas que se pagan en la col
 `python/hecate/model_zoo/quantization.py` implementa y **empaqueta**:
 
 | Esquema | Escala | Códigos por byte | Verificación |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `int8` | una por canal de salida | 1 | error ≤ `span/127` |
 | `int4` | una por grupo de 32 pesos | 2 | error ≤ `span/7`; bytes exactamente la mitad |
 | ternario | una por canal de salida | 4 | códigos en `{−1, 0, 1}`; bytes exactamente un cuarto |
@@ -139,7 +139,7 @@ cuantización, el empaquetado y la reducción de huella.
 ## 7. Estado real de la campaña
 
 | Semana | Entregable | Estado |
-|---|---|---|
+| --- | --- | --- |
 | 2 | Selector y model zoo | ✅ catálogo versionado, selector en los dos planos, variantes distintas por nodo |
 | 2 | El nodo antiguo recibe una variante que cabe en 8 GB | ✅ 0.30 GB de pesos en 1.2 GB libres |
 | 4 | Benchmarks de latencia antes/después | ❌ no iniciados: exigen medir la inferencia real en cada nodo |

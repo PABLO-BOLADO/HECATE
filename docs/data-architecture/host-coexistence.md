@@ -73,7 +73,7 @@ La tercera pata del diseño es que la IA local ocupe **cientos de megabytes o po
 decenas. Lo que está implementado:
 
 | Técnica | Estado | Dónde |
-|---|---|---|
+| --- | --- | --- |
 | Cuantización agresiva (int4 con empaquetado 2 bits/byte… ) | ✅ | `model_zoo/quantization.py` |
 | Ternario empaquetado a 2 bits por peso | ✅ | `pack_ternary` |
 | Carga bajo demanda con caché por variante | ✅ | `DeviceAwareModelZoo.load_variant(use_cache)` |
@@ -116,7 +116,7 @@ contención sola dispara la degradación aunque la CPU declarada sea baja.
 ## 6. Estado real
 
 | Semana | Entregable | Estado |
-|---|---|---|
+| --- | --- | --- |
 | 3 | Simular carga al 80 % y verificar degradación sin bloquear | ✅ `guard --ramp` y tests de rampa: degrada, no bloquea |
 | 4 | Ningún nodo supera el 30 % de CPU/RAM | ❌ **no medido**: requiere instrumentar un nodo real sirviendo con el modelo cargado, que no existe todavía |
 

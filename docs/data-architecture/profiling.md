@@ -27,7 +27,7 @@ campo lleva registrada su procedencia.
 ronde uno o dos segundos:
 
 | Prueba | Método | Qué obtiene | Límite declarado |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Cómputo | multiplicación de matrices `192³` × 3, orden `i-k-j` | GFLOPS fp32 | sin SIMD ni BLAS: es un **suelo**, no el techo del nodo |
 | Memoria | suma de un buffer de 32 MiB × 3 pasadas | GB/s | ancho de banda secuencial; no mide latencia aleatoria |
 | Disco | escritura y lectura de 24 MiB con `sync_all` | MB/s | secuencial; no mide IOPS |
@@ -46,7 +46,7 @@ Que el benchmark de cómputo sea un suelo es la razón de que el selector **no**
 `crates/mesh-profiler/src/detect.rs`:
 
 | Dato | Fuente | Plataforma |
-|---|---|---|
+| --- | --- | --- |
 | Núcleos, frecuencia, marca de CPU | `sysinfo` | Linux, macOS, Windows |
 | RAM total y disponible | `sysinfo` | Linux, macOS, Windows |
 | Tipo de disco (SSD/HDD) | `sysinfo` | Linux, macOS, Windows |
@@ -142,7 +142,7 @@ para que la IA local deba ceder.
 ## 8. Estado real de la campaña de perfiles
 
 | Semana | Entregable | Estado |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Perfilador y clasificación por tiers | ✅ benchmarks reales, dos vías de clasificación · ❌ no se han perfilado los tres nodos físicos (Geekom, T14, ThinkPad): no están accesibles desde esta máquina |
 | 1 | El perfil se actualiza al cambiar la carga | ✅ `HostSampler` con contención medida · ❌ no hay bucle de re-perfilado periódico programado en el orquestador |
 

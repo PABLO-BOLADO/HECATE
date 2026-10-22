@@ -23,7 +23,7 @@
 Cada eslabón tiene una propiedad que hace el sistema modular:
 
 | Eslabón | Qué abstrae | Dónde |
-|---|---|---|
+| --- | --- | --- |
 | Perfil | marca, modelo y generación del hardware | `mesh_profiler::capability` |
 | Selector | la política de decisión, no el hardware | `mesh_scheduler::selector` |
 | Variante | cuantización, anchura y profundidad | `mesh_scheduler::model_zoo` |
@@ -118,7 +118,7 @@ No hay que editar configuración ni declarar el hardware a mano. Lo que sí hay 
 ## 5. Estado real
 
 | Semana | Entregable | Estado |
-|---|---|---|
+| --- | --- | --- |
 | 4 | Integración end-to-end y benchmarks | ⚠️ integración de decisión completa en los dos planos y probada · ❌ benchmarks en hardware real y la garantía del 30 % no medidos |
 | — | Malla QUIC sin coordinador | ❌ no implementada (hay mDNS + orquestador) |
 | — | HAL multi-fabricante | ⚠️ PyTorch abstrae CPU/GPU, pero sólo se detecta NVIDIA |
