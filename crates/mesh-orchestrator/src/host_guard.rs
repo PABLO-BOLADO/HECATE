@@ -107,6 +107,13 @@ impl ThrottleAction {
 struct GuardState {
     /// `true` si la última decisión fue degradar o pausar.
     throttled: bool,
+    /// `true` si la última decisión fue pausar.
+    ///
+    /// Se distingue de `throttled` porque la pausa tiene su propio escalón de recuperación:
+    /// con un único umbral, un host que se estabiliza entre `cpu_threshold - hysteresis` y
+    /// `cpu_threshold` dejaba la IA detenida indefinidamente aunque la carga ya no fuera
+    /// crítica. Eso es justo el estado `Paused` permanente que el guardián no debe permitir.
+    paused: bool,
 }
 
 /// Política de cesión de recursos al host.
@@ -231,8 +238,15 @@ impl HostResourceGuard {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
 
-        // Para salir del estado degradado hay que bajar del umbral menos el margen.
-        let resume_below = (self.cpu_threshold - self.hysteresis).max(0.0);
+        // Para salir del estado degradado hay que bajar del umbral menos el margen. La pausa
+        // tiene un escalón propio, más alto: sin él, salir de `Paused` exigía bajar del
+        // umbral de *degradación* (0,60 con la política por defecto), de modo que un host
+        // estable al 65 % mantenía la IA detenida para siempre sin ser crítico.
+        let resume_below = if state.paused {
+            (self.pause_threshold - self.hysteresis).max(self.cpu_threshold)
+        } else {
+            (self.cpu_threshold - self.hysteresis).max(0.0)
+        };
         if state.throttled && load > resume_below {
             // Sigue por encima del margen de recuperación: se mantiene la decisión dura.
             return if load >= self.pause_threshold {
@@ -255,6 +269,7 @@ impl HostResourceGuard {
 
         let action = self.evaluate(metrics);
         state.throttled = !matches!(action, ThrottleAction::Continue);
+        state.paused = matches!(action, ThrottleAction::Pause { .. });
         action
     }
 
@@ -287,8 +302,15 @@ impl HostResourceGuard {
                 })
             }
             ThrottleAction::Downgrade { .. } => {
+                // Un worker pausado no expone variante activa, pero puede tener una cargada
+                // esperando. Reanudar antes de decidir evita el bucle "pausado → no hay nada
+                // que degradar → pausado", que dejaba la IA detenida para siempre aunque la
+                // carga ya no fuese crítica.
+                if worker.active_variant().is_none() {
+                    worker.resume()?;
+                }
                 let Some(active) = worker.active_variant().cloned() else {
-                    // Sin variante activa no hay nada que degradar: se pausa.
+                    // Sin variante activa ni recuperable no hay nada que degradar: se pausa.
                     worker.pause("no hay variante activa que degradar")?;
                     return Ok(EnforcementReport {
                         action: ThrottleAction::Pause {
@@ -311,6 +333,26 @@ impl HostResourceGuard {
                         .filter(|variant| variant.fits_measured(worker.profile()))
                         .collect();
                 let Some(next) = candidates.last().cloned() else {
+                    // La variante activa ya es la más ligera que cabe. Pausar sólo está
+                    // justificado si la carga es realmente crítica; si la decisión viene del
+                    // margen de histéresis (carga por debajo del umbral de degradación), el
+                    // nodo ya está cediendo todo lo que puede y detenerlo no protege a nadie:
+                    // lo dejaría en `Paused` sin haber dejado de estar por debajo del umbral.
+                    let load = metrics.effective_load();
+                    if load < self.cpu_threshold {
+                        return Ok(EnforcementReport {
+                            action: ThrottleAction::Downgrade {
+                                from: active.variant_id.clone(),
+                                to: active.variant_id.clone(),
+                                reason: format!(
+                                    "carga del host {load:.2} por debajo de {:.2}: {} ya es la variante más ligera que cabe, se mantiene",
+                                    self.cpu_threshold, active.variant_id
+                                ),
+                            },
+                            changed: false,
+                            active_variant: Some(active.variant_id.clone()),
+                        });
+                    }
                     let detail = format!(
                         "no queda variante más ligera que {} que quepa en el nodo",
                         active.variant_id
@@ -829,6 +871,62 @@ mod tests {
         assert_eq!(report.action, ThrottleAction::Continue);
         assert!(!worker.is_paused());
         assert!(report.active_variant.is_some());
+    }
+
+    #[test]
+    fn a_paused_worker_recovers_on_a_host_that_is_merely_busy() {
+        // Regresión: la salida de `Paused` usaba el umbral de degradación menos el margen
+        // (0,60), no el de pausa menos el margen (0,82). Un host estabilizado al 65 % —carga
+        // normal que la propia política sólo considera "degradable"— dejaba la IA detenida
+        // indefinidamente: el worker no expone variante activa al estar pausado, así que la
+        // rama de degradación lo volvía a pausar. Es el `Paused` permanente que el guardián
+        // no puede permitirse.
+        let mut worker = worker();
+        let guard = HostResourceGuard::default();
+        for cpu in [0.20, 0.75, 0.85, 0.95] {
+            guard
+                .enforce(&mut worker, &metrics(cpu, 0.5))
+                .expect("aplica");
+        }
+        assert!(worker.is_paused(), "la carga crítica debe pausar");
+
+        // La carga baja a un nivel no crítico pero alto: 65 %.
+        let report = guard
+            .enforce(&mut worker, &metrics(0.65, 0.5))
+            .expect("aplica");
+        assert!(
+            !worker.is_paused(),
+            "un host al 65 % no es crítico: la IA debe volver a servir degradada"
+        );
+        assert_eq!(report.action.kind(), "downgrade");
+        assert!(worker.active_variant().is_some());
+    }
+
+    #[test]
+    fn pause_never_outlives_a_non_critical_host() {
+        // Remate de la regresión anterior: si el host se queda clavado en un valor no crítico,
+        // el guardián debe sacar al worker de `Paused` en la primera evaluación, no "algún
+        // día". Se comprueba que al cabo del tiempo simulado sigue sirviendo.
+        let mut worker = worker();
+        let guard = HostResourceGuard::default();
+        guard
+            .enforce(&mut worker, &metrics(0.99, 0.9))
+            .expect("pausa");
+        assert!(worker.is_paused());
+
+        let mut served = 0_u32;
+        for _ in 0..200 {
+            guard
+                .enforce(&mut worker, &metrics(0.65, 0.5))
+                .expect("aplica");
+            if !worker.is_paused() && worker.active_variant().is_some() {
+                served += 1;
+            }
+        }
+        assert_eq!(
+            served, 200,
+            "el nodo siguió pausado con el host al 65 %: {served}/200 evaluaciones sirviendo"
+        );
     }
 
     #[test]
