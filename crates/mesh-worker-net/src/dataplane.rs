@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use mesh_proto::{DataPlaneClient, ForwardRequest, HealthResponse};
+use mesh_proto::{DataPlaneClient, ForwardRequest, HealthResponse, NodeProfile};
 use mesh_scheduler::LayerRange;
 use tokio::sync::Mutex;
 use tonic::transport::{Channel, Endpoint};
@@ -25,6 +25,10 @@ pub struct DataPlaneDescriptor {
     pub dtype_bytes: u32,
     /// Dispositivo (`cpu`, `cuda:0`...).
     pub device: String,
+    /// Experto servido (Composition of Experts); vacío para el modelo base.
+    pub expert_id: String,
+    /// Adaptador de telomerasa activo, si lo hay.
+    pub adapter_id: String,
 }
 
 /// Cliente del plano de datos con reconexión perezosa.
@@ -170,7 +174,26 @@ impl DataPlane {
                 .collect(),
             dtype_bytes: response.dtype_bytes.max(4),
             device: response.device,
+            expert_id: response.expert_id,
+            adapter_id: response.adapter_id,
         })
+    }
+
+    /// Pide el perfil de hardware del nodo.
+    ///
+    /// Es la entrada de `plan_swarm` y de `growth_decision`: sin él, el orquestador
+    /// reparte capas con valores por defecto y decide el crecimiento a ciegas.
+    ///
+    /// # Errors
+    /// Devuelve [`WorkerError::DataPlane`] si no responde o si el perfil es inválido.
+    pub async fn profile(&self) -> Result<NodeProfile, WorkerError> {
+        let mut client = self.connect().await?;
+        let response = client
+            .profile(mesh_proto::ProfileRequest {})
+            .await
+            .map_err(|status| WorkerError::DataPlane(status.message().to_owned()))?
+            .into_inner();
+        Ok(response)
     }
 }
 

@@ -479,6 +479,8 @@ dependencies = [
  "mesh_router",
  "mesh_scheduler",
  "serde_json",
+ "tokio",
+ "tonic",
 ]
 
 [[package]]

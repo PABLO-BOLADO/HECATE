@@ -15,7 +15,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
-use mesh_orchestrator::{Cluster, ClusterConfig, Swarm, SwarmConfig};
+use mesh_orchestrator::{
+    Cluster, ClusterConfig, GrpcTelomeraseLink, Swarm, SwarmConfig, telomerase_round,
+};
 use mesh_proto::{ForwardRequest, deterministic_activations, encode_activations};
 use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
 use mesh_scheduler::{AssignOptions, LayerRange, NodeCapacity, assign_layers};
@@ -53,6 +55,7 @@ async fn run(args: &[String]) -> CliResult {
         Some("plan") => plan(&args[1..]),
         Some("swarm") => swarm(&args[1..]),
         Some("swarm-sim") => swarm_simulate(&args[1..]),
+        Some("swarm-live") => swarm_live(&args[1..]).await,
         Some("probe") => probe(&args[1..]).await,
         Some("bench") => bench(&args[1..]).await,
         Some("--help" | "-h" | "help") | None => {
@@ -76,6 +79,7 @@ SUBCOMANDOS:
   plan         Imprime el plan de reparto de una topología
   swarm        Planifica N pipelines concurrentes y decide el crecimiento
   swarm-sim    Simula el ciclo de vida (caídas + nodos nuevos) sin red
+  swarm-live   Ciclo de vida contra nodos reales (perfil gRPC + telomerasa)
   probe        Consulta Describe/Forward de un plano de datos gRPC
   bench        Mide latencia y concurrencia del pipeline (emite JSON)
 
@@ -103,6 +107,12 @@ OPCIONES DE `swarm-sim`:
   --topology <fichero>    JSON con perfiles de nodo y nodos que llegan
   --kill <a,b>            Nodos que se caen durante la simulación
   --pipelines <n>         Pipelines objetivo (por defecto, el de la topología)
+
+OPCIONES DE `swarm-live`:
+  --topology <fichero>    JSON con `data_plane` por nodo y `merge_node`
+  --kill <a,b>            Nodos que se marcan caídos
+  --pipelines <n>         Pipelines objetivo
+  --merge                 Ejecuta una ronda de telomerasa contra los nodos
 
 OPCIONES DE `bench`:
   --nodes <n>             Número de nodos del clúster (por defecto 3)
@@ -299,6 +309,12 @@ struct SwarmTopology {
     /// Nodos que se incorporan después; de cada uno se imprime la decisión.
     #[serde(default)]
     newcomers: Vec<NodeProfile>,
+    /// Endpoint gRPC del plano de datos de cada nodo (para `swarm-live`).
+    #[serde(default)]
+    data_plane: BTreeMap<String, String>,
+    /// Nodo que ejerce de fusionador de telomerasa.
+    #[serde(default)]
+    merge_node: Option<String>,
 }
 
 fn load_swarm_topology(path: &PathBuf) -> Result<SwarmTopology, Box<dyn std::error::Error>> {
@@ -467,6 +483,163 @@ fn swarm_simulate(args: &[String]) -> CliResult {
         serde_json::to_string_pretty(&swarm_lifecycle(&topology, &killed, target))?
     );
     Ok(())
+}
+
+/// Descubre el perfil real de cada nodo preguntándoselo a su plano de datos.
+async fn discover_profiles(
+    endpoints: &BTreeMap<String, String>,
+) -> Result<Vec<NodeProfile>, Box<dyn std::error::Error>> {
+    let mut profiles = Vec::with_capacity(endpoints.len());
+    for (node_id, endpoint) in endpoints {
+        let plane = DataPlane::new(endpoint, Duration::from_secs(5))?;
+        let profile = plane.profile().await?;
+        profiles.push(NodeProfile {
+            node_id: node_id.clone(),
+            vram_gb: profile.vram_gb,
+            ram_gb: profile.ram_gb,
+            npu_tops: profile.npu_tops,
+            latency_ms: if profile.latency_ms > 0.0 {
+                profile.latency_ms
+            } else {
+                1.0
+            },
+            has_telomerase: profile.has_telomerase,
+            local_models: profile.local_models,
+        });
+    }
+    Ok(profiles)
+}
+
+/// Ciclo de vida contra nodos reales: perfiles por gRPC, plan, y ronda de telomerasa.
+async fn swarm_live(args: &[String]) -> CliResult {
+    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let topology = load_swarm_topology(&PathBuf::from(path))?;
+    if topology.data_plane.is_empty() {
+        return Err("la topología no declara `data_plane` por nodo".into());
+    }
+    let target = value(args, "--pipelines")
+        .and_then(|raw| raw.parse::<usize>().ok())
+        .unwrap_or(topology.target_pipelines.max(1));
+
+    let mut profiles = discover_profiles(&topology.data_plane).await?;
+    // Los nodos declarados en la topología mandan sobre lo que diga el perfil remoto
+    // (permite simular hardware distinto sin reiniciar el plano de datos).
+    for declared in &topology.nodes {
+        if let Some(profile) = profiles
+            .iter_mut()
+            .find(|profile| profile.node_id == declared.node_id)
+        {
+            *profile = declared.clone();
+        }
+    }
+
+    let model_id = topology
+        .model_id
+        .clone()
+        .unwrap_or_else(|| mesh_scheduler::DEFAULT_MODEL_ID.to_owned());
+    let config = SwarmConfig::new(topology.model_layers, target).with_model_id(model_id);
+    let mut swarm = Swarm::new(profiles, config)?;
+    let mut steps: Vec<serde_json::Value> = vec![serde_json::json!({
+        "step": "start",
+        "status": swarm.status(),
+        "route": swarm.route(RoutingRequest::default()).ok(),
+    })];
+
+    let killed: Vec<String> = value(args, "--kill")
+        .unwrap_or("")
+        .split(',')
+        .map(|item| item.trim().to_owned())
+        .filter(|item| !item.is_empty())
+        .collect();
+    for node_id in &killed {
+        match swarm.mark_down(node_id) {
+            Ok(route) => steps.push(serde_json::json!({
+                "step": "failover",
+                "node_id": node_id,
+                "route": route,
+                "status": swarm.status(),
+            })),
+            Err(error) => steps.push(serde_json::json!({
+                "step": "failover",
+                "node_id": node_id,
+                "error": error.to_string(),
+            })),
+        }
+    }
+
+    for newcomer in &topology.newcomers {
+        match swarm.add_node(newcomer) {
+            Ok(action) => steps.push(serde_json::json!({
+                "step": "growth",
+                "node_id": newcomer.node_id,
+                "kind": action.kind(),
+                "status": swarm.status(),
+            })),
+            Err(error) => steps.push(serde_json::json!({
+                "step": "growth",
+                "node_id": newcomer.node_id,
+                "error": error.to_string(),
+            })),
+        }
+    }
+
+    let mut merge: Option<serde_json::Value> = None;
+    if flag(args, "--merge") {
+        let participants: Vec<String> = topology
+            .data_plane
+            .keys()
+            .filter(|node_id| !killed.contains(node_id))
+            .cloned()
+            .collect();
+        if let Some(result) = run_telomerase_round(&topology, &participants).await {
+            merge = Some(result);
+        }
+    }
+
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&serde_json::json!({
+            "profiles": swarm.profiles().values().collect::<Vec<_>>(),
+            "swarm": swarm_summary(swarm.plan()),
+            "steps": steps,
+            "final": swarm.status(),
+            "telomerase": merge,
+        }))?
+    );
+    Ok(())
+}
+
+/// Ejecuta una ronda de telomerasa contra los planos de datos reales.
+async fn run_telomerase_round(
+    topology: &SwarmTopology,
+    participants: &[String],
+) -> Option<serde_json::Value> {
+    let mut clients: BTreeMap<String, mesh_worker_net::Telomerase> = BTreeMap::new();
+    for node_id in participants {
+        let Some(endpoint) = topology.data_plane.get(node_id) else {
+            continue;
+        };
+        match mesh_worker_net::Telomerase::new(endpoint.clone(), Duration::from_secs(10)) {
+            Ok(client) => {
+                clients.insert(node_id.clone(), client);
+            }
+            Err(error) => warn!(node = %node_id, %error, "cliente de telomerasa inválido"),
+        }
+    }
+    if clients.is_empty() {
+        return None;
+    }
+    let merger = topology
+        .merge_node
+        .clone()
+        .filter(|node| clients.contains_key(node))
+        .or_else(|| clients.keys().next().cloned());
+    let link = GrpcTelomeraseLink::new(clients, merger);
+
+    match telomerase_round(&link, participants, link.merger().unwrap_or_default()).await {
+        Ok(report) => serde_json::to_value(report).ok(),
+        Err(error) => Some(serde_json::json!({ "error": error.to_string() })),
+    }
 }
 
 async fn orchestrate(args: &[String]) -> CliResult {

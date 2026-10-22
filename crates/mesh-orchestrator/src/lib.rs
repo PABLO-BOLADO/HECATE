@@ -13,8 +13,13 @@
 #![deny(missing_docs)]
 
 pub mod swarm;
+pub mod telomerase;
 
 pub use swarm::{GrowthRecord, Swarm, SwarmConfig, SwarmStatus, cold_node_states};
+pub use telomerase::{
+    DEFAULT_MERGE_INTERVAL, GrpcTelomeraseLink, MergeReport, TelomeraseLink, TelomeraseRoundError,
+    telomerase_round,
+};
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;

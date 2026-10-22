@@ -6,7 +6,7 @@ el enjambre lo devuelve integrado a todos.
 ## 1. La metáfora y su traducción
 
 | Biología | HECATE | Por qué |
-|---|---|---|
+| --- | --- | --- |
 | Telómero | Adaptador LoRA local | Es la parte renovable del material genético: pequeña, reemplazable, no toca el núcleo. |
 | Telomerasa | Protocolo de fusión federada | La enzima que permite renovar sin perder información. |
 | Carga neuronal | `AdapterPayload` | Lo que la célula cede al organismo. |
@@ -81,7 +81,7 @@ resultado.
 Validaciones de la fusión:
 
 | Comprobación | Motivo |
-|---|---|
+| --- | --- |
 | Mismo `base_model` | Adaptadores de modelos distintos no describen el mismo espacio. |
 | Mismo `rank` | Las formas de `A` y `B` dependen del rango. |
 | Mismo `alpha` | La escala forma parte de las matemáticas, no del estilo. |
@@ -120,7 +120,7 @@ python -m hecate.dataplane --listen 127.0.0.1:50051 --layers 0-5 \
 ```
 
 | RPC | Qué hace | Cuándo se llama |
-|---|---|---|
+| --- | --- | --- |
 | `Extract` | Devuelve el adaptador local serializado. | Cada `merge_interval`, por nodo autónomo. |
 | `Merge` | Fusiona los payloads recibidos. | Una vez por ronda, en el fusionador. |
 | `Apply` | Inyecta el adaptador fusionado. | Tras la fusión, en cada nodo. |
@@ -135,7 +135,7 @@ Medido con la tarea local de los tests (desplazar y escalar activaciones con una
 distribución concreta):
 
 | Escenario | MSE sobre la tarea local |
-|---|---|
+| --- | --- |
 | Adaptador recién creado (identidad) | línea base |
 | Tras `fit_local` en el mismo nodo | mejora monótona con las épocas |
 | Nodo B tras recibir el fusionado de A | **mejora sin haber visto los datos de A** |
