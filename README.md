@@ -11,6 +11,25 @@ hardware y las IAs locales cediendo su conocimiento sin ceder sus datos.**
 Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, contrato en
 **Protobuf**.
 
+**404 tests de Rust y 128 de Python en verde**, sin CI en la nube: la verificación es local
+(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **0.6.0**, licencia MIT.
+
+### Cifras medidas (un equipo, binario de release)
+
+| Métrica | Valor | Nota |
+| --- | --- | --- |
+| Cómputo (matmul 192×192) | **34-37 GFLOPS** | en debug: 0,49 GFLOPS (70× menos) |
+| Ancho de banda de memoria | **12-20 GB/s** | copia de 32 MiB |
+| Disco secuencial | **1210 MB/s** lectura | 24 MiB |
+| Pipeline de 3 nodos, p50 | **0,39 / 0,89 / 2,68 ms** | concurrencia 1 / 8 / 32, 0 errores |
+| Rendimiento del pipeline | **2 228 / 7 852 / 11 183 rps** | concurrencia 1 / 8 / 32 |
+| Huella del plano de control | **CPU 8,1 % · RAM 0,02 %** | p50 sobre el equipo completo |
+| Garantía de latencia bajo carga | **2,31× — no se cumple** | objetivo 2×; ver `docs/benchmarks/host-guarantee.md` |
+
+Equipo: Core Ultra 7 255H (16 hilos), 64 GB, RTX PRO 500 Laptop (6,4 GB), Windows 11. Cada
+cifra lleva método y procedencia en [`docs/benchmarks/`](docs/benchmarks/hardware-real.md);
+las que no se pudieron medir están marcadas como bloqueadas, no estimadas.
+
 ---
 
 ## 1. Qué es HECATE
@@ -269,10 +288,11 @@ flowchart TB
 
 | Capa | Lenguaje | Qué hace | Qué **no** hace |
 | --- | --- | --- | --- |
-| `crates/mesh-scheduler` | Rust | `NodeProfile`, `plan_swarm` (N pipelines), `growth_decision`, `apply_growth`, `merge_expert`. | No mueve bytes. |
-| `crates/mesh-router` | Rust | `route_request` por modelo, `failover_in_swarm` por redundancia. | No ejecuta capas. |
-| `crates/mesh-orchestrator` | Rust | `Swarm` (plan + telemetría + crecimiento) y `telomerase_round`. | No hace matemáticas de tensor. |
-| `crates/mesh-worker-net` | Rust | Framing, pool de pares, clientes de `DataPlane` y `Telomerase`. | Nunca ejecuta un fragmento. |
+| `crates/core/mesh-profiler` | Rust | Perfila el nodo (GFLOPS, ancho de banda, disco, red) con procedencia por campo. | No mide otros nodos. |
+| `crates/core/mesh-scheduler` | Rust | `NodeProfile`, `plan_swarm` (N pipelines), `growth_decision`, model zoo y selector de variante. | No mueve bytes. |
+| `crates/core/mesh-router` | Rust | `route_request` por modelo, `failover_in_swarm` por redundancia. | No ejecuta capas. |
+| `crates/core/mesh-orchestrator` | Rust | `Swarm` (plan + telemetría + crecimiento), `telomerase_round` y `host_guard`. | No hace matemáticas de tensor. |
+| `crates/core/mesh-worker-net` | Rust | Framing, pool de pares, clientes de `DataPlane` y `Telomerase`. | Nunca ejecuta un fragmento. |
 | `python/hecate/ncm_*` | Python | Transformer y tokenizador en PyTorch. | No sabe nada del clúster. |
 | `python/hecate/telomerase` | Python | LoRA, fusión federada, servicio gRPC. | No decide qué nodos participan. |
 
@@ -283,27 +303,48 @@ necesita saber *cuánto mide un tensor*, vive en Python.
 
 ```text
 HECATE/
-├── Cargo.toml                    # workspace Rust
-├── pyproject.toml                # paquete Python
+├── Cargo.toml                    # workspace: members, versión única, lints
+├── justfile                      # superficie de tareas (just check / audit / build)
+├── pyproject.toml                # paquete Python; la versión viene de Cargo.toml
+├── llms.txt                      # descripción canónica para LLMs
+├── .well-known/ai.txt            # manifiesto legible por máquina
+├── CITATION.cff                  # metadatos de citación
+├── CHANGELOG.md                  # Keep a Changelog
+├── CONTRIBUTING.md               # ramas, commits y flujo de PR
 ├── proto/hecate.proto            # contrato único (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 10 pasos: Rust + Python + docs
+│   ├── verify.sh                 # 15 pasos: Rust + Python + SCM + docs
+│   ├── check_versions.py         # versión única (Cargo.toml como fuente)
+│   ├── check-scaffolding.sh      # ficheros de política y recetas del justfile
+│   ├── check-llms-txt.sh         # valida llms.txt y ai.txt
+│   ├── check_hosting_links.py    # auditoría de enlaces sin autenticar
+│   ├── emit_quant_fixture.py     # congela el cuantizador de Python
 │   ├── gen-proto.sh              # regenera stubs de Python
 │   └── install-hooks.sh          # hook pre-push
 ├── crates/
-│   ├── mesh-discovery/           # mDNS, anuncia perfil y telomerasa
-│   ├── mesh-scheduler/           # plan_swarm, growth_decision
-│   ├── mesh-router/              # enrutamiento multi-modelo y failover
-│   ├── mesh-orchestrator/        # Swarm + telomerase_round
-│   ├── mesh-worker-net/          # bucle de red
-│   ├── mesh-proto/               # stubs generados del .proto
-│   └── hecate-node/              # CLI
+│   ├── core/                     # API congelada para v1.0
+│   │   ├── hecate-node/          # CLI (serve, plan, zoo, guard, bench…)
+│   │   ├── mesh-proto/           # stubs generados del .proto
+│   │   ├── mesh-discovery/       # mDNS, anuncia perfil y telomerasa
+│   │   ├── mesh-profiler/        # perfilado real del nodo
+│   │   ├── mesh-router/          # enrutamiento multi-modelo y failover
+│   │   ├── mesh-scheduler/       # plan_swarm, model zoo, selector
+│   │   ├── mesh-worker-net/      # bucle de red
+│   │   └── mesh-orchestrator/    # Swarm + telomerase_round + host_guard
+│   └── experimental/             # API inestable (hoy vacío, ver su README)
 ├── python/hecate/
 │   ├── ncm_tokenizer/            # VQ-VAE residual
 │   ├── ncm_transformer/          # fragmento NCM
 │   ├── telomerase/               # adaptador LoRA + fusión federada
 │   ├── dataplane/                # servicio gRPC
 │   └── mesh/v1/                  # stubs generados
+├── docs/
+│   ├── architecture.md           # tres pilares
+│   ├── scm.md                    # segmentación core/experimental y versionado
+│   ├── hosting.md                # Codeberg como fuente canónica
+│   ├── audit/                    # concurrencia, cuantización, seguridad de red
+│   ├── benchmarks/               # hardware real y garantía con el host
+│   └── performance/              # caminos calientes y cerrojos
 ├── tests/rust/                   # integración del plano de control
 └── tests/python/                 # plano de datos y telomerasa
 ```
@@ -475,6 +516,8 @@ protocolo de crecimiento están en Rust; los tensores están en Python. Verifica
 mitad sería un espejismo.
 
 ```bash
+just check     # lint + test de los dos planos
+just audit     # además: versión, andamiaje, llms.txt y verify.sh
 ./scripts/verify.sh
 ```
 
@@ -483,13 +526,18 @@ mitad sería un espejismo.
 | 1 | `ruff check` | Sin imports muertos ni patrones sospechosos en Python. |
 | 2 | `ruff format --check` | Formato estable. |
 | 3 | `mypy` (estricto) | Contratos de tipos reales en `python/hecate`. |
-| 4 | `pytest --cov` | 69 tests del plano de datos y telomerasa, cobertura ≥ 70 %. |
+| 4 | `pytest --cov` | **128 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
 | 5 | `gen-proto.sh --check` | Los stubs de Python no derivan del `.proto`. |
-| 6 | `cargo fmt --all --check` | Formato de Rust. |
-| 7 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
-| 8 | `cargo test --workspace` | 150+ tests de unidad, integración y *doctests*. |
-| 9 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
-| 10 | comprobación de docs | `README.md` y `docs/*.md` existen y no son esqueletos. |
+| 6 | `emit_quant_fixture.py --check` | El fixture de paridad sigue describiendo lo que hace el cuantizador. |
+| 7 | `cargo fmt --all --check` | Formato de Rust. |
+| 8 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
+| 9 | `cargo test --workspace` | **404 tests** de unidad, integración y *doctests*. |
+| 10 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
+| 11 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
+| 12 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |
+| 13 | `check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. |
+| 14 | `check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos y con enlaces que resuelven. |
+| 15 | comprobación de docs | `README.md` y `docs/*.md` existen y no son esqueletos. |
 
 Variables: `COVERAGE_MIN`, `SKIP_RUST=1`, `PYTHON=...`, `CARGO=...`. El hook `pre-push`
 invoca `verify.sh` y aborta el `git push` si algo falla. Guía completa en

@@ -4,7 +4,7 @@
 #
 # Cubre los DOS planos de la arquitectura híbrida:
 #
-#   Plano de datos — Python + PyTorch (`src/hecate`, `tests/`)
+#   Plano de datos — Python + PyTorch (`python/hecate`, `tests/python`)
 #     1. ruff check              (lint)
 #     2. ruff format --check     (formato)
 #     3. mypy                    (tipado estático estricto)
@@ -12,14 +12,18 @@
 #     5. contrato Protobuf       (los stubs de Python no derivan del `.proto`)
 #     6. fixture de paridad      (congela lo que hace el cuantizador de Python)
 #
-#   Contrato y plano de control — Rust + Tokio (`crates/`)
+#   Contrato y plano de control — Rust + Tokio (`crates/core`)
 #     7. cargo fmt --check       (formato de Rust)
 #     8. cargo clippy -D warnings(análisis estático con los lints del workspace)
 #     9. cargo test --workspace  (tests de unidad + integración de Rust)
 #    10. cargo build --release   (el binario `hecate-node` compila y enlaza)
+#    11. bench sólo en release   (el binario debug se niega a medir, y se comprueba)
 #
-#   Documentación
-#    11. README.md y docs/*.md existen y no están vacíos
+#   SCM y documentación
+#    12. versión alineada        (Cargo.toml como fuente única)
+#    13. andamiaje               (política, visibilidad y recetas del justfile)
+#    14. visibilidad para LLMs   (`llms.txt` y `.well-known/ai.txt` válidos)
+#    15. README.md y docs/*.md existen y no están vacíos
 #
 # Uso:
 #   ./scripts/verify.sh                 # verificación completa (ambos planos)
@@ -58,6 +62,12 @@ REQUIRED_DOCS=(
   "docs/incidents/git-authorship.md"
   "docs/benchmarks/hardware-real.md"
   "docs/benchmarks/host-guarantee.md"
+  "docs/scm.md"
+  "docs/hosting.md"
+  "docs/performance/hot-paths.md"
+  "CONTRIBUTING.md"
+  "CHANGELOG.md"
+  "llms.txt"
 )
 
 if [[ -t 1 ]]; then
@@ -67,8 +77,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=11
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=7
+STEP_TOTAL=15
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=10
 STEP=0
 
 section() {
@@ -223,7 +233,45 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "binario de release compilado y enlazado"
 fi
 
-# ---------------------------------------------------------- 11. documentación
+# ------------------------------------------- 11. los benchmarks exigen release
+# Medir con el binario de debug da ~70x menos GFLOPS y clasifica mal el tier del nodo, que
+# es lo que decide la variante de modelo. El binario se niega; aquí se comprueba que se
+# niega de verdad, ejecutándolo (un test que no puede fallar no es un test).
+if [[ "$SKIP_RUST" != "1" ]]; then
+  section "bench · el binario de debug se niega a medir"
+  "$CARGO_BIN" build --locked -p hecate_node 2>/dev/null
+  debug_bin="target/debug/hecate-node"
+  [[ -f "$debug_bin.exe" ]] && debug_bin="target/debug/hecate-node.exe"
+  if [[ ! -x "$debug_bin" && ! -f "$debug_bin" ]]; then
+    die "no se encontró el binario de debug en target/debug/"
+  fi
+  if "$debug_bin" bench --mock --nodes 1 --requests 1 >/dev/null 2>&1; then
+    die "el binario de debug aceptó ejecutar bench: la guardia de release no funciona"
+  fi
+  release_bin="target/release/hecate-node"
+  [[ -f "$release_bin.exe" ]] && release_bin="target/release/hecate-node.exe"
+  if ! "$release_bin" bench --mock --nodes 1 --requests 5 --concurrency 1 >/dev/null 2>&1; then
+    die "el binario de release no pudo ejecutar bench"
+  fi
+  pass "debug rechazado, release aceptado"
+fi
+
+# ------------------------------------------------ 12. versión alineada (fuente única)
+section "versión · Cargo.toml como fuente única"
+"$PY" scripts/check_versions.py
+pass "versión alineada entre Rust, Python, CHANGELOG y CITATION"
+
+# ------------------------------------------------------------- 13. andamiaje
+section "andamiaje · política, visibilidad y recetas"
+bash scripts/check-scaffolding.sh
+pass "andamiaje completo"
+
+# --------------------------------------------------- 14. visibilidad para LLMs
+section "llms.txt · estructura y enlaces"
+bash scripts/check-llms-txt.sh
+pass "llms.txt y .well-known/ai.txt válidos"
+
+# ---------------------------------------------------------- 15. documentación
 section "documentación · README y docs"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do

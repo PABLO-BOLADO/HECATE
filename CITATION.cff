@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Si usas HECATE, cita este repositorio."
+title: "HECATE: clúster doméstico de NCM distribuida con redundancia de capas"
+abstract: >-
+  HECATE reparte un transformer NCM entre máquinas heterogéneas de una red local con un
+  plano de control en Rust (Tokio) y un plano de datos en Python (PyTorch), unidos por gRPC.
+  Incluye enrutamiento consciente del coste, redundancia de capas con failover, crecimiento
+  modular del clúster, expansión por LoRA (telomerasa) y cesión de recursos al usuario.
+authors:
+  - family-names: "PABLO-BOLADO"
+    name: "PABLO-BOLADO"
+version: 0.6.0
+date-released: "2026-10-22"
+url: "https://codeberg.org/PABLO-BOLADO/HECATE"
+repository-code: "https://codeberg.org/PABLO-BOLADO/HECATE"
+repository-artifact: "https://github.com/PABLO-BOLADO/HECATE"
+license: MIT
+type: software
+keywords:
+  - distributed inference
+  - layer sharding
+  - swarm
+  - model zoo
+  - quantization
+  - rust
+  - pytorch
+  - grpc
