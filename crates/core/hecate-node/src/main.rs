@@ -1,13 +1,13 @@
-//! `hecate-node` ┬À CLI del plano de control.
+//! `hecate-node` · CLI del plano de control.
 //!
 //! Subcomandos:
 //!
-//! * `serve` ÔÇö arranca un nodo (plano de control en Rust + plano de datos gRPC).
-//! * `orchestrate` ÔÇö levanta un cl├║ster completo desde un fichero JSON.
-//! * `plan` ÔÇö imprime el plan de reparto de una topolog├¡a (sin levantar nada).
-//! * `swarm` ÔÇö planifica N pipelines concurrentes y decide el crecimiento.
-//! * `probe` ÔÇö consulta `Describe`/`Forward` de un plano de datos gRPC.
-//! * `bench` ÔÇö mide latencia y concurrencia del pipeline y emite JSON.
+//! * `serve` — arranca un nodo (plano de control en Rust + plano de datos gRPC).
+//! * `orchestrate` — levanta un clúster completo desde un fichero JSON.
+//! * `plan` — imprime el plan de reparto de una topología (sin levantar nada).
+//! * `swarm` — planifica N pipelines concurrentes y decide el crecimiento.
+//! * `probe` — consulta `Describe`/`Forward` de un plano de datos gRPC.
+//! * `bench` — mide latencia y concurrencia del pipeline y emite JSON.
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -35,6 +35,32 @@ use tracing::warn;
 use tracing_subscriber::EnvFilter;
 
 type CliResult = Result<(), Box<dyn std::error::Error>>;
+
+/// Comprueba que un subcomando de medición corre desde un binario de release.
+///
+/// Los benchmarks de HECATE miden cómputo, ancho de banda, disco y red, y sus resultados
+/// alimentan decisiones reales: el `tier` del nodo y la variante de modelo que el selector
+/// le asigna. En `debug` el mismo benchmark da ~70x menos GFLOPS (0,49 frente a 34-37) porque
+/// el optimizador está desactivado, de modo que un nodo capaz se clasificaría como `low` y
+/// recibiría una variante diminuta.
+///
+/// Medir en debug no es un error de compilación: es un error silencioso que se descubre
+/// cuando el clúster rinde mal. Por eso el binario se niega, y `scripts/verify.sh`
+/// comprueba que se niega.
+fn require_release(command: &str, args: &[String]) -> CliResult {
+    let allowed = args.iter().any(|arg| arg == "--allow-debug");
+    if cfg!(debug_assertions) && !allowed {
+        return Err(format!(
+            "`{command}` mide rendimiento y este binario está compilado en debug \
+             (los GFLOPS salen ~70x por debajo y el tier del nodo queda mal clasificado).\n\
+             compila con --release:\n\
+             \u{20}   cargo run --release -p hecate_node -- {command}\n\
+             o pásale --allow-debug si sabes que el número no te sirve para decidir."
+        )
+        .into());
+    }
+    Ok(())
+}
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -65,11 +91,17 @@ async fn run(args: &[String]) -> CliResult {
         Some("swarm-live") => swarm_live(&args[1..]).await,
         Some("fine") => fine(&args[1..]),
         Some("moe") => moe(&args[1..]),
-        Some("profile") => profile_node_cmd(&args[1..]).await,
+        Some("profile") => {
+            require_release("profile", &args[1..])?;
+            profile_node_cmd(&args[1..]).await
+        }
         Some("zoo") => zoo_cmd(&args[1..]).await,
         Some("guard") => guard_cmd(&args[1..]),
         Some("probe") => probe(&args[1..]).await,
-        Some("bench") => bench(&args[1..]).await,
+        Some("bench") => {
+            require_release("bench", &args[1..])?;
+            bench(&args[1..]).await
+        }
         Some("--help" | "-h" | "help") | None => {
             print_help();
             Ok(())
@@ -87,13 +119,13 @@ USO:
 
 SUBCOMANDOS:
   serve        Arranca un nodo del pipeline (control en Rust, datos por gRPC)
-  orchestrate  Levanta un cl├║ster completo desde un fichero JSON de topolog├¡a
-  plan         Imprime el plan de reparto de una topolog├¡a
+  orchestrate  Levanta un clúster completo desde un fichero JSON de topología
+  plan         Imprime el plan de reparto de una topología
   swarm        Planifica N pipelines concurrentes y decide el crecimiento
-  swarm-sim    Simula el ciclo de vida (ca├¡das + nodos nuevos) sin red
+  swarm-sim    Simula el ciclo de vida (caídas + nodos nuevos) sin red
   swarm-live   Ciclo de vida contra nodos reales (perfil gRPC + telomerasa)
-  fine         Planifica la partici├│n de grano fino (cabezas + sub-bloques FFN)
-  moe          Reparte expertos con el tronco replicado (cero tr├ífico por token)
+  fine         Planifica la partición de grano fino (cabezas + sub-bloques FFN)
+  moe          Reparte expertos con el tronco replicado (cero tráfico por token)
   profile      Perfila el nodo local (benchmark real) y clasifica su tier
   zoo          Selecciona la variante de modelo que corresponde a este nodo
   guard        Decide si la IA local debe continuar, degradarse o pausarse
@@ -102,32 +134,32 @@ SUBCOMANDOS:
 
 OPCIONES DE `serve`:
   --node-id <id>          Identificador del nodo (obligatorio)
-  --listen <host:port>    Direcci├│n de escucha (por defecto 127.0.0.1:17010)
+  --listen <host:port>    Dirección de escucha (por defecto 127.0.0.1:17010)
   --layers <a-b[,c-d]>    Fragmentos que ejecuta el nodo (obligatorio)
   --data-plane <url>      Endpoint gRPC del plano de datos
   --route <L=host:port>   Destino para la capa siguiente L (repetible)
-  --model <nombre>        Nombre del modelo para telemetr├¡a
-  --d-model <n>           Dimensi├│n de activaciones (se descubre si se omite)
+  --model <nombre>        Nombre del modelo para telemetría
+  --d-model <n>           Dimensión de activaciones (se descubre si se omite)
 
 OPCIONES DE `orchestrate`:
   --topology <fichero>    JSON con nodos, capas y endpoints gRPC
-  --serve                 Adem├ís expone los nodos hasta Ctrl-C (por defecto solo imprime)
+  --serve                 Además expone los nodos hasta Ctrl-C (por defecto solo imprime)
 
 OPCIONES DE `plan`:
-  --topology <fichero>    JSON con la topolog├¡a
+  --topology <fichero>    JSON con la topología
 
 OPCIONES DE `swarm`:
   --topology <fichero>    JSON con perfiles de nodo, capas y pipelines objetivo
-  --newcomers <a,b>       Nodos de `newcomers` de los que se imprime la decisi├│n
+  --newcomers <a,b>       Nodos de `newcomers` de los que se imprime la decisión
 
 OPCIONES DE `swarm-sim`:
   --topology <fichero>    JSON con perfiles de nodo y nodos que llegan
-  --kill <a,b>            Nodos que se caen durante la simulaci├│n
-  --pipelines <n>         Pipelines objetivo (por defecto, el de la topolog├¡a)
+  --kill <a,b>            Nodos que se caen durante la simulación
+  --pipelines <n>         Pipelines objetivo (por defecto, el de la topología)
 
 OPCIONES DE `swarm-live`:
   --topology <fichero>    JSON con `data_plane` por nodo y `merge_node`
-  --kill <a,b>            Nodos que se marcan ca├¡dos
+  --kill <a,b>            Nodos que se marcan caídos
   --pipelines <n>         Pipelines objetivo
   --merge                 Ejecuta una ronda de telomerasa contra los nodos
 
@@ -146,31 +178,31 @@ OPCIONES DE `profile`:
   --node-id <id>            Identificador del nodo (por defecto `local`)
   --npu-tops <n>            TOPS de NPU declarados (no son medibles)
   --fast                    Omite los benchmarks de disco y red
-  --out <fichero>           Guarda el perfil en JSON adem├ís de imprimirlo
+  --out <fichero>           Guarda el perfil en JSON además de imprimirlo
 
 OPCIONES DE `zoo`:
-  --catalog <fichero>       Cat├ílogo JSON (por defecto, el de referencia)
+  --catalog <fichero>       Catálogo JSON (por defecto, el de referencia)
   --task <nombre>           Tarea a servir (por defecto `chat`)
   --objective <obj>         balanced | latency | accuracy | energy
   --profile <fichero>       Perfil medido; si se omite, se perfila el nodo local
   --latency-budget <ms>     Presupuesto duro de latencia
-  --min-accuracy <f>        Precisi├│n m├¡nima exigida
-  --emit                    Imprime el cat├ílogo en JSON y termina
+  --min-accuracy <f>        Precisión mínima exigida
+  --emit                    Imprime el catálogo en JSON y termina
 
 OPCIONES DE `guard`:
   --cpu <0..1>              Carga de CPU simulada (por defecto 0.75)
   --mem <0..1>              Uso de memoria simulado (por defecto 0.50)
   --task <nombre>           Tarea servida (por defecto `chat`)
-  --catalog <fichero>       Cat├ílogo JSON (por defecto, el de referencia)
+  --catalog <fichero>       Catálogo JSON (por defecto, el de referencia)
   --vram-gb <n>             VRAM del nodo simulado (por defecto 8)
-  --ramp                    Recorre una rampa de carga y muestra cada decisi├│n
+  --ramp                    Recorre una rampa de carga y muestra cada decisión
 
 OPCIONES DE `bench`:
-  --nodes <n>             N├║mero de nodos del cl├║ster (por defecto 3)
+  --nodes <n>             Número de nodos del clúster (por defecto 3)
   --layers <n>            Capas del modelo (por defecto 12)
-  --tokens <n>            Tokens por petici├│n (por defecto 8)
-  --d-model <n>           Dimensi├│n de activaciones (por defecto 24)
-  --requests <n>          Peticiones por configuraci├│n (por defecto 200)
+  --tokens <n>            Tokens por petición (por defecto 8)
+  --d-model <n>           Dimensión de activaciones (por defecto 24)
+  --requests <n>          Peticiones por configuración (por defecto 200)
   --concurrency <n[,m]>   Niveles de concurrencia a medir (por defecto 1,8,32)
   --mock                  Usa el plano de datos simulado en Rust (aisla el control)
   --data-plane <url>      Endpoint gRPC real (si no se usa --mock)
@@ -205,15 +237,15 @@ fn parse_layers(raw: &str) -> Result<Vec<LayerRange>, String> {
         let first: u32 = first
             .trim()
             .parse()
-            .map_err(|_| format!("rango de capas inv├ílido: {chunk} (formato: primera-├║ltima)"))?;
+            .map_err(|_| format!("rango de capas inválido: {chunk} (formato: primera-última)"))?;
         let last: u32 = last
             .trim()
             .parse()
-            .map_err(|_| format!("rango de capas inv├ílido: {chunk} (formato: primera-├║ltima)"))?;
+            .map_err(|_| format!("rango de capas inválido: {chunk} (formato: primera-última)"))?;
         ranges.push(LayerRange::new(first, last).map_err(|error| error.to_string())?);
     }
     if ranges.is_empty() {
-        return Err("no se especific├│ ning├║n rango de capas".to_owned());
+        return Err("no se especificó ningún rango de capas".to_owned());
     }
     Ok(ranges)
 }
@@ -228,15 +260,15 @@ fn parse_route(args: &[String]) -> Result<BTreeMap<u32, SocketAddr>, String> {
                 .ok_or_else(|| "--route necesita L=host:port".to_owned())?;
             let (layer, address) = raw
                 .split_once('=')
-                .ok_or_else(|| format!("--route inv├ílido: {raw} (formato L=host:port)"))?;
+                .ok_or_else(|| format!("--route inválido: {raw} (formato L=host:port)"))?;
             let layer: u32 = layer
                 .trim()
                 .parse()
-                .map_err(|_| format!("capa inv├ílida en --route: {layer}"))?;
+                .map_err(|_| format!("capa inválida en --route: {layer}"))?;
             let address: SocketAddr = address
                 .trim()
                 .parse()
-                .map_err(|_| format!("direcci├│n inv├ílida en --route: {address}"))?;
+                .map_err(|_| format!("dirección inválida en --route: {address}"))?;
             routing.insert(layer, address);
             index += 2;
             continue;
@@ -253,7 +285,7 @@ async fn serve(args: &[String]) -> CliResult {
     let listen: SocketAddr = value(args, "--listen")
         .unwrap_or("127.0.0.1:17010")
         .parse()
-        .map_err(|error| format!("--listen inv├ílido: {error}"))?;
+        .map_err(|error| format!("--listen inválido: {error}"))?;
     let layers = parse_layers(value(args, "--layers").ok_or("falta --layers")?)?;
     let routing = parse_route(args)?;
     let data_plane = match value(args, "--data-plane") {
@@ -261,7 +293,7 @@ async fn serve(args: &[String]) -> CliResult {
         None => None,
     };
     let d_model = match value(args, "--d-model") {
-        Some(raw) => Some(raw.parse().map_err(|_| "--d-model inv├ílido")?),
+        Some(raw) => Some(raw.parse().map_err(|_| "--d-model inválido")?),
         None => None,
     };
     let config = WorkerConfig {
@@ -274,7 +306,7 @@ async fn serve(args: &[String]) -> CliResult {
         d_model,
         request_timeout: Duration::from_secs(5),
         max_concurrent: 4,
-        // El token se toma del entorno antes que de la l├¡nea de ├│rdenes: los argumentos
+        // El token se toma del entorno antes que de la línea de órdenes: los argumentos
         // quedan en el historial del shell y en la lista de procesos, que en Windows es
         // legible por cualquier usuario local.
         token: std::env::var("HECATE_TOKEN")
@@ -295,7 +327,7 @@ async fn serve(args: &[String]) -> CliResult {
     Ok(())
 }
 
-/// Topolog├¡a en JSON para `orchestrate` y `plan`.
+/// Topología en JSON para `orchestrate` y `plan`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 struct Topology {
     total_layers: u32,
@@ -351,7 +383,7 @@ fn plan(args: &[String]) -> CliResult {
     Ok(())
 }
 
-/// Topolog├¡a del enjambre: perfiles de nodo, capas y pipelines objetivo.
+/// Topología del enjambre: perfiles de nodo, capas y pipelines objetivo.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 struct SwarmTopology {
     /// Capas del modelo que se despliega.
@@ -363,7 +395,7 @@ struct SwarmTopology {
     model_id: Option<String>,
     /// Nodos que forman el enjambre.
     nodes: Vec<NodeProfile>,
-    /// Nodos que se incorporan despu├®s; de cada uno se imprime la decisi├│n.
+    /// Nodos que se incorporan después; de cada uno se imprime la decisión.
     #[serde(default)]
     newcomers: Vec<NodeProfile>,
     /// Endpoint gRPC del plano de datos de cada nodo (para `swarm-live`).
@@ -542,7 +574,7 @@ fn swarm_simulate(args: &[String]) -> CliResult {
     Ok(())
 }
 
-/// Descubre el perfil real de cada nodo pregunt├índoselo a su plano de datos.
+/// Descubre el perfil real de cada nodo preguntándoselo a su plano de datos.
 async fn discover_profiles(
     endpoints: &BTreeMap<String, String>,
 ) -> Result<Vec<NodeProfile>, Box<dyn std::error::Error>> {
@@ -572,14 +604,14 @@ async fn swarm_live(args: &[String]) -> CliResult {
     let path = value(args, "--topology").ok_or("falta --topology")?;
     let topology = load_swarm_topology(&PathBuf::from(path))?;
     if topology.data_plane.is_empty() {
-        return Err("la topolog├¡a no declara `data_plane` por nodo".into());
+        return Err("la topología no declara `data_plane` por nodo".into());
     }
     let target = value(args, "--pipelines")
         .and_then(|raw| raw.parse::<usize>().ok())
         .unwrap_or(topology.target_pipelines.max(1));
 
     let mut profiles = discover_profiles(&topology.data_plane).await?;
-    // Los nodos declarados en la topolog├¡a mandan sobre lo que diga el perfil remoto
+    // Los nodos declarados en la topología mandan sobre lo que diga el perfil remoto
     // (permite simular hardware distinto sin reiniciar el plano de datos).
     for declared in &topology.nodes {
         if let Some(profile) = profiles
@@ -680,7 +712,7 @@ async fn run_telomerase_round(
             Ok(client) => {
                 clients.insert(node_id.clone(), client);
             }
-            Err(error) => warn!(node = %node_id, %error, "cliente de telomerasa inv├ílido"),
+            Err(error) => warn!(node = %node_id, %error, "cliente de telomerasa inválido"),
         }
     }
     if clients.is_empty() {
@@ -740,7 +772,7 @@ async fn orchestrate(args: &[String]) -> CliResult {
     Ok(())
 }
 
-/// Planificador de grano fino: parte cabezas de atenci├│n y sub-bloques FFN.
+/// Planificador de grano fino: parte cabezas de atención y sub-bloques FFN.
 fn fine(args: &[String]) -> CliResult {
     let path = PathBuf::from(value(args, "--topology").ok_or("falta --topology")?);
     let topology = load_swarm_topology(&path)?;
@@ -749,12 +781,12 @@ fn fine(args: &[String]) -> CliResult {
     if let Some(raw) = value(args, "--hop-ms") {
         options.hop_ms = raw
             .parse::<f64>()
-            .map_err(|_| format!("--hop-ms inv├ílido: {raw}"))?;
+            .map_err(|_| format!("--hop-ms inválido: {raw}"))?;
     }
     if let Some(raw) = value(args, "--rate") {
         options.request_rate_rps = raw
             .parse::<f64>()
-            .map_err(|_| format!("--rate inv├ílido: {raw}"))?;
+            .map_err(|_| format!("--rate inválido: {raw}"))?;
     }
     if let Some(raw) = value(args, "--granularity") {
         options.force_granularity = Some(match raw {
@@ -801,11 +833,11 @@ fn moe(args: &[String]) -> CliResult {
     let overlap = match value(args, "--overlap") {
         Some(raw) => raw
             .parse::<u32>()
-            .map_err(|_| format!("--overlap inv├ílido: {raw}"))?,
+            .map_err(|_| format!("--overlap inválido: {raw}"))?,
         None => 1,
     };
     // Si el reparto no cabe en memoria, `plan_moe_experts` devuelve el motivo y se
-    // propaga: es mejor fallar aqu├¡ que generar un plan que reviente al cargar.
+    // propaga: es mejor fallar aquí que generar un plan que reviente al cargar.
     let plan = plan_moe_experts(
         &model,
         &topology.nodes,
@@ -836,7 +868,7 @@ async fn profile_node_cmd(args: &[String]) -> CliResult {
     if let Some(raw) = value(args, "--npu-tops") {
         options = options.with_npu_tops(
             raw.parse::<f64>()
-                .map_err(|_| format!("--npu-tops inv├ílido: {raw}"))?,
+                .map_err(|_| format!("--npu-tops inválido: {raw}"))?,
         );
     }
     if flag(args, "--fast") {
@@ -853,7 +885,7 @@ async fn profile_node_cmd(args: &[String]) -> CliResult {
     Ok(())
 }
 
-/// Carga un cat├ílogo o usa el de referencia.
+/// Carga un catálogo o usa el de referencia.
 fn load_zoo(args: &[String]) -> Result<ModelZoo, Box<dyn std::error::Error>> {
     match value(args, "--catalog") {
         Some(path) => Ok(ModelZoo::from_path(path)?),
@@ -895,13 +927,13 @@ async fn zoo_cmd(args: &[String]) -> CliResult {
     if let Some(raw) = value(args, "--latency-budget") {
         task = task.with_latency_budget(
             raw.parse::<f64>()
-                .map_err(|_| format!("--latency-budget inv├ílido: {raw}"))?,
+                .map_err(|_| format!("--latency-budget inválido: {raw}"))?,
         );
     }
     if let Some(raw) = value(args, "--min-accuracy") {
         task = task.with_min_accuracy(
             raw.parse::<f64>()
-                .map_err(|_| format!("--min-accuracy inv├ílido: {raw}"))?,
+                .map_err(|_| format!("--min-accuracy inválido: {raw}"))?,
         );
     }
 
@@ -935,7 +967,7 @@ fn guard_cmd(args: &[String]) -> CliResult {
     let vram = match value(args, "--vram-gb") {
         Some(raw) => raw
             .parse::<f64>()
-            .map_err(|_| format!("--vram-gb inv├ílido: {raw}"))?,
+            .map_err(|_| format!("--vram-gb inválido: {raw}"))?,
         None => 8.0,
     };
 
@@ -972,13 +1004,13 @@ fn guard_cmd(args: &[String]) -> CliResult {
         let cpu = match value(args, "--cpu") {
             Some(raw) => raw
                 .parse::<f64>()
-                .map_err(|_| format!("--cpu inv├ílido: {raw}"))?,
+                .map_err(|_| format!("--cpu inválido: {raw}"))?,
             None => 0.75,
         };
         let memory = match value(args, "--mem") {
             Some(raw) => raw
                 .parse::<f64>()
-                .map_err(|_| format!("--mem inv├ílido: {raw}"))?,
+                .map_err(|_| format!("--mem inválido: {raw}"))?,
             None => 0.50,
         };
         vec![(cpu, memory)]
@@ -1063,7 +1095,7 @@ async fn probe(args: &[String]) -> CliResult {
     Ok(())
 }
 
-/// Resultado de una configuraci├│n de benchmark.
+/// Resultado de una configuración de benchmark.
 #[derive(Debug, Clone, Serialize)]
 struct BenchResult {
     nodes: usize,
@@ -1091,27 +1123,27 @@ async fn bench(args: &[String]) -> CliResult {
     let node_count: usize = value(args, "--nodes")
         .unwrap_or("3")
         .parse()
-        .map_err(|_| "--nodes inv├ílido")?;
+        .map_err(|_| "--nodes inválido")?;
     let total_layers: u32 = value(args, "--layers")
         .unwrap_or("12")
         .parse()
-        .map_err(|_| "--layers inv├ílido")?;
+        .map_err(|_| "--layers inválido")?;
     let tokens: u32 = value(args, "--tokens")
         .unwrap_or("8")
         .parse()
-        .map_err(|_| "--tokens inv├ílido")?;
+        .map_err(|_| "--tokens inválido")?;
     let d_model: u32 = value(args, "--d-model")
         .unwrap_or("24")
         .parse()
-        .map_err(|_| "--d-model inv├ílido")?;
+        .map_err(|_| "--d-model inválido")?;
     let requests: usize = value(args, "--requests")
         .unwrap_or("200")
         .parse()
-        .map_err(|_| "--requests inv├ílido")?;
+        .map_err(|_| "--requests inválido")?;
     let levels: Vec<usize> = value(args, "--concurrency")
         .unwrap_or("1,8,32")
         .split(',')
-        .map(|raw| raw.trim().parse().map_err(|_| "--concurrency inv├ílido"))
+        .map(|raw| raw.trim().parse().map_err(|_| "--concurrency inválido"))
         .collect::<Result<_, _>>()?;
     let use_mock = flag(args, "--mock");
     let real_endpoint = value(args, "--data-plane").map(ToOwned::to_owned);
@@ -1153,7 +1185,7 @@ async fn bench(args: &[String]) -> CliResult {
         .route()
         .and_then(|route| route.head().map(ToOwned::to_owned))
         .ok_or("sin ruta activa")?;
-    let head_address = cluster.address_of(&head).ok_or("cabeza sin direcci├│n")?;
+    let head_address = cluster.address_of(&head).ok_or("cabeza sin dirección")?;
     let (bytes, rows, cols) = encode_activations(&deterministic_activations(tokens, d_model))?;
     let mut results = Vec::new();
 
@@ -1257,7 +1289,7 @@ fn round3(value: f64) -> f64 {
     (value * 1000.0).round() / 1000.0
 }
 
-/// Topolog├¡a sint├®tica para el benchmark: GPU, NPU y port├ítil escalados a `n` nodos.
+/// Topología sintética para el benchmark: GPU, NPU y portátil escalados a `n` nodos.
 fn bench_nodes(count: usize) -> Vec<NodeCapacity> {
     let mut nodes = vec![
         NodeCapacity::new("gpu", 6.0, 32.0).with_latency_ms(1.0),
@@ -1328,7 +1360,7 @@ mod tests {
     use super::*;
     #[test]
     fn parses_layer_ranges() {
-        let ranges = parse_layers("0-3,4-7,9").expect("v├ílido");
+        let ranges = parse_layers("0-3,4-7,9").expect("válido");
         assert_eq!(ranges.len(), 3);
         assert_eq!(ranges[2], LayerRange { first: 9, last: 9 });
         assert!(parse_layers("").is_err());
@@ -1344,7 +1376,7 @@ mod tests {
             "--route".to_owned(),
             "10=127.0.0.1:8002".to_owned(),
         ];
-        let table = parse_route(&args).expect("v├ílido");
+        let table = parse_route(&args).expect("válido");
         assert_eq!(table.len(), 2);
         assert_eq!(table[&7].port(), 8001);
         assert!(parse_route(&["--route".to_owned()]).is_err());
@@ -1378,7 +1410,7 @@ mod tests {
             ],
             "data_plane": {"a": "http://127.0.0.1:1", "b": "http://127.0.0.1:2"}
         }"#;
-        let topology: Topology = serde_json::from_str(raw).expect("topolog├¡a v├ílida");
+        let topology: Topology = serde_json::from_str(raw).expect("topología válida");
         assert_eq!(topology.total_layers, 12);
         assert_eq!(topology.nodes.len(), 2);
         assert_eq!(topology.data_plane.len(), 2);

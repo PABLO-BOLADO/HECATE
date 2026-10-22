@@ -1,15 +1,15 @@
-//! Nodo del pipeline: bucle de red as├¡ncrono sobre Tokio.
+//! Nodo del pipeline: bucle de red asíncrono sobre Tokio.
 //!
-//! El worker **no ejecuta matem├íticas de tensor**. Su trabajo es:
+//! El worker **no ejecuta matemáticas de tensor**. Su trabajo es:
 //!
 //! 1. Aceptar una trama con activaciones.
 //! 2. Pedir al plano de datos (gRPC, Python + PyTorch) que ejecute su fragmento.
 //! 3. Reenviar el resultado al siguiente nodo o devolverlo al cliente.
 //!
-//! Todo el bucle es as├¡ncrono sobre Tokio con un `TcpStream` por conexi├│n y
-//! `TCP_NODELAY` activado. El reenv├¡o al siguiente salto usa un pool de conexiones
-//! ([`PeerPool`]) para no pagar un *handshake* por petici├│n, y el cliente gRPC se
-//! multiplexa sobre HTTP/2, as├¡ que una petici├│n solo cuesta un `Forward` por nodo.
+//! Todo el bucle es asíncrono sobre Tokio con un `TcpStream` por conexión y
+//! `TCP_NODELAY` activado. El reenvío al siguiente salto usa un pool de conexiones
+//! ([`PeerPool`]) para no pagar un *handshake* por petición, y el cliente gRPC se
+//! multiplexa sobre HTTP/2, así que una petición solo cuesta un `Forward` por nodo.
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -34,12 +34,12 @@ use crate::{
 pub const EWMA_ALPHA: f64 = 0.3;
 
 /// Mensaje con el que se rechaza una trama sin el token del enjambre.
-pub const TOKEN_REJECTION: &str = "token de enjambre inv├ílido: el nodo exige autenticaci├│n";
+pub const TOKEN_REJECTION: &str = "token de enjambre inválido: el nodo exige autenticación";
 
-/// Compara dos secretos sin filtrar por tiempo cu├íntos bytes iniciales coinciden.
+/// Compara dos secretos sin filtrar por tiempo cuántos bytes iniciales coinciden.
 ///
-/// Un `==` sobre cadenas termina en el primer byte distinto; medir la respuesta permitir├¡a
-/// adivinar el token byte a byte. Aqu├¡ siempre se recorre la misma longitud.
+/// Un `==` sobre cadenas termina en el primer byte distinto; medir la respuesta permitiría
+/// adivinar el token byte a byte. Aquí siempre se recorre la misma longitud.
 #[must_use]
 fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
     if left.len() != right.len() {
@@ -52,38 +52,38 @@ fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
     difference == 0
 }
 
-/// Configuraci├│n de un nodo.
+/// Configuración de un nodo.
 #[derive(Debug, Clone)]
 pub struct WorkerConfig {
-    /// Identificador ├║nico del nodo.
+    /// Identificador único del nodo.
     pub node_id: String,
-    /// Direcci├│n de escucha (`127.0.0.1:0` = puerto ef├¡mero).
+    /// Dirección de escucha (`127.0.0.1:0` = puerto efímero).
     pub listen: SocketAddr,
     /// Fragmentos que el nodo puede ejecutar.
     pub layers: Vec<LayerRange>,
-    /// Destino por capa de salida: `capa_siguiente -> direcci├│n`.
+    /// Destino por capa de salida: `capa_siguiente -> dirección`.
     pub routing: BTreeMap<u32, SocketAddr>,
     /// Plano de datos gRPC. `None` = nodo sin plano de datos (solo relay).
     pub data_plane: Option<DataPlane>,
-    /// Modelo servido (telemetr├¡a).
+    /// Modelo servido (telemetría).
     pub model: String,
-    /// Dimensi├│n de activaciones esperada. `None` = se descubre con `Describe`.
+    /// Dimensión de activaciones esperada. `None` = se descubre con `Describe`.
     pub d_model: Option<u32>,
     /// Timeout de las llamadas al plano de datos y a los vecinos.
     pub request_timeout: Duration,
-    /// Peticiones simult├íneas que representan carga 1.0.
+    /// Peticiones simultáneas que representan carga 1.0.
     pub max_concurrent: u32,
-    /// Token compartido del enjambre. `None` = nodo abierto (s├│lo para desarrollo local).
+    /// Token compartido del enjambre. `None` = nodo abierto (sólo para desarrollo local).
     ///
     /// Con token, toda trama que no lo traiga se rechaza antes de tocar el estado del nodo.
     pub token: Option<String>,
 }
 
 impl WorkerConfig {
-    /// Configuraci├│n m├¡nima de un nodo con plano de datos.
+    /// Configuración mínima de un nodo con plano de datos.
     ///
     /// # Errors
-    /// Devuelve [`WorkerError::Config`] si la lista de fragmentos est├í vac├¡a.
+    /// Devuelve [`WorkerError::Config`] si la lista de fragmentos está vacía.
     pub fn new(
         node_id: impl Into<String>,
         listen: SocketAddr,
@@ -116,14 +116,14 @@ impl WorkerConfig {
         self
     }
 
-    /// A├▒ade la tabla de reenv├¡o por capa.
+    /// Añade la tabla de reenvío por capa.
     #[must_use]
     pub fn with_routing(mut self, routing: BTreeMap<u32, SocketAddr>) -> Self {
         self.routing = routing;
         self
     }
 
-    /// A├▒ade el modelo servido.
+    /// Añade el modelo servido.
     #[must_use]
     pub fn with_model(mut self, model: impl Into<String>) -> Self {
         self.model = model.into();
@@ -137,7 +137,7 @@ impl WorkerConfig {
         self
     }
 
-    /// Fija la dimensi├│n de activaciones.
+    /// Fija la dimensión de activaciones.
     #[must_use]
     pub const fn with_d_model(mut self, d_model: u32) -> Self {
         self.d_model = Some(d_model);
@@ -183,18 +183,18 @@ impl WorkerState {
         &self.layers
     }
 
-    /// Dimensi├│n de activaciones.
+    /// Dimensión de activaciones.
     pub async fn d_model(&self) -> u32 {
         *self.d_model.read().await
     }
 
-    /// Sustituye la tabla de reenv├¡o (rewire tras un failover).
+    /// Sustituye la tabla de reenvío (rewire tras un failover).
     pub async fn set_routing(&self, routing: BTreeMap<u32, SocketAddr>) {
         *self.routing.write().await = routing;
         self.pool.clear().await;
     }
 
-    /// Tabla de reenv├¡o actual.
+    /// Tabla de reenvío actual.
     pub async fn routing(&self) -> BTreeMap<u32, SocketAddr> {
         self.routing.read().await.clone()
     }
@@ -301,7 +301,7 @@ pub struct Worker {
 }
 
 impl Worker {
-    /// Adec├║a el estado, descubre `d_model` y abre el socket de escucha.
+    /// Adecúa el estado, descubre `d_model` y abre el socket de escucha.
     ///
     /// # Errors
     /// Devuelve [`WorkerError::DataPlane`] si el plano de datos no responde a
@@ -358,10 +358,10 @@ impl Worker {
         Ok(Self { state, listener })
     }
 
-    /// Direcci├│n efectiva de escucha.
+    /// Dirección efectiva de escucha.
     ///
     /// # Errors
-    /// Devuelve [`WorkerError::Io`] si el sistema no informa de la direcci├│n local.
+    /// Devuelve [`WorkerError::Io`] si el sistema no informa de la dirección local.
     pub fn local_addr(&self) -> Result<SocketAddr, WorkerError> {
         self.listener
             .local_addr()
@@ -377,7 +377,7 @@ impl Worker {
     /// Sirve peticiones hasta que se cierre el socket.
     ///
     /// # Errors
-    /// Devuelve [`WorkerError::Io`] si el bucle de aceptaci├│n falla de forma irrecuperable.
+    /// Devuelve [`WorkerError::Io`] si el bucle de aceptación falla de forma irrecuperable.
     pub async fn serve(self) -> Result<(), WorkerError> {
         self.serve_with_shutdown(std::future::pending::<()>()).await
     }
@@ -385,15 +385,15 @@ impl Worker {
     /// Sirve peticiones hasta que el futuro `shutdown` se resuelva.
     ///
     /// # Errors
-    /// Devuelve [`WorkerError::Io`] si el bucle de aceptaci├│n falla de forma irrecuperable.
+    /// Devuelve [`WorkerError::Io`] si el bucle de aceptación falla de forma irrecuperable.
     ///
     /// # Cierre ordenado
     ///
     /// Las conexiones vivas se rastrean en un [`JoinSet`](tokio::task::JoinSet) en lugar de
     /// lanzarse detachadas. Con `tokio::spawn` suelto, el `JoinHandle` se descarta y la tarea
-    /// sigue ejecut├índose despu├®s de que el worker se declare detenido: el socket permanece
+    /// sigue ejecutándose después de que el worker se declare detenido: el socket permanece
     /// abierto, el `Arc<WorkerState>` no se libera y no hay forma de pararla desde fuera. Al
-    /// terminar, aqu├¡ se abortan todas y se espera a que suelten el socket.
+    /// terminar, aquí se abortan todas y se espera a que suelten el socket.
     pub async fn serve_with_shutdown<S>(self, shutdown: S) -> Result<(), WorkerError>
     where
         S: std::future::Future<Output = ()> + Send,
@@ -419,17 +419,17 @@ impl Worker {
                     let state = Arc::clone(&self.state);
                     connections.spawn(async move {
                         if let Err(error) = handle_connection(stream, peer, state).await {
-                            debug!(%peer, %error, "conexi├│n terminada");
+                            debug!(%peer, %error, "conexión terminada");
                         }
                     });
                 }
                 // Recoge las conexiones que terminan solas para no acumular handles de
-                // tareas ya finalizadas durante una sesi├│n larga.
+                // tareas ya finalizadas durante una sesión larga.
                 Some(_) = connections.join_next(), if !connections.is_empty() => {}
             }
         }
         // Corta lo que siga en vuelo y espera: cada `handle_connection` suelta su `TcpStream`
-        // al salir, as├¡ que aqu├¡ se cierran los sockets de verdad.
+        // al salir, así que aquí se cierran los sockets de verdad.
         let abandoned = connections.len();
         connections.shutdown().await;
         if abandoned > 0 {
@@ -459,13 +459,13 @@ async fn handle_connection(
         };
         let request_id = frame.header.request_id.clone();
         // El token se comprueba antes de tocar el estado y antes de responder cualquier otra
-        // cosa: una trama sin token no debe poder sondear qu├® capas sirve un nodo ni cu├ínta
-        // carga lleva. La respuesta de error no revela nada m├ís que el rechazo.
+        // cosa: una trama sin token no debe poder sondear qué capas sirve un nodo ni cuánta
+        // carga lleva. La respuesta de error no revela nada más que el rechazo.
         if let Some(expected) = state.token.as_deref() {
             let presented = frame.header.auth.as_deref().unwrap_or("");
             if !constant_time_eq(presented.as_bytes(), expected.as_bytes()) {
                 state.failed.fetch_add(1, Ordering::Relaxed);
-                warn!(%peer, node = %state.node_id, "trama rechazada: token de enjambre inv├ílido");
+                warn!(%peer, node = %state.node_id, "trama rechazada: token de enjambre inválido");
                 let rejection =
                     Frame::new(HopHeader::error(request_id, TOKEN_REJECTION), Vec::new());
                 rejection.write_to(&mut stream).await?;
@@ -491,7 +491,7 @@ async fn handle_connection(
                 return Ok(());
             }
             Op::Error | Op::ForwardResult | Op::Unknown => Frame::new(
-                HopHeader::error(request_id, "operaci├│n no soportada por el servidor"),
+                HopHeader::error(request_id, "operación no soportada por el servidor"),
                 Vec::new(),
             ),
         };
@@ -503,18 +503,25 @@ async fn handle_forward(state: &Arc<WorkerState>, frame: Frame) -> Result<Frame,
     let start = Instant::now();
     let Frame { header, payload } = frame;
     let next_layer = header.next_layer;
-    let d_model = {
+    // `d_model` se inicializa perezosamente la primera vez y a partir de ahí solo se lee.
+    //
+    // Antes se pedía `write()` en **cada** petición: como `tokio::sync::RwLock` serializa
+    // a los escritores, todos los `forward` concurrentes del nodo hacían cola en un
+    // cerrojo exclusivo para leer un `u32` que ya no cambiaba. Ahora el camino caliente
+    // es una lectura compartida y la escritura solo ocurre en la primera petición.
+    let mut d_model = *state.d_model.read().await;
+    if d_model == 0 {
         let mut guard = state.d_model.write().await;
         if *guard == 0 {
             *guard = header.cols.max(1);
         }
-        *guard
-    };
+        d_model = *guard;
+    }
     let buffer = ActivationBuffer::new(&payload, header.rows, header.cols)
         .map_err(|error| WorkerError::Activations(error.to_string()))?;
     if buffer.cols() != d_model {
         return Err(WorkerError::Activations(format!(
-            "{} espera d_model={d_model}, recibi├│ {}",
+            "{} espera d_model={d_model}, recibió {}",
             state.node_id,
             buffer.cols()
         )));
@@ -555,7 +562,10 @@ async fn handle_forward(state: &Arc<WorkerState>, frame: Frame) -> Result<Frame,
     let response = response?;
     state.served.fetch_add(1, Ordering::Relaxed);
 
-    let mut trace = header.trace.clone();
+    // La traza se **mueve** del encabezado en vez de clonarse: `header` se consume en
+    // esta función, así que la copia era un `Vec<String>` (con una `String` por nodo
+    // visitado) asignado por salto en el camino caliente.
+    let mut trace = header.trace;
     trace.extend(response.trace.iter().cloned());
     if !trace.iter().any(|node| node == &state.node_id) {
         trace.push(state.node_id.clone());

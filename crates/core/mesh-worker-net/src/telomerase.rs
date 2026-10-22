@@ -1,14 +1,14 @@
-//! Cliente gRPC de la telomerasa: recolecci├│n, fusi├│n y reparto de adaptadores.
+//! Cliente gRPC de la telomerasa: recolección, fusión y reparto de adaptadores.
 //!
-//! El orquestador usa este cliente en la **ruta fr├¡a** del Pilar C:
+//! El orquestador usa este cliente en la **ruta fría** del Pilar C:
 //!
-//! 1. [`Telomerase::extract`] en cada nodo aut├│nomo.
+//! 1. [`Telomerase::extract`] en cada nodo autónomo.
 //! 2. [`Telomerase::merge`] una vez, en el nodo designado como fusionador.
 //! 3. [`Telomerase::apply`] en cada nodo.
 //!
-//! Nada de esto ocurre dentro de una petici├│n de inferencia: se ejecuta cada
-//! `merge_interval`, y un fallo en la recolecci├│n no degrada el servicio, solo retrasa
-//! una ronda de integraci├│n.
+//! Nada de esto ocurre dentro de una petición de inferencia: se ejecuta cada
+//! `merge_interval`, y un fallo en la recolección no degrada el servicio, solo retrasa
+//! una ronda de integración.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -17,43 +17,43 @@ use mesh_proto::{
     AdapterPayload, ApplyRequest, ApplyResponse, ExtractRequest, MergeRequest, StatsRequest,
     TelomeraseClient, TelomeraseStats,
 };
-use tokio::sync::Mutex;
+use tokio::sync::RwLock;
 use tonic::transport::{Channel, Endpoint};
 
 use crate::error::WorkerError;
 
-/// Cliente de telomerasa con reconexi├│n perezosa.
+/// Cliente de telomerasa con reconexión perezosa.
 ///
 /// Igual que el cliente del plano de datos: el canal HTTP/2 se reutiliza y solo se
-/// reabre si se rompe, porque la telomerasa se llama en r├ífagas (una por nodo y ronda).
+/// reabre si se rompe, porque la telomerasa se llama en ráfagas (una por nodo y ronda).
 #[derive(Debug, Clone)]
 pub struct Telomerase {
     endpoint: String,
     timeout: Duration,
-    channel: Arc<Mutex<Option<TelomeraseClient<Channel>>>>,
+    channel: Arc<RwLock<Option<TelomeraseClient<Channel>>>>,
 }
 
 impl Telomerase {
-    /// Crea el cliente. No abre conexi├│n hasta la primera llamada.
+    /// Crea el cliente. No abre conexión hasta la primera llamada.
     ///
     /// # Errors
-    /// Devuelve [`WorkerError::Config`] si la URL no es un endpoint gRPC v├ílido.
+    /// Devuelve [`WorkerError::Config`] si la URL no es un endpoint gRPC válido.
     pub fn new(endpoint: impl Into<String>, timeout: Duration) -> Result<Self, WorkerError> {
         let endpoint = endpoint.into();
         let parsed = Endpoint::from_shared(endpoint.clone()).map_err(|err| {
-            WorkerError::Config(format!("endpoint gRPC inv├ílido {endpoint}: {err}"))
+            WorkerError::Config(format!("endpoint gRPC inválido {endpoint}: {err}"))
         })?;
         let uri = parsed.uri();
         let scheme_ok = matches!(uri.scheme_str(), Some("http" | "https"));
         if !scheme_ok || uri.host().is_none() {
             return Err(WorkerError::Config(format!(
-                "endpoint gRPC inv├ílido {endpoint}: se espera http://host:puerto"
+                "endpoint gRPC inválido {endpoint}: se espera http://host:puerto"
             )));
         }
         Ok(Self {
             endpoint,
             timeout,
-            channel: Arc::new(Mutex::new(None)),
+            channel: Arc::new(RwLock::new(None)),
         })
     }
 
@@ -63,17 +63,27 @@ impl Telomerase {
         &self.endpoint
     }
 
-    /// Obtiene un canal conectado, cre├índolo si hace falta.
+    /// Obtiene un canal conectado, creándolo si hace falta.
+    ///
+    /// Mismo patrón que [`crate::DataPlane::connect`]: `RwLock` porque casi todas las
+    /// llamadas solo leen el canal ya creado, y el guard de lectura se suelta antes de
+    /// pedir el de escritura (`RwLock` de tokio no es reentrante).
     ///
     /// # Errors
-    /// Devuelve [`WorkerError::DataPlane`] si el nodo no acepta la conexi├│n.
+    /// Devuelve [`WorkerError::DataPlane`] si el nodo no acepta la conexión.
     pub async fn connect(&self) -> Result<TelomeraseClient<Channel>, WorkerError> {
-        let mut guard = self.channel.lock().await;
+        {
+            let guard = self.channel.read().await;
+            if let Some(client) = guard.as_ref() {
+                return Ok(client.clone());
+            }
+        }
+        let mut guard = self.channel.write().await;
         if let Some(client) = guard.as_ref() {
             return Ok(client.clone());
         }
         let channel = Endpoint::from_shared(self.endpoint.clone())
-            .map_err(|err| WorkerError::Config(format!("endpoint gRPC inv├ílido: {err}")))?
+            .map_err(|err| WorkerError::Config(format!("endpoint gRPC inválido: {err}")))?
             .connect_timeout(self.timeout)
             .timeout(self.timeout)
             .tcp_nodelay(true)
@@ -87,9 +97,9 @@ impl Telomerase {
         Ok(client)
     }
 
-    /// Descarta el canal para forzar reconexi├│n.
+    /// Descarta el canal para forzar reconexión.
     pub async fn reset(&self) {
-        *self.channel.lock().await = None;
+        *self.channel.write().await = None;
     }
 
     /// Pide el adaptador local de un nodo.
@@ -196,7 +206,7 @@ mod tests {
     #[test]
     fn keeps_endpoint() {
         let client =
-            Telomerase::new("http://127.0.0.1:50051", Duration::from_secs(1)).expect("v├ílido");
+            Telomerase::new("http://127.0.0.1:50051", Duration::from_secs(1)).expect("válido");
         assert_eq!(client.endpoint(), "http://127.0.0.1:50051");
     }
 }
