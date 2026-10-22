@@ -7,7 +7,7 @@ credencial alguna y `handle_connection` despachaba por `op` directamente. Cualqu
 alcanzara el puerto podía:
 
 | Operación | Qué revelaba o permitía |
-|---|---|
+| --- | --- |
 | `Health` | estado vivo, carga, variante activa, peticiones servidas y fallidas |
 | `Describe` | **topología completa**: qué capas sirve el nodo, `d_model`, siguiente salto |
 | `Forward` | **consumir capacidad de cómputo** del nodo, sin límite |
@@ -100,7 +100,7 @@ descriptores.
 ### Propagación
 
 | Componente | Qué hace |
-|---|---|
+| --- | --- |
 | `WorkerConfig::with_token` | el nodo exige token |
 | `WorkerClient::with_token` | **inyecta** el token en `call`, no en cada constructor de cabecera — así no se olvida al añadir operaciones |
 | `ClusterConfig::with_token` / `with_token(token)` | lo propaga a todos los nodos del clúster |
@@ -128,7 +128,7 @@ local—.
 `crates/mesh-worker-net/tests/network_auth.rs` — 8 tests, todos en verde:
 
 | Test | Qué fija |
-|---|---|
+| --- | --- |
 | `a_worker_without_a_token_answers_as_before` | sin token, comportamiento idéntico al anterior (no se rompe lo que ya funcionaba) |
 | `a_frame_without_the_token_is_rejected` | rechazo + **cero metadatos filtrados** |
 | `a_wrong_token_is_rejected_like_a_missing_one` | `""`, un byte distinto, mayúsculas, `"x"` — los cuatro rechazados con el mismo mensaje |

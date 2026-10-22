@@ -3,7 +3,7 @@
 Contrato declarado en `docs/data-architecture/host-coexistence.md`:
 
 | Garantía | Umbral | Resultado medido | Veredicto |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | CPU del enjambre, **p50** | ≤ 30 % | **8.11 %** (reposo) · **9.16 %** (host al 83 %) | **cumple** |
 | CPU del enjambre, **p95** | ≤ 50 % | **41.12 %** (reposo) · **33.65 %** (host al 83 %) | **cumple** |
 | RAM retenida | ≤ 30 % de la RAM total | **0.017 %** p50 · **0.023 %** máx (≈ 11–15 MB de 63.49 GB) | **cumple con enorme margen** |
@@ -51,7 +51,7 @@ las muestras de CPU incluirían al generador.
 ### Huella del proceso
 
 | Métrica | Reposo (46 muestras) | Host al 83 % (47 muestras) |
-|---|---|---|
+| --- | --- | --- |
 | CPU p50 | 8.11 % | 9.16 % |
 | CPU p95 | **41.12 %** | 33.65 % |
 | CPU máx | 46.95 % | 35.46 % |
@@ -76,7 +76,7 @@ Dos lecturas que importan:
 ### Latencia
 
 | Concurrencia | Reposo p50 / p95 / p99 | Host al 83 % p50 / p95 / p99 | Degradación p95 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 0.411 / 0.685 / 0.827 ms | 0.575 / 0.774 / 1.104 ms | **1.13×** |
 | 8 | 0.932 / 1.262 / 2.170 ms | 1.060 / 2.730 / 3.805 ms | **2.16×** |
 | 32 | 2.705 / 3.859 / 4.395 ms | 3.334 / 8.928 / 11.288 ms | **2.31×** |

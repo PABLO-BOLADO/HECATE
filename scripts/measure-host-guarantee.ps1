@@ -55,9 +55,9 @@ function Get-Stat {
     $array = $Values.ToArray()
     return [ordered]@{
         samples = $Values.Count
-        p50 = Get-Percentile -Values $array -Percentile 50
-        p95 = Get-Percentile -Values $array -Percentile 95
-        max = if ($Values.Count -gt 0) { [math]::Round(($array | Measure-Object -Maximum).Maximum, 3) } else { 0 }
+        p50     = Get-Percentile -Values $array -Percentile 50
+        p95     = Get-Percentile -Values $array -Percentile 95
+        max     = if ($Values.Count -gt 0) { [math]::Round(($array | Measure-Object -Maximum).Maximum, 3) } else { 0 }
     }
 }
 
@@ -85,9 +85,10 @@ function Stop-CpuLoad {
 function Get-HostLoadPercent {
     try {
         $sample = Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -ErrorAction Stop |
-            Where-Object { $_.Name -eq '_Total' }
+        Where-Object { $_.Name -eq '_Total' }
         return [double]$sample.PercentProcessorTime
-    } catch {
+    }
+    catch {
         return -1.0
     }
 }
@@ -157,7 +158,8 @@ function Measure-Footprint {
                 $nextHostSample = $now.AddSeconds(1)
             }
         }
-    } finally {
+    }
+    finally {
         if ($process -and -not $process.HasExited) {
             try { $process.Kill() } catch { }
         }
@@ -166,13 +168,13 @@ function Measure-Footprint {
     }
 
     return [ordered]@{
-        label = $Label
+        label                 = $Label
         external_load_workers = $ExternalLoadWorkers
-        cores = $cores
-        total_ram_gb = $totalRamGb
-        cpu_percent_of_host = Get-Stat -Values $cpuSamples
-        ram_percent_of_total = Get-Stat -Values $ramSamples
-        host_busy_percent = Get-Stat -Values $hostSamples
+        cores                 = $cores
+        total_ram_gb          = $totalRamGb
+        cpu_percent_of_host   = Get-Stat -Values $cpuSamples
+        ram_percent_of_total  = Get-Stat -Values $ramSamples
+        host_busy_percent     = Get-Stat -Values $hostSamples
     }
 }
 
@@ -197,7 +199,8 @@ function Measure-Latency {
             -WindowStyle Hidden
         $null = $process.WaitForExit(300000)
         $stdout = if (Test-Path $logFile) { Get-Content $logFile -Raw } else { "" }
-    } finally {
+    }
+    finally {
         Stop-CpuLoad -Jobs $loadJobs
         Remove-Item $logFile, "$logFile.err" -ErrorAction SilentlyContinue
     }
@@ -206,18 +209,18 @@ function Measure-Latency {
     foreach ($line in ($stdout -split "`r?`n")) {
         if ($line -match '^\s*\d+\s+(\d+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+(\d+)\s*$') {
             $table["concurrency_$($Matches[1])"] = [ordered]@{
-                p50_ms = [double]$Matches[2]
-                p95_ms = [double]$Matches[3]
-                p99_ms = [double]$Matches[4]
+                p50_ms         = [double]$Matches[2]
+                p95_ms         = [double]$Matches[3]
+                p99_ms         = [double]$Matches[4]
                 throughput_rps = [double]$Matches[5]
-                errors = [int]$Matches[6]
+                errors         = [int]$Matches[6]
             }
         }
     }
     return [ordered]@{
-        label = $Label
+        label                 = $Label
         external_load_workers = $ExternalLoadWorkers
-        by_concurrency = $table
+        by_concurrency        = $table
     }
 }
 
@@ -253,11 +256,11 @@ if (-not $SkipLoad) {
 }
 
 $result = [ordered]@{
-    measured_at = (Get-Date).ToString("o")
-    binary = $Binary
+    measured_at                = (Get-Date).ToString("o")
+    binary                     = $Binary
     requests_per_latency_level = $Requests
-    footprint = [ordered]@{ rest = $footprintRest; under_load = $footprintLoad }
-    latency = [ordered]@{ rest = $latencyRest; under_load = $latencyLoad }
+    footprint                  = [ordered]@{ rest = $footprintRest; under_load = $footprintLoad }
+    latency                    = [ordered]@{ rest = $latencyRest; under_load = $latencyLoad }
 }
 
 $json = $result | ConvertTo-Json -Depth 8

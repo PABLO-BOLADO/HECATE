@@ -4,7 +4,7 @@ Estado: **1 de 4 nodos medidos**. Los otros tres no son alcanzables desde este e
 declaran bloqueados en lugar de rellenarse con estimaciones.
 
 | Nodo | Estado | Motivo |
-|---|---|---|
+| --- | --- | --- |
 | Este equipo (dev, Windows 11) | **medido** | es el único alcanzable |
 | Geekom A9 — 128 GB RAM, 2× RTX 3080 | **bloqueado** | no hay acceso de red desde esta máquina |
 | ThinkPad T14 — 64 GB, NPU | **bloqueado** | no hay acceso de red desde esta máquina |
@@ -28,7 +28,7 @@ cargo build --release -p hecate_node
 La salida completa está en `docs/benchmarks/hardware-local.json`. Resumen:
 
 | Campo | Valor | Procedencia | Cómo se obtiene |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `node_id` | `local` | fijado | nombre por defecto del CLI |
 | `cpu_cores` | 16 | **detectado** | `sysinfo` (`physical_core_count` ausente → lógicos) |
 | `cpu_ghz` | 2.0 | **detectado** | frecuencia base declarada por `sysinfo` |
@@ -48,7 +48,7 @@ La salida completa está en `docs/benchmarks/hardware-local.json`. Resumen:
 ### Benchmarks crudos
 
 | Prueba | Parámetros | Resultado |
-|---|---|---|
+| --- | --- | --- |
 | matmul | 192×192, 3 rondas | 1.2725 ms → **33.37 GFLOPS** |
 | memoria | 32 MiB | **11.46 GB/s** |
 | disco | 24 MiB | escritura 909.91 MB/s, lectura **1210.46 MB/s** |

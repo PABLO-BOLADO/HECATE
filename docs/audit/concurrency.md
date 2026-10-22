@@ -186,7 +186,7 @@ alta (`>= cpu_threshold`), que es el caso que protegía el comportamiento origin
 ### Las pruebas
 
 | Test | Qué fija |
-|---|---|
+| --- | --- |
 | `host_guard::tests::a_paused_worker_recovers_on_a_host_that_is_merely_busy` | rampa hasta pausar, después 65 % → el worker **sirve** otra vez |
 | `host_guard::tests::pause_never_outlives_a_non_critical_host` | 200 evaluaciones seguidas al 65 % → **200/200 sirviendo** |
 | `host_guard::tests::a_full_ramp_reaches_pause_and_recovers` | (ya existía) la rampa sigue pausando y recuperando |
@@ -201,7 +201,7 @@ del paso al 65 %, y pasa con la corrección. Los 66 tests de `mesh_orchestrator`
 ### Tareas
 
 | Ubicación | Qué hace | ¿Tiene cancelación? |
-|---|---|---|
+| --- | --- | --- |
 | `mesh-orchestrator::Cluster` | un task por nodo | **sí** — `NodeEntry.task: Option<JoinHandle>` y `stop()` hace `abort()` |
 | `mesh-worker-net::worker` | conexiones del listener | **sí** (tras la corrección) — `JoinSet::shutdown` |
 | `mesh-worker-net::transport` | `spawn` de eco en tests | **sí** — `JoinHandle` abortado al final del test |
@@ -246,7 +246,7 @@ de prueba, que es donde es más fácil que pase inadvertida.
 ## Estado
 
 | Elemento | Estado |
-|---|---|
+| --- | --- |
 | `shutdown_cancels_open_connections` | ✅ pasa · ❌ con el código anterior (verificado) |
 | `shutdown_without_connections_is_immediate` | ✅ |
 | `completed_connections_do_not_accumulate_handles` | ✅ |

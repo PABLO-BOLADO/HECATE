@@ -73,11 +73,11 @@ desempaquetados y tensor reconstruido, además de la descripción del algoritmo
 `tests/rust/tests/quantization_parity.rs` reimplementa desde cero, en Rust:
 
 | Función | Espeja en Python |
-|---|---|
+| --- | --- |
 | `quantize_int4` | `quantize_int4` (máximo por grupo con suelo `1e-8`, paso `máx/7`, `round_ties_even`, saturación `[-8,7]`) |
 | `pack_int4` / `unpack_int4` | `pack_int4` / `unpack_int4` (dos por byte, alto primero, desplazamiento de `-8`) |
 | `dequantize_int4` | `dequantize_int4` (escala por grupo) |
-| `quantize_ternary` | `quantize_ternary` (umbral `0.5 × media(|fila|)`) |
+| `quantize_ternary` | `quantize_ternary` (umbral `0.5 × media( | fila | )`) |
 | `pack_ternary` / `unpack_ternary` | `pack_ternary` / `unpack_ternary` (cuatro por byte, 2 bits) |
 
 `torch.round` redondea **al par más cercano**; `f32::round()` en Rust redondea alejándose del
@@ -87,7 +87,7 @@ códigos cambian en los empates y el test lo detecta.
 ### Resultado medido
 
 | Comparación | Resultado |
-|---|---|
+| --- | --- |
 | Bytes empaquetados int4 | **idénticos** (comparación exacta) |
 | Códigos int4 desempaquetados | **idénticos** (comparación exacta) |
 | Escalas int4 | tolerancia relativa `1e-6` |
@@ -112,7 +112,7 @@ comparar los bytes lo detecta antes y señala la causa.
 el error int4 no se ha degradado.
 
 | Métrica | Valor medido | Umbral |
-|---|---|---|
+| --- | --- | --- |
 | Error absoluto máximo | **2.8321** | ≤ 3.0 |
 | Error cuadrático medio (RMS) | **0.7122** | ≤ 1.5 |
 | Bytes int4 | 192 (de 288 `f32` = 1 152 B) | — |
@@ -165,7 +165,7 @@ Pruebas: `test_an_unknown_variant_fails_loudly_instead_of_building_anything` y
 ### `examples/model-zoo.json` es la única fuente de verdad
 
 | Comprobación | Dónde |
-|---|---|
+| --- | --- |
 | el catálogo del fichero coincide con el de referencia | `test_catalog_from_the_versioned_file_matches_the_reference` (Python) |
 | Rust y Python leen el mismo catálogo | `test_catalog_is_the_same_in_both_planes` (Python) |
 | ida y vuelta JSON estable | `test_catalog_json_roundtrip` |
@@ -219,7 +219,7 @@ cargo test -p mesh-integration-tests --test quantization_parity
 ## Estado
 
 | Elemento | Estado |
-|---|---|
+| --- | --- |
 | `the_fixture_describes_the_algorithm_that_python_runs` | ✅ |
 | `rust_reproduces_the_python_int4_bytes_exactly` | ✅ (bytes y códigos idénticos) |
 | `rust_reproduces_the_python_int4_dequantized_tensor` | ✅ (discrepancia 0.0) |

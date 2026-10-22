@@ -22,7 +22,7 @@ modelo elástico.
 Ficheros de `site/` que se colaron:
 
 | Fichero | Cambio |
-|---|---|
+| --- | --- |
 | `site/index.html` | 681 líneas modificadas (rediseño completo) |
 | `site/styles.css` | 909 líneas modificadas |
 | `site/404.html` | 126 líneas modificadas |
