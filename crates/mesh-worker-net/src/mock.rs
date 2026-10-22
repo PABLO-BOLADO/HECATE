@@ -14,7 +14,7 @@ use std::time::Instant;
 
 use mesh_proto::{
     DataPlane, DescribeRequest, DescribeResponse, ForwardRequest, ForwardResponse, HealthRequest,
-    HealthResponse, LayerRange,
+    HealthResponse, LayerRange, NodeProfile, ProfileRequest,
 };
 use tokio::sync::Mutex;
 use tonic::{Request, Response, Status};
@@ -83,6 +83,24 @@ impl DataPlane for MockDataPlane {
             tokenizer_vocab_size: 96,
             device: "mock".to_owned(),
             dtype_bytes: 4,
+            expert_id: String::new(),
+            adapter_id: String::new(),
+        }))
+    }
+
+    async fn profile(
+        &self,
+        _request: Request<ProfileRequest>,
+    ) -> Result<Response<NodeProfile>, Status> {
+        Ok(Response::new(NodeProfile {
+            node_id: self.node_id.clone(),
+            vram_gb: 0.0,
+            ram_gb: 16.0,
+            npu_tops: 0.0,
+            latency_ms: 1.0,
+            has_telomerase: false,
+            local_models: Vec::new(),
+            extension_score: 0.0,
         }))
     }
 

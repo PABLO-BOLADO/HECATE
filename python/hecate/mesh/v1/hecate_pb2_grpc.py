@@ -28,9 +28,8 @@ if _version_not_supported:
 class DataPlaneStub:
     """Servicio que expone el plano de datos (tokenizador VQ-VAE + fragmentos NCM).
 
-    El worker en Rust es el único cliente: nunca ejecuta matemáticas de tensor, solo
-    mueve bytes. Esta frontera es la que permite que el plano de datos viva en Python
-    con PyTorch mientras el plano de control corre en Tokio.
+    El worker en Rust es el unico cliente: nunca ejecuta matematicas de tensor, solo
+    mueve bytes.
     """
 
     def __init__(self, channel):
@@ -54,19 +53,22 @@ class DataPlaneStub:
                 request_serializer=hecate__pb2.ForwardRequest.SerializeToString,
                 response_deserializer=hecate__pb2.ForwardResponse.FromString,
                 _registered_method=True)
+        self.Profile = channel.unary_unary(
+                '/hecate.mesh.v1.DataPlane/Profile',
+                request_serializer=hecate__pb2.ProfileRequest.SerializeToString,
+                response_deserializer=hecate__pb2.NodeProfile.FromString,
+                _registered_method=True)
 
 
 class DataPlaneServicer:
     """Servicio que expone el plano de datos (tokenizador VQ-VAE + fragmentos NCM).
 
-    El worker en Rust es el único cliente: nunca ejecuta matemáticas de tensor, solo
-    mueve bytes. Esta frontera es la que permite que el plano de datos viva en Python
-    con PyTorch mientras el plano de control corre en Tokio.
+    El worker en Rust es el unico cliente: nunca ejecuta matematicas de tensor, solo
+    mueve bytes.
     """
 
     def Describe(self, request, context):
-        """Describe el modelo servido: dimensión, rango de capas y dispositivo.
-        Se llama una vez al arrancar el nodo, nunca en la ruta crítica.
+        """Describe el modelo servido: dimension, rango de capas y dispositivo.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -74,7 +76,6 @@ class DataPlaneServicer:
 
     def Health(self, request, context):
         """Salud del proceso de datos (carga, latencia EWMA, peticiones servidas).
-        Se llama desde el monitor del orquestador, fuera de la ruta crítica.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -82,7 +83,14 @@ class DataPlaneServicer:
 
     def Forward(self, request, context):
         """Ejecuta el fragmento NCM que empieza en `layer_start` sobre las activaciones.
-        Es la única llamada en la ruta crítica de una petición de inferencia.
+        Es la unica llamada en la ruta critica de una peticion de inferencia.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Profile(self, request, context):
+        """Perfil de hardware del nodo, base del crecimiento (Pilar B).
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -106,6 +114,11 @@ def add_DataPlaneServicer_to_server(servicer, server):
                     request_deserializer=hecate__pb2.ForwardRequest.FromString,
                     response_serializer=hecate__pb2.ForwardResponse.SerializeToString,
             ),
+            'Profile': grpc.unary_unary_rpc_method_handler(
+                    servicer.Profile,
+                    request_deserializer=hecate__pb2.ProfileRequest.FromString,
+                    response_serializer=hecate__pb2.NodeProfile.SerializeToString,
+            ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
             'hecate.mesh.v1.DataPlane', rpc_method_handlers)
@@ -117,9 +130,8 @@ def add_DataPlaneServicer_to_server(servicer, server):
 class DataPlane:
     """Servicio que expone el plano de datos (tokenizador VQ-VAE + fragmentos NCM).
 
-    El worker en Rust es el único cliente: nunca ejecuta matemáticas de tensor, solo
-    mueve bytes. Esta frontera es la que permite que el plano de datos viva en Python
-    con PyTorch mientras el plano de control corre en Tokio.
+    El worker en Rust es el unico cliente: nunca ejecuta matematicas de tensor, solo
+    mueve bytes.
     """
 
     @staticmethod
@@ -193,6 +205,253 @@ class DataPlane:
             '/hecate.mesh.v1.DataPlane/Forward',
             hecate__pb2.ForwardRequest.SerializeToString,
             hecate__pb2.ForwardResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Profile(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/hecate.mesh.v1.DataPlane/Profile',
+            hecate__pb2.ProfileRequest.SerializeToString,
+            hecate__pb2.NodeProfile.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+
+class TelomeraseStub:
+    """Servicio de integracion local -> global.
+
+    El orquestador actua como cliente: pide `Extract` a cada nodo autonomo, llama a
+    `Merge` una vez y reparte el resultado con `Apply`. Ninguna de estas llamadas esta en
+    la ruta critica de inferencia.
+    """
+
+    def __init__(self, channel):
+        """Constructor.
+
+        Args:
+            channel: A grpc.Channel.
+        """
+        self.Extract = channel.unary_unary(
+                '/hecate.mesh.v1.Telomerase/Extract',
+                request_serializer=hecate__pb2.ExtractRequest.SerializeToString,
+                response_deserializer=hecate__pb2.AdapterPayload.FromString,
+                _registered_method=True)
+        self.Merge = channel.unary_unary(
+                '/hecate.mesh.v1.Telomerase/Merge',
+                request_serializer=hecate__pb2.MergeRequest.SerializeToString,
+                response_deserializer=hecate__pb2.AdapterPayload.FromString,
+                _registered_method=True)
+        self.Apply = channel.unary_unary(
+                '/hecate.mesh.v1.Telomerase/Apply',
+                request_serializer=hecate__pb2.ApplyRequest.SerializeToString,
+                response_deserializer=hecate__pb2.ApplyResponse.FromString,
+                _registered_method=True)
+        self.Stats = channel.unary_unary(
+                '/hecate.mesh.v1.Telomerase/Stats',
+                request_serializer=hecate__pb2.StatsRequest.SerializeToString,
+                response_deserializer=hecate__pb2.TelomeraseStats.FromString,
+                _registered_method=True)
+
+
+class TelomeraseServicer:
+    """Servicio de integracion local -> global.
+
+    El orquestador actua como cliente: pide `Extract` a cada nodo autonomo, llama a
+    `Merge` una vez y reparte el resultado con `Apply`. Ninguna de estas llamadas esta en
+    la ruta critica de inferencia.
+    """
+
+    def Extract(self, request, context):
+        """Devuelve el payload del adaptador local. Falla si el nodo no tiene telomerasa.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Merge(self, request, context):
+        """Fusiona payloads (promedio ponderado por `samples`) y devuelve el resultado.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Apply(self, request, context):
+        """Aplica un adaptador fusionado a los fragmentos del nodo.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Stats(self, request, context):
+        """Estado del subsistema.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+
+def add_TelomeraseServicer_to_server(servicer, server):
+    rpc_method_handlers = {
+            'Extract': grpc.unary_unary_rpc_method_handler(
+                    servicer.Extract,
+                    request_deserializer=hecate__pb2.ExtractRequest.FromString,
+                    response_serializer=hecate__pb2.AdapterPayload.SerializeToString,
+            ),
+            'Merge': grpc.unary_unary_rpc_method_handler(
+                    servicer.Merge,
+                    request_deserializer=hecate__pb2.MergeRequest.FromString,
+                    response_serializer=hecate__pb2.AdapterPayload.SerializeToString,
+            ),
+            'Apply': grpc.unary_unary_rpc_method_handler(
+                    servicer.Apply,
+                    request_deserializer=hecate__pb2.ApplyRequest.FromString,
+                    response_serializer=hecate__pb2.ApplyResponse.SerializeToString,
+            ),
+            'Stats': grpc.unary_unary_rpc_method_handler(
+                    servicer.Stats,
+                    request_deserializer=hecate__pb2.StatsRequest.FromString,
+                    response_serializer=hecate__pb2.TelomeraseStats.SerializeToString,
+            ),
+    }
+    generic_handler = grpc.method_handlers_generic_handler(
+            'hecate.mesh.v1.Telomerase', rpc_method_handlers)
+    server.add_generic_rpc_handlers((generic_handler,))
+    server.add_registered_method_handlers('hecate.mesh.v1.Telomerase', rpc_method_handlers)
+
+
+ # This class is part of an EXPERIMENTAL API.
+class Telomerase:
+    """Servicio de integracion local -> global.
+
+    El orquestador actua como cliente: pide `Extract` a cada nodo autonomo, llama a
+    `Merge` una vez y reparte el resultado con `Apply`. Ninguna de estas llamadas esta en
+    la ruta critica de inferencia.
+    """
+
+    @staticmethod
+    def Extract(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/hecate.mesh.v1.Telomerase/Extract',
+            hecate__pb2.ExtractRequest.SerializeToString,
+            hecate__pb2.AdapterPayload.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Merge(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/hecate.mesh.v1.Telomerase/Merge',
+            hecate__pb2.MergeRequest.SerializeToString,
+            hecate__pb2.AdapterPayload.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Apply(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/hecate.mesh.v1.Telomerase/Apply',
+            hecate__pb2.ApplyRequest.SerializeToString,
+            hecate__pb2.ApplyResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Stats(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/hecate.mesh.v1.Telomerase/Stats',
+            hecate__pb2.StatsRequest.SerializeToString,
+            hecate__pb2.TelomeraseStats.FromString,
             options,
             channel_credentials,
             insecure,

@@ -30,11 +30,17 @@ pub mod v1 {
     pub use data_plane_client::DataPlaneClient;
     /// Servidor gRPC del plano de datos (usado por el plano de datos y por los mocks).
     pub use data_plane_server::{DataPlane, DataPlaneServer};
+    /// Cliente gRPC de la telomerasa (integración de IAs locales).
+    pub use telomerase_client::TelomeraseClient;
+    /// Servidor gRPC de la telomerasa.
+    pub use telomerase_server::{Telomerase, TelomeraseServer};
 }
 
 pub use v1::{
-    DataPlane, DataPlaneClient, DataPlaneServer, DescribeRequest, DescribeResponse, ForwardRequest,
-    ForwardResponse, HealthRequest, HealthResponse, LayerRange,
+    AdapterPayload, AdapterTensor, ApplyRequest, ApplyResponse, DataPlane, DataPlaneClient,
+    DataPlaneServer, DescribeRequest, DescribeResponse, ExtractRequest, ForwardRequest,
+    ForwardResponse, HealthRequest, HealthResponse, LayerRange, MergeRequest, NodeProfile,
+    ProfileRequest, StatsRequest, Telomerase, TelomeraseClient, TelomeraseServer, TelomeraseStats,
 };
 
 use thiserror::Error;

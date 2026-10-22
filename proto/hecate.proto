@@ -1,34 +1,70 @@
 // Contrato Protobuf entre el plano de control (Rust) y el plano de datos (Python).
-// Fuente única de verdad: el build de Rust (tonic-build) y el de Python
-// (grpcio-tools) generan su código a partir de este fichero.
+//
+// Fuente unica de verdad: el build de Rust (`tonic-prost-build`) y el de Python
+// (`grpcio-tools`) generan su codigo a partir de este fichero. Ningun stub se edita a
+// mano.
+//
+// Hay dos servicios porque hay dos flujos con perfiles de uso opuestos:
+//
+//   * `DataPlane`  - ruta critica de inferencia. `Forward` se llama una vez por salto.
+//   * `Telomerase` - ruta fria de integracion. Se llama cada `merge_interval`, nunca
+//                    dentro de una peticion del usuario.
 
 syntax = "proto3";
 
 package hecate.mesh.v1;
 
+// Perfil declarado por un nodo del enjambre.
+//
+// Es la entrada de `plan_swarm` y de `growth_decision`: sin perfiles fiables, el
+// planificador reparte capas a ciegas. Los campos numericos son no negativos.
+message NodeProfile {
+  // Identificador estable y unico dentro del enjambre.
+  string node_id = 1;
+  // VRAM utilizable en gigabytes.
+  double vram_gb = 2;
+  // RAM del sistema en gigabytes (donde viven los expertos NCM).
+  double ram_gb = 3;
+  // Potencia de la NPU en TOPS (0 si no hay NPU).
+  double npu_tops = 4;
+  // Latencia base medida hacia el nodo, en milisegundos.
+  double latency_ms = 5;
+  // `true` si el nodo puede ceder carga neuronal a traves de `Telomerase`.
+  bool has_telomerase = 6;
+  // Identificadores de los modelos locales que el nodo sabe ejecutar por su cuenta.
+  repeated string local_models = 7;
+  // Puntuacion de extension anunciada por el nodo (informativa: el plano de control
+  // la recalcula para no depender de una cifra no auditable).
+  double extension_score = 8;
+}
+
+// Peticion del perfil. Sin campos: el nodo responde con el suyo.
+message ProfileRequest {}
+
 // Servicio que expone el plano de datos (tokenizador VQ-VAE + fragmentos NCM).
 //
-// El worker en Rust es el único cliente: nunca ejecuta matemáticas de tensor, solo
-// mueve bytes. Esta frontera es la que permite que el plano de datos viva en Python
-// con PyTorch mientras el plano de control corre en Tokio.
+// El worker en Rust es el unico cliente: nunca ejecuta matematicas de tensor, solo
+// mueve bytes.
 service DataPlane {
-  // Describe el modelo servido: dimensión, rango de capas y dispositivo.
-  // Se llama una vez al arrancar el nodo, nunca en la ruta crítica.
+  // Describe el modelo servido: dimension, rango de capas y dispositivo.
   rpc Describe(DescribeRequest) returns (DescribeResponse);
 
   // Salud del proceso de datos (carga, latencia EWMA, peticiones servidas).
-  // Se llama desde el monitor del orquestador, fuera de la ruta crítica.
   rpc Health(HealthRequest) returns (HealthResponse);
 
   // Ejecuta el fragmento NCM que empieza en `layer_start` sobre las activaciones.
-  // Es la única llamada en la ruta crítica de una petición de inferencia.
+  // Es la unica llamada en la ruta critica de una peticion de inferencia.
   rpc Forward(ForwardRequest) returns (ForwardResponse);
+
+  // Perfil de hardware del nodo, base del crecimiento (Pilar B).
+  rpc Profile(ProfileRequest) returns (NodeProfile);
 }
 
 message DescribeRequest {}
 
 message DescribeResponse {
   string node_id = 1;
+  // Identificador del modelo servido. Es la clave del enrutamiento multi-modelo.
   string model = 2;
   uint32 d_model = 3;
   repeated LayerRange layers = 4;
@@ -36,6 +72,11 @@ message DescribeResponse {
   uint32 tokenizer_vocab_size = 6;
   string device = 7;
   uint32 dtype_bytes = 8;
+  // Identificador del experto servido (Composition of Experts). Vacio si el nodo
+  // ejecuta un tramo del modelo base.
+  string expert_id = 9;
+  // Adaptador de telomerasa activo en este fragmento, si lo hay.
+  string adapter_id = 10;
 }
 
 // Rango de capas inclusivo en ambos extremos.
@@ -56,14 +97,13 @@ message HealthResponse {
 
 message ForwardRequest {
   string request_id = 1;
-  // Capa por la que empieza el fragmento a ejecutar. Debe ser el inicio exacto de
-  // un fragmento del plano de datos: un fragmento se ejecuta completo.
+  // Capa por la que empieza el fragmento a ejecutar. Debe ser el inicio exacto de un
+  // fragmento del plano de datos: un fragmento se ejecuta completo.
   uint32 layer_start = 2;
   uint32 token_count = 3;
   uint32 d_model = 4;
   // Activaciones `float32` little-endian en orden de filas: token_count * d_model
-  // elementos, sin cabecera ni padding. Se usa un `bytes` crudo en lugar de un
-  // `repeated float` porque el varint de protobuf triplica el tamaño en la red.
+  // elementos, sin cabecera ni padding.
   bytes activations = 5;
   bool want_trace = 6;
 }
@@ -72,10 +112,103 @@ message ForwardResponse {
   string request_id = 1;
   uint32 token_count = 2;
   uint32 d_model = 3;
-  // Activaciones de salida, mismo formato que la petición.
+  // Activaciones de salida, mismo formato que la peticion.
   bytes activations = 4;
-  // Última capa ejecutada (inclusive). El worker reenvía a partir de layer_end + 1.
+  // Ultima capa ejecutada (inclusive). El worker reenvia a partir de layer_end + 1.
   uint32 layer_end = 5;
   double compute_ms = 6;
   repeated string trace = 7;
+}
+
+// Un tensor del adaptador. `data` es `float32` little-endian en orden de filas,
+// exactamente igual que las activaciones: el mismo codec sirve para ambos flujos.
+message AdapterTensor {
+  // Nombre canonico del tensor, p. ej. `blocks.0.qkv.lora_a`.
+  string name = 1;
+  // Forma del tensor (`[rank, d_model]`, `[d_model, rank]`, ...).
+  repeated uint32 shape = 2;
+  // Contenido `float32` little-endian.
+  bytes data = 3;
+}
+
+// Payload de un adaptador LoRA entrenado localmente.
+//
+// Es la "carga neuronal" del Pilar C: viaja del nodo autonomo al enjambre, se fusiona
+// con los de otros nodos y se devuelve aplicado. `samples` es el peso de la fusion
+// federada: un nodo con mas datos locales influye proporcionalmente mas.
+message AdapterPayload {
+  // Identificador del adaptador dentro del nodo que lo entreno.
+  string adapter_id = 1;
+  // Modelo base sobre el que se entreno (debe coincidir en toda la fusion).
+  string base_model = 2;
+  // Nodo que lo produjo.
+  string node_id = 3;
+  // Numero de muestras locales usadas en el entrenamiento.
+  uint64 samples = 4;
+  // Perdida local reportada por el nodo antes de fusionar.
+  double loss = 5;
+  // Rango del LoRA (dimension interna de A/B).
+  uint32 rank = 6;
+  // Escala `alpha` del LoRA: la contribucion se pondera por `alpha / rank`.
+  double alpha = 7;
+  // Tensores del adaptador.
+  repeated AdapterTensor tensors = 8;
+  // Marca temporal de creacion (ms desde la epoca Unix).
+  int64 created_unix_ms = 9;
+}
+
+message ExtractRequest {
+  // Adaptador a extraer. Vacio = el primero disponible.
+  string adapter_id = 1;
+}
+
+message MergeRequest {
+  // Payloads a fusionar. Debe haber al menos uno.
+  repeated AdapterPayload payloads = 1;
+  // Identificador del adaptador resultante.
+  string adapter_id = 2;
+}
+
+message ApplyRequest {
+  // Adaptador fusionado que se inyecta.
+  AdapterPayload payload = 1;
+  // `model_id` al que aplica, o `*` para todos los modelos del nodo.
+  string scope = 2;
+}
+
+message ApplyResponse {
+  bool applied = 1;
+  string adapter_id = 2;
+  uint32 tensors_touched = 3;
+  uint64 parameter_count = 4;
+}
+
+message StatsRequest {}
+
+// Contadores del subsistema de telomerasa, utiles para el monitor del orquestador.
+message TelomeraseStats {
+  uint32 adapters = 1;
+  uint64 extracted = 2;
+  uint64 merged = 3;
+  uint64 applied = 4;
+  double last_operation_ms = 5;
+}
+
+// Servicio de integracion local -> global.
+//
+// El orquestador actua como cliente: pide `Extract` a cada nodo autonomo, llama a
+// `Merge` una vez y reparte el resultado con `Apply`. Ninguna de estas llamadas esta en
+// la ruta critica de inferencia.
+service Telomerase {
+  // Devuelve el payload del adaptador local. Falla si el nodo no tiene telomerasa.
+  rpc Extract(ExtractRequest) returns (AdapterPayload);
+
+  // Fusiona payloads (promedio ponderado por `samples`) y devuelve el resultado.
+  rpc Merge(MergeRequest) returns (AdapterPayload);
+
+  // Aplica un adaptador fusionado a los fragmentos del nodo.
+  rpc Apply(ApplyRequest) returns (ApplyResponse);
+
+  // Estado del subsistema.
+  rpc Stats(StatsRequest) returns (TelomeraseStats);
 }

@@ -29,6 +29,8 @@ from hecate.dataplane.service import (
 from hecate.mesh.v1 import hecate_pb2_grpc
 from hecate.ncm_tokenizer.tokenizer_wrapper import TokenizerConfig
 from hecate.ncm_transformer.layer_fragment import FragmentConfig
+from hecate.telomerase.adapter import LoraConfig, TelomeraseAdapter
+from hecate.telomerase.service import TelomeraseService
 
 MAX_WORKERS = 8
 """Hilos del pool gRPC. Cada ``Forward`` es CPU-bound y libera el GIL en PyTorch."""
@@ -61,13 +63,17 @@ def build_server(
     listen: str,
     *,
     max_workers: int = MAX_WORKERS,
+    telomerase: TelomeraseService | None = None,
 ) -> tuple[grpc.Server, int]:
     """Crea y arranca un servidor gRPC.
 
     Args:
-        service: Implementación del servicio.
+        service: Implementación del servicio del plano de datos.
         listen: ``host:puerto`` (``:0`` = puerto efímero).
         max_workers: Tamaño del pool de hilos.
+        telomerase: Servicio de telomerasa a registrar en el mismo puerto. Un nodo con
+            IA local expone los dos servicios juntos: no tiene sentido abrir otro
+            puerto para algo que solo se usa cada ``merge_interval``.
 
     Returns:
         ``(servidor, puerto_efectivo)``.
@@ -89,6 +95,10 @@ def build_server(
     hecate_pb2_grpc.add_DataPlaneServicer_to_server(  # type: ignore[no-untyped-call]
         service, server
     )
+    if telomerase is not None:
+        hecate_pb2_grpc.add_TelomeraseServicer_to_server(  # type: ignore[no-untyped-call]
+            telomerase, server
+        )
     port = server.add_insecure_port(listen)
     if port == 0:
         raise DataPlaneError(f"no se pudo reservar {listen}")
@@ -100,9 +110,10 @@ def serve(
     listen: str,
     *,
     max_workers: int = MAX_WORKERS,
+    telomerase: TelomeraseService | None = None,
 ) -> None:
     """Sirve hasta que llegue SIGINT/SIGTERM."""
-    server, port = build_server(service, listen, max_workers=max_workers)
+    server, port = build_server(service, listen, max_workers=max_workers, telomerase=telomerase)
     server.start()
     description = service.describe()
     print(
@@ -128,13 +139,14 @@ def serve_in_background(
     listen: str = "127.0.0.1:0",
     *,
     max_workers: int = MAX_WORKERS,
+    telomerase: TelomeraseService | None = None,
 ) -> tuple[grpc.Server, int]:
     """Arranca el servidor sin bloquear (tests y benchmarks).
 
     Returns:
         ``(servidor, puerto_efectivo)``; el llamante debe invocar ``server.stop(None)``.
     """
-    server, port = build_server(service, listen, max_workers=max_workers)
+    server, port = build_server(service, listen, max_workers=max_workers, telomerase=telomerase)
     server.start()
     return server, port
 
@@ -158,6 +170,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--codebook-size", type=int, default=32)
     parser.add_argument("--num-stages", type=int, default=3)
     parser.add_argument("--max-workers", type=int, default=MAX_WORKERS)
+    parser.add_argument(
+        "--telomerase",
+        action="store_true",
+        help="expone el servicio Telomerase para ceder carga neuronal al enjambre",
+    )
+    parser.add_argument("--adapter-rank", type=int, default=4)
+    parser.add_argument("--vram-gb", type=float, default=0.0)
+    parser.add_argument("--ram-gb", type=float, default=16.0)
+    parser.add_argument("--npu-tops", type=float, default=0.0)
+    parser.add_argument("--latency-ms", type=float, default=1.0)
+    parser.add_argument(
+        "--local-model",
+        action="append",
+        default=[],
+        help="modelo local propio del nodo (repetible)",
+    )
     arguments = parser.parse_args(argv)
 
     try:
@@ -181,11 +209,24 @@ def main(argv: Sequence[str] | None = None) -> int:
             ),
         )
         service = DataPlaneService(fragments, settings)
+        telomerase = None
+        if arguments.telomerase:
+            adapter = TelomeraseAdapter(
+                next(iter(service.fragments.values())),
+                LoraConfig(rank=arguments.adapter_rank),
+                base_model=arguments.model,
+            )
+            telomerase = TelomeraseService(adapter)
     except (ValueError, DataPlaneError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    serve(service, arguments.listen, max_workers=arguments.max_workers)
+    serve(
+        service,
+        arguments.listen,
+        max_workers=arguments.max_workers,
+        telomerase=telomerase,
+    )
     return 0
 
 

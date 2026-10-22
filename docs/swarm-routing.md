@@ -138,7 +138,7 @@ swarm.status();                                  // healthy | degraded | failed 
 ### Transiciones de estado
 
 | Situación | `state` |
-|---|---|
+| --- | --- |
 | Todos los pipelines completos y todas las capas cubiertas por nodos vivos | `healthy` |
 | Quedan nodos vivos pero falta un pipeline o hay capas sin cubrir | `degraded` |
 | Ningún nodo vivo | `failed` |

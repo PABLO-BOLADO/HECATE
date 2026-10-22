@@ -50,6 +50,8 @@ class NodeDescription(TypedDict):
     device: str
     tokenizer_vocab_size: int
     tokenizer_frame_dim: int
+    expert_id: str
+    adapter_id: str
 
 
 class NodeHealth(TypedDict):
@@ -63,6 +65,36 @@ class NodeHealth(TypedDict):
 
 
 @dataclass(frozen=True, slots=True)
+class HardwareProfile:
+    """Perfil de hardware que el nodo anuncia al plano de control.
+
+    Es la entrada de ``plan_swarm`` y de ``growth_decision``: sin estos datos el
+    planificador reparte capas a ciegas y no puede decidir donde crecer.
+
+    Attributes:
+        vram_gb: VRAM utilizable en gigabytes.
+        ram_gb: RAM del sistema en gigabytes.
+        npu_tops: Potencia de la NPU en TOPS (0 si no hay).
+        latency_ms: Latencia base declarada, en milisegundos.
+        has_telomerase: Si el nodo puede ceder carga neuronal.
+        local_models: Modelos que el nodo ejecuta por su cuenta.
+    """
+
+    vram_gb: float = 0.0
+    ram_gb: float = 16.0
+    npu_tops: float = 0.0
+    latency_ms: float = 1.0
+    has_telomerase: bool = False
+    local_models: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if self.vram_gb < 0.0 or self.ram_gb < 0.0 or self.npu_tops < 0.0:
+            raise DataPlaneError("las capacidades de hardware no pueden ser negativas")
+        if self.latency_ms <= 0.0:
+            raise DataPlaneError("latency_ms debe ser positivo")
+
+
+@dataclass(frozen=True, slots=True)
 class PlaneSettings:
     """Ajustes del plano de datos.
 
@@ -71,12 +103,18 @@ class PlaneSettings:
         model: Nombre del modelo servido.
         device: Dispositivo de PyTorch (``cpu``, ``cuda:0``...).
         tokenizer: Configuración del tokenizador asociado al modelo.
+        hardware: Perfil de hardware anunciado por ``Profile``.
+        expert_id: Experto servido (CoE). Vacío si el nodo ejecuta el modelo base.
+        adapter_id: Adaptador de telomerasa activo, si lo hay.
     """
 
     node_id: str = "dataplane"
     model: str = "ncm-default"
     device: str = "cpu"
     tokenizer: TokenizerConfig = field(default_factory=TokenizerConfig)
+    hardware: HardwareProfile = field(default_factory=HardwareProfile)
+    expert_id: str = ""
+    adapter_id: str = ""
 
 
 def decode_activations(payload: bytes, rows: int, cols: int) -> torch.Tensor:
@@ -206,7 +244,22 @@ class DataPlaneService(hecate_pb2_grpc.DataPlaneServicer):
             "device": self.settings.device,
             "tokenizer_vocab_size": self.tokenizer.vocab_size,
             "tokenizer_frame_dim": self.tokenizer.frame_dim,
+            "expert_id": self.settings.expert_id,
+            "adapter_id": self.settings.adapter_id,
         }
+
+    def profile(self) -> hecate_pb2.NodeProfile:
+        """Perfil de hardware del nodo (equivalente a la RPC ``Profile``)."""
+        hardware = self.settings.hardware
+        return hecate_pb2.NodeProfile(
+            node_id=self.settings.node_id,
+            vram_gb=hardware.vram_gb,
+            ram_gb=hardware.ram_gb,
+            npu_tops=hardware.npu_tops,
+            latency_ms=hardware.latency_ms,
+            has_telomerase=hardware.has_telomerase,
+            local_models=list(hardware.local_models),
+        )
 
     def health(self) -> NodeHealth:
         """Estado del proceso (equivalente a la RPC ``Health``)."""
@@ -239,7 +292,20 @@ class DataPlaneService(hecate_pb2_grpc.DataPlaneServicer):
             tokenizer_vocab_size=description["tokenizer_vocab_size"],
             device=description["device"],
             dtype_bytes=ELEMENT_BYTES,
+            expert_id=description["expert_id"],
+            adapter_id=description["adapter_id"],
         )
+
+    def Profile(
+        self, request: hecate_pb2.ProfileRequest, context: grpc.ServicerContext
+    ) -> hecate_pb2.NodeProfile:
+        """Devuelve el perfil de hardware del nodo.
+
+        Lo consulta el orquestador al descubrir un nodo, antes de decidir el plan o el
+        crecimiento. Queda fuera de la ruta crítica.
+        """
+        del request, context
+        return self.profile()
 
     def Health(
         self, request: hecate_pb2.HealthRequest, context: grpc.ServicerContext
