@@ -16,6 +16,7 @@ workspace = true
 [dependencies]
 
 [dev-dependencies]
+proptest.workspace = true
 mesh_orchestrator.workspace = true
 mesh_profiler.workspace = true
 mesh_proto.workspace = true
