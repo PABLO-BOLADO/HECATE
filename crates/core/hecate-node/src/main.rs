@@ -205,6 +205,10 @@ OPCIONES DE `bench`:
   --requests <n>          Peticiones por configuración (por defecto 200)
   --concurrency <n[,m]>   Niveles de concurrencia a medir (por defecto 1,8,32)
   --mock                  Usa el plano de datos simulado en Rust (aisla el control)
+  --compute-latency-ms <n>
+                          Latencia inyectada por fragmento en el mock (por defecto 0).
+                          Sin ella el mock responde en microsegundos y el benchmark mide
+                          TCP, no el camino caliente.
   --data-plane <url>      Endpoint gRPC real (si no se usa --mock)
   --json                  Emite el resultado como JSON
 ",
@@ -1150,6 +1154,17 @@ async fn bench(args: &[String]) -> CliResult {
     if !use_mock && real_endpoint.is_none() {
         return Err("indica --mock o --data-plane <url>".into());
     }
+    // Latencia de cómputo por fragmento. Sin ella el mock responde en microsegundos y el
+    // benchmark mide TCP, no el camino caliente: con 0 ms ninguna optimización de cerrojos
+    // puede notarse porque el cerrojo nunca se solapa entre peticiones.
+    let compute_ms: f64 = value(args, "--compute-latency-ms")
+        .unwrap_or("0")
+        .parse()
+        .map_err(|_| "--compute-latency-ms inválido")?;
+    if !compute_ms.is_finite() || compute_ms < 0.0 {
+        return Err("--compute-latency-ms debe ser un número no negativo".into());
+    }
+    let compute_latency = Duration::from_secs_f64(compute_ms / 1000.0);
 
     let capacities = bench_nodes(node_count);
     let probe_plan = assign_layers(&capacities, total_layers, AssignOptions::default())?;
@@ -1160,7 +1175,7 @@ async fn bench(args: &[String]) -> CliResult {
     if use_mock {
         for node in &capacities {
             let ranges = probe_plan.ranges_of(&node.node_id).to_vec();
-            let endpoint = spawn_mock(&node.node_id, &ranges).await?;
+            let endpoint = spawn_mock(&node.node_id, &ranges, compute_latency).await?;
             endpoints.insert(node.node_id.clone(), endpoint.clone());
             mocks.push(endpoint);
         }
@@ -1315,6 +1330,7 @@ fn bench_nodes(count: usize) -> Vec<NodeCapacity> {
 async fn spawn_mock(
     node_id: &str,
     layers: &[LayerRange],
+    compute_latency: Duration,
 ) -> Result<String, Box<dyn std::error::Error>> {
     use mesh_proto::DataPlaneServer;
     use mesh_worker_net::MockDataPlane;
@@ -1331,7 +1347,8 @@ async fn spawn_mock(
                 last: range.last,
             })
             .collect(),
-    );
+    )
+    .with_compute_latency(compute_latency);
     let address: SocketAddr = format!("127.0.0.1:{port}").parse()?;
     tokio::spawn(async move {
         let _ = Server::builder()

@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use mesh_proto::{
     DataPlane, DescribeRequest, DescribeResponse, ForwardRequest, ForwardResponse, HealthRequest,
@@ -29,6 +29,13 @@ pub struct MockDataPlane {
     failed: AtomicU64,
     last_latency_us: AtomicU64,
     concurrency: Arc<Mutex<u32>>,
+    /// Latencia de cómputo artificial por fragmento.
+    ///
+    /// Un mock instantáneo no permite medir contensión de cerrojos: el tiempo de una
+    /// petición se va en TCP y en el framing, así que cualquier punto de serialización del
+    /// camino caliente queda invisible. Inyectando un cómputo realista (milisegundos, no
+    /// nanosegundos) el cerrojo se solapa entre peticiones y su coste se vuelve medible.
+    compute_latency: Duration,
 }
 
 impl MockDataPlane {
@@ -47,7 +54,24 @@ impl MockDataPlane {
             failed: AtomicU64::new(0),
             last_latency_us: AtomicU64::new(0),
             concurrency: Arc::new(Mutex::new(0)),
+            compute_latency: Duration::ZERO,
         }
+    }
+
+    /// Inyecta una latencia de cómputo por fragmento.
+    ///
+    /// Sirve para medir el camino caliente con una carga realista: sin ella el mock
+    /// responde en microsegundos y ninguna optimización de cerrojos puede notarse.
+    #[must_use]
+    pub const fn with_compute_latency(mut self, latency: Duration) -> Self {
+        self.compute_latency = latency;
+        self
+    }
+
+    /// Latencia de cómputo configurada.
+    #[must_use]
+    pub const fn compute_latency(&self) -> Duration {
+        self.compute_latency
     }
 
     /// Capas servidas.
@@ -132,6 +156,12 @@ impl DataPlane for MockDataPlane {
             *in_flight += 1;
         }
         let request = request.into_inner();
+        // El cómputo simulado va aquí, dentro del fragmento y fuera de cualquier cerrojo:
+        // es lo que hace un plano de datos real, y es lo que permite que la contención del
+        // camino caliente se manifieste.
+        if !self.compute_latency.is_zero() {
+            tokio::time::sleep(self.compute_latency).await;
+        }
         let result = self.run_fragment(&request);
         {
             let mut in_flight = self.concurrency.lock().await;
@@ -199,7 +229,7 @@ impl MockDataPlane {
             d_model: request.d_model,
             activations: bytes,
             layer_end: range.last,
-            compute_ms: 0.0,
+            compute_ms: self.compute_latency.as_secs_f64() * 1000.0,
             trace,
         })
     }

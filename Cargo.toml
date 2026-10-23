@@ -13,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -43,6 +43,9 @@ serde_json = "1.0.154"
 thiserror = "2.0.21"
 tokio = "1.54.0"
 tracing = "0.1.44"
+# Pruebas basadas en propiedades: en vez de casos escritos a mano, invariantes que deben
+# cumplirse para cualquier entrada. Se usa en scheduler, router y worker-net.
+proptest = "1.12.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -51,15 +54,45 @@ missing_docs = "deny"
 [workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
+
+# Cada `allow` de los siguientes lleva su razón. La regla del proyecto es que no se permite
+# un `#[allow]` sin justificar: un lint desactivado sin explicación es deuda que nadie sabe
+# que existe. `just pedantic` comprueba que la lista es exactamente ésta y que, fuera de
+# ella, `clippy::pedantic` no tiene nada que decir.
+
+# Nombres como `mesh_scheduler::scheduler` o `WorkerConfig::worker` son redundantes en
+# teoría, pero aquí el nombre del tipo es el nombre del dominio y el prefijo del crate lo
+# aclara en el sitio de uso. Renombrarlos empeoraría la lectura.
 module_name_repetitions = "allow"
+
+# El contrato de errores se documenta en el enum (`thiserror`) y en el módulo, no repitiendo
+# "# Errors" en cada función que devuelve un `Result`, que en este código es casi todas.
 missing_errors_doc = "allow"
+
+# Igual con los pánicos: el crate tiene `unsafe_code = forbid` y ningún `panic!` en código de
+# producción (sólo en tests, con allow local). Documentar pánicos que no existen sería ruido.
 missing_panics_doc = "allow"
+
+# `#[must_use]` se pone a mano donde importa (constructores y conversiones). Exigirlo en todo
+# accesorio puro llenaría el código de anotaciones sin valor.
 must_use_candidate = "allow"
+
+# Los `as` entre enteros y coma flotante son inevitables al convertir contadores a
+# porcentajes y microsegundos a milisegundos. Cada sitio relevante ya lleva su `#[allow]`
+# local; esta entrada cubre el resto.
 cast_precision_loss = "allow"
 cast_possible_truncation = "allow"
 cast_sign_loss = "allow"
+
+# `doc_markdown` exige backticks en todo identificador dentro de la documentación. Se aplica
+# a mano en los documentos densos; automatizarlo en todos los comentarios no aporta.
 doc_markdown = "allow"
+
+# Las funciones de reparto, serialización y los tests de integración superan las 100 líneas
+# de forma natural. Partirlas por obligación produciría fragmentos sin significado propio.
 too_many_lines = "allow"
+
+# En los tests es idiomaticísimo declarar la constante o el helper justo antes de usarlo.
 items_after_statements = "allow"
 
 [profile.release]
