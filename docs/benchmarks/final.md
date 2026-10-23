@@ -1,0 +1,69 @@
+# Benchmarks consolidados · 1.1.0
+
+Tabla única de todo lo que el proyecto ha **medido**, con el documento donde está el detalle. El
+orden es el de las fases, no el de la importancia.
+
+## Regla de esta tabla
+
+Un número entra aquí sólo si:
+
+1. sale de ejecutar el código de este repositorio en esta máquina, y
+2. el comando que lo produce está escrito en el documento de su fase.
+
+Lo que es **predicción** está en su propia sección, separado. Lo que **no se ha podido medir**
+tiene su tercera sección con el motivo. Mezclar las tres sería el fallo que este proyecto lleva
+ocho fases evitando.
+
+## Medido
+
+| Fase | Magnitud | Valor | Dónde |
+| --- | --- | --- | --- |
+| 0 | Sitios con la versión alineada | **8 de 8** | `verify.sh` paso 18 |
+| Residual | Cadena métrica→guardián→compuerta→socket | probada | `supervisor.rs`, `service_gate.rs` |
+| 1 | Tiempo de planificación (Halda) | 0,6–0,9 µs | `benchmarks/halda.md` |
+| 2 | Aceptación especulativa | 0,646–0,991 | `benchmarks/backend-federation.md` |
+| 2 | Desviación frente a `Σ min(p,q)` | **0,009** | ídem |
+| 2 | Mediana con federación frente a sólo `llama.cpp` | menor o igual | `backend_federation.rs` |
+| 3 | Compresión de KV (Rust, int8/bloque) | **3,56×** | `benchmarks/moe-sharding.md` |
+| 3 | Afinidad de sesión: sesiones movidas al quitar un nodo | sólo las suyas | `session_hash.rs` |
+| 4 | Entrenamiento LoRA: mejora de validación | **17,7 %** en 12 épocas | `benchmarks/telomerase.md` |
+| 4 | Fusión de tareas compatibles | **0,0 %** degradación, **44,5 %** mejora | ídem |
+| 4 | Fusión de tareas opuestas | **−87,6 %** (rechazada) | ídem |
+| 5 | Crecimiento en profundidad: olvido | **0,0 %** | `benchmarks/growth.md` |
+| 5 | Crecimiento en profundidad: ganancia | **95,7 %** con 144 parámetros | ídem |
+| 5 | Composición frente al mejor especialista | 1,054 frente a 1,110 | ídem |
+| 6 | Compresión de KV (Python, bits por bloque) | **3,556×** y **4,741×** | `benchmarks/transport.md` |
+| 6 | Error relativo de esa compresión | 0,0011 y 0,0021 | ídem |
+| Todo | Suite de verificación | **518 tests Rust + 185 Python** | `just check` |
+
+## Predicho (no medido)
+
+| Magnitud | Valor | Por qué es predicción |
+| --- | --- | --- |
+| TPOT con Halda frente a uniforme | 1,00× / 6,97× / 9,77× | sale del modelo de coste, no de dos máquinas |
+| Ganancia de la decodificación especulativa | `tokens_per_pass` | depende del cociente entre pasada del borrador y del objetivo, no medido |
+| Coste por token de `vLLM` / `MLC` | declarado | motores no instalados |
+
+## No medido
+
+| Pendiente | Motivo |
+| --- | --- |
+| Garantía de latencia ≤ 2× | sigue en **2,31×**; exige dos máquinas reales |
+| Perfiles de Geekom, T14 y ThinkPad antiguo | sin acceso de red |
+| Laboratorio Docker | sin Docker (recomprobado el 2026-10-23) |
+| OLMoE en dos contenedores | sin Docker y sin pesos |
+| p50/p95 de QUIC | sin pila QUIC en el proyecto |
+| Motores `vLLM`, `llama.cpp`, `MLC` reales | no instalados: se verifica el contrato HTTP |
+| `TensorRT-LLM` frente a `vLLM` | no instalado y sin acceso al Geekom |
+| Calidad de generación con KV cuantizada | sin modelo de lenguaje cargado |
+| Free-threading de Python | intérprete 3.14 estándar, no `3.14t` |
+
+## Cómo se comprueba
+
+```bash
+just check    # fmt, clippy, allows, ruff, mypy, tests, enlaces, laboratorio Docker estático
+just audit    # versiones en 8 sitios, cifras, llms.txt, verify.sh completo
+```
+
+Los dos salen en verde en esta release. El segundo incluye `verify.sh`, el mismo que ejecuta el
+hook `pre-push`.

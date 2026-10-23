@@ -7,6 +7,33 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [1.1.0] - 2026-10-23
+
+Cierre y auditoría final. No hay código nuevo: hay un balance que se puede comprobar.
+
+### Añadido
+
+- **`docs/benchmarks/final.md`**: tabla única con todo lo **medido** (17 filas), todo lo
+  **predicho** (3) y todo lo **no medido** (9), cada uno con su motivo. La separación es el
+  documento: mezclar las tres cosas es cómo se publican cifras que nadie puede reproducir.
+- **`docs/hosting.md`**: estado del flag actualizado a esta release, con la razón de que la
+  apelación la abra el titular y no el agente.
+
+### Verificado
+
+- `scripts/audit-residual.sh`, 10 detecciones: **ninguna con hallazgo**. 0 marcadores de deuda en
+  código, 0 `unwrap()` en caminos calientes, 0 `#[allow]` sin justificar, 0 URLs a Codeberg, 0
+  versiones desalineadas, 0 clases CSS huérfanas, 0 enlaces rotos, 0 documentos sin indexar y **0
+  ADRs ausentes**: los ocho (0001–0008) existen.
+- `just check` y `just audit` en verde.
+
+### Lo que este cierre no hace
+
+- **No reescribe las fases.** Los criterios incumplidos siguen incumplidos y con su motivo escrito:
+  la garantía de latencia en `2,31×`, los tres perfiles sin medir, QUIC sin pila y `TensorRT-LLM`
+  sin evaluar.
+- **No apela el flag de GitHub.** Lo abre el titular de la cuenta.
+
 ## [1.0.0] - 2026-10-23
 
 Primera release estable. El balance completo está en

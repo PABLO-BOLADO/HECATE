@@ -58,6 +58,21 @@ una cuenta real y se documentará aquí antes de tocar los enlaces.
 | 7. Comprobación **sin credenciales** de que la URL nueva resuelve | **devuelve `404`**, que es el comportamiento esperado mientras la cuenta esté marcada |
 | 8. Apelación del flag en GitHub Support | **pendiente, lo abre el titular de la cuenta** |
 
+### Estado del flag en `1.1.0` (2026-10-23)
+
+**Sigue marcada.** No se ha apelado desde el agente y no se debe hacer: la apelación la abre el
+titular de la cuenta, con su identidad, desde
+[GitHub Support](https://support.github.com/contact). Un agente que enviara esa solicitud estaría
+hablando en nombre de una persona ante el sistema antispam de GitHub.
+
+Consecuencia práctica, sin cambios: el desarrollo funciona entero con sesión iniciada; lo que no
+funciona es la audiencia sin sesión. Por eso `docs/release-1.0.0.md` y `docs/benchmarks/final.md`
+existen como documentos del repositorio y no sólo como páginas web: si nadie anónimo puede ver el
+sitio, los números tienen que poder leerse en el árbol.
+
+Los ocho enlaces canónicos siguen apuntando a `github.com/PABLO-BOLADO/HECATE`. No se ha cambiado
+ninguno a la organización antigua.
+
 ### Por qué el `404` anónimo no bloquea el trabajo
 
 Mover el repositorio a la organización **no** ha cambiado la visibilidad anónima. Comprobado
