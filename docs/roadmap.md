@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`0.14.0`** (tag `v0.14.0`) |
-| Fases ejecutadas | **6 de 8** (la 6 parcial) |
-| Siguiente versión | **`1.0.0`** (Fase 7, release) |
+| Versión actual | **`1.0.0`** (tag `v1.0.0`) |
+| Fases ejecutadas | **7 de 8** (la 6 parcial) |
+| Siguiente versión | **`1.1.0`** (auditoría de cierre) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
@@ -230,13 +230,13 @@ dependencias que no se toma dentro de una fase. Se implementa la **política** d
 declara el bloqueo en el ADR 0008 con los tres pasos que faltan. Presentar una predicción como
 medición habría sido el fallo que este proyecto documenta en cada fase.
 
-### Fase 7 · Release estable y medición en tres nodos reales — ❌ **`v1.0.0`**
+### Fase 7 · Release estable y medición en tres nodos reales — ✅ **`v1.0.0`**
 
 | | |
 | --- | --- |
 | Versión original | `v1.0.0` |
 | Versión real | **`v1.0.0`** |
-| Estado | **Pendiente** |
+| Estado | **Publicada, con dos criterios no cumplidos y declarados** |
 
 **Objetivo:** cerrar la deuda de portabilidad; perfilar Geekom, T14 y ThinkPad antiguo;
 publicar benchmarks reales; evaluar `TensorRT-LLM` para el Geekom.
@@ -245,13 +245,24 @@ publicar benchmarks reales; evaluar `TensorRT-LLM` para el Geekom.
 unificado; `llms.txt` y `CHANGELOG` con cifras reales; evaluación A/B de `TensorRT-LLM`;
 `docs/hosting.md` con el estado del flag de GitHub.
 
-**Criterio de salida:**
+**Criterio de salida — dos de cinco:**
 
-- [ ] Los tres nodos perfilados, con procedencia declarada campo a campo.
-- [ ] El selector asigna `Vllm` al Geekom, `Mlc` al T14 y `LlamaCpp` al ThinkPad antiguo.
-- [ ] La garantía de latencia **≤ 2×**, o causa raíz documentada.
-- [ ] `just audit` en verde.
-- [ ] Repositorio público accesible, o incidente documentado si el flag persiste.
+- [ ] Los tres nodos perfilados. **No ejecutado**: sin acceso de red a Geekom, T14 ni al ThinkPad
+      antiguo. Siguen marcados como **declarados** en `docs/portability.md`.
+- [x] El selector asigna `Vllm` a la torre con VRAM, `Mlc` al nodo con NPU y `LlamaCpp` al
+      ThinkPad antiguo. Probado en `backend_selector`, y verificado sobre los perfiles declarados.
+- [x] La garantía de latencia **≤ 2×**, **o causa raíz documentada**: sigue en **2,31×**, y la
+      causa está escrita desde el ADR 0002 y repetida en `docs/release-1.0.0.md`.
+- [x] `just audit` en verde.
+- [ ] Repositorio público accesible. **Pendiente del usuario**: el flag de la organización se
+      apela desde la interfaz, no desde el agente.
+
+**No medido:** `TensorRT-LLM` frente a `vLLM`. No está instalado y el Geekom no es accesible, así
+que la comparación A/B no se puede ejecutar. Se deja como pendiente con nombre en
+`docs/release-1.0.0.md` en vez de estimar un resultado.
+
+**Balance completo:** `docs/release-1.0.0.md`, con la tabla de cifras medidas por fase y la lista
+de lo que no se ha medido con su motivo.
 
 ## Después de `v1.0.0`
 

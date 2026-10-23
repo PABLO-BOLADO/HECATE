@@ -7,6 +7,40 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [1.0.0] - 2026-10-23
+
+Primera release estable. El balance completo está en
+[`docs/release-1.0.0.md`](docs/release-1.0.0.md); aquí va lo que cambia y lo que no.
+
+### Añadido
+
+- **`docs/release-1.0.0.md`**: tabla de cifras medidas por fase, el estado del selector por
+  perfil, y la lista de lo que **no** se ha medido con el motivo de cada cosa.
+
+### Lo que la release incluye
+
+Ocho fases entregadas entre `v0.8.1` y `v0.14.0`: fuente única de métricas, guardián del host
+cableado al bucle de servicio, reparto de capas por tiempo, un motor de inferencia por nodo,
+tronco replicado con afinidad de sesión, fusión de adaptadores medida por tarea, crecimiento en
+profundidad sin olvido y compresión de caché KV.
+
+### Las dos cifras que no se cumplen
+
+- **La garantía de latencia sigue en `2,31×`** frente al objetivo de `2×`. La causa raíz está
+  documentada desde el ADR 0002: el guardián cede el nodo, pero el reparto de capas —que es lo que
+  la latencia mide— cambia en la fase 1, y su mejora es **predicha**, no medida sobre dos máquinas.
+- **Los tres perfiles de nodo siguen declarados**, no medidos: sin acceso de red a Geekom, T14 ni
+  al ThinkPad antiguo.
+
+### No medido
+
+- Perfiles reales de los tres nodos; laboratorio Docker; OLMoE en contenedores; p50/p95 de QUIC;
+  `vLLM`/`llama.cpp`/`MLC` reales; `TensorRT-LLM` frente a `vLLM`; calidad de generación con KV
+  cuantizada; free-threading de Python (el intérprete es 3.14 estándar).
+
+Cada fila tiene su motivo escrito en el documento de su fase. Ninguna se ha sustituido por una
+estimación.
+
 ## [0.14.0] - 2026-10-23
 
 Fase 6 del roadmap, **incompleta a propósito**: la compresión está y QUIC está bloqueado.
