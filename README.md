@@ -11,7 +11,7 @@ hardware y las IAs locales cediendo su conocimiento sin ceder sus datos.**
 Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, contrato en
 **Protobuf**.
 
-**404 tests de Rust y 128 de Python en verde**, sin CI en la nube: la verificación es local
+**414 tests de Rust y 139 de Python en verde**, sin CI en la nube: la verificación es local
 (`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **0.6.0**, licencia MIT.
 
 ### Cifras medidas (un equipo, binario de release)
@@ -313,7 +313,7 @@ HECATE/
 ├── CONTRIBUTING.md               # ramas, commits y flujo de PR
 ├── proto/hecate.proto            # contrato único (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 15 pasos: Rust + Python + SCM + docs
+│   ├── verify.sh                 # 17 pasos: Rust + Python + SCM + docs
 │   ├── check_versions.py         # versión única (Cargo.toml como fuente)
 │   ├── check-scaffolding.sh      # ficheros de política y recetas del justfile
 │   ├── check-llms-txt.sh         # valida llms.txt y ai.txt
@@ -526,18 +526,20 @@ just audit     # además: versión, andamiaje, llms.txt y verify.sh
 | 1 | `ruff check` | Sin imports muertos ni patrones sospechosos en Python. |
 | 2 | `ruff format --check` | Formato estable. |
 | 3 | `mypy` (estricto) | Contratos de tipos reales en `python/hecate`. |
-| 4 | `pytest --cov` | **128 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
+| 4 | `pytest --cov` | **139 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
 | 5 | `gen-proto.sh --check` | Los stubs de Python no derivan del `.proto`. |
 | 6 | `emit_quant_fixture.py --check` | El fixture de paridad sigue describiendo lo que hace el cuantizador. |
 | 7 | `cargo fmt --all --check` | Formato de Rust. |
 | 8 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
-| 9 | `cargo test --workspace` | **404 tests** de unidad, integración y *doctests*. |
-| 10 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
-| 11 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
-| 12 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |
-| 13 | `check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. |
-| 14 | `check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos y con enlaces que resuelven. |
-| 15 | comprobación de docs | `README.md` y `docs/*.md` existen y no son esqueletos. |
+| 9 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. |
+| 10 | `cargo test --workspace` | **414 tests** de unidad, integración y *doctests*. |
+| 11 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
+| 12 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
+| 13 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |
+| 14 | `check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. |
+| 15 | `check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos. |
+| 16 | `check_hosting_links.py --offline` | Los enlaces internos resuelven (sin red). |
+| 17 | comprobación de docs | `README.md` y `docs/*.md` existen y no son esqueletos. |
 
 Variables: `COVERAGE_MIN`, `SKIP_RUST=1`, `PYTHON=...`, `CARGO=...`. El hook `pre-push`
 invoca `verify.sh` y aborta el `git push` si algo falla. Guía completa en
@@ -607,3 +609,7 @@ fuente de artefactos.
 ## 12. Licencia
 
 MIT — ver [`LICENSE`](LICENSE). Copyright (c) 2026 PABLO-BOLADO / HECATE contributors.
+
+
+
+
