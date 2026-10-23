@@ -32,8 +32,8 @@ default: check
 
 # --- verificación -----------------------------------------------------------
 
-# Verificación completa de código: lint + test.
-check: lint test
+# Verificación completa de código: lint + test + enlaces internos.
+check: lint test links-offline
 
 # Lint de los dos planos. Falla ante cualquier aviso.
 lint:
@@ -43,6 +43,22 @@ lint:
     {{py}} -m ruff format --check .
     {{py}} -m mypy
     @echo "OK: lint"
+
+# `clippy::pedantic` con la lista de excepciones justificadas de Cargo.toml aplicada.
+# Fuera de esa lista no puede quedar ni un aviso; si aparece, o se corrige o se documenta
+# en Cargo.toml con su razón.
+pedantic:
+    cargo clippy --workspace --all-targets -- -D warnings -W clippy::pedantic -A clippy::module_name_repetitions -A clippy::missing_errors_doc -A clippy::missing_panics_doc -A clippy::must_use_candidate -A clippy::cast_precision_loss -A clippy::cast_possible_truncation -A clippy::cast_sign_loss -A clippy::doc_markdown -A clippy::too_many_lines -A clippy::items_after_statements
+    @echo "OK: pedantic sin avisos no justificados"
+
+# Fuzz dirigido contra el framing y el bucle de conexión (60 s por defecto).
+# No va en `check` porque tarda; se lanza a mano antes de una release.
+fuzz seconds="60":
+    HECATE_FUZZ_SECONDS={{seconds}} cargo test -p mesh-worker-net --test fuzz_robustness -- --nocapture
+
+# Comprueba que los enlaces internos resuelven. No sale a Internet, así que sirve en `check`.
+links-offline:
+    {{py}} scripts/check_hosting_links.py --offline
 
 # Tests de los dos planos.
 test:
@@ -56,7 +72,6 @@ audit:
     & "{{bash_bin}}" scripts/check-scaffolding.sh
     & "{{bash_bin}}" scripts/check-llms-txt.sh
     & "{{bash_bin}}" scripts/verify.sh
-
 # Verificación íntegra con scripts/verify.sh (el mismo que el hook pre-push).
 verify:
     & "{{bash_bin}}" scripts/verify.sh

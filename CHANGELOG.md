@@ -9,6 +9,70 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-10-22
+
+Fase de endurecimiento y medición. **No se añade ninguna capacidad de IA.** Se cierran deudas
+de la fase 6, se verifica con propiedades invariantes y se documenta lo que no se pudo medir.
+
+### Corregido
+
+- **Un nodo sin GPU dedicada sólo podía ejecutar ternario.** its trataba min_vram_gb como
+  requisito de VRAM, así que un portátil con gpu_vram_gb = 0.0 rechazaba int8, int4 y fp16
+  aunque tuviera 48 GB de RAM libre. Ahora, sin acelerador, el mínimo se compara contra la RAM.
+- **La huella declarada ignoraba las escalas de grupo.** esident_gb cuenta sólo los códigos;
+  cada grupo de 32 pesos lleva además una escala f32. La variante int4 declaraba 1,75 GB y
+  ocupa 2,19 GB (**+25 %**); la ternaria declaraba 0,30 GB y ocupa 0,45 GB (**+50 %**). Como
+  its decidía con esa cifra, un nodo con 2,3 GB de VRAM aceptaba int4 y se quedaba sin
+  memoria al cargarla. its usa ahora storage_gb; esident_gb se conserva como densidad
+  de información para comparar variantes.
+- Cinco hallazgos de uff --select ALL corregidos en el código (no suprimidos): 	ry/except
+  dentro de un bucle, docstring no imperativo, import local, anotación numérica redundante y
+  aserción compuesta.
+
+### Añadido
+
+- ench --compute-latency-ms N: latencia de cómputo inyectada en el plano de datos simulado.
+  Sin ella el mock responde en microsegundos y el benchmark mide TCP, no el camino caliente.
+- Pruebas basadas en propiedades: proptest (8 propiedades de scheduler y router) y
+  hypothesis (9 propiedades de cuantización). Encontraron los dos defectos de huella
+  descritos arriba y dos invariantes mal planteadas en los propios tests.
+- Fuzz determinista de 60 s sobre framing y bucle de conexión (just fuzz): 2,3 millones de
+  casos de bytes basura y 10 500 conexiones sin pánico ni bloqueo.
+- just pedantic: clippy::pedantic con la lista de excepciones justificada una a una en
+  Cargo.toml. Fuera de esa lista no queda ni un aviso.
+- just check incluye ahora check_hosting_links.py --offline (enlaces internos, sin red).
+- docs/portability.md, scripts/simulate_portability.py, scripts/compare_footprint.py.
+- docs/benchmarks/methodology.md reescrito: qué se mide, con qué, cuántas veces y **qué no**.
+
+### Medido
+
+Con el binario de release, en el equipo de docs/benchmarks/hardware-real.md.
+
+- **A/B de las optimizaciones de la fase 6, con 5 ms de cómputo inyectado y mediciones
+  intercaladas** (5 pares A/B a concurrencia 32): sin optimizar **613,8 rps**, optimizado
+  **614,2 rps**. Diferencia **+0,07 %**, dentro del ruido. Conclusión: el cerrojo no está
+  contendido; las optimizaciones se mantienen por corrección estructural, no por rendimiento.
+- Lección metodológica: la comparación secuencial de la fase 6 («681 → 627 rps») medía deriva
+  térmica del equipo, no el cambio. Intercalar A/B eliminó la diferencia.
+- Pipeline con 5 ms por fragmento: p50 ≈ 49,9 ms, ~615 rps a concurrencia 32, 0 errores.
+- Fuzz: 2,3 M casos de framing, 10 500 conexiones basura, el worker sigue sirviendo.
+
+### No medido (y por qué)
+
+- **Los tres nodos del plan siguen sin perfilar**: no hay acceso de red a Geekom, T14 ni el
+  ThinkPad antiguo. Sus perfiles son **declarados**, no medidos, y así están marcados en
+  docs/portability.md y en llms.txt.
+- La garantía del 30 % de CPU/RAM sólo está verificada en este equipo.
+- La garantía de latencia bajo carga **sigue sin cumplirse** (2,31× frente a 2×); no se ha
+  retocado el umbral para que pasara.
+
+### Defectos conocidos abiertos
+
+- **El selector no penaliza la falta de acelerador.** cceleration_ratio vale 1,0 sin GPU y
+  el dispositivo de referencia del catálogo sí tiene acelerador, así que un nodo de 64 GB sin
+  GPU recibe la misma variante (p16) que uno con dos RTX 3080. Cambia las decisiones de
+  todas las máquinas: merece un ADR, no un parche al final de esta fase.
+
 ### Cambiado
 
 - **El repositorio canónico pasa a la organización `PABLO-BOLADO`.** La cuenta personal
@@ -154,3 +218,5 @@ Auditoría de fiabilidad. Sólo correcciones; ninguna función nueva.
 
 - Arquitectura híbrida Rust + Tokio / Python + PyTorch sobre gRPC.
 - Estructura inicial del repositorio con verificación local.
+
+

@@ -65,6 +65,8 @@ REQUIRED_DOCS=(
   "docs/scm.md"
   "docs/hosting.md"
   "docs/performance/hot-paths.md"
+  "docs/portability.md"
+  "docs/benchmarks/methodology.md"
   "CONTRIBUTING.md"
   "CHANGELOG.md"
   "llms.txt"
@@ -77,8 +79,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=15
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=10
+STEP_TOTAL=17
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=12
 STEP=0
 
 section() {
@@ -219,21 +221,37 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "clippy limpio"
 fi
 
-# -------------------------------------------------------------- 9. cargo test
+# --------------------------------------------------------- 9. clippy pedantic
+# `pedantic` completo con la lista de excepciones de `Cargo.toml` aplicada. Fuera de esa
+# lista no puede quedar ni un aviso: si aparece uno, o se corrige o se documenta con su
+# razón en `[workspace.lints.clippy]`.
+if [[ "$SKIP_RUST" != "1" ]]; then
+  section "cargo clippy::pedantic · sin avisos no justificados"
+  "$CARGO_BIN" clippy --workspace --all-targets --locked -- \
+    -D warnings -W clippy::pedantic \
+    -A clippy::module_name_repetitions -A clippy::missing_errors_doc \
+    -A clippy::missing_panics_doc -A clippy::must_use_candidate \
+    -A clippy::cast_precision_loss -A clippy::cast_possible_truncation \
+    -A clippy::cast_sign_loss -A clippy::doc_markdown \
+    -A clippy::too_many_lines -A clippy::items_after_statements
+  pass "pedantic limpio fuera de la lista justificada"
+fi
+
+# ------------------------------------------------------------- 10. cargo test
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo test · suite del plano de control (Rust + Tokio)"
   "$CARGO_BIN" test --workspace --locked
   pass "tests de Rust en verde"
 fi
 
-# -------------------------------------------------------- 10. build de release
+# ------------------------------------------------------- 11. build de release
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo build --release · binario hecate-node"
   "$CARGO_BIN" build --release --locked -p hecate_node
   pass "binario de release compilado y enlazado"
 fi
 
-# ------------------------------------------- 11. los benchmarks exigen release
+# ------------------------------------------ 12. los benchmarks exigen release
 # Medir con el binario de debug da ~70x menos GFLOPS y clasifica mal el tier del nodo, que
 # es lo que decide la variante de modelo. El binario se niega; aquí se comprueba que se
 # niega de verdad, ejecutándolo (un test que no puede fallar no es un test).
@@ -256,22 +274,29 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "debug rechazado, release aceptado"
 fi
 
-# ------------------------------------------------ 12. versión alineada (fuente única)
+# ----------------------------------------------- 13. versión alineada (fuente única)
 section "versión · Cargo.toml como fuente única"
 "$PY" scripts/check_versions.py
 pass "versión alineada entre Rust, Python, CHANGELOG y CITATION"
 
-# ------------------------------------------------------------- 13. andamiaje
+# ------------------------------------------------------------ 14. andamiaje
 section "andamiaje · política, visibilidad y recetas"
 bash scripts/check-scaffolding.sh
 pass "andamiaje completo"
 
-# --------------------------------------------------- 14. visibilidad para LLMs
+# -------------------------------------------------- 15. visibilidad para LLMs
 section "llms.txt · estructura y enlaces"
 bash scripts/check-llms-txt.sh
 pass "llms.txt y .well-known/ai.txt válidos"
 
-# ---------------------------------------------------------- 15. documentación
+# ------------------------------------------ 16. enlaces internos (sin salir a Internet)
+# Detecta un enlace del README o de llms.txt que apunta a un fichero que ya no existe. No
+# comprueba los externos: la verificación obligatoria tiene que funcionar sin conexión.
+section "enlaces internos · resuelven dentro del repositorio"
+"$PY" scripts/check_hosting_links.py --offline
+pass "todos los enlaces internos resuelven"
+
+# --------------------------------------------------------- 17. documentación
 section "documentación · README y docs"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do
@@ -298,6 +323,7 @@ pass "documentación completa"
 printf '\n%s%sTODO EN VERDE%s — plano de datos (Python) y plano de control (Rust) verificados\n' \
   "$C_BOLD" "$C_GREEN" "$C_RESET"
 printf 'la rama puede publicarse (hook pre-push satisfecho)\n\n'
+
 
 
 

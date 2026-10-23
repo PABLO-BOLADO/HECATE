@@ -1,0 +1,121 @@
+# Portabilidad a cualquier hardware
+
+## Estado, sin adornos
+
+| Nodo | Perfil | Medido | Variante asignada | Procedencia |
+| --- | --- | --- | --- | --- |
+| Este equipo (desarrollo) | 16 hilos, 64 GB, RTX PRO 500 6,4 GB | **sí** | `ncm-chat-int4` | medida (`profile`) |
+| Geekom A9 | 128 GB, 2× RTX 3080 | **no** | `ncm-chat-fp16` | **declarada** |
+| ThinkPad T14 | 64 GB, NPU Intel | **no** | `ncm-chat-fp16` | **declarada** |
+| ThinkPad antiguo | 8 GB, sin acelerador | **no** | `ncm-chat-int8` | **declarada** |
+
+**Sólo uno de los cuatro perfiles está medido.** Los otros tres se han construido con las
+especificaciones declaradas del plan (ficha técnica), no ejecutando `hecate-node profile` en
+esas máquinas, porque **no hay acceso de red a ellas desde el equipo de desarrollo**: no hay
+`~/.ssh/config`, ni hosts conocidos, ni ruta de red. Reproducir la tabla con datos inventados
+habría sido peor que no tenerla.
+
+El script `scripts/simulate_portability.py` genera esta tabla y marca cada fila con
+`DECLARED`. El día que los nodos sean accesibles basta con:
+
+```bash
+# en cada nodo
+hecate-node profile --out hardware-<nodo>.json
+```
+
+y sustituir el perfil declarado por el medido. La herramienta es la misma, así que la
+diferencia entre «declarado» y «medido» quedará visible en el diff.
+
+## Qué se detecta solo y qué hay que declarar
+
+| Capacidad | Detección | Plataformas |
+| --- | --- | --- |
+| Núcleos, frecuencia, RAM | automática (`sysinfo`) | todas |
+| VRAM y nombre de GPU | automática (`nvidia-smi`) | NVIDIA |
+| Tipo de disco y lectura secuencial | automática (sondeo) | todas |
+| Latencia de red | automática (eco TCP) | todas |
+| GFLOPS y ancho de banda | **medidos** (benchmark) | todas |
+| **NPU (Intel AI Boost)** | **manual** | ninguna API estándar |
+| GPU AMD, Apple Silicon | no soportadas como acelerador | — |
+
+La NPU es el caso importante: no hay API estándar multiplataforma para interrogarla, así que
+el perfilador la declara `absent` y el operador la **declara a mano**. Declararla mal no rompe
+nada —el campo sólo afecta a la puntuación de capacidad— pero declararla de más sí: un nodo
+que se cree con NPU recibirá trabajo que no puede acelerar.
+
+## Cómo añadir un nodo sin tocar código
+
+Un nodo nuevo no requiere compilar nada:
+
+1. **Perfilar** en la máquina nueva: `hecate-node profile --out hardware-nuevo.json`.
+2. **Añadirlo a la topología** del clúster (`orchestrate --topology`), que toma
+   `node_id`, `vram_gb`, `ram_gb`, `npu_tops` y latencia.
+3. **Verificar** que el selector le asigna algo: `hecate-node zoo --profile hardware-nuevo.json`.
+
+Si el nodo es heterogéneo respecto a los existentes, no hay que tocar el catálogo: el selector
+elige entre las variantes que ya existen. Sólo se toca `examples/model-zoo.json` si se quiere
+**añadir una variante** (otro nivel de cuantización), y entonces hay que regenerar el
+contrato con `hecate-node zoo --emit` y pasar el test de paridad.
+
+## Defectos encontrados al verificar la portabilidad
+
+Los tres se encontraron ejecutando el simulador y los property tests, no leyendo el código.
+
+### 1. Un nodo sin GPU dedicada sólo podía ejecutar ternario (corregido)
+
+`ModelVariant.fits` trataba `min_vram_gb` como un **requisito de VRAM**. Un ThinkPad sin GPU
+discreta tiene `gpu_vram_gb = 0.0`, así que **todas** las variantes con `min_vram_gb > 0`
+(int8, int4, fp16) se rechazaban aunque el equipo tuviera 48 GB de RAM libre. Resultado: el
+T14 recibía `ncm-chat-ternary`, la misma variante que un portátil de 8 GB.
+
+`min_vram_gb` describe **cuánta memoria** pide la variante, no dónde debe ejecutarse. La
+corrección (en los dos planos) distingue: con acelerador se compara contra la VRAM; sin él,
+contra la RAM.
+
+### 2. La huella declarada ignoraba las escalas de grupo (corregido)
+
+`resident_gb` cuenta sólo los códigos. Cada grupo de 32 pesos lleva además una escala `f32`,
+que también se reserva:
+
+| Variante | Declarado | Real | Error |
+| --- | --- | --- | --- |
+| `ncm-chat-int4` | 1,75 GB | 2,19 GB | **+25 %** |
+| `ncm-chat-ternary` | 0,30 GB | 0,45 GB | **+50 %** |
+| `ncm-chat-fp16` / `int8` | 7,00 / 3,50 GB | igual | 0 % |
+
+Como `fits` decidía con esa cifra, un nodo con 2,3 GB de VRAM aceptaba `int4` (1,75 ≤ 2,07)
+y se quedaba sin memoria al cargarla (2,19 > 2,07). Ahora `fits` usa `storage_gb`, que incluye
+las escalas. `resident_gb` se conserva como densidad de información para comparar variantes.
+
+Reproducible con `python scripts/compare_footprint.py`.
+
+### 3. El selector no penaliza la falta de acelerador (abierto)
+
+`NodeCapabilityProfile.acceleration_ratio` vale `1.0` cuando el nodo no tiene GPU, y el
+dispositivo de referencia del catálogo **sí** tiene acelerador. Un nodo CPU-only se compara
+entonces contra una referencia con GPU como si estuvieran en igualdad, y su latencia predicha
+sale competitiva. Con 48 GB libres, el T14 carga `fp16` —la misma variante que el Geekom—.
+
+No es un fallo de portabilidad: el nodo *puede* ejecutar `fp16`, sólo que lento. Es un fallo
+de **política**: el selector debería penalizar la ausencia de acelerador. Arreglarlo cambia
+las decisiones de todas las máquinas, así que es un cambio de contrato que merece su propio
+ADR, no un parche al final de una fase de endurecimiento.
+
+**Por qué importa:** el plan asume que el enjambre es heterogéneo y que el reparto por capas
+aprovecha esa diferencia. Con el selector actual, una máquina de 64 GB sin GPU y otra con dos
+RTX 3080 reciben el mismo modelo; el reparto sigue funcionando, pero no aprovecha el hierro.
+
+## Limitaciones conocidas
+
+| Caso | Estado |
+| --- | --- |
+| NVIDIA (CUDA) | soportado, detectado con `nvidia-smi` |
+| Intel NPU | **declarable a mano**, no detectada |
+| AMD ROCm | no soportado: se perfila como «sin acelerador» |
+| Apple Silicon | no soportado: se perfila como «sin acelerador» |
+| Multi-GPU en un nodo | se declara **una** GPU, no la suma: dos 3080 no son 20 GB contiguos |
+| Windows / Linux / macOS | el perfilador funciona en los tres; los scripts de medición, sólo Windows hoy |
+
+Declarar una GPU AMD o Apple como «sin acelerador» es conservador y honesto: el nodo
+funcionará (en CPU), y no se le asignará trabajo creyendo que acelera cuando no puede. Un
+perfil optimista sería peor que uno incompleto.

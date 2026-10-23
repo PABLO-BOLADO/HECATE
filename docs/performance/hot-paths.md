@@ -169,44 +169,60 @@ Ninguno queda detachado.
 
 ## 4. Medición antes/después
 
-Medido en el equipo de `docs/benchmarks/hardware-real.md`, binario de **release**,
+### 4.1 Primer intento: plano de datos simulado a 0 ms (fase 6)
+
 `hecate-node bench --mock --nodes 3 --requests 600 --concurrency 1,8,32`, tres repeticiones
-por configuración, con el mismo equipo y de forma consecutiva para reducir la deriva del host.
+por configuración, mismo equipo, de forma consecutiva.
 
-| Concurrencia | Antes (rps) | Después (rps) | Antes p50 / p95 | Después p50 / p95 |
-| --- | --- | --- | --- | --- |
-| 1 | 2 536 · 2 483 · 1 940 | 2 228 · 2 171 · 2 313 | 0,374 / 0,562 ms | 0,449 / 0,625 ms |
-| 8 | 7 028 · 7 177 · 7 928 | 7 820 · 7 853 · 8 025 | 0,902 / 1,221 ms | 0,904 / 1,245 ms |
-| 32 | 10 557 · 11 042 · 10 816 | 11 272 · 11 037 · 11 183 | 2,870 / 3,827 ms | 2,680 / 3,569 ms |
+| Concurrencia | Antes (rps) | Después (rps) |
+| --- | --- | --- |
+| 1 | 2 536 · 2 483 · 1 940 | 2 228 · 2 171 · 2 313 |
+| 8 | 7 028 · 7 177 · 7 928 | 7 820 · 7 853 · 8 025 |
+| 32 | 10 557 · 11 042 · 10 816 | 11 272 · 11 037 · 11 183 |
 
-### Conclusión honesta: no hay mejora demostrable
+Las diferencias caían dentro del ruido, **y el método estaba mal**: comparar dos binarios en
+dos sesiones distintas mide la deriva térmica del equipo, no el cambio. Una medición posterior
+dio «681 → 627 rps» (una regresión del 8 %) con el mismo código, sólo porque el equipo estaba
+más caliente.
 
-Las diferencias caen **dentro del ruido de ejecución**. En concurrencia 1 la línea base oscila
-entre 1 940 y 2 536 rps (±13 %), un rango mayor que la diferencia entre antes y después.
+### 4.2 Segundo intento: 5 ms de cómputo y mediciones **intercaladas** (fase 7)
 
-Por qué el benchmark no puede mostrar el cambio:
+Se añadió `--compute-latency-ms N` al plano de datos simulado: una latencia de cómputo por
+fragmento, que es lo que hace un modelo real. Con 5 ms y un pipeline de 3 nodos el p50 sube a
+~50 ms, que es el régimen en el que el cerrojo podría llegar a solaparse.
 
-1. **El plano de datos es simulado e instantáneo.** Sin latencia de cómputo, una petición
-   pasa por el cerrojo en nanosegundos y la probabilidad de encontrarlo contendido es baja.
-   Con un plano de datos real (decenas de ms por fragmento) el cerrojo se solaparía y la
-   serialización sería visible.
-2. **El coste dominante es TCP y framing**, no el cerrojo. A 11 000 rps el tiempo se va en
-   `read`/`write` de sockets y en la (de)serialización del encabezado.
-3. **El `Vec<String>` de la traza** tiene 3 elementos en un pipeline de 3 nodos: moverlo
-   ahorra tres asignaciones por salto, que a 11 000 rps no llegan a 1 % del tiempo.
+El A/B se hizo **intercalado**: en la misma sesión, alternando el binario sin optimizar (A) y
+el optimizado (C), cinco pares, concurrencia 32.
 
-**El cambio se mantiene por corrección estructural, no por un número.** Eliminar una
-exclusión mutua innecesaria del camino caliente es correcto aunque hoy no se mida: es un
-punto de serialización que crecería con la carga y que no cuesta nada quitar. Lo que **no**
-se hará es presentar esta tabla como una mejora de rendimiento: no lo es.
+| Repetición | A — sin optimizar (rps) | C — optimizado (rps) |
+| --- | --- | --- |
+| 1 | 615,3 | 614,7 |
+| 2 | 599,4 | 613,7 |
+| 3 | 615,3 | 614,9 |
+| 4 | 600,2 | 614,2 |
+| 5 | 613,8 | 612,8 |
+| **Mediana** | **613,8** | **614,2** |
 
-### Cómo habría que medirlo
+**Diferencia: +0,07 %.** Indistinguible del ruido.
 
-Para obtener un número que signifique algo, el benchmark necesita un plano de datos con
-latencia realista (o un `sleep` inyectado equivalente al cómputo de un fragmento) y medir el
-**p99 bajo saturación**, que es donde la serialización se manifiesta. Queda anotado como
-trabajo pendiente, no como resultado.
+### Conclusión: el cerrojo no estaba contendido
 
+Con cómputo realista (5 ms por fragmento) y medición intercalada, las optimizaciones **no
+producen ninguna mejora medible**. La razón es concreta: el `RwLock` de `d_model` se toma una
+vez por petición y se suelta **antes** del cómputo, así que dos peticiones concurrentes casi
+nunca se encuentran dentro del crítico. El tiempo se va en el `sleep` del plano de datos.
+
+**Las optimizaciones se mantienen por corrección estructural, no por rendimiento.** Quitar una
+exclusión mutua innecesaria del camino caliente es correcto aunque no se mida: es un punto de
+serialización que crecería con la carga y que no cuesta nada eliminar. Lo que **no** se hace
+es presentar esta tabla como una mejora: no lo es.
+
+### Qué haría falta para que se midiera
+
+Que el tiempo **fuera** del cómputo fuese comparable al tiempo **dentro** del cerrojo, es
+decir, un plano de datos con latencia de decenas de microsegundos y una concurrencia mucho
+mayor. En ese régimen el cerrojo se solapa de verdad. No es el caso de HECATE: el cómputo de
+un fragmento siempre domina sobre el coste de leer un `u32`.
 ## 5. Guardia: los benchmarks exigen el binario de release
 
 En `debug` el benchmark de cómputo da **0,49 GFLOPS** frente a **34-37 GFLOPS** en release:
