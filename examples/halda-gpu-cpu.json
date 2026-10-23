@@ -1,0 +1,19 @@
+{
+    "model_layers": 32,
+    "target_pipelines": 1,
+    "model_id": "ncm-base",
+    "nodes": [
+        {
+            "node_id": "rtx-3080",
+            "vram_gb": 10.0,
+            "ram_gb": 64.0,
+            "latency_ms": 1.0
+        },
+        {
+            "node_id": "cpu-only",
+            "vram_gb": 0.0,
+            "ram_gb": 64.0,
+            "latency_ms": 5.0
+        }
+    ]
+}

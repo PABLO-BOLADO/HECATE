@@ -24,6 +24,7 @@ pub mod assign;
 pub mod capacity;
 pub mod error;
 pub mod growth;
+pub mod halda;
 pub mod interop;
 pub mod model_zoo;
 pub mod moe;
@@ -41,6 +42,10 @@ pub use growth::{
     DEFAULT_TARGET_REPLICAS, GrowthAction, apply_growth, growth_decision, growth_decision_with,
     merge_expert, reference_pipeline,
 };
+pub use halda::{
+    HALDA_REFERENCE_THROUGHPUT, HaldaOptions, HaldaPlan, HaldaSlice, assign_layers_halda,
+    layer_capacity, ms_per_layer, uniform_plan,
+};
 pub use interop::{FALLBACK_LATENCY_MS, MeasuredProfileExt, servable_models};
 pub use model_zoo::{ModelVariant, ModelZoo, Quantization, ReferenceDevice};
 pub use moe::{
@@ -48,8 +53,9 @@ pub use moe::{
     plan_moe_experts, route_session, stable_hash, unique_experts,
 };
 pub use partition::{
-    FineGrainedPlan, Granularity, ModelProfile, PlanCost, PlanOptions, SubLayerPartition,
-    lyapunov_stability_check, plan_fine_grained, sustainable_rate,
+    FineGrainedPlan, Granularity, MS_PER_LAYER, ModelProfile, PlanCost, PlanOptions,
+    SYNC_MS_PER_CUT, SubLayerPartition, lyapunov_stability_check, plan_fine_grained,
+    sustainable_rate,
 };
 pub use plan::{LayerRange, PlanSummary, ShardingPlan, merge_ranges};
 pub use profile::{ExtensionWeights, NodeProfile};

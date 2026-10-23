@@ -29,6 +29,7 @@ use mesh_scheduler::{
     plan_moe_experts, select_variant, servable_models, sustainable_rate,
 };
 use mesh_scheduler::{GrowthAction, NodeProfile, SwarmPlan, growth_decision, plan_swarm_named};
+use mesh_scheduler::{HaldaOptions, MS_PER_LAYER, assign_layers_halda, uniform_plan};
 use mesh_worker_net::{DataPlane, Worker, WorkerClient, WorkerConfig};
 use serde::{Deserialize, Serialize};
 use tracing::warn;
@@ -90,6 +91,7 @@ async fn run(args: &[String]) -> CliResult {
         Some("swarm-sim") => swarm_simulate(&args[1..]),
         Some("swarm-live") => swarm_live(&args[1..]).await,
         Some("fine") => fine(&args[1..]),
+        Some("halda") => halda_cmd(&args[1..]),
         Some("moe") => moe(&args[1..]),
         Some("profile") => {
             require_release("profile", &args[1..])?;
@@ -125,6 +127,7 @@ SUBCOMANDOS:
   swarm-sim    Simula el ciclo de vida (caídas + nodos nuevos) sin red
   swarm-live   Ciclo de vida contra nodos reales (perfil gRPC + telomerasa)
   fine         Planifica la partición de grano fino (cabezas + sub-bloques FFN)
+  halda        Compara el reparto Halda con el uniforme (A/B intercalado)
   moe          Reparte expertos con el tronco replicado (cero tráfico por token)
   profile      Perfila el nodo local (benchmark real) y clasifica su tier
   zoo          Selecciona la variante de modelo que corresponde a este nodo
@@ -451,6 +454,122 @@ fn plan(args: &[String]) -> CliResult {
         }))?
     );
     Ok(())
+}
+
+/// Compara el reparto Halda contra el reparto uniforme sobre una topología.
+///
+/// # A/B **intercalado**, y por qué
+///
+/// Cada ronda ejecuta los dos planificadores en orden alterno (uniforme→Halda, luego
+/// Halda→uniforme). Medir primero todas las rondas de A y después todas las de B deja que
+/// cualquier deriva del equipo —frecuencia del procesador, contención, caché caliente— se
+/// cargue entera a uno de los dos. Alternando, la deriva se reparte.
+///
+/// # Qué es medida y qué es predicción
+///
+/// El **TPOT** sale del modelo de coste de `mesh-scheduler`: es una predicción, no una
+/// medición, y así se etiqueta en la salida. Lo que sí se mide es el tiempo de planificación
+/// (pared) y el reparto de capas, que son propiedades reales del código.
+fn halda_cmd(args: &[String]) -> CliResult {
+    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let topology = load_swarm_topology(&PathBuf::from(path))?;
+    let jitter_ms = number(args, "--jitter-ms")?.unwrap_or(0.0);
+    let compute_ms = number(args, "--compute-latency-ms")?.unwrap_or(MS_PER_LAYER);
+    let rounds = number(args, "--rounds")?.unwrap_or(5.0).max(1.0) as usize;
+
+    let model = ModelProfile::ncm(topology.model_layers);
+    let options = HaldaOptions {
+        network_jitter_ms: jitter_ms,
+        compute_latency_ms: compute_ms,
+        ..HaldaOptions::default()
+    };
+
+    let mut uniform_tpot = Vec::with_capacity(rounds);
+    let mut halda_tpot = Vec::with_capacity(rounds);
+    let mut uniform_us = Vec::with_capacity(rounds);
+    let mut halda_us = Vec::with_capacity(rounds);
+    let mut uniform_seen = None;
+    let mut halda_seen = None;
+
+    for round in 0..rounds {
+        if round % 2 == 0 {
+            let started = Instant::now();
+            let plan = uniform_plan(&topology.nodes, &model, options)?;
+            uniform_us.push(started.elapsed().as_secs_f64() * 1e6);
+            uniform_tpot.push(plan.predicted_tpot_ms);
+            uniform_seen = Some(plan);
+            let started = Instant::now();
+            let plan = assign_layers_halda(&topology.nodes, &model, options)?;
+            halda_us.push(started.elapsed().as_secs_f64() * 1e6);
+            halda_tpot.push(plan.predicted_tpot_ms);
+            halda_seen = Some(plan);
+        } else {
+            let started = Instant::now();
+            let plan = assign_layers_halda(&topology.nodes, &model, options)?;
+            halda_us.push(started.elapsed().as_secs_f64() * 1e6);
+            halda_tpot.push(plan.predicted_tpot_ms);
+            halda_seen = Some(plan);
+            let started = Instant::now();
+            let plan = uniform_plan(&topology.nodes, &model, options)?;
+            uniform_us.push(started.elapsed().as_secs_f64() * 1e6);
+            uniform_tpot.push(plan.predicted_tpot_ms);
+            uniform_seen = Some(plan);
+        }
+    }
+
+    let uniform_plan = uniform_seen.ok_or("sin plan uniforme")?;
+    let halda_plan = halda_seen.ok_or("sin plan Halda")?;
+    let uniform_median = median(&mut uniform_tpot);
+    let halda_median = median(&mut halda_tpot);
+
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&serde_json::json!({
+            "model": model.model_id,
+            "layers": model.layers,
+            "rounds": rounds,
+            "compute_latency_ms": compute_ms,
+            "jitter_ms": jitter_ms,
+            "tpot": "predicho por el modelo de coste, no medido en hardware",
+            "uniform": {
+                "predicted_tpot_ms": round3(uniform_median),
+                "planner_us": round3(median(&mut uniform_us)),
+                "pipeline": uniform_plan.pipeline(),
+                "slices": uniform_plan.slices,
+            },
+            "halda": {
+                "predicted_tpot_ms": round3(halda_median),
+                "planner_us": round3(median(&mut halda_us)),
+                "pipeline": halda_plan.pipeline(),
+                "slices": halda_plan.slices,
+            },
+            "improvement": {
+                "ratio": round3(uniform_median / halda_median),
+                "saved_ms": round3(uniform_median - halda_median),
+            },
+        }))?
+    );
+    Ok(())
+}
+
+/// Mediana de una muestra, ordenándola en el sitio.
+fn median(samples: &mut [f64]) -> f64 {
+    if samples.is_empty() {
+        return 0.0;
+    }
+    samples.sort_by(f64::total_cmp);
+    percentile(samples, 0.5)
+}
+
+/// Lee un número de la línea de órdenes, distinguiendo «ausente» de «inválido».
+fn number(args: &[String], flag: &str) -> Result<Option<f64>, Box<dyn std::error::Error>> {
+    match value(args, flag) {
+        None => Ok(None),
+        Some(raw) => raw
+            .parse::<f64>()
+            .map(Some)
+            .map_err(|_| format!("{flag} inválido: {raw}").into()),
+    }
 }
 
 /// Topología del enjambre: perfiles de nodo, capas y pipelines objetivo.

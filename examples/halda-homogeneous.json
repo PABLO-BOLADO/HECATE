@@ -1,0 +1,25 @@
+{
+    "model_layers": 32,
+    "target_pipelines": 1,
+    "model_id": "ncm-base",
+    "nodes": [
+        {
+            "node_id": "gpu-a",
+            "vram_gb": 12.0,
+            "ram_gb": 64.0,
+            "latency_ms": 2.0
+        },
+        {
+            "node_id": "gpu-b",
+            "vram_gb": 12.0,
+            "ram_gb": 64.0,
+            "latency_ms": 2.0
+        },
+        {
+            "node_id": "gpu-c",
+            "vram_gb": 12.0,
+            "ram_gb": 64.0,
+            "latency_ms": 2.0
+        }
+    ]
+}

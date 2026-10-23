@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`0.8.1`** (tag `v0.8.1`) |
-| Fases ejecutadas | **1 de 8** |
-| Siguiente versión | **`0.9.0`** (Fase 1, Halda) |
+| Versión actual | **`0.9.0`** (tag `v0.9.0`) |
+| Fases ejecutadas | **2 de 8** |
+| Siguiente versión | **`0.10.0`** (Fase 2, federación de motores) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
@@ -44,13 +44,13 @@ versión coinciden, y `just audit-residual` lista lo que sigue sin hacer.
 **Desviación declarada:** el enunciado pedía `v0.7.1` y 17 pasos; se entregó `v0.8.1` y 21
 pasos, porque el punto de partida real era `v0.8.0` con 19 pasos.
 
-### Fase 1 · Scheduling heterogéneo tipo Halda — ❌ **`v0.9.0`**
+### Fase 1 · Scheduling heterogéneo tipo Halda — ✅ **`v0.9.0`**
 
 | | |
 | --- | --- |
 | Versión original | `v0.8.0` (ya usada) |
 | Versión real | **`v0.9.0`** |
-| Estado | **Pendiente** |
+| Estado | **Completada y publicada** |
 
 **Objetivo:** sustituir el reparto uniforme por uno que modele cómputo, comunicación, disco y
 RAM **por separado para CPU y GPU de cada nodo**.
@@ -60,11 +60,19 @@ RAM **por separado para CPU y GPU de cada nodo**.
 mapa de redundancia consistente); benchmark A/B uniforme vs Halda sobre tres perfiles
 sintéticos; `docs/benchmarks/halda.md`; ADR `0003-halda-scheduling.md`.
 
-**Criterio de salida:**
+**Criterio de salida — cumplido:**
 
-- [ ] Un nodo CPU-only recibe un plan **distinto** al de un nodo con GPU.
-- [ ] El TPOT del plan Halda es **≤** el del uniforme en los tres perfiles.
-- [ ] `just audit` en verde.
+- [x] Un nodo CPU-only recibe un plan **distinto** al de un nodo con GPU.
+- [x] El TPOT del plan Halda es **≤** el del uniforme en los tres perfiles.
+- [x] `just audit` en verde.
+
+**Desviación declarada:** el reparto de grano fino con la condición de Lyapunov ya existía en
+`partition.rs` (`plan_fine_grained`, `lyapunov_stability_check`) desde antes de esta fase, así
+que no se creó un `splitwise.rs` paralelo: se habría duplicado código ya probado para darle un
+nombre nuevo. Los tests de propiedades piden hasta cinco nodos aleatorios, no tres perfiles
+fijos: tres ejemplos elegidos a mano no prueban una garantía. El «disco» del objetivo no entra
+en el modelo de coste —el reparto es de capas residentes, no de *streaming*— y por eso no se
+reclama.
 
 ### Fase 2 · Federación de motores y speculative decoding — ❌ **`v0.10.0`**
 

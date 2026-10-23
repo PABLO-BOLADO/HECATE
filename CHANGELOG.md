@@ -7,6 +7,44 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [0.9.0] - 2026-10-23
+
+Fase 1 del roadmap: **el reparto de capas deja de ignorar la heterogeneidad**. No se añade
+ningún motor nuevo; se corrige el criterio con el que se decide qué nodo ejecuta qué.
+
+### Añadido
+
+- **`mesh-scheduler/src/halda.rs`**: `assign_layers_halda` reparte por **tiempo** en lugar de
+  por capacidad, `L_i = T · (1/c_i) / Σ(1/c_j)`. Es el óptimo de `min max_i (L_i · c_i)`, así
+  que el TPOT del pipeline —que fija su etapa más lenta— nunca empeora respecto al reparto
+  uniforme. `uniform_plan` existe para poder comparar: un planificador sin línea base se
+  compara consigo mismo y siempre gana.
+- **`hecate-node halda`**: comparación A/B **intercalada** entre los dos planificadores, con
+  `--compute-latency-ms`, `--jitter-ms` y `--rounds`. La salida etiqueta el TPOT como
+  predicción en el propio JSON.
+- **`docs/adr/0003-halda-scheduling.md`** y **`docs/benchmarks/halda.md`**.
+- **Tres topologías de ejemplo**: `examples/halda-homogeneous.json`,
+  `examples/halda-gpu-cpu.json`, `examples/halda-heterogeneous.json`.
+- **`HaldaOptions::compute_latency_ms`** y `ms_per_layer_with`: el coste de referencia por capa
+  es configurable, para poder barrer hardware sin tocar el código.
+
+### Medido
+
+- TPOT **predicho** con el mismo modelo de coste para los dos planificadores, mediana de nueve
+  rondas intercaladas: homogéneo **1,00×** (plan idéntico), GPU+CPU **6,97×**, heterogéneo
+  **9,77×**.
+- Tiempo de planificación **medido**: 0,6–0,9 µs.
+- Dos tests de propiedades sobre conjuntos aleatorios de hasta cinco nodos: cobertura completa
+  sin solapes, memoria respetada, y **Halda nunca peor que uniforme**.
+
+### No medido
+
+- **El TPOT real.** No hay dos máquinas accesibles; `docs/benchmarks/halda.md` separa en una
+  tabla qué es medición y qué es predicción, y la salida del CLI repite la etiqueta.
+- **La dispersión de red por nodo.** `--jitter-ms` es un valor declarado, no un RTT medido.
+- **El disco** del objetivo original no entra en el modelo de coste: el reparto es de capas
+  residentes, no de *streaming*.
+
 ## [0.8.2] - 2026-10-23
 
 Dos trabajos en una entrada: se cierra la deuda residual que el audit había inventariado y se

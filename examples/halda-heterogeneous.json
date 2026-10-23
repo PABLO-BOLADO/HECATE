@@ -1,0 +1,26 @@
+{
+    "model_layers": 32,
+    "target_pipelines": 1,
+    "model_id": "ncm-base",
+    "nodes": [
+        {
+            "node_id": "torre",
+            "vram_gb": 24.0,
+            "ram_gb": 128.0,
+            "latency_ms": 1.0
+        },
+        {
+            "node_id": "portatil",
+            "vram_gb": 6.0,
+            "ram_gb": 32.0,
+            "npu_tops": 8.0,
+            "latency_ms": 3.0
+        },
+        {
+            "node_id": "tablet",
+            "vram_gb": 0.0,
+            "ram_gb": 8.0,
+            "latency_ms": 20.0
+        }
+    ]
+}
