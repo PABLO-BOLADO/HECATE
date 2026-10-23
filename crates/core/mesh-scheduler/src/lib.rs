@@ -28,6 +28,7 @@ pub mod halda;
 pub mod interop;
 pub mod model_zoo;
 pub mod moe;
+pub mod moe_sharding;
 pub mod partition;
 pub mod plan;
 pub mod profile;
@@ -52,6 +53,7 @@ pub use moe::{
     ExpertSlot, MoENode, MoEOptions, MoEProfile, MoEShardPlan, distribute_sessions,
     plan_moe_experts, route_session, stable_hash, unique_experts,
 };
+pub use moe_sharding::{ShardingAudit, audit};
 pub use partition::{
     FineGrainedPlan, Granularity, MS_PER_LAYER, ModelProfile, PlanCost, PlanOptions,
     SYNC_MS_PER_CUT, SubLayerPartition, lyapunov_stability_check, plan_fine_grained,

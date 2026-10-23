@@ -35,6 +35,7 @@
 pub mod cost;
 pub mod error;
 pub mod route;
+pub mod session_hash;
 pub mod state;
 pub mod swarm_route;
 
@@ -46,6 +47,7 @@ pub use error::{RoutingError, RoutingFailure};
 pub use route::{
     Chain, DEFAULT_FALLBACK_MODEL, FailoverOptions, RoutingTrace, best_chain, failover, score_route,
 };
+pub use session_hash::{SESSION_SEED, SessionRouter};
 pub use state::{DEFAULT_CAPACITY_SCORE, DEFAULT_LATENCY_MS, NodeState};
 pub use swarm_route::{
     SwarmState, degraded_route, failover_in_swarm, pipeline_cost, route_request, route_request_with,

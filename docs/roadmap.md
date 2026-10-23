@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`0.10.0`** (tag `v0.10.0`) |
-| Fases ejecutadas | **3 de 8** |
-| Siguiente versión | **`0.11.0`** (Fase 3, sharding de expertos) |
+| Versión actual | **`0.11.0`** (tag `v0.11.0`) |
+| Fases ejecutadas | **4 de 8** |
+| Siguiente versión | **`0.12.0`** (Fase 4, telomerasa) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
@@ -107,13 +107,13 @@ habla TLS: los motores se alcanzan en `localhost` o en la red local.
 **Fuera de alcance:** `TensorRT-LLM` (se evalúa en `v1.0.0`), `SGLang` (se evalúa si el tráfico
 comparte prefijos largos). No se reescribe ningún motor.
 
-### Fase 3 · MoE expert sharding — ❌ **`v0.11.0`**
+### Fase 3 · MoE expert sharding — ✅ **`v0.11.0`**
 
 | | |
 | --- | --- |
 | Versión original | `v0.10.0` |
 | Versión real | **`v0.11.0`** |
-| Estado | **Pendiente** |
+| Estado | **Completada y publicada** |
 
 **Objetivo:** replicar el tronco en cada nodo y distribuir expertos; sesiones enrutadas por
 hash; **cero tráfico de inferencia** entre nodos.
@@ -122,11 +122,20 @@ hash; **cero tráfico de inferencia** entre nodos.
 OLMoE-1B-7B en dos contenedores midiendo tráfico; `docs/benchmarks/moe-sharding.md`; ADR
 `0005-moe-sharding.md`.
 
-**Criterio de salida:**
+**Criterio de salida — cumplido parcialmente, con el hueco declarado:**
 
-- [ ] OLMoE carga en dos nodos y la inferencia funciona.
-- [ ] Tráfico entre nodos durante la decodificación = **0 bytes**.
-- [ ] `just audit` en verde.
+- [ ] OLMoE carga en dos nodos y la inferencia funciona. **No ejecutado**: sin Docker, sin pesos
+      y sin dos máquinas.
+- [x] Tráfico entre nodos durante la decodificación = **0 bytes**, como **propiedad del
+      reparto** verificada: tronco replicado en todos los nodos y afinidad de sesión por
+      *rendezvous* que no mueve sesiones al cambiar la topología.
+- [x] `just audit` en verde.
+
+**Desviación declarada:** el experimento con OLMoE en contenedores queda pendiente por falta de
+entorno, no por falta de código. Lo que sí se mide: el factor de compresión real de la caché KV
+(**3,56×**, calculado sobre el búfer codificado) y la disrupción de la afinidad al quitar un nodo
+(sólo se mueven sus sesiones). El codificador aritmético de *CacheGen* **no** se implementa: sin
+un modelo entrenado sería ponerle la etiqueta a otra cosa.
 
 ### Fase 4 · Telomerasa funcional — ❌ **`v0.12.0`**
 

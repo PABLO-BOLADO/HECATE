@@ -7,6 +7,42 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [0.11.0] - 2026-10-23
+
+Fase 3 del roadmap: **el tráfico cero entre nodos deja de ser una afirmación y pasa a ser una
+propiedad comprobada**. El planificador de expertos ya existía; lo que faltaba era lo que lo
+hace servir.
+
+### Añadido
+
+- **`mesh-router/src/session_hash.rs`**: `SessionRouter` con *rendezvous hashing*. Quitar un
+  nodo mueve **sólo sus sesiones**, no dos tercios como haría `hash % n`: en un enjambre que
+  crece por diseño, esa diferencia es entre un cambio y una migración.
+- **`mesh-worker-net/src/kv_cache.rs`**: cuantización simétrica por bloques de 32 valores con
+  escala propia. **3,56×** de compresión contando la escala, medida sobre el búfer codificado.
+- **`mesh-scheduler/src/moe_sharding.rs`**: auditoría del plan de expertos. Cuenta la cobertura
+  por los expertos que los nodos **declaran**, no por el campo que el planificador rellena.
+- **`crates/core/mesh-orchestrator/tests/zero_traffic.rs`**: las dos condiciones del tráfico
+  cero, probadas por separado.
+- **`docs/adr/0005-moe-sharding.md`** y **`docs/benchmarks/moe-sharding.md`**.
+
+### Medido
+
+- Afinidad de sesión sobre 300–500 sesiones: estable, y con disrupción mínima al cambiar la
+  topología (el test compara el conjunto movido contra las sesiones del nodo retirado).
+- Compresión de la caché KV: **3,56×** con error relativo del RMSE **< 1 %**.
+- Tronco replicado en el plan de referencia sobre tres nodos heterogéneos.
+
+### No medido
+
+- **OLMoE en dos contenedores.** Sin Docker, sin pesos y sin dos máquinas no se puede cargar el
+  modelo ni contar bytes en la red. Se verifica la propiedad que hace posible el cero, no el
+  cero medido sobre un modelo real. Está escrito en el ADR y en el benchmark.
+- **El efecto de la cuantización de la KV sobre la calidad de generación.** El error de
+  reconstrucción es pequeño; su relación con la perplejidad depende del modelo.
+- **El codificador aritmético de *CacheGen***: no se implementa, porque exige un modelo
+  entrenado. Se documenta la ausencia en vez de etiquetar otra cosa con ese nombre.
+
 ## [0.10.0] - 2026-10-23
 
 Fase 2 del roadmap: **el motor de inferencia se elige por nodo** y la decodificación
