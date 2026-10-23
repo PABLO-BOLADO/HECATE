@@ -78,6 +78,10 @@ audit:
     & "{{bash_bin}}" scripts/check-scaffolding.sh
     & "{{bash_bin}}" scripts/check-llms-txt.sh
     & "{{bash_bin}}" scripts/verify.sh
+
+# Inventario de deuda residual (10 detecciones, ninguna corrección). No es una compuerta.
+audit-residual:
+    & "{{bash_bin}}" scripts/audit-residual.sh
 # Verificación íntegra con scripts/verify.sh (el mismo que el hook pre-push).
 verify:
     & "{{bash_bin}}" scripts/verify.sh

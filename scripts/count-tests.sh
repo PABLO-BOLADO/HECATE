@@ -72,6 +72,11 @@ VERSION="$(
 )"
 [[ -n "$VERSION" ]] || die "no se pudo leer [workspace.package] version de Cargo.toml"
 
+# La siguiente versión esperada, según docs/roadmap.md. Se declara aquí y se **verifica** en
+# check_metrics.py contra la línea «Siguiente versión» del roadmap: si alguien lo cambia en el
+# documento y no aquí, el paso de métricas lo dice, en lugar de que las dos cosas deriven.
+NEXT_VERSION="0.9.0"
+
 # --- tests de Rust: se listan, no se ejecutan -----------------------------------
 RUST_TESTS="$(
     cargo test --workspace -- --list 2>/dev/null |
@@ -130,6 +135,7 @@ cat >"$OUT" <<JSON
   "_about": "Fuente unica de los numeros del proyecto. Generado por scripts/count-tests.sh; no editar a mano. Se propaga con scripts/sync_metrics.py y se verifica con scripts/check_metrics.py.",
   "_generated_by": "scripts/count-tests.sh",
   "version": "${VERSION}",
+  "next_version": "${NEXT_VERSION}",
   "rust_tests": ${RUST_TESTS},
   "python_tests": ${PY_TESTS},
   "verify_steps": ${VERIFY_STEPS},
@@ -141,6 +147,7 @@ JSON
 
 printf 'escrito %s\n' "$OUT"
 printf '  version               %s\n' "$VERSION"
+printf '  next_version          %s\n' "$NEXT_VERSION"
 printf '  rust_tests            %s\n' "$RUST_TESTS"
 printf '  python_tests          %s\n' "$PY_TESTS"
 printf '  verify_steps          %s\n' "$VERIFY_STEPS"

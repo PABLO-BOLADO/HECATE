@@ -605,6 +605,18 @@ Hitos posteriores: presupuesto de latencia en el planificador, descubrimiento mD
 rebalanceo automático, batching en el plano de datos, ponderación por pérdida en la fusión,
 y transporte con `io_uring` sobre Unix.
 
+### Qué viene después
+
+El plan de cuatro semanas está cumplido; lo que queda por hacer vive en
+[`docs/roadmap.md`](docs/roadmap.md), que es la **fuente de verdad de la numeración**. La
+versión actual es **0.8.1** y la siguiente es **0.9.0** (scheduling heterogéneo tipo Halda),
+seguida de federación de motores, MoE expert sharding, telomerasa funcional, crecimiento por
+profundidad y transporte QUIC, hasta `1.0.0`.
+
+La deuda conocida que condiciona ese orden —el guardián de host sin cablear, el laboratorio
+Docker sin ejecutar, los perfiles de los tres nodos sin medir— está inventariada en
+[`docs/audit/residual-2026-10-23.md`](docs/audit/residual-2026-10-23.md).
+
 ---
 
 ## 11. Artefactos y releases

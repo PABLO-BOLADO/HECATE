@@ -76,6 +76,7 @@ REQUIRED_DOCS=(
   "docs/portability.md"
   "docker/README.md"
   "docker/docker-compose.yml"
+  "docs/roadmap.md"
   "docker/Dockerfile.node"
   "docker/Dockerfile.slm"
   "docker/apply-netem.sh"

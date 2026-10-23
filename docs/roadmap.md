@@ -1,0 +1,239 @@
+# Roadmap y fuente de verdad de versiones
+
+> **Este documento manda sobre la numeración.** Si un enunciado, un prompt o un comentario
+> dice otra cosa, la versión correcta es la de esta tabla.
+>
+> **La numeración original asumía `v0.7.1` como punto de partida.** La realidad era `v0.8.0`
+> ya publicado, así que la Fase 0 se entregó como **`v0.8.1`** y las fases siguientes se
+> corren una posición. El trabajo es el mismo; solo cambia el número.
+
+## Estado
+
+| Dato | Valor |
+| --- | --- |
+| Versión actual | **`0.8.1`** (tag `v0.8.1`) |
+| Fases ejecutadas | **1 de 8** |
+| Siguiente versión | **`0.9.0`** (Fase 1, Halda) |
+| Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
+
+El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
+versión coinciden, y `just audit-residual` lista lo que sigue sin hacer.
+
+## La tabla
+
+### Fase 0 · Fuente única de verdad y corrección del front — ✅ **`v0.8.1`**
+
+| | |
+| --- | --- |
+| Versión original | `v0.7.1` |
+| Versión real | **`v0.8.1`** |
+| Estado | **Completada y publicada** |
+
+**Objetivo:** cerrar la deriva de números antes de añadir cualquier capacidad.
+
+**Criterio de salida — cumplido:**
+
+- [x] `examples/metrics.json` como fuente única, generado por `scripts/count-tests.sh`.
+- [x] `check_metrics.py` en el paso 18 de `verify.sh`; `sync_metrics.py` comparte sus reglas.
+- [x] `check-css-classes.py` en el paso 19.
+- [x] Variables `--figure-*` y regla `.figure--md`.
+- [x] `check_versions.py` ampliado a ocho sitios.
+- [x] `methodology.md` y `methodology-v4.md` fusionados.
+- [x] Etiqueta anotada `v0.8.1`.
+
+**Desviación declarada:** el enunciado pedía `v0.7.1` y 17 pasos; se entregó `v0.8.1` y 21
+pasos, porque el punto de partida real era `v0.8.0` con 19 pasos.
+
+### Fase 1 · Scheduling heterogéneo tipo Halda — ❌ **`v0.9.0`**
+
+| | |
+| --- | --- |
+| Versión original | `v0.8.0` (ya usada) |
+| Versión real | **`v0.9.0`** |
+| Estado | **Pendiente** |
+
+**Objetivo:** sustituir el reparto uniforme por uno que modele cómputo, comunicación, disco y
+RAM **por separado para CPU y GPU de cada nodo**.
+
+**Entregables:** `mesh-scheduler/src/halda.rs` con `assign_layers_halda`; modo opcional
+`splitwise.rs`; tests de propiedades (cobertura completa, sin solapamiento, memoria respetada,
+mapa de redundancia consistente); benchmark A/B uniforme vs Halda sobre tres perfiles
+sintéticos; `docs/benchmarks/halda.md`; ADR `0003-halda-scheduling.md`.
+
+**Criterio de salida:**
+
+- [ ] Un nodo CPU-only recibe un plan **distinto** al de un nodo con GPU.
+- [ ] El TPOT del plan Halda es **≤** el del uniforme en los tres perfiles.
+- [ ] `just audit` en verde.
+
+### Fase 2 · Federación de motores y speculative decoding — ❌ **`v0.10.0`**
+
+| | |
+| --- | --- |
+| Versión original | `v0.9.0` |
+| Versión real | **`v0.10.0`** |
+| Estado | **Pendiente** |
+
+**Objetivo:** definir el trait `InferenceBackend` y conectar al menos tres backends reales
+(`llama.cpp`, `vLLM`, `MLC-LLM`), más decodificación especulativa. El scheduler elige backend
+**por nodo**.
+
+**Entregables:** trait + implementaciones + `backend_selector.rs` + `speculative.rs`; test de
+integración con pipeline heterogéneo; benchmark A/B; `docs/benchmarks/backend-federation.md`;
+ADR `0004-backend-federation.md`.
+
+**Criterio de salida:**
+
+- [ ] El trait existe con **≥ 3 implementaciones reales** más `Mock`.
+- [ ] Un pipeline CPU + GPU funciona con backends distintos.
+- [ ] Acierto del draft **> 60 %** en tareas repetitivas.
+- [ ] Latencia p50 con federación **≤** la de `llama.cpp` en todos los nodos.
+- [ ] `just audit` en verde.
+
+**Fuera de alcance:** `TensorRT-LLM` (se evalúa en `v1.0.0`), `SGLang` (se evalúa si el tráfico
+comparte prefijos largos). No se reescribe ningún motor.
+
+### Fase 3 · MoE expert sharding — ❌ **`v0.11.0`**
+
+| | |
+| --- | --- |
+| Versión original | `v0.10.0` |
+| Versión real | **`v0.11.0`** |
+| Estado | **Pendiente** |
+
+**Objetivo:** replicar el tronco en cada nodo y distribuir expertos; sesiones enrutadas por
+hash; **cero tráfico de inferencia** entre nodos.
+
+**Entregables:** `moe_sharding.rs`; `session_hash.rs`; `kv_cache.rs` con compresión; test con
+OLMoE-1B-7B en dos contenedores midiendo tráfico; `docs/benchmarks/moe-sharding.md`; ADR
+`0005-moe-sharding.md`.
+
+**Criterio de salida:**
+
+- [ ] OLMoE carga en dos nodos y la inferencia funciona.
+- [ ] Tráfico entre nodos durante la decodificación = **0 bytes**.
+- [ ] `just audit` en verde.
+
+### Fase 4 · Telomerasa funcional — ❌ **`v0.12.0`**
+
+| | |
+| --- | --- |
+| Versión original | `v0.11.0` |
+| Versión real | **`v0.12.0`** |
+| Estado | **Pendiente** |
+
+**Objetivo:** cada nodo entrena un LoRA local; el enjambre lo fusiona con Split-Merge o LOT
+Merging **sin reentrenar el modelo base**.
+
+**Entregables:** `lora_train.py`, `merge.py` (`split_merge` y `lot_merge`, comparados con el
+promedio simple), `extract.py`, `apply.py`; test con dos adaptadores de tareas distintas;
+`docs/benchmarks/telomerase.md`; ADR `0006-telomerase.md`.
+
+**Criterio de salida:**
+
+- [ ] La fusión no degrada ninguna tarea **más del 5 %**.
+- [ ] Mejora al menos una tarea **≥ 2 %** frente al base sin adaptador.
+- [ ] `just audit` en verde.
+
+> El directorio `python/hecate/telomerase/` ya existe con `adapter.py`, `codec.py`,
+> `federated.py`, `growth.py` y `service.py`: es la fusión federada de fases anteriores. Lo
+> que falta es el entrenamiento LoRA local y la comparación de estrategias de fusión.
+
+### Fase 5 · Crecimiento por profundidad — ❌ **`v0.13.0`**
+
+| | |
+| --- | --- |
+| Versión original | `v0.12.0` |
+| Versión real | **`v0.13.0`** |
+| Estado | **Pendiente** |
+
+**Objetivo:** al añadir un nodo, crecer en profundidad apilando una capa nueva entrenada sobre
+el sustrato congelado.
+
+**Entregables:** `python/hecate/growth/depth.py`, `compose.py`; test de apilado de una capa y
+de olvido catastrófico; `docs/benchmarks/growth.md`; ADR `0007-growth.md`.
+
+**Criterio de salida:**
+
+- [ ] Profundidad +1 capa.
+- [ ] La precisión en la tarea original **no baja más del 3 %**.
+- [ ] La precisión en la tarea nueva **sube ≥ 5 %**.
+- [ ] `just audit` en verde.
+
+### Fase 6 · QUIC y compresión de KV — ❌ **`v0.14.0`**
+
+| | |
+| --- | --- |
+| Versión original | `v0.13.0` |
+| Versión real | **`v0.14.0`** |
+| Estado | **Pendiente** |
+
+**Objetivo:** separar plano de control (gRPC/TCP) y datos (QUIC); comprimir la KV cache antes
+de enviarla.
+
+**Entregables:** `transport_quic.rs`; `python/hecate/kv/cachegen.py`; benchmark de latencia y
+de tamaño; evaluación de `SGLang` para tráfico con prefijos largos; `docs/benchmarks/transport.md`;
+ADR `0008-transport.md`.
+
+**Criterio de salida:**
+
+- [ ] El p95 del pipeline mejora **≥ 20 %**.
+- [ ] La KV comprimida ocupa **≤ 1/3** del tamaño original.
+- [ ] `just audit` en verde.
+
+### Fase 7 · Release estable y medición en tres nodos reales — ❌ **`v1.0.0`**
+
+| | |
+| --- | --- |
+| Versión original | `v1.0.0` |
+| Versión real | **`v1.0.0`** |
+| Estado | **Pendiente** |
+
+**Objetivo:** cerrar la deuda de portabilidad; perfilar Geekom, T14 y ThinkPad antiguo;
+publicar benchmarks reales; evaluar `TensorRT-LLM` para el Geekom.
+
+**Entregables:** los tres perfiles **medidos** con procedencia de cada campo; `methodology.md`
+unificado; `llms.txt` y `CHANGELOG` con cifras reales; evaluación A/B de `TensorRT-LLM`;
+`docs/hosting.md` con el estado del flag de GitHub.
+
+**Criterio de salida:**
+
+- [ ] Los tres nodos perfilados, con procedencia declarada campo a campo.
+- [ ] El selector asigna `Vllm` al Geekom, `Mlc` al T14 y `LlamaCpp` al ThinkPad antiguo.
+- [ ] La garantía de latencia **≤ 2×**, o causa raíz documentada.
+- [ ] `just audit` en verde.
+- [ ] Repositorio público accesible, o incidente documentado si el flag persiste.
+
+## Después de `v1.0.0`
+
+| Entrega | Versión | Estado |
+| --- | --- | --- |
+| Cierre, auditoría final y deuda residual | `v1.1.0` | ⛔ bloqueado hasta que 1–7 estén completas |
+| Portabilidad total y agnosticismo de hardware | `v1.2.0` | ⛔ bloqueado por `v1.1.0` |
+
+## Reglas que no cambian con la numeración
+
+1. **Ningún número se escribe a mano.** Versión, tests, pasos y documentos salen de
+   `examples/metrics.json`; lo produce `scripts/count-tests.sh` contando con las herramientas.
+2. **Ningún cambio de política sin ADR.** Asignación de variantes, transporte, fusión y backend
+   llevan su ADR en `docs/adr/` **cuando se decide**, no cuando se planifica.
+3. **Lo no medido se dice.** Cada fase deja su tabla de medido / no medido en
+   `docs/benchmarks/`. Una fase que no se puede medir se documenta como corrección estructural,
+   no como mejora.
+4. **Una fase no se cierra sin su criterio de salida.** Si no lo cumple, se escribe la causa
+   raíz y se espera decisión.
+5. **La versión se sube al cerrar la fase**, no al empezar. Mientras una fase está en curso, el
+   repositorio sigue en la versión anterior con sección `Unreleased` en el `CHANGELOG`.
+
+## Deuda abierta que ninguna fase cierra por sí sola
+
+Detallada en [`docs/audit/residual-2026-10-23.md`](audit/residual-2026-10-23.md). Las tres que
+condicionan el roadmap:
+
+| Hallazgo | Por qué importa para el roadmap |
+| --- | --- |
+| El guardián de host no está cableado al bucle de servicio | La garantía de latencia no se puede cumplir por ajuste de umbrales; hace falta código |
+| El laboratorio Docker no se ha ejecutado nunca | Las fases 2 y 3 prometen verificación de comportamiento en contenedores |
+| Los perfiles de los tres nodos son declarados | La Fase 7 exige medirlos; hasta entonces, el selector acierta sobre datos de ficha técnica |
+
+Construir la Fase 1 encima de estas tres es posible, pero conviene saber que se hace.

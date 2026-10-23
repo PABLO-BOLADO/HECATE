@@ -9,6 +9,50 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+Sin funcionalidad nueva. Se prepara el terreno para el roadmap y se inventaría la deuda que
+queda, sin corregirla todavía.
+
+### Añadido
+
+- **[`docs/roadmap.md`](docs/roadmap.md)**: fuente de verdad de la numeración. Recalibra las
+  fases del roadmap a la realidad del repositorio, que arrancó en `v0.8.0` y no en `v0.7.1`, y
+  por eso corre las versiones una posición. Estado: **1 de 8 fases ejecutadas**; siguiente
+  versión, **`0.9.0`**.
+- **`scripts/audit-residual.sh`** y la receta `just audit-residual`: diez detecciones de deuda
+  residual. Es un **inventario**, no una compuerta: siempre sale con 0. Las siete primeras
+  buscan fallos que ya han ocurrido en este proyecto al menos una vez.
+- **`docs/audit/estado-2026-10-23.md`**: estado real del repositorio antes de tocar nada —
+  versiones, etiquetas, artefactos del roadmap fase por fase, contradicciones, verificación y
+  el proceso paralelo que trabaja en la web.
+- **`docs/audit/residual-2026-10-23.md`**: inventario clasificado por severidad, con la
+  evidencia de cada hallazgo.
+- **`next_version` en `examples/metrics.json`**, generado por `scripts/count-tests.sh` y
+  verificado contra la fila «Siguiente versión» de `docs/roadmap.md`. Si las dos cifras
+  discrepan, el paso 18 falla.
+
+### Corregido
+
+- **El README no decía qué quedaba por hacer.** Su §10 era un plan de cuatro semanas entero en
+  ✅, sin ninguna referencia a lo que falta. Ahora enlaza a `docs/roadmap.md` y a la deuda
+  inventariada.
+
+### Medido
+
+- `just check` y `just audit` en verde con el árbol en `0.8.1`.
+- **437 tests de Rust** y **150 de Python**, **21 pasos** de verificación, **8 crates** del
+  plano de control. `docs_count` sigue en **31** porque cuenta ficheros **versionados**: los
+  tres documentos nuevos de esta entrada entran en el recuento cuando se commiteen, y entonces
+  `just sync-metrics` actualiza la banda del sitio. Es el flujo previsto, no un desfase.
+
+### No medido
+
+- Nada de esta entrada es una mejora de rendimiento. No hay benchmark nuevo porque no hay nada
+  que medir: son documentos y un script de inventario.
+- La deuda inventariada **no se ha corregido**. Los seis hallazgos abiertos (guardián sin
+  cablear, laboratorio Docker sin ejecutar, perfiles sin medir, 17 `#[allow]` sin justificar,
+  cinco clases CSS sin uso, trece documentos sin indexar) siguen abiertos con su causa raíz
+  escrita en el reporte residual.
+
 ## [0.8.1] - 2026-10-23
 
 Fase 0 del roadmap: **cerrar la deriva de números antes de añadir cualquier capacidad**. No
