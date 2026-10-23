@@ -60,6 +60,7 @@ contrato con `hecate-node zoo --emit` y pasar el test de paridad.
 ## Defectos encontrados al verificar la portabilidad
 
 Los tres se encontraron ejecutando el simulador y los property tests, no leyendo el código.
+Los tres están corregidos.
 
 ### 1. Un nodo sin GPU dedicada sólo podía ejecutar ternario (corregido)
 
@@ -89,21 +90,30 @@ las escalas. `resident_gb` se conserva como densidad de información para compar
 
 Reproducible con `python scripts/compare_footprint.py`.
 
-### 3. El selector no penaliza la falta de acelerador (abierto)
+### 3. El selector no penaliza la falta de acelerador (corregido en el ADR 0001)
 
-`NodeCapabilityProfile.acceleration_ratio` vale `1.0` cuando el nodo no tiene GPU, y el
-dispositivo de referencia del catálogo **sí** tiene acelerador. Un nodo CPU-only se compara
+`NodeCapabilityProfile.acceleration_ratio` valía `1.0` cuando el nodo no tenía GPU, y el
+dispositivo de referencia del catálogo **sí** tiene acelerador. Un nodo CPU-only se comparaba
 entonces contra una referencia con GPU como si estuvieran en igualdad, y su latencia predicha
-sale competitiva. Con 48 GB libres, el T14 carga `fp16` —la misma variante que el Geekom—.
+salía competitiva. Con 48 GB libres, el T14 cargaba `fp16` —la misma variante que el Geekom—.
 
-No es un fallo de portabilidad: el nodo *puede* ejecutar `fp16`, sólo que lento. Es un fallo
-de **política**: el selector debería penalizar la ausencia de acelerador. Arreglarlo cambia
-las decisiones de todas las máquinas, así que es un cambio de contrato que merece su propio
-ADR, no un parche al final de una fase de endurecimiento.
+No era un fallo de portabilidad: el nodo *podía* ejecutar `fp16`, sólo que lento. Era un fallo
+de **política**, y se corrigió donde correspondía: en
+[`docs/adr/0001-acceleration-ratio.md`](adr/0001-acceleration-ratio.md). El ratio pasa a valer
+`1.0` con GPU, `0.70` con NPU y `0.35` sin acelerador, y cada cuantización declara la
+aceleración que exige: `fp16` sólo en GPU, `int8` desde NPU, `int4` y ternario en cualquier
+nodo. El resultado, con el simulador:
+
+```text
+geekom-a9          high   ncm-chat-fp16
+thinkpad-t14       mid    ncm-chat-int8
+thinkpad-antiguo   low    ncm-chat-int4
+OK: el selector distingue los tres perfiles
+```
 
 **Por qué importa:** el plan asume que el enjambre es heterogéneo y que el reparto por capas
-aprovecha esa diferencia. Con el selector actual, una máquina de 64 GB sin GPU y otra con dos
-RTX 3080 reciben el mismo modelo; el reparto sigue funcionando, pero no aprovecha el hierro.
+aprovecha esa diferencia. Antes del ADR, una máquina de 64 GB sin GPU y otra con dos RTX 3080
+recibían el mismo modelo; el reparto seguía funcionando, pero no aprovechaba el hierro.
 
 ## Limitaciones conocidas
 

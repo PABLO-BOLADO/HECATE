@@ -41,14 +41,32 @@ use serde::{Deserialize, Serialize};
 
 pub use mesh_profiler::HostMetrics;
 
-/// Carga de host a partir de la cual se degrada la IA local.
+/// Carga de CPU **del sistema** a partir de la cual se degrada la IA local.
 pub const DEFAULT_CPU_THRESHOLD: f64 = 0.70;
 
-/// Uso de memoria a partir del cual se degrada la IA local.
+/// Uso de memoria **del sistema** a partir del cual se degrada la IA local.
 pub const DEFAULT_MEMORY_THRESHOLD: f64 = 0.80;
 
-/// Carga a partir de la cual se pausa la IA local en lugar de degradarla.
-pub const DEFAULT_PAUSE_THRESHOLD: f64 = 0.92;
+/// Carga de CPU del sistema a partir de la cual se pausa la IA local en lugar de degradarla.
+///
+/// Bajó de `0.92` a `0.85` con el ADR 0002. No es un ajuste para que el test de la garantía
+/// pase —eso endurece la garantía, no la relaja—: `0.92` dejaba al usuario con el equipo al
+/// 90 % antes de que la IA cediera, que es precisamente la experiencia que el guardián existe
+/// para evitar.
+pub const DEFAULT_PAUSE_THRESHOLD: f64 = 0.85;
+
+/// Uso de memoria **del sistema** a partir del cual se pausa la IA local.
+///
+/// La memoria tiene su propio techo de pausa además del de CPU porque llenar la RAM y llenar
+/// un núcleo no son el mismo fallo: la primera provoca *swap* y congelaciones del escritorio;
+/// la segunda sólo ralentiza.
+pub const DEFAULT_MEMORY_PAUSE_THRESHOLD: f64 = 0.90;
+
+/// CPU consumida por **este proceso** (normalizada por núcleos) a partir de la cual se degrada.
+///
+/// Éste es el umbral que faltaba: la IA local podía acaparar un núcleo entero mientras el
+/// sistema entero parecía ocioso. Ver `docs/adr/0002-host-guarantee.md`.
+pub const DEFAULT_PROCESS_CPU_THRESHOLD: f64 = 0.60;
 
 /// Margen de histéresis: para volver a `Continue`, la carga debe bajar del umbral menos esto.
 pub const DEFAULT_HYSTERESIS: f64 = 0.10;
@@ -123,12 +141,16 @@ struct GuardState {
 /// configuraciones se comparan los umbrales a mano.
 #[derive(Debug)]
 pub struct HostResourceGuard {
-    /// Carga de CPU a partir de la cual se degrada.
+    /// Carga de CPU del sistema a partir de la cual se degrada.
     pub cpu_threshold: f64,
-    /// Uso de memoria a partir del cual se degrada.
+    /// Uso de memoria del sistema a partir del cual se degrada.
     pub memory_threshold: f64,
-    /// Carga a partir de la cual se pausa.
+    /// Carga de CPU del sistema a partir de la cual se pausa.
     pub pause_threshold: f64,
+    /// Uso de memoria del sistema a partir del cual se pausa.
+    pub memory_pause_threshold: f64,
+    /// CPU del propio proceso a partir de la cual se degrada.
+    pub process_cpu_threshold: f64,
     /// Margen de histéresis para volver a `Continue`.
     pub hysteresis: f64,
     state: Mutex<GuardState>,
@@ -146,7 +168,7 @@ impl Default for HostResourceGuard {
 }
 
 impl HostResourceGuard {
-    /// Construye la política.
+    /// Construye la política con los umbrales de sistema; los del proceso van por defecto.
     ///
     /// No valida aquí: [`HostResourceGuard::validate`] existe para poder construir la
     /// política desde configuración y comprobarla una vez.
@@ -161,22 +183,43 @@ impl HostResourceGuard {
             cpu_threshold,
             memory_threshold,
             pause_threshold,
+            memory_pause_threshold: DEFAULT_MEMORY_PAUSE_THRESHOLD,
+            process_cpu_threshold: DEFAULT_PROCESS_CPU_THRESHOLD,
             hysteresis,
             state: Mutex::new(GuardState::default()),
         }
+    }
+
+    /// Fija el techo de memoria que provoca pausa.
+    #[must_use]
+    pub const fn with_memory_pause_threshold(mut self, threshold: f64) -> Self {
+        self.memory_pause_threshold = threshold;
+        self
+    }
+
+    /// Fija el umbral de CPU del propio proceso.
+    ///
+    /// Un valor de `1.0` (o más) lo desactiva, porque `process_cpu` está acotado a `[0, 1]`:
+    /// así se puede volver a la política de sólo-sistema sin tocar el código.
+    #[must_use]
+    pub const fn with_process_cpu_threshold(mut self, threshold: f64) -> Self {
+        self.process_cpu_threshold = threshold;
+        self
     }
 
     /// Valida los umbrales.
     ///
     /// # Errors
     ///
-    /// Devuelve una descripción del problema si algún umbral está fuera de `[0, 1]` o si el
-    /// de pausa no es mayor que el de degradación.
+    /// Devuelve una descripción del problema si algún umbral está fuera de `[0, 1]` o si un
+    /// techo de pausa no es mayor que su umbral de degradación.
     pub fn validate(&self) -> Result<(), String> {
         for (name, value) in [
             ("cpu_threshold", self.cpu_threshold),
             ("memory_threshold", self.memory_threshold),
             ("pause_threshold", self.pause_threshold),
+            ("memory_pause_threshold", self.memory_pause_threshold),
+            ("process_cpu_threshold", self.process_cpu_threshold),
             ("hysteresis", self.hysteresis),
         ] {
             if !(0.0..=1.0).contains(&value) || !value.is_finite() {
@@ -189,6 +232,12 @@ impl HostResourceGuard {
                 self.pause_threshold, self.cpu_threshold
             ));
         }
+        if self.memory_pause_threshold <= self.memory_threshold {
+            return Err(format!(
+                "memory_pause_threshold ({}) debe superar memory_threshold ({})",
+                self.memory_pause_threshold, self.memory_threshold
+            ));
+        }
         Ok(())
     }
 
@@ -197,26 +246,80 @@ impl HostResourceGuard {
     /// Es la política pura: útil para tests deterministas y para auditar por qué se tomó una
     /// decisión. [`HostResourceGuard::should_throttle`] envuelve esta función añadiendo
     /// memoria del estado anterior.
+    ///
+    /// # El orden importa y es el de la severidad
+    ///
+    /// Primero la pausa —CPU del sistema, memoria del sistema, contención—, después la
+    /// degradación —CPU del sistema, memoria, CPU del proceso, contención—. Se comprueba en
+    /// ese orden para que un nodo que cumple varias condiciones a la vez reciba el motivo más
+    /// grave, que es el que el operador necesita leer.
     #[must_use]
     pub fn evaluate(&self, metrics: &HostMetrics) -> ThrottleAction {
-        let load = metrics
-            .cpu_utilization
-            .max(metrics.memory_utilization)
-            .max(metrics.contention);
-        if load >= self.pause_threshold {
+        let system_cpu = metrics.system_cpu();
+        let system_ram = metrics.system_ram();
+        let process_cpu = metrics.process_cpu;
+        let contention = metrics.contention;
+
+        if system_cpu > self.pause_threshold {
             return ThrottleAction::Pause {
                 reason: format!(
-                    "carga del host {load:.2} ≥ {:.2}: la IA local se detiene para no competir",
+                    "CPU del sistema {system_cpu:.2} > {:.2}: la IA local se detiene para no competir",
                     self.pause_threshold
                 ),
             };
         }
-        if load >= self.cpu_threshold {
+        if system_ram > self.memory_pause_threshold {
+            return ThrottleAction::Pause {
+                reason: format!(
+                    "memoria del sistema {system_ram:.2} > {:.2}: la IA local se detiene antes de provocar swap",
+                    self.memory_pause_threshold
+                ),
+            };
+        }
+        if contention > self.pause_threshold {
+            return ThrottleAction::Pause {
+                reason: format!(
+                    "contención medida {contention:.2} > {:.2}: la IA local se detiene",
+                    self.pause_threshold
+                ),
+            };
+        }
+        if system_cpu > self.cpu_threshold {
             return ThrottleAction::Downgrade {
                 from: String::new(),
                 to: String::new(),
                 reason: format!(
-                    "carga del host {load:.2} ≥ {:.2}: se degradea a una variante más ligera",
+                    "CPU del sistema {system_cpu:.2} > {:.2}: se degrada a una variante más ligera",
+                    self.cpu_threshold
+                ),
+            };
+        }
+        if system_ram > self.memory_threshold {
+            return ThrottleAction::Downgrade {
+                from: String::new(),
+                to: String::new(),
+                reason: format!(
+                    "memoria del sistema {system_ram:.2} > {:.2}: se degrada a una variante más ligera",
+                    self.memory_threshold
+                ),
+            };
+        }
+        if process_cpu > self.process_cpu_threshold {
+            return ThrottleAction::Downgrade {
+                from: String::new(),
+                to: String::new(),
+                reason: format!(
+                    "este proceso consume {process_cpu:.2} de CPU > {:.2}: la IA local se degrada a sí misma",
+                    self.process_cpu_threshold
+                ),
+            };
+        }
+        if contention > self.cpu_threshold {
+            return ThrottleAction::Downgrade {
+                from: String::new(),
+                to: String::new(),
+                reason: format!(
+                    "contención medida {contention:.2} > {:.2}: se degrada a una variante más ligera",
                     self.cpu_threshold
                 ),
             };
@@ -224,15 +327,26 @@ impl HostResourceGuard {
         ThrottleAction::Continue
     }
 
+    /// Carga de referencia para la histéresis: el máximo de las señales de **sistema**.
+    ///
+    /// `process_cpu` queda fuera a propósito. La histéresis existe para que un host que
+    /// oscila alrededor de un umbral no haga cargar y descargar modelos en cada muestra; la
+    /// CPU de este proceso responde a lo que la propia IA está haciendo y no oscila por el
+    /// entorno, así que suavizarla sólo retrasaría una decisión que ya es nuestra.
+    fn hysteresis_load(metrics: &HostMetrics) -> f64 {
+        metrics
+            .system_cpu()
+            .max(metrics.system_ram())
+            .max(metrics.contention)
+            .clamp(0.0, 1.0)
+    }
+
     /// Decide la acción aplicando histéresis.
     ///
     /// La firma es `&self` porque el estado se guarda con exclusión mutua interna: el
     /// guardián se comparte entre la tarea de servicio y la de telemetría.
     pub fn should_throttle(&self, metrics: &HostMetrics) -> ThrottleAction {
-        let load = metrics
-            .cpu_utilization
-            .max(metrics.memory_utilization)
-            .max(metrics.contention);
+        let load = Self::hysteresis_load(metrics);
         let mut state = self
             .state
             .lock()
@@ -240,20 +354,25 @@ impl HostResourceGuard {
 
         // Para salir del estado degradado hay que bajar del umbral menos el margen. La pausa
         // tiene un escalón propio, más alto: sin él, salir de `Paused` exigía bajar del
-        // umbral de *degradación* (0,60 con la política por defecto), de modo que un host
-        // estable al 65 % mantenía la IA detenida para siempre sin ser crítico.
+        // umbral de *degradación* menos el margen (0,60 con la política por defecto), de modo
+        // que un host estable entre el 60 % y el 70 % mantenía la IA detenida sin ser
+        // crítico.
         let resume_below = if state.paused {
             (self.pause_threshold - self.hysteresis).max(self.cpu_threshold)
         } else {
             (self.cpu_threshold - self.hysteresis).max(0.0)
         };
-        if state.throttled && load > resume_below {
-            // Sigue por encima del margen de recuperación: se mantiene la decisión dura.
-            return if load >= self.pause_threshold {
+
+        let action = if state.throttled && load > resume_below {
+            // Sigue por encima del margen de recuperación: se mantiene la decisión dura, con
+            // el motivo recalculado para que el log diga la verdad del momento actual.
+            if metrics.system_cpu() > self.pause_threshold
+                || metrics.system_ram() > self.memory_pause_threshold
+                || metrics.contention > self.pause_threshold
+            {
                 ThrottleAction::Pause {
                     reason: format!(
-                        "carga del host {load:.2} ≥ {:.2}: la IA local sigue detenida",
-                        self.pause_threshold
+                        "carga del host {load:.2} sigue por encima de {resume_below:.2}: la IA local continúa detenida"
                     ),
                 }
             } else {
@@ -264,10 +383,16 @@ impl HostResourceGuard {
                         "carga del host {load:.2} sigue por encima de {resume_below:.2}: se mantiene la degradación"
                     ),
                 }
-            };
-        }
+            }
+        } else {
+            self.evaluate(metrics)
+        };
 
-        let action = self.evaluate(metrics);
+        // El estado se actualiza **siempre**, también en la rama de histéresis. Antes sólo se
+        // actualizaba cuando la decisión venía de `evaluate`, así que `paused` podía quedar
+        // en `false` con la IA detenida y la siguiente recuperación usaba el escalón de
+        // degradación en vez del de pausa. Era un estado incoherente que hacía la política
+        // dependiente de por dónde había pasado, no de dónde está.
         state.throttled = !matches!(action, ThrottleAction::Continue);
         state.paused = matches!(action, ThrottleAction::Pause { .. });
         action
@@ -301,7 +426,10 @@ impl HostResourceGuard {
                         .map(|variant| variant.variant_id.clone()),
                 })
             }
-            ThrottleAction::Downgrade { .. } => {
+            ThrottleAction::Downgrade {
+                reason: decided_reason,
+                ..
+            } => {
                 // Un worker pausado no expone variante activa, pero puede tener una cargada
                 // esperando. Reanudar antes de decidir evita el bucle "pausado → no hay nada
                 // que degradar → pausado", que dejaba la IA detenida para siempre aunque la
@@ -369,10 +497,12 @@ impl HostResourceGuard {
                     action: ThrottleAction::Downgrade {
                         from: active.variant_id.clone(),
                         to: next.variant_id.clone(),
+                        // El motivo de la decisión se conserva tal cual: es el que dice qué
+                        // señal disparó el cambio (CPU del sistema, memoria o CPU de este
+                        // proceso). Reconstruirlo aquí perdía esa información y hacía que
+                        // toda degradación pareciera causada por la CPU del sistema.
                         reason: format!(
-                            "carga del host {:.2} ≥ {:.2}: {} → {} ({:.2} GB → {:.2} GB)",
-                            metrics.effective_load(),
-                            self.cpu_threshold,
+                            "{decided_reason}; {} → {} ({:.2} GB → {:.2} GB)",
                             active.variant_id,
                             next.variant_id,
                             active.resident_gb(),
@@ -876,27 +1006,31 @@ mod tests {
     #[test]
     fn a_paused_worker_recovers_on_a_host_that_is_merely_busy() {
         // Regresión: la salida de `Paused` usaba el umbral de degradación menos el margen
-        // (0,60), no el de pausa menos el margen (0,82). Un host estabilizado al 65 % —carga
-        // normal que la propia política sólo considera "degradable"— dejaba la IA detenida
-        // indefinidamente: el worker no expone variante activa al estar pausado, así que la
-        // rama de degradación lo volvía a pausar. Es el `Paused` permanente que el guardián
-        // no puede permitirse.
+        // (0,60), no el de pausa menos el margen (0,75 con el ADR 0002). Un host estabilizado
+        // en la franja degradable —carga que la propia política considera normal— dejaba la
+        // IA detenida indefinidamente: el worker no expone variante activa al estar pausado,
+        // así que la rama de degradación lo volvía a pausar. Es el `Paused` permanente que el
+        // guardián no puede permitirse.
         let mut worker = worker();
         let guard = HostResourceGuard::default();
-        for cpu in [0.20, 0.75, 0.85, 0.95] {
+        // Una sola degradación antes de la pausa: si el nodo llegara ya a la variante más
+        // ligera, salir de `Paused` dentro de la banda degradable volvería a pausarlo por
+        // falta de margen, que es otra regla y tiene su propio test.
+        for cpu in [0.20, 0.75, 0.95] {
             guard
                 .enforce(&mut worker, &metrics(cpu, 0.5))
                 .expect("aplica");
         }
         assert!(worker.is_paused(), "la carga crítica debe pausar");
 
-        // La carga baja a un nivel no crítico pero alto: 65 %.
+        // La carga baja a la franja degradable: 0,72 está por encima del umbral de
+        // degradación (0,70) y por debajo del escalón de recuperación de la pausa (0,75).
         let report = guard
-            .enforce(&mut worker, &metrics(0.65, 0.5))
+            .enforce(&mut worker, &metrics(0.72, 0.5))
             .expect("aplica");
         assert!(
             !worker.is_paused(),
-            "un host al 65 % no es crítico: la IA debe volver a servir degradada"
+            "un host al 72 % no es crítico: la IA debe volver a servir degradada"
         );
         assert_eq!(report.action.kind(), "downgrade");
         assert!(worker.active_variant().is_some());

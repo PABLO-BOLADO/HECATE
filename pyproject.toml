@@ -43,6 +43,9 @@ dev = [
     "pytest>=8.2.0",
     "pytest-cov>=5.0.0",
     "grpcio-tools>=1.66",
+    # Valida `docker/docker-compose.yml` sin necesidad de Docker: la verificación del
+    # laboratorio tiene que funcionar en una máquina sin motor de contenedores.
+    "pyyaml>=6.0",
 ]
 all = ["hecate[dev]"]
 

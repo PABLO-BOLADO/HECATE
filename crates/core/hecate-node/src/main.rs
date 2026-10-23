@@ -190,8 +190,10 @@ OPCIONES DE `zoo`:
   --emit                    Imprime el catálogo en JSON y termina
 
 OPCIONES DE `guard`:
-  --cpu <0..1>              Carga de CPU simulada (por defecto 0.75)
-  --mem <0..1>              Uso de memoria simulado (por defecto 0.50)
+  --cpu <0..1>              Carga de CPU del sistema simulada (por defecto 0.75)
+  --mem <0..1>              Uso de memoria del sistema simulado (por defecto 0.50)
+  --process-cpu <0..1>      CPU consumida por este proceso (por defecto 0)
+  --process-ram <0..1>      Memoria de este proceso como fracción del total (por defecto 0)
   --task <nombre>           Tarea servida (por defecto `chat`)
   --catalog <fichero>       Catálogo JSON (por defecto, el de referencia)
   --vram-gb <n>             VRAM del nodo simulado (por defecto 8)
@@ -1021,12 +1023,27 @@ fn guard_cmd(args: &[String]) -> CliResult {
     };
 
     let mut history = Vec::new();
+    let process_cpu = match value(args, "--process-cpu") {
+        Some(raw) => raw
+            .parse::<f64>()
+            .map_err(|_| format!("--process-cpu inválido: {raw}"))?,
+        None => 0.0,
+    };
+    let process_ram = match value(args, "--process-ram") {
+        Some(raw) => raw
+            .parse::<f64>()
+            .map_err(|_| format!("--process-ram inválido: {raw}"))?,
+        None => 0.0,
+    };
     for (cpu, memory) in steps {
-        let metrics = mesh_profiler::HostMetrics::new(cpu, memory);
+        let metrics =
+            mesh_profiler::HostMetrics::new(cpu, memory).with_process(process_cpu, process_ram);
         let report = guard.enforce(&mut worker, &metrics)?;
         history.push(serde_json::json!({
             "cpu": cpu,
             "memory": memory,
+            "process_cpu": process_cpu,
+            "process_ram": process_ram,
             "action": report.action,
             "changed": report.changed,
             "active_variant": report.active_variant,
@@ -1041,6 +1058,8 @@ fn guard_cmd(args: &[String]) -> CliResult {
             "cpu_threshold": guard.cpu_threshold,
             "memory_threshold": guard.memory_threshold,
             "pause_threshold": guard.pause_threshold,
+            "memory_pause_threshold": guard.memory_pause_threshold,
+            "process_cpu_threshold": guard.process_cpu_threshold,
             "hysteresis": guard.hysteresis,
         },
         "steps": history,

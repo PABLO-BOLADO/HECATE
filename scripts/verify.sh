@@ -11,19 +11,23 @@
 #     4. pytest + cobertura      (suite del plano de datos)
 #     5. contrato Protobuf       (los stubs de Python no derivan del `.proto`)
 #     6. fixture de paridad      (congela lo que hace el cuantizador de Python)
+#     7. fixture de aceleración  (congela la política del ADR 0001 en los dos planos)
 #
 #   Contrato y plano de control — Rust + Tokio (`crates/core`)
-#     7. cargo fmt --check       (formato de Rust)
-#     8. cargo clippy -D warnings(análisis estático con los lints del workspace)
-#     9. cargo test --workspace  (tests de unidad + integración de Rust)
-#    10. cargo build --release   (el binario `hecate-node` compila y enlaza)
-#    11. bench sólo en release   (el binario debug se niega a medir, y se comprueba)
+#     8. cargo fmt --check       (formato de Rust)
+#     9. cargo clippy -D warnings(análisis estático con los lints del workspace)
+#    10. cargo clippy::pedantic  (sin avisos fuera de la lista justificada)
+#    11. cargo test --workspace  (tests de unidad + integración de Rust)
+#    12. cargo build --release   (el binario `hecate-node` compila y enlaza)
+#    13. bench sólo en release   (el binario debug se niega a medir, y se comprueba)
 #
-#   SCM y documentación
-#    12. versión alineada        (Cargo.toml como fuente única)
-#    13. andamiaje               (política, visibilidad y recetas del justfile)
-#    14. visibilidad para LLMs   (`llms.txt` y `.well-known/ai.txt` válidos)
-#    15. README.md y docs/*.md existen y no están vacíos
+#   SCM, documentación y laboratorio
+#    14. versión alineada        (Cargo.toml como fuente única)
+#    15. andamiaje               (política, visibilidad y recetas del justfile)
+#    16. visibilidad para LLMs   (`llms.txt` y `.well-known/ai.txt` válidos)
+#    17. laboratorio Docker      (coherencia estática: no levanta contenedores)
+#    18. enlaces internos        (resuelven dentro del repositorio, sin red)
+#    19. README.md y docs/*.md existen y no están vacíos
 #
 # Uso:
 #   ./scripts/verify.sh                 # verificación completa (ambos planos)
@@ -62,6 +66,18 @@ REQUIRED_DOCS=(
   "docs/incidents/git-authorship.md"
   "docs/benchmarks/hardware-real.md"
   "docs/benchmarks/host-guarantee.md"
+  "docs/benchmarks/docker-lab.md"
+  "docs/adr/0001-acceleration-ratio.md"
+  "docs/adr/0002-host-guarantee.md"
+  "docs/adr/README.md"
+  "docs/hosting.md"
+  "docs/portability.md"
+  "docker/README.md"
+  "docker/docker-compose.yml"
+  "docker/Dockerfile.node"
+  "docker/Dockerfile.slm"
+  "docker/apply-netem.sh"
+  "docker/test-failover.sh"
   "docs/scm.md"
   "docs/hosting.md"
   "docs/performance/hot-paths.md"
@@ -79,8 +95,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=17
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=12
+STEP_TOTAL=19
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=13
 STEP=0
 
 section() {
@@ -205,23 +221,32 @@ pass "los stubs generados coinciden con proto/hecate/mesh/v1/dataplane.proto"
 section "paridad de cuantización · el fixture coincide con el algoritmo de Python"
 [[ -f "scripts/emit_quant_fixture.py" ]] || die "falta scripts/emit_quant_fixture.py"
 "$PY" scripts/emit_quant_fixture.py --check
-pass "el fixture de paridad está al día"
+pass "el fixture de paridad de cuantización está al día"
 
-# ------------------------------------------------------------- 7. cargo fmt
+# ------------------------------------------------ 7. fixture de aceleración (ADR 0001)
+# El ADR 0001 hace que los dos planos tengan que calcular el mismo ratio de aceleración y la
+# misma tabla de admisibilidad. El fixture congela la salida de Python; si cambia la política
+# sin regenerarlo, el test de paridad de Rust daría un falso verde.
+section "paridad de aceleración · el fixture coincide con el ADR 0001"
+[[ -f "scripts/emit_acceleration_fixture.py" ]] || die "falta scripts/emit_acceleration_fixture.py"
+"$PY" scripts/emit_acceleration_fixture.py --check
+pass "el fixture de paridad de aceleración está al día"
+
+# ------------------------------------------------------------- 8. cargo fmt
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo fmt --check · formato de Rust"
   "$CARGO_BIN" fmt --all -- --check
   pass "formato consistente"
 fi
 
-# ------------------------------------------------------------ 8. cargo clippy
+# ------------------------------------------------------------ 9. cargo clippy
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo clippy · lints del workspace (warnings = error)"
   "$CARGO_BIN" clippy --workspace --all-targets --locked -- -D warnings
   pass "clippy limpio"
 fi
 
-# --------------------------------------------------------- 9. clippy pedantic
+# --------------------------------------------------------- 10. clippy pedantic
 # `pedantic` completo con la lista de excepciones de `Cargo.toml` aplicada. Fuera de esa
 # lista no puede quedar ni un aviso: si aparece uno, o se corrige o se documenta con su
 # razón en `[workspace.lints.clippy]`.
@@ -237,21 +262,21 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "pedantic limpio fuera de la lista justificada"
 fi
 
-# ------------------------------------------------------------- 10. cargo test
+# ------------------------------------------------------------- 11. cargo test
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo test · suite del plano de control (Rust + Tokio)"
   "$CARGO_BIN" test --workspace --locked
   pass "tests de Rust en verde"
 fi
 
-# ------------------------------------------------------- 11. build de release
+# ------------------------------------------------------- 12. build de release
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo build --release · binario hecate-node"
   "$CARGO_BIN" build --release --locked -p hecate_node
   pass "binario de release compilado y enlazado"
 fi
 
-# ------------------------------------------ 12. los benchmarks exigen release
+# ------------------------------------------ 13. los benchmarks exigen release
 # Medir con el binario de debug da ~70x menos GFLOPS y clasifica mal el tier del nodo, que
 # es lo que decide la variante de modelo. El binario se niega; aquí se comprueba que se
 # niega de verdad, ejecutándolo (un test que no puede fallar no es un test).
@@ -274,29 +299,39 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "debug rechazado, release aceptado"
 fi
 
-# ----------------------------------------------- 13. versión alineada (fuente única)
+# ----------------------------------------------- 14. versión alineada (fuente única)
 section "versión · Cargo.toml como fuente única"
 "$PY" scripts/check_versions.py
 pass "versión alineada entre Rust, Python, CHANGELOG y CITATION"
 
-# ------------------------------------------------------------ 14. andamiaje
+# ------------------------------------------------------------ 15. andamiaje
 section "andamiaje · política, visibilidad y recetas"
 bash scripts/check-scaffolding.sh
 pass "andamiaje completo"
 
-# -------------------------------------------------- 15. visibilidad para LLMs
+# -------------------------------------------------- 16. visibilidad para LLMs
 section "llms.txt · estructura y enlaces"
 bash scripts/check-llms-txt.sh
 pass "llms.txt y .well-known/ai.txt válidos"
 
-# ------------------------------------------ 16. enlaces internos (sin salir a Internet)
+# ---------------------------------------- 17. laboratorio Docker (sin ejecutarlo)
+# El laboratorio no se puede levantar aquí —esta máquina no tiene Docker— pero sí se puede
+# comprobar que es coherente: sintaxis de los dos scripts, estructura del compose, servicios
+# que los scripts esperan, puertos en loopback y `.dockerignore`. Lo que no se comprueba —que
+# los contenedores arranquen— está declarado como pendiente en docs/benchmarks/docker-lab.md.
+section "laboratorio Docker · coherencia estática (no se ejecuta)"
+[[ -f "scripts/check_docker_lab.py" ]] || die "falta scripts/check_docker_lab.py"
+"$PY" scripts/check_docker_lab.py
+pass "laboratorio Docker coherente"
+
+# ------------------------------------------ 18. enlaces internos (sin salir a Internet)
 # Detecta un enlace del README o de llms.txt que apunta a un fichero que ya no existe. No
 # comprueba los externos: la verificación obligatoria tiene que funcionar sin conexión.
 section "enlaces internos · resuelven dentro del repositorio"
 "$PY" scripts/check_hosting_links.py --offline
 pass "todos los enlaces internos resuelven"
 
-# --------------------------------------------------------- 17. documentación
+# --------------------------------------------------------- 19. documentación
 section "documentación · README y docs"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do

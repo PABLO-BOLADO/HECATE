@@ -1,0 +1,104 @@
+# syntax=docker/dockerfile:1
+#
+# Servidor de un modelo pequeño real (llama.cpp + Qwen2.5-0.5B-Instruct Q4_K_M) para el
+# laboratorio.
+#
+# # Para qué está, y para qué no
+#
+# Está para que el laboratorio no mida sólo procesos hablando entre sí: hay un servidor de
+# inferencia de verdad en la topología, con su propio proceso, su propio puerto y su propio
+# ciclo de vida. Sirve para comprobar comportamiento —que el contenedor arranca, responde,
+# aguanta la red degradada y muere de forma limpia—, no rendimiento. Las cifras de tokens por
+# segundo de este contenedor **no se publican**: es CPU compartida dentro de un contenedor, en
+# el mismo equipo que ejecuta el resto del laboratorio, y cualquier número medido ahí no dice
+# nada sobre un despliegue real.
+#
+# # Reproducibilidad del modelo
+#
+# La descarga apunta a `main` del repositorio de HuggingFace, que es una referencia móvil. Se
+# puede fijar una revisión con `--build-arg MODEL_REVISION=<sha>`; y si se conoce el hash del
+# fichero, `--build-arg MODEL_SHA256=<sha256>` hace que el build falle si el contenido cambió.
+# Sin ese hash el build es funcionalmente reproducible pero no byte a byte, y se dice.
+
+ARG LLAMA_CPP_REF=master
+
+# ---------------------------------------------------------------- compilación de llama.cpp
+FROM debian:bookworm-slim AS llama
+
+ARG LLAMA_CPP_REF
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        ca-certificates \
+        cmake \
+        git \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+
+# Se compila desde una revisión concreta y se deja constancia en la etiqueta de la imagen. El
+# clon superficial basta: no se necesita el historial para compilar.
+RUN git clone --depth 1 --branch "${LLAMA_CPP_REF}" https://github.com/ggerganov/llama.cpp.git . \
+ && git rev-parse HEAD > /llama-cpp-commit.txt
+
+# Sin tests, sin ejemplos y sin soporte de descarga por `curl`: sólo el servidor. `GGML_NATIVE`
+# desactivado para que la imagen no quede atada a las instrucciones de la máquina que la
+# construye; en un laboratorio de comportamiento no compensa el riesgo de un `SIGILL` en otra.
+RUN cmake -B build \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DLLAMA_CURL=OFF \
+        -DLLAMA_BUILD_TESTS=OFF \
+        -DLLAMA_BUILD_EXAMPLES=OFF \
+        -DLLAMA_BUILD_SERVER=ON \
+        -DGGML_NATIVE=OFF \
+ && cmake --build build --target llama-server --parallel "$(nproc)"
+
+# ---------------------------------------------------------------- descarga del modelo
+FROM debian:bookworm-slim AS model
+
+ARG MODEL_REPO=Qwen/Qwen2.5-0.5B-Instruct-GGUF
+ARG MODEL_FILE=qwen2.5-0.5b-instruct-q4_k_m.gguf
+ARG MODEL_REVISION=main
+ARG MODEL_SHA256=
+
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /models
+RUN curl -fsSL -o "${MODEL_FILE}" \
+        "https://huggingface.co/${MODEL_REPO}/resolve/${MODEL_REVISION}/${MODEL_FILE}" \
+ && if [ -n "${MODEL_SHA256}" ]; then \
+        echo "${MODEL_SHA256}  ${MODEL_FILE}" | sha256sum -c - ; \
+    else \
+        echo "sin MODEL_SHA256: el fichero del modelo no está verificado byte a byte" >&2 ; \
+    fi \
+ && printf '%s\n' "${MODEL_REPO}@${MODEL_REVISION}/${MODEL_FILE}" > /models/SOURCE.txt
+
+# ---------------------------------------------------------------- imagen de ejecución
+FROM debian:bookworm-slim AS runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        libgomp1 \
+        libstdc++6 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=llama /src/build/bin/llama-server /usr/local/bin/llama-server
+COPY --from=llama /src/build/bin/*.so* /usr/local/lib/
+COPY --from=llama /llama-cpp-commit.txt /llama-cpp-commit.txt
+COPY --from=model /models /models
+
+ENV LD_LIBRARY_PATH=/usr/local/lib
+ENV MODEL_PATH=/models/qwen2.5-0.5b-instruct-q4_k_m.gguf
+
+RUN useradd --create-home --uid 10002 slm
+USER slm
+
+EXPOSE 8080
+
+# Contexto corto a propósito: el laboratorio hace peticiones de una línea. Un contexto grande
+# sólo añadiría memoria retenida a un contenedor que no la necesita.
+ENTRYPOINT ["llama-server"]
+CMD ["--host", "0.0.0.0", "--port", "8080", "--ctx-size", "2048", "--threads", "2", "--no-webui"]

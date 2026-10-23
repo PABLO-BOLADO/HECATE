@@ -1,0 +1,71 @@
+# syntax=docker/dockerfile:1
+#
+# Nodo HECATE para el laboratorio: plano de control en Rust y plano de datos en Python en la
+# misma imagen, porque el laboratorio mide **comportamiento** de un pipeline completo y no
+# rendimiento. Separarlos en dos imágenes obligaría a mantener dos versiones sincronizadas sin
+# ganar nada medible.
+#
+# `protoc` no se instala: `mesh-proto` lo toma de `protoc-bin-vendored` desde el build script,
+# así que `cargo build` es suficiente en cualquier máquina, también dentro de un contenedor.
+
+# ---------------------------------------------------------------- compilación del plano de control
+FROM rust:1.88-bookworm AS control
+
+WORKDIR /src
+
+# El manifiesto del workspace y el del crate de pruebas de integración, porque el workspace los
+# declara como miembros y `cargo` falla si no están. Se copian aparte para aprovechar la caché
+# de capas: mientras no cambien las dependencias, esta capa se reutiliza.
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+COPY proto ./proto
+COPY tests/rust/Cargo.toml ./tests/rust/Cargo.toml
+
+# Código de los miembros que no se necesita para compilar el binario pero que el manifiesto
+# exige que existan.
+RUN mkdir -p tests/rust/src && \
+    [ -f tests/rust/src/lib.rs ] || echo '//! Miembro de pruebas del workspace.' > tests/rust/src/lib.rs
+
+RUN cargo build --release --locked -p hecate_node
+
+# ---------------------------------------------------------------- imagen de ejecución
+FROM debian:bookworm-slim AS runtime
+
+# `iproute2` es imprescindible y no es un adorno: sin `tc` no se puede aplicar el `netem` que
+# introduce los 5 ms de retardo y el 0,1 % de pérdida. `curl` sirve para las comprobaciones de
+# salud del `docker-compose`, y `python3` ejecuta el plano de datos.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        iproute2 \
+        python3 \
+        python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+# PyTorch desde el índice de CPU: la imagen no necesita CUDA y la variante con CUDA pesa
+# varios gigabytes más sin aportar nada a un laboratorio de comportamiento de red.
+RUN pip3 install --no-cache-dir --break-system-packages \
+        --index-url https://download.pytorch.org/whl/cpu \
+        "torch>=2.4" \
+ && pip3 install --no-cache-dir --break-system-packages grpcio protobuf numpy
+
+WORKDIR /app
+COPY pyproject.toml README.md ./
+COPY python ./python
+
+# `--no-deps` porque las dependencias ya están instaladas arriba, con el índice correcto para
+# torch. Repetir la resolución aquí volvería a descargar la rueda de CUDA en algunas plataformas.
+RUN pip3 install --no-cache-dir --break-system-packages --no-deps .
+
+COPY --from=control /src/target/release/hecate-node /usr/local/bin/hecate-node
+
+# Usuario sin privilegios. El laboratorio necesita `NET_ADMIN` para `tc`, que se concede por
+# contenedor en `docker-compose.yml` y no aquí: la imagen no debe pedir privilegios por defecto.
+RUN useradd --create-home --uid 10001 hecate
+USER hecate
+
+EXPOSE 17010 50051
+
+# Sin `ENTRYPOINT` que adivine el papel: el mismo binario y el mismo intérprete sirven para el
+# plano de control y el de datos, y es el `command` del compose el que dice cuál es cuál.
+CMD ["hecate-node", "--help"]

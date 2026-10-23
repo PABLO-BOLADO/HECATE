@@ -26,6 +26,16 @@ LATENCY_SCALE_MS: float = 10.0
 #: Peso de la penalización por latencia.
 LATENCY_WEIGHT: float = 0.3
 
+#: Fracción de aceleración del dispositivo de referencia que aporta una GPU.
+#: Decisión razonada en ``docs/adr/0001-acceleration-ratio.md``.
+REFERENCE_CLASS: float = 1.0
+
+#: Fracción de aceleración que aporta una NPU cuando no hay GPU. Política, no medida.
+NPU_CLASS: float = 0.70
+
+#: Fracción de aceleración de un nodo sin GPU ni NPU.
+CPU_ONLY_CLASS: float = 0.35
+
 
 class FieldSource(Enum):
     """Origen de un campo del perfil."""
@@ -131,7 +141,30 @@ class NodeCapabilityProfile:
 
     @property
     def acceleration_ratio(self) -> float:
-        """Ratio de aceleración frente a CPU, derivado de la VRAM."""
+        """Fracción de la aceleración del **dispositivo de referencia** que este nodo tiene.
+
+        No es «cuánto más rápido que una CPU»: es «qué parte del acelerador de referencia
+        tiene este nodo». El catálogo declara la latencia de cada variante medida en esa
+        referencia, que tiene GPU; comparar una medida de GPU contra un rendimiento de CPU
+        como si fueran la misma clase de máquina es el error que corrigió el ADR 0001.
+
+        Toma exactamente tres valores: ``1.0`` con GPU, :data:`NPU_CLASS` con NPU y
+        :data:`CPU_ONLY_CLASS` sin acelerador. Son valores de política, no medidas.
+        """
+        if self.gpu_vram_gb > 0.0:
+            return REFERENCE_CLASS
+        if self.npu_tops > 0.0:
+            return NPU_CLASS
+        return CPU_ONLY_CLASS
+
+    @property
+    def accelerator_speedup(self) -> float:
+        """Ganancia de velocidad atribuida a la VRAM, sin clase de nodo.
+
+        Es la parte física del multiplicador de latencia: de ``1x`` sin GPU a ``~12x`` con
+        24 GB, con saturación. Se combina con :attr:`acceleration_ratio`; están separadas
+        porque ésta ordena dos GPU entre sí y el ratio ordena GPU contra NPU contra CPU.
+        """
         if self.gpu_vram_gb <= 0.0:
             return 1.0
         return 1.0 + 11.0 * (self.gpu_vram_gb / (self.gpu_vram_gb + 8.0))

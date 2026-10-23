@@ -1,0 +1,116 @@
+{
+  "_about": "Congela el ratio de aceleración y la ganancia por VRAM del ADR 0001 tal y como los calcula Python. El test de Rust exige reproducirlos; ver docs/adr/0001-acceleration-ratio.md",
+  "_generated_by": "scripts/emit_acceleration_fixture.py",
+  "quantization_demand": {
+    "fp16": 0.9,
+    "int8": 0.5,
+    "int4": 0.0,
+    "ternary": 0.0
+  },
+  "cases": [
+    {
+      "node_id": "geekom-dos-rtx3080",
+      "gpu_vram_gb": 24.0,
+      "npu_tops": 0.0,
+      "acceleration_ratio": 1.0,
+      "accelerator_speedup": 9.25,
+      "admissible": {
+        "fp16": true,
+        "int8": true,
+        "int4": true,
+        "ternary": true
+      }
+    },
+    {
+      "node_id": "t14-igpu",
+      "gpu_vram_gb": 4.0,
+      "npu_tops": 0.0,
+      "acceleration_ratio": 1.0,
+      "accelerator_speedup": 4.666666666666666,
+      "admissible": {
+        "fp16": true,
+        "int8": true,
+        "int4": true,
+        "ternary": true
+      }
+    },
+    {
+      "node_id": "t14-npu-sin-gpu",
+      "gpu_vram_gb": 0.0,
+      "npu_tops": 11.0,
+      "acceleration_ratio": 0.7,
+      "accelerator_speedup": 1.0,
+      "admissible": {
+        "fp16": false,
+        "int8": true,
+        "int4": true,
+        "ternary": true
+      }
+    },
+    {
+      "node_id": "thinkpad-antiguo",
+      "gpu_vram_gb": 0.0,
+      "npu_tops": 0.0,
+      "acceleration_ratio": 0.35,
+      "accelerator_speedup": 1.0,
+      "admissible": {
+        "fp16": false,
+        "int8": false,
+        "int4": true,
+        "ternary": true
+      }
+    },
+    {
+      "node_id": "workstation-sin-gpu-64gb",
+      "gpu_vram_gb": 0.0,
+      "npu_tops": 0.0,
+      "acceleration_ratio": 0.35,
+      "accelerator_speedup": 1.0,
+      "admissible": {
+        "fp16": false,
+        "int8": false,
+        "int4": true,
+        "ternary": true
+      }
+    },
+    {
+      "node_id": "limite-vram-positiva-minima",
+      "gpu_vram_gb": 0.001,
+      "npu_tops": 0.0,
+      "acceleration_ratio": 1.0,
+      "accelerator_speedup": 1.0013748281464816,
+      "admissible": {
+        "fp16": true,
+        "int8": true,
+        "int4": true,
+        "ternary": true
+      }
+    },
+    {
+      "node_id": "limite-npu-y-gpu",
+      "gpu_vram_gb": 6.0,
+      "npu_tops": 45.0,
+      "acceleration_ratio": 1.0,
+      "accelerator_speedup": 5.714285714285714,
+      "admissible": {
+        "fp16": true,
+        "int8": true,
+        "int4": true,
+        "ternary": true
+      }
+    },
+    {
+      "node_id": "limite-npu-minima",
+      "gpu_vram_gb": 0.0,
+      "npu_tops": 0.001,
+      "acceleration_ratio": 0.7,
+      "accelerator_speedup": 1.0,
+      "admissible": {
+        "fp16": false,
+        "int8": true,
+        "int4": true,
+        "ternary": true
+      }
+    }
+  ]
+}

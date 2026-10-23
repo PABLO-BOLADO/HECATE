@@ -14,8 +14,14 @@
 
 use std::collections::BTreeMap;
 
+use mesh_profiler::{
+    CPU_ONLY_CLASS, NPU_CLASS, NodeCapabilityProfile, REFERENCE_CLASS, StorageKind,
+};
 use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
-use mesh_scheduler::{AssignOptions, LayerRange, NodeCapacity, ShardingError, assign_layers};
+use mesh_scheduler::{
+    AssignOptions, LayerRange, ModelZoo, NodeCapacity, Quantization, ShardingError, TaskSpec,
+    assign_layers, select_variant,
+};
 use proptest::prelude::*;
 
 /// Estrategia para una malla de nodos con capacidades heterogéneas.
@@ -239,5 +245,123 @@ proptest! {
         prop_assert!(route.cost.is_finite(), "coste no finito: {}", route.cost);
         prop_assert!(route.cost >= 0.0, "coste negativo: {}", route.cost);
         prop_assert!(!route.nodes.is_empty(), "ruta sin nodos");
+    }
+}
+
+/// Perfil de capacidad con la clase de acelerador que se pida.
+///
+/// La CPU y el ancho de banda se dejan holgados a propósito: lo que se comprueba es la
+/// **clase** de acelerador, no la lentitud de un nodo concreto, y un nodo lento podría no
+/// admitir ninguna variante por latencia y dejar la comprobación vacía sin decir nada.
+fn capability(node_id: &str, vram_gb: f64, npu_tops: f64, ram_gb: f64) -> NodeCapabilityProfile {
+    NodeCapabilityProfile {
+        node_id: node_id.to_owned(),
+        cpu_cores: 8,
+        cpu_ghz: 3.0,
+        cpu_gflops: 60.0,
+        ram_gb,
+        ram_available_gb: ram_gb,
+        memory_bandwidth_gbps: 25.0,
+        gpu_vram_gb: vram_gb,
+        gpu_name: if vram_gb > 0.0 {
+            Some("test-gpu".to_owned())
+        } else {
+            None
+        },
+        npu_tops,
+        disk_type: StorageKind::Ssd,
+        disk_read_mbps: 2000.0,
+        network_latency_ms: 0.3,
+        current_load: 0.0,
+        sources: BTreeMap::new(),
+        profiled_unix_ms: 1,
+    }
+}
+
+proptest! {
+    /// Un nodo sin acelerador nunca recibe una variante que exija aceleración.
+    ///
+    /// Es el invariante que corrigió el ADR 0001: la RAM no compra precisión si no hay con
+    /// qué moverla. Se comprueba para cualquier RAM, incluida la que haría caber `fp16` de
+    /// sobra, porque el caso peligroso es exactamente ése.
+    #[test]
+    fn no_gpu_node_gets_accelerated_variant(ram_gb in 8.0_f64..256.0) {
+        let profile = capability("cpu", 0.0, 0.0, ram_gb);
+        let zoo = ModelZoo::hecate_reference();
+        for task in ["chat", "embedding"] {
+            let Ok(selection) = select_variant(&profile, &TaskSpec::new(task), &zoo) else {
+                continue;
+            };
+            prop_assert_eq!(
+                selection.variant.quantization.acceleration_demand().to_bits(),
+                0.0_f64.to_bits(),
+                "un nodo CPU-only recibió {} para la tarea {} con {} GB de RAM",
+                selection.variant.quantization.as_str(),
+                task,
+                ram_gb
+            );
+        }
+    }
+
+    /// Un nodo con NPU y sin GPU nunca alcanza la precisión que exige una GPU.
+    ///
+    /// La NPU sube el techo un escalón, no dos: `int8` sí, `fp16` no. Si algún día se
+    /// declara una NPU más capaz, el cambio se hace en el ADR y no aquí.
+    #[test]
+    fn npu_node_never_reaches_gpu_precision(
+        ram_gb in 16.0_f64..256.0,
+        tops in 1.0_f64..50.0,
+    ) {
+        let profile = capability("npu", 0.0, tops, ram_gb);
+        let zoo = ModelZoo::hecate_reference();
+        for task in ["chat", "embedding"] {
+            let Ok(selection) = select_variant(&profile, &TaskSpec::new(task), &zoo) else {
+                continue;
+            };
+            prop_assert!(
+                selection.variant.quantization.acceleration_demand() <= 0.50,
+                "un nodo con NPU recibió {} para la tarea {}",
+                selection.variant.quantization.as_str(),
+                task
+            );
+        }
+    }
+
+    /// Más aceleración nunca reduce la precisión disponible: el techo es monótono.
+    ///
+    /// Si el techo no fuera monótono, añadir una NPU a un nodo podría **quitarle** una
+    /// variante, y el operador vería que mejorar el hierro empeora la asignación.
+    #[test]
+    fn more_acceleration_never_shrinks_the_allowed_precision(
+        low in 0.0_f64..1.0,
+        delta in 0.0_f64..1.0,
+    ) {
+        let high = (low + delta).min(1.0);
+        for quantization in Quantization::all() {
+            if quantization.is_admissible_with(low) {
+                prop_assert!(
+                    quantization.is_admissible_with(high),
+                    "{} se admite con {low} y deja de admitirse con {high}",
+                    quantization.as_str()
+                );
+            }
+        }
+    }
+
+    /// El ratio de aceleración es siempre uno de los tres valores de la política.
+    ///
+    /// Un cuarto valor —o un `NaN`— rompería todos los umbrales a la vez sin fallar en
+    /// ningún sitio: las comparaciones con `NaN` son falsas y el nodo se quedaría sin
+    /// variantes culpando a la memoria.
+    #[test]
+    fn acceleration_ratio_only_takes_the_three_declared_values(
+        vram_gb in 0.0_f64..64.0,
+        npu_tops in 0.0_f64..50.0,
+    ) {
+        let ratio = capability("x", vram_gb, npu_tops, 32.0).acceleration_ratio();
+        prop_assert!(
+            [CPU_ONLY_CLASS, NPU_CLASS, REFERENCE_CLASS].contains(&ratio),
+            "ratio fuera de la política: {ratio}"
+        );
     }
 }

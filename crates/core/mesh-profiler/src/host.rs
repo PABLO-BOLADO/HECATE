@@ -20,17 +20,35 @@ use crate::error::ProfilerError;
 const BYTES_PER_GIB: f64 = 1_073_741_824.0;
 
 /// Instantánea de la carga del host.
+///
+/// # Dos pares de cifras, no una
+///
+/// `cpu_utilization` y `memory_utilization` describen el **sistema**; `process_cpu` y
+/// `process_ram` describen **este proceso**. La distinción no es cosmética: un nodo con el
+/// sistema al 30 % pero este proceso clavado al 90 % de un núcleo es un nodo donde la IA
+/// local está acaparando, y un nodo al 80 % de sistema con este proceso al 5 % es un nodo
+/// ocupado por otra cosa. Las dos situaciones piden decisiones distintas, y con una sola
+/// cifra se tomaba la misma. Ver `docs/adr/0002-host-guarantee.md`.
+///
+/// Los nombres `cpu_utilization` / `memory_utilization` se conservan por compatibilidad con
+/// lo ya serializado; [`HostMetrics::system_cpu`] y [`HostMetrics::system_ram`] son los
+/// accesores con los nombres que usa la política, para que se lea como se decidió.
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
 pub struct HostMetrics {
     /// Uso de CPU del sistema en `[0, 1]`.
     pub cpu_utilization: f64,
-    /// Uso de memoria en `[0, 1]`.
+    /// Uso de memoria del sistema en `[0, 1]`.
     pub memory_utilization: f64,
     /// Contención medida en `[0, 1]`: cuánto se ha ralentizado este proceso frente a su
     /// línea base. `0` es un host que no estorba.
     pub contention: f64,
     /// Memoria disponible, en GB.
     pub available_gb: f64,
+    /// CPU consumida por **este proceso**, normalizada por el número de núcleos: `1.0` es
+    /// «todos los núcleos a tope con este proceso». `0` si no se pudo medir.
+    pub process_cpu: f64,
+    /// Memoria residente de **este proceso** como fracción de la RAM total, en `[0, 1]`.
+    pub process_ram: f64,
     /// Momento de la muestra (ms desde la época Unix).
     pub sampled_unix_ms: u64,
 }
@@ -44,6 +62,8 @@ impl HostMetrics {
             memory_utilization: 0.0,
             contention: 0.0,
             available_gb: 0.0,
+            process_cpu: 0.0,
+            process_ram: 0.0,
             sampled_unix_ms: 0,
         }
     }
@@ -53,9 +73,25 @@ impl HostMetrics {
     /// Se toma el máximo porque las dos señales detectan problemas distintos (CPU ocupada
     /// frente a proceso estrangulado) y basta con que una esté mal para que la IA local
     /// deba ceder.
+    ///
+    /// **No incluye `process_cpu`**: un proceso que se acapara a sí mismo no es un host
+    /// estrujado, y mezclarlos impediría distinguir «cedo porque molesto» de «cedo porque el
+    /// usuario está trabajando». La política los trata por separado.
     #[must_use]
     pub fn effective_load(&self) -> f64 {
         self.cpu_utilization.max(self.contention).clamp(0.0, 1.0)
+    }
+
+    /// Uso de CPU del **sistema** en `[0, 1]`.
+    #[must_use]
+    pub fn system_cpu(&self) -> f64 {
+        self.cpu_utilization
+    }
+
+    /// Uso de memoria del **sistema** en `[0, 1]`.
+    #[must_use]
+    pub fn system_ram(&self) -> f64 {
+        self.memory_utilization
     }
 
     /// Construye una muestra con los valores indicados.
@@ -66,6 +102,8 @@ impl HostMetrics {
             memory_utilization: memory_utilization.clamp(0.0, 1.0),
             contention: 0.0,
             available_gb: 0.0,
+            process_cpu: 0.0,
+            process_ram: 0.0,
             sampled_unix_ms: 0,
         }
     }
@@ -75,6 +113,14 @@ impl HostMetrics {
     pub const fn with_contention(mut self, contention: f64, available_gb: f64) -> Self {
         self.contention = contention;
         self.available_gb = available_gb;
+        self
+    }
+
+    /// Añade las cifras del **proceso** (no del sistema).
+    #[must_use]
+    pub fn with_process(mut self, process_cpu: f64, process_ram: f64) -> Self {
+        self.process_cpu = process_cpu.clamp(0.0, 1.0);
+        self.process_ram = process_ram.clamp(0.0, 1.0);
         self
     }
 }
@@ -191,13 +237,46 @@ impl HostSampler {
             .baseline
             .and_then(|baseline| baseline.sample_contention().ok())
             .unwrap_or(0.0);
+        let (process_cpu, process_ram) = self.sample_process(total);
         HostMetrics {
             cpu_utilization: cpu.clamp(0.0, 1.0),
             memory_utilization: memory.clamp(0.0, 1.0),
             contention,
             available_gb: available as f64 / BYTES_PER_GIB,
+            process_cpu,
+            process_ram,
             sampled_unix_ms: unix_millis(),
         }
+    }
+
+    /// Mide la CPU y la memoria de **este** proceso.
+    ///
+    /// `sysinfo` da la CPU del proceso en porcentaje de **un** núcleo, que puede pasar de
+    /// 100, así que se normaliza por el número de núcleos: así `1.0` significa «este proceso
+    /// ocupa todos los núcleos», que es la escala en la que están escritos los umbrales.
+    ///
+    /// Si el proceso no aparece en la lista —permisos, sistemas que no lo exponen— se
+    /// devuelve `(0, 0)` y la política se apoya sólo en las cifras del sistema. Es un modo
+    /// degradado consciente: mejor un guardián ciego al proceso que uno que se invente el
+    /// dato y pause un nodo por una cifra inventada.
+    fn sample_process(&mut self, total_memory: u64) -> (f64, f64) {
+        let pid = sysinfo::get_current_pid().ok();
+        let Some(pid) = pid else {
+            return (0.0, 0.0);
+        };
+        self.system
+            .refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
+        let Some(process) = self.system.process(pid) else {
+            return (0.0, 0.0);
+        };
+        let cores = f64::from(u32::try_from(self.system.cpus().len()).unwrap_or(1)).max(1.0);
+        let cpu = f64::from(process.cpu_usage()) / (100.0 * cores);
+        let ram = if total_memory == 0 {
+            0.0
+        } else {
+            process.memory() as f64 / total_memory as f64
+        };
+        (cpu.clamp(0.0, 1.0), ram.clamp(0.0, 1.0))
     }
 
     /// Memoria disponible según el último refresco, en GB.

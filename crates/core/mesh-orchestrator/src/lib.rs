@@ -18,9 +18,10 @@ pub mod swarm;
 pub mod telomerase;
 
 pub use host_guard::{
-    AdaptiveWorker, DEFAULT_CPU_THRESHOLD, DEFAULT_HYSTERESIS, DEFAULT_MEMORY_THRESHOLD,
-    DEFAULT_PAUSE_THRESHOLD, EnforcementReport, GuardError, HostMetrics, HostResourceGuard,
-    NodeWorker, ThrottleAction, downgrade_chain, worker_for,
+    AdaptiveWorker, DEFAULT_CPU_THRESHOLD, DEFAULT_HYSTERESIS, DEFAULT_MEMORY_PAUSE_THRESHOLD,
+    DEFAULT_MEMORY_THRESHOLD, DEFAULT_PAUSE_THRESHOLD, DEFAULT_PROCESS_CPU_THRESHOLD,
+    EnforcementReport, GuardError, HostMetrics, HostResourceGuard, NodeWorker, ThrottleAction,
+    downgrade_chain, worker_for,
 };
 pub use jev::{
     DEFAULT_ENDPOINT, DEFAULT_TIMEOUT, DecisionSource, DecisionState, JevClient, JevConfig,

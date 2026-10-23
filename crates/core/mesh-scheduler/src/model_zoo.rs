@@ -102,6 +102,45 @@ impl Quantization {
         self.bits_per_weight() <= 4.0 + f64::EPSILON
     }
 
+    /// Fracción de aceleración del dispositivo de referencia que esta cuantización exige
+    /// para ser una elección razonable.
+    ///
+    /// No es un requisito de memoria —eso lo dice `storage_gb`— sino de **velocidad
+    /// realizada**: una variante de 16 bits en un nodo sin acelerador cabe y funciona, pero
+    /// es la peor forma de gastar ese nodo. La escala se compara contra
+    /// `NodeCapabilityProfile::acceleration_ratio`, que vale `1.0` con GPU, `0.7` con NPU y
+    /// `0.35` sin acelerador; los umbrales están elegidos para que cada clase admita
+    /// exactamente un escalón más de precisión que la anterior:
+    ///
+    /// | Cuantización | Demanda | Admisible en |
+    /// | --- | --- | --- |
+    /// | `Fp16` | `0.90` | GPU |
+    /// | `Int8` | `0.50` | GPU, NPU |
+    /// | `Int4` | `0.00` | todas |
+    /// | `Ternary` | `0.00` | todas |
+    ///
+    /// Decisión razonada en `docs/adr/0001-acceleration-ratio.md`.
+    #[must_use]
+    pub const fn acceleration_demand(self) -> f64 {
+        match self {
+            Self::Fp16 => 0.90,
+            Self::Int8 => 0.50,
+            // Las dos agresivas son la red de seguridad del enjambre: si un nodo no puede
+            // con ellas, no puede con nada, y el problema es de memoria, no de política.
+            Self::Int4 | Self::Ternary => 0.0,
+        }
+    }
+
+    /// `true` si un nodo con esta fracción de aceleración puede elegir esta cuantización.
+    ///
+    /// El margen de `1e-9` absorbe el redondeo de las constantes de clase, no una holgura
+    /// de política: `0.5 >= 0.5` debe ser cierto con los dos números tal y como están
+    /// declarados.
+    #[must_use]
+    pub fn is_admissible_with(self, acceleration_ratio: f64) -> bool {
+        acceleration_ratio + 1e-9 >= self.acceleration_demand()
+    }
+
     /// Las cuatro cuantizaciones, de mayor a menor fidelidad.
     #[must_use]
     pub const fn all() -> [Self; 4] {

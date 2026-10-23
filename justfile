@@ -33,7 +33,13 @@ default: check
 # --- verificación -----------------------------------------------------------
 
 # Verificación completa de código: lint + test + enlaces internos.
-check: lint test links-offline
+check: lint test links-offline lab
+
+# Comprueba el laboratorio Docker sin ejecutarlo: sintaxis de los scripts, estructura del
+# compose y coherencia con el `.dockerignore`. No levanta contenedores y por eso puede
+# formar parte de `check`: la máquina de desarrollo no tiene Docker.
+lab:
+    {{py}} scripts/check_docker_lab.py
 
 # Lint de los dos planos. Falla ante cualquier aviso.
 lint:
@@ -121,10 +127,12 @@ bench requests="400":
 
 # --- mantenimiento ----------------------------------------------------------
 
-# Regenera el fixture de paridad de cuantización y comprueba que quedó al día.
+# Regenera los fixtures de paridad (cuantización y aceleración) y comprueba que quedaron al día.
 fixture:
     {{py}} scripts/emit_quant_fixture.py
     {{py}} scripts/emit_quant_fixture.py --check
+    {{py}} scripts/emit_acceleration_fixture.py
+    {{py}} scripts/emit_acceleration_fixture.py --check
 
 # Regenera los stubs de gRPC de Python a partir del .proto.
 proto:

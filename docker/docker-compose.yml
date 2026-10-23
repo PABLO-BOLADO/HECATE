@@ -1,0 +1,213 @@
+# Laboratorio de comportamiento de HECATE.
+#
+# # Qué mide y qué no
+#
+# Mide **comportamiento**: que el pipeline arranca, que responde, que aguanta una red
+# degradada, que falla rápido cuando un nodo desaparece y que se recupera cuando vuelve. No
+# mide rendimiento: todos los contenedores comparten la CPU del mismo equipo, y las cifras de
+# latencia de aquí no son comparables con las de `docs/benchmarks/`, que se midieron en el
+# equipo anfitrión sin virtualización.
+#
+# # Por qué una subred fija
+#
+# `apply-netem.sh` necesita saber sobre qué interfaz actuar y `tc` no entiende de nombres de
+# servicio. Con una subred declarada, cada contenedor tiene una IP predecible y el `netem` se
+# aplica sin descubrimiento. También hace legible el `docker network inspect` cuando algo falla.
+#
+# # Los nombres de servicio son la topología
+#
+#   dp-a (capas 0-5)  ←──node-a──→  node-b  ──→  dp-b (capas 6-11)
+#
+# `node-a` enruta la capa 6 hacia `node-b`. `dp-a` y `dp-b` ejecutan los fragmentos. `slm` es un
+# servidor de inferencia real que no participa en el enrutado: está para que el laboratorio
+# contenga algo que se comporta como un modelo de verdad y no sólo procesos hablando.
+
+name: hecate-lab
+
+services:
+  # ---------------------------------------------------------------- planos de datos
+  dp-a:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    image: hecate/node:lab
+    command:
+      - python3
+      - -m
+      - hecate.dataplane
+      - --node-id
+      - dp-a
+      - --listen
+      - 0.0.0.0:50051
+      - --layers
+      - 0-5
+      - --model
+      - ncm-lab
+      - --device
+      - cpu
+      - --d-model
+      - "24"
+      - --vram-gb
+      - "0"
+      - --ram-gb
+      - "8"
+      - --latency-ms
+      - "1.5"
+    cap_add: [NET_ADMIN]
+    networks: [lab]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import socket,sys; s=socket.socket(); sys.exit(s.connect_ex(('127.0.0.1',50051)))",
+        ]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+      start_period: 20s
+
+  dp-b:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    image: hecate/node:lab
+    command:
+      - python3
+      - -m
+      - hecate.dataplane
+      - --node-id
+      - dp-b
+      - --listen
+      - 0.0.0.0:50051
+      - --layers
+      - 6-11
+      - --model
+      - ncm-lab
+      - --device
+      - cpu
+      - --d-model
+      - "24"
+      - --vram-gb
+      - "0"
+      - --ram-gb
+      - "8"
+      - --latency-ms
+      - "1.5"
+    cap_add: [NET_ADMIN]
+    networks: [lab]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import socket,sys; s=socket.socket(); sys.exit(s.connect_ex(('127.0.0.1',50051)))",
+        ]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+      start_period: 20s
+
+  # ---------------------------------------------------------------- planos de control
+  node-a:
+    image: hecate/node:lab
+    command:
+      - hecate-node
+      - serve
+      - --node-id
+      - node-a
+      - --listen
+      - 0.0.0.0:17010
+      - --layers
+      - 0-5
+      - --data-plane
+      - http://dp-a:50051
+      - --route
+      - 6=node-b:17010
+      - --model
+      - ncm-lab
+      - --d-model
+      - "24"
+    depends_on:
+      dp-a:
+        condition: service_healthy
+    cap_add: [NET_ADMIN]
+    networks: [lab]
+    ports:
+      # Publicado sólo en loopback del anfitrión: el laboratorio no debe quedar expuesto a la
+      # red local por comodidad.
+      - "127.0.0.1:17010:17010"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import socket,sys; s=socket.socket(); sys.exit(s.connect_ex(('127.0.0.1',17010)))",
+        ]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+      start_period: 10s
+
+  node-b:
+    image: hecate/node:lab
+    command:
+      - hecate-node
+      - serve
+      - --node-id
+      - node-b
+      - --listen
+      - 0.0.0.0:17010
+      - --layers
+      - 6-11
+      - --data-plane
+      - http://dp-b:50051
+      - --model
+      - ncm-lab
+      - --d-model
+      - "24"
+    depends_on:
+      dp-b:
+        condition: service_healthy
+    cap_add: [NET_ADMIN]
+    networks: [lab]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import socket,sys; s=socket.socket(); sys.exit(s.connect_ex(('127.0.0.1',17010)))",
+        ]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+      start_period: 10s
+
+  # ---------------------------------------------------------------- modelo real
+  slm:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.slm
+    image: hecate/slm:lab
+    networks: [lab]
+    cap_add: [NET_ADMIN]
+    # El modelo tiene su propio ciclo de vida y no aporta nada al enrutado: se mantiene fuera
+    # del camino crítico del pipeline para que una caída suya no confunda los pasos de failover.
+    profiles: ["slm"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+networks:
+  lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.44.0/24

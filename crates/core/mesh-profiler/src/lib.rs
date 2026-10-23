@@ -55,9 +55,9 @@ pub use bench::{
     bench_matmul, bench_memory, bench_network_latency, infer_storage_kind, median, run_benchmarks,
 };
 pub use capability::{
-    CAPABILITY_REFERENCE, CAPABILITY_WEIGHTS, CapabilityTier, FEATURE_COUNT, FieldSource,
-    KMeansOutcome, NodeCapabilityProfile, StorageKind, TierThresholds, classify_tier,
-    classify_tier_from_history, kmeans,
+    CAPABILITY_REFERENCE, CAPABILITY_WEIGHTS, CPU_ONLY_CLASS, CapabilityTier, FEATURE_COUNT,
+    FieldSource, KMeansOutcome, NPU_CLASS, NodeCapabilityProfile, REFERENCE_CLASS, StorageKind,
+    TierThresholds, classify_tier, classify_tier_from_history, kmeans,
 };
 pub use detect::{GpuInfo, HardwareDetection, detect, detect_nvidia};
 pub use error::ProfilerError;

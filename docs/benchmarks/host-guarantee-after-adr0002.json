@@ -1,0 +1,111 @@
+{
+  "measured_at": "2026-10-23T09:59:45.8158887+02:00",
+  "binary": "target/release/hecate-node.exe",
+  "requests_per_latency_level": 400,
+  "footprint": {
+    "rest": {
+      "label": "reposo",
+      "external_load_workers": 0,
+      "cores": 16,
+      "total_ram_gb": 63.49,
+      "cpu_percent_of_host": {
+        "samples": 36,
+        "p50": 8.398,
+        "p95": 20.29,
+        "max": 21.561
+      },
+      "ram_percent_of_total": {
+        "samples": 36,
+        "p50": 0.017,
+        "p95": 0.022,
+        "max": 0.022
+      },
+      "host_busy_percent": {
+        "samples": 15,
+        "p50": 59.0,
+        "p95": 66.0,
+        "max": 66.0
+      }
+    },
+    "under_load": {
+      "label": "cargado",
+      "external_load_workers": 12,
+      "cores": 16,
+      "total_ram_gb": 63.49,
+      "cpu_percent_of_host": {
+        "samples": 43,
+        "p50": 5.88,
+        "p95": 7.952,
+        "max": 8.796
+      },
+      "ram_percent_of_total": {
+        "samples": 43,
+        "p50": 0.019,
+        "p95": 0.023,
+        "max": 0.023
+      },
+      "host_busy_percent": {
+        "samples": 22,
+        "p50": 56.0,
+        "p95": 66.0,
+        "max": 69.0
+      }
+    }
+  },
+  "latency": {
+    "rest": {
+      "label": "reposo",
+      "external_load_workers": 0,
+      "by_concurrency": {
+        "concurrency_1": {
+          "p50_ms": 1.229,
+          "p95_ms": 1.633,
+          "p99_ms": 1.964,
+          "throughput_rps": 803.0,
+          "errors": 0
+        },
+        "concurrency_8": {
+          "p50_ms": 2.016,
+          "p95_ms": 2.935,
+          "p99_ms": 4.88,
+          "throughput_rps": 3696.9,
+          "errors": 0
+        },
+        "concurrency_32": {
+          "p50_ms": 5.42,
+          "p95_ms": 8.257,
+          "p99_ms": 11.196,
+          "throughput_rps": 5349.8,
+          "errors": 0
+        }
+      }
+    },
+    "under_load": {
+      "label": "cargado",
+      "external_load_workers": 12,
+      "by_concurrency": {
+        "concurrency_1": {
+          "p50_ms": 1.001,
+          "p95_ms": 1.434,
+          "p99_ms": 1.649,
+          "throughput_rps": 978.2,
+          "errors": 0
+        },
+        "concurrency_8": {
+          "p50_ms": 2.053,
+          "p95_ms": 2.712,
+          "p99_ms": 4.679,
+          "throughput_rps": 3687.3,
+          "errors": 0
+        },
+        "concurrency_32": {
+          "p50_ms": 5.561,
+          "p95_ms": 7.741,
+          "p99_ms": 11.698,
+          "throughput_rps": 5336.0,
+          "errors": 0
+        }
+      }
+    }
+  }
+}

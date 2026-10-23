@@ -249,6 +249,16 @@ pub enum RejectReason {
         /// Mínimo exigido.
         minimum: f64,
     },
+    /// La cuantización exige más aceleración de la que el nodo tiene.
+    ///
+    /// No es falta de memoria: la variante cabría, pero en un nodo sin acelerador sería la
+    /// peor forma de gastarlo. Ver `docs/adr/0001-acceleration-ratio.md`.
+    NeedsAcceleration {
+        /// Fracción de aceleración que exige la cuantización.
+        demand: f64,
+        /// Fracción de aceleración del nodo.
+        available: f64,
+    },
 }
 
 impl RejectReason {
@@ -271,6 +281,9 @@ impl RejectReason {
             Self::BelowAccuracyFloor { expected, minimum } => {
                 format!("precisión insuficiente: {expected:.3} frente a {minimum:.3} exigido")
             }
+            Self::NeedsAcceleration { demand, available } => format!(
+                "exige aceleración: la cuantización pide {demand:.2} y el nodo ofrece {available:.2}"
+            ),
         }
     }
 }
@@ -393,11 +406,18 @@ pub const MAX_HOST_LOAD_FOR_ELIGIBILITY: f64 = 0.70;
 ///   latencia       = latencia_referencia / speed · (tokens/128) · (1 + contención)
 /// ```
 ///
-/// `gflops_efectivos` y `bps_efectivos` son las medidas del nodo multiplicadas por su ratio
-/// de aceleración: los pesos de una variante que cabe en VRAM se leen a velocidad de VRAM,
-/// no de RAM del sistema. Ese multiplicador es una **aproximación declarada** —el perfil no
-/// transporta el ancho de banda de la GPU— y el sitio natural para sustituirlo cuando se
-/// mida.
+/// `gflops_efectivos` y `bps_efectivos` son las medidas del nodo multiplicadas por su
+/// multiplicador de aceleración, que tiene dos factores declarados:
+///
+/// 1. la **ganancia por VRAM** (`accelerator_speedup`), que ordena dos GPU distintas entre
+///    sí —de `1×` sin GPU a `~12×` con 24 GB, con saturación—;
+/// 2. la **fracción de aceleración de la referencia** (`acceleration_ratio`), que ordena GPU
+///    contra NPU contra CPU y vale `1.0` / `0.7` / `0.35`.
+///
+/// Están separados a propósito: el primero describe el hierro, el segundo es una política.
+/// Sin el segundo, un nodo sin acelerador se comparaba contra la referencia —medida con
+/// GPU— como si fueran la misma clase de máquina. Ver
+/// `docs/adr/0001-acceleration-ratio.md`.
 ///
 /// **Por qué no un roofline clásico**: los GFLOPS medidos aquí vienen de una multiplicación
 /// de matrices escalar escrita a mano, sin SIMD ni BLAS. Un motor de inferencia real es uno
@@ -415,7 +435,7 @@ pub fn predict_latency_ms(
     tokens: u32,
     reference: &ReferenceDevice,
 ) -> f64 {
-    let ratio = profile.acceleration_ratio();
+    let ratio = profile.accelerator_speedup() * profile.acceleration_ratio();
     let effective_gflops = profile.cpu_gflops * ratio;
     let effective_bandwidth = profile.memory_bandwidth_gbps * ratio;
     let compute_ratio = effective_gflops / reference.cpu_gflops.max(1e-9);
@@ -502,6 +522,7 @@ pub fn select_variant_excluding(
     let mut rejected: Vec<Rejection> = Vec::new();
     let mut viable: Vec<(&ModelVariant, f64, f64)> = Vec::new();
     let usable = profile.usable_memory_gb();
+    let acceleration = profile.acceleration_ratio();
 
     for variant in candidates {
         if excluded.contains(&variant.variant_id.as_str()) {
@@ -513,6 +534,19 @@ pub fn select_variant_excluding(
                 reason: RejectReason::InsufficientMemory {
                     footprint_gb: variant.resident_gb(),
                     available_gb: usable,
+                },
+            });
+            continue;
+        }
+        // El techo de cuantización se comprueba **después** de la memoria: que el modelo no
+        // quepa es un hecho más básico que la clase del acelerador, y es el motivo que el
+        // operador espera leer primero. Ver `docs/adr/0001-acceleration-ratio.md`.
+        if !variant.quantization.is_admissible_with(acceleration) {
+            rejected.push(Rejection {
+                variant_id: variant.variant_id.clone(),
+                reason: RejectReason::NeedsAcceleration {
+                    demand: variant.quantization.acceleration_demand(),
+                    available: acceleration,
                 },
             });
             continue;

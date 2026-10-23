@@ -9,6 +9,94 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-10-23
+
+Fase de política y validación. **Dos decisiones que cambian lo que HECATE decide** —van con
+ADR, porque la regla del proyecto es que ninguna política se cambia sin uno— y un laboratorio
+de comportamiento que esta máquina no ha podido ejecutar. Lo que no se midió se declara, no se
+estima.
+
+### Añadido
+
+- **ADR 0001 · ratio de aceleración** (`docs/adr/0001-acceleration-ratio.md`). El ratio deja de
+  responder «cuánto más rápido que una CPU» —donde `1.0` significaba «igual que la referencia»,
+  que tenía GPU— y pasa a responder «qué fracción de la aceleración de la referencia tiene este
+  nodo»: `1.0` con GPU, `0.70` con NPU, `0.35` sin acelerador. Cada cuantización declara la
+  aceleración que exige (`fp16` 0.90, `int8` 0.50, `int4` y ternario 0.00) y el selector
+  descarta con un motivo nuevo, `NeedsAcceleration`, en la misma lista que ya explicaba los
+  descartes por memoria, latencia y precisión.
+- **ADR 0002 · garantía de host** (`docs/adr/0002-host-guarantee.md`). `HostMetrics` gana
+  `process_cpu` y `process_ram`, y la política pasa a distinguir «el usuario está trabajando» de
+  «yo estoy estorbando». Pausa con CPU del sistema > 0.85 o memoria > 0.90; degrada con CPU del
+  sistema > 0.70, memoria > 0.80 o CPU de este proceso > 0.60.
+- `scripts/emit_acceleration_fixture.py` y `tests/fixtures/acceleration-parity.json`: la
+  política de aceleración se congela en un fixture y se comprueba desde los dos planos.
+- **Laboratorio Docker** (`docker/`): cinco servicios —dos planos de datos, dos de control y un
+  llama.cpp con Qwen2.5-0.5B-Instruct—, subred fija, `netem` de 5 ms y 0,1 % de pérdida, y
+  `test-failover.sh` con siete pasos que sale con 0 sólo si pasan todos. Incluye
+  `Dockerfile.slm` con verificación opcional por `sha256` del modelo.
+- `scripts/check_docker_lab.py`: coherencia estática del laboratorio sin Docker —sintaxis de los
+  scripts, estructura del compose, servicios que los scripts esperan, puertos sólo en loopback y
+  `.dockerignore`—. Forma parte de `just check` y de `verify.sh`.
+- `docs/hosting.md` gana una **lista de comprobación de publicación** de once pasos, con el
+  comando y el criterio de cada uno.
+- 23 tests nuevos: 14 en Rust (ratio, techo de cuantización, guardián dual, paridad) y 9 en
+  Python (fixture, reparto por clase, propiedades del ratio).
+
+### Corregido
+
+- **Un nodo con 64 GB de RAM y sin GPU recibía `fp16`**, la misma variante que una máquina con
+  dos RTX 3080. Caber no es servir: el nodo puede ejecutarla, pero es la peor forma de gastarlo.
+  Ahora recibe `int4`, el ThinkPad con NPU recibe `int8` y el Geekom conserva `fp16`.
+- **El guardián no veía el acaparamiento propio.** Medía la CPU del sistema, que en 16 hilos es
+  una media: la IA local podía clavar un núcleo entero y la política decía `Continue`. Ahora la
+  señal de proceso lo detecta y el motivo del descarte lo nombra.
+- **El estado del guardián era incoherente entre sus dos ramas.** Sólo la rama que delega en
+  `evaluate` actualizaba `throttled` y `paused`; la de histéresis no. Tras una pausa decidida
+  por histéresis, `paused` seguía en `false` y la recuperación usaba el escalón de degradación
+  (0.60) en vez del de pausa (0.75). El comportamiento dependía de por dónde había pasado la
+  máquina. Ahora el estado se actualiza siempre.
+- Un test del guardián codificaba una casualidad: comprobaba la recuperación al 65 % de carga,
+  que con el umbral del 70 % no es una banda degradable, y pasaba sólo por el estado
+  incoherente anterior. Se corrigió el dato del test, no el umbral.
+
+### Medido
+
+- **Ratio de aceleración**: Geekom `1.00`, T14 con NPU `0.70`, nodos CPU-only `0.35`. Paridad
+  Rust↔Python exacta en el ratio y con épsilon `1e-12` en la ganancia por VRAM.
+- **Reparto por clase de máquina**, con el objetivo de precisión: Geekom `ncm-chat-fp16`,
+  T14 `ncm-chat-int8`, nodo de 64 GB sin GPU `ncm-chat-int4`, portátil de 4 GB
+  `ncm-chat-ternary`. `python scripts/simulate_portability.py` pasa de «dos nodos reciben la
+  misma variante» a «3 de 3 distintas».
+
+### No medido
+
+- **La garantía de latencia sigue en 2,31×** frente al objetivo de 2×. La re-medición posterior
+  al ADR 0002 dio cocientes por debajo de 1, y **no se usa**: las dos ventanas tenían el host al
+  59 % y al 56 %, es decir, midieron lo mismo, y los números absolutos empeoraron en todo
+  (p95 a c32 de 3,86 ms a 8,26 ms con la misma política de servicio). Está documentado en
+  `docs/benchmarks/host-guarantee.md` con el motivo.
+- **Causa raíz del 2,31×, ahora enunciada**: `HostResourceGuard::enforce` tiene un solo punto de
+  llamada en producción —el subcomando `guard`, que simula— y `HostSampler` no se instancia en
+  el nodo. Ninguna política de cesión se aplicaba al servicio. Ajustar umbrales no podía mover
+  la latencia, y por eso no se ha ajustado ninguno más. Falta el cableado: telemetría que
+  aplique la decisión al worker vivo y un bucle de servicio que la respete.
+- **El laboratorio Docker no se ha ejecutado nunca.** Esta máquina no tiene Docker (se
+  desinstaló en una fase anterior junto con WSL). Lo único verificado es su coherencia estática;
+  no hay ninguna cifra de latencia, throughput ni tiempo de arranque del laboratorio. Qué está
+  verificado y con qué método está en `docs/benchmarks/docker-lab.md`.
+- **El modelo Qwen2.5-0.5B no se ha arrancado** en el contenedor: requiere Docker.
+
+### Notas
+
+- El test de regresión que pedía el enunciado con el nombre
+  `no_gpu_node_gets_smaller_variant_than_gpu_node` se escribió como
+  `a_gpu_node_never_gets_a_less_precise_variant_than_a_cpu_node`. La lectura literal del primero
+  afirma lo contrario de lo que decide el ADR 0001 —un test que documenta la política al revés
+  es peor que ninguno— y la reconciliación está anotada en el ADR, no corregida en silencio.
+- `git grep -rn "codeberg\."` devuelve **cero**: no queda ninguna URL a Codeberg en el
+  repositorio. La única forja es GitHub, y el nombre canónico es `github.com/PABLO-BOLADO/HECATE`.
+
 ## [0.7.0] - 2026-10-22
 
 Fase de endurecimiento y medición. **No se añade ninguna capacidad de IA.** Se cierran deudas
@@ -19,13 +107,16 @@ de la fase 6, se verifica con propiedades invariantes y se documenta lo que no s
 - **Un nodo sin GPU dedicada sólo podía ejecutar ternario.** its trataba min_vram_gb como
   requisito de VRAM, así que un portátil con gpu_vram_gb = 0.0 rechazaba int8, int4 y fp16
   aunque tuviera 48 GB de RAM libre. Ahora, sin acelerador, el mínimo se compara contra la RAM.
-- **La huella declarada ignoraba las escalas de grupo.** esident_gb cuenta sólo los códigos;
+- **La huella declarada ignoraba las escalas de grupo.**
+esident_gb cuenta sólo los códigos;
   cada grupo de 32 pesos lleva además una escala f32. La variante int4 declaraba 1,75 GB y
   ocupa 2,19 GB (**+25 %**); la ternaria declaraba 0,30 GB y ocupa 0,45 GB (**+50 %**). Como
   its decidía con esa cifra, un nodo con 2,3 GB de VRAM aceptaba int4 y se quedaba sin
-  memoria al cargarla. its usa ahora storage_gb; esident_gb se conserva como densidad
+  memoria al cargarla. its usa ahora storage_gb;
+esident_gb se conserva como densidad
   de información para comparar variantes.
-- Cinco hallazgos de uff --select ALL corregidos en el código (no suprimidos): 	ry/except
+- Cinco hallazgos de
+uff --select ALL corregidos en el código (no suprimidos):  ry/except
   dentro de un bucle, docstring no imperativo, import local, anotación numérica redundante y
   aserción compuesta.
 
@@ -218,5 +309,3 @@ Auditoría de fiabilidad. Sólo correcciones; ninguna función nueva.
 
 - Arquitectura híbrida Rust + Tokio / Python + PyTorch sobre gRPC.
 - Estructura inicial del repositorio con verificación local.
-
-

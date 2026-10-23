@@ -71,6 +71,34 @@ class Quantization(Enum):
         """Compresión frente a ``fp16``."""
         return Quantization.FP16.bytes_per_weight / self.bytes_per_weight
 
+    @property
+    def acceleration_demand(self) -> float:
+        """Fracción de aceleración de la referencia que esta cuantización exige.
+
+        No es un requisito de memoria —eso lo dice :attr:`ModelVariant.storage_gb`— sino de
+        **velocidad realizada**: una variante de 16 bits en un nodo sin acelerador cabe y
+        funciona, pero es la peor forma de gastar ese nodo. Se compara contra
+        ``NodeCapabilityProfile.acceleration_ratio``, que vale ``1.0`` con GPU, ``0.70`` con
+        NPU y ``0.35`` sin acelerador, de modo que cada clase admite exactamente un escalón
+        más de precisión que la anterior. Decisión en
+        ``docs/adr/0001-acceleration-ratio.md``.
+        """
+        return {
+            Quantization.FP16: 0.90,
+            Quantization.INT8: 0.50,
+            Quantization.INT4: 0.0,
+            Quantization.TERNARY: 0.0,
+        }[self]
+
+    def is_admissible_with(self, acceleration_ratio: float) -> bool:
+        """Indica si un nodo con esa fracción de aceleración puede elegir esta cuantización.
+
+        El margen de ``1e-9`` absorbe el redondeo de las constantes de clase, no una holgura
+        de política: ``0.5 >= 0.5`` tiene que ser cierto con los números tal y como están
+        declarados.
+        """
+        return acceleration_ratio + 1e-9 >= self.acceleration_demand
+
     @classmethod
     def parse(cls, raw: str) -> Quantization:
         """Interpreta el nombre del catálogo.

@@ -11,7 +11,7 @@ hardware y las IAs locales cediendo su conocimiento sin ceder sus datos.**
 Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, contrato en
 **Protobuf**.
 
-**414 tests de Rust y 139 de Python en verde**, sin CI en la nube: la verificación es local
+**437 tests de Rust y 150 de Python en verde**, sin CI en la nube: la verificación es local
 (`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **0.6.0**, licencia MIT.
 
 ### Cifras medidas (un equipo, binario de release)
@@ -313,14 +313,23 @@ HECATE/
 ├── CONTRIBUTING.md               # ramas, commits y flujo de PR
 ├── proto/hecate.proto            # contrato único (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 17 pasos: Rust + Python + SCM + docs
+│   ├── verify.sh                 # 19 pasos: Rust + Python + SCM + docs + laboratorio
 │   ├── check_versions.py         # versión única (Cargo.toml como fuente)
 │   ├── check-scaffolding.sh      # ficheros de política y recetas del justfile
 │   ├── check-llms-txt.sh         # valida llms.txt y ai.txt
 │   ├── check_hosting_links.py    # auditoría de enlaces sin autenticar
+│   ├── check_docker_lab.py       # coherencia del laboratorio sin Docker
 │   ├── emit_quant_fixture.py     # congela el cuantizador de Python
+│   ├── emit_acceleration_fixture.py # congela la política del ADR 0001
 │   ├── gen-proto.sh              # regenera stubs de Python
 │   └── install-hooks.sh          # hook pre-push
+├── docker/                       # laboratorio de comportamiento (red y failover)
+│   ├── docker-compose.yml        # cinco servicios, subred fija, healthchecks
+│   ├── Dockerfile.node           # plano de control + plano de datos
+│   ├── Dockerfile.slm            # llama.cpp + Qwen2.5-0.5B-Instruct
+│   ├── apply-netem.sh            # retardo, partición y limpieza con tc
+│   └── test-failover.sh          # siete pasos, sale con 0 si pasan todos
+├── docs/adr/                     # decisiones de política (0001, 0002)
 ├── crates/
 │   ├── core/                     # API congelada para v1.0
 │   │   ├── hecate-node/          # CLI (serve, plan, zoo, guard, bench…)
@@ -516,7 +525,7 @@ protocolo de crecimiento están en Rust; los tensores están en Python. Verifica
 mitad sería un espejismo.
 
 ```bash
-just check     # lint + test de los dos planos
+just check     # lint + test de los dos planos + coherencia del laboratorio Docker
 just audit     # además: versión, andamiaje, llms.txt y verify.sh
 ./scripts/verify.sh
 ```
@@ -526,20 +535,26 @@ just audit     # además: versión, andamiaje, llms.txt y verify.sh
 | 1 | `ruff check` | Sin imports muertos ni patrones sospechosos en Python. |
 | 2 | `ruff format --check` | Formato estable. |
 | 3 | `mypy` (estricto) | Contratos de tipos reales en `python/hecate`. |
-| 4 | `pytest --cov` | **139 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
+| 4 | `pytest --cov` | **150 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
 | 5 | `gen-proto.sh --check` | Los stubs de Python no derivan del `.proto`. |
 | 6 | `emit_quant_fixture.py --check` | El fixture de paridad sigue describiendo lo que hace el cuantizador. |
-| 7 | `cargo fmt --all --check` | Formato de Rust. |
-| 8 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
-| 9 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. |
-| 10 | `cargo test --workspace` | **414 tests** de unidad, integración y *doctests*. |
-| 11 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
-| 12 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
-| 13 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |
-| 14 | `check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. |
-| 15 | `check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos. |
-| 16 | `check_hosting_links.py --offline` | Los enlaces internos resuelven (sin red). |
-| 17 | comprobación de docs | `README.md` y `docs/*.md` existen y no son esqueletos. |
+| 7 | `emit_acceleration_fixture.py --check` | El ratio de aceleración del ADR 0001 coincide en los dos planos. |
+| 8 | `cargo fmt --all --check` | Formato de Rust. |
+| 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
+| 10 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. |
+| 11 | `cargo test --workspace` | **437 tests** de unidad, integración y *doctests*. |
+| 12 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
+| 13 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
+| 14 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |
+| 15 | `check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. |
+| 16 | `check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos. |
+| 17 | `check_docker_lab.py` | El laboratorio Docker es coherente (sintaxis, compose, puertos, `.dockerignore`). |
+| 18 | `check_hosting_links.py --offline` | Los enlaces internos resuelven (sin red). |
+| 19 | comprobación de docs | `README.md` y `docs/*.md` existen y no son esqueletos. |
+
+El paso 17 comprueba el laboratorio **sin ejecutarlo**: esta máquina no tiene Docker, así que
+lo verificado es su coherencia estática, no que los contenedores arranquen. Lo pendiente está
+declarado en [`docs/benchmarks/docker-lab.md`](docs/benchmarks/docker-lab.md).
 
 Variables: `COVERAGE_MIN`, `SKIP_RUST=1`, `PYTHON=...`, `CARGO=...`. El hook `pre-push`
 invoca `verify.sh` y aborta el `git push` si algo falla. Guía completa en

@@ -128,12 +128,68 @@ El remoto ya es la organización, así que cada release se publica una sola vez:
 
 ```bash
 just audit                                  # la verificación de siempre
-git tag -a v0.6.1 -m "v0.6.1 — ..."
+git tag -a v0.8.0 -m "v0.8.0 — ..."
 git push origin main --tags
 ```
 
 Comprobar con `git remote -v` que `origin` sigue en `PABLO-BOLADO` antes de etiquetar. Si alguien
 restaura el remoto antiguo por error, las etiquetas acabarían en el namespace marcado.
+
+### Lista de comprobación de publicación
+
+Se recorre entera antes de cada `push` que publique algo, y se copia el resultado en el
+`CHANGELOG`. No es burocracia: el modo de fallo de este alojamiento es invisible, así que lo
+único que lo detecta es comprobarlo a propósito.
+
+| # | Comprobación | Comando | Criterio |
+| --- | --- | --- | --- |
+| 1 | Árbol limpio, sin cambios ajenos mezclados | `git status --porcelain` | vacío |
+| 2 | El remoto apunta a la organización | `git remote -v` | `PABLO-BOLADO/HECATE`, **no** `PABLO-BOLADO` |
+| 3 | Los commits que se publican son los previstos | `git log --oneline origin/main..HEAD` | sólo los de esta publicación |
+| 4 | La suite pasa en local | `just check` | verde |
+| 5 | La auditoría de repositorio pasa | `just audit` | verde |
+| 6 | Los fixtures de paridad están al día | `just fixture` | `--check` sin diferencias |
+| 7 | La versión es la misma en los cinco sitios | `just versions` | `Cargo.toml`, `pyproject.toml`, `CITATION.cff`, `llms.txt`, `package.json` |
+| 8 | La etiqueta es anotada y describe el cambio | `git tag -a vX.Y.Z -m "..."` | `git cat-file -t` responde `tag` |
+| 9 | Publicar **antes** de mover nada | `git push origin main --tags` | `git ls-remote --tags origin` lista la nueva |
+| 10 | Los enlaces públicos resuelven **sin sesión** | `just links` | `2xx`/`3xx` en todos |
+| 11 | El nombre del repositorio no depende de la persona que empuja | `curl -s -o /dev/null -w '%{http_code}' https://github.com/PABLO-BOLADO/HECATE` | `2xx` cuando el flag esté resuelto; **`404` mientras no lo esté, y se reporta como tal** |
+
+Los pasos 1–7 y 11 son los que evitan los cuatro fallos que ya han ocurrido en este proyecto:
+mezclar trabajo ajeno en un commit de release, etiquetar contra el remoto equivocado, publicar
+con los fixtures desactualizados y una versión distinta en cada metadato.
+
+### El nombre canónico no se negocia
+
+**`PABLO-BOLADO/HECATE` es el repositorio, y no se cambia.** El remoto `origin` de todos los clones
+apunta ahí (`git@github.com:PABLO-BOLADO/HECATE.git`), los cinco metadatos lo declaran
+(`Cargo.toml`, `pyproject.toml`, `CITATION.cff`, `.well-known/ai.txt`, `llms.txt`) y el sitio
+enlaza ahí. Cualquier herramienta o panel que muestre otro propietario describe un estado
+transitorio del cliente, no una decisión del proyecto: la respuesta es comprobar con
+`git remote -v`, no reescribir URLs.
+
+Mover los enlaces a otro namespace para que una comprobación salga en verde sería el peor
+cambio posible: rompería el remoto, la citación y los enlaces del sitio a la vez para
+satisfacer a una herramienta. Si algún día hay que cambiar de propietario, se hace como una
+migración —documentada aquí, con el contenido replicado y verificado **antes** de tocar un solo
+enlace— y no como un ajuste de texto.
+
+### Nota de estado (2026-10-23)
+
+La comprobación anónima del paso 11 sigue devolviendo **`404`** en
+`github.com/PABLO-BOLADO/HECATE` y en `github.com/PABLO-BOLADO/HECATE/releases`, mientras la API de la
+organización lista el repositorio como público. Es el comportamiento descrito arriba: el flag
+oculta el namespace a los visitantes sin sesión aunque el contenido sea público. Se reporta
+como está y no se "arregla" cambiando URLs.
+
+### Sobre Codeberg
+
+No queda **ninguna URL** a Codeberg: ni en el código, ni en los metadatos, ni en el sitio. La
+comprobación es `git grep -rn 'codeberg\.'`, que no devuelve nada —`git grep -ri codeberg`
+sí devuelve estas líneas y las del `CHANGELOG`, que son la explicación de por qué no se usó,
+no un enlace—. Las menciones originales se retiraron en la fase 7. La regla vigente es:
+**GitHub es el único remoto, y el nombre canónico es `github.com/PABLO-BOLADO/HECATE`** hasta que la
+comprobación del paso 11 diga otra cosa.
 
 ## Auto-auditoría mensual
 

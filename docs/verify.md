@@ -56,25 +56,39 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-Diez pasos, en orden y con aborto al primer fallo:
+Diecinueve pasos, en orden y con aborto al primer fallo:
 
 | # | Comando real | Qué se comprueba | Cómo se arregla |
 | --- | --- | --- | --- |
 | 1 | `python -m ruff check --no-fix .` | Lint de Python: imports muertos, comparaciones sospechosas, complejidad. | `python -m ruff check --fix .` |
 | 2 | `python -m ruff format --check .` | Formato de Python estable. | `python -m ruff format .` |
 | 3 | `python -m mypy` | Tipado estricto de `src/hecate`. | Corregir anotaciones; no añadir `# type: ignore` sin motivo. |
-| 4 | `pytest --cov=hecate --cov-fail-under=70` | 69 tests del plano de datos y telomerasa, cobertura mínima. | Añadir tests; nunca bajar el umbral sin justificarlo. |
+| 4 | `pytest --cov=hecate --cov-fail-under=70` | **150 tests** del plano de datos y telomerasa, cobertura mínima. | Añadir tests; nunca bajar el umbral sin justificarlo. |
 | 5 | `bash scripts/gen-proto.sh --check` | Los stubs de Python coinciden con el `.proto`. | `bash scripts/gen-proto.sh` |
-| 6 | `cargo fmt --all -- --check` | Formato de Rust. | `cargo fmt --all` |
-| 7 | `cargo clippy --workspace --all-targets --locked -- -D warnings` | Lints del workspace con warnings como error. | Corregir el aviso; no silenciarlo sin justificar el `#[allow]`. |
-| 8 | `cargo test --workspace --locked` | Tests de unidad, integración y *doctests*. | Corregir el test o el código, nunca ambos a la vez. |
-| 9 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker de GNU. | Revisar el toolchain (ver §2). |
-| 10 | comprobación de docs | `README.md`, `docs/*.md` y `docs/benchmarks/` existen y superan `MIN_DOC_BYTES`. | Escribir documentación real, no esqueletos. |
+| 6 | `emit_quant_fixture.py --check` | El fixture de cuantización sigue describiendo lo que hace el algoritmo. | `just fixture` |
+| 7 | `emit_acceleration_fixture.py --check` | El ratio de aceleración del ADR 0001 coincide en los dos planos. | `just fixture` |
+| 8 | `cargo fmt --all -- --check` | Formato de Rust. | `cargo fmt --all` |
+| 9 | `cargo clippy --workspace --all-targets -- -D warnings` | Lints del workspace con warnings como error. | Corregir el aviso; no silenciarlo sin justificar el `#[allow]`. |
+| 10 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. | Igual: corregir o justificar en `Cargo.toml`. |
+| 11 | `cargo test --workspace` | **437 tests** de unidad, integración, propiedades y *doctests*. | Corregir el test o el código, nunca ambos a la vez. |
+| 12 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker de GNU. | Revisar el toolchain (ver §2). |
+| 13 | `hecate-node bench` en debug | El binario de debug se niega a medir. | Si mide, el guardián `require_release` se rompió. |
+| 14 | `scripts/check_versions.py` | La versión es la misma en Cargo.toml, pyproject, CHANGELOG y CITATION. | `just versions` dice cuál está atrás. |
+| 15 | `scripts/check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. | Crear el fichero que falte. |
+| 16 | `scripts/check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos. | Corregir la estructura, no el validador. |
+| 17 | `scripts/check_docker_lab.py` | El laboratorio Docker es coherente: sintaxis de los scripts, estructura del compose, servicios que los scripts esperan, puertos sólo en loopback y `.dockerignore`. **No levanta contenedores.** | Corregir el compose o el script; si falta PyYAML, instalar `.[dev]`. |
+| 18 | `scripts/check_hosting_links.py --offline` | Los enlaces internos resuelven sin salir a Internet. | Corregir la ruta del enlace. |
+| 19 | comprobación de docs | `README.md`, `docs/*.md`, `docs/adr/` y `docker/` existen y superan `MIN_DOC_BYTES`. | Escribir documentación real, no esqueletos. |
 
 Los lints de Rust no son opcionales: el workspace declara
 `[workspace.lints.rust] unsafe_code = "forbid", missing_docs = "deny"` y
 `[workspace.lints.clippy] all = "deny"`. Un `#[allow]` sin justificación se detecta en
 revisión.
+
+El paso 17 merece una aclaración: comprueba el laboratorio **sin ejecutarlo**, porque la
+verificación obligatoria tiene que funcionar en una máquina sin Docker. Que los contenedores
+arranquen y que los siete pasos del failover pasen **no** está verificado aquí, y así se declara
+en [`docs/benchmarks/docker-lab.md`](benchmarks/docker-lab.md).
 
 Salida esperada:
 
@@ -86,20 +100,26 @@ HECATE · verificación local
   python: .venv/bin/python (Python 3.14.6)
   cargo:  cargo (cargo 1.99.1 (5f94df478 2026-08-27))
 
-[1/10] ruff check · lint del plano de datos
+[1/19] ruff check · lint del plano de datos
   ✔ sin avisos de lint
 ...
-[5/10] contrato Protobuf · stubs de Python alineados con proto/
-  ✔ los stubs generados coinciden con proto/hecate/mesh/v1/dataplane.proto
-[6/10] cargo fmt --check · formato de Rust
+[6/19] paridad de cuantización · el fixture coincide con el algoritmo de Python
+  ✔ el fixture de paridad de cuantización está al día
+[7/19] paridad de aceleración · el fixture coincide con el ADR 0001
+  ✔ el fixture de paridad de aceleración está al día
+[8/19] cargo fmt --check · formato de Rust
   ✔ formato consistente
-[7/10] cargo clippy · lints del workspace (warnings = error)
+[9/19] cargo clippy · lints del workspace (warnings = error)
   ✔ clippy limpio
-[8/10] cargo test · suite del plano de control (Rust + Tokio)
+[10/19] cargo clippy::pedantic · sin avisos no justificados
+  ✔ pedantic limpio
+[11/19] cargo test · suite del plano de control (Rust + Tokio)
   ✔ tests de Rust en verde
-[9/10] cargo build --release · binario hecate-node
+[12/19] cargo build --release · binario hecate-node
   ✔ binario de release compilado y enlazado
-[10/10] documentación · README y docs
+[17/19] laboratorio Docker · coherencia estática (no se ejecuta)
+  ✔ laboratorio Docker coherente
+[19/19] documentación · README y docs
 
 TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 la rama puede publicarse (hook pre-push satisfecho)
@@ -113,7 +133,7 @@ la rama puede publicarse (hook pre-push satisfecho)
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos 6–9 y el chequeo de toolchain. |
+| `SKIP_RUST` | `0` | `1` omite los pasos 8–13 y el chequeo de toolchain. |
 
 Ejemplos:
 
@@ -127,7 +147,7 @@ SKIP_RUST=1 ./scripts/verify.sh          # solo plano de datos
 
 - `0`: todo en verde.
 - `1`: algún paso ha fallado (el mensaje indica cuál: `VERIFICACIÓN FALLIDA (código 1,
-  paso 3/10)`).
+  paso 3/19)`).
 - `101`: fallo de `cargo` (compilación, clippy o test). El paso indica cuál.
 - `127`/mensaje de intérprete: no se encontró Python o `cargo`; exporta `PYTHON=...` /
   `CARGO=...`.

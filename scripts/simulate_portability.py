@@ -126,14 +126,12 @@ def main() -> int:
     if len(distinct) < len(variants):
         print(
             "HALLAZGO: dos nodos con capacidades muy distintas reciben la misma variante.\n"
-            "  Causa raíz: `NodeCapabilityProfile.acceleration_ratio` vale 1.0 cuando el nodo\n"
-            "  no tiene GPU, y el dispositivo de referencia del catálogo es una máquina con\n"
-            "  acelerador. Un nodo CPU-only se compara entonces contra una referencia con GPU\n"
-            "  como si estuviera en igualdad, y su latencia predicha sale competitiva. Como la\n"
-            "  memoria de 48 GB le permite cargar `fp16`, el objetivo equilibrado lo elige.\n"
-            "  No es un fallo de portabilidad —el nodo *puede* ejecutar la variante, sólo que\n"
-            "  despacio— sino de política del selector: debería penalizar la falta de\n"
-            "  acelerador. Documentado en docs/portability.md como defecto abierto.\n"
+            "  Causa raíz: el techo de cuantización del ADR 0001 separa a lo sumo tres clases\n"
+            "  de acelerador (GPU, NPU, CPU). Dos nodos de la misma clase con memoria\n"
+            "  suficiente para la misma variante reciben la misma: es la política, no un\n"
+            "  fallo. Si los dos nodos son de clases distintas y coinciden, entonces sí hay\n"
+            "  un fallo de política y este mensaje es la señal para abrir un ADR nuevo.\n"
+            "  Ver docs/adr/0001-acceleration-ratio.md y docs/portability.md.\n"
         )
         return 0
     print("OK: el selector distingue los tres perfiles")

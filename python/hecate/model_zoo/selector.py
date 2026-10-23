@@ -108,8 +108,14 @@ def predict_latency_ms(
 
     La restricción dominante manda: ``speed = min(ratio_cómputo, ratio_memoria)`` frente al
     dispositivo de referencia. Misma fórmula que el plano de control.
+
+    El multiplicador de aceleración tiene dos factores declarados: la **ganancia por VRAM**
+    (``accelerator_speedup``), que ordena dos GPU entre sí, y la **fracción de aceleración de
+    la referencia** (``acceleration_ratio``), que ordena GPU contra NPU contra CPU. Sin el
+    segundo, un nodo sin acelerador se comparaba contra una referencia medida con GPU como si
+    fueran la misma clase de máquina. Ver ``docs/adr/0001-acceleration-ratio.md``.
     """
-    ratio = profile.acceleration_ratio
+    ratio = profile.accelerator_speedup * profile.acceleration_ratio
     compute_ratio = (profile.cpu_gflops * ratio) / max(reference.cpu_gflops, 1e-9)
     bandwidth_ratio = (profile.memory_bandwidth_gbps * ratio) / max(reference.bandwidth_gbps, 1e-9)
     speed = max(min(compute_ratio, bandwidth_ratio), 0.05)
@@ -202,6 +208,7 @@ class DeviceAwareModelZoo:
         rejected: list[Rejection] = []
         viable: list[tuple[ModelVariant, float, float]] = []
         usable = profile.usable_memory_gb
+        acceleration = profile.acceleration_ratio
         for variant in variants:
             if variant.variant_id in excluded:
                 continue
@@ -212,6 +219,21 @@ class DeviceAwareModelZoo:
                         reason=(
                             f"no cabe: {variant.resident_gb:.2f} GB de pesos "
                             f"frente a {usable:.2f} GB disponibles"
+                        ),
+                    )
+                )
+                continue
+            # El techo de cuantización se comprueba **después** de la memoria: que el modelo
+            # no quepa es un hecho más básico que la clase del acelerador, y es el motivo que
+            # el operador espera leer primero. Ver ``docs/adr/0001-acceleration-ratio.md``.
+            if not variant.quantization.is_admissible_with(acceleration):
+                rejected.append(
+                    Rejection(
+                        variant_id=variant.variant_id,
+                        reason=(
+                            f"exige aceleración: la cuantización pide "
+                            f"{variant.quantization.acceleration_demand:.2f} y el nodo ofrece "
+                            f"{acceleration:.2f}"
                         ),
                     )
                 )

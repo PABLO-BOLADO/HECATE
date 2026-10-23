@@ -1,0 +1,40 @@
+# Registros de decisión de arquitectura (ADR)
+
+Cada cambio de **política** del sistema —no de implementación— se documenta aquí antes de
+escribir código. Una política es una regla que cambia qué decide HECATE para todas las
+máquinas a la vez: la variante que recibe un nodo, cuándo se pausa un worker, qué se
+garantiza en latencia. Los arreglos locales, las optimizaciones y las correcciones de
+errores no necesitan ADR.
+
+## Formato
+
+Se usa el formato de Nygard, con dos añadidos: las **opciones descartadas** se escriben
+junto a la elegida y con el motivo del descarte, y cada decisión declara qué **no** se sabe
+todavía. Un ADR que sólo dice lo que se decidió es propaganda; uno que dice qué se midió y
+qué se supuso se puede auditar.
+
+```
+# NNNN. Título en una línea
+
+## Estado
+Propuesto | Aceptado | Sustituido por NNNN | Rechazado
+
+## Contexto
+Qué se observó, con las cifras que se midieron y de dónde salieron.
+
+## Opciones consideradas
+A / B / C, cada una con su coste y su motivo de descarte.
+
+## Decisión
+La regla, en términos que se puedan comprobar con un test.
+
+## Consecuencias
+Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerrarlo.
+```
+
+## Índice
+
+| ADR | Título | Estado |
+| --- | --- | --- |
+| [0001](0001-acceleration-ratio.md) | El ratio de aceleración distingue clase de acelerador y penaliza su ausencia | Aceptado |
+| [0002](0002-host-guarantee.md) | El guardián de host mide el sistema, no sólo el proceso | Aceptado |

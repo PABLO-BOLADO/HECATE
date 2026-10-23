@@ -58,6 +58,25 @@ pub const LATENCY_WEIGHT: f64 = 0.3;
 /// volvía ilegible.
 pub const LATENCY_SCALE_MS: f64 = 10.0;
 
+/// Fracción de aceleración del dispositivo de referencia que aporta una GPU.
+///
+/// La referencia del catálogo se midió en una máquina con GPU, así que una GPU define la
+/// clase completa. Decisión razonada en `docs/adr/0001-acceleration-ratio.md`.
+pub const REFERENCE_CLASS: f64 = 1.0;
+
+/// Fracción de aceleración que aporta una NPU cuando no hay GPU.
+///
+/// Es una **decisión de política, no una medida**: separa la clase «acelerador de propósito
+/// específico» de la clase CPU sin atribuirle una velocidad que no se ha medido.
+pub const NPU_CLASS: f64 = 0.70;
+
+/// Fracción de aceleración de un nodo sin GPU ni NPU.
+///
+/// Vale menos que `1.0` porque la latencia de referencia del catálogo se midió **con**
+/// acelerador: comparar una medida de GPU contra un rendimiento de CPU como si fueran la
+/// misma clase de máquina es exactamente el error que corrigió el ADR 0001.
+pub const CPU_ONLY_CLASS: f64 = 0.35;
+
 /// Origen de un campo del perfil.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -421,19 +440,43 @@ impl NodeCapabilityProfile {
         ((self.ram_gb - self.ram_available_gb) / self.ram_gb).clamp(0.0, 1.0)
     }
 
-    /// Ratio de aceleración frente a ejecutar en CPU, para estimar latencia.
+    /// Fracción de la aceleración del **dispositivo de referencia** que este nodo puede usar.
     ///
-    /// Un nodo con 6 GB de VRAM no es "6 veces" una CPU: lo que mide este ratio es cuánto
-    /// más rápido se ejecuta una capa en el acelerador. Se deriva de la VRAM porque el
-    /// perfil no transporta un GFLOPS de GPU medido; es una aproximación declarada como tal
-    /// y sustituible cuando se mida.
+    /// No es "cuánto más rápido que una CPU": es "qué parte del acelerador de referencia
+    /// tiene este nodo". El catálogo declara la latencia de cada variante medida en esa
+    /// referencia, que tiene GPU; comparar una latencia medida en GPU contra un rendimiento
+    /// de CPU como si fueran la misma clase de máquina es el error que este ratio evita.
+    ///
+    /// Toma exactamente tres valores —`1.0` con GPU, `0.7` con NPU, `0.35` sin acelerador—
+    /// y la decisión está razonada en `docs/adr/0001-acceleration-ratio.md`. Son **valores
+    /// de política, no medidas**: separan tres clases, no predicen milisegundos.
     #[must_use]
     pub fn acceleration_ratio(&self) -> f64 {
+        if self.gpu_vram_gb > 0.0 {
+            REFERENCE_CLASS
+        } else if self.npu_tops > 0.0 {
+            NPU_CLASS
+        } else {
+            CPU_ONLY_CLASS
+        }
+    }
+
+    /// Ganancia de velocidad atribuida a la VRAM del acelerador, sin clase de nodo.
+    ///
+    /// Es la parte **física** del multiplicador de latencia: de `1×` sin GPU a `~12×` con
+    /// 24 GB, con saturación, porque más VRAM no acelera indefinidamente la misma capa. El
+    /// perfil no transporta un GFLOPS de GPU medido, así que se deriva de la VRAM; es una
+    /// aproximación declarada como tal y sustituible cuando se mida.
+    ///
+    /// Se combina con [`Self::acceleration_ratio`] en la predicción de latencia. Están
+    /// separadas a propósito: ésta ordena dos GPU distintas entre sí, y el ratio ordena
+    /// GPU contra NPU contra CPU. Mezclarlas en un solo número impediría cambiar una
+    /// política sin mover la otra.
+    #[must_use]
+    pub fn accelerator_speedup(&self) -> f64 {
         if self.gpu_vram_gb <= 0.0 {
             return 1.0;
         }
-        // De 1× sin acelerador a ~12× con 24 GB, con saturación: más VRAM no acelera
-        // indefinidamente una misma capa.
         1.0 + 11.0 * (self.gpu_vram_gb / (self.gpu_vram_gb + 8.0))
     }
 }
@@ -846,13 +889,45 @@ mod tests {
     }
 
     #[test]
-    fn acceleration_ratio_saturates() {
-        assert_eq!(old_laptop().acceleration_ratio(), 1.0);
-        let small = thinkpad().acceleration_ratio();
-        let big = workstation().acceleration_ratio();
+    fn acceleration_ratio_has_three_classes() {
+        // Con GPU el nodo pertenece a la clase del dispositivo de referencia.
+        assert_eq!(workstation().acceleration_ratio(), REFERENCE_CLASS);
+        assert_eq!(thinkpad().acceleration_ratio(), REFERENCE_CLASS);
+        // Sin GPU ni NPU es la clase CPU: menos de la referencia, no igual.
+        assert_eq!(old_laptop().acceleration_ratio(), CPU_ONLY_CLASS);
+        // Con NPU declarada y sin GPU, la clase intermedia.
+        let npu_only = old_laptop().with_declared_npu(11.0);
+        assert_eq!(npu_only.acceleration_ratio(), NPU_CLASS);
+        // La clase depende de que el acelerador exista, no de su tamaño: una GPU modesta
+        // sigue siendo referencia, y su tamaño lo cobra `accelerator_speedup`.
+        let mut tiny = old_laptop();
+        tiny.gpu_vram_gb = 0.5;
+        assert_eq!(tiny.acceleration_ratio(), REFERENCE_CLASS);
+        // Y el orden es estricto: CPU < NPU < GPU. Es lo que hace monótono el techo de
+        // cuantización del selector. Se compara lo que devuelven los perfiles, no las
+        // constantes, para que el test siga teniendo sentido si algún día el ratio deja de
+        // ser una constante y pasa a medirse.
+        let cpu_class = old_laptop().acceleration_ratio();
+        let npu_class = npu_only.acceleration_ratio();
+        let gpu_class = workstation().acceleration_ratio();
+        assert!(
+            cpu_class < npu_class,
+            "{cpu_class} debería ser menor que {npu_class}"
+        );
+        assert!(
+            npu_class < gpu_class,
+            "{npu_class} debería ser menor que {gpu_class}"
+        );
+    }
+
+    #[test]
+    fn accelerator_speedup_saturates_with_vram() {
+        assert_eq!(old_laptop().accelerator_speedup(), 1.0);
+        let small = thinkpad().accelerator_speedup();
+        let big = workstation().accelerator_speedup();
         assert!(small > 1.0);
         assert!(big > small);
-        assert!(big < 12.0, "el ratio debe saturar, fue {big}");
+        assert!(big < 12.0, "la ganancia debe saturar, fue {big}");
     }
 
     #[test]
