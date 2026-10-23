@@ -9,6 +9,71 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-10-23
+
+Fase 0 del roadmap: **cerrar la deriva de números antes de añadir cualquier capacidad**. No
+hay funcionalidad nueva; hay una fuente única de verdad y dos comprobaciones que impiden que
+la deriva vuelva.
+
+### Añadido
+
+- **`examples/metrics.json`**: la fuente única de los números del proyecto (versión, tests de
+  Rust y de Python, pasos de verificación, documentos, crates del plano de control). La genera
+  `scripts/count-tests.sh` contando con las herramientas que los producen —`cargo test --list`,
+  `pytest --collect-only`, las invocaciones de `section` de `verify.sh`—, no leyéndolos de
+  ningún sitio.
+- **`scripts/check_metrics.py`** (paso 18 de `verify.sh`): falla si `README.md`, `llms.txt`,
+  `.well-known/ai.txt` o `site/index.html` se desvían del JSON. Re-deriva además lo que se
+  puede leer del árbol, para que un JSON escrito a mano tampoco cuele.
+- **`scripts/sync_metrics.py`** (`just sync-metrics`): el otro lado del verificador, con el que
+  **comparte la tabla de reglas**. Al no estar escritos por separado, no pueden discrepar —que
+  es el fallo clásico de tener un sincronizador y un verificador independientes.
+- **`scripts/check-css-classes.py`** (paso 19): detecta clases usadas en el HTML sin ninguna
+  regla CSS. La dirección contraria (CSS sin uso) se informa pero no falla, porque hay clases
+  que sólo aplica JavaScript.
+- Variables CSS `--figure-tracking` y `--figure-color`, y la regla `.figure--md` que faltaba.
+- `mesh-profiler` y `model_zoo` en la marquesina del sitio.
+- `check_versions.py` ampliado de cuatro a **ocho** sitios: añade `examples/metrics.json`
+  (el eslabón que propaga la cifra) y comprueba que `README.md`, `llms.txt`,
+  `.well-known/ai.txt` y `site/index.html` muestran la versión.
+
+### Corregido
+
+- **Deriva de cifras.** `.well-known/ai.txt` declaraba `0.6.0` y `404 rust, 128 python`;
+  `README.md`, `0.6.0`; el sitio, `v0.7.0` con `414`/`139`; y el propio README arrastraba
+  «10 pasos» de `verify.sh` en un ejemplo. Todos esos números **se escribían a mano** en seis
+  sitios, que es exactamente por lo que derivaban.
+- **`.figure--md` se usaba en el HTML y no tenía regla**: el navegador aplicaba el tamaño por
+  defecto y los bloques de las tablas se veían más pequeños de lo diseñado, sin ningún error.
+- **Cinco clases SVG sin estilo ni script** (`growth__lane`, `growth__chain`, `growth__badges`,
+  `growth__links`, `growth__nodes`): marcado muerto. `growth.js` direcciona esos grupos por
+  `id`, así que las clases se han retirado en lugar de inventarles una regla vacía.
+- **`tools/web/src/band.js` duplicaba las cifras** en una tabla propia y las comparaba con el
+  DOM. Esa copia *era* la deriva: dos fuentes para un número. Ahora comprueba la coherencia
+  interna del marcado —que `data-metric` coincida con lo que se ve— y no guarda cifras.
+
+### Medido
+
+- Recuento real: **437 tests de Rust**, **150 de Python**, **21 pasos** de verificación,
+  **32 documentos**, **8 crates** del plano de control. Todo sale de `examples/metrics.json`.
+- `verify.sh` pasa de 19 a **21 pasos**; los dos nuevos se han comprobado haciendo fallar el
+  árbol a propósito antes de arreglarlo.
+
+### No medido
+
+- Nada de este release es una mejora de rendimiento, y no se presenta como tal: es corrección
+  estructural. No hay benchmark nuevo porque no hay nada que medir.
+
+### Notas
+
+- El roadmap de este prompt partía de `v0.7.0` con 414+139 tests y 17 pasos. El repositorio ya
+  estaba en `v0.8.0` con 437+150 y 19 pasos, así que el parche es **0.8.1**, no `0.7.1`, y los
+  recuentos son los medidos, no los del enunciado.
+- La banda de métricas del sitio muestra ahora `verify_steps` y `docs_count` en lugar de la
+  cobertura: la cobertura exige ejecutar `pytest --cov` y no se puede re-derivar en el mismo
+  paso que las demás cifras. Una cifra que no se puede re-derivar es una cifra que vuelve a
+  derivar. La cobertura sigue midiéndose en `just check` (paso 4).
+
 ## [0.8.0] - 2026-10-23
 
 Fase de política y validación. **Dos decisiones que cambian lo que HECATE decide** —van con

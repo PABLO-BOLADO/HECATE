@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+#
+# Genera `examples/metrics.json`: la fuente única de los números que aparecen en la
+# documentación y en el sitio.
+#
+# # Por qué existe
+#
+# El audit de la fase anterior encontró deriva: el `README` decía `0.6.0` mientras el
+# workspace iba por `0.8.0`, `.well-known/ai.txt` declaraba `404 rust, 128 python` cuando ya
+# eran otros, y el sitio mostraba `v0.7.0`. Ninguna de esas cifras estaba mal por descuido:
+# estaban mal porque **se escribían a mano** en seis sitios distintos.
+#
+# Este script no decide nada: cuenta. Los números salen de las herramientas que los producen
+# (`cargo test --list`, `pytest --collect-only`, el propio `verify.sh`), y se escriben en un
+# JSON que después se propaga con `scripts/sync_metrics.py` y se verifica con
+# `scripts/check_metrics.py`.
+#
+# # Qué cuenta y qué no
+#
+# Cuenta lo que se puede derivar **sin ejecutar la suite entera**:
+#
+#   rust_tests           `cargo test --workspace -- --list`, líneas terminadas en `: test`
+#   python_tests         `pytest --collect-only -q`, última línea
+#   verify_steps         invocaciones de `section "` en `scripts/verify.sh`
+#   docs_count           ficheros `.md` versionados bajo `docs/`
+#   control_plane_crates crates con `Cargo.toml` bajo `crates/core/`
+#   version              `[workspace.package] version` de `Cargo.toml`
+#
+# **No** cuenta la cobertura: medirla exige ejecutar pytest con `--cov`, tarda un minuto y
+# cambia con cada test que se añade. Una cifra que no se puede re-derivar en el mismo paso
+# que las demás es una cifra que vuelve a derivar, así que la cobertura se queda fuera de la
+# banda de métricas y sigue viviendo en `just check`, donde se mide de verdad.
+#
+# # Uso
+#
+#   bash scripts/count-tests.sh          # escribe examples/metrics.json
+#   just metrics                         # lo mismo, con el intérprete del venv
+#
+# Código de salida: 0 si escribió el JSON, 1 si falta una herramienta o una cifra no se pudo
+# obtener (nunca escribe un cero por defecto: un cero silencioso es peor que un fallo).
+
+set -Eeuo pipefail
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+OUT="examples/metrics.json"
+
+die() {
+    printf 'x %s\n' "$*" >&2
+    exit 1
+}
+
+command -v git >/dev/null 2>&1 || die "falta git"
+command -v cargo >/dev/null 2>&1 || die "falta cargo: rust_tests no se puede inventar"
+
+# Intérprete de Python: el del venv si existe, si no el del PATH.
+PY=""
+for candidate in ".venv/Scripts/python.exe" ".venv/bin/python" "python3" "python"; do
+    if [[ -x "$candidate" ]] || command -v "$candidate" >/dev/null 2>&1; then
+        PY="$candidate"
+        break
+    fi
+done
+[[ -n "$PY" ]] || die "falta un intérprete de Python: python_tests no se puede inventar"
+
+# --- versión: la fuente es Cargo.toml, no un literal de este script -------------
+VERSION="$(
+    sed -n '/^\[workspace\.package\]/,/^\[/p' Cargo.toml |
+        grep -m1 '^version' |
+        cut -d'"' -f2
+)"
+[[ -n "$VERSION" ]] || die "no se pudo leer [workspace.package] version de Cargo.toml"
+
+# --- tests de Rust: se listan, no se ejecutan -----------------------------------
+RUST_TESTS="$(
+    cargo test --workspace -- --list 2>/dev/null |
+        grep -cE ': test$' || true
+)"
+[[ "$RUST_TESTS" =~ ^[0-9]+$ && "$RUST_TESTS" -gt 0 ]] ||
+    die "cargo test --list no devolvió ningún test: la compilación falló"
+
+# --- tests de Python: se recogen, no se ejecutan --------------------------------
+PY_TESTS="$(
+    "$PY" -m pytest --collect-only -q 2>/dev/null |
+        grep -oE '^[0-9]+ tests? collected' |
+        grep -oE '^[0-9]+' ||
+        true
+)"
+[[ "$PY_TESTS" =~ ^[0-9]+$ && "$PY_TESTS" -gt 0 ]] ||
+    die "pytest --collect-only no devolvió ningún test: revisa la recolección"
+
+# --- pasos de verify.sh: se cuentan las invocaciones de `section` ----------------
+VERIFY_STEPS="$(grep -cE '^[[:space:]]*section "' scripts/verify.sh || true)"
+[[ "$VERIFY_STEPS" =~ ^[0-9]+$ && "$VERIFY_STEPS" -gt 0 ]] ||
+    die "scripts/verify.sh no tiene invocaciones de \`section\`"
+
+# Los pasos que quedan con SKIP_RUST=1 los declara el propio verify.sh en su línea de
+# STEP_TOTAL. Se lee de ahí en vez de restar un número fijo de pasos de Rust: si mañana se
+# añade otro paso que dependa del toolchain, la resta se quedaría corta en silencio.
+VERIFY_STEPS_NO_RUST="$(
+    grep -oE 'SKIP_RUST" == "1" \]\] && STEP_TOTAL=[0-9]+' scripts/verify.sh |
+        grep -oE '[0-9]+$' ||
+        true
+)"
+[[ "$VERIFY_STEPS_NO_RUST" =~ ^[0-9]+$ ]] ||
+    die "scripts/verify.sh no declara STEP_TOTAL para SKIP_RUST=1"
+if [[ "$VERIFY_STEPS_NO_RUST" -ge "$VERIFY_STEPS" ]]; then
+    die "SKIP_RUST=1 no puede dejar más pasos ($VERIFY_STEPS_NO_RUST) que la verificación completa ($VERIFY_STEPS)"
+fi
+
+# --- documentos: `.md` versionados bajo docs/ ---------------------------------
+DOCS_COUNT="$(
+    git ls-files 'docs/*.md' 'docs/**/*.md' | sort -u | grep -c . || true
+)"
+[[ "$DOCS_COUNT" =~ ^[0-9]+$ && "$DOCS_COUNT" -gt 0 ]] ||
+    die "no se encontraron documentos bajo docs/"
+
+# --- crates del plano de control ----------------------------------------------
+CRATES="$(
+    find crates/core -name Cargo.toml -mindepth 2 -maxdepth 2 2>/dev/null |
+        grep -c . || true
+)"
+[[ "$CRATES" =~ ^[0-9]+$ && "$CRATES" -gt 0 ]] ||
+    die "no se encontraron crates bajo crates/core/"
+
+mkdir -p "$(dirname "$OUT")"
+cat >"$OUT" <<JSON
+{
+  "_about": "Fuente unica de los numeros del proyecto. Generado por scripts/count-tests.sh; no editar a mano. Se propaga con scripts/sync_metrics.py y se verifica con scripts/check_metrics.py.",
+  "_generated_by": "scripts/count-tests.sh",
+  "version": "${VERSION}",
+  "rust_tests": ${RUST_TESTS},
+  "python_tests": ${PY_TESTS},
+  "verify_steps": ${VERIFY_STEPS},
+  "verify_steps_without_rust": ${VERIFY_STEPS_NO_RUST},
+  "docs_count": ${DOCS_COUNT},
+  "control_plane_crates": ${CRATES}
+}
+JSON
+
+printf 'escrito %s\n' "$OUT"
+printf '  version               %s\n' "$VERSION"
+printf '  rust_tests            %s\n' "$RUST_TESTS"
+printf '  python_tests          %s\n' "$PY_TESTS"
+printf '  verify_steps          %s\n' "$VERIFY_STEPS"
+printf '  verify_steps_no_rust  %s\n' "$VERIFY_STEPS_NO_RUST"
+printf '  docs_count            %s\n' "$DOCS_COUNT"
+printf '  control_plane_crates  %s\n' "$CRATES"

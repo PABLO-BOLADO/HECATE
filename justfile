@@ -86,6 +86,18 @@ verify:
 versions:
     {{py}} scripts/check_versions.py
 
+# Recuenta los números del proyecto y escribe examples/metrics.json.
+# Los cuenta con las herramientas que los producen; no los lee de ninguna parte.
+metrics:
+    & "{{bash_bin}}" scripts/count-tests.sh
+
+# Recuenta y propaga las cifras a README, llms.txt, ai.txt y el sitio.
+# Va en dos pasos a propósito: contar y reescribir son cosas distintas, y así se ve qué
+# cambió antes de tocar ningún fichero.
+sync-metrics: metrics
+    {{py}} scripts/sync_metrics.py
+    {{py}} scripts/check_metrics.py
+
 # Auditoría de enlaces públicos desde una sesión NO autenticada (requiere red).
 links:
     {{py}} scripts/check_hosting_links.py

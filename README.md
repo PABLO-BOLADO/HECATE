@@ -12,7 +12,7 @@ Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, co
 **Protobuf**.
 
 **437 tests de Rust y 150 de Python en verde**, sin CI en la nube: la verificación es local
-(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **0.6.0**, licencia MIT.
+(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **0.8.1**, licencia MIT.
 
 ### Cifras medidas (un equipo, binario de release)
 
@@ -313,7 +313,7 @@ HECATE/
 ├── CONTRIBUTING.md               # ramas, commits y flujo de PR
 ├── proto/hecate.proto            # contrato único (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 19 pasos: Rust + Python + SCM + docs + laboratorio
+│   ├── verify.sh                 # 21 pasos: Rust + Python + SCM + docs + laboratorio
 │   ├── check_versions.py         # versión única (Cargo.toml como fuente)
 │   ├── check-scaffolding.sh      # ficheros de política y recetas del justfile
 │   ├── check-llms-txt.sh         # valida llms.txt y ai.txt
@@ -436,7 +436,7 @@ datos: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
 ```bash
 cargo build --release
-./scripts/verify.sh                # 10 pasos, Rust + Python + docs
+./scripts/verify.sh                # 21 pasos, Rust + Python + docs
 ./scripts/install-hooks.sh         # hook pre-push
 ```
 
@@ -549,8 +549,10 @@ just audit     # además: versión, andamiaje, llms.txt y verify.sh
 | 15 | `check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. |
 | 16 | `check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos. |
 | 17 | `check_docker_lab.py` | El laboratorio Docker es coherente (sintaxis, compose, puertos, `.dockerignore`). |
-| 18 | `check_hosting_links.py --offline` | Los enlaces internos resuelven (sin red). |
-| 19 | comprobación de docs | `README.md` y `docs/*.md` existen y no son esqueletos. |
+| 18 | `check_metrics.py` | Las cifras de `README`, `llms.txt`, `ai.txt` y el sitio coinciden con `examples/metrics.json`. |
+| 19 | `check-css-classes.py` | Toda clase usada en el HTML del sitio tiene al menos una regla CSS. |
+| 20 | `check_hosting_links.py --offline` | Los enlaces internos resuelven (sin red). |
+| 21 | comprobación de docs | `README.md` y `docs/*.md` existen y no son esqueletos. |
 
 El paso 17 comprueba el laboratorio **sin ejecutarlo**: esta máquina no tiene Docker, así que
 lo verificado es su coherencia estática, no que los contenedores arranquen. Lo pendiente está
@@ -624,7 +626,3 @@ fuente de artefactos.
 ## 12. Licencia
 
 MIT — ver [`LICENSE`](LICENSE). Copyright (c) 2026 PABLO-BOLADO / HECATE contributors.
-
-
-
-

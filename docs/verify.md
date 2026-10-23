@@ -56,7 +56,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-Diecinueve pasos, en orden y con aborto al primer fallo:
+Veintiuno pasos, en orden y con aborto al primer fallo:
 
 | # | Comando real | Qué se comprueba | Cómo se arregla |
 | --- | --- | --- | --- |
@@ -77,8 +77,10 @@ Diecinueve pasos, en orden y con aborto al primer fallo:
 | 15 | `scripts/check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. | Crear el fichero que falte. |
 | 16 | `scripts/check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos. | Corregir la estructura, no el validador. |
 | 17 | `scripts/check_docker_lab.py` | El laboratorio Docker es coherente: sintaxis de los scripts, estructura del compose, servicios que los scripts esperan, puertos sólo en loopback y `.dockerignore`. **No levanta contenedores.** | Corregir el compose o el script; si falta PyYAML, instalar `.[dev]`. |
-| 18 | `scripts/check_hosting_links.py --offline` | Los enlaces internos resuelven sin salir a Internet. | Corregir la ruta del enlace. |
-| 19 | comprobación de docs | `README.md`, `docs/*.md`, `docs/adr/` y `docker/` existen y superan `MIN_DOC_BYTES`. | Escribir documentación real, no esqueletos. |
+| 18 | `scripts/check_metrics.py` | Las cifras de `README.md`, `llms.txt`, `.well-known/ai.txt` y `site/index.html` coinciden con `examples/metrics.json`, y el propio JSON describe el árbol actual. | `just sync-metrics` recuenta y propaga; nunca editar las cifras a mano. |
+| 19 | `scripts/check-css-classes.py` | Toda clase usada en el HTML del sitio tiene al menos una regla CSS. | Añadir la regla o quitar la clase del marcado, según cuál de las dos esté de más. |
+| 20 | `scripts/check_hosting_links.py --offline` | Los enlaces internos resuelven sin salir a Internet. | Corregir la ruta del enlace. |
+| 21 | comprobación de docs | `README.md`, `docs/*.md`, `docs/adr/` y `docker/` existen y superan `MIN_DOC_BYTES`. | Escribir documentación real, no esqueletos. |
 
 Los lints de Rust no son opcionales: el workspace declara
 `[workspace.lints.rust] unsafe_code = "forbid", missing_docs = "deny"` y
@@ -100,26 +102,30 @@ HECATE · verificación local
   python: .venv/bin/python (Python 3.14.6)
   cargo:  cargo (cargo 1.99.1 (5f94df478 2026-08-27))
 
-[1/19] ruff check · lint del plano de datos
+[1/21] ruff check · lint del plano de datos
   ✔ sin avisos de lint
 ...
-[6/19] paridad de cuantización · el fixture coincide con el algoritmo de Python
+[6/21] paridad de cuantización · el fixture coincide con el algoritmo de Python
   ✔ el fixture de paridad de cuantización está al día
-[7/19] paridad de aceleración · el fixture coincide con el ADR 0001
+[7/21] paridad de aceleración · el fixture coincide con el ADR 0001
   ✔ el fixture de paridad de aceleración está al día
-[8/19] cargo fmt --check · formato de Rust
+[8/21] cargo fmt --check · formato de Rust
   ✔ formato consistente
-[9/19] cargo clippy · lints del workspace (warnings = error)
+[9/21] cargo clippy · lints del workspace (warnings = error)
   ✔ clippy limpio
-[10/19] cargo clippy::pedantic · sin avisos no justificados
+[10/21] cargo clippy::pedantic · sin avisos no justificados
   ✔ pedantic limpio
-[11/19] cargo test · suite del plano de control (Rust + Tokio)
+[11/21] cargo test · suite del plano de control (Rust + Tokio)
   ✔ tests de Rust en verde
-[12/19] cargo build --release · binario hecate-node
+[12/21] cargo build --release · binario hecate-node
   ✔ binario de release compilado y enlazado
-[17/19] laboratorio Docker · coherencia estática (no se ejecuta)
+[17/21] laboratorio Docker · coherencia estática (no se ejecuta)
   ✔ laboratorio Docker coherente
-[19/19] documentación · README y docs
+[18/21] métricas · la documentación coincide con el recuento
+  ✔ cifras alineadas en README, llms.txt, ai.txt y el sitio
+[19/21] CSS · toda clase del HTML tiene regla
+  ✔ toda clase del HTML tiene regla CSS
+[21/21] documentación · README y docs
 
 TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 la rama puede publicarse (hook pre-push satisfecho)
@@ -133,7 +139,7 @@ la rama puede publicarse (hook pre-push satisfecho)
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos 8–13 y el chequeo de toolchain. |
+| `SKIP_RUST` | `0` | `1` omite los pasos 8–13 y el chequeo de toolchain: quedan 15. |
 
 Ejemplos:
 
@@ -147,7 +153,7 @@ SKIP_RUST=1 ./scripts/verify.sh          # solo plano de datos
 
 - `0`: todo en verde.
 - `1`: algún paso ha fallado (el mensaje indica cuál: `VERIFICACIÓN FALLIDA (código 1,
-  paso 3/19)`).
+  paso 3/21)`).
 - `101`: fallo de `cargo` (compilación, clippy o test). El paso indica cuál.
 - `127`/mensaje de intérprete: no se encontró Python o `cargo`; exporta `PYTHON=...` /
   `CARGO=...`.
@@ -237,4 +243,3 @@ git push                         # el hook vuelve a verificar (red de seguridad)
   prueba entre dos equipos es manual (y recomendable antes de una release).
 - **Calidad del modelo**: los fragmentos se inicializan con una semilla. La verificación
   comprueba que las matemáticas y el contrato son correctos, no que el modelo sea bueno.
-

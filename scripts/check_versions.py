@@ -9,6 +9,12 @@ o se comprueba:
   vuelve sin hacer ruido.
 * `CHANGELOG.md` debe tener una sección para la versión de `Cargo.toml`.
 * `CITATION.cff` debe declarar la misma versión.
+* `examples/metrics.json` debe declarar la misma versión: es el eslabón que propaga la cifra
+  a la documentación, así que si se queda atrás, todo lo que depende de él miente.
+* `README.md`, `llms.txt`, `.well-known/ai.txt` y `site/index.html` deben mostrar esa versión.
+  Aquí sólo se comprueba que **aparece**; la forma exacta de cada aparición la vigila
+  `scripts/check_metrics.py`, que comparte sus reglas con el sincronizador. Duplicar las
+  reglas en dos scripts sería crear la segunda fuente de verdad que este proyecto evita.
 
 Uso:
     python scripts/check_versions.py
@@ -18,6 +24,7 @@ Código de salida: 0 si todo cuadra, 1 si hay deriva.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -29,6 +36,15 @@ CARGO = ROOT / "Cargo.toml"
 PYPROJECT = ROOT / "pyproject.toml"
 CHANGELOG = ROOT / "CHANGELOG.md"
 CITATION = ROOT / "CITATION.cff"
+METRICS = ROOT / "examples" / "metrics.json"
+
+#: Ficheros que muestran la versión y no tienen otro comprobador que los cubra.
+VERSION_HOLDERS = (
+    "README.md",
+    "llms.txt",
+    ".well-known/ai.txt",
+    "site/index.html",
+)
 
 
 def fail(message: str) -> None:
@@ -121,6 +137,59 @@ def check_citation(expected: str) -> bool:
     return True
 
 
+def check_metrics(expected: str) -> bool:
+    """Comprueba que `examples/metrics.json` propaga la versión del workspace.
+
+    Args:
+        expected: Versión declarada en `Cargo.toml`.
+
+    Returns:
+        `True` si coincide.
+    """
+    if not METRICS.is_file():
+        fail("falta examples/metrics.json; genéralo con: bash scripts/count-tests.sh")
+        return False
+    data = json.loads(METRICS.read_text(encoding="utf-8"))
+    declared = data.get("version") if isinstance(data, dict) else None
+    if declared != expected:
+        fail(
+            f"examples/metrics.json declara {declared!r}, Cargo.toml dice {expected!r}; "
+            "regenera con: bash scripts/count-tests.sh"
+        )
+        return False
+    ok(f"examples/metrics.json propaga {expected}")
+    return True
+
+
+def check_version_holders(expected: str) -> bool:
+    """Comprueba que los ficheros que muestran la versión la muestran de verdad.
+
+    Se busca la cifra como token completo —sin formar parte de otro número— en lugar de
+    repetir aquí el patrón exacto de cada fichero: eso lo hace `check_metrics.py`, y
+    duplicarlo crearía dos sitios donde arreglar la misma deriva.
+
+    Args:
+        expected: Versión declarada en `Cargo.toml`.
+
+    Returns:
+        `True` si todos los ficheros la muestran.
+    """
+    healthy = True
+    token = re.compile(rf"(?<![\d.]){re.escape(expected)}(?![\d])")
+    for relative in VERSION_HOLDERS:
+        path = ROOT / relative
+        if not path.is_file():
+            fail(f"falta {relative}")
+            healthy = False
+            continue
+        if token.search(path.read_text(encoding="utf-8")) is None:
+            fail(f"{relative} no muestra la versión {expected}")
+            healthy = False
+            continue
+        ok(f"{relative} muestra {expected}")
+    return healthy
+
+
 def main() -> int:
     version = cargo_version()
     ok(f"Cargo.toml (fuente) = {version}")
@@ -129,12 +198,14 @@ def main() -> int:
             check_pyproject(version),
             check_changelog(version),
             check_citation(version),
+            check_metrics(version),
+            check_version_holders(version),
         ]
     )
     if not healthy:
         print("\nDeriva de versión detectada.", file=sys.stderr)
         return 1
-    print(f"\nVersión alineada en los cuatro sitios: {version}")
+    print(f"\nVersión alineada en los ocho sitios: {version}")
     return 0
 
 

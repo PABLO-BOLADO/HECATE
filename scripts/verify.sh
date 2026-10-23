@@ -26,8 +26,10 @@
 #    15. andamiaje               (política, visibilidad y recetas del justfile)
 #    16. visibilidad para LLMs   (`llms.txt` y `.well-known/ai.txt` válidos)
 #    17. laboratorio Docker      (coherencia estática: no levanta contenedores)
-#    18. enlaces internos        (resuelven dentro del repositorio, sin red)
-#    19. README.md y docs/*.md existen y no están vacíos
+#    18. métricas                (la documentación coincide con el recuento)
+#    19. clases CSS              (toda clase del HTML tiene regla)
+#    20. enlaces internos        (resuelven dentro del repositorio, sin red)
+#    21. README.md y docs/*.md existen y no están vacíos
 #
 # Uso:
 #   ./scripts/verify.sh                 # verificación completa (ambos planos)
@@ -95,8 +97,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=19
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=13
+STEP_TOTAL=21
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=15
 STEP=0
 
 section() {
@@ -324,14 +326,34 @@ section "laboratorio Docker · coherencia estática (no se ejecuta)"
 "$PY" scripts/check_docker_lab.py
 pass "laboratorio Docker coherente"
 
-# ------------------------------------------ 18. enlaces internos (sin salir a Internet)
+# ------------------------------------------ 18. cifras · coinciden con el recuento
+# Los números del proyecto aparecen en el README, en `llms.txt`, en el manifiesto para
+# máquinas y en el sitio. Escritos a mano derivan: el audit encontró `0.6.0` en dos de ellos
+# cuando el workspace ya iba por otra versión. `examples/metrics.json` los centraliza; este
+# paso comprueba que nadie se ha quedado atrás, y re-deriva lo que se puede leer del árbol
+# para que un JSON escrito a mano tampoco cuele.
+section "métricas · la documentación coincide con el recuento"
+[[ -f "scripts/check_metrics.py" ]] || die "falta scripts/check_metrics.py"
+[[ -f "examples/metrics.json" ]] || die "falta examples/metrics.json (bash scripts/count-tests.sh)"
+"$PY" scripts/check_metrics.py
+pass "cifras alineadas en README, llms.txt, ai.txt y el sitio"
+
+# ------------------------------------- 19. clases del HTML con regla CSS
+# Una clase sin regla no da error: el navegador aplica lo que hubiera por defecto y el bloque
+# se ve distinto sin que nada avise. Así se encontró `.figure--md` usada y sin definir.
+section "CSS · toda clase del HTML tiene regla"
+[[ -f "scripts/check-css-classes.py" ]] || die "falta scripts/check-css-classes.py"
+"$PY" scripts/check-css-classes.py
+pass "toda clase del HTML tiene regla CSS"
+
+# ------------------------------------------ 20. enlaces internos (sin salir a Internet)
 # Detecta un enlace del README o de llms.txt que apunta a un fichero que ya no existe. No
 # comprueba los externos: la verificación obligatoria tiene que funcionar sin conexión.
 section "enlaces internos · resuelven dentro del repositorio"
 "$PY" scripts/check_hosting_links.py --offline
 pass "todos los enlaces internos resuelven"
 
-# --------------------------------------------------------- 19. documentación
+# --------------------------------------------------------- 21. documentación
 section "documentación · README y docs"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do
