@@ -79,12 +79,67 @@ src = ["python", "tests"]
 extend-exclude = ["python/hecate/mesh"]
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "RET", "ARG", "PL", "RUF"]
+# `ALL` en lugar de una lista de familias: la lista anterior (`E`, `W`, `F`, ...) dejaba
+# fuera por olvido reglas que sí habrían encontrado algo. Con `ALL` la carga de la prueba
+# cambia: lo que no se quiere, se excluye explícitamente y con razón.
+select = ["ALL"]
 ignore = [
+    # --- documentación que ya se escribe, pero no en cada símbolo ---
+    "D103",   # función pública sin docstring: el plano de datos documenta por módulo
+    "D102",   # método público sin docstring
+    "D105",   # método mágico sin docstring
+    "D107",   # __init__ sin docstring (la clase ya lo explica)
+    "D203",   # incompatible con D211
+    "D213",   # incompatible con D212; el resumen va en la PRIMERA línea de estos docstrings
+    "D301",   # docstring con secuencias de escape: algunos ejemplos las necesitan
+    "D413",   # línea en blanco tras la última sección del docstring (choca con el formateador)
+    # D401 exige el imperativo INGLÉS en la primera línea. Todos los docstrings de este
+    # repositorio están en español, donde el imperativo ("Devuelve", "Persiste") no está en
+    # la lista de verbos que la regla reconoce: es un falso positivo sistemático.
+    "D401",
+
+    # --- estilo que el formateador ya resuelve o que empeora la lectura ---
+    "COM812", # coma final: lo aplica `ruff format`, no el linter
+    "CPY001", # aviso de copyright: no es política de este proyecto (la licencia está en LICENSE)
+    "T201",   # `print` en scripts y CLI: es su salida legítima
+    "C901",   # complejidad ciclomática: las funciones de reparto son largas por naturaleza
     "PLR0913", # muchos argumentos: aceptable en constructores de clúster
     "PLR2004", # números mágicos: los tests comparan umbrales explícitos
     "RUF012",  # atributos de clase mutables en dataclasses documentadas
-    "N818",    # las excepciones forman parte de la API pública documentada
+
+    # --- excepciones: el mensaje inline es el contrato, no la clase ---
+    # Crear una clase por cada mensaje de error convertiría el dominio en una jerarquía de
+    # veinte excepciones que nadie lee. El mensaje ya dice qué falló y qué hacer, y el test
+    # de errores accionables lo verifica.
+    "TRY003", # mensaje largo construido en el `raise`
+    "EM101",  # literal de cadena en la excepción
+    "EM102",  # f-string en la excepción
+
+    # --- anotaciones ---
+    "ANN201", # tipo de retorno en función pública: mypy strict ya lo exige y lo comprueba
+    "ANN401", # `Any` explícito: sólo en firmas que reflejan JSON ajeno
+
+    # --- imports que sólo se usan en anotaciones, con `from __future__ import annotations` ---
+    # Moverlos a `TYPE_CHECKING` es correcto pero irrelevante en tiempo de ejecución y
+    # ofusca los imports reales.
+    "TC001",
+    "TC003",
+
+    # --- estructura de paquetes ---
+    "INP001", # paquete sin `__init__.py`: `tests/` y `scripts/` no son paquetes
+
+    # --- tests ---
+    "S101",   # `assert` en tests: es el mecanismo, no un descuido
+    "PT011",  # `pytest.raises` sin `match`: se comprueba el tipo, el mensaje en su propio test
+    "FBT003", # booleano posicional en llamadas de test: legible en el contexto
+
+    # --- seguridad que aquí es el propósito ---
+    "S310",   # `urlopen` con URL construida: es el auditor de enlaces, su trabajo es abrir URLs
+    "S603",   # subproceso sin shell: los scripts invocan binarios conocidos con lista de args
+
+    # --- unicode en docstrings ---
+    "RUF002", # carácter unicode ambiguo en docstring: se usa `—` y `→` a propósito
+    "RUF003", # ídem en comentario
 ]
 
 [tool.ruff.lint.per-file-ignores]

@@ -18,9 +18,9 @@ from hecate.ncm_tokenizer.tokenizer_wrapper import (
 TEXT = "hecate hecate hecate"
 
 
-def small_config(**overrides: float | int) -> TokenizerConfig:
+def small_config(**overrides: float) -> TokenizerConfig:
     """Configuración pequeña y rápida para los tests."""
-    defaults: dict[str, float | int] = {
+    defaults: dict[str, float] = {
         "frame_dim": 8,
         "codebook_size": 16,
         "num_stages": 3,
@@ -67,7 +67,8 @@ def test_text_frames_roundtrip_without_quantization() -> None:
     frames = tokenizer.text_to_frames("HECATE clúster")
     assert frames.shape[1] == 8
     assert frames.dtype == torch.float32
-    assert torch.all(frames >= -1.0) and torch.all(frames <= 1.0)
+    assert torch.all(frames >= -1.0)
+    assert torch.all(frames <= 1.0)
     assert tokenizer.frames_to_text(frames) == "HECATE clúster"
 
 

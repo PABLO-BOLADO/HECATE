@@ -58,6 +58,18 @@ class StorageKind(Enum):
         }[self]
 
 
+def _field_source_or_absent(value: str) -> FieldSource:
+    """Convierte el texto de procedencia en `FieldSource`, con `ABSENT` como respaldo.
+
+    Está fuera del bucle a propósito: un `try/except` dentro de un `for` paga el coste del
+    manejador en cada vuelta, y aquí se recorre una vez por campo del perfil.
+    """
+    try:
+        return FieldSource(value)
+    except ValueError:
+        return FieldSource.ABSENT
+
+
 @dataclass(frozen=True, slots=True)
 class NodeCapabilityProfile:
     """Capacidad medida de un nodo."""
@@ -169,10 +181,9 @@ class NodeCapabilityProfile:
             sources_raw = raw.get("sources")
             if isinstance(sources_raw, dict):
                 for key, value in sources_raw.items():
-                    try:
-                        sources[str(key)] = FieldSource(str(value))
-                    except ValueError:
-                        sources[str(key)] = FieldSource.ABSENT
+                    # `FieldSource` es un enum; un valor desconocido en el JSON no debe
+                    # tumbar el perfil entero, sino declararse `ABSENT`.
+                    sources[str(key)] = _field_source_or_absent(str(value))
             gpu_name = raw.get("gpu_name")
             return cls(
                 node_id=str(raw["node_id"]),

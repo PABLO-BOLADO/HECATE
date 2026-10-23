@@ -434,7 +434,7 @@ class NcmTokenizer(nn.Module):
 
     # ------------------------------------------------------------------ estado
     def save(self, path: str | Path) -> None:
-        """Persiste configuración y libros de códigos."""
+        """Persiste la configuración y los libros de códigos."""
         torch.save(
             {
                 "format": STATE_FORMAT_VERSION,
