@@ -43,6 +43,7 @@ pub mod mock;
 pub mod pool;
 pub mod telomerase;
 pub mod transport;
+pub mod transport_quic;
 pub mod worker;
 
 pub use backend::{

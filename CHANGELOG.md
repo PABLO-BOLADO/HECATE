@@ -7,6 +7,44 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [0.14.0] - 2026-10-23
+
+Fase 6 del roadmap, **incompleta a propósito**: la compresión está y QUIC está bloqueado.
+
+### Añadido
+
+- **`mesh-worker-net/src/transport_quic.rs`**: la **política** de transporte —TCP, QUIC,
+  QUIC+FEC— con umbrales con nombre y motivo, y `Transport::is_available()` para distinguir
+  *recomendar* de *poder*. `TransportRecommendation::is_optimal()` devuelve `false` cuando la
+  política pide QUIC y sólo hay TCP.
+- **`python/hecate/kv/cachegen.py`**: empaquetado por bits con **condición de precisión** —el
+  ancho de cada bloque nunca da un paso más grueso que `pico_global / 127`—, más
+  `packed_kv.compression_ratio` calculado sobre el búfer real.
+- **`docs/adr/0008-transport.md`** y **`docs/benchmarks/transport.md`**.
+
+### Medido
+
+- Compresión de la KV: **3,556×** en un vector continuo con picos y **4,741×** en uno disperso,
+  con error relativo 0,0011 y 0,0021. Anchos por bloque `[5, 5, 8, 5]`: la compresión depende del
+  contenido.
+- La política de transporte, con 6 tests sobre pérdida, jitter y RTT sintéticos.
+
+### No medido, y por qué
+
+- **p50/p95 de QUIC frente a TCP.** Rust no trae QUIC en la biblioteca estándar: hace falta
+  `quinn` o `s2n-quic` con su pila de TLS (~30 cajas transitivas). Eso es una decisión de
+  arquitectura de dependencias, no un detalle de implementación, y no se toma dentro de una fase.
+  **El criterio de la fase no se cumple**, y está marcado como tal en el roadmap.
+- **El codificador aritmético de *CacheGen***: exige un modelo entrenado con pesos que este
+  repositorio no tiene.
+
+### Un error que los tests encontraron
+
+La primera versión de la compresión recortaba bits **después** de cuantizar: un 127 en 4 bits se
+relee como `-1`. Los valores salían con el signo cambiado. La condición de precisión lo hace
+imposible. La versión rota pasaba el test de ratio y fallaba el de error; sin el segundo, el fallo
+habría llegado con un número bonito de compresión.
+
 ## [0.13.0] - 2026-10-23
 
 Fase 5 del roadmap: **crecer sin olvidar**, y el diseño salió de medir dos intentos que fallaban.

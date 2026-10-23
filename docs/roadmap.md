@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`0.13.0`** (tag `v0.13.0`) |
-| Fases ejecutadas | **6 de 8** |
-| Siguiente versión | **`0.14.0`** (Fase 6, transporte) |
+| Versión actual | **`0.14.0`** (tag `v0.14.0`) |
+| Fases ejecutadas | **6 de 8** (la 6 parcial) |
+| Siguiente versión | **`1.0.0`** (Fase 7, release) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
@@ -202,13 +202,13 @@ arranque en cero de la última capa y una capa oculta con `tanh`— salió de es
 está en el ADR 0007. La tarea nueva es una corrección **localizada**: dos mapeos contradictorios
 sobre las mismas entradas no los resuelve ninguna arquitectura.
 
-### Fase 6 · QUIC y compresión de KV — ❌ **`v0.14.0`**
+### Fase 6 · QUIC y compresión de KV — ⚠️ **`v0.14.0`** parcial
 
 | | |
 | --- | --- |
 | Versión original | `v0.13.0` |
 | Versión real | **`v0.14.0`** |
-| Estado | **Pendiente** |
+| Estado | **Parcial: la compresión está, QUIC está bloqueado** |
 
 **Objetivo:** separar plano de control (gRPC/TCP) y datos (QUIC); comprimir la KV cache antes
 de enviarla.
@@ -219,9 +219,16 @@ ADR `0008-transport.md`.
 
 **Criterio de salida:**
 
-- [ ] El p95 del pipeline mejora **≥ 20 %**.
-- [ ] La KV comprimida ocupa **≤ 1/3** del tamaño original.
-- [ ] `just audit` en verde.
+- [ ] El p95 del pipeline mejora **≥ 20 %**. **No medido: no hay pila QUIC.**
+- [x] La KV comprimida ocupa **≤ 1/3** del tamaño original: **3,556×** y **4,741×** medidos.
+- [x] `just audit` en verde.
+
+**Bloqueo declarado:** Rust no trae QUIC en la biblioteca estándar. Implementarlo exige `quinn` o
+`s2n-quic` con su pila de TLS (~30 cajas transitivas), y eso es una decisión de arquitectura de
+dependencias que no se toma dentro de una fase. Se implementa la **política** de transporte
+—incluido `is_optimal()`, que devuelve `false` cuando la política pide QUIC y sólo hay TCP— y se
+declara el bloqueo en el ADR 0008 con los tres pasos que faltan. Presentar una predicción como
+medición habría sido el fallo que este proyecto documenta en cada fase.
 
 ### Fase 7 · Release estable y medición en tres nodos reales — ❌ **`v1.0.0`**
 

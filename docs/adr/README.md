@@ -43,3 +43,4 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0005](0005-moe-sharding.md) | El tronco se replica en todos los nodos y la sesión se fija con rendezvous hashing | Aceptado |
 | [0006](0006-telomerase.md) | Una fusión de adaptadores se acepta o se rechaza con un informe por tarea | Aceptado |
 | [0007](0007-growth.md) | Crecer por profundidad exige residual, arranque en cero y no linealidad | Aceptado |
+| [0008](0008-transport.md) | La política de QUIC se implementa; QUIC no, porque la pila no está | Aceptado con bloqueo |
