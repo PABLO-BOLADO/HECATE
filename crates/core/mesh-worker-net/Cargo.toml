@@ -33,6 +33,7 @@ tonic.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+proptest.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time"] }
 tonic = { workspace = true, features = ["transport"] }
 
