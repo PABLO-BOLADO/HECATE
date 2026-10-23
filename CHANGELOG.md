@@ -7,6 +7,42 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [0.12.0] - 2026-10-23
+
+Fase 4 del roadmap: **la fusión de adaptadores deja de aplicarse a ciegas**. El entrenamiento
+LoRA ya existía; lo que faltaba era poder decir si una fusión ha empeorado el enjambre.
+
+### Añadido
+
+- **`python/hecate/telomerase/lora_train.py`**: entrenamiento con **parada temprana** sobre
+  validación y restauración del mejor estado, no del último. Un adaptador sobreajustado tiene
+  deltas ruidosos y al promediarlos el ruido se propaga a todos los nodos.
+- **`python/hecate/telomerase/extract.py`** y **`apply.py`**: estado portable y aplicación
+  **atómica** —se comprueban rangos y formas antes de copiar nada—, más `fold_into_base` para
+  plegar el adaptador en los pesos cuando ya no hace falta deshacerlo.
+- **`python/hecate/telomerase/merge.py`**: fusión de la **actualización efectiva** `Δ = (α/r)·BA`
+  con SVD truncada al rango original, y `MergeReport`, que mide la degradación **por tarea**
+  contra el modelo base. `MAX_DEGRADATION = 0,05`, `MIN_IMPROVEMENT = 0,02`.
+- **`tests/python/test_telomerase_lora.py`**: 17 tests, incluidos los dos casos de fusión.
+- **`docs/adr/0006-telomerase.md`** y **`docs/benchmarks/telomerase.md`**.
+
+### Medido
+
+- Entrenamiento: 12 épocas, mejor en la 6, **17,7 %** menos error de validación.
+- Fusión de tareas **compatibles**: **0,0 %** de degradación y **44,5 %** de mejora en la mejor
+  tarea. Criterio cumplido.
+- Fusión de tareas **opuestas**: **87,6 %** de degradación en una de ellas. `is_acceptable` =
+  `false`, y ese es el resultado más útil de la fase: antes se habría aplicado sin avisar.
+
+### No medido
+
+- **Calidad de generación de un modelo real.** El error cuadrático sobre tareas sintéticas mide
+  si la salida se acerca al objetivo, no si el texto es mejor.
+- **`split_merge` y `lot_merge`** no se implementan como estrategias separadas: sin un modelo de
+  lenguaje real no hay forma de demostrar que baten al promedio, y añadir tres nombres para un
+  resultado no es una mejora.
+- **Reversibilidad del plegado**: no la hay, y por eso se hace al final.
+
 ## [0.11.0] - 2026-10-23
 
 Fase 3 del roadmap: **el tráfico cero entre nodos deja de ser una afirmación y pasa a ser una

@@ -75,7 +75,7 @@ VERSION="$(
 # La siguiente versión esperada, según docs/roadmap.md. Se declara aquí y se **verifica** en
 # check_metrics.py contra la línea «Siguiente versión» del roadmap: si alguien lo cambia en el
 # documento y no aquí, el paso de métricas lo dice, en lugar de que las dos cosas deriven.
-NEXT_VERSION="0.12.0"
+NEXT_VERSION="0.13.0"
 
 # --- tests de Rust: se listan, no se ejecutan -----------------------------------
 RUST_TESTS="$(

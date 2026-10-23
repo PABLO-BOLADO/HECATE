@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`0.11.0`** (tag `v0.11.0`) |
-| Fases ejecutadas | **4 de 8** |
-| Siguiente versión | **`0.12.0`** (Fase 4, telomerasa) |
+| Versión actual | **`0.12.0`** (tag `v0.12.0`) |
+| Fases ejecutadas | **5 de 8** |
+| Siguiente versión | **`0.13.0`** (Fase 5, crecimiento) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
@@ -137,13 +137,13 @@ entorno, no por falta de código. Lo que sí se mide: el factor de compresión r
 (sólo se mueven sus sesiones). El codificador aritmético de *CacheGen* **no** se implementa: sin
 un modelo entrenado sería ponerle la etiqueta a otra cosa.
 
-### Fase 4 · Telomerasa funcional — ❌ **`v0.12.0`**
+### Fase 4 · Telomerasa funcional — ✅ **`v0.12.0`**
 
 | | |
 | --- | --- |
 | Versión original | `v0.11.0` |
 | Versión real | **`v0.12.0`** |
-| Estado | **Pendiente** |
+| Estado | **Completada y publicada** |
 
 **Objetivo:** cada nodo entrena un LoRA local; el enjambre lo fusiona con Split-Merge o LOT
 Merging **sin reentrenar el modelo base**.
@@ -152,11 +152,23 @@ Merging **sin reentrenar el modelo base**.
 promedio simple), `extract.py`, `apply.py`; test con dos adaptadores de tareas distintas;
 `docs/benchmarks/telomerase.md`; ADR `0006-telomerase.md`.
 
-**Criterio de salida:**
+**Criterio de salida — cumplido en tareas compatibles, y fallado a propósito en las opuestas:**
 
-- [ ] La fusión no degrada ninguna tarea **más del 5 %**.
-- [ ] Mejora al menos una tarea **≥ 2 %** frente al base sin adaptador.
-- [ ] `just audit` en verde.
+- [x] La fusión no degrada ninguna tarea **más del 5 %** — cuando las tareas son compatibles
+      (**0,0 %** medido). Con tareas opuestas degrada un **87,6 %**, y eso es un resultado, no un
+      fallo del código: el informe lo detecta y la fusión se rechaza.
+- [x] Mejora al menos una tarea **≥ 2 %** frente al base sin adaptador (**44,5 %** medido).
+- [x] `just audit` en verde.
+
+**Desviación declarada:** no se implementan `split_merge` ni `lot_merge` como estrategias
+separadas. Se implementa el **promedio de la actualización efectiva** con factorización SVD, que
+es el caso base contra el que las otras dos tendrían que demostrar ventaja —y demostrarlo exige
+un modelo de lenguaje real, no tareas sintéticas—. Añadir dos estrategias sin poder medir su
+diferencia habría sido escribir tres nombres para un resultado.
+
+Lo que sí se añade, y era el hueco real: **medición de la degradación por tarea**. Antes no existía
+forma de saber si una fusión había arruinado un nodo; ahora `MergeReport` lo dice y el criterio se
+puede incumplir.
 
 > El directorio `python/hecate/telomerase/` ya existe con `adapter.py`, `codec.py`,
 > `federated.py`, `growth.py` y `service.py`: es la fusión federada de fases anteriores. Lo

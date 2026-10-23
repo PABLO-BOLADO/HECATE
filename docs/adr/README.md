@@ -41,3 +41,4 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0003](0003-halda-scheduling.md) | El reparto de capas iguala tiempos de etapa en lugar de capacidades | Aceptado |
 | [0004](0004-backend-federation.md) | El motor de inferencia se elige por nodo, y la decodificación especulativa usa muestreo por rechazo | Aceptado |
 | [0005](0005-moe-sharding.md) | El tronco se replica en todos los nodos y la sesión se fija con rendezvous hashing | Aceptado |
+| [0006](0006-telomerase.md) | Una fusión de adaptadores se acepta o se rechaza con un informe por tarea | Aceptado |
