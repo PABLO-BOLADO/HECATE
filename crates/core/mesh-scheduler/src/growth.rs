@@ -226,7 +226,6 @@ pub fn growth_decision_with(
 /// modelo: crecer más que eso de golpe convertiría la expansión en una migración y el
 /// sustrato dejaría de estar congelado.
 fn layers_for(new_node: &NodeProfile, weights: ExtensionWeights, plan: &SwarmPlan) -> u32 {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let raw = (new_node.vram_gb * weights.layers_per_vram_gb).floor() as u32;
     let cap = (plan.model_layers / 2).max(1);
     raw.clamp(1, cap)
@@ -296,7 +295,6 @@ pub fn merge_expert(base: &SwarmPlan, expert: &SwarmPlan) -> Result<SwarmPlan, S
     let mut merged = base.clone();
     let offset = u32::try_from(merged.pipelines.len()).unwrap_or(0);
     for (index, pipeline) in expert.pipelines.iter().enumerate() {
-        #[allow(clippy::cast_possible_truncation)]
         let replica = offset + index as u32;
         let mut cloned = pipeline.clone();
         cloned.replica = replica;

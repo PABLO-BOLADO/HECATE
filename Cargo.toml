@@ -13,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.8.1"
+version = "0.8.2"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -78,8 +78,10 @@ missing_panics_doc = "allow"
 must_use_candidate = "allow"
 
 # Los `as` entre enteros y coma flotante son inevitables al convertir contadores a
-# porcentajes y microsegundos a milisegundos. Cada sitio relevante ya lleva su `#[allow]`
-# local; esta entrada cubre el resto.
+# porcentajes y microsegundos a milisegundos. Se permiten aquí, en el workspace, y **no** se
+# repiten como `#[allow]` en cada función: el audit del 2026-10-23 encontró 21 anotaciones
+# locales de estos tres lints que no cambiaban nada y sólo aparentaban excepciones
+# deliberadas. `scripts/audit-allows.py` cierra la puerta a que vuelvan.
 cast_precision_loss = "allow"
 cast_possible_truncation = "allow"
 cast_sign_loss = "allow"

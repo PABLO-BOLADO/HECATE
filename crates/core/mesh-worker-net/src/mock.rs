@@ -82,9 +82,7 @@ impl MockDataPlane {
 
     /// Transformación determinista de una capa: `y = x * a + b`.
     fn transform(values: &mut [f32], layer: u32) {
-        #[allow(clippy::cast_precision_loss)]
         let scale = 1.0 + f32::from(u16::try_from(layer % 7).unwrap_or(0)) / 100.0;
-        #[allow(clippy::cast_precision_loss)]
         let bias = f32::from(u16::try_from(layer % 3).unwrap_or(0)) / 1000.0;
         for value in values.iter_mut() {
             *value = value.mul_add(scale, bias);
@@ -133,9 +131,7 @@ impl DataPlane for MockDataPlane {
         _request: Request<HealthRequest>,
     ) -> Result<Response<HealthResponse>, Status> {
         let in_flight = *self.concurrency.lock().await;
-        #[allow(clippy::cast_precision_loss)]
         let load = (f64::from(in_flight) / 4.0).min(1.0);
-        #[allow(clippy::cast_precision_loss)]
         let latency_ms = self.last_latency_us.load(Ordering::Relaxed) as f64 / 1000.0;
         Ok(Response::new(HealthResponse {
             alive: true,

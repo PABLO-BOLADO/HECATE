@@ -27,6 +27,7 @@ use crate::{
     dataplane::DataPlane,
     error::WorkerError,
     frame::{Frame, HopHeader, Op, io_error},
+    gate::ServiceGate,
     pool::PeerPool,
 };
 
@@ -162,6 +163,7 @@ pub struct WorkerState {
     ewma_us: AtomicU64,
     pool: PeerPool,
     token: Option<String>,
+    gate: Arc<ServiceGate>,
 }
 
 impl WorkerState {
@@ -169,6 +171,16 @@ impl WorkerState {
     #[must_use]
     pub fn node_id(&self) -> &str {
         &self.node_id
+    }
+
+    /// Compuerta de servicio que el guardián del host acciona.
+    ///
+    /// Se expone para que el plano de control pueda pausar el nodo sin necesitar una
+    /// referencia al [`Worker`]: basta con el `Arc<WorkerState>` que ya comparten las
+    /// conexiones.
+    #[must_use]
+    pub fn gate(&self) -> &Arc<ServiceGate> {
+        &self.gate
     }
 
     /// Modelo servido.
@@ -214,7 +226,6 @@ impl WorkerState {
     /// Latencia EWMA del plano de datos, en milisegundos.
     #[must_use]
     pub fn latency_ms(&self) -> f64 {
-        #[allow(clippy::cast_precision_loss)]
         let micros = self.ewma_us.load(Ordering::Relaxed) as f64;
         micros / 1000.0
     }
@@ -229,7 +240,6 @@ impl WorkerState {
             0.0
         } else {
             let target_us = 25_000.0;
-            #[allow(clippy::cast_precision_loss)]
             let ewma = self.ewma_us.load(Ordering::Relaxed) as f64;
             ewma / target_us
         };
@@ -237,10 +247,8 @@ impl WorkerState {
     }
 
     fn record_latency(&self, elapsed: Duration) {
-        #[allow(clippy::cast_precision_loss)]
         let micros = elapsed.as_micros() as f64;
         let previous = self.ewma_us.load(Ordering::Relaxed);
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let next = if previous == 0 {
             micros as u64
         } else {
@@ -354,6 +362,7 @@ impl Worker {
             ewma_us: AtomicU64::new(0),
             pool: PeerPool::new(),
             token: config.token,
+            gate: Arc::new(ServiceGate::new()),
         });
         Ok(Self { state, listener })
     }
@@ -366,6 +375,15 @@ impl Worker {
         self.listener
             .local_addr()
             .map_err(|source| io_error("local_addr", source))
+    }
+
+    /// Compuerta de servicio del nodo.
+    ///
+    /// Es el asa que el guardián del host necesita: la política vive en el plano de control
+    /// (que sí puede depender de este crate), y el worker sólo obedece.
+    #[must_use]
+    pub fn gate(&self) -> Arc<ServiceGate> {
+        Arc::clone(&self.state.gate)
     }
 
     /// Estado compartido (para el orquestador y los tests).
@@ -473,14 +491,26 @@ async fn handle_connection(
             }
         }
         let response = match frame.header.op {
-            Op::Forward => match handle_forward(&state, frame).await {
-                Ok(response) => response,
-                Err(error) => {
+            // La compuerta se consulta **antes** de tocar el plano de datos: si el nodo ha
+            // cedido el host, no se debe ni empezar el trabajo. `Health` y `Describe` siguen
+            // respondiendo para que el orquestador vea que el nodo está vivo y pausado, no
+            // caído; sólo `Forward` se rechaza.
+            Op::Forward => {
+                if let Some(rejection) = state.gate.rejection() {
                     state.failed.fetch_add(1, Ordering::Relaxed);
-                    warn!(node = %state.node_id, %error, "forward fallido");
-                    Frame::new(HopHeader::error(request_id, error.to_string()), Vec::new())
+                    debug!(%peer, node = %state.node_id, "petición rechazada: nodo pausado");
+                    Frame::new(HopHeader::error(request_id, rejection), Vec::new())
+                } else {
+                    match handle_forward(&state, frame).await {
+                        Ok(response) => response,
+                        Err(error) => {
+                            state.failed.fetch_add(1, Ordering::Relaxed);
+                            warn!(node = %state.node_id, %error, "forward fallido");
+                            Frame::new(HopHeader::error(request_id, error.to_string()), Vec::new())
+                        }
+                    }
                 }
-            },
+            }
             Op::Health => Frame::new(state.health().await, Vec::new()),
             Op::Describe => Frame::new(state.describe().await, Vec::new()),
             Op::Shutdown => {
@@ -599,7 +629,6 @@ async fn handle_forward(state: &Arc<WorkerState>, frame: Frame) -> Result<Frame,
     }
     drop(routing);
 
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let compute_us = (response.compute_ms * 1000.0) as u64;
     Ok(Frame::new(
         HopHeader {

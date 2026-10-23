@@ -36,6 +36,7 @@ pub mod client;
 pub mod dataplane;
 pub mod error;
 pub mod frame;
+pub mod gate;
 pub mod mock;
 pub mod pool;
 pub mod telomerase;
@@ -46,6 +47,7 @@ pub use client::{DEFAULT_TIMEOUT, HealthSnapshot, PipelineResponse, WorkerClient
 pub use dataplane::{DataPlane, DataPlaneDescriptor};
 pub use error::WorkerError;
 pub use frame::{Frame, HopHeader, Op};
+pub use gate::{MAX_TRANSITIONS, PAUSED_REJECTION, ServiceGate};
 pub use mock::MockDataPlane;
 pub use pool::PeerPool;
 pub use telomerase::Telomerase;

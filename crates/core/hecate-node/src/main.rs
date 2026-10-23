@@ -16,10 +16,10 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use mesh_orchestrator::{
-    Cluster, ClusterConfig, GrpcTelomeraseLink, HostResourceGuard, Swarm, SwarmConfig,
-    telomerase_round, worker_for,
+    Cluster, ClusterConfig, GrpcTelomeraseLink, GuardSupervisor, HostResourceGuard,
+    PauseOnlyWorker, Swarm, SwarmConfig, telomerase_round, worker_for,
 };
-use mesh_profiler::{ProfileOptions, TierThresholds, profile_node_with};
+use mesh_profiler::{HostSampler, ProfileOptions, TierThresholds, profile_node_with};
 use mesh_proto::{ForwardRequest, deterministic_activations, encode_activations};
 use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
 use mesh_scheduler::{AssignOptions, LayerRange, NodeCapacity, assign_layers};
@@ -140,6 +140,8 @@ OPCIONES DE `serve`:
   --route <L=host:port>   Destino para la capa siguiente L (repetible)
   --model <nombre>        Nombre del modelo para telemetría
   --d-model <n>           Dimensión de activaciones (se descubre si se omite)
+  --guard-interval-ms <n> Cada cuánto evalúa el guardián del host (por defecto 1000)
+  --no-guard              No evalúa la carga del host (el nodo nunca cede el equipo)
 
 OPCIONES DE `orchestrate`:
   --topology <fichero>    JSON con nodos, capas y endpoints gRPC
@@ -321,16 +323,78 @@ async fn serve(args: &[String]) -> CliResult {
     };
     let worker = Worker::bind(config).await?;
     let address = worker.local_addr()?;
+    // El guardián del host se engancha **aquí**, en el camino de producción, no en el
+    // subcomando `guard` que simula la carga. Hasta la corrección de R1 (audit del
+    // 2026-10-23) la política del ADR 0002 se evaluaba sólo en ese subcomando: un nodo al
+    // 100 % de CPU seguía aceptando trabajo porque nadie consultaba la decisión.
+    let gate = worker.gate();
+    let guard_enabled = !flag(args, "--no-guard");
+    let guard_interval = Duration::from_millis(
+        value(args, "--guard-interval-ms")
+            .map(|raw| raw.parse().map_err(|_| "--guard-interval-ms inválido"))
+            .transpose()?
+            .unwrap_or(1_000),
+    );
     println!(
         "{}",
-        serde_json::json!({ "node_id": node_id, "listen": address.to_string() })
+        serde_json::json!({
+            "node_id": node_id,
+            "listen": address.to_string(),
+            "guard": guard_enabled,
+            "guard_interval_ms": guard_interval.as_millis(),
+        })
     );
+    let guard_task = if guard_enabled {
+        Some(spawn_host_guard(&node_id, gate, guard_interval).await?)
+    } else {
+        warn!(node = %node_id, "guardián del host desactivado por --no-guard");
+        None
+    };
     worker
         .serve_with_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
         })
         .await?;
+    if let Some(task) = guard_task {
+        task.abort();
+    }
     Ok(())
+}
+
+/// Arranca el guardián del host sobre la compuerta del nodo.
+///
+/// Perfila el nodo con la suite rápida (sin benchmarks de disco ni de red: no cambian la
+/// decisión y retrasarían el arranque) y lanza el bucle de supervisión en su propia tarea.
+///
+/// # Errors
+///
+/// Devuelve un error si el perfilado del nodo falla. Se propaga a propósito: un nodo que no
+/// puede medirse tampoco puede decidir cuándo ceder el host, y arrancar sin guardián en
+/// silencio sería volver al fallo de R1 por la puerta de atrás.
+async fn spawn_host_guard(
+    node_id: &str,
+    gate: std::sync::Arc<mesh_worker_net::ServiceGate>,
+    interval: Duration,
+) -> Result<tokio::task::JoinHandle<()>, Box<dyn std::error::Error>> {
+    let options = ProfileOptions::new(node_id.to_owned()).with_slow_benchmarks(false);
+    let report = profile_node_with(options).await?;
+    let profile = report.profile;
+    let mut supervisor = GuardSupervisor::new(
+        HostResourceGuard::default(),
+        PauseOnlyWorker::new(profile),
+        gate,
+    );
+    let mut sampler = HostSampler::new();
+    let owner = node_id.to_owned();
+    let handle = tokio::spawn(async move {
+        let result = supervisor
+            .run(|| sampler.sample(), interval, std::future::pending::<()>())
+            .await;
+        if let Err(error) = result {
+            warn!(node = %owner, %error, "el guardián del host se detuvo");
+        }
+    });
+    Ok(handle)
 }
 
 /// Topología en JSON para `orchestrate` y `plan`.
@@ -1137,7 +1201,6 @@ fn percentile(sorted: &[f64], fraction: f64) -> f64 {
     if sorted.is_empty() {
         return 0.0;
     }
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let index = ((sorted.len() - 1) as f64 * fraction).round() as usize;
     sorted[index.min(sorted.len() - 1)]
 }
@@ -1247,7 +1310,6 @@ async fn bench(args: &[String]) -> CliResult {
                     let start = Instant::now();
                     match client.forward(None, 0, payload.clone(), rows, cols).await {
                         Ok(_) => {
-                            #[allow(clippy::cast_precision_loss)]
                             local.push(start.elapsed().as_secs_f64() * 1000.0);
                         }
                         Err(_) => failures += 1,
@@ -1265,7 +1327,6 @@ async fn bench(args: &[String]) -> CliResult {
         }
         let elapsed = started.elapsed().as_secs_f64();
         samples.sort_by(f64::total_cmp);
-        #[allow(clippy::cast_precision_loss)]
         let mean = if samples.is_empty() {
             0.0
         } else {
@@ -1284,7 +1345,6 @@ async fn bench(args: &[String]) -> CliResult {
             p95_ms: round3(percentile(&samples, 0.95)),
             p99_ms: round3(percentile(&samples, 0.99)),
             mean_ms: round3(mean),
-            #[allow(clippy::cast_precision_loss)]
             throughput_rps: round3(if elapsed > 0.0 {
                 samples.len() as f64 / elapsed
             } else {

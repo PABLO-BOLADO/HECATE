@@ -15,6 +15,11 @@ esas máquinas, porque **no hay acceso de red a ellas desde el equipo de desarro
 `~/.ssh/config`, ni hosts conocidos, ni ruta de red. Reproducir la tabla con datos inventados
 habría sido peor que no tenerla.
 
+Recomprobado el **2026-10-23** al corregir el hallazgo **R4** del audit: siguen sin ser
+accesibles, así que las tres filas siguen marcadas como declaradas. No es un olvido que se
+arrastre: es una limitación del entorno, y por eso está escrita aquí en vez de disimulada en
+una tabla que parecería medida.
+
 El script `scripts/simulate_portability.py` genera esta tabla y marca cada fila con
 `DECLARED`. El día que los nodos sean accesibles basta con:
 

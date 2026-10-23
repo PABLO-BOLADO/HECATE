@@ -7,10 +7,37 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
-## [Unreleased]
+## [0.8.2] - 2026-10-23
 
-Sin funcionalidad nueva. Se prepara el terreno para el roadmap y se inventaría la deuda que
-queda, sin corregirla todavía.
+Dos trabajos en una entrada: se cierra la deuda residual que el audit había inventariado y se
+prepara el terreno del roadmap. **No hay funcionalidad nueva**; lo que cambia es que lo que ya
+estaba escrito se cumple, y que las cifras del proyecto tienen una sola fuente.
+
+### Corregido
+
+- **El guardián del host no estaba cableado al bucle de servicio (R1, crítico).** Era el fallo
+  más caro del repositorio: existían los umbrales, el ADR 0002, la histéresis y sus tests, y
+  nada de eso llegaba al nodo. `HostResourceGuard::enforce` sólo se invocaba desde el
+  subcomando `hecate-node guard`, que **simula** la carga; el bucle real no preguntaba nada, así
+  que un equipo al 100 % de CPU seguía aceptando trabajo. Ahora:
+  - `mesh-worker-net` gana una `ServiceGate` que el bucle de conexión consulta **antes** de
+    tocar el plano de datos. `Health` y `Describe` siguen respondiendo para que el orquestador
+    distinga «pausado» de «caído», y el rechazo viaja con el motivo medido
+    (`nodo pausado: cede el host a su usuario (cpu del sistema 0.91)`).
+  - `mesh-orchestrator` gana `GuardSupervisor`, que ejecuta la política contra un worker real
+    con la fuente de métricas **inyectada** —para poder probarla sin saturar la máquina— y
+    `PauseOnlyWorker`, que implementa lo que de verdad está implementado (la pausa) y **no
+    finge** degradar a un modelo que el plano de datos todavía no sabe recargar.
+  - `hecate-node serve` arranca el supervisor en su propia tarea, perfila el nodo con la suite
+    rápida y evalúa cada segundo. Opciones nuevas: `--guard-interval-ms` y `--no-guard`.
+- **21 `#[allow]` redundantes (R2).** Permitían lints que el `Cargo.toml` del workspace ya
+  permitía para todo el árbol: no cambiaban nada y aparentaban excepciones deliberadas. Se han
+  borrado. `scripts/audit-allows.py`, en `just lint` y en `just audit`, impide que vuelvan.
+- **`llms.txt` indexaba 18 de 34 documentos (R6).** Los 16 restantes sólo los encontraba quien
+  ya sabía que existían, que es lo contrario de lo que sirve un índice. Todos indexados.
+- **El README no decía qué quedaba por hacer.** Su §10 era un plan de cuatro semanas entero en
+  ✅, sin ninguna referencia a lo que falta. Ahora enlaza a `docs/roadmap.md` y a la deuda
+  inventariada.
 
 ### Añadido
 
@@ -21,37 +48,40 @@ queda, sin corregirla todavía.
 - **`scripts/audit-residual.sh`** y la receta `just audit-residual`: diez detecciones de deuda
   residual. Es un **inventario**, no una compuerta: siempre sale con 0. Las siete primeras
   buscan fallos que ya han ocurrido en este proyecto al menos una vez.
-- **`docs/audit/estado-2026-10-23.md`**: estado real del repositorio antes de tocar nada —
-  versiones, etiquetas, artefactos del roadmap fase por fase, contradicciones, verificación y
-  el proceso paralelo que trabaja en la web.
-- **`docs/audit/residual-2026-10-23.md`**: inventario clasificado por severidad, con la
-  evidencia de cada hallazgo.
+- **`scripts/audit-allows.py`**: falla si un `#[allow]` es redundante o no está justificado.
+- **`scripts/check-css-classes.py` comprueba las dos direcciones.** Antes la dirección CSS→HTML
+  se informaba sin fallar, porque el detector confundía un `url()` con un selector: el SVG en
+  línea del fondo lleva `http://www.w3.org/2000/svg` y producía los «huérfanos» `.w3` y `.org`,
+  que no son clases de nadie. Ahora se descartan comentarios, cadenas y URLs (en ese orden: el
+  `url()` del data-URI contiene otro `url()`), se lee también el JavaScript del sitio —donde
+  viven `is-active` y `terminal__cursor`— y las dos direcciones son compuerta. **No había
+  ninguna regla CSS muerta**: el hallazgo R5 eran cinco nombres, de los que dos eran artefactos
+  del detector y dos los usa el guion.
+- **`docs/audit/estado-2026-10-23.md`** y **`docs/audit/residual-2026-10-23.md`**: estado real
+  del repositorio antes de tocar nada, e inventario clasificado por severidad con la evidencia
+  de cada hallazgo.
 - **`next_version` en `examples/metrics.json`**, generado por `scripts/count-tests.sh` y
-  verificado contra la fila «Siguiente versión» de `docs/roadmap.md`. Si las dos cifras
-  discrepan, el paso 18 falla.
-
-### Corregido
-
-- **El README no decía qué quedaba por hacer.** Su §10 era un plan de cuatro semanas entero en
-  ✅, sin ninguna referencia a lo que falta. Ahora enlaza a `docs/roadmap.md` y a la deuda
-  inventariada.
+  verificado contra la fila «Siguiente versión» de `docs/roadmap.md`.
 
 ### Medido
 
-- `just check` y `just audit` en verde con el árbol en `0.8.1`.
-- **437 tests de Rust** y **150 de Python**, **21 pasos** de verificación, **8 crates** del
-  plano de control. `docs_count` sigue en **31** porque cuenta ficheros **versionados**: los
-  tres documentos nuevos de esta entrada entran en el recuento cuando se commiteen, y entonces
-  `just sync-metrics` actualiza la banda del sitio. Es el flujo previsto, no un desfase.
+- `just check` y `just audit` en verde con el árbol en `0.8.2`.
+- **453 tests de Rust** y **150 de Python**, **21 pasos** de verificación, **8 crates** del
+  plano de control, **34 documentos**.
+- El auditor de `#[allow]` revisa **53 anotaciones**: ninguna redundante, tres justificadas con
+  comentario y el resto en contexto de test.
+- Cuatro tests nuevos cubren la cadena de R1: métrica saturada → guardián → compuerta → socket
+  real. Uno de ellos recorre el camino completo y comprueba que el cliente recibe el rechazo.
 
 ### No medido
 
-- Nada de esta entrada es una mejora de rendimiento. No hay benchmark nuevo porque no hay nada
-  que medir: son documentos y un script de inventario.
-- La deuda inventariada **no se ha corregido**. Los seis hallazgos abiertos (guardián sin
-  cablear, laboratorio Docker sin ejecutar, perfiles sin medir, 17 `#[allow]` sin justificar,
-  cinco clases CSS sin uso, trece documentos sin indexar) siguen abiertos con su causa raíz
-  escrita en el reporte residual.
+- **El laboratorio Docker sigue sin ejecutarse (R3).** Recomprobado el 2026-10-23: no hay
+  Docker ni servicios de Docker en la máquina. Se documenta, no se inventa.
+- **Los tres nodos siguen sin perfilar (R4).** Sin acceso de red a Geekom, T14 ni al ThinkPad
+  antiguo; las filas siguen marcadas como **declaradas** en `docs/portability.md`.
+- **El guardián no mejora la latencia.** La garantía sigue en **2,31×** frente al objetivo de
+  2×. R1 hace que la política **se aplique**; no cambia el reparto de capas, que es lo que la
+  latencia mide. La causa raíz está en el planificador, y eso es la fase 1.
 
 ## [0.8.1] - 2026-10-23
 

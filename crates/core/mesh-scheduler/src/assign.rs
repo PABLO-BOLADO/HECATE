@@ -136,7 +136,6 @@ pub fn assign_layers(
     let mut head_layers: Option<LayerRange> = None;
     let mut replica_holders: Vec<String> = Vec::new();
     if nodes.len() > 1 && options.replicate_head_ratio > 0.0 {
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let mut head_size =
             ((f64::from(total_layers) * options.replicate_head_ratio).round()) as u32;
         head_size = head_size.max(1).min(total_layers - 1);
@@ -215,7 +214,6 @@ fn largest_remainder(
     let mut counts: BTreeMap<String, u32> = exact
         .iter()
         .map(|(node, value)| {
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             let floor = value.floor() as u32;
             (node.clone(), floor)
         })

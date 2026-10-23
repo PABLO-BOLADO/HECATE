@@ -45,10 +45,15 @@ lab:
 lint:
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets -- -D warnings
+    {{py}} scripts/audit-allows.py
     {{py}} -m ruff check --no-fix .
     {{py}} -m ruff format --check .
     {{py}} -m mypy
     @echo "OK: lint"
+
+# Ningún `#[allow]` sin justificar ni redundante (hallazgo R2 del audit del 2026-10-23).
+audit-allows:
+    {{py}} scripts/audit-allows.py
 
 # `clippy::pedantic` con la lista de excepciones justificadas de Cargo.toml aplicada.
 # Fuera de esa lista no puede quedar ni un aviso; si aparece, o se corrige o se documenta
@@ -75,6 +80,7 @@ test:
 # Auditoría completa del repositorio: versión, andamiaje, llms.txt y verify.sh.
 audit:
     {{py}} scripts/check_versions.py
+    {{py}} scripts/audit-allows.py
     & "{{bash_bin}}" scripts/check-scaffolding.sh
     & "{{bash_bin}}" scripts/check-llms-txt.sh
     & "{{bash_bin}}" scripts/verify.sh

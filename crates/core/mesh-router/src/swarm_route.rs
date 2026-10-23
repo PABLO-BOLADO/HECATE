@@ -153,7 +153,6 @@ pub fn pipeline_cost(
             None => crate::cost::LOAD_PENALTY_MS,
         };
     }
-    #[allow(clippy::cast_precision_loss)]
     let hops = pipeline.hops() as f64;
     let hop_cost = weights.hop * crate::cost::HOP_PENALTY_MS * hops;
     let prompt =

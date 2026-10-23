@@ -425,7 +425,6 @@ pub fn plan_swarm_named(
         let group_scores: Vec<f64> = group.iter().map(|node| scores[&node.node_id]).collect();
         let counts = allocate(&group_scores, model_layers);
 
-        #[allow(clippy::cast_possible_truncation)]
         let mut pipeline = Pipeline::new(model_id, replica as u32);
         let mut cursor = 0_u32;
         for (node, count) in group.iter().zip(counts.iter()) {
@@ -494,11 +493,6 @@ fn split_round_robin<'a>(ordered: &[&'a NodeProfile], copies: usize) -> Vec<Vec<
 /// Es el método del resto mayor: se asignan las partes enteras y se reparten las
 /// sobrantes por fracción descendente (empate por índice), que es la única forma de
 /// garantizar que la suma sea exactamente `total` sin sesgar siempre al primero.
-#[allow(
-    clippy::cast_precision_loss,
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss
-)]
 fn allocate(scores: &[f64], total: u32) -> Vec<u32> {
     let count = scores.len();
     if count == 0 || total == 0 {

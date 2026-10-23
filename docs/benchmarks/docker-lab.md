@@ -7,15 +7,19 @@ honestidad: qué se comprobó, cómo, y qué queda pendiente de ejecutar.
 
 **Este laboratorio no se ha ejecutado.** La máquina donde se escribió no tiene Docker: se
 desinstaló en una fase anterior del proyecto junto con WSL, y reinstalarlo exige reactivar la
-característica de virtualización y reiniciar el equipo. Comprobado en el momento de escribir
-esto:
+característica de virtualización y reiniciar el equipo. Comprobado dos veces: al escribir el
+laboratorio, y de nuevo el **2026-10-23** durante la corrección del hallazgo **R3** del audit,
+con el mismo resultado:
 
 ```text
-docker                    → no encontrado en PATH
-C:\Program Files\Docker   → no existe
-com.docker.service        → no existe
-wsl.exe                   → presente en System32, característica Deshabilitada
+docker --version          → "docker: NO instalado"
+docker compose            → no disponible
+Get-Service *docker*      → sin servicios
 ```
+
+La segunda comprobación importa: una afirmación de «no se puede» que sólo se verificó una vez
+es una suposición, no una medición. Volver a comprobarlo es lo que distingue «sigue sin haber
+Docker» de «nadie lo intentó después».
 
 Por eso aquí **no hay ninguna cifra de latencia, de throughput ni de tiempo de arranque del
 laboratorio**. Inventarlas sería el fallo exacto que el resto de `docs/benchmarks/` existe para

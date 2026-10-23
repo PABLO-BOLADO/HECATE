@@ -195,7 +195,6 @@ impl WorkerClient {
 }
 
 fn elapsed_ms(started: Instant) -> f64 {
-    #[allow(clippy::cast_precision_loss)]
     let micros = started.elapsed().as_micros() as f64;
     micros / 1000.0
 }

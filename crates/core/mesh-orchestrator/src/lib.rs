@@ -14,6 +14,7 @@
 
 pub mod host_guard;
 pub mod jev;
+pub mod supervisor;
 pub mod swarm;
 pub mod telomerase;
 
@@ -27,6 +28,7 @@ pub use jev::{
     DEFAULT_ENDPOINT, DEFAULT_TIMEOUT, DecisionSource, DecisionState, JevClient, JevConfig,
     JevDecision, JevError, RouteDecision, build_request, candidates_for, parse_decision,
 };
+pub use supervisor::{GatedWorker, GuardSupervisor, NO_HOT_SWAP, PauseOnlyWorker};
 pub use swarm::{GrowthRecord, Swarm, SwarmConfig, SwarmStatus, cold_node_states};
 pub use telomerase::{
     DEFAULT_MERGE_INTERVAL, GrpcTelomeraseLink, MergeReport, TelomeraseLink, TelomeraseRoundError,
