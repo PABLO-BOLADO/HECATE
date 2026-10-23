@@ -7,6 +7,45 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [0.13.0] - 2026-10-23
+
+Fase 5 del roadmap: **crecer sin olvidar**, y el diseño salió de medir dos intentos que fallaban.
+
+### Añadido
+
+- **`python/hecate/growth/depth.py`**: apila una capa sobre un sustrato congelado con conexión
+  residual, arranque en cero de la última capa y una capa oculta con `tanh`. Devuelve
+  `GrowDepthReport` con el olvido y la ganancia, y `is_acceptable` puede devolver `False`.
+- **`python/hecate/growth/compose.py`**: combina las **salidas** de varios especialistas con
+  pesos proporcionales a `1/error` y un suelo del 5 %, para que un especialista malo no
+  desaparezca y deje de poder medirse.
+- **`tests/python/test_growth_depth.py`**: 9 tests, incluido un crecimiento deliberadamente malo
+  que debe rechazarse.
+- **`docs/adr/0007-growth.md`** y **`docs/benchmarks/growth.md`**.
+
+### Medido
+
+- Diseño final: **0,0 %** de olvido y **95,7 %** de mejora en la tarea nueva, entrenando 144
+  parámetros.
+- Composición de tres especialistas: error **1,054** frente al mejor aislado **1,110**.
+
+### Los dos intentos que fallaron (y por qué están en el ADR)
+
+| Diseño | Olvido medido |
+| --- | --- |
+| Capa apilada con el sustrato congelado | **118 %** |
+| Residual con capa lineal | **73 %** |
+| Residual + arranque en cero + `tanh` | **0,0 %** |
+
+Congelar el sustrato no protegía la **composición**, y una corrección lineal no podía
+**localizarse**. Sin medir los dos primeros, el tercero no habría existido.
+
+### No medido
+
+- **Un transformer real.** El experimento es un MLP de 8 dimensiones; la propiedad es la misma,
+  el margen depende de la capacidad del sustrato congelado.
+- **Tareas contradictorias.** No las resuelve ninguna arquitectura, y el módulo no lo pretende.
+
 ## [0.12.0] - 2026-10-23
 
 Fase 4 del roadmap: **la fusión de adaptadores deja de aplicarse a ciegas**. El entrenamiento

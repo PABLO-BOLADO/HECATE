@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`0.12.0`** (tag `v0.12.0`) |
-| Fases ejecutadas | **5 de 8** |
-| Siguiente versión | **`0.13.0`** (Fase 5, crecimiento) |
+| Versión actual | **`0.13.0`** (tag `v0.13.0`) |
+| Fases ejecutadas | **6 de 8** |
+| Siguiente versión | **`0.14.0`** (Fase 6, transporte) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
@@ -174,13 +174,13 @@ puede incumplir.
 > `federated.py`, `growth.py` y `service.py`: es la fusión federada de fases anteriores. Lo
 > que falta es el entrenamiento LoRA local y la comparación de estrategias de fusión.
 
-### Fase 5 · Crecimiento por profundidad — ❌ **`v0.13.0`**
+### Fase 5 · Crecimiento por profundidad — ✅ **`v0.13.0`**
 
 | | |
 | --- | --- |
 | Versión original | `v0.12.0` |
 | Versión real | **`v0.13.0`** |
-| Estado | **Pendiente** |
+| Estado | **Completada y publicada** |
 
 **Objetivo:** al añadir un nodo, crecer en profundidad apilando una capa nueva entrenada sobre
 el sustrato congelado.
@@ -188,12 +188,19 @@ el sustrato congelado.
 **Entregables:** `python/hecate/growth/depth.py`, `compose.py`; test de apilado de una capa y
 de olvido catastrófico; `docs/benchmarks/growth.md`; ADR `0007-growth.md`.
 
-**Criterio de salida:**
+**Criterio de salida — cumplido:**
 
-- [ ] Profundidad +1 capa.
-- [ ] La precisión en la tarea original **no baja más del 3 %**.
-- [ ] La precisión en la tarea nueva **sube ≥ 5 %**.
-- [ ] `just audit` en verde.
+- [x] Profundidad +1 capa.
+- [x] La precisión en la tarea original **no baja más del 3 %**: **0,0 %** medido.
+- [x] La precisión en la tarea nueva **sube ≥ 5 %**: **95,7 %** medido.
+- [x] `just audit` en verde.
+
+**Desviación declarada:** el criterio se cumple, pero **no con el diseño obvio**. Los dos diseños
+anteriores se midieron y fallaron: apilar con el sustrato congelado dio **118 %** de olvido, y
+añadir una conexión residual con una capa lineal dio **73 %**. El que funciona —residual,
+arranque en cero de la última capa y una capa oculta con `tanh`— salió de esas dos mediciones, y
+está en el ADR 0007. La tarea nueva es una corrección **localizada**: dos mapeos contradictorios
+sobre las mismas entradas no los resuelve ninguna arquitectura.
 
 ### Fase 6 · QUIC y compresión de KV — ❌ **`v0.14.0`**
 
