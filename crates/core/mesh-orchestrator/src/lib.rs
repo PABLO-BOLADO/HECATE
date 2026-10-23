@@ -12,12 +12,17 @@
 
 #![deny(missing_docs)]
 
+pub mod backend_selector;
 pub mod host_guard;
 pub mod jev;
+pub mod speculative;
 pub mod supervisor;
 pub mod swarm;
 pub mod telomerase;
 
+pub use backend_selector::{
+    BackendChoice, VLLM_VRAM_THRESHOLD_GB, is_heterogeneous, plan_backends, select_backend,
+};
 pub use host_guard::{
     AdaptiveWorker, DEFAULT_CPU_THRESHOLD, DEFAULT_HYSTERESIS, DEFAULT_MEMORY_PAUSE_THRESHOLD,
     DEFAULT_MEMORY_THRESHOLD, DEFAULT_PAUSE_THRESHOLD, DEFAULT_PROCESS_CPU_THRESHOLD,
@@ -27,6 +32,10 @@ pub use host_guard::{
 pub use jev::{
     DEFAULT_ENDPOINT, DEFAULT_TIMEOUT, DecisionSource, DecisionState, JevClient, JevConfig,
     JevDecision, JevError, RouteDecision, build_request, candidates_for, parse_decision,
+};
+pub use speculative::{
+    SeededRng, SpeculativeConfig, SpeculativeReport, SpeculativeRound, expected_acceptance,
+    simulate, speculative_round, total_variation,
 };
 pub use supervisor::{GatedWorker, GuardSupervisor, NO_HOT_SWAP, PauseOnlyWorker};
 pub use swarm::{GrowthRecord, Swarm, SwarmConfig, SwarmStatus, cold_node_states};

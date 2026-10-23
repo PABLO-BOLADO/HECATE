@@ -17,7 +17,8 @@ use std::time::{Duration, Instant};
 
 use mesh_orchestrator::{
     Cluster, ClusterConfig, GrpcTelomeraseLink, GuardSupervisor, HostResourceGuard,
-    PauseOnlyWorker, Swarm, SwarmConfig, telomerase_round, worker_for,
+    PauseOnlyWorker, SpeculativeConfig, Swarm, SwarmConfig, simulate, telomerase_round,
+    total_variation, worker_for,
 };
 use mesh_profiler::{HostSampler, ProfileOptions, TierThresholds, profile_node_with};
 use mesh_proto::{ForwardRequest, deterministic_activations, encode_activations};
@@ -92,6 +93,7 @@ async fn run(args: &[String]) -> CliResult {
         Some("swarm-live") => swarm_live(&args[1..]).await,
         Some("fine") => fine(&args[1..]),
         Some("halda") => halda_cmd(&args[1..]),
+        Some("speculative") => speculative_cmd(&args[1..]),
         Some("moe") => moe(&args[1..]),
         Some("profile") => {
             require_release("profile", &args[1..])?;
@@ -128,6 +130,7 @@ SUBCOMANDOS:
   swarm-live   Ciclo de vida contra nodos reales (perfil gRPC + telomerasa)
   fine         Planifica la partición de grano fino (cabezas + sub-bloques FFN)
   halda        Compara el reparto Halda con el uniforme (A/B intercalado)
+  speculative  Barre la aceptación especulativa según diverge el borrador
   moe          Reparte expertos con el tronco replicado (cero tráfico por token)
   profile      Perfila el nodo local (benchmark real) y clasifica su tier
   zoo          Selecciona la variante de modelo que corresponde a este nodo
@@ -570,6 +573,78 @@ fn number(args: &[String], flag: &str) -> Result<Option<f64>, Box<dyn std::error
             .map(Some)
             .map_err(|_| format!("{flag} inválido: {raw}").into()),
     }
+}
+
+/// Barrido de decodificación especulativa: qué aceptación se obtiene según se parezca el
+/// borrador al objetivo.
+///
+/// # Por qué un barrido y no un número
+///
+/// «Tasa de acierto > 60 %» no es una propiedad del algoritmo: es una propiedad del **par de
+/// modelos**. Un borrador que es el objetivo acepta el 100 %; uno aleatorio acepta lo que
+/// marque el tamaño del vocabulario. Publicar un solo número sin decir a qué distancia está el
+/// borrador sería vender una cifra que se puede fabricar eligiendo el par.
+///
+/// # Qué se mide y qué se predice
+///
+/// Se **mide** la aceptación: es la frecuencia con la que el muestreo por rechazo acepta un
+/// token propuesto. Se **predice** la ganancia de latencia a partir de `tokens_per_pass`, y así
+/// se etiqueta: sin dos modelos cargados no hay forma honesta de medir tokens por segundo.
+fn speculative_cmd(args: &[String]) -> CliResult {
+    let rounds = number(args, "--rounds")?.unwrap_or(5_000.0).max(1.0) as u32;
+    let draft_tokens = number(args, "--draft-tokens")?.unwrap_or(4.0).max(1.0) as u32;
+    let vocab = 64_usize;
+
+    // Objetivo: una distribución con cola larga, como la de un modelo entrenado. El borrador se
+    // obtiene mezclándola con la uniforme en proporción a su divergencia: `0,0` = copia exacta.
+    let mut target = Vec::with_capacity(vocab);
+    let mut weight = 1.0_f64;
+    for _ in 0..vocab {
+        target.push(weight);
+        weight *= 0.93;
+    }
+    let total: f64 = target.iter().sum();
+    for value in &mut target {
+        *value /= total;
+    }
+
+    let mut rows = Vec::new();
+    for divergence in [0.02_f64, 0.05, 0.10, 0.20, 0.40, 0.80] {
+        let uniform = 1.0 / vocab as f64;
+        let draft: Vec<f64> = target
+            .iter()
+            .map(|probability| (1.0 - divergence) * probability + divergence * uniform)
+            .collect();
+        let report = simulate(
+            &target,
+            &draft,
+            SpeculativeConfig {
+                draft_tokens,
+                seed: 0x5EED_1234_ABCD_0001,
+            },
+            rounds,
+        );
+        rows.push(serde_json::json!({
+            "divergence": divergence,
+            "total_variation": round3(total_variation(&target, &draft)),
+            "observed_acceptance": round3(report.observed),
+            "expected_acceptance": round3(report.expected),
+            "tokens_per_pass": round3(report.tokens_per_pass),
+        }));
+    }
+
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&serde_json::json!({
+            "vocab": vocab,
+            "rounds": rounds,
+            "draft_tokens": draft_tokens,
+            "acceptance": "medida",
+            "latency_gain": "predicha a partir de tokens_per_pass, no medida",
+            "sweep": rows,
+        }))?
+    );
+    Ok(())
 }
 
 /// Topología del enjambre: perfiles de nodo, capas y pipelines objetivo.

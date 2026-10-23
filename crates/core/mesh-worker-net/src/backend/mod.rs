@@ -1,0 +1,203 @@
+//! Federación de motores de inferencia: un trait, varios motores, ninguna reescritura.
+//!
+//! # El problema
+//!
+//! HECATE no ejecuta tensores en Rust: pide capas al plano de datos. Pero «el plano de datos»
+//! no es uno: `llama.cpp` corre bien en un portátil sin GPU, `vLLM` aprovecha el *batching*
+//! continuo de una tarjeta grande, y `MLC-LLM` compila para NPU y móvil. Escribir un
+//! planificador que asuma uno de los tres es escribir un planificador que sirve a un tercio
+//! del hardware.
+//!
+//! # La decisión
+//!
+//! [`InferenceBackend`] es la única frontera. Cada motor la implementa con su propio protocolo
+//! —`/completion` en `llama.cpp`, `/v1/completions` en `vLLM`— y el plano de control elige
+//! **por nodo**, no por clúster. Lo que **no** se hace es reescribir un motor: se le habla.
+//!
+//! ```text
+//!   mesh_orchestrator::backend_selector
+//!              │  elige por perfil de nodo
+//!              ▼
+//!      Box<dyn InferenceBackend>
+//!        ├── LlamaCpp  POST /completion
+//!        ├── Vllm      POST /v1/completions
+//!        ├── Mlc       POST /v1/chat/completions
+//!        └── Mock      en memoria, determinista
+//! ```
+//!
+//! # Qué está probado y qué no
+//!
+//! Los tres adaptadores se prueban contra un servidor HTTP en proceso que responde lo que
+//! respondería cada motor: lo que se verifica es **el contrato de cableado** —ruta, cuerpo,
+//! lectura de la respuesta, traducción de errores—, no la calidad del motor. Que `vLLM`
+//! genere buenos tokens no lo puede demostrar este repositorio; que la petición llegue con la
+//! forma correcta, sí.
+
+pub mod http;
+pub mod llama_cpp;
+pub mod mlc;
+pub mod mock;
+pub mod openai;
+pub mod vllm;
+
+use std::time::Duration;
+
+use serde::{Deserialize, Serialize};
+
+pub use http::Endpoint;
+pub use llama_cpp::LlamaCpp;
+pub use mlc::Mlc;
+pub use mock::MockBackend;
+pub use vllm::Vllm;
+
+/// Motor que puede ejecutar la inferencia de un nodo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BackendKind {
+    /// `llama.cpp`, vía su servidor HTTP (`/completion`).
+    LlamaCpp,
+    /// `vLLM`, vía su API compatible con OpenAI (`/v1/completions`).
+    Vllm,
+    /// `MLC-LLM`, vía su API compatible con OpenAI (`/v1/chat/completions`).
+    Mlc,
+    /// Motor en memoria para tests y para el modo sin motor real.
+    Mock,
+}
+
+impl BackendKind {
+    /// Nombre estable para JSON y logs.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::LlamaCpp => "llama_cpp",
+            Self::Vllm => "vllm",
+            Self::Mlc => "mlc",
+            Self::Mock => "mock",
+        }
+    }
+
+    /// `true` si el motor es un proceso externo que hay que tener instalado.
+    #[must_use]
+    pub const fn needs_external_engine(self) -> bool {
+        !matches!(self, Self::Mock)
+    }
+}
+
+/// Petición de continuación, independiente del motor.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompletionRequest {
+    /// Texto de entrada.
+    pub prompt: String,
+    /// Tokens nuevos que se piden como máximo.
+    pub max_tokens: u32,
+    /// Temperatura de muestreo; `0.0` = greedy.
+    pub temperature: f64,
+    /// Semilla, si el motor la admite.
+    pub seed: Option<u64>,
+}
+
+impl CompletionRequest {
+    /// Petición greedily con un límite de tokens.
+    #[must_use]
+    pub fn greedy(prompt: impl Into<String>, max_tokens: u32) -> Self {
+        Self {
+            prompt: prompt.into(),
+            max_tokens,
+            temperature: 0.0,
+            seed: None,
+        }
+    }
+}
+
+/// Respuesta de un motor.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompletionResponse {
+    /// Texto generado.
+    pub text: String,
+    /// Tokens generados, si el motor los cuenta.
+    pub tokens: Option<u32>,
+    /// Milisegundos de generación, si el motor los mide.
+    pub latency_ms: Option<f64>,
+    /// Motor que respondió.
+    pub backend: BackendKind,
+}
+
+/// Fallo al hablar con un motor.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BackendError {
+    /// El endpoint o la configuración no son utilizables.
+    Config(String),
+    /// El motor no está accesible o no respondió a tiempo.
+    Transport(String),
+    /// El motor respondió algo que no es el contrato esperado.
+    Protocol(String),
+    /// El motor respondió con un error propio.
+    Engine {
+        /// Código HTTP.
+        status: u16,
+        /// Cuerpo del error, tal cual lo envió el motor.
+        body: String,
+    },
+}
+
+impl std::fmt::Display for BackendError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Config(message) => write!(formatter, "configuración del motor: {message}"),
+            Self::Transport(message) => write!(formatter, "transporte: {message}"),
+            Self::Protocol(message) => write!(formatter, "protocolo: {message}"),
+            Self::Engine { status, body } => {
+                write!(formatter, "el motor respondió {status}: {body}")
+            }
+        }
+    }
+}
+
+impl std::error::Error for BackendError {}
+
+/// Contrato que cumple todo motor integrado.
+///
+/// Es `async_trait` y no `impl Future` en el trait porque el orquestador guarda los motores en
+/// `Box<dyn InferenceBackend>` y necesita el despacho dinámico: los rasgos con `async fn` en
+/// posición de retorno no son seguros como objeto todavía.
+#[async_trait::async_trait]
+pub trait InferenceBackend: Send + Sync {
+    /// Motor que implementa este contrato.
+    fn kind(&self) -> BackendKind;
+
+    /// Endpoint al que se habla, para logs y diagnóstico.
+    fn endpoint(&self) -> &str;
+
+    /// Genera una continuación.
+    ///
+    /// # Errors
+    /// Devuelve [`BackendError`] si el motor no está accesible, responde fuera de contrato o
+    /// informa de un error propio.
+    async fn complete(
+        &self,
+        request: CompletionRequest,
+    ) -> Result<CompletionResponse, BackendError>;
+
+    /// Comprueba que el motor responde.
+    ///
+    /// # Errors
+    /// Devuelve [`BackendError::Transport`] si no hay respuesta.
+    async fn health(&self) -> Result<(), BackendError>;
+}
+
+/// Construye el motor que corresponde a un tipo y un endpoint.
+///
+/// # Errors
+/// Devuelve [`BackendError::Config`] si el endpoint no es válido.
+pub fn from_kind(
+    kind: BackendKind,
+    endpoint: &str,
+    timeout: Duration,
+) -> Result<Box<dyn InferenceBackend>, BackendError> {
+    Ok(match kind {
+        BackendKind::LlamaCpp => Box::new(LlamaCpp::new(endpoint, timeout)?),
+        BackendKind::Vllm => Box::new(Vllm::new(endpoint, timeout)?),
+        BackendKind::Mlc => Box::new(Mlc::new(endpoint, timeout)?),
+        BackendKind::Mock => Box::new(MockBackend::new("mock")),
+    })
+}

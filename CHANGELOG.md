@@ -7,6 +7,45 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [0.10.0] - 2026-10-23
+
+Fase 2 del roadmap: **el motor de inferencia se elige por nodo** y la decodificación
+especulativa entra con la regla de muestreo correcta. No se reescribe ningún motor.
+
+### Añadido
+
+- **`mesh-worker-net/src/backend/`**: `InferenceBackend` con tres adaptadores reales
+  —`LlamaCpp` (`POST /completion`), `Vllm` (`POST /v1/completions`), `Mlc`
+  (`POST /v1/chat/completions`)— más `MockBackend` determinista. Comparten un cliente HTTP/1.1
+  mínimo escrito sobre Tokio: para `POST` con JSON a `localhost` no hace falta traer `reqwest`
+  y su pila de TLS.
+- **`mesh-orchestrator/src/backend_selector.rs`**: elige motor por perfil medido —VRAM ≥ 12 GB
+  → `vLLM`; VRAM > 0 → `llama.cpp`; sin VRAM con NPU → `MLC`; sin acelerador → `llama.cpp`— e
+  informa de si el clúster es heterogéneo.
+- **`mesh-orchestrator/src/speculative.rs`**: decodificación especulativa con **muestreo por
+  rechazo** (`min(1, p/q)`), no «aceptar si coincide»: la segunda cambiaría la distribución de
+  salida y el sistema generaría texto que ningún modelo produjo.
+- **`hecate-node speculative`**: barrido reproducible de aceptación según diverge el borrador.
+- **`docs/adr/0004-backend-federation.md`** y **`docs/benchmarks/backend-federation.md`**.
+
+### Medido
+
+- Aceptación especulativa en todo el barrido (5 000 rondas, `k = 4`): de **0,991** con el
+  borrador casi idéntico a **0,646** con variación total 0,369. La tasa medida sigue a
+  `Σ min(p, q)` con desviación máxima **0,009**, lo que valida el muestreo.
+- Pipeline heterogéneo con tres motores distintos: funciona, y la mediana con federación no
+  supera a la de `llama.cpp` en todos los nodos (A/B intercalado).
+- Contrato de las tres rutas HTTP contra servidores en proceso.
+
+### No medido
+
+- **Los motores reales no están instalados.** Se verifica el cableado —ruta, cuerpo, respuesta,
+  errores—, no la calidad ni el rendimiento del motor.
+- **El coste por token de cada motor es declarado**, del orden de magnitud publicado.
+- **La ganancia de latencia de la decodificación especulativa es predicha** a partir de
+  `tokens_per_pass`; sin dos modelos cargados no se puede cronometrar.
+- **El cliente HTTP no habla TLS**: un motor remoto tras TLS necesita otro transporte.
+
 ## [0.9.0] - 2026-10-23
 
 Fase 1 del roadmap: **el reparto de capas deja de ignorar la heterogeneidad**. No se añade

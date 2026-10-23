@@ -32,6 +32,7 @@
 
 #![deny(missing_docs)]
 
+pub mod backend;
 pub mod client;
 pub mod dataplane;
 pub mod error;
@@ -43,6 +44,10 @@ pub mod telomerase;
 pub mod transport;
 pub mod worker;
 
+pub use backend::{
+    BackendError, BackendKind, CompletionRequest, CompletionResponse, InferenceBackend, LlamaCpp,
+    Mlc, MockBackend, Vllm, from_kind,
+};
 pub use client::{DEFAULT_TIMEOUT, HealthSnapshot, PipelineResponse, WorkerClient};
 pub use dataplane::{DataPlane, DataPlaneDescriptor};
 pub use error::WorkerError;

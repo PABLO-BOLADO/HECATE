@@ -1,0 +1,310 @@
+//! Cliente HTTP/1.1 mínimo para hablar con los motores de inferencia.
+//!
+//! # Por qué no `reqwest`
+//!
+//! Los tres motores que HECATE integra —`llama.cpp`, `vLLM` y `MLC-LLM`— exponen REST sobre
+//! `localhost`. Lo único que hace falta es `POST` con un JSON y leer un JSON: ni TLS, ni
+//! *cookies*, ni redirecciones, ni compresión. Traer `reqwest` con su pila de TLS para eso
+//! añadiría decenas de dependencias transitivas a un proyecto que hasta ahora no tiene ninguna
+//! fuera de `tokio`/`tonic`/`serde`, y con ellas una superficie de actualización que nadie
+//! audita.
+//!
+//! Lo que sí se necesita está aquí: conexión, petición con `Content-Length`, y lectura del
+//! cuerpo respetando `Content-Length` o `Transfer-Encoding: chunked`. Nada más.
+//!
+//! # Lo que este cliente no hace
+//!
+//! - **TLS.** Los motores se alcanzan en `127.0.0.1` o en la red local. Para un motor remoto
+//!   tras TLS hace falta otra cosa, y decirlo es más útil que fingir que esto sirve.
+//! - **Reutilización de conexión.** Cada petición abre y cierra. Con `Connection: close` el
+//!   servidor no acumula sockets medio vivos, y el coste —un `connect` a loopback— es
+//!   despreciable frente a generar un token.
+//! - **Reintentos.** Quien llama decide; reintentar por dentro esconde el fallo y multiplica
+//!   el trabajo del motor.
+
+use std::time::Duration;
+
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
+
+use super::BackendError;
+
+/// Endpoint HTTP ya troceado en host, puerto y ruta.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Endpoint {
+    /// Host (`127.0.0.1`, `gpu-1.local`, ...).
+    pub host: String,
+    /// Puerto TCP.
+    pub port: u16,
+    /// Ruta con la barra inicial incluida.
+    pub path: String,
+}
+
+impl Endpoint {
+    /// Trocea una URL `http://host:puerto/ruta`.
+    ///
+    /// # Errors
+    /// Devuelve [`BackendError::Config`] si el esquema no es `http`, si falta el host o si el
+    /// puerto no es un número válido.
+    pub fn parse(url: &str) -> Result<Self, BackendError> {
+        let Some(rest) = url.strip_prefix("http://") else {
+            return Err(BackendError::Config(format!(
+                "el endpoint {url} no es http:// (este cliente no habla TLS)"
+            )));
+        };
+        let (authority, path) = match rest.split_once('/') {
+            Some((authority, path)) => (authority, format!("/{path}")),
+            None => (rest, "/".to_owned()),
+        };
+        let (host, port) = match authority.rsplit_once(':') {
+            Some((host, port)) => {
+                let port = port.parse::<u16>().map_err(|_| {
+                    BackendError::Config(format!("puerto inválido en el endpoint {url}"))
+                })?;
+                (host, port)
+            }
+            None => (authority, 80),
+        };
+        if host.is_empty() {
+            return Err(BackendError::Config(format!(
+                "el endpoint {url} no declara host"
+            )));
+        }
+        Ok(Self {
+            host: host.to_owned(),
+            port,
+            path,
+        })
+    }
+
+    fn authority(&self) -> String {
+        if self.port == 80 {
+            self.host.clone()
+        } else {
+            format!("{}:{}", self.host, self.port)
+        }
+    }
+}
+
+/// Respuesta HTTP ya leída.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HttpResponse {
+    /// Código de estado.
+    pub status: u16,
+    /// Cuerpo completo.
+    pub body: String,
+}
+
+impl HttpResponse {
+    /// `true` si el estado es 2xx.
+    #[must_use]
+    pub const fn is_success(&self) -> bool {
+        self.status >= 200 && self.status < 300
+    }
+}
+
+/// Envía un `POST` con cuerpo JSON y devuelve la respuesta.
+///
+/// # Errors
+/// Devuelve [`BackendError::Transport`] si la conexión o la escritura fallan, y
+/// [`BackendError::Protocol`] si la respuesta no se puede interpretar como HTTP.
+pub async fn post_json(
+    endpoint: &Endpoint,
+    body: &str,
+    timeout: Duration,
+) -> Result<HttpResponse, BackendError> {
+    let request = format!(
+        "POST {} HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\n\
+         Content-Length: {}\r\nAccept: application/json\r\nConnection: close\r\n\r\n{}",
+        endpoint.path,
+        endpoint.authority(),
+        body.len(),
+        body
+    );
+    let exchange = async {
+        let mut stream = TcpStream::connect((endpoint.host.as_str(), endpoint.port))
+            .await
+            .map_err(|source| {
+                BackendError::Transport(format!(
+                    "no se pudo conectar a {}:{}: {source}",
+                    endpoint.host, endpoint.port
+                ))
+            })?;
+        stream
+            .set_nodelay(true)
+            .map_err(|source| BackendError::Transport(source.to_string()))?;
+        stream
+            .write_all(request.as_bytes())
+            .await
+            .map_err(|source| BackendError::Transport(source.to_string()))?;
+        stream
+            .flush()
+            .await
+            .map_err(|source| BackendError::Transport(source.to_string()))?;
+        let mut raw = Vec::new();
+        stream
+            .read_to_end(&mut raw)
+            .await
+            .map_err(|source| BackendError::Transport(source.to_string()))?;
+        Ok::<Vec<u8>, BackendError>(raw)
+    };
+
+    let raw = tokio::time::timeout(timeout, exchange)
+        .await
+        .map_err(|_| {
+            BackendError::Transport(format!(
+                "el motor no respondió en {} ms",
+                timeout.as_millis()
+            ))
+        })??;
+    parse_response(&raw)
+}
+
+fn parse_response(raw: &[u8]) -> Result<HttpResponse, BackendError> {
+    let separator = raw
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .ok_or_else(|| {
+            BackendError::Protocol("la respuesta no tiene cabeceras completas".into())
+        })?;
+    let head = std::str::from_utf8(&raw[..separator])
+        .map_err(|_| BackendError::Protocol("las cabeceras no son UTF-8".into()))?;
+    let body_bytes = &raw[separator + 4..];
+
+    let mut lines = head.split("\r\n");
+    let status_line = lines
+        .next()
+        .ok_or_else(|| BackendError::Protocol("la respuesta está vacía".into()))?;
+    let status = status_line
+        .split_whitespace()
+        .nth(1)
+        .ok_or_else(|| BackendError::Protocol(format!("estado ilegible: {status_line}")))?
+        .parse::<u16>()
+        .map_err(|_| BackendError::Protocol(format!("estado ilegible: {status_line}")))?;
+
+    let mut chunked = false;
+    for line in lines {
+        let Some((name, value)) = line.split_once(':') else {
+            continue;
+        };
+        if name.eq_ignore_ascii_case("transfer-encoding")
+            && value.trim().eq_ignore_ascii_case("chunked")
+        {
+            chunked = true;
+        }
+    }
+
+    let body = if chunked {
+        dechunk(body_bytes)?
+    } else {
+        String::from_utf8_lossy(body_bytes).into_owned()
+    };
+    Ok(HttpResponse { status, body })
+}
+
+/// Recompone un cuerpo `Transfer-Encoding: chunked`.
+fn dechunk(mut raw: &[u8]) -> Result<String, BackendError> {
+    let mut out = Vec::new();
+    loop {
+        let Some(line_end) = raw.windows(2).position(|window| window == b"\r\n") else {
+            return Err(BackendError::Protocol("bloque sin tamaño".into()));
+        };
+        let size_text = std::str::from_utf8(&raw[..line_end])
+            .map_err(|_| BackendError::Protocol("tamaño de bloque no UTF-8".into()))?;
+        let size_text = size_text.split(';').next().unwrap_or(size_text).trim();
+        let size = usize::from_str_radix(size_text, 16).map_err(|_| {
+            BackendError::Protocol(format!("tamaño de bloque ilegible: {size_text}"))
+        })?;
+        raw = &raw[line_end + 2..];
+        if size == 0 {
+            break;
+        }
+        if raw.len() < size {
+            return Err(BackendError::Protocol("bloque truncado".into()));
+        }
+        out.extend_from_slice(&raw[..size]);
+        raw = raw.get(size + 2..).unwrap_or(&[]);
+    }
+    Ok(String::from_utf8_lossy(&out).into_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+    use tokio::net::TcpListener;
+
+    #[test]
+    fn endpoints_split_host_port_and_path() {
+        let endpoint = Endpoint::parse("http://127.0.0.1:8080/completion").unwrap();
+        assert_eq!(endpoint.host, "127.0.0.1");
+        assert_eq!(endpoint.port, 8080);
+        assert_eq!(endpoint.path, "/completion");
+
+        let plain = Endpoint::parse("http://motor.local").unwrap();
+        assert_eq!(plain.port, 80);
+        assert_eq!(plain.path, "/");
+    }
+
+    #[test]
+    fn a_non_http_endpoint_is_rejected() {
+        let error = Endpoint::parse("https://motor.local:443/v1").unwrap_err();
+        assert!(matches!(error, BackendError::Config(_)));
+    }
+
+    #[test]
+    fn a_bad_port_is_rejected() {
+        assert!(Endpoint::parse("http://motor.local:no/v1").is_err());
+    }
+
+    #[test]
+    fn a_chunked_body_is_reassembled() {
+        let body = dechunk(b"4\r\n{\"a\"\r\n3\r\n:1}\r\n0\r\n\r\n").unwrap();
+        assert_eq!(body, "{\"a\":1}");
+    }
+
+    #[test]
+    fn a_response_without_headers_is_a_protocol_error() {
+        assert!(parse_response(b"no headers").is_err());
+    }
+
+    /// Servidor de un solo uso que responde con un cuerpo fijo.
+    async fn one_shot(status_line: &'static str, body: &'static str) -> Endpoint {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("addr");
+        tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let mut buffer = vec![0_u8; 4096];
+            let _ = socket.read(&mut buffer).await;
+            let response = format!(
+                "HTTP/1.1 {status_line}\r\nContent-Type: application/json\r\n\
+                 Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let _ = socket.write_all(response.as_bytes()).await;
+            let _ = socket.shutdown().await;
+        });
+        Endpoint::parse(&format!("http://{address}/completion")).expect("endpoint")
+    }
+
+    #[tokio::test]
+    async fn a_post_returns_the_body() {
+        let endpoint = one_shot("200 OK", "{\"content\":\"hola\"}").await;
+        let response = post_json(&endpoint, "{}", Duration::from_secs(5))
+            .await
+            .expect("respuesta");
+        assert!(response.is_success());
+        assert_eq!(response.body, "{\"content\":\"hola\"}");
+    }
+
+    #[tokio::test]
+    async fn an_error_status_is_returned_not_swallowed() {
+        let endpoint = one_shot("500 Internal Server Error", "{\"error\":\"boom\"}").await;
+        let response = post_json(&endpoint, "{}", Duration::from_secs(5))
+            .await
+            .expect("respuesta");
+        assert!(!response.is_success());
+        assert_eq!(response.status, 500);
+    }
+}

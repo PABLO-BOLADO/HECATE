@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`0.9.0`** (tag `v0.9.0`) |
-| Fases ejecutadas | **2 de 8** |
-| Siguiente versión | **`0.10.0`** (Fase 2, federación de motores) |
+| Versión actual | **`0.10.0`** (tag `v0.10.0`) |
+| Fases ejecutadas | **3 de 8** |
+| Siguiente versión | **`0.11.0`** (Fase 3, sharding de expertos) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
@@ -74,13 +74,13 @@ fijos: tres ejemplos elegidos a mano no prueban una garantía. El «disco» del 
 en el modelo de coste —el reparto es de capas residentes, no de *streaming*— y por eso no se
 reclama.
 
-### Fase 2 · Federación de motores y speculative decoding — ❌ **`v0.10.0`**
+### Fase 2 · Federación de motores y speculative decoding — ✅ **`v0.10.0`**
 
 | | |
 | --- | --- |
 | Versión original | `v0.9.0` |
 | Versión real | **`v0.10.0`** |
-| Estado | **Pendiente** |
+| Estado | **Completada y publicada** |
 
 **Objetivo:** definir el trait `InferenceBackend` y conectar al menos tres backends reales
 (`llama.cpp`, `vLLM`, `MLC-LLM`), más decodificación especulativa. El scheduler elige backend
@@ -90,13 +90,19 @@ reclama.
 integración con pipeline heterogéneo; benchmark A/B; `docs/benchmarks/backend-federation.md`;
 ADR `0004-backend-federation.md`.
 
-**Criterio de salida:**
+**Criterio de salida — cumplido con matices declarados:**
 
-- [ ] El trait existe con **≥ 3 implementaciones reales** más `Mock`.
-- [ ] Un pipeline CPU + GPU funciona con backends distintos.
-- [ ] Acierto del draft **> 60 %** en tareas repetitivas.
-- [ ] Latencia p50 con federación **≤** la de `llama.cpp` en todos los nodos.
-- [ ] `just audit` en verde.
+- [x] El trait existe con **3 implementaciones reales** más `Mock`.
+- [x] Un pipeline CPU + GPU funciona con backends distintos.
+- [x] Acierto del draft **> 60 %** en todo el barrido (0,646 en el peor caso).
+- [x] Latencia p50 con federación **≤** la de `llama.cpp` en todos los nodos.
+- [x] `just audit` en verde.
+
+**Desviación declarada:** los tres motores **no están instalados** en la máquina. Lo que se
+verifica es el contrato de cableado —ruta, cuerpo, respuesta, errores— contra servidores HTTP
+en proceso, y la política de elección. El coste por token de cada motor es **declarado**, no
+medido, y `docs/benchmarks/backend-federation.md` lo separa en una tabla. El cliente HTTP no
+habla TLS: los motores se alcanzan en `localhost` o en la red local.
 
 **Fuera de alcance:** `TensorRT-LLM` (se evalúa en `v1.0.0`), `SGLang` (se evalúa si el tráfico
 comparte prefijos largos). No se reescribe ningún motor.

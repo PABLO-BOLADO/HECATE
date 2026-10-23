@@ -39,3 +39,4 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0001](0001-acceleration-ratio.md) | El ratio de aceleración distingue clase de acelerador y penaliza su ausencia | Aceptado |
 | [0002](0002-host-guarantee.md) | El guardián de host mide el sistema, no sólo el proceso | Aceptado |
 | [0003](0003-halda-scheduling.md) | El reparto de capas iguala tiempos de etapa en lugar de capacidades | Aceptado |
+| [0004](0004-backend-federation.md) | El motor de inferencia se elige por nodo, y la decodificación especulativa usa muestreo por rechazo | Aceptado |
