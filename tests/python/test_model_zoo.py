@@ -179,6 +179,77 @@ def test_footprint_follows_quantization() -> None:
     assert fp16.resident_gb > int4.resident_gb * 3.9
 
 
+def test_storage_includes_group_scales_and_is_larger_than_the_codes() -> None:
+    """Regresión: la huella tiene que contar las escalas de grupo.
+
+    `resident_gb` mide solo los códigos. Decidir con esa cifra si una variante cabe
+    subestimaba la memoria real un 25 % en `int4` y un 50 % en ternario, porque cada grupo
+    de 32 pesos lleva una escala `f32` que también se reserva. Un nodo con la memoria justa
+    aceptaba la variante y se quedaba sin memoria al cargarla.
+    """
+    zoo = ModelZoo.reference()
+
+    int4 = zoo.by_id("ncm-chat-int4")
+    assert int4 is not None
+    # 4 bytes de escala por grupo de 32: 0.5 B/peso -> 0.625 B/peso.
+    assert int4.storage_bytes_per_weight == pytest.approx(0.625, abs=1e-9)
+    assert int4.storage_gb == pytest.approx(2.1875, abs=0.01)
+    assert int4.storage_gb > int4.resident_gb
+
+    ternary = zoo.by_id("ncm-chat-ternary")
+    assert ternary is not None
+    # 2 bits por peso empaquetado (0.25 B) más la escala (0.125 B) = 0.375 B/peso.
+    assert ternary.storage_bytes_per_weight == pytest.approx(0.375, abs=1e-9)
+    assert ternary.storage_gb == pytest.approx(0.45, abs=0.01)
+
+    # Sin escalas de grupo, fp16 e int8 no cambian.
+    fp16 = zoo.by_id("ncm-chat-fp16")
+    assert fp16 is not None
+    assert fp16.storage_bytes_per_weight == fp16.quantization.bytes_per_weight
+
+
+def test_a_node_with_just_enough_vram_for_the_codes_rejects_the_variant() -> None:
+    """El caso concreto que el defecto permitía: aceptar lo que no cabe.
+
+    `ncm-chat-int4` declara 1.75 GB de códigos pero ocupa 2.19 GB con escalas. Un nodo con
+    2.3 GB de memoria utilizable (2.07 GB tras el margen del 10 %) tiene sitio para los
+    códigos pero no para la variante completa.
+    """
+    zoo = ModelZoo.reference()
+    int4 = zoo.by_id("ncm-chat-int4")
+    assert int4 is not None
+
+    just_enough_for_codes = NodeCapabilityProfile(
+        node_id="limite",
+        cpu_cores=8,
+        cpu_ghz=3.0,
+        cpu_gflops=40.0,
+        ram_gb=16.0,
+        ram_available_gb=12.0,
+        memory_bandwidth_gbps=20.0,
+        gpu_vram_gb=2.3,
+        npu_tops=0.0,
+    )
+    assert int4.resident_gb <= just_enough_for_codes.usable_memory_gb * 0.9
+    assert not int4.fits(just_enough_for_codes), (
+        "el nodo aceptó la variante contando solo los códigos: se quedaría sin memoria"
+    )
+
+    # Con margen suficiente sí cabe.
+    roomy = NodeCapabilityProfile(
+        node_id="holgado",
+        cpu_cores=8,
+        cpu_ghz=3.0,
+        cpu_gflops=40.0,
+        ram_gb=16.0,
+        ram_available_gb=12.0,
+        memory_bandwidth_gbps=20.0,
+        gpu_vram_gb=4.0,
+        npu_tops=0.0,
+    )
+    assert int4.fits(roomy)
+
+
 def test_feasibility_separates_the_park() -> None:
     zoo = ModelZoo.reference()
     assert len(zoo.feasible("chat", workstation())) == 4

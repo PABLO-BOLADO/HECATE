@@ -139,10 +139,37 @@ pub struct ModelVariant {
 }
 
 impl ModelVariant {
-    /// Huella residente estimada de los pesos, en GB.
+    /// Huella de **solo los códigos** de los pesos, en GB.
+    ///
+    /// Es la densidad de información: la que sirve para comparar variantes entre sí
+    /// (compresión, precisión por GB). No incluye los metadatos del empaquetado, así que
+    /// **no sirve para decidir si una variante cabe**: para eso está
+    /// [`ModelVariant::storage_gb`].
     #[must_use]
     pub fn resident_gb(&self) -> f64 {
         self.params_millions * 1e6 * self.quantization.bytes_per_weight() / 1e9
+    }
+
+    /// Bytes por peso que ocupa la variante, contando los metadatos del empaquetado.
+    ///
+    /// Un peso cuantizado no está solo: cada grupo de 32 comparte una escala `f32`. Ignorarla
+    /// subestimaba la huella un 25 % en `int4` y un 50 % en ternario, y como `fits` decidía
+    /// con esa cifra, un nodo podía aceptar una variante que no cabía y quedarse sin memoria
+    /// al cargarla.
+    #[must_use]
+    pub fn storage_bytes_per_weight(&self) -> f64 {
+        let codes = self.quantization.bytes_per_weight();
+        match self.quantization {
+            // 4 bytes de escala por cada grupo de 32 pesos.
+            Quantization::Int4 | Quantization::Ternary => codes + 4.0 / 32.0,
+            Quantization::Fp16 | Quantization::Int8 => codes,
+        }
+    }
+
+    /// Huella real en memoria: códigos más escalas de grupo, en GB.
+    #[must_use]
+    pub fn storage_gb(&self) -> f64 {
+        self.params_millions * 1e6 * self.storage_bytes_per_weight() / 1e9
     }
 
     /// Valida la coherencia de los metadatos.
@@ -182,11 +209,13 @@ impl ModelVariant {
                 self.variant_id
             )));
         }
+        // El mínimo declarado debe cubrir la huella real (códigos y escalas), no solo los
+        // códigos: es la misma cifra con la que se decide si cabe.
         let declared = self.min_vram_gb.max(self.min_ram_gb);
-        let resident = self.resident_gb();
+        let resident = self.storage_gb();
         if declared + 0.01 < resident {
             return Err(ShardingError::InvalidConfig(format!(
-                "la variante {} declara {declared:.2} GB pero sus pesos ocupan {resident:.2} GB",
+                "la variante {} declara {declared:.2} GB pero ocupa {resident:.2} GB con metadatos",
                 self.variant_id
             )));
         }
@@ -197,22 +226,35 @@ impl ModelVariant {
     ///
     /// Se deja un 10 % de margen: un nodo cuya memoria útil es exactamente la huella del
     /// modelo no puede ejecutarlo (el runtime, el contexto y la fragmentación también
-    /// ocupan).
+    /// ocupan). Se compara `storage_gb`, no `resident_gb`: cargar un modelo no puede ignorar
+    /// los metadatos que tendrá que reservar.
+    ///
+    /// `min_vram_gb` describe **cuánta memoria** pide la variante, no la obligación de
+    /// ejecutarse en GPU. Un nodo sin acelerador la ejecuta en CPU con su RAM, así que ahí el
+    /// mínimo se compara contra la RAM disponible. Tratarlo como requisito de VRAM dejaba a
+    /// cualquier portátil sin GPU dedicada condenado a la variante ternaria aunque tuviera
+    /// memoria de sobra.
     #[must_use]
     pub fn fits(&self, profile: &NodeProfile) -> bool {
+        // Misma regla que `fits_measured`: sin acelerador el modelo vive en RAM y comparte
+        // espacio con el sistema. Aquí `NodeProfile` sólo conoce la RAM **total**, así que se
+        // aplica el mismo criterio conservador (la mitad) que usa `usable_memory_gb()` cuando
+        // no hay memoria libre reportada. Tratar el total como disponible hacía que este
+        // camino fuese más optimista que el medido y aceptara variantes en nodos que no las
+        // aguantarían.
         let usable = if profile.vram_gb > 0.0 {
             profile.vram_gb
         } else {
-            profile.ram_gb
+            profile.ram_gb * 0.5
         };
-        if self.min_vram_gb > 0.0 {
-            if profile.vram_gb + 1e-9 < self.min_vram_gb {
+        if profile.vram_gb > 0.0 {
+            if self.min_vram_gb > 0.0 && profile.vram_gb + 1e-9 < self.min_vram_gb {
                 return false;
             }
         } else if usable + 1e-9 < self.min_ram_gb {
             return false;
         }
-        self.resident_gb() <= usable * 0.9 + 1e-9
+        self.storage_gb() <= usable * 0.9 + 1e-9
     }
 
     /// `true` si la variante cabe en el nodo según su perfil **medido**.
@@ -223,13 +265,14 @@ impl ModelVariant {
     #[must_use]
     pub fn fits_measured(&self, profile: &mesh_profiler::NodeCapabilityProfile) -> bool {
         let usable = profile.usable_memory_gb();
-        if self.min_vram_gb > 0.0 && profile.gpu_vram_gb + 1e-9 < self.min_vram_gb {
+        if profile.gpu_vram_gb > 0.0 {
+            if self.min_vram_gb > 0.0 && profile.gpu_vram_gb + 1e-9 < self.min_vram_gb {
+                return false;
+            }
+        } else if usable + 1e-9 < self.min_ram_gb {
             return false;
         }
-        if self.min_vram_gb <= 0.0 && usable + 1e-9 < self.min_ram_gb {
-            return false;
-        }
-        self.resident_gb() <= usable * 0.9 + 1e-9
+        self.storage_gb() <= usable * 0.9 + 1e-9
     }
 
     /// Relación precisión por GB de huella: la métrica de "cuánto vale lo que ocupa".

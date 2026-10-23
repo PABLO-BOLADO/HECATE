@@ -150,8 +150,34 @@ class ModelVariant:
 
     @property
     def resident_gb(self) -> float:
-        """Huella residente estimada de los pesos, en GB."""
+        """Huella de **solo los códigos** de los pesos, en GB.
+
+        Es la densidad de información de los pesos: la que se usa para comparar variantes
+        entre sí (compresión, precisión por GB). No incluye los metadatos del empaquetado,
+        así que **no sirve para decidir si una variante cabe**: para eso está
+        [`ModelVariant.storage_gb`].
+        """
         return self.params_millions * 1e6 * self.quantization.bytes_per_weight / 1e9
+
+    @property
+    def storage_bytes_per_weight(self) -> float:
+        """Bytes por peso que ocupa la variante en memoria, con los metadatos.
+
+        Un peso cuantizado no está solo: cada grupo de 32 comparte una escala `f32`.
+        Ignorarla subestimaba la huella un 25 % en `int4` y un 50 % en ternario, y como
+        `fits` decide con esa cifra, un nodo podía aceptar una variante que no cabía y
+        quedarse sin memoria al cargarla.
+        """
+        codes = self.quantization.bytes_per_weight
+        if self.quantization in (Quantization.INT4, Quantization.TERNARY):
+            # 4 bytes de escala por grupo de 32 pesos.
+            return codes + 4.0 / 32.0
+        return codes
+
+    @property
+    def storage_gb(self) -> float:
+        """Huella real en memoria: códigos más escalas de grupo, en GB."""
+        return self.params_millions * 1e6 * self.storage_bytes_per_weight / 1e9
 
     @property
     def accuracy_density(self) -> float:
@@ -159,13 +185,26 @@ class ModelVariant:
         return self.expected_accuracy / max(self.resident_gb, 1e-6)
 
     def fits(self, profile: NodeCapabilityProfile) -> bool:
-        """Indica si la variante cabe en el nodo medido."""
+        """Indica si la variante cabe en el nodo medido.
+
+        Se compara `storage_gb` (códigos **y** escalas), no `resident_gb`: la decisión de
+        cargar un modelo no puede ignorar los metadatos que va a tener que reservar.
+
+        `min_vram_gb` describe **cuánta memoria** pide la variante, no la obligación de
+        executarse en GPU. Un nodo sin acelerador ejecuta los fragmentos en CPU usando su RAM, así
+        que ahí el mínimo se compara contra la RAM. Tratarlo como requisito de VRAM dejaba a
+        cualquier portátil sin GPU dedicada condenado a la variante ternaria aunque tuviera
+        48 GB libres, que es exactamente lo contrario de ser portable.
+        """
         usable = profile.usable_memory_gb
-        if self.min_vram_gb > 0.0 and profile.gpu_vram_gb + 1e-9 < self.min_vram_gb:
+        if profile.gpu_vram_gb > 0.0:
+            # Nodo con acelerador: si la variante exige VRAM, tiene que caber ahí.
+            if self.min_vram_gb > 0.0 and profile.gpu_vram_gb + 1e-9 < self.min_vram_gb:
+                return False
+        elif usable + 1e-9 < self.min_ram_gb:
+            # Nodo sin acelerador: la memoria disponible es la RAM.
             return False
-        if self.min_vram_gb <= 0.0 and usable + 1e-9 < self.min_ram_gb:
-            return False
-        return self.resident_gb <= usable * 0.9 + 1e-9
+        return self.storage_gb <= usable * 0.9 + 1e-9
 
     @classmethod
     def from_dict(cls, raw: dict[str, object]) -> ModelVariant:
