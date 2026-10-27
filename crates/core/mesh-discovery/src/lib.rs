@@ -1,11 +1,18 @@
-//! Descubrimiento de nodos HECATE en la LAN mediante mDNS.
+//! Descubrimiento de nodos HECATE en la LAN mediante mDNS, y difusión epidémica a escala.
 //!
 //! Cada nodo anuncia `_hecate._tcp.local.` con sus capacidades en las propiedades TXT.
 //! El registro de nodos ([`NodeRegistry`]) es puro y thread-safe: no sabe nada de mDNS,
 //! de modo que se puede probar sin red y sustituir el descubrimiento por una lista
 //! estática de semillas (`seed_nodes`) cuando el multicast no está disponible.
+//!
+//! mDNS es *multicast*: cada anuncio llega a todos los nodos del segmento, así que su coste
+//! crece como `O(N²)`. Para flotas grandes el módulo [`gossip`] implementa la alternativa:
+//! difusión a `fanout` vecinos por ronda, `O(N · log N)`. **El gossip no está conectado al
+//! transporte todavía**: define la política, no habla por la red.
 
 #![deny(missing_docs)]
+
+pub mod gossip;
 
 use std::collections::BTreeMap;
 use std::net::IpAddr;
@@ -15,6 +22,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use mesh_scheduler::{NodeCapacity, NodeProfile};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
+
+pub use gossip::{GossipMessage, GossipOutcome, propagate, select_peers};
 
 /// Tipo de servicio mDNS anunciado por cada nodo.
 pub const SERVICE_TYPE: &str = "_hecate._tcp.local.";
@@ -373,6 +382,18 @@ impl MdnsDiscovery {
         self
     }
 
+    /// Añade una capacidad numérica al anuncio.
+    ///
+    /// `capacities` transporta lo que el planificador necesita (`vram_gb`, `ram_gb`, ...) y
+    /// además cualquier dato que un consumidor quiera publicar. El ingress de un nodo anuncia
+    /// por aquí su puerto HTTP (`ingress_port`): es el único canal numérico libre del anuncio
+    /// y leerlo desde el otro lado no exige tocar el protocolo.
+    #[must_use]
+    pub fn with_capacity(mut self, key: impl Into<String>, value: f64) -> Self {
+        self.capacities.insert(key.into(), value);
+        self
+    }
+
     /// Prepara el anuncio a partir del perfil completo del nodo.
     ///
     /// Es la vía recomendada: anuncia capacidades, telomerasa y modelos locales en un
@@ -403,23 +424,15 @@ impl MdnsDiscovery {
         format!("{}.{SERVICE_TYPE}", self.node_id)
     }
 
-    /// Registro compartido de nodos.
-    #[must_use]
-    pub fn registry(&self) -> &NodeRegistry {
-        &self.registry
-    }
-
-    /// Publica el servicio y empieza a navegar.
+    /// Propiedades que viajan en el anuncio mDNS.
     ///
-    /// # Errors
-    /// Devuelve [`DiscoveryError::Unavailable`] si mDNS no está operativo.
-    pub fn start(&mut self, host: IpAddr) -> Result<(), DiscoveryError> {
-        if self.daemon.is_some() {
-            return Ok(());
-        }
-        let daemon = mdns_sd::ServiceDaemon::new()
-            .map_err(|error| DiscoveryError::Unavailable(error.to_string()))?;
-        let properties: Vec<(&str, String)> = vec![
+    /// Se separa de [`MdnsDiscovery::start`] para que sea **verificable sin red**: multicast
+    /// no es determinista y no se puede probar en un test, pero el contenido del anuncio sí.
+    /// Es el contrato que lee `node_from_service` al otro lado, así que si alguien lo cambia
+    /// sin cambiar el lector, un test lo dice.
+    #[must_use]
+    pub fn announcement_properties(&self) -> Vec<(&'static str, String)> {
+        vec![
             ("node_id", self.node_id.clone()),
             (
                 "capacities",
@@ -438,7 +451,37 @@ impl MdnsDiscovery {
                 if self.requires_auth { "1" } else { "0" }.to_owned(),
             ),
             ("protocol", "1".to_owned()),
-        ];
+        ]
+    }
+
+    /// Declara los modelos que el nodo ejecuta por su cuenta.
+    ///
+    /// Se anuncia en una propiedad de texto, así que es el único canal por el que un par
+    /// puede saber **qué modelo** sirve otro nodo. Sin este dato un registro de expertos no
+    /// puede enrutar una petición a un par: sabría que existe, no qué atiende.
+    #[must_use]
+    pub fn with_local_models(mut self, local_models: Vec<String>) -> Self {
+        self.local_models = local_models;
+        self
+    }
+
+    /// Registro compartido de nodos.
+    #[must_use]
+    pub fn registry(&self) -> &NodeRegistry {
+        &self.registry
+    }
+
+    /// Publica el servicio y empieza a navegar.
+    ///
+    /// # Errors
+    /// Devuelve [`DiscoveryError::Unavailable`] si mDNS no está operativo.
+    pub fn start(&mut self, host: IpAddr) -> Result<(), DiscoveryError> {
+        if self.daemon.is_some() {
+            return Ok(());
+        }
+        let daemon = mdns_sd::ServiceDaemon::new()
+            .map_err(|error| DiscoveryError::Unavailable(error.to_string()))?;
+        let properties = self.announcement_properties();
         let host_name = format!("{}.local.", self.node_id);
         let service = mdns_sd::ServiceInfo::new(
             SERVICE_TYPE,
@@ -627,5 +670,54 @@ mod tests {
         let node = DiscoveredNode::new("n1", "127.0.0.1", 1, BTreeMap::new());
         assert_eq!(node.age(node.last_seen), Duration::ZERO);
         assert!(node.age(node.last_seen + 10) >= Duration::from_secs(10));
+    }
+
+    #[test]
+    fn el_registro_que_ve_el_anuncio_es_el_del_llamante() {
+        // Es la invariante que hace que el descubrimiento alimente al ingress sin semillas:
+        // `discover` escribe en `self.registry`, y `self.registry` tiene que ser **el mismo**
+        // que lee el enrutador de expertos. Si `MdnsDiscovery` se quedara una copia propia,
+        // el nodo anunciaría y descubriría pares que luego nadie enrutaría, y el fallo sería
+        // invisible: mDNS funcionaría y el clúster no se enteraría.
+        let shared = NodeRegistry::default();
+        let discovery = MdnsDiscovery::new("n1", 9000, capacities(), shared.clone())
+            .expect("configuración válida");
+
+        // Lo que entra por un lado se ve por el otro.
+        shared
+            .add_seed("par", "127.0.0.1", 19000, capacities())
+            .expect("semilla válida");
+        assert_eq!(
+            discovery.registry().len().expect("len"),
+            1,
+            "el anuncio debe ver lo que se registra desde fuera"
+        );
+    }
+
+    #[test]
+    fn el_puerto_de_ingress_y_los_modelos_se_anuncian() {
+        // Un par descubierto sólo es destino de reenvío si su anuncio lleva el puerto HTTP y
+        // el modelo. El puerto viaja dentro de `capacities` (único canal numérico) y el
+        // modelo en la propiedad `models`. Sin ambos el nodo existiría y no serviría para
+        // enrutar, y el fallo sería silencioso: mDNS funcionaría y nadie enrutaría.
+        let discovery = MdnsDiscovery::new("n1", 9000, capacities(), NodeRegistry::default())
+            .expect("configuración válida")
+            .with_capacity("ingress_port", 18_080.0)
+            .with_local_models(vec!["ncm-chat".to_owned()]);
+
+        let properties: BTreeMap<&str, String> =
+            discovery.announcement_properties().into_iter().collect();
+
+        let announced: BTreeMap<String, f64> =
+            serde_json::from_str(properties.get("capacities").expect("capacities anunciadas"))
+                .expect("capacities deben ser JSON");
+        assert_eq!(announced.get("ingress_port"), Some(&18_080.0));
+        assert_eq!(announced.get("vram_gb"), Some(&6.0));
+
+        let models: Vec<String> =
+            serde_json::from_str(properties.get("models").expect("models anunciado"))
+                .expect("models debe ser JSON");
+        assert_eq!(models, vec!["ncm-chat".to_owned()]);
+        assert_eq!(properties.get("node_id").map(String::as_str), Some("n1"));
     }
 }

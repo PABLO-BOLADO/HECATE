@@ -17,6 +17,7 @@ name = "hecate-node"
 path = "src/main.rs"
 
 [dependencies]
+mesh_discovery.workspace = true
 mesh_proto.workspace = true
 mesh_router.workspace = true
 mesh_scheduler.workspace = true
@@ -29,5 +30,10 @@ tokio.workspace = true
 tonic.workspace = true
 tracing.workspace = true
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[dev-dependencies]
+# Los tests de integración de un paquete con binario son crates aparte: no heredan
+# `[dependencies]`, así que el analizador de JSON tiene que declararse aquí.
+serde_json.workspace = true
 
 

@@ -9,20 +9,25 @@
 //! * `probe` — consulta `Describe`/`Forward` de un plano de datos gRPC.
 //! * `bench` — mide latencia y concurrencia del pipeline y emite JSON.
 
+mod ingress;
+
 use std::collections::BTreeMap;
-use std::net::SocketAddr;
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use mesh_discovery::{DiscoveredNode, MdnsDiscovery, NodeRegistry};
 use mesh_orchestrator::{
-    Cluster, ClusterConfig, GrpcTelomeraseLink, GuardSupervisor, HostResourceGuard,
-    PauseOnlyWorker, SpeculativeConfig, Swarm, SwarmConfig, simulate, telomerase_round,
-    total_variation, worker_for,
+    Cluster, ClusterConfig, ClusterRole, GrpcTelomeraseLink, GuardSupervisor, HecateModeController,
+    HostResourceGuard, ModeAdmission, ModeConfig, ModeController, PauseOnlyWorker, PeerHealth,
+    SpeculativeConfig, Swarm, SwarmConfig, simulate, telomerase_round, total_variation, worker_for,
 };
 use mesh_profiler::{HostSampler, ProfileOptions, TierThresholds, profile_node_with};
 use mesh_proto::{ForwardRequest, deterministic_activations, encode_activations};
-use mesh_router::{NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
+use mesh_router::{NodeId, NodeState, NodeStates, RouteWeights, RoutingRequest, score_route};
 use mesh_scheduler::{AssignOptions, LayerRange, NodeCapacity, assign_layers};
 use mesh_scheduler::{
     Granularity, MoEOptions, MoEProfile, MoEShardPlan, ModelProfile, ModelZoo, Objective,
@@ -31,9 +36,12 @@ use mesh_scheduler::{
 };
 use mesh_scheduler::{GrowthAction, NodeProfile, SwarmPlan, growth_decision, plan_swarm_named};
 use mesh_scheduler::{HaldaOptions, MS_PER_LAYER, assign_layers_halda, uniform_plan};
+use mesh_worker_net::{BackendKind, InferenceBackend, from_kind};
 use mesh_worker_net::{DataPlane, Worker, WorkerClient, WorkerConfig};
+
+use crate::ingress::{IngressConfig, IngressState};
 use serde::{Deserialize, Serialize};
-use tracing::warn;
+use tracing::{info, warn};
 use tracing_subscriber::EnvFilter;
 
 type CliResult = Result<(), Box<dyn std::error::Error>>;
@@ -152,6 +160,18 @@ OPCIONES DE `serve`:
   --d-model <n>           Dimensión de activaciones (se descubre si se omite)
   --guard-interval-ms <n> Cada cuánto evalúa el guardián del host (por defecto 1000)
   --no-guard              No evalúa la carga del host (el nodo nunca cede el equipo)
+  --no-discovery          No anuncia el nodo por mDNS ni busca pares
+  --no-mdns               Alias de --no-discovery
+  --discovery-window-ms <n> Ventana de escucha mDNS por ciclo (por defecto 1000)
+  --ingress <host:port>   Abre el ingress HTTP (POST /v1/completions)
+  --backend <kind>        Motor del ingress: llama_cpp | vllm | mlc | mock
+  --mock-backend          Atajo de --backend mock (no genera texto real)
+  --backend-endpoint <url> Endpoint HTTP del motor (por defecto el de cada tipo)
+  --ingress-seed <id=url[,model]> Par de ingress conocido sin mDNS (repetible).
+                          Sin modelo se registra pero no recibe reenvíos.
+  --ingress-max-tokens <n> Techo de tokens nuevos que el ingress acepta (512)
+  --skill <modelo=skill>  Skill que cubre un modelo (repetible). Sin declarar,
+                          el experto es de propósito general.
 
 OPCIONES DE `orchestrate`:
   --topology <fichero>    JSON con nodos, capas y endpoints gRPC
@@ -241,6 +261,124 @@ fn flag(args: &[String], name: &str) -> bool {
     args.iter().any(|arg| arg == name)
 }
 
+/// Traduce el nombre de un motor a [`BackendKind`].
+///
+/// Acepta los alias con y sin guion bajo porque el nombre del enum en Rust
+/// (`llama_cpp`) y el del crate (`mesh-worker-net`) no coinciden con cómo se escribe en una
+/// consola, y fallar por eso sería una trampa de usabilidad sin beneficio.
+fn parse_backend(raw: &str) -> Result<BackendKind, String> {
+    match raw.trim().to_lowercase().as_str() {
+        "llama_cpp" | "llama-cpp" | "llamacpp" => Ok(BackendKind::LlamaCpp),
+        "vllm" => Ok(BackendKind::Vllm),
+        "mlc" | "mlc_llm" | "mlc-llm" => Ok(BackendKind::Mlc),
+        "mock" => Ok(BackendKind::Mock),
+        other => Err(format!(
+            "--backend desconocido: {other} (usa llama_cpp, vllm, mlc o mock)"
+        )),
+    }
+}
+
+/// Endpoint por defecto de cada motor.
+///
+/// Son los puertos que usan las instalaciones estándar. `Mock` no habla por red, así que su
+/// valor sólo tiene que ser un URI válido.
+const fn default_backend_endpoint(kind: BackendKind) -> &'static str {
+    match kind {
+        BackendKind::LlamaCpp => "http://127.0.0.1:8080",
+        BackendKind::Vllm | BackendKind::Mlc => "http://127.0.0.1:8000",
+        BackendKind::Mock => "http://mock.invalid",
+    }
+}
+
+/// Par de ingress declarado a mano en la línea de órdenes.
+struct IngressSeed {
+    /// Identificador del par.
+    node_id: String,
+    /// Host del ingress del par.
+    host: String,
+    /// Puerto HTTP del ingress del par.
+    port: u16,
+    /// Modelo que el par sirve. `None` significa «no se sabe», no «el mío».
+    model: Option<String>,
+}
+
+/// Lee los pares de ingress declarados a mano: `--ingress-seed id=url[,modelo]`.
+///
+/// mDNS es multicast y en algunas redes (o en un contenedor sin bridge) no funciona. La
+/// semilla es la vía explícita para ese caso: el operador declara el par y el nodo no tiene
+/// que adivinar nada.
+///
+/// **El modelo es opcional y no se rellena por defecto.** Rellenarlo con el modelo del nodo
+/// local sería inventar un dato: dos nodos pueden servir modelos distintos, y enrutar una
+/// petición a un par por un modelo que no sirve produce un 404 en el mejor caso. Una semilla
+/// sin modelo se registra como par (sirve para latidos y para el modo) pero **no** es destino
+/// de reenvío, y el motivo queda en el log.
+/// Lee las skills declaradas por modelo: `--skill ncm-code=code`.
+///
+/// Sin declaración, un experto es de propósito general y atiende cualquier consulta. Declarar
+/// una skill lo **restringe** a las consultas clasificadas con esa etiqueta, que es lo que
+/// permite que una consulta de código no se quede en un nodo de chat.
+fn parse_skills(args: &[String]) -> Result<BTreeMap<String, mesh_router::SkillTag>, String> {
+    let mut skills = BTreeMap::new();
+    let mut index = 0;
+    while index < args.len() {
+        if args[index] != "--skill" {
+            index += 1;
+            continue;
+        }
+        let raw = args
+            .get(index + 1)
+            .ok_or_else(|| "--skill necesita modelo=skill".to_owned())?;
+        let (model, skill) = raw
+            .split_once('=')
+            .ok_or_else(|| format!("--skill inválida: {raw} (falta '=')"))?;
+        let (model, skill) = (model.trim(), skill.trim());
+        if model.is_empty() || skill.is_empty() {
+            return Err(format!("--skill con campo vacío: {raw}"));
+        }
+        skills.insert(model.to_owned(), mesh_router::SkillTag::new(skill));
+        index += 2;
+    }
+    Ok(skills)
+}
+
+fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
+    let mut seeds = Vec::new();
+    let mut index = 0;
+    while index < args.len() {
+        if args[index] != "--ingress-seed" {
+            index += 1;
+            continue;
+        }
+        let raw = args
+            .get(index + 1)
+            .ok_or_else(|| "--ingress-seed necesita id=url[,modelo]".to_owned())?;
+        let (node_id, rest) = raw
+            .split_once('=')
+            .ok_or_else(|| format!("--ingress-seed inválida: {raw} (falta '=')"))?;
+        if node_id.trim().is_empty() {
+            return Err(format!("--ingress-seed sin identificador: {raw}"));
+        }
+        let (url, model) = match rest.split_once(',') {
+            Some((url, model)) => {
+                let model = model.trim();
+                (url.trim(), (!model.is_empty()).then(|| model.to_owned()))
+            }
+            None => (rest.trim(), None),
+        };
+        let endpoint = mesh_worker_net::backend::http::Endpoint::parse(url)
+            .map_err(|error| format!("--ingress-seed con URL inválida {url}: {error}"))?;
+        seeds.push(IngressSeed {
+            node_id: node_id.trim().to_owned(),
+            host: endpoint.host,
+            port: endpoint.port,
+            model,
+        });
+        index += 2;
+    }
+    Ok(seeds)
+}
+
 fn parse_layers(raw: &str) -> Result<Vec<LayerRange>, String> {
     let mut ranges = Vec::new();
     for chunk in raw.split(',') {
@@ -314,13 +452,23 @@ async fn serve(args: &[String]) -> CliResult {
         Some(raw) => Some(raw.parse().map_err(|_| "--d-model inválido")?),
         None => None,
     };
+    // El controlador de modo nace en `Standalone`: subir a `Cluster` exige una decisión
+    // explícita (ver `HecateModeController::enter_cluster`), de modo que el arranque no
+    // depende de quién haya respondido antes en la red.
+    let mode_controller = HecateModeController::new(ModeConfig {
+        role: ClusterRole::Stage,
+        min_cluster_peers: mesh_orchestrator::MIN_CLUSTER_PEERS,
+    });
+    let admission: Arc<dyn mesh_worker_net::ForwardAdmission> =
+        Arc::new(ModeAdmission::new(mode_controller.clone()));
+    let model = value(args, "--model").unwrap_or("ncm").to_owned();
     let config = WorkerConfig {
         node_id: node_id.clone(),
         listen,
         layers,
         routing,
         data_plane,
-        model: value(args, "--model").unwrap_or("ncm").to_owned(),
+        model: model.clone(),
         d_model,
         request_timeout: Duration::from_secs(5),
         max_concurrent: 4,
@@ -330,6 +478,7 @@ async fn serve(args: &[String]) -> CliResult {
         token: std::env::var("HECATE_TOKEN")
             .ok()
             .or_else(|| value(args, "--token").map(ToOwned::to_owned)),
+        admission: Some(admission),
     };
     let worker = Worker::bind(config).await?;
     let address = worker.local_addr()?;
@@ -338,6 +487,63 @@ async fn serve(args: &[String]) -> CliResult {
     // 2026-10-23) la política del ADR 0002 se evaluaba sólo en ese subcomando: un nodo al
     // 100 % de CPU seguía aceptando trabajo porque nadie consultaba la decisión.
     let gate = worker.gate();
+    // El ingress se enlaza **antes** del descubrimiento: el anuncio tiene que llevar su
+    // puerto efectivo, y con `:0` ese puerto sólo se conoce después de reservar el socket.
+    let ingress_addr: Option<SocketAddr> = match value(args, "--ingress") {
+        Some(raw) => Some(
+            raw.parse()
+                .map_err(|error| format!("--ingress inválido: {error}"))?,
+        ),
+        None => None,
+    };
+    let ingress_listener = match ingress_addr {
+        Some(address) => Some(tokio::net::TcpListener::bind(address).await?),
+        None => None,
+    };
+    let ingress_port = match ingress_listener.as_ref() {
+        Some(listener) => Some(listener.local_addr()?.port()),
+        None => None,
+    };
+    // Un registro compartido entre el descubrimiento (que lo rellena) y el ingress (que lo
+    // lee para construir el registro de expertos). `NodeRegistry` es `Clone` con un `Arc`
+    // dentro, así que las dos vistas son la misma.
+    let node_registry = NodeRegistry::default();
+    for seed in parse_seeds(args)? {
+        let mut capacities = BTreeMap::new();
+        capacities.insert(ingress::INGRESS_PORT_KEY.to_owned(), f64::from(seed.port));
+        let mut node = DiscoveredNode::new(seed.node_id, seed.host, seed.port, capacities);
+        "seed".clone_into(&mut node.source);
+        node.local_models = seed.model.into_iter().collect();
+        node_registry.upsert(node)?;
+    }
+    // El descubrimiento se arranca **después** de `bind`: necesita el puerto efectivo, que
+    // con `--listen 127.0.0.1:0` sólo se conoce tras reservar el socket.
+    // `--no-mdns` es alias de `--no-discovery`: dos nombres para la misma cosa porque
+    // «descubrimiento» describe lo que hace el módulo y «mDNS» describe el protocolo, y quien
+    // depura en una LAN suele pensar en el segundo.
+    let discovery_enabled = !flag(args, "--no-discovery") && !flag(args, "--no-mdns");
+    let discovery_window = Duration::from_millis(
+        value(args, "--discovery-window-ms")
+            .map(|raw| raw.parse().map_err(|_| "--discovery-window-ms inválido"))
+            .transpose()?
+            .unwrap_or(1_000),
+    );
+    let stop_discovery = Arc::new(AtomicBool::new(false));
+    let discovery_task = if discovery_enabled {
+        Some(spawn_discovery(DiscoveryConfig {
+            node_id: node_id.clone(),
+            model: model.clone(),
+            worker_port: address.port(),
+            ingress_port,
+            window: discovery_window,
+            registry: node_registry.clone(),
+            controller: mode_controller.clone(),
+            stop: Arc::clone(&stop_discovery),
+        })?)
+    } else {
+        warn!(node = %node_id, "descubrimiento mDNS desactivado por --no-discovery");
+        None
+    };
     let guard_enabled = !flag(args, "--no-guard");
     let guard_interval = Duration::from_millis(
         value(args, "--guard-interval-ms")
@@ -352,8 +558,67 @@ async fn serve(args: &[String]) -> CliResult {
             "listen": address.to_string(),
             "guard": guard_enabled,
             "guard_interval_ms": guard_interval.as_millis(),
+            "discovery": discovery_enabled,
+            "discovery_window_ms": discovery_window.as_millis(),
+            "ingress": ingress_addr.map(|address| address.to_string()),
+            "ingress_port": ingress_port,
+            "mode": format!("{:?}", mode_controller.current()),
         })
     );
+    let ingress_task = match ingress_listener {
+        Some(listener) => {
+            // Un ingress sin motor no puede atender nada y, si arrancara, el router no
+            // tendría experto local que elegir: se falla al arrancar en lugar de aceptar
+            // peticiones que siempre darían 404. `--mock-backend` es explícito a propósito:
+            // un mock por defecto haría creer que hay un modelo detrás.
+            let kind = if flag(args, "--mock-backend") {
+                BackendKind::Mock
+            } else {
+                parse_backend(value(args, "--backend").ok_or(
+                    "el ingress necesita un motor: usa --backend <kind> o --mock-backend",
+                )?)?
+            };
+            let endpoint =
+                value(args, "--backend-endpoint").unwrap_or_else(|| default_backend_endpoint(kind));
+            let backend: Arc<dyn InferenceBackend> =
+                Arc::from(from_kind(kind, endpoint, Duration::from_secs(120))?);
+            if kind == BackendKind::Mock {
+                warn!(
+                    node = %node_id,
+                    "ingress con motor mock: responde texto determinista, NO ejecuta un modelo"
+                );
+            }
+            let max_tokens = value(args, "--ingress-max-tokens")
+                .map(|raw| {
+                    raw.parse::<u32>()
+                        .map_err(|_| "--ingress-max-tokens inválido")
+                })
+                .transpose()?
+                .unwrap_or(ingress::MAX_TOKENS_CAP);
+            let mut ingress_config = IngressConfig::new(node_id.clone(), model.clone());
+            ingress_config.max_tokens_cap = max_tokens;
+            ingress_config.skills = parse_skills(args)?;
+            let state = Arc::new(IngressState::new(
+                ingress_config,
+                Some(backend),
+                node_registry.clone(),
+                mode_controller.clone(),
+                Arc::new(ModeAdmission::new(mode_controller.clone())),
+            ));
+            info!(
+                node = %node_id,
+                port = ingress_port.unwrap_or_default(),
+                backend = kind.as_str(),
+                "ingress HTTP en marcha"
+            );
+            Some(tokio::spawn(ingress::serve(
+                listener,
+                state,
+                std::future::pending::<()>(),
+            )))
+        }
+        None => None,
+    };
     let guard_task = if guard_enabled {
         Some(spawn_host_guard(&node_id, gate, guard_interval).await?)
     } else {
@@ -365,10 +630,113 @@ async fn serve(args: &[String]) -> CliResult {
             let _ = tokio::signal::ctrl_c().await;
         })
         .await?;
+    stop_discovery.store(true, Ordering::Relaxed);
+    if let Some(task) = ingress_task {
+        task.abort();
+    }
+    if let Some(task) = discovery_task {
+        let _ = task.await;
+    }
     if let Some(task) = guard_task {
         task.abort();
     }
     Ok(())
+}
+
+/// Parámetros del anuncio mDNS y del bucle de latidos.
+///
+/// Van agrupados en una estructura en lugar de como ocho argumentos sueltos: son un contrato
+/// (qué anuncia el nodo) y leerlo de un tirón evita que el orden de los parámetros importe.
+struct DiscoveryConfig {
+    /// Identificador anunciado.
+    node_id: String,
+    /// Modelo que se declara servir, para que los pares puedan enrutarle peticiones.
+    model: String,
+    /// Puerto del worker (protocolo de tramas).
+    worker_port: u16,
+    /// Puerto del ingress HTTP, si está abierto.
+    ingress_port: Option<u16>,
+    /// Ventana de escucha de cada ciclo de descubrimiento.
+    window: Duration,
+    /// Registro compartido con el ingress: lo que se descubre se publica ahí.
+    registry: NodeRegistry,
+    /// Controlador al que se le entregan los latidos.
+    controller: HecateModeController,
+    /// Bandera de parada cooperativa.
+    stop: Arc<AtomicBool>,
+}
+
+/// Anuncia el nodo por mDNS y traduce lo observado en latidos para el controlador.
+///
+/// `MdnsDiscovery` es **bloqueante** (`std`, no `tokio`): `discover` hace un bucle de
+/// recepción de 200 ms con fecha límite. Por eso la tarea va en `spawn_blocking` en lugar de
+/// en `tokio::spawn`; bloquear un hilo del executor pararía el nodo entero.
+///
+/// La política de latidos es deliberadamente simple y explícita:
+///
+/// * Un nodo observado en la ventana se anuncia como `Healthy`.
+/// * Un nodo que estaba y ya no aparece se anuncia como `Unreachable`.
+/// * El propio nodo se ignora: un nodo no es su propio par.
+///
+/// No se inventa nada más: quién entra en clúster lo decide `transition`/`enter_cluster`,
+/// no el descubrimiento. Descubrir un par **no** cambia el modo por sí solo.
+///
+/// El anuncio incluye el puerto del ingress ([`ingress::INGRESS_PORT_KEY`]) y el modelo
+/// servido, que es lo que permite a los pares construir su registro de expertos remotos. Sin
+/// esos dos datos, un par descubierto no es un destino: sólo se sabría que existe.
+///
+/// # Errors
+///
+/// Devuelve error si el identificador o el puerto no son válidos para el anuncio. La falta de
+/// mDNS en el equipo **no** es un error: se avisa y el nodo sigue sirviendo en local, que es
+/// lo que hace hoy un nodo aislado.
+fn spawn_discovery(
+    config: DiscoveryConfig,
+) -> Result<tokio::task::JoinHandle<()>, Box<dyn std::error::Error>> {
+    let DiscoveryConfig {
+        node_id,
+        model,
+        worker_port,
+        ingress_port,
+        window,
+        registry,
+        controller,
+        stop,
+    } = config;
+    let capacities = match ingress_port {
+        Some(port) => ingress::ingress_capacities(port, &BTreeMap::new()),
+        None => BTreeMap::new(),
+    };
+    let mut discovery = MdnsDiscovery::new(node_id.clone(), worker_port, capacities, registry)?;
+    discovery = discovery.with_local_models(vec![model]);
+    let host = IpAddr::V4(Ipv4Addr::UNSPECIFIED);
+    let handle = tokio::task::spawn_blocking(move || {
+        if let Err(error) = discovery.start(host) {
+            warn!(node = %node_id, %error, "mDNS no disponible; el nodo sirve en local");
+            return;
+        }
+        let mut observer = controller;
+        let mut known: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+        while !stop.load(Ordering::Relaxed) {
+            let Ok(nodes) = discovery.discover(window) else {
+                continue;
+            };
+            let mut seen = std::collections::BTreeSet::new();
+            for node in nodes {
+                if node.node_id == node_id {
+                    continue;
+                }
+                seen.insert(node.node_id.clone());
+                observer.on_heartbeat(NodeId::from(node.node_id), PeerHealth::Healthy);
+            }
+            for gone in known.difference(&seen) {
+                observer.on_heartbeat(NodeId::from(gone.as_str()), PeerHealth::Unreachable);
+            }
+            known = seen;
+        }
+        let _ = discovery.stop();
+    });
+    Ok(handle)
 }
 
 /// Arranca el guardián del host sobre la compuerta del nodo.
@@ -1850,6 +2218,76 @@ mod tests {
         assert!(parse_layers("").is_err());
         assert!(parse_layers("5-1").is_err());
         assert!(parse_layers("abc").is_err());
+    }
+
+    #[test]
+    fn una_semilla_sin_modelo_no_declara_modelo() {
+        // El fallo que esta prueba fija: rellenar el modelo del par con el del nodo local
+        // hacía que el router le enrutara peticiones de un modelo que no sirve, y el
+        // resultado era un 404 en el par. Un par sin modelo declarado se registra pero no
+        // recibe reenvíos.
+        let args = vec![
+            "--ingress-seed".to_owned(),
+            "nodo-b=http://127.0.0.1:18081".to_owned(),
+        ];
+        let seeds = parse_seeds(&args).expect("semilla válida");
+        assert_eq!(seeds.len(), 1);
+        assert_eq!(seeds[0].node_id, "nodo-b");
+        assert_eq!(seeds[0].host, "127.0.0.1");
+        assert_eq!(seeds[0].port, 18081);
+        assert_eq!(seeds[0].model, None, "el modelo del par no se inventa");
+    }
+
+    #[test]
+    fn una_semilla_con_modelo_lo_declara() {
+        let args = vec![
+            "--ingress-seed".to_owned(),
+            "nodo-b=http://127.0.0.1:18081,ncm-code".to_owned(),
+        ];
+        let seeds = parse_seeds(&args).expect("semilla válida");
+        assert_eq!(seeds[0].model.as_deref(), Some("ncm-code"));
+    }
+
+    #[test]
+    fn una_semilla_mal_formada_se_rechaza() {
+        assert!(parse_seeds(&["--ingress-seed".to_owned(), "sin-igual".to_owned()]).is_err());
+        assert!(parse_seeds(&["--ingress-seed".to_owned(), "=http://x".to_owned()]).is_err());
+        assert!(
+            parse_seeds(&["--ingress-seed".to_owned(), "a=https://x".to_owned()]).is_err(),
+            "el cliente no habla TLS: una URL https debe rechazarse al arrancar"
+        );
+        assert!(parse_seeds(&["--ingress-seed".to_owned()]).is_err());
+    }
+
+    #[test]
+    fn parsea_skills_declaradas() {
+        let args = vec![
+            "--skill".to_owned(),
+            "ncm-code=code".to_owned(),
+            "--skill".to_owned(),
+            "ncm-chat=chat".to_owned(),
+        ];
+        let skills = parse_skills(&args).expect("skills válidas");
+        assert_eq!(skills.len(), 2);
+        assert_eq!(
+            skills.get("ncm-code").map(mesh_router::SkillTag::as_str),
+            Some("code")
+        );
+    }
+
+    #[test]
+    fn sin_flag_no_hay_skills_declaradas() {
+        // Es el caso que garantiza que activar la clasificación no cambia el comportamiento
+        // por defecto: sin `--skill`, todo experto es de propósito general.
+        assert!(parse_skills(&[]).expect("vacío válido").is_empty());
+    }
+
+    #[test]
+    fn una_skill_mal_formada_se_rechaza() {
+        assert!(parse_skills(&["--skill".to_owned(), "sin-igual".to_owned()]).is_err());
+        assert!(parse_skills(&["--skill".to_owned(), "=code".to_owned()]).is_err());
+        assert!(parse_skills(&["--skill".to_owned(), "modelo=".to_owned()]).is_err());
+        assert!(parse_skills(&["--skill".to_owned()]).is_err());
     }
 
     #[test]
