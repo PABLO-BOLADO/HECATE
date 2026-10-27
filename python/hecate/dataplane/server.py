@@ -23,6 +23,7 @@ import grpc
 from hecate.dataplane.service import (
     DataPlaneError,
     DataPlaneService,
+    HardwareProfile,
     PlaneSettings,
     build_fragments,
 )
@@ -151,8 +152,60 @@ def serve_in_background(
     return server, port
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """Punto de entrada de ``python -m hecate.dataplane``."""
+def settings_from_args(arguments: argparse.Namespace) -> PlaneSettings:
+    """Construye los ajustes del plano de datos a partir de la CLI.
+
+    El perfil de hardware **no** es decorativo: es la entrada de ``plan_swarm`` y de
+    ``growth_decision``. Hasta la corrección de R4 (auditoría del 2026-10-27) esta función
+    no existía y ``PlaneSettings`` se construía sin ``hardware=``, así que **todo nodo real
+    anunciaba** ``vram_gb=0.0`` y ``has_telomerase=False`` por mucho que se le pasara
+    ``--vram-gb``. Consecuencia: ``NodeProfile::has_local_intelligence`` era siempre falso y
+    ``GrowthAction::AddExpert`` no podía dispararse nunca desde un nodo vivo.
+
+    Args:
+        arguments: Namespace de ``argparse`` con los campos de ``main``.
+
+    Returns:
+        Los ajustes, con el perfil de hardware y el identificador de experto ya rellenos.
+    """
+    hardware = HardwareProfile(
+        vram_gb=arguments.vram_gb,
+        ram_gb=arguments.ram_gb,
+        npu_tops=arguments.npu_tops,
+        latency_ms=arguments.latency_ms,
+        has_telomerase=bool(arguments.telomerase),
+        local_models=list(arguments.local_model),
+    )
+    # Un nodo que declara modelos propios y no expone telomerasa no puede cederlos: el
+    # planificador exige las dos cosas para tratarlo como experto (``has_local_intelligence``
+    # es ``has_telomerase && !local_models.is_empty()``). Se falla al arrancar en vez de
+    # anunciar un perfil que el plano de control ignorará en silencio.
+    if hardware.local_models and not hardware.has_telomerase:
+        raise DataPlaneError(
+            "--local-model exige --telomerase: sin telomerasa el nodo no puede ceder carga "
+            "neuronal y el planificador ignorará sus modelos locales"
+        )
+    return PlaneSettings(
+        node_id=arguments.node_id,
+        model=arguments.model,
+        device=arguments.device,
+        tokenizer=TokenizerConfig(
+            frame_dim=arguments.frame_dim,
+            codebook_size=arguments.codebook_size,
+            num_stages=arguments.num_stages,
+            seed=arguments.seed,
+        ),
+        hardware=hardware,
+    )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Construye el analizador de la CLI.
+
+    Se separa de :func:`main` para que los tests puedan parsear argumentos reales sin
+    arrancar un servidor. Sin esto, verificar que ``--vram-gb`` llega al perfil exigiría
+    levantar el proceso entero y matarlo, que es más frágil y más lento.
+    """
     parser = argparse.ArgumentParser(
         prog="hecate-dataplane",
         description="Plano de datos gRPC de HECATE (tokenizador VQ-VAE + fragmentos NCM).",
@@ -186,7 +239,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=[],
         help="modelo local propio del nodo (repetible)",
     )
-    arguments = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Punto de entrada de ``python -m hecate.dataplane``."""
+    arguments = build_parser().parse_args(argv)
 
     try:
         layers = parse_layers(arguments.layers)
@@ -197,17 +255,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             seed=arguments.seed,
         )
         fragments = build_fragments(layers, template, device=arguments.device)
-        settings = PlaneSettings(
-            node_id=arguments.node_id,
-            model=arguments.model,
-            device=arguments.device,
-            tokenizer=TokenizerConfig(
-                frame_dim=arguments.frame_dim,
-                codebook_size=arguments.codebook_size,
-                num_stages=arguments.num_stages,
-                seed=arguments.seed,
-            ),
-        )
+        settings = settings_from_args(arguments)
         service = DataPlaneService(fragments, settings)
         telomerase = None
         if arguments.telomerase:
