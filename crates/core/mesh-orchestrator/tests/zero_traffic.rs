@@ -120,6 +120,7 @@ async fn a_trunk_replicated_node_has_nowhere_to_forward() {
         request_timeout: Duration::from_millis(200),
         max_concurrent: 4,
         token: None,
+        admission: None,
     };
     let worker = Worker::bind(config).await.expect("bind");
     let bound = worker.local_addr().expect("dirección");

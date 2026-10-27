@@ -15,6 +15,7 @@
 pub mod backend_selector;
 pub mod host_guard;
 pub mod jev;
+pub mod mode_controller;
 pub mod speculative;
 pub mod supervisor;
 pub mod swarm;
@@ -32,6 +33,11 @@ pub use host_guard::{
 pub use jev::{
     DEFAULT_ENDPOINT, DEFAULT_TIMEOUT, DecisionSource, DecisionState, JevClient, JevConfig,
     JevDecision, JevError, RouteDecision, build_request, candidates_for, parse_decision,
+};
+pub use mode_controller::{
+    ClusterRole, DEGRADED_REJECTION, DegradationReason, HecateModeController, MIN_CLUSTER_PEERS,
+    ModeAdmission, ModeAdmissionPolicy, ModeConfig, ModeController, ModeError, NodeMode,
+    PeerHealth, TransitionReceipt,
 };
 pub use speculative::{
     SeededRng, SpeculativeConfig, SpeculativeReport, SpeculativeRound, expected_acceptance,
@@ -398,6 +404,9 @@ impl Cluster {
                 request_timeout: self.config.request_timeout,
                 max_concurrent: 4,
                 token: self.config.token.clone(),
+                // El `Cluster` en proceso no aplica admisión por modo: es el banco de pruebas
+                // de red y de failover, no un nodo con un `ModeController` propio.
+                admission: None,
             };
             let worker = Worker::bind(config)
                 .await

@@ -53,6 +53,29 @@ fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
     difference == 0
 }
 
+/// Decisión de admisión de un `Forward`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ForwardDecision {
+    /// El nodo atiende la petición.
+    Accept,
+    /// El nodo la rechaza con este motivo, que viaja al llamante en la trama de error.
+    Reject(&'static str),
+}
+
+/// Consulta el modo del nodo antes de atender un `Forward`.
+///
+/// El trait vive en este crate, y no en el orquestador, por una razón de dirección de
+/// dependencias: `mesh_orchestrator` **depende** de `mesh-worker-net`, así que el worker no
+/// puede nombrar `HecateModeController` sin crear un ciclo. La política se implementa donde
+/// vive el estado (el orquestador) y el worker solo pregunta.
+///
+/// Es el mismo patrón que [`crate::ServiceGate`]: la política en el plano de control, el
+/// worker obedece.
+pub trait ForwardAdmission: Send + Sync + std::fmt::Debug {
+    /// Decide si un `Forward` debe atenderse en este instante.
+    fn admit_forward(&self) -> ForwardDecision;
+}
+
 /// Configuración de un nodo.
 #[derive(Debug, Clone)]
 pub struct WorkerConfig {
@@ -78,6 +101,9 @@ pub struct WorkerConfig {
     ///
     /// Con token, toda trama que no lo traiga se rechaza antes de tocar el estado del nodo.
     pub token: Option<String>,
+    /// Admisión por modo del nodo. `None` = el nodo atiende siempre (comportamiento previo
+    /// a `v1.4.0`).
+    pub admission: Option<Arc<dyn ForwardAdmission>>,
 }
 
 impl WorkerConfig {
@@ -107,6 +133,7 @@ impl WorkerConfig {
             request_timeout: Duration::from_secs(5),
             max_concurrent: 4,
             token: None,
+            admission: None,
         })
     }
 
@@ -164,6 +191,7 @@ pub struct WorkerState {
     pool: PeerPool,
     token: Option<String>,
     gate: Arc<ServiceGate>,
+    admission: Option<Arc<dyn ForwardAdmission>>,
 }
 
 impl WorkerState {
@@ -181,6 +209,12 @@ impl WorkerState {
     #[must_use]
     pub fn gate(&self) -> &Arc<ServiceGate> {
         &self.gate
+    }
+
+    /// Admisión por modo del nodo, si el plano de control la ha configurado.
+    #[must_use]
+    pub fn admission(&self) -> Option<&Arc<dyn ForwardAdmission>> {
+        self.admission.as_ref()
     }
 
     /// Modelo servido.
@@ -363,6 +397,7 @@ impl Worker {
             pool: PeerPool::new(),
             token: config.token,
             gate: Arc::new(ServiceGate::new()),
+            admission: config.admission,
         });
         Ok(Self { state, listener })
     }
@@ -496,7 +531,22 @@ async fn handle_connection(
             // respondiendo para que el orquestador vea que el nodo está vivo y pausado, no
             // caído; sólo `Forward` se rechaza.
             Op::Forward => {
-                if let Some(rejection) = state.gate.rejection() {
+                // El modo del nodo se consulta **antes** que la compuerta. El modo es la
+                // decisión más externa (¿este nodo participa?, ¿con qué capacidad?) y la
+                // compuerta es una cesión temporal del host; un nodo que además está
+                // pausado debe contestar lo que diga su modo, no "pausado" por defecto.
+                let by_mode =
+                    state
+                        .admission()
+                        .and_then(|admission| match admission.admit_forward() {
+                            ForwardDecision::Accept => None,
+                            ForwardDecision::Reject(reason) => Some(reason),
+                        });
+                if let Some(reason) = by_mode {
+                    state.failed.fetch_add(1, Ordering::Relaxed);
+                    debug!(%peer, node = %state.node_id, reason, "petición rechazada por el modo del nodo");
+                    Frame::new(HopHeader::error(request_id, reason), Vec::new())
+                } else if let Some(rejection) = state.gate.rejection() {
                     state.failed.fetch_add(1, Ordering::Relaxed);
                     debug!(%peer, node = %state.node_id, "petición rechazada: nodo pausado");
                     Frame::new(HopHeader::error(request_id, rejection), Vec::new())
