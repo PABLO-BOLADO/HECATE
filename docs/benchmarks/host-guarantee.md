@@ -296,3 +296,22 @@ La hipótesis del `2,31×` era que las capas se repartían mal. La descartan dos
 Con `--mock`, el `bench` además usa `MockDataPlane`, no `Worker`, así que **el guardián no
 participa** en esa medición. La tabla del plano de control mide la sensibilidad del camino
 caliente a la contención, no el efecto del guardián.
+
+### Por qué no hay una fila «motor real + Halda»
+
+El encargo pedía tres filas, y la tercera era `llama_cpp` **+ Halda**. No existe, y el motivo es
+concreto: **Halda reparte capas entre nodos, y `llama-server` sirve el modelo entero**. Para
+medir Halda con un motor real haría falta repartir un mismo modelo entre dos procesos de motor
+(por ejemplo con el backend RPC de `llama.cpp`), y eso no está montado.
+
+Lo que sí se puede afirmar, y es lo que se publica:
+
+| Pregunta | Respuesta | Base |
+| --- | --- | --- |
+| ¿El reparto de capas causa el cociente? | **no** | con `--compute-latency-ms 0` no hay trabajo por capa, y el cociente sigue apareciendo |
+| ¿Un motor real se degrada igual que la mensajería? | **no, más** | mediana 2,47× a c8 frente a 1,25× |
+| ¿Cuánto mejora Halda el TPOT? | **predicho**, no medido | modelo de coste de `v0.9.0`: 1,00× / 6,97× / 9,77× |
+
+La tercera fila sigue siendo predicción, y así está en
+[`final.md`](final.md#predicho-no-medido). Convertirla en medición exige dos máquinas con el
+modelo partido, que es precisamente lo que no hay.
