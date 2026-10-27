@@ -200,6 +200,10 @@ doctor:
 site-check:
     npm --prefix tools/web run verify
 
+# Audita en Chrome la matriz visual, teclado, movimiento reducido y contraste.
+site-ux:
+    node scripts/check_site_ux.mjs
+
 # Sirve site/ con el runtime de Pages, aplicando _headers y _redirects.
 site-preview:
     npx --yes wrangler pages dev site
