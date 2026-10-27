@@ -5,7 +5,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use serde::Deserialize;
 
-use super::http::{Endpoint, post_json};
+use super::http::{Endpoint, get, post_json};
 use super::{BackendError, BackendKind, CompletionRequest, CompletionResponse, InferenceBackend};
 
 /// Cliente del servidor de `llama.cpp`.
@@ -105,9 +105,14 @@ impl InferenceBackend for LlamaCpp {
         // `/health` es la ruta que expone el servidor de `llama.cpp` desde 2024; devuelve
         // `{"status":"ok"}`. Se acepta cualquier 2xx sin mirar el cuerpo: lo que importa es
         // que haya alguien escuchando y hablando HTTP.
+        //
+        // **Se pide con GET, no con POST.** El servidor real contesta 404 a un POST en esta
+        // ruta, y ese 404 es indistinguible de «motor ausente»: el nodo se declararía caído
+        // estando sano. Lo detectó el test de integración contra el binario; el `mock` en
+        // proceso aceptaba cualquier método y lo ocultaba.
         let mut endpoint = self.endpoint.clone();
         endpoint.path = String::from("/health");
-        let response = post_json(&endpoint, "{}", self.timeout).await?;
+        let response = get(&endpoint, self.timeout).await?;
         if response.is_success() {
             Ok(())
         } else {

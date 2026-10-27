@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`1.2.0`** (tag `v1.2.0`) |
+| Versión actual | **`1.3.0`** (tag `v1.3.0`) |
 | Fases ejecutadas | **7 de 8** (la 6 parcial) |
-| Siguiente versión | **`1.3.0`** (sin fase planificada; recoge lo que deja abierto la `1.2.0`) |
+| Siguiente versión | **`1.4.0`** (sin fase planificada; recoge lo que deja abierto la `1.3.0`) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
@@ -292,17 +292,41 @@ que produciría el GIL y que parecería una medición.
 
 ## Después de `v1.2.0`
 
-El roadmap planificado **está completo**: las fases 1–7 y los cierres 1.1.0 y 1.2.0 tienen su tag.
-No hay fase 9 planificada. Lo que queda abierto es deuda declarada, no trabajo prometido:
+| Entrega | Versión | Estado |
+| --- | --- | --- |
+| Motor real, garantía medida y deudas decididas | `v1.3.0` | ✅ `llama.cpp` verificado; promesa de 2× retirada |
 
-| Pendiente | Naturaleza |
+### Fase 9 · Motor real y garantía medida — ✅ **`v1.3.0`**
+
+| Campo | Valor |
 | --- | --- |
-| Medir los seis perfiles en máquinas reales | requiere acceso a las máquinas |
-| Instalar `vLLM`, `llama.cpp` y `MLC` | el contrato está verificado; la integración no |
-| Medir QUIC | no hay pila; `quinn` añade ~30 crates transitivas |
-| Garantía de latencia 2× | sigue en 2,31×; la causa raíz está en el reparto de capas |
-| *Free-threading* | requiere una build `3.14t` |
-| Flag de GitHub | lo apela el titular de la cuenta, no el agente |
+| Versión | **`v1.3.0`** |
+| Criterio de salida | motor real funcionando, integración verificada, garantía medida o retirada, deudas en ADR |
+| Resultado | ✅ `llama.cpp` 0.7.0-dev + Qwen2.5-0.5B; 6/6 tests; **garantía de 2× retirada** con medición; ADR 0009–0011 |
+| Documentos | [`llama-cpp-setup.md`](benchmarks/llama-cpp-setup.md), [`backend-federation-real.md`](benchmarks/backend-federation-real.md), [`host-guarantee.md`](benchmarks/host-guarantee.md) |
+
+**Lo que la fase entrega:** el adaptador `LlamaCpp` verificado contra un binario real, no contra
+un mock que imitaba `llama.cpp` según lo que creía su autor. Eso destapó un defecto que ninguno de
+los tests anteriores podía encontrar: la salud del nodo se pedía con `POST` y el servidor sólo
+acepta `GET`, de modo que un nodo sano se habría declarado caído.
+
+**Lo que la fase retira:** la promesa de que el p95 no se degrada más de 2×. Seis pares
+intercalados dan mediana 1,52× y máximo 2,31× en el plano de control, y 2,47× en el camino del
+motor real: la dispersión es del orden del efecto, así que no se puede certificar un factor.
+
+## Después de `v1.3.0`
+
+El roadmap planificado **está completo**: fases 1–9 y los cierres 1.1.0, 1.2.0 y 1.3.0 tienen su
+tag. No hay fase 10 planificada. Lo que queda abierto:
+
+| Pendiente | Naturaleza | Documento |
+| --- | --- | --- |
+| Medir los tres nodos del plan | requiere acceso a las máquinas | [`portability.md`](portability.md) |
+| Instalar `vLLM` y `MLC` | `llama.cpp` ya está; faltan los otros dos | [`backend-federation-real.md`](benchmarks/backend-federation-real.md) |
+| Medir QUIC | sin pila y sin dos máquinas con pérdida | [ADR 0009](adr/0009-transport-decision.md) |
+| *Free-threading* | requiere `torch` para `3.14t` | [ADR 0010](adr/0010-free-threading-decision.md) |
+| `TensorRT-LLM` | requiere un nodo de ≥ 24 GB | [ADR 0011](adr/0011-tensorrt-decision.md) |
+| Flag de GitHub | lo apela el titular de la cuenta | [`audit/push-2026-10-27.md`](audit/push-2026-10-27.md) |
 
 ## Reglas que no cambian con la numeración
 

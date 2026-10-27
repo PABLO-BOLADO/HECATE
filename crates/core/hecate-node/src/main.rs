@@ -106,6 +106,10 @@ async fn run(args: &[String]) -> CliResult {
             require_release("bench", &args[1..])?;
             bench(&args[1..]).await
         }
+        Some("bench-engine") => {
+            require_release("bench-engine", &args[1..])?;
+            bench_engine(&args[1..]).await
+        }
         Some("--help" | "-h" | "help") | None => {
             print_help();
             Ok(())
@@ -1549,6 +1553,196 @@ async fn bench(args: &[String]) -> CliResult {
     }
     cluster.shutdown();
     drop(mocks);
+
+    if flag(args, "--json") {
+        println!("{}", serde_json::to_string_pretty(&results)?);
+    } else {
+        println!(
+            "{:>6} {:>12} {:>9} {:>9} {:>9} {:>12} {:>7}",
+            "nodes", "concurrency", "p50 ms", "p95 ms", "p99 ms", "thrpt rps", "errors"
+        );
+        for row in &results {
+            println!(
+                "{:>6} {:>12} {:>9.3} {:>9.3} {:>9.3} {:>12.1} {:>7}",
+                row.nodes,
+                row.concurrency,
+                row.p50_ms,
+                row.p95_ms,
+                row.p99_ms,
+                row.throughput_rps,
+                row.errors
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Mide la ruta **del motor**: un pipeline de N etapas hablando `InferenceBackend`.
+///
+/// # Por qué es un subcomando aparte de `bench`
+///
+/// Porque mide otra cosa. `bench` recorre el camino del plano de control hacia el plano de datos
+/// por gRPC; aquí no hay gRPC: cada etapa habla por HTTP con un motor. Mezclarlos en un mismo
+/// comando sería publicar dos latencias distintas bajo el mismo nombre.
+///
+/// Sirve para lo que `bench --mock` no puede: decir cuánto pesa el motor frente al plano de
+/// control, y si la garantía de convivencia con el host se sostiene cuando la latencia la domina
+/// el motor y no el enjambre.
+async fn bench_engine(args: &[String]) -> CliResult {
+    use mesh_worker_net::{
+        BackendKind, CompletionRequest, InferenceBackend, MockBackend, from_kind,
+    };
+
+    let kind_name = value(args, "--backend").unwrap_or("llama_cpp");
+    let kind = match kind_name {
+        "mock" => BackendKind::Mock,
+        "llama_cpp" => BackendKind::LlamaCpp,
+        "vllm" => BackendKind::Vllm,
+        "mlc" => BackendKind::Mlc,
+        other => return Err(format!("--backend desconocido: {other}").into()),
+    };
+    let url = value(args, "--backend-url")
+        .unwrap_or("http://127.0.0.1:8080")
+        .to_owned();
+    let stages: usize = value(args, "--nodes")
+        .unwrap_or("1")
+        .parse()
+        .map_err(|_| "--nodes inválido")?;
+    if stages == 0 {
+        return Err("--nodes debe ser al menos 1".into());
+    }
+    let tokens: u32 = value(args, "--tokens")
+        .unwrap_or("16")
+        .parse()
+        .map_err(|_| "--tokens inválido")?;
+    let requests: usize = value(args, "--requests")
+        .unwrap_or("30")
+        .parse()
+        .map_err(|_| "--requests inválido")?;
+    let levels: Vec<usize> = value(args, "--concurrency")
+        .unwrap_or("1,8,32")
+        .split(',')
+        .map(|raw| raw.trim().parse().map_err(|_| "--concurrency inválido"))
+        .collect::<Result<_, _>>()?;
+    let timeout_ms: u64 = value(args, "--timeout-ms")
+        .unwrap_or("120000")
+        .parse()
+        .map_err(|_| "--timeout-ms inválido")?;
+    let timeout = Duration::from_millis(timeout_ms);
+
+    // Un motor por etapa. Con `mock` se declara una latencia por token para que el pipeline
+    // tenga un coste comparable: sin ella, el motor en memoria responde en microsegundos y la
+    // comparación contra un motor real mediría la diferencia entre dormir y no dormir.
+    let mock_ms: f64 = value(args, "--mock-latency-ms")
+        .unwrap_or("2")
+        .parse()
+        .map_err(|_| "--mock-latency-ms inválido")?;
+    let backends: std::sync::Arc<Vec<Box<dyn InferenceBackend>>> = std::sync::Arc::new(
+        (0..stages)
+            .map(|_| {
+                if kind == BackendKind::Mock {
+                    Ok(Box::new(
+                        MockBackend::new("mock")
+                            .with_latency(Duration::from_secs_f64(mock_ms / 1000.0)),
+                    ) as Box<dyn InferenceBackend>)
+                } else {
+                    from_kind(kind, &url, timeout)
+                }
+            })
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|error| format!("no se pudo construir el motor: {error}"))?,
+    );
+
+    // Comprobación de salud previa: si el motor no responde, es mejor decirlo aquí que
+    // publicar una tabla de errores.
+    backends[0]
+        .health()
+        .await
+        .map_err(|error| format!("el motor {} no responde en {url}: {error}", kind.as_str()))?;
+
+    let mut results = Vec::new();
+    // Sal de la ejecución: entra en cada prompt para que dos pasadas del mismo benchmark no
+    // compartan prefijo. Sin ella, la caché de prompt del motor hace que la segunda rama de un
+    // A/B sea más rápida por construcción y el cociente cargado/reposo salga por debajo de 1.
+    let run_salt = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_nanos());
+    for concurrency in levels {
+        let workers = concurrency.max(1);
+        let base = requests / workers;
+        let extra = requests % workers;
+        let started = Instant::now();
+        let mut handles = Vec::with_capacity(workers);
+        for index in 0..workers {
+            let batch = base + usize::from(index < extra);
+            if batch == 0 {
+                continue;
+            }
+            let stages_ref = std::sync::Arc::clone(&backends);
+            handles.push(tokio::spawn(async move {
+                let mut local = Vec::with_capacity(batch);
+                let mut failures = 0_usize;
+                for index in 0..batch {
+                    let start = Instant::now();
+                    // Prompt distinto por petición. `llama-server` cachea el prefijo del prompt
+                    // (`kv_unified`), así que repetir la misma cadena hace que la segunda
+                    // medición de un A/B sea más rápida **independientemente de la carga**, y el
+                    // cociente cargado/reposo sale < 1 sin que signifique nada. Un contador
+                    // invalida la caché y deja las dos ramas en igualdad.
+                    let mut current =
+                        format!("Peticion {run_salt}-{index}. Escribe una lista de tres colores:");
+                    let mut ok = true;
+                    for stage in stages_ref.iter() {
+                        if let Ok(response) = stage
+                            .complete(CompletionRequest::greedy(current.clone(), tokens))
+                            .await
+                        {
+                            current = response.text;
+                        } else {
+                            ok = false;
+                            break;
+                        }
+                    }
+                    if ok {
+                        local.push(start.elapsed().as_secs_f64() * 1000.0);
+                    } else {
+                        failures += 1;
+                    }
+                }
+                (local, failures)
+            }));
+        }
+        let mut samples: Vec<f64> = Vec::with_capacity(requests);
+        let mut errors = 0_usize;
+        for handle in handles {
+            let (local, failures) = handle.await?;
+            samples.extend(local);
+            errors += failures;
+        }
+        let elapsed = started.elapsed().as_secs_f64();
+        samples.sort_by(f64::total_cmp);
+        let mean = if samples.is_empty() {
+            0.0
+        } else {
+            samples.iter().sum::<f64>() / samples.len() as f64
+        };
+        results.push(BenchResult {
+            nodes: stages,
+            concurrency,
+            requests,
+            data_plane: format!("engine:{}", kind.as_str()),
+            p50_ms: round3(percentile(&samples, 0.50)),
+            p95_ms: round3(percentile(&samples, 0.95)),
+            p99_ms: round3(percentile(&samples, 0.99)),
+            mean_ms: round3(mean),
+            throughput_rps: round3(if elapsed > 0.0 {
+                samples.len() as f64 / elapsed
+            } else {
+                0.0
+            }),
+            errors,
+        });
+    }
 
     if flag(args, "--json") {
         println!("{}", serde_json::to_string_pretty(&results)?);

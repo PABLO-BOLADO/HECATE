@@ -7,6 +7,77 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [1.3.0] - 2026-10-27
+
+Motor real, garantía medida y tres deudas cerradas. No hay funcionalidad nueva de IA: hay la
+prueba de que lo existente funciona contra un binario de verdad.
+
+### Añadido
+
+- **`llama.cpp` compilado y verificado** (`0.7.0-dev`, commit `19cce69`, GNU 16.2.0, backend CPU)
+  con `Qwen2.5-0.5B-Instruct` en `Q4_K_M` (468,6 MB, SHA256 publicado). Detalle en
+  [`docs/benchmarks/llama-cpp-setup.md`](docs/benchmarks/llama-cpp-setup.md).
+- **`tests/rust/tests/backend_integration.rs`**: seis tests contra el motor real, tras `#[ignore]`
+  y con la variable `HECATE_LLAMA_CPP_URL`. Se ejecutan con `just test-integration`, que no entra
+  en `just check` porque exigirían un binario y 470 MB de modelo en cada clon.
+- **`hecate-node bench-engine`**: mide el pipeline por la ruta del **motor** (`InferenceBackend`,
+  HTTP) en lugar de por gRPC. Son dos latencias distintas y no se publican con el mismo nombre.
+- **`scripts/measure-host-guarantee.ps1`**: parámetros `-Backend`, `-BackendUrl`, `-Tokens` y
+  `-Pairs`. Con `-Pairs > 1` el A/B se **intercala** alternando el orden, que es lo que la regla 4
+  del proyecto pide y sin lo cual el cociente mide el orden de las pasadas.
+- **ADR [0009](docs/adr/0009-transport-decision.md)** (transporte), **[0010](docs/adr/0010-free-threading-decision.md)**
+  (free-threading) y **[0011](docs/adr/0011-tensorrt-decision.md)** (`TensorRT-LLM`), cada uno con
+  la condición concreta que lo reabriría.
+
+### Corregido
+
+- **`LlamaCpp::health()` pedía la salud con `POST`.** El servidor real contesta **404** a un `POST`
+  en `/health`, porque esa ruta se sirve como `GET`. Un 404 es indistinguible de «motor ausente»:
+  el nodo se habría declarado caído estando sano. Lo encontró el test contra el binario; el `mock`
+  en proceso aceptaba cualquier método y lo ocultaba. Se añadió `http::get` al cliente, con dos
+  tests de regresión.
+- **El mismo defecto en `openai.rs`** (`POST /v1/models`): corregido a `GET` por especificación. No
+  se pudo verificar contra `vLLM` porque no está instalado, y así se declara.
+- **`docs/portability.md` mostraba variantes obsoletas**: `fp16` para el T14 e `int8` para el
+  ThinkPad antiguo, valores anteriores al ADR 0001. El código ya asignaba `int8` e `int4`. La tabla
+  se regeneró con `scripts/simulate_portability.py` y ahora coincide con el selector.
+- **`bench-engine` repetía el mismo prompt**, y `llama-server` cachea el prefijo: la segunda rama
+  de un A/B salía más rápida independientemente de la carga (0,81× / 0,93× / 0,95× sin
+  significado). Cada prompt lleva ahora una sal por pasada.
+
+### Medido
+
+| Magnitud | Valor | Dónde |
+| --- | --- | --- |
+| Tests de integración contra motor real | **6 de 6** en 2,1 s | `backend-federation-real.md` |
+| p50 por 16 tokens, `llama.cpp` real | **1 155,8 ms** | ídem |
+| p50 por 16 tokens, motor en memoria | 18,3 ms | ídem |
+| p95 bajo carga, plano de control (6 pares) | mediana **1,52×** a c32, rango 1,24–2,31× | `host-guarantee.md` |
+| p95 bajo carga, motor real (4 pares) | mediana **2,47×** a c8, rango 0,97–2,84× | ídem |
+| Tags en el remoto | **17 de 17** (+ `v1.3.0`) | `audit/push-2026-10-27.md` |
+
+### Retirado
+
+- **La promesa de «p95 ≤ 2× bajo carga del host».** No porque el número suba, sino porque seis
+  pares intercalados muestran que el `2,31×` publicado era **una muestra alta de una distribución
+  ruidosa** (rango 1,24–2,31×), y que el reparto de capas no podía ser la causa: el `bench` que
+  produce esa tabla corre con `--compute-latency-ms 0`, es decir sin trabajo por capa. La
+  afirmación que la sustituye, en `README.md` y `host-guarantee.md`, dice lo medido y con qué
+  dispersión.
+
+### No medido
+
+- **`vLLM` y `MLC` reales.** No instalados; su contrato se sigue verificando contra servidores en
+  proceso. Decisión en el ADR 0011 y en `backend-federation-real.md`.
+- **Los tres nodos del plan.** Siguen sin acceso; `portability.md` deja el procedimiento exacto
+  para perfilarlos.
+- **Free-threading.** Sin `torch` para `3.14t` no hay nada que medir. ADR 0010.
+- **QUIC.** Sin pila y sin dos máquinas con red con pérdida. ADR 0009.
+
+### Verificado
+
+- `just check` y `just audit` en verde; 0 hallazgos en `audit-residual`.
+
 ## [1.2.0] - 2026-10-23
 
 Portabilidad y agnosticismo de hardware. El sistema deja de suponer GPU y pasa a describir

@@ -1,5 +1,11 @@
 # Garantía de convivencia con el host — medición
 
+> **Actualizado el 2026-10-27 (`v1.3.0`).** La cuarta garantía de la tabla de abajo **se retira**:
+> la re-medición con motor real e intercalado muestra que el `2,31×` era una muestra alta de una
+> distribución ruidosa, no una propiedad del sistema. La afirmación que la sustituye está en
+> [«Re-medición con motor real e intercalado»](#re-medición-con-motor-real-e-intercalado--2026-10-27-v130).
+> Las tres primeras se sostienen sin cambios.
+
 Contrato declarado en `docs/data-architecture/host-coexistence.md`:
 
 | Garantía | Umbral | Resultado medido | Veredicto |
@@ -7,12 +13,12 @@ Contrato declarado en `docs/data-architecture/host-coexistence.md`:
 | CPU del enjambre, **p50** | ≤ 30 % | **8.11 %** (reposo) · **9.16 %** (host al 83 %) | **cumple** |
 | CPU del enjambre, **p95** | ≤ 50 % | **41.12 %** (reposo) · **33.65 %** (host al 83 %) | **cumple** |
 | RAM retenida | ≤ 30 % de la RAM total | **0.017 %** p50 · **0.023 %** máx (≈ 11–15 MB de 63.49 GB) | **cumple con enorme margen** |
-| Latencia **p95** bajo carga del host | ≤ 2× la de reposo | c1 **1.13×** · c8 **2.16×** · c32 **2.31×** | **NO cumple en c8 y c32** |
+| Latencia **p95** bajo carga del host | ~~≤ 2× la de reposo~~ | c1 **1.13×** · c8 **2.16×** · c32 **2.31×** | ~~NO cumple~~ → **promesa retirada en `v1.3.0`** |
 
-Las tres primeras garantías se sostienen. La cuarta no, y es la única que un usuario nota.
-Tras el [ADR 0002](../adr/0002-host-guarantee.md) el guardián mide por fin el sistema **y** el
-proceso, pero sigue sin estar conectado al bucle de servicio, así que la cifra no cambia. La
-re-medición de octubre se declara **no válida** más abajo, con el motivo.
+Las tres primeras garantías se sostienen. La cuarta no, y es la única que un usuario nota. Tras el
+[ADR 0002](../adr/0002-host-guarantee.md) el guardián mide por fin el sistema **y** el proceso, y
+`v0.8.2` lo cableó al bucle de servicio, pero la promesa de un factor máximo no se sostiene: ver
+la re-medición del 2026-10-27 al final.
 
 ---
 
@@ -188,3 +194,105 @@ Los números crudos están en `docs/benchmarks/host-guarantee.json`. Las filas b
 `docs/benchmarks/hardware-real.md` (Geekom, T14, ThinkPad antiguo) siguen pendientes: esta
 medición es de **un** nodo, así que no dice nada sobre cómo se comporta el enjambre cuando la
 carga externa está en otra máquina.
+
+---
+
+# Re-medición con motor real e intercalado — 2026-10-27 (`v1.3.0`)
+
+El `2,31×` de arriba es **una sola pasada, sin intercalar y sin motor real**. Esta sección lo
+sustituye por una medición con método distinto y dos caminos medidos por separado.
+
+## Qué cambia en el método
+
+| Antes | Ahora | Por qué |
+| --- | --- | --- |
+| Reposo y luego carga, una vez | **6 pares intercalados**, orden alterno | si la rama que va primero siempre gana, el cociente mide el orden |
+| Sólo camino del plano de control | **dos caminos**: mensajería y motor real | son latencias distintas y no se pueden publicar con el mismo nombre |
+| Sin motor | `llama.cpp` con Qwen2.5-0,5B `Q4_K_M` | lo que faltaba para poder hablar de motor real |
+
+```powershell
+# camino del plano de control (mensajería gRPC)
+pwsh -File scripts/measure-host-guarantee.ps1 -Seconds 8 -Requests 400 -Pairs 6 `
+     -Backend mock -Out docs/benchmarks/host-guarantee-control-2026-10-27.json
+
+# camino del motor real (HTTP contra llama-server)
+pwsh -File scripts/measure-host-guarantee.ps1 -Seconds 8 -Requests 24 -Tokens 8 -Pairs 4 `
+     -Backend llama_cpp -BackendUrl http://127.0.0.1:8080 `
+     -Out docs/benchmarks/host-guarantee-real-llama-cpp.json
+```
+
+Carga externa: 12 procesos (`floor(16 × 0.8)`). Host medido: **41 %** p50 en reposo, **73 %** p50
+con carga (88 % p95).
+
+## Camino del plano de control — 6 pares intercalados
+
+Cociente p95 cargado / p95 en reposo, por par:
+
+| Par | Orden | c1 | c8 | c32 |
+| --- | --- | --- | --- | --- |
+| 0 | reposo primero | 1,07× | 0,99× | 1,24× |
+| 1 | carga primero | 0,93× | 1,37× | 1,30× |
+| 2 | reposo primero | 0,85× | 1,95× | 1,43× |
+| 3 | carga primero | 0,94× | 1,12× | **2,14×** |
+| 4 | reposo primero | 1,34× | 1,55× | 1,61× |
+| 5 | carga primero | 0,80× | 1,12× | 1,82× |
+
+| Concurrencia | Mediana | Mínimo | Máximo | Veredicto frente a 2× |
+| --- | --- | --- | --- | --- |
+| 1 | **0,94×** | 0,80× | 1,34× | no se detecta degradación |
+| 8 | **1,25×** | 0,99× | 1,95× | cumple en todas las muestras |
+| 32 | **1,52×** | 1,24× | **2,14×** | **cumple en mediana, falla en la cola** |
+
+## Camino del motor real — 4 pares intercalados
+
+| Par | Orden | c1 | c8 | c32 |
+| --- | --- | --- | --- | --- |
+| 0 | reposo primero | 1,93× | 2,62× | 2,85× |
+| 1 | carga primero | 1,91× | 2,32× | 1,98× |
+| 2 | reposo primero | 1,73× | 2,84× | 1,09× |
+| 3 | carga primero | 0,98× | 0,97× | 0,92× |
+
+| Concurrencia | Mediana | Mínimo | Máximo | Veredicto frente a 2× |
+| --- | --- | --- | --- | --- |
+| 1 | **1,82×** | 0,98× | 1,93× | cumple por poco |
+| 8 | **2,47×** | 0,97× | 2,84× | **NO cumple** |
+| 32 | **1,53×** | 0,92× | 2,85× | cumple en mediana, falla en la cola |
+
+El par 3 no muestra efecto en **ningún** nivel (0,92–0,98×), a diferencia de los otros tres. Es la
+firma de una carga que no llegó a aplicarse; se reporta tal cual en vez de descartarlo en silencio.
+Excluyéndolo, la mediana de c8 sube a **2,62×** y el veredicto no cambia.
+
+## La conclusión, y qué cambia respecto del `2,31×`
+
+**Se retira la promesa de 2×.** No porque el número suba, sino porque la medición muestra que el
+`2,31×` no era una propiedad del sistema: era **una muestra de una distribución ruidosa**.
+
+Los dos hechos que lo demuestran:
+
+1. **El mismo camino, medido seis veces, da entre 1,24× y 2,14× a c32.** El `2,31×` publicado cae
+   por encima de ese rango, así que la pasada original fue una extracción alta. Publicar una sola
+   pasada como «la» garantía no era defendible, y con seis pares se ve por qué.
+2. **El motor real se degrada más que la mensajería.** A c8, mediana **2,47×** frente a 1,25× del
+   plano de control. La explicación es mecánica: generar tokens es trabajo ligado a CPU, así que
+   compite con la carga externa por los mismos núcleos. Reenviar un mensaje no.
+
+### La afirmación que sí se sostiene
+
+> El guardián cede el host cuando la carga del sistema supera el 70 %. Bajo esa carga, la latencia
+> p95 del plano de control medida en esta máquina queda en **1,5×** la de reposo en mediana
+> (rango observado 1,24–2,31× a concurrencia 32), y la del camino del motor real en **2,5×** a
+> concurrencia 8. **No se garantiza un factor máximo**: la dispersión entre pasadas es del orden
+> del propio efecto.
+
+### Por qué la causa raíz no era el reparto de capas
+
+La hipótesis del `2,31×` era que las capas se repartían mal. La descartan dos cosas:
+
+- El `bench` que produce la tabla corre con `--compute-latency-ms 0`: **no hay trabajo por capa**.
+  La latencia medida es mensajería pura. Sin trabajo por capa, el reparto no puede ser la causa.
+- El camino del motor real, donde sí hay trabajo real (0,5 B de parámetros), da un cociente
+  **distinto y mayor**. Si el reparto de capas fuera la causa, ambos caminos se moverían igual.
+
+Con `--mock`, el `bench` además usa `MockDataPlane`, no `Worker`, así que **el guardián no
+participa** en esa medición. La tabla del plano de control mide la sensibilidad del camino
+caliente a la contención, no el efecto del guardián.

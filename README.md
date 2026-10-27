@@ -11,8 +11,8 @@ hardware y las IAs locales cediendo su conocimiento sin ceder sus datos.**
 Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, contrato en
 **Protobuf**.
 
-**554 tests de Rust y 193 de Python en verde**, sin CI en la nube: la verificación es local
-(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **1.2.0**, licencia MIT.
+**563 tests de Rust y 193 de Python en verde**, sin CI en la nube: la verificación es local
+(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **1.3.0**, licencia MIT.
 
 ### Cifras medidas (un equipo, binario de release)
 
@@ -24,7 +24,8 @@ Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, co
 | Pipeline de 3 nodos, p50 | **0,39 / 0,89 / 2,68 ms** | concurrencia 1 / 8 / 32, 0 errores |
 | Rendimiento del pipeline | **2 228 / 7 852 / 11 183 rps** | concurrencia 1 / 8 / 32 |
 | Huella del plano de control | **CPU 8,1 % · RAM 0,02 %** | p50 sobre el equipo completo |
-| Garantía de latencia bajo carga | **2,31× — no se cumple** | objetivo 2×; ver `docs/benchmarks/host-guarantee.md` |
+| Motor real (`llama.cpp`, Qwen2.5-0,5B) | **1 155,8 ms** p50 por 16 tokens | CPU, 1 etapa, `bench-engine` |
+| p95 bajo carga del host | **1,52×** (control) · **2,47×** (motor, c8) | mediana de 6 y 4 pares intercalados; **sin garantía de factor máximo** |
 
 Equipo: Core Ultra 7 255H (16 hilos), 64 GB, RTX PRO 500 Laptop (6,4 GB), Windows 11. Cada
 cifra lleva método y procedencia en [`docs/benchmarks/`](docs/benchmarks/hardware-real.md);
@@ -542,7 +543,7 @@ just audit     # además: versión, andamiaje, llms.txt y verify.sh
 | 8 | `cargo fmt --all --check` | Formato de Rust. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **554 tests** de unidad, integración y *doctests*. |
+| 11 | `cargo test --workspace` | **563 tests** de unidad, integración y *doctests*. |
 | 12 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
 | 13 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
 | 14 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |

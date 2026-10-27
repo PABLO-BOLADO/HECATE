@@ -5,7 +5,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use serde::Deserialize;
 
-use super::http::{Endpoint, post_json};
+use super::http::{Endpoint, get, post_json};
 use super::{BackendError, BackendKind, CompletionRequest, CompletionResponse, InferenceBackend};
 
 /// Ruta de completions del dialecto OpenAI.
@@ -152,9 +152,14 @@ impl InferenceBackend for OpenAiCompatible {
     }
 
     async fn health(&self) -> Result<(), BackendError> {
+        // El listado de modelos del estándar OpenAI se sirve como **GET**. Con `POST` los
+        // servidores compatibles contestan 404 o 405, que el nodo interpretaría como «motor
+        // caído» estando sano. Es el mismo defecto que tenía `llama.cpp::health` y que el
+        // binario real puso de manifiesto; aquí se corrige por especificación, no por medición,
+        // porque `vLLM` y `MLC` no están instalados en esta máquina.
         let mut endpoint = self.endpoint.clone();
         endpoint.path = String::from("/v1/models");
-        let response = post_json(&endpoint, "{}", self.timeout).await?;
+        let response = get(&endpoint, self.timeout).await?;
         if response.is_success() {
             Ok(())
         } else {
@@ -253,5 +258,53 @@ mod tests {
             .await
             .unwrap_err();
         assert!(matches!(error, BackendError::Protocol(_)));
+    }
+
+    /// Servidor que registra el método recibido y sólo contesta bien a `GET`.
+    async fn serve_get_only(body: &'static str) -> (String, tokio::task::JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("addr");
+        let handle = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let mut buffer = vec![0_u8; 8192];
+            let read = socket.read(&mut buffer).await.expect("leer");
+            let received = String::from_utf8_lossy(&buffer[..read]).into_owned();
+            let (status, payload) = if received.starts_with("GET ") {
+                ("200 OK", body)
+            } else {
+                ("404 Not Found", "{\"error\":\"método no permitido\"}")
+            };
+            let response = format!(
+                "HTTP/1.1 {status}\r\nContent-Type: application/json\r\n\
+                 Content-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+                payload.len()
+            );
+            let _ = socket.write_all(response.as_bytes()).await;
+            let _ = socket.shutdown().await;
+            received
+        });
+        (address.to_string(), handle)
+    }
+
+    #[tokio::test]
+    async fn health_asks_for_the_model_list_with_get() {
+        // El estándar OpenAI sirve el listado de modelos como GET. Con POST, un `vLLM` real
+        // contestaría 404 o 405 y el nodo se declararía caído estando sano.
+        let (address, handle) = serve_get_only(r#"{"data":[{"id":"m"}]}"#).await;
+        let backend = OpenAiCompatible::new(
+            BackendKind::Vllm,
+            &format!("http://{address}"),
+            COMPLETIONS_PATH,
+            false,
+            "m",
+            Duration::from_secs(5),
+        )
+        .expect("endpoint");
+        backend.health().await.expect("el listado debe ser 2xx");
+        let received = handle.await.expect("el servidor termina");
+        assert!(
+            received.starts_with("GET /v1/models "),
+            "la petición debía ser GET /v1/models: {received}"
+        );
     }
 }

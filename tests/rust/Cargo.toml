@@ -22,6 +22,7 @@ mesh_profiler.workspace = true
 mesh_proto.workspace = true
 mesh_router.workspace = true
 mesh_scheduler.workspace = true
+mesh-worker-net.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 tonic.workspace = true

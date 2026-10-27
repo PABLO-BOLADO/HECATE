@@ -44,3 +44,6 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0006](0006-telomerase.md) | Una fusión de adaptadores se acepta o se rechaza con un informe por tarea | Aceptado |
 | [0007](0007-growth.md) | Crecer por profundidad exige residual, arranque en cero y no linealidad | Aceptado |
 | [0008](0008-transport.md) | La política de QUIC se implementa; QUIC no, porque la pila no está | Aceptado con bloqueo |
+| [0009](0009-transport-decision.md) | Se cierra la decisión de transporte: sin pila QUIC, con la condición de reapertura escrita | Aceptado |
+| [0010](0010-free-threading-decision.md) | No se instala intérprete free-threaded mientras no haya una tarea medida que lo justifique | Aceptado |
+| [0011](0011-tensorrt-decision.md) | `TensorRT-LLM` no entra: la condición es un nodo de ≥ 24 GB que no existe | Aceptado |

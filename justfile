@@ -147,6 +147,20 @@ bench requests="400":
     cargo build --release -p hecate_node
     cargo run --release -p hecate_node -- bench --mock --nodes 3 --requests {{requests}} --concurrency 1,8,32
 
+# Benchmark del pipeline contra un MOTOR REAL (HTTP), no contra el plano de datos.
+# Es otra ruta: `bench` va por gRPC, esto va por `InferenceBackend`. No se mezclan.
+# Requiere un motor escuchando; por defecto `llama-server` en 127.0.0.1:8080.
+bench-engine backend="llama_cpp" url="http://127.0.0.1:8080" tokens="16" requests="24":
+    cargo build --release -p hecate_node
+    cargo run --release -p hecate_node -- bench-engine --backend {{backend}} --backend-url {{url}} --nodes 1 --tokens {{tokens}} --requests {{requests}} --concurrency 1,8,32
+
+# Tests de integración contra un MOTOR REAL. No van en `check`: exigen un binario y un
+# modelo cargado, y `check` tiene que pasar en una máquina sin motor.
+#   llama-server -m models/qwen2.5-0.5b-instruct-q4_k_m.gguf --port 8080 --no-webui
+test-integration url="http://127.0.0.1:8080":
+    @echo "requiere un motor escuchando en {{url}} (ver docs/benchmarks/llama-cpp-setup.md)"
+    & "{{bash_bin}}" -c 'HECATE_LLAMA_CPP_URL={{url}} cargo test -p mesh-integration-tests --test backend_integration -- --ignored --nocapture'
+
 # --- mantenimiento ----------------------------------------------------------
 
 # Regenera los fixtures de paridad (cuantización y aceleración) y comprueba que quedaron al día.
@@ -179,3 +193,18 @@ doctor:
     git --version
     @echo "--- bash para los scripts .sh"
     & "{{bash_bin}}" --version
+
+# --- web (Cloudflare Pages) --------------------------------------------------
+
+# Puertas del sitio: typecheck, lang, csp, external, build y presupuestos.
+site-check:
+    npm --prefix tools/web run verify
+
+# Sirve site/ con el runtime de Pages, aplicando _headers y _redirects.
+site-preview:
+    npx --yes wrangler pages dev site
+
+# Publica site/ en el proyecto `hecateforge`. Exige `npx wrangler login` o
+# CLOUDFLARE_API_TOKEN en el entorno. Manual: docs/hosting-cloudflare.md.
+site-deploy: site-check
+    npx --yes wrangler pages deploy

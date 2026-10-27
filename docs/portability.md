@@ -6,8 +6,27 @@
 | --- | --- | --- | --- | --- |
 | Este equipo (desarrollo) | 16 hilos, 64 GB, RTX PRO 500 6,4 GB | **sí** | `ncm-chat-int4` | medida (`profile`) |
 | Geekom A9 | 128 GB, 2× RTX 3080 | **no** | `ncm-chat-fp16` | **declarada** |
-| ThinkPad T14 | 64 GB, NPU Intel | **no** | `ncm-chat-fp16` | **declarada** |
-| ThinkPad antiguo | 8 GB, sin acelerador | **no** | `ncm-chat-int8` | **declarada** |
+| ThinkPad T14 | 64 GB, NPU Intel | **no** | `ncm-chat-int8` | **declarada** |
+| ThinkPad antiguo | 8 GB, sin acelerador | **no** | `ncm-chat-int4` | **declarada** |
+
+Las variantes de esta tabla salen de `scripts/simulate_portability.py`, no de una lectura a ojo:
+
+```
+$ PYTHONPATH=python python scripts/simulate_portability.py
+nodo               tier   variante              huella GB  procedencia
+geekom-a9          high   ncm-chat-fp16              7.00     DECLARED
+thinkpad-t14       mid    ncm-chat-int8              3.50     DECLARED
+thinkpad-antiguo   low    ncm-chat-int4              2.19     DECLARED
+
+variantes distintas asignadas: 3 de 3
+OK: el selector distingue los tres perfiles
+```
+
+**Tres variantes distintas para tres perfiles distintos** es la comprobación que importa: si dos
+perfiles recibieran la misma, el selector no estaría distinguiendo nada. En `v1.3.0` se corrigió
+esta tabla, que seguía mostrando `fp16` para el T14 y `int8` para el ThinkPad antiguo: eran los
+valores **anteriores al ADR 0001**, cuando la falta de acelerador no se penalizaba y un portátil
+sin NPU competía con una torre. El código ya asignaba `int8` e `int4`; el documento no.
 
 **Sólo uno de los cuatro perfiles está medido.** Los otros tres se han construido con las
 especificaciones declaradas del plan (ficha técnica), no ejecutando `hecate-node profile` en
@@ -15,21 +34,46 @@ esas máquinas, porque **no hay acceso de red a ellas desde el equipo de desarro
 `~/.ssh/config`, ni hosts conocidos, ni ruta de red. Reproducir la tabla con datos inventados
 habría sido peor que no tenerla.
 
-Recomprobado el **2026-10-23** al corregir el hallazgo **R4** del audit: siguen sin ser
-accesibles, así que las tres filas siguen marcadas como declaradas. No es un olvido que se
-arrastre: es una limitación del entorno, y por eso está escrita aquí en vez de disimulada en
-una tabla que parecería medida.
+Recomprobado el **2026-10-27** en la fase `v1.3.0`: siguen sin ser accesibles. Las tres filas
+siguen marcadas como declaradas. No es un olvido que se arrastre: es una limitación del entorno,
+y por eso está escrita aquí en vez de disimulada en una tabla que parecería medida.
 
-El script `scripts/simulate_portability.py` genera esta tabla y marca cada fila con
-`DECLARED`. El día que los nodos sean accesibles basta con:
+## Cómo perfilar un nodo cuando haya acceso
+
+Los comandos exactos, para que la fila deje de ser `DECLARED`:
 
 ```bash
-# en cada nodo
-hecate-node profile --out hardware-<nodo>.json
+# 1. Compilar en el equipo de desarrollo para el sistema del nodo (o compilar allí).
+cargo build --release -p hecate_node
+
+# 2. Copiar el binario y el perfilador al nodo.
+scp target/release/hecate-node <nodo>:/tmp/
+
+# 3. En el nodo: perfilar. `--fast` omite disco y red, que es lo que se quiere para comparar.
+#    El binario de release es obligatorio: en debug el matmul da ~70× menos GFLOPS y el tier
+#    sale mal clasificado.
+/tmp/hecate-node profile --fast --out hardware-<nodo>.json
+
+# 4. Traerlo de vuelta y comprobar que es un perfil medido, no declarado.
+scp <nodo>:/tmp/hardware-<nodo>.json docs/benchmarks/hardware-<nodo>.json
+python -m json.tool docs/benchmarks/hardware-<nodo>.json | head -20
+
+# 5. Regenerar la tabla y ver qué variante recibe ahora.
+PYTHONPATH=python python scripts/simulate_portability.py
 ```
 
-y sustituir el perfil declarado por el medido. La herramienta es la misma, así que la
-diferencia entre «declarado» y «medido» quedará visible en el diff.
+El paso 5 es el que cierra el círculo: si al cambiar el perfil de declarado a medido la variante
+asignada **no** cambia, el perfil declarado era correcto. Si cambia, la ficha técnica mentía en
+algún campo, y el diff del JSON dice en cuál.
+
+### Qué mirar en el JSON
+
+| Campo | Si sale mal |
+| --- | --- |
+| `cpu_gflops` | por debajo de ~20 suele significar binario de debug, no un CPU lento |
+| `gpu_vram_gb` en un nodo sin GPU | el detector leyó el adaptador básico de Windows |
+| `disk_type` | `--fast` no lo mide: se queda en el valor declarado |
+| `profiled_unix_ms` | si falta, el perfil es declarado aunque tenga números |
 
 ## Qué se detecta solo y qué hay que declarar
 

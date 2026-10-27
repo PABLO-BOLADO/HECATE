@@ -19,6 +19,13 @@
 #   pwsh -File scripts/measure-host-guarantee.ps1
 #   pwsh -File scripts/measure-host-guarantee.ps1 -Seconds 30 -Out docs/benchmarks/host-guarantee.json
 #   pwsh -File scripts/measure-host-guarantee.ps1 -SkipLoad     # sólo la mitad en reposo
+#   pwsh -File scripts/measure-host-guarantee.ps1 -Backend llama_cpp -BackendUrl http://127.0.0.1:8080
+#
+# Con `-Backend mock` (por defecto) se mide el **camino del plano de control** por gRPC. Con un
+# motor real se mide el **camino del motor** por HTTP (`bench-engine`). Son dos latencias
+# distintas y no se mezclan: la primera dice cuánto le afecta al enjambre la carga del host; la
+# segunda, cuánto le afecta al motor. Publicar una como si fuera la otra sería el error que este
+# proyecto lleva evitando desde el principio.
 #
 # Es de Windows porque `Get-Process` es la vía sin dependencias para leer CPU y RSS. En Linux
 # el equivalente es `pidstat -p <pid> 1` o `/proc/<pid>/stat`; el método —deltas de tiempo de
@@ -31,6 +38,12 @@ param(
     [string]$Binary = "target/release/hecate-node.exe",
     [string]$Out = "",
     [int]$Requests = 400,
+    [int]$Concurrency = 0,
+    [ValidateSet("mock", "llama_cpp", "vllm", "mlc")]
+    [string]$Backend = "mock",
+    [string]$BackendUrl = "http://127.0.0.1:8080",
+    [int]$Tokens = 8,
+    [int]$Pairs = 1,
     [switch]$SkipLoad
 )
 
@@ -93,6 +106,22 @@ function Get-HostLoadPercent {
     }
 }
 
+# Argumentos del benchmark, según el camino que se quiera medir.
+function Get-BenchArguments {
+    param([string]$ConcurrencyLevels)
+    if ($Backend -eq "mock") {
+        return @(
+            "bench", "--mock", "--nodes", "3", "--requests", "$Requests",
+            "--concurrency", $ConcurrencyLevels
+        )
+    }
+    return @(
+        "bench-engine", "--backend", $Backend, "--backend-url", $BackendUrl,
+        "--nodes", "1", "--tokens", "$Tokens", "--requests", "$Requests",
+        "--concurrency", $ConcurrencyLevels
+    )
+}
+
 # Huella del proceso: se lanzan pasadas del benchmark de forma continua y se muestrean CPU y
 # RSS del proceso HECATE mientras atiende tráfico. Así la ventana cubre uso sostenido y no el
 # arranque.
@@ -121,10 +150,7 @@ function Measure-Footprint {
     try {
         while ((Get-Date) -lt $deadline) {
             if (-not $process -or $process.HasExited) {
-                $arguments = @(
-                    "bench", "--mock", "--nodes", "3", "--requests", "3000",
-                    "--concurrency", "1,8,32"
-                )
+                $arguments = Get-BenchArguments -ConcurrencyLevels "1,8,32"
                 $process = Start-Process -FilePath $Binary -ArgumentList $arguments -PassThru `
                     -RedirectStandardOutput $logFile -RedirectStandardError "$logFile.err" `
                     -WindowStyle Hidden
@@ -190,14 +216,11 @@ function Measure-Latency {
 
     $logFile = [System.IO.Path]::GetTempFileName()
     try {
-        $arguments = @(
-            "bench", "--mock", "--nodes", "3", "--requests", "$Requests",
-            "--concurrency", "1,8,32"
-        )
+        $arguments = Get-BenchArguments -ConcurrencyLevels "1,8,32"
         $process = Start-Process -FilePath $Binary -ArgumentList $arguments -PassThru `
             -RedirectStandardOutput $logFile -RedirectStandardError "$logFile.err" `
             -WindowStyle Hidden
-        $null = $process.WaitForExit(300000)
+        $null = $process.WaitForExit(1800000)
         $stdout = if (Test-Path $logFile) { Get-Content $logFile -Raw } else { "" }
     }
     finally {
@@ -235,6 +258,7 @@ Write-Host "  binario:  $Binary"
 Write-Host "  nucleos:  $cores"
 Write-Host "  RAM:      $totalRamGb GB"
 Write-Host "  ventana:  $Seconds s, muestreo cada $IntervalMs ms"
+Write-Host "  camino:   $(if ($Backend -eq 'mock') { 'plano de control (gRPC, bench --mock)' } else { "motor $Backend en $BackendUrl (bench-engine)" })"
 
 # ~80 % de los hilos ocupados por la carga externa.
 $loadWorkers = [math]::Max(1, [int][math]::Floor($cores * 0.8))
@@ -255,12 +279,38 @@ if (-not $SkipLoad) {
     $latencyLoad = Measure-Latency -Label "cargado" -ExternalLoadWorkers $loadWorkers
 }
 
+# A/B intercalado. Con `-Pairs` mayor que 1 se alterna el orden en cada par: si la rama que va
+# primero siempre sale mejor, el cociente mediría el orden y no la carga. La regla 4 del proyecto
+# pide intercalar, y con un motor real que cachea estado entre peticiones no es opcional.
+$interleaved = @()
+if (-not $SkipLoad -and $Pairs -gt 1) {
+    Write-Host "`n[extra] $Pairs pares intercalados (orden alterno)"
+    for ($pair = 0; $pair -lt $Pairs; $pair++) {
+        $restFirst = ($pair % 2 -eq 0)
+        if ($restFirst) {
+            $rest = Measure-Latency -Label "reposo" -ExternalLoadWorkers 0
+            $load = Measure-Latency -Label "cargado" -ExternalLoadWorkers $loadWorkers
+        }
+        else {
+            $load = Measure-Latency -Label "cargado" -ExternalLoadWorkers $loadWorkers
+            $rest = Measure-Latency -Label "reposo" -ExternalLoadWorkers 0
+        }
+        $row = [ordered]@{ pair = $pair; rest_first = $restFirst; rest = $rest; under_load = $load }
+        $interleaved += $row
+        Write-Host "  par $($pair + 1)/$Pairs listo (reposo primero: $restFirst)"
+    }
+}
+
 $result = [ordered]@{
     measured_at                = (Get-Date).ToString("o")
     binary                     = $Binary
+    backend                    = $Backend
+    backend_url                = if ($Backend -eq "mock") { $null } else { $BackendUrl }
+    tokens_per_request         = if ($Backend -eq "mock") { $null } else { $Tokens }
     requests_per_latency_level = $Requests
     footprint                  = [ordered]@{ rest = $footprintRest; under_load = $footprintLoad }
     latency                    = [ordered]@{ rest = $latencyRest; under_load = $latencyLoad }
+    interleaved_pairs          = $interleaved
 }
 
 $json = $result | ConvertTo-Json -Depth 8

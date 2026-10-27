@@ -121,6 +121,37 @@ pub async fn post_json(
         body.len(),
         body
     );
+    exchange(endpoint, &request, timeout).await
+}
+
+/// Envía un `GET` sin cuerpo y devuelve la respuesta.
+///
+/// # Por qué existe
+///
+/// Porque no todas las rutas de los motores aceptan `POST`. El `/health` de `llama.cpp` —y el de
+/// casi cualquier servidor— se sirve como `GET`: un `POST` recibe **404**, no un error de método,
+/// y ese 404 es indistinguible de «el motor no está». El `mock` en proceso aceptaba cualquier
+/// método, así que la salud del nodo se creía comprobada sin serlo hasta que se habló con un
+/// binario real.
+///
+/// # Errors
+/// Las mismas que [`post_json`].
+pub async fn get(endpoint: &Endpoint, timeout: Duration) -> Result<HttpResponse, BackendError> {
+    let request = format!(
+        "GET {} HTTP/1.1\r\nHost: {}\r\nAccept: application/json\r\n\
+         Connection: close\r\n\r\n",
+        endpoint.path,
+        endpoint.authority()
+    );
+    exchange(endpoint, &request, timeout).await
+}
+
+/// Escribe la petición ya serializada y lee la respuesta completa.
+async fn exchange(
+    endpoint: &Endpoint,
+    request: &str,
+    timeout: Duration,
+) -> Result<HttpResponse, BackendError> {
     let exchange = async {
         let mut stream = TcpStream::connect((endpoint.host.as_str(), endpoint.port))
             .await
@@ -306,5 +337,65 @@ mod tests {
             .expect("respuesta");
         assert!(!response.is_success());
         assert_eq!(response.status, 500);
+    }
+
+    /// Servidor que **sólo** acepta `GET` y contesta 404 a cualquier otro método.
+    ///
+    /// Es lo que hace el `/health` real de `llama.cpp`, y la razón de que [`get`] exista.
+    async fn get_only(
+        status_line: &'static str,
+        body: &'static str,
+    ) -> (Endpoint, tokio::task::JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("addr");
+        let handle = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let mut buffer = vec![0_u8; 4096];
+            let read = socket.read(&mut buffer).await.expect("leer petición");
+            let received = String::from_utf8_lossy(&buffer[..read]).into_owned();
+            let is_get = received.starts_with("GET ");
+            let (status, payload) = if is_get {
+                (status_line, body)
+            } else {
+                ("404 Not Found", "{\"error\":\"ruta no encontrada\"}")
+            };
+            let response = format!(
+                "HTTP/1.1 {status}\r\nContent-Type: application/json\r\n\
+                 Content-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+                payload.len()
+            );
+            let _ = socket.write_all(response.as_bytes()).await;
+            let _ = socket.shutdown().await;
+            received
+        });
+        let endpoint = Endpoint::parse(&format!("http://{address}/health")).expect("endpoint");
+        (endpoint, handle)
+    }
+
+    #[tokio::test]
+    async fn a_get_uses_the_get_method() {
+        // Regresión: `LlamaCpp::health` hacía POST y el servidor real contestaba 404, que es
+        // indistinguible de «motor ausente». El `mock` aceptaba cualquier método y lo ocultaba.
+        let (endpoint, handle) = get_only("200 OK", "{\"status\":\"ok\"}").await;
+        let response = get(&endpoint, Duration::from_secs(5))
+            .await
+            .expect("respuesta");
+        assert!(response.is_success(), "un GET a /health debe ser 2xx");
+        assert_eq!(response.body, "{\"status\":\"ok\"}");
+        let received = handle.await.expect("el servidor termina");
+        assert!(
+            received.starts_with("GET /health "),
+            "la petición debía empezar por GET: {received}"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_post_to_a_get_only_route_is_a_404() {
+        // El complemento del test anterior: si alguien vuelve a poner POST, esto lo dice.
+        let (endpoint, _handle) = get_only("200 OK", "{\"status\":\"ok\"}").await;
+        let response = post_json(&endpoint, "{}", Duration::from_secs(5))
+            .await
+            .expect("respuesta");
+        assert_eq!(response.status, 404);
     }
 }

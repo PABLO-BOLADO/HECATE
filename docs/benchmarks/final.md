@@ -1,4 +1,4 @@
-# Benchmarks consolidados · 1.2.0
+# Benchmarks consolidados · 1.3.0
 
 Tabla única de todo lo que el proyecto ha **medido**, con el documento donde está el detalle. El
 orden es el de las fases, no el de la importancia.
@@ -37,7 +37,12 @@ ocho fases evitando.
 | 7 | Contraste predictor ↔ simulador (6 perfiles) | error máximo **14,8 %**, medio 7,6 % | `portability-matrix.md` |
 | 7 | Memoria usable declarada por perfil | 48 / 16 / 16 / 4 / 8 / 256 GB | ídem |
 | 7 | Coste secuencial del banco de hilos | 47,72 ms (4 bloques) | `benchmarks/free-threading.md` |
-| Todo | Suite de verificación | **554 tests Rust + 193 Python** | `just check` |
+| 8 | Test de integración contra motor real | **6 de 6** en 2,1 s | `backend-federation-real.md` |
+| 8 | p50 por 16 tokens, `llama.cpp` Qwen2.5-0,5B `Q4_K_M` | **1 155,8 ms** | `backend-federation-real.md` |
+| 8 | Lo mismo con el motor en memoria (2 ms/token) | 18,3 ms | ídem |
+| 8 | p95 bajo carga, plano de control (6 pares) | mediana **1,52×** a c32, rango 1,24–2,31× | `benchmarks/host-guarantee.md` |
+| 8 | p95 bajo carga, motor real (4 pares) | mediana **2,47×** a c8, rango 0,97–2,84× | ídem |
+| Todo | Suite de verificación | **563 tests Rust + 193 Python** | `just check` |
 
 ## Predicho (no medido)
 
@@ -46,21 +51,22 @@ ocho fases evitando.
 | TPOT con Halda frente a uniforme | 1,00× / 6,97× / 9,77× | sale del modelo de coste, no de dos máquinas |
 | Ganancia de la decodificación especulativa | `tokens_per_pass` | depende del cociente entre pasada del borrador y del objetivo, no medido |
 | Coste por token de `vLLM` / `MLC` | declarado | motores no instalados |
+| `llama.cpp` como motor representativo del clúster | el medido corre en **un** equipo con **un** modelo de 0,5 B |
 | TPOT de los seis perfiles de la matriz | sale del modelo de coste: ningún perfil está medido |
 
 ## No medido
 
 | Pendiente | Motivo |
 | --- | --- |
-| Garantía de latencia ≤ 2× | sigue en **2,31×**; exige dos máquinas reales |
+| Garantía de latencia ≤ 2× | **promesa retirada en `v1.3.0`**: el `2,31×` era una muestra alta; con 6 pares la mediana es 1,52× y el máximo 2,14–2,31×, así que no se puede certificar un factor |
 | Perfiles de Geekom, T14 y ThinkPad antiguo | sin acceso de red |
 | Laboratorio Docker | sin Docker (recomprobado el 2026-10-23) |
 | OLMoE en dos contenedores | sin Docker y sin pesos |
 | p50/p95 de QUIC | sin pila QUIC en el proyecto |
-| Motores `vLLM`, `llama.cpp`, `MLC` reales | no instalados: se verifica el contrato HTTP |
-| `TensorRT-LLM` frente a `vLLM` | no instalado y sin acceso al Geekom |
+| Motores `vLLM` y `MLC` reales | no instalados: `llama.cpp` sí está y se midió; los otros dos sólo tienen el contrato verificado contra servidores en proceso |
+| `TensorRT-LLM` frente a `vLLM` | no instalado y sin acceso al Geekom; decisión en el [ADR 0011](../adr/0011-tensorrt-decision.md) |
 | Calidad de generación con KV cuantizada | sin modelo de lenguaje cargado |
-| Free-threading de Python | intérprete 3.14.6 **estándar con GIL** (`Py_GIL_DISABLED` no declarado, `sys._is_gil_enabled()` → `True`); requiere build `3.14t` |
+| Free-threading de Python | intérprete 3.14.6 **estándar con GIL** (`Py_GIL_DISABLED` no declarado, `sys._is_gil_enabled()` → `True`); requiere build `3.14t` y `torch` para ella. Decisión en el [ADR 0010](../adr/0010-free-threading-decision.md) |
 | Reparto de operadores dentro de un nodo | **resultado negativo**: con anchos de banda realistas la política uniforme siempre gana; el test lo documenta |
 
 ## Cómo se comprueba
