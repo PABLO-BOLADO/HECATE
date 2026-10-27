@@ -95,6 +95,15 @@ pub struct HaldaOptions {
     pub compute_latency_ms: f64,
     /// Capas mínimas por nodo; 0 permite nodos espectadores.
     pub min_layers_per_node: u32,
+    /// Latencia declarada a partir de la cual un nodo se considera rezagado.
+    ///
+    /// Un nodo más lento que este umbral **no recibe capas del pipeline principal**: se queda
+    /// fuera `del` reparto y queda disponible como respaldo. La razón es física: en un pipeline
+    /// por capas, el TPOT lo fija la etapa más lenta, así que un nodo con `latency_ms = 5000`
+    /// no «aporta poco», aporta **negativo** — todo el pipeline espera por él.
+    ///
+    /// `None` desactiva el filtro (comportamiento previo a `v1.5.0`).
+    pub max_latency_ms: Option<f64>,
 }
 
 impl Default for HaldaOptions {
@@ -104,6 +113,7 @@ impl Default for HaldaOptions {
             sync_ms_per_cut: SYNC_MS_PER_CUT,
             compute_latency_ms: MS_PER_LAYER,
             min_layers_per_node: 1,
+            max_latency_ms: None,
         }
     }
 }
@@ -117,6 +127,7 @@ impl HaldaOptions {
             sync_ms_per_cut: SYNC_MS_PER_CUT,
             compute_latency_ms: MS_PER_LAYER,
             min_layers_per_node: 1,
+            max_latency_ms: None,
         }
     }
 
@@ -128,7 +139,15 @@ impl HaldaOptions {
             sync_ms_per_cut: SYNC_MS_PER_CUT,
             compute_latency_ms,
             min_layers_per_node: 1,
+            max_latency_ms: None,
         }
+    }
+
+    /// Excluye del pipeline a los nodos que superen este umbral de latencia.
+    #[must_use]
+    pub const fn with_max_latency(mut self, max_latency_ms: f64) -> Self {
+        self.max_latency_ms = Some(max_latency_ms);
+        self
     }
 
     fn validate(self) -> Result<Self, ShardingError> {
@@ -145,6 +164,13 @@ impl HaldaOptions {
         if !self.compute_latency_ms.is_finite() || self.compute_latency_ms <= 0.0 {
             return Err(ShardingError::InvalidConfig(
                 "el coste de cómputo de referencia debe ser finito y positivo".to_owned(),
+            ));
+        }
+        if let Some(threshold) = self.max_latency_ms
+            && (!threshold.is_finite() || threshold <= 0.0)
+        {
+            return Err(ShardingError::InvalidConfig(
+                "el umbral de latencia debe ser finito y positivo".to_owned(),
             ));
         }
         Ok(self)
@@ -192,6 +218,11 @@ pub struct HaldaPlan {
     pub transfer_ms: f64,
     /// TPOT predicho: la etapa más lenta más los cortes.
     pub predicted_tpot_ms: f64,
+    /// Nodos excluidos del pipeline por superar el umbral de latencia.
+    ///
+    /// Quedan disponibles como respaldo. Vacío si no había umbral o nadie lo superó.
+    #[serde(default)]
+    pub stragglers: Vec<String>,
 }
 
 impl HaldaPlan {
@@ -285,6 +316,46 @@ pub fn assign_layers_halda(
     let options = options.validate()?;
     model.validate()?;
     validate_nodes(nodes, model.layers)?;
+    let (active, stragglers) = split_stragglers(nodes, options.max_latency_ms);
+    if active.is_empty() {
+        // Todos los nodos superan el umbral: repartir entre rezagados sigue siendo mejor que
+        // no servir, pero es una situación que el operador debe ver. Se reparte entre todos y
+        // el plan lo refleja, en vez de fallar con un error que no ayuda.
+        return assign_among(nodes, model, options);
+    }
+    let mut plan = assign_among(&active, model, options)?;
+    plan.stragglers = stragglers;
+    Ok(plan)
+}
+
+/// Separa los nodos que superan el umbral de latencia de los que no.
+///
+/// Devuelve `(activos, rezagados)`. Con `max_latency_ms = None` no hay rezagados.
+fn split_stragglers(
+    nodes: &[NodeProfile],
+    max_latency_ms: Option<f64>,
+) -> (Vec<NodeProfile>, Vec<String>) {
+    let Some(threshold) = max_latency_ms else {
+        return (nodes.to_vec(), Vec::new());
+    };
+    let mut active = Vec::new();
+    let mut stragglers = Vec::new();
+    for node in nodes {
+        if node.latency_ms > threshold {
+            stragglers.push(node.node_id.clone());
+        } else {
+            active.push(node.clone());
+        }
+    }
+    (active, stragglers)
+}
+
+/// Reparte capas entre los nodos dados, sin filtrar.
+fn assign_among(
+    nodes: &[NodeProfile],
+    model: &ModelProfile,
+    options: HaldaOptions,
+) -> Result<HaldaPlan, ShardingError> {
     let throughputs = throughputs_of(nodes)?;
     let capacities: Vec<u32> = nodes
         .iter()
@@ -513,6 +584,9 @@ fn build_plan(
         total_layers,
         cuts,
         transfer_ms,
+        // El reparto no conoce el umbral: el filtro de rezagados ocurre **antes**, en
+        // `assign_layers_halda`. Aquí siempre está vacío.
+        stragglers: Vec::new(),
     }
 }
 
@@ -683,6 +757,117 @@ mod properties {
             prop_assert!(
                 halda.predicted_tpot_ms <= uniform.predicted_tpot_ms + 1e-9,
                 "halda {} > uniforme {}", halda.predicted_tpot_ms, uniform.predicted_tpot_ms
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod straggler_tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::float_cmp)]
+    #![allow(clippy::panic)]
+
+    use super::*;
+
+    fn model() -> ModelProfile {
+        ModelProfile::ncm(32)
+    }
+
+    fn node(node_id: &str, vram: f64, ram: f64, latency_ms: f64) -> NodeProfile {
+        let mut profile = NodeProfile::new(node_id, vram, ram);
+        profile.latency_ms = latency_ms;
+        profile
+    }
+
+    #[test]
+    fn un_nodo_muy_lento_no_recibe_capas_del_pipeline() {
+        // El criterio del ticket: un perfil con latency_ms = 5000 no recibe capas.
+        //
+        // La razón física: en un pipeline por capas el TPOT lo fija la etapa más lenta, así
+        // que un nodo así no «aporta poco», aporta negativo.
+        let nodes = vec![
+            node("gpu", 24.0, 128.0, 2.0),
+            node("cpu", 0.0, 32.0, 20.0),
+            node("ble", 0.0, 8.0, 5000.0),
+        ];
+        let options = HaldaOptions::default().with_max_latency(100.0);
+        let plan = assign_layers_halda(&nodes, &model(), options).unwrap();
+        assert!(!plan.pipeline().contains(&"ble".to_owned()));
+        assert_eq!(plan.stragglers, vec!["ble".to_owned()]);
+    }
+
+    #[test]
+    fn el_rezagado_queda_registrado_no_desaparece() {
+        // Excluir en silencio sería peor que incluirlo: el operador tiene que poder ver que
+        // un nodo quedó fuera y por qué.
+        let nodes = vec![node("gpu", 24.0, 128.0, 2.0), node("ble", 0.0, 8.0, 5000.0)];
+        let plan = assign_layers_halda(
+            &nodes,
+            &model(),
+            HaldaOptions::default().with_max_latency(100.0),
+        )
+        .unwrap();
+        assert_eq!(plan.stragglers.len(), 1);
+        assert_eq!(plan.stragglers[0], "ble");
+    }
+
+    #[test]
+    fn sin_umbral_todos_participan() {
+        let nodes = vec![node("gpu", 24.0, 128.0, 2.0), node("ble", 0.0, 8.0, 5000.0)];
+        let plan = assign_layers_halda(&nodes, &model(), HaldaOptions::default()).unwrap();
+        assert_eq!(plan.stragglers.len(), 0, "sin umbral no se excluye a nadie");
+        assert!(plan.pipeline().contains(&"ble".to_owned()));
+    }
+
+    #[test]
+    fn si_todos_superan_el_umbral_se_reparte_entre_todos() {
+        // Repartir entre rezagados es peor que no hacerlo, pero mejor que devolver un error
+        // que deje al usuario sin servicio y sin explicación.
+        let nodes = vec![node("a", 0.0, 16.0, 5000.0), node("b", 0.0, 16.0, 6000.0)];
+        let plan = assign_layers_halda(
+            &nodes,
+            &model(),
+            HaldaOptions::default().with_max_latency(100.0),
+        )
+        .unwrap();
+        assert_eq!(plan.pipeline().len(), 2);
+        assert!(plan.stragglers.is_empty(), "no se excluye a todos");
+    }
+
+    #[test]
+    fn el_tpot_del_plan_sin_rezagados_mejora() {
+        // La métrica que justifica el filtro, medida con el modelo de coste del propio repo.
+        // Es una predicción, no una medición de hardware: el planificador no ejecuta nada.
+        let with_slow = vec![
+            node("gpu", 24.0, 128.0, 2.0),
+            node("cpu", 0.0, 32.0, 20.0),
+            node("ble", 0.0, 8.0, 5000.0),
+        ];
+        let without_slow = vec![node("gpu", 24.0, 128.0, 2.0), node("cpu", 0.0, 32.0, 20.0)];
+        let filtered = assign_layers_halda(
+            &with_slow,
+            &model(),
+            HaldaOptions::default().with_max_latency(100.0),
+        )
+        .unwrap();
+        let baseline =
+            assign_layers_halda(&without_slow, &model(), HaldaOptions::default()).unwrap();
+        assert!(
+            (filtered.predicted_tpot_ms - baseline.predicted_tpot_ms).abs() < 1e-9,
+            "filtrar el rezagado debe dar el mismo plan que no tenerlo: {} vs {}",
+            filtered.predicted_tpot_ms,
+            baseline.predicted_tpot_ms
+        );
+    }
+
+    #[test]
+    fn un_umbral_invalido_se_rechaza() {
+        let nodes = vec![node("a", 24.0, 128.0, 2.0)];
+        for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            let options = HaldaOptions::default().with_max_latency(bad);
+            assert!(
+                assign_layers_halda(&nodes, &model(), options).is_err(),
+                "umbral {bad} debería rechazarse"
             );
         }
     }

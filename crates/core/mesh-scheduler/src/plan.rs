@@ -236,6 +236,58 @@ pub struct PlanSummary {
     pub scores: BTreeMap<String, f64>,
 }
 
+/// Nivel de redundancia por capa que el validador considera mínimo aceptable.
+pub const DEFAULT_MIN_REPLICAS: usize = 2;
+
+/// Comprueba que cada capa tiene al menos `k` nodos capaces de servirla, en nodos distintos.
+///
+/// # Por qué es un validador y no un planificador
+///
+/// El reparto ya existe (`assign_layers`, `assign_layers_halda`) y cada uno decide su política
+/// de réplica. Duplicar esa decisión aquí crearía dos fuentes de verdad. Lo que faltaba era
+/// **poder rechazar un plan**: hoy un plan con una sola copia de cada capa es válido para el
+/// tipo `ShardingPlan`, y el fallo se descubre cuando cae el nodo.
+///
+/// Devuelve la primera capa sin redundancia suficiente, no todas: quien llama necesita saber
+/// qué arreglar, y una lista de 32 capas sin réplica no añade información.
+///
+/// # Errors
+///
+/// * [`ShardingError::InvalidConfig`] si `k` es 0 —pedir cero réplicas no es una petición, es
+///   un error de configuración— o si el plan declara capas sin propietario.
+/// * [`ShardingError::InsufficientCapacity`] si alguna capa tiene menos de `k` réplicas.
+pub fn ensure_redundancy(plan: &ShardingPlan, k: usize) -> Result<(), ShardingError> {
+    if k == 0 {
+        return Err(ShardingError::InvalidConfig(
+            "la redundancia mínima debe ser al menos 1".to_owned(),
+        ));
+    }
+    if plan.total_layers == 0 {
+        return Err(ShardingError::NoLayers);
+    }
+    for layer in 0..plan.total_layers {
+        let holders = plan
+            .redundancy_map
+            .get(&layer)
+            .map_or(&[][..], Vec::as_slice);
+        if holders.is_empty() {
+            return Err(ShardingError::InvalidConfig(format!(
+                "la capa {layer} no declara ningún nodo capaz de servirla"
+            )));
+        }
+        // Nodos **distintos**: una lista con el mismo nodo repetido no es redundancia.
+        let unique: std::collections::BTreeSet<&String> = holders.iter().collect();
+        if unique.len() < k {
+            return Err(ShardingError::InsufficientCapacity(format!(
+                "la capa {layer} tiene {} nodo(s) distinto(s) y se exigen {k}: {}",
+                unique.len(),
+                holders.join(", ")
+            )));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(
@@ -343,5 +395,98 @@ mod tests {
         let json = serde_json::to_string(&plan).expect("serializa");
         let restored: ShardingPlan = serde_json::from_str(&json).expect("deserializa");
         assert_eq!(plan, restored);
+    }
+}
+
+#[cfg(test)]
+mod redundancy_tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+    use super::*;
+
+    fn plan_with(holders: &[&[&str]], total: u32) -> ShardingPlan {
+        let mut redundancy_map = BTreeMap::new();
+        let mut primary_owner = BTreeMap::new();
+        for layer in 0..total {
+            let nodes = holders
+                .get(layer as usize)
+                .copied()
+                .unwrap_or(&["a"])
+                .iter()
+                .map(|node| (*node).to_owned())
+                .collect::<Vec<_>>();
+            primary_owner.insert(layer, nodes.first().cloned().unwrap_or_default());
+            redundancy_map.insert(layer, nodes);
+        }
+        ShardingPlan {
+            total_layers: total,
+            assignments: BTreeMap::new(),
+            primary_owner,
+            redundancy_map,
+            scores: BTreeMap::new(),
+            head_layers: None,
+            replica_holders: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn un_plan_con_una_sola_replica_se_rechaza() {
+        // El criterio del ticket: k = 2 por defecto, un plan con 1 réplica no pasa.
+        let plan = plan_with(&[&["a"], &["b"], &["a"]], 3);
+        let error = ensure_redundancy(&plan, DEFAULT_MIN_REPLICAS);
+        assert!(
+            matches!(error, Err(ShardingError::InsufficientCapacity(_))),
+            "{error:?}"
+        );
+        let message = error.unwrap_err().to_string();
+        assert!(message.contains("la capa 0"), "{message}");
+    }
+
+    #[test]
+    fn un_plan_con_dos_replicas_pasa() {
+        let plan = plan_with(&[&["a", "b"], &["b", "c"], &["a", "c"]], 3);
+        assert!(ensure_redundancy(&plan, DEFAULT_MIN_REPLICAS).is_ok());
+    }
+
+    #[test]
+    fn el_mismo_nodo_repetido_no_cuenta_como_redundancia() {
+        // Trampa clásica: `["a", "a"]` tiene dos entradas y una sola copia.
+        let plan = plan_with(&[&["a", "a"]], 1);
+        assert!(ensure_redundancy(&plan, DEFAULT_MIN_REPLICAS).is_err());
+    }
+
+    #[test]
+    fn una_capa_sin_nodos_se_rechaza_como_configuracion() {
+        let mut plan = plan_with(&[&["a", "b"]], 1);
+        plan.redundancy_map.insert(0, Vec::new());
+        let error = ensure_redundancy(&plan, DEFAULT_MIN_REPLICAS);
+        assert!(
+            matches!(error, Err(ShardingError::InvalidConfig(_))),
+            "{error:?}"
+        );
+    }
+
+    #[test]
+    fn k_cero_es_un_error_de_configuracion() {
+        let plan = plan_with(&[&["a", "b"]], 1);
+        assert!(matches!(
+            ensure_redundancy(&plan, 0),
+            Err(ShardingError::InvalidConfig(_))
+        ));
+    }
+
+    #[test]
+    fn un_plan_sin_capas_se_rechaza() {
+        let plan = plan_with(&[], 0);
+        assert!(matches!(
+            ensure_redundancy(&plan, DEFAULT_MIN_REPLICAS),
+            Err(ShardingError::NoLayers)
+        ));
+    }
+
+    #[test]
+    fn k_uno_acepta_cualquier_plan_con_propietario() {
+        let plan = plan_with(&[&["a"], &["b"]], 2);
+        assert!(ensure_redundancy(&plan, 1).is_ok());
     }
 }

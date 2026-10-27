@@ -59,7 +59,9 @@ pub use partition::{
     SYNC_MS_PER_CUT, SubLayerPartition, lyapunov_stability_check, plan_fine_grained,
     sustainable_rate,
 };
-pub use plan::{LayerRange, PlanSummary, ShardingPlan, merge_ranges};
+pub use plan::{
+    DEFAULT_MIN_REPLICAS, LayerRange, PlanSummary, ShardingPlan, ensure_redundancy, merge_ranges,
+};
 pub use profile::{ExtensionWeights, NodeProfile};
 pub use selector::{
     CriterionWeights, DEFAULT_TOKENS, MAX_HOST_LOAD_FOR_ELIGIBILITY, Objective, RejectReason,
