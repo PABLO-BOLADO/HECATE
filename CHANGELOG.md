@@ -7,6 +7,69 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [Sin publicar]
+
+Consolidación del plano de control y preparación para escala. **Ninguna de las piezas nuevas
+está conectada a la red todavía** (gossip y BLE/LoRa): se declaran, se prueban y se dice qué
+falta.
+
+### Añadido
+
+- **`mesh-router::expert_router`**: `NodeId`, `SkillTag`, `ExpertHandle`, `ExpertRegistry` y
+  `LocalFirstExpertRouter`. Filtra por modelo y por skill, prefiere el experto local si no tarda
+  más de `LOCAL_PREFERENCE_MS` (20 ms) que el remoto, y ordena de forma determinista.
+  **Contrato de skill:** no declarar skill significa «de propósito general»; declarar una
+  **restringe**.
+- **`mesh-orchestrator::mode_controller`**: `NodeMode` (`Standalone` / `Cluster` / `Degraded`),
+  `ModeController` y `ModeAdmission`, que implementa el trait `ForwardAdmission` del worker. La
+  política vive en el plano de control y el worker obedece, igual que con `ServiceGate`.
+- **`mesh-worker-net::ForwardAdmission`**: inversión de dependencia para que el worker consulte el
+  modo del nodo sin crear un ciclo (`mesh_orchestrator` ya depende de `mesh-worker-net`).
+- **`hecate-node ingress`**: servidor HTTP/1.1 sin dependencias nuevas (sin TLS, sin keep-alive,
+  `Content-Length` obligatorio, 64 KiB de cuerpo, 32 conexiones). `POST /v1/completions` y
+  `GET /health`. Reenvía al par cuando el router elige un experto remoto y corta el bucle con
+  `hops` (508 al superar `MAX_FORWARD_HOPS`).
+- **`ingress::classify_skill`**: heurística léxica que clasifica la consulta en `code`, `math` o
+  `creative`. **No es inferencia de skill**: compara subcadenas. Flag `--skill modelo=skill` para
+  declarar qué cubre cada modelo.
+- **`mesh-discovery::gossip`**: difusión epidémica con `select_peers` y `propagate`. Medido: 994
+  de 1 000 nodos y 13 362 envíos frente a 1 000 000 de un broadcast. **No tiene transporte**: no
+  habla por la red todavía.
+- **`mesh-scheduler::ensure_redundancy`**: valida que cada capa tenga `k` nodos distintos capaces
+  de servirla (`DEFAULT_MIN_REPLICAS = 2`). El reparto no cambia; lo que faltaba era poder
+  **rechazar** un plan sin réplica.
+- **`HaldaOptions::max_latency_ms`** (*anti-straggler*): un nodo que supera el umbral queda fuera
+  del pipeline y aparece en `HaldaPlan::stragglers`. Sin umbral, comportamiento idéntico al previo.
+- **`TransportBackend::Ble` y `TransportBackend::LoRa`**: declarados, con `reference_rtt_us`
+  (7 500 µs y 2 s). `open_strict` devuelve `Unsupported`; `select_backend` degrada a TCP con nota.
+  **No hay implementación de BLE ni de LoRa.**
+- **`dataplane/server.py`**: `build_parser()` y `settings_from_args()` extraídos del `main`, y el
+  perfil de hardware **por fin se propaga** a `PlaneSettings`. `--local-model` sin `--telomerase`
+  ahora falla al arrancar en vez de anunciar un perfil que el planificador ignoraría.
+- **`ncm_tokenizer::decode_levels` y `level_error_curve`**: jerarquía coarse-to-fine **real** del
+  tokenizador residual. Medido: error `0.08416 → 0.08134 → 0.08131`, no creciente.
+- **`scripts/test-swarm.ps1`**: 11 comprobaciones con dos procesos reales; verifica que el nodo
+  que recibe la petición no es el que la atiende.
+
+### Corregido
+
+- **`ingress` declaraba `backend.kind()` como skill.** `llama_cpp` es un motor, no una capacidad
+  de la consulta. Con esa etiqueta, cualquier consulta clasificada dejaba al experto local fuera
+  y todo se enrutaba al par.
+- **`--ingress-seed` inventaba el modelo del par** con el del nodo local, y el reenvío devolvía
+  404. Ahora la sintaxis es `id=url[,modelo]`: sin modelo, el par se registra pero no recibe
+  reenvíos.
+
+### Sin hacer, y por qué
+
+- **NCM en el transformer.** No se añadió `generate()` ni `generate_coarse_to_fine()`: partir el
+  modelo en dos mitades no es generar por niveles. La jerarquía real vive en el tokenizador y así
+  está documentada.
+- **Gossip conectado a la red.** Falta el ADR de transporte y el anti-entropy.
+- **BLE y LoRa implementados.** Falta la pila, el adaptador y una medición.
+- **`TransportEngine` cableado al worker.** El trait existe desde `v0.4.0`; el worker sigue usando
+  `PeerPool` sobre `TcpStream`. Es un refactor propio, no un ticket de una línea.
+
 ## [1.3.0] - 2026-10-27
 
 Motor real, garantía medida y tres deudas cerradas. No hay funcionalidad nueva de IA: hay la
