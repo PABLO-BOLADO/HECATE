@@ -353,6 +353,73 @@ class NcmTokenizer(nn.Module):
         return self.decode_codes(self.encode_frames(frames))
 
     @torch.no_grad()
+    def decode_levels(self, codes: Tensor, levels: int) -> Tensor:
+        """Reconstruye usando **sólo** los primeros ``levels`` niveles del residuo.
+
+        Es la jerarquía coarse-to-fine que este tokenizador **sí** tiene: cada etapa codifica
+        el residuo que deja la anterior, así que sumar una etapa más siempre afina el detalle.
+        ``levels=1`` da la aproximación más gruesa (un centroide por trama) y
+        ``levels=num_stages`` reproduce :meth:`decode_codes` exactamente.
+
+        Qué es y qué no es:
+
+        * **Es** refinamiento progresivo sobre una jerarquía de códigos, y por tanto se puede
+          medir: el error de reconstrucción debe bajar al subir ``levels``
+          (:meth:`level_error_curve`).
+        * **No es** la NCM del paper. Faltan las tres piezas que la definen: libros con
+          granularidad **distinta** por nivel (aquí todas las etapas comparten ``codebook_size``
+          y ``frame_dim``), *nested dropout* durante el entrenamiento y una cabeza que prediga
+          todos los códigos de un nivel en paralelo. Este tokenizador es cuantización residual
+          multietapa, que es una parte del mecanismo, no el mecanismo.
+
+        Args:
+            codes: Códigos ``[N, num_stages]`` devueltos por :meth:`encode_frames`.
+            levels: Niveles a sumar, en ``[0, num_stages]``. ``0`` devuelve ceros, que es el
+                punto de partida correcto para medir la ganancia del primer nivel.
+
+        Returns:
+            Tramas reconstruidas ``[N, frame_dim]``.
+
+        Raises:
+            TokenizerError: Si la forma de ``codes`` o el valor de ``levels`` no son válidos.
+        """
+        if codes.dim() != 2 or codes.shape[1] != self.config.num_stages:
+            raise TokenizerError(
+                f"se esperaban [N, {self.config.num_stages}] códigos, llegó {tuple(codes.shape)}"
+            )
+        if not 0 <= levels <= self.config.num_stages:
+            raise TokenizerError(
+                f"levels debe estar en [0, {self.config.num_stages}], vale {levels}"
+            )
+        frames = torch.zeros(
+            codes.shape[0], self.config.frame_dim, dtype=DTYPE, device=self.device_name
+        )
+        for position, stage in enumerate(self.typed_stages[:levels]):
+            frames += stage.decode(codes[:, position].to(self.device_name))
+        return frames
+
+    @torch.no_grad()
+    def level_error_curve(self, frames: Tensor) -> list[float]:
+        """Error de reconstrucción con 1, 2, ... ``num_stages`` niveles.
+
+        Devuelve una lista de ``num_stages`` valores: la curva de refinamiento. Es una
+        **medición**, no una predicción, y la propiedad que la hace útil comprobable es que
+        debe ser no creciente. Si sube, la jerarquía de residuos está mal construida.
+
+        Raises:
+            TokenizerError: Si no hay tramas que evaluar.
+        """
+        if frames.dim() != 2 or frames.shape[0] == 0:
+            raise TokenizerError("no hay tramas para evaluar")
+        codes = self.encode_frames(frames)
+        source = frames.to(self.device_name)
+        curve: list[float] = []
+        for levels in range(1, self.config.num_stages + 1):
+            rebuilt = self.decode_levels(codes, levels)
+            curve.append(float((source - rebuilt).pow(2).mean()))
+        return curve
+
+    @torch.no_grad()
     def reconstruction_error(self, frames: Tensor) -> float:
         """Error cuadrático medio por componente entre original y reconstrucción.
 

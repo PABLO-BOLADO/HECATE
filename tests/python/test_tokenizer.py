@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -199,3 +200,62 @@ def test_checkpoint_validation() -> None:
                 "state_dict": {"stages.0.codebook": torch.zeros(3, 3)},
             }
         )
+
+
+# ------------------------------------------- niveles coarse-to-fine (residuo multietapa)
+def test_decode_levels_reproduce_decode_codes_con_todos_los_niveles() -> None:
+    """``levels = num_stages`` debe ser idéntico a ``decode_codes``.
+
+    Si no lo fuera, la curva de error mediría otra cosa que la reconstrucción real.
+    """
+    tokenizer = NcmTokenizer(small_config())
+    frames = tokenizer.text_to_frames(TEXT)
+    codes = tokenizer.encode_frames(frames)
+    assert torch.equal(
+        tokenizer.decode_levels(codes, tokenizer.config.num_stages),
+        tokenizer.decode_codes(codes),
+    )
+
+
+def test_decode_levels_cero_devuelve_ceros() -> None:
+    """El nivel 0 es el punto de partida: sin códigos no hay reconstrucción."""
+    tokenizer = NcmTokenizer(small_config())
+    codes = tokenizer.encode_frames(tokenizer.text_to_frames(TEXT))
+    frames = tokenizer.decode_levels(codes, 0)
+    assert frames.shape == (codes.shape[0], tokenizer.config.frame_dim)
+    assert torch.count_nonzero(frames) == 0
+
+
+def test_el_error_baja_al_subir_de_nivel() -> None:
+    """La jerarquía es real sólo si afinar reduce el error de forma monótona.
+
+    Ésta es la propiedad medible del *coarse-to-fine* que este tokenizador tiene: cada etapa
+    codifica el residuo de la anterior, así que añadir una etapa no puede empeorar la
+    reconstrucción. Es una medición, no una afirmación.
+    """
+    tokenizer = NcmTokenizer(small_config())
+    # El libro se entrena para que los centroides no sean ruido uniforme.
+    tokenizer.train_codebooks(tokenizer.text_to_frames(TEXT * 8), epochs=30)
+
+    curve = tokenizer.level_error_curve(tokenizer.text_to_frames(TEXT))
+    assert len(curve) == tokenizer.config.num_stages
+    assert curve[0] > 0.0, "el primer nivel debe dejar error, si no el test no mide nada"
+    for coarser, finer in pairwise(curve):
+        assert finer <= coarser, f"la curva debe ser no creciente: {curve}"
+
+
+def test_decode_levels_valida_forma_y_rango() -> None:
+    tokenizer = NcmTokenizer(small_config())
+    codes = tokenizer.encode_frames(tokenizer.text_to_frames(TEXT))
+    with pytest.raises(TokenizerError):
+        tokenizer.decode_levels(codes, tokenizer.config.num_stages + 1)
+    with pytest.raises(TokenizerError):
+        tokenizer.decode_levels(codes, -1)
+    with pytest.raises(TokenizerError):
+        tokenizer.decode_levels(codes[:, :1], 1)
+
+
+def test_level_error_curve_exige_tramas() -> None:
+    tokenizer = NcmTokenizer(small_config())
+    with pytest.raises(TokenizerError):
+        tokenizer.level_error_curve(torch.zeros(0, tokenizer.config.frame_dim))
