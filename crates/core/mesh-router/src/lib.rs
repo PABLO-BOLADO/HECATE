@@ -34,6 +34,7 @@
 
 pub mod cost;
 pub mod error;
+pub mod expert_router;
 pub mod route;
 pub mod session_hash;
 pub mod state;
@@ -44,6 +45,10 @@ pub use cost::{
     RoutingRequest, node_cost, route_cost,
 };
 pub use error::{RoutingError, RoutingFailure};
+pub use expert_router::{
+    ExpertHandle, ExpertRegistry, ExpertRouter, ExpertSelection, LOCAL_PREFERENCE_MS,
+    LatencyEstimate, LocalFirstExpertRouter, NodeId, Query, SkillTag,
+};
 pub use route::{
     Chain, DEFAULT_FALLBACK_MODEL, FailoverOptions, RoutingTrace, best_chain, failover, score_route,
 };
