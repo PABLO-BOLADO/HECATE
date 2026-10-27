@@ -139,11 +139,7 @@ def merge_deltas(
                     f"{tuple(state[name].shape)} y el primero {tuple(states[0][name].shape)}"
                 )
 
-    resolved = (
-        [1.0 / len(states)] * len(states)
-        if weights is None
-        else [weight / sum(weights) for weight in weights]
-    )
+    resolved = _normalize_weights(weights, len(states))
     if any(not math.isfinite(weight) for weight in resolved):
         raise TelomeraseError("los pesos normalizados no son válidos")
 
@@ -161,6 +157,24 @@ def merge_deltas(
         assert delta is not None
         merged[a_name], merged[b_name] = _factor(delta, states[0][a_name])
     return merged
+
+
+def _normalize_weights(weights: Sequence[float] | None, count: int) -> list[float]:
+    """Normaliza los pesos de la fusión, o reparte uniforme si no se pasan.
+
+    La suma se comprueba **antes** de dividir. Antes de esta corrección, `weights=[0.0]`
+    lanzaba `ZeroDivisionError` y el guardián de finitud que venía después nunca llegaba a
+    ejecutarse: la comprobación existía pero no protegía nada.
+
+    Raises:
+        TelomeraseError: Si los pesos suman cero, un valor no finito o un número negativo.
+    """
+    if weights is None:
+        return [1.0 / count] * count
+    total = sum(weights)
+    if not math.isfinite(total) or total <= 0.0:
+        raise TelomeraseError("los pesos de la fusión deben sumar un valor positivo")
+    return [weight / total for weight in weights]
 
 
 def _factor(delta: Tensor, reference_a: Tensor) -> tuple[Tensor, Tensor]:

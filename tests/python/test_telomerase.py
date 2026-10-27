@@ -25,6 +25,7 @@ from hecate.telomerase import (
     payload_to_bytes,
     validate_payload,
 )
+from hecate.telomerase.merge import TaskScore, merge_deltas
 
 # --------------------------------------------------------------------------- ayuda
 
@@ -385,3 +386,58 @@ def test_growth_by_fusion_improves_a_second_node():
     node_b.apply_to_swarm(merged)
 
     assert node_b.evaluate(task) < baseline
+
+
+# ------------------------------------------------ validaciones de fusión (cobertura)
+#
+# `merge_deltas` rechaza estados incompatibles. Sin estas comprobaciones, fusionar dos
+# adaptadores que no encajan produce un tensor de forma incorrecta que revienta más tarde, en
+# el `apply`, con un mensaje que no dice nada del origen.
+
+
+def _state(prefix: str = "block.0", rank: int = 2, dim: int = 4) -> dict[str, torch.Tensor]:
+    return {
+        f"{prefix}.lora_a": torch.ones(rank, dim, dtype=DTYPE),
+        f"{prefix}.lora_b": torch.ones(dim, rank, dtype=DTYPE),
+    }
+
+
+def test_merge_rechaza_lista_vacia() -> None:
+    with pytest.raises(TelomeraseError, match="adaptadores"):
+        merge_deltas([])
+
+
+def test_merge_rechaza_pesos_que_no_cuadran() -> None:
+    with pytest.raises(TelomeraseError, match="pesos"):
+        merge_deltas([_state()], weights=[0.5, 0.5])
+
+
+def test_merge_rechaza_pesos_negativos() -> None:
+    with pytest.raises(TelomeraseError, match="negativos"):
+        merge_deltas([_state()], weights=[-1.0])
+
+
+def test_merge_rechaza_tensores_con_nombres_distintos() -> None:
+    with pytest.raises(TelomeraseError, match="tensores distintos"):
+        merge_deltas([_state("block.0"), _state("block.1")])
+
+
+def test_merge_rechaza_formas_distintas() -> None:
+    with pytest.raises(TelomeraseError, match="forma"):
+        merge_deltas([_state(rank=2), _state(rank=3)])
+
+
+def test_merge_rechaza_una_capa_sin_par_a_b() -> None:
+    with pytest.raises(TelomeraseError, match="no tiene A y B"):
+        merge_deltas([{"block.0.lora_a": torch.ones(2, 4, dtype=DTYPE)}])
+
+
+def test_merge_acepta_pesos_nulos_sin_dividir_por_cero() -> None:
+    """Pesos que suman 0 dan NaN normalizado: se rechaza en vez de propagar NaN."""
+    with pytest.raises(TelomeraseError):
+        merge_deltas([_state()], weights=[0.0])
+
+
+def test_task_score_con_base_no_positiva_no_divide() -> None:
+    assert TaskScore(task="t", before=0.0, after=1.0).improvement == 0.0
+    assert TaskScore(task="t", before=1.0, after=2.0).degraded is True
