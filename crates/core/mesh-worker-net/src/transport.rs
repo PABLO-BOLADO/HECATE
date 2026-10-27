@@ -66,6 +66,16 @@ pub enum TransportBackend {
     RoceV2,
     /// TCP con framing de longitud sobre Tokio. Portable, siempre disponible.
     Tcp,
+    /// Bluetooth Low Energy (GATT). **No implementado**: sólo declarado.
+    ///
+    /// Existe como variante para que la política de selección pueda nombrarlo y para que un
+    /// despliegue pueda declarar que lo prefiere sin que el código finja hablarlo.
+    Ble,
+    /// LoRa / LoRaWAN. **No implementado**: sólo declarado.
+    ///
+    /// Un enlace LoRa tiene un *duty cycle* regulado del 1 % y MTU de decenas de bytes: no
+    /// sirve para reenviar activaciones, sí para llevar latidos y membresía.
+    LoRa,
 }
 
 impl TransportBackend {
@@ -75,6 +85,8 @@ impl TransportBackend {
         match self {
             Self::RoceV2 => "rocev2",
             Self::Tcp => "tcp",
+            Self::Ble => "ble",
+            Self::LoRa => "lora",
         }
     }
 
@@ -88,6 +100,12 @@ impl TransportBackend {
         match self {
             Self::RoceV2 => 8,
             Self::Tcp => 250,
+            // BLE: intervalo de conexión típico 7,5–30 ms; se usa el mínimo como referencia.
+            Self::Ble => 7_500,
+            // LoRaWAN clase A: la ventana de recepción tras transmitir domina el RTT. Las
+            // cifras publicadas van de segundos a decenas de segundos; se declara 2 s como
+            // orden de magnitud, y se marca como no medido aquí.
+            Self::LoRa => 2_000_000,
         }
     }
 
@@ -411,6 +429,13 @@ pub fn probe_rdma() -> RdmaProbe {
 pub fn select_backend(preferred: TransportBackend) -> (TransportBackend, Option<String>) {
     match preferred {
         TransportBackend::Tcp => (TransportBackend::Tcp, None),
+        TransportBackend::Ble | TransportBackend::LoRa => (
+            TransportBackend::Tcp,
+            Some(format!(
+                "{} no está implementado en este binario: se usa TCP",
+                preferred.as_str()
+            )),
+        ),
         TransportBackend::RoceV2 => {
             let probe = probe_rdma();
             if probe.available {
@@ -457,6 +482,13 @@ pub async fn open_strict(
                 reason: probe.reason,
             })
         }
+        TransportBackend::Ble | TransportBackend::LoRa => Err(TransportError::Unsupported {
+            backend,
+            reason: format!(
+                "el motor {} no está implementado: falta el ADR de la pila y el adaptador",
+                backend.as_str()
+            ),
+        }),
     }
 }
 
@@ -706,5 +738,71 @@ mod tests {
         assert_eq!(server.recv().await.expect("recv"), b"desde otra tarea");
         assert_eq!(shared.stats().frames_sent, 1);
         assert_eq!(shared.expected_rtt(), Duration::from_micros(250));
+    }
+}
+
+#[cfg(test)]
+mod heterogeneous_transport_tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+    use super::*;
+
+    #[test]
+    fn los_backends_no_implementados_se_declaran() {
+        // No se finge hablar BLE ni LoRa: se declaran, se nombran y se rechazan con motivo.
+        for backend in [TransportBackend::Ble, TransportBackend::LoRa] {
+            let (chosen, note) = select_backend(backend);
+            assert_eq!(chosen, TransportBackend::Tcp, "debe degradar a TCP");
+            let note = note.expect("la degradación debe explicarse");
+            assert!(note.contains(backend.as_str()), "{note}");
+            assert!(note.contains("no está implementado"), "{note}");
+        }
+    }
+
+    #[test]
+    fn tcp_no_se_degrada() {
+        let (chosen, note) = select_backend(TransportBackend::Tcp);
+        assert_eq!(chosen, TransportBackend::Tcp);
+        assert!(note.is_none());
+    }
+
+    #[tokio::test]
+    async fn abrir_ble_o_lora_falla_con_unsupported() {
+        // `open_strict` es la puerta que exige el backend exacto: devuelve error explícito en
+        // vez de abrir TCP y que el llamante crea que habla LoRa.
+        for backend in [TransportBackend::Ble, TransportBackend::LoRa] {
+            let result = open_strict(backend, "127.0.0.1:1").await;
+            assert!(
+                matches!(result, Err(TransportError::Unsupported { .. })),
+                "{backend:?} debería devolver Unsupported"
+            );
+        }
+    }
+
+    #[test]
+    fn los_nombres_son_estables() {
+        assert_eq!(TransportBackend::Ble.as_str(), "ble");
+        assert_eq!(TransportBackend::LoRa.as_str(), "lora");
+        assert_eq!(TransportBackend::Ble.to_string(), "ble");
+    }
+
+    #[test]
+    fn el_rtt_de_referencia_ordena_los_backends() {
+        // Orden físico: RoCEv2 < TCP < BLE < LoRa. Si alguien cambia una cifra, esto lo dice.
+        let roce = TransportBackend::RoceV2.reference_rtt_us();
+        let tcp = TransportBackend::Tcp.reference_rtt_us();
+        let ble = TransportBackend::Ble.reference_rtt_us();
+        let lora = TransportBackend::LoRa.reference_rtt_us();
+        assert!(roce < tcp, "{roce} < {tcp}");
+        assert!(tcp < ble, "{tcp} < {ble}");
+        assert!(ble < lora, "{ble} < {lora}");
+    }
+
+    #[test]
+    fn lora_es_peor_que_tcp_por_cuatro_ordenes() {
+        // Honestidad sobre el medio: LoRa sirve para latidos y membresía, no para reenviar
+        // activaciones. El número lo deja claro sin necesidad de prosa.
+        let speedup = TransportBackend::LoRa.speedup_over_tcp();
+        assert!(speedup < 0.001, "LoRa es {speedup}x TCP");
     }
 }
