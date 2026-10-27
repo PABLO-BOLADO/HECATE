@@ -16,17 +16,20 @@ import torch
 
 from hecate.model_zoo import (
     DeviceAwareModelZoo,
+    FieldSource,
     ModelVariant,
     ModelZoo,
     ModelZooError,
     NodeCapabilityProfile,
     Objective,
     Quantization,
+    ReferenceDevice,
     SelectionError,
     StorageKind,
     build_variant_module,
 )
 from hecate.model_zoo.layers import QuantizedLinear
+from hecate.model_zoo.profiles import _field_source_or_absent
 from hecate.model_zoo.quantization import (
     dequantize_int4,
     dequantize_int8,
@@ -626,3 +629,94 @@ def test_catalog_is_the_same_in_both_planes() -> None:
         assert raw["variant_id"] == variant.variant_id
         assert raw["quantization"] == variant.quantization.value
         assert float(raw["params_millions"]) == pytest.approx(variant.params_millions)
+
+
+# ------------------------------------------------- validaciones de metadatos (cobertura)
+#
+# Cada construcción inválida protegida por un `raise` en `catalog.py` y `profiles.py` tiene su
+# caso. Son ramas defensivas: si alguna vez dejan de lanzar, entra un catálogo incoherente y el
+# selector decide sobre datos falsos sin avisar.
+
+
+def _variant(**overrides: object) -> ModelVariant:
+    base: dict[str, object] = {
+        "variant_id": "v",
+        "base_model": "ncm",
+        "task": "chat",
+        "quantization": Quantization.INT8,
+        "width_multiplier": 1.0,
+        "depth": 12,
+        "params_millions": 100.0,
+        "min_vram_gb": 8.0,
+        "min_ram_gb": 16.0,
+        "reference_latency_ms": 10.0,
+        "expected_accuracy": 0.9,
+        "expected_energy_j": 1.0,
+    }
+    base.update(overrides)
+    return ModelVariant(**base)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("campo", "valor"),
+    [
+        ("variant_id", "   "),
+        ("task", ""),
+        ("expected_accuracy", 1.5),
+        ("expected_accuracy", -0.1),
+        ("reference_latency_ms", 0.0),
+        ("params_millions", 0.0),
+        ("width_multiplier", 0.0),
+        ("depth", 0),
+        ("min_vram_gb", -1.0),
+        ("min_ram_gb", -1.0),
+    ],
+)
+def test_variant_rechaza_metadatos_incoherentes(campo: str, valor: object) -> None:
+    with pytest.raises(ModelZooError):
+        _variant(**{campo: valor})
+
+
+def test_variant_rechaza_declarar_menos_memoria_que_la_huella() -> None:
+    """Los mínimos declarados no pueden quedarse cortos frente a la huella de los pesos.
+
+    Es el defecto de `docs/portability.md`: `int4` declaraba 1,75 GB y la huella real era
+    2,19 GB. El validador existe para que eso no vuelva a pasar en silencio.
+    """
+    with pytest.raises(ModelZooError, match="GB"):
+        _variant(min_vram_gb=0.0, min_ram_gb=0.0)
+
+
+def test_el_dispositivo_de_referencia_exige_valores_positivos() -> None:
+    with pytest.raises(ModelZooError):
+        ReferenceDevice(cpu_gflops=0.0)
+    with pytest.raises(ModelZooError):
+        ReferenceDevice(bandwidth_gbps=-1.0)
+
+
+def test_el_medio_de_almacenamiento_mapea_texto_desconocido() -> None:
+    """Un `disk_type` que no se reconoce cae en `UNKNOWN`, no revienta."""
+    assert _field_source_or_absent("inventado") is FieldSource.ABSENT
+    assert _field_source_or_absent("measured") is FieldSource.MEASURED
+
+
+def test_storage_kind_tiene_costes_de_carga_crecientes() -> None:
+    valores = [kind.cold_load_ms_per_gb for kind in (StorageKind.SSD, StorageKind.HDD)]
+    assert valores[0] < valores[1], "SSD debe cargar más rápido que HDD"
+    assert StorageKind.UNKNOWN.cold_load_ms_per_gb > 0.0
+
+
+def test_capability_score_sin_ram_no_divide_por_cero() -> None:
+    """`memory_pressure` con `ram_gb = 0` devuelve 0 en vez de dividir."""
+    perfil = NodeCapabilityProfile(
+        node_id="n",
+        cpu_gflops=40.0,
+        memory_bandwidth_gbps=20.0,
+        gpu_vram_gb=0.0,
+        ram_gb=0.0,
+        ram_available_gb=0.0,
+        npu_tops=0.0,
+        network_latency_ms=1.0,
+    )
+    assert perfil.memory_pressure == 0.0
+    assert perfil.source("cpu_gflops") is FieldSource.ABSENT

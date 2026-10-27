@@ -6,6 +6,7 @@ import sys
 
 import pytest
 
+from hecate.runtime import threading as modulo
 from hecate.runtime.threading import (
     GIL_REASON,
     benchmark_workers,
@@ -71,3 +72,42 @@ def test_scaling_rejects_a_fraction_outside_the_unit_interval() -> None:
         scaling_law(4, serial_fraction=1.5)
     with pytest.raises(ValueError):
         scaling_law(0, serial_fraction=0.5)
+
+
+def test_la_ruta_paralela_se_ejercita_aunque_el_interprete_tenga_gil(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """La rama de hilos se prueba forzando ``can_run_parallel_python``.
+
+    Sin esto, las líneas que crean y unen los hilos **nunca** se ejecutarían en esta máquina:
+    requieren un intérprete sin GIL y el ADR 0010 documenta que no hay build `3.14t` con
+    `torch`. No se marca `pragma: no cover`: se ejecuta de verdad, sólo que bajo el GIL, y lo
+    que se comprueba es que el informe sale con ``measured=True`` y números finitos.
+
+    El speed-up bajo GIL será próximo a 1 o incluso menor; **no se asevera que sea > 1**, porque
+    afirmarlo sería mentir sobre el intérprete.
+    """
+    real = modulo.detect()
+
+    class SinGil:
+        """Informe que declara paralelismo, con el resto de campos reales."""
+
+        can_run_parallel_python = True
+        detail = "forzado por el test"
+        free_threaded_build = True
+        gil_enabled = False
+        version = real.version
+
+    monkeypatch.setattr(modulo, "detect", SinGil)
+
+    report = benchmark_workers(workers=2, iterations=2_000)
+    assert report.measured is True
+    assert report.threaded_ms == report.threaded_ms  # no es NaN
+    assert report.sequential_ms > 0.0
+    assert report.speedup == pytest.approx(report.sequential_ms / report.threaded_ms)
+    assert report.workers == 2
+
+
+def test_workers_cero_se_rechaza_antes_de_medir() -> None:
+    with pytest.raises(ValueError, match="workers"):
+        benchmark_workers(workers=0, iterations=10)

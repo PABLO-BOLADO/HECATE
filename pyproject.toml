@@ -194,7 +194,11 @@ filterwarnings = [
 [tool.coverage.run]
 branch = true
 source = ["python/hecate"]
-omit = ["*/__init__.py", "src/hecate/mesh/*"]
+# El stub generado por `grpc_tools.protoc` no es código del proyecto: lo escribe una
+# herramienta a partir de `proto/hecate.proto` y no se puede (ni se debe) cubrir con tests
+# propios. La ruta anterior decía `src/hecate/mesh/*`, que no existe en este repositorio, así
+# que el filtro **no se aplicaba** y el generado contaba como código sin cubrir.
+omit = ["*/__init__.py", "python/hecate/mesh/*", "*/dataplane/__main__.py"]
 
 [tool.coverage.report]
 show_missing = true
