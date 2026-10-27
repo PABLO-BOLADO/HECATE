@@ -1,4 +1,4 @@
-# Benchmarks consolidados · 1.1.0
+# Benchmarks consolidados · 1.2.0
 
 Tabla única de todo lo que el proyecto ha **medido**, con el documento donde está el detalle. El
 orden es el de las fases, no el de la importancia.
@@ -34,7 +34,10 @@ ocho fases evitando.
 | 5 | Composición frente al mejor especialista | 1,054 frente a 1,110 | ídem |
 | 6 | Compresión de KV (Python, bits por bloque) | **3,556×** y **4,741×** | `benchmarks/transport.md` |
 | 6 | Error relativo de esa compresión | 0,0011 y 0,0021 | ídem |
-| Todo | Suite de verificación | **518 tests Rust + 185 Python** | `just check` |
+| 7 | Contraste predictor ↔ simulador (6 perfiles) | error máximo **14,8 %**, medio 7,6 % | `portability-matrix.md` |
+| 7 | Memoria usable declarada por perfil | 48 / 16 / 16 / 4 / 8 / 256 GB | ídem |
+| 7 | Coste secuencial del banco de hilos | 47,72 ms (4 bloques) | `benchmarks/free-threading.md` |
+| Todo | Suite de verificación | **554 tests Rust + 193 Python** | `just check` |
 
 ## Predicho (no medido)
 
@@ -43,6 +46,7 @@ ocho fases evitando.
 | TPOT con Halda frente a uniforme | 1,00× / 6,97× / 9,77× | sale del modelo de coste, no de dos máquinas |
 | Ganancia de la decodificación especulativa | `tokens_per_pass` | depende del cociente entre pasada del borrador y del objetivo, no medido |
 | Coste por token de `vLLM` / `MLC` | declarado | motores no instalados |
+| TPOT de los seis perfiles de la matriz | sale del modelo de coste: ningún perfil está medido |
 
 ## No medido
 
@@ -56,7 +60,8 @@ ocho fases evitando.
 | Motores `vLLM`, `llama.cpp`, `MLC` reales | no instalados: se verifica el contrato HTTP |
 | `TensorRT-LLM` frente a `vLLM` | no instalado y sin acceso al Geekom |
 | Calidad de generación con KV cuantizada | sin modelo de lenguaje cargado |
-| Free-threading de Python | intérprete 3.14 estándar, no `3.14t` |
+| Free-threading de Python | intérprete 3.14.6 **estándar con GIL** (`Py_GIL_DISABLED` no declarado, `sys._is_gil_enabled()` → `True`); requiere build `3.14t` |
+| Reparto de operadores dentro de un nodo | **resultado negativo**: con anchos de banda realistas la política uniforme siempre gana; el test lo documenta |
 
 ## Cómo se comprueba
 

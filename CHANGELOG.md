@@ -7,6 +7,53 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [1.2.0] - 2026-10-23
+
+Portabilidad y agnosticismo de hardware. El sistema deja de suponer GPU y pasa a describir
+cualquier nodo con lo que mide de él.
+
+### Añadido
+
+- **`mesh-profiler::hal`**: `SiliconClass` (discreta, integrada, NPU, CPU) y
+  `HardwareAbstraction`. La memoria de un acelerador con memoria exclusiva se usa entera; la de uno
+  que comparte memoria con el sistema, a medias, porque reservarla completa es la forma más rápida
+  de que el equipo empiece a paginar.
+- **`mesh-profiler::detect_hal`**: traduce un perfil medido a la HAL. No vuelve a hablar con el
+  driver: si lo hiciera habría dos respuestas posibles a la misma pregunta y un día no coincidirían.
+- **`mesh-profiler::latency_predictor`**: TPOT estimado sin cargar el modelo, con el contexto como
+  parámetro. Error máximo **14,8 %** frente al simulador por operador en los seis perfiles
+  publicados; el detalle de qué demuestra esa cifra —y qué no— está en
+  [`docs/portability-matrix.md`](docs/portability-matrix.md).
+- **`mesh-profiler::silicon_blocks`**: simulador de operadores por recurso limitante (cómputo,
+  memoria, lanzamiento), con precisión de pesos explícita.
+- **`mesh-profiler::operator_split`**: reparto de operadores entre acelerador y CPU. **Resultado
+  negativo documentado**: con anchos de banda realistas la política uniforme siempre gana, y el test
+  que lo demuestra se queda en el repositorio.
+- **`hecate.runtime.threading`**: comprueba **en ejecución** si el intérprete es *free-threaded*
+  (`sysconfig` y `sys._is_gil_enabled`), no por el número de versión. Si no lo es, el banco de
+  pruebas devuelve `measured=False` con el motivo en vez de un `1.0×` que parecería una medición.
+- **`docs/portability-matrix.md`** (seis perfiles sintéticos), **`docs/hardware-agnosticism.md`** y
+  **`docs/benchmarks/free-threading.md`**.
+
+### Corregido
+
+- El simulador contaba **un FLOP por parámetro** y estimaba el tráfico de memoria como un múltiplo
+  de los FLOPs, lo que hacía que toda operación pareciera limitada por memoria. Corregido a 2
+  FLOPs por parámetro y tráfico calculado aparte: los pesos se leen una vez por secuencia.
+- El contraste entre predictor y simulador comparaba **prefill** contra **decode**. Ahora los dos
+  modelan decode (un token por paso, con los pesos releídos), que es lo que mide el TPOT.
+
+### No medido
+
+- **Free-threading.** El intérprete de este equipo es CPython 3.14.6 estándar, con GIL
+  (`Py_GIL_DISABLED` no declarado, `sys._is_gil_enabled()` → `True`). El coste secuencial sí se
+  mide —47,72 ms para el trabajo de referencia—; la ganancia paralela no.
+- **Los seis perfiles de la matriz.** Son sintéticos: las máquinas no son accesibles.
+
+### Verificado
+
+- `just check` y `just audit` en verde; 0 hallazgos en `audit-residual`.
+
 ## [1.1.0] - 2026-10-23
 
 Cierre y auditoría final. No hay código nuevo: hay un balance que se puede comprobar.

@@ -46,9 +46,14 @@
 pub mod bench;
 pub mod capability;
 pub mod detect;
+pub mod detect_hal;
 pub mod error;
+pub mod hal;
 pub mod host;
+pub mod latency_predictor;
+pub mod operator_split;
 pub mod profile;
+pub mod silicon_blocks;
 
 pub use bench::{
     BenchmarkSuite, DiskResult, MatmulResult, MemoryResult, NetworkResult, bench_disk,

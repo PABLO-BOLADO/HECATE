@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`1.1.0`** (tag `v1.1.0`) |
+| Versión actual | **`1.2.0`** (tag `v1.2.0`) |
 | Fases ejecutadas | **7 de 8** (la 6 parcial) |
-| Siguiente versión | **`1.2.0`** (portabilidad) |
+| Siguiente versión | **`1.3.0`** (sin fase planificada; recoge lo que deja abierto la `1.2.0`) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la
@@ -268,8 +268,41 @@ de lo que no se ha medido con su motivo.
 
 | Entrega | Versión | Estado |
 | --- | --- | --- |
-| Cierre, auditoría final y deuda residual | `v1.1.0` | ⛔ bloqueado hasta que 1–7 estén completas |
-| Portabilidad total y agnosticismo de hardware | `v1.2.0` | ⛔ bloqueado por `v1.1.0` |
+| Cierre, auditoría final y deuda residual | `v1.1.0` | ✅ `docs/benchmarks/final.md` |
+| Portabilidad total y agnosticismo de hardware | `v1.2.0` | ✅ seis perfiles, predictor ≤ 20 % |
+
+### Fase 8 · Portabilidad y agnosticismo de hardware — ✅ **`v1.2.0`**
+
+| Campo | Valor |
+| --- | --- |
+| Versión | **`v1.2.0`** |
+| Criterio de salida | 6 perfiles sintéticos, predictor con error ≤ 20 %, `just audit` en verde, tag |
+| Resultado | ✅ 6 perfiles; error máximo **14,8 %**; `just audit` en verde |
+| Documento | [`docs/portability-matrix.md`](portability-matrix.md), [`docs/hardware-agnosticism.md`](hardware-agnosticism.md) |
+
+**Lo que la fase entrega:** una HAL que describe el silicio con lo que se mide de él, un predictor
+de latencia que no necesita cargar el modelo, un simulador de operadores por recurso limitante y un
+módulo de reparto cuyo resultado es **negativo y está documentado**: repartir por operador dentro
+de un nodo no compensa. El reparto útil de HECATE sigue siendo por capas (Halda) y por nodo.
+
+**Lo que la fase no puede cumplir, con motivo:** el benchmark de *free-threading* no se ejecuta
+porque el intérprete es CPython 3.14.6 estándar con GIL. Se documenta como **no medido** en
+[`docs/benchmarks/free-threading.md`](benchmarks/free-threading.md) en lugar de publicar el `1.0×`
+que produciría el GIL y que parecería una medición.
+
+## Después de `v1.2.0`
+
+El roadmap planificado **está completo**: las fases 1–7 y los cierres 1.1.0 y 1.2.0 tienen su tag.
+No hay fase 9 planificada. Lo que queda abierto es deuda declarada, no trabajo prometido:
+
+| Pendiente | Naturaleza |
+| --- | --- |
+| Medir los seis perfiles en máquinas reales | requiere acceso a las máquinas |
+| Instalar `vLLM`, `llama.cpp` y `MLC` | el contrato está verificado; la integración no |
+| Medir QUIC | no hay pila; `quinn` añade ~30 crates transitivas |
+| Garantía de latencia 2× | sigue en 2,31×; la causa raíz está en el reparto de capas |
+| *Free-threading* | requiere una build `3.14t` |
+| Flag de GitHub | lo apela el titular de la cuenta, no el agente |
 
 ## Reglas que no cambian con la numeración
 
