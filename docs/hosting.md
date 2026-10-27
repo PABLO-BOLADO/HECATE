@@ -137,6 +137,14 @@ opciones, en orden de coste:
    depende de GitHub) y los binarios como artefactos de *release* alojados fuera del
    repositorio.
 
+### La tercera vía ya está en marcha
+
+El sitio se publica en Cloudflare Pages y ya sirve `https://hecateforge.com` sin pasar por
+GitHub: es la única pieza del proyecto que hoy es visible sin sesión y sin depender del flag.
+El manual de operación —despliegue, dominio, cabeceras y lo que queda pendiente— está en
+`docs/hosting-cloudflare.md`. Consecuencia práctica: mientras el flag dure, la web es el
+canal público y el repositorio es documentación de trabajo, no la cara del proyecto.
+
 ## Publicar a partir de ahora
 
 El remoto ya es la organización, así que cada release se publica una sola vez:
