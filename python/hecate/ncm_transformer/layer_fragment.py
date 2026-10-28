@@ -40,6 +40,41 @@ class FragmentError(ValueError):
     """Configuración o activaciones incompatibles con el fragmento."""
 
 
+def _level_boundaries(num_blocks: int, levels: int) -> list[tuple[int, int]]:
+    """Reparte ``num_blocks`` bloques en ``levels`` tramos contiguos lo más iguales posible.
+
+    Los ``num_blocks % levels`` primeros tramos reciben un bloque extra, que es el reparto
+    canónico: 7 bloques en 3 niveles dan 3-2-2, no 2-2-3 (el tramo más profundo se deja al
+    final, que es donde el refinamiento vale más). Ningún tramo queda vacío porque
+    ``levels <= num_blocks`` lo garantiza.
+
+    Args:
+        num_blocks: Bloques disponibles en el fragmento.
+        levels: Tramos pedidos.
+
+    Returns:
+        Lista de ``(inicio, fin)`` con ``fin`` exclusivo.
+
+    Raises:
+        FragmentError: Si ``levels`` no está en ``[1, num_blocks]``.
+    """
+    if levels < 1:
+        raise FragmentError(f"levels debe ser al menos 1, vale {levels}")
+    if levels > num_blocks:
+        raise FragmentError(
+            f"levels={levels} supera los {num_blocks} bloques del fragmento: un nivel no puede "
+            "ser una fracción de capa"
+        )
+    base, extra = divmod(num_blocks, levels)
+    boundaries: list[tuple[int, int]] = []
+    cursor = 0
+    for index in range(levels):
+        size = base + (1 if index < extra else 0)
+        boundaries.append((cursor, cursor + size))
+        cursor += size
+    return boundaries
+
+
 def _coerce_int(payload: Mapping[str, object], key: str, default: int | None = None) -> int:
     """Lee un entero del payload validando el tipo en tiempo de ejecución."""
     value = payload.get(key, default)
@@ -235,18 +270,15 @@ class NcmLayerFragment(nn.Module):
             return sum(float(parameter.pow(2).sum()) for parameter in self.parameters())
 
     # ------------------------------------------------------------------ ejecución
-    @torch.no_grad()
-    def forward(self, activations: Tensor) -> Tensor:
-        """Ejecuta el fragmento sobre las activaciones.
-
-        Args:
-            activations: Tensor ``[tokens, d_model]`` o ``[batch, tokens, d_model]``.
+    def _prepare(self, activations: Tensor) -> tuple[Tensor, bool]:
+        """Valida las activaciones y las normaliza a ``[batch, tokens, d_model]``.
 
         Returns:
-            Tensor de la misma forma que la entrada.
+            El tensor listo para ejecutar y si la entrada venía en 2-D, para poder aplanar
+            la salida igual que llegó.
 
         Raises:
-            FragmentError: Si la forma o la dimensión no coinciden.
+            FragmentError: Si el rango, la dimensión o el número de tokens no sirven.
         """
         if activations.dim() == 2:
             hidden = activations.unsqueeze(0)
@@ -263,10 +295,64 @@ class NcmLayerFragment(nn.Module):
             raise FragmentError(f"dimensión {hidden.shape[-1]} != d_model {self.d_model}")
         if hidden.shape[1] == 0:
             raise FragmentError("se necesita al menos un token")
-        hidden = hidden.to(device=self.device_name, dtype=DTYPE)
+        return hidden.to(device=self.device_name, dtype=DTYPE), squeeze
+
+    @torch.no_grad()
+    def forward(self, activations: Tensor) -> Tensor:
+        """Ejecuta el fragmento sobre las activaciones.
+
+        Args:
+            activations: Tensor ``[tokens, d_model]`` o ``[batch, tokens, d_model]``.
+
+        Returns:
+            Tensor de la misma forma que la entrada.
+
+        Raises:
+            FragmentError: Si la forma o la dimensión no coinciden.
+        """
+        hidden, squeeze = self._prepare(activations)
         for block in self.blocks:
             hidden = block(hidden)
         return hidden.squeeze(0) if squeeze else hidden
+
+    @torch.no_grad()
+    def forward_levels(self, activations: Tensor, levels: int) -> tuple[Tensor, ...]:
+        """Ejecuta sólo ``levels`` tramos del fragmento y devuelve la salida de cada tramo.
+
+        Los ``num_layers`` bloques del fragmento se reparten en ``levels`` grupos contiguos lo
+        más iguales posible y se devuelve el tensor de salida **después de cada grupo**. Es
+        ejecución con profundidad incremental: sirve para que un nodo conteste barato con
+        ``levels=1`` y afine con ``levels=num_layers`` sin repetir el cómputo desde cero.
+
+        Qué es y qué no es:
+
+        * **Es** cómputo real del transformer. Cada tensor devuelto es la activación que
+          produciría :meth:`forward` truncado en ese punto, y el último coincide **bit a bit**
+          con :meth:`forward` cuando ``levels == num_layers``.
+        * **No es** la predicción de códigos por niveles de la NCM del paper. Aquí no hay
+          cabezas de código, ni libros con granularidad distinta por nivel, ni *nested
+          dropout*: sólo se corta la profundidad. La deuda está listada en
+          ``docs/architecture/v2-scalability.md``; llamar «NCM» a esto sería el tipo de
+          exageración que este repositorio documenta y evita.
+
+        Args:
+            activations: Tensor ``[tokens, d_model]`` o ``[batch, tokens, d_model]``.
+            levels: Tramos a ejecutar, en ``[1, num_layers]``.
+
+        Returns:
+            Tupla de ``levels`` tensores, todos con la forma de la entrada.
+
+        Raises:
+            FragmentError: Si ``levels`` está fuera de rango o las activaciones no encajan.
+        """
+        boundaries = _level_boundaries(len(self.blocks), levels)
+        hidden, squeeze = self._prepare(activations)
+        partials: list[Tensor] = []
+        for start, end in boundaries:
+            for block in list(self.blocks)[start:end]:
+                hidden = block(hidden)
+            partials.append(hidden.squeeze(0) if squeeze else hidden)
+        return tuple(partials)
 
     # ------------------------------------------------------------------ estado
     def save(self, path: str | Path) -> None:

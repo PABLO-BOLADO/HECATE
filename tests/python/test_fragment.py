@@ -15,6 +15,7 @@ from hecate.ncm_transformer.layer_fragment import (
     FragmentError,
     NcmLayerFragment,
     RMSNorm,
+    _level_boundaries,
 )
 
 
@@ -107,6 +108,111 @@ def test_rms_norm_scales_and_normalises() -> None:
     expected_rms = math.sqrt((9.0 + 16.0) / 4)
     assert float(output[0, 0]) == pytest.approx(3.0 / expected_rms, rel=1e-6)
     assert float(output[0, 1]) == pytest.approx(4.0 / expected_rms, rel=1e-6)
+
+
+# ------------------------------------------------------- profundidad incremental
+def test_forward_levels_devuelve_un_tensor_por_tramo() -> None:
+    fragment = NcmLayerFragment(FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=5))
+    assert fragment.config.num_layers == 6
+    activations = deterministic_activations(3, 16)
+    for levels in range(1, 7):
+        partials = fragment.forward_levels(activations, levels)
+        assert len(partials) == levels
+        for partial in partials:
+            assert tuple(partial.shape) == (3, 16)
+            assert partial.dtype == DTYPE
+            assert torch.isfinite(partial).all()
+
+
+def test_forward_levels_completo_coincide_bit_a_bit_con_forward() -> None:
+    """Con todos los niveles, el último tensor tiene que ser la salida de ``forward``."""
+    fragment = NcmLayerFragment(FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=5))
+    activations = deterministic_activations(3, 16)
+    partials = fragment.forward_levels(activations, fragment.config.num_layers)
+    assert torch.equal(partials[-1], fragment(activations))
+
+
+def test_cada_nivel_ejecuta_exactamente_su_bloque() -> None:
+    """Con ``levels == num_layers``, el nivel ``i`` debe ser el fragmento truncado en ``i``.
+
+    La semilla de inicialización es la misma para todos los fragmentos, así que el bloque
+    ``k`` pesa lo mismo en cualquiera de ellos. Si un nivel ejecutara un bloque de más o de
+    menos, la comparación con el fragmento truncado dejaría de coincidir.
+    """
+    activations = deterministic_activations(2, 16)
+    base = FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=5)
+    partials = NcmLayerFragment(base).forward_levels(activations, base.num_layers)
+    for index, partial in enumerate(partials):
+        truncado = NcmLayerFragment(FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=index))
+        assert torch.equal(partial, truncado(activations))
+
+
+def test_forward_levels_con_un_solo_nivel_ejecuta_todo_el_fragmento() -> None:
+    """Pedir un nivel es pedir el fragmento entero: no hay nada que repartir."""
+    fragment = NcmLayerFragment(FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=5))
+    activations = deterministic_activations(3, 16)
+    assert torch.equal(fragment.forward_levels(activations, 1)[0], fragment(activations))
+
+
+def test_forward_levels_parcial_no_es_la_salida_final() -> None:
+    """Con un nivel por bloque, la salida del primero no puede ser la del último.
+
+    Si lo fuera, la profundidad no estaría aportando cómputo y esto sería un adorno.
+    """
+    fragment = NcmLayerFragment(FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=5))
+    activations = deterministic_activations(3, 16)
+    partials = fragment.forward_levels(activations, fragment.config.num_layers)
+    assert not torch.equal(partials[0], partials[-1])
+
+
+def test_forward_levels_rechaza_mas_niveles_que_bloques() -> None:
+    fragment = NcmLayerFragment(FragmentConfig(d_model=8, n_heads=2, d_ff=16, layer_end=2))
+    with pytest.raises(FragmentError, match="supera"):
+        fragment.forward_levels(torch.zeros(2, 8), 4)
+
+
+def test_forward_levels_rechaza_cero_y_negativos() -> None:
+    fragment = NcmLayerFragment(FragmentConfig(d_model=8, n_heads=2, d_ff=16, layer_end=2))
+    with pytest.raises(FragmentError, match="al menos 1"):
+        fragment.forward_levels(torch.zeros(2, 8), 0)
+    with pytest.raises(FragmentError, match="al menos 1"):
+        fragment.forward_levels(torch.zeros(2, 8), -3)
+
+
+def test_forward_levels_acepta_entrada_sin_lote() -> None:
+    fragment = NcmLayerFragment(FragmentConfig(d_model=8, n_heads=2, d_ff=16, layer_end=2))
+    activations = deterministic_activations(3, 8)
+    partials = fragment.forward_levels(activations, 2)
+    assert tuple(partials[-1].shape) == (3, 8)
+    assert torch.equal(partials[-1], fragment(activations))
+
+
+def test_el_fragmento_por_defecto_solo_admite_un_nivel() -> None:
+    """El fragmento por defecto tiene UNA capa: pedirle tres niveles no es posible."""
+    fragment = NcmLayerFragment(FragmentConfig(d_model=8, n_heads=2, d_ff=16))
+    assert fragment.config.num_layers == 1
+    activations = deterministic_activations(2, 8)
+    assert torch.equal(fragment.forward_levels(activations, 1)[0], fragment(activations))
+    with pytest.raises(FragmentError, match="supera"):
+        fragment.forward_levels(activations, 3)
+
+
+def test_el_reparto_en_tramos_no_deja_huecos() -> None:
+    """7 bloques en 3 tramos dan 3-2-2 y ninguno queda vacío."""
+    assert _level_boundaries(7, 3) == [(0, 3), (3, 5), (5, 7)]
+    assert _level_boundaries(6, 3) == [(0, 2), (2, 4), (4, 6)]
+    assert _level_boundaries(1, 1) == [(0, 1)]
+    for total in range(1, 13):
+        for levels in range(1, total + 1):
+            boundaries = _level_boundaries(total, levels)
+            assert len(boundaries) == levels
+            assert boundaries[0][0] == 0
+            assert boundaries[-1][1] == total
+            assert all(end > start for start, end in boundaries), "ningún tramo puede estar vacío"
+            assert all(
+                boundaries[index][1] == boundaries[index + 1][0]
+                for index in range(len(boundaries) - 1)
+            ), "los tramos tienen que ser contiguos"
 
 
 # --------------------------------------------------------------------------- estado
