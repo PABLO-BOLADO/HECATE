@@ -1,152 +1,153 @@
-# Contribuir a HECATE
+# Contributing to HECATE
 
-Este repositorio se mantiene sin CI en la nube: **la verificación es local y obligatoria**.
-Si `just check` no pasa en tu máquina, el cambio no entra.
+This repository is maintained without cloud CI: **verification is local and mandatory**. If
+`just check` does not pass on your machine, the change does not go in.
 
-- [Cómo preparar el entorno](#cómo-preparar-el-entorno)
-- [Política de ramas](#política-de-ramas)
+- [Setting up the environment](#setting-up-the-environment)
+- [Branch policy](#branch-policy)
 - [Conventional Commits](#conventional-commits)
-- [Flujo de pull request](#flujo-de-pull-request)
-- [Checklist antes de pedir revisión](#checklist-antes-de-pedir-revisión)
-- [Qué se puede romper y qué no](#qué-se-puede-romper-y-qué-no)
+- [Pull request flow](#pull-request-flow)
+- [Checklist before asking for review](#checklist-before-asking-for-review)
+- [What may break and what may not](#what-may-break-and-what-may-not)
 
-## Cómo preparar el entorno
+## Setting up the environment
 
-Requisitos: Rust (toolchain del `rust-toolchain` o superior), Python ≥ 3.10, `just` y Git.
-En Windows, Git for Windows aporta además el `bash` que necesitan los scripts `.sh`.
+Requirements: Rust (the `rust-toolchain` toolchain or newer), Python ≥ 3.10, `just` and Git.
+On Windows, Git for Windows also provides the `bash` that the `.sh` scripts need.
 
 ```bash
-rustup default stable                       # o el toolchain que pida el repo
+rustup default stable                       # or whatever toolchain the repo asks for
 python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev]"    # Windows
 .venv/bin/python   -m pip install -e ".[dev]"      # unix
-rustup target add x86_64-pc-windows-gnu            # sólo Windows (linker de GNU)
-git config core.hooksPath .githooks                # o: bash scripts/install-hooks.sh
-just doctor                                        # ¿está todo?
+rustup target add x86_64-pc-windows-gnu            # Windows only (GNU linker)
+git config core.hooksPath .githooks                # or: bash scripts/install-hooks.sh
+just doctor                                        # is everything there?
 ```
 
-`just doctor` informa de qué hay y qué falta. Es lo primero que se ejecuta cuando algo
-falla de forma inexplicable.
+`just doctor` reports what is present and what is missing. It is the first thing to run when
+something fails inexplicably.
 
-## Política de ramas
+## Branch policy
 
-`main` está **protegida**: sólo se integra mediante pull request, aunque el repositorio sea
-público y el mantenedor sea una sola persona. La razón no es burocracia: `main` es lo que
-consume `just audit`, y un commit directo se salta la revisión que el hook `pre-push` no
-puede hacer (el hook comprueba que pasa, no que esté bien).
+`main` is **protected**: it is only merged through a pull request, even though the repository
+is public and the maintainer is a single person. The reason is not bureaucracy: `main` is
+what `just audit` consumes, and a direct commit skips the review that the `pre-push` hook
+cannot do (the hook checks that it passes, not that it is right).
 
-Nombres de rama:
+Branch names:
 
-| Prefijo | Para qué | Ejemplo |
+| Prefix | For what | Example |
 | --- | --- | --- |
-| `feat/<scope>/<descripcion>` | funcionalidad nueva | `feat/router/prioridad-por-latencia` |
-| `fix/<scope>/<descripcion>` | corrección de un defecto | `fix/worker-net/fuga-de-sockets` |
-| `docs/<descripcion>` | sólo documentación | `docs/scm-modularizacion` |
-| `perf/<scope>/<descripcion>` | rendimiento sin cambio de comportamiento | `perf/profiler/bench-memoria` |
-| `refactor/<scope>/<descripcion>` | reestructuración sin cambio funcional | `refactor/workspace-core` |
-| `test/<scope>/<descripcion>` | sólo tests | `test/zoo/variante-inexistente` |
-| `chore/<descripcion>` | herramientas, dependencias, andamiaje | `chore/justfile` |
+| `feat/<scope>/<description>` | new functionality | `feat/router/latency-priority` |
+| `fix/<scope>/<description>` | fixing a defect | `fix/worker-net/socket-leak` |
+| `docs/<description>` | documentation only | `docs/scm-modularisation` |
+| `perf/<scope>/<description>` | performance without behaviour change | `perf/profiler/bench-memory` |
+| `refactor/<scope>/<description>` | restructuring without functional change | `refactor/workspace-core` |
+| `test/<scope>/<description>` | tests only | `test/zoo/unknown-variant` |
+| `chore/<description>` | tooling, dependencies, scaffolding | `chore/justfile` |
 
-`<scope>` es el crate o el área, en minúsculas y con guiones: `worker-net`, `scheduler`,
+`<scope>` is the crate or the area, lowercase and hyphenated: `worker-net`, `scheduler`,
 `router`, `profiler`, `orchestrator`, `dataplane`, `site`, `docs`.
 
-**Una rama, un asunto.** Una rama que arregla un defecto y además reordena estilos produce
-un diff que nadie puede revisar y un `git bisect` que no sirve.
+**One branch, one subject.** A branch that fixes a defect and also reorders styles produces a
+diff nobody can review and a `git bisect` that is useless.
 
 ## Conventional Commits
 
-El asunto sigue el formato:
+The subject follows the format:
 
 ```
-<tipo>(<scope>): <resumen en imperativo, minúsculas, sin punto final>
+<type>(<scope>): <imperative summary, lowercase, no trailing period>
 ```
 
-Tipos permitidos: `feat`, `fix`, `docs`, `perf`, `refactor`, `test`, `chore`.
+Allowed types: `feat`, `fix`, `docs`, `perf`, `refactor`, `test`, `chore`.
 
-Reglas que se revisan de verdad:
+Rules that are actually reviewed:
 
-1. **El cuerpo explica el porqué, no el qué.** El qué ya está en el diff. Un commit que
-   dice «añade RwLock» no dice nada; uno que dice *«con Mutex cada petición pagaba una
-   exclusión mutua para leer un cliente ya creado»* sí.
-2. **Los cambios de comportamiento van con su medición**, si la hay. Si no la hay, se dice.
-3. **Un commit, un motivo.** Si el asunto necesita un «y», probablemente son dos commits.
-4. **Nunca `git add -A` ni `git add .`.** Rutas explícitas siempre. Con `-A` se arrastra
-   trabajo en curso ajeno al commit; ya ocurrió una vez y quedó documentado en
+1. **The body explains why, not what.** The what is already in the diff. A commit that says
+   "adds RwLock" says nothing; one that says *"with Mutex every request paid a mutual
+   exclusion to read an already-created client"* does.
+2. **Behaviour changes carry their measurement**, if there is one. If there is not, say so.
+3. **One commit, one reason.** If the subject needs an "and", it is probably two commits.
+4. **Never `git add -A` or `git add .`.** Explicit paths always. With `-A` you drag in work
+   in progress unrelated to the commit; it happened once and it is documented in
    `docs/incidents/git-authorship.md`.
 
-Ejemplo real del repositorio:
+A real example from this repository:
 
 ```
-perf(profiler): rompe la cadena de dependencias del benchmark de memoria
+perf(profiler): break the dependency chain of the memory benchmark
 
-El benchmark leía un búfer que también escribía, así que el tiempo medido
-incluía la escritura y la lectura se serializaba con ella. Se separan los dos
-búferes para que el número sea ancho de banda de lectura y no una mezcla.
+The benchmark read a buffer it also wrote, so the measured time included the
+write and the read was serialised with it. The two buffers are separated so the
+number is read bandwidth and not a mixture.
 ```
 
-## Flujo de pull request
+## Pull request flow
 
-1. **Abre una rama** desde `main` actualizado, con el prefijo de la tabla.
-2. **Trabaja en commits pequeños**, cada uno verde: `just check` debe pasar en cada commit
-   que se publique, no sólo en el último.
-3. **Ejecuta la verificación completa** localmente:
+1. **Open a branch** from an up-to-date `main`, with the prefix from the table.
+2. **Work in small commits**, each one green: `just check` must pass on every commit you
+   publish, not just the last.
+3. **Run the full verification** locally:
 
    ```bash
-   just check     # lint + test (obligatorio)
-   just audit     # versión, andamiaje, llms.txt y scripts/verify.sh
+   just check     # lint + test (mandatory)
+   just audit     # version, scaffolding, llms.txt and scripts/verify.sh
    ```
 
-4. **Abre el PR** con esta descripción mínima:
+4. **Open the PR** with this minimum description:
 
    ```markdown
-   ## Contexto
-   Qué problema existe y por qué ahora.
+   ## Context
+   What problem exists and why now.
 
-   ## Cambio
-   Qué hace el diff, en dos o tres frases.
+   ## Change
+   What the diff does, in two or three sentences.
 
-   ## Verificación ejecutada localmente
-   - [ ] `just check` en verde
-   - [ ] `just audit` en verde
-   - [ ] `cargo test --workspace`: N tests, 0 fallos
-   - [ ] `pytest`: N tests, 0 fallos
+   ## Verification run locally
+   - [ ] `just check` green
+   - [ ] `just audit` green
+   - [ ] `cargo test --workspace`: N tests, 0 failures
+   - [ ] `pytest`: N tests, 0 failures
 
-   ## Riesgos y reversión
-   Qué puede romperse y cómo se deshace.
+   ## Risks and rollback
+   What can break and how it is undone.
    ```
 
-5. **Revisión**: aunque el PR lo abra el mantenedor, se revisa antes de fusionar. El
-   objetivo es que el diff se lea de aquí a un año.
+5. **Review**: even when the maintainer opens the PR, it is reviewed before merging. The goal
+   is that the diff can still be read a year from now.
 
-## Checklist antes de pedir revisión
+## Checklist before asking for review
 
-- [ ] `just check` en verde (fmt, clippy con `-D warnings`, ruff, mypy, tests).
-- [ ] `just audit` en verde (versión alineada, andamiaje, `llms.txt`, `verify.sh`).
-- [ ] Si cambia la API pública de un crate de `crates/core/`, hay ADR en `docs/adr/`.
-- [ ] Si cambia un umbral o una garantía declarada, la documentación dice el número nuevo
-      **y** el método con que se obtuvo.
-- [ ] Si añade un `tokio::spawn`, tiene camino de cancelación (`JoinHandle` guardado o
-      `CancellationToken`) y un test que lo demuestre.
-- [ ] Si añade un cerrojo, está justificado en `docs/performance/hot-paths.md`.
-- [ ] No hay `unwrap()` en código de producción (los tests los permiten, con `allow`).
-- [ ] El CHANGELOG tiene una entrada bajo `## [Unreleased]`.
+- [ ] `just check` green (fmt, clippy with `-D warnings`, ruff, mypy, tests).
+- [ ] `just audit` green (version aligned, scaffolding, `llms.txt`, `verify.sh`).
+- [ ] If the public API of a crate in `crates/core/` changes, there is an ADR in `docs/adr/`.
+- [ ] If a threshold or a declared guarantee changes, the documentation states the new number
+      **and** the method it was obtained with.
+- [ ] If it adds a `tokio::spawn`, it has a cancellation path (stored `JoinHandle` or
+      `CancellationToken`) and a test that proves it.
+- [ ] If it adds a lock, it is justified in `docs/performance/hot-paths.md`.
+- [ ] No `unwrap()` in production code (tests may, with `allow`).
+- [ ] The CHANGELOG has an entry under `## [Unreleased]`.
 
-## Qué se puede romper y qué no
+## What may break and what may not
 
-| Grupo | Crates | Política |
+| Group | Crates | Policy |
 | --- | --- | --- |
-| **Core** | `mesh-profiler`, `mesh-scheduler`, `mesh-router`, `mesh-worker-net`, `mesh-orchestrator` (y `mesh-proto`, `mesh-discovery`, `hecate-node`) | API congelada para v1.0. Un cambio incompatible necesita ADR y revisión. |
-| **Experimental** | lo que viva en `crates/experimental/` | La API puede cambiar entre commits menores. La calidad no: pasa los mismos checks. |
+| **Core** | `mesh-profiler`, `mesh-scheduler`, `mesh-router`, `mesh-worker-net`, `mesh-orchestrator` (plus `mesh-proto`, `mesh-discovery`, `hecate-node`) | Frozen API for v1.0. A breaking change needs an ADR and review. |
+| **Experimental** | whatever lives in `crates/experimental/` | The API may change between minor commits. The quality may not: it passes the same checks. |
 
-Detalle y criterios de promoción en [`docs/scm.md`](docs/scm.md).
+Detail and promotion criteria in [`docs/scm.md`](docs/scm.md).
 
-### Reglas duras del proyecto
+### Hard project rules
 
-1. **Cero CI en la nube.** Nada de GitHub Actions ni servicios equivalentes. La garantía es
-   `scripts/verify.sh` más el hook `pre-push`.
-2. **Cero stubs.** Un `todo!()`, un `unimplemented!()` o una función que devuelve un valor
-   fijo «de momento» no entran. Si no está, se documenta que no está.
-3. **Arquitectura híbrida.** Lo que decide *quién* ejecuta *qué* vive en Rust; lo que sabe
-   *cuánto mide un tensor* vive en Python. Un cambio que mueva esa frontera necesita ADR.
-4. **No se borra un test para que pase la verificación.** Si un test estorba, es porque
-   descubrió algo: se corrige el código o se justifica el cambio de contrato en el PR.
+1. **Zero cloud CI.** No GitHub Actions or equivalent services. The guarantee is
+   `scripts/verify.sh` plus the `pre-push` hook.
+2. **Zero stubs.** A `todo!()`, an `unimplemented!()` or a function returning a fixed value
+   "for now" does not go in. If it is not there, the documentation says it is not there.
+3. **Hybrid architecture.** What decides *who* runs *what* lives in Rust; what knows *how big
+   a tensor is* lives in Python. A change that moves that frontier needs an ADR.
+4. **A test is never deleted to make verification pass.** If a test gets in the way, it is
+   because it found something: either the code is fixed or the contract change is justified
+   in the PR.
