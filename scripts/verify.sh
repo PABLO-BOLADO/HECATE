@@ -98,8 +98,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=21
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=15
+STEP_TOTAL=22
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=16
 STEP=0
 
 section() {
@@ -311,6 +311,28 @@ pass "versión alineada entre Rust, Python, CHANGELOG y CITATION"
 section "andamiaje · política, visibilidad y recetas"
 bash scripts/check-scaffolding.sh
 pass "andamiaje completo"
+
+# ------------------------------------------- 15b. estado de git sin sorpresas
+#
+# Un `git stash` olvidado deja trabajo invisible: el árbol está limpio, las puertas pasan y esas
+# líneas no están en ningún commit. Pasó en `v1.8.0` — dos stashes de semanas antes, uno ya
+# aplicado y otro superado por commits posteriores—. No se aborta porque un stash puede ser
+# legítimo mientras se trabaja; se avisa para que nadie lo confunda con «no hay cambios».
+section "git · sin stashes ni cambios invisibles"
+stashes=$(git stash list 2>/dev/null | wc -l | tr -d ' ')
+if [[ "$stashes" != "0" ]]; then
+  warn "$stashes stash(es) pendientes: su contenido NO está en ningún commit"
+  git stash list | sed 's/^/    /'
+else
+  pass "sin stashes pendientes"
+fi
+untracked=$(git status --porcelain --untracked-files=normal 2>/dev/null | grep -c '^??' || true)
+if [[ "$untracked" != "0" ]]; then
+  warn "$untracked fichero(s) sin seguimiento: no entrarán en el push"
+  git status --porcelain --untracked-files=normal | grep '^??' | head -5 | sed 's/^/    /'
+else
+  pass "sin ficheros sin seguimiento"
+fi
 
 # -------------------------------------------------- 16. visibilidad para LLMs
 section "llms.txt · estructura y enlaces"

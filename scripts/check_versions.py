@@ -26,6 +26,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -117,6 +119,56 @@ def check_changelog(expected: str) -> bool:
         )
         return False
     ok(f"CHANGELOG.md documenta {expected}")
+    return check_changelog_history(headings)
+
+
+def check_changelog_history(headings: list[str]) -> bool:
+    """Comprueba que no falte la sección de ninguna versión etiquetada.
+
+    # Por qué existe esta comprobación
+
+    Entre `v1.4.0` y `v1.7.0` se perdió la sección de release **tres veces seguidas**: al insertar
+    la versión nueva se sustituía el encabezado de la anterior sin volver a ponerlo, y el cuerpo de
+    la vieja quedaba colgando bajo la nueva. `check_changelog` no lo detectaba porque sólo miraba
+    que existiera la versión actual, y el resultado fue un CHANGELOG al que le faltaban `1.4.0`,
+    `1.5.0` y `1.6.0` con todas sus puertas en verde.
+
+    Atar el CHANGELOG a los tags cierra esa grieta: si una versión se publicó, su sección tiene que
+    seguir ahí. Los tags se leen con `git tag`, y si no hay repositorio (tarball) la comprobación se
+    salta en lugar de fallar.
+    """
+    git = shutil.which("git")
+    if git is None:
+        ok("historial del CHANGELOG sin verificar (git no está en PATH)")
+        return True
+    try:
+        salida = subprocess.run(
+            [git, "tag", "--list", "v*"],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            timeout=20,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        ok("historial del CHANGELOG sin verificar (no se pudo leer git)")
+        return True
+    if salida.returncode != 0:
+        ok("historial del CHANGELOG sin verificar (no hay repositorio git)")
+        return True
+
+    etiquetas = [
+        linea.strip().removeprefix("v") for linea in salida.stdout.splitlines() if linea.strip()
+    ]
+    faltan = [v for v in etiquetas if v and v not in headings]
+    if faltan:
+        fail(
+            "CHANGELOG.md no tiene sección para versiones etiquetadas: "
+            f"{', '.join(sorted(faltan))}. Una versión publicada que desaparece del historial es "
+            "pérdida de datos, no una limpieza"
+        )
+        return False
+    ok(f"el CHANGELOG conserva las {len(etiquetas)} versiones etiquetadas")
     return True
 
 
