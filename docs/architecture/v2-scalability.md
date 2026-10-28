@@ -15,10 +15,10 @@
 | --- | --- | --- | --- | --- |
 | Ingress HTTP (`/v1/completions`) | **Funcional** | 11 comprobaciones con 2 procesos | Sí (HTTP/1.1) | `hecate-node/src/ingress.rs` |
 | `ExpertRouter` (local vs remoto) | **Funcional** | 20 tests | Sí, desde el ingress | `mesh-router/src/expert_router.rs` |
-| Lectura replicada (*hedged read*) | **Funcional** | test con pares de 10 ms y 600 ms | Sí, en el reenvío | `hecate-node/src/ingress.rs` |
+| Lectura replicada (*hedged read*) | **Funcional, con cancelación local medida** | test con pares de 10 ms y 800 ms; el perdedor recibe el FIN | Sí, en el reenvío | `hecate-node/src/ingress.rs` |
 | `ModeController` (dual local/clúster) | **Funcional** | 15 tests + 3 de integración | Sí, en el worker | `mesh-orchestrator/src/mode_controller.rs` |
 | Descubrimiento mDNS | **Funcional** | 8+2 tests | Sí, con `--no-mdns` para desactivar | `mesh-discovery/src/lib.rs` |
-| Gossip (difusión epidémica) | **Algoritmo probado + emisión y recepción** | 994/1000 en 10 rondas; test de dos nodos reales | **Sí, por empuje a pares conocidos** | `mesh-discovery/src/gossip.rs` |
+| Gossip (difusión epidémica) | **Algoritmo probado + emisión, reenvío y recepción** | 994/1000 en 10 rondas; cadena A—B—C real | **Sí, con tope de saltos y dedup** | `mesh-discovery/src/gossip.rs` |
 | Anti-straggler (Halda) | **Funcional** | 6 tests | Sí, vía `HaldaOptions` | `mesh-scheduler/src/halda.rs` |
 | `ensure_redundancy` | **Funcional** | 7 tests | Validación pura | `mesh-scheduler/src/plan.rs` |
 | BLE / LoRa | **Declarados** | 6 tests de la degradación | **No** — `Unsupported` | `mesh-worker-net/src/transport.rs` |
@@ -119,13 +119,11 @@ razonamiento en [`v3-ingress-federation.md`](v3-ingress-federation.md).
 
 ### 3.4 Lo que falta
 
-- **Difusión epidémica a escala.** El emisor empuja a los pares **conocidos**; el grafo de
-  destinatarios es el registro local, no la topología. Con flotas grandes «anunciarse a todos los
-  conocidos» deja de ser `O(N · log N)` y no hay reconciliación de vistas ni reparación tras
-  partición.
+- **Anti-entropy con reconciliación de vistas.** Hay reenvío con tope de saltos y dedup, que es
+  difusión de vecindario. Falta comparar vistas entre nodos, detectar particiones y reparar tras
+  caída: si el grafo de conocidos está mal conectado, la difusión no alcanza y nada lo nota.
 - **ADR de transporte.** Regla del proyecto: dependencia nueva pide ADR. `libp2p` traería decenas
   de crates y un modelo de identificadores que aquí no se usa.
-- **Anti-entropy con reconciliación** si se quiere entrega garantizada.
 - **TLS en el ingress.** El token precompartido ya autentica `POST /v1/gossip`, pero el resto de
   rutas y el viaje por la LAN siguen en claro.
 

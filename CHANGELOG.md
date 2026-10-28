@@ -76,6 +76,19 @@ dejaría un historial que miente sobre lo que existió. Cuando se publique, el s
   `--gossip-interval-ms` (5 s por defecto), con `select_peers` para elegir a cuántos. El anuncio se
   reconstruye en cada ronda, así que un cambio de modelos o de skills se propaga sin reiniciar.
   Un nodo nuevo aparece en el registro de sus vecinos **sin semilla manual**, que es lo que faltaba.
+- **Reenvío de gossip** (`MAX_GOSSIP_HOPS = 3`, dedup por `message_id`): un anuncio recibido se
+  reenvía a `fanout` vecinos distintos del origen. Es lo que convierte el empuje directo en
+  difusión y lo que permite bajar el fan-out por defecto a **3** sin perder cobertura: sin
+  reenvío, bajarlo habría recortado el descubrimiento en el mismo factor sin ganar nada. Test de
+  cadena `A—B—C` donde A y C sólo conocen a B: el modelo de C llega a A, y se comprobó que ese
+  test **falla** si se desactiva el reenvío.
+- **Cancelación explícita del perdedor** en la lectura replicada: al ganar una réplica se sueltan
+  los futuros perdedores con `cancel_losers`, se cuentan en `hedges_cancelled` (publicado en
+  `/health`) y la nota de la respuesta lo declara. Soltar el futuro cierra su `TcpStream`, y el
+  test lo verifica **desde el par**: el nodo lento recibe el `FIN` antes de contestar y lo cuenta.
+  **Lo que no se cancela es el cómputo en el par**: la petición ya viajó y el experto remoto la
+  ejecuta igual; para eso haría falta un identificador de petición y un endpoint de cancelación
+  que el protocolo no tiene.
 - **Autenticación del ingest** (`--gossip-token`): `POST /v1/gossip` exige
   `Authorization: Bearer <token>` y responde `401` si falta o no coincide. La comparación no corta
   al primer byte distinto y un token vacío **no** autentica nada: falla cerrado. Sin token
@@ -118,15 +131,16 @@ dejaría un historial que miente sobre lo que existió. Cuando se publique, el s
   nivel construida al vuelo) se midió y se descartó: dos cabezas con semillas distintas coincidían
   en **0 de 5** posiciones sobre las mismas activaciones, es decir era una proyección aleatoria. El
   test que sólo comprobaba formas la habría aprobado, que es exactamente un test que miente.
-- **Difusión epidémica de gossip a escala.** Lo que hay es anti-entropy por **empuje a los pares
-  conocidos**: cada nodo cuenta lo suyo y el receptor lo incorpora. No hay reconciliación de
-  vistas, ni detección de particiones, ni reparación tras caída, y el grafo de destinatarios es el
-  registro local, no la topología. Con flotas grandes eso deja de equivaler a alcanzar a todos.
+- **Anti-entropy de gossip.** Hay reenvío a `fanout` vecinos con tope de saltos y dedup, que es
+  difusión de verdad dentro de un vecindario. Lo que falta es la parte de reconciliación:
+  comparar vistas, detectar particiones y reparar tras caída. El grafo de destinatarios sigue
+  siendo el registro local, no la topología completa, así que en una flota muy grande la
+  cobertura depende de que el grafo de conocidos esté bien conectado.
 - **TLS y autorización en el ingress.** El token del gossip cubre una ruta concreta; el resto del
   ingress sigue sin autenticación y sin cifrar, como declara su documentación de módulo.
-- **Cancelar el trabajo en la réplica perdedora.** Al ganar una réplica se cierran las demás
-  conexiones, pero la petición ya salió y el par la ejecuta igual. Cancelar de verdad exige un
-  protocolo de cancelación que no existe.
+- **Cancelar el cómputo en la réplica perdedora.** El lado local sí se cancela (se suelta el
+  futuro, se cierra el socket y se cuenta); el remoto no. Necesita identificador de petición y
+  endpoint de cancelación que el protocolo no tiene.
 - **Medir la ganancia real de la lectura replicada.** La cuenta de `P(min > x) = (1 - F(x))^k`
   supone réplicas independientes; dos nodos del mismo segmento comparten conmutador y sus colas
   están correlacionadas. No hay medición en este repositorio, así que no se publica una cifra.

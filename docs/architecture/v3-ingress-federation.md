@@ -112,20 +112,50 @@ sequenceDiagram
 
 El emisor reconstruye el anuncio **en cada ronda** a partir del estado vivo, de modo que un cambio
 de modelos o de skills viaja en el siguiente periodo sin reiniciar. `--gossip-fanout` elige cuántos
-pares reciben cada ronda con `select_peers`; por defecto, todos los conocidos.
+pares reciben cada ronda con `select_peers`; por defecto **3**.
 
-**Qué es y qué no es.** Es **anti-entropy por empuje a pares conocidos**: cada nodo cuenta lo suyo
-y el receptor lo incorpora. Basta para que un nodo nuevo aparezca sin semilla manual, que era el
-hueco. **No es** difusión epidémica a escala: el grafo de destinatarios es el registro local, no la
-topología, así que en una flota grande «anunciarse a todos los conocidos» deja de ser `O(N · log N)`
-y no hay reconciliación de vistas ni reparación tras partición. Llamarlo gossip epidémico sería
-repetir el error que este repositorio lleva cinco versiones corrigiendo.
+### 3.3 El reenvío, y por qué el fan-out sólo puede bajar después
+
+```mermaid
+sequenceDiagram
+    participant A as nodo-a
+    participant B as nodo-b
+    participant C as nodo-c
+
+    Note over A,C: topología en cadena A—B—C<br/>A y C sólo conocen a B
+    C->>B: anuncio de C (hop 0)
+    B->>B: absorb_gossip → registra C
+    B->>A: reenvía el anuncio de C (hop 1)
+    A->>A: absorb_gossip → registra C
+    Note over A: A ya enruta el modelo de C<br/>sin haber hablado nunca con C
+```
+
+Un anuncio recibido se pasa al emisor por un canal `mpsc` sin cota y éste lo reenvía a `fanout`
+vecinos **distintos del origen**. Dos salvaguardas impiden que eso sea un bucle: `MAX_GOSSIP_HOPS = 3`
+corta por profundidad y la deduplicación por `message_id` corta por repetición.
+
+**El orden importa y no es un detalle de estilo.** Sin reenvío, bajar el fan-out de «todos» a 3
+*empeora* el descubrimiento: cada nodo avisa a menos pares y nadie pasa la voz, así que la
+cobertura cae en el mismo factor y sólo se gana menos tráfico de anuncios. Con reenvío, cada
+anuncio abre `fanout` frentes nuevos y el alcance crece de forma exponencial hasta saturar, que es
+la propiedad que hace útil el gossip. Por eso las dos cosas llegaron en el mismo cambio.
+
+Test: `un_anuncio_llega_a_un_nodo_que_no_lo_conocia_directamente`. Se comprobó **que falla** si se
+desactiva el reenvío, que es lo único que distingue un test de una tautología.
+
+**Qué sigue faltando.** El grafo de destinatarios es el registro local, no la topología: si el
+grafo de conocidos está mal conectado, la difusión no alcanza y nada lo detecta. Eso es
+anti-entropy —reconciliación de vistas— y no está.
+
+**Qué es y qué no es.** Es **empuje con reenvío de vecindario**: cada nodo cuenta lo suyo, el
+receptor lo incorpora y lo pasa a `fanout` vecinos distintos del origen. Basta para que un nodo
+nuevo aparezca sin semilla manual y para que un nodo a dos saltos se entere, que eran los huecos.
 
 Test: `un_nodo_aparece_en_el_registro_del_otro_sin_intervencion_manual`, con dos procesos reales:
 B arranca con la semilla de A, A no conoce a nadie, y **A acaba enrutando el modelo de B** sin que
 nadie escriba en su registro.
 
-### 3.3 La mitad receptora
+### 3.4 La mitad receptora
 
 `--gossip-token <t>` exige `Authorization: Bearer <t>`. Sin la cabecera o con un token distinto se
 responde **`401`**, no `404`: la ruta ya está documentada y fingir que no existe sería teatro. Se
@@ -183,15 +213,40 @@ están correlacionadas y la ganancia real será menor. **No se ha medido en este
 ### 4.3 El coste, que es real
 
 - **`k` veces el cómputo del experto.** Con `k=2`, el clúster hace el doble de trabajo.
-- **El perdedor no se cancela en el par.** Al ganar una réplica se cierran las demás conexiones,
-  pero la petición ya salió: el experto remoto la ejecuta igual. Cancelar de verdad necesitaría un
-  protocolo de cancelación que este repositorio no tiene.
+- **El perdedor se cancela en local, no en el par.** Al ganar una réplica se suelta el futuro, se
+  cierra el socket y el par lo ve (`FIN` → `read()` devuelve `Ok(0)`). Pero **la petición ya
+  salió**: el experto remoto ejecutó el cómputo igual. Cancelar eso necesita identificador de
+  petición y endpoint de cancelación, que el protocolo no tiene.
 - **Añadir máquinas no vuelve el sistema más rápido por sí solo.** Recorta la cola hasta el límite
   del fan-out; a partir de ahí lo único que crece es el coste.
 
 Por eso la respuesta lleva `replicated_read: k` cuando hubo fan-out: el coste no se esconde.
 
-### 4.4 El test que lo demuestra
+### 4.4 La cancelación, medida desde el otro lado
+
+```mermaid
+sequenceDiagram
+    participant I as ingress
+    participant R as réplica rápida (10 ms)
+    participant L as réplica lenta (800 ms)
+
+    I->>R: POST /v1/completions
+    I->>L: POST /v1/completions
+    R-->>I: 200 (10 ms)
+    I->>L: cancel_losers() → se suelta el futuro → FIN
+    Note over L: al despertar, read() devuelve Ok(0)<br/>y el par cuenta la conexión colgada
+    I-->>I: responde con la de R<br/>hedges_cancelled += 1
+```
+
+Soltar el futuro arrastra el `TcpStream` que lleva dentro, así que el socket se cierra. Se hace en
+`cancel_losers`, con nombre y contador, en lugar de dejar que ocurra al salir de ámbito: lo que no
+tiene nombre no se puede probar, y esto es un coste que el operador tiene derecho a ver.
+
+El test lo comprueba **desde los dos lados** a propósito. El ingress dice cuántas perdedoras cerró
+(`hedges_cancelled` en `/health`), y el par dice si dejó de tener a alguien escuchando (su lectura
+devuelve `Ok(0)`). Un contador del ingress solo podría mentir; el `FIN` que llega por el cable, no.
+
+### 4.5 El test que lo demuestra
 
 Dos pares falsos escritos a mano en el propio test —uno a 10 ms y otro a 600 ms—, anunciados por
 gossip, y una petición al nodo real:

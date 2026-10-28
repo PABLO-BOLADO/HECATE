@@ -1,0 +1,191 @@
+# HECATE Status Report — 2026-10-28
+
+> Foto fija del repositorio en `main` @ `5d766b2`. Todas las cifras están **medidas en este
+> equipo**, no estimadas. Cuando algo no se ha medido, se dice: es la regla que el proyecto aplica
+> desde `v1.1.0` y la razón de que este documento tenga una sección de huecos más larga que la de
+> logros.
+
+---
+
+## 1. Métricas globales
+
+| Métrica | Valor | Cómo se obtuvo |
+| --- | --- | --- |
+| Tests de Rust **definidos** | **684** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Tests de Rust **ejecutados por defecto** | **678**, 0 fallos | `cargo test --workspace` |
+| Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
+| Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
+| Avisos de `clippy::pedantic` | **0** fuera de las 10 excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
+| Tests de Python | **257**, 0 fallos | `pytest` |
+| Errores de `ruff` | **0** (reglas `ALL`) | `ruff check python tests scripts` |
+| Errores de `mypy` | **0** en modo estricto, 33 ficheros | `mypy python` |
+| Cobertura de Python | **94,37 %** (líneas 95,14 % · ramas 92,60 %) | `pytest --cov=hecate` |
+| Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
+| Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
+| Pasos de verificación | **21**, todos en verde | `scripts/verify.sh` |
+| Tamaño | 34 333 líneas Rust · 6 311 Python | `Get-Content \| Measure-Object -Line` |
+| Versión | `1.3.0` publicada; `1.4.0` en preparación | 18 etiquetas, la última `v1.3.0` |
+
+La diferencia entre 684 y 678 no es un redondeo: son los 6 tests de
+`tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
+están tras `#[ignore]`. Publicar «684 tests pasando» sin decir que 6 no se ejecutan sería
+exactamente el tipo de cifra que este repositorio evita.
+
+Ninguna cifra de este informe está escrita a mano en los documentos del sitio: `count-tests.sh`
+las cuenta, `sync_metrics.py` las propaga y `check_metrics.py` falla si derivan.
+
+---
+
+## 2. Arquitectura actual (el «qué hay»)
+
+### 2.1 Plano de control — Rust, 8 crates, planificación pura y determinista
+
+| Crate | Responsabilidad | Estado |
+| --- | --- | --- |
+| `mesh-proto` | Contrato Protobuf entre los dos planos | Estable desde `v0.4.0` |
+| `mesh-worker-net` | Worker gRPC, transporte, motores HTTP (`llama.cpp`, `vLLM`, `MLC`, `mock`) | Funcional |
+| `mesh-scheduler` | Halda, MoE, redundancia, anti-straggler, plan de enjambre | Funcional |
+| `mesh-router` | Enrutado local-primero y **`ExpertRouter`** con registro local/remoto | Funcional |
+| `mesh-discovery` | mDNS, `NodeRegistry` con TTL y **gossip** | Funcional + emisión/recepción |
+| `mesh-orchestrator` | Modo dual (Standalone/Cluster/Degraded), guardián del host, crecimiento | Funcional |
+| `mesh-profiler` | Perfilado real del hardware (GFLOPS, ancho de banda, VRAM) | Funcional |
+| `hecate-node` | CLI, worker, **ingress HTTP/1.1 escrito a mano** | Funcional |
+
+### 2.2 Plano de datos — Python
+
+| Módulo | Responsabilidad | Estado |
+| --- | --- | --- |
+| `ncm_tokenizer` | Cuantización vectorial residual multietapa (VQ-VAE) | Funcional, **medido**: curva de error por nivel monotónica |
+| `ncm_transformer` | Fragmento transformer (**profundidad incremental**) y **cabeza de códigos** | Funcional + cabeza **entrenada** |
+| `telomerase` | LoRA local, fusión federada, crecimiento en profundidad | Funcional, **medido** |
+| `model_zoo` | Catálogo, cuantización, selector de variante por tier | Funcional |
+| `growth` | Composición y crecimiento gobernados por criterio | Funcional, **medido** |
+| `runtime` | Detección de GIL / free-threading | Funcional; intérprete **con GIL** |
+
+### 2.3 Integraciones nuevas de esta fase
+
+1. **Gossip con carga útil real.** `GossipPayload { node_id, host, ingress_port, worker_port,
+   models, skills }` sustituye al `String` opaco. `POST /v1/gossip` lo aplica a `NodeRegistry` con
+   `source="gossip"`, y una tarea **emite** el anuncio propio cada 5 s por defecto. Un nodo nuevo
+   aparece en el registro de sus vecinos **sin semilla manual** (test de dos procesos reales).
+2. **Ingress con lectura replicada.** Cuando varios pares sirven el mismo modelo se pide a `k` a la
+   vez (por defecto 2) y gana **la primera respuesta que acierta** — no la primera que contesta:
+   descartar los 5xx evita devolver el error más rápido teniendo una réplica sana a punto de
+   responder. La respuesta publica `replicated_read: k` para que el coste sea visible.
+3. **NCM CodeHead entrenada.** `FrameProjection` tiende el puente `frame_dim 16 → d_model 24` que
+   **no existía** (el fragmento lanzaba `FragmentError`), y `NcmCodeHead` predice los códigos del
+   tokenizador. Medido sobre el 20 % final del `README.md`, que no se usa para ajustar pesos:
+   pérdida 2,5596 → 1,4580, validación **53,77 %** frente al **3,12 %** de azar (×17,2), sin
+   sobreajuste (entreno 55,16 %). Por nivel: 0,72 / 0,56 / 0,34 — la firma de una jerarquía de
+   residuos.
+4. **Autenticación del ingest.** `--gossip-token` exige `Authorization: Bearer`; comparación sin
+   corte temprano y token vacío que falla cerrado.
+
+---
+
+## 3. Benchmarks y rendimiento (lo «medido»)
+
+Todo lo de esta tabla se ejecutó en este equipo. Lo que depende del modelo corre con
+`Qwen2.5-0.5B-Instruct Q4_K_M` (**un** modelo de 0,5 B en **un** equipo), y así se declara porque
+de ahí no se puede extrapolar a un clúster.
+
+### 3.1 Planificación y reparto
+
+| Medición | Resultado | Fuente |
+| --- | --- | --- |
+| Tiempo de planificación (Halda) | **0,6–0,9 µs** | `halda.md` |
+| Halda homogéneo (3 × GPU 12 GB) | 3,218 ms, **1,00×** frente a uniforme | `halda.md` |
+| Halda GPU+CPU (RTX 3080 + CPU-only) | 60,320 → **8,653 ms**, **6,97×** | `halda.md` |
+| Halda heterogéneo (torre+portátil+tablet) | 240,640 → **24,640 ms**, **9,77×** | `halda.md` |
+| Compresión de KV (Rust, int8 por bloque) | **3,56×** | `moe-sharding.md` |
+| Compresión de KV (Python) | **3,556×** y **4,741×**, error relativo 0,0011 / 0,0021 | `transport.md` |
+
+### 3.2 Inferencia y motores
+
+| Medición | Resultado | Fuente |
+| --- | --- | --- |
+| p50 por 16 tokens, `llama.cpp` real | **1 155,8 ms** (0,9 req/s) | `backend-federation-real.md` |
+| p50 con motor en memoria (2 ms/token) | **18,3 ms** (54,0 req/s) | ídem |
+| Tests contra motor real | **6 de 6** en 2,1 s | ídem |
+| Aceptación especulativa frente a `Σ min(p,q)` | desviación **0,009**, aceptación 0,646–0,991 | `backend-federation.md` |
+
+### 3.3 Aprendizaje y crecimiento
+
+| Medición | Resultado | Fuente |
+| --- | --- | --- |
+| LoRA: mejora de validación | **17,7 %** en 12 épocas | `telomerase.md` |
+| Fusión compatible | **0,0 %** de degradación, **44,5 %** de mejora | `telomerase.md` |
+| Fusión opuesta | **−87,6 %** → rechazada por el criterio | `telomerase.md` |
+| Crecimiento en profundidad: olvido | **0,0 %** | `growth.md` |
+| Crecimiento en profundidad: ganancia | **95,7 %** con 144 parámetros | `growth.md` |
+| Composición frente al mejor especialista | 1,054 frente a 1,110 | `growth.md` |
+| Cabeza de códigos NCM (validación) | **53,77 %** frente a 3,12 % de azar | esta sesión |
+
+### 3.4 Sistema y escalado
+
+| Medición | Resultado | Fuente |
+| --- | --- | --- |
+| p95 bajo carga, plano de control (6 pares) | mediana **1,52×** a c32 (rango 1,24–2,31×) | `host-guarantee.md` |
+| p95 bajo carga, motor real (4 pares) | mediana **2,47×** a c8 (rango 0,97–2,84×) | ídem |
+| Hardware detectado y medido | 33,37 GFLOPS · 11,46 GB/s · 63,49 GB RAM · 6,4 GB VRAM | `hardware-real.md` |
+| Gossip: cobertura 1 000 nodos, grado 6, fanout 3 | **994/1000** en 10 rondas, **13 362 envíos** frente a 1 000 000 de broadcast (~75× menos) | `gossip.rs` |
+| Gossip sobre anillo (aristas locales) | **< 100 nodos** en 10 rondas — crecimiento **lineal**, declarado | ídem |
+| Predicción de portabilidad (6 perfiles) | error máximo **14,8 %**, medio 7,6 % | `portability-matrix.md` |
+
+**Retractación vigente:** la «garantía de latencia ≤ 2×» se retiró en `v1.3.0`. El `2,31×` era una
+muestra alta; con 6 pares la mediana es 1,52× y el máximo 2,14–2,31×, así que no se puede
+certificar un factor.
+
+---
+
+## 4. Deuda técnica y huecos (el «qué falta»)
+
+Ordenado por lo que rompería primero en un despliegue real.
+
+### 4.1 Bloqueantes para uso real
+
+| Hueco | Por qué importa | Qué haría falta |
+| --- | --- | --- |
+| **Nunca se ha medido en un clúster físico multi-nodo** | Todo lo medido es *loopback*, dos procesos locales o mocks. La latencia de red, el multicast entre segmentos y la contención real no están caracterizadas | Dos máquinas, `--gossip-host` con IP real y el mismo `verify.sh` |
+| **Sin TLS en el ingress** | El prompt de un cliente viaja en claro por la LAN. El token sólo cubre `POST /v1/gossip` | Terminación TLS o `rustls` |
+| **La réplica perdedora no se cancela en el par** | Al ganar una réplica se cierran las demás conexiones y el trabajo local se libera, pero **la petición ya salió**: el experto remoto la ejecuta igual. Con `k=2` el clúster hace el doble de cómputo | Identificador de petición + endpoint de cancelación |
+| **Ganancia real de la lectura replicada sin medir** | `P(min > x) = (1−F(x))^k` supone réplicas independientes; dos nodos del mismo segmento comparten conmutador | Traza de p95 con y sin fan-out en dos máquinas |
+
+### 4.2 Corrección incompleta (nombre más grande que la mecánica)
+
+| Hueco | Qué hay | Qué falta |
+| --- | --- | --- |
+| **NCM coarse-to-fine** | `generate_coarse_to_fine` predice los **tres** niveles en paralelo desde la misma activación; lo progresivo es la reconstrucción | Predicción **condicionada** nivel a nivel, libros con granularidad distinta por nivel y *nested dropout* |
+| **`FrameProjection` congelada** | Matriz sembrada, equivalente a la de *embedding* de entrada | Entrenarla junto al fragmento: exige un objetivo que el repo no tiene |
+| **Gossip «epidémico»** | Anti-entropy por **empuje a pares conocidos**; el grafo de destinatarios es el registro local, no la topología | Reenvío con dedup y límite de saltos, o anti-entropy con reconciliación de vistas |
+| **`TransportEngine` sin cablear** | El trait existe desde `v0.4.0` | El worker sigue usando `PeerPool` sobre `TcpStream` |
+| **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador |
+| **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
+
+### 4.3 Decisiones cerradas, con su condición de reapertura
+
+- **Free-threading** (ADR 0010): el intérprete corre **con GIL** (`sys._is_gil_enabled()` → `True`).
+  Se reabre con un build `3.14t` **y** `torch` para él.
+- **`TensorRT-LLM`** (ADR 0011) y **RoCEv2**: declarados fuera de alcance; su ADR dice qué los
+  reabriría.
+- **`libp2p`/Kademlia**: rechazado; una dependencia nueva pide ADR y aquí el algoritmo son 60 líneas
+  verificables.
+
+---
+
+## 5. Próximos pasos recomendados
+
+1. **Medir en dos máquinas de verdad.** Es el único hueco que invalida la categoría entera de las
+   mediciones de red. Un `verify.sh` contra `--gossip-host <ip-real>` y una traza de p95 con y sin
+   lectura replicada convertirían «diseñado para escalar» en «escala hasta donde se midió».
+2. **Cancelación con identificador de petición.** Cierra el último coste silencioso del hedged
+   read: hoy se paga `k` veces el cómputo y el usuario no puede hacer nada al respecto.
+3. **Reenvío en el gossip antes de bajar el fan-out.** Con empuje puro, reducir el fan-out
+   *empeora* el descubrimiento: cada nodo avisa a menos y nadie reenvía. El orden correcto es
+   primero el reenvío con dedup y límite de saltos, después el fan-out pequeño.
+4. **Cerrar la deuda de la NCM o retirar la promesa.** O se implementa la predicción condicionada
+   entre niveles (con datos `(activación → código)` por nivel), o `generate_coarse_to_fine` deja de
+   sugerir un mecanismo que no ejecuta. La tercera opción —dejarlo como está y documentarlo— ya
+   está hecha en §4.2, y es aceptable, pero conviene decidirla.
+5. **Publicar `1.4.0`.** Las etiquetas llegan a `v1.3.0` y hay cinco commits de trabajo sin
+   publicar. `check_versions.py` mantiene las cifras alineadas; falta el corte de versión.
