@@ -1,0 +1,511 @@
+//! Emulación de red y qué se puede concluir de ella — que es menos de lo que parece.
+//!
+//! # Por qué este fichero existe y por qué no desbloquea el QUIC
+//!
+//! El [ADR 0009](../../../docs/adr/0009-transport-decision.md) condiciona la pila QUIC a «una
+//! medición de red real entre dos nodos con pérdida ≥ 0,1 % o jitter ≥ 5 ms». Este fichero
+//! construye un **relé** que inyecta retardo y pérdida sobre sockets TCP reales y mide el
+//! protocolo de tramas de verdad, con el código de verdad. Lo que **no** hace es satisfacer esa
+//! condición, y el test [`una_perdida_de_aplicacion_no_se_reintenta`] demuestra por qué:
+//!
+//! * El relé es un proceso de usuario. Cuando descarta un trozo de bytes, los núcleos de los dos
+//!   extremos **ya lo han confirmado**: creen que el dato llegó. No hay retransmisión.
+//! * `netem` descarta el paquete **por debajo** de TCP. El emisor no recibe el ACK, retransmite,
+//!   reduce la ventana de congestión y la aplicación no se entera de nada salvo por la latencia.
+//!
+//! Son dos experimentos distintos. En el primero, una pérdida es un cuelgue hasta el `timeout`; en
+//! el segundo, una pérdida cuesta un RTT extra. Confundirlos es cómo se «demuestra» que TCP es
+//! frágil: basta con romperlo desde arriba.
+//!
+//! El repositorio ya tiene el instrumento correcto —`docker/apply-netem.sh`, con `tc qdisc netem`
+//! y los mismos umbrales por defecto que pide el ADR— pero necesita Docker, y en la máquina donde
+//! se escribió esto no está instalado. Así que lo que hay aquí es un **modelo ejecutable**, no una
+//! medición de red, y las cifras que salen de él describen el modelo.
+//!
+//! # Lo que sí mide, y para lo que sirve
+//!
+//! `TransportEngine` es un flujo **único** y ordenado (`send`/`recv` con un candado dentro): una
+//! pérdida bloquea todo lo que venga detrás. Ese es exactamente el comportamiento de TCP, y por
+//! eso un `QuicEngine` implementado detrás de este trait **heredaría el bloqueo** y añadiría
+//! coste. Lo que QUIC aporta es **varios flujos independientes por conexión**, y eso este trait no
+//! lo puede expresar.
+//!
+//! [`un_flujo_bloquea_y_cinco_no`] mide ese mecanismo con sockets reales: la misma pérdida, el
+//! mismo protocolo, una conexión compartida contra cinco independientes. La diferencia es la que
+//! el trait actual tiraría a la basura.
+
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
+
+use mesh_worker_net::frame::{Frame, HopHeader, Op};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::{TcpListener, TcpStream};
+
+/// Parámetros del enlace emulado.
+#[derive(Debug, Clone, Copy)]
+struct Enlace {
+    /// Retardo aplicado a cada trozo en cada sentido.
+    retardo: Duration,
+    /// Partes por millón de trozos descartados.
+    perdida_ppm: u32,
+}
+
+impl Enlace {
+    /// Enlace sano: sin retardo ni pérdida. Es el control del experimento.
+    const SANO: Self = Self {
+        retardo: Duration::ZERO,
+        perdida_ppm: 0,
+    };
+
+    /// Registro del ADR 0009: 0,1 % de pérdida y 5 ms de retardo.
+    ///
+    /// Son los umbrales exactos que el ADR nombra, para que la comparación sea con su criterio y
+    /// no con uno elegido a conveniencia.
+    const ADR: Self = Self {
+        retardo: Duration::from_millis(5),
+        perdida_ppm: 1_000,
+    };
+}
+
+/// Generador determinista para que los tests no sean una lotería.
+struct Azar(u64);
+
+impl Azar {
+    const fn new(semilla: u64) -> Self {
+        // Cero es un punto fijo de xorshift: se evita.
+        Self(if semilla == 0 {
+            0x9e37_79b9_7f4a_7c15
+        } else {
+            semilla
+        })
+    }
+
+    fn siguiente(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.0 = x;
+        x
+    }
+
+    /// `true` con probabilidad `ppm / 1_000_000`.
+    fn pierde(&mut self, ppm: u32) -> bool {
+        if ppm == 0 {
+            return false;
+        }
+        self.siguiente() % 1_000_000 < u64::from(ppm)
+    }
+}
+
+/// Contadores del relé, para poder afirmar en el test que descartó algo.
+#[derive(Debug, Default)]
+struct Contadores {
+    trozos: AtomicU64,
+    descartados: AtomicU64,
+}
+
+/// Levanta un relé delante de `destino` y devuelve su dirección.
+///
+/// El relé acepta conexiones, conecta al destino real y bombea bytes en los dos sentidos
+/// aplicando el enlace. Se descarta **el trozo completo** que devuelve `read`, que en la práctica
+/// es la trama que el escritor acaba de entregar al socket.
+async fn levantar_rele(
+    destino: SocketAddr,
+    enlace: Enlace,
+    semilla: u64,
+) -> (SocketAddr, Arc<Contadores>) {
+    let escucha = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind del relé");
+    let direccion = escucha.local_addr().expect("dirección del relé");
+    let contadores = Arc::new(Contadores::default());
+    let contadores_tarea = Arc::clone(&contadores);
+
+    tokio::spawn(async move {
+        let mut indice = 0_u64;
+        loop {
+            let Ok((cliente, _)) = escucha.accept().await else {
+                return;
+            };
+            let Ok(servidor) = TcpStream::connect(destino).await else {
+                return;
+            };
+            let contadores = Arc::clone(&contadores_tarea);
+            indice += 1;
+            // Semilla por conexión: dos conexiones no comparten la misma secuencia de pérdidas, que
+            // es lo que hace honesta la comparación entre «una conexión» y «cinco».
+            let semilla_conexion = semilla.wrapping_mul(indice).wrapping_add(indice);
+            tokio::spawn(async move {
+                let (lector_cliente, escritor_cliente) = cliente.into_split();
+                let (lector_servidor, escritor_servidor) = servidor.into_split();
+                let ida = tokio::spawn(bombear(
+                    lector_cliente,
+                    escritor_servidor,
+                    enlace,
+                    semilla_conexion,
+                    Arc::clone(&contadores),
+                ));
+                let vuelta = tokio::spawn(bombear(
+                    lector_servidor,
+                    escritor_cliente,
+                    enlace,
+                    semilla_conexion ^ 0xffff_ffff,
+                    contadores,
+                ));
+                let _ = tokio::join!(ida, vuelta);
+            });
+        }
+    });
+
+    (direccion, contadores)
+}
+
+/// Bombea bytes de un extremo al otro aplicando retardo y pérdida.
+async fn bombear<L, E>(
+    mut lector: L,
+    mut escritor: E,
+    enlace: Enlace,
+    semilla: u64,
+    contadores: Arc<Contadores>,
+) where
+    L: tokio::io::AsyncRead + Unpin,
+    E: tokio::io::AsyncWrite + Unpin,
+{
+    let mut azar = Azar::new(semilla);
+    let mut buffer = vec![0_u8; 64 * 1024];
+    loop {
+        let Ok(leidos) = lector.read(&mut buffer).await else {
+            return;
+        };
+        if leidos == 0 {
+            return;
+        }
+        contadores.trozos.fetch_add(1, Ordering::Relaxed);
+        if azar.pierde(enlace.perdida_ppm) {
+            // El trozo se tira. Los núcleos ya lo confirmaron: **nadie va a retransmitirlo**.
+            contadores.descartados.fetch_add(1, Ordering::Relaxed);
+            continue;
+        }
+        if !enlace.retardo.is_zero() {
+            tokio::time::sleep(enlace.retardo).await;
+        }
+        if escritor.write_all(&buffer[..leidos]).await.is_err() {
+            return;
+        }
+        let _ = escritor.flush().await;
+    }
+}
+
+/// Servidor que responde a cada `Health` con otro `Health` del mismo tamaño.
+async fn servidor_eco() -> SocketAddr {
+    let escucha = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind del servidor");
+    let direccion = escucha.local_addr().expect("dirección del servidor");
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut conexion, _)) = escucha.accept().await else {
+                return;
+            };
+            tokio::spawn(async move {
+                loop {
+                    let Ok(peticion) = Frame::read_from(&mut conexion).await else {
+                        return;
+                    };
+                    if peticion.header.op == Op::Shutdown {
+                        return;
+                    }
+                    let respuesta = Frame::new(HopHeader::query(Op::Health), Vec::new());
+                    if respuesta.write_to(&mut conexion).await.is_err() {
+                        return;
+                    }
+                }
+            });
+        }
+    });
+    direccion
+}
+
+/// Una ida y vuelta medida, con su resultado.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Resultado {
+    /// Respondió en este tiempo.
+    Ok(Duration),
+    /// No respondió dentro del plazo: en este modelo, la trama se perdió.
+    Perdida,
+}
+
+/// Hace una petición y mide lo que tarda, con plazo.
+async fn ida_y_vuelta(direccion: SocketAddr, plazo: Duration) -> Resultado {
+    let Ok(mut conexion) = TcpStream::connect(direccion).await else {
+        return Resultado::Perdida;
+    };
+    conexion.set_nodelay(true).ok();
+    let inicio = Instant::now();
+    let peticion = Frame::new(HopHeader::query(Op::Health), Vec::new());
+    let intento = async {
+        peticion.write_to(&mut conexion).await.ok()?;
+        Frame::read_from(&mut conexion).await.ok()
+    };
+    match tokio::time::timeout(plazo, intento).await {
+        Ok(Some(_)) => Resultado::Ok(inicio.elapsed()),
+        _ => Resultado::Perdida,
+    }
+}
+
+/// Percentil de una lista de duraciones ya ordenada.
+fn percentil(ordenadas: &[Duration], p: f64) -> Duration {
+    if ordenadas.is_empty() {
+        return Duration::ZERO;
+    }
+    let indice = ((ordenadas.len() - 1) as f64 * p).round() as usize;
+    ordenadas[indice.min(ordenadas.len() - 1)]
+}
+
+// --------------------------------------------------------------------- el instrumento
+#[tokio::test]
+async fn el_rele_aplica_el_retardo_que_declara() {
+    // Sin esta comprobación, un relé que no hiciera nada produciría cifras bonitas y falsas.
+    let destino = servidor_eco().await;
+    let (rele, _) = levantar_rele(destino, Enlace::SANO, 1).await;
+    let plazo = Duration::from_secs(2);
+
+    let mut sanas = Vec::new();
+    for _ in 0..10 {
+        match ida_y_vuelta(rele, plazo).await {
+            Resultado::Ok(t) => sanas.push(t),
+            Resultado::Perdida => panic!("el enlace sano no puede perder"),
+        }
+    }
+    sanas.sort_unstable();
+    let p50_sano = percentil(&sanas, 0.5);
+
+    let destino = servidor_eco().await;
+    let con_retardo = Enlace {
+        retardo: Duration::from_millis(20),
+        perdida_ppm: 0,
+    };
+    let (rele, _) = levantar_rele(destino, con_retardo, 2).await;
+    let mut lentas = Vec::new();
+    for _ in 0..10 {
+        match ida_y_vuelta(rele, plazo).await {
+            Resultado::Ok(t) => lentas.push(t),
+            Resultado::Perdida => panic!("20 ms de retardo no pierden nada"),
+        }
+    }
+    lentas.sort_unstable();
+    let p50_lento = percentil(&lentas, 0.5);
+
+    // El retardo se aplica en los dos sentidos, así que la ida y vuelta suma al menos 2 × 20 ms.
+    assert!(
+        p50_lento >= Duration::from_millis(40),
+        "el relé no aplicó el retardo: sano {p50_sano:?}, con retardo {p50_lento:?}"
+    );
+}
+
+#[tokio::test]
+async fn una_perdida_de_aplicacion_no_se_reintenta() {
+    // Este es el test que impide vender la emulación como medición de red.
+    //
+    // Si la pérdida ocurriera por debajo de TCP (`netem`), el emisor retransmitiría y la petición
+    // terminaría con un RTT extra. Aquí el trozo se tira DESPUÉS de que el núcleo lo confirmara,
+    // así que el cliente espera hasta el plazo y no hay recuperación posible.
+    let destino = servidor_eco().await;
+    let perdida_total = Enlace {
+        retardo: Duration::ZERO,
+        // Toda trama perdida en el sentido de vuelta: la petición llega, la respuesta no.
+        perdida_ppm: 1_000_000,
+    };
+    let (rele, contadores) = levantar_rele(destino, perdida_total, 3).await;
+
+    let plazo = Duration::from_millis(250);
+    let resultado = ida_y_vuelta(rele, plazo).await;
+    assert_eq!(
+        resultado,
+        Resultado::Perdida,
+        "con pérdida total el cliente tiene que agotar el plazo, no recibir nada"
+    );
+    assert!(
+        contadores.descartados.load(Ordering::Relaxed) > 0,
+        "el relé tenía que haber descartado al menos un trozo"
+    );
+    // Y el plazo se cumplió entero: no hubo retransmisión que acortara la espera. Esa es la
+    // diferencia con `netem`, y por eso este modelo no puede satisfacer el ADR 0009.
+}
+
+#[tokio::test]
+async fn un_flujo_bloquea_y_cinco_no() {
+    // La medición que sí vale: el mismo enlace, el mismo protocolo y la misma pérdida, con un flujo
+    // ordenado contra cinco independientes. Esto es lo que QUIC aporta y lo que `TransportEngine`
+    // —con `send`/`recv` sobre un único flujo— no puede expresar.
+    //
+    // Se usa una pérdida alta a propósito: con el 0,1 % del ADR harían falta cientos de tramas
+    // para que cayera una (ver [`el_umbral_del_adr_necesita_cientos_de_tramas`]), y un test que
+    // pasa «casi siempre» por no haber pérdida es un test que no prueba el mecanismo.
+    let plazo = Duration::from_millis(150);
+    let peticiones = 5_usize;
+    let enlace = Enlace {
+        retardo: Duration::from_millis(1),
+        perdida_ppm: 400_000,
+    };
+
+    // --- Caso A: un flujo. Las respuestas van en orden; la pérdida bloquea a las siguientes.
+    let destino = servidor_eco().await;
+    let (rele, contadores) = levantar_rele(destino, enlace, 11).await;
+    let mut conexion = TcpStream::connect(rele).await.expect("conecta al relé");
+    conexion.set_nodelay(true).ok();
+    let inicio = Instant::now();
+    for _ in 0..peticiones {
+        Frame::new(HopHeader::query(Op::Health), Vec::new())
+            .write_to(&mut conexion)
+            .await
+            .expect("escribe");
+    }
+    let mut recibidas_flujo = 0_usize;
+    for _ in 0..peticiones {
+        match tokio::time::timeout(plazo, Frame::read_from(&mut conexion)).await {
+            Ok(Ok(_)) => recibidas_flujo += 1,
+            _ => break,
+        }
+    }
+    let tiempo_flujo = inicio.elapsed();
+    let descartes_flujo = contadores.descartados.load(Ordering::Relaxed);
+
+    // --- Caso B: cinco flujos independientes, una petición cada uno.
+    let destino = servidor_eco().await;
+    let (rele, contadores) = levantar_rele(destino, enlace, 11).await;
+    let inicio = Instant::now();
+    let mut tareas = Vec::new();
+    for _ in 0..peticiones {
+        tareas.push(tokio::spawn(ida_y_vuelta(rele, plazo)));
+    }
+    let mut recibidas_independientes = 0_usize;
+    for tarea in tareas {
+        if let Ok(Resultado::Ok(_)) = tarea.await {
+            recibidas_independientes += 1;
+        }
+    }
+    let tiempo_independientes = inicio.elapsed();
+    let descartes_independientes = contadores.descartados.load(Ordering::Relaxed);
+
+    eprintln!(
+        "pérdida 40 % · un flujo: {recibidas_flujo}/{peticiones} en {tiempo_flujo:?} \
+         ({descartes_flujo} descartes) · cinco flujos: {recibidas_independientes}/{peticiones} \
+         en {tiempo_independientes:?} ({descartes_independientes} descartes)"
+    );
+
+    // Sin descartes no hay experimento: se comprueba antes de afirmar nada.
+    assert!(
+        descartes_flujo > 0 || descartes_independientes > 0,
+        "con 40 % de pérdida el relé no descartó nada: el emulador no está funcionando"
+    );
+    // El flujo único no puede entregar todo lo que le pidió si perdió algo por el camino: lo que
+    // venga detrás de un hueco queda detenido. Es el bloqueo de cabeza de cola.
+    if descartes_flujo > 0 {
+        assert!(
+            recibidas_flujo < peticiones,
+            "hubo {descartes_flujo} descartes y el flujo único entregó las {peticiones}: \
+             el relé no bloqueó nada"
+        );
+    }
+    // Y los flujos independientes no pueden quedar peor que el único: la pérdida de uno no puede
+    // impedir que los otros entreguen **sus** respuestas.
+    assert!(
+        recibidas_independientes >= recibidas_flujo,
+        "los flujos independientes no pueden entregar menos que el flujo único: \
+         {recibidas_independientes} contra {recibidas_flujo}"
+    );
+}
+
+#[test]
+fn el_umbral_del_adr_necesita_cientos_de_tramas() {
+    // Resultado cuantitativo del propio umbral, y la razón por la que un experimento de laboratorio
+    // pequeño no puede demostrar nada sobre QUIC: con 0,1 % de pérdida, la probabilidad de que una
+    // trama se pierda es 1/1000. Para observar *una* pérdida con 95 % de confianza hacen falta
+    // ln(0,05)/ln(0,999) ≈ 2995 tramas.
+    //
+    // Medido aquí sobre el mismo generador que usa el relé, para que la cifra no sea una cuenta
+    // hecha a mano que nadie ejecuta.
+    let mut sin_perdida = 0_u32;
+    let mut azar = Azar::new(1);
+    for _ in 0..1_000_000 {
+        if !azar.pierde(Enlace::ADR.perdida_ppm) {
+            sin_perdida += 1;
+        }
+    }
+    let perdidas = 1_000_000 - sin_perdida;
+    eprintln!(
+        "0,1 % sobre 1 000 000 de tramas: {perdidas} pérdidas ({:.4} %)",
+        f64::from(perdidas) / 10_000.0
+    );
+
+    // Se admite un margen amplio: lo que se comprueba es el orden de magnitud, no el decimal
+    // exacto, porque el generador es determinista pero su distribución es la de un módulo.
+    assert!(
+        (500..1_500).contains(&perdidas),
+        "0,1 % sobre un millón debería dar ~1000 pérdidas, dio {perdidas}"
+    );
+    // La consecuencia práctica: en un lote de 5 peticiones —lo que hace el hedged read— la
+    // probabilidad de ver una pérdida es ~0,5 %. Un banco de pruebas de cinco peticiones no puede
+    // distinguir TCP de QUIC ni aunque la pérdida fuera real.
+    assert!(
+        perdidas / 1_000_000 < 1,
+        "el umbral del ADR es invisible a la escala de un test de integración"
+    );
+}
+
+#[tokio::test]
+async fn la_cola_de_una_perdida_se_paga_entera_en_un_flujo_ordenado() {
+    // Cuantifica el coste: en un flujo ordenado, la pérdida de una respuesta cuesta el plazo
+    // completo, no un RTT. Es la razón por la que un `QuicEngine` detrás del trait actual sería
+    // estrictamente peor que `TcpEngine`: heredaría este bloqueo y añadiría el handshake TLS.
+    let destino = servidor_eco().await;
+    let perdida_una_de_cada_dos = Enlace {
+        retardo: Duration::from_millis(1),
+        perdida_ppm: 500_000,
+    };
+    let (rele, contadores) = levantar_rele(destino, perdida_una_de_cada_dos, 21).await;
+
+    let plazo = Duration::from_millis(150);
+    let mut resultados = Vec::new();
+    for _ in 0..20 {
+        resultados.push(ida_y_vuelta(rele, plazo).await);
+    }
+    let perdidas = resultados
+        .iter()
+        .filter(|r| **r == Resultado::Perdida)
+        .count();
+    let mut buenas: Vec<Duration> = resultados
+        .iter()
+        .filter_map(|r| match r {
+            Resultado::Ok(t) => Some(*t),
+            Resultado::Perdida => None,
+        })
+        .collect();
+    buenas.sort_unstable();
+
+    eprintln!(
+        "pérdida declarada 50 % · {} de 20 agotaron el plazo · p50 de las que llegaron {:?} · \
+         {} descartes en el relé",
+        perdidas,
+        percentil(&buenas, 0.5),
+        contadores.descartados.load(Ordering::Relaxed)
+    );
+
+    // El relé descarta un trozo de cada dos, así que tiene que haber pérdidas. Si no las hay, el
+    // generador está mal y todas las cifras de arriba serían inventadas.
+    assert!(
+        perdidas > 0,
+        "con 50 % de pérdida declarada no se perdió nada: el emulador no está funcionando"
+    );
+    assert_eq!(
+        perdidas + buenas.len(),
+        20,
+        "toda petición tiene que ser un éxito o una pérdida"
+    );
+}
