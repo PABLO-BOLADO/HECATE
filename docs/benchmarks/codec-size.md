@@ -35,10 +35,16 @@ Casos límite medidos con el mismo código:
 | `health` sin campos opcionales | 15 B + 8 B de prefijo = **23 B** | **16 B** |
 | `health` con 200 B de payload | 223 B | **216 B** |
 | `forward` completo (arriba) | 123 B | 54 B |
+| **`forward` con 100 B de payload** (trama entera) | **185 B** | **129 B** (−30 %, cabe en LoRa) |
 
 Con payload grande la ventaja se diluye, y eso es correcto: el ahorro está en la cabecera, y la
 cabecera es lo que domina en las tramas de control (`health`, `describe`, `error`), que son la
 mayoría del tráfico de un enjambre ocioso.
+
+La última fila es la que decide un despliegue real: no «cuánto mide la cabecera» sino «cabe la
+petición». Un `forward` con 100 bytes de activaciones mide **129 B** en compacto, así que entra
+holgado en los 246 útiles de LoRa; en JSON mide 185 B y también entra, pero con 56 B menos de
+margen para el siguiente campo que alguien añada.
 
 ## 3. Qué cuesta el formato compacto
 
@@ -69,15 +75,49 @@ coincida por azar, 2⁻³².
 
 | Enlace | Códec | Motivo |
 | --- | --- | --- |
-| TCP, QUIC, loopback | `json` | Los 69 B ahorrados no se notan y el JSON se lee con `tcpdump` |
-| UDP con MTU de red (1200) | `json` | El payload es lo que domina |
+| TCP, QUIC, loopback | `json` | Los 69 B ahorrados no se notan, el JSON se lee con `tcpdump`, y **`compact` no funciona sobre TCP** (ver abajo) |
+| UDP con MTU de red (1200) | `json` o `compact` | El payload es lo que domina; el ahorro es pequeño pero el formato no estorba |
 | **UDP con MTU de LoRa (255)** | **`compact`** | 123 B de cabecera sobre 246 útiles es la diferencia entre mandar activaciones o no |
 | BLE (futuro) | `compact` | Mismo argumento, MTU aún menor |
 
 El valor por omisión es `json`, igual que el transporte por omisión es TCP: lo nuevo se enciende a
-sabiendas.
+sabiendas. `--frame-codec compact` afecta a **las dos salidas**: el cliente de `bench` y el pool de
+reenvío del nodo (`PeerPool`), que es el que habla con el siguiente salto del pipeline.
 
-## 6. Lo que **no** se midió
+### `compact` exige `--transport udp`, y no es una limitación cosmética
+
+El framing de TCP lee los 8 bytes del prefijo **del formato JSON** y usa los cuatro primeros como
+longitud de la trama. Con una trama compacta esos bytes son `op, version, total_len_hi,
+total_len_lo`, que para un `Health` dan ≈ **50 MB**: por debajo del máximo de payload, así que no hay
+error y el receptor se queda esperando datos que no llegan. **Cuelgue, no fallo.**
+
+Por eso el arranque rechaza `--frame-codec compact` con cualquier transporte que no sea `udp`, con un
+mensaje que lo explica. La condición para levantar la restricción está en el ADR 0017: darle al
+transporte su propio prefijo de longitud, que es un cambio de cable.
+
+## 6. Que el formato sobreviva al cable, no sólo que ahorre
+
+El ahorro no sirve de nada si la trama no llega. Está medido con el emulador de red del propio
+repositorio: **100 peticiones de 1 KiB con un 20 % de descarte real de datagramas, en compacto**
+(`el_codificador_compacto_sobrevive_al_mismo_veinte_por_ciento_de_perdida`, en
+`tests/network_emulation.rs`). Medido: **96/100 en 41 s**, la misma cifra que el mismo escenario en
+JSON. La prueba exige tres cosas a la vez: que se resuelvan al menos 90, que el compacto envíe menos
+bytes que el JSON para la misma carga, y que el receptor reconozca la trama con `decode_auto` sin que
+nadie le diga qué formato llega.
+
+### Y una cifra que no es la que uno espera
+
+La misma prueba imprime los bytes enviados: **104 000 B en compacto frente a 104 700 B en JSON**
+sobre 100 peticiones, es decir **7 B por trama**. No es un error: una trama `health` con 1 KiB de
+payload **no tiene cabecera que ahorrar**, porque `health` casi no lleva campos opcionales (15 B de
+JSON frente a 16 B fijos del compacto) y el payload es el 98 % de la trama.
+
+El ahorro del 56 % está donde está el tráfico de control, no donde está el tráfico de datos. Quien
+lea esta tabla tiene que ver las dos cosas: el formato ahorra mucho en cabeceras ricas (`forward` con
+traza, `auth` y `request_id`) y casi nada en una trama de datos desnuda. Prometer «−56 % por trama»
+sin decir esto sería vender el mejor caso como si fuera el típico.
+
+## 7. Lo que **no** se midió
 
 - **No hay medición con hardware LoRa real.** El argumento del tamaño es aritmética sobre el MTU
   declarado, no una prueba en un radioenlace.

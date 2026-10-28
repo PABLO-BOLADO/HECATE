@@ -40,10 +40,15 @@ incompatible: el códec por omisión sigue siendo JSON y `--skill-top-k` vale 1.
   `matematicas@ncm-math`.
 - **Códec de trama compacto para enlaces restringidos.** `Frame::encode_compact` /
   `decode_compact` con cabecera fija de 16 B y bloque TLV. `--frame-codec json|compact` en el
-  cliente de workers, y el worker contesta en el códec de la petición. Medido: una cabecera
-  `forward` pasa de **123 B a 54 B** (−56 %) y un `health` desnudo ocupa **16 B**, que es lo que
-  hace que un `health` con 200 B de payload quepa en los 246 útiles de LoRa
-  (`docs/benchmarks/codec-size.md`, ADR 0017).
+  cliente de workers y en el **pool de reenvío del nodo** (`PeerPool`), y el worker contesta en el
+  códec de la petición. Medido: una cabecera `forward` pasa de **123 B a 54 B** (−56 %), un
+  `health` desnudo ocupa **16 B**, y un `forward` con 100 B de payload pasa de **185 B a 129 B**
+  (−30 %), que cabe en los 246 útiles de LoRa (`docs/benchmarks/codec-size.md`, ADR 0017).
+- **`--frame-codec compact` exige `--transport udp`, y el arranque lo comprueba.** El framing de TCP
+  lee los 8 B del prefijo del formato JSON y usa los cuatro primeros como longitud; con una trama
+  compacta eso son ≈ 50 MB por debajo del máximo de payload, así que **no da error: se cuelga**.
+  Rechazarlo al arrancar es la única respuesta honesta hasta que el framing sea independiente del
+  formato. Medido sobre UDP: **96/100** con 20 % de descarte real.
 - **`Frame::decode_auto` / `detect_codec`**: se lee cualquiera de los dos formatos. Distingue por
   tres condiciones a la vez —código de operación válido, `COMPACT_VERSION` en el byte 1 y CRC32
   correcto—, así que un JSON no puede confundirse con una trama compacta.

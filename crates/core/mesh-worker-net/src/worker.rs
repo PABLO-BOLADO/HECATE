@@ -115,6 +115,12 @@ pub struct WorkerConfig {
     /// cómo salen los reenvíos. Se inyectan por separado porque un nodo puede escuchar y hablar
     /// por el mismo transporte, pero nada obliga a que la topología sea simétrica.
     pub connector: Option<Arc<dyn crate::TransportConnector>>,
+    /// Códec con el que el pool escribe los **reenvíos** hacia pares.
+    ///
+    /// La entrada no lo necesita: el worker detecta el códec de cada trama recibida y contesta en
+    /// el mismo. Esto sólo decide cómo sale un reenvío hacia el siguiente salto. Por omisión,
+    /// [`Codec::Json`].
+    pub codec: crate::frame::Codec,
 }
 
 impl WorkerConfig {
@@ -147,6 +153,7 @@ impl WorkerConfig {
             admission: None,
             listener: None,
             connector: None,
+            codec: crate::frame::Codec::Json,
         })
     }
 
@@ -418,7 +425,8 @@ impl Worker {
             ewma_us: AtomicU64::new(0),
             pool: config
                 .connector
-                .map_or_else(PeerPool::new, PeerPool::with_connector),
+                .map_or_else(PeerPool::new, PeerPool::with_connector)
+                .with_codec(config.codec),
             token: config.token,
             gate: Arc::new(ServiceGate::new()),
             admission: config.admission,

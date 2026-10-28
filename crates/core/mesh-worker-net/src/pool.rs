@@ -29,7 +29,7 @@ use tokio::sync::Mutex;
 
 use crate::{
     error::WorkerError,
-    frame::Frame,
+    frame::{Codec, Frame},
     transport::{TcpStreamConnector, TransportConnector, TransportStream},
 };
 
@@ -50,6 +50,7 @@ type IdleStreams = HashMap<SocketAddr, Vec<Box<dyn TransportStream>>>;
 pub struct PeerPool {
     inner: Arc<Mutex<IdleStreams>>,
     connector: Arc<dyn TransportConnector>,
+    codec: Codec,
 }
 
 impl std::fmt::Debug for PeerPool {
@@ -82,7 +83,26 @@ impl PeerPool {
         Self {
             inner: Arc::new(Mutex::new(HashMap::new())),
             connector,
+            codec: Codec::Json,
         }
+    }
+
+    /// Escribe las tramas de reenvío con el códec dado.
+    ///
+    /// Sin esto, `--frame-codec` sólo afectaba al cliente de `bench` y el reenvío del enjambre
+    /// seguía yendo en JSON: el códec existía y no se usaba donde hace falta. El códec de lectura
+    /// es siempre automático ([`Frame::decode_auto`]), así que un par adelantado no rompe el
+    /// mensaje.
+    #[must_use]
+    pub fn with_codec(mut self, codec: Codec) -> Self {
+        self.codec = codec;
+        self
+    }
+
+    /// Códec con el que el pool escribe los reenvíos.
+    #[must_use]
+    pub const fn codec(&self) -> Codec {
+        self.codec
     }
 
     /// Backend con el que se abren los flujos nuevos.
@@ -102,14 +122,14 @@ impl PeerPool {
     /// Devuelve [`WorkerError::Peer`] si el vecino no responde o responde con error.
     pub async fn send(&self, peer: SocketAddr, request: &Frame) -> Result<Frame, WorkerError> {
         if let Some(mut stream) = self.checkout(peer).await
-            && let Ok(response) = Self::exchange(&mut *stream, request).await
+            && let Ok(response) = Self::exchange(&mut *stream, request, self.codec).await
         {
             self.checkin(peer, stream).await;
             return Ok(response);
         }
         // Sin flujo en el pool (o flujo muerto): se abre uno nuevo con el conector.
         let mut stream = self.connect(peer).await?;
-        let response = Self::exchange(&mut *stream, request).await?;
+        let response = Self::exchange(&mut *stream, request, self.codec).await?;
         self.checkin(peer, stream).await;
         Ok(response)
     }
@@ -117,8 +137,9 @@ impl PeerPool {
     async fn exchange(
         stream: &mut dyn TransportStream,
         request: &Frame,
+        codec: Codec,
     ) -> Result<Frame, WorkerError> {
-        let bytes = request.encode()?;
+        let bytes = request.encode_with(codec)?;
         stream
             .send_frame(&bytes)
             .await
@@ -137,7 +158,7 @@ impl PeerPool {
                     .map_or_else(|| "flujo sin dirección".to_owned(), |peer| peer.to_string()),
                 detail: format!("lectura de respuesta: {error}"),
             })?;
-        Frame::decode(&response)
+        Frame::decode_auto(&response)
     }
 
     async fn connect(&self, peer: SocketAddr) -> Result<Box<dyn TransportStream>, WorkerError> {
@@ -200,6 +221,75 @@ mod tests {
         assert_eq!(pool.idle(peer).await, 0);
         assert_eq!(pool.peers().await, 0);
         pool.clear().await;
+    }
+
+    #[test]
+    fn el_pool_escribe_json_si_nadie_dice_lo_contrario() {
+        // El valor por omisión importa: encender el códec compacto sin querer cambiaría el cable
+        // de todo el que use el pool, y un receptor que no lo entienda lo notaría como corrupción.
+        assert_eq!(PeerPool::new().codec(), Codec::Json);
+        assert_eq!(
+            PeerPool::new().with_codec(Codec::Compact).codec(),
+            Codec::Compact
+        );
+    }
+
+    /// El pool **usa** el códec configurado, ida y vuelta, por un transporte de verdad.
+    ///
+    /// Se comprueba así y no mirando bytes sueltos porque lo que hay que demostrar es la cadena
+    /// completa: el pool escribe compacto, el transporte lo entrega, el receptor lo detecta sin que
+    /// nadie le diga qué formato llega y el pool lo vuelve a leer.
+    ///
+    /// Va sobre **UDP** y no sobre TCP por una razón que costó encontrar (ver ADR 0017): el framing
+    /// del transporte TCP lee los 8 bytes del prefijo **del formato JSON** y toma los cuatro
+    /// primeros como longitud. Con una trama compacta eso da `total ≈ 50 MB` y el `recv` espera
+    /// medio centenar de megabytes que no van a llegar: cuelgue silencioso, no error. UDP lleva su
+    /// propia cabecera de fragmentación y entrega la trama entera sin interpretarla.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn el_pool_compacto_habla_por_udp() {
+        use crate::transport::TransportListener;
+        use crate::udp::{Mtu, UdpConnector, UdpListener};
+
+        let destino = UdpListener::bind("127.0.0.1:0".parse().expect("dirección"), Mtu::Red)
+            .expect("bind UDP");
+        let address = destino.local_addr().expect("dirección del listener");
+
+        // Eco que hace lo mismo que el worker de producción: lee con `decode_auto` y contesta en el
+        // códec de la petición. Un eco que sólo entienda un formato tarda una eternidad en decir
+        // «no te entiendo» en vez de fallar.
+        tokio::spawn(async move {
+            while let Ok(mut stream) = destino.accept().await {
+                tokio::spawn(async move {
+                    while let Ok(bytes) = stream.recv_frame().await {
+                        let codec = Frame::detect_codec(&bytes);
+                        let Ok(peticion) = Frame::decode_auto(&bytes) else {
+                            return;
+                        };
+                        let respuesta =
+                            Frame::new(HopHeader::query(peticion.header.op), Vec::new());
+                        let Ok(encoded) = respuesta.encode_with(codec) else {
+                            return;
+                        };
+                        if stream.send_frame(&encoded).await.is_err() {
+                            return;
+                        }
+                    }
+                });
+            }
+        });
+
+        let pool = PeerPool::with_connector(std::sync::Arc::new(UdpConnector::red()))
+            .with_codec(Codec::Compact);
+        let peticion = Frame::new(HopHeader::query(Op::Health), Vec::new());
+        let respuesta = tokio::time::timeout(
+            std::time::Duration::from_secs(10),
+            pool.send(address, &peticion),
+        )
+        .await
+        .expect("el reenvío no puede colgarse")
+        .expect("health compacto");
+
+        assert_eq!(respuesta.header.op, Op::Health);
     }
 
     #[tokio::test]

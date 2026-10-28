@@ -606,6 +606,11 @@ async fn serve(args: &[String]) -> CliResult {
         admission: Some(admission),
         listener,
         connector,
+        // El códec viaja al **pool de reenvío**, no al listener: la entrada detecta el códec de
+        // cada trama y contesta en el mismo, pero un reenvío hacia el siguiente salto necesita
+        // que alguien elija. Antes de esto `--frame-codec` sólo afectaba al cliente de `bench`,
+        // así que el flag existía y el enjambre seguía hablando JSON.
+        codec: parse_frame_codec(args)?,
     };
     let worker = Worker::bind(config).await?;
     let address = worker.local_addr()?;
@@ -1027,13 +1032,40 @@ fn spawn_discovery(
 /// de omisión: el formato compacto **no puede representar todo** (`d_model`, textos de más de 255
 /// bytes, números fuera de `u16`) y en un enlace de banda ancha los bytes que ahorra no valen nada.
 /// Se elige a sabiendas, para un enlace restringido.
+///
+/// # Por qué `compact` exige UDP
+///
+/// El framing del transporte TCP **no es suyo**: lee los 8 bytes de prefijo del propio formato JSON
+/// y toma los cuatro primeros como longitud de la trama ([`mesh_worker_net::TcpStreamChannel`]). Una
+/// trama compacta empieza por `op, version, total_len_hi, total_len_lo`, así que esos cuatro bytes
+/// se interpretan como una longitud de decenas de megabytes y el `recv` se queda esperando a que
+/// lleguen. No da error: **se cuelga**, y un nodo que se cuelga en la primera petición es peor que
+/// uno que se niega a arrancar.
+///
+/// UDP sí lleva su propia cabecera de fragmentación (mensaje, índice, total), así que entrega la
+/// trama entera sin interpretarla y el códec le da igual. Hasta que el framing de TCP y QUIC sea
+/// independiente del formato —un prefijo de longitud propio, que es un cambio de cable— la
+/// combinación se rechaza al arrancar con un mensaje que dice exactamente esto.
 fn parse_frame_codec(
     args: &[String],
 ) -> Result<mesh_worker_net::frame::Codec, Box<dyn std::error::Error>> {
-    match value(args, "--frame-codec") {
-        Some(raw) => Ok(mesh_worker_net::frame::Codec::parse(raw)?),
-        None => Ok(mesh_worker_net::frame::Codec::Json),
+    let codec = match value(args, "--frame-codec") {
+        Some(raw) => mesh_worker_net::frame::Codec::parse(raw)?,
+        None => mesh_worker_net::frame::Codec::Json,
+    };
+    if codec == mesh_worker_net::frame::Codec::Compact {
+        let transporte = value(args, "--transport").unwrap_or("tcp");
+        if !transporte.eq_ignore_ascii_case("udp") {
+            return Err(format!(
+                "--frame-codec compact requiere --transport udp: el framing de `{transporte}` usa \
+                 el prefijo de longitud del formato JSON, así que una trama compacta se leería como \
+                 una longitud de decenas de megabytes y el nodo se quedaría esperando. Ver \
+                 docs/adr/0017-compact-codec.md"
+            )
+            .into());
+        }
     }
+    Ok(codec)
 }
 
 /// Dirección que se publica en el anuncio de gossip a partir de la de `--listen`.

@@ -412,6 +412,10 @@ impl Cluster {
                 // transporte real.
                 listener: None,
                 connector: None,
+                // El banco de pruebas en proceso habla JSON, que es el códec por omisión: si
+                // aquí se usara otro, los ensayos de failover medirían un cable que producción
+                // no tiene.
+                codec: mesh_worker_net::frame::Codec::Json,
             };
             let worker = Worker::bind(config)
                 .await

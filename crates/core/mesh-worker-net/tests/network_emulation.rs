@@ -504,6 +504,17 @@ async fn la_perdida_aparece_en_la_cola_y_no_como_bytes_perdidos() {
 ///
 /// Usa el [`UdpListener`] real del crate y no sockets a mano: lo que se quiere medir es el
 /// transporte que se va a desplegar, no un eco paralelo que podría ser más indulgente.
+///
+/// # Por qué detecta el códec y contesta en el mismo
+///
+/// La primera versión usaba `Frame::decode`, que sólo entiende JSON. Con una trama compacta el
+/// `else { return; }` **mataba la tarea sin contestar**, y el cliente se quedaba esperando hasta
+/// agotar su plazo: el test no fallaba diciendo «no entiendo tu código», tardaba **54 minutos** y
+/// luego fallaba por el umbral de entregas. Un instrumento que sólo sabe leer un formato convierte
+/// un fallo de cableado en un tiempo de espera.
+///
+/// Ahora hace lo mismo que el worker de producción: `Frame::decode_auto` para leer y responder en
+/// el códec de la petición (`Frame::detect_codec`). El caso JSON no cambia de comportamiento.
 fn servidor_udp(mtu: Mtu) -> SocketAddr {
     let listener =
         UdpListener::bind("127.0.0.1:0".parse().expect("dirección"), mtu).expect("bind UDP");
@@ -512,11 +523,12 @@ fn servidor_udp(mtu: Mtu) -> SocketAddr {
         while let Ok(mut stream) = listener.accept().await {
             tokio::spawn(async move {
                 while let Ok(bytes) = stream.recv_frame().await {
-                    let Ok(peticion) = Frame::decode(&bytes) else {
+                    let codec = Frame::detect_codec(&bytes);
+                    let Ok(peticion) = Frame::decode_auto(&bytes) else {
                         return;
                     };
                     let respuesta = Frame::new(HopHeader::query(peticion.header.op), Vec::new());
-                    if let Ok(encoded) = respuesta.encode()
+                    if let Ok(encoded) = respuesta.encode_with(codec)
                         && stream.send_frame(&encoded).await.is_err()
                     {
                         return;
@@ -710,6 +722,103 @@ async fn cien_peticiones_de_un_kilobyte_con_un_veinte_por_ciento_de_perdida() {
         p95 < Duration::from_secs(2),
         "el p95 fue {p95:?}: las peticiones que se resuelven lo hacen dentro del techo de plazo, \
          así que un p95 de segundos significa que el reintento no está acortando la espera"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn el_codificador_compacto_sobrevive_al_mismo_veinte_por_ciento_de_perdida() {
+    // El mismo escenario que el test anterior, pero con el códec **compacto**: 100 peticiones de 1
+    // KiB con un 20 % de descarte real. Lo que se demuestra no es sólo que el formato ahorre bytes
+    // (eso se mide en `frame.rs`), sino que **sobrevive al cable**: una trama compacta atraviesa el
+    // mismo emulador con la misma pérdida y se vuelve a leer.
+    //
+    // Se decodifica con `decode_auto`, que es lo que hace el receptor real: el códec de escritura
+    // es una elección, el de lectura no.
+    const PETICIONES: usize = 100;
+    const PERDIDA_PPM: u32 = 200_000;
+    const TAMANO: usize = 1024;
+
+    let destino = servidor_udp(Mtu::Red);
+    let perfil = NetemProfile {
+        retardo: Duration::ZERO,
+        perdida_ppm: PERDIDA_PPM,
+        modo: Perdida::Descarte,
+        semilla: 20_261_232,
+    };
+    let proxy = NetemUdpProxy::start(destino, perfil)
+        .await
+        .expect("proxy UDP");
+    let conector = UdpConnector::red();
+
+    let mut resueltas = 0_usize;
+    let mut bytes_compactos = 0_usize;
+    let mut bytes_json = 0_usize;
+    // Cortafuegos del instrumento: si las primeras peticiones no reciben **nada**, el problema es
+    // de cableado y no de pérdida. Sin esto el bucle agota el plazo de las 100 y el fallo aparece
+    // como un umbral incumplido media hora después. Un test que tarda una hora en decir «no te
+    // entiendo» no está midiendo nada.
+    let mut fallos_seguidos = 0_usize;
+    let inicio = Instant::now();
+    for _ in 0..PETICIONES {
+        let Ok(mut flujo) = conector.connect(proxy.local_addr()).await else {
+            continue;
+        };
+        let frame = Frame::new(HopHeader::query(Op::Health), vec![7_u8; TAMANO]);
+        let peticion = frame.encode_compact().expect("trama compacta de 1 KiB");
+        let json = frame.encode().expect("trama json de 1 KiB");
+        bytes_compactos += peticion.len();
+        bytes_json += json.len();
+        let resuelta = if flujo.send_frame(&peticion).await.is_err() {
+            false
+        } else if let Ok(respuesta) = flujo.recv_frame().await {
+            // El receptor real hace exactamente esto: acepta cualquiera de los dos formatos.
+            matches!(
+                Frame::decode_auto(&respuesta),
+                Ok(leida) if leida.header.op == Op::Health
+            )
+        } else {
+            false
+        };
+        if resuelta {
+            resueltas += 1;
+            fallos_seguidos = 0;
+        } else {
+            fallos_seguidos += 1;
+            assert!(
+                fallos_seguidos < 5,
+                "cinco peticiones seguidas sin respuesta: el receptor del test no está leyendo \
+                 la trama compacta. Es un fallo de cableado, no de pérdida: con un 20 % de \
+                 descarte lo esperable es acertar muchas más de cinco seguidas."
+            );
+        }
+    }
+    let transcurrido = inicio.elapsed();
+
+    let stats = proxy.stats();
+    assert!(
+        stats.descartados > 0,
+        "con un 20 % declarado el proxy no descartó ningún datagrama: el experimento no ocurrió"
+    );
+
+    eprintln!(
+        "UDP 1 KiB compacto · {PETICIONES} peticiones con {:.1} % de pérdida real: {resueltas}/{} \
+         · {bytes_compactos} B compactos frente a {bytes_json} B en JSON · total {transcurrido:?}",
+        f64::from(PERDIDA_PPM) / 10_000.0,
+        PETICIONES
+    );
+
+    // Mismo umbral y mismo motivo que el test en JSON: el borde de lo medido mide la carga de la
+    // máquina, no el diseño. Y el mismo suelo de entrega: si el códec compacto perdiera alguna
+    // trama por el camino, esta cifra se caería respecto de la del test en JSON.
+    assert!(
+        resueltas >= 90,
+        "con un {:.1} % de pérdida el códec compacto resolvió {resueltas} de {PETICIONES}: el \
+         formato binario no está atravesando el enlace restringido",
+        stats.fraccion_afectada() * 100.0
+    );
+    assert!(
+        bytes_compactos < bytes_json,
+        "el compacto envió {bytes_compactos} B y el JSON habría enviado {bytes_json} B"
     );
 }
 

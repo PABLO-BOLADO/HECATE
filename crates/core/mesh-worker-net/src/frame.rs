@@ -1318,4 +1318,36 @@ mod tests {
             compacto.len()
         );
     }
+
+    #[test]
+    fn la_trama_entera_con_datos_es_mucho_mas_pequena() {
+        // Lo que de verdad viaja: cabecera **y** 100 bytes de activaciones. La comparación de
+        // cabeceras solas (arriba) mide el formato; ésta mide el cable, y es la que decide si una
+        // petición real cabe o no en un enlace restringido.
+        let frame = Frame::new(
+            HopHeader::forward(Some("req-lora-01".to_owned()), 4, 8, 25),
+            vec![0x5a; 100],
+        );
+        let json = frame.encode().expect("json");
+        let compacto = frame.encode_compact().expect("compacto");
+        eprintln!(
+            "trama forward con 100 B de payload: json {} B · compacta {} B · ahorro {:.0} % · \
+             cabe en LoRa: {}",
+            json.len(),
+            compacto.len(),
+            (1.0 - compacto.len() as f64 / json.len() as f64) * 100.0,
+            if compacto.len() <= 246 { "sí" } else { "no" }
+        );
+        assert!(
+            compacto.len() <= 246,
+            "un forward con 100 B de payload tiene que caber en LoRa: {} bytes",
+            compacto.len()
+        );
+        assert!(
+            compacto.len() < json.len(),
+            "con payload incluido el compacto sigue ganando: {} frente a {}",
+            compacto.len(),
+            json.len()
+        );
+    }
 }

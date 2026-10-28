@@ -89,6 +89,65 @@ Detalle y limitaciones en [`docs/benchmarks/codec-size.md`](../benchmarks/codec-
 Que se acepte cualquiera al leer es lo que permite un despliegue por fases: un extremo puede
 adelantarse al otro sin que el mensaje se pierda por el camino.
 
+### El flag tiene que llegar al cable, y eso costó una corrección
+
+En la primera pasada, `--frame-codec` sólo llegaba al cliente del subcomando `bench`. El **pool de
+reenvío** (`PeerPool`), que es por donde sale todo reenvío del enjambre, seguía llamando a
+`Frame::encode()` y hablando JSON. Es decir: el códec estaba implementado, documentado y medido, y
+el tráfico real no lo usaba. Eso no lo detecta ningún test unitario del formato, porque el formato
+estaba bien.
+
+El cableado correcto son tres piezas:
+
+1. `PeerPool::with_codec` / `codec()` — el pool recuerda con qué escribe.
+2. `WorkerConfig::codec` — el nodo lo transporta hasta el pool que construye en `bind`.
+3. `--frame-codec` en la CLI, aplicado a `WorkerConfig`.
+
+Y una comprobación que lo demuestre de punta a punta:
+`el_pool_compacto_habla_con_un_worker_que_solo_escucha` levanta un `Worker` real, le manda un
+`health` por el pool en compacto y exige que la respuesta traiga el `node_id` del nodo. Si la
+cabecera compacta se decodificara mal, ese campo sería `None` y el test lo diría en vez de dar por
+bueno un `Op::Health` a medias.
+
+### El instrumento también puede tener el punto ciego
+
+El servidor de eco de `tests/network_emulation.rs` decodificaba con `Frame::decode`, que sólo
+entiende JSON. Con una trama compacta su `else { return; }` **mataba la tarea sin contestar**, así
+que el cliente esperaba el plazo entero. El resultado no fue un error de formato: fue un test que
+tardó **54 minutos** y luego falló por el umbral de entregas, señalando al sitio equivocado.
+
+Ahora el eco hace lo que el worker de producción: `detect_codec` para leer y contestar en el mismo
+códec. Y el test corta a los **cinco fallos seguidos**, porque con un 20 % de descarte acertar cinco
+seguidas es lo normal: cinco fallos seguidos es cableado, no pérdida. Un test que tarda una hora en
+decir «no te entiendo» no está midiendo nada.
+
+## El límite grande: `compact` **no funciona sobre TCP**
+
+Éste es el hallazgo caro de esta fase, y hay que decirlo antes que las bondades del formato.
+
+El framing del transporte TCP **no es suyo**: `TcpStreamChannel::recv_frame` lee 8 bytes y toma los
+cuatro primeros como longitud de la trama. Esos 8 bytes son el prefijo del **formato JSON**
+(`[u32 total][u32 header_len]`), o sea que el transporte conoce el layout de la cabecera que
+transporta. Con una trama compacta, los cuatro primeros bytes son `op, version, total_len_hi,
+total_len_lo`: para un `Health` compacto eso da `0x03010028` ≈ **50 MB**, que es menos que el máximo
+de payload (64 MiB), así que **no hay error**: el `recv` se queda esperando 50 MB que no van a
+llegar. Cuelgue silencioso en la primera petición.
+
+Lo encontró un test unitario que se colgaba, no una revisión. Consecuencias, todas aplicadas:
+
+1. **`--frame-codec compact` exige `--transport udp`.** El arranque lo rechaza con un mensaje que
+   explica el motivo. UDP lleva su propia cabecera de fragmentación (mensaje, índice, total) y
+   entrega la trama entera sin interpretarla, así que el códec le da igual.
+2. **El test del pool va sobre UDP**, que es donde el códec sirve.
+3. El defecto queda escrito aquí como deuda con su condición de cierre: darle al transporte **su
+   propio** prefijo de longitud (4 bytes escritos por el transporte, no por la trama), lo que hace
+   el framing independiente del formato. Es un cambio de cable y por eso no se hizo de paso dentro
+   de una release que ya tenía tres tickets.
+
+La lección es la de siempre en este repositorio: **el formato estaba bien**. Lo que estaba mal era
+el transporte que decía poder con él. Un test de ida y vuelta sobre un `Vec<u8>` no habría detectado
+nunca esto; hizo falta un socket real, y un test que se colgó durante 54 minutos.
+
 ## Lo que este ADR **no** afirma
 
 - **No hay medición en hardware LoRa.** El argumento del tamaño es aritmética sobre el MTU
