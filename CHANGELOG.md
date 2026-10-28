@@ -7,7 +7,68 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
-## [1.4.0] - 2026-10-28
+## [1.5.0] - 2026-10-28
+
+Autenticación por nodo en el gossip y la pieza de la NCM que faltaba. **QUIC no entra en esta
+versión**, y no por olvido: el [ADR 0009](docs/adr/0009-transport-decision.md) cerró esa decisión
+con una condición de reapertura comprobable —una medición de red real entre dos nodos con pérdida—
+que sigue sin cumplirse porque este repositorio todavía no se ha medido en dos máquinas. Añadir la
+pila antes sería pagar 30 cajas para un beneficio que no se puede medir.
+
+### Añadido
+
+- **Gossip firmado con ed25519** (`mesh_discovery::signing`). `GossipPayload` gana `public_key` y
+  `signature`, y se firma una **codificación canónica propia** con prefijo de dominio
+  (`hecate-gossip-v1`) y longitud por campo, no la salida de `serde_json`: un serializador puede
+  reordenar o reformatear un campo entre versiones y la firma pasaría a significar otra cosa sin
+  que nadie lo notara. La clave pública entra en los bytes firmados, porque si quedara fuera un
+  atacante podría sustituirla y volver a firmar.
+- **`GossipPins`: emparejamiento `node_id → clave` por confianza en el primer uso.** Una firma
+  válida prueba **quién firmó**, no **a quién representa** — `node_id` es una cadena que el emisor
+  elige. Sin este emparejamiento la firma aporta integridad pero no identidad, y un atacante
+  firmaría con su clave un anuncio que dice ser otro nodo. Con él, un nodo que ya se presentó no
+  puede cambiar de clave después.
+- **`--require-signed-gossip`** y `POST /v1/gossip` devolviendo **401** con el motivo. Un anuncio
+  que **trae** firma y no verifica se rechaza siempre, esté la bandera encendida o no: dar por
+  autenticado lo que no lo está es peor que no pedir nada. La verificación es **por petición y
+  atómica**: si una pieza de la tanda no verifica, no entra ninguna y las claves no se fijan.
+- **Semilla de firma por entorno o por fichero** (`HECATE_GOSSIP_SEED`, `--gossip-seed-file`). La
+  clave **no** se genera al azar en cada arranque: una clave efímera rompería el pin del primer
+  contacto, que es justo lo que hace útil a `GossipPins`.
+- **`CodeHeadConfig.nested_dropout`** y su uso en `NcmConditionedCodeHead::forward_teacher`. Con
+  `p > 0` y el módulo en entrenamiento, el condicionamiento de un nivel se sustituye por un vector
+  nulo **aprendido** (no ceros: cero es un embedding legítimo del código `0`) en una fracción de
+  las muestras. Sin esto el modelo nunca ve un prefijo incompleto y truncar la cadena en
+  inferencia es una entrada que no conoce.
+- **`/health` publica** `gossip_require_signed` y `gossip_pinned_nodes`.
+
+### Corregido
+
+- **`--transport quic` decía «desconocido».** No es desconocido: es conocido y está decidido no
+  implementarlo. Ahora falla nombrando el ADR 0009 y su condición de reapertura, en lugar de mandar
+  a quien lo intenta a buscar un error de tecleo que no existe.
+- **La puerta 18 de `verify.sh` fallaba por un reajuste de márgenes.** El rediseño de la portada
+  partió en dos líneas la frase de los pasos de `verify.sh` y el patrón de `check_metrics.py` dejó
+  de casar; el verificador lo interpretaba como cifra vieja. El patrón admite ahora el salto de
+  línea y la comparación sigue siendo exacta.
+- **La portada podía citar una versión distinta de la del proyecto.** Las reglas de
+  `check_metrics.py` sólo miraban la banda de métricas y los contadores, así que el corte de la
+  1.4.0 dejó tres menciones a `v1.3.0` en el héroe, el resumen y el pie con el verificador en
+  verde.
+
+### Sin hacer, y por qué
+
+- **QUIC.** Ver el párrafo de arriba y el ADR 0009. La **política** de cuándo conviene QUIC sí está
+  implementada y probada desde `v1.3.0`; lo que no hay es la pila.
+- **Firma obligatoria por omisión.** Encenderla por defecto rompería toda flota anterior a esta
+  versión sin dar tiempo a provisionar semillas. El interruptor está, la decisión de usarlo es del
+  operador.
+- **Cerrar el primer contacto.** TOFU detecta la suplantación a partir del primer anuncio, no
+  antes: quien llegue primero al segmento se queda con el nombre. Cerrarlo pide una lista de
+  claves permitidas o una CA, y eso es una PKI que este repositorio no tiene.
+- **Entrenar el condicionamiento de la NCM.** La mecánica está completa —cadena entre niveles y
+  *nested dropout*— pero los pesos siguen sin ajustar: faltan los pares `(activación, códigos por
+  nivel)`. La clase se presenta como estructura, no como modelo.
 
 Consolidación del plano de control, cancelación remota y cierre de dos deudas que llevaban
 abiertas desde `v0.4.0`. Los avisos que se repiten porque son la parte incómoda: **el gossip ya

@@ -147,7 +147,8 @@ Ordenado por lo que rompería primero en un despliegue real.
 | Hueco | Por qué importa | Qué haría falta |
 | --- | --- | --- |
 | **Nunca se ha medido en un clúster físico multi-nodo** | Todo lo medido es *loopback*, dos procesos locales o mocks. La latencia de red, el multicast entre segmentos y la contención real no están caracterizadas | Dos máquinas, `--gossip-host` con IP real y el mismo `verify.sh` |
-| **Sin TLS en el ingress** | El prompt de un cliente viaja en claro por la LAN. El token sólo cubre `POST /v1/gossip` | Terminación TLS o `rustls` |
+| **Sin TLS en el ingress** | El prompt de un cliente viaja en claro por la LAN. El token cubre `POST /v1/gossip` y, desde `v1.5.0`, la firma ed25519 autentica al emisor del anuncio | Terminación TLS o `rustls` |
+| **El primer anuncio de un nodo desconocido es creíble por defecto** | La firma prueba **quién firmó**, no que el `node_id` sea suyo. El emparejamiento `node_id → clave` es TOFU: a partir del primer contacto se detecta la suplantación, antes no. Un atacante que llegue primero al segmento se queda con el nombre | Lista de claves permitidas (o una CA) para el primer contacto |
 | **La cancelación no atraviesa la cadena** | Desde `v1.4.0` la réplica perdedora recibe `POST /v1/cancel` con su `request_id` y aborta su tarea local. Pero el motor externo (`llama-server`) no expone cancelación: si la petición ya entró en él, termina su cómputo. Y la cancelación no se reenvía a los nodos siguientes del pipeline | Un `cancel` en el protocolo del motor, o propagación en cascada por el salto |
 | **Ganancia real de la lectura replicada sin medir** | `P(min > x) = (1−F(x))^k` supone réplicas independientes; dos nodos del mismo segmento comparten conmutador | Traza de p95 con y sin fan-out en dos máquinas |
 
@@ -155,10 +156,11 @@ Ordenado por lo que rompería primero en un despliegue real.
 
 | Hueco | Qué hay | Qué falta |
 | --- | --- | --- |
-| **NCM coarse-to-fine** | `NcmConditionedCodeHead` **encadena** los niveles de verdad (el nivel `n` consume el embedding del código `n−1`) y `NcmCodeHead` sigue siendo la cabeza paralela entrenada | Los pesos de condicionamiento **no están entrenados** (faltan pares por nivel), no hay *nested dropout* y el libro sigue teniendo la misma granularidad en los tres niveles |
+| **NCM coarse-to-fine** | `NcmConditionedCodeHead` **encadena** los niveles de verdad y aplica ***nested dropout*** desde `v1.5.0`; `NcmCodeHead` sigue siendo la cabeza paralela entrenada | Los pesos de condicionamiento **no están entrenados** (faltan pares por nivel) y el libro sigue teniendo la misma granularidad en los tres niveles |
 | **`FrameProjection` congelada** | Matriz sembrada, equivalente a la de *embedding* de entrada | Entrenarla junto al fragmento: exige un objetivo que el repo no tiene |
 | **Gossip «epidémico»** | Anti-entropy por **empuje a pares conocidos**; el grafo de destinatarios es el registro local, no la topología | Reenvío con dedup y límite de saltos, o anti-entropy con reconciliación de vistas |
 | **`TransportEngine`, cableado a medias** | Desde `v1.4.0` el worker recibe su motor de una `TransportFactory` en el camino de entrada (`--transport tcp`) | La **salida** sigue usando `PeerPool` sobre `TcpStream`. Ambos hablan el mismo cable, así que no hay inconsistencia, pero el pool no pasa por la abstracción |
+| **QUIC** | La política de cuándo conviene existe y está probada (`transport_quic`); `--transport quic` ahora falla nombrando el ADR 0009 en vez de decir «desconocido» | La pila. La condición de reapertura del ADR 0009 —una medición de red real entre dos nodos con pérdida— sigue sin cumplirse porque sigue sin haber dos máquinas |
 | **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador |
 | **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
 
@@ -170,6 +172,8 @@ Ordenado por lo que rompería primero en un despliegue real.
   reabriría.
 - **`libp2p`/Kademlia**: rechazado; una dependencia nueva pide ADR y aquí el algoritmo son 60 líneas
   verificables.
+- **Gossip firmado** (ADR 0012): ed25519 con coste **medido** (+25 cajas), no estimado. HMAC se
+  descartó por no resolver la suplantación: con un secreto compartido, verificar es poder firmar.
 
 ---
 
@@ -185,8 +189,13 @@ Ordenado por lo que rompería primero en un despliegue real.
    *empeora* el descubrimiento: cada nodo avisa a menos y nadie reenvía. El orden correcto es
    primero el reenvío con dedup y límite de saltos, después el fan-out pequeño.
 4. **Entrenar el condicionamiento de la NCM.** La mecánica ya está implementada y probada
-   (`NcmConditionedCodeHead`); lo que falta son los pares `(activación, códigos por nivel)` para
-   ajustar el embedding y los cabezales. Hasta entonces la clase se presenta como estructura, no
-   como modelo: su docstring lo dice y `train_ncm_head.py` sigue entrenando la cabeza paralela.
-5. **Publicar `1.4.0`.** Hecho: etiqueta `v1.4.0` con cancelación remota, `TransportEngine`
-   cableado en la entrada y la cabeza condicionada. El corte anterior era `v1.3.0`.
+   (`NcmConditionedCodeHead` con cadena entre niveles y *nested dropout*); lo que falta son los
+   pares `(activación, códigos por nivel)` para ajustar el embedding y los cabezales. Hasta
+   entonces la clase se presenta como estructura, no como modelo: su docstring lo dice y
+   `train_ncm_head.py` sigue entrenando la cabeza paralela.
+5. **Cerrar el primer contacto del gossip.** TOFU detecta la suplantación *después* del primer
+   anuncio. Una lista de claves permitidas o una CA lo cerraría antes, y es lo único que separa
+   «el que llegue primero gana» de «sólo entran los que deben».
+6. **Publicar `1.5.0`.** Hecho: etiqueta `v1.5.0` con gossip firmado (ed25519 + TOFU) y *nested
+   dropout* en la cabeza condicionada. **QUIC no entra**: el ADR 0009 lo cerró y su condición de
+   reapertura —dos máquinas con pérdida real— sigue sin cumplirse. El corte anterior era `v1.4.0`.
