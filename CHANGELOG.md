@@ -7,19 +7,41 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
-## [Sin publicar]
+## [1.4.0] - 2026-10-28
 
-Consolidación del plano de control y preparación para escala. Los avisos que se repiten en las
-entradas de abajo porque son la parte incómoda: **el gossip ya se emite y se recibe, pero por
-empuje a pares conocidos** (no es difusión epidémica a escala) y **BLE/LoRa siguen sin
-implementarse**. Todo lo demás que aparece aquí está conectado y probado.
+Consolidación del plano de control, cancelación remota y cierre de dos deudas que llevaban
+abiertas desde `v0.4.0`. Los avisos que se repiten porque son la parte incómoda: **el gossip ya
+se emite, se reenvía y se recibe, pero por empuje a pares conocidos con tope de saltos** (no es
+antientropía con reconciliación de vistas) y **BLE/LoRa siguen sin implementarse**. Todo lo demás
+que aparece aquí está conectado y probado.
 
-> La versión no se ha subido a `1.6.0` aunque el trabajo se planificara con ese nombre: las
-> etiquetas del repositorio llegan hasta `v1.3.0` y saltar a `1.6.0` sin publicar 1.4 y 1.5
-dejaría un historial que miente sobre lo que existió. Cuando se publique, el salto de versión y
-> `scripts/check_versions.py` se harán de una vez.
+Esta entrada es la que el bloque anterior llamaba «sin publicar» y que se planificó como `1.6.0`:
+se publica como `1.4.0` para que el historial no salte por encima de versiones que no existieron.
 
 ### Añadido
+
+- **Cancelación remota de una petición en vuelo** (`hecate-node`): `PromptRequest` acepta un
+  `request_id` opcional y el ingress publica `POST /v1/cancel`. El nodo que pierde una réplica
+  registrada en un mapa de tareas en vuelo recibe la cancelación, aborta su tarea local, suelta el
+  socket y libera la plaza del semáforo; el cliente que esperaba ve **499 Client Closed Request**.
+  `/health` informa de `hedges_cancelled`, `remote_cancels_sent` e `in_flight`. Lo que **no** hace:
+  el motor externo (`llama-server`) no expone cancelación, así que una petición que ya entró en él
+  termina su cómputo, y la cancelación no se propaga al siguiente salto del pipeline.
+- **`mesh-worker-net::TransportFactory`** y **`TcpTransportFactory`**: el worker ya no nombra
+  `TcpStream` en su camino de entrada. Recibe su motor de una fábrica, que se inyecta desde
+  `hecate-node serve --transport tcp`. `FrameStreamEngine` transporta **tramas completas** sin
+  añadir prefijo propio, porque `TcpEngine` habla `[u32 len][payload]` y envolver una trama en él
+  duplicaba la cabecera: el síntoma era un `early eof` en el cliente. El cable no cambia, así que
+  `WorkerClient`, `probe` y los tests siguen hablando el mismo protocolo.
+- **`NcmConditionedCodeHead`**: cabeza de códigos con predicción **encadenada**. El nivel `n`
+  consume la concatenación de la activación y el embedding del código `n−1`, así que calcular el
+  nivel 2 antes de terminar el 1 es imposible por construcción. `forward_teacher` es el camino de
+  entrenamiento (sin `argmax` intermedio, con gradiente al embedding). **Los pesos de
+  condicionamiento no están entrenados**: faltan los pares por nivel, y el docstring lo dice en
+  lugar de dejar que una cifra inventada lo oculte.
+- **`Frame::decode`**: decodifica una trama desde un búfer ya leído, sin volver a tocar el socket.
+  `read_from` delega en él pero conserva sus guardas previas a reservar memoria, para que un par
+  hostil que anuncia 4 GiB se rechace antes de pedir el `Vec`.
 
 - **`mesh-router::expert_router`**: `NodeId`, `SkillTag`, `ExpertHandle`, `ExpertRegistry` y
   `LocalFirstExpertRouter`. Filtra por modelo y por skill, prefiere el experto local si no tarda
@@ -124,8 +146,9 @@ dejaría un historial que miente sobre lo que existió. Cuando se publique, el s
 
 - **BLE y LoRa implementados.** Falta la pila, el adaptador y una medición. Los dos siguen
   devolviendo `Unsupported` y degradando a TCP con nota.
-- **`TransportEngine` cableado al worker.** El trait existe desde `v0.4.0`; el worker sigue usando
-  `PeerPool` sobre `TcpStream`. Es un refactor propio, no un ticket de una línea.
+- **`TransportEngine` cableado al worker.** Hecho en esta versión para el camino de entrada. La
+  **salida** sigue usando `PeerPool` sobre `TcpStream`: mismo cable, pero el pool no pasa por la
+  abstracción todavía.
 - **`forward_levels` como generación por niveles del paper.** Es profundidad incremental: corta el
   cómputo, no predice códigos. La versión que se planteó antes de hacerlo (una `nn.Linear` por
   nivel construida al vuelo) se midió y se descartó: dos cabezas con semillas distintas coincidían
@@ -138,17 +161,17 @@ dejaría un historial que miente sobre lo que existió. Cuando se publique, el s
   cobertura depende de que el grafo de conocidos esté bien conectado.
 - **TLS y autorización en el ingress.** El token del gossip cubre una ruta concreta; el resto del
   ingress sigue sin autenticación y sin cifrar, como declara su documentación de módulo.
-- **Cancelar el cómputo en la réplica perdedora.** El lado local sí se cancela (se suelta el
-  futuro, se cierra el socket y se cuenta); el remoto no. Necesita identificador de petición y
-  endpoint de cancelación que el protocolo no tiene.
+- **Cancelar el cómputo en el motor externo.** El lado local se cancela y el remoto recibe la
+  petición de cancelación desde `v1.4.0`, pero `llama-server` no ofrece cancelación: lo que ya
+  entró en él termina. Y la cancelación no se reenvía al siguiente salto del pipeline.
 - **Medir la ganancia real de la lectura replicada.** La cuenta de `P(min > x) = (1 - F(x))^k`
   supone réplicas independientes; dos nodos del mismo segmento comparten conmutador y sus colas
   están correlacionadas. No hay medición en este repositorio, así que no se publica una cifra.
-- **La NCM del paper.** `NcmCodeHead` predice los códigos de los tres niveles **en paralelo**
-  desde la misma activación; lo único progresivo es la reconstrucción. Faltan las tres piezas que
-  definen el mecanismo: libros con granularidad distinta por nivel, *nested dropout* y predicción
-  **condicionada** del nivel siguiente. Además la cabeza aproxima lo que el tokenizador calcula en
-  forma cerrada: sirve para generar desde activaciones, no para sustituir al tokenizador.
+- **La NCM del paper, completa.** `NcmConditionedCodeHead` ya encadena los niveles, que era la
+  pieza que faltaba para poder llamar coarse-to-fine a la generación. Siguen sin estar el *nested
+  dropout* y los libros con granularidad distinta por nivel, y los pesos de condicionamiento no
+  están entrenados: la mecánica está probada, la calidad no está medida. `NcmCodeHead` sigue
+  siendo la cabeza paralela entrenada y la que usa `scripts/train_ncm_head.py`.
 - **Entrenar `FrameProjection`.** Está congelada y sembrada. Entrenarla exige un objetivo para el
   transformer, que este repositorio no tiene.
 

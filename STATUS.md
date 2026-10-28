@@ -148,17 +148,17 @@ Ordenado por lo que rompería primero en un despliegue real.
 | --- | --- | --- |
 | **Nunca se ha medido en un clúster físico multi-nodo** | Todo lo medido es *loopback*, dos procesos locales o mocks. La latencia de red, el multicast entre segmentos y la contención real no están caracterizadas | Dos máquinas, `--gossip-host` con IP real y el mismo `verify.sh` |
 | **Sin TLS en el ingress** | El prompt de un cliente viaja en claro por la LAN. El token sólo cubre `POST /v1/gossip` | Terminación TLS o `rustls` |
-| **La réplica perdedora no se cancela en el par** | Al ganar una réplica se cierran las demás conexiones y el trabajo local se libera, pero **la petición ya salió**: el experto remoto la ejecuta igual. Con `k=2` el clúster hace el doble de cómputo | Identificador de petición + endpoint de cancelación |
+| **La cancelación no atraviesa la cadena** | Desde `v1.4.0` la réplica perdedora recibe `POST /v1/cancel` con su `request_id` y aborta su tarea local. Pero el motor externo (`llama-server`) no expone cancelación: si la petición ya entró en él, termina su cómputo. Y la cancelación no se reenvía a los nodos siguientes del pipeline | Un `cancel` en el protocolo del motor, o propagación en cascada por el salto |
 | **Ganancia real de la lectura replicada sin medir** | `P(min > x) = (1−F(x))^k` supone réplicas independientes; dos nodos del mismo segmento comparten conmutador | Traza de p95 con y sin fan-out en dos máquinas |
 
 ### 4.2 Corrección incompleta (nombre más grande que la mecánica)
 
 | Hueco | Qué hay | Qué falta |
 | --- | --- | --- |
-| **NCM coarse-to-fine** | `generate_coarse_to_fine` predice los **tres** niveles en paralelo desde la misma activación; lo progresivo es la reconstrucción | Predicción **condicionada** nivel a nivel, libros con granularidad distinta por nivel y *nested dropout* |
+| **NCM coarse-to-fine** | `NcmConditionedCodeHead` **encadena** los niveles de verdad (el nivel `n` consume el embedding del código `n−1`) y `NcmCodeHead` sigue siendo la cabeza paralela entrenada | Los pesos de condicionamiento **no están entrenados** (faltan pares por nivel), no hay *nested dropout* y el libro sigue teniendo la misma granularidad en los tres niveles |
 | **`FrameProjection` congelada** | Matriz sembrada, equivalente a la de *embedding* de entrada | Entrenarla junto al fragmento: exige un objetivo que el repo no tiene |
 | **Gossip «epidémico»** | Anti-entropy por **empuje a pares conocidos**; el grafo de destinatarios es el registro local, no la topología | Reenvío con dedup y límite de saltos, o anti-entropy con reconciliación de vistas |
-| **`TransportEngine` sin cablear** | El trait existe desde `v0.4.0` | El worker sigue usando `PeerPool` sobre `TcpStream` |
+| **`TransportEngine`, cableado a medias** | Desde `v1.4.0` el worker recibe su motor de una `TransportFactory` en el camino de entrada (`--transport tcp`) | La **salida** sigue usando `PeerPool` sobre `TcpStream`. Ambos hablan el mismo cable, así que no hay inconsistencia, pero el pool no pasa por la abstracción |
 | **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador |
 | **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
 
@@ -178,14 +178,15 @@ Ordenado por lo que rompería primero en un despliegue real.
 1. **Medir en dos máquinas de verdad.** Es el único hueco que invalida la categoría entera de las
    mediciones de red. Un `verify.sh` contra `--gossip-host <ip-real>` y una traza de p95 con y sin
    lectura replicada convertirían «diseñado para escalar» en «escala hasta donde se midió».
-2. **Cancelación con identificador de petición.** Cierra el último coste silencioso del hedged
-   read: hoy se paga `k` veces el cómputo y el usuario no puede hacer nada al respecto.
+2. **Propagar la cancelación por el salto.** El endpoint ya existe y el perdedor aborta en
+   local; falta que el nodo que recibe la cancelación la reenvíe al siguiente del pipeline y que
+   el motor externo sepa cancelar. Es donde queda el coste del hedged read.
 3. **Reenvío en el gossip antes de bajar el fan-out.** Con empuje puro, reducir el fan-out
    *empeora* el descubrimiento: cada nodo avisa a menos y nadie reenvía. El orden correcto es
    primero el reenvío con dedup y límite de saltos, después el fan-out pequeño.
-4. **Cerrar la deuda de la NCM o retirar la promesa.** O se implementa la predicción condicionada
-   entre niveles (con datos `(activación → código)` por nivel), o `generate_coarse_to_fine` deja de
-   sugerir un mecanismo que no ejecuta. La tercera opción —dejarlo como está y documentarlo— ya
-   está hecha en §4.2, y es aceptable, pero conviene decidirla.
-5. **Publicar `1.4.0`.** Las etiquetas llegan a `v1.3.0` y hay cinco commits de trabajo sin
-   publicar. `check_versions.py` mantiene las cifras alineadas; falta el corte de versión.
+4. **Entrenar el condicionamiento de la NCM.** La mecánica ya está implementada y probada
+   (`NcmConditionedCodeHead`); lo que falta son los pares `(activación, códigos por nivel)` para
+   ajustar el embedding y los cabezales. Hasta entonces la clase se presenta como estructura, no
+   como modelo: su docstring lo dice y `train_ncm_head.py` sigue entrenando la cabeza paralela.
+5. **Publicar `1.4.0`.** Hecho: etiqueta `v1.4.0` con cancelación remota, `TransportEngine`
+   cableado en la entrada y la cabeza condicionada. El corte anterior era `v1.3.0`.
