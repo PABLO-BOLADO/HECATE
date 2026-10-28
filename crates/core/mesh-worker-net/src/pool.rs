@@ -1,76 +1,161 @@
-//! Pool de conexiones TCP hacia los nodos vecinos.
+//! Pool de conexiones hacia los nodos vecinos, sobre la abstracción de flujos.
 //!
-//! Sin pool, cada salto del pipeline paga un *handshake* TCP completo (SYN, SYN-ACK,
-//! ACK): en loopback ~0.1 ms, en una LAN 1 GbE entre 0.3 y 0.6 ms. Con cuatro nodos son
-//! tres handshakes por petición; sobre un pipeline de 6 ms eso es un 10-20 % del tiempo
-//! total. El pool reutiliza conexiones ya establecidas y activa `TCP_NODELAY` para que
-//! Nagle no retenga la trama esperando a más datos.
+//! Sin pool, cada salto del pipeline paga un *handshake* completo: en loopback ~0.1 ms, en una LAN
+//! 1 GbE entre 0.3 y 0.6 ms. Con cuatro nodos son tres handshakes por petición; sobre un pipeline
+//! de 6 ms eso es un 10-20 % del tiempo total. El pool reutiliza flujos ya establecidos y, en TCP,
+//! activa `TCP_NODELAY` para que Nagle no retenga la trama esperando a más datos.
 //!
-//! Cada conexión sirve **una** petición a la vez y vuelve al pool solo después de leer
-//! la respuesta completa, de modo que no puede haber respuestas cruzadas.
+//! Cada flujo sirve **una** petición a la vez y vuelve al pool solo después de leer la respuesta
+//! completa, de modo que no puede haber respuestas cruzadas.
+//!
+//! # Qué cambia con QUIC, y qué no
+//!
+//! El pool guarda [`TransportStream`] en caché, no sockets. Con TCP eso es un socket por flujo, que
+//! es lo que había. Con QUIC, [`crate::quic::QuicConnector::connect`] **no abre una conexión**: abre
+//! un flujo nuevo sobre la conexión que ya existe con ese par, de modo que el *handshake* de TLS se
+//! paga una vez por par y no una vez por petición.
+//!
+//! Eso **no** quiere decir que el pool gane algo con QUIC en el caso normal. Con TCP y una conexión
+//! por petición tampoco hay bloqueo de cabeza de cola, porque cada petición tiene su propio socket.
+//! La diferencia aparece a partir de [`IDLE_PER_PEER`] peticiones concurrentes contra el mismo par,
+//! que es donde el pool deja de tener flujos en caché y empieza a abrir. Está medido en
+//! `tests/quic_engine.rs` y en `docs/benchmarks/quic-stress.md`.
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
 
-use tokio::net::TcpStream;
 use tokio::sync::Mutex;
 
 use crate::{
     error::WorkerError,
-    frame::{Frame, io_error},
+    frame::Frame,
+    transport::{TcpStreamConnector, TransportConnector, TransportStream},
 };
 
 /// Conexiones ociosas que se conservan por vecino.
 pub const IDLE_PER_PEER: usize = 32;
 
-/// Pool de conexiones por dirección de vecino.
-#[derive(Debug, Default, Clone)]
+/// Flujos ociosos por vecino.
+///
+/// Se nombra el tipo en vez de escribirlo dentro del `HashMap` porque el anidamiento —mapa de
+/// vectores de objetos de trait— es elocuente para quien lo lee y ruidoso para `clippy`.
+type IdleStreams = HashMap<SocketAddr, Vec<Box<dyn TransportStream>>>;
+
+/// Pool de flujos por dirección de vecino.
+///
+/// El conector decide **cómo** se abre un flujo cuando no hay ninguno en caché; el pool decide
+/// **cuándo**. Esa separación es lo que permite cambiar de transporte sin tocar el reenvío.
+#[derive(Clone)]
 pub struct PeerPool {
-    inner: Arc<Mutex<HashMap<SocketAddr, Vec<TcpStream>>>>,
+    inner: Arc<Mutex<IdleStreams>>,
+    connector: Arc<dyn TransportConnector>,
+}
+
+impl std::fmt::Debug for PeerPool {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // `Box<dyn TransportStream>` no es `Debug`, y no debe serlo: el estado interno de un flujo
+        // cifrado en un log es una fuga, no un diagnóstico. Se muestra lo que sirve para depurar.
+        formatter
+            .debug_struct("PeerPool")
+            .field("backend", &self.connector.backend())
+            .finish_non_exhaustive()
+    }
+}
+
+impl Default for PeerPool {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl PeerPool {
-    /// Crea un pool vacío.
+    /// Crea un pool vacío sobre TCP, que es el transporte por omisión.
     #[must_use]
     pub fn new() -> Self {
-        Self::default()
+        Self::with_connector(Arc::new(TcpStreamConnector))
+    }
+
+    /// Crea un pool vacío que abrirá sus flujos con `connector`.
+    #[must_use]
+    pub fn with_connector(connector: Arc<dyn TransportConnector>) -> Self {
+        Self {
+            inner: Arc::new(Mutex::new(HashMap::new())),
+            connector,
+        }
+    }
+
+    /// Backend con el que se abren los flujos nuevos.
+    #[must_use]
+    pub fn backend(&self) -> crate::TransportBackend {
+        self.connector.backend()
     }
 
     /// Envía una trama a `peer` y devuelve la respuesta.
     ///
-    /// Reutiliza una conexión del pool si existe. Si esa conexión está muerta (el
-    /// vecino reinició el proceso), se descarta y se reintenta una vez con una conexión
-    /// nueva. El reenvío es idempotente: el mismo payload produce la misma salida, así
-    /// que un reintento tras perder la respuesta no corrompe el resultado.
+    /// Reutiliza un flujo del pool si existe. Si ese flujo está muerto (el vecino reinició el
+    /// proceso), se descarta y se reintenta una vez con uno nuevo. El reenvío es idempotente: el
+    /// mismo payload produce la misma salida, así que un reintento tras perder la respuesta no
+    /// corrompe el resultado.
     ///
     /// # Errors
     /// Devuelve [`WorkerError::Peer`] si el vecino no responde o responde con error.
     pub async fn send(&self, peer: SocketAddr, request: &Frame) -> Result<Frame, WorkerError> {
         if let Some(mut stream) = self.checkout(peer).await
-            && let Ok(response) = Self::exchange(&mut stream, request).await
+            && let Ok(response) = Self::exchange(&mut *stream, request).await
         {
             self.checkin(peer, stream).await;
             return Ok(response);
         }
-        // Sin conexión en el pool (o conexión muerta): se abre una nueva.
-        let mut stream = connect(peer).await?;
-        let response = Self::exchange(&mut stream, request).await?;
+        // Sin flujo en el pool (o flujo muerto): se abre uno nuevo con el conector.
+        let mut stream = self.connect(peer).await?;
+        let response = Self::exchange(&mut *stream, request).await?;
         self.checkin(peer, stream).await;
         Ok(response)
     }
 
-    async fn exchange(stream: &mut TcpStream, request: &Frame) -> Result<Frame, WorkerError> {
-        request.write_to(stream).await?;
-        Frame::read_from(stream).await
+    async fn exchange(
+        stream: &mut dyn TransportStream,
+        request: &Frame,
+    ) -> Result<Frame, WorkerError> {
+        let bytes = request.encode()?;
+        stream
+            .send_frame(&bytes)
+            .await
+            .map_err(|error| WorkerError::Peer {
+                peer: stream
+                    .peer()
+                    .map_or_else(|| "flujo sin dirección".to_owned(), |peer| peer.to_string()),
+                detail: format!("envío de trama: {error}"),
+            })?;
+        let response = stream
+            .recv_frame()
+            .await
+            .map_err(|error| WorkerError::Peer {
+                peer: stream
+                    .peer()
+                    .map_or_else(|| "flujo sin dirección".to_owned(), |peer| peer.to_string()),
+                detail: format!("lectura de respuesta: {error}"),
+            })?;
+        Frame::decode(&response)
     }
 
-    async fn checkout(&self, peer: SocketAddr) -> Option<TcpStream> {
+    async fn connect(&self, peer: SocketAddr) -> Result<Box<dyn TransportStream>, WorkerError> {
+        self.connector
+            .connect(peer)
+            .await
+            .map_err(|error| WorkerError::Peer {
+                peer: peer.to_string(),
+                detail: format!("no se pudo abrir un flujo: {error}"),
+            })
+    }
+
+    async fn checkout(&self, peer: SocketAddr) -> Option<Box<dyn TransportStream>> {
         let mut guard = self.inner.lock().await;
         guard.get_mut(&peer)?.pop()
     }
 
-    async fn checkin(&self, peer: SocketAddr, stream: TcpStream) {
+    async fn checkin(&self, peer: SocketAddr, stream: Box<dyn TransportStream>) {
         let mut guard = self.inner.lock().await;
         let pool = guard.entry(peer).or_default();
         if pool.len() < IDLE_PER_PEER {
@@ -94,23 +179,6 @@ impl PeerPool {
     pub async fn clear(&self) {
         self.inner.lock().await.clear();
     }
-}
-
-/// Abre una conexión nueva con `TCP_NODELAY` activado.
-///
-/// # Errors
-/// Devuelve [`WorkerError::Peer`] si el vecino no acepta la conexión.
-pub async fn connect(peer: SocketAddr) -> Result<TcpStream, WorkerError> {
-    let stream = TcpStream::connect(peer)
-        .await
-        .map_err(|source| WorkerError::Peer {
-            peer: peer.to_string(),
-            detail: format!("no se pudo conectar: {source}"),
-        })?;
-    stream
-        .set_nodelay(true)
-        .map_err(|source| io_error("TCP_NODELAY", source))?;
-    Ok(stream)
 }
 
 #[cfg(test)]

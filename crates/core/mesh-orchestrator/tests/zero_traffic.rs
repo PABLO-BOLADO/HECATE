@@ -122,6 +122,7 @@ async fn a_trunk_replicated_node_has_nowhere_to_forward() {
         token: None,
         admission: None,
         listener: None,
+        connector: None,
     };
     let worker = Worker::bind(config).await.expect("bind");
     let bound = worker.local_addr().expect("dirección");

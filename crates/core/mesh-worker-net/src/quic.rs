@@ -75,8 +75,8 @@ fn transport_config() -> TransportConfig {
 /// Tipos de `rustls` que viajan en la superficie pública de este módulo.
 ///
 /// Se reexportan para que quien construya un servidor QUIC no tenga que añadir `rustls` como
-/// dependencia propia sólo para nombrar el tipo de un certificado.
-pub use rustls::pki_types::{CertificateDer, PrivateKeyDer};
+/// dependencia propia sólo para nombrar el tipo de un certificado o de una clave.
+pub use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 
 /// Construye la configuración de servidor a partir de la cadena de certificados y la clave.
 ///

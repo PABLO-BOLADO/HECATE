@@ -59,3 +59,24 @@ pub enum WorkerError {
     #[error("servidor gRPC: {0}")]
     Transport(String),
 }
+
+/// Convierte un fallo de transporte en un fallo de nodo remoto.
+///
+/// Sin esta conversión, cada llamada a un flujo tendría que envolver el error a mano, y lo que se
+/// perdería no es código: es el **motivo**. Un `TransportError::Closed` y un
+/// `TransportError::Protocol` significan cosas distintas para quien depura —el par colgó frente a
+/// el par nos habló mal— y colapsarlos en un `Io` genérico borra esa distinción.
+impl From<crate::transport::TransportError> for WorkerError {
+    fn from(error: crate::transport::TransportError) -> Self {
+        match error {
+            crate::transport::TransportError::Io(source) => Self::Io {
+                context: "transporte".to_owned(),
+                source,
+            },
+            otro => Self::Peer {
+                peer: "transporte".to_owned(),
+                detail: otro.to_string(),
+            },
+        }
+    }
+}

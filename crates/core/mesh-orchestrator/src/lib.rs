@@ -411,6 +411,7 @@ impl Cluster {
                 // producción: si aquí se usara otro, los ensayos de failover no dirían nada del
                 // transporte real.
                 listener: None,
+                connector: None,
             };
             let worker = Worker::bind(config)
                 .await

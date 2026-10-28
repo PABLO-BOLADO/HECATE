@@ -109,6 +109,12 @@ pub struct WorkerConfig {
     /// sirve por el transporte que le den, sea TCP, QUIC o memoria. Sin inyectar nada, el
     /// comportamiento es exactamente el de antes de `v1.7.0`.
     pub listener: Option<Arc<dyn crate::TransportListener>>,
+    /// Conector de transporte para la **salida** hacia pares. `None` = TCP.
+    ///
+    /// es el otro extremo de [`Self::listener`]: aquél dice cómo llegan las peticiones y éste
+    /// cómo salen los reenvíos. Se inyectan por separado porque un nodo puede escuchar y hablar
+    /// por el mismo transporte, pero nada obliga a que la topología sea simétrica.
+    pub connector: Option<Arc<dyn crate::TransportConnector>>,
 }
 
 impl WorkerConfig {
@@ -140,6 +146,7 @@ impl WorkerConfig {
             token: None,
             admission: None,
             listener: None,
+            connector: None,
         })
     }
 
@@ -409,7 +416,9 @@ impl Worker {
             failed: AtomicU64::new(0),
             in_flight: AtomicU32::new(0),
             ewma_us: AtomicU64::new(0),
-            pool: PeerPool::new(),
+            pool: config
+                .connector
+                .map_or_else(PeerPool::new, PeerPool::with_connector),
             token: config.token,
             gate: Arc::new(ServiceGate::new()),
             admission: config.admission,
