@@ -1,9 +1,14 @@
 # ADR 0009 · Transporte: se cierra la decisión de QUIC sin implementarlo
 
-- **Estado:** aceptado
+- **Estado:** aceptado, **parcialmente sustituido por el [ADR 0013](0013-quic-emulated-measurement.md)**
 - **Fecha:** 2026-10-27
 - **Fase:** 8 del roadmap (`v1.3.0`)
 - **Sustituye parcialmente:** [ADR 0008](0008-transport.md), que dejó la pila abierta
+
+> **Nota de lectura (2026-10-28).** El veredicto de este ADR sigue en pie: la pila QUIC no entra.
+> El ADR 0013 cambia **el motivo**: al ir a implementarla se midió que `TransportEngine` es un
+> flujo único y que, detrás de él, QUIC sería estrictamente peor que TCP. La condición de medición
+> de abajo **no se ha cumplido** y sigue vigente.
 
 ## Contexto
 
