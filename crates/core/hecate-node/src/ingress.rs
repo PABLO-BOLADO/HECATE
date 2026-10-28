@@ -31,14 +31,27 @@
 //!
 //! # Lo que este módulo NO hace
 //!
-//! * **No infiere skills.** `Query::skill` viaja siempre como `None` porque el repositorio no
-//!   tiene ningún mecanismo que deduzca la skill de un prompt. El filtro por skill del router
-//!   existe y está probado, pero desde aquí no se ejercita: inventarlo sería mentir sobre el
-//!   estado de la fase B.
+//! * **No infiere skills con un modelo.** [`classify_skill`] es una heurística léxica sobre el
+//!   prompt en minúsculas: compara subcadenas. Se llama «clasificación» y no «inferencia» a
+//!   propósito, y su utilidad depende de que un operador declare especialidades con `--skill`.
 //! * **No mide latencias.** Tanto la latencia local (0 ms, despacho en proceso) como la del
 //!   par (`capacities["latency_ms"]` del anuncio) son **declaradas**. Con ambas declaradas, el
-//!   experto local siempre gana por [`mesh_router::LOCAL_PREFERENCE_MS`], que es la política
-//!   documentada; el remoto se elige sólo cuando el local no cubre el modelo pedido.
+//!   experto local gana por [`mesh_router::LOCAL_PREFERENCE_MS`], que es la política
+//!   documentada; el remoto se elige cuando el local no cubre el modelo pedido o cuando la
+//!   skill lo descarta.
+//!
+//! # Cómo se reparte entre varias IAs: la skill como selector
+//!
+//! Hasta `v1.8.0` la skill sólo podía **restar** candidatos, porque el router exige coincidencia
+//! exacta de `model_id` y la consulta llevaba siempre el modelo local. Con eso, un prompt de
+//! código sin modelo explícito acababa en el modelo local o en un 404: no había forma de que el
+//! ingress eligiera entre dos backends.
+//!
+//! Desde `v1.9.0`, cuando se dan **tres** condiciones a la vez —el cliente no nombra modelo, el
+//! prompt se clasifica y el operador declaró skills— la consulta viaja con `model_id` vacío, que
+//! el router ya trataba como comodín. La skill pasa entonces de filtro a selector y el ingress
+//! reparte entre los expertos que declaran cada especialidad. Si falta cualquiera de las tres
+//! condiciones, el comportamiento es el de antes.
 //!
 //! # Anuncios de gossip: la mitad receptora
 //! `POST /v1/gossip` acepta un [`mesh_discovery::GossipMessage`] (o una tanda) y lo incorpora al
@@ -925,6 +938,12 @@ impl IngressState {
             .max_tokens
             .unwrap_or(DEFAULT_MAX_TOKENS)
             .clamp(1, self.max_tokens_cap.max(1));
+        // Se distingue «lo pidió el cliente» de «es el modelo por omisión». La diferencia decide
+        // si la skill puede elegir entre backends, unas líneas más abajo.
+        let modelo_explicito = request
+            .model_id
+            .as_ref()
+            .is_some_and(|value| !value.trim().is_empty());
         let model_id = request
             .model_id
             .clone()
@@ -936,7 +955,24 @@ impl IngressState {
         // experto sin skill declarada se considera de propósito general: clasificar no excluye
         // a nadie por defecto. Sólo filtra cuando el operador declara skills con `--skill`.
         let skill = classify_skill(&request.prompt);
-        let mut query = Query::new(model_id.clone());
+        // # Cuándo la skill **elige** en vez de filtrar
+        //
+        // El router exige coincidencia exacta de `model_id`, así que con el modelo local en la
+        // consulta la skill sólo podía restar candidatos: un prompt de código acababa en el modelo
+        // local o en un 404, nunca en otra IA. Eso dejaba el «megamodelo» sin mecanismo.
+        //
+        // `Query` con `model_id` vacío es comodín en el router, y ese es el punto de extensión que
+        // ya existía. Se usa **sólo** cuando el cliente no nombró modelo, el prompt se clasificó y
+        // el operador declaró skills: entonces la skill pasa de filtro a selector y el ingress
+        // reparte entre los backends que declaran cada especialidad. Sin esas tres condiciones el
+        // comportamiento es exactamente el de antes.
+        let selector_por_skill =
+            !modelo_explicito && skill.is_some() && !self.skills_read().is_empty();
+        let mut query = Query::new(if selector_por_skill {
+            String::new()
+        } else {
+            model_id.clone()
+        });
         if let Some(skill) = skill.clone() {
             query = query.with_skill(skill);
         }
@@ -977,6 +1013,12 @@ impl IngressState {
             Some(skill) => format!("{routing_note}; skill clasificada: {skill}"),
             None => format!("{routing_note}; sin skill clasificada"),
         };
+
+        // A partir de aquí se sirve el modelo **del experto elegido**, no el pedido. En el camino de
+        // selector por skill no coinciden: reenviar «ncm-test» a un experto que sirve «llama» sería
+        // un 404 en el par, y servir en local con un modelo que no es el suyo sería una respuesta
+        // con la etiqueta equivocada.
+        let model_id = selection.handle.model_id.clone();
 
         if selection.is_local && self.backend.is_some() {
             return self

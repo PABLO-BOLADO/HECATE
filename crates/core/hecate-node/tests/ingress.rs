@@ -552,6 +552,16 @@ impl ParFalso {
                     // Leer la petición evita un RST por cerrar con datos sin consumir.
                     let mut buffer = [0u8; 2048];
                     let _ = stream.read(&mut buffer);
+                    // El par devuelve el `model_id` que **recibió**, no el suyo. Es lo que permite
+                    // comprobar desde fuera que el ingress reenvió el modelo del experto elegido y
+                    // no el que traía el cliente: un fallo aquí sería un 404 en un par real.
+                    let peticion = String::from_utf8_lossy(&buffer).into_owned();
+                    let modelo_pedido = peticion
+                        .split("\"model_id\":\"")
+                        .nth(1)
+                        .and_then(|resto| resto.split('"').next())
+                        .unwrap_or_default()
+                        .to_owned();
                     std::thread::sleep(retraso);
                     // Antes de contestar, ¿sigue habiendo alguien al otro lado? Si el cliente cerró,
                     // la lectura devuelve `Ok(0)` (FIN recibido). Si sigue esperando, expira el
@@ -561,7 +571,7 @@ impl ParFalso {
                         contador.fetch_add(1, Ordering::Relaxed);
                     }
                     let body = format!(
-                        r#"{{"text":"{texto}","backend":"falso","model_id":"ncm-remoto","served_by":"{texto}","served_by_local":true,"mode":"Standalone","expert":"x","estimated_latency_ms":0.0,"latency_ms":0.0,"tokens":1,"forwarded":false,"routing_note":"par falso"}}"#
+                        r#"{{"text":"{texto}","backend":"falso","model_id":"ncm-remoto","peticion_model_id":"{modelo_pedido}","served_by":"{texto}","served_by_local":true,"mode":"Standalone","expert":"x","estimated_latency_ms":0.0,"latency_ms":0.0,"tokens":1,"forwarded":false,"routing_note":"par falso"}}"#
                     );
                     let response = format!(
                         "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -1431,5 +1441,149 @@ fn con_la_replica_rapida_caida_contesta_la_siguiente_y_no_el_rezagado() {
         transcurrido < Duration::from_millis(300),
         "la caída de la primera réplica costó {transcurrido:?}: se esperó al rezagado en vez de \
          pasar a la segunda"
+    );
+}
+
+// ------------------------------------------------------- tapping de IAs heterogéneas
+
+/// Anuncia un par que sirve `modelo` en `puerto`.
+fn anunciar_modelo(port: u16, par: &str, modelo: &str, puerto_par: u16) {
+    let anuncio = serde_json::json!({
+        "message_id": format!("{par}:1"),
+        "origin": par,
+        "hop": 0,
+        "payload": {
+            "node_id": par,
+            "host": "127.0.0.1",
+            "ingress_port": puerto_par,
+            "worker_port": 9100,
+            "models": [modelo],
+        },
+    });
+    let acuse = post_json(port, "/v1/gossip", &anuncio.to_string());
+    assert_eq!(acuse.status, 200, "cuerpo: {}", acuse.body);
+}
+
+/// Arranca el ingress con tres backends: el local y dos pares, cada uno con su especialidad.
+///
+/// El modelo local declara `chat` a propósito. Sin declarar nada sería «de propósito general» y
+/// ganaría cualquier consulta por ser el más cercano, con lo que el test no probaría el reparto:
+/// probaría que el local siempre gana.
+fn nodo_con_tres_especialidades() -> (Nodo, ParFalso, ParFalso) {
+    let ncm = ParFalso::arrancar("ncm", Duration::from_millis(5));
+    let llama = ParFalso::arrancar("llama", Duration::from_millis(5));
+    let nodo = arrancar_nodo_de(
+        "nodo-ingress",
+        "general",
+        &[
+            "--gossip-ingest",
+            "--replicated-read-fanout",
+            "1",
+            "--skill",
+            "general=chat",
+            "--skill",
+            "ncm=code",
+            "--skill",
+            "llama=math",
+        ],
+    );
+    esperar_ingress(nodo.ingress_port);
+    anunciar_modelo(nodo.ingress_port, "par-ncm", "ncm", ncm.puerto);
+    anunciar_modelo(nodo.ingress_port, "par-llama", "llama", llama.puerto);
+    (nodo, ncm, llama)
+}
+
+#[test]
+fn el_ingress_hace_tapping_en_la_ia_que_declara_la_especialidad() {
+    // El escenario del «megamodelo»: dos IAs distintas detrás de un solo ingress, sin que el
+    // cliente sepa cuál sirve qué. El prompt no nombra modelo; la especialidad decide.
+    let (nodo, _ncm, _llama) = nodo_con_tres_especialidades();
+
+    let codigo = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"corrige este bug de javascript"}"#,
+    );
+    assert_eq!(codigo.status, 200, "cuerpo: {}", codigo.body);
+    let codigo: serde_json::Value =
+        serde_json::from_str(&codigo.body).expect("la respuesta debe ser JSON");
+    assert_eq!(
+        codigo["text"], "ncm",
+        "un prompt de código debe ir al backend que declara `code`: {codigo}"
+    );
+    assert_eq!(codigo["forwarded"], serde_json::Value::Bool(true));
+    assert_eq!(
+        codigo["peticion_model_id"], "ncm",
+        "el par recibió el modelo del experto elegido, no el del cliente: {codigo}"
+    );
+    assert!(
+        codigo["routing_note"]
+            .as_str()
+            .is_some_and(|nota| nota.contains("code")),
+        "la nota tiene que declarar la skill clasificada: {codigo}"
+    );
+
+    let matematicas = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"calcula el porcentaje de 42 sobre 300"}"#,
+    );
+    assert_eq!(matematicas.status, 200, "cuerpo: {}", matematicas.body);
+    let matematicas: serde_json::Value =
+        serde_json::from_str(&matematicas.body).expect("la respuesta debe ser JSON");
+    assert_eq!(
+        matematicas["text"], "llama",
+        "un prompt de matemáticas debe ir al otro backend, no al de código: {matematicas}"
+    );
+    assert_eq!(
+        matematicas["peticion_model_id"], "llama",
+        "el segundo par recibió su propio modelo: {matematicas}"
+    );
+
+    // Y el control: sin especialidad clasificada manda el modelo local, como siempre. Sin esta
+    // comprobación, un ingress que mandara **todo** al par también pasaría las dos de arriba.
+    let charla = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola, ¿qué tal?"}"#,
+    );
+    assert_eq!(charla.status, 200, "cuerpo: {}", charla.body);
+    let charla: serde_json::Value =
+        serde_json::from_str(&charla.body).expect("la respuesta debe ser JSON");
+    assert_eq!(
+        charla["served_by_local"],
+        serde_json::Value::Bool(true),
+        "sin skill clasificada se sirve en local: {charla}"
+    );
+    assert_eq!(charla["model_id"], "general");
+}
+
+#[test]
+fn con_modelo_explicito_la_skill_sigue_filtrando_y_no_redirige() {
+    // La otra mitad del contrato: si el cliente **nombra** el modelo, la skill no lo cambia por
+    // otro. Pedir matemáticas a `ncm` —que declara `code`— tiene que ser un 404 explícito y no una
+    // respuesta silenciosa del backend equivocado.
+    let (nodo, _ncm, _llama) = nodo_con_tres_especialidades();
+
+    let coincide = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"corrige este bug","model_id":"ncm"}"#,
+    );
+    assert_eq!(coincide.status, 200, "cuerpo: {}", coincide.body);
+    let coincide: serde_json::Value =
+        serde_json::from_str(&coincide.body).expect("la respuesta debe ser JSON");
+    assert_eq!(coincide["text"], "ncm");
+
+    let no_coincide = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"calcula la integral","model_id":"ncm"}"#,
+    );
+    assert_eq!(
+        no_coincide.status, 404,
+        "pedir matemáticas a un experto que declara `code` debe ser 404, no una respuesta \
+         inventada; cuerpo: {}",
+        no_coincide.body
     );
 }
