@@ -1,12 +1,12 @@
 {
   "_about": "Fuente unica de los numeros del proyecto. Generado por scripts/count-tests.sh; no editar a mano. Se propaga con scripts/sync_metrics.py y se verifica con scripts/check_metrics.py.",
   "_generated_by": "scripts/count-tests.sh",
-  "version": "1.7.0",
-  "next_version": "1.8.0",
-  "rust_tests": 738,
+  "version": "1.8.0",
+  "next_version": "1.9.0",
+  "rust_tests": 741,
   "python_tests": 277,
-  "verify_steps": 21,
-  "verify_steps_without_rust": 15,
-  "docs_count": 76,
+  "verify_steps": 22,
+  "verify_steps_without_rust": 16,
+  "docs_count": 78,
   "control_plane_crates": 8
 }

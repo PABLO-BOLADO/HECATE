@@ -11,8 +11,8 @@ hardware y las IAs locales cediendo su conocimiento sin ceder sus datos.**
 Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, contrato en
 **Protobuf**.
 
-**738 tests de Rust y 277 de Python en verde**, sin CI en la nube: la verificación es local
-(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **1.7.0**, licencia MIT.
+**741 tests de Rust y 277 de Python en verde**, sin CI en la nube: la verificación es local
+(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **1.8.0**, licencia MIT.
 
 ### Cifras medidas (un equipo, binario de release)
 
@@ -314,7 +314,7 @@ HECATE/
 ├── CONTRIBUTING.md               # ramas, commits y flujo de PR
 ├── proto/hecate.proto            # contrato único (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 21 pasos: Rust + Python + SCM + docs + laboratorio
+│   ├── verify.sh                 # 22 pasos: Rust + Python + SCM + docs + laboratorio
 │   ├── check_versions.py         # versión única (Cargo.toml como fuente)
 │   ├── check-scaffolding.sh      # ficheros de política y recetas del justfile
 │   ├── check-llms-txt.sh         # valida llms.txt y ai.txt
@@ -437,7 +437,7 @@ datos: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
 ```bash
 cargo build --release
-./scripts/verify.sh                # 21 pasos, Rust + Python + docs
+./scripts/verify.sh                # 22 pasos, Rust + Python + docs
 ./scripts/install-hooks.sh         # hook pre-push
 ```
 
@@ -543,7 +543,7 @@ just audit     # además: versión, andamiaje, llms.txt y verify.sh
 | 8 | `cargo fmt --all --check` | Formato de Rust. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **738 tests** de unidad, integración y *doctests*. |
+| 11 | `cargo test --workspace` | **741 tests** de unidad, integración y *doctests*. |
 | 12 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
 | 13 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
 | 14 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |

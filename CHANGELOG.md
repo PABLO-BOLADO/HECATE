@@ -7,6 +7,75 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [1.8.0] - 2026-10-28
+
+El `PeerPool` pasa al conector de flujos, y con ello se cierra la última pieza que seguía nombrando
+`TcpStream`. La prueba de estrés que iba a vender QUIC **lo desmiente**, y se publica igual.
+
+### Añadido
+
+- **`PeerPool` sobre `TransportConnector`.** `PeerPool::with_connector` inyecta cómo se abren los
+  flujos; `PeerPool::new` sigue abriendo TCP, así que el comportamiento por omisión no cambia. El
+  pool guarda `Box<dyn TransportStream>`, no sockets.
+- **`WorkerConfig.connector`**, el otro extremo de `listener`. `--transport quic` inyecta ahora
+  listener **y** conector del mismo backend, de modo que un nodo no recibe por un transporte y
+  reenvía por otro. Nuevo `--quic-server-name` para el nombre validado contra el certificado del par.
+- **`WorkerClient` sobre `TransportStream`** con `with_connector`. Era el último punto del camino de
+  datos que seguía nombrando `TcpStream` directamente.
+- **`tests/quic_stress.rs`**: 50 peticiones concurrentes con la primera retardada 500 ms, en tres
+  configuraciones. Es la medición que faltaba.
+- **`docs/benchmarks/quic-stress.md`** con los resultados y su lectura.
+- **Puerta «git · sin stashes ni cambios invisibles»** en `verify.sh`: avisa de stashes pendientes y
+  ficheros sin seguimiento. No aborta —un stash puede ser legítimo mientras se trabaja—, pero impide
+  confundir «árbol limpio» con «no hay trabajo escondido».
+
+### Medido: la prueba que iba a favor de QUIC va en contra
+
+50 peticiones al mismo servidor, la primera retardada 500 ms. La métrica es **cuántas rápidas llegan
+antes de que la lenta termine**, que es lo que distingue «paralelo» de «en fila».
+
+| Configuración | Rápidas antes de la lenta | Última rápida |
+| --- | --- | --- |
+| TCP, **1** conexión, 50 peticiones | **0 / 49** | 512,9 ms |
+| QUIC, 1 conexión, **50 flujos** | **49 / 49** | 92,0–269,8 ms |
+| TCP, **50** conexiones (lo que hace el pool) | **49 / 49** | **4,5 ms** |
+
+**El *head-of-line blocking* es real** (primera fila) **y QUIC lo resuelve** (segunda). Pero
+**HECATE nunca lo sufrió**: con una conexión por petición no hay cola que bloquear (tercera fila).
+Y en la comparación que sí aplica —QUIC contra el `PeerPool` real— **TCP adelanta a QUIC entre 20 y
+60 veces**.
+
+El criterio de aceptación del trabajo era «si TCP bloquea las otras 49 y QUIC las responde
+inmediatamente, QUIC gana». La primera mitad de esa condición es falsa para este repositorio, así
+que no se declara vencedor a nadie: se documenta que la ventaja de QUIC no aplica al camino de datos
+que hay.
+
+### Cambiado
+
+- **`PeerPool::backend()`** dice con qué transporte abre. `PeerPool` y `WorkerClient` tienen `Debug`
+  manual: `Box<dyn TransportStream>` no lo implementa y no debe — el estado interno de un flujo
+  cifrado en un log es una fuga, no un diagnóstico.
+- **`From<TransportError> for WorkerError`**: conserva el motivo del fallo de transporte en lugar de
+  colapsarlo en un `Io` genérico, que es lo que perdía la distinción entre «el par colgó» y «el par
+  habló mal».
+
+### Limpieza del repositorio
+
+- **Dos `git stash` eliminados**, ambos obsoletos y respaldados antes como parches:
+  `stash@{1}` (2026-10-21) ya estaba aplicado —movió `tests/` a `tests/python/`— y `stash@{0}`
+  (2026-10-28, del proceso externo) estaba superado: referenciaba `app.e149730d2f16.js` y
+  `styles.38e62c640c46.css`, que `index.html` ya no usa. Aplicarlo habría resucitado dos assets
+  muertos y revertido la portada a una versión anterior.
+
+### Sin hacer, y por qué
+
+- **QUIC por omisión.** Los números de arriba lo desaconsejan en loopback. La condición sigue siendo
+  la misma que dejaron los ADR 0009, 0013 y 0014: medir con `netem` en dos contenedores, a
+  concurrencia superior a `IDLE_PER_PEER` y con un RTT real entre máquinas.
+- **Confiar en una CA en el conector QUIC.** El conector confía en el mismo certificado que sirve el
+  nodo, que basta para laboratorio y para hablar consigo mismo, pero **no** autentica a los pares de
+  un clúster real. Falta una PKI, y está declarado en el código, no escondido.
+
 ## [1.7.0] - 2026-10-28
 
 El trait de transporte pasa a flujos y **QUIC entra de verdad**: motor, flag y prueba de extremo a
@@ -176,6 +245,684 @@ pila antes sería pagar 30 cajas para un beneficio que no se puede medir.
 - **Entrenar el condicionamiento de la NCM.** La mecánica está completa —cadena entre niveles y
   *nested dropout*— pero los pesos siguen sin ajustar: faltan los pares `(activación, códigos por
   nivel)`. La clase se presenta como estructura, no como modelo.
+
+Consolidación del plano de control, cancelación remota y cierre de dos deudas que llevaban
+abiertas desde `v0.4.0`. Los avisos que se repiten porque son la parte incómoda: **el gossip ya
+se emite, se reenvía y se recibe, pero por empuje a pares conocidos con tope de saltos** (no es
+antientropía con reconciliación de vistas) y **BLE/LoRa siguen sin implementarse**. Todo lo demás
+que aparece aquí está conectado y probado.
+
+Esta entrada es la que el bloque anterior llamaba «sin publicar» y que se planificó como `1.6.0`:
+se publica como `1.4.0` para que el historial no salte por encima de versiones que no existieron.
+
+### Añadido
+
+- **Cancelación remota de una petición en vuelo** (`hecate-node`): `PromptRequest` acepta un
+  `request_id` opcional y el ingress publica `POST /v1/cancel`. El nodo que pierde una réplica
+  registrada en un mapa de tareas en vuelo recibe la cancelación, aborta su tarea local, suelta el
+  socket y libera la plaza del semáforo; el cliente que esperaba ve **499 Client Closed Request**.
+  `/health` informa de `hedges_cancelled`, `remote_cancels_sent` e `in_flight`. Lo que **no** hace:
+  el motor externo (`llama-server`) no expone cancelación, así que una petición que ya entró en él
+  termina su cómputo, y la cancelación no se propaga al siguiente salto del pipeline.
+- **`mesh-worker-net::TransportFactory`** y **`TcpTransportFactory`**: el worker ya no nombra
+  `TcpStream` en su camino de entrada. Recibe su motor de una fábrica, que se inyecta desde
+  `hecate-node serve --transport tcp`. `FrameStreamEngine` transporta **tramas completas** sin
+  añadir prefijo propio, porque `TcpEngine` habla `[u32 len][payload]` y envolver una trama en él
+  duplicaba la cabecera: el síntoma era un `early eof` en el cliente. El cable no cambia, así que
+  `WorkerClient`, `probe` y los tests siguen hablando el mismo protocolo.
+- **`NcmConditionedCodeHead`**: cabeza de códigos con predicción **encadenada**. El nivel `n`
+  consume la concatenación de la activación y el embedding del código `n−1`, así que calcular el
+  nivel 2 antes de terminar el 1 es imposible por construcción. `forward_teacher` es el camino de
+  entrenamiento (sin `argmax` intermedio, con gradiente al embedding). **Los pesos de
+  condicionamiento no están entrenados**: faltan los pares por nivel, y el docstring lo dice en
+  lugar de dejar que una cifra inventada lo oculte.
+- **`Frame::decode`**: decodifica una trama desde un búfer ya leído, sin volver a tocar el socket.
+  `read_from` delega en él pero conserva sus guardas previas a reservar memoria, para que un par
+  hostil que anuncia 4 GiB se rechace antes de pedir el `Vec`.
+
+- **`mesh-router::expert_router`**: `NodeId`, `SkillTag`, `ExpertHandle`, `ExpertRegistry` y
+  `LocalFirstExpertRouter`. Filtra por modelo y por skill, prefiere el experto local si no tarda
+  más de `LOCAL_PREFERENCE_MS` (20 ms) que el remoto, y ordena de forma determinista.
+  **Contrato de skill:** no declarar skill significa «de propósito general»; declarar una
+  **restringe**.
+- **`mesh-orchestrator::mode_controller`**: `NodeMode` (`Standalone` / `Cluster` / `Degraded`),
+  `ModeController` y `ModeAdmission`, que implementa el trait `ForwardAdmission` del worker. La
+  política vive en el plano de control y el worker obedece, igual que con `ServiceGate`.
+- **`mesh-worker-net::ForwardAdmission`**: inversión de dependencia para que el worker consulte el
+  modo del nodo sin crear un ciclo (`mesh_orchestrator` ya depende de `mesh-worker-net`).
+- **`hecate-node ingress`**: servidor HTTP/1.1 sin dependencias nuevas (sin TLS, sin keep-alive,
+  `Content-Length` obligatorio, 64 KiB de cuerpo, 32 conexiones). `POST /v1/completions` y
+  `GET /health`. Reenvía al par cuando el router elige un experto remoto y corta el bucle con
+  `hops` (508 al superar `MAX_FORWARD_HOPS`).
+- **`ingress::classify_skill`**: heurística léxica que clasifica la consulta en `code`, `math` o
+  `creative`. **No es inferencia de skill**: compara subcadenas. Flag `--skill modelo=skill` para
+  declarar qué cubre cada modelo.
+- **`mesh-discovery::gossip`**: difusión epidémica con `select_peers` y `propagate`. Medido: 994
+  de 1 000 nodos y 13 362 envíos frente a 1 000 000 de un broadcast. **No tiene transporte**: no
+  habla por la red todavía.
+- **`mesh-scheduler::ensure_redundancy`**: valida que cada capa tenga `k` nodos distintos capaces
+  de servirla (`DEFAULT_MIN_REPLICAS = 2`). El reparto no cambia; lo que faltaba era poder
+  **rechazar** un plan sin réplica.
+- **`HaldaOptions::max_latency_ms`** (*anti-straggler*): un nodo que supera el umbral queda fuera
+  del pipeline y aparece en `HaldaPlan::stragglers`. Sin umbral, comportamiento idéntico al previo.
+- **`TransportBackend::Ble` y `TransportBackend::LoRa`**: declarados, con `reference_rtt_us`
+  (7 500 µs y 2 s). `open_strict` devuelve `Unsupported`; `select_backend` degrada a TCP con nota.
+  **No hay implementación de BLE ni de LoRa.**
+- **`dataplane/server.py`**: `build_parser()` y `settings_from_args()` extraídos del `main`, y el
+  perfil de hardware **por fin se propaga** a `PlaneSettings`. `--local-model` sin `--telomerase`
+  ahora falla al arrancar en vez de anunciar un perfil que el planificador ignoraría.
+- **`ncm_tokenizer::decode_levels` y `level_error_curve`**: jerarquía coarse-to-fine **real** del
+  tokenizador residual. Medido: error `0.08416 → 0.08134 → 0.08131`, no creciente.
+- **`scripts/test-swarm.ps1`**: 11 comprobaciones con dos procesos reales; verifica que el nodo
+  que recibe la petición no es el que la atiende.
+- **`ncm_transformer::NcmLayerFragment::forward_levels`**: ejecución con profundidad incremental.
+  Reparte los bloques en `levels` tramos contiguos (7 en 3 → 3-2-2, ninguno vacío) y devuelve la
+  activación tras cada tramo. Con `levels == num_layers` el último tensor coincide **bit a bit**
+  con `forward()`. Es cómputo real truncado, **no** predicción de códigos: eso sigue sin existir.
+- **`gossip::GossipPayload`**: el anuncio deja de ser un `String` opaco y lleva `node_id`, `host`,
+  `ingress_port`, `worker_port`, `models` y `skills`. Un anuncio sin identidad o sin puerto de
+  ingress no se convierte en nodo del registro: se descarta con el motivo.
+- **`ingress::absorb_gossip`** y **`POST /v1/gossip`**: la mitad receptora del gossip. Un anuncio
+  entra en `NodeRegistry` con `source="gossip"` y sus skills quedan declaradas, de modo que el
+  router lo ve en la petición siguiente sin reiniciar. **Apagado por defecto** (`--gossip-ingest`)
+  porque muta el enrutado sin autenticación.
+- **Lectura replicada en el ingress**: cuando el modelo lo sirven varios pares se pide a `k` a la
+  vez (`--replicated-read-fanout`, por defecto 2) y se devuelve **la primera respuesta que acierta**,
+  no la primera que contesta. Descartar los 5xx y seguir esperando evita devolver el error más
+  rápido teniendo una réplica sana a punto de responder. La respuesta incluye `replicated_read: k`
+  para que el coste de `k` veces el cómputo sea visible.
+- **Emisión de gossip** (`--gossip-emit`): una tarea anuncia el nodo a los pares conocidos cada
+  `--gossip-interval-ms` (5 s por defecto), con `select_peers` para elegir a cuántos. El anuncio se
+  reconstruye en cada ronda, así que un cambio de modelos o de skills se propaga sin reiniciar.
+  Un nodo nuevo aparece en el registro de sus vecinos **sin semilla manual**, que es lo que faltaba.
+- **Reenvío de gossip** (`MAX_GOSSIP_HOPS = 3`, dedup por `message_id`): un anuncio recibido se
+  reenvía a `fanout` vecinos distintos del origen. Es lo que convierte el empuje directo en
+  difusión y lo que permite bajar el fan-out por defecto a **3** sin perder cobertura: sin
+  reenvío, bajarlo habría recortado el descubrimiento en el mismo factor sin ganar nada. Test de
+  cadena `A—B—C` donde A y C sólo conocen a B: el modelo de C llega a A, y se comprobó que ese
+  test **falla** si se desactiva el reenvío.
+- **Cancelación explícita del perdedor** en la lectura replicada: al ganar una réplica se sueltan
+  los futuros perdedores con `cancel_losers`, se cuentan en `hedges_cancelled` (publicado en
+  `/health`) y la nota de la respuesta lo declara. Soltar el futuro cierra su `TcpStream`, y el
+  test lo verifica **desde el par**: el nodo lento recibe el `FIN` antes de contestar y lo cuenta.
+  **Lo que no se cancela es el cómputo en el par**: la petición ya viajó y el experto remoto la
+  ejecuta igual; para eso haría falta un identificador de petición y un endpoint de cancelación
+  que el protocolo no tiene.
+- **Autenticación del ingest** (`--gossip-token`): `POST /v1/gossip` exige
+  `Authorization: Bearer <token>` y responde `401` si falta o no coincide. La comparación no corta
+  al primer byte distinto y un token vacío **no** autentica nada: falla cerrado. Sin token
+  configurado la ruta sigue abierta y el arranque lo avisa por `warn`, porque el silencio sería
+  peor que el aviso.
+- **`FrameProjection`**: puente de `frame_dim` a `d_model` entre el tokenizador y el fragmento.
+  **No estaban conectados** —`forward` lanzaba `FragmentError` porque `16 != 24`— y este trabajo
+  empieza por comprobar el desajuste con un test que lo fija. La matriz está **congelada**: es el
+  equivalente a la de *embedding* de entrada de un transformer, que en un modelo real se entrena
+  y aquí no hay corpus con supervisión para hacerlo.
+- **`NcmCodeHead`**: cabeza lineal (`d_model → codebook_size · num_stages`) que predice los
+  códigos del tokenizador y los decodifica nivel a nivel con `generate_coarse_to_fine`.
+  Entrenada de verdad con entropía cruzada contra `encode_frames` en
+  `scripts/train_ncm_head.py`. **Medido sobre el 20 % final del `README.md`, que no se usa para
+  ajustar pesos:** pérdida `2.5596 → 1.4580`, precisión de validación **53,77 %** frente al
+  **3,12 %** de azar (×17,2), sin sobreajuste apreciable (entreno 55,16 %). Por nivel: 0,72 /
+  0,56 / 0,34, que es la firma esperada de una jerarquía de residuos: el primer nivel explica la
+  mayor parte y cada uno siguiente corrige menos.
+- **`--replicated-read-fanout`**, **`--gossip-interval-ms`**, **`--gossip-host`** y
+  **`--gossip-fanout`**: el resto de parámetros de las piezas nuevas, con valores por defecto que
+  no cambian el comportamiento de una instalación anterior.
+
+### Corregido
+
+- **`ingress` declaraba `backend.kind()` como skill.** `llama_cpp` es un motor, no una capacidad
+  de la consulta. Con esa etiqueta, cualquier consulta clasificada dejaba al experto local fuera
+  y todo se enrutaba al par.
+- **`--ingress-seed` inventaba el modelo del par** con el del nodo local, y el reenvío devolvía
+  404. Ahora la sintaxis es `id=url[,modelo]`: sin modelo, el par se registra pero no recibe
+  reenvíos.
+
+### Sin hacer, y por qué
+
+- **BLE y LoRa implementados.** Falta la pila, el adaptador y una medición. Los dos siguen
+  devolviendo `Unsupported` y degradando a TCP con nota.
+- **`TransportEngine` cableado al worker.** Hecho en esta versión para el camino de entrada. La
+  **salida** sigue usando `PeerPool` sobre `TcpStream`: mismo cable, pero el pool no pasa por la
+  abstracción todavía.
+- **`forward_levels` como generación por niveles del paper.** Es profundidad incremental: corta el
+  cómputo, no predice códigos. La versión que se planteó antes de hacerlo (una `nn.Linear` por
+  nivel construida al vuelo) se midió y se descartó: dos cabezas con semillas distintas coincidían
+  en **0 de 5** posiciones sobre las mismas activaciones, es decir era una proyección aleatoria. El
+  test que sólo comprobaba formas la habría aprobado, que es exactamente un test que miente.
+- **Anti-entropy de gossip.** Hay reenvío a `fanout` vecinos con tope de saltos y dedup, que es
+  difusión de verdad dentro de un vecindario. Lo que falta es la parte de reconciliación:
+  comparar vistas, detectar particiones y reparar tras caída. El grafo de destinatarios sigue
+  siendo el registro local, no la topología completa, así que en una flota muy grande la
+  cobertura depende de que el grafo de conocidos esté bien conectado.
+- **TLS y autorización en el ingress.** El token del gossip cubre una ruta concreta; el resto del
+  ingress sigue sin autenticación y sin cifrar, como declara su documentación de módulo.
+- **Cancelar el cómputo en el motor externo.** El lado local se cancela y el remoto recibe la
+  petición de cancelación desde `v1.4.0`, pero `llama-server` no ofrece cancelación: lo que ya
+  entró en él termina. Y la cancelación no se reenvía al siguiente salto del pipeline.
+- **Medir la ganancia real de la lectura replicada.** La cuenta de `P(min > x) = (1 - F(x))^k`
+  supone réplicas independientes; dos nodos del mismo segmento comparten conmutador y sus colas
+  están correlacionadas. No hay medición en este repositorio, así que no se publica una cifra.
+- **La NCM del paper, completa.** `NcmConditionedCodeHead` ya encadena los niveles, que era la
+  pieza que faltaba para poder llamar coarse-to-fine a la generación. Siguen sin estar el *nested
+  dropout* y los libros con granularidad distinta por nivel, y los pesos de condicionamiento no
+  están entrenados: la mecánica está probada, la calidad no está medida. `NcmCodeHead` sigue
+  siendo la cabeza paralela entrenada y la que usa `scripts/train_ncm_head.py`.
+- **Entrenar `FrameProjection`.** Está congelada y sembrada. Entrenarla exige un objetivo para el
+  transformer, que este repositorio no tiene.
+
+## [1.6.0] - 2026-10-28
+
+Un instrumento de medición honesto, un test de rezagados y **una negativa documentada con números**.
+QUIC sigue sin entrar, pero el motivo cambia y ahora está medido.
+
+### Añadido
+
+- **Emulación de red ejecutable** (`tests/network_emulation.rs`): un relé en espacio de usuario que
+  aplica retardo y pérdida sobre sockets TCP reales y mueve las tramas reales del protocolo, con
+  generador determinista para que los tests no sean una lotería.
+- **`el_umbral_del_adr_necesita_cientos_de_tramas`**: el 0,1 % de pérdida del ADR 0009, medido sobre
+  1 000 000 de tramas, da **970 pérdidas**. Para observar una con 95 % de confianza hacen falta
+  ≈ 2 995 tramas; una ronda de lectura replicada usa 2–3. **Un test de laboratorio de cinco
+  peticiones no puede distinguir TCP de QUIC ni con pérdida real.**
+- **`un_flujo_bloquea_y_cinco_no`**: la medición que sí vale. Misma pérdida (40 %), mismo protocolo,
+  mismas 5 peticiones. Un flujo ordenado entrega **0/5** en 152,9 ms; cinco flujos independientes
+  entregan **2/5** en 155,1 ms. Es el bloqueo de cabeza de cola, medido.
+- **Tests de rezagados en el ingress**: tres pares a 10 ms, 20 ms y **2000 ms** con
+  `--replicated-read-fanout 3`. La respuesta llega de un nodo rápido en **menos de 100 ms**; y si la
+  réplica más rápida está caída, contesta la segunda en menos de 300 ms en lugar de esperar al lento.
+- **`ParSimple`**, un par falso sin sonda de cierre para tests de latencia. `ParFalso` dedica 200 ms
+  a comprobar si el cliente colgó —correcto para los tests de cancelación— y eso se comía la
+  medición: el primer intento dio 214 ms con nodos de 10 y 20 ms. El andamio no puede ser el
+  resultado.
+- **[ADR 0013](docs/adr/0013-quic-emulated-measurement.md)**, que sustituye **parcialmente** al ADR
+  0009.
+
+### Corregido (o mejor dicho: cambiado el diagnóstico)
+
+- **El obstáculo para QUIC no era medir, es la abstracción.** `TransportEngine` declara
+  `send(&self, &[u8])` y `recv(&self) -> Vec<u8>`: **un flujo ordenado por motor**, que es la forma
+  de TCP. La ventaja entera de QUIC es tener varios flujos independientes dentro de una conexión, y
+  el trait no puede expresarlo. Un `QuicEngine` detrás de él heredaría el bloqueo medido arriba
+  (0/5 en vez de 2/5) y añadiría el *handshake* de TLS 1.3 y ~30 cajas. Sería **estrictamente peor
+  que `TcpEngine`**, y parecería progreso.
+- **La emulación de usuario no es una medición de red.** El relé descarta el trozo después de que
+  los núcleos lo confirmaron, así que nadie retransmite y la petición cuelga hasta el plazo.
+  `netem` descarta por debajo de TCP: hay retransmisión y sólo cuesta un RTT. El test
+  `una_perdida_de_aplicacion_no_se_reintenta` lo demuestra. Por eso el ADR 0013 **no** declara
+  cumplida la condición del ADR 0009.
+
+### Sin hacer, y por qué
+
+- **QUIC.** Ver el párrafo de arriba y el ADR 0013. El requisito previo es un `TransportEngine`
+  orientado a flujos —`open_stream() -> Box<dyn TransportStream>`—, y eso es un rediseño del trait
+  **y** del worker, que hoy hace una petición y una respuesta por conexión.
+- **Cumplir el ADR 0009 con `netem`.** El instrumento existe en el repositorio
+  (`docker/apply-netem.sh`, `delay 5ms loss 0.1%` sobre TCP real), pero necesita Docker y en la
+  máquina donde se escribió esto no está instalado. La condición de medición **sigue vigente**.
+- **Atribuir el test de rezagados a `halda`.** El test mide la lectura replicada, que decide en
+  tiempo de ejecución. `halda::split_stragglers` es un filtro de planificación sobre la latencia
+  *declarada* y este camino no lo consulta: el ingress no reparte capas. Los dos mecanismos son
+  complementarios y viven en capas distintas.
+
+Autenticación por nodo en el gossip y la pieza de la NCM que faltaba. **QUIC no entra en esta
+versión**, y no por olvido: el [ADR 0009](docs/adr/0009-transport-decision.md) cerró esa decisión
+con una condición de reapertura comprobable —una medición de red real entre dos nodos con pérdida—
+que sigue sin cumplirse porque este repositorio todavía no se ha medido en dos máquinas. Añadir la
+pila antes sería pagar 30 cajas para un beneficio que no se puede medir.
+
+### Añadido
+
+- **Gossip firmado con ed25519** (`mesh_discovery::signing`). `GossipPayload` gana `public_key` y
+  `signature`, y se firma una **codificación canónica propia** con prefijo de dominio
+  (`hecate-gossip-v1`) y longitud por campo, no la salida de `serde_json`: un serializador puede
+  reordenar o reformatear un campo entre versiones y la firma pasaría a significar otra cosa sin
+  que nadie lo notara. La clave pública entra en los bytes firmados, porque si quedara fuera un
+  atacante podría sustituirla y volver a firmar.
+- **`GossipPins`: emparejamiento `node_id → clave` por confianza en el primer uso.** Una firma
+  válida prueba **quién firmó**, no **a quién representa** — `node_id` es una cadena que el emisor
+  elige. Sin este emparejamiento la firma aporta integridad pero no identidad, y un atacante
+  firmaría con su clave un anuncio que dice ser otro nodo. Con él, un nodo que ya se presentó no
+  puede cambiar de clave después.
+- **`--require-signed-gossip`** y `POST /v1/gossip` devolviendo **401** con el motivo. Un anuncio
+  que **trae** firma y no verifica se rechaza siempre, esté la bandera encendida o no: dar por
+  autenticado lo que no lo está es peor que no pedir nada. La verificación es **por petición y
+  atómica**: si una pieza de la tanda no verifica, no entra ninguna y las claves no se fijan.
+- **Semilla de firma por entorno o por fichero** (`HECATE_GOSSIP_SEED`, `--gossip-seed-file`). La
+  clave **no** se genera al azar en cada arranque: una clave efímera rompería el pin del primer
+  contacto, que es justo lo que hace útil a `GossipPins`.
+- **`CodeHeadConfig.nested_dropout`** y su uso en `NcmConditionedCodeHead::forward_teacher`. Con
+  `p > 0` y el módulo en entrenamiento, el condicionamiento de un nivel se sustituye por un vector
+  nulo **aprendido** (no ceros: cero es un embedding legítimo del código `0`) en una fracción de
+  las muestras. Sin esto el modelo nunca ve un prefijo incompleto y truncar la cadena en
+  inferencia es una entrada que no conoce.
+- **`/health` publica** `gossip_require_signed` y `gossip_pinned_nodes`.
+
+### Corregido
+
+- **`--transport quic` decía «desconocido».** No es desconocido: es conocido y está decidido no
+  implementarlo. Ahora falla nombrando el ADR 0009 y su condición de reapertura, en lugar de mandar
+  a quien lo intenta a buscar un error de tecleo que no existe.
+- **La puerta 18 de `verify.sh` fallaba por un reajuste de márgenes.** El rediseño de la portada
+  partió en dos líneas la frase de los pasos de `verify.sh` y el patrón de `check_metrics.py` dejó
+  de casar; el verificador lo interpretaba como cifra vieja. El patrón admite ahora el salto de
+  línea y la comparación sigue siendo exacta.
+- **La portada podía citar una versión distinta de la del proyecto.** Las reglas de
+  `check_metrics.py` sólo miraban la banda de métricas y los contadores, así que el corte de la
+  1.4.0 dejó tres menciones a `v1.3.0` en el héroe, el resumen y el pie con el verificador en
+  verde.
+
+### Sin hacer, y por qué
+
+- **QUIC.** Ver el párrafo de arriba y el ADR 0009. La **política** de cuándo conviene QUIC sí está
+  implementada y probada desde `v1.3.0`; lo que no hay es la pila.
+- **Firma obligatoria por omisión.** Encenderla por defecto rompería toda flota anterior a esta
+  versión sin dar tiempo a provisionar semillas. El interruptor está, la decisión de usarlo es del
+  operador.
+- **Cerrar el primer contacto.** TOFU detecta la suplantación a partir del primer anuncio, no
+  antes: quien llegue primero al segmento se queda con el nombre. Cerrarlo pide una lista de
+  claves permitidas o una CA, y eso es una PKI que este repositorio no tiene.
+- **Entrenar el condicionamiento de la NCM.** La mecánica está completa —cadena entre niveles y
+  *nested dropout*— pero los pesos siguen sin ajustar: faltan los pares `(activación, códigos por
+  nivel)`. La clase se presenta como estructura, no como modelo.
+
+Consolidación del plano de control, cancelación remota y cierre de dos deudas que llevaban
+abiertas desde `v0.4.0`. Los avisos que se repiten porque son la parte incómoda: **el gossip ya
+se emite, se reenvía y se recibe, pero por empuje a pares conocidos con tope de saltos** (no es
+antientropía con reconciliación de vistas) y **BLE/LoRa siguen sin implementarse**. Todo lo demás
+que aparece aquí está conectado y probado.
+
+Esta entrada es la que el bloque anterior llamaba «sin publicar» y que se planificó como `1.6.0`:
+se publica como `1.4.0` para que el historial no salte por encima de versiones que no existieron.
+
+### Añadido
+
+- **Cancelación remota de una petición en vuelo** (`hecate-node`): `PromptRequest` acepta un
+  `request_id` opcional y el ingress publica `POST /v1/cancel`. El nodo que pierde una réplica
+  registrada en un mapa de tareas en vuelo recibe la cancelación, aborta su tarea local, suelta el
+  socket y libera la plaza del semáforo; el cliente que esperaba ve **499 Client Closed Request**.
+  `/health` informa de `hedges_cancelled`, `remote_cancels_sent` e `in_flight`. Lo que **no** hace:
+  el motor externo (`llama-server`) no expone cancelación, así que una petición que ya entró en él
+  termina su cómputo, y la cancelación no se propaga al siguiente salto del pipeline.
+- **`mesh-worker-net::TransportFactory`** y **`TcpTransportFactory`**: el worker ya no nombra
+  `TcpStream` en su camino de entrada. Recibe su motor de una fábrica, que se inyecta desde
+  `hecate-node serve --transport tcp`. `FrameStreamEngine` transporta **tramas completas** sin
+  añadir prefijo propio, porque `TcpEngine` habla `[u32 len][payload]` y envolver una trama en él
+  duplicaba la cabecera: el síntoma era un `early eof` en el cliente. El cable no cambia, así que
+  `WorkerClient`, `probe` y los tests siguen hablando el mismo protocolo.
+- **`NcmConditionedCodeHead`**: cabeza de códigos con predicción **encadenada**. El nivel `n`
+  consume la concatenación de la activación y el embedding del código `n−1`, así que calcular el
+  nivel 2 antes de terminar el 1 es imposible por construcción. `forward_teacher` es el camino de
+  entrenamiento (sin `argmax` intermedio, con gradiente al embedding). **Los pesos de
+  condicionamiento no están entrenados**: faltan los pares por nivel, y el docstring lo dice en
+  lugar de dejar que una cifra inventada lo oculte.
+- **`Frame::decode`**: decodifica una trama desde un búfer ya leído, sin volver a tocar el socket.
+  `read_from` delega en él pero conserva sus guardas previas a reservar memoria, para que un par
+  hostil que anuncia 4 GiB se rechace antes de pedir el `Vec`.
+
+- **`mesh-router::expert_router`**: `NodeId`, `SkillTag`, `ExpertHandle`, `ExpertRegistry` y
+  `LocalFirstExpertRouter`. Filtra por modelo y por skill, prefiere el experto local si no tarda
+  más de `LOCAL_PREFERENCE_MS` (20 ms) que el remoto, y ordena de forma determinista.
+  **Contrato de skill:** no declarar skill significa «de propósito general»; declarar una
+  **restringe**.
+- **`mesh-orchestrator::mode_controller`**: `NodeMode` (`Standalone` / `Cluster` / `Degraded`),
+  `ModeController` y `ModeAdmission`, que implementa el trait `ForwardAdmission` del worker. La
+  política vive en el plano de control y el worker obedece, igual que con `ServiceGate`.
+- **`mesh-worker-net::ForwardAdmission`**: inversión de dependencia para que el worker consulte el
+  modo del nodo sin crear un ciclo (`mesh_orchestrator` ya depende de `mesh-worker-net`).
+- **`hecate-node ingress`**: servidor HTTP/1.1 sin dependencias nuevas (sin TLS, sin keep-alive,
+  `Content-Length` obligatorio, 64 KiB de cuerpo, 32 conexiones). `POST /v1/completions` y
+  `GET /health`. Reenvía al par cuando el router elige un experto remoto y corta el bucle con
+  `hops` (508 al superar `MAX_FORWARD_HOPS`).
+- **`ingress::classify_skill`**: heurística léxica que clasifica la consulta en `code`, `math` o
+  `creative`. **No es inferencia de skill**: compara subcadenas. Flag `--skill modelo=skill` para
+  declarar qué cubre cada modelo.
+- **`mesh-discovery::gossip`**: difusión epidémica con `select_peers` y `propagate`. Medido: 994
+  de 1 000 nodos y 13 362 envíos frente a 1 000 000 de un broadcast. **No tiene transporte**: no
+  habla por la red todavía.
+- **`mesh-scheduler::ensure_redundancy`**: valida que cada capa tenga `k` nodos distintos capaces
+  de servirla (`DEFAULT_MIN_REPLICAS = 2`). El reparto no cambia; lo que faltaba era poder
+  **rechazar** un plan sin réplica.
+- **`HaldaOptions::max_latency_ms`** (*anti-straggler*): un nodo que supera el umbral queda fuera
+  del pipeline y aparece en `HaldaPlan::stragglers`. Sin umbral, comportamiento idéntico al previo.
+- **`TransportBackend::Ble` y `TransportBackend::LoRa`**: declarados, con `reference_rtt_us`
+  (7 500 µs y 2 s). `open_strict` devuelve `Unsupported`; `select_backend` degrada a TCP con nota.
+  **No hay implementación de BLE ni de LoRa.**
+- **`dataplane/server.py`**: `build_parser()` y `settings_from_args()` extraídos del `main`, y el
+  perfil de hardware **por fin se propaga** a `PlaneSettings`. `--local-model` sin `--telomerase`
+  ahora falla al arrancar en vez de anunciar un perfil que el planificador ignoraría.
+- **`ncm_tokenizer::decode_levels` y `level_error_curve`**: jerarquía coarse-to-fine **real** del
+  tokenizador residual. Medido: error `0.08416 → 0.08134 → 0.08131`, no creciente.
+- **`scripts/test-swarm.ps1`**: 11 comprobaciones con dos procesos reales; verifica que el nodo
+  que recibe la petición no es el que la atiende.
+- **`ncm_transformer::NcmLayerFragment::forward_levels`**: ejecución con profundidad incremental.
+  Reparte los bloques en `levels` tramos contiguos (7 en 3 → 3-2-2, ninguno vacío) y devuelve la
+  activación tras cada tramo. Con `levels == num_layers` el último tensor coincide **bit a bit**
+  con `forward()`. Es cómputo real truncado, **no** predicción de códigos: eso sigue sin existir.
+- **`gossip::GossipPayload`**: el anuncio deja de ser un `String` opaco y lleva `node_id`, `host`,
+  `ingress_port`, `worker_port`, `models` y `skills`. Un anuncio sin identidad o sin puerto de
+  ingress no se convierte en nodo del registro: se descarta con el motivo.
+- **`ingress::absorb_gossip`** y **`POST /v1/gossip`**: la mitad receptora del gossip. Un anuncio
+  entra en `NodeRegistry` con `source="gossip"` y sus skills quedan declaradas, de modo que el
+  router lo ve en la petición siguiente sin reiniciar. **Apagado por defecto** (`--gossip-ingest`)
+  porque muta el enrutado sin autenticación.
+- **Lectura replicada en el ingress**: cuando el modelo lo sirven varios pares se pide a `k` a la
+  vez (`--replicated-read-fanout`, por defecto 2) y se devuelve **la primera respuesta que acierta**,
+  no la primera que contesta. Descartar los 5xx y seguir esperando evita devolver el error más
+  rápido teniendo una réplica sana a punto de responder. La respuesta incluye `replicated_read: k`
+  para que el coste de `k` veces el cómputo sea visible.
+- **Emisión de gossip** (`--gossip-emit`): una tarea anuncia el nodo a los pares conocidos cada
+  `--gossip-interval-ms` (5 s por defecto), con `select_peers` para elegir a cuántos. El anuncio se
+  reconstruye en cada ronda, así que un cambio de modelos o de skills se propaga sin reiniciar.
+  Un nodo nuevo aparece en el registro de sus vecinos **sin semilla manual**, que es lo que faltaba.
+- **Reenvío de gossip** (`MAX_GOSSIP_HOPS = 3`, dedup por `message_id`): un anuncio recibido se
+  reenvía a `fanout` vecinos distintos del origen. Es lo que convierte el empuje directo en
+  difusión y lo que permite bajar el fan-out por defecto a **3** sin perder cobertura: sin
+  reenvío, bajarlo habría recortado el descubrimiento en el mismo factor sin ganar nada. Test de
+  cadena `A—B—C` donde A y C sólo conocen a B: el modelo de C llega a A, y se comprobó que ese
+  test **falla** si se desactiva el reenvío.
+- **Cancelación explícita del perdedor** en la lectura replicada: al ganar una réplica se sueltan
+  los futuros perdedores con `cancel_losers`, se cuentan en `hedges_cancelled` (publicado en
+  `/health`) y la nota de la respuesta lo declara. Soltar el futuro cierra su `TcpStream`, y el
+  test lo verifica **desde el par**: el nodo lento recibe el `FIN` antes de contestar y lo cuenta.
+  **Lo que no se cancela es el cómputo en el par**: la petición ya viajó y el experto remoto la
+  ejecuta igual; para eso haría falta un identificador de petición y un endpoint de cancelación
+  que el protocolo no tiene.
+- **Autenticación del ingest** (`--gossip-token`): `POST /v1/gossip` exige
+  `Authorization: Bearer <token>` y responde `401` si falta o no coincide. La comparación no corta
+  al primer byte distinto y un token vacío **no** autentica nada: falla cerrado. Sin token
+  configurado la ruta sigue abierta y el arranque lo avisa por `warn`, porque el silencio sería
+  peor que el aviso.
+- **`FrameProjection`**: puente de `frame_dim` a `d_model` entre el tokenizador y el fragmento.
+  **No estaban conectados** —`forward` lanzaba `FragmentError` porque `16 != 24`— y este trabajo
+  empieza por comprobar el desajuste con un test que lo fija. La matriz está **congelada**: es el
+  equivalente a la de *embedding* de entrada de un transformer, que en un modelo real se entrena
+  y aquí no hay corpus con supervisión para hacerlo.
+- **`NcmCodeHead`**: cabeza lineal (`d_model → codebook_size · num_stages`) que predice los
+  códigos del tokenizador y los decodifica nivel a nivel con `generate_coarse_to_fine`.
+  Entrenada de verdad con entropía cruzada contra `encode_frames` en
+  `scripts/train_ncm_head.py`. **Medido sobre el 20 % final del `README.md`, que no se usa para
+  ajustar pesos:** pérdida `2.5596 → 1.4580`, precisión de validación **53,77 %** frente al
+  **3,12 %** de azar (×17,2), sin sobreajuste apreciable (entreno 55,16 %). Por nivel: 0,72 /
+  0,56 / 0,34, que es la firma esperada de una jerarquía de residuos: el primer nivel explica la
+  mayor parte y cada uno siguiente corrige menos.
+- **`--replicated-read-fanout`**, **`--gossip-interval-ms`**, **`--gossip-host`** y
+  **`--gossip-fanout`**: el resto de parámetros de las piezas nuevas, con valores por defecto que
+  no cambian el comportamiento de una instalación anterior.
+
+### Corregido
+
+- **`ingress` declaraba `backend.kind()` como skill.** `llama_cpp` es un motor, no una capacidad
+  de la consulta. Con esa etiqueta, cualquier consulta clasificada dejaba al experto local fuera
+  y todo se enrutaba al par.
+- **`--ingress-seed` inventaba el modelo del par** con el del nodo local, y el reenvío devolvía
+  404. Ahora la sintaxis es `id=url[,modelo]`: sin modelo, el par se registra pero no recibe
+  reenvíos.
+
+### Sin hacer, y por qué
+
+- **BLE y LoRa implementados.** Falta la pila, el adaptador y una medición. Los dos siguen
+  devolviendo `Unsupported` y degradando a TCP con nota.
+- **`TransportEngine` cableado al worker.** Hecho en esta versión para el camino de entrada. La
+  **salida** sigue usando `PeerPool` sobre `TcpStream`: mismo cable, pero el pool no pasa por la
+  abstracción todavía.
+- **`forward_levels` como generación por niveles del paper.** Es profundidad incremental: corta el
+  cómputo, no predice códigos. La versión que se planteó antes de hacerlo (una `nn.Linear` por
+  nivel construida al vuelo) se midió y se descartó: dos cabezas con semillas distintas coincidían
+  en **0 de 5** posiciones sobre las mismas activaciones, es decir era una proyección aleatoria. El
+  test que sólo comprobaba formas la habría aprobado, que es exactamente un test que miente.
+- **Anti-entropy de gossip.** Hay reenvío a `fanout` vecinos con tope de saltos y dedup, que es
+  difusión de verdad dentro de un vecindario. Lo que falta es la parte de reconciliación:
+  comparar vistas, detectar particiones y reparar tras caída. El grafo de destinatarios sigue
+  siendo el registro local, no la topología completa, así que en una flota muy grande la
+  cobertura depende de que el grafo de conocidos esté bien conectado.
+- **TLS y autorización en el ingress.** El token del gossip cubre una ruta concreta; el resto del
+  ingress sigue sin autenticación y sin cifrar, como declara su documentación de módulo.
+- **Cancelar el cómputo en el motor externo.** El lado local se cancela y el remoto recibe la
+  petición de cancelación desde `v1.4.0`, pero `llama-server` no ofrece cancelación: lo que ya
+  entró en él termina. Y la cancelación no se reenvía al siguiente salto del pipeline.
+- **Medir la ganancia real de la lectura replicada.** La cuenta de `P(min > x) = (1 - F(x))^k`
+  supone réplicas independientes; dos nodos del mismo segmento comparten conmutador y sus colas
+  están correlacionadas. No hay medición en este repositorio, así que no se publica una cifra.
+- **La NCM del paper, completa.** `NcmConditionedCodeHead` ya encadena los niveles, que era la
+  pieza que faltaba para poder llamar coarse-to-fine a la generación. Siguen sin estar el *nested
+  dropout* y los libros con granularidad distinta por nivel, y los pesos de condicionamiento no
+  están entrenados: la mecánica está probada, la calidad no está medida. `NcmCodeHead` sigue
+  siendo la cabeza paralela entrenada y la que usa `scripts/train_ncm_head.py`.
+- **Entrenar `FrameProjection`.** Está congelada y sembrada. Entrenarla exige un objetivo para el
+  transformer, que este repositorio no tiene.
+
+## [1.5.0] - 2026-10-28
+
+Autenticación por nodo en el gossip y la pieza de la NCM que faltaba. **QUIC no entra en esta
+versión**, y no por olvido: el [ADR 0009](docs/adr/0009-transport-decision.md) cerró esa decisión
+con una condición de reapertura comprobable —una medición de red real entre dos nodos con pérdida—
+que sigue sin cumplirse porque este repositorio todavía no se ha medido en dos máquinas. Añadir la
+pila antes sería pagar 30 cajas para un beneficio que no se puede medir.
+
+### Añadido
+
+- **Gossip firmado con ed25519** (`mesh_discovery::signing`). `GossipPayload` gana `public_key` y
+  `signature`, y se firma una **codificación canónica propia** con prefijo de dominio
+  (`hecate-gossip-v1`) y longitud por campo, no la salida de `serde_json`: un serializador puede
+  reordenar o reformatear un campo entre versiones y la firma pasaría a significar otra cosa sin
+  que nadie lo notara. La clave pública entra en los bytes firmados, porque si quedara fuera un
+  atacante podría sustituirla y volver a firmar.
+- **`GossipPins`: emparejamiento `node_id → clave` por confianza en el primer uso.** Una firma
+  válida prueba **quién firmó**, no **a quién representa** — `node_id` es una cadena que el emisor
+  elige. Sin este emparejamiento la firma aporta integridad pero no identidad, y un atacante
+  firmaría con su clave un anuncio que dice ser otro nodo. Con él, un nodo que ya se presentó no
+  puede cambiar de clave después.
+- **`--require-signed-gossip`** y `POST /v1/gossip` devolviendo **401** con el motivo. Un anuncio
+  que **trae** firma y no verifica se rechaza siempre, esté la bandera encendida o no: dar por
+  autenticado lo que no lo está es peor que no pedir nada. La verificación es **por petición y
+  atómica**: si una pieza de la tanda no verifica, no entra ninguna y las claves no se fijan.
+- **Semilla de firma por entorno o por fichero** (`HECATE_GOSSIP_SEED`, `--gossip-seed-file`). La
+  clave **no** se genera al azar en cada arranque: una clave efímera rompería el pin del primer
+  contacto, que es justo lo que hace útil a `GossipPins`.
+- **`CodeHeadConfig.nested_dropout`** y su uso en `NcmConditionedCodeHead::forward_teacher`. Con
+  `p > 0` y el módulo en entrenamiento, el condicionamiento de un nivel se sustituye por un vector
+  nulo **aprendido** (no ceros: cero es un embedding legítimo del código `0`) en una fracción de
+  las muestras. Sin esto el modelo nunca ve un prefijo incompleto y truncar la cadena en
+  inferencia es una entrada que no conoce.
+- **`/health` publica** `gossip_require_signed` y `gossip_pinned_nodes`.
+
+### Corregido
+
+- **`--transport quic` decía «desconocido».** No es desconocido: es conocido y está decidido no
+  implementarlo. Ahora falla nombrando el ADR 0009 y su condición de reapertura, en lugar de mandar
+  a quien lo intenta a buscar un error de tecleo que no existe.
+- **La puerta 18 de `verify.sh` fallaba por un reajuste de márgenes.** El rediseño de la portada
+  partió en dos líneas la frase de los pasos de `verify.sh` y el patrón de `check_metrics.py` dejó
+  de casar; el verificador lo interpretaba como cifra vieja. El patrón admite ahora el salto de
+  línea y la comparación sigue siendo exacta.
+- **La portada podía citar una versión distinta de la del proyecto.** Las reglas de
+  `check_metrics.py` sólo miraban la banda de métricas y los contadores, así que el corte de la
+  1.4.0 dejó tres menciones a `v1.3.0` en el héroe, el resumen y el pie con el verificador en
+  verde.
+
+### Sin hacer, y por qué
+
+- **QUIC.** Ver el párrafo de arriba y el ADR 0009. La **política** de cuándo conviene QUIC sí está
+  implementada y probada desde `v1.3.0`; lo que no hay es la pila.
+- **Firma obligatoria por omisión.** Encenderla por defecto rompería toda flota anterior a esta
+  versión sin dar tiempo a provisionar semillas. El interruptor está, la decisión de usarlo es del
+  operador.
+- **Cerrar el primer contacto.** TOFU detecta la suplantación a partir del primer anuncio, no
+  antes: quien llegue primero al segmento se queda con el nombre. Cerrarlo pide una lista de
+  claves permitidas o una CA, y eso es una PKI que este repositorio no tiene.
+- **Entrenar el condicionamiento de la NCM.** La mecánica está completa —cadena entre niveles y
+  *nested dropout*— pero los pesos siguen sin ajustar: faltan los pares `(activación, códigos por
+  nivel)`. La clase se presenta como estructura, no como modelo.
+
+Consolidación del plano de control, cancelación remota y cierre de dos deudas que llevaban
+abiertas desde `v0.4.0`. Los avisos que se repiten porque son la parte incómoda: **el gossip ya
+se emite, se reenvía y se recibe, pero por empuje a pares conocidos con tope de saltos** (no es
+antientropía con reconciliación de vistas) y **BLE/LoRa siguen sin implementarse**. Todo lo demás
+que aparece aquí está conectado y probado.
+
+Esta entrada es la que el bloque anterior llamaba «sin publicar» y que se planificó como `1.6.0`:
+se publica como `1.4.0` para que el historial no salte por encima de versiones que no existieron.
+
+### Añadido
+
+- **Cancelación remota de una petición en vuelo** (`hecate-node`): `PromptRequest` acepta un
+  `request_id` opcional y el ingress publica `POST /v1/cancel`. El nodo que pierde una réplica
+  registrada en un mapa de tareas en vuelo recibe la cancelación, aborta su tarea local, suelta el
+  socket y libera la plaza del semáforo; el cliente que esperaba ve **499 Client Closed Request**.
+  `/health` informa de `hedges_cancelled`, `remote_cancels_sent` e `in_flight`. Lo que **no** hace:
+  el motor externo (`llama-server`) no expone cancelación, así que una petición que ya entró en él
+  termina su cómputo, y la cancelación no se propaga al siguiente salto del pipeline.
+- **`mesh-worker-net::TransportFactory`** y **`TcpTransportFactory`**: el worker ya no nombra
+  `TcpStream` en su camino de entrada. Recibe su motor de una fábrica, que se inyecta desde
+  `hecate-node serve --transport tcp`. `FrameStreamEngine` transporta **tramas completas** sin
+  añadir prefijo propio, porque `TcpEngine` habla `[u32 len][payload]` y envolver una trama en él
+  duplicaba la cabecera: el síntoma era un `early eof` en el cliente. El cable no cambia, así que
+  `WorkerClient`, `probe` y los tests siguen hablando el mismo protocolo.
+- **`NcmConditionedCodeHead`**: cabeza de códigos con predicción **encadenada**. El nivel `n`
+  consume la concatenación de la activación y el embedding del código `n−1`, así que calcular el
+  nivel 2 antes de terminar el 1 es imposible por construcción. `forward_teacher` es el camino de
+  entrenamiento (sin `argmax` intermedio, con gradiente al embedding). **Los pesos de
+  condicionamiento no están entrenados**: faltan los pares por nivel, y el docstring lo dice en
+  lugar de dejar que una cifra inventada lo oculte.
+- **`Frame::decode`**: decodifica una trama desde un búfer ya leído, sin volver a tocar el socket.
+  `read_from` delega en él pero conserva sus guardas previas a reservar memoria, para que un par
+  hostil que anuncia 4 GiB se rechace antes de pedir el `Vec`.
+
+- **`mesh-router::expert_router`**: `NodeId`, `SkillTag`, `ExpertHandle`, `ExpertRegistry` y
+  `LocalFirstExpertRouter`. Filtra por modelo y por skill, prefiere el experto local si no tarda
+  más de `LOCAL_PREFERENCE_MS` (20 ms) que el remoto, y ordena de forma determinista.
+  **Contrato de skill:** no declarar skill significa «de propósito general»; declarar una
+  **restringe**.
+- **`mesh-orchestrator::mode_controller`**: `NodeMode` (`Standalone` / `Cluster` / `Degraded`),
+  `ModeController` y `ModeAdmission`, que implementa el trait `ForwardAdmission` del worker. La
+  política vive en el plano de control y el worker obedece, igual que con `ServiceGate`.
+- **`mesh-worker-net::ForwardAdmission`**: inversión de dependencia para que el worker consulte el
+  modo del nodo sin crear un ciclo (`mesh_orchestrator` ya depende de `mesh-worker-net`).
+- **`hecate-node ingress`**: servidor HTTP/1.1 sin dependencias nuevas (sin TLS, sin keep-alive,
+  `Content-Length` obligatorio, 64 KiB de cuerpo, 32 conexiones). `POST /v1/completions` y
+  `GET /health`. Reenvía al par cuando el router elige un experto remoto y corta el bucle con
+  `hops` (508 al superar `MAX_FORWARD_HOPS`).
+- **`ingress::classify_skill`**: heurística léxica que clasifica la consulta en `code`, `math` o
+  `creative`. **No es inferencia de skill**: compara subcadenas. Flag `--skill modelo=skill` para
+  declarar qué cubre cada modelo.
+- **`mesh-discovery::gossip`**: difusión epidémica con `select_peers` y `propagate`. Medido: 994
+  de 1 000 nodos y 13 362 envíos frente a 1 000 000 de un broadcast. **No tiene transporte**: no
+  habla por la red todavía.
+- **`mesh-scheduler::ensure_redundancy`**: valida que cada capa tenga `k` nodos distintos capaces
+  de servirla (`DEFAULT_MIN_REPLICAS = 2`). El reparto no cambia; lo que faltaba era poder
+  **rechazar** un plan sin réplica.
+- **`HaldaOptions::max_latency_ms`** (*anti-straggler*): un nodo que supera el umbral queda fuera
+  del pipeline y aparece en `HaldaPlan::stragglers`. Sin umbral, comportamiento idéntico al previo.
+- **`TransportBackend::Ble` y `TransportBackend::LoRa`**: declarados, con `reference_rtt_us`
+  (7 500 µs y 2 s). `open_strict` devuelve `Unsupported`; `select_backend` degrada a TCP con nota.
+  **No hay implementación de BLE ni de LoRa.**
+- **`dataplane/server.py`**: `build_parser()` y `settings_from_args()` extraídos del `main`, y el
+  perfil de hardware **por fin se propaga** a `PlaneSettings`. `--local-model` sin `--telomerase`
+  ahora falla al arrancar en vez de anunciar un perfil que el planificador ignoraría.
+- **`ncm_tokenizer::decode_levels` y `level_error_curve`**: jerarquía coarse-to-fine **real** del
+  tokenizador residual. Medido: error `0.08416 → 0.08134 → 0.08131`, no creciente.
+- **`scripts/test-swarm.ps1`**: 11 comprobaciones con dos procesos reales; verifica que el nodo
+  que recibe la petición no es el que la atiende.
+- **`ncm_transformer::NcmLayerFragment::forward_levels`**: ejecución con profundidad incremental.
+  Reparte los bloques en `levels` tramos contiguos (7 en 3 → 3-2-2, ninguno vacío) y devuelve la
+  activación tras cada tramo. Con `levels == num_layers` el último tensor coincide **bit a bit**
+  con `forward()`. Es cómputo real truncado, **no** predicción de códigos: eso sigue sin existir.
+- **`gossip::GossipPayload`**: el anuncio deja de ser un `String` opaco y lleva `node_id`, `host`,
+  `ingress_port`, `worker_port`, `models` y `skills`. Un anuncio sin identidad o sin puerto de
+  ingress no se convierte en nodo del registro: se descarta con el motivo.
+- **`ingress::absorb_gossip`** y **`POST /v1/gossip`**: la mitad receptora del gossip. Un anuncio
+  entra en `NodeRegistry` con `source="gossip"` y sus skills quedan declaradas, de modo que el
+  router lo ve en la petición siguiente sin reiniciar. **Apagado por defecto** (`--gossip-ingest`)
+  porque muta el enrutado sin autenticación.
+- **Lectura replicada en el ingress**: cuando el modelo lo sirven varios pares se pide a `k` a la
+  vez (`--replicated-read-fanout`, por defecto 2) y se devuelve **la primera respuesta que acierta**,
+  no la primera que contesta. Descartar los 5xx y seguir esperando evita devolver el error más
+  rápido teniendo una réplica sana a punto de responder. La respuesta incluye `replicated_read: k`
+  para que el coste de `k` veces el cómputo sea visible.
+- **Emisión de gossip** (`--gossip-emit`): una tarea anuncia el nodo a los pares conocidos cada
+  `--gossip-interval-ms` (5 s por defecto), con `select_peers` para elegir a cuántos. El anuncio se
+  reconstruye en cada ronda, así que un cambio de modelos o de skills se propaga sin reiniciar.
+  Un nodo nuevo aparece en el registro de sus vecinos **sin semilla manual**, que es lo que faltaba.
+- **Reenvío de gossip** (`MAX_GOSSIP_HOPS = 3`, dedup por `message_id`): un anuncio recibido se
+  reenvía a `fanout` vecinos distintos del origen. Es lo que convierte el empuje directo en
+  difusión y lo que permite bajar el fan-out por defecto a **3** sin perder cobertura: sin
+  reenvío, bajarlo habría recortado el descubrimiento en el mismo factor sin ganar nada. Test de
+  cadena `A—B—C` donde A y C sólo conocen a B: el modelo de C llega a A, y se comprobó que ese
+  test **falla** si se desactiva el reenvío.
+- **Cancelación explícita del perdedor** en la lectura replicada: al ganar una réplica se sueltan
+  los futuros perdedores con `cancel_losers`, se cuentan en `hedges_cancelled` (publicado en
+  `/health`) y la nota de la respuesta lo declara. Soltar el futuro cierra su `TcpStream`, y el
+  test lo verifica **desde el par**: el nodo lento recibe el `FIN` antes de contestar y lo cuenta.
+  **Lo que no se cancela es el cómputo en el par**: la petición ya viajó y el experto remoto la
+  ejecuta igual; para eso haría falta un identificador de petición y un endpoint de cancelación
+  que el protocolo no tiene.
+- **Autenticación del ingest** (`--gossip-token`): `POST /v1/gossip` exige
+  `Authorization: Bearer <token>` y responde `401` si falta o no coincide. La comparación no corta
+  al primer byte distinto y un token vacío **no** autentica nada: falla cerrado. Sin token
+  configurado la ruta sigue abierta y el arranque lo avisa por `warn`, porque el silencio sería
+  peor que el aviso.
+- **`FrameProjection`**: puente de `frame_dim` a `d_model` entre el tokenizador y el fragmento.
+  **No estaban conectados** —`forward` lanzaba `FragmentError` porque `16 != 24`— y este trabajo
+  empieza por comprobar el desajuste con un test que lo fija. La matriz está **congelada**: es el
+  equivalente a la de *embedding* de entrada de un transformer, que en un modelo real se entrena
+  y aquí no hay corpus con supervisión para hacerlo.
+- **`NcmCodeHead`**: cabeza lineal (`d_model → codebook_size · num_stages`) que predice los
+  códigos del tokenizador y los decodifica nivel a nivel con `generate_coarse_to_fine`.
+  Entrenada de verdad con entropía cruzada contra `encode_frames` en
+  `scripts/train_ncm_head.py`. **Medido sobre el 20 % final del `README.md`, que no se usa para
+  ajustar pesos:** pérdida `2.5596 → 1.4580`, precisión de validación **53,77 %** frente al
+  **3,12 %** de azar (×17,2), sin sobreajuste apreciable (entreno 55,16 %). Por nivel: 0,72 /
+  0,56 / 0,34, que es la firma esperada de una jerarquía de residuos: el primer nivel explica la
+  mayor parte y cada uno siguiente corrige menos.
+- **`--replicated-read-fanout`**, **`--gossip-interval-ms`**, **`--gossip-host`** y
+  **`--gossip-fanout`**: el resto de parámetros de las piezas nuevas, con valores por defecto que
+  no cambian el comportamiento de una instalación anterior.
+
+### Corregido
+
+- **`ingress` declaraba `backend.kind()` como skill.** `llama_cpp` es un motor, no una capacidad
+  de la consulta. Con esa etiqueta, cualquier consulta clasificada dejaba al experto local fuera
+  y todo se enrutaba al par.
+- **`--ingress-seed` inventaba el modelo del par** con el del nodo local, y el reenvío devolvía
+  404. Ahora la sintaxis es `id=url[,modelo]`: sin modelo, el par se registra pero no recibe
+  reenvíos.
+
+### Sin hacer, y por qué
+
+- **BLE y LoRa implementados.** Falta la pila, el adaptador y una medición. Los dos siguen
+  devolviendo `Unsupported` y degradando a TCP con nota.
+- **`TransportEngine` cableado al worker.** Hecho en esta versión para el camino de entrada. La
+  **salida** sigue usando `PeerPool` sobre `TcpStream`: mismo cable, pero el pool no pasa por la
+  abstracción todavía.
+- **`forward_levels` como generación por niveles del paper.** Es profundidad incremental: corta el
+  cómputo, no predice códigos. La versión que se planteó antes de hacerlo (una `nn.Linear` por
+  nivel construida al vuelo) se midió y se descartó: dos cabezas con semillas distintas coincidían
+  en **0 de 5** posiciones sobre las mismas activaciones, es decir era una proyección aleatoria. El
+  test que sólo comprobaba formas la habría aprobado, que es exactamente un test que miente.
+- **Anti-entropy de gossip.** Hay reenvío a `fanout` vecinos con tope de saltos y dedup, que es
+  difusión de verdad dentro de un vecindario. Lo que falta es la parte de reconciliación:
+  comparar vistas, detectar particiones y reparar tras caída. El grafo de destinatarios sigue
+  siendo el registro local, no la topología completa, así que en una flota muy grande la
+  cobertura depende de que el grafo de conocidos esté bien conectado.
+- **TLS y autorización en el ingress.** El token del gossip cubre una ruta concreta; el resto del
+  ingress sigue sin autenticación y sin cifrar, como declara su documentación de módulo.
+- **Cancelar el cómputo en el motor externo.** El lado local se cancela y el remoto recibe la
+  petición de cancelación desde `v1.4.0`, pero `llama-server` no ofrece cancelación: lo que ya
+  entró en él termina. Y la cancelación no se reenvía al siguiente salto del pipeline.
+- **Medir la ganancia real de la lectura replicada.** La cuenta de `P(min > x) = (1 - F(x))^k`
+  supone réplicas independientes; dos nodos del mismo segmento comparten conmutador y sus colas
+  están correlacionadas. No hay medición en este repositorio, así que no se publica una cifra.
+- **La NCM del paper, completa.** `NcmConditionedCodeHead` ya encadena los niveles, que era la
+  pieza que faltaba para poder llamar coarse-to-fine a la generación. Siguen sin estar el *nested
+  dropout* y los libros con granularidad distinta por nivel, y los pesos de condicionamiento no
+  están entrenados: la mecánica está probada, la calidad no está medida. `NcmCodeHead` sigue
+  siendo la cabeza paralela entrenada y la que usa `scripts/train_ncm_head.py`.
+- **Entrenar `FrameProjection`.** Está congelada y sembrada. Entrenarla exige un objetivo para el
+  transformer, que este repositorio no tiene.
+
+## [1.4.0] - 2026-10-28
 
 Consolidación del plano de control, cancelación remota y cierre de dos deudas que llevaban
 abiertas desde `v0.4.0`. Los avisos que se repiten porque son la parte incómoda: **el gossip ya

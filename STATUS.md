@@ -159,8 +159,8 @@ Ordenado por lo que rompería primero en un despliegue real.
 | **NCM coarse-to-fine** | `NcmConditionedCodeHead` **encadena** los niveles de verdad y aplica ***nested dropout*** desde `v1.5.0`; `NcmCodeHead` sigue siendo la cabeza paralela entrenada | Los pesos de condicionamiento **no están entrenados** (faltan pares por nivel) y el libro sigue teniendo la misma granularidad en los tres niveles |
 | **`FrameProjection` congelada** | Matriz sembrada, equivalente a la de *embedding* de entrada | Entrenarla junto al fragmento: exige un objetivo que el repo no tiene |
 | **Gossip «epidémico»** | Anti-entropy por **empuje a pares conocidos**; el grafo de destinatarios es el registro local, no la topología | Reenvío con dedup y límite de saltos, o anti-entropy con reconciliación de vistas |
-| **`PeerPool` fuera de la abstracción** | Desde `v1.7.0` el worker sirve por `TransportListener`/`TransportStream` y no nombra `TcpStream` ni `TcpListener` en su entrada | La **salida** sigue usando `PeerPool` sobre `TcpStream`: `checkout`→`exchange`→`checkin`. Mismo cable, pero el pool no pasa por `TransportConnector` |
-| **QUIC: motor sí, medición no** | Motor real con `quinn` (`--transport quic`, certificado y clave obligatorios), flujos independientes probados y un nodo servido por QUIC de extremo a extremo. Medido: **4,23× más lento que TCP en loopback**; el `PeerPool` ya abre una conexión por petición, así que el bloqueo de cabeza de cola no ocurre hoy | La medición con `netem` a concurrencia > `IDLE_PER_PEER` (32) contra el mismo par. Sin Docker ni dos máquinas no se puede; por eso QUIC **no** es el transporte por omisión |
+| **QUIC: el beneficio que se le atribuía no aplica** | Motor real con `quinn` (`--transport quic`), flujos independientes y un nodo servido por QUIC de extremo a extremo. El `PeerPool` ya abre **una conexión por petición**, así que el bloqueo de cabeza de cola nunca ocurrió: medido con 50 peticiones y la primera retenida 500 ms, TCP con 50 conexiones responde la última rápida en **4,5 ms** y QUIC con 50 flujos en **92–270 ms**. QUIC resuelve un problema que `v1.6.0` ya tenía resuelto por otra vía | Un escenario donde QUIC gane de verdad: `IDLE_PER_PEER` (32) agotado contra el mismo par, o un enlace con pérdida. Con `netem` y dos máquinas se puede; en loopback, no |
+| **Salida por flujos, pero el pool sigue siendo por conexión** | Desde `v1.8.0` el `PeerPool` guarda `Box<dyn TransportStream>` y conecta por `TransportConnector`, así que el transporte es intercambiable | `IDLE_PER_PEER` sigue contando **conexiones**, no flujos: con QUIC se reutiliza el flujo, no se multiplexa. Multiplexar de verdad exige devolver varios flujos vivos del mismo par en vez de uno |
 | **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador |
 | **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
 
@@ -174,6 +174,13 @@ Ordenado por lo que rompería primero en un despliegue real.
   verificables.
 - **Gossip firmado** (ADR 0012): ed25519 con coste **medido** (+25 cajas), no estimado. HMAC se
   descartó por no resolver la suplantación: con un secreto compartido, verificar es poder firmar.
+- **`PeerPool` sobre `TransportConnector`** (`v1.8.0`): la salida ya no nombra `TcpStream`. Se
+  reabre si aparece un transporte que necesite multiplexar hacia el mismo par.
+- **QUIC no es el transporte por omisión** (ADR 0015): decisión tomada **contra** la hipótesis del
+  ticket que la pedía. El estrés mide bloqueo de cabeza de cola en TCP con una conexión y su
+  ausencia en QUIC, pero también que el `PeerPool` ya lo evitaba abriendo una conexión por petición,
+  y que en esa comparación TCP gana por 20–60×. Se reabre con un escenario de pérdida o con
+  multiplexación real de flujos.
 
 ---
 
@@ -200,5 +207,15 @@ Ordenado por lo que rompería primero en un despliegue real.
    implementado y opcional** con los números en contra (4,23× más lento que TCP en loopback). El
    motor no se vende como mejora: la condición para que sea el transporte por omisión sigue siendo
    una medición con `netem` por encima de `IDLE_PER_PEER` conexiones concurrentes.
-7. **Migrar el `PeerPool` a `TransportConnector`.** Es lo que queda para que la salida pase por la
-   misma abstracción que la entrada, y el requisito previo para que QUIC sirva de algo al reenviar.
+7. **Migrar el `PeerPool` a `TransportConnector`.** Hecho en `v1.8.0`: el pool guarda
+   `Box<dyn TransportStream>` y conecta por el trait, así que la salida pasa por la misma
+   abstracción que la entrada. Lo que la migración **no** trajo es la excusa para cambiar de
+   transporte: el estrés de `docs/benchmarks/quic-stress.md` mide que el bloqueo de cabeza de cola
+   es real en TCP con **una** conexión, que QUIC lo elimina, y que el `PeerPool` nunca lo tuvo
+   porque abre una conexión por petición. En la comparación que el propio test propuso —50
+   peticiones, la primera retenida 500 ms— TCP tarda **4,5 ms** en servir la última rápida y QUIC
+   entre **92 y 270 ms**.
+8. **Multiplexar de verdad sobre QUIC.** Hoy `IDLE_PER_PEER` cuenta conexiones y con QUIC se
+   reutiliza un flujo, no se abren varios en paralelo. Devolver varios flujos vivos del mismo par
+   es el único diseño que convierte los flujos independientes en algo que el reenvío aproveche, y
+   el único escenario donde QUIC puede ganar a la conexión por petición.
