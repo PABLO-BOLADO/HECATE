@@ -15,6 +15,8 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::process::{Child, Command, Stdio};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 /// Proceso del nodo, con limpieza garantizada aunque el test falle.
@@ -525,6 +527,12 @@ fn el_anuncio_de_gossip_exige_el_token_cuando_esta_configurado() {
 /// servidor que se están probando, que es lo único que hace fiable la medición.
 struct ParFalso {
     puerto: u16,
+    /// Conexiones en las que el cliente colgó antes de que el par contestara.
+    ///
+    /// Es la prueba **desde el otro lado**: no se pregunta al ingress si cree que canceló, se
+    /// pregunta al par si dejó de tener a alguien escuchando. Un contador propio del ingress podría
+    /// mentir; el `FIN` que llega por el cable, no.
+    colgadas: Arc<AtomicUsize>,
 }
 
 impl ParFalso {
@@ -533,15 +541,25 @@ impl ParFalso {
         let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("bind del par falso");
         let puerto = listener.local_addr().expect("dirección local").port();
         let texto = texto.to_owned();
+        let colgadas = Arc::new(AtomicUsize::new(0));
+        let contador = Arc::clone(&colgadas);
         std::thread::spawn(move || {
             for stream in listener.incoming() {
                 let Ok(mut stream) = stream else { continue };
                 let texto = texto.clone();
+                let contador = Arc::clone(&contador);
                 std::thread::spawn(move || {
                     // Leer la petición evita un RST por cerrar con datos sin consumir.
                     let mut buffer = [0u8; 2048];
                     let _ = stream.read(&mut buffer);
                     std::thread::sleep(retraso);
+                    // Antes de contestar, ¿sigue habiendo alguien al otro lado? Si el cliente cerró,
+                    // la lectura devuelve `Ok(0)` (FIN recibido). Si sigue esperando, expira el
+                    // timeout y no se cuenta nada.
+                    let _ = stream.set_read_timeout(Some(Duration::from_millis(200)));
+                    if matches!(stream.read(&mut buffer), Ok(0)) {
+                        contador.fetch_add(1, Ordering::Relaxed);
+                    }
                     let body = format!(
                         r#"{{"text":"{texto}","backend":"falso","model_id":"ncm-remoto","served_by":"{texto}","served_by_local":true,"mode":"Standalone","expert":"x","estimated_latency_ms":0.0,"latency_ms":0.0,"tokens":1,"forwarded":false,"routing_note":"par falso"}}"#
                     );
@@ -556,7 +574,12 @@ impl ParFalso {
                 });
             }
         });
-        Self { puerto }
+        Self { puerto, colgadas }
+    }
+
+    /// Conexiones en las que el cliente se fue antes de recibir la respuesta.
+    fn colgadas(&self) -> usize {
+        self.colgadas.load(Ordering::Relaxed)
     }
 }
 
@@ -644,4 +667,229 @@ fn con_fanout_uno_el_reenvio_es_simple() {
         parsed.get("replicated_read").is_none(),
         "sin fan-out no debe anunciarse coste de replicación: {parsed}"
     );
+}
+
+// ------------------------------------------------- cancelación del perdedor
+#[test]
+fn la_replica_perdedora_se_cancela_y_el_par_lo_ve() {
+    // El par lento duerme 800 ms. El rápido contesta en 10 ms. Si el hedged read cancela de
+    // verdad, el lento recibe el cierre **antes** de contestar y su lectura devuelve `Ok(0)`.
+    //
+    // Se comprueba desde los dos lados a propósito:
+    //   * el ingress dice cuántas perdedoras cerró (`hedges_cancelled` en /health),
+    //   * el par dice si dejó de tener a alguien escuchando (`colgadas`).
+    // Un contador del ingress solo podría mentir; el FIN por el cable no.
+    let lento = ParFalso::arrancar("lento", Duration::from_millis(800));
+    let rapido = ParFalso::arrancar("rapido", Duration::from_millis(10));
+    let nodo = arrancar_nodo_con(&["--gossip-ingest", "--replicated-read-fanout", "2"]);
+    esperar_ingress(nodo.ingress_port);
+
+    for (nombre, puerto) in [("nodo-rapido", rapido.puerto), ("nodo-lento", lento.puerto)] {
+        let anuncio = serde_json::json!({
+            "message_id": format!("{nombre}:1"),
+            "origin": nombre,
+            "hop": 0,
+            "payload": {
+                "node_id": nombre,
+                "host": "127.0.0.1",
+                "ingress_port": puerto,
+                "worker_port": 9100,
+                "models": ["ncm-remoto"],
+            },
+        });
+        let acuse = post_json(nodo.ingress_port, "/v1/gossip", &anuncio.to_string());
+        assert_eq!(acuse.status, 200, "cuerpo: {}", acuse.body);
+    }
+
+    assert_eq!(
+        lento.colgadas(),
+        0,
+        "ninguna conexión debe haberse cerrado aún"
+    );
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"ncm-remoto"}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("la respuesta debe ser JSON");
+    assert_eq!(parsed["text"], "rapido");
+    assert!(
+        parsed["routing_note"]
+            .as_str()
+            .is_some_and(|nota| nota.contains("perdedoras cerradas")),
+        "la nota debe declarar la cancelación: {}",
+        parsed["routing_note"]
+    );
+
+    let health = health(nodo.ingress_port);
+    assert!(
+        health["hedges_cancelled"].as_u64().unwrap_or(0) >= 1,
+        "el ingress debe haber contado al menos una perdedora: {health}"
+    );
+
+    // El par lento necesita despertar (800 ms) para descubrir el cierre. Se le da margen.
+    let limite = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < limite && lento.colgadas() == 0 {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert_eq!(
+        lento.colgadas(),
+        1,
+        "el par lento debió ver el cierre del cliente antes de contestar"
+    );
+}
+
+#[test]
+fn sin_perdedoras_no_se_anuncia_cancelacion() {
+    // Con fan-out 1 no hay carrera: nadie a quien cancelar y la nota no debe hablar de perdedoras.
+    let unico = ParFalso::arrancar("solo", Duration::from_millis(5));
+    let nodo = arrancar_nodo_con(&["--gossip-ingest", "--replicated-read-fanout", "1"]);
+    esperar_ingress(nodo.ingress_port);
+
+    let anuncio = serde_json::json!({
+        "message_id": "nodo-solo:1",
+        "origin": "nodo-solo",
+        "hop": 0,
+        "payload": {
+            "node_id": "nodo-solo",
+            "host": "127.0.0.1",
+            "ingress_port": unico.puerto,
+            "worker_port": 9100,
+            "models": ["ncm-remoto"],
+        },
+    });
+    let acuse = post_json(nodo.ingress_port, "/v1/gossip", &anuncio.to_string());
+    assert_eq!(acuse.status, 200, "cuerpo: {}", acuse.body);
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"ncm-remoto"}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("la respuesta debe ser JSON");
+    assert!(
+        !parsed["routing_note"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("perdedoras"),
+        "sin carrera no hay perdedoras: {}",
+        parsed["routing_note"]
+    );
+    assert_eq!(
+        health(nodo.ingress_port)["hedges_cancelled"].as_u64(),
+        Some(0)
+    );
+    assert_eq!(unico.colgadas(), 0);
+}
+
+// ------------------------------------------------------- difusión por reenvío
+#[test]
+fn un_anuncio_llega_a_un_nodo_que_no_lo_conocia_directamente() {
+    // La topología importa: es una cadena, no un grafo completo.
+    //
+    //   A ──── B ──── C
+    //
+    // A sólo conoce a B (semilla). C sólo conoce a B (semilla). B conoce a los dos.
+    // El modelo de C **no puede** llegar a A por empuje directo: A nunca habló con C ni C con A.
+    // Sólo llega si B reenvía el anuncio de C. Eso es exactamente lo que este test mide, y es lo
+    // que hace legítimo bajar el fanout a 3.
+    let nodo_b = arrancar_nodo_de(
+        "nodo-b",
+        "ncm-b",
+        &[
+            "--gossip-ingest",
+            "--gossip-emit",
+            "--gossip-interval-ms",
+            INTERVALO_TEST_MS,
+        ],
+    );
+    esperar_ingress(nodo_b.ingress_port);
+
+    let semilla_b = format!("nodo-b=http://127.0.0.1:{}", nodo_b.ingress_port);
+    let comun: Vec<&str> = vec![
+        "--gossip-ingest",
+        "--gossip-emit",
+        "--gossip-interval-ms",
+        INTERVALO_TEST_MS,
+        "--ingress-seed",
+        &semilla_b,
+    ];
+    let nodo_a = arrancar_nodo_de("nodo-a", "ncm-a", &comun);
+    esperar_ingress(nodo_a.ingress_port);
+    let nodo_c = arrancar_nodo_de("nodo-c", "ncm-c", &comun);
+    esperar_ingress(nodo_c.ingress_port);
+
+    // A no conoce a C, y nadie le ha hablado de él: sin reenvío esto se queda en 404 para siempre.
+    esperar_modelo(
+        nodo_a.ingress_port,
+        "ncm-c",
+        "el anuncio de C no atravesó B: no hay reenvío",
+    );
+    // Y en el otro sentido, para que quede claro que no es un caso aislado de una dirección.
+    esperar_modelo(
+        nodo_c.ingress_port,
+        "ncm-a",
+        "el anuncio de A no atravesó B en sentido contrario",
+    );
+}
+
+#[test]
+fn el_tope_de_saltos_se_respeta_y_el_anuncio_no_circula_para_siempre() {
+    // Tres nodos que se conocen todos entre sí (grafo completo): cualquier reenvío sin límite
+    // sería un bucle infinito. El nodo sigue respondiendo después de varias rondas, que es la
+    // prueba observable de que el reenvío termina.
+    let nodo_a = arrancar_nodo_de(
+        "nodo-a",
+        "ncm-a",
+        &[
+            "--gossip-ingest",
+            "--gossip-emit",
+            "--gossip-interval-ms",
+            INTERVALO_TEST_MS,
+        ],
+    );
+    esperar_ingress(nodo_a.ingress_port);
+    let semilla_a = format!("nodo-a=http://127.0.0.1:{}", nodo_a.ingress_port);
+    let nodo_b = arrancar_nodo_de(
+        "nodo-b",
+        "ncm-b",
+        &[
+            "--gossip-ingest",
+            "--gossip-emit",
+            "--gossip-interval-ms",
+            INTERVALO_TEST_MS,
+            "--ingress-seed",
+            &semilla_a,
+        ],
+    );
+    esperar_ingress(nodo_b.ingress_port);
+    let semilla_b = format!("nodo-b=http://127.0.0.1:{}", nodo_b.ingress_port);
+    let nodo_c = arrancar_nodo_de(
+        "nodo-c",
+        "ncm-c",
+        &[
+            "--gossip-ingest",
+            "--gossip-emit",
+            "--gossip-interval-ms",
+            INTERVALO_TEST_MS,
+            "--ingress-seed",
+            &semilla_a,
+            "--ingress-seed",
+            &semilla_b,
+        ],
+    );
+    esperar_ingress(nodo_c.ingress_port);
+
+    // Seis rondas con 200 ms de periodo: si el reenvío no terminara, la ronda siguiente al tope
+    // seguiría generando tráfico y el nodo no llegaría a contestar.
+    std::thread::sleep(Duration::from_millis(1_500));
+    for nodo in [&nodo_a, &nodo_b, &nodo_c] {
+        let health = health(nodo.ingress_port);
+        assert_eq!(health["alive"], serde_json::Value::Bool(true));
+    }
 }
