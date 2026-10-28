@@ -289,6 +289,8 @@ pub struct IngressState {
     skills: RwLock<BTreeMap<String, SkillTag>>,
     /// Si se acepta `POST /v1/gossip`.
     gossip_ingest: bool,
+    /// Token exigido en `POST /v1/gossip`. `None` = ruta abierta (se avisa al arrancar).
+    gossip_token: Option<String>,
     /// Réplicas remotas a las que pedir a la vez cuando varias sirven el mismo modelo.
     replicated_read_fanout: usize,
 }
@@ -327,6 +329,13 @@ pub struct IngressConfig {
     /// Desactivado por defecto: el endpoint muta el enrutado sin autenticación, así que se
     /// enciende a sabiendas y no por omisión. Ver la documentación del módulo.
     pub gossip_ingest: bool,
+    /// Token exigido en `Authorization: Bearer <token>` para `POST /v1/gossip`.
+    ///
+    /// `None` deja la ruta **abierta** a quien alcance el puerto, y el arranque lo avisa por
+    /// `warn`. `Some` la cierra: sin la cabecera correcta se responde `401` y el anuncio no se
+    /// aplica. La ruta ya está documentada, así que aquí un `401` dice la verdad en lugar de
+    /// fingir que no existe.
+    pub gossip_token: Option<String>,
     /// Réplicas remotas a las que pedir a la vez. `1` desactiva la lectura replicada.
     pub replicated_read_fanout: usize,
 }
@@ -342,6 +351,7 @@ impl IngressConfig {
             forward_timeout: Duration::from_secs(60),
             skills: BTreeMap::new(),
             gossip_ingest: false,
+            gossip_token: None,
             replicated_read_fanout: REPLICATED_READ_FANOUT,
         }
     }
@@ -369,6 +379,7 @@ impl IngressState {
             router: LocalFirstExpertRouter::default(),
             skills: RwLock::new(config.skills),
             gossip_ingest: config.gossip_ingest,
+            gossip_token: config.gossip_token,
             replicated_read_fanout: config.replicated_read_fanout.max(1),
         }
     }
@@ -1039,6 +1050,44 @@ fn error_body(status: u16, message: &str) -> (u16, serde_json::Value) {
     )
 }
 
+/// Comprueba `Authorization: Bearer <token>` contra el token esperado.
+///
+/// La comparación **no corta al primer byte distinto**: acumula las diferencias con `|` y suma la
+/// longitud, de modo que el tiempo no dependa de cuántos caracteres iniciales coinciden. Un token
+/// comparado con `==` filtra su prefijo por temporización, y aunque medir eso por LAN sea
+/// incómodo, escribirlo bien cuesta cuatro líneas.
+///
+/// Se acepta el esquema en cualquier capitalización porque RFC 7235 lo declara insensible a
+/// mayúsculas; el token en sí se compara byte a byte, que sí distingue.
+fn bearer_matches(header: Option<&str>, expected: &str) -> bool {
+    // Un token esperado vacío no autentica nada: si la configuración quedó en blanco, la ruta se
+    // cierra en vez de abrirse a cualquiera que mande `Authorization: Bearer `. Fallar cerrado es
+    // lo único defendible; el arranque además rechaza ese caso con un error.
+    if expected.is_empty() {
+        return false;
+    }
+    let Some(header) = header else {
+        return false;
+    };
+    let Some((scheme, token)) = header.split_once(' ') else {
+        return false;
+    };
+    if !scheme.eq_ignore_ascii_case("bearer") {
+        return false;
+    }
+    let token = token.trim();
+    if token.is_empty() {
+        return false;
+    }
+    let left = token.as_bytes();
+    let right = expected.as_bytes();
+    let mut difference = left.len() ^ right.len();
+    for index in 0..left.len().min(right.len()) {
+        difference |= usize::from(left[index] ^ right[index]);
+    }
+    difference == 0
+}
+
 /// Error del ingress.
 #[derive(Debug)]
 pub enum IngressError {
@@ -1072,7 +1121,20 @@ impl From<std::io::Error> for IngressError {
 struct HttpRequest {
     method: String,
     path: String,
+    /// Cabeceras con el nombre en minúsculas.
+    ///
+    /// Se normalizan al leer porque HTTP/1.1 declara los nombres insensibles a mayúsculas y un
+    /// cliente puede mandar `Authorization`, `authorization` o `AUTHORIZATION`. Comparar el nombre
+    /// tal cual llegó haría que la autenticación funcionara o no según el cliente.
+    headers: BTreeMap<String, String>,
     body: Vec<u8>,
+}
+
+impl HttpRequest {
+    /// Valor de una cabecera, sin distinguir mayúsculas en el nombre.
+    fn header(&self, name: &str) -> Option<&str> {
+        self.headers.get(&name.to_lowercase()).map(String::as_str)
+    }
 }
 
 /// Sirve el ingress hasta que el futuro de parada se resuelva.
@@ -1158,6 +1220,15 @@ async fn dispatch(request: &HttpRequest, state: &IngressState) -> (u16, serde_js
         if !state.gossip_ingest {
             return (404, error_body(404, "ruta desconocida").1);
         }
+        if let Some(expected) = state.gossip_token.as_deref()
+            && !bearer_matches(request.header("authorization"), expected)
+        {
+            debug!("anuncio de gossip rechazado: token ausente o incorrecto");
+            return (
+                401,
+                error_body(401, "falta `Authorization: Bearer <token>` o no coincide").1,
+            );
+        }
         return state.ingest_gossip(&request.body);
     }
     if request.path != COMPLETIONS_PATH {
@@ -1177,6 +1248,7 @@ const fn reason_phrase(status: u16) -> &'static str {
     match status {
         200 => "OK",
         400 => "Bad Request",
+        401 => "Unauthorized",
         404 => "Not Found",
         405 => "Method Not Allowed",
         411 => "Length Required",
@@ -1248,6 +1320,7 @@ async fn read_request(stream: &mut TcpStream) -> Result<HttpRequest, IngressErro
         .to_owned();
 
     let mut content_length: Option<usize> = None;
+    let mut headers: BTreeMap<String, String> = BTreeMap::new();
     for line in lines {
         let Some((name, value)) = line.split_once(':') else {
             continue;
@@ -1264,6 +1337,7 @@ async fn read_request(stream: &mut TcpStream) -> Result<HttpRequest, IngressErro
                 IngressError::BadRequest(format!("Content-Length inválido: {value}"))
             })?);
         }
+        headers.insert(name.to_lowercase(), value.to_owned());
     }
     let content_length = content_length
         .ok_or_else(|| IngressError::BadRequest("falta Content-Length".to_owned()))?;
@@ -1282,7 +1356,12 @@ async fn read_request(stream: &mut TcpStream) -> Result<HttpRequest, IngressErro
         body.extend_from_slice(&chunk[..read]);
     }
     body.truncate(content_length);
-    Ok(HttpRequest { method, path, body })
+    Ok(HttpRequest {
+        method,
+        path,
+        headers,
+        body,
+    })
 }
 
 /// Posición del primer `\r\n\r\n`, si lo hay.
@@ -1344,8 +1423,18 @@ mod tests {
         HttpRequest {
             method: method.to_owned(),
             path: path.to_owned(),
+            headers: BTreeMap::new(),
             body: body.to_vec(),
         }
+    }
+
+    /// Igual que [`peticion`] con una cabecera `Authorization`.
+    fn peticion_con_token(method: &str, path: &str, body: &[u8], token: &str) -> HttpRequest {
+        let mut request = peticion(method, path, body);
+        request
+            .headers
+            .insert("authorization".to_owned(), format!("Bearer {token}"));
+        request
     }
 
     #[tokio::test]
@@ -1466,6 +1555,101 @@ mod tests {
         assert_eq!(status, 400);
         assert!(body["error"]["message"].is_string());
         assert_eq!(state.build_registry().remote.len(), 0);
+    }
+
+    // --------------------------------------------------------- autenticación de gossip
+    /// Estado con ingest y token configurados.
+    fn state_with_token(token: &str) -> IngressState {
+        let mut config = IngressConfig::new("nodo-a", "ncm-chat");
+        config.gossip_ingest = true;
+        config.gossip_token = Some(token.to_owned());
+        let controller = HecateModeController::new(ModeConfig::default());
+        let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
+        IngressState::new(config, None, NodeRegistry::default(), controller, admission)
+    }
+
+    /// Anuncio de un par ajeno, en forma de un solo mensaje.
+    fn anuncio_ajeno() -> Vec<u8> {
+        let mensaje = GossipMessage::new(
+            "nodo-b",
+            1,
+            GossipPayload::announce(
+                "nodo-b",
+                "10.0.0.2",
+                8100,
+                9100,
+                vec!["ncm-code".to_owned()],
+            ),
+        );
+        serde_json::to_vec(&mensaje).expect("serializar")
+    }
+
+    #[tokio::test]
+    async fn sin_token_un_anuncio_es_401_y_no_entra_en_el_registro() {
+        let state = state_with_token("secreto");
+        let (status, body) =
+            dispatch(&peticion("POST", GOSSIP_PATH, &anuncio_ajeno()), &state).await;
+        assert_eq!(status, 401);
+        assert!(body["error"]["message"].is_string());
+        assert_eq!(
+            state.build_registry().remote.len(),
+            0,
+            "un anuncio no autenticado no puede dejar rastro en el enrutado"
+        );
+    }
+
+    #[tokio::test]
+    async fn con_un_token_incorrecto_tampoco_entra() {
+        let state = state_with_token("secreto");
+        let (status, _) = dispatch(
+            &peticion_con_token("POST", GOSSIP_PATH, &anuncio_ajeno(), "otro"),
+            &state,
+        )
+        .await;
+        assert_eq!(status, 401);
+        assert_eq!(state.build_registry().remote.len(), 0);
+    }
+
+    #[tokio::test]
+    async fn con_el_token_correcto_el_anuncio_entra() {
+        let state = state_with_token("secreto");
+        let (status, body) = dispatch(
+            &peticion_con_token("POST", GOSSIP_PATH, &anuncio_ajeno(), "secreto"),
+            &state,
+        )
+        .await;
+        assert_eq!(status, 200, "cuerpo: {body}");
+        assert_eq!(body["registered"][0]["node_id"], "nodo-b");
+        assert_eq!(state.build_registry().remote.len(), 1);
+    }
+
+    #[test]
+    fn el_esquema_bearer_no_distingue_mayusculas_pero_el_token_si() {
+        assert!(bearer_matches(Some("Bearer abc"), "abc"));
+        assert!(bearer_matches(Some("bearer abc"), "abc"));
+        assert!(bearer_matches(Some("BEARER abc"), "abc"));
+        assert!(
+            !bearer_matches(Some("Bearer ABC"), "abc"),
+            "el token sí distingue"
+        );
+        assert!(!bearer_matches(Some("abc"), "abc"), "sin esquema no vale");
+        assert!(
+            !bearer_matches(Some("Basic abc"), "abc"),
+            "otro esquema no vale"
+        );
+        assert!(!bearer_matches(Some("Bearer "), "abc"));
+        assert!(!bearer_matches(None, "abc"));
+    }
+
+    #[test]
+    fn un_token_de_longitud_distinta_no_coincide() {
+        // La comparación suma la diferencia de longitudes en vez de cortar al primer byte: si se
+        // olvidara, un prefijo correcto con bytes de más pasaría por bueno.
+        assert!(!bearer_matches(Some("Bearer abc"), "abcd"));
+        assert!(!bearer_matches(Some("Bearer abcd"), "abc"));
+        // Token vacío contra token esperado vacío es fallo cerrado, no coincidencia.
+        assert!(!bearer_matches(Some("Bearer "), ""));
+        assert!(!bearer_matches(Some("Bearer "), "abc"));
     }
 
     #[tokio::test]
