@@ -134,8 +134,8 @@ Mientras las precondiciones 1 y 2 no se cumplan, el split resta más de lo que s
 ocurrió en la `v2.0.0`: el script correcto existía en el árbol y no se ejecutó.
 
 Desde la `v2.1.0` el hook `pre-push` que instala `scripts/install-hooks.sh` comprueba las
-etiquetas **antes de subirlas**. Para cada ref `refs/tags/vX.Y.Z` que vaya en el push, el sha
-etiquetado tiene que ser uno de estos dos:
+etiquetas **antes de subirlas**, delegando en `scripts/tag-guard.sh`. Para cada ref
+`refs/tags/vX.Y.Z` que vaya en el push, el sha etiquetado tiene que ser uno de estos dos:
 
 | Se acepta si… | Por qué |
 | --- | --- |

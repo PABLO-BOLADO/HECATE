@@ -604,9 +604,10 @@ async fn el_transporte_udp_sobrevive_a_un_veinte_por_ciento_de_perdida() {
     // **ninguna petición se cuelga**. Un mensaje cuya respuesta se pierde entera se resuelve con un
     // error dentro del plazo de recepción, y la aplicación puede reintentar el intercambio.
     //
-    // Medido: 37 de 40 con un 22,1 % de datagramas perdidos. Los 3 fallos son respuestas que
-    // agotaron sus reintentos, no cuelgues. Fingir un 40/40 con un umbral más holgado sería
-    // publicar una cifra que el diseño no sostiene.
+    // Medido: 39 de 40 con un 23,6 % de datagramas perdidos y 24,3 s de reloj. Antes de confirmar
+    // las repeticiones eran 37 de 40 en 78 s: mismo transporte, mismo umbral, la mitad de tiempo.
+    // El umbral no sube a 39 porque este test corre también bajo la carga del pre-push, y ahí una
+    // décima de las peticiones puede caer sin que el diseño haya empeorado.
     let tasa = resueltas as f64 / PETICIONES as f64;
     assert!(
         tasa >= 0.85,
@@ -619,6 +620,91 @@ async fn el_transporte_udp_sobrevive_a_un_veinte_por_ciento_de_perdida() {
         transcurrido < Duration::from_secs(60),
         "el experimento tardó {transcurrido:?}: alguna petición se quedó esperando en vez de \
          fallar dentro de su plazo"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn cien_peticiones_de_un_kilobyte_con_un_veinte_por_ciento_de_perdida() {
+    // El caso del ticket, con la configuración **de producción** (`UdpConnector::red()`) y no una
+    // ajustada para que el test salga: 100 peticiones de 1 KiB a través del emulador con un 20 %
+    // de descarte real de datagramas.
+    //
+    // Lo que cambió respecto de la `v2.0.0` es el plazo. Con un plazo fijo de 200 ms y cinco
+    // reenvíos el emisor aguantaba 1,1 s en total; ahora el plazo dobla en cada ronda
+    // (100 → 200 → 400 → 800 → 1600 → 2000 ms). El primer intento sigue costando 100 ms, así que
+    // las peticiones que llegan a la primera no pagan nada por la paciencia añadida.
+    const PETICIONES: usize = 100;
+    const PERDIDA_PPM: u32 = 200_000;
+    const TAMANO: usize = 1024;
+
+    let destino = servidor_udp(Mtu::Red);
+    let perfil = NetemProfile {
+        retardo: Duration::ZERO,
+        perdida_ppm: PERDIDA_PPM,
+        modo: Perdida::Descarte,
+        semilla: 20_261_231,
+    };
+    let proxy = NetemUdpProxy::start(destino, perfil)
+        .await
+        .expect("proxy UDP");
+    let conector = UdpConnector::red();
+
+    let mut latencias: Vec<Duration> = Vec::with_capacity(PETICIONES);
+    let mut resueltas = 0_usize;
+    let inicio = Instant::now();
+    for _ in 0..PETICIONES {
+        let Ok(mut flujo) = conector.connect(proxy.local_addr()).await else {
+            continue;
+        };
+        let peticion = Frame::new(HopHeader::query(Op::Health), vec![7_u8; TAMANO])
+            .encode()
+            .expect("trama de 1 KiB");
+        let arranque = Instant::now();
+        if flujo.send_frame(&peticion).await.is_err() {
+            continue;
+        }
+        if flujo.recv_frame().await.is_err() {
+            continue;
+        }
+        latencias.push(arranque.elapsed());
+        resueltas += 1;
+    }
+    let transcurrido = inicio.elapsed();
+
+    let stats = proxy.stats();
+    assert!(
+        stats.descartados > 0,
+        "con un 20 % declarado el proxy no descartó ningún datagrama: el experimento no ocurrió"
+    );
+
+    latencias.sort_unstable();
+    let p50 = percentil(&latencias, 0.50);
+    let p95 = percentil(&latencias, 0.95);
+    let tasa = resueltas as f64 / PETICIONES as f64;
+    eprintln!(
+        "UDP 1 KiB · {PETICIONES} peticiones con {:.1} % de pérdida real: {resueltas}/{} \
+         ({:.0} %) · p50 {p50:?} · p95 {p95:?} · total {transcurrido:?} · \
+         {} datagramas, {} descartados ({:.1} %)",
+        f64::from(PERDIDA_PPM) / 10_000.0,
+        PETICIONES,
+        tasa * 100.0,
+        stats.tramos,
+        stats.descartados,
+        stats.fraccion_afectada() * 100.0,
+    );
+
+    assert!(
+        resueltas >= 95,
+        "con un {:.1} % de pérdida se resolvieron {resueltas} de {PETICIONES} ({:.0} %), por \
+         debajo de 95: el retroceso exponencial o la confirmación de repeticiones han dejado de \
+         hacer su trabajo. Ver docs/benchmarks/udp-loss.md para la serie completa de mediciones.",
+        stats.fraccion_afectada() * 100.0,
+        tasa * 100.0
+    );
+    assert!(
+        p95 < Duration::from_secs(2),
+        "el p95 fue {p95:?}: las peticiones que se resuelven lo hacen dentro del techo de plazo, \
+         así que un p95 de segundos significa que el reintento no está acortando la espera"
     );
 }
 

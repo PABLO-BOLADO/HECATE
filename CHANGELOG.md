@@ -7,6 +7,58 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [2.1.0] - 2026-10-29
+
+Menor porque el transporte UDP gana una garantía que antes no tenía y aparecen dos ficheros de
+verificación nuevos. Nada de lo anterior cambia de forma incompatible.
+
+### Añadido
+
+- **Retroceso exponencial en el `ACK` del transporte UDP.** `INITIAL_TIMEOUT = 100 ms`,
+  `TIMEOUT_MULTIPLIER = 2`, `MAX_TIMEOUT = 2 s`. El primer intento cuesta 100 ms en vez de 200, y
+  la paciencia se concentra en las rondas finales (100 → 200 → 400 → 800 → 1600 → 2000 ms). La
+  función que lo calcula, `plazo_de_intento`, es pura y tiene seis pruebas unitarias: el defecto no
+  se veía en un test de integración porque con pérdida baja casi todo llega a la primera.
+- **El presupuesto de `esperar_ack` está acotado por `RECV_TIMEOUT`**, aunque `reintentos` y
+  `timeout` permitan más. Aguantar más que el par no sirve —el par ya dio la trama por perdida— y
+  deja datagramas viejos circulando que el intercambio siguiente podría recibir como suyos.
+- **`scripts/tag-guard.sh`** y su uso desde el hook `pre-push`: rechaza publicar una etiqueta
+  `vX.Y.Z` que no apunte a `origin/main` o al `main` que va en ese mismo push. Nueve pruebas en
+  `tests/python/test_tag_guard.py`, incluidas las dos que un guardián ingenuo rompería (publicar
+  `main` y la etiqueta juntos; etiquetas de hito interno como `v1.9.0-final`).
+- **`docs/benchmarks/udp-loss.md`**: la serie completa de mediciones de UDP con pérdida real,
+  incluidas las dos configuraciones que **empeoraron** la cifra y por qué.
+- **`docs/architecture/v3-ingress-federation.md` §6**: el tapping dinámico por especialidad, con
+  sus cinco tests y la distinción entre **esperar** un anuncio y **solicitarlo**.
+
+### Corregido
+
+- **El receptor de UDP se quedaba sordo mientras esperaba un `ACK`.** Todo lo que no fuera ese
+  `ACK` se descartaba sin confirmar, y como lo que llega en parada y espera es la repetición de un
+  mensaje **ya entregado**, el par seguía reintentando algo que ya estaba en la aplicación. La
+  sordera duraba lo mismo que la paciencia del receptor. Ahora la repetición se confirma y se
+  descarta (no se guarda: entregarla dos veces sería peor). Medido con 20 % de descarte y 1 KiB:
+  **97 de 100** peticiones resueltas, p50 109,7 ms, p95 713,1 ms. Sin esta corrección el retroceso
+  exponencial **hundía** la cifra a 17–25 de 40, porque alargar la paciencia alargaba también la
+  sordera.
+- **`docs/architecture/branching.md` afirmaba que `check_metrics.py` se saltaba su regla del sitio
+  en silencio.** Es falso: `rules_for()` incluye `site/index.html` y `check_files()` falla en duro
+  cuando falta. El error importaba porque hacía parecer que el split costaba dos comprobaciones
+  desactivadas y una degradada, cuando cuesta **tres** desactivadas. Corregido con la evidencia del
+  código.
+
+### Sin cambios, y es deliberado
+
+- **No se creó ninguna rama `site` ni se ejecutó `git subtree split`.** El ticket lo pedía para
+  evitar que el proceso externo deje la etiqueta fuera de `main`, pero el commit de release de la
+  `v2.0.0` (`d9b40db`) tocó **11 ficheros, ninguno de `site/` ni de `tools/web/`**: el sitio no pudo
+  mover la etiqueta, y moverlo de rama tampoco lo habría evitado. El aislamiento se consigue donde
+  se rompía, en la creación de la etiqueta, y ahora el hook no se puede olvidar. Razonado en
+  `docs/architecture/branching.md` §5 y §7.
+- **El tapping dinámico ya funcionaba desde la `v2.0.0`**: `build_registry()` reconstruye el
+  `ExpertRegistry` en cada petición y `--discovery-wait-ms` reintenta el enrutado. Lo que faltaba
+  era el documento y el control negativo; ambos existen ya.
+
 ## [2.0.0] - 2026-10-28
 
 Salto de mayor porque hay una variante nueva en el enum de transportes y un flag nuevo en la CLI:

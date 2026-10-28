@@ -12,7 +12,7 @@ Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, co
 **Protobuf**.
 
 **774 tests de Rust y 295 de Python en verde**, sin CI en la nube: la verificación es local
-(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **2.0.0**, licencia MIT.
+(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **2.1.0**, licencia MIT.
 
 ### Cifras medidas (un equipo, binario de release)
 

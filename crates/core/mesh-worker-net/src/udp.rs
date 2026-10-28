@@ -31,9 +31,11 @@
 //! # Fiabilidad: parada y espera, no ventana deslizante
 //!
 //! Un mensaje se envía entero, el receptor lo reensambla y responde un `ACK`. Si el `ACK` no llega
-//! en `timeout`, **se reenvía el mensaje completo** hasta `retries` veces y después se devuelve
-//! error. El receptor deduplica por `id de mensaje`: un mensaje ya entregado se vuelve a confirmar
-//! y se descarta, que es lo que hace que un `ACK` perdido no duplique una petición.
+//! en el plazo de la ronda, **se reenvía el mensaje completo** hasta `retries` veces y después se
+//! devuelve error. El plazo no es fijo: empieza en [`INITIAL_TIMEOUT`] y dobla en cada ronda hasta
+//! [`MAX_TIMEOUT`] (ver [`plazo_de_intento`]). El receptor deduplica por `id de mensaje`: un mensaje
+//! ya entregado se vuelve a confirmar y se descarta, que es lo que hace que un `ACK` perdido no
+//! duplique una petición.
 //!
 //! Lo que esto **no** hace, y conviene decirlo antes de que alguien lo despliegue:
 //!
@@ -44,6 +46,15 @@
 //!   generoso con el enlace justo cuando está peor.
 //! * **No hay reensamblado selectivo.** Se podría pedir sólo los trozos que faltan con un mapa de
 //!   bits en el `ACK`; aquí se reenvía todo, que es más simple y más caro.
+//!
+//! # La repetición se confirma, no se descarta
+//!
+//! Lo que llega mientras se espera un `ACK` es, en parada y espera, la repetición de un mensaje que
+//! ya se entregó a la aplicación. Antes de la `v2.1.0` se tiraba sin confirmar, y eso hacía que la
+//! sordera del receptor durara lo mismo que su paciencia: con el `ACK` de una respuesta perdido, el
+//! par se quedaba cinco segundos repitiendo algo ya entregado y sin atender nada más. Medido con el
+//! emulador al 20 % de descarte, ese detalle valía 39 de 40 frente a 17 de 40 — ver
+//! `docs/benchmarks/udp-loss.md`.
 //!
 //! Son tres límites reales y están en `STATUS.md` como deuda, no como pendientes de un comentario.
 //!
@@ -107,6 +118,44 @@ pub const IDLE_PEER: Duration = Duration::from_secs(120);
 /// de la respuesta en un bloqueo eterno, y ningún diseño de fiabilidad puede arreglar eso desde el
 /// lado del emisor.
 pub const RECV_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Plazo de espera del `ACK` en la **primera** ronda de un mensaje.
+///
+/// # Por qué hay retroceso exponencial y no un plazo fijo
+///
+/// Con un plazo fijo `t` y `n` reenvíos, el tiempo total que el emisor aguanta un mensaje es
+/// `t × (n + 1)`: para cubrir un enlace lento hay que subir `t`, y subirlo penaliza **todos** los
+/// mensajes, incluidos los que llegan a la primera. La `v2.0.0` usaba un plazo fijo de 200 ms con
+/// cinco reenvíos: mil cien milisegundos de paciencia en total.
+///
+/// Con retroceso exponencial el primer intento es barato (100 ms) y la paciencia se concentra en
+/// las rondas finales: 100 → 200 → 400 → 800 → 1600 → 2000 ms, unos 5,1 s. La misma paciencia total
+/// que el plazo de recepción ([`RECV_TIMEOUT`]), repartida donde sirve.
+pub const INITIAL_TIMEOUT: Duration = Duration::from_millis(100);
+
+/// Factor por el que crece el plazo tras cada ronda sin `ACK`.
+pub const TIMEOUT_MULTIPLIER: u32 = 2;
+
+/// Techo del plazo de espera del `ACK`, por mucha pérdida que haya.
+///
+/// Sin techo, el sexto reenvío de un flujo con `INITIAL_TIMEOUT` de 2 s esperaría 64 s, y el
+/// mensaje se daría por perdido mucho después de que el par lo hubiera descartado.
+pub const MAX_TIMEOUT: Duration = Duration::from_secs(2);
+
+/// Plazo de espera de la ronda `intento` (0-based), con retroceso exponencial y techo.
+///
+/// Es una función pura para poder probarla sin red: el defecto que se corrigió aquí no se veía en
+/// un test de integración, porque con pérdida baja casi todo llega a la primera y el plazo fijo
+/// aprueba.
+#[must_use]
+pub fn plazo_de_intento(inicial: Duration, intento: u32) -> Duration {
+    // Un plazo de cero no esperaría nada y daría el primer intento por perdido antes de leer.
+    let mut plazo = inicial.max(Duration::from_millis(1)).min(MAX_TIMEOUT);
+    for _ in 0..intento {
+        plazo = plazo.saturating_mul(TIMEOUT_MULTIPLIER).min(MAX_TIMEOUT);
+    }
+    plazo
+}
 
 /// Reparto de identificadores de mensaje entre flujos.
 ///
@@ -338,7 +387,11 @@ pub struct UdpConnector {
 }
 
 impl UdpConnector {
-    /// Crea el conector con el MTU, el plazo de `ACK` y el número de reenvíos dados.
+    /// Crea el conector con el MTU, el plazo **inicial** de `ACK` y el número de reenvíos dados.
+    ///
+    /// `timeout` es el plazo de la primera ronda; las siguientes lo doblan hasta
+    /// [`MAX_TIMEOUT`] (ver [`plazo_de_intento`]). El tiempo total de paciencia es la suma de
+    /// todas las rondas, no `timeout × (reintentos + 1)`.
     #[must_use]
     pub fn new(mtu: Mtu, timeout: Duration, reintentos: u32) -> Self {
         Self {
@@ -348,10 +401,15 @@ impl UdpConnector {
         }
     }
 
-    /// Conector con los valores de un enlace de red normal.
+    /// Conector con los valores de un enlace de red normal: 100 ms iniciales y cinco reenvíos.
+    ///
+    /// El presupuesto total es 100 + 200 + 400 + 800 + 1600 + 2000 = 5,1 s, cien milisegundos por
+    /// encima del [`RECV_TIMEOUT`] del otro extremo. Ese margen es deliberado: aguantar **menos**
+    /// que el par haría que la última ronda se cancelara por un desfase de milisegundos, y
+    /// aguantar mucho más sólo alargaría la espera de un mensaje que el par ya dio por perdido.
     #[must_use]
     pub fn red() -> Self {
-        Self::new(Mtu::Red, Duration::from_millis(200), 5)
+        Self::new(Mtu::Red, INITIAL_TIMEOUT, 5)
     }
 }
 
@@ -505,12 +563,25 @@ impl UdpStream {
     }
 
     /// Espera el `ACK` del mensaje `mensaje`, reenviando si hace falta.
+    ///
+    /// # Nunca se aguanta más que el par
+    ///
+    /// El presupuesto total está acotado por [`RECV_TIMEOUT`] aunque `reintentos` y `timeout`
+    /// permitan más. Reintentar después de que el par haya dado la trama por perdida no es
+    /// neutral: deja datagramas viejos circulando que el intercambio **siguiente** recibe como
+    /// suyos, y el resultado medido es peor que no reintentar. Con `new(Mtu::Red, 300ms, 10)` el
+    /// presupuesto nominal sería 16 s, tres veces la paciencia del receptor.
     async fn esperar_ack(&mut self, mensaje: u32, bytes: &[u8]) -> Result<(), TransportError> {
         let carga = self.mtu.carga()?;
+        let arranque = tokio::time::Instant::now();
         for intento in 0..=self.reintentos {
-            // Lectura con plazo: cualquier datagrama que no sea el `ACK` esperado se ignora. En
-            // parada y espera no puede haber otro mensaje legítimo en vuelo.
-            let limite = tokio::time::Instant::now() + self.timeout;
+            let restante_total = RECV_TIMEOUT.saturating_sub(arranque.elapsed());
+            if restante_total.is_zero() {
+                break;
+            }
+            // El plazo crece con cada ronda: `self.timeout` es el de la primera, no el de todas.
+            let plazo = plazo_de_intento(self.timeout, intento).min(restante_total);
+            let limite = tokio::time::Instant::now() + plazo;
             loop {
                 let restante = limite.saturating_duration_since(tokio::time::Instant::now());
                 if restante.is_zero() {
@@ -522,15 +593,30 @@ impl UdpStream {
                         Ok(Err(error)) => return Err(error),
                         Err(_) => break,
                     };
-                if recibido.ack && recibido.mensaje == mensaje {
-                    self.contadores
-                        .acks_recibidos
-                        .fetch_add(1, Ordering::Relaxed);
-                    self.contadores
-                        .mensajes_enviados
-                        .fetch_add(1, Ordering::Relaxed);
-                    return Ok(());
+                if recibido.ack {
+                    if recibido.mensaje == mensaje {
+                        self.contadores
+                            .acks_recibidos
+                            .fetch_add(1, Ordering::Relaxed);
+                        self.contadores
+                            .mensajes_enviados
+                            .fetch_add(1, Ordering::Relaxed);
+                        return Ok(());
+                    }
+                    // `ACK` de otro mensaje: en parada y espera sólo hay uno en vuelo por sentido,
+                    // así que es un `ACK` tardío. Se ignora.
+                    continue;
                 }
+                // Datos que llegan mientras se espera el `ACK`: son la **repetición** de un mensaje
+                // que este flujo ya entregó a la aplicación. El par sigue reintentando porque no
+                // ha visto nuestro `ACK`, y si no se le confirma, se pasa cinco segundos
+                // reintentando algo que ya estaba entregado — y en esos cinco segundos este flujo
+                // está sordo para todo lo demás.
+                //
+                // Confirmarlo y descartarlo rompe ese bucle. No se guarda: entregar una repetición
+                // dos veces a la aplicación es peor que descartarla, y el mensaje ya está
+                // entregado por definición (el par sólo repite lo que no ha visto confirmado).
+                enviar_ack(&self.socket, self.destino, recibido.mensaje).await?;
             }
             if intento < self.reintentos {
                 // Se reenvía el mensaje **completo**. Un mapa de bits en el `ACK` permitiría pedir
@@ -548,8 +634,11 @@ impl UdpStream {
             }
         }
         Err(TransportError::Protocol(format!(
-            "sin ACK del mensaje {mensaje} tras {} reenvíos: el enlace no entrega",
-            self.reintentos
+            "sin ACK del mensaje {mensaje} en {:.1} s (hasta {} reenvíos, tope {} s): el enlace no \
+             entrega",
+            arranque.elapsed().as_secs_f64(),
+            self.reintentos,
+            RECV_TIMEOUT.as_secs()
         )))
     }
 }
@@ -908,7 +997,9 @@ impl TransportListener for UdpListener {
             peer,
             Some(peer),
             self.mtu,
-            Duration::from_millis(200),
+            // Los mismos valores que `UdpConnector::red()`: el lado servidor aguanta lo mismo que
+            // el cliente, y el retroceso exponencial se aplica igual en los dos sentidos.
+            INITIAL_TIMEOUT,
             5,
         );
         flujo.entrada = Some(entrada);
@@ -978,5 +1069,69 @@ mod tests {
         assert_eq!(carga.div_ceil(carga), 1);
         assert_eq!((carga + 1).div_ceil(carga), 2);
         assert_eq!((carga * 3).div_ceil(carga), 3);
+    }
+
+    #[test]
+    fn el_primer_intento_espera_el_plazo_configurado_y_no_mas() {
+        // El retroceso no puede penalizar al mensaje que llega a la primera: 99 de cada 100 lo
+        // hacen, y esperar dos segundos por ellos convertiría la mejora en una regresión.
+        assert_eq!(
+            plazo_de_intento(INITIAL_TIMEOUT, 0),
+            Duration::from_millis(100)
+        );
+        assert_eq!(plazo_de_intento(Duration::from_millis(7), 0).as_millis(), 7);
+    }
+
+    #[test]
+    fn el_plazo_dobla_en_cada_ronda() {
+        let plazos: Vec<u128> = (0..4)
+            .map(|intento| plazo_de_intento(INITIAL_TIMEOUT, intento).as_millis())
+            .collect();
+        assert_eq!(plazos, vec![100, 200, 400, 800]);
+    }
+
+    #[test]
+    fn el_plazo_se_queda_en_el_techo_por_mucho_que_se_repita() {
+        // Sin techo, el intento 20 esperaría 100 ms × 2^20 ≈ 29 horas, y el flujo se daría por
+        // muerto mucho después de que el par lo hubiera descartado.
+        for intento in [5, 6, 10, 64, u32::MAX] {
+            assert_eq!(
+                plazo_de_intento(INITIAL_TIMEOUT, intento),
+                MAX_TIMEOUT,
+                "el intento {intento} se pasó del techo"
+            );
+        }
+        assert_eq!(plazo_de_intento(MAX_TIMEOUT * 4, 0), MAX_TIMEOUT);
+    }
+
+    #[test]
+    fn un_plazo_inicial_de_cero_no_anula_la_espera() {
+        // Un cero literal daría el mensaje por perdido antes de leer el primer datagrama.
+        assert!(!plazo_de_intento(Duration::ZERO, 0).is_zero());
+    }
+
+    #[test]
+    fn el_presupuesto_de_red_cabe_en_el_plazo_de_recepcion_del_par() {
+        // El emisor no puede aguantar mucho más que el receptor: los reenvíos posteriores a la
+        // retirada del par se pierden igual. Un 10 % de holgura es margen, un 200 % es un cuelgue.
+        let total: Duration = (0..=5)
+            .map(|intento| plazo_de_intento(INITIAL_TIMEOUT, intento))
+            .sum();
+        assert!(
+            total >= RECV_TIMEOUT,
+            "el emisor se rinde ({total:?}) antes que el receptor ({RECV_TIMEOUT:?})"
+        );
+        assert!(
+            total <= RECV_TIMEOUT + RECV_TIMEOUT / 10,
+            "el emisor espera {total:?}, más de un 10 % por encima del receptor"
+        );
+    }
+
+    #[test]
+    fn el_conector_de_red_usa_el_plazo_inicial_documentado() {
+        let conector = UdpConnector::red();
+        assert_eq!(conector.timeout, INITIAL_TIMEOUT);
+        assert_eq!(conector.reintentos, 5);
+        assert_eq!(conector.mtu, Mtu::Red);
     }
 }

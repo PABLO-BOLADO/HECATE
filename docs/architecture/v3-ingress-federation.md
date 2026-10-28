@@ -1,10 +1,11 @@
 # El ingress como orquestador distribuido
 
-> **Estado:** documento de estado real. Describe cinco cosas que ahora funcionan de verdad
+> **Estado:** documento de estado real. Describe seis cosas que ahora funcionan de verdad
 > (profundidad incremental, ingesta y emisión de anuncios, autenticación del ingest, lectura
-> replicada y una cabeza de códigos entrenada) y **cinco que no** (difusión epidémica a escala,
-> TLS, cancelación del trabajo en el perdedor, la NCM del paper y el entrenamiento del
-> transformer). Cada afirmación lleva al test o a la medición que la respalda.
+> replicada, una cabeza de códigos entrenada y el tapping dinámico por especialidad) y **seis que no**
+> (difusión epidémica a escala, TLS, solicitud activa de especialidades, cancelación del trabajo en
+> el perdedor, la NCM del paper y el entrenamiento del transformer). Cada afirmación lleva al test o
+> a la medición que la respalda.
 
 ---
 
@@ -335,7 +336,72 @@ Tests: `test_entrenar_baja_la_perdida_y_supera_al_azar`,
 
 ---
 
-## 6. Qué sigue sin existir
+## 6. Tapping dinámico: el registro se reconstruye en cada petición
+
+El ticket de la `v2.1.0` pedía «tapping dinámico»: que un nodo que anuncia una especialidad por
+gossip empiece a recibir tráfico de esa especialidad **sin reiniciar el ingress**. El mecanismo ya
+existía desde la `v2.0.0`; lo que faltaba era decirlo aquí y comprobar que no se rompe.
+
+### 6.1 Cómo funciona
+
+`IngressState::build_registry()` construye el `ExpertRegistry` **en cada petición**, leyendo el
+`NodeRegistry` que el gossip mantiene. No hay caché del registro de expertos, así que no hay nada
+que invalidar:
+
+| Paso | Dónde | Qué hace |
+| --- | --- | --- |
+| 1 | `POST /v1/gossip` → `absorb_gossip` | Escribe nodo, modelos y `skills` en el `NodeRegistry` |
+| 2 | `build_registry()` | Traduce el `NodeRegistry` a `ExpertRegistry`, en cada petición |
+| 3 | `routes()` | El router elige por especialidad sobre el registro recién construido |
+
+No hay `select!` ni notificación: el registro es una **función** del estado del gossip, no una copia
+que haya que mantener sincronizada. Eso hace imposible la clase de fallo en la que el gossip sabe
+algo y el router no.
+
+### 6.2 La espera, que es la parte que sí se añadió
+
+Un registro reconstruido en cada petición resuelve el «no hay que reiniciar», pero no el «el anuncio
+llega 150 ms después de que la petición entre». Para eso está `--discovery-wait-ms` (200 ms por
+omisión): si la petición llega sin destinatario y hay forma de que algo llegue (`--gossip-ingest` o
+`--gossip-relay`), el ingress **reintenta el enrutado cada 10 ms** hasta que la ventana expira. Si
+en ese tiempo aparece un nodo que declara la especialidad, la petición se rescata; si no, sale el
+`404` con el diagnóstico.
+
+Los dos contadores de `/health` cierran el argumento: `discovery_waits` dice cuántas veces se
+esperó y `discovery_rescued` cuántas veces la espera sirvió de algo. Una espera que no rescata nada
+es latencia regalada, y sin el contador nadie lo sabría.
+
+### 6.3 Qué es y qué no es
+
+**Es** una espera pasiva: el ingress aguanta la petición y mira si el gossip trae al experto.
+
+**No es** una solicitud. El ingress no pregunta «¿quién sabe matemáticas?» y espera respuestas: no
+existe ese mensaje en el protocolo. Solicitar de verdad exige un tipo de mensaje nuevo, correlación
+entre pregunta y respuestas, y una defensa contra amplificación (un nodo que responde a una pregunta
+que no era para él). Está anotado como deuda en `STATUS.md`, no como hecho.
+
+La diferencia importa para quien lea esto desde fuera: con la espera, el descubrimiento depende de
+que el otro nodo **emita** su anuncio en ese periodo. Si el periodo de gossip es de 30 s y la espera
+de 200 ms, la espera acierta el 0,7 % de las veces. Subir la espera no arregla eso; bajar el
+periodo, sí, y a costa de tráfico.
+
+### 6.4 Tests
+
+| Test | Qué demuestra |
+| --- | --- |
+| `un_nodo_que_anuncia_su_skill_mientras_se_espera_rescata_la_peticion` | Arranca sin nadie que declare `math`, la petición entra, y el anuncio llega **150 ms después**: la petición se resuelve reenviando al par que apareció, y `/health` lo cuenta |
+| `sin_espera_el_mismo_escenario_sigue_dando_404` | Con `--discovery-wait-ms 0` el mismo anuncio ya no llega a tiempo: control que impide que el anterior pase por casualidad |
+| `el_404_dice_si_faltaba_la_especialidad_o_el_modelo` | El error distingue «nadie declara la skill X» de «nadie sirve el modelo Y», y lista lo que sí hay |
+| `el_ingress_hace_tapping_en_la_ia_que_declara_la_especialidad` | Con `--skill llama=math` y una petición de derivadas, el tráfico va al nodo de matemáticas y no al general |
+| `con_modelo_explicito_la_skill_sigue_filtrando_y_no_redirige` | Un modelo explícito manda: la especialidad filtra pero no redirige |
+
+El primero comprueba también la latencia (`≥ 150 ms`) para demostrar que se **esperó**, y no que el
+par estuviera ya registrado. Esa es la diferencia entre un test que mide el mecanismo y uno que lo
+roza.
+
+---
+
+## 7. Qué sigue sin existir
 
 En orden de lo que haría primero:
 
@@ -346,11 +412,14 @@ En orden de lo que haría primero:
 3. **Entrenar el transformer.** `FrameProjection` está congelada. Sin un objetivo para el fragmento
    no se puede aprender la proyección de entrada, y sin ella la cabeza predice sobre una base
    arbitraria.
-4. **Cancelación en el perdedor.** Requiere un identificador de petición y un endpoint de cancelación.
-5. **Predicción condicionada entre niveles** y libros con granularidad distinta, que es lo que
+4. **Solicitud activa de especialidades.** Lo que hay es una espera pasiva (sección 6.3): el ingress
+   aguanta la petición y mira si el gossip trae al experto, pero nunca pregunta. Hacerlo de verdad
+   exige un tipo de mensaje nuevo, correlación pregunta/respuesta y defensa contra amplificación.
+5. **Cancelación en el perdedor.** Requiere un identificador de petición y un endpoint de cancelación.
+6. **Predicción condicionada entre niveles** y libros con granularidad distinta, que es lo que
    convertiría `generate_coarse_to_fine` en el mecanismo del paper y no en un nombre con una
    mecánica parcial detrás.
-6. **Anti-entropy con reconciliación** para entrega garantizada.
+7. **Anti-entropy con reconciliación** para entrega garantizada.
 
-Ninguna de estas seis está medio implementada. Nombrarlas aquí es la diferencia entre un plan y
+Ninguna de estas siete está medio implementada. Nombrarlas aquí es la diferencia entre un plan y
 una ilusión.

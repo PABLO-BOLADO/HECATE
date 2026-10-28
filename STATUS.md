@@ -23,11 +23,11 @@
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
 | Pasos de verificación | **23**, todos en verde | `scripts/verify.sh` |
-| Documentos | **85** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documentos | **86** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
-| Versión publicada | **2.0.0** | `[workspace.package] version` de `Cargo.toml` |
-| Siguiente versión prevista | **2.1.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
+| Versión publicada | **2.1.0** | `[workspace.package] version` de `Cargo.toml` |
+| Siguiente versión prevista | **2.2.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
 
 La diferencia entre 774 y 768 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
@@ -86,6 +86,15 @@ verificación y crates) se comparan contra `examples/metrics.json` en cada `veri
    residuos.
 4. **Autenticación del ingest.** `--gossip-token` exige `Authorization: Bearer`; comparación sin
    corte temprano y token vacío que falla cerrado.
+5. **UDP con retroceso exponencial y confirmación de repeticiones.** El plazo de espera del `ACK`
+   dobla en cada ronda (100 → 200 → 400 → 800 → 1600 → 2000 ms) con techo de 2 s, y el presupuesto
+   total está acotado por `RECV_TIMEOUT`. La segunda mitad es la que importa: el receptor confirmaba
+   solo el `ACK` que esperaba y tiraba el resto, así que su sordera duraba lo que su paciencia.
+   Medido con 20 % de descarte real y 1 KiB: **97/100**, p50 109,7 ms, p95 713,1 ms
+   (`docs/benchmarks/udp-loss.md`, que recoge también las dos configuraciones que empeoraron).
+6. **`scripts/tag-guard.sh`, en el hook y no en la memoria.** El `pre-push` rechaza publicar una
+   etiqueta `vX.Y.Z` que no sea `origin/main` o el `main` de ese mismo push. `tag-release.sh` ya lo
+   comprobaba, pero había que acordarse de usarlo; en la `v2.0.0` el script existía y no se ejecutó.
 
 ---
 
@@ -155,6 +164,7 @@ Ordenado por lo que rompería primero en un despliegue real.
 | **Nunca se ha medido en un clúster físico multi-nodo** | Todo lo medido es *loopback*, dos procesos locales o mocks. La latencia de red, el multicast entre segmentos y la contención real no están caracterizadas | Dos máquinas, `--gossip-host` con IP real y el mismo `verify.sh` |
 | **Sin TLS en el ingress** | El prompt de un cliente viaja en claro por la LAN. El token cubre `POST /v1/gossip` y, desde `v1.5.0`, la firma ed25519 autentica al emisor del anuncio | Terminación TLS o `rustls` |
 | **El primer anuncio de un nodo desconocido es creíble por defecto** | La firma prueba **quién firmó**, no que el `node_id` sea suyo. El emparejamiento `node_id → clave` es TOFU: a partir del primer contacto se detecta la suplantación, antes no. Un atacante que llegue primero al segmento se queda con el nombre | Lista de claves permitidas (o una CA) para el primer contacto |
+| **El descubrimiento de especialidades es pasivo** | `--discovery-wait-ms` (200 ms por omisión) **espera** a que el gossip traiga al experto; no lo **busca**. Si el periodo de gossip del otro nodo es de 30 s, una ventana de 200 ms acierta el 0,7 % de las veces, y subir la espera sólo añade latencia. Medido en `docs/architecture/v3-ingress-federation.md` §6.3 | Un tipo de mensaje de solicitud con correlación pregunta/respuesta y defensa contra amplificación; o reducir el periodo de gossip, a costa de tráfico |
 | **La cancelación no atraviesa la cadena** | Desde `v1.4.0` la réplica perdedora recibe `POST /v1/cancel` con su `request_id` y aborta su tarea local. Pero el motor externo (`llama-server`) no expone cancelación: si la petición ya entró en él, termina su cómputo. Y la cancelación no se reenvía a los nodos siguientes del pipeline | Un `cancel` en el protocolo del motor, o propagación en cascada por el salto |
 | **Ganancia real de la lectura replicada sin medir** | `P(min > x) = (1−F(x))^k` supone réplicas independientes; dos nodos del mismo segmento comparten conmutador | Traza de p95 con y sin fan-out en dos máquinas |
 
@@ -167,6 +177,7 @@ Ordenado por lo que rompería primero en un despliegue real.
 | **Gossip «epidémico»** | Anti-entropy por **empuje a pares conocidos**; el grafo de destinatarios es el registro local, no la topología | Reenvío con dedup y límite de saltos, o anti-entropy con reconciliación de vistas |
 | **Salida por flujos, ya multiplexada y medida** | Desde `v1.9.0` el `QuicConnector` mantiene **una** conexión por par y abre un flujo por petición; medido en `docs/benchmarks/quic-stress.md` (D y E): 50 peticiones concurrentes sobre **1 conexión y 50 flujos** tardan **34,9 ms con un solo handshake**, frente a **493,4 ms y 50 handshakes** si se abre una conexión por petición. **14,1×** | Que eso venza a TCP: contra una conexión TCP por petición siguen empatados en loopback (6,6 ms frente a 9,9 ms de última rápida). La ventaja aparece con un RTT real o con pérdida, y eso pide `netem` de verdad |
 | **La pérdida sigue sin poder medirse por debajo de TCP** | `mesh-net-emulator` (crate nuevo, `v1.9.0`) mide latencia y cola sin Docker: 100 peticiones con 5 % de pérdida → **100/100 respondidas**, p50 30,2 ms y p95 35,3 ms (`docs/benchmarks/netem.md`) | La condición del ADR 0009 es descarte **por debajo** de TCP. Un proceso de usuario no puede: sus descartes ya fueron confirmados y nadie retransmite. Falta `tc qdisc netem` en dos máquinas o dos contenedores |
+| **UDP no entrega el 100 %, y no promete hacerlo** | Sobre UDP **sí** hay pérdida de red medible (`NetemUdpProxy` descarta datagramas enteros). Con un 20 % de descarte y 1 KiB: **97/100**, p50 109,7 ms, p95 713,1 ms (`docs/benchmarks/udp-loss.md`). Los 3 fallos restantes son intercambios que agotan sus reintentos, no cuelgues | Ventana deslizante y reensamblado selectivo. Hoy es parada y espera: un mensaje en vuelo por sentido, y `udp.rs` garantiza **vivencia**, no entrega |
 | **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador |
 | **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
 

@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -53,7 +52,9 @@ def bash() -> str:
     return encontrado
 
 
-def ejecutar(refs: list[str], publicado: str | None = PUBLICADO) -> subprocess.CompletedProcess[str]:
+def ejecutar(
+    refs: list[str], publicado: str | None = PUBLICADO
+) -> subprocess.CompletedProcess[str]:
     """Ejecuta el guardián con las líneas de ref indicadas en stdin.
 
     Args:
@@ -158,13 +159,14 @@ def test_sin_commit_publicado_la_etiqueta_de_release_se_rechaza() -> None:
 def test_el_guardian_esta_versionado_y_es_ejecutable() -> None:
     """El hook delega en él, así que tiene que existir y poder ejecutarse."""
     assert GUARDIAN.is_file(), f"falta {GUARDIAN}"
+    git = shutil.which("git")
+    if git is None:
+        pytest.skip("git no está en el PATH para comprobar el seguimiento del fichero")
     listado = subprocess.run(
-        ["git", "ls-files", "--error-unmatch", "scripts/tag-guard.sh"],
+        [git, "ls-files", "--error-unmatch", "scripts/tag-guard.sh"],
         cwd=RAIZ,
         capture_output=True,
         text=True,
         check=False,
     )
-    if listado.returncode != 0 and sys.platform.startswith("win"):
-        pytest.skip("git no disponible para comprobar el seguimiento del fichero")
     assert listado.returncode == 0, "scripts/tag-guard.sh no está versionado"
