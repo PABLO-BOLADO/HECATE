@@ -167,6 +167,62 @@ def test_una_etiqueta_sobre_el_commit_publicado_se_acepta() -> None:
     assert "coherentes" in resultado.stdout
 
 
+def test_una_etiqueta_sobre_un_ancestro_del_publicado_se_acepta() -> None:
+    """Recolocar una etiqueta histórica sobre un commit de `main` es legítimo.
+
+    Ese commit ya está en `main` y por tanto ya pasó estas puertas cuando `main` lo publicó. Sin
+    esta condición, corregir la etiqueta `v1.4.0` —que apuntaba a un commit fuera de `main`—
+    obligaba a saltarse el hook con `--no-verify`.
+    """
+    publicado = sha_de("HEAD")
+    ancestro = sha_de("HEAD~1")
+    if not publicado or not ancestro:
+        pytest.skip("git no disponible para resolver HEAD y HEAD~1")
+    resultado = ejecutar([linea("refs/tags/v1.4.0", ancestro)], publicado=publicado)
+    assert resultado.returncode == 0, resultado.stderr
+    assert "coherentes" in resultado.stdout
+
+
+def test_un_commit_ajeno_a_la_historia_sigue_rechazandose() -> None:
+    """La condición de ancestro no blanquea un commit que no está en `main`.
+
+    Es el fallo de la v2.0.0: allí los commits estaban **por delante** de `origin/main`, y un
+    commit por delante no es ancestro de la punta. Se construye un commit de verdad, con
+    `commit-tree`, para que el rechazo no dependa de que un sha inventado no exista.
+    """
+    git = shutil.which("git")
+    if git is None:
+        pytest.skip("git no está en el PATH")
+    publicado = sha_de("HEAD")
+    if not publicado:
+        pytest.skip("git no disponible para resolver HEAD")
+
+    arbol = subprocess.run(
+        [git, "rev-parse", "HEAD^{tree}"],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    if not arbol:
+        pytest.skip("no se pudo resolver el árbol de HEAD")
+
+    suelto = subprocess.run(
+        [git, "commit-tree", arbol, "-m", "commit suelto para probar el guardián"],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    if not suelto:
+        pytest.skip("git commit-tree no devolvió un sha")
+
+    resultado = ejecutar([linea("refs/tags/v9.9.9", suelto)], publicado=publicado)
+    assert resultado.returncode == 1
+    assert "v9.9.9" in resultado.stderr
+    assert "tampoco es ancestro" in resultado.stderr
+
+
 def test_publicar_main_y_la_etiqueta_en_el_mismo_push_se_acepta() -> None:
     """`git push origin main v2.1.0`: la etiqueta aún no es `origin/main`, pero lo será."""
     resultado = ejecutar(

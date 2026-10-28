@@ -7,6 +7,24 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [Unreleased]
+
+### Corregido
+
+- **`tag-guard.sh` acepta una etiqueta recolocada sobre un commit de `main`.** Antes exigía
+  igualdad exacta con `origin/main`, así que corregir una etiqueta histórica mal puesta obligaba a
+  saltarse el hook con `--no-verify` — peor que tener una comprobación correcta. La tercera
+  condición es que el commit sea **ancestro** de `origin/main`: ese árbol ya se publicó y ya pasó
+  estas puertas. La condición no reabre el fallo de la `v2.0.0`, donde la etiqueta apuntaba a
+  commits **por delante** de `main`, porque un commit por delante no es ancestro de la punta. Dos
+  pruebas nuevas: una recolocación legítima se acepta, y un commit construido con `commit-tree` que
+  no está en la historia se sigue rechazando.
+- **`v1.4.0` apuntaba a un commit fuera de `main`.** Señalaba `231f229`, una variante del mismo
+  cambio que ya vive en `main` como `b775f8b`; la diferencia entre ambos era reflow de líneas y un
+  `generatedAt` de auditoría. Recolocada sobre `d82d677` (`release: v1.4.0`, `version = "1.4.0"`,
+  contenido en `main`), que es la convención del resto de etiquetas. Ahora las **29 etiquetas están
+  dentro de `main`**.
+
 ## [2.3.0] - 2026-10-28
 
 Menor porque cambia **el cable**: el transporte escribe su propia longitud y una trama de la `v2.2.0`

@@ -20,7 +20,16 @@
 #
 # Una etiqueta de release se acepta si su commit es:
 #   · `origin/main` en este momento, o
-#   · el `main` que va **en el mismo push** (publicar commit y etiqueta juntos es legítimo).
+#   · el `main` que va **en el mismo push** (publicar commit y etiqueta juntos es legítimo), o
+#   · un **ancestro** de `origin/main`.
+#
+# La tercera condición no reabre el fallo que este guardián existe para impedir. En la v2.0.0 la
+# etiqueta se puso sobre commits que estaban **por delante** de `origin/main`, y un commit por
+# delante no es ancestro de la punta: se sigue rechazando. Lo que la condición sí permite es
+# recolocar una etiqueta histórica sobre el commit de release que le corresponde, que ya está
+# dentro de `main` y por tanto ya pasó estas puertas cuando `main` lo publicó. Sin ella, corregir
+# una etiqueta mal puesta obligaba a saltarse el hook con `--no-verify`, que es peor: deja el
+# proceso sin ninguna comprobación en vez de con una comprobación correcta.
 #
 # Las etiquetas que no son de release (`v1.9.0-final` y similares) no se miran: son hitos
 # internos de otro proceso y no publican nada.
@@ -68,6 +77,14 @@ commit_de() {
     git rev-parse --verify --quiet "$1^{commit}" 2>/dev/null || printf '%s' "$1"
 }
 
+# ¿`$1` está contenido en la historia de `$2`?
+#
+# Se usa `merge-base --is-ancestor`, que responde 0 (sí), 1 (no) o 128 (algún sha no
+# existe). Los dos últimos casos se tratan igual: no se acepta lo que no se puede situar.
+es_ancestro_de() {
+    git merge-base --is-ancestor "$1" "$2" 2>/dev/null
+}
+
 MAIN_ENVIADO=""
 REFS=()
 while read -r _ref_local sha_local ref_remoto _sha_remoto; do
@@ -89,11 +106,22 @@ for entrada in "${REFS[@]+"${REFS[@]}"}"; do
     [[ "$commit" == "$PUBLICADO" ]] && continue
     [[ -n "$MAIN_ENVIADO" && "$commit" == "$MAIN_ENVIADO" ]] && continue
 
+    # Un commit ya contenido en `main` se publicó y pasó las puertas: recolocar sobre él una
+    # etiqueta histórica no publica nada sin verificar. Un commit *por delante* de `main` no es
+    # ancestro y sigue rechazándose.
+    if [[ -n "$PUBLICADO" ]] && es_ancestro_de "$commit" "$PUBLICADO"; then
+        continue
+    fi
+    if [[ -n "$MAIN_ENVIADO" ]] && es_ancestro_de "$commit" "$MAIN_ENVIADO"; then
+        continue
+    fi
+
     {
         printf '\n✘ la etiqueta %s apunta a %s, que no es el commit publicado\n' \
             "${ref#refs/tags/}" "${commit:0:7}"
         printf '  origin/main   %s\n' "${PUBLICADO:0:12}"
         printf '  main enviado  %s\n' "${MAIN_ENVIADO:0:12}"
+        printf '  el commit tampoco es ancestro de ninguno de los dos\n'
         printf '  publica antes el commit, y luego: just release-tag\n'
         printf '  (una etiqueta que no está en main publica un árbol que nadie ha verificado)\n'
     } >&2
