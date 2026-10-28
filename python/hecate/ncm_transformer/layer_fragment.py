@@ -705,3 +705,306 @@ class NcmCodeHead(nn.Module):
         except RuntimeError as exc:
             raise FragmentError(f"pesos incompatibles: {exc}") from exc
         return head
+
+
+class NcmConditionedCodeHead(nn.Module):
+    """Cabeza de códigos con predicción **condicionada** nivel a nivel.
+
+    # Qué cambia respecto a :class:`NcmCodeHead`
+
+    ``NcmCodeHead`` predice los ``num_stages`` bloques de logits de una sola pasada: cada nivel
+    ve la misma activación y nada más. Esta cabeza encadena:
+
+    ```text
+    nivel 0:  activación                              -> código 0
+    nivel 1:  activación ‖ embedding(código 0)        -> código 1
+    nivel 2:  activación ‖ embedding(código 1)        -> código 2
+    ```
+
+    donde ``‖`` es concatenación. El nivel ``n`` sólo puede calcularse cuando se conoce el código
+    ``n - 1``, así que la predicción es **secuencial por construcción**, no por convenio: el
+    tensor de entrada del nivel ``n`` mide ``2 * d_model`` y su segunda mitad es el embedding del
+    código anterior.
+
+    Esto es lo que la NCM del paper llama predicción condicionada, y es la pieza que faltaba para
+    poder llamar coarse-to-fine a la generación.
+
+    # Lo que esta clase NO hace todavía (deuda declarada, no disimulada)
+
+    * **Los pesos de condicionamiento no están entrenados.** ``scripts/train_ncm_head.py`` ajusta
+      la cabeza lineal en paralelo contra los códigos del tokenizador, y esa cabeza es
+      :class:`NcmCodeHead`. No existen todavía pares (activación, códigos por nivel) generados con
+      el esquema condicionado, así que el ``nn.Embedding`` y los cabezales por nivel se quedan con
+      su inicialización determinista. La mecánica es real y está probada; la calidad de la
+      predicción no está medida. Se dice aquí en vez de dejar que un número inventado lo oculte.
+    * **Sesgo de exposición.** En inferencia el nivel ``n`` consume el código *predicho* en
+      ``n - 1``; en entrenamiento hay que consumir el código *verdadero* (teacher forcing) o la
+      cadena aprende a corregir sus propios errores sin haberlos visto nunca. Por eso existe
+      :meth:`forward_teacher`: es el camino que debe usar el entrenamiento, y el que permite que
+      el gradiente llegue al embedding.
+    * **Libros con granularidad distinta por nivel.** Los tres niveles usan el mismo
+      ``codebook_size``. En el paper cada nivel tiene su granularidad; el tokenizador de este
+      repositorio ya la varía por etapa, pero la cabeza no la conoce.
+    * **Nested dropout.** No se aplica. Sin él, el modelo no aprende a funcionar con prefijos
+      parciales, así que reconstruir con menos niveles que ``num_stages`` no está garantizado.
+
+    Args:
+        config: Hiperparámetros de la cabeza, compartidos con :class:`NcmCodeHead`.
+        device: Dispositivo de ejecución.
+    """
+
+    def __init__(self, config: CodeHeadConfig | None = None, device: str = "cpu") -> None:
+        super().__init__()
+        self.config = config or CodeHeadConfig()
+        self.device_name = device
+        torch.manual_seed(self.config.seed)
+        # TODO: ajustar estos pesos cuando existan pares (activación, códigos por nivel)  # noqa: TD002, TD003, FIX002
+        # generados con el esquema condicionado. Mientras no los haya, el embedding y los
+        # cabezales por nivel conservan la inicialización determinista: la mecánica está
+        # probada, la calidad de la predicción no está medida. La deuda se registra en
+        # `STATUS.md` §4 y no en un gestor de incidencias externo, que es lo que exigen
+        # TD002/TD003; de ahí el `noqa` explícito en esa línea.
+        self.code_embedding = nn.Embedding(self.config.codebook_size, self.config.d_model)
+        self.level_heads = nn.ModuleList(
+            nn.Linear(
+                self.config.d_model if level == 0 else 2 * self.config.d_model,
+                self.config.codebook_size,
+            )
+            for level in range(self.config.num_stages)
+        )
+        self.to(device=device, dtype=DTYPE)
+
+    # ------------------------------------------------------------------ metadatos
+    @property
+    def num_stages(self) -> int:
+        """Niveles que predice."""
+        return self.config.num_stages
+
+    @property
+    def codebook_size(self) -> int:
+        """Clases por nivel."""
+        return self.config.codebook_size
+
+    def __repr__(self) -> str:
+        return (
+            f"NcmConditionedCodeHead(d_model={self.config.d_model}, "
+            f"stages={self.config.num_stages}, codebook={self.config.codebook_size})"
+        )
+
+    # ------------------------------------------------------------------ ejecución
+    def _check(self, activations: Tensor) -> Tensor:
+        """Valida la entrada y la mueve al dispositivo y tipo del módulo.
+
+        Raises:
+            FragmentError: Si la última dimensión no es ``d_model`` o no hay elementos.
+        """
+        if activations.dim() < 1 or activations.shape[-1] != self.config.d_model:
+            raise FragmentError(
+                f"se esperaba [..., {self.config.d_model}], llegó {tuple(activations.shape)}"
+            )
+        if activations.numel() == 0:
+            raise FragmentError("no hay activaciones que clasificar")
+        return activations.to(device=self.device_name, dtype=DTYPE)
+
+    def level_logits(self, activations: Tensor, level: int, previous: Tensor | None) -> Tensor:
+        """Logits de un nivel, condicionados al código del nivel anterior.
+
+        Args:
+            activations: Activaciones ``[..., d_model]``.
+            level: Índice del nivel, en ``[0, num_stages)``.
+            previous: Códigos del nivel ``level - 1`` con forma ``[...]``. Debe ser ``None``
+                sólo para ``level == 0``.
+
+        Returns:
+            Logits con forma ``[..., codebook_size]``.
+
+        Raises:
+            FragmentError: Si ``level`` está fuera de rango o ``previous`` no cuadra con él.
+        """
+        if not 0 <= level < self.config.num_stages:
+            raise FragmentError(f"level debe estar en [0, {self.config.num_stages}), vale {level}")
+        flat = self._check(activations)
+        head = self.level_heads[level]
+        if level == 0:
+            if previous is not None:
+                raise FragmentError("el nivel 0 no se condiciona a ningún código")
+            sin_condicionar: Tensor = head(flat).to(dtype=DTYPE)
+            return sin_condicionar
+        if previous is None:
+            raise FragmentError(f"el nivel {level} necesita el código del nivel {level - 1}")
+        if previous.shape != flat.shape[:-1]:
+            raise FragmentError(
+                f"previous debe tener forma {tuple(flat.shape[:-1])}, llegó {tuple(previous.shape)}"
+            )
+        embedded = self.code_embedding(previous.to(device=self.device_name))
+        concatenated = torch.cat((flat, embedded.to(dtype=DTYPE)), dim=-1)
+        condicionado: Tensor = head(concatenated).to(dtype=DTYPE)
+        return condicionado
+
+    def forward_teacher(self, activations: Tensor, teacher_codes: Tensor) -> Tensor:
+        """Logits de todos los niveles usando los códigos **verdaderos** como condicionamiento.
+
+        Es el camino de entrenamiento: no hay ``argmax`` intermedio, así que el gradiente
+        atraviesa el embedding y la cadena se ajusta con los códigos reales en lugar de con sus
+        propias predicciones.
+
+        Args:
+            activations: Activaciones ``[..., d_model]``.
+            teacher_codes: Códigos verdaderos ``[..., num_stages]`` en el rango del libro.
+
+        Returns:
+            Logits con forma ``[..., num_stages, codebook_size]``.
+
+        Raises:
+            FragmentError: Si ``teacher_codes`` no tiene la forma esperada.
+        """
+        flat = self._check(activations)
+        expected = (*flat.shape[:-1], self.config.num_stages)
+        if tuple(teacher_codes.shape) != expected:
+            raise FragmentError(
+                f"teacher_codes debe tener forma {expected}, llegó {tuple(teacher_codes.shape)}"
+            )
+        if teacher_codes.numel() > 0:
+            lowest = int(teacher_codes.min())
+            highest = int(teacher_codes.max())
+            if lowest < 0 or highest >= self.config.codebook_size:
+                raise FragmentError(
+                    f"teacher_codes fuera del libro [0, {self.config.codebook_size}): "
+                    f"mínimo {lowest}, máximo {highest}"
+                )
+        logits = [
+            self.level_logits(
+                flat,
+                level,
+                None if level == 0 else teacher_codes[..., level - 1].to(device=self.device_name),
+            )
+            for level in range(self.config.num_stages)
+        ]
+        return torch.stack(logits, dim=-2)
+
+    @torch.no_grad()
+    def predict_steps(self, activations: Tensor) -> list[Tensor]:
+        """Códigos por nivel, calculados **en orden** y realimentando el anterior.
+
+        Args:
+            activations: Activaciones ``[..., d_model]``.
+
+        Returns:
+            Lista de ``num_stages`` tensores ``[...]`` con los códigos de cada nivel.
+
+        Raises:
+            FragmentError: Si la entrada no es válida (la propaga :meth:`level_logits`).
+        """
+        flat = self._check(activations)
+        codes: list[Tensor] = []
+        previous: Tensor | None = None
+        for level in range(self.config.num_stages):
+            logits = self.level_logits(flat, level, previous)
+            previous = logits.argmax(dim=-1)
+            codes.append(previous)
+        return codes
+
+    def forward(self, activations: Tensor) -> Tensor:
+        """Logits ``[..., num_stages, codebook_size]`` de la cadena en inferencia.
+
+        Cada nivel consume el código **predicho** del anterior, que es lo que hará en producción.
+        Para entrenar se usa :meth:`forward_teacher`.
+
+        Args:
+            activations: Activaciones ``[..., d_model]``.
+
+        Returns:
+            Logits con forma ``[..., num_stages, codebook_size]``.
+
+        Raises:
+            FragmentError: Si la entrada no es válida (la propaga :meth:`level_logits`).
+        """
+        flat = self._check(activations)
+        logits: list[Tensor] = []
+        previous: Tensor | None = None
+        for level in range(self.config.num_stages):
+            current = self.level_logits(flat, level, previous)
+            previous = current.detach().argmax(dim=-1)
+            logits.append(current)
+        return torch.stack(logits, dim=-2)
+
+    @torch.no_grad()
+    def predict(self, activations: Tensor) -> Tensor:
+        """Códigos predichos ``[..., num_stages]``, apilados en el orden de los niveles."""
+        return torch.stack(self.predict_steps(activations), dim=-1)
+
+    @torch.no_grad()
+    def generate_coarse_to_fine(
+        self, activations: Tensor, tokenizer: _CodeDecoder, levels: int | None = None
+    ) -> list[Tensor]:
+        """Predice la cadena y reconstruye tramas sumando niveles de forma progresiva.
+
+        A diferencia de la versión paralela, aquí la reconstrucción **no** puede adelantarse a la
+        predicción: el código de cada nivel depende del anterior, así que no existe una pasada
+        única de la que salgan los tres.
+
+        Args:
+            activations: Activaciones ``[N, d_model]`` o ``[B, N, d_model]`` del fragmento.
+            tokenizer: Tokenizador con ``decode_levels``; se usa sólo su decodificador.
+            levels: Niveles a reconstruir. Por defecto, todos.
+
+        Returns:
+            Lista de ``levels`` tensores, uno por nivel acumulado.
+
+        Raises:
+            FragmentError: Si ``levels`` está fuera de ``[1, num_stages]``.
+        """
+        total = self.config.num_stages if levels is None else levels
+        if not 1 <= total <= self.config.num_stages:
+            raise FragmentError(f"levels debe estar en [1, {self.config.num_stages}], vale {total}")
+        codes = torch.stack(self.predict_steps(activations), dim=-1)
+        if codes.dim() == 3:
+            batch, tokens, stages = codes.shape
+            flat = codes.reshape(batch * tokens, stages)
+            batched: list[Tensor] = []
+            for level in range(1, total + 1):
+                decoded = tokenizer.decode_levels(flat, level)
+                batched.append(decoded.reshape(batch, tokens, decoded.shape[-1]))
+            return batched
+        if codes.dim() != 2:
+            raise FragmentError(f"se esperaban códigos [N, stages], llegó {tuple(codes.shape)}")
+        return [tokenizer.decode_levels(codes, level) for level in range(1, total + 1)]
+
+    # ------------------------------------------------------------------ estado
+    def save(self, path: str | Path) -> None:
+        """Guarda configuración y pesos de la cabeza condicionada."""
+        torch.save(
+            {
+                "format": STATE_FORMAT_VERSION,
+                "kind": "conditioned-code-head",
+                "config": self.config.to_dict(),
+                "state_dict": {key: value.cpu() for key, value in self.state_dict().items()},
+            },
+            path,
+        )
+
+    @classmethod
+    def load(cls, path: str | Path, device: str = "cpu") -> NcmConditionedCodeHead:
+        """Carga una cabeza guardada con :meth:`save`.
+
+        Raises:
+            FragmentError: Si el fichero no tiene el formato esperado.
+        """
+        try:
+            payload = torch.load(path, map_location="cpu", weights_only=True)
+        except (RuntimeError, OSError) as exc:
+            raise FragmentError(f"checkpoint ilegible: {exc}") from exc
+        if payload.get("format") != STATE_FORMAT_VERSION:
+            raise FragmentError(f"versión de checkpoint {payload.get('format')!r} incompatible")
+        config_payload = payload.get("config")
+        if not isinstance(config_payload, dict):
+            raise FragmentError("checkpoint sin configuración")
+        state = payload.get("state_dict")
+        if not isinstance(state, dict):
+            raise FragmentError("checkpoint sin pesos")
+        head = cls(CodeHeadConfig.from_dict(config_payload), device=device)
+        try:
+            head.load_state_dict(state)
+        except RuntimeError as exc:
+            raise FragmentError(f"pesos incompatibles: {exc}") from exc
+        return head

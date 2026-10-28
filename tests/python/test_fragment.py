@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 import torch
 from helpers import assert_tensors_close, deterministic_activations
+from torch import Tensor
 from train_ncm_head import Dataset, build, train_head
 
 from hecate.ncm_tokenizer.tokenizer_wrapper import NcmTokenizer, TokenizerConfig
@@ -18,6 +19,7 @@ from hecate.ncm_transformer.layer_fragment import (
     FragmentError,
     FrameProjection,
     NcmCodeHead,
+    NcmConditionedCodeHead,
     NcmLayerFragment,
     RMSNorm,
     _level_boundaries,
@@ -473,3 +475,173 @@ def test_la_particion_es_temporal_y_no_mezcla() -> None:
         Dataset(activations, codes).split(0.0)
     with pytest.raises(ValueError, match="vacía"):
         Dataset(activations, codes).split(1.0)
+
+
+# ---------------------------------- cabeza de codigos condicionada (nivel a nivel)
+def _cabeza_condicionada(d_model: int = 8) -> NcmConditionedCodeHead:
+    return NcmConditionedCodeHead(CodeHeadConfig(d_model=d_model, codebook_size=32, num_stages=3))
+
+
+def test_la_cabeza_condicionada_devuelve_un_bloque_de_logits_por_nivel() -> None:
+    head = _cabeza_condicionada()
+    logits = head(deterministic_activations(5, 8))
+    assert tuple(logits.shape) == (5, 3, 32)
+    assert logits.dtype == DTYPE
+    assert torch.isfinite(logits).all()
+
+
+def test_los_niveles_se_calculan_en_orden_y_no_en_paralelo() -> None:
+    """Si los tres niveles salieran de una pasada única, este orden sería imposible.
+
+    Los ganchos se disparan en el orden real de ejecución, así que ver ``0, 1, 2`` demuestra que
+    el nivel 2 no se calculó antes de que el 1 terminase. Es la diferencia mecánica con
+    ``NcmCodeHead``, que evalúa una sola ``nn.Linear`` para los tres niveles a la vez.
+    """
+    head = _cabeza_condicionada()
+    orden: list[int] = []
+    for level, module in enumerate(head.level_heads):
+        module.register_forward_pre_hook(lambda _m, _a, i=level: orden.append(i) or None)
+    head(deterministic_activations(4, 8))
+    assert orden == [0, 1, 2]
+
+
+def test_el_nivel_siguiente_recibe_el_embedding_del_codigo_anterior() -> None:
+    """El condicionamiento no es decorativo: la segunda mitad de la entrada es el embedding."""
+    head = _cabeza_condicionada()
+    activations = deterministic_activations(6, 8)
+    capturado: list[Tensor] = []
+    head.level_heads[1].register_forward_pre_hook(lambda _m, args: capturado.append(args[0]))
+    codes = head.predict_steps(activations)
+    assert len(capturado) == 1
+    entrada = capturado[0]
+    assert tuple(entrada.shape) == (6, 16)
+    assert torch.equal(entrada[:, :8], activations)
+    esperado = head.code_embedding(codes[0]).to(dtype=DTYPE)
+    assert_tensors_close(entrada[:, 8:], esperado)
+
+
+def test_cambiar_el_codigo_de_un_nivel_cambia_solo_el_siguiente() -> None:
+    """Condicionar de verdad implica que el nivel n depende del n-1, y sólo de ese."""
+    head = _cabeza_condicionada()
+    activations = deterministic_activations(5, 8)
+    unos = torch.ones((5, 3), dtype=torch.int64)
+    ceros = torch.zeros((5, 3), dtype=torch.int64)
+    a = head.forward_teacher(activations, unos)
+    b = head.forward_teacher(activations, ceros)
+    # El nivel 0 no se condiciona a nada: sus logits son idénticos.
+    assert torch.equal(a[:, 0, :], b[:, 0, :])
+    # El nivel 1 sí, porque consume el código del nivel 0.
+    assert not torch.equal(a[:, 1, :], b[:, 1, :])
+
+
+def test_el_nivel_cero_no_acepta_condicionamiento_y_los_demas_lo_exigen() -> None:
+    head = _cabeza_condicionada()
+    activations = deterministic_activations(4, 8)
+    with pytest.raises(FragmentError, match="nivel 0"):
+        head.level_logits(activations, 0, torch.zeros(4, dtype=torch.int64))
+    with pytest.raises(FragmentError, match="necesita el código"):
+        head.level_logits(activations, 1, None)
+    with pytest.raises(FragmentError, match="level debe estar"):
+        head.level_logits(activations, 9, torch.zeros(4, dtype=torch.int64))
+    with pytest.raises(FragmentError, match="previous debe tener forma"):
+        head.level_logits(activations, 1, torch.zeros(3, dtype=torch.int64))
+
+
+def test_forward_teacher_valida_formas_y_rango_del_libro() -> None:
+    head = _cabeza_condicionada()
+    activations = deterministic_activations(4, 8)
+    with pytest.raises(FragmentError, match="teacher_codes debe tener forma"):
+        head.forward_teacher(activations, torch.zeros((4, 2), dtype=torch.int64))
+    with pytest.raises(FragmentError, match="fuera del libro"):
+        head.forward_teacher(activations, torch.full((4, 3), 32, dtype=torch.int64))
+    with pytest.raises(FragmentError, match="fuera del libro"):
+        head.forward_teacher(activations, torch.full((4, 3), -1, dtype=torch.int64))
+
+
+def test_forward_teacher_deja_pasar_el_gradiente_al_embedding() -> None:
+    """El camino de entrenamiento tiene que poder ajustar el condicionamiento.
+
+    Si la cadena usara ``argmax`` intermedio, el embedding nunca recibiría gradiente y no habría
+    nada que entrenar. Este test fija esa propiedad.
+    """
+    head = _cabeza_condicionada()
+    activations = deterministic_activations(4, 8)
+    codes = torch.zeros((4, 3), dtype=torch.int64)
+    codes[:, 1:] = 7
+    logits = head.forward_teacher(activations, codes)
+    logits.sum().backward()
+    gradiente = head.code_embedding.weight.grad
+    assert gradiente is not None
+    assert float(gradiente.abs().sum()) > 0.0
+
+
+def test_la_cabeza_condicionada_rechaza_entradas_invalidas() -> None:
+    head = _cabeza_condicionada()
+    with pytest.raises(FragmentError):
+        head(torch.zeros(3, 7))
+    with pytest.raises(FragmentError):
+        head(torch.zeros(0, 8))
+
+
+def test_la_cabeza_condicionada_se_guarda_y_se_recupera(tmp_path: Path) -> None:
+    head = _cabeza_condicionada()
+    activations = deterministic_activations(4, 8)
+    path = tmp_path / "condicionada.pt"
+    head.save(path)
+    restored = NcmConditionedCodeHead.load(path)
+    assert restored.config == head.config
+    assert_tensors_close(restored(activations), head(activations))
+
+
+def test_cargar_una_cabeza_condicionada_corrupta_es_un_error_controlado(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(FragmentError, match="ilegible"):
+        NcmConditionedCodeHead.load(tmp_path / "no-existe.pt")
+    torch.save({"format": 999, "config": {}, "state_dict": {}}, tmp_path / "mala.pt")
+    with pytest.raises(FragmentError, match="versión"):
+        NcmConditionedCodeHead.load(tmp_path / "mala.pt")
+    torch.save(
+        {"format": 1, "config": CodeHeadConfig(d_model=8).to_dict(), "state_dict": "no"},
+        tmp_path / "sin-pesos.pt",
+    )
+    with pytest.raises(FragmentError, match="pesos"):
+        NcmConditionedCodeHead.load(tmp_path / "sin-pesos.pt")
+
+
+def test_generate_coarse_to_fine_condicionada_es_progresiva() -> None:
+    tokenizer = NcmTokenizer(TokenizerConfig())
+    head = NcmConditionedCodeHead(
+        CodeHeadConfig(
+            d_model=NcmLayerFragment().d_model,
+            codebook_size=tokenizer.config.codebook_size,
+            num_stages=tokenizer.config.num_stages,
+        )
+    )
+    activations = deterministic_activations(6, NcmLayerFragment().d_model)
+    uno = head.generate_coarse_to_fine(activations, tokenizer, levels=1)
+    dos = head.generate_coarse_to_fine(activations, tokenizer, levels=2)
+    assert len(uno) == 1
+    assert len(dos) == 2
+    assert not torch.equal(uno[0], dos[-1])
+    with pytest.raises(FragmentError, match="levels"):
+        head.generate_coarse_to_fine(activations, tokenizer, levels=0)
+    # El último nivel coincide con decodificar la cadena completa: las dos piezas no divergen.
+    completo = head.generate_coarse_to_fine(activations, tokenizer)[-1]
+    assert torch.equal(completo, tokenizer.decode_codes(head.predict(activations)))
+
+
+def test_generate_coarse_to_fine_condicionada_acepta_lotes() -> None:
+    tokenizer = NcmTokenizer(TokenizerConfig())
+    head = NcmConditionedCodeHead(
+        CodeHeadConfig(
+            d_model=NcmLayerFragment().d_model,
+            codebook_size=tokenizer.config.codebook_size,
+            num_stages=tokenizer.config.num_stages,
+        )
+    )
+    lote = deterministic_activations(2, NcmLayerFragment().d_model).unsqueeze(0).repeat(3, 1, 1)
+    niveles = head.generate_coarse_to_fine(lote, tokenizer, levels=2)
+    assert len(niveles) == 2
+    for nivel in niveles:
+        assert tuple(nivel.shape) == (3, 2, tokenizer.frame_dim)
