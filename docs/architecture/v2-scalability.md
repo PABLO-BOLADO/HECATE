@@ -4,7 +4,8 @@
 > construido, qué se ha medido y qué falta. Cada sección dice explícitamente si la pieza está
 > **conectada al transporte** o sólo definida.
 >
-> Sesión de referencia: 2026-10-27. Base: `docs/research/` (8 documentos de análisis).
+> Sesión de referencia: 2026-10-28. Base: `docs/research/` (8 documentos de análisis) y
+> [`v3-ingress-federation.md`](v3-ingress-federation.md) (gossip y lectura replicada).
 
 ---
 
@@ -14,13 +15,15 @@
 | --- | --- | --- | --- | --- |
 | Ingress HTTP (`/v1/completions`) | **Funcional** | 11 comprobaciones con 2 procesos | Sí (HTTP/1.1) | `hecate-node/src/ingress.rs` |
 | `ExpertRouter` (local vs remoto) | **Funcional** | 20 tests | Sí, desde el ingress | `mesh-router/src/expert_router.rs` |
+| Lectura replicada (*hedged read*) | **Funcional** | test con pares de 10 ms y 600 ms | Sí, en el reenvío | `hecate-node/src/ingress.rs` |
 | `ModeController` (dual local/clúster) | **Funcional** | 15 tests + 3 de integración | Sí, en el worker | `mesh-orchestrator/src/mode_controller.rs` |
 | Descubrimiento mDNS | **Funcional** | 8+2 tests | Sí, con `--no-mdns` para desactivar | `mesh-discovery/src/lib.rs` |
-| Gossip (difusión epidémica) | **Algoritmo probado** | 994/1000 en 10 rondas | **No** — le falta transporte | `mesh-discovery/src/gossip.rs` |
+| Gossip (difusión epidémica) | **Algoritmo probado + recepción** | 994/1000 en 10 rondas | **A medias**: `POST /v1/gossip` recibe; nadie difunde | `mesh-discovery/src/gossip.rs` |
 | Anti-straggler (Halda) | **Funcional** | 6 tests | Sí, vía `HaldaOptions` | `mesh-scheduler/src/halda.rs` |
 | `ensure_redundancy` | **Funcional** | 7 tests | Validación pura | `mesh-scheduler/src/plan.rs` |
 | BLE / LoRa | **Declarados** | 6 tests de la degradación | **No** — `Unsupported` | `mesh-worker-net/src/transport.rs` |
 | NCM coarse-to-fine | **Parcial y declarado** | curva `0.08416 → 0.08131` | N/A | `ncm_tokenizer/tokenizer_wrapper.py` |
+| `forward_levels` (profundidad incremental) | **Funcional** | 8 tests; último nivel = `forward()` bit a bit | N/A | `ncm_transformer/layer_fragment.py` |
 
 ---
 
@@ -37,13 +40,14 @@ cliente → POST /v1/completions
             │     local:  el motor de este nodo (si lo hay)
             │     remote: pares con ingress_port Y local_models anunciados
             │
-            ├─ LocalFirstExpertRouter::route(query, registry, 1)
+            ├─ LocalFirstExpertRouter::route(query, registry, fanout)
             │     filtro: modelo exacto + skill
             │     orden:  latencia estimada, desempate por id
             │     regla:  local si no tarda > 20 ms más que el remoto
             │
             ├─ local  → InferenceBackend::complete()
-            └─ remoto → POST http://par:ingress_port/v1/completions
+            └─ remoto → 1 réplica   → POST http://par:ingress_port/v1/completions
+                        2+ réplicas → fan-out y se queda la primera que acierta
 ```
 
 ### 2.2 Contrato de skill, que es fácil de romper
@@ -95,13 +99,31 @@ una tormenta de *broadcast* que además impide dormir a las radios WiFi.
    de propagación mide 2 nodos. El algoritmo asume grafo aleatorio, y hay un test que fija esta
    limitación en lugar de esconderla.
 
-### 3.3 Lo que falta
+### 3.3 El camino de vuelta: del anuncio al enrutado
 
-- **Transporte.** `propagate` recibe un grafo en memoria. Conectarlo exige un canal entre nodos,
-  que hoy es `PeerPool` sobre TCP con tramas.
+Desde `v1.6.0` el anuncio del gossip dejó de ser un `String` opaco y transporta
+`GossipPayload { node_id, host, ingress_port, worker_port, models, skills }`. La mitad
+**receptora** está conectada: `POST /v1/gossip` (con `--gossip-ingest`) aplica el anuncio con
+`IngressState::absorb_gossip`, que lo inserta en `NodeRegistry` y declara sus skills, de modo que
+`build_registry()` lo ofrece al router en la petición siguiente sin reiniciar.
+
+Lo que **sigue sin existir** es quien envía esos mensajes: no hay bucle de difusión. El endpoint
+recibe; nadie llama. `clippy` lo delataba con un `dead_code` mientras sólo había tests, y esa
+señal es la que llevó a conectar la recepción de verdad en lugar de silenciarla con un `#[allow]`.
+
+El endpoint está **apagado por defecto** porque muta el enrutado sin autenticación: cualquiera que
+alcance el puerto podría registrarse como experto y recibir los prompts del clúster. Detalle y
+razonamiento en [`v3-ingress-federation.md`](v3-ingress-federation.md).
+
+### 3.4 Lo que falta
+
+- **Transporte de difusión.** `propagate` recibe un grafo en memoria. Falta el bucle que, cada
+  intervalo, elija vecinos y mande `GossipMessage` a `POST /v1/gossip` de cada uno.
 - **ADR de transporte.** Regla del proyecto: dependencia nueva pide ADR. `libp2p` traería decenas
   de crates y un modelo de identificadores que aquí no se usa.
 - **Anti-entropy** si se quiere entrega garantizada.
+- **Autenticación del ingest.** El token del enjambre existe como concepto (`requires_auth`) y no
+  está conectado al ingress. Es el primer sitio donde debe exigirse.
 
 ---
 

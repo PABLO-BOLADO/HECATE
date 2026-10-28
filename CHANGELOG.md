@@ -9,9 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Sin publicar]
 
-Consolidación del plano de control y preparación para escala. **Ninguna de las piezas nuevas
-está conectada a la red todavía** (gossip y BLE/LoRa): se declaran, se prueban y se dice qué
-falta.
+Consolidación del plano de control y preparación para escala. Dos avisos que se repiten en las
+entradas de abajo porque son la parte incómoda: **el gossip no difunde** (recibe, pero nadie
+envía) y **BLE/LoRa no están implementados**. Todo lo demás que aparece aquí está conectado y
+probado.
+
+> La versión no se ha subido a `1.6.0` aunque el trabajo se planificara con ese nombre: las
+> etiquetas del repositorio llegan hasta `v1.3.0` y saltar a `1.6.0` sin publicar 1.4 y 1.5
+dejaría un historial que miente sobre lo que existió. Cuando se publique, el salto de versión y
+> `scripts/check_versions.py` se harán de una vez.
 
 ### Añadido
 
@@ -50,6 +56,22 @@ falta.
   tokenizador residual. Medido: error `0.08416 → 0.08134 → 0.08131`, no creciente.
 - **`scripts/test-swarm.ps1`**: 11 comprobaciones con dos procesos reales; verifica que el nodo
   que recibe la petición no es el que la atiende.
+- **`ncm_transformer::NcmLayerFragment::forward_levels`**: ejecución con profundidad incremental.
+  Reparte los bloques en `levels` tramos contiguos (7 en 3 → 3-2-2, ninguno vacío) y devuelve la
+  activación tras cada tramo. Con `levels == num_layers` el último tensor coincide **bit a bit**
+  con `forward()`. Es cómputo real truncado, **no** predicción de códigos: eso sigue sin existir.
+- **`gossip::GossipPayload`**: el anuncio deja de ser un `String` opaco y lleva `node_id`, `host`,
+  `ingress_port`, `worker_port`, `models` y `skills`. Un anuncio sin identidad o sin puerto de
+  ingress no se convierte en nodo del registro: se descarta con el motivo.
+- **`ingress::absorb_gossip`** y **`POST /v1/gossip`**: la mitad receptora del gossip. Un anuncio
+  entra en `NodeRegistry` con `source="gossip"` y sus skills quedan declaradas, de modo que el
+  router lo ve en la petición siguiente sin reiniciar. **Apagado por defecto** (`--gossip-ingest`)
+  porque muta el enrutado sin autenticación.
+- **Lectura replicada en el ingress**: cuando el modelo lo sirven varios pares se pide a `k` a la
+  vez (`--replicated-read-fanout`, por defecto 2) y se devuelve **la primera respuesta que acierta**,
+  no la primera que contesta. Descartar los 5xx y seguir esperando evita devolver el error más
+  rápido teniendo una réplica sana a punto de responder. La respuesta incluye `replicated_read: k`
+  para que el coste de `k` veces el cómputo sea visible.
 
 ### Corregido
 
@@ -62,13 +84,23 @@ falta.
 
 ### Sin hacer, y por qué
 
-- **NCM en el transformer.** No se añadió `generate()` ni `generate_coarse_to_fine()`: partir el
-  modelo en dos mitades no es generar por niveles. La jerarquía real vive en el tokenizador y así
-  está documentada.
-- **Gossip conectado a la red.** Falta el ADR de transporte y el anti-entropy.
+- **NCM en el transformer, con cabezas de código.** `forward_levels` es profundidad incremental,
+  no la generación por niveles del paper. La versión que se planteó antes (una `nn.Linear` por
+  nivel construida al vuelo) se midió y se descartó: dos cabezas con semillas distintas coincidían
+  en **0 de 5** posiciones sobre las mismas activaciones, es decir era una proyección aleatoria. El
+  test que sólo comprobaba formas la habría aprobado, que es exactamente un test que miente.
+- **Difusión de gossip.** El endpoint recibe anuncios y el registro los aplica, pero **nadie
+  difunde**: falta el bucle que elija vecinos con `select_peers` y los envíe. También falta el
+  ADR de transporte y el anti-entropy.
 - **BLE y LoRa implementados.** Falta la pila, el adaptador y una medición.
 - **`TransportEngine` cableado al worker.** El trait existe desde `v0.4.0`; el worker sigue usando
   `PeerPool` sobre `TcpStream`. Es un refactor propio, no un ticket de una línea.
+- **Cancelar el trabajo en la réplica perdedora.** Al ganar una réplica se cierran las demás
+  conexiones, pero la petición ya salió y el par la ejecuta igual. Cancelar de verdad exige un
+  protocolo de cancelación que no existe.
+- **Medir la ganancia real de la lectura replicada.** La cuenta de `P(min > x) = (1 - F(x))^k`
+  supone réplicas independientes; dos nodos del mismo segmento comparten conmutador y sus colas
+  están correlacionadas. No hay medición en este repositorio, así que no se publica una cifra.
 
 ## [1.3.0] - 2026-10-27
 
