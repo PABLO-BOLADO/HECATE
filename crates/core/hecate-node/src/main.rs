@@ -180,6 +180,8 @@ OPCIONES DE `serve`:
   --gossip-host <ip>      Dirección que se publica en el anuncio (la de --listen)
   --gossip-fanout <n>     Pares a los que reenviar cada ronda (3 por defecto; 0 = todos)
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
+  --discovery-wait-ms <n>  Espera a que el gossip traiga el experto que falta antes del 404
+                           (200; 0 = desactivado)
   --transport <t>         Transporte del plano de datos: tcp (por defecto) | quic
   --quic-cert <f>         PEM con la cadena del servidor QUIC (obligatorio con quic)
   --quic-key <f>          PEM con la clave privada del servidor QUIC (obligatorio con quic)
@@ -740,6 +742,17 @@ async fn serve(args: &[String]) -> CliResult {
                 })
                 .transpose()?
                 .unwrap_or(ingress::REPLICATED_READ_FANOUT);
+            // La espera de descubrimiento se lee **aquí** y no al construir `IngressConfig`
+            // porque su valor por omisión vive en `ingress.rs`: repetirlo en dos sitios sería la
+            // clase de cifra duplicada que este repositorio ya tuvo que arreglar en las métricas.
+            ingress_config.discovery_wait = value(args, "--discovery-wait-ms")
+                .map(|raw| {
+                    raw.parse::<u64>()
+                        .map(Duration::from_millis)
+                        .map_err(|_| "--discovery-wait-ms inválido")
+                })
+                .transpose()?
+                .unwrap_or(ingress::DISCOVERY_WAIT_DEFAULT);
             if ingress_config.gossip_ingest {
                 match ingress_config.gossip_token.as_deref() {
                     Some(token) if token.trim().is_empty() => {

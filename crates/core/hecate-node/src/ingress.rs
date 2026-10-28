@@ -53,6 +53,33 @@
 //! reparte entre los expertos que declaran cada especialidad. Si falta cualquiera de las tres
 //! condiciones, el comportamiento es el de antes.
 //!
+//! # Descubrimiento en caliente: esperar, que no preguntar
+//!
+//! El registro de expertos se reconstruye **en cada petición** a partir del [`NodeRegistry`] y del
+//! mapa de skills, así que un par que anuncie su especialidad entra en el enrutado sin reiniciar
+//! nada. Lo que no había era tiempo: el `404` se emitía en el mismo instante en que el router no
+//! veía a nadie, y un anuncio que estaba en vuelo llegaba tarde.
+//!
+//! Desde `v2.0.0` el ingress, **sólo cuando no encuentra destinatario**, espera hasta
+//! `--discovery-wait-ms` (200 ms por omisión) a que el gossip traiga a alguien, y vuelve a
+//! preguntar al router cada `DISCOVERY_POLL`. Nunca añade latencia a una petición que ya tiene
+//! destinatario, y se apaga sola si no hay ningún mecanismo capaz de entregar un anuncio
+//! (`--gossip-ingest` y relay, ambos ausentes).
+//!
+//! **Lo que esto es y lo que no.** El gossip de este repositorio es de **empuje**: un nodo publica
+//! su anuncio y los demás lo reenvían. Este mecanismo **no pregunta nada a nadie** — espera a que
+//! llegue lo que ya venía en camino. La diferencia importa, porque la alternativa que sugiere el
+//! nombre «descubrimiento» sería una **solicitud** («¿quién tiene la skill X?») y eso sí es un
+//! cambio de protocolo: exigiría un tipo de mensaje nuevo, una respuesta correlacionada y una
+//! defensa contra la amplificación, porque un `POST` anónimo que provoca N `POST` es un multiplicador
+//! de tráfico. Queda anotado como deuda en `STATUS.md`, no implementado a medias.
+//!
+//! El resultado es honesto pero limitado: reduce la ventana de fallo, no la cierra. Un par cuyo
+//! anuncio llegue *después* de la ventana sigue perdiendo esa petición. Con `--gossip-interval-ms`
+//! grande, la ventana de 200 ms cubre muy poco, y subirla es un compromiso explícito entre latencia
+//! de los `404` y tasa de acierto. Medido no está: no hay test que compare tasas de rescate con
+//! distintos intervalos, y sin eso el valor por omisión es una política, no una medición.
+//!
 //! # Anuncios de gossip: la mitad receptora
 //! `POST /v1/gossip` acepta un [`mesh_discovery::GossipMessage`] (o una tanda) y lo incorpora al
 //! registro de pares con [`IngressState::absorb_gossip`]. Es el camino por el que un nodo
@@ -180,6 +207,21 @@ pub const MAX_CONCURRENT_REQUESTS: usize = 32;
 /// recorta la cola hasta el límite del fan-out y a partir de ahí lo único que crece es el coste.
 /// `1` desactiva la replicación y deja el reenvío simple.
 pub const REPLICATED_READ_FANOUT: usize = 2;
+
+/// Cuánto se espera a que el gossip traiga al experto que falta, por omisión.
+///
+/// Doscientos milisegundos es un compromiso, no una medida: por encima se nota como lentitud en un
+/// `404` que de todas formas es un fallo, y por debajo la espera no cubre el hueco entre dos rondas
+/// de anuncio de una malla real. Se elige para que el `404` siga siendo rápido y, a la vez, para
+/// que un anuncio que estaba en vuelo llegue a tiempo.
+pub const DISCOVERY_WAIT_DEFAULT: Duration = Duration::from_millis(200);
+
+/// Periodo de sondeo del registro durante la espera de descubrimiento.
+///
+/// Es mucho menor que la espera para que el hueco entre dos anuncios no se coma el margen, y no
+/// tanto como para reconstruir el registro en un bucle cerrado: con 10 ms son veinte miradas en el
+/// peor caso, y cada una recorre un registro de decenas de entradas.
+pub const DISCOVERY_POLL: Duration = Duration::from_millis(10);
 
 /// Latencia declarada del experto local.
 ///
@@ -389,6 +431,18 @@ pub struct IngressState {
     in_flight: Arc<std::sync::Mutex<BTreeMap<String, tokio::task::AbortHandle>>>,
     /// Peticiones de cancelación aceptadas por el par, contadas al enviarlas.
     remote_cancels_sent: Arc<std::sync::atomic::AtomicU64>,
+    /// Cuánto se espera a que el gossip traiga al experto que falta.
+    ///
+    /// Cero desactiva la espera y devuelve el `404` inmediato de siempre.
+    discovery_wait: Duration,
+    /// Peticiones que se quedaron sin destinatario y llegaron a esperar.
+    ///
+    /// Es telemetría, pero sobre todo es lo que permite a un test afirmar que el mecanismo
+    /// **se ejecutó**: una petición rescatada sólo prueba que el par estaba ahí, no que el nodo
+    /// esperó por él.
+    discovery_waits: Arc<std::sync::atomic::AtomicU64>,
+    /// Peticiones que la espera rescató: no había nadie al empezar y sí al terminar.
+    discovery_rescued: Arc<std::sync::atomic::AtomicU64>,
 }
 
 impl std::fmt::Debug for IngressState {
@@ -447,6 +501,12 @@ pub struct IngressConfig {
     /// Se rellena sólo cuando el emisor está arrancado: reenviar sin nadie que escuche el canal
     /// llenaría una cola que nunca se vacía.
     pub gossip_relay: Option<tokio::sync::mpsc::UnboundedSender<GossipMessage>>,
+    /// Cuánto esperar a que llegue por gossip el experto que falta, antes de responder `404`.
+    ///
+    /// **No** es una consulta: el gossip es de empuje y este nodo no pregunta nada a nadie. Es una
+    /// espera acotada a que el anuncio de un par, que ya estaba en camino, llegue antes de darse
+    /// por vencido. Cero desactiva el mecanismo.
+    pub discovery_wait: Duration,
 }
 
 impl IngressConfig {
@@ -464,6 +524,7 @@ impl IngressConfig {
             require_signed_gossip: false,
             replicated_read_fanout: REPLICATED_READ_FANOUT,
             gossip_relay: None,
+            discovery_wait: DISCOVERY_WAIT_DEFAULT,
         }
     }
 }
@@ -498,6 +559,9 @@ impl IngressState {
             hedges_cancelled: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             in_flight: Arc::new(std::sync::Mutex::new(BTreeMap::new())),
             remote_cancels_sent: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            discovery_wait: config.discovery_wait,
+            discovery_waits: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            discovery_rescued: Arc::new(std::sync::atomic::AtomicU64::new(0)),
         }
     }
 
@@ -506,11 +570,71 @@ impl IngressState {
     pub fn node_id(&self) -> &str {
         &self.node_id
     }
-
     /// Modelo servido.
     #[must_use]
     pub fn model(&self) -> &str {
         &self.model
+    }
+
+    /// Respuesta cuando ningún experto sirve la consulta, ni antes ni después de esperar.
+    ///
+    /// # Por qué el mensaje nombra lo que falta
+    ///
+    /// El `404` genérico decía «ningún experto sirve el modelo X». Con la skill como selector el
+    /// modelo va vacío, así que ese texto no describía el caso más frecuente: no es que falte un
+    /// modelo, es que **nadie declara la especialidad**. El operador necesita saber cuál de las dos
+    /// cosas arreglar, y también si el nodo se tomó la molestia de esperar y no llegó nadie.
+    fn sin_destinatario(
+        &self,
+        query: &Query,
+        model_id: &str,
+        coste_espera: Duration,
+    ) -> (u16, serde_json::Value) {
+        let registry = self.build_registry();
+        let mut modelos: Vec<&str> = registry
+            .local
+            .iter()
+            .chain(registry.remote.iter().map(|(_, handle, _)| handle))
+            .map(|handle| handle.model_id.as_str())
+            .collect();
+        modelos.sort_unstable();
+        modelos.dedup();
+
+        // El candado se retiene en una variable y no en la expresión: `skills_read()` devuelve un
+        // guardián, y encadenarlo directamente al `collect` lo soltaría al final de la sentencia
+        // dejando colgando las referencias que el vector acaba de guardar.
+        let declaradas = self.skills_read();
+        let mut especialidades: Vec<&str> = declaradas.values().map(SkillTag::as_str).collect();
+        especialidades.sort_unstable();
+        especialidades.dedup();
+
+        // Qué se buscó. Si la consulta llevaba skill, es lo que discrimina.
+        let buscado = match (&query.skill, query.model_id.is_empty()) {
+            (Some(skill), true) => format!("ningún experto declara la skill {:?}", skill.as_str()),
+            (Some(skill), false) => {
+                format!(
+                    "ningún experto sirve el modelo {model_id:?} con la skill {:?}",
+                    skill.as_str()
+                )
+            }
+            (None, _) => format!("ningún experto sirve el modelo {model_id:?}"),
+        };
+
+        let nota_espera = if coste_espera.is_zero() {
+            "no se esperó a que llegara un anuncio".to_owned()
+        } else {
+            format!(
+                "se esperó {coste_espera:?} a que el gossip trajera un experto y no llegó ninguno"
+            )
+        };
+
+        error_body(
+            404,
+            &format!(
+                "{buscado} ({nota_espera}). Modelos disponibles: {modelos:?}. \
+                 Especialidades declaradas: {especialidades:?}"
+            ),
+        )
     }
 
     /// `true` si el nodo puede ejecutar inferencia por sí mismo.
@@ -625,6 +749,24 @@ impl IngressState {
     #[must_use]
     pub fn declared_skills(&self) -> BTreeMap<String, SkillTag> {
         self.skills_read().clone()
+    }
+
+    /// Peticiones que se quedaron sin destinatario y llegaron a esperar a que apareciera uno.
+    ///
+    /// Un `404` puede deberse a que no hay nadie o a que este nodo no esperó. Sin esta cifra, las
+    /// dos cosas se ven igual desde fuera y un test que sólo compruebe el `404` no distingue si el
+    /// mecanismo de espera está siquiera conectado.
+    #[must_use]
+    pub fn discovery_waits(&self) -> u64 {
+        self.discovery_waits
+            .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Peticiones que la espera rescató: sin destinatario al empezar, con uno al terminar.
+    #[must_use]
+    pub fn discovery_rescued(&self) -> u64 {
+        self.discovery_rescued
+            .load(std::sync::atomic::Ordering::Relaxed)
     }
 
     /// Número de peticiones perdedoras cerradas desde que arrancó el proceso.
@@ -982,19 +1124,47 @@ impl IngressState {
             .router
             .route(&query, &registry, self.replicated_read_fanout);
 
-        let Some(selection) = selections.first().cloned() else {
-            let known: Vec<&str> = registry
-                .local
-                .iter()
-                .chain(registry.remote.iter().map(|(_, handle, _)| handle))
-                .map(|handle| handle.model_id.as_str())
-                .collect();
-            return error_body(
-                404,
-                &format!(
-                    "ningún experto sirve el modelo {model_id:?} (modelos disponibles: {known:?})"
-                ),
-            );
+        // Si nadie sirve la consulta, no se responde 404 de inmediato: se espera un poco a que el
+        // gossip traiga a alguien. El registro ya se reconstruye en cada petición, así que un par
+        // que anuncie su skill durante esta espera entra en el enrutado sin reiniciar nada; lo que
+        // faltaba era **darle tiempo** a que el anuncio llegue antes de rendirse.
+        //
+        // La espera es acotada, sólo ocurre en el camino del fallo —nunca añade latencia a una
+        // petición que ya tiene destinatario— y se desactiva si no hay ningún mecanismo capaz de
+        // traer un anuncio.
+        let ventana = self.discovery_wait;
+        let puede_llegar_algo = self.gossip_ingest || self.gossip_relay.is_some();
+        let mut destinatario = selections.first().cloned();
+        let mut coste_espera = Duration::ZERO;
+        if destinatario.is_none() && !ventana.is_zero() && puede_llegar_algo {
+            let inicio = tokio::time::Instant::now();
+            let limite = inicio + ventana;
+            self.discovery_waits
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            loop {
+                if tokio::time::Instant::now() >= limite {
+                    break;
+                }
+                // Sondeo corto: el anuncio lo aplica otra tarea bajo el candado del registro, así
+                // que hay que volver a mirar. Se reconstruye el registro entero en vez de leer un
+                // contador de versión porque el registro es la fuente de verdad y un contador
+                // paralelo sería una segunda verdad que puede desincronizarse.
+                tokio::time::sleep(DISCOVERY_POLL).await;
+                let candidatos =
+                    self.router
+                        .route(&query, &self.build_registry(), self.replicated_read_fanout);
+                if let Some(elegido) = candidatos.first().cloned() {
+                    destinatario = Some(elegido);
+                    self.discovery_rescued
+                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    break;
+                }
+            }
+            coste_espera = inicio.elapsed();
+        }
+
+        let Some(selection) = destinatario else {
+            return self.sin_destinatario(&query, &model_id, coste_espera);
         };
 
         let routing_note = if selection.is_local {
@@ -1682,6 +1852,8 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 "hedges_cancelled": state.hedges_cancelled(),
                 "remote_cancels_sent": state.remote_cancels_sent(),
                 "in_flight": state.in_flight_len(),
+                "discovery_waits": state.discovery_waits(),
+                "discovery_rescued": state.discovery_rescued(),
                 "gossip_require_signed": state.require_signed_gossip,
                 "gossip_pinned_nodes": state.pinned_nodes(),
             }),

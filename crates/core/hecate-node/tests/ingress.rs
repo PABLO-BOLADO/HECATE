@@ -1587,3 +1587,233 @@ fn con_modelo_explicito_la_skill_sigue_filtrando_y_no_redirige() {
         no_coincide.body
     );
 }
+
+// ------------------------------------------ descubrimiento en caliente (v2.0.0)
+
+/// `GET /health` del ingress, ya interpretado.
+fn salud(port: u16) -> serde_json::Value {
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("conectar al ingress");
+    stream
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .expect("timeout");
+    stream
+        .write_all(b"GET /health HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\n\r\n")
+        .expect("escribir");
+    let mut raw = String::new();
+    stream.read_to_string(&mut raw).expect("leer");
+    let cuerpo = raw.split_once("\r\n\r\n").expect("cabeceras").1;
+    serde_json::from_str(cuerpo).expect("el health debe ser JSON")
+}
+
+#[test]
+fn un_nodo_que_anuncia_su_skill_mientras_se_espera_rescata_la_peticion() {
+    // El escenario completo del descubrimiento en caliente: el ingress no conoce a nadie que
+    // declare `math`, la petición entra, y **durante la espera** llega por gossip un par que sí lo
+    // declara. Sin espera, el `404` se habría emitido veinte milisegundos antes de que el anuncio
+    // llegara.
+    //
+    // El par se anuncia desde otro hilo con retardo a propósito: si se anunciara antes de la
+    // petición, el test pasaría por el camino normal y no probaría la espera.
+    let matematico = ParFalso::arrancar("llama", Duration::from_millis(5));
+    let nodo = arrancar_nodo_de(
+        "nodo-ingress",
+        "general",
+        &[
+            "--gossip-ingest",
+            "--replicated-read-fanout",
+            "1",
+            "--discovery-wait-ms",
+            "2000",
+            "--skill",
+            "general=chat",
+            "--skill",
+            "llama=math",
+        ],
+    );
+    esperar_ingress(nodo.ingress_port);
+
+    let puerto = nodo.ingress_port;
+    let puerto_par = matematico.puerto;
+    let anunciante = std::thread::spawn(move || {
+        // Dentro de la ventana de espera de 2 s, pero no al principio: la petición tiene que
+        // haberse quedado ya sin destinatario cuando el anuncio llegue.
+        std::thread::sleep(Duration::from_millis(150));
+        let anuncio = serde_json::json!({
+            "message_id": "par-lento:1",
+            "origin": "par-lento",
+            "hop": 0,
+            "payload": {
+                "node_id": "par-lento",
+                "host": "127.0.0.1",
+                "ingress_port": puerto_par,
+                "worker_port": 9100,
+                "models": ["llama"],
+            },
+        });
+        post_json(puerto, "/v1/gossip", &anuncio.to_string())
+    });
+
+    let inicio = Instant::now();
+    let respuesta = post_json(
+        puerto,
+        "/v1/completions",
+        r#"{"prompt":"calcula la derivada de x^2"}"#,
+    );
+    let transcurrido = inicio.elapsed();
+
+    let acuse = anunciante.join().expect("el hilo anunciante termina");
+    assert_eq!(acuse.status, 200, "cuerpo: {}", acuse.body);
+
+    assert_eq!(
+        respuesta.status, 200,
+        "la petición tenía que quedar resuelta por el par que llegó durante la espera; cuerpo: {}",
+        respuesta.body
+    );
+    let parsed: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("la respuesta debe ser JSON");
+    assert_eq!(
+        parsed["text"], "llama",
+        "contestó el par de matemáticas: {parsed}"
+    );
+    assert_eq!(
+        parsed["forwarded"],
+        serde_json::Value::Bool(true),
+        "se resolvió reenviando, no en local: {parsed}"
+    );
+
+    // Y la prueba de que se **esperó**: la latencia supera el retardo del anuncio. Una respuesta
+    // inmediata significaría que el par ya estaba en el registro antes de la petición, y entonces
+    // el test no habría ejercitado el mecanismo.
+    assert!(
+        transcurrido >= Duration::from_millis(150),
+        "la respuesta llegó en {transcurrido:?}, antes del anuncio: el par ya estaba registrado y \
+         el camino de espera no se ejercitó"
+    );
+
+    // El contador cierra el argumento por el otro lado: el nodo registró la espera y el rescate.
+    let health = salud(nodo.ingress_port);
+    assert_eq!(
+        health["discovery_rescued"].as_u64(),
+        Some(1),
+        "el rescate tiene que quedar contado en /health: {health}"
+    );
+    assert!(
+        health["discovery_waits"].as_u64().unwrap_or(0) >= 1,
+        "la espera tiene que quedar contada en /health: {health}"
+    );
+}
+
+#[test]
+fn sin_espera_el_mismo_escenario_sigue_dando_404() {
+    // El control que impide que el test anterior pase por casualidad. Con `--discovery-wait-ms 0`
+    // el mecanismo está apagado: el mismo anuncio llega 150 ms después y la petición ya se rindió.
+    //
+    // Sin este contraste, un `404` que se convirtiera en `200` por cualquier otra razón —un
+    // registro compartido, un par que se anunció antes— parecería una victoria del descubrimiento.
+    let matematico = ParFalso::arrancar("llama", Duration::from_millis(5));
+    let nodo = arrancar_nodo_de(
+        "nodo-ingress",
+        "general",
+        &[
+            "--gossip-ingest",
+            "--replicated-read-fanout",
+            "1",
+            "--discovery-wait-ms",
+            "0",
+            "--skill",
+            "general=chat",
+            "--skill",
+            "llama=math",
+        ],
+    );
+    esperar_ingress(nodo.ingress_port);
+
+    let puerto = nodo.ingress_port;
+    let puerto_par = matematico.puerto;
+    let anunciante = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(150));
+        let anuncio = serde_json::json!({
+            "message_id": "par-lento:1",
+            "origin": "par-lento",
+            "hop": 0,
+            "payload": {
+                "node_id": "par-lento",
+                "host": "127.0.0.1",
+                "ingress_port": puerto_par,
+                "worker_port": 9100,
+                "models": ["llama"],
+            },
+        });
+        post_json(puerto, "/v1/gossip", &anuncio.to_string())
+    });
+
+    let inicio = Instant::now();
+    let respuesta = post_json(
+        puerto,
+        "/v1/completions",
+        r#"{"prompt":"calcula la derivada de x^2"}"#,
+    );
+    let transcurrido = inicio.elapsed();
+    let _ = anunciante.join();
+
+    assert_eq!(
+        respuesta.status, 404,
+        "sin espera, el anuncio llega tarde y la petición ya se rindió; cuerpo: {}",
+        respuesta.body
+    );
+    assert!(
+        transcurrido < Duration::from_millis(150),
+        "sin espera la respuesta tiene que ser inmediata, tardó {transcurrido:?}"
+    );
+
+    let health = salud(nodo.ingress_port);
+    assert_eq!(
+        health["discovery_waits"].as_u64(),
+        Some(0),
+        "con la espera a cero no se cuenta ninguna espera: {health}"
+    );
+}
+
+#[test]
+fn el_404_dice_si_faltaba_la_especialidad_o_el_modelo() {
+    // Un `404` que no distingue «no existe ese modelo» de «nadie declara esa especialidad» obliga
+    // al operador a adivinar qué configurar. El mensaje tiene que nombrar lo que falta.
+    let nodo = arrancar_nodo_de("nodo-ingress", "general", &["--skill", "general=chat"]);
+    esperar_ingress(nodo.ingress_port);
+
+    // Caso 1: nadie declara la especialidad que pide el prompt.
+    let sin_skill = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"escribe un poema sobre el mar"}"#,
+    );
+    assert_eq!(sin_skill.status, 404, "cuerpo: {}", sin_skill.body);
+    let sin_skill: serde_json::Value = serde_json::from_str(&sin_skill.body).expect("JSON");
+    let mensaje = sin_skill["error"]["message"]
+        .as_str()
+        .expect("mensaje de error");
+    assert!(
+        mensaje.contains("creative"),
+        "el mensaje tiene que nombrar la skill que falta: {mensaje}"
+    );
+    assert!(
+        mensaje.contains("Especialidades declaradas"),
+        "el mensaje tiene que listar lo que sí hay: {mensaje}"
+    );
+
+    // Caso 2: el cliente nombra un modelo que nadie sirve.
+    let sin_modelo = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"modelo-fantasma"}"#,
+    );
+    assert_eq!(sin_modelo.status, 404, "cuerpo: {}", sin_modelo.body);
+    let sin_modelo: serde_json::Value = serde_json::from_str(&sin_modelo.body).expect("JSON");
+    let mensaje = sin_modelo["error"]["message"]
+        .as_str()
+        .expect("mensaje de error");
+    assert!(
+        mensaje.contains("modelo-fantasma"),
+        "el mensaje tiene que nombrar el modelo pedido: {mensaje}"
+    );
+}
