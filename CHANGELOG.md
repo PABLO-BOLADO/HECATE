@@ -7,7 +7,59 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
-## [1.5.0] - 2026-10-28
+## [1.6.0] - 2026-10-28
+
+Un instrumento de medición honesto, un test de rezagados y **una negativa documentada con números**.
+QUIC sigue sin entrar, pero el motivo cambia y ahora está medido.
+
+### Añadido
+
+- **Emulación de red ejecutable** (`tests/network_emulation.rs`): un relé en espacio de usuario que
+  aplica retardo y pérdida sobre sockets TCP reales y mueve las tramas reales del protocolo, con
+  generador determinista para que los tests no sean una lotería.
+- **`el_umbral_del_adr_necesita_cientos_de_tramas`**: el 0,1 % de pérdida del ADR 0009, medido sobre
+  1 000 000 de tramas, da **970 pérdidas**. Para observar una con 95 % de confianza hacen falta
+  ≈ 2 995 tramas; una ronda de lectura replicada usa 2–3. **Un test de laboratorio de cinco
+  peticiones no puede distinguir TCP de QUIC ni con pérdida real.**
+- **`un_flujo_bloquea_y_cinco_no`**: la medición que sí vale. Misma pérdida (40 %), mismo protocolo,
+  mismas 5 peticiones. Un flujo ordenado entrega **0/5** en 152,9 ms; cinco flujos independientes
+  entregan **2/5** en 155,1 ms. Es el bloqueo de cabeza de cola, medido.
+- **Tests de rezagados en el ingress**: tres pares a 10 ms, 20 ms y **2000 ms** con
+  `--replicated-read-fanout 3`. La respuesta llega de un nodo rápido en **menos de 100 ms**; y si la
+  réplica más rápida está caída, contesta la segunda en menos de 300 ms en lugar de esperar al lento.
+- **`ParSimple`**, un par falso sin sonda de cierre para tests de latencia. `ParFalso` dedica 200 ms
+  a comprobar si el cliente colgó —correcto para los tests de cancelación— y eso se comía la
+  medición: el primer intento dio 214 ms con nodos de 10 y 20 ms. El andamio no puede ser el
+  resultado.
+- **[ADR 0013](docs/adr/0013-quic-emulated-measurement.md)**, que sustituye **parcialmente** al ADR
+  0009.
+
+### Corregido (o mejor dicho: cambiado el diagnóstico)
+
+- **El obstáculo para QUIC no era medir, es la abstracción.** `TransportEngine` declara
+  `send(&self, &[u8])` y `recv(&self) -> Vec<u8>`: **un flujo ordenado por motor**, que es la forma
+  de TCP. La ventaja entera de QUIC es tener varios flujos independientes dentro de una conexión, y
+  el trait no puede expresarlo. Un `QuicEngine` detrás de él heredaría el bloqueo medido arriba
+  (0/5 en vez de 2/5) y añadiría el *handshake* de TLS 1.3 y ~30 cajas. Sería **estrictamente peor
+  que `TcpEngine`**, y parecería progreso.
+- **La emulación de usuario no es una medición de red.** El relé descarta el trozo después de que
+  los núcleos lo confirmaron, así que nadie retransmite y la petición cuelga hasta el plazo.
+  `netem` descarta por debajo de TCP: hay retransmisión y sólo cuesta un RTT. El test
+  `una_perdida_de_aplicacion_no_se_reintenta` lo demuestra. Por eso el ADR 0013 **no** declara
+  cumplida la condición del ADR 0009.
+
+### Sin hacer, y por qué
+
+- **QUIC.** Ver el párrafo de arriba y el ADR 0013. El requisito previo es un `TransportEngine`
+  orientado a flujos —`open_stream() -> Box<dyn TransportStream>`—, y eso es un rediseño del trait
+  **y** del worker, que hoy hace una petición y una respuesta por conexión.
+- **Cumplir el ADR 0009 con `netem`.** El instrumento existe en el repositorio
+  (`docker/apply-netem.sh`, `delay 5ms loss 0.1%` sobre TCP real), pero necesita Docker y en la
+  máquina donde se escribió esto no está instalado. La condición de medición **sigue vigente**.
+- **Atribuir el test de rezagados a `halda`.** El test mide la lectura replicada, que decide en
+  tiempo de ejecución. `halda::split_stragglers` es un filtro de planificación sobre la latencia
+  *declarada* y este camino no lo consulta: el ingress no reparte capas. Los dos mecanismos son
+  complementarios y viven en capas distintas.
 
 Autenticación por nodo en el gossip y la pieza de la NCM que faltaba. **QUIC no entra en esta
 versión**, y no por olvido: el [ADR 0009](docs/adr/0009-transport-decision.md) cerró esa decisión
