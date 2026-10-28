@@ -173,6 +173,8 @@ OPCIONES DE `serve`:
   --ingress-max-tokens <n> Techo de tokens nuevos que el ingress acepta (512)
   --gossip-ingest         Acepta POST /v1/gossip sin autenticación (desactivado por defecto)
   --gossip-token <t>      Exige `Authorization: Bearer <t>` en POST /v1/gossip
+--require-signed-gossip Exige firma ed25519 en POST /v1/gossip (semilla en HECATE_GOSSIP_SEED)
+--gossip-seed-file <f>  Lee la semilla de firma de un fichero (64 hex) en vez del entorno
   --gossip-emit           Anuncia este nodo por gossip a los pares conocidos
   --gossip-interval-ms <n> Periodo del anuncio de gossip (5000)
   --gossip-host <ip>      Dirección que se publica en el anuncio (la de --listen)
@@ -478,8 +480,24 @@ async fn serve(args: &[String]) -> CliResult {
     let transport: Arc<dyn mesh_worker_net::TransportFactory> =
         match value(args, "--transport").unwrap_or("tcp") {
             "tcp" => Arc::new(mesh_worker_net::TcpTransportFactory),
+            // QUIC no es «desconocido»: es conocido y está decidido no implementarlo. El ADR 0009
+            // cierra esa decisión y fija su condición de reapertura (una medición de red real
+            // entre dos nodos con pérdida). Responder «desconocido» ocultaría la decisión y
+            // mandaría a quien lo intenta a buscar un error de tecleo que no existe.
+            "quic" => {
+                return Err(
+                    "--transport quic no está implementado: docs/adr/0009-transport-decision.md. \
+                     La política de cuándo conviene QUIC sí existe y está probada \
+                     (mesh_worker_net::transport_quic); la pila no"
+                        .into(),
+                );
+            }
             otro => {
-                return Err(format!("--transport desconocido: {otro} (implementado: tcp)").into());
+                return Err(format!(
+                    "--transport desconocido: {otro} (implementado: tcp; \
+                     decidido y no implementado: quic)"
+                )
+                .into());
             }
         };
     let config = WorkerConfig {
@@ -554,6 +572,38 @@ async fn serve(args: &[String]) -> CliResult {
     // recibidos y el emisor quien los reenvía. Si el emisor no está activo no hay receptor, y en
     // ese caso el ingress no debe encolar nada — una cola sin lector crece sin fin.
     let gossip_emit_enabled = flag(args, "--gossip-emit") && ingress_port.is_some();
+    // La semilla de firma se resuelve **una vez** y se usa en los dos lados: el ingress para
+    // verificar y el emisor para firmar. Si se leyera dos veces, un cambio de entorno entre
+    // lecturas dejaría al nodo firmando con una clave y comprobando con otra.
+    let (gossip_signer, gossip_seed_error) = match value(args, "--gossip-seed-file") {
+        // La semilla por fichero existe porque en la línea de órdenes quedaría en el historial
+        // del shell y en la lista de procesos, que es el mismo motivo por el que `--token`
+        // prefiere el entorno. El fichero permite además probar la firma sin tocar el entorno del
+        // proceso, que es global y haría que los tests se pisaran entre sí al correr en paralelo.
+        Some(path) => {
+            let raw = std::fs::read_to_string(path)
+                .map_err(|error| format!("--gossip-seed-file {path}: {error}"))?;
+            match mesh_discovery::NodeSigner::from_seed_hex(raw.trim()) {
+                Ok(signer) => (Some(signer), None),
+                Err(error) => (None, Some(error)),
+            }
+        }
+        None => mesh_discovery::NodeSigner::from_env(),
+    };
+    if let Some(error) = gossip_seed_error {
+        // Una semilla mal puesta es un error de operación: se aborta en lugar de arrancar sin
+        // firma creyendo que se tiene. Se distingue de «no configurada», que degrada sin ruido.
+        return Err(format!("{}: {error}", mesh_discovery::SEED_ENV).into());
+    }
+    let gossip_signer = gossip_signer.map(Arc::new);
+    if flag(args, "--require-signed-gossip") && gossip_signer.is_none() {
+        warn!(
+            node = %node_id,
+            "--require-signed-gossip sin {}: este nodo rechazará los anuncios sin firma \
+             pero tampoco firmará los suyos",
+            mesh_discovery::SEED_ENV
+        );
+    }
     let (gossip_relay_tx, gossip_relay_rx) = tokio::sync::mpsc::unbounded_channel();
     let discovery_task = if discovery_enabled {
         Some(spawn_discovery(DiscoveryConfig {
@@ -626,6 +676,17 @@ async fn serve(args: &[String]) -> CliResult {
             ingress_config.skills = parse_skills(args)?;
             ingress_config.gossip_ingest = flag(args, "--gossip-ingest");
             ingress_config.gossip_token = value(args, "--gossip-token").map(str::to_owned);
+            ingress_config.require_signed_gossip = flag(args, "--require-signed-gossip");
+            if ingress_config.require_signed_gossip && gossip_signer.is_none() {
+                // Sin semilla no se puede firmar el propio anuncio, y exigir a los demás lo que
+                // uno mismo no hace deja el nodo fuera de su propio enjambre en la primera ronda.
+                return Err(format!(
+                    "--require-signed-gossip necesita {}=(64 hex) para poder firmar los \
+                     anuncios propios",
+                    mesh_discovery::SEED_ENV
+                )
+                .into());
+            }
             if gossip_emit_enabled {
                 ingress_config.gossip_relay = Some(gossip_relay_tx.clone());
             }
@@ -701,6 +762,7 @@ async fn serve(args: &[String]) -> CliResult {
             models: vec![model.clone()],
             skills: parse_skills(args)?,
             token: value(args, "--gossip-token").map(str::to_owned),
+            signer: gossip_signer.clone(),
             interval,
             fanout,
             registry: node_registry.clone(),
@@ -869,6 +931,13 @@ struct GossipEmitConfig {
     skills: BTreeMap<String, mesh_router::SkillTag>,
     /// Token para `Authorization: Bearer`. `None` = sin autenticación en el anuncio.
     token: Option<String>,
+    /// Firmante ed25519 del anuncio. `None` = se anuncia sin firmar.
+    ///
+    /// Una firma prueba **quién firmó** el anuncio, no que el `node_id` sea suyo: ver la
+    /// documentación de `mesh_discovery::signing`. Se hereda del mismo `HECATE_GOSSIP_SEED` que
+    /// usa el ingress para verificar, de modo que un nodo no puede quedar firmando con una clave
+    /// y verificando con otra.
+    signer: Option<Arc<mesh_discovery::NodeSigner>>,
     /// Periodo entre rondas.
     interval: Duration,
     /// Vecinos a los que reenviar por ronda. `0` o `usize::MAX` significa «todos los conocidos».
@@ -935,6 +1004,11 @@ fn announcement(config: &GossipEmitConfig, sequence: u64) -> Option<GossipMessag
     );
     for (model, skill) in &config.skills {
         payload = payload.with_skill(model, skill.as_str());
+    }
+    // Firmar es lo último: `sign` fija `public_key` en el anuncio, y la clave pública entra en
+    // los bytes canónicos. Firmar antes produciría una firma que no verifica ni contra sí misma.
+    if let Some(signer) = config.signer.as_deref() {
+        signer.sign(&mut payload);
     }
     Some(GossipMessage::new(&config.node_id, sequence, payload))
 }

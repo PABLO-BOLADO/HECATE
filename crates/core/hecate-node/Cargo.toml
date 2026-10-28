@@ -35,5 +35,8 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 # Los tests de integración de un paquete con binario son crates aparte: no heredan
 # `[dependencies]`, así que el analizador de JSON tiene que declararse aquí.
 serde_json.workspace = true
+# Para firmar anuncios en los tests de gossip firmado: el test tiene que ser capaz de producir
+# una firma válida y una inválida, y eso es exactamente lo que expone este crate.
+mesh_discovery.workspace = true
 
 

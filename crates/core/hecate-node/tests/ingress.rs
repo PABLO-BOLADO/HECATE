@@ -1048,3 +1048,219 @@ fn el_perdedor_recibe_una_cancelacion_con_su_request_id() {
 fn health_nuevo(port: u16) -> serde_json::Value {
     health(port)
 }
+
+// ------------------------------------------------- gossip firmado (ed25519)
+/// Escribe una semilla de firma en un fichero temporal y devuelve su ruta.
+///
+/// Se usa un fichero y no la variable de entorno porque `std::env::set_var` es global al proceso y
+/// los tests corren en paralelo: dos tests pisándose la semilla harían fallar a uno por el otro.
+fn escribir_semilla(marca: char) -> std::path::PathBuf {
+    let ruta = std::env::temp_dir().join(format!("hecate-semilla-{marca}.txt"));
+    std::fs::write(&ruta, marca.to_string().repeat(64)).expect("escribir semilla");
+    ruta
+}
+
+/// Cuerpo de `POST /v1/gossip` con el anuncio firmado (o manipulado) por el firmante dado.
+fn anuncio_firmado(firmante: Option<&mesh_discovery::NodeSigner>, manipular: bool) -> String {
+    use mesh_discovery::{GossipMessage, GossipPayload};
+
+    let mut payload = GossipPayload::announce(
+        "nodo-remoto",
+        "127.0.0.1",
+        65000,
+        9100,
+        vec!["ncm-remoto".to_owned()],
+    );
+    if let Some(firmante) = firmante {
+        firmante.sign(&mut payload);
+    }
+    if manipular {
+        // Cambiar el puerto después de firmar es lo que haría un atacante que quiere que el
+        // tráfico de este nodo acabe en su máquina.
+        payload.ingress_port = 65001;
+    }
+    serde_json::to_string(&GossipMessage::new("nodo-remoto", 1, payload)).expect("serializar")
+}
+
+#[test]
+fn con_firma_exigida_un_anuncio_sin_firma_es_401() {
+    let ruta = escribir_semilla('a');
+    let nodo = arrancar_nodo_con(&[
+        "--gossip-ingest",
+        "--require-signed-gossip",
+        "--gossip-seed-file",
+        ruta.to_str().expect("ruta utf-8"),
+    ]);
+    esperar_ingress(nodo.ingress_port);
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/gossip",
+        &anuncio_firmado(None, false),
+    );
+    assert_eq!(respuesta.status, 401, "cuerpo: {}", respuesta.body);
+    assert!(
+        respuesta.body.contains("no está firmado"),
+        "el motivo tiene que decir que falta la firma: {}",
+        respuesta.body
+    );
+
+    // Y el anuncio no entró: el nodo no conoce el modelo remoto.
+    let consulta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"ncm-remoto"}"#,
+    );
+    assert_eq!(consulta.status, 404, "cuerpo: {}", consulta.body);
+}
+
+#[test]
+fn con_firma_exigida_un_anuncio_firmado_entra_en_el_registro() {
+    let ruta = escribir_semilla('b');
+    let semilla = std::fs::read_to_string(&ruta).expect("leer semilla");
+    let firmante = mesh_discovery::NodeSigner::from_seed_hex(semilla.trim()).expect("semilla");
+    let nodo = arrancar_nodo_con(&[
+        "--gossip-ingest",
+        "--require-signed-gossip",
+        "--gossip-seed-file",
+        ruta.to_str().expect("ruta utf-8"),
+    ]);
+    esperar_ingress(nodo.ingress_port);
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/gossip",
+        &anuncio_firmado(Some(&firmante), false),
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let acuse: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("el acuse debe ser JSON");
+    assert_eq!(acuse["registered"][0]["node_id"], "nodo-remoto");
+
+    // La clave quedó fijada en el primer contacto (TOFU).
+    let salud = health_nuevo(nodo.ingress_port);
+    assert_eq!(salud["gossip_require_signed"], true);
+    assert_eq!(salud["gossip_pinned_nodes"], 1);
+}
+
+#[test]
+fn una_firma_valida_sobre_un_anuncio_manipulado_es_401() {
+    let ruta = escribir_semilla('c');
+    let semilla = std::fs::read_to_string(&ruta).expect("leer semilla");
+    let firmante = mesh_discovery::NodeSigner::from_seed_hex(semilla.trim()).expect("semilla");
+    let nodo = arrancar_nodo_con(&[
+        "--gossip-ingest",
+        "--require-signed-gossip",
+        "--gossip-seed-file",
+        ruta.to_str().expect("ruta utf-8"),
+    ]);
+    esperar_ingress(nodo.ingress_port);
+
+    // Firmado antes de cambiar el puerto: la firma existe pero ya no cubre el anuncio.
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/gossip",
+        &anuncio_firmado(Some(&firmante), true),
+    );
+    assert_eq!(respuesta.status, 401, "cuerpo: {}", respuesta.body);
+    assert!(
+        respuesta.body.contains("firma inválida"),
+        "el motivo tiene que hablar de la firma: {}",
+        respuesta.body
+    );
+}
+
+#[test]
+fn con_firma_exigida_un_anuncio_sin_semilla_no_arranca() {
+    // Sin semilla el nodo no puede firmar lo suyo, así que exigir firma dejaría al nodo fuera de
+    // su propio enjambre en la primera ronda. Se prefiere un error de arranque a un nodo mudo.
+    let salida = std::process::Command::new(env!("CARGO_BIN_EXE_hecate-node"))
+        .args([
+            "serve",
+            "--node-id",
+            "nodo-sin-semilla",
+            "--layers",
+            "0-5",
+            "--listen",
+            "127.0.0.1:0",
+            "--ingress",
+            "127.0.0.1:0",
+            "--mock-backend",
+            "--no-guard",
+            "--no-discovery",
+            "--gossip-ingest",
+            "--require-signed-gossip",
+        ])
+        .env_remove(mesh_discovery::SEED_ENV)
+        .output()
+        .expect("arrancar hecate-node");
+    assert!(
+        !salida.status.success(),
+        "un nodo que exige firmas y no puede firmar no debe arrancar"
+    );
+    let error = String::from_utf8_lossy(&salida.stderr);
+    assert!(
+        error.contains("require-signed-gossip"),
+        "el error tiene que nombrar la bandera: {error}"
+    );
+}
+
+#[test]
+fn un_nodo_que_cambia_de_clave_para_el_mismo_nombre_es_401() {
+    let ruta = escribir_semilla('d');
+    let semilla = std::fs::read_to_string(&ruta).expect("leer semilla");
+    let legitimo = mesh_discovery::NodeSigner::from_seed_hex(semilla.trim()).expect("semilla");
+    // El impostor firma con su propia clave un anuncio que dice ser el mismo nodo.
+    let impostor = mesh_discovery::NodeSigner::from_seed_hex(&"e".repeat(64)).expect("semilla");
+    assert_ne!(legitimo.public_key_hex(), impostor.public_key_hex());
+
+    let nodo = arrancar_nodo_con(&[
+        "--gossip-ingest",
+        "--require-signed-gossip",
+        "--gossip-seed-file",
+        ruta.to_str().expect("ruta utf-8"),
+    ]);
+    esperar_ingress(nodo.ingress_port);
+
+    let primero = post_json(
+        nodo.ingress_port,
+        "/v1/gossip",
+        &anuncio_firmado(Some(&legitimo), false),
+    );
+    assert_eq!(primero.status, 200, "cuerpo: {}", primero.body);
+
+    // Aquí está la diferencia con «sólo firmar»: la firma del impostor es válida cripto-
+    // gráficamente, y aun así se rechaza porque el nombre ya está fijado a otra clave.
+    let segundo = post_json(
+        nodo.ingress_port,
+        "/v1/gossip",
+        &anuncio_firmado(Some(&impostor), false),
+    );
+    assert_eq!(
+        segundo.status, 401,
+        "una firma correcta de otra clave es suplantación: {}",
+        segundo.body
+    );
+    assert!(
+        segundo.body.contains("secuestro de identidad"),
+        "cuerpo: {}",
+        segundo.body
+    );
+    // Y la clave fijada no cambió.
+    assert_eq!(health_nuevo(nodo.ingress_port)["gossip_pinned_nodes"], 1);
+}
+
+#[test]
+fn sin_firma_exigida_un_anuncio_sin_firma_sigue_entrando() {
+    // Compatibilidad: una flota anterior a la 1.5.0 no firma y no debe romperse al actualizar
+    // el binario sin encender la bandera.
+    let nodo = arrancar_nodo_con(&["--gossip-ingest"]);
+    esperar_ingress(nodo.ingress_port);
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/gossip",
+        &anuncio_firmado(None, false),
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    assert_eq!(health_nuevo(nodo.ingress_port)["gossip_pinned_nodes"], 0);
+}

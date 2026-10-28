@@ -339,6 +339,16 @@ pub struct IngressState {
     gossip_ingest: bool,
     /// Token exigido en `POST /v1/gossip`. `None` = ruta abierta (se avisa al arrancar).
     gossip_token: Option<String>,
+    /// Exige firma ed25519 válida en todos los anuncios de gossip.
+    require_signed_gossip: bool,
+    /// Emparejamiento `node_id → clave pública` por confianza en el primer uso.
+    ///
+    /// Una firma válida prueba **quién firmó**, no **a quién representa**: `node_id` es una cadena
+    /// que el emisor elige. Este mapa fija la clave del primer contacto y rechaza que un mismo
+    /// `node_id` cambie de clave después, que es como se suplantaría a un nodo ya conocido. La
+    /// ventana que queda abierta es el primer anuncio de un nodo desconocido; cerrarla exigiría
+    /// una lista de claves permitidas, que esta versión no tiene.
+    gossip_pins: Arc<std::sync::Mutex<mesh_discovery::GossipPins>>,
     /// Réplicas remotas a las que pedir a la vez cuando varias sirven el mismo modelo.
     replicated_read_fanout: usize,
     /// Canal por el que los anuncios recibidos pasan al emisor para ser reenviados.
@@ -409,6 +419,13 @@ pub struct IngressConfig {
     /// aplica. La ruta ya está documentada, así que aquí un `401` dice la verdad en lugar de
     /// fingir que no existe.
     pub gossip_token: Option<String>,
+    /// Exige que **todos** los anuncios de `POST /v1/gossip` vengan firmados con ed25519.
+    ///
+    /// Desactivado por defecto para no romper una flota anterior a `v1.5.0`. Con esto encendido,
+    /// un anuncio sin firma se responde `401` y no entra en el registro. Un anuncio que **trae**
+    /// firma y no verifica se rechaza siempre, esté la opción encendida o no: aceptar una firma
+    /// rota sería peor que no pedirla.
+    pub require_signed_gossip: bool,
     /// Réplicas remotas a las que pedir a la vez. `1` desactiva la lectura replicada.
     pub replicated_read_fanout: usize,
     /// Canal para reenviar anuncios de gossip recibidos.
@@ -431,6 +448,7 @@ impl IngressConfig {
             skills: BTreeMap::new(),
             gossip_ingest: false,
             gossip_token: None,
+            require_signed_gossip: false,
             replicated_read_fanout: REPLICATED_READ_FANOUT,
             gossip_relay: None,
         }
@@ -460,6 +478,8 @@ impl IngressState {
             skills: RwLock::new(config.skills),
             gossip_ingest: config.gossip_ingest,
             gossip_token: config.gossip_token,
+            require_signed_gossip: config.require_signed_gossip,
+            gossip_pins: Arc::new(std::sync::Mutex::new(mesh_discovery::GossipPins::new())),
             replicated_read_fanout: config.replicated_read_fanout.max(1),
             gossip_relay: config.gossip_relay,
             hedges_cancelled: Arc::new(std::sync::atomic::AtomicU64::new(0)),
@@ -749,6 +769,62 @@ impl IngressState {
             .iter()
             .map(|message| self.absorb_gossip(&message.payload))
             .collect()
+    }
+
+    /// Verifica las firmas de un cuerpo de `POST /v1/gossip` y fija las claves nuevas.
+    ///
+    /// # Por qué se autentica en bloque y se aplica después
+    ///
+    /// Las claves fijadas son estado: si se fijaran mientras se verifica y la tercera pieza de la
+    /// tanda resultara falsa, las dos primeras claves quedarían grabadas por un lote que se
+    /// rechazó entero. Se trabaja sobre una copia y sólo se publica si **todo** el lote verifica.
+    ///
+    /// # Qué se acepta
+    ///
+    /// * Anuncio firmado y correcto: pasa, y su clave queda fijada si es la primera vez.
+    /// * Anuncio firmado con **otra** clave para un `node_id` ya fijado: se rechaza siempre. Es un
+    ///   intento de suplantación, no una configuración distinta.
+    /// * Anuncio **sin** firma: pasa sólo si [`Self::require_signed_gossip`] está apagado. Con la
+    ///   opción encendida es `401`, que es lo que pide `--require-signed-gossip`.
+    /// * Anuncio con firma **ilegible o inválida**: se rechaza siempre. Aceptar una firma rota
+    ///   sería peor que no pedir ninguna, porque daría por autenticado lo que no lo está.
+    fn authenticate_gossip(&self, body: &[u8]) -> Result<(), String> {
+        // Si el cuerpo no es JSON válido, `ingest_gossip` responde `400` con el detalle. Aquí no
+        // se adelanta ese diagnóstico: dos capas contestando lo mismo acaban divergiendo.
+        let Ok(parsed) = serde_json::from_slice::<GossipIngest>(body) else {
+            return Ok(());
+        };
+        let messages = parsed.into_messages();
+        let mut pins = self
+            .gossip_pins
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+        for message in &messages {
+            let payload = &message.payload;
+            match payload.verify() {
+                Ok(clave) => pins
+                    .admit(&payload.node_id, &clave)
+                    .map_err(|error| error.to_string())?,
+                Err(mesh_discovery::GossipAuthError::Unsigned { .. })
+                    if !self.require_signed_gossip => {}
+                Err(error) => return Err(error.to_string()),
+            }
+        }
+        *self
+            .gossip_pins
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = pins;
+        Ok(())
+    }
+
+    /// Número de nodos cuya clave pública está fijada en este proceso.
+    #[must_use]
+    pub fn pinned_nodes(&self) -> usize {
+        self.gossip_pins
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .len()
     }
 
     /// Procesa el cuerpo de `POST /v1/gossip`.
@@ -1564,6 +1640,8 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 "hedges_cancelled": state.hedges_cancelled(),
                 "remote_cancels_sent": state.remote_cancels_sent(),
                 "in_flight": state.in_flight_len(),
+                "gossip_require_signed": state.require_signed_gossip,
+                "gossip_pinned_nodes": state.pinned_nodes(),
             }),
         );
     }
@@ -1598,6 +1676,13 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 401,
                 error_body(401, "falta `Authorization: Bearer <token>` o no coincide").1,
             );
+        }
+        // La autenticación se decide **por petición**, y se decide antes de aplicar nada: si una
+        // sola pieza de la tanda no verifica, no entra ninguna. Un `401` por lote es la única
+        // lectura coherente cuando el lote se presenta como una unidad.
+        if let Err(motivo) = state.authenticate_gossip(&request.body) {
+            debug!(%motivo, "anuncio de gossip rechazado: firma");
+            return (401, error_body(401, &motivo).1);
         }
         return state.ingest_gossip(&request.body);
     }
