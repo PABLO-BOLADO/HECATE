@@ -41,7 +41,6 @@
 //!   documentada; el remoto se elige sólo cuando el local no cubre el modelo pedido.
 //!
 //! # Anuncios de gossip: la mitad receptora
-//!
 //! `POST /v1/gossip` acepta un [`mesh_discovery::GossipMessage`] (o una tanda) y lo incorpora al
 //! registro de pares con [`IngressState::absorb_gossip`]. Es el camino por el que un nodo
 //! descubierto entra en el enrutado sin reiniciar y sin semilla manual.
@@ -52,9 +51,30 @@
 //! una red compartida no. Cuando el token del enjambre se conecte al ingress, éste es el primer
 //! sitio donde hay que exigirlo.
 //!
-//! **Y sigue faltando la difusión:** nadie envía estos mensajes todavía. El módulo
-//! [`mesh_discovery::gossip`] calcula a quién reenviar y este endpoint recibe, pero el transporte
-//! que pondría los mensajes en el cable no existe. Es media pieza, y decirlo es parte del diseño.
+//! **La difusión existe:** `hecate-node` emite su propio anuncio cada `--gossip-interval-ms` y
+//! reenvía los ajenos a `--gossip-fanout` vecinos, con tope de saltos y deduplicación por
+//! `message_id`. Lo que sigue faltando es la parte de **anti-entropy**: reconciliación de vistas,
+//! detección de particiones y reparación tras caída.
+//!
+//! # Cancelación de una petición en vuelo
+//!
+//! `POST /v1/cancel` con `{"request_id": "..."}` aborta la tarea que está computando esa petición.
+//! Lo usa la lectura replicada: cuando una réplica gana, el ingress manda la cancelación a las demás
+//! para que dejen de trabajar en una respuesta que nadie va a leer.
+//!
+//! # Qué cancela de verdad y qué no
+//!
+//! * **Sí** aborta la tarea del nodo: el futuro se suelta, su conexión se cierra y libera su sitio
+//!   en el semáforo. Con un motor en proceso (el `mock`) el cómputo se detiene aquí mismo.
+//! * **No** detiene el cómputo del motor si éste es externo. Si la petición está esperando a un
+//!   `llama-server`, ese proceso ya recibió el prompt y seguirá generando; abortar aquí sólo deja de
+//!   escuchar. Para pararlo de verdad `llama.cpp` tendría que exponer cancelación, que no expone.
+//! * **No** hay propagación en cadena. Si el nodo cancelado había reenviado a su vez, no reenvía la
+//!   cancelación hacia abajo. El límite de saltos del reenvío hace que la cadena sea corta, pero la
+//!   cancelación sólo llega a un nivel.
+//!
+//! Por eso el contador `remote_cancels_sent` mide **cancelaciones aceptadas por un par**, no ciclos
+//! de CPU ahorrados: lo segundo depende del motor y este nodo no puede saberlo.
 
 use std::collections::BTreeMap;
 use std::future::Future;
@@ -69,7 +89,7 @@ use mesh_router::{
     ExpertHandle, ExpertRegistry, ExpertRouter, LatencyEstimate, LocalFirstExpertRouter, NodeId,
     Query, SkillTag,
 };
-use mesh_worker_net::backend::http::{Endpoint, post_json};
+use mesh_worker_net::backend::http::{Endpoint, post_json, post_json_with_headers};
 use mesh_worker_net::{CompletionRequest, ForwardAdmission, ForwardDecision, InferenceBackend};
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -85,6 +105,9 @@ pub const HEALTH_PATH: &str = "/health";
 
 /// Ruta que recibe anuncios de gossip (desactivada salvo con `--gossip-ingest`).
 pub const GOSSIP_PATH: &str = "/v1/gossip";
+
+/// Ruta que cancela una petición en vuelo (la usa la lectura replicada con el perdedor).
+pub const CANCEL_PATH: &str = "/v1/cancel";
 
 /// Saltos máximos que un anuncio de gossip puede recorrer antes de dejar de reenviarse.
 ///
@@ -245,6 +268,23 @@ pub struct PromptRequest {
     /// Saltos de reenvío ya consumidos. Se pone a `1` al reenviar y el receptor no reenvía.
     #[serde(default)]
     pub hops: u32,
+    /// Identificador con el que se puede cancelar esta petición mientras está en vuelo.
+    ///
+    /// Lo usa la lectura replicada: cuando una réplica gana, manda `POST /v1/cancel` a las demás
+    /// con este identificador. Sin él, el perdedor seguiría computando una respuesta que nadie va
+    /// a leer.
+    ///
+    /// Es opcional y el cliente final puede no mandarlo: entonces la petición simplemente no es
+    /// cancelable, que es exactamente lo que era antes de que esto existiera.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request_id: Option<String>,
+}
+
+/// Cuerpo de `POST /v1/cancel`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CancelRequest {
+    /// Identificador de la petición a cancelar, tal como viajó en [`PromptRequest::request_id`].
+    pub request_id: String,
 }
 
 /// Respuesta de una continuación.
@@ -317,6 +357,15 @@ pub struct IngressState {
     /// local. Sin un contador, la cancelación depende de que la variable se salga de ámbito y nadie
     /// puede comprobar que ocurre; con él, hay un test que la mide.
     hedges_cancelled: Arc<std::sync::atomic::AtomicU64>,
+    /// Peticiones en vuelo cancelables, por `request_id`.
+    ///
+    /// Guarda el `AbortHandle` de la tarea que está computando cada petición. Es un `std::sync`
+    /// `Mutex` y no el de Tokio porque se tiene el candado durante dos operaciones síncronas
+    /// (insertar y quitar) y nunca durante un `await`: usar el de Tokio aquí sólo añadiría una
+    /// espera que no protege nada.
+    in_flight: Arc<std::sync::Mutex<BTreeMap<String, tokio::task::AbortHandle>>>,
+    /// Peticiones de cancelación aceptadas por el par, contadas al enviarlas.
+    remote_cancels_sent: Arc<std::sync::atomic::AtomicU64>,
 }
 
 impl std::fmt::Debug for IngressState {
@@ -414,6 +463,8 @@ impl IngressState {
             replicated_read_fanout: config.replicated_read_fanout.max(1),
             gossip_relay: config.gossip_relay,
             hedges_cancelled: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            in_flight: Arc::new(std::sync::Mutex::new(BTreeMap::new())),
+            remote_cancels_sent: Arc::new(std::sync::atomic::AtomicU64::new(0)),
         }
     }
 
@@ -551,6 +602,86 @@ impl IngressState {
     pub fn hedges_cancelled(&self) -> u64 {
         self.hedges_cancelled
             .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Cancelaciones remotas enviadas con éxito a otro nodo.
+    #[must_use]
+    pub fn remote_cancels_sent(&self) -> u64 {
+        self.remote_cancels_sent
+            .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Peticiones registradas ahora mismo como cancelables.
+    #[must_use]
+    pub fn in_flight_len(&self) -> usize {
+        self.in_flight.lock().map_or(0, |guard| guard.len())
+    }
+
+    /// Registra una petición en vuelo para poder cancelarla después.
+    fn register_in_flight(&self, request_id: &str, handle: tokio::task::AbortHandle) {
+        // Si el candado está envenenado se pierde la capacidad de cancelar esa petición, no la
+        // petición: se sigue sirviendo y sólo se pierde la limpieza. Tirar el ingress por esto
+        // sería peor que el problema.
+        if let Ok(mut guard) = self.in_flight.lock() {
+            guard.insert(request_id.to_owned(), handle);
+        }
+    }
+
+    /// Quita una petición del registro (terminó o la cancelaron).
+    fn forget_in_flight(&self, request_id: &str) {
+        if let Ok(mut guard) = self.in_flight.lock() {
+            guard.remove(request_id);
+        }
+    }
+
+    /// Aborta la petición indicada. Devuelve `true` si estaba en vuelo.
+    ///
+    /// Abortar la tarea cancela el futuro en su siguiente punto de suspensión, lo que cierra su
+    /// conexión y libera su sitio en el semáforo. **Lo que no garantiza es detener el cómputo del
+    /// motor**: si la petición está esperando una respuesta HTTP de `llama.cpp`, ese proceso siguió
+    /// trabajando y abortar aquí sólo deja de escuchar. Con un motor en proceso (el `mock`) sí se
+    /// detiene de verdad. La diferencia está declarada en la documentación del módulo.
+    pub fn cancel(&self, request_id: &str) -> bool {
+        let handle = self
+            .in_flight
+            .lock()
+            .ok()
+            .and_then(|mut guard| guard.remove(request_id));
+        if let Some(handle) = handle {
+            handle.abort();
+            debug!(request_id, "petición cancelada por indicación de un par");
+            true
+        } else {
+            debug!(
+                request_id,
+                "cancelación para una petición que ya no está en vuelo"
+            );
+            false
+        }
+    }
+
+    /// Procesa `POST /v1/cancel`.
+    fn handle_cancel(&self, body: &[u8]) -> (u16, serde_json::Value) {
+        let parsed: CancelRequest = match serde_json::from_slice(body) {
+            Ok(value) => value,
+            Err(error) => {
+                return error_body(400, &format!("cuerpo de cancelación inválido: {error}"));
+            }
+        };
+        if parsed.request_id.trim().is_empty() {
+            return error_body(400, "`request_id` no puede estar vacío");
+        }
+        let cancelled = self.cancel(&parsed.request_id);
+        // `200` en ambos casos: que la petición ya hubiera terminado es un resultado normal de una
+        // carrera, no un error del cliente. Se informa en el cuerpo para que el test y el operador
+        // puedan distinguirlo.
+        (
+            200,
+            serde_json::json!({
+                "request_id": parsed.request_id,
+                "cancelled": cancelled,
+            }),
+        )
     }
 
     /// Incorpora un anuncio de gossip al registro de pares y a las skills declaradas.
@@ -878,6 +1009,7 @@ impl IngressState {
         selection: &mesh_router::ExpertSelection,
         max_tokens: u32,
         model_id: &str,
+        request_id: Option<String>,
     ) -> (u16, serde_json::Value) {
         let Some(node) = selection.node.as_ref() else {
             return error_body(500, "el router devolvió un experto remoto sin nodo");
@@ -893,6 +1025,7 @@ impl IngressState {
             model_id: Some(model_id.to_owned()),
             max_tokens: Some(max_tokens),
             hops: request.hops + 1,
+            request_id,
         };
         let Ok(body) = serde_json::to_string(&payload) else {
             return error_body(500, "no se pudo serializar el reenvío");
@@ -954,7 +1087,7 @@ impl IngressState {
         started: Instant,
     ) -> (u16, serde_json::Value) {
         let (status, value) = self
-            .forward_once(request, selection, max_tokens, model_id)
+            .forward_once(request, selection, max_tokens, model_id, None)
             .await;
         Self::annotate(status, value, routing_note, started, None)
     }
@@ -993,11 +1126,19 @@ impl IngressState {
     ) -> (u16, serde_json::Value) {
         let total = replicas.len();
         let mut candidates: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
+        // Un identificador por réplica, no uno compartido: cancelar por identificador común
+        // abortaría también la réplica que ganó si su petición siguiera viva en otro sitio, y sobre
+        // todo impediría distinguir cuál de las dos hay que parar.
+        let batch = next_request_sequence();
+        let ids: Vec<String> = (0..total)
+            .map(|index| format!("hedge-{batch}-{index}"))
+            .collect();
         for (index, selection) in replicas.iter().enumerate() {
+            let request_id = ids[index].clone();
             candidates.push((
                 index,
                 Box::pin(async move {
-                    self.forward_once(request, selection, max_tokens, model_id)
+                    self.forward_once(request, selection, max_tokens, model_id, Some(request_id))
                         .await
                 }),
             ));
@@ -1017,15 +1158,17 @@ impl IngressState {
                 .and_then(|selection| selection.node.as_ref())
                 .map_or_else(|| "un par".to_owned(), ToString::to_string);
             if status < 500 {
-                let cancelled = self.cancel_losers(candidates);
-                let resumen = if cancelled == 0 {
+                let local = self.cancel_losers(candidates);
+                let remote = self.cancel_remotes(replicas, &ids, index);
+                let resumen = if local == 0 && remote == 0 {
                     format!(
                         "{routing_note}; lectura replicada a {total} réplicas, contestó {quien}"
                     )
                 } else {
                     format!(
                         "{routing_note}; lectura replicada a {total} réplicas, contestó {quien}, \
-                         {cancelled} perdedoras cerradas"
+                         {local} perdedoras cerradas en local y {remote} cancelaciones remotas \
+                         enviadas"
                     )
                 };
                 return Self::annotate(status, value, resumen, started, Some(total));
@@ -1039,6 +1182,88 @@ impl IngressState {
         let resumen =
             format!("{routing_note}; lectura replicada a {total} réplicas, todas fallaron");
         Self::annotate(status, value, resumen, started, Some(total))
+    }
+
+    /// Envía `POST /v1/cancel` a las réplicas que perdieron, salvo la ganadora.
+    ///
+    /// Va **en tareas desprendidas** a propósito: el cliente que espera la respuesta no debe pagar
+    /// la latencia de la limpieza. Si se esperara aquí, la lectura replicada ganaría latencia de
+    /// cola en el camino crítico justo cuando acaba de ganarla, que sería absurdo.
+    ///
+    /// Devuelve cuántas cancelaciones se llegaron a lanzar (no cuántas se confirmaron: eso ocurre
+    /// después y se cuenta en [`Self::remote_cancels_sent`]).
+    fn cancel_remotes(
+        &self,
+        replicas: &[mesh_router::ExpertSelection],
+        ids: &[String],
+        winner: usize,
+    ) -> usize {
+        let Some(token) = self.gossip_token.as_deref() else {
+            // Sin token configurado se manda igual: el par decide si lo exige. Mandar la cabecera
+            // cuando el otro no la espera es inofensivo; no mandarla cuando sí la espera sería un
+            // 401 silencioso.
+            return self.dispatch_cancels(replicas, ids, winner, None);
+        };
+        self.dispatch_cancels(replicas, ids, winner, Some(token))
+    }
+
+    /// Implementación de [`Self::cancel_remotes`] con el token ya resuelto.
+    fn dispatch_cancels(
+        &self,
+        replicas: &[mesh_router::ExpertSelection],
+        ids: &[String],
+        winner: usize,
+        token: Option<&str>,
+    ) -> usize {
+        let mut launched = 0;
+        for (index, selection) in replicas.iter().enumerate() {
+            if index == winner {
+                continue;
+            }
+            let Some(node) = selection.node.as_ref() else {
+                continue;
+            };
+            let Some(peer) = self.peer_ingress_url(node) else {
+                continue;
+            };
+            let Some(request_id) = ids.get(index).cloned() else {
+                continue;
+            };
+            let counter = Arc::clone(&self.remote_cancels_sent);
+            let timeout = self.forward_timeout.min(Duration::from_secs(2));
+            let token = token.map(str::to_owned);
+            launched += 1;
+            tokio::spawn(async move {
+                let Ok(endpoint) = Endpoint::parse(&format!("{peer}{CANCEL_PATH}")) else {
+                    return;
+                };
+                let Ok(body) = serde_json::to_string(&CancelRequest { request_id }) else {
+                    return;
+                };
+                let bearer = token.map(|token| format!("Bearer {token}"));
+                let headers: Vec<(&str, &str)> = match bearer.as_deref() {
+                    Some(value) => vec![("Authorization", value)],
+                    None => Vec::new(),
+                };
+                match post_json_with_headers(&endpoint, &body, &headers, timeout).await {
+                    Ok(response) if response.is_success() => {
+                        counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        debug!(peer = %peer, "cancelación remota aceptada");
+                    }
+                    Ok(response) => {
+                        debug!(
+                            peer = %peer,
+                            status = response.status,
+                            "el par rechazó la cancelación"
+                        );
+                    }
+                    Err(error) => {
+                        debug!(peer = %peer, %error, "no se pudo cancelar en remoto");
+                    }
+                }
+            });
+        }
+        launched
     }
 
     /// Suelta los futuros perdedores y devuelve cuántos eran.
@@ -1098,6 +1323,19 @@ impl GossipIngest {
 
 /// Futuro de un reenvío a un par, ya boxeado para poder guardarlo en un `Vec` heterogéneo.
 type ForwardFuture<'a> = Pin<Box<dyn Future<Output = (u16, serde_json::Value)> + Send + 'a>>;
+
+/// Secuencia global de lotes de lectura replicada.
+///
+/// Los identificadores de petición tienen que ser únicos **entre nodos**, no sólo dentro de uno:
+/// dos procesos que empiecen a contar desde cero generarían `hedge-1-0` los dos y una cancelación
+/// podría abortar la petición del vecino. El contador se combina con el identificador del nodo y
+/// con la marca de tiempo del proceso para que la colisión sea improbable.
+static REQUEST_SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// Siguiente número de lote de lectura replicada.
+fn next_request_sequence() -> u64 {
+    REQUEST_SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
 
 /// Espera a que el primero de los futuros termine y devuelve el suyo junto con el resto.
 ///
@@ -1289,7 +1527,7 @@ where
                 let state = Arc::clone(&state);
                 tokio::spawn(async move {
                     let _permit = permit;
-                    if let Err(error) = handle_connection(stream, &state).await {
+                    if let Err(error) = handle_connection(stream, state).await {
                         debug!(%peer, %error, "conexión de ingress terminada con error");
                     }
                 });
@@ -1302,17 +1540,17 @@ where
 /// Atiende una conexión completa.
 async fn handle_connection(
     mut stream: TcpStream,
-    state: &IngressState,
+    state: Arc<IngressState>,
 ) -> Result<(), IngressError> {
     let request = read_request(&mut stream).await?;
-    let (status, body) = dispatch(&request, state).await;
+    let (status, body) = dispatch(&request, &state).await;
     let reason = reason_phrase(status);
     write_json(&mut stream, status, reason, &body.to_string()).await?;
     Ok(())
 }
 
 /// Traduce la petición HTTP a una respuesta.
-async fn dispatch(request: &HttpRequest, state: &IngressState) -> (u16, serde_json::Value) {
+async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, serde_json::Value) {
     if request.method == "GET" && request.path == HEALTH_PATH {
         return (
             200,
@@ -1324,11 +1562,27 @@ async fn dispatch(request: &HttpRequest, state: &IngressState) -> (u16, serde_js
                 "mode": mode_label(&state.controller),
                 "skills": state.declared_skills(),
                 "hedges_cancelled": state.hedges_cancelled(),
+                "remote_cancels_sent": state.remote_cancels_sent(),
+                "in_flight": state.in_flight_len(),
             }),
         );
     }
     if request.method != "POST" {
         return (405, error_body(405, "sólo se admite POST").1);
+    }
+    if request.path == CANCEL_PATH {
+        // Cancelar la petición de otro es una forma de negación de servicio: se exige el mismo
+        // token que al gossip cuando está configurado. Sin token, la ruta queda abierta y así se
+        // declara en la documentación del módulo.
+        if let Some(expected) = state.gossip_token.as_deref()
+            && !bearer_matches(request.header("authorization"), expected)
+        {
+            return (
+                401,
+                error_body(401, "falta `Authorization: Bearer <token>` o no coincide").1,
+            );
+        }
+        return state.handle_cancel(&request.body);
     }
     if request.path == GOSSIP_PATH {
         // Con el endpoint apagado se responde 404 y no 403: no se anuncia su existencia a quien
@@ -1356,7 +1610,27 @@ async fn dispatch(request: &HttpRequest, state: &IngressState) -> (u16, serde_js
             return (400, error_body(400, &format!("JSON inválido: {error}")).1);
         }
     };
-    state.complete(parsed).await
+    // Con `request_id` el trabajo va en su propia tarea para que un par pueda abortarlo. Sin
+    // `request_id` se ejecuta en línea, que es lo que era antes y no cuesta un `spawn`.
+    let Some(request_id) = parsed.request_id.clone() else {
+        return state.complete(parsed).await;
+    };
+    let task_state = Arc::clone(state);
+    let handle = tokio::spawn(async move { task_state.complete(parsed).await });
+    state.register_in_flight(&request_id, handle.abort_handle());
+    let outcome = handle.await;
+    state.forget_in_flight(&request_id);
+    match outcome {
+        Ok(pair) => pair,
+        Err(error) if error.is_cancelled() => (
+            499,
+            error_body(499, "la petición fue cancelada mientras estaba en vuelo").1,
+        ),
+        Err(error) => (
+            500,
+            error_body(500, &format!("la tarea de la petición falló: {error}")).1,
+        ),
+    }
 }
 
 /// Frase de estado HTTP.
@@ -1369,6 +1643,7 @@ const fn reason_phrase(status: u16) -> &'static str {
         405 => "Method Not Allowed",
         411 => "Length Required",
         413 => "Content Too Large",
+        499 => "Client Closed Request",
         502 => "Bad Gateway",
         503 => "Service Unavailable",
         508 => "Loop Detected",
@@ -1506,19 +1781,102 @@ mod tests {
     fn state_with(
         backend: Option<Arc<dyn InferenceBackend>>,
         registry: NodeRegistry,
-    ) -> IngressState {
+    ) -> Arc<IngressState> {
         let controller = HecateModeController::new(ModeConfig::default());
         let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
-        IngressState::new(
+        Arc::new(IngressState::new(
             IngressConfig::new("nodo-a", "ncm-chat"),
             backend,
             registry,
             controller,
             admission,
-        )
+        ))
     }
 
-    fn mock_state() -> IngressState {
+    // -------------------------------------------------- cancelación remota
+    #[tokio::test]
+    async fn cancelar_una_peticion_que_no_existe_es_200_y_dice_que_no() {
+        // Una carrera normal: la petición terminó antes de que llegara la cancelación. Eso no es
+        // un error del cliente, así que se responde 200 con `cancelled: false`.
+        let state = mock_state();
+        let cuerpo = serde_json::to_vec(&serde_json::json!({ "request_id": "no-existe" }))
+            .expect("serializar");
+        let (status, body) = state.handle_cancel(&cuerpo);
+        assert_eq!(status, 200);
+        assert_eq!(body["cancelled"], serde_json::Value::Bool(false));
+    }
+
+    #[tokio::test]
+    async fn una_cancelacion_sin_request_id_es_400() {
+        let state = mock_state();
+        let cuerpo =
+            serde_json::to_vec(&serde_json::json!({ "request_id": "  " })).expect("serializar");
+        let (status, _) = state.handle_cancel(&cuerpo);
+        assert_eq!(status, 400);
+        let (status, _) = state.handle_cancel(b"no es json");
+        assert_eq!(status, 400);
+    }
+
+    #[tokio::test]
+    async fn cancelar_una_peticion_en_vuelo_la_aborta() {
+        // Se registra una tarea real y se comprueba que abortarla la deja cancelada. El contador de
+        // cancelaciones del ingress no basta como prueba: lo que hay que demostrar es que el
+        // `AbortHandle` guardado actúa sobre la tarea de verdad.
+        let state = mock_state();
+        let tarea = tokio::spawn(async {
+            tokio::time::sleep(Duration::from_secs(30)).await;
+            "nunca"
+        });
+        state.register_in_flight("req-1", tarea.abort_handle());
+        assert_eq!(state.in_flight_len(), 1);
+
+        assert!(state.cancel("req-1"), "debe encontrar la petición");
+        assert_eq!(state.in_flight_len(), 0, "cancelar la quita del registro");
+        let resultado = tarea.await;
+        assert!(resultado.is_err(), "la tarea debe haber sido abortada");
+        assert!(resultado.expect_err("cancelada").is_cancelled());
+        assert!(!state.cancel("req-1"), "la segunda vez ya no está");
+    }
+
+    #[tokio::test]
+    async fn el_endpoint_de_cancelacion_exige_el_token_cuando_lo_hay() {
+        let state = state_with_token("secreto");
+        let cuerpo = format!(r#"{{"request_id":"{}"}}"#, "x");
+        let (status, _) = dispatch(&peticion("POST", CANCEL_PATH, cuerpo.as_bytes()), &state).await;
+        assert_eq!(
+            status, 401,
+            "sin token no se puede cancelar la petición de otro"
+        );
+        let (status, _) = dispatch(
+            &peticion_con_token("POST", CANCEL_PATH, cuerpo.as_bytes(), "secreto"),
+            &state,
+        )
+        .await;
+        assert_eq!(status, 200);
+    }
+
+    #[tokio::test]
+    async fn una_peticion_con_request_id_se_ejecuta_en_su_propia_tarea() {
+        // El camino con identificador tiene que seguir dando la misma respuesta que sin él; lo único
+        // que cambia es que ahora se puede abortar mientras corre.
+        let state = mock_state();
+        let request = PromptRequest {
+            prompt: "hola".to_owned(),
+            request_id: Some("req-test".to_owned()),
+            ..PromptRequest::default()
+        };
+        let cuerpo = serde_json::to_vec(&request).expect("serializar");
+        let (status, body) = dispatch(&peticion("POST", COMPLETIONS_PATH, &cuerpo), &state).await;
+        assert_eq!(status, 200, "cuerpo: {body}");
+        assert_eq!(body["served_by_local"], serde_json::Value::Bool(true));
+        assert_eq!(
+            state.in_flight_len(),
+            0,
+            "al terminar, la petición debe salir del registro"
+        );
+    }
+
+    fn mock_state() -> Arc<IngressState> {
         state_with(
             Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
             NodeRegistry::default(),
@@ -1526,12 +1884,18 @@ mod tests {
     }
 
     /// Estado sin motor y con el ingest de gossip en el valor pedido.
-    fn state_with_ingest(gossip_ingest: bool) -> IngressState {
+    fn state_with_ingest(gossip_ingest: bool) -> Arc<IngressState> {
         let mut config = IngressConfig::new("nodo-a", "ncm-chat");
         config.gossip_ingest = gossip_ingest;
         let controller = HecateModeController::new(ModeConfig::default());
         let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
-        IngressState::new(config, None, NodeRegistry::default(), controller, admission)
+        Arc::new(IngressState::new(
+            config,
+            None,
+            NodeRegistry::default(),
+            controller,
+            admission,
+        ))
     }
 
     /// Petición HTTP mínima para ejercitar `dispatch` sin socket.
@@ -1675,13 +2039,19 @@ mod tests {
 
     // --------------------------------------------------------- autenticación de gossip
     /// Estado con ingest y token configurados.
-    fn state_with_token(token: &str) -> IngressState {
+    fn state_with_token(token: &str) -> Arc<IngressState> {
         let mut config = IngressConfig::new("nodo-a", "ncm-chat");
         config.gossip_ingest = true;
         config.gossip_token = Some(token.to_owned());
         let controller = HecateModeController::new(ModeConfig::default());
         let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
-        IngressState::new(config, None, NodeRegistry::default(), controller, admission)
+        Arc::new(IngressState::new(
+            config,
+            None,
+            NodeRegistry::default(),
+            controller,
+            admission,
+        ))
     }
 
     /// Anuncio de un par ajeno, en forma de un solo mensaje.

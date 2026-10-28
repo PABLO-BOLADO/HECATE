@@ -893,3 +893,158 @@ fn el_tope_de_saltos_se_respeta_y_el_anuncio_no_circula_para_siempre() {
         assert_eq!(health["alive"], serde_json::Value::Bool(true));
     }
 }
+
+// --------------------------------------------- cancelación remota (ida y vuelta)
+/// Par falso que registra las cancelaciones que recibe.
+struct ParCancelable {
+    puerto: u16,
+    cancelaciones: Arc<std::sync::Mutex<Vec<String>>>,
+}
+
+impl ParCancelable {
+    /// Arranca un par que tarda `retraso` en contestar y acepta `POST /v1/cancel`.
+    fn arrancar(nombre: &'static str, retraso: Duration) -> Self {
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("bind del par falso");
+        let puerto = listener.local_addr().expect("dirección local").port();
+        let cancelaciones = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let registro = Arc::clone(&cancelaciones);
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { continue };
+                let registro = Arc::clone(&registro);
+                std::thread::spawn(move || {
+                    let mut buffer = [0u8; 4096];
+                    let Ok(leidos) = stream.read(&mut buffer) else {
+                        return;
+                    };
+                    let peticion = String::from_utf8_lossy(&buffer[..leidos]).to_string();
+                    if peticion.contains("/v1/cancel") {
+                        if let Some(inicio) = peticion.find("{\"request_id\":") {
+                            let resto = &peticion[inicio..];
+                            if let Some(id) = resto
+                                .split("\":\"")
+                                .nth(1)
+                                .and_then(|t| t.split('"').next())
+                            {
+                                registro.lock().expect("candado").push(id.to_owned());
+                            }
+                        }
+                        let cuerpo = "{\"cancelled\":true}";
+                        let respuesta = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{cuerpo}",
+                            cuerpo.len()
+                        );
+                        let _ = stream.write_all(respuesta.as_bytes());
+                        return;
+                    }
+                    std::thread::sleep(retraso);
+                    let cuerpo = format!(
+                        r#"{{"text":"{nombre}","backend":"falso","model_id":"ncm-remoto","served_by":"{nombre}","served_by_local":true,"mode":"Standalone","expert":"x","estimated_latency_ms":0.0,"latency_ms":0.0,"tokens":1,"forwarded":false,"routing_note":"par falso"}}"#
+                    );
+                    let respuesta = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{cuerpo}",
+                        cuerpo.len()
+                    );
+                    let _ = stream.write_all(respuesta.as_bytes());
+                });
+            }
+        });
+        Self {
+            puerto,
+            cancelaciones,
+        }
+    }
+
+    /// Identificadores de cancelación recibidos hasta ahora.
+    fn recibidas(&self) -> Vec<String> {
+        self.cancelaciones.lock().expect("candado").clone()
+    }
+}
+
+#[test]
+fn el_perdedor_recibe_una_cancelacion_con_su_request_id() {
+    // La prueba de ida y vuelta completa: el ingress no se limita a cerrar el socket del perdedor,
+    // le **dice** qué petición cancelar y con qué identificador.
+    let rapido = ParCancelable::arrancar("rapido", Duration::from_millis(10));
+    let lento = ParCancelable::arrancar("lento", Duration::from_millis(900));
+    let nodo = arrancar_nodo_con(&["--gossip-ingest", "--replicated-read-fanout", "2"]);
+    esperar_ingress(nodo.ingress_port);
+
+    for (nombre, puerto) in [("nodo-rapido", rapido.puerto), ("nodo-lento", lento.puerto)] {
+        let anuncio = serde_json::json!({
+            "message_id": format!("{nombre}:1"),
+            "origin": nombre,
+            "hop": 0,
+            "payload": {
+                "node_id": nombre,
+                "host": "127.0.0.1",
+                "ingress_port": puerto,
+                "worker_port": 9100,
+                "models": ["ncm-remoto"],
+            },
+        });
+        let acuse = post_json(nodo.ingress_port, "/v1/gossip", &anuncio.to_string());
+        assert_eq!(acuse.status, 200, "cuerpo: {}", acuse.body);
+    }
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"ncm-remoto"}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("la respuesta debe ser JSON");
+    assert_eq!(parsed["text"], "rapido");
+    assert!(
+        parsed["routing_note"]
+            .as_str()
+            .is_some_and(|nota| nota.contains("cancelaciones remotas")),
+        "la nota debe declarar las cancelaciones enviadas: {}",
+        parsed["routing_note"]
+    );
+
+    // El envío va en una tarea desprendida para no meter latencia en el camino crítico, así que se
+    // espera a que llegue en lugar de asumir que ya está.
+    let limite = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < limite && lento.recibidas().is_empty() {
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    let recibidas = lento.recibidas();
+    assert_eq!(
+        recibidas.len(),
+        1,
+        "el par lento debía recibir una cancelación, recibió {recibidas:?}"
+    );
+    assert!(
+        recibidas[0].starts_with("hedge-"),
+        "el identificador debe ser el de la lectura replicada: {recibidas:?}"
+    );
+    assert!(
+        rapido.recibidas().is_empty(),
+        "al ganador no se le cancela: {:?}",
+        rapido.recibidas()
+    );
+
+    let health = health(nodo.ingress_port);
+    // El contador se incrementa cuando el par **responde** a la cancelación, que es después de
+    // registrarla. Se espera en lugar de leerlo de inmediato para no depender del orden exacto de dos
+    // eventos separados por la red.
+    let limite = Instant::now() + Duration::from_secs(5);
+    let mut enviadas = health["remote_cancels_sent"].as_u64().unwrap_or(0);
+    while Instant::now() < limite && enviadas < 1 {
+        std::thread::sleep(Duration::from_millis(25));
+        enviadas = health_nuevo(nodo.ingress_port)["remote_cancels_sent"]
+            .as_u64()
+            .unwrap_or(0);
+    }
+    assert!(
+        enviadas >= 1,
+        "el ingress debe contar la cancelación enviada, contó {enviadas}"
+    );
+}
+
+/// Relee `/health` (atajo para los bucles de espera).
+fn health_nuevo(port: u16) -> serde_json::Value {
+    health(port)
+}
