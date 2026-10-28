@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "crates/core/hecate-node",
     "crates/core/mesh-discovery",
+    "crates/core/mesh-net-emulator",
     "crates/core/mesh-orchestrator",
     "crates/core/mesh-proto",
     "crates/core/mesh-profiler",
@@ -27,6 +28,7 @@ mesh_scheduler = { path = "crates/core/mesh-scheduler" }
 mesh_profiler = { path = "crates/core/mesh-profiler" }
 mesh_router = { path = "crates/core/mesh-router" }
 mesh_discovery = { path = "crates/core/mesh-discovery" }
+mesh-net-emulator = { path = "crates/core/mesh-net-emulator" }
 mesh-worker-net = { path = "crates/core/mesh-worker-net" }
 mesh_orchestrator = { path = "crates/core/mesh-orchestrator" }
 

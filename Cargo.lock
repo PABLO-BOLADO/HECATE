@@ -766,11 +766,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesh-net-emulator"
+version = "1.8.0"
+dependencies = [
+ "tokio",
+]
+
+[[package]]
 name = "mesh-worker-net"
 version = "1.8.0"
 dependencies = [
  "async-trait",
  "bytes",
+ "mesh-net-emulator",
  "mesh_proto",
  "mesh_scheduler",
  "proptest",
