@@ -645,3 +645,156 @@ def test_generate_coarse_to_fine_condicionada_acepta_lotes() -> None:
     assert len(niveles) == 2
     for nivel in niveles:
         assert tuple(nivel.shape) == (3, 2, tokenizer.frame_dim)
+
+
+# ------------------------------------------ nested dropout y prefijos parciales
+def _cabeza_con_dropout(p: float, d_model: int = 8) -> NcmConditionedCodeHead:
+    return NcmConditionedCodeHead(
+        CodeHeadConfig(d_model=d_model, codebook_size=32, num_stages=3, nested_dropout=p)
+    )
+
+
+def test_la_configuracion_valida_la_probabilidad_de_dropout() -> None:
+    with pytest.raises(FragmentError, match="nested_dropout"):
+        CodeHeadConfig(nested_dropout=-0.1)
+    with pytest.raises(FragmentError, match="nested_dropout"):
+        CodeHeadConfig(nested_dropout=1.5)
+    # `1.0` sí se admite: es «descarta siempre», el límite con el que se comprueba el mecanismo.
+    assert CodeHeadConfig(nested_dropout=1.0).nested_dropout == 1.0
+    config = CodeHeadConfig(d_model=8, nested_dropout=0.25)
+    assert CodeHeadConfig.from_dict(config.to_dict()) == config
+    # Un checkpoint de la 1.4.0 no trae la clave: se carga con dropout desactivado.
+    viejo = {"d_model": 8, "codebook_size": 32, "num_stages": 3, "seed": 31337}
+    assert CodeHeadConfig.from_dict(viejo).nested_dropout == 0.0
+
+
+def test_sin_dropout_el_entrenamiento_es_determinista() -> None:
+    head = _cabeza_con_dropout(0.0)
+    head.train()
+    activations = deterministic_activations(5, 8)
+    codes = torch.zeros((5, 3), dtype=torch.int64)
+    codes[:, 1] = 4
+    codes[:, 2] = 9
+    primera = head.forward_teacher(activations, codes)
+    assert torch.equal(primera, head.forward_teacher(activations, codes))
+
+
+def test_en_modo_evaluacion_el_dropout_no_actua() -> None:
+    """`nested_dropout` es una técnica de entrenamiento: en inferencia no puede alterar nada."""
+    head = _cabeza_con_dropout(1.0)
+    head.eval()
+    activations = deterministic_activations(5, 8)
+    codes = torch.zeros((5, 3), dtype=torch.int64)
+    codes[:, 1] = 4
+    sin_dropout = _cabeza_con_dropout(0.0)
+    sin_dropout.load_state_dict(head.state_dict())
+    sin_dropout.eval()
+    con = head.forward_teacher(activations, codes)
+    sin = sin_dropout.forward_teacher(activations, codes)
+    assert torch.equal(con, sin)
+
+
+def test_con_dropout_total_el_condicionamiento_desaparece() -> None:
+    """Con `p = 1.0` en entrenamiento, cada nivel se calcula como si no hubiera prefijo.
+
+    Es la prueba de que el descarte ocurre de verdad y no de que existe un parámetro: los logits
+    tienen que coincidir con los del mismo cabezal alimentado con el vector nulo.
+    """
+    head = _cabeza_con_dropout(1.0)
+    head.train()
+    activations = deterministic_activations(5, 8)
+    codes = torch.zeros((5, 3), dtype=torch.int64)
+    codes[:, 1] = 4
+    codes[:, 2] = 9
+    logits = head.forward_teacher(activations, codes)
+
+    # Se tocan miembros privados a propósito: la propiedad que hay que fijar es "los logits son
+    # exactamente los del vector nulo", y eso exige pedirle al módulo el mismo cálculo por partes.
+    # Probar sólo que los logits cambian no distinguiría el descarte de cualquier otro ruido.
+    flat = head._check(activations)  # noqa: SLF001
+    nulo = head.null_conditioning.to(dtype=DTYPE).expand(5, 8)
+    esperado_nivel_1 = head._apply_head(flat, 1, nulo)  # noqa: SLF001
+    assert_tensors_close(logits[:, 1, :], esperado_nivel_1)
+
+    # Y desde luego no coincide con el condicionamiento real.
+    real = head._conditioning(codes[:, 0])  # noqa: SLF001
+    assert not torch.equal(logits[:, 1, :], head._apply_head(flat, 1, real))  # noqa: SLF001
+
+
+def test_el_dropout_depende_de_la_semilla_y_por_tanto_es_aleatorio_por_muestra() -> None:
+    head = _cabeza_con_dropout(0.5)
+    head.train()
+    activations = deterministic_activations(64, 8)
+    codes = torch.zeros((64, 3), dtype=torch.int64)
+    codes[:, 1] = 5
+    torch.manual_seed(7)
+    primera = head.forward_teacher(activations, codes)
+    torch.manual_seed(8)
+    segunda = head.forward_teacher(activations, codes)
+    assert not torch.equal(primera, segunda), "con p=0.5 y 64 muestras no puede salir siempre igual"
+    # La misma semilla reproduce el mismo sorteo: sin eso no habría forma de depurar el modelo.
+    torch.manual_seed(7)
+    tercera = head.forward_teacher(activations, codes)
+    assert torch.equal(primera, tercera)
+
+
+def test_el_vector_nulo_es_distinto_del_embedding_del_codigo_cero() -> None:
+    """El vector nulo no puede confundirse con el embedding del código 0.
+
+    Cero es el embedding legítimo del código 0; usarlo como «sin condicionamiento» haría
+    indistinguibles dos situaciones que significan cosas distintas, así que el vector nulo es un
+    parámetro aparte y aprendido.
+    """
+    head = _cabeza_con_dropout(0.5)
+    assert not torch.equal(head.null_conditioning, head.code_embedding.weight[0])
+
+
+def test_el_dropout_entrena_el_vector_nulo_y_el_embedding() -> None:
+    head = _cabeza_con_dropout(1.0)
+    head.train()
+    activations = deterministic_activations(6, 8)
+    codes = torch.zeros((6, 3), dtype=torch.int64)
+    codes[:, 1] = 3
+    codes[:, 2] = 11
+    head.forward_teacher(activations, codes).sum().backward()
+    assert head.null_conditioning.grad is not None
+    assert float(head.null_conditioning.grad.abs().sum()) > 0.0
+
+
+def test_con_nested_dropout_se_puede_generar_solo_con_el_nivel_cero() -> None:
+    """Lo que pide el paper: que truncar la cadena no sea una entrada que el modelo no vio.
+
+    Un modelo sin *nested dropout* sólo ha visto condicionamientos completos; con él, ha visto
+    también «sin condicionamiento» en cada nivel, así que generar con `levels=1` es una consulta
+    que ya conocía. Se comprueba que la generación parcial funciona, es finita y no depende del
+    número de niveles pedidos para producir el primero.
+    """
+    tokenizer = NcmTokenizer(TokenizerConfig())
+    config = CodeHeadConfig(
+        d_model=NcmLayerFragment().d_model,
+        codebook_size=tokenizer.config.codebook_size,
+        num_stages=tokenizer.config.num_stages,
+        nested_dropout=0.5,
+    )
+    head = NcmConditionedCodeHead(config)
+    head.train()
+    activaciones = deterministic_activations(6, NcmLayerFragment().d_model)
+    codigos = torch.zeros((6, config.num_stages), dtype=torch.int64)
+
+    # Una pasada de entrenamiento con dropout: ahora el vector nulo tiene gradiente y el modelo
+    # ha visto condicionamientos incompletos.
+    head.forward_teacher(activaciones, codigos).sum().backward()
+
+    head.eval()
+    solo_cero = head.generate_coarse_to_fine(activaciones, tokenizer, levels=1)
+    assert len(solo_cero) == 1
+    assert tuple(solo_cero[0].shape) == (6, tokenizer.frame_dim)
+    assert torch.isfinite(solo_cero[0]).all()
+
+    # El primer nivel no depende de cuántos se pidan: truncar no cambia el prefijo.
+    completo = head.generate_coarse_to_fine(activaciones, tokenizer)
+    assert torch.equal(solo_cero[0], completo[0])
+
+    # Y el código del nivel 0 es el mismo por los dos caminos.
+    pasos = head.predict_steps(activaciones)
+    assert torch.equal(head.predict(activaciones)[:, 0], pasos[0])

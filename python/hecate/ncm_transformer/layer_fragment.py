@@ -508,29 +508,36 @@ class CodeHeadConfig:
         codebook_size: Centroides por etapa del tokenizador.
         num_stages: Etapas del tokenizador (niveles a predecir).
         seed: Semilla de inicialización de la capa.
+        nested_dropout: Probabilidad de descartar, durante el entrenamiento, el código del nivel
+            anterior al calcular un nivel. ``0.0`` lo desactiva. Ver
+            :class:`NcmConditionedCodeHead` para qué aprende el modelo con esto.
     """
 
     d_model: int = 24
     codebook_size: int = 32
     num_stages: int = 3
     seed: int = 31337
+    nested_dropout: float = 0.0
 
     def __post_init__(self) -> None:
         if self.d_model <= 0 or self.codebook_size < 2 or self.num_stages <= 0:
             raise FragmentError("d_model, codebook_size y num_stages deben ser válidos")
+        if not 0.0 <= self.nested_dropout <= 1.0:
+            raise FragmentError(f"nested_dropout debe estar en [0, 1], vale {self.nested_dropout}")
 
     @property
     def num_classes(self) -> int:
         """Logits por trama: un bloque de ``codebook_size`` por etapa."""
         return self.codebook_size * self.num_stages
 
-    def to_dict(self) -> dict[str, int]:
+    def to_dict(self) -> dict[str, float | int]:
         """Serializa la configuración a un diccionario plano."""
         return {
             "d_model": self.d_model,
             "codebook_size": self.codebook_size,
             "num_stages": self.num_stages,
             "seed": self.seed,
+            "nested_dropout": self.nested_dropout,
         }
 
     @classmethod
@@ -545,6 +552,8 @@ class CodeHeadConfig:
             codebook_size=_coerce_int(payload, "codebook_size"),
             num_stages=_coerce_int(payload, "num_stages"),
             seed=_coerce_int(payload, "seed", 31337),
+            # Un checkpoint de la 1.4.0 no trae la clave; sin valor por defecto dejaría de cargar.
+            nested_dropout=_coerce_float(payload, "nested_dropout", 0.0),
         )
 
 
@@ -729,6 +738,28 @@ class NcmConditionedCodeHead(nn.Module):
     Esto es lo que la NCM del paper llama predicción condicionada, y es la pieza que faltaba para
     poder llamar coarse-to-fine a la generación.
 
+    # Lo que es paralelo y lo que es secuencial (para no confundir las dos cosas)
+
+    La secuencialidad de esta clase es **entre niveles**, no **dentro** de un nivel. Dentro de un
+    nivel ya era paralelo antes de esta clase y sigue siéndolo: :meth:`level_logits` recibe
+    ``[..., d_model]`` y devuelve ``[..., codebook_size]`` en **una sola** multiplicación de
+    matrices, así que los códigos de todos los tokens de un nivel salen de una pasada. Lo que la
+    cadena impone es que el nivel ``n + 1`` no empiece hasta conocer una representación del nivel
+    ``n``, que es lo que pide el paper al describir la predicción condicionada.
+
+    # Nested dropout
+
+    Cuando ``config.nested_dropout > 0`` y el módulo está en modo entrenamiento, en
+    :meth:`forward_teacher` el condicionamiento de un nivel se sustituye —con esa probabilidad y
+    **por muestra**— por un vector nulo aprendido. Es la pieza que el paper pide y que hasta
+    ``v1.4.0`` faltaba: sin ella el modelo nunca ve un prefijo incompleto y no aprende a generar
+    con menos niveles de los que tiene. Con ella, truncar la cadena en el nivel ``k`` deja de ser
+    una entrada que el modelo no ha visto nunca.
+
+    El vector nulo es un ``nn.Parameter`` propio y no ceros: cero es un embedding legítimo del
+    código ``0``, así que usarlo como «no hay condicionamiento» haría que las dos situaciones
+    fueran indistinguibles para el modelo.
+
     # Lo que esta clase NO hace todavía (deuda declarada, no disimulada)
 
     * **Los pesos de condicionamiento no están entrenados.** ``scripts/train_ncm_head.py`` ajusta
@@ -745,8 +776,6 @@ class NcmConditionedCodeHead(nn.Module):
     * **Libros con granularidad distinta por nivel.** Los tres niveles usan el mismo
       ``codebook_size``. En el paper cada nivel tiene su granularidad; el tokenizador de este
       repositorio ya la varía por etapa, pero la cabeza no la conoce.
-    * **Nested dropout.** No se aplica. Sin él, el modelo no aprende a funcionar con prefijos
-      parciales, así que reconstruir con menos niveles que ``num_stages`` no está garantizado.
 
     Args:
         config: Hiperparámetros de la cabeza, compartidos con :class:`NcmCodeHead`.
@@ -765,6 +794,12 @@ class NcmConditionedCodeHead(nn.Module):
         # `STATUS.md` §4 y no en un gestor de incidencias externo, que es lo que exigen
         # TD002/TD003; de ahí el `noqa` explícito en esa línea.
         self.code_embedding = nn.Embedding(self.config.codebook_size, self.config.d_model)
+        # Vector de «sin condicionamiento», aprendido. No son ceros a propósito: cero es un
+        # embedding legítimo del código 0 y mezclar ambos haría indistinguibles dos situaciones
+        # que significan cosas distintas.
+        self.null_conditioning = nn.Parameter(
+            torch.zeros(self.config.d_model, dtype=DTYPE, device=device)
+        )
         self.level_heads = nn.ModuleList(
             nn.Linear(
                 self.config.d_model if level == 0 else 2 * self.config.d_model,
@@ -836,10 +871,68 @@ class NcmConditionedCodeHead(nn.Module):
             raise FragmentError(
                 f"previous debe tener forma {tuple(flat.shape[:-1])}, llegó {tuple(previous.shape)}"
             )
-        embedded = self.code_embedding(previous.to(device=self.device_name))
-        concatenated = torch.cat((flat, embedded.to(dtype=DTYPE)), dim=-1)
+        embedded = self._conditioning(previous.to(device=self.device_name))
+        return self._apply_head(flat, level, embedded)
+
+    def _apply_head(self, flat: Tensor, level: int, conditioning: Tensor | None) -> Tensor:
+        """Aplica el cabezal del nivel a una activación ya validada y un condicionamiento dado.
+
+        Existe para que el condicionamiento pueda venir del embedding de un código (inferencia) o
+        del mismo embedding sustituido por el vector nulo (*nested dropout*), sin duplicar la
+        comprobación de formas ni la concatenación.
+
+        Args:
+            flat: Activaciones ``[..., d_model]`` ya validadas y convertidas.
+            level: Nivel cuyo cabezal se aplica.
+            conditioning: Vector ``[..., d_model]`` que se concatena, o ``None`` para el nivel 0.
+
+        Returns:
+            Logits ``[..., codebook_size]``.
+        """
+        head = self.level_heads[level]
+        if conditioning is None:
+            sin_condicionar: Tensor = head(flat).to(dtype=DTYPE)
+            return sin_condicionar
+        concatenated = torch.cat((flat, conditioning.to(dtype=DTYPE)), dim=-1)
         condicionado: Tensor = head(concatenated).to(dtype=DTYPE)
         return condicionado
+
+    def _conditioning(self, codes: Tensor, drop: Tensor | None = None) -> Tensor:
+        """Embedding de los códigos, sustituido por el vector nulo donde ``drop`` lo pida.
+
+        Args:
+            codes: Códigos ``[...]`` en el rango del libro.
+            drop: Máscara booleana ``[...]``; ``True`` significa «descarta este condicionamiento».
+
+        Returns:
+            Tensor ``[..., d_model]`` con el embedding de cada código o el vector nulo.
+        """
+        embedded = self.code_embedding(codes.to(device=self.device_name))
+        if drop is None:
+            sin_descarte: Tensor = embedded.to(dtype=DTYPE)
+            return sin_descarte
+        nulo = self.null_conditioning.to(dtype=DTYPE).expand_as(embedded)
+        sustituido: Tensor = torch.where(drop.unsqueeze(-1), nulo, embedded).to(dtype=DTYPE)
+        return sustituido
+
+    def _nested_mask(self, shape: torch.Size) -> Tensor:
+        """Máscara de descarte por muestra para un nivel.
+
+        Se sortea por muestra y no por lote: con un lote entero compartiendo máscara, el modelo
+        nunca vería la combinación «esta muestra con prefijo, aquella sin él» en la misma pasada,
+        que es justo la variedad que hace útil al *nested dropout*.
+
+        Args:
+            shape: Forma de los códigos del nivel anterior (``[...]``).
+
+        Returns:
+            Booleano de la misma forma.
+        """
+        probabilidad = self.config.nested_dropout
+        if probabilidad <= 0.0 or not self.training:
+            return torch.zeros(shape, dtype=torch.bool, device=self.device_name)
+        azar = torch.rand(shape, device=self.device_name)
+        return azar < probabilidad
 
     def forward_teacher(self, activations: Tensor, teacher_codes: Tensor) -> Tensor:
         """Logits de todos los niveles usando los códigos **verdaderos** como condicionamiento.
@@ -847,6 +940,11 @@ class NcmConditionedCodeHead(nn.Module):
         Es el camino de entrenamiento: no hay ``argmax`` intermedio, así que el gradiente
         atraviesa el embedding y la cadena se ajusta con los códigos reales en lugar de con sus
         propias predicciones.
+
+        Con ``config.nested_dropout > 0`` y el módulo en modo entrenamiento, el condicionamiento
+        de cada nivel se sustituye por el vector nulo en una fracción de las muestras. Así el
+        nivel aprende a predecir también cuando el prefijo no está completo, que es lo que
+        permite truncar la cadena en inferencia sin que el modelo vea una entrada nueva.
 
         Args:
             activations: Activaciones ``[..., d_model]``.
@@ -872,14 +970,11 @@ class NcmConditionedCodeHead(nn.Module):
                     f"teacher_codes fuera del libro [0, {self.config.codebook_size}): "
                     f"mínimo {lowest}, máximo {highest}"
                 )
-        logits = [
-            self.level_logits(
-                flat,
-                level,
-                None if level == 0 else teacher_codes[..., level - 1].to(device=self.device_name),
-            )
-            for level in range(self.config.num_stages)
-        ]
+        logits: list[Tensor] = [self._apply_head(flat, 0, None)]
+        for level in range(1, self.config.num_stages):
+            condicion = teacher_codes[..., level - 1].to(device=self.device_name)
+            condicionado = self._conditioning(condicion, self._nested_mask(condicion.shape))
+            logits.append(self._apply_head(flat, level, condicionado))
         return torch.stack(logits, dim=-2)
 
     @torch.no_grad()
