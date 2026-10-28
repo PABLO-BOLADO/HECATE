@@ -250,7 +250,56 @@ impl Frame {
             .map_err(|source| io_error("flush de trama", source))
     }
 
+    /// Decodifica una trama de un buffer ya leído.
+    ///
+    /// Existe porque [`Frame::read_from`] exige un `AsyncRead`, y un motor de transporte genérico
+    /// (ver [`crate::TransportEngine`]) entrega **bytes**, no streams. Separar el análisis del
+    /// transporte permite que la misma trama viaje por TCP, por un canal en memoria o por lo que
+    /// venga, sin duplicar el formato.
+    ///
+    /// # Errors
+    /// Devuelve [`WorkerError::FrameTooLarge`] si las longitudes declaradas no cuadran con el
+    /// buffer o exceden los límites, y [`WorkerError::Header`] si la cabecera no es decodificable.
+    pub fn decode(bytes: &[u8]) -> Result<Self, WorkerError> {
+        if bytes.len() < 8 {
+            return Err(WorkerError::Header(format!(
+                "prefijo incompleto: {} bytes",
+                bytes.len()
+            )));
+        }
+        let total_len = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as usize;
+        let header_len = u32::from_be_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
+        if header_len > MAX_HEADER_BYTES {
+            return Err(WorkerError::FrameTooLarge {
+                actual: header_len,
+                max: MAX_HEADER_BYTES,
+            });
+        }
+        if total_len < header_len || total_len - header_len > MAX_PAYLOAD_BYTES {
+            return Err(WorkerError::FrameTooLarge {
+                actual: total_len,
+                max: MAX_PAYLOAD_BYTES + MAX_HEADER_BYTES,
+            });
+        }
+        if bytes.len() - 8 < total_len {
+            return Err(WorkerError::Header(format!(
+                "trama truncada: se esperaban {} bytes de cuerpo y llegaron {}",
+                total_len,
+                bytes.len() - 8
+            )));
+        }
+        let body = &bytes[8..8 + total_len];
+        let header: HopHeader = serde_json::from_slice(&body[..header_len])
+            .map_err(|err| WorkerError::Header(format!("no decodificable: {err}")))?;
+        let payload = Bytes::copy_from_slice(&body[header_len..]);
+        Ok(Self { header, payload })
+    }
+
     /// Lee una trama de un stream.
+    ///
+    /// Delega el análisis en [`Frame::decode`] para que el formato esté escrito **una sola vez**:
+    /// con dos copias, un cambio en el prefijo se aplicaría en una y no en la otra, y el desajuste
+    /// sólo se vería en producción.
     ///
     /// # Errors
     /// Devuelve [`WorkerError::Io`] si el par cierra la conexión y
@@ -266,6 +315,9 @@ impl Frame {
             .map_err(|source| io_error("lectura de prefijo", source))?;
         let total_len = u32::from_be_bytes([prefix[0], prefix[1], prefix[2], prefix[3]]) as usize;
         let header_len = u32::from_be_bytes([prefix[4], prefix[5], prefix[6], prefix[7]]) as usize;
+        // Estas dos comprobaciones van **antes** de leer el cuerpo y no se delegan en `decode`,
+        // aunque éste también las haga: si `total_len` es absurdo, leer primero para rechazar
+        // después significa reservar memoria según lo que diga un par hostil.
         if header_len > MAX_HEADER_BYTES {
             return Err(WorkerError::FrameTooLarge {
                 actual: header_len,
@@ -283,10 +335,10 @@ impl Frame {
             .read_exact(&mut body)
             .await
             .map_err(|source| io_error("lectura de cuerpo", source))?;
-        let header: HopHeader = serde_json::from_slice(&body[..header_len])
-            .map_err(|err| WorkerError::Header(format!("no decodificable: {err}")))?;
-        let payload = Bytes::from(body.split_off(header_len));
-        Ok(Self { header, payload })
+        let mut completa = Vec::with_capacity(8 + total_len);
+        completa.extend_from_slice(&prefix);
+        completa.extend_from_slice(&body);
+        Self::decode(&completa)
     }
 }
 

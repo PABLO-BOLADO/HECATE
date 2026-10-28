@@ -191,6 +191,15 @@ pub trait TransportEngine: Send + Sync {
     /// Instantánea de los contadores.
     fn stats(&self) -> TransportStats;
 
+    /// Dirección del par, si el transporte tiene una.
+    ///
+    /// Un motor sobre TCP la tiene; uno sobre un canal en memoria o sobre radio no. Se devuelve
+    /// opcional en lugar de inventar una dirección: quien la use para diagnóstico debe poder
+    /// distinguir «no lo sé» de «es 0.0.0.0».
+    fn peer(&self) -> Option<SocketAddr> {
+        None
+    }
+
     /// Envía un payload como una trama.
     ///
     /// # Errors
@@ -206,6 +215,183 @@ pub trait TransportEngine: Send + Sync {
     /// Devuelve [`TransportError::Closed`] si el par cierra, y
     /// [`TransportError::Protocol`] si la cabecera de longitud es inválida.
     async fn recv(&self) -> Result<Vec<u8>, TransportError>;
+}
+
+/// Fábrica de motores: lo que el worker necesita para no hablar TCP directamente.
+///
+/// # Por qué una fábrica y no un motor
+///
+/// El worker acepta **muchas** conexiones, y cada una necesita su propio motor. Un
+/// `Box<dyn TransportEngine>` suelto no puede atender la segunda conexión: está atado a un socket
+/// concreto. Por eso lo que se inyecta es una fábrica, y el motor se crea por conexión aceptada.
+///
+/// # Cómo viaja una trama dentro de un motor
+///
+/// [`crate::Frame`] y [`TransportEngine`] tienen **formatos de cable distintos**: una trama es
+/// `[u32 total][u32 cabecera][cabecera][payload]` y el motor antepone su propio `u32` de longitud.
+/// Por eso el worker envía `frame.encode()` como *payload* del motor. Cuesta 4 bytes por trama y
+/// una copia de más, y ese es el precio real de tener la abstracción: se paga y se declara. Lo que
+/// se gana es que un motor distinto (QUIC, RDMA) sustituya al TCP sin tocar el worker ni el
+/// formato de las tramas.
+#[async_trait::async_trait]
+pub trait TransportFactory: Send + Sync + std::fmt::Debug {
+    /// Backend que produce esta fábrica.
+    fn backend(&self) -> TransportBackend;
+
+    /// Envuelve una conexión ya aceptada por el listener.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve [`TransportError::Io`] si el socket no se puede configurar.
+    async fn accept(&self, stream: TcpStream) -> Result<Box<dyn TransportEngine>, TransportError>;
+
+    /// Abre una conexión nueva contra `peer`.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve [`TransportError::Io`] si la conexión falla.
+    async fn connect(&self, peer: SocketAddr) -> Result<Box<dyn TransportEngine>, TransportError>;
+}
+
+/// Fábrica del motor TCP, que es el único implementado.
+///
+/// Es el valor por defecto del worker: sin inyectar nada, el comportamiento es exactamente el de
+/// antes de que existiera la abstracción.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct TcpTransportFactory;
+
+#[async_trait::async_trait]
+impl TransportFactory for TcpTransportFactory {
+    fn backend(&self) -> TransportBackend {
+        TransportBackend::Tcp
+    }
+
+    async fn accept(&self, stream: TcpStream) -> Result<Box<dyn TransportEngine>, TransportError> {
+        Ok(Box::new(FrameStreamEngine::from_stream(stream)?))
+    }
+
+    async fn connect(&self, peer: SocketAddr) -> Result<Box<dyn TransportEngine>, TransportError> {
+        Ok(Box::new(FrameStreamEngine::connect(peer).await?))
+    }
+}
+
+/// Motor TCP que transporta **tramas completas** sin añadir prefijo propio.
+///
+/// # Por qué no se reutiliza [`TcpEngine`]
+///
+/// Porque tienen formatos de cable **distintos**, y mezclarlos rompe el protocolo:
+///
+/// ```text
+/// TcpEngine       (plano de datos):  [u32 len][payload]
+/// Frame           (plano de control): [u32 total][u32 cabecera][cabecera][payload]
+/// ```
+///
+/// Un [`TcpEngine`] envolviendo una trama escribiría 4 bytes de longitud **delante** de un prefijo
+/// que ya lleva la suya, y el receptor interpretaría el `total` de la trama como si fuera la
+/// longitud del motor. El síntoma sería un `early eof` en el cliente y un fallo de análisis en el
+/// servidor, que es exactamente lo que apareció al cablear esto por primera vez.
+///
+/// Este motor no añade nada: `send` escribe los bytes tal cual y `recv` lee una trama completa
+/// usando el prefijo de 8 bytes que la propia trama declara. El cable no cambia, así que un cliente
+/// antiguo (`WorkerClient`, `probe`, los tests) sigue hablando el mismo protocolo.
+pub struct FrameStreamEngine {
+    peer: SocketAddr,
+    reader: Mutex<OwnedReadHalf>,
+    writer: Mutex<OwnedWriteHalf>,
+    bytes_sent: AtomicU64,
+    bytes_received: AtomicU64,
+    frames_sent: AtomicU64,
+    frames_received: AtomicU64,
+}
+
+impl FrameStreamEngine {
+    /// Conecta al par indicado.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error de E/S de la conexión si el par no acepta.
+    pub async fn connect(address: impl tokio::net::ToSocketAddrs) -> Result<Self, TransportError> {
+        let stream = TcpStream::connect(address).await?;
+        Self::from_stream(stream)
+    }
+
+    fn from_stream(stream: TcpStream) -> Result<Self, TransportError> {
+        stream.set_nodelay(true)?;
+        let peer = stream.peer_addr()?;
+        let (reader, writer) = stream.into_split();
+        Ok(Self {
+            peer,
+            reader: Mutex::new(reader),
+            writer: Mutex::new(writer),
+            bytes_sent: AtomicU64::new(0),
+            bytes_received: AtomicU64::new(0),
+            frames_sent: AtomicU64::new(0),
+            frames_received: AtomicU64::new(0),
+        })
+    }
+}
+
+#[async_trait::async_trait]
+impl TransportEngine for FrameStreamEngine {
+    fn backend(&self) -> TransportBackend {
+        TransportBackend::Tcp
+    }
+
+    fn expected_rtt(&self) -> Duration {
+        Duration::from_micros(u64::from(TransportBackend::Tcp.reference_rtt_us()))
+    }
+
+    fn stats(&self) -> TransportStats {
+        TransportStats {
+            bytes_sent: self.bytes_sent.load(Ordering::Relaxed),
+            bytes_received: self.bytes_received.load(Ordering::Relaxed),
+            frames_sent: self.frames_sent.load(Ordering::Relaxed),
+            frames_received: self.frames_received.load(Ordering::Relaxed),
+        }
+    }
+
+    fn peer(&self) -> Option<SocketAddr> {
+        Some(self.peer)
+    }
+
+    async fn send(&self, payload: &[u8]) -> Result<(), TransportError> {
+        if payload.len() > MAX_PAYLOAD_BYTES {
+            return Err(TransportError::PayloadTooLarge {
+                size: payload.len(),
+                max: MAX_PAYLOAD_BYTES,
+            });
+        }
+        let mut writer = self.writer.lock().await;
+        writer.write_all(payload).await?;
+        writer.flush().await?;
+        drop(writer);
+        self.bytes_sent
+            .fetch_add(payload.len() as u64, Ordering::Relaxed);
+        self.frames_sent.fetch_add(1, Ordering::Relaxed);
+        Ok(())
+    }
+
+    async fn recv(&self) -> Result<Vec<u8>, TransportError> {
+        let mut reader = self.reader.lock().await;
+        let mut prefix = [0_u8; 8];
+        read_exact_or_closed(&mut *reader, &mut prefix).await?;
+        let total = u32::from_be_bytes([prefix[0], prefix[1], prefix[2], prefix[3]]) as usize;
+        if total > MAX_PAYLOAD_BYTES {
+            return Err(TransportError::Protocol(format!(
+                "la trama declara {total} bytes, más del máximo de {MAX_PAYLOAD_BYTES}"
+            )));
+        }
+        let mut body = vec![0_u8; total];
+        read_exact_or_closed(&mut *reader, &mut body).await?;
+        drop(reader);
+        self.bytes_received
+            .fetch_add((8 + total) as u64, Ordering::Relaxed);
+        self.frames_received.fetch_add(1, Ordering::Relaxed);
+        let mut whole = Vec::with_capacity(8 + total);
+        whole.extend_from_slice(&prefix);
+        whole.extend_from_slice(&body);
+        Ok(whole)
+    }
 }
 
 /// Motor TCP con framing de longitud y `TCP_NODELAY`.

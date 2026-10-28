@@ -47,6 +47,9 @@ async fn nodo_con_admision(
         max_concurrent: 4,
         token: None,
         admission: Some(admission),
+        // Se deja el valor por defecto a propósito: este test comprueba que un worker **sin**
+        // transporte inyectado sigue sirviendo, que es la garantía de compatibilidad.
+        transport: None,
     };
     let worker = Worker::bind(config).await.expect("bind del nodo");
     let address = worker.local_addr().expect("dirección efectiva");

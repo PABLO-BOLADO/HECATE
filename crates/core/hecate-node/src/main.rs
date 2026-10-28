@@ -470,6 +470,18 @@ async fn serve(args: &[String]) -> CliResult {
     let admission: Arc<dyn mesh_worker_net::ForwardAdmission> =
         Arc::new(ModeAdmission::new(mode_controller.clone()));
     let model = value(args, "--model").unwrap_or("ncm").to_owned();
+    // El transporte se resuelve **aquí**, en el camino de producción, y no se deja en el valor
+    // por defecto del worker. Hasta la versión 1.4.0 la abstracción `TransportEngine` existía
+    // pero ningún ejecutable la instanciaba: era código que sólo usaban los tests. Con esto el
+    // worker recibe su motor de la fábrica y el día que haya un segundo backend sólo hay que
+    // añadir una rama, sin tocar el bucle de conexiones.
+    let transport: Arc<dyn mesh_worker_net::TransportFactory> =
+        match value(args, "--transport").unwrap_or("tcp") {
+            "tcp" => Arc::new(mesh_worker_net::TcpTransportFactory),
+            otro => {
+                return Err(format!("--transport desconocido: {otro} (implementado: tcp)").into());
+            }
+        };
     let config = WorkerConfig {
         node_id: node_id.clone(),
         listen,
@@ -487,6 +499,7 @@ async fn serve(args: &[String]) -> CliResult {
             .ok()
             .or_else(|| value(args, "--token").map(ToOwned::to_owned)),
         admission: Some(admission),
+        transport: Some(transport),
     };
     let worker = Worker::bind(config).await?;
     let address = worker.local_addr()?;
