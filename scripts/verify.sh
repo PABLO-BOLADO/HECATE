@@ -412,8 +412,9 @@ fi
 [[ "$missing" -eq 0 ]] || die "documentación incompleta"
 pass "documentación completa"
 
-printf '\n%s%sTODO EN VERDE%s — plano de datos (Python) y plano de control (Rust) verificados\n' \
-  "$C_BOLD" "$C_GREEN" "$C_RESET"
+printf '\n%s%sTODO EN VERDE%s — %s\n' \
+  "$C_BOLD" "$C_GREEN" "$C_RESET" \
+  "$([[ "$SKIP_RUST" == "1" ]] && printf 'solo plano de datos (Python); el plano de control NO se ha verificado aquí' || printf 'plano de datos (Python) y plano de control (Rust) verificados')"
 printf 'la rama puede publicarse (hook pre-push satisfecho)\n\n'
 
 
