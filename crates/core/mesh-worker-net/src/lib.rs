@@ -62,9 +62,10 @@ pub use mock::MockDataPlane;
 pub use pool::PeerPool;
 pub use telomerase::Telomerase;
 pub use transport::{
-    OpenedTransport, RdmaProbe, TcpEngine, TcpTransportFactory, TransportBackend, TransportEngine,
-    TransportError, TransportFactory, TransportStats, open, open_strict, probe_rdma,
-    select_backend,
+    OpenedTransport, RdmaProbe, TcpEngine, TcpStreamChannel, TcpStreamConnector, TcpStreamListener,
+    TcpTransportFactory, TransportBackend, TransportConnector, TransportEngine, TransportError,
+    TransportFactory, TransportListener, TransportPair, TransportStats, TransportStream, open,
+    open_strict, probe_rdma, select_backend,
 };
 pub use worker::{
     EWMA_ALPHA, ForwardAdmission, ForwardDecision, TOKEN_REJECTION, Worker, WorkerConfig,

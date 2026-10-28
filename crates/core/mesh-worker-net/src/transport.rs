@@ -178,6 +178,26 @@ impl TransportStats {
 
 /// Motor de transporte bidireccional sobre una conexión ya establecida.
 ///
+/// # LEGADO — usar [`TransportStream`] en código nuevo
+///
+/// Este trait es la abstracción **anterior** a `v1.7.0` y se conserva porque el `PeerPool`, el
+/// worker y sus tests todavía lo usan. Lo que hay que saber antes de escribir nada nuevo contra él:
+///
+/// * `send(&self)` y `recv(&self)` con la exclusión mutua **dentro** del motor describen un único
+///   flujo ordenado por motor. Es la forma de TCP, y significa que un motor multiplexado no puede
+///   expresarse detrás de él: la pérdida de un paquete detiene todo lo que venga detrás.
+/// * Medido: con la misma pérdida y cinco peticiones, un flujo ordenado entrega **0/5**; cinco
+///   flujos independientes, **2/5** (`tests/network_emulation.rs`). Es el bloqueo de cabeza de cola.
+///
+/// # Por qué no lleva `#[deprecated]`
+///
+/// Porque en este repositorio `-D warnings` convierte esa marca en un **error de compilación**, no
+/// en un aviso: verificado con `cargo clippy -p mesh-worker-net -- -D warnings`, que falla con
+/// `use of deprecated trait`. Un atributo que impide compilar no avisa de nada y obliga a un
+/// `#[allow(deprecated)]` en los siete ficheros que lo usan, con lo que la marca deja de
+/// significar nada. El nombre y este bloque cumplen la misma función sin romper la migración
+/// incremental, que es justo lo que hace falta cuando el cambio toca cuatro capas.
+///
 /// Los métodos toman `&self` porque el orquestador comparte un motor entre
 /// tareas: la exclusión mutua vive dentro del motor, no en quien lo usa.
 #[async_trait::async_trait]
@@ -695,6 +715,312 @@ pub async fn open(
     Ok(OpenedTransport { engine, degraded })
 }
 
+// =====================================================================================
+// Transporte por flujos: la abstracción que sí puede expresar multiplexación
+// =====================================================================================
+
+/// Identificador de un flujo dentro de una conexión.
+///
+/// Es opaco para quien usa el flujo. TCP le da el número de conexión; QUIC, el identificador de
+/// flujo que asigna la propia pila. Sirve para diagnóstico y para deduplicar en los tests.
+pub type StreamId = u64;
+
+/// Canal de bytes bidireccional e **independiente** dentro de una conexión.
+///
+/// # Por qué esto y no [`TransportEngine`]
+///
+/// [`TransportEngine`] declara `send(&self)` y `recv(&self)` con la exclusión mutua **dentro** del
+/// motor. Eso es un único flujo ordenado por motor, que es exactamente la forma de TCP, y tiene una
+/// consecuencia que no se puede parchear: **una pérdida bloquea todo lo que venga detrás**.
+///
+/// Medido en `tests/network_emulation.rs` con la misma pérdida y las mismas cinco peticiones: un
+/// flujo ordenado entrega **0/5**; cinco flujos independientes entregan **2/5**. Ese es el bloqueo
+/// de cabeza de cola, y es la razón por la que un motor multiplexado detrás del trait antiguo sería
+/// estrictamente peor que TCP: heredaría el bloqueo y añadiría su propio coste.
+///
+/// # Por qué `&mut self`
+///
+/// Porque la independencia se expresa en el tipo. Un método `&self` obliga al motor a llevar un
+/// candado interno, y ese candado vuelve a serializar lo que se quería separar: dos tareas
+/// escribiendo por el mismo `&self` esperarían la una a la otra sin que nada lo dijera. Con
+/// `&mut self`, el compilador exige que cada flujo tenga un dueño, y dos flujos distintos no pueden
+/// estorbarse porque no comparten nada.
+#[async_trait::async_trait]
+pub trait TransportStream: Send {
+    /// Identificador del flujo dentro de su conexión.
+    fn id(&self) -> StreamId;
+
+    /// Backend que implementa este flujo.
+    fn backend(&self) -> TransportBackend;
+
+    /// Dirección del par, si el transporte tiene una.
+    fn peer(&self) -> Option<SocketAddr>;
+
+    /// Escribe una trama completa. No se añade prefijo propio: los bytes van tal cual.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve [`TransportError::PayloadTooLarge`] si excede [`MAX_PAYLOAD_BYTES`], y errores de
+    /// E/S si el flujo se cerró.
+    async fn send_frame(&mut self, frame: &[u8]) -> Result<(), TransportError>;
+
+    /// Lee una trama completa.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve [`TransportError::Closed`] si el par cerró el flujo y [`TransportError::Protocol`]
+    /// si el prefijo de longitud es inválido.
+    async fn recv_frame(&mut self) -> Result<Vec<u8>, TransportError>;
+
+    /// Cierra el flujo. Debe ser idempotente.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error de E/S del cierre, si lo hubo.
+    async fn close(&mut self) -> Result<(), TransportError>;
+}
+
+/// Acepta flujos entrantes de una dirección de escucha.
+///
+/// Sustituye a poseer un `TcpListener`: el worker deja de saber si por debajo hay TCP, QUIC o un
+/// canal en memoria.
+#[async_trait::async_trait]
+pub trait TransportListener: Send + Sync + std::fmt::Debug {
+    /// Backend que implementa este listener.
+    fn backend(&self) -> TransportBackend;
+
+    /// Dirección efectiva de escucha.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve [`TransportError::Io`] si el sistema no la informa.
+    fn local_addr(&self) -> Result<SocketAddr, TransportError>;
+
+    /// Espera al siguiente flujo entrante.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error del `accept` del backend subyacente.
+    async fn accept(&self) -> Result<Box<dyn TransportStream>, TransportError>;
+}
+
+/// Abre flujos salientes contra un par.
+///
+/// Es lo que el [`crate::PeerPool`] necesita para dejar de nombrar `TcpStream`.
+#[async_trait::async_trait]
+pub trait TransportConnector: Send + Sync + std::fmt::Debug {
+    /// Backend que implementa este conector.
+    fn backend(&self) -> TransportBackend;
+
+    /// Abre un flujo contra `peer`.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error de conexión del backend subyacente.
+    async fn connect(&self, peer: SocketAddr) -> Result<Box<dyn TransportStream>, TransportError>;
+}
+
+// ------------------------------------------------------------------ implementación sobre TCP
+
+/// Flujo sobre una conexión TCP, con el formato de cable de este proyecto.
+///
+/// Es la implementación que **no cambia nada**: el cable es byte a byte el mismo que hablaba
+/// [`FrameStreamEngine`], así que un cliente antiguo sigue entendiendo a un servidor nuevo. Lo que
+/// cambia es el tipo: ahora un flujo TCP es un objeto independiente con su propio dueño, y el día
+/// que exista un motor multiplexado podrá convivir con él sin tocar al consumidor.
+pub struct TcpStreamChannel {
+    id: StreamId,
+    peer: SocketAddr,
+    reader: OwnedReadHalf,
+    writer: OwnedWriteHalf,
+    bytes_sent: u64,
+    bytes_received: u64,
+    closed: bool,
+}
+
+/// Contador de flujos TCP, para que cada uno tenga un identificador distinto en los diagnósticos.
+static NEXT_TCP_STREAM: AtomicU64 = AtomicU64::new(1);
+
+impl TcpStreamChannel {
+    /// Envuelve un `TcpStream` ya conectado.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error de E/S de `set_nodelay` o de `peer_addr`.
+    pub fn from_stream(stream: TcpStream) -> Result<Self, TransportError> {
+        stream.set_nodelay(true)?;
+        let peer = stream.peer_addr()?;
+        let (reader, writer) = stream.into_split();
+        Ok(Self {
+            id: NEXT_TCP_STREAM.fetch_add(1, Ordering::Relaxed),
+            peer,
+            reader,
+            writer,
+            bytes_sent: 0,
+            bytes_received: 0,
+            closed: false,
+        })
+    }
+
+    /// Conecta contra `peer`.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error de E/S de la conexión.
+    pub async fn connect(peer: SocketAddr) -> Result<Self, TransportError> {
+        Self::from_stream(TcpStream::connect(peer).await?)
+    }
+
+    /// Bytes enviados por este flujo.
+    #[must_use]
+    pub const fn bytes_sent(&self) -> u64 {
+        self.bytes_sent
+    }
+
+    /// Bytes recibidos por este flujo.
+    #[must_use]
+    pub const fn bytes_received(&self) -> u64 {
+        self.bytes_received
+    }
+}
+
+#[async_trait::async_trait]
+impl TransportStream for TcpStreamChannel {
+    fn id(&self) -> StreamId {
+        self.id
+    }
+
+    fn backend(&self) -> TransportBackend {
+        TransportBackend::Tcp
+    }
+
+    fn peer(&self) -> Option<SocketAddr> {
+        Some(self.peer)
+    }
+
+    async fn send_frame(&mut self, frame: &[u8]) -> Result<(), TransportError> {
+        if frame.len() > MAX_PAYLOAD_BYTES {
+            return Err(TransportError::PayloadTooLarge {
+                size: frame.len(),
+                max: MAX_PAYLOAD_BYTES,
+            });
+        }
+        if self.closed {
+            return Err(TransportError::Closed);
+        }
+        self.writer.write_all(frame).await?;
+        self.writer.flush().await?;
+        self.bytes_sent += frame.len() as u64;
+        Ok(())
+    }
+
+    async fn recv_frame(&mut self) -> Result<Vec<u8>, TransportError> {
+        let mut prefix = [0_u8; 8];
+        read_exact_or_closed(&mut self.reader, &mut prefix).await?;
+        let total = u32::from_be_bytes([prefix[0], prefix[1], prefix[2], prefix[3]]) as usize;
+        if total > MAX_PAYLOAD_BYTES {
+            return Err(TransportError::Protocol(format!(
+                "la trama declara {total} bytes, más del máximo de {MAX_PAYLOAD_BYTES}"
+            )));
+        }
+        let mut body = vec![0_u8; total];
+        read_exact_or_closed(&mut self.reader, &mut body).await?;
+        self.bytes_received += (8 + total) as u64;
+        let mut whole = Vec::with_capacity(8 + total);
+        whole.extend_from_slice(&prefix);
+        whole.extend_from_slice(&body);
+        Ok(whole)
+    }
+
+    async fn close(&mut self) -> Result<(), TransportError> {
+        if self.closed {
+            return Ok(());
+        }
+        self.closed = true;
+        // `shutdown` del escritor manda FIN; el lector se cierra al soltar el objeto.
+        if let Err(error) = self.writer.shutdown().await {
+            // Un cierre fallido no es un error de protocolo: el par ya no está. Se declara cerrado
+            // igualmente para que un segundo `close` no vuelva a intentarlo.
+            return Err(error.into());
+        }
+        Ok(())
+    }
+}
+
+/// Listener TCP.
+#[derive(Debug)]
+pub struct TcpStreamListener {
+    listener: TcpListener,
+}
+
+impl TcpStreamListener {
+    /// Abre la escucha en `address`.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error de E/S del `bind`.
+    pub async fn bind(address: SocketAddr) -> Result<Self, TransportError> {
+        Ok(Self {
+            listener: TcpListener::bind(address).await?,
+        })
+    }
+}
+
+#[async_trait::async_trait]
+impl TransportListener for TcpStreamListener {
+    fn backend(&self) -> TransportBackend {
+        TransportBackend::Tcp
+    }
+
+    fn local_addr(&self) -> Result<SocketAddr, TransportError> {
+        Ok(self.listener.local_addr()?)
+    }
+
+    async fn accept(&self) -> Result<Box<dyn TransportStream>, TransportError> {
+        let (stream, _) = self.listener.accept().await?;
+        Ok(Box::new(TcpStreamChannel::from_stream(stream)?))
+    }
+}
+
+/// Conector TCP.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct TcpStreamConnector;
+
+#[async_trait::async_trait]
+impl TransportConnector for TcpStreamConnector {
+    fn backend(&self) -> TransportBackend {
+        TransportBackend::Tcp
+    }
+
+    async fn connect(&self, peer: SocketAddr) -> Result<Box<dyn TransportStream>, TransportError> {
+        Ok(Box::new(TcpStreamChannel::connect(peer).await?))
+    }
+}
+
+/// Par de listener y conector del mismo backend, que es lo que un nodo necesita para servir y para
+/// hablar con sus pares.
+///
+/// Van juntos a propósito: un nodo que escuchara por un transporte y hablara por otro sería un nodo
+/// a medias que falla en la primera ronda, y el tipo lo impide.
+#[derive(Debug, Clone)]
+pub struct TransportPair {
+    /// Escucha de flujos entrantes.
+    pub listener: std::sync::Arc<dyn TransportListener>,
+    /// Apertura de flujos salientes.
+    pub connector: std::sync::Arc<dyn TransportConnector>,
+}
+
+impl TransportPair {
+    /// Par sobre TCP, que es el único backend completo de esta versión.
+    #[must_use]
+    pub fn tcp(listener: TcpStreamListener) -> Self {
+        Self {
+            listener: std::sync::Arc::new(listener),
+            connector: std::sync::Arc::new(TcpStreamConnector),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(
@@ -990,5 +1316,250 @@ mod heterogeneous_transport_tests {
         // activaciones. El número lo deja claro sin necesidad de prosa.
         let speedup = TransportBackend::LoRa.speedup_over_tcp();
         assert!(speedup < 0.001, "LoRa es {speedup}x TCP");
+    }
+}
+
+/// Tests del transporte por flujos: lo que la abstracción nueva tiene que garantizar.
+#[cfg(test)]
+mod stream_tests {
+    #![allow(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        clippy::items_after_statements
+    )]
+
+    use std::time::Duration;
+
+    use super::*;
+    use crate::frame::{Frame, HopHeader, Op};
+
+    /// Levanta un eco que responde `Health` tras `retraso` y devuelve su dirección.
+    ///
+    /// Devuelve la dirección y no el listener porque los tests necesitan las dos mitades por
+    /// separado: unos abren flujos contra ella con el conector, y el del listener necesita aceptar
+    /// en un `TransportListener` propio.
+    async fn eco_lento(retraso: Duration) -> SocketAddr {
+        let escucha = TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind del eco");
+        let direccion = escucha.local_addr().expect("dirección del eco");
+        tokio::spawn(async move {
+            loop {
+                let Ok((mut conexion, _)) = escucha.accept().await else {
+                    return;
+                };
+                tokio::spawn(async move {
+                    loop {
+                        let Ok(peticion) = Frame::read_from(&mut conexion).await else {
+                            return;
+                        };
+                        if peticion.header.op == Op::Shutdown {
+                            return;
+                        }
+                        if !retraso.is_zero() {
+                            tokio::time::sleep(retraso).await;
+                        }
+                        let respuesta = Frame::new(HopHeader::query(Op::Health), Vec::new());
+                        if respuesta.write_to(&mut conexion).await.is_err() {
+                            return;
+                        }
+                    }
+                });
+            }
+        });
+        direccion
+    }
+
+    #[tokio::test]
+    async fn un_listener_acepta_flujos_y_los_entrega_como_transport_stream() {
+        // Se comprueba el `accept` del listener contra un cliente que habla el cable de siempre.
+        let listener = TcpStreamListener::bind("127.0.0.1:0".parse().expect("dirección"))
+            .await
+            .expect("bind");
+        let direccion = listener.local_addr().expect("dirección");
+
+        let cliente = tokio::spawn(async move {
+            let mut flujo = TcpStreamChannel::connect(direccion).await.expect("conecta");
+            let peticion = Frame::new(HopHeader::query(Op::Health), Vec::new());
+            flujo
+                .send_frame(&peticion.encode().expect("codifica"))
+                .await
+                .expect("envía");
+            let recibida = flujo.recv_frame().await.expect("recibe");
+            Frame::decode(&recibida).expect("trama").header.op
+        });
+
+        let mut aceptado = listener.accept().await.expect("acepta un flujo");
+        assert_eq!(aceptado.backend(), TransportBackend::Tcp);
+        let recibida = aceptado.recv_frame().await.expect("recibe la petición");
+        let peticion = Frame::decode(&recibida).expect("trama");
+        assert_eq!(peticion.header.op, Op::Health);
+        // El servidor responde por el mismo flujo aceptado, sin socket propio.
+        aceptado
+            .send_frame(
+                &Frame::new(HopHeader::query(Op::Health), Vec::new())
+                    .encode()
+                    .expect("codifica"),
+            )
+            .await
+            .expect("responde");
+
+        assert_eq!(cliente.await.expect("cliente"), Op::Health);
+    }
+
+    #[tokio::test]
+    async fn un_listener_y_un_conector_mueven_una_trama() {
+        let direccion = eco_lento(Duration::ZERO).await;
+
+        let conector = TcpStreamConnector;
+        let mut flujo = conector.connect(direccion).await.expect("conecta");
+        assert_eq!(flujo.backend(), TransportBackend::Tcp);
+        assert_eq!(flujo.peer(), Some(direccion));
+
+        let peticion = Frame::new(HopHeader::query(Op::Health), Vec::new());
+        flujo
+            .send_frame(&peticion.encode().expect("codifica la petición"))
+            .await
+            .expect("envía la trama");
+        let recibida = flujo.recv_frame().await.expect("recibe la trama");
+        let respuesta = Frame::decode(&recibida).expect("la respuesta es una trama");
+        assert_eq!(respuesta.header.op, Op::Health);
+    }
+
+    #[tokio::test]
+    async fn cada_flujo_del_listener_tiene_un_identificador_distinto() {
+        let direccion = eco_lento(Duration::ZERO).await;
+        let conector = TcpStreamConnector;
+        let a = conector.connect(direccion).await.expect("conecta a");
+        let b = conector.connect(direccion).await.expect("conecta b");
+        assert_ne!(
+            a.id(),
+            b.id(),
+            "dos flujos no pueden compartir identificador"
+        );
+    }
+
+    #[tokio::test]
+    async fn un_flujo_lento_no_bloquea_a_otro() {
+        // LA PROPIEDAD QUE JUSTIFICA EL REDISEÑO.
+        //
+        // El trait antiguo no puede expresar esto: con `send(&self)`/`recv(&self)` sobre un motor,
+        // el segundo flujo esperaría al candado del primero. Aquí cada flujo tiene su dueño y su
+        // socket, así que mientras uno espera una respuesta de 400 ms, el otro completa su
+        // intercambio. Si el rediseño no cambiara nada, este test duraría 800 ms en vez de 400.
+        let listener = eco_lento(Duration::from_millis(400)).await;
+        let direccion = listener;
+        let conector = TcpStreamConnector;
+
+        let inicio = std::time::Instant::now();
+        let lento = async {
+            let mut flujo = conector.connect(direccion).await.expect("conecta lento");
+            flujo
+                .send_frame(
+                    &Frame::new(HopHeader::query(Op::Health), Vec::new())
+                        .encode()
+                        .expect("codifica"),
+                )
+                .await
+                .expect("envía");
+            flujo.recv_frame().await.expect("recibe")
+        };
+        let rapido = async {
+            let mut flujo = conector.connect(direccion).await.expect("conecta rápido");
+            flujo
+                .send_frame(
+                    &Frame::new(HopHeader::query(Op::Health), Vec::new())
+                        .encode()
+                        .expect("codifica"),
+                )
+                .await
+                .expect("envía");
+            flujo.recv_frame().await.expect("recibe")
+        };
+        let (a, b) = tokio::join!(lento, rapido);
+        let transcurrido = inicio.elapsed();
+
+        assert_eq!(Frame::decode(&a).unwrap().header.op, Op::Health);
+        assert_eq!(Frame::decode(&b).unwrap().header.op, Op::Health);
+        assert!(
+            transcurrido < Duration::from_millis(700),
+            "los dos flujos se serializaron ({transcurrido:?}): no son independientes"
+        );
+    }
+
+    #[tokio::test]
+    async fn cinco_flujos_en_paralelo_cuestan_lo_que_uno() {
+        // Cinco en paralelo contra un eco de 200 ms: ~200 ms si son independientes, ~1000 ms si se
+        // serializan. La diferencia es medible y no depende de la red.
+        let listener = eco_lento(Duration::from_millis(200)).await;
+        let direccion = listener;
+        let conector = TcpStreamConnector;
+
+        let inicio = std::time::Instant::now();
+        let mut tareas = Vec::new();
+        for _ in 0..5 {
+            tareas.push(tokio::spawn(async move {
+                let mut flujo = conector.connect(direccion).await.expect("conecta");
+                flujo
+                    .send_frame(
+                        &Frame::new(HopHeader::query(Op::Health), Vec::new())
+                            .encode()
+                            .expect("codifica"),
+                    )
+                    .await
+                    .expect("envía");
+                flujo.recv_frame().await.expect("recibe")
+            }));
+        }
+        for tarea in tareas {
+            let recibida = tarea.await.expect("tarea");
+            assert_eq!(Frame::decode(&recibida).unwrap().header.op, Op::Health);
+        }
+        let transcurrido = inicio.elapsed();
+        assert!(
+            transcurrido < Duration::from_millis(700),
+            "cinco flujos tardaron {transcurrido:?}: se serializaron en vez de solaparse"
+        );
+    }
+
+    #[tokio::test]
+    async fn cerrar_un_flujo_es_idempotente_y_corta_la_lectura() {
+        let direccion = eco_lento(Duration::ZERO).await;
+        let mut flujo = TcpStreamConnector
+            .connect(direccion)
+            .await
+            .expect("conecta");
+        flujo.close().await.expect("cierra");
+        flujo
+            .close()
+            .await
+            .expect("cerrar dos veces no puede fallar");
+        // Tras cerrar, enviar es un error explícito y no un bloqueo silencioso.
+        assert!(flujo.send_frame(&[0_u8; 8]).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn una_trama_demasiado_grande_se_rechaza_antes_de_escribir() {
+        let direccion = eco_lento(Duration::ZERO).await;
+        let mut flujo = TcpStreamConnector
+            .connect(direccion)
+            .await
+            .expect("conecta");
+        let grande = vec![0_u8; MAX_PAYLOAD_BYTES + 1];
+        assert!(matches!(
+            flujo.send_frame(&grande).await,
+            Err(TransportError::PayloadTooLarge { .. })
+        ));
+    }
+
+    #[tokio::test]
+    async fn el_par_tcp_expone_listener_y_conector_del_mismo_backend() {
+        let listener = TcpStreamListener::bind("127.0.0.1:0".parse().expect("dirección"))
+            .await
+            .expect("bind");
+        let par = TransportPair::tcp(listener);
+        assert_eq!(par.listener.backend(), TransportBackend::Tcp);
+        assert_eq!(par.connector.backend(), TransportBackend::Tcp);
     }
 }

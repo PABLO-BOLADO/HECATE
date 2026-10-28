@@ -1,6 +1,7 @@
 # ADR 0013 · QUIC: qué se midió con la emulación y por qué sigue sin entrar
 
-- **Estado:** aceptado
+- **Estado:** aceptado, **parcialmente sustituido por el [ADR 0014](0014-multi-stream-transport.md)**
+  (la condición 1 ya está cumplida; la 2 sigue vigente)
 - **Fecha:** 2026-10-28
 - **Fase:** 9 del roadmap (`v1.6.0`)
 - **Sustituye parcialmente:** [ADR 0009](0009-transport-decision.md) — cambia **el obstáculo**, no la conclusión
