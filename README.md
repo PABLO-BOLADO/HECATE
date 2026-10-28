@@ -11,7 +11,7 @@ hardware y las IAs locales cediendo su conocimiento sin ceder sus datos.**
 Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, contrato en
 **Protobuf**.
 
-**755 tests de Rust y 277 de Python en verde**, sin CI en la nube: la verificación es local
+**755 tests de Rust y 286 de Python en verde**, sin CI en la nube: la verificación es local
 (`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **1.9.0**, licencia MIT.
 
 ### Cifras medidas (un equipo, binario de release)
@@ -536,7 +536,7 @@ just audit     # además: versión, andamiaje, llms.txt y verify.sh
 | 1 | `ruff check` | Sin imports muertos ni patrones sospechosos en Python. |
 | 2 | `ruff format --check` | Formato estable. |
 | 3 | `mypy` (estricto) | Contratos de tipos reales en `python/hecate`. |
-| 4 | `pytest --cov` | **277 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
+| 4 | `pytest --cov` | **286 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
 | 5 | `gen-proto.sh --check` | Los stubs de Python no derivan del `.proto`. |
 | 6 | `emit_quant_fixture.py --check` | El fixture de paridad sigue describiendo lo que hace el cuantizador. |
 | 7 | `emit_acceleration_fixture.py --check` | El ratio de aceleración del ADR 0001 coincide en los dos planos. |

@@ -16,16 +16,18 @@
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
 | Avisos de `clippy::pedantic` | **0** fuera de las excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
-| Tests de Python | **277**, 0 fallos | `pytest` |
+| Tests de Python | **286**, 0 fallos | `pytest` |
 | Errores de `ruff` | **0** (reglas `ALL`) | `ruff check python tests scripts` |
 | Errores de `mypy` | **0** en modo estricto | `mypy` sobre `python/hecate` |
 | Cobertura de Python | **94,38 %** (líneas 95,14 % · ramas 92,60 %) | `pytest --cov=hecate` |
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
 | Pasos de verificación | **22**, todos en verde | `scripts/verify.sh` |
+| Documentos | **79** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
-| Versión | `1.9.0` publicada; `1.10.0` en preparación | 23 etiquetas, la última `v1.9.0` |
+| Versión publicada | **1.9.0** | `[workspace.package] version` de `Cargo.toml` |
+| Siguiente versión prevista | **1.10.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
 
 La diferencia entre 755 y 749 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
@@ -33,7 +35,10 @@ están tras `#[ignore]`. Publicar «755 tests pasando» sin decir que 6 no se ej
 exactamente el tipo de cifra que este repositorio evita.
 
 Ninguna cifra de este informe está escrita a mano en los documentos del sitio: `count-tests.sh`
-las cuenta, `sync_metrics.py` las propaga y `check_metrics.py` falla si derivan.
+las cuenta, `sync_metrics.py` las propaga y `check_metrics.py` falla si derivan. Desde `v2.0.0`
+la comprobación alcanza también a **este fichero**: las siete filas que el recuento puede
+demostrar (versión, siguiente versión, tests de Rust, tests de Python, documentos, pasos de
+verificación y crates) se comparan contra `examples/metrics.json` en cada `verify.sh`.
 
 ---
 

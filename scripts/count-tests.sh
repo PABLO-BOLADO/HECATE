@@ -72,10 +72,25 @@ VERSION="$(
 )"
 [[ -n "$VERSION" ]] || die "no se pudo leer [workspace.package] version de Cargo.toml"
 
-# La siguiente versión esperada, según docs/roadmap.md. Se declara aquí y se **verifica** en
-# check_metrics.py contra la línea «Siguiente versión» del roadmap: si alguien lo cambia en el
-# documento y no aquí, el paso de métricas lo dice, en lugar de que las dos cosas deriven.
-NEXT_VERSION="1.10.0"
+# --- siguiente versión: se deriva, no se escribe a mano -------------------------
+# Antes esto era un literal. Un literal que hay que recordar cambiar en cada release es
+# exactamente la clase de cifra que deriva en silencio, y así ocurrió: mientras el workspace iba
+# por `1.9.0`, esta línea seguía diciendo `1.9.0` como «siguiente». Nadie lo notó porque
+# `check_metrics.py` comparaba el literal contra el roadmap, y los dos estaban de acuerdo en el
+# valor equivocado: dos fuentes que se copian la una a la otra no son una verificación.
+#
+# Ahora se calcula subiendo el componente **menor** de `[workspace.package] version`, que es la
+# única política que se puede deducir sin juicio humano. Un salto de mayor (`1.9.0` → `2.0.0`) es
+# una decisión que se toma cambiando la versión, no la proyección: aquí no hay forma de adivinar
+# si el próximo release rompe compatibilidad, y fingir que sí sería peor que no intentarlo.
+NEXT_VERSION="$(
+    printf '%s' "$VERSION" | awk -F. '
+        NF == 3 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ { printf "%s.%d.0\n", $1, $2 + 1; exit }
+        { exit 1 }
+    '
+)" || die "no se pudo derivar la siguiente versión de '$VERSION' (¿no es X.Y.Z?)"
+[[ "$NEXT_VERSION" =~ ^[0-9]+\.[0-9]+\.0$ ]] ||
+    die "siguiente versión derivada no válida: '$NEXT_VERSION'"
 
 # --- tests de Rust: se listan, no se ejecutan -----------------------------------
 RUST_TESTS="$(
