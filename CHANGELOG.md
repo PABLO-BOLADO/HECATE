@@ -46,6 +46,14 @@ verificación nuevos. Nada de lo anterior cambia de forma incompatible.
   cuando falta. El error importaba porque hacía parecer que el split costaba dos comprobaciones
   desactivadas y una degradada, cuando cuesta **tres** desactivadas. Corregido con la evidencia del
   código.
+- **El guardián de etiquetas leía los campos de git al revés.** `git pre-push` escribe
+  `<ref local> <sha local> <ref remoto> <sha remoto>` — el nombre del ref **primero**. La primera
+  versión suponía `<sha> <sha> <ref> <sha>` y comparaba el nombre del ref contra el sha publicado;
+  rechazó su propia etiqueta correcta con un mensaje que decía «apunta a `refs/ta`». Sus nueve
+  pruebas pasaban porque construían las líneas con la misma suposición equivocada: dos copias del
+  mismo error se dan la razón. Ahora el orden está fijado por una prueba que usa la línea literal
+  capturada de un `git push` real, y `commit_de()` desreferencia el sha con `^{commit}` porque el de
+  una etiqueta anotada es el del objeto etiqueta, no el del commit.
 
 ### Sin cambios, y es deliberado
 

@@ -307,9 +307,9 @@ partición es lo único que hace interpretable el número.
 
 Dos lecturas honestas:
 
-* **No hay sobreajuste apreciable**: validación (53,77 %) está pegada a entrenamiento (55,16 %). La
+- **No hay sobreajuste apreciable**: validación (53,77 %) está pegada a entrenamiento (55,16 %). La
   cabeza aprendió la geometría del libro de códigos, no posiciones concretas.
-* **La jerarquía se ve en los números**: el nivel 1 se predice al 72 % y el 3 al 34 %. Es lo que
+- **La jerarquía se ve en los números**: el nivel 1 se predice al 72 % y el 3 al 34 %. Es lo que
   cabe esperar de una cuantización residual —el primer nivel explica el grueso y cada uno siguiente
   corrige menos—, y es evidencia de que la curva `decode_levels` no es decorativa.
 

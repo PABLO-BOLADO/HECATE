@@ -6,8 +6,17 @@
 # v2.0.0: la etiqueta se creó sobre `HEAD` cuando `HEAD` llevaba tres commits del sitio por
 # delante de `origin/main`, así que publicaba un árbol que nadie había verificado.
 #
-# Lee de stdin las líneas que git pasa a `pre-push`, una por ref:
-#     <sha local> <sha remoto> <ref remoto> <sha local del ref>
+# Lee de stdin las líneas que git pasa a `pre-push`. **El orden de los campos no es el que
+# parece**: git escribe `<ref local> <sha local> <ref remoto> <sha remoto>`, es decir el nombre
+# del ref PRIMERO y su sha después. La primera versión de este script los leyó al revés y
+# comparó el nombre del ref contra el sha publicado; el fallo solo apareció al empujar la
+# etiqueta de verdad, porque un test que construye sus propias líneas copia el error.
+# Forma real, capturada de git 2.51:
+#
+#     refs/tags/v2.1.0 367a295f... refs/tags/v2.1.0 0000000...
+#
+# El sha local de una etiqueta anotada es el del **objeto etiqueta**, no el del commit, así que
+# hay que desreferenciarlo antes de comparar.
 #
 # Una etiqueta de release se acepta si su commit es:
 #   · `origin/main` en este momento, o
@@ -18,7 +27,7 @@
 #
 # Uso:
 #   <refs de git> | bash scripts/tag-guard.sh                  # contra origin/main
-#   <refs de git> | bash scripts/tag-guard.sh --publicado SHA  # contra un sha dado
+#   <refs de git> | bash scripts/tag-guard.sh --publicado SHA  # contra un commit dado
 #
 # Código de salida: 0 si todas las etiquetas de release son publicables; 1 si alguna no.
 set -Eeuo pipefail
@@ -40,7 +49,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h | --help)
-            sed -n '3,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            sed -n '3,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *)
@@ -54,13 +63,18 @@ if [[ "$PUBLICADO_ESTABLECIDO" -eq 0 ]]; then
     PUBLICADO="$(git rev-parse --verify --quiet 'origin/main^{commit}' || true)"
 fi
 
+# Desreferencia un sha que puede ser el de un objeto etiqueta anotada.
+commit_de() {
+    git rev-parse --verify --quiet "$1^{commit}" 2>/dev/null || printf '%s' "$1"
+}
+
 MAIN_ENVIADO=""
 REFS=()
-while read -r sha_local _sha_remoto ref_remoto _sha_ref; do
+while read -r _ref_local sha_local ref_remoto _sha_remoto; do
     [[ -n "${ref_remoto:-}" ]] || continue
     REFS+=("$sha_local $ref_remoto")
     if [[ "$ref_remoto" == "refs/heads/main" ]]; then
-        MAIN_ENVIADO="$sha_local"
+        MAIN_ENVIADO="$(commit_de "$sha_local")"
     fi
 done
 
@@ -68,13 +82,16 @@ for entrada in "${REFS[@]+"${REFS[@]}"}"; do
     sha="${entrada%% *}"
     ref="${entrada#* }"
     [[ "$ref" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
-    # Un borrado de etiqueta llega con el sha a ceros; no hay nada que comprobar.
+    # Un borrado llega con el sha a ceros; no hay etiqueta que comprobar.
     case "$sha" in *[!0]*) : ;; *) continue ;; esac
-    [[ "$sha" == "$PUBLICADO" ]] && continue
-    [[ -n "$MAIN_ENVIADO" && "$sha" == "$MAIN_ENVIADO" ]] && continue
+
+    commit="$(commit_de "$sha")"
+    [[ "$commit" == "$PUBLICADO" ]] && continue
+    [[ -n "$MAIN_ENVIADO" && "$commit" == "$MAIN_ENVIADO" ]] && continue
+
     {
         printf '\n✘ la etiqueta %s apunta a %s, que no es el commit publicado\n' \
-            "${ref#refs/tags/}" "${sha:0:7}"
+            "${ref#refs/tags/}" "${commit:0:7}"
         printf '  origin/main   %s\n' "${PUBLICADO:0:12}"
         printf '  main enviado  %s\n' "${MAIN_ENVIADO:0:12}"
         printf '  publica antes el commit, y luego: just release-tag\n'
