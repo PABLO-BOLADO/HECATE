@@ -430,13 +430,33 @@ mod tests {
 
     #[test]
     fn matmul_produces_a_plausible_throughput() {
-        let result = bench_matmul(64, 2).expect("mide");
+        // Cinco muestras y se exige que **la mejor** supere el umbral. No es indulgencia: es que
+        // `cargo test` compila **sin optimizar** y este binario corre 83 tests en paralelo, así
+        // que una muestra de ~1 MFLOP puede caer entera en una ventana en la que el planificador
+        // atiende a otro hilo. Se vio fallar con 0,044 GFLOPS —23,7 ms para 1,05 MFLOP— mientras
+        // las mismas tres vueltas en solitario daban verde: el número medido era de la medición,
+        // no de la máquina. Un fallo de verdad (un `matmul` de coste equivocado, un reloj mal
+        // leído) no deja ninguna muestra buena que rescatar.
+        let muestras: Vec<MatmulResult> =
+            (0..5).map(|_| bench_matmul(64, 2).expect("mide")).collect();
+        let mejor = muestras
+            .iter()
+            .map(|muestra| muestra.gflops)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let detalle: Vec<String> = muestras
+            .iter()
+            .map(|muestra| format!("{:.4}", muestra.gflops))
+            .collect();
         // Cualquier máquina de este siglo supera 0.05 GFLOPS en fp32 escalar.
-        assert!(result.gflops > 0.05, "GFLOPS = {}", result.gflops);
-        assert!(result.gflops.is_finite());
-        assert_eq!(result.size, 64);
-        assert_eq!(result.rounds, 2);
-        assert!(result.elapsed_ms > 0.0);
+        assert!(
+            mejor > 0.05,
+            "GFLOPS = {mejor} en la mejor de 5 muestras: {}",
+            detalle.join(", ")
+        );
+        assert!(muestras.iter().all(|muestra| muestra.gflops.is_finite()));
+        assert!(muestras.iter().all(|muestra| muestra.size == 64));
+        assert!(muestras.iter().all(|muestra| muestra.rounds == 2));
+        assert!(muestras.iter().all(|muestra| muestra.elapsed_ms > 0.0));
     }
 
     #[test]

@@ -43,6 +43,12 @@ no se puede leer con este binario. Nada más cambia de forma incompatible (`--sk
   viaja: **no fallaban, se colgaban**. Ahora usan `TcpStreamChannel` y `decode_auto`, como el worker
   de producción. `Frame::write_to`/`read_from` pasan a ser el formato **del cable** y
   `encode`/`decode` el **en memoria**.
+- **El test de rendimiento del `matmul` era inestable.** Medía 1,05 MFLOP —una sola muestra— en un
+  binario **sin optimizar** con los otros 82 tests del mismo binario corriendo en paralelo, y exigía
+  superar 0,05 GFLOPS. Se vio abortar el `pre-push` con **0,044 GFLOPS** (23,7 ms para 1,05 MFLOP)
+  mientras las mismas tres vueltas en solitario daban verde: el número era de la medición, no de la
+  máquina. Ahora toma cinco muestras, exige que **la mejor** supere el umbral y las lista todas si
+  falla. Un fallo real no deja ninguna buena que rescatar.
 
 ## [2.2.0] - 2026-10-30
 
