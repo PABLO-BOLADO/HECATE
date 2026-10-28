@@ -58,8 +58,14 @@ target/
 benchmarks/results/
 bench_mock.json
 bench_*.txt
-runtime/
-logs/
+# Ancladas a la raíz a propósito. Como `runtime/` sin anclar, la regla casaba con
+# CUALQUIER directorio llamado así en cualquier nivel, incluido
+# `python/hecate/runtime/`, que es código fuente: el paquete existía en disco y
+# estaba excluido del repo, así que un checkout limpio no lo tenía y el test que
+# lo importa no podía ni recolectarse. El fallo se veía en `verify.sh` paso 5
+# como `ModuleNotFoundError: No module named 'hecate.runtime'`.
+/runtime/
+/logs/
 *.log
 
 # --- Web del proyecto (`site/`) ---
