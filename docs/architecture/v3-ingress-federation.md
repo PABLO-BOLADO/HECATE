@@ -1,12 +1,13 @@
 # El ingress como orquestador distribuido
 
-> **Estado:** documento de estado real. Describe siete cosas que ahora funcionan de verdad
+> **Estado:** documento de estado real. Describe nueve cosas que ahora funcionan de verdad
 > (profundidad incremental, ingesta y emisión de anuncios, autenticación del ingest, lectura
-> replicada, una cabeza de códigos entrenada, el tapping dinámico por especialidad y el
-> descubrimiento activo por consulta) y **seis que no** (difusión epidémica a escala, TLS,
-> cancelación del trabajo en el perdedor, la NCM del paper, el entrenamiento del transformer y la
-> reputación de los pares que contestan a una consulta). Cada afirmación lleva al test o a la
-> medición que la respalda.
+> replicada, una cabeza de códigos entrenada, el tapping dinámico por especialidad, el
+> descubrimiento activo por consulta, la verificación del par antes de reenviar y la elección entre
+> varios especialistas) y **siete que no** (difusión epidémica a escala, TLS, cancelación del
+> trabajo en el motor externo, la NCM del paper, el entrenamiento del transformer, la reputación de
+> los pares que contestan y un agregador con criterio de calidad). Cada afirmación lleva al test o a
+> la medición que la respalda.
 
 ---
 
@@ -503,7 +504,94 @@ llegue de casualidad produce el mismo `200`. El test de integración comprueba l
 
 ---
 
-## 8. Qué sigue sin existir
+## 8. Verificar al par antes de creerle (v2.3.0)
+
+La sección 7 resolvió **encontrar** al experto. Faltaba lo otro: comprobar que el que contesta
+sigue ahí.
+
+### 8.1 El problema
+
+Un anuncio de gossip es una **declaración**, no una prueba. `build_registry` construye el registro
+con lo que cada par **dice** de sí mismo, y hasta la `v2.2.0` nadie lo comprobaba: la petición
+viajaba, el par no estaba, y el fallo aparecía como `502` **después** de pagar el viaje.
+
+### 8.2 Qué se hace ahora
+
+Antes de reenviar a un par se pide `GET /health` a su ingress. Que conteste `2xx` prueba dos cosas
+de golpe: que el proceso está arriba **y** que su ingress habla HTTP, que es lo que el reenvío
+necesita. Un sondeo a nivel de socket sólo probaría la primera.
+
+Si no contesta, el nodo se descarta, se cuenta en `peers_rejected` y se busca otra réplica entre
+los candidatos que el router ya había propuesto. Si no queda ninguna, la respuesta es un **`502` y
+no un `404`**, y la diferencia importa: un `404` significa «no hay nadie que sirva esto» y se
+arregla desplegando un experto; un `502` significa «alguien lo anuncia y no contesta» y se arregla
+levantando el que ya está anunciado.
+
+### 8.3 Cuándo **no** se verifica, y por qué
+
+Con `--replicated-read-fanout` o `--skill-top-k` por encima de 1 **no se sondea**: ya hay una
+carrera, y si el par está muerto su intento falla rápido y gana otro. Pagar el RTT de un `health`
+**además** de la carrera no compra nada y se nota.
+
+No es una hipótesis: lo midió `la_lectura_replicada_devuelve_la_del_par_rapido`. Con un par que
+tarda 600 ms en contestar, la verificación previa doblaba la latencia de la petición (1,03 s frente
+a los ~250 ms esperados). El sondeo se quedó donde aporta: el camino de **un solo destino**, donde
+no hay plan B.
+
+### 8.4 Un defecto del servidor que esto destapó
+
+Al implementarlo, un par **vivo** parecía muerto. El motivo no estaba en la verificación: el
+ingress exigía `Content-Length` en **todas** las peticiones, incluido un `GET /health`. Un `GET` no
+tiene cuerpo y omitir la cabecera es HTTP válido (RFC 9110 §8.6), que es lo que hace el cliente del
+crate. Y al no encontrarla, `read_request` devolvía error y la conexión se cerraba **sin responder
+nada**: quien llamaba veía un socket cortado, indistinguible de un nodo caído.
+
+Arreglado en dos partes: `Content-Length` sólo se exige en métodos con cuerpo (`POST`, `PUT`,
+`PATCH`), y una petición mal formada ahora recibe un **`400` con el motivo** en vez de un cierre
+mudo. El test que cubría el `/health` mandaba `Content-Length: 0` a mano y por eso no lo detectó —
+un instrumento que escribe lo que el servidor espera no prueba que el servidor acepte lo que un
+cliente real manda.
+
+### 8.5 Lo que sigue sin resolverse
+
+Esto descarta al **caído**, no al **mentiroso**. Un par puede contestar `health` y no servir el
+modelo que anuncia; eso exigiría un `Describe` contra su **worker** (otro puerto, otro contrato) o
+reputación acumulada. Sigue abierto en `STATUS.md`.
+
+---
+
+## 9. Elegir entre especialistas (v2.3.0)
+
+`--skill-top-k N` recluta `N` especialistas con modelos distintos. Hasta la `v2.2.0` se quedaba con
+el primero que acertaba. Ahora `--skill-aggregate` permite dos comportamientos.
+
+| Valor | Qué hace | Latencia |
+| --- | --- | --- |
+| `first` (**omisión**) | Gana el primero que acierta; los demás se cancelan en local y por `POST /v1/cancel` en remoto | la del **más rápido** |
+| `longest` | Se espera a **todos** y se elige el `text` más largo | la del **más lento** |
+
+`first` sigue siendo el valor por omisión por la misma razón que `json` y TCP lo son: encender un
+cambio de latencia sin querer sería peor que no tenerlo.
+
+Con `longest`, la respuesta declara `skill_moe`, `skill_moe_models`, `skill_moe_agreement`
+(`unanime`/`divergente`) y `skill_moe_discarded`. Sin el acuerdo, quien lea la respuesta no puede
+distinguir un consenso de una elección.
+
+### Por qué esto **no** es Skill-MoE en el sentido del paper
+
+Un MoE combina las salidas de sus expertos: suma activaciones ponderadas por las puertas, o vota
+tokens con las probabilidades de cada uno. Aquí las respuestas son **texto generado por modelos
+distintos**, y no hay forma de combinarlas sin volver a pasar por un modelo —que sería otro modelo,
+no una suma— ni de puntuar cuál es mejor sin una métrica de calidad que este repositorio no tiene.
+
+Dos decisiones concretas: **no se concatenan los textos** (pegar dos respuestas produce algo que
+ninguno de los dos modelos habría dicho), y **«la más larga» es una heurística comprobable, no una
+medida de calidad** — en el caso típico acierta, y la respuesta más larga puede ser la que se fue
+por las ramas. Se elige porque es determinista y verificable, y se dice así.
+
+---
+
+## 10. Qué sigue sin existir
 
 En orden de lo que haría primero:
 
@@ -514,14 +602,17 @@ En orden de lo que haría primero:
 3. **Entrenar el transformer.** `FrameProjection` está congelada. Sin un objetivo para el fragmento
    no se puede aprender la proyección de entrada, y sin ella la cabeza predice sobre una base
    arbitraria.
-4. **Reputación de los pares que contestan.** Una consulta de descubrimiento la contesta cualquiera
-   que **diga** tener la skill; si miente, el fallo aparece como un `502` en el reenvío y no como un
-   rechazo en la consulta. Ver sección 7.6.
-5. **Cancelación en el perdedor.** Requiere un identificador de petición y un endpoint de cancelación.
+4. **Reputación de los pares que contestan.** Desde la `v2.3.0` se descarta al par **caído**
+   (sección 8), pero no al **mentiroso**: un par puede contestar `health` y no servir el modelo que
+   anuncia. Hace falta un `Describe` contra su worker o una puntuación de aciertos por par.
+5. **Cancelación en el perdedor cuando el motor externo ya empezó.** Requiere un `cancel` en el
+   protocolo del motor.
 6. **Predicción condicionada entre niveles** y libros con granularidad distinta, que es lo que
    convertiría `generate_coarse_to_fine` en el mecanismo del paper y no en un nombre con una
    mecánica parcial detrás.
-7. **Anti-entropy con reconciliación** para entrega garantizada.
+7. **Un agregador con criterio de calidad.** «La más larga» elige, no mejora. Medir si el mejor `k`
+   es mayor que 1 exige una métrica que el repositorio no tiene.
+8. **Anti-entropy con reconciliación** para entrega garantizada.
 
-Ninguna de estas siete está medio implementada. Nombrarlas aquí es la diferencia entre un plan y
+Ninguna de estas ocho está medio implementada. Nombrarlas aquí es la diferencia entre un plan y
 una ilusión.

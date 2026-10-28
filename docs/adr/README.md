@@ -53,3 +53,5 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0015](0015-verdict-no-multiplexing.md) | QUIC no sustituye a TCP en la salida: el bloqueo de cola que iba a resolver nunca existio, y TCP gana 20-60x | Aceptado |
 | [0016](0016-skill-moe-routing.md) | El especialista declarado gana al generalista, y `--skill-top-k` recluta `k` modelos distintos; la inferencia de skill sigue siendo una tabla de palabras | Aceptado (una parte rechazada, con evidencia) |
 | [0017](0017-compact-codec.md) | Códec de trama compacto de 16 B + TLV para LoRa/BLE: 123 → 54 B por cabecera, opcional y apagado por omisión | Aceptado |
+| [0018](0018-transport-frame-length.md) | El transporte escribe su propia longitud de 4 B: el códec deja de estar acoplado al framing y `compact` funciona sobre TCP y QUIC | Aceptado (cambio de cable) |
+| [0019](0019-peer-verification-and-aggregation.md) | Sondear el par antes de reenviar (sólo con un destino) y elegir entre especialistas por longitud, sin fingir una fusión | Aceptado (una parte rechazada, con evidencia) |

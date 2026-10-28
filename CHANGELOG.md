@@ -7,6 +7,43 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [2.3.0] - 2026-10-28
+
+Menor porque cambia **el cable**: el transporte escribe su propia longitud y una trama de la `v2.2.0`
+no se puede leer con este binario. Nada más cambia de forma incompatible (`--skill-aggregate` vale
+`first` por omisión, igual que antes).
+
+### Añadido
+
+- **El transporte escribe su propia longitud.** `FRAME_LEN_BYTES = 4`: TCP y QUIC anteponen un
+  `u32` big-endian con el tamaño de la trama, en vez de reutilizar el prefijo del formato JSON. El
+  códec deja de estar acoplado al framing, así que `--frame-codec compact` funciona con `tcp`,
+  `quic` y `udp`. Coste: 4 B por trama. ADR 0018.
+- **Verificación del par antes de reenviar.** `GET /health` al ingress del par; si no contesta, se
+  descarta, se cuenta en `peers_rejected` (nuevo en `/health`) y se busca otra réplica. Si no queda
+  ninguna, `502` con el motivo en vez de un `404` que culparía al modelo. **Sólo con un destino
+  único**: con fan-out o `--skill-top-k` mayor que 1 la carrera ya tolera un par muerto y el sondeo
+  sólo añadiría un RTT (medido: 1,03 s frente a ~250 ms). ADR 0019.
+- **`--skill-aggregate <first|longest>`.** Con varios especialistas, `first` (omisión) se queda con
+  el primero que acierta; `longest` espera a todos y elige el `text` más largo, declarando
+  `skill_moe_agreement` (`unanime`/`divergente`) y `skill_moe_discarded`. **No hay fusión**: son
+  textos de modelos distintos y concatenarlos produciría algo que ninguno habría dicho.
+- **`docs/adr/0018-transport-frame-length.md`** y **`docs/adr/0019-peer-verification-and-aggregation.md`**.
+
+### Corregido
+
+- **El ingress exigía `Content-Length` también en los `GET`, y al no encontrarlo cerraba sin
+  responder.** Un `GET` no tiene cuerpo y omitir la cabecera es HTTP válido (RFC 9110 §8.6), que es
+  lo que manda el cliente del crate: el resultado era una conexión cortada, indistinguible de un
+  nodo caído. Lo destapó la verificación de pares, donde un par **vivo** parecía muerto. Ahora la
+  cabecera sólo se exige en `POST`, `PUT` y `PATCH`.
+- **Una petición mal formada recibe un `400` con el motivo**, no un cierre mudo.
+- **Los instrumentos de prueba hablan el cable real.** Tres ecos (`worker.rs`, `transport.rs`,
+  `network_emulation.rs`) leían con `Frame::read_from` sobre el socket crudo, que ya no es lo que
+  viaja: **no fallaban, se colgaban**. Ahora usan `TcpStreamChannel` y `decode_auto`, como el worker
+  de producción. `Frame::write_to`/`read_from` pasan a ser el formato **del cable** y
+  `encode`/`decode` el **en memoria**.
+
 ## [2.2.0] - 2026-10-30
 
 Menor porque el ingress gana una forma de encontrar expertos que antes no tenía, la skill deja de

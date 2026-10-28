@@ -11,8 +11,8 @@
 
 | Métrica | Valor | Cómo se obtuvo |
 | --- | --- | --- |
-| Tests de Rust **definidos** | **801** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Tests de Rust **ejecutados por defecto** | **795**, 0 fallos | `cargo test --workspace` |
+| Tests de Rust **definidos** | **810** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Tests de Rust **ejecutados por defecto** | **804**, 0 fallos | `cargo test --workspace` |
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
 | Avisos de `clippy::pedantic` | **0** fuera de las excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
@@ -23,13 +23,13 @@
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
 | Pasos de verificación | **23**, todos en verde | `scripts/verify.sh` |
-| Documentos | **93** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documentos | **95** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
-| Versión publicada | **2.2.0** | `[workspace.package] version` de `Cargo.toml` |
-| Siguiente versión prevista | **2.3.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
+| Versión publicada | **2.3.0** | `[workspace.package] version` de `Cargo.toml` |
+| Siguiente versión prevista | **2.4.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
 
-La diferencia entre 801 y 795 no es un redondeo: son los 6 tests de
+La diferencia entre 810 y 804 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
 están tras `#[ignore]`. Publicar «758 tests pasando» sin decir que 6 no se ejecutan sería
 exactamente el tipo de cifra que este repositorio evita.
@@ -199,9 +199,10 @@ Ordenado por lo que rompería primero en un despliegue real.
 | **La pérdida sigue sin poder medirse por debajo de TCP** | `mesh-net-emulator` (crate nuevo, `v1.9.0`) mide latencia y cola sin Docker: 100 peticiones con 5 % de pérdida → **100/100 respondidas**, p50 30,2 ms y p95 35,3 ms (`docs/benchmarks/netem.md`) | La condición del ADR 0009 es descarte **por debajo** de TCP. Un proceso de usuario no puede: sus descartes ya fueron confirmados y nadie retransmite. Falta `tc qdisc netem` en dos máquinas o dos contenedores |
 | **UDP no entrega el 100 %, y no promete hacerlo** | Sobre UDP **sí** hay pérdida de red medible (`NetemUdpProxy` descarta datagramas enteros). Con un 20 % de descarte y 1 KiB: **97/100**, p50 109,7 ms, p95 713,1 ms (`docs/benchmarks/udp-loss.md`). Los 3 fallos restantes son intercambios que agotan sus reintentos, no cuelgues | Ventana deslizante y reensamblado selectivo. Hoy es parada y espera: un mensaje en vuelo por sentido, y `udp.rs` garantiza **vivencia**, no entrega |
 | **La skill sigue siendo una tabla de palabras** | `resolve_skill` es `classify_skill` y nada más. Se probó a inferirla de `model_id` (no-op: con modelo explícito la skill sólo **filtra**, así que asignarle la del propio modelo únicamente deja pasar lo que antes se rechazaba) y a descartar la clasificación fuera del vocabulario del operador (regresión: un nodo `chat` contestaba a una pregunta de matemáticas con `200` en vez de dejar que el descubrimiento encontrara al especialista). **Las dos revertidas**, con sus tests, en el ADR 0016 | Un clasificador de verdad, entrenado o al menos con más señal que palabras clave |
-| **Skill-MoE sin agregador** | `--skill-top-k` lanza `k` especialistas y **se queda con la primera respuesta no 5xx**; las demás se cancelan. No hay fusión de resultados, ni voto, ni mezcla de activaciones | Un agregador (voto, `logit` medio, o el MoE de verdad) y una medición que demuestre que gana a la mejor individual |
+| **Skill-MoE sin agregador** | `--skill-aggregate` añade una elección: `first` (omisión, gana el primero que acierta) o `longest` (se espera a todos y se queda con el texto más largo, declarando `skill_moe_agreement` y `skill_moe_discarded`). **No hay fusión**: un MoE de verdad combina salidas, y aquí son textos de modelos distintos que no se pueden combinar sin volver a pasar por un modelo | Un criterio de **calidad** medible, no longitud, y una medición que demuestre que `k > 1` bate a `k = 1` |
 | **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs). Desde `v2.2.0` la **cabecera** ya cabe: el códec compacto baja un `forward` de 123 B a 54 B y deja un `health` en 16 B (`docs/benchmarks/codec-size.md`, ADR 0017) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador. El ahorro de energía —la métrica que de verdad importa en LoRa— **no se ha medido**, porque exige hardware |
-| **El códec compacto no funciona sobre TCP** | `TcpStreamChannel::recv_frame` lee los 8 B del prefijo **del formato JSON** y toma los cuatro primeros como longitud. Con una trama compacta eso da ≈ 50 MB, que está por debajo del máximo de payload: **no da error, se cuelga**. Por eso `--frame-codec compact` exige `--transport udp` y el arranque lo rechaza en cualquier otro caso. Lo encontró un test que tardó 54 min en fallar. Medido en UDP: **96/100** con 20 % de descarte. Ver ADR 0017 | Darle al transporte **su propio** prefijo de longitud (4 B escritos por el transporte, no por la trama), que hace el framing independiente del formato. Es un cambio de cable y merece su propio ticket |
+| **El códec compacto no funcionaba sobre TCP** | **Cerrado en la `v2.3.0`**: el transporte escribe su propia longitud de 4 B (`FRAME_LEN_BYTES`) y el códec deja de estar acoplado al framing. `--frame-codec compact` funciona con `tcp`, `quic` y `udp`; verificado con `Health` y `Forward` sobre TCP. ADR 0018 | — (cerrado) |
+| **Nadie verifica lo que un par contesta** | Desde la `v2.3.0` el ingress pide `GET /health` al par antes de reenviarle, pero **sólo cuando hay un destino único**: con `--replicated-read-fanout` o `--skill-top-k` por encima de 1 la carrera ya tolera un par muerto y el sondeo sólo añadiría un RTT (medido: 1,03 s frente a ~250 ms con un par de 600 ms). Y descarta al **caído**, no al **mentiroso**: un par puede contestar `health` y no servir el modelo que anuncia | Un `Describe` contra el **worker** del par (otro puerto, otro contrato), o una puntuación de aciertos por par |
 | **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
 
 ### 4.3 Decisiones cerradas, con su condición de reapertura
