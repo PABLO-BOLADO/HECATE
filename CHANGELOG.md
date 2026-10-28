@@ -9,10 +9,10 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Sin publicar]
 
-Consolidación del plano de control y preparación para escala. Dos avisos que se repiten en las
-entradas de abajo porque son la parte incómoda: **el gossip no difunde** (recibe, pero nadie
-envía) y **BLE/LoRa no están implementados**. Todo lo demás que aparece aquí está conectado y
-probado.
+Consolidación del plano de control y preparación para escala. Los avisos que se repiten en las
+entradas de abajo porque son la parte incómoda: **el gossip ya se emite y se recibe, pero por
+empuje a pares conocidos** (no es difusión epidémica a escala) y **BLE/LoRa siguen sin
+implementarse**. Todo lo demás que aparece aquí está conectado y probado.
 
 > La versión no se ha subido a `1.6.0` aunque el trabajo se planificara con ese nombre: las
 > etiquetas del repositorio llegan hasta `v1.3.0` y saltar a `1.6.0` sin publicar 1.4 y 1.5
@@ -72,6 +72,31 @@ dejaría un historial que miente sobre lo que existió. Cuando se publique, el s
   no la primera que contesta. Descartar los 5xx y seguir esperando evita devolver el error más
   rápido teniendo una réplica sana a punto de responder. La respuesta incluye `replicated_read: k`
   para que el coste de `k` veces el cómputo sea visible.
+- **Emisión de gossip** (`--gossip-emit`): una tarea anuncia el nodo a los pares conocidos cada
+  `--gossip-interval-ms` (5 s por defecto), con `select_peers` para elegir a cuántos. El anuncio se
+  reconstruye en cada ronda, así que un cambio de modelos o de skills se propaga sin reiniciar.
+  Un nodo nuevo aparece en el registro de sus vecinos **sin semilla manual**, que es lo que faltaba.
+- **Autenticación del ingest** (`--gossip-token`): `POST /v1/gossip` exige
+  `Authorization: Bearer <token>` y responde `401` si falta o no coincide. La comparación no corta
+  al primer byte distinto y un token vacío **no** autentica nada: falla cerrado. Sin token
+  configurado la ruta sigue abierta y el arranque lo avisa por `warn`, porque el silencio sería
+  peor que el aviso.
+- **`FrameProjection`**: puente de `frame_dim` a `d_model` entre el tokenizador y el fragmento.
+  **No estaban conectados** —`forward` lanzaba `FragmentError` porque `16 != 24`— y este trabajo
+  empieza por comprobar el desajuste con un test que lo fija. La matriz está **congelada**: es el
+  equivalente a la de *embedding* de entrada de un transformer, que en un modelo real se entrena
+  y aquí no hay corpus con supervisión para hacerlo.
+- **`NcmCodeHead`**: cabeza lineal (`d_model → codebook_size · num_stages`) que predice los
+  códigos del tokenizador y los decodifica nivel a nivel con `generate_coarse_to_fine`.
+  Entrenada de verdad con entropía cruzada contra `encode_frames` en
+  `scripts/train_ncm_head.py`. **Medido sobre el 20 % final del `README.md`, que no se usa para
+  ajustar pesos:** pérdida `2.5596 → 1.4580`, precisión de validación **53,77 %** frente al
+  **3,12 %** de azar (×17,2), sin sobreajuste apreciable (entreno 55,16 %). Por nivel: 0,72 /
+  0,56 / 0,34, que es la firma esperada de una jerarquía de residuos: el primer nivel explica la
+  mayor parte y cada uno siguiente corrige menos.
+- **`--replicated-read-fanout`**, **`--gossip-interval-ms`**, **`--gossip-host`** y
+  **`--gossip-fanout`**: el resto de parámetros de las piezas nuevas, con valores por defecto que
+  no cambian el comportamiento de una instalación anterior.
 
 ### Corregido
 
@@ -84,23 +109,34 @@ dejaría un historial que miente sobre lo que existió. Cuando se publique, el s
 
 ### Sin hacer, y por qué
 
-- **NCM en el transformer, con cabezas de código.** `forward_levels` es profundidad incremental,
-  no la generación por niveles del paper. La versión que se planteó antes (una `nn.Linear` por
+- **BLE y LoRa implementados.** Falta la pila, el adaptador y una medición. Los dos siguen
+  devolviendo `Unsupported` y degradando a TCP con nota.
+- **`TransportEngine` cableado al worker.** El trait existe desde `v0.4.0`; el worker sigue usando
+  `PeerPool` sobre `TcpStream`. Es un refactor propio, no un ticket de una línea.
+- **`forward_levels` como generación por niveles del paper.** Es profundidad incremental: corta el
+  cómputo, no predice códigos. La versión que se planteó antes de hacerlo (una `nn.Linear` por
   nivel construida al vuelo) se midió y se descartó: dos cabezas con semillas distintas coincidían
   en **0 de 5** posiciones sobre las mismas activaciones, es decir era una proyección aleatoria. El
   test que sólo comprobaba formas la habría aprobado, que es exactamente un test que miente.
-- **Difusión de gossip.** El endpoint recibe anuncios y el registro los aplica, pero **nadie
-  difunde**: falta el bucle que elija vecinos con `select_peers` y los envíe. También falta el
-  ADR de transporte y el anti-entropy.
-- **BLE y LoRa implementados.** Falta la pila, el adaptador y una medición.
-- **`TransportEngine` cableado al worker.** El trait existe desde `v0.4.0`; el worker sigue usando
-  `PeerPool` sobre `TcpStream`. Es un refactor propio, no un ticket de una línea.
+- **Difusión epidémica de gossip a escala.** Lo que hay es anti-entropy por **empuje a los pares
+  conocidos**: cada nodo cuenta lo suyo y el receptor lo incorpora. No hay reconciliación de
+  vistas, ni detección de particiones, ni reparación tras caída, y el grafo de destinatarios es el
+  registro local, no la topología. Con flotas grandes eso deja de equivaler a alcanzar a todos.
+- **TLS y autorización en el ingress.** El token del gossip cubre una ruta concreta; el resto del
+  ingress sigue sin autenticación y sin cifrar, como declara su documentación de módulo.
 - **Cancelar el trabajo en la réplica perdedora.** Al ganar una réplica se cierran las demás
   conexiones, pero la petición ya salió y el par la ejecuta igual. Cancelar de verdad exige un
   protocolo de cancelación que no existe.
 - **Medir la ganancia real de la lectura replicada.** La cuenta de `P(min > x) = (1 - F(x))^k`
   supone réplicas independientes; dos nodos del mismo segmento comparten conmutador y sus colas
   están correlacionadas. No hay medición en este repositorio, así que no se publica una cifra.
+- **La NCM del paper.** `NcmCodeHead` predice los códigos de los tres niveles **en paralelo**
+  desde la misma activación; lo único progresivo es la reconstrucción. Faltan las tres piezas que
+  definen el mecanismo: libros con granularidad distinta por nivel, *nested dropout* y predicción
+  **condicionada** del nivel siguiente. Además la cabeza aproxima lo que el tokenizador calcula en
+  forma cerrada: sirve para generar desde activaciones, no para sustituir al tokenizador.
+- **Entrenar `FrameProjection`.** Está congelada y sembrada. Entrenarla exige un objetivo para el
+  transformer, que este repositorio no tiene.
 
 ## [1.3.0] - 2026-10-27
 

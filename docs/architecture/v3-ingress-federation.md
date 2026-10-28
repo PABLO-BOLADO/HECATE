@@ -1,9 +1,10 @@
 # El ingress como orquestador distribuido
 
-> **Estado:** documento de estado real. Describe tres cosas que ahora funcionan de verdad
-> (profundidad incremental, ingesta de anuncios y lectura replicada) y **cuatro que no**
-> (difusión de gossip, autenticación del ingest, cabezas de código de la NCM y cancelación del
-> trabajo en el perdedor). Cada afirmación lleva al test que la respalda.
+> **Estado:** documento de estado real. Describe cinco cosas que ahora funcionan de verdad
+> (profundidad incremental, ingesta y emisión de anuncios, autenticación del ingest, lectura
+> replicada y una cabeza de códigos entrenada) y **cinco que no** (difusión epidémica a escala,
+> TLS, cancelación del trabajo en el perdedor, la NCM del paper y el entrenamiento del
+> transformer). Cada afirmación lleva al test o a la medición que la respalda.
 
 ---
 
@@ -15,8 +16,9 @@ remoto, mandaba **una** petición. Tres piezas nuevas cambian eso.
 | Pieza | Antes | Ahora |
 | --- | --- | --- |
 | Profundidad del cómputo | `forward()` completo o nada | `forward_levels(a, n)` con `n` tramos |
-| Cómo se conoce un par | mDNS o `--ingress-seed` | además, `POST /v1/gossip` |
+| Cómo se conoce un par | mDNS o `--ingress-seed` | además, `POST /v1/gossip` **y emisión propia** |
 | Cómo se atiende un remoto | una petición a un nodo | fan-out a `k` réplicas, gana la primera que acierta |
+| Códigos desde activaciones | no existía el puente | `FrameProjection` + `NcmCodeHead` entrenada |
 
 ---
 
@@ -46,7 +48,9 @@ Los tests que sostienen esto: `test_forward_levels_completo_coincide_bit_a_bit_c
 
 ---
 
-## 3. Anuncios por gossip: la mitad receptora
+## 3. Anuncios por gossip
+
+### 3.1 El bucle de emisión (la primera mitad)
 
 ```mermaid
 sequenceDiagram
@@ -85,6 +89,64 @@ silenciar el aviso.
 Tests: `un_anuncio_de_gossip_entra_por_el_endpoint_y_llega_al_router`,
 `un_anuncio_de_gossip_hace_que_el_router_conozca_al_par` (por HTTP contra el binario real),
 `sin_la_bandera_el_endpoint_de_gossip_no_existe`.
+
+---
+
+### 3.2 Autenticación del ingest
+
+```mermaid
+sequenceDiagram
+    participant A as nodo-a (sin semillas)
+    participant B as nodo-b (semilla → A)
+
+    loop cada --gossip-interval-ms
+        B->>A: POST /v1/gossip {node-b, host, port, models, skills}
+        A->>A: absorb_gossip → NodeRegistry
+    end
+    Note over A: B ya está en el registro de A
+    loop cada --gossip-interval-ms
+        A->>B: POST /v1/gossip {node-a, host, port, models, skills}
+        B->>B: absorb_gossip → NodeRegistry
+    end
+```
+
+El emisor reconstruye el anuncio **en cada ronda** a partir del estado vivo, de modo que un cambio
+de modelos o de skills viaja en el siguiente periodo sin reiniciar. `--gossip-fanout` elige cuántos
+pares reciben cada ronda con `select_peers`; por defecto, todos los conocidos.
+
+**Qué es y qué no es.** Es **anti-entropy por empuje a pares conocidos**: cada nodo cuenta lo suyo
+y el receptor lo incorpora. Basta para que un nodo nuevo aparezca sin semilla manual, que era el
+hueco. **No es** difusión epidémica a escala: el grafo de destinatarios es el registro local, no la
+topología, así que en una flota grande «anunciarse a todos los conocidos» deja de ser `O(N · log N)`
+y no hay reconciliación de vistas ni reparación tras partición. Llamarlo gossip epidémico sería
+repetir el error que este repositorio lleva cinco versiones corrigiendo.
+
+Test: `un_nodo_aparece_en_el_registro_del_otro_sin_intervencion_manual`, con dos procesos reales:
+B arranca con la semilla de A, A no conoce a nadie, y **A acaba enrutando el modelo de B** sin que
+nadie escriba en su registro.
+
+### 3.3 La mitad receptora
+
+`--gossip-token <t>` exige `Authorization: Bearer <t>`. Sin la cabecera o con un token distinto se
+responde **`401`**, no `404`: la ruta ya está documentada y fingir que no existe sería teatro. Se
+eligió `401` porque el silencio sólo tiene sentido cuando el endpoint no está anunciado en ningún
+sitio, y aquí está.
+
+Tres decisiones que no son obvias:
+
+1. **La comparación no corta al primer byte distinto.** Acumula diferencias con `|` y suma la
+   diferencia de longitudes, así que el tiempo no depende del prefijo que acierta. Un `==` filtra el
+   token por temporización; medirlo por LAN es incómodo, escribirlo bien cuesta cuatro líneas.
+2. **Un token vacío no autentica nada.** Fallar cerrado es lo único defendible si la configuración
+   quedó en blanco, y `--gossip-token ""` es un error de arranque, no una ruta abierta.
+3. **Sin token, la ruta queda abierta y el arranque lo grita por `warn`.** La alternativa —cerrar
+   cuando no hay token— rompería los laboratorios y empujaría a la gente a `--no-verify`; el aviso
+   es lo que hace que la decisión sea consciente.
+
+Tests: `el_anuncio_de_gossip_exige_el_token_cuando_esta_configurado` (por HTTP contra el binario),
+`sin_token_un_anuncio_es_401_y_no_entra_en_el_registro`,
+`el_esquema_bearer_no_distingue_mayusculas_pero_el_token_si`,
+`un_token_de_longitud_distinta_no_coincide`.
 
 ---
 
@@ -147,18 +209,93 @@ Test: `la_lectura_replicada_devuelve_la_del_par_rapido`.
 
 ---
 
-## 5. Qué sigue sin existir
+## 5. La cabeza de códigos NCM
+
+### 5.1 El puente que faltaba, medido antes de construirlo
+
+El tokenizador produce tramas de `frame_dim = 16`; el fragmento espera activaciones de
+`d_model = 24`. **No estaban conectados**, y no es una sospecha: pasarle tramas al fragmento lanza
+`FragmentError: dimensión 16 != d_model 24`, y hay un test que fija ese desajuste antes de tender
+el puente.
+
+```
+texto ──text_to_frames──▶ [N, 16] ──FrameProjection──▶ [N, 24] ──NcmLayerFragment──▶ [N, 24]
+                                  (matriz congelada, sembrada)                        │
+                                                                                      ▼
+                                                         NcmCodeHead: Linear(24 → 32·3)
+                                                                                      │
+                                                              [N, 32] × 3 niveles ────┘
+                                                                                      │
+                                                            tokenizer.decode_levels ──▶ tramas
+```
+
+`FrameProjection` **no está entrenada**: es la matriz de *embedding* de entrada que un transformer
+real aprende y que aquí se fija con una semilla para que los experimentos sean reproducibles.
+Entrenarla exigiría un objetivo para el fragmento, que este repositorio no tiene.
+
+### 5.2 La medición
+
+Corpus: el `README.md` del repositorio (2 054 tramas). Corte **temporal**: 80 % inicial para
+ajustar, 20 % final para medir. Evaluar sobre lo mismo que se entrena mediría memorización —una
+capa de 24×96 memoriza 1 600 puntos sin despeinarse y daría un 100 % sin significado—, así que la
+partición es lo único que hace interpretable el número.
+
+| Métrica | Valor |
+| --- | --- |
+| Pérdida (entropía cruzada) | 2,5596 → **1,4580** |
+| Precisión de validación (20 % final) | **53,77 %** |
+| Azar (1/32) | 3,12 % |
+| Veces el azar | **×17,2** |
+| Precisión de entrenamiento | 55,16 % |
+| Nivel 1 / 2 / 3 en validación | 0,72 / 0,56 / **0,34** |
+
+Dos lecturas honestas:
+
+* **No hay sobreajuste apreciable**: validación (53,77 %) está pegada a entrenamiento (55,16 %). La
+  cabeza aprendió la geometría del libro de códigos, no posiciones concretas.
+* **La jerarquía se ve en los números**: el nivel 1 se predice al 72 % y el 3 al 34 %. Es lo que
+  cabe esperar de una cuantización residual —el primer nivel explica el grueso y cada uno siguiente
+  corrige menos—, y es evidencia de que la curva `decode_levels` no es decorativa.
+
+Reproducible con `python scripts/train_ncm_head.py --epochs 40`.
+
+### 5.3 `generate_coarse_to_fine`: lo que el nombre promete y lo que no
+
+Los códigos de los tres niveles se predicen **en paralelo**, de una sola pasada: la cabeza ve la
+activación una vez y emite los tres bloques de logits. Lo único progresivo es la **reconstrucción**,
+que suma centroides nivel a nivel.
+
+En la NCM del paper cada nivel se predice **condicionado** al anterior. Aquí no, y el docstring lo
+dice en la primera frase para que nadie lea el nombre y asuma la mecánica. Faltan además las otras
+dos piezas del mecanismo: libros con granularidad distinta por nivel y *nested dropout*.
+
+**Y una advertencia que hay que dar junto al número:** la cabeza aproxima lo que el tokenizador
+calcula en forma cerrada (`argmin` de la distancia al libro). No lo sustituye. Su utilidad es
+predecir códigos **desde activaciones**, donde el tokenizador no tiene nada que decir.
+
+Tests: `test_entrenar_baja_la_perdida_y_supera_al_azar`,
+`test_el_ultimo_nivel_equivale_a_decodificar_los_codigos_predichos`,
+`test_generate_coarse_to_fine_es_progresivo_y_rechaza_niveles_invalidos`,
+`test_la_proyeccion_une_las_dos_dimensiones`.
+
+---
+
+## 6. Qué sigue sin existir
 
 En orden de lo que haría primero:
 
-1. **Bucle de difusión de gossip.** Elegir vecinos y mandarles `GossipMessage`. La política ya
-   existe (`select_peers`, `propagate`); falta el reloj y el cliente.
-2. **Autenticación del ingest.** Token precompartido; el concepto `requires_auth` ya viaja en el
-   anuncio.
-3. **Cancelación en el perdedor.** Requiere un identificador de petición y un endpoint de cancelación.
-4. **Cabezas de código de la NCM.** Necesitan datos `(activación → código)` que hoy no se generan,
-   y libros con granularidad distinta por nivel.
-5. **Anti-entropy** para entrega garantizada en el gossip.
+1. **Difusión epidémica a escala.** El emisor empuja a los pares conocidos; falta reconciliación de
+   vistas, detección de particiones y reparación, que es lo que hace falta cuando la flota crece.
+2. **TLS en el ingress.** El token cubre `POST /v1/gossip`; el resto de rutas sigue sin cifrar y sin
+   autenticación, y el prompt de un cliente viaja en claro por la LAN.
+3. **Entrenar el transformer.** `FrameProjection` está congelada. Sin un objetivo para el fragmento
+   no se puede aprender la proyección de entrada, y sin ella la cabeza predice sobre una base
+   arbitraria.
+4. **Cancelación en el perdedor.** Requiere un identificador de petición y un endpoint de cancelación.
+5. **Predicción condicionada entre niveles** y libros con granularidad distinta, que es lo que
+   convertiría `generate_coarse_to_fine` en el mecanismo del paper y no en un nombre con una
+   mecánica parcial detrás.
+6. **Anti-entropy con reconciliación** para entrega garantizada.
 
-Ninguna de estas cinco está medio implementada. Nombrarlas aquí es la diferencia entre un plan y
+Ninguna de estas seis está medio implementada. Nombrarlas aquí es la diferencia entre un plan y
 una ilusión.

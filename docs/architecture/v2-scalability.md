@@ -18,12 +18,14 @@
 | Lectura replicada (*hedged read*) | **Funcional** | test con pares de 10 ms y 600 ms | Sí, en el reenvío | `hecate-node/src/ingress.rs` |
 | `ModeController` (dual local/clúster) | **Funcional** | 15 tests + 3 de integración | Sí, en el worker | `mesh-orchestrator/src/mode_controller.rs` |
 | Descubrimiento mDNS | **Funcional** | 8+2 tests | Sí, con `--no-mdns` para desactivar | `mesh-discovery/src/lib.rs` |
-| Gossip (difusión epidémica) | **Algoritmo probado + recepción** | 994/1000 en 10 rondas | **A medias**: `POST /v1/gossip` recibe; nadie difunde | `mesh-discovery/src/gossip.rs` |
+| Gossip (difusión epidémica) | **Algoritmo probado + emisión y recepción** | 994/1000 en 10 rondas; test de dos nodos reales | **Sí, por empuje a pares conocidos** | `mesh-discovery/src/gossip.rs` |
 | Anti-straggler (Halda) | **Funcional** | 6 tests | Sí, vía `HaldaOptions` | `mesh-scheduler/src/halda.rs` |
 | `ensure_redundancy` | **Funcional** | 7 tests | Validación pura | `mesh-scheduler/src/plan.rs` |
 | BLE / LoRa | **Declarados** | 6 tests de la degradación | **No** — `Unsupported` | `mesh-worker-net/src/transport.rs` |
 | NCM coarse-to-fine | **Parcial y declarado** | curva `0.08416 → 0.08131` | N/A | `ncm_tokenizer/tokenizer_wrapper.py` |
 | `forward_levels` (profundidad incremental) | **Funcional** | 8 tests; último nivel = `forward()` bit a bit | N/A | `ncm_transformer/layer_fragment.py` |
+| `NcmCodeHead` (códigos desde activaciones) | **Entrenada y medida** | validación 53,77 % frente a 3,12 % de azar | N/A | `ncm_transformer/layer_fragment.py` |
+| Autenticación de `POST /v1/gossip` | **Funcional** | 401 sin token; comparación sin corte temprano | Sí | `hecate-node/src/ingress.rs` |
 
 ---
 
@@ -117,13 +119,15 @@ razonamiento en [`v3-ingress-federation.md`](v3-ingress-federation.md).
 
 ### 3.4 Lo que falta
 
-- **Transporte de difusión.** `propagate` recibe un grafo en memoria. Falta el bucle que, cada
-  intervalo, elija vecinos y mande `GossipMessage` a `POST /v1/gossip` de cada uno.
+- **Difusión epidémica a escala.** El emisor empuja a los pares **conocidos**; el grafo de
+  destinatarios es el registro local, no la topología. Con flotas grandes «anunciarse a todos los
+  conocidos» deja de ser `O(N · log N)` y no hay reconciliación de vistas ni reparación tras
+  partición.
 - **ADR de transporte.** Regla del proyecto: dependencia nueva pide ADR. `libp2p` traería decenas
   de crates y un modelo de identificadores que aquí no se usa.
-- **Anti-entropy** si se quiere entrega garantizada.
-- **Autenticación del ingest.** El token del enjambre existe como concepto (`requires_auth`) y no
-  está conectado al ingress. Es el primer sitio donde debe exigirse.
+- **Anti-entropy con reconciliación** si se quiere entrega garantizada.
+- **TLS en el ingress.** El token precompartido ya autentica `POST /v1/gossip`, pero el resto de
+  rutas y el viaje por la LAN siguen en claro.
 
 ---
 
