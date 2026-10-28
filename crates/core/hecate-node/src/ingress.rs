@@ -927,7 +927,8 @@ impl IngressState {
 
         let (status, value) =
             last_failure.unwrap_or_else(|| error_body(502, "no quedaban réplicas a las que pedir"));
-        let resumen = format!("{routing_note}; lectura replicada a {total} réplicas, todas fallaron");
+        let resumen =
+            format!("{routing_note}; lectura replicada a {total} réplicas, todas fallaron");
         Self::annotate(status, value, resumen, started, Some(total))
     }
 
@@ -1420,8 +1421,14 @@ mod tests {
         let mensaje = GossipMessage::new(
             "nodo-b",
             7,
-            GossipPayload::announce("nodo-b", "10.0.0.2", 8100, 9100, vec!["ncm-code".to_owned()])
-                .with_skill("ncm-code", "code"),
+            GossipPayload::announce(
+                "nodo-b",
+                "10.0.0.2",
+                8100,
+                9100,
+                vec!["ncm-code".to_owned()],
+            )
+            .with_skill("ncm-code", "code"),
         );
         // Forma de tanda, que es lo que produce una ronda de difusión.
         let cuerpo = serde_json::to_vec(&vec![mensaje]).expect("serializar");
@@ -1454,11 +1461,8 @@ mod tests {
     #[tokio::test]
     async fn un_anuncio_ilegible_es_400_y_no_toca_el_registro() {
         let state = state_with_ingest(true);
-        let (status, body) = dispatch(
-            &peticion("POST", GOSSIP_PATH, b"{esto no es json}"),
-            &state,
-        )
-        .await;
+        let (status, body) =
+            dispatch(&peticion("POST", GOSSIP_PATH, b"{esto no es json}"), &state).await;
         assert_eq!(status, 400);
         assert!(body["error"]["message"].is_string());
         assert_eq!(state.build_registry().remote.len(), 0);
@@ -1509,7 +1513,11 @@ mod tests {
         );
 
         let registry = state.build_registry();
-        assert_eq!(registry.remote.len(), 1, "el par tiene que estar en el registro");
+        assert_eq!(
+            registry.remote.len(),
+            1,
+            "el par tiene que estar en el registro"
+        );
         let (node, handle, _) = &registry.remote[0];
         assert_eq!(node.as_str(), "nodo-b");
         assert_eq!(handle.model_id, "ncm-code");

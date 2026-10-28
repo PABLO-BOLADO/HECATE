@@ -399,7 +399,10 @@ mod tests {
         let forwarded = message.forwarded();
         assert_eq!(forwarded.message_id, message.message_id);
         assert_eq!(forwarded.hop, 1);
-        assert_eq!(forwarded.payload, payload, "el anuncio viaja con el mensaje");
+        assert_eq!(
+            forwarded.payload, payload,
+            "el anuncio viaja con el mensaje"
+        );
         assert_eq!(forwarded.payload.models, vec!["ncm-chat".to_owned()]);
     }
 
@@ -417,7 +420,9 @@ mod tests {
     #[test]
     fn un_anuncio_completo_se_convierte_en_nodo_del_registro() {
         let payload = anuncio("nodo-b", 8100, vec!["ncm-code"]).with_skill("ncm-code", "code");
-        let node = payload.to_discovered_node().expect("el anuncio es utilizable");
+        let node = payload
+            .to_discovered_node()
+            .expect("el anuncio es utilizable");
         assert_eq!(node.node_id, "nodo-b");
         assert_eq!(node.host, "10.0.0.9");
         assert_eq!(node.port, 9001);
@@ -446,7 +451,11 @@ mod tests {
                 .to_discovered_node()
                 .is_none()
         );
-        assert!(anuncio("nodo-b", 0, Vec::new()).to_discovered_node().is_none());
+        assert!(
+            anuncio("nodo-b", 0, Vec::new())
+                .to_discovered_node()
+                .is_none()
+        );
     }
 
     #[test]
@@ -469,7 +478,10 @@ mod tests {
         let restored: GossipMessage = serde_json::from_str(&text).expect("deserializar");
         assert_eq!(restored.payload, payload);
         assert_eq!(restored.payload.ingress_port, 8100);
-        assert_eq!(restored.payload.skills.get("ncm-code").map(String::as_str), Some("code"));
+        assert_eq!(
+            restored.payload.skills.get("ncm-code").map(String::as_str),
+            Some("code")
+        );
     }
 
     #[test]
