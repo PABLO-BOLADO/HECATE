@@ -207,8 +207,17 @@ doctor:
 # --- web (Cloudflare Pages) --------------------------------------------------
 
 # Puertas del sitio: typecheck, lang, csp, external, build y presupuestos.
+# Aborta en la primera roja, asi que build puede no llegar a correr: para lo que
+# se publica esta site-verify, que construye primero y no se corta.
 site-check:
     npm --prefix tools/web run verify
+
+# Pipeline del sitio en el orden que no puede mentir: build primero (para que las
+# auditorias midan este arbol y no el bundle anterior), luego las seis puertas
+# acumulando fallos en vez de abortar, luego las 18 auditorias de navegador. Es
+# lo que exige site-deploy.
+site-verify:
+    npm --prefix tools/web run verify:full
 
 # Audita en Chrome la matriz visual, teclado, movimiento reducido y contraste.
 site-ux:
@@ -220,5 +229,5 @@ site-preview:
 
 # Publica site/ en el proyecto `hecateforge`. Exige `npx wrangler login` o
 # CLOUDFLARE_API_TOKEN en el entorno. Manual: docs/hosting-cloudflare.md.
-site-deploy: site-check
+site-deploy: site-verify
     npx --yes wrangler pages deploy
