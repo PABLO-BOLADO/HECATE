@@ -1,6 +1,6 @@
 # HECATE Status Report — 2026-10-28
 
-> Foto fija del repositorio en `main` @ `5d766b2`. Todas las cifras están **medidas en este
+> Foto fija del repositorio en `main` @ `v1.9.0`. Todas las cifras están **medidas en este
 > equipo**, no estimadas. Cuando algo no se ha medido, se dice: es la regla que el proyecto aplica
 > desde `v1.1.0` y la razón de que este documento tenga una sección de huecos más larga que la de
 > logros.
@@ -11,24 +11,25 @@
 
 | Métrica | Valor | Cómo se obtuvo |
 | --- | --- | --- |
-| Tests de Rust **definidos** | **684** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Tests de Rust **ejecutados por defecto** | **678**, 0 fallos | `cargo test --workspace` |
+| Tests de Rust **definidos** | **755** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Tests de Rust **ejecutados por defecto** | **749**, 0 fallos | `cargo test --workspace` |
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
-| Avisos de `clippy::pedantic` | **0** fuera de las 10 excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
-| Tests de Python | **257**, 0 fallos | `pytest` |
+| Avisos de `clippy::pedantic` | **0** fuera de las excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
+| Tests de Python | **277**, 0 fallos | `pytest` |
 | Errores de `ruff` | **0** (reglas `ALL`) | `ruff check python tests scripts` |
-| Errores de `mypy` | **0** en modo estricto, 33 ficheros | `mypy python` |
-| Cobertura de Python | **94,37 %** (líneas 95,14 % · ramas 92,60 %) | `pytest --cov=hecate` |
+| Errores de `mypy` | **0** en modo estricto | `mypy` sobre `python/hecate` |
+| Cobertura de Python | **94,38 %** (líneas 95,14 % · ramas 92,60 %) | `pytest --cov=hecate` |
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
-| Pasos de verificación | **21**, todos en verde | `scripts/verify.sh` |
-| Tamaño | 34 333 líneas Rust · 6 311 Python | `Get-Content \| Measure-Object -Line` |
-| Versión | `1.3.0` publicada; `1.4.0` en preparación | 18 etiquetas, la última `v1.3.0` |
+| Pasos de verificación | **22**, todos en verde | `scripts/verify.sh` |
+| Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
+| Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
+| Versión | `1.9.0` publicada; `1.10.0` en preparación | 23 etiquetas, la última `v1.9.0` |
 
-La diferencia entre 684 y 678 no es un redondeo: son los 6 tests de
+La diferencia entre 755 y 749 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
-están tras `#[ignore]`. Publicar «684 tests pasando» sin decir que 6 no se ejecutan sería
+están tras `#[ignore]`. Publicar «755 tests pasando» sin decir que 6 no se ejecutan sería
 exactamente el tipo de cifra que este repositorio evita.
 
 Ninguna cifra de este informe está escrita a mano en los documentos del sitio: `count-tests.sh`
@@ -159,8 +160,8 @@ Ordenado por lo que rompería primero en un despliegue real.
 | **NCM coarse-to-fine** | `NcmConditionedCodeHead` **encadena** los niveles de verdad y aplica ***nested dropout*** desde `v1.5.0`; `NcmCodeHead` sigue siendo la cabeza paralela entrenada | Los pesos de condicionamiento **no están entrenados** (faltan pares por nivel) y el libro sigue teniendo la misma granularidad en los tres niveles |
 | **`FrameProjection` congelada** | Matriz sembrada, equivalente a la de *embedding* de entrada | Entrenarla junto al fragmento: exige un objetivo que el repo no tiene |
 | **Gossip «epidémico»** | Anti-entropy por **empuje a pares conocidos**; el grafo de destinatarios es el registro local, no la topología | Reenvío con dedup y límite de saltos, o anti-entropy con reconciliación de vistas |
-| **QUIC: el beneficio que se le atribuía no aplica** | Motor real con `quinn` (`--transport quic`), flujos independientes y un nodo servido por QUIC de extremo a extremo. El `PeerPool` ya abre **una conexión por petición**, así que el bloqueo de cabeza de cola nunca ocurrió: medido con 50 peticiones y la primera retenida 500 ms, TCP con 50 conexiones responde la última rápida en **4,5 ms** y QUIC con 50 flujos en **92–270 ms**. QUIC resuelve un problema que `v1.6.0` ya tenía resuelto por otra vía | Un escenario donde QUIC gane de verdad: `IDLE_PER_PEER` (32) agotado contra el mismo par, o un enlace con pérdida. Con `netem` y dos máquinas se puede; en loopback, no |
-| **Salida por flujos, pero el pool sigue siendo por conexión** | Desde `v1.8.0` el `PeerPool` guarda `Box<dyn TransportStream>` y conecta por `TransportConnector`, así que el transporte es intercambiable | `IDLE_PER_PEER` sigue contando **conexiones**, no flujos: con QUIC se reutiliza el flujo, no se multiplexa. Multiplexar de verdad exige devolver varios flujos vivos del mismo par en vez de uno |
+| **Salida por flujos, ya multiplexada y medida** | Desde `v1.9.0` el `QuicConnector` mantiene **una** conexión por par y abre un flujo por petición; medido en `docs/benchmarks/quic-stress.md` (D y E): 50 peticiones concurrentes sobre **1 conexión y 50 flujos** tardan **34,9 ms con un solo handshake**, frente a **493,4 ms y 50 handshakes** si se abre una conexión por petición. **14,1×** | Que eso venza a TCP: contra una conexión TCP por petición siguen empatados en loopback (6,6 ms frente a 9,9 ms de última rápida). La ventaja aparece con un RTT real o con pérdida, y eso pide `netem` de verdad |
+| **La pérdida sigue sin poder medirse por debajo de TCP** | `mesh-net-emulator` (crate nuevo, `v1.9.0`) mide latencia y cola sin Docker: 100 peticiones con 5 % de pérdida → **100/100 respondidas**, p50 30,2 ms y p95 35,3 ms (`docs/benchmarks/netem.md`) | La condición del ADR 0009 es descarte **por debajo** de TCP. Un proceso de usuario no puede: sus descartes ya fueron confirmados y nadie retransmite. Falta `tc qdisc netem` en dos máquinas o dos contenedores |
 | **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador |
 | **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
 
@@ -179,8 +180,13 @@ Ordenado por lo que rompería primero en un despliegue real.
 - **QUIC no es el transporte por omisión** (ADR 0015): decisión tomada **contra** la hipótesis del
   ticket que la pedía. El estrés mide bloqueo de cabeza de cola en TCP con una conexión y su
   ausencia en QUIC, pero también que el `PeerPool` ya lo evitaba abriendo una conexión por petición,
-  y que en esa comparación TCP gana por 20–60×. Se reabre con un escenario de pérdida o con
-  multiplexación real de flujos.
+  y que en esa comparación TCP gana por 20–60×. **La condición 1 del ADR se cumplió en `v1.9.0`**
+  (multiplexación real, medida en 14,1×); la condición 2, pérdida real, sigue abierta.
+- **La skill elige backend sólo si nadie nombra el modelo** (`v1.9.0`): con `--skill` declarado y
+  un prompt clasificado, la consulta viaja con `model_id` vacío —comodín que el router ya
+  soportaba— y la especialidad reparte entre backends. Con modelo explícito la skill vuelve a ser
+  un filtro, no un redirector. Se reabre si aparece un cliente que necesite las dos cosas a la vez:
+  hoy pedir «matemáticas» a `ncm` es un 404 deliberado, no un reenvío silencioso.
 
 ---
 
@@ -215,7 +221,12 @@ Ordenado por lo que rompería primero en un despliegue real.
    porque abre una conexión por petición. En la comparación que el propio test propuso —50
    peticiones, la primera retenida 500 ms— TCP tarda **4,5 ms** en servir la última rápida y QUIC
    entre **92 y 270 ms**.
-8. **Multiplexar de verdad sobre QUIC.** Hoy `IDLE_PER_PEER` cuenta conexiones y con QUIC se
-   reutiliza un flujo, no se abren varios en paralelo. Devolver varios flujos vivos del mismo par
-   es el único diseño que convierte los flujos independientes en algo que el reenvío aproveche, y
-   el único escenario donde QUIC puede ganar a la conexión por petición.
+8. **Multiplexar de verdad sobre QUIC.** Hecho en `v1.9.0`: la condición se cumplió, y al cumplirla
+   apareció un defecto real. `QuicConnector::connection` soltaba el candado antes del *handshake*,
+   así que 50 peticiones simultáneas con el pool frío abrían 50 conexiones TLS (50 handshakes)
+   mientras el código «parecía» multiplexar. Corregido, y el instrumento que debía delatarlo también
+   estaba mal: `open_connections()` contaba entradas del mapa y la segunda conexión sobrescribía la
+   entrada de la primera. Ahora `handshakes()` cuenta lo que ocurre, no lo que se guarda.
+9. **Medir con `netem` de verdad.** Es lo único que falta para cerrar el ADR 0009, y ahora está
+   claro por qué: no falta instrumento en el repositorio sino descarte por debajo de TCP.
+   `mesh-net-emulator` cubre todo lo demás (latencia, cola, robustez del framing) sin Docker.

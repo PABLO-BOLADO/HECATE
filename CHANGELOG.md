@@ -7,6 +7,67 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [1.9.0] - 2026-10-28
+
+La version que cumple las dos condiciones de reapertura que los ADR dejaron abiertas, y que al
+intentar cumplirlas encontro que una de las cosas que se daban por hechas no lo estaba.
+
+### Anadido
+
+- **`mesh-net-emulator`**: emulador de enlace en Rust (retardo y perdida sobre sockets reales) para
+  medir sin Docker ni privilegios. Dos modos, nombrados por lo que hacen de verdad:
+  `Perdida::Retardo` (la perdida tal como la ve la aplicacion sobre TCP: un tramo se retiene un
+  RTT y se entrega intacto) y `Perdida::Descarte` (tira bytes; modela corrupcion, **no** perdida de
+  red). Incluye el binario `netem-proxy` para ponerlo delante de un nodo real.
+  El crate documenta en su cabecera que **no** satisface el ADR 0009: un proceso de usuario esta por
+  encima de TCP y no puede descartar bajo el.
+- **Tapping de IAs en el ingress**: con `--skill modelo=especialidad`, una peticion que **no**
+  nombra modelo y cuyo prompt se clasifica se reparte entre los backends que declaran cada
+  especialidad. Dos IAs distintas detras de un solo ingress, elegidas por capacidad y no por
+  nombre. Medido en `tests/ingress.rs` con dos pares (`code` y `math`) y el modelo local declarando
+  `chat`.
+- **`QuicConnector::handshakes()`**: contador de handshakes completados. Es el instrumento que
+  distingue «multiplexar» de «reutilizar el mapa».
+
+### Corregido
+
+- **El `QuicConnector` abria una conexion por tarea al arrancar en frio.** `connection()` soltaba
+  el candado antes del handshake, asi que N peticiones simultaneas encontraban el mapa vacio y cada
+  una pagaba su propio TLS 1.3: N handshakes creyendo pagar uno. El candado se mantiene ahora
+  durante el handshake. El primer acceso concurrente a un par se serializa; se paga una vez por par
+  y proceso.
+- **El instrumento que lo habria delatado tambien mentia.** `open_connections()` contaba entradas
+  del mapa, y la segunda conexion sobrescribia la entrada de la primera: la vieja seguia viva con
+  sus flujos pero ya no aparecia. El test habria pasado con 50 conexiones abiertas.
+- **La skill no podia elegir backend.** El router exige coincidencia exacta de `model_id` y la
+  consulta llevaba siempre el modelo local, asi que la skill solo restaba candidatos: un prompt de
+  codigo sin modelo acababa en el modelo local o en un 404. Ahora, cuando el cliente no nombra
+  modelo y el operador declaro skills, la consulta viaja con `model_id` vacio (comodin que el
+  router ya soportaba) y la skill pasa de filtro a selector. Sin skills declaradas el
+  comportamiento es identico al anterior.
+- **El modelo reenviado es el del experto elegido**, no el pedido. En el camino comodin no
+  coinciden, y mandar el modelo local a un experto que sirve otro seria un 404 en el par.
+
+### Medido
+
+- **Multiplexacion sobre una conexion** (`docs/benchmarks/quic-stress.md`, experimentos D y E), 50
+  peticiones concurrentes con servidor uniforme: 1 conexion + 50 flujos **34,9 ms y 1 handshake**
+  frente a 50 conexiones + 1 flujo **493,4 ms y 50 handshakes**. **14,1x**, la primera medicion del
+  repositorio en la que QUIC gana algo. No cambia la decision del ADR 0015: contra TCP con una
+  conexion por peticion siguen empatados en loopback (6,6 ms frente a 9,9 ms).
+- **Robustez bajo perdida** (`docs/benchmarks/netem.md`): 100 peticiones a traves del emulador con
+  5 % de perdida y 5 ms, **100/100 respondidas**, p50 30,2 ms y p95 35,3 ms frente a 0,11 ms y
+  0,28 ms sin emulador. Con el 30 % el p95 se separa del p50 un 43 %: la perdida aparece en la cola
+  y no como bytes perdidos.
+- **Granularidad del temporizador en Windows**: `sleep` no baja de ~15,6 ms, asi que un retardo
+  declarado de 5 ms cuesta ~15 ms por sentido. Documentado, porque si no las cifras parecen
+  erroneas.
+
+### Notas
+
+- El ADR 0015 queda con su condicion 1 cumplida y medida. La condicion 2 (perdida real por debajo
+  de TCP) sigue abierta, y ahora se sabe exactamente por que: falta `tc qdisc netem`, no la maquina.
+
 ## [1.8.0] - 2026-10-28
 
 El `PeerPool` pasa al conector de flujos, y con ello se cierra la última pieza que seguía nombrando

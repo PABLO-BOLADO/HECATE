@@ -157,4 +157,3 @@ dependencias.
 Lo que sí cambia es que **la condición 1 del ADR 0015 está cumplida y medida**: el pool multiplexa
 de verdad, sobre una conexión y con un solo *handshake*. La condición 2 —pérdida real— sigue
 abierta, y ahora tiene instrumento propio en `docs/benchmarks/netem.md`.
-

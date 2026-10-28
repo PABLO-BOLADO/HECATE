@@ -40,6 +40,11 @@ CHANGELOG = ROOT / "CHANGELOG.md"
 CITATION = ROOT / "CITATION.cff"
 METRICS = ROOT / "examples" / "metrics.json"
 
+#: Versión del **formato** Citation File Format, que exige la especificación y valida GitHub al
+#: renderizar la cita. No tiene nada que ver con la versión del proyecto, y confundirlas deja un
+#: CFF inválido que el renderizador rechaza en silencio.
+CFF_VERSION = "1.2.0"
+
 #: Ficheros que muestran la versión y no tienen otro comprobador que los cubra.
 VERSION_HOLDERS = (
     "README.md",
@@ -185,7 +190,20 @@ def check_citation(expected: str) -> bool:
     if declared != expected:
         fail(f"CITATION.cff declara versión {declared!r}, Cargo.toml dice {expected!r}")
         return False
-    ok(f"CITATION.cff declara {expected}")
+    # `cff-version` es la versión del **formato** Citation File Format, no la del proyecto: la
+    # especificación exige 1.2.0 y la valida el propio GitHub al renderizar la cita. En la 1.8.0 un
+    # `str.replace("version: 1.8.0", ...)` cayó en esta línea —la primera del fichero, que contiene
+    # esa subcadena— y dejó un CFF inválido sin que ninguna puerta lo mirara: esta comprobación
+    # existía sólo para `version:` y `cff-version` quedó fuera.
+    formato = re.search(r"^cff-version:\s*\"?([^\"\n]+)\"?\s*$", text, flags=re.MULTILINE)
+    if formato is None or formato.group(1).strip() != CFF_VERSION:
+        encontrado = "ninguno" if formato is None else repr(formato.group(1).strip())
+        fail(
+            f"CITATION.cff declara cff-version {encontrado}, que no es "
+            f"{CFF_VERSION!r}: ese campo es el formato CFF, no la versión del proyecto"
+        )
+        return False
+    ok(f"CITATION.cff declara {expected} y el formato CFF {CFF_VERSION}")
     return True
 
 
