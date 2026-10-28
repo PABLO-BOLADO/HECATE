@@ -41,6 +41,7 @@ pub mod gate;
 pub mod kv_cache;
 pub mod mock;
 pub mod pool;
+pub mod quic;
 pub mod telomerase;
 pub mod transport;
 pub mod transport_quic;
@@ -60,6 +61,10 @@ pub use kv_cache::{
 };
 pub use mock::MockDataPlane;
 pub use pool::PeerPool;
+pub use quic::{
+    ALPN, MAX_CONCURRENT_STREAMS, QuicConnector, QuicListener, QuicStream, certificados_desde_pem,
+    clave_desde_pem, client_config, server_config,
+};
 pub use telomerase::Telomerase;
 pub use transport::{
     OpenedTransport, RdmaProbe, TcpEngine, TcpStreamChannel, TcpStreamConnector, TcpStreamListener,

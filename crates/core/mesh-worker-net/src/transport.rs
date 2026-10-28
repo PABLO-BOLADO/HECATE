@@ -54,11 +54,14 @@ pub const MAX_PAYLOAD_BYTES: usize = 64 * 1024 * 1024;
 
 /// Backend de transporte seleccionable.
 ///
-/// Sólo existen las variantes que este crate puede ejecutar. No hay variante
-/// `Quic` a propósito: un valor del enum que siempre devolviera error sería un
-/// stub disfrazado y rompería la promesa de que todo el código es ejecutable.
-/// Añadir QUIC (por ejemplo con `quinn`) implica añadir la variante *y* el motor
-/// en el mismo cambio.
+/// Sólo existen las variantes que este crate puede ejecutar. `Ble` y `LoRa` son la excepción
+/// declarada: se nombran para que la política pueda pedirlas y para que un despliegue pueda decir
+/// que las prefiere sin que el código finja hablarlas, pero devuelven [`TransportError::Unsupported`].
+///
+/// `Quic` estaba en ese grupo hasta `v1.7.0`, y su comentario decía literalmente que un valor del
+/// enum que siempre devolviera error sería «un stub disfrazado». Ya no lo es: el motor existe en
+/// [`crate::quic`] y habla por él el flag `--transport quic`. La variante se añadió **en el mismo
+/// cambio** que el motor, que es la condición que este mismo comentario exigía.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum TransportBackend {
@@ -66,6 +69,12 @@ pub enum TransportBackend {
     RoceV2,
     /// TCP con framing de longitud sobre Tokio. Portable, siempre disponible.
     Tcp,
+    /// QUIC sobre UDP con TLS 1.3 y flujos independientes. Disponible vía `quinn`.
+    ///
+    /// La ventaja que aporta **no** es un RTT menor: en una LAN es el mismo. Es evitar el
+    /// *handshake* al abrir un flujo nuevo sobre una conexión ya establecida. Por eso
+    /// [`Self::reference_rtt_us`] lo declara igual que TCP en lugar de inventarle una ventaja.
+    Quic,
     /// Bluetooth Low Energy (GATT). **No implementado**: sólo declarado.
     ///
     /// Existe como variante para que la política de selección pueda nombrarlo y para que un
@@ -85,6 +94,7 @@ impl TransportBackend {
         match self {
             Self::RoceV2 => "rocev2",
             Self::Tcp => "tcp",
+            Self::Quic => "quic",
             Self::Ble => "ble",
             Self::LoRa => "lora",
         }
@@ -99,7 +109,10 @@ impl TransportBackend {
     pub const fn reference_rtt_us(self) -> u32 {
         match self {
             Self::RoceV2 => 8,
-            Self::Tcp => 250,
+            // QUIC en LAN: el mismo RTT que TCP una vez establecida la conexión. Declarar menos
+            // sería vender una ventaja que no existe; la que sí aporta es no repetir el
+            // *handshake* al abrir un flujo nuevo, y eso no cabe en un RTT de referencia.
+            Self::Tcp | Self::Quic => 250,
             // BLE: intervalo de conexión típico 7,5–30 ms; se usa el mínimo como referencia.
             Self::Ble => 7_500,
             // LoRaWAN clase A: la ventana de recepción tras transmitir domina el RTT. Las
@@ -635,6 +648,9 @@ pub fn probe_rdma() -> RdmaProbe {
 pub fn select_backend(preferred: TransportBackend) -> (TransportBackend, Option<String>) {
     match preferred {
         TransportBackend::Tcp => (TransportBackend::Tcp, None),
+        // QUIC tiene motor: no se degrada. Lo que decide si conviene es la política de
+        // `transport_quic`, que es otra pregunta.
+        TransportBackend::Quic => (TransportBackend::Quic, None),
         TransportBackend::Ble | TransportBackend::LoRa => (
             TransportBackend::Tcp,
             Some(format!(
@@ -681,6 +697,15 @@ pub async fn open_strict(
             let engine = TcpEngine::connect(address).await?;
             Ok(std::sync::Arc::new(engine))
         }
+        // Este camino abre un [`TransportEngine`], que es de un solo flujo y por tanto **no**
+        // puede llevar QUIC sin tirar su ventaja. QUIC se usa por los traits de flujo
+        // ([`crate::quic::QuicConnector`]), no por aquí.
+        TransportBackend::Quic => Err(TransportError::Unsupported {
+            backend,
+            reason: "QUIC sólo se ofrece por los traits de flujo (TransportConnector); \
+                     TransportEngine es de un solo flujo y tiraría la multiplexación"
+                .to_owned(),
+        }),
         TransportBackend::RoceV2 => {
             let probe = probe_rdma();
             Err(TransportError::Unsupported {

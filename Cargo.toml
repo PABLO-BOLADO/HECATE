@@ -13,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.6.0"
+version = "1.7.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -49,6 +49,12 @@ proptest = "1.12.0"
 # Firma ed25519 de los anuncios de gossip. Decisión y coste medido en el ADR 0012.
 ed25519-dalek = { version = "2.1.1", default-features = false, features = ["std", "rand_core"] }
 sha2 = "0.10.9"
+# QUIC: pila completa (TLS 1.3 + multiplexacion de flujos). Coste y decision en el ADR 0014.
+# `ring` compila codigo C: exige el linker de WinLibs, que este proyecto ya usa.
+quinn = { version = "0.11.9", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rustls = { version = "0.23.35", default-features = false, features = ["ring", "std"] }
+# Lectura de certificados y claves en PEM para el servidor QUIC.
+rustls-pemfile = "2.2.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

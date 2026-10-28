@@ -31,8 +31,15 @@ tokio = { workspace = true, features = [
 ] }
 tonic.workspace = true
 tracing.workspace = true
+# QUIC. Coste (66 cajas) y razon en el ADR 0014.
+quinn.workspace = true
+rustls.workspace = true
+rustls-pemfile.workspace = true
 
 [dev-dependencies]
+# Certificados efimeros para los tests de QUIC. QUIC exige TLS 1.3: no hay modo sin
+# cifrar, asi que sin certificado no se puede ni probar el motor.
+rcgen = "0.13.2"
 proptest.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time"] }
 tonic = { workspace = true, features = ["transport"] }
