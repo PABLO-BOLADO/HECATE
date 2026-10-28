@@ -176,7 +176,7 @@ OPCIONES DE `serve`:
   --gossip-emit           Anuncia este nodo por gossip a los pares conocidos
   --gossip-interval-ms <n> Periodo del anuncio de gossip (5000)
   --gossip-host <ip>      Dirección que se publica en el anuncio (la de --listen)
-  --gossip-fanout <n>     Pares a los que anunciarse por ronda (todos por defecto)
+  --gossip-fanout <n>     Pares a los que reenviar cada ronda (3 por defecto; 0 = todos)
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
   --skill <modelo=skill>  Skill que cubre un modelo (repetible). Sin declarar,
                           el experto es de propósito general.
@@ -537,6 +537,11 @@ async fn serve(args: &[String]) -> CliResult {
             .unwrap_or(1_000),
     );
     let stop_discovery = Arc::new(AtomicBool::new(false));
+    // El canal de reenvío se crea antes del ingress: el ingress es quien encola los anuncios
+    // recibidos y el emisor quien los reenvía. Si el emisor no está activo no hay receptor, y en
+    // ese caso el ingress no debe encolar nada — una cola sin lector crece sin fin.
+    let gossip_emit_enabled = flag(args, "--gossip-emit") && ingress_port.is_some();
+    let (gossip_relay_tx, gossip_relay_rx) = tokio::sync::mpsc::unbounded_channel();
     let discovery_task = if discovery_enabled {
         Some(spawn_discovery(DiscoveryConfig {
             node_id: node_id.clone(),
@@ -608,6 +613,9 @@ async fn serve(args: &[String]) -> CliResult {
             ingress_config.skills = parse_skills(args)?;
             ingress_config.gossip_ingest = flag(args, "--gossip-ingest");
             ingress_config.gossip_token = value(args, "--gossip-token").map(str::to_owned);
+            if gossip_emit_enabled {
+                ingress_config.gossip_relay = Some(gossip_relay_tx.clone());
+            }
             ingress_config.replicated_read_fanout = value(args, "--replicated-read-fanout")
                 .map(|raw| {
                     raw.parse::<usize>()
@@ -652,7 +660,7 @@ async fn serve(args: &[String]) -> CliResult {
     };
     // El emisor sólo tiene sentido con un ingress abierto (es donde se recibe el anuncio) y con
     // un registro que pueda llenarse: se arranca después del ingress para conocer su puerto.
-    let gossip_task = if flag(args, "--gossip-emit") && ingress_port.is_some() {
+    let gossip_task = if gossip_emit_enabled {
         let advertised_host =
             value(args, "--gossip-host").map_or_else(|| advertised_host(&address), str::to_owned);
         if advertised_host == "127.0.0.1" {
@@ -671,7 +679,7 @@ async fn serve(args: &[String]) -> CliResult {
         let fanout = value(args, "--gossip-fanout")
             .map(|raw| raw.parse::<usize>().map_err(|_| "--gossip-fanout inválido"))
             .transpose()?
-            .unwrap_or(usize::MAX);
+            .unwrap_or(DEFAULT_GOSSIP_FANOUT);
         Some(spawn_gossip_emitter(GossipEmitConfig {
             node_id: node_id.clone(),
             host: advertised_host,
@@ -683,6 +691,7 @@ async fn serve(args: &[String]) -> CliResult {
             interval,
             fanout,
             registry: node_registry.clone(),
+            relay: Some(gossip_relay_rx),
             stop: Arc::clone(&stop_discovery),
         }))
     } else {
@@ -849,12 +858,43 @@ struct GossipEmitConfig {
     token: Option<String>,
     /// Periodo entre rondas.
     interval: Duration,
-    /// Vecinos a los que anunciarse por ronda. `0` o `usize::MAX` significa «todos los conocidos».
+    /// Vecinos a los que reenviar por ronda. `0` o `usize::MAX` significa «todos los conocidos».
+    ///
+    /// Por defecto [`DEFAULT_GOSSIP_FANOUT`]: con reenvío, elegir pocos es lo que mantiene el coste
+    /// en `O(N · log N)` en vez de `O(N²)`.
     fanout: usize,
     /// Registro compartido: de aquí salen los destinatarios y aquí entran los que llegan.
     registry: NodeRegistry,
+    /// Anuncios recibidos que hay que reenviar, puestos aquí por el ingress.
+    relay: Option<tokio::sync::mpsc::UnboundedReceiver<GossipMessage>>,
     /// Bandera de parada cooperativa.
     stop: Arc<AtomicBool>,
+}
+
+/// Vecinos a los que se reenvía cada anuncio cuando no se dice otra cosa.
+///
+/// **Por qué 3 y no «todos».** Con fanout = todos, cada nodo habla con todos sus conocidos y el
+/// coste por ronda es `O(N²)`; es lo que había y por eso no escalaba. Con 3 y **reenvío**, cada
+/// anuncio llega a los vecinos de los vecinos: el número de nodos alcanzados crece de forma
+/// exponencial hasta saturar, que es la propiedad que hace útil el gossip.
+///
+/// **Por qué el reenvío es imprescindible para poder bajar el fanout.** Sin reenvío, bajar el
+/// fanout *empeora el descubrimiento*: cada nodo avisa a menos pares y nadie pasa la voz, así que
+/// bajar de «todos» a 3 recortaría la cobertura en un factor 3 sin ganar nada. El orden importa.
+pub const DEFAULT_GOSSIP_FANOUT: usize = 3;
+
+/// Identificadores de mensajes recordados para no reenviar dos veces el mismo anuncio.
+///
+/// Un tope y no un crecimiento sin fin: el emisor vive tanto como el nodo y recordar todos los
+/// `message_id` de la historia sería una fuga de memoria lenta. Al llegar al tope se vacía, lo que
+/// acepta reenviar algún anuncio viejo a cambio de no crecer; el tope de saltos sigue impidiendo
+/// los bucles.
+const GOSSIP_SEEN_CAPACITY: usize = 4096;
+
+/// Destinatario de un anuncio: identidad para excluir al origen y dirección para llamarle.
+struct GossipPeer {
+    node_id: String,
+    address: String,
 }
 
 /// Secuencia monótona del emisor, para que cada anuncio tenga un identificador distinto.
@@ -886,36 +926,12 @@ fn announcement(config: &GossipEmitConfig, sequence: u64) -> Option<GossipMessag
     Some(GossipMessage::new(&config.node_id, sequence, payload))
 }
 
-/// Una ronda de anuncio: manda el propio anuncio a `fanout` pares conocidos.
-///
-/// Devuelve cuántos envíos se intentaron y cuántos respondieron `2xx`. Los fallos se registran a
-/// `debug` y no interrumpen: un par caído no puede detener el descubrimiento del resto, y con un
-/// nodo que arranca antes que sus vecinos los primeros intentos fallan por diseño.
-///
-/// # Qué es y qué no es
-///
-/// * **Es** anti-entropy por empuje a los pares **conocidos**: cada nodo cuenta lo suyo y el
-///   receptor lo incorpora. Eso basta para que un nodo nuevo aparezca sin semilla manual.
-/// * **No es** la difusión epidémica de [`select_peers`] a escala: aquí el grafo de destinatarios
-///   es el registro local, no la topología completa. Con flotas grandes, elegir `fanout` vecinos
-///   sobre la lista de conocidos deja de ser equivalente a alcanzar a todos, y ahí hace falta el
-///   transporte y el anti-entropy de verdad.
-async fn gossip_round(
-    config: &GossipEmitConfig,
-    sequence: u64,
-    timeout: Duration,
-) -> (usize, usize) {
-    let Some(message) = announcement(config, sequence) else {
-        return (0, 0);
-    };
-    let Ok(body) = serde_json::to_string(&message) else {
-        warn!("el anuncio de gossip no se pudo serializar");
-        return (0, 0);
-    };
+/// Pares alcanzables ahora mismo: los del registro con puerto de ingress válido, sin uno mismo.
+fn gossip_peers(config: &GossipEmitConfig) -> Vec<GossipPeer> {
     let Ok(nodes) = config.registry.snapshot() else {
-        return (0, 0);
+        return Vec::new();
     };
-    let reachable: Vec<(String, u16)> = nodes
+    nodes
         .into_iter()
         .filter(|node| node.node_id != config.node_id)
         .filter_map(|node| {
@@ -923,22 +939,45 @@ async fn gossip_round(
             if !(1.0..=f64::from(u16::MAX)).contains(&port) {
                 return None;
             }
-            Some((node.host, port as u16))
+            Some(GossipPeer {
+                address: format!("{}:{}", node.host, port as u16),
+                node_id: node.node_id,
+            })
         })
+        .collect()
+}
+
+/// Entrega un mensaje a `fanout` pares elegidos al azar, excluyendo al origen.
+///
+/// Devuelve cuántos envíos se intentaron y cuántos respondieron `2xx`. Los fallos se registran a
+/// `debug` y no interrumpen: un par caído no puede detener el descubrimiento del resto, y con un
+/// nodo que arranca antes que sus vecinos los primeros intentos fallan por diseño.
+async fn deliver(
+    config: &GossipEmitConfig,
+    message: &GossipMessage,
+    peers: &[GossipPeer],
+    exclude_origin: bool,
+    seed: u64,
+    timeout: Duration,
+) -> (usize, usize) {
+    let Ok(body) = serde_json::to_string(message) else {
+        warn!("un anuncio de gossip no se pudo serializar");
+        return (0, 0);
+    };
+    let candidates: Vec<String> = peers
+        .iter()
+        .filter(|peer| !exclude_origin || peer.node_id != message.origin)
+        .map(|peer| peer.address.clone())
         .collect();
-    if reachable.is_empty() {
+    if candidates.is_empty() {
         return (0, 0);
     }
-    let names: Vec<String> = reachable
-        .iter()
-        .map(|(host, port)| format!("{host}:{port}"))
-        .collect();
     let fanout = if config.fanout == 0 || config.fanout == usize::MAX {
-        names.len()
+        candidates.len()
     } else {
-        config.fanout.min(names.len())
+        config.fanout.min(candidates.len())
     };
-    let chosen = select_peers(&names, "", fanout, sequence);
+    let chosen = select_peers(&candidates, "", fanout, seed);
 
     let mut sent = 0;
     let mut accepted = 0;
@@ -971,7 +1010,7 @@ async fn gossip_round(
                 tracing::debug!(peer = %target, status = response.status, "el par rechazó el anuncio");
             }
             Err(error) => {
-                tracing::debug!(peer = %target, %error, "no se pudo anunciar al par");
+                tracing::debug!(peer = %target, %error, "no se pudo entregar el anuncio");
             }
         }
     }
@@ -979,26 +1018,67 @@ async fn gossip_round(
 }
 
 /// Lanza el emisor de anuncios en su propia tarea hasta que `stop` se active.
-fn spawn_gossip_emitter(config: GossipEmitConfig) -> tokio::task::JoinHandle<()> {
+///
+/// Cada ronda hace dos cosas, y las dos son necesarias para que el gossip sea difusión y no
+/// boletín:
+///
+/// 1. **Publica lo propio** con un `message_id` nuevo.
+/// 2. **Reenvía lo ajeno** que el ingress dejó en el canal, con deduplicación por `message_id`.
+///    Esto es lo que permite bajar el fanout a [`DEFAULT_GOSSIP_FANOUT`] sin perder cobertura: un
+///    nodo que no eligió nadie se entera porque alguien en medio pasó la voz.
+fn spawn_gossip_emitter(mut config: GossipEmitConfig) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
-        let GossipEmitConfig {
-            node_id,
-            interval,
-            stop,
-            ..
-        } = &config;
-        let node_id = node_id.clone();
-        let interval = *interval;
-        let stop = Arc::clone(stop);
         let mut sequence = 0;
+        let mut seen: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+        let node_id = config.node_id.clone();
+        let interval = config.interval;
+        let stop = Arc::clone(&config.stop);
         info!(node = %node_id, ?interval, "emisor de gossip en marcha");
         while !stop.load(Ordering::Relaxed) {
-            let sequence_now = next_sequence(&mut sequence);
-            let (sent, accepted) =
-                gossip_round(&config, sequence_now, Duration::from_secs(5)).await;
-            if sent > 0 {
-                tracing::debug!(node = %node_id, sent, accepted, "ronda de gossip");
+            // Se drena el canal **antes** de publicar: lo recibido es lo que hay que reenviar en
+            // esta ronda, y dejarlo para la siguiente sólo añadiría un periodo de retardo.
+            let mut relayed: Vec<GossipMessage> = Vec::new();
+            if let Some(relay) = config.relay.as_mut() {
+                while let Ok(message) = relay.try_recv() {
+                    relayed.push(message);
+                }
             }
+            let peers = gossip_peers(&config);
+            let timeout = Duration::from_secs(5);
+
+            let sequence_now = next_sequence(&mut sequence);
+            let origen = sequence_now;
+            if let Some(propio) = announcement(&config, sequence_now) {
+                let (sent, accepted) =
+                    deliver(&config, &propio, &peers, false, origen, timeout).await;
+                if sent > 0 {
+                    tracing::debug!(node = %node_id, sent, accepted, "anuncio propio");
+                }
+            }
+
+            for (index, message) in relayed.iter().enumerate() {
+                if !seen.insert(message.message_id.clone()) {
+                    tracing::debug!(id = %message.message_id, "anuncio ya reenviado: se descarta");
+                    continue;
+                }
+                let rondas = sequence_now.wrapping_add(index as u64);
+                let (sent, accepted) =
+                    deliver(&config, message, &peers, true, rondas, timeout).await;
+                if sent > 0 {
+                    tracing::debug!(
+                        node = %node_id,
+                        origin = %message.origin,
+                        hop = message.hop,
+                        sent,
+                        accepted,
+                        "anuncio ajeno reenviado"
+                    );
+                }
+            }
+            if seen.len() > GOSSIP_SEEN_CAPACITY {
+                seen.clear();
+            }
+
             tokio::time::sleep(interval).await;
         }
     })
