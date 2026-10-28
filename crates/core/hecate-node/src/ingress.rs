@@ -2118,7 +2118,7 @@ impl IngressState {
         }
 
         if self.skill_aggregate == SkillAggregation::Longest && !recogidas.is_empty() {
-            return Self::agregar_por_longitud(recogidas, &modelos, &routing_note, started);
+            return Self::agregar_por_longitud(&recogidas, &modelos, &routing_note, started);
         }
 
         let (status, mut value) = last_failure
@@ -2149,7 +2149,7 @@ impl IngressState {
     /// Se elige una respuesta real, se dice cuál y se declara el criterio. Un agregador de verdad
     /// necesita una métrica de calidad que este repositorio no tiene: está en `STATUS.md`.
     fn agregar_por_longitud(
-        recogidas: Vec<(usize, u16, serde_json::Value)>,
+        recogidas: &[(usize, u16, serde_json::Value)],
         modelos: &[String],
         routing_note: &str,
         started: Instant,
