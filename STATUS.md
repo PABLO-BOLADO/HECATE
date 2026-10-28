@@ -23,7 +23,7 @@
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
 | Pasos de verificación | **23**, todos en verde | `scripts/verify.sh` |
-| Documentos | **89** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documentos | **91** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
 | Versión publicada | **2.2.0** | `[workspace.package] version` de `Cargo.toml` |
@@ -201,6 +201,7 @@ Ordenado por lo que rompería primero en un despliegue real.
 | **La skill sigue siendo una tabla de palabras** | `resolve_skill` es `classify_skill` y nada más. Se probó a inferirla de `model_id` (no-op: con modelo explícito la skill sólo **filtra**, así que asignarle la del propio modelo únicamente deja pasar lo que antes se rechazaba) y a descartar la clasificación fuera del vocabulario del operador (regresión: un nodo `chat` contestaba a una pregunta de matemáticas con `200` en vez de dejar que el descubrimiento encontrara al especialista). **Las dos revertidas**, con sus tests, en el ADR 0016 | Un clasificador de verdad, entrenado o al menos con más señal que palabras clave |
 | **Skill-MoE sin agregador** | `--skill-top-k` lanza `k` especialistas y **se queda con la primera respuesta no 5xx**; las demás se cancelan. No hay fusión de resultados, ni voto, ni mezcla de activaciones | Un agregador (voto, `logit` medio, o el MoE de verdad) y una medición que demuestre que gana a la mejor individual |
 | **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs). Desde `v2.2.0` la **cabecera** ya cabe: el códec compacto baja un `forward` de 123 B a 54 B y deja un `health` en 16 B (`docs/benchmarks/codec-size.md`, ADR 0017) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador. El ahorro de energía —la métrica que de verdad importa en LoRa— **no se ha medido**, porque exige hardware |
+| **El códec compacto no funciona sobre TCP** | `TcpStreamChannel::recv_frame` lee los 8 B del prefijo **del formato JSON** y toma los cuatro primeros como longitud. Con una trama compacta eso da ≈ 50 MB, que está por debajo del máximo de payload: **no da error, se cuelga**. Por eso `--frame-codec compact` exige `--transport udp` y el arranque lo rechaza en cualquier otro caso. Lo encontró un test que tardó 54 min en fallar. Medido en UDP: **96/100** con 20 % de descarte. Ver ADR 0017 | Darle al transporte **su propio** prefijo de longitud (4 B escritos por el transporte, no por la trama), que hace el framing independiente del formato. Es un cambio de cable y merece su propio ticket |
 | **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
 
 ### 4.3 Decisiones cerradas, con su condición de reapertura
