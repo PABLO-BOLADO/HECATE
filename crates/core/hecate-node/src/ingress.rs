@@ -39,13 +39,31 @@
 //!   par (`capacities["latency_ms"]` del anuncio) son **declaradas**. Con ambas declaradas, el
 //!   experto local siempre gana por [`mesh_router::LOCAL_PREFERENCE_MS`], que es la política
 //!   documentada; el remoto se elige sólo cuando el local no cubre el modelo pedido.
+//!
+//! # Anuncios de gossip: la mitad receptora
+//!
+//! `POST /v1/gossip` acepta un [`mesh_discovery::GossipMessage`] (o una tanda) y lo incorpora al
+//! registro de pares con [`IngressState::absorb_gossip`]. Es el camino por el que un nodo
+//! descubierto entra en el enrutado sin reiniciar y sin semilla manual.
+//!
+//! **Está desactivado por defecto** (`--gossip-ingest` lo enciende), y no es un descuido: un
+//! endpoint que acepta anuncios sin autenticación permite a cualquiera del segmento local
+//! registrarse como experto y recibir prompts. En un laboratorio aislado eso puede elegirse; en
+//! una red compartida no. Cuando el token del enjambre se conecte al ingress, éste es el primer
+//! sitio donde hay que exigirlo.
+//!
+//! **Y sigue faltando la difusión:** nadie envía estos mensajes todavía. El módulo
+//! [`mesh_discovery::gossip`] calcula a quién reenviar y este endpoint recibe, pero el transporte
+//! que pondría los mensajes en el cable no existe. Es media pieza, y decirlo es parte del diseño.
 
 use std::collections::BTreeMap;
 use std::future::Future;
-use std::sync::Arc;
+use std::pin::Pin;
+use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
+use std::task::Poll;
 use std::time::{Duration, Instant};
 
-use mesh_discovery::NodeRegistry;
+use mesh_discovery::{GossipMessage, GossipPayload, NodeRegistry};
 use mesh_orchestrator::{HecateModeController, ModeController, NodeMode};
 use mesh_router::{
     ExpertHandle, ExpertRegistry, ExpertRouter, LatencyEstimate, LocalFirstExpertRouter, NodeId,
@@ -65,13 +83,19 @@ pub const COMPLETIONS_PATH: &str = "/v1/completions";
 /// Ruta de salud del ingress.
 pub const HEALTH_PATH: &str = "/health";
 
+/// Ruta que recibe anuncios de gossip (desactivada salvo con `--gossip-ingest`).
+pub const GOSSIP_PATH: &str = "/v1/gossip";
+
 /// Clave con la que un nodo anuncia su puerto de ingress en mDNS.
 ///
 /// Va en el mapa de capacidades (`BTreeMap<String, f64>`) porque es el único canal numérico
 /// libre del anuncio. Un par que no la anuncia **no** se trata como destino de reenvío: el
 /// puerto del worker habla el protocolo de tramas, no HTTP, y mandar un `POST` allí sería un
 /// error de categoría silencioso.
-pub const INGRESS_PORT_KEY: &str = "ingress_port";
+///
+/// El valor viene de [`mesh_discovery::INGRESS_PORT_CAPACITY_KEY`] para que anunciante
+/// (arranque del nodo) y lector (este módulo y `gossip::GossipPayload`) no puedan desincronizarse.
+pub const INGRESS_PORT_KEY: &str = mesh_discovery::INGRESS_PORT_CAPACITY_KEY;
 
 /// Techo de cabeceras de una petición.
 pub const MAX_HEADER_BYTES: usize = 8 * 1024;
@@ -90,6 +114,28 @@ pub const MAX_FORWARD_HOPS: u32 = 1;
 
 /// Peticiones simultáneas que el ingress admite.
 pub const MAX_CONCURRENT_REQUESTS: usize = 32;
+
+/// Réplicas a las que se pide a la vez cuando el modelo lo sirven varios pares.
+///
+/// **Qué gana:** la latencia de cola. Si cada par responde con una distribución `F` y las
+/// réplicas son independientes, el mínimo de `k` muestras cumple `P(min > x) = (1 - F(x))^k`.
+/// De ahí sale la cuenta exacta, sin adornos: el percentil 99 de una lectura replicada a `k=2`
+/// corresponde al **percentil 90** de un solo par, y con `k=3` al **percentil 78**. Es una
+/// ganancia real de cola, no una mejora de la mediana.
+///
+/// El supuesto de independencia es fuerte y hay que decirlo: dos réplicas en el mismo segmento
+/// comparten conmutador, así que sus colas están correlacionadas y la ganancia en la práctica es
+/// **menor** que esa cuenta. Medirla en este repositorio no se ha hecho.
+///
+/// **Qué cuesta:** `k` veces el cómputo del experto, y el perdedor **no se cancela en el par**:
+/// la petición ya salió y el par la ejecutará aunque aquí se cierre la conexión. Con `k=2` el
+/// clúster hace el doble de trabajo para ganar latencia de cola.
+///
+/// **Qué NO hace:** no acelera nada cuando sólo hay una réplica, no mejora la latencia mediana y
+/// no escala de forma indefinida. Añadir máquinas no vuelve el sistema más rápido por sí solo:
+/// recorta la cola hasta el límite del fan-out y a partir de ahí lo único que crece es el coste.
+/// `1` desactiva la replicación y deja el reenvío simple.
+pub const REPLICATED_READ_FANOUT: usize = 2;
 
 /// Latencia declarada del experto local.
 ///
@@ -234,7 +280,17 @@ pub struct IngressState {
     forward_timeout: Duration,
     router: LocalFirstExpertRouter,
     /// Skill declarada por modelo. Vacío = todos los expertos son de propósito general.
-    skills: BTreeMap<String, SkillTag>,
+    ///
+    /// Está tras un `RwLock` porque el gossip puede declarar skills **después** de arrancar: un
+    /// par que se presenta a mitad de vida del proceso trae la suya y el enrutado tiene que
+    /// verla sin reiniciar. Se usa `std::sync` y no `tokio::sync` porque `ExpertRouter::route`
+    /// es síncrona: se tiene el candado durante una comparación de latencias, no durante un
+    /// `await`.
+    skills: RwLock<BTreeMap<String, SkillTag>>,
+    /// Si se acepta `POST /v1/gossip`.
+    gossip_ingest: bool,
+    /// Réplicas remotas a las que pedir a la vez cuando varias sirven el mismo modelo.
+    replicated_read_fanout: usize,
 }
 
 impl std::fmt::Debug for IngressState {
@@ -266,6 +322,13 @@ pub struct IngressConfig {
     /// clasificación de la consulta no excluye a nadie. Declarar una skill **restringe** al
     /// experto a las consultas de esa skill.
     pub skills: BTreeMap<String, SkillTag>,
+    /// Si se acepta `POST /v1/gossip`.
+    ///
+    /// Desactivado por defecto: el endpoint muta el enrutado sin autenticación, así que se
+    /// enciende a sabiendas y no por omisión. Ver la documentación del módulo.
+    pub gossip_ingest: bool,
+    /// Réplicas remotas a las que pedir a la vez. `1` desactiva la lectura replicada.
+    pub replicated_read_fanout: usize,
 }
 
 impl IngressConfig {
@@ -278,6 +341,8 @@ impl IngressConfig {
             max_tokens_cap: MAX_TOKENS_CAP,
             forward_timeout: Duration::from_secs(60),
             skills: BTreeMap::new(),
+            gossip_ingest: false,
+            replicated_read_fanout: REPLICATED_READ_FANOUT,
         }
     }
 }
@@ -302,7 +367,9 @@ impl IngressState {
             max_tokens_cap: config.max_tokens_cap,
             forward_timeout: config.forward_timeout,
             router: LocalFirstExpertRouter::default(),
-            skills: config.skills,
+            skills: RwLock::new(config.skills),
+            gossip_ingest: config.gossip_ingest,
+            replicated_read_fanout: config.replicated_read_fanout.max(1),
         }
     }
 
@@ -341,6 +408,7 @@ impl IngressState {
     /// el experto es de propósito general.
     #[must_use]
     pub fn build_registry(&self) -> ExpertRegistry {
+        let skills = self.skills_read();
         let local = self
             .backend
             .as_ref()
@@ -350,7 +418,7 @@ impl IngressState {
                     self.model.clone(),
                     LOCAL_EXPERT_LATENCY_MS,
                 );
-                if let Some(skill) = self.skills.get(&self.model) {
+                if let Some(skill) = skills.get(&self.model) {
                     handle = handle.with_skill(skill.clone());
                 }
                 vec![handle]
@@ -395,7 +463,7 @@ impl IngressState {
                                 model.clone(),
                                 LOCAL_EXPERT_LATENCY_MS,
                             );
-                            if let Some(skill) = self.skills.get(&model) {
+                            if let Some(skill) = skills.get(&model) {
                                 handle = handle.with_skill(skill.clone());
                             }
                             handle
@@ -409,6 +477,135 @@ impl IngressState {
             }
         }
         ExpertRegistry { local, remote }
+    }
+
+    /// Lectura de las skills declaradas, tolerando un candado envenenado.
+    ///
+    /// Recuperar el valor en vez de entrar en pánico es deliberado: el mapa de skills no
+    /// sostiene ninguna invariante que un `panic` a mitad de escritura pudiera romper, y tirar
+    /// el ingress entero porque otro hilo falló sería peor que servir con las skills que haya.
+    fn skills_read(&self) -> RwLockReadGuard<'_, BTreeMap<String, SkillTag>> {
+        self.skills.read().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Escritura de las skills declaradas, tolerando un candado envenenado.
+    fn skills_write(&self) -> RwLockWriteGuard<'_, BTreeMap<String, SkillTag>> {
+        self.skills.write().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Copia de las skills declaradas ahora mismo, incluidas las llegadas por gossip.
+    #[must_use]
+    pub fn declared_skills(&self) -> BTreeMap<String, SkillTag> {
+        self.skills_read().clone()
+    }
+
+    /// Incorpora un anuncio de gossip al registro de pares y a las skills declaradas.
+    ///
+    /// Es el punto donde el gossip deja de ser una curiosidad de laboratorio: un nodo que se
+    /// presenta por difusión entra en [`NodeRegistry`] con su `ingress_port` y sus modelos, y a
+    /// partir de ahí [`Self::build_registry`] lo ofrece al router como experto remoto, con la
+    /// skill que el propio anuncio declare.
+    ///
+    /// **Lo que esto no hace:** no hay transporte de gossip. Esta función procesa anuncios que
+    /// alguien ya recibió; conectar la difusión a un socket sigue pendiente y así consta en el
+    /// CHANGELOG. Es barata y no bloquea: no hace E/S.
+    ///
+    /// Se descartan tres casos, y cada uno por un motivo distinto:
+    ///
+    /// * El anuncio es de este mismo nodo: registrarse a sí mismo como par remoto haría que el
+    ///   router pudiera elegirse a sí mismo por la puerta de atrás.
+    /// * Le falta `node_id`, `host` o `ingress_port`: sin URL no hay a dónde enviar, y un par a
+    ///   medias en el registro es un candidato que el router elegiría para fallar después.
+    /// * El registro rechaza la escritura (mutex envenenado): se propaga como `Ignored` en vez
+    ///   de fingir que entró.
+    #[must_use]
+    pub fn absorb_gossip(&self, payload: &GossipPayload) -> GossipAbsorb {
+        if payload.node_id == self.node_id {
+            return GossipAbsorb::Ignored("el anuncio es de este mismo nodo");
+        }
+        let Some(node) = payload.to_discovered_node() else {
+            return GossipAbsorb::Ignored(
+                "el anuncio no trae node_id, host e ingress_port: no es destino de reenvío",
+            );
+        };
+        if let Err(error) = self.registry.upsert(node) {
+            warn!(%error, "el registro de pares rechazó el anuncio de gossip");
+            return GossipAbsorb::Ignored("el registro de pares no aceptó el anuncio");
+        }
+        let mut applied = 0;
+        if !payload.skills.is_empty() {
+            let mut skills = self.skills_write();
+            for (model, skill) in &payload.skills {
+                // Una skill de un modelo que el anuncio no declara sería una etiqueta huérfana:
+                // se aplicaría a un modelo que el nodo dice no servir.
+                if payload.models.iter().any(|declared| declared == model) {
+                    skills.insert(model.clone(), SkillTag::new(skill.clone()));
+                    applied += 1;
+                }
+            }
+        }
+        debug!(
+            peer = %payload.node_id,
+            models = payload.models.len(),
+            skills = applied,
+            "anuncio de gossip incorporado al registro"
+        );
+        GossipAbsorb::Registered {
+            node_id: payload.node_id.clone(),
+            models: payload.models.len(),
+            skills: applied,
+        }
+    }
+
+    /// Aplica una tanda de mensajes de gossip y devuelve el resultado de cada uno.
+    #[must_use]
+    pub fn absorb_gossip_messages(&self, messages: &[GossipMessage]) -> Vec<GossipAbsorb> {
+        messages
+            .iter()
+            .map(|message| self.absorb_gossip(&message.payload))
+            .collect()
+    }
+
+    /// Procesa el cuerpo de `POST /v1/gossip`.
+    ///
+    /// Acepta un anuncio suelto o una tanda, que es lo que producen una ronda de difusión y una
+    /// reconciliación. Devuelve siempre `200` si el JSON se pudo leer: los anuncios descartados
+    /// van detallados en `ignored` con su motivo, porque un `400` global ocultaría que el resto
+    /// sí entró.
+    fn ingest_gossip(&self, body: &[u8]) -> (u16, serde_json::Value) {
+        let parsed: GossipIngest = match serde_json::from_slice(body) {
+            Ok(value) => value,
+            Err(error) => {
+                return error_body(400, &format!("anuncio de gossip inválido: {error}"));
+            }
+        };
+        let messages = parsed.into_messages();
+        let mut registered = Vec::new();
+        let mut ignored = Vec::new();
+        for outcome in self.absorb_gossip_messages(&messages) {
+            match outcome {
+                GossipAbsorb::Registered {
+                    node_id,
+                    models,
+                    skills,
+                } => registered.push(serde_json::json!({
+                    "node_id": node_id,
+                    "models": models,
+                    "skills": skills,
+                })),
+                GossipAbsorb::Ignored(reason) => {
+                    ignored.push(serde_json::json!({ "reason": reason }));
+                }
+            }
+        }
+        (
+            200,
+            serde_json::json!({
+                "received": messages.len(),
+                "registered": registered,
+                "ignored": ignored,
+            }),
+        )
     }
 
     /// Atiende una petición de continuación y devuelve el código HTTP y el cuerpo.
@@ -446,9 +643,13 @@ impl IngressState {
         if let Some(skill) = skill.clone() {
             query = query.with_skill(skill);
         }
-        let selections = self.router.route(&query, &registry, 1);
+        // Se piden todas las réplicas de golpe: la primera es la que el router prefiere y las
+        // demás son el recambio para la lectura replicada. Si el fan-out es 1, `take` también.
+        let selections = self
+            .router
+            .route(&query, &registry, self.replicated_read_fanout);
 
-        let Some(selection) = selections.first() else {
+        let Some(selection) = selections.first().cloned() else {
             let known: Vec<&str> = registry
                 .local
                 .iter()
@@ -486,7 +687,7 @@ impl IngressState {
                     &request.prompt,
                     max_tokens,
                     &model_id,
-                    selection,
+                    &selection,
                     routing_note,
                     started,
                 )
@@ -501,9 +702,31 @@ impl IngressState {
                 ),
             );
         }
+        // Réplicas = expertos remotos que sirven **el mismo modelo** que el elegido. Filtrar por
+        // modelo y no por skill es deliberado: dos nodos con la misma skill y modelos distintos
+        // no son intercambiables, porque devolverían textos de modelos diferentes.
+        let replicas: Vec<mesh_router::ExpertSelection> = selections
+            .iter()
+            .filter(|candidate| {
+                !candidate.is_local && candidate.handle.model_id == selection.handle.model_id
+            })
+            .cloned()
+            .collect();
+        if replicas.len() > 1 {
+            return self
+                .replicated_forward(
+                    &request,
+                    &replicas,
+                    max_tokens,
+                    &model_id,
+                    routing_note,
+                    started,
+                )
+                .await;
+        }
         self.forward_remotely(
             &request,
-            selection,
+            &selection,
             max_tokens,
             &model_id,
             routing_note,
@@ -554,15 +777,17 @@ impl IngressState {
         }
     }
 
-    /// Reenvía la petición al par elegido por el router.
-    async fn forward_remotely(
+    /// Envía la petición a un par concreto y devuelve la respuesta tal cual llegó.
+    ///
+    /// Es la primitiva de [`Self::forward_remotely`] y de [`Self::replicated_forward`]: una sola
+    /// petición, sin anotaciones. Separarla permite lanzar varias a la vez sin duplicar el
+    /// cliente HTTP ni la construcción del cuerpo.
+    async fn forward_once(
         &self,
         request: &PromptRequest,
         selection: &mesh_router::ExpertSelection,
         max_tokens: u32,
         model_id: &str,
-        routing_note: String,
-        started: Instant,
     ) -> (u16, serde_json::Value) {
         let Some(node) = selection.node.as_ref() else {
             return error_body(500, "el router devolvió un experto remoto sin nodo");
@@ -587,20 +812,7 @@ impl IngressState {
         };
         match post_json(&endpoint, &body, self.forward_timeout).await {
             Ok(response) => match serde_json::from_str::<serde_json::Value>(&response.body) {
-                Ok(mut value) => {
-                    if let Some(map) = value.as_object_mut() {
-                        map.insert("forwarded".to_owned(), serde_json::Value::Bool(true));
-                        map.insert(
-                            "routing_note".to_owned(),
-                            serde_json::Value::String(routing_note),
-                        );
-                        map.insert(
-                            "latency_ms".to_owned(),
-                            serde_json::json!(started.elapsed().as_secs_f64() * 1000.0),
-                        );
-                    }
-                    (response.status, value)
-                }
+                Ok(value) => (response.status, value),
                 Err(error) => error_body(
                     response.status,
                     &format!("el par devolvió un cuerpo que no es JSON: {error}"),
@@ -611,6 +823,112 @@ impl IngressState {
                 error_body(502, &format!("no se pudo reenviar a {node}: {error}"))
             }
         }
+    }
+
+    /// Añade la letra pequeña a la respuesta de un par: quién la trajo y cuánto tardó.
+    fn annotate(
+        status: u16,
+        mut value: serde_json::Value,
+        routing_note: String,
+        started: Instant,
+        replicated: Option<usize>,
+    ) -> (u16, serde_json::Value) {
+        if let Some(map) = value.as_object_mut() {
+            map.insert("forwarded".to_owned(), serde_json::Value::Bool(true));
+            map.insert(
+                "routing_note".to_owned(),
+                serde_json::Value::String(routing_note),
+            );
+            map.insert(
+                "latency_ms".to_owned(),
+                serde_json::json!(started.elapsed().as_secs_f64() * 1000.0),
+            );
+            if let Some(fanout) = replicated {
+                // Campo que sólo aparece cuando hubo fan-out: dice cuánto cómputo se pagó por
+                // esta respuesta. Ocultarlo haría que el coste de la lectura replicada fuera
+                // invisible para quien opera el clúster.
+                map.insert("replicated_read".to_owned(), serde_json::json!(fanout));
+            }
+        }
+        (status, value)
+    }
+
+    /// Reenvía la petición al par elegido por el router.
+    async fn forward_remotely(
+        &self,
+        request: &PromptRequest,
+        selection: &mesh_router::ExpertSelection,
+        max_tokens: u32,
+        model_id: &str,
+        routing_note: String,
+        started: Instant,
+    ) -> (u16, serde_json::Value) {
+        let (status, value) = self
+            .forward_once(request, selection, max_tokens, model_id)
+            .await;
+        Self::annotate(status, value, routing_note, started, None)
+    }
+
+    /// Lectura replicada: pide a varias réplicas a la vez y devuelve la primera que acierta.
+    ///
+    /// # Por qué «la primera que acierta» y no «la primera que contesta»
+    ///
+    /// Un fan-out que se queda con el primero en responder devolvería el error más rápido
+    /// teniendo una réplica sana a punto de contestar. Eso no es una optimización, es un fallo.
+    /// Aquí se descartan las respuestas 5xx y se sigue esperando a las demás; si **todas** fallan
+    /// se devuelve la última que falló, que es más informativa que un 502 genérico.
+    ///
+    /// # Cancelación
+    ///
+    /// Al ganar una réplica, las demás conexiones se cierran al salir de esta función. Eso
+    /// **no** detiene el trabajo en el par: la petición ya salió y el experto remoto la ejecutará
+    /// igual. El coste real es `k` veces el cómputo, y por eso `replicated_read` viaja en la
+    /// respuesta.
+    async fn replicated_forward(
+        &self,
+        request: &PromptRequest,
+        replicas: &[mesh_router::ExpertSelection],
+        max_tokens: u32,
+        model_id: &str,
+        routing_note: String,
+        started: Instant,
+    ) -> (u16, serde_json::Value) {
+        let total = replicas.len();
+        let mut candidates: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
+        for (index, selection) in replicas.iter().enumerate() {
+            candidates.push((
+                index,
+                Box::pin(async move {
+                    self.forward_once(request, selection, max_tokens, model_id)
+                        .await
+                }),
+            ));
+        }
+
+        let mut last_failure: Option<(u16, serde_json::Value)> = None;
+        while !candidates.is_empty() {
+            let Some((index, (status, value), remaining)) = race_first(candidates).await else {
+                break;
+            };
+            candidates = remaining;
+            let quien = replicas
+                .get(index)
+                .and_then(|selection| selection.node.as_ref())
+                .map_or_else(|| "un par".to_owned(), ToString::to_string);
+            if status < 500 {
+                let resumen = format!(
+                    "{routing_note}; lectura replicada a {total} réplicas, contestó {quien}"
+                );
+                return Self::annotate(status, value, resumen, started, Some(total));
+            }
+            warn!(peer = %quien, status, "una réplica falló en la lectura replicada");
+            last_failure = Some((status, value));
+        }
+
+        let (status, value) =
+            last_failure.unwrap_or_else(|| error_body(502, "no quedaban réplicas a las que pedir"));
+        let resumen = format!("{routing_note}; lectura replicada a {total} réplicas, todas fallaron");
+        Self::annotate(status, value, resumen, started, Some(total))
     }
 
     /// Construye `http://host:puerto` del ingress de un par a partir del registro.
@@ -625,6 +943,82 @@ impl IngressState {
         }
         Some(format!("http://{}:{}", found.host, port as u16))
     }
+}
+
+/// Cuerpo de `POST /v1/gossip`: un anuncio suelto o una tanda.
+///
+/// Se aceptan las dos formas porque una ronda de difusión produce varias y un operador que
+/// prueba a mano manda una. Rechazar la tanda obligaría a quien difunde a abrir una conexión por
+/// mensaje, que es justo lo que el gossip intenta no hacer.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum GossipIngest {
+    /// Un único anuncio.
+    One(Box<GossipMessage>),
+    /// Una tanda de anuncios.
+    Many(Vec<GossipMessage>),
+}
+
+impl GossipIngest {
+    /// Aplana la petición a la lista de mensajes a aplicar.
+    fn into_messages(self) -> Vec<GossipMessage> {
+        match self {
+            Self::One(message) => vec![*message],
+            Self::Many(messages) => messages,
+        }
+    }
+}
+
+/// Futuro de un reenvío a un par, ya boxeado para poder guardarlo en un `Vec` heterogéneo.
+type ForwardFuture<'a> = Pin<Box<dyn Future<Output = (u16, serde_json::Value)> + Send + 'a>>;
+
+/// Espera a que el primero de los futuros termine y devuelve el suyo junto con el resto.
+///
+/// Es el `select_all` que el repositorio necesita sin añadir la dependencia `futures`: son
+/// veinte líneas y la semántica es exactamente «el primero que esté listo». Devuelve también
+/// **los que quedan vivos** para poder seguir esperando cuando el primero falle; si no se
+/// devolvieran, descartar un error rápido tiraría también las réplicas sanas.
+///
+/// Los futuros que no ganan no se cancelan aquí: se cancelan al soltarlos, que es lo que hace
+/// quien llama cuando ya tiene respuesta.
+async fn race_first(
+    mut candidates: Vec<(usize, ForwardFuture<'_>)>,
+) -> Option<(
+    usize,
+    (u16, serde_json::Value),
+    Vec<(usize, ForwardFuture<'_>)>,
+)> {
+    if candidates.is_empty() {
+        return None;
+    }
+    Some(
+        std::future::poll_fn(|context| {
+            for position in 0..candidates.len() {
+                if let Poll::Ready(output) = candidates[position].1.as_mut().poll(context) {
+                    let (index, _) = candidates.remove(position);
+                    return Poll::Ready((index, output, std::mem::take(&mut candidates)));
+                }
+            }
+            Poll::Pending
+        })
+        .await,
+    )
+}
+
+/// Resultado de incorporar un anuncio de gossip al registro del ingress.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GossipAbsorb {
+    /// El anuncio entró en el registro de pares.
+    Registered {
+        /// Nodo anunciado.
+        node_id: String,
+        /// Modelos declarados en el anuncio.
+        models: usize,
+        /// Skills aplicadas al router (sólo las de modelos anunciados).
+        skills: usize,
+    },
+    /// El anuncio se descartó, con el motivo.
+    Ignored(&'static str),
 }
 
 /// Etiqueta legible del modo del nodo.
@@ -750,11 +1144,20 @@ async fn dispatch(request: &HttpRequest, state: &IngressState) -> (u16, serde_js
                 "model": state.model(),
                 "backend": state.has_backend(),
                 "mode": mode_label(&state.controller),
+                "skills": state.declared_skills(),
             }),
         );
     }
     if request.method != "POST" {
         return (405, error_body(405, "sólo se admite POST").1);
+    }
+    if request.path == GOSSIP_PATH {
+        // Con el endpoint apagado se responde 404 y no 403: no se anuncia su existencia a quien
+        // esté escaneando el segmento.
+        if !state.gossip_ingest {
+            return (404, error_body(404, "ruta desconocida").1);
+        }
+        return state.ingest_gossip(&request.body);
     }
     if request.path != COMPLETIONS_PATH {
         return (404, error_body(404, "ruta desconocida").1);
@@ -926,6 +1329,24 @@ mod tests {
         )
     }
 
+    /// Estado sin motor y con el ingest de gossip en el valor pedido.
+    fn state_with_ingest(gossip_ingest: bool) -> IngressState {
+        let mut config = IngressConfig::new("nodo-a", "ncm-chat");
+        config.gossip_ingest = gossip_ingest;
+        let controller = HecateModeController::new(ModeConfig::default());
+        let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
+        IngressState::new(config, None, NodeRegistry::default(), controller, admission)
+    }
+
+    /// Petición HTTP mínima para ejercitar `dispatch` sin socket.
+    fn peticion(method: &str, path: &str, body: &[u8]) -> HttpRequest {
+        HttpRequest {
+            method: method.to_owned(),
+            path: path.to_owned(),
+            body: body.to_vec(),
+        }
+    }
+
     #[tokio::test]
     async fn completa_en_local_con_motor() {
         let state = mock_state();
@@ -981,6 +1402,202 @@ mod tests {
             })
             .await;
         assert_eq!(status, 404);
+    }
+
+    // ------------------------------------------------------------- gossip + registro
+    #[tokio::test]
+    async fn el_endpoint_de_gossip_esta_apagado_por_defecto() {
+        // Un endpoint que muta el enrutado sin autenticación no puede venir encendido.
+        let state = state_with_ingest(false);
+        let cuerpo = serde_json::to_vec(&serde_json::json!({})).expect("serializar");
+        let (status, _) = dispatch(&peticion("POST", GOSSIP_PATH, &cuerpo), &state).await;
+        assert_eq!(status, 404);
+    }
+
+    #[tokio::test]
+    async fn un_anuncio_de_gossip_entra_por_el_endpoint_y_llega_al_router() {
+        let state = state_with_ingest(true);
+        let mensaje = GossipMessage::new(
+            "nodo-b",
+            7,
+            GossipPayload::announce("nodo-b", "10.0.0.2", 8100, 9100, vec!["ncm-code".to_owned()])
+                .with_skill("ncm-code", "code"),
+        );
+        // Forma de tanda, que es lo que produce una ronda de difusión.
+        let cuerpo = serde_json::to_vec(&vec![mensaje]).expect("serializar");
+        let (status, body) = dispatch(&peticion("POST", GOSSIP_PATH, &cuerpo), &state).await;
+        assert_eq!(status, 200);
+        assert_eq!(body["received"], 1);
+        assert_eq!(body["registered"][0]["node_id"], "nodo-b");
+        assert_eq!(body["registered"][0]["skills"], 1);
+        assert_eq!(body["ignored"].as_array().map(Vec::len), Some(0));
+        let registry = state.build_registry();
+        assert_eq!(registry.remote.len(), 1);
+        assert_eq!(registry.remote[0].1.skill, Some(SkillTag::new("code")));
+    }
+
+    #[tokio::test]
+    async fn el_endpoint_de_gossip_acepta_tambien_un_anuncio_suelto() {
+        let state = state_with_ingest(true);
+        let mensaje = GossipMessage::new(
+            "nodo-c",
+            1,
+            GossipPayload::announce("nodo-c", "10.0.0.3", 8101, 9101, vec!["m-c".to_owned()]),
+        );
+        let cuerpo = serde_json::to_vec(&mensaje).expect("serializar");
+        let (status, body) = dispatch(&peticion("POST", GOSSIP_PATH, &cuerpo), &state).await;
+        assert_eq!(status, 200);
+        assert_eq!(body["received"], 1);
+        assert_eq!(state.build_registry().remote.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn un_anuncio_ilegible_es_400_y_no_toca_el_registro() {
+        let state = state_with_ingest(true);
+        let (status, body) = dispatch(
+            &peticion("POST", GOSSIP_PATH, b"{esto no es json}"),
+            &state,
+        )
+        .await;
+        assert_eq!(status, 400);
+        assert!(body["error"]["message"].is_string());
+        assert_eq!(state.build_registry().remote.len(), 0);
+    }
+
+    #[tokio::test]
+    async fn el_health_publica_las_skills_declaradas() {
+        let state = state_with_ingest(true);
+        let anuncio = GossipPayload::announce(
+            "nodo-b",
+            "10.0.0.2",
+            8100,
+            9100,
+            vec!["ncm-code".to_owned()],
+        )
+        .with_skill("ncm-code", "code");
+        let absorbido = state.absorb_gossip(&anuncio);
+        assert!(matches!(absorbido, GossipAbsorb::Registered { .. }));
+        let (status, body) = dispatch(&peticion("GET", HEALTH_PATH, b""), &state).await;
+        assert_eq!(status, 200);
+        assert_eq!(body["skills"]["ncm-code"], "code");
+    }
+
+    #[tokio::test]
+    async fn un_anuncio_de_gossip_con_un_modelo_nuevo_entra_en_el_router() {
+        // Sin motor local: todo lo que el router elija será remoto, que es lo que se quiere
+        // comprobar. El nodo no conoce a nadie al arrancar.
+        let state = state_with(None, NodeRegistry::default());
+        assert_eq!(state.build_registry().remote.len(), 0);
+
+        let anuncio = GossipPayload::announce(
+            "nodo-b",
+            "10.0.0.2",
+            8100,
+            9100,
+            vec!["ncm-code".to_owned()],
+        )
+        .with_skill("ncm-code", "code");
+
+        let resultado = state.absorb_gossip(&anuncio);
+        assert_eq!(
+            resultado,
+            GossipAbsorb::Registered {
+                node_id: "nodo-b".to_owned(),
+                models: 1,
+                skills: 1,
+            }
+        );
+
+        let registry = state.build_registry();
+        assert_eq!(registry.remote.len(), 1, "el par tiene que estar en el registro");
+        let (node, handle, _) = &registry.remote[0];
+        assert_eq!(node.as_str(), "nodo-b");
+        assert_eq!(handle.model_id, "ncm-code");
+        assert_eq!(
+            handle.skill,
+            Some(SkillTag::new("code")),
+            "la skill del anuncio debe llegar al handle"
+        );
+        assert_eq!(
+            state.declared_skills().get("ncm-code"),
+            Some(&SkillTag::new("code"))
+        );
+    }
+
+    #[tokio::test]
+    async fn un_anuncio_sin_puerto_de_ingress_se_descarta() {
+        let state = state_with(None, NodeRegistry::default());
+        let anuncio = GossipPayload::announce("nodo-b", "10.0.0.2", 0, 9100, Vec::new());
+        assert!(matches!(
+            state.absorb_gossip(&anuncio),
+            GossipAbsorb::Ignored(_)
+        ));
+        assert_eq!(state.build_registry().remote.len(), 0);
+    }
+
+    #[tokio::test]
+    async fn el_nodo_no_se_registra_a_si_mismo_por_gossip() {
+        // Registrarse como par remoto propio daría al router una puerta trasera para elegirse
+        // a sí mismo saltándose la preferencia local.
+        let state = state_with(None, NodeRegistry::default());
+        let anuncio = GossipPayload::announce(
+            "nodo-a",
+            "10.0.0.1",
+            8000,
+            9000,
+            vec!["ncm-chat".to_owned()],
+        );
+        assert_eq!(
+            state.absorb_gossip(&anuncio),
+            GossipAbsorb::Ignored("el anuncio es de este mismo nodo")
+        );
+        assert_eq!(state.build_registry().remote.len(), 0);
+    }
+
+    #[tokio::test]
+    async fn una_skill_de_un_modelo_no_anunciado_no_se_aplica() {
+        // Etiquetar un modelo que el nodo dice no servir dejaría una skill huérfana.
+        let state = state_with(None, NodeRegistry::default());
+        let anuncio = GossipPayload::announce(
+            "nodo-b",
+            "10.0.0.2",
+            8100,
+            9100,
+            vec!["ncm-chat".to_owned()],
+        )
+        .with_skill("modelo-que-no-sirve", "code");
+        assert_eq!(
+            state.absorb_gossip(&anuncio),
+            GossipAbsorb::Registered {
+                node_id: "nodo-b".to_owned(),
+                models: 1,
+                skills: 0,
+            }
+        );
+        assert_eq!(state.declared_skills().len(), 0);
+    }
+
+    #[tokio::test]
+    async fn una_tanda_de_mensajes_se_aplica_entera_y_en_orden() {
+        let state = state_with(None, NodeRegistry::default());
+        let mensajes = vec![
+            GossipMessage::new(
+                "nodo-b",
+                1,
+                GossipPayload::announce("nodo-b", "10.0.0.2", 8100, 9100, vec!["m-b".to_owned()]),
+            ),
+            GossipMessage::new(
+                "nodo-c",
+                2,
+                // Sin puerto: se descarta, y el orden del resultado lo demuestra.
+                GossipPayload::announce("nodo-c", "10.0.0.3", 0, 9101, vec!["m-c".to_owned()]),
+            ),
+        ];
+        let resultados = state.absorb_gossip_messages(&mensajes);
+        assert_eq!(resultados.len(), 2);
+        assert!(matches!(resultados[0], GossipAbsorb::Registered { .. }));
+        assert!(matches!(resultados[1], GossipAbsorb::Ignored(_)));
+        assert_eq!(state.build_registry().remote.len(), 1);
     }
 
     #[tokio::test]

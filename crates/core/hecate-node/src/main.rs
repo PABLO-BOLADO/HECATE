@@ -170,6 +170,8 @@ OPCIONES DE `serve`:
   --ingress-seed <id=url[,model]> Par de ingress conocido sin mDNS (repetible).
                           Sin modelo se registra pero no recibe reenvíos.
   --ingress-max-tokens <n> Techo de tokens nuevos que el ingress acepta (512)
+  --gossip-ingest         Acepta POST /v1/gossip sin autenticación (desactivado por defecto)
+  --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
   --skill <modelo=skill>  Skill que cubre un modelo (repetible). Sin declarar,
                           el experto es de propósito general.
 
@@ -598,6 +600,21 @@ async fn serve(args: &[String]) -> CliResult {
             let mut ingress_config = IngressConfig::new(node_id.clone(), model.clone());
             ingress_config.max_tokens_cap = max_tokens;
             ingress_config.skills = parse_skills(args)?;
+            ingress_config.gossip_ingest = flag(args, "--gossip-ingest");
+            ingress_config.replicated_read_fanout = value(args, "--replicated-read-fanout")
+                .map(|raw| {
+                    raw.parse::<usize>()
+                        .map_err(|_| "--replicated-read-fanout inválido")
+                })
+                .transpose()?
+                .unwrap_or(ingress::REPLICATED_READ_FANOUT);
+            if ingress_config.gossip_ingest {
+                warn!(
+                    node = %node_id,
+                    "POST /v1/gossip activo sin autenticación: cualquiera que alcance el puerto \
+                     puede registrarse como experto"
+                );
+            }
             let state = Arc::new(IngressState::new(
                 ingress_config,
                 Some(backend),
