@@ -196,6 +196,9 @@ fi
 section "guardas · los instrumentos del pipeline siguen intactos"
 # $NODE no existe en este script; node se resuelve por PATH como en check_site_ux.
 command -v node >/dev/null 2>&1 || die "no se encontro node (necesario para check-guards.mjs)"
+# Sin esta linea, un check-guards.mjs ausente se manifiesta como un error de node
+# ("cannot find module") que parece un fallo del pipeline y no un guarda que falta.
+[ -f "$ROOT_DIR/scripts/check-guards.mjs" ] || die "guarda ausente: scripts/check-guards.mjs (el pipeline no puede verificar la integridad de sus instrumentos)"
 node "$ROOT_DIR/scripts/check-guards.mjs" || die "la integridad de los guardas no se cumple"
 pass "los guardas del pipeline estan completos"
 
