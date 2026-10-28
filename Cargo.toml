@@ -46,6 +46,9 @@ tracing = "0.1.44"
 # Pruebas basadas en propiedades: en vez de casos escritos a mano, invariantes que deben
 # cumplirse para cualquier entrada. Se usa en scheduler, router y worker-net.
 proptest = "1.12.0"
+# Firma ed25519 de los anuncios de gossip. Decisión y coste medido en el ADR 0012.
+ed25519-dalek = { version = "2.1.1", default-features = false, features = ["std", "rand_core"] }
+sha2 = "0.10.9"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

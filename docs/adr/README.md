@@ -47,3 +47,4 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0009](0009-transport-decision.md) | Se cierra la decisión de transporte: sin pila QUIC, con la condición de reapertura escrita | Aceptado |
 | [0010](0010-free-threading-decision.md) | No se instala intérprete free-threaded mientras no haya una tarea medida que lo justifique | Aceptado |
 | [0011](0011-tensorrt-decision.md) | `TensorRT-LLM` no entra: la condición es un nodo de ≥ 24 GB que no existe | Aceptado |
+| [0012](0012-signed-gossip.md) | Los anuncios de gossip se firman con ed25519; HMAC no resuelve la suplantación | Aceptado |

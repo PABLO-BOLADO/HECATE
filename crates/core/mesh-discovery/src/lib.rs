@@ -13,6 +13,7 @@
 #![deny(missing_docs)]
 
 pub mod gossip;
+pub mod signing;
 
 use std::collections::BTreeMap;
 use std::net::IpAddr;
@@ -24,6 +25,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 pub use gossip::{GossipMessage, GossipOutcome, GossipPayload, propagate, select_peers};
+pub use signing::{GossipAuthError, GossipPins, NodeSigner, SEED_ENV, SIGNING_DOMAIN};
 
 /// Tipo de servicio mDNS anunciado por cada nodo.
 pub const SERVICE_TYPE: &str = "_hecate._tcp.local.";

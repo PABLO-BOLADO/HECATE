@@ -31,6 +31,24 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
+/// Escribe un campo en la forma canónica: longitud en `u32` big-endian y luego los bytes.
+///
+/// La longitud por campo es lo que hace que la codificación sea inyectiva: sin ella, `["ab","c"]`
+/// y `["a","bc"]` producirían los mismos bytes y la misma firma valdría para dos anuncios
+/// distintos.
+fn push_bytes(out: &mut Vec<u8>, bytes: &[u8]) {
+    out.extend_from_slice(&len_be(bytes.len()));
+    out.extend_from_slice(bytes);
+}
+
+/// Longitud de un campo como `u32` big-endian.
+///
+/// Un anuncio con más de `u32::MAX` modelos no cabe en memoria, así que la saturación no puede
+/// esconder una colisión real.
+fn len_be(len: usize) -> [u8; 4] {
+    u32::try_from(len).unwrap_or(u32::MAX).to_be_bytes()
+}
+
 /// Contenido real que viaja por el gossip: quién es el nodo y cómo se le puede hablar.
 ///
 /// Hasta `v1.3.0` el campo de carga útil de [`GossipMessage`] era un `String` opaco, así que el
@@ -65,6 +83,15 @@ pub struct GossipPayload {
     /// Skill declarada por modelo. Vacío = propósito general.
     #[serde(default)]
     pub skills: BTreeMap<String, String>,
+    /// Clave pública ed25519 del emisor, en hex minúsculas (64 caracteres).
+    ///
+    /// `None` = anuncio sin firmar. Ver [`crate::signing`] para lo que una firma prueba y lo que
+    /// no prueba: la clave demuestra quién firmó, no que `node_id` sea suyo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_key: Option<String>,
+    /// Firma ed25519 de [`GossipPayload::canonical_bytes`], en hex minúsculas (128 caracteres).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature: Option<String>,
 }
 
 impl GossipPayload {
@@ -84,7 +111,57 @@ impl GossipPayload {
             worker_port,
             models,
             skills: BTreeMap::new(),
+            public_key: None,
+            signature: None,
         }
+    }
+
+    /// Bytes canónicos que se firman.
+    ///
+    /// No se firma la salida de `serde_json`: un serializador puede reordenar o reformatear un
+    /// campo entre versiones y la firma pasaría a significar otra cosa sin que nadie lo notara.
+    /// Aquí cada campo va precedido de su longitud en `u32` big-endian, así que dos anuncios con
+    /// los mismos bytes concatenados pero repartidos de otra forma **no** producen la misma firma.
+    ///
+    /// Orden: dominio, `node_id`, `host`, `ingress_port`, `worker_port`, `models`, `skills` y
+    /// `public_key`. La clave pública entra en lo firmado porque, si quedara fuera, un atacante
+    /// podría sustituirla junto con la firma y el anuncio seguiría verificando.
+    #[must_use]
+    pub fn canonical_bytes(&self) -> Vec<u8> {
+        let mut out = Vec::with_capacity(128);
+        out.extend_from_slice(crate::signing::SIGNING_DOMAIN);
+        push_bytes(&mut out, self.node_id.as_bytes());
+        push_bytes(&mut out, self.host.as_bytes());
+        out.extend_from_slice(&self.ingress_port.to_be_bytes());
+        out.extend_from_slice(&self.worker_port.to_be_bytes());
+        push_bytes(&mut out, &len_be(self.models.len()));
+        for model in &self.models {
+            push_bytes(&mut out, model.as_bytes());
+        }
+        push_bytes(&mut out, &len_be(self.skills.len()));
+        for (model, skill) in &self.skills {
+            push_bytes(&mut out, model.as_bytes());
+            push_bytes(&mut out, skill.as_bytes());
+        }
+        push_bytes(
+            &mut out,
+            self.public_key.as_deref().unwrap_or_default().as_bytes(),
+        );
+        out
+    }
+
+    /// Firma el anuncio con el firmante dado, fijando `public_key` y `signature`.
+    pub fn sign_with(&mut self, signer: &crate::signing::NodeSigner) {
+        signer.sign(self);
+    }
+
+    /// Verifica la firma del anuncio.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el motivo del rechazo; ver [`crate::signing::GossipAuthError`].
+    pub fn verify(&self) -> Result<[u8; 32], crate::signing::GossipAuthError> {
+        crate::signing::verify_payload(self)
     }
 
     /// Declara la skill que cubre un modelo concreto.
