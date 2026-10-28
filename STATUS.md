@@ -11,8 +11,8 @@
 
 | Métrica | Valor | Cómo se obtuvo |
 | --- | --- | --- |
-| Tests de Rust **definidos** | **797** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Tests de Rust **ejecutados por defecto** | **791**, 0 fallos | `cargo test --workspace` |
+| Tests de Rust **definidos** | **801** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Tests de Rust **ejecutados por defecto** | **795**, 0 fallos | `cargo test --workspace` |
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
 | Avisos de `clippy::pedantic` | **0** fuera de las excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
@@ -29,7 +29,7 @@
 | Versión publicada | **2.2.0** | `[workspace.package] version` de `Cargo.toml` |
 | Siguiente versión prevista | **2.3.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
 
-La diferencia entre 797 y 791 no es un redondeo: son los 6 tests de
+La diferencia entre 801 y 795 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
 están tras `#[ignore]`. Publicar «758 tests pasando» sin decir que 6 no se ejecutan sería
 exactamente el tipo de cifra que este repositorio evita.

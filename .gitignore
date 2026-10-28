@@ -85,3 +85,8 @@ desktop.ini
 !.env.example
 *.pem
 *.key
+
+# --- Descargas generadas en build ---
+# Los archivos existen en disco para desplegar, pero no se versionan: son salida
+# del build, como site/assets/app.<hash>.js, y pesan 12 MB por commit.
+site/downloads/

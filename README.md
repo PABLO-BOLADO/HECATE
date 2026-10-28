@@ -11,7 +11,7 @@ hardware y las IAs locales cediendo su conocimiento sin ceder sus datos.**
 Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, contrato en
 **Protobuf**.
 
-**797 tests de Rust y 297 de Python en verde**, sin CI en la nube: la verificación es local
+**801 tests de Rust y 297 de Python en verde**, sin CI en la nube: la verificación es local
 (`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **2.2.0**, licencia MIT.
 
 ### Cifras medidas (un equipo, binario de release)
@@ -543,7 +543,7 @@ just audit     # además: versión, andamiaje, llms.txt y verify.sh
 | 8 | `cargo fmt --all --check` | Formato de Rust. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **797 tests** de unidad, integración y *doctests*. |
+| 11 | `cargo test --workspace` | **801 tests** de unidad, integración y *doctests*. |
 | 12 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
 | 13 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
 | 14 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |
