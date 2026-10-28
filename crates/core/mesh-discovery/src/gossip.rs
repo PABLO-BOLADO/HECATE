@@ -31,6 +31,103 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
+/// Contenido real que viaja por el gossip: quién es el nodo y cómo se le puede hablar.
+///
+/// Hasta `v1.3.0` el campo de carga útil de [`GossipMessage`] era un `String` opaco, así que el
+/// gossip sólo servía para contar a quién había llegado el mensaje: no llevaba ni puerto ni
+/// modelos y por tanto **no podía alimentar el registro de pares**. Esto es lo que lo arregla.
+///
+/// Un anuncio sólo es utilizable como destino de reenvío si trae `node_id`, `host` y un
+/// `ingress_port` en `1..=u16::MAX`; ver [`GossipPayload::to_discovered_node`]. El resto de
+/// campos son opcionales y su ausencia no invalida el anuncio:
+///
+/// * `worker_port` a `0` significa «no anunciado». El gossip no sustituye al anuncio de mDNS
+///   del worker; añade el camino de ingress.
+/// * `models` vacío significa «no declara modelos»: el nodo entra en el registro pero deja de
+///   ser destino de reenvío, igual que en [`crate::NodeRegistry`].
+/// * `skills` vacío significa «propósito general» para todos sus modelos.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GossipPayload {
+    /// Nodo anunciado.
+    pub node_id: String,
+    /// Dirección por la que se le alcanza.
+    #[serde(default)]
+    pub host: String,
+    /// Puerto del ingress HTTP. `0` = no anunciado, y entonces no es destino de reenvío.
+    #[serde(default)]
+    pub ingress_port: u16,
+    /// Puerto TCP del worker. `0` = no anunciado.
+    #[serde(default)]
+    pub worker_port: u16,
+    /// Modelos que el nodo ejecuta por su cuenta.
+    #[serde(default)]
+    pub models: Vec<String>,
+    /// Skill declarada por modelo. Vacío = propósito general.
+    #[serde(default)]
+    pub skills: BTreeMap<String, String>,
+}
+
+impl GossipPayload {
+    /// Construye un anuncio con lo mínimo para ser alcanzable.
+    #[must_use]
+    pub fn announce(
+        node_id: impl Into<String>,
+        host: impl Into<String>,
+        ingress_port: u16,
+        worker_port: u16,
+        models: Vec<String>,
+    ) -> Self {
+        Self {
+            node_id: node_id.into(),
+            host: host.into(),
+            ingress_port,
+            worker_port,
+            models,
+            skills: BTreeMap::new(),
+        }
+    }
+
+    /// Declara la skill que cubre un modelo concreto.
+    #[must_use]
+    pub fn with_skill(mut self, model: impl Into<String>, skill: impl Into<String>) -> Self {
+        self.skills.insert(model.into(), skill.into());
+        self
+    }
+
+    /// `true` si el anuncio trae lo imprescindible para hacerle una petición HTTP.
+    #[must_use]
+    pub fn is_routable(&self) -> bool {
+        !self.node_id.trim().is_empty() && !self.host.trim().is_empty() && self.ingress_port > 0
+    }
+
+    /// Convierte el anuncio en una entrada de [`crate::NodeRegistry`].
+    ///
+    /// Devuelve `None` si al anuncio le falta identidad o puerto de ingress. Se prefiere `None`
+    /// a un nodo a medias: insertar en el registro un par sin puerto lo haría candidato del
+    /// router para fallar después, que es exactamente el fallo que el registro evita.
+    #[must_use]
+    pub fn to_discovered_node(&self) -> Option<crate::DiscoveredNode> {
+        if !self.is_routable() {
+            return None;
+        }
+        let mut capacities = BTreeMap::new();
+        capacities.insert(
+            crate::INGRESS_PORT_CAPACITY_KEY.to_owned(),
+            f64::from(self.ingress_port),
+        );
+        let mut node = crate::DiscoveredNode::new(
+            self.node_id.clone(),
+            self.host.clone(),
+            self.worker_port,
+            capacities,
+        );
+        // El origen importa al diagnosticar: `mdns`, `seed` y `gossip` no se depuran igual.
+        "gossip".clone_into(&mut node.source);
+        node.local_models.clone_from(&self.models);
+        Some(node)
+    }
+}
+
 /// Mensaje que viaja por el gossip.
 ///
 /// El identificador es lo que permite deduplicar: un nodo que ya vio `message_id` no lo
@@ -43,20 +140,20 @@ pub struct GossipMessage {
     pub origin: String,
     /// Rondas que lleva recorridas.
     pub hop: u32,
-    /// Carga útil, opaca para este módulo.
-    pub payload: String,
+    /// Carga útil: quién es el nodo, dónde escucha y qué modelos sirve.
+    pub payload: GossipPayload,
 }
 
 impl GossipMessage {
     /// Crea un mensaje de origen con una secuencia.
     #[must_use]
-    pub fn new(origin: impl Into<String>, sequence: u64, payload: impl Into<String>) -> Self {
+    pub fn new(origin: impl Into<String>, sequence: u64, payload: GossipPayload) -> Self {
         let origin = origin.into();
         Self {
             message_id: format!("{origin}:{sequence}"),
             origin,
             hop: 0,
-            payload: payload.into(),
+            payload,
         }
     }
 
@@ -297,11 +394,82 @@ mod tests {
 
     #[test]
     fn un_mensaje_recorrido_incrementa_el_salto_y_conserva_el_id() {
-        let message = GossipMessage::new("a", 1, "hola");
+        let payload = anuncio("a", 9000, vec!["ncm-chat"]);
+        let message = GossipMessage::new("a", 1, payload.clone());
         let forwarded = message.forwarded();
         assert_eq!(forwarded.message_id, message.message_id);
         assert_eq!(forwarded.hop, 1);
-        assert_eq!(forwarded.payload, "hola");
+        assert_eq!(forwarded.payload, payload, "el anuncio viaja con el mensaje");
+        assert_eq!(forwarded.payload.models, vec!["ncm-chat".to_owned()]);
+    }
+
+    /// Anuncio de prueba con lo mínimo para ser alcanzable.
+    fn anuncio(node: &str, ingress_port: u16, models: Vec<&str>) -> GossipPayload {
+        GossipPayload::announce(
+            node,
+            "10.0.0.9",
+            ingress_port,
+            9001,
+            models.into_iter().map(str::to_owned).collect(),
+        )
+    }
+
+    #[test]
+    fn un_anuncio_completo_se_convierte_en_nodo_del_registro() {
+        let payload = anuncio("nodo-b", 8100, vec!["ncm-code"]).with_skill("ncm-code", "code");
+        let node = payload.to_discovered_node().expect("el anuncio es utilizable");
+        assert_eq!(node.node_id, "nodo-b");
+        assert_eq!(node.host, "10.0.0.9");
+        assert_eq!(node.port, 9001);
+        assert_eq!(node.source, "gossip");
+        assert_eq!(node.local_models, vec!["ncm-code".to_owned()]);
+        assert_eq!(
+            node.capacities
+                .get(crate::INGRESS_PORT_CAPACITY_KEY)
+                .copied(),
+            Some(8100.0)
+        );
+    }
+
+    #[test]
+    fn un_anuncio_sin_host_o_sin_puerto_no_es_utilizable() {
+        // Sin host no hay URL y sin puerto no hay a dónde enviar: se descarta en vez de
+        // insertar un par a medias que el router elegiría para fallar después.
+        assert!(!anuncio("nodo-b", 0, vec!["ncm-code"]).is_routable());
+        assert!(
+            GossipPayload::announce("nodo-b", "", 8100, 9001, Vec::new())
+                .to_discovered_node()
+                .is_none()
+        );
+        assert!(
+            GossipPayload::announce("", "10.0.0.9", 8100, 9001, Vec::new())
+                .to_discovered_node()
+                .is_none()
+        );
+        assert!(anuncio("nodo-b", 0, Vec::new()).to_discovered_node().is_none());
+    }
+
+    #[test]
+    fn un_anuncio_sin_modelos_sigue_siendo_un_nodo_valido() {
+        // El nodo existe aunque no declare modelos; lo que no puede es ser destino de reenvío,
+        // y de eso ya se encarga `build_registry` en el ingress.
+        let node = anuncio("nodo-b", 8100, Vec::new())
+            .to_discovered_node()
+            .expect("sigue siendo alcanzable");
+        assert_eq!(node.local_models.len(), 0);
+    }
+
+    #[test]
+    fn el_anuncio_sobrevive_al_viaje_por_serde() {
+        // Lo que se difunde acaba serializado; si el camino de ida y vuelta pierde puerto o
+        // modelos, el gossip funcionaría en memoria y fallaría en la red.
+        let payload = anuncio("nodo-b", 8100, vec!["ncm-code"]).with_skill("ncm-code", "code");
+        let text = serde_json::to_string(&GossipMessage::new("nodo-b", 3, payload.clone()))
+            .expect("serializar");
+        let restored: GossipMessage = serde_json::from_str(&text).expect("deserializar");
+        assert_eq!(restored.payload, payload);
+        assert_eq!(restored.payload.ingress_port, 8100);
+        assert_eq!(restored.payload.skills.get("ncm-code").map(String::as_str), Some("code"));
     }
 
     #[test]

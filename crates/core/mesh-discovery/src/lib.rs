@@ -23,10 +23,17 @@ use mesh_scheduler::{NodeCapacity, NodeProfile};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-pub use gossip::{GossipMessage, GossipOutcome, propagate, select_peers};
+pub use gossip::{GossipMessage, GossipOutcome, GossipPayload, propagate, select_peers};
 
 /// Tipo de servicio mDNS anunciado por cada nodo.
 pub const SERVICE_TYPE: &str = "_hecate._tcp.local.";
+
+/// Clave de capacidad con la que un nodo anuncia su puerto de ingress HTTP.
+///
+/// Vive aquí, y no en `hecate-node`, porque la usan los dos lados: quien construye el anuncio
+/// (el binario) y quien lo interpreta al incorporarlo al registro (`gossip::GossipPayload`).
+/// Tenerla duplicada permitía que anunciante y lector se desincronizaran con un literal.
+pub const INGRESS_PORT_CAPACITY_KEY: &str = "ingress_port";
 
 /// Antigüedad a partir de la cual un nodo anunciado se considera obsoleto.
 pub const DEFAULT_TTL: Duration = Duration::from_secs(60);
