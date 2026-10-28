@@ -307,10 +307,15 @@ async fn el_bloqueo_de_cola_existe_en_tcp_y_no_en_quic() {
         PETICIONES - 1,
         "con flujos independientes todas las rápidas deben terminar antes: {por_flujos}"
     );
+    // La prueba de paralelismo es de **orden**, no de reloj: la última rápida terminó mientras la
+    // lenta seguía en vuelo. Comparar contra `LENTA` en valor absoluto parecía equivalente y no lo
+    // es: bajo carga (el hook pre-push corre la suite entera en paralelo) el saludo QUIC de las 50
+    // conexiones se estira por encima de los 500 ms de la lenta y el test falla sin que nada haya
+    // dejado de ser paralelo. Los tiempos se imprimen como diagnóstico; la aserción va sobre el
+    // orden, que es lo que el escenario mide de verdad.
     assert!(
-        por_flujos.ultima_rapida < LENTA,
-        "la última rápida llegó a {:?}, que es más de lo que tarda la lenta: no fueron paralelas",
-        por_flujos.ultima_rapida
+        por_flujos.ultima_rapida < por_flujos.fin_lenta,
+        "la última rápida terminó después de la lenta, luego no hubo paralelismo: {por_flujos}"
     );
 }
 
@@ -335,7 +340,7 @@ async fn con_una_conexion_por_peticion_tcp_no_tiene_bloqueo_de_cola() {
         "con una conexión por petición no hay bloqueo de cola: {por_conexiones}"
     );
     assert!(
-        por_conexiones.ultima_rapida < LENTA,
+        por_conexiones.ultima_rapida < por_conexiones.fin_lenta,
         "la última rápida esperó a la lenta, que es justo lo que no debía pasar: {por_conexiones}"
     );
     assert_eq!(

@@ -1374,10 +1374,14 @@ fn un_rezagado_de_dos_segundos_no_frena_al_enjambre() {
         quien == "rapido-a" || quien == "rapido-b",
         "contestó «{quien}»; con un rezagado de 2 s tenía que contestar uno de los rápidos"
     );
-    // El listón es 100 ms y el lento tarda 2000: si el diseño pidiera en secuencia en vez de en
-    // paralelo, el resultado no podría bajar de 2 s y este test lo delataría.
+    // El listón no es un número fijo de milisegundos: es una fracción del rezagado. Si el diseño
+    // pidiera en secuencia, el resultado no podría bajar de 2 s; pedir < 100 ms además de eso
+    // convertía el test en una prueba de la carga de la máquina, y fallaba bajo el hook pre-push
+    // (que corre la suite entera en paralelo) sin que el rezagado se hubiera colado en nada. Un
+    // cuarto del rezagado sigue delatando el diseño secuencial por 4× y no depende del reloj.
+    let liston = Duration::from_millis(2000) / 4;
     assert!(
-        transcurrido < Duration::from_millis(100),
+        transcurrido < liston,
         "la respuesta tardó {transcurrido:?}: el rezagado se coló en el camino crítico"
     );
     // Y la nota tiene que declarar que se preguntó a las tres, no a una.
