@@ -11,8 +11,8 @@
 
 | Métrica | Valor | Cómo se obtuvo |
 | --- | --- | --- |
-| Tests de Rust **definidos** | **755** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Tests de Rust **ejecutados por defecto** | **749**, 0 fallos | `cargo test --workspace` |
+| Tests de Rust **definidos** | **758** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Tests de Rust **ejecutados por defecto** | **752**, 0 fallos | `cargo test --workspace` |
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
 | Avisos de `clippy::pedantic` | **0** fuera de las excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
@@ -23,15 +23,15 @@
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
 | Pasos de verificación | **22**, todos en verde | `scripts/verify.sh` |
-| Documentos | **79** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documentos | **81** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
 | Versión publicada | **1.9.0** | `[workspace.package] version` de `Cargo.toml` |
 | Siguiente versión prevista | **1.10.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
 
-La diferencia entre 755 y 749 no es un redondeo: son los 6 tests de
+La diferencia entre 758 y 752 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
-están tras `#[ignore]`. Publicar «755 tests pasando» sin decir que 6 no se ejecutan sería
+están tras `#[ignore]`. Publicar «758 tests pasando» sin decir que 6 no se ejecutan sería
 exactamente el tipo de cifra que este repositorio evita.
 
 Ninguna cifra de este informe está escrita a mano en los documentos del sitio: `count-tests.sh`
