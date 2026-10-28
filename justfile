@@ -96,6 +96,16 @@ verify:
 versions:
     {{py}} scripts/check_versions.py
 
+# Crea la etiqueta de release, o se niega y explica por qué.
+# Exige árbol limpio, HEAD == origin/main, CHANGELOG documentado y la etiqueta sin colisiones.
+# En la v2.0.0 la etiqueta acabó en un commit que no era el de release por ponerla sobre HEAD
+# sin comprobarlo; esto lo hace imposible. `just release-check` sólo verifica.
+release-tag *args:
+    & "{{bash_bin}}" scripts/tag-release.sh {{args}}
+
+release-check:
+    & "{{bash_bin}}" scripts/tag-release.sh --check
+
 # Recuenta los números del proyecto y escribe examples/metrics.json.
 # Los cuenta con las herramientas que los producen; no los lee de ninguna parte.
 metrics:
