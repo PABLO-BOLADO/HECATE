@@ -180,6 +180,10 @@ OPCIONES DE `serve`:
   --gossip-host <ip>      Dirección que se publica en el anuncio (la de --listen)
   --gossip-fanout <n>     Pares a los que reenviar cada ronda (3 por defecto; 0 = todos)
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
+  --transport <t>         Transporte del plano de datos: tcp (por defecto) | quic
+  --quic-cert <f>         PEM con la cadena del servidor QUIC (obligatorio con quic)
+  --quic-key <f>          PEM con la clave privada del servidor QUIC (obligatorio con quic)
+  --quic-server-name <n>  Nombre validado contra el certificado del par (localhost)
   --skill <modelo=skill>  Skill que cubre un modelo (repetible). Sin declarar,
                           el experto es de propósito general.
 
@@ -494,34 +498,50 @@ async fn serve(args: &[String]) -> CliResult {
         Arc::new(ModeAdmission::new(mode_controller.clone()));
     let model = value(args, "--model").unwrap_or("ncm").to_owned();
     // El transporte se resuelve **aquí**, en el camino de producción. Desde `v1.7.0` se inyecta un
-    // *listener* de flujos, no una fábrica de motores: el worker deja de saber qué hay debajo.
+    // *listener* de flujos; desde `v1.8.0` también el *connector* de salida, de modo que un nodo
+    // recibe y reenvía por el mismo transporte.
     //
     // QUIC exige TLS 1.3 —no hay modo sin cifrar—, así que sin certificado no arranca y se dice
     // por qué. Inventar uno al vuelo sería cómodo y peligroso: un nodo que se autofirma no puede
     // ser autenticado por nadie.
-    let listener: Option<Arc<dyn mesh_worker_net::TransportListener>> =
-        match value(args, "--transport").unwrap_or("tcp") {
-            "tcp" => None,
-            "quic" => {
-                let cert_path = value(args, "--quic-cert").ok_or(
-                    "--transport quic necesita --quic-cert (PEM con la cadena del servidor)",
-                )?;
-                let key_path = value(args, "--quic-key")
-                    .ok_or("--transport quic necesita --quic-key (PEM de la clave privada)")?;
-                let chain = leer_certificados(cert_path)?;
-                let key = leer_clave(key_path)?;
-                let server = mesh_worker_net::quic::server_config(chain, key)
-                    .map_err(|error| format!("configuración QUIC: {error}"))?;
-                let quic = mesh_worker_net::quic::QuicListener::bind(listen, server)
-                    .map_err(|error| format!("bind QUIC en {listen}: {error}"))?;
-                Some(Arc::new(quic) as Arc<dyn mesh_worker_net::TransportListener>)
-            }
-            otro => {
-                return Err(
-                    format!("--transport desconocido: {otro} (implementados: tcp, quic)").into(),
-                );
-            }
-        };
+    let mut listener: Option<Arc<dyn mesh_worker_net::TransportListener>> = None;
+    let mut connector: Option<Arc<dyn mesh_worker_net::TransportConnector>> = None;
+    match value(args, "--transport").unwrap_or("tcp") {
+        "tcp" => {}
+        "quic" => {
+            let cert_path = value(args, "--quic-cert")
+                .ok_or("--transport quic necesita --quic-cert (PEM con la cadena del servidor)")?;
+            let key_path = value(args, "--quic-key")
+                .ok_or("--transport quic necesita --quic-key (PEM de la clave privada)")?;
+            let chain = leer_certificados(cert_path)?;
+            let key = leer_clave(key_path)?;
+            let server = mesh_worker_net::quic::server_config(chain.clone(), key)
+                .map_err(|error| format!("configuración QUIC: {error}"))?;
+            let quic = mesh_worker_net::quic::QuicListener::bind(listen, server)
+                .map_err(|error| format!("bind QUIC en {listen}: {error}"))?;
+            listener = Some(Arc::new(quic) as Arc<dyn mesh_worker_net::TransportListener>);
+
+            // El conector confía **en el mismo certificado** que sirve este nodo. Es una decisión
+            // consciente y limitada: sirve para que un nodo se hable consigo mismo y para
+            // laboratorios de un solo certificado. En un clúster real cada nodo debe confiar en la
+            // CA que firmó a sus pares, y eso pide una PKI que este repositorio no tiene. Se deja
+            // escrito aquí en vez de dejar que parezca una verificación completa.
+            let client = mesh_worker_net::quic::client_config(&chain)
+                .map_err(|error| format!("configuración QUIC de salida: {error}"))?;
+            let saliente = mesh_worker_net::quic::QuicConnector::new(
+                "0.0.0.0:0".parse()?,
+                client,
+                value(args, "--quic-server-name").unwrap_or("localhost"),
+            )
+            .map_err(|error| format!("conector QUIC: {error}"))?;
+            connector = Some(Arc::new(saliente) as Arc<dyn mesh_worker_net::TransportConnector>);
+        }
+        otro => {
+            return Err(
+                format!("--transport desconocido: {otro} (implementados: tcp, quic)").into(),
+            );
+        }
+    }
     let config = WorkerConfig {
         node_id: node_id.clone(),
         listen,
@@ -540,6 +560,7 @@ async fn serve(args: &[String]) -> CliResult {
             .or_else(|| value(args, "--token").map(ToOwned::to_owned)),
         admission: Some(admission),
         listener,
+        connector,
     };
     let worker = Worker::bind(config).await?;
     let address = worker.local_addr()?;
