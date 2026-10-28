@@ -371,6 +371,14 @@ pub struct QuicConnector {
     endpoint: Endpoint,
     server_name: String,
     connections: Mutex<HashMap<SocketAddr, Connection>>,
+    /// *Handshakes* completados desde que se creó el conector.
+    ///
+    /// Se cuenta aparte del mapa porque el mapa **no sirve para medir**: si dos tareas llegan a la
+    /// vez con el mapa vacío, las dos abren conexión y la segunda sobrescribe la entrada de la
+    /// primera. La conexión vieja sigue viva mientras sus flujos existan, pero ya no aparece en el
+    /// mapa. Un contador de handshakes no tiene ese punto ciego: dice cuántas veces se pagó TLS
+    /// 1.3, que es justo el coste que la multiplexación evita.
+    handshakes: AtomicU64,
 }
 
 impl QuicConnector {
@@ -390,6 +398,7 @@ impl QuicConnector {
             endpoint,
             server_name: server_name.into(),
             connections: Mutex::new(HashMap::new()),
+            handshakes: AtomicU64::new(0),
         })
     }
 
@@ -399,6 +408,39 @@ impl QuicConnector {
         &self.server_name
     }
 
+    /// *Handshakes* TLS 1.3 completados por este conector.
+    ///
+    /// Es la cifra que distingue «multiplexar» de «reutilizar el mapa»: con una conexión por par, se
+    /// queda en 1 por más flujos que se abran. Un test que quiera afirmar multiplexación debe mirar
+    /// esto y no el número de entradas del mapa, que se puede sobrescribir.
+    #[must_use]
+    pub fn handshakes(&self) -> u64 {
+        self.handshakes.load(Ordering::Relaxed)
+    }
+
+    /// Conexiones vivas que el conector mantiene ahora mismo.
+    ///
+    /// Existe para que un test pueda **afirmar** que N flujos viajaron por una sola conexión en
+    /// lugar de deducirlo. Sin esta cifra, «multiplexa» sería una intención del código y no un
+    /// hecho comprobable desde fuera.
+    pub async fn open_connections(&self) -> usize {
+        let connections = self.connections.lock().await;
+        connections
+            .values()
+            .filter(|connection| connection.close_reason().is_none())
+            .count()
+    }
+
+    /// Pares con los que hay una conexión viva.
+    pub async fn peers(&self) -> Vec<SocketAddr> {
+        let connections = self.connections.lock().await;
+        connections
+            .iter()
+            .filter(|(_, connection)| connection.close_reason().is_none())
+            .map(|(peer, _)| *peer)
+            .collect()
+    }
+
     /// Cierra el endpoint y todas sus conexiones.
     pub fn close(&self) {
         self.endpoint.close(VarInt::from_u32(0), b"cierre ordenado");
@@ -406,13 +448,18 @@ impl QuicConnector {
 
     /// Devuelve la conexión viva con `peer`, abriendo una si no hay.
     async fn connection(&self, peer: SocketAddr) -> Result<Connection, TransportError> {
+        // El candado se mantiene **durante** el handshake, a propósito.
+        //
+        // Soltarlo antes del `await` dejaba pasar a las tareas que llegaban en ese hueco: cada una
+        // veía el mapa vacío y abría su propia conexión TLS 1.3. El pool multiplexaba sólo en
+        // apariencia —un flujo por conexión— y pagaba N handshakes creyendo pagar uno. El precio
+        // de cerrarlo es que el primer acceso concurrente a un par se serializa; se paga una vez
+        // por par y proceso, y la alternativa es N handshakes completos.
+        let mut connections = self.connections.lock().await;
+        if let Some(connection) = connections.get(&peer)
+            && connection.close_reason().is_none()
         {
-            let connections = self.connections.lock().await;
-            if let Some(connection) = connections.get(&peer)
-                && connection.close_reason().is_none()
-            {
-                return Ok(connection.clone());
-            }
+            return Ok(connection.clone());
         }
         let connecting = self
             .endpoint
@@ -421,10 +468,8 @@ impl QuicConnector {
         let connection = connecting
             .await
             .map_err(|error| TransportError::Protocol(format!("handshake QUIC: {error}")))?;
-        self.connections
-            .lock()
-            .await
-            .insert(peer, connection.clone());
+        self.handshakes.fetch_add(1, Ordering::Relaxed);
+        connections.insert(peer, connection.clone());
         Ok(connection)
     }
 }

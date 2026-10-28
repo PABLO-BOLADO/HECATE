@@ -29,7 +29,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use mesh_worker_net::frame::{Frame, HopHeader, Op};
-use mesh_worker_net::quic::{QuicConnector, QuicListener, client_config, server_config};
+use mesh_worker_net::pool::PeerPool;
+use mesh_worker_net::quic::{
+    CertificateDer, QuicConnector, QuicListener, client_config, server_config,
+};
 use mesh_worker_net::transport::{
     TcpStreamChannel, TcpStreamListener, TransportConnector, TransportListener, TransportStream,
 };
@@ -91,8 +94,11 @@ async fn servidor_tcp() -> SocketAddr {
     address
 }
 
-/// Servidor QUIC (una tarea por flujo) y el conector que confía en su certificado.
-fn servidor_quic() -> (SocketAddr, QuicConnector) {
+/// Servidor QUIC (una tarea por flujo) y el certificado con el que se le puede hablar.
+///
+/// El certificado se devuelve aparte porque el experimento D necesita **varios** conectores, uno
+/// por conexión, y cada uno tiene que confiar en la misma raíz.
+fn servidor_quic_certificado() -> (SocketAddr, CertificateDer<'static>) {
     let generado = rcgen::generate_simple_self_signed(vec!["localhost".to_owned()])
         .expect("certificado autofirmado");
     let cert = generado.cert.der().clone();
@@ -112,15 +118,59 @@ fn servidor_quic() -> (SocketAddr, QuicConnector) {
             });
         }
     });
+    (address, cert)
+}
 
-    let client = client_config(&[cert]).expect("config de cliente");
-    let conector = QuicConnector::new(
+/// Conector QUIC contra el servidor de pruebas, con su propia raíz de confianza.
+fn conector_quic(cert: &CertificateDer<'static>) -> QuicConnector {
+    let client = client_config(std::slice::from_ref(cert)).expect("config de cliente");
+    QuicConnector::new(
         "127.0.0.1:0".parse().expect("dirección"),
         client,
         "localhost",
     )
-    .expect("conector QUIC");
-    (address, conector)
+    .expect("conector QUIC")
+}
+
+/// Servidor QUIC (una tarea por flujo) y el conector que confía en su certificado.
+fn servidor_quic() -> (SocketAddr, QuicConnector) {
+    let (address, cert) = servidor_quic_certificado();
+    (address, conector_quic(&cert))
+}
+
+/// Servidor QUIC donde **todas** las peticiones tardan lo mismo.
+///
+/// El experimento de multiplexación compara coste de conexión, no comportamiento de cola, así que
+/// no debe tener una petición lenta propia: si la tuviera, los dos lados incluirían el mismo medio
+/// segundo fijo y la diferencia relativa quedaría enterrada.
+fn servidor_quic_uniforme(retardo: Duration) -> (SocketAddr, CertificateDer<'static>) {
+    let generado = rcgen::generate_simple_self_signed(vec!["localhost".to_owned()])
+        .expect("certificado autofirmado");
+    let cert = generado.cert.der().clone();
+    let key = mesh_worker_net::quic::PrivateKeyDer::Pkcs8(
+        mesh_worker_net::quic::PrivatePkcs8KeyDer::from(generado.key_pair.serialize_der()),
+    );
+    let config = server_config(vec![cert.clone()], key).expect("config de servidor");
+    let listener =
+        QuicListener::bind("127.0.0.1:0".parse().expect("dirección"), config).expect("bind QUIC");
+    let address = listener.local_addr().expect("dirección QUIC");
+    tokio::spawn(async move {
+        while let Ok(mut stream) = listener.accept().await {
+            tokio::spawn(async move {
+                while let Ok(bytes) = stream.recv_frame().await {
+                    let Ok(frame) = Frame::decode(&bytes) else {
+                        return;
+                    };
+                    tokio::time::sleep(retardo).await;
+                    let respuesta = Frame::new(HopHeader::query(frame.header.op), Vec::new());
+                    if let Ok(encoded) = respuesta.encode() {
+                        let _ = stream.send_frame(&encoded).await;
+                    }
+                }
+            });
+        }
+    });
+    (address, cert)
 }
 
 /// Lo medido en una configuración.
@@ -361,5 +411,155 @@ fn el_umbral_del_pool_es_el_que_dice_el_adr() {
         PeerPool::new().backend(),
         mesh_worker_net::TransportBackend::Tcp,
         "sin conector inyectado, el pool abre TCP"
+    );
+}
+
+// ------------------------------------------- D) el pool sobre QUIC (multiplexación)
+
+/// 50 peticiones concurrentes por el mismo [`PeerPool`], que es el camino real del reenvío.
+async fn pool_concurrente(pool: Arc<PeerPool>, peer: SocketAddr) -> Medida {
+    let rapidas_hechas = Arc::new(AtomicUsize::new(0));
+    let ultima_rapida = Arc::new(std::sync::Mutex::new(Duration::ZERO));
+    let inicio = Instant::now();
+    let mut tareas = Vec::new();
+
+    for indice in 0..PETICIONES {
+        let pool = Arc::clone(&pool);
+        let contador = Arc::clone(&rapidas_hechas);
+        let marca = Arc::clone(&ultima_rapida);
+        tareas.push(tokio::spawn(async move {
+            pool.send(peer, &peticion(indice))
+                .await
+                .expect("el pool devuelve respuesta");
+            let ahora = inicio.elapsed();
+            if indice != 0 {
+                contador.fetch_add(1, Ordering::Relaxed);
+                let mut guard = marca.lock().expect("candado");
+                if ahora > *guard {
+                    *guard = ahora;
+                }
+            }
+        }));
+    }
+
+    for tarea in tareas {
+        tarea.await.expect("la tarea termina");
+    }
+    let total = inicio.elapsed();
+    Medida {
+        rapidas_antes: rapidas_hechas.load(Ordering::Relaxed),
+        ultima_rapida: *ultima_rapida.lock().expect("candado"),
+        fin_lenta: total,
+        total,
+    }
+}
+
+/// El pool sobre QUIC: N flujos concurrentes, **una** conexión.
+///
+/// # Qué se afirma, y por qué hacía falta afirmarlo
+///
+/// `QuicConnector::connect` abre un flujo sobre la conexión del par si ya existe, así que el pool
+/// «multiplexa» por construcción. Pero la invariante **no estaba garantizada bajo concurrencia**:
+/// `connection()` soltaba el candado antes del *handshake*, de modo que 50 peticiones simultáneas
+/// podían encontrarse el mapa vacío y abrir 50 conexiones TLS, cada una con su claves. El código
+/// parecía multiplexar y no había nada que lo comprobara desde fuera; este test cuenta las
+/// conexiones del conector en vez de creerse la intención.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn el_pool_sobre_quic_multiplexa_en_una_sola_conexion() {
+    let (address, conector) = servidor_quic();
+    let conector = Arc::new(conector);
+    let pool = Arc::new(PeerPool::with_connector(
+        Arc::clone(&conector) as Arc<dyn TransportConnector>
+    ));
+
+    let medida = pool_concurrente(Arc::clone(&pool), address).await;
+    let conexiones = conector.open_connections().await;
+    let handshakes = conector.handshakes();
+    eprintln!(
+        "D) PeerPool sobre QUIC, {PETICIONES} concurrentes: {medida} · {conexiones} conexión(es) · \
+         {handshakes} handshake(s)"
+    );
+
+    assert_eq!(
+        handshakes, 1,
+        "las {PETICIONES} peticiones deben viajar por una sola conexión: se pagaron {handshakes} \
+         handshakes TLS 1.3, y multiplexar significa pagar uno"
+    );
+    assert_eq!(
+        conexiones, 1,
+        "el conector debe conservar una sola conexión viva con el par, no {conexiones}"
+    );
+    assert_eq!(
+        medida.rapidas_antes,
+        PETICIONES - 1,
+        "los flujos de una conexión son independientes, así que la lenta no debe frenar a nadie: \
+         {medida}"
+    );
+}
+
+/// Una conexión con N flujos contra N conexiones con un flujo: el experimento que el ADR 0015 pide.
+///
+/// Es la comparación **justa** para QUIC, y la que en `v1.8.0` no se hizo: la anterior enfrentaba
+/// QUIC contra TCP y perdía porque el `PeerPool` ya resolvía el bloqueo de cola con sockets. Aquí
+/// los dos lados hablan QUIC y hacen el mismo trabajo; lo único que cambia es si se reutiliza la
+/// conexión o se paga el *handshake* TLS 1.3 en cada petición.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn una_sola_conexion_bate_a_una_conexion_por_peticion() {
+    const RETARDO: Duration = Duration::from_millis(20);
+    let (address, cert) = servidor_quic_uniforme(RETARDO);
+
+    // (a) Una conexión, N flujos, por el camino real del pool.
+    let conector = Arc::new(conector_quic(&cert));
+    let pool = Arc::new(PeerPool::with_connector(
+        Arc::clone(&conector) as Arc<dyn TransportConnector>
+    ));
+    let multiplexado = pool_concurrente(Arc::clone(&pool), address).await;
+    let handshakes_multiplexado = conector.handshakes();
+
+    // (b) N conexiones con un flujo cada una: lo que costaría si no se reutilizara la conexión.
+    let handshakes_sueltos = Arc::new(AtomicUsize::new(0));
+    let inicio = Instant::now();
+    let mut tareas = Vec::new();
+    for indice in 0..PETICIONES {
+        let cert = cert.clone();
+        let contador = Arc::clone(&handshakes_sueltos);
+        tareas.push(tokio::spawn(async move {
+            let conector = conector_quic(&cert);
+            let mut stream = conector.connect(address).await.expect("flujo QUIC");
+            stream
+                .send_frame(&peticion(indice).encode().expect("trama"))
+                .await
+                .expect("envía");
+            stream.recv_frame().await.expect("recibe");
+            contador.fetch_add(1, Ordering::Relaxed);
+        }));
+    }
+    for tarea in tareas {
+        tarea.await.expect("la tarea termina");
+    }
+    let sueltas = inicio.elapsed();
+    let handshakes_sueltos = handshakes_sueltos.load(Ordering::Relaxed);
+
+    let factor = sueltas.as_secs_f64() / multiplexado.total.as_secs_f64();
+    eprintln!(
+        "E) 1 conexión + {PETICIONES} flujos : {:?} · {handshakes_multiplexado} handshake(s)",
+        multiplexado.total
+    );
+    eprintln!(
+        "E) {PETICIONES} conexiones + 1 flujo : {sueltas:?} · {handshakes_sueltos} handshake(s)"
+    );
+    eprintln!("E) factor                       : {factor:.2}×");
+
+    assert_eq!(
+        handshakes_multiplexado, 1,
+        "el lado multiplexado paga un handshake"
+    );
+    assert_eq!(
+        handshakes_sueltos, PETICIONES,
+        "el lado sin reutilizar paga uno por petición"
+    );
+    assert!(
+        factor > 1.0,
+        "reutilizar la conexión debe ahorrar: {multiplexado:?} frente a {sueltas:?} ({factor:.2}×)"
     );
 }

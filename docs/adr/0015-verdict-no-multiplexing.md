@@ -61,6 +61,30 @@ QUIC vuelve a la mesa con **una** de estas dos, medida:
    real de QUIC. La condición sigue siendo la del ADR 0013: `netem` con pérdida ≥ 0,1 % sobre dos
    contenedores. Sin eso, seguir midiendo en loopback sólo repetirá esta tabla.
 
+## Seguimiento en `v1.9.0`: la condición 1 se cumple, y al cumplirse apareció un defecto
+
+El `QuicConnector` ya reutilizaba una conexión por par **en el camino feliz**, pero no bajo
+concurrencia: soltaba el candado antes del *handshake*, de modo que 50 peticiones simultáneas con el
+pool frío abrían 50 conexiones TLS —50 *handshakes*— mientras el código «parecía» multiplexar. El
+instrumento que lo habría delatado (`open_connections`, que contaba entradas del mapa) también
+mentía: la segunda conexión sobrescribía la entrada de la primera y la vieja seguía viva.
+
+Corregido en `v1.9.0` tomando el candado durante el *handshake*, y con `QuicConnector::handshakes()`
+como instrumento honesto. Medido (`docs/benchmarks/quic-stress.md`, experimentos D y E):
+
+| | Tiempo (50 peticiones) | Handshakes |
+| --- | --- | --- |
+| 1 conexión + 50 flujos | **35,4 ms** | **1** |
+| 50 conexiones + 1 flujo | 479,5 ms | 50 |
+
+**La multiplexación gana por 13,5×** cuando se compara QUIC contra QUIC. Es la primera medición de
+este repositorio en la que QUIC gana algo, y gana exactamente lo que se le atribuía: el *handshake*.
+
+**La decisión de este ADR no cambia**, y conviene decir por qué sin adornos: en la comparación que
+aplica al camino de datos —TCP con una conexión por petición contra QUIC con flujos— los dos empatan
+en loopback (6,6 ms frente a 7,6 ms en la última rápida de 50). Que QUIC sea 13,5× mejor que *sí
+mismo sin multiplexar* no lo hace mejor que TCP. La condición 2 —pérdida real— sigue abierta.
+
 ## Lo que este ADR no dice
 
 No dice que QUIC sea mala idea. Dice que **el argumento con el que se pedía era falso**, y que

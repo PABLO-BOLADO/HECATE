@@ -92,4 +92,69 @@ $env:CARGO_TARGET_DIR='C:\hecate-target'   # fuera de OneDrive: si no, el build 
 cargo test -p mesh-worker-net --test quic_stress -- --nocapture
 ```
 
-Las cifras salen por `stderr` con el prefijo `A)`, `B)` y `C)`.
+Las cifras salen por `stderr` con el prefijo `A)`, `B)`, `C)`, `D)` y `E)`.
+
+---
+
+# v1.9.0 · la comparación justa: multiplexar contra conectar
+
+La tabla de arriba compara **transportes**. Esta compara **diseños dentro del mismo transporte**, y
+es la que el ADR 0015 dejó como condición de reapertura: *«multiplexación real de flujos»*.
+
+| | Configuración | Handshakes TLS 1.3 |
+| --- | --- | --- |
+| **D** | `PeerPool` sobre QUIC, 50 peticiones concurrentes | **1** |
+| **E** | 50 conectores independientes, un flujo cada uno | **50** |
+
+Servidor uniforme: **todas** las peticiones tardan 20 ms. Con una petición lenta de 500 ms los dos
+lados arrastrarían el mismo medio segundo fijo y la diferencia relativa quedaría enterrada; el
+experimento mide coste de conexión, no comportamiento de cola.
+
+## Resultados
+
+| | Tiempo total (50 peticiones) | Handshakes |
+| --- | --- | --- |
+| **D/E** · 1 conexión + 50 flujos | **35,4 ms** | **1** |
+| **D/E** · 50 conexiones + 1 flujo | 479,5 ms | 50 |
+
+> **Multiplexar gana por 13,5×** cuando la comparación es QUIC contra QUIC.
+
+Y en el experimento de cola (la tabla de arriba), la misma configuración de pool con QUIC da
+**49/49 rápidas antes de la lenta**, última rápida a **7,6 ms** — a la par de TCP con 50 sockets
+(6,6 ms) y sin abrir 50 sockets.
+
+## El defecto que apareció al medir
+
+El primer intento de este experimento dio **0,55×**: multiplexar parecía *más lento*. Y el
+instrumento decía que había **una** conexión.
+
+Las dos cosas eran ciertas y la conclusión era falsa:
+
+- `QuicConnector::connection` soltaba el candado **antes** del *handshake*. Con el pool frío y 50
+  tareas a la vez, todas veían el mapa vacío y **cada una abría su propia conexión TLS**. Se pagaban
+  50 handshakes creyendo pagar uno.
+- `open_connections()` contaba las entradas del mapa. La segunda conexión **sobrescribía** la
+  entrada de la primera; la vieja seguía viva con sus flujos, pero ya no aparecía. Un instrumento
+  que cuenta lo que se guarda no cuenta lo que ocurre.
+
+El arreglo son dos cosas, y la segunda importa tanto como la primera:
+
+1. El candado se mantiene **durante** el handshake. El primer acceso concurrente a un par se
+   serializa; se paga una vez por par y proceso, y la alternativa es N handshakes completos.
+2. El conector expone `handshakes()`, un contador de *handshakes completados*. Es lo que el test
+   afirma (`assert_eq!(handshakes, 1)`) porque no tiene el punto ciego del mapa.
+
+Regla que queda escrita: **si el test puede pasar con el defecto dentro, el test no mide el
+defecto**. `open_connections() == 1` pasaba con 50 conexiones abiertas.
+
+## Lo que esto NO cambia
+
+QUIC sigue **sin ser el transporte por omisión**, y la tabla de arriba lo explica: en la comparación
+que aplica al camino de datos —TCP con una conexión por petición contra QUIC— los dos empatan en
+loopback (6,6 ms frente a 7,6 ms en la última rápida), y TCP no paga certificados ni 25 cajas de
+dependencias.
+
+Lo que sí cambia es que **la condición 1 del ADR 0015 está cumplida y medida**: el pool multiplexa
+de verdad, sobre una conexión y con un solo *handshake*. La condición 2 —pérdida real— sigue
+abierta, y ahora tiene instrumento propio en `docs/benchmarks/netem.md`.
+
