@@ -205,42 +205,34 @@ organización lista el repositorio como público. Es el comportamiento descrito 
 oculta el namespace a los visitantes sin sesión aunque el contenido sea público. Se reporta
 como está y no se "arregla" cambiando URLs.
 
-### El duplicado de la cuenta personal sigue existiendo (2026-10-28)
+### El duplicado se retiró (2026-10-28)
 
-`github.com/PABLO-BOLADO/HECATE` **no se retiró** cuando se hizo la migración. Sigue ahí, con una
-sola rama `main` en `db0bbe7` —«mueve el owner canónico a la organización»— y **sin ninguna
-etiqueta `v2.x`**. Es el original que se replicó, no una copia que reciba trabajo.
+`github.com/PABLO-BOLADO/HECATE` **ya no existe**: el titular lo borró el 2026-10-28. La
+comprobación de que no se perdía nada se hizo antes de retirarlo, y se repite aquí porque es el
+motivo por el que el borrado fue seguro:
 
-Comprobado, y conviene tenerlo escrito porque es contraintuitivo:
-
-| Comprobación | Resultado |
+| Comprobación | Resultado tras el borrado |
 | --- | --- |
-| `git remote -v` en este clon | `PABLO-BOLADO/HECATE`, y ningún otro remoto |
-| `refs/heads/main` en `PABLO-BOLADO/HECATE` | la release actual (`v2.2.0`) |
-| `refs/heads/main` en `PABLO-BOLADO/HECATE` | `db0bbe7`, congelado |
-| `git merge-base --is-ancestor db0bbe7 HEAD` | **sí** — su contenido está contenido |
+| `git ls-remote https://github.com/PABLO-BOLADO/HECATE.git` | falla: el repositorio ya no existe |
+| `git ls-remote origin refs/heads/main` | `67a3668`, la release actual |
+| `git rev-parse HEAD` en este clon | `67a3668`, el mismo commit |
+| `git merge-base --is-ancestor db0bbe7 HEAD` | **sí** — el último commit del duplicado estaba contenido |
+| etiquetas `v*` en `PABLO-BOLADO/HECATE` | 27 publicadas; 28 en local, porque `v1.9.0-final` es local a propósito |
 
-O sea: **borrarlo no pierde ni un commit** y **no hay ninguna ruta por la que reciba pushes**. El
-único peligro real es el que ya advertía la lista de comprobación (paso 2): que alguien restaure
-el remoto antiguo por error, y entonces las etiquetas acabarían en el namespace marcado.
+El duplicado tenía una sola rama `main` en `db0bbe7` —«mueve el owner canónico a la
+organización»— y **ninguna etiqueta `v2.x`**: era el original que se replicó, no una copia que
+recibiera trabajo. Por eso `git merge-base --is-ancestor db0bbe7 HEAD` respondía que sí, y
+borrarlo no perdió ni un commit. `refs/heads/main` en `PABLO-BOLADO/HECATE` siguió en la release
+actual durante todo el proceso.
 
-**Cómo se cierra**, cuando haya una sesión con permiso `delete_repo`:
+La vía **reversible** que documentaba esta sección —*Archive this repository* en lugar de
+*Delete*— ya no aplica: el repositorio está eliminado. Si alguna vez hay que volver al estado
+anterior, el contenido está en `PABLO-BOLADO/HECATE`, que es el canónico y el único remoto.
 
-1. `https://github.com/PABLO-BOLADO/HECATE/settings` → *Danger Zone* → **Delete this repository**
-   (irreversible; pide escribir el nombre).
-2. Alternativa **reversible** si no se quiere destruir: la misma página → *Danger Zone* →
-   **Archive this repository**. Queda de sólo lectura y deja de aceptar `push`.
-
-**Por qué no lo hace la automatización de este repositorio**: no es una limitación de diseño, es
-que no hay credencial. `gh auth status` responde «not logged into any GitHub hosts», no hay
-`GITHUB_TOKEN` ni `GH_TOKEN` en el entorno, y el navegador integrado no tiene sesión iniciada
-—la página de ajustes devuelve `404` con el formulario de *Sign in*—. Es una tarea del titular,
-no del pipeline.
-
-Un detalle útil que salió de esta comprobación: **el protocolo git sí sirve el namespace marcado**
-aunque la web dé `404`. `git ls-remote https://github.com/PABLO-BOLADO/HECATE.git` responde con
-`db0bbe7`. Sirve para auditar qué queda ahí sin credenciales, y es la misma asimetría que
-documenta la matriz de visibilidad: sólo el transporte git funciona sin sesión.
+Una consecuencia que conviene tener presente: `git ls-remote` contra el namespace borrado ahora
+**falla**. La asimetría que se documentaba aquí —el protocolo git servía el namespace marcado
+aunque la web diera `404`— sólo era válida mientras el repositorio existía, así que ya no sirve
+como forma de auditar el namespace de la cuenta personal sin credenciales.
 
 ### Sobre Codeberg
 
