@@ -75,6 +75,14 @@ pub enum TransportBackend {
     /// *handshake* al abrir un flujo nuevo sobre una conexión ya establecida. Por eso
     /// [`Self::reference_rtt_us`] lo declara igual que TCP en lugar de inventarle una ventaja.
     Quic,
+    /// UDP con fragmentación y parada y espera propios, sin criptografía. Disponible en
+    /// [`crate::udp`].
+    ///
+    /// No compite con [`Self::Quic`] en fiabilidad —QUIC ya corre sobre UDP y ya retransmite—
+    /// sino en tamaño: 9 bytes de cabecera y cero dependencias de TLS, que es lo que hace falta
+    /// cuando el MTU es de decenas de bytes. Tampoco lo sustituye: no cifra ni autentica, y por
+    /// eso **no** es el transporte por omisión.
+    Udp,
     /// Bluetooth Low Energy (GATT). **No implementado**: sólo declarado.
     ///
     /// Existe como variante para que la política de selección pueda nombrarlo y para que un
@@ -95,6 +103,7 @@ impl TransportBackend {
             Self::RoceV2 => "rocev2",
             Self::Tcp => "tcp",
             Self::Quic => "quic",
+            Self::Udp => "udp",
             Self::Ble => "ble",
             Self::LoRa => "lora",
         }
@@ -112,7 +121,11 @@ impl TransportBackend {
             // QUIC en LAN: el mismo RTT que TCP una vez establecida la conexión. Declarar menos
             // sería vender una ventaja que no existe; la que sí aporta es no repetir el
             // *handshake* al abrir un flujo nuevo, y eso no cabe en un RTT de referencia.
-            Self::Tcp | Self::Quic => 250,
+            // TCP, QUIC y UDP en loopback: el mismo viaje de ida y vuelta. En QUIC el coste que
+            // se ahorra no es el RTT sino el *handshake*, y en UDP el precio está en esperar el
+            // `ACK` de cada mensaje, no en el viaje. Declarar menos sería vender una ventaja que
+            // este número no puede expresar.
+            Self::Tcp | Self::Quic | Self::Udp => 250,
             // BLE: intervalo de conexión típico 7,5–30 ms; se usa el mínimo como referencia.
             Self::Ble => 7_500,
             // LoRaWAN clase A: la ventana de recepción tras transmitir domina el RTT. Las
@@ -651,6 +664,10 @@ pub fn select_backend(preferred: TransportBackend) -> (TransportBackend, Option<
         // QUIC tiene motor: no se degrada. Lo que decide si conviene es la política de
         // `transport_quic`, que es otra pregunta.
         TransportBackend::Quic => (TransportBackend::Quic, None),
+        // UDP también tiene motor desde `v2.0.0`, pero **no cifra ni autentica**: se honra la
+        // preferencia explícita y se deja constancia en el log del que la pidió, porque degradar
+        // en silencio lo que alguien pidió sería peor que decirle que no hay TLS.
+        TransportBackend::Udp => (TransportBackend::Udp, None),
         TransportBackend::Ble | TransportBackend::LoRa => (
             TransportBackend::Tcp,
             Some(format!(
@@ -704,6 +721,15 @@ pub async fn open_strict(
             backend,
             reason: "QUIC sólo se ofrece por los traits de flujo (TransportConnector); \
                      TransportEngine es de un solo flujo y tiraría la multiplexación"
+                .to_owned(),
+        }),
+        // Mismo motivo que QUIC: `TransportEngine` no lleva el reensamblado por datagrama que
+        // [`crate::udp::UdpStream`] sí implementa, así que exponerlo aquí sería una versión
+        // incompleta del mismo transporte con el mismo nombre.
+        TransportBackend::Udp => Err(TransportError::Unsupported {
+            backend,
+            reason: "UDP se ofrece por los traits de flujo (TransportConnector); el motor de un \
+                     solo flujo no fragmenta ni espera ACK"
                 .to_owned(),
         }),
         TransportBackend::RoceV2 => {

@@ -182,7 +182,9 @@ OPCIONES DE `serve`:
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
   --discovery-wait-ms <n>  Espera a que el gossip traiga el experto que falta antes del 404
                            (200; 0 = desactivado)
-  --transport <t>         Transporte del plano de datos: tcp (por defecto) | quic
+  --transport <t>         Transporte del plano de datos: tcp (por defecto) | quic | udp
+  --udp-mtu <m>           MTU de UDP: red (1200) | lora (255) | bytes
+  --udp-ack-ms <n>        Plazo de ACK de UDP en milisegundos (200)
   --quic-cert <f>         PEM con la cadena del servidor QUIC (obligatorio con quic)
   --quic-key <f>          PEM con la clave privada del servidor QUIC (obligatorio con quic)
   --quic-server-name <n>  Nombre validado contra el certificado del par (localhost)
@@ -538,9 +540,47 @@ async fn serve(args: &[String]) -> CliResult {
             .map_err(|error| format!("conector QUIC: {error}"))?;
             connector = Some(Arc::new(saliente) as Arc<dyn mesh_worker_net::TransportConnector>);
         }
+        "udp" => {
+            // UDP con fiabilidad propia: 9 bytes de cabecera y sin TLS. **No sustituye a QUIC**
+            // —QUIC ya va sobre UDP y ya retransmite— sino que cubre el caso en que el MTU manda:
+            // LoRa son 255 bytes por trama y el *handshake* de TLS no cabe en el presupuesto de un
+            // ciclo de trabajo regulado al 1 %.
+            //
+            // Aviso que se imprime siempre: este transporte no cifra ni autentica.
+            let mtu = match value(args, "--udp-mtu").unwrap_or("red") {
+                "red" => mesh_worker_net::udp::Mtu::Red,
+                "lora" => mesh_worker_net::udp::Mtu::LoRa,
+                otro => mesh_worker_net::udp::Mtu::Propio(
+                    otro.parse()
+                        .map_err(|_| format!("--udp-mtu inválido: {otro} (red, lora o bytes)"))?,
+                ),
+            };
+            let escucha = mesh_worker_net::udp::UdpListener::bind(listen, mtu)
+                .map_err(|error| format!("bind UDP en {listen}: {error}"))?;
+            listener = Some(Arc::new(escucha) as Arc<dyn mesh_worker_net::TransportListener>);
+            let saliente = mesh_worker_net::udp::UdpConnector::new(
+                mtu,
+                std::time::Duration::from_millis(
+                    value(args, "--udp-ack-ms")
+                        .map(|raw| {
+                            raw.parse::<u64>()
+                                .map_err(|_| "--udp-ack-ms inválido".to_owned())
+                        })
+                        .transpose()?
+                        .unwrap_or(200),
+                ),
+                5,
+            );
+            connector = Some(Arc::new(saliente) as Arc<dyn mesh_worker_net::TransportConnector>);
+            tracing::warn!(
+                node = %value(args, "--node-id").unwrap_or("hecate-node"),
+                "transporte UDP activo: NO cifra ni autentica; úsalo en un segmento de laboratorio \
+                 o por encima de una capa que ya cifre"
+            );
+        }
         otro => {
             return Err(
-                format!("--transport desconocido: {otro} (implementados: tcp, quic)").into(),
+                format!("--transport desconocido: {otro} (implementados: tcp, quic, udp)").into(),
             );
         }
     }

@@ -45,6 +45,7 @@ pub mod quic;
 pub mod telomerase;
 pub mod transport;
 pub mod transport_quic;
+pub mod udp;
 pub mod worker;
 
 pub use backend::{

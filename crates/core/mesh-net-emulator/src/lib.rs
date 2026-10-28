@@ -412,6 +412,160 @@ pub fn tramos_afectados(semilla: u64, perdida_ppm: u32, total: u64) -> u64 {
     (0..total).filter(|_| azar.afectado(perdida_ppm)).count() as u64
 }
 
+// ------------------------------------------------------------------- UDP
+
+/// Proxy UDP: descarta datagramas enteros con la probabilidad dada.
+///
+/// # Por qué este modo **sí** es fiel, al contrario que el de TCP
+///
+/// La documentación de cabecera explica que un proxy de usuario no puede emular `netem` sobre TCP
+/// porque está **encima** de la retransmisión del núcleo: cuando descarta bytes, el emisor ya
+/// recibió su `ACK` y nadie reenvía.
+///
+/// Sobre **UDP** no existe esa capa. Un datagrama descartado aquí es exactamente lo que ve el
+/// receptor cuando el paquete se pierde en el cable: no llega, no se confirma, y la
+/// responsabilidad de reenviar es de la aplicación. Por eso este proxy es la primera pieza del
+/// crate que emula pérdida **de red** de verdad, y no un modelo de ella.
+///
+/// Es también la razón por la que la comparación TCP frente a UDP que pedía el ticket tiene un
+/// instrumento honesto en el lado UDP y no en el lado TCP.
+#[derive(Debug)]
+pub struct NetemUdpProxy {
+    local_addr: SocketAddr,
+    stats: Arc<NetemStats>,
+    tarea: tokio::task::JoinHandle<()>,
+}
+
+impl Drop for NetemUdpProxy {
+    fn drop(&mut self) {
+        self.tarea.abort();
+    }
+}
+
+impl NetemUdpProxy {
+    /// Levanta el proxy delante de `destino` en un puerto libre de `127.0.0.1`.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error de `bind` si no se puede abrir el socket.
+    pub async fn start(destino: SocketAddr, perfil: NetemProfile) -> std::io::Result<Self> {
+        let escucha: SocketAddr = "127.0.0.1:0".parse().map_err(std::io::Error::other)?;
+        Self::start_en(escucha, destino, perfil).await
+    }
+
+    /// Levanta el proxy en una dirección concreta.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error de `bind` si la dirección no se puede escuchar.
+    pub async fn start_en(
+        escucha: SocketAddr,
+        destino: SocketAddr,
+        perfil: NetemProfile,
+    ) -> std::io::Result<Self> {
+        let entrada = tokio::net::UdpSocket::bind(escucha).await?;
+        let local_addr = entrada.local_addr()?;
+        let salida = tokio::net::UdpSocket::bind(("127.0.0.1", 0)).await?;
+        salida.connect(destino).await?;
+
+        let stats = Arc::new(NetemStats::default());
+        let contadores = Arc::clone(&stats);
+        let entrada = Arc::new(entrada);
+        let salida = Arc::new(salida);
+
+        let tarea = tokio::spawn(async move {
+            // El proxy tiene que recordar a qué cliente devolver cada respuesta. Como el socket de
+            // salida está conectado al destino, las respuestas llegan por él y se reenvían al
+            // último cliente que habló: con parada y espera hay uno solo en vuelo por flujo.
+            let ultimo_cliente = Arc::new(std::sync::Mutex::new(None::<SocketAddr>));
+            let mut ida = vec![0_u8; TAMANO_BUFE];
+            let mut vuelta = vec![0_u8; TAMANO_BUFE];
+
+            let cliente = Arc::clone(&ultimo_cliente);
+            let c_ida = Arc::clone(&contadores);
+            let entrada_lectura = Arc::clone(&entrada);
+            let salida_escritura = Arc::clone(&salida);
+            let ida_tarea = tokio::spawn(async move {
+                // Semilla distinta por sentido: si las dos direcciones compartieran secuencia, una
+                // pérdida en la ida predeciría la de la vuelta y el experimento mediría media red.
+                let mut azar = Azar::new(perfil.semilla);
+                loop {
+                    let Ok((n, desde)) = entrada_lectura.recv_from(&mut ida).await else {
+                        return;
+                    };
+                    if let Ok(mut guard) = cliente.lock() {
+                        *guard = Some(desde);
+                    }
+                    c_ida.tramos.fetch_add(1, Ordering::Relaxed);
+                    if azar.afectado(perfil.perdida_ppm) {
+                        c_ida.afectados.fetch_add(1, Ordering::Relaxed);
+                        c_ida.descartados.fetch_add(1, Ordering::Relaxed);
+                        continue;
+                    }
+                    if !perfil.retardo.is_zero() {
+                        tokio::time::sleep(perfil.retardo).await;
+                    }
+                    if salida_escritura.send(&ida[..n]).await.is_ok() {
+                        c_ida.bytes.fetch_add(n as u64, Ordering::Relaxed);
+                    }
+                }
+            });
+
+            let c_vuelta = Arc::clone(&contadores);
+            let vuelta_tarea = tokio::spawn(async move {
+                let mut azar = Azar::new(perfil.semilla ^ 0xffff_ffff_ffff_ffff);
+                loop {
+                    let Ok(n) = salida.recv(&mut vuelta).await else {
+                        return;
+                    };
+                    let destino = ultimo_cliente.lock().ok().and_then(|guard| *guard);
+                    let Some(destino) = destino else {
+                        continue;
+                    };
+                    c_vuelta.tramos.fetch_add(1, Ordering::Relaxed);
+                    if azar.afectado(perfil.perdida_ppm) {
+                        c_vuelta.afectados.fetch_add(1, Ordering::Relaxed);
+                        c_vuelta.descartados.fetch_add(1, Ordering::Relaxed);
+                        continue;
+                    }
+                    if !perfil.retardo.is_zero() {
+                        tokio::time::sleep(perfil.retardo).await;
+                    }
+                    if entrada.send_to(&vuelta[..n], destino).await.is_ok() {
+                        c_vuelta.bytes.fetch_add(n as u64, Ordering::Relaxed);
+                    }
+                }
+            });
+
+            let _ = tokio::join!(ida_tarea, vuelta_tarea);
+        });
+
+        Ok(Self {
+            local_addr,
+            stats,
+            tarea,
+        })
+    }
+
+    /// Dirección a la que hay que enviar para atravesar el proxy.
+    #[must_use]
+    pub fn local_addr(&self) -> SocketAddr {
+        self.local_addr
+    }
+
+    /// Foto de los contadores.
+    #[must_use]
+    pub fn stats(&self) -> StatsSnapshot {
+        StatsSnapshot {
+            tramos: self.stats.tramos.load(Ordering::Relaxed),
+            afectados: self.stats.afectados.load(Ordering::Relaxed),
+            descartados: self.stats.descartados.load(Ordering::Relaxed),
+            bytes: self.stats.bytes.load(Ordering::Relaxed),
+            conexiones: self.stats.conexiones.load(Ordering::Relaxed),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(
