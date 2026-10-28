@@ -90,3 +90,8 @@ desktop.ini
 # Los archivos existen en disco para desplegar, pero no se versionan: son salida
 # del build, como site/assets/app.<hash>.js, y pesan 12 MB por commit.
 site/downloads/
+
+# --- Documentos publicados, copiados en build ---
+# Las fuentes viven en docs/ y son las que se versionan. La copia bajo site/
+# existe para servirla, y se regenera en cada build.
+site/docs/
