@@ -72,13 +72,21 @@ Seis scripts hablan del sitio:
 | `scripts/check_site_ux.mjs` | Auditoría de experiencia (proceso externo) |
 | `scripts/emit_og_image.mjs` | Genera la imagen social (proceso externo) |
 
-De los 22 pasos de `scripts/verify.sh`, **dos fallan en duro** si `site/` no existe:
+De los 22 pasos de `scripts/verify.sh`, **tres fallan en duro** si `site/` no existe:
 
 - `check-css-classes.py`: `falta el directorio site` (comprobación explícita de `SITE.is_dir()`).
 - `check_versions.py`: `falta site/index.html`, porque está en `VERSION_HOLDERS`.
+- `check_metrics.py`: `site/index.html` está en `rules_for()` y `check_files()` escribe
+  `x falta site/index.html` y devuelve `False`.
 
-Y uno se salta su regla **en silencio**: `check_metrics.py` filtra con `if path.is_file()`, así
-que sin el fichero la regla de banda de métricas del sitio simplemente no se evalúa.
+> **Corrección (v2.1.0).** Este documento afirmaba en su primera versión que `check_metrics.py`
+> se saltaba su regla *en silencio* porque filtraba con `if path.is_file()`. Es falso: ese
+> `if path.is_file()` está en `derive()`, sobre el glob de `crates/core/*/Cargo.toml`, no en la
+> comprobación de ficheros. `rules_for()` devuelve las claves
+> `README.md`, `llms.txt`, `.well-known/ai.txt` y `site/index.html`, y `check_files()` falla en
+> duro cuando falta cualquiera de ellas. El error importaba: hacía que el coste del split
+> pareciera dos comprobaciones desactivadas y una degradada; son **tres** desactivadas, y la
+> vigilancia sobre la versión y sobre las métricas publicadas se pierde entera.
 
 ## 5. Por qué no se hizo el split
 
@@ -86,9 +94,9 @@ que sin el fichero la regla de banda de métricas del sitio simplemente no se ev
 son dos (`site/` y `tools/web/`), así que harían falta dos splits y una fusión. El coste
 medido, a cambio de nada que el guardián de etiquetas no dé ya:
 
-- Habría que **desactivar dos comprobaciones duras** y dejar una tercera sin evaluar, que es
-  exactamente lo contrario de lo que se quiere al aislar: se perdería vigilancia sobre la
-  versión publicada y sobre las hojas de estilo, y no se ganaría ninguna.
+- Habría que **desactivar tres comprobaciones duras**, que es exactamente lo contrario de lo
+  que se quiere al aislar: se perdería vigilancia sobre la versión publicada, sobre las hojas
+  de estilo y sobre las métricas del sitio, y no se ganaría ninguna.
 - El proceso externo escribe `site/` **mientras** se trabaja en el núcleo. Un `git rm -r site`
   en `main` le rompe la herramienta (`npm --prefix tools/web`) en el acto, sin forma de
   coordinarse.
@@ -105,9 +113,9 @@ No es una decisión cerrada, pero tiene precondiciones. En este orden:
 
 1. **Parar el proceso externo** y confirmar que el árbol está quieto (`git status` limpio
    durante varios minutos seguidos, no una vez).
-2. **Hacer visibles las ausencias** antes de mover nada: que `check_metrics.py` diga
-   «regla del sitio omitida, `site/index.html` no está» en vez de callarse. Una comprobación
-   que no se ejecuta y no lo dice es peor que una que falla.
+2. **Hacer visibles las ausencias** antes de mover nada. Ya está resuelto: las tres
+   comprobaciones fallan en duro con un mensaje que nombra el fichero que falta
+   (`falta el directorio site`, `falta site/index.html`). No hay ninguna que se calle.
 3. Aceptar por escrito que `check_versions.py` vigila **3 titulares** en vez de 4 en la rama
    del núcleo, y que `check-css-classes.py` no se ejecuta allí.
 4. Crear la rama del sitio conservando la historia (`git subtree split --prefix=site` y, por
@@ -118,3 +126,32 @@ No es una decisión cerrada, pero tiene precondiciones. En este orden:
    `HEAD == origin/main`.
 
 Mientras las precondiciones 1 y 2 no se cumplan, el split resta más de lo que suma.
+
+## 7. El guardián que ya no se puede olvidar (`v2.1.0`)
+
+`scripts/tag-release.sh` resuelve el problema, pero **hay que acordarse de usarlo**. Un
+`git tag -a v2.1.0 && git push --tags` a mano seguía siendo posible, y es exactamente lo que
+ocurrió en la `v2.0.0`: el script correcto existía en el árbol y no se ejecutó.
+
+Desde la `v2.1.0` el hook `pre-push` que instala `scripts/install-hooks.sh` comprueba las
+etiquetas **antes de subirlas**. Para cada ref `refs/tags/vX.Y.Z` que vaya en el push, el sha
+etiquetado tiene que ser uno de estos dos:
+
+| Se acepta si… | Por qué |
+| --- | --- |
+| el sha es `origin/main` en ese momento | la etiqueta señala el árbol publicado |
+| el sha es el `main` que va **en ese mismo push** | publicar commit y etiqueta juntos es legítimo |
+
+Cualquier otra cosa aborta el push con el sha local, el de `origin/main` y el de `main` enviado.
+Las etiquetas que no son de release (`v1.9.0-final` y similares) no se tocan: son hitos internos
+de otro proceso y no publican nada.
+
+La diferencia con `tag-release.sh` no es de rigor, es de quién se acuerda. El script hay que
+invocarlo; el hook se ejecuta siempre. Verificado en la `v2.1.0`: con `HEAD` tres commits por
+delante de `origin/main`, `just release-check` y el hook dicen lo mismo y por el mismo motivo.
+
+Lo que **no** se hizo, y por qué: no se creó ninguna rama `site`, no se ejecutó
+`git subtree split`, y `site/` y `tools/web/` siguen en `main`. El commit de release de la
+`v2.0.0` (`d9b40db`) tocó **11 ficheros, ninguno de `site/` ni de `tools/web/`**: el sitio no
+pudo mover la etiqueta. Moverlo de rama tampoco la habría salvado, porque el error fue etiquetar
+`HEAD` sin mirar si era el commit publicado, y `HEAD` habría sido el mismo con el sitio fuera.

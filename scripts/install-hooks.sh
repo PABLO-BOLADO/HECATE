@@ -2,9 +2,12 @@
 #
 # HECATE · instalación del hook local `pre-push`.
 #
-# El hook ejecuta scripts/verify.sh antes de cada `git push` y aborta el envío si
-# la verificación falla. Así la calidad se garantiza en la máquina del autor, sin
-# depender de GitHub Actions ni de ningún servicio de CI en la nube.
+# El hook hace dos cosas antes de cada `git push`:
+#   · rechaza publicar una etiqueta de release `vX.Y.Z` que no apunte al commit
+#     publicado (`origin/main`, o el `main` que va en ese mismo push);
+#   · ejecuta scripts/verify.sh y aborta el envío si la verificación falla.
+# Así la calidad se garantiza en la máquina del autor, sin depender de GitHub
+# Actions ni de ningún servicio de CI en la nube.
 #
 # Uso:
 #   ./scripts/install-hooks.sh            # instala (o reinstala) el hook
@@ -74,10 +77,28 @@ cat >"$HOOK_PATH" <<'HOOK'
 #!/usr/bin/env bash
 # HECATE pre-push · verificación local obligatoria antes de publicar.
 # Generado por scripts/install-hooks.sh — no editar a mano.
+#
+# Hace dos cosas, en este orden:
+#   1. Rechaza publicar una etiqueta de release (vX.Y.Z) que no apunte al commit
+#      publicado. Es el fallo de la v2.0.0: la etiqueta se puso sobre `HEAD` cuando
+#      `HEAD` llevaba tres commits del sitio por delante de `origin/main`. En aquel
+#      momento el único guardián era `scripts/tag-release.sh`, que hay que recordar
+#      ejecutar; el hook no se puede olvidar.
+#   2. Ejecuta `scripts/verify.sh` y aborta si algo falla.
 set -Eeuo pipefail
 
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT_DIR"
+
+# --- 1. la etiqueta de release tiene que ser el commit publicado -------------------
+# La lógica vive en scripts/tag-guard.sh, que se puede probar por separado: recibe por
+# stdin las mismas líneas que git pasa a este hook.
+if [[ ! -x "$ROOT_DIR/scripts/tag-guard.sh" ]]; then
+  printf '✘ falta scripts/tag-guard.sh ejecutable en %s\n' "$ROOT_DIR" >&2
+  printf '  ejecuta: chmod +x scripts/tag-guard.sh\n' >&2
+  exit 1
+fi
+"$ROOT_DIR/scripts/tag-guard.sh" || exit 1
 
 if [[ ! -x "$ROOT_DIR/scripts/verify.sh" ]]; then
   printf '✘ no se encuentra scripts/verify.sh ejecutable en %s\n' "$ROOT_DIR" >&2
