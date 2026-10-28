@@ -1264,3 +1264,168 @@ fn sin_firma_exigida_un_anuncio_sin_firma_sigue_entrando() {
     assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
     assert_eq!(health_nuevo(nodo.ingress_port)["gossip_pinned_nodes"], 0);
 }
+
+// ------------------------------------------------ rezagados (stragglers) en el enjambre
+/// Par falso mínimo: responde `texto` tras `retraso`, sin sondear el cierre del cliente.
+///
+/// `ParFalso` dedica **200 ms** a comprobar si el cliente colgó antes de contestar, que es
+/// exactamente lo que necesitan los tests de cancelación. Para medir latencia ese coste fijo del
+/// propio instrumento se comería el resultado: el primer intento de estos tests dio 214 ms con
+/// nodos de 10 y 20 ms, y los 200 ms eran del andamio. Un test de latencia tiene que medir el
+/// sistema, no la sonda del test.
+struct ParSimple {
+    puerto: u16,
+}
+
+impl ParSimple {
+    fn arrancar(texto: &str, retraso: Duration) -> Self {
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("bind del par falso");
+        let puerto = listener.local_addr().expect("dirección local").port();
+        let texto = texto.to_owned();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { continue };
+                let texto = texto.clone();
+                std::thread::spawn(move || {
+                    // Leer la petición evita un RST por cerrar con datos sin consumir.
+                    let mut buffer = [0u8; 2048];
+                    let _ = stream.read(&mut buffer);
+                    std::thread::sleep(retraso);
+                    let body = format!(
+                        r#"{{"text":"{texto}","backend":"falso","model_id":"ncm-remoto","served_by":"{texto}","served_by_local":true,"mode":"Standalone","expert":"x","estimated_latency_ms":0.0,"latency_ms":0.0,"tokens":1,"forwarded":false,"routing_note":"par falso"}}"#
+                    );
+                    let response = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    let _ = stream.write_all(response.as_bytes());
+                    let _ = stream.flush();
+                });
+            }
+        });
+        Self { puerto }
+    }
+}
+
+/// Anuncia un par con el modelo remoto que usan estos tests.
+fn anunciar_par(puerto_ingress: u16, nombre: &str, puerto_par: u16) {
+    let anuncio = serde_json::json!({
+        "message_id": format!("{nombre}:1"),
+        "origin": nombre,
+        "hop": 0,
+        "payload": {
+            "node_id": nombre,
+            "host": "127.0.0.1",
+            "ingress_port": puerto_par,
+            "worker_port": 9100,
+            "models": ["ncm-remoto"],
+        },
+    });
+    let acuse = post_json(puerto_ingress, "/v1/gossip", &anuncio.to_string());
+    assert_eq!(acuse.status, 200, "cuerpo: {}", acuse.body);
+}
+
+#[test]
+fn un_rezagado_de_dos_segundos_no_frena_al_enjambre() {
+    // Lo que el usuario quiere validar: «cuantas más máquinas, mejor, pero sin que las lentas
+    // frenen a las rápidas».
+    //
+    // # Quién aparta al lento aquí, y quién no
+    //
+    // Lo aparta la **lectura replicada**: se piden las tres a la vez y gana la primera que contesta,
+    // que es una decisión tomada en tiempo de ejecución con la latencia observada.
+    //
+    // **No** lo aparta `halda::split_stragglers`, que es un filtro de **planificación** sobre la
+    // latencia *declarada* en el `NodeProfile`, y que este camino no consulta: el ingress no
+    // reparte capas, sólo reenvía. Los dos mecanismos existen, son complementarios y viven en
+    // capas distintas; atribuirle este resultado a `halda` sería describir mal el sistema.
+    let rapido_a = ParSimple::arrancar("rapido-a", Duration::from_millis(10));
+    let rapido_b = ParSimple::arrancar("rapido-b", Duration::from_millis(20));
+    let rezagado = ParSimple::arrancar("lento-c", Duration::from_millis(2000));
+    let nodo = arrancar_nodo_con(&["--gossip-ingest", "--replicated-read-fanout", "3"]);
+    esperar_ingress(nodo.ingress_port);
+
+    anunciar_par(nodo.ingress_port, "nodo-a", rapido_a.puerto);
+    anunciar_par(nodo.ingress_port, "nodo-b", rapido_b.puerto);
+    anunciar_par(nodo.ingress_port, "nodo-c", rezagado.puerto);
+
+    // Petición de calentamiento, no medida: la primera conexión a cada par paga poolling y
+    // resolución, y contarla como latencia del sistema sería medir el arranque.
+    let calentar = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"ncm-remoto"}"#,
+    );
+    assert_eq!(calentar.status, 200, "cuerpo: {}", calentar.body);
+
+    let inicio = Instant::now();
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"ncm-remoto"}"#,
+    );
+    let transcurrido = inicio.elapsed();
+
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("la respuesta debe ser JSON");
+    let quien = parsed["text"].as_str().unwrap_or_default();
+    assert!(
+        quien == "rapido-a" || quien == "rapido-b",
+        "contestó «{quien}»; con un rezagado de 2 s tenía que contestar uno de los rápidos"
+    );
+    // El listón es 100 ms y el lento tarda 2000: si el diseño pidiera en secuencia en vez de en
+    // paralelo, el resultado no podría bajar de 2 s y este test lo delataría.
+    assert!(
+        transcurrido < Duration::from_millis(100),
+        "la respuesta tardó {transcurrido:?}: el rezagado se coló en el camino crítico"
+    );
+    // Y la nota tiene que declarar que se preguntó a las tres, no a una.
+    assert!(
+        parsed["routing_note"]
+            .as_str()
+            .is_some_and(|nota| nota.contains("3 réplicas")),
+        "la nota debe declarar las tres réplicas: {}",
+        parsed["routing_note"]
+    );
+}
+
+#[test]
+fn con_la_replica_rapida_caida_contesta_la_siguiente_y_no_el_rezagado() {
+    // El caso que el test anterior no puede distinguir: si la primera réplica desaparece, ¿se
+    // recurre a la segunda o se espera al lento? Con `race_first` sobre las tres, debe contestar la
+    // segunda en decenas de milisegundos, no el rezagado en dos segundos.
+    let rapido = ParSimple::arrancar("rapido-b", Duration::from_millis(20));
+    let rezagado = ParSimple::arrancar("lento-c", Duration::from_millis(2000));
+    let nodo = arrancar_nodo_con(&["--gossip-ingest", "--replicated-read-fanout", "3"]);
+    esperar_ingress(nodo.ingress_port);
+
+    // El nodo A se anuncia apuntando a un puerto cerrado: figura en el registro y falla al pedirle.
+    let puerto_muerto = {
+        let sonda = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("bind de sonda");
+        let puerto = sonda.local_addr().expect("dirección").port();
+        drop(sonda);
+        puerto
+    };
+    anunciar_par(nodo.ingress_port, "nodo-a", puerto_muerto);
+    anunciar_par(nodo.ingress_port, "nodo-b", rapido.puerto);
+    anunciar_par(nodo.ingress_port, "nodo-c", rezagado.puerto);
+
+    let inicio = Instant::now();
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"ncm-remoto"}"#,
+    );
+    let transcurrido = inicio.elapsed();
+
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("la respuesta debe ser JSON");
+    assert_eq!(parsed["text"], "rapido-b");
+    assert!(
+        transcurrido < Duration::from_millis(300),
+        "la caída de la primera réplica costó {transcurrido:?}: se esperó al rezagado en vez de \
+         pasar a la segunda"
+    );
+}
