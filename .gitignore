@@ -17,6 +17,11 @@ venv/
 env/
 ENV/
 
+# --- Configuracion local de cargo ---
+# `target-dir` es una ruta absoluta a una carpeta FUERA de OneDrive (ver
+# .cargo/config.toml). Es local por diseno y no debe subirse a Git.
+.cargo/
+
 # --- Herramientas de verificación local ---
 .pytest_cache/
 .mypy_cache/
