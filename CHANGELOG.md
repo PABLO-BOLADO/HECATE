@@ -7,6 +7,69 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [2.2.0] - 2026-10-30
+
+Menor porque el ingress gana una forma de encontrar expertos que antes no tenía, la skill deja de
+enrutar a un solo nodo y aparece un segundo formato de trama. Nada de lo anterior cambia de forma
+incompatible: el códec por omisión sigue siendo JSON y `--skill-top-k` vale 1.
+
+### Añadido
+
+- **Descubrimiento activo: `peer_query` a demanda.** `GossipMessageKind::PeerQuery` (campo `kind` de
+  `GossipMessage`, `serde(default)` para que un anuncio antiguo siga siendo un anuncio) lleva
+  `wanted_skills: Vec<String>` y `wanted_model: Option<String>`, y **el payload de la consulta es el
+  anuncio del que pregunta**, así que una sola trama sirve en las dos direcciones. El ingress lo
+  emite cuando una petición no encuentra experto, espera `--discovery-wait-ms` (200 ms por omisión)
+  y enruta si la respuesta llega; si no, devuelve `404` diciendo que se preguntó a la red. Tres
+  contadores nuevos en `/health`: `peer_queries_sent`, `peer_queries_answered`,
+  `peer_queries_relayed`. Documentado en `docs/architecture/v3-ingress-federation.md` §7.
+- **`GossipPayload::covers(&skills, model_id)`**: quién puede contestar a una consulta. El modelo
+  pedido tiene que estar anunciado; sin skills en la consulta, vale cualquier nodo.
+- **Anti-amplificación de la consulta**, con tres topes medidos y comprobados: fanout 3
+  (`--peer-query-fanout`, 0 lo apaga), `MAX_GOSSIP_HOPS` para el reenvío y presupuesto mínimo de
+  2 ms para no lanzar una petición que ya no se puede esperar.
+- **Skill-MoE: `route()` devuelve `k` selecciones y el ingress lanza a las `k` a la vez.**
+  `--skill-top-k <N>` (1 por omisión, 8 como máximo) recluta **modelos distintos** —dos nodos con el
+  mismo modelo no aportan nada a una carrera— y la respuesta publica `skill_moe: N` y
+  `skill_moe_models`. Adjudicación: gana la primera respuesta **no 5xx**; las perdedoras se cancelan
+  en local y por `POST /v1/cancel` en remoto. Con `--skill-top-k 1` no aparece ninguna de las dos
+  claves: el camino es el de siempre.
+- **El especialista declarado gana al generalista**, con independencia de la latencia.
+  `ExpertSelection::declares_skill` separa «quién *puede* servir» de «quién *debe* ir primero»;
+  antes el desempate era el identificador alfabético y por eso `general@ncm-general` le ganaba a
+  `matematicas@ncm-math`.
+- **Códec de trama compacto para enlaces restringidos.** `Frame::encode_compact` /
+  `decode_compact` con cabecera fija de 16 B y bloque TLV. `--frame-codec json|compact` en el
+  cliente de workers, y el worker contesta en el códec de la petición. Medido: una cabecera
+  `forward` pasa de **123 B a 54 B** (−56 %) y un `health` desnudo ocupa **16 B**, que es lo que
+  hace que un `health` con 200 B de payload quepa en los 246 útiles de LoRa
+  (`docs/benchmarks/codec-size.md`, ADR 0017).
+- **`Frame::decode_auto` / `detect_codec`**: se lee cualquiera de los dos formatos. Distingue por
+  tres condiciones a la vez —código de operación válido, `COMPACT_VERSION` en el byte 1 y CRC32
+  correcto—, así que un JSON no puede confundirse con una trama compacta.
+- **ADR 0016** (routing por especialidad, con las dos hipótesis rechazadas y sus tests) y **ADR
+  0017** (códec compacto).
+
+### Corregido
+
+- **Un test de `PeerPool` se caía con la suite completa en paralelo.**
+  `send_to_closed_port_fails_with_peer_error` reservaba un puerto, lo cerraba y conectaba; entre
+  el cierre y el `connect` el núcleo podía dar ese puerto a otro test que también pedía
+  `127.0.0.1:0`, la conexión se aceptaba y el `expect_err` fallaba. Ahora se reintenta con otro
+  puerto en vez de aflojar la comprobación.
+- **El umbral del test de pérdida UDP estaba en el borde de lo medido.** 95 de 100 con un umbral de
+  95 pasaba o no según la carga de la máquina. Bajado a 90 con el motivo escrito al lado: un umbral
+  en el borde convierte un test de diseño en un test de carga del equipo.
+
+### Notas
+
+- **La skill sigue siendo una tabla de palabras.** Se intentó inferirla de `model_id` y se intentó
+  descartar la clasificación fuera del vocabulario del operador: las dos veces el cambio sólo
+  aflojaba una comprobación o rompía el descubrimiento. Las dos están revertidas y documentadas en
+  el ADR 0016, que es donde se puede leer por qué.
+- **El códec compacto no transporta `d_model`.** Se declara y se comprueba en un test que pone ese
+  campo a `None` en la comparación, en lugar de fingir una ida y vuelta total.
+
 ## [2.1.0] - 2026-10-29
 
 Menor porque el transporte UDP gana una garantía que antes no tenía y aparecen dos ficheros de

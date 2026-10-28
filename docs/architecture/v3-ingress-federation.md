@@ -1,11 +1,12 @@
 # El ingress como orquestador distribuido
 
-> **Estado:** documento de estado real. Describe seis cosas que ahora funcionan de verdad
+> **Estado:** documento de estado real. Describe siete cosas que ahora funcionan de verdad
 > (profundidad incremental, ingesta y emisión de anuncios, autenticación del ingest, lectura
-> replicada, una cabeza de códigos entrenada y el tapping dinámico por especialidad) y **seis que no**
-> (difusión epidémica a escala, TLS, solicitud activa de especialidades, cancelación del trabajo en
-> el perdedor, la NCM del paper y el entrenamiento del transformer). Cada afirmación lleva al test o
-> a la medición que la respalda.
+> replicada, una cabeza de códigos entrenada, el tapping dinámico por especialidad y el
+> descubrimiento activo por consulta) y **seis que no** (difusión epidémica a escala, TLS,
+> cancelación del trabajo en el perdedor, la NCM del paper, el entrenamiento del transformer y la
+> reputación de los pares que contestan a una consulta). Cada afirmación lleva al test o a la
+> medición que la respalda.
 
 ---
 
@@ -373,17 +374,21 @@ es latencia regalada, y sin el contador nadie lo sabría.
 
 ### 6.3 Qué es y qué no es
 
+> **Actualizado en la `v2.2.0`.** Esta sección describía la `v2.1.0`, donde lo único que había era
+> una espera. La **espera** sigue siendo pasiva —y el texto de abajo la describe bien— pero ya no es
+> el único mecanismo: la sección 7 añade la **consulta activa**, que sí pregunta. El `404` sólo usa
+> la espera cuando no hay a quién preguntar.
+
 **Es** una espera pasiva: el ingress aguanta la petición y mira si el gossip trae al experto.
 
-**No es** una solicitud. El ingress no pregunta «¿quién sabe matemáticas?» y espera respuestas: no
-existe ese mensaje en el protocolo. Solicitar de verdad exige un tipo de mensaje nuevo, correlación
-entre pregunta y respuestas, y una defensa contra amplificación (un nodo que responde a una pregunta
-que no era para él). Está anotado como deuda en `STATUS.md`, no como hecho.
+**No es** una solicitud. La espera no pregunta «¿quién sabe matemáticas?» ni recibe respuestas: eso
+es lo que hace la consulta de la sección 7, con su propio tipo de mensaje, su correlación y su
+defensa contra amplificación.
 
-La diferencia importa para quien lea esto desde fuera: con la espera, el descubrimiento depende de
-que el otro nodo **emita** su anuncio en ese periodo. Si el periodo de gossip es de 30 s y la espera
-de 200 ms, la espera acierta el 0,7 % de las veces. Subir la espera no arregla eso; bajar el
-periodo, sí, y a costa de tráfico.
+La diferencia importa para quien lea esto desde fuera: con **solo** la espera, el descubrimiento
+depende de que el otro nodo **emita** su anuncio en ese periodo. Si el periodo de gossip es de 5 s
+y la espera de 200 ms, la espera acierta el 4 % de las veces. Subir la espera no arregla eso; la
+consulta activa sí, y sin tocar el periodo.
 
 ### 6.4 Tests
 
@@ -401,7 +406,104 @@ roza.
 
 ---
 
-## 7. Qué sigue sin existir
+## 7. Descubrimiento activo: preguntar en vez de esperar
+
+La sección 6.3 terminaba con una deuda explícita: el descubrimiento era **pasivo**. El ingress
+aguantaba la petición y miraba si el gossip traía al experto, pero nunca preguntaba. Con un
+periodo de anuncio de 5 s y una ventana de 200 ms, la espera acertaba el 4 % de las veces, y
+subirla sólo añadía latencia a un `404` que de todos modos es un fallo.
+
+Desde la `v2.2.0` el ingress **pregunta**.
+
+### 7.1 El mensaje
+
+`GossipMessage` gana un campo `kind` con dos valores: `announce` (lo que había) y `peer_query`.
+Una consulta lleva `wanted_skills` y `wanted_model`, y su `payload` es **el anuncio de quien
+pregunta**: así el nodo que contesta sabe a quién contestar y una consulta sirve para los dos
+sentidos.
+
+El campo es opcional en el formato. Un anuncio de una versión anterior no lo trae y se interpreta
+como `announce`: un nodo nuevo puede hablar con una flota vieja sin que nadie configure nada. Hay
+una prueba que lo fija con el JSON literal de antes.
+
+### 7.2 El flujo
+
+```mermaid
+sequenceDiagram
+    participant C as Cliente
+    participant A as ingress
+    participant P as relevo
+    participant B as experto
+
+    C->>A: POST /v1/completions (skill math)
+    A->>A: enruta → nadie declara math
+    A->>P: POST /v1/gossip {kind: peer_query, wanted_skills:[math]}
+    P->>P: no cubre math
+    P->>B: POST /v1/gossip {kind: peer_query, hop:1}
+    B->>P: {answers:[anuncio de B]}
+    P->>A: {answers:[anuncio de B]}
+    A->>A: absorbe el anuncio y reenruta
+    A->>B: POST /v1/completions
+    B->>A: 200
+    A->>C: 200 (forwarded)
+```
+
+La consulta se responde con el **anuncio del que contesta**, no con un «sí». Eso hace que el
+camino de vuelta use el mismo `absorb_gossip` que un anuncio normal: no hay un segundo formato que
+mantener sincronizado ni un segundo sitio donde equivocarse.
+
+### 7.3 Por qué la consulta no viaja por el canal del emisor de gossip
+
+La implementación evidente —encolar la consulta en `gossip_relay`, que es el canal que ya existe—
+**no funciona**, y conviene dejarlo escrito porque es el error que se comete por omisión.
+
+El emisor de gossip drena ese canal **una vez por periodo** (5 s por omisión). Una consulta
+encolada ahí sale hasta cinco segundos después, es decir cuando la ventana de descubrimiento de
+200 ms lleva cuatro segundos y medio expirada. El mecanismo parecería implementado, sus contadores
+subirían y no rescataría ni una petición.
+
+Por eso la consulta se envía en el **camino de la petición**, con un plazo que es lo que queda de
+la ventana. La latencia es un ida y vuelta —unos pocos milisegundos en una LAN— y no un periodo.
+
+### 7.4 Los tres topes que impiden que esto sea un amplificador
+
+Una consulta reenviada por `n` nodos con fanout `f` y `h` saltos puede generar hasta `f^h`
+peticiones. Tres mecanismos lo acotan y los tres son necesarios:
+
+| Tope | Valor | Qué evita |
+| --- | --- | --- |
+| Saltos | `MAX_GOSSIP_HOPS` = 3 | Que la consulta recorra la malla sin fin |
+| Plazo heredado | el instante límite de quien preguntó | Que el tiempo total crezca con la profundidad |
+| Sólo si no cubre | — | Que un nodo que sabe la respuesta genere amplificación |
+
+El tercero es el que hace que el caso normal —el vecino tiene la skill— no cueste más que una
+petición.
+
+### 7.5 Qué se mide
+
+| Contador en `/health` | Qué dice |
+| --- | --- |
+| `peer_queries_sent` | Consultas emitidas por este nodo |
+| `peer_queries_answered` | Anuncios obtenidos **como respuesta**, no por empuje |
+| `peer_queries_relayed` | Consultas ajenas reenviadas a sus pares |
+
+Los tres existen porque un rescate por sí solo no prueba que se preguntara nada: un anuncio que
+llegue de casualidad produce el mismo `200`. El test de integración comprueba los tres.
+
+### 7.6 Lo que sigue sin hacer
+
+- **No hay autenticación propia de la consulta.** Viaja con el mismo token y la misma firma que un
+  anuncio, así que un nodo sin firma puede preguntar aunque `--require-signed-gossip` esté apagado.
+  Encenderlo cierra también esto, porque la firma se exige a cualquier `POST /v1/gossip`.
+- **No hay caché de respuestas.** Dos peticiones sin destinatario preguntan dos veces. Con el
+  registro rellenándose en la primera, la segunda ya encuentra destino, así que el caso repetido
+  no ocurre en la práctica; si ocurriera con varios ingress a la vez, sería la siguiente deuda.
+- **No hay reputación.** Un par puede contestar «sí» y no servir el modelo; el fallo aparece como
+  un `502` en el reenvío, no como un rechazo en la consulta.
+
+---
+
+## 8. Qué sigue sin existir
 
 En orden de lo que haría primero:
 
@@ -412,9 +514,9 @@ En orden de lo que haría primero:
 3. **Entrenar el transformer.** `FrameProjection` está congelada. Sin un objetivo para el fragmento
    no se puede aprender la proyección de entrada, y sin ella la cabeza predice sobre una base
    arbitraria.
-4. **Solicitud activa de especialidades.** Lo que hay es una espera pasiva (sección 6.3): el ingress
-   aguanta la petición y mira si el gossip trae al experto, pero nunca pregunta. Hacerlo de verdad
-   exige un tipo de mensaje nuevo, correlación pregunta/respuesta y defensa contra amplificación.
+4. **Reputación de los pares que contestan.** Una consulta de descubrimiento la contesta cualquiera
+   que **diga** tener la skill; si miente, el fallo aparece como un `502` en el reenvío y no como un
+   rechazo en la consulta. Ver sección 7.6.
 5. **Cancelación en el perdedor.** Requiere un identificador de petición y un endpoint de cancelación.
 6. **Predicción condicionada entre niveles** y libros con granularidad distinta, que es lo que
    convertiría `generate_coarse_to_fine` en el mecanismo del paper y no en un nombre con una

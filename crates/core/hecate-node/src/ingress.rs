@@ -223,6 +223,45 @@ pub const DISCOVERY_WAIT_DEFAULT: Duration = Duration::from_millis(200);
 /// peor caso, y cada una recorre un registro de decenas de entradas.
 pub const DISCOVERY_POLL: Duration = Duration::from_millis(10);
 
+/// Pares a los que se pregunta a la vez cuando hay que descubrir un experto.
+///
+/// Tres es el mismo valor que el fanout del gossip y por la misma razón: con uno, la consulta
+/// falla si el primer par no contesta; con todos, una consulta se convierte en un broadcast que
+/// paga el nodo que ya está teniendo un problema. Tres cubre un par caído y dos lentos.
+pub const PEER_QUERY_FANOUT: usize = 3;
+
+/// Presupuesto mínimo para intentar una consulta activa.
+///
+/// Por debajo de este plazo la consulta no puede completar ni un ida y vuelta en una LAN y lo
+/// único que consigue es gastar una conexión antes de rendirse. Se prefiere el `404` rápido al
+/// intento decorativo.
+pub const PEER_QUERY_MIN_BUDGET: Duration = Duration::from_millis(2);
+
+/// Techo del presupuesto de una consulta contestada por este nodo.
+///
+/// Un nodo que pregunta está esperando, y quien le contesta no puede retener su petición más que
+/// el `forward_timeout` del que preguntó: se toma el menor de los dos. Sin techo, un par con un
+/// `forward_timeout` de sesenta segundos retendría la consulta de un nodo que ya se rindió hace
+/// cincuenta y nueve, y el socket del que preguntó se cerraría con el trabajo en marcha.
+pub const DISCOVERY_WAIT_MAX: Duration = Duration::from_secs(2);
+
+/// Expertos con skills distintas que se reclutan a la vez, por omisión.
+///
+/// Uno, que es el comportamiento de siempre. Reclutar `k` expertos cuesta `k` veces el cómputo
+/// del experto y sólo gana si las réplicas **no son intercambiables**: aquí no lo son, porque cada
+/// una es un modelo distinto que declara la misma especialidad. Encenderlo por omisión habría
+/// multiplicado el coste de todo el clúster para mejorar el caso en el que el operador declara
+/// varias IA para la misma skill, que es el raro.
+pub const SKILL_TOP_K_DEFAULT: usize = 1;
+
+/// Techo de expertos reclutados por consulta.
+///
+/// El mismo argumento que [`REPLICATED_READ_FANOUT`]: a partir de aquí el coste crece linealmente
+/// y la probabilidad de que aparezca una respuesta mejor no. Ocho es más de lo que un clúster
+/// doméstico tiene declarado por skill; el techo existe para que `--skill-top-k 1000` no sea una
+/// forma de negación de servicio que el operador se hace a sí mismo.
+pub const SKILL_TOP_K_MAX: usize = 8;
+
 /// Latencia declarada del experto local.
 ///
 /// Es `0.0` porque el despacho es en proceso: no hay salto de red que estimar. **No es una
@@ -307,6 +346,33 @@ pub fn classify_skill(prompt: &str) -> Option<SkillTag> {
     } else {
         None
     }
+}
+
+/// Resuelve la skill de una consulta.
+///
+/// # Qué se probó y por qué se descartó
+///
+/// Se intentaron dos mejoras sobre la heurística léxica y **las dos se retiraron midiendo**:
+///
+/// 1. **Que la declaración del modelo mandara sobre el texto.** Si el cliente nombra un modelo y
+///    ese modelo declara `code`, una consulta de derivadas se atendía con él en vez de dar `404`.
+///    El test `con_modelo_explicito_la_skill_sigue_filtrando_y_no_redirige` existe precisamente
+///    para impedir eso: pedir matemáticas a un experto de código tiene que fallar, no inventarse
+///    una respuesta. Además, para el enrutado era un **no-op**: la skill de una consulta con
+///    modelo explícito sólo sirve para filtrar, y asignar la del propio modelo nunca selecciona a
+///    otro experto. Sólo podía dejar pasar lo que antes se rechazaba.
+/// 2. **Descartar la etiqueta clasificada cuando no está en el vocabulario del operador.** Con un
+///    nodo que declara `chat`, una consulta de matemáticas dejaba de llevar skill y la atendía el
+///    experto local de chat: se cambiaba un `404` correcto por un `200` incorrecto. Un
+///    descubrimiento que falla se nota; una respuesta del modelo equivocado, no.
+///
+/// Lo que queda es la heurística de [`classify_skill`], y la deuda se declara en el ADR 0016:
+/// esto **no** es inferencia de skill a nivel de instancia. La diferencia entre un clasificador
+/// léxico y un modelo es la misma que entre una tabla y un aprendizaje, y el ADR lo dice con esas
+/// palabras en vez de llamarlo «Skill-MoE» y dejar que el nombre haga el trabajo.
+#[must_use]
+pub fn resolve_skill(prompt: &str) -> Option<SkillTag> {
+    classify_skill(prompt)
 }
 
 /// Cuerpo de una petición de continuación.
@@ -443,6 +509,31 @@ pub struct IngressState {
     discovery_waits: Arc<std::sync::atomic::AtomicU64>,
     /// Peticiones que la espera rescató: no había nadie al empezar y sí al terminar.
     discovery_rescued: Arc<std::sync::atomic::AtomicU64>,
+    /// Host con el que este nodo se anuncia a los demás.
+    ///
+    /// Lo necesita para **responder** a una consulta de descubrimiento: quien pregunta ya sabe a
+    /// qué dirección llamó, pero un par que reenvía la consulta no, así que la respuesta tiene que
+    /// llevar la dirección de quien contesta. Se toma de `--gossip-host` o de la interfaz de
+    /// escucha, nunca del socket de la petición entrante: detrás de un NAT esa dirección no es
+    /// alcanzable desde fuera y publicarla dejaría al nodo anunciando una puerta que no existe.
+    advertise_host: String,
+    /// Puerto de ingress que este nodo publica en sus respuestas.
+    ingress_port: u16,
+    /// Puerto del worker, para que una respuesta sirva de anuncio completo.
+    worker_port: u16,
+    /// Pares a los que se pregunta a la vez. `0` desactiva la consulta activa.
+    peer_query_fanout: usize,
+    /// Consultas de descubrimiento emitidas.
+    peer_queries_sent: Arc<std::sync::atomic::AtomicU64>,
+    /// Anuncios obtenidos como **respuesta** a una consulta, no por empuje.
+    ///
+    /// Es la cifra que distingue «funcionó el descubrimiento activo» de «el anuncio llegó solo».
+    /// Sin ella, un rescate no prueba que se preguntara nada.
+    peer_queries_answered: Arc<std::sync::atomic::AtomicU64>,
+    /// Consultas de descubrimiento ajenas que este nodo reenvió a sus pares.
+    peer_queries_relayed: Arc<std::sync::atomic::AtomicU64>,
+    /// Expertos reclutados a la vez por consulta. Ver [`SKILL_TOP_K_DEFAULT`].
+    skill_top_k: usize,
 }
 
 impl std::fmt::Debug for IngressState {
@@ -507,6 +598,23 @@ pub struct IngressConfig {
     /// espera acotada a que el anuncio de un par, que ya estaba en camino, llegue antes de darse
     /// por vencido. Cero desactiva el mecanismo.
     pub discovery_wait: Duration,
+    /// Host que este nodo publica al responder una consulta de descubrimiento.
+    ///
+    /// Vacío = no se publica host y quien pregunte tendrá que usar la dirección a la que llamó,
+    /// que es correcta sólo para respuestas directas, no para las que vienen de un relevo.
+    pub advertise_host: String,
+    /// Puerto de ingress propio. `0` = no anunciado.
+    pub ingress_port: u16,
+    /// Puerto del worker propio. `0` = no anunciado.
+    pub worker_port: u16,
+    /// Pares a los que preguntar a la vez cuando falta un experto. `0` desactiva la consulta.
+    pub peer_query_fanout: usize,
+    /// Expertos con **skills distintas** a los que se recluta a la vez para una consulta.
+    ///
+    /// `1` es el comportamiento histórico: un experto por consulta. Por encima de 1 se piden
+    /// varios especialistas en paralelo y gana el primero que acierta; el coste es `k` veces el
+    /// cómputo y se declara en la respuesta con `skill_moe`.
+    pub skill_top_k: usize,
 }
 
 impl IngressConfig {
@@ -525,6 +633,11 @@ impl IngressConfig {
             replicated_read_fanout: REPLICATED_READ_FANOUT,
             gossip_relay: None,
             discovery_wait: DISCOVERY_WAIT_DEFAULT,
+            advertise_host: String::new(),
+            ingress_port: 0,
+            worker_port: 0,
+            peer_query_fanout: PEER_QUERY_FANOUT,
+            skill_top_k: SKILL_TOP_K_DEFAULT,
         }
     }
 }
@@ -562,6 +675,14 @@ impl IngressState {
             discovery_wait: config.discovery_wait,
             discovery_waits: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             discovery_rescued: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            advertise_host: config.advertise_host,
+            ingress_port: config.ingress_port,
+            worker_port: config.worker_port,
+            peer_query_fanout: config.peer_query_fanout,
+            peer_queries_sent: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            peer_queries_answered: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            peer_queries_relayed: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            skill_top_k: config.skill_top_k.clamp(1, SKILL_TOP_K_MAX),
         }
     }
 
@@ -767,6 +888,179 @@ impl IngressState {
     pub fn discovery_rescued(&self) -> u64 {
         self.discovery_rescued
             .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Consultas de descubrimiento activo que este nodo ha emitido.
+    #[must_use]
+    pub fn peer_queries_sent(&self) -> u64 {
+        self.peer_queries_sent
+            .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Anuncios obtenidos como respuesta a una consulta, no por empuje del gossip.
+    #[must_use]
+    pub fn peer_queries_answered(&self) -> u64 {
+        self.peer_queries_answered
+            .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Consultas ajenas que este nodo reenvió a sus propios pares.
+    #[must_use]
+    pub fn peer_queries_relayed(&self) -> u64 {
+        self.peer_queries_relayed
+            .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Anuncio de este nodo, tal como se publica al responder una consulta.
+    ///
+    /// Se compone del estado vivo y no de una copia guardada al arrancar: una skill declarada por
+    /// gossip o un modelo añadido después tienen que salir en la respuesta siguiente.
+    ///
+    /// Si no se conoce el host propio, se deja vacío y el anuncio **no es enrutable**
+    /// ([`GossipPayload::is_routable`]). Es deliberado: publicar un host inventado haría que quien
+    /// preguntó enviara peticiones a un sitio que no existe, y un anuncio que se descarta se nota
+    /// (el contador de respuestas no sube) mientras que uno inventado se descubre en producción.
+    #[must_use]
+    pub fn own_announcement(&self) -> GossipPayload {
+        let mut payload = GossipPayload::announce(
+            self.node_id.clone(),
+            self.advertise_host.clone(),
+            self.ingress_port,
+            self.worker_port,
+            vec![self.model.clone()],
+        );
+        for (model, skill) in self.skills_read().iter() {
+            payload = payload.with_skill(model.clone(), skill.as_str());
+        }
+        payload
+    }
+
+    /// Pares con puerto de ingress conocido: los únicos a los que se puede preguntar.
+    ///
+    /// Devuelve `(node_id, base_url)` y excluye a este nodo. Se lee del registro vivo porque un
+    /// par descubierto hace un segundo ya vale para preguntarle.
+    fn peers_with_ingress(&self) -> Vec<(String, String)> {
+        let Ok(nodes) = self.registry.snapshot() else {
+            return Vec::new();
+        };
+        nodes
+            .into_iter()
+            .filter(|node| node.node_id != self.node_id)
+            .filter_map(|node| {
+                let port = node.capacities.get(INGRESS_PORT_KEY).copied()?;
+                if !(1.0..=f64::from(u16::MAX)).contains(&port) || node.host.trim().is_empty() {
+                    return None;
+                }
+                Some((
+                    node.node_id.clone(),
+                    format!("http://{}:{}", node.host, port as u16),
+                ))
+            })
+            .collect()
+    }
+
+    /// Envía una consulta de descubrimiento a `fanout` pares y absorbe las respuestas.
+    ///
+    /// Devuelve cuántos anuncios nuevos se incorporaron al registro. **No** espera al resultado
+    /// del enrutado: eso lo hace quien llama, que vuelve a construir el registro y a enrutar.
+    ///
+    /// # Por qué el envío es aquí y no por el canal de reenvío
+    ///
+    /// El emisor de gossip drena su canal **una vez por periodo** (5 s por omisión). Encolar la
+    /// consulta ahí la entregaría hasta cinco segundos después, es decir **después** de que la
+    /// ventana de descubrimiento de 200 ms hubiera expirado: el mecanismo parecería implementado y
+    /// no rescataría ni una petición. La consulta tiene que salir en el camino de la petición.
+    async fn ask_peers(&self, query: &Query, limite: tokio::time::Instant) -> usize {
+        let fanout = self.peer_query_fanout;
+        if fanout == 0 {
+            return 0;
+        }
+        let restante = limite.saturating_duration_since(tokio::time::Instant::now());
+        if restante < PEER_QUERY_MIN_BUDGET {
+            return 0;
+        }
+        let pares = self.peers_with_ingress();
+        if pares.is_empty() {
+            return 0;
+        }
+        // Lo que se pregunta son las skills de la consulta, no las que este nodo declare: si se
+        // preguntara por lo propio, la consulta confirmaría lo que ya se sabe.
+        let skills: Vec<String> = query
+            .skill
+            .as_ref()
+            .map(|skill| vec![skill.as_str().to_owned()])
+            .unwrap_or_default();
+        let modelo = if query.model_id.is_empty() {
+            None
+        } else {
+            Some(query.model_id.clone())
+        };
+        let mensaje = GossipMessage::peer_query(
+            self.node_id.clone(),
+            next_request_sequence(),
+            self.own_announcement(),
+            skills,
+            modelo,
+        );
+        let Ok(body) = serde_json::to_string(&mensaje) else {
+            return 0;
+        };
+        let direcciones: Vec<String> = pares.into_iter().map(|(_, url)| url).collect();
+        let elegidos = mesh_discovery::select_peers(
+            &direcciones,
+            "",
+            fanout.min(direcciones.len()),
+            next_request_sequence(),
+        );
+        if elegidos.is_empty() {
+            return 0;
+        }
+        self.peer_queries_sent
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+
+        let mut tareas = Vec::with_capacity(elegidos.len());
+        for base in elegidos {
+            let body = body.clone();
+            let plazo = restante;
+            tareas.push(tokio::spawn(async move {
+                let endpoint = Endpoint::parse(&format!("{base}{GOSSIP_PATH}")).ok()?;
+                let respuesta = post_json(&endpoint, &body, plazo).await.ok()?;
+                if !respuesta.is_success() {
+                    return None;
+                }
+                serde_json::from_str::<serde_json::Value>(&respuesta.body).ok()
+            }));
+        }
+
+        let mut incorporados = 0;
+        for tarea in tareas {
+            let Ok(Some(cuerpo)) = tarea.await else {
+                continue;
+            };
+            let Some(answers) = cuerpo.get("answers").and_then(|value| value.as_array()) else {
+                continue;
+            };
+            for answer in answers {
+                let Ok(payload) = serde_json::from_value::<GossipPayload>(answer.clone()) else {
+                    continue;
+                };
+                // El `node_id` que llega en la respuesta se descarta si es el propio: un par que
+                // reenvía la consulta puede devolvernos nuestro propio anuncio y registrarnos a
+                // nosotros mismos, que es el fallo que `un_nodo_no_se_registra_a_si_mismo` cubre.
+                if payload.node_id == self.node_id {
+                    continue;
+                }
+                if matches!(
+                    self.absorb_gossip(&payload),
+                    GossipAbsorb::Registered { .. }
+                ) {
+                    incorporados += 1;
+                    self.peer_queries_answered
+                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                }
+            }
+        }
+        incorporados
     }
 
     /// Número de peticiones perdedoras cerradas desde que arrancó el proceso.
@@ -1037,6 +1331,156 @@ impl IngressState {
         )
     }
 
+    /// Procesa `POST /v1/gossip`: anuncios y consultas de descubrimiento.
+    ///
+    /// Las dos clases se separan aquí porque no son lo mismo: un anuncio **dice** algo y se
+    /// registra; una consulta **pregunta** algo y se contesta. Tratar una consulta como anuncio
+    /// daría de alta en el registro a un nodo por el mero hecho de haber preguntado, y a partir
+    /// de ahí el router le enrutaría peticiones que nadie ha prometido atender.
+    ///
+    /// El plazo de la consulta es el de la petición HTTP que la trae: quien pregunta está
+    /// esperando, así que el presupuesto se hereda en lugar de inventarse uno nuevo por salto.
+    async fn handle_gossip(&self, body: &[u8]) -> (u16, serde_json::Value) {
+        let parsed: GossipIngest = match serde_json::from_slice(body) {
+            Ok(value) => value,
+            Err(error) => {
+                return error_body(400, &format!("anuncio de gossip inválido: {error}"));
+            }
+        };
+        let messages = parsed.into_messages();
+        if let Some(consulta) = messages.iter().find(|message| message.kind.is_query()) {
+            // Un mensaje de cada clase por petición: mezclar una consulta con anuncios en el
+            // mismo lote haría que el presupuesto de la consulta pagara los anuncios, y el
+            // anunciante no tiene por qué esperar por una pregunta ajena.
+            if messages.len() > 1 {
+                return error_body(
+                    400,
+                    "una consulta de descubrimiento no se mezcla con anuncios en el mismo lote",
+                );
+            }
+            let limite = tokio::time::Instant::now() + self.forward_timeout.min(DISCOVERY_WAIT_MAX);
+            return (200, self.answer_peer_query(consulta, limite).await);
+        }
+        self.ingest_gossip(body)
+    }
+
+    /// Contesta una consulta de descubrimiento y, si no puede, la reenvía a sus propios pares.
+    ///
+    /// # El presupuesto es lo que impide que esto sea un amplificador
+    ///
+    /// Una consulta reenviada por `n` nodos con fanout `f` y saltos `h` puede generar `f^h`
+    /// peticiones. Tres mecanismos lo acotan, y los tres son necesarios:
+    ///
+    /// * **Saltos.** `hop` no pasa de [`MAX_GOSSIP_HOPS`], igual que en el anuncio.
+    /// * **Plazo.** Todo relevo se hace contra el mismo instante límite de quien preguntó, que
+    ///   reparte a cada salto lo que queda. Un presupuesto propio por salto multiplicaría el
+    ///   tiempo total por la profundidad, que es la forma más fácil de que una consulta dure
+    ///   minutos.
+    /// * **Sólo si no cubre.** Un nodo que tiene la skill contesta y **no** reenvía: el caso
+    ///   normal no genera amplificación ninguna.
+    async fn answer_peer_query(
+        &self,
+        message: &GossipMessage,
+        limite: tokio::time::Instant,
+    ) -> serde_json::Value {
+        // El anuncio del que pregunta entra en el registro como cualquier otro: una consulta vale
+        // para los dos sentidos, y descartarlo obligaría al que pregunta a anunciarse aparte.
+        if message.payload.node_id != self.node_id {
+            let _ = self.absorb_gossip(&message.payload);
+        }
+
+        let propio = self.own_announcement();
+        let mut answers = Vec::new();
+        if propio.is_routable()
+            && propio.covers(&message.wanted_skills, message.wanted_model.as_deref())
+        {
+            answers.push(serde_json::to_value(&propio).unwrap_or_default());
+        }
+
+        let mut relayed = 0;
+        if answers.is_empty() && message.hop < MAX_GOSSIP_HOPS && self.peer_query_fanout > 0 {
+            let restante = limite.saturating_duration_since(tokio::time::Instant::now());
+            if restante >= PEER_QUERY_MIN_BUDGET {
+                let encontrados = self.relay_peer_query(message, restante).await;
+                relayed = encontrados.len() as u64;
+                if relayed > 0 {
+                    self.peer_queries_relayed
+                        .fetch_add(relayed, std::sync::atomic::Ordering::Relaxed);
+                }
+                for payload in encontrados {
+                    answers.push(serde_json::to_value(&payload).unwrap_or_default());
+                }
+            }
+        }
+
+        serde_json::json!({
+            "kind": "peer_query",
+            "node": self.node_id,
+            "answers": answers,
+            "relayed": relayed,
+        })
+    }
+
+    /// Reenvía una consulta a `fanout` pares propios y devuelve los anuncios que contesten.
+    ///
+    /// Excluye al origen de la consulta: preguntarle a quien acaba de preguntarte es un bucle
+    /// con una sola vuelta de latencia, pero con el presupuesto compartido se come el margen de
+    /// los pares que sí podrían saber la respuesta.
+    async fn relay_peer_query(
+        &self,
+        message: &GossipMessage,
+        restante: Duration,
+    ) -> Vec<GossipPayload> {
+        let pares: Vec<(String, String)> = self
+            .peers_with_ingress()
+            .into_iter()
+            .filter(|(node_id, _)| node_id != &message.origin)
+            .collect();
+        if pares.is_empty() {
+            return Vec::new();
+        }
+        let relevo = message.forwarded();
+        let Ok(body) = serde_json::to_string(&relevo) else {
+            return Vec::new();
+        };
+        let direcciones: Vec<String> = pares.into_iter().map(|(_, url)| url).collect();
+        let elegidos = mesh_discovery::select_peers(
+            &direcciones,
+            "",
+            self.peer_query_fanout.min(direcciones.len()),
+            next_request_sequence(),
+        );
+        let mut tareas = Vec::with_capacity(elegidos.len());
+        for base in elegidos {
+            let body = body.clone();
+            tareas.push(tokio::spawn(async move {
+                let endpoint = Endpoint::parse(&format!("{base}{GOSSIP_PATH}")).ok()?;
+                let respuesta = post_json(&endpoint, &body, restante).await.ok()?;
+                if !respuesta.is_success() {
+                    return None;
+                }
+                serde_json::from_str::<serde_json::Value>(&respuesta.body).ok()
+            }));
+        }
+        let mut encontrados = Vec::new();
+        for tarea in tareas {
+            let Ok(Some(cuerpo)) = tarea.await else {
+                continue;
+            };
+            let Some(answers) = cuerpo.get("answers").and_then(|value| value.as_array()) else {
+                continue;
+            };
+            for answer in answers {
+                if let Ok(payload) = serde_json::from_value::<GossipPayload>(answer.clone())
+                    && payload.node_id != self.node_id
+                {
+                    encontrados.push(payload);
+                }
+            }
+        }
+        encontrados
+    }
+
     /// Pasa un anuncio al emisor para que lo reenvíe, si procede. Devuelve `1` si se encoló.
     ///
     /// No se reenvía si no hay canal (nadie escucha) o si el mensaje ya gastó sus saltos. El
@@ -1096,7 +1540,10 @@ impl IngressState {
         // La skill se clasifica por palabras clave y se pasa al router. Es seguro porque un
         // experto sin skill declarada se considera de propósito general: clasificar no excluye
         // a nadie por defecto. Sólo filtra cuando el operador declara skills con `--skill`.
-        let skill = classify_skill(&request.prompt);
+        //
+        // `resolve_skill` documenta las dos mejoras que se probaron y se retiraron midiendo; hoy
+        // es la heurística léxica y nada más, y esa deuda está en el ADR 0016.
+        let skill = resolve_skill(&request.prompt);
         // # Cuándo la skill **elige** en vez de filtrar
         //
         // El router exige coincidencia exacta de `model_id`, así que con el modelo local en la
@@ -1120,27 +1567,48 @@ impl IngressState {
         }
         // Se piden todas las réplicas de golpe: la primera es la que el router prefiere y las
         // demás son el recambio para la lectura replicada. Si el fan-out es 1, `take` también.
-        let selections = self
-            .router
-            .route(&query, &registry, self.replicated_read_fanout);
-
-        // Si nadie sirve la consulta, no se responde 404 de inmediato: se espera un poco a que el
-        // gossip traiga a alguien. El registro ya se reconstruye en cada petición, así que un par
-        // que anuncie su skill durante esta espera entra en el enrutado sin reiniciar nada; lo que
-        // faltaba era **darle tiempo** a que el anuncio llegue antes de rendirse.
         //
-        // La espera es acotada, sólo ocurre en el camino del fallo —nunca añade latencia a una
-        // petición que ya tiene destinatario— y se desactiva si no hay ningún mecanismo capaz de
-        // traer un anuncio.
+        // Con `--skill-top-k` se piden además `k` candidatos como mínimo, porque reclutar
+        // especialistas exige verlos: pedir uno y luego quedarse con uno haría que el flag no
+        // hiciera nada.
+        let top_k = if selector_por_skill {
+            self.skill_top_k.min(SKILL_TOP_K_MAX)
+        } else {
+            1
+        };
+        let selections =
+            self.router
+                .route(&query, &registry, self.replicated_read_fanout.max(top_k));
+
+        // Si nadie sirve la consulta, no se responde 404 de inmediato. Hay **dos** mecanismos, y
+        // el orden importa:
+        //
+        // 1. **Consultar** a los pares conocidos, ahora. Es lo que convierte «esperar a que llegue
+        //    un anuncio» en «preguntar quién lo tiene»: un ida y vuelta, no un periodo de gossip.
+        //    La `v2.1.0` sólo tenía la espera, y con un periodo de anuncio de 5 s una ventana de
+        //    200 ms acertaba el 4 % de las veces; con la consulta activa, acierta siempre que haya
+        //    un par que sepa la respuesta y esté vivo.
+        // 2. **Esperar** lo que quede de ventana, por si además un anuncio venía en camino. Los dos
+        //    se complementan: la consulta cubre a quien conoce la respuesta, la espera cubre al
+        //    anuncio que ya estaba en vuelo y no depende de una pregunta.
+        //
+        // Las dos cosas ocurren sólo en el camino del fallo, así que una petición que ya tenía
+        // destinatario no paga nada por ellas.
         let ventana = self.discovery_wait;
         let puede_llegar_algo = self.gossip_ingest || self.gossip_relay.is_some();
+        let puede_preguntar = self.peer_query_fanout > 0 && !self.peers_with_ingress().is_empty();
         let mut destinatario = selections.first().cloned();
         let mut coste_espera = Duration::ZERO;
-        if destinatario.is_none() && !ventana.is_zero() && puede_llegar_algo {
+        if destinatario.is_none() && !ventana.is_zero() && (puede_llegar_algo || puede_preguntar) {
             let inicio = tokio::time::Instant::now();
             let limite = inicio + ventana;
             self.discovery_waits
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+
+            if puede_preguntar {
+                self.ask_peers(&query, limite).await;
+            }
+
             loop {
                 if tokio::time::Instant::now() >= limite {
                     break;
@@ -1180,9 +1648,46 @@ impl IngressState {
             )
         };
         let routing_note = match skill {
-            Some(skill) => format!("{routing_note}; skill clasificada: {skill}"),
-            None => format!("{routing_note}; sin skill clasificada"),
+            Some(skill) => format!("{routing_note}; skill resuelta: {skill}"),
+            None => format!("{routing_note}; sin skill resuelta"),
         };
+
+        // # Reclutamiento Skill-MoE
+        //
+        // Con `--skill-top-k N` se piden N especialistas **con modelos distintos** y se lanzan a la
+        // vez. La diferencia con la lectura replicada de la `v1.9.0` es la que importa: aquélla
+        // pide N réplicas del **mismo** modelo y gana latencia de cola; ésta pide N modelos
+        // distintos que cubren la misma especialidad y gana calidad de respuesta, al precio de N
+        // veces el cómputo.
+        //
+        // Sólo se recluta cuando la skill **elige** (el cliente no nombró modelo): con un modelo
+        // explícito, cambiar de modelo sería desobedecer al cliente.
+        let reclutados = if top_k > 1 {
+            let mut elegidos: Vec<mesh_router::ExpertSelection> = Vec::new();
+            for candidate in &selections {
+                if elegidos
+                    .iter()
+                    .any(|already| already.handle.model_id == candidate.handle.model_id)
+                {
+                    continue;
+                }
+                elegidos.push(candidate.clone());
+                if elegidos.len() == top_k {
+                    break;
+                }
+            }
+            elegidos
+        } else {
+            Vec::new()
+        };
+        // El experto local no entra en la carrera: atenderlo aquí y esperar a la vez a un par
+        // exigiría dos caminos de ejecución en paralelo con su propia cancelación, y el caso que
+        // el flag resuelve —repartir entre varias IA remotas— no lo necesita. Se declara en el ADR.
+        if reclutados.len() > 1 && reclutados.iter().all(|candidate| !candidate.is_local) {
+            return self
+                .skill_moe_forward(&request, &reclutados, max_tokens, routing_note, started)
+                .await;
+        }
 
         // A partir de aquí se sirve el modelo **del experto elegido**, no el pedido. En el camino de
         // selector por skill no coinciden: reenviar «ncm-test» a un experto que sirve «llama» sería
@@ -1378,6 +1883,106 @@ impl IngressState {
             .forward_once(request, selection, max_tokens, model_id, None)
             .await;
         Self::annotate(status, value, routing_note, started, None)
+    }
+
+    /// Recluta `k` especialistas con modelos distintos y devuelve la primera respuesta que acierte.
+    ///
+    /// # Por qué cada experto lleva **su** modelo y no uno común
+    ///
+    /// Los expertos reclutados no sirven el mismo modelo: ése es el punto. Mandar el modelo del
+    /// primero a todos produciría `404` en los demás, o peor, una respuesta del modelo equivocado
+    /// con la etiqueta del elegido. Aquí cada petición lleva el modelo del experto al que va.
+    ///
+    /// # Coste, que se declara
+    ///
+    /// `k` veces el cómputo del experto, igual que la lectura replicada. La diferencia es qué se
+    /// compra: allí latencia de cola entre réplicas intercambiables, aquí una respuesta de un
+    /// especialista distinto. Se publica como `skill_moe: k` en la respuesta para que el coste no
+    /// sea invisible.
+    ///
+    /// # Lo que no hace
+    ///
+    /// No **fusiona** las respuestas: devuelve la del primero que acierta y cierra las demás. Un
+    /// agregador (votar, concatenar, elegir por longitud) exigiría un criterio de calidad que este
+    /// repositorio no tiene ni puede medir, y sin él fusionar sería elegir al azar con más pasos.
+    async fn skill_moe_forward(
+        &self,
+        request: &PromptRequest,
+        expertos: &[mesh_router::ExpertSelection],
+        max_tokens: u32,
+        routing_note: String,
+        started: Instant,
+    ) -> (u16, serde_json::Value) {
+        let total = expertos.len();
+        let batch = next_request_sequence();
+        let ids: Vec<String> = (0..total)
+            .map(|index| format!("moe-{batch}-{index}"))
+            .collect();
+        let modelos: Vec<String> = expertos
+            .iter()
+            .map(|selection| selection.handle.model_id.clone())
+            .collect();
+        let mut candidates: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
+        for (index, selection) in expertos.iter().enumerate() {
+            let modelo = modelos[index].clone();
+            let request_id = ids[index].clone();
+            candidates.push((
+                index,
+                Box::pin(async move {
+                    self.forward_once(request, selection, max_tokens, &modelo, Some(request_id))
+                        .await
+                }),
+            ));
+        }
+
+        let mut last_failure: Option<(u16, serde_json::Value)> = None;
+        loop {
+            if candidates.is_empty() {
+                break;
+            }
+            let Some((index, (status, value), remaining)) = race_first(candidates).await else {
+                break;
+            };
+            candidates = remaining;
+            let quien = expertos
+                .get(index)
+                .and_then(|selection| selection.node.as_ref())
+                .map_or_else(|| "un par".to_owned(), ToString::to_string);
+            if status < 500 {
+                let local = self.cancel_losers(candidates);
+                let remote = self.cancel_remotes(expertos, &ids, index);
+                let resumen = format!(
+                    "{routing_note}; skill-moe a {total} especialistas ({}), contestó {quien} con \
+                     {}, {local} perdedoras cerradas en local y {remote} cancelaciones remotas \
+                     enviadas",
+                    modelos.join(", "),
+                    modelos[index]
+                );
+                let (status, mut value) = Self::annotate(status, value, resumen, started, None);
+                if let Some(map) = value.as_object_mut() {
+                    // El coste se declara: `k` veces el cómputo, igual que `replicated_read`.
+                    map.insert("skill_moe".to_owned(), serde_json::json!(total));
+                    map.insert(
+                        "skill_moe_models".to_owned(),
+                        serde_json::json!(modelos.clone()),
+                    );
+                }
+                return (status, value);
+            }
+            warn!(peer = %quien, status, "un especialista falló en el reclutamiento");
+            last_failure = Some((status, value));
+        }
+
+        let (status, mut value) = last_failure
+            .unwrap_or_else(|| error_body(502, "no quedaban especialistas a los que pedir"));
+        if let Some(map) = value.as_object_mut() {
+            map.insert("skill_moe".to_owned(), serde_json::json!(total));
+            map.insert(
+                "skill_moe_models".to_owned(),
+                serde_json::json!(modelos.clone()),
+            );
+        }
+        (status, value)
     }
 
     /// Lectura replicada: pide a varias réplicas a la vez y devuelve la primera que acierta.
@@ -1854,6 +2459,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 "in_flight": state.in_flight_len(),
                 "discovery_waits": state.discovery_waits(),
                 "discovery_rescued": state.discovery_rescued(),
+                "peer_queries_sent": state.peer_queries_sent(),
+                "peer_queries_answered": state.peer_queries_answered(),
+                "peer_queries_relayed": state.peer_queries_relayed(),
                 "gossip_require_signed": state.require_signed_gossip,
                 "gossip_pinned_nodes": state.pinned_nodes(),
             }),
@@ -1898,7 +2506,7 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
             debug!(%motivo, "anuncio de gossip rechazado: firma");
             return (401, error_body(401, &motivo).1);
         }
-        return state.ingest_gossip(&request.body);
+        return state.handle_gossip(&request.body).await;
     }
     if request.path != COMPLETIONS_PATH {
         return (404, error_body(404, "ruta desconocida").1);

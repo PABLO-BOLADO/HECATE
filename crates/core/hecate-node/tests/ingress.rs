@@ -1606,6 +1606,340 @@ fn salud(port: u16) -> serde_json::Value {
 }
 
 #[test]
+fn el_reclutamiento_skill_moe_pide_a_dos_especialistas_a_la_vez() {
+    // Tres nodos, tres especialidades. El ingress no sirve `math` (declara `chat` para su propio
+    // modelo), así que una consulta de derivadas no puede quedarse en local: tiene que repartirse
+    // entre los dos remotos que la cubren —el de matemáticas porque la declara, el general porque
+    // no declara ninguna y por tanto vale para todo— y quedarse con la primera respuesta.
+    let matematicas = arrancar_nodo_de(
+        "matematicas",
+        "ncm-math",
+        &["--gossip-ingest", "--skill", "ncm-math=math"],
+    );
+    esperar_ingress(matematicas.ingress_port);
+    let general = arrancar_nodo_de("general", "ncm-general", &["--gossip-ingest"]);
+    esperar_ingress(general.ingress_port);
+
+    let semilla_matematicas = format!(
+        "matematicas=http://127.0.0.1:{},ncm-math",
+        matematicas.ingress_port
+    );
+    let semilla_general = format!(
+        "general=http://127.0.0.1:{},ncm-general",
+        general.ingress_port
+    );
+    let ingress = arrancar_nodo_de(
+        "ingress",
+        "general-a",
+        &[
+            "--gossip-ingest",
+            "--ingress-seed",
+            &semilla_matematicas,
+            "--ingress-seed",
+            &semilla_general,
+            // El vocabulario del operador: su propio modelo es de chat y el `ncm-math` remoto es
+            // de matemáticas. Sin la segunda declaración, el router no sabría que el par de
+            // matemáticas lo es, y el reclutamiento no tendría dos sitios a los que ir.
+            "--skill",
+            "general-a=chat",
+            "--skill",
+            "ncm-math=math",
+            "--skill-top-k",
+            "2",
+            "--replicated-read-fanout",
+            "1",
+            "--discovery-wait-ms",
+            "0",
+        ],
+    );
+    esperar_ingress(ingress.ingress_port);
+
+    let respuesta = post_json(
+        ingress.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"calcula la derivada de x^2"}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("la respuesta debe ser JSON");
+    assert_eq!(
+        parsed["skill_moe"].as_u64(),
+        Some(2),
+        "la respuesta tiene que declarar que se reclutaron dos especialistas: {parsed}"
+    );
+    let modelos: Vec<String> = parsed["skill_moe_models"]
+        .as_array()
+        .expect("la lista de modelos reclutados")
+        .iter()
+        .map(|value| value.as_str().unwrap_or_default().to_owned())
+        .collect();
+    assert_eq!(
+        modelos.len(),
+        2,
+        "se reclutaron dos modelos distintos: {modelos:?}"
+    );
+    assert!(
+        modelos.contains(&"ncm-math".to_owned()) && modelos.contains(&"ncm-general".to_owned()),
+        "la carrera tiene que incluir al especialista y al general: {modelos:?}"
+    );
+    assert_eq!(
+        parsed["forwarded"],
+        serde_json::Value::Bool(true),
+        "se resolvió reenviando: {parsed}"
+    );
+    // Dos modelos distintos, no dos réplicas del mismo: ésa es la diferencia con `replicated_read`.
+    assert!(
+        modelos[0] != modelos[1],
+        "reclutar dos réplicas del mismo modelo no es Skill-MoE: {modelos:?}"
+    );
+    assert!(
+        parsed.get("replicated_read").is_none(),
+        "no es una lectura replicada y no debe declararse como tal: {parsed}"
+    );
+}
+
+#[test]
+fn sin_skill_top_k_la_consulta_va_a_un_solo_especialista() {
+    // Control del test anterior: misma topología, `--skill-top-k 1` (el valor por omisión), y la
+    // respuesta **no** declara reclutamiento. Sin este control, un `skill_moe: 2` que apareciera
+    // por otra vía pasaría desapercibido.
+    let matematicas = arrancar_nodo_de(
+        "matematicas",
+        "ncm-math",
+        &["--gossip-ingest", "--skill", "ncm-math=math"],
+    );
+    esperar_ingress(matematicas.ingress_port);
+    let general = arrancar_nodo_de("general", "ncm-general", &["--gossip-ingest"]);
+    esperar_ingress(general.ingress_port);
+    let semilla_matematicas = format!(
+        "matematicas=http://127.0.0.1:{},ncm-math",
+        matematicas.ingress_port
+    );
+    let semilla_general = format!(
+        "general=http://127.0.0.1:{},ncm-general",
+        general.ingress_port
+    );
+    let ingress = arrancar_nodo_de(
+        "ingress",
+        "general-a",
+        &[
+            "--gossip-ingest",
+            "--ingress-seed",
+            &semilla_matematicas,
+            "--ingress-seed",
+            &semilla_general,
+            "--skill",
+            "general-a=chat",
+            "--skill",
+            "ncm-math=math",
+            "--skill-top-k",
+            "1",
+            "--replicated-read-fanout",
+            "1",
+            "--discovery-wait-ms",
+            "0",
+        ],
+    );
+    esperar_ingress(ingress.ingress_port);
+
+    let respuesta = post_json(
+        ingress.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"calcula la derivada de x^2"}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("la respuesta debe ser JSON");
+    assert!(
+        parsed.get("skill_moe").is_none(),
+        "sin reclutamiento no se declara `skill_moe`: {parsed}"
+    );
+    // Y el elegido es el especialista, no el general: la skill sigue seleccionando.
+    assert_eq!(
+        parsed["model_id"], "ncm-math",
+        "el especialista tiene que ganar al general cuando no hay carrera: {parsed}"
+    );
+}
+
+#[test]
+fn la_consulta_activa_encuentra_al_experto_que_nunca_se_anuncio() {
+    // El escenario que la `v2.1.0` no podía resolver. La topología es la que hace falta para que
+    // el test signifique algo:
+    //
+    //   ingress ──conoce──▶ relevo ──conoce──▶ experto (declara `math`)
+    //
+    // El **experto no emite gossip** (`--gossip-emit` apagado), así que su anuncio no viaja solo y
+    // la espera pasiva no lo encontraría ni en treinta segundos. El ingress tampoco lo conoce. Lo
+    // único que puede salvarlo es **preguntar**: el ingress consulta al relevo, el relevo no cubre
+    // `math` y reenvía la consulta al experto, que contesta con su anuncio.
+    //
+    // Si el mecanismo no existiera, el resultado sería `404` con una espera completa de ventana.
+    let experto = arrancar_nodo_de(
+        "experto",
+        "llama",
+        &[
+            "--gossip-ingest",
+            "--skill",
+            "llama=math",
+            "--replicated-read-fanout",
+            "1",
+        ],
+    );
+    esperar_ingress(experto.ingress_port);
+
+    let semilla_experto = format!("experto=http://127.0.0.1:{}", experto.ingress_port);
+    let relevo = arrancar_nodo_de(
+        "relevo",
+        "modelo-relevo",
+        &[
+            "--gossip-ingest",
+            "--ingress-seed",
+            &semilla_experto,
+            "--peer-query-fanout",
+            "3",
+            "--replicated-read-fanout",
+            "1",
+        ],
+    );
+    esperar_ingress(relevo.ingress_port);
+
+    let semilla_relevo = format!("relevo=http://127.0.0.1:{}", relevo.ingress_port);
+    let ingress = arrancar_nodo_de(
+        "ingress",
+        "general",
+        &[
+            "--gossip-ingest",
+            "--ingress-seed",
+            &semilla_relevo,
+            // Ventana holgada para que un fallo del mecanismo se vea como `404` y no como una
+            // carrera del propio test.
+            "--discovery-wait-ms",
+            "2000",
+            "--skill",
+            "general=chat",
+            "--replicated-read-fanout",
+            "1",
+        ],
+    );
+    esperar_ingress(ingress.ingress_port);
+
+    // Control previo: el ingress no ha preguntado nada todavía y no sabe del experto por otra vía
+    // (el experto no anuncia, y el ingress sólo tiene la semilla del relevo, que no sirve `llama`).
+    //
+    // No se comprueba con una petición de prueba: **esa petición también dispararía la consulta** y
+    // el contador ya no serviría para atribuir el rescate a la petición que se mide. Es la clase de
+    // instrumento que se contamina a sí mismo.
+    let health_antes = salud(ingress.ingress_port);
+    assert_eq!(
+        health_antes["peer_queries_sent"].as_u64(),
+        Some(0),
+        "el ingress no puede haber preguntado antes de la petición: {health_antes}"
+    );
+
+    let inicio = Instant::now();
+    let respuesta = post_json(
+        ingress.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"calcula la derivada de x^2"}"#,
+    );
+    let transcurrido = inicio.elapsed();
+
+    assert_eq!(
+        respuesta.status, 200,
+        "la consulta activa tenía que encontrar al experto dos saltos más allá; cuerpo: {}",
+        respuesta.body
+    );
+    let parsed: serde_json::Value =
+        serde_json::from_str(&respuesta.body).expect("la respuesta debe ser JSON");
+    assert_eq!(
+        parsed["forwarded"],
+        serde_json::Value::Bool(true),
+        "se resolvió reenviando al experto: {parsed}"
+    );
+
+    // Lo que distingue este test de una espera afortunada: la consulta se emitió y se contestó.
+    // Sin estos dos contadores, un anuncio que llegara «de casualidad» daría el mismo verde.
+    let health = salud(ingress.ingress_port);
+    assert!(
+        health["peer_queries_sent"].as_u64().unwrap_or(0) >= 1,
+        "el ingress tiene que haber preguntado: {health}"
+    );
+    assert!(
+        health["peer_queries_answered"].as_u64().unwrap_or(0) >= 1,
+        "el experto tiene que haber contestado a la consulta: {health}"
+    );
+
+    // El relevo hizo su parte: reenvió la consulta porque no cubría `math`.
+    let health_relevo = salud(relevo.ingress_port);
+    assert!(
+        health_relevo["peer_queries_relayed"].as_u64().unwrap_or(0) >= 1,
+        "el relevo tenía que reenviar la consulta al experto: {health_relevo}"
+    );
+
+    // Y la latencia demuestra que no se esperó un periodo de gossip: el rescate ocurre en el
+    // primer ida y vuelta, muy por debajo del intervalo de anuncio de producción (5 s).
+    assert!(
+        transcurrido < Duration::from_secs(2),
+        "se tardó {transcurrido:?}: la consulta activa tiene que resolver en un ida y vuelta, no \
+         esperando la ventana entera"
+    );
+}
+
+#[test]
+fn sin_consulta_activa_el_mismo_escenario_da_404() {
+    // El control que impide que el test anterior pase por casualidad. Misma topología, misma
+    // ventana, pero `--peer-query-fanout 0`: el ingress sólo puede esperar, y como el experto no
+    // emite gossip, nadie va a llegar nunca.
+    let experto = arrancar_nodo_de(
+        "experto",
+        "llama",
+        &["--gossip-ingest", "--skill", "llama=math"],
+    );
+    esperar_ingress(experto.ingress_port);
+    let semilla_experto = format!("experto=http://127.0.0.1:{}", experto.ingress_port);
+    let relevo = arrancar_nodo_de(
+        "relevo",
+        "modelo-relevo",
+        &["--gossip-ingest", "--ingress-seed", &semilla_experto],
+    );
+    esperar_ingress(relevo.ingress_port);
+    let semilla_relevo = format!("relevo=http://127.0.0.1:{}", relevo.ingress_port);
+    let ingress = arrancar_nodo_de(
+        "ingress",
+        "general",
+        &[
+            "--gossip-ingest",
+            "--ingress-seed",
+            &semilla_relevo,
+            "--discovery-wait-ms",
+            "400",
+            "--peer-query-fanout",
+            "0",
+            "--skill",
+            "general=chat",
+        ],
+    );
+    esperar_ingress(ingress.ingress_port);
+
+    let respuesta = post_json(
+        ingress.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"calcula la derivada de x^2"}"#,
+    );
+    assert_eq!(
+        respuesta.status, 404,
+        "sin consulta activa nadie puede encontrar a un experto que no se anuncia: {}",
+        respuesta.body
+    );
+    let health = salud(ingress.ingress_port);
+    assert_eq!(
+        health["peer_queries_sent"].as_u64(),
+        Some(0),
+        "no se puede haber preguntado nada con el fanout a cero: {health}"
+    );
+}
+
+#[test]
 fn un_nodo_que_anuncia_su_skill_mientras_se_espera_rescata_la_peticion() {
     // El escenario completo del descubrimiento en caliente: el ingress no conoce a nadie que
     // declare `math`, la petición entra, y **durante la espera** llega por gossip un par que sí lo

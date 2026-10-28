@@ -12,7 +12,7 @@ use tokio::sync::Mutex;
 
 use crate::{
     error::WorkerError,
-    frame::{Frame, HopHeader, Op},
+    frame::{Codec, Frame, HopHeader, Op},
     transport::{TcpStreamConnector, TransportConnector, TransportStream},
 };
 
@@ -54,6 +54,7 @@ pub struct WorkerClient {
     connector: Arc<dyn TransportConnector>,
     timeout: Duration,
     token: Option<String>,
+    codec: Codec,
 }
 
 impl std::fmt::Debug for WorkerClient {
@@ -83,7 +84,26 @@ impl WorkerClient {
             connector: Arc::new(TcpStreamConnector),
             timeout,
             token: None,
+            codec: Codec::Json,
         }
+    }
+
+    /// Serializa las tramas con el códec dado.
+    ///
+    /// El códec es un acuerdo **entre los dos extremos**: si este lado manda compacto y el otro
+    /// sólo entiende JSON, la trama se rechaza. Se envía con el códec configurado y se acepta
+    /// cualquiera al recibir, para que un extremo pueda adelantarse al otro en un despliegue por
+    /// fases sin que el mensaje se pierda en el camino.
+    #[must_use]
+    pub fn with_codec(mut self, codec: Codec) -> Self {
+        self.codec = codec;
+        self
+    }
+
+    /// Códec con el que este cliente escribe las tramas.
+    #[must_use]
+    pub const fn codec(&self) -> Codec {
+        self.codec
     }
 
     /// Abre las conexiones con el conector dado en lugar de TCP.
@@ -147,11 +167,13 @@ impl WorkerClient {
         stream: &mut dyn TransportStream,
         request: &Frame,
     ) -> Result<Frame, WorkerError> {
-        let bytes = request.encode()?;
+        let bytes = request.encode_with(self.codec)?;
         tokio::time::timeout(self.timeout, async {
             stream.send_frame(&bytes).await?;
             let response = stream.recv_frame().await?;
-            Frame::decode(&response)
+            // Se **acepta cualquiera** al recibir: el códec es un acuerdo de escritura, y forzar
+            // el mismo al leer convertiría un despliegue por fases en una caída.
+            Frame::decode_auto(&response)
         })
         .await
         .map_err(|_| WorkerError::Peer {

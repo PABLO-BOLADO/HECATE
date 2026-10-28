@@ -51,3 +51,5 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0013](0013-quic-emulated-measurement.md) | QUIC sigue sin entrar: el obstáculo ya no es medir, es que el trait es de un solo flujo | Aceptado |
 | [0014](0014-multi-stream-transport.md) | Transporte por flujos y motor QUIC implementados; opcionales, y 4,23× más lentos que TCP en loopback | Aceptado |
 | [0015](0015-verdict-no-multiplexing.md) | QUIC no sustituye a TCP en la salida: el bloqueo de cola que iba a resolver nunca existio, y TCP gana 20-60x | Aceptado |
+| [0016](0016-skill-moe-routing.md) | El especialista declarado gana al generalista, y `--skill-top-k` recluta `k` modelos distintos; la inferencia de skill sigue siendo una tabla de palabras | Aceptado (una parte rechazada, con evidencia) |
+| [0017](0017-compact-codec.md) | Códec de trama compacto de 16 B + TLV para LoRa/BLE: 123 → 54 B por cabecera, opcional y apagado por omisión | Aceptado |

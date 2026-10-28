@@ -11,9 +11,9 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`2.1.0`** (tag `v2.1.0`) |
+| Versión actual | **`2.2.0`** (tag `v2.2.0`) |
 | Fases ejecutadas | **7 de 8** (la 6 parcial) |
-| Siguiente versión | **`2.2.0`** (sin fase planificada; recoge lo que deja abierto la `2.1.0`) |
+| Siguiente versión | **`2.3.0`** (sin fase planificada; recoge lo que deja abierto la `2.2.0`) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la

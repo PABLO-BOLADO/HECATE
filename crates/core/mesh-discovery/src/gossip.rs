@@ -177,6 +177,36 @@ impl GossipPayload {
         !self.node_id.trim().is_empty() && !self.host.trim().is_empty() && self.ingress_port > 0
     }
 
+    /// `true` si este nodo cubre lo que pide una consulta de descubrimiento.
+    ///
+    /// # Regla
+    ///
+    /// * El modelo pedido, si lo hay, tiene que estar entre los anunciados.
+    /// * Alguna de las skills pedidas tiene que estar declarada por **algún** modelo del nodo.
+    ///
+    /// Una consulta sin skills ni modelo la cubre cualquiera: es «¿quién hay?», no «¿quién sabe
+    /// X?», y restringirla no tendría destinatario posible.
+    ///
+    /// Lo que esto **no** hace es comprobar que la skill declarada sea la correcta para la
+    /// consulta: eso es lo que declara el nodo, no lo que este código puede verificar. Se está
+    /// moviendo lo que el nodo dice de sí mismo, no una medición.
+    #[must_use]
+    pub fn covers(&self, skills: &[String], model_id: Option<&str>) -> bool {
+        let modelo_ok = model_id.is_none_or(|wanted| {
+            wanted.trim().is_empty() || self.models.iter().any(|have| have == wanted)
+        });
+        if !modelo_ok {
+            return false;
+        }
+        if skills.is_empty() {
+            return true;
+        }
+        let declaradas: Vec<&str> = self.skills.values().map(String::as_str).collect();
+        skills
+            .iter()
+            .any(|wanted| declaradas.contains(&wanted.as_str()))
+    }
+
     /// Convierte el anuncio en una entrada de [`crate::NodeRegistry`].
     ///
     /// Devuelve `None` si al anuncio le falta identidad o puerto de ingress. Se prefiere `None`
@@ -217,8 +247,48 @@ pub struct GossipMessage {
     pub origin: String,
     /// Rondas que lleva recorridas.
     pub hop: u32,
+    /// Qué clase de mensaje es. Ver [`GossipKind`].
+    ///
+    /// Falta en los anuncios de versiones anteriores, y por eso lleva `default`: un nodo nuevo
+    /// tiene que poder leer un anuncio viejo sin `400`. Que el valor por omisión sea `Announce`
+    /// es lo que hace que el campo nuevo no rompa el formato anterior.
+    #[serde(default)]
+    pub kind: GossipKind,
+    /// Skills que se buscan. Sólo tiene sentido con [`GossipKind::PeerQuery`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wanted_skills: Vec<String>,
+    /// Modelo que se busca. Sólo tiene sentido con [`GossipKind::PeerQuery`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wanted_model: Option<String>,
     /// Carga útil: quién es el nodo, dónde escucha y qué modelos sirve.
+    ///
+    /// En una consulta es el anuncio **del que pregunta**, no una carga vacía: así el nodo que
+    /// responde aprende a quién está respondiendo, que es lo que hace que una consulta sirva a
+    /// los dos sentidos.
     pub payload: GossipPayload,
+}
+
+/// Clase de mensaje de gossip.
+///
+/// Hasta la `v2.2.0` sólo existía el anuncio: el nodo publicaba lo que tenía y los demás
+/// esperaban. Una [`GossipKind::PeerQuery`] invierte la dirección y pregunta en el momento, que
+/// es lo que evita esperar un periodo entero de gossip para descubrir a un par.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GossipKind {
+    /// Anuncio de un nodo: lo que hay, para quien lo quiera apuntar.
+    #[default]
+    Announce,
+    /// Consulta: quién cubre estas skills o este modelo.
+    PeerQuery,
+}
+
+impl GossipKind {
+    /// `true` si el mensaje es una consulta y no un anuncio.
+    #[must_use]
+    pub const fn is_query(self) -> bool {
+        matches!(self, Self::PeerQuery)
+    }
 }
 
 impl GossipMessage {
@@ -230,8 +300,31 @@ impl GossipMessage {
             message_id: format!("{origin}:{sequence}"),
             origin,
             hop: 0,
+            kind: GossipKind::Announce,
+            wanted_skills: Vec::new(),
+            wanted_model: None,
             payload,
         }
+    }
+
+    /// Crea una consulta de descubrimiento activo.
+    ///
+    /// `payload` es el anuncio **del que pregunta**: viaja para que quien responda sepa a quién
+    /// está contestando. Una consulta sin identidad sería una pregunta anónima, y el nodo que la
+    /// recibe no tendría a quién apuntar.
+    #[must_use]
+    pub fn peer_query(
+        origin: impl Into<String>,
+        sequence: u64,
+        payload: GossipPayload,
+        skills: Vec<String>,
+        model_id: Option<String>,
+    ) -> Self {
+        let mut message = Self::new(origin, sequence, payload);
+        message.kind = GossipKind::PeerQuery;
+        message.wanted_skills = skills;
+        message.wanted_model = model_id;
+        message
     }
 
     /// Devuelve una copia con un salto más.
@@ -241,6 +334,9 @@ impl GossipMessage {
             message_id: self.message_id.clone(),
             origin: self.origin.clone(),
             hop: self.hop + 1,
+            kind: self.kind,
+            wanted_skills: self.wanted_skills.clone(),
+            wanted_model: self.wanted_model.clone(),
             payload: self.payload.clone(),
         }
     }
@@ -657,5 +753,86 @@ mod tests {
         let graph = ring(5, 1);
         let outcome = propagate(&graph, "n0", 4, 100);
         assert!(outcome.rounds < 100);
+    }
+
+    #[test]
+    fn un_anuncio_sin_kind_sigue_siendo_un_anuncio() {
+        // El campo es nuevo en la `v2.2.0` y el formato anterior no lo trae. Si la ausencia no
+        // se interpretara como `Announce`, un nodo nuevo no podría hablar con una flota vieja —
+        // exactamente la clase de cambio de formato que rompe una red sin decirlo.
+        let json = r#"{
+            "message_id": "viejo:1",
+            "origin": "viejo",
+            "hop": 0,
+            "payload": {"node_id": "viejo", "host": "10.0.0.1", "ingress_port": 8100}
+        }"#;
+        let message: GossipMessage = serde_json::from_str(json).expect("anuncio antiguo");
+        assert_eq!(message.kind, GossipKind::Announce);
+        assert!(!message.kind.is_query());
+        assert!(message.wanted_skills.is_empty(), "{message:?}");
+        assert!(message.wanted_model.is_none());
+    }
+
+    #[test]
+    fn una_consulta_sobrevive_al_viaje_por_serde() {
+        let payload = anuncio("nodo-a", 8100, vec!["ncm-a"]);
+        let query = GossipMessage::peer_query(
+            "nodo-a",
+            7,
+            payload,
+            vec!["math".to_owned()],
+            Some("ncm-a".to_owned()),
+        );
+        let json = serde_json::to_string(&query).expect("serializa");
+        assert!(json.contains("\"kind\":\"peer_query\""), "{json}");
+        let back: GossipMessage = serde_json::from_str(&json).expect("deserializa");
+        assert_eq!(back, query);
+        assert!(back.kind.is_query());
+    }
+
+    #[test]
+    fn una_consulta_no_pierde_su_clase_al_reenviarse() {
+        // Si `forwarded()` reseteara el `kind`, un relevo convertiría una consulta en un anuncio
+        // y el nodo de dos saltos recibiría una pregunta como si fuera una respuesta.
+        let payload = anuncio("nodo-a", 8100, vec!["ncm-a"]);
+        let query = GossipMessage::peer_query("nodo-a", 1, payload, vec!["math".to_owned()], None);
+        let relevo = query.forwarded();
+        assert_eq!(relevo.hop, 1);
+        assert!(relevo.kind.is_query());
+        assert_eq!(relevo.wanted_skills, vec!["math".to_owned()]);
+        assert_eq!(relevo.message_id, query.message_id);
+    }
+
+    #[test]
+    fn cubre_la_skill_que_declara() {
+        let payload = anuncio("nodo-b", 8100, vec!["llama"]).with_skill("llama", "math");
+        assert!(payload.covers(&["math".to_owned()], None));
+        assert!(!payload.covers(&["code".to_owned()], None));
+    }
+
+    #[test]
+    fn cubre_la_skill_por_cualquiera_de_sus_modelos() {
+        let payload = anuncio("nodo-b", 8100, vec!["llama", "qwen"])
+            .with_skill("llama", "math")
+            .with_skill("qwen", "code");
+        assert!(payload.covers(&["code".to_owned()], None));
+        assert!(payload.covers(&["math".to_owned(), "code".to_owned()], None));
+    }
+
+    #[test]
+    fn el_modelo_pedido_tiene_que_estar_anunciado() {
+        let payload = anuncio("nodo-b", 8100, vec!["llama"]).with_skill("llama", "math");
+        assert!(payload.covers(&["math".to_owned()], Some("llama")));
+        assert!(!payload.covers(&["math".to_owned()], Some("qwen")));
+    }
+
+    #[test]
+    fn una_consulta_sin_skills_la_cubre_cualquier_nodo() {
+        // «¿Quién hay?» no es «¿quién sabe X?»: restringirla dejaría la consulta sin destinatario
+        // posible, que es la peor forma de un descubrimiento que no descubre.
+        let payload = anuncio("nodo-b", 8100, vec!["llama"]);
+        assert!(payload.covers(&[], None));
+        assert!(payload.covers(&[], Some("llama")));
+        assert!(!payload.covers(&[], Some("otro")));
     }
 }

@@ -179,6 +179,9 @@ OPCIONES DE `serve`:
   --gossip-interval-ms <n> Periodo del anuncio de gossip (5000)
   --gossip-host <ip>      Dirección que se publica en el anuncio (la de --listen)
   --gossip-fanout <n>     Pares a los que reenviar cada ronda (3 por defecto; 0 = todos)
+  --peer-query-fanout <n> Pares a los que preguntar cuando falta un experto (3; 0 = no preguntar)
+  --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
+  --frame-codec <c>       Códec de trama del cliente de workers: `json` (por omisión) o `compact`
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
   --discovery-wait-ms <n>  Espera a que el gossip traiga el experto que falta antes del 404
                            (200; 0 = desactivado)
@@ -793,6 +796,30 @@ async fn serve(args: &[String]) -> CliResult {
                 })
                 .transpose()?
                 .unwrap_or(ingress::DISCOVERY_WAIT_DEFAULT);
+            // Descubrimiento activo: el ingress necesita saber **qué dirección publicar de sí mismo**
+            // cuando le preguntan, y a cuántos pares preguntar cuando es él quien no encuentra a
+            // nadie. La primera se toma de `--gossip-host` (o de la interfaz de escucha) y **no**
+            // de la dirección del socket entrante: detrás de un NAT la dirección de la petición no
+            // es alcanzable desde fuera, y publicarla anunciaría una puerta que no existe.
+            ingress_config.advertise_host = value(args, "--gossip-host")
+                .map_or_else(|| advertised_host(&address), str::to_owned);
+            ingress_config.ingress_port = ingress_port.unwrap_or_default();
+            ingress_config.worker_port = address.port();
+            ingress_config.peer_query_fanout = value(args, "--peer-query-fanout")
+                .map(|raw| {
+                    raw.parse::<usize>()
+                        .map_err(|_| "--peer-query-fanout inválido")
+                })
+                .transpose()?
+                .unwrap_or(ingress::PEER_QUERY_FANOUT);
+            // Reclutamiento Skill-MoE: `k` especialistas con modelos distintos, en paralelo.
+            // Se acota al techo del crate para que un valor absurdo no se convierta en una
+            // negación de servicio que el operador se hace a sí mismo.
+            ingress_config.skill_top_k = value(args, "--skill-top-k")
+                .map(|raw| raw.parse::<usize>().map_err(|_| "--skill-top-k inválido"))
+                .transpose()?
+                .unwrap_or(ingress::SKILL_TOP_K_DEFAULT)
+                .clamp(1, ingress::SKILL_TOP_K_MAX);
             if ingress_config.gossip_ingest {
                 match ingress_config.gossip_token.as_deref() {
                     Some(token) if token.trim().is_empty() => {
@@ -994,8 +1021,22 @@ fn spawn_discovery(
     Ok(handle)
 }
 
-/// Dirección que se publica en el anuncio de gossip a partir de la de `--listen`.
+/// Códec de trama elegido en `--frame-codec`.
 ///
+/// El valor por omisión es `json` y no `compact` por la misma razón que el transporte UDP no es el
+/// de omisión: el formato compacto **no puede representar todo** (`d_model`, textos de más de 255
+/// bytes, números fuera de `u16`) y en un enlace de banda ancha los bytes que ahorra no valen nada.
+/// Se elige a sabiendas, para un enlace restringido.
+fn parse_frame_codec(
+    args: &[String],
+) -> Result<mesh_worker_net::frame::Codec, Box<dyn std::error::Error>> {
+    match value(args, "--frame-codec") {
+        Some(raw) => Ok(mesh_worker_net::frame::Codec::parse(raw)?),
+        None => Ok(mesh_worker_net::frame::Codec::Json),
+    }
+}
+
+/// Dirección que se publica en el anuncio de gossip a partir de la de `--listen`.
 /// Con `0.0.0.0` no se puede anunciar nada útil: un par que reciba `0.0.0.0` no sabe a dónde
 /// llamar. En ese caso se publica `127.0.0.1`, que sólo sirve para pares de la misma máquina, y
 /// el arranque lo avisa para que se pase `--gossip-host` explícito.
@@ -2394,7 +2435,8 @@ async fn bench(args: &[String]) -> CliResult {
             if batch == 0 {
                 continue;
             }
-            let client = WorkerClient::new(head_address, Duration::from_secs(10));
+            let client = WorkerClient::new(head_address, Duration::from_secs(10))
+                .with_codec(parse_frame_codec(args)?);
             let payload = bytes.clone();
             handles.push(tokio::spawn(async move {
                 let mut local = Vec::with_capacity(batch);

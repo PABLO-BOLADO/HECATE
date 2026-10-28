@@ -538,7 +538,10 @@ async fn handle_connection(
                 });
             }
         };
-        let frame = match Frame::decode(&bytes) {
+        // Se acepta cualquiera de los dos códec: el extremo que escribe decide, y rechazar el
+        // formato que uno mismo no usa convertiría un despliegue por fases en una caída.
+        let codec = Frame::detect_codec(&bytes);
+        let frame = match Frame::decode_auto(&bytes) {
             Ok(frame) => frame,
             Err(error) => {
                 warn!(%peer, %error, "trama ilegible");
@@ -556,7 +559,7 @@ async fn handle_connection(
                 warn!(%peer, node = %state.node_id, "trama rechazada: token de enjambre inválido");
                 let rejection =
                     Frame::new(HopHeader::error(request_id, TOKEN_REJECTION), Vec::new());
-                send_frame(&mut *stream, &rejection).await?;
+                send_frame(&mut *stream, &rejection, codec).await?;
                 return Ok(());
             }
         }
@@ -600,7 +603,7 @@ async fn handle_connection(
             Op::Describe => Frame::new(state.describe().await, Vec::new()),
             Op::Shutdown => {
                 let response = Frame::new(HopHeader::query(Op::Shutdown), Vec::new());
-                send_frame(&mut *stream, &response).await?;
+                send_frame(&mut *stream, &response, codec).await?;
                 info!(node = %state.node_id, "shutdown solicitado");
                 return Ok(());
             }
@@ -609,20 +612,24 @@ async fn handle_connection(
                 Vec::new(),
             ),
         };
-        send_frame(&mut *stream, &response).await?;
+        send_frame(&mut *stream, &response, codec).await?;
     }
 }
 
-/// Envía una trama por un flujo de transporte.
+/// Envía una trama por un flujo de transporte, con el códec indicado.
 ///
 /// La trama se serializa primero porque el flujo transporta **bytes**. A diferencia del motor
 /// antiguo, aquí no hay cabecera extra que aсadir: el flujo de TCP ya usa el mismo prefijo de la
 /// trama y el de QUIC también, así que el cable es idéntico en los dos.
+///
+/// El códec de la respuesta es el de la petición: quien escribe compacto está en un enlace
+/// restringido y contestarle en JSON le costaría los bytes que acaba de ahorrar.
 async fn send_frame(
     stream: &mut dyn crate::TransportStream,
     frame: &Frame,
+    codec: crate::frame::Codec,
 ) -> Result<(), WorkerError> {
-    let bytes = frame.encode()?;
+    let bytes = frame.encode_with(codec)?;
     stream
         .send_frame(&bytes)
         .await

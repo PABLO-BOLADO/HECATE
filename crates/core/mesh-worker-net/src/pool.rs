@@ -204,11 +204,24 @@ mod tests {
 
     #[tokio::test]
     async fn send_to_closed_port_fails_with_peer_error() {
+        // El puerto "libre" no lo es tanto: `free_port` lo reserva y lo cierra, y entre ese cierre
+        // y el `connect` el núcleo puede dárselo a otro test que también pide `127.0.0.1:0`. Con
+        // la suite completa en paralelo eso ocurrió de verdad: la conexión se aceptó y el
+        // `expect_err` se cayó con la trama como mensaje. Se reintenta con otro puerto en vez de
+        // aflojar la comprobación, porque lo que se demuestra —un puerto sin nadie escuchando da
+        // `WorkerError::Peer`— sigue siendo exactamente lo mismo.
         let pool = PeerPool::new();
-        let port = crate::testing::free_port();
-        let peer: SocketAddr = format!("127.0.0.1:{port}").parse().expect("addr");
         let frame = Frame::new(HopHeader::query(Op::Health), Vec::new());
-        let error = pool.send(peer, &frame).await.expect_err("sin servidor");
-        assert!(matches!(error, WorkerError::Peer { .. }), "{error}");
+        let mut ultimo = None;
+        for _ in 0..8 {
+            let peer: SocketAddr = format!("127.0.0.1:{}", crate::testing::free_port())
+                .parse()
+                .expect("addr");
+            match pool.send(peer, &frame).await {
+                Err(WorkerError::Peer { .. }) => return,
+                otro => ultimo = Some(otro),
+            }
+        }
+        panic!("ocho puertos sin servidor aceptaron la conexión; el último dio {ultimo:?}");
     }
 }

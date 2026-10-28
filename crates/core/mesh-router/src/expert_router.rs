@@ -255,6 +255,23 @@ pub struct ExpertSelection {
     /// la penalización de carga; para un remoto, de la latencia declarada más la estimación
     /// de red.
     pub estimated_latency_ms: f64,
+    /// `true` si el experto **declara** la skill que pide la consulta.
+    ///
+    /// # Por qué es un campo y no una resta de latencias
+    ///
+    /// [`LocalFirstExpertRouter::matches`] admite a un experto sin skill para cualquier consulta:
+    /// un generalista es un respaldo legítimo. Pero admitirlo **no** es preferirlo, y sin este
+    /// campo el desempate entre un especialista y un generalista lo decidía el **orden
+    /// alfabético del identificador**, que no es un criterio.
+    ///
+    /// Medido: con dos pares anunciando la misma latencia, una consulta de matemáticas con
+    /// `--skill ncm-math=math` y un par generalista sin skill, ganaba el generalista porque
+    /// `general@ncm-general` ordena antes que `matematicas@ncm-math`. El especialista declarado
+    /// nunca se elegía.
+    ///
+    /// Sólo es `true` cuando la consulta pide una skill **y** el experto la declara, así que con
+    /// una consulta sin skill vale `false` para todos y no altera el orden anterior.
+    pub declares_skill: bool,
 }
 
 /// Selecciona expertos para una consulta.
@@ -316,13 +333,34 @@ impl LocalFirstExpertRouter {
         model_ok && skill_ok
     }
 
+    /// `true` si el experto **declara** exactamente la skill que pide la consulta.
+    ///
+    /// Es distinto de [`Self::matches`]: aquél decide quién **puede** atender (un generalista
+    /// puede), éste decide quién **debe** ir primero (el especialista debe). Conflatar los dos fue
+    /// el defecto que dejaba al especialista en segundo lugar.
+    fn declares(query: &Query, handle: &ExpertHandle) -> bool {
+        query
+            .skill
+            .as_ref()
+            .is_some_and(|required| handle.skill.as_ref() == Some(required))
+    }
+
     /// Compara dos candidatos por latencia, con desempate estable por identificador.
+    ///
+    /// **La skill declarada manda sobre la latencia.** Un experto que declara la skill pedida va
+    /// antes que uno que no la declara, aunque el segundo esté más cerca: un generalista barato
+    /// que no sabe de lo que se le pregunta no es una respuesta más rápida, es una respuesta peor.
     ///
     /// `total_cmp` en lugar de `partial_cmp` porque una latencia declarada puede ser `NaN` y
     /// el orden tiene que ser total: el router es determinista o no es router.
     fn compare(left: &ExpertSelection, right: &ExpertSelection) -> Ordering {
-        left.estimated_latency_ms
-            .total_cmp(&right.estimated_latency_ms)
+        right
+            .declares_skill
+            .cmp(&left.declares_skill)
+            .then_with(|| {
+                left.estimated_latency_ms
+                    .total_cmp(&right.estimated_latency_ms)
+            })
             .then_with(|| left.handle.id.cmp(&right.handle.id))
             .then_with(|| left.node.cmp(&right.node))
     }
@@ -345,6 +383,7 @@ impl ExpertRouter for LocalFirstExpertRouter {
                 handle: handle.clone(),
                 is_local: true,
                 node: None,
+                declares_skill: Self::declares(query, handle),
             });
         }
 
@@ -357,6 +396,7 @@ impl ExpertRouter for LocalFirstExpertRouter {
                 handle: handle.clone(),
                 is_local: false,
                 node: Some(node.clone()),
+                declares_skill: Self::declares(query, handle),
             });
         }
 
@@ -491,6 +531,52 @@ mod tests {
             3,
         );
         assert_eq!(chosen, Vec::new());
+    }
+
+    #[test]
+    fn el_especialista_gana_al_generalista_aunque_este_mas_cerca() {
+        // El defecto que este test fija: `matches` admite a un experto sin skill para cualquier
+        // consulta, y el desempate entre un especialista y un generalista lo decidía el orden
+        // alfabético del identificador. Con `general@ncm-general` y `matematicas@ncm-math` a la
+        // misma latencia, ganaba **el generalista**, y la declaración de especialidad no servía
+        // para nada.
+        let registry = ExpertRegistry {
+            local: Vec::new(),
+            remote: vec![
+                (
+                    NodeId::from("general"),
+                    ExpertHandle::new("general@ncm-general", "ncm-general", 0.0),
+                    LatencyEstimate::declared(1.0),
+                ),
+                (
+                    NodeId::from("matematicas"),
+                    ExpertHandle::new("matematicas@ncm-math", "ncm-math", 0.0).with_skill("math"),
+                    // Deliberadamente **más lento**: si ganara el más rápido, el test no estaría
+                    // midiendo la skill sino la latencia.
+                    LatencyEstimate::declared(50.0),
+                ),
+            ],
+        };
+        let chosen = LocalFirstExpertRouter::default().route(
+            &Query::new("").with_skill("math"),
+            &registry,
+            1,
+        );
+        assert_eq!(chosen.len(), 1);
+        assert_eq!(chosen[0].handle.id, "matematicas@ncm-math");
+        assert!(chosen[0].declares_skill);
+    }
+
+    #[test]
+    fn sin_skill_en_la_consulta_manda_la_latencia_de_siempre() {
+        // El ranking nuevo no puede alterar el camino sin skill: allí nadie declara nada y el
+        // orden tiene que ser exactamente el de antes.
+        let chosen = LocalFirstExpertRouter::default().route(&Query::new(""), &registry(), 3);
+        let latencias: Vec<f64> = chosen.iter().map(|c| c.estimated_latency_ms).collect();
+        let mut ordenadas = latencias.clone();
+        ordenadas.sort_by(f64::total_cmp);
+        assert_eq!(latencias, ordenadas);
+        assert!(chosen.iter().all(|candidate| !candidate.declares_skill));
     }
 
     #[test]

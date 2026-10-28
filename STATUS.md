@@ -1,6 +1,6 @@
-# HECATE Status Report — 2026-10-28
+# HECATE Status Report — 2026-10-30
 
-> Foto fija del repositorio en `main` @ `v1.9.0`. Todas las cifras están **medidas en este
+> Foto fija del repositorio en `main` @ `v2.2.0`. Todas las cifras están **medidas en este
 > equipo**, no estimadas. Cuando algo no se ha medido, se dice: es la regla que el proyecto aplica
 > desde `v1.1.0` y la razón de que este documento tenga una sección de huecos más larga que la de
 > logros.
@@ -11,25 +11,25 @@
 
 | Métrica | Valor | Cómo se obtuvo |
 | --- | --- | --- |
-| Tests de Rust **definidos** | **774** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Tests de Rust **ejecutados por defecto** | **768**, 0 fallos | `cargo test --workspace` |
+| Tests de Rust **definidos** | **797** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Tests de Rust **ejecutados por defecto** | **791**, 0 fallos | `cargo test --workspace` |
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
 | Avisos de `clippy::pedantic` | **0** fuera de las excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
-| Tests de Python | **295**, 0 fallos | `pytest` |
+| Tests de Python | **297**, 0 fallos | `pytest` |
 | Errores de `ruff` | **0** (reglas `ALL`) | `ruff check python tests scripts` |
 | Errores de `mypy` | **0** en modo estricto | `mypy` sobre `python/hecate` |
 | Cobertura de Python | **94,38 %** (líneas 95,14 % · ramas 92,60 %) | `pytest --cov=hecate` |
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
 | Pasos de verificación | **23**, todos en verde | `scripts/verify.sh` |
-| Documentos | **86** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documentos | **89** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
-| Versión publicada | **2.1.0** | `[workspace.package] version` de `Cargo.toml` |
-| Siguiente versión prevista | **2.2.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
+| Versión publicada | **2.2.0** | `[workspace.package] version` de `Cargo.toml` |
+| Siguiente versión prevista | **2.3.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
 
-La diferencia entre 774 y 768 no es un redondeo: son los 6 tests de
+La diferencia entre 797 y 791 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
 están tras `#[ignore]`. Publicar «758 tests pasando» sin decir que 6 no se ejecutan sería
 exactamente el tipo de cifra que este repositorio evita.
@@ -95,6 +95,26 @@ verificación y crates) se comparan contra `examples/metrics.json` en cada `veri
 6. **`scripts/tag-guard.sh`, en el hook y no en la memoria.** El `pre-push` rechaza publicar una
    etiqueta `vX.Y.Z` que no sea `origin/main` o el `main` de ese mismo push. `tag-release.sh` ya lo
    comprobaba, pero había que acordarse de usarlo; en la `v2.0.0` el script existía y no se ejecutó.
+7. **Descubrimiento activo: preguntar en vez de esperar.** `GossipMessageKind::PeerQuery` lleva
+   `wanted_skills` y `wanted_model`, y **el payload de la consulta es el anuncio del que pregunta**,
+   así que una trama sirve en las dos direcciones. El ingress la emite sólo cuando no encuentra
+   experto, espera `--discovery-wait-ms` (200 ms) y enruta si llega; si no, `404` diciendo que se
+   preguntó. Tres contadores en `/health`. Test de tres procesos: el experto **nunca** se anuncia y
+   la petición llega igual, en menos de 2 s; el control con `--peer-query-fanout 0` da `404` y cero
+   consultas. La consulta **no** pasa por la tarea de gossip (esa drena cada 5 s, o sea después de
+   que la ventana de 200 ms haya expirado) y su amplificación está acotada por fanout 3,\
+   `MAX_GOSSIP_HOPS` y un presupuesto mínimo de 2 ms.
+8. **Skill-MoE: `k` especialistas en paralelo, con modelos distintos.** `--skill-top-k` (1 por
+   omisión, 8 máximo) recluta por `model_id` distinto —dos nodos con el mismo modelo no aportan nada
+   a una carrera—, lanza las `k` a la vez y adjudica a la primera respuesta **no 5xx**; las
+   perdedoras se cancelan en local y por `POST /v1/cancel` en remoto. Además `declares_skill` hace
+   que el especialista declarado gane al generalista **aunque esté más lejos**: antes desempataba el
+   identificador alfabético y `general@ncm-general` le ganaba a `matematicas@ncm-math`.
+9. **Códec de trama compacto para LoRa/BLE.** Cabecera fija de 16 B con CRC32 y bloque TLV, elegido
+   con `--frame-codec compact`; el worker contesta en el códec de la petición y la lectura es
+   automática. Medido: cabecera `forward` de **123 B a 54 B** (−56 %), `health` desnudo en **16 B**,
+   y un `health` con 200 B de payload cabe en los 246 útiles de LoRa.
+   `docs/benchmarks/codec-size.md` y ADR 0017.
 
 ---
 
@@ -164,7 +184,7 @@ Ordenado por lo que rompería primero en un despliegue real.
 | **Nunca se ha medido en un clúster físico multi-nodo** | Todo lo medido es *loopback*, dos procesos locales o mocks. La latencia de red, el multicast entre segmentos y la contención real no están caracterizadas | Dos máquinas, `--gossip-host` con IP real y el mismo `verify.sh` |
 | **Sin TLS en el ingress** | El prompt de un cliente viaja en claro por la LAN. El token cubre `POST /v1/gossip` y, desde `v1.5.0`, la firma ed25519 autentica al emisor del anuncio | Terminación TLS o `rustls` |
 | **El primer anuncio de un nodo desconocido es creíble por defecto** | La firma prueba **quién firmó**, no que el `node_id` sea suyo. El emparejamiento `node_id → clave` es TOFU: a partir del primer contacto se detecta la suplantación, antes no. Un atacante que llegue primero al segmento se queda con el nombre | Lista de claves permitidas (o una CA) para el primer contacto |
-| **El descubrimiento de especialidades es pasivo** | `--discovery-wait-ms` (200 ms por omisión) **espera** a que el gossip traiga al experto; no lo **busca**. Si el periodo de gossip del otro nodo es de 30 s, una ventana de 200 ms acierta el 0,7 % de las veces, y subir la espera sólo añade latencia. Medido en `docs/architecture/v3-ingress-federation.md` §6.3 | Un tipo de mensaje de solicitud con correlación pregunta/respuesta y defensa contra amplificación; o reducir el periodo de gossip, a costa de tráfico |
+| **Nadie verifica lo que un par contesta a una consulta** | Desde `v2.2.0` el ingress **pregunta** (`peer_query`) en vez de sólo esperar, y un nodo contesta con su anuncio. Pero la respuesta es una **declaración**: un par puede decir que sirve `math` y no servirlo, y el fallo aparece como `502` en el reenvío, no como rechazo en la consulta. Sin reputación ni sondeo previo. Ver `docs/architecture/v3-ingress-federation.md` §7.6 | Un sondeo (`health`) antes de enrutar, o una puntuación de aciertos por par que module su prioridad |
 | **La cancelación no atraviesa la cadena** | Desde `v1.4.0` la réplica perdedora recibe `POST /v1/cancel` con su `request_id` y aborta su tarea local. Pero el motor externo (`llama-server`) no expone cancelación: si la petición ya entró en él, termina su cómputo. Y la cancelación no se reenvía a los nodos siguientes del pipeline | Un `cancel` en el protocolo del motor, o propagación en cascada por el salto |
 | **Ganancia real de la lectura replicada sin medir** | `P(min > x) = (1−F(x))^k` supone réplicas independientes; dos nodos del mismo segmento comparten conmutador | Traza de p95 con y sin fan-out en dos máquinas |
 
@@ -174,11 +194,13 @@ Ordenado por lo que rompería primero en un despliegue real.
 | --- | --- | --- |
 | **NCM coarse-to-fine** | `NcmConditionedCodeHead` **encadena** los niveles de verdad y aplica ***nested dropout*** desde `v1.5.0`; `NcmCodeHead` sigue siendo la cabeza paralela entrenada | Los pesos de condicionamiento **no están entrenados** (faltan pares por nivel) y el libro sigue teniendo la misma granularidad en los tres niveles |
 | **`FrameProjection` congelada** | Matriz sembrada, equivalente a la de *embedding* de entrada | Entrenarla junto al fragmento: exige un objetivo que el repo no tiene |
-| **Gossip «epidémico»** | Anti-entropy por **empuje a pares conocidos**; el grafo de destinatarios es el registro local, no la topología | Reenvío con dedup y límite de saltos, o anti-entropy con reconciliación de vistas |
+| **Gossip «epidémico»** | Anti-entropy por **empuje a pares conocidos**; el grafo de destinatarios es el registro local, no la topología. Desde `v2.2.0` las **consultas** sí se reenvían con `MAX_GOSSIP_HOPS` y sin volver al origen, pero el **anuncio periódico** sigue siendo empuje directo | Que el anuncio periódico también se reenvíe, o anti-entropy con reconciliación de vistas |
 | **Salida por flujos, ya multiplexada y medida** | Desde `v1.9.0` el `QuicConnector` mantiene **una** conexión por par y abre un flujo por petición; medido en `docs/benchmarks/quic-stress.md` (D y E): 50 peticiones concurrentes sobre **1 conexión y 50 flujos** tardan **34,9 ms con un solo handshake**, frente a **493,4 ms y 50 handshakes** si se abre una conexión por petición. **14,1×** | Que eso venza a TCP: contra una conexión TCP por petición siguen empatados en loopback (6,6 ms frente a 9,9 ms de última rápida). La ventaja aparece con un RTT real o con pérdida, y eso pide `netem` de verdad |
 | **La pérdida sigue sin poder medirse por debajo de TCP** | `mesh-net-emulator` (crate nuevo, `v1.9.0`) mide latencia y cola sin Docker: 100 peticiones con 5 % de pérdida → **100/100 respondidas**, p50 30,2 ms y p95 35,3 ms (`docs/benchmarks/netem.md`) | La condición del ADR 0009 es descarte **por debajo** de TCP. Un proceso de usuario no puede: sus descartes ya fueron confirmados y nadie retransmite. Falta `tc qdisc netem` en dos máquinas o dos contenedores |
 | **UDP no entrega el 100 %, y no promete hacerlo** | Sobre UDP **sí** hay pérdida de red medible (`NetemUdpProxy` descarta datagramas enteros). Con un 20 % de descarte y 1 KiB: **97/100**, p50 109,7 ms, p95 713,1 ms (`docs/benchmarks/udp-loss.md`). Los 3 fallos restantes son intercambios que agotan sus reintentos, no cuelgues | Ventana deslizante y reensamblado selectivo. Hoy es parada y espera: un mensaje en vuelo por sentido, y `udp.rs` garantiza **vivencia**, no entrega |
-| **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador |
+| **La skill sigue siendo una tabla de palabras** | `resolve_skill` es `classify_skill` y nada más. Se probó a inferirla de `model_id` (no-op: con modelo explícito la skill sólo **filtra**, así que asignarle la del propio modelo únicamente deja pasar lo que antes se rechazaba) y a descartar la clasificación fuera del vocabulario del operador (regresión: un nodo `chat` contestaba a una pregunta de matemáticas con `200` en vez de dejar que el descubrimiento encontrara al especialista). **Las dos revertidas**, con sus tests, en el ADR 0016 | Un clasificador de verdad, entrenado o al menos con más señal que palabras clave |
+| **Skill-MoE sin agregador** | `--skill-top-k` lanza `k` especialistas y **se queda con la primera respuesta no 5xx**; las demás se cancelan. No hay fusión de resultados, ni voto, ni mezcla de activaciones | Un agregador (voto, `logit` medio, o el MoE de verdad) y una medición que demuestre que gana a la mejor individual |
+| **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs). Desde `v2.2.0` la **cabecera** ya cabe: el códec compacto baja un `forward` de 123 B a 54 B y deja un `health` en 16 B (`docs/benchmarks/codec-size.md`, ADR 0017) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador. El ahorro de energía —la métrica que de verdad importa en LoRa— **no se ha medido**, porque exige hardware |
 | **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
 
 ### 4.3 Decisiones cerradas, con su condición de reapertura
@@ -246,3 +268,11 @@ Ordenado por lo que rompería primero en un despliegue real.
 9. **Medir con `netem` de verdad.** Es lo único que falta para cerrar el ADR 0009, y ahora está
    claro por qué: no falta instrumento en el repositorio sino descarte por debajo de TCP.
    `mesh-net-emulator` cubre todo lo demás (latencia, cola, robustez del framing) sin Docker.
+10. **Sondear al par antes de creerle.** El descubrimiento activo de la `v2.2.0` resuelve el
+    problema de *no encontrar* al experto; el que queda es el de *encontrar a quien dice serlo y no
+    lo es*. Un `health` antes de enrutar, o una puntuación de aciertos por par, convertiría la
+    consulta en una promesa comprobada. Hoy el fallo se ve como `502` en el reenvío.
+11. **Decidir qué es «Skill-MoE» después de reclutar.** `--skill-top-k` es una carrera a la primera
+    respuesta correcta, no una mezcla. Antes de llamarlo MoE de verdad hace falta un agregador y una
+    medición que demuestre que bate a la mejor respuesta individual; si no la bate, la conclusión
+    honesta es que el mejor `k` es 1 y hay que decirlo.
