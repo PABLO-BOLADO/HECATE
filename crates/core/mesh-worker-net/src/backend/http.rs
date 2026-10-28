@@ -113,9 +113,38 @@ pub async fn post_json(
     body: &str,
     timeout: Duration,
 ) -> Result<HttpResponse, BackendError> {
+    post_json_with_headers(endpoint, body, &[], timeout).await
+}
+
+/// Igual que [`post_json`] pero añadiendo cabeceras a la petición.
+///
+/// Existe por la autenticación del gossip: el receptor exige `Authorization: Bearer <token>` y
+/// sin esta variante habría que duplicar la construcción de la petición (y con ella el riesgo de
+/// que las dos copias se desincronicen en `Content-Length`, que es el error clásico de un cliente
+/// HTTP escrito a mano).
+///
+/// Las cabeceras se escriben tal cual, así que quien llama responde de que el valor no lleve
+/// `\r\n`: una inyección de cabeceras en este punto permitiría cambiar el destino de la petición.
+/// Los valores que usa este repositorio son tokens de configuración, no datos de usuario.
+///
+/// # Errors
+/// Las mismas que [`post_json`].
+pub async fn post_json_with_headers(
+    endpoint: &Endpoint,
+    body: &str,
+    extra_headers: &[(&str, &str)],
+    timeout: Duration,
+) -> Result<HttpResponse, BackendError> {
+    let mut extra = String::new();
+    for (name, value) in extra_headers {
+        extra.push_str(name);
+        extra.push_str(": ");
+        extra.push_str(value);
+        extra.push_str("\r\n");
+    }
     let request = format!(
         "POST {} HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\n\
-         Content-Length: {}\r\nAccept: application/json\r\nConnection: close\r\n\r\n{}",
+         Content-Length: {}\r\nAccept: application/json\r\nConnection: close\r\n{extra}\r\n{}",
         endpoint.path,
         endpoint.authority(),
         body.len(),
