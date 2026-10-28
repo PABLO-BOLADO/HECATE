@@ -3,98 +3,99 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B%20(%2A--windows--gnu)-000000.svg?logo=rust)](Cargo.toml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B%20%7C%20PyTorch-3776AB.svg?logo=python)](pyproject.toml)
-![Verificación local](docs/badges/local-verify.svg)
+![Local verification](docs/badges/local-verify.svg)
 
-**Enjambre neuronal auto-expandible: varias IAs conviviendo, crecimiento al añadir
-hardware y las IAs locales cediendo su conocimiento sin ceder sus datos.**
+**A self-expanding neural swarm: several AIs running side by side, growth when you add
+hardware, and local AIs handing over what they learn without handing over their data.**
 
-Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, contrato en
+Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**810 tests de Rust y 297 de Python en verde**, sin CI en la nube: la verificación es local
-(`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **2.3.0**, licencia MIT.
+**810 Rust tests and 297 Python tests green**, with no cloud CI: verification is local
+(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **2.3.0**, MIT license.
 
-### Cifras medidas (un equipo, binario de release)
+### Measured figures (one machine, release binary)
 
-| Métrica | Valor | Nota |
+| Metric | Value | Note |
 | --- | --- | --- |
-| Cómputo (matmul 192×192) | **34-37 GFLOPS** | en debug: 0,49 GFLOPS (70× menos) |
-| Ancho de banda de memoria | **12-20 GB/s** | copia de 32 MiB |
-| Disco secuencial | **1210 MB/s** lectura | 24 MiB |
-| Pipeline de 3 nodos, p50 | **0,39 / 0,89 / 2,68 ms** | concurrencia 1 / 8 / 32, 0 errores |
-| Rendimiento del pipeline | **2 228 / 7 852 / 11 183 rps** | concurrencia 1 / 8 / 32 |
-| Huella del plano de control | **CPU 8,1 % · RAM 0,02 %** | p50 sobre el equipo completo |
-| Motor real (`llama.cpp`, Qwen2.5-0,5B) | **1 155,8 ms** p50 por 16 tokens | CPU, 1 etapa, `bench-engine` |
-| p95 bajo carga del host | **1,52×** (control) · **2,47×** (motor, c8) | mediana de 6 y 4 pares intercalados; **sin garantía de factor máximo** |
+| Compute (192×192 matmul) | **34-37 GFLOPS** | in debug: 0.49 GFLOPS (70× less) |
+| Memory bandwidth | **12-20 GB/s** | 32 MiB copy |
+| Sequential disk | **1210 MB/s** read | 24 MiB |
+| 3-node pipeline, p50 | **0.39 / 0.89 / 2.68 ms** | concurrency 1 / 8 / 32, 0 errors |
+| Pipeline throughput | **2 228 / 7 852 / 11 183 rps** | concurrency 1 / 8 / 32 |
+| Control plane footprint | **CPU 8.1 % · RAM 0.02 %** | p50 over the whole machine |
+| Real engine (`llama.cpp`, Qwen2.5-0.5B) | **1 155.8 ms** p50 for 16 tokens | CPU, 1 stage, `bench-engine` |
+| p95 under host load | **1.52×** (control) · **2.47×** (engine, c8) | median of 6 and 4 interleaved pairs; **no maximum-factor guarantee** |
 
-Equipo: Core Ultra 7 255H (16 hilos), 64 GB, RTX PRO 500 Laptop (6,4 GB), Windows 11. Cada
-cifra lleva método y procedencia en [`docs/benchmarks/`](docs/benchmarks/hardware-real.md);
-las que no se pudieron medir están marcadas como bloqueadas, no estimadas.
+Machine: Core Ultra 7 255H (16 threads), 64 GB, RTX PRO 500 Laptop (6.4 GB), Windows 11.
+Every figure carries its method and provenance in
+[`docs/benchmarks/`](docs/benchmarks/hardware-real.md); the ones that could not be measured
+are marked as blocked, not estimated.
 
 ---
 
-## 1. Qué es HECATE
+## 1. What HECATE is
 
-HECATE ya no es un pipeline. Un pipeline es una sola IA ejecutándose en cadena: si un nodo
-cae, se para; si añades hardware, no pasa nada; si un portátil aprende algo, se queda en el
-portátil.
+HECATE is no longer a pipeline. A pipeline is a single AI running in a chain: if one node
+falls it stops; if you add hardware nothing happens; if a laptop learns something it stays
+on the laptop.
 
-HECATE es un **enjambre**: varias copias completas del modelo conviven a la vez, la
-topología crece en caliente y cada nodo puede ceder lo aprendido en forma de adaptador.
-Tres pilares que se refuerzan:
+HECATE is a **swarm**: several complete copies of the model live at the same time, the
+topology grows while it runs, and each node can hand over what it learned as an adapter.
+Three pillars that reinforce each other:
 
-### Pilar A · Enjambre multi-modelo con redundancia
+### Pillar A · Multi-model swarm with redundancy
 
-Con suficientes nodos, el planificador instancia **múltiples pipelines concurrentes** a
-partir de fragmentos replicados. El `redundancy_map` deja de ser solo una red de seguridad:
-es el **mapa de despliegue**. La misma capa vive en varios nodos y alimenta a varios
-pipelines a la vez.
+With enough nodes, the scheduler instantiates **several concurrent pipelines** from
+replicated fragments. `redundancy_map` stops being only a safety net: it becomes the
+**deployment map**. The same layer lives on several nodes and feeds several pipelines at
+once.
 
-Con 100 nodos se despliegan 10 copias completas del modelo: 10 réplicas por capa, 10 veces
-la capacidad de servicio, y la caída de cualquier nodo tiene sustituto.
+With 100 nodes, 10 complete copies of the model are deployed: 10 replicas per layer, 10
+times the serving capacity, and any single node can fall and be replaced.
 
-### Pilar B · Crecimiento por adición de hardware
+### Pillar B · Growth by adding hardware
 
-Un nodo nuevo no reinicia el clúster. El scheduler ejecuta un **protocolo de expansión** y
-decide si ese nodo:
+A new node does not restart the cluster. The scheduler runs an **expansion protocol** and
+decides whether that node:
 
-- pasa a ser **réplica** de un fragmento (más redundancia y throughput),
-- alarga el modelo con **capas nuevas** (*Growing Transformers*: composición modular sobre
-  un sustrato congelado), o
-- entra como **experto** de una *Composition of Experts*, aportando su propia IA.
+- becomes a **replica** of a fragment (more redundancy and throughput),
+- extends the model with **new layers** (*Growing Transformers*: modular composition on a
+  frozen substrate), or
+- joins as an **expert** in a *Composition of Experts*, contributing its own AI.
 
-La puntuación de extensión sigue el marco de **FSENNL**: combina el perfil del dispositivo
-(VRAM, RAM, NPU, latencia) para decidir *dónde* expandir.
+The extension score follows the **FSENNL** framework: it combines the device profile
+(VRAM, RAM, NPU, latency) to decide *where* to expand.
 
-### Pilar C · La telomerasa
+### Pillar C · Telomerase
 
-Cada nodo puede ejecutar una IA local independiente. La **telomerasa** le permite ceder una
-**carga neuronal** al enjambre: un adaptador LoRA entrenado con sus datos locales, que el
-enjambre fusiona por promedio federado y devuelve aplicado.
+Each node can run an independent local AI. **Telomerase** lets it hand over a **neural
+payload** to the swarm: a LoRA adapter trained on its local data, which the swarm merges by
+federated averaging and returns applied.
 
-El nodo conserva su adaptador y sigue siendo autónomo. El enjambre incorpora una copia
-fusionada que lo hace crecer en inteligencia **sin centralizar un solo dato**.
+The node keeps its adapter and stays autonomous. The swarm takes in a merged copy that
+makes it grow in intelligence **without centralising a single datum**.
 
 ```mermaid
 flowchart TB
-    subgraph SWARM["Enjambre · Rust + Tokio"]
+    subgraph SWARM["Swarm · Rust + Tokio"]
         direction LR
         P0["ncm-base#0<br/>gpu → mini → laptop"]
         P1["ncm-base#1<br/>laptop → gpu → mini"]
-        P2["ncm-vision#0<br/>seer (experto)"]
-        R["redundancy_map<br/>capa 0 → [gpu, laptop]<br/>capa 1 → [gpu, laptop]<br/>..."]
+        P2["ncm-vision#0<br/>seer (expert)"]
+        R["redundancy_map<br/>layer 0 → [gpu, laptop]<br/>layer 1 → [gpu, laptop]<br/>..."]
     end
 
-    NEW["🆕 nodo que llega"] -->|"growth_decision"| D{¿qué aporta?}
-    D -->|"más capacidad"| R
-    D -->|"puntuación alta"| EXT["ExtendDepth<br/>+N capas"]
-    D -->|"IA local"| P2
-    R -.->|"habilita"| P0
-    R -.->|"habilita"| P1
+    NEW["🆕 arriving node"] -->|"growth_decision"| D{what does it bring?}
+    D -->|"more capacity"| R
+    D -->|"high score"| EXT["ExtendDepth<br/>+N layers"]
+    D -->|"local AI"| P2
+    R -.->|"enables"| P0
+    R -.->|"enables"| P1
 
-    subgraph EMBRYO["Plano de datos · Python + PyTorch"]
-        A["ncm-a<br/>LoRA local"] -->|"Extract"| M["fusión FedAvg"]
-        B["ncm-b<br/>LoRA local"] -->|"Extract"| M
+    subgraph EMBRYO["Data plane · Python + PyTorch"]
+        A["ncm-a<br/>local LoRA"] -->|"Extract"| M["FedAvg merge"]
+        B["ncm-b<br/>local LoRA"] -->|"Extract"| M
         M -->|"Apply"| A
         M -->|"Apply"| B
     end
@@ -102,346 +103,346 @@ flowchart TB
 
 ---
 
-## 2. La metáfora biológica y su traducción técnica
+## 2. The biological metaphor and its technical translation
 
-La biología no es decoración: cada término tiene una contrapartida exacta en el código.
+Biology is not decoration here: every term has an exact counterpart in the code.
 
-| Biología | HECATE | Qué significa técnicamente |
+| Biology | HECATE | What it means technically |
 | --- | --- | --- |
-| **Telómero** | Adaptador LoRA local | Módulo de parámetros eficientes sobre el sustrato congelado. Pequeño, reemplazable, no toca el núcleo. |
-| **Telomerasa** | Protocolo de fusión federada | La enzima que renueva sin perder información: `merge_payloads` con promedio ponderado por muestras. |
-| **Carga neuronal** | `AdapterPayload` | Los pesos del adaptador serializados, con `samples` como peso de la fusión. |
-| **Crecimiento neuronal** | `ExtendDepth` / `AddExpert` | Capas nuevas al final del pipeline, o un experto nuevo que aporta otro modelo. |
-| **Plasticidad** | `Replicate` | La misma función en otro sitio: más redundancia y throughput sin cambiar el modelo. |
-| **ADN compartido** | `base_model` del payload | Dos adaptadores de modelos distintos no se pueden fusionar: se rechazan. |
-| **Rechazo inmunitario** | `TelomeraseError` | Un adaptador con rango o capas incompatibles se rechaza en lugar de corromper el modelo. |
-| **Organismo** | `SwarmPlan` | El cuerpo completo: qué nodo ejecuta qué tramo de qué copia. |
+| **Telomere** | Local LoRA adapter | A parameter-efficient module on the frozen substrate. Small, replaceable, does not touch the core. |
+| **Telomerase** | Federated merge protocol | The enzyme that renews without losing information: `merge_payloads` with sample-weighted averaging. |
+| **Neural payload** | `AdapterPayload` | The serialised adapter weights, with `samples` as the merge weight. |
+| **Neural growth** | `ExtendDepth` / `AddExpert` | New layers at the end of the pipeline, or a new expert contributing another model. |
+| **Plasticity** | `Replicate` | The same function somewhere else: more redundancy and throughput without changing the model. |
+| **Shared DNA** | `base_model` of the payload | Two adapters from different models cannot be merged: they are rejected. |
+| **Immune rejection** | `TelomeraseError` | An adapter with an incompatible rank or layers is rejected instead of corrupting the model. |
+| **Organism** | `SwarmPlan` | The whole body: which node runs which stretch of which copy. |
 
 ---
 
-## 3. Modos de operación: cuatro, no tres
+## 3. Operating modes: four, not three
 
-| Modo | Cuándo | Qué hace | Estado |
+| Mode | When | What it does | State |
 | --- | --- | --- | --- |
-| **Nodo autónomo** | Un equipo trabaja solo con su IA local. | Ejecuta sus fragmentos y entrena su adaptador; no depende del enjambre. | — |
-| **Enjambre** | 2–100 equipos en la misma LAN. | `N` pipelines concurrentes con réplicas por capa; el router elige la copia más barata por modelo. | `healthy` |
-| **Crecimiento** | Se añade hardware. | `growth_decision` decide replicar, extender profundidad o añadir experto, sin reiniciar. | `healthy` |
-| **Degradado** | Cae un nodo sin réplica completa. | Reencamina a la réplica, empalma por capa o sirve `ncm-tiny`. Nunca detiene el servicio salvo que no quede ningún nodo vivo. | `degraded` |
+| **Autonomous node** | One machine working alone with its local AI. | Runs its fragments and trains its adapter; does not depend on the swarm. | — |
+| **Swarm** | 2–100 machines on the same LAN. | `N` concurrent pipelines with per-layer replicas; the router picks the cheapest copy per model. | `healthy` |
+| **Growth** | Hardware is added. | `growth_decision` decides whether to replicate, extend depth or add an expert, without restarting. | `healthy` |
+| **Degraded** | A node falls with no complete replica. | Reroutes to the replica, splices by layer, or serves `ncm-tiny`. Never stops serving unless no node is left alive. | `degraded` |
 
 ---
 
-## 4. Fundamento técnico
+## 4. Technical grounding
 
-| Referencia | Qué aporta al diseño |
+| Reference | What it contributes to the design |
 | --- | --- |
-| **Mesh LLM** | Distintos nodos sirven modelos distintos simultáneamente y se enrutan por el campo `model` de la petición. Es la base del **Pilar A**: `route_request(model_id, …)` filtra pipelines por modelo en lugar de mezclarlos. |
-| **PipeBoost / SOLLOL** | Múltiples peticiones se distribuyen en paralelo por el clúster. Confirma que la concurrencia entre copias es la palanca correcta, y que el coste por salto debe medirse, no suponerse. |
-| **Growing Transformers** | Composición modular y expansión capa a capa sobre un sustrato congelado. Justifica `ExtendDepth`: añadir capas sin reentrenar lo que ya funciona. |
-| **Composition of Experts (CoE)** | Muchos modelos pequeños juntos igualan o superan a uno monolítico. Justifica `AddExpert` y que el router mantenga pipelines de modelos distintos. |
-| **FSENNL** (Federated Self-Expanding Neural Network Learning) | Puntuación de extensión que combina información de Fisher con perfiles de dispositivo para decidir **cuándo y dónde** expandir. HECATE implementa la mitad observable desde el plano de control: `score = w_vram·vram + w_ram·ram + w_npu·npu − w_lat·latency`. |
-| **FedAvg / FedMerge** | Promedio federado de pesos con emparejamiento de capas. Justifica `merge_payloads`: el peso de cada nodo es su número de muestras locales. |
+| **Mesh LLM** | Different nodes serve different models at the same time and are routed by the request's `model` field. This is the basis of **Pillar A**: `route_request(model_id, …)` filters pipelines by model instead of mixing them. |
+| **PipeBoost / SOLLOL** | Multiple requests are spread across the cluster in parallel. It confirms that concurrency between copies is the right lever, and that per-hop cost must be measured, not assumed. |
+| **Growing Transformers** | Modular composition and layer-by-layer expansion on a frozen substrate. It justifies `ExtendDepth`: adding layers without retraining what already works. |
+| **Composition of Experts (CoE)** | Many small models together match or beat one monolithic model. It justifies `AddExpert` and the router keeping pipelines of different models. |
+| **FSENNL** (Federated Self-Expanding Neural Network Learning) | An extension score combining Fisher information with device profiles to decide **when and where** to expand. HECATE implements the half that is observable from the control plane: `score = w_vram·vram + w_ram·ram + w_npu·npu − w_lat·latency`. |
+| **FedAvg / FedMerge** | Federated averaging of weights with layer matching. It justifies `merge_payloads`: each node's weight is its number of local samples. |
 
-La sección 6 mide lo que el diseño promete; la sección 9 dice lo que **no** promete.
+Section 6 measures what the design promises; section 9 says what it does **not** promise.
 
 ---
 
-## 4.bis Los cinco upgrades de la v4
+## 4.bis The five v4 upgrades
 
-La v4 no cambia el diseño de tres pilares: **estresa las tres piezas donde el cuello de
-botella estaba mal resuelto**. Cada upgrade tiene su documento de investigación con las
-cifras, su procedencia y lo que falta por medir.
+v4 does not change the three-pillar design: **it stresses the three pieces where the
+bottleneck was badly solved**. Each upgrade has its research document with the figures, its
+provenance, and what remains unmeasured.
 
-| # | Upgrade | Módulo | Documento |
+| # | Upgrade | Module | Document |
 | --- | --- | --- | --- |
-| 1 | Transporte con abstracción y sonda RDMA | `mesh-worker-net::transport` | [`docs/deep-research/latency.md`](docs/deep-research/latency.md) |
-| 2 | Partición de grano fino (cabezas + sub-bloques FFN) | `mesh-scheduler::partition` | [`docs/deep-research/decomposition.md`](docs/deep-research/decomposition.md) |
-| 3 | Sharding MoE con cero tráfico entre nodos | `mesh-scheduler::moe` | [`docs/deep-research/decomposition.md`](docs/deep-research/decomposition.md) |
-| 4 | Crecimiento modular (composición, profundidad, fusión) | `hecate.telomerase.growth` | [`docs/deep-research/growth.md`](docs/deep-research/growth.md) |
-| 5 | JEV como plano de decisión (System One) | `mesh-orchestrator::jev` | [`docs/deep-research/jev.md`](docs/deep-research/jev.md) |
+| 1 | Transport abstraction and RDMA probe | `mesh-worker-net::transport` | [`docs/deep-research/latency.md`](docs/deep-research/latency.md) |
+| 2 | Fine-grained partition (heads + FFN sub-blocks) | `mesh-scheduler::partition` | [`docs/deep-research/decomposition.md`](docs/deep-research/decomposition.md) |
+| 3 | MoE sharding with zero traffic between nodes | `mesh-scheduler::moe` | [`docs/deep-research/decomposition.md`](docs/deep-research/decomposition.md) |
+| 4 | Modular growth (composition, depth, merge) | `hecate.telomerase.growth` | [`docs/deep-research/growth.md`](docs/deep-research/growth.md) |
+| 5 | JEV as the decision plane (System One) | `mesh-orchestrator::jev` | [`docs/deep-research/jev.md`](docs/deep-research/jev.md) |
 
-### Lo que la v4 añade, en una tabla
+### What v4 adds, in one table
 
-| Antes (v3) | Ahora (v4) |
+| Before (v3) | Now (v4) |
 | --- | --- |
-| gRPC sin alternativa | `TransportEngine` con TCP real, sonda RDMA honesta y degradación visible |
-| Corte por capas | `plan_fine_grained` evalúa capa, atención y atención+FFN |
-| Sólo pipeline denso | `plan_moe_experts`: tronco replicado, expertos repartidos, 0 bytes por token |
-| Telomerasa = LoRA + FedAvg | + `compose_experts`, `grow_depth`, `merge_with_nash` |
-| Router numérico | + `JevClient` con *timeout* y *fallback* determinista |
+| gRPC with no alternative | `TransportEngine` with real TCP, an honest RDMA probe and visible degradation |
+| Cut by layers | `plan_fine_grained` evaluates layer, attention, and attention+FFN |
+| Dense pipeline only | `plan_moe_experts`: replicated trunk, spread experts, 0 bytes per token |
+| Telomerase = LoRA + FedAvg | + `compose_experts`, `grow_depth`, `merge_with_nash` |
+| Numeric router | + `JevClient` with timeout and deterministic fallback |
 
-### Dos comandos nuevos
+### Two new commands
 
 ```bash
-# Partición de grano fino con su test de estabilidad de Lyapunov
+# Fine-grained partition with its Lyapunov stability test
 ./target/release/hecate-node fine --topology examples/swarm.json
 
-# Reparto de expertos MoE (verifica 0 bytes de tráfico y equilibrio por nodo)
+# MoE expert split (verifies 0 bytes of traffic and per-node balance)
 ./target/release/hecate-node moe --topology examples/swarm.json --profile olmoe
 ```
 
-### Y una advertencia que va en serio
+### And a warning that is meant seriously
 
-**RoCEv2 no está implementado.** El trait, la sonda y la selección sí; el camino de datos
-no. La razón está en `docs/deep-research/latency.md` §4: `libibverbs` no existe en Windows y
-esta máquina no tiene ninguna NIC con RoCE, así que un motor RDMA sería código que no
-compila ni se puede probar. Preferí dejarlo fuera y documentar la ruta exacta antes que
-entregar un stub que parezca funcionar.
+**RoCEv2 is not implemented.** The trait, the probe and the selection are; the data path is
+not. The reason is in `docs/deep-research/latency.md` §4: `libibverbs` does not exist on
+Windows and this machine has no NIC with RoCE, so an RDMA engine would be code that neither
+compiles nor can be tested. I preferred to leave it out and document the exact route rather
+than ship a stub that looks like it works.
 
-Lo mismo con **JEV**: el cliente está probado contra un servidor local, pero el contrato
-(`POST /v1/systemone`) viene del informe del proyecto y **no se ha contrastado con el
-servicio real**. Está aislado en `build_request` y `parse_decision` para que un cambio de
-esquema no toque nada más.
+The same applies to **JEV**: the client is tested against a local server, but the contract
+(`POST /v1/systemone`) comes from the project report and **has not been checked against the
+real service**. It is isolated in `build_request` and `parse_decision` so that a schema
+change touches nothing else.
 
 ---
 
-## 4.ter Asignación plástica: cada nodo recibe su modelo
+## 4.ter Plastic allocation: each node gets its model
 
-La v4 repartía un modelo dado. Eso falla cuando el parque va de un portátil de 2012 a una
-workstation con dos GPU: el grande queda infrautilizado y el pequeño se atraganta. La v5
-cambia la pregunta de "¿dónde reparto este modelo?" a **"¿qué variante corresponde a este
-nodo, medido ahora?"**.
+v4 distributed a given model. That fails when the fleet runs from a 2012 laptop to a
+workstation with two GPUs: the big one is underused and the small one chokes. v5 changes the
+question from "where do I distribute this model?" to **"which variant belongs to this node,
+measured right now?"**.
 
 ```text
-  benchmark real  →  NodeCapabilityProfile  →  selector  →  ModelVariant  →  módulo cargado
+  real benchmark  →  NodeCapabilityProfile  →  selector  →  ModelVariant  →  loaded module
         │                     │                    │              │
-   matmul, memoria,      tier + procedencia   filtros duros    cuantización
-   disco, red            de cada campo        + banda de       empaquetada
-   (medido)              (measured/detected)  calidad          (int4/ternary)
+   matmul, memory,      tier + provenance      hard filters    packaged
+   disk, network        of every field         + quality       quantisation
+   (measured)           (measured/detected)    band            (int4/ternary)
 ```
 
-| Pieza | Módulo | Documento |
+| Piece | Module | Document |
 | --- | --- | --- |
-| Perfilado por benchmark y clasificación por tiers | `mesh-profiler` | [`profiling.md`](docs/data-architecture/profiling.md) |
-| Catálogo de variantes y selector device-aware | `mesh-scheduler::{model_zoo, selector}` | [`model-zoo.md`](docs/data-architecture/model-zoo.md) |
-| Cesión de recursos al host (degradar / pausar) | `mesh-orchestrator::host_guard` | [`host-coexistence.md`](docs/data-architecture/host-coexistence.md) |
-| Abstracción de hardware y sus huecos | — | [`modularity.md`](docs/data-architecture/modularity.md) |
-| Catálogo versionado (contrato Rust ↔ Python) | `examples/model-zoo.json` | — |
+| Benchmark profiling and tier classification | `mesh-profiler` | [`profiling.md`](docs/data-architecture/profiling.md) |
+| Variant catalogue and device-aware selector | `mesh-scheduler::{model_zoo, selector}` | [`model-zoo.md`](docs/data-architecture/model-zoo.md) |
+| Yielding resources to the host (degrade / pause) | `mesh-orchestrator::host_guard` | [`host-coexistence.md`](docs/data-architecture/host-coexistence.md) |
+| Hardware abstraction and its gaps | — | [`modularity.md`](docs/data-architecture/modularity.md) |
+| Versioned catalogue (Rust ↔ Python contract) | `examples/model-zoo.json` | — |
 
-### El mismo catálogo, tres respuestas
+### The same catalogue, three answers
 
-Con el catálogo de referencia y el objetivo equilibrado:
+With the reference catalogue and the balanced objective:
 
-| Nodo | VRAM | Variante | Huella de pesos |
+| Node | VRAM | Variant | Weight footprint |
 | --- | --- | --- | --- |
 | Geekom (2× 3080) | 24 GB | `ncm-chat-int8` | 3.50 GB |
 | ThinkPad T14 | 6 GB | `ncm-chat-int4` | 1.75 GB |
-| Portátil antiguo | 0 GB | `ncm-chat-ternary` | 0.30 GB |
+| Old laptop | 0 GB | `ncm-chat-ternary` | 0.30 GB |
 
-Y cuando el host se ocupa, el nodo cede en lugar de competir:
+And when the host gets busy, the node yields instead of competing:
 
 ```bash
-./target/release/hecate-node profile          # benchmarks reales + tier
-./target/release/hecate-node zoo --task chat  # qué variante le toca a este nodo
-./target/release/hecate-node guard --ramp     # int8 → int4 → ternary → pause → recupera
+./target/release/hecate-node profile          # real benchmarks + tier
+./target/release/hecate-node zoo --task chat  # which variant this node gets
+./target/release/hecate-node guard --ramp     # int8 → int4 → ternary → pause → recover
 ```
 
-### Tres cosas que no se asumen
+### Three things that are not assumed
 
-1. **Ningún número del perfil es un valor típico.** Cada campo lleva su origen
-   (`measured`/`detected`/`declared`/`absent`), y un TOPS de NPU declarado no se confunde con
-   un GFLOPS medido.
-2. **Ningún dato del catálogo es una promesa.** `resident_gb` se calcula de los parámetros y
-   la cuantización, y una variante cuyos mínimos no cubran su huella se rechaza al cargar el
-   catálogo.
-3. **Ninguna degradación sube de huella.** Bajar de nivel se filtra por memoria y se hace un
-   paso cada vez; un test de rampa lo verifica, porque la primera versión *subía* de `int4` a
-   `int8` y lo detectó el test, no una revisión.
+1. **No number in the profile is a typical value.** Every field carries its origin
+   (`measured`/`detected`/`declared`/`absent`), and a declared NPU TOPS is not confused with
+   a measured GFLOPS.
+2. **No catalogue figure is a promise.** `resident_gb` is computed from the parameters and
+   the quantisation, and a variant whose minimums do not cover its footprint is rejected
+   when the catalogue loads.
+3. **No degradation increases the footprint.** Stepping down is filtered by memory and done
+   one step at a time; a ramp test verifies it, because the first version *raised* from
+   `int4` to `int8` and the test caught it, not a review.
 
 ---
 
-## 5. Arquitectura: dos planos y un contrato
+## 5. Architecture: two planes and one contract
 
 ```mermaid
 flowchart TB
-    subgraph CTRL["Plano de control · Rust + Tokio"]
+    subgraph CTRL["Control plane · Rust + Tokio"]
         direction LR
         DISC["mesh-discovery<br/>mDNS + NodeProfile"]
         SCHED["mesh-scheduler<br/>plan_swarm + growth"]
         ROUTER["mesh-router<br/>route_request + failover"]
         ORCH["mesh-orchestrator<br/>Swarm + telomerase_round"]
-        WORKER["mesh-worker-net<br/>bucle de red + clientes gRPC"]
+        WORKER["mesh-worker-net<br/>network loop + gRPC clients"]
         NODE["hecate-node<br/>serve · orchestrate · swarm · swarm-sim · swarm-live · bench"]
         DISC --> SCHED --> ROUTER --> ORCH --> WORKER
         NODE -.-> ORCH
     end
 
-    subgraph CONTRACT["Contrato · proto/hecate.proto"]
+    subgraph CONTRACT["Contract · proto/hecate.proto"]
         PB["service DataPlane<br/>Describe · Health · Forward · Profile<br/><br/>service Telomerase<br/>Extract · Merge · Apply · Stats"]
     end
 
-    subgraph DATA["Plano de datos · Python + PyTorch"]
+    subgraph DATA["Data plane · Python + PyTorch"]
         direction LR
-        TOK["ncm_tokenizer<br/>VQ-VAE residual"]
+        TOK["ncm_tokenizer<br/>residual VQ-VAE"]
         FRAG["ncm_transformer<br/>RMSNorm + SDPA + SwiGLU"]
         TEL["telomerase<br/>LoRA + FedAvg"]
-        SRV["dataplane<br/>servidor gRPC"]
+        SRV["dataplane<br/>gRPC server"]
         TOK --> SRV
         FRAG --> SRV
         TEL --> SRV
     end
 
-    WORKER ==>|"Forward (ruta crítica)"| PB
-    ORCH ==>|"Extract / Merge / Apply (ruta fría)"| PB
+    WORKER ==>|"Forward (critical path)"| PB
+    ORCH ==>|"Extract / Merge / Apply (cold path)"| PB
     PB ==> SRV
 ```
 
-### Reparto de responsabilidades
+### Division of responsibility
 
-| Capa | Lenguaje | Qué hace | Qué **no** hace |
+| Layer | Language | What it does | What it does **not** do |
 | --- | --- | --- | --- |
-| `crates/core/mesh-profiler` | Rust | Perfila el nodo (GFLOPS, ancho de banda, disco, red) con procedencia por campo. | No mide otros nodos. |
-| `crates/core/mesh-scheduler` | Rust | `NodeProfile`, `plan_swarm` (N pipelines), `growth_decision`, model zoo y selector de variante. | No mueve bytes. |
-| `crates/core/mesh-router` | Rust | `route_request` por modelo, `failover_in_swarm` por redundancia. | No ejecuta capas. |
-| `crates/core/mesh-orchestrator` | Rust | `Swarm` (plan + telemetría + crecimiento), `telomerase_round` y `host_guard`. | No hace matemáticas de tensor. |
-| `crates/core/mesh-worker-net` | Rust | Framing, pool de pares, clientes de `DataPlane` y `Telomerase`. | Nunca ejecuta un fragmento. |
-| `python/hecate/ncm_*` | Python | Transformer y tokenizador en PyTorch. | No sabe nada del clúster. |
-| `python/hecate/telomerase` | Python | LoRA, fusión federada, servicio gRPC. | No decide qué nodos participan. |
+| `crates/core/mesh-profiler` | Rust | Profiles the node (GFLOPS, bandwidth, disk, network) with per-field provenance. | Does not measure other nodes. |
+| `crates/core/mesh-scheduler` | Rust | `NodeProfile`, `plan_swarm` (N pipelines), `growth_decision`, model zoo and variant selector. | Does not move bytes. |
+| `crates/core/mesh-router` | Rust | `route_request` by model, `failover_in_swarm` by redundancy. | Does not run layers. |
+| `crates/core/mesh-orchestrator` | Rust | `Swarm` (plan + telemetry + growth), `telomerase_round` and `host_guard`. | Does no tensor maths. |
+| `crates/core/mesh-worker-net` | Rust | Framing, peer pool, `DataPlane` and `Telomerase` clients. | Never runs a fragment. |
+| `python/hecate/ncm_*` | Python | Transformer and tokenizer in PyTorch. | Knows nothing about the cluster. |
+| `python/hecate/telomerase` | Python | LoRA, federated merge, gRPC service. | Does not decide which nodes take part. |
 
-**Regla de oro:** si algo necesita saber *quién* ejecuta *qué*, vive en Rust. Si algo
-necesita saber *cuánto mide un tensor*, vive en Python.
+**Rule of gold:** if something needs to know *who* runs *what*, it lives in Rust. If
+something needs to know *how big a tensor is*, it lives in Python.
 
-### Estructura del repositorio
+### Repository layout
 
 ```text
 HECATE/
-├── Cargo.toml                    # workspace: members, versión única, lints
-├── justfile                      # superficie de tareas (just check / audit / build)
-├── pyproject.toml                # paquete Python; la versión viene de Cargo.toml
-├── llms.txt                      # descripción canónica para LLMs
-├── .well-known/ai.txt            # manifiesto legible por máquina
-├── CITATION.cff                  # metadatos de citación
+├── Cargo.toml                    # workspace: members, single version, lints
+├── justfile                      # task surface (just check / audit / build)
+├── pyproject.toml                # Python package; the version comes from Cargo.toml
+├── llms.txt                      # canonical description for LLMs
+├── .well-known/ai.txt            # machine-readable manifest
+├── CITATION.cff                  # citation metadata
 ├── CHANGELOG.md                  # Keep a Changelog
-├── CONTRIBUTING.md               # ramas, commits y flujo de PR
-├── proto/hecate.proto            # contrato único (DataPlane + Telomerase)
+├── CONTRIBUTING.md               # branches, commits and PR flow
+├── proto/hecate.proto            # single contract (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 23 pasos: Rust + Python + SCM + docs + laboratorio
-│   ├── check_versions.py         # versión única (Cargo.toml como fuente)
-│   ├── check-scaffolding.sh      # ficheros de política y recetas del justfile
-│   ├── check-llms-txt.sh         # valida llms.txt y ai.txt
-│   ├── check_hosting_links.py    # auditoría de enlaces sin autenticar
-│   ├── check_docker_lab.py       # coherencia del laboratorio sin Docker
-│   ├── emit_quant_fixture.py     # congela el cuantizador de Python
-│   ├── emit_acceleration_fixture.py # congela la política del ADR 0001
-│   ├── gen-proto.sh              # regenera stubs de Python
-│   └── install-hooks.sh          # hook pre-push
-├── docker/                       # laboratorio de comportamiento (red y failover)
-│   ├── docker-compose.yml        # cinco servicios, subred fija, healthchecks
-│   ├── Dockerfile.node           # plano de control + plano de datos
+│   ├── verify.sh                 # 23 steps: Rust + Python + SCM + docs + lab
+│   ├── check_versions.py         # single version (Cargo.toml as the source)
+│   ├── check-scaffolding.sh      # policy files and justfile recipes
+│   ├── check-llms-txt.sh         # validates llms.txt and ai.txt
+│   ├── check_hosting_links.py    # unauthenticated link audit
+│   ├── check_docker_lab.py       # lab consistency without Docker
+│   ├── emit_quant_fixture.py     # freezes the Python quantizer
+│   ├── emit_acceleration_fixture.py # freezes the ADR 0001 policy
+│   ├── gen-proto.sh              # regenerates Python stubs
+│   └── install-hooks.sh          # pre-push hook
+├── docker/                       # behaviour lab (network and failover)
+│   ├── docker-compose.yml        # five services, fixed subnet, healthchecks
+│   ├── Dockerfile.node           # control plane + data plane
 │   ├── Dockerfile.slm            # llama.cpp + Qwen2.5-0.5B-Instruct
-│   ├── apply-netem.sh            # retardo, partición y limpieza con tc
-│   └── test-failover.sh          # siete pasos, sale con 0 si pasan todos
-├── docs/adr/                     # decisiones de política (0001, 0002)
+│   ├── apply-netem.sh            # delay, partition and cleanup with tc
+│   └── test-failover.sh          # seven steps, exits 0 if all pass
+├── docs/adr/                     # policy decisions (0001, 0002)
 ├── crates/
-│   ├── core/                     # API congelada para v1.0
+│   ├── core/                     # frozen API for v1.0
 │   │   ├── hecate-node/          # CLI (serve, plan, zoo, guard, bench…)
-│   │   ├── mesh-proto/           # stubs generados del .proto
-│   │   ├── mesh-discovery/       # mDNS, anuncia perfil y telomerasa
-│   │   ├── mesh-profiler/        # perfilado real del nodo
-│   │   ├── mesh-router/          # enrutamiento multi-modelo y failover
+│   │   ├── mesh-proto/           # generated stubs from the .proto
+│   │   ├── mesh-discovery/       # mDNS, announces profile and telomerase
+│   │   ├── mesh-profiler/        # real node profiling
+│   │   ├── mesh-router/          # multi-model routing and failover
 │   │   ├── mesh-scheduler/       # plan_swarm, model zoo, selector
-│   │   ├── mesh-worker-net/      # bucle de red
+│   │   ├── mesh-worker-net/      # network loop
 │   │   └── mesh-orchestrator/    # Swarm + telomerase_round + host_guard
-│   └── experimental/             # API inestable (hoy vacío, ver su README)
+│   └── experimental/             # unstable API (empty today, see its README)
 ├── python/hecate/
-│   ├── ncm_tokenizer/            # VQ-VAE residual
-│   ├── ncm_transformer/          # fragmento NCM
-│   ├── telomerase/               # adaptador LoRA + fusión federada
-│   ├── dataplane/                # servicio gRPC
-│   └── mesh/v1/                  # stubs generados
+│   ├── ncm_tokenizer/            # residual VQ-VAE
+│   ├── ncm_transformer/          # NCM fragment
+│   ├── telomerase/               # LoRA adapter + federated merge
+│   ├── dataplane/                # gRPC service
+│   └── mesh/v1/                  # generated stubs
 ├── docs/
-│   ├── architecture.md           # tres pilares
-│   ├── scm.md                    # segmentación core/experimental y versionado
-│   ├── hosting.md                # la organización PABLO-BOLADO como fuente canónica
-│   ├── audit/                    # concurrencia, cuantización, seguridad de red
-│   ├── benchmarks/               # hardware real y garantía con el host
-│   └── performance/              # caminos calientes y cerrojos
-├── tests/rust/                   # integración del plano de control
-└── tests/python/                 # plano de datos y telomerasa
+│   ├── architecture.md           # three pillars
+│   ├── scm.md                    # core/experimental split and versioning
+│   ├── hosting.md                # the PABLO-BOLADO organisation as canonical source
+│   ├── audit/                    # concurrency, quantisation, network security
+│   ├── benchmarks/               # real hardware and host guarantee
+│   └── performance/              # hot paths and locks
+├── tests/rust/                   # control plane integration
+└── tests/python/                 # data plane and telomerase
 ```
 
-Documentación: [`docs/architecture.md`](docs/architecture.md) ·
+Documentation: [`docs/architecture.md`](docs/architecture.md) ·
 [`docs/growth-protocol.md`](docs/growth-protocol.md) ·
 [`docs/telomerase.md`](docs/telomerase.md) ·
 [`docs/swarm-routing.md`](docs/swarm-routing.md) ·
-[`docs/verify.md`](docs/verify.md)
+[`docs/verify.md`](docs/verify.md) · [`docs/targets.md`](docs/targets.md)
 
 ---
 
-## 6. Qué mide el diseño
+## 6. What the design measures
 
-Medido con `hecate-node swarm-sim` y `bench` en un portátil Intel Core Ultra 7 255H,
-plano de datos en el mismo equipo.
+Measured with `hecate-node swarm-sim` and `bench` on an Intel Core Ultra 7 255H laptop,
+data plane on the same machine.
 
-### Enjambre: réplicas por capa según pipelines objetivo (3 nodos, 12 capas)
+### Swarm: replicas per layer against the requested pipelines (3 nodes, 12 layers)
 
-| Pipelines pedidos | Pipelines construidos | Réplicas mínimas | Estado |
+| Pipelines requested | Pipelines built | Minimum replicas | State |
 | --- | --- | --- | --- |
 | 1 | 1 | 1 | `healthy` |
 | 2 | 2 | 2 | `healthy` |
 | 3 | 3 | 3 | `healthy` |
-| 8 | 3 | 3 | `saturated` (faltan nodos) |
+| 8 | 3 | 3 | `saturated` (not enough nodes) |
 
-### Crecimiento: decisión con 3 nodos y 2 pipelines
+### Growth: decision with 3 nodes and 2 pipelines
 
-| Nodo que llega | Puntuación FSENNL | Decisión | Motivo |
+| Arriving node | FSENNL score | Decision | Reason |
 | --- | --- | --- | --- |
-| `old-tablet` (0 GB VRAM, 60 ms) | −2.0 | `Replicate` | No sostiene un tramo nuevo, pero sí una réplica. |
-| `beast` (20 GB VRAM, 14 TOPS) | 20.9 | `ExtendDepth` | Capacidad para alargar el modelo. |
-| `seer` (16 GB, telomerasa + IA local) | 49.9 | `AddExpert` | Aporta conocimiento distinto, no más cómputo. |
+| `old-tablet` (0 GB VRAM, 60 ms) | −2.0 | `Replicate` | Cannot hold a new stretch, but can hold a replica. |
+| `beast` (20 GB VRAM, 14 TOPS) | 20.9 | `ExtendDepth` | Capacity to lengthen the model. |
+| `seer` (16 GB, telomerase + local AI) | 49.9 | `AddExpert` | Brings different knowledge, not more compute. |
 
-### Ciclo de vida completo (simulado y contra nodos reales)
+### Full lifecycle (simulated and against real nodes)
 
 ```text
 start     → 2 pipelines, healthy
-kill gpu  → 1 pipeline,  degraded   (la petición sigue servida por la réplica)
-add seer  → 2 pipelines, degraded   (experto añadido sin reiniciar)
-add tablet→ 3 pipelines, degraded   (réplica añadida)
+kill gpu  → 1 pipeline,  degraded   (the request is still served by the replica)
+add seer  → 2 pipelines, degraded   (expert added without restarting)
+add tablet→ 3 pipelines, degraded   (replica added)
 plan_valid = true
 ```
 
-### Latencia y concurrencia (heredado del plano híbrido)
+### Latency and concurrency (inherited from the hybrid plane)
 
-| Plano | p50 @ 1 | p99 @ 1 | Throughput @ 32 |
+| Plane | p50 @ 1 | p99 @ 1 | Throughput @ 32 |
 | --- | --- | --- | --- |
-| Control aislado (`--mock`, 3 saltos) | 1.17 ms | 1.96 ms | 5 195 rps |
-| Híbrido con PyTorch real | 13.11 ms | 18.39 ms | 87.8 rps |
+| Control alone (`--mock`, 3 hops) | 1.17 ms | 1.96 ms | 5 195 rps |
+| Hybrid with real PyTorch | 13.11 ms | 18.39 ms | 87.8 rps |
 
-Más del 90 % del tiempo de una petición es cómputo de tensor: el control no es el cuello de
-botella, que es exactamente el objetivo de tenerlo en Rust. Metodología completa en
+Over 90 % of a request's time is tensor compute: the control plane is not the bottleneck,
+which is exactly the point of having it in Rust. Full methodology in
 [`docs/benchmarks/methodology.md`](docs/benchmarks/methodology.md).
 
 ---
 
-## 7. Guía de inicio rápido
+## 7. Quick start guide
 
-### 7.1 Requisitos
+### 7.1 Requirements
 
 ```bash
-# Toolchain Rust (plano de control)
+# Rust toolchain (control plane)
 winget install Rustlang.Rustup
 rustup default stable-x86_64-pc-windows-gnu
-winget install BrechtSanders.WinLibs.POSIX.MSVCRT   # linker GNU, sin Visual Studio
+winget install BrechtSanders.WinLibs.POSIX.MSVCRT   # GNU linker, no Visual Studio
 ```
 
 ```bash
-# Entorno Python (plano de datos)
+# Python environment (data plane)
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 ```
 
-Rust mínimo **1.88** (edición 2024, lo exige `tonic-prost` 0.14). Dependencias del plano de
-datos: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
+Minimum Rust **1.88** (edition 2024, required by `tonic-prost` 0.14). Data plane
+dependencies: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
-### 7.2 Compilar y verificar
+### 7.2 Build and verify
 
 ```bash
 cargo build --release
-./scripts/verify.sh                # 23 pasos, Rust + Python + docs
-./scripts/install-hooks.sh         # hook pre-push
+./scripts/verify.sh                # 23 steps, Rust + Python + docs
+./scripts/install-hooks.sh         # pre-push hook
 ```
 
-### 7.3 Un nodo con IA local (telomerasa)
+### 7.3 A node with a local AI (telomerase)
 
 ```bash
 python -m hecate.dataplane \
@@ -452,40 +453,41 @@ python -m hecate.dataplane \
   --local-model ncm-base
 ```
 
-El nodo anuncia su perfil (RPC `Profile`) y expone `Extract`/`Merge`/`Apply` en el mismo
-puerto que la inferencia.
+The node announces its profile (RPC `Profile`) and exposes `Extract`/`Merge`/`Apply` on the
+same port as inference.
 
-### 7.4 Planificar el enjambre sin levantar nada
+### 7.4 Plan the swarm without starting anything
 
 ```bash
 ./target/release/hecate-node swarm --topology examples/swarm.json
 ```
 
-Devuelve los pipelines, el mapa de redundancia y la decisión de crecimiento para cada nodo
-de `newcomers`.
+Returns the pipelines, the redundancy map and the growth decision for every node in
+`newcomers`.
 
-### 7.5 Simular el ciclo de vida (sin red)
+### 7.5 Simulate the lifecycle (no network)
 
 ```bash
 ./target/release/hecate-node swarm-sim \
   --topology examples/swarm.json --kill gpu --pipelines 2
 ```
 
-Cada paso (`start`, `failover`, `growth`), el estado resultante y si el plan final valida.
+Every step (`start`, `failover`, `growth`), the resulting state, and whether the final plan
+validates.
 
-### 7.6 Ciclo de vida contra nodos reales
+### 7.6 Lifecycle against real nodes
 
 ```bash
-# Terminal 1 y 2: dos planos de datos con telomerasa (puertos 50251 y 50252)
+# Terminals 1 and 2: two data planes with telomerase (ports 50251 and 50252)
 # Terminal 3:
 ./target/release/hecate-node swarm-live \
   --topology examples/swarm-live.json --merge
 ```
 
-Descubre perfiles por gRPC, planifica, integra el nodo nuevo y ejecuta una ronda de
-telomerasa: recolecta de cada nodo, fusiona y reparte.
+Discovers profiles over gRPC, plans, integrates the new node and runs one telomerase round:
+collects from each node, merges and hands back.
 
-### 7.7 Enjambre con inferencia real
+### 7.7 Swarm with real inference
 
 ```bash
 ./target/release/hecate-node orchestrate --topology examples/topology.json --serve
@@ -493,7 +495,7 @@ telomerasa: recolecta de cada nodo, fusiona y reparte.
   --nodes 3 --layers 12 --requests 400 --concurrency 1,4,8,32 --json
 ```
 
-### 7.8 La telomerasa desde Python
+### 7.8 Telomerase from Python
 
 ```python
 from hecate.ncm_transformer.layer_fragment import FragmentConfig, NcmLayerFragment
@@ -503,139 +505,138 @@ adapter = TelomeraseAdapter(
     NcmLayerFragment(FragmentConfig(layer_start=0, layer_end=1)),
     LoraConfig(rank=4, alpha=8.0),
 )
-history = adapter.fit_local(pares_locales, epochs=30)  # datos que no salen del nodo
-payload = adapter.extract_local_payload(node_id="nodo-a", samples=len(pares_locales))
-colectivo = merge_payloads([payload, otro_payload])  # FedAvg por muestras
-adapter.apply_to_swarm(colectivo)  # adopta el conocimiento
+history = adapter.fit_local(local_pairs, epochs=30)  # data that never leaves the node
+payload = adapter.extract_local_payload(node_id="node-a", samples=len(local_pairs))
+collective = merge_payloads([payload, other_payload])  # FedAvg by samples
+adapter.apply_to_swarm(collective)  # adopts the knowledge
 ```
 
 ---
 
-## 8. Verificación local (sin CI en la nube)
+## 8. Local verification (no cloud CI)
 
-Este repositorio **no contiene `.github/workflows/`** y no se apoya en GitHub Actions,
-CircleCI, GitLab CI ni Travis. Tres razones:
+This repository **contains no `.github/workflows/`** and does not rely on GitHub Actions,
+CircleCI, GitLab CI or Travis. Three reasons:
 
-- **Soberanía**: el criterio de calidad vive en el repositorio y se ejecuta en tu máquina.
-- **Coste cero**: sin minutos de CI, sin cuotas, sin runners que cambian de versión.
-- **Independencia del forge**: si mañana el proyecto se migra, la verificación sigue igual.
+- **Sovereignty**: the quality bar lives in the repository and runs on your machine.
+- **Zero cost**: no CI minutes, no quotas, no runners that change version.
+- **Forge independence**: if the project migrates tomorrow, verification stays the same.
 
-Y una razón específica de este proyecto: **una arquitectura híbrida que solo verifica Python
-dejaría el código más crítico sin red**. El bucle de red, el planificador del enjambre y el
-protocolo de crecimiento están en Rust; los tensores están en Python. Verificar solo la
-mitad sería un espejismo.
+And one reason specific to this project: **a hybrid architecture that only verified Python
+would leave the most critical code with no net**. The network loop, the swarm scheduler and
+the growth protocol are in Rust; the tensors are in Python. Verifying only half would be a
+mirage.
 
 ```bash
-just check     # lint + test de los dos planos + coherencia del laboratorio Docker
-just audit     # además: versión, andamiaje, llms.txt y verify.sh
+just check     # lint + test of both planes + Docker lab consistency
+just audit     # plus: version, scaffolding, llms.txt and verify.sh
 ./scripts/verify.sh
 ```
 
-| Paso | Comando | Qué garantiza |
+| Step | Command | What it guarantees |
 | --- | --- | --- |
-| 1 | `ruff check` | Sin imports muertos ni patrones sospechosos en Python. |
-| 2 | `ruff format --check` | Formato estable. |
-| 3 | `mypy` (estricto) | Contratos de tipos reales en `python/hecate`. |
-| 4 | `pytest --cov` | **297 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
-| 5 | `gen-proto.sh --check` | Los stubs de Python no derivan del `.proto`. |
-| 6 | `emit_quant_fixture.py --check` | El fixture de paridad sigue describiendo lo que hace el cuantizador. |
-| 7 | `emit_acceleration_fixture.py --check` | El ratio de aceleración del ADR 0001 coincide en los dos planos. |
-| 8 | `cargo fmt --all --check` | Formato de Rust. |
+| 1 | `ruff check` | No dead imports or suspicious patterns in Python. |
+| 2 | `ruff format --check` | Stable formatting. |
+| 3 | `mypy` (strict) | Real type contracts in `python/hecate`. |
+| 4 | `pytest --cov` | **297 tests** of the data plane and telomerase, coverage ≥ 70 %. |
+| 5 | `gen-proto.sh --check` | The Python stubs do not drift from the `.proto`. |
+| 6 | `emit_quant_fixture.py --check` | The parity fixture still describes what the quantizer does. |
+| 7 | `emit_acceleration_fixture.py --check` | The ADR 0001 acceleration ratio matches on both planes. |
+| 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
-| 10 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **810 tests** de unidad, integración y *doctests*. |
-| 12 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
-| 13 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
-| 14 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |
-| 15 | `check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. |
-| 16 | `check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos. |
-| 17 | `check_docker_lab.py` | El laboratorio Docker es coherente (sintaxis, compose, puertos, `.dockerignore`). |
-| 18 | `check_metrics.py` | Las cifras de `README`, `llms.txt`, `ai.txt` y el sitio coinciden con `examples/metrics.json`. |
-| 19 | `check-css-classes.py` | Toda clase usada en el HTML del sitio tiene al menos una regla CSS. |
-| 20 | `check_hosting_links.py --offline` | Los enlaces internos resuelven (sin red). |
-| 21 | comprobación de docs | `README.md` y `docs/*.md` existen y no son esqueletos. |
+| 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
+| 11 | `cargo test --workspace` | **810 tests**: unit, integration and doctests. |
+| 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
+| 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
+| 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |
+| 15 | `check-scaffolding.sh` | Policy files, visibility and `justfile` recipes. |
+| 16 | `check-llms-txt.sh` | `llms.txt` and `.well-known/ai.txt` are valid. |
+| 17 | `check_docker_lab.py` | The Docker lab is consistent (syntax, compose, ports, `.dockerignore`). |
+| 18 | `check_metrics.py` | The figures in `README`, `llms.txt`, `ai.txt` and the site match `examples/metrics.json`. |
+| 19 | `check-css-classes.py` | Every class used in the site HTML has at least one CSS rule. |
+| 20 | `check_hosting_links.py --offline` | Internal links resolve (without network). |
+| 21 | docs check | `README.md` and `docs/*.md` exist and are not skeletons. |
 
-El paso 17 comprueba el laboratorio **sin ejecutarlo**: esta máquina no tiene Docker, así que
-lo verificado es su coherencia estática, no que los contenedores arranquen. Lo pendiente está
-declarado en [`docs/benchmarks/docker-lab.md`](docs/benchmarks/docker-lab.md).
+Step 17 checks the lab **without running it**: this machine has no Docker, so what is
+verified is its static consistency, not that the containers start. What remains is declared
+in [`docs/benchmarks/docker-lab.md`](docs/benchmarks/docker-lab.md).
 
-Variables: `COVERAGE_MIN`, `SKIP_RUST=1`, `PYTHON=...`, `CARGO=...`. El hook `pre-push`
-invoca `verify.sh` y aborta el `git push` si algo falla. Guía completa en
+Variables: `COVERAGE_MIN`, `SKIP_RUST=1`, `PYTHON=...`, `CARGO=...`. The `pre-push` hook
+invokes `verify.sh` and aborts `git push` if anything fails. Full guide in
 [`docs/verify.md`](docs/verify.md).
 
 ---
 
-## 9. Limitaciones honestas
+## 9. Honest limitations
 
-- **El crecimiento en inteligencia es gradual, no instantáneo.** Fusionar un adaptador
-  mejora el comportamiento en la dirección de los datos locales; no convierte un modelo
-  pequeño en uno grande. Hacen falta muchas rondas y datos representativos.
-- **Promediar puede empeorar a un nodo.** FedAvg no garantiza que todos mejoren: dos nodos
-  con distribuciones opuestas producen un punto intermedio que puede ser peor que ambos
-  extremos. Mitigarlo exige ponderación por pérdida o agrupación de adaptadores; hoy no está.
-- **La latencia de red sigue siendo el límite físico.** Cada salto añade milisegundos; con
-  WiFi la cola se dispara. Ethernet es requisito, no recomendación.
-- **La heterogeneidad exige perfiles precisos.** Un `vram_gb` mal declarado hace que el
-  planificador coloque un tramo que no cabe. El perfil se puede falsear y HECATE no lo
-  verifica.
-- **`ExtendDepth` no reentrena el sustrato.** El planificador decide *dónde* crecer; las
-  capas nuevas hay que ajustarlas aparte.
-- **Un experto no sustituye al modelo base.** Son pipelines de modelos distintos; el router
-  no los mezcla aunque el experto esté ocioso.
-- **No hay verificación de procedencia en la telomerasa.** La fusión valida *forma*, no
-  *calidad*: un nodo podría ceder un adaptador envenenado. Aceptable en una LAN de
-  confianza; inadmisible en un clúster abierto.
-- **El failover no migra estado.** Una petición en vuelo cuyo nodo cae a mitad de pipeline
-  se pierde; el cliente reintenta, no se reanuda.
-- **El reparto de carga es reactivo.** El coste usa el último EWMA, no el estado inmediato:
-  con picos muy cortos, varias peticiones pueden elegir la misma copia antes de que su
-  coste lo refleje.
+- **Growth in intelligence is gradual, not instant.** Merging an adapter improves behaviour
+  in the direction of the local data; it does not turn a small model into a large one. It
+  takes many rounds and representative data.
+- **Averaging can make a node worse.** FedAvg does not guarantee that everyone improves: two
+  nodes with opposite distributions produce a middle point that can be worse than both
+  extremes. Mitigating it needs loss weighting or adapter clustering; neither exists today.
+- **Network latency remains the physical limit.** Every hop adds milliseconds; over WiFi the
+  tail explodes. Ethernet is a requirement, not a recommendation.
+- **Heterogeneity demands precise profiles.** A badly declared `vram_gb` makes the scheduler
+  place a stretch that does not fit. The profile can be faked and HECATE does not verify it.
+- **`ExtendDepth` does not retrain the substrate.** The scheduler decides *where* to grow;
+  the new layers have to be tuned separately.
+- **An expert does not replace the base model.** They are pipelines of different models; the
+  router does not mix them even when the expert is idle.
+- **There is no provenance check in telomerase.** The merge validates *shape*, not
+  *quality*: a node could hand over a poisoned adapter. Acceptable on a trusted LAN;
+  unacceptable in an open cluster.
+- **Failover does not migrate state.** A request in flight whose node falls mid-pipeline is
+  lost; the client retries, it does not resume.
+- **Load spreading is reactive.** Cost uses the last EWMA, not the immediate state: with very
+  short spikes, several requests can pick the same copy before its cost reflects it.
 
 ---
 
-## 10. Plan de 4 semanas
+## 10. The four-week plan
 
-| Semana | Entregable | Criterio medible |
+| Week | Deliverable | Measurable criterion |
 | --- | --- | --- |
-| **1 · Enjambre** | `mesh-discovery` con perfil, `plan_swarm` con N pipelines y `redundancy_map`. | 2 pipelines concurrentes con 3 nodos; todas las capas con 2 réplicas; plan determinista. ✅ |
-| **2 · Enrutamiento y failover** | `route_request` por modelo, `failover_in_swarm`, esqueleto del orquestador. | Matar un nodo no detiene las peticiones: se sirven por la réplica de otra copia. ✅ |
-| **3 · Telomerasa** | LoRA, fusión federada, servicio gRPC. | Un adaptador entrenado en un nodo mejora a otro que nunca vio esos datos. ✅ |
-| **4 · Crecimiento** | `growth_decision` + `apply_growth` + ciclo completo en el orquestador. | Añadir un nodo simulado produce `Replicate`/`ExtendDepth`/`AddExpert` sin reiniciar; plan final válido. ✅ |
+| **1 · Swarm** | `mesh-discovery` with profile, `plan_swarm` with N pipelines and `redundancy_map`. | 2 concurrent pipelines with 3 nodes; every layer with 2 replicas; deterministic plan. ✅ |
+| **2 · Routing and failover** | `route_request` by model, `failover_in_swarm`, orchestrator skeleton. | Killing a node does not stop requests: they are served by the replica of another copy. ✅ |
+| **3 · Telomerase** | LoRA, federated merge, gRPC service. | An adapter trained on one node improves another that never saw that data. ✅ |
+| **4 · Growth** | `growth_decision` + `apply_growth` + full lifecycle in the orchestrator. | Adding a simulated node produces `Replicate`/`ExtendDepth`/`AddExpert` without restarting; final plan valid. ✅ |
 
-Hitos posteriores: presupuesto de latencia en el planificador, descubrimiento mDNS con
-rebalanceo automático, batching en el plano de datos, ponderación por pérdida en la fusión,
-y transporte con `io_uring` sobre Unix.
+Later milestones: a latency budget in the scheduler, mDNS discovery with automatic
+rebalancing, batching in the data plane, loss weighting in the merge, and `io_uring`
+transport on Unix.
 
-### Qué viene después
+### What comes next
 
-El plan de cuatro semanas está cumplido; lo que queda por hacer vive en
-[`docs/roadmap.md`](docs/roadmap.md), que es la **fuente de verdad de la numeración**. La
-versión actual es **0.8.1** y la siguiente es **0.9.0** (scheduling heterogéneo tipo Halda),
-seguida de federación de motores, MoE expert sharding, telomerasa funcional, crecimiento por
-profundidad y transporte QUIC, hasta `1.0.0`.
+The four-week plan is complete; what remains lives in [`docs/roadmap.md`](docs/roadmap.md),
+which is the **source of truth for numbering**. The current version is **2.3.0** and the next
+is **2.4.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
+federated adapters wired into the serving path, the hybrid node, and the quality metric that
+decides whether any of it helps — are written down, with acceptance criteria, in
+[`docs/targets.md`](docs/targets.md).
 
-La deuda conocida que condiciona ese orden —el guardián de host sin cablear, el laboratorio
-Docker sin ejecutar, los perfiles de los tres nodos sin medir— está inventariada en
+The known debt that conditions that order —the host guard not wired, the Docker lab not run,
+the profiles of the three nodes not measured— is inventoried in
 [`docs/audit/residual-2026-10-23.md`](docs/audit/residual-2026-10-23.md).
 
 ---
 
-## 11. Artefactos y releases
+## 11. Artifacts and releases
 
-Cada *release* del repositorio distribuye:
+Every repository *release* ships:
 
-- **Checkpoints NCM** (`*.pt`) para `NcmLayerFragment.load()` y `NcmTokenizer.load()`.
-- **Adaptadores de ejemplo** (`*.adapter`) listos para `apply_to_swarm`.
-- **Binarios** de `hecate-node` para Linux/macOS/Windows.
-- **Resultados de benchmark** reproducibles según
+- **NCM checkpoints** (`*.pt`) for `NcmLayerFragment.load()` and `NcmTokenizer.load()`.
+- **Example adapters** (`*.adapter`) ready for `apply_to_swarm`.
+- **Binaries** of `hecate-node` for Linux/macOS/Windows.
+- **Reproducible benchmark results** per
   [`docs/benchmarks/methodology.md`](docs/benchmarks/methodology.md).
 
-Los ficheros grandes nunca se versionan con el código. La web del proyecto vivirá en
-`hecateforge.com`; hasta entonces, la sección *Releases* de este repositorio es la única
-fuente de artefactos.
+Large files are never versioned with the code. The project site lives at
+`hecateforge.com`; until then, this repository's *Releases* section is the only source of
+artifacts.
 
 ---
 
-## 12. Licencia
+## 12. License
 
-MIT — ver [`LICENSE`](LICENSE). Copyright (c) 2026 PABLO-BOLADO / HECATE contributors.
+MIT — see [`LICENSE`](LICENSE). Copyright (c) 2026 PABLO-BOLADO / HECATE contributors.

@@ -1,0 +1,242 @@
+# HECATE · Targets and gaps
+
+This document says where the project stands, what is missing, and what "better" would have
+to mean for each gap to be considered closed. Every claim here is backed by code in this
+repository; where a number is quoted, the document that measured it is named.
+
+It was written after the `v2.3.0` release and it is a plan, not a description. Anything not
+built yet is listed as not built.
+
+---
+
+## 1. Where the project stands
+
+Measured on one machine, release binary. Method and provenance live in
+[`docs/benchmarks/`](benchmarks/hardware-real.md).
+
+| Property | Value |
+| --- | --- |
+| Rust tests | **810** defined, **804** run by default, 6 `#[ignore]` |
+| Python tests | **297**, coverage 94,38 % |
+| Verification gates | **23**, all green, local only |
+| Control plane | **9** crates, Rust + Tokio |
+| Data plane | Python + PyTorch, Protobuf contract |
+| Release | `v2.3.0`, MIT, commit `b05129e` |
+
+What the swarm does today, in one paragraph: several nodes each hold a complete model; the
+ingress discovers them, picks one by skill, routes the request, survives a peer that is
+down, races up to `k` specialists when asked, and can pick between their answers. Telomerase
+can extract a LoRA adapter from each node, average the weights with FedAvg and apply the
+result back. The NCM path can split one model into fragments across machines and pass
+activations between them.
+
+---
+
+## 2. The gaps
+
+### 2.1 Nobody verifies what a peer actually serves
+
+`v2.3.0` added a `GET /health` probe before forwarding, but only when the request has a
+single destination, and it distinguishes a **dead** peer from a **lying** one. A peer that
+answers `/health` while not serving the model it announced is still trusted.
+
+**Target:** a peer that announces a model it cannot serve is demoted after `N` failures and
+stops receiving traffic, with the count published in `/health`.
+
+### 2.2 Routing by skill is a word table
+
+`resolve_skill` is `classify_skill` and nothing else. Two attempts to infer the skill from
+the model id were reverted, with their tests, in [ADR 0016](adr/0016-skill-classification.md).
+
+**Target:** a classifier with more signal than keywords, or a measured statement that the
+word table is enough for the traffic the project actually sees.
+
+### 2.3 There is no quality metric
+
+This is the gap that blocks every other quality claim. The project can measure latency,
+throughput, bytes and error rates. It cannot measure whether one answer is better than
+another, and `--skill-aggregate longest` therefore **chooses** by a heuristic instead of
+**improving** ([ADR 0019](adr/0019-peer-verification-and-aggregation.md)).
+
+**Target:** a task set with reference answers, a scoring function, and a number that can be
+compared between two configurations. Without it, "the swarm is smarter together" is an
+assertion, not a finding.
+
+### 2.4 `speculative.rs` is a simulation with no caller in the router
+
+`mesh-orchestrator/src/speculative.rs` implements the acceptance test over **synthetic
+probability vectors**, driven from one CLI path that labels the gain as "predicted". No
+reference from `mesh-router`.
+
+**Target:** a real draft/verify exchange between two nodes over the existing transport, with
+a measured accept rate and a measured wall-clock gain against the same target model alone.
+
+### 2.5 Telomerase has no trigger and no consumer
+
+`merge_payloads` is implemented and reachable two ways: the gRPC `TelomeraseService.Merge`
+in `python/hecate/telomerase/service.py`, and `hecate-node <cmd> --merge`, which runs **one**
+round against a topology and prints the result. Both are manual.
+
+What does not exist: a rule that decides *when* a round is due, a scheduler that runs it, and
+any consumer of the merged adapter in the request path.
+
+**Target:** a policy (by elapsed time, by samples accumulated, or by drift), a round that
+runs without a human typing a flag, and a measurement that a node serving the merged adapter
+answers better than the same node before applying it.
+
+### 2.6 Different models cannot be combined, only chosen
+
+Text from two different models is not a mixture of experts in the sense of the paper: there
+is no gate over hidden states and no shared vocabulary. Concatenation produces something
+neither model would have said.
+
+**Target:** a decision. Either a router that **scores** candidates with a second model and
+picks the best (selection with a quality signal, not fusion), or a genuine mixture — which
+requires models sharing tokenizer and hidden dimension, and is therefore a training
+constraint, not a routing feature.
+
+### 2.7 TLS stops at the gossip route
+
+The token covers `POST /v1/gossip`. The rest of the ingress routes are unauthenticated and
+unencrypted, and the client prompt travels in clear text on the LAN.
+
+**Target:** TLS on the ingress, or a documented decision that the swarm is a trusted-LAN
+deployment and every other document says so.
+
+---
+
+## 3. Three workstreams
+
+Each one has a definition of done written so that it can fail.
+
+### W1 · Draft and verify between nodes
+
+Two different uses of the same exchange, and they are **not** the same feature:
+
+| Mode | Who proposes | Who decides | Effect on quality | Effect on latency |
+| --- | --- | --- | --- | --- |
+| **Speculative** | small node, token by token | large node, accept or reject | **None, by construction** | faster |
+| **Best-of-N + verifier** | small nodes, `N` complete answers | large node, scores each one | better, if the verifier is right | slower |
+
+The distinction matters and is worth stating plainly: **speculative decoding cannot improve
+quality.** With correct rejection sampling it produces exactly the same distribution as the
+target model, only sooner. Quality comes from proposing more candidates and scoring them —
+which is the second row.
+
+*Definition of done:* both modes measured on the same hardware. Speculative: accept rate and
+wall-clock gain against the target model alone, with the output distribution checked for
+equality on a fixed prompt set. Verifier: a scoring function, and a number showing the
+selected answer wins more often than a random pick from the same `N`.
+
+### W2 · Federated adapters wired into the serving path
+
+The plumbing exists end to end. What is missing is automation and a consumer.
+
+*Definition of done:*
+1. a trigger policy with a name and a documented default;
+2. a round that runs on a schedule without a CLI flag;
+3. the merged adapter applied automatically to the nodes that contributed;
+4. a before/after measurement on the task set from §2.3, showing the applied adapter answers
+   better — or a written statement that it does not, and why.
+
+Step 4 is the one that decides whether this pillar is real. Steps 1–3 without it are
+plumbing.
+
+### W3 · The hybrid node
+
+A node is not either a local AI or a swarm member. It is both, and the earlier claim that
+sharding "contradicts" a complete local model was **wrong** — see §4.
+
+A hybrid node:
+
+- serves its own complete model for its own traffic, with no network dependency;
+- advertises, in addition, what it can contribute: a shard of a model too large for one
+  machine, or an expert with its own weights;
+- keeps contributing when the swarm is unreachable, and rejoins when it is not.
+
+*Definition of done:* one node serving local traffic while participating in a sharded forward
+pass, measured with the swarm up and with the swarm down, showing local traffic unaffected in
+the second case.
+
+---
+
+## 4. Corrections to earlier claims
+
+Recorded because a plan built on a false premise is worse than no plan.
+
+**Claim:** *"MoE and sharding contradict 'every node holds the whole model'."*
+
+**Status: wrong.** The contradiction does not exist, and the evidence is in this repository:
+the NCM path already splits one model across machines (`ncm_transformer/layer_fragment.py`,
+`forward_levels`, `ActivationBuffer`, and `Cluster` with `total_layers` and `head_ratio`).
+Splitting a model and holding a complete model are two deployment **modes**, and a node can
+be in both at once — that is exactly the hybrid node of W3.
+
+What is genuinely missing is narrower, and it is worth stating precisely:
+
+1. **A trained head.** `FrameProjection` is frozen: without an objective for the fragment,
+   the input projection cannot be learned and the head predicts on an arbitrary basis.
+2. **A shared vocabulary and hidden dimension** for combining *different* models. Sharding
+   one model does not need it; mixing two models does.
+3. **The quality metric** of §2.3, without which neither can be shown to help.
+
+**Claim:** *"Ticket 2's `async fn verify_peer` belongs in `expert_router.rs`."*
+
+**Status: impossible.** `mesh-router` has no Tokio dependency by design: it is pure and
+deterministic. The verification lives in `hecate-node/src/ingress.rs`, which owns the
+network. Documented in ADR 0019.
+
+**Claim:** *"Verify the peer before forwarding, always."*
+
+**Status: measured to be worse.** With a 600 ms peer, verifying before a race took 1,03 s
+against a ~250 ms budget. The probe runs only when there is a single destination and the race
+cannot absorb a dead peer by itself. Documented in ADR 0019.
+
+---
+
+## 5. Language policy
+
+The site and the toolchain are English and the gate `tools/web/lang-check.mjs` fails on
+Spanish. The engineering documentation was Spanish by an explicit decision recorded inside
+that gate, which excluded `docs/**` because translating the technical notes would mean the
+check dictating the product.
+
+That decision is **reversed**. The policy is now:
+
+| Surface | Language |
+| --- | --- |
+| `README.md`, `STATUS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md` | English |
+| `docs/**` written from now on | English |
+| `docs/**` written before this decision | Spanish, migrated in phases (§5.1) |
+| Code comments, commit messages | English, from now on |
+| `site/**` | English (already enforced) |
+
+### 5.1 Migration in phases
+
+96 files and roughly 142 000 words are involved. Translating them in one pass would produce
+worse documentation than it finds, so the migration is ordered by who reads what:
+
+1. **Entry points** — `README.md`, `STATUS.md`, `CONTRIBUTING.md`, `SECURITY.md`.
+   Done first because they are the front door.
+2. **Decisions** — `docs/adr/**`. Small, self-contained, and read by anyone evaluating the
+   project.
+3. **Architecture and benchmarks** — the documents cited by the README.
+4. **Everything else** — audit logs, research notes, incident records. These are historical
+   records; translating them risks changing what was recorded.
+
+### 5.2 The gate moves with the policy
+
+`lang-check.mjs` currently scans 3 markdown files plus `docs/site.md` and
+`docs/site-design.md`. Phase 1 adds the entry points to that list, so the front door cannot
+drift back. Each later phase adds its own directory to the same list.
+
+---
+
+## 6. What this document does not claim
+
+- It does not claim the swarm is more intelligent than a single node. Today it is **wider**:
+  more redundancy, better coverage, better latency under load, and knowledge that accumulates
+  through Telomerase. Width and intelligence are different axes and this project has only
+  measured the first.
+- It does not claim `k > 1` beats `k = 1`. That comparison needs the metric of §2.3.
+- It does not claim any of the three workstreams is started. None is.
