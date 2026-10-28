@@ -135,7 +135,8 @@ Add-MpPreference -ExclusionPath "C:\Users\josep\OneDrive\Escritorio\<REPO>"
 
 ## 4. El script de pipeline
 
-`Pipeline-Git.ps1` (esta carpeta) centraliza el diagnostico y la reparacion.
+`Pipeline-Git.ps1` (esta carpeta, `HECATE/tools/pipeline/`) centraliza el
+diagnostico y la reparacion.
 
 ```powershell
 # Diagnostica, repara y deja el repo listo para operar contra la red
