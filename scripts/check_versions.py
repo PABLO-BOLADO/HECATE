@@ -165,7 +165,12 @@ def check_changelog_history(headings: list[str]) -> bool:
     etiquetas = [
         linea.strip().removeprefix("v") for linea in salida.stdout.splitlines() if linea.strip()
     ]
-    faltan = [v for v in etiquetas if v and v not in headings]
+    # Sólo las etiquetas que son una versión son releases. El repositorio tiene también marcas de
+    # otro tipo —`v1.9.0-final`, que cierra un rediseño del sitio— y exigirles una sección de
+    # CHANGELOG sería pedirle a un hito interno que se anuncie como versión publicada. La primera
+    # versión de esta comprobación las contaba todas y falló con un tag perfectamente legítimo.
+    releases = [v for v in etiquetas if re.fullmatch(r"\d+\.\d+\.\d+", v)]
+    faltan = [v for v in releases if v not in headings]
     if faltan:
         fail(
             "CHANGELOG.md no tiene sección para versiones etiquetadas: "
@@ -173,7 +178,11 @@ def check_changelog_history(headings: list[str]) -> bool:
             "pérdida de datos, no una limpieza"
         )
         return False
-    ok(f"el CHANGELOG conserva las {len(etiquetas)} versiones etiquetadas")
+    otras = len(etiquetas) - len(releases)
+    ok(
+        f"el CHANGELOG conserva las {len(releases)} versiones publicadas"
+        + (f" ({otras} etiquetas que no son versiones, ignoradas)" if otras else "")
+    )
     return True
 
 

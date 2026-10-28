@@ -7,6 +7,70 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [2.0.0] - 2026-10-28
+
+Salto de mayor porque hay una variante nueva en el enum de transportes y un flag nuevo en la CLI:
+lo que compila y habla `--transport tcp` sigue funcionando byte a byte, pero un `match` exhaustivo
+sobre `TransportBackend` deja de compilar y eso es, por definición, un cambio incompatible.
+
+### Anadido
+
+- **Transporte `udp`** (`--transport udp`, `--udp-mtu`, `--udp-ack-ms`). Cabecera fija de **9
+  bytes**, fragmentación por MTU y parada y espera con reenvío del mensaje completo. Tres MTU:
+  `red` (1200), `lora` (255) y cualquier valor propio.
+  **No sustituye a QUIC**: QUIC ya va sobre UDP y ya retransmite por flujo. Cubre el caso en que el
+  MTU manda —255 bytes por trama en LoRa, con el ciclo de trabajo regulado al 1 %— donde un
+  *handshake* de TLS 1.3 cuesta más que el dato. **No cifra ni autentica**, el arranque lo avisa con
+  un `warn`, y por eso no es el transporte por omisión.
+- **`NetemUdpProxy`** en `mesh-net-emulator`: descarta datagramas de verdad. Es la primera pieza del
+  crate que emula pérdida **de red** y no un modelo de ella, porque sobre UDP no hay una capa
+  inferior que retransmita por debajo.
+- **Espera de descubrimiento en el ingress** (`--discovery-wait-ms`, 200 por omisión). Sólo en el
+  camino del fallo: si el router no encuentra a nadie, el nodo espera a que el gossip traiga al
+  experto que falta y vuelve a preguntar cada 10 ms. Publica `discovery_waits` y `discovery_rescued`
+  en `/health`.
+- **El `404` del ingress distingue causas**: «nadie declara la skill X» frente a «nadie sirve el
+  modelo Y», con la lista de especialidades declaradas y si se esperó sin éxito. Antes decía
+  «ningún experto sirve el modelo ""» cuando el modelo iba vacío por el camino de skill.
+
+### Corregido
+
+- **`STATUS.md` no tenía verificador y llevaba cinco releases mintiendo.** Declaraba la `1.3.0` con
+  684 tests mientras el proyecto iba por la `1.9.0`. `check_metrics.py` ahora compara siete de sus
+  filas contra `metrics.json` y falla si derivan. La comprobación se separó en una función pura
+  (`status_discrepancias`) para poder probarla con textos inventados: una puerta que sólo se ejecuta
+  contra el repositorio entero no se puede probar a la inversa.
+- **`NEXT_VERSION` ya no es un literal.** Estaba en el script y se comparaba contra el roadmap, y las
+  dos copias coincidían en el valor equivocado: dos fuentes que se copian no son una verificación.
+  Ahora se deriva de `Cargo.toml` subiendo el componente menor, en `count-tests.sh` **y** en
+  `check_metrics.py`, así que discrepar es imposible sin que falle.
+- **Ventanas de identificadores solapadas en UDP.** Cada flujo contaba desde 1 y, detrás de un NAT o
+  un proxy, todos los flujos de un cliente llegan con el mismo par: el mensaje 1 del segundo flujo
+  se tomaba por repetición del primero y se descartaba, y la petición no llegaba nunca. Cada flujo
+  reserva ahora 65 536 identificadores.
+- **El lado servidor de UDP leía del socket compartido**, que no está conectado: `recv()` falla con
+  `WSAENOTCONN` en Windows. Ahora sólo lee el listener y reparte por canal por par.
+
+### Medido
+
+- **UDP bajo pérdida real** (`docs/benchmarks/udp-transport.md`): 40 peticiones sin pérdida →
+  **40/40**; con **22,1 %** de datagramas descartados → **37/40 y cero cuelgues**. Los tres fallos se
+  publican: el `ACK` garantiza la llegada del mensaje del emisor, no la de la respuesta, así que el
+  transporte garantiza *liveness*, no entrega. La entrega bajo pérdida alta es de una capa superior
+  que reintente el intercambio.
+- **Reensamblado con MTU de LoRa**: trama de 4 000 bytes en ≥ 5 trozos, reconstruida correcta.
+
+### Notas
+
+- La premisa del ticket sobre UDP era parcialmente falsa: QUIC ya corre sobre UDP y ya resuelve la
+  pérdida. El hueco real es el tamaño, y es el único que este transporte cubre.
+- La premisa del ticket sobre el descubrimiento también: el registro de expertos ya se reconstruía en
+  cada petición desde `v1.9.0`. Lo que faltaba era **tiempo**, no actualización.
+- Lo que NO se implementó, y por qué: una **solicitud** de descubrimiento («¿quién tiene la skill
+  X?») exige un tipo de mensaje nuevo, respuesta correlacionada y defensa contra amplificación —un
+  `POST` anónimo que provoca N `POST` es un multiplicador de tráfico—. Está anotado como deuda en
+  `STATUS.md`, no implementado a medias.
+
 ## [1.9.0] - 2026-10-28
 
 La version que cumple las dos condiciones de reapertura que los ADR dejaron abiertas, y que al
