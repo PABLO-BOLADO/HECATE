@@ -159,8 +159,8 @@ Ordenado por lo que rompería primero en un despliegue real.
 | **NCM coarse-to-fine** | `NcmConditionedCodeHead` **encadena** los niveles de verdad y aplica ***nested dropout*** desde `v1.5.0`; `NcmCodeHead` sigue siendo la cabeza paralela entrenada | Los pesos de condicionamiento **no están entrenados** (faltan pares por nivel) y el libro sigue teniendo la misma granularidad en los tres niveles |
 | **`FrameProjection` congelada** | Matriz sembrada, equivalente a la de *embedding* de entrada | Entrenarla junto al fragmento: exige un objetivo que el repo no tiene |
 | **Gossip «epidémico»** | Anti-entropy por **empuje a pares conocidos**; el grafo de destinatarios es el registro local, no la topología | Reenvío con dedup y límite de saltos, o anti-entropy con reconciliación de vistas |
-| **`TransportEngine`, cableado a medias** | Desde `v1.4.0` el worker recibe su motor de una `TransportFactory` en el camino de entrada (`--transport tcp`) | La **salida** sigue usando `PeerPool` sobre `TcpStream`. Ambos hablan el mismo cable, así que no hay inconsistencia, pero el pool no pasa por la abstracción |
-| **QUIC** | La política de cuándo conviene existe y está probada (`transport_quic`); `--transport quic` ahora falla nombrando el ADR 0009 en vez de decir «desconocido» | La pila. La condición de reapertura del ADR 0009 —una medición de red real entre dos nodos con pérdida— sigue sin cumplirse porque sigue sin haber dos máquinas |
+| **`PeerPool` fuera de la abstracción** | Desde `v1.7.0` el worker sirve por `TransportListener`/`TransportStream` y no nombra `TcpStream` ni `TcpListener` en su entrada | La **salida** sigue usando `PeerPool` sobre `TcpStream`: `checkout`→`exchange`→`checkin`. Mismo cable, pero el pool no pasa por `TransportConnector` |
+| **QUIC: motor sí, medición no** | Motor real con `quinn` (`--transport quic`, certificado y clave obligatorios), flujos independientes probados y un nodo servido por QUIC de extremo a extremo. Medido: **4,23× más lento que TCP en loopback**; el `PeerPool` ya abre una conexión por petición, así que el bloqueo de cabeza de cola no ocurre hoy | La medición con `netem` a concurrencia > `IDLE_PER_PEER` (32) contra el mismo par. Sin Docker ni dos máquinas no se puede; por eso QUIC **no** es el transporte por omisión |
 | **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador |
 | **Cobertura de Rust** | **No medida** | `cargo llvm-cov` falla con `can't find crate for profiler_builtins` en el objetivo GNU, y el intento con MSVC no produjo instrumentación |
 
@@ -196,6 +196,9 @@ Ordenado por lo que rompería primero en un despliegue real.
 5. **Cerrar el primer contacto del gossip.** TOFU detecta la suplantación *después* del primer
    anuncio. Una lista de claves permitidas o una CA lo cerraría antes, y es lo único que separa
    «el que llegue primero gana» de «sólo entran los que deben».
-6. **Publicar `1.5.0`.** Hecho: etiqueta `v1.5.0` con gossip firmado (ed25519 + TOFU) y *nested
-   dropout* en la cabeza condicionada. **QUIC no entra**: el ADR 0009 lo cerró y su condición de
-   reapertura —dos máquinas con pérdida real— sigue sin cumplirse. El corte anterior era `v1.4.0`.
+6. **Publicar `1.7.0`.** Hecho: transporte por flujos, `PeerPool` todavía fuera, y **QUIC
+   implementado y opcional** con los números en contra (4,23× más lento que TCP en loopback). El
+   motor no se vende como mejora: la condición para que sea el transporte por omisión sigue siendo
+   una medición con `netem` por encima de `IDLE_PER_PEER` conexiones concurrentes.
+7. **Migrar el `PeerPool` a `TransportConnector`.** Es lo que queda para que la salida pase por la
+   misma abstracción que la entrada, y el requisito previo para que QUIC sirva de algo al reenviar.

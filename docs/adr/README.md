@@ -49,4 +49,4 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0011](0011-tensorrt-decision.md) | `TensorRT-LLM` no entra: la condición es un nodo de ≥ 24 GB que no existe | Aceptado |
 | [0012](0012-signed-gossip.md) | Los anuncios de gossip se firman con ed25519; HMAC no resuelve la suplantación | Aceptado |
 | [0013](0013-quic-emulated-measurement.md) | QUIC sigue sin entrar: el obstáculo ya no es medir, es que el trait es de un solo flujo | Aceptado |
-| [0014](0014-multi-stream-transport.md) | Transporte por flujos implementado; QUIC espera a medir a concurrencia > 32 | Aceptado |
+| [0014](0014-multi-stream-transport.md) | Transporte por flujos y motor QUIC implementados; opcionales, y 4,23× más lentos que TCP en loopback | Aceptado |

@@ -1,4 +1,4 @@
-cff-version: 1.6.0
+cff-version: 1.7.0
 message: "Si usas HECATE, cita este repositorio."
 title: "HECATE: clúster doméstico de NCM distribuida con redundancia de capas"
 abstract: >-
@@ -9,7 +9,7 @@ abstract: >-
 authors:
   - family-names: "PABLO-BOLADO"
     name: "PABLO-BOLADO"
-version: 1.6.0
+version: 1.7.0
 date-released: "2026-10-28"
 url: "https://github.com/PABLO-BOLADO/HECATE"
 repository-code: "https://github.com/PABLO-BOLADO/HECATE"

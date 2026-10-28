@@ -6,6 +6,11 @@
 - **Fase:** 9 del roadmap (`v1.6.0`)
 - **Sustituye parcialmente:** [ADR 0009](0009-transport-decision.md) — cambia **el obstáculo**, no la conclusión
 
+> **Nota de lectura (al cerrar `v1.7.0`).** Este ADR concluyó que QUIC no entraba porque el trait era
+> de un solo flujo. El ADR 0014 rediseñó el trait e implementó el motor, así que esa conclusión ya no
+> aplica. Lo que **sigue vigente** de aquí: la emulación de usuario no es `netem`, el umbral del 0,1 %
+> necesita miles de tramas para observarse, y la medición con Docker continúa pendiente.
+
 ## Lo que este ADR sí cambia y lo que no
 
 | Aspecto | ADR 0009 | ADR 0013 |

@@ -1,6 +1,6 @@
-# ADR 0014 · Transporte por flujos: el trait rediseñado, y por qué QUIC sigue esperando
+# ADR 0014 · Transporte por flujos y motor QUIC: implementados, opcionales y sin promesa de mejora
 
-- **Estado:** aceptado
+- **Estado:** aceptado (revisado: QUIC se implementa)
 - **Fecha:** 2026-10-28
 - **Fase:** 9 del roadmap (`v1.7.0`)
 - **Sustituye parcialmente:** [ADR 0013](0013-quic-emulated-measurement.md), en el sentido de que
@@ -81,34 +81,69 @@ Y el instrumento disponible (el relé de `tests/network_emulation.rs`) **no pued
 que queda**: hace `accept`/`connect` locales, así que el *handshake* no atraviesa el enlace emulado.
 Medir el ahorro de *handshake* exige `netem` real, que exige Docker, que no está instalado.
 
-## Decisión
+## Decisión final (revisada al implementar `quinn`)
 
-1. **Se implementa y publica el transporte por flujos.** Es correcto por sí mismo: la abstracción
-   refleja la forma de las redes modernas y permite migrar el worker por partes. No depende de QUIC.
-2. **No se añade `quinn` en `v1.7.0`.** No por la condición 1, que ya está cumplida, sino porque
-   **la condición 2 sigue sin poder cumplirse**, y porque el beneficio incremental medible se reduce
-   a evitar *handshakes* por encima de 32 conexiones concurrentes por par — un caso que ningún test
-   de este repositorio ha ejercitado nunca, ni en loopback.
-3. **`quinn` es viable y está verificado**: compila en este toolchain con **66 paquetes** (medido con
-   `cargo add` + `cargo build` en un crate desechable). El obstáculo no es técnico.
+Este ADR nació con otra decisión: **no** añadir `quinn` en `v1.7.0`, apoyándose en que el
+`PeerPool` ya usa una conexión por petición y, por tanto, el bloqueo de cabeza de cola no ocurre hoy.
+Esa conclusión sobre el `PeerPool` **sigue siendo correcta** y se mantiene. Lo que cambió es la
+decisión de producto: se implementa el motor igualmente, y aquí queda registrado por qué se puede
+hacer sin mentir sobre lo que aporta.
 
-## Condición de reapertura (actualizada, tercera versión)
+1. **Se implementa y publica el transporte por flujos.** Correcto por sí mismo: la abstracción
+   refleja la forma de las redes modernas y permite migrar el worker por partes.
+2. **Se añade `quinn` 0.11 y se implementa `QuicEngine`** ([`crate::quic`]): flujos bidireccionales
+   sobre una conexión por par, con el mismo formato de cable que TCP.
+3. **QUIC es opcional y no es el valor por omisión.** `--transport quic` exige certificado y clave;
+   sin ellos el nodo **no arranca** y el error nombra la bandera que falta. Un nodo que se
+   autofirmara no podría ser autenticado por nadie.
+4. **No se declara ninguna mejora de rendimiento.** Los números medidos van en la dirección
+   incómoda; están abajo.
 
-> Se implementará QUIC cuando exista una medición con `netem` en dos contenedores que compare, **a
-> concurrencia superior a `IDLE_PER_PEER`** y con pérdida ≥ 0,1 %, el p95 de TCP contra el de QUIC.
-> El umbral de 32 no es un detalle: por debajo, el pool ya evita el *handshake* y QUIC solo puede
-> empatar o perder.
+## Coste real, corregido
 
-Esta formulación es más exigente que la del ADR 0009 y que la del 0013, y es la primera que mide la
-magnitud correcta. Las anteriores comparaban transporte sin fijar la concurrencia, que es
-exactamente la variable que decide el resultado.
+Una versión anterior de este ADR afirmaba **66 cajas** para `quinn`. Era una estimación heredada de
+una prueba externa y **era falsa**. La cifra medida en este árbol, con `default-features = false` y
+`rustls-ring`, es:
+
+| Métrica | Antes | Después | Δ |
+| --- | --- | --- | --- |
+| Cajas en `Cargo.lock` | 203 | **227** | **+24** |
+| Cajas declaradas en el workspace | 10 | 13 | +3 (`quinn`, `rustls`, `rustls-pemfile`) |
+
+## Qué se midió al ejecutarlo
+
+| Medición | Resultado | Qué significa |
+| --- | --- | --- |
+| 8 idas y vueltas, QUIC (1 conexión, 8 flujos) | **8,74 ms** | — |
+| 8 idas y vueltas, TCP (8 conexiones, como el `PeerPool`) | **2,07 ms** | — |
+| Cociente | **4,23× más lento QUIC** | En loopback TCP gana: no cifra. Era previsible y se publica igual |
+| Dos flujos de 400 ms sobre una conexión | **412 ms en total** | Son independientes: si compartieran cola serían ~800 ms |
+| Nodo real con `--transport quic` | responde `Health` | El flag no es una rama muerta |
+
+**Conclusión honesta:** el motor funciona y los flujos son independientes; **QUIC no es más rápido
+en este repositorio, y hoy no hay motivo para usarlo por defecto**. Su ventaja —no repetir el
+*handshake* al abrir un flujo— sólo paga por encima de [`crate::IDLE_PER_PEER`] (32) conexiones
+concurrentes contra el mismo par, un régimen que ningún test de este repositorio ha ejercitado.
+
+## Condición de reapertura (cuarta versión, y la primera medible de punta a punta)
+
+> QUIC pasará a ser el transporte por omisión cuando exista una medición con `netem` en dos
+> contenedores que compare, **a concurrencia superior a `IDLE_PER_PEER`** y con pérdida ≥ 0,1 %, el
+> p95 de TCP contra el de QUIC.
+
+El umbral de 32 no es un detalle: por debajo, el `PeerPool` ya evita el *handshake* y QUIC sólo
+puede empatar o perder, como muestra la tabla de arriba.
 
 ## Consecuencias
 
-- **Mejora:** el worker podrá migrar a flujos sin cambiar el cable. La abstracción deja de mentir
-  sobre lo que puede expresar. Se gana la capacidad de tener transporte multiplexado sin tocar a los
-  consumidores.
-- **Empeora:** quedan dos abstracciones conviviendo mientras dure la migración del `PeerPool` y del
-  `Worker`. Es deuda declarada, no olvido.
-- **Queda medido:** el coste de `quinn` (66 paquetes), la incompatibilidad de `#[deprecated]` con
-  `-D warnings` (error literal), y la independencia de flujos (dos tests con umbral temporal).
+- **Mejora:** el worker ya no nombra `TcpStream` ni `TcpListener` en su camino de entrada; sirve por
+  el transporte que le inyecten. Hay una segunda implementación real del trait, así que la
+  abstracción no es una declaración de intenciones: QUIC y TCP son intercambiables y hay un test
+  que lo ejerce con una función que sólo conoce `TransportStream`.
+- **Empeora:** +24 cajas, `ring` compilando código C, y dos implementaciones que mantener. El
+  beneficio medido en loopback es **negativo** (4,23× más lento).
+- **Queda abierto:** la medición con `netem`, que sigue exigiendo Docker o dos máquinas. El
+  instrumento está en [`docker/apply-netem.sh`](../../docker/apply-netem.sh); aquí no hay Docker.
+- **Riesgo declarado:** un motor nuevo y opcional que nadie usa por omisión puede podrirse. El test
+  de extremo a extremo (`crates/core/hecate-node/tests/quic_transport.rs`) arranca el binario con
+  `--transport quic`, así que la puerta lo ejercita en cada `verify.sh`.

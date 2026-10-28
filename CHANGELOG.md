@@ -7,7 +7,62 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
-## [1.6.0] - 2026-10-28
+## [1.7.0] - 2026-10-28
+
+El trait de transporte pasa a flujos y **QUIC entra de verdad**: motor, flag y prueba de extremo a
+extremo. Y entra con los números en contra, que es la única forma honesta de meterlo.
+
+### Añadido
+
+- **`TransportStream`, `TransportListener` y `TransportConnector`** (`mesh-worker-net::transport`).
+  `&mut self` por flujo: la independencia se expresa **en el tipo**, no en un candado. Con el trait
+  anterior (`send(&self)`/`recv(&self)`, exclusión mutua dentro del motor) dos tareas escribiendo por
+  el mismo motor se serializaban sin que nada lo dijera.
+- **`TcpStreamChannel`, `TcpStreamListener`, `TcpStreamConnector` y `TransportPair`.** Cable byte a
+  byte idéntico al anterior: un cliente viejo habla con un servidor nuevo.
+- **Motor QUIC con `quinn` 0.11** (`mesh-worker-net::quic`): `QuicStream`, `QuicListener`,
+  `QuicConnector`, una **conexión por par** y un flujo bidireccional por petición. ALPN `hecate/1`.
+- **`--transport quic`, `--quic-cert` y `--quic-key`.** QUIC exige TLS 1.3 y no tiene modo sin
+  cifrar: sin certificado el nodo **no arranca** y el error nombra la bandera que falta. No se genera
+  uno al vuelo a propósito — un nodo autofirmado no puede ser autenticado por nadie.
+- **Nodo servido por QUIC, probado de extremo a extremo**
+  (`crates/core/hecate-node/tests/quic_transport.rs`): arranca el binario con certificados en disco,
+  le habla por QUIC y comprueba `Health`. El flag no es una rama muerta.
+
+### Cambiado
+
+- **El worker ya no nombra `TcpStream` ni `TcpListener`.** `WorkerConfig.listener` inyecta un
+  `TransportListener`; sin inyectar nada abre TCP, con el mismo comportamiento que antes.
+- **`WorkerConfig.transport` desaparece**, sustituido por `listener`. Migrados el orquestador y los
+  tests de integración.
+- **`TransportBackend::Quic` existe.** Su comentario decía que una variante que siempre devolviera
+  error sería «un stub disfrazado»; ahora tiene motor, que era la condición que ese mismo comentario
+  ponía.
+
+### Medido, y en contra
+
+| Medición | Resultado |
+| --- | --- |
+| 8 idas y vueltas · QUIC (1 conexión, 8 flujos) | 8,74 ms |
+| 8 idas y vueltas · TCP (8 conexiones, como el `PeerPool`) | **2,07 ms** |
+| Cociente | **QUIC 4,23× más lento en loopback** |
+| Dos flujos de 400 ms sobre una conexión | 412 ms en total (independientes; serializados serían ~800) |
+| Coste de la dependencia | **+24 cajas** (203 → 227), no las 66 que estimé en el ADR 0014 |
+
+**El `PeerPool` ya abre una conexión TCP por petición** (`checkout` → `exchange` → `checkin`, hasta
+`IDLE_PER_PEER = 32` en caché), así que el bloqueo de cabeza de cola no ocurre hoy en el camino de
+datos. La ventaja de QUIC —no repetir el *handshake*— sólo paga por encima de 32 conexiones
+concurrentes contra el mismo par. **Por eso QUIC no es el valor por omisión** y este CHANGELOG no
+anuncia ninguna mejora.
+
+### Sin hacer, y por qué
+
+- **Medir con `netem`.** El instrumento está en `docker/apply-netem.sh`; en esta máquina no hay
+  Docker. Sigue siendo la condición para hacer QUIC el transporte por omisión.
+- **HTTP sobre QUIC en el ingress.** El ingress es HTTP/1.1 sobre TCP. Servirlo por QUIC sería
+  HTTP/3, que este repositorio no implementa: lo que cambia con el flag es el **plano de datos**.
+- **Migrar el `PeerPool` a `TransportConnector`.** El pool sigue sobre `TcpStream`; es la deuda que
+  queda declarada en `STATUS.md` §4.2.
 
 Un instrumento de medición honesto, un test de rezagados y **una negativa documentada con números**.
 QUIC sigue sin entrar, pero el motivo cambia y ahora está medido.
