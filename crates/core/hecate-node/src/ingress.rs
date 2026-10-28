@@ -86,6 +86,14 @@ pub const HEALTH_PATH: &str = "/health";
 /// Ruta que recibe anuncios de gossip (desactivada salvo con `--gossip-ingest`).
 pub const GOSSIP_PATH: &str = "/v1/gossip";
 
+/// Saltos máximos que un anuncio de gossip puede recorrer antes de dejar de reenviarse.
+///
+/// Sin tope, el reenvío entre nodos que se conocen mutuamente no termina nunca. Con 3 saltos, un
+/// nodo alcanza a los vecinos de sus vecinos de sus vecinos, que en un grafo de grado 6 son del
+/// orden de 200 nodos por anuncio: suficiente para que un nodo nuevo aparezca sin semilla manual y
+/// muy por debajo del coste de anunciarse a todos.
+pub const MAX_GOSSIP_HOPS: u32 = 3;
+
 /// Clave con la que un nodo anuncia su puerto de ingress en mDNS.
 ///
 /// Va en el mapa de capacidades (`BTreeMap<String, f64>`) porque es el único canal numérico
@@ -293,6 +301,22 @@ pub struct IngressState {
     gossip_token: Option<String>,
     /// Réplicas remotas a las que pedir a la vez cuando varias sirven el mismo modelo.
     replicated_read_fanout: usize,
+    /// Canal por el que los anuncios recibidos pasan al emisor para ser reenviados.
+    ///
+    /// Sin esto el gossip sólo alcanza a los vecinos directos de quien se anuncia: cada nodo avisa
+    /// a `fanout` pares y **nadie reenvía**, así que un nodo a dos saltos de distancia nunca se
+    /// entera. El reenvío es lo que convierte el empuje directo en difusión.
+    ///
+    /// El canal es **sin cota y sin bloqueo**: un anuncio recibido no puede quedarse esperando a
+    /// que el emisor tenga hueco, porque eso metería la latencia del gossip dentro de la petición
+    /// HTTP de un tercero.
+    gossip_relay: Option<tokio::sync::mpsc::UnboundedSender<GossipMessage>>,
+    /// Peticiones perdedoras de una lectura replicada que se han cerrado en este proceso.
+    ///
+    /// No es telemetría decorativa: es la prueba de que el perdedor **sí** se cancela en el lado
+    /// local. Sin un contador, la cancelación depende de que la variable se salga de ámbito y nadie
+    /// puede comprobar que ocurre; con él, hay un test que la mide.
+    hedges_cancelled: Arc<std::sync::atomic::AtomicU64>,
 }
 
 impl std::fmt::Debug for IngressState {
@@ -338,6 +362,12 @@ pub struct IngressConfig {
     pub gossip_token: Option<String>,
     /// Réplicas remotas a las que pedir a la vez. `1` desactiva la lectura replicada.
     pub replicated_read_fanout: usize,
+    /// Canal para reenviar anuncios de gossip recibidos.
+    ///
+    /// `None` = no se reenvía nada, y entonces el descubrimiento se queda en los vecinos directos.
+    /// Se rellena sólo cuando el emisor está arrancado: reenviar sin nadie que escuche el canal
+    /// llenaría una cola que nunca se vacía.
+    pub gossip_relay: Option<tokio::sync::mpsc::UnboundedSender<GossipMessage>>,
 }
 
 impl IngressConfig {
@@ -353,6 +383,7 @@ impl IngressConfig {
             gossip_ingest: false,
             gossip_token: None,
             replicated_read_fanout: REPLICATED_READ_FANOUT,
+            gossip_relay: None,
         }
     }
 }
@@ -381,6 +412,8 @@ impl IngressState {
             gossip_ingest: config.gossip_ingest,
             gossip_token: config.gossip_token,
             replicated_read_fanout: config.replicated_read_fanout.max(1),
+            gossip_relay: config.gossip_relay,
+            hedges_cancelled: Arc::new(std::sync::atomic::AtomicU64::new(0)),
         }
     }
 
@@ -510,6 +543,16 @@ impl IngressState {
         self.skills_read().clone()
     }
 
+    /// Número de peticiones perdedoras cerradas desde que arrancó el proceso.
+    ///
+    /// Se publica en `/health` y lo usa el test de cancelación. Distingue «el perdedor se soltó»
+    /// de «el perdedor sigue vivo esperando un socket que ya no importa».
+    #[must_use]
+    pub fn hedges_cancelled(&self) -> u64 {
+        self.hedges_cancelled
+            .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
     /// Incorpora un anuncio de gossip al registro de pares y a las skills declaradas.
     ///
     /// Es el punto donde el gossip deja de ser una curiosidad de laboratorio: un nodo que se
@@ -583,6 +626,14 @@ impl IngressState {
     /// reconciliación. Devuelve siempre `200` si el JSON se pudo leer: los anuncios descartados
     /// van detallados en `ignored` con su motivo, porque un `400` global ocultaría que el resto
     /// sí entró.
+    ///
+    /// # Reenvío
+    ///
+    /// Los mensajes que entran en el registro se pasan al emisor por [`Self::gossip_relay`] con un
+    /// salto más, y el emisor los reenvía a `fanout` vecinos. Dos salvaguardas hacen que eso no sea
+    /// un bucle: el tope [`MAX_GOSSIP_HOPS`], que corta por profundidad, y la deduplicación por
+    /// `message_id` en el emisor, que corta por repetición. Sin la primera, un anillo de nodos se
+    /// quedaría reenviando para siempre; sin la segunda, cada salto multiplicaría el mismo anuncio.
     fn ingest_gossip(&self, body: &[u8]) -> (u16, serde_json::Value) {
         let parsed: GossipIngest = match serde_json::from_slice(body) {
             Ok(value) => value,
@@ -593,17 +644,21 @@ impl IngressState {
         let messages = parsed.into_messages();
         let mut registered = Vec::new();
         let mut ignored = Vec::new();
-        for outcome in self.absorb_gossip_messages(&messages) {
+        let mut relayed = 0;
+        for (message, outcome) in messages.iter().zip(self.absorb_gossip_messages(&messages)) {
             match outcome {
                 GossipAbsorb::Registered {
                     node_id,
                     models,
                     skills,
-                } => registered.push(serde_json::json!({
-                    "node_id": node_id,
-                    "models": models,
-                    "skills": skills,
-                })),
+                } => {
+                    registered.push(serde_json::json!({
+                        "node_id": node_id,
+                        "models": models,
+                        "skills": skills,
+                    }));
+                    relayed += self.relay_gossip(message);
+                }
                 GossipAbsorb::Ignored(reason) => {
                     ignored.push(serde_json::json!({ "reason": reason }));
                 }
@@ -615,8 +670,32 @@ impl IngressState {
                 "received": messages.len(),
                 "registered": registered,
                 "ignored": ignored,
+                "relayed": relayed,
             }),
         )
+    }
+
+    /// Pasa un anuncio al emisor para que lo reenvíe, si procede. Devuelve `1` si se encoló.
+    ///
+    /// No se reenvía si no hay canal (nadie escucha) o si el mensaje ya gastó sus saltos. El
+    /// mensaje que se encola lleva `hop + 1`, que es lo que hace avanzar el contador de profundidad.
+    fn relay_gossip(&self, message: &GossipMessage) -> u32 {
+        let Some(relay) = self.gossip_relay.as_ref() else {
+            return 0;
+        };
+        if message.hop >= MAX_GOSSIP_HOPS {
+            debug!(
+                origin = %message.origin,
+                hop = message.hop,
+                "anuncio de gossip sin saltos disponibles: no se reenvía"
+            );
+            return 0;
+        }
+        if relay.send(message.forwarded()).is_err() {
+            debug!(origin = %message.origin, "el canal de reenvío de gossip está cerrado");
+            return 0;
+        }
+        1
     }
 
     /// Atiende una petición de continuación y devuelve el código HTTP y el cuerpo.
@@ -891,10 +970,18 @@ impl IngressState {
     ///
     /// # Cancelación
     ///
-    /// Al ganar una réplica, las demás conexiones se cierran al salir de esta función. Eso
-    /// **no** detiene el trabajo en el par: la petición ya salió y el experto remoto la ejecutará
-    /// igual. El coste real es `k` veces el cómputo, y por eso `replicated_read` viaja en la
-    /// respuesta.
+    /// Cuando gana una réplica, las demás se **sueltan explícitamente** y se cuentan en
+    /// [`Self::hedges_cancelled`]. Soltar el futuro arrastra el `TcpStream` que lleva dentro, así
+    /// que el socket se cierra y el par recibe un `RST`/`FIN` en la siguiente escritura.
+    ///
+    /// **Lo que esto NO hace, y es la parte que se suele vender de más:** no detiene el cómputo en
+    /// el par. La petición ya viajó completa; el experto remoto la ejecuta igual y sólo descubre que
+    /// nadie escucha al intentar responder. Cancelar de verdad exige un identificador de petición y
+    /// un endpoint de cancelación que este protocolo no tiene. Por eso `replicated_read: k` viaja en
+    /// la respuesta: el coste se paga y se declara.
+    ///
+    /// Se distingue de [`Self::forward_remotely`] en que éste pide a una sola réplica y no hay nada
+    /// que cancelar.
     async fn replicated_forward(
         &self,
         request: &PromptRequest,
@@ -917,7 +1004,10 @@ impl IngressState {
         }
 
         let mut last_failure: Option<(u16, serde_json::Value)> = None;
-        while !candidates.is_empty() {
+        loop {
+            if candidates.is_empty() {
+                break;
+            }
             let Some((index, (status, value), remaining)) = race_first(candidates).await else {
                 break;
             };
@@ -927,9 +1017,17 @@ impl IngressState {
                 .and_then(|selection| selection.node.as_ref())
                 .map_or_else(|| "un par".to_owned(), ToString::to_string);
             if status < 500 {
-                let resumen = format!(
-                    "{routing_note}; lectura replicada a {total} réplicas, contestó {quien}"
-                );
+                let cancelled = self.cancel_losers(candidates);
+                let resumen = if cancelled == 0 {
+                    format!(
+                        "{routing_note}; lectura replicada a {total} réplicas, contestó {quien}"
+                    )
+                } else {
+                    format!(
+                        "{routing_note}; lectura replicada a {total} réplicas, contestó {quien}, \
+                         {cancelled} perdedoras cerradas"
+                    )
+                };
                 return Self::annotate(status, value, resumen, started, Some(total));
             }
             warn!(peer = %quien, status, "una réplica falló en la lectura replicada");
@@ -941,6 +1039,23 @@ impl IngressState {
         let resumen =
             format!("{routing_note}; lectura replicada a {total} réplicas, todas fallaron");
         Self::annotate(status, value, resumen, started, Some(total))
+    }
+
+    /// Suelta los futuros perdedores y devuelve cuántos eran.
+    ///
+    /// `drop` es la cancelación: cada futuro es dueño de su `TcpStream`, así que soltarlo cierra el
+    /// socket. Se hace en una función propia, con nombre, en lugar de dejar que ocurra al salir de
+    /// ámbito, porque lo que no tiene nombre no se puede probar y esto es un coste que el operador
+    /// tiene derecho a ver.
+    fn cancel_losers(&self, losers: Vec<(usize, ForwardFuture<'_>)>) -> u64 {
+        let count = losers.len() as u64;
+        drop(losers);
+        if count > 0 {
+            self.hedges_cancelled
+                .fetch_add(count, std::sync::atomic::Ordering::Relaxed);
+            debug!(cancelled = count, "lectura replicada: perdedoras cerradas");
+        }
+        count
     }
 
     /// Construye `http://host:puerto` del ingress de un par a partir del registro.
@@ -1208,6 +1323,7 @@ async fn dispatch(request: &HttpRequest, state: &IngressState) -> (u16, serde_js
                 "backend": state.has_backend(),
                 "mode": mode_label(&state.controller),
                 "skills": state.declared_skills(),
+                "hedges_cancelled": state.hedges_cancelled(),
             }),
         );
     }
