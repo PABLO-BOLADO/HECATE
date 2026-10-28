@@ -179,8 +179,10 @@ ignore_errors = true
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests/python"]
-# El paquete vive en python/hecate; con esto los tests lo importan sin instalar.
-pythonpath = ["python"]
+# El paquete vive en python/hecate; con esto los tests lo importan sin instalar. `scripts`
+# entra para que los tests puedan importar `train_ncm_head` y comprobar el entrenamiento de la
+# cabeza de códigos sin duplicar el bucle dentro del test.
+pythonpath = ["python", "scripts"]
 addopts = "-ra --strict-markers"
 markers = [
     "slow: pruebas que entrenan el tokenizador y tardan más de un segundo",

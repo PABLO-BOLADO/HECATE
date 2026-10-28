@@ -8,11 +8,16 @@ from pathlib import Path
 import pytest
 import torch
 from helpers import assert_tensors_close, deterministic_activations
+from train_ncm_head import Dataset, build, train_head
 
+from hecate.ncm_tokenizer.tokenizer_wrapper import NcmTokenizer, TokenizerConfig
 from hecate.ncm_transformer.layer_fragment import (
     DTYPE,
+    CodeHeadConfig,
     FragmentConfig,
     FragmentError,
+    FrameProjection,
+    NcmCodeHead,
     NcmLayerFragment,
     RMSNorm,
     _level_boundaries,
@@ -256,3 +261,215 @@ def test_parameters_are_not_trainable() -> None:
     fragment = NcmLayerFragment(FragmentConfig(d_model=8, n_heads=2, d_ff=16))
     assert all(not parameter.requires_grad for parameter in fragment.parameters())
     assert fragment.training is False
+
+
+# ------------------------------------------- puente tokenizador -> transformer
+def test_la_proyeccion_une_las_dos_dimensiones() -> None:
+    """Sin esta pieza no hay puente: el tokenizador da 16 y el fragmento espera 24."""
+    tokenizer = NcmTokenizer(TokenizerConfig())
+    fragment = NcmLayerFragment(FragmentConfig(layer_end=1))
+    frames = tokenizer.text_to_frames("hecate")
+    assert frames.shape[1] != fragment.d_model, "el desajuste es real, no un supuesto"
+    with pytest.raises(FragmentError, match="d_model"):
+        fragment(frames)
+
+    projection = FrameProjection(tokenizer.frame_dim, fragment.d_model)
+    activations = projection(frames)
+    assert tuple(activations.shape) == (frames.shape[0], fragment.d_model)
+    assert fragment(activations).shape == activations.shape
+
+
+def test_la_proyeccion_es_determinista_y_congelada() -> None:
+    first = FrameProjection(16, 24)
+    second = FrameProjection(16, 24)
+    frames = deterministic_activations(3, 16)
+    assert_tensors_close(first(frames), second(frames))
+    assert all(not parameter.requires_grad for parameter in first.parameters())
+
+
+def test_la_proyeccion_rechaza_formas_incorrectas() -> None:
+    projection = FrameProjection(16, 24)
+    with pytest.raises(FragmentError):
+        projection(torch.zeros(3, 15))
+    with pytest.raises(FragmentError):
+        projection(torch.zeros(0, 16))
+
+
+# ------------------------------------------------ cabeza de codigos NCM
+def _cabeza(d_model: int = 8) -> NcmCodeHead:
+    return NcmCodeHead(CodeHeadConfig(d_model=d_model, codebook_size=32, num_stages=3))
+
+
+def test_la_cabeza_devuelve_un_bloque_de_logits_por_nivel() -> None:
+    head = _cabeza()
+    logits = head(deterministic_activations(5, 8))
+    assert tuple(logits.shape) == (5, 3, 32)
+    assert logits.dtype == DTYPE
+    assert torch.isfinite(logits).all()
+
+
+def test_los_codigos_predichos_estan_en_el_rango_del_libro() -> None:
+    head = _cabeza()
+    codes = head.predict(deterministic_activations(7, 8))
+    assert tuple(codes.shape) == (7, 3)
+    assert codes.dtype == torch.int64
+    assert int(codes.min()) >= 0
+    assert int(codes.max()) < 32
+
+
+def test_la_cabeza_rechaza_d_model_incorrecto_o_vacio() -> None:
+    head = _cabeza()
+    with pytest.raises(FragmentError):
+        head(torch.zeros(3, 7))
+    with pytest.raises(FragmentError):
+        head(torch.zeros(0, 8))
+
+
+def test_la_configuracion_de_la_cabeza_valida_y_serializa() -> None:
+    with pytest.raises(FragmentError):
+        CodeHeadConfig(d_model=0)
+    with pytest.raises(FragmentError):
+        CodeHeadConfig(codebook_size=1)
+    with pytest.raises(FragmentError):
+        CodeHeadConfig(num_stages=0)
+    config = CodeHeadConfig(d_model=8, codebook_size=16, num_stages=2)
+    assert config.num_classes == 32
+    assert CodeHeadConfig.from_dict(config.to_dict()) == config
+    with pytest.raises(FragmentError):
+        CodeHeadConfig.from_dict({"d_model": 8})
+
+
+def test_la_cabeza_se_guarda_y_se_recupera(tmp_path: Path) -> None:
+    head = _cabeza()
+    activations = deterministic_activations(4, 8)
+    path = tmp_path / "head.pt"
+    head.save(path)
+    restored = NcmCodeHead.load(path)
+    assert restored.config == head.config
+    assert_tensors_close(restored(activations), head(activations))
+
+
+def test_cargar_una_cabeza_corrupta_es_un_error_controlado(tmp_path: Path) -> None:
+    path = tmp_path / "mala.pt"
+    torch.save({"format": 999, "config": {}, "state_dict": {}}, path)
+    with pytest.raises(FragmentError, match="versión"):
+        NcmCodeHead.load(path)
+    torch.save({"format": 1, "state_dict": {}}, tmp_path / "sin-config.pt")
+    with pytest.raises(FragmentError, match="configuración"):
+        NcmCodeHead.load(tmp_path / "sin-config.pt")
+    sin_pesos = {"format": 1, "config": CodeHeadConfig(d_model=8).to_dict()}
+    torch.save(sin_pesos, tmp_path / "sin-pesos.pt")
+    with pytest.raises(FragmentError, match="pesos"):
+        NcmCodeHead.load(tmp_path / "sin-pesos.pt")
+
+
+# ------------------------------------- coarse-to-fine sobre codigos predichos
+def test_generate_coarse_to_fine_devuelve_un_tensor_por_nivel() -> None:
+    tokenizer = NcmTokenizer(TokenizerConfig())
+    fragment = NcmLayerFragment(FragmentConfig(layer_end=1))
+    projection = FrameProjection(tokenizer.frame_dim, fragment.d_model)
+    head = NcmCodeHead(
+        CodeHeadConfig(
+            d_model=fragment.d_model,
+            codebook_size=tokenizer.config.codebook_size,
+            num_stages=tokenizer.config.num_stages,
+        )
+    )
+    activations = fragment(projection(tokenizer.text_to_frames("hecate swarm")))
+    niveles = head.generate_coarse_to_fine(activations, tokenizer)
+    assert len(niveles) == tokenizer.config.num_stages
+    for nivel in niveles:
+        assert tuple(nivel.shape) == (activations.shape[0], tokenizer.frame_dim)
+        assert torch.isfinite(nivel).all()
+
+
+def test_el_ultimo_nivel_equivale_a_decodificar_los_codigos_predichos() -> None:
+    """Invariante que ata las dos piezas: predecir y decodificar no puede divergir."""
+    tokenizer = NcmTokenizer(TokenizerConfig())
+    head = NcmCodeHead(
+        CodeHeadConfig(
+            d_model=NcmLayerFragment().d_model,
+            codebook_size=tokenizer.config.codebook_size,
+            num_stages=tokenizer.config.num_stages,
+        )
+    )
+    activations = deterministic_activations(6, NcmLayerFragment().d_model)
+    completo = head.generate_coarse_to_fine(activations, tokenizer)[-1]
+    directo = tokenizer.decode_codes(head.predict(activations))
+    assert torch.equal(completo, directo)
+
+
+def test_generate_coarse_to_fine_es_progresivo_y_rechaza_niveles_invalidos() -> None:
+    tokenizer = NcmTokenizer(TokenizerConfig())
+    head = NcmCodeHead(
+        CodeHeadConfig(
+            d_model=NcmLayerFragment().d_model,
+            codebook_size=tokenizer.config.codebook_size,
+            num_stages=tokenizer.config.num_stages,
+        )
+    )
+    activations = deterministic_activations(6, NcmLayerFragment().d_model)
+    uno = head.generate_coarse_to_fine(activations, tokenizer, levels=1)
+    dos = head.generate_coarse_to_fine(activations, tokenizer, levels=2)
+    assert len(uno) == 1
+    assert len(dos) == 2
+    # Cada nivel añade un centroide: con un nivel no puede salir ya lo mismo que con dos.
+    assert not torch.equal(uno[0], dos[-1])
+    with pytest.raises(FragmentError, match="levels"):
+        head.generate_coarse_to_fine(activations, tokenizer, levels=0)
+    with pytest.raises(FragmentError, match="levels"):
+        head.generate_coarse_to_fine(activations, tokenizer, levels=99)
+
+
+def test_generate_coarse_to_fine_acepta_un_lote_de_secuencias() -> None:
+    tokenizer = NcmTokenizer(TokenizerConfig())
+    head = NcmCodeHead(
+        CodeHeadConfig(
+            d_model=NcmLayerFragment().d_model,
+            codebook_size=tokenizer.config.codebook_size,
+            num_stages=tokenizer.config.num_stages,
+        )
+    )
+    lote = deterministic_activations(2, NcmLayerFragment().d_model).unsqueeze(0).repeat(3, 1, 1)
+    niveles = head.generate_coarse_to_fine(lote, tokenizer, levels=2)
+    assert len(niveles) == 2
+    for nivel in niveles:
+        assert tuple(nivel.shape) == (3, 2, tokenizer.frame_dim)
+
+
+# ------------------------------------------------- entrenamiento de la cabeza
+def test_entrenar_baja_la_perdida_y_supera_al_azar() -> None:
+    """Entrenamiento real sobre el README, evaluado en tramas que no vieron los pesos.
+
+    Se entrena con el 80 % inicial del texto y se mide en el 20 % final. Evaluar sobre lo mismo
+    que se entrena mediría memorización, no aprendizaje: una capa de 24x96 memoriza 1 600 puntos
+    sin despeinarse y daría un 100 % que no significa nada.
+    """
+    raiz = Path(__file__).resolve().parents[2]
+    head, entreno, validacion, _tokenizer, _proyeccion = build(raiz / "README.md")
+    informe = train_head(head, entreno, validacion, epochs=10)
+
+    assert informe.train_size > informe.validation_size
+    assert informe.improved, f"la pérdida no bajó: {informe.first_loss} → {informe.last_loss}"
+    assert informe.last_loss < informe.first_loss * 0.85, "la mejora tiene que ser real"
+    # El azar es 1/32 = 3,125 %. Se exige superarlo por más de 3× para que el test no pase por
+    # casualidad con una cabeza mal inicializada.
+    assert informe.validation_accuracy[-1] > 0.10, (
+        f"precisión de validación {informe.validation_accuracy[-1]:.4f} no supera el 10 %"
+    )
+    assert informe.beats_chance_by > 3.0
+
+
+def test_la_particion_es_temporal_y_no_mezcla() -> None:
+    """La validación tiene que ser el final del texto, no una muestra aleatoria."""
+    activations = torch.arange(10, dtype=DTYPE).reshape(10, 1).repeat(1, 2)
+    codes = torch.arange(10, dtype=torch.int64).reshape(10, 1).repeat(1, 3)
+    entreno, validacion = Dataset(activations, codes).split(0.8)
+    assert entreno.size == 8
+    assert validacion.size == 2
+    assert float(entreno.activations[-1, 0]) == 7.0
+    assert float(validacion.activations[0, 0]) == 8.0
+    with pytest.raises(ValueError, match="vacía"):
+        Dataset(activations, codes).split(0.0)
+    with pytest.raises(ValueError, match="vacía"):
+        Dataset(activations, codes).split(1.0)

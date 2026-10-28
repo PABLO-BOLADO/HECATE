@@ -20,7 +20,7 @@ import io
 import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, Protocol
 
 import torch
 from torch import Tensor, nn
@@ -28,6 +28,21 @@ from torch.nn import functional
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+
+
+class _CodeDecoder(Protocol):
+    """Lo mínimo que :meth:`NcmCodeHead.generate_coarse_to_fine` necesita del tokenizador.
+
+    Se declara como protocolo en vez de importar `NcmTokenizer` para no crear una dependencia
+    del transformer hacia el tokenizador: el fragmento no debe saber que existe un libro de
+    códigos, y el tokenizador no debe saber que existe un transformer. La cabeza es la única
+    pieza que toca los dos, y lo hace a través de esta interfaz de una sola función.
+    """
+
+    def decode_levels(self, codes: Tensor, levels: int) -> Tensor:
+        """Reconstruye tramas sumando los primeros ``levels`` niveles."""
+        ...
+
 
 DTYPE: Final[torch.dtype] = torch.float32
 """Tipo de coma flotante del plano de datos (contrato gRPC: `f32` little-endian)."""
@@ -427,3 +442,266 @@ class NcmLayerFragment(nn.Module):
         except (RuntimeError, OSError) as exc:
             raise FragmentError(f"checkpoint ilegible: {exc}") from exc
         return cls.from_payload(state, device=device)
+
+
+class FrameProjection(nn.Module):
+    """Proyección fija de tramas del tokenizador al espacio ``d_model`` del fragmento.
+
+    # Por qué existe
+
+    El tokenizador NCM trabaja con tramas de `frame_dim` dimensiones (16 por defecto) y el
+    fragmento transformer con activaciones de `d_model` (24 por defecto). **No hay puente entre
+    los dos**: pasarle tramas a :meth:`NcmLayerFragment.forward` lanza `FragmentError` porque
+    `16 != 24`. Esta clase es ese puente, y decir que hay que construirlo es parte de la
+    descripción honesta del sistema: el tokenizador y el transformer no estaban conectados.
+
+    # Qué es y qué no es
+
+    * **Es** una matriz de proyección **congelada** y determinista, equivalente a la matriz de
+      *embedding* de entrada que todo transformer tiene.
+    * **No está entrenada.** En un transformer real esa matriz se aprende junto con el resto. Aquí
+      el fragmento tiene los pesos congelados (`requires_grad_(False)`) y no hay corpus con
+      supervisión para entrenarla, así que se inicializa con una semilla fija y se documenta como
+      lo que es: un cambio de base arbitrario pero estable. Dos ejecuciones con la misma semilla
+      dan la misma proyección, de modo que los experimentos son reproducibles.
+
+    Args:
+        frame_dim: Dimension de las tramas de entrada.
+        d_model: Dimensión de salida esperada por el fragmento.
+        seed: Semilla de inicialización.
+        device: Dispositivo de ejecución.
+    """
+
+    def __init__(self, frame_dim: int, d_model: int, seed: int = 4242, device: str = "cpu") -> None:
+        super().__init__()
+        if frame_dim <= 0 or d_model <= 0:
+            raise FragmentError("frame_dim y d_model deben ser positivos")
+        generator = torch.Generator(device="cpu").manual_seed(seed)
+        # Escalado 1/sqrt(frame_dim): mantiene la varianza de la salida en el mismo orden que la
+        # entrada, que es lo que evita que RMSNorm reciba valores diez veces mayores.
+        scale = 1.0 / math.sqrt(frame_dim)
+        weight = torch.empty(d_model, frame_dim).uniform_(-1.0, 1.0, generator=generator) * scale
+        self.projection = nn.Parameter(weight.to(device=device, dtype=DTYPE), requires_grad=False)
+        self.frame_dim = frame_dim
+        self.d_model = d_model
+
+    @torch.no_grad()
+    def forward(self, frames: Tensor) -> Tensor:
+        """Proyecta ``[..., frame_dim]`` a ``[..., d_model]``.
+
+        Raises:
+            FragmentError: Si la última dimensión no es ``frame_dim`` o no hay elementos.
+        """
+        if frames.dim() < 1 or frames.shape[-1] != self.frame_dim:
+            raise FragmentError(f"se esperaba [..., {self.frame_dim}], llegó {tuple(frames.shape)}")
+        if frames.numel() == 0:
+            raise FragmentError("no hay tramas que proyectar")
+        return frames.to(device=self.projection.device, dtype=DTYPE) @ self.projection.T
+
+
+@dataclass(frozen=True, slots=True)
+class CodeHeadConfig:
+    """Hiperparámetros de la cabeza de códigos.
+
+    Attributes:
+        d_model: Dimensión de las activaciones de entrada.
+        codebook_size: Centroides por etapa del tokenizador.
+        num_stages: Etapas del tokenizador (niveles a predecir).
+        seed: Semilla de inicialización de la capa.
+    """
+
+    d_model: int = 24
+    codebook_size: int = 32
+    num_stages: int = 3
+    seed: int = 31337
+
+    def __post_init__(self) -> None:
+        if self.d_model <= 0 or self.codebook_size < 2 or self.num_stages <= 0:
+            raise FragmentError("d_model, codebook_size y num_stages deben ser válidos")
+
+    @property
+    def num_classes(self) -> int:
+        """Logits por trama: un bloque de ``codebook_size`` por etapa."""
+        return self.codebook_size * self.num_stages
+
+    def to_dict(self) -> dict[str, int]:
+        """Serializa la configuración a un diccionario plano."""
+        return {
+            "d_model": self.d_model,
+            "codebook_size": self.codebook_size,
+            "num_stages": self.num_stages,
+            "seed": self.seed,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> CodeHeadConfig:
+        """Reconstruye la configuración desde un diccionario.
+
+        Raises:
+            FragmentError: Si faltan campos o no son enteros.
+        """
+        return cls(
+            d_model=_coerce_int(payload, "d_model"),
+            codebook_size=_coerce_int(payload, "codebook_size"),
+            num_stages=_coerce_int(payload, "num_stages"),
+            seed=_coerce_int(payload, "seed", 31337),
+        )
+
+
+class NcmCodeHead(nn.Module):
+    """Cabeza lineal que predice los códigos del tokenizador desde activaciones.
+
+    Una sola ``nn.Linear(d_model, codebook_size * num_stages)`` cuyos logits se reordenan a
+    ``[..., num_stages, codebook_size]``: cada etapa es una clasificación independiente sobre la
+    misma activación, no una cadena.
+
+    # Qué es y qué no es
+
+    * **Es** un predictor entrenable de verdad: se ajusta con entropía cruzada contra los códigos
+      que produce `NcmTokenizer.encode_frames` para el mismo texto. Mide precisión por etapa sobre
+      tramas **no vistas** durante el entrenamiento (`scripts/train_ncm_head.py`).
+    * **Es** un sondeo lineal del fragmento: si acierta, dice que la información del código de
+      cuantización es recuperable de la activación; si falla, dice que no lo es.
+    * **No es** la NCM del paper. Faltan las tres piezas que la definen: libros con granularidad
+      **distinta** por nivel, *nested dropout* durante el entrenamiento y predicción
+      **condicionada** del nivel siguiente. Aquí los tres niveles se predicen **en paralelo**
+      desde la misma activación; lo único progresivo es la reconstrucción, que suma centroides
+      nivel a nivel (`generate_coarse_to_fine`).
+    * **No** sustituye al tokenizador. El tokenizador calcula los códigos en forma cerrada
+      (`argmin` de la distancia al libro); esta cabeza los aproxima a partir de la activación. Si
+      se quiere el código exacto de una trama, se usa el tokenizador.
+
+    Args:
+        config: Hiperparámetros de la cabeza.
+        device: Dispositivo de ejecución.
+    """
+
+    def __init__(self, config: CodeHeadConfig | None = None, device: str = "cpu") -> None:
+        super().__init__()
+        self.config = config or CodeHeadConfig()
+        self.device_name = device
+        torch.manual_seed(self.config.seed)
+        self.projection = nn.Linear(self.config.d_model, self.config.num_classes)
+        self.to(device=device, dtype=DTYPE)
+
+    # ------------------------------------------------------------------ metadatos
+    @property
+    def num_stages(self) -> int:
+        """Niveles que predice."""
+        return self.config.num_stages
+
+    @property
+    def codebook_size(self) -> int:
+        """Clases por nivel."""
+        return self.config.codebook_size
+
+    def __repr__(self) -> str:
+        return (
+            f"NcmCodeHead(d_model={self.config.d_model}, stages={self.config.num_stages}, "
+            f"codebook={self.config.codebook_size})"
+        )
+
+    # ------------------------------------------------------------------ ejecución
+    def forward(self, activations: Tensor) -> Tensor:
+        """Logits con forma ``[..., num_stages, codebook_size]``.
+
+        Raises:
+            FragmentError: Si la última dimensión no es ``d_model`` o no hay elementos.
+        """
+        if activations.dim() < 1 or activations.shape[-1] != self.config.d_model:
+            raise FragmentError(
+                f"se esperaba [..., {self.config.d_model}], llegó {tuple(activations.shape)}"
+            )
+        if activations.numel() == 0:
+            raise FragmentError("no hay activaciones que clasificar")
+        flat: Tensor = self.projection(activations.to(device=self.device_name, dtype=DTYPE))
+        return flat.reshape(*flat.shape[:-1], self.config.num_stages, self.config.codebook_size)
+
+    @torch.no_grad()
+    def predict(self, activations: Tensor) -> Tensor:
+        """Códigos predichos ``[..., num_stages]``, en el rango del libro del tokenizador."""
+        return self.forward(activations).argmax(dim=-1)
+
+    @torch.no_grad()
+    def generate_coarse_to_fine(
+        self, activations: Tensor, tokenizer: _CodeDecoder, levels: int | None = None
+    ) -> list[Tensor]:
+        """Predice códigos y reconstruye tramas sumando niveles de forma progresiva.
+
+        # La distinción que importa
+
+        Los códigos de **todos** los niveles se predicen en paralelo, de una sola pasada: la
+        cabeza ve la activación una vez y emite los ``num_stages`` bloques de logits. Lo que es
+        grueso→fino es la **reconstrucción**: con un nivel se obtiene la aproximación más basta
+        (un centroide por trama) y cada nivel extra suma el centroide de su etapa, que es el
+        residuo que la anterior dejó sin explicar.
+
+        Llamarlo generación coarse-to-fine sin decir esto sería vender una mecánica que no
+        existe: en la NCM del paper cada nivel se predice **condicionado** al anterior. Aquí no.
+
+        Args:
+            activations: Activaciones ``[N, d_model]`` o ``[B, N, d_model]`` del fragmento.
+            tokenizer: Tokenizador con ``decode_levels``; se usa sólo su decodificador.
+            levels: Niveles a reconstruir. Por defecto, todos.
+
+        Returns:
+            Lista de ``levels`` tensores, uno por nivel acumulado: el primero usa un nivel, el
+            segundo dos, etc. La forma es la de la entrada sin la última dimensión más
+            ``frame_dim``.
+
+        Raises:
+            FragmentError: Si ``levels`` está fuera de ``[1, num_stages]``.
+        """
+        total = self.config.num_stages if levels is None else levels
+        if not 1 <= total <= self.config.num_stages:
+            raise FragmentError(f"levels debe estar en [1, {self.config.num_stages}], vale {total}")
+        codes = self.predict(activations)
+        if codes.dim() == 3:
+            batch, tokens, stages = codes.shape
+            flat = codes.reshape(batch * tokens, stages)
+            batched: list[Tensor] = []
+            for level in range(1, total + 1):
+                decoded = tokenizer.decode_levels(flat, level)
+                batched.append(decoded.reshape(batch, tokens, decoded.shape[-1]))
+            return batched
+        if codes.dim() != 2:
+            raise FragmentError(f"se esperaban códigos [N, stages], llegó {tuple(codes.shape)}")
+        return [tokenizer.decode_levels(codes, level) for level in range(1, total + 1)]
+
+    # ------------------------------------------------------------------ estado
+    def save(self, path: str | Path) -> None:
+        """Guarda configuración y pesos de la cabeza."""
+        torch.save(
+            {
+                "format": STATE_FORMAT_VERSION,
+                "config": self.config.to_dict(),
+                "state_dict": {key: value.cpu() for key, value in self.state_dict().items()},
+            },
+            path,
+        )
+
+    @classmethod
+    def load(cls, path: str | Path, device: str = "cpu") -> NcmCodeHead:
+        """Carga una cabeza guardada con :meth:`save`.
+
+        Raises:
+            FragmentError: Si el fichero no tiene el formato esperado.
+        """
+        try:
+            payload = torch.load(path, map_location="cpu", weights_only=True)
+        except (RuntimeError, OSError) as exc:
+            raise FragmentError(f"checkpoint ilegible: {exc}") from exc
+        if payload.get("format") != STATE_FORMAT_VERSION:
+            raise FragmentError(f"versión de checkpoint {payload.get('format')!r} incompatible")
+        config_payload = payload.get("config")
+        if not isinstance(config_payload, dict):
+            raise FragmentError("checkpoint sin configuración")
+        state = payload.get("state_dict")
+        if not isinstance(state, dict):
+            raise FragmentError("checkpoint sin pesos")
+        head = cls(CodeHeadConfig.from_dict(config_payload), device=device)
+        try:
+            head.load_state_dict(state)
+        except RuntimeError as exc:
+            raise FragmentError(f"pesos incompatibles: {exc}") from exc
+        return head
