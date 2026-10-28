@@ -23,7 +23,7 @@
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
 | Pasos de verificación | **23**, todos en verde | `scripts/verify.sh` |
-| Documentos | **95** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documentos | **96** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
 | Versión publicada | **2.3.0** | `[workspace.package] version` de `Cargo.toml` |
