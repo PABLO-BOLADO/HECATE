@@ -52,6 +52,26 @@ pub const FRAME_HEADER_BYTES: usize = 4;
 /// reserve memoria arbitraria.
 pub const MAX_PAYLOAD_BYTES: usize = 64 * 1024 * 1024;
 
+/// Bytes del prefijo de longitud que **el transporte** pone delante de cada trama, en big-endian.
+///
+/// # Por qué el transporte necesita su propia longitud
+///
+/// Hasta la `v2.2.0`, el framing de TCP y QUIC no era suyo: leía los 8 bytes de prefijo del
+/// **formato JSON** (ver [`crate::frame::Frame::decode`]) y usaba los cuatro primeros como
+/// longitud de la trama. Eso ataba el transporte al códec. Con una trama compacta —que empieza por
+/// `op, version, total_len`— los cuatro primeros bytes se leían como una longitud de decenas de
+/// megabytes: por debajo del máximo de payload, así que **no daba error**, el `recv` se quedaba
+/// esperando datos que no iban a llegar y la conexión se colgaba en la primera petición.
+///
+/// Ahora la longitud la escribe el transporte, antes de la trama y sin mirar qué lleva dentro. El
+/// códec deja de importar: JSON, compacto o lo que venga. Cuesta 4 bytes por trama, que en un
+/// enlace de banda ancha no se notan y en uno restringido el códec compacto devuelve con creces.
+///
+/// No se reutiliza [`FRAME_HEADER_BYTES`] a propósito: aquél mide el **payload** de una trama del
+/// motor antiguo y éste mide la trama **entera**. Dos cosas distintas con el mismo número invitan a
+/// confundirlas.
+pub const FRAME_LEN_BYTES: usize = 4;
+
 /// Backend de transporte seleccionable.
 ///
 /// Sólo existen las variantes que este crate puede ejecutar. `Ble` y `LoRa` son la excepción
@@ -959,28 +979,32 @@ impl TransportStream for TcpStreamChannel {
         if self.closed {
             return Err(TransportError::Closed);
         }
+        let longitud = u32::try_from(frame.len()).map_err(|_| TransportError::PayloadTooLarge {
+            size: frame.len(),
+            max: MAX_PAYLOAD_BYTES,
+        })?;
+        // El transporte escribe **su** longitud antes de la trama. Es lo único que necesita saber
+        // de ella; lo que venga después lo interpreta el códec.
+        self.writer.write_all(&longitud.to_be_bytes()).await?;
         self.writer.write_all(frame).await?;
         self.writer.flush().await?;
-        self.bytes_sent += frame.len() as u64;
+        self.bytes_sent += (FRAME_LEN_BYTES + frame.len()) as u64;
         Ok(())
     }
 
     async fn recv_frame(&mut self) -> Result<Vec<u8>, TransportError> {
-        let mut prefix = [0_u8; 8];
-        read_exact_or_closed(&mut self.reader, &mut prefix).await?;
-        let total = u32::from_be_bytes([prefix[0], prefix[1], prefix[2], prefix[3]]) as usize;
+        let mut cabecera = [0_u8; FRAME_LEN_BYTES];
+        read_exact_or_closed(&mut self.reader, &mut cabecera).await?;
+        let total = u32::from_be_bytes(cabecera) as usize;
         if total > MAX_PAYLOAD_BYTES {
             return Err(TransportError::Protocol(format!(
                 "la trama declara {total} bytes, más del máximo de {MAX_PAYLOAD_BYTES}"
             )));
         }
-        let mut body = vec![0_u8; total];
-        read_exact_or_closed(&mut self.reader, &mut body).await?;
-        self.bytes_received += (8 + total) as u64;
-        let mut whole = Vec::with_capacity(8 + total);
-        whole.extend_from_slice(&prefix);
-        whole.extend_from_slice(&body);
-        Ok(whole)
+        let mut frame = vec![0_u8; total];
+        read_exact_or_closed(&mut self.reader, &mut frame).await?;
+        self.bytes_received += (FRAME_LEN_BYTES + total) as u64;
+        Ok(frame)
     }
 
     async fn close(&mut self) -> Result<(), TransportError> {
@@ -1390,6 +1414,16 @@ mod stream_tests {
     /// Devuelve la dirección y no el listener porque los tests necesitan las dos mitades por
     /// separado: unos abren flujos contra ella con el conector, y el del listener necesita aceptar
     /// en un `TransportListener` propio.
+    ///
+    /// # Por qué envuelve el socket en `TcpStreamChannel`
+    ///
+    /// Antes usaba `Frame::read_from`/`write_to` directamente sobre el `TcpStream`, que escriben y
+    /// leen la trama desnuda. Desde la `v2.3.0` eso no es el cable: el transporte pone delante su
+    /// propia longitud de 4 bytes ([`FRAME_LEN_BYTES`]). Un eco que hable el formato antiguo
+    /// **no falla, se cuelga**: lee 8 bytes (su prefijo esperado) que ahora son la longitud del
+    /// transporte más los 4 primeros bytes de la trama, y se queda esperando un cuerpo que nunca
+    /// llega con esa cuenta. Es la misma trampa que el códec compacto destapó en la `v2.2.0`:
+    /// **todo instrumento de prueba tiene que leer lo mismo que producción**.
     async fn eco_lento(retraso: Duration) -> SocketAddr {
         let escucha = TcpListener::bind("127.0.0.1:0")
             .await
@@ -1397,12 +1431,18 @@ mod stream_tests {
         let direccion = escucha.local_addr().expect("dirección del eco");
         tokio::spawn(async move {
             loop {
-                let Ok((mut conexion, _)) = escucha.accept().await else {
+                let Ok((conexion, _)) = escucha.accept().await else {
                     return;
                 };
                 tokio::spawn(async move {
+                    let Ok(mut flujo) = TcpStreamChannel::from_stream(conexion) else {
+                        return;
+                    };
                     loop {
-                        let Ok(peticion) = Frame::read_from(&mut conexion).await else {
+                        let Ok(bytes) = flujo.recv_frame().await else {
+                            return;
+                        };
+                        let Ok(peticion) = Frame::decode_auto(&bytes) else {
                             return;
                         };
                         if peticion.header.op == Op::Shutdown {
@@ -1412,7 +1452,10 @@ mod stream_tests {
                             tokio::time::sleep(retraso).await;
                         }
                         let respuesta = Frame::new(HopHeader::query(Op::Health), Vec::new());
-                        if respuesta.write_to(&mut conexion).await.is_err() {
+                        let Ok(encoded) = respuesta.encode() else {
+                            return;
+                        };
+                        if flujo.send_frame(&encoded).await.is_err() {
                             return;
                         }
                     }

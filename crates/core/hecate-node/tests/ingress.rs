@@ -2151,3 +2151,404 @@ fn el_404_dice_si_faltaba_la_especialidad_o_el_modelo() {
         "el mensaje tiene que nombrar el modelo pedido: {mensaje}"
     );
 }
+
+// ------------------------------------------------- verificación del par (v2.3.0)
+
+/// Un par anunciado que **no existe**: el puerto está cerrado, así que su `health` no contesta.
+///
+/// Es el escenario que el anuncio de gossip no distingue: para el registro, este nodo sirve
+/// `ncm-fantasma` y tiene la skill `code`. Sólo un sondeo lo delata.
+fn puerto_sin_nadie() -> u16 {
+    // Se reserva un puerto y se suelta: nadie escucha ahí, que es justo lo que hace falta.
+    let listener = TcpStream::connect(("127.0.0.1", 0));
+    drop(listener);
+    let reserva = std::net::TcpListener::bind("127.0.0.1:0").expect("reservar puerto");
+    let puerto = reserva
+        .local_addr()
+        .expect("dirección de la reserva")
+        .port();
+    drop(reserva);
+    puerto
+}
+
+#[test]
+fn un_par_anunciado_que_esta_caido_se_descarta_antes_de_reenviar() {
+    // El hueco que cierra la v2.3.0: hasta ahora el anuncio de gossip era una **declaración** y
+    // el fallo aparecía como `502` en el reenvío, después de pagar el viaje. Ahora se comprueba
+    // el `health` del par antes de mandarle trabajo.
+    //
+    // Con `--replicated-read-fanout 1` porque es el escenario donde la verificación aplica: con
+    // fan-out mayor ya hay una carrera que tolera el par muerto, y el sondeo previo sólo añadiría
+    // latencia (ver el comentario de `complete()`).
+    let nodo = arrancar_nodo_con(&["--gossip-ingest", "--replicated-read-fanout", "1"]);
+    esperar_ingress(nodo.ingress_port);
+
+    let puerto_muerto = puerto_sin_nadie();
+    let anuncio = anuncio_json("127.0.0.1", puerto_muerto, "ncm-fantasma");
+    let alta = post_json(nodo.ingress_port, "/v1/gossip", &anuncio);
+    assert_eq!(alta.status, 200, "cuerpo: {}", alta.body);
+    assert_eq!(
+        health(nodo.ingress_port)["peers_rejected"],
+        0,
+        "todavía no se ha intentado nada"
+    );
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"ncm-fantasma"}"#,
+    );
+
+    // `502` y no `404`: el experto **existe** en el registro; lo que no hay es quien conteste.
+    // La distinción importa: un `404` se arregla desplegando un experto, un `502` levantando el
+    // que ya está anunciado.
+    assert_eq!(respuesta.status, 502, "cuerpo: {}", respuesta.body);
+    let cuerpo: serde_json::Value = serde_json::from_str(&respuesta.body).expect("JSON");
+    let mensaje = cuerpo["error"]["message"]
+        .as_str()
+        .expect("mensaje de error");
+    assert!(
+        mensaje.contains("no responde") || mensaje.contains("no respondió"),
+        "el mensaje tiene que decir que el par no contestó: {mensaje}"
+    );
+
+    // La cifra que distingue «no había réplica» de «había réplica y estaba muerta».
+    let salud = health(nodo.ingress_port);
+    assert!(
+        salud["peers_rejected"].as_u64().unwrap_or(0) >= 1,
+        "el par caído tenía que contarse como rechazado: {salud}"
+    );
+}
+
+#[test]
+fn un_get_sin_content_length_se_atiende_y_no_se_cierra_en_silencio() {
+    // HTTP válido que el nodo rechazaba: un `GET` no tiene cuerpo, así que omitir
+    // `Content-Length` es correcto (RFC 9110 §8.6). El servidor lo exigía siempre y, al no
+    // encontrarlo, **cerraba la conexión sin responder**. Quien llamaba veía una conexión cortada,
+    // indistinguible de un nodo caído — que es exactamente cómo un par vivo parecía muerto en la
+    // verificación de la v2.3.0.
+    let nodo = arrancar_nodo();
+    esperar_ingress(nodo.ingress_port);
+
+    let mut stream = TcpStream::connect(("127.0.0.1", nodo.ingress_port)).expect("conectar");
+    stream
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .expect("timeout");
+    // Sin `Content-Length`, tal como lo manda un cliente HTTP normal.
+    stream
+        .write_all(b"GET /health HTTP/1.1\r\nHost: localhost\r\nAccept: application/json\r\n\r\n")
+        .expect("escribir");
+    stream.flush().expect("vaciar");
+    let mut raw = String::new();
+    stream.read_to_string(&mut raw).expect("leer");
+    assert!(
+        raw.starts_with("HTTP/1.1 200"),
+        "un GET sin Content-Length tiene que atenderse: {raw}"
+    );
+    assert!(raw.contains("\"alive\":true"), "{raw}");
+}
+
+#[test]
+fn una_peticion_mal_formada_recibe_un_400_y_no_un_cierre_mudo() {
+    // La otra mitad del mismo defecto: si la petición no se puede leer, hay que **decir por qué**.
+    // Un cierre sin respuesta obliga a quien llama a adivinar si el problema es suyo o del nodo.
+    let nodo = arrancar_nodo();
+    esperar_ingress(nodo.ingress_port);
+
+    let mut stream = TcpStream::connect(("127.0.0.1", nodo.ingress_port)).expect("conectar");
+    stream
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .expect("timeout");
+    // Un POST sin Content-Length: aquí sí es un error, porque no se puede saber cuánto cuerpo leer.
+    stream
+        .write_all(b"POST /v1/completions HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        .expect("escribir");
+    stream.flush().expect("vaciar");
+    let mut raw = String::new();
+    stream.read_to_string(&mut raw).expect("leer");
+    assert!(
+        raw.starts_with("HTTP/1.1 400"),
+        "un POST sin Content-Length tiene que dar 400: {raw}"
+    );
+    assert!(
+        raw.contains("Content-Length"),
+        "el motivo tiene que nombrar lo que falta: {raw}"
+    );
+}
+
+// ------------------------------------------------- agregación de especialistas (v2.3.0)
+
+/// Par falso que contesta con un texto fijo, tras un retraso.
+///
+/// Devuelve el mismo cuerpo para cualquier ruta que no sea de cancelación; sirve para medir qué
+/// respuesta elige el agregador, no el protocolo.
+struct ParDeTexto {
+    puerto: u16,
+}
+
+impl ParDeTexto {
+    /// Arranca un par que responde con `texto` en su campo `text`.
+    fn arrancar(texto: &'static str, retraso: Duration) -> Self {
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("bind del par");
+        let puerto = listener.local_addr().expect("dirección").port();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { continue };
+                std::thread::spawn(move || {
+                    let mut buffer = [0u8; 8192];
+                    let Ok(leidos) = stream.read(&mut buffer) else {
+                        return;
+                    };
+                    let peticion = String::from_utf8_lossy(&buffer[..leidos]).to_string();
+                    if peticion.contains("/v1/cancel") {
+                        let cuerpo = r#"{"cancelled":true}"#;
+                        let _ = stream.write_all(
+                            format!(
+                                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\
+                                 Content-Length: {}\r\nConnection: close\r\n\r\n{cuerpo}",
+                                cuerpo.len()
+                            )
+                            .as_bytes(),
+                        );
+                        return;
+                    }
+                    std::thread::sleep(retraso);
+                    let cuerpo = format!(
+                        r#"{{"text":"{texto}","backend":"falso","model_id":"x","served_by":"par","served_by_local":true,"mode":"Standalone","expert":"x","estimated_latency_ms":0.0,"latency_ms":0.0,"tokens":1,"forwarded":false,"routing_note":"par falso"}}"#
+                    );
+                    let _ = stream.write_all(
+                        format!(
+                            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\
+                             Content-Length: {}\r\nConnection: close\r\n\r\n{cuerpo}",
+                            cuerpo.len()
+                        )
+                        .as_bytes(),
+                    );
+                });
+            }
+        });
+        Self { puerto }
+    }
+}
+
+/// Anuncia un par con un modelo y una skill declarada para ese modelo.
+fn anunciar_con_skill(nodo: u16, nombre: &str, puerto: u16, modelo: &str, skill: &str) {
+    let anuncio = serde_json::json!({
+        "message_id": format!("{nombre}:1"),
+        "origin": nombre,
+        "hop": 0,
+        "payload": {
+            "node_id": nombre,
+            "host": "127.0.0.1",
+            "ingress_port": puerto,
+            "worker_port": 9100,
+            "models": [modelo],
+            "skills": { modelo: skill },
+        },
+    });
+    let acuse = post_json(nodo, "/v1/gossip", &anuncio.to_string());
+    assert_eq!(acuse.status, 200, "cuerpo: {}", acuse.body);
+}
+
+#[test]
+fn el_agregador_se_queda_con_la_respuesta_mas_larga() {
+    // El caso del ticket: dos especialistas de la misma skill, uno contesta «Hola» y el otro
+    // «Hola mundo». Sin agregador gana el primero que llega; con `longest` gana el más completo.
+    let corto = ParDeTexto::arrancar("Hola", Duration::from_millis(5));
+    let largo = ParDeTexto::arrancar("Hola mundo", Duration::from_millis(120));
+    let nodo = arrancar_nodo_con(&[
+        "--gossip-ingest",
+        "--skill-top-k",
+        "2",
+        "--skill-aggregate",
+        "longest",
+        // El experto **local** declara `chat`, que no cubre la consulta de `code`: sin esto
+        // ganaria siempre, porque un experto sin skill declarada vale para todo.
+        "--skill",
+        "ncm-test=chat",
+        "--skill",
+        "ncm-corto=code",
+        "--skill",
+        "ncm-largo=code",
+        "--replicated-read-fanout",
+        "1",
+    ]);
+    esperar_ingress(nodo.ingress_port);
+
+    anunciar_con_skill(
+        nodo.ingress_port,
+        "corto",
+        corto.puerto,
+        "ncm-corto",
+        "code",
+    );
+    anunciar_con_skill(
+        nodo.ingress_port,
+        "largo",
+        largo.puerto,
+        "ncm-largo",
+        "code",
+    );
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"escribe una funcion en code","max_tokens":16}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value = serde_json::from_str(&respuesta.body).expect("JSON");
+
+    assert_eq!(
+        parsed["text"], "Hola mundo",
+        "tiene que ganar la respuesta más larga: {parsed}"
+    );
+    assert_eq!(parsed["skill_moe"], 2, "se consultó a dos especialistas");
+    assert_eq!(
+        parsed["skill_moe_agreement"], "divergente",
+        "las respuestas no coincidían y hay que decirlo: {parsed}"
+    );
+    assert_eq!(
+        parsed["skill_moe_discarded"], 1,
+        "se descartó una respuesta"
+    );
+}
+
+#[test]
+fn con_respuestas_identicas_el_agregador_lo_declara_unanime() {
+    // El control que distingue «eligió» de «eligió bien»: si los dos coinciden, no hay nada que
+    // elegir y la respuesta tiene que poder demostrarlo.
+    let uno = ParDeTexto::arrancar("La misma respuesta", Duration::from_millis(5));
+    let dos = ParDeTexto::arrancar("La misma respuesta", Duration::from_millis(80));
+    let nodo = arrancar_nodo_con(&[
+        "--gossip-ingest",
+        "--skill-top-k",
+        "2",
+        "--skill-aggregate",
+        "longest",
+        "--skill",
+        "ncm-test=chat",
+        "--skill",
+        "ncm-uno=code",
+        "--skill",
+        "ncm-dos=code",
+        "--replicated-read-fanout",
+        "1",
+    ]);
+    esperar_ingress(nodo.ingress_port);
+
+    anunciar_con_skill(nodo.ingress_port, "uno", uno.puerto, "ncm-uno", "code");
+    anunciar_con_skill(nodo.ingress_port, "dos", dos.puerto, "ncm-dos", "code");
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"escribe una funcion en code","max_tokens":16}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value = serde_json::from_str(&respuesta.body).expect("JSON");
+    assert_eq!(parsed["skill_moe_agreement"], "unanime", "{parsed}");
+    assert_eq!(parsed["text"], "La misma respuesta");
+}
+
+#[test]
+fn por_omision_gana_el_primero_que_acierta_y_no_se_espera_al_lento() {
+    // El valor por omisión importa: encender la agregación sin querer cambiaría la latencia de
+    // todo el que use `--skill-top-k`. Con `first`, la respuesta llega antes que el lento.
+    let rapido = ParDeTexto::arrancar("rapido", Duration::from_millis(5));
+    let lento = ParDeTexto::arrancar(
+        "lento con mas texto que el rapido",
+        Duration::from_millis(900),
+    );
+    let nodo = arrancar_nodo_con(&[
+        "--gossip-ingest",
+        "--skill-top-k",
+        "2",
+        "--skill",
+        "ncm-test=chat",
+        "--skill",
+        "ncm-rapido=code",
+        "--skill",
+        "ncm-lento=code",
+        "--replicated-read-fanout",
+        "1",
+    ]);
+    esperar_ingress(nodo.ingress_port);
+
+    anunciar_con_skill(
+        nodo.ingress_port,
+        "rapido",
+        rapido.puerto,
+        "ncm-rapido",
+        "code",
+    );
+    anunciar_con_skill(
+        nodo.ingress_port,
+        "lento",
+        lento.puerto,
+        "ncm-lento",
+        "code",
+    );
+
+    let arranque = Instant::now();
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"escribe una funcion en code","max_tokens":16}"#,
+    );
+    let transcurrido = arranque.elapsed();
+
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value = serde_json::from_str(&respuesta.body).expect("JSON");
+    assert_eq!(parsed["skill_moe"], 2, "se consultó a dos");
+    assert!(
+        parsed.get("skill_moe_agreement").is_none(),
+        "sin agregación no hay acuerdo que declarar: {parsed}"
+    );
+    // El lento tarda 900 ms. Si la respuesta llegara cerca de eso, la agregación estaría encendida
+    // por omisión, que es justo lo que este test impide.
+    assert!(
+        transcurrido < Duration::from_millis(600),
+        "se esperó al lento ({transcurrido:?}): `first` no está esperando al primero que acierta"
+    );
+}
+
+#[test]
+fn un_par_vivo_si_recibe_la_peticion() {
+    // Control positivo: sin él, el test anterior pasaría aunque la verificación rechazara
+    // **siempre**, que sería una avería peor que el defecto que se cierra.
+    let par = arrancar_nodo_de("par-vivo", "ncm-vecino", &[]);
+    esperar_ingress(par.ingress_port);
+
+    // Comprobación del propio instrumento: si el par no contesta a `health` desde el test, el
+    // fallo está en el andamio y no en la verificación que se quiere medir.
+    let salud_par = health(par.ingress_port);
+    assert_eq!(
+        salud_par["alive"], true,
+        "el nodo de apoyo no está vivo en su ingress: {salud_par}"
+    );
+
+    let nodo = arrancar_nodo_con(&["--gossip-ingest", "--replicated-read-fanout", "1"]);
+    esperar_ingress(nodo.ingress_port);
+
+    let anuncio = anuncio_json("127.0.0.1", par.ingress_port, "ncm-vecino");
+    let alta = post_json(nodo.ingress_port, "/v1/gossip", &anuncio);
+    assert_eq!(alta.status, 200, "cuerpo: {}", alta.body);
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola vecino","model_id":"ncm-vecino"}"#,
+    );
+    assert_eq!(
+        respuesta.status, 200,
+        "un par vivo tiene que atendir la petición: {}",
+        respuesta.body
+    );
+    let cuerpo: serde_json::Value = serde_json::from_str(&respuesta.body).expect("JSON");
+    assert_eq!(cuerpo["forwarded"], serde_json::Value::Bool(true));
+    assert_eq!(
+        health(nodo.ingress_port)["peers_rejected"],
+        0,
+        "no se puede rechazar a un par que está vivo"
+    );
+}

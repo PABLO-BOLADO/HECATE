@@ -838,6 +838,28 @@ mod tests {
         .expect("configuración válida")
     }
 
+    /// Abre una conexión **por el transporte** y manda un `health`.
+    ///
+    /// No se usa `Frame::write_to` sobre un socket crudo porque desde la `v2.3.0` el cable no es la
+    /// trama: el transporte escribe su propia longitud delante
+    /// ([`crate::transport::FRAME_LEN_BYTES`]). Un test que escriba la trama desnuda en el socket
+    /// mide un formato que ya no existe.
+    async fn saludar_por_el_transporte(address: SocketAddr) -> Frame {
+        use crate::transport::TransportConnector;
+
+        let mut stream = crate::TcpStreamConnector
+            .connect(address)
+            .await
+            .expect("conecta por el transporte");
+        let peticion = Frame::new(HopHeader::query(Op::Health), Vec::new());
+        stream
+            .send_frame(&peticion.encode().expect("codifica health"))
+            .await
+            .expect("envía health");
+        let bytes = stream.recv_frame().await.expect("lee health");
+        Frame::decode_auto(&bytes).expect("decodifica health")
+    }
+
     #[tokio::test]
     async fn el_worker_pide_flujos_al_listener_inyectado() {
         let listener =
@@ -849,17 +871,7 @@ mod tests {
         let address = worker.local_addr().expect("dirección local");
         let handle = tokio::spawn(async move { worker.serve().await });
 
-        // El cable no cambia: el cliente escribe la trama tal cual, como siempre.
-        let mut stream = tokio::net::TcpStream::connect(address)
-            .await
-            .expect("conecta");
-        Frame::new(HopHeader::query(Op::Health), Vec::new())
-            .write_to(&mut stream)
-            .await
-            .expect("escribe health");
-        let response = Frame::read_from(&mut stream)
-            .await
-            .expect("lee health por el motor");
+        let response = saludar_por_el_transporte(address).await;
         assert_eq!(response.header.op, Op::Health);
 
         // Una conexión aceptada => el listener inyectado se usó. El valor exacto depende de
@@ -873,14 +885,7 @@ mod tests {
         );
 
         // Una segunda conexión debe volver a pasar por el listener.
-        let mut otro = tokio::net::TcpStream::connect(address)
-            .await
-            .expect("conecta");
-        Frame::new(HopHeader::query(Op::Health), Vec::new())
-            .write_to(&mut otro)
-            .await
-            .expect("escribe health");
-        let segunda = Frame::read_from(&mut otro).await.expect("lee health");
+        let segunda = saludar_por_el_transporte(address).await;
         assert_eq!(segunda.header.op, Op::Health);
         assert!(
             listener
@@ -895,22 +900,15 @@ mod tests {
 
     #[tokio::test]
     async fn el_listener_por_defecto_habla_el_mismo_cable() {
-        // Sin inyectar nada, el worker abre TCP; el cliente directo debe seguir entendiéndose.
-        // Esto fija la compatibilidad del formato de cable.
+        // Sin inyectar nada, el worker abre TCP; un cliente que use el transporte debe
+        // entenderse. Esto fija la compatibilidad del formato de cable.
         let worker = Worker::bind(config("127.0.0.1:0".parse().expect("dirección")))
             .await
             .expect("bind");
         let address = worker.local_addr().expect("dirección local");
         let handle = tokio::spawn(async move { worker.serve().await });
 
-        let mut stream = tokio::net::TcpStream::connect(address)
-            .await
-            .expect("conecta");
-        Frame::new(HopHeader::query(Op::Health), Vec::new())
-            .write_to(&mut stream)
-            .await
-            .expect("escribe health");
-        let raw = Frame::read_from(&mut stream).await.expect("lee health");
+        let raw = saludar_por_el_transporte(address).await;
         assert_eq!(raw.header.op, Op::Health);
 
         handle.abort();

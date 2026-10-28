@@ -129,7 +129,7 @@ use mesh_router::{
     ExpertHandle, ExpertRegistry, ExpertRouter, LatencyEstimate, LocalFirstExpertRouter, NodeId,
     Query, SkillTag,
 };
-use mesh_worker_net::backend::http::{Endpoint, post_json, post_json_with_headers};
+use mesh_worker_net::backend::http::{Endpoint, get, post_json, post_json_with_headers};
 use mesh_worker_net::{CompletionRequest, ForwardAdmission, ForwardDecision, InferenceBackend};
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -253,6 +253,73 @@ pub const DISCOVERY_WAIT_MAX: Duration = Duration::from_secs(2);
 /// multiplicado el coste de todo el clúster para mejorar el caso en el que el operador declara
 /// varias IA para la misma skill, que es el raro.
 pub const SKILL_TOP_K_DEFAULT: usize = 1;
+
+/// Qué hacer con las respuestas de los `k` especialistas reclutados.
+///
+/// # Por qué esto no es «Skill-MoE» en el sentido del paper
+///
+/// Un MoE de verdad **combina** las salidas de sus expertos: suma activaciones ponderadas por las
+/// puertas, o vota tokens con las probabilidades de cada uno. Aquí las respuestas son **texto
+/// generado** por modelos distintos, y no hay forma de combinarlas sin volver a pasar por un modelo
+/// —que sería otro modelo, no una suma— ni de puntuar cuál es mejor sin una métrica de calidad que
+/// este repositorio no tiene.
+///
+/// Lo que hay es una **elección**, no una fusión, y el nombre lo dice. Se declara aquí en vez de
+/// venderlo como agregación para que nadie lea «MoE» y crea que hay puertas.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum SkillAggregation {
+    /// Gana el primero que acierta; los demás se cancelan en local y en remoto.
+    ///
+    /// Es el comportamiento de la `v2.2.0` y el más barato: se paga `k` veces el cómputo pero la
+    /// latencia es la del más rápido. Por omisión.
+    #[default]
+    First,
+    /// Se espera a **todos** y se elige la respuesta de texto más larga.
+    ///
+    /// # Por qué «la más larga» y no «la mejor»
+    ///
+    /// Porque no hay forma de saber cuál es la mejor. La longitud es un criterio **medible** y
+    /// determinista, y en el caso típico —un experto que contesta con una línea y otro que
+    /// desarrolla— acierta. Pero es una heurística, no una medida de calidad, y hay casos donde se
+    /// equivoca: la respuesta más larga puede ser la que se fue por las ramas. Se declara en la
+    /// respuesta (`skill_moe_agreement`) y en el ADR.
+    ///
+    /// Cuesta la latencia del **más lento** de los `k`, que es lo contrario de lo que compra la
+    /// lectura replicada. Se enciende a sabiendas.
+    Longest,
+}
+
+impl SkillAggregation {
+    /// Nombre para logs y para la bandera de línea de órdenes.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::First => "first",
+            Self::Longest => "longest",
+        }
+    }
+
+    /// Interpreta el valor de `--skill-aggregate`.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve un mensaje con el valor recibido si no es `first` ni `longest`.
+    pub fn parse(raw: &str) -> Result<Self, String> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "first" => Ok(Self::First),
+            "longest" => Ok(Self::Longest),
+            other => Err(format!(
+                "agregación desconocida: {other:?} (usa `first` o `longest`)"
+            )),
+        }
+    }
+}
+
+impl std::fmt::Display for SkillAggregation {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.as_str())
+    }
+}
 
 /// Techo de expertos reclutados por consulta.
 ///
@@ -532,8 +599,15 @@ pub struct IngressState {
     peer_queries_answered: Arc<std::sync::atomic::AtomicU64>,
     /// Consultas de descubrimiento ajenas que este nodo reenvió a sus pares.
     peer_queries_relayed: Arc<std::sync::atomic::AtomicU64>,
+    /// Pares que se descartaron porque **no confirmaron** estar vivos antes del reenvío.
+    ///
+    /// Un par anunciado que no contesta al `health` se salta; esta cifra es lo que distingue
+    /// «no había réplica» de «había réplica y estaba muerta».
+    peers_rejected: Arc<std::sync::atomic::AtomicU64>,
     /// Expertos reclutados a la vez por consulta. Ver [`SKILL_TOP_K_DEFAULT`].
     skill_top_k: usize,
+    /// Qué hacer cuando varios especialistas contestan. Ver [`SkillAggregation`].
+    skill_aggregate: SkillAggregation,
 }
 
 impl std::fmt::Debug for IngressState {
@@ -615,6 +689,11 @@ pub struct IngressConfig {
     /// varios especialistas en paralelo y gana el primero que acierta; el coste es `k` veces el
     /// cómputo y se declara en la respuesta con `skill_moe`.
     pub skill_top_k: usize,
+    /// Qué hacer cuando varios especialistas contestan.
+    ///
+    /// Por omisión, [`SkillAggregation::First`]: gana el primero que acierta y los demás se
+    /// cancelan. Es el comportamiento de la `v2.2.0` y sigue siendo el más barato en latencia.
+    pub skill_aggregate: SkillAggregation,
 }
 
 impl IngressConfig {
@@ -638,6 +717,7 @@ impl IngressConfig {
             worker_port: 0,
             peer_query_fanout: PEER_QUERY_FANOUT,
             skill_top_k: SKILL_TOP_K_DEFAULT,
+            skill_aggregate: SkillAggregation::First,
         }
     }
 }
@@ -682,7 +762,9 @@ impl IngressState {
             peer_queries_sent: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             peer_queries_answered: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             peer_queries_relayed: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            peers_rejected: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             skill_top_k: config.skill_top_k.clamp(1, SKILL_TOP_K_MAX),
+            skill_aggregate: config.skill_aggregate,
         }
     }
 
@@ -908,6 +990,13 @@ impl IngressState {
     #[must_use]
     pub fn peer_queries_relayed(&self) -> u64 {
         self.peer_queries_relayed
+            .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Pares anunciados que se descartaron porque no confirmaron estar vivos.
+    #[must_use]
+    pub fn peers_rejected(&self) -> u64 {
+        self.peers_rejected
             .load(std::sync::atomic::Ordering::Relaxed)
     }
 
@@ -1635,6 +1724,54 @@ impl IngressState {
             return self.sin_destinatario(&query, &model_id, coste_espera);
         };
 
+        // # Verificación del par antes de creerle (v2.3.0)
+        //
+        // Hasta la `v2.2.0`, la consulta activa preguntaba «¿quién sirvemath?» y el par
+        // contestaba con su anuncio. Pero **un anuncio es una declaración, no una prueba**: un
+        // nodo puede decir que sirve `math` y estar caído —o no servirlo—, y el fallo aparecía
+        // como un `502` en el reenvío, después de pagar el viaje.
+        //
+        // Aquí se comprueba **antes** de enrutar. Se hace en el ingress y no en
+        // `mesh_router::ExpertRouter` a propósito: ese crate no depende de `tokio` ni hace E/S, y
+        // esa pureza es lo que lo mantiene determinista y probable en un test unitario. Meter un
+        // `async fn` allí habría roto la propiedad para ganar nada.
+        //
+        // # Por qué sólo cuando hay **un** destinatario
+        //
+        // El sondeo cuesta un RTT. Con `--replicated-read-fanout` o `--skill-top-k` por encima de
+        // 1 ya hay una carrera: si el par está muerto, su intento falla rápido y gana otro. Pagar
+        // el RTT de un `health` **además** de la carrera no compra nada y se nota — medido con un
+        // par que tarda 600 ms en contestar, la verificación previa doblaba la latencia de la
+        // petición (lo cazó `la_lectura_replicada_devuelve_la_del_par_rapido`). Con un solo
+        // destino, en cambio, no hay plan B y el sondeo es la única forma de no mandar el trabajo
+        // a un nodo muerto.
+        let hay_carrera = self.replicated_read_fanout > 1 || top_k > 1;
+        let selection = if selection.is_local || hay_carrera {
+            selection
+        } else {
+            match self.confirmar_par(&selection).await {
+                Ok(()) => selection,
+                Err(motivo) => {
+                    // El par no está. Se devuelve la petición al router **sin** él, para que
+                    // elija otra réplica si la hay, en vez de fallar en el primer intento.
+                    warn!(
+                        node = %self.node_id,
+                        peer = %selection.node.as_ref().map_or_else(String::new, ToString::to_string),
+                        %motivo,
+                        "el par no confirmó; se busca otra réplica"
+                    );
+                    self.peers_rejected
+                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    match self.buscar_otro_experto(&query, &selections).await {
+                        Some(otro) => otro,
+                        None => {
+                            return self.sin_par_verificado(&model_id, &motivo, started);
+                        }
+                    }
+                }
+            }
+        };
+
         let routing_note = if selection.is_local {
             "el router eligió el experto local".to_owned()
         } else {
@@ -1936,6 +2073,8 @@ impl IngressState {
         }
 
         let mut last_failure: Option<(u16, serde_json::Value)> = None;
+        // Con `Longest` se recogen **todas** las respuestas correctas antes de decidir.
+        let mut recogidas: Vec<(usize, u16, serde_json::Value)> = Vec::new();
         loop {
             if candidates.is_empty() {
                 break;
@@ -1949,6 +2088,11 @@ impl IngressState {
                 .and_then(|selection| selection.node.as_ref())
                 .map_or_else(|| "un par".to_owned(), ToString::to_string);
             if status < 500 {
+                if self.skill_aggregate == SkillAggregation::Longest {
+                    // No se cancela a los demás: se les espera. Es el coste declarado de agregar.
+                    recogidas.push((index, status, value));
+                    continue;
+                }
                 let local = self.cancel_losers(candidates);
                 let remote = self.cancel_remotes(expertos, &ids, index);
                 let resumen = format!(
@@ -1973,6 +2117,10 @@ impl IngressState {
             last_failure = Some((status, value));
         }
 
+        if self.skill_aggregate == SkillAggregation::Longest && !recogidas.is_empty() {
+            return Self::agregar_por_longitud(recogidas, &modelos, &routing_note, started);
+        }
+
         let (status, mut value) = last_failure
             .unwrap_or_else(|| error_body(502, "no quedaban especialistas a los que pedir"));
         if let Some(map) = value.as_object_mut() {
@@ -1980,6 +2128,90 @@ impl IngressState {
             map.insert(
                 "skill_moe_models".to_owned(),
                 serde_json::json!(modelos.clone()),
+            );
+        }
+        (status, value)
+    }
+
+    /// Elige entre varias respuestas de especialistas la del texto más largo.
+    ///
+    /// # Qué se declara en la respuesta
+    ///
+    /// - `skill_moe` y `skill_moe_models`: el coste pagado, igual que en el camino `First`.
+    /// - `skill_moe_agreement`: `"unanime"` si todos los textos coinciden, `"divergente"` si no.
+    /// - `skill_moe_discarded`: cuántas respuestas correctas se descartaron al elegir. Sin esta
+    ///   cifra, quien lea la respuesta no puede saber si hubo consenso o una elección.
+    ///
+    /// # Por qué no se finge una fusión
+    ///
+    /// Concatenar los textos de dos modelos distintos produce algo que **ninguno** de los dos
+    /// habría dicho, y presentarlo como «la respuesta del enjambre» sería inventar una garantía.
+    /// Se elige una respuesta real, se dice cuál y se declara el criterio. Un agregador de verdad
+    /// necesita una métrica de calidad que este repositorio no tiene: está en `STATUS.md`.
+    fn agregar_por_longitud(
+        recogidas: Vec<(usize, u16, serde_json::Value)>,
+        modelos: &[String],
+        routing_note: &str,
+        started: Instant,
+    ) -> (u16, serde_json::Value) {
+        let total = recogidas.len();
+        // El ganador es el de `text` más largo. El desempate es el índice, para que dos respuestas
+        // de la misma longitud den siempre el mismo resultado: un agregador que cambia de opinión
+        // entre ejecuciones idénticas no se puede probar.
+        let ganador = recogidas
+            .iter()
+            .enumerate()
+            .max_by_key(|(orden, (_, _, value))| {
+                (
+                    value
+                        .get("text")
+                        .and_then(|t| t.as_str())
+                        .map_or(0, str::len),
+                    // `max_by_key` se queda con el ÚLTIMO máximo, así que se invierte el índice
+                    // para que gane el primero ante un empate.
+                    std::cmp::Reverse(*orden),
+                )
+            })
+            .map(|(_, (index, status, value))| (*index, *status, value.clone()));
+        let Some((index, status, mut value)) = ganador else {
+            return error_body(
+                502,
+                "ningún especialista devolvió una respuesta aprovechable",
+            );
+        };
+
+        let e = recogidas
+            .iter()
+            .filter_map(|(_, _, other)| other.get("text").and_then(|t| t.as_str()))
+            .collect::<Vec<_>>();
+        let unanime = e.windows(2).all(|par| par[0] == par[1]);
+        let descartadas = total.saturating_sub(1);
+        let resumen = format!(
+            "{routing_note}; skill-moe a {total} especialistas ({}), se eligió la respuesta de {} \
+             por longitud ({descartadas} descartadas, {})",
+            modelos.join(", "),
+            modelos.get(index).map_or("un experto", String::as_str),
+            if unanime {
+                "las respuestas coincidían"
+            } else {
+                "divergían"
+            }
+        );
+        let (status, annotated) = Self::annotate(status, value.clone(), resumen, started, None);
+        value = annotated;
+        if let Some(map) = value.as_object_mut() {
+            map.insert("skill_moe".to_owned(), serde_json::json!(modelos.len()));
+            map.insert(
+                "skill_moe_models".to_owned(),
+                serde_json::json!(modelos.to_vec()),
+            );
+            map.insert(
+                "skill_moe_agreement".to_owned(),
+                serde_json::json!(if unanime { "unanime" } else { "divergente" }),
+            );
+            map.insert(
+                "skill_moe_discarded".to_owned(),
+                serde_json::json!(descartadas),
             );
         }
         (status, value)
@@ -2187,6 +2419,107 @@ impl IngressState {
             return None;
         }
         Some(format!("http://{}:{}", found.host, port as u16))
+    }
+
+    /// Comprueba que un par está vivo **antes** de mandarle trabajo.
+    ///
+    /// Pide `GET /health` al ingress del par. Que conteste `2xx` prueba dos cosas de golpe: que el
+    /// proceso está arriba y que su ingress habla HTTP — que es exactamente lo que el reenvío va a
+    /// necesitar. Un sondeo a nivel de socket no probaría la segunda.
+    ///
+    /// # Qué **no** prueba
+    ///
+    /// Que el par sirva de verdad el modelo que anunció. Eso exigiría un `Forward` real, que es
+    /// justo el trabajo que se quiere evitar mandar, o un `Describe` contra el **worker** —otro
+    /// puerto, otro contrato—. Lo que queda abierto se declara en `STATUS.md`: la verificación
+    /// descarta al caído, no al mentiroso.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el motivo en texto, para que el `warn!` de quien llama diga algo útil.
+    async fn confirmar_par(&self, selection: &mesh_router::ExpertSelection) -> Result<(), String> {
+        let Some(node) = selection.node.as_ref() else {
+            return Err("el router devolvió un experto remoto sin nodo".to_owned());
+        };
+        let Some(base) = self.peer_ingress_url(node) else {
+            return Err(format!("el par {node} no anuncia un ingress utilizable"));
+        };
+        let Ok(endpoint) = Endpoint::parse(&format!("{base}{HEALTH_PATH}")) else {
+            return Err(format!("URL de sondeo inválida: {base}{HEALTH_PATH}"));
+        };
+        match get(&endpoint, self.forward_timeout).await {
+            Ok(response) if response.status < 400 => Ok(()),
+            Ok(response) => Err(format!("el par {node} respondió {}", response.status)),
+            Err(error) => Err(format!("el par {node} no responde: {error}")),
+        }
+    }
+
+    /// Busca otra réplica entre los candidatos que el router ya había propuesto.
+    ///
+    /// Se reutiliza la lista de `route()` en vez de volver a enrutar: así el orden del router se
+    /// respeta y no se repite el trabajo de puntuar. Se verifica cada candidato restante, en orden,
+    /// y se devuelve el primero que confirme.
+    async fn buscar_otro_experto(
+        &self,
+        query: &mesh_router::Query,
+        ya_probados: &[mesh_router::ExpertSelection],
+    ) -> Option<mesh_router::ExpertSelection> {
+        let candidatos =
+            self.router
+                .route(query, &self.build_registry(), self.replicated_read_fanout);
+        for candidato in candidatos {
+            // Se salta el que acaba de fallar y los locales: el local no necesita sondeo.
+            if ya_probados.first().is_some_and(|first| {
+                first.node == candidato.node && first.handle.id == candidato.handle.id
+            }) {
+                continue;
+            }
+            if candidato.is_local {
+                return Some(candidato);
+            }
+            if self.confirmar_par(&candidato).await.is_ok() {
+                return Some(candidato);
+            }
+            self.peers_rejected
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
+        None
+    }
+
+    /// Respuesta cuando ningún par confirmó estar vivo.
+    ///
+    /// Es un `502` y no un `404`: el `404` significa «no hay nadie que sirva esto», y aquí sí hay
+    /// alguien anunciado — lo que no hay es alguien que conteste. Distinguirlos importa para quien
+    /// opera: un `404` se arregla desplegando un experto, un `502` se arregla levantando el que
+    /// ya está anunciado.
+    fn sin_par_verificado(
+        &self,
+        model_id: &str,
+        motivo: &str,
+        started: Instant,
+    ) -> (u16, serde_json::Value) {
+        let mut body = error_body(
+            502,
+            &format!(
+                "ningún par confirmó estar vivo para el modelo `{model_id}`: {motivo}. El anuncio \
+                 de un par es una declaración, no una prueba; se comprobó su `{HEALTH_PATH}` antes \
+                 de reenviar y no contestó"
+            ),
+        );
+        if let Some(map) = body.1.as_object_mut() {
+            map.insert(
+                "peers_rejected".to_owned(),
+                serde_json::json!(
+                    self.peers_rejected
+                        .load(std::sync::atomic::Ordering::Relaxed)
+                ),
+            );
+            map.insert(
+                "latency_ms".to_owned(),
+                serde_json::json!(started.elapsed().as_secs_f64() * 1000.0),
+            );
+        }
+        body
     }
 }
 
@@ -2431,11 +2764,36 @@ where
 }
 
 /// Atiende una conexión completa.
+///
+/// Una petición mal formada **se contesta**, no se cierra. Cerrar en silencio convierte un error de
+/// cliente en un «no responde» indistinguible de un nodo caído: quien llama ve una conexión que se
+/// corta y no puede saber si el problema es su petición o el servidor. Lo destapó la verificación
+/// de pares de la `v2.3.0`, donde un par vivo parecía muerto por mandar un `GET` sin
+/// `Content-Length`.
 async fn handle_connection(
     mut stream: TcpStream,
     state: Arc<IngressState>,
 ) -> Result<(), IngressError> {
-    let request = read_request(&mut stream).await?;
+    let request = match read_request(&mut stream).await {
+        Ok(request) => request,
+        Err(error) => {
+            // Se intenta contestar con el motivo; si el socket ya no acepta escritura, no hay nada
+            // más que hacer y se devuelve el error para que quede en el log.
+            let status = match error {
+                IngressError::TooLarge(_) => 413,
+                _ => 400,
+            };
+            let (_, body) = error_body(status, &error.to_string());
+            write_json(
+                &mut stream,
+                status,
+                reason_phrase(status),
+                &body.to_string(),
+            )
+            .await?;
+            return Err(error);
+        }
+    };
     let (status, body) = dispatch(&request, &state).await;
     let reason = reason_phrase(status);
     write_json(&mut stream, status, reason, &body.to_string()).await?;
@@ -2448,23 +2806,24 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
         return (
             200,
             serde_json::json!({
-                "alive": true,
-                "node": state.node_id(),
-                "model": state.model(),
-                "backend": state.has_backend(),
-                "mode": mode_label(&state.controller),
-                "skills": state.declared_skills(),
-                "hedges_cancelled": state.hedges_cancelled(),
-                "remote_cancels_sent": state.remote_cancels_sent(),
-                "in_flight": state.in_flight_len(),
-                "discovery_waits": state.discovery_waits(),
-                "discovery_rescued": state.discovery_rescued(),
-                "peer_queries_sent": state.peer_queries_sent(),
-                "peer_queries_answered": state.peer_queries_answered(),
-                "peer_queries_relayed": state.peer_queries_relayed(),
-                "gossip_require_signed": state.require_signed_gossip,
-                "gossip_pinned_nodes": state.pinned_nodes(),
-            }),
+                    "alive": true,
+                    "node": state.node_id(),
+                    "model": state.model(),
+                    "backend": state.has_backend(),
+                    "mode": mode_label(&state.controller),
+                    "skills": state.declared_skills(),
+                    "hedges_cancelled": state.hedges_cancelled(),
+                    "remote_cancels_sent": state.remote_cancels_sent(),
+                    "in_flight": state.in_flight_len(),
+                    "discovery_waits": state.discovery_waits(),
+                    "discovery_rescued": state.discovery_rescued(),
+                    "peer_queries_sent": state.peer_queries_sent(),
+                    "peer_queries_answered": state.peer_queries_answered(),
+                    "peer_queries_relayed": state.peer_queries_relayed(),
+            "peers_rejected": state.peers_rejected(),
+                    "gossip_require_signed": state.require_signed_gossip,
+                    "gossip_pinned_nodes": state.pinned_nodes(),
+                }),
         );
     }
     if request.method != "POST" {
@@ -2637,8 +2996,32 @@ async fn read_request(stream: &mut TcpStream) -> Result<HttpRequest, IngressErro
         }
         headers.insert(name.to_lowercase(), value.to_owned());
     }
-    let content_length = content_length
-        .ok_or_else(|| IngressError::BadRequest("falta Content-Length".to_owned()))?;
+    // `Content-Length` sólo se exige cuando la petición **puede** traer cuerpo.
+    //
+    // Antes se exigía siempre, y eso hacía que un `GET /health` sin `Content-Length` —que es HTTP
+    // perfectamente válido: un GET no tiene cuerpo— se rechazara con un `400` y, peor, que la
+    // conexión se cerrara **sin responder nada**, porque el error de lectura aborta antes de
+    // escribir. Lo destapó la verificación de pares de la `v2.3.0`: el cliente HTTP del crate
+    // manda `GET` sin `Content-Length` (RFC 9110: es correcto omitirlo cuando no hay cuerpo) y
+    // recibía una conexión cerrada en vez de un estado, así que un par **vivo** parecía muerto.
+    //
+    // Efecto colateral que esto arregla: el propio `GET /health` del nodo era inalcanzable con un
+    // cliente HTTP estándar. El test que lo comprobaba mandaba `Content-Length: 0` a mano y por
+    // eso no lo detectó.
+    let content_length = match content_length {
+        Some(length) => length,
+        // Sin longitud en un método con cuerpo declarado no se puede adivinar el tamaño.
+        None if method.eq_ignore_ascii_case("POST")
+            || method.eq_ignore_ascii_case("PUT")
+            || method.eq_ignore_ascii_case("PATCH") =>
+        {
+            return Err(IngressError::BadRequest(format!(
+                "falta Content-Length en una petición {method}"
+            )));
+        }
+        // `GET`, `HEAD`, `DELETE`, `OPTIONS`: sin longitud no hay cuerpo, y eso es válido.
+        None => 0,
+    };
     if content_length > MAX_BODY_BYTES {
         return Err(IngressError::TooLarge(format!(
             "el cuerpo supera {MAX_BODY_BYTES} bytes"

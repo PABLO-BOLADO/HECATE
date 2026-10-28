@@ -307,7 +307,15 @@ impl Frame {
         Ok(buffer)
     }
 
-    /// Escribe la trama en un stream (una sola llamada de escritura).
+    /// Escribe la trama en un stream **tal y como viaja por el cable**.
+    ///
+    /// El cable no es la trama: desde la `v2.3.0` el transporte antepone su propia longitud
+    /// ([`crate::transport::FRAME_LEN_BYTES`]), y el códec deja de importar. Esta función escribe
+    /// ese formato completo, así que un cliente hecho a mano y el `TcpStreamChannel` hablan lo
+    /// mismo.
+    ///
+    /// Para el formato **en memoria** (un `Vec<u8>` que se pasa a otra capa, o que se compara en un
+    /// test) se usa [`Frame::encode`], que no lleva el prefijo del transporte.
     ///
     /// # Errors
     /// Devuelve [`WorkerError::Io`] si la escritura falla.
@@ -316,6 +324,12 @@ impl Frame {
         W: AsyncWrite + Unpin,
     {
         let bytes = self.encode()?;
+        let longitud = u32::try_from(bytes.len())
+            .map_err(|_| WorkerError::Header("trama demasiado larga".to_owned()))?;
+        writer
+            .write_all(&longitud.to_be_bytes())
+            .await
+            .map_err(|source| io_error("escritura de longitud", source))?;
         writer
             .write_all(&bytes)
             .await
@@ -791,11 +805,15 @@ impl Frame {
         Ok(Self { header, payload })
     }
 
-    /// Lee una trama de un stream.
+    /// Lee una trama de un stream **tal y como viaja por el cable**.
     ///
-    /// Delega el análisis en [`Frame::decode`] para que el formato esté escrito **una sola vez**:
-    /// con dos copias, un cambio en el prefijo se aplicaría en una y no en la otra, y el desajuste
-    /// sólo se vería en producción.
+    /// Es el simétrico de [`Frame::write_to`]: lee la longitud del transporte
+    /// ([`crate::transport::FRAME_LEN_BYTES`]) y después la trama entera, que se analiza con
+    /// [`Frame::decode`] para que el formato esté escrito **una sola vez**. Con dos copias, un
+    /// cambio en el prefijo se aplicaría en una y no en la otra, y el desajuste sólo se vería en
+    /// producción.
+    ///
+    /// Para leer de un buffer ya en memoria se usa [`Frame::decode`], que no lleva prefijo.
     ///
     /// # Errors
     /// Devuelve [`WorkerError::Io`] si el par cierra la conexión y
@@ -804,37 +822,26 @@ impl Frame {
     where
         R: AsyncRead + Unpin,
     {
-        let mut prefix = [0_u8; 8];
+        let mut cabecera = [0_u8; crate::transport::FRAME_LEN_BYTES];
         reader
-            .read_exact(&mut prefix)
+            .read_exact(&mut cabecera)
             .await
-            .map_err(|source| io_error("lectura de prefijo", source))?;
-        let total_len = u32::from_be_bytes([prefix[0], prefix[1], prefix[2], prefix[3]]) as usize;
-        let header_len = u32::from_be_bytes([prefix[4], prefix[5], prefix[6], prefix[7]]) as usize;
-        // Estas dos comprobaciones van **antes** de leer el cuerpo y no se delegan en `decode`,
-        // aunque éste también las haga: si `total_len` es absurdo, leer primero para rechazar
-        // después significa reservar memoria según lo que diga un par hostil.
-        if header_len > MAX_HEADER_BYTES {
+            .map_err(|source| io_error("lectura de longitud", source))?;
+        let longitud = u32::from_be_bytes(cabecera) as usize;
+        // La comprobación va **antes** de reservar, no después: si un par hostil declara 60 MiB,
+        // leer primero para rechazar después significa asignar esa memoria por su cara.
+        if longitud > MAX_PAYLOAD_BYTES {
             return Err(WorkerError::FrameTooLarge {
-                actual: header_len,
-                max: MAX_HEADER_BYTES,
+                actual: longitud,
+                max: MAX_PAYLOAD_BYTES,
             });
         }
-        if total_len < header_len || total_len - header_len > MAX_PAYLOAD_BYTES {
-            return Err(WorkerError::FrameTooLarge {
-                actual: total_len,
-                max: MAX_PAYLOAD_BYTES + MAX_HEADER_BYTES,
-            });
-        }
-        let mut body = vec![0_u8; total_len];
+        let mut cuerpo = vec![0_u8; longitud];
         reader
-            .read_exact(&mut body)
+            .read_exact(&mut cuerpo)
             .await
             .map_err(|source| io_error("lectura de cuerpo", source))?;
-        let mut completa = Vec::with_capacity(8 + total_len);
-        completa.extend_from_slice(&prefix);
-        completa.extend_from_slice(&body);
-        Self::decode(&completa)
+        Self::decode(&cuerpo)
     }
 }
 
@@ -1029,8 +1036,9 @@ mod tests {
         let header = HopHeader::forward(Some("req-1".to_owned()), 7, 2, 3);
         let frame = Frame::new(header.clone(), vec![1_u8, 2, 3, 4]);
         let encoded = frame.encode().expect("codifica");
-        let mut cursor = &encoded[..];
-        let decoded = Frame::read_from(&mut cursor).await.expect("decodifica");
+        // `decode` es el formato **en memoria**; `read_from` sería el del cable (con la longitud
+        // del transporte delante).
+        let decoded = Frame::decode(&encoded).expect("decodifica");
         assert_eq!(decoded.header, header);
         assert_eq!(decoded.payload.as_ref(), &[1_u8, 2, 3, 4]);
     }
@@ -1039,10 +1047,33 @@ mod tests {
     async fn empty_payload_is_valid() {
         let frame = Frame::new(HopHeader::query(Op::Health), Vec::new());
         let encoded = frame.encode().expect("codifica");
-        let mut cursor = &encoded[..];
-        let decoded = Frame::read_from(&mut cursor).await.expect("decodifica");
+        let decoded = Frame::decode(&encoded).expect("decodifica");
         assert_eq!(decoded.header.op, Op::Health);
         assert!(decoded.payload.is_empty());
+    }
+
+    /// El cable completo: lo que escribe `write_to` lo lee `read_from`.
+    #[tokio::test]
+    async fn el_cable_lleva_la_longitud_del_transporte_delante() {
+        let frame = Frame::new(HopHeader::query(Op::Health), vec![9_u8, 9]);
+        let mut cable = Vec::new();
+        frame.write_to(&mut cable).await.expect("escribe");
+        let trama = frame.encode().expect("codifica");
+        // 4 bytes de longitud + la trama, ni uno más.
+        assert_eq!(
+            cable.len(),
+            crate::transport::FRAME_LEN_BYTES + trama.len(),
+            "el cable tiene que ser la longitud del transporte más la trama"
+        );
+        assert_eq!(
+            u32::from_be_bytes([cable[0], cable[1], cable[2], cable[3]]) as usize,
+            trama.len(),
+            "el prefijo declara el tamaño de la trama, no el de la cabecera JSON"
+        );
+        let mut cursor = &cable[..];
+        let vuelta = Frame::read_from(&mut cursor).await.expect("lee");
+        assert_eq!(vuelta.header.op, Op::Health);
+        assert_eq!(vuelta.payload.as_ref(), &[9_u8, 9]);
     }
 
     #[test]
@@ -1056,11 +1087,15 @@ mod tests {
     #[tokio::test]
     async fn rejects_oversized_header() {
         let huge = "x".repeat(MAX_HEADER_BYTES + 10);
-        let mut bytes = Vec::new();
+        let mut trama = Vec::new();
         let total = u32::try_from(huge.len()).expect("cabe");
-        bytes.extend_from_slice(&total.to_be_bytes());
-        bytes.extend_from_slice(&total.to_be_bytes());
-        bytes.extend_from_slice(huge.as_bytes());
+        trama.extend_from_slice(&total.to_be_bytes());
+        trama.extend_from_slice(&total.to_be_bytes());
+        trama.extend_from_slice(huge.as_bytes());
+        // Por el cable: la longitud del transporte delante, y la trama detrás.
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(&u32::try_from(trama.len()).expect("cabe").to_be_bytes());
+        bytes.extend_from_slice(&trama);
         let mut cursor = &bytes[..];
         assert!(matches!(
             Frame::read_from(&mut cursor).await,
@@ -1070,9 +1105,12 @@ mod tests {
 
     #[tokio::test]
     async fn rejects_inconsistent_lengths() {
+        let mut trama = Vec::new();
+        trama.extend_from_slice(&4_u32.to_be_bytes());
+        trama.extend_from_slice(&8_u32.to_be_bytes());
         let mut bytes = Vec::new();
-        bytes.extend_from_slice(&4_u32.to_be_bytes());
-        bytes.extend_from_slice(&8_u32.to_be_bytes());
+        bytes.extend_from_slice(&u32::try_from(trama.len()).expect("cabe").to_be_bytes());
+        bytes.extend_from_slice(&trama);
         let mut cursor = &bytes[..];
         assert!(matches!(
             Frame::read_from(&mut cursor).await,

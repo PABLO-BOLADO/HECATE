@@ -42,8 +42,8 @@ use quinn::{
 use tokio::sync::Mutex;
 
 use crate::transport::{
-    MAX_PAYLOAD_BYTES, StreamId, TransportBackend, TransportConnector, TransportError,
-    TransportListener, TransportStream,
+    FRAME_LEN_BYTES, MAX_PAYLOAD_BYTES, StreamId, TransportBackend, TransportConnector,
+    TransportError, TransportListener, TransportStream,
 };
 
 /// Nombre de protocolo anunciado por ALPN.
@@ -178,38 +178,46 @@ impl TransportStream for QuicStream {
         if self.closed {
             return Err(TransportError::Closed);
         }
+        let longitud = u32::try_from(frame.len()).map_err(|_| TransportError::PayloadTooLarge {
+            size: frame.len(),
+            max: MAX_PAYLOAD_BYTES,
+        })?;
+        // El flujo QUIC transporta bytes, no mensajes: la longitud viaja delante, como en TCP, y
+        // por el mismo motivo (ver [`crate::transport::FRAME_LEN_BYTES`]): así el transporte no
+        // necesita saber si lo que lleva dentro es JSON o compacto.
+        self.send
+            .write_all(&longitud.to_be_bytes())
+            .await
+            .map_err(|error| map_write(&error))?;
         self.send
             .write_all(frame)
             .await
             .map_err(|error| map_write(&error))?;
-        self.bytes_sent += frame.len() as u64;
+        self.bytes_sent += (FRAME_LEN_BYTES + frame.len()) as u64;
         Ok(())
     }
 
     async fn recv_frame(&mut self) -> Result<Vec<u8>, TransportError> {
-        let mut prefix = [0_u8; 8];
-        match self.recv.read_exact(&mut prefix).await {
+        let mut cabecera = [0_u8; FRAME_LEN_BYTES];
+        match self.recv.read_exact(&mut cabecera).await {
             Ok(()) => {}
             Err(quinn::ReadExactError::FinishedEarly(_)) => return Err(TransportError::Closed),
             Err(quinn::ReadExactError::ReadError(error)) => return Err(map_read(&error)),
         }
-        let total = u32::from_be_bytes([prefix[0], prefix[1], prefix[2], prefix[3]]) as usize;
+        let total = u32::from_be_bytes(cabecera) as usize;
         if total > MAX_PAYLOAD_BYTES {
             return Err(TransportError::Protocol(format!(
                 "la trama declara {total} bytes, más del máximo de {MAX_PAYLOAD_BYTES}"
             )));
         }
-        let mut body = vec![0_u8; total];
-        match self.recv.read_exact(&mut body).await {
+        let mut frame = vec![0_u8; total];
+        match self.recv.read_exact(&mut frame).await {
             Ok(()) => {}
             Err(quinn::ReadExactError::FinishedEarly(_)) => return Err(TransportError::Closed),
             Err(quinn::ReadExactError::ReadError(error)) => return Err(map_read(&error)),
         }
-        self.bytes_received += (8 + total) as u64;
-        let mut whole = Vec::with_capacity(8 + total);
-        whole.extend_from_slice(&prefix);
-        whole.extend_from_slice(&body);
-        Ok(whole)
+        self.bytes_received += (FRAME_LEN_BYTES + total) as u64;
+        Ok(frame)
     }
 
     async fn close(&mut self) -> Result<(), TransportError> {

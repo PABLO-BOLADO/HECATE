@@ -40,10 +40,12 @@ use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
 use mesh_net_emulator::{NetemProfile, NetemProxy, NetemUdpProxy, Perdida, tramos_afectados};
-use mesh_worker_net::frame::{Frame, HopHeader, Op};
-use mesh_worker_net::transport::{TransportConnector, TransportListener};
+use mesh_worker_net::frame::{Codec, Frame, HopHeader, Op};
+use mesh_worker_net::transport::{
+    TcpStreamChannel, TransportConnector, TransportListener, TransportStream,
+};
 use mesh_worker_net::udp::{Mtu, UdpConnector, UdpListener};
-use tokio::net::{TcpListener, TcpStream};
+use tokio::net::TcpListener;
 
 /// Levanta el emulador delante de `destino` con el perfil dado.
 ///
@@ -54,6 +56,11 @@ async fn levantar_rele(destino: SocketAddr, perfil: NetemProfile) -> NetemProxy 
 }
 
 /// Servidor que responde a cada `Health` con otro `Health` del mismo tamaño.
+///
+/// Habla el **cable real** (`TcpStreamChannel`), no `Frame::read_from` sobre el socket: desde la
+/// `v2.3.0` el transporte antepone su propia longitud de 4 bytes, así que un eco que escriba la
+/// trama desnuda mediría un formato que ya no viaja. Se lee con `decode_auto` para aceptar
+/// cualquiera de los dos códecs, como hace el worker.
 async fn servidor_eco() -> SocketAddr {
     let escucha = TcpListener::bind("127.0.0.1:0")
         .await
@@ -61,19 +68,28 @@ async fn servidor_eco() -> SocketAddr {
     let direccion = escucha.local_addr().expect("dirección del servidor");
     tokio::spawn(async move {
         loop {
-            let Ok((mut conexion, _)) = escucha.accept().await else {
+            let Ok((conexion, _)) = escucha.accept().await else {
                 return;
             };
             tokio::spawn(async move {
+                let Ok(mut flujo) = TcpStreamChannel::from_stream(conexion) else {
+                    return;
+                };
                 loop {
-                    let Ok(peticion) = Frame::read_from(&mut conexion).await else {
+                    let Ok(bytes) = flujo.recv_frame().await else {
+                        return;
+                    };
+                    let Ok(peticion) = Frame::decode_auto(&bytes) else {
                         return;
                     };
                     if peticion.header.op == Op::Shutdown {
                         return;
                     }
                     let respuesta = Frame::new(HopHeader::query(Op::Health), Vec::new());
-                    if respuesta.write_to(&mut conexion).await.is_err() {
+                    let Ok(encoded) = respuesta.encode() else {
+                        return;
+                    };
+                    if flujo.send_frame(&encoded).await.is_err() {
                         return;
                     }
                 }
@@ -93,16 +109,22 @@ enum Resultado {
 }
 
 /// Hace una petición y mide lo que tarda, con plazo.
+///
+/// Abre el flujo **por el conector del transporte**, no con `TcpStream::connect` a pelo: así lo que
+/// se mide incluye el framing real (prefijo de longitud del transporte) y no un cable paralelo.
 async fn ida_y_vuelta(direccion: SocketAddr, plazo: Duration) -> Resultado {
-    let Ok(mut conexion) = TcpStream::connect(direccion).await else {
+    let Ok(mut flujo) = TcpStreamChannel::connect(direccion).await else {
         return Resultado::Perdida;
     };
-    conexion.set_nodelay(true).ok();
     let inicio = Instant::now();
     let peticion = Frame::new(HopHeader::query(Op::Health), Vec::new());
+    let Ok(bytes) = peticion.encode() else {
+        return Resultado::Perdida;
+    };
     let intento = async {
-        peticion.write_to(&mut conexion).await.ok()?;
-        Frame::read_from(&mut conexion).await.ok()
+        flujo.send_frame(&bytes).await.ok()?;
+        let recibida = flujo.recv_frame().await.ok()?;
+        Frame::decode_auto(&recibida).ok()
     };
     match tokio::time::timeout(plazo, intento).await {
         Ok(Some(_)) => Resultado::Ok(inicio.elapsed()),
@@ -207,20 +229,19 @@ async fn un_flujo_bloquea_y_cinco_no() {
     // --- Caso A: un flujo. Las respuestas van en orden; la pérdida bloquea a las siguientes.
     let destino = servidor_eco().await;
     let rele = levantar_rele(destino, enlace).await;
-    let mut conexion = TcpStream::connect(rele.local_addr())
+    let mut conexion = TcpStreamChannel::connect(rele.local_addr())
         .await
         .expect("conecta al relé");
-    conexion.set_nodelay(true).ok();
     let inicio = Instant::now();
+    let health = Frame::new(HopHeader::query(Op::Health), Vec::new())
+        .encode()
+        .expect("codifica");
     for _ in 0..peticiones {
-        Frame::new(HopHeader::query(Op::Health), Vec::new())
-            .write_to(&mut conexion)
-            .await
-            .expect("escribe");
+        conexion.send_frame(&health).await.expect("escribe");
     }
     let mut recibidas_flujo = 0_usize;
     for _ in 0..peticiones {
-        match tokio::time::timeout(plazo, Frame::read_from(&mut conexion)).await {
+        match tokio::time::timeout(plazo, conexion.recv_frame()).await {
             Ok(Ok(_)) => recibidas_flujo += 1,
             _ => break,
         }
@@ -496,6 +517,84 @@ async fn la_perdida_aparece_en_la_cola_y_no_como_bytes_perdidos() {
         "cada tramo afectado suma un RTT de {RETARDO:?}; el p95 ({p95:?}) debería superar al p50 \
          ({p50:?}) en al menos eso"
     );
+}
+
+// ------------------------------------------------------------- el códec no depende del cable
+
+/// `--frame-codec compact` sobre **TCP**: la combinación que se colgaba antes de la `v2.3.0`.
+///
+/// # Qué se demuestra, y por qué este test existe
+///
+/// Hasta la `v2.2.0` el framing de TCP leía los 8 bytes de prefijo del formato JSON y tomaba los
+/// cuatro primeros como longitud de la trama. Una trama compacta empieza por `op, version,
+/// total_len`, así que esos bytes se leían como una longitud de decenas de megabytes: por debajo
+/// del máximo de payload, **sin error**, y el `recv` se quedaba esperando para siempre. El modo de
+/// fallo era un cuelgue, no una excepción, por eso el test envuelve todo en `tokio::time::timeout`:
+/// sin plazo, un fallo del framing no se distingue de un test lento.
+///
+/// Desde la `v2.3.0` el transporte escribe su propia longitud de 4 bytes y el códec le da igual.
+/// Se comprueban `Health` **y** `Forward`, porque `Forward` lleva más campos en el TLV y es donde
+/// un tamaño mal calculado se notaría.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn el_codigo_compacto_funciona_sobre_tcp_y_no_se_cuelga() {
+    use mesh_worker_net::{DataPlane, Worker, WorkerConfig};
+
+    let plano =
+        DataPlane::new("http://127.0.0.1:1", Duration::from_millis(200)).expect("endpoint válido");
+    let mut config = WorkerConfig::new(
+        "tcp-compacto",
+        "127.0.0.1:0".parse().expect("dirección"),
+        vec![mesh_scheduler::LayerRange::new(0, 1).expect("rango")],
+        plano,
+    )
+    .expect("configuración válida");
+    // El worker escribe sus reenvíos en compacto; la lectura es automática.
+    config.codec = Codec::Compact;
+    let worker = tokio::time::timeout(Duration::from_secs(10), Worker::bind(config))
+        .await
+        .expect("el bind no puede colgarse")
+        .expect("bind del worker");
+    let address = worker.local_addr().expect("dirección local");
+    let tarea = tokio::spawn(async move { worker.serve().await });
+
+    // Cliente: escribe **compacto** por TCP y lee sin saber qué llega.
+    let ida_y_vuelta = |peticion: Frame| async move {
+        let mut flujo = TcpStreamChannel::connect(address).await.expect("conecta");
+        let bytes = peticion.encode_compact().expect("codifica compacto");
+        let viaje = async {
+            flujo.send_frame(&bytes).await.ok()?;
+            let recibida = flujo.recv_frame().await.ok()?;
+            Frame::decode_auto(&recibida).ok()
+        };
+        tokio::time::timeout(Duration::from_secs(5), viaje).await
+    };
+
+    let health = ida_y_vuelta(Frame::new(HopHeader::query(Op::Health), Vec::new()))
+        .await
+        .expect("Health compacto sobre TCP no puede colgarse")
+        .expect("Health compacto sobre TCP tiene que responder");
+    assert_eq!(health.header.op, Op::Health);
+    assert_eq!(
+        health.header.node_id.as_deref(),
+        Some("tcp-compacto"),
+        "la cabecera compacta no sobrevivió al viaje por TCP"
+    );
+
+    let forward = ida_y_vuelta(Frame::new(
+        HopHeader::forward(Some("req-tcp-01".to_owned()), 0, 4, 8),
+        vec![0_u8; 64],
+    ))
+    .await
+    .expect("Forward compacto sobre TCP no puede colgarse")
+    .expect("Forward compacto sobre TCP tiene que responder");
+    // El nodo no sirve la capa 0 hacia nadie: lo que importa es que contesta, no con qué.
+    assert!(
+        matches!(forward.header.op, Op::ForwardResult | Op::Error),
+        "respuesta inesperada a un Forward: {:?}",
+        forward.header.op
+    );
+
+    tarea.abort();
 }
 
 // ------------------------------------------------------------- UDP frente a pérdida real

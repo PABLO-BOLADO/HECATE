@@ -181,6 +181,7 @@ OPCIONES DE `serve`:
   --gossip-fanout <n>     Pares a los que reenviar cada ronda (3 por defecto; 0 = todos)
   --peer-query-fanout <n> Pares a los que preguntar cuando falta un experto (3; 0 = no preguntar)
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
+  --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión) o `longest`
   --frame-codec <c>       Códec de trama del cliente de workers: `json` (por omisión) o `compact`
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
   --discovery-wait-ms <n>  Espera a que el gossip traiga el experto que falta antes del 404
@@ -825,6 +826,21 @@ async fn serve(args: &[String]) -> CliResult {
                 .transpose()?
                 .unwrap_or(ingress::SKILL_TOP_K_DEFAULT)
                 .clamp(1, ingress::SKILL_TOP_K_MAX);
+            // Qué hacer cuando contestan varios especialistas. `first` es el comportamiento de
+            // siempre; `longest` espera a todos y se queda con el texto más largo.
+            ingress_config.skill_aggregate = match value(args, "--skill-aggregate") {
+                Some(raw) => ingress::SkillAggregation::parse(raw)?,
+                None => ingress::SkillAggregation::First,
+            };
+            if ingress_config.skill_aggregate != ingress::SkillAggregation::First
+                && ingress_config.skill_top_k < 2
+            {
+                warn!(
+                    node = %node_id,
+                    "`--skill-aggregate` sin `--skill-top-k` mayor que 1 no agrega nada: sólo hay \
+                     un especialista al que preguntar"
+                );
+            }
             if ingress_config.gossip_ingest {
                 match ingress_config.gossip_token.as_deref() {
                     Some(token) if token.trim().is_empty() => {
@@ -1033,39 +1049,21 @@ fn spawn_discovery(
 /// bytes, números fuera de `u16`) y en un enlace de banda ancha los bytes que ahorra no valen nada.
 /// Se elige a sabiendas, para un enlace restringido.
 ///
-/// # Por qué `compact` exige UDP
+/// # Sirve para los tres transportes
 ///
-/// El framing del transporte TCP **no es suyo**: lee los 8 bytes de prefijo del propio formato JSON
-/// y toma los cuatro primeros como longitud de la trama ([`mesh_worker_net::TcpStreamChannel`]). Una
-/// trama compacta empieza por `op, version, total_len_hi, total_len_lo`, así que esos cuatro bytes
-/// se interpretan como una longitud de decenas de megabytes y el `recv` se queda esperando a que
-/// lleguen. No da error: **se cuelga**, y un nodo que se cuelga en la primera petición es peor que
-/// uno que se niega a arrancar.
-///
-/// UDP sí lleva su propia cabecera de fragmentación (mensaje, índice, total), así que entrega la
-/// trama entera sin interpretarla y el códec le da igual. Hasta que el framing de TCP y QUIC sea
-/// independiente del formato —un prefijo de longitud propio, que es un cambio de cable— la
-/// combinación se rechaza al arrancar con un mensaje que dice exactamente esto.
+/// Hasta la `v2.2.0` esta función **rechazaba** `compact` con cualquier transporte que no fuera
+/// `udp`, porque el framing de TCP y QUIC leía los 8 bytes de prefijo del formato JSON y tomaba los
+/// cuatro primeros como longitud: una trama compacta se interpretaba como una longitud de decenas
+/// de megabytes y el `recv` se quedaba esperando, sin error. Desde la `v2.3.0` la longitud la
+/// escribe el transporte ([`mesh_worker_net::transport::FRAME_LEN_BYTES`]), así que el códec es
+/// independiente del cable y la restricción sobra.
 fn parse_frame_codec(
     args: &[String],
 ) -> Result<mesh_worker_net::frame::Codec, Box<dyn std::error::Error>> {
-    let codec = match value(args, "--frame-codec") {
-        Some(raw) => mesh_worker_net::frame::Codec::parse(raw)?,
-        None => mesh_worker_net::frame::Codec::Json,
-    };
-    if codec == mesh_worker_net::frame::Codec::Compact {
-        let transporte = value(args, "--transport").unwrap_or("tcp");
-        if !transporte.eq_ignore_ascii_case("udp") {
-            return Err(format!(
-                "--frame-codec compact requiere --transport udp: el framing de `{transporte}` usa \
-                 el prefijo de longitud del formato JSON, así que una trama compacta se leería como \
-                 una longitud de decenas de megabytes y el nodo se quedaría esperando. Ver \
-                 docs/adr/0017-compact-codec.md"
-            )
-            .into());
-        }
+    match value(args, "--frame-codec") {
+        Some(raw) => Ok(mesh_worker_net::frame::Codec::parse(raw)?),
+        None => Ok(mesh_worker_net::frame::Codec::Json),
     }
-    Ok(codec)
 }
 
 /// Dirección que se publica en el anuncio de gossip a partir de la de `--listen`.
