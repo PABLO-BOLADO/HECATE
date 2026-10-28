@@ -11,7 +11,7 @@ hardware y las IAs locales cediendo su conocimiento sin ceder sus datos.**
 Plano de control en **Rust + Tokio**, plano de datos en **Python + PyTorch**, contrato en
 **Protobuf**.
 
-**767 tests de Rust y 286 de Python en verde**, sin CI en la nube: la verificación es local
+**774 tests de Rust y 295 de Python en verde**, sin CI en la nube: la verificación es local
 (`just check`, `scripts/verify.sh`, hook `pre-push`). Versión **2.0.0**, licencia MIT.
 
 ### Cifras medidas (un equipo, binario de release)
@@ -314,7 +314,7 @@ HECATE/
 ├── CONTRIBUTING.md               # ramas, commits y flujo de PR
 ├── proto/hecate.proto            # contrato único (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 22 pasos: Rust + Python + SCM + docs + laboratorio
+│   ├── verify.sh                 # 23 pasos: Rust + Python + SCM + docs + laboratorio
 │   ├── check_versions.py         # versión única (Cargo.toml como fuente)
 │   ├── check-scaffolding.sh      # ficheros de política y recetas del justfile
 │   ├── check-llms-txt.sh         # valida llms.txt y ai.txt
@@ -437,7 +437,7 @@ datos: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
 ```bash
 cargo build --release
-./scripts/verify.sh                # 22 pasos, Rust + Python + docs
+./scripts/verify.sh                # 23 pasos, Rust + Python + docs
 ./scripts/install-hooks.sh         # hook pre-push
 ```
 
@@ -536,14 +536,14 @@ just audit     # además: versión, andamiaje, llms.txt y verify.sh
 | 1 | `ruff check` | Sin imports muertos ni patrones sospechosos en Python. |
 | 2 | `ruff format --check` | Formato estable. |
 | 3 | `mypy` (estricto) | Contratos de tipos reales en `python/hecate`. |
-| 4 | `pytest --cov` | **286 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
+| 4 | `pytest --cov` | **295 tests** del plano de datos y telomerasa, cobertura ≥ 70 %. |
 | 5 | `gen-proto.sh --check` | Los stubs de Python no derivan del `.proto`. |
 | 6 | `emit_quant_fixture.py --check` | El fixture de paridad sigue describiendo lo que hace el cuantizador. |
 | 7 | `emit_acceleration_fixture.py --check` | El ratio de aceleración del ADR 0001 coincide en los dos planos. |
 | 8 | `cargo fmt --all --check` | Formato de Rust. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **767 tests** de unidad, integración y *doctests*. |
+| 11 | `cargo test --workspace` | **774 tests** de unidad, integración y *doctests*. |
 | 12 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker GNU. |
 | 13 | `bench` en debug | El binario de debug se niega a medir (y se comprueba que se niega). |
 | 14 | `check_versions.py` | La versión coincide en Cargo.toml, pyproject, CHANGELOG y CITATION. |

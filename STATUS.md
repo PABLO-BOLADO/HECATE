@@ -11,25 +11,25 @@
 
 | Métrica | Valor | Cómo se obtuvo |
 | --- | --- | --- |
-| Tests de Rust **definidos** | **767** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Tests de Rust **ejecutados por defecto** | **752**, 0 fallos | `cargo test --workspace` |
+| Tests de Rust **definidos** | **774** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Tests de Rust **ejecutados por defecto** | **768**, 0 fallos | `cargo test --workspace` |
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
 | Avisos de `clippy::pedantic` | **0** fuera de las excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
-| Tests de Python | **286**, 0 fallos | `pytest` |
+| Tests de Python | **295**, 0 fallos | `pytest` |
 | Errores de `ruff` | **0** (reglas `ALL`) | `ruff check python tests scripts` |
 | Errores de `mypy` | **0** en modo estricto | `mypy` sobre `python/hecate` |
 | Cobertura de Python | **94,38 %** (líneas 95,14 % · ramas 92,60 %) | `pytest --cov=hecate` |
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
-| Pasos de verificación | **22**, todos en verde | `scripts/verify.sh` |
-| Documentos | **82** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Pasos de verificación | **23**, todos en verde | `scripts/verify.sh` |
+| Documentos | **84** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
 | Versión publicada | **2.0.0** | `[workspace.package] version` de `Cargo.toml` |
 | Siguiente versión prevista | **2.1.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
 
-La diferencia entre 758 y 752 no es un redondeo: son los 6 tests de
+La diferencia entre 774 y 768 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
 están tras `#[ignore]`. Publicar «758 tests pasando» sin decir que 6 no se ejecutan sería
 exactamente el tipo de cifra que este repositorio evita.

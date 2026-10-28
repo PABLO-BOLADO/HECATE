@@ -98,8 +98,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=22
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=16
+STEP_TOTAL=23
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=17
 STEP=0
 
 section() {
@@ -190,33 +190,42 @@ else
   printf '  cargo:  %s (%s)\n' "$CARGO_BIN" "$("$CARGO_BIN" --version 2>&1)"
 fi
 
-# --------------------------------------------------------------- 1. lint (ruff)
+# ------------------------------------------------------- 1. integridad de los guardas
+# Sin esto, borrar un guarda no rompe ninguna puerta: el pipeline se degrada en
+# silencio. Va primero porque comprueba que los demas pasos siguen existiendo.
+section "guardas · los instrumentos del pipeline siguen intactos"
+# $NODE no existe en este script; node se resuelve por PATH como en check_site_ux.
+command -v node >/dev/null 2>&1 || die "no se encontro node (necesario para check-guards.mjs)"
+node "$ROOT_DIR/scripts/check-guards.mjs" || die "la integridad de los guardas no se cumple"
+pass "los guardas del pipeline estan completos"
+
+# --------------------------------------------------------------- 2. lint (ruff)
 section "ruff check · lint del plano de datos"
 "$PY" -m ruff check --no-fix .
 pass "sin avisos de lint"
 
-# ----------------------------------------------------------- 2. formato (ruff)
+# ----------------------------------------------------------- 3. formato (ruff)
 section "ruff format --check · formato de Python"
 "$PY" -m ruff format --check .
 pass "formato consistente"
 
-# --------------------------------------------------------- 3. tipos (mypy)
+# --------------------------------------------------------- 4. tipos (mypy)
 section "mypy · tipado estático de src/hecate"
 "$PY" -m mypy
 pass "tipado correcto (modo estricto)"
 
-# ------------------------------------------------------- 4. tests + cobertura
+# ------------------------------------------------------- 5. tests + cobertura
 section "pytest · suite del plano de datos (mínimo ${COVERAGE_MIN} %)"
 "$PY" -m pytest --cov=hecate --cov-report=term-missing --cov-report=xml --cov-fail-under="$COVERAGE_MIN"
 pass "tests en verde y cobertura suficiente"
 
-# ------------------------------------------------------ 5. contrato Protobuf
+# ------------------------------------------------------ 6. contrato Protobuf
 section "contrato Protobuf · stubs de Python alineados con proto/"
 [[ -f "scripts/gen-proto.sh" ]] || die "falta scripts/gen-proto.sh: no se puede verificar la deriva del contrato"
 bash scripts/gen-proto.sh --check
 pass "los stubs generados coinciden con proto/hecate/mesh/v1/dataplane.proto"
 
-# ------------------------------------------------ 6. fixture de paridad cuantización
+# ------------------------------------------------ 7. fixture de paridad cuantización
 # Rust no cuantiza: consume variantes ya cuantizadas. Lo que sí se puede comprobar —y es lo
 # que protege la garantía— es que el fixture congelado sigue describiendo lo que hace el
 # algoritmo de Python. Si alguien cambia el redondeo, el grupo o el orden de los nibbles sin
@@ -226,7 +235,7 @@ section "paridad de cuantización · el fixture coincide con el algoritmo de Pyt
 "$PY" scripts/emit_quant_fixture.py --check
 pass "el fixture de paridad de cuantización está al día"
 
-# ------------------------------------------------ 7. fixture de aceleración (ADR 0001)
+# ------------------------------------------------ 8. fixture de aceleración (ADR 0001)
 # El ADR 0001 hace que los dos planos tengan que calcular el mismo ratio de aceleración y la
 # misma tabla de admisibilidad. El fixture congela la salida de Python; si cambia la política
 # sin regenerarlo, el test de paridad de Rust daría un falso verde.
@@ -235,21 +244,21 @@ section "paridad de aceleración · el fixture coincide con el ADR 0001"
 "$PY" scripts/emit_acceleration_fixture.py --check
 pass "el fixture de paridad de aceleración está al día"
 
-# ------------------------------------------------------------- 8. cargo fmt
+# ------------------------------------------------------------- 9. cargo fmt
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo fmt --check · formato de Rust"
   "$CARGO_BIN" fmt --all -- --check
   pass "formato consistente"
 fi
 
-# ------------------------------------------------------------ 9. cargo clippy
+# ------------------------------------------------------------ 10. cargo clippy
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo clippy · lints del workspace (warnings = error)"
   "$CARGO_BIN" clippy --workspace --all-targets --locked -- -D warnings
   pass "clippy limpio"
 fi
 
-# --------------------------------------------------------- 10. clippy pedantic
+# --------------------------------------------------------- 11. clippy pedantic
 # `pedantic` completo con la lista de excepciones de `Cargo.toml` aplicada. Fuera de esa
 # lista no puede quedar ni un aviso: si aparece uno, o se corrige o se documenta con su
 # razón en `[workspace.lints.clippy]`.
@@ -265,21 +274,21 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "pedantic limpio fuera de la lista justificada"
 fi
 
-# ------------------------------------------------------------- 11. cargo test
+# ------------------------------------------------------------- 12. cargo test
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo test · suite del plano de control (Rust + Tokio)"
   "$CARGO_BIN" test --workspace --locked
   pass "tests de Rust en verde"
 fi
 
-# ------------------------------------------------------- 12. build de release
+# ------------------------------------------------------- 13. build de release
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo build --release · binario hecate-node"
   "$CARGO_BIN" build --release --locked -p hecate_node
   pass "binario de release compilado y enlazado"
 fi
 
-# ------------------------------------------ 13. los benchmarks exigen release
+# ------------------------------------------ 14. los benchmarks exigen release
 # Medir con el binario de debug da ~70x menos GFLOPS y clasifica mal el tier del nodo, que
 # es lo que decide la variante de modelo. El binario se niega; aquí se comprueba que se
 # niega de verdad, ejecutándolo (un test que no puede fallar no es un test).
@@ -302,17 +311,17 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "debug rechazado, release aceptado"
 fi
 
-# ----------------------------------------------- 14. versión alineada (fuente única)
+# ----------------------------------------------- 15. versión alineada (fuente única)
 section "versión · Cargo.toml como fuente única"
 "$PY" scripts/check_versions.py
 pass "versión alineada entre Rust, Python, CHANGELOG y CITATION"
 
-# ------------------------------------------------------------ 15. andamiaje
+# ------------------------------------------------------------ 16. andamiaje
 section "andamiaje · política, visibilidad y recetas"
 bash scripts/check-scaffolding.sh
 pass "andamiaje completo"
 
-# ------------------------------------------- 15b. estado de git sin sorpresas
+# ------------------------------------------- 16b. estado de git sin sorpresas
 #
 # Un `git stash` olvidado deja trabajo invisible: el árbol está limpio, las puertas pasan y esas
 # líneas no están en ningún commit. Pasó en `v1.8.0` — dos stashes de semanas antes, uno ya
@@ -334,12 +343,12 @@ else
   pass "sin ficheros sin seguimiento"
 fi
 
-# -------------------------------------------------- 16. visibilidad para LLMs
+# -------------------------------------------------- 17. visibilidad para LLMs
 section "llms.txt · estructura y enlaces"
 bash scripts/check-llms-txt.sh
 pass "llms.txt y .well-known/ai.txt válidos"
 
-# ---------------------------------------- 17. laboratorio Docker (sin ejecutarlo)
+# ---------------------------------------- 18. laboratorio Docker (sin ejecutarlo)
 # El laboratorio no se puede levantar aquí —esta máquina no tiene Docker— pero sí se puede
 # comprobar que es coherente: sintaxis de los dos scripts, estructura del compose, servicios
 # que los scripts esperan, puertos en loopback y `.dockerignore`. Lo que no se comprueba —que
@@ -349,7 +358,7 @@ section "laboratorio Docker · coherencia estática (no se ejecuta)"
 "$PY" scripts/check_docker_lab.py
 pass "laboratorio Docker coherente"
 
-# ------------------------------------------ 18. cifras · coinciden con el recuento
+# ------------------------------------------ 19. cifras · coinciden con el recuento
 # Los números del proyecto aparecen en el README, en `llms.txt`, en el manifiesto para
 # máquinas y en el sitio. Escritos a mano derivan: el audit encontró `0.6.0` en dos de ellos
 # cuando el workspace ya iba por otra versión. `examples/metrics.json` los centraliza; este
@@ -361,7 +370,7 @@ section "métricas · la documentación coincide con el recuento"
 "$PY" scripts/check_metrics.py
 pass "cifras alineadas en README, llms.txt, ai.txt y el sitio"
 
-# ------------------------------------- 19. clases del HTML con regla CSS
+# ------------------------------------- 20. clases del HTML con regla CSS
 # Una clase sin regla no da error: el navegador aplica lo que hubiera por defecto y el bloque
 # se ve distinto sin que nada avise. Así se encontró `.figure--md` usada y sin definir.
 section "CSS · toda clase del HTML tiene regla"
@@ -369,14 +378,14 @@ section "CSS · toda clase del HTML tiene regla"
 "$PY" scripts/check-css-classes.py
 pass "toda clase del HTML tiene regla CSS"
 
-# ------------------------------------------ 20. enlaces internos (sin salir a Internet)
+# ------------------------------------------ 21. enlaces internos (sin salir a Internet)
 # Detecta un enlace del README o de llms.txt que apunta a un fichero que ya no existe. No
 # comprueba los externos: la verificación obligatoria tiene que funcionar sin conexión.
 section "enlaces internos · resuelven dentro del repositorio"
 "$PY" scripts/check_hosting_links.py --offline
 pass "todos los enlaces internos resuelven"
 
-# --------------------------------------------------------- 21. documentación
+# --------------------------------------------------------- 22. documentación
 section "documentación · README y docs"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do
