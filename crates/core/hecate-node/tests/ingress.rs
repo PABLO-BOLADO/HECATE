@@ -32,21 +32,29 @@ impl Drop for Nodo {
 
 /// Arranca un nodo con ingress sobre el motor mock y devuelve el proceso y su puerto.
 fn arrancar_nodo() -> Nodo {
-    arrancar_nodo_con(&[])
+    arrancar_nodo_de("nodo-ingress", "ncm-test", &[])
 }
 
 /// Igual que [`arrancar_nodo`] pero añadiendo banderas al final del comando.
 fn arrancar_nodo_con(extra: &[&str]) -> Nodo {
+    arrancar_nodo_de("nodo-ingress", "ncm-test", extra)
+}
+
+/// Arranca un nodo con identificador y modelo elegidos, más banderas extra.
+///
+/// El identificador importa en los tests de gossip: dos nodos con el mismo `node_id` se
+/// descartarían mutuamente los anuncios, y el test pasaría por el motivo equivocado.
+fn arrancar_nodo_de(node_id: &str, modelo: &str, extra: &[&str]) -> Nodo {
     let mut args = vec![
         "serve",
         "--node-id",
-        "nodo-ingress",
+        node_id,
         "--layers",
         "0-5",
         "--listen",
         "127.0.0.1:0",
         "--model",
-        "ncm-test",
+        modelo,
         "--ingress",
         "127.0.0.1:0",
         "--mock-backend",
@@ -102,13 +110,25 @@ struct Respuesta {
 /// test **no** comparta código con lo que está probando: si el cliente y el servidor tuvieran
 /// el mismo fallo de análisis, el test pasaría.
 fn post_json(port: u16, path: &str, body: &str) -> Respuesta {
+    post_json_headers(port, path, body, &[])
+}
+
+/// Igual que [`post_json`] añadiendo cabeceras `Nombre: valor`.
+fn post_json_headers(port: u16, path: &str, body: &str, headers: &[(&str, &str)]) -> Respuesta {
     let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("conectar al ingress");
     stream
         .set_read_timeout(Some(Duration::from_secs(10)))
         .expect("timeout de lectura");
+    let mut extra = String::new();
+    for (name, value) in headers {
+        extra.push_str(name);
+        extra.push_str(": ");
+        extra.push_str(value);
+        extra.push_str("\r\n");
+    }
     let request = format!(
         "POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n\
-         Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+         Content-Length: {}\r\nConnection: close\r\n{extra}\r\n{body}",
         body.len()
     );
     stream
@@ -131,6 +151,12 @@ fn post_json(port: u16, path: &str, body: &str) -> Respuesta {
         status,
         body: body.to_owned(),
     }
+}
+
+/// `POST` con `Authorization: Bearer <token>`.
+fn post_json_con_token(port: u16, path: &str, body: &str, token: &str) -> Respuesta {
+    let value = format!("Bearer {token}");
+    post_json_headers(port, path, body, &[("Authorization", &value)])
 }
 
 /// Espera a que el ingress acepte conexiones.
@@ -344,7 +370,154 @@ fn el_health_publica_la_skill_que_llego_por_gossip() {
     );
 }
 
-// ------------------------------------------------------------ lectura replicada
+// ---------------------------------------------------------- emisión de gossip
+/// `GET /health` crudo: devuelve el cuerpo JSON.
+fn health(port: u16) -> serde_json::Value {
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("conectar al ingress");
+    stream
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .expect("timeout");
+    stream
+        .write_all(b"GET /health HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\n\r\n")
+        .expect("escribir");
+    let mut raw = String::new();
+    stream.read_to_string(&mut raw).expect("leer");
+    let (_, body) = raw.split_once("\r\n\r\n").expect("cabeceras y cuerpo");
+    serde_json::from_str(body).expect("el cuerpo de /health debe ser JSON")
+}
+
+/// Máximo de tiempo que se espera a que el anuncio llegue solo.
+///
+/// El emisor de producción usa 5 s por ronda; el test baja el intervalo a [`INTERVALO_TEST_MS`]
+/// para que la comprobación no tarde medio minuto. Lo que se verifica es el mecanismo —que un
+/// nodo aparezca sin intervención manual—, no la constante de producción.
+const INTERVALO_TEST_MS: &str = "200";
+
+#[test]
+fn un_nodo_aparece_en_el_registro_del_otro_sin_intervencion_manual() {
+    // A no conoce a nadie. B arranca con la semilla de A, así que su primera ronda anuncia a B
+    // en A. Después A anuncia a B, y los dos se tienen. Eso es anti-entropy por empuje: nadie
+    // escribe a mano el registro de A.
+    let nodo_a = arrancar_nodo_de(
+        "nodo-a",
+        "ncm-a",
+        &[
+            "--gossip-ingest",
+            "--gossip-emit",
+            "--gossip-interval-ms",
+            INTERVALO_TEST_MS,
+        ],
+    );
+    esperar_ingress(nodo_a.ingress_port);
+
+    let semilla = format!("nodo-a=http://127.0.0.1:{}", nodo_a.ingress_port);
+    let nodo_b = arrancar_nodo_de(
+        "nodo-b",
+        "ncm-b",
+        &[
+            "--gossip-ingest",
+            "--gossip-emit",
+            "--gossip-interval-ms",
+            INTERVALO_TEST_MS,
+            "--ingress-seed",
+            &semilla,
+        ],
+    );
+    esperar_ingress(nodo_b.ingress_port);
+
+    // La dirección que importa es A→conoce→B: A arrancó sin semillas, así que sólo el anuncio de
+    // B puede darle ese modelo. Se espera en bucle porque el anuncio viaja en la ronda siguiente.
+    esperar_modelo(nodo_a.ingress_port, "ncm-b", "A nunca supo de B");
+    // Y el sentido contrario, que demuestra que A también emite: antes de su anuncio, B tenía a
+    // A como semilla **sin modelo** y no podía enrutarle nada (`local_models` estaba vacío).
+    esperar_modelo(
+        nodo_b.ingress_port,
+        "ncm-a",
+        "B nunca recibió el anuncio de A",
+    );
+}
+
+/// Espera a que el nodo conozca `modelo` (deje de responder 404) y falla con `motivo` si no.
+fn esperar_modelo(port: u16, modelo: &str, motivo: &str) {
+    let maximo = Duration::from_secs(15);
+    let limite = Instant::now() + maximo;
+    let mut ultima = String::new();
+    let cuerpo = format!(r#"{{"prompt":"hola","model_id":"{modelo}"}}"#);
+    while Instant::now() < limite {
+        let respuesta = post_json(port, "/v1/completions", &cuerpo);
+        if respuesta.status != 404 {
+            return;
+        }
+        ultima = respuesta.body;
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    panic!("{motivo} en {maximo:?}; última respuesta: {ultima}");
+}
+
+#[test]
+fn la_ronda_de_gossip_no_hace_nada_sin_pares_conocidos() {
+    // Un nodo emisor aislado no puede fallar ni colgarse: no tiene a quién anunciarse. Se
+    // comprueba que sigue sirviendo en local, que es lo que debe hacer un nodo solo.
+    let nodo = arrancar_nodo_con(&["--gossip-emit", "--gossip-interval-ms", INTERVALO_TEST_MS]);
+    esperar_ingress(nodo.ingress_port);
+    std::thread::sleep(Duration::from_millis(700));
+    let cuerpo = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola mundo"}"#,
+    );
+    assert_eq!(cuerpo.status, 200, "cuerpo: {}", cuerpo.body);
+}
+
+#[test]
+fn el_anuncio_de_gossip_exige_el_token_cuando_esta_configurado() {
+    // Los dos nodos comparten token: B anuncia a A con la cabecera y entra. Un tercero sin
+    // token no entra, y eso se prueba en el mismo test para que la diferencia sea visible.
+    let nodo_a = arrancar_nodo_de(
+        "nodo-a",
+        "ncm-a",
+        &[
+            "--gossip-ingest",
+            "--gossip-token",
+            "secreto-compartido",
+            "--gossip-emit",
+            "--gossip-interval-ms",
+            INTERVALO_TEST_MS,
+        ],
+    );
+    esperar_ingress(nodo_a.ingress_port);
+
+    // Sin token: 401.
+    let sin_token = post_json(
+        nodo_a.ingress_port,
+        "/v1/gossip",
+        &anuncio_json("127.0.0.1", 65000, "ncm-intruso"),
+    );
+    assert_eq!(sin_token.status, 401, "cuerpo: {}", sin_token.body);
+
+    // Con token correcto: 200.
+    let con_token = post_json_con_token(
+        nodo_a.ingress_port,
+        "/v1/gossip",
+        &anuncio_json("127.0.0.1", 65000, "ncm-remoto"),
+        "secreto-compartido",
+    );
+    assert_eq!(con_token.status, 200, "cuerpo: {}", con_token.body);
+
+    // El intruso no dejó rastro; el autenticado sí.
+    let health = health(nodo_a.ingress_port);
+    assert_eq!(health["alive"], serde_json::Value::Bool(true));
+    let cuerpo = post_json(
+        nodo_a.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"hola","model_id":"ncm-intruso"}"#,
+    );
+    assert_eq!(
+        cuerpo.status, 404,
+        "el anuncio sin token no debe haber creado experto: {}",
+        cuerpo.body
+    );
+}
 /// Par falso: servidor HTTP que espera `retraso` y contesta con un texto fijo.
 ///
 /// Se escribe a mano y no se arranca otro `hecate-node` por dos motivos: el motor mock no tiene

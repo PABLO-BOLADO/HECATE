@@ -19,6 +19,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use mesh_discovery::gossip::{GossipMessage, GossipPayload, select_peers};
 use mesh_discovery::{DiscoveredNode, MdnsDiscovery, NodeRegistry};
 use mesh_orchestrator::{
     Cluster, ClusterConfig, ClusterRole, GrpcTelomeraseLink, GuardSupervisor, HecateModeController,
@@ -171,6 +172,11 @@ OPCIONES DE `serve`:
                           Sin modelo se registra pero no recibe reenvíos.
   --ingress-max-tokens <n> Techo de tokens nuevos que el ingress acepta (512)
   --gossip-ingest         Acepta POST /v1/gossip sin autenticación (desactivado por defecto)
+  --gossip-token <t>      Exige `Authorization: Bearer <t>` en POST /v1/gossip
+  --gossip-emit           Anuncia este nodo por gossip a los pares conocidos
+  --gossip-interval-ms <n> Periodo del anuncio de gossip (5000)
+  --gossip-host <ip>      Dirección que se publica en el anuncio (la de --listen)
+  --gossip-fanout <n>     Pares a los que anunciarse por ronda (todos por defecto)
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
   --skill <modelo=skill>  Skill que cubre un modelo (repetible). Sin declarar,
                           el experto es de propósito general.
@@ -601,6 +607,7 @@ async fn serve(args: &[String]) -> CliResult {
             ingress_config.max_tokens_cap = max_tokens;
             ingress_config.skills = parse_skills(args)?;
             ingress_config.gossip_ingest = flag(args, "--gossip-ingest");
+            ingress_config.gossip_token = value(args, "--gossip-token").map(str::to_owned);
             ingress_config.replicated_read_fanout = value(args, "--replicated-read-fanout")
                 .map(|raw| {
                     raw.parse::<usize>()
@@ -609,11 +616,18 @@ async fn serve(args: &[String]) -> CliResult {
                 .transpose()?
                 .unwrap_or(ingress::REPLICATED_READ_FANOUT);
             if ingress_config.gossip_ingest {
-                warn!(
-                    node = %node_id,
-                    "POST /v1/gossip activo sin autenticación: cualquiera que alcance el puerto \
-                     puede registrarse como experto"
-                );
+                match ingress_config.gossip_token.as_deref() {
+                    Some(token) if token.trim().is_empty() => {
+                        return Err("--gossip-token vacío: cierra la ruta o pon un valor".into());
+                    }
+                    Some(_) => info!(node = %node_id, "POST /v1/gossip activo con token"),
+                    None => warn!(
+                        node = %node_id,
+                        "POST /v1/gossip activo SIN token: cualquiera que alcance el puerto \
+                         puede registrarse como experto. Añade --gossip-token en cualquier red \
+                         que no sea de laboratorio"
+                    ),
+                }
             }
             let state = Arc::new(IngressState::new(
                 ingress_config,
@@ -636,6 +650,47 @@ async fn serve(args: &[String]) -> CliResult {
         }
         None => None,
     };
+    // El emisor sólo tiene sentido con un ingress abierto (es donde se recibe el anuncio) y con
+    // un registro que pueda llenarse: se arranca después del ingress para conocer su puerto.
+    let gossip_task = if flag(args, "--gossip-emit") && ingress_port.is_some() {
+        let advertised_host =
+            value(args, "--gossip-host").map_or_else(|| advertised_host(&address), str::to_owned);
+        if advertised_host == "127.0.0.1" {
+            warn!(
+                node = %node_id,
+                "el anuncio de gossip publica 127.0.0.1: ningún par de otra máquina podrá \
+                 alcanzar este nodo. Usa --gossip-host <ip>"
+            );
+        }
+        let interval = Duration::from_millis(
+            value(args, "--gossip-interval-ms")
+                .map(|raw| raw.parse().map_err(|_| "--gossip-interval-ms inválido"))
+                .transpose()?
+                .unwrap_or(5_000),
+        );
+        let fanout = value(args, "--gossip-fanout")
+            .map(|raw| raw.parse::<usize>().map_err(|_| "--gossip-fanout inválido"))
+            .transpose()?
+            .unwrap_or(usize::MAX);
+        Some(spawn_gossip_emitter(GossipEmitConfig {
+            node_id: node_id.clone(),
+            host: advertised_host,
+            worker_port: address.port(),
+            ingress_port,
+            models: vec![model.clone()],
+            skills: parse_skills(args)?,
+            token: value(args, "--gossip-token").map(str::to_owned),
+            interval,
+            fanout,
+            registry: node_registry.clone(),
+            stop: Arc::clone(&stop_discovery),
+        }))
+    } else {
+        if flag(args, "--gossip-emit") {
+            warn!(node = %node_id, "--gossip-emit requiere --ingress: no hay dónde anunciarse");
+        }
+        None
+    };
     let guard_task = if guard_enabled {
         Some(spawn_host_guard(&node_id, gate, guard_interval).await?)
     } else {
@@ -649,6 +704,9 @@ async fn serve(args: &[String]) -> CliResult {
         .await?;
     stop_discovery.store(true, Ordering::Relaxed);
     if let Some(task) = ingress_task {
+        task.abort();
+    }
+    if let Some(task) = gossip_task {
         task.abort();
     }
     if let Some(task) = discovery_task {
@@ -756,8 +814,197 @@ fn spawn_discovery(
     Ok(handle)
 }
 
-/// Arranca el guardián del host sobre la compuerta del nodo.
+/// Dirección que se publica en el anuncio de gossip a partir de la de `--listen`.
 ///
+/// Con `0.0.0.0` no se puede anunciar nada útil: un par que reciba `0.0.0.0` no sabe a dónde
+/// llamar. En ese caso se publica `127.0.0.1`, que sólo sirve para pares de la misma máquina, y
+/// el arranque lo avisa para que se pase `--gossip-host` explícito.
+fn advertised_host(listen: &SocketAddr) -> String {
+    match listen.ip() {
+        IpAddr::V4(v4) if v4.is_unspecified() => "127.0.0.1".to_owned(),
+        IpAddr::V6(v6) if v6.is_unspecified() => "127.0.0.1".to_owned(),
+        ip => ip.to_string(),
+    }
+}
+
+/// Parámetros del emisor de anuncios por gossip.
+///
+/// Es el complemento de `POST /v1/gossip`: aquel aplica anuncios, éste los publica. Sin este
+/// bucle el descubrimiento dependía de mDNS (que no cruza segmentos) o de semillas escritas a
+/// mano, de modo que un nodo nuevo no aparecía solo.
+struct GossipEmitConfig {
+    /// Identificador del nodo que anuncia.
+    node_id: String,
+    /// Dirección que se publica para que los pares puedan alcanzar el ingress.
+    host: String,
+    /// Puerto del worker (protocolo de tramas).
+    worker_port: u16,
+    /// Puerto del ingress HTTP. Sin él no hay `POST /v1/gossip` al que llamar.
+    ingress_port: Option<u16>,
+    /// Modelos que este nodo sirve.
+    models: Vec<String>,
+    /// Skills declaradas por modelo.
+    skills: BTreeMap<String, mesh_router::SkillTag>,
+    /// Token para `Authorization: Bearer`. `None` = sin autenticación en el anuncio.
+    token: Option<String>,
+    /// Periodo entre rondas.
+    interval: Duration,
+    /// Vecinos a los que anunciarse por ronda. `0` o `usize::MAX` significa «todos los conocidos».
+    fanout: usize,
+    /// Registro compartido: de aquí salen los destinatarios y aquí entran los que llegan.
+    registry: NodeRegistry,
+    /// Bandera de parada cooperativa.
+    stop: Arc<AtomicBool>,
+}
+
+/// Secuencia monótona del emisor, para que cada anuncio tenga un identificador distinto.
+///
+/// Se incrementa aunque el contenido no cambie: `message_id` sirve para deduplicar, y reutilizar
+/// identificador haría que un receptor que deduplique descartara los anuncios legítimos.
+fn next_sequence(counter: &mut u64) -> u64 {
+    *counter += 1;
+    *counter
+}
+
+/// Construye el anuncio de este nodo tal como se publica ahora mismo.
+///
+/// Se recalcula en cada ronda en vez de guardarse al arrancar: así un cambio de skills o de
+/// modelos se propaga en el siguiente periodo sin reiniciar, que es la parte de anti-entropy que
+/// este bucle puede cumplir sin reconciliación de vistas.
+fn announcement(config: &GossipEmitConfig, sequence: u64) -> Option<GossipMessage> {
+    let ingress_port = config.ingress_port?;
+    let mut payload = GossipPayload::announce(
+        config.node_id.clone(),
+        config.host.clone(),
+        ingress_port,
+        config.worker_port,
+        config.models.clone(),
+    );
+    for (model, skill) in &config.skills {
+        payload = payload.with_skill(model, skill.as_str());
+    }
+    Some(GossipMessage::new(&config.node_id, sequence, payload))
+}
+
+/// Una ronda de anuncio: manda el propio anuncio a `fanout` pares conocidos.
+///
+/// Devuelve cuántos envíos se intentaron y cuántos respondieron `2xx`. Los fallos se registran a
+/// `debug` y no interrumpen: un par caído no puede detener el descubrimiento del resto, y con un
+/// nodo que arranca antes que sus vecinos los primeros intentos fallan por diseño.
+///
+/// # Qué es y qué no es
+///
+/// * **Es** anti-entropy por empuje a los pares **conocidos**: cada nodo cuenta lo suyo y el
+///   receptor lo incorpora. Eso basta para que un nodo nuevo aparezca sin semilla manual.
+/// * **No es** la difusión epidémica de [`select_peers`] a escala: aquí el grafo de destinatarios
+///   es el registro local, no la topología completa. Con flotas grandes, elegir `fanout` vecinos
+///   sobre la lista de conocidos deja de ser equivalente a alcanzar a todos, y ahí hace falta el
+///   transporte y el anti-entropy de verdad.
+async fn gossip_round(
+    config: &GossipEmitConfig,
+    sequence: u64,
+    timeout: Duration,
+) -> (usize, usize) {
+    let Some(message) = announcement(config, sequence) else {
+        return (0, 0);
+    };
+    let Ok(body) = serde_json::to_string(&message) else {
+        warn!("el anuncio de gossip no se pudo serializar");
+        return (0, 0);
+    };
+    let Ok(nodes) = config.registry.snapshot() else {
+        return (0, 0);
+    };
+    let reachable: Vec<(String, u16)> = nodes
+        .into_iter()
+        .filter(|node| node.node_id != config.node_id)
+        .filter_map(|node| {
+            let port = node.capacities.get(ingress::INGRESS_PORT_KEY).copied()?;
+            if !(1.0..=f64::from(u16::MAX)).contains(&port) {
+                return None;
+            }
+            Some((node.host, port as u16))
+        })
+        .collect();
+    if reachable.is_empty() {
+        return (0, 0);
+    }
+    let names: Vec<String> = reachable
+        .iter()
+        .map(|(host, port)| format!("{host}:{port}"))
+        .collect();
+    let fanout = if config.fanout == 0 || config.fanout == usize::MAX {
+        names.len()
+    } else {
+        config.fanout.min(names.len())
+    };
+    let chosen = select_peers(&names, "", fanout, sequence);
+
+    let mut sent = 0;
+    let mut accepted = 0;
+    let bearer = config
+        .token
+        .as_deref()
+        .map(|token| format!("Bearer {token}"));
+    for target in chosen {
+        let Some((host, port)) = target.rsplit_once(':') else {
+            continue;
+        };
+        let Ok(endpoint) = mesh_worker_net::backend::http::Endpoint::parse(&format!(
+            "http://{host}:{port}{}",
+            ingress::GOSSIP_PATH
+        )) else {
+            continue;
+        };
+        let headers: Vec<(&str, &str)> = match bearer.as_deref() {
+            Some(value) => vec![("Authorization", value)],
+            None => Vec::new(),
+        };
+        sent += 1;
+        match mesh_worker_net::backend::http::post_json_with_headers(
+            &endpoint, &body, &headers, timeout,
+        )
+        .await
+        {
+            Ok(response) if response.is_success() => accepted += 1,
+            Ok(response) => {
+                tracing::debug!(peer = %target, status = response.status, "el par rechazó el anuncio");
+            }
+            Err(error) => {
+                tracing::debug!(peer = %target, %error, "no se pudo anunciar al par");
+            }
+        }
+    }
+    (sent, accepted)
+}
+
+/// Lanza el emisor de anuncios en su propia tarea hasta que `stop` se active.
+fn spawn_gossip_emitter(config: GossipEmitConfig) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        let GossipEmitConfig {
+            node_id,
+            interval,
+            stop,
+            ..
+        } = &config;
+        let node_id = node_id.clone();
+        let interval = *interval;
+        let stop = Arc::clone(stop);
+        let mut sequence = 0;
+        info!(node = %node_id, ?interval, "emisor de gossip en marcha");
+        while !stop.load(Ordering::Relaxed) {
+            let sequence_now = next_sequence(&mut sequence);
+            let (sent, accepted) =
+                gossip_round(&config, sequence_now, Duration::from_secs(5)).await;
+            if sent > 0 {
+                tracing::debug!(node = %node_id, sent, accepted, "ronda de gossip");
+            }
+            tokio::time::sleep(interval).await;
+        }
+    })
+}
+
+/// Arranca el guardián del host sobre la compuerta del nodo.
 /// Perfila el nodo con la suite rápida (sin benchmarks de disco ni de red: no cambian la
 /// decisión y retrasarían el arranque) y lanza el bucle de supervisión en su propia tarea.
 ///
