@@ -407,9 +407,10 @@ impl Cluster {
                 // El `Cluster` en proceso no aplica admisión por modo: es el banco de pruebas
                 // de red y de failover, no un nodo con un `ModeController` propio.
                 admission: None,
-                // El banco de pruebas usa el mismo transporte que producción: si aquí se usara
-                // otro, los ensayos de failover no dirían nada del cable real.
-                transport: Some(std::sync::Arc::new(mesh_worker_net::TcpTransportFactory)),
+                // Sin listener inyectado el worker abre TCP, que es el mismo cable que usa
+                // producción: si aquí se usara otro, los ensayos de failover no dirían nada del
+                // transporte real.
+                listener: None,
             };
             let worker = Worker::bind(config)
                 .await

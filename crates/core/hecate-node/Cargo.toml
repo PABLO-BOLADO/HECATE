@@ -18,6 +18,8 @@ path = "src/main.rs"
 
 [dependencies]
 mesh_discovery.workspace = true
+# Certificados efimeros para el test de extremo a extremo de --transport quic.
+rcgen = "0.13.2"
 mesh_proto.workspace = true
 mesh_router.workspace = true
 mesh_scheduler.workspace = true

@@ -267,6 +267,27 @@ fn value<'a>(args: &'a [String], flag: &str) -> Option<&'a str> {
         .map(String::as_str)
 }
 
+/// Lee la cadena de certificados de un fichero PEM.
+///
+/// El error nombra la ruta: un `--quic-cert` mal escrito y un PEM corrupto producen mensajes
+/// distintos, y confundirlos manda a buscar el problema donde no está.
+fn leer_certificados(
+    ruta: &str,
+) -> Result<Vec<mesh_worker_net::quic::CertificateDer<'static>>, Box<dyn std::error::Error>> {
+    let bytes = std::fs::read(ruta).map_err(|error| format!("--quic-cert {ruta}: {error}"))?;
+    mesh_worker_net::quic::certificados_desde_pem(&bytes)
+        .map_err(|error| format!("--quic-cert {ruta}: {error}").into())
+}
+
+/// Lee la clave privada de un fichero PEM.
+fn leer_clave(
+    ruta: &str,
+) -> Result<mesh_worker_net::quic::PrivateKeyDer<'static>, Box<dyn std::error::Error>> {
+    let bytes = std::fs::read(ruta).map_err(|error| format!("--quic-key {ruta}: {error}"))?;
+    mesh_worker_net::quic::clave_desde_pem(&bytes)
+        .map_err(|error| format!("--quic-key {ruta}: {error}").into())
+}
+
 fn flag(args: &[String], name: &str) -> bool {
     args.iter().any(|arg| arg == name)
 }
@@ -472,32 +493,33 @@ async fn serve(args: &[String]) -> CliResult {
     let admission: Arc<dyn mesh_worker_net::ForwardAdmission> =
         Arc::new(ModeAdmission::new(mode_controller.clone()));
     let model = value(args, "--model").unwrap_or("ncm").to_owned();
-    // El transporte se resuelve **aquí**, en el camino de producción, y no se deja en el valor
-    // por defecto del worker. Hasta la versión 1.4.0 la abstracción `TransportEngine` existía
-    // pero ningún ejecutable la instanciaba: era código que sólo usaban los tests. Con esto el
-    // worker recibe su motor de la fábrica y el día que haya un segundo backend sólo hay que
-    // añadir una rama, sin tocar el bucle de conexiones.
-    let transport: Arc<dyn mesh_worker_net::TransportFactory> =
+    // El transporte se resuelve **aquí**, en el camino de producción. Desde `v1.7.0` se inyecta un
+    // *listener* de flujos, no una fábrica de motores: el worker deja de saber qué hay debajo.
+    //
+    // QUIC exige TLS 1.3 —no hay modo sin cifrar—, así que sin certificado no arranca y se dice
+    // por qué. Inventar uno al vuelo sería cómodo y peligroso: un nodo que se autofirma no puede
+    // ser autenticado por nadie.
+    let listener: Option<Arc<dyn mesh_worker_net::TransportListener>> =
         match value(args, "--transport").unwrap_or("tcp") {
-            "tcp" => Arc::new(mesh_worker_net::TcpTransportFactory),
-            // QUIC no es «desconocido»: es conocido y está decidido no implementarlo. El ADR 0009
-            // cierra esa decisión y fija su condición de reapertura (una medición de red real
-            // entre dos nodos con pérdida). Responder «desconocido» ocultaría la decisión y
-            // mandaría a quien lo intenta a buscar un error de tecleo que no existe.
+            "tcp" => None,
             "quic" => {
-                return Err(
-                    "--transport quic no está implementado: docs/adr/0009-transport-decision.md. \
-                     La política de cuándo conviene QUIC sí existe y está probada \
-                     (mesh_worker_net::transport_quic); la pila no"
-                        .into(),
-                );
+                let cert_path = value(args, "--quic-cert").ok_or(
+                    "--transport quic necesita --quic-cert (PEM con la cadena del servidor)",
+                )?;
+                let key_path = value(args, "--quic-key")
+                    .ok_or("--transport quic necesita --quic-key (PEM de la clave privada)")?;
+                let chain = leer_certificados(cert_path)?;
+                let key = leer_clave(key_path)?;
+                let server = mesh_worker_net::quic::server_config(chain, key)
+                    .map_err(|error| format!("configuración QUIC: {error}"))?;
+                let quic = mesh_worker_net::quic::QuicListener::bind(listen, server)
+                    .map_err(|error| format!("bind QUIC en {listen}: {error}"))?;
+                Some(Arc::new(quic) as Arc<dyn mesh_worker_net::TransportListener>)
             }
             otro => {
-                return Err(format!(
-                    "--transport desconocido: {otro} (implementado: tcp; \
-                     decidido y no implementado: quic)"
-                )
-                .into());
+                return Err(
+                    format!("--transport desconocido: {otro} (implementados: tcp, quic)").into(),
+                );
             }
         };
     let config = WorkerConfig {
@@ -517,7 +539,7 @@ async fn serve(args: &[String]) -> CliResult {
             .ok()
             .or_else(|| value(args, "--token").map(ToOwned::to_owned)),
         admission: Some(admission),
-        transport: Some(transport),
+        listener,
     };
     let worker = Worker::bind(config).await?;
     let address = worker.local_addr()?;

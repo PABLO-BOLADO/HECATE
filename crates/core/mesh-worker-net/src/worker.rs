@@ -19,7 +19,6 @@ use std::time::{Duration, Instant};
 
 use mesh_proto::{ActivationBuffer, ForwardRequest};
 use mesh_scheduler::LayerRange;
-use tokio::net::TcpListener;
 use tokio::sync::RwLock;
 use tracing::{debug, info, warn};
 
@@ -104,12 +103,12 @@ pub struct WorkerConfig {
     /// Admisión por modo del nodo. `None` = el nodo atiende siempre (comportamiento previo
     /// a `v1.4.0`).
     pub admission: Option<Arc<dyn ForwardAdmission>>,
-    /// Fábrica de motores de transporte. `None` = TCP, que es el único implementado.
+    /// Listener de transporte inyectado. `None` = el propio worker abre TCP.
     ///
-    /// Existe para que el worker no nombre `TcpStream` en su camino de datos: cambiar de transporte
-    /// debe ser inyectar otra fábrica, no reescribir el bucle de servicio. Sin ella, el trait
-    /// [`crate::TransportEngine`] era código que nadie usaba en producción.
-    pub transport: Option<Arc<dyn crate::TransportFactory>>,
+    /// Existe para que el worker no nombre `TcpListener` ni `TcpStream` en su camino de entrada:
+    /// sirve por el transporte que le den, sea TCP, QUIC o memoria. Sin inyectar nada, el
+    /// comportamiento es exactamente el de antes de `v1.7.0`.
+    pub listener: Option<Arc<dyn crate::TransportListener>>,
 }
 
 impl WorkerConfig {
@@ -140,7 +139,7 @@ impl WorkerConfig {
             max_concurrent: 4,
             token: None,
             admission: None,
-            transport: None,
+            listener: None,
         })
     }
 
@@ -346,8 +345,7 @@ impl WorkerState {
 #[derive(Debug)]
 pub struct Worker {
     state: Arc<WorkerState>,
-    listener: TcpListener,
-    transport: Arc<dyn crate::TransportFactory>,
+    listener: Arc<dyn crate::TransportListener>,
 }
 
 impl Worker {
@@ -386,9 +384,18 @@ impl Worker {
                 }
             }
         }
-        let listener = TcpListener::bind(config.listen)
-            .await
-            .map_err(|source| io_error("bind del worker", source))?;
+        // El listener se inyecta o se abre TCP. Con esto el worker deja de nombrar `TcpListener`
+        // y de nombrar `TcpStream`: sirve por el transporte que le den, sea TCP, QUIC o memoria.
+        let listener: Arc<dyn crate::TransportListener> = match config.listener {
+            Some(listener) => listener,
+            None => Arc::new(
+                crate::TcpStreamListener::bind(config.listen)
+                    .await
+                    .map_err(|error| {
+                        io_error("bind del worker", std::io::Error::other(error.to_string()))
+                    })?,
+            ),
+        };
         let state = Arc::new(WorkerState {
             node_id: config.node_id,
             model: config.model,
@@ -407,13 +414,7 @@ impl Worker {
             gate: Arc::new(ServiceGate::new()),
             admission: config.admission,
         });
-        Ok(Self {
-            state,
-            listener,
-            transport: config
-                .transport
-                .unwrap_or_else(|| Arc::new(crate::TcpTransportFactory)),
-        })
+        Ok(Self { state, listener })
     }
 
     /// Dirección efectiva de escucha.
@@ -423,7 +424,7 @@ impl Worker {
     pub fn local_addr(&self) -> Result<SocketAddr, WorkerError> {
         self.listener
             .local_addr()
-            .map_err(|source| io_error("local_addr", source))
+            .map_err(|source| io_error("local_addr", std::io::Error::other(source.to_string())))
     }
 
     /// Compuerta de servicio del nodo.
@@ -481,19 +482,14 @@ impl Worker {
                     break;
                 }
                 accepted = self.listener.accept() => {
-                    let (stream, peer) = accepted
-                        .map_err(|source| io_error("accept", source))?;
+                    let stream = accepted
+                        .map_err(|source| io_error("accept", std::io::Error::other(source.to_string())))?;
+                    let peer = stream
+                        .peer()
+                        .unwrap_or_else(|| SocketAddr::from(([0, 0, 0, 0], 0)));
                     let state = Arc::clone(&self.state);
-                    let transport = Arc::clone(&self.transport);
                     connections.spawn(async move {
-                        let engine = match transport.accept(stream).await {
-                            Ok(engine) => engine,
-                            Err(error) => {
-                                debug!(%peer, %error, "no se pudo envolver la conexión");
-                                return;
-                            }
-                        };
-                        if let Err(error) = handle_connection(engine, peer, state).await {
+                        if let Err(error) = handle_connection(stream, peer, state).await {
                             debug!(%peer, %error, "conexión terminada");
                         }
                     });
@@ -516,12 +512,12 @@ impl Worker {
 }
 
 async fn handle_connection(
-    engine: Box<dyn crate::TransportEngine>,
+    mut stream: Box<dyn crate::TransportStream>,
     peer: SocketAddr,
     state: Arc<WorkerState>,
 ) -> Result<(), WorkerError> {
     loop {
-        let bytes = match engine.recv().await {
+        let bytes = match stream.recv_frame().await {
             Ok(bytes) => bytes,
             // El par cerró: es el final normal de una conexión, no un error del nodo.
             Err(crate::TransportError::Closed) => return Ok(()),
@@ -551,7 +547,7 @@ async fn handle_connection(
                 warn!(%peer, node = %state.node_id, "trama rechazada: token de enjambre inválido");
                 let rejection =
                     Frame::new(HopHeader::error(request_id, TOKEN_REJECTION), Vec::new());
-                send_frame(engine.as_ref(), &rejection).await?;
+                send_frame(&mut *stream, &rejection).await?;
                 return Ok(());
             }
         }
@@ -595,7 +591,7 @@ async fn handle_connection(
             Op::Describe => Frame::new(state.describe().await, Vec::new()),
             Op::Shutdown => {
                 let response = Frame::new(HopHeader::query(Op::Shutdown), Vec::new());
-                send_frame(engine.as_ref(), &response).await?;
+                send_frame(&mut *stream, &response).await?;
                 info!(node = %state.node_id, "shutdown solicitado");
                 return Ok(());
             }
@@ -604,22 +600,25 @@ async fn handle_connection(
                 Vec::new(),
             ),
         };
-        send_frame(engine.as_ref(), &response).await?;
+        send_frame(&mut *stream, &response).await?;
     }
 }
 
-/// Envía una trama a través de un motor de transporte.
+/// Envía una trama por un flujo de transporte.
 ///
-/// El motor transporta **bytes**, así que la trama se serializa primero. El motor añade su propia
-/// cabecera de longitud: son 4 bytes de más por trama, el precio de que el formato de la trama no
-/// dependa del transporte. Se declara aquí porque es un coste real y medible.
-async fn send_frame(engine: &dyn crate::TransportEngine, frame: &Frame) -> Result<(), WorkerError> {
+/// La trama se serializa primero porque el flujo transporta **bytes**. A diferencia del motor
+/// antiguo, aquí no hay cabecera extra que aсadir: el flujo de TCP ya usa el mismo prefijo de la
+/// trama y el de QUIC también, así que el cable es idéntico en los dos.
+async fn send_frame(
+    stream: &mut dyn crate::TransportStream,
+    frame: &Frame,
+) -> Result<(), WorkerError> {
     let bytes = frame.encode()?;
-    engine
-        .send(&bytes)
+    stream
+        .send_frame(&bytes)
         .await
         .map_err(|error| WorkerError::Peer {
-            peer: engine.peer().map_or_else(
+            peer: stream.peer().map_or_else(
                 || "transporte sin dirección".to_owned(),
                 |peer| peer.to_string(),
             ),
@@ -764,38 +763,42 @@ mod tests {
     use crate::frame::{Frame, HopHeader, Op};
     use crate::transport::TransportError;
 
-    /// Fábrica que envuelve a la real y cuenta cuántas veces se le pide un motor.
+    /// Listener que envuelve al real y cuenta cuántos flujos acepta.
     ///
     /// El contador es la prueba: si el worker siguiera usando `TcpStream` directamente, valdría
-    /// cero por más peticiones que se hicieran.
-    #[derive(Debug, Default)]
-    struct ContadorFactory {
+    /// cero por más peticiones que se hicieran. Con la abstracción de flujos lo que se cuenta es
+    /// el `accept`, que es el punto exacto donde el worker deja de saber qué hay debajo.
+    #[derive(Debug)]
+    struct ContadorListener {
         aceptados: AtomicUsize,
-        conectados: AtomicUsize,
+        dentro: crate::TcpStreamListener,
+    }
+
+    impl ContadorListener {
+        async fn nuevo(address: SocketAddr) -> Self {
+            Self {
+                aceptados: AtomicUsize::new(0),
+                dentro: crate::TcpStreamListener::bind(address)
+                    .await
+                    .expect("bind del listener"),
+            }
+        }
     }
 
     #[async_trait::async_trait]
-    impl crate::TransportFactory for ContadorFactory {
+    impl crate::TransportListener for ContadorListener {
         fn backend(&self) -> TransportBackend {
             TransportBackend::Tcp
         }
 
-        async fn accept(
-            &self,
-            stream: tokio::net::TcpStream,
-        ) -> Result<Box<dyn crate::TransportEngine>, TransportError> {
-            self.aceptados
-                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            crate::TcpTransportFactory.accept(stream).await
+        fn local_addr(&self) -> Result<SocketAddr, TransportError> {
+            self.dentro.local_addr()
         }
 
-        async fn connect(
-            &self,
-            peer: SocketAddr,
-        ) -> Result<Box<dyn crate::TransportEngine>, TransportError> {
-            self.conectados
+        async fn accept(&self) -> Result<Box<dyn crate::TransportStream>, TransportError> {
+            self.aceptados
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            crate::TcpTransportFactory.connect(peer).await
+            self.dentro.accept().await
         }
     }
 
@@ -812,10 +815,11 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn el_worker_pide_el_motor_a_la_fabrica_inyectada() {
-        let factory = Arc::new(ContadorFactory::default());
+    async fn el_worker_pide_flujos_al_listener_inyectado() {
+        let listener =
+            Arc::new(ContadorListener::nuevo("127.0.0.1:0".parse().expect("dirección")).await);
         let mut cfg = config("127.0.0.1:0".parse().expect("dirección"));
-        cfg.transport = Some(Arc::clone(&factory) as Arc<dyn crate::TransportFactory>);
+        cfg.listener = Some(Arc::clone(&listener) as Arc<dyn crate::TransportListener>);
 
         let worker = Worker::bind(cfg).await.expect("bind");
         let address = worker.local_addr().expect("dirección local");
@@ -834,15 +838,17 @@ mod tests {
             .expect("lee health por el motor");
         assert_eq!(response.header.op, Op::Health);
 
-        // Una conexión aceptada => la fábrica se usó. El valor exacto depende de cuántas
-        // conexiones abra el runtime, pero cero sería un fallo del cableado.
-        let aceptados = factory.aceptados.load(std::sync::atomic::Ordering::Relaxed);
+        // Una conexión aceptada => el listener inyectado se usó. El valor exacto depende de
+        // cuántas conexiones abra el runtime, pero cero sería un fallo del cableado.
+        let aceptados = listener
+            .aceptados
+            .load(std::sync::atomic::Ordering::Relaxed);
         assert!(
             aceptados >= 1,
-            "el worker no pidió ningún motor a la fábrica: sigue hablando con el socket directo"
+            "el worker no pidió ningún flujo al listener: sigue hablando con el socket directo"
         );
 
-        // Una segunda conexión debe volver a pasar por la fábrica.
+        // Una segunda conexión debe volver a pasar por el listener.
         let mut otro = tokio::net::TcpStream::connect(address)
             .await
             .expect("conecta");
@@ -853,17 +859,20 @@ mod tests {
         let segunda = Frame::read_from(&mut otro).await.expect("lee health");
         assert_eq!(segunda.header.op, Op::Health);
         assert!(
-            factory.aceptados.load(std::sync::atomic::Ordering::Relaxed) > aceptados,
-            "la segunda conexión no pasó por la fábrica"
+            listener
+                .aceptados
+                .load(std::sync::atomic::Ordering::Relaxed)
+                > aceptados,
+            "la segunda conexión no pasó por el listener inyectado"
         );
 
         handle.abort();
     }
 
     #[tokio::test]
-    async fn la_fabrica_por_defecto_habla_el_mismo_cable() {
-        // Sin inyectar nada, el worker usa `TcpTransportFactory`; el cliente directo debe
-        // seguir entendiéndose. Esto fija la compatibilidad del formato.
+    async fn el_listener_por_defecto_habla_el_mismo_cable() {
+        // Sin inyectar nada, el worker abre TCP; el cliente directo debe seguir entendiéndose.
+        // Esto fija la compatibilidad del formato de cable.
         let worker = Worker::bind(config("127.0.0.1:0".parse().expect("dirección")))
             .await
             .expect("bind");
