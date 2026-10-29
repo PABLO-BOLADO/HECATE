@@ -9,6 +9,114 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-10-29
+
+Menor. Cierra las deudas que la `v3.1.0` dejó abiertas, y la más importante de las cinco no se
+cierra implementando sino **decidiendo y diciéndolo**: el failover de un salto del pipeline queda
+elegido y sin codificar, que es el estado honesto y no el que se anuncia.
+
+La sesión se hizo además con el escritorio en OneDrive y el repositorio git fuera de él, porque
+OneDrive había reemplazado el fichero `.git` por un directorio vacío tres veces. Eso explica la
+primera fase y la mitad de los ficheros nuevos.
+
+### Añadido
+
+- **TLS mutuo en el ingress (`--tls-client-ca`).** Exige un certificado de cliente encadenado a esa
+  CA y rechaza en el handshake a quien no lo traiga. Sin el flag no cambia nada. La diferencia con
+  TLS es una línea —`with_no_client_auth` frente a `with_client_cert_verifier`— y por eso las dos
+  rutas comparten constructor. Dos trampas medidas y documentadas en `SECURITY.md`: **TLS 1.3 deja
+  completar el `connect()` del cliente antes de que el servidor lo rechace**, así que un health check
+  que sólo pruebe el handshake no prueba nada; y un certificado de hoja pasado como `--tls-client-ca`
+  **se acepta al cargar**, porque `webpki` no mira `basicConstraints` en el ancla. `src/tls.rs`,
+  `tests/tls.rs` (7 pruebas).
+- **Del tap a un adaptador LoRA (`telomerase/tap_adapter.py`).** El tramo que faltaba entre lo que un
+  nodo sirvió y lo que aprende. `NcmTokenizer.text_to_frames` convierte texto en tramas con un byte
+  por componente, así que cuando `frame_dim == d_model` las tramas **son** activaciones y el
+  emparejamiento es `frames[:-1]` → `frames[1:]`: dimensiones que cuadran por construcción y ninguna
+  capa inventada. `train_from_tap` devuelve el adaptador y su `payload`, que entra en `merge_payloads`
+  sin conversión. Medido: 24 pares, 264 tramas, validación 0,280508 → 0,025674 (90,85 %), 3,62 s,
+  determinista (`benchmarks/tap-to-lora.md`). **Lo que no hace, en el módulo y en el benchmark:** las
+  tramas son un frontend de bytes, no una representación semántica, así que se aprende a predecir la
+  trama siguiente y no lo que al usuario le gustó.
+- **`extract_training_pairs` se niega a aprobar lo que no está puntuado.** Un `quality_score` nulo no
+  cuenta como nota buena; con la puntuación apagada el filtro devuelve vacío y `train_from_tap`
+  aborta en vez de devolver un adaptador intacto con aspecto de entrenado. Y una sola muestra se
+  rechaza antes de entrar al bucle: se puede entrenar y no se puede validar.
+- **`preferred_pairs`**, el filtro que el contrato de `quality.rs` sí sostiene: agrupa por prompt y
+  conserva la mejor de cada grupo, en vez de comparar notas de preguntas distintas.
+- **Medición de `k = 3` frente a `k = 1`** sobre las 100 tareas del banco
+  (`benchmarks/k-comparison.md`). `quality` casi triplica la puntuación media de un nodo único
+  (0,2522 → 0,6515); `vote` **empata exactamente** con él cuando los especialistas discrepan y
+  **pierde un 81 %** cuando dos de ellos comparten una plantilla de relleno (0,0476). La mayoría de
+  un enjambre no es la mayoría de una población informada.
+- **ADR 0022 · el failover de un salto.** Elige la opción B2 —el plano de control empuja varias
+  direcciones por capa y el worker las prueba sin conocer el plan—, rechaza B1 por romper la
+  dirección de dependencia y rechaza **por medición** la opción A: reintentar el mismo puerto cuesta
+  otros ~2 s y devuelve el mismo `os error 10061`. La regla anti-bucle —no probar una dirección que
+  ya esté en la traza— queda como precondición, no como nota al pie.
+- **ADR 0023 · los cuatro modos eran tres estados y una transición.** `NodeMode` declara tres
+  variantes; *Growth* es `GrowthAction` (`Replicate`/`ExtendDepth`/`AddExpert`), que cambia **qué
+  ejecuta** cada nodo y no **en qué modo está**. La regla queda escrita: un estado responde «qué es
+  este nodo ahora» y se consulta sin efectos; una transición responde «qué va a pasar» y produce un
+  cambio en el plan.
+- **`scripts/fix-git-dir.ps1` y sus pruebas** (6 escenarios, 14 comprobaciones en un arnés propio
+  porque Pester 3.4 no comparte sintaxis con la 5). Repara el puntero `.git` cuando OneDrive lo
+  reemplaza, y **se niega a tocar un clon de verdad**: si el directorio contiene `HEAD` y `objects`,
+  no es un puntero roto, es un repositorio, y lo dice.
+- **Comprobación de entorno en `scripts/verify.sh`.** Antes de la primera sección: distingue un clon
+  real de un directorio vacío con el nombre `.git`, un puntero a un destino inexistente y un fichero
+  que no empieza por `gitdir:`, y nombra el script que lo arregla. No cuenta como paso porque
+  verifica el entorno, no el código.
+- **`docs/operations/onedrive-shield.md` y `sync-workflow.md`.** El incidente, el diseño de tres
+  piezas y el ciclo normal. Con la medición que corrige la premisa del ticket: `+r +h +s` impide
+  sobrescribir el contenido pero **no impide borrarlo**, así que reduce el riesgo de corrupción en
+  sitio y no elimina el de reemplazo. La protección real es `GIT_DIR`/`GIT_WORK_TREE`.
+- **`docs/operations/two-machines-test.md`.** El procedimiento completo para medir en dos máquinas
+  físicas, con las trampas por delante y una tabla de resultados vacía. **No se ha ejecutado**, y lo
+  dice en su primera línea.
+
+### Cambiado
+
+- **`docs/audit/divergences.md`** refleja el estado real: se cierran la 10 (TLS) y la 21 (el tap), la
+  22 pasa de «abierta» a «decidida sin implementar», y se añaden cuatro nuevas—la nota de calidad
+  comparada entre prompts, el voto que puede perder contra un nodo, el banco no reutilizable y mTLS
+  como pertenencia y no identidad. Dos defectos del propio documento, corregidos: la tabla de
+  severidad tenía las filas Media y Baja sin criterio, y el §2.3 se titulaba «no existe» cuando el
+  tap llevaba una versión existiendo.
+- **`docs/targets.md`** al estado de la `v3.2.0`: §2.3, §2.5, §2.7 y §2.9 cerradas con lo que queda
+  nombrado en el mismo párrafo; §2.4 reetiquetada; §2.8 abierta con la decisión del ADR 0022. Cuatro
+  secciones nuevas (§2.10 a §2.13) para los huecos que encontró esta sesión.
+- **`README.md` §3** pasa de «Operating modes: four, not three» a «three states and one transition», y
+  **retira una promesa falsa**: el nodo autónomo no entrena su adaptador solo.
+
+### Corregido
+
+- **El `STATUS.md` desfasado tras el split web.** Tres de sus cuatro cifras se habían quedado en el
+  árbol anterior. Ahora se miden con `count-tests.sh` sobre el árbol real y se escriben a mano, lo
+  que lleva a la nota siguiente.
+- **Un tap con una sola muestra entrenable reventaba dentro de `split_samples`** con «hacen falta al
+  menos dos muestras para validar», un mensaje que habla de validación y no de lo que le falta a
+  quien llama. Ahora se corta antes con `MIN_SAMPLES` y un mensaje que lo dice.
+
+### Retirado
+
+- **`scripts/sync_metrics.py` y `scripts/check_metrics.py`**, junto con la web, al separarla en su
+  propio repositorio. El bucle de métricas queda en `count-tests.sh` (que escribe
+  `examples/metrics.json`) y `STATUS.md` se actualiza a mano. **La puerta que detectaba la deriva
+  entre `STATUS.md` y el recuento ya no existe**, y se dice aquí en vez de dejarlo implícito: es el
+  tipo de comprobación que se echa de menos justo cuando hace falta.
+
+### Notas
+
+- **La historia de `origin/main` se reescribió a mitad de sesión**, cuando la otra sesión separó la
+  web. Los commits de los tickets 1 a 9 sobrevivieron como contenido con hashes nuevos; el del
+  ticket 11 se perdió en un `reset` de la rama compartida y hubo que recuperarlo de un objeto
+  colgante. Lección operativa, escrita aquí porque es del proyecto y no de la sesión: con dos sesiones
+  sobre el mismo repositorio, **cada commit se empuja inmediatamente**.
+- **La fecha de esta entrada es la del reloj, no la que pedía el guion del ticket** (`2026-10-31`,
+  dos días por delante). Un CHANGELOG con fecha futura no se nota hasta que alguien lo compara con el
+  tag.
+
 ## [3.1.0] - 2026-10-29
 
 Menor, y con una deuda de idioma saldada. Cierra los cinco tickets que quedaban de la `v3.0.0` y
