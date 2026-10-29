@@ -194,6 +194,8 @@ OPCIONES DE `serve`:
                           `GET /v1/tap/export`. Apagado por omision
   --tls-cert <path>       Certificado PEM del ingress. Con --tls-key enciende TLS 1.2/1.3
   --tls-key <path>        Clave privada PEM (sin contrasena) del certificado anterior
+  --tls-client-ca <path>  CA en PEM que firma los certificados de cliente. Exige que el cliente
+                          presente uno (TLS mutuo) y rechaza en el handshake a quien no lo traiga
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
   --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
                           (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
@@ -894,21 +896,52 @@ async fn serve(args: &[String]) -> CliResult {
             // arrancar en claro «porque faltaba una» sería lo peor de los dos mundos.
             let tls_cert = value(args, "--tls-cert");
             let tls_key = value(args, "--tls-key");
+            let tls_cliente_ca = value(args, "--tls-client-ca");
             let tls_acceptor = match (tls_cert, tls_key) {
                 (Some(cert), Some(clave)) => {
-                    let acceptor = tls::cargar_acceptor(
-                        std::path::Path::new(cert),
-                        std::path::Path::new(clave),
-                    )?;
+                    let (acceptor, mtls) = match tls_cliente_ca {
+                        Some(ca) => (
+                            tls::cargar_acceptor_con_cliente(
+                                std::path::Path::new(cert),
+                                std::path::Path::new(clave),
+                                std::path::Path::new(ca),
+                            )?,
+                            true,
+                        ),
+                        None => (
+                            tls::cargar_acceptor(
+                                std::path::Path::new(cert),
+                                std::path::Path::new(clave),
+                            )?,
+                            false,
+                        ),
+                    };
                     info!(
                         node = %node_id,
                         cert,
+                        cliente_ca = tls_cliente_ca.unwrap_or("ninguna"),
+                        mtls,
                         "TLS activo en el ingress: certificado y clave cargados"
                     );
+                    if mtls {
+                        info!(
+                            node = %node_id,
+                            "TLS mutuo: un cliente sin certificado de la CA no pasa el handshake"
+                        );
+                    }
                     tls_enabled = true;
                     Some(acceptor)
                 }
-                (None, None) => None,
+                (None, None) => {
+                    if tls_cliente_ca.is_some() {
+                        return Err(
+                            "--tls-client-ca sin --tls-cert/--tls-key: el TLS mutuo necesita un \
+                             certificado de servidor que ofrecer"
+                                .into(),
+                        );
+                    }
+                    None
+                }
                 (Some(_), None) => {
                     return Err("--tls-cert sin --tls-key: hacen falta los dos".into());
                 }

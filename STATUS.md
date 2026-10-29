@@ -11,7 +11,7 @@
 
 | Metric | Value | How it was obtained |
 | --- | --- | --- |
-| Rust tests **defined** | **888** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Rust tests **defined** | **895** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
 | Rust tests **run by default** | **877**, 0 failures | `cargo test --workspace` |
 | Ignored Rust tests | **6** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |

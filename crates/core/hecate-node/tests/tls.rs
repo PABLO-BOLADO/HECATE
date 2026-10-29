@@ -58,6 +58,30 @@ fn certificado(dir: &Path) -> (PathBuf, PathBuf, Vec<u8>) {
 }
 
 async fn arrancar(node_id: &str, dir: &Path, tls: Option<(&Path, &Path)>) -> (Nodo, SocketAddr) {
+    arrancar_con(
+        node_id,
+        dir,
+        tls.map(|(cert, clave)| (cert, clave, None::<&Path>)),
+    )
+    .await
+}
+
+/// Igual que [`arrancar`], pero con la CA de cliente que exige mTLS.
+async fn arrancar_mtls(
+    node_id: &str,
+    dir: &Path,
+    cert: &Path,
+    clave: &Path,
+    cliente_ca: &Path,
+) -> (Nodo, SocketAddr) {
+    arrancar_con(node_id, dir, Some((cert, clave, Some(cliente_ca)))).await
+}
+
+async fn arrancar_con(
+    node_id: &str,
+    dir: &Path,
+    tls: Option<(&Path, &Path, Option<&Path>)>,
+) -> (Nodo, SocketAddr) {
     let puerto = mesh_worker_net::testing::free_port();
     let listen: SocketAddr = format!("127.0.0.1:{puerto}").parse().expect("direccion");
     let puerto_ingress = mesh_worker_net::testing::free_port();
@@ -88,12 +112,15 @@ async fn arrancar(node_id: &str, dir: &Path, tls: Option<(&Path, &Path)>) -> (No
         .stderr(Stdio::from(
             std::fs::File::create(&log).expect("crea el log"),
         ));
-    if let Some((cert, clave)) = tls {
+    if let Some((cert, clave, cliente_ca)) = tls {
         comando
             .arg("--tls-cert")
             .arg(cert)
             .arg("--tls-key")
             .arg(clave);
+        if let Some(ca) = cliente_ca {
+            comando.arg("--tls-client-ca").arg(ca);
+        }
     }
     let child = comando.spawn().expect("arranca hecate-node serve");
     esperar_escucha(ingress).await;
@@ -277,6 +304,182 @@ async fn el_certificado_sin_clave_no_arranca_y_lo_dice() {
     assert!(
         error.contains("--tls-key"),
         "el error tiene que nombrar la bandera que falta: {error}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// --------------------------------------------------------------------- TLS mutuo
+
+/// Genera una CA y firma un certificado de cliente con ella.
+///
+/// Devuelve `(ruta de la CA, ruta del certificado de cliente, ruta de su clave)`. El certificado
+/// de cliente lleva `extendedKeyUsage = clientAuth`, que es lo que `webpki` exige para aceptarlo
+/// como credencial de cliente: sin esa extensión la cadena valida y el uso no.
+fn autoridad_con_cliente(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
+    let mut params =
+        rcgen::CertificateParams::new(vec!["hecate-ca".to_owned()]).expect("params de CA");
+    params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
+    params.key_usages = vec![
+        rcgen::KeyUsagePurpose::KeyCertSign,
+        rcgen::KeyUsagePurpose::CrlSign,
+        rcgen::KeyUsagePurpose::DigitalSignature,
+    ];
+    let clave_ca = rcgen::KeyPair::generate().expect("clave de la CA");
+    let ca = params.self_signed(&clave_ca).expect("CA autofirmada");
+
+    let mut params_cliente =
+        rcgen::CertificateParams::new(vec!["cliente".to_owned()]).expect("params de cliente");
+    params_cliente.extended_key_usages = vec![rcgen::ExtendedKeyUsagePurpose::ClientAuth];
+    let clave_cliente = rcgen::KeyPair::generate().expect("clave del cliente");
+    let cliente = params_cliente
+        .signed_by(&clave_cliente, &ca, &clave_ca)
+        .expect("firma el certificado de cliente");
+
+    let ruta_ca = dir.join("cliente-ca.crt");
+    let ruta_cert = dir.join("cliente.crt");
+    let ruta_clave = dir.join("cliente.key");
+    std::fs::write(&ruta_ca, ca.pem()).expect("escribe la CA");
+    std::fs::write(&ruta_cert, cliente.pem()).expect("escribe el certificado de cliente");
+    std::fs::write(&ruta_clave, clave_cliente.serialize_pem()).expect("escribe la clave");
+    (ruta_ca, ruta_cert, ruta_clave)
+}
+
+/// Conector TLS que confía en el certificado del servidor y presenta el del cliente.
+fn cliente_mtls(
+    der_servidor: Vec<u8>,
+    cert_cliente: &Path,
+    clave_cliente: &Path,
+) -> tokio_rustls::TlsConnector {
+    use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
+
+    let mut raices = tokio_rustls::rustls::RootCertStore::empty();
+    raices
+        .add(CertificateDer::from(der_servidor))
+        .expect("el certificado del servidor entra como raiz");
+
+    let pem_cert = std::fs::read(cert_cliente).expect("lee el certificado de cliente");
+    let cadena: Vec<CertificateDer<'static>> = rustls_pemfile::certs(&mut pem_cert.as_slice())
+        .collect::<Result<Vec<_>, _>>()
+        .expect("PEM de cliente valido");
+    let pem_clave = std::fs::read(clave_cliente).expect("lee la clave de cliente");
+    let clave = rustls_pemfile::private_key(&mut pem_clave.as_slice())
+        .expect("PEM de clave valido")
+        .unwrap_or_else(|| PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(Vec::new())));
+
+    let config = tokio_rustls::rustls::ClientConfig::builder_with_provider(Arc::new(
+        tokio_rustls::rustls::crypto::ring::default_provider(),
+    ))
+    .with_safe_default_protocol_versions()
+    .expect("versiones por omision")
+    .with_root_certificates(raices)
+    .with_client_auth_cert(cadena, clave)
+    .expect("certificado y clave de cliente encajan");
+    tokio_rustls::TlsConnector::from(Arc::new(config))
+}
+
+/// Un cliente sin certificado NO pasa el handshake cuando el nodo exige mTLS.
+///
+/// # Por qué se comprueba leyendo y no sólo conectando
+///
+/// Con TLS 1.3 el `connect()` del cliente **devuelve `Ok`** aunque el servidor vaya a rechazarlo:
+/// el cliente manda un certificado vacío, completa su parte y el `alert` del servidor llega
+/// después. Un test que sólo mirara el resultado de `connect` daría por bueno un servidor que no
+/// autentica a nadie. Lo que se mide aquí es lo que el cliente **ve al pedir**, que es lo que ve
+/// un atacante: o un error, o un cierre sin respuesta.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn con_mtls_un_cliente_sin_certificado_no_recibe_respuesta() {
+    let dir = dir("mtls-sin");
+    let (cert, clave, der) = certificado(&dir);
+    let (ca, _cert_cliente, _clave_cliente) = autoridad_con_cliente(&dir);
+    let (_nodo, ingress) = arrancar_mtls("nodo-mtls-sin", &dir, &cert, &clave, &ca).await;
+
+    // El conector de siempre: confia en el servidor y no presenta nada.
+    let conector = cliente_tls(der);
+    let tcp = tokio::net::TcpStream::connect(ingress)
+        .await
+        .expect("conecta");
+    let nombre = tokio_rustls::rustls::pki_types::ServerName::try_from("localhost")
+        .expect("nombre valido")
+        .to_owned();
+
+    // Rechazo durante el handshake: vale y es el caso comodo.
+    let Ok(mut flujo) =
+        tokio::time::timeout(Duration::from_secs(10), conector.connect(nombre, tcp))
+            .await
+            .expect("el handshake termina, no se queda colgado")
+    else {
+        return;
+    };
+
+    let peticion = "GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+    let _ = flujo.write_all(peticion.as_bytes()).await;
+    let mut buffer = vec![0u8; 1024];
+    let leido = tokio::time::timeout(Duration::from_secs(10), flujo.read(&mut buffer))
+        .await
+        .expect("el servidor cierra o contesta, no se queda callado para siempre");
+
+    match leido {
+        Err(_) | Ok(0) => {}
+        Ok(bytes) => {
+            let texto = String::from_utf8_lossy(&buffer[..bytes]).into_owned();
+            panic!("un cliente sin certificado recibio respuesta del puerto mTLS: {texto}");
+        }
+    }
+}
+
+/// Un cliente con certificado de la CA sí pasa, y el health responde.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn con_mtls_un_cliente_con_certificado_de_la_ca_es_aceptado() {
+    let dir = dir("mtls-con");
+    let (cert, clave, der) = certificado(&dir);
+    let (ca, cert_cliente, clave_cliente) = autoridad_con_cliente(&dir);
+    let (_nodo, ingress) = arrancar_mtls("nodo-mtls-con", &dir, &cert, &clave, &ca).await;
+
+    let conector = cliente_mtls(der, &cert_cliente, &clave_cliente);
+    let (estado, cuerpo) = pedir_tls(&conector, ingress, "/health").await;
+
+    assert_eq!(
+        estado, 200,
+        "el cliente autenticado tiene que ser atendido: {cuerpo}"
+    );
+    let salud: serde_json::Value = serde_json::from_str(&cuerpo).expect("JSON de salud");
+    assert_eq!(
+        salud["tls_enabled"],
+        serde_json::Value::Bool(true),
+        "el puerto sigue declarando TLS: {salud}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Sin `--tls-cert`/`--tls-key`, `--tls-client-ca` no arranca: mTLS necesita servidor TLS.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn la_ca_de_cliente_sin_tls_no_arranca_y_lo_dice() {
+    let dir = dir("mtls-sin-tls");
+    let (ca, _cert_cliente, _clave_cliente) = autoridad_con_cliente(&dir);
+    let salida = Command::new(env!("CARGO_BIN_EXE_hecate-node"))
+        .arg("serve")
+        .arg("--node-id")
+        .arg("nodo-mtls-sin-tls")
+        .arg("--model")
+        .arg("ncm-chat")
+        .arg("--listen")
+        .arg("127.0.0.1:0")
+        .arg("--ingress")
+        .arg("127.0.0.1:0")
+        .arg("--layers")
+        .arg("0-11")
+        .arg("--mock-backend")
+        .arg("--no-guard")
+        .arg("--no-discovery")
+        .arg("--tls-client-ca")
+        .arg(&ca)
+        .output()
+        .expect("ejecuta el binario");
+    assert!(!salida.status.success(), "tiene que fallar");
+    let error = String::from_utf8_lossy(&salida.stderr);
+    assert!(
+        error.contains("--tls-cert"),
+        "el error tiene que decir que falta el certificado de servidor: {error}"
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
