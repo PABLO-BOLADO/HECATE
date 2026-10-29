@@ -86,3 +86,12 @@ desktop.ini
 !.env.example
 *.pem
 *.key
+
+# --- Archivo de historia y material de rescate ---
+# Los bundles de `git bundle` guardan la historia ANTERIOR a las reescrituras
+# (rebase, linearizacion, split del sitio). GitHub ya solo tiene la historia
+# reescrita, asi que estos ficheros son la unica copia que queda de la anterior.
+# Viven dentro del repositorio para que OneDrive los respalde junto con el codigo:
+# fuera de el eran una tercera ubicacion que nadie sincronizaba.
+# No se versionan porque ya contienen historia de git, no codigo del proyecto.
+.archive/
