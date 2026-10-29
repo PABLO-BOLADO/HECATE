@@ -76,6 +76,25 @@ reviewed as such:
 - Credentials never live in this repository. Deploy authentication is the
   operator's Wrangler session or a token in the environment.
 
+### Transport encryption, as of `v3.1.0`
+
+| Surface | Encrypted | Authenticated peer |
+| --- | --- | --- |
+| Ingress HTTP (`--ingress`) | **Yes**, with `--tls-cert` / `--tls-key`. Off by default | No |
+| Gossip route (`POST /v1/gossip`) | Only when TLS is on | Yes: ed25519 signature |
+| Data plane frames (`--listen`) | Only with `--transport quic` (QUIC carries TLS 1.3) | Optional certificate (`--quic-cert`) |
+| Public site (`hecateforge.com`) | Yes, Cloudflare *Full (strict)* | n/a (static) |
+
+Two consequences worth stating plainly, because a table can be read as a promise:
+
+1. **TLS on the ingress is off unless the operator turns it on.** A prompt sent to a node started
+   without `--tls-cert` travels in clear text on the LAN. `/health` reports `tls_enabled` so the
+   operator can check instead of assume.
+2. **There is no client authentication.** TLS gives confidentiality in transit, not identity.
+   Nothing in the ingress proves who is calling. Do not expose it.
+
+Decision and reopening conditions in [ADR 0021](docs/adr/0021-tls-ingress.md).
+
 ## Supported versions
 
 Fixes land on `main` and in the next tag. The version currently published on the
