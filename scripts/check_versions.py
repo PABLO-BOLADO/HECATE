@@ -11,10 +11,15 @@ o se comprueba:
 * `CITATION.cff` debe declarar la misma versión.
 * `examples/metrics.json` debe declarar la misma versión: es el eslabón que propaga la cifra
   a la documentación, así que si se queda atrás, todo lo que depende de él miente.
-* `README.md`, `llms.txt`, `.well-known/ai.txt` y `site/index.html` deben mostrar esa versión.
-  Aquí sólo se comprueba que **aparece**; la forma exacta de cada aparición la vigila
-  `scripts/check_metrics.py`, que comparte sus reglas con el sincronizador. Duplicar las
-  reglas en dos scripts sería crear la segunda fuente de verdad que este proyecto evita.
+* `README.md` debe mostrar esa versión. Aquí sólo se comprueba que **aparece**; la forma
+  exacta de cada aparición la vigila `scripts/check_metrics.py`, que comparte sus reglas con
+  el sincronizador. Duplicar las reglas en dos scripts sería crear la segunda fuente de
+  verdad que este proyecto evita.
+*
+* El resto de documentos que muestran la versión —`llms.txt`, `.well-known/ai.txt` y
+  `site/index.html`— se fueron con el sitio a PABLO-BOLADO/HECATE_FORGE_WEB en la iteración 15.
+  Allí los vigila el `check_metrics.py` de ese repositorio contra el snapshot de cifras de
+  este, que es lo que declara la cabecera `_about` de `examples/metrics.json`.
 
 Uso:
     python scripts/check_versions.py
