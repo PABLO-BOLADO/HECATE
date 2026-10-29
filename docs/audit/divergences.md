@@ -50,7 +50,7 @@
 | 20 | **CHANGELOG** — **corregido en la `v3.0.0`** | Una sección por versión | Tuvo **dos encabezados `## [2.3.0]`** durante la `v2.3.0`/`2.4.0`: uno en `:95` con tres entradas huérfanas duplicadas y el real en `:118`. Se eliminaron las 23 líneas duplicadas tras comprobar que las tres entradas también estaban en `2.4.0` | `CHANGELOG.md` | **Baja** |
 | 21 | **El tap de conocimiento** — **cerrada el 2026-10-29 (`3026061`, `d47d8de`)** | Que la IA mayor consulte a las pequeñas y **se lleve algo** | El ciclo está completo: `--tap <ruta>` registra cada consulta, `GET /v1/tap/export` lo publica, la calidad media decide el enrutado **y** `telomerase/tap_adapter.py` convierte el fichero en un adaptador LoRA entrenado cuyo `payload` entra directo en `merge_payloads`. Lo que el adaptador aprende, y se dice en el módulo y en el benchmark, es a predecir la **trama siguiente** de las respuestas servidas —un frontend de bytes, no una representación semántica— sobre un sustrato sintético | `python/hecate/telomerase/tap_adapter.py`; `docs/benchmarks/tap-to-lora.md`; `architecture/v3-ingress-federation.md` §10.6 | **Baja** (era Media) |
 | 22 | **Un salto del pipeline es un punto único de fallo** — **decidida sin implementar el 2026-10-29 (`83f411a`)** | Tolerar la caída de un nodo del medio «con menos capacidad» | La cadena **se rompe**: la tabla de reenvío tiene una dirección por capa (`worker.rs:88`) y no hay reintento (`:746`). `failover()` existe pero vive en el plano de control y repara la petición **siguiente**. El ADR 0022 elige la opción B2 —el plano de control empuja varias direcciones por capa y el worker las prueba sin conocer el plan— y **rechaza la opción A por medición**: reintentar el mismo puerto cuesta otros ~2 s y da el mismo `os error 10061`. Sigue siendo un SPOF hasta que B2 se codifique | `docs/adr/0022-pipeline-failover.md`; `docs/benchmarks/pipeline-failover.md`; `tests/pipeline.rs::matar_el_nodo_del_medio_...`; `targets.md` §2.8 | **Alta** |
-| 23 | **`peer_quality`: la nota comparada entre prompts** — **abierta, encontrada el 2026-10-29** | Un número que ordena pares por calidad | `quality.rs` dice, en el contrato del trait, que las puntuaciones **sólo se comparan dentro del mismo prompt**: «dos respuestas a preguntas distintas con 0,8 no son igual de buenas». Y `PeerReliability` promedia justo eso: cada par acumula una EWMA de notas de **prompts distintos**, y el router ordena por ella antes que por latencia. Dos pares con 0,8 pueden ser un especialista bueno en preguntas fáciles y uno malo en preguntas difíciles | `quality.rs:44-49` (el contrato) frente a `ingress.rs:2469-2478` (`medir_calidad` → `registrar_calidad`) y el orden por calidad del router | **Media** |
+| 23 | **`peer_quality`: la nota comparada entre prompts** — **cerrada el 2026-10-29** | Un número que ordena pares por calidad | `quality.rs` dice, en el contrato del trait, que las puntuaciones **sólo se comparan dentro del mismo prompt**: «dos respuestas a preguntas distintas con 0,8 no son igual de buenas». Y `PeerReliability` promediaba justo eso: cada par acumulaba una EWMA de notas de **prompts distintos**, y el router ordenaba por ella antes que por latencia. **Ahora** se registra también el cociente `nota / media_del_prompt` y **el router ordena por él**; la absoluta se queda en `/health` como `peer_quality` para poder ver el sesgo que el cociente corrige, y su acceso individual está bajo `#[cfg(test)]` para que nadie vuelva a enrutar por ella sin enterarse | `ingress.rs` (`registrar_calidad_con_prompt`, `calidad_relativa_de`, `MediaDelPrompt`); `peer_quality_relative` en `/health`; test `la_misma_calidad_absoluta_pesa_distinto_segun_lo_dificil_de_su_prompt` | **Baja** (era Media) |
 | 24 | **`--skill-aggregate vote` puede ser peor que `k = 1`** — **medido el 2026-10-29 (`34cf2cb`)** | Agregar `k` respuestas y quedarse con la mejor | Agrupa por texto normalizado y gana el grupo con más votos; en empate, el primero. Con especialistas que **discrepan**, votar es quedarse con el primero pagando `k` veces el cómputo: medido, 0,2522 frente a 0,2522. Con un relleno **compartido**, dos torpes forman mayoría contra el que sabía: 0,0476 frente a 0,2522, un 81 % peor que no agregar. `quality` con los mismos datos saca 0,6467 | `docs/benchmarks/k-comparison.md`; `ingress.rs:2832` (`agregar_por_voto`) | **Media** |
 | 25 | **El banco de calidad no es reutilizable desde `tests/`** — **abierta, encontrada el 2026-10-29** | Un instrumento de medida que cualquiera pueda usar | `benchmark_quality` (100 tareas y el juez con referencia) está declarado `#[cfg(test)] mod` dentro del **binario** `hecate-node`, que declara `[[bin]]` y no declara `[lib]`. Un fichero de `tests/` es un crate aparte: no ve ese módulo. La medición de `k` se hizo dentro del módulo del banco por eso, no por gusto | `crates/core/hecate-node/Cargo.toml` (`[[bin]]`, sin `[lib]`); `main.rs:16-17`; `docs/benchmarks/k-comparison.md` §«Por qué la medición vive en `src/`» | **Baja** |
 | 26 | **`--tls-client-ca` promete identidad y da pertenencia** — **abierta por diseño, declarada el 2026-10-29 (`ca82530`)** | Identidad del cliente | `rustls` valida la cadena contra la CA y **no mira el `subject`**: todos los certificados de la misma CA son iguales de válidos, con los mismos permisos. No hay autorización por usuario. Segundo detalle que el nombre tampoco dice: pasar un certificado de **hoja** como `--tls-client-ca` se acepta al cargar —`webpki` no comprueba `basicConstraints` en el ancla— y el fallo aparece en el primer cliente | `tls.rs` (`un_certificado_de_hoja_como_ca_se_acepta_y_eso_es_una_trampa`); `SECURITY.md` §«Mutual TLS on the ingress» | **Baja** |
@@ -125,7 +125,7 @@ un análisis: hay un cambio de cifra. Lo medido son tres o cuatro procesos en lo
 Cualquier afirmación sobre escalar a miles de nodos —y el proyecto no la hace, pero el
 objetivo la pedía— carece de instrumento.
 
-### 2.5 El enrutado usa una nota que su propio contrato prohíbe comparar
+### 2.5 El enrutado usa una nota que su propio contrato prohíbe comparar — **cerrado en la `v3.3.0`**
 
 Esta es la quinta y la encontró la `v3.2.0`, no la auditoría original. Es corta de contar y
 vergonzosa de leer:
@@ -133,25 +133,39 @@ vergonzosa de leer:
 - `quality.rs:44-49` dice, en el contrato del trait, que el resultado «está en `[0, 1]`» y que
   «las puntuaciones **sólo se comparan dentro del mismo prompt**. Dos respuestas a preguntas
   distintas con puntuación 0,8 no son igual de buenas».
-- `ingress.rs:2469` (`medir_calidad`) llama a `self.reliability.registrar_calidad(peer, nota)` sin
+- `ingress.rs:2469` (`medir_calidad`) llamaba a `self.reliability.registrar_calidad(peer, nota)` sin
   pasar el prompt.
-- `PeerReliability` acumula una EWMA por par y el router **ordena por ella antes que por
+- `PeerReliability` acumulaba una EWMA por par y el router **ordenaba por ella antes que por
   latencia**.
 
-El resultado es que el enjambre elige a quién preguntar comparando exactamente lo que su propio
+El resultado era que el enjambre elegía a quién preguntar comparando exactamente lo que su propio
 módulo de calidad dice que no se puede comparar. Un par que contestó veinte preguntas fáciles con
-0,8 queda por delante de uno que contestó veinte difíciles con 0,7, y la segunda nota puede ser la
-mejor de las dos.
+0,8 quedaba por delante de uno que contestó veinte difíciles con 0,7, y la segunda nota podía ser
+la mejor de las dos.
 
-**Qué falta para que el nombre sea verdad:** o una nota normalizada por prompt —lo que exige
-recordar la dificultad medida de cada uno—, o un juez que dé una puntuación comparable entre
-tareas, que es exactamente el conjunto de referencia de `docs/targets.md` §2.3 y sigue sin pesos
-calibrados. Se puede arreglar la mitad barata: guardar en `PeerReliability` la nota **relativa a la
-media del prompt** en vez de la absoluta.
+**Cómo se cerró, y qué se hizo de la mitad barata.** El diagnóstico de esta misma sección decía que
+se podía «guardar la nota relativa a la media del prompt en vez de la absoluta». Eso es lo que se
+hizo, y resultó ser algo más que una nota relativa:
 
-**Por qué no se ha arreglado aquí:** cambiar la EWMA cambia a quién se pregunta, y eso mueve todos
-los benchmarks de enrutado del repositorio. Merece su ticket y sus números, no un cambio de paso
-dentro de una sesión de cierre de deudas documentales.
+- `registrar_calidad_con_prompt(peer, prompt, nota)` divide la nota por la media de las notas **ya
+  vistas para ese prompt** y suaviza el **cociente** con la misma EWMA. Un par que dobla la media
+  de sus preguntas se queda con 2,0 venga la pregunta de donde venga.
+- El recuerdo de prompts está acotado (`MAX_PROMPTS_RECORDADOS`, 1 024, desalojo del más antiguo)
+  porque sin tope crecería con cada pregunta distinta que atienda el nodo.
+- El cociente se acota a `[0,1, 10,0]`: una media de 0,02 con una nota de 0,9 daría 45 y un solo
+  par con suerte arrastraría el orden durante decenas de peticiones.
+- **El router ordena por el cociente, no por la nota.** La absoluta se queda en `/health` como
+  `peer_quality`, y el cociente se publica al lado como `peer_quality_relative` para que se pueda
+  ver el sesgo que se está corrigiendo. El acceso individual a la absoluta vive bajo `#[cfg(test)]`
+  para que nadie vuelva a enrutar por ella sin que el compilador se lo diga.
+
+**Lo que sigue abierto, y es otra fila:** el cociente arregla la *escala*, no la *validez*. Sigue
+midiendo con `MockEvaluator`, que premia longitud y cobertura de palabras (fila 7), y sigue sin
+conjunto de referencia externo (`targets.md` §2.3). Que la comparación sea legítima no la hace
+correcta.
+
+**Por qué no se hizo antes:** cambiar la EWMA cambia a quién se pregunta, y eso mueve todos los
+benchmarks de enrutado del repositorio. Merecía su ticket y sus números, y lo tuvo en la `v3.3.0`.
 
 ---
 

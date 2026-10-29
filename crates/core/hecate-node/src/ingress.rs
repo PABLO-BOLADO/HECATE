@@ -420,6 +420,55 @@ struct FallosDelPar {
     ultimo: Instant,
 }
 
+/// Cuántos prompts distintos se recuerdan para poder relativizar la nota.
+///
+/// Mil veinticuatro, y no un número mayor, porque esto guarda una entrada por **texto de prompt**:
+/// un nodo que sirve preguntas libres acumularía una entrada por pregunta hecha. Con este tope el
+/// mapa ocupa decenas de kilobytes, y cuando se llena se desaloja la pregunta medida hace más
+/// tiempo —que es la que menos falta hace para comparar con lo que llega ahora—.
+pub const MAX_PROMPTS_RECORDADOS: usize = 1024;
+
+/// Tope del cociente nota/media del prompt.
+///
+/// Sin tope, una media de 0,02 con una nota de 0,9 da 45 y un solo par con suerte arrastra el orden
+/// durante decenas de peticiones. Con el rango, un par excepcional sigue ganando y una racha no se
+/// vuelve infinita.
+pub const RANGO_CALIDAD_RELATIVA: (f32, f32) = (0.1, 10.0);
+
+/// Notas acumuladas de un prompt: suma, cuántas y cuándo fue la última.
+#[derive(Debug, Clone, Copy)]
+struct MediaDelPrompt {
+    suma: f32,
+    cuenta: u32,
+    ultimo: Instant,
+}
+
+impl MediaDelPrompt {
+    fn nueva() -> Self {
+        Self {
+            suma: 0.0,
+            cuenta: 0,
+            ultimo: Instant::now(),
+        }
+    }
+
+    /// Media de las notas vistas hasta ahora, o `None` si aún no hay ninguna.
+    fn media(&self) -> Option<f32> {
+        if self.cuenta == 0 {
+            None
+        } else {
+            #[allow(clippy::cast_precision_loss)]
+            Some(self.suma / self.cuenta as f32)
+        }
+    }
+
+    fn anotar(&mut self, nota: f32) {
+        self.suma += nota;
+        self.cuenta = self.cuenta.saturating_add(1);
+        self.ultimo = Instant::now();
+    }
+}
+
 /// Cortacircuitos por par: cuenta fallos y aparta a los que no contestan.
 ///
 /// # Qué problema resuelve
@@ -446,7 +495,17 @@ pub struct PeerReliability {
     ///
     /// Es lo que convierte el tap en algo que **cambia el enrutado** en vez de quedarse en un
     /// fichero. Sin esta cifra, el tap sería un cuaderno: se escribe y no se lee.
+    ///
+    /// Es la nota **absoluta**. Se publica en `/health` y **no** decide el enrutado: para ordenar
+    /// hace falta [`Self::calidad_relativa_de`].
     calidad: std::sync::Mutex<BTreeMap<String, f32>>,
+    /// Calidad **relativa al prompt** de cada par, suavizada por EWMA. Es la que ordena.
+    calidad_relativa: std::sync::Mutex<BTreeMap<String, f32>>,
+    /// Notas acumuladas por prompt, para poder calcular la media contra la que se relativiza.
+    ///
+    /// Acotado a [`MAX_PROMPTS_RECORDADOS`]: sin tope crecería con cada pregunta distinta que
+    /// atienda el nodo, y esto vive en el proceso que sirve.
+    prompts: std::sync::Mutex<BTreeMap<String, MediaDelPrompt>>,
 }
 
 impl PeerReliability {
@@ -464,6 +523,8 @@ impl PeerReliability {
             espera,
             fallos: std::sync::Mutex::new(BTreeMap::new()),
             calidad: std::sync::Mutex::new(BTreeMap::new()),
+            calidad_relativa: std::sync::Mutex::new(BTreeMap::new()),
+            prompts: std::sync::Mutex::new(BTreeMap::new()),
         }
     }
 
@@ -515,7 +576,16 @@ impl PeerReliability {
         *entrada
     }
 
-    /// Calidad media de un par, si se ha medido alguna vez.
+    /// Calidad media **absoluta** de un par, si se ha medido alguna vez.
+    ///
+    /// # Por qué sólo existe bajo `cfg(test)`
+    ///
+    /// Porque el enrutado **no debe** volver a usar la nota absoluta: es justo el defecto que
+    /// [`Self::registrar_calidad_con_prompt`] corrige. Dejarla accesible desde producción
+    /// invitaría a repetirlo sin que nada avisara. Compilada sólo para pruebas, si alguien la
+    /// llamara desde el camino de la petición no compilaría y se enteraría. Es la misma razón por
+    /// la que `MockEvaluator::with_saturation` vive tras un `cfg(test)`.
+    #[cfg(test)]
     #[must_use]
     pub fn calidad_de(&self, peer: &str) -> Option<f32> {
         self.calidad
@@ -529,6 +599,94 @@ impl PeerReliability {
     #[must_use]
     pub fn calidades(&self) -> BTreeMap<String, f32> {
         self.calidad
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+
+    /// Anota una nota **junto al prompt que la provocó** y devuelve la calidad relativa del par.
+    ///
+    /// # El defecto que corrige
+    ///
+    /// `quality.rs` dice en el contrato del trait que las puntuaciones **sólo se comparan dentro
+    /// del mismo prompt**: «dos respuestas a preguntas distintas con 0,8 no son igual de buenas».
+    /// La EWMA absoluta de arriba compara exactamente eso —cada par acumula notas de preguntas
+    /// distintas y el router ordenaba por ella—, así que un par que contestó veinte preguntas
+    /// fáciles con 0,8 adelantaba a uno que contestó veinte difíciles con 0,7, y la segunda nota
+    /// podía ser la mejor de las dos. Es la fila 23 de `docs/audit/divergences.md`.
+    ///
+    /// # Qué se suaviza ahora
+    ///
+    /// El **cociente** entre la nota y la media de las notas ya vistas para ese prompt. Un par que
+    /// dobla la media de sus preguntas se queda con 2,0 venga la pregunta de donde venga; uno que
+    /// se queda a la mitad, con 0,5. La primera respuesta a un prompt no tiene contra qué
+    /// relativizarse y cuenta como 1,0 —la media de sí misma—, que es lo único honesto que se
+    /// puede decir con una sola medida.
+    ///
+    /// El cociente se acota a [`RANGO_CALIDAD_RELATIVA`] porque una media de 0,02 con una nota de
+    /// 0,9 daría 45, y un solo par con suerte arrastraría el orden durante decenas de peticiones.
+    pub fn registrar_calidad_con_prompt(&self, peer: &str, prompt: &str, nota: f32) -> f32 {
+        let alpha = mesh_worker_net::EWMA_ALPHA as f32;
+        // Una observación actualiza **los dos** ejes: la nota absoluta, que se publica en
+        // `/health`, y el cociente, que es el que ordena. Se hace aquí y no en quien llama para
+        // que no pueda registrarse una sin la otra —que es como se coló el defecto original: el
+        // eje relativo no existía y nadie notó su falta porque el absoluto parecía suficiente—.
+        self.registrar_calidad(peer, nota);
+        let proporcion = {
+            let mut prompts = self
+                .prompts
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let entrada = prompts
+                .entry(prompt.to_owned())
+                .or_insert_with(MediaDelPrompt::nueva);
+            let previa = entrada.media();
+            entrada.anotar(nota);
+            // El mapa de prompts está acotado: sin tope crecería con cada pregunta distinta que
+            // atienda el nodo, y esto vive en el proceso que sirve.
+            while prompts.len() > MAX_PROMPTS_RECORDADOS {
+                let Some(viejo) = prompts
+                    .iter()
+                    .min_by_key(|(_, valor)| valor.ultimo)
+                    .map(|(clave, _)| clave.clone())
+                else {
+                    break;
+                };
+                prompts.remove(&viejo);
+            }
+            match previa {
+                Some(media) if media > f32::EPSILON => {
+                    (nota / media).clamp(RANGO_CALIDAD_RELATIVA.0, RANGO_CALIDAD_RELATIVA.1)
+                }
+                _ => 1.0,
+            }
+        };
+        let mut relativa = self
+            .calidad_relativa
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let entrada = relativa.entry(peer.to_owned()).or_insert(proporcion);
+        *entrada = alpha.mul_add(proporcion, (1.0 - alpha) * *entrada);
+        *entrada
+    }
+
+    /// Calidad **relativa al prompt** de un par, si se ha medido alguna vez.
+    ///
+    /// Es la cifra que el router usa para ordenar. `None` significa «no hay medida» y el desempate
+    /// vuelve a la latencia: no se inventa un 1,0 que fingiría una neutralidad que no se ha medido.
+    #[must_use]
+    pub fn calidad_relativa_de(&self, peer: &str) -> Option<f32> {
+        self.calidad_relativa
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(peer)
+            .copied()
+    }
+
+    /// Calidad relativa de todos los pares medidos. Para `/health`.
+    #[must_use]
+    pub fn calidades_relativas(&self) -> BTreeMap<String, f32> {
+        self.calidad_relativa
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone()
@@ -1359,10 +1517,14 @@ impl IngressState {
                             if let Some(skill) = skills.get(&model) {
                                 handle = handle.with_skill(skill.clone());
                             }
-                            // La calidad medida viaja al router, que es quien ordena. Si no hay
-                            // medida todavía, el handle queda sin ella y el desempate vuelve a
-                            // ser la latencia: no se inventa un cero.
-                            if let Some(calidad) = self.reliability.calidad_de(&node.node_id) {
+                            // La calidad **relativa al prompt** viaja al router, que es quien
+                            // ordena. Si no hay medida todavía, el handle queda sin ella y el
+                            // desempate vuelve a ser la latencia: no se inventa un cero, y sobre
+                            // todo no se mezclan escalas —un 2,0 relativo y un 0,6 absoluto no
+                            // son comparables y ponerlos en el mismo campo sí lo haría—.
+                            if let Some(calidad) =
+                                self.reliability.calidad_relativa_de(&node.node_id)
+                            {
                                 handle = handle.with_quality(calidad);
                             }
                             handle
@@ -2474,7 +2636,11 @@ impl IngressState {
             return;
         };
         let nota = self.evaluator.score(prompt, texto);
-        self.reliability.registrar_calidad(peer, nota);
+        // Una sola llamada: registra la nota absoluta (para `/health`) y el cociente relativo al
+        // prompt (que es lo que el router usa para ordenar). Sin él no se puede saber si un 0,8 es
+        // bueno o flojo, y compararlo entre preguntas distintas es lo que hacía la fila 23.
+        self.reliability
+            .registrar_calidad_con_prompt(peer, prompt, nota);
     }
 
     /// Envía la petición a un par concreto y devuelve la respuesta tal cual llegó.
@@ -3825,6 +3991,11 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // Calidad media medida por par. Es la cifra que decide el enrutado ahora, así que
                 // publicarla es lo que permite explicar por qué se eligió a quien se eligió.
                 "peer_quality": state.reliability.calidades(),
+                // Y la relativa al prompt, que es la que **de verdad** ordena: la absoluta se
+                // publica para comparar con las versiones anteriores y para ver el sesgo que el
+                // cociente corrige. Un par con 0,8 absoluto y 2,0 relativo contestó preguntas
+                // difíciles; uno con 0,8 y 0,6 contestó fáciles.
+                "peer_quality_relative": state.reliability.calidades_relativas(),
                 // Un operador que no sabe si el puerto esta cifrado es un operador que va a
                 // depurar el problema equivocado.
                 "tls_enabled": state.tls_enabled,
@@ -4305,9 +4476,21 @@ mod tests {
         );
 
         // Se miden dos calidades muy distintas y se vuelve a construir el registro.
+        //
+        // Se usa `registrar_calidad_con_prompt` y no `registrar_calidad` porque el router ya no
+        // ordena por la nota absoluta: ordena por la relativa al prompt. Pasarle la absoluta aquí
+        // probaría un camino que ya no existe.
         for _ in 0..5 {
-            state.reliability.registrar_calidad("nodo-malo", 0.3);
-            state.reliability.registrar_calidad("nodo-bueno", 0.9);
+            state.reliability.registrar_calidad_con_prompt(
+                "nodo-malo",
+                "¿cuánto es dos más dos?",
+                0.3,
+            );
+            state.reliability.registrar_calidad_con_prompt(
+                "nodo-bueno",
+                "¿cuánto es dos más dos?",
+                0.9,
+            );
         }
         let con_medidas = state.build_registry();
         let elegido = router.route(&consulta, &con_medidas, 1);
@@ -4315,6 +4498,79 @@ mod tests {
             elegido[0].node.as_ref().map(ToString::to_string).as_deref(),
             Some("nodo-bueno"),
             "con calidad medida tiene que ganar el que responde mejor, aunque declare mas latencia"
+        );
+    }
+
+    // -------------------------------------------------- agregación por voto
+    #[test]
+    fn la_misma_calidad_absoluta_pesa_distinto_segun_lo_dificil_de_su_prompt() {
+        // La fila 23 de `divergences.md`, en un test: dos pares con la **misma nota absoluta**
+        // tienen que pesar distinto si sus preguntas no eran igual de fáciles. Es exactamente lo
+        // que el contrato de `quality.rs` prohíbe hacer y lo que el enrutado hacía.
+        let fiabilidad = PeerReliability::new(3);
+
+        // En la pregunta difícil, el resto del enjambre saca 0,2: el 0,8 de «a» está muy por
+        // encima de la media.
+        for _ in 0..5 {
+            fiabilidad.registrar_calidad_con_prompt("otro", "la difícil", 0.2);
+            fiabilidad.registrar_calidad_con_prompt("a", "la difícil", 0.8);
+        }
+        // En la fácil, el resto saca 1,0: el mismo 0,8 se queda por debajo de la media.
+        for _ in 0..5 {
+            fiabilidad.registrar_calidad_con_prompt("otro", "la fácil", 1.0);
+            fiabilidad.registrar_calidad_con_prompt("b", "la fácil", 0.8);
+        }
+
+        let absoluta_a = fiabilidad.calidad_de("a").expect("a tiene nota");
+        let absoluta_b = fiabilidad.calidad_de("b").expect("b tiene nota");
+        assert!(
+            (absoluta_a - absoluta_b).abs() < 1e-6,
+            "el escenario exige la MISMA nota absoluta: a={absoluta_a} b={absoluta_b}"
+        );
+
+        let relativa_a = fiabilidad
+            .calidad_relativa_de("a")
+            .expect("a tiene relativa");
+        let relativa_b = fiabilidad
+            .calidad_relativa_de("b")
+            .expect("b tiene relativa");
+        assert!(
+            relativa_a > relativa_b,
+            "el que dobla la media de su pregunta tiene que pesar más que el que se queda por \
+             debajo de la suya: a={relativa_a} b={relativa_b}"
+        );
+    }
+
+    #[test]
+    fn el_cociente_se_acota_y_la_primera_respuesta_no_tiene_contra_que_compararse() {
+        let fiabilidad = PeerReliability::new(3);
+        // Primera respuesta a un prompt: 1,0, la media de sí misma. Inventar un cero o un infinito
+        // aquí castigaría o premiaría al azar.
+        assert!((fiabilidad.registrar_calidad_con_prompt("a", "única", 0.9) - 1.0).abs() < 1e-6);
+
+        // Una media de 0,02 con una nota de 0,9 daría 45 sin tope; el tope la deja en 10.
+        fiabilidad.registrar_calidad_con_prompt("otro", "rara", 0.02);
+        let cociente = fiabilidad.registrar_calidad_con_prompt("a", "rara", 0.9);
+        assert!(
+            cociente <= RANGO_CALIDAD_RELATIVA.1 + 1e-6,
+            "un cociente sin tope arrastraría el orden durante decenas de peticiones: {cociente}"
+        );
+    }
+
+    #[test]
+    fn el_recuerdo_de_prompts_esta_acotado() {
+        let fiabilidad = PeerReliability::new(3);
+        for indice in 0..(MAX_PROMPTS_RECORDADOS + 50) {
+            fiabilidad.registrar_calidad_con_prompt("a", &format!("pregunta {indice}"), 0.5);
+        }
+        let guardados = fiabilidad
+            .prompts
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .len();
+        assert_eq!(
+            guardados, MAX_PROMPTS_RECORDADOS,
+            "el mapa crece con cada pregunta distinta si no se acota"
         );
     }
 
