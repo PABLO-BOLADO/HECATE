@@ -9,6 +9,97 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-10-29
+
+Menor. Cierra tres deudas que llevaban anotadas desde la `v3.2.0` —el punto único de fallo de un
+salto, la nota de calidad comparada entre prompts y el banco de pruebas inalcanzable desde fuera—,
+restaura la puerta que impedía que las cifras publicadas derivaran, y añade los tres tests de fuego
+que nunca se habían hecho: mil peticiones seguidas, caída y vuelta de un par con otra dirección, y
+veinte nodos con tres especialistas por consulta.
+
+Las catorce entradas de esta versión, con su commit, para que ninguna se pierda en el relato:
+
+| # | Qué | Commit |
+| --- | --- | --- |
+| 1 | Restaurar `scripts/check_metrics.py`, la puerta de las cifras | `fba057a` |
+| 2 | Restaurar `scripts/sync_metrics.py` y sus 11 tests | `76b2555` |
+| 3 | Paso de métricas en `scripts/verify.sh` (18 puertas) | `3ee4ef1` |
+| 4 | B2 del ADR 0022: un salto con alternativa deja de ser un SPOF | `d9c4341` |
+| 5 | `peer_quality` normalizada contra la media del prompt | `f99b2d9` |
+| 6 | El juez y su banco pasan al crate `mesh-quality` | `9bb846a` |
+| 7 | `GET /v1/metrics`: contadores, percentiles y gauges | `df5611d` |
+| 8 | Mil peticiones seguidas sin fugas de descriptores | `736c783` |
+| 9 | Reencuentro por gossip de un par que vuelve con otra dirección | `a264cbd` |
+| 10 | Veinte nodos con `--skill-top-k 3` | `4d163c9` |
+| 11 | `divergences.md`: filas 22, 23 y 25 cerradas; 28 y 29 nuevas | `64de0d2` |
+| 12 | `targets.md`: §2.8, §2.10 y §2.12 cerradas; §2.14 a §2.17 nuevas | `62f3d8a` |
+| 13 | CHANGELOG y versión | este commit |
+| 14 | Tag `v3.3.0` | el tag |
+
+### Añadido
+
+- **La puerta de las métricas vuelve, y esta vez con una sola tabla de reglas.** El `check_metrics.py`
+  que la `v3.2.0` había perdido se reescribe, y `sync_metrics.py` **importa** su tabla de reglas en
+  vez de tener la suya: comprobador y sincronizador no pueden discrepar porque aplican el mismo
+  objeto. Re-deriva de `git ls-files` y del recuento lo que puede (`version`, `verify_steps`,
+  `docs_count`, `control_plane_crates`) y se niega a inventar lo que no (`rust_tests`,
+  `python_tests`), diciéndolo. Cierra la fila 27 con una comprobación que faltaba: la sección más
+  reciente del CHANGELOG tiene que ser la versión declarada, no una anterior ni posterior.
+- **`GET /v1/metrics`.** `requests_total`, `requests_failed`, `requests_duration_ms` (p50/p95/p99),
+  `peers_alive`, `peers_degraded`, `quality_score_avg` e `in_flight`, en JSON y sin una dependencia
+  nueva. Las latencias se miden en el **camino completo** —parseo, enrutado, reenvío y agregación—
+  porque es lo que paga el cliente, sobre una ventana móvil de 512 muestras. Con la ventana vacía los
+  percentiles son `null` y no `0`: un cero fingiría una latencia que nadie ha medido.
+- **Failover por alternativa declarada (B2 del ADR 0022).** `RoutingTable` pasa a
+  `BTreeMap<u32, Vec<SocketAddr>>`, el worker prueba las direcciones en orden, `--route` acumula al
+  repetir una capa y el anti-bucle usa un campo nuevo `tried` en la cabecera (`trace` lleva nombres de
+  nodo y la tabla direcciones, así que el campo viejo no podía contestar «¿ya he llamado a esta
+  puerta?»). El error cambia de `Peer` a `NoRoute { layer, tried }`, que dice cuántas se probaron; el
+  ADR lo deja escrito porque contradice su propia redacción original. **Lo que empeora**: un salto
+  muerto se sigue pagando —su timeout vence antes de probar el siguiente— y el plan tiene que traer
+  réplicas.
+- **Calidad relativa al prompt.** `registrar_calidad_con_prompt` registra las dos cosas en una
+  llamada: la nota absoluta y el cociente contra la media de ese prompt, que es por donde ordena el
+  router. La absoluta se queda en `/health` como `peer_quality` para poder ver el sesgo que el
+  cociente corrige, y su acceso por par está bajo `#[cfg(test)]` para que nadie vuelva a enrutar por
+  ella sin enterarse. **Lo que no arregla**: la escala, no la validez; el juez sigue siendo
+  `MockEvaluator`.
+- **Crate `mesh-quality`.** El juez, el banco de cien tareas y la regla del voto viven fuera del
+  binario, y `tests/rust/tests/quality_integration.rs` los usa desde un crate externo. `normalizar_voto`
+  se movió con ellos porque la medición de `--skill-top-k` llama a la regla de verdad a propósito.
+- **Tres tests de fuego.** `resource_leak.rs`: 1000 peticiones en serie, `in_flight` a cero cada 100 y
+  **167 descriptores antes, 167 en las diez muestras, 167 al final**. `gossip_recovery.rs`: A aprende
+  de B sólo por anuncio, B muere, B′ vuelve con el mismo `node_id` y otros puertos, y A vuelve a
+  enrutarle **en 20 ms**. `scale.rs`: veinte procesos con `--skill-top-k 3`, 100/100, p50 3,66-4,65 ms
+  y p95 5,35-9,69 ms, **sin punto de ruptura** porque nada se acerca al umbral de 100 ms.
+- **Documentación**: `benchmarks/resource-stability.md`, `benchmarks/gossip-recovery.md`,
+  `benchmarks/scale-20.md`, §10.bis de `architecture/v3-ingress-federation.md` y las filas 28 y 29 de
+  `divergences.md` —una semilla de ingress no puede declarar skill ni latencia de un par; `/v1/metrics`
+  no es un histograma y habla en milisegundos donde el ticket decía `_seconds`—.
+
+### Corregido
+
+- **Un nodo sólo se podía entrar por el principio de uno de sus fragmentos.** El test de B2 lo
+  destapó: una réplica que no cubre el hueco entero no sirve como alternativa, y una declaración que
+  empieza a mitad de un fragmento se rechaza con un mensaje que lo dice. Está documentado en el test
+  porque es la trampa que hace fallar la primera topología que uno escribe.
+- **`docs/benchmarks/k-comparison.md` prometía a futuro lo que esta versión hizo.** Decía que la
+  corrección de fondo, «si alguna vez hace falta reutilizar el banco desde fuera», era sacarlo a una
+  biblioteca. Ya lo es, y el documento lo cuenta en pasado.
+- **`docs/benchmarks/quality.md` describía el banco como `cfg(test)`.** Se compila siempre desde que
+  es una biblioteca, y la garantía nueva está escrita donde se lee.
+- **Una fila partida en `divergences.md`.** Las filas 27 y 28 quedaron pegadas en una sola línea y
+  Markdown habría renderizado una fila rota.
+
+### Premisas de los tickets que resultaron falsas
+
+- **El intervalo de gossip por omisión no es de 30 s: es de 5000 ms** (`main.rs`). El test de
+  recuperación usa 200 ms y lo dice; el mecanismo probado es el mismo.
+- **`--ingress-seed` no tiene campo de latencia ni de skill.** El test de veinte nodos esquiva el
+  problema declarando `--skill` por modelo **desde la cabeza**, y la limitación queda como fila 28.
+- **`requests_duration_seconds` se publica como `requests_duration_ms`.** El nombre y la unidad
+  tienen que coincidir; el resto del desacuerdo con el ticket está en la fila 29.
+
 ## [3.2.0] - 2026-10-29
 
 Menor. Cierra las deudas que la `v3.1.0` dejó abiertas, y la más importante de las cinco no se
