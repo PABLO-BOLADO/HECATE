@@ -9,6 +9,84 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-10-29
+
+Menor, y con una deuda de idioma saldada. Cierra los cinco tickets que quedaban de la `v3.0.0` y
+añade los cuatro que la auditoría pedía: **el tap de conocimiento**, **TLS en el ingress**, una
+**medición a diez nodos** y el cuarto agregador. Tres tickets más llegaron con una **premisa
+parcialmente falsa** y se documentaron midiendo antes de escribir código, como en la `v3.0.0`.
+
+### Añadido
+
+- **El tap de conocimiento (`--tap`).** Cada consulta a un par se guarda en un JSONL persistente
+  —`prompt`, `response`, `quality_score`, `source_node`, `routed_node`, `timestamp`— y
+  `GET /v1/tap/export` lo publica en NDJSON o en JSON, con `?limit=N` para las más recientes. Es el
+  objetivo más distintivo de la declaración inicial y hasta hoy `git grep -w -i tap` no devolvía una
+  sola aparición. **Lo que el tap no hace, y se dice en el módulo y en la documentación**: no mueve
+  pesos. Eso es la telomerasa, por promedio. `crates/core/hecate-node/src/tap.rs`, `tests/tap.rs`.
+- **La calidad medida decide el enrutado.** `PeerReliability` mide la nota media de cada par con la
+  misma EWMA que la latencia (0,3) y `ExpertHandle::quality` la lleva al router, que la usa **antes**
+  que la latencia cuando los dos candidatos la tienen. `/health` publica `peer_quality`. Sin esto el
+  tap sería un cuaderno: se escribe y nadie lo lee.
+- **`--skill-aggregate vote`.** Cuarto agregador: se espera a todos y gana el texto que más
+  especialistas repiten tras normalizar. Declara `skill_moe_votes`, `skill_moe_winner_votes` y un
+  `skill_moe_agreement` de `unanime`/`mayoria`/`relativa`. `relativa` existe para el caso en que
+  tres especialistas dicen tres cosas: gana una por orden y la respuesta lo dice.
+- **TLS en el ingress.** `--tls-cert` y `--tls-key` encienden TLS 1.2/1.3 en todo el ingress;
+  `/health` publica `tls_enabled`. `rustls` ya estaba en el árbol por `quinn`, así que el trabajo fue
+  el envoltorio, no una pila nueva. El servidor HTTP pasa a ser genérico sobre el flujo, de modo que
+  el camino con y sin TLS **es el mismo código**. ADR 0021, `tests/tls.rs` (4 pruebas).
+- **Un `400` en claro para quien habla HTTP plano contra el puerto TLS.** Se mira el primer byte (un
+  `ClientHello` empieza por `0x16`) y se contesta el motivo en vez de cerrar en silencio, que dejaría
+  un «no responde» indistinguible de un nodo caído.
+- **`PeerReliability`: cortacircuitos por par.** `--peer-failure-threshold` (3 por omisión) fallos
+  consecutivos y el par deja de recibir tráfico durante 30 s; un acierto lo rehabilita.
+  `/health` publica `peers_degraded`. Un `4xx` no cuenta: la petición estaba mal.
+- **`GET /v1/tap/export` y `tap_entries`/`tap_dropped` en `/health`.** Un fallo al escribir el tap
+  **no rompe la petición**: es observación, no servicio.
+
+### Cambiado
+
+- **`STATUS.md` en inglés.** La política de idioma de `targets.md` §5 lo pedía y era la última puerta
+  de entrada en español. `SECURITY.md` entra con él en `lang-check.mjs`. La traducción no es literal:
+  el informe recoge lo que la `v3.1.0` trajo y lo que sigue faltando.
+- **`docs/targets.md`**: §2.7 (TLS) cerrado, §2.1 y §2.3 «cerrado en parte» con lo que falta nombrado,
+  §2.9 nuevo (el tap), §2.8 sigue abierto.
+- **`docs/audit/divergences.md`**: las filas 10, 16, 18 y 20 marcadas con fecha y commit; dos filas
+  nuevas, 21 (el tap, cerrado en parte) y 22 (**un salto del pipeline es un punto único de fallo**,
+  abierta, severidad Alta).
+- **`docs/audit/goal-audit.md`**: §4 con dos de los tres abandonos de producto ya cerrados y §8 nueva
+  con el estado tras la `v3.1.0`.
+- **`clippy::struct_excessive_bools`** se acepta en el código y no en `Cargo.toml`: la invocación
+  obligatoria de `clippy` lleva `-D warnings`, que anula el `allow` del manifiesto.
+
+### Medido
+
+- **Diez nodos, cien peticiones** (`docs/benchmarks/scale-10.md`): 100/100, p50 **0,88 ms**, p95
+  **15,68 ms**. Es la primera medición por encima de cuatro procesos. El p95 es casi 18× el p50 y su
+  causa **no está identificada**: se enumeran los candidatos y se deja como pregunta abierta.
+- **El pipeline con un nodo del medio muerto** (`docs/benchmarks/pipeline-failover.md`): la cadena se
+  rompe, los dos procesos de los extremos siguen vivos, y el fallo cuesta **~2 s constantes**
+  (2044,5 / 2048,9 / 2050,5 ms). Los ~2 s **no** los explica el código de este repositorio —no hay
+  `sleep` ni reintento en el camino— y el documento lo dice en vez de inventar una causa.
+- **El juez, corregido dos veces.** Construir el desglose por categoría destapó dos defectos propios
+  de la `v3.0.0`: «el juez ganó» contaba «eligió un máximo», que es tautológico, y la puntuación
+  creativa era longitud pura.
+
+### Premisas falsas encontradas
+
+Tres tickets describían algo que el código no hace. Se documentaron con líneas de código antes de
+escribir nada:
+
+1. **El tap con `--skill-top-k`.** No es un tap: elige y descarta. Se implementó el registro real y
+   se dice que no mueve pesos.
+2. **El failover en el salto del pipeline.** La tabla de reenvío tiene **una** dirección por capa
+   (`worker.rs:88`) y no hay reintento (`:741`). `failover()` existe, pero en el plano de control, y
+   repara la petición **siguiente**.
+3. **Las latencias simuladas de 10 a 100 ms en la medición a diez nodos.** `--ingress-seed` acepta
+   `id=url[,modelo]`: no hay campo de latencia, así que todos los pares entran con la misma. Se
+   midió lo que sí era posible y se dice qué no se midió.
+
 ## [3.0.0] - 2026-10-29
 
 Mayor por dos motivos, y ninguno es cosmético: **la NCM devuelve un tipo distinto de respuesta**

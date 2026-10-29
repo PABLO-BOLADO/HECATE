@@ -12,7 +12,7 @@ Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract 
 **Protobuf**.
 
 **883 Rust tests and 304 Python tests green**, with no cloud CI: verification is local
-(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.0.0**, MIT license.
+(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.1.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
 
