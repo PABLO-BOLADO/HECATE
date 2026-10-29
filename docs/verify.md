@@ -139,7 +139,9 @@ la rama puede publicarse (hook pre-push satisfecho)
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos 8–13 y el chequeo de toolchain: quedan 15. |
+| `SKIP_RUST` | `0` | `1` omite los cinco pasos del plano de control y el chequeo de toolchain: quedan 17. |
+| `SKIP_PYTHON` | `0` | `1` omite los siete pasos del plano de datos: quedan 15. Con los dos a `1`, quedan 10. |
+| `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:
 
@@ -147,6 +149,8 @@ Ejemplos:
 COVERAGE_MIN=85 ./scripts/verify.sh
 PYTHON=/usr/bin/python3.12 ./scripts/verify.sh
 SKIP_RUST=1 ./scripts/verify.sh          # solo plano de datos
+SKIP_PYTHON=1 ./scripts/verify.sh        # solo plano de control
+SKIP_RUST=1 SKIP_PYTHON=1 ./scripts/verify.sh   # solo SCM y documentación
 ```
 
 ### Códigos de salida
@@ -170,8 +174,38 @@ Escribe `.git/hooks/pre-push` (o `core.hooksPath` si está configurado) con este
 comportamiento:
 
 1. Localiza la raíz del repositorio.
-2. Verifica que `scripts/verify.sh` es ejecutable.
-3. Lo ejecuta; si falla, **aborta el push** con código distinto de cero.
+2. Guarda en un temporal las líneas que git pasa por stdin. Hacen falta **dos** consumidores
+   —el guardián de etiquetas y el cálculo de qué planos se han tocado— y un flujo no se lee
+   dos veces: leerlo mal deja al segundo con una entrada vacía que parece «no hay nada que
+   verificar».
+3. Ejecuta `scripts/tag-guard.sh`: rechaza publicar una etiqueta `vX.Y.Z` que no apunte al
+   commit publicado (o a un ancestro suyo, para permitir recolocar una etiqueta histórica).
+4. Calcula **qué planos ha tocado el push** comparando la base con la punta, y apaga el que
+   no ha cambiado. Es conservador a propósito: una referencia nueva, un borrado, un
+   `git diff` que falle o una lista vacía dejan los dos planos encendidos.
+5. Verifica que `scripts/verify.sh` es ejecutable y lo ejecuta con `SKIP_PYTHON`,
+   `SKIP_RUST` y `VERIFY_HOOK=1`. Si falla, **aborta el push**.
+
+## 4.bis Por qué el push de documentación no recompila Rust
+
+Verificar los dos planos en cada push significa compilar el workspace para publicar un cambio
+de una coma en un `.md`. Eso paga dos veces por una garantía que ya se pagó: si el push no
+toca `crates/`, el árbol de Rust es **el mismo** que ya pasó estas puertas.
+
+| Cambia algo en | Se verifica |
+| --- | --- |
+| `crates/`, `Cargo.toml`, `Cargo.lock`, `proto/` | Plano de control |
+| `python/`, `tests/python/`, `pyproject.toml`, `scripts/*.py` | Plano de datos |
+| `scripts/`, `.github/`, `justfile` | **Los dos** |
+| `docs/`, `README.md`, `site/` | Ninguno: quedan SCM y documentación |
+
+La fila de `scripts/` no es un descuido: **el instrumento que mide no se valida a sí mismo**.
+Si cambia `verify.sh`, `count-tests.sh` o un guarda, la medición se repite entera con el
+instrumento nuevo.
+
+Medido: un push que sólo toca documentación y `scripts/` pasó de **~10 min a 10,1 s** cuando
+se saltaron los dos planos. Un push que toca `scripts/` sigue tardando lo que tiene que
+tardar (~3 min), porque ahí sí hay que remirarlo todo.
 
 Si algún día hace falta publicar sin verificar (caso de fuerza mayor), existe
 `git push --no-verify`; el `README` y este documento recomiendan no usarlo.
