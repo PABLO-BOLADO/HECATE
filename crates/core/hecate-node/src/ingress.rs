@@ -442,6 +442,11 @@ pub struct PeerReliability {
     umbral: u32,
     espera: Duration,
     fallos: std::sync::Mutex<BTreeMap<String, FallosDelPar>>,
+    /// Calidad media de las respuestas de cada par, suavizada por EWMA.
+    ///
+    /// Es lo que convierte el tap en algo que **cambia el enrutado** en vez de quedarse en un
+    /// fichero. Sin esta cifra, el tap sería un cuaderno: se escribe y no se lee.
+    calidad: std::sync::Mutex<BTreeMap<String, f32>>,
 }
 
 impl PeerReliability {
@@ -458,6 +463,7 @@ impl PeerReliability {
             umbral,
             espera,
             fallos: std::sync::Mutex::new(BTreeMap::new()),
+            calidad: std::sync::Mutex::new(BTreeMap::new()),
         }
     }
 
@@ -484,8 +490,48 @@ impl PeerReliability {
     /// Se **borra** la entrada en vez de poner el contador a cero. Dejar ceros acumulados haría
     /// crecer el mapa con cada par que alguna vez falló, y un `/health` que lista degradados no
     /// tiene por qué recorrer la historia entera del clúster.
+    ///
+    /// La calidad medida **no** se borra: un par que falló una vez y vuelve no ha empeorado sus
+    /// respuestas. Son dos ejes distintos y mezclarlos haría que un corte de red pareciera una
+    /// pérdida de calidad.
     pub fn registrar_exito(&self, peer: &str) {
         self.lock().remove(peer);
+    }
+
+    /// Anota la nota de una respuesta y devuelve la media suavizada que queda.
+    ///
+    /// EWMA con el mismo `alpha` que la latencia del plano de datos
+    /// ([`mesh_worker_net::EWMA_ALPHA`]): una sola respuesta mala no hunde a un par bueno, y cinco
+    /// malas seguidas sí se notan. Usar el mismo factor que la latencia no es casual — si los dos
+    /// ejes se suavizaran distinto, comparar «el rápido» con «el bueno» no significaría nada.
+    pub fn registrar_calidad(&self, peer: &str, nota: f32) -> f32 {
+        let alpha = mesh_worker_net::EWMA_ALPHA as f32;
+        let mut calidad = self
+            .calidad
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let entrada = calidad.entry(peer.to_owned()).or_insert(nota);
+        *entrada = alpha.mul_add(nota, (1.0 - alpha) * *entrada);
+        *entrada
+    }
+
+    /// Calidad media de un par, si se ha medido alguna vez.
+    #[must_use]
+    pub fn calidad_de(&self, peer: &str) -> Option<f32> {
+        self.calidad
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(peer)
+            .copied()
+    }
+
+    /// Calidad media de todos los pares medidos. Para `/health`.
+    #[must_use]
+    pub fn calidades(&self) -> BTreeMap<String, f32> {
+        self.calidad
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
     }
 
     /// `true` si hay que dejar de llamarlo ahora mismo.
@@ -1296,6 +1342,12 @@ impl IngressState {
                             );
                             if let Some(skill) = skills.get(&model) {
                                 handle = handle.with_skill(skill.clone());
+                            }
+                            // La calidad medida viaja al router, que es quien ordena. Si no hay
+                            // medida todavía, el handle queda sin ella y el desempate vuelve a
+                            // ser la latencia: no se inventa un cero.
+                            if let Some(calidad) = self.reliability.calidad_de(&node.node_id) {
+                                handle = handle.with_quality(calidad);
                             }
                             handle
                         },
@@ -2383,11 +2435,30 @@ impl IngressState {
             timestamp: crate::tap::formatear_rfc3339(crate::tap::ahora_ms()),
             prompt: prompt.to_owned(),
             response: texto.to_owned(),
+            // Se recalcula aquí en vez de recibirla: el tap tiene que funcionar aunque el enrutado
+            // por calidad estuviera apagado, y el juez es barato (un recorrido del texto).
             quality_score: Some(self.evaluator.score(prompt, texto)),
             source_node: peer.to_owned(),
             routed_node: self.node_id.clone(),
         };
         tap.record(&entrada);
+    }
+
+    /// Mide la calidad de una respuesta de un par y la guarda, haya tap o no.
+    ///
+    /// Es deliberadamente **independiente** del tap: el tap es un fichero que un operador puede
+    /// querer apagar, y el enrutado por calidad tiene que seguir funcionando sin él. Si las dos
+    /// cosas estuvieran atadas, apagar el registro cambiaría a quién se enruta, y eso convierte
+    /// un instrumento de observación en un parámetro de comportamiento sin decirlo.
+    fn medir_calidad(&self, prompt: &str, peer: &str, status: u16, value: &serde_json::Value) {
+        if status >= 400 {
+            return;
+        }
+        let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
+            return;
+        };
+        let nota = self.evaluator.score(prompt, texto);
+        self.reliability.registrar_calidad(peer, nota);
     }
 
     /// Envía la petición a un par concreto y devuelve la respuesta tal cual llegó.
@@ -2449,6 +2520,7 @@ impl IngressState {
                 }
                 match serde_json::from_str::<serde_json::Value>(&response.body) {
                     Ok(value) => {
+                        self.medir_calidad(&request.prompt, node.as_str(), response.status, &value);
                         self.tapar(&request.prompt, node.as_str(), response.status, &value);
                         (response.status, value)
                     }
@@ -3640,6 +3712,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 "tap_path": state.tap().map(|tap| tap.path().display().to_string()),
                 "tap_entries": state.tap().map_or(0, |tap| tap.escritas()),
                 "tap_dropped": state.tap().map_or(0, |tap| tap.perdidas()),
+                // Calidad media medida por par. Es la cifra que decide el enrutado ahora, así que
+                // publicarla es lo que permite explicar por qué se eligió a quien se eligió.
+                "peer_quality": state.reliability.calidades(),
                 // Telomerasa: si la tarea de fondo está viva se ve aquí. Una ronda que no
                 // produce fusión sube `rounds` y no `revision`, y esa diferencia es la que
                 // distingue «el grifo está abierto» de «el enjambre aprendió algo».
@@ -4029,6 +4104,96 @@ mod tests {
         // Y si vuelve a fallar, se aparta otra vez: es un cortacircuitos, no una amnistía.
         fiabilidad.registrar_fallo("b");
         assert!(fiabilidad.degradado("b"));
+    }
+
+    // -------------------------------------------------- calidad medida por par
+    #[test]
+    fn la_calidad_suaviza_con_el_mismo_alpha_que_la_latencia() {
+        let fiabilidad = PeerReliability::new(3);
+        assert_eq!(
+            fiabilidad.calidad_de("b"),
+            None,
+            "un par sin medir no mide cero: no se ha preguntado nada"
+        );
+        // La primera medida entra entera: no hay historial con el que promediar.
+        assert!((fiabilidad.registrar_calidad("b", 0.9) - 0.9).abs() < 1e-6);
+        // La segunda se mezcla con alpha = 0,3: 0,3*0,1 + 0,7*0,9 = 0,66.
+        let mezcla = fiabilidad.registrar_calidad("b", 0.1);
+        assert!(
+            (mezcla - 0.66).abs() < 1e-5,
+            "una respuesta mala no puede borrar el historial de golpe: {mezcla}"
+        );
+        // Y el mapa se publica para /health.
+        assert_eq!(fiabilidad.calidades().len(), 1);
+    }
+
+    #[test]
+    fn un_corte_de_red_no_borra_la_calidad_medida() {
+        // Fallar y responder mal son dos ejes distintos. Si `registrar_exito` borrara la calidad,
+        // un par que se cae y vuelve pareceria nuevo y volveria a recibir trafico como si no se
+        // hubiera medido nunca.
+        let fiabilidad = PeerReliability::new(1);
+        fiabilidad.registrar_calidad("b", 0.9);
+        fiabilidad.registrar_fallo("b");
+        assert!(fiabilidad.degradado("b"));
+        fiabilidad.registrar_exito("b");
+        assert!(!fiabilidad.degradado("b"));
+        assert!(
+            fiabilidad
+                .calidad_de("b")
+                .is_some_and(|c| (c - 0.9).abs() < 1e-6),
+            "la calidad sobrevive al corte"
+        );
+    }
+
+    #[tokio::test]
+    async fn dos_pares_con_calidades_distintas_el_router_elige_el_mejor() {
+        // Es la prueba que pide el ticket, y se hace por el camino real: el registro de expertos
+        // que el ingress construye, pasado por el router de verdad. Comprobar solo que el mapa de
+        // calidades tiene dos entradas demostraria que se guarda el numero, no que cambia el
+        // enrutado.
+        let registry = NodeRegistry::default();
+        for (id, puerto) in [("nodo-malo", 8081.0), ("nodo-bueno", 8082.0)] {
+            let mut node =
+                mesh_discovery::DiscoveredNode::new(id, "127.0.0.1", 17010, BTreeMap::new());
+            node.local_models = vec!["ncm-code".to_owned()];
+            node.capacities.insert(INGRESS_PORT_KEY.to_owned(), puerto);
+            // El malo declara MENOS latencia: si el orden fuera por latencia ganaria el, que es
+            // justo lo que este test tiene que distinguir.
+            node.capacities.insert(
+                "latency_ms".to_owned(),
+                if id == "nodo-malo" { 1.0 } else { 50.0 },
+            );
+            registry.upsert(node).expect("registro válido");
+        }
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            registry,
+        );
+
+        // Sin medidas todavia, gana el que declara menos latencia.
+        let sin_medir = state.build_registry();
+        let router = LocalFirstExpertRouter::default();
+        let consulta = mesh_router::Query::new("ncm-code");
+        let elegido = router.route(&consulta, &sin_medir, 1);
+        assert_eq!(
+            elegido[0].node.as_ref().map(ToString::to_string).as_deref(),
+            Some("nodo-malo"),
+            "sin calidad medida manda la latencia declarada"
+        );
+
+        // Se miden dos calidades muy distintas y se vuelve a construir el registro.
+        for _ in 0..5 {
+            state.reliability.registrar_calidad("nodo-malo", 0.3);
+            state.reliability.registrar_calidad("nodo-bueno", 0.9);
+        }
+        let con_medidas = state.build_registry();
+        let elegido = router.route(&consulta, &con_medidas, 1);
+        assert_eq!(
+            elegido[0].node.as_ref().map(ToString::to_string).as_deref(),
+            Some("nodo-bueno"),
+            "con calidad medida tiene que ganar el que responde mejor, aunque declare mas latencia"
+        );
     }
 
     // -------------------------------------------------- agregación por voto

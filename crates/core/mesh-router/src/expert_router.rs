@@ -133,6 +133,12 @@ pub struct ExpertHandle {
     /// Sólo se aplica a los expertos locales: la carga de un nodo remoto no se observa desde
     /// aquí.
     pub load_penalty_ms: f64,
+    /// Calidad **medida** de las respuestas de este experto, si hay alguna.
+    ///
+    /// `None` significa «no se ha medido», no «mide cero». La diferencia importa en [`Self`] y en
+    /// el comparador: un experto sin medida no puede quedar por detrás de uno que mide 0,05 sólo
+    /// porque nadie le ha preguntado todavía.
+    pub quality: Option<f32>,
 }
 
 impl ExpertHandle {
@@ -145,7 +151,19 @@ impl ExpertHandle {
             skill: None,
             base_latency_ms,
             load_penalty_ms: 0.0,
+            quality: None,
         }
+    }
+
+    /// Declara la calidad medida de este experto.
+    ///
+    /// Lo llama quien **observa** las respuestas (el ingress, que es quien tiene el juez y el
+    /// tap). El router no mide nada: recibe el número y lo usa para ordenar. Mantener esa
+    /// dirección es lo que permite que `mesh-router` siga siendo puro y sin red.
+    #[must_use]
+    pub const fn with_quality(mut self, quality: f32) -> Self {
+        self.quality = Some(quality);
+        self
     }
 
     /// Declara la skill que cubre el experto.
@@ -357,6 +375,15 @@ impl LocalFirstExpertRouter {
         right
             .declares_skill
             .cmp(&left.declares_skill)
+            // La calidad medida va antes que la latencia, pero **sólo decide cuando los dos
+            // candidatos la tienen**. Si se comparara `None` contra `Some(0.0)`, un experto
+            // recién descubierto perdería frente a uno que mide mal, y el que mide mal no
+            // mejoraría nunca porque no se le llamaría. Con `Equal` cuando falta una medida, el
+            // orden vuelve a ser el de siempre: latencia.
+            .then_with(|| match (left.handle.quality, right.handle.quality) {
+                (Some(izquierda), Some(derecha)) => derecha.total_cmp(&izquierda),
+                _ => Ordering::Equal,
+            })
             .then_with(|| {
                 left.estimated_latency_ms
                     .total_cmp(&right.estimated_latency_ms)
