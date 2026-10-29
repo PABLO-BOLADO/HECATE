@@ -67,7 +67,7 @@ hablando en nombre de una persona ante el sistema antispam de GitHub.
 
 Consecuencia práctica, sin cambios: el desarrollo funciona entero con sesión iniciada; lo que no
 funciona es la audiencia sin sesión. Por eso `docs/release-1.0.0.md` y `docs/benchmarks/final.md`
-existen como documentos del repositorio y no sólo como páginas web: si nadie anónimo puede ver el
+existen como documentos del repositorio y no sólo como páginas publicadas: si nadie anónimo ve el
 sitio, los números tienen que poder leerse en el árbol.
 
 Los ocho enlaces canónicos siguen apuntando a `github.com/PABLO-BOLADO/HECATE`. No se ha cambiado
@@ -88,14 +88,14 @@ sin credenciales, después del traslado:
 | `github.com/rust-lang/rust` (control) | `200` |
 | Proxy externo sobre `github.com/PABLO-BOLADO/HECATE` | `404`, confirmado desde otra red |
 
-La API de la organización sigue describiendo los repositorios como públicos mientras la web
+La API de la organización sigue describiendo los repositorios como públicos mientras lo público
 los oculta a los visitantes sin sesión. La consecuencia práctica es que el flag viaja con la
 identidad: cualquier namespace del titular, incluida la organización, queda oculto a
 guests. Crear el repositorio nuevo no lo empeoró de forma demostrable, pero tampoco lo
 arregló, y la hipótesis de que el flag era solo de la cuenta personal no se sostuvo.
 
 **Con sesión iniciada todo funciona**: crear repositorios, `push`, etiquetas, issues y la
-web del proyecto. El flag no limita el desarrollo, solo la audiencia. Ese es el motivo por el
+del proyecto falla. El flag no limita el desarrollo, solo la audiencia. Ese es el motivo por el
 que este detalle se documenta y no se trata como un bloqueante.
 
 Lo que **sí** está resuelto, y no es poco: el contenido ya no vive en un único sitio. El
@@ -221,7 +221,7 @@ anterior, el contenido está en `PABLO-BOLADO/HECATE`, que es el canónico y el 
 
 Una consecuencia que conviene tener presente: `git ls-remote` contra el namespace borrado ahora
 **falla**. La asimetría que se documentaba aquí —el protocolo git servía el namespace marcado
-aunque la web diera `404`— sólo era válida mientras el repositorio existía, así que ya no sirve
+aunque el enlace diera `404`— sólo era válida mientras el repositorio existía, así que ya no sirve
 como forma de auditar el namespace de la cuenta personal sin credenciales.
 
 ### Sobre Codeberg

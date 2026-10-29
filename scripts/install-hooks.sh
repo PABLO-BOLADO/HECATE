@@ -81,7 +81,7 @@ cat >"$HOOK_PATH" <<'HOOK'
 # Hace dos cosas, en este orden:
 #   1. Rechaza publicar una etiqueta de release (vX.Y.Z) que no apunte al commit
 #      publicado. Es el fallo de la v2.0.0: la etiqueta se puso sobre `HEAD` cuando
-#      `HEAD` llevaba tres commits del sitio por delante de `origin/main`. En aquel
+#      `HEAD` llevaba tres commits ajenos por delante de `origin/main`. En aquel
 #      momento el único guardián era `scripts/tag-release.sh`, que hay que recordar
 #      ejecutar; el hook no se puede olvidar.
 #   2. Ejecuta `scripts/verify.sh` y aborta si algo falla.

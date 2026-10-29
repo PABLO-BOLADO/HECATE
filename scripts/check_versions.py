@@ -163,7 +163,7 @@ def check_changelog_history(headings: list[str]) -> bool:
         linea.strip().removeprefix("v") for linea in salida.stdout.splitlines() if linea.strip()
     ]
     # Sólo las etiquetas que son una versión son releases. El repositorio tiene también marcas de
-    # otro tipo —`v1.9.0-final`, que cierra un rediseño del sitio— y exigirles una sección de
+    # otro tipo —`v1.9.0-final`, que no es una release— y exigirles una sección de
     # CHANGELOG sería pedirle a un hito interno que se anuncie como versión publicada. La primera
     # versión de esta comprobación las contaba todas y falló con un tag perfectamente legítimo.
     releases = [v for v in etiquetas if re.fullmatch(r"\d+\.\d+\.\d+", v)]
@@ -241,8 +241,8 @@ def check_version_holders(expected: str) -> bool:
     """Comprueba que los ficheros que muestran la versión la muestran de verdad.
 
     Se busca la cifra como token completo —sin formar parte de otro número— en lugar de
-    repetir aquí el patrón exacto de cada fichero: para el sitio lo hace
-    `check_metrics.py` en el repositorio de la web, y duplicarlo crearía dos sitios
+    repetir aquí el patrón exacto de cada fichero: `check_metrics.py` ya lo hace, y
+    duplicarlo crearía dos fuentes
     donde arreglar la misma deriva.
 
     Args:

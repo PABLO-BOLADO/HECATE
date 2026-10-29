@@ -21,7 +21,7 @@
 | Ficheros `.rs` en `crates/core/*/src/` | 66 | recuento del árbol |
 | Ficheros `.py` en `python/hecate/` | 32 (excluye `mesh/v1/*` generado) | recuento del árbol |
 | Directorio `docs/research/` | **no existía** antes de esta sesión | `Test-Path docs/research` → `False` |
-| Proceso externo activo | **sí**: `site/`, `tools/`, `justfile`, `docs/site-design.md` modificados; `docs/screenshots/`, `scripts/check_site_ux.mjs` sin seguimiento | `git status --porcelain` |
+| Proceso externo activo | **sí**: `justfile` y varios documentos modificados por otra sesión | `git status --porcelain` |
 
 ### Correcciones al briefing de la sesión
 
@@ -29,9 +29,9 @@ Tres afirmaciones del encargo **no coinciden con el árbol** y se dejan escritas
 nadie las herede como ciertas:
 
 1. **«tag `v1.3.0` en `HEAD`»** — falso. `HEAD` está dos commits por delante de la etiqueta
-   (`v1.3.0-2-gb1f5f9e`). Los commits posteriores son de web (`b1f5f9e feat(web): …`), no de
+   (`v1.3.0-2-gb1f5f9e`). Los commits posteriores son de otro frente (`b1f5f9e`), no de
    control ni de datos, pero la etiqueta **no** describe el árbol actual.
-2. **«554 tests Rust»** — la documentación del propio repo dice **563** (`llms.txt:48`,
+2. **«554 tests Rust»** — la documentación del propio repo dice **563** (`docs/portability.md`,
    `docs/benchmarks/final.md:45`), y una auditoría previa dice 437 (`docs/audit/estado-2026-10-23.md:198`).
    No se ha ejecutado la suite en esta sesión (§7 prohíbe ejecutar benchmarks nuevos; correr
    `cargo test` no es un benchmark, pero tampoco es necesario para un inventario). **Cifra sin
@@ -289,7 +289,7 @@ por un modelo de coste o roofline · **NO** = declarado como no medido.
 
 | Métrica | Valor declarado | Dónde | Clase | Motivo si NO |
 | --- | --- | --- | --- | --- |
-| Cómputo fp32 (matmul 192³) | 34–37 GFLOPS | `benchmarks/hardware-real.md:35`, `llms.txt:49` | MED | — |
+| Cómputo fp32 (matmul 192³) | 34–37 GFLOPS | `benchmarks/hardware-real.md:35` | MED | — |
 | Cómputo en debug | 0,49 GFLOPS | `benchmarks/methodology.md:15-16` | MED | — |
 | Ancho de banda de memoria | 12–20 GB/s (oscila) | `benchmarks/hardware-real.md:38` | MED | — |
 | Disco lectura / escritura | 1210 / 910 MB/s | `benchmarks/hardware-real.md:54` | MED | — |
@@ -297,7 +297,7 @@ por un modelo de coste o roofline · **NO** = declarado como no medido.
 | VRAM detectada | 6,4 GB | `benchmarks/hardware-real.md:39` | MED | — |
 | NPU | 0,0, procedencia `absent` | `benchmarks/hardware-real.md:41` | NO | el perfilador no detecta NPU (`profile.rs:112`) |
 | Huella del plano de control | CPU p50 8,11 %, RAM 0,017 % | `benchmarks/host-guarantee.md:13-15` | MED (3 nodos **en proceso**) | — |
-| Pipeline 3 nodos, datos simulados | p50 0,39 / 0,89 / 2,68 ms; 2228 / 7852 / 11183 rps | `llms.txt:53-54` | MED (sobre `MockDataPlane`) | — |
+| Pipeline 3 nodos, datos simulados | p50 0,39 / 0,89 / 2,68 ms; 2228 / 7852 / 11183 rps | `docs/benchmarks/final.md` | MED (sobre `MockDataPlane`) | — |
 | Garantía de latencia ≤ 2× | **retirada en `v1.3.0`** | `benchmarks/host-guarantee.md:3-5, :16, :267-268` | NO | «el `2,31×` era una muestra alta de una distribución ruidosa» |
 | p95 plano de control bajo carga | mediana 1,52× (rango 1,24–2,31×) a c=32 | `benchmarks/host-guarantee.md:243-245` | MED, dispersa | 6 pares intercalados |
 | p95 camino motor real | mediana 2,47× (rango 0,97–2,84×) a c=8 | `benchmarks/host-guarantee.md:257-262` | MED, dispersa | 4 pares; 1 par descartado por carga no aplicada |

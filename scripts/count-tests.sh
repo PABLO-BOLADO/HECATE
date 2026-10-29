@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
 # Genera `examples/metrics.json`: la fuente única de los números que aparecen en la
-# documentación y en el sitio.
+# documentación.
 #
 # # Por qué existe
 #
 # El audit de la fase anterior encontró deriva: el `README` decía `0.6.0` mientras el
-# workspace iba por `0.8.0`, `.well-known/ai.txt` declaraba `404 rust, 128 python` cuando ya
+# workspace iba por `0.8.0` mientras la documentación declaraba `404 rust, 128 python` cuando ya
 # eran otros, y la documentación mostraba `v0.7.0`. Ninguna de esas cifras estaba mal por
 # descuido: estaban mal porque **se escribían a mano** en seis lugares distintos.
 #

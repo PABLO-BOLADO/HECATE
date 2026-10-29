@@ -193,7 +193,7 @@ Y tres huecos **documentales**, igual de importantes porque afectan a lo que el 
 - **No falta hardware.** Un equipo basta para las fases A, B y D. La fase de dos máquinas sigue
   bloqueada (`docs/portability.md:31-38`), pero no bloquea la consolidación.
 - **No falta CI.** `scripts/verify.sh` (21 pasos) y `just audit` son la garantía declarada y
-  funcionan sin nube (`llms.txt:38`, `:78-80`).
+  funcionan sin nube.
 - **No falta motivación para reescribir.** El código es correcto y está probado; el problema es de
   **cableado y de nomenclatura**, no de calidad.
 

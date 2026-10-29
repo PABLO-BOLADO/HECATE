@@ -3,7 +3,7 @@
 # HECATE · guardián de etiquetas de release.
 #
 # Impide publicar una etiqueta `vX.Y.Z` que no apunte al commit publicado. Es el fallo de la
-# v2.0.0: la etiqueta se creó sobre `HEAD` cuando `HEAD` llevaba tres commits del sitio por
+# v2.0.0: la etiqueta se creó sobre `HEAD` cuando `HEAD` llevaba tres commits ajenos por
 # delante de `origin/main`, así que publicaba un árbol que nadie había verificado.
 #
 # Lee de stdin las líneas que git pasa a `pre-push`. **El orden de los campos no es el que

@@ -3,7 +3,7 @@
 # El problema que resuelve, y cómo volvió
 
 Los números del proyecto aparecen en varios ficheros, y escribirlos a mano en cada uno garantiza
-que deriven. Este script existió desde la `0.7.0`, se fue con la web en el split de la `v3.2.0` y
+que deriven. Este script existió desde la `0.7.0`, se retiró en la `v3.2.0` y
 en menos de una versión volvió la deriva: `STATUS.md` publicaba la versión `3.1.0` con la `3.2.0`
 etiquetada, `README.md` decía `326` tests de Python cuando había `317`, y su nota de versionado
 afirmaba que la versión era la `3.0.0` y la siguiente la `2.4.0` — una «siguiente» anterior a la

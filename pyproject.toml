@@ -53,7 +53,7 @@ all = ["hecate[dev]"]
 hecate-dataplane = "hecate.dataplane.server:main"
 
 [project.urls]
-Homepage = "https://hecateforge.com"
+Homepage = "https://github.com/PABLO-BOLADO/HECATE"
 Documentation = "https://github.com/PABLO-BOLADO/HECATE/tree/main/docs"
 Repository = "https://github.com/PABLO-BOLADO/HECATE"
 "Issue Tracker" = "https://github.com/PABLO-BOLADO/HECATE/issues"

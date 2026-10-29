@@ -32,7 +32,7 @@ venv/
 .ruff_cache/
 .hypothesis/
 
-# Dependencias de Node: el sitio no forma parte de la imagen del nodo
+# Dependencias de Node: el nodo de HECATE no las usa, no entran en la imagen
 
 node_modules/
 

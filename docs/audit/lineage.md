@@ -149,7 +149,7 @@ declaración inicial.
 2. **`e3dd167` · `v1.3.0` · 2026-10-27.** Se compila `llama.cpp` y se integra
    `Qwen2.5-0.5B`. Desde ese commit, **todas las cifras de inferencia del proyecto son de un
    LLM**, no de una NCM. El backend que responde de verdad se llama `OpenAiCompatible`.
-3. **`f994557` · 2026-10-28.** El claim del sitio y del README pasa a «**Every node holds the
+3. **`f994557` · 2026-10-28.** El claim del README pasa a «**Every node holds the
    whole model; add one and the swarm gets wider**». Es la negación literal del objetivo
    inicial: de «cada capa en un ordenador, juntas una IA más densa» a «cada nodo el modelo
    entero, juntos más anchos».

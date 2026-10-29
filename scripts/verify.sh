@@ -408,7 +408,7 @@ pass "andamiaje completo"
 
 # ------------------------------------------------------------ 15b. cifras publicadas
 #
-# Esta puerta existió desde la `0.7.0`, se fue con la web en el split de la `v3.2.0` y en menos de
+# Esta puerta existió desde la `0.7.0`, se retiró en la `v3.2.0` y en menos de
 # una versión volvieron cinco derivas: `STATUS.md` publicaba la `3.1.0` con la `3.2.0` etiquetada y
 # el README decía `326` tests de Python cuando había `317`. Ninguna de las dos rompía un test —una
 # cifra desfasada no es un error de compilación, es una afirmación falsa que se lee como un dato— y

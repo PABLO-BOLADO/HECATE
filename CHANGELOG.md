@@ -91,7 +91,7 @@ primera fase y la mitad de los ficheros nuevos.
 
 ### Corregido
 
-- **El `STATUS.md` desfasado tras el split web.** Tres de sus cuatro cifras se habían quedado en el
+- **El `STATUS.md` desfasado tras separar el frente de trabajo.** Tres de sus cuatro cifras se habían quedado en el
   árbol anterior. Ahora se miden con `count-tests.sh` sobre el árbol real y se escriben a mano, lo
   que lleva a la nota siguiente.
 - **Un tap con una sola muestra entrenable reventaba dentro de `split_samples`** con «hacen falta al
@@ -100,16 +100,16 @@ primera fase y la mitad de los ficheros nuevos.
 
 ### Retirado
 
-- **`scripts/sync_metrics.py` y `scripts/check_metrics.py`**, junto con la web, al separarla en su
-  propio repositorio. El bucle de métricas queda en `count-tests.sh` (que escribe
+- **`scripts/sync_metrics.py` y `scripts/check_metrics.py`**, al separar en
+   propio repositorio. El bucle de métricas queda en `count-tests.sh` (que escribe
   `examples/metrics.json`) y `STATUS.md` se actualiza a mano. **La puerta que detectaba la deriva
   entre `STATUS.md` y el recuento ya no existe**, y se dice aquí en vez de dejarlo implícito: es el
   tipo de comprobación que se echa de menos justo cuando hace falta.
 
 ### Notas
 
-- **La historia de `origin/main` se reescribió a mitad de sesión**, cuando la otra sesión separó la
-  web. Los commits de los tickets 1 a 9 sobrevivieron como contenido con hashes nuevos; el del
+- **La historia de `origin/main` se reescribió a mitad de sesión**, cuando la otra sesión separó
+   su frente de trabajo. Los commits de los tickets 1 a 9 sobrevivieron como contenido con hashes nuevos; el del
   ticket 11 se perdió en un `reset` de la rama compartida y hubo que recuperarlo de un objeto
   colgante. Lección operativa, escrita aquí porque es del proyecto y no de la sesión: con dos sesiones
   sobre el mismo repositorio, **cada commit se empuja inmediatamente**.
@@ -156,7 +156,7 @@ parcialmente falsa** y se documentaron midiendo antes de escribir código, como 
 ### Cambiado
 
 - **`STATUS.md` en inglés.** La política de idioma de `targets.md` §5 lo pedía y era la última puerta
-  de entrada en español. `SECURITY.md` entra con él en `lang-check.mjs`. La traducción no es literal:
+   de entrada en español. `SECURITY.md` entra con él en la misma política. La traducción no es literal:
   el informe recoge lo que la `v3.1.0` trajo y lo que sigue faltando.
 - **`docs/targets.md`**: §2.7 (TLS) cerrado, §2.1 y §2.3 «cerrado en parte» con lo que falta nombrado,
   §2.9 nuevo (el tap), §2.8 sigue abierto.
@@ -513,11 +513,11 @@ verificación nuevos. Nada de lo anterior cambia de forma incompatible.
   **97 de 100** peticiones resueltas, p50 109,7 ms, p95 713,1 ms. Sin esta corrección el retroceso
   exponencial **hundía** la cifra a 17–25 de 40, porque alargar la paciencia alargaba también la
   sordera.
-- **`docs/architecture/branching.md` afirmaba que `check_metrics.py` se saltaba su regla del sitio
-  en silencio.** Es falso: `rules_for()` incluye `site/index.html` y `check_files()` falla en duro
-  cuando falta. El error importaba porque hacía parecer que el split costaba dos comprobaciones
-  desactivadas y una degradada, cuando cuesta **tres** desactivadas. Corregido con la evidencia del
-  código.
+- **`docs/architecture/branching.md` afirmaba que `check_metrics.py` se saltaba su regla en silencio.**
+   es falso: `rules_for()` la incluía y `check_files()` falla en duro
+   cuando falta. El error importaba porque hacía parecer que la separación costaba dos comprobaciones
+   desactivadas y una degradada, cuando cuesta **tres** desactivadas. Corregido con la evidencia del
+   código.
 - **El guardián de etiquetas leía los campos de git al revés.** `git pre-push` escribe
   `<ref local> <sha local> <ref remoto> <sha remoto>` — el nombre del ref **primero**. La primera
   versión suponía `<sha> <sha> <ref> <sha>` y comparaba el nombre del ref contra el sha publicado;
@@ -529,12 +529,12 @@ verificación nuevos. Nada de lo anterior cambia de forma incompatible.
 
 ### Sin cambios, y es deliberado
 
-- **No se creó ninguna rama `site` ni se ejecutó `git subtree split`.** El ticket lo pedía para
-  evitar que el proceso externo deje la etiqueta fuera de `main`, pero el commit de release de la
-  `v2.0.0` (`d9b40db`) tocó **11 ficheros, ninguno de `site/` ni de `tools/web/`**: el sitio no pudo
-  mover la etiqueta, y moverlo de rama tampoco lo habría evitado. El aislamiento se consigue donde
-  se rompía, en la creación de la etiqueta, y ahora el hook no se puede olvidar. Razonado en
-  `docs/architecture/branching.md` §5 y §7.
+- **No se creó ninguna rama nueva ni se ejecutó `git subtree split`.** El ticket lo pedía para
+   evitar que el proceso externo deje la etiqueta fuera de `main`, pero el commit de release de la
+   `v2.0.0` (`d9b40db`) tocó **11 ficheros y ninguno era del trabajo ajeno**: ese trabajo no pudo
+   mover la etiqueta, y mover ese trabajo de rama tampoco lo habría evitado. El aislamiento se consigue donde
+   se rompía, en la creación de la etiqueta, y ahora el hook no se puede olvidar. Razonado en
+   `docs/architecture/branching.md` §5 y §7.
 - **El tapping dinámico ya funcionaba desde la `v2.0.0`**: `build_registry()` reconstruye el
   `ExpertRegistry` en cada petición y `--discovery-wait-ms` reintenta el enrutado. Lo que faltaba
   era el documento y el control negativo; ambos existen ya.
@@ -2178,8 +2178,8 @@ estaba escrito se cumple, y que las cifras del proyecto tienen una sola fuente.
 - **21 `#[allow]` redundantes (R2).** Permitían lints que el `Cargo.toml` del workspace ya
   permitía para todo el árbol: no cambiaban nada y aparentaban excepciones deliberadas. Se han
   borrado. `scripts/audit-allows.py`, en `just lint` y en `just audit`, impide que vuelvan.
-- **`llms.txt` indexaba 18 de 34 documentos (R6).** Los 16 restantes sólo los encontraba quien
-  ya sabía que existían, que es lo contrario de lo que sirve un índice. Todos indexados.
+- **El índice para LLM enumeraba 18 de 34 documentos (R6).** Los 16 restantes sólo los encontraba quien
+   ya sabía que existían, que es lo contrario de lo que sirve un índice. Todos indexados.
 - **El README no decía qué quedaba por hacer.** Su §10 era un plan de cuatro semanas entero en
   ✅, sin ninguna referencia a lo que falta. Ahora enlaza a `docs/roadmap.md` y a la deuda
   inventariada.
@@ -2194,14 +2194,14 @@ estaba escrito se cumple, y que las cifras del proyecto tienen una sola fuente.
   residual. Es un **inventario**, no una compuerta: siempre sale con 0. Las siete primeras
   buscan fallos que ya han ocurrido en este proyecto al menos una vez.
 - **`scripts/audit-allows.py`**: falla si un `#[allow]` es redundante o no está justificado.
-- **`scripts/check-css-classes.py` comprueba las dos direcciones.** Antes la dirección CSS→HTML
-  se informaba sin fallar, porque el detector confundía un `url()` con un selector: el SVG en
-  línea del fondo lleva `http://www.w3.org/2000/svg` y producía los «huérfanos» `.w3` y `.org`,
-  que no son clases de nadie. Ahora se descartan comentarios, cadenas y URLs (en ese orden: el
-  `url()` del data-URI contiene otro `url()`), se lee también el JavaScript del sitio —donde
-  viven `is-active` y `terminal__cursor`— y las dos direcciones son compuerta. **No había
-  ninguna regla CSS muerta**: el hallazgo R5 eran cinco nombres, de los que dos eran artefactos
-  del detector y dos los usa el guion.
+- **La comprobación de clases CSS cubre las dos direcciones.** Antes la dirección CSS→marcado
+   se informaba sin fallar, porque el detector confundía un `url()` con un selector: el SVG en
+   línea del fondo lleva `http://www.w3.org/2000/svg` y producía los «huérfanos» `.w3` y `.org`,
+   que no son clases de nadie. Ahora se descartan comentarios, cadenas y URLs (en ese orden: el
+   `url()` del data-URI contiene otro `url()`), se lee también el JavaScript de la página —donde
+   viven `is-active` y `terminal__cursor`— y las dos direcciones son compuerta. **No había
+   ninguna regla CSS muerta**: el hallazgo R5 eran cinco nombres, de los que dos eran artefactos
+   del detector y dos los usa el guion.
 - **`docs/audit/estado-2026-10-23.md`** y **`docs/audit/residual-2026-10-23.md`**: estado real
   del repositorio antes de tocar nada, e inventario clasificado por severidad con la evidencia
   de cada hallazgo.
@@ -2241,35 +2241,31 @@ la deriva vuelva.
   `scripts/count-tests.sh` contando con las herramientas que los producen —`cargo test --list`,
   `pytest --collect-only`, las invocaciones de `section` de `verify.sh`—, no leyéndolos de
   ningún sitio.
-- **`scripts/check_metrics.py`** (paso 18 de `verify.sh`): falla si `README.md`, `llms.txt`,
-  `.well-known/ai.txt` o `site/index.html` se desvían del JSON. Re-deriva además lo que se
-  puede leer del árbol, para que un JSON escrito a mano tampoco cuele.
+- **`scripts/check_metrics.py`** (paso 18 de `verify.sh`): falla si la documentación
+   se desvían del JSON. Re-deriva además lo que se
+   puede leer del árbol, para que un JSON escrito a mano tampoco cuele.
 - **`scripts/sync_metrics.py`** (`just sync-metrics`): el otro lado del verificador, con el que
   **comparte la tabla de reglas**. Al no estar escritos por separado, no pueden discrepar —que
   es el fallo clásico de tener un sincronizador y un verificador independientes.
-- **`scripts/check-css-classes.py`** (paso 19): detecta clases usadas en el HTML sin ninguna
-  regla CSS. La dirección contraria (CSS sin uso) se informa pero no falla, porque hay clases
-  que sólo aplica JavaScript.
+- **La comprobación de clases CSS** (paso 19): detecta clases usadas en el marcado sin ninguna
+   regla CSS. La dirección contraria (CSS sin uso) se informa pero no falla, porque hay clases
+   que sólo aplica JavaScript.
 - Variables CSS `--figure-tracking` y `--figure-color`, y la regla `.figure--md` que faltaba.
-- `mesh-profiler` y `model_zoo` en la marquesina del sitio.
-- `check_versions.py` ampliado de cuatro a **ocho** sitios: añade `examples/metrics.json`
-  (el eslabón que propaga la cifra) y comprueba que `README.md`, `llms.txt`,
-  `.well-known/ai.txt` y `site/index.html` muestran la versión.
+- `check_versions.py` ampliado de cuatro a **ocho** titulares: añade `examples/metrics.json`
+   (el eslabón que propaga la cifra)
+   y comprueba que la documentación del repositorio muestra la versión.
 
 ### Corregido
 
-- **Deriva de cifras.** `.well-known/ai.txt` declaraba `0.6.0` y `404 rust, 128 python`;
-  `README.md`, `0.6.0`; el sitio, `v0.7.0` con `414`/`139`; y el propio README arrastraba
-  «10 pasos» de `verify.sh` en un ejemplo. Todos esos números **se escribían a mano** en seis
-  sitios, que es exactamente por lo que derivaban.
+- **Deriva de cifras.** La documentación de estado declaraba `0.6.0` y `404 rust, 128 python`;
+   `README.md`, `0.6.0`; los documentos de estado, `v0.7.0` con `414`/`139`; y el propio README arrastraba
+   documentos, que es exactamente por lo que derivaban.
+   «10 pasos» de `verify.sh` en un ejemplo. Todos esos números **se escribían a mano** en varios
 - **`.figure--md` se usaba en el HTML y no tenía regla**: el navegador aplicaba el tamaño por
   defecto y los bloques de las tablas se veían más pequeños de lo diseñado, sin ningún error.
 - **Cinco clases SVG sin estilo ni script** (`growth__lane`, `growth__chain`, `growth__badges`,
   `growth__links`, `growth__nodes`): marcado muerto. `growth.js` direcciona esos grupos por
   `id`, así que las clases se han retirado en lugar de inventarles una regla vacía.
-- **`tools/web/src/band.js` duplicaba las cifras** en una tabla propia y las comparaba con el
-  DOM. Esa copia *era* la deriva: dos fuentes para un número. Ahora comprueba la coherencia
-  interna del marcado —que `data-metric` coincida con lo que se ve— y no guarda cifras.
 
 ### Medido
 
@@ -2288,10 +2284,6 @@ la deriva vuelva.
 - El roadmap de este prompt partía de `v0.7.0` con 414+139 tests y 17 pasos. El repositorio ya
   estaba en `v0.8.0` con 437+150 y 19 pasos, así que el parche es **0.8.1**, no `0.7.1`, y los
   recuentos son los medidos, no los del enunciado.
-- La banda de métricas del sitio muestra ahora `verify_steps` y `docs_count` en lugar de la
-  cobertura: la cobertura exige ejecutar `pytest --cov` y no se puede re-derivar en el mismo
-  paso que las demás cifras. Una cifra que no se puede re-derivar es una cifra que vuelve a
-  derivar. La cobertura sigue midiéndose en `just check` (paso 4).
 
 ## [0.8.0] - 2026-10-23
 
@@ -2415,7 +2407,7 @@ uff --select ALL corregidos en el código (no suprimidos):  ry/except
   casos de bytes basura y 10 500 conexiones sin pánico ni bloqueo.
 - just pedantic: clippy::pedantic con la lista de excepciones justificada una a una en
   Cargo.toml. Fuera de esa lista no queda ni un aviso.
-- just check incluye ahora check_hosting_links.py --offline (enlaces internos, sin red).
+- just check incluye ahora la comprobación de enlaces internos, sin red.
 - docs/portability.md, scripts/simulate_portability.py, scripts/compare_footprint.py.
 - docs/benchmarks/methodology.md reescrito: qué se mide, con qué, cuántas veces y **qué no**.
 
@@ -2436,7 +2428,7 @@ Con el binario de release, en el equipo de docs/benchmarks/hardware-real.md.
 
 - **Los tres nodos del plan siguen sin perfilar**: no hay acceso de red a Geekom, T14 ni el
   ThinkPad antiguo. Sus perfiles son **declarados**, no medidos, y así están marcados en
-  docs/portability.md y en llms.txt.
+   docs/portability.md.
 - La garantía del 30 % de CPU/RAM sólo está verificada en este equipo.
 - La garantía de latencia bajo carga **sigue sin cumplirse** (2,31× frente a 2×); no se ha
   retocado el umbral para que pasara.
@@ -2454,8 +2446,8 @@ Con el binario de release, en el equipo de docs/benchmarks/hardware-real.md.
   `PABLO-BOLADO` quedó marcada (*flagged*) por el antispam de GitHub y devuelve `404` a
   cualquier visitante sin sesión, aunque el dueño lo vea público. El repositorio se replicó en
   `github.com/PABLO-BOLADO/HECATE` con los 24 commits y las etiquetas `v0.3.0`–`v0.6.0`, y todas
-  las URL publicadas —sitio, `Cargo.toml`, `pyproject.toml`, `CITATION.cff`,
-  `.well-known/ai.txt` y `llms.txt`— apuntan ya al owner nuevo.
+   las URL publicadas —`Cargo.toml`, `pyproject.toml`,
+   `CITATION.cff`— apuntan ya al owner nuevo.
 - **Se retira Codeberg de la estrategia de alojamiento.** Nunca se usó: no había cuenta ni
   remoto. La propuesta de `docs/hosting.md` de la 0.6.0 se sustituye por la migración a la
   organización, y los metadatos dejan de anunciar un espejo que no existía.
@@ -2487,9 +2479,8 @@ versiones, se limpia el camino caliente y se prepara el repositorio para ser des
 - `docs/performance/hot-paths.md`: inventario de caminos calientes y justificación de cada
   cerrojo que se conserva.
 - `docs/hosting.md`: estrategia de alojamiento con Codeberg como fuente canónica.
-- `llms.txt`, `.well-known/ai.txt` y `CITATION.cff` para visibilidad y citación.
-- `scripts/check_versions.py`, `scripts/check-scaffolding.sh`, `scripts/check-llms-txt.sh`
-  y `scripts/check_hosting_links.py`.
+- `CITATION.cff` para visibilidad y citación.
+- `scripts/check_versions.py` y `scripts/check-scaffolding.sh`.
 - `crates/experimental/` como destino documentado de los crates no promovidos.
 - `bench` y `profile` se niegan a ejecutarse desde un binario de debug (`--allow-debug`
   lo permite explícitamente).

@@ -21,14 +21,14 @@ estaba limpio y las 22 puertas en verde, así que nada avisó. Se descubrió al 
 
 ## 2. Por qué la causa no era el diseño de ramas
 
-La explicación cómoda es «el sitio comparte rama con el núcleo». No es lo que falló:
+La explicación cómoda es «los dos frentes comparten rama». No es lo que falló:
 
 - **El commit de release solo tocó manifiestos, documentación y scripts.** `git show --stat
   d9b40db` lista 11 ficheros, entre ellos `CHANGELOG.md`, `CITATION.cff`, `Cargo.lock`,
   `Cargo.toml`, `README.md`, `STATUS.md`, `docs/roadmap.md`, `examples/metrics.json` y
   `scripts/check_versions.py`. Ninguno de los que el otro proceso estaba escribiendo.
 - **El error fue no mirar.** La etiqueta se puso sobre `HEAD` sin comprobar que `HEAD` fuera el
-  commit publicado. Con el sitio en otra rama, `HEAD` habría seguido siendo el mismo `HEAD`, y
+  commit publicado. Con el otro frente en otra rama, `HEAD` habría seguido siendo el mismo, y
   el error habría sido idéntico.
 - **La etiqueta correcta convive con lo que escribe el otro proceso.** Que `main` contenga
   ficheros ajenos no estorba: la etiqueta apunta a un commit concreto, no a la punta del árbol.

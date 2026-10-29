@@ -73,7 +73,7 @@ ocho fases evitando.
 
 ```bash
 just check    # fmt, clippy, allows, ruff, mypy, tests, enlaces, laboratorio Docker estático
-just audit    # versiones en 8 sitios, cifras, llms.txt, verify.sh completo
+just audit    # versiones, cifras y verify.sh completo
 ```
 
 Los dos salen en verde en esta release. El segundo incluye `verify.sh`, el mismo que ejecuta el

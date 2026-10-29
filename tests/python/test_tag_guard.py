@@ -2,7 +2,7 @@
 
 # Por qué se prueba el guardián y no sólo se confía en él
 
-En la `v2.0.0` la etiqueta se creó sobre `HEAD` cuando `HEAD` llevaba tres commits del sitio
+En la `v2.0.0` la etiqueta se creó sobre `HEAD` cuando `HEAD` llevaba tres commits ajenos
 por delante de `origin/main`, y `git push origin v2.0.0` la publicó sin protestar. El commit
 publicado era correcto; la etiqueta no lo señalaba.
 

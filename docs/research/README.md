@@ -23,7 +23,7 @@ afirmación va marcada con uno de estos tres niveles:
 **Riesgo explícito:** los nombres de trabajos que aparecen (Symphony-MoE, NinaXander, BTS/Nexus,
 Cascadia, Skill-MoE / Symbolic-MoE, Narwhal, CacheGen, `HazyResearch/ncm`) proceden del briefing.
 **Ninguno se ha comprobado contra una fuente primaria en esta sesión.** Antes de citarlos en un
-README, en la web o en una release, hay que:
+README o en una release, hay que:
 
 1. Localizar el paper y anotar **venue y año reales**.
 2. Comprobar la **licencia** del código de referencia antes de copiar una sola línea
@@ -134,10 +134,10 @@ Esta sesión **no ha tocado código de producción**. En consecuencia:
   añadido ficheros `.md` en un directorio nuevo.
 - **No se ha creado ninguna etiqueta.** La sesión produce documentos, no releases.
 - **No se ha commiteado nada.** El árbol está compartido con un proceso externo que trabaja en
-  `site/` y `tools/`.
-- **`llms.txt` no se ha modificado.** Este índice queda pendiente de enlace desde
-  `llms.txt` en la sección «Documentación canónica»; esa edición requiere aprobación explícita,
-  porque `llms.txt` es el fichero que leen los LLM y una línea mal puesta se propaga.
+  los ficheros del otro frente.
+- **El índice para LLM no se ha modificado.** Queda pendiente de enlace desde la sección
+  «Documentación canónica»; esa edición requiere aprobación explícita, porque un índice mal
+  puesto se propaga a quien lo lea.
 
 Para comprobar que solo se han añadido documentos:
 

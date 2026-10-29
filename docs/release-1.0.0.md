@@ -63,7 +63,7 @@ estimación.
 
 ```bash
 just check     # fmt, clippy, allows, ruff, mypy, tests, enlaces, laboratorio Docker estático
-just audit     # versiones en 8 sitios, cifras, llms.txt, verify.sh completo
+just audit     # versiones, cifras y verify.sh completo
 just versions  # los ocho sitios que muestran la versión
 ```
 

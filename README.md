@@ -636,9 +636,8 @@ Every repository *release* ships:
 - **Reproducible benchmark results** per
   [`docs/benchmarks/methodology.md`](docs/benchmarks/methodology.md).
 
-Large files are never versioned with the code. The project site lives at
-`hecateforge.com`; until then, this repository's *Releases* section is the only source of
-artifacts.
+Large files are never versioned with the code. This repository's *Releases* section is the
+only source of artifacts.
 
 ---
 

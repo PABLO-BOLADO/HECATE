@@ -174,7 +174,7 @@ razones:
 | Publicar una garantía de latencia | Retirada en `v1.3.0` por dispersión (`host-guarantee.md:3-5`). Cualquier garantía nueva exige **distribución**, no una pasada |
 | Presentar los 3 nodos no medidos como medidos | Siguen declarados (`portability.md:31-38`). No cambia en ninguna fase |
 | Medir con `mock` y llamarlo verificación | La lección de `llama.cpp`. Cada trait nuevo: un test contra servicio real o marca `solo mock` |
-| Tocar `site/` o `tools/` | Proceso externo activo (`git status`: 8 ficheros modificados) |
+| Tocar ficheros de un frente ajeno | Proceso externo activo (`git status`: 8 modificados) |
 | Implementar hot-swap de variante | `NO_HOT_SWAP` (`supervisor.rs:285-286`). Es una fase propia que no está en este plan |
 
 ---
