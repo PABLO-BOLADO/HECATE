@@ -199,7 +199,8 @@ OPCIONES DE `serve`:
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
   --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
                           (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
-                          respuesta que más especialistas repiten)
+                          respuesta que más especialistas repiten). Los tres últimos esperan al
+                          más lento de los k; `first` no.
   --evaluate-quality      Puntúa cada respuesta y publica `quality_score` en el JSON
   --enable-telomerase     Dispara rondas de fusión de adaptadores cada --telomerase-interval-secs
   --telomerase-interval-secs <n>  Segundos entre rondas (60 por omisión)

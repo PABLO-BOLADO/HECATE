@@ -391,6 +391,27 @@ pub enum SkillAggregation {
     ///
     /// Es el comportamiento de la `v2.2.0` y el más barato: se paga `k` veces el cómputo pero la
     /// latencia es la del más rápido. Por omisión.
+    ///
+    /// # Por qué la omisión es `First` y no `Quality` ni `Vote` (`v3.4.0`)
+    ///
+    /// El ticket 8 de la `v3.4.0` pedía cambiar la omisión «de `vote` a `quality`». **La premisa
+    /// era falsa: la omisión nunca fue `vote`.** Era `first` desde la `v2.2.0`, y sigue siéndolo.
+    /// Lo que hay que decidir, entonces, es si debería pasar a `quality`, y la respuesta medida es
+    /// que **no**:
+    ///
+    /// * **Cuesta la latencia del más lento de los `k`.** `First` cuesta la del más rápido, y la
+    ///   diferencia no es un porcentaje: en una carrera con un especialista lento, `quality` espera
+    ///   al lento siempre. Pagar eso por omisión, sin que el operador lo pida, es cambiar el
+    ///   contrato de latencia del producto a espaldas de quien lo despliega.
+    /// * **El juez es un heurístico, no una medida.** `quality` ordena candidatos mejor que la
+    ///   longitud, y eso está medido (`benchmarks/k-comparison.md`), pero los pesos no están
+    ///   calibrados contra nada. Una omisión que elige por un número no validado se lee como una
+    ///   garantía de calidad que nadie ha medido.
+    /// * **`vote` está medido y puede ser peor que no agregar**: un 81 % peor con relleno
+    ///   compartido. Que no sea la omisión es la única posición defendible mientras siga así.
+    ///
+    /// Quien quiera elegir por puntuación lo pide con `--skill-aggregate quality
+    /// --evaluate-quality`, y entonces sabe lo que paga. Lo que no se hace es decidirlo por él.
     #[default]
     First,
     /// Se espera a **todos** y se elige la respuesta de texto más larga.
@@ -5086,6 +5107,49 @@ mod tests {
     }
 
     // -------------------------------------------------- agregación por voto
+
+    #[test]
+    fn la_agregacion_por_omision_es_first_y_no_vote_ni_quality() {
+        // El ticket 8 de la `v3.4.0` pedía cambiar la omisión «de `vote` a `quality`». La premisa
+        // era falsa: nunca fue `vote`. Este test fija la decisión —`first`— y las dos razones por
+        // las que no se cambia, para que quien vuelva a proponerlo tenga que discutirlas:
+        //
+        // 1. `quality` cuesta la latencia del **más lento** de los `k`; `first`, la del más rápido.
+        //    Cambiar la omisión cambiaría el contrato de latencia del producto sin que el operador
+        //    lo pida.
+        // 2. El juez es un heurístico con pesos no calibrados. Una omisión que elige por un número
+        //    no validado se lee como una garantía de calidad que nadie ha medido.
+        assert_eq!(
+            SkillAggregation::default(),
+            SkillAggregation::First,
+            "la omisión es `first`, que es lo más barato en latencia"
+        );
+        assert_eq!(SkillAggregation::default().as_str(), "first");
+        // `first` no espera a todos: en cuanto uno acierta, los demás se cancelan. Es lo que hace
+        // que cueste la latencia del más rápido y no la del más lento.
+        assert!(
+            !SkillAggregation::default().collects_all(),
+            "`first` no recoge todas: el primero que acierta gana"
+        );
+        // Y las tres alternativas sí esperan, porque no se puede medir ni contar lo que no se ha
+        // recogido. Si alguna dejara de hacerlo, el agregador elegiría con una sola respuesta.
+        for modo in [
+            SkillAggregation::Longest,
+            SkillAggregation::Quality,
+            SkillAggregation::Vote,
+        ] {
+            assert!(
+                modo.collects_all(),
+                "{modo} tiene que esperar a todos para poder decidir"
+            );
+            assert_ne!(
+                modo,
+                SkillAggregation::default(),
+                "{modo} no puede ser la omisión"
+            );
+        }
+    }
+
     #[test]
     fn el_aggregate_vote_se_parsea_y_se_declara() {
         let modo = SkillAggregation::parse(" Vote ").expect("vote es una agregación válida");

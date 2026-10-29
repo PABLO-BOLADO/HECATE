@@ -67,8 +67,31 @@ plantilla, forman una mayoría de dos contra el especialista que sí sabía. El 
 plantilla y tira la respuesta correcta. **La mayoría de un enjambre no es la mayoría de una
 población informada: es la mayoría de los que comparten la misma laguna.**
 
-Este es el resultado que justifica que `quality` sea la agregación por omisión cuando hay juez, y
-que `vote` necesite una razón para encenderse.
+Este es el resultado que justifica que `vote` **no** sea la agregación por omisión, y que necesite una
+razón para encenderse.
+
+**Pero la omisión no es `quality`, es `first`, y la `v3.4.0` lo revisó y lo dejó así.** El ticket 8
+de esa versión pedía cambiar la omisión «de `vote` a `quality`»; la premisa era falsa —nunca fue
+`vote`— y la salida no fue cambiar nada, sino dejar escrito por qué:
+
+| Agregación | Latencia | Qué pide además | ¿Omisión? |
+| --- | --- | --- | --- |
+| `first` | la del **más rápido** de los `k` | nada | **sí** |
+| `longest` | la del **más lento** | nada | no |
+| `quality` | la del **más lento** | nada (puntúa por dentro; `--evaluate-quality` sólo publica la nota en el JSON) | no |
+| `vote` | la del **más lento** | nada | no |
+
+Dos razones, y la primera es la que decide:
+
+1. **`quality` cuesta la latencia del más lento.** Ponerla por omisión cambiaría el contrato de
+   latencia del producto sin que el operador lo pida. En una carrera con un especialista lento, se
+   espera al lento **siempre**.
+2. **El juez es un heurístico con pesos no calibrados.** Una omisión que elige por un número no
+   validado se lee como una garantía de calidad que nadie ha medido.
+
+Quien quiera elegir por puntuación lo pide: `--skill-aggregate quality`, y si además quiere ver la
+nota en la respuesta, `--evaluate-quality`. Entonces sabe lo que paga. Lo que no se hace es
+decidirlo por él.
 
 ## Cómo se reproduce
 
