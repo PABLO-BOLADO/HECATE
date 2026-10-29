@@ -9,6 +9,96 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-10-29
+
+Mayor por dos motivos, y ninguno es cosmético: **la NCM devuelve un tipo distinto de respuesta**
+(texto además de activaciones) y el proyecto **declara por escrito qué es y qué no es**, que es un
+cambio de contrato con quien lo lee.
+
+Esta versión no añade un pilar. Ejecuta la consolidación que salió de la auditoría del 2026-10-29
+([`docs/audit/goal-audit.md`](docs/audit/goal-audit.md)): decidir qué es la NCM, probar el pipeline
+por capas y construir la métrica de calidad. Dos de los tres tickets de la `v3.0.0` llegaron con
+una **premisa falsa** y se corrigieron midiendo antes de escribir código.
+
+### Añadido
+
+- **La NCM llega a texto.** `NcmCodeHead.forward_and_decode` y
+  `NcmConditionedCodeHead.forward_and_decode` cierran la composición activaciones → códigos →
+  tramas → texto: era el último tramo que faltaba en el plano de datos, que hasta ahora sólo sabía
+  responder matrices de `float32`. Nuevo protocolo `_TextDecoder` (extiende `_CodeDecoder`) para no
+  romper a los llamadores que sólo reconstruyen tramas.
+  **Con la configuración por omisión el texto no es legible**, y eso no es un fallo del método:
+  ver «Medido» más abajo.
+- **El pipeline por capas, probado con tres binarios reales.** `tests/pipeline.rs` arranca tres
+  procesos `hecate-node serve` con `--layers 0-3 / 4-7 / 8-11` y su `--route`, manda una petición a
+  la cabeza y exige tres cosas: que la traza sea la de los tres nodos en orden, que la última capa
+  sea la 11 y que **el payload sea idéntico byte a byte al de un nodo único con las doce capas**.
+  Sin la tercera, una cadena que devuelve bytes del tamaño correcto pasaría igual que una que
+  calcula lo que debe.
+- **Veinte tareas con respuesta de referencia** (`benchmark_quality.rs`, compilado sólo bajo
+  `cfg(test)`): cinco de matemáticas, cinco de código, cinco de conocimiento y cinco de
+  creatividad, con un scorer F1 sobre multiconjuntos de tokens y sin dependencias externas. Permite
+  zanjar la única pregunta que un conjunto de tareas puede zanjar: si elegir por puntuación acierta
+  más que elegir al azar.
+- **`docs/architecture/pipeline.md`**: cómo funciona el encadenamiento por capas, qué banderas lo
+  configuran hoy y qué falta para que un cliente con un prompt pueda usarlo.
+
+### Medido
+
+- **El pipeline por capas no cambia el resultado.** Tres nodos y un monolito con las mismas doce
+  capas producen payloads **idénticos byte a byte**. La latencia sí cambia: **8,85 ms** el pipeline
+  de tres saltos frente a **3,68 ms** el nodo único (p50 en loopback, plano de datos simulado). El
+  pipeline es 2,4× más lento porque paga una ida y vuelta por salto para ahorrarse un cómputo que
+  aquí no cuesta nada. Se publica así y no se finge la comparación que daría la ventaja al
+  pipeline, que exigiría un modelo que no quepa en un nodo.
+- **El techo de la NCM lo pone el cuantizador, no la cabeza.** Con los códigos **exactos** —una
+  cabeza perfecta— el tokenizador recupera el **0,83 %** de los bytes con `codebook_size=32` y tres
+  etapas. El techo es de capacidad y se mueve: `K=128` da 3,96 %, `K=512` con cuatro etapas 13,3 %
+  y `K=2048` con cuatro etapas 25,8 %, con el error medio bajando de 52,8 a 1,23 unidades de byte.
+  Para acertar un byte hace falta un error menor que 0,5. **Conectar la cabeza no habría producido
+  texto legible**, y ninguna mejora de la cabeza lo arreglaría.
+- **El cuantizador conserva estructura, pero poca.** Su error es **1,87× menor** que el de códigos
+  aleatorios (55,4 frente a 103,6). No es ruido; es una aproximación gruesa.
+- **Ordenar por referencia bate al azar.** Sobre las veinte tareas con tres candidatas distintas,
+  el juez acierta **20/20** con nota media 1,00 frente a **6,67/20** y 0,33 del azar. Con tres
+  candidatas **idénticas** acierta 20/20 igual que el azar: 20,00. Las cuatro cifras están fijadas
+  como aserciones, así que el informe no puede caducar en silencio.
+
+### Corregido
+
+- **Dos premisas falsas de los tickets de esta versión, detectadas antes de implementar.** El
+  ticket del pipeline pedía «conectar `plan_swarm` + `forward_levels`» porque «el ingress no los
+  encadena»: el encadenamiento existe desde la `v0.4.0` en `worker.rs:727`, las tablas las
+  construye `rewire()` (`lib.rs:478`), la entrada es `Cluster::forward` (`lib.rs:744`) y
+  `serve --route` lo configura desde la CLI (`main.rs:459`). Lo que faltaba era la prueba a nivel
+  de binario. El ticket de la NCM daba por hecho que conectar la cabeza produciría texto, y no
+  puede: el límite está en el cuantizador.
+- **Un fallo en el instrumento del banco de calidad.** La línea base del azar contaba `1/n` como
+  probabilidad de acertar, así que con candidatas idénticas el juez «ganaba» 20 a 6,67 — una
+  victoria inventada justo en el caso que interesa medir. Elegir al azar entre tres copias de la
+  misma respuesta acierta **siempre**: la probabilidad es `empates / n`.
+- **El `CHANGELOG.md` tenía dos encabezados `## [2.3.0]`.** El primero contenía tres entradas
+  duplicadas de la `2.4.0`, y lo introdujo el commit de release de esa versión al anclar el
+  reemplazo en el encabezado equivocado. Eliminado; ninguna puerta lo detectaba porque
+  `check_changelog_history` comprueba que cada etiqueta tenga sección, no que sea única.
+
+### Sin hacer, y por qué
+
+- **`ForwardGenerate` como RPC nuevo, cableado en el ingress.** Sería construir una superficie de
+  servicio para un componente que a la capacidad por omisión devuelve ruido. El requisito previo es
+  capacidad —`codebook_size` de miles, cuatro o más etapas, libros entrenados— y eso es un proyecto
+  de entrenamiento, no de cableado. El orden está escrito en `docs/ncm.md` §5.bis.
+- **«Enjambre de tres nodos contra nodo único» medido sobre texto.** No se hace, y no es un olvido:
+  con el mismo backend en todos los nodos la selección es un empate por construcción, y el
+  `--mock-backend` de los tests devuelve la misma cadena en todos. La fila del empate está medida y
+  publicada. Montar tres nodos y presentarlo como una comparación sería medir el andamio.
+- **El test que pedía el ticket de calidad**: «si la salida es coherente (o al menos no es ruido),
+  el test pasa». No es un criterio: una prueba que no puede fallar no mide nada, y «coherente» no
+  tiene definición operativa. Se sustituyó por una fracción de bytes recuperados exactos, que es
+  falsable, y por una comparación contra el azar.
+- **`--pipeline` como bandera de `serve`.** La cadena ya se configura con `--layers` + `--route`. Un
+  flag que sólo cambia el nombre de lo que existe es el tipo de exceso que la auditoría señaló.
+
 ## [2.4.0] - 2026-10-29
 
 ### Añadido
@@ -91,29 +181,6 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 - **Un empate en `quality` no se fusiona.** Se resuelve por índice y se declara con
   `skill_moe_tie: true`. Pegar dos respuestas de modelos distintos produce algo que ninguno de los
   dos habría dicho; una elección declarada es honesta, una fusión inventada no.
-
-## [2.3.0] - 2026-10-28
-
-- **Dos pruebas de independencia de flujos medían la carga de la máquina, no el código.** Exigían
-  menos de 700 ms absolutos, y abortaron un `pre-push` con **12,99 s** en una máquina que estaba
-  compilando el workspace entero en paralelo. Ahora la referencia —los mismos flujos uno detrás de
-  otro— se mide **en la misma pasada** y el veredicto es una fracción de ella (`< 75 %`): si se
-  serializan cuestan lo mismo que la suma, si son independientes cuestan lo de uno, y esa relación
-  sobrevive a la carga. Es la regla que este repositorio ya tenía escrita para los umbrales de
-  latencia, aplicada a los de concurrencia.
-- **`tag-guard.sh` acepta una etiqueta recolocada sobre un commit de `main`.** Antes exigía
-  igualdad exacta con `origin/main`, así que corregir una etiqueta histórica mal puesta obligaba a
-  saltarse el hook con `--no-verify` — peor que tener una comprobación correcta. La tercera
-  condición es que el commit sea **ancestro** de `origin/main`: ese árbol ya se publicó y ya pasó
-  estas puertas. La condición no reabre el fallo de la `v2.0.0`, donde la etiqueta apuntaba a
-  commits **por delante** de `main`, porque un commit por delante no es ancestro de la punta. Dos
-  pruebas nuevas: una recolocación legítima se acepta, y un commit construido con `commit-tree` que
-  no está en la historia se sigue rechazando.
-- **`v1.4.0` apuntaba a un commit fuera de `main`.** Señalaba `231f229`, una variante del mismo
-  cambio que ya vive en `main` como `b775f8b`; la diferencia entre ambos era reflow de líneas y un
-  `generatedAt` de auditoría. Recolocada sobre `d82d677` (`release: v1.4.0`, `version = "1.4.0"`,
-  contenido en `main`), que es la convención del resto de etiquetas. Ahora las **29 etiquetas están
-  dentro de `main`**.
 
 ## [2.3.0] - 2026-10-28
 

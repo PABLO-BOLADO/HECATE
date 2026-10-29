@@ -23,11 +23,11 @@
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
 | Pasos de verificación | **22**, todos en verde | `scripts/verify.sh` |
-| Documentos | **103** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documentos | **104** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
-| Versión publicada | **2.4.0** | `[workspace.package] version` de `Cargo.toml` |
-| Siguiente versión prevista | **2.5.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
+| Versión publicada | **3.0.0** | `[workspace.package] version` de `Cargo.toml` |
+| Siguiente versión prevista | **3.1.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
 
 La diferencia entre 810 y 804 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
