@@ -1,8 +1,8 @@
 {
   "_about": "Fuente unica de los numeros del proyecto. Generado por scripts/count-tests.sh; no editar a mano. Lo consume el sitio (PABLO-BOLADO/HECATE_FORGE_WEB), que lo refresca con su scripts/sync-metrics-from-core.mjs y lo verifica con su scripts/check_metrics.py.",
   "_generated_by": "scripts/count-tests.sh",
-  "version": "3.1.0",
-  "next_version": "3.2.0",
+  "version": "3.2.0",
+  "next_version": "3.3.0",
   "rust_tests": 895,
   "python_tests": 317,
   "verify_steps": 17,
