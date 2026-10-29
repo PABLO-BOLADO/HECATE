@@ -1,0 +1,213 @@
+//! Diez nodos a la vez: lo que el README afirma y hasta ahora nadie había medido.
+//!
+//! # La premisa del ticket era parcialmente falsa
+//!
+//! El ticket pedía «10 procesos con latencias simuladas distintas (10 ms, 20 ms, …, 100 ms)». Eso
+//! no se puede hacer desde la línea de órdenes: `--ingress-seed` sólo lleva `id=url[,modelo]`, y
+//! `IngressSeed` en `main.rs` no tiene campo de latencia. Un par declarado a mano entra al registro
+//! con el modelo que se le diga y **sin** `latency_ms`, así que el router le asigna
+//! [`UNKNOWN_PEER_LATENCY_MS`] a todos por igual.
+//!
+//! Lo que sí se puede medir —y es lo que mide este fichero— es **diez procesos reales con modelos
+//! distintos**, cien peticiones repartidas entre los nueve pares, y la latencia y la tasa de éxito
+//! de esa cadena. Lo que no se mide es una flota heterogénea en latencia, y se dice en el documento
+//! en vez de inventar los números.
+//!
+//! # Por qué modelos distintos y no nueve copias iguales
+//!
+//! Porque el router es **determinista**: con nueve pares idénticos, el desempate es por latencia
+//! (igual), luego por identificador, luego por nodo, así que las cien peticiones irían todas al
+//! mismo par y ocho procesos estarían de adorno. Eso no mediría escala, mediría un `if`.
+//! Dándoles modelos distintos y pidiendo cada modelo por turno se ejercitan los diez procesos.
+//!
+//! # Qué mide, entonces
+//!
+//! El coste de un ingress que tiene que elegir entre nueve vecinos vivos y hablar con cada uno por
+//! HTTP en loopback: selección, serialización, conexión y respuesta. No mide el cómputo del modelo
+//! (el motor es `--mock-backend`) ni una red real.
+
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::net::SocketAddr;
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+/// Pares que se levantan además de la cabeza.
+const PARES: usize = 9;
+/// Peticiones de la muestra.
+const PETICIONES: usize = 100;
+
+struct Nodo {
+    child: Child,
+    ingress: SocketAddr,
+}
+
+impl Drop for Nodo {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+async fn arrancar(node_id: &str, modelo: &str, extra: &[String]) -> Nodo {
+    let puerto = mesh_worker_net::testing::free_port();
+    let listen: SocketAddr = format!("127.0.0.1:{puerto}").parse().expect("direccion");
+    let puerto_ingress = mesh_worker_net::testing::free_port();
+    let ingress: SocketAddr = format!("127.0.0.1:{puerto_ingress}")
+        .parse()
+        .expect("direccion del ingress");
+    let mut comando = Command::new(env!("CARGO_BIN_EXE_hecate-node"));
+    comando
+        .arg("serve")
+        .arg("--node-id")
+        .arg(node_id)
+        .arg("--model")
+        .arg(modelo)
+        .arg("--listen")
+        .arg(listen.to_string())
+        .arg("--ingress")
+        .arg(ingress.to_string())
+        .arg("--layers")
+        .arg("0-11")
+        .arg("--mock-backend")
+        .arg("--no-guard")
+        .arg("--no-discovery")
+        .args(extra)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    let child = comando.spawn().expect("arranca hecate-node serve");
+    esperar_escucha(ingress).await;
+    Nodo { child, ingress }
+}
+
+async fn esperar_escucha(direccion: SocketAddr) {
+    for _ in 0..600 {
+        if tokio::net::TcpStream::connect(direccion).await.is_ok() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("el puerto {direccion} no aceptó conexiones");
+}
+
+/// Una petición de completions. Devuelve `(estado, cuerpo)`.
+async fn pedir(direccion: SocketAddr, modelo: &str, prompt: &str) -> (u16, String) {
+    let mut flujo = tokio::net::TcpStream::connect(direccion)
+        .await
+        .expect("conecta al ingress");
+    let cuerpo = format!("{{\"prompt\":\"{prompt}\",\"model_id\":\"{modelo}\"}}");
+    let peticion = format!(
+        "POST /v1/completions HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\
+         Content-Type: application/json\r\nConnection: close\r\n\r\n{cuerpo}",
+        cuerpo.len()
+    );
+    flujo.write_all(peticion.as_bytes()).await.expect("escribe");
+    let mut buffer = Vec::new();
+    let mut trozo = [0u8; 8192];
+    loop {
+        let leido = tokio::time::timeout(Duration::from_secs(20), flujo.read(&mut trozo))
+            .await
+            .expect("responde en 20 s")
+            .expect("lee");
+        if leido == 0 {
+            break;
+        }
+        buffer.extend_from_slice(&trozo[..leido]);
+    }
+    let texto = String::from_utf8_lossy(&buffer).into_owned();
+    let (cabeceras, cuerpo) = texto.split_once("\r\n\r\n").unwrap_or((&texto, ""));
+    let estado = cabeceras
+        .split_whitespace()
+        .nth(1)
+        .and_then(|codigo| codigo.parse().ok())
+        .unwrap_or(0);
+    (estado, cuerpo.to_owned())
+}
+
+fn percentil(ordenadas: &[f64], p: f64) -> f64 {
+    if ordenadas.is_empty() {
+        return 0.0;
+    }
+    // Vecino más cercano, no interpolación: con 100 muestras la diferencia es despreciable y el
+    // número que se publica es una medida real, no un promedio de dos medidas.
+    let indice = ((ordenadas.len() as f64 - 1.0) * p).round() as usize;
+    ordenadas[indice.min(ordenadas.len() - 1)]
+}
+
+/// Diez procesos, cien peticiones repartidas entre nueve pares.
+///
+/// Imprime p50, p95 y la tasa de éxito. El test sólo exige que las cien respondan: una comparación
+/// de latencias entre un nodo y diez en loopback mide el andamio, no el diseño, y ya se dijo lo
+/// mismo en `tests/pipeline.rs`.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn diez_nodos_atienden_cien_peticiones_repartidas() {
+    // Los nueve pares, cada uno con su modelo, para que el router tenga que distinguirlos.
+    let mut pares = Vec::new();
+    for i in 0..PARES {
+        pares.push(arrancar(&format!("par-{i:02}"), &format!("ncm-p{i}"), &[]).await);
+    }
+
+    // La cabeza los conoce por semilla: `--ingress-seed id=url,modelo`. Sin el modelo, el par no
+    // es destino (el router necesita saber qué sirve).
+    let mut semillas = Vec::new();
+    for (i, par) in pares.iter().enumerate() {
+        semillas.push(format!("par-{i:02}=http://{},ncm-p{i}", par.ingress));
+    }
+    let mut extra = Vec::new();
+    for semilla in &semillas {
+        extra.push("--ingress-seed".to_owned());
+        extra.push(semilla.clone());
+    }
+    let cabeza = arrancar("cabeza", "ncm-chat", &extra).await;
+
+    // Calentamiento: la primera petición a cada par paga la conexión y no representa nada.
+    for i in 0..PARES {
+        let _ = pedir(cabeza.ingress, &format!("ncm-p{i}"), "calentamiento").await;
+    }
+
+    let mut latencias = Vec::with_capacity(PETICIONES);
+    let mut exitos = 0usize;
+    let mut destinos = std::collections::BTreeSet::new();
+    for n in 0..PETICIONES {
+        let modelo = format!("ncm-p{}", n % PARES);
+        let arranque = Instant::now();
+        let (estado, cuerpo) = pedir(cabeza.ingress, &modelo, "cuanto es 2 + 2").await;
+        latencias.push(arranque.elapsed().as_secs_f64() * 1000.0);
+        if estado == 200 {
+            exitos += 1;
+            if let Ok(valor) = serde_json::from_str::<serde_json::Value>(&cuerpo)
+                && let Some(nota) = valor.get("routing_note").and_then(|v| v.as_str())
+            {
+                destinos.insert(nota.to_owned());
+            }
+        }
+    }
+    let mut ordenadas = latencias.clone();
+    ordenadas.sort_by(f64::total_cmp);
+    let p50 = percentil(&ordenadas, 0.50);
+    let p95 = percentil(&ordenadas, 0.95);
+    println!(
+        "escala · {} nodos · {} peticiones · exitos {}/{} · p50 {p50:.2} ms · p95 {p95:.2} ms",
+        PARES + 1,
+        PETICIONES,
+        exitos,
+        PETICIONES
+    );
+    assert_eq!(
+        exitos, PETICIONES,
+        "las {PETICIONES} peticiones tienen que responder 200"
+    );
+    assert!(
+        p50 > 0.0 && p95 >= p50,
+        "las latencias tienen que ser medibles y p95 no puede ser menor que p50: p50 {p50} p95 {p95}"
+    );
+    // La cabeza tiene que haber estado eligiendo entre vecinos distintos: si un solo destino
+    // contestara todo, el test mediria un `if` y no un enrutado entre diez procesos.
+    assert!(
+        destinos.len() >= PARES,
+        "las peticiones no se repartieron entre los {PARES} pares: solo {} destinos distintos",
+        destinos.len()
+    );
+}
