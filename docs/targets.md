@@ -17,20 +17,21 @@ Measured on one machine, release binary. Method and provenance live in
 
 | Property | Value |
 | --- | --- |
-| Rust tests | **883** defined, **877** run by default, 6 `#[ignore]` |
-| Python tests | **304**, coverage gate 94 % |
-| Verification gates | **22**, all green, local only |
+| Rust tests | **895** defined, **889** run by default, 6 `#[ignore]` |
+| Python tests | **317** |
+| Verification gates | **17**, all green, local only |
 | Control plane | **9** crates, Rust + Tokio |
 | Data plane | Python + PyTorch, Protobuf contract |
-| Release | `v3.1.0`, MIT |
+| Release | `v3.2.0`, MIT |
 
 What the swarm does today, in one paragraph: several nodes each hold a complete model; the
 ingress discovers them, picks one by skill, routes the request, skips a peer that has stopped
 answering (§2.1), races up to `k` specialists when asked, and can pick between their answers by
 length, by score or by vote. Telomerase can extract a LoRA adapter from each node, average the
-weights with FedAvg and apply the result back. The NCM path can split one model into fragments
-across machines and pass activations between them — and `tests/pipeline.rs` now proves it with
-three real `hecate-node serve` processes, including that splitting the model does not change
+weights with FedAvg and apply the result back — and since `v3.2.0` it can train that adapter from
+what the node itself served, read back out of its own tap. The NCM path can split one model into
+fragments across machines and pass activations between them — and `tests/pipeline.rs` now proves it
+with three real `hecate-node serve` processes, including that splitting the model does not change
 what it computes.
 
 ---
@@ -61,48 +62,61 @@ the model id were reverted, with their tests, in [ADR 0016](adr/0016-skill-class
 **Target:** a classifier with more signal than keywords, or a measured statement that the
 word table is enough for the traffic the project actually sees.
 
-### 2.3 There is no quality metric
+### 2.3 There is no quality metric — **closed in `v3.2.0`**
 
-This is the gap that blocks every other quality claim. The project can measure latency,
-throughput, bytes and error rates. It cannot measure whether one answer is better than
-another, and the aggregators therefore **choose** — by length, by a heuristic score, or by
-counting votes — instead of **improving** ([ADR 0019](adr/0019-peer-verification-and-aggregation.md)).
+This was the gap that blocked every other quality claim. The project could measure latency,
+throughput, bytes and error rates, and could not measure whether one answer was better than
+another; the aggregators therefore **chose** — by length, by a heuristic score, or by counting
+votes — instead of **improving** ([ADR 0019](adr/0019-peer-verification-and-aggregation.md)).
 
-**Closed in part.** A task set with reference answers now exists: `benchmark_quality.rs` holds
-100 tasks in five categories with the judge-versus-chance comparison published in
-[`benchmarks/quality.md`](benchmarks/quality.md). It is enough to show that a scoring function
-ranks above a random pick on those 100 tasks, and it found two real defects in the instrument
-that was already being used — a tautological "the judge won" metric and a creative score that
-was pure length.
+**Closed for the instrument, and used.** `benchmark_quality.rs` holds 100 tasks in five
+categories with reference answers, a Jaccard judge with a per-category breakdown, and a
+judge-versus-chance comparison published in [`benchmarks/quality.md`](benchmarks/quality.md).
+In `v3.2.0` it stopped being a spare part: [`benchmarks/k-comparison.md`](benchmarks/k-comparison.md)
+uses it to measure three aggregation strategies over the same 100 tasks, and that measurement is
+what produced `0.2522 → 0.6515` for `quality` against a single node — and the finding that `vote`
+can be **worse** than not aggregating at all (§2.11). The instrument also found two real defects
+in the judge that was already in the request path: a tautological "the judge won" metric and a
+creative score that was pure length.
 
-**Still open:** the task set is the project's own, so the judge agrees with itself. There is
-no correlation with human judgement and no `BLEU`/`BERTScore` against golden answers. Until
-there is, "the swarm is smarter together" is still an assertion.
+**What "closed" does not mean.** The task set is the project's own, so the judge still agrees
+with itself; there is no correlation with human judgement and no `BLEU`/`BERTScore` against
+golden answers. And the request path still scores with `MockEvaluator`, not with the task set —
+see §2.10 for the consequence that has.
 
-**Target:** a correlation measured against an external reference, and a number that can be
-compared between two configurations.
+**Reopening condition:** an external reference to correlate against, or a second judge whose
+disagreement with the first can be measured.
 
-### 2.4 `speculative.rs` is a simulation with no caller in the router
+### 2.4 `speculative.rs` is a simulation with no caller in the router — **closed in part in `v3.2.0`**
 
 `mesh-orchestrator/src/speculative.rs` implements the acceptance test over **synthetic
 probability vectors**, driven from one CLI path that labels the gain as "predicted". No
 reference from `mesh-router`.
 
+**No movement in `v3.2.0` beyond bookkeeping:** the skeleton is still the skeleton, and the
+router still does not call it. The row is re-labelled so a reader stops expecting a fix here.
+
 **Target:** a real draft/verify exchange between two nodes over the existing transport, with
 a measured accept rate and a measured wall-clock gain against the same target model alone.
 
-### 2.5 Telomerase has no trigger and no consumer
+### 2.5 Telomerase has no trigger and no consumer — **closed in `v3.2.0`, with one piece named**
 
-`merge_payloads` is implemented and reachable two ways: the gRPC `TelomeraseService.Merge`
-in `python/hecate/telomerase/service.py`, and `hecate-node <cmd> --merge`, which runs **one**
-round against a topology and prints the result. Both are manual.
+The two halves the ticket named are both in place. **Trigger:** `--enable-telomerase` plus
+`--telomerase-interval-secs` runs rounds on a schedule without a human typing a flag (since
+`v2.4.0`), and `merge_payloads` is reachable two ways — the gRPC `TelomeraseService.Merge` and
+`hecate-node swarm-live --merge`. **Consumer of what the node learns:** from `v3.2.0`
+`python/hecate/telomerase/tap_adapter.py` turns the node's own tap into a trained LoRA adapter
+whose `payload` feeds `merge_payloads` directly, with no conversion step in between
+([`benchmarks/tap-to-lora.md`](benchmarks/tap-to-lora.md)).
 
-What does not exist: a rule that decides *when* a round is due, a scheduler that runs it, and
-any consumer of the merged adapter in the request path.
+**Still open, and named so it is not lost:** the *merged* adapter is not applied from the node
+loop. `apply_to_swarm` exists and works, and nothing calls it on a schedule — so the swarm can
+produce a better adapter and a node still serves the old one until someone asks it to switch.
+That is the same sentence as §2.9 used to make, moved one step to the right. It is also what
+[ADR 0023](adr/0023-four-modes-disposition.md) refuses to hide behind the word "autonomous".
 
-**Target:** a policy (by elapsed time, by samples accumulated, or by drift), a round that
-runs without a human typing a flag, and a measurement that a node serving the merged adapter
-answers better than the same node before applying it.
+**Target:** a node that applies a merged adapter without being told, and a measurement that it
+answers better after than before.
 
 ### 2.6 Different models cannot be combined, only chosen
 
@@ -115,20 +129,28 @@ picks the best (selection with a quality signal, not fusion), or a genuine mixtu
 requires models sharing tokenizer and hidden dimension, and is therefore a training
 constraint, not a routing feature.
 
-### 2.7 TLS stops at the gossip route — **closed in `v3.1.0`**
+### 2.7 TLS stops at the gossip route — **closed in `v3.2.0`**
 
 The token covered `POST /v1/gossip`. The rest of the ingress routes were unauthenticated and
 unencrypted, and the client prompt travelled in clear text on the LAN.
 
-`--tls-cert` and `--tls-key` now turn TLS 1.2/1.3 on for the whole ingress, and `/health`
+`--tls-cert` and `--tls-key` turn TLS 1.2/1.3 on for the whole ingress, and `/health`
 reports `tls_enabled`. `rustls` was already in the tree via `quinn`, so the work was a wrapper,
 not a new TLS stack: the HTTP server is generic over the stream, which means the TLS and
 plaintext paths share **the same** request code. A client that speaks plain HTTP to a TLS port
 gets a `400` in clear text explaining which flag to remove, instead of a closed socket. Decision
 and reopening conditions in [ADR 0021](adr/0021-tls-ingress.md).
 
-**Still open:** there is no client authentication, so TLS gives confidentiality but not identity;
-and certificates are read at startup and never reloaded.
+**Identity, added in `v3.2.0`:** `--tls-client-ca` turns on mutual TLS — the server asks for a
+client certificate and rejects anything that does not chain to that CA. Two measured details are
+in `SECURITY.md` because they cost a debugging session each: TLS 1.3 lets the client's
+`connect()` succeed **before** the server's rejection, so a health check that only tests the
+handshake proves nothing; and a leaf certificate passed as `--tls-client-ca` is accepted at load,
+because `webpki` does not check `basicConstraints` on a trust anchor.
+
+**Still open:** certificates are read at startup and never reloaded, and mutual TLS gives
+**membership, not identity** — every certificate from the same CA is equally valid, and nothing
+looks at the subject. Per-client authorisation does not exist.
 
 ### 2.8 A pipeline hop is a single point of failure
 
@@ -144,22 +166,112 @@ the control plane (`mesh-router/src/route.rs:188`, called from
 rescue the one that hit the dead node. Measured in
 [`benchmarks/pipeline-failover.md`](benchmarks/pipeline-failover.md).
 
-**Target:** decide, in an ADR, between per-hop failover (a forwarding table with alternatives
-and a policy for choosing between them) or a written statement that the chain is the unit of
-redundancy and a hop is not. Both are defensible; leaving the current behaviour undocumented is
-not, because it looks like tolerance and is not.
+**Decided in `v3.2.0`, still not implemented — and that is the honest state.**
+[ADR 0022](adr/0022-pipeline-failover.md) picks option **B2**: the control plane pushes a
+**list** of addresses per layer, ordered by declared latency, and the worker tries them without
+ever learning what a plan or a redundancy map is. It rejects B1 (the worker reads the plan)
+because that breaks the dependency direction the project has held since `v0.4.0`, and rejects
+option A (retry the same hop N times) **by measurement**: the observed failure is
+`os error 10061`, so retrying the same port costs another ~2 s and returns the same error.
+The anti-loop rule is written down as a precondition, not an afterthought: never try an address
+that is already in the trace, or two nodes that list each other bounce the request until the
+hops run out.
 
-### 2.9 The knowledge tap exists; the learning does not — **closed in part in `v3.1.0`**
+Until B2 is coded, a hop **is** a single point of failure and every deployment that needs to
+tolerate a dead middle node has to put redundancy in the **chain**, not in the hop.
+
+**Target:** implement B2, and add the test scenario that does not exist today — three nodes with
+a live alternative per layer.
+
+### 2.9 The knowledge tap exists; the learning does not — **closed in `v3.2.0`**
 
 `--tap <path>` records every consultation of a peer —prompt, answer, judge score, who answered
 and when— in a JSONL file that survives the process, and `GET /v1/tap/export` publishes it.
-`PeerReliability` measures each peer's average quality and the router now orders by it **before**
+`PeerReliability` measures each peer's average quality and the router orders by it **before**
 latency, so what is observed while asking changes who gets asked next. Documented in
 [`architecture/v3-ingress-federation.md`](architecture/v3-ingress-federation.md) §10.
 
-**Still open, and it is the half that matters:** the tap does **not** move weights. Turning the
-file into an adapter that Telomerase averages and a node applies is `W2` of §3, and it is not
-built.
+**The half that was missing is built.** `python/hecate/telomerase/tap_adapter.py` reads the file,
+filters it by score, and trains a LoRA adapter whose `payload` goes straight into
+`merge_payloads`. The bridge is short and was hiding in plain sight: `NcmTokenizer.text_to_frames`
+turns text into frames with one byte per component, so when `frame_dim == d_model` the frames
+**are** activations and the training pairs are `frames[:-1]` → `frames[1:]`. Measured at 24 pairs,
+264 frames and a 90,85 % drop in validation error in
+[`benchmarks/tap-to-lora.md`](benchmarks/tap-to-lora.md).
+
+**What closing it does not mean, said in the module and in the benchmark:** frames are a **byte
+frontend**, not a semantic embedding, so what the adapter learns is to predict the next frame —
+not what the user liked; and the substrate is the synthetic `NcmLayerFragment`, so the deltas are
+valid for that fragment and no other. The pipe is closed end to end inside the synthetic
+substrate, which is exactly as much as can be claimed. See also §2.10: the score that filters
+the tap is the one that cannot be compared across prompts, and `PeerReliability` compares it
+anyway.
+
+### 2.10 The routed quality compares scores across prompts
+
+New in `v3.2.0`, found while documenting what the tap does rather than what it promises.
+
+`quality.rs` says in the trait contract that scores are only comparable **within the same
+prompt**: "two answers to different questions scoring 0.8 are not equally good". `medir_calidad`
+(`ingress.rs:2469`) then calls `registrar_calidad(peer, score)` without passing the prompt, and
+`PeerReliability` keeps a per-peer EWMA that the router uses to order peers **before** latency.
+
+So the swarm picks who to ask by comparing exactly the number its own quality module says cannot
+be compared. A peer that answered twenty easy questions at 0.8 outranks one that answered twenty
+hard ones at 0.7, and the second score may be the better of the two.
+
+**Target:** either normalise per prompt — store the score relative to that prompt's mean, which
+is the cheap half — or use a judge that produces comparable scores across tasks, which is what an
+external reference would give (§2.3). The cheap half is not done here on purpose: changing the
+EWMA changes who gets asked, and that moves every routing benchmark in the repository. It needs
+its own ticket and its own numbers.
+
+### 2.11 Majority vote can be worse than one node
+
+Measured in `v3.2.0` and it is the least intuitive result in the repository. With three
+specialists over the 100-task bank ([`benchmarks/k-comparison.md`](benchmarks/k-comparison.md)):
+
+| Aggregation | Specialists disagree | Specialists share filler |
+| --- | --- | --- |
+| `k = 1` | 0,2522 | 0,2522 |
+| `k = 3` `quality` | **0,6515** | **0,6467** |
+| `k = 3` `vote` | 0,2522 | **0,0476** |
+
+Two facts, both arithmetic and neither obvious:
+
+1. When specialists **disagree**, `vote` ties on every task and the declared tie-break picks the
+   first. Voting is keeping the first answer and paying `k` times the compute.
+2. When two unhelpful specialists **share a template**, they form a majority of two against the
+   one that knew, and `vote` throws the good answer away — 81 % worse than not aggregating.
+
+**Target:** a decision on `vote`'s default. It is not wrong as a mechanism — two agents that agree
+independently is real evidence — but among agents that share a fallback string it measures the
+fallback, not the agreement.
+
+### 2.12 The quality bank cannot be reused outside the binary
+
+`benchmark_quality.rs` is declared `#[cfg(test)] mod benchmark_quality;` inside `hecate-node`,
+which declares `[[bin]]` and no `[lib]`. An integration test in `tests/` is a separate crate and
+cannot see it; including it with `#[path]` would compile its twenty unit tests a second time, and
+`rust_tests` is counted from `cargo test --list`, so the project's number would inflate with
+duplicates. That is why the `k` measurement lives inside the bank's own module.
+
+**Target:** move `quality.rs` and `benchmark_quality.rs` into a library crate and leave a
+three-line `pub use` behind so no existing path changes. Not done in `v3.2.0` because a 60 KB
+move should not travel inside a measurement.
+
+### 2.13 Nothing has been measured on two machines
+
+Every number in this repository comes from one kernel. `scale-10.md` says it plainly: ten
+processes, one hundred requests, loopback, mock backend. The gossip discovery, the ingress
+forwarding, the per-peer circuit breaker, TLS and mutual TLS are all proven **in one kernel**.
+
+`v3.2.0` adds [`operations/two-machines-test.md`](operations/two-machines-test.md): the exact
+commands, the traps (a `--listen` left on `127.0.0.1` makes discovery work and every forward fail
+with `connection refused`), what to measure, and an empty results table. **It has not been
+executed**, and the document says so on its first line.
+
+**Target:** run it, and replace the empty table with numbers.
 
 ---
 
