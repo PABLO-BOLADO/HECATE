@@ -1534,6 +1534,53 @@ mod stream_tests {
         );
     }
 
+    /// Un intercambio completo (conectar, enviar, recibir) contra el eco.
+    async fn un_intercambio(direccion: SocketAddr) -> Vec<u8> {
+        let mut flujo = TcpStreamConnector
+            .connect(direccion)
+            .await
+            .expect("conecta");
+        flujo
+            .send_frame(
+                &Frame::new(HopHeader::query(Op::Health), Vec::new())
+                    .encode()
+                    .expect("codifica"),
+            )
+            .await
+            .expect("envía");
+        flujo.recv_frame().await.expect("recibe")
+    }
+
+    /// Ejecuta `cuantos` intercambios y devuelve lo que tardan.
+    ///
+    /// `en_paralelo` decide si se solapan. Los dos modos existen porque la prueba de
+    /// independencia **necesita su referencia en la misma pasada**: un umbral en milisegundos
+    /// absolutos mide la carga de la máquina, no el código. Este test abortó un `pre-push` con
+    /// 12,99 s cuando el umbral era 700 ms, en una máquina que estaba compilando el workspace
+    /// entero en paralelo; el diseño era correcto y el número hablaba de la carga.
+    ///
+    /// La relación entre los dos modos sí sobrevive a la carga: si los flujos se serializan,
+    /// `en_paralelo` cuesta lo mismo que la suma; si son independientes, cuesta lo de uno.
+    async fn intercambios(direccion: SocketAddr, cuantos: usize, en_paralelo: bool) -> Duration {
+        let inicio = std::time::Instant::now();
+        if en_paralelo {
+            let mut tareas = Vec::new();
+            for _ in 0..cuantos {
+                tareas.push(tokio::spawn(un_intercambio(direccion)));
+            }
+            for tarea in tareas {
+                let recibida = tarea.await.expect("tarea");
+                assert_eq!(Frame::decode(&recibida).unwrap().header.op, Op::Health);
+            }
+        } else {
+            for _ in 0..cuantos {
+                let recibida = un_intercambio(direccion).await;
+                assert_eq!(Frame::decode(&recibida).unwrap().header.op, Op::Health);
+            }
+        }
+        inicio.elapsed()
+    }
+
     #[tokio::test]
     async fn un_flujo_lento_no_bloquea_a_otro() {
         // LA PROPIEDAD QUE JUSTIFICA EL REDISEÑO.
@@ -1541,79 +1588,36 @@ mod stream_tests {
         // El trait antiguo no puede expresar esto: con `send(&self)`/`recv(&self)` sobre un motor,
         // el segundo flujo esperaría al candado del primero. Aquí cada flujo tiene su dueño y su
         // socket, así que mientras uno espera una respuesta de 400 ms, el otro completa su
-        // intercambio. Si el rediseño no cambiara nada, este test duraría 800 ms en vez de 400.
-        let listener = eco_lento(Duration::from_millis(400)).await;
-        let direccion = listener;
-        let conector = TcpStreamConnector;
+        // intercambio.
+        //
+        // El veredicto es una **fracción de la referencia medida en la misma pasada**, no un
+        // umbral absoluto: uno detrás de otro cuesta el doble que en paralelo, y esa relación se
+        // mantiene aunque la máquina esté saturada.
+        let direccion = eco_lento(Duration::from_millis(400)).await;
+        let de_uno_en_uno = intercambios(direccion, 2, false).await;
+        let en_paralelo = intercambios(direccion, 2, true).await;
 
-        let inicio = std::time::Instant::now();
-        let lento = async {
-            let mut flujo = conector.connect(direccion).await.expect("conecta lento");
-            flujo
-                .send_frame(
-                    &Frame::new(HopHeader::query(Op::Health), Vec::new())
-                        .encode()
-                        .expect("codifica"),
-                )
-                .await
-                .expect("envía");
-            flujo.recv_frame().await.expect("recibe")
-        };
-        let rapido = async {
-            let mut flujo = conector.connect(direccion).await.expect("conecta rápido");
-            flujo
-                .send_frame(
-                    &Frame::new(HopHeader::query(Op::Health), Vec::new())
-                        .encode()
-                        .expect("codifica"),
-                )
-                .await
-                .expect("envía");
-            flujo.recv_frame().await.expect("recibe")
-        };
-        let (a, b) = tokio::join!(lento, rapido);
-        let transcurrido = inicio.elapsed();
-
-        assert_eq!(Frame::decode(&a).unwrap().header.op, Op::Health);
-        assert_eq!(Frame::decode(&b).unwrap().header.op, Op::Health);
         assert!(
-            transcurrido < Duration::from_millis(700),
-            "los dos flujos se serializaron ({transcurrido:?}): no son independientes"
+            en_paralelo < de_uno_en_uno.mul_f64(0.75),
+            "los dos flujos se serializaron: en paralelo {en_paralelo:?} frente a \
+             {de_uno_en_uno:?} uno detrás de otro (se esperaba bastante menos que el 75 %)"
         );
     }
 
     #[tokio::test]
     async fn cinco_flujos_en_paralelo_cuestan_lo_que_uno() {
-        // Cinco en paralelo contra un eco de 200 ms: ~200 ms si son independientes, ~1000 ms si se
-        // serializan. La diferencia es medible y no depende de la red.
-        let listener = eco_lento(Duration::from_millis(200)).await;
-        let direccion = listener;
-        let conector = TcpStreamConnector;
+        // Cinco flujos contra un eco de 200 ms. La referencia son los mismos cinco **uno detrás
+        // de otro**, medida en la misma pasada: allí cada uno paga su retardo (≈1 s) y en paralelo
+        // se solapan (≈200 ms). Compararlo con un umbral fijo en milisegundos medía la carga de la
+        // máquina, no el código.
+        let direccion = eco_lento(Duration::from_millis(200)).await;
+        let de_uno_en_uno = intercambios(direccion, 5, false).await;
+        let en_paralelo = intercambios(direccion, 5, true).await;
 
-        let inicio = std::time::Instant::now();
-        let mut tareas = Vec::new();
-        for _ in 0..5 {
-            tareas.push(tokio::spawn(async move {
-                let mut flujo = conector.connect(direccion).await.expect("conecta");
-                flujo
-                    .send_frame(
-                        &Frame::new(HopHeader::query(Op::Health), Vec::new())
-                            .encode()
-                            .expect("codifica"),
-                    )
-                    .await
-                    .expect("envía");
-                flujo.recv_frame().await.expect("recibe")
-            }));
-        }
-        for tarea in tareas {
-            let recibida = tarea.await.expect("tarea");
-            assert_eq!(Frame::decode(&recibida).unwrap().header.op, Op::Health);
-        }
-        let transcurrido = inicio.elapsed();
         assert!(
-            transcurrido < Duration::from_millis(700),
-            "cinco flujos tardaron {transcurrido:?}: se serializaron en vez de solaparse"
+            en_paralelo < de_uno_en_uno.mul_f64(0.75),
+            "cinco flujos se serializaron: en paralelo {en_paralelo:?} frente a \
+             {de_uno_en_uno:?} uno detrás de otro"
         );
     }
 

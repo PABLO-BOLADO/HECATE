@@ -11,6 +11,13 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Corregido
 
+- **Dos pruebas de independencia de flujos medían la carga de la máquina, no el código.** Exigían
+  menos de 700 ms absolutos, y abortaron un `pre-push` con **12,99 s** en una máquina que estaba
+  compilando el workspace entero en paralelo. Ahora la referencia —los mismos flujos uno detrás de
+  otro— se mide **en la misma pasada** y el veredicto es una fracción de ella (`< 75 %`): si se
+  serializan cuestan lo mismo que la suma, si son independientes cuestan lo de uno, y esa relación
+  sobrevive a la carga. Es la regla que este repositorio ya tenía escrita para los umbrales de
+  latencia, aplicada a los de concurrencia.
 - **`tag-guard.sh` acepta una etiqueta recolocada sobre un commit de `main`.** Antes exigía
   igualdad exacta con `origin/main`, así que corregir una etiqueta histórica mal puesta obligaba a
   saltarse el hook con `--no-verify` — peor que tener una comprobación correcta. La tercera
