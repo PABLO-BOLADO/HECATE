@@ -75,6 +75,21 @@ pub trait ForwardAdmission: Send + Sync + std::fmt::Debug {
     fn admit_forward(&self) -> ForwardDecision;
 }
 
+/// Tabla de reenvío: por capa de destino, **todas** las direcciones que pueden servirla.
+///
+/// # Por qué una lista y no una dirección
+///
+/// Era `BTreeMap<u32, SocketAddr>` y eso convertía cada salto en un punto único de fallo: la
+/// cadena se rompía al morir el nodo del medio y la petición en curso no tenía a dónde ir
+/// (ADR 0022, `benchmarks/pipeline-failover.md`). Con una lista, el worker prueba la primera y
+/// sigue con las siguientes cuando falla.
+///
+/// El orden lo fija **quien rellena la tabla**, no el worker: es la política, y la política vive
+/// en el plano de control. El worker sólo obedece y no sabe qué es un `ShardingPlan`, un mapa de
+/// redundancia ni una latencia declarada. Ésa es la diferencia entre la opción B2 del ADR —la
+/// elegida— y la B1, que metía el plan en el bucle de red.
+pub type RoutingTable = BTreeMap<u32, Vec<SocketAddr>>;
+
 /// Configuración de un nodo.
 #[derive(Debug, Clone)]
 pub struct WorkerConfig {
@@ -84,8 +99,8 @@ pub struct WorkerConfig {
     pub listen: SocketAddr,
     /// Fragmentos que el nodo puede ejecutar.
     pub layers: Vec<LayerRange>,
-    /// Destino por capa de salida: `capa_siguiente -> dirección`.
-    pub routing: BTreeMap<u32, SocketAddr>,
+    /// Destinos por capa de salida: `capa_siguiente -> [direcciones]`, en orden de intento.
+    pub routing: RoutingTable,
     /// Plano de datos gRPC. `None` = nodo sin plano de datos (solo relay).
     pub data_plane: Option<DataPlane>,
     /// Modelo servido (telemetría).
@@ -166,7 +181,7 @@ impl WorkerConfig {
 
     /// Añade la tabla de reenvío por capa.
     #[must_use]
-    pub fn with_routing(mut self, routing: BTreeMap<u32, SocketAddr>) -> Self {
+    pub fn with_routing(mut self, routing: RoutingTable) -> Self {
         self.routing = routing;
         self
     }
@@ -199,7 +214,12 @@ pub struct WorkerState {
     node_id: String,
     model: String,
     layers: Vec<LayerRange>,
-    routing: RwLock<BTreeMap<u32, SocketAddr>>,
+    routing: RwLock<RoutingTable>,
+    /// Dirección por la que los pares alcanzan a este nodo, si se pudo averiguar.
+    ///
+    /// Se guarda para poder escribirla en `tried` antes de reenviar y cerrar el bucle
+    /// A->B->A: sin ella, un nodo no sabe que la dirección a la que va a llamar es la suya.
+    own_addr: Option<SocketAddr>,
     data_plane: Option<DataPlane>,
     d_model: RwLock<u32>,
     request_timeout: Duration,
@@ -255,14 +275,37 @@ impl WorkerState {
     }
 
     /// Sustituye la tabla de reenvío (rewire tras un failover).
-    pub async fn set_routing(&self, routing: BTreeMap<u32, SocketAddr>) {
+    pub async fn set_routing(&self, routing: RoutingTable) {
         *self.routing.write().await = routing;
         self.pool.clear().await;
     }
 
     /// Tabla de reenvío actual.
-    pub async fn routing(&self) -> BTreeMap<u32, SocketAddr> {
+    pub async fn routing(&self) -> RoutingTable {
         self.routing.read().await.clone()
+    }
+
+    /// Alternativas configuradas para una capa, en orden y sin las ya intentadas.
+    ///
+    /// El filtro es la regla anti-bucle del ADR 0022: no se llama dos veces a la misma dirección
+    /// en el mismo salto, ni se llama a la propia. Sin eso, dos nodos que se tienen el uno al
+    /// otro como alternativa se reenvían la petición hasta agotar los saltos, y cada vuelta
+    /// cuesta un cómputo entero del fragmento.
+    async fn alternativas(&self, capa: u32, intentadas: &[String]) -> Vec<SocketAddr> {
+        let tabla = self.routing.read().await;
+        let Some(destinos) = tabla.get(&capa) else {
+            return Vec::new();
+        };
+        destinos
+            .iter()
+            .copied()
+            .filter(|destino| Some(*destino) != self.own_addr)
+            .filter(|destino| {
+                !intentadas
+                    .iter()
+                    .any(|previa| previa == &destino.to_string())
+            })
+            .collect()
     }
 
     /// Peticiones servidas.
@@ -415,6 +458,7 @@ impl Worker {
             model: config.model,
             layers: config.layers,
             routing: RwLock::new(config.routing),
+            own_addr: listener.local_addr().ok(),
             data_plane: config.data_plane,
             d_model: RwLock::new(d_model),
             request_timeout: config.request_timeout,
@@ -713,48 +757,92 @@ async fn handle_forward(state: &Arc<WorkerState>, frame: Frame) -> Result<Frame,
     let response = response?;
     state.served.fetch_add(1, Ordering::Relaxed);
 
-    // La traza se **mueve** del encabezado en vez de clonarse: `header` se consume en
-    // esta función, así que la copia era un `Vec<String>` (con una `String` por nodo
-    // visitado) asignado por salto en el camino caliente.
-    let mut trace = header.trace;
+    // La traza se **mueve** del encabezado en vez de clonarse: `header` deja de hacer falta en
+    // este punto, así que la copia era un `Vec<String>` (con una `String` por nodo visitado)
+    // asignado por salto en el camino caliente. Se desestructura entero para que el movimiento de
+    // cada campo sea explícito y no quede un `header` a medias.
+    let HopHeader {
+        request_id,
+        trace,
+        tried,
+        ..
+    } = header;
+    let mut trace = trace;
     trace.extend(response.trace.iter().cloned());
     if !trace.iter().any(|node| node == &state.node_id) {
         trace.push(state.node_id.clone());
     }
     let layer_end = response.layer_end.min(fragment.last);
+    let capa_siguiente = layer_end + 1;
 
-    let routing = state.routing.read().await;
-    if let Some(peer) = routing.get(&(layer_end + 1)).copied() {
-        drop(routing);
+    // Las alternativas se prueban **en el orden que fijó el plano de control**. Si no hay ninguna
+    // configurada para esta capa, el nodo es el final de la cadena y devuelve el resultado: eso no
+    // es un fallo, es que nadie más tiene capas que ejecutar.
+    let mut intentadas = tried;
+    if let Some(propia) = state.own_addr {
+        let texto = propia.to_string();
+        if !intentadas.contains(&texto) {
+            intentadas.push(texto);
+        }
+    }
+    let destinos = state.alternativas(capa_siguiente, &intentadas).await;
+    if destinos.is_empty() {
+        return Ok(fin_de_cadena(
+            state, request_id, response, trace, layer_end, d_model, elapsed,
+        ));
+    }
+
+    let mut fallos: Vec<String> = Vec::new();
+    for peer in destinos {
+        let mut traza_salida = intentadas.clone();
+        traza_salida.push(peer.to_string());
         let upstream = Frame::new(
             HopHeader {
                 op: Op::Forward,
-                request_id: header.request_id.clone(),
-                next_layer: layer_end + 1,
+                request_id: request_id.clone(),
+                next_layer: capa_siguiente,
                 rows: response.token_count,
                 cols: response.d_model,
-                trace,
+                trace: trace.clone(),
+                tried: traza_salida,
                 ..HopHeader::default()
             },
-            response.activations,
+            response.activations.clone(),
         );
-        return tokio::time::timeout(state.request_timeout, state.pool.send(peer, &upstream))
-            .await
-            .map_err(|_| WorkerError::Peer {
-                peer: peer.to_string(),
-                detail: format!(
-                    "timeout de {} ms en el salto",
-                    state.request_timeout.as_millis()
-                ),
-            })?;
+        match tokio::time::timeout(state.request_timeout, state.pool.send(peer, &upstream)).await {
+            // La alternativa contestó: se devuelve su respuesta tal cual, sin reenviar de nuevo.
+            Ok(Ok(respuesta)) => return Ok(respuesta),
+            Ok(Err(error)) => fallos.push(format!("{peer}: {error}")),
+            Err(_) => fallos.push(format!(
+                "{peer}: timeout de {} ms",
+                state.request_timeout.as_millis()
+            )),
+        }
     }
-    drop(routing);
 
+    // Se agotaron todas. El error nombra la capa y **cada** dirección probada: un mensaje que sólo
+    // dijera «el par falló» con la última ocultaría que la primera también cayó.
+    Err(WorkerError::NoRoute {
+        layer: capa_siguiente,
+        tried: fallos,
+    })
+}
+
+/// Respuesta de un nodo que no tiene a quién reenviar: es el final de la cadena.
+fn fin_de_cadena(
+    state: &WorkerState,
+    request_id: Option<String>,
+    response: mesh_proto::ForwardResponse,
+    trace: Vec<String>,
+    layer_end: u32,
+    d_model: u32,
+    elapsed: std::time::Duration,
+) -> Frame {
     let compute_us = (response.compute_ms * 1000.0) as u64;
-    Ok(Frame::new(
+    Frame::new(
         HopHeader {
             op: Op::ForwardResult,
-            request_id: header.request_id,
+            request_id,
             rows: response.token_count,
             cols: response.d_model,
             trace,
@@ -765,12 +853,12 @@ async fn handle_forward(state: &Arc<WorkerState>, frame: Frame) -> Result<Frame,
             latency_ms: Some(state.latency_ms()),
             served_requests: Some(state.served()),
             failed_requests: Some(state.failed()),
-            layers: vec![(fragment.first, fragment.last)],
+            layers: vec![(state.layers.first().map_or(0, |r| r.first), layer_end)],
             d_model: Some(d_model),
             ..HopHeader::default()
         },
         response.activations,
-    ))
+    )
 }
 
 #[cfg(test)]

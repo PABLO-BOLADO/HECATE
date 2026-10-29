@@ -63,7 +63,7 @@ use mesh_router::{
 use mesh_scheduler::{
     AssignOptions, LayerRange, NodeCapacity, ShardingPlan, assign_layers, rebalance,
 };
-use mesh_worker_net::{DataPlane, Worker, WorkerClient, WorkerConfig, WorkerState};
+use mesh_worker_net::{DataPlane, RoutingTable, Worker, WorkerClient, WorkerConfig, WorkerState};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use tokio::task::JoinHandle;
@@ -479,7 +479,7 @@ impl Cluster {
         let Some(route) = self.route.as_ref() else {
             return Err(ClusterError::Topology("sin ruta activa".to_owned()));
         };
-        let mut tables: BTreeMap<String, BTreeMap<u32, SocketAddr>> = BTreeMap::new();
+        let mut tables: BTreeMap<String, RoutingTable> = BTreeMap::new();
         let mut cursor: Option<u32> = None;
         for (index, node_id) in route.nodes.iter().enumerate() {
             let Some(entry) = self.entries.get(node_id) else {
@@ -508,10 +508,17 @@ impl Cluster {
             if let Some(next_node) = route.nodes.get(index + 1)
                 && let Some(next_entry) = self.entries.get(next_node)
             {
+                // La cabeza de la lista es el siguiente tramo de la ruta, como siempre. Detrás van
+                // las **alternativas** que el plan declara para esa misma capa: es la opción B2 del
+                // ADR 0022, y es lo que convierte un salto en algo que se puede reintentar sin
+                // meter el plan dentro del worker.
+                let mut destinos = vec![next_entry.address];
+                destinos.extend(self.alternativas(next_layer, next_node));
+                destinos.dedup();
                 tables
                     .entry(node_id.clone())
                     .or_default()
-                    .insert(next_layer, next_entry.address);
+                    .insert(next_layer, destinos);
             }
             cursor = Some(next_layer);
         }
@@ -521,6 +528,41 @@ impl Cluster {
             entry.client.disconnect().await;
         }
         Ok(())
+    }
+
+    /// Alternativas declaradas para una capa, **ordenadas por latencia declarada**.
+    ///
+    /// # Por qué latencia declarada y no calidad medida
+    ///
+    /// Porque la calidad mide respuestas de texto, y un salto no produce texto: transporta
+    /// activaciones. Ordenar los saltos por la nota del juez sería aplicar el criterio de un eje a
+    /// otro, y el ADR 0022 lo descarta con esas palabras. La latencia de la capacidad es la
+    /// propiedad del enlace, que es lo que este salto va a pagar.
+    ///
+    /// Se excluyen los nodos marcados como caídos y se desempata por identificador para que el
+    /// orden sea determinista: dos nodos con la misma latencia declarada producirían si no una
+    /// lista distinta en cada `rewire`, y un test que compara trazas se volvería intermitente.
+    fn alternativas(&self, capa: u32, primario: &str) -> Vec<SocketAddr> {
+        let Some(nodos) = self.plan.redundancy_map.get(&capa) else {
+            return Vec::new();
+        };
+        let mut candidatos: Vec<(&String, &NodeEntry)> = nodos
+            .iter()
+            .filter(|node_id| node_id.as_str() != primario)
+            .filter_map(|node_id| self.entries.get(node_id).map(|entry| (node_id, entry)))
+            .filter(|(_, entry)| !entry.failed)
+            .collect();
+        candidatos.sort_by(|(izquierda_id, izquierda), (derecha_id, derecha)| {
+            izquierda
+                .capacity
+                .latency_ms
+                .total_cmp(&derecha.capacity.latency_ms)
+                .then_with(|| izquierda_id.cmp(derecha_id))
+        });
+        candidatos
+            .into_iter()
+            .map(|(_, entry)| entry.address)
+            .collect()
     }
 
     fn choose_route(&self) -> Result<Route, ClusterError> {

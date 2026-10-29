@@ -74,8 +74,8 @@ pub use transport::{
     open_strict, probe_rdma, select_backend,
 };
 pub use worker::{
-    EWMA_ALPHA, ForwardAdmission, ForwardDecision, TOKEN_REJECTION, Worker, WorkerConfig,
-    WorkerState,
+    EWMA_ALPHA, ForwardAdmission, ForwardDecision, RoutingTable, TOKEN_REJECTION, Worker,
+    WorkerConfig, WorkerState,
 };
 
 /// Utilidades compartidas por los tests del crate.

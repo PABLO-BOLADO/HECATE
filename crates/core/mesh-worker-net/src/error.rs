@@ -42,6 +42,21 @@ pub enum WorkerError {
         /// Detalle del fallo.
         detail: String,
     },
+    /// Se agotaron todas las alternativas configuradas para un salto.
+    ///
+    /// Distinto de [`WorkerError::Peer`], y la diferencia importa al diagnosticar: `Peer` dice que
+    /// **un** par falló; esto dice que se probaron **todas** las direcciones que el plano de
+    /// control puso para esa capa y ninguna contestó. Con una sola alternativa los dos mensajes
+    /// coincidían y por eso el ADR 0022 no pedía una variante nueva; con varias, un error que sólo
+    /// nombra la última oculta los intentos anteriores y hace imposible saber si el problema es un
+    /// nodo o una cadena entera mal cableada.
+    #[error("sin ruta para la capa {layer}: fallaron {tried:?}")]
+    NoRoute {
+        /// Capa que se intentaba alcanzar.
+        layer: u32,
+        /// Direcciones probadas, en orden.
+        tried: Vec<String>,
+    },
     /// La operación solicitada no existe.
     #[error("operación desconocida: {0}")]
     UnknownOp(String),

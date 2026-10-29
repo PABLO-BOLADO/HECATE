@@ -57,5 +57,5 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0019](0019-peer-verification-and-aggregation.md) | Sondear el par antes de reenviar (sólo con un destino) y elegir entre especialistas por longitud, sin fingir una fusión | Aceptado (una parte rechazada, con evidencia) |
 | [0020](0020-ncm-decision.md) | La NCM se renombra como lo que es —un andamio de transporte de activaciones— y el entrenamiento se aplaza con tres condiciones de reapertura medidas | Propuesto |
 | [0021](0021-tls-ingress.md) | TLS en el ingress con `tokio-rustls`, y un `400` en claro para quien se equivoca de esquema | Aceptado |
-| [0022](0022-pipeline-failover.md) | Un salto del pipeline no se reencamina hoy y se declara; la alternativa es que el plano de control empuje varias direcciones por capa y que el worker las pruebe sin salir de su sitio | Propuesto |
+| [0022](0022-pipeline-failover.md) | El plano de control empuja varias direcciones por capa y el worker las prueba en orden sin salir de su sitio: un salto deja de ser punto único de fallo | Aceptado (B2 implementado en la `v3.3.0`) |
 | [0023](0023-four-modes-disposition.md) | Los cuatro modos del roadmap eran tres estados del nodo y una transición del plan; Growth se reclasifica y el autónomo deja de prometer que entrena solo | Aceptado |

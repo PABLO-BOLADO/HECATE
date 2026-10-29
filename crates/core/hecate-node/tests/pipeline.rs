@@ -138,6 +138,21 @@ async fn arrancar_nodo(
     plano: &str,
     salto: Option<(u32, SocketAddr)>,
 ) -> Nodo {
+    let saltos: Vec<(u32, SocketAddr)> = salto.into_iter().collect();
+    arrancar_nodo_con_rutas(node_id, capas, plano, &saltos).await
+}
+
+/// Igual que [`arrancar_nodo`], pero con **varios** saltos, incluidos varios para la misma capa.
+///
+/// Repetir la capa es cómo se declara una alternativa: la primera es la que se prueba primero y
+/// las siguientes sólo entran si la anterior no contesta. Es la opción B2 del ADR 0022 vista desde
+/// la línea de órdenes.
+async fn arrancar_nodo_con_rutas(
+    node_id: &str,
+    capas: (u32, u32),
+    plano: &str,
+    saltos: &[(u32, SocketAddr)],
+) -> Nodo {
     let port = mesh_worker_net::testing::free_port();
     let listen: SocketAddr = format!("127.0.0.1:{port}").parse().expect("direccion");
     let binario = env!("CARGO_BIN_EXE_hecate-node");
@@ -159,7 +174,7 @@ async fn arrancar_nodo(
         .arg("--no-guard")
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    if let Some((capa, destino)) = salto {
+    for (capa, destino) in saltos {
         comando.arg("--route").arg(format!("{capa}={destino}"));
     }
     let child = comando.spawn().expect("arranca hecate-node serve");
@@ -499,5 +514,121 @@ async fn matar_el_nodo_del_medio_corta_la_cadena_pero_los_extremos_siguen_vivos(
         cola_sola.payload.len(),
         (FILAS * COLUMNAS * 4) as usize,
         "la cola devolvio un payload de otro tamano"
+    );
+}
+
+// ============================================================================
+// B2 del ADR 0022: un salto con alternativas deja de ser punto único de fallo
+// ============================================================================
+
+/// Matar el nodo del medio **no** rompe la cadena si el plano de control declaró alternativa.
+///
+/// Es la prueba que faltaba desde la `v3.1.0`. El test hermano de arriba documenta el fallo —la
+/// cadena se rompe y el nodo del medio es un punto único— y éste documenta la corrección: la misma
+/// topología, el mismo `kill`, y la petición llega al final por la ruta alternativa.
+///
+/// La diferencia entre los dos tests no está en el código del worker, está en **una línea de
+/// `--route`**: `4=<b>` frente a `4=<b> 4=<c>`. Eso es exactamente la opción B2 del ADR —la lista
+/// la construye el plano de control y el worker sólo la recorre— y por eso el test se escribe
+/// como se escribe.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn matar_el_nodo_del_medio_no_rompe_la_cadena_si_hay_alternativa_declarada() {
+    // Cuatro nodos: la cadena primaria es a -> b -> e, y `c` es la **réplica** del tramo 4-11 que
+    // el plan de reparto declararía por capa. Se entra en `c` por la capa 4 y sirve de una vez
+    // hasta la 11, así que el nodo alternativo es el que cubre el hueco entero, no medio hueco.
+    let planos = [("a", (0, 3)), ("b", (4, 7)), ("c", (4, 11)), ("e", (8, 11))];
+    let mut endpoints = Vec::new();
+    for (node_id, rango) in &planos {
+        endpoints.push(arrancar_plano(node_id, &[*rango]).await);
+    }
+
+    let nodo_e = arrancar_nodo("e", (8, 11), &endpoints[3].endpoint, None).await;
+    let nodo_c = arrancar_nodo("c", (4, 11), &endpoints[2].endpoint, None).await;
+    let nodo_b = arrancar_nodo(
+        "b",
+        (4, 7),
+        &endpoints[1].endpoint,
+        Some((8, nodo_e.listen)),
+    )
+    .await;
+    let nodo_a = arrancar_nodo_con_rutas(
+        "a",
+        (0, 3),
+        &endpoints[0].endpoint,
+        &[(4, nodo_b.listen), (4, nodo_c.listen)],
+    )
+    .await;
+
+    // Con todos vivos se toma el camino primario: la primera alternativa de la lista manda.
+    let antes = peticion(nodo_a.listen).await;
+    assert_eq!(
+        antes.header.trace,
+        vec!["a".to_owned(), "b".to_owned(), "e".to_owned()],
+        "sin fallo, la cadena tiene que usar la ruta primaria, no la alternativa"
+    );
+    assert_eq!(antes.header.last_layer, Some(CAPAS - 1));
+
+    let mut nodo_b = nodo_b;
+    nodo_b.matar();
+    esperar_caida(nodo_b.listen).await;
+
+    let despues = peticion(nodo_a.listen).await;
+    assert_eq!(
+        despues.header.trace,
+        vec!["a".to_owned(), "c".to_owned()],
+        "la petición no reencaminó al nodo del medio muerto: el salto volvió a ser un SPOF"
+    );
+    assert_eq!(
+        despues.header.last_layer,
+        Some(CAPAS - 1),
+        "la ruta alternativa no llegó a la última capa"
+    );
+    assert_eq!(
+        despues.payload.len(),
+        (FILAS * COLUMNAS * 4) as usize,
+        "la ruta alternativa devolvió un payload de otro tamaño"
+    );
+}
+
+/// Si **todas** las alternativas están muertas, el error nombra cada una.
+///
+/// Un error que sólo dijera «el par falló» obligaría a adivinar qué se intentó. Aquí se comprueba
+/// que el mensaje lleva la capa y las dos direcciones, que es lo que convierte un fallo en algo
+/// diagnosticable.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn sin_ninguna_alternativa_viva_el_error_dice_cuantas_se_probaron() {
+    // Dos direcciones donde nadie escucha: el puerto se pide y se libera.
+    let muerta_uno: SocketAddr = format!("127.0.0.1:{}", mesh_worker_net::testing::free_port())
+        .parse()
+        .expect("direccion");
+    let muerta_dos: SocketAddr = format!("127.0.0.1:{}", mesh_worker_net::testing::free_port())
+        .parse()
+        .expect("direccion");
+
+    let plano = arrancar_plano("z", &[(0, 3)]).await;
+    let nodo = arrancar_nodo_con_rutas(
+        "z",
+        (0, 3),
+        &plano.endpoint,
+        &[(4, muerta_uno), (4, muerta_dos)],
+    )
+    .await;
+
+    let (bytes, filas, columnas) =
+        encode_activations(&deterministic_activations(FILAS, COLUMNAS)).expect("codifica");
+    let cliente = WorkerClient::new(nodo.listen, Duration::from_secs(10));
+    let error = cliente
+        .forward(None, 0, bytes, filas, columnas)
+        .await
+        .expect_err("ninguna alternativa está viva: la petición tiene que fallar");
+
+    let texto = format!("{error}");
+    assert!(
+        texto.contains("sin ruta para la capa 4"),
+        "el error tiene que decir qué capa no se pudo alcanzar: {texto}"
+    );
+    assert!(
+        texto.contains(&muerta_uno.to_string()) && texto.contains(&muerta_dos.to_string()),
+        "el error tiene que nombrar las dos direcciones probadas: {texto}"
     );
 }

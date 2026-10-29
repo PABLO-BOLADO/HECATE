@@ -165,7 +165,8 @@ OPCIONES DE `serve`:
   --listen <host:port>    Dirección de escucha (por defecto 127.0.0.1:17010)
   --layers <a-b[,c-d]>    Fragmentos que ejecuta el nodo (obligatorio)
   --data-plane <url>      Endpoint gRPC del plano de datos
-  --route <L=host:port>   Destino para la capa siguiente L (repetible)
+  --route <L=host:port>   Destino para la capa siguiente L (repetible; repetir la misma L añade
+                          una alternativa, que se prueba en el orden en que se declara)
   --model <nombre>        Nombre del modelo para telemetría
   --d-model <n>           Dimensión de activaciones (se descubre si se omite)
   --guard-interval-ms <n> Cada cuánto evalúa el guardián del host (por defecto 1000)
@@ -472,7 +473,7 @@ fn parse_layers(raw: &str) -> Result<Vec<LayerRange>, String> {
     Ok(ranges)
 }
 
-fn parse_route(args: &[String]) -> Result<BTreeMap<u32, SocketAddr>, String> {
+fn parse_route(args: &[String]) -> Result<mesh_worker_net::RoutingTable, String> {
     let mut routing = BTreeMap::new();
     let mut index = 0;
     while index < args.len() {
@@ -491,7 +492,13 @@ fn parse_route(args: &[String]) -> Result<BTreeMap<u32, SocketAddr>, String> {
                 .trim()
                 .parse()
                 .map_err(|_| format!("dirección inválida en --route: {address}"))?;
-            routing.insert(layer, address);
+            // Se **acumula** en vez de sustituir: repetir la misma capa es cómo se declara una
+            // alternativa (ADR 0022, opción B2). El orden de la línea de órdenes es el orden de
+            // intento, y por eso la primera que se escribe es la que se prueba primero.
+            let destinos = routing.entry(layer).or_insert_with(Vec::new);
+            if !destinos.contains(&address) {
+                destinos.push(address);
+            }
             index += 2;
             continue;
         }
@@ -3226,9 +3233,32 @@ mod tests {
         ];
         let table = parse_route(&args).expect("válido");
         assert_eq!(table.len(), 2);
-        assert_eq!(table[&7].port(), 8001);
+        assert_eq!(table[&7][0].port(), 8001);
         assert!(parse_route(&["--route".to_owned()]).is_err());
         assert!(parse_route(&["--route".to_owned(), "sin-igual".to_owned()]).is_err());
+    }
+
+    #[test]
+    fn repetir_la_misma_capa_declara_alternativas_en_orden() {
+        // La forma de declarar la opción B2 del ADR 0022 desde la línea de órdenes: la primera
+        // dirección es la que se prueba primero y las demás son alternativas.
+        let args: Vec<String> = vec![
+            "--route".to_owned(),
+            "12=127.0.0.1:9001".to_owned(),
+            "--route".to_owned(),
+            "12=127.0.0.1:9002".to_owned(),
+            "--route".to_owned(),
+            "12=127.0.0.1:9001".to_owned(),
+        ];
+        let table = parse_route(&args).expect("válido");
+        let destinos = &table[&12];
+        assert_eq!(destinos.len(), 2, "la repetida no se duplica: {destinos:?}");
+        assert_eq!(
+            destinos[0].port(),
+            9001,
+            "el orden de la línea de órdenes manda"
+        );
+        assert_eq!(destinos[1].port(), 9002);
     }
 
     #[test]

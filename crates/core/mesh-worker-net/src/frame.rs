@@ -159,6 +159,15 @@ pub struct HopHeader {
     /// Nodos que han participado, en orden.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub trace: Vec<String>,
+    /// Direcciones ya intentadas para este salto, en orden (`host:puerto`).
+    ///
+    /// Es la regla anti-bucle del ADR 0022, y son direcciones y no identificadores porque la
+    /// decisión de a quién reenviar se toma sobre la tabla de reenvío, que está indexada por
+    /// dirección. `trace` dice **qué nodos han servido**; esto dice **a quién se ha llamado ya**,
+    /// que no es lo mismo: un nodo que rechaza la conexión no llega a servir y aun así no se debe
+    /// volver a llamar en el mismo salto.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tried: Vec<String>,
     /// Nodo que responde.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub node_id: Option<String>,
@@ -594,6 +603,7 @@ impl Frame {
             rows,
             cols,
             trace: Vec::new(),
+            tried: Vec::new(),
             node_id: None,
             last_layer: None,
             compute_us: None,
@@ -1173,6 +1183,7 @@ mod tests {
             rows: 3,
             cols: 1024,
             trace: vec!["a".to_owned(), "b".to_owned()],
+            tried: Vec::new(),
             node_id: Some("nodo-b".to_owned()),
             last_layer: Some(17),
             compute_us: Some(4_200),
@@ -1312,6 +1323,7 @@ mod tests {
             rows: 16,
             cols: 1024,
             trace: vec!["nodo-a".to_owned()],
+            tried: Vec::new(),
             node_id: None,
             last_layer: None,
             compute_us: None,

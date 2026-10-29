@@ -1,6 +1,6 @@
 # ADR 0022 · Reencaminar un salto del pipeline, o declarar que no se reencamina
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado · **B2 implementado en la `v3.3.0`**
 - **Fecha:** 2026-10-29
 - **Fase:** `v3.2.0`
 - **Cierra:** `docs/targets.md` §2.8 y la fila 22 de `docs/audit/divergences.md` (severidad **Alta**)
@@ -114,7 +114,6 @@ que deducirlo.
      un criterio de un eje a otro.
    - Si todas las alternativas fallan, se devuelve `WorkerError::Peer` como hoy. Sin invención de
      errores nuevos.
-
 3. **A se rechaza por medición** y C se queda como lo que ya es: la política de quien llama, con
    `failover()` disponible en el plano de control.
 
@@ -126,24 +125,62 @@ que deducirlo.
   un orden de implementación y los riesgos nombrados.
 - B2 no rompe la separación de planos. Es la razón de elegirla sobre B1, y esa razón sobrevive al
   paso del tiempo mejor que una preferencia.
+- **Desde la `v3.3.0` está implementada**, y el salto deja de ser un punto único de fallo. Lo que
+  antes era una decisión escrita es ahora una propiedad con test:
+  `matar_el_nodo_del_medio_no_rompe_la_cadena_si_hay_alternativa_declarada`.
+
+## Implementación (`v3.3.0`)
+
+Lo que se construyó, y las tres cosas que salieron distintas de lo que este ADR anticipaba.
+
+### La tabla
+
+`RoutingTable = BTreeMap<u32, Vec<SocketAddr>>` en `mesh-worker-net`. El worker prueba las
+entradas en el orden que le dieron, sin filtrar ni reordenar: la política sigue en el plano de
+control, que es lo que separa B2 de B1. `rewire()` rellena cada lista con el siguiente tramo de la
+ruta en cabeza y detrás las alternativas de `redundancy_map`, **ordenadas por latencia declarada**
+y desempatadas por identificador para que el orden sea determinista.
+
+### La regla anti-bucle, con una pieza que este ADR no preveía
+
+El ADR decía «no probar una dirección que ya esté en la traza». `trace` contiene **nombres de
+nodo**, y la tabla está indexada por **dirección**: no hay forma de cruzarlos sin inventar un mapa
+que no existe. Se resolvió añadiendo `tried: Vec<String>` al `HopHeader` —direcciones, no nombres—
+y escribiendo en él la dirección propia antes de reenviar. Eso cierra el bucle A→B→A que
+preocupaba al ADR, y además distingue dos cosas que `trace` confunde: un nodo que **sirvió** y una
+dirección a la que se **llamó y no contestó**.
+
+### El error, que sí cambió
+
+Este ADR decía que si todas las alternativas fallan se devuelve `WorkerError::Peer` «sin invención
+de errores nuevos». Con una sola alternativa eso era exacto; con varias, `Peer` nombra **una** y
+oculta las demás, y el operador no puede distinguir «el nodo B está caído» de «la cadena entera
+está mal cableada». Se añadió `WorkerError::NoRoute { layer, tried }`, que lleva la capa y **todas**
+las direcciones probadas. Es la misma regla que el resto del repositorio aplica a los mensajes de
+error —nombrar lo que pasó, no la categoría de lo que pasó— y por eso se cambia la letra de este
+ADR en vez de obedecerla.
 
 ### Qué empeora
 
-- **No se arregla hoy.** Es un ADR de decisión y la deuda sigue abierta hasta la `v3.2.0`. Decirlo es
-  la diferencia entre un ADR y una nota optimista.
-- Cambiar el tipo de la tabla de reenvío toca el protocolo interno entre orquestador y worker. No es
-  un cambio de una tarde, y hay que hacerlo sin romper un nodo viejo que hable el formato antiguo: el
-  campo es parte de una estructura interna de proceso, no del cable, así que el coste es de
-  compilación y no de compatibilidad.
+- Cambiar el tipo de la tabla de reenvío tocó el protocolo interno entre orquestador y worker.
+  Como este ADR anticipaba, el coste fue de compilación y no de compatibilidad: `tried` viaja con
+  `#[serde(default)]`, así que un nodo con el código viejo ignora el campo.
+- `--route` pasó a **acumular** en vez de sustituir cuando se repite la misma capa. Es la forma de
+declarar alternativas desde la línea de órdenes, y es un cambio de comportamiento silencioso para
+quien ya repitiera la capa esperando que la última ganara — que no era una forma útil de usar la
+bandera, pero era la que había.
 
-### Qué queda abierto
+### Qué sigue abierto
 
-- **El coste de ~2 s por salto muerto** no se reduce con B2: se paga el plazo del primer intento
-  antes de probar la alternativa. Con dos alternativas, el peor caso es ~4 s. Un `connect_timeout`
-  explícito y menor que el `request_timeout` es la pieza que falta para acotarlo, y no está.
-- **No hay prueba de que B2 sirva para algo** hasta que exista el escenario de tres nodos con una
-  alternativa viva por capa. `tests/pipeline.rs` hoy no puede montarlo: los planos de datos del test
-  son uno por tramo.
+- **El coste del salto muerto** no se reduce con B2: se paga el plazo del primer intento antes de
+probar la alternativa. En loopback el rechazo es inmediato (el SYN recibe RST), así que el test no
+mide ese coste; en una LAN con un nodo colgado —no muerto— cada alternativa cuesta el
+`request_timeout` entero. Un `connect_timeout` explícito y menor sigue sin existir.
+- **El plano de control sólo declara alternativas si el `ShardingPlan` las tiene.** Un clúster
+levantado sin réplicas por capa sigue teniendo un salto por tramo y sigue siendo un SPOF por
+tramo. B2 hace *posible* la tolerancia; no la inventa donde no hay réplica.
+- **Nadie ha medido cuánto tarda el reintento en una LAN real.** Es la deuda de
+[`operations/two-machines-test.md`](../operations/two-machines-test.md).
 
 ### Condición de reapertura
 
@@ -158,12 +195,16 @@ Este ADR se revisa si:
 
 ## Referencias
 
-- [`benchmarks/pipeline-failover.md`](../benchmarks/pipeline-failover.md) — la medición.
+- [`benchmarks/pipeline-failover.md`](../benchmarks/pipeline-failover.md) — la medición del fallo.
 - `crates/core/hecate-node/tests/pipeline.rs` —
-  `matar_el_nodo_del_medio_corta_la_cadena_pero_los_extremos_siguen_vivos`.
-- `crates/core/mesh-worker-net/src/worker.rs:88, 721, 727, 746`.
-- `crates/core/mesh-router/src/route.rs:188` (`failover`), `:320` (`redundancy_map`).
-- `crates/core/mesh-orchestrator/src/lib.rs:478` (`rewire`), `:520` (`set_routing`), `:677`
-  (`handle_failure`).
+  `matar_el_nodo_del_medio_corta_la_cadena_pero_los_extremos_siguen_vivos` (el fallo) y
+  `matar_el_nodo_del_medio_no_rompe_la_cadena_si_hay_alternativa_declarada` (la corrección), más
+  `sin_ninguna_alternativa_viva_el_error_dice_cuantas_se_probaron`.
+- `crates/core/mesh-worker-net/src/worker.rs` — `RoutingTable`, `WorkerState::alternativas`,
+  `fin_de_cadena`.
+- `crates/core/mesh-worker-net/src/error.rs` — `WorkerError::NoRoute`.
+- `crates/core/mesh-worker-net/src/frame.rs` — `HopHeader::tried`.
+- `crates/core/mesh-router/src/route.rs:188` (`failover`).
+- `crates/core/mesh-orchestrator/src/lib.rs` — `rewire` y `Cluster::alternativas`.
 - [ADR 0019](0019-peer-verification-and-aggregation.md) — la otra mitad de «verificar antes de
   creer», en el ingress en vez de en el salto.
