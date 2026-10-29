@@ -41,7 +41,7 @@ pendiente es que un desconocido pueda verlo.
 
 Una revisión anterior de este documento proponía Codeberg como fuente canónica. **No se usó
 nunca**: no existe cuenta ni remoto allí, y el titular solo tiene cuenta de GitHub. La
-propuesta se retiró de todos los metadatos (`CITATION.cff`, `.well-known/ai.txt`, `llms.txt`)
+propuesta se retiró de todos los metadatos (`CITATION.cff` y los del sitio)
 para no publicar enlaces que no resuelven. Si algún día se añade un espejo, se decidirá con
 una cuenta real y se documentará aquí antes de tocar los enlaces.
 
@@ -54,7 +54,7 @@ una cuenta real y se documentará aquí antes de tocar los enlaces.
 | 3. Alternativa ejecutada: repositorio vacío creado en la organización | **hecho** (`PABLO-BOLADO/HECATE`, público) |
 | 4. Historial y etiquetas empujados a la organización | **hecho**: `24` commits y `v0.3.0`–`v0.6.0` verificados con `git ls-remote` |
 | 5. Remoto `origin` apuntando a la organización | **hecho** (`git@github.com:PABLO-BOLADO/HECATE.git`) |
-| 6. Enlaces públicos a `github.com/PABLO-BOLADO/HECATE` | **hecho** en `site/`, `pyproject.toml`, `Cargo.toml`, `CITATION.cff`, `.well-known/ai.txt` y `llms.txt` |
+| 6. Enlaces públicos a `github.com/PABLO-BOLADO/HECATE` | **hecho** en el sitio, `pyproject.toml`, `Cargo.toml`, `CITATION.cff`, `.well-known/ai.txt` y `llms.txt` |
 | 7. Comprobación **sin credenciales** de que la URL nueva resuelve | **devuelve `404`**, que es el comportamiento esperado mientras la cuenta esté marcada |
 | 8. Apelación del flag en GitHub Support | **pendiente, lo abre el titular de la cuenta** |
 
@@ -142,7 +142,7 @@ opciones, en orden de coste:
 El sitio se publica en Cloudflare Pages y ya sirve `https://hecateforge.com` sin pasar por
 GitHub: es la única pieza del proyecto que hoy es visible sin sesión y sin depender del flag.
 El manual de operación —despliegue, dominio, cabeceras y lo que queda pendiente— está en
-`docs/hosting-cloudflare.md`. Consecuencia práctica: mientras el flag dure, la web es el
+la documentación de Cloudflare en PABLO-BOLADO/HECATE_FORGE_WEB. Consecuencia práctica: mientras el flag dure, la web es el
 canal público y el repositorio es documentación de trabajo, no la cara del proyecto.
 
 ## Publicar a partir de ahora
@@ -172,7 +172,7 @@ Se recorre entera antes de cada `push` que publique algo, y se copia el resultad
 | 4 | La suite pasa en local | `just check` | verde |
 | 5 | La auditoría de repositorio pasa | `just audit` | verde |
 | 6 | Los fixtures de paridad están al día | `just fixture` | `--check` sin diferencias |
-| 7 | La versión es la misma en los cinco sitios | `just versions` | `Cargo.toml`, `pyproject.toml`, `CITATION.cff`, `llms.txt`, `package.json` |
+| 7 | La versión es la misma en los ficheros canónicos | `just versions` | `Cargo.toml`, `pyproject.toml`, `CITATION.cff`, `package.json` |
 | 8 | La etiqueta es anotada y describe el cambio | `git tag -a vX.Y.Z -m "..."` | `git cat-file -t` responde `tag` |
 | 9 | Publicar **antes** de mover nada | `git push origin main --tags` | `git ls-remote --tags origin` lista la nueva |
 | 10 | Los enlaces públicos resuelven **sin sesión** | `just links` | `2xx`/`3xx` en todos |
@@ -186,7 +186,7 @@ con los fixtures desactualizados y una versión distinta en cada metadato.
 
 **`PABLO-BOLADO/HECATE` es el repositorio, y no se cambia.** El remoto `origin` de todos los clones
 apunta ahí (`git@github.com:PABLO-BOLADO/HECATE.git`), los cinco metadatos lo declaran
-(`Cargo.toml`, `pyproject.toml`, `CITATION.cff`, `.well-known/ai.txt`, `llms.txt`) y el sitio
+(`Cargo.toml`, `pyproject.toml`, `CITATION.cff`)
 enlaza ahí. Cualquier herramienta o panel que muestre otro propietario describe un estado
 transitorio del cliente, no una decisión del proyecto: la respuesta es comprobar con
 `git remote -v`, no reescribir URLs.
@@ -255,8 +255,8 @@ curl -s -o /dev/null -w '%{http_code}\n' https://github.com/PABLO-BOLADO/HECATE
 curl -s -o /dev/null -w '%{http_code}\n' https://hecateforge.com
 ```
 
-`scripts/check_hosting_links.py` automatiza esto: recorre los enlaces públicos declarados en
-`llms.txt`, `ai.txt`, `CITATION.cff` y `README.md`, los pide **sin credenciales** y falla si
+la comprobación de enlaces del repositorio del sitio automatiza esto: recorre los enlaces públicos
+declarados en el propio sitio y en `CITATION.cff`, los pide **sin credenciales** y falla si
 alguno no responde `2xx`/`3xx`. Detecta los tres casos que duelen:
 
 - una cuenta o un repositorio marcado (404 en el canónico),
@@ -277,5 +277,5 @@ Un alojamiento con fallo silencioso obliga a tener un plan que no dependa de él
 3. Todo enlace público debe ser comprobable **sin** la sesión del dueño; si no, no hay
    auditoría posible.
 4. El proyecto debe seguir siendo verificable y clonable sin su forja: de ahí que la
-   verificación sea local y que los metadatos (`CITATION.cff`, `llms.txt`) viajen en el
+   verificación sea local y que los metadatos (`CITATION.cff`) viajen en el
    propio repositorio y no en un panel externo.

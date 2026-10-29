@@ -68,13 +68,10 @@ bench_*.txt
 /logs/
 *.log
 
-# --- Web del proyecto (`site/`) ---
-# El sitio es estático y sin build: su código SE VERSIONA en `site/`.
-# Este bloque solo cubre cachés de herramientas de previsualización opcionales.
+# --- Cachés de herramientas ---
+# El repositorio del sitio (PABLO-BOLADO/HECATE_FORGE_WEB) instala aquí sus dependencias
+# de build cuando se clona junto a este, y `node_modules/` es enorme.
 node_modules/
-.wrangler/
-.astro/
-.vite/
 
 # --- Sistema operativo / editor ---
 .DS_Store
@@ -91,13 +88,3 @@ desktop.ini
 !.env.example
 *.pem
 *.key
-
-# --- Descargas generadas en build ---
-# Los archivos existen en disco para desplegar, pero no se versionan: son salida
-# del build, como site/assets/app.<hash>.js, y pesan 12 MB por commit.
-site/downloads/
-
-# --- Documentos publicados, copiados en build ---
-# Las fuentes viven en docs/ y son las que se versionan. La copia bajo site/
-# existe para servirla, y se regenera en cada build.
-site/docs/

@@ -35,8 +35,6 @@ venv/
 # Dependencias de Node: el sitio no forma parte de la imagen del nodo
 
 node_modules/
-site/node_modules/
-tools/web/node_modules/
 
 # Historial y metadatos del repositorio: no aportan nada al build y pesan
 

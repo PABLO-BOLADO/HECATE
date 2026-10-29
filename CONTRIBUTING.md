@@ -93,7 +93,7 @@ number is read bandwidth and not a mixture.
 
    ```bash
    just check     # lint + test (mandatory)
-   just audit     # version, scaffolding, llms.txt and scripts/verify.sh
+   just audit     # version, scaffolding and scripts/verify.sh
    ```
 
 4. **Open the PR** with this minimum description:
@@ -121,7 +121,7 @@ number is read bandwidth and not a mixture.
 ## Checklist before asking for review
 
 - [ ] `just check` green (fmt, clippy with `-D warnings`, ruff, mypy, tests).
-- [ ] `just audit` green (version aligned, scaffolding, `llms.txt`, `verify.sh`).
+- [ ] `just audit` green (version aligned, scaffolding, `verify.sh`).
 - [ ] If the public API of a crate in `crates/core/` changes, there is an ADR in `docs/adr/`.
 - [ ] If a threshold or a declared guarantee changes, the documentation states the new number
       **and** the method it was obtained with.

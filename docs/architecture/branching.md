@@ -1,5 +1,17 @@
 # Estrategia de ramas
 
+> **Nota de la iteración 15 (2026-10-29).** Este documento se escribió en la `v2.1.0` para
+> decidir si el sitio debía vivir en una rama aparte. Su conclusión fue que **no**: una rama no
+> habría cambiado el fallo de la `v2.0.0`, porque el fallo era etiquetar `HEAD` sin comprobarlo.
+> Ese razonamiento sigue en pie y por eso el documento se conserva tal cual.
+>
+> Lo que sí ha cambiado, y este documento no podía prever, es el resto: el sitio **sí** se ha
+> separado, pero en un **repositorio distinto** (`PABLO-BOLADO/HECATE_FORGE_WEB`), no en una rama de
+> este. Las referencias a `site/`, `tools/web/` y a las puertas del sitio que aparecen de aquí en
+> adelante describen el estado entre la `v2.1.0` y la `v3.1.0`; ya no describen este árbol.
+> El criterio de esta casa —medir antes de creer, y no relajar una puerta para ponerla verde—
+> está en la sección 7 y sigue siendo el vigente.
+
 Este documento existe porque la `v2.0.0` se publicó mal y hubo que corregirla. Explica qué
 pasó, por qué la causa no era la que parecía, y qué se hizo para que no vuelva a pasar.
 

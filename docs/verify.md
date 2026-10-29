@@ -75,19 +75,15 @@ Veintiuno pasos, en orden y con aborto al primer fallo:
 | 13 | `hecate-node bench` en debug | El binario de debug se niega a medir. | Si mide, el guardián `require_release` se rompió. |
 | 14 | `scripts/check_versions.py` | La versión es la misma en Cargo.toml, pyproject, CHANGELOG y CITATION. | `just versions` dice cuál está atrás. |
 | 15 | `scripts/check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. | Crear el fichero que falte. |
-| 16 | `scripts/check-llms-txt.sh` | `llms.txt` y `.well-known/ai.txt` válidos. | Corregir la estructura, no el validador. |
-| 17 | `scripts/check_docker_lab.py` | El laboratorio Docker es coherente: sintaxis de los scripts, estructura del compose, servicios que los scripts esperan, puertos sólo en loopback y `.dockerignore`. **No levanta contenedores.** | Corregir el compose o el script; si falta PyYAML, instalar `.[dev]`. |
-| 18 | `scripts/check_metrics.py` | Las cifras de `README.md`, `llms.txt`, `.well-known/ai.txt` y `site/index.html` coinciden con `examples/metrics.json`, y el propio JSON describe el árbol actual. | `just sync-metrics` recuenta y propaga; nunca editar las cifras a mano. |
-| 19 | `scripts/check-css-classes.py` | Toda clase usada en el HTML del sitio tiene al menos una regla CSS. | Añadir la regla o quitar la clase del marcado, según cuál de las dos esté de más. |
-| 20 | `scripts/check_hosting_links.py --offline` | Los enlaces internos resuelven sin salir a Internet. | Corregir la ruta del enlace. |
-| 21 | comprobación de docs | `README.md`, `docs/*.md`, `docs/adr/` y `docker/` existen y superan `MIN_DOC_BYTES`. | Escribir documentación real, no esqueletos. |
+| 16 | `scripts/check_docker_lab.py` | El laboratorio Docker es coherente: sintaxis de los scripts, estructura del compose, servicios que los scripts esperan, puertos sólo en loopback y `.dockerignore`. **No levanta contenedores.** | Corregir el compose o el script; si falta PyYAML, instalar `.[dev]`. |
+| 17 | comprobación de docs | `README.md`, `docs/*.md`, `docs/adr/` y `docker/` existen y superan `MIN_DOC_BYTES`. | Escribir documentación real, no esqueletos. |
 
 Los lints de Rust no son opcionales: el workspace declara
 `[workspace.lints.rust] unsafe_code = "forbid", missing_docs = "deny"` y
 `[workspace.lints.clippy] all = "deny"`. Un `#[allow]` sin justificación se detecta en
 revisión.
 
-El paso 17 merece una aclaración: comprueba el laboratorio **sin ejecutarlo**, porque la
+El paso 16 merece una aclaración: comprueba el laboratorio **sin ejecutarlo**, porque la
 verificación obligatoria tiene que funcionar en una máquina sin Docker. Que los contenedores
 arranquen y que los siete pasos del failover pasen **no** está verificado aquí, y así se declara
 en [`docs/benchmarks/docker-lab.md`](benchmarks/docker-lab.md).
@@ -122,8 +118,7 @@ HECATE · verificación local
 [17/21] laboratorio Docker · coherencia estática (no se ejecuta)
   ✔ laboratorio Docker coherente
 [18/21] métricas · la documentación coincide con el recuento
-  ✔ cifras alineadas en README, llms.txt, ai.txt y el sitio
-[19/21] CSS · toda clase del HTML tiene regla
+  [19/21] CSS · toda clase del HTML tiene regla
   ✔ toda clase del HTML tiene regla CSS
 [21/21] documentación · README y docs
 
@@ -197,7 +192,7 @@ toca `crates/`, el árbol de Rust es **el mismo** que ya pasó estas puertas.
 | `crates/`, `Cargo.toml`, `Cargo.lock`, `proto/` | Plano de control |
 | `python/`, `tests/python/`, `pyproject.toml`, `scripts/*.py` | Plano de datos |
 | `scripts/`, `.github/`, `justfile` | **Los dos** |
-| `docs/`, `README.md`, `site/` | Ninguno: quedan SCM y documentación |
+| `docs/`, `README.md` | Ninguno: quedan SCM y documentación |
 
 La fila de `scripts/` no es un descuido: **el instrumento que mide no se valida a sí mismo**.
 Si cambia `verify.sh`, `count-tests.sh` o un guarda, la medición se repite entera con el

@@ -24,8 +24,6 @@ REQUIRED_FILES=(
   "CONTRIBUTING.md:1200"
   "CHANGELOG.md:800"
   "CITATION.cff:200"
-  "llms.txt:800"
-  ".well-known/ai.txt:200"
   "justfile:400"
   "docs/scm.md:1200"
   "docs/hosting.md:1200"

@@ -25,12 +25,12 @@ That is not a claim, it is enforced and measured:
 
 | Property | How it is enforced |
 | --- | --- |
-| No PHP, ASP, JSP, CGI or any server-side language in the published tree | `tools/web/security-check.mjs` fails the build on any such file |
-| No Cloudflare Functions, no `_worker.js`, no `_middleware.js` | same gate, plus `wrangler pages dev` reports `No Functions` |
+| No PHP, ASP, JSP, CGI or any server-side language in the published tree | the site repository's `security-check.mjs` fails its build on any such file |
+| No Cloudflare Functions, no `_worker.js`, no `_middleware.js` | same gate, in PABLO-BOLADO/HECATE_FORGE_WEB where the site is built |
 | No injection sink in the bundle | no `innerHTML`, `outerHTML`, `document.write`, `eval`, `new Function` or `javascript:` URL anywhere |
 | No form, so nothing posts anywhere | the gate rejects `<form>` in any document |
-| No third-party request | `Content-Security-Policy` with `default-src 'none'` and `connect-src 'none'`, plus `tools/web/external-check.mjs` |
-| No inline script except one hash-pinned bootstrap | `script-src 'self' 'sha256-…'`, verified by `tools/web/csp-hash.mjs` |
+| No third-party request | `Content-Security-Policy` with `default-src 'none'` and `connect-src 'none'`, plus `external-check.mjs` in the site repository |
+| No inline script except one hash-pinned bootstrap | `script-src 'self' 'sha256-…'`, verified by `csp-hash.mjs` in the site repository |
 | No inline style, no inline event handler | `style-src 'self'`, and the gate rejects `on*=` attributes |
 | Every internal link is same-origin or GitHub, always with `rel="noopener"` | the gate checks every `<a>` |
 

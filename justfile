@@ -32,8 +32,8 @@ default: check
 
 # --- verificación -----------------------------------------------------------
 
-# Verificación completa de código: lint + test + enlaces internos.
-check: lint test links-offline lab
+# Verificación completa de código: lint + test + laboratorio.
+check: lint test lab
 
 # Comprueba el laboratorio Docker sin ejecutarlo: sintaxis de los scripts, estructura del
 # compose y coherencia con el `.dockerignore`. No levanta contenedores y por eso puede
@@ -66,10 +66,6 @@ pedantic:
 # No va en `check` porque tarda; se lanza a mano antes de una release.
 fuzz seconds="60":
     HECATE_FUZZ_SECONDS={{seconds}} cargo test -p mesh-worker-net --test fuzz_robustness -- --nocapture
-
-# Comprueba que los enlaces internos resuelven. No sale a Internet, así que sirve en `check`.
-links-offline:
-    {{py}} scripts/check_hosting_links.py --offline
 
 # Tests de los dos planos.
 test:
@@ -110,17 +106,6 @@ release-check:
 # Los cuenta con las herramientas que los producen; no los lee de ninguna parte.
 metrics:
     & "{{bash_bin}}" scripts/count-tests.sh
-
-# Recuenta y propaga las cifras a README, llms.txt, ai.txt y el sitio.
-# Va en dos pasos a propósito: contar y reescribir son cosas distintas, y así se ve qué
-# cambió antes de tocar ningún fichero.
-sync-metrics: metrics
-    {{py}} scripts/sync_metrics.py
-    {{py}} scripts/check_metrics.py
-
-# Auditoría de enlaces públicos desde una sesión NO autenticada (requiere red).
-links:
-    {{py}} scripts/check_hosting_links.py
 
 # --- construcción y empaquetado ---------------------------------------------
 
@@ -203,31 +188,3 @@ doctor:
     git --version
     @echo "--- bash para los scripts .sh"
     & "{{bash_bin}}" --version
-
-# --- web (Cloudflare Pages) --------------------------------------------------
-
-# Puertas del sitio: typecheck, lang, csp, external, build y presupuestos.
-# Aborta en la primera roja, asi que build puede no llegar a correr: para lo que
-# se publica esta site-verify, que construye primero y no se corta.
-site-check:
-    npm --prefix tools/web run verify
-
-# Pipeline del sitio en el orden que no puede mentir: build primero (para que las
-# auditorias midan este arbol y no el bundle anterior), luego las seis puertas
-# acumulando fallos en vez de abortar, luego las 18 auditorias de navegador. Es
-# lo que exige site-deploy.
-site-verify:
-    npm --prefix tools/web run verify:full
-
-# Audita en Chrome la matriz visual, teclado, movimiento reducido y contraste.
-site-ux:
-    node scripts/check_site_ux.mjs
-
-# Sirve site/ con el runtime de Pages, aplicando _headers y _redirects.
-site-preview:
-    npx --yes wrangler pages dev site
-
-# Publica site/ en el proyecto `hecateforge`. Exige `npx wrangler login` o
-# CLOUDFLARE_API_TOKEN en el entorno. Manual: docs/hosting-cloudflare.md.
-site-deploy: site-verify
-    npx --yes wrangler pages deploy

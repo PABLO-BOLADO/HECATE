@@ -308,18 +308,14 @@ HECATE/
 ├── Cargo.toml                    # workspace: members, single version, lints
 ├── justfile                      # task surface (just check / audit / build)
 ├── pyproject.toml                # Python package; the version comes from Cargo.toml
-├── llms.txt                      # canonical description for LLMs
-├── .well-known/ai.txt            # machine-readable manifest
 ├── CITATION.cff                  # citation metadata
 ├── CHANGELOG.md                  # Keep a Changelog
 ├── CONTRIBUTING.md               # branches, commits and PR flow
 ├── proto/hecate.proto            # single contract (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 22 steps: Rust + Python + SCM + docs + lab
+│   ├── verify.sh                 # 17 steps: Rust + Python + SCM + docs + lab
 │   ├── check_versions.py         # single version (Cargo.toml as the source)
 │   ├── check-scaffolding.sh      # policy files and justfile recipes
-│   ├── check-llms-txt.sh         # validates llms.txt and ai.txt
-│   ├── check_hosting_links.py    # unauthenticated link audit
 │   ├── check_docker_lab.py       # lab consistency without Docker
 │   ├── emit_quant_fixture.py     # freezes the Python quantizer
 │   ├── emit_acceleration_fixture.py # freezes the ADR 0001 policy
@@ -442,7 +438,7 @@ dependencies: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
 ```bash
 cargo build --release
-./scripts/verify.sh                # 22 steps, Rust + Python + docs
+./scripts/verify.sh                # 17 steps, Rust + Python + docs
 ./scripts/install-hooks.sh         # pre-push hook
 ```
 
@@ -533,7 +529,7 @@ mirage.
 
 ```bash
 just check     # lint + test of both planes + Docker lab consistency
-just audit     # plus: version, scaffolding, llms.txt and verify.sh
+just audit     # plus: version, scaffolding and verify.sh
 ./scripts/verify.sh
 ```
 
@@ -554,14 +550,10 @@ just audit     # plus: version, scaffolding, llms.txt and verify.sh
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |
 | 15 | `check-scaffolding.sh` | Policy files, visibility and `justfile` recipes. |
-| 16 | `check-llms-txt.sh` | `llms.txt` and `.well-known/ai.txt` are valid. |
-| 17 | `check_docker_lab.py` | The Docker lab is consistent (syntax, compose, ports, `.dockerignore`). |
-| 18 | `check_metrics.py` | The figures in `README`, `llms.txt`, `ai.txt` and the site match `examples/metrics.json`. |
-| 19 | `check-css-classes.py` | Every class used in the site HTML has at least one CSS rule. |
-| 20 | `check_hosting_links.py --offline` | Internal links resolve (without network). |
-| 21 | docs check | `README.md` and `docs/*.md` exist and are not skeletons. |
+| 16 | `check_docker_lab.py` | The Docker lab is consistent (syntax, compose, ports, `.dockerignore`). |
+| 17 | docs check | `README.md` and `docs/*.md` exist and are not skeletons. |
 
-Step 17 checks the lab **without running it**: this machine has no Docker, so what is
+Step 16 checks the lab **without running it**: this machine has no Docker, so what is
 verified is its static consistency, not that the containers start. What remains is declared
 in [`docs/benchmarks/docker-lab.md`](docs/benchmarks/docker-lab.md).
 

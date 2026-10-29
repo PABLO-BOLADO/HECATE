@@ -12,8 +12,8 @@
 #
 # Este script no decide nada: cuenta. Los números salen de las herramientas que los producen
 # (`cargo test --list`, `pytest --collect-only`, el propio `verify.sh`), y se escriben en un
-# JSON que después se propaga con `scripts/sync_metrics.py` y se verifica con
-# `scripts/check_metrics.py`.
+# JSON que después consume el repositorio del sitio, que lo propaga y lo verifica con
+# sus propios `sync-metrics-from-core.mjs` y `check_metrics.py`.
 #
 # # Qué cuenta y qué no
 #
@@ -147,7 +147,7 @@ CRATES="$(
 mkdir -p "$(dirname "$OUT")"
 cat >"$OUT" <<JSON
 {
-  "_about": "Fuente unica de los numeros del proyecto. Generado por scripts/count-tests.sh; no editar a mano. Se propaga con scripts/sync_metrics.py y se verifica con scripts/check_metrics.py.",
+  "_about": "Fuente unica de los numeros del proyecto. Generado por scripts/count-tests.sh; no editar a mano. Lo consume el sitio (PABLO-BOLADO/HECATE_FORGE_WEB), que lo refresca con su scripts/sync-metrics-from-core.mjs y lo verifica con su scripts/check_metrics.py.",
   "_generated_by": "scripts/count-tests.sh",
   "version": "${VERSION}",
   "next_version": "${NEXT_VERSION}",

@@ -157,7 +157,7 @@ CURRENT="$(sed -n '/^\[workspace\.package\]/,/^\[/p' Cargo.toml | grep -m1 '^ver
 printf 'versión actual: %s\n' "$CURRENT"
 found=$(
     grep -rnoE '\bv[0-9]+\.[0-9]+\.[0-9]+\b' \
-        README.md llms.txt .well-known/ai.txt CITATION.cff site/index.html 2>/dev/null |
+        README.md CITATION.cff 2>/dev/null |
         grep -v "$CURRENT" ||
         true
 )
@@ -170,48 +170,7 @@ else
 fi
 
 # ------------------------------------------------------------ 6. coherencia de las métricas
-heading "6. Cifras de la documentación frente a examples/metrics.json"
-if [[ -n "$PY" && -f "scripts/check_metrics.py" ]]; then
-    "$PY" scripts/check_metrics.py 2>&1 || printf 'hay discrepancias (ver arriba)\n'
-else
-    printf 'no se pudo ejecutar: falta el intérprete o el script\n'
-fi
-
-# ------------------------------------------------------------------- 7. clases CSS huérfanas
-heading "7. Clases del HTML sin regla CSS"
-if [[ -n "$PY" && -f "scripts/check-css-classes.py" ]]; then
-    "$PY" scripts/check-css-classes.py 2>&1 || printf 'hay clases huérfanas (ver arriba)\n'
-else
-    printf 'no se pudo ejecutar: falta el intérprete o el script\n'
-fi
-
-# ---------------------------------------------------------------- 8. enlaces internos rotos
-heading "8. Enlaces internos del repositorio"
-if [[ -n "$PY" && -f "scripts/check_hosting_links.py" ]]; then
-    "$PY" scripts/check_hosting_links.py --offline 2>&1 || printf 'hay enlaces rotos (ver arriba)\n'
-else
-    printf 'no se pudo ejecutar: falta el intérprete o el script\n'
-fi
-
-# --------------------------------------------------- 9. documentos no indexados en llms.txt
-heading "9. Documentos de docs/ frente a los indexados en llms.txt"
-DOCS_TOTAL=$(git ls-files 'docs/*.md' 'docs/**/*.md' 2>/dev/null | sort -u | grep -c . || true)
-INDEXED=$(grep -oE 'docs/[A-Za-z0-9_./-]+\.md' llms.txt 2>/dev/null | sort -u | wc -l | tr -d ' ')
-printf 'docs totales: %s\n' "$DOCS_TOTAL"
-printf 'referenciados en llms.txt: %s\n' "$INDEXED"
-printf 'sin referenciar:\n'
-missing=0
-while IFS= read -r doc; do
-    [[ -n "$doc" ]] || continue
-    if ! grep -qF "$doc" llms.txt 2>/dev/null; then
-        printf '  · %s\n' "$doc"
-        missing=$((missing + 1))
-    fi
-done < <(git ls-files 'docs/*.md' 'docs/**/*.md' 2>/dev/null | sort -u)
-[[ "$missing" -gt 0 ]] || printf '  ninguno\n'
-
-# ------------------------------------------------------------------------- 10. estado ADRs
-heading "10. ADRs presentes"
+heading "6. ADRs presentes"
 adr_missing=0
 for adr in \
     docs/adr/0001-acceleration-ratio.md \

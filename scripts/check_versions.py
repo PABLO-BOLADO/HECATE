@@ -46,12 +46,12 @@ METRICS = ROOT / "examples" / "metrics.json"
 CFF_VERSION = "1.2.0"
 
 #: Ficheros que muestran la versión y no tienen otro comprobador que los cubra.
-VERSION_HOLDERS = (
-    "README.md",
-    "llms.txt",
-    ".well-known/ai.txt",
-    "site/index.html",
-)
+#:
+#: `llms.txt`, `.well-known/ai.txt` y `site/index.html` estuvieron aquí hasta la
+#: iteración 15. Se fueron con el sitio a PABLO-BOLADO/HECATE_FORGE_WEB, donde
+#: `scripts/check_metrics.py` los vigila contra el snapshot de cifras. Enumerar un
+#: fichero que no existe no refuerza la puerta: la rompe en cada ejecución.
+VERSION_HOLDERS = ("README.md",)
 
 
 def fail(message: str) -> None:
@@ -244,8 +244,9 @@ def check_version_holders(expected: str) -> bool:
     """Comprueba que los ficheros que muestran la versión la muestran de verdad.
 
     Se busca la cifra como token completo —sin formar parte de otro número— en lugar de
-    repetir aquí el patrón exacto de cada fichero: eso lo hace `check_metrics.py`, y
-    duplicarlo crearía dos sitios donde arreglar la misma deriva.
+    repetir aquí el patrón exacto de cada fichero: para el sitio lo hace
+    `check_metrics.py` en el repositorio de la web, y duplicarlo crearía dos sitios
+    donde arreglar la misma deriva.
 
     Args:
         expected: Versión declarada en `Cargo.toml`.
@@ -284,7 +285,7 @@ def main() -> int:
     if not healthy:
         print("\nDeriva de versión detectada.", file=sys.stderr)
         return 1
-    print(f"\nVersión alineada en los ocho sitios: {version}")
+    print(f"\nVersión alineada en Cargo.toml, pyproject, CHANGELOG, CITATION, metrics y README: {version}")
     return 0
 
 

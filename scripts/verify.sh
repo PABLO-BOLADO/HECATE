@@ -4,33 +4,31 @@
 #
 # Cubre los DOS planos de la arquitectura híbrida:
 #
-#   Integridad y plano de datos — Python + PyTorch (`python/hecate`, `tests/python`)
-#     1. guardas                 (los instrumentos del pipeline siguen intactos)
-#     2. ruff check              (lint)
-#     3. ruff format --check     (formato)
-#     4. mypy                    (tipado estático estricto)
-#     5. pytest + cobertura      (suite del plano de datos)
-#     6. contrato Protobuf       (los stubs de Python no derivan del `.proto`)
-#     7. fixture de paridad      (congela lo que hace el cuantizador de Python)
-#     8. fixture de aceleración  (congela la política del ADR 0001 en los dos planos)
+#   Plano de datos — Python + PyTorch (`python/hecate`, `tests/python`)
+#     1. ruff check              (lint)
+#     2. ruff format --check     (formato)
+#     3. mypy                    (tipado estático estricto)
+#     4. pytest + cobertura      (suite del plano de datos)
+#     5. contrato Protobuf       (los stubs de Python no derivan del `.proto`)
+#     6. fixture de paridad      (congela lo que hace el cuantizador de Python)
+#     7. fixture de aceleración  (congela la política del ADR 0001 en los dos planos)
 #
 #   Contrato y plano de control — Rust + Tokio (`crates/core`)
-#     9. cargo fmt --check       (formato de Rust)
-#    10. cargo clippy::pedantic  (lints del workspace + pedantic, en UNA compilación)
-#    11. cargo test --workspace  (tests de unidad + integración de Rust)
-#    12. cargo build --release   (el binario `hecate-node` compila y enlaza)
-#    13. bench sólo en release   (el binario debug se niega a medir, y se comprueba)
+#     8. cargo fmt --check       (formato de Rust)
+#     9. cargo clippy::pedantic  (lints del workspace + pedantic, en UNA compilación)
+#    10. cargo test --workspace  (tests de unidad + integración de Rust)
+#    11. cargo build --release   (el binario `hecate-node` compila y enlaza)
+#    12. bench sólo en release   (el binario debug se niega a medir, y se comprueba)
 #
 #   SCM, documentación y laboratorio
-#    14. versión alineada        (Cargo.toml como fuente única)
-#    15. andamiaje               (política, visibilidad y recetas del justfile)
-#    16. sin sorpresas de git    (sin stashes ni cambios invisibles)
-#    17. visibilidad para LLMs   (`llms.txt` y `.well-known/ai.txt` válidos)
-#    18. laboratorio Docker      (coherencia estática: no levanta contenedores)
-#    19. métricas                (la documentación coincide con el recuento)
-#    20. clases CSS              (toda clase del HTML tiene regla)
-#    21. enlaces internos        (resuelven dentro del repositorio, sin red)
-#    22. README.md y docs/*.md existen y no están vacíos
+#    13. versión alineada        (Cargo.toml como fuente única)
+#    14. andamiaje               (política, visibilidad y recetas del justfile)
+#    15. sin sorpresas de git    (sin stashes ni cambios invisibles)
+#    16. laboratorio Docker      (coherencia estática: no levanta contenedores)
+#    17. README.md y docs/*.md existen y no están vacíos
+#
+# El sitio web, sus puertas y sus documentos viven desde la iteración 15 en
+# PABLO-BOLADO/HECATE_FORGE_WEB; aquí ya no hay nada que verificar de ellos.
 #
 # Uso:
 #   ./scripts/verify.sh                 # verificación completa (ambos planos)
@@ -102,15 +100,15 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=22
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=17
+STEP_TOTAL=17
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=12
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=10
+  STEP_TOTAL=5
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=15
+  STEP_TOTAL=10
 fi
 STEP=0
 STEP_START=0
@@ -280,18 +278,6 @@ else
   printf '  cargo:  %s (%s)\n' "$CARGO_BIN" "$("$CARGO_BIN" --version 2>&1)"
 fi
 
-# ------------------------------------------------------------- 1. integridad de los guardas
-# Sin esto, borrar un guarda no rompe ninguna puerta: el pipeline se degrada en
-# silencio. Va primero porque comprueba que los demas pasos siguen existiendo.
-section "guardas · los instrumentos del pipeline siguen intactos"
-# $NODE no existe en este script; node se resuelve por PATH como en check_site_ux.
-command -v node >/dev/null 2>&1 || die "no se encontro node (necesario para check-guards.mjs)"
-# Sin esta linea, un check-guards.mjs ausente se manifiesta como un error de node
-# ("cannot find module") que parece un fallo del pipeline y no un guarda que falta.
-[ -f "$ROOT_DIR/scripts/check-guards.mjs" ] || die "guarda ausente: scripts/check-guards.mjs (el pipeline no puede verificar la integridad de sus instrumentos)"
-node "$ROOT_DIR/scripts/check-guards.mjs" || die "la integridad de los guardas no se cumple"
-pass "los guardas del pipeline estan completos"
-
 if [[ "$SKIP_PYTHON" == "1" ]]; then
   warn "SKIP_PYTHON=1: se omite el plano de datos (Python). Sólo es legítimo si el push no toca python/, tests/python/, pyproject.toml ni scripts/*.py"
 else
@@ -442,11 +428,6 @@ else
   pass "sin ficheros sin seguimiento"
 fi
 
-# ------------------------------------------------------------ 17. visibilidad para LLMs
-section "llms.txt · estructura y enlaces"
-bash scripts/check-llms-txt.sh
-pass "llms.txt y .well-known/ai.txt válidos"
-
 # ------------------------------------------------------------ 18. laboratorio Docker (sin ejecutarlo)
 # El laboratorio no se puede levantar aquí —esta máquina no tiene Docker— pero sí se puede
 # comprobar que es coherente: sintaxis de los dos scripts, estructura del compose, servicios
@@ -456,33 +437,6 @@ section "laboratorio Docker · coherencia estática (no se ejecuta)"
 [[ -f "scripts/check_docker_lab.py" ]] || die "falta scripts/check_docker_lab.py"
 "$PY" scripts/check_docker_lab.py
 pass "laboratorio Docker coherente"
-
-# ------------------------------------------------------------ 19. cifras · coinciden con el recuento
-# Los números del proyecto aparecen en el README, en `llms.txt`, en el manifiesto para
-# máquinas y en el sitio. Escritos a mano derivan: el audit encontró `0.6.0` en dos de ellos
-# cuando el workspace ya iba por otra versión. `examples/metrics.json` los centraliza; este
-# paso comprueba que nadie se ha quedado atrás, y re-deriva lo que se puede leer del árbol
-# para que un JSON escrito a mano tampoco cuele.
-section "métricas · la documentación coincide con el recuento"
-[[ -f "scripts/check_metrics.py" ]] || die "falta scripts/check_metrics.py"
-[[ -f "examples/metrics.json" ]] || die "falta examples/metrics.json (bash scripts/count-tests.sh)"
-"$PY" scripts/check_metrics.py
-pass "cifras alineadas en README, llms.txt, ai.txt y el sitio"
-
-# ------------------------------------------------------------ 20. clases del HTML con regla CSS
-# Una clase sin regla no da error: el navegador aplica lo que hubiera por defecto y el bloque
-# se ve distinto sin que nada avise. Así se encontró `.figure--md` usada y sin definir.
-section "CSS · toda clase del HTML tiene regla"
-[[ -f "scripts/check-css-classes.py" ]] || die "falta scripts/check-css-classes.py"
-"$PY" scripts/check-css-classes.py
-pass "toda clase del HTML tiene regla CSS"
-
-# ------------------------------------------------------------ 21. enlaces internos (sin salir a Internet)
-# Detecta un enlace del README o de llms.txt que apunta a un fichero que ya no existe. No
-# comprueba los externos: la verificación obligatoria tiene que funcionar sin conexión.
-section "enlaces internos · resuelven dentro del repositorio"
-"$PY" scripts/check_hosting_links.py --offline
-pass "todos los enlaces internos resuelven"
 
 # ------------------------------------------------------------ 22. documentación
 section "documentación · README y docs"

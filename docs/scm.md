@@ -11,8 +11,6 @@ HECATE/
 ├── Cargo.toml                    # workspace: members, versión única, lints
 ├── justfile                      # superficie de tareas (just check / audit / build)
 ├── pyproject.toml                # paquete Python; la versión viene de Cargo.toml
-├── llms.txt                      # descripción canónica para LLMs
-├── .well-known/ai.txt            # manifiesto legible por máquina
 ├── CITATION.cff                  # metadatos de citación
 ├── CHANGELOG.md                  # Keep a Changelog
 ├── CONTRIBUTING.md               # ramas, commits y flujo de PR

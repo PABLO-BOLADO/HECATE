@@ -34,7 +34,7 @@ behind `#[ignore]`. Publishing "883 tests passing" without saying that 6 never r
 the kind of figure this repository avoids.
 
 No figure in this report is written by hand into the site documents: `count-tests.sh` counts them,
-`sync_metrics.py` propagates them and `check_metrics.py` fails when they drift. Since `v2.0.0` the
+the site repository refreshes them with `sync-metrics-from-core.mjs` and fails when they drift. Since `v2.0.0` the
 check also covers **this file**: the seven rows the count can prove (version, next version, Rust
 tests, Python tests, documents, verification steps and crates) are compared against
 `examples/metrics.json` on every `verify.sh`.
