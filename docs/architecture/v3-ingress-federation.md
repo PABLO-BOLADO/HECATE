@@ -183,6 +183,44 @@ Tests: `el_anuncio_de_gossip_exige_el_token_cuando_esta_configurado` (por HTTP c
 
 ---
 
+## 3.bis Declarar un par a mano: `--ingress-seed` (v3.4.0)
+
+mDNS es multicast y en algunas redes no funciona; el gossip necesita al menos un vecino conocido
+para arrancar. La semilla es la vía explícita: el operador declara el par y el nodo no adivina nada.
+
+```text
+--ingress-seed id=url[,modelo][,skill:valor][,latencia:ms]
+```
+
+Hasta la `v3.3.0` sólo había dos campos —identificador y, opcional, modelo— y eso dejaba dos huecos
+que la fila 28 de `docs/audit/divergences.md` tenía anotados:
+
+| Campo | Qué resuelve | Antes |
+| --- | --- | --- |
+| `skill:valor` | La especialidad de **ese par** | Sólo `--skill modelo=skill`, y dos pares con el mismo modelo compartían etiqueta |
+| `latencia:ms` | Su latencia **declarada** | El par entraba sin `latency_ms` y todos recibían `UNKNOWN_PEER_LATENCY_MS` |
+
+**La skill del par gana a la del modelo.** `build_registry` consulta primero el mapa por `node_id` y
+sólo si no hay nada cae al mapa por modelo, que es el que llena `--skill` y el que el gossip puede
+transportar (`GossipPayload::with_skill` viaja por modelo, no por nodo). Se conserva porque sigue
+siendo la forma barata de etiquetar un modelo entero y porque retirarla rompería a quien ya la usa.
+
+**La latencia entra por donde ya entraba.** La semilla la escribe en `capacities[latency_ms]`, que es
+el mismo canal que usa el anuncio de mDNS, así que `build_registry` no sabe —ni necesita saber— si el
+dato vino por multicast o por línea de órdenes. Sigue siendo **declarada**: se envuelve en
+`LatencyEstimate::declared` y no se publica como medición.
+
+**Un campo desconocido es un error, no un modelo.** `skill=math` (con `=` en vez de `:`) se leería
+como un par que sirve un modelo llamado `skill=math`: no enrutaría nunca y el síntoma aparecería en
+un `404` lejos del arranque. El parser falla al arrancar y nombra la clave que sobra.
+
+Con esto se puede montar una flota heterogénea —latencias distintas, especialidades distintas por
+nodo— sin tocar el código, que es lo que faltaba para que el test de dos máquinas pudiera medir algo.
+Lo que **sigue** sin poder hacerse desde la línea de órdenes es cambiar la latencia de un par que se
+descubre por mDNS: su anuncio no lleva ese campo.
+
+---
+
 ## 4. Lectura replicada (*hedged request*)
 
 Si el modelo lo sirven `k` pares, se les pide a todos a la vez y se devuelve **la primera respuesta

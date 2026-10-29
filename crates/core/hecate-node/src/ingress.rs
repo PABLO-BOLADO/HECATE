@@ -261,6 +261,18 @@ pub const MAX_GOSSIP_HOPS: u32 = 3;
 /// (arranque del nodo) y lector (este módulo y `gossip::GossipPayload`) no puedan desincronizarse.
 pub const INGRESS_PORT_KEY: &str = mesh_discovery::INGRESS_PORT_CAPACITY_KEY;
 
+/// Clave con la que un par declara su latencia en el mapa de capacidades.
+///
+/// Es la misma que usan los anuncios de mDNS y gossip (`NodeCapacity::latency_ms` en
+/// `mesh_discovery`), y la `v3.4.0` la reutiliza para `--ingress-seed …,latencia:15` en vez de
+/// inventar una vía paralela: el router ya lee `capacities[PEER_LATENCY_KEY]` y no tiene por qué
+/// enterarse de si el dato llegó por multicast o por línea de órdenes.
+///
+/// **Es una latencia declarada, nunca medida.** `build_registry` la envuelve en
+/// [`LatencyEstimate::declared`], que es lo que impide que un operador confunda una promesa con
+/// una medición.
+pub const PEER_LATENCY_KEY: &str = "latency_ms";
+
 /// Techo de cabeceras de una petición.
 pub const MAX_HEADER_BYTES: usize = 8 * 1024;
 
@@ -1026,6 +1038,8 @@ pub struct IngressState {
     /// es síncrona: se tiene el candado durante una comparación de latencias, no durante un
     /// `await`.
     skills: RwLock<BTreeMap<String, SkillTag>>,
+    /// Skill declarada para un **par concreto**, por `node_id`. Ver [`IngressConfig::peer_skills`].
+    peer_skills: RwLock<BTreeMap<String, SkillTag>>,
     /// Si se acepta `POST /v1/gossip`.
     gossip_ingest: bool,
     /// Token exigido en `POST /v1/gossip`. `None` = ruta abierta (se avisa al arrancar).
@@ -1200,6 +1214,16 @@ pub struct IngressConfig {
     /// clasificación de la consulta no excluye a nadie. Declarar una skill **restringe** al
     /// experto a las consultas de esa skill.
     pub skills: BTreeMap<String, SkillTag>,
+    /// Skill que cubre un **par concreto**, por `node_id`.
+    ///
+    /// `skills` declara por modelo, y eso tiene un límite que la `v3.3.0` dejó anotado en la fila
+    /// 28 de `docs/audit/divergences.md`: dos pares que sirvan el mismo modelo no podían tener
+    /// especialidades distintas. Este mapa se declara por nodo —`--ingress-seed …,skill:math`— y
+    /// **tiene precedencia** sobre el del modelo porque es más específico.
+    ///
+    /// Vacío por defecto: sin declaración, el par hereda la skill de su modelo o queda de propósito
+    /// general, que es el comportamiento anterior.
+    pub peer_skills: BTreeMap<String, SkillTag>,
     /// Si se acepta `POST /v1/gossip`.
     ///
     /// Desactivado por defecto: el endpoint muta el enrutado sin autenticación, así que se
@@ -1303,6 +1327,7 @@ impl std::fmt::Debug for IngressConfig {
             .field("max_tokens_cap", &self.max_tokens_cap)
             .field("forward_timeout", &self.forward_timeout)
             .field("skills", &self.skills)
+            .field("peer_skills", &self.peer_skills)
             .field("gossip_ingest", &self.gossip_ingest)
             .field("has_gossip_token", &self.gossip_token.is_some())
             .field("require_signed_gossip", &self.require_signed_gossip)
@@ -1336,6 +1361,7 @@ impl IngressConfig {
             max_tokens_cap: MAX_TOKENS_CAP,
             forward_timeout: Duration::from_secs(60),
             skills: BTreeMap::new(),
+            peer_skills: BTreeMap::new(),
             gossip_ingest: false,
             gossip_token: None,
             require_signed_gossip: false,
@@ -1383,6 +1409,7 @@ impl IngressState {
             forward_timeout: config.forward_timeout,
             router: LocalFirstExpertRouter::default(),
             skills: RwLock::new(config.skills),
+            peer_skills: RwLock::new(config.peer_skills),
             gossip_ingest: config.gossip_ingest,
             gossip_token: config.gossip_token,
             require_signed_gossip: config.require_signed_gossip,
@@ -1548,6 +1575,10 @@ impl IngressState {
     #[must_use]
     pub fn build_registry(&self) -> ExpertRegistry {
         let skills = self.skills_read();
+        let peer_skills = self
+            .peer_skills
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
         let local = self
             .backend
             .as_ref()
@@ -1591,7 +1622,7 @@ impl IngressState {
                     }
                     let latency = node
                         .capacities
-                        .get("latency_ms")
+                        .get(PEER_LATENCY_KEY)
                         .copied()
                         .unwrap_or(UNKNOWN_PEER_LATENCY_MS);
                     remote.push((
@@ -1602,7 +1633,14 @@ impl IngressState {
                                 model.clone(),
                                 LOCAL_EXPERT_LATENCY_MS,
                             );
-                            if let Some(skill) = skills.get(&model) {
+                            // La skill del **par** gana a la del modelo. `--skill modelo=skill`
+                            // declara por modelo porque hasta la `v3.3.0` era la única vía, y eso
+                            // impedía que dos pares con el mismo modelo tuvieran especialidades
+                            // distintas (fila 28). `--ingress-seed …,skill:x` declara por nodo, que
+                            // es más específico y por eso tiene precedencia.
+                            if let Some(skill) = peer_skills.get(&node.node_id) {
+                                handle = handle.with_skill(skill.clone());
+                            } else if let Some(skill) = skills.get(&model) {
                                 handle = handle.with_skill(skill.clone());
                             }
                             // La calidad **relativa al prompt** viaja al router, que es quien
@@ -1646,6 +1684,24 @@ impl IngressState {
     #[must_use]
     pub fn declared_skills(&self) -> BTreeMap<String, SkillTag> {
         self.skills_read().clone()
+    }
+
+    /// Lectura de las skills **por par**, tolerando un candado envenenado por el mismo motivo que
+    /// [`Self::skills_read`].
+    fn peer_skills_read(&self) -> RwLockReadGuard<'_, BTreeMap<String, SkillTag>> {
+        self.peer_skills
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Copia de las skills declaradas por par, para `/health` y para los tests.
+    ///
+    /// Se publica porque una etiqueta que sólo existe dentro del enrutado es imposible de
+    /// depurar: cuando una consulta acaba en el par equivocado, lo primero que hay que ver es qué
+    /// creía el nodo que era cada par.
+    #[must_use]
+    pub fn peer_skills(&self) -> BTreeMap<String, SkillTag> {
+        self.peer_skills_read().clone()
     }
 
     /// Peticiones que se quedaron sin destinatario y llegaron a esperar a que apareciera uno.
@@ -4054,6 +4110,10 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 "backend": state.has_backend(),
                 "mode": mode_label(&state.controller),
                 "skills": state.declared_skills(),
+                // Skills **por par**. `skills` está indexado por modelo, así que dos pares que
+                // sirvan el mismo modelo aparecen iguales ahí; aquí se ve qué se declaró para
+                // cada nodo con `--ingress-seed …,skill:valor`, que es lo que gana en el enrutado.
+                "peer_skills": state.peer_skills(),
                 "hedges_cancelled": state.hedges_cancelled(),
                 "remote_cancels_sent": state.remote_cancels_sent(),
                 "in_flight": state.in_flight_len(),
@@ -4448,6 +4508,99 @@ mod tests {
             controller,
             admission,
         ))
+    }
+
+    // -------------------------------------------------- skill y latencia por par
+
+    /// Estado sin motor con dos pares que sirven **el mismo** modelo y una skill declarada para
+    /// uno de ellos.
+    fn estado_con_dos_pares_del_mismo_modelo() -> Arc<IngressState> {
+        let registro = NodeRegistry::default();
+        for (id, puerto) in [("par-math", 9001_u16), ("par-code", 9002_u16)] {
+            let mut capacidades = BTreeMap::new();
+            capacidades.insert(INGRESS_PORT_KEY.to_owned(), f64::from(puerto));
+            let mut nodo =
+                mesh_discovery::DiscoveredNode::new(id, "127.0.0.1", puerto, capacidades);
+            nodo.local_models = vec!["ncm-compartido".to_owned()];
+            registro.upsert(nodo).expect("el registro acepta el par");
+        }
+        let controller = HecateModeController::new(ModeConfig::default());
+        let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
+        let mut config = IngressConfig::new("nodo-a", "ncm-chat");
+        config
+            .skills
+            .insert("ncm-compartido".to_owned(), SkillTag::new("general"));
+        config
+            .peer_skills
+            .insert("par-math".to_owned(), SkillTag::new("math"));
+        Arc::new(IngressState::new(
+            config, None, registro, controller, admission,
+        ))
+    }
+
+    #[test]
+    fn la_skill_del_par_gana_a_la_del_modelo_y_dos_pares_del_mismo_modelo_se_distinguen() {
+        // El caso que la fila 28 decía imposible: dos pares sirviendo **el mismo** modelo con
+        // especialidades distintas. Con `--skill modelo=skill` los dos salían iguales porque el
+        // mapa está indexado por modelo; con `--ingress-seed …,skill:x` cada uno tiene la suya.
+        let state = estado_con_dos_pares_del_mismo_modelo();
+
+        let expertos = state.build_registry();
+        let skill_de = |nombre: &str| {
+            expertos
+                .remote
+                .iter()
+                .find(|(nodo, _, _)| nodo.as_str() == nombre)
+                .and_then(|(_, handle, _)| handle.skill.clone())
+                .map(|skill| skill.as_str().to_owned())
+        };
+        assert_eq!(
+            skill_de("par-math").as_deref(),
+            Some("math"),
+            "la skill declarada por par tiene que ganar a la del modelo"
+        );
+        assert_eq!(
+            skill_de("par-code").as_deref(),
+            Some("general"),
+            "un par sin skill propia hereda la del modelo, que es el comportamiento anterior"
+        );
+        assert_eq!(
+            state.peer_skills().len(),
+            1,
+            "sólo se declaró una skill por par"
+        );
+    }
+
+    #[test]
+    fn la_latencia_declarada_en_la_semilla_llega_al_registro_de_expertos() {
+        // Antes de la `v3.4.0` un par declarado a mano entraba sin `latency_ms` y todos recibían
+        // `UNKNOWN_PEER_LATENCY_MS`, así que no se podía montar una flota heterogénea. Ahora la
+        // semilla escribe en el mapa de capacidades por donde ya entraba la de mDNS.
+        let registro = NodeRegistry::default();
+        for (id, puerto, latencia) in [("rapido", 9101_u16, 5.0_f64), ("lento", 9102, 50.0)] {
+            let mut capacidades = BTreeMap::new();
+            capacidades.insert(INGRESS_PORT_KEY.to_owned(), f64::from(puerto));
+            capacidades.insert(PEER_LATENCY_KEY.to_owned(), latencia);
+            let mut nodo =
+                mesh_discovery::DiscoveredNode::new(id, "127.0.0.1", puerto, capacidades);
+            nodo.local_models = vec!["ncm-chat".to_owned()];
+            registro.upsert(nodo).expect("el registro acepta el par");
+        }
+        let state = state_with(None, registro);
+        let expertos = state.build_registry();
+        let latencia_de = |nombre: &str| {
+            expertos
+                .remote
+                .iter()
+                .find(|(nodo, _, _)| nodo.as_str() == nombre)
+                .map(|(_, _, estimacion)| estimacion.network_ms)
+        };
+        assert_eq!(latencia_de("rapido"), Some(5.0));
+        assert_eq!(latencia_de("lento"), Some(50.0));
+        assert!(
+            latencia_de("lento") > latencia_de("rapido"),
+            "el router tiene que poder ordenar por la latencia declarada"
+        );
     }
 
     // -------------------------------------------------- cortacircuitos por par

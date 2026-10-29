@@ -175,8 +175,10 @@ OPCIONES DE `serve`:
   --backend <kind>        Motor del ingress: llama_cpp | vllm | mlc | mock
   --mock-backend          Atajo de --backend mock (no genera texto real)
   --backend-endpoint <url> Endpoint HTTP del motor (por defecto el de cada tipo)
-  --ingress-seed <id=url[,model]> Par de ingress conocido sin mDNS (repetible).
-                          Sin modelo se registra pero no recibe reenvíos.
+  --ingress-seed <id=url[,modelo][,skill:v][,latencia:ms]>  Par de ingress conocido sin mDNS
+                          (repetible). Sin modelo se registra pero no recibe reenvíos;
+                          `skill:v` declara la especialidad de ese par (gana a `--skill`) y
+                          `latencia:ms` su latencia declarada, para flotas heterogéneas.
   --ingress-max-tokens <n> Techo de tokens nuevos que el ingress acepta (512)
   --gossip-ingest         Acepta POST /v1/gossip sin autenticación (desactivado por defecto)
   --gossip-token <t>      Exige `Authorization: Bearer <t>` en POST /v1/gossip
@@ -355,6 +357,7 @@ const fn default_backend_endpoint(kind: BackendKind) -> &'static str {
 }
 
 /// Par de ingress declarado a mano en la línea de órdenes.
+#[derive(Debug)]
 struct IngressSeed {
     /// Identificador del par.
     node_id: String,
@@ -364,9 +367,19 @@ struct IngressSeed {
     port: u16,
     /// Modelo que el par sirve. `None` significa «no se sabe», no «el mío».
     model: Option<String>,
+    /// Skill que el operador declara para **este par**. Ver
+    /// [`ingress::IngressConfig::peer_skills`]: gana a la del modelo.
+    skill: Option<String>,
+    /// Latencia declarada del par, en milisegundos. `None` = no se declara nada y el router
+    /// aplica [`ingress::UNKNOWN_PEER_LATENCY_MS`], que es lo mismo que hacía antes.
+    ///
+    /// Es **declarada, no medida**: sirve para montar una flota con latencias distintas a mano y
+    /// para que el router tenga por dónde ordenar, no para afirmar cuánto tarda nadie.
+    declared_latency_ms: Option<f64>,
 }
 
-/// Lee los pares de ingress declarados a mano: `--ingress-seed id=url[,modelo]`.
+/// Lee los pares de ingress declarados a mano:
+/// `--ingress-seed id=url[,modelo][,skill:valor][,latencia:ms]`.
 ///
 /// mDNS es multicast y en algunas redes (o en un contenedor sin bridge) no funciona. La
 /// semilla es la vía explícita para ese caso: el operador declara el par y el nodo no tiene
@@ -377,11 +390,116 @@ struct IngressSeed {
 /// petición a un par por un modelo que no sirve produce un 404 en el mejor caso. Una semilla
 /// sin modelo se registra como par (sirve para latidos y para el modo) pero **no** es destino
 /// de reenvío, y el motivo queda en el log.
+///
+/// Desde la `v3.4.0` la semilla admite dos campos más, y son la respuesta a la fila 28 de
+/// `docs/audit/divergences.md`:
+///
+/// * `skill:valor` declara la especialidad de **ese par**, no de su modelo. Hasta la `v3.3.0`
+///   sólo existía `--skill modelo=skill`, y con él dos pares que sirvieran el mismo modelo no
+///   podían tener especialidades distintas.
+/// * `latencia:ms` declara su latencia en milisegundos. Antes, un par declarado a mano entraba
+///   sin `latency_ms` y el router le aplicaba `UNKNOWN_PEER_LATENCY_MS` a todos, así que una
+///   flota heterogénea no se podía montar desde la línea de órdenes.
+///
+/// **Un campo con `clave:valor` que no sea una de las dos claves conocidas es un error**, no un
+/// modelo: aceptarlo como modelo convertiría una errata (`skill=math`, con `=` en vez de `:`)
+/// en un par que no enruta nunca, y el síntoma aparecería lejos de la causa.
+fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
+    let mut seeds = Vec::new();
+    let mut index = 0;
+    while index < args.len() {
+        if args[index] != "--ingress-seed" {
+            index += 1;
+            continue;
+        }
+        let raw = args.get(index + 1).ok_or_else(|| {
+            "--ingress-seed necesita id=url[,modelo][,skill:valor][,latencia:ms]".to_owned()
+        })?;
+        let (node_id, rest) = raw
+            .split_once('=')
+            .ok_or_else(|| format!("--ingress-seed inválida: {raw} (falta '=')"))?;
+        if node_id.trim().is_empty() {
+            return Err(format!("--ingress-seed sin identificador: {raw}"));
+        }
+        let mut url: Option<&str> = None;
+        let mut model: Option<String> = None;
+        let mut skill: Option<String> = None;
+        let mut declared_latency_ms: Option<f64> = None;
+        for (posicion, bruto) in rest.split(',').enumerate() {
+            let campo = bruto.trim();
+            if posicion == 0 {
+                if campo.is_empty() {
+                    return Err(format!("--ingress-seed sin URL: {raw}"));
+                }
+                url = Some(campo);
+                continue;
+            }
+            if campo.is_empty() {
+                return Err(format!("--ingress-seed con campo vacío: {raw}"));
+            }
+            let Some((clave, valor)) = campo.split_once(':') else {
+                if model.is_some() {
+                    return Err(format!("--ingress-seed declara dos modelos: {raw}"));
+                }
+                model = Some(campo.to_owned());
+                continue;
+            };
+            let (clave, valor) = (clave.trim().to_lowercase(), valor.trim());
+            match clave.as_str() {
+                "skill" | "habilidad" => {
+                    if valor.is_empty() {
+                        return Err(format!("--ingress-seed con skill vacía: {raw}"));
+                    }
+                    skill = Some(valor.to_owned());
+                }
+                "latencia" | "latency" => {
+                    let ms: f64 = valor.parse().map_err(|_| {
+                        format!(
+                            "--ingress-seed con latencia inválida {valor:?}: se espera un número \
+                             de milisegundos"
+                        )
+                    })?;
+                    if !ms.is_finite() || ms < 0.0 {
+                        return Err(format!(
+                            "--ingress-seed con latencia fuera de rango: {valor:?}"
+                        ));
+                    }
+                    declared_latency_ms = Some(ms);
+                }
+                otra => {
+                    return Err(format!(
+                        "--ingress-seed con campo desconocido {otra:?} en {raw}: se admiten \
+                         `skill:valor` y `latencia:ms`"
+                    ));
+                }
+            }
+        }
+        let url = url.ok_or_else(|| format!("--ingress-seed sin URL: {raw}"))?;
+        let endpoint = mesh_worker_net::backend::http::Endpoint::parse(url)
+            .map_err(|error| format!("--ingress-seed con URL inválida {url}: {error}"))?;
+        seeds.push(IngressSeed {
+            node_id: node_id.trim().to_owned(),
+            host: endpoint.host,
+            port: endpoint.port,
+            model,
+            skill,
+            declared_latency_ms,
+        });
+        index += 2;
+    }
+    Ok(seeds)
+}
+
 /// Lee las skills declaradas por modelo: `--skill ncm-code=code`.
 ///
 /// Sin declaración, un experto es de propósito general y atiende cualquier consulta. Declarar
 /// una skill lo **restringe** a las consultas clasificadas con esa etiqueta, que es lo que
 /// permite que una consulta de código no se quede en un nodo de chat.
+///
+/// Desde la `v3.4.0` esta declaración **por modelo** convive con la declaración **por par** que
+/// admite `--ingress-seed …,skill:valor`, y la del par gana porque es más específica. Esta no se
+/// retira: sigue siendo la forma barata de etiquetar un modelo entero, y es la única que el
+/// gossip puede transportar (`GossipPayload::with_skill` viaja por modelo, no por nodo).
 fn parse_skills(args: &[String]) -> Result<BTreeMap<String, mesh_router::SkillTag>, String> {
     let mut skills = BTreeMap::new();
     let mut index = 0;
@@ -404,43 +522,6 @@ fn parse_skills(args: &[String]) -> Result<BTreeMap<String, mesh_router::SkillTa
         index += 2;
     }
     Ok(skills)
-}
-
-fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
-    let mut seeds = Vec::new();
-    let mut index = 0;
-    while index < args.len() {
-        if args[index] != "--ingress-seed" {
-            index += 1;
-            continue;
-        }
-        let raw = args
-            .get(index + 1)
-            .ok_or_else(|| "--ingress-seed necesita id=url[,modelo]".to_owned())?;
-        let (node_id, rest) = raw
-            .split_once('=')
-            .ok_or_else(|| format!("--ingress-seed inválida: {raw} (falta '=')"))?;
-        if node_id.trim().is_empty() {
-            return Err(format!("--ingress-seed sin identificador: {raw}"));
-        }
-        let (url, model) = match rest.split_once(',') {
-            Some((url, model)) => {
-                let model = model.trim();
-                (url.trim(), (!model.is_empty()).then(|| model.to_owned()))
-            }
-            None => (rest.trim(), None),
-        };
-        let endpoint = mesh_worker_net::backend::http::Endpoint::parse(url)
-            .map_err(|error| format!("--ingress-seed con URL inválida {url}: {error}"))?;
-        seeds.push(IngressSeed {
-            node_id: node_id.trim().to_owned(),
-            host: endpoint.host,
-            port: endpoint.port,
-            model,
-        });
-        index += 2;
-    }
-    Ok(seeds)
 }
 
 fn parse_layers(raw: &str) -> Result<Vec<LayerRange>, String> {
@@ -672,13 +753,27 @@ async fn serve(args: &[String]) -> CliResult {
     // lee para construir el registro de expertos). `NodeRegistry` es `Clone` con un `Arc`
     // dentro, así que las dos vistas son la misma.
     let node_registry = NodeRegistry::default();
+    // Skills declaradas **por par**. Se recogen aquí y viajan al `IngressConfig`, porque el mapa
+    // de skills del ingress está indexado por modelo y dos pares con el mismo modelo necesitan
+    // etiquetas distintas (fila 28 de `docs/audit/divergences.md`).
+    let mut peer_skills: BTreeMap<String, mesh_router::SkillTag> = BTreeMap::new();
     for seed in parse_seeds(args)? {
         let mut capacities = BTreeMap::new();
         capacities.insert(ingress::INGRESS_PORT_KEY.to_owned(), f64::from(seed.port));
-        let mut node = DiscoveredNode::new(seed.node_id, seed.host, seed.port, capacities);
+        // La latencia declarada entra por la misma puerta que la de mDNS —el mapa de
+        // capacidades—, así que `build_registry` la ve sin una vía nueva y sin saber de dónde
+        // vino. Es **declarada**: el registro de expertos la marca como tal y `/health` no la
+        // publica como medición.
+        if let Some(ms) = seed.declared_latency_ms {
+            capacities.insert(ingress::PEER_LATENCY_KEY.to_owned(), ms);
+        }
+        let mut node = DiscoveredNode::new(seed.node_id.clone(), seed.host, seed.port, capacities);
         "seed".clone_into(&mut node.source);
         node.local_models = seed.model.into_iter().collect();
         node_registry.upsert(node)?;
+        if let Some(skill) = seed.skill {
+            peer_skills.insert(seed.node_id, mesh_router::SkillTag::new(skill));
+        }
     }
     // El descubrimiento se arranca **después** de `bind`: necesita el puerto efectivo, que
     // con `--listen 127.0.0.1:0` sólo se conoce tras reservar el socket.
@@ -802,6 +897,10 @@ async fn serve(args: &[String]) -> CliResult {
             let mut tls_enabled = false;
             ingress_config.max_tokens_cap = max_tokens;
             ingress_config.skills = parse_skills(args)?;
+            // Las skills por par vienen de `--ingress-seed …,skill:valor` y ganan a las del
+            // modelo en `build_registry`. Sin esto, dos pares del mismo modelo compartirían
+            // etiqueta y no habría forma de declarar una flota especializada.
+            ingress_config.peer_skills = peer_skills;
             ingress_config.gossip_ingest = flag(args, "--gossip-ingest");
             ingress_config.gossip_token = value(args, "--gossip-token").map(str::to_owned);
             ingress_config.require_signed_gossip = flag(args, "--require-signed-gossip");
@@ -3187,6 +3286,77 @@ mod tests {
             "el cliente no habla TLS: una URL https debe rechazarse al arrancar"
         );
         assert!(parse_seeds(&["--ingress-seed".to_owned()]).is_err());
+    }
+
+    /// Atajo de las pruebas de semilla: una sola `--ingress-seed` con ese valor.
+    fn semilla(raw: &str) -> Result<IngressSeed, String> {
+        let args = vec!["--ingress-seed".to_owned(), raw.to_owned()];
+        parse_seeds(&args).map(|mut seeds| seeds.remove(0))
+    }
+
+    #[test]
+    fn una_semilla_admite_skill_y_latencia_en_cualquier_orden() {
+        // Los dos campos nuevos de la `v3.4.0`. El orden es libre porque el parser clasifica los
+        // campos por clave, no por posición: así una semilla escrita de memoria no falla por un
+        // detalle que no significa nada.
+        let directa = semilla("nodo-b=http://127.0.0.1:18081,ncm-math,skill:math,latencia:15")
+            .expect("semilla con skill y latencia");
+        assert_eq!(directa.model.as_deref(), Some("ncm-math"));
+        assert_eq!(directa.skill.as_deref(), Some("math"));
+        assert_eq!(directa.declared_latency_ms, Some(15.0));
+
+        let invertida = semilla("nodo-b=http://127.0.0.1:18081,latencia:15,skill:math,ncm-math")
+            .expect("el orden de los campos no importa");
+        assert_eq!(invertida.model.as_deref(), Some("ncm-math"));
+        assert_eq!(invertida.skill.as_deref(), Some("math"));
+        assert_eq!(invertida.declared_latency_ms, Some(15.0));
+    }
+
+    #[test]
+    fn una_semilla_sin_skill_ni_latencia_los_deja_vacios_y_no_inventa_cero() {
+        // Un cero de latencia declarado significaría «instantáneo», que es una afirmación; `None`
+        // significa «no lo sé», que es la verdad. El router aplica `UNKNOWN_PEER_LATENCY_MS`.
+        let par = semilla("nodo-b=http://127.0.0.1:18081,ncm-code").expect("semilla");
+        assert_eq!(par.skill, None);
+        assert_eq!(
+            par.declared_latency_ms, None,
+            "no se declara latencia por omisión"
+        );
+    }
+
+    #[test]
+    fn una_semilla_admite_latencia_fraccionaria_y_el_alias_en_ingles() {
+        let par = semilla("nodo-b=http://127.0.0.1:18081,latency:2.5").expect("semilla");
+        assert_eq!(par.declared_latency_ms, Some(2.5));
+        assert_eq!(
+            par.model, None,
+            "una clave conocida no se confunde con el modelo"
+        );
+    }
+
+    #[test]
+    fn una_semilla_con_un_campo_desconocido_se_rechaza_con_su_nombre() {
+        // La trampa que esto evita: `skill=math` (con `=` en vez de `:`) se leería como un
+        // *modelo* llamado `skill=math`, el par no enrutaría nunca y el síntoma aparecería en un
+        // `404` lejos del arranque. Mejor fallar al arrancar y decir qué clave sobra.
+        let error = semilla("nodo-b=http://127.0.0.1:18081,ncm-math,skill=math")
+            .expect_err("un campo desconocido tiene que fallar");
+        assert!(
+            error.contains("skill"),
+            "el error tiene que nombrar el campo: {error}"
+        );
+
+        assert!(semilla("nodo-b=http://127.0.0.1:18081,latencia:mucho").is_err());
+        assert!(
+            semilla("nodo-b=http://127.0.0.1:18081,latencia:-5").is_err(),
+            "una latencia negativa no es una latencia"
+        );
+        assert!(semilla("nodo-b=http://127.0.0.1:18081,skill:").is_err());
+        assert!(
+            semilla("nodo-b=http://127.0.0.1:18081,ncm-a,ncm-b").is_err(),
+            "dos modelos en la misma semilla es una errata, no una configuración"
+        );
+        assert!(semilla("nodo-b=http://127.0.0.1:18081,").is_err());
     }
 
     #[test]
