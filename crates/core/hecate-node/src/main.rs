@@ -187,6 +187,7 @@ OPCIONES DE `serve`:
   --gossip-host <ip>      Dirección que se publica en el anuncio (la de --listen)
   --gossip-fanout <n>     Pares a los que reenviar cada ronda (3 por defecto; 0 = todos)
   --peer-query-fanout <n> Pares a los que preguntar cuando falta un experto (3; 0 = no preguntar)
+  --peer-failure-threshold <n>  Fallos seguidos antes de dejar de llamar a un par (3; 0 = nunca)
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
   --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
                           (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
@@ -856,6 +857,13 @@ async fn serve(args: &[String]) -> CliResult {
             // el juez de referencia ordena candidatos pero no mide calidad de verdad: el aviso va
             // en el arranque para que nadie lo cite como un resultado.
             ingress_config.evaluate_quality = flag(args, "--evaluate-quality");
+            // Cortacircuitos por par: tras N fallos consecutivos se deja de llamar a ese par
+            // durante un tiempo, en vez de pagar su timeout en cada consulta. `0` lo apaga.
+            ingress_config.peer_failure_threshold = value(args, "--peer-failure-threshold")
+                .map(str::parse::<u32>)
+                .transpose()
+                .map_err(|error| format!("--peer-failure-threshold inválido: {error}"))?
+                .unwrap_or(ingress::PEER_FAILURE_THRESHOLD_DEFAULT);
             ingress_config.telomerase_counters = Some(telomerase_counters.clone());
             if ingress_config.evaluate_quality {
                 info!(

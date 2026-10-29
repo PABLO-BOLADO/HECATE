@@ -135,7 +135,7 @@ use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::Semaphore;
-use tracing::{debug, warn};
+use tracing::{debug, info, warn};
 
 /// Ruta que atiende continuaciones.
 pub const COMPLETIONS_PATH: &str = "/v1/completions";
@@ -395,6 +395,148 @@ pub fn normalizar_voto(texto: &str) -> String {
     let recortado =
         colapsado.trim_end_matches(['.', ',', ';', ':', '!', '?', '"', '\'', '»', ')', ']', '}']);
     recortado.to_lowercase()
+}
+
+/// Fallos consecutivos que se toleran a un par antes de dejar de llamarlo.
+///
+/// Tres, y el número importa: uno convertiría un corte de red momentáneo en una expulsión; cinco
+/// dejan que un par muerto cueste cinco timeouts antes de apartarlo. Con un `forward_timeout` de
+/// 60 s por omisión, tres fallos ya son tres minutos de espera para quien llama, así que el umbral
+/// tampoco puede ser mucho mayor.
+pub const PEER_FAILURE_THRESHOLD_DEFAULT: u32 = 3;
+
+/// Cuánto tiempo se aparta a un par degradado antes de darle otra oportunidad.
+///
+/// Sin esta espera, un par degradado **nunca** se rehabilitaría: se le deja de llamar, y como no
+/// se le llama no hay forma de observar que volvió. Con ella el comportamiento es el de un
+/// cortacircuitos: cerrado mientras contesta, abierto durante la espera, y una llamada de prueba
+/// al cumplirse el plazo que lo cierra si acierta.
+pub const PEER_DEMOTION_COOLDOWN: Duration = Duration::from_secs(30);
+
+/// Lo que se sabe de un par: cuántos fallos lleva seguidos y cuándo fue el último.
+#[derive(Debug, Clone, Copy)]
+struct FallosDelPar {
+    consecutivos: u32,
+    ultimo: Instant,
+}
+
+/// Cortacircuitos por par: cuenta fallos y aparta a los que no contestan.
+///
+/// # Qué problema resuelve
+///
+/// Hasta la `v3.1.0`, un par anunciado que se caía seguía en todas las listas de candidatos. Cada
+/// consulta pagaba su timeout, y el cliente recibía la latencia del nodo muerto **además** de la
+/// del que sí contestaba. El registro del descubrimiento no puede resolverlo: anunciarse es una
+/// declaración, no una prueba, y el anuncio de un nodo caído sigue circulando mientras alguien lo
+/// repita.
+///
+/// # Lo que no hace
+///
+/// No borra al par del registro ni lo saca del gossip: sólo deja de llamarlo por el camino de la
+/// petición. Un nodo fuera del gossip no podría volver nunca, porque nadie lo oiría reaparecer.
+///
+/// El estado se mide **por identificador de nodo** y no por dirección: un par que cambia de IP
+/// conserva su historial, que es lo que un operador espera al reiniciar un contenedor.
+#[derive(Debug)]
+pub struct PeerReliability {
+    umbral: u32,
+    espera: Duration,
+    fallos: std::sync::Mutex<BTreeMap<String, FallosDelPar>>,
+}
+
+impl PeerReliability {
+    /// Crea el contador. `umbral == 0` deja el mecanismo **apagado**.
+    #[must_use]
+    pub fn new(umbral: u32) -> Self {
+        Self::con_espera(umbral, PEER_DEMOTION_COOLDOWN)
+    }
+
+    /// Igual, con una espera explícita. Existe para que los tests no duerman 30 s.
+    #[must_use]
+    pub fn con_espera(umbral: u32, espera: Duration) -> Self {
+        Self {
+            umbral,
+            espera,
+            fallos: std::sync::Mutex::new(BTreeMap::new()),
+        }
+    }
+
+    /// Umbral configurado. `0` = desactivado.
+    #[must_use]
+    pub const fn umbral(&self) -> u32 {
+        self.umbral
+    }
+
+    /// Anota un fallo. Devuelve los fallos consecutivos que lleva.
+    pub fn registrar_fallo(&self, peer: &str) -> u32 {
+        let mut fallos = self.lock();
+        let entrada = fallos.entry(peer.to_owned()).or_insert(FallosDelPar {
+            consecutivos: 0,
+            ultimo: Instant::now(),
+        });
+        entrada.consecutivos = entrada.consecutivos.saturating_add(1);
+        entrada.ultimo = Instant::now();
+        entrada.consecutivos
+    }
+
+    /// Anota un acierto: el par vuelve a estar sano.
+    ///
+    /// Se **borra** la entrada en vez de poner el contador a cero. Dejar ceros acumulados haría
+    /// crecer el mapa con cada par que alguna vez falló, y un `/health` que lista degradados no
+    /// tiene por qué recorrer la historia entera del clúster.
+    pub fn registrar_exito(&self, peer: &str) {
+        self.lock().remove(peer);
+    }
+
+    /// `true` si hay que dejar de llamarlo ahora mismo.
+    #[must_use]
+    pub fn degradado(&self, peer: &str) -> bool {
+        if self.umbral == 0 {
+            return false;
+        }
+        let fallos = self.lock();
+        let Some(entrada) = fallos.get(peer) else {
+            return false;
+        };
+        entrada.consecutivos >= self.umbral && entrada.ultimo.elapsed() < self.espera
+    }
+
+    /// Los pares apartados **ahora**, con sus fallos. Para `/health`.
+    #[must_use]
+    pub fn degradados(&self) -> BTreeMap<String, u32> {
+        if self.umbral == 0 {
+            return BTreeMap::new();
+        }
+        self.lock()
+            .iter()
+            .filter(|(_, entrada)| {
+                entrada.consecutivos >= self.umbral && entrada.ultimo.elapsed() < self.espera
+            })
+            .map(|(peer, entrada)| (peer.clone(), entrada.consecutivos))
+            .collect()
+    }
+
+    /// Fallos consecutivos anotados para `peer`, sin mirar si está apartado.
+    ///
+    /// Es lo que un operador necesita para distinguir «nunca falló» de «falló y ya se rehabilitó»
+    /// cuando mira `/health` y no ve el par en `peers_degraded`.
+    #[must_use]
+    pub fn fallos_de(&self, peer: &str) -> u32 {
+        self.lock()
+            .get(peer)
+            .map_or(0, |entrada| entrada.consecutivos)
+    }
+
+    /// El candado, con el veneno tratado.
+    ///
+    /// Un `panic` mientras se sostenía el candado envenena el `Mutex` y `unwrap` propagaría el
+    /// pánico a cada petición siguiente. El estado que guarda son dos números; si se corrompió, lo
+    /// peor que puede pasar es contar mal unos fallos, y eso no justifica tumbar el ingress.
+    fn lock(&self) -> std::sync::MutexGuard<'_, BTreeMap<String, FallosDelPar>> {
+        self.fallos
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
 }
 
 /// Latencia declarada del experto local.
@@ -694,6 +836,8 @@ pub struct IngressState {
     telomerase_revision: Arc<std::sync::atomic::AtomicU64>,
     /// Nodos que cedieron su adaptador en la última ronda con éxito.
     telomerase_contributors: Arc<std::sync::atomic::AtomicU64>,
+    /// Cortacircuitos por par: aparta a los que dejan de contestar. Ver [`PeerReliability`].
+    reliability: PeerReliability,
 }
 
 /// Contadores que la tarea de fondo de telomerasa publica a través del estado del ingress.
@@ -826,6 +970,10 @@ pub struct IngressConfig {
     /// `/health` miren **los mismos** átomos: con dos juegos, el contador diría la verdad y el
     /// informe mentiría.
     pub telomerase_counters: Option<TelomeraseCounters>,
+    /// Fallos consecutivos antes de apartar a un par. `0` desactiva el mecanismo.
+    ///
+    /// Ver [`PeerReliability`]: se le deja de llamar un rato, no se le borra del registro.
+    pub peer_failure_threshold: u32,
 }
 
 impl std::fmt::Debug for IngressConfig {
@@ -856,6 +1004,7 @@ impl std::fmt::Debug for IngressConfig {
             .field("skill_aggregate", &self.skill_aggregate)
             .field("evaluate_quality", &self.evaluate_quality)
             .field("evaluator", &self.evaluator)
+            .field("peer_failure_threshold", &self.peer_failure_threshold)
             .finish_non_exhaustive()
     }
 }
@@ -885,6 +1034,7 @@ impl IngressConfig {
             evaluate_quality: false,
             evaluator: None,
             telomerase_counters: None,
+            peer_failure_threshold: PEER_FAILURE_THRESHOLD_DEFAULT,
         }
     }
 }
@@ -943,7 +1093,14 @@ impl IngressState {
             telomerase_rounds: Arc::clone(&counters.rounds),
             telomerase_revision: Arc::clone(&counters.revision),
             telomerase_contributors: Arc::clone(&counters.contributors),
+            reliability: PeerReliability::new(config.peer_failure_threshold),
         }
+    }
+
+    /// Pares apartados ahora mismo, con sus fallos consecutivos. Para `/health`.
+    #[must_use]
+    pub fn peers_degraded(&self) -> BTreeMap<String, u32> {
+        self.reliability.degradados()
     }
 
     /// Rondas de telomerasa ejecutadas por la tarea de fondo.
@@ -1225,8 +1382,14 @@ impl IngressState {
 
     /// Pares con puerto de ingress conocido: los únicos a los que se puede preguntar.
     ///
-    /// Devuelve `(node_id, base_url)` y excluye a este nodo. Se lee del registro vivo porque un
-    /// par descubierto hace un segundo ya vale para preguntarle.
+    /// Devuelve `(node_id, base_url)` y excluye a este nodo **y a los pares degradados**. Se lee
+    /// del registro vivo porque un par descubierto hace un segundo ya vale para preguntarle.
+    ///
+    /// # Por qué se filtra aquí y no en el registro
+    ///
+    /// Porque el descubrimiento tiene que seguir oyendo al par: si se le saca del registro, su
+    /// anuncio de vuelta no llega y el cortacircuitos no se cierra nunca. Aquí sólo se decide a
+    /// quién se **llama**, que es lo que se paga en latencia.
     fn peers_with_ingress(&self) -> Vec<(String, String)> {
         let Ok(nodes) = self.registry.snapshot() else {
             return Vec::new();
@@ -1234,6 +1397,7 @@ impl IngressState {
         nodes
             .into_iter()
             .filter(|node| node.node_id != self.node_id)
+            .filter(|node| !self.reliability.degradado(&node.node_id))
             .filter_map(|node| {
                 let port = node.capacities.get(INGRESS_PORT_KEY).copied()?;
                 if !(1.0..=f64::from(u16::MAX)).contains(&port) || node.host.trim().is_empty() {
@@ -2207,15 +2371,45 @@ impl IngressState {
             return error_body(502, &format!("URL de reenvío inválida: {peer}"));
         };
         match post_json(&endpoint, &body, self.forward_timeout).await {
-            Ok(response) => match serde_json::from_str::<serde_json::Value>(&response.body) {
-                Ok(value) => (response.status, value),
-                Err(error) => error_body(
-                    response.status,
-                    &format!("el par devolvió un cuerpo que no es JSON: {error}"),
-                ),
-            },
+            Ok(response) => {
+                // Un `5xx` es el par diciendo que no puede, y cuenta como fallo. Un `4xx` es el
+                // par diciendo que la petición está mal: eso no se arregla reintentando ni
+                // apartando al par, así que no toca el contador.
+                if response.status >= 500 {
+                    let fallos = self.reliability.registrar_fallo(node.as_str());
+                    warn!(peer = %node, fallos, "el par contestó un error de servidor");
+                } else {
+                    // Se lee **antes** de borrar: `registrar_exito` elimina la entrada, y sin esta
+                    // lectura no habría forma de saber si el par volvió o si nunca se fue. La
+                    // línea de «volvió» es la que cierra el cortacircuitos en el log.
+                    let previos = self.reliability.fallos_de(node.as_str());
+                    self.reliability.registrar_exito(node.as_str());
+                    if previos > 0 {
+                        info!(
+                            peer = %node,
+                            previos,
+                            "el par volvió a contestar: fallos consecutivos borrados"
+                        );
+                    }
+                }
+                match serde_json::from_str::<serde_json::Value>(&response.body) {
+                    Ok(value) => (response.status, value),
+                    Err(error) => error_body(
+                        response.status,
+                        &format!("el par devolvió un cuerpo que no es JSON: {error}"),
+                    ),
+                }
+            }
             Err(error) => {
-                warn!(node = %self.node_id, peer = %node, %error, "reenvío fallido");
+                let fallos = self.reliability.registrar_fallo(node.as_str());
+                warn!(
+                    node = %self.node_id,
+                    peer = %node,
+                    fallos,
+                    umbral = self.reliability.umbral(),
+                    %error,
+                    "reenvío fallido"
+                );
                 error_body(502, &format!("no se pudo reenviar a {node}: {error}"))
             }
         }
@@ -3278,30 +3472,36 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
         return (
             200,
             serde_json::json!({
-                    "alive": true,
-                    "node": state.node_id(),
-                    "model": state.model(),
-                    "backend": state.has_backend(),
-                    "mode": mode_label(&state.controller),
-                    "skills": state.declared_skills(),
-                    "hedges_cancelled": state.hedges_cancelled(),
-                    "remote_cancels_sent": state.remote_cancels_sent(),
-                    "in_flight": state.in_flight_len(),
-                    "discovery_waits": state.discovery_waits(),
-                    "discovery_rescued": state.discovery_rescued(),
-                    "peer_queries_sent": state.peer_queries_sent(),
-                    "peer_queries_answered": state.peer_queries_answered(),
-                    "peer_queries_relayed": state.peer_queries_relayed(),
-            "peers_rejected": state.peers_rejected(),
-                    // Telomerasa: si la tarea de fondo está viva se ve aquí. Una ronda que no
-                    // produce fusión sube `rounds` y no `revision`, y esa diferencia es la que
-                    // distingue «el grifo está abierto» de «el enjambre aprendió algo».
-                    "telomerase_rounds": state.telomerase_rounds(),
-                    "telomerase_revision": state.telomerase_revision(),
-                    "telomerase_contributors": state.telomerase_contributors(),
-                    "gossip_require_signed": state.require_signed_gossip,
-                    "gossip_pinned_nodes": state.pinned_nodes(),
-                }),
+                "alive": true,
+                "node": state.node_id(),
+                "model": state.model(),
+                "backend": state.has_backend(),
+                "mode": mode_label(&state.controller),
+                "skills": state.declared_skills(),
+                "hedges_cancelled": state.hedges_cancelled(),
+                "remote_cancels_sent": state.remote_cancels_sent(),
+                "in_flight": state.in_flight_len(),
+                "discovery_waits": state.discovery_waits(),
+                "discovery_rescued": state.discovery_rescued(),
+                "peer_queries_sent": state.peer_queries_sent(),
+                "peer_queries_answered": state.peer_queries_answered(),
+                "peer_queries_relayed": state.peer_queries_relayed(),
+                "peers_rejected": state.peers_rejected(),
+                // Cortacircuitos por par: `peers_degraded` dice a quién se ha dejado de
+                // llamar y cuántos fallos lleva. Sin esta cifra, un nodo que responde «más
+                // rápido» porque se ha quedado sin pares a los que preguntar parecería una
+                // mejora.
+                "peer_failure_threshold": state.reliability.umbral(),
+                "peers_degraded": state.peers_degraded(),
+                // Telomerasa: si la tarea de fondo está viva se ve aquí. Una ronda que no
+                // produce fusión sube `rounds` y no `revision`, y esa diferencia es la que
+                // distingue «el grifo está abierto» de «el enjambre aprendió algo».
+                "telomerase_rounds": state.telomerase_rounds(),
+                "telomerase_revision": state.telomerase_revision(),
+                "telomerase_contributors": state.telomerase_contributors(),
+                "gossip_require_signed": state.require_signed_gossip,
+                "gossip_pinned_nodes": state.pinned_nodes(),
+            }),
         );
     }
     if request.method != "POST" {
@@ -3559,6 +3759,87 @@ mod tests {
             controller,
             admission,
         ))
+    }
+
+    // -------------------------------------------------- cortacircuitos por par
+    #[test]
+    fn un_par_no_se_aparta_antes_del_umbral() {
+        let fiabilidad = PeerReliability::new(3);
+        assert!(
+            !fiabilidad.degradado("b"),
+            "un par desconocido no está apartado"
+        );
+        assert_eq!(fiabilidad.registrar_fallo("b"), 1);
+        assert!(!fiabilidad.degradado("b"));
+        assert_eq!(fiabilidad.registrar_fallo("b"), 2);
+        assert!(
+            !fiabilidad.degradado("b"),
+            "dos fallos con umbral 3 no apartan"
+        );
+        assert!(fiabilidad.degradados().is_empty());
+    }
+
+    #[test]
+    fn un_par_se_aparta_al_llegar_al_umbral_y_lo_declara() {
+        let fiabilidad = PeerReliability::new(3);
+        for esperado in 1..=3 {
+            assert_eq!(fiabilidad.registrar_fallo("b"), esperado);
+        }
+        assert!(fiabilidad.degradado("b"));
+        let apartados = fiabilidad.degradados();
+        assert_eq!(apartados.get("b").copied(), Some(3));
+        // Otro par no arrastra el fallo del primero: el estado es por nodo.
+        assert!(!fiabilidad.degradado("d"));
+    }
+
+    #[test]
+    fn un_acierto_borra_los_fallos_y_rehabilita() {
+        let fiabilidad = PeerReliability::new(2);
+        fiabilidad.registrar_fallo("b");
+        fiabilidad.registrar_fallo("b");
+        assert!(fiabilidad.degradado("b"));
+        fiabilidad.registrar_exito("b");
+        assert!(
+            !fiabilidad.degradado("b"),
+            "un acierto tiene que rehabilitar"
+        );
+        assert_eq!(
+            fiabilidad.fallos_de("b"),
+            0,
+            "el acierto borra la entrada, no la deja a cero"
+        );
+        assert!(fiabilidad.degradados().is_empty());
+    }
+
+    #[test]
+    fn umbral_cero_no_aparta_a_nadie() {
+        let fiabilidad = PeerReliability::new(0);
+        for _ in 0..100 {
+            fiabilidad.registrar_fallo("b");
+        }
+        assert!(
+            !fiabilidad.degradado("b"),
+            "umbral 0 es el mecanismo apagado"
+        );
+        assert!(fiabilidad.degradados().is_empty());
+        // Los fallos se siguen contando: apagar la expulsión no apaga la observación.
+        assert_eq!(fiabilidad.fallos_de("b"), 100);
+    }
+
+    #[test]
+    fn la_espera_del_cortacircuitos_devuelve_al_par_a_la_lista_sin_que_conteste() {
+        // `con_espera` existe exactamente para esto: probar la reapertura sin dormir 30 s.
+        let fiabilidad = PeerReliability::con_espera(1, Duration::from_millis(20));
+        fiabilidad.registrar_fallo("b");
+        assert!(fiabilidad.degradado("b"), "recién fallado, está apartado");
+        std::thread::sleep(Duration::from_millis(40));
+        assert!(
+            !fiabilidad.degradado("b"),
+            "cumplida la espera se le da otra oportunidad: sin esto un par apartado no vuelve nunca"
+        );
+        // Y si vuelve a fallar, se aparta otra vez: es un cortacircuitos, no una amnistía.
+        fiabilidad.registrar_fallo("b");
+        assert!(fiabilidad.degradado("b"));
     }
 
     // -------------------------------------------------- agregación por voto
@@ -4210,6 +4491,46 @@ mod tests {
         assert_eq!(node_id.as_str(), "nodo-b");
         assert_eq!(handle.model_id, "ncm-code");
         assert!(!estimate.measured, "la latencia del par es declarada");
+    }
+
+    #[tokio::test]
+    async fn un_par_degradado_deja_de_ser_destino_y_lo_dice_el_health() {
+        // El par está anunciado y vivo en el registro: lo único que cambia es que ha fallado
+        // suficientes veces. Ese es exactamente el caso que el registro no puede resolver.
+        let registry = NodeRegistry::default();
+        let mut capacities = BTreeMap::new();
+        capacities.insert(INGRESS_PORT_KEY.to_owned(), 8081.0);
+        registry
+            .add_seed("nodo-b", "127.0.0.1", 17010, capacities)
+            .expect("semilla válida");
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            registry,
+        );
+        assert_eq!(
+            state.peers_with_ingress().len(),
+            1,
+            "sin fallos, el par es un destino válido"
+        );
+
+        for _ in 0..PEER_FAILURE_THRESHOLD_DEFAULT {
+            state.reliability.registrar_fallo("nodo-b");
+        }
+
+        assert!(
+            state.peers_with_ingress().is_empty(),
+            "un par degradado no puede seguir siendo destino: cada consulta pagaría su timeout"
+        );
+        assert_eq!(
+            state.peers_degraded().get("nodo-b").copied(),
+            Some(PEER_FAILURE_THRESHOLD_DEFAULT),
+            "/health tiene que decir a quién se ha dejado de llamar"
+        );
+
+        // Y un acierto lo devuelve a la lista: el cortacircuitos se cierra solo.
+        state.reliability.registrar_exito("nodo-b");
+        assert_eq!(state.peers_with_ingress().len(), 1);
+        assert!(state.peers_degraded().is_empty());
     }
 
     #[tokio::test]
