@@ -189,7 +189,8 @@ OPCIONES DE `serve`:
   --peer-query-fanout <n> Pares a los que preguntar cuando falta un experto (3; 0 = no preguntar)
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
   --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
-                          (el texto más largo) o `quality` (la puntuación más alta)
+                          (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
+                          respuesta que más especialistas repiten)
   --evaluate-quality      Puntúa cada respuesta y publica `quality_score` en el JSON
   --enable-telomerase     Dispara rondas de fusión de adaptadores cada --telomerase-interval-secs
   --telomerase-interval-secs <n>  Segundos entre rondas (60 por omisión)

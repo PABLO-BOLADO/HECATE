@@ -305,6 +305,25 @@ pub enum SkillAggregation {
     ///
     /// Cuesta lo mismo que [`Self::Longest`]: la latencia del más lento de los `k`.
     Quality,
+    /// Se espera a **todos** y gana la respuesta que más especialistas repiten.
+    ///
+    /// # Qué cuenta como «la misma respuesta»
+    ///
+    /// Se comparan los textos **normalizados**: minúsculas, espacios colapsados, extremos
+    /// recortados y puntuación final fuera. Es una decisión, no una verdad: dos modelos que
+    /// contesten `4` y `4.` votan lo mismo, y dos que contesten `4` y `cuatro` **no** votan lo
+    /// mismo aunque digan lo mismo. Se elige así porque la alternativa —un juez semántico— es lo
+    /// que [`Self::Quality`] ya hace, y un voto que consulta al juez deja de ser un voto.
+    ///
+    /// # Por qué existe, si `Quality` ya elige
+    ///
+    /// Porque miden cosas distintas. `Quality` pregunta «¿esta respuesta atiende a la pregunta?»;
+    /// el voto pregunta «¿cuántos coinciden?». Un enjambre de especialistas pequeños y parecidos
+    /// puede acertar por consenso donde el juez se equivoca, y al revés. Tener los dos —y no
+    /// elegir uno en nombre del usuario— es lo honesto cuando no hay datos que digan cuál gana.
+    ///
+    /// Cuesta la latencia del más lento de los `k`, igual que los otros dos agregadores.
+    Vote,
 }
 
 impl SkillAggregation {
@@ -315,31 +334,34 @@ impl SkillAggregation {
             Self::First => "first",
             Self::Longest => "longest",
             Self::Quality => "quality",
+            Self::Vote => "vote",
         }
     }
 
     /// Si el modo necesita recoger **todas** las respuestas antes de decidir.
     ///
-    /// `First` se queda con la primera que acierta y cancela el resto. Los otros dos esperan: uno
-    /// para medir longitudes, otro para puntuar. Tenerlo en un método y no repetido en cada `if`
-    /// evita que un modo nuevo se olvide en uno de los dos sitios.
+    /// `First` se queda con la primera que acierta y cancela el resto. Los otros tres esperan: dos
+    /// para medir longitudes o puntuar, y el voto porque **no se puede contar lo que no se ha
+    /// recogido**. Tenerlo en un método y no repetido en cada `if` evita que un modo nuevo se
+    /// olvide en uno de los dos sitios.
     #[must_use]
     pub const fn collects_all(self) -> bool {
-        matches!(self, Self::Longest | Self::Quality)
+        matches!(self, Self::Longest | Self::Quality | Self::Vote)
     }
 
     /// Interpreta el valor de `--skill-aggregate`.
     ///
     /// # Errors
     ///
-    /// Devuelve un mensaje con el valor recibido si no es `first`, `longest` ni `quality`.
+    /// Devuelve un mensaje con el valor recibido si no es `first`, `longest`, `quality` ni `vote`.
     pub fn parse(raw: &str) -> Result<Self, String> {
         match raw.trim().to_ascii_lowercase().as_str() {
             "first" => Ok(Self::First),
             "longest" => Ok(Self::Longest),
             "quality" => Ok(Self::Quality),
+            "vote" => Ok(Self::Vote),
             other => Err(format!(
-                "agregación desconocida: {other:?} (usa `first`, `longest` o `quality`)"
+                "agregación desconocida: {other:?} (usa `first`, `longest`, `quality` o `vote`)"
             )),
         }
     }
@@ -358,6 +380,22 @@ impl std::fmt::Display for SkillAggregation {
 /// doméstico tiene declarado por skill; el techo existe para que `--skill-top-k 1000` no sea una
 /// forma de negación de servicio que el operador se hace a sí mismo.
 pub const SKILL_TOP_K_MAX: usize = 8;
+
+/// Normaliza un texto para contarlo como voto en [`SkillAggregation::Vote`].
+///
+/// Minúsculas, espacios colapsados a uno y puntuación final fuera. **No** quita acentos ni
+/// sinónimos: `4` y `cuatro` son votos distintos, y eso se declara en lugar de disimularlo. Un
+/// normalizador más listo sería un juez, y un voto que consulta al juez no es un voto.
+///
+/// Se conserva en una función libre y no en un método para poder probarla sola: es la decisión
+/// que hace que el voto signifique algo, y merece su propia prueba.
+#[must_use]
+pub fn normalizar_voto(texto: &str) -> String {
+    let colapsado = texto.split_whitespace().collect::<Vec<_>>().join(" ");
+    let recortado =
+        colapsado.trim_end_matches(['.', ',', ';', ':', '!', '?', '"', '\'', '»', ')', ']', '}']);
+    recortado.to_lowercase()
+}
 
 /// Latencia declarada del experto local.
 ///
@@ -2332,6 +2370,9 @@ impl IngressState {
                     started,
                 );
             }
+            if self.skill_aggregate == SkillAggregation::Vote {
+                return Self::agregar_por_voto(&recogidas, &modelos, &routing_note, started);
+            }
             return Self::agregar_por_longitud(&recogidas, &modelos, &routing_note, started);
         }
 
@@ -2423,6 +2464,109 @@ impl IngressState {
                 "skill_moe_agreement".to_owned(),
                 serde_json::json!(if unanime { "unanime" } else { "divergente" }),
             );
+            map.insert(
+                "skill_moe_discarded".to_owned(),
+                serde_json::json!(descartadas),
+            );
+        }
+        (status, value)
+    }
+
+    /// Elige entre varias respuestas de especialistas la que más especialistas repiten.
+    ///
+    /// # Qué se declara en la respuesta
+    ///
+    /// - `skill_moe` y `skill_moe_models`: el coste pagado, igual que en los otros caminos.
+    /// - `skill_moe_votes`: cuántos votos recibió cada respuesta distinta, en orden de aparición.
+    ///   Sin este vector, «ganó por mayoría» es una afirmación que quien lee no puede comprobar.
+    /// - `skill_moe_winner_votes`: los votos del ganador.
+    /// - `skill_moe_agreement`: `"unanime"` si sólo hay una respuesta distinta, `"mayoria"` si el
+    ///   ganador pasa de la mitad, `"relativa"` si gana sin llegar a la mitad.
+    /// - `skill_moe_discarded`: cuántas respuestas se descartaron al elegir.
+    ///
+    /// # El desempate
+    ///
+    /// Gana el grupo con más votos; si hay empate, el que apareció **antes** en el orden de
+    /// reclutamiento. Es determinista y se puede reproducir, que es lo único que se le puede pedir
+    /// a un desempate.
+    fn agregar_por_voto(
+        recogidas: &[(usize, u16, serde_json::Value)],
+        modelos: &[String],
+        routing_note: &str,
+        started: Instant,
+    ) -> (u16, serde_json::Value) {
+        // Se agrupa por texto normalizado y se guarda el índice de cada especialista que votó eso.
+        let mut grupos: Vec<(String, Vec<usize>)> = Vec::new();
+        for (index, _, value) in recogidas {
+            let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
+                continue;
+            };
+            let clave = normalizar_voto(texto);
+            match grupos.iter_mut().find(|(otra, _)| *otra == clave) {
+                Some((_, indices)) => indices.push(*index),
+                None => grupos.push((clave, vec![*index])),
+            }
+        }
+
+        // El máximo por comparación estricta, no `max_by_key`: `max_by_key` se queda con el ÚLTIMO
+        // máximo, y aquí el desempate declarado es «el primero que apareció».
+        let mut mejor: Option<&(String, Vec<usize>)> = None;
+        for grupo in &grupos {
+            if mejor.is_none_or(|actual| grupo.1.len() > actual.1.len()) {
+                mejor = Some(grupo);
+            }
+        }
+        let Some((_, indices)) = mejor else {
+            return error_body(
+                502,
+                "ningún especialista devolvió una respuesta aprovechable",
+            );
+        };
+        let Some(ganador) = indices.first().copied() else {
+            return error_body(
+                502,
+                "ningún especialista devolvió una respuesta aprovechable",
+            );
+        };
+        let Some((_, status, value)) = recogidas.iter().find(|(index, ..)| *index == ganador)
+        else {
+            return error_body(
+                502,
+                "el ganador del voto no está entre las respuestas recogidas",
+            );
+        };
+        let (status, value) = (*status, value);
+
+        let votos: Vec<usize> = grupos.iter().map(|(_, indices)| indices.len()).collect();
+        let ganadores = indices.len();
+        let total = recogidas.len();
+        let descartadas = total.saturating_sub(ganadores);
+        let acuerdo = if grupos.len() == 1 {
+            "unanime"
+        } else if ganadores * 2 > total {
+            "mayoria"
+        } else {
+            "relativa"
+        };
+        let resumen = format!(
+            "{routing_note}; skill-moe a {total} especialistas ({}), ganó por voto la respuesta de \
+             {} con {ganadores} de {total} ({acuerdo}, {descartadas} descartadas)",
+            modelos.join(", "),
+            modelos.get(ganador).map_or("un experto", String::as_str)
+        );
+        let (status, mut value) = Self::annotate(status, value.clone(), resumen, started, None);
+        if let Some(map) = value.as_object_mut() {
+            map.insert("skill_moe".to_owned(), serde_json::json!(modelos.len()));
+            map.insert(
+                "skill_moe_models".to_owned(),
+                serde_json::json!(modelos.to_vec()),
+            );
+            map.insert("skill_moe_votes".to_owned(), serde_json::json!(votos));
+            map.insert(
+                "skill_moe_winner_votes".to_owned(),
+                serde_json::json!(ganadores),
+            );
+            map.insert("skill_moe_agreement".to_owned(), serde_json::json!(acuerdo));
             map.insert(
                 "skill_moe_discarded".to_owned(),
                 serde_json::json!(descartadas),
@@ -3417,7 +3561,102 @@ mod tests {
         ))
     }
 
-    // -------------------------------------------------- cancelación remota
+    // -------------------------------------------------- agregación por voto
+    #[test]
+    fn el_aggregate_vote_se_parsea_y_se_declara() {
+        let modo = SkillAggregation::parse(" Vote ").expect("vote es una agregación válida");
+        assert_eq!(modo, SkillAggregation::Vote);
+        assert_eq!(modo.as_str(), "vote");
+        assert_eq!(modo.to_string(), "vote");
+        // El voto no puede decidirse con la primera respuesta: contar exige haber recogido.
+        assert!(modo.collects_all(), "el voto tiene que esperar a todos");
+        // El mensaje de error enumera las cuatro, o quien se equivoque no sabrá que existe.
+        let error = SkillAggregation::parse("pluralidad").expect_err("no es una agregación");
+        assert!(
+            error.contains("vote"),
+            "el error no menciona `vote`: {error}"
+        );
+    }
+
+    #[test]
+    fn normalizar_voto_junta_lo_igual_y_separa_lo_que_no_lo_es() {
+        // Puntuación final, mayúsculas y espacios de más: la misma respuesta.
+        assert_eq!(normalizar_voto("  4.  "), normalizar_voto("4"));
+        assert_eq!(
+            normalizar_voto("Son   CUATRO"),
+            normalizar_voto("son cuatro")
+        );
+        assert_eq!(normalizar_voto("«no»"), normalizar_voto("«no"));
+        // Y lo que no es lo mismo, no se junta. `4` y `cuatro` dicen lo mismo y no votan igual:
+        // es la limitación declarada del normalizador, no un descuido.
+        assert_ne!(normalizar_voto("4"), normalizar_voto("cuatro"));
+        // La puntuación de en medio no se toca: sólo se recorta el final.
+        assert_eq!(normalizar_voto("a, b."), "a, b");
+    }
+
+    #[test]
+    fn el_voto_gana_la_respuesta_mas_repetida_y_lo_declara() {
+        let recogidas = vec![
+            (0, 200, serde_json::json!({"text": "4"})),
+            (1, 200, serde_json::json!({"text": "4."})),
+            (2, 200, serde_json::json!({"text": "cinco"})),
+        ];
+        let modelos = vec!["m0".to_owned(), "m1".to_owned(), "m2".to_owned()];
+        let (status, value) =
+            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now());
+        assert_eq!(status, 200);
+        // Gana la primera respuesta, no la última: el desempate declarado es «el que llegó antes».
+        assert_eq!(value["text"], serde_json::json!("4"));
+        assert_eq!(value["skill_moe_votes"], serde_json::json!([2, 1]));
+        assert_eq!(value["skill_moe_winner_votes"], serde_json::json!(2));
+        assert_eq!(value["skill_moe_agreement"], serde_json::json!("mayoria"));
+        assert_eq!(value["skill_moe_discarded"], serde_json::json!(1));
+        assert_eq!(value["skill_moe"], serde_json::json!(3));
+    }
+
+    #[test]
+    fn un_voto_sin_mayoria_se_declara_relativo_y_gana_el_primero() {
+        let recogidas = vec![
+            (0, 200, serde_json::json!({"text": "a"})),
+            (1, 200, serde_json::json!({"text": "b"})),
+            (2, 200, serde_json::json!({"text": "c"})),
+        ];
+        let modelos = vec!["m0".to_owned(), "m1".to_owned(), "m2".to_owned()];
+        let (status, value) =
+            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now());
+        assert_eq!(status, 200);
+        assert_eq!(value["text"], serde_json::json!("a"));
+        assert_eq!(value["skill_moe_votes"], serde_json::json!([1, 1, 1]));
+        // Tres respuestas distintas y ninguna mayoría: decirlo es la diferencia entre agregar y
+        // fingir consenso.
+        assert_eq!(value["skill_moe_agreement"], serde_json::json!("relativa"));
+        assert_eq!(value["skill_moe_discarded"], serde_json::json!(2));
+    }
+
+    #[test]
+    fn un_voto_unanime_se_declara_unanime_y_no_descarta_nada() {
+        let recogidas = vec![
+            (0, 200, serde_json::json!({"text": "igual"})),
+            (1, 200, serde_json::json!({"text": "Igual."})),
+        ];
+        let modelos = vec!["m0".to_owned(), "m1".to_owned()];
+        let (_, value) =
+            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now());
+        assert_eq!(value["skill_moe_votes"], serde_json::json!([2]));
+        assert_eq!(value["skill_moe_agreement"], serde_json::json!("unanime"));
+        assert_eq!(value["skill_moe_discarded"], serde_json::json!(0));
+    }
+
+    #[test]
+    fn votar_sin_texto_aprovechable_es_502_y_no_un_consenso_inventado() {
+        let recogidas = vec![(0, 200, serde_json::json!({"otra_cosa": 1}))];
+        let modelos = vec!["m0".to_owned()];
+        let (status, value) =
+            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now());
+        assert_eq!(status, 502);
+        assert!(value.get("skill_moe_votes").is_none());
+    }
+
     #[tokio::test]
     async fn cancelar_una_peticion_que_no_existe_es_200_y_dice_que_no() {
         // Una carrera normal: la petición terminó antes de que llegara la cancelación. Eso no es
