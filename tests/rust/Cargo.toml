@@ -20,6 +20,9 @@ proptest.workspace = true
 mesh_orchestrator.workspace = true
 mesh_profiler.workspace = true
 mesh_proto.workspace = true
+# El juez de calidad y su banco de cien tareas. Es el motivo de que el crate exista: hasta la
+# `v3.2.0` vivían dentro del binario y desde aquí no se podían nombrar (fila 25).
+mesh_quality.workspace = true
 mesh_router.workspace = true
 mesh_scheduler.workspace = true
 mesh-worker-net.workspace = true

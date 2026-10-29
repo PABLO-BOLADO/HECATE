@@ -24,6 +24,7 @@ HECATE/
 │   │   ├── mesh-router/          # enrutamiento y failover
 │   │   ├── mesh-scheduler/       # reparto de capas, model zoo, selector
 │   │   ├── mesh-worker-net/      # framing, pool, clientes gRPC
+│   │   ├── mesh-quality/         # juez de calidad y banco de 100 tareas
 │   │   └── mesh-orchestrator/    # clúster, crecimiento, host_guard
 │   └── experimental/             # API inestable (hoy vacío, ver su README)
 ├── python/hecate/                # plano de datos (PyTorch, tokenizador, LoRA)
@@ -152,6 +153,7 @@ hecate-node → mesh-orchestrator → mesh-scheduler → mesh-profiler
             ↘ mesh-router      → mesh-scheduler
             ↘ mesh-discovery
             ↘ mesh-worker-net  → mesh-proto
+            ↘ mesh-quality     (sin dependencias)
 ```
 
 Reglas que se comprueban en revisión:

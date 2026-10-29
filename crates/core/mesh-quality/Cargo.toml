@@ -1,0 +1,18 @@
+[package]
+name = "mesh_quality"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Juez de calidad sustituible y banco de tareas con referencia, fuera del binario para poder probarse desde fuera."
+
+[lints]
+workspace = true
+
+# Sin dependencias, y es deliberado: el juez de referencia es aritmética sobre `f32` y el banco es
+# una tabla constante. Un crate de biblioteca que arrastrase `serde` para serializar cien tareas
+# obligaría a compilarlo todo el que quiera reutilizar el trait.
+[dependencies]

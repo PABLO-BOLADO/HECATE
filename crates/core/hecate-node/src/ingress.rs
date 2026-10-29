@@ -476,19 +476,11 @@ pub const SKILL_TOP_K_MAX: usize = 8;
 
 /// Normaliza un texto para contarlo como voto en [`SkillAggregation::Vote`].
 ///
-/// Minúsculas, espacios colapsados a uno y puntuación final fuera. **No** quita acentos ni
-/// sinónimos: `4` y `cuatro` son votos distintos, y eso se declara en lugar de disimularlo. Un
-/// normalizador más listo sería un juez, y un voto que consulta al juez no es un voto.
-///
-/// Se conserva en una función libre y no en un método para poder probarla sola: es la decisión
-/// que hace que el voto signifique algo, y merece su propia prueba.
-#[must_use]
-pub fn normalizar_voto(texto: &str) -> String {
-    let colapsado = texto.split_whitespace().collect::<Vec<_>>().join(" ");
-    let recortado =
-        colapsado.trim_end_matches(['.', ',', ';', ':', '!', '?', '"', '\'', '»', ')', ']', '}']);
-    recortado.to_lowercase()
-}
+/// Vive en `mesh_quality::voto` desde la `v3.3.0`: el banco de tareas quedó fuera del binario y
+/// la medición de `--skill-top-k` necesita aplicar **la misma** regla, así que una copia en cada
+/// crate dejaría de ser la misma regla en cuanto una cambiara. Esto es un alias y no una
+/// envoltura: lo que se llama aquí es exactamente lo que se mide allí.
+pub use mesh_quality::voto::normalizar as normalizar_voto;
 
 /// Fallos consecutivos que se toleran a un par antes de dejar de llamarlo.
 ///
@@ -1123,7 +1115,7 @@ pub struct IngressState {
     evaluate_quality: bool,
     /// El juez que puntúa. Sustituible para que un evaluador de verdad entre sin tocar el camino
     /// de la petición.
-    evaluator: Arc<dyn crate::quality::QualityEvaluator>,
+    evaluator: Arc<dyn mesh_quality::quality::QualityEvaluator>,
     /// Rondas de telomerasa ejecutadas por la tarea de fondo.
     ///
     /// La tarea vive en `main.rs` y este estado sólo publica el resultado: el ingress no dispara
@@ -1269,9 +1261,9 @@ pub struct IngressConfig {
     /// mundo la necesita. Con esto encendido y varios especialistas, el agregador pasa a elegir por
     /// puntuación en vez de por longitud (ver [`SkillAggregation::Quality`]).
     pub evaluate_quality: bool,
-    /// Juez que puntúa. `None` = el [`MockEvaluator`](crate::quality::MockEvaluator), que es el de
-    /// referencia.
-    pub evaluator: Option<Arc<dyn crate::quality::QualityEvaluator>>,
+    /// Juez que puntúa. `None` = el [`MockEvaluator`](mesh_quality::quality::MockEvaluator), que es
+    /// el de referencia; ver el `//!` de `mesh_quality::quality` para lo que ese número **no** es.
+    pub evaluator: Option<Arc<dyn mesh_quality::quality::QualityEvaluator>>,
     /// Contadores de telomerasa que la tarea de fondo actualiza.
     ///
     /// `None` = el estado crea los suyos y nadie los incrementa, que es lo correcto cuando la
@@ -1416,7 +1408,7 @@ impl IngressState {
             evaluate_quality: config.evaluate_quality,
             evaluator: config
                 .evaluator
-                .unwrap_or_else(|| Arc::new(crate::quality::MockEvaluator::new())),
+                .unwrap_or_else(|| Arc::new(mesh_quality::quality::MockEvaluator::new())),
             telomerase_rounds: Arc::clone(&counters.rounds),
             telomerase_revision: Arc::clone(&counters.revision),
             telomerase_contributors: Arc::clone(&counters.contributors),
@@ -4729,22 +4721,6 @@ mod tests {
             error.contains("vote"),
             "el error no menciona `vote`: {error}"
         );
-    }
-
-    #[test]
-    fn normalizar_voto_junta_lo_igual_y_separa_lo_que_no_lo_es() {
-        // Puntuación final, mayúsculas y espacios de más: la misma respuesta.
-        assert_eq!(normalizar_voto("  4.  "), normalizar_voto("4"));
-        assert_eq!(
-            normalizar_voto("Son   CUATRO"),
-            normalizar_voto("son cuatro")
-        );
-        assert_eq!(normalizar_voto("«no»"), normalizar_voto("«no"));
-        // Y lo que no es lo mismo, no se junta. `4` y `cuatro` dicen lo mismo y no votan igual:
-        // es la limitación declarada del normalizador, no un descuido.
-        assert_ne!(normalizar_voto("4"), normalizar_voto("cuatro"));
-        // La puntuación de en medio no se toca: sólo se recorta el final.
-        assert_eq!(normalizar_voto("a, b."), "a, b");
     }
 
     #[test]

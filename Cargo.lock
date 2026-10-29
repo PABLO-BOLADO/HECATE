@@ -510,6 +510,7 @@ dependencies = [
  "mesh_orchestrator",
  "mesh_profiler",
  "mesh_proto",
+ "mesh_quality",
  "mesh_router",
  "mesh_scheduler",
  "rcgen",
@@ -760,6 +761,7 @@ dependencies = [
  "mesh_orchestrator",
  "mesh_profiler",
  "mesh_proto",
+ "mesh_quality",
  "mesh_router",
  "mesh_scheduler",
  "proptest",
@@ -853,6 +855,10 @@ dependencies = [
  "tonic-prost",
  "tonic-prost-build",
 ]
+
+[[package]]
+name = "mesh_quality"
+version = "3.2.0"
 
 [[package]]
 name = "mesh_router"

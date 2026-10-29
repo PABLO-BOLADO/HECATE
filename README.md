@@ -11,7 +11,7 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**904 Rust tests and 328 Python tests green**, with no cloud CI: verification is local
+**907 Rust tests and 328 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.2.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
@@ -300,6 +300,7 @@ flowchart TB
 | `crates/core/mesh-profiler` | Rust | Profiles the node (GFLOPS, bandwidth, disk, network) with per-field provenance. | Does not measure other nodes. |
 | `crates/core/mesh-scheduler` | Rust | `NodeProfile`, `plan_swarm` (N pipelines), `growth_decision`, model zoo and variant selector. | Does not move bytes. |
 | `crates/core/mesh-router` | Rust | `route_request` by model, `failover_in_swarm` by redundancy. | Does not run layers. |
+| `crates/core/mesh-quality` | Rust | The replaceable judge (`QualityEvaluator`), the 100-task reference bank and the vote normaliser. | Does not claim to measure quality. |
 | `crates/core/mesh-orchestrator` | Rust | `Swarm` (plan + telemetry + growth), `telomerase_round` and `host_guard`. | Does no tensor maths. |
 | `crates/core/mesh-worker-net` | Rust | Framing, peer pool, `DataPlane` and `Telomerase` clients. | Never runs a fragment. |
 | `python/hecate/ncm_*` | Python | Transformer and tokenizer in PyTorch. | Knows nothing about the cluster. |
@@ -344,6 +345,7 @@ HECATE/
 │   │   ├── mesh-router/          # multi-model routing and failover
 │   │   ├── mesh-scheduler/       # plan_swarm, model zoo, selector
 │   │   ├── mesh-worker-net/      # network loop
+│   │   ├── mesh-quality/         # quality judge + 100-task reference bank
 │   │   └── mesh-orchestrator/    # Swarm + telomerase_round + host_guard
 │   └── experimental/             # unstable API (empty today, see its README)
 ├── python/hecate/
@@ -552,7 +554,7 @@ just audit     # plus: version, scaffolding and verify.sh
 | 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **904 tests**: unit, integration and doctests. |
+| 11 | `cargo test --workspace` | **907 tests**: unit, integration and doctests. |
 | 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |

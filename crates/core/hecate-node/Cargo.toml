@@ -26,6 +26,7 @@ mesh_scheduler.workspace = true
 mesh-worker-net.workspace = true
 mesh_orchestrator.workspace = true
 mesh_profiler.workspace = true
+mesh_quality.workspace = true
 serde.workspace = true
 # TLS del ingress: `--tls-cert` y `--tls-key`. `rustls` ya viaja con quinn; `tokio-rustls` sólo
 # aporta el envoltorio asíncrono sobre un `TcpStream`, y `rustls-pemfile` lee el PEM.

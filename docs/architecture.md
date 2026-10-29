@@ -92,6 +92,7 @@ trivial verificar en los tests qué nodos han participado.
 | `crates/mesh-discovery` | `DiscoveredNode`, `NodeRegistry`, `MdnsDiscovery`, `to_profile` | Anuncia capacidades **y** telomerasa. |
 | `crates/mesh-worker-net` | `Worker`, `PeerPool`, `DataPlane`, `Telomerase`, `WorkerClient` | Bucle de red + clientes gRPC. |
 | `crates/mesh-orchestrator` | `Swarm`, `SwarmConfig`, `SwarmStatus`, `telomerase_round`, `TelomeraseLink`, `MergeReport` | Ciclo de vida completo. |
+| `crates/mesh-quality` | `QualityEvaluator`, `MockEvaluator`, `benchmark_quality::{TAREAS, TaskSetEvaluator}`, `voto::normalizar` | El juez y su banco. **No** mide calidad: ordena candidatos. |
 | `crates/hecate-node` | CLI | `serve`, `orchestrate`, `plan`, `swarm`, `swarm-sim`, `swarm-live`, `probe`, `bench`. |
 
 ### Plano de datos (Python)

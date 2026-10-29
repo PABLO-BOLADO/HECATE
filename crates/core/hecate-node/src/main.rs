@@ -10,13 +10,10 @@
 //! * `bench` — mide latencia y concurrencia del pipeline y emite JSON.
 
 // Instrumento de medida, no código de producción: el conjunto de tareas solo sirve para
-// puntuar esas veinte preguntas, así que no puede ser el juez del camino de la petición. Se
-// compila bajo `cfg(test)` a propósito — igual que `MockEvaluator::with_saturation` — para que
-// si alguien lo llamara desde producción no compilara en vez de pasar desapercibido.
-#[cfg(test)]
-mod benchmark_quality;
+// puntuar esas veinte preguntas, así que no puede ser el juez del camino de la petición. Vive en
+// `mesh_quality`, fuera de este binario, para que `tests/rust/` pueda usarlo (fila 25); el binario
+// no lo importa en ninguna parte salvo en sus propios tests.
 mod ingress;
-mod quality;
 mod tap;
 mod tls;
 

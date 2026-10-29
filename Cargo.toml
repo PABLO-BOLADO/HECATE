@@ -7,6 +7,7 @@ members = [
     "crates/core/mesh-orchestrator",
     "crates/core/mesh-proto",
     "crates/core/mesh-profiler",
+    "crates/core/mesh-quality",
     "crates/core/mesh-router",
     "crates/core/mesh-scheduler",
     "crates/core/mesh-worker-net",
@@ -26,6 +27,9 @@ homepage = "https://hecateforge.com"
 mesh_proto = { path = "crates/core/mesh-proto" }
 mesh_scheduler = { path = "crates/core/mesh-scheduler" }
 mesh_profiler = { path = "crates/core/mesh-profiler" }
+# Juez de calidad y banco de cien tareas. Era `#[cfg(test)] mod` dentro del binario, y por eso
+# no había forma de puntuar una respuesta desde una prueba de integración (fila 25).
+mesh_quality = { path = "crates/core/mesh-quality" }
 mesh_router = { path = "crates/core/mesh-router" }
 mesh_discovery = { path = "crates/core/mesh-discovery" }
 mesh-net-emulator = { path = "crates/core/mesh-net-emulator" }

@@ -1523,7 +1523,7 @@ mod tests {
     fn votar(respuestas: &[String]) -> Option<usize> {
         let mut grupos: Vec<(String, Vec<usize>)> = Vec::new();
         for (indice, texto) in respuestas.iter().enumerate() {
-            let clave = crate::ingress::normalizar_voto(texto);
+            let clave = crate::voto::normalizar(texto);
             match grupos.iter_mut().find(|(otra, _)| *otra == clave) {
                 Some((_, indices)) => indices.push(indice),
                 None => grupos.push((clave, vec![indice])),
