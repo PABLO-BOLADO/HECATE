@@ -16,7 +16,7 @@
 | Ignored Rust tests | **6** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |
 | `clippy::pedantic` warnings | **0** outside the justified exceptions | see `Cargo.toml` `[workspace.lints]` |
-| Python tests | **317**, 0 failures | `pytest` |
+| Python tests | **328**, 0 failures | `pytest` |
 | `ruff` errors | **0** (`ALL` rules) | `ruff check python tests scripts` |
 | `mypy` errors | **0** in strict mode | `mypy` over `python/hecate` |
 | Python coverage | **94,38 %** (lines 95,14 % · branches 92,60 %) | `pytest --cov=hecate` |
@@ -25,8 +25,8 @@
 | Verification steps | **17**, all green | `scripts/verify.sh` |
 | Documents | **101** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **9** | `crates/core/*/Cargo.toml` |
-| Published version | **3.1.0** | `[workspace.package] version` in `Cargo.toml` |
-| Next planned version | **3.2.0** | derived from the above; `docs/roadmap.md` has to agree |
+| Published version | **3.2.0** | `[workspace.package] version` in `Cargo.toml` |
+| Next planned version | **3.3.0** | derived from the above; `docs/roadmap.md` has to agree |
 
 The difference between 883 and 877 is not rounding: it is the 6 tests in
 `tests/rust/tests/backend_integration.rs`, which talk to a real `llama-server` and are therefore

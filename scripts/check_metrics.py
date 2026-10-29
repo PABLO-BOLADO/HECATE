@@ -40,6 +40,7 @@ Código de salida: 0 si todo cuadra, 1 si hay deriva.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -75,6 +76,18 @@ DECLARED_KEYS: Final[tuple[str, ...]] = (
     "verify_steps",
     "docs_count",
     "control_plane_crates",
+)
+
+#: Variables de entorno que redirigen git a otro repositorio.
+#:
+#: En este proyecto se usan a diario —el árbol vive en OneDrive y el `.git` de verdad está fuera,
+#: así que `GIT_DIR` y `GIT_WORK_TREE` van exportadas en la sesión—, y por eso `tracked_files`
+#: **tiene** que limpiarlas: si las hereda, `git ls-files` devuelve el índice del repositorio real
+#: aunque se le pase la raíz de un árbol de prueba, y el script acaba verificando un proyecto
+#: distinto del que le pidieron sin decirlo. Se descubrió porque los tests de la puerta pasaban en
+#: limpio y fallaban en la sesión con `GIT_DIR` puesta.
+GIT_ENV_LEAKS: Final[frozenset[str]] = frozenset(
+    {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR"}
 )
 
 #: Ficheros que el split dejó en disco y que sólo se comprueban si vuelven a estar versionados.
@@ -224,6 +237,17 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
                 re.MULTILINE,
             ),
         ],
+        "docs/roadmap.md": [
+            Rule(
+                "siguiente versión de la tabla de estado",
+                # Sólo se sustituye la cifra: el paréntesis que la sigue es prosa y decirle a un
+                # script que la reescriba sería pedirle que invente. Si el texto deja de tener
+                # sentido, la revisión del roadmap lo corrige a mano.
+                r"^\|\s*Siguiente versión\s*\|\s*\*\*`\d+\.\d+\.\d+`\*\*",
+                f"| Siguiente versión | **`{next_version}`**",
+                re.MULTILINE,
+            ),
+        ],
         "llms.txt": [
             Rule(
                 "versión en el resumen",
@@ -260,20 +284,28 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
     }
 
 
-def tracked_files() -> set[str] | None:
+def tracked_files(root: Path) -> set[str] | None:
     """Rutas versionadas del repositorio, o ``None`` si git no está disponible.
 
     Se pregunta a git en vez de a `Path.exists()` porque un fichero en disco y un fichero en el
     repositorio no son lo mismo: OneDrive resucita directorios borrados y el split dejó fantasmas.
+
+    Args:
+        root: Raíz del repositorio.
+
+    Returns:
+        Conjunto de rutas relativas versionadas, o ``None`` si no se pudo preguntar.
     """
     git = shutil.which("git")
     if git is None:
         return None
+    entorno = {clave: valor for clave, valor in os.environ.items() if clave not in GIT_ENV_LEAKS}
     result = subprocess.run(
         [git, "ls-files"],
-        cwd=ROOT,
+        cwd=root,
         capture_output=True,
         check=False,
+        env=entorno,
         text=True,
     )
     if result.returncode != 0:
@@ -281,10 +313,11 @@ def tracked_files() -> set[str] | None:
     return {line.strip() for line in result.stdout.splitlines() if line.strip()}
 
 
-def derive(metrics: dict[str, object]) -> dict[str, object]:
+def derive(root: Path, metrics: dict[str, object]) -> dict[str, object]:
     """Re-deriva del árbol las cifras que no exigen ejecutar la suite.
 
     Args:
+        root: Raíz del repositorio.
         metrics: Cifras declaradas, de las que se conservan las que no se derivan.
 
     Returns:
@@ -292,12 +325,12 @@ def derive(metrics: dict[str, object]) -> dict[str, object]:
     """
     derived: dict[str, object] = dict(metrics)
 
-    verify = (ROOT / "scripts" / "verify.sh").read_text(encoding="utf-8")
+    verify = (root / "scripts" / "verify.sh").read_text(encoding="utf-8")
     derived["verify_steps"] = len(re.findall(r'^\s*section "', verify, flags=re.MULTILINE))
     without_rust = re.search(r'SKIP_RUST" == "1" \]\] && STEP_TOTAL=(\d+)', verify)
     derived["verify_steps_without_rust"] = int(without_rust.group(1)) if without_rust else None
 
-    files = tracked_files()
+    files = tracked_files(root)
     if files is None:
         derived["docs_count"] = None
     else:
@@ -306,10 +339,10 @@ def derive(metrics: dict[str, object]) -> dict[str, object]:
         )
 
     derived["control_plane_crates"] = sum(
-        1 for path in (ROOT / "crates" / "core").glob("*/Cargo.toml") if path.is_file()
+        1 for path in (root / "crates" / "core").glob("*/Cargo.toml") if path.is_file()
     )
 
-    manifest = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    manifest = (root / "Cargo.toml").read_text(encoding="utf-8")
     block = manifest.split("[workspace.package]", 1)
     if len(block) == 2:
         match = re.search(r'^version\s*=\s*"([^"]+)"', block[1], flags=re.MULTILINE)
@@ -319,10 +352,11 @@ def derive(metrics: dict[str, object]) -> dict[str, object]:
     return derived
 
 
-def check_json(declared: dict[str, object]) -> bool:
+def check_json(root: Path, declared: dict[str, object]) -> bool:
     """Comprueba que `metrics.json` describe el repositorio actual.
 
     Args:
+        root: Raíz del repositorio.
         declared: Contenido del JSON.
 
     Returns:
@@ -334,9 +368,14 @@ def check_json(declared: dict[str, object]) -> bool:
             print(f"  x examples/metrics.json no declara {key!r}", file=sys.stderr)
             healthy = False
 
-    fresh = derive(declared)
+    fresh = derive(root, declared)
     for key in REDERIVABLE_KEYS:
         if key not in declared:
+            continue
+        if fresh[key] is None:
+            # No se pudo derivar: ni se da por bueno ni se inventa un cero. Un cero haría fallar
+            # la puerta por una carencia del entorno, que es el ruido que enseña a desactivarla.
+            print(f"  - {key}: no comprobable en este entorno (falta git)")
             continue
         if declared[key] != fresh[key]:
             print(
@@ -353,19 +392,20 @@ def check_json(declared: dict[str, object]) -> bool:
     return healthy
 
 
-def check_files(metrics: dict[str, object]) -> bool:
+def check_files(root: Path, metrics: dict[str, object]) -> bool:
     """Comprueba que los ficheros canónicos llevan las cifras del JSON.
 
     Args:
+        root: Raíz del repositorio.
         metrics: Cifras del proyecto.
 
     Returns:
         `True` si todos los ficheros están al día.
     """
     healthy = True
-    files = tracked_files()
+    files = tracked_files(root)
     for relative, rules in rules_for(metrics).items():
-        path = ROOT / relative
+        path = root / relative
         # Los ficheros opcionales se miran **antes** de exigir existencia: si el fantasma no está
         # —ni en disco ni en el índice— no hay nada que comprobar y no es un fallo. Exigirle
         # existencia a un fichero que el split se llevó convertiría la puerta en un rojo perpetuo.
@@ -379,6 +419,7 @@ def check_files(metrics: dict[str, object]) -> bool:
 
         text = path.read_text(encoding="utf-8")
         stale: list[str] = []
+        detalles: list[str] = []
         for rule in rules:
             updated, count = re.subn(
                 rule.pattern,
@@ -398,19 +439,29 @@ def check_files(metrics: dict[str, object]) -> bool:
                 continue
             if updated != text:
                 stale.append(rule.name)
+                # Se dice qué pone y qué debería poner. Un mensaje que sólo nombra la regla
+                # obliga a abrir el fichero para averiguar el número, que es exactamente el
+                # trabajo manual que esta puerta existe para ahorrar.
+                encontrado = re.search(rule.pattern, text, flags=rule.flags)
+                actual = encontrado.group(0) if encontrado is not None else "?"
+                detalles.append(
+                    f"      «{rule.name}»: dice {actual!r}, debería decir {rule.template!r}"
+                )
                 text = updated
         if stale:
             print(
                 f"  x {relative}: cifras desactualizadas en " + ", ".join(stale),
                 file=sys.stderr,
             )
+            for detalle in detalles:
+                print(detalle, file=sys.stderr)
             healthy = False
         else:
             print(f"  . {relative}")
     return healthy
 
 
-def check_changelog(declared: dict[str, object]) -> bool:
+def check_changelog(root: Path, declared: dict[str, object]) -> bool:
     """La sección más reciente del CHANGELOG tiene que ser la versión declarada.
 
     Es una comprobación **de orden**, no de existencia: `scripts/check_versions.py` ya mira que la
@@ -419,12 +470,13 @@ def check_changelog(declared: dict[str, object]) -> bool:
     `docs/audit/divergences.md`, y se cierra aquí porque aquí es barato.
 
     Args:
+        root: Raíz del repositorio.
         declared: Contenido del JSON de métricas.
 
     Returns:
         `True` si la primera sección es la versión publicada.
     """
-    path = ROOT / "CHANGELOG.md"
+    path = root / "CHANGELOG.md"
     if not path.is_file():
         print("  x falta CHANGELOG.md", file=sys.stderr)
         return False
@@ -451,19 +503,20 @@ def check_changelog(declared: dict[str, object]) -> bool:
     return True
 
 
-def check_roadmap(declared: dict[str, object]) -> bool:
+def check_roadmap(root: Path, declared: dict[str, object]) -> bool:
     """Comprueba que `next_version` coincide con la que declara `docs/roadmap.md`.
 
     El roadmap es la fuente de verdad de la numeración y `examples/metrics.json` la de las cifras.
     Si las dos dicen cosas distintas sobre cuál es la siguiente versión, una de las dos miente.
 
     Args:
+        root: Raíz del repositorio.
         declared: Contenido del JSON de métricas.
 
     Returns:
         `True` si coinciden.
     """
-    roadmap = ROOT / "docs" / "roadmap.md"
+    roadmap = root / "docs" / "roadmap.md"
     if not roadmap.is_file():
         print("  x falta docs/roadmap.md", file=sys.stderr)
         return False
@@ -496,29 +549,35 @@ def check_roadmap(declared: dict[str, object]) -> bool:
     return True
 
 
-def main() -> int:
+def main(root: Path | None = None) -> int:
     """Punto de entrada.
+
+    Args:
+        root: Raíz a comprobar. Por omisión, la del repositorio de este script. Se puede apuntar a
+            otra para las pruebas, que es la razón de que exista el parámetro.
 
     Returns:
         Código de salida del proceso.
     """
-    if not METRICS.is_file():
+    root = root or ROOT
+    metrics_path = root / "examples" / "metrics.json"
+    if not metrics_path.is_file():
         print(
             "  x falta examples/metrics.json; genéralo con: bash scripts/count-tests.sh",
             file=sys.stderr,
         )
         return 1
 
-    declared = json.loads(METRICS.read_text(encoding="utf-8"))
+    declared = json.loads(metrics_path.read_text(encoding="utf-8"))
     if not isinstance(declared, dict):
         print("  x examples/metrics.json no es un objeto", file=sys.stderr)
         return 1
 
     print("métricas · la documentación coincide con el recuento")
-    healthy = check_json(declared)
-    healthy = check_files(declared) and healthy
-    healthy = check_changelog(declared) and healthy
-    healthy = check_roadmap(declared) and healthy
+    healthy = check_json(root, declared)
+    healthy = check_files(root, declared) and healthy
+    healthy = check_changelog(root, declared) and healthy
+    healthy = check_roadmap(root, declared) and healthy
 
     if not healthy:
         print(

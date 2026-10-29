@@ -1,0 +1,315 @@
+"""La puerta de métricas: detecta una cifra falsa y el sincronizador la corrige.
+
+Estos tests existen por lo que pasó de verdad en la `v3.2.0`: `STATUS.md` publicó la versión
+`3.1.0` con la `3.2.0` etiquetada y `README.md` decía `326` tests de Python cuando había `317`.
+Ninguna de las dos cosas rompía un test — una cifra desfasada no es un error de compilación, es una
+afirmación falsa que se lee como un dato — y por eso hace falta una puerta que la busque.
+
+Se prueba sobre un **árbol mínimo de verdad**, con su `Cargo.toml`, su `verify.sh`, su `docs/` y su
+repositorio git, y no sobre el repositorio real. Dos motivos: el real tarda segundos en recorrerlo,
+y un test que mutila el `STATUS.md` del proyecto para comprobar que se detecta la mutilación es un
+test que puede dejarlo mutilado.
+
+Los scripts se importan de `scripts/` porque `pyproject.toml` ya lo pone en `pythonpath`, y por eso
+`check_metrics.main()` y `sync_metrics.main()` aceptan una raíz distinta.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from typing import TYPE_CHECKING
+
+import check_metrics
+import pytest
+import sync_metrics
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+VERSION = "1.2.3"
+NEXT_VERSION = "1.3.0"
+
+STATUS = """# Estado
+
+| Propiedad | Valor | Cómo se mide |
+| --- | --- | --- |
+| Rust tests **defined** | **100** | `cargo test --list` |
+| Rust tests **run by default** | **97**, 0 failures | `cargo test` |
+| Ignored Rust tests | **3** | `#[ignore]` |
+| Python tests | **50**, 0 failures | `pytest` |
+| Verification steps | **3**, all green | `scripts/verify.sh` |
+| Documents | **3** `.md` files under `docs/` | `git ls-files` |
+| Control-plane crates | **1** | `crates/core/*/Cargo.toml` |
+| Published version | **1.2.3** | `Cargo.toml` |
+| Next planned version | **1.3.0** | derivada |
+"""
+
+README = """# Proyecto
+
+**100 Rust tests and 50 Python tests green**, con verificación local.
+(`just check`, `scripts/verify.sh`, `pre-push`). Version **1.2.3**, MIT license.
+
+```
+│   ├── verify.sh                 # 3 steps: Rust + Python + SCM + docs + lab
+```
+
+```bash
+./scripts/verify.sh                # 3 steps, Rust + Python + docs
+```
+
+| 11 | `cargo test --workspace` | **100 tests**: unit, integration and doctests. |
+
+Lo que queda vive en el roadmap, que es la **source of truth for numbering**.
+The current version is **1.2.3** and the next
+is **1.3.0**.
+"""
+
+VERIFY_SH = """#!/usr/bin/env bash
+section "uno"
+section "dos"
+section "tres"
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=2
+"""
+
+ROADMAP = """# Roadmap
+
+| Campo | Valor |
+| --- | --- |
+| Siguiente versión | **`1.3.0`** (sin fase planificada) |
+"""
+
+
+#: Variables con las que este proyecto apunta git a `C:/Users/josep/Projects/hecate-git` cuando el
+#: árbol de trabajo vive en OneDrive. Se limpian en los subprocesos del test: heredarlas haría que
+#: el `git add` del árbol de prueba escribiera en el **repositorio real**. Pasó de verdad en la
+#: primera ejecución de estos tests y `git add -A` llegó a recorrer el repo de verdad antes de
+#: fallar con un fichero ilegible de OneDrive.
+GIT_ENV_LEAKS = frozenset(
+    {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR"}
+)
+
+
+def git(root: Path, *args: str) -> None:
+    """Ejecuta git en el árbol de prueba, con el entorno saneado.
+
+    Raises:
+        AssertionError: Si el comando falla. Sin el índice, `tracked_files` devuelve ``None`` y la
+            comprobación de documentos se salta en silencio, que es justo lo que no se quiere.
+    """
+    exe = shutil.which("git")
+    assert exe is not None, "hace falta git para preparar el árbol de prueba"
+    entorno = {clave: valor for clave, valor in os.environ.items() if clave not in GIT_ENV_LEAKS}
+    result = subprocess.run(
+        [exe, *args],
+        cwd=root,
+        capture_output=True,
+        check=False,
+        env=entorno,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def build_tree(root: Path) -> Path:
+    """Crea un repositorio mínimo coherente con sus métricas.
+
+    Args:
+        root: Directorio vacío donde construir el árbol.
+
+    Returns:
+        La misma raíz, con todo escrito.
+    """
+    (root / "scripts").mkdir(parents=True)
+    (root / "docs").mkdir()
+    (root / "examples").mkdir()
+    (root / "crates" / "core" / "nucleo").mkdir(parents=True)
+
+    (root / "Cargo.toml").write_text(
+        f'[workspace.package]\nversion = "{VERSION}"\n', encoding="utf-8", newline=""
+    )
+    (root / "scripts" / "verify.sh").write_text(VERIFY_SH, encoding="utf-8", newline="")
+    (root / "STATUS.md").write_text(STATUS, encoding="utf-8", newline="")
+    (root / "README.md").write_text(README, encoding="utf-8", newline="")
+    (root / "CITATION.cff").write_text(
+        f"cff-version: 1.2.0\nversion: {VERSION}\n", encoding="utf-8", newline=""
+    )
+    (root / "CHANGELOG.md").write_text(
+        f"# Historial\n\n## [Unreleased]\n\n## [{VERSION}] - 2026-10-29\n\n- Algo.\n",
+        encoding="utf-8",
+        newline="",
+    )
+    (root / "docs" / "roadmap.md").write_text(ROADMAP, encoding="utf-8", newline="")
+    (root / "docs" / "uno.md").write_text("# Uno\n", encoding="utf-8", newline="")
+    (root / "docs" / "dos.md").write_text("# Dos\n", encoding="utf-8", newline="")
+    (root / "crates" / "core" / "nucleo" / "Cargo.toml").write_text(
+        '[package]\nname = "nucleo"\n', encoding="utf-8", newline=""
+    )
+    (root / "examples" / "metrics.json").write_text(
+        json.dumps(
+            {
+                "version": VERSION,
+                "next_version": NEXT_VERSION,
+                "rust_tests": 100,
+                "rust_tests_run_default": 97,
+                "rust_tests_ignored": 3,
+                "python_tests": 50,
+                "verify_steps": 3,
+                "verify_steps_without_rust": 2,
+                "docs_count": 3,
+                "control_plane_crates": 1,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+        newline="",
+    )
+
+    git(root, "init", "-q")
+    git(root, "add", "-A")
+    return root
+
+
+@pytest.fixture
+def arbol(tmp_path: Path) -> Path:
+    """Árbol de prueba recién construido, coherente y versionado."""
+    return build_tree(tmp_path / "repo")
+
+
+def test_un_arbol_coherente_pasa(arbol: Path) -> None:
+    assert check_metrics.main(arbol) == 0
+
+
+def test_una_cifra_de_tests_desfasada_se_detecta(
+    arbol: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status = arbol / "STATUS.md"
+    status.write_text(
+        STATUS.replace("| Python tests | **50**", "| Python tests | **326**"),
+        encoding="utf-8",
+        newline="",
+    )
+
+    assert check_metrics.main(arbol) == 1
+
+    salida = capsys.readouterr()
+    assert "STATUS.md" in salida.err
+    assert "326" in salida.err
+    assert "50" in salida.err
+
+
+def test_el_sincronizador_corrige_y_la_puerta_vuelve_a_pasar(arbol: Path) -> None:
+    status = arbol / "STATUS.md"
+    status.write_text(
+        STATUS.replace("| Python tests | **50**", "| Python tests | **326**"),
+        encoding="utf-8",
+        newline="",
+    )
+    assert check_metrics.main(arbol) == 1
+
+    assert sync_metrics.main(arbol) == 0
+    assert "| Python tests | **50**" in status.read_text(encoding="utf-8")
+    assert check_metrics.main(arbol) == 0
+
+
+def test_el_sincronizador_no_reescribe_un_fichero_que_ya_esta_al_dia(arbol: Path) -> None:
+    status = arbol / "STATUS.md"
+    antes = status.read_bytes()
+    marca = status.stat().st_mtime_ns
+
+    assert sync_metrics.main(arbol) == 0
+
+    assert status.read_bytes() == antes
+    assert status.stat().st_mtime_ns == marca, "no se toca lo que ya está bien"
+
+
+def test_el_sincronizador_respeta_los_finales_de_linea_lf(arbol: Path) -> None:
+    # La regla del proyecto es `eol=lf`. Escribir con el `\n` por omisión de Windows convertiría
+    # el fichero entero en CRLF y un diff de cinco líneas sería un diff de seiscientas.
+    status = arbol / "STATUS.md"
+    status.write_text(
+        STATUS.replace("| Python tests | **50**", "| Python tests | **326**"),
+        encoding="utf-8",
+        newline="",
+    )
+
+    assert sync_metrics.main(arbol) == 0
+
+    assert b"\r\n" not in status.read_bytes()
+
+
+def test_una_version_publicada_desfasada_se_detecta(arbol: Path) -> None:
+    status = arbol / "STATUS.md"
+    status.write_text(
+        STATUS.replace("| Published version | **1.2.3**", "| Published version | **1.1.0**"),
+        encoding="utf-8",
+        newline="",
+    )
+
+    assert check_metrics.main(arbol) == 1
+
+
+def test_un_changelog_adelantado_a_la_version_se_detecta(arbol: Path) -> None:
+    changelog = arbol / "CHANGELOG.md"
+    changelog.write_text(
+        "# Historial\n\n## [Unreleased]\n\n## [9.9.9] - 2026-11-01\n\n"
+        f"## [{VERSION}] - 2026-10-29\n",
+        encoding="utf-8",
+        newline="",
+    )
+
+    assert check_metrics.main(arbol) == 1
+
+
+def test_un_roadmap_que_declara_otra_siguiente_version_se_detecta(arbol: Path) -> None:
+    roadmap = arbol / "docs" / "roadmap.md"
+    roadmap.write_text(ROADMAP.replace("**`1.3.0`**", "**`7.0.0`**"), encoding="utf-8", newline="")
+
+    assert check_metrics.main(arbol) == 1
+    assert sync_metrics.main(arbol) == 0
+    assert "**`1.3.0`**" in roadmap.read_text(encoding="utf-8")
+
+
+def test_un_patron_que_ya_no_casa_se_informa_en_vez_de_inventar(arbol: Path) -> None:
+    # Si alguien reescribe la fila y la cifra deja de estar donde la regla la busca, el
+    # sincronizador no puede adivinar: tiene que decirlo, o la cifra se queda sin vigilancia.
+    status = arbol / "STATUS.md"
+    status.write_text(
+        STATUS.replace("| Python tests | **50**, 0 failures |", "| Pruebas de Python | 50 |"),
+        encoding="utf-8",
+        newline="",
+    )
+
+    assert sync_metrics.main(arbol) == 1
+
+
+def test_un_metrics_json_que_no_cuadra_con_el_arbol_se_detecta(arbol: Path) -> None:
+    # El otro fallo silencioso: alguien escribe metrics.json a mano y describe un repositorio que
+    # ya no existe. Se re-deriva `verify_steps` del propio `verify.sh` para detectarlo.
+    metrics = arbol / "examples" / "metrics.json"
+    datos = json.loads(metrics.read_text(encoding="utf-8"))
+    datos["verify_steps"] = 19
+    metrics.write_text(json.dumps(datos, indent=2) + "\n", encoding="utf-8", newline="")
+
+    assert check_metrics.main(arbol) == 1
+
+
+def test_sin_git_las_cifras_derivables_se_declaran_no_comprobables(
+    arbol: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # Sin git no se pueden contar los documentos versionados. La respuesta correcta es decir que
+    # no se puede comprobar; ni dar por bueno lo declarado, ni inventar un cero que haría fallar
+    # la puerta por una carencia del entorno y no por una cifra falsa.
+    monkeypatch.setattr(check_metrics, "tracked_files", lambda _root: None)
+    declared = json.loads((arbol / "examples" / "metrics.json").read_text(encoding="utf-8"))
+
+    derivado = check_metrics.derive(arbol, declared)
+    assert derivado["docs_count"] is None
+
+    assert check_metrics.main(arbol) == 0
+    assert "no comprobable" in capsys.readouterr().out
