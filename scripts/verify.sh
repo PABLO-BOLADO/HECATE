@@ -194,6 +194,70 @@ printf '  raíz:   %s\n' "$ROOT_DIR"
 printf '  rama:   %s\n' "$(git rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'sin-git')"
 printf '  commit: %s\n' "$(git rev-parse --short HEAD 2>/dev/null || printf 'sin-git')"
 
+# --------------------------------------------------- preflight · puntero `.git`
+# El árbol vive en OneDrive y el repositorio real fuera, así que `.git` es un **fichero** de una
+# línea que apunta a `C:/Users/josep/Projects/hecate-git`. OneDrive lo ha sustituido por un
+# directorio vacío tres veces, y el síntoma es `fatal: not a git repository` estallando en medio de
+# otro paso, lejos de la causa.
+#
+# Va antes que nada y **no es un `section`**: no verifica el código, verifica el entorno. Contarlo
+# como paso obligaría a renumerar las 22 secciones del fichero cada vez que se añade un preflight,
+# y lo que aporta un paso es su mensaje, no su número.
+#
+# El blindaje por atributos (`attrib +r +h +s`) **no** se comprueba aquí, y es deliberado: se midió
+# que el atributo de sólo lectura impide sobrescribir el contenido pero **no** impide borrar el
+# fichero, que es como lo reemplaza OneDrive. Fallar un push por un atributo que no evita el fallo
+# sería teatro. Lo comprueba `fix-git-dir.ps1 -Check`, que es donde se repara.
+preflight_git_pointer() {
+  local puntero="$ROOT_DIR/.git"
+  local linea gitdir
+
+  # Un `.git` que es directorio **con** `HEAD` y `objects` es un clon normal: no hay nada que
+  # comprobar. Un `.git` que es directorio y está vacío es exactamente el fallo de OneDrive, y hay
+  # que distinguirlos: tratarlos igual dejaría pasar el caso que este preflight existe para cazar.
+  if [[ -d "$puntero" ]]; then
+    if [[ -f "$puntero/HEAD" && -d "$puntero/objects" ]]; then
+      return 0
+    fi
+    printf '\n%s  ✘ %s es un DIRECTORIO vacío%s\n' "$C_RED" "$puntero" "$C_RESET" >&2
+    printf '    eso no es un clon: es OneDrive habiendo reemplazado el puntero.\n' >&2
+    printf '    el repositorio real no se ha tocado; el puntero cuesta un comando recrearlo:\n' >&2
+    printf '      pwsh -File scripts/fix-git-dir.ps1\n' >&2
+    exit 1
+  fi
+  if [[ ! -f "$puntero" ]]; then
+    printf '\n%s  ✘ no existe %s%s\n' "$C_RED" "$puntero" "$C_RESET" >&2
+    printf '    el repositorio no tiene ni puntero ni directorio .git.\n' >&2
+    printf '    reparalo con:  pwsh -File scripts/fix-git-dir.ps1\n' >&2
+    exit 1
+  fi
+
+  linea="$(head -n 1 -- "$puntero" 2>/dev/null | tr -d '\r' || true)"
+  case "$linea" in
+    gitdir:*) gitdir="${linea#gitdir: }" ;;
+    *)
+      printf '\n%s  ✘ %s no es un puntero válido%s\n' "$C_RED" "$puntero" "$C_RESET" >&2
+      printf '    primera línea: %s\n' "${linea:-<vacío>}" >&2
+      printf '    reparalo con:  pwsh -File scripts/fix-git-dir.ps1\n' >&2
+      exit 1
+      ;;
+  esac
+
+  # El destino tiene que existir y **ser un repositorio**: un `gitdir:` que apunta a la nada deja a
+  # git con un error distinto y más confuso («not a git repository: <ruta>»).
+  if [[ ! -d "$gitdir" || ! -f "$gitdir/HEAD" || ! -d "$gitdir/objects" ]]; then
+    printf '\n%s  ✘ el puntero .git apunta a un repositorio que no está%s\n' "$C_RED" "$C_RESET" >&2
+    printf '    destino: %s\n' "$gitdir" >&2
+    printf '    comprueba que el repositorio real existe y sigue en su sitio.\n' >&2
+    printf '    si existe en otra ruta:  pwsh -File scripts/fix-git-dir.ps1 -GitDir <ruta>\n' >&2
+    exit 1
+  fi
+
+  printf '  gitdir: %s\n' "$gitdir"
+}
+
+preflight_git_pointer
+
 PY="$(resolve_python)"
 [[ -n "$PY" ]] || die "no se encontró un intérprete de Python (crea .venv o exporta PYTHON=...)"
 [[ -x "$PY" || -n "$(command -v "$PY" 2>/dev/null)" ]] || die "PYTHON=$PY no es ejecutable"
