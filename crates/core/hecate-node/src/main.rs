@@ -9,6 +9,12 @@
 //! * `probe` — consulta `Describe`/`Forward` de un plano de datos gRPC.
 //! * `bench` — mide latencia y concurrencia del pipeline y emite JSON.
 
+// Instrumento de medida, no código de producción: el conjunto de tareas solo sirve para
+// puntuar esas veinte preguntas, así que no puede ser el juez del camino de la petición. Se
+// compila bajo `cfg(test)` a propósito — igual que `MockEvaluator::with_saturation` — para que
+// si alguien lo llamara desde producción no compilara en vez de pasar desapercibido.
+#[cfg(test)]
+mod benchmark_quality;
 mod ingress;
 mod quality;
 

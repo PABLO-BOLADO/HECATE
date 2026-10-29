@@ -228,7 +228,6 @@ Para que la NCM genere texto de verdad hace falta, en este orden: `codebook_size
 `num_stages` de 4 o más, entrenar los libros sobre un corpus representativo, y **sólo entonces**
 la cabeza. Lo que hoy está medido es que el paso 1 mueve la aguja 30×.
 
-
 ## 6. Cómo extenderlo a tensores reales
 
 `NcmLayerFragment.forward()` es la única frontera que hay que respetar:
