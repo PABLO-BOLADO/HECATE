@@ -60,6 +60,21 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   `generatedAt` de auditoría. Recolocada sobre `d82d677` (`release: v1.4.0`, `version = "1.4.0"`,
   contenido en `main`), que es la convención del resto de etiquetas. Ahora las **29 etiquetas están
   dentro de `main`**.
+- **El `pre-push` compilaba el workspace cuatro veces para dar un veredicto.** Los pasos 10 y 11
+  lanzaban `cargo clippy` con argumentos distintos, y cargo mete los argumentos en la huella de
+  caché: eran dos compilaciones completas, no una repetida. El segundo paso era **superconjunto**
+  del primero —`[workspace.lints.clippy]` ya declara `all = deny` y `pedantic = warn`, y los diez
+  `-A` del paso pedantic son exactamente los diez `allow` del manifiesto—, así que el paso 10 no
+  añadía ni un lint y no podía fallar solo. Eliminado: la verificación pasa de **23 a 22 pasos** con
+  el mismo veredicto. `verify.sh` estrena además un guardián que compara los pasos ejecutados con
+  el total anunciado: un `[7/23]` cuando quedan 22 es una cifra inventada en la salida que lee el
+  operador, y el `16b` que arrastraba el fichero nació justo de añadir un paso sin renumerar.
+- **Un test del techo de reintentos giraba 4 294 967 295 veces.** `plazo_de_intento` multiplicaba
+  en un bucle `for _ in 0..intento`, y el test del techo le pasaba `u32::MAX` para comprobar que
+  no se pasa de `MAX_TIMEOUT`. El techo se toca en la quinta vuelta; las otras cuatro mil millones
+  repetían un valor que ya no cambiaba. Medido antes: el test llevaba **más de 60 s** corriendo en
+  cada `pre-push`. Ahora sale del bucle al tocar el techo: **0,00 s**, misma semántica y los mismos
+  12 tests de `udp` en verde.
 
 ### Sin hacer, y por qué
 

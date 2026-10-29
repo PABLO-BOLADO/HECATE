@@ -152,6 +152,14 @@ pub fn plazo_de_intento(inicial: Duration, intento: u32) -> Duration {
     // Un plazo de cero no esperaría nada y daría el primer intento por perdido antes de leer.
     let mut plazo = inicial.max(Duration::from_millis(1)).min(MAX_TIMEOUT);
     for _ in 0..intento {
+        // El techo se alcanza en cinco vueltas con los valores de ahora, y a partir de ahí
+        // `saturating_mul(..).min(MAX_TIMEOUT)` devuelve siempre lo mismo. Sin esta salida el
+        // bucle es O(`intento`): el test del techo le pasa `u32::MAX` y se pasaba más de un
+        // minuto girando para calcular un valor que ya tenía. La función es la misma; el coste
+        // pasa a ser O(log) con el techo.
+        if plazo >= MAX_TIMEOUT {
+            break;
+        }
         plazo = plazo.saturating_mul(TIMEOUT_MULTIPLIER).min(MAX_TIMEOUT);
     }
     plazo

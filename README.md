@@ -315,7 +315,7 @@ HECATE/
 ├── CONTRIBUTING.md               # branches, commits and PR flow
 ├── proto/hecate.proto            # single contract (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 23 steps: Rust + Python + SCM + docs + lab
+│   ├── verify.sh                 # 22 steps: Rust + Python + SCM + docs + lab
 │   ├── check_versions.py         # single version (Cargo.toml as the source)
 │   ├── check-scaffolding.sh      # policy files and justfile recipes
 │   ├── check-llms-txt.sh         # validates llms.txt and ai.txt
@@ -438,7 +438,7 @@ dependencies: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
 ```bash
 cargo build --release
-./scripts/verify.sh                # 23 steps, Rust + Python + docs
+./scripts/verify.sh                # 22 steps, Rust + Python + docs
 ./scripts/install-hooks.sh         # pre-push hook
 ```
 

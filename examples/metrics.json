@@ -5,7 +5,7 @@
   "next_version": "2.5.0",
   "rust_tests": 828,
   "python_tests": 299,
-  "verify_steps": 23,
+  "verify_steps": 22,
   "verify_steps_without_rust": 17,
   "docs_count": 97,
   "control_plane_crates": 9

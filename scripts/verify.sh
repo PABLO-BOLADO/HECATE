@@ -4,19 +4,19 @@
 #
 # Cubre los DOS planos de la arquitectura híbrida:
 #
-#   Plano de datos — Python + PyTorch (`python/hecate`, `tests/python`)
-#     1. ruff check              (lint)
-#     2. ruff format --check     (formato)
-#     3. mypy                    (tipado estático estricto)
-#     4. pytest + cobertura      (suite del plano de datos)
-#     5. contrato Protobuf       (los stubs de Python no derivan del `.proto`)
-#     6. fixture de paridad      (congela lo que hace el cuantizador de Python)
-#     7. fixture de aceleración  (congela la política del ADR 0001 en los dos planos)
+#   Integridad y plano de datos — Python + PyTorch (`python/hecate`, `tests/python`)
+#     1. guardas                 (los instrumentos del pipeline siguen intactos)
+#     2. ruff check              (lint)
+#     3. ruff format --check     (formato)
+#     4. mypy                    (tipado estático estricto)
+#     5. pytest + cobertura      (suite del plano de datos)
+#     6. contrato Protobuf       (los stubs de Python no derivan del `.proto`)
+#     7. fixture de paridad      (congela lo que hace el cuantizador de Python)
+#     8. fixture de aceleración  (congela la política del ADR 0001 en los dos planos)
 #
 #   Contrato y plano de control — Rust + Tokio (`crates/core`)
-#     8. cargo fmt --check       (formato de Rust)
-#     9. cargo clippy -D warnings(análisis estático con los lints del workspace)
-#    10. cargo clippy::pedantic  (sin avisos fuera de la lista justificada)
+#     9. cargo fmt --check       (formato de Rust)
+#    10. cargo clippy::pedantic  (lints del workspace + pedantic, en UNA compilación)
 #    11. cargo test --workspace  (tests de unidad + integración de Rust)
 #    12. cargo build --release   (el binario `hecate-node` compila y enlaza)
 #    13. bench sólo en release   (el binario debug se niega a medir, y se comprueba)
@@ -24,12 +24,13 @@
 #   SCM, documentación y laboratorio
 #    14. versión alineada        (Cargo.toml como fuente única)
 #    15. andamiaje               (política, visibilidad y recetas del justfile)
-#    16. visibilidad para LLMs   (`llms.txt` y `.well-known/ai.txt` válidos)
-#    17. laboratorio Docker      (coherencia estática: no levanta contenedores)
-#    18. métricas                (la documentación coincide con el recuento)
-#    19. clases CSS              (toda clase del HTML tiene regla)
-#    20. enlaces internos        (resuelven dentro del repositorio, sin red)
-#    21. README.md y docs/*.md existen y no están vacíos
+#    16. sin sorpresas de git    (sin stashes ni cambios invisibles)
+#    17. visibilidad para LLMs   (`llms.txt` y `.well-known/ai.txt` válidos)
+#    18. laboratorio Docker      (coherencia estática: no levanta contenedores)
+#    19. métricas                (la documentación coincide con el recuento)
+#    20. clases CSS              (toda clase del HTML tiene regla)
+#    21. enlaces internos        (resuelven dentro del repositorio, sin red)
+#    22. README.md y docs/*.md existen y no están vacíos
 #
 # Uso:
 #   ./scripts/verify.sh                 # verificación completa (ambos planos)
@@ -98,7 +99,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=23
+STEP_TOTAL=22
 [[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=17
 STEP=0
 
@@ -190,7 +191,7 @@ else
   printf '  cargo:  %s (%s)\n' "$CARGO_BIN" "$("$CARGO_BIN" --version 2>&1)"
 fi
 
-# ------------------------------------------------------- 1. integridad de los guardas
+# ------------------------------------------------------------- 1. integridad de los guardas
 # Sin esto, borrar un guarda no rompe ninguna puerta: el pipeline se degrada en
 # silencio. Va primero porque comprueba que los demas pasos siguen existiendo.
 section "guardas · los instrumentos del pipeline siguen intactos"
@@ -202,33 +203,33 @@ command -v node >/dev/null 2>&1 || die "no se encontro node (necesario para chec
 node "$ROOT_DIR/scripts/check-guards.mjs" || die "la integridad de los guardas no se cumple"
 pass "los guardas del pipeline estan completos"
 
-# --------------------------------------------------------------- 2. lint (ruff)
+# ------------------------------------------------------------- 2. lint (ruff)
 section "ruff check · lint del plano de datos"
 "$PY" -m ruff check --no-fix .
 pass "sin avisos de lint"
 
-# ----------------------------------------------------------- 3. formato (ruff)
+# ------------------------------------------------------------- 3. formato (ruff)
 section "ruff format --check · formato de Python"
 "$PY" -m ruff format --check .
 pass "formato consistente"
 
-# --------------------------------------------------------- 4. tipos (mypy)
+# ------------------------------------------------------------- 4. tipos (mypy)
 section "mypy · tipado estático de src/hecate"
 "$PY" -m mypy
 pass "tipado correcto (modo estricto)"
 
-# ------------------------------------------------------- 5. tests + cobertura
+# ------------------------------------------------------------- 5. tests + cobertura
 section "pytest · suite del plano de datos (mínimo ${COVERAGE_MIN} %)"
 "$PY" -m pytest --cov=hecate --cov-report=term-missing --cov-report=xml --cov-fail-under="$COVERAGE_MIN"
 pass "tests en verde y cobertura suficiente"
 
-# ------------------------------------------------------ 6. contrato Protobuf
+# ------------------------------------------------------------- 6. contrato Protobuf
 section "contrato Protobuf · stubs de Python alineados con proto/"
 [[ -f "scripts/gen-proto.sh" ]] || die "falta scripts/gen-proto.sh: no se puede verificar la deriva del contrato"
 bash scripts/gen-proto.sh --check
 pass "los stubs generados coinciden con proto/hecate/mesh/v1/dataplane.proto"
 
-# ------------------------------------------------ 7. fixture de paridad cuantización
+# ------------------------------------------------------------- 7. fixture de paridad cuantización
 # Rust no cuantiza: consume variantes ya cuantizadas. Lo que sí se puede comprobar —y es lo
 # que protege la garantía— es que el fixture congelado sigue describiendo lo que hace el
 # algoritmo de Python. Si alguien cambia el redondeo, el grupo o el orden de los nibbles sin
@@ -238,7 +239,7 @@ section "paridad de cuantización · el fixture coincide con el algoritmo de Pyt
 "$PY" scripts/emit_quant_fixture.py --check
 pass "el fixture de paridad de cuantización está al día"
 
-# ------------------------------------------------ 8. fixture de aceleración (ADR 0001)
+# ------------------------------------------------------------- 8. fixture de aceleración (ADR 0001)
 # El ADR 0001 hace que los dos planos tengan que calcular el mismo ratio de aceleración y la
 # misma tabla de admisibilidad. El fixture congela la salida de Python; si cambia la política
 # sin regenerarlo, el test de paridad de Rust daría un falso verde.
@@ -254,17 +255,17 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "formato consistente"
 fi
 
-# ------------------------------------------------------------ 10. cargo clippy
-if [[ "$SKIP_RUST" != "1" ]]; then
-  section "cargo clippy · lints del workspace (warnings = error)"
-  "$CARGO_BIN" clippy --workspace --all-targets --locked -- -D warnings
-  pass "clippy limpio"
-fi
-
-# --------------------------------------------------------- 11. clippy pedantic
+# ------------------------------------------------------------ 10. clippy pedantic
 # `pedantic` completo con la lista de excepciones de `Cargo.toml` aplicada. Fuera de esa
 # lista no puede quedar ni un aviso: si aparece uno, o se corrige o se documenta con su
 # razón en `[workspace.lints.clippy]`.
+#
+# Por qué **no** hay además un paso aparte `clippy -- -D warnings`: se probó y no miraba
+# nada que este no mire. `[workspace.lints.clippy]` declara `all = deny` y `pedantic = warn`,
+# el `-D warnings` de aquí convierte el segundo en `deny`, y los diez `-A` de abajo son
+# exactamente los diez `allow` del manifiesto. Dos invocaciones de clippy son, para cargo,
+# dos compilaciones completas del workspace porque los argumentos forman parte de la huella
+# de caché: el paso redundante costaba minutos en cada push y no podía fallar solo.
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo clippy::pedantic · sin avisos no justificados"
   "$CARGO_BIN" clippy --workspace --all-targets --locked -- \
@@ -277,21 +278,21 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "pedantic limpio fuera de la lista justificada"
 fi
 
-# ------------------------------------------------------------- 12. cargo test
+# ------------------------------------------------------------ 11. cargo test
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo test · suite del plano de control (Rust + Tokio)"
   "$CARGO_BIN" test --workspace --locked
   pass "tests de Rust en verde"
 fi
 
-# ------------------------------------------------------- 13. build de release
+# ------------------------------------------------------------ 12. build de release
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo build --release · binario hecate-node"
   "$CARGO_BIN" build --release --locked -p hecate_node
   pass "binario de release compilado y enlazado"
 fi
 
-# ------------------------------------------ 14. los benchmarks exigen release
+# ------------------------------------------------------------ 13. los benchmarks exigen release
 # Medir con el binario de debug da ~70x menos GFLOPS y clasifica mal el tier del nodo, que
 # es lo que decide la variante de modelo. El binario se niega; aquí se comprueba que se
 # niega de verdad, ejecutándolo (un test que no puede fallar no es un test).
@@ -314,17 +315,17 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   pass "debug rechazado, release aceptado"
 fi
 
-# ----------------------------------------------- 15. versión alineada (fuente única)
+# ------------------------------------------------------------ 14. versión alineada (fuente única)
 section "versión · Cargo.toml como fuente única"
 "$PY" scripts/check_versions.py
 pass "versión alineada entre Rust, Python, CHANGELOG y CITATION"
 
-# ------------------------------------------------------------ 16. andamiaje
+# ------------------------------------------------------------ 15. andamiaje
 section "andamiaje · política, visibilidad y recetas"
 bash scripts/check-scaffolding.sh
 pass "andamiaje completo"
 
-# ------------------------------------------- 16b. estado de git sin sorpresas
+# ------------------------------------------------------------ 16. estado de git sin sorpresas
 #
 # Un `git stash` olvidado deja trabajo invisible: el árbol está limpio, las puertas pasan y esas
 # líneas no están en ningún commit. Pasó en `v1.8.0` — dos stashes de semanas antes, uno ya
@@ -346,12 +347,12 @@ else
   pass "sin ficheros sin seguimiento"
 fi
 
-# -------------------------------------------------- 17. visibilidad para LLMs
+# ------------------------------------------------------------ 17. visibilidad para LLMs
 section "llms.txt · estructura y enlaces"
 bash scripts/check-llms-txt.sh
 pass "llms.txt y .well-known/ai.txt válidos"
 
-# ---------------------------------------- 18. laboratorio Docker (sin ejecutarlo)
+# ------------------------------------------------------------ 18. laboratorio Docker (sin ejecutarlo)
 # El laboratorio no se puede levantar aquí —esta máquina no tiene Docker— pero sí se puede
 # comprobar que es coherente: sintaxis de los dos scripts, estructura del compose, servicios
 # que los scripts esperan, puertos en loopback y `.dockerignore`. Lo que no se comprueba —que
@@ -361,7 +362,7 @@ section "laboratorio Docker · coherencia estática (no se ejecuta)"
 "$PY" scripts/check_docker_lab.py
 pass "laboratorio Docker coherente"
 
-# ------------------------------------------ 19. cifras · coinciden con el recuento
+# ------------------------------------------------------------ 19. cifras · coinciden con el recuento
 # Los números del proyecto aparecen en el README, en `llms.txt`, en el manifiesto para
 # máquinas y en el sitio. Escritos a mano derivan: el audit encontró `0.6.0` en dos de ellos
 # cuando el workspace ya iba por otra versión. `examples/metrics.json` los centraliza; este
@@ -373,7 +374,7 @@ section "métricas · la documentación coincide con el recuento"
 "$PY" scripts/check_metrics.py
 pass "cifras alineadas en README, llms.txt, ai.txt y el sitio"
 
-# ------------------------------------- 20. clases del HTML con regla CSS
+# ------------------------------------------------------------ 20. clases del HTML con regla CSS
 # Una clase sin regla no da error: el navegador aplica lo que hubiera por defecto y el bloque
 # se ve distinto sin que nada avise. Así se encontró `.figure--md` usada y sin definir.
 section "CSS · toda clase del HTML tiene regla"
@@ -381,14 +382,14 @@ section "CSS · toda clase del HTML tiene regla"
 "$PY" scripts/check-css-classes.py
 pass "toda clase del HTML tiene regla CSS"
 
-# ------------------------------------------ 21. enlaces internos (sin salir a Internet)
+# ------------------------------------------------------------ 21. enlaces internos (sin salir a Internet)
 # Detecta un enlace del README o de llms.txt que apunta a un fichero que ya no existe. No
 # comprueba los externos: la verificación obligatoria tiene que funcionar sin conexión.
 section "enlaces internos · resuelven dentro del repositorio"
 "$PY" scripts/check_hosting_links.py --offline
 pass "todos los enlaces internos resuelven"
 
-# --------------------------------------------------------- 22. documentación
+# ------------------------------------------------------------ 22. documentación
 section "documentación · README y docs"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do
@@ -411,6 +412,14 @@ if [[ ! -d "docs/benchmarks" ]]; then
 fi
 [[ "$missing" -eq 0 ]] || die "documentación incompleta"
 pass "documentación completa"
+
+# El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
+# 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no
+# publica cifras sin comprobarlas. Este guardián es el que faltaba: el 16b de más arriba
+# nació de añadir un paso sin renumerar, y nadie se enteró.
+if [[ "$STEP" -ne "$STEP_TOTAL" ]]; then
+  die "se anunciaron $STEP_TOTAL pasos y se ejecutaron $STEP"
+fi
 
 printf '\n%s%sTODO EN VERDE%s — %s\n' \
   "$C_BOLD" "$C_GREEN" "$C_RESET" \
