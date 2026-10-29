@@ -3,12 +3,12 @@
   "_generated_by": "scripts/count-tests.sh",
   "version": "3.2.0",
   "next_version": "3.3.0",
-  "rust_tests": 907,
-  "rust_tests_run_default": 901,
+  "rust_tests": 908,
+  "rust_tests_run_default": 902,
   "rust_tests_ignored": 6,
   "python_tests": 328,
   "verify_steps": 18,
   "verify_steps_without_rust": 13,
-  "docs_count": 101,
+  "docs_count": 102,
   "control_plane_crates": 10
 }
