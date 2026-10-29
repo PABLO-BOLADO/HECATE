@@ -56,3 +56,4 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0018](0018-transport-frame-length.md) | El transporte escribe su propia longitud de 4 B: el códec deja de estar acoplado al framing y `compact` funciona sobre TCP y QUIC | Aceptado (cambio de cable) |
 | [0019](0019-peer-verification-and-aggregation.md) | Sondear el par antes de reenviar (sólo con un destino) y elegir entre especialistas por longitud, sin fingir una fusión | Aceptado (una parte rechazada, con evidencia) |
 | [0020](0020-ncm-decision.md) | La NCM se renombra como lo que es —un andamio de transporte de activaciones— y el entrenamiento se aplaza con tres condiciones de reapertura medidas | Propuesto |
+| [0021](0021-tls-ingress.md) | TLS en el ingress con `tokio-rustls`, y un `400` en claro para quien se equivoca de esquema | Aceptado |

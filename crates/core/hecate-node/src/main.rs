@@ -18,6 +18,7 @@ mod benchmark_quality;
 mod ingress;
 mod quality;
 mod tap;
+mod tls;
 
 use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -191,6 +192,8 @@ OPCIONES DE `serve`:
   --peer-failure-threshold <n>  Fallos seguidos antes de dejar de llamar a un par (3; 0 = nunca)
   --tap <path>            Guarda cada consulta a un par en un JSONL. Se exporta por
                           `GET /v1/tap/export`. Apagado por omision
+  --tls-cert <path>       Certificado PEM del ingress. Con --tls-key enciende TLS 1.2/1.3
+  --tls-key <path>        Clave privada PEM (sin contrasena) del certificado anterior
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
   --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
                           (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
@@ -788,6 +791,9 @@ async fn serve(args: &[String]) -> CliResult {
                 .transpose()?
                 .unwrap_or(ingress::MAX_TOKENS_CAP);
             let mut ingress_config = IngressConfig::new(node_id.clone(), model.clone());
+            // Se declara aquí y no dentro del `if` del TLS porque lo leen dos sitios: la
+            // configuración del ingress (para `/health`) y el `info!` del arranque.
+            let mut tls_enabled = false;
             ingress_config.max_tokens_cap = max_tokens;
             ingress_config.skills = parse_skills(args)?;
             ingress_config.gossip_ingest = flag(args, "--gossip-ingest");
@@ -883,6 +889,34 @@ async fn serve(args: &[String]) -> CliResult {
                 );
                 ingress_config.tap = Some(std::sync::Arc::new(tap));
             }
+            // TLS del ingress. Las dos banderas van juntas o no va ninguna: un certificado sin
+            // clave (o al revés) no es una configuración a medias, es un error de tecleo, y
+            // arrancar en claro «porque faltaba una» sería lo peor de los dos mundos.
+            let tls_cert = value(args, "--tls-cert");
+            let tls_key = value(args, "--tls-key");
+            let tls_acceptor = match (tls_cert, tls_key) {
+                (Some(cert), Some(clave)) => {
+                    let acceptor = tls::cargar_acceptor(
+                        std::path::Path::new(cert),
+                        std::path::Path::new(clave),
+                    )?;
+                    info!(
+                        node = %node_id,
+                        cert,
+                        "TLS activo en el ingress: certificado y clave cargados"
+                    );
+                    tls_enabled = true;
+                    Some(acceptor)
+                }
+                (None, None) => None,
+                (Some(_), None) => {
+                    return Err("--tls-cert sin --tls-key: hacen falta los dos".into());
+                }
+                (None, Some(_)) => {
+                    return Err("--tls-key sin --tls-cert: hacen falta los dos".into());
+                }
+            };
+            ingress_config.tls_enabled = tls_enabled;
             ingress_config.telomerase_counters = Some(telomerase_counters.clone());
             if ingress_config.evaluate_quality {
                 info!(
@@ -925,12 +959,14 @@ async fn serve(args: &[String]) -> CliResult {
                 node = %node_id,
                 port = ingress_port.unwrap_or_default(),
                 backend = kind.as_str(),
+                tls = tls_enabled,
                 "ingress HTTP en marcha"
             );
-            Some(tokio::spawn(ingress::serve(
+            Some(tokio::spawn(ingress::serve_with_tls(
                 listener,
                 Arc::clone(&state),
                 std::future::pending::<()>(),
+                tls_acceptor,
             )))
         }
         None => None,

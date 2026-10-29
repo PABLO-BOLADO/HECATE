@@ -27,6 +27,11 @@ mesh-worker-net.workspace = true
 mesh_orchestrator.workspace = true
 mesh_profiler.workspace = true
 serde.workspace = true
+# TLS del ingress: `--tls-cert` y `--tls-key`. `rustls` ya viaja con quinn; `tokio-rustls` sólo
+# aporta el envoltorio asíncrono sobre un `TcpStream`, y `rustls-pemfile` lee el PEM.
+rustls.workspace = true
+rustls-pemfile.workspace = true
+tokio-rustls.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 tonic.workspace = true
@@ -40,5 +45,11 @@ serde_json.workspace = true
 # Para firmar anuncios en los tests de gossip firmado: el test tiene que ser capaz de producir
 # una firma válida y una inválida, y eso es exactamente lo que expone este crate.
 mesh_discovery.workspace = true
+# El test de TLS necesita generar un certificado, cargarlo como raiz de confianza y hablar TLS
+# como cliente. Un crate de test de integracion no hereda [dependencies].
+rcgen = "0.13.2"
+rustls.workspace = true
+rustls-pemfile.workspace = true
+tokio-rustls.workspace = true
 
 

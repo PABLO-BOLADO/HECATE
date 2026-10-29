@@ -15,7 +15,7 @@ Con los 4 repos (AUTO_TARDEO, HECATE, MESH_SILOS, SANTANDER_VERTICAL) dentro,
 la situacion era:
 
 | Metrica | Valor inicial |
-|---|---|
+| --- | --- |
 | Ficheros en la raiz de OneDrive | 353.621 |
 | Volumen logico | 277,13 GB |
 | Artefactos de build (regenerables) | 316.529 ficheros / 90,99 GB |
@@ -57,7 +57,7 @@ Es decir: **el conflicto no era de merge, era la nube pisando el codigo**.
 ## 2. Estado actual (despues de la intervencion)
 
 | Metrica | Antes | Ahora |
-|---|---|---|
+| --- | --- | --- |
 | Ficheros en `OneDrive\Escritorio` | 353.621 | **40.576** |
 | Volumen logico del Escritorio | 277,13 GB | **3,31 GB** |
 | Cola de subida (`BytesToUpload`) | 3.980.418.891 | **0** |
@@ -68,6 +68,7 @@ Es decir: **el conflicto no era de merge, era la nube pisando el codigo**.
 | Objetos de `.git` en la nube | 256/277 (AUTO_TARDEO) | **0 en los 4** |
 
 Ademas:
+
 - Los 15 commits de AUTO_TARDEO estan subidos a GitHub (`306370b..12e4623`).
 - `git fsck --full` pasa limpio en los 4 repos.
 - Los 4 repos estan sincronizados con su remoto (`## main...origin/main`).
@@ -113,7 +114,7 @@ PlaceholderHelpers::UpdateInSyncStateAndIdentity   (x3.024 en un solo log)
 Sintomas medidos el 2026-10-28:
 
 | Sintoma | Valor observado |
-|---|---|
+| --- | --- |
 | CPU de `OneDrive.exe` | 93-120 % de un nucleo, sostenido |
 | E/S de disco | 0 lecturas, 0 escrituras |
 | `scanState` | `1` con `drivesScanRequested = 1` y `fullScanCount = 0` |

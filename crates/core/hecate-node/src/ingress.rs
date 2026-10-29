@@ -132,7 +132,7 @@ use mesh_router::{
 use mesh_worker_net::backend::http::{Endpoint, get, post_json, post_json_with_headers};
 use mesh_worker_net::{CompletionRequest, ForwardAdmission, ForwardDecision, InferenceBackend};
 use serde::{Deserialize, Serialize};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::Semaphore;
 use tracing::{debug, info, warn};
@@ -761,6 +761,10 @@ pub struct PromptResponse {
 }
 
 /// Estado del ingress.
+/// `IngressState` acumula más de tres booleanos (gossip, firmas, calidad, TLS) y cada uno es una
+/// bandera independiente del operador. Agruparlos en un struct no quitaría ni un grado de libertad:
+/// sólo escondería las banderas detrás de un nombre. Se acepta el lint con el motivo escrito.
+#[allow(clippy::struct_excessive_bools)]
 pub struct IngressState {
     node_id: String,
     model: String,
@@ -886,6 +890,8 @@ pub struct IngressState {
     reliability: PeerReliability,
     /// El tap de conocimiento, si está encendido. Ver [`crate::tap`].
     tap: Option<Arc<crate::tap::TapLog>>,
+    /// Si el ingress habla TLS. Se publica en `/health`. Ver [`crate::tls`].
+    tls_enabled: bool,
 }
 
 /// Contadores que la tarea de fondo de telomerasa publica a través del estado del ingress.
@@ -932,6 +938,8 @@ impl std::fmt::Debug for IngressState {
 
 /// Constructor del estado del ingress.
 #[derive(Clone)]
+/// Mismo motivo que en [`IngressState`]: las banderas son del operador y son independientes.
+#[allow(clippy::struct_excessive_bools)]
 pub struct IngressConfig {
     /// Identificador del nodo que atiende.
     pub node_id: String,
@@ -1028,6 +1036,11 @@ pub struct IngressConfig {
     /// del estado es síncrono. El fallo al abrir tiene que ocurrir en el arranque, donde el
     /// operador lo ve, y no en la primera petición.
     pub tap: Option<Arc<crate::tap::TapLog>>,
+    /// Si el ingress habla TLS. Sólo informativo: quien lo enciende es `serve_with_tls`.
+    ///
+    /// Vive en la configuración para que `/health` pueda decirlo. Un operador que no sabe si el
+    /// puerto está cifrado es un operador que va a depurar el problema equivocado.
+    pub tls_enabled: bool,
 }
 
 impl std::fmt::Debug for IngressConfig {
@@ -1063,6 +1076,7 @@ impl std::fmt::Debug for IngressConfig {
                 "tap",
                 &self.tap.as_ref().map(|tap| tap.path().to_path_buf()),
             )
+            .field("tls_enabled", &self.tls_enabled)
             .finish_non_exhaustive()
     }
 }
@@ -1094,6 +1108,7 @@ impl IngressConfig {
             telomerase_counters: None,
             peer_failure_threshold: PEER_FAILURE_THRESHOLD_DEFAULT,
             tap: None,
+            tls_enabled: false,
         }
     }
 }
@@ -1154,6 +1169,7 @@ impl IngressState {
             telomerase_contributors: Arc::clone(&counters.contributors),
             reliability: PeerReliability::new(config.peer_failure_threshold),
             tap: config.tap,
+            tls_enabled: config.tls_enabled,
         }
     }
 
@@ -3517,12 +3533,29 @@ impl HttpRequest {
 /// Cada conexión se atiende en su propia tarea, con un permiso de un semáforo: sin el tope,
 /// un cliente que abre conexiones más rápido de lo que el motor responde agota la memoria.
 ///
+/// Igual que [`serve`], con TLS opcional.
+///
+/// # Por qué una función aparte y no un parámetro en `serve`
+///
+/// Porque `serve` la llaman los tests y el camino sin TLS es el de siempre. Añadir el parámetro
+/// habría obligado a tocar cada llamada para pasar `None`, y un `None` repetido en diez sitios es
+/// ruido que esconde el único sitio donde importa.
+///
+/// # El cliente que habla HTTP plano contra un puerto TLS
+///
+/// No se le puede hacer un handshake, así que la tentación es cerrar y ya. Eso deja al operador con
+/// un «no responde» indistinguible de un nodo caído, que es exactamente el fallo que la `v2.3.0`
+/// costó depurar. Se mira el primer byte: un `ClientHello` de TLS empieza por `0x16`, y cualquier
+/// otra cosa es alguien hablando HTTP. En ese caso se le contesta un `400` en claro diciendo que
+/// este puerto solo habla TLS, que se lee de un vistazo.
+///
 /// # Errors
 /// Devuelve [`IngressError::Io`] si el `accept` falla de forma irrecuperable.
-pub async fn serve<S>(
+pub async fn serve_with_tls<S>(
     listener: TcpListener,
     state: Arc<IngressState>,
     shutdown: S,
+    acceptor: Option<tokio_rustls::TlsAcceptor>,
 ) -> Result<(), IngressError>
 where
     S: Future<Output = ()> + Send + 'static,
@@ -3547,9 +3580,10 @@ where
                     continue;
                 };
                 let state = Arc::clone(&state);
+                let acceptor = acceptor.clone();
                 tokio::spawn(async move {
                     let _permit = permit;
-                    if let Err(error) = handle_connection(stream, state).await {
+                    if let Err(error) = handle_connection(stream, state, acceptor).await {
                         debug!(%peer, %error, "conexión de ingress terminada con error");
                     }
                 });
@@ -3558,6 +3592,13 @@ where
         }
     }
 }
+
+/// Primer byte de un `ClientHello` de TLS 1.0 a 1.3.
+///
+/// Todos los registros de *handshake* usan `0x16`; un `GET` o un `POST` empiezan por letra. Un solo
+/// byte basta para distinguir «quiere TLS» de «se equivocó de esquema», y por eso no hace falta
+/// leer más ni consumir el flujo.
+const TLS_HANDSHAKE_BYTE: u8 = 0x16;
 
 /// Atiende una conexión completa.
 ///
@@ -3569,8 +3610,83 @@ where
 async fn handle_connection(
     mut stream: TcpStream,
     state: Arc<IngressState>,
+    acceptor: Option<tokio_rustls::TlsAcceptor>,
 ) -> Result<(), IngressError> {
-    let request = match read_request(&mut stream).await {
+    // Sin TLS, el flujo es el socket tal cual y todo sigue como antes.
+    let Some(acceptor) = acceptor else {
+        return atender(&mut stream, &state).await;
+    };
+
+    // Se mira el primer byte **sin consumirlo** (`peek`): si no parece TLS, se contesta en claro y
+    // se cierra. Consumirlo dejaría al cliente con un error de protocolo opaco.
+    let mut primero = [0u8; 1];
+    match stream.peek(&mut primero).await {
+        Ok(0) => return Ok(()),
+        Ok(_) if primero[0] != TLS_HANDSHAKE_BYTE => {
+            // **Se vacía la entrada antes de contestar.** Cerrar un socket con datos sin leer
+            // provoca un RST en Windows, y un RST descarta lo que acabamos de escribir: el cliente
+            // pierde el `400` y ve un «conexión interrumpida por el host remoto». Lo destapó la
+            // prueba de integración, y de forma intermitente —que es la peor clase de fallo—.
+            let mut sobrante = [0u8; 1024];
+            for _ in 0..8 {
+                match tokio::time::timeout(Duration::from_millis(20), stream.read(&mut sobrante))
+                    .await
+                {
+                    Ok(Ok(0) | Err(_)) | Err(_) => break,
+                    Ok(Ok(_)) => {}
+                }
+            }
+            let (_, cuerpo) = error_body(
+                400,
+                "este puerto habla TLS: usa https:// (o quita --tls-cert/--tls-key para HTTP plano)",
+            );
+            write_body(
+                &mut stream,
+                400,
+                reason_phrase(400),
+                "application/json; charset=utf-8",
+                &cuerpo.to_string(),
+            )
+            .await?;
+            // Y un cierre ordenado: `shutdown` manda FIN en vez de dejar que el `drop` cierre a
+            // medias.
+            let _ = stream.shutdown().await;
+            return Ok(());
+        }
+        Ok(_) => {}
+        Err(error) => return Err(IngressError::Io(error)),
+    }
+
+    let mut tls = match acceptor.accept(stream).await {
+        Ok(tls) => tls,
+        Err(error) => {
+            // Un handshake fallido no es un error del servidor: un cliente con un certificado que
+            // no corresponde, o un sondeo de puerto, acaban aquí. Se registra y se cierra.
+            debug!(%error, "handshake TLS fallido: la conexión se cierra");
+            return Ok(());
+        }
+    };
+    let resultado = atender(&mut tls, &state).await;
+    // **Cerrar con `close_notify`.** Sin esto el cliente ve un EOF inesperado en vez de un final
+    // ordenado: `rustls` lo trata como un corte de conexión y falla la lectura, así que un cliente
+    // correcto recibiría la respuesta completa y aun así un error. Lo destapó la prueba de
+    // integración, no una lectura del código.
+    if let Err(error) = tls.shutdown().await {
+        debug!(%error, "no se pudo cerrar el TLS con close_notify");
+    }
+    resultado
+}
+
+/// Atiende una petición sobre un flujo ya establecido, con TLS o sin él.
+///
+/// Es genérica sobre `S` y no sobre `TcpStream` porque el flujo ya no es siempre el socket: con TLS
+/// es un `TlsStream`. Generalizar aquí y no duplicar la función es lo que evita que el camino con
+/// TLS se quede sin el endpoint del tap, sin los errores `400` o sin las anotaciones de calidad.
+async fn atender<S>(stream: &mut S, state: &Arc<IngressState>) -> Result<(), IngressError>
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+{
+    let request = match read_request(stream).await {
         Ok(request) => request,
         Err(error) => {
             // Se intenta contestar con el motivo; si el socket ya no acepta escritura, no hay nada
@@ -3580,13 +3696,7 @@ async fn handle_connection(
                 _ => 400,
             };
             let (_, body) = error_body(status, &error.to_string());
-            write_json(
-                &mut stream,
-                status,
-                reason_phrase(status),
-                &body.to_string(),
-            )
-            .await?;
+            write_json(stream, status, reason_phrase(status), &body.to_string()).await?;
             return Err(error);
         }
     };
@@ -3596,15 +3706,15 @@ async fn handle_connection(
     if request.method == "GET" {
         let (ruta, query) = ruta_y_query(&request.path);
         if ruta == crate::tap::TAP_EXPORT_PATH {
-            let (status, tipo, cuerpo) = exportar_tap(&state, query).await;
-            write_body(&mut stream, status, reason_phrase(status), tipo, &cuerpo).await?;
+            let (status, tipo, cuerpo) = exportar_tap(state, query).await;
+            write_body(stream, status, reason_phrase(status), tipo, &cuerpo).await?;
             return Ok(());
         }
     }
 
-    let (status, body) = dispatch(&request, &state).await;
+    let (status, body) = dispatch(&request, state).await;
     let reason = reason_phrase(status);
-    write_json(&mut stream, status, reason, &body.to_string()).await?;
+    write_json(stream, status, reason, &body.to_string()).await?;
     Ok(())
 }
 
@@ -3715,6 +3825,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // Calidad media medida por par. Es la cifra que decide el enrutado ahora, así que
                 // publicarla es lo que permite explicar por qué se eligió a quien se eligió.
                 "peer_quality": state.reliability.calidades(),
+                // Un operador que no sabe si el puerto esta cifrado es un operador que va a
+                // depurar el problema equivocado.
+                "tls_enabled": state.tls_enabled,
                 // Telomerasa: si la tarea de fondo está viva se ve aquí. Una ronda que no
                 // produce fusión sube `rounds` y no `revision`, y esa diferencia es la que
                 // distingue «el grifo está abierto» de «el enjambre aprendió algo».
@@ -3818,12 +3931,15 @@ const fn reason_phrase(status: u16) -> &'static str {
 }
 
 /// Escribe una respuesta JSON y cierra la conexión.
-async fn write_json(
-    stream: &mut TcpStream,
+async fn write_json<S>(
+    stream: &mut S,
     status: u16,
     reason: &str,
     body: &str,
-) -> Result<(), IngressError> {
+) -> Result<(), IngressError>
+where
+    S: AsyncWrite + Unpin,
+{
     write_body(
         stream,
         status,
@@ -3839,13 +3955,16 @@ async fn write_json(
 /// Existe porque `GET /v1/tap/export` puede contestar NDJSON, que **no es un valor JSON**: son
 /// varias líneas, cada una un objeto. Serializarlo dentro de un `Value` lo convertiría en una
 /// cadena con `\n` escapados, que es peor que no ofrecer el formato.
-async fn write_body(
-    stream: &mut TcpStream,
+async fn write_body<S>(
+    stream: &mut S,
     status: u16,
     reason: &str,
     content_type: &str,
     body: &str,
-) -> Result<(), IngressError> {
+) -> Result<(), IngressError>
+where
+    S: AsyncWrite + Unpin,
+{
     let response = format!(
         "HTTP/1.1 {status} {reason}\r\n\
          Content-Type: {content_type}\r\n\
@@ -3880,7 +3999,10 @@ fn parametro<'a>(query: &'a str, nombre: &str) -> Option<&'a str> {
 }
 
 /// Lee una petición completa: cabeceras y cuerpo por `Content-Length`.
-async fn read_request(stream: &mut TcpStream) -> Result<HttpRequest, IngressError> {
+async fn read_request<S>(stream: &mut S) -> Result<HttpRequest, IngressError>
+where
+    S: AsyncRead + Unpin,
+{
     let mut buffer: Vec<u8> = Vec::with_capacity(1024);
     let mut chunk = [0u8; 1024];
     let header_end = loop {
