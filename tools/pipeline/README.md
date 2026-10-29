@@ -90,46 +90,79 @@ Esto NO es lo mismo que "el repo esta en la nube": el codigo y el historial
 siguen en OneDrive y en GitHub. Solo los ficheros binarios del pack se
 materializan en local. Es la excepcion tecnica que hace posible todo lo demas.
 
-### Regla 2 - Los artefactos de build NO van a OneDrive
+### Regla 2 - **NUNCA** usar junctions dentro de OneDrive
+
+> **Esto se intento y se deshizo. Debe quedar escrito para no repetirlo.**
 
 `.gitignore` protege a Git, **no a OneDrive**. OneDrive sincroniza `target/`,
-`node_modules/` y `.venv/` igual, y eso es lo que saturaba la cola global.
+`node_modules/` y `.venv/` igual, y eso satura su cola global. La tentacion es
+moverlos fuera con una junction (o `mklink /J`). **No funciona y rompe OneDrive.**
 
-La solucion aplicada usa **junctions de directorio**: los datos viven en
-`C:\Users\josep\Projects\` y en el repo queda un enlace. OneDrive **ignora el
-contenido de una junction** (solo ve el reparse point), asi que:
+#### Por que una junction rompe la sincronizacion
 
-- el build sigue funcionando igual (`cargo`, `npm`, `python` no notan nada);
-- los artefactos no se sincronizan;
-- **no se borra nada**: todo se movio, nada se elimino.
+Cuando una carpeta sincronizada se sustituye por una junction, OneDrive conserva
+en su base de datos los registros de los ficheros que habia ahi. Al intentar
+reconciliarlos no puede crear el *placeholder* porque el destino esta fuera de la
+raiz de sincronizacion, y **reintenta en bucle indefinidamente**:
 
-Junction ya montadas:
+```
+WinboxConvertToPlaceholder -> UnexpectedFailure
+PlaceholderHelpers::UpdateInSyncStateAndIdentity   (x3.024 en un solo log)
+```
 
-| Repo | Ruta | Destino |
-|---|---|---|
-| HECATE | `target/` | `C:\Users\josep\Projects\HECATE\target` |
-| HECATE | `.venv/` | `C:\Users\josep\Projects\HECATE\.venv` |
-| MESH_SILOS | `frontend/node_modules/` | `C:\Users\josep\Projects\MESH_SILOS\frontend\node_modules` |
-| MESH_SILOS | `.venv/` | `C:\Users\josep\Projects\MESH_SILOS\.venv` |
-| MESH_SILOS | `dist/`, `build/`, `out/` | `C:\Users\josep\Projects\MESH_SILOS\*` |
-| AUTO_TARDEO | `.wrangler/` | `C:\Users\josep\Projects\AUTO_TARDEO\.wrangler` |
+Sintomas medidos el 2026-10-28:
 
-En HECATE, cargo ya apunta fuera por configuracion (no depende de la junction):
+| Sintoma | Valor observado |
+|---|---|
+| CPU de `OneDrive.exe` | 93-120 % de un nucleo, sostenido |
+| E/S de disco | 0 lecturas, 0 escrituras |
+| `scanState` | `1` con `drivesScanRequested = 1` y `fullScanCount = 0` |
+| Registros huerfanos en la nube | 131.689 (`125.450` `.o`, `1.704` `.rmeta`) |
+| Subidas nuevas | **0** (`UploadBatch` = 0 desde el reinicio) |
 
-```toml
-# HECATE/.cargo/config.toml  (ignorado por git, es local por diseno)
-[build]
-target-dir = "C:/Users/josep/Projects/HECATE/target"
+Consecuencia real: **OneDrive dejaba de subir cualquier fichero nuevo**, incluidos
+documentos del usuario. No es lentitud: es un bloqueo.
+
+Ademas, una junction rompe `git` de forma sutil: `git status` puede seguir
+funcionando mientras el arbol real esta en otro sitio, y una restauracion de
+OneDrive puede dejar el repositorio apuntando a datos ya movidos.
+
+#### Que hacer en su lugar
+
+Si algun dia hace falta sacar los artefactos de OneDrive, la unica via segura es
+**mover el repositorio completo fuera de OneDrive** (por ejemplo a
+`C:\Users\josep\Projects\`), no enlazar carpetas sueltas dentro. Un `git clone`
+desde GitHub lo hace sin riesgo, porque el remoto es la fuente de verdad.
+
+Mientras los repos vivan dentro de OneDrive, los artefactos **deben quedarse
+tambien dentro**. Se acepta el coste de indexacion a cambio de que la nube
+funcione.
+
+#### Como detectar y deshacer una junction
+
+```powershell
+# Detectar: cualquier carpeta de OneDrive con atributo ReparsePoint y destino
+$root = 'C:\Users\josep\OneDrive'
+Get-ChildItem $root -Recurse -Force -Directory -ErrorAction SilentlyContinue |
+  Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint -and $_.Target } |
+  Select-Object FullName, Target
+
+# Deshacer: parar OneDrive, quitar el enlace (NO borra datos) y devolver los datos
+Stop-Process -Name OneDrive -Force
+cmd /c 'rmdir "RUTA\DE\LA\JUNCTION"'          # solo elimina el enlace
+Move-Item 'DESTINO' 'RUTA\DE\LA\JUNCTION'     # mismo volumen = renombrado
 ```
 
 ### Regla 3 - Defender no escanea los repos
 
 Defender interceptaba cada escritura con `WdFilter`. Se han excluido las cuatro
-carpetas de repo y `C:\Users\josep\Projects`.
+carpetas de repo.
 
 ```powershell
 Add-MpPreference -ExclusionPath "C:\Users\josep\OneDrive\Escritorio\<REPO>"
 ```
+
+Esto es rendimiento puro: no afecta a la sincronizacion ni al estado de la nube.
 
 ---
 
@@ -195,32 +228,48 @@ Stop-Process -Name OneDrive -Force
 Start-Process "$env:LOCALAPPDATA\Microsoft\OneDrive\OneDrive.exe" -ArgumentList '/background'
 ```
 
-### Un artefacto se recrea dentro de OneDrive
+### OneDrive consume CPU al 100 % con el disco a cero
 
-Significa que la junction se perdio (por ejemplo, tras restaurar una copia).
-Vuelve a montarla:
+Casi siempre es una junction (ver Regla 2). Comprueba primero si hay alguna:
 
 ```powershell
-Move-Item <origen> <destino>
-New-Item -ItemType Junction -Path <ruta-en-repo> -Target <destino>
+$root = 'C:\Users\josep\OneDrive'
+Get-ChildItem $root -Recurse -Force -Directory -ErrorAction SilentlyContinue |
+  Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint -and $_.Target } |
+  Select-Object FullName, Target
 ```
 
-E implicito: comprueba antes que la ruta del repo este libre, porque OneDrive
-recrea la carpeta al procesar el borrado y el `New-Item` falla con
-*"El directorio no esta vacio"*.
+Si aparece alguna, quitela y devuelva los datos (procedimiento en la Regla 2).
+Despues reinicia OneDrive para reconstruir su cache:
+
+```powershell
+Stop-Process -Name OneDrive -Force
+Start-Process "$env:LOCALAPPDATA\Microsoft\OneDrive\OneDrive.exe" -ArgumentList '/reset'
+```
+
+Como confirmar que el bucle se ha cortado: en los `.odl` de
+`%LOCALAPPDATA%\Microsoft\OneDrive\logs\Personal` no debe aparecer ni una sola vez
+`Winbox placeholder operation failed`.
+
+### Un artefacto aparece como junction sin haberla creado tu
+
+Alguien (o un script viejo) la recreo. El script `Move-ArtifactOutOfOneDrive.ps1`
+que llego a existir en esta carpeta se elimino por esta razon: creaba junctions y
+dejaba OneDrive en bucle. No lo restaures.
 
 ---
 
 ## 6. Que NO se ha tocado
 
-- Los repos siguen en `OneDrive\Escritorio`. El codigo sigue en la nube.
+- Los repos siguen en `OneDrive\Escritorio`. El codigo **y los artefactos** siguen
+  en la nube, porque el usuario exige tenerlo todo respaldado.
 - No se ha borrado ni un solo fichero de datos personales.
 - Los 4 repos siguen apuntando a sus remotos SSH de GitHub.
 - La cuenta de OneDrive (Microsoft 365 Personal) sigue igual.
 
-Lo unico que ha salido de OneDrive son **artefactos de build regenerables**
-(`cargo build`, `npm install` y `pip install` los reconstruyen), y ahora viven
-en `C:\Users\josep\Projects\` con una junction en su sitio.
+Se intento sacar los artefactos a `C:\Users\josep\Projects\` con junctions y
+**se revirtio por completo**: OneDrive dejaba de subir cualquier fichero nuevo.
+Los 349.240 ficheros volvieron a su sitio. Ver Regla 2.
 
 ---
 
