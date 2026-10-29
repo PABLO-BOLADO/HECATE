@@ -3,10 +3,10 @@
   "_generated_by": "scripts/count-tests.sh",
   "version": "2.4.0",
   "next_version": "2.5.0",
-  "rust_tests": 828,
+  "rust_tests": 831,
   "python_tests": 299,
   "verify_steps": 22,
   "verify_steps_without_rust": 17,
-  "docs_count": 101,
+  "docs_count": 102,
   "control_plane_crates": 9
 }
