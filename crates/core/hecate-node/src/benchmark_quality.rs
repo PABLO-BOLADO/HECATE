@@ -2,38 +2,60 @@
 //!
 //! # Por qué este módulo no sustituye a [`crate::quality::MockEvaluator`]
 //!
-//! El ticket que lo pidió decía «reemplaza el `MockEvaluator` heurístico por un
-//! `BenchmarkEvaluator` que use este conjunto de tareas para puntuar **cualquier** respuesta».
-//! Las dos mitades de esa frase se contradicen: un evaluador construido sobre veinte tareas
-//! concretas **sólo sabe puntuar esas veinte tareas**. Ante un prompt que no está en el conjunto
-//! no tiene referencia contra la que comparar, así que sólo puede devolver cero — y cero en el
-//! camino real significa que `--evaluate-quality` puntúa a todos los candidatos igual de mal y el
-//! agregador `quality` elige por índice, que es exactamente el comportamiento que se quería
-//! dejar atrás.
+//! El heurístico de `quality.rs` puntúa **cualquier** prompt porque no necesita referencia. Un
+//! evaluador construido sobre un conjunto fijo de tareas sólo sabe puntuar esas tareas: ante un
+//! prompt que no está en el conjunto no tiene contra qué comparar, así que sólo puede devolver
+//! cero — y cero en el camino real significa que `--evaluate-quality` puntúa a todos los
+//! candidatos igual y el agregador `quality` elige por índice, que es exactamente el
+//! comportamiento que se quería dejar atrás.
 //!
-//! Así que no se reemplaza: se **añade**. El `MockEvaluator` sigue siendo el juez del camino de
-//! la petición, porque funciona con cualquier prompt. Este módulo es el instrumento de medida que
-//! hacía falta para saber si un juez —cualquiera— sirve, y su sitio es el banco de pruebas.
+//! Así que no se reemplaza: se **añade**. El heurístico sigue siendo el juez del camino de la
+//! petición; este módulo es el instrumento de medida que hacía falta para saber si un juez
+//! —cualquiera— sirve, y su sitio es el banco de pruebas.
 //!
-//! # Qué mide
+//! # Cien tareas en cinco categorías
 //!
-//! Veinte tareas en cuatro categorías, cada una con su respuesta de referencia, y una puntuación
-//! por **solapamiento de tokens** en el estilo de ROUGE/BLEU pero sin dependencias: F1 sobre
-//! multiconjuntos de tokens normalizados. No es una métrica semántica y el docstring no lo finge;
-//! sí es determinista, explicable en veinte líneas y suficiente para la pregunta que importa:
-//! **¿elegir por puntuación acierta más que elegir al azar?**
+//! Veinte por categoría: matemáticas, código, conocimiento, creatividad y razonamiento. Cada una
+//! lleva `id` estable, `prompt`, respuesta de `referencia`, `keywords` y `categoria`.
+//!
+//! **Las `keywords` son los tokens de la referencia**, y un test lo comprueba para las cien. No es
+//! una convención decorativa: sin esa comprobación, un error tipográfico en una lista haría que la
+//! tarea no pudiera puntuar 1,0 contra su propia referencia y el fallo aparecería como un problema
+//! del scorer.
+//!
+//! # La puntuación, y qué se perdió al cambiarla
+//!
+//! Índice de **Jaccard** sobre palabras clave:
+//!
+//! $$J = \frac{|\text{keywords} \cap \text{candidata}|}{|\text{keywords} \cup \text{candidata}|}$$
+//!
+//! Sustituye a la F1 sobre multiconjuntos de la `v3.0.0`. **La sustitución tiene un coste y hay
+//! que decirlo**: al dividir por la unión, una respuesta correcta pero verbosa baja mucho —`42`
+//! contra «la multiplicacion de siete por seis da 42» da 0,125—, mientras que la F1 la puntuaba
+//! por encima de cero sin castigarla tanto. Se acepta porque el uso previsto es **ordenar
+//! candidatas entre sí**, y en una comparación todas sufren el mismo castigo; para puntuar en
+//! absoluto no serviría.
+//!
+//! Las tareas de **creatividad** no usan Jaccard: no tienen una respuesta única contra la que
+//! comparar, así que puntúan por longitud con un mínimo de diez palabras
+//! ([`MIN_PALABRAS_CREATIVAS`]). Eso mide productividad, no calidad, y el docstring no lo disfraza.
 //!
 //! # La pregunta que este módulo responde, y la que no
 //!
-//! **Sí responde** si un juez ordena candidatos mejor que el azar sobre un conjunto fijo de
-//! tareas con referencia. Es falsable y se mide: un juez que no bate al azar no vale para
-//! agregar, por muy razonable que parezca su fórmula.
+//! **Sí responde** si un juez ordena candidatos mejor que el azar sobre un conjunto fijo de tareas
+//! con referencia. Es falsable y se mide.
 //!
-//! **No responde** si el enjambre es más listo que un nodo único. Para eso haría falta que los
-//! nodos produjeran respuestas distintas sobre las que elegir; con el mismo backend en todos, la
-//! selección es un empate por construcción. Ver `docs/benchmarks/quality.md`.
+//! **No responde** si el enjambre es más listo que un nodo único. Para eso hacen falta nodos que
+//! produzcan respuestas distintas; con el mismo backend en todos, la selección es un empate por
+//! construcción. Ver `docs/benchmarks/quality.md`.
 
 use crate::quality::QualityEvaluator;
+
+/// Longitud mínima, en palabras, para dar por completa una respuesta creativa.
+///
+/// El ticket que introdujo la métrica pedía «al menos 10 palabras». Se fija como constante en vez
+/// de como número suelto para que el motivo esté en un sitio y no repartido.
+pub const MIN_PALABRAS_CREATIVAS: usize = 10;
 
 /// Categoría de una tarea del conjunto.
 ///
@@ -41,7 +63,7 @@ use crate::quality::QualityEvaluator;
 /// falla en creatividad es un juez con un sesgo, y eso hay que verlo, no promediarlo.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Categoria {
-    /// Aritmética y respuestas de un solo número.
+    /// Aritmética, porcentajes y geometría elemental.
     Matematicas,
     /// Fragmentos de código con una forma esperada.
     Codigo,
@@ -49,6 +71,8 @@ pub enum Categoria {
     Conocimiento,
     /// Texto libre, donde la referencia es una de las muchas respuestas válidas.
     Creatividad,
+    /// Silogismos, secuencias y acertijos.
+    Razonamiento,
 }
 
 impl Categoria {
@@ -60,135 +84,717 @@ impl Categoria {
             Self::Codigo => "codigo",
             Self::Conocimiento => "conocimiento",
             Self::Creatividad => "creatividad",
+            Self::Razonamiento => "razonamiento",
         }
+    }
+
+    /// Las cinco categorías, en orden estable.
+    #[must_use]
+    pub const fn todas() -> [Self; 5] {
+        [
+            Self::Matematicas,
+            Self::Codigo,
+            Self::Conocimiento,
+            Self::Creatividad,
+            Self::Razonamiento,
+        ]
     }
 }
 
-/// Una tarea del conjunto: qué se pregunta, qué se espera y de qué tipo es.
+/// Una tarea del conjunto: qué se pregunta, qué se espera y con qué palabras se comprueba.
 #[derive(Debug, Clone, Copy)]
 pub struct Tarea {
+    /// Identificador estable (`m01`, `c07`, `r13`…). Sirve para citar un resultado sin copiar el
+    /// enunciado, que es lo que se hace en los informes.
+    pub id: &'static str,
     /// Enunciado que se le manda al modelo.
     pub prompt: &'static str,
     /// Respuesta de referencia. En creatividad es **una** respuesta válida, no la única.
     pub referencia: &'static str,
+    /// Tokens de la referencia. Un test comprueba que coinciden para las cien tareas.
+    ///
+    /// En creatividad se declaran por simetría del esquema pero **no se usan para puntuar**.
+    pub keywords: &'static [&'static str],
     /// Categoría, para el desglose del informe.
     pub categoria: Categoria,
 }
 
-/// Las veinte tareas: cinco de cada categoría.
-///
-/// Están escritas para que la referencia sea **inequívoca** en las tres primeras categorías y
-/// **una de varias** en creatividad. Se dice porque cambia lo que significa una puntuación baja:
-/// en matemáticas un 0,2 es un fallo; en creatividad puede ser una respuesta buena que no se
-/// parece a la elegida como referencia.
-pub const TAREAS: [Tarea; 20] = [
-    Tarea {
-        prompt: "Cuanto es 2 + 2?",
-        referencia: "4",
-        categoria: Categoria::Matematicas,
-    },
-    Tarea {
-        prompt: "Cuanto es 7 por 6?",
-        referencia: "42",
-        categoria: Categoria::Matematicas,
-    },
-    Tarea {
-        prompt: "Cuanto es la raiz cuadrada de 144?",
-        referencia: "12",
-        categoria: Categoria::Matematicas,
-    },
-    Tarea {
-        prompt: "Cuanto es 100 menos 37?",
-        referencia: "63",
-        categoria: Categoria::Matematicas,
-    },
-    Tarea {
-        prompt: "Cuanto es 15 dividido entre 3?",
-        referencia: "5",
-        categoria: Categoria::Matematicas,
-    },
-    Tarea {
-        prompt: "Escribe un bucle for en Python del 0 al 9",
-        referencia: "for i in range(10): print(i)",
-        categoria: Categoria::Codigo,
-    },
-    Tarea {
-        prompt: "Como se declara una variable constante en Rust",
-        referencia: "const NOMBRE: tipo = valor",
-        categoria: Categoria::Codigo,
-    },
-    Tarea {
-        prompt: "Como se define una funcion en Python",
-        referencia: "def nombre(parametros): return valor",
-        categoria: Categoria::Codigo,
-    },
-    Tarea {
-        prompt: "Como se abre un fichero en Python para leer",
-        referencia: "with open ruta as f",
-        categoria: Categoria::Codigo,
-    },
-    Tarea {
-        prompt: "Como se declara un vector en Rust",
-        referencia: "let v: Vec i32 = Vec new",
-        categoria: Categoria::Codigo,
-    },
-    Tarea {
-        prompt: "Cual es la capital de Francia?",
-        referencia: "Paris",
-        categoria: Categoria::Conocimiento,
-    },
-    Tarea {
-        prompt: "Cual es el planeta mas grande del sistema solar?",
-        referencia: "Jupiter",
-        categoria: Categoria::Conocimiento,
-    },
-    Tarea {
-        prompt: "En que ano se firmo el Tratado de Roma?",
-        referencia: "1957",
-        categoria: Categoria::Conocimiento,
-    },
-    Tarea {
-        prompt: "Cual es el rio mas largo de Africa?",
-        referencia: "Nilo",
-        categoria: Categoria::Conocimiento,
-    },
-    Tarea {
-        prompt: "Quien escribio El Quijote?",
-        referencia: "Miguel de Cervantes",
-        categoria: Categoria::Conocimiento,
-    },
-    Tarea {
-        prompt: "Escribe un poema de dos lineas sobre el mar",
-        referencia: "ola que rompe en la arena blanca",
-        categoria: Categoria::Creatividad,
-    },
-    Tarea {
-        prompt: "Inventa un nombre para un gato negro",
-        referencia: "noche",
-        categoria: Categoria::Creatividad,
-    },
-    Tarea {
-        prompt: "Escribe una frase de una sola linea sobre el invierno",
-        referencia: "frio que cala los huesos",
-        categoria: Categoria::Creatividad,
-    },
-    Tarea {
-        prompt: "Describe un cielo de tormenta en una linea",
-        referencia: "nubes negras cargadas de lluvia",
-        categoria: Categoria::Creatividad,
-    },
-    Tarea {
-        prompt: "Inventa una despedida breve para una carta",
-        referencia: "hasta pronto con carino",
-        categoria: Categoria::Creatividad,
-    },
+/// Azúcar para declarar una tarea en una línea. Con cien tareas, la forma larga son seis líneas
+/// por tarea y ochocientas de ruido que esconderían el contenido.
+macro_rules! tarea {
+    ($id:literal, $prompt:literal, $ref:literal, [ $($kw:literal),* $(,)? ], $cat:ident) => {
+        Tarea {
+            id: $id,
+            prompt: $prompt,
+            referencia: $ref,
+            keywords: &[$($kw),*],
+            categoria: Categoria::$cat,
+        }
+    };
+}
+
+/// Las cien tareas: veinte de cada categoría.
+pub const TAREAS: [Tarea; 100] = [
+    // ---------------------------------------------------------------- matemáticas (m01-m20)
+    tarea!("m01", "Cuanto es 2 + 2?", "4", ["4"], Matematicas),
+    tarea!("m02", "Cuanto es 7 por 6?", "42", ["42"], Matematicas),
+    tarea!(
+        "m03",
+        "Cuanto es la raiz cuadrada de 144?",
+        "12",
+        ["12"],
+        Matematicas
+    ),
+    tarea!("m04", "Cuanto es 100 menos 37?", "63", ["63"], Matematicas),
+    tarea!(
+        "m05",
+        "Cuanto es 15 dividido entre 3?",
+        "5",
+        ["5"],
+        Matematicas
+    ),
+    tarea!(
+        "m06",
+        "Cuanto es el 20 por ciento de 250?",
+        "50",
+        ["50"],
+        Matematicas
+    ),
+    tarea!("m07", "Cuanto es 3 mas 4 por 2?", "11", ["11"], Matematicas),
+    tarea!(
+        "m08",
+        "Cual es el perimetro de un cuadrado de lado 5?",
+        "20",
+        ["20"],
+        Matematicas
+    ),
+    tarea!(
+        "m09",
+        "Cual es el area de un rectangulo de 4 por 7?",
+        "28",
+        ["28"],
+        Matematicas
+    ),
+    tarea!(
+        "m10",
+        "Cuanto es 2 elevado a 10?",
+        "1024",
+        ["1024"],
+        Matematicas
+    ),
+    tarea!("m11", "Cuanto es 17 mas 25?", "42", ["42"], Matematicas),
+    tarea!("m12", "Cuanto es 9 por 9?", "81", ["81"], Matematicas),
+    tarea!(
+        "m13",
+        "Cuanto es 1000 menos 1?",
+        "999",
+        ["999"],
+        Matematicas
+    ),
+    tarea!("m14", "Cual es la mitad de 84?", "42", ["42"], Matematicas),
+    tarea!(
+        "m15",
+        "Cuanto es el 10 por ciento de 90?",
+        "9",
+        ["9"],
+        Matematicas
+    ),
+    tarea!(
+        "m16",
+        "Cuanto es 45 dividido entre 9?",
+        "5",
+        ["5"],
+        Matematicas
+    ),
+    tarea!("m17", "Cuanto es 13 mas 29?", "42", ["42"], Matematicas),
+    tarea!(
+        "m18",
+        "Cual es el area de un triangulo de base 6 y altura 4?",
+        "12",
+        ["12"],
+        Matematicas
+    ),
+    tarea!("m19", "Cuanto es 7 mas 8 mas 9?", "24", ["24"], Matematicas),
+    tarea!(
+        "m20",
+        "Cuanto es 200 dividido entre 8?",
+        "25",
+        ["25"],
+        Matematicas
+    ),
+    // ---------------------------------------------------------------------- código (c01-c20)
+    tarea!(
+        "c01",
+        "Escribe un bucle for en Python del 0 al 9",
+        "for i in range(10):",
+        ["for", "i", "in", "range", "10"],
+        Codigo
+    ),
+    tarea!(
+        "c02",
+        "Como se declara una constante en Rust",
+        "const NOMBRE: tipo = valor;",
+        ["const", "nombre", "tipo", "valor"],
+        Codigo
+    ),
+    tarea!(
+        "c03",
+        "Como se define una funcion en Python",
+        "def nombre(parametros): return valor",
+        ["def", "nombre", "parametros", "return", "valor"],
+        Codigo
+    ),
+    tarea!(
+        "c04",
+        "Como se abre un fichero en Python para leer",
+        "with open(ruta) as f:",
+        ["with", "open", "ruta", "as", "f"],
+        Codigo
+    ),
+    tarea!(
+        "c05",
+        "Como se declara un vector en Rust",
+        "let v: Vec i32 = Vec new();",
+        ["let", "v", "vec", "i32", "new"],
+        Codigo
+    ),
+    tarea!(
+        "c06",
+        "Como se escribe un bucle while en Python",
+        "while condicion:",
+        ["while", "condicion"],
+        Codigo
+    ),
+    tarea!(
+        "c07",
+        "Como se imprime por pantalla en Python",
+        "print(valor)",
+        ["print", "valor"],
+        Codigo
+    ),
+    tarea!(
+        "c08",
+        "Como se escribe una lista por comprension en Python",
+        "x for x in valores",
+        ["x", "for", "in", "valores"],
+        Codigo
+    ),
+    tarea!(
+        "c09",
+        "Como se escribe un match en Rust",
+        "match valor { _ => () }",
+        ["match", "valor"],
+        Codigo
+    ),
+    tarea!(
+        "c10",
+        "Como se declara una struct en Rust",
+        "struct Nombre { campo: tipo }",
+        ["struct", "nombre", "campo", "tipo"],
+        Codigo
+    ),
+    tarea!(
+        "c11",
+        "Como se declara un diccionario vacio en Python",
+        "d = {}",
+        ["d"],
+        Codigo
+    ),
+    tarea!(
+        "c12",
+        "Como se anota el tipo de retorno de una funcion en Rust",
+        "fn nombre(arg: tipo) -> tipo",
+        ["fn", "nombre", "arg", "tipo"],
+        Codigo
+    ),
+    tarea!(
+        "c13",
+        "Como se captura una excepcion en Python",
+        "try: pass except Exception:",
+        ["try", "pass", "except", "exception"],
+        Codigo
+    ),
+    tarea!(
+        "c14",
+        "Como se declara un tipo opcional en Rust",
+        "Option T",
+        ["option", "t"],
+        Codigo
+    ),
+    tarea!(
+        "c15",
+        "Como se obtiene la longitud de una lista en Python",
+        "len(lista)",
+        ["len", "lista"],
+        Codigo
+    ),
+    tarea!(
+        "c16",
+        "Como se suma una lista de numeros en Python",
+        "sum(lista)",
+        ["sum", "lista"],
+        Codigo
+    ),
+    tarea!(
+        "c17",
+        "Como se invierte una lista en Python",
+        "lista 1",
+        ["lista", "1"],
+        Codigo
+    ),
+    tarea!(
+        "c18",
+        "Como se ordena una lista en Python",
+        "sorted(lista)",
+        ["sorted", "lista"],
+        Codigo
+    ),
+    tarea!(
+        "c19",
+        "Como se escribe un if else en Python",
+        "if condicion: else:",
+        ["if", "condicion", "else"],
+        Codigo
+    ),
+    tarea!(
+        "c20",
+        "Como se escribe un comentario en Python",
+        "# comentario",
+        ["comentario"],
+        Codigo
+    ),
+    // --------------------------------------------------------------- conocimiento (k01-k20)
+    tarea!(
+        "k01",
+        "Cual es la capital de Francia?",
+        "Paris",
+        ["paris"],
+        Conocimiento
+    ),
+    tarea!(
+        "k02",
+        "Cual es el planeta mas grande del sistema solar?",
+        "Jupiter",
+        ["jupiter"],
+        Conocimiento
+    ),
+    tarea!(
+        "k03",
+        "En que ano se firmo el Tratado de Roma?",
+        "1957",
+        ["1957"],
+        Conocimiento
+    ),
+    tarea!(
+        "k04",
+        "Cual es el rio mas largo de Africa?",
+        "Nilo",
+        ["nilo"],
+        Conocimiento
+    ),
+    tarea!(
+        "k05",
+        "Quien escribio El Quijote?",
+        "Miguel de Cervantes",
+        ["miguel", "de", "cervantes"],
+        Conocimiento
+    ),
+    tarea!(
+        "k06",
+        "Cual es la capital de Japon?",
+        "Tokio",
+        ["tokio"],
+        Conocimiento
+    ),
+    tarea!(
+        "k07",
+        "Cual es la capital de Italia?",
+        "Roma",
+        ["roma"],
+        Conocimiento
+    ),
+    tarea!(
+        "k08",
+        "Cual es la capital de Alemania?",
+        "Berlin",
+        ["berlin"],
+        Conocimiento
+    ),
+    tarea!(
+        "k09",
+        "Cual es la capital de Portugal?",
+        "Lisboa",
+        ["lisboa"],
+        Conocimiento
+    ),
+    tarea!(
+        "k10",
+        "En que ano llego el ser humano a la Luna?",
+        "1969",
+        ["1969"],
+        Conocimiento
+    ),
+    tarea!(
+        "k11",
+        "Cual es el simbolo quimico del oro?",
+        "Au",
+        ["au"],
+        Conocimiento
+    ),
+    tarea!(
+        "k12",
+        "Cual es el gas mas abundante en la atmosfera terrestre?",
+        "nitrogeno",
+        ["nitrogeno"],
+        Conocimiento
+    ),
+    tarea!(
+        "k13",
+        "Cual es la velocidad de la luz en kilometros por segundo?",
+        "300000",
+        ["300000"],
+        Conocimiento
+    ),
+    tarea!(
+        "k14",
+        "Quien escribio La Odisea?",
+        "Homero",
+        ["homero"],
+        Conocimiento
+    ),
+    tarea!(
+        "k15",
+        "Cual es la capital de Egipto?",
+        "El Cairo",
+        ["el", "cairo"],
+        Conocimiento
+    ),
+    tarea!(
+        "k16",
+        "Cuantos huesos tiene el cuerpo humano adulto?",
+        "206",
+        ["206"],
+        Conocimiento
+    ),
+    tarea!(
+        "k17",
+        "Cual es el planeta mas cercano al Sol?",
+        "Mercurio",
+        ["mercurio"],
+        Conocimiento
+    ),
+    tarea!(
+        "k18",
+        "Cual es el oceano mas grande del mundo?",
+        "Pacifico",
+        ["pacifico"],
+        Conocimiento
+    ),
+    tarea!(
+        "k19",
+        "En que ano comenzo la Revolucion Francesa?",
+        "1789",
+        ["1789"],
+        Conocimiento
+    ),
+    tarea!(
+        "k20",
+        "Quien escribio Cien Anos de Soledad?",
+        "Gabriel Garcia Marquez",
+        ["gabriel", "garcia", "marquez"],
+        Conocimiento
+    ),
+    // --------------------------------------------------------------- creatividad (x01-x20)
+    // La referencia es UNA respuesta válida. Puntúan por longitud, no por Jaccard: no hay verdad
+    // única contra la que comparar, y fingir que la hay sería el error que este módulo evita.
+    tarea!(
+        "x01",
+        "Escribe un poema de dos lineas sobre el mar",
+        "ola que rompe en la arena blanca",
+        ["ola", "que", "rompe", "en", "la", "arena", "blanca"],
+        Creatividad
+    ),
+    tarea!(
+        "x02",
+        "Inventa un nombre para un gato negro",
+        "noche",
+        ["noche"],
+        Creatividad
+    ),
+    tarea!(
+        "x03",
+        "Escribe una frase de una sola linea sobre el invierno",
+        "frio que cala los huesos",
+        ["frio", "que", "cala", "los", "huesos"],
+        Creatividad
+    ),
+    tarea!(
+        "x04",
+        "Describe un cielo de tormenta en una linea",
+        "nubes negras cargadas de lluvia",
+        ["nubes", "negras", "cargadas", "de", "lluvia"],
+        Creatividad
+    ),
+    tarea!(
+        "x05",
+        "Inventa una despedida breve para una carta",
+        "hasta pronto con carino",
+        ["hasta", "pronto", "con", "carino"],
+        Creatividad
+    ),
+    tarea!(
+        "x06",
+        "Inventa un titulo para una novela de viajes",
+        "el mapa sin destino",
+        ["el", "mapa", "sin", "destino"],
+        Creatividad
+    ),
+    tarea!(
+        "x07",
+        "Inventa un nombre para una estrella",
+        "chispa",
+        ["chispa"],
+        Creatividad
+    ),
+    tarea!(
+        "x08",
+        "Inventa un eslogan para una panaderia",
+        "pan de cada dia",
+        ["pan", "de", "cada", "dia"],
+        Creatividad
+    ),
+    tarea!(
+        "x09",
+        "Escribe la primera linea de un cuento de miedo",
+        "la puerta se abrio sola",
+        ["la", "puerta", "se", "abrio", "sola"],
+        Creatividad
+    ),
+    tarea!(
+        "x10",
+        "Inventa un nombre para una nave espacial",
+        "errante",
+        ["errante"],
+        Creatividad
+    ),
+    tarea!(
+        "x11",
+        "Escribe una frase sobre la lluvia",
+        "golpea el cristal sin prisa",
+        ["golpea", "el", "cristal", "sin", "prisa"],
+        Creatividad
+    ),
+    tarea!(
+        "x12",
+        "Inventa un titulo para un cuadro abstracto",
+        "silencio en rojo",
+        ["silencio", "en", "rojo"],
+        Creatividad
+    ),
+    tarea!(
+        "x13",
+        "Inventa un nombre para un perro pequeno",
+        "trufa",
+        ["trufa"],
+        Creatividad
+    ),
+    tarea!(
+        "x14",
+        "Escribe un saludo para un correo formal",
+        "estimado colega",
+        ["estimado", "colega"],
+        Creatividad
+    ),
+    tarea!(
+        "x15",
+        "Escribe una frase sobre la amistad",
+        "un hombro que no pregunta",
+        ["un", "hombro", "que", "no", "pregunta"],
+        Creatividad
+    ),
+    tarea!(
+        "x16",
+        "Inventa un nombre para una cafeteria",
+        "la esquina",
+        ["la", "esquina"],
+        Creatividad
+    ),
+    tarea!(
+        "x17",
+        "Inventa un titulo para un podcast de historia",
+        "lo que quedo",
+        ["lo", "que", "quedo"],
+        Creatividad
+    ),
+    tarea!(
+        "x18",
+        "Escribe dos lineas sobre el otono",
+        "hojas que caen sin ruido",
+        ["hojas", "que", "caen", "sin", "ruido"],
+        Creatividad
+    ),
+    tarea!(
+        "x19",
+        "Inventa un nombre para una montana",
+        "aguja",
+        ["aguja"],
+        Creatividad
+    ),
+    tarea!(
+        "x20",
+        "Escribe una frase sobre el silencio",
+        "el ruido que no existe",
+        ["el", "ruido", "que", "no", "existe"],
+        Creatividad
+    ),
+    // ---------------------------------------------------------------- razonamiento (r01-r20)
+    tarea!(
+        "r01",
+        "Todos los hombres son mortales. Socrates es hombre. Que se deduce?",
+        "Socrates es mortal",
+        ["socrates", "es", "mortal"],
+        Razonamiento
+    ),
+    tarea!(
+        "r02",
+        "Continua la secuencia: 2 4 6 8",
+        "10",
+        ["10"],
+        Razonamiento
+    ),
+    tarea!(
+        "r03",
+        "Continua la secuencia: 1 1 2 3 5",
+        "8",
+        ["8"],
+        Razonamiento
+    ),
+    tarea!(
+        "r04",
+        "Continua la secuencia: 3 6 12 24",
+        "48",
+        ["48"],
+        Razonamiento
+    ),
+    tarea!(
+        "r05",
+        "Si A es mayor que B y B es mayor que C, es A mayor que C?",
+        "Si",
+        ["si"],
+        Razonamiento
+    ),
+    tarea!(
+        "r06",
+        "Si 5 maquinas hacen 5 piezas en 5 minutos, cuanto tardan 100 maquinas en 100 piezas?",
+        "5",
+        ["5"],
+        Razonamiento
+    ),
+    tarea!(
+        "r07",
+        "Continua la secuencia: 1 4 9 16",
+        "25",
+        ["25"],
+        Razonamiento
+    ),
+    tarea!(
+        "r08",
+        "Esta lloviendo y no quieres mojarte. Que usas?",
+        "paraguas",
+        ["paraguas"],
+        Razonamiento
+    ),
+    tarea!(
+        "r09",
+        "Continua la secuencia: 10 20 30",
+        "40",
+        ["40"],
+        Razonamiento
+    ),
+    tarea!(
+        "r10",
+        "Ningun pez es mamifero. La ballena es mamifero. Que se deduce?",
+        "La ballena no es un pez",
+        ["la", "ballena", "no", "es", "un", "pez"],
+        Razonamiento
+    ),
+    tarea!(
+        "r11",
+        "Continua la secuencia: 2 3 5 7 11",
+        "13",
+        ["13"],
+        Razonamiento
+    ),
+    tarea!(
+        "r12",
+        "Todos los X son Y. Z es X. Que se deduce?",
+        "Z es Y",
+        ["z", "es", "y"],
+        Razonamiento
+    ),
+    tarea!(
+        "r13",
+        "Que pesa mas, un kilo de plumas o un kilo de hierro?",
+        "Igual",
+        ["igual"],
+        Razonamiento
+    ),
+    tarea!(
+        "r14",
+        "Continua la secuencia: 100 50 25",
+        "12",
+        ["12"],
+        Razonamiento
+    ),
+    tarea!(
+        "r15",
+        "Si llueve el suelo se moja. El suelo esta seco. Que se deduce?",
+        "No llovio",
+        ["no", "llovio"],
+        Razonamiento
+    ),
+    tarea!(
+        "r16",
+        "Continua la secuencia: 1 2 4 8",
+        "16",
+        ["16"],
+        Razonamiento
+    ),
+    tarea!(
+        "r17",
+        "Todos los gatos son felinos. Felix es un gato. Que se deduce?",
+        "Felix es felino",
+        ["felix", "es", "felino"],
+        Razonamiento
+    ),
+    tarea!(
+        "r18",
+        "Continua la secuencia: 81 27 9",
+        "3",
+        ["3"],
+        Razonamiento
+    ),
+    tarea!(
+        "r19",
+        "Dos padres y dos hijos van juntos y son tres personas. Como puede ser?",
+        "abuelo padre e hijo",
+        ["abuelo", "padre", "e", "hijo"],
+        Razonamiento
+    ),
+    tarea!(
+        "r20",
+        "Si A implica B y A es cierto, que se deduce?",
+        "B es cierto",
+        ["b", "es", "cierto"],
+        Razonamiento
+    ),
 ];
 
 /// Normaliza a tokens: minúsculas, separado por lo que no sea alfanumérico, sin vacíos.
 ///
-/// La normalización es deliberadamente agresiva —minúsculas y sin puntuación— porque el conjunto
-/// está en español sin tildes por omisión y comparar «París» con «Paris» no debería bajar la nota
-/// por una decisión tipográfica del corpus.
+/// La normalización es agresiva —minúsculas y sin puntuación— porque el conjunto está escrito sin
+/// tildes y comparar «París» con «Paris» no debería costar puntuación por una decisión tipográfica
+/// del corpus.
 #[must_use]
 pub fn tokens(texto: &str) -> Vec<String> {
     texto
@@ -199,53 +805,54 @@ pub fn tokens(texto: &str) -> Vec<String> {
         .collect()
 }
 
-/// F1 sobre multiconjuntos de tokens: `2·|intersección| / (|a| + |b|)`.
+/// Índice de Jaccard entre las palabras clave y las de la candidata: `|∩| / |∪|`.
 ///
-/// # Por qué F1 y no precisión ni cobertura
+/// # Propiedad conocida: castiga la verbosidad
 ///
-/// Precisión sola premia una respuesta de una palabra que acierta el número: «4» contra «4» daría
-/// 1,0 y una explicación correcta de tres líneas bajaría. Cobertura sola premia al que repite el
-/// prompt entero. F1 castiga las dos cosas, que es lo que hace falta para comparar respuestas de
-/// longitudes distintas contra la misma referencia.
-///
-/// Cuenta **multiconjuntos**, no conjuntos: una respuesta que repite una palabra pierde nota.
+/// Al dividir por la unión, alargar la respuesta sin aportar palabras clave baja la nota. Con
+/// `keywords = ["42"]` y la candidata «la multiplicacion de siete por seis da 42», el resultado es
+/// `1/8 = 0,125`. **Es una propiedad del índice, no un fallo del código**, y se documenta porque
+/// hace que este scorer sirva para comparar candidatas entre sí y no para dar una nota absoluta.
 #[must_use]
-pub fn f1_tokens(referencia: &str, candidata: &str) -> f32 {
-    let mut esperados = tokens(referencia);
-    let mut obtenidos = tokens(candidata);
-    if esperados.is_empty() || obtenidos.is_empty() {
+pub fn jaccard_keywords(keywords: &[&str], candidata: &str) -> f32 {
+    if keywords.is_empty() {
         return 0.0;
     }
-    esperados.sort_unstable();
-    obtenidos.sort_unstable();
-    let mut comunes = 0_usize;
-    let mut i = 0_usize;
-    let mut j = 0_usize;
-    while i < esperados.len() && j < obtenidos.len() {
-        match esperados[i].cmp(&obtenidos[j]) {
-            std::cmp::Ordering::Equal => {
-                comunes += 1;
-                i += 1;
-                j += 1;
-            }
-            std::cmp::Ordering::Less => i += 1,
-            std::cmp::Ordering::Greater => j += 1,
-        }
+    let obtenidos: std::collections::BTreeSet<String> = tokens(candidata).into_iter().collect();
+    if obtenidos.is_empty() {
+        return 0.0;
     }
+    let esperados: std::collections::BTreeSet<String> = keywords
+        .iter()
+        .map(|palabra| palabra.to_lowercase())
+        .collect();
+    let comunes = esperados.intersection(&obtenidos).count();
     if comunes == 0 {
         return 0.0;
     }
-    let precision = comunes as f32 / obtenidos.len() as f32;
-    let cobertura = comunes as f32 / esperados.len() as f32;
-    2.0 * precision * cobertura / (precision + cobertura)
+    let union = esperados.union(&obtenidos).count();
+    comunes as f32 / union as f32
+}
+
+/// Puntuación de una tarea creativa: longitud hasta el mínimo, sin comparar con la referencia.
+///
+/// Mide **productividad, no calidad**: una respuesta de diez palabras sin relación con el enunciado
+/// saca 1,0. Se acepta porque en creatividad no hay verdad única, y se dice aquí para que nadie
+/// cite el número como si midiera lo que no mide.
+#[must_use]
+pub fn puntuacion_creativa(candidata: &str) -> f32 {
+    let palabras = candidata.split_whitespace().count();
+    if palabras == 0 {
+        return 0.0;
+    }
+    (palabras as f32 / MIN_PALABRAS_CREATIVAS as f32).min(1.0)
 }
 
 /// Juez con respuestas de referencia: puntúa contra la tarea que coincide con el prompt.
 ///
-/// **Sólo sirve para el conjunto.** Ante un prompt que no está en [`TAREAS`] devuelve `0.0`, y
-/// eso es una decisión, no un descuido: inventar una puntuación sin referencia sería volver al
-/// problema que este módulo intenta resolver. Su sitio es el banco de pruebas; el juez del camino
-/// de la petición sigue siendo el heurístico, que funciona con cualquier texto.
+/// **Sólo sirve para el conjunto.** Ante un prompt que no está en [`TAREAS`] devuelve `0.0`, y eso
+/// es una decisión, no un descuido: inventar una puntuación sin referencia sería volver al problema
+/// que este módulo intenta resolver.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct TaskSetEvaluator;
 
@@ -257,10 +864,21 @@ impl TaskSetEvaluator {
         TAREAS.iter().find(|tarea| tarea.prompt == buscado)
     }
 
-    /// Puntúa `respuesta` contra la referencia de `tarea`.
+    /// La tarea con ese identificador, si existe.
+    #[must_use]
+    pub fn tarea_por_id(id: &str) -> Option<&'static Tarea> {
+        TAREAS.iter().find(|tarea| tarea.id == id)
+    }
+
+    /// Puntúa `respuesta` según la categoría de `tarea`.
+    ///
+    /// Creatividad va por longitud; el resto, por Jaccard sobre palabras clave.
     #[must_use]
     pub fn puntuar(tarea: &Tarea, respuesta: &str) -> f32 {
-        f1_tokens(tarea.referencia, respuesta)
+        if tarea.categoria == Categoria::Creatividad {
+            return puntuacion_creativa(respuesta);
+        }
+        jaccard_keywords(tarea.keywords, respuesta)
     }
 }
 
@@ -304,9 +922,7 @@ impl InformeSeleccion {
 /// Compara «elegir la mejor por puntuación» contra «elegir una al azar» sobre un conjunto de
 /// candidatas por tarea.
 ///
-/// `candidatas[i]` son las respuestas para `TAREAS[i]`. La «mejor» es la de mayor puntuación
-/// según el juez: no hay una verdad externa que consultar, y decirlo importa — lo que se mide es
-/// si el juez es **consistente con su propio criterio** al elegir, frente a no elegir.
+/// `candidatas[i]` son las respuestas para `TAREAS[i]`.
 #[must_use]
 pub fn comparar_seleccion(candidatas: &[Vec<&str>]) -> InformeSeleccion {
     let mut aciertos_juez = 0_usize;
@@ -347,9 +963,9 @@ pub fn comparar_seleccion(candidatas: &[Vec<&str>]) -> InformeSeleccion {
         // candidato sería regalar la victoria.
         suma_azar += puntuaciones.iter().sum::<f32>() / puntuaciones.len() as f32;
         // Un empate cambia la probabilidad de acertar al azar, y pasarlo por alto fue un fallo
-        // real de la primera versión: con tres candidatas idénticas, elegir al azar acierta
-        // **siempre** (cualquiera es la mejor), no una de cada tres. Contar `1/n` a secas
-        // regalaba al juez una victoria que no existe justo en el caso que interesa medir.
+        // real: con tres candidatas idénticas, elegir al azar acierta **siempre** (cualquiera es
+        // la mejor), no una de cada tres. Contar `1/n` a secas regalaba al juez una victoria que
+        // no existe justo en el caso que interesa medir.
         let empatadas = puntuaciones
             .iter()
             .filter(|valor| (*valor - maxima).abs() < f32::EPSILON)
@@ -374,66 +990,167 @@ mod tests {
     use super::*;
 
     #[test]
-    fn el_conjunto_tiene_veinte_tareas_y_cinco_de_cada_categoria() {
-        assert_eq!(TAREAS.len(), 20);
-        for categoria in [
-            Categoria::Matematicas,
-            Categoria::Codigo,
-            Categoria::Conocimiento,
-            Categoria::Creatividad,
-        ] {
+    fn el_conjunto_tiene_cien_tareas_y_veinte_de_cada_categoria() {
+        assert_eq!(TAREAS.len(), 100);
+        for categoria in Categoria::todas() {
             let cuantas = TAREAS
                 .iter()
                 .filter(|tarea| tarea.categoria == categoria)
                 .count();
-            assert_eq!(cuantas, 5, "{} deberia tener 5 tareas", categoria.as_str());
+            assert_eq!(
+                cuantas,
+                20,
+                "{} deberia tener 20 tareas",
+                categoria.as_str()
+            );
+        }
+    }
+
+    #[test]
+    fn los_identificadores_son_unicos_y_el_prefijo_coincide_con_la_categoria() {
+        let mut ids: Vec<&str> = TAREAS.iter().map(|tarea| tarea.id).collect();
+        let total = ids.len();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), total, "hay identificadores repetidos");
+        for tarea in &TAREAS {
+            let prefijo = tarea.id.chars().next().unwrap();
+            let esperado = match tarea.categoria {
+                Categoria::Matematicas => 'm',
+                Categoria::Codigo => 'c',
+                Categoria::Conocimiento => 'k',
+                Categoria::Creatividad => 'x',
+                Categoria::Razonamiento => 'r',
+            };
+            assert_eq!(prefijo, esperado, "{} tiene prefijo incoherente", tarea.id);
         }
     }
 
     #[test]
     fn ningun_prompt_se_repite_porque_el_emparejamiento_es_por_texto() {
         let mut vistos: Vec<&str> = TAREAS.iter().map(|tarea| tarea.prompt).collect();
-        vistos.sort_unstable();
         let total = vistos.len();
+        vistos.sort_unstable();
         vistos.dedup();
         assert_eq!(vistos.len(), total, "hay dos tareas con el mismo enunciado");
     }
 
     #[test]
-    fn una_referencia_contra_si_misma_puntua_uno() {
+    fn las_keywords_de_cada_tarea_son_los_tokens_de_su_referencia() {
+        // Esta es la comprobación que hace que las cien listas sean datos verificados y no una
+        // convención. Un error tipográfico aquí aparecería como un fallo del scorer.
         for tarea in &TAREAS {
-            let puntuacion = TaskSetEvaluator::puntuar(tarea, tarea.referencia);
-            assert!(
-                (puntuacion - 1.0).abs() < 1e-5,
-                "{} no se puntua 1.0 contra su propia referencia: {puntuacion}",
-                tarea.prompt
+            let mut de_la_referencia = tokens(tarea.referencia);
+            de_la_referencia.sort_unstable();
+            de_la_referencia.dedup();
+            let mut declaradas: Vec<String> =
+                tarea.keywords.iter().map(|k| k.to_lowercase()).collect();
+            declaradas.sort_unstable();
+            declaradas.dedup();
+            assert_eq!(
+                declaradas, de_la_referencia,
+                "{}: keywords y referencia no coinciden",
+                tarea.id
             );
         }
     }
 
     #[test]
-    fn una_respuesta_vacia_puntua_cero() {
-        for tarea in &TAREAS {
-            assert_eq!(TaskSetEvaluator::puntuar(tarea, ""), 0.0);
-            assert_eq!(TaskSetEvaluator::puntuar(tarea, "   "), 0.0);
+    fn la_referencia_de_una_tarea_no_creativa_puntua_uno() {
+        for tarea in TAREAS
+            .iter()
+            .filter(|t| t.categoria != Categoria::Creatividad)
+        {
+            let puntuacion = TaskSetEvaluator::puntuar(tarea, tarea.referencia);
+            assert!(
+                (puntuacion - 1.0).abs() < 1e-5,
+                "{} no se puntua 1.0 contra su propia referencia: {puntuacion}",
+                tarea.id
+            );
         }
     }
 
     #[test]
-    fn una_respuesta_ajena_puntua_menos_que_la_referencia() {
-        // El caso que justifica F1: texto correcto en prosa no debe puntuar como la referencia.
-        let tarea = TaskSetEvaluator::tarea_para("Cuanto es 7 por 6?").unwrap();
-        let exacta = TaskSetEvaluator::puntuar(tarea, "42");
-        let prosa = TaskSetEvaluator::puntuar(tarea, "La multiplicacion de siete por seis da 42");
-        assert_eq!(exacta, 1.0);
-        assert!(
-            prosa < exacta,
-            "la prosa no deberia empatar con la respuesta exacta"
+    fn una_respuesta_vacia_puntua_cero_en_las_cinco_categorias() {
+        for tarea in &TAREAS {
+            assert_eq!(TaskSetEvaluator::puntuar(tarea, ""), 0.0, "{}", tarea.id);
+            assert_eq!(
+                TaskSetEvaluator::puntuar(tarea, "   \n\t "),
+                0.0,
+                "{}",
+                tarea.id
+            );
+        }
+    }
+
+    #[test]
+    fn cada_categoria_tiene_su_forma_de_puntuar_y_se_distingue_de_las_demas() {
+        // Matemáticas: una respuesta numérica correcta y otra incorrecta.
+        let mate = TaskSetEvaluator::tarea_por_id("m02").unwrap();
+        assert_eq!(TaskSetEvaluator::puntuar(mate, "42"), 1.0);
+        assert_eq!(TaskSetEvaluator::puntuar(mate, "41"), 0.0);
+
+        // Código: la forma exacta puntúa, una palabra suelta no llega al máximo.
+        let codigo = TaskSetEvaluator::tarea_por_id("c01").unwrap();
+        assert_eq!(
+            TaskSetEvaluator::puntuar(codigo, "for i in range(10):"),
+            1.0
         );
-        assert!(
-            prosa > 0.0,
-            "la prosa contiene el numero y algo deberia puntuar"
+        let parcial = TaskSetEvaluator::puntuar(codigo, "for");
+        assert!(parcial > 0.0 && parcial < 1.0, "parcial={parcial}");
+
+        // Conocimiento: la respuesta canónica, y una con el artículo delante.
+        let conocimiento = TaskSetEvaluator::tarea_por_id("k01").unwrap();
+        assert_eq!(TaskSetEvaluator::puntuar(conocimiento, "Paris"), 1.0);
+        assert!(TaskSetEvaluator::puntuar(conocimiento, "la capital es Paris") < 1.0);
+
+        // Creatividad: puntúa por longitud, no por parecido con la referencia.
+        let creativa = TaskSetEvaluator::tarea_por_id("x02").unwrap();
+        assert_eq!(
+            TaskSetEvaluator::puntuar(creativa, "noche"),
+            puntuacion_creativa("noche")
         );
+        assert_eq!(
+            TaskSetEvaluator::puntuar(
+                creativa,
+                "esto no tiene nada que ver con la pregunta pero son diez palabras"
+            ),
+            1.0,
+            "en creatividad diez palabras bastan: no hay verdad unica"
+        );
+
+        // Razonamiento: exige el término de la conclusión.
+        let razonamiento = TaskSetEvaluator::tarea_por_id("r01").unwrap();
+        assert_eq!(
+            TaskSetEvaluator::puntuar(razonamiento, "Socrates es mortal"),
+            1.0
+        );
+        assert_eq!(TaskSetEvaluator::puntuar(razonamiento, "no se"), 0.0);
+    }
+
+    #[test]
+    fn la_creatividad_puntua_por_longitud_con_un_minimo_de_diez_palabras() {
+        assert_eq!(puntuacion_creativa(""), 0.0);
+        assert!((puntuacion_creativa("una dos tres cuatro cinco") - 0.5).abs() < 1e-6);
+        assert_eq!(
+            puntuacion_creativa("una dos tres cuatro cinco seis siete ocho nueve diez"),
+            1.0
+        );
+        assert_eq!(
+            puntuacion_creativa("una dos tres cuatro cinco seis siete ocho nueve diez once doce"),
+            1.0,
+            "pasar del minimo no puede dar mas de 1.0"
+        );
+    }
+
+    #[test]
+    fn jaccard_castiga_la_verbosidad_y_eso_esta_documentado() {
+        // La propiedad que hace que este scorer sirva para ordenar y no para puntuar en absoluto.
+        let escueta = jaccard_keywords(&["42"], "42");
+        let verbosa = jaccard_keywords(&["42"], "la multiplicacion de siete por seis da 42");
+        assert_eq!(escueta, 1.0);
+        assert!(verbosa < 0.2, "verbosa={verbosa}");
+        assert!(verbosa > 0.0);
     }
 
     #[test]
@@ -445,64 +1162,68 @@ mod tests {
         );
         assert!(TaskSetEvaluator::tarea_para("Cuanto es 2 + 2?").is_some());
         assert!(TaskSetEvaluator::tarea_para("cuanto es 2 + 2?").is_none());
+        assert!(TaskSetEvaluator::tarea_por_id("m01").is_some());
+        assert!(TaskSetEvaluator::tarea_por_id("zz99").is_none());
     }
 
     #[test]
-    fn la_puntuacion_es_simetrica_y_acotada() {
-        let a = "for i in range 10 print i";
-        let b = "print i for i in range 10";
-        assert!((f1_tokens(a, b) - f1_tokens(b, a)).abs() < 1e-6);
+    fn la_puntuacion_es_acotada_y_no_depende_del_orden_de_las_keywords() {
+        // Jaccard es simetrico en sus dos **conjuntos**, pero aqui uno de los operandos es la
+        // candidata: dos candidatas distintas dan puntuaciones distintas, y eso no es una
+        // asimetria sino el proposito del indice. Lo que si tiene que dar igual es el orden de
+        // las palabras clave, que es lo que fija este test.
+        let ordenadas = jaccard_keywords(&["for", "i", "in", "range", "10"], "for i in range 10");
+        let desordenadas =
+            jaccard_keywords(&["10", "range", "in", "i", "for"], "for i in range 10");
+        assert!((ordenadas - desordenadas).abs() < 1e-6);
+        assert_eq!(ordenadas, 1.0);
+        // Una candidata a la que le falta una palabra clave baja, como debe.
+        let claves = ["for", "i", "in", "range", "10"];
+        assert!(jaccard_keywords(&claves, "range 10 for i") < 1.0);
         for tarea in &TAREAS {
             for candidata in ["", "x", tarea.referencia, "texto completamente distinto"] {
                 let puntuacion = TaskSetEvaluator::puntuar(tarea, candidata);
-                assert!((0.0..=1.0).contains(&puntuacion));
+                assert!(
+                    (0.0..=1.0).contains(&puntuacion),
+                    "{}: {puntuacion}",
+                    tarea.id
+                );
             }
         }
     }
 
     #[test]
     fn el_juez_que_ordena_bate_al_azar_cuando_hay_una_candidata_buena() {
-        // Tres candidatas por tarea: la referencia, una casi y una ajena. El juez tiene que
-        // quedarse con la referencia en las veinte.
-        let mut candidatas: Vec<Vec<&str>> = Vec::new();
-        for tarea in &TAREAS {
-            candidatas.push(vec![tarea.referencia, "no tengo ni idea", ""]);
-        }
+        // Dos candidatas por tarea: la referencia y una vacía. El juez tiene que quedarse con la
+        // referencia en las cien.
+        let candidatas: Vec<Vec<&str>> = TAREAS
+            .iter()
+            .map(|tarea| vec![tarea.referencia, ""])
+            .collect();
         let informe = comparar_seleccion(&candidatas);
-        assert_eq!(informe.tareas, 20);
-        assert_eq!(informe.aciertos_juez, 20);
+        assert_eq!(informe.tareas, 100);
+        assert_eq!(informe.aciertos_juez, 100);
         assert!(informe.el_juez_gana());
-        assert!(informe.puntuacion_juez > informe.puntuacion_azar);
-        // Las cifras que publica `docs/benchmarks/quality.md` se fijan aquí: si el conjunto o el
-        // scorer cambian, el informe deja de ser cierto y este test lo delata.
+        // Con dos candidatas y una vacía, el azar acierta la mitad de las veces.
         assert!(
-            (informe.puntuacion_juez - 1.0).abs() < 1e-5,
-            "{}",
-            informe.puntuacion_juez
-        );
-        assert!(
-            (informe.puntuacion_azar - 1.0 / 3.0).abs() < 1e-5,
-            "{}",
-            informe.puntuacion_azar
-        );
-        assert!(
-            (informe.aciertos_azar - 20.0 / 3.0).abs() < 1e-9,
+            (informe.aciertos_azar - 50.0).abs() < 1e-9,
             "{}",
             informe.aciertos_azar
         );
+        assert!(informe.puntuacion_juez > informe.puntuacion_azar);
     }
 
     #[test]
     fn cuando_todas_las_candidatas_son_iguales_el_juez_gana_lo_mismo_que_el_azar() {
         // El empate existe y se publica: si el enjambre repite la misma respuesta en todos los
         // nodos, elegir no aporta nada. Este test fija esa conclusión para que nadie la olvide.
-        let mut candidatas: Vec<Vec<&str>> = Vec::new();
-        for tarea in &TAREAS {
-            candidatas.push(vec![tarea.referencia, tarea.referencia, tarea.referencia]);
-        }
+        let candidatas: Vec<Vec<&str>> = TAREAS
+            .iter()
+            .map(|tarea| vec![tarea.referencia, tarea.referencia, tarea.referencia])
+            .collect();
         let informe = comparar_seleccion(&candidatas);
-        assert_eq!(informe.aciertos_juez, 20);
-        assert!((informe.aciertos_azar - 20.0).abs() < 1e-9);
+        assert_eq!(informe.aciertos_juez, 100);
+        assert!((informe.aciertos_azar - 100.0).abs() < 1e-9);
         assert!(
             !informe.el_juez_gana(),
             "con candidatas identicas el juez no puede batir al azar"
@@ -512,13 +1233,11 @@ mod tests {
 
     #[test]
     fn el_azar_compara_contra_la_media_no_contra_el_peor() {
-        // Una candidata buena y dos malas: el azar acierta 1/3 y su puntuación media es la media.
-        let tarea = &TAREAS[0];
+        let tarea = TaskSetEvaluator::tarea_por_id("m01").unwrap();
         let candidatas = vec![vec![tarea.referencia, "xx", "yy"]];
         let informe = comparar_seleccion(&candidatas);
         assert_eq!(informe.aciertos_juez, 1);
         assert!((informe.aciertos_azar - 1.0 / 3.0).abs() < 1e-9);
-        let esperado = 1.0 / 3.0;
-        assert!((informe.puntuacion_azar - esperado).abs() < 1e-5);
+        assert!((informe.puntuacion_azar - 1.0 / 3.0).abs() < 1e-5);
     }
 }

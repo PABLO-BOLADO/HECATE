@@ -1,72 +1,85 @@
-# Banco de calidad: veinte tareas con respuesta de referencia
+# Banco de calidad: cien tareas con respuesta de referencia
 
 > Lo que este documento zanja: si **elegir por puntuación** acierta más que **elegir al azar**.
 > Lo que **no** zanja: si el enjambre es más listo que un nodo único. Está escrito abajo por qué.
 
 Implementación: `crates/core/hecate-node/src/benchmark_quality.rs`, **compilado sólo bajo
 `cfg(test)`**: es un instrumento de medida, no código de producción. Un evaluador que sólo sabe
-puntuar veinte preguntas no puede ser el juez del camino de la petición, y `cfg(test)` lo hace
-imposible de enchufar por error en vez de dejarlo a la disciplina de quien lea el módulo.
+puntuar un conjunto fijo de preguntas no puede ser el juez del camino de la petición, y `cfg(test)`
+lo hace imposible de enchufar por error en vez de dejarlo a la disciplina de quien lea el módulo.
 Instrumento: `cargo test -p hecate_node benchmark_quality`.
 
 ---
 
 ## 1. Qué se añadió y qué no se sustituyó
 
-El ticket pedía «reemplaza el `MockEvaluator` heurístico por un `BenchmarkEvaluator` que use este
-conjunto de tareas para puntuar **cualquier** respuesta». Las dos mitades se contradicen: un
-evaluador construido sobre veinte tareas concretas **sólo sabe puntuar esas veinte**. Ante un
-prompt que no está en el conjunto no hay referencia contra la que comparar, y la única respuesta
-honesta es cero — que en el camino real significa que `--evaluate-quality` puntúa a todos los
-candidatos igual y el agregador `quality` elige por índice, justo lo que se quería dejar atrás.
+Un ticket anterior pedía «reemplaza el `MockEvaluator` heurístico por un `BenchmarkEvaluator` que
+use este conjunto de tareas para puntuar **cualquier** respuesta». Las dos mitades se contradicen:
+un evaluador construido sobre un conjunto fijo **sólo sabe puntuar ese conjunto**. Ante un prompt
+que no está en él no hay referencia contra la que comparar, y la única respuesta honesta es cero —
+que en el camino real significa que `--evaluate-quality` puntúa a todos los candidatos igual y el
+agregador `quality` elige por índice, justo lo que se quería dejar atrás.
 
 Así que **no se reemplaza, se añade**:
 
 | Evaluador | Dónde | Con qué prompts funciona | Para qué sirve |
 | --- | --- | --- | --- |
 | `MockEvaluator` | `quality.rs`, juez del camino de la petición | **Cualquiera** | Ordenar candidatos en tráfico real |
-| `TaskSetEvaluator` | `benchmark_quality.rs`, instrumento | **Sólo las 20 tareas** | Medir si un juez sirve |
+| `TaskSetEvaluator` | `benchmark_quality.rs`, instrumento | **Sólo las 100 tareas** | Medir si un juez sirve |
 
-## 2. El conjunto
+## 2. El conjunto: cien tareas, veinte por categoría
 
-Veinte tareas, cinco por categoría, con la referencia declarada por tarea:
+Cada tarea lleva `id` estable (`m01`, `c07`, `r13`…), `prompt`, `referencia`, `keywords` y
+`categoria`.
 
-| Categoría | Cuántas | Ejemplo | Naturaleza de la referencia |
-| --- | --- | --- | --- |
-| Matemáticas | 5 | «Cuanto es 7 por 6?» → `42` | **Única** |
-| Código | 5 | «Escribe un bucle for en Python del 0 al 9» → `for i in range(10): print(i)` | **Única en forma** |
-| Conocimiento | 5 | «Cual es la capital de Francia?» → `Paris` | **Única** |
-| Creatividad | 5 | «Inventa un nombre para un gato negro» → `noche` | **Una de muchas** |
+| Categoría | Prefijo | Cuántas | Ejemplo | Naturaleza de la referencia |
+| --- | --- | --- | --- | --- |
+| Matemáticas | `m` | 20 | «Cuanto es 7 por 6?» → `42` | **Única** |
+| Código | `c` | 20 | «Escribe un bucle for en Python del 0 al 9» → `for i in range(10):` | **Única en forma** |
+| Conocimiento | `k` | 20 | «Cual es la capital de Francia?» → `Paris` | **Única** |
+| Creatividad | `x` | 20 | «Inventa un nombre para un gato negro» → `noche` | **Una de muchas** |
+| Razonamiento | `r` | 20 | «Todos los hombres son mortales. Socrates es hombre.» → `Socrates es mortal` | **Única** |
 
-Esa última columna cambia lo que significa una puntuación baja: en matemáticas un 0,2 es un
-fallo; en creatividad puede ser una respuesta buena que no se parece a la referencia elegida. El
-promedio de las cuatro categorías mezcla dos cosas distintas, y por eso el informe las separa.
+Esa última columna cambia lo que significa una puntuación baja: en matemáticas un 0,2 es un fallo;
+en creatividad puede ser una respuesta buena que no se parece a la referencia elegida. El promedio
+de las cinco categorías mezcla cosas distintas, y por eso el desglose existe.
+
+### Las keywords son datos verificados, no una convención
+
+`keywords` es **exactamente el conjunto de tokens de la referencia**, y el test
+`las_keywords_de_cada_tarea_son_los_tokens_de_su_referencia` lo comprueba para las cien. Sin esa
+comprobación, un error tipográfico en una lista haría que esa tarea no pudiera puntuar 1,0 contra
+su propia referencia, y el fallo aparecería disfrazado de problema del scorer.
 
 ## 3. La puntuación
 
-F1 sobre **multiconjuntos de tokens** normalizados (minúsculas, separados por lo que no sea
-alfanumérico), sin dependencias externas:
+Índice de **Jaccard** sobre palabras clave, sin dependencias externas:
 
-$$\mathrm{F1} = \frac{2 \cdot |\text{comunes}|}{|\text{esperados}| + |\text{obtenidos}|}$$
+$$J = \frac{|\text{keywords} \cap \text{candidata}|}{|\text{keywords} \cup \text{candidata}|}$$
 
-**Por qué F1 y no precisión ni cobertura solas.** Precisión sola premia una respuesta de una
-palabra que acierta el número: `4` contra `4` daría 1,0 y una explicación correcta de tres líneas
-bajaría. Cobertura sola premia a quien repite el prompt entero. F1 castiga las dos cosas.
+Sustituye a la F1 sobre multiconjuntos de la `v3.0.0`. **La sustitución tiene un coste y se dice**:
+al dividir por la unión, una respuesta correcta pero verbosa baja mucho —`42` contra «la
+multiplicacion de siete por seis da 42» da **0,125**—, mientras que la F1 la puntuaba por encima de
+cero sin castigarla tanto. Se acepta porque el uso previsto es **ordenar candidatas entre sí**, y en
+una comparación todas sufren el mismo castigo. Para dar una nota absoluta no serviría, y el test
+`jaccard_castiga_la_verbosidad_y_eso_esta_documentado` fija la propiedad para que nadie la descubra
+por sorpresa.
 
-Cuenta multiconjuntos, no conjuntos: repetir una palabra no sube la nota.
-
-**Qué no es.** No es una métrica semántica. Dos respuestas que dicen lo mismo con sinónimos
-puntúan bajo. Es determinista, explicable en veinte líneas y suficiente para la pregunta de §4.
+Las tareas de **creatividad** no usan Jaccard: no tienen una respuesta única. Puntúan por longitud
+con un mínimo de **diez palabras** (`MIN_PALABRAS_CREATIVAS`). Eso mide **productividad, no
+calidad**: una respuesta de diez palabras sin relación con el enunciado saca 1,0. Se dice aquí para
+que nadie cite el número como si midiera lo que no mide.
 
 ## 4. El resultado medido
 
-| Configuración de candidatas | Aciertos del juez | Aciertos del azar | Puntuación juez | Puntuación azar | ¿Gana el juez? |
-| --- | --- | --- | --- | --- | --- |
-| 20 tareas × 3 candidatas **distintas** (referencia, prosa, vacía) | **20/20** | 6,67 | 1,00 | 0,33 | **Sí** |
-| 20 tareas × 3 candidatas **idénticas** | 20/20 | **20,00** | 1,00 | 1,00 | **No** |
+| Configuración de candidatas | Aciertos del juez | Aciertos del azar | ¿Gana el juez? |
+| --- | --- | --- | --- |
+| 100 tareas × 2 candidatas (la referencia y la cadena vacía) | **100/100** | 50,00 | **Sí** |
+| 100 tareas × 3 candidatas **idénticas** (la referencia tres veces) | 100/100 | **100,00** | **No** |
 
-Las cuatro cifras están **fijadas como aserciones** en el test
-`el_juez_que_ordena_bate_al_azar_cuando_hay_una_candidata_buena`: si el conjunto de tareas o el
+Las cifras están **fijadas como aserciones** en
+`el_juez_que_ordena_bate_al_azar_cuando_hay_una_candidata_buena` y en
+`cuando_todas_las_candidatas_son_iguales_el_juez_gana_lo_mismo_que_el_azar`: si el conjunto o el
 scorer cambian, el test falla y obliga a actualizar este informe. Una tabla publicada que nadie
 comprueba es una tabla que caduca en silencio.
 
@@ -75,28 +88,27 @@ La segunda fila es el hallazgo, no un caso de borde.
 ### Por qué el azar de la primera versión estaba mal
 
 El instrumento contaba `1/n` como probabilidad de acertar al azar. Con candidatas idénticas eso da
-6,67 de 20 y el juez «gana» — una victoria inventada justo en el caso que interesa medir. Elegir
-al azar entre tres copias de la misma respuesta acierta **siempre**: la probabilidad es
-`empates / n`. Corregido; el test `cuando_todas_las_candidatas_son_iguales_el_juez_gana_lo_mismo_que_el_azar`
-lo fija.
+una fracción de los aciertos y el juez «gana» — una victoria inventada justo en el caso que interesa
+medir. Elegir al azar entre tres copias de la misma respuesta acierta **siempre**: la probabilidad
+es `empates / n`. Corregido, con un test que lo fija.
 
 ## 5. Lo que esto dice del enjambre, y lo que no
 
-**Lo que sí.** Un juez que ordena por referencia bate al azar **cuando las candidatas difieren**.
-Es la condición de `docs/targets.md` §W1 para poder llamar «verificador» a un verificador: *«a
-number showing the selected answer wins more often than a random pick from the same N»*. Está
-medido y se cumple.
+**Lo que sí.** Un juez que ordena por referencia bate al azar **cuando las candidatas difieren**. Es
+la condición de `docs/targets.md` §W1 para poder llamar «verificador» a un verificador: *«a number
+showing the selected answer wins more often than a random pick from the same N»*. Está medido y se
+cumple sobre cien tareas.
 
-**Lo que no.** No hay ninguna comparación «enjambre de 3 nodos contra nodo único» medida sobre
-texto real, y no es un olvido de este informe: **con el mismo backend en todos los nodos la
-selección es un empate por construcción**, porque los tres devuelven la misma respuesta. La fila 2
-de §4 es ese caso, medido. Para que `k > 1` aporte algo hacen falta nodos que respondan
-**distinto** —modelos distintos de verdad— y eso exige servir modelos distintos, que es
-exactamente lo que este repositorio todavía no ha medido en un clúster físico.
+**Lo que no.** No hay comparación «enjambre de 3 nodos contra nodo único» medida sobre texto real, y
+no es un olvido: **con el mismo backend en todos los nodos la selección es un empate por
+construcción**, porque los tres devuelven la misma respuesta. La fila 2 de §4 es ese caso, medido.
 
-El `--mock-backend` de los tests devuelve la misma cadena en todos los nodos, así que un test de
-extremo a extremo con tres nodos mediría la fila 2 y no la 1. Se dice en vez de montarlo y
-presentarlo como si midiera otra cosa.
+El `MockBackend` (`crates/core/mesh-worker-net/src/backend/mock.rs`) genera siempre
+`t0 t1 t2 …` con tantos tokens como palabras tenga el prompt: **es determinista y no tiene
+semilla**, así que tres nodos con `--mock-backend` son tres copias exactas. Montar ese test y
+presentarlo como una comparación sería medir el andamio. Para que `k > 1` aporte algo hacen falta
+nodos que respondan **distinto** —modelos distintos de verdad—, y eso exige servir modelos distintos,
+que este repositorio todavía no ha medido en un clúster físico.
 
 ## 6. Reproducir
 
@@ -104,4 +116,21 @@ presentarlo como si midiera otra cosa.
 cargo test -p hecate_node benchmark_quality
 ```
 
-Diez pruebas, todas en milisegundos: el conjunto tiene veinte tareas y no hay modelo de por medio.
+Catorce pruebas, todas en milisegundos: el conjunto tiene cien tareas y no hay modelo de por medio.
+
+| Prueba | Qué fija |
+| --- | --- |
+| `el_conjunto_tiene_cien_tareas_y_veinte_de_cada_categoria` | El tamaño y el reparto |
+| `los_identificadores_son_unicos_y_el_prefijo_coincide_con_la_categoria` | Que `m01` sea de matemáticas |
+| `ningun_prompt_se_repite_porque_el_emparejamiento_es_por_texto` | Que el emparejamiento por enunciado sea inyectivo |
+| `las_keywords_de_cada_tarea_son_los_tokens_de_su_referencia` | Que los datos estén bien escritos |
+| `la_referencia_de_una_tarea_no_creativa_puntua_uno` | Que cada referencia se puntúe contra sí misma |
+| `una_respuesta_vacia_puntua_cero_en_las_cinco_categorias` | El caso trivial |
+| `cada_categoria_tiene_su_forma_de_puntuar_y_se_distingue_de_las_demas` | Que las cinco categorías se comporten distinto |
+| `la_creatividad_puntua_por_longitud_con_un_minimo_de_diez_palabras` | El umbral creativo |
+| `jaccard_castiga_la_verbosidad_y_eso_esta_documentado` | La propiedad de Jaccard |
+| `un_prompt_fuera_del_conjunto_no_inventa_puntuacion` | Por qué no puede ser el juez de producción |
+| `la_puntuacion_es_acotada_y_no_depende_del_orden_de_las_keywords` | El rango y el orden |
+| `el_juez_que_ordena_bate_al_azar_cuando_hay_una_candidata_buena` | La fila 1 de §4 |
+| `cuando_todas_las_candidatas_son_iguales_el_juez_gana_lo_mismo_que_el_azar` | La fila 2 de §4 |
+| `el_azar_compara_contra_la_media_no_contra_el_peor` | Que la línea base sea honesta |
