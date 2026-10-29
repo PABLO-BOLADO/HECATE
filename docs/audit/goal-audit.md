@@ -122,13 +122,19 @@ No todo abandono es un error: varios están razonados y con ADR. La lista distin
 | **`tc qdisc netem`** | Docker no está instalado en la máquina | Sí, ADR 0009 lo deja explícito |
 | **QUIC como transporte por omisión** | Medido más lento en loopback | Sí, y se publicó en contra (`v1.8.0`) |
 | **Los cuatro modos del roadmap** | A partir de `v1.0.0` el roadmap deja de mandar | **No.** No hay documento que diga que el plan de fases se abandonó |
-| **El pipeline por capas en el camino de servicio** | **No hay razón registrada** | **No.** Es el abandono más caro y no tiene ADR |
-| **La NCM como arquitectura del producto** | **No hay razón registrada** | **No.** Se sustituyó por `llama.cpp` en `v1.3.0` sin declarar el cambio de objetivo |
+| **El pipeline por capas en el camino de servicio** | **Cerrado el 2026-10-29**: existe y está probado a nivel de binario; lo que falta es el codificador/decodificador texto↔activaciones | Sí: `docs/architecture/pipeline.md` y `tests/pipeline.rs` |
+| **La NCM como arquitectura del producto** | **Cerrado el 2026-10-29**: ADR 0020 decide renombrar el andamio y aplazar el entrenamiento con tres condiciones medidas | Sí, ADR 0020 |
 
 Las tres últimas filas son el hallazgo importante de esta sección. **Los abandonos técnicos
 están perfectamente cerrados; los abandonos de producto no están registrados en ningún
 sitio.** Un lector del repositorio puede reconstruir por qué no hay RoCEv2, pero no puede
 encontrar el momento en que se decidió que el producto sería un enrutador.
+
+**Corrección del 2026-10-29.** De esas tres, dos ya están cerradas: el pipeline por capas
+(`docs/architecture/pipeline.md`, `tests/pipeline.rs`) y la NCM como arquitectura (ADR 0020).
+Queda abierta **una**: los cuatro modos del roadmap siguen sin un documento que declare que el
+plan de fases se abandonó. Y el hallazgo general se mantiene: los abandonos técnicos están
+cerrados y los de producto tardaron tres versiones en estarlo.
 
 ---
 
@@ -220,3 +226,36 @@ todas las pendientes.
 - **No mide intención.** Un mismo cambio puede ser una desviación o una corrección de rumbo.
   Lo único auditable es lo que el commit y el `CHANGELOG` declaran, y ahí no hay un momento
   en que alguien escriba «el producto es otro».
+
+---
+
+## 8. Estado tras la `v3.1.0` (2026-10-29)
+
+Esta sección se añade porque el documento se escribió contra la `v2.3.0` y varias de sus filas ya
+no eran ciertas. Lo que cambió, con su commit:
+
+| Sección | Qué decía | Qué hay hoy |
+| --- | --- | --- |
+| §3 · el «tap» no existe | Cero apariciones de `tap` en el código | `--tap <ruta>` registra cada consulta a un par en un JSONL y `GET /v1/tap/export` lo publica (`758d653`). La calidad medida **decide el enrutado** (`0c5ccd0`) |
+| §4 · el pipeline por capas | Abandonado sin razón registrada | Existe y está probado con tres procesos reales (`tests/pipeline.rs`); falta el códec texto↔activaciones |
+| §4 · la NCM como arquitectura | Sustituida sin declarar el cambio | ADR 0020 la renombra como andamio y aplaza el entrenamiento con tres condiciones medidas (`1a42f40`) |
+| §2 · TLS | Prompt en claro por la LAN | TLS 1.2/1.3 en todo el ingress (`7bc36ca`), ADR 0021. **Sin autenticación de cliente** |
+| §2 · escala | 3-4 procesos en loopback | 10 procesos, 100 peticiones, 100/100, p50 0,88 ms (`bb2591f`) |
+
+Lo que **sigue abierto**, y son las filas que importan más que las cerradas:
+
+1. **El aprendizaje del tap.** El registro existe; mover pesos con él no. Es `W2` de
+   `targets.md` §3.
+2. **Un salto del pipeline es un punto único de fallo** (`2e661d0`, severidad Alta en
+   `divergences.md` fila 22). No se ha arreglado; se ha documentado.
+3. **Los cuatro modos del roadmap** siguen sin un documento que declare el abandono del plan de
+   fases. Es el único abandono de producto que queda sin cerrar.
+4. **La métrica de calidad** tiene banco de 100 tareas y comparación contra el azar, pero el banco
+   es propio: el juez se da la razón a sí mismo y no hay correlación con juicio humano.
+5. **`k > 1` contra `k = 1`.** Hay cuatro agregadores (`first`, `longest`, `quality`, `vote`) y
+   ninguna medición de que reclutar especialistas valga más que quedarse con el mejor.
+
+La lección de la §4 se repite en esta versión y merece decirlo: **veinte versiones después, los
+abandonos técnicos siguen cerrándose mejor que los de producto.** Lo que se cerró aquí está
+cerrado con evidencia; lo que se prometió y no se hizo está en la lista de arriba, con número de
+fila.
