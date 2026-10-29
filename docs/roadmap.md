@@ -35,9 +35,13 @@ versión coinciden, y `just audit-residual` lista lo que sigue sin hacer.
 
 - [x] `examples/metrics.json` como fuente única, generado por `scripts/count-tests.sh`.
 - [x] `check_metrics.py` en el paso 18 de `verify.sh`; `sync_metrics.py` comparte sus reglas.
+      *(Desde la iteración 15 los dos viven en PABLO-BOLADO/HECATE_FORGE_WEB y ya no son pasos de
+      este `verify.sh`; se conserva la línea como registro de lo que se hizo.)*
 - [x] `check-css-classes.py` en el paso 19.
+      *(Corre en el repositorio del sitio por la misma razón.)*
 - [x] Variables `--figure-*` y regla `.figure--md`.
 - [x] `check_versions.py` ampliado a ocho sitios.
+      *(Desde la iteración 15 comprueba seis: los tres del sitio se fueron con él.)*
 - [x] `methodology.md` y `methodology-v4.md` fusionados.
 - [x] Etiqueta anotada `v0.8.1`.
 
