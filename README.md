@@ -11,7 +11,7 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**883 Rust tests and 304 Python tests green**, with no cloud CI: verification is local
+**883 Rust tests and 323 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.1.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
@@ -542,7 +542,7 @@ just audit     # plus: version, scaffolding, llms.txt and verify.sh
 | 1 | `ruff check` | No dead imports or suspicious patterns in Python. |
 | 2 | `ruff format --check` | Stable formatting. |
 | 3 | `mypy` (strict) | Real type contracts in `python/hecate`. |
-| 4 | `pytest --cov` | **304 tests** of the data plane and telomerase, coverage ≥ 70 %. |
+| 4 | `pytest --cov` | **323 tests** of the data plane and telomerase, coverage ≥ 70 %. |
 | 5 | `gen-proto.sh --check` | The Python stubs do not drift from the `.proto`. |
 | 6 | `emit_quant_fixture.py --check` | The parity fixture still describes what the quantizer does. |
 | 7 | `emit_acceleration_fixture.py --check` | The ADR 0001 acceleration ratio matches on both planes. |

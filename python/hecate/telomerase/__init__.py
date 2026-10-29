@@ -66,6 +66,18 @@ from hecate.telomerase.growth import (
     nash_weights,
 )
 from hecate.telomerase.service import TelomeraseService, merge_client_payloads
+from hecate.telomerase.tap_adapter import (
+    TAP_DEFAULT_THRESHOLD,
+    TapPair,
+    TapTrainReport,
+    build_samples,
+    default_fragment,
+    encode_pair,
+    extract_training_pairs,
+    preferred_pairs,
+    read_tap,
+    train_from_tap,
+)
 
 __all__ = [
     "ADAPTER_FORMAT_VERSION",
@@ -77,6 +89,7 @@ __all__ = [
     "MAX_ADAPTER_ELEMENTS",
     "MERGED_ADAPTER_ID",
     "MERGED_NODE_ID",
+    "TAP_DEFAULT_THRESHOLD",
     "ApplyReport",
     "DepthGrowthReport",
     "GrowingSubstrate",
@@ -84,12 +97,18 @@ __all__ = [
     "LoraLinear",
     "MixtureOfExperts",
     "NashWeights",
+    "TapPair",
+    "TapTrainReport",
     "TelomeraseAdapter",
     "TelomeraseError",
     "TelomeraseService",
+    "build_samples",
     "bytes_to_payload",
     "decode_tensor",
+    "default_fragment",
+    "encode_pair",
     "encode_tensor",
+    "extract_training_pairs",
     "federated_average",
     "merge_client_payloads",
     "merge_messages",
@@ -97,6 +116,9 @@ __all__ = [
     "merge_with_nash",
     "nash_weights",
     "payload_to_bytes",
+    "preferred_pairs",
+    "read_tap",
     "tensor_names",
+    "train_from_tap",
     "validate_payload",
 ]

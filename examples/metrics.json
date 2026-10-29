@@ -4,9 +4,9 @@
   "version": "3.1.0",
   "next_version": "3.2.0",
   "rust_tests": 883,
-  "python_tests": 304,
+  "python_tests": 323,
   "verify_steps": 22,
   "verify_steps_without_rust": 17,
-  "docs_count": 114,
+  "docs_count": 115,
   "control_plane_crates": 9
 }
