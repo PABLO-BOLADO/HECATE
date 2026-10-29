@@ -569,6 +569,7 @@ el primero que acertaba. Ahora `--skill-aggregate` permite dos comportamientos.
 | --- | --- | --- |
 | `first` (**omisión**) | Gana el primero que acierta; los demás se cancelan en local y por `POST /v1/cancel` en remoto | la del **más rápido** |
 | `longest` | Se espera a **todos** y se elige el `text` más largo | la del **más lento** |
+| `quality` (`v2.4.0`) | Se espera a **todos** y se elige el que el juez puntúa más alto | la del **más lento** |
 
 `first` sigue siendo el valor por omisión por la misma razón que `json` y TCP lo son: encender un
 cambio de latencia sin querer sería peor que no tenerlo.
@@ -576,6 +577,24 @@ cambio de latencia sin querer sería peor que no tenerlo.
 Con `longest`, la respuesta declara `skill_moe`, `skill_moe_models`, `skill_moe_agreement`
 (`unanime`/`divergente`) y `skill_moe_discarded`. Sin el acuerdo, quien lea la respuesta no puede
 distinguir un consenso de una elección.
+
+Con `quality`, además: `skill_moe_scores` (la nota de **cada** especialista), `skill_moe_selected`
+(el índice del ganador), `skill_moe_tie` y `quality_score`. Sin la lista de notas, una elección por
+puntuación es indistinguible de una por azar; sin `tie`, un empate resuelto por orden parece una
+decisión.
+
+### El juez, y por qué no es una métrica de calidad
+
+`--evaluate-quality` anota `quality_score` en el JSON y `--skill-aggregate quality` lo usa para
+elegir. El juez de referencia (`src/quality.rs`) puntúa `0.55 · longitud_saturada + 0.45 ·
+cobertura_de_palabras_del_prompt`, con la longitud saturada a 240 caracteres para que repetir texto
+no suba la nota y con una respuesta vacía valiendo `0` sin más cuentas.
+
+**No es una medida de calidad.** Ordena candidatos mejor que la longitud sola —una respuesta larga
+que ignora la pregunta saca menos que una corta que la contesta, y eso es lo que el test fija— pero
+no hay conjunto de tareas con respuestas de referencia que respalde el número. Los pesos no están
+medidos contra nada. Lo que sí es cierto es que el trait `QualityEvaluator` deja enchufar un juez de
+verdad sin tocar el camino de la petición, y que la duda está escrita donde se lee.
 
 ### Por qué esto **no** es Skill-MoE en el sentido del paper
 
@@ -588,6 +607,47 @@ Dos decisiones concretas: **no se concatenan los textos** (pegar dos respuestas 
 ninguno de los dos modelos habría dicho), y **«la más larga» es una heurística comprobable, no una
 medida de calidad** — en el caso típico acierta, y la respuesta más larga puede ser la que se fue
 por las ramas. Se elige porque es determinista y verificable, y se dice así.
+
+Un **empate** en `quality` se resuelve por índice y se declara con `skill_moe_tie: true`. El ticket
+que introdujo el modo pedía «fusionarlas si empatan»; no se fusiona por el mismo motivo que no se
+concatena: una elección declarada es honesta, una fusión inventada no.
+
+---
+
+## 9.bis Mini-servidor y clúster a la vez (v2.4.0)
+
+El nodo híbrido no es un modo: es lo que `serve` hace desde antes de la `v1.0.0`, y esta sección
+existe porque el ticket de la `v2.4.0` pedía añadir un `--hybrid-mode` «porque actualmente `serve`
+hace una cosa u otra». **No hace una cosa u otra.**
+
+| Bandera | Qué enciende | Quién lo usa |
+| --- | --- | --- |
+| `--listen <addr>` | El `Worker`: tramas, pipeline, gossip, reenvío | Los pares del enjambre |
+| `--ingress <addr>` | El `Ingress`: HTTP, `/health`, `/v1/completions` | El dueño del equipo, o un cliente local |
+
+Los dos se enlazan en el **mismo proceso** y el JSON de arranque publica los dos puertos. Un nodo
+sin `--ingress` es un worker puro; con él, es un mini-servidor **y** un miembro del clúster. No hay
+un tercer modo que activar.
+
+### Por qué esto importa para el diseño
+
+Es la pieza que hacía falta para que «cada hardware tiene su IA» y «el enjambre es más ancho»
+convivan: el dueño del equipo habla con el ingress y **nunca** sale a la red — no paga un salto, no
+depende de que haya pares, y sigue servido con el enjambre caído. A la vez, el mismo proceso
+participa en el pipeline por `--listen`.
+
+Lo que **no** hace: el ingress no reenvía a pares para el tráfico local. Si el experto elegido es
+remoto, la petición viaja — así que «sin tocar la red» vale mientras el router elija el experto
+local, que es lo que ocurre cuando el nodo sirve el modelo pedido. Un ingress que forzara lo local
+sería un tercer modo y no existe.
+
+### La prueba
+
+`crates/core/hecate-node/tests/hybrid.rs` lo fija con tres afirmaciones y un control negativo: las
+dos escuchas abiertas en el mismo proceso, el ingress respondiendo con
+`peer_queries_sent = 0` y `discovery_waits = 0` (no preguntó a nadie), y un nodo **sin** `--ingress`
+que no anuncia puerto local. Una prueba que sólo mirara el ingress no distinguiría «híbrido» de
+«siempre las dos cosas por accidente».
 
 ---
 
