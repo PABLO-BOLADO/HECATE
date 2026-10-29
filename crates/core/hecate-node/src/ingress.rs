@@ -153,6 +153,20 @@ pub const HEALTH_PATH: &str = "/health";
 /// [`MetricasDeServicio`] por qué.
 pub const METRICS_PATH: &str = "/v1/metrics";
 
+/// Ruta que publica la foto de **todo** el enjambre, no sólo de este nodo.
+///
+/// La añadió la `v3.4.0` para cerrar la mitad que faltaba de `/v1/metrics`: saber qué nodo es el
+/// cuello de botella exigía ir uno a uno. Cuesta `n` peticiones HTTP en paralelo a los pares, así
+/// que **no** es una ruta para llamar en bucle; es la que se consulta cuando algo va mal.
+pub const METRICS_AGGREGATE_PATH: &str = "/v1/metrics/aggregate";
+
+/// Cuánto se espera a que un par conteste su `/v1/metrics` en el agregado.
+///
+/// Dos segundos: la ruta es local, sin cómputo de modelo detrás. Si un par tarda más que eso, o
+/// está saturado o no está, y en los dos casos el agregado tiene que seguir con los demás en vez de
+/// quedarse esperando al que peor está.
+pub const PEER_METRICS_TIMEOUT: Duration = Duration::from_secs(2);
+
 /// Ruta que recibe anuncios de gossip (desactivada salvo con `--gossip-ingest`).
 pub const GOSSIP_PATH: &str = "/v1/gossip";
 
@@ -1151,6 +1165,11 @@ pub struct IngressState {
     tls_enabled: bool,
     /// Contadores y muestras que publica `/v1/metrics`. Ver [`MetricasDeServicio`].
     pub metricas: MetricasDeServicio,
+    /// Pares a los que el agregado no pudo leer su `/v1/metrics`, acumulado.
+    ///
+    /// Se publica en `/health` para que un operador se entere de que su foto del enjambre está
+    /// incompleta sin tener que consultar el agregado, que es la ruta que puede estar fallando.
+    peers_metrics_unreachable: Arc<std::sync::atomic::AtomicU64>,
 }
 
 /// Contadores que la tarea de fondo de telomerasa publica a través del estado del ingress.
@@ -1443,6 +1462,7 @@ impl IngressState {
             tap: config.tap,
             tls_enabled: config.tls_enabled,
             metricas: MetricasDeServicio::default(),
+            peers_metrics_unreachable: Arc::new(std::sync::atomic::AtomicU64::new(0)),
         }
     }
 
@@ -1450,6 +1470,162 @@ impl IngressState {
     #[must_use]
     pub fn peers_degraded(&self) -> BTreeMap<String, u32> {
         self.reliability.degradados()
+    }
+
+    /// La foto de **este** nodo, con la forma que publica `GET /v1/metrics`.
+    ///
+    /// Vive en un método y no dentro de `dispatch` por un motivo concreto: el agregado tiene que
+    /// publicar exactamente lo mismo de cada par que publica de sí mismo. Si las dos formas se
+    /// escribieran por separado, el día que se añada una cifra a una y no a la otra, el agregado
+    /// mentiría en la mitad de sus filas y nadie lo vería.
+    #[must_use]
+    pub fn metricas_propias(&self) -> serde_json::Value {
+        let relativas = self.reliability.calidades_relativas();
+        #[allow(clippy::cast_precision_loss)]
+        let calidad_media = if relativas.is_empty() {
+            None
+        } else {
+            let suma: f32 = relativas.values().sum();
+            Some(suma / relativas.len() as f32)
+        };
+        serde_json::json!({
+            "node": self.node_id,
+            "requests_total": self.metricas.peticiones(),
+            "requests_failed": self.metricas.fallidas(),
+            // p50/p95/p99 sobre las últimas `MUESTRAS_DE_LATENCIA` peticiones. `null` cuando no
+            // hay muestras: un cero fingiría una latencia que nadie ha medido.
+            "requests_duration_ms": {
+                "p50": self.metricas.percentil_ms(0.50),
+                "p95": self.metricas.percentil_ms(0.95),
+                "p99": self.metricas.percentil_ms(0.99),
+            },
+            "peers_alive": self.peers_with_ingress().len(),
+            "peers_degraded": self.peers_degraded().len(),
+            // La relativa al prompt, que es la que ordena; la absoluta vive en `/health`.
+            "quality_score_avg": calidad_media,
+            "in_flight": self.in_flight_len(),
+            "window_samples": MUESTRAS_DE_LATENCIA,
+        })
+    }
+
+    /// La foto del enjambre: este nodo y todos sus pares, en paralelo.
+    ///
+    /// # Qué agrega y qué no
+    ///
+    /// El `summary` **suma contadores y no promedia percentiles**. Sumar p50 de diez nodos daría un
+    /// número que no es el p50 de nadie: lo que se publica del conjunto es el máximo de cada
+    /// percentil, que responde a la pregunta que se hace de verdad —«¿cuál es la peor latencia que
+    /// está sufriendo alguien?»—. La media se evita a propósito por la misma razón por la que se
+    /// evita en `/v1/metrics`.
+    ///
+    /// # Los pares que no contestan
+    ///
+    /// Se marcan `unreachable: true` con el motivo, se cuentan en
+    /// [`Self::peers_metrics_unreachable`] y **no** abortan el agregado: la mitad del valor de esta
+    /// ruta es que sigue contestando cuando algo está mal, y abortar al primer par muerto la
+    /// convertiría en inútil justo entonces.
+    pub async fn metricas_agregadas(&self) -> serde_json::Value {
+        let propias = self.metricas_propias();
+        let pares = self.peers_with_ingress();
+        // En paralelo y con plazo por par: en serie, diez pares con uno muerto costarían 2 s cada
+        // uno y el agregado tardaría veinte segundos en decir lo que ya sabía.
+        let consultas = pares.into_iter().map(|(node_id, base)| async move {
+            let resultado = Self::metricas_de_un_par(&base).await;
+            (node_id, resultado)
+        });
+        let respuestas = futures_join_all(consultas).await;
+        let mut por_par = serde_json::Map::new();
+        let mut inalcanzables: Vec<String> = Vec::new();
+        for (node_id, resultado) in respuestas {
+            match resultado {
+                Ok(valor) => {
+                    por_par.insert(node_id, valor);
+                }
+                Err(motivo) => {
+                    inalcanzables.push(node_id.clone());
+                    por_par.insert(
+                        node_id,
+                        serde_json::json!({ "unreachable": true, "reason": motivo }),
+                    );
+                }
+            }
+        }
+        if !inalcanzables.is_empty() {
+            // El contador vive en el estado para que `/health` lo publique sin que nadie tenga que
+            // consultar el agregado: un operador que mira `/health` tiene que enterarse de que su
+            // foto del enjambre está incompleta.
+            self.peers_metrics_unreachable.fetch_add(
+                u64::try_from(inalcanzables.len()).unwrap_or(u64::MAX),
+                std::sync::atomic::Ordering::Relaxed,
+            );
+            warn!(
+                peers = ?inalcanzables,
+                "el agregado de métricas no pudo leer a algunos pares"
+            );
+        }
+
+        // Resumen: sumas de contadores y **máximos** de percentiles, no medias.
+        let mut total_requests = propias["requests_total"].as_u64().unwrap_or(0);
+        let mut total_failed = propias["requests_failed"].as_u64().unwrap_or(0);
+        let mut p50_max = propias["requests_duration_ms"]["p50"].as_u64();
+        let mut p95_max = propias["requests_duration_ms"]["p95"].as_u64();
+        let mut p99_max = propias["requests_duration_ms"]["p99"].as_u64();
+        let mut in_flight_total = propias["in_flight"].as_u64().unwrap_or(0);
+        for valor in por_par.values() {
+            if valor["unreachable"].as_bool() == Some(true) {
+                continue;
+            }
+            total_requests += valor["requests_total"].as_u64().unwrap_or(0);
+            total_failed += valor["requests_failed"].as_u64().unwrap_or(0);
+            in_flight_total += valor["in_flight"].as_u64().unwrap_or(0);
+            for (destino, origen) in [
+                (&mut p50_max, valor["requests_duration_ms"]["p50"].as_u64()),
+                (&mut p95_max, valor["requests_duration_ms"]["p95"].as_u64()),
+                (&mut p99_max, valor["requests_duration_ms"]["p99"].as_u64()),
+            ] {
+                if let Some(nuevo) = origen {
+                    *destino = Some(destino.map_or(nuevo, |actual| actual.max(nuevo)));
+                }
+            }
+        }
+
+        serde_json::json!({
+            "self": propias,
+            "peers": por_par,
+            "summary": {
+                "nodes": 1 + por_par.len() - inalcanzables.len(),
+                "unreachable": inalcanzables,
+                "total_requests": total_requests,
+                "total_failed": total_failed,
+                // Máximo del enjambre, no media: ver el `//!` de este método.
+                "p50_worst": p50_max,
+                "p95_worst": p95_max,
+                "p99_worst": p99_max,
+                "in_flight_total": in_flight_total,
+            },
+        })
+    }
+
+    /// Pide `GET /v1/metrics` al ingress de un par.
+    async fn metricas_de_un_par(base: &str) -> Result<serde_json::Value, String> {
+        let endpoint = Endpoint::parse(&format!("{base}{METRICS_PATH}"))
+            .map_err(|error| format!("URL inválida: {error}"))?;
+        match get(&endpoint, PEER_METRICS_TIMEOUT).await {
+            Ok(response) if response.status < 400 => serde_json::from_str(&response.body)
+                .map_err(|error| format!("respuesta ilegible: {error}")),
+            Ok(response) => Err(format!("respondió {}", response.status)),
+            Err(error) => Err(error.to_string()),
+        }
+    }
+
+    /// Cuántas veces el agregado no pudo leer a un par, sumando todas sus llamadas.
+    ///
+    /// Es acumulativo y no un gauge: un par que falló una vez y ahora contesta sigue siendo
+    /// información —dice que hubo un bache— y un gauge lo borraría.
+    #[must_use]
+    pub fn peers_metrics_unreachable(&self) -> u64 {
+        self.peers_metrics_unreachable
+            .load(std::sync::atomic::Ordering::Relaxed)
     }
 
     /// El tap, si está encendido. Lo usa `GET /v1/tap/export`.
@@ -4106,6 +4282,33 @@ async fn exportar_tap(state: &Arc<IngressState>, query: &str) -> (u16, &'static 
     }
 }
 
+/// Espera a que **todas** las consultas del agregado terminen, sin añadir una dependencia.
+///
+/// `futures` no está en el workspace y no se trae por esto: el agregado necesita juntar un número
+/// pequeño de respuestas y esperar a todas, y eso son quince líneas con `tokio::spawn` y un
+/// `JoinSet`. Se usa `JoinSet` y no `join_all` porque mantiene el orden de finalización y permite
+/// que un par lento no retrase el resto del informe.
+async fn futures_join_all<F, T>(futuros: impl Iterator<Item = F>) -> Vec<T>
+where
+    F: Future<Output = T> + Send + 'static,
+    T: Send + 'static,
+{
+    let mut conjunto = tokio::task::JoinSet::new();
+    for futuro in futuros {
+        conjunto.spawn(futuro);
+    }
+    let mut resultados = Vec::new();
+    while let Some(resultado) = conjunto.join_next().await {
+        match resultado {
+            Ok(valor) => resultados.push(valor),
+            // Una tarea que entra en pánico deja el agregado sin esa fila. Se descarta en vez de
+            // propagar: el resto del informe sigue siendo cierto y útil.
+            Err(error) => warn!(%error, "una consulta del agregado terminó mal"),
+        }
+    }
+    resultados
+}
+
 /// Traduce la petición HTTP a una respuesta.
 async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, serde_json::Value) {
     if request.method == "GET" && request.path == HEALTH_PATH {
@@ -4137,6 +4340,10 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // mejora.
                 "peer_failure_threshold": state.reliability.umbral(),
                 "peers_degraded": state.peers_degraded(),
+                // Pares cuya métrica no se pudo leer en `GET /v1/metrics/aggregate`. Sin esto, un
+                // agregado incompleto se lee como un enjambre sano: el `summary` suma menos nodos
+                // y nadie sabe que faltaban.
+                "peers_metrics_unreachable": state.peers_metrics_unreachable(),
                 // El tap: si está encendido, dónde escribe y cuántas entradas lleva. Sin el
                 // recuento, «el tap está activo» sería una afirmación sobre el arranque y no
                 // sobre lo que se ha guardado de verdad.
@@ -4169,36 +4376,13 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
     if request.method == "GET" && request.path == METRICS_PATH {
         // JSON y no formato Prometheus: ver `MetricasDeServicio`. Lo que un operador necesita de
         // este endpoint es responder «¿va bien ahora?» sin montar un servidor de métricas.
-        let pares_degradados = state.peers_degraded();
-        let relativas = state.reliability.calidades_relativas();
-        #[allow(clippy::cast_precision_loss)]
-        let calidad_media = if relativas.is_empty() {
-            None
-        } else {
-            let suma: f32 = relativas.values().sum();
-            Some(suma / relativas.len() as f32)
-        };
-        return (
-            200,
-            serde_json::json!({
-                "node": state.node_id(),
-                "requests_total": state.metricas.peticiones(),
-                "requests_failed": state.metricas.fallidas(),
-                // p50/p95/p99 sobre las últimas `MUESTRAS_DE_LATENCIA` peticiones. `null` cuando no
-                // hay muestras: un cero fingiría una latencia que nadie ha medido.
-                "requests_duration_ms": {
-                    "p50": state.metricas.percentil_ms(0.50),
-                    "p95": state.metricas.percentil_ms(0.95),
-                    "p99": state.metricas.percentil_ms(0.99),
-                },
-                "peers_alive": state.peers_with_ingress().len(),
-                "peers_degraded": pares_degradados.len(),
-                // La relativa al prompt, que es la que ordena; la absoluta vive en `/health`.
-                "quality_score_avg": calidad_media,
-                "in_flight": state.in_flight_len(),
-                "window_samples": MUESTRAS_DE_LATENCIA,
-            }),
-        );
+        //
+        // El cuerpo sale de `metricas_propias` y no se escribe aquí para que el agregado publique
+        // **exactamente** la misma forma de cada par que de sí mismo.
+        return (200, state.metricas_propias());
+    }
+    if request.method == "GET" && request.path == METRICS_AGGREGATE_PATH {
+        return (200, state.metricas_agregadas().await);
     }
     if request.method != "POST" {
         return (405, error_body(405, "sólo se admite POST").1);
@@ -5389,6 +5573,112 @@ mod tests {
                 "{percentil} debería tener muestra tras tres peticiones"
             );
         }
+    }
+
+    #[tokio::test]
+    async fn el_agregado_sin_pares_devuelve_la_foto_propia_y_un_resumen_vacio() {
+        // El caso base: un nodo solo. `self` tiene que ser idéntico a lo que publica
+        // `/v1/metrics`, y el `summary` tiene que decir «un nodo» sin inventarse cifras.
+        let state = state_with(None, NodeRegistry::default());
+        let (status, body) = dispatch(&peticion("GET", METRICS_AGGREGATE_PATH, b""), &state).await;
+        assert_eq!(status, 200);
+
+        let (_, propio) = dispatch(&peticion("GET", METRICS_PATH, b""), &state).await;
+        assert_eq!(
+            body["self"], propio,
+            "la foto propia del agregado tiene que ser la misma que la de /v1/metrics"
+        );
+        assert_eq!(
+            body["peers"].as_object().map(serde_json::Map::len),
+            Some(0),
+            "sin pares, el mapa de pares está vacío y no ausente"
+        );
+        assert_eq!(body["summary"]["nodes"], 1);
+        assert_eq!(
+            body["summary"]["unreachable"]
+                .as_array()
+                .map_or(0, Vec::len),
+            0
+        );
+        assert_eq!(body["summary"]["total_requests"], 0);
+        assert!(
+            body["summary"]["p50_worst"].is_null(),
+            "sin muestras, el peor p50 es null y no cero"
+        );
+    }
+
+    #[tokio::test]
+    async fn un_par_que_no_contesta_se_marca_inalcanzable_y_no_aborta_el_agregado() {
+        // El valor entero de esta ruta es que sigue contestando cuando algo está mal. Se le da un
+        // par cuyo ingress apunta a un puerto cerrado: tiene que aparecer con `unreachable: true`,
+        // su motivo, y **no** impedir que el resto del informe se publique.
+        let registro = NodeRegistry::default();
+        let mut capacidades = BTreeMap::new();
+        // Puerto 1 en loopback: nadie escucha ahí, y la conexión se rechaza en el acto.
+        capacidades.insert(INGRESS_PORT_KEY.to_owned(), 1.0);
+        let mut nodo =
+            mesh_discovery::DiscoveredNode::new("par-muerto", "127.0.0.1", 1, capacidades);
+        nodo.local_models = vec!["ncm-x".to_owned()];
+        registro.upsert(nodo).expect("el registro acepta el par");
+
+        let state = state_with(None, registro);
+        assert_eq!(
+            state.peers_metrics_unreachable(),
+            0,
+            "el contador empieza en cero"
+        );
+
+        let (status, body) = dispatch(&peticion("GET", METRICS_AGGREGATE_PATH, b""), &state).await;
+        assert_eq!(status, 200, "el agregado contesta aunque un par no lo haga");
+        assert_eq!(
+            body["peers"]["par-muerto"]["unreachable"],
+            serde_json::Value::Bool(true),
+            "el par tiene que estar marcado: {body}"
+        );
+        assert!(
+            body["peers"]["par-muerto"]["reason"].is_string(),
+            "y decir por qué no se pudo leer: {body}"
+        );
+        assert_eq!(
+            body["summary"]["unreachable"][0], "par-muerto",
+            "el resumen tiene que nombrarlo: {body}"
+        );
+        assert_eq!(
+            body["summary"]["nodes"], 1,
+            "el recuento de nodos vivos no puede incluir al que no contestó: {body}"
+        );
+        assert_eq!(
+            body["summary"]["total_requests"], 0,
+            "y sus cifras no pueden sumarse: no las hay"
+        );
+        assert_eq!(
+            state.peers_metrics_unreachable(),
+            1,
+            "el contador de `/health` sube cuando un par no responde"
+        );
+    }
+
+    #[tokio::test]
+    async fn el_agregado_suma_contadores_y_coge_el_maximo_de_percentiles_no_la_media() {
+        // La decisión que este test fija: de los percentiles se publica el **peor**, no la media.
+        // Sumar p50 de varios nodos daría un número que no es el p50 de nadie; el máximo responde a
+        // la pregunta que se hace de verdad, «¿cuál es la peor latencia que sufre alguien?».
+        let state = state_with(None, NodeRegistry::default());
+        // Dos peticiones medidas en este nodo: 10 ms y 20 ms.
+        state.metricas.registrar(Duration::from_millis(10), 200);
+        state.metricas.registrar(Duration::from_millis(20), 200);
+
+        let (_, body) = dispatch(&peticion("GET", METRICS_AGGREGATE_PATH, b""), &state).await;
+        assert_eq!(body["summary"]["total_requests"], 2);
+        assert_eq!(body["summary"]["total_failed"], 0);
+        // Con dos muestras de 10 y 20 ms: p50 = 10 (nearest-rank), p95 = 20, p99 = 20.
+        assert_eq!(
+            body["summary"]["p50_worst"], 10,
+            "el peor p50 de un solo nodo es su propio p50: {body}"
+        );
+        assert_eq!(body["summary"]["p95_worst"], 20);
+        assert_eq!(body["summary"]["p99_worst"], 20);
+        assert_eq!(body["summary"]["in_flight_total"], 0);
     }
 
     #[tokio::test]

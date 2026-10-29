@@ -871,6 +871,65 @@ el escaneo de puertos como tráfico haría que la tasa de error midiera al escá
 
 ---
 
+## 10.ter Observabilidad: cuatro rutas y para qué sirve cada una (v3.4.0)
+
+El nodo publica cuatro cosas por HTTP y ninguna sustituye a las otras. La tabla es el mapa; las
+secciones de arriba son el detalle.
+
+| Ruta | Qué responde | Coste | Cuándo mirarla |
+| --- | --- | --- | --- |
+| `GET /health` | **Qué es** el nodo: motor, modelo, skills, modo, contadores acumulados | Lectura de memoria | Siempre. Es el latido y el carné de identidad |
+| `GET /v1/metrics` | **Cómo va** el nodo: peticiones, fallos, p50/p95/p99, pares vivos, calidad | Lectura de memoria | Cuando algo parece lento o roto |
+| `GET /v1/metrics/aggregate` | **Cómo va el enjambre**: lo anterior de cada par, más un resumen | `n` HTTP en paralelo al resto de nodos | Cuando `/v1/metrics` de un nodo no basta para saber dónde está el problema |
+| `GET /v1/tap/export` | **Qué se preguntó y qué se contestó**, en NDJSON o JSON | Lectura de un fichero | Para entrenar, o para auditar una respuesta concreta |
+
+### Qué mirar en cada escenario
+
+| Síntoma | Primera cifra | Segunda cifra | Qué descarta |
+| --- | --- | --- | --- |
+| «Va lento» | `requests_duration_ms.p95` en `/v1/metrics` | `p95_worst` en el agregado | Si el p95 sube en **un** nodo es ese nodo; si sube en `p95_worst` y no en el propio, el cuello está en un par |
+| «Devuelve errores» | `requests_failed` / `requests_total` | `peers_degraded` | Una tasa alta con `peers_degraded` alto es un par caído; sin él, es el motor o el cliente |
+| «Se queda colgado» | `in_flight` | `window_samples` | `in_flight` que crece y no baja es atasco; si además `requests_total` no se mueve, no entra trabajo |
+| «El agregado miente» | `peers_metrics_unreachable` en `/health` | `summary.unreachable` | El contador sube aunque se consulte `/health` y no el agregado: dice que hubo un bache sin necesidad de repetirlo |
+| «No encuentra al experto» | `discovery_waits` | `discovery_rescued` | Esperas sin rescates significan que el experto no está; esperas con rescates, que llegó tarde |
+| «Un par no contesta» | `peers_degraded` | `peers_rejected` | `degraded` es cortacircuitos abierto; `rejected` es que ya se intentó y falló |
+| «La calidad es rara» | `peer_quality_relative` | `quality_score_avg` | La absoluta en `/health` sirve para ver el sesgo; la relativa es la que ordena |
+| «¿Aprendió algo?» | `telomerase_rounds` | `telomerase_revision` | Rondas sin revisión = el grifo está abierto y no entra nada |
+
+### Por qué el resumen publica máximos y no medias
+
+`summary.p50_worst`, `p95_worst` y `p99_worst` son el **máximo** entre nodos, no la media. Sumar o
+promediar percentiles produce un número que no es el percentil de nadie: el p50 de dos nodos con p50
+de 4 y 40 ms no es 22, es que la mitad de las peticiones de un nodo tardan 40. Lo que un operador
+necesita saber es **la peor latencia que está sufriendo alguien**, y eso es el máximo.
+
+Los **contadores** sí se suman: `total_requests` y `total_failed` son aditivos por naturaleza.
+
+### Un par que no contesta no aborta el informe
+
+`/v1/metrics/aggregate` pide en paralelo a todos los pares, con `PEER_METRICS_TIMEOUT` (2 s) por
+cada uno. El que no contesta aparece como `{"unreachable": true, "reason": "..."}`, se cuenta en
+`summary.unreachable` y **no** cancela el resto. Es deliberado: la mitad del valor de esta ruta es
+que sigue contestando cuando algo está mal, y abortar al primer par muerto la haría inútil
+exactamente entonces.
+
+El contador `peers_metrics_unreachable` de `/health` es lo que evita leer un informe incompleto como
+un enjambre sano: el `summary` suma menos nodos y, sin ese contador, nadie sabría que faltaban.
+
+### Lo que sigue abierto
+
+- **No hay recolección ni retención.** Estas rutas son una foto del instante; nada las guarda. La
+  serie temporal la pone quien consulta, y por eso el soak test escribe su propio CSV.
+- **No es formato Prometheus.** Ver §10.bis: un exportador a medias es peor que no tenerlo, y
+  llevarlo a Prometheus se hace con un `curl` y una regex o con un colector externo.
+- **El agregado es de un salto.** Pregunta a los pares **directos**; no recorre la topología. En una
+  malla de más de un salto, la foto depende de a quién conozca la cabeza.
+- **Nada de esto mide el motor.** `requests_duration_ms` mide el camino del ingress completo, y con
+  un backend real la mayor parte del tiempo está dentro del motor. Separarlo pediría instrumentar
+  cada backend.
+
+---
+
 ## 11. Qué sigue sin existir
 
 En orden de lo que haría primero:
