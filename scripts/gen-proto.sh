@@ -77,10 +77,22 @@ trap 'rm -rf "$GENERATED"' EXIT
 
 FILES=("${PROTO_BASENAME}_pb2.py" "${PROTO_BASENAME}_pb2.pyi" "${PROTO_BASENAME}_pb2_grpc.py")
 
+# La marca de version del generador no es contrato, y compararla ata la puerta a la
+# version de `grpcio-tools` instalada: `GRPC_GENERATED_VERSION = '1.84.0'` contra
+# `'1.85.0'` es la unica diferencia entre un stub correcto y uno que "falla", sin que
+# el `.proto` haya cambiado ni una linea. Paso medido el 2026-10-29: tras reconstruir
+# el `.venv`, los tres stubs eran identicos salvo esa linea, y la puerta 5/23 abortaba
+# el push. Ignorar la marca no debilita la comprobacion —los servicios, los metodos y
+# los tipos se siguen comparando byte a byte— y evita versionar un cambio que solo
+# dice que version de la herramienta lo escribio.
+sin_version() {
+  sed -e "s/^GRPC_GENERATED_VERSION = .*\$//" "$1"
+}
+
 if [[ "$CHECK" -eq 1 ]]; then
   stale=0
   for name in "${FILES[@]}"; do
-    if ! diff -q "$GENERATED/$name" "$OUT_DIR/$name" >/dev/null 2>&1; then
+    if ! diff -q <(sin_version "$GENERATED/$name") <(sin_version "$OUT_DIR/$name") >/dev/null 2>&1; then
       printf 'x %s/%s esta desactualizado\n' "$OUT_DIR" "$name" >&2
       stale=1
     fi
