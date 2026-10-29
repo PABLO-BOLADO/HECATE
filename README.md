@@ -366,6 +366,10 @@ Documentation: [`docs/architecture.md`](docs/architecture.md) ·
 [`docs/swarm-routing.md`](docs/swarm-routing.md) ·
 [`docs/verify.md`](docs/verify.md) · [`docs/targets.md`](docs/targets.md)
 
+Operations: [`docs/operations/sync-workflow.md`](docs/operations/sync-workflow.md) — how the working
+tree in OneDrive and the git repository outside it coexist, and what to do when OneDrive replaces
+the `.git` pointer.
+
 ---
 
 ## 6. What the design measures

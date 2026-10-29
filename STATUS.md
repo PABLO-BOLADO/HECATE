@@ -23,7 +23,7 @@
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **22**, all green | `scripts/verify.sh` |
-| Documents | **111** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **113** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **9** | `crates/core/*/Cargo.toml` |
 | Published version | **3.1.0** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **3.2.0** | derived from the above; `docs/roadmap.md` has to agree |
@@ -38,6 +38,14 @@ No figure in this report is written by hand into the site documents: `count-test
 check also covers **this file**: the seven rows the count can prove (version, next version, Rust
 tests, Python tests, documents, verification steps and crates) are compared against
 `examples/metrics.json` on every `verify.sh`.
+
+### Where the repository lives
+
+The working tree is inside OneDrive and the git repository is outside it, linked by a 42-byte
+`.git` pointer file. OneDrive has replaced that file with an empty directory more than once; the
+preflight in `verify.sh` detects it and [`docs/operations/sync-workflow.md`](docs/operations/sync-workflow.md)
+says how to repair it in one command. Reading it before filing a bug about a missing repository is
+worth the two minutes.
 
 ---
 
