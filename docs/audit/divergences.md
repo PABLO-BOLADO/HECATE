@@ -76,19 +76,30 @@ Consecuencia medible: el objetivo «cada capa en un ordenador» está implementa
 *planificación*, no como *ejecución*. Un usuario que arranque el binario hoy obtiene un
 enrutador, no un pipeline.
 
-### 2.3 El «tap» no existe
+### 2.3 El «tap» no existe — **cerrado en parte en la `v3.1.0`**
 
 Es el objetivo más distintivo de la declaración inicial y el más ausente: `git grep -w -i tap`
-sobre todo el código no devuelve **nada**. Lo más parecido son dos cosas que no lo son:
+sobre todo el código no devolvía **nada**. Lo más parecido eran dos cosas que no lo son:
 
 - `--skill-top-k`: lanza `k` especialistas en paralelo y **se queda con uno**. Los demás se
   cancelan. No queda conocimiento.
 - El juez de `quality.rs`: **ordena** las respuestas recibidas. Tampoco queda conocimiento.
 
 Un *tap* real significaría que la IA mayor consulta a las pequeñas y **se lleva algo** —
-pesos, un adaptador, un resumen destilado. La única pieza del repositorio que transfiere
-conocimiento entre nodos es la telomerase, y lo hace por **promedio de pesos** (FedAvg), no
-por consulta.
+pesos, un adaptador, un resumen destilado.
+
+**Qué hay ahora (commits `758d653` y `0c5ccd0`, `v3.1.0`).** `--tap <path>` guarda cada consulta a un par en un
+JSONL persistente —prompt, respuesta, nota del juez, quién contestó y cuándo— y
+`GET /v1/tap/export` lo publica. `PeerReliability` mide la calidad media de cada par con una EWMA y
+el router ordena por ella antes que por latencia, así que lo que se observa al preguntar cambia a
+quién se pregunta después.
+
+**Qué sigue faltando, y es la mitad que importa.** El tap **no mueve pesos**. La única pieza del
+repositorio que transfiere conocimiento entre nodos sigue siendo la telomerasa, y lo hace por
+**promedio de pesos** (FedAvg), no por consulta. El fichero es el material; convertirlo en un
+adaptador que la telomerasa promedie y un nodo aplique es `W2` de
+[`targets.md`](../targets.md) §3, y sigue abierto. Ver
+[`architecture/v3-ingress-federation.md`](../architecture/v3-ingress-federation.md) §10.
 
 ### 2.4 La escala se recortó sin decirlo
 

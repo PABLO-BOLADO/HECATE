@@ -651,28 +651,108 @@ que no anuncia puerto local. Una prueba que sólo mirara el ingress no distingui
 
 ---
 
-## 10. Qué sigue sin existir
+## 10. El tap de conocimiento (v3.1.0)
+
+La declaración inicial del proyecto pedía que la IA mayor hiciera un *tap* a las pequeñas y **se
+llevara algo**. Hasta la `v3.1.0` no había nada: `git grep -w -i tap` no devolvía una sola
+aparición en el código. `--skill-top-k` lanzaba especialistas y se quedaba con uno, y el juez
+ordenaba candidatos sin conservar la decisión: lo aprendido al preguntar se tiraba en cuanto se
+respondía a la petición.
+
+### 10.1 Qué es, con las cuatro líneas que hay que decir
+
+- **Sí** conserva el resultado de cada consulta a un par: prompt, respuesta, nota del juez, quién
+  contestó y cuándo. Eso es un conjunto de datos que sobrevive al proceso.
+- **Sí** lo publica para que se pueda consumir desde fuera.
+- **No** mueve pesos. Eso es la telomerasa, y lo hace por promedio (FedAvg), no por consulta.
+- **No** entrena nada por sí solo. Deja el material; el entrenamiento es otro paso y no está en
+  este repositorio.
+
+Llamarlo «el tap» sin esas cuatro líneas repetiría el error que la auditoría señaló: el nombre
+prometiendo una arquitectura que el código no ejecuta.
+
+### 10.2 Cómo se configura
+
+```bash
+hecate-node serve --node-id a --model ncm-chat --layers 0-11 \
+  --ingress 127.0.0.1:8080 --mock-backend --tap ./datos/tap.jsonl
+```
+
+El fichero se abre **en el arranque**, no en la primera petición: un fallo al abrir tiene que verlo
+el operador. Se abre en modo de añadido y no se trunca nunca —un registro que se borra al arrancar
+no sirve para entrenar—, así que quien quiera empezar de cero borra el fichero.
+
+### 10.3 Qué se guarda, y dónde se engancha
+
+Cada línea es un objeto JSON con `timestamp` (RFC 3339 UTC), `prompt`, `response`,
+`quality_score`, `source_node` (quien contestó) y `routed_node` (quien preguntó).
+
+Se engancha en `forward_once`, que es la **única** primitiva que habla con un par. Las respuestas
+del motor local no se guardan: el tap mide lo que el enjambre contesta, y mezclar las dos
+poblaciones en el mismo fichero lo haría inútil para ordenar pares. Una respuesta sin `text` —un
+error, un `health`— tampoco: no hay nada que entrenar y una línea vacía solo ensucia el recuento.
+
+Un fallo al escribir **no rompe la petición**. El tap es observación, no servicio: si el disco se
+llena, el cliente sigue recibiendo su respuesta y el contador de pérdidas sube, que es lo que
+`/health` publica como `tap_dropped`.
+
+### 10.4 Cómo se consume
+
+```bash
+curl -s localhost:8080/v1/tap/export                    # NDJSON, todas
+curl -s 'localhost:8080/v1/tap/export?limit=100'        # las 100 más recientes
+curl -s 'localhost:8080/v1/tap/export?format=json'      # array
+```
+
+Sin `--tap`, el endpoint responde `404` diciendo cómo se enciende, en vez de un `[]` que haría
+creer que hay un tap vacío. `limit` devuelve las **más recientes** y no las primeras: el consumidor
+natural es un bucle de entrenamiento que quiere lo que acaba de pasar.
+
+Una línea partida por un corte de corriente se descarta al leer en vez de romper la exportación.
+Está probado escribiendo media línea a mano.
+
+### 10.5 El ciclo que cierra, y el que no
+
+El tap **alimenta** dos cosas hoy:
+
+1. `PeerReliability` mide la calidad media de cada par con una EWMA y el router ordena por ella
+   antes que por latencia. Es decir: lo que se observa al preguntar cambia a quién se pregunta
+   después. `peer_quality` en `/health` lo publica.
+2. Un fichero que un script puede leer para entrenar un adaptador.
+
+El paso que **no** existe es el último: coger ese fichero y producir un adaptador que la telomerasa
+promedie y un nodo aplique. Eso es `W2` de [`targets.md`](../targets.md) §3, y sigue abierto. El tap
+es el material; el entrenamiento es el trabajo.
+
+---
+
+## 11. Qué sigue sin existir
 
 En orden de lo que haría primero:
 
 1. **Difusión epidémica a escala.** El emisor empuja a los pares conocidos; falta reconciliación de
    vistas, detección de particiones y reparación, que es lo que hace falta cuando la flota crece.
-2. **TLS en el ingress.** El token cubre `POST /v1/gossip`; el resto de rutas sigue sin cifrar y sin
+2. **Difusión epidémica a escala.** El emisor empuja a los pares conocidos; falta reconciliación de
+   vistas, detección de particiones y reparación, que es lo que hace falta cuando la flota crece.
+3. **TLS en el ingress.** El token cubre `POST /v1/gossip`; el resto de rutas sigue sin cifrar y sin
    autenticación, y el prompt de un cliente viaja en claro por la LAN.
-3. **Entrenar el transformer.** `FrameProjection` está congelada. Sin un objetivo para el fragmento
+4. **Entrenar el transformer.** `FrameProjection` está congelada. Sin un objetivo para el fragmento
    no se puede aprender la proyección de entrada, y sin ella la cabeza predice sobre una base
    arbitraria.
-4. **Reputación de los pares que contestan.** Desde la `v2.3.0` se descarta al par **caído**
-   (sección 8), pero no al **mentiroso**: un par puede contestar `health` y no servir el modelo que
-   anuncia. Hace falta un `Describe` contra su worker o una puntuación de aciertos por par.
-5. **Cancelación en el perdedor cuando el motor externo ya empezó.** Requiere un `cancel` en el
+5. **Reputación de los pares que contestan — cerrado en parte en la `v3.1.0`.** Se descarta al par
+   **caído** (sección 8) y su calidad **medida** ordena el enrutado (sección 10.5), pero no al
+   **mentiroso**: un par puede contestar `health` y no servir el modelo que anuncia. Para eso hace
+   falta un `Describe` contra su worker, y no existe.
+6. **Cancelación en el perdedor cuando el motor externo ya empezó.** Requiere un `cancel` en el
    protocolo del motor.
-6. **Predicción condicionada entre niveles** y libros con granularidad distinta, que es lo que
+7. **Predicción condicionada entre niveles** y libros con granularidad distinta, que es lo que
    convertiría `generate_coarse_to_fine` en el mecanismo del paper y no en un nombre con una
    mecánica parcial detrás.
-7. **Un agregador con criterio de calidad.** «La más larga» elige, no mejora. Medir si el mejor `k`
-   es mayor que 1 exige una métrica que el repositorio no tiene.
-8. **Anti-entropy con reconciliación** para entrega garantizada.
+8. **Un agregador con criterio de calidad.** «La más larga» elige, no mejora. Desde la `v3.1.0` hay
+   cuatro agregadores (`first`, `longest`, `quality`, `vote`) y un juez con banco de 100 tareas,
+   pero el banco es propio y el juez se da la razón a sí mismo: falta una correlación medida contra
+   una referencia externa.
+9. **Anti-entropy con reconciliación** para entrega garantizada.
 
-Ninguna de estas ocho está medio implementada. Nombrarlas aquí es la diferencia entre un plan y
-una ilusión.
+Del 1 al 9, ninguno está medio implementado salvo donde se dice. Nombrarlos aquí es la diferencia
+entre un plan y una ilusión.
