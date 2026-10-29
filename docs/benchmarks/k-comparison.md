@@ -1,8 +1,9 @@
 # `k = 1` frente a `k = 3`: lo que compra reclutar especialistas, y lo que no
 
-- **Fecha:** 2026-10-29 · **Versión:** 3.2.0
-- **Código:** `crates/core/hecate-node/src/benchmark_quality.rs`, módulo de tests
-  (`k = 1 frente a k > 1`)
+- **Fecha:** 2026-10-29 · **Versión:** 3.2.0 (medición) · 3.3.0 (el crate)
+- **Código:** `crates/core/mesh-quality/src/benchmark_quality.rs`, módulo de tests
+  (`k = 1 frente a k > 1`). En la `v3.2.0` vivía en `hecate-node/src/benchmark_quality.rs`; la
+  sección final cuenta por qué y qué cambió.
 - **Banco:** las 100 tareas de [`quality.md`](quality.md), juez `TaskSetEvaluator`
 
 ## El experimento
@@ -93,28 +94,31 @@ parte.
 3. **No ejercita el ingress.** La regla del voto se reproduce en quince líneas dentro del módulo de
    tests porque `Ingress::agregar_por_voto` es un método privado de una struct que necesita Tokio.
    Lo único que **no** se reproduce es la normalización: se llama a la de verdad,
-   `crate::ingress::normalizar_voto`. Si alguien cambia el desempate en `ingress.rs` sin cambiar
+   `mesh_quality::voto::normalizar`. Si alguien cambia el desempate en `ingress.rs` sin cambiar
    aquí, este documento miente y ningún test lo detecta. Está dicho para que se sepa dónde mirar.
+   (En la `v3.2.0` la función era `crate::ingress::normalizar_voto`; la `v3.3.0` la movió a la
+   biblioteca y el ingress la reexporta con el mismo nombre, así que sigue siendo una sola.)
 
 4. **No dice qué agregación elegir en un despliegue.** Dice que `vote` puede ser peor que no
    agregar cuando los especialistas comparten lagunas, y que `quality` necesita un juez con el que
    se pueda medir algo. `docs/targets.md` §2.3 sigue abierto: el juez de referencia no es una
    medida de calidad, es un instrumento para ordenar candidatas.
 
-## Por qué la medición vive en `src/` y no en `tests/quality_swarm.rs`
+## Por qué la medición vivía en `src/` — y cómo se arregló en la `v3.3.0`
 
-El ticket pedía `crates/core/hecate-node/tests/quality_swarm.rs`. **Ese fichero no puede funcionar
-y no es cuestión de esfuerzo**: `hecate-node` declara `[[bin]] path = "src/main.rs"` y **no**
-declara `[lib]`, así que un fichero de `tests/` es un crate aparte que sólo ve la API pública de una
-biblioteca que no existe. `benchmark_quality` está declarado con `#[cfg(test)] mod benchmark_quality;`
-en `main.rs:16-17`: es alcanzable desde dentro del binario y desde ningún sitio más.
+El ticket pedía `crates/core/hecate-node/tests/quality_swarm.rs`. **Ese fichero no podía funcionar
+en la `v3.2.0`, y no era cuestión de esfuerzo**: `hecate-node` declaraba `[[bin]] path =
+"src/main.rs"` y **no** declaraba `[lib]`, así que un fichero de `tests/` era un crate aparte que
+sólo ve la API pública de una biblioteca que no existía. `benchmark_quality` estaba declarado con
+`#[cfg(test)] mod benchmark_quality;` en `main.rs`: era alcanzable desde dentro del binario y desde
+ningún sitio más.
 
 La alternativa —incluirlo con `#[path]` desde `tests/`— compilaría los veinte tests de ese módulo
 **otra vez** dentro del binario de integración, y `rust_tests` sale de `cargo test --list`, así que
-la cifra del proyecto habría subido con pruebas duplicadas. Se mide donde el banco ya vive.
+la cifra del proyecto habría subido con pruebas duplicadas. Se midió donde el banco ya vivía.
 
-La corrección de fondo, si alguna vez hace falta reutilizar el banco desde fuera, es **sacar
-`quality.rs` y `benchmark_quality.rs` a un crate de biblioteca** y dejar en `src/` un
-`pub use` de tres líneas para que ninguna ruta existente cambie. No se hace en este ticket porque
-no hace falta para medir, y un movimiento de dos ficheros de 60 KB no debe viajar dentro de una
-medición.
+La corrección de fondo, anunciada aquí como «si alguna vez hace falta reutilizar el banco desde
+fuera», es la que hizo el ticket 6 de la `v3.3.0`: **`quality.rs` y `benchmark_quality.rs` son ahora
+el crate `mesh-quality`**, y `hecate-node` declara una `[lib]` de tres `pub use` para que ninguna
+ruta existente cambie. Ya no hay excusa para medir dentro de `src/`, y la fila 25 de
+`docs/audit/divergences.md` está cerrada.

@@ -3,11 +3,14 @@
 > Lo que este documento zanja: si **elegir por puntuación** acierta más que **elegir al azar**.
 > Lo que **no** zanja: si el enjambre es más listo que un nodo único. Está escrito abajo por qué.
 
-Implementación: `crates/core/hecate-node/src/benchmark_quality.rs`, **compilado sólo bajo
-`cfg(test)`**: es un instrumento de medida, no código de producción. Un evaluador que sólo sabe
-puntuar un conjunto fijo de preguntas no puede ser el juez del camino de la petición, y `cfg(test)`
-lo hace imposible de enchufar por error en vez de dejarlo a la disciplina de quien lea el módulo.
-Instrumento: `cargo test -p hecate_node benchmark_quality`.
+Implementación: `crates/core/mesh-quality/src/benchmark_quality.rs`. Hasta la `v3.2.0` vivía en
+`hecate-node/src/` y estaba **compilado sólo bajo `cfg(test)`**: es un instrumento de medida, no
+código de producción. Un evaluador que sólo sabe puntuar un conjunto fijo de preguntas no puede ser
+el juez del camino de la petición. Desde la `v3.3.0` es un crate de biblioteca (`mesh-quality`) para
+poder usarlo desde `tests/` —lo que exige cerrar la fila 25 de `divergences.md`— y la garantía es
+más débil pero explícita: **el binario no importa `benchmark_quality` en ningún sitio salvo en sus
+tests**. Está escrito en el `//!` del crate.
+Instrumento: `cargo test -p mesh_quality benchmark_quality`.
 
 ---
 
@@ -24,8 +27,8 @@ Así que **no se reemplaza, se añade**:
 
 | Evaluador | Dónde | Con qué prompts funciona | Para qué sirve |
 | --- | --- | --- | --- |
-| `MockEvaluator` | `quality.rs`, juez del camino de la petición | **Cualquiera** | Ordenar candidatos en tráfico real |
-| `TaskSetEvaluator` | `benchmark_quality.rs`, instrumento | **Sólo las 100 tareas** | Medir si un juez sirve |
+| `MockEvaluator` | `mesh_quality::quality`, juez del camino de la petición | **Cualquiera** | Ordenar candidatos en tráfico real |
+| `TaskSetEvaluator` | `mesh_quality::benchmark_quality`, instrumento | **Sólo las 100 tareas** | Medir si un juez sirve |
 
 ## 2. El conjunto: cien tareas, veinte por categoría
 

@@ -586,9 +586,10 @@ decisión.
 ### El juez, y por qué no es una métrica de calidad
 
 `--evaluate-quality` anota `quality_score` en el JSON y `--skill-aggregate quality` lo usa para
-elegir. El juez de referencia (`src/quality.rs`) puntúa `0.55 · longitud_saturada + 0.45 ·
-cobertura_de_palabras_del_prompt`, con la longitud saturada a 240 caracteres para que repetir texto
-no suba la nota y con una respuesta vacía valiendo `0` sin más cuentas.
+elegir. El juez de referencia (`mesh_quality::quality`, que en la `v3.2.0` era `src/quality.rs`)
+puntúa `0.55 · longitud_saturada + 0.45 · cobertura_de_palabras_del_prompt`, con la longitud saturada
+a 240 caracteres para que repetir texto no suba la nota y con una respuesta vacía valiendo `0` sin
+más cuentas.
 
 **No es una medida de calidad.** Ordena candidatos mejor que la longitud sola —una respuesta larga
 que ignora la pregunta saca menos que una corta que la contesta, y eso es lo que el test fija— pero
