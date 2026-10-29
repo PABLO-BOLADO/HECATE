@@ -76,6 +76,7 @@ from hecate.telomerase.tap_adapter import (
     extract_training_pairs,
     preferred_pairs,
     read_tap,
+    text_pairs,
     train_from_tap,
 )
 
@@ -119,6 +120,7 @@ __all__ = [
     "preferred_pairs",
     "read_tap",
     "tensor_names",
+    "text_pairs",
     "train_from_tap",
     "validate_payload",
 ]

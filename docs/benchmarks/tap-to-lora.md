@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-10-29 · **Versión:** 3.2.0
 - **Código:** `python/hecate/telomerase/tap_adapter.py`
-- **Tests:** `tests/python/test_tap_adapter.py` (19 casos)
+- **Tests:** `tests/python/test_tap_adapter.py` (22 casos)
 
 ## Qué se ha medido
 

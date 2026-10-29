@@ -720,9 +720,49 @@ El tap **alimenta** dos cosas hoy:
    después. `peer_quality` en `/health` lo publica.
 2. Un fichero que un script puede leer para entrenar un adaptador.
 
-El paso que **no** existe es el último: coger ese fichero y producir un adaptador que la telomerasa
-promedie y un nodo aplique. Eso es `W2` de [`targets.md`](../targets.md) §3, y sigue abierto. El tap
-es el material; el entrenamiento es el trabajo.
+El paso que **no** existía —coger ese fichero y producir un adaptador que la telomerasa promedie y
+un nodo aplique— se cerró en la v3.2.0 y se cuenta en §10.6.
+
+### 10.6 Del tap al adaptador (v3.2.0)
+
+`python/hecate/telomerase/tap_adapter.py`. El ciclo completo queda:
+
+```text
+petición ──► tap.jsonl ──► extract_training_pairs ──► build_samples ──► train_adapter
+                                                                              │
+nodo que aplica ◄── apply_to_swarm ◄── merge_payloads ◄── report.payload ◄────┘
+```
+
+El puente tiene un solo tramo no obvio y conviene tenerlo claro: el tap guarda **texto** y
+`lora_train.py` entrena con **tensores** de anchura `d_model`. Lo que los une es
+`NcmTokenizer.text_to_frames`, que convierte texto en tramas con un byte por componente. Cuando
+`frame_dim == d_model` —que es como se construye el fragmento por omisión— esas tramas son
+activaciones de la anchura correcta y el emparejamiento es el desplazamiento de un elemento:
+`tramas[:-1]` predice `tramas[1:]`. Si los dos anchos no coinciden, el módulo **falla con las dos
+cifras en el mensaje** en vez de proyectar, porque una proyección sería una capa con pesos
+inventados.
+
+`train_from_tap` devuelve `TapTrainReport`, que lleva el adaptador entrenado y su carga ya
+serializada: `report.payload` entra en `merge_payloads` sin ninguna conversión intermedia, y
+`merge_payloads` es la firma que usa el servicio gRPC. Un test lo comprueba fusionando dos
+adaptadores entrenados desde dos taps distintos.
+
+Lo que el módulo **se niega** a hacer, y es la mitad del diseño:
+
+- Un `quality_score` ausente no aprueba. El tap escribe `null` cuando la puntuación está apagada;
+  un `null` no es una nota buena, así que con la puntuación apagada el filtro devuelve vacío y
+  `train_from_tap` se niega a entrenar en vez de devolver un adaptador intacto con aspecto de
+  entrenado.
+- El umbral absoluto es un cedazo **declaradamente grueso**, porque `quality.rs` dice en su propio
+  contrato que las notas sólo se comparan dentro del mismo prompt. `preferred_pairs` es el filtro
+  que respeta el contrato: agrupa por prompt y conserva la mejor de cada grupo.
+- Una sola muestra se rechaza: se podría entrenar y no se podría validar.
+
+Medición en [`benchmarks/tap-to-lora.md`](../benchmarks/tap-to-lora.md): 24 pares, 264 tramas, 22
+épocas, validación 0,280508 → 0,025674. **Y el límite, dicho allí y aquí**: las tramas son un
+frontend de bytes, no una representación semántica; lo que se aprende es a predecir la trama
+siguiente, no lo que al usuario le gustó. El sustrato es `NcmLayerFragment`, sintético, así que los
+deltas valen para ese fragmento y para ningún otro.
 
 ---
 

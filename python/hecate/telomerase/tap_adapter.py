@@ -90,6 +90,15 @@ saca como mucho 0,55, así que 0,6 la deja fuera.
 MIN_FRAMES: Final[int] = 2
 """Tramas mínimas para que haya un par: con menos no hay ``entradas`` que predecir."""
 
+MIN_SAMPLES: Final[int] = 2
+"""Muestras mínimas para entrenar. Una sola se puede entrenar y no se puede validar.
+
+`split_samples` reserva una fracción para medir, y con una muestra no hay nada que reservar: la
+parada temprana se quedaría sin señal y el adaptador se cedería sin ninguna cifra que lo
+respalde. Se corta antes, con un mensaje que lo dice, en vez de dejar que reviente dentro del
+bucle de entrenamiento.
+"""
+
 SEPARADOR: Final[str] = "\n"
 """Lo que se intercala entre prompt y respuesta antes de codificar.
 
@@ -160,6 +169,10 @@ class TapTrainReport:
         discarded: Pares descartados por no llegar a dos tramas.
         frames: Tramas totales usadas.
         training: Informe del entrenamiento con parada temprana.
+        adapter: El adaptador ya entrenado. Se devuelve porque, si no, se perdería: el informe
+            describe el entrenamiento y sin él no hay a qué aplicarlo.
+        payload: El adaptador serializado, en la forma que consume ``merge_payloads`` y el
+            servicio gRPC. ``bytes_to_payload(report.payload)`` da el mensaje Protobuf.
     """
 
     base_model: str
@@ -167,6 +180,8 @@ class TapTrainReport:
     discarded: int
     frames: int
     training: TrainReport
+    adapter: TelomeraseAdapter
+    payload: bytes
 
     @property
     def improvement(self) -> float:
@@ -246,6 +261,23 @@ def extract_training_pairs(
         for pair in leido.entries
         if pair.quality is not None and pair.quality >= threshold and pair.response.strip()
     ]
+
+
+def text_pairs(pairs: Sequence[TapPair]) -> list[tuple[str, str]]:
+    """Reduce los pares a ``(prompt, response)``, que es la forma que pide el ticket.
+
+    La forma rica (:class:`TapPair`) es la que devuelve :func:`extract_training_pairs`, porque
+    sin la nota no se puede aplicar :func:`preferred_pairs` ni decir en un informe qué se
+    descartó por qué. Esta función existe para quien sólo quiere el texto —para pasarlo a un
+    cargador de corpus, por ejemplo— y no para reemplazar a la otra.
+
+    Args:
+        pairs: Pares ya filtrados.
+
+    Returns:
+        Una lista de ``(prompt, response)`` en el mismo orden.
+    """
+    return [(pair.prompt, pair.response) for pair in pairs]
 
 
 def preferred_pairs(pairs: Sequence[TapPair], margin: float = 0.0) -> list[TapPair]:
@@ -373,7 +405,8 @@ def train_from_tap(
     - pares sin nota o por debajo del umbral (:func:`extract_training_pairs`);
     - textos que no llegan a dos tramas (:func:`encode_pair`);
     - un conjunto vacío, que aborta en vez de devolver un adaptador intacto disfrazado de
-      entrenado.
+      entrenado;
+    - un conjunto de una sola muestra, que se podría entrenar y no se podría validar.
 
     Args:
         tap_log_path: Ruta al ``tap.jsonl``.
@@ -389,11 +422,12 @@ def train_from_tap(
         patience: Épocas sin mejora antes de parar.
 
     Returns:
-        El informe del entrenamiento junto con lo que se usó y lo que se descartó.
+        El informe del entrenamiento, el adaptador ya entrenado y su carga serializada lista
+        para ``merge_payloads``.
 
     Raises:
-        TelomeraseError: Si no queda ninguna muestra, si los anchos no cuadran o si los
-            hiperparámetros son inválidos.
+        TelomeraseError: Si no queda ninguna muestra entrenable, si queda una sola, si los
+            anchos no cuadran o si los hiperparámetros son inválidos.
     """
     sustrato = fragment if fragment is not None else default_fragment(tokenizer)
     codificador = (
@@ -410,6 +444,12 @@ def train_from_tap(
             f"{len(filtrados)} pares pasaron el umbral {threshold} y ninguno llegó a "
             f"{MIN_FRAMES} tramas de {codificador.config.frame_dim} bytes"
         )
+    if len(conjunto.samples) < MIN_SAMPLES:
+        raise TelomeraseError(
+            f"el tap {Path(tap_log_path)} aporta {len(conjunto.samples)} muestra entrenable y "
+            f"la validación necesita al menos {MIN_SAMPLES}: con una no hay nada que reservar "
+            "para medir"
+        )
 
     adaptador = TelomeraseAdapter(sustrato, lora, base_model=base_model_id)
     informe = train_adapter(
@@ -425,6 +465,13 @@ def train_from_tap(
         discarded=conjunto.discarded,
         frames=conjunto.frames,
         training=informe,
+        adapter=adaptador,
+        payload=adaptador.extract_local_payload(
+            adapter_id="tap",
+            node_id="local",
+            samples=len(conjunto.samples),
+            loss=informe.best_validation,
+        ),
     )
 
 

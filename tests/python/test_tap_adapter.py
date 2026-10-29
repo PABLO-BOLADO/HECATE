@@ -15,7 +15,8 @@ import pytest
 import torch
 
 from hecate.ncm_tokenizer.tokenizer_wrapper import NcmTokenizer, TokenizerConfig
-from hecate.telomerase.codec import TelomeraseError
+from hecate.telomerase.codec import TelomeraseError, bytes_to_payload
+from hecate.telomerase.federated import MERGED_ADAPTER_ID, merge_payloads
 from hecate.telomerase.tap_adapter import (
     MIN_FRAMES,
     TAP_DEFAULT_THRESHOLD,
@@ -26,6 +27,7 @@ from hecate.telomerase.tap_adapter import (
     extract_training_pairs,
     preferred_pairs,
     read_tap,
+    text_pairs,
     train_from_tap,
 )
 
@@ -302,3 +304,63 @@ def test_the_default_fragment_builds_for_widths_that_four_heads_would_not_divide
     fragment = default_fragment(tokenizer(frame_dim=18))
 
     assert fragment.d_model == 18
+
+
+# ------------------------------------------------ el caso del ticket, veinte entradas
+
+
+def test_twenty_entries_are_counted_and_the_adapter_has_the_size_of_its_rank(
+    tmp_path: Path,
+) -> None:
+    path = write_tap(
+        tmp_path / "tap.jsonl",
+        [
+            entry(f"{PROMPT} ({indice})", RESPUESTA, 0.8 + 0.01 * (indice % 15))
+            for indice in range(20)
+        ],
+    )
+
+    pares = extract_training_pairs(path, threshold=0.5)
+    assert len(pares) == 20
+    assert len(text_pairs(pares)) == 20
+    assert all(isinstance(prompt, str) for prompt, _ in text_pairs(pares))
+
+    informe = train_from_tap(path, "ncm-base", threshold=0.5, epochs=1, patience=0)
+
+    esperado = sum(int(tensor.numel()) for tensor in informe.adapter.parameters())
+    assert informe.adapter.parameter_count == esperado
+    assert informe.adapter.parameter_count > 0
+    assert informe.adapter.base_model == "ncm-base"
+    assert informe.training.epochs_run == 1, "una época pedida es una época ejecutada"
+
+
+def test_a_single_usable_pair_is_refused_because_validation_needs_a_holdout(
+    tmp_path: Path,
+) -> None:
+    path = write_tap(tmp_path / "tap.jsonl", [entry(PROMPT, RESPUESTA, 0.95)])
+
+    with pytest.raises(TelomeraseError) as excinfo:
+        train_from_tap(path, "ncm-base", threshold=0.5, epochs=1)
+
+    assert "muestra entrenable" in str(excinfo.value), (
+        "el mensaje dice que falta muestra, no umbral"
+    )
+
+
+def test_the_payload_feeds_the_federated_merge_without_a_conversion_step(tmp_path: Path) -> None:
+    path = write_tap(
+        tmp_path / "tap.jsonl",
+        [entry(PROMPT, RESPUESTA, 0.95), entry(PROMPT, f"{RESPUESTA} Segundo.", 0.9)],
+    )
+    primero = train_from_tap(path, "ncm-base", threshold=0.5, epochs=3, patience=0)
+
+    otro = write_tap(
+        tmp_path / "otro.jsonl",
+        [entry(PROMPT, RESPUESTA, 0.95, source="nodo-c"), entry(PROMPT, RESPUESTA, 0.9)],
+    )
+    segundo = train_from_tap(otro, "ncm-base", threshold=0.5, epochs=3, patience=0)
+
+    fusionado = merge_payloads([primero.payload, segundo.payload])
+
+    assert bytes_to_payload(fusionado).adapter_id == MERGED_ADAPTER_ID
+    assert bytes_to_payload(primero.payload).samples == primero.pairs - primero.discarded
