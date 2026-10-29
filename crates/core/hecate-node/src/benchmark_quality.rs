@@ -834,15 +834,27 @@ pub fn jaccard_keywords(keywords: &[&str], candidata: &str) -> f32 {
     comunes as f32 / union as f32
 }
 
-/// Puntuación de una tarea creativa: longitud hasta el mínimo, sin comparar con la referencia.
+/// Puntuación de una tarea creativa: longitud hasta el mínimo, **condicionada a que aparezca
+/// algún contenido de la referencia**.
 ///
-/// Mide **productividad, no calidad**: una respuesta de diez palabras sin relación con el enunciado
-/// saca 1,0. Se acepta porque en creatividad no hay verdad única, y se dice aquí para que nadie
-/// cite el número como si midiera lo que no mide.
+/// # Por qué hay una condición y no solo longitud
+///
+/// Puntuar por longitud a secas hace que cualquier frase de diez palabras valga 1,0 aunque no
+/// tenga nada que ver con lo que se preguntó, y —peor— que una respuesta corta y buena (`noche`
+/// para «inventa un nombre para un gato negro») puntúe **por debajo** de una frase larga y ajena.
+/// Ese fallo se vio al construir el desglose por categoría: la creatividad daba 0/20 porque el
+/// juez prefería el relleno.
+///
+/// Con la condición, la nota sigue midiendo **productividad y no calidad** —diez palabras con una
+/// sola palabra en común sacan 1,0— pero deja de premiar al que ignora la pregunta.
 #[must_use]
-pub fn puntuacion_creativa(candidata: &str) -> f32 {
+pub fn puntuacion_creativa(keywords: &[&str], candidata: &str) -> f32 {
     let palabras = candidata.split_whitespace().count();
     if palabras == 0 {
+        return 0.0;
+    }
+    if jaccard_keywords(keywords, candidata) == 0.0 {
+        // Sin una sola palabra de la referencia no hay respuesta creativa, hay relleno.
         return 0.0;
     }
     (palabras as f32 / MIN_PALABRAS_CREATIVAS as f32).min(1.0)
@@ -872,11 +884,12 @@ impl TaskSetEvaluator {
 
     /// Puntúa `respuesta` según la categoría de `tarea`.
     ///
-    /// Creatividad va por longitud; el resto, por Jaccard sobre palabras clave.
+    /// Creatividad va por longitud con condición de contenido; el resto, por Jaccard sobre palabras
+    /// clave.
     #[must_use]
     pub fn puntuar(tarea: &Tarea, respuesta: &str) -> f32 {
         if tarea.categoria == Categoria::Creatividad {
-            return puntuacion_creativa(respuesta);
+            return puntuacion_creativa(tarea.keywords, respuesta);
         }
         jaccard_keywords(tarea.keywords, respuesta)
     }
@@ -889,6 +902,112 @@ impl QualityEvaluator for TaskSetEvaluator {
             None => 0.0,
         }
     }
+}
+
+/// Aciertos del juez y del azar en una categoría.
+///
+/// El desglose existe porque un promedio esconde sesgos: un juez que acierta en matemáticas y
+/// falla en razonamiento da el mismo total que uno uniforme, y son dos instrumentos distintos.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DesgloseCategoria {
+    /// Categoría medida.
+    pub categoria: Categoria,
+    /// Tareas evaluadas.
+    pub tareas: usize,
+    /// Aciertos del juez.
+    pub aciertos_juez: usize,
+    /// Aciertos esperados al azar.
+    pub aciertos_azar: f64,
+}
+
+/// Desglosa [`comparar_seleccion`] por categoría.
+///
+/// Devuelve una entrada por categoría **presente en el conjunto**, en el orden de
+/// [`Categoria::todas`], para que el informe se lea igual siempre.
+#[must_use]
+pub fn desglose_por_categoria(candidatas: &[Vec<&str>]) -> Vec<DesgloseCategoria> {
+    let mut salida = Vec::with_capacity(Categoria::todas().len());
+    for categoria in Categoria::todas() {
+        let indices: Vec<usize> = TAREAS
+            .iter()
+            .enumerate()
+            .filter(|(_, tarea)| tarea.categoria == categoria)
+            .map(|(indice, _)| indice)
+            .collect();
+        if indices.is_empty() {
+            continue;
+        }
+        let mut tareas = 0_usize;
+        let mut aciertos_juez = 0_usize;
+        let mut aciertos_azar = 0.0_f64;
+        for indice in indices {
+            let Some(opciones) = candidatas.get(indice) else {
+                continue;
+            };
+            if opciones.is_empty() {
+                continue;
+            }
+            let tarea = &TAREAS[indice];
+            let puntuaciones: Vec<f32> = opciones
+                .iter()
+                .map(|respuesta| TaskSetEvaluator::puntuar(tarea, respuesta))
+                .collect();
+            let (acierto, esperado_azar) = acierto_y_azar(tarea, &puntuaciones);
+            tareas += 1;
+            aciertos_juez += usize::from(acierto);
+            aciertos_azar += esperado_azar;
+        }
+        salida.push(DesgloseCategoria {
+            categoria,
+            tareas,
+            aciertos_juez,
+            aciertos_azar,
+        });
+    }
+    salida
+}
+
+/// Determina si el juez acertó y qué probabilidad tenía el azar de acertar.
+///
+/// # Qué cuenta como acierto, y por qué esto cambió
+///
+/// La primera versión contaba como acierto «el juez eligió una candidata con la puntuación
+/// máxima». Eso es **siempre cierto** —el máximo se define como el mayor valor alcanzado—, así que
+/// el contador daba `tareas/tareas` pasara lo que pasara. El desglose por categoría lo destapó: la
+/// creatividad daba 20/20 mientras el juez prefería relleno de diez palabras a la respuesta buena.
+///
+/// El acierto pasa a medirse contra la **referencia**: se acierta si la elegida puntúa lo mismo que
+/// la referencia de la tarea. La línea base del azar es la probabilidad de sacar una candidata que
+/// empate con la referencia, `|empatadas| / n`, que resuelve bien los dos casos extremos: con una
+/// sola buena entre tres distrae, 1/3; con tres copias de la referencia, 3/3 = siempre.
+fn acierto_y_azar(tarea: &Tarea, puntuaciones: &[f32]) -> (bool, f64) {
+    if puntuaciones.is_empty() {
+        return (false, 0.0);
+    }
+    let de_la_referencia = TaskSetEvaluator::puntuar(tarea, tarea.referencia);
+    let correctas = puntuaciones
+        .iter()
+        .filter(|valor| (**valor - de_la_referencia).abs() < f32::EPSILON)
+        .count();
+    if correctas == 0 {
+        // Ninguna candidata alcanza a la referencia: el juez no puede acertar y el azar tampoco.
+        return (false, 0.0);
+    }
+    let (elegida, _) = puntuaciones.iter().copied().enumerate().fold(
+        (0_usize, f32::MIN),
+        |(indice_mejor, valor), (i, actual)| {
+            if actual > valor {
+                (i, actual)
+            } else {
+                (indice_mejor, valor)
+            }
+        },
+    );
+    let elegida_es_correcta = (puntuaciones[elegida] - de_la_referencia).abs() < f32::EPSILON;
+    (
+        elegida_es_correcta,
+        correctas as f64 / puntuaciones.len() as f64,
+    )
 }
 
 /// Resultado de una comparación entre elegir por puntuación y elegir al azar.
@@ -943,34 +1062,26 @@ pub fn comparar_seleccion(candidatas: &[Vec<&str>]) -> InformeSeleccion {
             .iter()
             .map(|respuesta| TaskSetEvaluator::puntuar(tarea, respuesta))
             .collect();
-        let (mejor_indice, mejor) = puntuaciones.iter().copied().enumerate().fold(
-            (0_usize, f32::MIN),
-            |(indice_mejor, valor), (i, actual)| {
+        let (elegida, esperado_azar) = acierto_y_azar(tarea, &puntuaciones);
+        aciertos_juez += usize::from(elegida);
+        aciertos_azar += esperado_azar;
+        let mejor_indice = puntuaciones
+            .iter()
+            .copied()
+            .enumerate()
+            .fold((0_usize, f32::MIN), |(indice_mejor, valor), (i, actual)| {
                 if actual > valor {
                     (i, actual)
                 } else {
                     (indice_mejor, valor)
                 }
-            },
-        );
-        let maxima = puntuaciones.iter().copied().fold(f32::MIN, f32::max);
-        if (mejor - maxima).abs() < f32::EPSILON {
-            aciertos_juez += 1;
-        }
+            })
+            .0;
         suma_juez += puntuaciones[mejor_indice];
         // El azar no elige «una cualquiera» con mala fe: se le da el **valor esperado** de elegir
         // uniformemente, que es la media de las puntuaciones disponibles. Comparar contra el peor
         // candidato sería regalar la victoria.
         suma_azar += puntuaciones.iter().sum::<f32>() / puntuaciones.len() as f32;
-        // Un empate cambia la probabilidad de acertar al azar, y pasarlo por alto fue un fallo
-        // real: con tres candidatas idénticas, elegir al azar acierta **siempre** (cualquiera es
-        // la mejor), no una de cada tres. Contar `1/n` a secas regalaba al juez una victoria que
-        // no existe justo en el caso que interesa medir.
-        let empatadas = puntuaciones
-            .iter()
-            .filter(|valor| (*valor - maxima).abs() < f32::EPSILON)
-            .count();
-        aciertos_azar += empatadas as f64 / puntuaciones.len() as f64;
     }
 
     let divisor = elegidas.max(1) as f32;
@@ -1108,15 +1219,23 @@ mod tests {
         let creativa = TaskSetEvaluator::tarea_por_id("x02").unwrap();
         assert_eq!(
             TaskSetEvaluator::puntuar(creativa, "noche"),
-            puntuacion_creativa("noche")
+            puntuacion_creativa(creativa.keywords, "noche")
         );
         assert_eq!(
             TaskSetEvaluator::puntuar(
                 creativa,
                 "esto no tiene nada que ver con la pregunta pero son diez palabras"
             ),
+            0.0,
+            "diez palabras sin una sola palabra de la referencia son relleno"
+        );
+        assert_eq!(
+            TaskSetEvaluator::puntuar(
+                creativa,
+                "noche cerrada sin luna y sin una sola estrella que la ilumine"
+            ),
             1.0,
-            "en creatividad diez palabras bastan: no hay verdad unica"
+            "diez palabras con contenido de la referencia si valen"
         );
 
         // Razonamiento: exige el término de la conclusión.
@@ -1130,16 +1249,33 @@ mod tests {
 
     #[test]
     fn la_creatividad_puntua_por_longitud_con_un_minimo_de_diez_palabras() {
-        assert_eq!(puntuacion_creativa(""), 0.0);
-        assert!((puntuacion_creativa("una dos tres cuatro cinco") - 0.5).abs() < 1e-6);
+        let claves: &[&str] = &["noche"];
+        assert_eq!(puntuacion_creativa(claves, ""), 0.0);
+        // Longitud proporcional, pero solo si hay contenido de la referencia.
+        assert!((puntuacion_creativa(claves, "noche") - 0.1).abs() < 1e-6);
+        assert!((puntuacion_creativa(claves, "noche dos tres cuatro cinco") - 0.5).abs() < 1e-6);
         assert_eq!(
-            puntuacion_creativa("una dos tres cuatro cinco seis siete ocho nueve diez"),
+            puntuacion_creativa(
+                claves,
+                "noche dos tres cuatro cinco seis siete ocho nueve diez"
+            ),
             1.0
         );
         assert_eq!(
-            puntuacion_creativa("una dos tres cuatro cinco seis siete ocho nueve diez once doce"),
+            puntuacion_creativa(
+                claves,
+                "noche dos tres cuatro cinco seis siete ocho nueve diez once doce"
+            ),
             1.0,
             "pasar del minimo no puede dar mas de 1.0"
+        );
+        // Sin una sola palabra de la referencia, cero por larga que sea.
+        assert_eq!(
+            puntuacion_creativa(
+                claves,
+                "uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece"
+            ),
+            0.0
         );
     }
 
@@ -1239,5 +1375,66 @@ mod tests {
         assert_eq!(informe.aciertos_juez, 1);
         assert!((informe.aciertos_azar - 1.0 / 3.0).abs() < 1e-9);
         assert!((informe.puntuacion_azar - 1.0 / 3.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn desglose_por_categoria_sobre_las_cien_tareas() {
+        // Las cifras que publica `docs/benchmarks/swarm-quality.md`. Dos candidatas por tarea, la
+        // referencia y una ajena: el juez acierta las cien y el azar la mitad en cada categoría.
+        //
+        // La ajena es `zzz qqq` y no una frase en español **a propósito**: la primera versión
+        // usaba «respuesta ajena sin relacion», que comparte la palabra «sin» con tres tareas
+        // creativas (`x06`, `x11`, `x18`), y ahí el distractor empataba con la referencia. El
+        // desglose lo delató (10,5 en vez de 10) y es el tipo de colisión que un distractor
+        // escrito a mano provoca sin querer.
+        let candidatas: Vec<Vec<&str>> = TAREAS
+            .iter()
+            .map(|tarea| vec![tarea.referencia, "zzz qqq"])
+            .collect();
+        let desglose = desglose_por_categoria(&candidatas);
+
+        assert_eq!(desglose.len(), 5, "deberia haber cinco categorias");
+        for entrada in &desglose {
+            assert_eq!(entrada.tareas, 20, "{}", entrada.categoria.as_str());
+            assert_eq!(entrada.aciertos_juez, 20, "{}", entrada.categoria.as_str());
+            assert!(
+                (entrada.aciertos_azar - 10.0).abs() < 1e-9,
+                "{}: {}",
+                entrada.categoria.as_str(),
+                entrada.aciertos_azar
+            );
+        }
+        let total_tareas: usize = desglose.iter().map(|entrada| entrada.tareas).sum();
+        let total_juez: usize = desglose.iter().map(|entrada| entrada.aciertos_juez).sum();
+        let total_azar: f64 = desglose.iter().map(|entrada| entrada.aciertos_azar).sum();
+        assert_eq!(total_tareas, 100);
+        assert_eq!(total_juez, 100);
+        assert!((total_azar - 50.0).abs() < 1e-9);
+
+        // Y el total del desglose tiene que cuadrar con la comparacion completa.
+        let informe = comparar_seleccion(&candidatas);
+        assert_eq!(informe.aciertos_juez, total_juez);
+        assert!((informe.aciertos_azar - total_azar).abs() < 1e-9);
+    }
+
+    #[test]
+    fn el_desglose_no_inventa_puntuaciones_para_candidatas_que_faltan() {
+        // Un conjunto parcial no deberia romper el desglose ni contar tareas de mas.
+        let tarea = TaskSetEvaluator::tarea_por_id("m01").unwrap();
+        let desglose = desglose_por_categoria(&[vec![tarea.referencia, ""]]);
+        assert_eq!(desglose.len(), 5, "las cinco categorias siguen apareciendo");
+        let matematicas = desglose
+            .iter()
+            .find(|entrada| entrada.categoria == Categoria::Matematicas)
+            .unwrap();
+        assert_eq!(matematicas.tareas, 1, "solo se evaluo una tarea");
+        let creatividad = desglose
+            .iter()
+            .find(|entrada| entrada.categoria == Categoria::Creatividad)
+            .unwrap();
+        assert_eq!(
+            creatividad.tareas, 0,
+            "sin candidatas no hay tareas medidas"
+        );
     }
 }

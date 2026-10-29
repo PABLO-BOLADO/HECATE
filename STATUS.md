@@ -11,7 +11,7 @@
 
 | Métrica | Valor | Cómo se obtuvo |
 | --- | --- | --- |
-| Tests de Rust **definidos** | **845** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Tests de Rust **definidos** | **847** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
 | Tests de Rust **ejecutados por defecto** | **804**, 0 fallos | `cargo test --workspace` |
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
@@ -23,7 +23,7 @@
 | Umbral de cobertura del repo | **70 %** | `scripts/verify.sh:47` |
 | Cobertura de Rust | **no medible en este entorno** | ver §4.2 |
 | Pasos de verificación | **22**, todos en verde | `scripts/verify.sh` |
-| Documentos | **105** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documentos | **106** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
 | Versión publicada | **3.0.0** | `[workspace.package] version` de `Cargo.toml` |

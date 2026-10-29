@@ -66,9 +66,12 @@ una comparación todas sufren el mismo castigo. Para dar una nota absoluta no se
 por sorpresa.
 
 Las tareas de **creatividad** no usan Jaccard: no tienen una respuesta única. Puntúan por longitud
-con un mínimo de **diez palabras** (`MIN_PALABRAS_CREATIVAS`). Eso mide **productividad, no
-calidad**: una respuesta de diez palabras sin relación con el enunciado saca 1,0. Se dice aquí para
-que nadie cite el número como si midiera lo que no mide.
+con un mínimo de **diez palabras** (`MIN_PALABRAS_CREATIVAS`), **condicionado a que aparezca
+alguna palabra de la referencia**. Sin la condición, cualquier frase de diez palabras valía 1,0 y una
+respuesta corta y buena (`noche`) puntuaba por debajo de un relleno largo; el desglose por categoría
+lo destapó con la creatividad a 0/20. Con la condición la nota sigue midiendo **productividad y no
+calidad** —diez palabras con una sola en común sacan 1,0— pero deja de premiar al que ignora la
+pregunta.
 
 ## 4. El resultado medido
 
@@ -85,12 +88,18 @@ comprueba es una tabla que caduca en silencio.
 
 La segunda fila es el hallazgo, no un caso de borde.
 
-### Por qué el azar de la primera versión estaba mal
+### Qué cuenta como acierto, y por qué esto se corrigió
 
-El instrumento contaba `1/n` como probabilidad de acertar al azar. Con candidatas idénticas eso da
-una fracción de los aciertos y el juez «gana» — una victoria inventada justo en el caso que interesa
-medir. Elegir al azar entre tres copias de la misma respuesta acierta **siempre**: la probabilidad
-es `empates / n`. Corregido, con un test que lo fija.
+La `v3.0.0` contaba como acierto «el juez eligió una candidata con la puntuación máxima». Eso es
+**siempre cierto** —el máximo se define como el mayor valor alcanzado—, así que el contador daba
+`tareas/tareas` pasara lo que pasara: no podía fallar, y una prueba que no puede fallar no mide
+nada.
+
+El desglose por categoría lo destapó: la creatividad daba 20/20 mientras el juez prefería relleno de
+diez palabras a la respuesta buena. Ahora el acierto se mide **contra la referencia**: se acierta si
+la elegida puntúa lo mismo que la referencia de la tarea, y la línea base del azar es la probabilidad
+de sacar una candidata que empate con ella (`empatadas / n`), que resuelve bien los dos casos
+extremos —una buena entre tres distractores da 1/3; tres copias de la referencia da 3/3 = siempre—.
 
 ## 5. Lo que esto dice del enjambre, y lo que no
 
