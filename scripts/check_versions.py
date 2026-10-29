@@ -15,11 +15,6 @@ o se comprueba:
   exacta de cada aparición la vigila `scripts/check_metrics.py`, que comparte sus reglas con
   el sincronizador. Duplicar las reglas en dos scripts sería crear la segunda fuente de
   verdad que este proyecto evita.
-*
-* El resto de documentos que muestran la versión —`llms.txt`, `.well-known/ai.txt` y
-  `site/index.html`— se fueron con el sitio a PABLO-BOLADO/HECATE_FORGE_WEB en la iteración 15.
-  Allí los vigila el `check_metrics.py` de ese repositorio contra el snapshot de cifras de
-  este, que es lo que declara la cabecera `_about` de `examples/metrics.json`.
 
 Uso:
     python scripts/check_versions.py
@@ -52,10 +47,7 @@ CFF_VERSION = "1.2.0"
 
 #: Ficheros que muestran la versión y no tienen otro comprobador que los cubra.
 #:
-#: `llms.txt`, `.well-known/ai.txt` y `site/index.html` estuvieron aquí hasta la
-#: iteración 15. Se fueron con el sitio a PABLO-BOLADO/HECATE_FORGE_WEB, donde
-#: `scripts/check_metrics.py` los vigila contra el snapshot de cifras. Enumerar un
-#: fichero que no existe no refuerza la puerta: la rompe en cada ejecución.
+#: Enumerar un fichero que no existe no refuerza la puerta: la rompe en cada ejecución.
 VERSION_HOLDERS = ("README.md",)
 
 

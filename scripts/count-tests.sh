@@ -7,13 +7,13 @@
 #
 # El audit de la fase anterior encontró deriva: el `README` decía `0.6.0` mientras el
 # workspace iba por `0.8.0`, `.well-known/ai.txt` declaraba `404 rust, 128 python` cuando ya
-# eran otros, y el sitio mostraba `v0.7.0`. Ninguna de esas cifras estaba mal por descuido:
-# estaban mal porque **se escribían a mano** en seis sitios distintos.
+# eran otros, y la documentación mostraba `v0.7.0`. Ninguna de esas cifras estaba mal por
+# descuido: estaban mal porque **se escribían a mano** en seis lugares distintos.
 #
 # Este script no decide nada: cuenta. Los números salen de las herramientas que los producen
 # (`cargo test --list`, `pytest --collect-only`, el propio `verify.sh`), y se escriben en un
-# JSON que después consume el repositorio del sitio, que lo propaga y lo verifica con
-# sus propios `sync-metrics-from-core.mjs` y `check_metrics.py`.
+# JSON que después consume la puerta de métricas, que comprueba que la documentación del
+# repositorio diga lo mismo.
 #
 # # Qué cuenta y qué no
 #
@@ -165,7 +165,7 @@ CRATES="$(
 mkdir -p "$(dirname "$OUT")"
 cat >"$OUT" <<JSON
 {
-  "_about": "Fuente unica de los numeros del proyecto. Generado por scripts/count-tests.sh; no editar a mano. Lo consume el sitio (PABLO-BOLADO/HECATE_FORGE_WEB), que lo refresca con su scripts/sync-metrics-from-core.mjs y lo verifica con su scripts/check_metrics.py.",
+  "_about": "Fuente unica de los numeros del proyecto. Generado por scripts/count-tests.sh; no editar a mano. Lo consume la puerta de metricas, que comprueba que la documentacion del repositorio diga lo mismo.",
   "_generated_by": "scripts/count-tests.sh",
   "version": "${VERSION}",
   "next_version": "${NEXT_VERSION}",

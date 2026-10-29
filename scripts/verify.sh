@@ -27,9 +27,6 @@
 #    16. laboratorio Docker      (coherencia estática: no levanta contenedores)
 #    17. README.md y docs/*.md existen y no están vacíos
 #
-# El sitio web, sus puertas y sus documentos viven desde la iteración 15 en
-# PABLO-BOLADO/HECATE_FORGE_WEB; aquí ya no hay nada que verificar de ellos.
-#
 # Uso:
 #   ./scripts/verify.sh                 # verificación completa (ambos planos)
 #   COVERAGE_MIN=80 ./scripts/verify.sh # umbral de cobertura del plano de datos

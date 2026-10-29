@@ -5,14 +5,14 @@
 # # El fallo que este script existe para impedir
 #
 # En la `v2.0.0` la etiqueta acabó apuntando a un commit que **no** era el de release: tres
-# commits del sitio web, hechos por otro proceso sobre el mismo árbol de trabajo, se colaron
+# commits ajenos, hechos por otro proceso sobre el mismo árbol de trabajo, se colaron
 # encima entre el momento de escribir el commit de release y el de crear la etiqueta. El árbol
 # estaba limpio y las 22 puertas en verde, así que nada avisó; se descubrió al comprobar
 # `origin/main` y hubo que borrar la etiqueta y volver a crearla.
 #
 # La causa no era el diseño de ramas: era que la etiqueta se puso sobre `HEAD` sin comprobar que
-# `HEAD` fuera el commit publicado. Mover `site/` a otra rama no habría cambiado nada, porque el
-# error era no mirar. Este script mira.
+# `HEAD` fuera el commit publicado. Mover esos ficheros a otra rama no habría cambiado nada,
+# porque el error era no mirar. Este script mira.
 #
 # # Las cuatro condiciones
 #

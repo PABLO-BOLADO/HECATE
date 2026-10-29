@@ -41,7 +41,7 @@ pendiente es que un desconocido pueda verlo.
 
 Una revisión anterior de este documento proponía Codeberg como fuente canónica. **No se usó
 nunca**: no existe cuenta ni remoto allí, y el titular solo tiene cuenta de GitHub. La
-propuesta se retiró de todos los metadatos (`CITATION.cff` y los del sitio)
+propuesta se retiró de todos los metadatos (`CITATION.cff` y los del paquete)
 para no publicar enlaces que no resuelven. Si algún día se añade un espejo, se decidirá con
 una cuenta real y se documentará aquí antes de tocar los enlaces.
 
@@ -54,7 +54,7 @@ una cuenta real y se documentará aquí antes de tocar los enlaces.
 | 3. Alternativa ejecutada: repositorio vacío creado en la organización | **hecho** (`PABLO-BOLADO/HECATE`, público) |
 | 4. Historial y etiquetas empujados a la organización | **hecho**: `24` commits y `v0.3.0`–`v0.6.0` verificados con `git ls-remote` |
 | 5. Remoto `origin` apuntando a la organización | **hecho** (`git@github.com:PABLO-BOLADO/HECATE.git`) |
-| 6. Enlaces públicos a `github.com/PABLO-BOLADO/HECATE` | **hecho** en el sitio, `pyproject.toml`, `Cargo.toml`, `CITATION.cff`, `.well-known/ai.txt` y `llms.txt` |
+| 6. Enlaces públicos a `github.com/PABLO-BOLADO/HECATE` | **hecho** en `pyproject.toml`, `Cargo.toml` y `CITATION.cff` |
 | 7. Comprobación **sin credenciales** de que la URL nueva resuelve | **devuelve `404`**, que es el comportamiento esperado mientras la cuenta esté marcada |
 | 8. Apelación del flag en GitHub Support | **pendiente, lo abre el titular de la cuenta** |
 
@@ -133,17 +133,8 @@ opciones, en orden de coste:
 2. **Espejo en otra forja** con una cuenta distinta de la marcada. Requiere crear esa cuenta;
    hasta entonces no se anunciará ningún enlace, porque un espejo que no existe es peor que
    ninguno.
-3. **Publicación de artefactos por otra vía**: el sitio en `hecateforge.com` (Cloudflare, no
-   depende de GitHub) y los binarios como artefactos de *release* alojados fuera del
-   repositorio.
-
-### La tercera vía ya está en marcha
-
-El sitio se publica en Cloudflare Pages y ya sirve `https://hecateforge.com` sin pasar por
-GitHub: es la única pieza del proyecto que hoy es visible sin sesión y sin depender del flag.
-El manual de operación —despliegue, dominio, cabeceras y lo que queda pendiente— está en
-la documentación de Cloudflare en PABLO-BOLADO/HECATE_FORGE_WEB. Consecuencia práctica: mientras el flag dure, la web es el
-canal público y el repositorio es documentación de trabajo, no la cara del proyecto.
+3. **Publicación de artefactos por otra vía**: los binarios como artefactos de *release*
+   alojados fuera del repositorio, para que descargar no dependa de la visibilidad del árbol.
 
 ## Publicar a partir de ahora
 
@@ -192,8 +183,7 @@ transitorio del cliente, no una decisión del proyecto: la respuesta es comproba
 `git remote -v`, no reescribir URLs.
 
 Mover los enlaces a otro namespace para que una comprobación salga en verde sería el peor
-cambio posible: rompería el remoto, la citación y los enlaces del sitio a la vez para
-satisfacer a una herramienta. Si algún día hay que cambiar de propietario, se hace como una
+cambio posible: rompería el remoto y la citación a la vez para satisfacer a una herramienta. Si algún día hay que cambiar de propietario, se hace como una
 migración —documentada aquí, con el contenido replicado y verificado **antes** de tocar un solo
 enlace— y no como un ajuste de texto.
 
@@ -236,7 +226,7 @@ como forma de auditar el namespace de la cuenta personal sin credenciales.
 
 ### Sobre Codeberg
 
-No queda **ninguna URL** a Codeberg: ni en el código, ni en los metadatos, ni en el sitio. La
+No queda **ninguna URL** a Codeberg: ni en el código ni en los metadatos. La
 comprobación es `git grep -rn 'codeberg\.'`, que no devuelve nada —`git grep -ri codeberg`
 sí devuelve estas líneas y las del `CHANGELOG`, que son la explicación de por qué no se usó,
 no un enlace—. Las menciones originales se retiraron en la fase 7. La regla vigente es:
@@ -249,15 +239,11 @@ El fallo es silencioso, así que hay que comprobarlo a propósito. **Desde una s
 autenticada** —ventana privada, o `curl` sin credenciales— los enlaces deben resolver:
 
 ```bash
-just links
-# o a mano:
 curl -s -o /dev/null -w '%{http_code}\n' https://github.com/PABLO-BOLADO/HECATE
-curl -s -o /dev/null -w '%{http_code}\n' https://hecateforge.com
 ```
 
-la comprobación de enlaces del repositorio del sitio automatiza esto: recorre los enlaces públicos
-declarados en el propio sitio y en `CITATION.cff`, los pide **sin credenciales** y falla si
-alguno no responde `2xx`/`3xx`. Detecta los tres casos que duelen:
+Un `404` en esa petición anónima es el síntoma del flag: con sesión iniciada el repositorio
+responde, sin ella no. Los tres casos que duelen son los mismos que antes de mover el remoto:
 
 - una cuenta o un repositorio marcado (404 en el canónico),
 - un enlace a un destino que todavía no existe (404 en una migración a medias),

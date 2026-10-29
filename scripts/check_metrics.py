@@ -25,11 +25,10 @@ y fingir que se ha comprobado.
 
 # Qué se comprueba y qué no
 
-Se comprueban los ficheros **versionados**. Los que el split dejó en disco sin rastro en git
-—`llms.txt`, `.well-known/ai.txt`, `site/index.html`— se saltan y se dice por qué:
-`.well-known/ai.txt` declaraba `657 rust, 232 python` y no está en el índice, así que exigirle las
-cifras de hoy haría fallar la puerta para siempre por un fantasma que OneDrive resucita cada tanto.
-Si alguno vuelve a estar versionado, entra solo.
+Se comprueban los ficheros **versionados**. Una regla sobre un fichero que no se versiona no
+puede satisfacerse con ningún commit: si se le exige la cifra, la puerta falla siempre y sin
+arreglo posible. Los que no están en el índice se saltan y se dice por qué; si vuelven a
+versionarse, entran solos.
 
 Uso:
     python scripts/check_metrics.py
@@ -90,14 +89,12 @@ GIT_ENV_LEAKS: Final[frozenset[str]] = frozenset(
     {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR"}
 )
 
-#: Ficheros que el split dejó en disco y que sólo se comprueban si vuelven a estar versionados.
+#: Ficheros con reglas cuya presencia en el índice es opcional.
 #:
-#: `site/index.html` **no** está en la lista aunque también sea un fantasma: sus cifras las vigila
-#: `scripts/check_metrics.py` de PABLO-BOLADO/HECATE_FORGE_WEB contra este mismo `metrics.json`, que es
-#: lo que declara la cabecera `_about` del fichero. Una regla para un documento que ya no vive aquí
-#: sería una regla que nadie ejecuta y que, si alguien la ejecutara, corregiría el fichero
-#: equivocado.
-OPTIONAL_FILES: Final[frozenset[str]] = frozenset({"llms.txt", ".well-known/ai.txt"})
+#: Existe para que una regla pueda apuntar a un fichero que no siempre se versiona sin
+#: convertir la puerta en un fallo eterno. Hoy está vacío: todas las reglas apuntan a
+#: ficheros versionados.
+OPTIONAL_FILES: Final[frozenset[str]] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)
@@ -248,39 +245,6 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
                 re.MULTILINE,
             ),
         ],
-        "llms.txt": [
-            Rule(
-                "versión en el resumen",
-                r"Versión \d+\.\d+\.\d+\.",
-                f"Versión {version}.",
-            ),
-            Rule(
-                "tests en cifras citables",
-                r"\*\*\d+ tests de Rust\*\* \(`cargo test --workspace`\) "
-                r"y \*\*\d+ de Python\*\* \(`pytest`\)",
-                f"**{rust} tests de Rust** (`cargo test --workspace`) y "
-                f"**{python} de Python** (`pytest`)",
-            ),
-            Rule(
-                "pasos de verify.sh",
-                r"`scripts/verify\.sh` \(\d+ pasos\)",
-                f"`scripts/verify.sh` ({steps} pasos)",
-            ),
-        ],
-        ".well-known/ai.txt": [
-            Rule(
-                "versión",
-                r"^version: \d+\.\d+\.\d+$",
-                f"version: {version}",
-                re.MULTILINE,
-            ),
-            Rule(
-                "tests medidos",
-                r"^measured_tests: .*$",
-                f"measured_tests: {rust} rust, {python} python",
-                re.MULTILINE,
-            ),
-        ],
     }
 
 
@@ -288,7 +252,8 @@ def tracked_files(root: Path) -> set[str] | None:
     """Rutas versionadas del repositorio, o ``None`` si git no está disponible.
 
     Se pregunta a git en vez de a `Path.exists()` porque un fichero en disco y un fichero en el
-    repositorio no son lo mismo: OneDrive resucita directorios borrados y el split dejó fantasmas.
+    repositorio no son lo mismo: un directorio sincronizado puede tener ficheros que ningún
+    commit contiene.
 
     Args:
         root: Raíz del repositorio.

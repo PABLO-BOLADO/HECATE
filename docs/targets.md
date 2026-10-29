@@ -384,10 +384,9 @@ nothing.
 
 ## 5. Language policy
 
-The site and its toolchain are English, and the gate that fails on Spanish lives with them
-in PABLO-BOLADO/HECATE_FORGE_WEB since iteration 15. The engineering documentation was Spanish by an explicit decision recorded inside
-that gate, which excluded `docs/**` because translating the technical notes would mean the
-check dictating the product.
+The engineering documentation was Spanish by an explicit decision recorded inside the language
+gate, which excluded `docs/**` because translating the technical notes would mean the check
+dictating the product.
 
 That decision is **reversed**. The policy is now:
 
@@ -397,7 +396,6 @@ That decision is **reversed**. The policy is now:
 | `docs/**` written from now on | English |
 | `docs/**` written before this decision | Spanish, migrated in phases (§5.1) |
 | Code comments, commit messages | English, from now on |
-| `site/**` (PABLO-BOLADO/HECATE_FORGE_WEB) | English, enforced by that repository |
 
 ### 5.1 Migration in phases
 
@@ -414,8 +412,7 @@ worse documentation than it finds, so the migration is ordered by who reads what
 
 ### 5.2 The gate moves with the policy
 
-`lang-check.mjs` currently scans 3 markdown files plus `docs/site.md` and
-the site design notes in PABLO-BOLADO/HECATE_FORGE_WEB. Phase 1 adds the entry points to that list, so the front door cannot
+Phase 1 adds the entry points to the gate's list, so the front door cannot
 drift back. Each later phase adds its own directory to the same list.
 
 ---

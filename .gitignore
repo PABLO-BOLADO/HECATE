@@ -69,19 +69,7 @@ bench_*.txt
 *.log
 
 # --- Cachés de herramientas ---
-# El repositorio del sitio (PABLO-BOLADO/HECATE_FORGE_WEB) instala aquí sus dependencias
-# de build cuando se clona junto a este, y `node_modules/` es enorme.
 node_modules/
-
-# --- Restos del sitio, que ya no vive aquí ---
-# El sitio se separó a PABLO-BOLADO/HECATE_FORGE_WEB en la iteración 15 y no queda
-# ninguna ruta `site/` en este historial. Pero OneDrive resucita directorios
-# borrados y alguna herramienta del sitio los recrea con la ruta antigua, así
-# que la carpeta reaparece vacía cada tanto. Ignorarla evita que un `site/`
-# fantasma pueda volver a colarse en un commit: es una salvaguarda, no una
-# invitación a escribir aquí. El sitio se edita en su repositorio.
-/site/
-/.wrangler/
 
 # --- Sistema operativo / editor ---
 .DS_Store

@@ -74,9 +74,6 @@ test:
     @echo "OK: test"
 
 # Auditoría completa del repositorio: versión, andamiaje y verify.sh.
-# `check-llms-txt.sh` vivía aquí y se fue con el sitio a PABLO-BOLADO/HECATE_FORGE_WEB en la
-# iteración 15. Enumerar un script que ya no existe no refuerza la receta: la rompe con un
-# `No such file` que se lee como si la auditoría hubiera fallado.
 audit:
     {{py}} scripts/check_versions.py
     {{py}} scripts/audit-allows.py
