@@ -100,6 +100,24 @@ RUST_TESTS="$(
 [[ "$RUST_TESTS" =~ ^[0-9]+$ && "$RUST_TESTS" -gt 0 ]] ||
     die "cargo test --list no devolvió ningún test: la compilación falló"
 
+# Los `#[ignore]` se cuentan con una segunda pasada, porque `--list` NO los marca: imprime
+# `nombre: test` para todos y no hay forma de distinguirlos en la primera salida. Con
+# `--list --ignored` libtest lista sólo los ignorados, así que la resta da los que corre la
+# verificación por omisión.
+#
+# Se derivan en vez de escribirlos a mano en `STATUS.md` porque son justo las dos cifras que
+# se quedan atrás en silencio: un `#[ignore]` nuevo cambia dos números y el que los lee no se
+# entera hasta que alguien compara con `cargo test`.
+RUST_IGNORED="$(
+    cargo test --workspace -- --list --ignored 2>/dev/null |
+        grep -cE ': test$' || true
+)"
+[[ "$RUST_IGNORED" =~ ^[0-9]+$ ]] ||
+    die "cargo test --list --ignored no devolvió un recuento utilizable"
+[[ "$RUST_IGNORED" -lt "$RUST_TESTS" ]] ||
+    die "hay $RUST_IGNORED ignorados sobre $RUST_TESTS tests: eso no puede ser"
+RUST_RUN_DEFAULT=$((RUST_TESTS - RUST_IGNORED))
+
 # --- tests de Python: se recogen, no se ejecutan --------------------------------
 PY_TESTS="$(
     "$PY" -m pytest --collect-only -q 2>/dev/null |
@@ -152,6 +170,8 @@ cat >"$OUT" <<JSON
   "version": "${VERSION}",
   "next_version": "${NEXT_VERSION}",
   "rust_tests": ${RUST_TESTS},
+  "rust_tests_run_default": ${RUST_RUN_DEFAULT},
+  "rust_tests_ignored": ${RUST_IGNORED},
   "python_tests": ${PY_TESTS},
   "verify_steps": ${VERIFY_STEPS},
   "verify_steps_without_rust": ${VERIFY_STEPS_NO_RUST},
@@ -164,6 +184,8 @@ printf 'escrito %s\n' "$OUT"
 printf '  version               %s\n' "$VERSION"
 printf '  next_version          %s\n' "$NEXT_VERSION"
 printf '  rust_tests            %s\n' "$RUST_TESTS"
+printf '  rust_tests_ignored    %s\n' "$RUST_IGNORED"
+printf '  rust_tests_run        %s\n' "$RUST_RUN_DEFAULT"
 printf '  python_tests          %s\n' "$PY_TESTS"
 printf '  verify_steps          %s\n' "$VERIFY_STEPS"
 printf '  verify_steps_no_rust  %s\n' "$VERIFY_STEPS_NO_RUST"
