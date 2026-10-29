@@ -102,6 +102,28 @@ struct Nodo {
     listen: SocketAddr,
 }
 
+impl Nodo {
+    /// Mata el proceso y espera a que el sistema cierre el puerto.
+    ///
+    /// `kill` devuelve en cuanto la señal sale; el socket sigue aceptando unos milisegundos más,
+    /// así que el `wait` de aquí y el `esperar_caida` del test son la mitad del experimento: sin
+    /// ellos el fallo que se mide podría ser el de un nodo que aún respira.
+    fn matar(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+
+    /// `true` si el proceso sigue vivo.
+    ///
+    /// Es la comprobación directa: `try_wait` devuelve `Ok(None)` mientras el hijo corre. Sondear
+    /// su `/health` por HTTP obligaría a levantar también `--ingress`, que es **otra puerta**
+    /// (puerto distinto del `--listen`), y un segundo puerto por nodo triplica las piezas que
+    /// pueden fallar en un test que no va de HTTP.
+    fn sigue_vivo(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(None))
+    }
+}
+
 impl Drop for Nodo {
     fn drop(&mut self) {
         let _ = self.child.kill();
@@ -147,11 +169,20 @@ async fn arrancar_nodo(
 
 /// Envía una petición a la cabeza y devuelve la respuesta de la cadena.
 async fn peticion(direccion: SocketAddr) -> mesh_worker_net::PipelineResponse {
+    peticion_desde(direccion, 0).await
+}
+
+/// Pide la cadena **empezando en `capa`**.
+///
+/// Hace falta para preguntarle a un nodo del medio o de la cola por lo suyo: un nodo que sirve
+/// las capas 8-11 rechaza una petición en la capa 0 con «no puede empezar en la capa 0», que es
+/// exactamente lo que debe hacer.
+async fn peticion_desde(direccion: SocketAddr, capa: u32) -> mesh_worker_net::PipelineResponse {
     let (bytes, filas, columnas) =
         encode_activations(&deterministic_activations(FILAS, COLUMNAS)).expect("codifica");
     let cliente = WorkerClient::new(direccion, Duration::from_secs(10));
     cliente
-        .forward(None, 0, bytes, filas, columnas)
+        .forward(None, capa, bytes, filas, columnas)
         .await
         .expect("el pipeline responde")
 }
@@ -306,4 +337,167 @@ async fn medir(direccion: SocketAddr) -> f64 {
         .await
         .expect("respuesta");
     arranque.elapsed().as_secs_f64() * 1000.0
+}
+
+/// Igual que [`peticion`] pero devuelve el fallo en vez de entrar en pánico.
+async fn enviar(direccion: SocketAddr) -> Result<mesh_worker_net::PipelineResponse, String> {
+    let (bytes, filas, columnas) =
+        encode_activations(&deterministic_activations(FILAS, COLUMNAS)).expect("codifica");
+    let cliente = WorkerClient::new(direccion, Duration::from_secs(10));
+    cliente
+        .forward(None, 0, bytes, filas, columnas)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+/// Sondea hasta que el puerto **deja** de aceptar.
+async fn esperar_caida(address: SocketAddr) {
+    for _ in 0..200 {
+        if tokio::net::TcpStream::connect(address).await.is_err() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("el puerto {address} siguio aceptando conexiones tras matar el nodo");
+}
+
+/// El nodo del medio cae: la cadena deja de servir, los extremos no se caen.
+///
+/// # La premisa del ticket era falsa
+///
+/// El ticket pedía «matar el nodo 2 y verificar que 1 y 3 siguen respondiendo **con menos
+/// capacidad** usando `redundancy_map`». Eso describe un failover **en el salto**, y el salto no
+/// tiene ninguno.
+///
+/// * `crates/core/mesh-worker-net/src/worker.rs:88` — la tabla de reenvío es
+///   `BTreeMap<u32, SocketAddr>`: **una dirección por capa**, sin alternativas que elegir.
+/// * `worker.rs:727` — tras ejecutar su fragmento, el worker hace `routing.get(&(layer_end + 1))`
+///   y reenvía a lo que haya. No hay segunda opción que probar.
+/// * `worker.rs:741` — el `timeout` del salto devuelve `WorkerError::Peer`, y no hay `retry`:
+///   la petición termina en error.
+///
+/// El failover **sí existe**, pero en el otro plano: `mesh-router/src/route.rs:188` reconstruye
+/// la ruta usando `redundancy_map` y `mesh-orchestrator/src/lib.rs:677` (`handle_failure`) lo
+/// invoca desde el bucle de monitorización. Es una acción del **plano de control**, disparada por
+/// un sondeo de salud, y **no rescata una petición ya en vuelo**: cuando el orquestador repara la
+/// ruta, la petición que chocó con el nodo muerto ya contestó error.
+///
+/// Así que lo que se puede medir —y lo que mide este test— es la verdad incómoda: la cadena es
+/// una **cadena**, y un salto es un punto único de fallo. Se publica porque callarlo sería vender
+/// una tolerancia que el código no tiene.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn matar_el_nodo_del_medio_corta_la_cadena_pero_los_extremos_siguen_vivos() {
+    let planos = [("a", (0, 3)), ("b", (4, 7)), ("d", (8, 11))];
+    let mut endpoints = Vec::new();
+    for (node_id, rango) in &planos {
+        endpoints.push(arrancar_plano(node_id, &[*rango]).await);
+    }
+
+    let mut nodo_d = arrancar_nodo("d", (8, 11), &endpoints[2].endpoint, None).await;
+    let mut nodo_b = arrancar_nodo(
+        "b",
+        (4, 7),
+        &endpoints[1].endpoint,
+        Some((8, nodo_d.listen)),
+    )
+    .await;
+    let mut nodo_a = arrancar_nodo(
+        "a",
+        (0, 3),
+        &endpoints[0].endpoint,
+        Some((4, nodo_b.listen)),
+    )
+    .await;
+
+    // Antes: la cadena entera sirve.
+    let antes = peticion(nodo_a.listen).await;
+    assert_eq!(
+        antes.header.trace,
+        vec!["a".to_owned(), "b".to_owned(), "d".to_owned()],
+        "la cadena no estaba entera antes de matar nada: la comparacion no valdria"
+    );
+
+    // Se mata el del medio y se espera a que el puerto de verdad cierre.
+    nodo_b.matar();
+    esperar_caida(nodo_b.listen).await;
+
+    // El fallo es de la cadena, no de los procesos: los dos extremos siguen vivos. Se mira el
+    // proceso y no su `/health` porque `--listen` es el plano de trabajo, no HTTP: sondearlo
+    // devuelve un cierre sin respuesta, y el ingress HTTP (`--ingress`) es otro puerto.
+    println!(
+        "tras la caida: cabeza viva = {}, cola viva = {}",
+        nodo_a.sigue_vivo(),
+        nodo_d.sigue_vivo()
+    );
+    assert!(
+        nodo_a.sigue_vivo(),
+        "la cabeza murio con el nodo del medio: el fallo se propago al proceso"
+    );
+    assert!(
+        nodo_d.sigue_vivo(),
+        "la cola murio con el nodo del medio: el fallo se propago al proceso"
+    );
+
+    // Después: la cabeza ya no puede completar la peticion.
+    //
+    // Se mide tres veces porque una sola medida no distingue «el fallo cuesta esto» de «el primer
+    // intento paga el cierre del flujo que el pool tenia abierto con el nodo muerto». Los numeros
+    // dicen que se paga siempre: 2048 / 2063 / 2048 ms. El coste no es el `kill`, es otra cosa, y
+    // esa otra cosa no esta identificada — ver `docs/benchmarks/pipeline-failover.md`.
+    let mut tardanzas = Vec::new();
+    let mut error = String::new();
+    for _ in 0..3 {
+        let arranque = Instant::now();
+        match enviar(nodo_a.listen).await {
+            Ok(_) => panic!(
+                "la cadena sirvio con el nodo del medio muerto: hay failover en el salto y este \
+                 test ya no describe el codigo — reescribirlo antes de publicarlo"
+            ),
+            Err(fallo) => error = fallo,
+        }
+        tardanzas.push(arranque.elapsed().as_secs_f64() * 1000.0);
+    }
+    println!(
+        "cadena rota tras matar el nodo del medio: {} ms (intentos sucesivos) · error: {error}",
+        tardanzas
+            .iter()
+            .map(|ms| format!("{ms:.1}"))
+            .collect::<Vec<_>>()
+            .join(" / ")
+    );
+    // El fallo no se abarata con los intentos: si algun dia el tercero fuese ordenes de magnitud
+    // mas rapido, seria porque el primero paga algo que los demas no, y entonces la cifra
+    // publicada seria la del primero — es decir, la equivocada para describir el estado estable.
+    let primero = tardanzas[0];
+    assert!(
+        tardanzas.iter().all(|ms| (ms - primero).abs() < 500.0),
+        "los intentos no cuestan lo mismo ({tardanzas:?}): revisar la afirmacion del documento \
+         antes de publicarla"
+    );
+    assert!(
+        primero > 1.0,
+        "la cadena fallo en {primero:.3} ms: se esperaba que el fallo costase un plazo, no un \
+         rechazo inmediato"
+    );
+
+    // «Menos capacidad» en el unico sentido que el codigo sostiene: la cola, preguntada
+    // directamente por sus capas, sigue computando. Lo que se perdio es el tramo 4-7 y, con el,
+    // la cadena; no el nodo. El payload no puede compararse con el de la cadena entera —es otro
+    // punto de partida—, solo su tamano y su traza.
+    let cola_sola = peticion_desde(nodo_d.listen, 8).await;
+    assert_eq!(
+        cola_sola.header.trace,
+        vec!["d".to_owned()],
+        "la cola no se sirve a si misma tras la caida del medio"
+    );
+    assert_eq!(
+        cola_sola.header.last_layer,
+        Some(11),
+        "la cola no llego a su ultima capa tras la caida del medio"
+    );
+    assert_eq!(
+        cola_sola.payload.len(),
+        (FILAS * COLUMNAS * 4) as usize,
+        "la cola devolvio un payload de otro tamano"
+    );
 }
