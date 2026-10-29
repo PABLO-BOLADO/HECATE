@@ -30,11 +30,17 @@
 //! * [`benchmark_quality`] — cien tareas con respuesta de referencia, en cinco categorías, y el
 //!   evaluador que las puntúa por Jaccard. Es el instrumento que permite preguntar si un juez
 //!   ordena mejor que el azar.
+//! * [`reference`] — [`ReferenceEvaluator`](reference::ReferenceEvaluator), el juez que puntúa
+//!   contra la respuesta de referencia y **dice cuándo no sabe** (`Option<f32>`) en vez de
+//!   devolver un `0.0` que se confunde con un cero merecido. Es el que mide el agregador `vote`
+//!   en `docs/benchmarks/k-comparison-reference.md`.
 
 #![forbid(unsafe_code)]
 
 pub mod benchmark_quality;
 pub mod quality;
+pub mod reference;
 pub mod voto;
 
 pub use quality::{MockEvaluator, QualityEvaluator};
+pub use reference::ReferenceEvaluator;
