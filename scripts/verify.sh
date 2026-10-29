@@ -99,15 +99,19 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=17
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=12
+STEP_TOTAL=18
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=13
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
+#
+# La puerta de métricas NO entra en SKIP_PYTHON aunque se ejecute con Python: lo que verifica es
+# que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
+# push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=5
+  STEP_TOTAL=6
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=10
+  STEP_TOTAL=11
 fi
 STEP=0
 STEP_START=0
@@ -404,6 +408,21 @@ pass "versión alineada entre Rust, Python, CHANGELOG y CITATION"
 section "andamiaje · política, visibilidad y recetas"
 bash scripts/check-scaffolding.sh
 pass "andamiaje completo"
+
+# ------------------------------------------------------------ 15b. cifras publicadas
+#
+# Esta puerta existió desde la `0.7.0`, se fue con la web en el split de la `v3.2.0` y en menos de
+# una versión volvieron cinco derivas: `STATUS.md` publicaba la `3.1.0` con la `3.2.0` etiquetada y
+# el README decía `326` tests de Python cuando había `317`. Ninguna de las dos rompía un test —una
+# cifra desfasada no es un error de compilación, es una afirmación falsa que se lee como un dato— y
+# por eso tiene que haber un paso que la busque.
+#
+# Va aquí, junto a la de versión y antes de la de documentación, porque verifica lo mismo que ellas:
+# que lo que el proyecto declara sobre sí mismo sea cierto.
+section "métricas · las cifras publicadas coinciden con el recuento"
+[[ -f "scripts/check_metrics.py" ]] || die "falta scripts/check_metrics.py"
+"$PY" scripts/check_metrics.py
+pass "cifras alineadas en STATUS, README, CITATION, CHANGELOG y roadmap"
 
 # ------------------------------------------------------------ 16. estado de git sin sorpresas
 #

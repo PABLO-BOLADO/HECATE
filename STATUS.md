@@ -22,7 +22,7 @@
 | Python coverage | **94,38 %** (lines 95,14 % · branches 92,60 %) | `pytest --cov=hecate` |
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
-| Verification steps | **17**, all green | `scripts/verify.sh` |
+| Verification steps | **18**, all green | `scripts/verify.sh` |
 | Documents | **101** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **9** | `crates/core/*/Cargo.toml` |
 | Published version | **3.2.0** | `[workspace.package] version` in `Cargo.toml` |
