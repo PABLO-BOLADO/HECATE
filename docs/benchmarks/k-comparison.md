@@ -1,0 +1,120 @@
+# `k = 1` frente a `k = 3`: lo que compra reclutar especialistas, y lo que no
+
+- **Fecha:** 2026-10-29 · **Versión:** 3.2.0
+- **Código:** `crates/core/hecate-node/src/benchmark_quality.rs`, módulo de tests
+  (`k = 1 frente a k > 1`)
+- **Banco:** las 100 tareas de [`quality.md`](quality.md), juez `TaskSetEvaluator`
+
+## El experimento
+
+Tres especialistas. Cada uno contesta **la referencia exacta** en su categoría y una respuesta de
+relleno con forma de respuesta en las otras cuatro. Cubren matemáticas, código y conocimiento:
+creatividad y razonamiento se quedan sin especialista a propósito, porque un enjambre real tampoco
+cubre todo.
+
+El relleno se mide en dos escenarios, y la diferencia entre ellos es el resultado:
+
+- **Distinto** — cada especialista redacta su relleno con sus palabras. Tres textos distintos.
+- **Compartido** — los tres devuelven la misma plantilla cuando no saben. Es lo que pasa cuando el
+  relleno sale de un texto común, que es el caso normal en producción.
+
+## Resultados
+
+Media de la puntuación del juez sobre las 100 tareas:
+
+| Estrategia | Relleno distinto | Relleno compartido |
+| --- | --- | --- |
+| `k = 1` (un nodo, sin agregación) | **0,2522** | 0,2522 |
+| `k = 3` `--skill-aggregate quality` | **0,6515** | **0,6467** |
+| `k = 3` `--skill-aggregate vote` | 0,2522 | **0,0476** |
+
+Diferencia frente a `k = 1`:
+
+| Estrategia | Distinto | Compartido |
+| --- | --- | --- |
+| `k = 3` calidad | **+0,3993** (×2,58) | **+0,3945** (×2,56) |
+| `k = 3` voto | 0,0000 | **−0,2046** (×0,19) |
+
+## Qué dicen los números
+
+### 1. Reclutar especialistas sirve, si el que elige mira la respuesta
+
+`quality` casi **triplica** la puntuación media. El motivo es directo: con tres candidatas y un
+juez que las puntúa, la probabilidad de que la buena esté entre ellas es alta, y el juez la
+encuentra aunque los otros dos contesten exactamente lo mismo. Ese último detalle importa: en el
+escenario compartido dos de tres candidatas son idénticas y `quality` sigue ganando, porque no
+vota, puntúa.
+
+El techo de 0,65 y no 1,0 tiene una explicación que no es del agregador: **dos de las cinco
+categorías no tienen especialista**. En esas 40 tareas los tres contestan relleno y no hay nada
+que elegir. Es el resultado honesto de un enjambre que no cubre el dominio.
+
+### 2. El voto no compra nada cuando los especialistas discrepan
+
+0,2522 frente a 0,2522: **exactamente igual**. No es una coincidencia, es aritmética. La regla del
+voto (`ingress.rs:2832`) agrupa por texto normalizado y, en empate, gana el que apareció antes. Con
+tres textos distintos hay tres grupos de un voto, hay empate, y gana el primero. **Votar entre
+especialistas que discrepan es quedarse con el primero, con tres veces el cómputo.**
+
+### 3. `k = 1` gana al voto cuando el relleno se comparte
+
+Aquí está el caso que el ticket pedía documentar sin adornos. 0,0476 frente a 0,2522: **el voto
+pierde un 81 % contra no agregar nada**.
+
+La razón es la misma aritmética vista al revés. Si dos especialistas torpes devuelven la misma
+plantilla, forman una mayoría de dos contra el especialista que sí sabía. El voto elige la
+plantilla y tira la respuesta correcta. **La mayoría de un enjambre no es la mayoría de una
+población informada: es la mayoría de los que comparten la misma laguna.**
+
+Este es el resultado que justifica que `quality` sea la agregación por omisión cuando hay juez, y
+que `vote` necesite una razón para encenderse.
+
+## Cómo se reproduce
+
+```bash
+cargo test -p hecate_node --bin hecate-node benchmark_quality::tests -- --nocapture
+```
+
+Imprime la tabla en cada ejecución. El experimento es determinista: no hay aleatoriedad en ninguna
+parte.
+
+## Qué **no** demuestra
+
+1. **No es una medición de modelos reales.** Un especialista que devuelve la referencia exacta en
+   su categoría es un techo, no un modelo. Un especialista real acierta a veces y se equivoca a
+   veces, y con él `quality` mejoraría menos que 0,3993. La cifra es una **cota superior** y se
+   presenta como tal.
+
+2. **No mide el coste.** `k = 3` paga tres veces el cómputo y, con `Longest`, `Vote` o `Quality`, la
+   latencia del **más lento**. El documento da puntos de puntuación, no puntos por segundo. Cruzar
+   esto con [`quality.md`](quality.md) y con `docs/benchmarks/final.md` es trabajo que sigue
+   pendiente.
+
+3. **No ejercita el ingress.** La regla del voto se reproduce en quince líneas dentro del módulo de
+   tests porque `Ingress::agregar_por_voto` es un método privado de una struct que necesita Tokio.
+   Lo único que **no** se reproduce es la normalización: se llama a la de verdad,
+   `crate::ingress::normalizar_voto`. Si alguien cambia el desempate en `ingress.rs` sin cambiar
+   aquí, este documento miente y ningún test lo detecta. Está dicho para que se sepa dónde mirar.
+
+4. **No dice qué agregación elegir en un despliegue.** Dice que `vote` puede ser peor que no
+   agregar cuando los especialistas comparten lagunas, y que `quality` necesita un juez con el que
+   se pueda medir algo. `docs/targets.md` §2.3 sigue abierto: el juez de referencia no es una
+   medida de calidad, es un instrumento para ordenar candidatas.
+
+## Por qué la medición vive en `src/` y no en `tests/quality_swarm.rs`
+
+El ticket pedía `crates/core/hecate-node/tests/quality_swarm.rs`. **Ese fichero no puede funcionar
+y no es cuestión de esfuerzo**: `hecate-node` declara `[[bin]] path = "src/main.rs"` y **no**
+declara `[lib]`, así que un fichero de `tests/` es un crate aparte que sólo ve la API pública de una
+biblioteca que no existe. `benchmark_quality` está declarado con `#[cfg(test)] mod benchmark_quality;`
+en `main.rs:16-17`: es alcanzable desde dentro del binario y desde ningún sitio más.
+
+La alternativa —incluirlo con `#[path]` desde `tests/`— compilaría los veinte tests de ese módulo
+**otra vez** dentro del binario de integración, y `rust_tests` sale de `cargo test --list`, así que
+la cifra del proyecto habría subido con pruebas duplicadas. Se mide donde el banco ya vive.
+
+La corrección de fondo, si alguna vez hace falta reutilizar el banco desde fuera, es **sacar
+`quality.rs` y `benchmark_quality.rs` a un crate de biblioteca** y dejar en `src/` un
+`pub use` de tres líneas para que ninguna ruta existente cambie. No se hace en este ticket porque
+no hace falta para medir, y un movimiento de dos ficheros de 60 KB no debe viajar dentro de una
+medición.

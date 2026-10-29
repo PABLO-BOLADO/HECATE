@@ -1437,4 +1437,229 @@ mod tests {
             "sin candidatas no hay tareas medidas"
         );
     }
+
+    // ============================================================ k = 1 frente a k > 1
+    //
+    // # Por que esta medicion vive aqui y no en `tests/quality_swarm.rs`
+    //
+    // El ticket de la v3.2.0 pedia `crates/core/hecate-node/tests/quality_swarm.rs`. **No puede
+    // funcionar, y la razon esta en el manifiesto**: `hecate-node` declara `[[bin]]` y **no**
+    // declara `[lib]`, asi que un fichero de `tests/` es un crate aparte que solo ve la API
+    // publica de una biblioteca que no existe. Este modulo esta declarado con `#[cfg(test)]`
+    // (`main.rs:16-17`) y si ve el banco.
+    //
+    // La alternativa —incluirlo con `#[path]` desde `tests/`— compilaria los veinte tests de este
+    // modulo **otra vez** dentro del binario de integracion, y `rust_tests` sale de
+    // `cargo test --list`, asi que la cifra del proyecto subiria con pruebas duplicadas. Se mide
+    // aqui, donde el banco ya vive, y se dice.
+    //
+    // # Que se mide, y con que especialistas
+    //
+    // Tres especialistas, cada uno bueno en una categoria y torpe en las otras cuatro. El torpe no
+    // devuelve la cadena vacia —eso seria un rival de paja— sino una respuesta de relleno con la
+    // forma de una respuesta. Hay dos escenarios porque el resultado depende de ellos:
+    //
+    // - **Distinto**: cada especialista redacta su relleno con sus palabras. Los tres textos son
+    //   distintos, asi que cada grupo del voto tiene un voto.
+    // - **Compartido**: los tres especialistas devuelven **el mismo** relleno cuando no saben. Es
+    //   lo que pasa cuando el relleno sale de una plantilla comun, que es el caso normal.
+    //
+    // El voto se reproduce aqui en quince lineas porque `Ingress::agregar_por_voto`
+    // (`ingress.rs:2832`) es un metodo privado de una struct que necesita Tokio. La parte que
+    // decide —la normalizacion— **no** se reproduce: se llama a la de verdad,
+    // `crate::ingress::normalizar_voto`.
+
+    /// Un especialista: bueno en una categoria, torpe en el resto.
+    #[derive(Debug, Clone, Copy)]
+    struct Especialista {
+        nombre: &'static str,
+        buena: Categoria,
+    }
+
+    /// Como redacta el relleno un especialista que no sabe de la categoria.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum Relleno {
+        /// Cada uno con sus palabras: tres respuestas distintas.
+        Distinto,
+        /// Los tres con la misma plantilla: una respuesta repetida tres veces.
+        Compartido,
+    }
+
+    const ESPECIALISTAS: [Especialista; 3] = [
+        Especialista {
+            nombre: "matematicas",
+            buena: Categoria::Matematicas,
+        },
+        Especialista {
+            nombre: "codigo",
+            buena: Categoria::Codigo,
+        },
+        Especialista {
+            nombre: "conocimiento",
+            buena: Categoria::Conocimiento,
+        },
+    ];
+
+    /// Lo que contesta un especialista a una tarea.
+    fn responder(especialista: Especialista, tarea: &Tarea, relleno: Relleno) -> String {
+        if tarea.categoria == especialista.buena {
+            return tarea.referencia.to_owned();
+        }
+        match relleno {
+            Relleno::Compartido => {
+                "No dispongo de informacion suficiente para responder con precision.".to_owned()
+            }
+            Relleno::Distinto => format!(
+                "Sobre {}: no dispongo de informacion suficiente para responder con precision.",
+                especialista.nombre
+            ),
+        }
+    }
+
+    /// La regla de `Ingress::agregar_por_voto`, sin el resto del ingress.
+    ///
+    /// Agrupa por texto normalizado, gana el grupo con mas votos y, en empate, gana el que
+    /// aparecio antes. Devuelve el indice del especialista cuyo texto se queda.
+    fn votar(respuestas: &[String]) -> Option<usize> {
+        let mut grupos: Vec<(String, Vec<usize>)> = Vec::new();
+        for (indice, texto) in respuestas.iter().enumerate() {
+            let clave = crate::ingress::normalizar_voto(texto);
+            match grupos.iter_mut().find(|(otra, _)| *otra == clave) {
+                Some((_, indices)) => indices.push(indice),
+                None => grupos.push((clave, vec![indice])),
+            }
+        }
+        let mut mejor: Option<&(String, Vec<usize>)> = None;
+        for grupo in &grupos {
+            if mejor.is_none_or(|actual| grupo.1.len() > actual.1.len()) {
+                mejor = Some(grupo);
+            }
+        }
+        mejor.and_then(|(_, indices)| indices.first().copied())
+    }
+
+    /// Media de la puntuacion del juez sobre las cien tareas, eligiendo con `elegir`.
+    fn media(elegir: impl Fn(&Tarea, &[String]) -> Option<usize>, relleno: Relleno) -> f64 {
+        let mut total = 0.0_f64;
+        for tarea in &TAREAS {
+            let respuestas: Vec<String> = ESPECIALISTAS
+                .iter()
+                .map(|especialista| responder(*especialista, tarea, relleno))
+                .collect();
+            let elegida = elegir(tarea, &respuestas).unwrap_or(0);
+            let texto = respuestas.get(elegida).cloned().unwrap_or_default();
+            total += f64::from(TaskSetEvaluator::puntuar(tarea, &texto));
+        }
+        total / TAREAS.len() as f64
+    }
+
+    /// Un nodo unico: el primero reclutado, sin agregacion de ningun tipo.
+    ///
+    /// Devuelve `Option` para encajar en la misma firma que las demas estrategias, que si pueden
+    /// no elegir a nadie. Aqui nunca falla, y el `allow` lo dice en vez de retorcer el tipo.
+    #[allow(clippy::unnecessary_wraps)]
+    fn nodo_unico(_tarea: &Tarea, _respuestas: &[String]) -> Option<usize> {
+        Some(0)
+    }
+
+    /// `--skill-aggregate quality`: gana la respuesta que el juez puntua mas alto.
+    fn por_calidad(tarea: &Tarea, respuestas: &[String]) -> Option<usize> {
+        let mut mejor: Option<(usize, f32)> = None;
+        for (indice, texto) in respuestas.iter().enumerate() {
+            let nota = TaskSetEvaluator::puntuar(tarea, texto);
+            if mejor.is_none_or(|(_, actual)| nota > actual) {
+                mejor = Some((indice, nota));
+            }
+        }
+        mejor.map(|(indice, _)| indice)
+    }
+
+    /// `--skill-aggregate vote`.
+    fn por_voto(_tarea: &Tarea, respuestas: &[String]) -> Option<usize> {
+        votar(respuestas)
+    }
+
+    #[test]
+    fn el_voto_reproducido_coincide_con_la_regla_que_documenta_el_ingress() {
+        let iguales = vec!["42".to_owned(), "42.".to_owned(), "otra cosa".to_owned()];
+        assert_eq!(
+            votar(&iguales),
+            Some(0),
+            "«42» y «42.» son el mismo voto y ganan por mayoria"
+        );
+
+        let distintos = vec!["a".to_owned(), "b".to_owned(), "c".to_owned()];
+        assert_eq!(
+            votar(&distintos),
+            Some(0),
+            "tres grupos de uno: el desempate declarado es el primero"
+        );
+    }
+
+    #[test]
+    fn con_especialistas_que_discrepan_el_voto_no_compra_nada() {
+        let unico = media(nodo_unico, Relleno::Distinto);
+        let voto = media(por_voto, Relleno::Distinto);
+
+        println!("k=1 {unico:.4} | k=3 voto {voto:.4} (relleno distinto)");
+        assert!(
+            (voto - unico).abs() < 1e-9,
+            "si los tres textos son distintos, votar es quedarse con el primero: \
+             k=1 {unico} frente a voto {voto}"
+        );
+    }
+
+    #[test]
+    fn la_agregacion_por_calidad_si_compra_algo_cuando_los_especialistas_discrepan() {
+        let unico = media(nodo_unico, Relleno::Distinto);
+        let calidad = media(por_calidad, Relleno::Distinto);
+
+        println!("k=1 {unico:.4} | k=3 calidad {calidad:.4} (relleno distinto)");
+        assert!(
+            calidad > unico,
+            "el juez tiene de donde elegir: k=1 {unico} frente a calidad {calidad}"
+        );
+    }
+
+    #[test]
+    fn cuando_el_relleno_se_comparte_el_voto_puede_perder_contra_un_nodo_unico() {
+        let unico = media(nodo_unico, Relleno::Distinto);
+        let calidad = media(por_calidad, Relleno::Compartido);
+        let voto = media(por_voto, Relleno::Compartido);
+
+        println!(
+            "k=1 {unico:.4} | k=3 calidad {calidad:.4} | k=3 voto {voto:.4} (relleno compartido)"
+        );
+        assert!(
+            voto < unico,
+            "dos especialistas torpes que comparten plantilla son mayoria: \
+             k=1 {unico} frente a voto {voto}"
+        );
+        assert!(
+            calidad >= unico,
+            "el juez no se deja arrastrar por la mayoria: calidad {calidad} frente a k=1 {unico}"
+        );
+    }
+
+    #[test]
+    fn el_resumen_de_las_tres_agregaciones_es_el_que_documenta_k_comparison() {
+        let unico = media(nodo_unico, Relleno::Distinto);
+        let calidad_distinto = media(por_calidad, Relleno::Distinto);
+        let voto_distinto = media(por_voto, Relleno::Distinto);
+        let calidad_compartido = media(por_calidad, Relleno::Compartido);
+        let voto_compartido = media(por_voto, Relleno::Compartido);
+
+        println!("--- k = 1 frente a k = 3, cien tareas, tres especialistas ---");
+        println!("k=1                    {unico:.4}");
+        println!("k=3 calidad  (distinto) {calidad_distinto:.4}");
+        println!("k=3 voto     (distinto) {voto_distinto:.4}");
+        println!("k=3 calidad (compartido) {calidad_compartido:.4}");
+        println!("k=3 voto    (compartido) {voto_compartido:.4}");
+
+        assert!(calidad_distinto > unico);
+        assert!(
+            calidad_compartido > unico,
+            "el juez encuentra al especialista aunque los otros dos coincidan"
+        );
+    }
 }
