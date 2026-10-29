@@ -17,12 +17,12 @@ Measured on one machine, release binary. Method and provenance live in
 
 | Property | Value |
 | --- | --- |
-| Rust tests | **860** defined, **854** run by default, 6 `#[ignore]` |
+| Rust tests | **883** defined, **877** run by default, 6 `#[ignore]` |
 | Python tests | **304**, coverage gate 94 % |
 | Verification gates | **22**, all green, local only |
 | Control plane | **9** crates, Rust + Tokio |
 | Data plane | Python + PyTorch, Protobuf contract |
-| Release | `v3.0.0`, MIT, with unreleased commits on `main` |
+| Release | `v3.1.0`, MIT |
 
 What the swarm does today, in one paragraph: several nodes each hold a complete model; the
 ingress discovers them, picks one by skill, routes the request, skips a peer that has stopped
@@ -115,18 +115,20 @@ picks the best (selection with a quality signal, not fusion), or a genuine mixtu
 requires models sharing tokenizer and hidden dimension, and is therefore a training
 constraint, not a routing feature.
 
-### 2.7 TLS stops at the gossip route
+### 2.7 TLS stops at the gossip route — **closed in `v3.1.0`**
 
-The token covers `POST /v1/gossip`. The rest of the ingress routes are unauthenticated and
-unencrypted, and the client prompt travels in clear text on the LAN.
+The token covered `POST /v1/gossip`. The rest of the ingress routes were unauthenticated and
+unencrypted, and the client prompt travelled in clear text on the LAN.
 
-`rustls 0.23` and `rustls-pemfile 2.2` are already in the workspace — they arrive with `quinn`,
-which already terminates QUIC over TLS. `hecate-node` does not declare them, and its ingress is
-a hand-written HTTP/1.1 server over plain TCP, so wrapping it needs `tokio-rustls` in front of
-the accept loop and a decision on the two flags that select a certificate.
+`--tls-cert` and `--tls-key` now turn TLS 1.2/1.3 on for the whole ingress, and `/health`
+reports `tls_enabled`. `rustls` was already in the tree via `quinn`, so the work was a wrapper,
+not a new TLS stack: the HTTP server is generic over the stream, which means the TLS and
+plaintext paths share **the same** request code. A client that speaks plain HTTP to a TLS port
+gets a `400` in clear text explaining which flag to remove, instead of a closed socket. Decision
+and reopening conditions in [ADR 0021](adr/0021-tls-ingress.md).
 
-**Target:** TLS on the ingress, or a documented decision that the swarm is a trusted-LAN
-deployment and every other document says so.
+**Still open:** there is no client authentication, so TLS gives confidentiality but not identity;
+and certificates are read at startup and never reloaded.
 
 ### 2.8 A pipeline hop is a single point of failure
 
@@ -146,6 +148,18 @@ rescue the one that hit the dead node. Measured in
 and a policy for choosing between them) or a written statement that the chain is the unit of
 redundancy and a hop is not. Both are defensible; leaving the current behaviour undocumented is
 not, because it looks like tolerance and is not.
+
+### 2.9 The knowledge tap exists; the learning does not — **closed in part in `v3.1.0`**
+
+`--tap <path>` records every consultation of a peer —prompt, answer, judge score, who answered
+and when— in a JSONL file that survives the process, and `GET /v1/tap/export` publishes it.
+`PeerReliability` measures each peer's average quality and the router now orders by it **before**
+latency, so what is observed while asking changes who gets asked next. Documented in
+[`architecture/v3-ingress-federation.md`](architecture/v3-ingress-federation.md) §10.
+
+**Still open, and it is the half that matters:** the tap does **not** move weights. Turning the
+file into an adapter that Telomerase averages and a node applies is `W2` of §3, and it is not
+built.
 
 ---
 
