@@ -4,16 +4,23 @@
 > errores: en varios de ellos el código es correcto y el nombre es el que miente; en otros el
 > nombre es correcto y falta el código. La distinción está en la columna «qué falta».
 >
-> Toda línea citada es del árbol de `v2.4.0` (`ad50484`). Método: lectura del código, no
-> búsqueda en internet.
+> Toda línea citada es del árbol de `v2.4.0` (`ad50484`), salvo las filas marcadas con su propia
+> fecha y commit. Método: lectura del código, no búsqueda en internet.
+>
+> **Revisión del 2026-10-29 (`v3.2.0`).** Se cierran la 10 (mTLS en el ingress), la 21 (el tap ya
+> mueve pesos) y la 22 pasa de «abierta» a «decidida sin implementar». Se añaden cuatro: la 23
+> (`peer_quality` compara notas entre prompts, que es lo que el contrato prohíbe), la 24 (el voto
+> puede ser peor que no agregar), la 25 (el banco de calidad no es reutilizable) y la 26 (mTLS da
+> pertenencia, no identidad). Ninguna de las cuatro se ha arreglado en esta sesión, y cada una dice
+> por qué.
 
 ## Escala de severidad
 
 | Severidad | Criterio |
 | --- | --- |
 | **Crítica** | El nombre es la propuesta de valor del producto. Si miente, el producto es otro. |
-| **Media** |
-| **Baja** |
+| **Media** | El nombre exagera una pieza que sí existe y funciona. El producto es el mismo, pero quien lo lee se hace una idea equivocada de lo que obtiene. |
+| **Baja** | Una pieza concreta promete más de lo que hace, y el resto del proyecto no depende de ella. Se arregla con una línea de documentación o no hace falta arreglarla. |
 
 ---
 
@@ -30,7 +37,7 @@
 | 7 | **Métrica de calidad** / `quality_score` | Un número que dice si una respuesta es mejor que otra | Un **juez heurístico**: `0,55 · longitud_saturada + 0,45 · cobertura_de_palabras`. Ordena candidatos; no mide calidad | `quality.rs:55,58,65,71` y `:164`. Sin conjunto de tareas con respuestas de referencia ni pesos calibrados | **Media** |
 | 8 | **Speculative decoding** | Rechazo especulativo real entre dos modelos, con ganancia de reloj medida | Una **simulación** sobre vectores de probabilidad sintéticos. Su único llamador es un subcomando de CLI que la propia ayuda etiqueta como barrido | `mesh-orchestrator/src/speculative.rs:124` (`speculative_round`) y `:205` (`simulate`); único llamador externo `hecate-node/src/main.rs:106` | **Media** |
 | 9 | **Gossip epidémico** | Propagación epidémica con anti-entropy, reconciliación de vistas y reparación tras partición | Empuje a pares conocidos **con reenvío y tope de saltos** (eso sí es difusión). Falta anti-entropy, detección de partición y reparación | `ingress.rs:95-97` describe exactamente lo que hay y lo que falta; `MAX_GOSSIP_HOPS = 3` en `:158` | **Baja** |
-| 10 | **TLS en el enjambre** — **cerrado en parte el 2026-10-29 (`7bc36ca`)** | Canal cifrado, o al menos autenticado, en toda la superficie | Desde la `v3.1.0` el **ingress** habla TLS 1.2/1.3 con `--tls-cert`/`--tls-key`, y `/health` publica `tls_enabled`. El **plano de datos** (tramas entre workers) sigue por TCP plano salvo `--transport quic`. **No hay autenticación de cliente**: TLS da confidencialidad, no identidad | `crates/core/hecate-node/src/tls.rs`, `ingress.rs` (`serve_with_tls`), `tests/tls.rs` (4 pruebas), ADR 0021 | **Baja** (era Media) |
+| 10 | **TLS en el enjambre** — **cerrada en el ingress el 2026-10-29 (`ca82530`)** | Canal cifrado, o al menos autenticado, en toda la superficie | Desde la `v3.1.0` el **ingress** habla TLS 1.2/1.3 con `--tls-cert`/`--tls-key`, y desde la `v3.2.0` `--tls-client-ca` exige certificado de cliente y rechaza en el handshake a quien no lo traiga. `/health` publica `tls_enabled`. El **plano de datos** (tramas entre workers) sigue por TCP plano salvo `--transport quic`, y ese lado no tiene autenticación de cliente | `crates/core/hecate-node/src/tls.rs` (`cargar_acceptor_con_cliente`), `tests/tls.rs` (7 pruebas), ADR 0021, `SECURITY.md` | **Baja** (era Media) |
 | 11 | **LoRa / BLE** | Enlaces alternativos de bajo consumo | Variantes del enum para que la política pueda nombrarlas, con MTU y RTT de referencia. `open_strict` devuelve `Unsupported` | `transport.rs:106` y `:111`: «**No implementado**: sólo declarado» | **Baja** |
 | 12 | **QUIC** | Un transporte mejor para el enjambre | Motor real (`quinn`, flujos por petición) y **más lento que TCP en loopback**: 8,74 ms vs 2,07 ms a 8 idas y vueltas. No es el transporte por omisión (`--transport` vale `tcp`) | `CHANGELOG.md:483-520`; `main.rs:524`: `unwrap_or("tcp")` | **Baja** |
 | 13 | **Telomerase** | Un ciclo que hace al enjambre más listo con el tiempo | El ciclo completo existe: extrae, fusiona con FedAvg y **aplica** a los nodos que contribuyeron, y desde `v2.4.0` corre solo. Lo que no existe es la prueba de que mejore nada | `telomerase.rs:177` (`telomerase_round`) con `link.apply(...)` dentro; `ingress.rs:668` (`TelomeraseCounters`). Falta el paso 4 de `targets.md` §W2 | **Media** |
@@ -41,12 +48,16 @@
 | 18 | **`docs/targets.md`** como estado del proyecto — **corregido el 2026-10-29 (`9c252d2`, `6388cd9`)** | El estado de hoy | Estaba firmado como estado de la `v2.3.0` y desfasado en dos secciones. Desde la `v3.1.0` las cifras de §1 son las del recuento, §2.1 y §2.3 dicen «cerrado en parte» con lo que falta nombrado, §2.7 está cerrado, §2.9 es nuevo (el tap) y §2.8 sigue abierto porque nadie lo arregló | `docs/targets.md` | **Baja** |
 | 19 | **`docs/research/01-*`** | Auditoría del NCM contra la especificación | Correcta cuando se escribió, **hoy parcialmente obsoleta**: afirma que no existe puente tokenizador↔transformer ni nested dropout, y ambos entraron el 2026-10-28 | `docs/research/01-*.md` §2.2 frente a `layer_fragment.py:447` (`FrameProjection`) y `:511-526` (`nested_dropout`) | **Baja** |
 | 20 | **CHANGELOG** — **corregido en la `v3.0.0`** | Una sección por versión | Tuvo **dos encabezados `## [2.3.0]`** durante la `v2.3.0`/`2.4.0`: uno en `:95` con tres entradas huérfanas duplicadas y el real en `:118`. Se eliminaron las 23 líneas duplicadas tras comprobar que las tres entradas también estaban en `2.4.0` | `CHANGELOG.md` | **Baja** |
-| 21 | **El tap de conocimiento** — **cerrado en parte el 2026-10-29 (`758d653`, `0c5ccd0`)** | Que la IA mayor consulte a las pequeñas y **se lleve algo** | Existe el registro: `--tap <ruta>` guarda cada consulta a un par en un JSONL (prompt, respuesta, nota, quién contestó, cuándo), se publica por `GET /v1/tap/export`, y la calidad media medida **decide el enrutado** por delante de la latencia. Lo que no existe es el aprendizaje: el tap **no mueve pesos**. Convertir el fichero en un adaptador es `W2` de `targets.md` §3 | §2.3 de este documento; `crates/core/hecate-node/src/tap.rs`; `architecture/v3-ingress-federation.md` §10 | **Media** |
-| 22 | **Un salto del pipeline es un punto único de fallo** — **abierto, medido el 2026-10-29 (`2e661d0`)** | Tolerar la caída de un nodo del medio «con menos capacidad» | La cadena **se rompe**: la tabla de reenvío tiene una dirección por capa (`worker.rs:88`) y no hay reintento (`:741`). `failover()` existe pero vive en el plano de control y repara la petición **siguiente**. Los procesos de los extremos siguen vivos (~2 s de plazo por salto muerto) | `docs/benchmarks/pipeline-failover.md`; `tests/pipeline.rs::matar_el_nodo_del_medio_...`; `targets.md` §2.8 | **Alta** |
+| 21 | **El tap de conocimiento** — **cerrada el 2026-10-29 (`3026061`, `d47d8de`)** | Que la IA mayor consulte a las pequeñas y **se lleve algo** | El ciclo está completo: `--tap <ruta>` registra cada consulta, `GET /v1/tap/export` lo publica, la calidad media decide el enrutado **y** `telomerase/tap_adapter.py` convierte el fichero en un adaptador LoRA entrenado cuyo `payload` entra directo en `merge_payloads`. Lo que el adaptador aprende, y se dice en el módulo y en el benchmark, es a predecir la **trama siguiente** de las respuestas servidas —un frontend de bytes, no una representación semántica— sobre un sustrato sintético | `python/hecate/telomerase/tap_adapter.py`; `docs/benchmarks/tap-to-lora.md`; `architecture/v3-ingress-federation.md` §10.6 | **Baja** (era Media) |
+| 22 | **Un salto del pipeline es un punto único de fallo** — **decidida sin implementar el 2026-10-29 (`83f411a`)** | Tolerar la caída de un nodo del medio «con menos capacidad» | La cadena **se rompe**: la tabla de reenvío tiene una dirección por capa (`worker.rs:88`) y no hay reintento (`:746`). `failover()` existe pero vive en el plano de control y repara la petición **siguiente**. El ADR 0022 elige la opción B2 —el plano de control empuja varias direcciones por capa y el worker las prueba sin conocer el plan— y **rechaza la opción A por medición**: reintentar el mismo puerto cuesta otros ~2 s y da el mismo `os error 10061`. Sigue siendo un SPOF hasta que B2 se codifique | `docs/adr/0022-pipeline-failover.md`; `docs/benchmarks/pipeline-failover.md`; `tests/pipeline.rs::matar_el_nodo_del_medio_...`; `targets.md` §2.8 | **Alta** |
+| 23 | **`peer_quality`: la nota comparada entre prompts** — **abierta, encontrada el 2026-10-29** | Un número que ordena pares por calidad | `quality.rs` dice, en el contrato del trait, que las puntuaciones **sólo se comparan dentro del mismo prompt**: «dos respuestas a preguntas distintas con 0,8 no son igual de buenas». Y `PeerReliability` promedia justo eso: cada par acumula una EWMA de notas de **prompts distintos**, y el router ordena por ella antes que por latencia. Dos pares con 0,8 pueden ser un especialista bueno en preguntas fáciles y uno malo en preguntas difíciles | `quality.rs:44-49` (el contrato) frente a `ingress.rs:2469-2478` (`medir_calidad` → `registrar_calidad`) y el orden por calidad del router | **Media** |
+| 24 | **`--skill-aggregate vote` puede ser peor que `k = 1`** — **medido el 2026-10-29 (`34cf2cb`)** | Agregar `k` respuestas y quedarse con la mejor | Agrupa por texto normalizado y gana el grupo con más votos; en empate, el primero. Con especialistas que **discrepan**, votar es quedarse con el primero pagando `k` veces el cómputo: medido, 0,2522 frente a 0,2522. Con un relleno **compartido**, dos torpes forman mayoría contra el que sabía: 0,0476 frente a 0,2522, un 81 % peor que no agregar. `quality` con los mismos datos saca 0,6467 | `docs/benchmarks/k-comparison.md`; `ingress.rs:2832` (`agregar_por_voto`) | **Media** |
+| 25 | **El banco de calidad no es reutilizable desde `tests/`** — **abierta, encontrada el 2026-10-29** | Un instrumento de medida que cualquiera pueda usar | `benchmark_quality` (100 tareas y el juez con referencia) está declarado `#[cfg(test)] mod` dentro del **binario** `hecate-node`, que declara `[[bin]]` y no declara `[lib]`. Un fichero de `tests/` es un crate aparte: no ve ese módulo. La medición de `k` se hizo dentro del módulo del banco por eso, no por gusto | `crates/core/hecate-node/Cargo.toml` (`[[bin]]`, sin `[lib]`); `main.rs:16-17`; `docs/benchmarks/k-comparison.md` §«Por qué la medición vive en `src/`» | **Baja** |
+| 26 | **`--tls-client-ca` promete identidad y da pertenencia** — **abierta por diseño, declarada el 2026-10-29 (`ca82530`)** | Identidad del cliente | `rustls` valida la cadena contra la CA y **no mira el `subject`**: todos los certificados de la misma CA son iguales de válidos, con los mismos permisos. No hay autorización por usuario. Segundo detalle que el nombre tampoco dice: pasar un certificado de **hoja** como `--tls-client-ca` se acepta al cargar —`webpki` no comprueba `basicConstraints` en el ancla— y el fallo aparece en el primer cliente | `tls.rs` (`un_certificado_de_hoja_como_ca_se_acepta_y_eso_es_una_trampa`); `SECURITY.md` §«Mutual TLS on the ingress» | **Baja** |
 
 ---
 
-## 2. Las cuatro que importan
+## 2. Las cinco que importan
 
 El resto son despistes de nombre. Estas cuatro son el producto.
 
@@ -78,7 +89,7 @@ Consecuencia medible: el objetivo «cada capa en un ordenador» está implementa
 *planificación*, no como *ejecución*. Un usuario que arranque el binario hoy obtiene un
 enrutador, no un pipeline.
 
-### 2.3 El «tap» no existe — **cerrado en parte en la `v3.1.0`**
+### 2.3 El «tap» no existía — **cerrado en la `v3.2.0`**
 
 Es el objetivo más distintivo de la declaración inicial y el más ausente: `git grep -w -i tap`
 sobre todo el código no devolvía **nada**. Lo más parecido eran dos cosas que no lo son:
@@ -96,12 +107,15 @@ JSONL persistente —prompt, respuesta, nota del juez, quién contestó y cuánd
 el router ordena por ella antes que por latencia, así que lo que se observa al preguntar cambia a
 quién se pregunta después.
 
-**Qué sigue faltando, y es la mitad que importa.** El tap **no mueve pesos**. La única pieza del
-repositorio que transfiere conocimiento entre nodos sigue siendo la telomerasa, y lo hace por
-**promedio de pesos** (FedAvg), no por consulta. El fichero es el material; convertirlo en un
-adaptador que la telomerasa promedie y un nodo aplique es `W2` de
-[`targets.md`](../targets.md) §3, y sigue abierto. Ver
-[`architecture/v3-ingress-federation.md`](../architecture/v3-ingress-federation.md) §10.
+**Qué sigue faltando, y es la mitad que importa.** ~~El tap **no mueve pesos**.~~ **Ya los mueve
+(`v3.2.0`).** `python/hecate/telomerase/tap_adapter.py` lee el fichero, filtra por nota y produce un
+adaptador LoRA cuyo `payload` entra directo en `merge_payloads`. Lo que **no** hace, y está escrito
+en el módulo y en [`benchmarks/tap-to-lora.md`](../benchmarks/tap-to-lora.md), es aprender
+preferencias: `NcmTokenizer.text_to_frames` es un frontend de bytes, así que lo que se aprende es a
+predecir la trama siguiente, y el sustrato es un fragmento sintético cuyos deltas valen para él y
+para ningún otro modelo. El ciclo está cerrado; la calidad de lo que transporta sigue abierta, y es
+la misma deuda que la fila 1 de esta tabla. Ver
+[`architecture/v3-ingress-federation.md`](../architecture/v3-ingress-federation.md) §10.6.
 
 ### 2.4 La escala se recortó sin decirlo
 
@@ -109,6 +123,34 @@ El objetivo habla de 10 000 ordenadores. El README dice 2–100. Entre esos dos 
 un análisis: hay un cambio de cifra. Lo medido son tres o cuatro procesos en loopback.
 Cualquier afirmación sobre escalar a miles de nodos —y el proyecto no la hace, pero el
 objetivo la pedía— carece de instrumento.
+
+### 2.5 El enrutado usa una nota que su propio contrato prohíbe comparar
+
+Esta es la quinta y la encontró la `v3.2.0`, no la auditoría original. Es corta de contar y
+vergonzosa de leer:
+
+- `quality.rs:44-49` dice, en el contrato del trait, que el resultado «está en `[0, 1]`» y que
+  «las puntuaciones **sólo se comparan dentro del mismo prompt**. Dos respuestas a preguntas
+  distintas con puntuación 0,8 no son igual de buenas».
+- `ingress.rs:2469` (`medir_calidad`) llama a `self.reliability.registrar_calidad(peer, nota)` sin
+  pasar el prompt.
+- `PeerReliability` acumula una EWMA por par y el router **ordena por ella antes que por
+  latencia**.
+
+El resultado es que el enjambre elige a quién preguntar comparando exactamente lo que su propio
+módulo de calidad dice que no se puede comparar. Un par que contestó veinte preguntas fáciles con
+0,8 queda por delante de uno que contestó veinte difíciles con 0,7, y la segunda nota puede ser la
+mejor de las dos.
+
+**Qué falta para que el nombre sea verdad:** o una nota normalizada por prompt —lo que exige
+recordar la dificultad medida de cada uno—, o un juez que dé una puntuación comparable entre
+tareas, que es exactamente el conjunto de referencia de `docs/targets.md` §2.3 y sigue sin pesos
+calibrados. Se puede arreglar la mitad barata: guardar en `PeerReliability` la nota **relativa a la
+media del prompt** en vez de la absoluta.
+
+**Por qué no se ha arreglado aquí:** cambiar la EWMA cambia a quién se pregunta, y eso mueve todos
+los benchmarks de enrutado del repositorio. Merece su ticket y sus números, no un cambio de paso
+dentro de una sesión de cierre de deudas documentales.
 
 ---
 
