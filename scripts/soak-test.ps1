@@ -63,7 +63,29 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($OutDir)) {
     # Fuera de OneDrive: el CSV crece y no debe viajar en la sincronizacion.
-    $OutDir = Join-Path (Split-Path -Parent $repo) 'hecate-target\soak'
+    #
+    # El destino se pregunta a cargo en vez de deducirlo de la ruta del repositorio.
+    # La version anterior usaba `Split-Path -Parent $repo`, que da el Escritorio, y el
+    # Escritorio esta DENTRO de OneDrive: el comentario decia "fuera" y el codigo
+    # escribia dentro. Medido el 2026-10-29: los tres ficheros de la primera prueba
+    # (soak-20261029-174211.*) aparecieron en
+    # `OneDrive\Escritorio\hecate-target\soak`. `target` ya vive fuera por la union
+    # de directorios, asi que colgar el CSV de ahi mantiene una sola regla: lo que se
+    # regenera no se sincroniza.
+    $OutDir = ''
+    try {
+        $meta = cargo metadata --no-deps --format-version 1 2>$null | ConvertFrom-Json
+        if ($meta -and $meta.target_directory) {
+            $OutDir = Join-Path $meta.target_directory 'soak'
+        }
+    } catch {
+        # cargo no esta en el PATH: se cae al target del repositorio, que sigue
+        # sirviendo aunque acabe dentro de OneDrive. Mejor un CSV mal ubicado que
+        # una prueba que no arranca.
+    }
+    if ([string]::IsNullOrWhiteSpace($OutDir)) {
+        $OutDir = Join-Path $repo 'target\soak'
+    }
 }
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Force -Path $OutDir | Out-Null }
 
