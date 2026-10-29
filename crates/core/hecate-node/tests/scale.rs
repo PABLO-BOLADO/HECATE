@@ -36,6 +36,10 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 /// Pares que se levantan además de la cabeza.
 const PARES: usize = 9;
+/// Pares del test de veinte. Diecinueve pares y una cabeza son veinte procesos.
+const PARES_VEINTE: usize = 19;
+/// Especialistas que se reclutan por consulta en el test de veinte.
+const TOP_K: usize = 3;
 /// Peticiones de la muestra.
 const PETICIONES: usize = 100;
 
@@ -210,4 +214,150 @@ async fn diez_nodos_atienden_cien_peticiones_repartidas() {
         "las peticiones no se repartieron entre los {PARES} pares: solo {} destinos distintos",
         destinos.len()
     );
+}
+
+/// Veinte procesos y `--skill-top-k 3`: veinte nodos, tres especialistas por consulta.
+///
+/// # Qué cambia respecto del test de diez
+///
+/// No es «el mismo test con más nodos». En el de diez cada petición **nombra** el modelo que quiere,
+/// así que el router elige un destino y el coste es un reenvío. Aquí la petición **no** nombra
+/// modelo: se clasifica la skill del prompt (`resolve_skill`, heurística léxica → `code`), el
+/// operador ha declarado `--skill` para cada modelo remoto, y con `--skill-top-k 3` el ingress
+/// recluta tres especialistas distintos y celebra una carrera. Es el camino completo —clasificar,
+/// seleccionar, reclutar, correr y quedarse con la primera respuesta— sobre veinte procesos.
+///
+/// # Por qué los tres reclutados son alcanzables sin gossip
+///
+/// Porque `--skill modelo=skill` en la cabeza marca los modelos **remotos** por nombre:
+/// `build_registry` etiqueta cada experto remoto con la skill que el operador declaró para su
+/// modelo. Sin esas declaraciones el router no sabría que `ncm-p7` es de código y no reclutaría a
+/// nadie; el test no dependería de un anuncio ni de mDNS, que es lo que lo hace determinista.
+///
+/// # El p95 y el punto de ruptura
+///
+/// El ticket pedía documentar el punto de ruptura si el p95 superaba los 100 ms. Con el
+/// `--mock-backend` el motor no genera texto: lo que se mide es el andamio. Si sale por encima de
+/// 100 ms, lo que se documenta es el andamio; si el motor fuera real, el número no diría nada de
+/// esto.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn veinte_nodos_atienden_cien_peticiones_con_tres_especialistas() {
+    // Los diecinueve pares, cada uno con su modelo.
+    let mut pares = Vec::new();
+    for i in 0..PARES_VEINTE {
+        pares.push(arrancar(&format!("par-{i:02}"), &format!("ncm-p{i}"), &[]).await);
+    }
+
+    // La cabeza: semillas (id=url,modelo) y, además, la skill de **cada** modelo remoto. El
+    // vocabulario es del operador y vive en la cabeza; los pares no necesitan saberlo.
+    let mut extra = Vec::new();
+    for (i, par) in pares.iter().enumerate() {
+        extra.push("--ingress-seed".to_owned());
+        extra.push(format!("par-{i:02}=http://{},ncm-p{i}", par.ingress));
+        extra.push("--skill".to_owned());
+        extra.push(format!("ncm-p{i}=code"));
+    }
+    extra.push("--skill".to_owned());
+    extra.push("ncm-chat=chat".to_owned());
+    extra.push("--skill-top-k".to_owned());
+    extra.push(TOP_K.to_string());
+    // El fan-out replicado se deja en 1: esta prueba mide reclutamiento por skill, no la carrera
+    // entre réplicas del mismo modelo, que ya tiene su propia prueba.
+    extra.push("--replicated-read-fanout".to_owned());
+    extra.push("1".to_owned());
+    extra.push("--discovery-wait-ms".to_owned());
+    extra.push("0".to_owned());
+    let cabeza = arrancar("cabeza", "ncm-chat", &extra).await;
+
+    // Calentamiento: la primera petición a cada par paga la conexión y no representa nada.
+    for i in 0..PARES_VEINTE {
+        let _ = pedir(cabeza.ingress, &format!("ncm-p{i}"), "calentamiento").await;
+    }
+
+    // `funcion` y `rust` están en la lista de `CODE_KEYWORDS`: la consulta se clasifica como
+    // `code`, que es lo que activa el selector por skill. Sin modelo explícito, para que la skill
+    // pueda elegir en vez de filtrar.
+    let mut latencias = Vec::with_capacity(PETICIONES);
+    let mut exitos = 0usize;
+    let mut reclutados = std::collections::BTreeSet::new();
+    for _ in 0..PETICIONES {
+        let arranque = Instant::now();
+        let (estado, cuerpo) =
+            pedir_sin_modelo(cabeza.ingress, "escribe una funcion en rust").await;
+        latencias.push(arranque.elapsed().as_secs_f64() * 1000.0);
+        if estado == 200 {
+            exitos += 1;
+            if let Ok(valor) = serde_json::from_str::<serde_json::Value>(&cuerpo) {
+                if let Some(modelos) = valor["skill_moe_models"].as_array() {
+                    for modelo in modelos {
+                        if let Some(nombre) = modelo.as_str() {
+                            reclutados.insert(nombre.to_owned());
+                        }
+                    }
+                }
+                assert_eq!(
+                    valor["skill_moe"].as_u64(),
+                    Some(u64::try_from(TOP_K).expect("TOP_K cabe en u64")),
+                    "cada consulta tiene que reclutar {TOP_K} especialistas: {valor}"
+                );
+            }
+        }
+    }
+    let mut ordenadas = latencias.clone();
+    ordenadas.sort_by(f64::total_cmp);
+    let p50 = percentil(&ordenadas, 0.50);
+    let p95 = percentil(&ordenadas, 0.95);
+    let p99 = percentil(&ordenadas, 0.99);
+    println!(
+        "escala · {} nodos · top-k {TOP_K} · {} peticiones · exitos {exitos}/{} · p50 {p50:.2} ms · p95 {p95:.2} ms · p99 {p99:.2} ms",
+        PARES_VEINTE + 1,
+        PETICIONES,
+        PETICIONES
+    );
+    assert_eq!(
+        exitos, PETICIONES,
+        "las {PETICIONES} peticiones tienen que responder 200"
+    );
+    // Diecinueve pares y tres reclutados por consulta: en cien consultas tienen que haber salido
+    // más de tres modelos distintos. Si sólo aparecieran tres, el test estaría midiendo la misma
+    // terna cien veces, y el reparto no sería entre veinte procesos.
+    assert!(
+        reclutados.len() > TOP_K,
+        "el reclutamiento se quedó en {} modelos distintos: {reclutados:?}",
+        reclutados.len()
+    );
+}
+
+/// Pide sin nombrar modelo, que es como la skill puede elegir en vez de filtrar.
+async fn pedir_sin_modelo(direccion: SocketAddr, prompt: &str) -> (u16, String) {
+    let mut flujo = tokio::net::TcpStream::connect(direccion)
+        .await
+        .expect("conecta al ingress");
+    let cuerpo = format!("{{\"prompt\":\"{prompt}\"}}");
+    let peticion = format!(
+        "POST /v1/completions HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\
+         Content-Type: application/json\r\nConnection: close\r\n\r\n{cuerpo}",
+        cuerpo.len()
+    );
+    flujo.write_all(peticion.as_bytes()).await.expect("escribe");
+    let mut buffer = Vec::new();
+    let mut trozo = [0u8; 8192];
+    loop {
+        let leido = tokio::time::timeout(Duration::from_secs(20), flujo.read(&mut trozo))
+            .await
+            .expect("responde en 20 s")
+            .expect("lee");
+        if leido == 0 {
+            break;
+        }
+        buffer.extend_from_slice(&trozo[..leido]);
+    }
+    let texto = String::from_utf8_lossy(&buffer).into_owned();
+    let (cabeceras, resto) = texto.split_once("\r\n\r\n").unwrap_or((&texto, ""));
+    let estado = cabeceras
+        .split_whitespace()
+        .nth(1)
+        .and_then(|codigo| codigo.parse().ok())
+        .unwrap_or(0);
+    (estado, resto.to_owned())
 }
