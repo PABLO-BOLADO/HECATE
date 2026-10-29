@@ -120,14 +120,21 @@ Biology is not decoration here: every term has an exact counterpart in the code.
 
 ---
 
-## 3. Operating modes: four, not three
+## 3. Operating modes: three states and one transition
 
-| Mode | When | What it does | State |
+The roadmap called these four *modes*. The code has three states and one action, and
+[ADR 0023](docs/adr/0023-four-modes-disposition.md) records why the fourth is not a state.
+
+| State | When | What it does | `NodeMode` |
 | --- | --- | --- | --- |
-| **Autonomous node** | One machine working alone with its local AI. | Runs its fragments and trains its adapter; does not depend on the swarm. | — |
-| **Swarm** | 2–100 machines on the same LAN. | `N` concurrent pipelines with per-layer replicas; the router picks the cheapest copy per model. | `healthy` |
-| **Growth** | Hardware is added. | `growth_decision` decides whether to replicate, extend depth or add an expert, without restarting. | `healthy` |
-| **Degraded** | A node falls with no complete replica. | Reroutes to the replica, splices by layer, or serves `ncm-tiny`. Never stops serving unless no node is left alive. | `degraded` |
+| **Autonomous** | One machine working alone with its local AI. | Runs its fragments and does not depend on the swarm. It does **not** train its adapter on its own: `tap_adapter.py` can train from what the node served, and nothing calls it from the node loop yet. | `Standalone` |
+| **Swarm** | 2–100 machines on the same LAN. | `N` concurrent pipelines with per-layer replicas; the router picks the cheapest copy per model. | `Cluster { role, peers }` |
+| **Degraded** | A node falls with no complete replica. | Reroutes to the replica, splices by layer, or serves `ncm-tiny`. Never stops serving unless no node is left alive. | `Degraded { reason, active_peers }` |
+
+The fourth name is a **transition**, not a state: when hardware is added, `growth_decision` returns a
+`GrowthAction` —`Replicate`, `ExtendDepth` or `AddExpert`— and applying it changes **what each node
+runs**, not **which state it is in**. A node that grows is `Standalone` or `Cluster` before and
+after.
 
 ---
 
