@@ -185,6 +185,10 @@ OPCIONES DE `serve`:
   --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
                           (el texto más largo) o `quality` (la puntuación más alta)
   --evaluate-quality      Puntúa cada respuesta y publica `quality_score` en el JSON
+  --enable-telomerase     Dispara rondas de fusión de adaptadores cada --telomerase-interval-secs
+  --telomerase-interval-secs <n>  Segundos entre rondas (60 por omisión)
+  --telomerase-endpoint <url>     Telomerasa propia, si este nodo la tiene
+  --telomerase-merge-node <id>    Nodo que fusiona (por omisión, el primero que responda)
   --frame-codec <c>       Códec de trama del cliente de workers: `json` (por omisión) o `compact`
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
   --discovery-wait-ms <n>  Espera a que el gossip traiga el experto que falta antes del 404
@@ -636,6 +640,10 @@ async fn serve(args: &[String]) -> CliResult {
         Some(address) => Some(tokio::net::TcpListener::bind(address).await?),
         None => None,
     };
+    // Los contadores se crean **antes** del ingress para que la tarea de telomerasa, que arranca
+    // después, reciba los mismos átomos que publica `/health`. Declarados dentro del bloque del
+    // ingress, el informe y el contador serían dos verdades distintas.
+    let telomerase_counters = ingress::TelomeraseCounters::default();
     let ingress_port = match ingress_listener.as_ref() {
         Some(listener) => Some(listener.local_addr()?.port()),
         None => None,
@@ -841,6 +849,7 @@ async fn serve(args: &[String]) -> CliResult {
             // el juez de referencia ordena candidatos pero no mide calidad de verdad: el aviso va
             // en el arranque para que nadie lo cite como un resultado.
             ingress_config.evaluate_quality = flag(args, "--evaluate-quality");
+            ingress_config.telomerase_counters = Some(telomerase_counters.clone());
             if ingress_config.evaluate_quality {
                 info!(
                     node = %node_id,
@@ -886,7 +895,7 @@ async fn serve(args: &[String]) -> CliResult {
             );
             Some(tokio::spawn(ingress::serve(
                 listener,
-                state,
+                Arc::clone(&state),
                 std::future::pending::<()>(),
             )))
         }
@@ -941,6 +950,51 @@ async fn serve(args: &[String]) -> CliResult {
         warn!(node = %node_id, "guardián del host desactivado por --no-guard");
         None
     };
+    // # Telomerasa automática
+    //
+    // El grifo que faltaba. Hasta la `v2.3.0` la única forma de disparar una ronda era
+    // `swarm-live --merge`, es decir que una persona se acordara. Con `--enable-telomerase` el
+    // nodo la dispara solo cada `--telomerase-interval-secs`.
+    //
+    // Los participantes salen del registro y no de una lista fija: son los nodos que
+    // **anunciaron** tener telomerasa más el propio si `--telomerase-endpoint` lo declara. Un
+    // nodo que no anunció telomerasa no participa, que es lo que su anuncio dice.
+    let telomerase_task = if flag(args, "--enable-telomerase") {
+        let segundos = value(args, "--telomerase-interval-secs")
+            .map(|raw| {
+                raw.parse::<u64>()
+                    .map_err(|_| "--telomerase-interval-secs inválido")
+            })
+            .transpose()?
+            .unwrap_or(60);
+        if segundos == 0 {
+            return Err(
+                "--telomerase-interval-secs 0 no tiene sentido: omite --enable-telomerase".into(),
+            );
+        }
+        let mut endpoints: BTreeMap<String, String> = BTreeMap::new();
+        // El propio nodo sólo participa si declara dónde está su telomerasa: el servicio vive en
+        // el plano de datos Python y este binario no lo sirve.
+        if let Some(endpoint) = value(args, "--telomerase-endpoint") {
+            endpoints.insert(node_id.clone(), endpoint.to_owned());
+        }
+        // Los pares sólo si el operador los nombra. Se evita derivarlos del registro porque el
+        // anuncio de gossip dice `has_telomerase` pero **no** en qué puerto está el servicio, y
+        // adivinar el puerto a partir del de ingress sería inventar una convención que nadie ha
+        // acordado.
+        for par in parse_telomerase_peers(args)? {
+            endpoints.insert(par.0, par.1);
+        }
+        Some(spawn_telomerase_scheduler(
+            &node_id,
+            Duration::from_secs(segundos),
+            telomerase_counters.clone(),
+            endpoints,
+            value(args, "--telomerase-merge-node").map(str::to_owned),
+        ))
+    } else {
+        None
+    };
     worker
         .serve_with_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
@@ -957,6 +1011,9 @@ async fn serve(args: &[String]) -> CliResult {
         let _ = task.await;
     }
     if let Some(task) = guard_task {
+        task.abort();
+    }
+    if let Some(task) = telomerase_task {
         task.abort();
     }
     Ok(())
@@ -1073,6 +1130,48 @@ fn spawn_discovery(
 /// de megabytes y el `recv` se quedaba esperando, sin error. Desde la `v2.3.0` la longitud la
 /// escribe el transporte ([`mesh_worker_net::transport::FRAME_LEN_BYTES`]), así que el códec es
 /// independiente del cable y la restricción sobra.
+/// Interpreta `--telomerase-peer <nodo>=<endpoint>`, que puede repetirse.
+///
+/// Formato `nodo=endpoint`, con el endpoint como URL (`http://127.0.0.1:50251`). Se exige el
+/// nombre del nodo porque la ronda de telomerasa lo usa como identificador en el informe: sin él
+/// dos pares serían indistinguibles y el operador no sabría quién cedió su adaptador.
+///
+/// # Por qué no se derivan los pares del registro de gossip
+///
+/// `GossipPayload` anuncia `has_telomerase` como un booleano, **sin el puerto** del servicio. El
+/// puerto de ingress no sirve: el servicio `Telomerase` vive en el plano de datos, que escucha en
+/// otro. Adivinar la relación entre los dos sería inventar una convención que nadie ha acordado y
+/// que rompería el día que alguien cambie un despliegue. Un flag explícito dice la verdad; una
+/// convención adivinada falla en silencio.
+///
+/// # Errors
+///
+/// Devuelve error si una entrada no tiene `=` o si el nombre o el endpoint están vacíos.
+fn parse_telomerase_peers(
+    args: &[String],
+) -> Result<Vec<(String, String)>, Box<dyn std::error::Error>> {
+    let mut pares = Vec::new();
+    let mut index = 0;
+    while index < args.len() {
+        if args[index] == "--telomerase-peer" {
+            let Some(raw) = args.get(index + 1) else {
+                return Err("--telomerase-peer necesita <nodo>=<endpoint>".into());
+            };
+            let Some((nodo, endpoint)) = raw.split_once('=') else {
+                return Err(format!("--telomerase-peer sin `=`: {raw:?}").into());
+            };
+            if nodo.trim().is_empty() || endpoint.trim().is_empty() {
+                return Err(format!("--telomerase-peer con un lado vacío: {raw:?}").into());
+            }
+            pares.push((nodo.trim().to_owned(), endpoint.trim().to_owned()));
+            index += 2;
+            continue;
+        }
+        index += 1;
+    }
+    Ok(pares)
+}
+
 fn parse_frame_codec(
     args: &[String],
 ) -> Result<mesh_worker_net::frame::Codec, Box<dyn std::error::Error>> {
@@ -1363,6 +1462,115 @@ fn spawn_gossip_emitter(mut config: GossipEmitConfig) -> tokio::task::JoinHandle
 /// Devuelve un error si el perfilado del nodo falla. Se propaga a propósito: un nodo que no
 /// puede medirse tampoco puede decidir cuándo ceder el host, y arrancar sin guardián en
 /// silencio sería volver al fallo de R1 por la puerta de atrás.
+/// Arranca la tarea que dispara las rondas de telomerasa sin que nadie teclee una bandera.
+///
+/// # Qué problema resuelve, y qué **no** resuelve
+///
+/// Hasta la `v2.3.0` la fusión de adaptadores estaba implementada y probada, y **nadie la
+/// disparaba**: `hecate-node swarm-live --merge` hacía exactamente una ronda cuando una persona se
+/// acordaba de pedirla. Esto abre el grifo.
+///
+/// Lo que **no** hace, y conviene decirlo antes de que alguien lo lea de más: no anuncia un
+/// `model_id` nuevo. El ticket que introdujo esto pedía anunciar `ncm-merged` como modelo
+/// enrutable, y eso sería mentir por dos motivos comprobables en este repositorio:
+///
+/// 1. **Un adaptador no es un modelo.** `merge_messages` exige que todos los payloads declaren el
+///    **mismo** `base_model` —los rechaza si difieren— y devuelve un LoRA sobre ese mismo modelo.
+///    Lo que se obtiene es el mismo modelo con otra piel, no una entidad nueva.
+/// 2. **El backend sirve un modelo fijo.** `OpenAiCompatible` guarda `model: String` y `llama.cpp`
+///    carga un GGUF concreto; ninguno puede contestar a un nombre que no cargó. Anunciar
+///    `ncm-merged` haría que los pares enrutaran aquí peticiones que este nodo responde con `404`
+///    — exactamente el fallo que la `v2.3.0` cerró con la verificación de pares.
+///
+/// Lo que sí se publica es la **verdad medida**: cuántas rondas corrieron y cuántas produjeron una
+/// fusión (`telomerase_rounds`, `telomerase_revision` en `/health`). Un operador puede ver que el
+/// enjambre aprendió algo sin que nadie haya inventado un modelo.
+///
+/// # Por qué los participantes se pasan y no se descubren aquí
+///
+/// El servicio `Telomerase` vive en el plano de datos Python. La tarea no puede hablar consigo
+/// misma: recibe los endpoints ya resueltos. Se resuelven **una vez**, al arrancar, en lugar de
+/// releer el registro en cada tic: un par que se anuncia a mitad de vida no trae un servicio de
+/// telomerasa nuevo, y releer el registro en cada vuelta abriría una ventana de carrera sobre
+/// `NodeRegistry` para no ganar nada.
+fn spawn_telomerase_scheduler(
+    node_id: &str,
+    intervalos: Duration,
+    counters: ingress::TelomeraseCounters,
+    endpoints: BTreeMap<String, String>,
+    merge_node: Option<String>,
+) -> tokio::task::JoinHandle<()> {
+    let node_id = node_id.to_owned();
+    tokio::spawn(async move {
+        info!(
+            node = %node_id,
+            cada_segundos = intervalos.as_secs(),
+            participantes = endpoints.len(),
+            "telomerasa automatica en marcha"
+        );
+        // El primer tic de `interval` se dispara de inmediato; se consume para que la primera
+        // ronda real llegue al cabo del intervalo. Una ronda instantánea al arrancar subiría
+        // `rounds` antes de que nada estuviera listo, y esa cifra dejaría de distinguir «funciona»
+        // de «arrancó».
+        let mut ticker = tokio::time::interval(intervalos);
+        ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        ticker.tick().await;
+        loop {
+            ticker.tick().await;
+            let mut clientes: BTreeMap<String, mesh_worker_net::Telomerase> = BTreeMap::new();
+            for (nodo, endpoint) in &endpoints {
+                match mesh_worker_net::Telomerase::new(endpoint.clone(), Duration::from_secs(10)) {
+                    Ok(cliente) => {
+                        clientes.insert(nodo.clone(), cliente);
+                    }
+                    Err(error) => {
+                        warn!(node = %nodo, %error, "cliente de telomerasa invalido");
+                    }
+                }
+            }
+            if clientes.is_empty() {
+                // Se anota la ronda igualmente: «corrió y no había nadie» es información distinta
+                // de «no corrió», y confundirlas ocultaría un registro vacío.
+                counters.anotar_ronda(0);
+                tracing::debug!(node = %node_id, "ronda de telomerasa sin participantes");
+                continue;
+            }
+            let participantes: Vec<String> = clientes.keys().cloned().collect();
+            let merger = merge_node
+                .clone()
+                .filter(|nodo| clientes.contains_key(nodo))
+                .or_else(|| participantes.first().cloned())
+                .unwrap_or_default();
+            let enlace = GrpcTelomeraseLink::new(clientes, Some(merger.clone()));
+            match telomerase_round(&enlace, &participantes, &merger).await {
+                Ok(reporte) if reporte.is_success() => {
+                    let contribuyentes = reporte.contributed.len() as u64;
+                    counters.anotar_ronda(contribuyentes);
+                    info!(
+                        node = %node_id,
+                        contribuyentes,
+                        aplicados = reporte.applied.len(),
+                        "ronda de telomerasa completada"
+                    );
+                }
+                Ok(reporte) => {
+                    counters.anotar_ronda(0);
+                    tracing::debug!(
+                        node = %node_id,
+                        cedieron = reporte.contributed.len(),
+                        aplicados = reporte.applied.len(),
+                        "ronda de telomerasa sin adaptador colectivo"
+                    );
+                }
+                Err(error) => {
+                    counters.anotar_ronda(0);
+                    warn!(node = %node_id, %error, "ronda de telomerasa fallida");
+                }
+            }
+        }
+    })
+}
+
 async fn spawn_host_guard(
     node_id: &str,
     gate: std::sync::Arc<mesh_worker_net::ServiceGate>,

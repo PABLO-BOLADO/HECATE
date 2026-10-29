@@ -643,6 +643,49 @@ pub struct IngressState {
     /// El juez que puntúa. Sustituible para que un evaluador de verdad entre sin tocar el camino
     /// de la petición.
     evaluator: Arc<dyn crate::quality::QualityEvaluator>,
+    /// Rondas de telomerasa ejecutadas por la tarea de fondo.
+    ///
+    /// La tarea vive en `main.rs` y este estado sólo publica el resultado: el ingress no dispara
+    /// nada, pero es donde un operador mira. Sin esta cifra, «el grifo está abierto» sería una
+    /// afirmación sobre el código y no sobre el proceso que está corriendo.
+    telomerase_rounds: Arc<std::sync::atomic::AtomicU64>,
+    /// Rondas que produjeron un adaptador colectivo nuevo (la fusión fue posible).
+    ///
+    /// Es la «revisión» del adaptador: sube cuando el enjambre aprende algo, no cuando alguien
+    /// pregunta la hora.
+    telomerase_revision: Arc<std::sync::atomic::AtomicU64>,
+    /// Nodos que cedieron su adaptador en la última ronda con éxito.
+    telomerase_contributors: Arc<std::sync::atomic::AtomicU64>,
+}
+
+/// Contadores que la tarea de fondo de telomerasa publica a través del estado del ingress.
+///
+/// Se pasan como `Arc` sueltos y no como una referencia al estado completo por una razón
+/// concreta: la tarea de telomerasa **no debe poder leer ni mutar el registro de expertos ni el
+/// token del gossip**. Entregarle sólo lo que cuenta hace que esa restricción la imponga el
+/// compilador en vez de un comentario.
+#[derive(Debug, Clone, Default)]
+pub struct TelomeraseCounters {
+    /// Rondas ejecutadas, con o sin éxito.
+    pub rounds: Arc<std::sync::atomic::AtomicU64>,
+    /// Rondas que produjeron un adaptador colectivo nuevo.
+    pub revision: Arc<std::sync::atomic::AtomicU64>,
+    /// Nodos que cedieron su adaptador en la última ronda con éxito.
+    pub contributors: Arc<std::sync::atomic::AtomicU64>,
+}
+
+impl TelomeraseCounters {
+    /// Anota una ronda. `contribuyentes` es 0 cuando no hubo nada que fusionar.
+    pub fn anotar_ronda(&self, contribuyentes: u64) {
+        self.rounds
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        if contribuyentes > 0 {
+            self.revision
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            self.contributors
+                .store(contribuyentes, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
 }
 
 impl std::fmt::Debug for IngressState {
@@ -738,6 +781,13 @@ pub struct IngressConfig {
     /// Juez que puntúa. `None` = el [`MockEvaluator`](crate::quality::MockEvaluator), que es el de
     /// referencia.
     pub evaluator: Option<Arc<dyn crate::quality::QualityEvaluator>>,
+    /// Contadores de telomerasa que la tarea de fondo actualiza.
+    ///
+    /// `None` = el estado crea los suyos y nadie los incrementa, que es lo correcto cuando la
+    /// tarea no está arrancada. Se pasan desde fuera para que el dueño de la tarea y el dueño de
+    /// `/health` miren **los mismos** átomos: con dos juegos, el contador diría la verdad y el
+    /// informe mentiría.
+    pub telomerase_counters: Option<TelomeraseCounters>,
 }
 
 impl std::fmt::Debug for IngressConfig {
@@ -796,6 +846,7 @@ impl IngressConfig {
             skill_aggregate: SkillAggregation::First,
             evaluate_quality: false,
             evaluator: None,
+            telomerase_counters: None,
         }
     }
 }
@@ -810,6 +861,10 @@ impl IngressState {
         controller: HecateModeController,
         admission: Arc<dyn ForwardAdmission>,
     ) -> Self {
+        // Los contadores llegan de fuera si alguien va a incrementarlos (la tarea de telomerasa) y
+        // se crean aquí si no. Con dos juegos de átomos el contador diría la verdad y `/health`
+        // mentiría, que es peor que no tener contador.
+        let counters = config.telomerase_counters.unwrap_or_default();
         Self {
             node_id: config.node_id,
             model: config.model,
@@ -847,7 +902,31 @@ impl IngressState {
             evaluator: config
                 .evaluator
                 .unwrap_or_else(|| Arc::new(crate::quality::MockEvaluator::new())),
+            telomerase_rounds: Arc::clone(&counters.rounds),
+            telomerase_revision: Arc::clone(&counters.revision),
+            telomerase_contributors: Arc::clone(&counters.contributors),
         }
+    }
+
+    /// Rondas de telomerasa ejecutadas por la tarea de fondo.
+    #[must_use]
+    pub fn telomerase_rounds(&self) -> u64 {
+        self.telomerase_rounds
+            .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Revisión del adaptador colectivo: cuántas rondas produjeron una fusión.
+    #[must_use]
+    pub fn telomerase_revision(&self) -> u64 {
+        self.telomerase_revision
+            .load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Nodos que cedieron su adaptador en la última ronda con éxito.
+    #[must_use]
+    pub fn telomerase_contributors(&self) -> u64 {
+        self.telomerase_contributors
+            .load(std::sync::atomic::Ordering::Relaxed)
     }
 
     /// Identificador del nodo.
@@ -3070,6 +3149,12 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                     "peer_queries_answered": state.peer_queries_answered(),
                     "peer_queries_relayed": state.peer_queries_relayed(),
             "peers_rejected": state.peers_rejected(),
+                    // Telomerasa: si la tarea de fondo está viva se ve aquí. Una ronda que no
+                    // produce fusión sube `rounds` y no `revision`, y esa diferencia es la que
+                    // distingue «el grifo está abierto» de «el enjambre aprendió algo».
+                    "telomerase_rounds": state.telomerase_rounds(),
+                    "telomerase_revision": state.telomerase_revision(),
+                    "telomerase_contributors": state.telomerase_contributors(),
                     "gossip_require_signed": state.require_signed_gossip,
                     "gossip_pinned_nodes": state.pinned_nodes(),
                 }),
