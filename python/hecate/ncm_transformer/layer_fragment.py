@@ -44,11 +44,35 @@ class _CodeDecoder(Protocol):
         ...
 
 
+class _TextDecoder(_CodeDecoder, Protocol):
+    """Lo que hace falta para volver de una trama a texto: el decodificador más el inverso.
+
+    Es un protocolo aparte de :class:`_CodeDecoder` a propósito. ``generate_coarse_to_fine``
+    solo necesita reconstruir tramas y hay llamadores que pasan un decodificador mínimo; exigirles
+    ``frames_to_text`` habría roto esa interfaz para no usarla.
+    """
+
+    def frames_to_text(self, frames: Tensor) -> str:
+        """Convierte tramas normalizadas a ``[-1, 1]`` en texto UTF-8."""
+        ...
+
+
 DTYPE: Final[torch.dtype] = torch.float32
 """Tipo de coma flotante del plano de datos (contrato gRPC: `f32` little-endian)."""
 
 STATE_FORMAT_VERSION: Final[int] = 1
 """Versión del formato de checkpoint; se valida al cargar."""
+
+TEXT_RECOVERY_AT_DEFAULTS: Final[float] = 0.0083
+"""Fracción de bytes que se recuperan exactos con los códigos **exactos** y la configuración
+por omisión del tokenizador (`codebook_size=32`, `num_stages=3`, `frame_dim=16`).
+
+Esta constante no es una promesa: es un **techo medido**. Está aquí para que quien lea
+:meth:`NcmCodeHead.forward_and_decode` no crea que el texto que devuelve es legible, y para que
+`tests/python/test_ncm_decode.py` falle si alguien cambia la capacidad y no actualiza la cifra.
+
+Medido con `scripts/train_ncm_head.py` sobre `README.md` (2 010 tramas). Ver `docs/ncm.md` §5.
+"""
 
 
 class FragmentError(ValueError):
@@ -677,6 +701,53 @@ class NcmCodeHead(nn.Module):
             raise FragmentError(f"se esperaban códigos [N, stages], llegó {tuple(codes.shape)}")
         return [tokenizer.decode_levels(codes, level) for level in range(1, total + 1)]
 
+    @torch.no_grad()
+    def forward_and_decode(
+        self,
+        activations: Tensor,
+        tokenizer: _TextDecoder,
+        levels: int | None = None,
+    ) -> str:
+        """Predice códigos desde activaciones y los devuelve **como texto**.
+
+        Es la composición que faltaba para que el plano de datos pueda contestar algo distinto
+        de una matriz de `float32`: :meth:`generate_coarse_to_fine` da tramas y
+        ``tokenizer.frames_to_text`` las convierte en UTF-8.
+
+        # Lo que devuelve, y por qué el docstring insiste
+
+        **Con la configuración por omisión del tokenizador, el texto que sale no es legible.**
+        No es un fallo de este método: es el techo del cuantizador. Con los códigos *exactos*
+        —es decir, con una cabeza perfecta— sólo el **0,83 %** de los bytes se recuperan
+        exactos, porque `codebook_size=32` con tres etapas no tiene capacidad para representar
+        256 niveles por byte. La constante :data:`TEXT_RECOVERY_AT_DEFAULTS` guarda esa medida.
+
+        El techo sube rápido con la capacidad, y está medido: `K=512` con 4 etapas recupera el
+        **13,3 %** de los bytes y `K=2048` con 4 etapas el **25,8 %**. Ver `docs/ncm.md` §5.
+
+        Es decir: este método es **el camino** para que la NCM genere texto, y todavía **no** un
+        generador de texto. Llamarlo generación y dejar que el nombre haga el trabajo sería el
+        tipo de exageración que este repositorio evita.
+
+        Args:
+            activations: Activaciones ``[N, d_model]`` o ``[B, N, d_model]`` del fragmento.
+            tokenizer: Tokenizador; se usan ``decode_levels`` y ``frames_to_text``.
+            levels: Niveles a acumular en la reconstrucción. Por omisión, todos.
+
+        Returns:
+            El texto reconstruido. Con varias ventanas de batch se concatenan en orden.
+
+        Raises:
+            FragmentError: Si ``levels`` está fuera de rango o las activaciones están vacías.
+        """
+        tramas = self.generate_coarse_to_fine(activations, tokenizer, levels)[-1]
+        if tramas.dim() <= 2:
+            return tokenizer.frames_to_text(tramas)
+        # Batch: una ventana por elemento, concatenadas en orden. El texto de cada ventana se
+        # decodifica por separado porque `frames_to_text` corta los ceros de relleno del final, y
+        # pegarlas antes de decodificar perdería esa frontera.
+        return "".join(tokenizer.frames_to_text(ventana) for ventana in tramas)
+
     # ------------------------------------------------------------------ estado
     def save(self, path: str | Path) -> None:
         """Guarda configuración y pesos de la cabeza."""
@@ -1064,6 +1135,39 @@ class NcmConditionedCodeHead(nn.Module):
         if codes.dim() != 2:
             raise FragmentError(f"se esperaban códigos [N, stages], llegó {tuple(codes.shape)}")
         return [tokenizer.decode_levels(codes, level) for level in range(1, total + 1)]
+
+    @torch.no_grad()
+    def forward_and_decode(
+        self,
+        activations: Tensor,
+        tokenizer: _TextDecoder,
+        levels: int | None = None,
+    ) -> str:
+        """Predice la cadena de códigos desde activaciones y los devuelve **como texto**.
+
+        Igual que :meth:`NcmCodeHead.forward_and_decode` en el contrato, y distinto en la
+        mecánica: aquí el código de cada nivel se predice **condicionado** al anterior, así que
+        no existe una pasada única de la que salgan todos.
+
+        El aviso del otro método vale palabra por palabra: **con la configuración por omisión
+        del tokenizador el texto no es legible**, porque el techo está en el cuantizador
+        (:data:`TEXT_RECOVERY_AT_DEFAULTS`) y no en la cabeza. Ver `docs/ncm.md` §5.
+
+        Args:
+            activations: Activaciones ``[N, d_model]`` o ``[B, N, d_model]`` del fragmento.
+            tokenizer: Tokenizador; se usan ``decode_levels`` y ``frames_to_text``.
+            levels: Niveles a acumular en la reconstrucción. Por omisión, todos.
+
+        Returns:
+            El texto reconstruido. Con varias ventanas de batch se concatenan en orden.
+
+        Raises:
+            FragmentError: Si ``levels`` está fuera de rango o las activaciones están vacías.
+        """
+        tramas = self.generate_coarse_to_fine(activations, tokenizer, levels)[-1]
+        if tramas.dim() <= 2:
+            return tokenizer.frames_to_text(tramas)
+        return "".join(tokenizer.frames_to_text(ventana) for ventana in tramas)
 
     # ------------------------------------------------------------------ estado
     def save(self, path: str | Path) -> None:

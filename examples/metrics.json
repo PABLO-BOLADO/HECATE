@@ -4,7 +4,7 @@
   "version": "2.4.0",
   "next_version": "2.5.0",
   "rust_tests": 831,
-  "python_tests": 299,
+  "python_tests": 304,
   "verify_steps": 22,
   "verify_steps_without_rust": 17,
   "docs_count": 102,

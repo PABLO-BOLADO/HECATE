@@ -16,7 +16,7 @@
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
 | Avisos de `clippy::pedantic` | **0** fuera de las excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
-| Tests de Python | **299**, 0 fallos | `pytest` |
+| Tests de Python | **304**, 0 fallos | `pytest` |
 | Errores de `ruff` | **0** (reglas `ALL`) | `ruff check python tests scripts` |
 | Errores de `mypy` | **0** en modo estricto | `mypy` sobre `python/hecate` |
 | Cobertura de Python | **94,38 %** (líneas 95,14 % · ramas 92,60 %) | `pytest --cov=hecate` |

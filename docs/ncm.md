@@ -177,8 +177,57 @@ misma comprobación en Rust antes de enviar.
 | `n_heads` | 4 | 8-16 | `d_model % n_heads == 0` es obligatorio. |
 | `d_ff` | 2 × `d_model` | 4 × `d_model` | Compromiso entre capacidad y coste. |
 | `frame_dim` | 8-16 | 32-64 | Bytes por trama; más grande = menos tramas, más contexto por código. |
-| `codebook_size` | 16-32 | 512-1024 | Vocabulario efectivo = `codebook_size ** num_stages`. |
+| `codebook_size` | 16-32 | 512-1024 | Cada etapa corrige el residuo de la anterior. |
 | `num_stages` | 2-3 | 3-6 | Cada etapa corrige el residuo de la anterior. |
+
+> **Aviso de estado (2026-10-29).** La fila `codebook_size` decía «Vocabulario efectivo =
+> `codebook_size ** num_stages`», que contradice la propiedad `vocab_size` del tokenizador
+> (publica el **producto**, `tokenizer_wrapper.py:100-102`). Cuál de las dos es correcta es una
+> decisión de diseño pendiente, no un error de una línea: si las etapas son independientes y el
+> código es la tupla, el espacio es $K^S$; si lo que se publica es «cuántos símbolos emite por
+> trama», el producto es correcto y el nombre `vocab_size` es el equivocado. Registrado en
+> `docs/audit/divergences.md` §1 fila 15.
+
+## 5.bis Qué recupera de verdad: el techo del cuantizador
+
+Medido el 2026-10-29 sobre `README.md` (2 010 tramas de `frame_dim=16`), con
+`scripts/train_ncm_head.py` y el codificador cerrado del tokenizador. **Códigos exactos** —es
+decir, con una cabeza perfecta y sin error de predicción:
+
+| `codebook_size` | `num_stages` | Bytes recuperados exactos | Error medio (unidades de byte) |
+| --- | --- | --- | --- |
+| **32** (omisión) | 3 | **0,83 %** | 52,8 |
+| 128 | 3 | 3,96 % | 8,9 |
+| 512 | 4 | **13,3 %** | 2,33 |
+| 2 048 | 4 | **25,8 %** | 1,23 |
+
+Para acertar un byte hace falta que la reconstrucción caiga a menos de **0,5** unidades del
+valor original. Con la configuración por omisión el error medio es 52,8: dos órdenes de
+magnitud por encima de la tolerancia.
+
+### Qué se puede y qué no se puede concluir
+
+* **Se puede** concluir que el techo es de **capacidad, no de diseño**: multiplicar el libro de
+  códigos por 64 divide el error por 43. La arquitectura responde; la configuración es la que no
+  llega.
+* **Se puede** concluir que el cuantizador **conserva estructura**: su error es **1,87× menor**
+  que el de códigos aleatorios (55,4 frente a 103,6). No es ruido, es una aproximación gruesa.
+* **No se puede** concluir que la NCM genere texto hoy. Con `K=32` y tres etapas no lo hace, y
+  ninguna mejora de la cabeza lo arregla, porque el límite está antes.
+
+### Consecuencia para `forward_and_decode`
+
+`NcmCodeHead.forward_and_decode` y `NcmConditionedCodeHead.forward_and_decode` cierran la
+composición activaciones → códigos → tramas → texto, que era la pieza que faltaba en el camino
+de datos. **Devuelven texto; no devuelven texto legible a la capacidad por omisión.** La
+constante `TEXT_RECOVERY_AT_DEFAULTS` (`layer_fragment.py`) guarda el 0,83 % y
+`tests/python/test_ncm_decode.py` falla si alguien cambia la capacidad sin actualizarla, de modo
+que la cifra no pueda quedarse mintiendo.
+
+Para que la NCM genere texto de verdad hace falta, en este orden: `codebook_size` de miles,
+`num_stages` de 4 o más, entrenar los libros sobre un corpus representativo, y **sólo entonces**
+la cabeza. Lo que hoy está medido es que el paso 1 mueve la aguja 30×.
+
 
 ## 6. Cómo extenderlo a tensores reales
 
