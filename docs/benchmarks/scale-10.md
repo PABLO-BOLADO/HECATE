@@ -36,7 +36,7 @@ pidiendo cada modelo por turno se ejercitan los diez procesos.
 ## 4. Lo medido
 
 | Métrica | Valor |
-|---|---|
+| --- | --- |
 | Procesos | **10** (1 cabeza + 9 pares) |
 | Peticiones | **100**, repartidas por turno entre los 9 modelos |
 | Éxito | **100/100** |
