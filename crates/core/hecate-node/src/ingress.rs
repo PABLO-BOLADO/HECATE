@@ -34,11 +34,16 @@
 //! * **No infiere skills con un modelo.** [`classify_skill`] es una heurística léxica sobre el
 //!   prompt en minúsculas: compara subcadenas. Se llama «clasificación» y no «inferencia» a
 //!   propósito, y su utilidad depende de que un operador declare especialidades con `--skill`.
-//! * **No mide latencias.** Tanto la latencia local (0 ms, despacho en proceso) como la del
-//!   par (`capacities["latency_ms"]` del anuncio) son **declaradas**. Con ambas declaradas, el
-//!   experto local gana por [`mesh_router::LOCAL_PREFERENCE_MS`], que es la política
-//!   documentada; el remoto se elige cuando el local no cubre el modelo pedido o cuando la
-//!   skill lo descarta.
+//! * **No enruta con latencias medidas.** Tanto la latencia local (0 ms, despacho en proceso)
+//!   como la del par (`capacities["latency_ms"]` del anuncio) son **declaradas**. Con ambas
+//!   declaradas, el experto local gana por [`mesh_router::LOCAL_PREFERENCE_MS`], que es la
+//!   política documentada; el remoto se elige cuando el local no cubre el modelo pedido o cuando
+//!   la skill lo descarta.
+//!
+//!   Desde la `v3.3.0` el ingress **sí mide** la latencia de pared de lo que sirve, pero sólo
+//!   para publicarla en [`METRICS_PATH`]; el enrutador sigue sin mirarla. Es una distinción
+//!   deliberada: medir para observar no es lo mismo que medir para decidir, y lo segundo pediría
+//!   saber si la muestra es comparable con la del vecino.
 //!
 //! # Cómo se reparte entre varias IAs: la skill como selector
 //!
@@ -117,6 +122,7 @@
 //! de CPU ahorrados: lo segundo depende del motor y este nodo no puede saberlo.
 
 use std::collections::BTreeMap;
+use std::collections::VecDeque;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
@@ -143,12 +149,99 @@ pub const COMPLETIONS_PATH: &str = "/v1/completions";
 /// Ruta de salud del ingress.
 pub const HEALTH_PATH: &str = "/health";
 
+/// Ruta que publica contadores y latencias en JSON. **No** es formato Prometheus, y se dice en
+/// [`MetricasDeServicio`] por qué.
+pub const METRICS_PATH: &str = "/v1/metrics";
+
 /// Ruta que recibe anuncios de gossip (desactivada salvo con `--gossip-ingest`).
 pub const GOSSIP_PATH: &str = "/v1/gossip";
 
 /// Ruta que cancela una petición en vuelo (la usa la lectura replicada con el perdedor).
 pub const CANCEL_PATH: &str = "/v1/cancel";
 
+/// Muestras de latencia que se guardan para calcular percentiles en `/v1/metrics`.
+///
+/// Quinientas doce, y no todas las que quiera el operador, porque cada muestra ocupa memoria en el
+/// proceso que sirve y los percentiles de una ventana reciente son lo que sirve para detectar que
+/// algo se ha degradado. Un p99 sobre la historia entera esconde el cambio de hace diez minutos.
+pub const MUESTRAS_DE_LATENCIA: usize = 512;
+
+/// Contadores y muestras que publica `GET /v1/metrics`.
+///
+/// # Por qué un histograma propio y no Prometheus
+///
+/// Porque Prometheus exige un formato de texto, un registro de métricas y una dependencia más para
+/// publicar cinco números. Lo que un operador necesita de este endpoint es responder «¿va bien
+/// ahora?» sin montar nada: peticiones servidas, latencia de cola, pares vivos y calidad medida.
+/// El día que haga falta un exportador de verdad, este estado es lo que hay que raspar.
+#[derive(Debug, Default)]
+pub struct MetricasDeServicio {
+    peticiones: std::sync::atomic::AtomicU64,
+    fallidas: std::sync::atomic::AtomicU64,
+    latencias_ms: std::sync::Mutex<VecDeque<u32>>,
+}
+
+impl MetricasDeServicio {
+    /// Anota una petición servida y su duración de pared.
+    pub fn registrar(&self, duracion: Duration, status: u16) {
+        use std::sync::atomic::Ordering;
+        self.peticiones.fetch_add(1, Ordering::Relaxed);
+        if status >= 400 {
+            self.fallidas.fetch_add(1, Ordering::Relaxed);
+        }
+        let ms = u32::try_from(duracion.as_millis()).unwrap_or(u32::MAX);
+        let mut muestras = self
+            .latencias_ms
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if muestras.len() == MUESTRAS_DE_LATENCIA {
+            muestras.pop_front();
+        }
+        muestras.push_back(ms);
+    }
+
+    /// Peticiones servidas desde el arranque.
+    #[must_use]
+    pub fn peticiones(&self) -> u64 {
+        self.peticiones.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Peticiones que terminaron en error (`status >= 400`).
+    #[must_use]
+    pub fn fallidas(&self) -> u64 {
+        self.fallidas.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Percentil de la ventana de latencias, en milisegundos, por rango más cercano
+    /// (*nearest-rank*): el elemento `ceil(fracción · n)` de las muestras ordenadas.
+    ///
+    /// No se interpola entre vecinos. Interpolar daría decimales que el cliente no puede
+    /// distinguir de una medición, y la muestra más próxima es una latencia que ocurrió de verdad.
+    ///
+    /// `None` cuando no hay muestras: un cero fingiría una latencia que nadie ha medido.
+    #[must_use]
+    pub fn percentil_ms(&self, fraccion: f32) -> Option<u32> {
+        let muestras = self
+            .latencias_ms
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if muestras.is_empty() {
+            return None;
+        }
+        let mut ordenadas: Vec<u32> = muestras.iter().copied().collect();
+        ordenadas.sort_unstable();
+        #[allow(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
+        let rango = (fraccion.clamp(0.0, 1.0) * ordenadas.len() as f32).ceil() as usize;
+        // `rango` es 1-based; `saturating_sub(1)` lo pasa a índice y cubre el caso de la fracción
+        // cero sin restar de más.
+        let indice = rango.saturating_sub(1).min(ordenadas.len() - 1);
+        ordenadas.get(indice).copied()
+    }
+}
 /// Saltos máximos que un anuncio de gossip puede recorrer antes de dejar de reenviarse.
 ///
 /// Sin tope, el reenvío entre nodos que se conocen mutuamente no termina nunca. Con 3 saltos, un
@@ -1050,6 +1143,8 @@ pub struct IngressState {
     tap: Option<Arc<crate::tap::TapLog>>,
     /// Si el ingress habla TLS. Se publica en `/health`. Ver [`crate::tls`].
     tls_enabled: bool,
+    /// Contadores y muestras que publica `/v1/metrics`. Ver [`MetricasDeServicio`].
+    pub metricas: MetricasDeServicio,
 }
 
 /// Contadores que la tarea de fondo de telomerasa publica a través del estado del ingress.
@@ -1328,6 +1423,7 @@ impl IngressState {
             reliability: PeerReliability::new(config.peer_failure_threshold),
             tap: config.tap,
             tls_enabled: config.tls_enabled,
+            metricas: MetricasDeServicio::default(),
         }
     }
 
@@ -4010,6 +4106,40 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
             }),
         );
     }
+    if request.method == "GET" && request.path == METRICS_PATH {
+        // JSON y no formato Prometheus: ver `MetricasDeServicio`. Lo que un operador necesita de
+        // este endpoint es responder «¿va bien ahora?» sin montar un servidor de métricas.
+        let pares_degradados = state.peers_degraded();
+        let relativas = state.reliability.calidades_relativas();
+        #[allow(clippy::cast_precision_loss)]
+        let calidad_media = if relativas.is_empty() {
+            None
+        } else {
+            let suma: f32 = relativas.values().sum();
+            Some(suma / relativas.len() as f32)
+        };
+        return (
+            200,
+            serde_json::json!({
+                "node": state.node_id(),
+                "requests_total": state.metricas.peticiones(),
+                "requests_failed": state.metricas.fallidas(),
+                // p50/p95/p99 sobre las últimas `MUESTRAS_DE_LATENCIA` peticiones. `null` cuando no
+                // hay muestras: un cero fingiría una latencia que nadie ha medido.
+                "requests_duration_ms": {
+                    "p50": state.metricas.percentil_ms(0.50),
+                    "p95": state.metricas.percentil_ms(0.95),
+                    "p99": state.metricas.percentil_ms(0.99),
+                },
+                "peers_alive": state.peers_with_ingress().len(),
+                "peers_degraded": pares_degradados.len(),
+                // La relativa al prompt, que es la que ordena; la absoluta vive en `/health`.
+                "quality_score_avg": calidad_media,
+                "in_flight": state.in_flight_len(),
+                "window_samples": MUESTRAS_DE_LATENCIA,
+            }),
+        );
+    }
     if request.method != "POST" {
         return (405, error_body(405, "sólo se admite POST").1);
     }
@@ -4054,6 +4184,16 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
     if request.path != COMPLETIONS_PATH {
         return (404, error_body(404, "ruta desconocida").1);
     }
+    // Se mide el camino completo —parseo, enrutado, reenvío y agregación— porque es lo que paga
+    // el cliente. Medir sólo una parte daría un p50 que no corresponde a nada que se pueda sentir.
+    let inicio = Instant::now();
+    let (status, cuerpo) = completions(request, state).await;
+    state.metricas.registrar(inicio.elapsed(), status);
+    (status, cuerpo)
+}
+
+/// Atiende `POST /v1/completions`, ya comprobados el método y la ruta.
+async fn completions(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, serde_json::Value) {
     let parsed: PromptRequest = match serde_json::from_slice(&request.body) {
         Ok(value) => value,
         Err(error) => {
@@ -5030,6 +5170,85 @@ mod tests {
         let (status, body) = dispatch(&peticion("GET", HEALTH_PATH, b""), &state).await;
         assert_eq!(status, 200);
         assert_eq!(body["skills"]["ncm-code"], "code");
+    }
+
+    #[tokio::test]
+    async fn metricas_sin_peticiones_previas_dicen_cero_y_devuelven_percentiles_nulos() {
+        // Un recién arrancado no ha medido nada. Publicar p50 = 0 fingiría una latencia que nadie
+        // ha visto; `null` dice «sin datos», que es la verdad.
+        let state = state_with(None, NodeRegistry::default());
+        let (status, body) = dispatch(&peticion("GET", METRICS_PATH, b""), &state).await;
+        assert_eq!(status, 200);
+        assert_eq!(body["requests_total"], 0);
+        assert_eq!(body["requests_failed"], 0);
+        assert!(body["requests_duration_ms"]["p50"].is_null());
+        assert!(body["requests_duration_ms"]["p95"].is_null());
+        assert!(body["requests_duration_ms"]["p99"].is_null());
+        assert_eq!(body["peers_alive"], 0);
+        assert_eq!(body["peers_degraded"], 0);
+        assert!(body["quality_score_avg"].is_null());
+        assert_eq!(body["window_samples"], MUESTRAS_DE_LATENCIA);
+    }
+
+    #[tokio::test]
+    async fn metricas_cuentan_lo_que_dispatch_sirve_y_lo_que_falla() {
+        // Dos peticiones correctas y una con el cuerpo roto: `requests_total` son las tres y
+        // `requests_failed` sólo la última. Si contara las que llegan al endpoint, la tasa de
+        // error mediría el tráfico, no la salud.
+        let state = mock_state();
+        for _ in 0..2 {
+            let (status, _) = dispatch(
+                &peticion("POST", COMPLETIONS_PATH, b"{\"prompt\":\"hola\"}"),
+                &state,
+            )
+            .await;
+            assert_eq!(status, 200);
+        }
+        let (roto, _) =
+            dispatch(&peticion("POST", COMPLETIONS_PATH, b"{no es json}"), &state).await;
+        assert_eq!(roto, 400);
+
+        let (status, body) = dispatch(&peticion("GET", METRICS_PATH, b""), &state).await;
+        assert_eq!(status, 200);
+        assert_eq!(body["requests_total"], 3);
+        assert_eq!(body["requests_failed"], 1);
+        for percentil in ["p50", "p95", "p99"] {
+            assert!(
+                body["requests_duration_ms"][percentil].is_u64(),
+                "{percentil} debería tener muestra tras tres peticiones"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn los_percentiles_son_el_valor_mas_cercano_por_arriba_y_respetan_la_ventana() {
+        // Rango conocido del 1 al 100 ms: con nearest-rank, p50 tiene que caer en 50 y p99 en 99.
+        // Se comprueba también que la ventana se recorta: con más muestras que
+        // `MUESTRAS_DE_LATENCIA`, las viejas dejan de contar.
+        let metricas = MetricasDeServicio::default();
+        for ms in 1..=100 {
+            metricas.registrar(Duration::from_millis(ms), 200);
+        }
+        assert_eq!(metricas.peticiones(), 100);
+        assert_eq!(metricas.fallidas(), 0);
+        assert_eq!(metricas.percentil_ms(0.50), Some(50));
+        assert_eq!(metricas.percentil_ms(0.95), Some(95));
+        assert_eq!(metricas.percentil_ms(0.99), Some(99));
+        assert_eq!(metricas.percentil_ms(1.0), Some(100));
+
+        // Muchas muestras rápidas llenan la ventana y desplazan a las lentas.
+        let ventana = MetricasDeServicio::default();
+        for _ in 0..MUESTRAS_DE_LATENCIA {
+            ventana.registrar(Duration::from_millis(500), 200);
+        }
+        for _ in 0..MUESTRAS_DE_LATENCIA {
+            ventana.registrar(Duration::from_millis(2), 200);
+        }
+        assert_eq!(
+            ventana.percentil_ms(0.99),
+            Some(2),
+            "las 512 muestras viejas de 500 ms ya no cuentan"
+        );
     }
 
     #[tokio::test]

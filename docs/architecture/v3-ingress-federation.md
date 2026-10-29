@@ -766,33 +766,101 @@ deltas valen para ese fragmento y para ningún otro.
 
 ---
 
+## 10.bis Métricas de servicio: `GET /v1/metrics` (v3.3.0)
+
+`/health` dice **qué es** el nodo: si tiene motor, qué skills declara, cuántos pares conoce. No dice
+**cómo va**. Para eso está `/v1/metrics`, que responde a una sola pregunta —«¿esto está sirviendo o
+se está cayendo?»— con cifras que cambian mientras el nodo trabaja.
+
+```console
+$ curl -s localhost:8080/v1/metrics
+{"node":"nodo-a","requests_total":3,"requests_failed":1,
+ "requests_duration_ms":{"p50":12,"p95":41,"p99":44},
+ "peers_alive":2,"peers_degraded":0,"quality_score_avg":1.03125,
+ "in_flight":0,"window_samples":512}
+```
+
+| Campo | Qué mide | Trampa si no estuviera |
+| --- | --- | --- |
+| `requests_total` | Peticiones que llegaron **al camino de completado** | Una tasa de error sin denominador no es una tasa |
+| `requests_failed` | Las que salieron con `status >= 400` | Un nodo que devuelve `502` a todo parecería ocioso, no roto |
+| `requests_duration_ms` | p50/p95/p99 de lo que se sirvió | La media esconde justo la cola que se sufre |
+| `peers_alive` | Pares con ingress a los que se puede reenviar | Un nodo solo y un nodo con la flota caída se ven iguales |
+| `peers_degraded` | Pares con el cortacircuitos abierto | Ya se publica en `/health`; aquí se pone al lado del resto |
+| `quality_score_avg` | Media de las calidades **relativas** | Es la cifra que ordena el enrutado, no un adorno |
+| `in_flight` | Peticiones en vuelo en el instante de leer | Un `requests_total` que crece y un `in_flight` que no baja es un atasco |
+| `window_samples` | Muestras que caben en la ventana | Sin él, un p99 sobre 512 muestras parece un p99 sobre la historia |
+
+### Por qué JSON y no Prometheus
+
+El ticket pedía «formato JSON simple, no Prometheus nativo, para evitar dependencias». Se cumple, y
+la razón de fondo es la misma que rige el resto del repositorio: **una dependencia directa nueva
+pide su ADR**. Un endpoint de texto Prometheus es un formato de exportación con convenciones
+(histogramas con `_bucket`, `_sum`, `_count`, etiquetas) que un cliente espera encontrar completas;
+escribirlo a medias sería peor que no escribirlo. Quien quiera llevar esto a Prometheus lo hace con
+un `curl` y una regex, que es lo que ya hace el script de benchmarks.
+
+### Lo que se mide y lo que no
+
+Se mide la **latencia de pared del camino completo**: parseo, enrutado, reenvío si lo hay y
+agregación. Es lo que paga el cliente. Medir sólo el despacho local daría un p50 que no corresponde
+a nada que nadie pueda sentir.
+
+No se mide, y se dice:
+
+- **La latencia por par.** El enrutador sigue usando `capacities["latency_ms"]` del anuncio, que es
+  un valor **declarado**. Este endpoint no cambia esa decisión; sólo publica el resultado.
+- **Un histograma de verdad.** Se guardan las últimas `MUESTRAS_DE_LATENCIA` (512) duraciones y se
+  calculan los percentiles por rango más cercano. Es una ventana móvil sobre memoria del proceso,
+  no un acumulador monótono: reiniciar el nodo borra la ventana y la cifra vuelve a `null`. Un
+  histograma acumulativo daría percentiles de toda la vida del proceso, que es precisamente lo que
+  esconde una degradación reciente.
+
+### `null` no es `0`
+
+Con la ventana vacía los tres percentiles son `null`, y `quality_score_avg` también lo es si ningún
+par tiene calidad relativa. Un `0` ahí fingiría una latencia de cero milisegundos que nadie ha
+medido, y un operador que ve `p50: 0` no sabe si el nodo va perfecto o no ha servido nada. Es la
+misma regla que el tap aplica a `quality_score` (sección 10.2): un dato ausente se declara ausente.
+
+### Dónde NO se cuenta
+
+La ruta de métricas **no se cuenta a sí misma**. Tampoco se cuentan los `404` por ruta desconocida
+ni los `405` por método: `requests_total` cuenta peticiones de completado y `requests_failed` las
+que fallaron **sirviendo**, no las que ni siquiera entraron. Es una decisión, no un olvido — contar
+el escaneo de puertos como tráfico haría que la tasa de error midiera al escáner.
+
+---
+
 ## 11. Qué sigue sin existir
 
 En orden de lo que haría primero:
 
 1. **Difusión epidémica a escala.** El emisor empuja a los pares conocidos; falta reconciliación de
    vistas, detección de particiones y reparación, que es lo que hace falta cuando la flota crece.
-2. **Difusión epidémica a escala.** El emisor empuja a los pares conocidos; falta reconciliación de
-   vistas, detección de particiones y reparación, que es lo que hace falta cuando la flota crece.
-3. **TLS en el ingress.** El token cubre `POST /v1/gossip`; el resto de rutas sigue sin cifrar y sin
+2. **TLS en el ingress.** El token cubre `POST /v1/gossip`; el resto de rutas sigue sin cifrar y sin
    autenticación, y el prompt de un cliente viaja en claro por la LAN.
-4. **Entrenar el transformer.** `FrameProjection` está congelada. Sin un objetivo para el fragmento
+3. **Entrenar el transformer.** `FrameProjection` está congelada. Sin un objetivo para el fragmento
    no se puede aprender la proyección de entrada, y sin ella la cabeza predice sobre una base
    arbitraria.
-5. **Reputación de los pares que contestan — cerrado en parte en la `v3.1.0`.** Se descarta al par
+4. **Reputación de los pares que contestan — cerrado en parte en la `v3.1.0`.** Se descarta al par
    **caído** (sección 8) y su calidad **medida** ordena el enrutado (sección 10.5), pero no al
    **mentiroso**: un par puede contestar `health` y no servir el modelo que anuncia. Para eso hace
    falta un `Describe` contra su worker, y no existe.
-6. **Cancelación en el perdedor cuando el motor externo ya empezó.** Requiere un `cancel` en el
+5. **Cancelación en el perdedor cuando el motor externo ya empezó.** Requiere un `cancel` en el
    protocolo del motor.
-7. **Predicción condicionada entre niveles** y libros con granularidad distinta, que es lo que
+6. **Predicción condicionada entre niveles** y libros con granularidad distinta, que es lo que
    convertiría `generate_coarse_to_fine` en el mecanismo del paper y no en un nombre con una
    mecánica parcial detrás.
-8. **Un agregador con criterio de calidad.** «La más larga» elige, no mejora. Desde la `v3.1.0` hay
+7. **Un agregador con criterio de calidad.** «La más larga» elige, no mejora. Desde la `v3.1.0` hay
    cuatro agregadores (`first`, `longest`, `quality`, `vote`) y un juez con banco de 100 tareas,
    pero el banco es propio y el juez se da la razón a sí mismo: falta una correlación medida contra
    una referencia externa.
-9. **Anti-entropy con reconciliación** para entrega garantizada.
+8. **Anti-entropy con reconciliación** para entrega garantizada.
+9. **Métricas agregadas del enjambre.** `/v1/metrics` (sección 10.bis) habla de **este** nodo y de
+   nadie más. Saber cuántas peticiones por segundo sirve la flota, o qué nodo es el cuello de
+   botella, exige ir nodo a nodo; no hay recolección ni retención, y por eso las cifras son de
+   ventana móvil y se pierden al reiniciar.
 
 Del 1 al 9, ninguno está medio implementado salvo donde se dice. Nombrarlos aquí es la diferencia
 entre un plan y una ilusión.
