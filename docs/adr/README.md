@@ -55,3 +55,4 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0017](0017-compact-codec.md) | Códec de trama compacto de 16 B + TLV para LoRa/BLE: 123 → 54 B por cabecera, opcional y apagado por omisión | Aceptado |
 | [0018](0018-transport-frame-length.md) | El transporte escribe su propia longitud de 4 B: el códec deja de estar acoplado al framing y `compact` funciona sobre TCP y QUIC | Aceptado (cambio de cable) |
 | [0019](0019-peer-verification-and-aggregation.md) | Sondear el par antes de reenviar (sólo con un destino) y elegir entre especialistas por longitud, sin fingir una fusión | Aceptado (una parte rechazada, con evidencia) |
+| [0020](0020-ncm-decision.md) | La NCM se renombra como lo que es —un andamio de transporte de activaciones— y el entrenamiento se aplaza con tres condiciones de reapertura medidas | Propuesto |
