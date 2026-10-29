@@ -37,6 +37,8 @@
 #   COVERAGE_MIN=80 ./scripts/verify.sh # umbral de cobertura del plano de datos
 #   PYTHON=/ruta/a/python ./scripts/verify.sh
 #   SKIP_RUST=1 ./scripts/verify.sh     # solo plano de datos (sin toolchain Rust)
+#   SKIP_PYTHON=1 ./scripts/verify.sh   # solo plano de control (sin plano de datos)
+#   VERIFY_HOOK=1 ./scripts/verify.sh   # invocado desde el hook: añade por paso
 #   CARGO=/ruta/a/cargo ./scripts/verify.sh
 #
 # Código de salida: 0 si todo pasa, 1 si algo falla.
@@ -48,6 +50,7 @@ cd "$ROOT_DIR"
 COVERAGE_MIN="${COVERAGE_MIN:-70}"
 MIN_DOC_BYTES="${MIN_DOC_BYTES:-200}"
 SKIP_RUST="${SKIP_RUST:-0}"
+SKIP_PYTHON="${SKIP_PYTHON:-0}"
 REQUIRED_DOCS=(
   "README.md"
   "docs/architecture.md"
@@ -101,16 +104,38 @@ fi
 
 STEP_TOTAL=22
 [[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=17
+# Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
+# Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
+# saltarse un plano entero cuando el push no lo ha tocado.
+if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
+  STEP_TOTAL=10
+elif [[ "$SKIP_PYTHON" == "1" ]]; then
+  STEP_TOTAL=15
+fi
 STEP=0
+STEP_START=0
+
+# Momento de arranque del paso, en milisegundos desde la epoch. Es lo que permite decir
+# **cuánto** cuesta cada puerta en vez de suponerlo: la pregunta «por qué tarda tanto» se
+# responde con esta columna, no con una estimación.
+ahora_ms() { printf '%s' "$(( $(date +%s%N) / 1000000 ))"; }
 
 section() {
   STEP=$((STEP + 1))
+  STEP_START=$(ahora_ms)
   printf '\n%s%s[%d/%d] %s%s\n' "$C_BOLD" "$C_BLUE" "$STEP" "$STEP_TOTAL" "$1" "$C_RESET"
 }
 
-pass() { printf '%s  ✔ %s%s\n' "$C_GREEN" "$1" "$C_RESET"; }
+# El tiempo se imprime al cerrar el paso, así que un fallo también lo deja medido.
+transcurrido() {
+  if [[ -n "${VERIFY_HOOK:-}" && "$STEP_START" -gt 0 ]]; then
+    printf '  %s(%d ms)%s\n' "$C_YELLOW" "$(( $(ahora_ms) - STEP_START ))" "$C_RESET"
+  fi
+}
+
+pass() { transcurrido; printf '%s  ✔ %s%s\n' "$C_GREEN" "$1" "$C_RESET"; }
 warn() { printf '%s  ! %s%s\n' "$C_YELLOW" "$1" "$C_RESET"; }
-die()  { printf '%s  ✘ %s%s\n' "$C_RED" "$1" "$C_RESET" >&2; exit 1; }
+die()  { transcurrido; printf '%s  ✘ %s%s\n' "$C_RED" "$1" "$C_RESET" >&2; exit 1; }
 
 on_error() {
   local exit_code=$?
@@ -203,6 +228,10 @@ command -v node >/dev/null 2>&1 || die "no se encontro node (necesario para chec
 node "$ROOT_DIR/scripts/check-guards.mjs" || die "la integridad de los guardas no se cumple"
 pass "los guardas del pipeline estan completos"
 
+if [[ "$SKIP_PYTHON" == "1" ]]; then
+  warn "SKIP_PYTHON=1: se omite el plano de datos (Python). Sólo es legítimo si el push no toca python/, tests/python/, pyproject.toml ni scripts/*.py"
+else
+
 # ------------------------------------------------------------- 2. lint (ruff)
 section "ruff check · lint del plano de datos"
 "$PY" -m ruff check --no-fix .
@@ -247,6 +276,8 @@ section "paridad de aceleración · el fixture coincide con el ADR 0001"
 [[ -f "scripts/emit_acceleration_fixture.py" ]] || die "falta scripts/emit_acceleration_fixture.py"
 "$PY" scripts/emit_acceleration_fixture.py --check
 pass "el fixture de paridad de aceleración está al día"
+
+fi  # SKIP_PYTHON
 
 # ------------------------------------------------------------- 9. cargo fmt
 if [[ "$SKIP_RUST" != "1" ]]; then
@@ -423,7 +454,17 @@ fi
 
 printf '\n%s%sTODO EN VERDE%s — %s\n' \
   "$C_BOLD" "$C_GREEN" "$C_RESET" \
-  "$([[ "$SKIP_RUST" == "1" ]] && printf 'solo plano de datos (Python); el plano de control NO se ha verificado aquí' || printf 'plano de datos (Python) y plano de control (Rust) verificados')"
+  "$(
+    if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
+      printf 'sólo SCM y documentación; NINGUNO de los dos planos se ha verificado aquí'
+    elif [[ "$SKIP_RUST" == "1" ]]; then
+      printf 'solo plano de datos (Python); el plano de control NO se ha verificado aquí'
+    elif [[ "$SKIP_PYTHON" == "1" ]]; then
+      printf 'solo plano de control (Rust); el plano de datos NO se ha verificado aquí'
+    else
+      printf 'plano de datos (Python) y plano de control (Rust) verificados'
+    fi
+  )"
 printf 'la rama puede publicarse (hook pre-push satisfecho)\n\n'
 
 

@@ -90,6 +90,13 @@ set -Eeuo pipefail
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT_DIR"
 
+# stdin se lee UNA sola vez y se guarda: lo necesitan el guardián de etiquetas y el cálculo
+# de qué planos ha tocado el push, y un flujo no se puede leer dos veces. Olvidar esto deja
+# al segundo consumidor con una entrada vacía que parece "no hay nada que verificar".
+ENTRADA="$(mktemp)"
+trap 'rm -f "$ENTRADA"' EXIT
+cat >"$ENTRADA"
+
 # --- 1. la etiqueta de release tiene que ser el commit publicado -------------------
 # La lógica vive en scripts/tag-guard.sh, que se puede probar por separado: recibe por
 # stdin las mismas líneas que git pasa a este hook.
@@ -98,7 +105,7 @@ if [[ ! -x "$ROOT_DIR/scripts/tag-guard.sh" ]]; then
   printf '  ejecuta: chmod +x scripts/tag-guard.sh\n' >&2
   exit 1
 fi
-"$ROOT_DIR/scripts/tag-guard.sh" || exit 1
+"$ROOT_DIR/scripts/tag-guard.sh" <"$ENTRADA" || exit 1
 
 if [[ ! -x "$ROOT_DIR/scripts/verify.sh" ]]; then
   printf '✘ no se encuentra scripts/verify.sh ejecutable en %s\n' "$ROOT_DIR" >&2
@@ -106,8 +113,67 @@ if [[ ! -x "$ROOT_DIR/scripts/verify.sh" ]]; then
   exit 1
 fi
 
+# --- 2. qué planos ha tocado este push ------------------------------------------------
+# Verificar los dos planos en cada push significa recompilar Rust para publicar un cambio
+# de una coma en un `.md`. Eso es pagar por una garantía que ya se pagó: si el push no
+# toca `crates/`, el árbol de Rust es el mismo que ya pasó estas puertas.
+#
+# El cálculo es deliberadamente **conservador**: ante la duda se verifica. Un fichero que
+# no case con ningún patrón —o un `git diff` que falle— deja los dos planos encendidos.
+SKIP_RUST=0
+SKIP_PYTHON=0
+planos=""
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [[ -n "${local_sha:-}" ]] || continue
+  # Un borrado (sha local a ceros) no tiene árbol que verificar.
+  [[ "$local_sha" =~ ^0+$ ]] && continue
+  if [[ -z "${remote_sha:-}" || "$remote_sha" =~ ^0+$ ]]; then
+    # Referencia nueva: sin base con la que comparar se verifica todo.
+    planos="?"
+    break
+  fi
+  cambios="$(git diff --name-only "$remote_sha" "$local_sha" 2>/dev/null)" ||
+    cambios="?"
+  planos="$planos $cambios"
+done <"$ENTRADA"
+
+if [[ "$planos" != *"?"* && -n "${planos// /}" ]]; then
+  SKIP_RUST=1
+  SKIP_PYTHON=1
+  for ruta in $planos; do
+    case "$ruta" in
+      crates/* | Cargo.toml | Cargo.lock | rust-toolchain* | .cargo/* | proto/*)
+        SKIP_RUST=0
+        ;;
+    esac
+    case "$ruta" in
+      python/* | tests/python/* | pyproject.toml | proto/* | requirements*.txt | scripts/*.py)
+        SKIP_PYTHON=0
+        ;;
+    esac
+  done
+  # El instrumento que mide no se valida a sí mismo: si cambia un guarda o el propio
+  # `verify.sh`, se vuelve a medir todo.
+  for ruta in $planos; do
+    case "$ruta" in
+      scripts/* | .github/* | justfile)
+        SKIP_RUST=0
+        SKIP_PYTHON=0
+        ;;
+    esac
+  done
+fi
+
+if [[ "$SKIP_PYTHON" == "1" ]]; then
+  printf '▶ el push no toca el plano de datos: se omite (python/, tests/python/, scripts/*.py)\n'
+fi
+if [[ "$SKIP_RUST" == "1" ]]; then
+  printf '▶ el push no toca el plano de control: se omite (crates/, Cargo.*)\n'
+fi
+
 printf '▶ HECATE pre-push: ejecutando verificación local...\n'
-if ! "$ROOT_DIR/scripts/verify.sh"; then
+if ! SKIP_PYTHON="$SKIP_PYTHON" SKIP_RUST="$SKIP_RUST" VERIFY_HOOK=1 \
+  "$ROOT_DIR/scripts/verify.sh"; then
   printf '\n✘ verificación local fallida: push abortado.\n' >&2
   printf '  corrige los errores o usa `git push --no-verify` (no recomendado).\n' >&2
   exit 1
