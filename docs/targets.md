@@ -17,12 +17,12 @@ Measured on one machine, release binary. Method and provenance live in
 
 | Property | Value |
 | --- | --- |
-| Rust tests | **895** defined, **889** run by default, 6 `#[ignore]` |
-| Python tests | **317** |
-| Verification gates | **17**, all green, local only |
-| Control plane | **9** crates, Rust + Tokio |
+| Rust tests | **910** defined, **904** run by default, 6 `#[ignore]` |
+| Python tests | **328** |
+| Verification gates | **18**, all green, local only |
+| Control plane | **10** crates, Rust + Tokio |
 | Data plane | Python + PyTorch, Protobuf contract |
-| Release | `v3.2.0`, MIT |
+| Release | `v3.3.0`, MIT |
 
 What the swarm does today, in one paragraph: several nodes each hold a complete model; the
 ingress discovers them, picks one by skill, routes the request, skips a peer that has stopped
@@ -32,7 +32,9 @@ weights with FedAvg and apply the result back — and since `v3.2.0` it can trai
 what the node itself served, read back out of its own tap. The NCM path can split one model into
 fragments across machines and pass activations between them — and `tests/pipeline.rs` now proves it
 with three real `hecate-node serve` processes, including that splitting the model does not change
-what it computes.
+what it computes. Since `v3.3.0` a hop with a declared alternative survives the death of a node
+(§2.8), each node publishes its own counters and percentiles (§2.14), and the routing no longer
+compares judge scores across prompts (§2.10).
 
 ---
 
@@ -152,36 +154,40 @@ because `webpki` does not check `basicConstraints` on a trust anchor.
 **membership, not identity** — every certificate from the same CA is equally valid, and nothing
 looks at the subject. Per-client authorisation does not exist.
 
-### 2.8 A pipeline hop is a single point of failure
+### 2.8 A pipeline hop is a single point of failure — **closed in `v3.3.0`**
 
 Split a model across three nodes and the chain works: `tests/pipeline.rs` proves a request
 crosses all three, and proves the split does not change the answer.
 
-What it also proves, in the same file, is that killing the middle node **breaks the chain**.
-The forwarding table holds one address per layer (`worker.rs:88`), the worker forwards to
-whatever it finds and returns an error on timeout with no retry (`worker.rs:727`, `:741`), and
-`redundancy_map` never reaches the data plane. `failover()` exists and works, but it lives in
-the control plane (`mesh-router/src/route.rs:188`, called from
-`mesh-orchestrator/src/lib.rs:677`): it repairs the route for the **next** request and does not
-rescue the one that hit the dead node. Measured in
+What it used to prove, in the same file, is that killing the middle node **broke the chain**.
+The forwarding table held one address per layer, the worker forwarded to whatever it found and
+returned an error on timeout with no retry, and `redundancy_map` never reached the data plane.
+`failover()` existed and worked, but it lives in the control plane: it repaired the route for the
+**next** request and did not rescue the one that hit the dead node. Measured in
 [`benchmarks/pipeline-failover.md`](benchmarks/pipeline-failover.md).
 
-**Decided in `v3.2.0`, still not implemented — and that is the honest state.**
-[ADR 0022](adr/0022-pipeline-failover.md) picks option **B2**: the control plane pushes a
-**list** of addresses per layer, ordered by declared latency, and the worker tries them without
-ever learning what a plan or a redundancy map is. It rejects B1 (the worker reads the plan)
-because that breaks the dependency direction the project has held since `v0.4.0`, and rejects
-option A (retry the same hop N times) **by measurement**: the observed failure is
-`os error 10061`, so retrying the same port costs another ~2 s and returns the same error.
-The anti-loop rule is written down as a precondition, not an afterthought: never try an address
-that is already in the trace, or two nodes that list each other bounce the request until the
-hops run out.
+**Implemented in `v3.3.0`.** [ADR 0022](adr/0022-pipeline-failover.md) picked option **B2** —the
+control plane pushes a **list** of addresses per layer, ordered by declared latency, and the worker
+tries them without ever learning what a plan or a redundancy map is— and rejected option A (retry
+the same hop N times) **by measurement**: the observed failure is `os error 10061`, so retrying the
+same port costs another ~2 s and returns the same error.
 
-Until B2 is coded, a hop **is** a single point of failure and every deployment that needs to
-tolerate a dead middle node has to put redundancy in the **chain**, not in the hop.
+What the implementation adds, and the ADR records:
 
-**Target:** implement B2, and add the test scenario that does not exist today — three nodes with
-a live alternative per layer.
+- The type is `RoutingTable = BTreeMap<u32, Vec<SocketAddr>>`; declaration order is attempt order.
+- The anti-loop rule needed a **new** header field, `tried`: `trace` carries node names and the
+  table is keyed by address, so the old field could not answer "have I already knocked on this
+  door?". A node also drops its own address.
+- The error changed from `Peer` to `NoRoute { layer, tried }`, which names every address it tried.
+  That overrides the ADR's own original wording and the ADR says so rather than pretending it
+  always said `NoRoute`.
+- `--route` now **accumulates**: repeating a layer declares an alternative.
+
+**What closing it does not mean:** a dead hop is still paid for —its timeout elapses before the
+next address is tried—, the plan has to contain replicas (nothing invents them), and **nothing has
+been measured on a real LAN**. The test that closes it is
+`matar_el_nodo_del_medio_no_rompe_la_cadena_si_hay_alternativa_declarada`, four processes in
+loopback.
 
 ### 2.9 The knowledge tap exists; the learning does not — **closed in `v3.2.0`**
 
@@ -207,24 +213,32 @@ substrate, which is exactly as much as can be claimed. See also §2.10: the scor
 the tap is the one that cannot be compared across prompts, and `PeerReliability` compares it
 anyway.
 
-### 2.10 The routed quality compares scores across prompts
+### 2.10 The routed quality compares scores across prompts — **closed in `v3.3.0`**
 
 New in `v3.2.0`, found while documenting what the tap does rather than what it promises.
 
 `quality.rs` says in the trait contract that scores are only comparable **within the same
 prompt**: "two answers to different questions scoring 0.8 are not equally good". `medir_calidad`
-(`ingress.rs:2469`) then calls `registrar_calidad(peer, score)` without passing the prompt, and
-`PeerReliability` keeps a per-peer EWMA that the router uses to order peers **before** latency.
+then called `registrar_calidad(peer, score)` without passing the prompt, and `PeerReliability`
+kept a per-peer EWMA that the router used to order peers **before** latency.
 
-So the swarm picks who to ask by comparing exactly the number its own quality module says cannot
-be compared. A peer that answered twenty easy questions at 0.8 outranks one that answered twenty
-hard ones at 0.7, and the second score may be the better of the two.
+So the swarm picked who to ask by comparing exactly the number its own quality module said could
+not be compared. A peer that answered twenty easy questions at 0.8 outranked one that answered
+twenty hard ones at 0.7, and the second score may have been the better of the two.
 
-**Target:** either normalise per prompt — store the score relative to that prompt's mean, which
-is the cheap half — or use a judge that produces comparable scores across tasks, which is what an
-external reference would give (§2.3). The cheap half is not done here on purpose: changing the
-EWMA changes who gets asked, and that moves every routing benchmark in the repository. It needs
-its own ticket and its own numbers.
+**Fixed in `v3.3.0`, by the cheap half.** `registrar_calidad_con_prompt(peer, prompt, score)`
+records both axes in one call: the absolute score, and the **ratio** `score / mean_of_that_prompt`
+kept as its own EWMA, bounded to `[0.1, 10]`. The router orders by the ratio; the absolute stays in
+`/health` as `peer_quality` so the bias the ratio corrects can be seen, and its per-peer accessor is
+under `#[cfg(test)]` so nobody can route by it again without noticing. The per-prompt memory is
+bounded to 1024 prompts. Documented in
+[`architecture/v3-ingress-federation.md`](architecture/v3-ingress-federation.md) §10.5 and
+`docs/audit/divergences.md` row 23.
+
+**What closing it does not mean:** the ratio fixes the **scale**, not the **validity**. The judge is
+still the `MockEvaluator`, and there is still no external reference — that is §2.3, and it stays
+open. A peer can now be ranked fairly among its peers by a number that still does not measure
+quality.
 
 ### 2.11 Majority vote can be worse than one node
 
@@ -248,17 +262,26 @@ Two facts, both arithmetic and neither obvious:
 independently is real evidence — but among agents that share a fallback string it measures the
 fallback, not the agreement.
 
-### 2.12 The quality bank cannot be reused outside the binary
+### 2.12 The quality bank cannot be reused outside the binary — **closed in `v3.3.0`**
 
-`benchmark_quality.rs` is declared `#[cfg(test)] mod benchmark_quality;` inside `hecate-node`,
-which declares `[[bin]]` and no `[lib]`. An integration test in `tests/` is a separate crate and
-cannot see it; including it with `#[path]` would compile its twenty unit tests a second time, and
-`rust_tests` is counted from `cargo test --list`, so the project's number would inflate with
-duplicates. That is why the `k` measurement lives inside the bank's own module.
+`benchmark_quality.rs` used to be declared `#[cfg(test)] mod benchmark_quality;` inside
+`hecate-node`, which declares `[[bin]]` and no `[lib]`. An integration test in `tests/` is a separate
+crate and could not see it; including it with `#[path]` would have compiled its twenty unit tests a
+second time, and `rust_tests` is counted from `cargo test --list`, so the project's number would have
+inflated with duplicates. That is why the `k` measurement lived inside the bank's own module.
 
-**Target:** move `quality.rs` and `benchmark_quality.rs` into a library crate and leave a
-three-line `pub use` behind so no existing path changes. Not done in `v3.2.0` because a 60 KB
-move should not travel inside a measurement.
+**Done in `v3.3.0`.** `quality.rs` and `benchmark_quality.rs` are the crate `mesh-quality`
+(`crates/core/mesh-quality/`), `hecate-node` declares a `[lib]` of three `pub use` so no existing
+path changed, and `tests/rust/tests/quality_integration.rs` uses
+`mesh_quality::benchmark_quality::TAREAS` **from an external crate**. If someone puts the judge back
+inside the binary, that file stops compiling.
+
+`normalizar_voto` moved with them (`mesh_quality::voto`) because the bank's `vote` measurement calls
+the real rule on purpose; the ingress re-exports it under the same name.
+
+**What closing it does not mean:** `benchmark_quality` used to be under `cfg(test)` so that calling
+it from production would not compile. In a library it always compiles. The new guarantee is weaker
+and is stated in the crate's `//!`: the binary does not import it anywhere except in its tests.
 
 ### 2.13 Nothing has been measured on two machines
 
@@ -272,6 +295,90 @@ with `connection refused`), what to measure, and an empty results table. **It ha
 executed**, and the document says so on its first line.
 
 **Target:** run it, and replace the empty table with numbers.
+
+### 2.14 There was no way to ask "is this node healthy right now?" — **closed in `v3.3.0`**
+
+`/health` says **what a node is**: whether it has an engine, which skills it declares, how many peers
+it knows, which flags are on. It said nothing about **how it is doing**. An operator watching a node
+could see the configuration and not the load, so an ingress that was failing every request looked
+exactly like an idle one in the JSON.
+
+`GET /v1/metrics` (JSON, no Prometheus dependency) publishes `requests_total`,
+`requests_failed`, `requests_duration_ms` p50/p95/p99, `peers_alive`, `peers_degraded`,
+`quality_score_avg` and `in_flight`. Durations are measured on the **whole path** —parse, route,
+forward, aggregate— because that is what the client pays. Documented in
+[`architecture/v3-ingress-federation.md`](architecture/v3-ingress-federation.md) §10.bis.
+
+**What is still open, and it is the interesting half:** the endpoint speaks about **one** node. There
+is no collection, no retention and no cross-node aggregation, so "how many requests per second is the
+fleet serving" and "which node is the bottleneck" still require visiting nodes one by one. The window
+is 512 samples in process memory and a restart empties it; that is deliberate (a monotonic counter
+hides a degradation from ten minutes ago) and it is also why this cannot feed a Prometheus without an
+external collector. `divergences.md` row 29 records the two places where the shape differs from what
+the ticket asked for.
+
+### 2.15 Sustained load had never been tried — **measured in `v3.3.0`**
+
+The ingress opens one connection per request and keeps three structures that grow with use: the
+in-flight registry, the 512 latency samples and the tap file. Before `v3.3.0` the most demanding test
+sent a handful of requests, so a descriptor leak would have shown up in production as a node that
+works for an hour and then stops accepting connections.
+
+`tests/resource_leak.rs` sends **1000 sequential requests**, checks `in_flight == 0` every 100 and
+counts the **server process's** open descriptors at the same time. Result: **167 descriptors before,
+167 in all ten samples, 167 at the end** — a flat series, not "almost flat". The test also checks that
+`/v1/metrics` says `requests_total = 1000`, which is what proves the samples were taken on the same
+path that is being counted. See
+[`benchmarks/resource-stability.md`](benchmarks/resource-stability.md).
+
+**What it does not measure:** memory (Tokio's RSS without a retention profile cannot tell a leak from
+an allocator that does not return pages), **time** — a thousand requests are three and a half seconds,
+not an hour—, a slow leak (one descriptor per million requests would pass), the engine
+(`--mock-backend`), or the test client's own sockets.
+
+**Target:** a long-running soak test (hours, real engine) with the RSS trend recorded.
+
+### 2.16 Gossip was tested as registration, not as update — **measured in `v3.3.0`**
+
+A gossip announcement registered a node. It was not tested that a **second life** of the same node —
+same `node_id`, different port— **replaced** the old address, which is the case that actually happens:
+a rescheduled container, a process restarted with `:0`, a machine that changed IP.
+
+`tests/gossip_recovery.rs` proves it: A learns B only through an announcement, B dies, B′ comes back
+with the same `node_id` on new ports, and A routes to B′ again in **20 ms** with a 200 ms announce
+interval — the first announcement that arrived, not the second. Because the old port is dead, a
+successful response proves the stale entry was replaced. See
+[`benchmarks/gossip-recovery.md`](benchmarks/gossip-recovery.md).
+
+Two premises had to be corrected, and both are in the test header: the default gossip interval is
+**5000 ms**, not the 30 s the ticket assumed, and the per-peer circuit breaker has to be disabled
+(`--peer-failure-threshold 0`) or the test measures the breaker instead of the gossip.
+
+**What is still open:** a real network partition (killing a process is not losing packets), diffusion
+beyond one hop, and how long the TTL takes to drop a node that never comes back.
+
+### 2.17 The scale claim now has twenty nodes behind it, and still not a hundred — **measured in `v3.3.0`**
+
+`scale-10.md` measured ten processes where each request **names** a model. The `v3.3.0` test measures
+**twenty** processes where the request does not name one: the prompt is classified, the head has
+declared `--skill` for each remote model, and `--skill-top-k 3` recruits three distinct specialists
+and races them. That is the whole path —classify, select among nineteen, recruit, run, aggregate—
+instead of one forward.
+
+| | 10 nodes | 20 nodes, top-k 3 |
+| --- | --- | --- |
+| Success | 100/100 | **100/100** |
+| p50 | 2,93 – 3,41 ms | **3,66 – 4,65 ms** |
+| p95 | 8,80 – 9,46 ms | **5,35 – 9,69 ms** |
+
+The `v3.3.0` ticket asked for the break-even point to be documented if p95 exceeded 100 ms. **It does
+not**, by an order of magnitude, so there is no break-even point to document and none is invented. The
+spread between runs is the same order as the difference between the two sizes, which is why the
+document says what can and cannot be claimed: the ingress serves the load without a single failure and
+the recruitment **rotates** over more than three models, but twenty processes in loopback say nothing
+about scaling like ten. See [`benchmarks/scale-20.md`](benchmarks/scale-20.md).
+
+**Target:** the same test on two machines, then on a real LAN — which is §2.13.
 
 ---
 
