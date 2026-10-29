@@ -1,14 +1,34 @@
 # Medir en dos máquinas físicas
 
-Documento de preparación. **La medición no se ha ejecutado.** Todo lo medido del proyecto hasta la
-`v3.2.0` es loopback, y eso está declarado en [`benchmarks/scale-10.md`](../benchmarks/scale-10.md):
-diez procesos, cien peticiones, mismo kernel, cero cable. Este documento es lo que hay que hacer el
-día que haya dos máquinas, con los comandos escritos y las trampas conocidas por delante.
+## Estado de ejecución
+
+| | |
+| --- | --- |
+| **Última revisión** | 2026-10-29 (`v3.4.0`) |
+| **Ejecutado** | Simulación local con tres procesos y latencias declaradas distintas: [`benchmarks/two-machines-simulated.md`](../benchmarks/two-machines-simulated.md) |
+| **No ejecutado** | En dos máquinas físicas. Requiere acceso a hardware que este entorno no tiene |
+| **Bloqueo resuelto en la `v3.4.0`** | La fila 28 de [`audit/divergences.md`](../audit/divergences.md): `--ingress-seed` ya admite `skill:valor` y `latencia:ms`, así que una flota heterogénea se puede montar desde la línea de órdenes |
+| **Bloqueo que sigue** | No hay una segunda máquina. Todo lo de este documento que dependa de **dos kernels** sigue sin medir |
+
+La simulación local demuestra la **topología**: que la especialidad declarada decide el destino y
+que la latencia declarada desempata entre pares. **No** demuestra nada de lo que depende de la red,
+y por eso el documento sigue abierto.
+
+---
+
+Documento de preparación. **La medición en dos máquinas físicas no se ha ejecutado.** Todo lo
+medido del proyecto sigue siendo loopback: procesos, mismo kernel, cero cable. Este documento es lo
+que hay que hacer el día que haya dos máquinas, con los comandos escritos y las trampas conocidas
+por delante.
 
 Lo que **sí** está verificado en loopback y por tanto no hay que redescubrir: el descubrimiento por
 gossip, el reenvío entre ingress, el cortacircuitos por par, el pipeline por capas
 (`tests/pipeline.rs`), mTLS y el tap. Lo que **no** está verificado es nada que dependa de dos
 kernels distintos.
+
+Lo que añadió la `v3.4.0` y ya está probado en un host: **declarar por par su especialidad y su
+latencia** (`--ingress-seed id=url[,modelo][,skill:valor][,latencia:ms]`) y que el enrutado las
+respete. Ver [`benchmarks/two-machines-simulated.md`](../benchmarks/two-machines-simulated.md).
 
 ## 1. Requisitos
 
@@ -106,6 +126,41 @@ Por qué cada bandera, en una línea cada una:
 Para exigir identidad de cliente además de cifrado (opcional, ver `SECURITY.md`), añadir a los dos
 nodos `--tls-cert`, `--tls-key` y `--tls-client-ca`, y generar los certificados con la CA que
 corresponda. **No se ha probado en dos máquinas**; en loopback está en `tests/tls.rs`.
+
+### 3.bis Declarar a un par sin descubrimiento (`v3.4.0`)
+
+Si el mDNS no funciona en la red, o si lo que se quiere es una **flota heterogénea** sin depender de
+que cada nodo anuncie lo suyo, cada vecino se declara a mano:
+
+```bash
+--ingress-seed nodo-b=http://<IP-B>:8080,ncm-code,skill:code,latencia:12
+```
+
+Los cuatro campos, y qué hace cada uno:
+
+| Campo | Obligatorio | Para qué |
+| --- | --- | --- |
+| `id` | sí | Identificador del par. Es la clave con la que `/health` publica su skill |
+| `url` | sí | Host y puerto **del ingress** (el HTTP), no del plano de datos |
+| `modelo` | no | Lo que el par sirve. Sin esto el par se registra pero **no recibe reenvíos** |
+| `skill:valor` | no | Su especialidad. **Gana** a la que `--skill modelo=valor` declare para su modelo |
+| `latencia:ms` | no | Su latencia **declarada**. Es lo que el router usa para ordenar entre pares |
+
+Dos advertencias que cuestan una tarde cada una:
+
+> **La latencia es declarada, no medida.** Nadie la comprueba; el router la usa tal cual. Sirve para
+> montar una flota con latencias distintas a mano, no para afirmar cuánto tarda nadie.
+
+> **Un experto local sin skill gana todo lo que pueda atender.** Si la cabeza tiene motor y su modelo
+> no declara especialidad, es de propósito general, casa con cualquier consulta y gana por
+> `LOCAL_PREFERENCE_MS = 0`. Para que un par reciba consultas hay que restringir también el local,
+> con `--skill <modelo-local>=<algo>`. Lo midió
+> [`benchmarks/two-machines-simulated.md`](../benchmarks/two-machines-simulated.md) en su primera
+> versión: sin eso, las tres tandas se quedaron en la cabeza.
+
+Un campo con `clave:valor` que no sea `skill` ni `latencia` **es un error de arranque**, no un
+modelo: una errata como `skill=math` (con `=` en vez de `:`) se leería como un par que sirve un modelo
+llamado `skill=math` y no enrutaría nunca.
 
 ## 4. Verificar el descubrimiento
 
