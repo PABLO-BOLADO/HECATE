@@ -2445,8 +2445,16 @@ impl IngressState {
         // el operador declaró skills: entonces la skill pasa de filtro a selector y el ingress
         // reparte entre los backends que declaran cada especialidad. Sin esas tres condiciones el
         // comportamiento es exactamente el de antes.
-        let selector_por_skill =
-            !modelo_explicito && skill.is_some() && !self.skills_read().is_empty();
+        //
+        // La tercera condición mira **las dos** tablas de skills desde la `v3.4.0`. Antes sólo
+        // miraba la de modelos, y eso dejaba inservible la declaración por par que añadió
+        // `--ingress-seed …,skill:valor`: un nodo configurado **sólo** con skills por par tenía
+        // `skills` vacío, el selector no se activaba, la consulta viajaba con el modelo local y el
+        // par etiquetado no recibía nada. La skill existía en el registro de expertos y no servía
+        // para elegir.
+        let selector_por_skill = !modelo_explicito
+            && skill.is_some()
+            && (!self.skills_read().is_empty() || !self.peer_skills_read().is_empty());
         let mut query = Query::new(if selector_por_skill {
             String::new()
         } else {
@@ -4568,6 +4576,40 @@ mod tests {
             state.peer_skills().len(),
             1,
             "sólo se declaró una skill por par"
+        );
+    }
+
+    #[test]
+    fn una_skill_por_par_basta_para_activar_el_selector_de_skill() {
+        // El defecto que esto fija, introducido por el ticket 1 de la `v3.4.0` y cazado al
+        // escribir el test de dos máquinas: `selector_por_skill` miraba sólo la tabla por
+        // **modelo**. Un nodo configurado únicamente con `--ingress-seed …,skill:valor` tenía esa
+        // tabla vacía, el selector no se activaba, la consulta viajaba con el modelo local y el par
+        // etiquetado no recibía nada nunca. La skill estaba en el registro de expertos y no servía
+        // para elegir, que es exactamente para lo que el operador la declaró.
+        let controller = HecateModeController::new(ModeConfig::default());
+        let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
+        let mut config = IngressConfig::new("nodo-a", "ncm-chat");
+        // **Sin** `config.skills`. La única declaración de este nodo es la del par.
+        config
+            .peer_skills
+            .insert("par-math".to_owned(), SkillTag::new("math"));
+        let state = Arc::new(IngressState::new(
+            config,
+            None,
+            NodeRegistry::default(),
+            controller,
+            admission,
+        ));
+
+        assert!(
+            state.declared_skills().is_empty(),
+            "este nodo no declara skills por modelo"
+        );
+        assert_eq!(
+            state.peer_skills().len(),
+            1,
+            "y sí por par, que es lo que tiene que bastar para que el selector se active"
         );
     }
 
