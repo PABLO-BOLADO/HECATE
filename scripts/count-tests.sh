@@ -119,10 +119,24 @@ RUST_IGNORED="$(
 RUST_RUN_DEFAULT=$((RUST_TESTS - RUST_IGNORED))
 
 # --- tests de Python: se recogen, no se ejecutan --------------------------------
+#
+# # Por qué se suman dos formatos (2026-10-29)
+#
+# Hasta `pytest` 8, `--collect-only -q` terminaba con `N tests collected` y bastaba un `grep`.
+# `pytest` 9 **cambió ese resumen por un desglose por fichero** (`tests/python/test_x.py: 11`) y
+# el `grep` de antes no encuentra nada: el script moría con «no devolvió ningún test» teniendo
+# 328. Se comprobó con `pytest --collect-only -q | od -c`: la última línea es un `\r\n` vacío, no
+# hay total en ninguna parte.
+#
+# El arreglo prefiere el resumen si algún día vuelve, y si no suma el desglose. Sumar es exacto
+# aquí porque cada fichero aparece **una** vez y el desglose cuenta tests, no líneas de test.
 PY_TESTS="$(
     "$PY" -m pytest --collect-only -q 2>/dev/null |
-        grep -oE '^[0-9]+ tests? collected' |
-        grep -oE '^[0-9]+' ||
+        awk '
+            /^[0-9]+ tests? collected/ { resumen = $1 }
+            /^[^ ]+\.py: [0-9]+$/     { suma += $NF }
+            END { print (resumen != "" ? resumen : suma) }
+        ' ||
         true
 )"
 [[ "$PY_TESTS" =~ ^[0-9]+$ && "$PY_TESTS" -gt 0 ]] ||

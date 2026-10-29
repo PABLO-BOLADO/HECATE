@@ -1662,4 +1662,257 @@ mod tests {
             "el juez encuentra al especialista aunque los otros dos coincidan"
         );
     }
+
+    // ======================================== la misma medicion con el juez de referencia (T10)
+    //
+    // # Que cambia y por que hay que volver a medir
+    //
+    // Todo lo de arriba puntua con `TaskSetEvaluator`, que compara contra la lista corta de
+    // `keywords` de cada tarea. El juez nuevo (`ReferenceEvaluator`) compara contra el **texto
+    // completo de la referencia**. La diferencia importa porque el especialista de este arnes
+    // contesta copiando la referencia: con el juez de palabras clave, copiar la referencia saca
+    // 1.0 solo si las keywords aparecen; con el juez de referencia, copiarla saca 1.0 siempre.
+    // Es decir: el juez nuevo **favorece mas** al que acierta, y el relleno saca menos.
+    //
+    // Eso hace que el resultado bueno (calidad gana) se refuerce. Lo que **no** se puede suponer
+    // es que el voto siga perdiendo igual, porque el voto no consulta al juez: si el voto pierde
+    // o gana depende solo de los textos, y esos no han cambiado. La medicion lo confirma en vez
+    // de darlo por hecho, que es justo lo que pide el ticket.
+
+    use crate::reference::ReferenceEvaluator;
+
+    /// Media de la puntuacion del juez de referencia sobre las cien tareas.
+    fn media_con_referencia(
+        elegir: impl Fn(&Tarea, &[String]) -> Option<usize>,
+        relleno: Relleno,
+    ) -> f64 {
+        let juez = ReferenceEvaluator::new();
+        let mut total = 0.0_f64;
+        for tarea in &TAREAS {
+            let respuestas: Vec<String> = ESPECIALISTAS
+                .iter()
+                .map(|especialista| responder(*especialista, tarea, relleno))
+                .collect();
+            let elegida = elegir(tarea, &respuestas).unwrap_or(0);
+            let texto = respuestas.get(elegida).cloned().unwrap_or_default();
+            let nota = juez
+                .puntuar(tarea.prompt, &texto)
+                .expect("las cien tareas del banco tienen referencia");
+            total += f64::from(nota);
+        }
+        total / TAREAS.len() as f64
+    }
+
+    /// `--skill-aggregate quality` con el juez de referencia.
+    fn por_calidad_con_referencia(tarea: &Tarea, respuestas: &[String]) -> Option<usize> {
+        let juez = ReferenceEvaluator::new();
+        let mut mejor: Option<(usize, f32)> = None;
+        for (indice, texto) in respuestas.iter().enumerate() {
+            let nota = juez
+                .puntuar(tarea.prompt, texto)
+                .expect("las cien tareas del banco tienen referencia");
+            if mejor.is_none_or(|(_, actual)| nota > actual) {
+                mejor = Some((indice, nota));
+            }
+        }
+        mejor.map(|(indice, _)| indice)
+    }
+
+    #[test]
+    fn el_resumen_con_el_juez_de_referencia_es_el_que_documenta_k_comparison_reference() {
+        let unico = media_con_referencia(nodo_unico, Relleno::Distinto);
+        let calidad_distinto = media_con_referencia(por_calidad_con_referencia, Relleno::Distinto);
+        let voto_distinto = media_con_referencia(por_voto, Relleno::Distinto);
+        let calidad_compartido =
+            media_con_referencia(por_calidad_con_referencia, Relleno::Compartido);
+        let voto_compartido = media_con_referencia(por_voto, Relleno::Compartido);
+
+        println!("--- juez de referencia: k = 1 frente a k = 3, cien tareas ---");
+        println!("k=1                      {unico:.4}");
+        println!("k=3 calidad   (distinto) {calidad_distinto:.4}");
+        println!("k=3 voto      (distinto) {voto_distinto:.4}");
+        println!("k=3 calidad (compartido) {calidad_compartido:.4}");
+        println!("k=3 voto    (compartido) {voto_compartido:.4}");
+
+        assert!(
+            calidad_distinto > unico,
+            "con un juez mas afinado, calidad sigue ganando: {calidad_distinto} frente a {unico}"
+        );
+        assert!(
+            (voto_distinto - unico).abs() < 1e-9,
+            "el voto no consulta al juez: cambia el juez, no el resultado del voto \
+             ({voto_distinto} frente a {unico})"
+        );
+        assert!(
+            voto_compartido < unico,
+            "y con relleno compartido sigue perdiendo: {voto_compartido} frente a {unico}"
+        );
+    }
+
+    // ------------------------------- el escenario parcial, y por que los numeros coinciden
+    //
+    // # La premisa del ticket 9 que resulto falsa
+    //
+    // El ticket pedia un juez que midiera «similaridad Jaccard de tokens contra `referencia`»,
+    // dando por hecho que eso era una vara **distinta** de la del `TaskSetEvaluator`, que mide
+    // contra `keywords`. No lo es: `las_keywords_de_cada_tarea_son_los_tokens_de_su_referencia`
+    // (`benchmark_quality.rs:1150`) garantiza que `keywords` **es** el conjunto de tokens de
+    // `referencia`. Los dos jueces calculan el mismo Jaccard sobre el mismo conjunto, y por eso
+    // dan la misma cifra hasta el ultimo decimal.
+    //
+    // Eso no invalida el juez nuevo —lo que aporta es el contrato `Option` y el juez de reserva,
+    // no un calculo distinto— pero si invalida la lectura de que la medicion del ticket 10 iba a
+    // cambiar por cambiar de juez. La medicion se hace igual, y lo que demuestra es otra cosa:
+    // que la sentencia sobre `vote` **no depende del juez**, porque `vote` no consulta a ningun
+    // juez. `agregar_por_voto` (`ingress.rs`) solo normaliza texto y cuenta.
+
+    use crate::reference::jaccard_con_referencia;
+
+    #[test]
+    fn los_dos_jueces_dan_la_misma_nota_en_las_cien_tareas_y_eso_se_declara() {
+        // El ticket 9 pedia un juez con «Jaccard contra `referencia`» creyendo que era una vara
+        // distinta de la del `TaskSetEvaluator`, que mide contra `keywords`. **No lo es**:
+        // `las_keywords_de_cada_tarea_son_los_tokens_de_su_referencia` garantiza que `keywords`
+        // es el conjunto de tokens de `referencia`, asi que el Jaccard es el mismo numero. En
+        // creatividad las dos implementaciones llaman a la misma regla de longitud. Resultado:
+        // los dos jueces coinciden en las cien tareas, y este test lo fija para que nadie lea
+        // `k-comparison-reference.md` como si midiera otra cosa.
+        let juez = ReferenceEvaluator::new();
+        for tarea in &TAREAS {
+            for candidata in [
+                tarea.referencia,
+                tarea.prompt,
+                "",
+                "no dispongo de informacion suficiente",
+                "una respuesta larga que no dice nada de lo que se pregunto pero ocupa sitio",
+            ] {
+                let banco = TaskSetEvaluator::puntuar(tarea, candidata);
+                let referencia = juez
+                    .puntuar(tarea.prompt, candidata)
+                    .expect("las cien tareas del banco tienen referencia");
+                assert!(
+                    (banco - referencia).abs() < 1e-6,
+                    "{}: el juez del banco da {banco} y el de referencia {referencia} sobre \
+                     «{candidata}». Si esto falla es que `keywords` dejo de ser el conjunto de \
+                     tokens de `referencia`, y entonces hay que rehacer la nota de \
+                     `docs/benchmarks/k-comparison-reference.md`",
+                    tarea.id
+                );
+                if tarea.categoria != Categoria::Creatividad {
+                    let crudo = jaccard_con_referencia(tarea.referencia, candidata);
+                    assert!(
+                        (crudo - banco).abs() < 1e-6,
+                        "{}: el Jaccard crudo {crudo} y el del banco {banco} difieren fuera de \
+                         creatividad, donde la regla es la misma",
+                        tarea.id
+                    );
+                }
+            }
+        }
+    }
+
+    /// El especialista contesta con la primera mitad de los tokens de la referencia.
+    fn responder_parcial(especialista: Especialista, tarea: &Tarea, relleno: Relleno) -> String {
+        if tarea.categoria != especialista.buena {
+            return responder(especialista, tarea, relleno);
+        }
+        let palabras: Vec<&str> = tarea.referencia.split_whitespace().collect();
+        let mitad = palabras.len().div_ceil(2);
+        palabras
+            .get(..mitad)
+            .map_or_else(|| tarea.referencia.to_owned(), |trozo| trozo.join(" "))
+    }
+
+    /// `(k=1, calidad, voto)` para una tarea, puntuando todo con `juez`.
+    fn resumir(
+        tarea: &Tarea,
+        respuestas: &[String],
+        juez: impl Fn(&Tarea, &str) -> f32,
+    ) -> (f64, f64, f64) {
+        let primero = respuestas.first().map_or_else(String::new, Clone::clone);
+        let mut mejor: Option<(usize, f32)> = None;
+        for (indice, texto) in respuestas.iter().enumerate() {
+            let nota = juez(tarea, texto);
+            if mejor.is_none_or(|(_, actual)| nota > actual) {
+                mejor = Some((indice, nota));
+            }
+        }
+        let calidad = mejor.map_or_else(
+            || primero.clone(),
+            |(indice, _)| respuestas.get(indice).cloned().unwrap_or_default(),
+        );
+        let voto = votar(respuestas).map_or_else(
+            || primero.clone(),
+            |indice| respuestas.get(indice).cloned().unwrap_or_default(),
+        );
+        (
+            f64::from(juez(tarea, &primero)),
+            f64::from(juez(tarea, &calidad)),
+            f64::from(juez(tarea, &voto)),
+        )
+    }
+
+    #[test]
+    fn con_respuestas_parciales_calidad_sigue_ganando_y_el_voto_sigue_perdiendo() {
+        let juez_ref = ReferenceEvaluator::new();
+        let mut banco = (0.0_f64, 0.0_f64, 0.0_f64);
+        let mut referencia = (0.0_f64, 0.0_f64, 0.0_f64);
+        for tarea in &TAREAS {
+            let respuestas: Vec<String> = ESPECIALISTAS
+                .iter()
+                .map(|especialista| responder_parcial(*especialista, tarea, Relleno::Distinto))
+                .collect();
+            let con_banco = resumir(tarea, &respuestas, TaskSetEvaluator::puntuar);
+            let con_ref = resumir(tarea, &respuestas, |t, s| {
+                juez_ref.puntuar(t.prompt, s).unwrap_or_default()
+            });
+            banco.0 += con_banco.0;
+            banco.1 += con_banco.1;
+            banco.2 += con_banco.2;
+            referencia.0 += con_ref.0;
+            referencia.1 += con_ref.1;
+            referencia.2 += con_ref.2;
+        }
+        let total = TAREAS.len() as f64;
+        let banco = (banco.0 / total, banco.1 / total, banco.2 / total);
+        let referencia = (
+            referencia.0 / total,
+            referencia.1 / total,
+            referencia.2 / total,
+        );
+
+        println!("--- respuestas parciales (la mitad de la referencia) ---");
+        println!("                        juez keywords   juez referencia");
+        println!(
+            "k=1                     {:.4}          {:.4}",
+            banco.0, referencia.0
+        );
+        println!(
+            "k=3 calidad             {:.4}          {:.4}",
+            banco.1, referencia.1
+        );
+        println!(
+            "k=3 voto                {:.4}          {:.4}",
+            banco.2, referencia.2
+        );
+
+        assert!(
+            banco.1 > banco.0 && referencia.1 > referencia.0,
+            "calidad sigue ganando a k=1 aunque las respuestas esten a medias: \
+             banco {} frente a {}, referencia {} frente a {}",
+            banco.1,
+            banco.0,
+            referencia.1,
+            referencia.0
+        );
+        assert!(
+            (banco.2 - banco.0).abs() < 1e-9 && (referencia.2 - referencia.0).abs() < 1e-9,
+            "el voto no consulta al juez: con tres textos distintos se queda con el primero, \
+             banco {} frente a {}, referencia {} frente a {}",
+            banco.2,
+            banco.0,
+            referencia.2,
+            referencia.0
+        );
+    }
 }
