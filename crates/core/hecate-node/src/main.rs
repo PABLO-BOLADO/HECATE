@@ -17,6 +17,7 @@
 mod benchmark_quality;
 mod ingress;
 mod quality;
+mod tap;
 
 use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -188,6 +189,8 @@ OPCIONES DE `serve`:
   --gossip-fanout <n>     Pares a los que reenviar cada ronda (3 por defecto; 0 = todos)
   --peer-query-fanout <n> Pares a los que preguntar cuando falta un experto (3; 0 = no preguntar)
   --peer-failure-threshold <n>  Fallos seguidos antes de dejar de llamar a un par (3; 0 = nunca)
+  --tap <path>            Guarda cada consulta a un par en un JSONL. Se exporta por
+                          `GET /v1/tap/export`. Apagado por omision
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
   --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
                           (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
@@ -864,6 +867,22 @@ async fn serve(args: &[String]) -> CliResult {
                 .transpose()
                 .map_err(|error| format!("--peer-failure-threshold inválido: {error}"))?
                 .unwrap_or(ingress::PEER_FAILURE_THRESHOLD_DEFAULT);
+            // Tap de conocimiento: guarda cada consulta a un par en un JSONL que se puede exportar
+            // por `GET /v1/tap/export` y usar para entrenar. Se abre aqui, en el arranque, porque
+            // un fallo al abrir tiene que verlo el operador y no la primera peticion.
+            if let Some(ruta) = value(args, "--tap") {
+                if ruta.trim().is_empty() {
+                    return Err("--tap necesita una ruta de fichero".into());
+                }
+                let tap = tap::TapLog::open(ruta)
+                    .map_err(|error| format!("no se pudo abrir el tap {ruta}: {error}"))?;
+                info!(
+                    node = %node_id,
+                    path = %tap.path().display(),
+                    "tap de conocimiento activo: cada consulta a un par se guarda en JSONL"
+                );
+                ingress_config.tap = Some(std::sync::Arc::new(tap));
+            }
             ingress_config.telomerase_counters = Some(telomerase_counters.clone());
             if ingress_config.evaluate_quality {
                 info!(

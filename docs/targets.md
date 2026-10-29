@@ -177,6 +177,7 @@ selected answer wins more often than a random pick from the same `N`.
 The plumbing exists end to end. What is missing is automation and a consumer.
 
 *Definition of done:*
+
 1. a trigger policy with a name and a documented default;
 2. a round that runs on a schedule without a CLI flag;
 3. the merged adapter applied automatically to the nodes that contributed;

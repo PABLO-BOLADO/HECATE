@@ -838,6 +838,8 @@ pub struct IngressState {
     telomerase_contributors: Arc<std::sync::atomic::AtomicU64>,
     /// Cortacircuitos por par: aparta a los que dejan de contestar. Ver [`PeerReliability`].
     reliability: PeerReliability,
+    /// El tap de conocimiento, si está encendido. Ver [`crate::tap`].
+    tap: Option<Arc<crate::tap::TapLog>>,
 }
 
 /// Contadores que la tarea de fondo de telomerasa publica a través del estado del ingress.
@@ -974,6 +976,12 @@ pub struct IngressConfig {
     ///
     /// Ver [`PeerReliability`]: se le deja de llamar un rato, no se le borra del registro.
     pub peer_failure_threshold: u32,
+    /// Tap de conocimiento: guarda cada consulta a un par en un JSONL. `None` = apagado.
+    ///
+    /// Se pasa ya abierto (y no una ruta) porque abrir un fichero es asíncrono y el constructor
+    /// del estado es síncrono. El fallo al abrir tiene que ocurrir en el arranque, donde el
+    /// operador lo ve, y no en la primera petición.
+    pub tap: Option<Arc<crate::tap::TapLog>>,
 }
 
 impl std::fmt::Debug for IngressConfig {
@@ -1005,6 +1013,10 @@ impl std::fmt::Debug for IngressConfig {
             .field("evaluate_quality", &self.evaluate_quality)
             .field("evaluator", &self.evaluator)
             .field("peer_failure_threshold", &self.peer_failure_threshold)
+            .field(
+                "tap",
+                &self.tap.as_ref().map(|tap| tap.path().to_path_buf()),
+            )
             .finish_non_exhaustive()
     }
 }
@@ -1035,6 +1047,7 @@ impl IngressConfig {
             evaluator: None,
             telomerase_counters: None,
             peer_failure_threshold: PEER_FAILURE_THRESHOLD_DEFAULT,
+            tap: None,
         }
     }
 }
@@ -1094,6 +1107,7 @@ impl IngressState {
             telomerase_revision: Arc::clone(&counters.revision),
             telomerase_contributors: Arc::clone(&counters.contributors),
             reliability: PeerReliability::new(config.peer_failure_threshold),
+            tap: config.tap,
         }
     }
 
@@ -1101,6 +1115,12 @@ impl IngressState {
     #[must_use]
     pub fn peers_degraded(&self) -> BTreeMap<String, u32> {
         self.reliability.degradados()
+    }
+
+    /// El tap, si está encendido. Lo usa `GET /v1/tap/export`.
+    #[must_use]
+    pub fn tap(&self) -> Option<&Arc<crate::tap::TapLog>> {
+        self.tap.as_ref()
     }
 
     /// Rondas de telomerasa ejecutadas por la tarea de fondo.
@@ -2335,6 +2355,41 @@ impl IngressState {
         }
     }
 
+    /// Guarda en el tap una consulta a un par, si el tap está encendido.
+    ///
+    /// # Qué se guarda y qué no
+    ///
+    /// Sólo las respuestas de un **par**, no las del motor local: el tap mide lo que el enjambre
+    /// contesta, y meter ahí las respuestas del propio nodo mezclaría dos poblaciones en el mismo
+    /// conjunto de datos. Una respuesta sin `text` —un `health` o un error— tampoco se guarda: no
+    /// hay nada que entrenar y una línea vacía sólo ensucia el recuento.
+    ///
+    /// La nota se calcula con el juez **siempre** que hay texto, no sólo con `--evaluate-quality`.
+    /// El flag decide si la nota viaja en el JSON de respuesta; el tap necesita la nota para que el
+    /// conjunto de datos sirva, y una nota que sólo existe a veces no sirve para ordenar.
+    ///
+    /// No se propaga ningún error: ver la nota del módulo [`crate::tap`].
+    fn tapar(&self, prompt: &str, peer: &str, status: u16, value: &serde_json::Value) {
+        let Some(tap) = self.tap.as_ref() else {
+            return;
+        };
+        if status >= 400 {
+            return;
+        }
+        let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
+            return;
+        };
+        let entrada = crate::tap::TapEntry {
+            timestamp: crate::tap::formatear_rfc3339(crate::tap::ahora_ms()),
+            prompt: prompt.to_owned(),
+            response: texto.to_owned(),
+            quality_score: Some(self.evaluator.score(prompt, texto)),
+            source_node: peer.to_owned(),
+            routed_node: self.node_id.clone(),
+        };
+        tap.record(&entrada);
+    }
+
     /// Envía la petición a un par concreto y devuelve la respuesta tal cual llegó.
     ///
     /// Es la primitiva de [`Self::forward_remotely`] y de [`Self::replicated_forward`]: una sola
@@ -2393,7 +2448,10 @@ impl IngressState {
                     }
                 }
                 match serde_json::from_str::<serde_json::Value>(&response.body) {
-                    Ok(value) => (response.status, value),
+                    Ok(value) => {
+                        self.tapar(&request.prompt, node.as_str(), response.status, &value);
+                        (response.status, value)
+                    }
                     Err(error) => error_body(
                         response.status,
                         &format!("el par devolvió un cuerpo que no es JSON: {error}"),
@@ -3460,10 +3518,92 @@ async fn handle_connection(
             return Err(error);
         }
     };
+
+    // El tap se sirve **antes** de `dispatch` porque su formato por omisión no es JSON: es NDJSON,
+    // una línea por entrada, y `dispatch` devuelve un `Value`.
+    if request.method == "GET" {
+        let (ruta, query) = ruta_y_query(&request.path);
+        if ruta == crate::tap::TAP_EXPORT_PATH {
+            let (status, tipo, cuerpo) = exportar_tap(&state, query).await;
+            write_body(&mut stream, status, reason_phrase(status), tipo, &cuerpo).await?;
+            return Ok(());
+        }
+    }
+
     let (status, body) = dispatch(&request, &state).await;
     let reason = reason_phrase(status);
     write_json(&mut stream, status, reason, &body.to_string()).await?;
     Ok(())
+}
+
+/// Prepara la respuesta de `GET /v1/tap/export`.
+///
+/// Devuelve `(estado, tipo de contenido, cuerpo)`. El tipo viaja en la tupla porque el NDJSON y el
+/// JSON no se distinguen por el estado: los dos son `200`.
+async fn exportar_tap(state: &Arc<IngressState>, query: &str) -> (u16, &'static str, String) {
+    const JSONL: &str = "application/x-ndjson; charset=utf-8";
+    const JSON: &str = "application/json; charset=utf-8";
+
+    let Some(tap) = state.tap() else {
+        let (_, cuerpo) = error_body(404, "el tap no está activo en este nodo (`--tap`)");
+        return (404, JSON, cuerpo.to_string());
+    };
+    let formato = parametro(query, "format").unwrap_or("jsonl");
+    let es_json = match formato.to_ascii_lowercase().as_str() {
+        "jsonl" | "ndjson" => false,
+        "json" => true,
+        otro => {
+            let (_, cuerpo) = error_body(
+                400,
+                &format!("formato desconocido: {otro:?} (usa `jsonl` o `json`)"),
+            );
+            return (400, JSON, cuerpo.to_string());
+        }
+    };
+    let limite = match parametro(query, "limit") {
+        None => 0,
+        Some(valor) => {
+            if let Ok(numero) = valor.parse::<usize>() {
+                numero
+            } else {
+                let (_, cuerpo) = error_body(
+                    400,
+                    &format!("`limit` tiene que ser un entero no negativo, no {valor:?}"),
+                );
+                return (400, JSON, cuerpo.to_string());
+            }
+        }
+    };
+    match tap.export(limite).await {
+        Ok(entradas) if es_json => match serde_json::to_string(&entradas) {
+            Ok(cuerpo) => (200, JSON, cuerpo),
+            Err(error) => {
+                let (_, cuerpo) =
+                    error_body(500, &format!("no se pudo serializar el tap: {error}"));
+                (500, JSON, cuerpo.to_string())
+            }
+        },
+        Ok(entradas) => {
+            let mut cuerpo = String::new();
+            for entrada in &entradas {
+                match serde_json::to_string(entrada) {
+                    Ok(linea) => {
+                        cuerpo.push_str(&linea);
+                        cuerpo.push('\n');
+                    }
+                    Err(error) => {
+                        // Una entrada que no serializa no puede tumbar la exportación del resto.
+                        warn!(%error, "una entrada del tap no se pudo serializar: se omite");
+                    }
+                }
+            }
+            (200, JSONL, cuerpo)
+        }
+        Err(error) => {
+            let (_, cuerpo) = error_body(500, &format!("no se pudo leer el tap: {error}"));
+            (500, JSON, cuerpo.to_string())
+        }
+    }
 }
 
 /// Traduce la petición HTTP a una respuesta.
@@ -3493,6 +3633,13 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // mejora.
                 "peer_failure_threshold": state.reliability.umbral(),
                 "peers_degraded": state.peers_degraded(),
+                // El tap: si está encendido, dónde escribe y cuántas entradas lleva. Sin el
+                // recuento, «el tap está activo» sería una afirmación sobre el arranque y no
+                // sobre lo que se ha guardado de verdad.
+                "tap_enabled": state.tap().is_some(),
+                "tap_path": state.tap().map(|tap| tap.path().display().to_string()),
+                "tap_entries": state.tap().map_or(0, |tap| tap.escritas()),
+                "tap_dropped": state.tap().map_or(0, |tap| tap.perdidas()),
                 // Telomerasa: si la tarea de fondo está viva se ve aquí. Una ronda que no
                 // produce fusión sube `rounds` y no `revision`, y esa diferencia es la que
                 // distingue «el grifo está abierto» de «el enjambre aprendió algo».
@@ -3602,9 +3749,31 @@ async fn write_json(
     reason: &str,
     body: &str,
 ) -> Result<(), IngressError> {
+    write_body(
+        stream,
+        status,
+        reason,
+        "application/json; charset=utf-8",
+        body,
+    )
+    .await
+}
+
+/// Escribe una respuesta con el tipo de contenido que se le diga y cierra la conexión.
+///
+/// Existe porque `GET /v1/tap/export` puede contestar NDJSON, que **no es un valor JSON**: son
+/// varias líneas, cada una un objeto. Serializarlo dentro de un `Value` lo convertiría en una
+/// cadena con `\n` escapados, que es peor que no ofrecer el formato.
+async fn write_body(
+    stream: &mut TcpStream,
+    status: u16,
+    reason: &str,
+    content_type: &str,
+    body: &str,
+) -> Result<(), IngressError> {
     let response = format!(
         "HTTP/1.1 {status} {reason}\r\n\
-         Content-Type: application/json; charset=utf-8\r\n\
+         Content-Type: {content_type}\r\n\
          Content-Length: {}\r\n\
          Connection: close\r\n\
          \r\n{body}",
@@ -3613,6 +3782,26 @@ async fn write_json(
     stream.write_all(response.as_bytes()).await?;
     stream.flush().await?;
     Ok(())
+}
+
+/// Separa la ruta de la cadena de consulta. `("/v1/tap/export?limit=5", ...)` → `("/v1/tap/export", "limit=5")`.
+///
+/// `read_request` guarda la línea de petición tal cual, así que la consulta llega pegada a la ruta.
+/// Comparar `request.path` con una constante sin separarla haría que `?limit=5` respondiera `404`,
+/// que es el tipo de fallo que se descubre en producción y no en la prueba.
+fn ruta_y_query(path: &str) -> (&str, &str) {
+    path.split_once('?').unwrap_or((path, ""))
+}
+
+/// Valor de un parámetro de la cadena de consulta, sin distinguir mayúsculas en el nombre.
+///
+/// No se decodifica el `%XX`: los valores que se aceptan aquí son números y dos palabras fijas, y
+/// añadir un decodificador de URL por eso sería código sin usar y sin probar.
+fn parametro<'a>(query: &'a str, nombre: &str) -> Option<&'a str> {
+    query.split('&').find_map(|par| {
+        let (clave, valor) = par.split_once('=')?;
+        clave.eq_ignore_ascii_case(nombre).then_some(valor)
+    })
 }
 
 /// Lee una petición completa: cabeceras y cuerpo por `Content-Length`.

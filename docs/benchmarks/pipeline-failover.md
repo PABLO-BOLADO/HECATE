@@ -16,7 +16,7 @@ Eso describe un failover **en el salto**: la cabeza detecta que su vecino no est
 El salto no tiene nada de eso.
 
 | Qué se creía | Qué hay |
-|---|---|
+| --- | --- |
 | La tabla de reenvío admite alternativas por capa | `worker.rs:88` — `pub routing: BTreeMap<u32, SocketAddr>`: **una** dirección por capa |
 | El worker reencamina si el vecino falla | `worker.rs:727` — `routing.get(&(layer_end + 1))` y reenvía a lo que haya; no hay segunda opción que probar |
 | Si el envío falla, se reintenta | `worker.rs:741` — el `timeout` devuelve `WorkerError::Peer` y **no hay reintento**: la petición termina en error |
@@ -43,7 +43,7 @@ Tres nodos reales —`a` (capas 0-3) → `b` (4-7) → `d` (8-11)—, tres `Mock
 un `kill` a `b` a mitad del experimento.
 
 | Observación | Valor medido |
-|---|---|
+| --- | --- |
 | Cadena entera, antes del `kill` | traza `["a","b","d"]`, `last_layer = 11` |
 | Cadena con `b` muerto | **error**, tres intentos: `2044,5 / 2048,9 / 2050,5 ms` |
 | Error devuelto | `nodo remoto a: nodo remoto b: no se pudo abrir un flujo: … (os error 10061)` |
