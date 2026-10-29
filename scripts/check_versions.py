@@ -285,7 +285,10 @@ def main() -> int:
     if not healthy:
         print("\nDeriva de versión detectada.", file=sys.stderr)
         return 1
-    print(f"\nVersión alineada en Cargo.toml, pyproject, CHANGELOG, CITATION, metrics y README: {version}")
+    print(
+        "\nVersión alineada en Cargo.toml, pyproject, CHANGELOG, CITATION, "
+        f"metrics y README: {version}"
+    )
     return 0
 
 

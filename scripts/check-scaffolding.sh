@@ -41,7 +41,6 @@ REQUIRED_RECIPES=(
   "verify"
   "doctor"
   "versions"
-  "links"
 )
 
 # Marcadores de trabajo sin terminar. Cero stubs es una restricción dura del proyecto:

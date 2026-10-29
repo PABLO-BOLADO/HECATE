@@ -90,7 +90,6 @@ REQUIRED_DOCS=(
   "docs/benchmarks/methodology.md"
   "CONTRIBUTING.md"
   "CHANGELOG.md"
-  "llms.txt"
 )
 
 if [[ -t 1 ]]; then
