@@ -9,7 +9,7 @@ abstract: >-
 authors:
   - family-names: "PABLO-BOLADO"
     name: "PABLO-BOLADO"
-version: 2.3.0
+version: 2.4.0
 date-released: "2026-10-28"
 url: "https://github.com/PABLO-BOLADO/HECATE"
 repository-code: "https://github.com/PABLO-BOLADO/HECATE"

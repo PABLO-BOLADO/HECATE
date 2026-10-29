@@ -11,12 +11,12 @@
 
 | Métrica | Valor | Cómo se obtuvo |
 | --- | --- | --- |
-| Tests de Rust **definidos** | **810** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Tests de Rust **definidos** | **828** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
 | Tests de Rust **ejecutados por defecto** | **804**, 0 fallos | `cargo test --workspace` |
 | Tests de Rust ignorados | **6** — requieren `llama.cpp` real | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, se lanzan con `just test-integration` |
 | Avisos de `clippy` | **0** con `-D warnings` | `cargo clippy --workspace --all-targets` |
 | Avisos de `clippy::pedantic` | **0** fuera de las excepciones justificadas | ver `Cargo.toml` `[workspace.lints]` |
-| Tests de Python | **297**, 0 fallos | `pytest` |
+| Tests de Python | **299**, 0 fallos | `pytest` |
 | Errores de `ruff` | **0** (reglas `ALL`) | `ruff check python tests scripts` |
 | Errores de `mypy` | **0** en modo estricto | `mypy` sobre `python/hecate` |
 | Cobertura de Python | **94,38 %** (líneas 95,14 % · ramas 92,60 %) | `pytest --cov=hecate` |
@@ -26,8 +26,8 @@
 | Documentos | **97** ficheros `.md` bajo `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Crates del plano de control | **9** | `crates/core/*/Cargo.toml` |
 | Tamaño | 40 264 líneas Rust · 6 649 Python | `Get-ChildItem -Include *.rs,*.py \| Measure-Object -Line` |
-| Versión publicada | **2.3.0** | `[workspace.package] version` de `Cargo.toml` |
-| Siguiente versión prevista | **2.4.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
+| Versión publicada | **2.4.0** | `[workspace.package] version` de `Cargo.toml` |
+| Siguiente versión prevista | **2.5.0** | derivada de la anterior; `docs/roadmap.md` tiene que coincidir |
 
 La diferencia entre 810 y 804 no es un redondeo: son los 6 tests de
 `tests/rust/tests/backend_integration.rs`, que hablan con un `llama-server` de verdad y por eso
@@ -63,7 +63,7 @@ verificación y crates) se comparan contra `examples/metrics.json` en cada `veri
 | --- | --- | --- |
 | `ncm_tokenizer` | Cuantización vectorial residual multietapa (VQ-VAE) | Funcional, **medido**: curva de error por nivel monotónica |
 | `ncm_transformer` | Fragmento transformer (**profundidad incremental**) y **cabeza de códigos** | Funcional + cabeza **entrenada** |
-| `telomerase` | LoRA local, fusión federada, crecimiento en profundidad | Funcional, **medido** |
+| `telomerase` | LoRA local, fusión federada, crecimiento en profundidad, **disparador periódico desde la `v2.4.0`** | Funcional, **medido** |
 | `model_zoo` | Catálogo, cuantización, selector de variante por tier | Funcional |
 | `growth` | Composición y crecimiento gobernados por criterio | Funcional, **medido** |
 | `runtime` | Detección de GIL / free-threading | Funcional; intérprete **con GIL** |
@@ -110,11 +110,18 @@ verificación y crates) se comparan contra `examples/metrics.json` en cada `veri
    perdedoras se cancelan en local y por `POST /v1/cancel` en remoto. Además `declares_skill` hace
    que el especialista declarado gane al generalista **aunque esté más lejos**: antes desempataba el
    identificador alfabético y `general@ncm-general` le ganaba a `matematicas@ncm-math`.
+   Desde la `v2.4.0` `--skill-aggregate quality` cambia la adjudicación: se espera a todos y gana el
+   que el juez puntúa más alto, con `skill_moe_scores` y `skill_moe_selected` en la respuesta.
 9. **Códec de trama compacto para LoRa/BLE.** Cabecera fija de 16 B con CRC32 y bloque TLV, elegido
    con `--frame-codec compact`; el worker contesta en el códec de la petición y la lectura es
    automática. Medido: cabecera `forward` de **123 B a 54 B** (−56 %), `health` desnudo en **16 B**,
    y un `health` con 200 B de payload cabe en los 246 útiles de LoRa.
    `docs/benchmarks/codec-size.md` y ADR 0017.
+10. **Mini-servidor y miembro del clúster en el mismo proceso.** `serve` enlaza el `Worker` en
+    `--listen` y el `Ingress` en `--ingress` a la vez, y publica los dos puertos; no hay un «modo
+    híbrido» que activar porque nunca hubo dos modos. El ingress local se sirve **sin preguntar a
+    nadie** (`peer_queries_sent = 0`, `discovery_waits = 0`), que es lo que permite tener el enjambre
+    caído y seguir trabajando. `tests/hybrid.rs` y `docs/architecture/v3-ingress-federation.md` §9.bis.
 
 ---
 
@@ -199,7 +206,9 @@ Ordenado por lo que rompería primero en un despliegue real.
 | **La pérdida sigue sin poder medirse por debajo de TCP** | `mesh-net-emulator` (crate nuevo, `v1.9.0`) mide latencia y cola sin Docker: 100 peticiones con 5 % de pérdida → **100/100 respondidas**, p50 30,2 ms y p95 35,3 ms (`docs/benchmarks/netem.md`) | La condición del ADR 0009 es descarte **por debajo** de TCP. Un proceso de usuario no puede: sus descartes ya fueron confirmados y nadie retransmite. Falta `tc qdisc netem` en dos máquinas o dos contenedores |
 | **UDP no entrega el 100 %, y no promete hacerlo** | Sobre UDP **sí** hay pérdida de red medible (`NetemUdpProxy` descarta datagramas enteros). Con un 20 % de descarte y 1 KiB: **97/100**, p50 109,7 ms, p95 713,1 ms (`docs/benchmarks/udp-loss.md`). Los 3 fallos restantes son intercambios que agotan sus reintentos, no cuelgues | Ventana deslizante y reensamblado selectivo. Hoy es parada y espera: un mensaje en vuelo por sentido, y `udp.rs` garantiza **vivencia**, no entrega |
 | **La skill sigue siendo una tabla de palabras** | `resolve_skill` es `classify_skill` y nada más. Se probó a inferirla de `model_id` (no-op: con modelo explícito la skill sólo **filtra**, así que asignarle la del propio modelo únicamente deja pasar lo que antes se rechazaba) y a descartar la clasificación fuera del vocabulario del operador (regresión: un nodo `chat` contestaba a una pregunta de matemáticas con `200` en vez de dejar que el descubrimiento encontrara al especialista). **Las dos revertidas**, con sus tests, en el ADR 0016 | Un clasificador de verdad, entrenado o al menos con más señal que palabras clave |
-| **Skill-MoE sin agregador** | `--skill-aggregate` añade una elección: `first` (omisión, gana el primero que acierta) o `longest` (se espera a todos y se queda con el texto más largo, declarando `skill_moe_agreement` y `skill_moe_discarded`). **No hay fusión**: un MoE de verdad combina salidas, y aquí son textos de modelos distintos que no se pueden combinar sin volver a pasar por un modelo | Un criterio de **calidad** medible, no longitud, y una medición que demuestre que `k > 1` bate a `k = 1`; si no lo bate, la conclusión honesta es que el mejor `k` es 1 |
+| **Skill-MoE sin agregador** | `--skill-aggregate` acepta `first` (omisión, gana el primero que acierta), `longest` (se espera a todos y se queda con el texto más largo) y, desde la `v2.4.0`, `quality` (se espera a todos y gana el que el juez puntúa más alto, declarando `quality_score`, `skill_moe_scores` y `skill_moe_selected`). **No hay fusión**: un MoE de verdad combina salidas, y aquí son textos de modelos distintos que no se pueden combinar sin volver a pasar por un modelo | Una medición que demuestre que `k > 1` bate a `k = 1`; si no lo bate, la conclusión honesta es que el mejor `k` es 1 |
+| **El juez no es una métrica de calidad** | `--evaluate-quality` puntúa `0.55 · longitud_saturada + 0.45 · cobertura_de_palabras_del_prompt` y **ordena** candidatos, pero no hay conjunto de tareas con respuestas de referencia que respalde el número: los pesos no están medidos contra nada. Lo que sí es cierto es que el trait `QualityEvaluator` deja enchufar un juez de verdad sin tocar el camino de la petición | Un conjunto de tareas con referencia y una correlación medida (acuerdo con jueces humanos, o contra un `BLEU`/`BERTScore` sobre respuestas doradas) |
+| **La Telomerase no anuncia el resultado** | Desde la `v2.4.0` el bucle fusiona adaptadores cada `--telomerase-interval-secs` y publica `telomerase_rounds`, `telomerase_revision` y `telomerase_contributors`, pero **no** emite un `model_id` nuevo por Gossip. `merge_messages` exige `base_model` idéntico —lo que produce es un adaptador sobre el mismo modelo, no un modelo— y el backend sirve un nombre fijo, así que anunciar `ncm-merged` daría un `404` al par que enrutara a él, que es el fallo que cerró la `v2.3.0` | Un backend que cargue el adaptador por nombre, y entonces sí un anuncio que declare la revisión
 | **BLE y LoRa** | Declarados con RTT de referencia (7 500 µs y 2 000 000 µs). Desde `v2.2.0` la **cabecera** ya cabe: el códec compacto baja un `forward` de 123 B a 54 B y deja un `health` en 16 B (`docs/benchmarks/codec-size.md`, ADR 0017) | `open_strict` devuelve `Unsupported`; no hay pila ni adaptador. El ahorro de energía —la métrica que de verdad importa en LoRa— **no se ha medido**, porque exige hardware |
 | **El códec compacto no funciona sobre TCP** | **Cerrado en la `v2.3.0`**: el transporte escribe su propia longitud de 4 B (`FRAME_LEN_BYTES`) y el códec deja de estar acoplado al framing. `--frame-codec compact` funciona con `tcp`, `quic` y `udp`; verificado con `Health` y `Forward` sobre TCP. ADR 0018 | — (cerrado) |
 | **Nadie verifica lo que un par contesta** | Desde la `v2.3.0` el ingress pide `GET /health` al par antes de reenviarle, pero **sólo cuando hay un destino único**: con `--replicated-read-fanout` o `--skill-top-k` por encima de 1 la carrera ya tolera un par muerto y el sondeo sólo añadiría un RTT (medido: 1,03 s frente a ~250 ms con un par de 600 ms). Y descarta al **caído**, no al **mentiroso**: un par puede contestar `health` y no servir el modelo que anuncia | Un `Describe` contra el **worker** del par (otro puerto, otro contrato), o una puntuación de aciertos por par |
@@ -274,7 +283,7 @@ Ordenado por lo que rompería primero en un despliegue real.
     problema de *no encontrar* al experto; el que queda es el de *encontrar a quien dice serlo y no
     lo es*. Un `health` antes de enrutar, o una puntuación de aciertos por par, convertiría la
     consulta en una promesa comprobada. Hoy el fallo se ve como `502` en el reenvío.
-11. **Decidir qué es «Skill-MoE» después de reclutar.** `--skill-top-k` es una carrera a la primera
-    respuesta correcta, no una mezcla. Antes de llamarlo MoE de verdad hace falta un agregador y una
-    medición que demuestre que bate a la mejor respuesta individual; si no la bate, la conclusión
-    honesta es que el mejor `k` es 1 y hay que decirlo.
+11. **Medir si `k > 1` bate a `k = 1`.** `--skill-top-k` y sus tres agregadores (`first`, `longest`,
+    `quality` desde la `v2.4.0`) siguen sin una medición que demuestre que reclutar especialistas vale
+    más que quedarse con el mejor. Si no lo demuestra, la conclusión honesta es que el mejor `k` es 1
+    y hay que decirlo.

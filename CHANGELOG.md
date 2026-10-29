@@ -9,7 +9,75 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-10-29
+
+### Añadido
+
+- **Un juez de respuestas, para poder agregar por algo más que la longitud.** `--skill-aggregate`
+  acepta un tercer valor, `quality`: se espera a todos los especialistas y gana el que el juez
+  puntúa más alto. La respuesta declara `quality_score`, `skill_moe_scores` (la nota de **cada**
+  especialista) y `skill_moe_selected`. Sin la lista de notas, una elección por puntuación es
+  indistinguible de una por azar.
+  El juez vive detrás del trait `QualityEvaluator` (`src/quality.rs`), así que sustituirlo por uno
+  de verdad no toca el camino de la petición. El de referencia puntúa `0.55 · longitud_saturada +
+  0.45 · cobertura_de_palabras_del_prompt`, satura la longitud a 240 caracteres para que repetir
+  texto no suba la nota, y da `0` a una respuesta vacía sin más cuentas. `--evaluate-quality` lo
+  enciende para todas las peticiones, sin necesidad de cambiar el agregador.
+- **La Telomerase tiene disparador.** `--enable-telomerase` arranca un bucle que cada
+  `--telomerase-interval-secs` (60 por omisión) pide a los pares de `--telomerase-peer <nodo>=
+  <endpoint>` sus adaptadores y, si hay **dos o más nuevos**, los fusiona con
+  `--telomerase-merge-node`. `/health` publica `telomerase_rounds` (rondas intentadas),
+  `telomerase_revision` (versión del adaptador fusionado) y `telomerase_contributors` (cuántos
+  aportaron en la última fusión): sin `revision`, un contador de rondas no distingue «funciona» de
+  «lo intenta y falla».
+  Los pares se declaran a mano y no se derivan del gossip porque el anuncio `has_telomerase` no
+  lleva puerto; adivinarlo sería peor que pedirlo.
+- **La prueba de que el nodo ya era híbrido.** `tests/hybrid.rs` fija que `serve` enlaza el
+  `Worker` en `--listen` y el `Ingress` en `--ingress` **en el mismo proceso**, que el ingress local
+  responde con `peer_queries_sent = 0` y `discovery_waits = 0`, y —control negativo— que sin
+  `--ingress` no se anuncia puerto local. Documentado en `docs/architecture/v3-ingress-federation.md`
+  §9.bis.
+
 ### Corregido
+
+- **Dos pruebas de independencia de flujos medían la carga de la máquina, no el código.** Exigían
+  menos de 700 ms absolutos, y abortaron un `pre-push` con **12,99 s** en una máquina que estaba
+  compilando el workspace entero en paralelo. Ahora la referencia —los mismos flujos uno detrás de
+  otro— se mide **en la misma pasada** y el veredicto es una fracción de ella (`< 75 %`): si se
+  serializan cuestan lo mismo que la suma, si son independientes cuestan lo de uno, y esa relación
+  sobrevive a la carga. Es la regla que este repositorio ya tenía escrita para los umbrales de
+  latencia, aplicada a los de concurrencia.
+- **`tag-guard.sh` acepta una etiqueta recolocada sobre un commit de `main`.** Antes exigía
+  igualdad exacta con `origin/main`, así que corregir una etiqueta histórica mal puesta obligaba a
+  saltarse el hook con `--no-verify` — peor que tener una comprobación correcta. La tercera
+  condición es que el commit sea **ancestro** de `origin/main`: ese árbol ya se publicó y ya pasó
+  estas puertas. La condición no reabre el fallo de la `v2.0.0`, donde la etiqueta apuntaba a
+  commits **por delante** de `main`, porque un commit por delante no es ancestro de la punta. Dos
+  pruebas nuevas: una recolocación legítima se acepta, y un commit construido con `commit-tree` que
+  no está en la historia se sigue rechazando.
+- **`v1.4.0` apuntaba a un commit fuera de `main`.** Señalaba `231f229`, una variante del mismo
+  cambio que ya vive en `main` como `b775f8b`; la diferencia entre ambos era reflow de líneas y un
+  `generatedAt` de auditoría. Recolocada sobre `d82d677` (`release: v1.4.0`, `version = "1.4.0"`,
+  contenido en `main`), que es la convención del resto de etiquetas. Ahora las **29 etiquetas están
+  dentro de `main`**.
+
+### Sin hacer, y por qué
+
+- **La Telomerase no anuncia un `model_id` nuevo.** El ticket pedía emitir un anuncio de Gossip con
+  un `model_id` fusionado (`ncm-merged`) y enrutar hacia él. No se hace, por dos razones que están
+  en el código: `merge_messages` exige que todos los adaptadores compartan `base_model`, así que lo
+  que produce es un adaptador **sobre el mismo modelo**, no un modelo nuevo; y el backend
+  (`OpenAiCompatible`/`llama.cpp`) sirve un nombre de modelo fijo, así que un par que enrutara a
+  `ncm-merged` recibiría un 404 — exactamente el fallo que la `v2.3.0` corrigió. Anunciar un nombre
+  que nadie puede servir habría sido anunciar una avería.
+- **No hay `--hybrid-mode`.** El ticket pedía añadirlo «porque `serve` hace una cosa u otra». No
+  hace una cosa u otra: enlaza las dos desde antes de la `v1.0.0`. El flag no habría encendido
+  nada; lo que faltaba era la prueba, y está en `tests/hybrid.rs`.
+- **Un empate en `quality` no se fusiona.** Se resuelve por índice y se declara con
+  `skill_moe_tie: true`. Pegar dos respuestas de modelos distintos produce algo que ninguno de los
+  dos habría dicho; una elección declarada es honesta, una fusión inventada no.
+
+## [2.3.0] - 2026-10-28
 
 - **Dos pruebas de independencia de flujos medían la carga de la máquina, no el código.** Exigían
   menos de 700 ms absolutos, y abortaron un `pre-push` con **12,99 s** en una máquina que estaba

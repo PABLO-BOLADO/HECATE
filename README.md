@@ -11,8 +11,8 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**810 Rust tests and 297 Python tests green**, with no cloud CI: verification is local
-(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **2.3.0**, MIT license.
+**828 Rust tests and 299 Python tests green**, with no cloud CI: verification is local
+(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **2.4.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
 
@@ -538,14 +538,14 @@ just audit     # plus: version, scaffolding, llms.txt and verify.sh
 | 1 | `ruff check` | No dead imports or suspicious patterns in Python. |
 | 2 | `ruff format --check` | Stable formatting. |
 | 3 | `mypy` (strict) | Real type contracts in `python/hecate`. |
-| 4 | `pytest --cov` | **297 tests** of the data plane and telomerase, coverage ≥ 70 %. |
+| 4 | `pytest --cov` | **299 tests** of the data plane and telomerase, coverage ≥ 70 %. |
 | 5 | `gen-proto.sh --check` | The Python stubs do not drift from the `.proto`. |
 | 6 | `emit_quant_fixture.py --check` | The parity fixture still describes what the quantizer does. |
 | 7 | `emit_acceleration_fixture.py --check` | The ADR 0001 acceleration ratio matches on both planes. |
 | 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **810 tests**: unit, integration and doctests. |
+| 11 | `cargo test --workspace` | **828 tests**: unit, integration and doctests. |
 | 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |
@@ -609,7 +609,7 @@ transport on Unix.
 ### What comes next
 
 The four-week plan is complete; what remains lives in [`docs/roadmap.md`](docs/roadmap.md),
-which is the **source of truth for numbering**. The current version is **2.3.0** and the next
+which is the **source of truth for numbering**. The current version is **2.4.0** and the next
 is **2.4.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
 federated adapters wired into the serving path, the hybrid node, and the quality metric that
 decides whether any of it helps — are written down, with acceptance criteria, in
