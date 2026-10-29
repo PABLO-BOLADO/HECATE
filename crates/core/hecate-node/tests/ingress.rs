@@ -2552,3 +2552,195 @@ fn un_par_vivo_si_recibe_la_peticion() {
         "no se puede rechazar a un par que está vivo"
     );
 }
+
+#[test]
+fn el_agregador_por_calidad_elige_la_respuesta_que_contesta_a_la_pregunta() {
+    // El caso del ticket, literal: A contesta con una frase corta que ignora el prompt; B contesta
+    // con una frase más larga **que contiene las palabras del prompt**. Por longitud ganaría B
+    // también, así que el test se construye al revés para que la longitud NO baste: A es más
+    // larga pero no cubre el prompt, y B es más corta pero sí lo cubre.
+    //
+    // Con los pesos del juez (0,55 longitud / 0,45 cobertura) y el prompt de tres palabras
+    // significativas, B gana por cobertura aunque pierda por longitud: es exactamente la
+    // diferencia entre «elegir por longitud» y «elegir por una señal que mira la pregunta».
+    let ruidosa = ParDeTexto::arrancar(
+        "Bla bla bla sin relacion ninguna con lo que se pregunta, relleno y mas relleno",
+        Duration::from_millis(5),
+    );
+    let atenta = ParDeTexto::arrancar(
+        "El transporte escribe su longitud antes de la trama",
+        Duration::from_millis(90),
+    );
+    let nodo = arrancar_nodo_con(&[
+        "--gossip-ingest",
+        "--skill-top-k",
+        "2",
+        "--skill-aggregate",
+        "quality",
+        "--evaluate-quality",
+        "--skill",
+        "ncm-test=chat",
+        "--skill",
+        "ncm-ruidosa=code",
+        "--skill",
+        "ncm-atenta=code",
+        "--replicated-read-fanout",
+        "1",
+    ]);
+    esperar_ingress(nodo.ingress_port);
+
+    anunciar_con_skill(
+        nodo.ingress_port,
+        "ruidosa",
+        ruidosa.puerto,
+        "ncm-ruidosa",
+        "code",
+    );
+    anunciar_con_skill(
+        nodo.ingress_port,
+        "atenta",
+        atenta.puerto,
+        "ncm-atenta",
+        "code",
+    );
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"escribe el codigo del transporte y su longitud","max_tokens":16}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value = serde_json::from_str(&respuesta.body).expect("JSON");
+
+    assert_eq!(
+        parsed["text"], "El transporte escribe su longitud antes de la trama",
+        "tiene que ganar la que contesta, aunque sea más corta: {parsed}"
+    );
+    assert_eq!(parsed["skill_moe"], 2, "se consultó a dos especialistas");
+    assert_eq!(
+        parsed["skill_moe_tie"],
+        serde_json::Value::Bool(false),
+        "las notas no empatan; declararlo evita que la elección parezca arbitraria: {parsed}"
+    );
+
+    // Las dos notas viajan. Sin la lista, una elección por puntuación es indistinguible de una
+    // por azar, que es justo lo que este ticket quería dejar atrás.
+    let notas = parsed["skill_moe_scores"]
+        .as_array()
+        .expect("skill_moe_scores debe ser una lista");
+    assert_eq!(notas.len(), 2, "una nota por especialista: {parsed}");
+    let elegida = parsed["skill_moe_selected"]
+        .as_u64()
+        .expect("skill_moe_selected debe ser un índice") as usize;
+    assert!(elegida < notas.len(), "el índice elegido existe: {parsed}");
+
+    // La comprobación que de verdad importa: el índice elegido es el de la nota máxima. El orden
+    // de `skill_moe_scores` lo fija el router, así que exigir «ganó el segundo» ataría el test a
+    // un orden que no es parte del contrato.
+    let nota_elegida = notas[elegida].as_f64().expect("nota");
+    let maxima = notas
+        .iter()
+        .filter_map(serde_json::Value::as_f64)
+        .fold(f64::NEG_INFINITY, f64::max);
+    assert!(
+        (nota_elegida - maxima).abs() < 1e-6,
+        "se eligió el índice {elegida} con nota {nota_elegida}, y la máxima es {maxima}: {parsed}"
+    );
+    assert!(
+        notas
+            .iter()
+            .filter_map(serde_json::Value::as_f64)
+            .any(|nota| nota < nota_elegida),
+        "tenía que haber una respuesta peor para que la elección signifique algo: {parsed}"
+    );
+
+    let declarada = parsed["quality_score"].as_f64().expect("quality_score");
+    assert!(
+        (declarada - nota_elegida).abs() < 1e-6,
+        "`quality_score` es la del ganador ({nota_elegida}): {parsed}"
+    );
+}
+
+#[test]
+fn sin_evaluate_quality_la_puntuacion_no_aparece_en_la_respuesta() {
+    // El control negativo del flag: si `quality_score` saliera siempre, encender la bandera no
+    // significaría nada y el coste por petición se pagaría sin saberlo.
+    let par = ParDeTexto::arrancar("una respuesta cualquiera", Duration::from_millis(5));
+    let nodo = arrancar_nodo_con(&["--gossip-ingest"]);
+    esperar_ingress(nodo.ingress_port);
+    anunciar_con_skill(
+        nodo.ingress_port,
+        "unico",
+        par.puerto,
+        "ncm-remoto",
+        "general",
+    );
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"una pregunta cualquiera","model_id":"ncm-remoto"}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value = serde_json::from_str(&respuesta.body).expect("JSON");
+    assert!(
+        parsed.get("quality_score").is_none(),
+        "sin `--evaluate-quality` no se publica nota: {parsed}"
+    );
+}
+
+#[test]
+fn con_evaluate_quality_una_peticion_normal_lleva_su_nota() {
+    // El camino de una sola respuesta también se puntúa, no sólo el de varios especialistas: sin
+    // esto, el operador encendería la bandera y no vería nada hasta configurar `--skill-top-k`.
+    let par = ParDeTexto::arrancar(
+        "El transporte escribe su longitud antes de la trama",
+        Duration::from_millis(5),
+    );
+    let nodo = arrancar_nodo_con(&["--gossip-ingest", "--evaluate-quality"]);
+    esperar_ingress(nodo.ingress_port);
+    anunciar_con_skill(
+        nodo.ingress_port,
+        "unico",
+        par.puerto,
+        "ncm-remoto",
+        "general",
+    );
+
+    let respuesta = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"como escribe el transporte su longitud","model_id":"ncm-remoto"}"#,
+    );
+    assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
+    let parsed: serde_json::Value = serde_json::from_str(&respuesta.body).expect("JSON");
+    let nota = parsed["quality_score"]
+        .as_f64()
+        .unwrap_or_else(|| panic!("falta quality_score: {parsed}"));
+    assert!(
+        (0.0..=1.0).contains(&nota),
+        "la nota tiene que estar en [0,1]: {nota}"
+    );
+    // No se afirma un número concreto: el valor depende de los pesos del juez y del tope de
+    // longitud, y fijarlo aquí ataría el test a una decisión que vive en `quality.rs`. Lo que se
+    // afirma es lo que significa: una respuesta que cubre el prompt puntúa **más que cero** y la
+    // nota es un número real, no la ausencia de cálculo.
+    assert!(
+        nota > 0.0,
+        "una respuesta que cubre el prompt no puede puntuar cero: {nota}"
+    );
+    // Y el contraste que da sentido a la cifra: la misma respuesta a un prompt que no tiene nada
+    // que ver puntúa menos. Si el juez ignorara el prompt, este par de números sería igual.
+    let ajeno = post_json(
+        nodo.ingress_port,
+        "/v1/completions",
+        r#"{"prompt":"receta de tortilla de patatas","model_id":"ncm-remoto"}"#,
+    );
+    assert_eq!(ajeno.status, 200, "cuerpo: {}", ajeno.body);
+    let ajeno: serde_json::Value = serde_json::from_str(&ajeno.body).expect("JSON");
+    let nota_ajena = ajeno["quality_score"].as_f64().expect("quality_score");
+    assert!(
+        nota > nota_ajena,
+        "la misma respuesta puntúa más cuando contesta al prompt ({nota} frente a {nota_ajena})"
+    );
+}

@@ -287,6 +287,24 @@ pub enum SkillAggregation {
     /// Cuesta la latencia del **más lento** de los `k`, que es lo contrario de lo que compra la
     /// lectura replicada. Se enciende a sabiendas.
     Longest,
+    /// Se espera a **todos** y se elige la respuesta que el juez puntúa más alto.
+    ///
+    /// Es lo que `Longest` quería ser. La diferencia importa: la longitud es una propiedad del
+    /// texto; la puntuación es una medida —discutible, pero explícita y sustituible— de si la
+    /// respuesta atiende a la pregunta. El juez de referencia vive en [`crate::quality`].
+    ///
+    /// # Por qué **no** se fusionan las respuestas empatadas
+    ///
+    /// El ticket que introdujo esto pedía «elegir la mejor o fusionarlas si empatan». Fusionar es
+    /// lo único que este repositorio no hace con texto generado, y el motivo está en el ADR 0019:
+    /// concatenar dos respuestas de modelos distintos produce algo que **ninguno** de los dos
+    /// habría dicho, y presentarlo como «la respuesta del enjambre» sería inventar una garantía
+    /// que nadie ha medido. Un empate se resuelve **por índice**, de forma determinista, y se
+    /// declara en la respuesta con `skill_moe_tie: true`. Una elección declarada es honesta; una
+    /// fusión inventada, no.
+    ///
+    /// Cuesta lo mismo que [`Self::Longest`]: la latencia del más lento de los `k`.
+    Quality,
 }
 
 impl SkillAggregation {
@@ -296,20 +314,32 @@ impl SkillAggregation {
         match self {
             Self::First => "first",
             Self::Longest => "longest",
+            Self::Quality => "quality",
         }
+    }
+
+    /// Si el modo necesita recoger **todas** las respuestas antes de decidir.
+    ///
+    /// `First` se queda con la primera que acierta y cancela el resto. Los otros dos esperan: uno
+    /// para medir longitudes, otro para puntuar. Tenerlo en un método y no repetido en cada `if`
+    /// evita que un modo nuevo se olvide en uno de los dos sitios.
+    #[must_use]
+    pub const fn collects_all(self) -> bool {
+        matches!(self, Self::Longest | Self::Quality)
     }
 
     /// Interpreta el valor de `--skill-aggregate`.
     ///
     /// # Errors
     ///
-    /// Devuelve un mensaje con el valor recibido si no es `first` ni `longest`.
+    /// Devuelve un mensaje con el valor recibido si no es `first`, `longest` ni `quality`.
     pub fn parse(raw: &str) -> Result<Self, String> {
         match raw.trim().to_ascii_lowercase().as_str() {
             "first" => Ok(Self::First),
             "longest" => Ok(Self::Longest),
+            "quality" => Ok(Self::Quality),
             other => Err(format!(
-                "agregación desconocida: {other:?} (usa `first` o `longest`)"
+                "agregación desconocida: {other:?} (usa `first`, `longest` o `quality`)"
             )),
         }
     }
@@ -608,6 +638,11 @@ pub struct IngressState {
     skill_top_k: usize,
     /// Qué hacer cuando varios especialistas contestan. Ver [`SkillAggregation`].
     skill_aggregate: SkillAggregation,
+    /// Si cada respuesta se puntúa y la puntuación viaja en el JSON.
+    evaluate_quality: bool,
+    /// El juez que puntúa. Sustituible para que un evaluador de verdad entre sin tocar el camino
+    /// de la petición.
+    evaluator: Arc<dyn crate::quality::QualityEvaluator>,
 }
 
 impl std::fmt::Debug for IngressState {
@@ -623,7 +658,7 @@ impl std::fmt::Debug for IngressState {
 }
 
 /// Constructor del estado del ingress.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct IngressConfig {
     /// Identificador del nodo que atiende.
     pub node_id: String,
@@ -694,6 +729,47 @@ pub struct IngressConfig {
     /// Por omisión, [`SkillAggregation::First`]: gana el primero que acierta y los demás se
     /// cancelan. Es el comportamiento de la `v2.2.0` y sigue siendo el más barato en latencia.
     pub skill_aggregate: SkillAggregation,
+    /// Si se puntúa cada respuesta con un juez y la puntuación viaja en el JSON.
+    ///
+    /// Apagado por omisión: la puntuación cuesta un recorrido del texto por petición y no todo el
+    /// mundo la necesita. Con esto encendido y varios especialistas, el agregador pasa a elegir por
+    /// puntuación en vez de por longitud (ver [`SkillAggregation::Quality`]).
+    pub evaluate_quality: bool,
+    /// Juez que puntúa. `None` = el [`MockEvaluator`](crate::quality::MockEvaluator), que es el de
+    /// referencia.
+    pub evaluator: Option<Arc<dyn crate::quality::QualityEvaluator>>,
+}
+
+impl std::fmt::Debug for IngressConfig {
+    /// `Debug` manual desde la `v2.4.0`: el evaluador de calidad es un `dyn` y no lo implementa.
+    ///
+    /// Se imprime **si hay juez**, no cuál es: el trait no expone un nombre y pedirlo sólo para
+    /// que un `dbg!` quede más bonito obligaría a todo evaluador futuro a declarar uno. Lo que un
+    /// operador necesita saber es si la puntuación está en marcha y qué juez la produce, y eso sí
+    /// se imprime.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("IngressConfig")
+            .field("node_id", &self.node_id)
+            .field("model", &self.model)
+            .field("max_tokens_cap", &self.max_tokens_cap)
+            .field("forward_timeout", &self.forward_timeout)
+            .field("skills", &self.skills)
+            .field("gossip_ingest", &self.gossip_ingest)
+            .field("has_gossip_token", &self.gossip_token.is_some())
+            .field("require_signed_gossip", &self.require_signed_gossip)
+            .field("replicated_read_fanout", &self.replicated_read_fanout)
+            .field("discovery_wait", &self.discovery_wait)
+            .field("advertise_host", &self.advertise_host)
+            .field("ingress_port", &self.ingress_port)
+            .field("worker_port", &self.worker_port)
+            .field("peer_query_fanout", &self.peer_query_fanout)
+            .field("skill_top_k", &self.skill_top_k)
+            .field("skill_aggregate", &self.skill_aggregate)
+            .field("evaluate_quality", &self.evaluate_quality)
+            .field("evaluator", &self.evaluator)
+            .finish_non_exhaustive()
+    }
 }
 
 impl IngressConfig {
@@ -718,6 +794,8 @@ impl IngressConfig {
             peer_query_fanout: PEER_QUERY_FANOUT,
             skill_top_k: SKILL_TOP_K_DEFAULT,
             skill_aggregate: SkillAggregation::First,
+            evaluate_quality: false,
+            evaluator: None,
         }
     }
 }
@@ -765,6 +843,10 @@ impl IngressState {
             peers_rejected: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             skill_top_k: config.skill_top_k.clamp(1, SKILL_TOP_K_MAX),
             skill_aggregate: config.skill_aggregate,
+            evaluate_quality: config.evaluate_quality,
+            evaluator: config
+                .evaluator
+                .unwrap_or_else(|| Arc::new(crate::quality::MockEvaluator::new())),
         }
     }
 
@@ -1597,7 +1679,51 @@ impl IngressState {
     ///
     /// Es `pub` para que los tests puedan ejercitarla sin abrir un socket, pero el camino de
     /// producción la alcanza a través de [`serve`].
+    ///
+    /// La puntuación de calidad se añade **aquí**, envolviendo el camino normal, y no en cada una
+    /// de las ramas que devuelven una respuesta. Hay seis (local, remoto, replicado, skill-moe por
+    /// primero, skill-moe por longitud, skill-moe por calidad) y anotar en cada una garantiza que
+    /// la próxima que se añada se olvide. Un envoltorio sólo tiene que olvidarse una vez.
     pub async fn complete(&self, request: PromptRequest) -> (u16, serde_json::Value) {
+        let prompt = request.prompt.clone();
+        let (status, value) = self.complete_sin_puntuar(request).await;
+        self.anotar_calidad(&prompt, status, value)
+    }
+
+    /// Añade `quality_score` a una respuesta correcta, si la puntuación está encendida.
+    ///
+    /// # Qué no se puntúa, y por qué
+    ///
+    /// Los errores (`status >= 400`) no llevan nota. Un `404` no tiene `text` que juzgar, y darle
+    /// un `0.0` sugeriría que el juez lo evaluó y lo suspendió, cuando lo que pasa es que no hubo
+    /// nada que evaluar. Una respuesta correcta sin `text` —un `health`, por ejemplo— tampoco: el
+    /// campo se omite en vez de inventarlo.
+    fn anotar_calidad(
+        &self,
+        prompt: &str,
+        status: u16,
+        mut value: serde_json::Value,
+    ) -> (u16, serde_json::Value) {
+        if !self.evaluate_quality || status >= 400 {
+            return (status, value);
+        }
+        // La puntuación se calcula en una sentencia propia para que el préstamo sobre `value`
+        // termine antes de pedir el `as_object_mut`.
+        let puntuacion = value
+            .get("text")
+            .and_then(serde_json::Value::as_str)
+            .map(|texto| self.evaluator.score(prompt, texto));
+        let Some(puntuacion) = puntuacion else {
+            return (status, value);
+        };
+        if let Some(map) = value.as_object_mut() {
+            map.insert("quality_score".to_owned(), serde_json::json!(puntuacion));
+        }
+        (status, value)
+    }
+
+    /// El camino de la petición sin la anotación de calidad. Ver [`Self::complete`].
+    async fn complete_sin_puntuar(&self, request: PromptRequest) -> (u16, serde_json::Value) {
         let started = Instant::now();
         if request.prompt.trim().is_empty() {
             return error_body(
@@ -2088,7 +2214,7 @@ impl IngressState {
                 .and_then(|selection| selection.node.as_ref())
                 .map_or_else(|| "un par".to_owned(), ToString::to_string);
             if status < 500 {
-                if self.skill_aggregate == SkillAggregation::Longest {
+                if self.skill_aggregate.collects_all() {
                     // No se cancela a los demás: se les espera. Es el coste declarado de agregar.
                     recogidas.push((index, status, value));
                     continue;
@@ -2117,7 +2243,16 @@ impl IngressState {
             last_failure = Some((status, value));
         }
 
-        if self.skill_aggregate == SkillAggregation::Longest && !recogidas.is_empty() {
+        if self.skill_aggregate.collects_all() && !recogidas.is_empty() {
+            if self.skill_aggregate == SkillAggregation::Quality {
+                return self.agregar_por_calidad(
+                    &request.prompt,
+                    &recogidas,
+                    &modelos,
+                    &routing_note,
+                    started,
+                );
+            }
             return Self::agregar_por_longitud(&recogidas, &modelos, &routing_note, started);
         }
 
@@ -2213,6 +2348,120 @@ impl IngressState {
                 "skill_moe_discarded".to_owned(),
                 serde_json::json!(descartadas),
             );
+        }
+        (status, value)
+    }
+
+    /// Elige entre varias respuestas de especialistas la que el juez puntúa más alto.
+    ///
+    /// # Qué se declara en la respuesta
+    ///
+    /// - `skill_moe` y `skill_moe_models`: el coste pagado, igual que en los otros caminos.
+    /// - `quality_score`: la nota del ganador, para que quien lea la respuesta pueda ver **por
+    ///   cuánto** ganó y no fiarse de la palabra del agregador.
+    /// - `skill_moe_scores`: la nota de **cada** especialista, en el orden de `skill_moe_models`.
+    ///   Sin esta lista, una elección por puntuación es indistinguible de una por azar.
+    /// - `skill_moe_selected`: índice del ganador dentro de esa lista.
+    /// - `skill_moe_tie`: `true` si el ganador empató con otro y se desempató por orden.
+    /// - `skill_moe_agreement` y `skill_moe_discarded`: igual que en el camino por longitud.
+    ///
+    /// # Cómo se desempata, y por qué no se fusiona
+    ///
+    /// Gana la puntuación más alta; a igualdad, **el índice más bajo**, que es determinista. El
+    /// ticket pedía «fusionarlas si empatan» y no se hace: concatenar dos respuestas de modelos
+    /// distintos produce algo que ninguno habría dicho. El empate se declara con
+    /// `skill_moe_tie: true` para que la elección arbitraria sea al menos visible.
+    ///
+    /// # Qué mide esto, con honestidad
+    ///
+    /// El juez de referencia premia longitud y cobertura de palabras del prompt. Ordena candidatos
+    /// mejor que la longitud sola —una respuesta larga que ignora la pregunta saca menos que una
+    /// corta que la contesta— pero **no es una medida de calidad**: no hay conjunto de tareas con
+    /// respuestas de referencia que lo respalde. Está escrito en [`crate::quality`] y en
+    /// `docs/targets.md` §2.3.
+    fn agregar_por_calidad(
+        &self,
+        prompt: &str,
+        recogidas: &[(usize, u16, serde_json::Value)],
+        modelos: &[String],
+        routing_note: &str,
+        started: Instant,
+    ) -> (u16, serde_json::Value) {
+        let total = recogidas.len();
+        // Se puntúa cada respuesta **una sola vez** y se guarda: volver a llamar al juez para el
+        // ganador daría el mismo número pero pagaría el recorrido dos veces, y con un juez que no
+        // sea puro ni siquiera daría el mismo número.
+        let mut puntuadas: Vec<(usize, u16, f32, &serde_json::Value)> = recogidas
+            .iter()
+            .map(|(index, status, value)| {
+                let texto = value.get("text").and_then(serde_json::Value::as_str);
+                let nota = texto.map_or(0.0, |texto| self.evaluator.score(prompt, texto));
+                (*index, *status, nota, value)
+            })
+            .collect();
+
+        // Orden estable y descendente por nota; a igualdad, el índice más bajo primero. Se ordena
+        // el vector en vez de usar `max_by` porque el desempate tiene que ser explícito: dos notas
+        // idénticas con un criterio implícito dan un ganador que cambia al cambiar la entrada de
+        // orden, y eso no se puede probar.
+        puntuadas.sort_by(|izquierda, derecha| {
+            derecha
+                .2
+                .partial_cmp(&izquierda.2)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| izquierda.0.cmp(&derecha.0))
+        });
+
+        let Some((index, status, nota_ganadora, value)) = puntuadas.first() else {
+            return error_body(
+                502,
+                "ningún especialista devolvió una respuesta aprovechable",
+            );
+        };
+        let empatada = puntuadas
+            .get(1)
+            .is_some_and(|segunda| (segunda.2 - nota_ganadora).abs() < f32::EPSILON);
+
+        let textos: Vec<&str> = puntuadas
+            .iter()
+            .filter_map(|(_, _, _, value)| value.get("text").and_then(|t| t.as_str()))
+            .collect();
+        let unanime = textos.windows(2).all(|par| par[0] == par[1]);
+        let descartadas = total.saturating_sub(1);
+        let notas: Vec<f32> = puntuadas.iter().map(|(_, _, nota, _)| *nota).collect();
+        let resumen = format!(
+            "{routing_note}; skill-moe a {total} especialistas ({}), se eligió la respuesta de {} \
+             por calidad ({nota_ganadora:.3}, {descartadas} descartadas, {})",
+            modelos.join(", "),
+            modelos.get(*index).map_or("un experto", String::as_str),
+            if unanime {
+                "las respuestas coincidían"
+            } else {
+                "divergían"
+            }
+        );
+        let (status, mut value) = Self::annotate(*status, (*value).clone(), resumen, started, None);
+        if let Some(map) = value.as_object_mut() {
+            map.insert("skill_moe".to_owned(), serde_json::json!(modelos.len()));
+            map.insert(
+                "skill_moe_models".to_owned(),
+                serde_json::json!(modelos.to_vec()),
+            );
+            map.insert(
+                "skill_moe_agreement".to_owned(),
+                serde_json::json!(if unanime { "unanime" } else { "divergente" }),
+            );
+            map.insert(
+                "skill_moe_discarded".to_owned(),
+                serde_json::json!(descartadas),
+            );
+            map.insert("skill_moe_scores".to_owned(), serde_json::json!(notas));
+            map.insert("skill_moe_selected".to_owned(), serde_json::json!(index));
+            map.insert("skill_moe_tie".to_owned(), serde_json::json!(empatada));
+            // La nota del ganador viaja aunque `--evaluate-quality` esté apagado: es parte del
+            // criterio de elección, no una anotación opcional. Ocultarla dejaría al operador sin
+            // forma de saber por qué ganó ésta y no otra.
+            map.insert("quality_score".to_owned(), serde_json::json!(nota_ganadora));
         }
         (status, value)
     }

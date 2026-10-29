@@ -10,6 +10,7 @@
 //! * `bench` — mide latencia y concurrencia del pipeline y emite JSON.
 
 mod ingress;
+mod quality;
 
 use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -181,7 +182,9 @@ OPCIONES DE `serve`:
   --gossip-fanout <n>     Pares a los que reenviar cada ronda (3 por defecto; 0 = todos)
   --peer-query-fanout <n> Pares a los que preguntar cuando falta un experto (3; 0 = no preguntar)
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
-  --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión) o `longest`
+  --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
+                          (el texto más largo) o `quality` (la puntuación más alta)
+  --evaluate-quality      Puntúa cada respuesta y publica `quality_score` en el JSON
   --frame-codec <c>       Códec de trama del cliente de workers: `json` (por omisión) o `compact`
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
   --discovery-wait-ms <n>  Espera a que el gossip traiga el experto que falta antes del 404
@@ -827,11 +830,24 @@ async fn serve(args: &[String]) -> CliResult {
                 .unwrap_or(ingress::SKILL_TOP_K_DEFAULT)
                 .clamp(1, ingress::SKILL_TOP_K_MAX);
             // Qué hacer cuando contestan varios especialistas. `first` es el comportamiento de
-            // siempre; `longest` espera a todos y se queda con el texto más largo.
+            // siempre; `longest` espera a todos y se queda con el texto más largo; `quality`
+            // espera a todos y se queda con el que el juez puntúa más alto.
             ingress_config.skill_aggregate = match value(args, "--skill-aggregate") {
                 Some(raw) => ingress::SkillAggregation::parse(raw)?,
                 None => ingress::SkillAggregation::First,
             };
+            // La puntuación de calidad viaja en el JSON de respuesta. Se enciende a sabiendas
+            // porque cuesta un recorrido del texto por petición, y porque el número que produce
+            // el juez de referencia ordena candidatos pero no mide calidad de verdad: el aviso va
+            // en el arranque para que nadie lo cite como un resultado.
+            ingress_config.evaluate_quality = flag(args, "--evaluate-quality");
+            if ingress_config.evaluate_quality {
+                info!(
+                    node = %node_id,
+                    "`quality_score` activo: el juez de referencia premia longitud y cobertura \
+                     de palabras; ordena candidatos, no mide calidad (docs/targets.md §2.3)"
+                );
+            }
             if ingress_config.skill_aggregate != ingress::SkillAggregation::First
                 && ingress_config.skill_top_k < 2
             {
