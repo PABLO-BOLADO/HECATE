@@ -61,6 +61,7 @@ REDERIVABLE_KEYS: Final[tuple[str, ...]] = (
     "verify_steps",
     "verify_steps_without_rust",
     "docs_count",
+    "adr_count",
     "control_plane_crates",
 )
 
@@ -74,6 +75,7 @@ DECLARED_KEYS: Final[tuple[str, ...]] = (
     "python_tests",
     "verify_steps",
     "docs_count",
+    "adr_count",
     "control_plane_crates",
 )
 
@@ -131,6 +133,7 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
     steps = metrics["verify_steps"]
     docs = metrics["docs_count"]
     crates = metrics["control_plane_crates"]
+    adrs = metrics["adr_count"]
     version = metrics["version"]
     next_version = metrics["next_version"]
 
@@ -253,7 +256,8 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
             # (plano de datos, release) se comprueba abajo con su propia regla.
             Rule(
                 "tests de Rust definidos, ejecutados e ignorados",
-                r"^\| Rust tests \| \*\*\d+\*\* defined, \*\*\d+\*\* run by default, \d+ `#\[ignore\]`",
+                r"^\| Rust tests \| \*\*\d+\*\* defined, \*\*\d+\*\* run by default, "
+                r"\d+ `#\[ignore\]`",
                 f"| Rust tests | **{rust}** defined, **{rust_run}** run by default, "
                 f"{rust_ignored} `#[ignore]`",
                 re.MULTILINE,
@@ -274,6 +278,12 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
                 "crates del plano de control",
                 r"^\| Control plane \| \*\*\d+\*\* crates",
                 f"| Control plane | **{crates}** crates",
+                re.MULTILINE,
+            ),
+            Rule(
+                "ADR numerados",
+                r"^\| Architecture decisions \| \*\*\d+\*\* ADRs",
+                f"| Architecture decisions | **{adrs}** ADRs",
                 re.MULTILINE,
             ),
         ],
@@ -330,9 +340,15 @@ def derive(root: Path, metrics: dict[str, object]) -> dict[str, object]:
     files = tracked_files(root)
     if files is None:
         derived["docs_count"] = None
+        derived["adr_count"] = None
     else:
         derived["docs_count"] = sum(
             1 for name in files if name.startswith("docs/") and name.endswith(".md")
+        )
+        # `docs/adr/README.md` es el índice, no una decisión: el patrón exige los cuatro
+        # dígitos del número para que un fichero suelto no entre como ADR.
+        derived["adr_count"] = sum(
+            1 for name in files if re.fullmatch(r"docs/adr/\d{4}-.+\.md", name)
         )
 
     derived["control_plane_crates"] = sum(

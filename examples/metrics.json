@@ -10,5 +10,6 @@
   "verify_steps": 18,
   "verify_steps_without_rust": 13,
   "docs_count": 108,
+  "adr_count": 23,
   "control_plane_crates": 10
 }

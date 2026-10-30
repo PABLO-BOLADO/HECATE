@@ -41,7 +41,7 @@ STATUS = """# Estado
 | Ignored Rust tests | **3** | `#[ignore]` |
 | Python tests | **50**, 0 failures | `pytest` |
 | Verification steps | **3**, all green | `scripts/verify.sh` |
-| Documents | **4** `.md` files under `docs/` | `git ls-files` |
+| Documents | **6** `.md` files under `docs/` | `git ls-files` |
 | Control-plane crates | **1** | `crates/core/*/Cargo.toml` |
 | Published version | **1.2.3** | `Cargo.toml` |
 | Next planned version | **1.3.0** | derivada |
@@ -93,6 +93,7 @@ TARGETS = """# Targets and gaps
 | Python tests | **50** |
 | Verification gates | **3**, all green, local only |
 | Control plane | **1** crates, Rust + Tokio |
+| Architecture decisions | **1** ADRs under `docs/adr/` |
 | Data plane | Python + PyTorch, Protobuf contract |
 | Release | `v1.2.3`, MIT |
 """
@@ -159,6 +160,12 @@ def build_tree(root: Path) -> Path:
     )
     (root / "docs" / "roadmap.md").write_text(ROADMAP, encoding="utf-8", newline="")
     (root / "docs" / "targets.md").write_text(TARGETS, encoding="utf-8", newline="")
+    (root / "docs" / "adr").mkdir()
+    (root / "docs" / "adr" / "0001-una-decision.md").write_text(
+        "# 0001 · Una decisión\n", encoding="utf-8", newline=""
+    )
+    # El índice no es una decisión y no debe contar como ADR.
+    (root / "docs" / "adr" / "README.md").write_text("# ADR\n", encoding="utf-8", newline="")
     (root / "docs" / "uno.md").write_text("# Uno\n", encoding="utf-8", newline="")
     (root / "docs" / "dos.md").write_text("# Dos\n", encoding="utf-8", newline="")
     (root / "crates" / "core" / "nucleo" / "Cargo.toml").write_text(
@@ -175,7 +182,8 @@ def build_tree(root: Path) -> Path:
                 "python_tests": 50,
                 "verify_steps": 3,
                 "verify_steps_without_rust": 2,
-                "docs_count": 4,
+                "docs_count": 6,
+                "adr_count": 1,
                 "control_plane_crates": 1,
             },
             indent=2,
@@ -333,7 +341,6 @@ def test_las_puertas_de_targets_se_sincronizan_sin_tocar_la_prosa(arbol: Path) -
     assert "| Release | `v1.2.3`, MIT |" in despues, "la fila de release no se toca"
 
 
-
 def test_un_patron_que_ya_no_casa_se_informa_en_vez_de_inventar(arbol: Path) -> None:
     # Si alguien reescribe la fila y la cifra deja de estar donde la regla la busca, el
     # sincronizador no puede adivinar: tiene que decirlo, o la cifra se queda sin vigilancia.
@@ -371,6 +378,33 @@ def test_sin_git_las_cifras_derivables_se_declaran_no_comprobables(
 
     derivado = check_metrics.derive(arbol, declared)
     assert derivado["docs_count"] is None
+    assert derivado["adr_count"] is None
 
     assert check_metrics.main(arbol) == 0
     assert "no comprobable" in capsys.readouterr().out
+
+
+def test_los_adr_se_cuentan_sin_incluir_el_indice(arbol: Path) -> None:
+    # `docs/adr/README.md` es el índice y no una decisión. Contarlo haría que añadir un enlace al
+    # índice pareciera añadir un ADR.
+    declared = json.loads((arbol / "examples" / "metrics.json").read_text(encoding="utf-8"))
+
+    derivado = check_metrics.derive(arbol, declared)
+
+    assert derivado["adr_count"] == 1
+
+
+def test_un_adr_nuevo_sin_declararlo_se_detecta(
+    arbol: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Añadir `docs/adr/0002-...` cambia la cifra derivada; si `targets.md` no se entera, la puerta
+    # tiene que decirlo. Es el fallo de método que la tabla de §1 arrastraba con los tests.
+    (arbol / "docs" / "adr" / "0002-otra-decision.md").write_text(
+        "# 0002 · Otra decisión\n", encoding="utf-8", newline=""
+    )
+    git(arbol, "add", "-A")
+
+    assert check_metrics.main(arbol) == 1
+
+    salida = capsys.readouterr()
+    assert "adr_count" in salida.err or "ADR" in salida.err

@@ -23,6 +23,7 @@
 #   python_tests         `pytest --collect-only -q`, última línea
 #   verify_steps         invocaciones de `section "` en `scripts/verify.sh`
 #   docs_count           ficheros `.md` versionados bajo `docs/`
+#   adr_count            ADR numerados versionados bajo `docs/adr/`
 #   control_plane_crates crates con `Cargo.toml` bajo `crates/core/`
 #   version              `[workspace.package] version` de `Cargo.toml`
 #
@@ -176,6 +177,15 @@ CRATES="$(
 [[ "$CRATES" =~ ^[0-9]+$ && "$CRATES" -gt 0 ]] ||
     die "no se encontraron crates bajo crates/core/"
 
+# --- ADRs: solo los numerados --------------------------------------------------
+# `docs/adr/README.md` es el indice, no una decision, asi que no cuenta. El patron exige
+# cuatro digitos para que un fichero suelto (`ideas.md`) no entre como ADR.
+ADR_COUNT="$(
+    git ls-files 'docs/adr/[0-9][0-9][0-9][0-9]-*.md' | sort -u | grep -c . || true
+)"
+[[ "$ADR_COUNT" =~ ^[0-9]+$ && "$ADR_COUNT" -gt 0 ]] ||
+    die "no se encontraron ADR numerados bajo docs/adr/"
+
 mkdir -p "$(dirname "$OUT")"
 cat >"$OUT" <<JSON
 {
@@ -190,6 +200,7 @@ cat >"$OUT" <<JSON
   "verify_steps": ${VERIFY_STEPS},
   "verify_steps_without_rust": ${VERIFY_STEPS_NO_RUST},
   "docs_count": ${DOCS_COUNT},
+  "adr_count": ${ADR_COUNT},
   "control_plane_crates": ${CRATES}
 }
 JSON
@@ -204,4 +215,5 @@ printf '  python_tests          %s\n' "$PY_TESTS"
 printf '  verify_steps          %s\n' "$VERIFY_STEPS"
 printf '  verify_steps_no_rust  %s\n' "$VERIFY_STEPS_NO_RUST"
 printf '  docs_count            %s\n' "$DOCS_COUNT"
+printf '  adr_count             %s\n' "$ADR_COUNT"
 printf '  control_plane_crates  %s\n' "$CRATES"
