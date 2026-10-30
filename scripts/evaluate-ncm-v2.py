@@ -39,6 +39,15 @@ sys.path.insert(0, str(RAIZ / "python"))
 
 import torch  # noqa: E402
 
+# La conversion id -> bytes y el porcentaje de bytes viven en el paquete desde el prompt 45: los
+# necesitan este evaluador y el del transformer entrenado, y dos copias acabarian midiendo cosas
+# distintas. Se importan con su nombre original para no romper los tests que cargan este fichero
+# como modulo.
+from hecate.ncm_tokenizer.recuperacion import (  # noqa: E402
+    a_texto,
+    porcentaje_bytes,
+    tabla_bytes,
+)
 from hecate.ncm_tokenizer.subword import SubwordTokenizer  # noqa: E402
 from hecate.ncm_tokenizer.subword_ncm import SubwordNcm, SubwordNcmConfig  # noqa: E402
 
@@ -56,22 +65,6 @@ class Muestra:
 
     ruta: str
     ids: tuple[int, ...]
-
-
-def tabla_bytes(tokenizer: SubwordTokenizer) -> list[bytes]:
-    """Tabla id -> bytes. Se necesita para contar **bytes** y no tokens."""
-    tabla: list[bytes] = []
-    for value in range(tokenizer.vocab_size):
-        if value < 256:
-            tabla.append(bytes([value]))
-        else:
-            izquierda, derecha = tokenizer.merges[value - 256]
-            tabla.append(izquierda + derecha)
-    return tabla
-
-
-def a_texto(tabla: list[bytes], ids: list[int]) -> str:
-    return b"".join(tabla[i] for i in ids if 0 <= i < len(tabla)).decode("utf-8", errors="replace")
 
 
 def documentos_validacion(fraccion: float = 0.2) -> list[tuple[str, str]]:
@@ -96,32 +89,6 @@ def recoger(tokenizer: SubwordTokenizer, cuantas: int, largo: int) -> list[Muest
         if len(resultado) >= cuantas:
             break
     return resultado
-
-
-def porcentaje_bytes(obtenido: list[int], esperado: list[int], tabla: list[bytes]) -> float:
-    """Porcentaje de **bytes** de la referencia que aparecen en el candidato.
-
-    Se alinea **por token**, no byte a byte: un token de más desplazaría todo el texto y la
-    comparación diría que no se ha acertado nada cuando sí.
-
-    La relación con el top-1 es ``sum(L_i * acierto_i) / sum(L_i)``, es decir el top-1 ponderado
-    por la longitud de cada token. El factor «bytes por token» está en el numerador y en el
-    denominador a la vez, así que **se cancela**: multiplicar el top-1 por esa media daría
-    porcentajes por encima del 100 %, que es lo que el ticket 6 pedía «confirmar» y es falso.
-
-    Args:
-        obtenido: Ids predichos.
-        esperado: Ids de referencia.
-        tabla: Tabla id -> bytes.
-
-    Returns:
-        Porcentaje en ``[0, 100]``.
-    """
-    bytes_ref = sum(len(tabla[i]) for i in esperado)
-    bytes_ok = sum(
-        len(tabla[esperado[i]]) for i in range(len(esperado)) if obtenido[i] == esperado[i]
-    )
-    return 100.0 * bytes_ok / max(1, bytes_ref)
 
 
 def profesor_forzado(

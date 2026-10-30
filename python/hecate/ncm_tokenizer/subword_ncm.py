@@ -1,4 +1,4 @@
-"""Puente subpalabra → activación → siguiente subpalabra, sobre un fragmento congelado.
+"""Puente subpalabra → activación → siguiente subpalabra, con el fragmento congelado o entrenable.
 
 # Qué monta, y por qué así
 
@@ -19,19 +19,23 @@ recuperación de bytes **es** la precisión top-1 de la cabeza.
 
 # Lo que este módulo NO es
 
-El fragmento es un transformer **congelado e inicializado por semilla**: nunca se ha entrenado
-(``requires_grad_(False)`` en todos sus parámetros y ningún sitio del repositorio los actualiza).
-Lo que aprende aquí es el *embedding* de entrada y la cabeza. Eso hace la pregunta de este módulo
-**más estrecha** que «¿puede la NCM generar lenguaje?»: mide qué se puede sacar de un transformador
-aleatorio, no de uno entrenado. La consecuencia práctica es que la predicción del siguiente token
-tiene un techo bajo por construcción, y el número hay que leerlo con esa restricción delante.
+Por defecto el fragmento llega **congelado e inicializado por semilla**
+(``requires_grad_(False)`` en todos sus parámetros, ``layer_fragment.py:281``). Lo que aprende en
+ese modo son el *embedding* de entrada y la cabeza. Eso hace la pregunta **más estrecha** que
+«¿puede la NCM generar lenguaje?»: mide qué se puede sacar de un transformador aleatorio, no de uno
+entrenado.
+
+``SubwordNcmConfig(entrenar_fragmento=True)`` levanta esa restricción y descongela el fragmento. En
+ese modo el número mide la arquitectura **con** pesos aprendidos, que es lo que la condición de
+reapertura 1 del [ADR 0024](../../../docs/adr/0024-ncm-vs-llm.md) exige. El valor por defecto sigue
+siendo ``False`` para no cambiar el significado de una configuración que ya tiene medidas
+publicadas.
 
 El fragmento se ejecuta **bloque a bloque y sin** ``no_grad`` por una razón concreta:
 :meth:`NcmLayerFragment.forward` está decorado con ``@torch.no_grad()``, así que ir por ahí cortaría
 el gradiente antes del embedding y lo dejaría congelado en su inicialización aleatoria. Recorrer
-``fragment.blocks`` a mano mantiene el gradiente (los pesos del fragmento no se mueven porque tienen
-``requires_grad=False``) y permite entrenar el embedding, que es el único modo de que la prueba sea
-justa con la hipótesis.
+``fragment.blocks`` a mano mantiene el gradiente hasta el embedding —y, si se descongela, hasta los
+propios bloques—, que es el único modo de que la prueba sea justa con la hipótesis.
 """
 
 from __future__ import annotations
@@ -70,15 +74,26 @@ class SubwordNcmConfig:
 
     Attributes:
         d_model: Dimensión del fragmento y del embedding.
-        blocks: Bloques del fragmento congelado.
+        blocks: Bloques del fragmento.
         seed: Semilla del fragmento, del embedding y de la cabeza.
         device: Dispositivo de ejecución.
+        entrenar_fragmento: Si ``False`` (por defecto), el fragmento queda con
+            ``requires_grad=False`` y sólo se entrenan el *embedding* y la cabeza, que es el
+            experimento del prompt 44. Si ``True``, el fragmento también se entrena y el número
+            pasa a medir la arquitectura **con** pesos aprendidos. El valor por defecto se
+            mantiene en ``False`` a propósito: cambiar el significado de una configuración
+            existente invalidaría las medidas ya publicadas.
+
+    Example:
+        >>> SubwordNcmConfig().entrenar_fragmento
+        False
     """
 
     d_model: int = 32
     blocks: int = 4
     seed: int = 1103
     device: str = "cpu"
+    entrenar_fragmento: bool = False
 
     def __post_init__(self) -> None:
         if self.d_model <= 0 or self.blocks <= 0:
@@ -88,7 +103,7 @@ class SubwordNcmConfig:
 
 
 class SubwordNcm(nn.Module):
-    """Embedding entrenable + fragmento congelado + cabeza entrenable.
+    """Embedding entrenable + fragmento (congelado por defecto) + cabeza entrenable.
 
     Args:
         tokenizer: Tokenizador ya entrenado; su ``vocab_size`` fija las clases de la cabeza.
@@ -141,16 +156,30 @@ class SubwordNcm(nn.Module):
             device=self.config.device,
         )
         self.to(device=self.config.device, dtype=DTYPE)
+        if self.config.entrenar_fragmento:
+            self.fragment.requires_grad_(True)
 
     # ------------------------------------------------------------------ metadatos
     @property
     def params_entrenables(self) -> list[str]:
         """Nombres de los conjuntos de parámetros que sí se actualizan.
 
-        Se publica porque la interpretación del resultado depende de ello: si el fragmento
-        estuviera en esta lista, el techo sería otro.
+        Se publica porque la interpretación del resultado depende de ello: con el fragmento
+        congelado el número mide qué se saca de una transformación aleatoria; con el fragmento
+        entrenado mide la arquitectura. Los dos números no son comparables entre sí sin decir
+        cuál es cuál.
         """
+        if self.config.entrenar_fragmento:
+            return ["embedding", "fragment", "head"]
         return ["embedding", "head"]
+
+    def contar_entrenables(self) -> int:
+        """Número de parámetros con ``requires_grad=True``.
+
+        Sirve de comprobación de que la descongelación ocurrió de verdad: un resultado plano con
+        cero parámetros entrenables en el fragmento no diría nada sobre el fragmento.
+        """
+        return sum(p.numel() for p in self.parameters() if p.requires_grad)
 
     def __repr__(self) -> str:
         return (

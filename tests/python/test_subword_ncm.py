@@ -85,6 +85,65 @@ def test_los_unicos_conjuntos_entrenables_son_embedding_y_cabeza() -> None:
     assert modelo().params_entrenables == ["embedding", "head"]
 
 
+# ------------------------------------------------- entrenar el fragmento (prompt 45)
+
+
+def test_por_omision_el_fragmento_no_se_entrena() -> None:
+    """El valor por omisión no cambia: hay medidas publicadas con el fragmento congelado."""
+    assert SubwordNcmConfig().entrenar_fragmento is False
+
+
+def test_descongelar_el_fragmento_lo_declara_entrenable() -> None:
+    ncm = modelo(entrenar_fragmento=True)
+    assert ncm.params_entrenables == ["embedding", "fragment", "head"]
+
+
+def test_descongelar_el_fragmento_le_da_gradiente_a_todos_sus_parametros() -> None:
+    """Sin esto el entrenamiento no tocaría el transformer y el resultado no diría nada de él."""
+    ncm = modelo(entrenar_fragmento=True)
+    assert all(parametro.requires_grad for parametro in ncm.fragment.parameters())
+
+
+def test_descongelar_aumenta_el_recuento_de_entrenables() -> None:
+    congelado = modelo().contar_entrenables()
+    entrenado = modelo(entrenar_fragmento=True).contar_entrenables()
+    assert entrenado > congelado
+
+
+def test_el_recuento_de_entrenables_incluye_embedding_y_cabeza() -> None:
+    ncm = modelo()
+    esperado = sum(p.numel() for p in ncm.embedding.parameters()) + sum(
+        p.numel() for p in ncm.head.parameters()
+    )
+    assert ncm.contar_entrenables() == esperado
+
+
+def test_un_paso_de_entrenamiento_mueve_los_pesos_del_fragmento() -> None:
+    """El test que de verdad importa: que el gradiente llegue y el optimizador cambie los pesos."""
+    ncm = modelo(entrenar_fragmento=True)
+    antes = [p.detach().clone() for p in ncm.fragment.parameters()]
+    optimizador = torch.optim.AdamW([p for p in ncm.parameters() if p.requires_grad], lr=0.1)
+    entradas, objetivo = lote_siguiente(torch.tensor([1, 2, 3, 4, 5, 6]))
+    optimizador.zero_grad(set_to_none=True)
+    torch.nn.functional.cross_entropy(ncm(entradas), objetivo).backward()
+    optimizador.step()
+    despues = list(ncm.fragment.parameters())
+    assert any(not torch.equal(a, b.detach()) for a, b in zip(antes, despues, strict=True))
+
+
+def test_con_el_fragmento_congelado_sus_pesos_no_se_mueven() -> None:
+    """El control del test anterior: la diferencia tiene que venir de `requires_grad`."""
+    ncm = modelo()
+    antes = [p.detach().clone() for p in ncm.fragment.parameters()]
+    optimizador = torch.optim.AdamW([p for p in ncm.parameters() if p.requires_grad], lr=0.1)
+    entradas, objetivo = lote_siguiente(torch.tensor([1, 2, 3, 4, 5, 6]))
+    optimizador.zero_grad(set_to_none=True)
+    torch.nn.functional.cross_entropy(ncm(entradas), objetivo).backward()
+    optimizador.step()
+    despues = list(ncm.fragment.parameters())
+    assert all(torch.equal(a, b.detach()) for a, b in zip(antes, despues, strict=True))
+
+
 def test_el_fragmento_no_es_la_identidad() -> None:
     """Si los bloques no se ejecutaran, las activaciones serían el embedding tal cual."""
     ncm = modelo()
