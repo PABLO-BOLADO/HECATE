@@ -379,6 +379,25 @@ struct IngressSeed {
     declared_latency_ms: Option<f64>,
 }
 
+/// Agregación por omisión cuando contestan varios especialistas.
+///
+/// **`first`, no `quality`, y es deliberado.** La medición de la `v3.3.0`
+/// (`docs/benchmarks/k-comparison.md`) y su repetición con juez de referencia
+/// (`docs/benchmarks/k-comparison-reference.md`) dejan dos razones:
+///
+/// 1. `first` no espera al más lento de los `k`: devuelve en cuanto el primero contesta. Los
+///    otros tres agregadores esperan a todos, así que su latencia es la del más lento.
+/// 2. El `quality_score` que ordena `quality` sale de un juez de similitud léxica, no de una
+///    medida de corrección. Elegir por omisión con esa puntuación convertiría un instrumento en
+///    una política sin que nadie lo haya pedido.
+///
+/// Quien quiera calidad la pide explícitamente: `--skill-aggregate quality`. Lo que **no** es
+/// el valor por omisión es `vote`: la fila 24 de `docs/audit/divergences.md` mide que empeora
+/// el resultado cuando dos especialistas comparten relleno (0,0476 frente a 0,2522).
+fn default_skill_aggregate() -> ingress::SkillAggregation {
+    ingress::SkillAggregation::First
+}
+
 /// Lee los pares de ingress declarados a mano:
 /// `--ingress-seed id=url[,modelo][,skill:valor][,latencia:ms]`.
 ///
@@ -965,7 +984,7 @@ async fn serve(args: &[String]) -> CliResult {
             // espera a todos y se queda con el que el juez puntúa más alto.
             ingress_config.skill_aggregate = match value(args, "--skill-aggregate") {
                 Some(raw) => ingress::SkillAggregation::parse(raw)?,
-                None => ingress::SkillAggregation::First,
+                None => default_skill_aggregate(),
             };
             // La puntuación de calidad viaja en el JSON de respuesta. Se enciende a sabiendas
             // porque cuesta un recorrido del texto por petición, y porque el número que produce
@@ -3293,6 +3312,19 @@ mod tests {
     fn semilla(raw: &str) -> Result<IngressSeed, String> {
         let args = vec!["--ingress-seed".to_owned(), raw.to_owned()];
         parse_seeds(&args).map(|mut seeds| seeds.remove(0))
+    }
+
+    #[test]
+    fn el_agregador_por_omision_es_first_y_no_vote() {
+        // Fija la decisión, no el gusto: sin `--skill-aggregate` no se agrega, se devuelve lo
+        // primero que llegue. Cambiar esto sin querer cambiaría la latencia de todo el que
+        // reclute especialistas, así que el valor vive en una función y aquí se comprueba.
+        assert_eq!(default_skill_aggregate(), ingress::SkillAggregation::First);
+        assert_ne!(
+            default_skill_aggregate(),
+            ingress::SkillAggregation::Vote,
+            "`vote` está medido como peor que no agregar (divergencias, fila 24)"
+        );
     }
 
     #[test]

@@ -9,6 +9,94 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-10-30
+
+Menor. Desbloquea la medición con una flota heterogénea —`--ingress-seed` ya declara la skill y la
+latencia de cada par, que es la fila 28—, da la foto del enjambre en una sola petición
+(`GET /v1/metrics/aggregate`), añade un juez con referencia externa, y **vuelve a medir `vote` con
+ese juez para comprobar si su veredicto dependía del instrumento**. También deja escrito el
+instrumento del soak test, que no se ha ejecutado.
+
+Trece entradas entregadas y una decimocuarta que no se puede entregar aquí: el test en **dos
+máquinas físicas** sigue bloqueado por no tener la segunda máquina. La simulación de un solo host
+cubre el enrutado y la agregación, no la red ni el hardware heterogéneo.
+
+| # | Qué | Commit |
+| --- | --- | --- |
+| 1 | `skill:valor` y `latencia:ms` por par en `--ingress-seed` | `c10fc37` |
+| 2 | Dos máquinas simuladas en un host, y un fallo del selector | `55ea4c3` |
+| 3 | El estado honesto de dos máquinas, y cómo se declara un par sin mDNS | `91a2fc8` |
+| 4 | `divergences.md`: fila 28 cerrada, y el defecto que su arreglo trajo | `e761dd7` |
+| 5 | `GET /v1/metrics/aggregate` y contador de pares ilegibles | `6dd3559` |
+| 6 | Revisar la omisión de `--skill-aggregate` y dejar escrito por qué es `first` | `18539a9` |
+| 7 | Juez con referencia que dice cuándo no sabe y delega en uno de reserva | `06aaacf` |
+| 8 | Medir `k = 1` contra `k = 3` con el juez de referencia | `978aea5` |
+| 9 | El script del soak test, que el repo pedía y no estaba versionado | `8860abb` |
+| 10 | El CSV decía «fuera de OneDrive» y se escribía dentro | `d62df13` |
+| 11 | La metodología del soak test y cómo leer su CSV | este commit |
+| 12 | `targets.md` §4: estado tras la `v3.4.0`, con lo que sigue abierto | este commit |
+| 13 | CHANGELOG y versión | este commit |
+| 14 | Tag `v3.4.0` | el tag |
+
+### Añadido
+
+- **`--ingress-seed id=url[,modelo][,skill:valor][,latencia:ms]`.** Antes sólo existía
+  `--skill modelo=skill`, y con él **dos pares que sirvieran el mismo modelo no podían tener
+  especialidades distintas**; los pares declarados a mano entraban sin latencia y el router les
+  aplicaba `UNKNOWN_PEER_LATENCY_MS` a todos por igual. Con los dos campos nuevos una flota
+  heterogénea se monta desde la línea de órdenes. Un campo con `clave:valor` que no sea una de las
+  dos claves conocidas **es un error**: aceptarlo como modelo convertiría una errata (`skill=math`,
+  con `=` en vez de `:`) en un par que no enruta nunca, con el síntoma lejos de la causa.
+- **`GET /v1/metrics/aggregate`.** Pide `/v1/metrics` **en paralelo** a todos los pares con
+  `PEER_METRICS_TIMEOUT` (2 s) por nodo y devuelve `self`, `peers` y `summary`. Un par que no
+  contesta sale marcado `unreachable` y no cancela el resto: la pregunta «¿qué nodo va mal?» no
+  puede depender de que todos estén bien.
+- **`peers_metrics_unreachable` en `/health`.** El agregado puede degradarse sin que nadie mire el
+  agregado; el contador hace visible esa degradación en el sitio que ya se consulta.
+- **`mesh-quality::reference`.** `ReferenceEvaluator` puntúa por similitud léxica contra la
+  respuesta de referencia del banco, sin dependencias externas. Si el prompt no está en el banco
+  devuelve `None` y **delega en un juez de reserva declarado**, porque `QualityEvaluator::score`
+  necesita un número siempre; el resultado lleva la proporción de nota que vino del banco, que es la
+  diferencia entre una cifra y una cifra inventada.
+- **`scripts/soak-test.ps1`** y `docs/benchmarks/soak-test.md`. Una petición cada 10 s durante
+  horas, con una fila de CSV cada 100: RSS, descriptores, `in_flight`, `requests_total` y
+  percentiles. La pregunta que responde no es «cuánto tarda» sino «¿sigue tardando lo mismo dentro
+  de cuatro horas?». **No se ha ejecutado**: no hay resultados que citar.
+
+### Corregido
+
+- **El CSV del soak test se escribía dentro de OneDrive.** La ruta se deducía con
+  `Split-Path -Parent $repo`, que da el Escritorio, y el Escritorio está dentro de OneDrive: el
+  comentario decía «fuera» y el código escribía dentro (`soak-20261029-174211.*` aparecieron en
+  `OneDrive\Escritorio\hecate-target\soak`). Ahora se pregunta a `cargo metadata`, que es la ruta
+  que ya usa la compilación. Una sola regla: lo que se regenera no se sincroniza.
+- **La omisión de `--skill-aggregate` no estaba justificada.** Es `first`, y ahora está en una
+  función (`default_skill_aggregate`) con su razonamiento escrito y un test que la fija. No es
+  `quality` porque ese agregador espera al más lento de los `k` y porque el `quality_score` que lo
+  ordena es un juez de similitud, no una medida de corrección; y desde luego no es `vote`, que la
+  fila 24 mide como peor que no agregar cuando dos especialistas comparten relleno.
+
+### Medido
+
+- **El juez de referencia no cambia el veredicto sobre `vote`** (`benchmarks/k-comparison-reference.md`).
+  En el escenario saturado —donde el especialista contesta la referencia literal— las dos cifras
+  salen idénticas hasta el cuarto decimal, y eso es un problema de método del banco, no un hallazgo:
+  un banco saturado devuelve la misma nota con cualquier instrumento. En el escenario sin saturar
+  `quality` da 0,5780 con los dos jueces. **`vote` sigue peor con relleno compartido** (0,0476 frente
+  a 0,6467 con `quality`), y la entrada se queda en `audit/divergences.md` porque el comportamiento
+  sigue ahí.
+
+### Abierto
+
+- **Dos máquinas físicas.** La fila 28 se cierra en lo que dependía de este repositorio (declarar la
+  flota desde la línea de órdenes) y sigue abierta en lo que no: la ejecución en hardware real. La
+  simulación de un host no dice nada sobre la red ni sobre la contención entre procesos en máquinas
+  distintas.
+- **Soak test de cuatro horas con motor real.** El instrumento y la metodología están; la ejecución
+  no. Requiere `llama.cpp` con el modelo cargado y una máquina que no se suspenda.
+- **Agregación de métricas hacia un recolector.** El endpoint es JSON a propósito; un formato de
+  scrape es otra decisión, no un detalle de implementación.
+
 ## [3.3.0] - 2026-10-29
 
 Menor. Cierra tres deudas que llevaban anotadas desde la `v3.2.0` —el punto único de fallo de un

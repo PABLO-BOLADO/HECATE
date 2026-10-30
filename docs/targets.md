@@ -22,7 +22,7 @@ Measured on one machine, release binary. Method and provenance live in
 | Verification gates | **18**, all green, local only |
 | Control plane | **10** crates, Rust + Tokio |
 | Data plane | Python + PyTorch, Protobuf contract |
-| Release | `v3.3.0`, MIT |
+| Release | `v3.4.0`, MIT |
 
 What the swarm does today, in one paragraph: several nodes each hold a complete model; the
 ingress discovers them, picks one by skill, routes the request, skips a peer that has stopped
@@ -438,7 +438,44 @@ the second case.
 
 ---
 
-## 4. Corrections to earlier claims
+## 4. State after `v3.4.0`
+
+What this version closed, what it opened, and what is still waiting on something this repository
+does not have.
+
+### 4.1 Closed here
+
+| Gap | How it closed |
+| --- | --- |
+| `--ingress-seed` could not declare a peer's skill or latency | `skill:valor` and `latencia:ms` in the seed format (§2.13, fila 28) |
+| Nothing measured on two machines | Simulated on one host with two processes and different declared latencies — **the physical two-machine run is still open** |
+| Swarm metrics required asking node by node (§2.14) | `GET /v1/metrics/aggregate` fans out in parallel and summarises |
+| A dead peer in that fan-out was invisible | `peers_metrics_unreachable` in `/health` |
+| The default `--skill-aggregate` was never pinned | `first`, moved into a function (`default_skill_aggregate`) and covered by a test |
+| Quality had no external reference (§2.3) | `mesh-quality::reference`, lexical similarity against the bank's reference answer |
+| `vote` was measured only with the length-based judge | Re-measured with the reference judge (`benchmarks/k-comparison-reference.md`) |
+
+### 4.2 Opened here
+
+- **The reference judge is lexical.** `ReferenceEvaluator` scores token overlap against a stored
+  answer. It orders candidates and it is reproducible, but a response that is correct in different
+  words scores low. §2.3 stays closed only in the sense of «there is a reference now»; it is not a
+  correctness metric and this document does not claim it is.
+- **`vote` did not improve with the better judge.** The measurement is in
+  `benchmarks/k-comparison-reference.md`; the entry stays in `audit/divergences.md` because the
+  behaviour is still there.
+
+### 4.3 Waiting on something we do not have
+
+| Blocked | On what |
+| --- | --- |
+| Two-machine run with real hardware | A second physical machine. The simulated run covers routing and aggregation, not the network, not heterogeneous hardware, not contention between processes on separate hosts |
+| 4-hour soak with the real engine | The `llama.cpp` engine and model loaded, plus a machine that is not going to suspend. The script (`scripts/soak-test.ps1`) and its methodology (`benchmarks/soak-test.md`) are ready; **no results are cited because it has not been run** |
+| Metric aggregation exported to a scraper | Prometheus (or equivalent) on the operational side. The endpoint is JSON by design; a scrape format is a different decision |
+
+---
+
+## 5. Corrections to earlier claims
 
 Recorded because a plan built on a false premise is worse than no plan.
 
@@ -489,7 +526,7 @@ nothing.
 
 ---
 
-## 5. Language policy
+## 6. Language policy
 
 The engineering documentation was Spanish by an explicit decision recorded inside the language
 gate, which excluded `docs/**` because translating the technical notes would mean the check
@@ -504,7 +541,7 @@ That decision is **reversed**. The policy is now:
 | `docs/**` written before this decision | Spanish, migrated in phases (§5.1) |
 | Code comments, commit messages | English, from now on |
 
-### 5.1 Migration in phases
+### 6.1 Migration in phases
 
 96 files and roughly 142 000 words are involved. Translating them in one pass would produce
 worse documentation than it finds, so the migration is ordered by who reads what:
@@ -517,14 +554,14 @@ worse documentation than it finds, so the migration is ordered by who reads what
 4. **Everything else** — audit logs, research notes, incident records. These are historical
    records; translating them risks changing what was recorded.
 
-### 5.2 The gate moves with the policy
+### 6.2 The gate moves with the policy
 
 Phase 1 adds the entry points to the gate's list, so the front door cannot
 drift back. Each later phase adds its own directory to the same list.
 
 ---
 
-## 6. What this document does not claim
+## 7. What this document does not claim
 
 - It does not claim the swarm is more intelligent than a single node. Today it is **wider**:
   more redundancy, better coverage, better latency under load, and knowledge that accumulates

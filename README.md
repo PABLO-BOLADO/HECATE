@@ -11,8 +11,8 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**933 Rust tests and 328 Python tests green**, with no cloud CI: verification is local
-(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.3.0**, MIT license.
+**934 Rust tests and 328 Python tests green**, with no cloud CI: verification is local
+(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.4.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
 
@@ -554,7 +554,7 @@ just audit     # plus: version, scaffolding and verify.sh
 | 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **933 tests**: unit, integration and doctests. |
+| 11 | `cargo test --workspace` | **934 tests**: unit, integration and doctests. |
 | 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |
@@ -614,8 +614,8 @@ transport on Unix.
 ### What comes next
 
 The four-week plan is complete; what remains lives in [`docs/roadmap.md`](docs/roadmap.md),
-which is the **source of truth for numbering**. The current version is **3.3.0** and the next
-is **3.4.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
+which is the **source of truth for numbering**. The current version is **3.4.0** and the next
+is **3.5.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
 federated adapters wired into the serving path, the hybrid node, and the quality metric that
 decides whether any of it helps — are written down, with acceptance criteria, in
 [`docs/targets.md`](docs/targets.md).
