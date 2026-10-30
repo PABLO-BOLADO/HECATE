@@ -145,7 +145,18 @@ def test_levels_tres_devuelve_tres_tramos_y_el_ultimo_es_la_salida() -> None:
     assert salida.depth_levels == 3
     assert len(salida.captured) == 3
     assert torch.equal(salida.activations, salida.captured[-1])
-    # Con la profundidad completa la salida tiene que ser la del fragmento sin harness.
+    # Tres de los cuatro bloques NO son el fragmento entero: es una aproximación, y por eso
+    # se nota. Bajo `forward_levels` esta igualdad sí se cumplía y el «ahorro» era ficticio.
+    assert not torch.equal(salida.activations, fragment(activaciones()))
+
+
+def test_la_profundidad_completa_si_es_la_del_fragmento_sin_harness() -> None:
+    fragment = fragmento()
+    harness = NcmAdaptiveHarness(fragment, perfil(), AdaptationPolicy.QUALITY)
+
+    salida = harness.forward(activaciones(), depth_levels=BLOQUES)
+
+    assert len(salida.captured) == BLOQUES
     assert torch.equal(salida.activations, fragment(activaciones()))
 
 

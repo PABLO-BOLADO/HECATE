@@ -13,6 +13,6 @@ está en ``proto/hecate/mesh/v1/dataplane.proto`` y los stubs generados en
 from __future__ import annotations
 
 from hecate.dataplane.server import serve, serve_in_background
-from hecate.dataplane.service import DataPlaneService, PlaneSettings
+from hecate.dataplane.service import DataPlaneService, HarnessSettings, PlaneSettings
 
-__all__ = ["DataPlaneService", "PlaneSettings", "serve", "serve_in_background"]
+__all__ = ["DataPlaneService", "HarnessSettings", "PlaneSettings", "serve", "serve_in_background"]

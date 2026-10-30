@@ -24,6 +24,7 @@ import torch
 
 from hecate.mesh.v1 import hecate_pb2, hecate_pb2_grpc
 from hecate.ncm_tokenizer.tokenizer_wrapper import NcmTokenizer, TokenizerConfig
+from hecate.ncm_transformer.harness import AdaptationPolicy, HarnessError, NcmAdaptiveHarness
 from hecate.ncm_transformer.layer_fragment import FragmentConfig, NcmLayerFragment
 
 ELEMENT_BYTES = 4
@@ -95,6 +96,37 @@ class HardwareProfile:
 
 
 @dataclass(frozen=True, slots=True)
+class HarnessSettings:
+    """Adaptación del fragmento al hardware, dentro de ``Forward``.
+
+    El harness **no** es un RPC nuevo: ``Forward`` sigue siendo la única llamada de la ruta
+    crítica y su contrato en ``proto/hecate.proto`` no cambia. La política es una decisión del
+    nodo (depende de su VRAM, que ya viaja en :class:`HardwareProfile`), no de la petición;
+    por eso vive aquí y no en ``ForwardRequest``.
+
+    Attributes:
+        enabled: Si se adapta. Apagado, ``Forward`` ejecuta el fragmento entero como siempre.
+        policy: Qué priorizar cuando haya que recortar.
+        target_latency_ms: Presupuesto por salto. ``None`` deja que decida sólo la política;
+            el harness dirá en su razón que el presupuesto se ignora si no está calibrado.
+        depth_levels: Tramos a ejecutar, forzado. ``None`` deja decidir a la política. Es la
+            perilla que el planificador podrá fijar cuando sepa cuántas capas le convienen al
+            nodo; sin ella el servicio no podría obedecer un plan aunque lo recibiera.
+    """
+
+    enabled: bool = False
+    policy: AdaptationPolicy = AdaptationPolicy.BALANCED
+    target_latency_ms: float | None = None
+    depth_levels: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.target_latency_ms is not None and self.target_latency_ms <= 0.0:
+            raise DataPlaneError("target_latency_ms debe ser positivo si se indica")
+        if self.depth_levels is not None and self.depth_levels < 1:
+            raise DataPlaneError("depth_levels debe ser al menos 1 si se indica")
+
+
+@dataclass(frozen=True, slots=True)
 class PlaneSettings:
     """Ajustes del plano de datos.
 
@@ -106,6 +138,7 @@ class PlaneSettings:
         hardware: Perfil de hardware anunciado por ``Profile``.
         expert_id: Experto servido (CoE). Vacío si el nodo ejecuta el modelo base.
         adapter_id: Adaptador de telomerasa activo, si lo hay.
+        harness: Adaptación al hardware dentro de ``Forward``.
     """
 
     node_id: str = "dataplane"
@@ -115,6 +148,7 @@ class PlaneSettings:
     hardware: HardwareProfile = field(default_factory=HardwareProfile)
     expert_id: str = ""
     adapter_id: str = ""
+    harness: HarnessSettings = field(default_factory=HarnessSettings)
 
 
 def decode_activations(payload: bytes, rows: int, cols: int) -> torch.Tensor:
@@ -211,6 +245,19 @@ class DataPlaneService(hecate_pb2_grpc.DataPlaneServicer):
         self.tokenizer = tokenizer or NcmTokenizer(
             self.settings.tokenizer, device=self.settings.device
         )
+        # Un harness por fragmento, creado al arrancar: si se construyera por petición se
+        # perdería la calibración de latencia entre llamadas, que es justo lo que permite
+        # recortar profundidad contra un presupuesto.
+        self._harnesses: dict[int, NcmAdaptiveHarness] = {}
+        if self.settings.harness.enabled:
+            # Sin ``try`` a propósito: un fragmento que no exponga ``forward_depth`` es un error
+            # de programación, no una condición de ejecución, y ``HarnessError`` lo dice con más
+            # precisión que un ``DataPlaneError`` genérico.
+            for start, fragment in self._fragments.items():
+                self._harnesses[start] = NcmAdaptiveHarness(
+                    fragment, self.settings.hardware, self.settings.harness.policy
+                )
+        self._last_reason: dict[int, str] = {}
         self._lock = threading.Lock()
         self._served = 0
         self._failed = 0
@@ -233,6 +280,16 @@ class DataPlaneService(hecate_pb2_grpc.DataPlaneServicer):
         return sorted(
             (fragment.layer_start, fragment.layer_end) for fragment in self._fragments.values()
         )
+
+    @property
+    def harness_enabled(self) -> bool:
+        """Si ``Forward`` adapta el fragmento al hardware."""
+        return bool(self._harnesses)
+
+    def harness_reason(self, layer_start: int) -> str:
+        """Última razón de decisión del harness para ese fragmento (vacía si no hay)."""
+        with self._lock:
+            return self._last_reason.get(layer_start, "")
 
     def describe(self) -> NodeDescription:
         """Descripción del nodo (equivalente a la RPC ``Describe``)."""
@@ -358,9 +415,20 @@ class DataPlaneService(hecate_pb2_grpc.DataPlaneServicer):
             except DataPlaneError as exc:
                 context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(exc))
                 raise AssertionError("context.abort no retorna") from None  # pragma: no cover
+            harness = self._harnesses.get(request.layer_start)
+            razon = ""
             try:
-                output = fragment(activations.to(self.settings.device))
-            except (ValueError, RuntimeError) as exc:
+                if harness is None:
+                    output = fragment(activations.to(self.settings.device))
+                else:
+                    adaptado = harness.forward(
+                        activations.to(self.settings.device),
+                        depth_levels=self.settings.harness.depth_levels,
+                        target_latency_ms=self.settings.harness.target_latency_ms,
+                    )
+                    output = adaptado.activations
+                    razon = adaptado.reason
+            except (ValueError, RuntimeError, HarnessError) as exc:
                 context.abort(grpc.StatusCode.INTERNAL, f"fallo al ejecutar el fragmento: {exc}")
                 raise AssertionError("context.abort no retorna") from None  # pragma: no cover
             payload = encode_activations(output)
@@ -375,7 +443,11 @@ class DataPlaneService(hecate_pb2_grpc.DataPlaneServicer):
                 )
         with self._lock:
             self._served += 1
+            if razon:
+                self._last_reason[request.layer_start] = razon
         trace = [self.settings.node_id] if request.want_trace else []
+        if trace and razon:
+            trace.append(f"harness: {razon}")
         return hecate_pb2.ForwardResponse(
             request_id=request.request_id,
             token_count=int(output.shape[0]),

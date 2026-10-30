@@ -24,11 +24,13 @@ from hecate.dataplane.service import (
     DataPlaneError,
     DataPlaneService,
     HardwareProfile,
+    HarnessSettings,
     PlaneSettings,
     build_fragments,
 )
 from hecate.mesh.v1 import hecate_pb2_grpc
 from hecate.ncm_tokenizer.tokenizer_wrapper import TokenizerConfig
+from hecate.ncm_transformer.harness import AdaptationPolicy
 from hecate.ncm_transformer.layer_fragment import FragmentConfig
 from hecate.telomerase.adapter import LoraConfig, TelomeraseAdapter
 from hecate.telomerase.service import TelomeraseService
@@ -196,6 +198,12 @@ def settings_from_args(arguments: argparse.Namespace) -> PlaneSettings:
             seed=arguments.seed,
         ),
         hardware=hardware,
+        harness=HarnessSettings(
+            enabled=bool(arguments.harness),
+            policy=AdaptationPolicy.parse(arguments.adaptation_policy),
+            target_latency_ms=arguments.harness_budget_ms,
+            depth_levels=arguments.harness_depth,
+        ),
     )
 
 
@@ -229,6 +237,29 @@ def build_parser() -> argparse.ArgumentParser:
         help="expone el servicio Telomerase para ceder carga neuronal al enjambre",
     )
     parser.add_argument("--adapter-rank", type=int, default=4)
+    parser.add_argument(
+        "--harness",
+        action="store_true",
+        help="adapta el fragmento al hardware dentro de Forward (profundidad, precision)",
+    )
+    parser.add_argument(
+        "--adaptation-policy",
+        default="balanced",
+        choices=["throughput", "quality", "balanced"],
+        help="qué prioriza --harness cuando hay que recortar",
+    )
+    parser.add_argument(
+        "--harness-budget-ms",
+        type=float,
+        default=None,
+        help="presupuesto de latencia por salto para --harness (sin calibrar, se ignora)",
+    )
+    parser.add_argument(
+        "--harness-depth",
+        type=int,
+        default=None,
+        help="tramos a ejecutar con --harness, forzado (por defecto lo decide la política)",
+    )
     parser.add_argument("--vram-gb", type=float, default=0.0)
     parser.add_argument("--ram-gb", type=float, default=16.0)
     parser.add_argument("--npu-tops", type=float, default=0.0)

@@ -12,11 +12,17 @@ Antes de escribir esto se auditó dónde se puede interceptar la NCM
 (``docs/research/03-ncm-injection-points.md``) y salió que el diseño obvio era falso. Hay dos
 perillas distintas que la jerga confunde:
 
-* ``depth_levels`` — cuántos tramos del **fragmento** se ejecutan. Es
-  :meth:`NcmLayerFragment.forward_levels`, y salta bloques del transformer: **ahorra cómputo de
-  verdad**, proporcional a lo que se deja fuera.
+* ``depth_levels`` — cuántos **bloques** del fragmento se ejecutan. Es
+  :meth:`NcmLayerFragment.forward_depth`, que trunca la pila: **ahorra cómputo de verdad**,
+  proporcional a los bloques que se dejan fuera.
 * ``code_levels`` — cuántas **etapas de código** se reconstruyen. Es
   ``generate_coarse_to_fine(levels)``.
+
+Hay una trampa en la primera que costó una ronda de tests descubrir: **no es**
+:meth:`NcmLayerFragment.forward_levels`. Allí ``levels`` es la granularidad de los puntos de
+control y se ejecutan todos los bloques siempre, así que ``levels=1`` tarda lo mismo que
+``levels=num_layers``. Se midió: 2.58 ms contra 2.32 ms, es decir, nada. Por eso el harness
+llama a ``forward_depth`` y no a ``forward_levels``.
 
 La segunda no siempre ahorra lo que parece. En :class:`NcmCodeHead` —la cabeza paralela— la
 proyección calcula ``num_stages * codebook_size`` logits **siempre**, en un solo matmul: pedir
@@ -313,7 +319,7 @@ class NcmAdaptiveHarness:
         tokenizer: Tokenizador opcional. Con cabeza y tokenizador, ``frames`` trae tramas.
 
     Raises:
-        HarnessError: Si el fragmento no expone ``forward_levels`` o la política no existe.
+        HarnessError: Si el fragmento no expone ``forward_depth`` o la política no existe.
     """
 
     def __init__(
@@ -324,8 +330,8 @@ class NcmAdaptiveHarness:
         code_head: NcmCodeHead | NcmConditionedCodeHead | None = None,
         tokenizer: DecodificadorNiveles | None = None,
     ) -> None:
-        if not hasattr(fragment, "forward_levels"):
-            raise HarnessError("el fragmento no expone forward_levels; ¿es un NcmLayerFragment?")
+        if not hasattr(fragment, "forward_depth"):
+            raise HarnessError("el fragmento no expone forward_depth; ¿es un NcmLayerFragment?")
         self.fragment = fragment
         self.profile = profile
         self.policy = policy
@@ -469,7 +475,7 @@ class NcmAdaptiveHarness:
         muestras: list[float] = []
         for _ in range(repeticiones):
             arranque = time.perf_counter()
-            self.fragment.forward_levels(activaciones, bloques)
+            self.fragment.forward_depth(activaciones, bloques)
             muestras.append((time.perf_counter() - arranque) * 1000.0)
         muestras.sort()
         mediana = muestras[len(muestras) // 2]
@@ -514,7 +520,7 @@ class NcmAdaptiveHarness:
 
         arranque = time.perf_counter()
         with self._inyectar(inyectables), self._precision(decision.precision) as aplicada:
-            parciales = self.fragment.forward_levels(activations, decision.depth_levels)
+            parciales = self.fragment.forward_depth(activations, decision.depth_levels)
             salida = parciales[-1]
             codes: Tensor | None = None
             frames: Tensor | None = None

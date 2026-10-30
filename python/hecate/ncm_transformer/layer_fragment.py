@@ -393,6 +393,50 @@ class NcmLayerFragment(nn.Module):
             partials.append(hidden.squeeze(0) if squeeze else hidden)
         return tuple(partials)
 
+    def forward_depth(self, activations: Tensor, blocks: int) -> tuple[Tensor, ...]:
+        """Ejecuta **sólo los ``blocks`` primeros bloques** y devuelve su salida tras cada uno.
+
+        Esto sí ahorra cómputo: con ``blocks < num_layers`` el resto de bloques no se ejecuta.
+
+        Qué es y qué no es:
+
+        * **Es** una respuesta aproximada. La salida es la activación real del transformer
+          truncado en el bloque ``blocks``, y no coincide con :meth:`forward` salvo cuando
+          ``blocks == num_layers``. Quien la use tiene que publicar que es una aproximación.
+        * **No es** lo mismo que :meth:`forward_levels`. Allí ``levels`` es la granularidad de
+          los puntos de control y **siempre se ejecutan todos los bloques** (``levels=1`` tarda
+          lo mismo que ``levels=num_layers``, sólo devuelve menos tensores). Aquí ``blocks`` es
+          profundidad de verdad: menos bloques, menos cuentas.
+
+        Args:
+            activations: Tensor ``[tokens, d_model]`` o ``[batch, tokens, d_model]``.
+            blocks: Bloques a ejecutar, en ``[1, num_layers]``.
+
+        Returns:
+            Tupla de ``blocks`` tensores, todos con la forma de la entrada; el último es la
+            salida del fragmento truncado.
+
+        Raises:
+            FragmentError: Si ``blocks`` está fuera de rango o las activaciones no encajan.
+
+        Example:
+            >>> fragment = NcmLayerFragment(FragmentConfig(d_model=8, layer_end=3))
+            >>> salida = fragment.forward_depth(torch.zeros(2, 8), 2)[-1]
+            >>> salida.shape
+            torch.Size([2, 8])
+        """
+        total = len(self.blocks)
+        if blocks < 1:
+            raise FragmentError(f"blocks debe ser al menos 1, vale {blocks}")
+        if blocks > total:
+            raise FragmentError(f"blocks no puede pasar de {total} (los bloques del fragmento)")
+        hidden, squeeze = self._prepare(activations)
+        partials: list[Tensor] = []
+        for block in list(self.blocks)[:blocks]:
+            hidden = block(hidden)
+            partials.append(hidden.squeeze(0) if squeeze else hidden)
+        return tuple(partials)
+
     # ------------------------------------------------------------------ estado
     def save(self, path: str | Path) -> None:
         """Guarda configuración y pesos en un ``.pt`` con ``torch.save``."""

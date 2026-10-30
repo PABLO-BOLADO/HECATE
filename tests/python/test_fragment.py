@@ -222,6 +222,61 @@ def test_el_reparto_en_tramos_no_deja_huecos() -> None:
             ), "los tramos tienen que ser contiguos"
 
 
+# --------------------------------------------------------- truncación de profundidad
+def test_forward_depth_ejecuta_solo_los_bloques_pedidos() -> None:
+    """Truncar en ``k`` tiene que dar lo mismo que un fragmento de ``k`` capas."""
+    activations = deterministic_activations(2, 16)
+    base = FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=5)
+    parciales = NcmLayerFragment(base).forward_depth(activations, 3)
+    assert len(parciales) == 3
+    for index, parcial in enumerate(parciales):
+        truncado = NcmLayerFragment(FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=index))
+        assert torch.equal(parcial, truncado(activations))
+
+
+def test_forward_depth_completo_coincide_bit_a_bit_con_forward() -> None:
+    fragment = NcmLayerFragment(FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=5))
+    activations = deterministic_activations(3, 16)
+    parciales = fragment.forward_depth(activations, fragment.config.num_layers)
+    assert torch.equal(parciales[-1], fragment(activations))
+
+
+def test_forward_depth_parcial_no_es_la_salida_final() -> None:
+    """Si truncar no cambiara la salida, no habría nada que ahorrar ejecutando menos."""
+    fragment = NcmLayerFragment(FragmentConfig(d_model=16, n_heads=4, d_ff=32, layer_end=5))
+    activaciones = deterministic_activations(3, 16)
+    assert not torch.equal(fragment.forward_depth(activaciones, 1)[-1], fragment(activaciones))
+
+
+def test_forward_depth_rechaza_fuera_de_rango() -> None:
+    fragment = NcmLayerFragment(FragmentConfig(d_model=8, n_heads=2, d_ff=16, layer_end=2))
+    with pytest.raises(FragmentError, match="al menos 1"):
+        fragment.forward_depth(torch.zeros(2, 8), 0)
+    with pytest.raises(FragmentError, match="no puede pasar de 3"):
+        fragment.forward_depth(torch.zeros(2, 8), 4)
+
+
+def test_forward_depth_acepta_entrada_sin_lote() -> None:
+    fragment = NcmLayerFragment(FragmentConfig(d_model=8, n_heads=2, d_ff=16, layer_end=2))
+    activaciones = deterministic_activations(3, 8)
+    parciales = fragment.forward_depth(activaciones, 2)
+    assert tuple(parciales[-1].shape) == (3, 8)
+    assert parciales[-1].dtype == DTYPE
+
+
+def test_forward_levels_no_ahorra_y_forward_depth_si() -> None:
+    """La diferencia que motivó `forward_depth`: `levels` no cambia el trabajo hecho.
+
+    ``forward_levels(x, 1)`` ejecuta todos los bloques, así que su salida es la del fragmento
+    entero. Es la premisa falsa que este par de métodos deja fijada: si alguien vuelve a
+    confundirlos, este test falla.
+    """
+    fragment = NcmLayerFragment(FragmentConfig(d_model=8, n_heads=2, d_ff=16, layer_end=3))
+    activaciones = deterministic_activations(2, 8)
+    assert torch.equal(fragment.forward_levels(activaciones, 1)[0], fragment(activaciones))
+    assert not torch.equal(fragment.forward_depth(activaciones, 1)[-1], fragment(activaciones))
+
+
 # --------------------------------------------------------------------------- estado
 def test_checkpoint_roundtrip_on_disk(tmp_path: Path) -> None:
     fragment = NcmLayerFragment(FragmentConfig(d_model=8, n_heads=2, d_ff=16, layer_end=1))
