@@ -436,11 +436,11 @@ mod tests {
     #[test]
     fn un_catalogo_vacio_no_entra_en_panico() {
         let catalogo = ExpertCatalog::new();
-        assert!(catalogo.is_empty());
         assert_eq!(catalogo.len(), 0);
+        assert_eq!(catalogo.skills(), Vec::<&str>::new());
+        assert_eq!(catalogo.by_skill("math"), Vec::<&Experto>::new());
+        assert_eq!(catalogo.handles(), Vec::<ExpertHandle>::new());
+        assert!(catalogo.is_empty());
         assert!(catalogo.resolve("math").is_none());
-        assert!(catalogo.by_skill("math").is_empty());
-        assert!(catalogo.skills().is_empty());
-        assert!(catalogo.handles().is_empty());
     }
 }
