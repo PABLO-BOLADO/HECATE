@@ -27,6 +27,7 @@ from hecate.ncm_tokenizer.corpus import (  # noqa: E402
     MANIFIESTO,
     NOMBRES,
     construir_manifiesto,
+    editados,
     guardar_manifiesto,
     verificar,
 )
@@ -64,13 +65,23 @@ def main() -> int:
         for problema in problemas:
             print(f"  - {problema}", file=sys.stderr)
         print(
-            "\nSi has anadido o editado documentos a proposito, regenera el manifiesto con:\n"
+            "\nSi has anadido documentos a proposito, regenera el manifiesto con:\n"
             "  python scripts/build-corpus-split.py\n"
             "y vuelve a medir: las cifras anteriores dejan de ser comparables.",
             file=sys.stderr,
         )
         return 1
-    print(f"{MANIFIESTO}: cubre todo el corpus, sin solapes y con las huellas intactas")
+    print(f"{MANIFIESTO}: cubre todo el corpus, sin solapes y con las particiones en su cubo")
+    cambiados = editados(RAIZ)
+    if cambiados:
+        print(
+            f"  aviso: {len(cambiados)} documento(s) editados desde que se fijo el split. La "
+            "particion no cambia, pero el texto que ve el modelo si: una cifra publicada antes se "
+            "midio sobre otro corpus.",
+            file=sys.stderr,
+        )
+        for ruta in cambiados:
+            print(f"    ~ {ruta}", file=sys.stderr)
     return 0
 
 

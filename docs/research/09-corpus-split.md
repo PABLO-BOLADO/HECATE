@@ -27,27 +27,46 @@ Sin reentrenar, sin tocar una línea del modelo, sin cambiar el tokenizador. **U
 cuando se escribe prosa no es una medida**, y cualquier comparación entre corridas deja de tener
 sentido porque cada corrida se midió sobre un texto distinto.
 
-## 2. La regla: cubo derivado del hash del propio documento
+## 2. La regla: cubo derivado del hash de la **ruta**
 
 ```text
-cubo = int(sha256(texto)[:8], 16) % 100
+cubo = int(sha256(ruta)[:8], 16) % 100
 cubo < 80        -> train
 80 <= cubo < 90  -> validación
 cubo >= 90       -> test
 ```
 
-La propiedad que se gana es exactamente la que faltaba: **la partición de un documento no depende de
-cuántos documentos haya**. Añadir un fichero nuevo le asigna su propio cubo y **no mueve a nadie
-más**, así que las cifras anteriores siguen siendo comparables sobre el mismo conjunto.
+La propiedad que se gana es exactamente la que faltaba: **la partición de un documento no depende ni
+de cuántos documentos haya ni de lo que diga su texto**. Añadir un fichero nuevo le asigna su propio
+cubo y **no mueve a nadie más**; editar uno existente tampoco lo mueve a él.
 
-Hay un test que lo fija (`test_anadir_un_documento_no_mueve_a_los_demas`) y otro que deja escrito el
-defecto antiguo (`test_el_reparto_antiguo_si_se_movia`), para que nadie lo reintroduzca por
-comodidad.
+Hay un test que lo fija (`test_anadir_un_documento_no_mueve_a_los_demas`), otro que deja escrito el
+defecto antiguo (`test_el_reparto_antiguo_si_se_movia`) y un tercero para la mitad que faltaba
+(`test_editar_un_documento_no_lo_mueve_de_particion`).
 
-### Por qué hash del contenido y no del nombre
+### La primera versión usaba el contenido, y estaba a medias
 
-El nombre cambia al mover un fichero entre carpetas y al reescribir un título. El contenido es lo
-que el modelo ve. Usar el nombre haría que reorganizar `docs/` invalidara todas las medidas.
+Se llegó a implementar `cubo = sha256(texto) % 100`, y es **peor de lo que parece**: arregla que
+añadir un documento mueva a los demás, pero **editar un documento lo reasigna a otro cubo**, con un
+20 % de probabilidad de cambiar de partición (20 de 100 cubos son validación más test). En un
+repositorio que se documenta a diario eso significa que el holdout se vuelve a mover solo, sólo que
+de uno en uno en vez de todos a la vez.
+
+Medido al escribir este mismo prompt: cuatro documentos editados (`README.md`,
+`docs/targets.md`, `docs/adr/0020-ncm-decision.md`, `docs/adr/README.md`) y dos nuevos
+invalidaron el manifiesto y obligaron a **repetir la matriz entera** con el criterio corregido.
+
+La ruta es estable por construcción: escribir prosa no la cambia. El contenido se sigue guardando
+en el manifiesto (`sha256`) para **detectar** ediciones, pero no decide la partición.
+
+### Por qué hash del contenido y no del nombre, cuando el cubo sí usa el nombre
+
+El contenido es lo que el modelo ve, y por eso se guarda su huella: sirve para que una edición no
+pase desapercibida. Lo que **no** puede hacer es decidir la partición, por lo dicho arriba.
+
+Del nombre se usa la **ruta relativa completa**, no el nombre suelto: mover un fichero entre
+carpetas es una decisión de organización y sí debe poder cambiar su cubo; corregir una errata
+dentro no.
 
 ### Por qué los primeros 4 bytes y no los últimos
 
@@ -57,21 +76,21 @@ cualquiera al comprobarlo a mano: `int(h[:8], 16) % 100`.
 ## 3. Qué contiene el manifiesto
 
 Cada entrada guarda **ruta, sha256 y cubo** de cada documento, en las tres listas. Guardar la huella
-no es decorativo: permite que `--check` detecte un documento **editado** desde que se fijó el split,
-en vez de dejarlo pasar desapercibido.
+del contenido no es decorativo: permite que `--check` detecte un documento **editado** desde que se
+fijó el split, en vez de dejarlo pasar desapercibido.
 
 Los recuentos actuales:
 
 | Partición | Documentos |
 | --- | --- |
-| `train` | 99 |
-| `validacion` | 11 |
+| `train` | 102 |
+| `validacion` | 14 |
 | `test` | 10 |
-| **total** | **120** |
+| **total** | **126** |
 
-El reparto real se aparta un poco del 80/10/10 nominal (99/11/10 es 82,5/9,2/8,3) porque lo dicta el
-hash, no un porcentaje. Es deliberado: **forzar los porcentajes exigiría reasignar documentos cuando
-el recuento cambia**, que es exactamente el defecto que se está corrigiendo.
+El reparto real se aparta del 80/10/10 nominal (102/14/10 es 81,0/11,1/7,9) porque lo dicta el hash,
+no un porcentaje. Es deliberado: **forzar los porcentajes exigiría reasignar documentos cuando el
+recuento cambia**, que es exactamente el defecto que se está corrigiendo.
 
 ## 4. Por qué el reparto es por documento y no por línea
 
@@ -99,21 +118,26 @@ python scripts/build-corpus-split.py           # escribe el manifiesto
 python scripts/build-corpus-split.py --check   # verifica sin escribir
 ```
 
-`--check` comprueba tres condiciones y nombra el fichero culpable:
+`--check` comprueba estas condiciones y nombra el fichero culpable:
 
 - **cobertura**: todo documento del árbol está en el manifiesto,
 - **disjunción**: ninguna ruta está en dos particiones,
-- **integridad**: la huella guardada coincide con la del fichero.
+- **coherencia**: el cubo guardado es el que dicta la ruta, y la partición se corresponde con el
+  cubo — se re-deriva de la ruta, no del contenido, porque la ruta es lo que decide,
+- **integridad**: la huella del contenido coincide con la del fichero. No decide la partición; sólo
+  avisa de que el texto cambió desde que se fijó el split.
 
 ## 7. Lo que este ticket cambia en las cifras publicadas
 
 **Las cifras del prompt 45 no son comparables con las de este prompt sobre el papel.** Al fijar el
-reparto, `validación` pasó de ser «el 20 % alterno de 119 documentos» a ser «los 11 documentos cuyo
-hash cae en los cubos 80–89». Son conjuntos distintos, así que el 10,70 % y el número que se mida
+reparto, `validación` pasó de ser «el 20 % alterno de 119 documentos» a ser «los documentos cuyo hash
+de ruta cae en los cubos 80–89». Son conjuntos distintos, así que el 10,70 % y el número que se mida
 aquí **no se restan** salvo que se recalculen ambos con el manifiesto nuevo.
 
 Por eso el prompt 46 recalcula el congelado sobre el manifiesto fijo antes de comparar nada: es la
-única forma de que la comparación signifique algo.
+única forma de que la comparación signifique algo. Y por eso, al corregir la regla a mitad del
+prompt, la matriz de cuatro celdas se **repitió entera** sobre el manifiesto definitivo en vez de
+mezclar cifras de dos repartos.
 
 ## 8. Lo que este ticket no arregla
 

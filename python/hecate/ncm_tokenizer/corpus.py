@@ -10,20 +10,32 @@ movió de 12,34 % a 10,70 %.
 
 Un número que cambia cuando se escribe prosa no es una medida.
 
-# Cómo se fija: cubo por hash del documento
+# Cómo se fija: cubo por hash de la ruta
 
-Cada documento se asigna a un cubo de 100 según el **hash de su propio contenido**:
+Cada documento se asigna a un cubo de 100 según el **hash de su ruta relativa**:
 
 ```text
-cubo = int(sha256(texto)[:8], 16) % 100
+cubo = int(sha256(ruta)[:8], 16) % 100
 cubo < 80        -> train
 80 <= cubo < 90  -> validación
 cubo >= 90       -> test
 ```
 
-La propiedad que se gana es la que hacía falta: **la asignación de un documento no depende de
-cuántos documentos haya**. Añadir un fichero nuevo le da su propio cubo y **no mueve a nadie más**,
-así que las medidas anteriores siguen siendo comparables sobre el mismo conjunto.
+La propiedad que se gana es la que hacía falta: **la asignación de un documento no depende ni de
+cuántos documentos haya ni de lo que diga su texto**. Añadir un fichero nuevo le da su propio cubo y
+**no mueve a nadie más**; editar un fichero tampoco lo mueve a él.
+
+# Por qué la ruta y no el contenido (corregido en el mismo prompt 46)
+
+La primera versión derivaba el cubo del **contenido**, y tenía el mismo defecto que venía a arreglar
+en pequeño: editar un documento cambia su hash y por tanto **lo reasigna a otro cubo**. Con ~120
+documentos y 20 cubos de validación, una edición tiene un 20 % de probabilidad de mover ese
+documento de partición, y como este repositorio se documenta a diario, el holdout volvía a moverse
+solo. Medido al escribir este mismo prompt: cuatro documentos editados y dos nuevos invalidaron el
+manifiesto.
+
+La ruta es estable por construcción: escribir prosa no la cambia. El contenido se sigue guardando en
+el manifiesto (`sha256`) para detectar ediciones, pero **no decide la partición**.
 
 Lo que **sí** cambia al añadir un documento es el tamaño del split, y eso se declara en el
 documento de resultados en vez de esconderse.
@@ -72,8 +84,8 @@ class Documento:
 
     Attributes:
         ruta: Ruta relativa a la raíz, con separadores ``/``.
-        sha256: Huella del contenido. Es lo que fija el cubo, no el nombre.
-        cubo: Cubo ``[0, 100)`` derivado de la huella.
+        sha256: Huella **del contenido**. Sirve para detectar ediciones; no decide el cubo.
+        cubo: Cubo ``[0, 100)`` derivado de la **ruta**.
         particion: ``train``, ``validacion`` o ``test``.
     """
 
@@ -95,19 +107,23 @@ def huella(texto: str) -> str:
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
-def cubo_de(texto: str) -> int:
-    """Cubo ``[0, 100)`` de un documento, derivado de su huella.
+def cubo_de(clave: str) -> int:
+    """Cubo ``[0, 100)`` de un documento, derivado de su **ruta relativa**.
 
     Se toman los **primeros 4 bytes** del SHA-256, no los últimos: los últimos dígitos de un hash
     son igual de uniformes, pero leer el prefijo es lo que hace cualquiera al comprobarlo a mano.
 
+    Se hashea la ruta y no el contenido a propósito: con el contenido, editar un documento cambia su
+    hash, lo reasigna a otro cubo y lo puede mover de partición. Escribir prosa volvería a mover el
+    holdout, que es el defecto que este módulo existe para cerrar.
+
     Args:
-        texto: Contenido del documento.
+        clave: Ruta relativa del documento, con separadores ``/``.
 
     Returns:
         Entero en ``[0, 100)``.
     """
-    return int(huella(texto)[:8], 16) % CUBOS
+    return int(huella(clave)[:8], 16) % CUBOS
 
 
 def particion_de_cubo(cubo: int) -> str:
@@ -161,10 +177,11 @@ def clasificar(raiz: Path) -> list[Documento]:
     documentos: list[Documento] = []
     for ruta in rutas_documentos(raiz):
         texto = ruta.read_text(encoding="utf-8")
-        cubo = cubo_de(texto)
+        relativa = str(ruta.relative_to(raiz)).replace("\\", "/")
+        cubo = cubo_de(relativa)
         documentos.append(
             Documento(
-                ruta=str(ruta.relative_to(raiz)).replace("\\", "/"),
+                ruta=relativa,
                 sha256=huella(texto),
                 cubo=cubo,
                 particion=particion_de_cubo(cubo),
@@ -190,13 +207,14 @@ def construir_manifiesto(raiz: Path) -> dict[str, object]:
         )
     return {
         "regla": (
-            "cubo = int(sha256(texto)[:8], 16) % 100; "
+            "cubo = int(sha256(ruta)[:8], 16) % 100; "
             "[0,80) train, [80,90) validacion, [90,100) test"
         ),
         "por_que": (
-            "El cubo depende del hash del propio documento, no de cuantos documentos haya: anadir "
-            "un fichero nuevo no mueve a los demas, y las cifras publicadas siguen siendo "
-            "comparables sobre el mismo conjunto."
+            "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo "
+            "que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco "
+            "lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo "
+            "conjunto."
         ),
         "recuento": {nombre: len(listas[nombre]) for nombre in NOMBRES},
         **listas,
@@ -253,12 +271,17 @@ def cargar_manifiesto(raiz: Path) -> dict[str, list[dict[str, object]]]:
 def verificar(raiz: Path) -> list[str]:
     """Comprueba que el manifiesto cuadra con el árbol actual.
 
-    Tres condiciones, todas obligatorias:
+    Tres condiciones duras, todas obligatorias:
 
     * **cobertura**: todo documento del árbol está en el manifiesto,
     * **disjunción**: ninguna ruta está en dos particiones,
-    * **integridad**: la huella guardada coincide con la del fichero, así que un documento editado
-      se detecta en vez de pasar desapercibido.
+    * **coherencia**: el cubo guardado es el que dicta la ruta, y la partición se corresponde con el
+      cubo. Se re-deriva de la ruta y no del contenido, porque la ruta es lo que decide.
+
+    La **deriva del texto** no está aquí: ver [`editados`]. Bloquear la puerta cada vez que alguien
+    corrige una errata convertitía el instrumento en un obstáculo y acabaría con alguien pasándolo
+    por alto. Lo que sí se puede afirmar es que la *pertenencia* a una partición no cambia, porque
+    sólo depende de la ruta.
 
     Args:
         raiz: Raíz del repositorio.
@@ -278,18 +301,44 @@ def verificar(raiz: Path) -> list[str]:
             if ruta in vistos:
                 problemas.append(f"{ruta}: en {vistos[ruta]} y en {nombre}")
             vistos[ruta] = nombre
-            ruta_disco = raiz / ruta
-            if not ruta_disco.is_file():
+            cubo = cubo_de(ruta)
+            if entrada.get("cubo") != cubo:
+                problemas.append(f"{ruta}: cubo guardado {entrada.get('cubo')}, la ruta da {cubo}")
+            esperada = particion_de_cubo(cubo)
+            if esperada != nombre:
+                problemas.append(f"{ruta}: en {nombre} pero su cubo dice {esperada}")
+            if not (raiz / ruta).is_file():
                 problemas.append(f"{ruta}: en el manifiesto pero no en el disco")
-                continue
-            actual = huella(ruta_disco.read_text(encoding="utf-8"))
-            if actual != entrada.get("sha256"):
-                problemas.append(f"{ruta}: editado desde que se fijo el split")
     for ruta_disco in rutas_documentos(raiz):
         relativa = str(ruta_disco.relative_to(raiz)).replace("\\", "/")
         if relativa not in vistos:
             problemas.append(f"{relativa}: en el disco pero no en el manifiesto")
     return problemas
+
+
+def editados(raiz: Path) -> list[str]:
+    """Rutas cuyo texto ha cambiado desde que se fijó el split.
+
+    No es un error: la partición no se mueve, porque se deriva de la ruta. Pero el texto que el
+    modelo ve sí cambia, así que una cifra publicada antes de la edición se midió sobre otro corpus
+    y conviene saber qué documentos son.
+
+    Args:
+        raiz: Raíz del repositorio.
+
+    Returns:
+        Rutas ordenadas, con separadores ``/``.
+    """
+    cambiados: list[str] = []
+    for entradas in cargar_manifiesto(raiz).values():
+        for entrada in entradas:
+            ruta = str(entrada.get("ruta", ""))
+            ruta_disco = raiz / ruta
+            if not ruta or not ruta_disco.is_file():
+                continue
+            if huella(ruta_disco.read_text(encoding="utf-8")) != entrada.get("sha256"):
+                cambiados.append(ruta)
+    return sorted(cambiados)
 
 
 def documentos_de(raiz: Path, particion: str) -> list[tuple[str, str]]:

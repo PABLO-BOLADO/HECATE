@@ -1,181 +1,211 @@
 {
-  "regla": "cubo = int(sha256(texto)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
-  "por_que": "El cubo depende del hash del propio documento, no de cuantos documentos haya: anadir un fichero nuevo no mueve a los demas, y las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
+  "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
+  "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 99,
-    "validacion": 11,
-    "test": 11
+    "train": 102,
+    "validacion": 14,
+    "test": 10
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "060d3accd56409a8e43b8aef527447953aee9b83717e262eac2f3e1e8ba53531",
-      "cubo": 16
+      "sha256": "e9deff9a42a7e67898e2855c327f53c82792ea952aa1dadc0fe5064ba531e71e",
+      "cubo": 21
     },
     {
       "ruta": "docs/adr/0001-acceleration-ratio.md",
       "sha256": "d5470765a6c1340f9c437a5bc0400a9c9200444ed68d431a43899b219404cf05",
-      "cubo": 57
+      "cubo": 40
     },
     {
       "ruta": "docs/adr/0002-host-guarantee.md",
       "sha256": "90925a7c7305d1e3d38334c305b2ef9af4c5096613e28a0398fe6c3d9a448c32",
-      "cubo": 24
+      "cubo": 79
     },
     {
       "ruta": "docs/adr/0003-halda-scheduling.md",
       "sha256": "b59f8c9283cf03516123a6f43f17af6fc81f81ca66eff0b7681b197cf209a701",
-      "cubo": 6
+      "cubo": 71
+    },
+    {
+      "ruta": "docs/adr/0004-backend-federation.md",
+      "sha256": "fd47e53d36f64c119d7f5f9fb4f502f78ce45cd1fa94a327339a7b5f621aed93",
+      "cubo": 28
     },
     {
       "ruta": "docs/adr/0005-moe-sharding.md",
       "sha256": "0288ccb83e13a6e220c59d5d8e688f61fef05fb7105760764f3e6e2940f74077",
-      "cubo": 36
+      "cubo": 51
     },
     {
       "ruta": "docs/adr/0006-telomerase.md",
       "sha256": "f0f621cfe2112472b455a2a5b107b08cc3e6b5dd639456106e5b167fa97c4083",
-      "cubo": 51
+      "cubo": 31
+    },
+    {
+      "ruta": "docs/adr/0007-growth.md",
+      "sha256": "05948d58925f0ec2bd4cfc36a2ed70c1c5170d487428a9a7ce9108df89c9cffe",
+      "cubo": 62
     },
     {
       "ruta": "docs/adr/0008-transport.md",
       "sha256": "d4d126e0ff92d5efcbb7620fbd5365782e670041f1c9244b04aed0fa91be0da0",
-      "cubo": 68
+      "cubo": 47
     },
     {
       "ruta": "docs/adr/0009-transport-decision.md",
       "sha256": "6c12cecbe90c777cdf400ea0afba0fd3ffa6b23237ad78a5a88096390c5d332f",
-      "cubo": 15
+      "cubo": 16
     },
     {
       "ruta": "docs/adr/0010-free-threading-decision.md",
       "sha256": "21411f3b2f110c22f1ff136f180c66e02e5b5c90a3bc49db1de8ecb84ee044a1",
-      "cubo": 63
+      "cubo": 35
     },
     {
       "ruta": "docs/adr/0011-tensorrt-decision.md",
       "sha256": "c03e3842f88705902613792b18f48daadeb7a6e10f1095381ca53b31456a0618",
-      "cubo": 6
+      "cubo": 36
     },
     {
       "ruta": "docs/adr/0012-signed-gossip.md",
       "sha256": "a9495e0f8070e85d6903056b0320b5109148d9c9e19d198bff1d34b7019b00fc",
-      "cubo": 11
+      "cubo": 17
+    },
+    {
+      "ruta": "docs/adr/0013-quic-emulated-measurement.md",
+      "sha256": "6a69a0fca580c944d048f65e0763baa75ab17c5bbbbbed11627eaa64942a4597",
+      "cubo": 1
     },
     {
       "ruta": "docs/adr/0014-multi-stream-transport.md",
       "sha256": "2f8f0e2aeda85864397b67ed9330315aaef6c3113335ccd4fa6979324a83d4b1",
-      "cubo": 26
+      "cubo": 73
+    },
+    {
+      "ruta": "docs/adr/0015-verdict-no-multiplexing.md",
+      "sha256": "e728f90ff1c96201fc06309405e157d10655ac915f92dde668c6d84646b8c8a3",
+      "cubo": 30
     },
     {
       "ruta": "docs/adr/0016-skill-moe-routing.md",
       "sha256": "8a962cce9346032ffc4d83ec6307575e0c6bb9817c5a94902f2daa9dfdb783c2",
-      "cubo": 78
+      "cubo": 3
     },
     {
       "ruta": "docs/adr/0017-compact-codec.md",
       "sha256": "d89e83e633217f19fd9fca6322852fa46fa7ad24a7c365f302aa8012f1aa9c0f",
-      "cubo": 10
-    },
-    {
-      "ruta": "docs/adr/0018-transport-frame-length.md",
-      "sha256": "a2c19846e05f313ec244fd7c8bdc672c0efa2791a7c42804849d200915545af9",
-      "cubo": 22
+      "cubo": 41
     },
     {
       "ruta": "docs/adr/0019-peer-verification-and-aggregation.md",
       "sha256": "c70e9ecfa5c0478896dc41e63142b717e972c54b1c350821f6bf20ba131fed60",
-      "cubo": 43
+      "cubo": 72
     },
     {
       "ruta": "docs/adr/0020-ncm-decision.md",
-      "sha256": "658cfcedd6e353a0091b08b7a3853ece04fdd34c464a0a974f0a96391540c3c1",
-      "cubo": 5
+      "sha256": "71aefd09b0841ffeedea4d418c7d351193d2e1c06d26137eecc60e169a13870c",
+      "cubo": 33
+    },
+    {
+      "ruta": "docs/adr/0021-tls-ingress.md",
+      "sha256": "c79c1af3374a49eee3cb42c914e3d7b1ce7ddf82d2cfc1fd21dea6c92d2750ad",
+      "cubo": 21
     },
     {
       "ruta": "docs/adr/0022-pipeline-failover.md",
       "sha256": "e42d2f9d86fb824e7d8e539f0ac96edc8b9cad07d3c1e626057d40ab2499a106",
-      "cubo": 57
+      "cubo": 34
     },
     {
       "ruta": "docs/adr/0023-four-modes-disposition.md",
       "sha256": "f4c5d50a71cfbb40e5efb1149c74328a3407248f4dceaec38639d007b6d904ae",
-      "cubo": 34
+      "cubo": 2
     },
     {
       "ruta": "docs/adr/0024-ncm-vs-llm.md",
       "sha256": "0de7072db903f131908e4630edbd640db17dfbf3cf1b604081130f24c96ab9ec",
-      "cubo": 61
+      "cubo": 58
+    },
+    {
+      "ruta": "docs/adr/0025-ncm-final-decision.md",
+      "sha256": "d90679b637277aaf0da1b80bc79a519aedbcbc7cb042018d336258005e11a0c1",
+      "cubo": 17
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "6ecbae90beaabe2f3b365a208b2a942e96cc541df89cb70e7ef08ac0314ae869",
-      "cubo": 56
+      "sha256": "24c25f72a0d737b7f68d57b23575c213c12ef8c738600ff15eb4010aa3ff9d73",
+      "cubo": 0
     },
     {
       "ruta": "docs/architecture/branching.md",
       "sha256": "3822bbe2fdb45ade9ddb8e9960daf7ddac1f5a6278c2791f9c9e44b69e48fc26",
-      "cubo": 18
+      "cubo": 30
     },
     {
       "ruta": "docs/architecture/ncm-harness.md",
       "sha256": "ba26dfd45bf796d6f461b110774fd04902f526320e9664fa255360d6a958bc0a",
-      "cubo": 44
+      "cubo": 8
     },
     {
       "ruta": "docs/architecture/pipeline.md",
       "sha256": "6114b567df51c891f8b73fe48b56e5c9e79e5c7274729fefe539a76680b49265",
-      "cubo": 11
+      "cubo": 6
     },
     {
       "ruta": "docs/architecture/v2-scalability.md",
       "sha256": "dbe9f393372c6f37b5a2b287f279cfe3d478605b14d5a30ad2969bb049469850",
-      "cubo": 47
+      "cubo": 38
     },
     {
       "ruta": "docs/architecture/v3-ingress-federation.md",
       "sha256": "7cf33bac0c260d78b120f538be48cd022175341b32b4e13434126c02ff2bb263",
-      "cubo": 8
+      "cubo": 30
     },
     {
       "ruta": "docs/architecture.md",
       "sha256": "209d99e57099636d5802716e0f124cc0bc395f236ed79143f5456ea66593741d",
-      "cubo": 61
+      "cubo": 67
     },
     {
       "ruta": "docs/audit/concurrency.md",
       "sha256": "248f3f09a6f3378dfd9cd2a0b627ce96d958f2d79255c41984f4c2a9fa57d44e",
-      "cubo": 61
+      "cubo": 20
     },
     {
       "ruta": "docs/audit/divergences.md",
       "sha256": "5b16789a7772489d99d30a2e5b6fef71e3d4e22926e0dfe09b8d0d8a1242c0c4",
-      "cubo": 22
+      "cubo": 48
     },
     {
       "ruta": "docs/audit/estado-2026-10-23.md",
       "sha256": "36b88484644e2fb9ead0ccc552de0114250f9db705e85d7ab20c44546595f496",
-      "cubo": 12
+      "cubo": 32
     },
     {
       "ruta": "docs/audit/lineage.md",
       "sha256": "071b1538c5ad551ead250291a2f3ac820fc128f268170c862506a8feeb931ee0",
-      "cubo": 16
+      "cubo": 74
+    },
+    {
+      "ruta": "docs/audit/ncm-vs-spec.md",
+      "sha256": "ebbb5842d3cae67a5b66524f90a7d2d22f4447329d98f5c5d622109586ba6785",
+      "cubo": 34
     },
     {
       "ruta": "docs/audit/network-security.md",
       "sha256": "2700d9260a057e4016d750b2f7b5a8542c6ed86baa51821147eea2da1a9fccb1",
-      "cubo": 14
+      "cubo": 32
     },
     {
       "ruta": "docs/audit/quantization-consistency.md",
       "sha256": "e2d96c436b1491440f87ff65f971f93d9a3cec381c37c732f503b7b08497d492",
-      "cubo": 43
+      "cubo": 74
     },
     {
       "ruta": "docs/audit/README.md",
       "sha256": "7e63ef35d7cc89d88f82cec92858e3a89db4a3d11f512a87c274ee37cc6f68f9",
-      "cubo": 17
+      "cubo": 65
     },
     {
       "ruta": "docs/audit/residual-2026-10-23.md",
@@ -185,436 +215,431 @@
     {
       "ruta": "docs/benchmarks/backend-federation-real.md",
       "sha256": "e0d32235fd3caa08b0ef1193a43eade8c7b678c92a9977eb63a6ebd339cac719",
-      "cubo": 37
+      "cubo": 58
     },
     {
       "ruta": "docs/benchmarks/backend-federation.md",
       "sha256": "ea34608b8a381f5581890dad69cf6a2a1ef12a033bf30b06fd69d03d5c0ef1b2",
-      "cubo": 31
+      "cubo": 17
     },
     {
       "ruta": "docs/benchmarks/codec-size.md",
       "sha256": "6d910c4f00bda3cfbbab3662f1ce3bfd5828adff4b46907f0849484e3f88af10",
-      "cubo": 15
+      "cubo": 31
     },
     {
       "ruta": "docs/benchmarks/docker-lab.md",
       "sha256": "31a6f143f6a1f965b6ea338c498554782b0ed9708f87a3e9e02058a5f7933c00",
-      "cubo": 23
+      "cubo": 73
     },
     {
       "ruta": "docs/benchmarks/final.md",
       "sha256": "d51e281c6ddc02a886c2274847d9d78afb60899696986011c141abc2b881bd7f",
-      "cubo": 56
+      "cubo": 62
     },
     {
       "ruta": "docs/benchmarks/free-threading.md",
       "sha256": "259f065f90474a6aaa7a08836904a1d3c731faaaabd2f280139ea4d60c4372b4",
-      "cubo": 47
+      "cubo": 13
     },
     {
       "ruta": "docs/benchmarks/gossip-recovery.md",
       "sha256": "4cdecf836695a4f8bd4ed6dc7e7836db924e9dbae39226c1e3c3517df1637761",
-      "cubo": 31
+      "cubo": 24
     },
     {
       "ruta": "docs/benchmarks/growth.md",
       "sha256": "fa428bcde5911c6407a510589d04f54a745d4bacccb72da68a43990f8b3ea644",
-      "cubo": 65
-    },
-    {
-      "ruta": "docs/benchmarks/hardware-real.md",
-      "sha256": "3cb460ed0672f07d95c6ad250b4cce05e6c030288cfa29c9c27270e219679cf6",
-      "cubo": 53
-    },
-    {
-      "ruta": "docs/benchmarks/host-guarantee.md",
-      "sha256": "58374a467843e698a2c4ce40f2a9208072904ffb8f86152e2e487ec60d04fb7d",
-      "cubo": 2
-    },
-    {
-      "ruta": "docs/benchmarks/k-comparison-reference.md",
-      "sha256": "9af4b87d81e66f4e468d9b41093e20052ddf3fce40cf8d69c9758f49bb0f61bb",
-      "cubo": 77
-    },
-    {
-      "ruta": "docs/benchmarks/llama-cpp-setup.md",
-      "sha256": "5e33a21f69a958ede8f981eee8fad0b89d99b1eb590f73edb8a73a84704ef209",
-      "cubo": 43
-    },
-    {
-      "ruta": "docs/benchmarks/methodology.md",
-      "sha256": "f610e5093d21b05313a50c3fc527b21f158b095e95d74e563826ea07290ea1f8",
-      "cubo": 45
-    },
-    {
-      "ruta": "docs/benchmarks/moe-sharding.md",
-      "sha256": "f2d645b4d2f51020d779da38679fafa8af6ecac9c9d2f4d07af33ca2100e8db2",
-      "cubo": 20
-    },
-    {
-      "ruta": "docs/benchmarks/ncm-head-v2-training.md",
-      "sha256": "bdaf0e0414c2aa1fcc32213e732e66fb40c6d40c6ece5bc00f66c55b47e5e6d2",
-      "cubo": 12
-    },
-    {
-      "ruta": "docs/benchmarks/ncm-recovery-audit.md",
-      "sha256": "fbd2a40c82fb8474c1039a45ebc14d41b4a2b9f2d129d9f4f7d313faac556722",
-      "cubo": 72
-    },
-    {
-      "ruta": "docs/benchmarks/ncm-tokenizer-v2-training.md",
-      "sha256": "adb431b3d7fa203d1fbaf9e1963d500bc8db11562e17b01672761eeb28cfa6db",
-      "cubo": 71
-    },
-    {
-      "ruta": "docs/benchmarks/ncm-transformer-training.md",
-      "sha256": "4f34e4dda62dda45315f853f8c2587b0f249d391e591041755ef42c4b50588ef",
-      "cubo": 25
-    },
-    {
-      "ruta": "docs/benchmarks/ncm-v2-recovery.md",
-      "sha256": "7e7e2a9298affdc571ac98e2b2a05ab67652de4da0885f984b218ef6285e7092",
-      "cubo": 50
-    },
-    {
-      "ruta": "docs/benchmarks/pipeline-failover.md",
-      "sha256": "4daf3b45d0e538ad218ce99df7410858d61a8135d63fb8d6bce8f0bac353cdb5",
-      "cubo": 5
-    },
-    {
-      "ruta": "docs/benchmarks/quality.md",
-      "sha256": "dc76fe0ada3d39a87034e7c4723b87dab186f9986f3440e924a32ca3be3a7f0b",
-      "cubo": 2
-    },
-    {
-      "ruta": "docs/benchmarks/quic-stress.md",
-      "sha256": "774f0581f0039455e1356efa1f1955f40efd77339d21dce993192672c17d70dc",
-      "cubo": 57
-    },
-    {
-      "ruta": "docs/benchmarks/resource-stability.md",
-      "sha256": "d541870c890451140e1509ae7340e525bfe25080088972db055cd082e733809d",
-      "cubo": 20
-    },
-    {
-      "ruta": "docs/benchmarks/scale-10.md",
-      "sha256": "ea9c54fc6d0011257f592111667e7aa3506a9ab41eeadbf47bf3cc790af15737",
-      "cubo": 16
-    },
-    {
-      "ruta": "docs/benchmarks/scale-20.md",
-      "sha256": "33e77fe07c923d30bd30cdda709121945bf511e4af0ea21b8897d4d360444204",
-      "cubo": 68
-    },
-    {
-      "ruta": "docs/benchmarks/soak-test.md",
-      "sha256": "9eb91b6fbe1599e84eecc182aa1e6d58879885172decf1d2ab65f92f844ed69a",
-      "cubo": 11
-    },
-    {
-      "ruta": "docs/benchmarks/swarm-quality.md",
-      "sha256": "363dc5d41cea604f3dfa74c6d600729cc49663ba57cc13801c68d103448887d7",
-      "cubo": 4
-    },
-    {
-      "ruta": "docs/benchmarks/tap-to-lora.md",
-      "sha256": "0bf538de3b5d63a22690c04bd443b552a5153da503f836bafa2920c521c1bb44",
-      "cubo": 54
-    },
-    {
-      "ruta": "docs/benchmarks/transport.md",
-      "sha256": "7dee5a722aedff83b584a22dc698e8ef62b842ce0d22f924f617bef5fbd5051d",
-      "cubo": 22
-    },
-    {
-      "ruta": "docs/benchmarks/udp-loss.md",
-      "sha256": "0c8b9890db33435b93f53adfd9ec5afc49a0f680a759251fd7e56fca2cecce7d",
-      "cubo": 52
-    },
-    {
-      "ruta": "docs/benchmarks/udp-transport.md",
-      "sha256": "05af5e5b4e1036989b8e2a019e9543dcf9d0d64a53697f15bae5755ad9293edc",
-      "cubo": 35
-    },
-    {
-      "ruta": "docs/data-architecture/host-coexistence.md",
-      "sha256": "b4d1adb5d11b76445b6beb80869cdc163b0be8f97b2fb8a010ba0e90ac9285c9",
-      "cubo": 73
-    },
-    {
-      "ruta": "docs/data-architecture/model-zoo.md",
-      "sha256": "dd0ce0be2ac425e2bd400047d3725c40f8da9ddbf2d89646d9d7cdb102f36223",
-      "cubo": 2
-    },
-    {
-      "ruta": "docs/data-architecture/profiling.md",
-      "sha256": "30e7187e139b59b560f1897fefc59a4258ae94c6ed36693b59a004298efecfdc",
-      "cubo": 54
-    },
-    {
-      "ruta": "docs/deep-research/decomposition.md",
-      "sha256": "4d44e0baf86731fbae148856cb7e0319cae6cf3979ca43184bb2bf4bb4f8172e",
-      "cubo": 10
-    },
-    {
-      "ruta": "docs/deep-research/growth.md",
-      "sha256": "ff368605fa206b28641f89dac19e29c3fc42f1c0ba7a9100854e7979c52ae9ff",
-      "cubo": 33
-    },
-    {
-      "ruta": "docs/deep-research/jev.md",
-      "sha256": "e1c32cb7a57e65e2b286dff587a5dd5456c5026d6e9f1d1e6cd776eefffca842",
-      "cubo": 67
-    },
-    {
-      "ruta": "docs/growth-protocol.md",
-      "sha256": "5dd8032c148793a1948f852b20cf62dda0ca07416f8c130435c7fe942ba8fde1",
-      "cubo": 76
-    },
-    {
-      "ruta": "docs/hardware-agnosticism.md",
-      "sha256": "d22018ac584e9c18a4b376f5e88fa0148dbb368e0059ecb6c74d407a048895d4",
-      "cubo": 28
-    },
-    {
-      "ruta": "docs/incidents/git-authorship.md",
-      "sha256": "900f2c766912dd0bac0e34644aacc0ca34dd832c31a9e809868c3fa39ee7506f",
-      "cubo": 26
-    },
-    {
-      "ruta": "docs/ncm.md",
-      "sha256": "358c220dc4cf1615cc1690827cb67d13168baad3f25b66b7cbc37533a5af3c32",
-      "cubo": 5
-    },
-    {
-      "ruta": "docs/operations/deploy-radxa-jetson.md",
-      "sha256": "2b210c83c9bb03a4b182ae971e0fca8bcc3555940b2bbd6222087db43d1d60b3",
-      "cubo": 79
-    },
-    {
-      "ruta": "docs/operations/onedrive-shield.md",
-      "sha256": "540dc42293685f9c3f7c09a074618163462e3827f1b8eec3f59f7e984a33b21e",
-      "cubo": 22
-    },
-    {
-      "ruta": "docs/operations/sync-workflow.md",
-      "sha256": "c898db277dd8dfb7ef7e5951430b88582679ee502844bbb7ae81a2493ee6bfb0",
-      "cubo": 75
-    },
-    {
-      "ruta": "docs/operations/two-machines-test.md",
-      "sha256": "d216cd479bd814cd2603718c76a73111f8d5388c62ad6c2c5b811ba7325eeaf8",
-      "cubo": 3
-    },
-    {
-      "ruta": "docs/performance/hot-paths.md",
-      "sha256": "7608dbccd17191dd0195b3a49ef417e5df6d8256d6bee12bb0359fc00c1c89a2",
-      "cubo": 44
-    },
-    {
-      "ruta": "docs/portability.md",
-      "sha256": "efd4ac4110831f8fad6d25083b21136f736833098b481d692c1596f0026a0599",
-      "cubo": 53
-    },
-    {
-      "ruta": "docs/redundancy.md",
-      "sha256": "1203d7037000c93ded7e3d9d47e4e67b5a1d0865b160a476f1a734e6fd9ba70f",
-      "cubo": 39
-    },
-    {
-      "ruta": "docs/research/00-repo-inventory.md",
-      "sha256": "44ff0366559ecb540a14c0891e50d3a16617d1ef1da474c155cf86487def82ab",
-      "cubo": 38
-    },
-    {
-      "ruta": "docs/research/01-ncm-vs-diffusion-vs-tokenization.md",
-      "sha256": "d73d8c90105ea103a6df6dce2f55470db1a7480483728b5ff4c5cb76ee6e5a48",
-      "cubo": 20
-    },
-    {
-      "ruta": "docs/research/02-heterogeneous-expert-composition.md",
-      "sha256": "c193841efd9b560508edada17d859edcd58df625a33c573c0bc1389fe48dc1fb",
-      "cubo": 2
-    },
-    {
-      "ruta": "docs/research/03-dual-mode-local-cluster.md",
-      "sha256": "24276bc261e9bbb24c0171b435eb5a656d2f15fe86ef8878ff1a28e463d7ff63",
-      "cubo": 66
-    },
-    {
-      "ruta": "docs/research/03-ncm-injection-points.md",
-      "sha256": "0a1bbc9d5cbed2df8fa3744f6c3de3f89ed55fd0e323aef8c7501aec76ecc6c8",
-      "cubo": 17
-    },
-    {
-      "ruta": "docs/research/04-efficiency-upgrade.md",
-      "sha256": "3a541f3b7e18f87c2f5ca95e5f8dc72787b343967667ed0eb27b7096b26406cc",
-      "cubo": 47
-    },
-    {
-      "ruta": "docs/research/04-subword-tokenizer.md",
-      "sha256": "97a65e62328b7c4e9af97378bc2da02e0ad393c1256ae0aeac527233833b8761",
-      "cubo": 54
-    },
-    {
-      "ruta": "docs/research/05-gap-analysis.md",
-      "sha256": "af959976e34cea4f671d35d66538b7a51df20276f43376976b15d97c38a21d5a",
-      "cubo": 50
-    },
-    {
-      "ruta": "docs/research/07-implementation-plan.md",
-      "sha256": "90b0cc4b478562cef46264ee74ae0e275686f4d9f0cf177547292e55ec00dd1a",
-      "cubo": 39
-    },
-    {
-      "ruta": "docs/research/08-ncm-transformer-objective.md",
-      "sha256": "203b19aab4114cab7495db08b013d057137bc34e6ff6d7e3356f4c0939ca7775",
-      "cubo": 6
-    },
-    {
-      "ruta": "docs/roadmap.md",
-      "sha256": "84a5c003af918f46428b578a22c2fe2d11a3417b549b97cdd54b6992517ee0d0",
-      "cubo": 7
-    },
-    {
-      "ruta": "docs/routing.md",
-      "sha256": "4b34ea67321fa554965490c364e74423a6c79b9bec80c9c60fa011b42e084c34",
-      "cubo": 79
-    },
-    {
-      "ruta": "docs/scm.md",
-      "sha256": "7ec84228a1ebff05c31484d1c481f57fc807600c38e80669ba6124349d2a8b58",
-      "cubo": 52
-    },
-    {
-      "ruta": "docs/swarm-routing.md",
-      "sha256": "6eee471988f77bb1d82d29dab47deb25ef88af00b9425e6e5d4d9a937227d029",
-      "cubo": 29
-    },
-    {
-      "ruta": "docs/targets.md",
-      "sha256": "0d0dd34a9319d000718b515a4f2813226906b5c5132945788f4bebfead05282f",
-      "cubo": 66
-    },
-    {
-      "ruta": "docs/telomerase.md",
-      "sha256": "067bd9185135b1d6f0cc97b59e8d2ef70ce72d229f3d27d7317beb2e286468ef",
-      "cubo": 0
-    }
-  ],
-  "validacion": [
-    {
-      "ruta": "docs/adr/0004-backend-federation.md",
-      "sha256": "fd47e53d36f64c119d7f5f9fb4f502f78ce45cd1fa94a327339a7b5f621aed93",
-      "cubo": 89
-    },
-    {
-      "ruta": "docs/adr/0013-quic-emulated-measurement.md",
-      "sha256": "6a69a0fca580c944d048f65e0763baa75ab17c5bbbbbed11627eaa64942a4597",
-      "cubo": 88
-    },
-    {
-      "ruta": "docs/audit/ncm-vs-spec.md",
-      "sha256": "ebbb5842d3cae67a5b66524f90a7d2d22f4447329d98f5c5d622109586ba6785",
-      "cubo": 86
-    },
-    {
-      "ruta": "docs/audit/push-2026-10-27.md",
-      "sha256": "df8a33c49c16012f832a5ec78648db1506761df8b23f9a65e5fa4fbbec63d3b6",
-      "cubo": 88
-    },
-    {
-      "ruta": "docs/benchmarks/netem.md",
-      "sha256": "e7b05cc6a8f7adfb86ab425beb0972146011a752826ad4e8d0636e695366243c",
-      "cubo": 82
-    },
-    {
-      "ruta": "docs/benchmarks/telomerase.md",
-      "sha256": "bf9c64d37041ba6bf0e78e71d2c9234d7bd131f28486ac29eb3bd424a51c7a76",
-      "cubo": 83
-    },
-    {
-      "ruta": "docs/deep-research/latency.md",
-      "sha256": "bfd1a2ec7a3927d8a3bed9852b0f1983cae0aad75bca0ac45f05f8f31562183d",
-      "cubo": 88
-    },
-    {
-      "ruta": "docs/hosting.md",
-      "sha256": "29e615b09c63c4706839b4e7f2be2a2df367499ad6239b72243ff4d99912e55b",
-      "cubo": 88
-    },
-    {
-      "ruta": "docs/portability-matrix.md",
-      "sha256": "6cc56ff9119de559b2431402af5d72a9c6f191c9637f367528cceb8df801ef67",
-      "cubo": 85
-    },
-    {
-      "ruta": "docs/release-1.0.0.md",
-      "sha256": "ca8bfb5e872b17cadde2d3322bd670ca807ff8a3cba8cc8454e04bc73f914a6a",
-      "cubo": 86
-    },
-    {
-      "ruta": "docs/research/README.md",
-      "sha256": "f01b375e442e27f15b667f121817dd586e9355e061b985edf3242d7f1aeff6f9",
-      "cubo": 86
-    }
-  ],
-  "test": [
-    {
-      "ruta": "docs/adr/0007-growth.md",
-      "sha256": "05948d58925f0ec2bd4cfc36a2ed70c1c5170d487428a9a7ce9108df89c9cffe",
-      "cubo": 92
-    },
-    {
-      "ruta": "docs/adr/0015-verdict-no-multiplexing.md",
-      "sha256": "e728f90ff1c96201fc06309405e157d10655ac915f92dde668c6d84646b8c8a3",
-      "cubo": 95
-    },
-    {
-      "ruta": "docs/adr/0021-tls-ingress.md",
-      "sha256": "c79c1af3374a49eee3cb42c914e3d7b1ce7ddf82d2cfc1fd21dea6c92d2750ad",
-      "cubo": 99
-    },
-    {
-      "ruta": "docs/audit/goal-audit.md",
-      "sha256": "f6ee137bb591011c72ea75009a35bc32e286340c182e74c1deefcb6dda9437fa",
-      "cubo": 91
+      "cubo": 42
     },
     {
       "ruta": "docs/benchmarks/halda.md",
       "sha256": "6353c87e70db5a84078e438a3bae8c76121a569ec1ea385002b13df6a9f88600",
-      "cubo": 98
+      "cubo": 23
+    },
+    {
+      "ruta": "docs/benchmarks/hardware-real.md",
+      "sha256": "3cb460ed0672f07d95c6ad250b4cce05e6c030288cfa29c9c27270e219679cf6",
+      "cubo": 8
+    },
+    {
+      "ruta": "docs/benchmarks/k-comparison-reference.md",
+      "sha256": "9af4b87d81e66f4e468d9b41093e20052ddf3fce40cf8d69c9758f49bb0f61bb",
+      "cubo": 6
     },
     {
       "ruta": "docs/benchmarks/k-comparison.md",
       "sha256": "635a375987a9fe8b43c84f87ed9acded2d2a2888ff87f116a422ea2652ee9916",
-      "cubo": 93
+      "cubo": 22
+    },
+    {
+      "ruta": "docs/benchmarks/llama-cpp-setup.md",
+      "sha256": "5e33a21f69a958ede8f981eee8fad0b89d99b1eb590f73edb8a73a84704ef209",
+      "cubo": 35
+    },
+    {
+      "ruta": "docs/benchmarks/methodology.md",
+      "sha256": "f610e5093d21b05313a50c3fc527b21f158b095e95d74e563826ea07290ea1f8",
+      "cubo": 67
+    },
+    {
+      "ruta": "docs/benchmarks/moe-sharding.md",
+      "sha256": "f2d645b4d2f51020d779da38679fafa8af6ecac9c9d2f4d07af33ca2100e8db2",
+      "cubo": 35
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-tokenizer-v2-training.md",
+      "sha256": "adb431b3d7fa203d1fbaf9e1963d500bc8db11562e17b01672761eeb28cfa6db",
+      "cubo": 46
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-v2-recovery.md",
+      "sha256": "7e7e2a9298affdc571ac98e2b2a05ab67652de4da0885f984b218ef6285e7092",
+      "cubo": 62
+    },
+    {
+      "ruta": "docs/benchmarks/odar-ab.md",
+      "sha256": "9909f5025ac4cd0e8cb5308f947c4703e591b221a6b202ab158f56588f2ed0e5",
+      "cubo": 37
+    },
+    {
+      "ruta": "docs/benchmarks/pipeline-failover.md",
+      "sha256": "4daf3b45d0e538ad218ce99df7410858d61a8135d63fb8d6bce8f0bac353cdb5",
+      "cubo": 3
+    },
+    {
+      "ruta": "docs/benchmarks/quic-stress.md",
+      "sha256": "774f0581f0039455e1356efa1f1955f40efd77339d21dce993192672c17d70dc",
+      "cubo": 59
+    },
+    {
+      "ruta": "docs/benchmarks/resource-stability.md",
+      "sha256": "d541870c890451140e1509ae7340e525bfe25080088972db055cd082e733809d",
+      "cubo": 3
+    },
+    {
+      "ruta": "docs/benchmarks/scale-10.md",
+      "sha256": "ea9c54fc6d0011257f592111667e7aa3506a9ab41eeadbf47bf3cc790af15737",
+      "cubo": 78
+    },
+    {
+      "ruta": "docs/benchmarks/scale-20.md",
+      "sha256": "33e77fe07c923d30bd30cdda709121945bf511e4af0ea21b8897d4d360444204",
+      "cubo": 56
+    },
+    {
+      "ruta": "docs/benchmarks/swarm-quality.md",
+      "sha256": "363dc5d41cea604f3dfa74c6d600729cc49663ba57cc13801c68d103448887d7",
+      "cubo": 38
+    },
+    {
+      "ruta": "docs/benchmarks/tap-to-lora.md",
+      "sha256": "0bf538de3b5d63a22690c04bd443b552a5153da503f836bafa2920c521c1bb44",
+      "cubo": 56
+    },
+    {
+      "ruta": "docs/benchmarks/telomerase.md",
+      "sha256": "bf9c64d37041ba6bf0e78e71d2c9234d7bd131f28486ac29eb3bd424a51c7a76",
+      "cubo": 64
+    },
+    {
+      "ruta": "docs/benchmarks/transport.md",
+      "sha256": "7dee5a722aedff83b584a22dc698e8ef62b842ce0d22f924f617bef5fbd5051d",
+      "cubo": 1
     },
     {
       "ruta": "docs/benchmarks/two-machines-simulated.md",
       "sha256": "35f01197eae29e9258d5178df95af7f03f702054aab693a2f215f26ec244892d",
-      "cubo": 91
+      "cubo": 75
+    },
+    {
+      "ruta": "docs/benchmarks/udp-loss.md",
+      "sha256": "0c8b9890db33435b93f53adfd9ec5afc49a0f680a759251fd7e56fca2cecce7d",
+      "cubo": 70
+    },
+    {
+      "ruta": "docs/benchmarks/udp-transport.md",
+      "sha256": "05af5e5b4e1036989b8e2a019e9543dcf9d0d64a53697f15bae5755ad9293edc",
+      "cubo": 56
+    },
+    {
+      "ruta": "docs/data-architecture/host-coexistence.md",
+      "sha256": "b4d1adb5d11b76445b6beb80869cdc163b0be8f97b2fb8a010ba0e90ac9285c9",
+      "cubo": 51
+    },
+    {
+      "ruta": "docs/data-architecture/model-zoo.md",
+      "sha256": "dd0ce0be2ac425e2bd400047d3725c40f8da9ddbf2d89646d9d7cdb102f36223",
+      "cubo": 53
     },
     {
       "ruta": "docs/data-architecture/modularity.md",
       "sha256": "54ca1ec254ba155fba5ebc603af7c94c293ee8c72733b6cc93bb6395e0e9e262",
-      "cubo": 90
+      "cubo": 28
+    },
+    {
+      "ruta": "docs/deep-research/growth.md",
+      "sha256": "ff368605fa206b28641f89dac19e29c3fc42f1c0ba7a9100854e7979c52ae9ff",
+      "cubo": 4
+    },
+    {
+      "ruta": "docs/deep-research/jev.md",
+      "sha256": "e1c32cb7a57e65e2b286dff587a5dd5456c5026d6e9f1d1e6cd776eefffca842",
+      "cubo": 12
+    },
+    {
+      "ruta": "docs/hardware-agnosticism.md",
+      "sha256": "d22018ac584e9c18a4b376f5e88fa0148dbb368e0059ecb6c74d407a048895d4",
+      "cubo": 29
+    },
+    {
+      "ruta": "docs/hosting.md",
+      "sha256": "29e615b09c63c4706839b4e7f2be2a2df367499ad6239b72243ff4d99912e55b",
+      "cubo": 55
+    },
+    {
+      "ruta": "docs/incidents/git-authorship.md",
+      "sha256": "900f2c766912dd0bac0e34644aacc0ca34dd832c31a9e809868c3fa39ee7506f",
+      "cubo": 49
+    },
+    {
+      "ruta": "docs/ncm.md",
+      "sha256": "358c220dc4cf1615cc1690827cb67d13168baad3f25b66b7cbc37533a5af3c32",
+      "cubo": 24
+    },
+    {
+      "ruta": "docs/operations/deploy-radxa-jetson.md",
+      "sha256": "2b210c83c9bb03a4b182ae971e0fca8bcc3555940b2bbd6222087db43d1d60b3",
+      "cubo": 20
+    },
+    {
+      "ruta": "docs/operations/onedrive-shield.md",
+      "sha256": "540dc42293685f9c3f7c09a074618163462e3827f1b8eec3f59f7e984a33b21e",
+      "cubo": 46
+    },
+    {
+      "ruta": "docs/operations/sync-workflow.md",
+      "sha256": "c898db277dd8dfb7ef7e5951430b88582679ee502844bbb7ae81a2493ee6bfb0",
+      "cubo": 45
+    },
+    {
+      "ruta": "docs/operations/two-machines-test.md",
+      "sha256": "d216cd479bd814cd2603718c76a73111f8d5388c62ad6c2c5b811ba7325eeaf8",
+      "cubo": 2
+    },
+    {
+      "ruta": "docs/performance/hot-paths.md",
+      "sha256": "7608dbccd17191dd0195b3a49ef417e5df6d8256d6bee12bb0359fc00c1c89a2",
+      "cubo": 64
+    },
+    {
+      "ruta": "docs/portability-matrix.md",
+      "sha256": "6cc56ff9119de559b2431402af5d72a9c6f191c9637f367528cceb8df801ef67",
+      "cubo": 11
+    },
+    {
+      "ruta": "docs/portability.md",
+      "sha256": "efd4ac4110831f8fad6d25083b21136f736833098b481d692c1596f0026a0599",
+      "cubo": 37
+    },
+    {
+      "ruta": "docs/redundancy.md",
+      "sha256": "1203d7037000c93ded7e3d9d47e4e67b5a1d0865b160a476f1a734e6fd9ba70f",
+      "cubo": 22
+    },
+    {
+      "ruta": "docs/release-1.0.0.md",
+      "sha256": "ca8bfb5e872b17cadde2d3322bd670ca807ff8a3cba8cc8454e04bc73f914a6a",
+      "cubo": 9
+    },
+    {
+      "ruta": "docs/research/00-repo-inventory.md",
+      "sha256": "44ff0366559ecb540a14c0891e50d3a16617d1ef1da474c155cf86487def82ab",
+      "cubo": 61
+    },
+    {
+      "ruta": "docs/research/02-heterogeneous-expert-composition.md",
+      "sha256": "c193841efd9b560508edada17d859edcd58df625a33c573c0bc1389fe48dc1fb",
+      "cubo": 36
+    },
+    {
+      "ruta": "docs/research/04-efficiency-upgrade.md",
+      "sha256": "3a541f3b7e18f87c2f5ca95e5f8dc72787b343967667ed0eb27b7096b26406cc",
+      "cubo": 76
+    },
+    {
+      "ruta": "docs/research/04-subword-tokenizer.md",
+      "sha256": "97a65e62328b7c4e9af97378bc2da02e0ad393c1256ae0aeac527233833b8761",
+      "cubo": 67
+    },
+    {
+      "ruta": "docs/research/05-gap-analysis.md",
+      "sha256": "af959976e34cea4f671d35d66538b7a51df20276f43376976b15d97c38a21d5a",
+      "cubo": 23
     },
     {
       "ruta": "docs/research/06-architecture-proposal.md",
       "sha256": "1996cd0d5bdab38d8b07a0e6547a632dde2ec6e0974e7789380cfe4bab35eee0",
-      "cubo": 93
+      "cubo": 14
+    },
+    {
+      "ruta": "docs/research/07-implementation-plan.md",
+      "sha256": "90b0cc4b478562cef46264ee74ae0e275686f4d9f0cf177547292e55ec00dd1a",
+      "cubo": 78
+    },
+    {
+      "ruta": "docs/research/08-ncm-transformer-objective.md",
+      "sha256": "203b19aab4114cab7495db08b013d057137bc34e6ff6d7e3356f4c0939ca7775",
+      "cubo": 4
     },
     {
       "ruta": "docs/research/09-corpus-split.md",
       "sha256": "6b83463183eb2a1847285e87a05bbcb1eb42335465d979180b59ee8d54ff81b0",
-      "cubo": 97
+      "cubo": 2
+    },
+    {
+      "ruta": "docs/research/README.md",
+      "sha256": "f01b375e442e27f15b667f121817dd586e9355e061b985edf3242d7f1aeff6f9",
+      "cubo": 34
+    },
+    {
+      "ruta": "docs/routing.md",
+      "sha256": "4b34ea67321fa554965490c364e74423a6c79b9bec80c9c60fa011b42e084c34",
+      "cubo": 69
+    },
+    {
+      "ruta": "docs/swarm-routing.md",
+      "sha256": "6eee471988f77bb1d82d29dab47deb25ef88af00b9425e6e5d4d9a937227d029",
+      "cubo": 20
+    },
+    {
+      "ruta": "docs/targets.md",
+      "sha256": "91857aeacb68b0f8bccb16574ab3e8d5f0d19c6fa2d1dc01fe33d3210174cc30",
+      "cubo": 28
+    }
+  ],
+  "validacion": [
+    {
+      "ruta": "docs/audit/push-2026-10-27.md",
+      "sha256": "df8a33c49c16012f832a5ec78648db1506761df8b23f9a65e5fa4fbbec63d3b6",
+      "cubo": 80
+    },
+    {
+      "ruta": "docs/benchmarks/host-guarantee.md",
+      "sha256": "58374a467843e698a2c4ce40f2a9208072904ffb8f86152e2e487ec60d04fb7d",
+      "cubo": 80
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-head-v2-training.md",
+      "sha256": "bdaf0e0414c2aa1fcc32213e732e66fb40c6d40c6ece5bc00f66c55b47e5e6d2",
+      "cubo": 83
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-transformer-eval-v2.md",
+      "sha256": "ae74bc81a27cb20ec9af6e3e52f88820ca4824e1ea8fd3c2ce844f4028097f0c",
+      "cubo": 80
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-transformer-small.md",
+      "sha256": "842cb831d5229202cd1fe0faa2d5ee19ffd642c5a454e19fe5b229187c7d28a8",
+      "cubo": 85
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-transformer-training.md",
+      "sha256": "4f34e4dda62dda45315f853f8c2587b0f249d391e591041755ef42c4b50588ef",
+      "cubo": 84
+    },
+    {
+      "ruta": "docs/benchmarks/quality.md",
+      "sha256": "dc76fe0ada3d39a87034e7c4723b87dab186f9986f3440e924a32ca3be3a7f0b",
+      "cubo": 88
+    },
+    {
+      "ruta": "docs/deep-research/latency.md",
+      "sha256": "bfd1a2ec7a3927d8a3bed9852b0f1983cae0aad75bca0ac45f05f8f31562183d",
+      "cubo": 89
+    },
+    {
+      "ruta": "docs/growth-protocol.md",
+      "sha256": "5dd8032c148793a1948f852b20cf62dda0ca07416f8c130435c7fe942ba8fde1",
+      "cubo": 83
+    },
+    {
+      "ruta": "docs/research/01-ncm-vs-diffusion-vs-tokenization.md",
+      "sha256": "d73d8c90105ea103a6df6dce2f55470db1a7480483728b5ff4c5cb76ee6e5a48",
+      "cubo": 81
+    },
+    {
+      "ruta": "docs/research/03-ncm-injection-points.md",
+      "sha256": "0a1bbc9d5cbed2df8fa3744f6c3de3f89ed55fd0e323aef8c7501aec76ecc6c8",
+      "cubo": 81
+    },
+    {
+      "ruta": "docs/roadmap.md",
+      "sha256": "84a5c003af918f46428b578a22c2fe2d11a3417b549b97cdd54b6992517ee0d0",
+      "cubo": 89
+    },
+    {
+      "ruta": "docs/scm.md",
+      "sha256": "7ec84228a1ebff05c31484d1c481f57fc807600c38e80669ba6124349d2a8b58",
+      "cubo": 88
     },
     {
       "ruta": "docs/verify.md",
       "sha256": "7e420c1a9d0c4cf4c288cca65be2f591c4b3c9eb4a60ad70e87a668e097c7e68",
+      "cubo": 81
+    }
+  ],
+  "test": [
+    {
+      "ruta": "docs/adr/0018-transport-frame-length.md",
+      "sha256": "a2c19846e05f313ec244fd7c8bdc672c0efa2791a7c42804849d200915545af9",
+      "cubo": 99
+    },
+    {
+      "ruta": "docs/architecture/expert-catalog.md",
+      "sha256": "bfa8e9a37b85a3e4d93310aede1c33e19ec5441b826d76671bad63ef2301c349",
+      "cubo": 98
+    },
+    {
+      "ruta": "docs/audit/goal-audit.md",
+      "sha256": "f6ee137bb591011c72ea75009a35bc32e286340c182e74c1deefcb6dda9437fa",
+      "cubo": 97
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-recovery-audit.md",
+      "sha256": "fbd2a40c82fb8474c1039a45ebc14d41b4a2b9f2d129d9f4f7d313faac556722",
       "cubo": 90
+    },
+    {
+      "ruta": "docs/benchmarks/netem.md",
+      "sha256": "e7b05cc6a8f7adfb86ab425beb0972146011a752826ad4e8d0636e695366243c",
+      "cubo": 94
+    },
+    {
+      "ruta": "docs/benchmarks/soak-test.md",
+      "sha256": "9eb91b6fbe1599e84eecc182aa1e6d58879885172decf1d2ab65f92f844ed69a",
+      "cubo": 95
+    },
+    {
+      "ruta": "docs/data-architecture/profiling.md",
+      "sha256": "30e7187e139b59b560f1897fefc59a4258ae94c6ed36693b59a004298efecfdc",
+      "cubo": 94
+    },
+    {
+      "ruta": "docs/deep-research/decomposition.md",
+      "sha256": "4d44e0baf86731fbae148856cb7e0319cae6cf3979ca43184bb2bf4bb4f8172e",
+      "cubo": 96
+    },
+    {
+      "ruta": "docs/research/03-dual-mode-local-cluster.md",
+      "sha256": "24276bc261e9bbb24c0171b435eb5a656d2f15fe86ef8878ff1a28e463d7ff63",
+      "cubo": 90
+    },
+    {
+      "ruta": "docs/telomerase.md",
+      "sha256": "067bd9185135b1d6f0cc97b59e8d2ef70ce72d229f3d27d7317beb2e286468ef",
+      "cubo": 94
     }
   ]
 }
