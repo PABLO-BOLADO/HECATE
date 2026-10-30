@@ -9,6 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Corregido
+
+- **`scripts/verify.sh` no llegaba al final en este árbol de trabajo.** El paso 12 buscaba el
+  binario en `target/debug/` escrito a mano, y aquí `.cargo/config.toml` redirige el directorio de
+  compilación fuera del árbol para que OneDrive no sincronice los artefactos. El resultado era peor
+  que un fallo ruidoso: la puerta moría en el paso 12 de 18 y **los seis últimos pasos no se
+  ejecutaban nunca** en la máquina donde se preparan las releases. Ahora el directorio se le
+  pregunta a `cargo metadata`, con `target/` como reserva cuando no hay intérprete de Python.
+
 ## [3.4.0] - 2026-10-30
 
 Menor. Desbloquea la medición con una flota heterogénea —`--ingress-seed` ya declara la skill y la

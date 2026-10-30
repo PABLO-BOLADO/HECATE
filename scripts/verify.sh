@@ -187,6 +187,21 @@ resolve_cargo() {
   fi
 }
 
+# El directorio de compilación no tiene por qué ser `target/`. En este repositorio
+# `.cargo/config.toml` lo redirige fuera del árbol de trabajo para que OneDrive no sincronice
+# gigas de artefactos, y suponer `target/` dejaba esta puerta **sin ejecutarse**: el paso 12
+# moría con «no se encontró el binario de debug», y los seis pasos siguientes tampoco corrían.
+# Preguntar a cargo es la única forma de acertar.
+resolve_target_dir() {
+  local py dir
+  py="$(resolve_python)"
+  if [[ -n "$py" ]]; then
+    dir="$("$CARGO_BIN" metadata --format-version 1 --no-deps 2>/dev/null |
+      "$py" -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])' 2>/dev/null || true)"
+  fi
+  printf '%s' "${dir:-target}"
+}
+
 printf '%s%sHECATE · verificación local%s\n' "$C_BOLD" "$C_BLUE" "$C_RESET"
 printf '  raíz:   %s\n' "$ROOT_DIR"
 printf '  rama:   %s\n' "$(git rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'sin-git')"
@@ -380,16 +395,17 @@ fi
 if [[ "$SKIP_RUST" != "1" ]]; then
   section "bench · el binario de debug se niega a medir"
   "$CARGO_BIN" build --locked -p hecate_node 2>/dev/null
-  debug_bin="target/debug/hecate-node"
-  [[ -f "$debug_bin.exe" ]] && debug_bin="target/debug/hecate-node.exe"
+  TARGET_DIR="$(resolve_target_dir)"
+  debug_bin="$TARGET_DIR/debug/hecate-node"
+  [[ -f "$debug_bin.exe" ]] && debug_bin="$TARGET_DIR/debug/hecate-node.exe"
   if [[ ! -x "$debug_bin" && ! -f "$debug_bin" ]]; then
-    die "no se encontró el binario de debug en target/debug/"
+    die "no se encontró el binario de debug en $TARGET_DIR/debug/"
   fi
   if "$debug_bin" bench --mock --nodes 1 --requests 1 >/dev/null 2>&1; then
     die "el binario de debug aceptó ejecutar bench: la guardia de release no funciona"
   fi
-  release_bin="target/release/hecate-node"
-  [[ -f "$release_bin.exe" ]] && release_bin="target/release/hecate-node.exe"
+  release_bin="$TARGET_DIR/release/hecate-node"
+  [[ -f "$release_bin.exe" ]] && release_bin="$TARGET_DIR/release/hecate-node.exe"
   if ! "$release_bin" bench --mock --nodes 1 --requests 5 --concurrency 1 >/dev/null 2>&1; then
     die "el binario de release no pudo ejecutar bench"
   fi
