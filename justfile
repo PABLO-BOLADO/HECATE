@@ -18,7 +18,11 @@ set shell := ["sh", "-uc"]
 set windows-shell := ["powershell.exe", "-NoProfile", "-Command"]
 
 # Intérprete de Python del entorno virtual del repositorio.
-py := if os() == "windows" { ".venv\\Scripts\\python.exe" } else { ".venv/bin/python" }
+# `HECATE_PYTHON` permite apuntar a un entorno FUERA del árbol de trabajo: si el
+# venv vive dentro de OneDrive, el motor de sincronización recorre ~19.000
+# ficheros de `site-packages` y acaba corrompiendo el árbol. Sin la variable, se
+# usa `.venv` como siempre.
+py := env_var_or_default("HECATE_PYTHON", if os() == "windows" { ".venv\\Scripts\\python.exe" } else { ".venv/bin/python" })
 
 # bash para los scripts .sh. En unix está en el PATH. En Windows lo instala Git for
 # Windows en su propio árbol y NO lo expone, así que se usa su ruta canónica. No se
