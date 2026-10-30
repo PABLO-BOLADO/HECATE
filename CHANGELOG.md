@@ -9,6 +9,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Añadido
+
+- **`scripts/audit-ncm-recovery.py`**, el instrumento que dice qué recupera de verdad el
+  cuantizador. Barre 6 configuraciones de libro por 2 corpus y, con `--holdout`, mide con
+  entrenamiento y evaluación **separados**. Ver `docs/benchmarks/ncm-recovery-audit.md`.
+- **`scripts/build-aarch64.sh`**. Intenta la compilación cruzada y, si no hay enlazador, **no
+  finge**: sale con código 2 y nombra el paquete que falta, con la alternativa de compilar en la
+  propia placa. Verifica la arquitectura del artefacto con `file`.
+- **`scripts/measure-two-machines.sh`** y `docs/operations/deploy-radxa-jetson.md`. El
+  procedimiento para las dos placas y el instrumento que mide p50 y p95 por categoría entre
+  ellas. **Ninguno de los dos se ha ejecutado**: no hay acceso físico a las placas.
+
 ### Corregido
 
 - **`scripts/verify.sh` no llegaba al final en este árbol de trabajo.** El paso 12 buscaba el
@@ -17,6 +29,25 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   que un fallo ruidoso: la puerta moría en el paso 12 de 18 y **los seis últimos pasos no se
   ejecutaban nunca** en la máquina donde se preparan las releases. Ahora el directorio se le
   pregunta a `cargo metadata`, con `target/` como reserva cuando no hay intérprete de Python.
+- **`free_port()` no reservaba el puerto que entregaba.** Enlazaba `127.0.0.1:0`, leía el número y
+  cerraba el socket; otro binario de test en paralelo podía quedarse con él, el nodo hijo moría al
+  enlazar y `esperar_escucha` acertaba igual contra el nodo del vecino. Medido: uno de cada cuatro
+  `cargo test --workspace` completos fallaban con `handshake TLS: UnexpectedEof`. Ahora cada
+  proceso **reclama un rango propio** de 200 puertos bloqueando el primero con un centinela que no
+  se cierra. Cinco pruebas nuevas en `tests/port_allocation.rs`. Fila 30 de
+  `audit/divergences.md`, cerrada.
+- **`docs/targets.md` §1 no lo vigilaba ninguna puerta.** Declaraba 910 tests de Rust con 934
+  reales —24 por detrás— mientras el encabezado del documento dice que se revisa en cada release.
+  Ahora `check_metrics.py` comprueba sus cifras contra el recuento y `sync_metrics.py` las corrige.
+- **La tabla de `docs/ncm.md` §5.bis publicaba una cifra de entrenamiento como si fuera de
+  generalización.** El 25,8 % no se reproduce con el libro de códigos al azar (da 0,78 %); se
+  reproduce entrenándolo sobre el mismo texto (25,54 %). Sobre texto no visto, el techo honesto es
+  **9,65 %**. El detalle está en `docs/benchmarks/ncm-recovery-audit.md`.
+
+### Añadido a las puertas
+
+- **`adr_count`** se deriva en `count-tests.sh` (`docs/adr/NNNN-*.md`, sin el índice), se
+  re-deriva en `check_metrics.py` y se vigila en la fila nueva de `targets.md` §1. Son **23**.
 
 ## [3.4.0] - 2026-10-30
 
