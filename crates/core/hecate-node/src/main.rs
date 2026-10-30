@@ -2278,6 +2278,11 @@ async fn discover_profiles(
             },
             has_telomerase: profile.has_telomerase,
             local_models: profile.local_models,
+            harness_policy: if profile.harness_policy.is_empty() {
+                None
+            } else {
+                Some(profile.harness_policy)
+            },
         });
     }
     Ok(profiles)

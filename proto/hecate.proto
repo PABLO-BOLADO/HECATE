@@ -36,6 +36,15 @@ message NodeProfile {
   // Puntuacion de extension anunciada por el nodo (informativa: el plano de control
   // la recalcula para no depender de una cifra no auditable).
   double extension_score = 8;
+  // Politica de adaptacion al hardware que el nodo tiene activa en `Forward`.
+  //
+  // Vacio si el nodo no adapta nada y ejecuta cada fragmento completo. Con
+  // `throughput` el nodo avisa de que puede devolver aproximaciones: ejecuta menos
+  // bloques de los que su fragmento contiene, y el ahorro se paga en calidad. El
+  // plano de control lo lee para no encargarle trabajo que no tolere esa perdida;
+  // la direccion es nodo -> plano de control, porque la politica depende de su
+  // hardware y el nodo es el unico que lo conoce.
+  string harness_policy = 9;
 }
 
 // Peticion del perfil. Sin campos: el nodo responde con el suyo.

@@ -7,7 +7,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class NodeProfile(_message.Message):
-    __slots__ = ("node_id", "vram_gb", "ram_gb", "npu_tops", "latency_ms", "has_telomerase", "local_models", "extension_score")
+    __slots__ = ("node_id", "vram_gb", "ram_gb", "npu_tops", "latency_ms", "has_telomerase", "local_models", "extension_score", "harness_policy")
     NODE_ID_FIELD_NUMBER: _ClassVar[int]
     VRAM_GB_FIELD_NUMBER: _ClassVar[int]
     RAM_GB_FIELD_NUMBER: _ClassVar[int]
@@ -16,6 +16,7 @@ class NodeProfile(_message.Message):
     HAS_TELOMERASE_FIELD_NUMBER: _ClassVar[int]
     LOCAL_MODELS_FIELD_NUMBER: _ClassVar[int]
     EXTENSION_SCORE_FIELD_NUMBER: _ClassVar[int]
+    HARNESS_POLICY_FIELD_NUMBER: _ClassVar[int]
     node_id: str
     vram_gb: float
     ram_gb: float
@@ -24,7 +25,8 @@ class NodeProfile(_message.Message):
     has_telomerase: bool
     local_models: _containers.RepeatedScalarFieldContainer[str]
     extension_score: float
-    def __init__(self, node_id: _Optional[str] = ..., vram_gb: _Optional[float] = ..., ram_gb: _Optional[float] = ..., npu_tops: _Optional[float] = ..., latency_ms: _Optional[float] = ..., has_telomerase: _Optional[bool] = ..., local_models: _Optional[_Iterable[str]] = ..., extension_score: _Optional[float] = ...) -> None: ...
+    harness_policy: str
+    def __init__(self, node_id: _Optional[str] = ..., vram_gb: _Optional[float] = ..., ram_gb: _Optional[float] = ..., npu_tops: _Optional[float] = ..., latency_ms: _Optional[float] = ..., has_telomerase: _Optional[bool] = ..., local_models: _Optional[_Iterable[str]] = ..., extension_score: _Optional[float] = ..., harness_policy: _Optional[str] = ...) -> None: ...
 
 class ProfileRequest(_message.Message):
     __slots__ = ()

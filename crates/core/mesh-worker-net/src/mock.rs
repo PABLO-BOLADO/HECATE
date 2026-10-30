@@ -123,6 +123,7 @@ impl DataPlane for MockDataPlane {
             has_telomerase: false,
             local_models: Vec::new(),
             extension_score: 0.0,
+            harness_policy: String::new(),
         }))
     }
 

@@ -5,7 +5,7 @@ import warnings
 
 from hecate.mesh.v1 import hecate_pb2 as hecate__pb2
 
-GRPC_GENERATED_VERSION = '1.84.0'
+GRPC_GENERATED_VERSION = '1.85.0'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 

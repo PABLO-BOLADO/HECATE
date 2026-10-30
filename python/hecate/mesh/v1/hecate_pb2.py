@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0checate.proto\x12\x0ehecate.mesh.v1\"\xac\x01\n\x0bNodeProfile\x12\x0f\n\x07node_id\x18\x01 \x01(\t\x12\x0f\n\x07vram_gb\x18\x02 \x01(\x01\x12\x0e\n\x06ram_gb\x18\x03 \x01(\x01\x12\x10\n\x08npu_tops\x18\x04 \x01(\x01\x12\x12\n\nlatency_ms\x18\x05 \x01(\x01\x12\x16\n\x0ehas_telomerase\x18\x06 \x01(\x08\x12\x14\n\x0clocal_models\x18\x07 \x03(\t\x12\x17\n\x0f\x65xtension_score\x18\x08 \x01(\x01\"\x10\n\x0eProfileRequest\"\x11\n\x0f\x44\x65scribeRequest\"\xf6\x01\n\x10\x44\x65scribeResponse\x12\x0f\n\x07node_id\x18\x01 \x01(\t\x12\r\n\x05model\x18\x02 \x01(\t\x12\x0f\n\x07\x64_model\x18\x03 \x01(\r\x12*\n\x06layers\x18\x04 \x03(\x0b\x32\x1a.hecate.mesh.v1.LayerRange\x12\x1b\n\x13tokenizer_frame_dim\x18\x05 \x01(\r\x12\x1c\n\x14tokenizer_vocab_size\x18\x06 \x01(\r\x12\x0e\n\x06\x64\x65vice\x18\x07 \x01(\t\x12\x13\n\x0b\x64type_bytes\x18\x08 \x01(\r\x12\x11\n\texpert_id\x18\t \x01(\t\x12\x12\n\nadapter_id\x18\n \x01(\t\")\n\nLayerRange\x12\r\n\x05\x66irst\x18\x01 \x01(\r\x12\x0c\n\x04last\x18\x02 \x01(\r\"\x0f\n\rHealthRequest\"s\n\x0eHealthResponse\x12\r\n\x05\x61live\x18\x01 \x01(\x08\x12\x0c\n\x04load\x18\x02 \x01(\x01\x12\x12\n\nlatency_ms\x18\x03 \x01(\x01\x12\x17\n\x0fserved_requests\x18\x04 \x01(\x04\x12\x17\n\x0f\x66\x61iled_requests\x18\x05 \x01(\x04\"\x88\x01\n\x0e\x46orwardRequest\x12\x12\n\nrequest_id\x18\x01 \x01(\t\x12\x13\n\x0blayer_start\x18\x02 \x01(\r\x12\x13\n\x0btoken_count\x18\x03 \x01(\r\x12\x0f\n\x07\x64_model\x18\x04 \x01(\r\x12\x13\n\x0b\x61\x63tivations\x18\x05 \x01(\x0c\x12\x12\n\nwant_trace\x18\x06 \x01(\x08\"\x96\x01\n\x0f\x46orwardResponse\x12\x12\n\nrequest_id\x18\x01 \x01(\t\x12\x13\n\x0btoken_count\x18\x02 \x01(\r\x12\x0f\n\x07\x64_model\x18\x03 \x01(\r\x12\x13\n\x0b\x61\x63tivations\x18\x04 \x01(\x0c\x12\x11\n\tlayer_end\x18\x05 \x01(\r\x12\x12\n\ncompute_ms\x18\x06 \x01(\x01\x12\r\n\x05trace\x18\x07 \x03(\t\":\n\rAdapterTensor\x12\x0c\n\x04name\x18\x01 \x01(\t\x12\r\n\x05shape\x18\x02 \x03(\r\x12\x0c\n\x04\x64\x61ta\x18\x03 \x01(\x0c\"\xce\x01\n\x0e\x41\x64\x61pterPayload\x12\x12\n\nadapter_id\x18\x01 \x01(\t\x12\x12\n\nbase_model\x18\x02 \x01(\t\x12\x0f\n\x07node_id\x18\x03 \x01(\t\x12\x0f\n\x07samples\x18\x04 \x01(\x04\x12\x0c\n\x04loss\x18\x05 \x01(\x01\x12\x0c\n\x04rank\x18\x06 \x01(\r\x12\r\n\x05\x61lpha\x18\x07 \x01(\x01\x12.\n\x07tensors\x18\x08 \x03(\x0b\x32\x1d.hecate.mesh.v1.AdapterTensor\x12\x17\n\x0f\x63reated_unix_ms\x18\t \x01(\x03\"$\n\x0e\x45xtractRequest\x12\x12\n\nadapter_id\x18\x01 \x01(\t\"T\n\x0cMergeRequest\x12\x30\n\x08payloads\x18\x01 \x03(\x0b\x32\x1e.hecate.mesh.v1.AdapterPayload\x12\x12\n\nadapter_id\x18\x02 \x01(\t\"N\n\x0c\x41pplyRequest\x12/\n\x07payload\x18\x01 \x01(\x0b\x32\x1e.hecate.mesh.v1.AdapterPayload\x12\r\n\x05scope\x18\x02 \x01(\t\"f\n\rApplyResponse\x12\x0f\n\x07\x61pplied\x18\x01 \x01(\x08\x12\x12\n\nadapter_id\x18\x02 \x01(\t\x12\x17\n\x0ftensors_touched\x18\x03 \x01(\r\x12\x17\n\x0fparameter_count\x18\x04 \x01(\x04\"\x0e\n\x0cStatsRequest\"r\n\x0fTelomeraseStats\x12\x10\n\x08\x61\x64\x61pters\x18\x01 \x01(\r\x12\x11\n\textracted\x18\x02 \x01(\x04\x12\x0e\n\x06merged\x18\x03 \x01(\x04\x12\x0f\n\x07\x61pplied\x18\x04 \x01(\x04\x12\x19\n\x11last_operation_ms\x18\x05 \x01(\x01\x32\xb7\x02\n\tDataPlane\x12M\n\x08\x44\x65scribe\x12\x1f.hecate.mesh.v1.DescribeRequest\x1a .hecate.mesh.v1.DescribeResponse\x12G\n\x06Health\x12\x1d.hecate.mesh.v1.HealthRequest\x1a\x1e.hecate.mesh.v1.HealthResponse\x12J\n\x07\x46orward\x12\x1e.hecate.mesh.v1.ForwardRequest\x1a\x1f.hecate.mesh.v1.ForwardResponse\x12\x46\n\x07Profile\x12\x1e.hecate.mesh.v1.ProfileRequest\x1a\x1b.hecate.mesh.v1.NodeProfile2\xac\x02\n\nTelomerase\x12I\n\x07\x45xtract\x12\x1e.hecate.mesh.v1.ExtractRequest\x1a\x1e.hecate.mesh.v1.AdapterPayload\x12\x45\n\x05Merge\x12\x1c.hecate.mesh.v1.MergeRequest\x1a\x1e.hecate.mesh.v1.AdapterPayload\x12\x44\n\x05\x41pply\x12\x1c.hecate.mesh.v1.ApplyRequest\x1a\x1d.hecate.mesh.v1.ApplyResponse\x12\x46\n\x05Stats\x12\x1c.hecate.mesh.v1.StatsRequest\x1a\x1f.hecate.mesh.v1.TelomeraseStatsb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0checate.proto\x12\x0ehecate.mesh.v1\"\xc4\x01\n\x0bNodeProfile\x12\x0f\n\x07node_id\x18\x01 \x01(\t\x12\x0f\n\x07vram_gb\x18\x02 \x01(\x01\x12\x0e\n\x06ram_gb\x18\x03 \x01(\x01\x12\x10\n\x08npu_tops\x18\x04 \x01(\x01\x12\x12\n\nlatency_ms\x18\x05 \x01(\x01\x12\x16\n\x0ehas_telomerase\x18\x06 \x01(\x08\x12\x14\n\x0clocal_models\x18\x07 \x03(\t\x12\x17\n\x0f\x65xtension_score\x18\x08 \x01(\x01\x12\x16\n\x0eharness_policy\x18\t \x01(\t\"\x10\n\x0eProfileRequest\"\x11\n\x0f\x44\x65scribeRequest\"\xf6\x01\n\x10\x44\x65scribeResponse\x12\x0f\n\x07node_id\x18\x01 \x01(\t\x12\r\n\x05model\x18\x02 \x01(\t\x12\x0f\n\x07\x64_model\x18\x03 \x01(\r\x12*\n\x06layers\x18\x04 \x03(\x0b\x32\x1a.hecate.mesh.v1.LayerRange\x12\x1b\n\x13tokenizer_frame_dim\x18\x05 \x01(\r\x12\x1c\n\x14tokenizer_vocab_size\x18\x06 \x01(\r\x12\x0e\n\x06\x64\x65vice\x18\x07 \x01(\t\x12\x13\n\x0b\x64type_bytes\x18\x08 \x01(\r\x12\x11\n\texpert_id\x18\t \x01(\t\x12\x12\n\nadapter_id\x18\n \x01(\t\")\n\nLayerRange\x12\r\n\x05\x66irst\x18\x01 \x01(\r\x12\x0c\n\x04last\x18\x02 \x01(\r\"\x0f\n\rHealthRequest\"s\n\x0eHealthResponse\x12\r\n\x05\x61live\x18\x01 \x01(\x08\x12\x0c\n\x04load\x18\x02 \x01(\x01\x12\x12\n\nlatency_ms\x18\x03 \x01(\x01\x12\x17\n\x0fserved_requests\x18\x04 \x01(\x04\x12\x17\n\x0f\x66\x61iled_requests\x18\x05 \x01(\x04\"\x88\x01\n\x0e\x46orwardRequest\x12\x12\n\nrequest_id\x18\x01 \x01(\t\x12\x13\n\x0blayer_start\x18\x02 \x01(\r\x12\x13\n\x0btoken_count\x18\x03 \x01(\r\x12\x0f\n\x07\x64_model\x18\x04 \x01(\r\x12\x13\n\x0b\x61\x63tivations\x18\x05 \x01(\x0c\x12\x12\n\nwant_trace\x18\x06 \x01(\x08\"\x96\x01\n\x0f\x46orwardResponse\x12\x12\n\nrequest_id\x18\x01 \x01(\t\x12\x13\n\x0btoken_count\x18\x02 \x01(\r\x12\x0f\n\x07\x64_model\x18\x03 \x01(\r\x12\x13\n\x0b\x61\x63tivations\x18\x04 \x01(\x0c\x12\x11\n\tlayer_end\x18\x05 \x01(\r\x12\x12\n\ncompute_ms\x18\x06 \x01(\x01\x12\r\n\x05trace\x18\x07 \x03(\t\":\n\rAdapterTensor\x12\x0c\n\x04name\x18\x01 \x01(\t\x12\r\n\x05shape\x18\x02 \x03(\r\x12\x0c\n\x04\x64\x61ta\x18\x03 \x01(\x0c\"\xce\x01\n\x0e\x41\x64\x61pterPayload\x12\x12\n\nadapter_id\x18\x01 \x01(\t\x12\x12\n\nbase_model\x18\x02 \x01(\t\x12\x0f\n\x07node_id\x18\x03 \x01(\t\x12\x0f\n\x07samples\x18\x04 \x01(\x04\x12\x0c\n\x04loss\x18\x05 \x01(\x01\x12\x0c\n\x04rank\x18\x06 \x01(\r\x12\r\n\x05\x61lpha\x18\x07 \x01(\x01\x12.\n\x07tensors\x18\x08 \x03(\x0b\x32\x1d.hecate.mesh.v1.AdapterTensor\x12\x17\n\x0f\x63reated_unix_ms\x18\t \x01(\x03\"$\n\x0e\x45xtractRequest\x12\x12\n\nadapter_id\x18\x01 \x01(\t\"T\n\x0cMergeRequest\x12\x30\n\x08payloads\x18\x01 \x03(\x0b\x32\x1e.hecate.mesh.v1.AdapterPayload\x12\x12\n\nadapter_id\x18\x02 \x01(\t\"N\n\x0c\x41pplyRequest\x12/\n\x07payload\x18\x01 \x01(\x0b\x32\x1e.hecate.mesh.v1.AdapterPayload\x12\r\n\x05scope\x18\x02 \x01(\t\"f\n\rApplyResponse\x12\x0f\n\x07\x61pplied\x18\x01 \x01(\x08\x12\x12\n\nadapter_id\x18\x02 \x01(\t\x12\x17\n\x0ftensors_touched\x18\x03 \x01(\r\x12\x17\n\x0fparameter_count\x18\x04 \x01(\x04\"\x0e\n\x0cStatsRequest\"r\n\x0fTelomeraseStats\x12\x10\n\x08\x61\x64\x61pters\x18\x01 \x01(\r\x12\x11\n\textracted\x18\x02 \x01(\x04\x12\x0e\n\x06merged\x18\x03 \x01(\x04\x12\x0f\n\x07\x61pplied\x18\x04 \x01(\x04\x12\x19\n\x11last_operation_ms\x18\x05 \x01(\x01\x32\xb7\x02\n\tDataPlane\x12M\n\x08\x44\x65scribe\x12\x1f.hecate.mesh.v1.DescribeRequest\x1a .hecate.mesh.v1.DescribeResponse\x12G\n\x06Health\x12\x1d.hecate.mesh.v1.HealthRequest\x1a\x1e.hecate.mesh.v1.HealthResponse\x12J\n\x07\x46orward\x12\x1e.hecate.mesh.v1.ForwardRequest\x1a\x1f.hecate.mesh.v1.ForwardResponse\x12\x46\n\x07Profile\x12\x1e.hecate.mesh.v1.ProfileRequest\x1a\x1b.hecate.mesh.v1.NodeProfile2\xac\x02\n\nTelomerase\x12I\n\x07\x45xtract\x12\x1e.hecate.mesh.v1.ExtractRequest\x1a\x1e.hecate.mesh.v1.AdapterPayload\x12\x45\n\x05Merge\x12\x1c.hecate.mesh.v1.MergeRequest\x1a\x1e.hecate.mesh.v1.AdapterPayload\x12\x44\n\x05\x41pply\x12\x1c.hecate.mesh.v1.ApplyRequest\x1a\x1d.hecate.mesh.v1.ApplyResponse\x12\x46\n\x05Stats\x12\x1c.hecate.mesh.v1.StatsRequest\x1a\x1f.hecate.mesh.v1.TelomeraseStatsb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,41 +32,41 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'hecate_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_NODEPROFILE']._serialized_start=33
-  _globals['_NODEPROFILE']._serialized_end=205
-  _globals['_PROFILEREQUEST']._serialized_start=207
-  _globals['_PROFILEREQUEST']._serialized_end=223
-  _globals['_DESCRIBEREQUEST']._serialized_start=225
-  _globals['_DESCRIBEREQUEST']._serialized_end=242
-  _globals['_DESCRIBERESPONSE']._serialized_start=245
-  _globals['_DESCRIBERESPONSE']._serialized_end=491
-  _globals['_LAYERRANGE']._serialized_start=493
-  _globals['_LAYERRANGE']._serialized_end=534
-  _globals['_HEALTHREQUEST']._serialized_start=536
-  _globals['_HEALTHREQUEST']._serialized_end=551
-  _globals['_HEALTHRESPONSE']._serialized_start=553
-  _globals['_HEALTHRESPONSE']._serialized_end=668
-  _globals['_FORWARDREQUEST']._serialized_start=671
-  _globals['_FORWARDREQUEST']._serialized_end=807
-  _globals['_FORWARDRESPONSE']._serialized_start=810
-  _globals['_FORWARDRESPONSE']._serialized_end=960
-  _globals['_ADAPTERTENSOR']._serialized_start=962
-  _globals['_ADAPTERTENSOR']._serialized_end=1020
-  _globals['_ADAPTERPAYLOAD']._serialized_start=1023
-  _globals['_ADAPTERPAYLOAD']._serialized_end=1229
-  _globals['_EXTRACTREQUEST']._serialized_start=1231
-  _globals['_EXTRACTREQUEST']._serialized_end=1267
-  _globals['_MERGEREQUEST']._serialized_start=1269
-  _globals['_MERGEREQUEST']._serialized_end=1353
-  _globals['_APPLYREQUEST']._serialized_start=1355
-  _globals['_APPLYREQUEST']._serialized_end=1433
-  _globals['_APPLYRESPONSE']._serialized_start=1435
-  _globals['_APPLYRESPONSE']._serialized_end=1537
-  _globals['_STATSREQUEST']._serialized_start=1539
-  _globals['_STATSREQUEST']._serialized_end=1553
-  _globals['_TELOMERASESTATS']._serialized_start=1555
-  _globals['_TELOMERASESTATS']._serialized_end=1669
-  _globals['_DATAPLANE']._serialized_start=1672
-  _globals['_DATAPLANE']._serialized_end=1983
-  _globals['_TELOMERASE']._serialized_start=1986
-  _globals['_TELOMERASE']._serialized_end=2286
+  _globals['_NODEPROFILE']._serialized_end=229
+  _globals['_PROFILEREQUEST']._serialized_start=231
+  _globals['_PROFILEREQUEST']._serialized_end=247
+  _globals['_DESCRIBEREQUEST']._serialized_start=249
+  _globals['_DESCRIBEREQUEST']._serialized_end=266
+  _globals['_DESCRIBERESPONSE']._serialized_start=269
+  _globals['_DESCRIBERESPONSE']._serialized_end=515
+  _globals['_LAYERRANGE']._serialized_start=517
+  _globals['_LAYERRANGE']._serialized_end=558
+  _globals['_HEALTHREQUEST']._serialized_start=560
+  _globals['_HEALTHREQUEST']._serialized_end=575
+  _globals['_HEALTHRESPONSE']._serialized_start=577
+  _globals['_HEALTHRESPONSE']._serialized_end=692
+  _globals['_FORWARDREQUEST']._serialized_start=695
+  _globals['_FORWARDREQUEST']._serialized_end=831
+  _globals['_FORWARDRESPONSE']._serialized_start=834
+  _globals['_FORWARDRESPONSE']._serialized_end=984
+  _globals['_ADAPTERTENSOR']._serialized_start=986
+  _globals['_ADAPTERTENSOR']._serialized_end=1044
+  _globals['_ADAPTERPAYLOAD']._serialized_start=1047
+  _globals['_ADAPTERPAYLOAD']._serialized_end=1253
+  _globals['_EXTRACTREQUEST']._serialized_start=1255
+  _globals['_EXTRACTREQUEST']._serialized_end=1291
+  _globals['_MERGEREQUEST']._serialized_start=1293
+  _globals['_MERGEREQUEST']._serialized_end=1377
+  _globals['_APPLYREQUEST']._serialized_start=1379
+  _globals['_APPLYREQUEST']._serialized_end=1457
+  _globals['_APPLYRESPONSE']._serialized_start=1459
+  _globals['_APPLYRESPONSE']._serialized_end=1561
+  _globals['_STATSREQUEST']._serialized_start=1563
+  _globals['_STATSREQUEST']._serialized_end=1577
+  _globals['_TELOMERASESTATS']._serialized_start=1579
+  _globals['_TELOMERASESTATS']._serialized_end=1693
+  _globals['_DATAPLANE']._serialized_start=1696
+  _globals['_DATAPLANE']._serialized_end=2007
+  _globals['_TELOMERASE']._serialized_start=2010
+  _globals['_TELOMERASE']._serialized_end=2310
 # @@protoc_insertion_point(module_scope)

@@ -164,6 +164,9 @@ impl DiscoveredNode {
             latency_ms: *self.capacities.get("latency_ms").unwrap_or(&1.0),
             has_telomerase: self.has_telomerase,
             local_models: self.local_models.clone(),
+            // El descubrimiento no habla con el plano de datos: no sabe qué política adapta
+            // el nodo y no se la inventa. La rellena `discover_profiles` desde su `Profile`.
+            harness_policy: None,
         }
     }
 }

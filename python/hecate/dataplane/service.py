@@ -306,7 +306,14 @@ class DataPlaneService(hecate_pb2_grpc.DataPlaneServicer):
         }
 
     def profile(self) -> hecate_pb2.NodeProfile:
-        """Perfil de hardware del nodo (equivalente a la RPC ``Profile``)."""
+        """Perfil de hardware del nodo (equivalente a la RPC ``Profile``).
+
+        Anuncia también la política de adaptación activa. Es información que el plano de
+        control **necesita** para planificar: un nodo en ``throughput`` devuelve
+        aproximaciones, y el planificador tiene que saberlo antes de encargarle trabajo. La
+        dirección es nodo → plano de control porque la política depende del hardware del nodo
+        y sólo el nodo lo conoce; ``--adaptation-policy`` es su entrada, no su salida.
+        """
         hardware = self.settings.hardware
         return hecate_pb2.NodeProfile(
             node_id=self.settings.node_id,
@@ -316,6 +323,11 @@ class DataPlaneService(hecate_pb2_grpc.DataPlaneServicer):
             latency_ms=hardware.latency_ms,
             has_telomerase=hardware.has_telomerase,
             local_models=list(hardware.local_models),
+            # Vacío cuando el harness está apagado: el nodo ejecuta fragmentos completos y no
+            # hay política que anunciar.
+            harness_policy=(
+                self.settings.harness.policy.value if self.settings.harness.enabled else ""
+            ),
         )
 
     def health(self) -> NodeHealth:

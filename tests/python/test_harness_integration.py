@@ -245,3 +245,25 @@ def test_profundidad_cero_se_rechaza_antes_de_arrancar() -> None:
 def test_presupuesto_no_positivo_se_rechaza() -> None:
     with pytest.raises(DataPlaneError, match="target_latency_ms"):
         HarnessSettings(target_latency_ms=0.0)
+
+
+# --------------------------------------------------- anuncio al plano de control (T4)
+def test_sin_harness_no_se_anuncia_politica() -> None:
+    """Un nodo que ejecuta fragmentos completos no tiene política que anunciar."""
+    assert servicio(HarnessSettings()).profile().harness_policy == ""
+
+
+def test_la_politica_activa_se_anuncia_en_el_perfil() -> None:
+    """El plano de control planifica con esto: tiene que llegar por `Profile`."""
+    for politica in AdaptationPolicy:
+        perfil = servicio(HarnessSettings(enabled=True, policy=politica)).profile()
+        assert perfil.harness_policy == politica.value, politica
+
+
+def test_la_politica_anunciada_sobrevive_a_grpc() -> None:
+    """Lo que se comprueba de verdad: el campo cruza la RPC, no sólo existe en el objeto."""
+    servicio_real = servicio(HarnessSettings(enabled=True, policy=AdaptationPolicy.THROUGHPUT))
+    for grpc_canal, _ in canal(servicio_real):
+        perfil = hecate_pb2_grpc.DataPlaneStub(grpc_canal).Profile(hecate_pb2.ProfileRequest())
+    assert perfil.harness_policy == "throughput"
+    assert perfil.node_id == "nodo-harness"

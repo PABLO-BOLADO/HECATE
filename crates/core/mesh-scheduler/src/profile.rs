@@ -122,6 +122,15 @@ pub struct NodeProfile {
     /// Modelos locales que el nodo sabe ejecutar por su cuenta.
     #[serde(default)]
     pub local_models: Vec<String>,
+    /// Política de adaptación al hardware activa en el nodo (`None` si no adapta nada).
+    ///
+    /// Con `Some("throughput")` el nodo está ejecutando menos bloques de los que su
+    /// fragmento contiene, así que sus respuestas son **aproximaciones**. El planificador lo
+    /// necesita para dos decisiones distintas: no encargarle trabajo que no tolere la pérdida
+    /// y preferir otro nodo cuando haya empate. Se declara opcional y con `serde(default)`
+    /// porque las topologías escritas antes de este campo no lo llevan y siguen siendo válidas.
+    #[serde(default)]
+    pub harness_policy: Option<String>,
 }
 
 impl NodeProfile {
@@ -136,6 +145,7 @@ impl NodeProfile {
             latency_ms: default_latency_ms(),
             has_telomerase: false,
             local_models: Vec::new(),
+            harness_policy: None,
         }
     }
 
@@ -165,6 +175,32 @@ impl NodeProfile {
     pub fn with_local_model(mut self, model_id: impl Into<String>) -> Self {
         self.local_models.push(model_id.into());
         self
+    }
+
+    /// Declara la política de adaptación al hardware activa en el nodo.
+    ///
+    /// Una cadena vacía significa «no adapta nada» y se guarda como `None`: el nodo que no
+    /// anuncia política ejecuta cada fragmento completo, que es el comportamiento por omisión.
+    #[must_use]
+    pub fn with_harness_policy(mut self, policy: impl Into<String>) -> Self {
+        let policy = policy.into();
+        self.harness_policy = if policy.is_empty() {
+            None
+        } else {
+            Some(policy)
+        };
+        self
+    }
+
+    /// `true` si el nodo avisó de que devuelve aproximaciones.
+    ///
+    /// Sólo `throughput` recorta bloques. `balanced` y `quality` también adaptan, pero
+    /// `balanced` lo hace por VRAM y `quality` ejecuta todo: en ninguno de los dos el nodo
+    /// miente sobre lo que calcula. Tratar cualquier política como degradada haría que el
+    /// planificador evitase nodos sanos.
+    #[must_use]
+    pub fn returns_approximations(&self) -> bool {
+        self.harness_policy.as_deref() == Some("throughput")
     }
 
     /// Valida los rangos de todos los campos.
@@ -265,6 +301,8 @@ impl NodeProfile {
             latency_ms: capacity.latency_ms,
             has_telomerase: false,
             local_models: Vec::new(),
+            // La capacidad de reparto no lleva política: sólo el anuncio del nodo la trae.
+            harness_policy: None,
         }
     }
 
@@ -292,6 +330,58 @@ mod tests {
         assert_eq!(profile.local_models.len(), 0);
         assert!(!profile.has_local_intelligence());
         assert!(profile.validate().is_ok());
+    }
+
+    #[test]
+    fn sin_politica_declarada_el_nodo_no_declara_aproximaciones() {
+        let profile = NodeProfile::new("n1", 6.0, 32.0);
+        assert_eq!(profile.harness_policy, None);
+        assert!(!profile.returns_approximations());
+    }
+
+    #[test]
+    fn solo_throughput_declara_aproximaciones() {
+        // `balanced` adapta por VRAM y `quality` ejecuta todo: en ninguno de los dos el
+        // nodo devuelve menos de lo que dice. Tratarlos como degradados haría que el
+        // planificador evitase nodos sanos.
+        let throughput = NodeProfile::new("t", 6.0, 32.0).with_harness_policy("throughput");
+        assert!(throughput.returns_approximations());
+        assert_eq!(throughput.harness_policy.as_deref(), Some("throughput"));
+
+        for sano in ["quality", "balanced"] {
+            let profile = NodeProfile::new("s", 6.0, 32.0).with_harness_policy(sano);
+            assert!(!profile.returns_approximations(), "{sano}");
+            assert_eq!(profile.harness_policy.as_deref(), Some(sano));
+        }
+    }
+
+    #[test]
+    fn una_politica_vacia_es_no_declarar_ninguna() {
+        // El plano de datos anuncia "" cuando el harness está apagado; guardarlo tal cual
+        // dejaría un `Some("")` que no significa nada y que `returns_approximations` tendría
+        // que volver a distinguir.
+        let profile = NodeProfile::new("n1", 6.0, 32.0).with_harness_policy("");
+        assert_eq!(profile.harness_policy, None);
+    }
+
+    #[test]
+    fn una_topologia_sin_politica_sigue_deserializando() {
+        // `deny_unknown_fields` no perdona un campo de más, pero uno de menos con
+        // `serde(default)` sí: las topologías escritas antes de este campo tienen que seguir
+        // cargando sin tocarlas.
+        let json = r#"{"node_id":"viejo","vram_gb":2.0,"ram_gb":8.0}"#;
+        let profile: NodeProfile = serde_json::from_str(json).expect("topología sin política");
+        assert_eq!(profile.harness_policy, None);
+        assert!(!profile.returns_approximations());
+    }
+
+    #[test]
+    fn la_politica_viaja_en_la_topologia() {
+        let profile = NodeProfile::new("n1", 2.0, 8.0).with_harness_policy("throughput");
+        let json = serde_json::to_string(&profile).expect("serializa");
+        assert!(json.contains("harness_policy"));
+        let vuelta: NodeProfile = serde_json::from_str(&json).expect("deserializa");
+        assert!(vuelta.returns_approximations());
     }
 
     #[test]
