@@ -55,6 +55,12 @@ target/
 *.safetensors
 *.gguf
 *.bin
+# Artefactos del experimento de subpalabras (prompt 44). Son derivados y se reconstruyen con
+# `scripts/train-ncm-tokenizer.py` y `scripts/train-ncm-head-v2.py`; el vocabulario es un
+# «vocabulario», que esta misma seccion ya declara no versionable. Las cifras que producen si
+# se versionan, en `docs/benchmarks/`. Anclado a la raiz para no excluir `python/hecate/data/`
+# si algun dia existe, que seria codigo y no un artefacto.
+/data/
 benchmarks/results/
 bench_mock.json
 bench_*.txt

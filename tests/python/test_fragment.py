@@ -357,6 +357,35 @@ def _cabeza(d_model: int = 8) -> NcmCodeHead:
     return NcmCodeHead(CodeHeadConfig(d_model=d_model, codebook_size=32, num_stages=3))
 
 
+def test_la_cabeza_admite_un_vocabulario_de_subpalabras() -> None:
+    """El ticket 4 del prompt 44 pedia comprobar ``frame_dim != 16``; la cabeza nunca ve ese campo.
+
+    Lo que sí cambia con subpalabras es ``codebook_size`` (el vocabulario) y ``num_stages`` (uno
+    solo, porque el vocabulario hace de libro). Esto fija que esa configuración existe y entrena.
+    """
+    head = NcmCodeHead(CodeHeadConfig(d_model=24, codebook_size=4096, num_stages=1))
+    optimizador = torch.optim.AdamW(head.parameters(), lr=1e-3)
+    activaciones = deterministic_activations(6, 24)
+    objetivo = torch.randint(0, 4096, (6,))
+
+    logits = head(activaciones)
+    assert tuple(logits.shape) == (6, 1, 4096)
+
+    perdida = torch.nn.functional.cross_entropy(logits.squeeze(1), objetivo)
+    perdida.backward()
+    optimizador.step()
+    assert torch.isfinite(perdida)
+
+
+def test_un_solo_nivel_es_un_clasificador_sobre_el_vocabulario() -> None:
+    head = NcmCodeHead(CodeHeadConfig(d_model=16, codebook_size=4096, num_stages=1))
+    logits = head(deterministic_activations(4, 16))
+    assert tuple(logits.shape) == (4, 1, 4096)
+    assert head.config.num_classes == 4096
+    assert head.num_stages == 1
+    assert head.codebook_size == 4096
+
+
 def test_la_cabeza_devuelve_un_bloque_de_logits_por_nivel() -> None:
     head = _cabeza()
     logits = head(deterministic_activations(5, 8))

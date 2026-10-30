@@ -11,7 +11,7 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**944 Rust tests and 381 Python tests green**, with no cloud CI: verification is local
+**944 Rust tests and 440 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.4.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
@@ -382,6 +382,33 @@ the `.git` pointer.
 
 Measured with `hecate-node swarm-sim` and `bench` on an Intel Core Ultra 7 255H laptop,
 data plane on the same machine.
+
+### Does the NCM recover text? Measured, with the number that cannot be gamed
+
+The honest answer is in one line: **the codec no longer loses anything, and the ceiling is the
+untrained transformer.**
+
+An audit ([`docs/audit/ncm-vs-spec.md`](docs/audit/ncm-vs-spec.md)) measured why byte frames could
+not work: **98.1 %** of them are unique, and only **1.04 %** of the frames in unseen text had ever
+been seen during training. An objective that never repeats cannot be learned.
+
+The unit is now a subword (`python/hecate/ncm_tokenizer/subword.py`, 4096 tokens, 2.29 bytes per
+token, **exact** round trip on every document). Because decoding is a table lookup, byte recovery
+*is* the head's accuracy:
+
+| Metric | Value |
+| --- | --- |
+| Top-1, raw | 38.48 % |
+| Predicting space every time | 34.81 % |
+| **Top-1 excluding the space token** | **10.49 %** |
+| Unigram baseline, excluding space | 6.27 % |
+| Bytes recovered over 22 unseen documents | 18.60 % |
+
+The raw figure passes the naive 30 % target, and it is **useless**: 35.44 % of the corpus tokens
+are spaces. The published metric is the one that excludes them. And the transformer behind it is
+**frozen and randomly initialised** — only the input embedding and the head learn — so the number
+measures what a linear classifier extracts from a random transform, not what a trained NCM would
+([ADR 0024](docs/adr/0024-ncm-vs-llm.md)).
 
 ### Swarm: replicas per layer against the requested pipelines (3 nodes, 12 layers)
 

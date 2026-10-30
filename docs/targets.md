@@ -18,10 +18,10 @@ Measured on one machine, release binary. Method and provenance live in
 | Property | Value |
 | --- | --- |
 | Rust tests | **944** defined, **938** run by default, 6 `#[ignore]` |
-| Python tests | **381** |
+| Python tests | **440** |
 | Verification gates | **18**, all green, local only |
 | Control plane | **10** crates, Rust + Tokio |
-| Architecture decisions | **23** ADRs under `docs/adr/` |
+| Architecture decisions | **24** ADRs under `docs/adr/` |
 | Data plane | Python + PyTorch, Protobuf contract |
 | Release | `v3.4.0`, MIT |
 
@@ -89,6 +89,34 @@ see §2.10 for the consequence that has.
 
 **Reopening condition:** an external reference to correlate against, or a second judge whose
 disagreement with the first can be measured.
+
+### 2.3.bis La métrica de calidad de la NCM: `top1_sin_espacio` — **abierta, con instrumento**
+
+Añadido en la `v3.5.2`. La pregunta «¿recupera la NCM el texto?» dejó de ser un adjetivo cuando
+[`audit/ncm-vs-spec.md`](audit/ncm-vs-spec.md) midió que con tramas de bytes el objetivo **no se
+repite** y por tanto no se puede aprender. Con subpalabras el códec deja de perder (decodificar es
+una búsqueda en tabla), así que la métrica pasa a ser la precisión de la cabeza — y ahí hay una
+trampa: **el 35,44 % de los tokens del corpus son el espacio**, así que un predictor constante de
+espacios saca 34,81 % de top-1 sin aprender nada.
+
+**La métrica que se publica es `top1_sin_espacio`**, el top-1 restringido a las posiciones cuyo
+objetivo no es un espacio. Medido en la `v3.5.2`:
+
+| Métrica | Valor |
+| --- | --- |
+| Top-1 bruto | 38,48 % |
+| Predicción constante de espacio | 34,81 % |
+| **Top-1 sin espacio** | **10,49 %** |
+| Línea base unigram sin espacio | 6,27 % |
+| Bytes recuperados (22 documentos) | 18,60 % |
+
+**Lo que esto no dice.** El fragmento transformer está **congelado e inicializado por semilla**:
+sólo aprenden el *embedding* de entrada y la cabeza. El 10,49 % mide qué saca un clasificador
+lineal de una transformación **aleatoria**, no lo que sacaría la NCM entrenada. Ver
+[ADR 0024](adr/0024-ncm-vs-llm.md).
+
+**Reopening condition:** entrenar `NcmLayerFragment`. Es el único cambio que convierte esta cifra en
+una medida del sistema y no del montaje.
 
 ### 2.4 `speculative.rs` is a simulation with no caller in the router — **closed in part in `v3.2.0`**
 
