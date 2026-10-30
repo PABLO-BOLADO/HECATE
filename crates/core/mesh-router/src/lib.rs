@@ -32,19 +32,26 @@
 
 #![deny(missing_docs)]
 
+pub mod bayesian_peer;
 pub mod cost;
 pub mod error;
+pub mod expert_catalog;
 pub mod expert_router;
 pub mod route;
 pub mod session_hash;
 pub mod state;
 pub mod swarm_route;
 
+pub use bayesian_peer::{
+    BayesianPeerEstimator, BayesianPeerTable, DECAIMIENTO_LENTO, KAPPA_PREVIA,
+    LAMBDA_INCERTIDUMBRE, Posterior, SIGMA_PREVIA, TAU_CONFIANZA,
+};
 pub use cost::{
     HOP_PENALTY_MS, LOAD_PENALTY_MS, NodeStates, PROMPT_PENALTY_MS, Route, RouteWeights,
     RoutingRequest, node_cost, route_cost,
 };
 pub use error::{RoutingError, RoutingFailure};
+pub use expert_catalog::{ExpertCatalog, Experto, UbicacionPesos};
 pub use expert_router::{
     ExpertHandle, ExpertRegistry, ExpertRouter, ExpertSelection, LOCAL_PREFERENCE_MS,
     LatencyEstimate, LocalFirstExpertRouter, NodeId, Query, SkillTag,

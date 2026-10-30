@@ -36,6 +36,12 @@ pub enum RoutingError {
     /// Ningún pipeline del enjambre sirve el modelo solicitado.
     #[error("ningún pipeline sirve el modelo {0:?}")]
     NoSuchModel(String),
+    /// Una entrada de configuración no es utilizable.
+    ///
+    /// Se añadió con el catálogo de expertos: registrar dos veces el mismo identificador, o uno
+    /// sin modelo, es un error que se descubre en la primera petición si no se rechaza al cargar.
+    #[error("configuración inválida: {0}")]
+    Configuracion(String),
 }
 
 /// Alias histórico: el fallo controlado de failover es un [`RoutingError`].

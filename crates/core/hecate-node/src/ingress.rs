@@ -132,8 +132,8 @@ use std::time::{Duration, Instant};
 use mesh_discovery::{GossipMessage, GossipPayload, NodeRegistry};
 use mesh_orchestrator::{HecateModeController, ModeController, NodeMode};
 use mesh_router::{
-    ExpertHandle, ExpertRegistry, ExpertRouter, LatencyEstimate, LocalFirstExpertRouter, NodeId,
-    Query, SkillTag,
+    BayesianPeerEstimator, DECAIMIENTO_LENTO, ExpertHandle, ExpertRegistry, ExpertRouter,
+    LAMBDA_INCERTIDUMBRE, LatencyEstimate, LocalFirstExpertRouter, NodeId, Query, SkillTag,
 };
 use mesh_worker_net::backend::http::{Endpoint, get, post_json, post_json_with_headers};
 use mesh_worker_net::{CompletionRequest, ForwardAdmission, ForwardDecision, InferenceBackend};
@@ -633,6 +633,22 @@ pub struct PeerReliability {
     calidad: std::sync::Mutex<BTreeMap<String, f32>>,
     /// Calidad **relativa al prompt** de cada par, suavizada por EWMA. Es la que ordena.
     calidad_relativa: std::sync::Mutex<BTreeMap<String, f32>>,
+    /// Estimador bayesiano de la calidad **relativa** de cada par: media, desviación y confianza.
+    ///
+    /// # Por qué hay dos ejes de calidad y no uno
+    ///
+    /// `calidad_relativa` (EWMA) es la cifra que se **publica**: suavizada, comparable entre pares y
+    /// fácil de leer en `/health`. `bayes` es la cifra con la que se **decide**, porque además de la
+    /// media lleva la incertidumbre.
+    ///
+    /// Los dos mapas se actualizan con la misma observación, así que no pueden divergir en la media.
+    /// Lo que aporta el segundo es `sigma`: un par con la misma media pero menos observaciones tiene
+    /// `sigma` mayor y pierde el desempate ([`Self::calidad_ajustada_de`]). Sin ese eje, dos pares
+    /// empatados se ordenaban por la latencia declarada, que es una promesa y no una medida.
+    ///
+    /// Lleva **olvido** ([`DECAIMIENTO_LENTO`]) a propósito: sin él, un par que estuvo mal al
+    /// principio arrastraría esas observaciones para siempre y no podría recuperar el tráfico.
+    bayes: std::sync::Mutex<BTreeMap<String, BayesianPeerEstimator>>,
     /// Notas acumuladas por prompt, para poder calcular la media contra la que se relativiza.
     ///
     /// Acotado a [`MAX_PROMPTS_RECORDADOS`]: sin tope crecería con cada pregunta distinta que
@@ -656,6 +672,7 @@ impl PeerReliability {
             fallos: std::sync::Mutex::new(BTreeMap::new()),
             calidad: std::sync::Mutex::new(BTreeMap::new()),
             calidad_relativa: std::sync::Mutex::new(BTreeMap::new()),
+            bayes: std::sync::Mutex::new(BTreeMap::new()),
             prompts: std::sync::Mutex::new(BTreeMap::new()),
         }
     }
@@ -799,13 +816,31 @@ impl PeerReliability {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let entrada = relativa.entry(peer.to_owned()).or_insert(proporcion);
         *entrada = alpha.mul_add(proporcion, (1.0 - alpha) * *entrada);
+        // Se alimenta el estimador bayesiano con la **misma** proporcion. Actualizar los dos ejes
+        // aqui, y no en quien llama, garantiza que no puedan separarse: es el mismo patron que
+        // junto la nota absoluta con el cociente, y evita repetir el defecto de que un eje exista
+        // y el otro no.
+        self.bayes
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry(peer.to_owned())
+            .or_insert_with(|| BayesianPeerEstimator::con_olvido(DECAIMIENTO_LENTO))
+            .update(f64::from(proporcion));
         *entrada
     }
 
     /// Calidad **relativa al prompt** de un par, si se ha medido alguna vez.
     ///
-    /// Es la cifra que el router usa para ordenar. `None` significa «no hay medida» y el desempate
-    /// vuelve a la latencia: no se inventa un 1,0 que fingiría una neutralidad que no se ha medido.
+    /// Es la media suavizada, sin descontar incertidumbre. Desde el prompt 46 el router **no** usa
+    /// esta cifra sino [`Self::calidad_ajustada_de`], que le resta `lambda * sigma`. Se conserva
+    /// porque es el número legible y porque los tests la usan para comprobar la aritmética del
+    /// cociente, pero **no debe volver al camino de la petición**: ordenar por la media sola hace
+    /// que un par con una sola observación empate con otro que ha demostrado lo mismo cien veces.
+    /// Es la misma razón por la que [`Self::calidad_de`] vive tras `cfg(test)`.
+    ///
+    /// `None` significa «no hay medida» y el desempate vuelve a la latencia: no se inventa un 1,0
+    /// que fingiría una neutralidad que no se ha medido.
+    #[cfg(test)]
     #[must_use]
     pub fn calidad_relativa_de(&self, peer: &str) -> Option<f32> {
         self.calidad_relativa
@@ -813,6 +848,38 @@ impl PeerReliability {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .get(peer)
             .copied()
+    }
+
+    /// Calidad **ajustada por incertidumbre**: `mu - lambda * sigma` de la serie relativa.
+    ///
+    /// Es la cifra con la que el router **ordena**. Un par con la misma media que otro pero menos
+    /// observaciones sale peor, porque su `sigma` es mayor. Con `lambda = 0` coincide con la media.
+    ///
+    /// `None` significa «sin medida» y el desempate vuelve a la latencia, igual que en
+    /// [`Self::calidad_relativa_de`]: no se inventa un valor neutro que fingiría una medida.
+    #[must_use]
+    pub fn calidad_ajustada_de(&self, peer: &str) -> Option<f64> {
+        self.calidad_ajustada_con_lambda(peer, LAMBDA_INCERTIDUMBRE)
+    }
+
+    /// Igual, con una `lambda` explícita. `0.0` ignora la incertidumbre.
+    #[must_use]
+    pub fn calidad_ajustada_con_lambda(&self, peer: &str, lambda: f64) -> Option<f64> {
+        self.bayes
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(peer)
+            .map(|estimador| estimador.posterior().lower_bound(lambda))
+    }
+
+    /// Posterior completo de un par: media, desviación, confianza y observaciones. Para `/health`.
+    #[must_use]
+    pub fn posterior_de(&self, peer: &str) -> Option<mesh_router::Posterior> {
+        self.bayes
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(peer)
+            .map(BayesianPeerEstimator::posterior)
     }
 
     /// Calidad relativa de todos los pares medidos. Para `/health`.
@@ -1509,6 +1576,25 @@ impl IngressState {
             let suma: f32 = relativas.values().sum();
             Some(suma / relativas.len() as f32)
         };
+        // Desviacion media de la calidad entre pares. Es la cifra que dice si el router tiene
+        // margen para elegir: con todos los pares igual de buenos, ordenar no aporta nada, y sin
+        // esta cifra no habia forma de saberlo desde fuera.
+        #[allow(clippy::cast_precision_loss)]
+        let calidad_sigma = if relativas.is_empty() {
+            None
+        } else {
+            let desviaciones: Vec<f64> = relativas
+                .keys()
+                .filter_map(|peer| self.reliability.posterior_de(peer))
+                .map(|posterior| posterior.sigma)
+                .collect();
+            if desviaciones.is_empty() {
+                None
+            } else {
+                let suma: f64 = desviaciones.iter().sum();
+                Some(suma / desviaciones.len() as f64)
+            }
+        };
         serde_json::json!({
             "node": self.node_id,
             "requests_total": self.metricas.peticiones(),
@@ -1524,6 +1610,8 @@ impl IngressState {
             "peers_degraded": self.peers_degraded().len(),
             // La relativa al prompt, que es la que ordena; la absoluta vive en `/health`.
             "quality_score_avg": calidad_media,
+            // Incertidumbre media (sigma) de esa misma calidad. `null` cuando no hay medidas.
+            "quality_sigma_avg": calidad_sigma,
             "in_flight": self.in_flight_len(),
             "window_samples": MUESTRAS_DE_LATENCIA,
         })
@@ -1845,10 +1933,15 @@ impl IngressState {
                             // desempate vuelve a ser la latencia: no se inventa un cero, y sobre
                             // todo no se mezclan escalas —un 2,0 relativo y un 0,6 absoluto no
                             // son comparables y ponerlos en el mismo campo sí lo haría—.
+                            // Se pasa la calidad **ajustada por incertidumbre** (`mu - lambda *
+                            // sigma`), no la media suavizada. Con la media sola, dos pares
+                            // empatados se desempataban por la latencia declarada, que es una
+                            // promesa; con sigma, gana el que más veces ha demostrado la misma
+                            // media.
                             if let Some(calidad) =
-                                self.reliability.calidad_relativa_de(&node.node_id)
+                                self.reliability.calidad_ajustada_de(&node.node_id)
                             {
-                                handle = handle.with_quality(calidad);
+                                handle = handle.with_quality(calidad as f32);
                             }
                             handle
                         },
