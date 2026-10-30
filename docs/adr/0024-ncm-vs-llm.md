@@ -93,12 +93,20 @@ espacios. Publicar un release con esa cifra sería usar un umbral que ya sabemos
 
 Este ADR se reabre si ocurre **cualquiera** de estas:
 
-1. **Se entrena el fragmento** (no sólo el embedding). Es la condición más importante: cambia la
-   pregunta de «qué saca un clasificador de una transformación aleatoria» a «qué saca la NCM».
-2. **El top-1 sin espacio supera el 20 %** con el fragmento congelado. Hoy está en 10,49 % y
-   subiendo lentamente; el 20 % obligaría a revisar la conclusión de que el techo es el transformer.
+1. ~~**Se entrena el fragmento** (no sólo el embedding).~~ **CUMPLIDA EL 2026-10-30, Y NO BASTÓ.**
+   Ver [`docs/benchmarks/ncm-transformer-training.md`](../benchmarks/ncm-transformer-training.md): se
+   descongeló el fragmento entero (`SubwordNcmConfig(entrenar_fragmento=True)`) y se entrenó con
+   objetivo causal. El `top1_sin_espacio` en texto no visto **bajó de 12,34 % a 8,47 %**: entrenar
+   el transformer lo hace **peor** que dejarlo aleatorio, por sobreajuste (la pérdida de validación
+   toca fondo en la época 8 y luego sube mientras la de train sigue bajando). La decisión de este
+   ADR no cambia; sí cambia su fundamento, que ya no es «nadie lo ha probado» sino «se probó y no
+   alcanza».
+2. **El top-1 sin espacio supera el 20 %** con el fragmento congelado. Medido el 2026-10-30 con el
+   evaluador nuevo: **12,34 %** (protocolo sobre documentos completos; ver el aviso de protocolo en
+   el documento de benchmark). Sigue sin superarse.
 3. **Se dispone de 100× más corpus.** El prompt 41 ya midió que el volumen de texto manda sobre el
-   tamaño del libro de códigos; con 857 KB no se ha podido separar ambas variables.
+   tamaño del libro de códigos; con 899 KB no se ha podido separar ambas variables. **Sigue siendo
+   la condición más informativa**: el sobreajuste del prompt 45 apunta a volumen, no a arquitectura.
 4. **Cambia el hardware objetivo**: si aparece un acelerador donde entrenar el transformer sea
    barato, la comparación de coste con un LLM cambia por completo.
 

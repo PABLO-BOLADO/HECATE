@@ -35,7 +35,7 @@ Enmascarar tokens y predecir los originales.
 token `[MASK]`**. Para hacer MLM habría que reservar uno, lo que cambia `vocab_size`, invalida el
 tokenizador guardado y obliga a reentrenarlo (120 s) y a rehacer la cabeza (6,5 min). Todo eso
 para un objetivo que además encaja mal con la atención del fragmento: es **causal**
-(`is_causal=True`, `layer_fragment.py:250`), así que un token enmascarado sólo vería su izquierda y
+(`is_causal=True`, `layer_fragment.py:246`), así que un token enmascarado sólo vería su izquierda y
 el «bidireccional» de BERT quedaría en el nombre.
 
 ### B) *Causal Language Modeling* (GPT)

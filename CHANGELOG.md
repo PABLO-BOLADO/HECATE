@@ -11,6 +11,41 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **`scripts/train-ncm-transformer.py`**, el entrenamiento del transformer de la NCM que nunca se
+  había hecho. Descongela `NcmLayerFragment` (`SubwordNcmConfig(entrenar_fragmento=True)`, nuevo,
+  con valor por omisión `False` para no invalidar las medidas anteriores) y lo entrena con objetivo
+  causal sobre subpalabras. El checkpoint se elige por **menor pérdida de validación**, no por mayor
+  top-1, para no elegir con la misma métrica que se publica.
+- **`scripts/evaluate-ncm-transformer.py`**, que compara el modelo congelado contra el entrenado con
+  el mismo instrumento y aplica la puerta `top1_sin_espacio >= 15 %` del prompt 45.
+- **`hecate.ncm_tokenizer.recuperacion`**: la conversión `id -> bytes` y la relación entre top-1 y
+  bytes recuperados, extraídas a un módulo porque las usan **dos** instrumentos y dos copias
+  acabarían midiendo cosas distintas. Añade `porcentaje_bytes_sin`, la variante que ignora el token
+  espacio.
+- **`docs/research/08-ncm-transformer-objective.md`**, el objetivo elegido y los criterios de parada,
+  fijados **antes** de ver la curva, con el presupuesto de tiempo medido (18,4 s/época a 32
+  dimensiones).
+
+### Corregido
+
+- **El evaluador de subpalabras medía la tarea equivocada.** `for objetivo, _ in grupo` desempaqueta
+  el **primer** elemento del par —la entrada— en vez del objetivo, así que la tarea causal se estaba
+  midiendo como «predecir el token de la misma posición»: daba 7,0 de pérdida donde tocaba 4,3. No
+  fallaba ningún tipo ni ninguna forma de tensor, y los tests existentes pasaban porque probaban
+  `porcentaje_bytes` con listas de enteros y nunca el camino que construye los objetivos. Lo delató
+  comparar contra un segundo instrumento escrito aparte. Queda fijado en
+  `tests/python/test_evaluacion_transformer.py` con un modelo que acierta si y sólo si los objetivos
+  van desplazados.
+- **La línea base unigram se ajustaba sobre los datos en que se medía.** Con suavizado de Laplace de
+  masa 1 sobre 4 096 clases se añadían 4 096 pseudoconteos, que en un corpus pequeño dominan e
+  **inflan** la entropía de la referencia, haciendo que el transformer pareciera mejor de lo que es.
+  Ahora se ajusta en train, se mide en val y se interpola con una uniforme de peso 1e-6.
+- **El criterio de parada confundía meseta con divergencia.** Paraba tras 3 épocas sin batir el
+  récord, y truncó una corrida de 60 épocas en la 11 con el top-1 todavía subiendo. Ahora sólo cuenta
+  el empeoramiento real (> 1 % sobre el mejor) y necesita 15 épocas seguidas.
+- **`scripts/evaluate-ncm-v2.py`** importa la conversión de bytes del paquete en vez de duplicarla.
+
+
 - **`scripts/audit-ncm-recovery.py`**, el instrumento que dice qué recupera de verdad el
   cuantizador. Barre 6 configuraciones de libro por 2 corpus y, con `--holdout`, mide con
   entrenamiento y evaluación **separados**. Ver `docs/benchmarks/ncm-recovery-audit.md`.

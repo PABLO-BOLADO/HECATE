@@ -18,7 +18,7 @@ Measured on one machine, release binary. Method and provenance live in
 | Property | Value |
 | --- | --- |
 | Rust tests | **944** defined, **938** run by default, 6 `#[ignore]` |
-| Python tests | **440** |
+| Python tests | **481** |
 | Verification gates | **18**, all green, local only |
 | Control plane | **10** crates, Rust + Tokio |
 | Architecture decisions | **24** ADRs under `docs/adr/` |
@@ -110,13 +110,27 @@ objetivo no es un espacio. Medido en la `v3.5.2`:
 | Línea base unigram sin espacio | 6,27 % |
 | Bytes recuperados (22 documentos) | 18,60 % |
 
-**Lo que esto no dice.** El fragmento transformer está **congelado e inicializado por semilla**:
-sólo aprenden el *embedding* de entrada y la cabeza. El 10,49 % mide qué saca un clasificador
-lineal de una transformación **aleatoria**, no lo que sacaría la NCM entrenada. Ver
+**Lo que aquello no decía.** El fragmento transformer estaba **congelado e inicializado por
+semilla**: sólo aprendían el *embedding* de entrada y la cabeza. El 10,49 % medía qué saca un
+clasificador lineal de una transformación **aleatoria**, no lo que saca la NCM entrenada. Ver
 [ADR 0024](adr/0024-ncm-vs-llm.md).
 
-**Reopening condition:** entrenar `NcmLayerFragment`. Es el único cambio que convierte esta cifra en
-una medida del sistema y no del montaje.
+**Cerrado el 2026-10-30 (prompt 45).** Se descongeló y entrenó el fragmento con objetivo causal.
+Medido con el mismo instrumento sobre el mismo texto:
+
+| | Congelado | Entrenado 32 dim | Entrenado 64 dim |
+| --- | --- | --- | --- |
+| **`top1_sin_espacio`** | **10,70 %** | 8,89 % | 10,10 % |
+| Pérdida en validación | **3,730** | 3,964 | 3,852 |
+
+**Entrenar el transformer empeora la predicción**: el fragmento tiene capacidad para memorizar el
+train y poca para generalizar, y la pérdida de validación empieza a subir en la época 8 mientras la
+de train sigue bajando. El control de 64 dimensiones confirma el diagnóstico (más capacidad mejora
+de forma monótona, pero tampoco alcanza). Detalle y curvas en
+[`benchmarks/ncm-transformer-training.md`](benchmarks/ncm-transformer-training.md).
+
+**Reopening condition:** la que queda viva es el **corpus**. El sobreajuste con 467 957 tokens
+señala volumen, no arquitectura. Con 100× más texto la pregunta vuelve a ser distinta.
 
 ### 2.4 `speculative.rs` is a simulation with no caller in the router — **closed in part in `v3.2.0`**
 
