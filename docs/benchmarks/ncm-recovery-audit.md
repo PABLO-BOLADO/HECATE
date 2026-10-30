@@ -85,6 +85,7 @@ producción.**
 $ git grep -n "\.update(" -- python
 python/hecate/ncm_tokenizer/tokenizer_wrapper.py:478:   stage.update(residual, rate, ...)
 ```
+
 `train_codebooks` → `stage.update` es el único camino, y sus únicos llamadores están dentro del
 propio módulo (`train_text`) y en `tests/python/test_tokenizer.py:142`, que entrena un
 cuantizador suelto con datos aleatorios para comprobar que no revienta. **El libro de códigos
