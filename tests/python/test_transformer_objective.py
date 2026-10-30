@@ -19,6 +19,8 @@ from types import ModuleType
 import pytest
 import torch
 
+from hecate.ncm_tokenizer.corpus import rutas_documentos
+
 RAIZ = Path(__file__).resolve().parent.parent
 ENTRENADOR = RAIZ.parent / "scripts" / "train-ncm-transformer.py"
 
@@ -48,22 +50,20 @@ def particion(modulo: ModuleType, nombre: str, secuencias: list[list[int]]) -> o
 # ------------------------------------------------------------ el corte
 
 
-def test_el_corte_por_documento_es_disjunto(modulo: ModuleType) -> None:
-    corpus = [(f"doc{i}.md", f"texto {i}") for i in range(20)]
-    train, val = modulo.partir(corpus, 0.2)
-    assert {ruta for ruta, _ in train}.isdisjoint({ruta for ruta, _ in val})
+def test_el_entrenador_lee_el_manifiesto_fijo(modulo: ModuleType) -> None:
+    """El corte ya no se recalcula: sale de `examples/ncm-corpus-split.json`.
 
-
-def test_el_corte_no_pierde_documentos(modulo: ModuleType) -> None:
-    corpus = [(f"doc{i}.md", f"texto {i}") for i in range(20)]
-    train, val = modulo.partir(corpus, 0.2)
-    assert len(train) + len(val) == len(corpus)
-
-
-def test_el_corte_respeta_la_fraccion(modulo: ModuleType) -> None:
-    corpus = [(f"doc{i}.md", f"texto {i}") for i in range(20)]
-    _, val = modulo.partir(corpus, 0.2)
-    assert len(val) == 4
+    Antes se recorria `docs/**/*.md` en vivo y escribir documentacion movia el conjunto de
+    validacion. Los tests del corte dinamico se fueron con el codigo que probaban; la propiedad que
+    sustituye esta en `test_corpus.py` (anadir un documento no mueve a los demas).
+    """
+    train = modulo.documentos("train")
+    validacion = modulo.documentos("validacion")
+    assert train
+    assert validacion
+    assert {ruta for ruta, _ in train}.isdisjoint({ruta for ruta, _ in validacion})
+    total = len(train) + len(validacion) + len(modulo.documentos("test"))
+    assert total == len(rutas_documentos(modulo.RAIZ))
 
 
 # ------------------------------------------------------------ la línea base

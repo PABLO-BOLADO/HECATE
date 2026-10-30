@@ -59,6 +59,7 @@ sys.path.insert(0, str(RAIZ / "python"))
 
 import torch  # noqa: E402
 
+from hecate.ncm_tokenizer.corpus import documentos_de  # noqa: E402
 from hecate.ncm_tokenizer.subword import SubwordTokenizer  # noqa: E402
 from hecate.ncm_tokenizer.subword_ncm import (  # noqa: E402
     VENTANA,
@@ -157,21 +158,16 @@ class Config:
     salida: Path = SALIDA
 
 
-def documentos() -> list[tuple[str, str]]:
-    """Los mismos 114 documentos que entreno el tokenizador, para cortar igual."""
-    rutas = [RAIZ / "README.md", *sorted((RAIZ / "docs").rglob("*.md"))]
-    return [
-        (str(ruta.relative_to(RAIZ)).replace("\\", "/"), ruta.read_text(encoding="utf-8"))
-        for ruta in rutas
-    ]
+def documentos(particion: str) -> list[tuple[str, str]]:
+    """Documentos de una particion del manifiesto fijo.
 
-
-def partir(corpus: list[tuple[str, str]], fraccion: float) -> tuple[list, list]:
-    """Corte **por documento**: partir por linea filtraria contexto y la validacion mentiria."""
-    corte = max(1, int(len(corpus) * fraccion))
-    validacion = corpus[:: max(1, len(corpus) // corte)][:corte]
-    rutas = {ruta for ruta, _ in validacion}
-    return [(ruta, texto) for ruta, texto in corpus if ruta not in rutas], validacion
+    Antes esto recorria `docs/**/*.md` en vivo, y por eso **escribir documentacion movia el conjunto
+    de validacion**: anadir cinco documentos cambio el recuento de 114 a 119 y la linea base
+    congelada de 12,34 % a 10,70 %. Ahora el reparto esta en
+    `examples/ncm-corpus-split.json`, fijado por el hash de cada documento (ver
+    `hecate.ncm_tokenizer.corpus`), y anadir un fichero nuevo no mueve a los demas.
+    """
+    return documentos_de(RAIZ, particion)
 
 
 def construir(tokenizer: SubwordTokenizer, corpus: list[tuple[str, str]], nombre: str) -> Particion:
@@ -417,7 +413,8 @@ def main() -> int:
     tokenizer = SubwordTokenizer.load(TOKENIZADOR)
     print(f"tokenizador: {tokenizer.vocab_size} tokens ({len(tokenizer.merges)} fusiones)")
 
-    train_corpus, val_corpus = partir(documentos(), config.fraccion_validacion)
+    train_corpus = documentos("train")
+    val_corpus = documentos("validacion")
     train = construir(tokenizer, train_corpus, "train")
     val = construir(tokenizer, val_corpus, "val")
     print(f"documentos: {len(train_corpus)} train / {len(val_corpus)} val")

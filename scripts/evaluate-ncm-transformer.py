@@ -52,6 +52,7 @@ sys.path.insert(0, str(RAIZ / "python"))
 
 import torch  # noqa: E402
 
+from hecate.ncm_tokenizer.corpus import documentos_de  # noqa: E402
 from hecate.ncm_tokenizer.recuperacion import (  # noqa: E402
     ESPACIO,
     a_texto,
@@ -105,21 +106,14 @@ class Medida:
         }
 
 
-def documentos() -> list[tuple[str, str]]:
-    """Los mismos 114 documentos y el mismo corte por documento que el entrenamiento."""
-    rutas = [RAIZ / "README.md", *sorted((RAIZ / "docs").rglob("*.md"))]
-    return [
-        (str(ruta.relative_to(RAIZ)).replace("\\", "/"), ruta.read_text(encoding="utf-8"))
-        for ruta in rutas
-    ]
+def documentos(particion: str) -> list[tuple[str, str]]:
+    """Documentos de una particion del manifiesto fijo.
 
-
-def partir(corpus: list[tuple[str, str]]) -> tuple[list, list]:
-    """Corte por documento: partir por linea filtraria contexto y la validacion mentiria."""
-    corte = max(1, int(len(corpus) * FRACCION_VALIDACION))
-    validacion = corpus[:: max(1, len(corpus) // corte)][:corte]
-    rutas = {ruta for ruta, _ in validacion}
-    return [(ruta, texto) for ruta, texto in corpus if ruta not in rutas], validacion
+    Se lee de `examples/ncm-corpus-split.json` y no de `docs/**/*.md` en vivo: recorrer el arbol
+    hacia que escribir documentacion moviera el conjunto de validacion y las corridas dejaran de ser
+    comparables (12,34 % -> 10,70 % en el mismo checkpoint congelado).
+    """
+    return documentos_de(RAIZ, particion)
 
 
 def pares(
@@ -282,7 +276,8 @@ def main() -> int:
         return 2
 
     tokenizer = SubwordTokenizer.load(TOKENIZADOR)
-    train_corpus, val_corpus = partir(documentos())
+    train_corpus = documentos("train")
+    val_corpus = documentos("validacion")
     val_muestra = val_corpus[: argumentos.prompts]
     print(f"tokenizador: {tokenizer.vocab_size} tokens")
     print(f"evaluacion: {len(val_muestra)} documentos de validacion (no vistos al entrenar)")

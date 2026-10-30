@@ -113,9 +113,10 @@ def test_los_documentos_vacios_no_dividen_por_cero(modulo: ModuleType) -> None:
     assert medida.perdida == pytest.approx(0.0)
 
 
-def test_el_partir_es_disjunto_y_respeta_la_fraccion(modulo: ModuleType) -> None:
-    corpus = [(f"doc{i}.md", f"texto {i}") for i in range(20)]
-    train, val = modulo.partir(corpus)
-    assert {r for r, _ in train}.isdisjoint({r for r, _ in val})
-    assert len(val) == 4
-    assert len(train) + len(val) == len(corpus)
+def test_el_evaluador_lee_el_manifiesto_fijo(modulo: ModuleType) -> None:
+    """El evaluador y el entrenador tienen que ver exactamente el mismo reparto."""
+    train = modulo.documentos("train")
+    validacion = modulo.documentos("validacion")
+    assert train
+    assert validacion
+    assert {ruta for ruta, _ in train}.isdisjoint({ruta for ruta, _ in validacion})
