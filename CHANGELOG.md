@@ -96,6 +96,12 @@ cubre el enrutado y la agregación, no la red ni el hardware heterogéneo.
   no. Requiere `llama.cpp` con el modelo cargado y una máquina que no se suspenda.
 - **Agregación de métricas hacia un recolector.** El endpoint es JSON a propósito; un formato de
   scrape es otra decisión, no un detalle de implementación.
+- **La suite de Rust falla de vez en cuando por el puerto, no por el código.** `free_port()` cierra
+  el socket antes de entregar el número, y en la ventana otro binario de test puede quedarse con el
+  puerto; el nodo muere al enlazar y el test se conecta al nodo del vecino. Medido: uno de cada
+  cuatro `cargo test --workspace` completos, con el mensaje `tls handshake eof`. Queda como fila 30
+  de `audit/divergences.md` con los dos arreglos posibles, porque los dos tocan más de lo que toca
+  una versión de documentación.
 
 ## [3.3.0] - 2026-10-29
 
