@@ -41,7 +41,7 @@ STATUS = """# Estado
 | Ignored Rust tests | **3** | `#[ignore]` |
 | Python tests | **50**, 0 failures | `pytest` |
 | Verification steps | **3**, all green | `scripts/verify.sh` |
-| Documents | **3** `.md` files under `docs/` | `git ls-files` |
+| Documents | **4** `.md` files under `docs/` | `git ls-files` |
 | Control-plane crates | **1** | `crates/core/*/Cargo.toml` |
 | Published version | **1.2.3** | `Cargo.toml` |
 | Next planned version | **1.3.0** | derivada |
@@ -79,6 +79,22 @@ ROADMAP = """# Roadmap
 | Campo | Valor |
 | --- | --- |
 | Siguiente versión | **`1.3.0`** (sin fase planificada) |
+"""
+
+#: §1 de `docs/targets.md`. Su encabezado dice que «se revisa en cada release» y hasta la
+#: `v3.4.0` no lo vigilaba nadie: el documento iba 24 tests de Rust por detrás del recuento.
+TARGETS = """# Targets and gaps
+
+## 1. Where the project stands
+
+| Property | Value |
+| --- | --- |
+| Rust tests | **100** defined, **97** run by default, 3 `#[ignore]` |
+| Python tests | **50** |
+| Verification gates | **3**, all green, local only |
+| Control plane | **1** crates, Rust + Tokio |
+| Data plane | Python + PyTorch, Protobuf contract |
+| Release | `v1.2.3`, MIT |
 """
 
 
@@ -142,6 +158,7 @@ def build_tree(root: Path) -> Path:
         newline="",
     )
     (root / "docs" / "roadmap.md").write_text(ROADMAP, encoding="utf-8", newline="")
+    (root / "docs" / "targets.md").write_text(TARGETS, encoding="utf-8", newline="")
     (root / "docs" / "uno.md").write_text("# Uno\n", encoding="utf-8", newline="")
     (root / "docs" / "dos.md").write_text("# Dos\n", encoding="utf-8", newline="")
     (root / "crates" / "core" / "nucleo" / "Cargo.toml").write_text(
@@ -158,7 +175,7 @@ def build_tree(root: Path) -> Path:
                 "python_tests": 50,
                 "verify_steps": 3,
                 "verify_steps_without_rust": 2,
-                "docs_count": 3,
+                "docs_count": 4,
                 "control_plane_crates": 1,
             },
             indent=2,
@@ -271,6 +288,50 @@ def test_un_roadmap_que_declara_otra_siguiente_version_se_detecta(arbol: Path) -
     assert check_metrics.main(arbol) == 1
     assert sync_metrics.main(arbol) == 0
     assert "**`1.3.0`**" in roadmap.read_text(encoding="utf-8")
+
+
+def test_unos_targets_desfasados_se_detectan_y_se_corrigen(
+    arbol: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # El caso real: `docs/targets.md` declaró 910 tests de Rust durante dos releases mientras el
+    # recuento era 934. Ninguna puerta lo veía porque el fichero no estaba en `rules_for`.
+    targets = arbol / "docs" / "targets.md"
+    targets.write_text(
+        TARGETS.replace("**100** defined", "**910** defined"),
+        encoding="utf-8",
+        newline="",
+    )
+
+    assert check_metrics.main(arbol) == 1
+
+    salida = capsys.readouterr()
+    assert "targets.md" in salida.err
+    assert "910" in salida.err
+
+    assert sync_metrics.main(arbol) == 0
+    assert "**100** defined" in targets.read_text(encoding="utf-8")
+    assert check_metrics.main(arbol) == 0
+
+
+def test_las_puertas_de_targets_se_sincronizan_sin_tocar_la_prosa(arbol: Path) -> None:
+    # Sólo se sustituye la cifra. El texto que la rodea es prosa del autor y reescribirlo sería
+    # pedirle al sincronizador que invente.
+    targets = arbol / "docs" / "targets.md"
+    targets.write_text(
+        TARGETS.replace("**3**, all green", "**99**, all green").replace(
+            "**1** crates", "**8** crates"
+        ),
+        encoding="utf-8",
+        newline="",
+    )
+
+    assert sync_metrics.main(arbol) == 0
+
+    despues = targets.read_text(encoding="utf-8")
+    assert "| Verification gates | **3**, all green, local only |" in despues
+    assert "| Control plane | **1** crates, Rust + Tokio |" in despues
+    assert "| Release | `v1.2.3`, MIT |" in despues, "la fila de release no se toca"
+
 
 
 def test_un_patron_que_ya_no_casa_se_informa_en_vez_de_inventar(arbol: Path) -> None:

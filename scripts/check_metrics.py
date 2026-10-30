@@ -245,6 +245,38 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
                 re.MULTILINE,
             ),
         ],
+        "docs/targets.md": [
+            # §1 declara las cifras del proyecto y su encabezado dice «se revisa en cada
+            # release». Hasta la v3.4.0 no lo vigilaba nadie: el documento iba 24 tests de
+            # Rust por detrás del recuento y ninguna puerta lo veía. Las tres reglas cubren
+            # las filas de la tabla §1 que son una cifra derivable; el resto de la tabla
+            # (plano de datos, release) se comprueba abajo con su propia regla.
+            Rule(
+                "tests de Rust definidos, ejecutados e ignorados",
+                r"^\| Rust tests \| \*\*\d+\*\* defined, \*\*\d+\*\* run by default, \d+ `#\[ignore\]`",
+                f"| Rust tests | **{rust}** defined, **{rust_run}** run by default, "
+                f"{rust_ignored} `#[ignore]`",
+                re.MULTILINE,
+            ),
+            Rule(
+                "tests de Python",
+                r"^\| Python tests \| \*\*\d+\*\*",
+                f"| Python tests | **{python}**",
+                re.MULTILINE,
+            ),
+            Rule(
+                "puertas de verificación",
+                r"^\| Verification gates \| \*\*\d+\*\*",
+                f"| Verification gates | **{steps}**",
+                re.MULTILINE,
+            ),
+            Rule(
+                "crates del plano de control",
+                r"^\| Control plane \| \*\*\d+\*\* crates",
+                f"| Control plane | **{crates}** crates",
+                re.MULTILINE,
+            ),
+        ],
     }
 
 

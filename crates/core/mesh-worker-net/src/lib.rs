@@ -81,13 +81,91 @@ pub use worker::{
 /// Utilidades compartidas por los tests del crate.
 #[doc(hidden)]
 pub mod testing {
-    /// Reserva un puerto TCP libre en loopback y lo cierra acto seguido.
+    use std::net::TcpListener;
+    use std::sync::{Mutex, OnceLock};
+
+    /// Puerto base del rango que este proceso reclama para sus tests.
+    pub const PUERTO_BASE: u16 = 20_000;
+    /// Puertos por proceso. `tls.rs` es el que más gasta: 7 tests por dos puertos cada uno.
+    pub const PUERTOS_POR_PROCESO: u16 = 200;
+    /// Huecos de proceso. El reparto vive en `[PUERTO_BASE, PUERTO_BASE + HUECOS * PUERTOS_POR_PROCESO)`, es
+    /// decir `20000..40000`: por debajo del rango efímero de Windows (`49152` en adelante) para no
+    /// competir con los sockets que abre el propio sistema.
+    pub const HUECOS: u16 = 100;
+
+    /// Centinela del rango y cursor de reparto.
+    ///
+    /// El centinela es un `TcpListener` **que no se cierra nunca**: mantiene ocupado el primer
+    /// puerto del rango mientras viva el proceso, de modo que ningún otro proceso puede reclamar
+    /// el mismo hueco. Es lo que convierte el reparto en una reserva de verdad y no en una
+    /// promesa.
+    struct Reparto {
+        centinela: TcpListener,
+        base: u16,
+        siguiente: u16,
+    }
+
+    fn reparto() -> &'static Mutex<Reparto> {
+        static REPARTO: OnceLock<Mutex<Reparto>> = OnceLock::new();
+        REPARTO.get_or_init(|| {
+            Mutex::new(reclamar_rango().expect("hay un rango de puertos libre para este proceso"))
+        })
+    }
+
+    /// Reclama un rango exclusivo probando huecos a partir del que sugiere el pid.
+    ///
+    /// # Por qué no basta con `bind("127.0.0.1:0")`
+    ///
+    /// La implementación anterior pedía un puerto efímero al núcleo, lo leía y **cerraba el
+    /// socket** antes de devolverlo. Entre ese cierre y el `bind` del proceso hijo hay una
+    /// ventana en la que otro binario de test puede quedarse con el mismo número: cuando pasa,
+    /// el hijo muere al enlazar y el test se conecta, sin saberlo, al nodo del vecino. Se midió
+    /// en la `v3.4.0`: uno de cada cuatro `cargo test --workspace` completos, con el síntoma
+    /// `handshake TLS: UnexpectedEof`. Está en `docs/audit/divergences.md`, fila 30.
+    ///
+    /// El núcleo no reutiliza un efímero dentro del mismo proceso (medido: 2000 llamadas
+    /// seguidas dan 2000 puertos distintos), así que el fallo es siempre **entre procesos
+    /// concurrentes**. Por eso el reparto es por proceso y no por llamada.
+    fn reclamar_rango() -> Option<Reparto> {
+        let sugerido = u16::try_from(std::process::id() % u32::from(HUECOS)).ok()?;
+        for salto in 0..HUECOS {
+            let hueco = (sugerido + salto) % HUECOS;
+            let base = PUERTO_BASE + hueco * PUERTOS_POR_PROCESO;
+            if let Ok(centinela) = TcpListener::bind(("127.0.0.1", base)) {
+                return Some(Reparto {
+                    centinela,
+                    base,
+                    siguiente: base + 1,
+                });
+            }
+        }
+        None
+    }
+
+    /// Puerto TCP libre **reservado para este proceso**, en su propio rango.
+    ///
+    /// No hay ventana de carrera con otros binarios de test porque cada proceso tiene un rango
+    /// distinto, garantizado por el centinela. Dentro del proceso el reparto es monótono, así
+    /// que dos llamadas nunca devuelven el mismo número.
+    ///
+    /// # Panics
+    ///
+    /// Si el rango del proceso se agota o el sistema no deja enlazar ningún puerto. Ambas cosas
+    /// son fallos de entorno, no del test que llama.
     #[must_use]
     pub fn free_port() -> u16 {
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("loopback disponible");
-        let port = listener.local_addr().expect("dirección local").port();
-        drop(listener);
-        port
+        let mut reparto = reparto().lock().expect("el reparto no se envenena");
+        let tope = reparto.base + PUERTOS_POR_PROCESO;
+        while reparto.siguiente < tope {
+            let candidato = reparto.siguiente;
+            reparto.siguiente += 1;
+            // La sonda no es la garantía (esa la da el rango), pero evita gastar un puerto que
+            // otro programa del sistema tenga tomado.
+            if TcpListener::bind(("127.0.0.1", candidato)).is_ok() {
+                return candidato;
+            }
+        }
+        panic!("el proceso ha agotado los {PUERTOS_POR_PROCESO} puertos de su rango de test")
     }
 
     /// Dirección de loopback con puerto libre.
@@ -96,5 +174,19 @@ pub mod testing {
         format!("127.0.0.1:{}", free_port())
             .parse()
             .expect("dirección válida")
+    }
+
+    /// Puerto que el centinela mantiene ocupado: el primero del rango de este proceso.
+    ///
+    /// Sirve para los tests de la propia utilidad, que necesitan saber qué puerto **no** debe
+    /// repartirse nunca.
+    #[must_use]
+    pub fn puerto_centinela() -> u16 {
+        let reparto = reparto().lock().expect("el reparto no se envenena");
+        reparto
+            .centinela
+            .local_addr()
+            .expect("el centinela tiene dirección")
+            .port()
     }
 }
