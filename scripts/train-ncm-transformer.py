@@ -84,6 +84,13 @@ BLOQUES: Final[int] = 4
 EPOCHS: Final[int] = 60
 BATCH: Final[int] = 16
 LEARNING_RATE: Final[float] = 3e-3
+WEIGHT_DECAY: Final[float] = 0.0
+"""Regularizacion L2 de AdamW. Por omision **0.0**, que es como se midio el prompt 45: activarla
+por defecto invalidaria esa corrida. El prompt 46 la sube a 0.01 con `--weight-decay`."""
+
+DROPOUT: Final[float] = 0.0
+"""Dropout en la atencion del fragmento. Por omision **0.0**, igual que `WEIGHT_DECAY`: es el
+valor con el que se midio el prompt 45."""
 """Constantes y no atributos de `Config`: con `slots=True`, `Config.d_model` en el ambito de clase
 es un `member_descriptor` y no un `int`, asi que no vale como valor por omision de `argparse`."""
 
@@ -153,7 +160,9 @@ class Config:
     d_model: int = D_MODEL
     blocks: int = BLOQUES
     learning_rate: float = LEARNING_RATE
-    fraccion_validacion: float = 0.2
+    weight_decay: float = WEIGHT_DECAY
+    dropout: float = DROPOUT
+    congelar_fragmento: bool = False
     paciencia: int = PACIENTE_DIVERGENCIA
     salida: Path = SALIDA
 
@@ -308,7 +317,9 @@ def entrenar(
         (`completo`, `divergencia` o `sin mejora`).
     """
     entrenables = [p for p in modelo.parameters() if p.requires_grad]
-    optimizador = torch.optim.AdamW(entrenables, lr=config.learning_rate)
+    optimizador = torch.optim.AdamW(
+        entrenables, lr=config.learning_rate, weight_decay=config.weight_decay
+    )
     perdida_fn = torch.nn.CrossEntropyLoss()
     historial: list[dict[str, float]] = []
     mejor = float("inf")
@@ -374,7 +385,9 @@ def entrenar(
     return historial, mejor_epoca, estado
 
 
-def analizar_argumentos(argumentos: list[str] | None = None) -> tuple[Config, Path | None]:
+def analizar_argumentos(
+    argumentos: list[str] | None = None,
+) -> tuple[Config, Path | None, Path | None]:
     """Lee la linea de ordenes y devuelve la configuracion y la ruta del informe JSON.
 
     Se separa de :func:`main` porque `main` ya estaba en el limite de sentencias que el lint
@@ -386,6 +399,36 @@ def analizar_argumentos(argumentos: list[str] | None = None) -> tuple[Config, Pa
     parser.add_argument("--d-model", type=int, default=D_MODEL)
     parser.add_argument("--blocks", type=int, default=BLOQUES)
     parser.add_argument("--learning-rate", type=float, default=LEARNING_RATE)
+    parser.add_argument(
+        "--weight-decay",
+        type=float,
+        default=WEIGHT_DECAY,
+        help="weight decay de AdamW; 0.0 desactiva la regularizacion L2",
+    )
+    parser.add_argument(
+        "--dropout",
+        type=float,
+        default=DROPOUT,
+        help="dropout en la atencion del fragmento; 0.0 lo desactiva",
+    )
+    parser.add_argument(
+        "--externo",
+        type=Path,
+        default=None,
+        help=(
+            "texto que se anade SOLO a train (data/ncm-corpus-externo.txt). La validacion no se "
+            "toca: ampliar el corpus no puede cambiar el conjunto con el que se mide"
+        ),
+    )
+    parser.add_argument(
+        "--freeze-fragment",
+        action="store_true",
+        help=(
+            "deja el fragmento congelado y entrena solo embedding y cabeza: es la linea base "
+            "contra la que se compara. Necesario para re-basar el congelado sobre el manifiesto "
+            "nuevo, porque el checkpoint del prompt 45 se entreno con el split antiguo"
+        ),
+    )
     parser.add_argument("--out", type=Path, default=SALIDA)
     parser.add_argument("--json", type=Path, default=None)
     argumentos = parser.parse_args(argumentos)
@@ -395,13 +438,56 @@ def analizar_argumentos(argumentos: list[str] | None = None) -> tuple[Config, Pa
         d_model=argumentos.d_model,
         blocks=argumentos.blocks,
         learning_rate=argumentos.learning_rate,
+        weight_decay=argumentos.weight_decay,
+        dropout=argumentos.dropout,
+        congelar_fragmento=argumentos.freeze_fragment,
         salida=argumentos.out,
     )
-    return config, argumentos.json
+    return config, argumentos.externo, argumentos.json
+
+
+def _preparar_corpus(
+    tokenizer: SubwordTokenizer, ruta_externo: Path | None
+) -> tuple[Particion, Particion, Particion, list[tuple[str, str]], list[tuple[str, str]]] | None:
+    """Construye las particiones de train y validacion, con el externo solo en train.
+
+    Se separa de :func:`main` porque `main` ya estaba en el limite de sentencias del lint, y esto
+    tiene una responsabilidad clara: decidir que texto entra en cada lado del corte.
+
+    Args:
+        tokenizer: Tokenizador ya entrenado.
+        ruta_externo: Texto adicional, o ``None``. Si se indica, va **solo** a train.
+
+    Returns:
+        ``(train, train_solo_docs, val, documentos_train, documentos_val)``, o ``None`` si falta el
+        fichero externo.
+    """
+    train_corpus = documentos("train")
+    val_corpus = documentos("validacion")
+    train_documentos = train_corpus
+    if ruta_externo is not None:
+        if not ruta_externo.is_file():
+            print(
+                f"error: falta {ruta_externo}. Ejecuta: python scripts/build-corpus-externo.py",
+                file=sys.stderr,
+            )
+            return None
+        externo = ruta_externo.read_text(encoding="utf-8")
+        # El externo va SOLO a train. `train_documentos` se guarda aparte porque la medicion de
+        # memorizacion se hace sobre los documentos, no sobre tres megas de Wikipedia.
+        train_corpus = [*train_corpus, (f"externo:{ruta_externo.name}", externo)]
+        print(f"corpus externo: {len(externo):,} caracteres anadidos SOLO a train")
+    train = construir(tokenizer, train_corpus, "train")
+    train_solo_docs = construir(tokenizer, train_documentos, "train-docs")
+    val = construir(tokenizer, val_corpus, "val")
+    print(f"documentos: {len(train_documentos)} train / {len(val_corpus)} val")
+    print(f"ventanas: {len(train.ventanas)} train / {len(val.ventanas)} val")
+    print(f"tokens: {train.tokens:,} train / {val.tokens:,} val")
+    return train, train_solo_docs, val, train_documentos, val_corpus
 
 
 def main() -> int:
-    config, ruta_json = analizar_argumentos()
+    config, ruta_externo, ruta_json = analizar_argumentos()
 
     if not TOKENIZADOR.exists():
         print(
@@ -413,13 +499,10 @@ def main() -> int:
     tokenizer = SubwordTokenizer.load(TOKENIZADOR)
     print(f"tokenizador: {tokenizer.vocab_size} tokens ({len(tokenizer.merges)} fusiones)")
 
-    train_corpus = documentos("train")
-    val_corpus = documentos("validacion")
-    train = construir(tokenizer, train_corpus, "train")
-    val = construir(tokenizer, val_corpus, "val")
-    print(f"documentos: {len(train_corpus)} train / {len(val_corpus)} val")
-    print(f"ventanas: {len(train.ventanas)} train / {len(val.ventanas)} val")
-    print(f"tokens: {train.tokens:,} train / {val.tokens:,} val")
+    preparado = _preparar_corpus(tokenizer, ruta_externo)
+    if preparado is None:
+        return 2
+    train, train_solo_docs, val, train_documentos, val_corpus = preparado
 
     uniforme = math.log(tokenizer.vocab_size)
     unigram_train = entropia_unigram(train, train, tokenizer.vocab_size)
@@ -436,13 +519,19 @@ def main() -> int:
         SubwordNcmConfig(
             d_model=config.d_model,
             blocks=config.blocks,
-            entrenar_fragmento=True,
+            entrenar_fragmento=not config.congelar_fragmento,
+            dropout=config.dropout,
         ),
     )
     fragmento_params = sum(p.numel() for p in modelo.fragment.parameters())
     print(f"\nmodelo: {modelo}")
-    print(f"  fragmento DESCOnGELADO: {fragmento_params:,} parametros van a recibir gradiente")
+    if config.congelar_fragmento:
+        print(f"  fragmento CONGELADO: {fragmento_params:,} parametros, sin gradiente (linea base)")
+    else:
+        print(f"  fragmento DESCOnGELADO: {fragmento_params:,} parametros van a recibir gradiente")
     print(f"  parametros entrenables en total: {modelo.contar_entrenables():,}")
+    if config.weight_decay or config.dropout:
+        print(f"  regularizacion: weight_decay {config.weight_decay} · dropout {config.dropout}")
 
     arranque = time.perf_counter()
     historial, mejor_epoca, estado = entrenar(modelo, train, val, config)
@@ -473,6 +562,15 @@ def main() -> int:
     print(f"{'si' if bate else 'NO'} ({mejor_fila['val_perdida']:.3f} frente a {unigram_val:.3f})")
     print(f"tiempo total: {minutos:.1f} min · checkpoint en {config.salida}")
 
+    # Memorizacion: se mide sobre los DOCUMENTOS de train, no sobre el corpus externo. Medir sobre
+    # tres megas de Wikipedia diria cuanto recuerda de Wikipedia, que no es la pregunta.
+    train_docs_medida = medir(modelo, train_solo_docs, config.batch)
+    brecha = train_docs_medida.top1_sin_espacio - mejor_fila["val_top1_sin_espacio"]
+    print(
+        f"memorizacion (train docs, sin espacio): {train_docs_medida.top1_sin_espacio:.2f} % · "
+        f"brecha train-val {brecha:+.2f} puntos"
+    )
+
     informe = {
         "tokenizador": str(TOKENIZADOR.relative_to(RAIZ)).replace("\\", "/"),
         "vocab_size": tokenizer.vocab_size,
@@ -484,8 +582,17 @@ def main() -> int:
             "epochs": config.epochs,
             "batch": config.batch,
             "learning_rate": config.learning_rate,
+            "weight_decay": config.weight_decay,
+            "dropout": config.dropout,
+            "fragmento_congelado": config.congelar_fragmento,
         },
-        "documentos_train": len(train_corpus),
+        "corpus_externo": (
+            str(ruta_externo).replace("\\", "/") if ruta_externo is not None else None
+        ),
+        "tokens_train_docs": train_solo_docs.tokens,
+        "top1_sin_espacio_train_docs_pct": round(train_docs_medida.top1_sin_espacio, 2),
+        "brecha_train_val_puntos": round(brecha, 2),
+        "documentos_train": len(train_documentos),
         "documentos_val": len(val_corpus),
         "tokens_train": train.tokens,
         "tokens_val": val.tokens,

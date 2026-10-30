@@ -94,6 +94,8 @@ class SubwordNcmConfig:
     seed: int = 1103
     device: str = "cpu"
     entrenar_fragmento: bool = False
+    dropout: float = 0.0
+    """Dropout en la atencion del fragmento. ``0.0`` por omision: es como se midio el prompt 45."""
 
     def __post_init__(self) -> None:
         if self.d_model <= 0 or self.blocks <= 0:
@@ -143,6 +145,7 @@ class SubwordNcm(nn.Module):
                 layer_start=0,
                 layer_end=self.config.blocks - 1,
                 seed=self.config.seed,
+                dropout=self.config.dropout,
             ),
             device=self.config.device,
         )

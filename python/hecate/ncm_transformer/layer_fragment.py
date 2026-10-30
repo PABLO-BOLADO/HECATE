@@ -148,6 +148,8 @@ class FragmentConfig:
         layer_end: Última capa global que cubre este fragmento (inclusive).
         seed: Semilla de inicialización determinista.
         rms_eps: Epsilon numérico de RMSNorm.
+        dropout: Probabilidad de descarte en la atención. ``0.0`` lo desactiva, que es el valor por
+            omisión histórico: activarlo cambia el resultado de cualquier medida anterior.
     """
 
     d_model: int = 24
@@ -157,8 +159,11 @@ class FragmentConfig:
     layer_end: int = 0
     seed: int = 1103
     rms_eps: float = 1e-6
+    dropout: float = 0.0
 
     def __post_init__(self) -> None:
+        if not 0.0 <= self.dropout < 1.0:
+            raise FragmentError(f"dropout debe estar en [0, 1), vale {self.dropout}")
         if self.d_model <= 0 or self.d_ff <= 0 or self.n_heads <= 0:
             raise FragmentError("d_model, d_ff y n_heads deben ser positivos")
         if self.d_model % self.n_heads != 0:
@@ -225,6 +230,7 @@ class NcmBlock(nn.Module):
         self.n_heads = config.n_heads
         self.head_dim = config.head_dim
         self.d_model = config.d_model
+        self.dropout = config.dropout
         self.norm_attn = RMSNorm(config.d_model, config.rms_eps)
         self.qkv = nn.Linear(config.d_model, 3 * config.d_model, bias=False)
         self.out_proj = nn.Linear(config.d_model, config.d_model, bias=False)
@@ -234,7 +240,11 @@ class NcmBlock(nn.Module):
         self.down = nn.Linear(config.d_ff, config.d_model, bias=False)
 
     def forward(self, hidden: Tensor) -> Tensor:
-        """Aplica atención causal y SwiGLU sobre ``hidden`` de forma ``[B, T, D]``."""
+        """Aplica atención causal y SwiGLU sobre ``hidden`` de forma ``[B, T, D]``.
+
+        El dropout sólo actúa en modo entrenamiento: ``scaled_dot_product_attention`` ya lo ignora
+        cuando el módulo está en ``eval``, así que la inferencia no cambia al activarlo.
+        """
         batch, tokens, _ = hidden.shape
         normed = self.norm_attn(hidden)
         qkv = self.qkv(normed).view(batch, tokens, 3, self.n_heads, self.head_dim)
@@ -243,7 +253,7 @@ class NcmBlock(nn.Module):
         key = key.transpose(1, 2)
         value = value.transpose(1, 2)
         attended: Tensor = functional.scaled_dot_product_attention(
-            query, key, value, is_causal=True, dropout_p=0.0
+            query, key, value, is_causal=True, dropout_p=self.dropout if self.training else 0.0
         )
         attended = attended.transpose(1, 2).reshape(batch, tokens, self.d_model)
         after_attention = hidden + self.out_proj(attended)
