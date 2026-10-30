@@ -48,9 +48,7 @@ self.projection = nn.Linear(self.config.d_model, self.config.num_classes)
 `level_heads` sí existe, pero en **`NcmConditionedCodeHead`** (`:874`), que es otra clase:
 
 ```python
-self.level_heads = nn.ModuleList(
-    nn.Linear(...) for level in range(self.config.num_stages)
-)
+self.level_heads = nn.ModuleList(nn.Linear(...) for level in range(self.config.num_stages))
 ```
 
 La diferencia no es cosmética: `NcmCodeHead` predice **todas** las etapas en paralelo de una
