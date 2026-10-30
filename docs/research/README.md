@@ -47,6 +47,7 @@ propio.**
 | [`05-gap-analysis.md`](05-gap-analysis.md) | Las cinco preguntas del usuario, respondidas | Tabla pregunta/respuesta/evidencia/qué falta, con un camino para cada «no» |
 | [`06-architecture-proposal.md`](06-architecture-proposal.md) | ¿Qué se propone exactamente? | Firmas completas de `ModeController` y `ExpertRouter`, política de expertos y tabla de eficiencia priorizada |
 | [`07-implementation-plan.md`](07-implementation-plan.md) | ¿En qué orden se hace? | 7 fases con criterio de salida medible y, por fase, el riesgo de falsa salida |
+| [`08-ncm-transformer-objective.md`](08-ncm-transformer-objective.md) | ¿Qué se le pide aprender al transformer? | Objetivo elegido (causal LM) con su justificación medida: 18,4 s/época, ~97 épocas de presupuesto, y por qué MLM y el contraste con la cabeza se descartan |
 
 ---
 
