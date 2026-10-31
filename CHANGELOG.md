@@ -28,6 +28,32 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **La segunda medición del organismo, con cinco células heterogéneas y 140 tareas**, y su resultado:
+  **C 0,4157 < A 0,4267 · B 0,4267**. Ni `C > B >= A` ni `C = A` a mitad de coste: el criterio del
+  ADR 0026 **no se cumple y esta vez el conjunto rinde PEOR que la mejor célula**, que es la segunda
+  causa de reapertura de ese ADR. La causa está medida tarea a tarea: la cascada escala 11 veces y
+  **empeora en 5, con un delta medio de −0,0773 por escalada**; el reparto empata con A porque elige
+  la misma célula en las 70 tareas. **La cascada se desactiva por omisión** y la ontología sigue en
+  observación por una medición más. Ver `docs/benchmarks/emergence-v2.md` y `docs/adr/0026-bis-pluricellular-ontology-v2.md`.
+- **Cinco células heterogéneas medidas**: descargados `qwen2.5-3b` (2,1 GB) y `smollm2-135m` (105 MB)
+  porque en el equipo sólo había tres modelos sub-1B. El 3B gana razonamiento con **0,80** frente a
+  0,40 y **pierde** código (0,68) contra un modelo ocho veces menor. Ver `docs/benchmarks/expert-profiles-v2.md`.
+- **La quinta causa, que ningún prompt anterior había identificado**: el reparto sigue eligiendo una
+  sola célula con cinco células heterogéneas, porque `shortfall_matching` elige *la más barata que
+  cumple* y con umbral 0,40 medir 0,40 y medir 0,80 son lo mismo. El umbral colapsa la
+  heterogeneidad. Ver `docs/benchmarks/shortfall-heterogeneous.md`.
+- **Exploración ε-greedy** en el reparto (`Explorador`, `PoliticaDeExploracion`, `GeneradorLineal`:
+  xorshift64* con semilla, sin añadir dependencias) y **plan de reparto consciente de la confianza**
+  en el RouterSLM (`plan_de_reparto`, con rampa en vez de escalón). Ver `docs/benchmarks/exploration.md`
+  y `docs/benchmarks/router-slm-exploration.md`.
+- **El banco de calidad pasa de 100 a 140 tareas** con `Depuracion` y `UsoHerramientas`: las dos
+  dimensiones del perfil que no tenían ni una tarea. La depuración exige **dos** aciertos para no
+  puntuar por casualidad; el uso de herramientas exige **nombrar** la herramienta.
+- **Etiquetas históricas `v0.1.0` y `v0.2.0` reconstruidas** con el criterio de que apunten al commit
+  donde `Cargo.toml` cambia de versión. **`v0.5.1` no se crea**: su sección existe en el CHANGELOG
+  pero ningún commit declara esa versión, y una etiqueta inventada es peor que una ausente. Ver
+  `scripts/tag-historico.sh`.
+
 - **La NCM medida como compresor frente a `zstd -19` y `gzip -9`**: sobre los mismos 10 documentos,
   **NCM 1,488 · zstd 2,324 · gzip 2,271**. La NCM comprime un **36 % menos** que `zstd` y es **12×
   más lenta comprimiendo y 500× descomprimiendo**, con pérdida cero en los tres. El tokenizador se

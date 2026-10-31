@@ -1,9 +1,9 @@
 # ADR 0026 · HECATE es un organismo pluricelular; el orquestador es un órgano
 
-- **Estado:** aceptado como ontología, **en observación** como afirmación de emergencia
-  (ver §Resultado de la primera medición)
+- **Estado:** aceptado como ontología, **en observación** como afirmación de emergencia. Dos
+  mediciones negativas; queda una antes de revertir (ver [ADR 0026.bis](0026-bis-pluricellular-ontology-v2.md))
 - **Fecha:** 2026-10-31
-- **Fase:** `v3.7.0` (no publicada; la medición cierra `v3.6.2`)
+- **Fase:** sin tag de release; el trabajo vive en `[Unreleased]`
 - **Sustituye la ontología de:** [ADR 0025](0025-ncm-final-decision.md) (no su contenido)
 - **No implementa:** un ADR decide. Las piezas que lo hacen comprobable están en §Consecuencias
 
@@ -92,7 +92,6 @@ afirmación, no un hecho.
 La comparación se hizo (ticket 11 del prompt 47) y **no dio emergencia**: A 0,4287 · B 0,4337 · C
 0,4337 sobre 50 tareas, todas a 822 ms de `p50`. La condición de esta §Consecuencias se cumple, así que
 **el ADR queda en observación y la versión se publica como `v3.6.2`**, sin tag de release menor.
-
 Lo importante es **por qué**, porque decide qué hacer después: `1 de 50` tareas admitía más de una
 célula candidata. El reparto elige `qwen2.5-0.5b` en 49 de 50 porque en razonamiento sólo esa célula
 llega al mínimo de 0,40 que exige `Requisitos::estimar`, y la cascada escaló `0/50` porque no había a
@@ -103,6 +102,32 @@ Lo que hace falta para volver a medirlo no es más código: es un tejido donde l
 suficiente como para que el reparto tenga dos opciones en la mayoría de las tareas, y un separador de
 confianza mejor que `exp(media logprob)` de modelos de 0,5 B. Ver
 [`docs/benchmarks/emergence.md`](../benchmarks/emergence.md) §4.1 y §4.2.
+
+## Resultado de la segunda medición — **condición de reapertura 2 cumplida**
+
+El prompt 48 cambió las condiciones (cinco células de 135 M a 3 B, 140 tareas con las cuatro
+dimensiones, exploración ε-greedy) y volvió a medir. El resultado **empeoró**:
+
+| Configuración | Nota | p50 | Tokens | Escaladas |
+| --- | --- | --- | --- | --- |
+| A una célula | **0,4267** | 2 201 ms | 33,7 | 0/70 |
+| B reparto | **0,4267** | 2 201 ms | 33,7 | 0/70 |
+| B+cascada | 0,4145 | 2 514 ms | 37,0 | 11/70 |
+| **C organismo** | **0,4157** | 2 514 ms | 36,8 | 11/70 |
+
+**`C < A`, así que la segunda condición de reapertura de este ADR se ha cumplido.** La cascada empeora
+5 de 11 escaladas con un delta medio de **−0,0773** por escalada.
+
+Pero la lectura precisa —y es la que decide qué se hace— es que **el fallo está en un órgano, no en la
+hipótesis**: el reparto empata con A, los posteriores no cambiaron nada, la exploración no se ejerció,
+y **ninguna pieza añadida en el prompt 48 ha empeorado nada**. La regresión viene de la cascada
+conformal, calibrada sobre una confianza que el ticket 6 ya midió como mala.
+
+**Decisión:** la cascada se desactiva por omisión y esta ontología **sigue en observación por una
+medición más**. Si la tercera vuelve a salir negativa **sin** la cascada, se revierte al ADR 0025. Todo
+el razonamiento, las palancas concretas para el prompt 49 y las alternativas descartadas están en
+[ADR 0026.bis](0026-bis-pluricellular-ontology-v2.md); los datos, en
+[`docs/benchmarks/emergence-v2.md`](../benchmarks/emergence-v2.md).
 
 ## Alternativas consideradas
 

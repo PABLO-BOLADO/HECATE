@@ -918,6 +918,79 @@ fn criterio(a: &Agregado, b: &Agregado, c: &Agregado) -> String {
     }
 }
 
+/// Diagnóstico de la escalada: ¿subir mejora o empeora?
+///
+/// Es la pregunta que decide si `C < A` es un fallo del organismo o ruido. Para cada tarea en la que
+/// la cascada escaló se compara la nota de la célula que habría atendido sin escalar (la más barata
+/// que cumple) con la de la que atendió de verdad. Si escalar **baja** la nota, la cascada no está
+/// gastando cómputo en las tareas difíciles: está gastándolo en las que la barata hacía bien.
+fn diagnostico_de_escalada(
+    volcado: &Volcado,
+    evaluacion: &[&'static Tarea],
+    celulas: &[CelulaPerfilada],
+    cascada: &CascadaConformal,
+) {
+    println!("\n--- ¿escalar mejora o empeora? ---");
+    let mut mejoran = 0_usize;
+    let mut empeoran = 0_usize;
+    let mut iguales = 0_usize;
+    let mut delta = 0.0_f64;
+
+    for tarea in evaluacion {
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        let confianza =
+            |celula: &CelulaPerfilada| Some(volcado.fila(tarea.id, &celula.experto_id).confianza);
+        let Some(reparto) = repartir_en_cascada(&requisitos, celulas, cascada, confianza, MARGEN)
+        else {
+            continue;
+        };
+        if !reparto.escalada {
+            continue;
+        }
+        let barata = shortfall_matching(&requisitos, celulas, MARGEN).map(|r| r.elegida);
+        let Some(barata) = barata else { continue };
+        let nota_barata = contencion(tarea, &volcado.fila(tarea.id, &barata.experto_id).respuesta);
+        let nota_elegida = contencion(
+            tarea,
+            &volcado
+                .fila(tarea.id, &reparto.elegida.experto_id)
+                .respuesta,
+        );
+        delta += f64::from(nota_elegida - nota_barata);
+        if nota_elegida > nota_barata {
+            mejoran += 1;
+        } else if nota_elegida < nota_barata {
+            empeoran += 1;
+        } else {
+            iguales += 1;
+        }
+    }
+
+    let total = mejoran + empeoran + iguales;
+    println!(
+        "escaladas {total}: mejoran {mejoran}, empeoran {empeoran}, iguales {iguales}, \
+         delta medio {:+.4}",
+        if total == 0 {
+            0.0
+        } else {
+            delta / total as f64
+        }
+    );
+    match mejoran.cmp(&empeoran) {
+        std::cmp::Ordering::Less => println!(
+            "LA ESCALADA PERJUDICA: empeora en {empeoran} tareas y solo mejora en {mejoran}. La \
+             confianza no esta separando acertar de fallar, asi que la cascada gasta computo donde \
+             no hacia falta."
+        ),
+        std::cmp::Ordering::Greater => {
+            println!("LA ESCALADA AYUDA: mejora en {mejoran} tareas y empeora en {empeoran}.");
+        }
+        std::cmp::Ordering::Equal => {
+            println!("LA ESCALADA ES NEUTRA en calidad sobre esta muestra.");
+        }
+    }
+}
+
 /// Corre el analisis completo sobre un volcado y devuelve el veredicto.
 ///
 /// Existe para que el experimento del prompt 47 y el del prompt 48 usen **el mismo** analisis. Una
@@ -1007,6 +1080,8 @@ fn ejecutar(volcado: &Volcado, ruta_perfiles: &std::path::Path) -> String {
         explorador.exploraciones(),
         explorador.tasa_observada()
     );
+
+    diagnostico_de_escalada(volcado, &evaluacion, &celulas, &cascada);
 
     criterio(&agregado_una, &agregado_reparto, &agregado_organismo)
 }
