@@ -76,7 +76,24 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   porque con `alpha = 0,25` la cascada escala 70 de 70 y el tejido nunca llega a ejecutarse. La
   afirmación correcta es «no se ha podido medir el tejido», no «el tejido no sirve».
 
-### Añadido
+### Añadido en la primera medición (prompt 47)
+
+- **`scripts/train-ncm-transformer.py`**, el entrenamiento del transformer de la NCM que nunca se
+  había hecho. Descongela `NcmLayerFragment` (`SubwordNcmConfig(entrenar_fragmento=True)`, nuevo,
+  con valor por omisión `False` para no invalidar las medidas anteriores) y lo entrena con objetivo
+  causal sobre subpalabras. El checkpoint se elige por **menor pérdida de validación**, no por mayor
+  top-1, para no elegir con la misma métrica que se publica.
+- **`scripts/evaluate-ncm-transformer.py`**, que compara el modelo congelado contra el entrenado con
+  el mismo instrumento y aplica la puerta `top1_sin_espacio >= 15 %` del prompt 45.
+- **`hecate.ncm_tokenizer.recuperacion`**: la conversión `id -> bytes` y la relación entre top-1 y
+  bytes recuperados, extraídas a un módulo porque las usan **dos** instrumentos y dos copias
+  acabarían midiendo cosas distintas. Añade `porcentaje_bytes_sin`, la variante que ignora el token
+  espacio.
+- **`docs/research/08-ncm-transformer-objective.md`**, el objetivo elegido y los criterios de parada,
+  fijados **antes** de ver la curva, con el presupuesto de tiempo medido (18,4 s/época a 32
+  dimensiones).
+
+### Añadido en la segunda medición (prompt 48)
 
 - **La segunda medición del organismo, con cinco células heterogéneas y 140 tareas**, y su resultado:
   **C 0,4157 < A 0,4267 · B 0,4267**. Ni `C > B >= A` ni `C = A` a mitad de coste: el criterio del
@@ -212,47 +229,7 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 - **ADR 0025**, que sustituye a ADR 0020 y cierra la línea: HECATE es un orquestador de LLMs y la NCM
   es un compresor de bytes.
 
-### Corregido
-
-- **El reparto del corpus se derivaba del contenido y eso volvía a mover el holdout.** La primera
-  versión del ticket 1 usaba `cubo = sha256(texto) % 100`, que arregla que añadir un documento mueva
-  a los demás pero **reasigna el documento editado**: con 20 de 100 cubos en validación y test, cada
-  corrección de prosa tiene un 20 % de probabilidad de cambiar de partición. Medido al escribir este
-  mismo prompt: cuatro documentos editados y dos nuevos invalidaron el manifiesto y obligaron a
-  **repetir la matriz entera** con el cubo derivado de la ruta. Queda fijado en
-  `test_editar_un_documento_no_lo_mueve_de_particion`.
-- **La confianza del estimador bayesiano del enunciado daba 0,63 con una sola observación.**
-  `1 - exp(-n)` con `n = 1` no es «confianza baja», y el test que la declaraba baja habría fallado. Se
-  añadió la constante `tau = 20`: `n = 1` da 0,049 y `n = 100` da 0,993.
-- **Las dos políticas del A/B daban resultados idénticos** (22,92 de arrepentimiento, 101/200) porque
-  ninguna exploraba: un par sin medir vale `-inf` en EWMA y `-0,25` en ODAR, así que ambas se quedan
-  con el primero para siempre. Se añadió una exploración del 10 % **igual para las dos**, y el defecto
-  queda fijado como test porque también afecta al router de producción.
-- **`docs/adr/README.md` no indexaba el ADR 0024.** Fila añadida junto a la del 0025.
-
-## Prompt 45 (misma versión sin publicar)
-
-Los cambios del prompt 45 quedan aquí porque comparten la misma versión sin publicar; van después de
-los del prompt 46 por orden cronológico inverso.
-
-### Añadido
-
-- **`scripts/train-ncm-transformer.py`**, el entrenamiento del transformer de la NCM que nunca se
-  había hecho. Descongela `NcmLayerFragment` (`SubwordNcmConfig(entrenar_fragmento=True)`, nuevo,
-  con valor por omisión `False` para no invalidar las medidas anteriores) y lo entrena con objetivo
-  causal sobre subpalabras. El checkpoint se elige por **menor pérdida de validación**, no por mayor
-  top-1, para no elegir con la misma métrica que se publica.
-- **`scripts/evaluate-ncm-transformer.py`**, que compara el modelo congelado contra el entrenado con
-  el mismo instrumento y aplica la puerta `top1_sin_espacio >= 15 %` del prompt 45.
-- **`hecate.ncm_tokenizer.recuperacion`**: la conversión `id -> bytes` y la relación entre top-1 y
-  bytes recuperados, extraídas a un módulo porque las usan **dos** instrumentos y dos copias
-  acabarían midiendo cosas distintas. Añade `porcentaje_bytes_sin`, la variante que ignora el token
-  espacio.
-- **`docs/research/08-ncm-transformer-objective.md`**, el objetivo elegido y los criterios de parada,
-  fijados **antes** de ver la curva, con el presupuesto de tiempo medido (18,4 s/época a 32
-  dimensiones).
-
-### Corregido
+### Corregido en la primera medición (prompt 47)
 
 - **El evaluador de subpalabras medía la tarea equivocada.** `for objetivo, _ in grupo` desempaqueta
   el **primer** elemento del par —la entrada— en vez del objetivo, así que la tarea causal se estaba
@@ -281,7 +258,30 @@ los del prompt 46 por orden cronológico inverso.
   procedimiento para las dos placas y el instrumento que mide p50 y p95 por categoría entre
   ellas. **Ninguno de los dos se ha ejecutado**: no hay acceso físico a las placas.
 
-### Corregido
+### Corregido en la segunda medición (prompt 48)
+
+- **El reparto del corpus se derivaba del contenido y eso volvía a mover el holdout.** La primera
+  versión del ticket 1 usaba `cubo = sha256(texto) % 100`, que arregla que añadir un documento mueva
+  a los demás pero **reasigna el documento editado**: con 20 de 100 cubos en validación y test, cada
+  corrección de prosa tiene un 20 % de probabilidad de cambiar de partición. Medido al escribir este
+  mismo prompt: cuatro documentos editados y dos nuevos invalidaron el manifiesto y obligaron a
+  **repetir la matriz entera** con el cubo derivado de la ruta. Queda fijado en
+  `test_editar_un_documento_no_lo_mueve_de_particion`.
+- **La confianza del estimador bayesiano del enunciado daba 0,63 con una sola observación.**
+  `1 - exp(-n)` con `n = 1` no es «confianza baja», y el test que la declaraba baja habría fallado. Se
+  añadió la constante `tau = 20`: `n = 1` da 0,049 y `n = 100` da 0,993.
+- **Las dos políticas del A/B daban resultados idénticos** (22,92 de arrepentimiento, 101/200) porque
+  ninguna exploraba: un par sin medir vale `-inf` en EWMA y `-0,25` en ODAR, así que ambas se quedan
+  con el primero para siempre. Se añadió una exploración del 10 % **igual para las dos**, y el defecto
+  queda fijado como test porque también afecta al router de producción.
+- **`docs/adr/README.md` no indexaba el ADR 0024.** Fila añadida junto a la del 0025.
+
+## Prompt 45 (misma versión sin publicar)
+
+Los cambios del prompt 45 quedan aquí porque comparten la misma versión sin publicar; van después de
+los del prompt 46 por orden cronológico inverso.
+
+### Corregido en las herramientas de medición
 
 - **`scripts/verify.sh` no llegaba al final en este árbol de trabajo.** El paso 12 buscaba el
   binario en `target/debug/` escrito a mano, y aquí `.cargo/config.toml` redirige el directorio de
