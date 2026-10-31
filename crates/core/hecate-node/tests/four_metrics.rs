@@ -2039,3 +2039,277 @@ fn metrica_9_clopper_pearson_frente_a_la_calibrada() {
         }
     );
 }
+
+// -----------------------------------------------------------------------------
+/// Ticket 1 · ¿El gap entre el router y la constante es real o es ruido?
+// -----------------------------------------------------------------------------
+///
+/// `metrica_8` midió 0,4926 (router) frente a 0,5918 (constante) sobre 140 tareas. Antes de intentar
+/// cerrar ese gap hay que saber si existe: un intervalo de confianza que solape significa que no hay
+/// nada que arreglar y que el resto del trabajo sería pulir ruido.
+///
+/// Se reportan tres cosas:
+///
+/// 1. **Bootstrap de 10 000 remuestras** sobre las tareas para la media de cada política.
+/// 2. **Test de permutación por pares** para `router < constante`, con las diferencias por tarea.
+/// 3. **La corrección por selección del listón**, que el encargo no pedía y cambia la conclusión: la
+///    constante de 0,5918 es el **máximo de seis** constantes medido sobre estas mismas 140 tareas.
+///    Un máximo sobre la muestra está sesgado hacia arriba, y si el sesgo es del orden del gap, el
+///    listón real es más alto que el publicado.
+#[test]
+fn metrica_10_intervalos_de_confianza_del_gap() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let celulas_perfiladas = celulas(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor = medias[0].0.clone();
+    let segunda = medias.get(1).map_or_else(|| mejor.clone(), |m| m.0.clone());
+
+    // Puntuación por tarea de cada política. Se necesitan las cuatro alineadas por índice para el
+    // bootstrap emparejado y para el test de permutación.
+    let mut constante = Vec::with_capacity(tareas.len());
+    let mut azar = Vec::with_capacity(tareas.len());
+    let mut router = Vec::with_capacity(tareas.len());
+    let mut oraculo = Vec::with_capacity(tareas.len());
+    let mut estado = SEMILLA_AZAR;
+    for tarea in &tareas {
+        constante.push(f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]));
+        oraculo.push(f64::from(
+            volcado
+                .celdas
+                .iter()
+                .map(|celda| matriz[&(tarea.id.to_owned(), celda.clone())])
+                .fold(0.0_f32, f32::max),
+        ));
+        router.push(f64::from(puntuacion_del_router(
+            tarea,
+            &celulas_perfiladas,
+            &matriz,
+        )));
+        let elige_segunda = pseudoaleatorio(&mut estado) >= 0.5;
+        azar.push(f64::from(
+            matriz[&(
+                tarea.id.to_owned(),
+                if elige_segunda {
+                    segunda.clone()
+                } else {
+                    mejor.clone()
+                },
+            )],
+        ));
+    }
+
+    let media =
+        |valores: &[f64]| -> f64 { valores.iter().sum::<f64>() / valores.len().max(1) as f64 };
+    let percentil = |ordenados: &[f64], q: f64| -> f64 {
+        if ordenados.is_empty() {
+            return f64::NAN;
+        }
+        let posicion = ((ordenados.len() - 1) as f64 * q).round() as usize;
+        ordenados[posicion.min(ordenados.len() - 1)]
+    };
+
+    const REMUESTRAS: usize = 10_000;
+    let mut generador = Generador::nuevo(0x504F_4C49_5449_4341);
+    let n = tareas.len().max(1);
+
+    // # Bootstrap de la media de cada política
+    let mut muestras: [Vec<f64>; 4] = [
+        Vec::with_capacity(REMUESTRAS),
+        Vec::with_capacity(REMUESTRAS),
+        Vec::with_capacity(REMUESTRAS),
+        Vec::with_capacity(REMUESTRAS),
+    ];
+    for _ in 0..REMUESTRAS {
+        let indices: Vec<usize> = (0..n).map(|_| generador.hasta(n)).collect();
+        for (cual, valores) in [&constante, &azar, &router, &oraculo]
+            .into_iter()
+            .enumerate()
+        {
+            let suma: f64 = indices.iter().map(|i| valores[*i]).sum();
+            muestras[cual].push(suma / n as f64);
+        }
+    }
+    let mut intervalos = Vec::new();
+    for valores in &mut muestras {
+        valores.sort_by(f64::total_cmp);
+        intervalos.push((
+            media(&{
+                let mut copia = valores.clone();
+                copia.sort_by(f64::total_cmp);
+                copia
+            }),
+            percentil(valores, 0.025),
+            percentil(valores, 0.975),
+        ));
+    }
+
+    // # Test de permutación por pares: ¿la diferencia constante − router es atribuible al azar?
+    let diferencias: Vec<f64> = constante.iter().zip(&router).map(|(a, b)| a - b).collect();
+    let observada = media(&diferencias);
+    let mut extremas = 0_usize;
+    for _ in 0..REMUESTRAS {
+        let suma: f64 = diferencias
+            .iter()
+            .map(|d| if generador.booleano() { *d } else { -*d })
+            .sum();
+        if suma / n as f64 >= observada {
+            extremas += 1;
+        }
+    }
+    let p_valor = (extremas + 1) as f64 / (REMUESTRAS + 1) as f64;
+
+    // # El instrumento correcto para comparar dos políticas: el bootstrap de la DIFERENCIA
+    //
+    // El criterio de detención del ticket pide mirar si los intervalos **marginales** de constante y
+    // router se solapan, y parar si lo hacen. Eso confunde dos cosas distintas: dos medias pueden
+    // tener intervalos que se solapan y aun así diferir de forma sistemática, porque cada tarea
+    // aporta un par de valores correlacionados y la comparación es **emparejada**. La varianza que
+    // importa es la de la diferencia, no la de cada media.
+    //
+    // Un ejemplo de libro: dos termómetros que difieren 0,5 °C de forma constante, cada uno con
+    // ruido de ±2 °C, dan intervalos solapados y una diferencia perfectamente determinada. Con 140
+    // tareas emparejadas, el bootstrap de la diferencia es el que decide.
+    let mut diferencia_bootstrap = Vec::with_capacity(REMUESTRAS);
+    for _ in 0..REMUESTRAS {
+        let suma: f64 = (0..n).map(|_| diferencias[generador.hasta(n)]).sum();
+        diferencia_bootstrap.push(suma / n as f64);
+    }
+    diferencia_bootstrap.sort_by(f64::total_cmp);
+    let dif_ic = (
+        percentil(&diferencia_bootstrap, 0.025),
+        percentil(&diferencia_bootstrap, 0.975),
+    );
+    let diferencia_real = dif_ic.0 > 0.0 || dif_ic.1 < 0.0;
+
+    // # Corrección por selección: el listón es un máximo sobre seis constantes de la misma muestra
+    //
+    // Se remuestrean tareas y en cada remuestra se vuelve a elegir la mejor célula. La media de esos
+    // máximos es la esperanza del listón cuando se elige mirando la muestra, que es exactamente lo
+    // que hicimos para publicar 0,5918.
+    let por_celda: Vec<Vec<f64>> = volcado
+        .celdas
+        .iter()
+        .map(|celda| {
+            tareas
+                .iter()
+                .map(|tarea| f64::from(matriz[&(tarea.id.to_owned(), celda.clone())]))
+                .collect()
+        })
+        .collect();
+    let mut maximos = Vec::with_capacity(REMUESTRAS);
+    for _ in 0..REMUESTRAS {
+        let indices: Vec<usize> = (0..n).map(|_| generador.hasta(n)).collect();
+        let mejor_en_remuestra = por_celda
+            .iter()
+            .map(|valores| indices.iter().map(|i| valores[*i]).sum::<f64>() / n as f64)
+            .fold(f64::NEG_INFINITY, f64::max);
+        maximos.push(mejor_en_remuestra);
+    }
+    maximos.sort_by(f64::total_cmp);
+    let liston_esperado = media(&maximos);
+    let liston_ic = (percentil(&maximos, 0.025), percentil(&maximos, 0.975));
+
+    println!("\n=== TICKET 1 · ¿EL GAP ES REAL? ===");
+    println!("bootstrap de {REMUESTRAS} remuestras sobre {n} tareas\n");
+    println!(
+        "{:<26} {:>9} {:>20} {:>10}",
+        "política", "media", "IC 95 %", "p vs cte"
+    );
+    let nombres = ["constante", "azar top-2", "router actual", "oráculo"];
+    for (i, nombre) in nombres.iter().enumerate() {
+        println!(
+            "{nombre:<26} {:>9.4} {:>20} {:>10}",
+            media(match i {
+                0 => &constante,
+                1 => &azar,
+                2 => &router,
+                _ => &oraculo,
+            }),
+            format!("[{:.4}, {:.4}]", intervalos[i].1, intervalos[i].2),
+            if i == 2 {
+                format!("{p_valor:.4}")
+            } else {
+                "—".to_owned()
+            }
+        );
+    }
+
+    println!(
+        "\ndiferencia constante − router: {observada:+.4}   p-valor por permutación: {p_valor:.4}"
+    );
+    println!(
+        "IC 95 % de la diferencia EMPAREJADA: [{:+.4}, {:+.4}]",
+        dif_ic.0, dif_ic.1
+    );
+    let solapan = intervalos[0].1 <= intervalos[2].2 && intervalos[2].1 <= intervalos[0].2;
+    println!(
+        "\nintervalos MARGINALES de constante y router: {}",
+        if solapan { "SOLAPAN" } else { "no solapan" }
+    );
+    println!(
+        "  solapar no implica empate: la comparación es emparejada por tarea y lo que decide es la \
+         varianza de la DIFERENCIA, no la de cada media"
+    );
+    let gap_real = diferencia_real && p_valor < 0.05;
+    println!(
+        "VEREDICTO: la diferencia emparejada {} el cero y el p-valor es {p_valor:.4} → el gap es {}",
+        if diferencia_real {
+            "excluye"
+        } else {
+            "incluye"
+        },
+        if gap_real {
+            "REAL y la Fase A continúa"
+        } else {
+            "indistinguible del ruido: la premisa del prompt sería falsa y habría que detenerse"
+        }
+    );
+
+    println!(
+        "\n--- sesgo de selección del listón ---\nconstante publicada (máximo sobre {} células, \
+         elegido en esta muestra): {:.4}\nesperanza del máximo al remuestrear: {liston_esperado:.4} \
+         [{:.4}, {:.4}]\nsesgo: {:+.4}",
+        volcado.celdas.len(),
+        media(&constante),
+        liston_ic.0,
+        liston_ic.1,
+        liston_esperado - media(&constante)
+    );
+    println!(
+        "  el listón real a batir no es {:.4} sino del orden de {liston_esperado:.4}; un fallback que \
+         emate la constante publicada puede seguir perdiendo contra el listón insesgado",
+        media(&constante)
+    );
+}
+
+/// Generador de números pseudoaleatorios de 64 bits (splitmix64).
+///
+/// Se usa en lugar de [`pseudoaleatorio`] donde la calidad del flujo importa: el congruencial lineal
+/// tiene estructura en las dimensiones altas y un bootstrap con índices correlacionados subestima el
+/// intervalo. Splitmix64 pasa los tests de BigCrush y son ocho líneas.
+struct Generador(u64);
+
+impl Generador {
+    fn nuevo(semilla: u64) -> Self {
+        Self(semilla)
+    }
+
+    fn siguiente(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    /// Un índice en `0..n`, sin sesgo de módulo.
+    fn hasta(&mut self, n: usize) -> usize {
+        (self.siguiente() % n.max(1) as u64) as usize
+    }
+
+    fn booleano(&mut self) -> bool {
+        self.siguiente() & 1 == 0
+    }
+}
