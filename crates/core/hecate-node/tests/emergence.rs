@@ -65,8 +65,8 @@ use std::path::PathBuf;
 use mesh_orchestrator::{CelulaDelTejido, PoliticaDeCascada, TissueTopology};
 use mesh_quality::benchmark_quality::{Categoria, TAREAS, Tarea};
 use mesh_router::{
-    CascadaConformal, CelulaPerfilada, Dimension, DimensionPosteriors, ExpertProfile, Requisitos,
-    SkillTag, repartir_en_cascada, shortfall_matching,
+    CascadaConformal, CelulaPerfilada, Dimension, DimensionPosteriors, ExpertProfile, Explorador,
+    PoliticaDeExploracion, Requisitos, SkillTag, repartir_en_cascada, shortfall_matching,
 };
 use serde_json::Value;
 
@@ -130,6 +130,10 @@ struct Fila {
 /// El volcado del script de medida.
 #[derive(Debug, Clone)]
 struct Volcado {
+    /// Cuantas tareas declara el volcado. Se lee del fichero y NO se compara con `TAREAS.len()`:
+    /// el volcado del prompt 47 se midio con cien tareas y el banco tiene hoy ciento cuarenta, y
+    /// exigir que coincidan invalidaria una medida historica que sigue siendo correcta.
+    tareas: usize,
     celdas: Vec<String>,
     filas: BTreeMap<(String, String), Fila>,
     /// Veredicto del criterio de aceptación tal y como se publicó en el informe.
@@ -145,19 +149,36 @@ impl Volcado {
 }
 
 /// Ruta del volcado de medidas, relativa al paquete del test.
+///
+/// Se puede sustituir por variable de entorno para que el mismo analisis sirva al experimento del
+/// prompt 47 (tres celulas, cien tareas) y al del prompt 48 (cinco celulas, ciento cuarenta).
+/// Duplicar el fichero habria dejado dos copias del mismo analisis y la segunda se quedaria atras.
 fn ruta_volcado() -> PathBuf {
+    if let Ok(ruta) = std::env::var("HECATE_EMERGENCE_VOLCADO") {
+        return PathBuf::from(ruta);
+    }
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/emergence-raw.json")
 }
 
 /// Ruta de los perfiles medidos por el instrumento del ticket 2.
 fn ruta_perfiles() -> PathBuf {
+    if let Ok(ruta) = std::env::var("HECATE_EMERGENCE_PERFILES") {
+        return PathBuf::from(ruta);
+    }
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/expert-profiles.json")
 }
 
 /// Carga el volcado que dejó `scripts/measure-emergence.py`.
 fn cargar() -> Volcado {
-    let ruta = ruta_volcado();
-    let texto = std::fs::read_to_string(&ruta).unwrap_or_else(|error| {
+    cargar_de(&ruta_volcado())
+}
+
+/// Carga un volcado de la ruta indicada.
+///
+/// Entra por panico y no por `Result` a proposito: en un test, un volcado que no se puede leer no es
+/// un caso a manejar, es un fallo que hay que ver. El mensaje dice como regenerarlo.
+fn cargar_de(ruta: &std::path::Path) -> Volcado {
+    let texto = std::fs::read_to_string(ruta).unwrap_or_else(|error| {
         panic!(
             "no se pudo leer {}: {error}. Ejecuta `python scripts/measure-emergence.py`.",
             ruta.display()
@@ -194,8 +215,12 @@ fn cargar() -> Volcado {
         .as_str()
         .unwrap_or("pendiente")
         .to_owned();
+    let tareas = datos["tareas"]
+        .as_u64()
+        .expect("el volcado declara cuantas tareas midio") as usize;
 
     Volcado {
+        tareas,
         celdas,
         filas,
         veredicto_publicado,
@@ -212,6 +237,11 @@ fn dimension_de(categoria: Categoria) -> Option<Dimension> {
         Categoria::Matematicas | Categoria::Razonamiento | Categoria::Conocimiento => {
             Some(Dimension::Razonamiento)
         }
+        // Las dos categorias que el prompt 48 anadio al banco. Antes de eso, dos de las cuatro
+        // dimensiones del perfil NO participaban en la medicion del organismo, y el resultado del
+        // prompt 47 se leyo como si hubiera fallado en cuatro cuando solo se probo en dos.
+        Categoria::Depuracion => Some(Dimension::Depuracion),
+        Categoria::UsoHerramientas => Some(Dimension::UsoHerramientas),
         Categoria::Creatividad => None,
     }
 }
@@ -230,15 +260,25 @@ fn mediana(valores: &[f64]) -> f64 {
 ///
 /// Pares para medir perfiles y calibrar; impares para evaluar. El índice es el del banco, así que la
 /// partición es reproducible y no depende del orden en que el script midió.
-fn particion() -> (Vec<&'static Tarea>, Vec<&'static Tarea>) {
+fn particion(volcado: &Volcado) -> (Vec<&'static Tarea>, Vec<&'static Tarea>) {
+    // Solo las tareas que el volcado midio. El del prompt 47 tiene cien y el del 48 ciento cuarenta,
+    // y la particion tiene que ser la del experimento que se esta analizando, no la del banco actual.
     let mut calibracion = Vec::new();
     let mut evaluacion = Vec::new();
-    for (indice, tarea) in TAREAS.iter().enumerate() {
-        if indice % 2 == 0 {
+    let mut presentes = 0_usize;
+    for tarea in &TAREAS {
+        if !volcado
+            .filas
+            .contains_key(&(tarea.id.to_owned(), volcado.celdas[0].clone()))
+        {
+            continue;
+        }
+        if presentes.is_multiple_of(2) {
             calibracion.push(tarea);
         } else {
             evaluacion.push(tarea);
         }
+        presentes += 1;
     }
     (calibracion, evaluacion)
 }
@@ -259,8 +299,12 @@ fn latencias(volcado: &Volcado, celda: &str) -> Vec<f64> {
 /// tareas por dimensión). No se remiden aquí: hacerlo con las tareas que luego se puntúan sería
 /// calibrar el router con el examen. La latencia sí es de hoy, porque es la que ordena el coste.
 fn perfiles(volcado: &Volcado) -> BTreeMap<String, ExpertProfile> {
-    let ruta = ruta_perfiles();
-    let texto = std::fs::read_to_string(&ruta)
+    perfiles_de(volcado, &ruta_perfiles())
+}
+
+/// Carga los perfiles de la ruta indicada y les pone la latencia de hoy.
+fn perfiles_de(volcado: &Volcado, ruta: &std::path::Path) -> BTreeMap<String, ExpertProfile> {
+    let texto = std::fs::read_to_string(ruta)
         .unwrap_or_else(|error| panic!("no se pudo leer {}: {error}", ruta.display()));
     let datos: Value = serde_json::from_str(&texto).expect("el fichero de perfiles no es JSON");
 
@@ -374,6 +418,10 @@ struct Agregado {
     tokens_medios: f64,
     escaladas: usize,
     sin_reparto: usize,
+    /// Células distintas que atendieron al menos una tarea. Es la cifra que el ticket 8 pide
+    /// («al menos 3 modelos distintos elegidos entre las 140 tareas») y la que distingue «el reparto
+    /// eligió distintas» de «eligió la misma y dio igual».
+    modelos_distintos: usize,
     /// Decisiones en las que se consultó a más de una célula. Es lo que de verdad explica el coste:
     /// `decidir_con_varias` suma los tokens de todas las consultadas, así que una sola tarea que
     /// consulte a dos encarece la media sin que `escaladas` lo refleje si el contador de la librería
@@ -393,6 +441,7 @@ impl Agregado {
         let mut escaladas = 0_usize;
         let mut sin_reparto = 0_usize;
         let mut multiples = 0_usize;
+        let mut atendieron: BTreeSet<String> = BTreeSet::new();
         for decision in decisiones {
             suma_notas += f64::from(decision.puntuacion);
             suma_tokens += f64::from(decision.tokens);
@@ -400,7 +449,11 @@ impl Agregado {
             escaladas += usize::from(decision.escalada);
             sin_reparto += usize::from(decision.sin_reparto);
             multiples += usize::from(decision.consultadas.len() > 1);
+            for consultada in &decision.consultadas {
+                atendieron.insert(consultada.clone());
+            }
         }
+        let modelos_distintos = atendieron.len();
         Self {
             tareas,
             puntuacion_media: suma_notas / tareas as f64,
@@ -409,6 +462,7 @@ impl Agregado {
             tokens_medios: suma_tokens / tareas as f64,
             escaladas,
             sin_reparto,
+            modelos_distintos,
             multiples,
         }
     }
@@ -573,6 +627,7 @@ fn configuracion_organismo(
     perfiles: &BTreeMap<String, ExpertProfile>,
     cascada: &CascadaConformal,
     tejido: &TissueTopology,
+    explorador: &mut Explorador,
 ) -> Vec<Decision> {
     let mut posteriores: BTreeMap<String, DimensionPosteriors> = celulas
         .iter()
@@ -634,8 +689,12 @@ fn configuracion_organismo(
             // inserción, y con `min_by(coste)` se elegía la más barata **sin filtrar por carencia**,
             // así que las tareas de razonamiento se iban a un modelo que sólo mide 0,20 ahí.
             Some(PoliticaDeCascada::AceptarPrimera) => {
-                let por_carencia = shortfall_matching(&requisitos, &candidatas, MARGEN)
-                    .map(|reparto| reparto.elegida.experto_id);
+                // Aqui es donde la exploracion tiene algo que hacer: con una sola celula que cubre
+                // la skill no hay a donde escalar, pero si hay otras candidatas que cumplen, probar
+                // es lo unico que puede descubrir que una de ellas es mejor de lo que su perfil dice.
+                let por_carencia = explorador
+                    .repartir(&requisitos, &candidatas, MARGEN)
+                    .map(|reparto| reparto.reparto.elegida.experto_id);
                 let celda = por_carencia.or_else(|| {
                     candidatas
                         .iter()
@@ -711,7 +770,7 @@ fn calibrar(volcado: &Volcado, calibracion: &[&'static Tarea], barata: &str) -> 
 fn imprimir(nombre: &str, agregado: &Agregado) {
     println!(
         "{nombre:<22} nota {:.4}  p50 {:>6.0} ms  media {:>6.0} ms  tokens {:>5.1}  \
-         escaladas {:>2}/{}  sin reparto {:>2}  consultas>1 {:>2}",
+         escaladas {:>2}/{}  sin reparto {:>2}  consultas>1 {:>2}  modelos {:>2}",
         agregado.puntuacion_media,
         agregado.latencia_p50,
         agregado.latencia_media,
@@ -720,6 +779,7 @@ fn imprimir(nombre: &str, agregado: &Agregado) {
         agregado.tareas,
         agregado.sin_reparto,
         agregado.multiples,
+        agregado.modelos_distintos,
     );
 }
 
@@ -858,19 +918,115 @@ fn criterio(a: &Agregado, b: &Agregado, c: &Agregado) -> String {
     }
 }
 
+/// Corre el analisis completo sobre un volcado y devuelve el veredicto.
+///
+/// Existe para que el experimento del prompt 47 y el del prompt 48 usen **el mismo** analisis. Una
+/// copia por version mediria cosas distintas en cuanto una se actualizara.
+fn ejecutar(volcado: &Volcado, ruta_perfiles: &std::path::Path) -> String {
+    let (calibracion, evaluacion) = particion(volcado);
+    let perfiles = perfiles_de(volcado, ruta_perfiles);
+    let celulas = celulas_perfiladas(volcado, &perfiles);
+    let topologia = tejido(&celulas);
+    let barata = celulas
+        .iter()
+        .min_by(|a, b| a.coste().partial_cmp(&b.coste()).expect("coste finito"))
+        .expect("hay celulas")
+        .experto_id
+        .clone();
+    let cascada = calibrar(volcado, &calibracion, &barata);
+
+    println!(
+        "\n=== {} celulas, {} tareas ===",
+        celulas.len(),
+        volcado.tareas
+    );
+    for celula in &celulas {
+        println!(
+            "{:<22} raz {:>5.3}  cod {:>5.3}  dep {:>5.3}  her {:>5.3}  p50 {:>7.0} ms",
+            celula.experto_id,
+            celula
+                .perfil
+                .dimension(Dimension::Razonamiento)
+                .unwrap_or(f32::NAN),
+            celula
+                .perfil
+                .dimension(Dimension::Codigo)
+                .unwrap_or(f32::NAN),
+            celula
+                .perfil
+                .dimension(Dimension::Depuracion)
+                .unwrap_or(f32::NAN),
+            celula
+                .perfil
+                .dimension(Dimension::UsoHerramientas)
+                .unwrap_or(f32::NAN),
+            celula.perfil.latencia_p50_ms,
+        );
+    }
+    println!(
+        "umbral de la cascada {:.4} ({} muestras)",
+        cascada.umbral(),
+        cascada.muestras()
+    );
+    println!("tejido: {:?}", topologia.skills_conocidas());
+    diagnostico(&evaluacion, &celulas, &topologia);
+    elecciones_por_categoria(volcado, &evaluacion, &celulas);
+
+    let (una, decisiones_una) = configuracion_una(volcado, &calibracion, &evaluacion, &celulas);
+    let agregado_una = Agregado::de(&decisiones_una);
+    let agregado_reparto = Agregado::de(&configuracion_reparto(volcado, &evaluacion, &celulas));
+    let agregado_cascada = Agregado::de(&configuracion_cascada(
+        volcado,
+        &evaluacion,
+        &celulas,
+        &cascada,
+    ));
+    let mut explorador = Explorador::nuevo(PoliticaDeExploracion::POR_OMISION, 48_2026_1031);
+    let agregado_organismo = Agregado::de(&configuracion_organismo(
+        volcado,
+        &evaluacion,
+        &celulas,
+        &perfiles,
+        &cascada,
+        &topologia,
+        &mut explorador,
+    ));
+
+    println!(
+        "\n--- configuraciones ({} tareas de evaluacion) ---",
+        evaluacion.len()
+    );
+    println!("A = {una}");
+    imprimir("A una celula", &agregado_una);
+    imprimir("B reparto", &agregado_reparto);
+    imprimir("B+cascada", &agregado_cascada);
+    imprimir("C organismo", &agregado_organismo);
+    println!(
+        "explorador: {} decisiones, {} exploraciones, tasa {:.3}",
+        explorador.decisiones(),
+        explorador.exploraciones(),
+        explorador.tasa_observada()
+    );
+
+    criterio(&agregado_una, &agregado_reparto, &agregado_organismo)
+}
+
 #[test]
 fn el_organismo_se_mide_contra_la_mejor_celula_y_el_veredicto_es_el_publicado() {
     let volcado = cargar();
-    assert_eq!(volcado.celdas.len(), 3, "el volcado trae las tres células");
+    assert!(!volcado.celdas.is_empty(), "el volcado trae células");
     assert_eq!(
         volcado.filas.len(),
-        TAREAS.len() * volcado.celdas.len(),
+        volcado.tareas * volcado.celdas.len(),
         "hay una fila por tarea y célula"
     );
 
-    let (calibracion, evaluacion) = particion();
-    assert_eq!(calibracion.len(), 50);
-    assert_eq!(evaluacion.len(), 50);
+    let (calibracion, evaluacion) = particion(&volcado);
+    assert_eq!(calibracion.len() + evaluacion.len(), volcado.tareas);
+    assert!(
+        calibracion.len().abs_diff(evaluacion.len()) <= 1,
+        "la particion tiene que ser par/impar, no una muestra sesgada"
+    );
 
     let perfiles = perfiles(&volcado);
     let celulas = celulas_perfiladas(&volcado, &perfiles);
@@ -933,6 +1089,7 @@ fn el_organismo_se_mide_contra_la_mejor_celula_y_el_veredicto_es_el_publicado() 
         &celulas,
         &cascada,
     ));
+    let mut explorador = Explorador::nuevo(PoliticaDeExploracion::POR_OMISION, 48_2026_1031);
     let agregado_organismo = Agregado::de(&configuracion_organismo(
         &volcado,
         &evaluacion,
@@ -940,7 +1097,14 @@ fn el_organismo_se_mide_contra_la_mejor_celula_y_el_veredicto_es_el_publicado() 
         &perfiles,
         &cascada,
         &topologia,
+        &mut explorador,
     ));
+    println!(
+        "explorador: {} decisiones, {} exploraciones, tasa {:.3}",
+        explorador.decisiones(),
+        explorador.exploraciones(),
+        explorador.tasa_observada()
+    );
 
     println!("\n--- configuraciones (50 tareas impares) ---");
     println!("A = {una}");
@@ -976,4 +1140,41 @@ fn el_organismo_se_mide_contra_la_mejor_celula_y_el_veredicto_es_el_publicado() 
         );
         assert!(agregado.latencia_p50 > 0.0, "{nombre} no midió latencia");
     }
+}
+
+/// El experimento del prompt 48: cinco células heterogéneas, 140 tareas, cuatro dimensiones.
+///
+/// Se salta si el volcado no existe: quien clone el repositorio sin ejecutar el instrumento no debe
+/// ver un fallo, debe ver un test ignorado con su motivo. Cuando el volcado está, el veredicto del
+/// informe y el de la medida tienen que coincidir.
+#[test]
+fn el_organismo_con_cinco_celulas_heterogeneas_da_el_veredicto_publicado() {
+    let ruta_volcado =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/emergence-raw-v2.json");
+    if !ruta_volcado.is_file() {
+        println!(
+            "saltado: falta {}; ejecuta `python scripts/measure-emergence.py --json \
+             examples/emergence-raw-v2.json`",
+            ruta_volcado.display()
+        );
+        return;
+    }
+    let ruta_perfiles =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/expert-profiles-v2.json");
+
+    let volcado = cargar_de(&ruta_volcado);
+    assert_eq!(volcado.celdas.len(), 5, "el volcado trae las cinco células");
+    assert_eq!(volcado.tareas, 140, "el banco tiene ciento cuarenta tareas");
+    assert_eq!(
+        volcado.filas.len(),
+        volcado.tareas * volcado.celdas.len(),
+        "hay una fila por tarea y célula"
+    );
+
+    let veredicto = ejecutar(&volcado, &ruta_perfiles);
+    assert_eq!(
+        veredicto, volcado.veredicto_publicado,
+        "el informe dice «{}» y la medida da «{veredicto}»; uno de los dos está mal",
+        volcado.veredicto_publicado
+    );
 }

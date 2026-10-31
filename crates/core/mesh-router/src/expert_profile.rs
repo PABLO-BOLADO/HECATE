@@ -428,7 +428,10 @@ impl PoliticaDeExploracion {
     /// El epsilon despues de `decisiones` decisiones.
     #[must_use]
     pub fn epsilon_tras(&self, decisiones: u64) -> f64 {
-        let decaido = self.inicial * self.decaimiento.powi(decisiones.min(i32::MAX as u64) as i32);
+        let decaido = self.inicial
+            * self
+                .decaimiento
+                .powi(decisiones.min(i32::MAX as u64) as i32);
         decaido.max(self.minimo)
     }
 

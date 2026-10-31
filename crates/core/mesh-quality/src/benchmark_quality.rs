@@ -832,27 +832,146 @@ pub const TAREAS: [Tarea; 140] = [
         Razonamiento
     ),
     // ---------------------------------------------------------------- depuracion (d01-d20)
-    tarea!("d01", "Codigo Python: def f(x): return x + 1. Se llama f() y da TypeError. Cual es la causa?", "falta el argumento", ["falta", "el", "argumento"], Depuracion),
-    tarea!("d02", "Codigo Python: lista = [] y luego lista[0]. Da IndexError. Cual es la causa?", "la lista esta vacia", ["la", "lista", "esta", "vacia"], Depuracion),
-    tarea!("d03", "Codigo Python: d = {} y luego d de la clave a. Da KeyError. Cual es la causa?", "la clave no existe", ["la", "clave", "no", "existe"], Depuracion),
-    tarea!("d04", "Codigo Python: while x < 10: print(x). El bucle no termina. Cual es la causa?", "x nunca cambia", ["x", "nunca", "cambia"], Depuracion),
-    tarea!("d05", "Codigo Python: def f(): x = 1. La funcion devuelve None. Cual es la causa?", "falta el return", ["falta", "el", "return"], Depuracion),
-    tarea!("d06", "Codigo Python: resultado = 1 / 0. Da ZeroDivisionError. Cual es la causa?", "division por cero", ["division", "por", "cero"], Depuracion),
-    tarea!("d07", "Codigo Python: total = texto dos mas el numero 2. Da TypeError. Cual es la causa?", "sumar texto y numero", ["sumar", "texto", "y", "numero"], Depuracion),
-    tarea!("d08", "Codigo Python: n = int de la cadena hola. Da ValueError. Cual es la causa?", "el texto no es un numero", ["el", "texto", "no", "es", "un", "numero"], Depuracion),
-    tarea!("d09", "Codigo Python: for i in range(len(l)): print(l[i + 1]). Falla en la ultima vuelta. Causa?", "indice fuera de rango", ["indice", "fuera", "de", "rango"], Depuracion),
-    tarea!("d10", "Codigo Python: open del fichero datos.txt sin mas. Da FileNotFoundError. Causa?", "el fichero no existe", ["el", "fichero", "no", "existe"], Depuracion),
-    tarea!("d11", "Codigo Rust: let s = String from a; let t = s; println de s. No compila. Causa?", "el valor se movio", ["el", "valor", "se", "movio"], Depuracion),
-    tarea!("d12", "Codigo Rust: let x; println de x;. No compila. Cual es la causa?", "no esta inicializada", ["no", "esta", "inicializada"], Depuracion),
-    tarea!("d13", "Codigo Rust: dos let mut r igual a &mut v a la vez. No compila. Cual es la causa?", "dos prestamos mutables", ["dos", "prestamos", "mutables"], Depuracion),
-    tarea!("d14", "Codigo Rust: un let r = &v vivo mientras se hace &mut v. No compila. Causa?", "prestamo inmutable activo", ["prestamo", "inmutable", "activo"], Depuracion),
-    tarea!("d15", "Codigo Rust: fn f() devuelve &String de una variable local. No compila. Causa?", "devuelve una referencia a un local", ["devuelve", "una", "referencia", "a", "un", "local"], Depuracion),
-    tarea!("d16", "Codigo Rust: let s: i32 = la cadena hola;. No compila. Cual es la causa?", "los tipos son distintos", ["los", "tipos", "son", "distintos"], Depuracion),
-    tarea!("d17", "Codigo Rust: match n sobre u8 con solo las ramas 1 y 2. No compila. Causa?", "el match no cubre todos los casos", ["el", "match", "no", "cubre", "todos", "los", "casos"], Depuracion),
-    tarea!("d18", "Codigo Rust: fn f(x: String) y se llama f(&s). No compila. Cual es la causa?", "el tipo no coincide", ["el", "tipo", "no", "coincide"], Depuracion),
-    tarea!("d19", "Codigo Rust: se llama a un metodo de un trait que el tipo no implementa. Causa?", "falta implementar el trait", ["falta", "implementar", "el", "trait"], Depuracion),
-    tarea!("d20", "Codigo Rust: en debug un contador u8 llega a 255 y suma uno. Entra en panico. Causa?", "desbordamiento del entero", ["desbordamiento", "del", "entero"], Depuracion),
-
+    tarea!(
+        "d01",
+        "Codigo Python: def f(x): return x + 1. Se llama f() y da TypeError. Cual es la causa?",
+        "falta el argumento",
+        ["falta", "el", "argumento"],
+        Depuracion
+    ),
+    tarea!(
+        "d02",
+        "Codigo Python: lista = [] y luego lista[0]. Da IndexError. Cual es la causa?",
+        "la lista esta vacia",
+        ["la", "lista", "esta", "vacia"],
+        Depuracion
+    ),
+    tarea!(
+        "d03",
+        "Codigo Python: d = {} y luego d de la clave a. Da KeyError. Cual es la causa?",
+        "la clave no existe",
+        ["la", "clave", "no", "existe"],
+        Depuracion
+    ),
+    tarea!(
+        "d04",
+        "Codigo Python: while x < 10: print(x). El bucle no termina. Cual es la causa?",
+        "x nunca cambia",
+        ["x", "nunca", "cambia"],
+        Depuracion
+    ),
+    tarea!(
+        "d05",
+        "Codigo Python: def f(): x = 1. La funcion devuelve None. Cual es la causa?",
+        "falta el return",
+        ["falta", "el", "return"],
+        Depuracion
+    ),
+    tarea!(
+        "d06",
+        "Codigo Python: resultado = 1 / 0. Da ZeroDivisionError. Cual es la causa?",
+        "division por cero",
+        ["division", "por", "cero"],
+        Depuracion
+    ),
+    tarea!(
+        "d07",
+        "Codigo Python: total = texto dos mas el numero 2. Da TypeError. Cual es la causa?",
+        "sumar texto y numero",
+        ["sumar", "texto", "y", "numero"],
+        Depuracion
+    ),
+    tarea!(
+        "d08",
+        "Codigo Python: n = int de la cadena hola. Da ValueError. Cual es la causa?",
+        "el texto no es un numero",
+        ["el", "texto", "no", "es", "un", "numero"],
+        Depuracion
+    ),
+    tarea!(
+        "d09",
+        "Codigo Python: for i in range(len(l)): print(l[i + 1]). Falla en la ultima vuelta. Causa?",
+        "indice fuera de rango",
+        ["indice", "fuera", "de", "rango"],
+        Depuracion
+    ),
+    tarea!(
+        "d10",
+        "Codigo Python: open del fichero datos.txt sin mas. Da FileNotFoundError. Causa?",
+        "el fichero no existe",
+        ["el", "fichero", "no", "existe"],
+        Depuracion
+    ),
+    tarea!(
+        "d11",
+        "Codigo Rust: let s = String from a; let t = s; println de s. No compila. Causa?",
+        "el valor se movio",
+        ["el", "valor", "se", "movio"],
+        Depuracion
+    ),
+    tarea!(
+        "d12",
+        "Codigo Rust: let x; println de x;. No compila. Cual es la causa?",
+        "no esta inicializada",
+        ["no", "esta", "inicializada"],
+        Depuracion
+    ),
+    tarea!(
+        "d13",
+        "Codigo Rust: dos let mut r igual a &mut v a la vez. No compila. Cual es la causa?",
+        "dos prestamos mutables",
+        ["dos", "prestamos", "mutables"],
+        Depuracion
+    ),
+    tarea!(
+        "d14",
+        "Codigo Rust: un let r = &v vivo mientras se hace &mut v. No compila. Causa?",
+        "prestamo inmutable activo",
+        ["prestamo", "inmutable", "activo"],
+        Depuracion
+    ),
+    tarea!(
+        "d15",
+        "Codigo Rust: fn f() devuelve &String de una variable local. No compila. Causa?",
+        "devuelve una referencia a un local",
+        ["devuelve", "una", "referencia", "a", "un", "local"],
+        Depuracion
+    ),
+    tarea!(
+        "d16",
+        "Codigo Rust: let s: i32 = la cadena hola;. No compila. Cual es la causa?",
+        "los tipos son distintos",
+        ["los", "tipos", "son", "distintos"],
+        Depuracion
+    ),
+    tarea!(
+        "d17",
+        "Codigo Rust: match n sobre u8 con solo las ramas 1 y 2. No compila. Causa?",
+        "el match no cubre todos los casos",
+        ["el", "match", "no", "cubre", "todos", "los", "casos"],
+        Depuracion
+    ),
+    tarea!(
+        "d18",
+        "Codigo Rust: fn f(x: String) y se llama f(&s). No compila. Cual es la causa?",
+        "el tipo no coincide",
+        ["el", "tipo", "no", "coincide"],
+        Depuracion
+    ),
+    tarea!(
+        "d19",
+        "Codigo Rust: se llama a un metodo de un trait que el tipo no implementa. Causa?",
+        "falta implementar el trait",
+        ["falta", "implementar", "el", "trait"],
+        Depuracion
+    ),
+    tarea!(
+        "d20",
+        "Codigo Rust: en debug un contador u8 llega a 255 y suma uno. Entra en panico. Causa?",
+        "desbordamiento del entero",
+        ["desbordamiento", "del", "entero"],
+        Depuracion
+    ),
     // ---------------------------------------------------------------- uso de herramientas (h01-h20)
     tarea_con_herramienta!(
         "h01",
@@ -1663,7 +1782,6 @@ mod tests {
         );
         assert!((informe.puntuacion_juez - informe.puntuacion_azar).abs() < 1e-5);
     }
-
 
     #[test]
     fn la_depuracion_exige_dos_aciertos_y_no_puntua_por_casualidad() {

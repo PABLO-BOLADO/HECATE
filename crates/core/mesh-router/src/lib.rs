@@ -62,7 +62,7 @@ pub use dimension_posteriors::{
 pub use error::{RoutingError, RoutingFailure};
 pub use expert_catalog::{ExpertCatalog, Experto, UbicacionPesos};
 pub use expert_profile::{
-    Carencia, CelulaPerfilada, Dimension, Explorador, ExpertProfile, GeneradorLineal,
+    Carencia, CelulaPerfilada, Dimension, ExpertProfile, Explorador, GeneradorLineal,
     PoliticaDeExploracion, Reparto, RepartoExplorado, Requisitos, carencia, shortfall_matching,
 };
 pub use expert_router::{

@@ -85,7 +85,9 @@ fn sin_exploracion_el_reparto_es_el_de_siempre() {
     let determinista = shortfall_matching(&requisitos, &tejido, 0.05).expect("hay reparto");
 
     for _ in 0..100 {
-        let reparto = explorador.repartir(&requisitos, &tejido, 0.05).expect("hay reparto");
+        let reparto = explorador
+            .repartir(&requisitos, &tejido, 0.05)
+            .expect("hay reparto");
         assert_eq!(reparto.reparto.elegida, determinista.elegida);
         assert!(!reparto.exploro);
         assert!(reparto.epsilon.abs() < 1e-12);
@@ -104,7 +106,9 @@ fn con_exploracion_del_diez_por_ciento_salen_al_menos_tres_celulas_distintas() {
 
     let mut elegidas: BTreeSet<String> = BTreeSet::new();
     for _ in 0..100 {
-        let reparto = explorador.repartir(&requisitos, &tejido, 0.05).expect("hay reparto");
+        let reparto = explorador
+            .repartir(&requisitos, &tejido, 0.05)
+            .expect("hay reparto");
         elegidas.insert(reparto.reparto.elegida.experto_id);
     }
 
@@ -142,7 +146,9 @@ fn una_sola_candidata_no_cuenta_como_exploracion() {
     let requisitos = requisitos_faciles();
 
     for _ in 0..200 {
-        let reparto = explorador.repartir(&requisitos, &tejido, 0.05).expect("hay reparto");
+        let reparto = explorador
+            .repartir(&requisitos, &tejido, 0.05)
+            .expect("hay reparto");
         assert!(
             !reparto.exploro,
             "con una sola candidata no se puede explorar a ninguna parte"
@@ -170,9 +176,14 @@ fn explorar_nunca_devuelve_la_mas_barata() {
     let barata = shortfall_matching(&requisitos, &tejido, 0.05).expect("hay reparto");
 
     for _ in 0..100 {
-        let reparto = explorador.repartir(&requisitos, &tejido, 0.05).expect("hay reparto");
+        let reparto = explorador
+            .repartir(&requisitos, &tejido, 0.05)
+            .expect("hay reparto");
         assert!(reparto.exploro, "con epsilon 1 siempre explora");
-        assert_ne!(reparto.reparto.elegida.experto_id, barata.elegida.experto_id);
+        assert_ne!(
+            reparto.reparto.elegida.experto_id,
+            barata.elegida.experto_id
+        );
     }
     assert_eq!(explorador.exploraciones(), 100);
     assert!((explorador.tasa_observada() - 1.0).abs() < 1e-12);
@@ -202,11 +213,16 @@ fn el_reparto_explorado_audita_los_mismos_descartes_que_el_determinista() {
     let determinista = shortfall_matching(&requisitos, &tejido, 0.05).expect("la cara cumple");
 
     let mut explorador = Explorador::nuevo(PoliticaDeExploracion::POR_OMISION, 11);
-    let explorado = explorador.repartir(&requisitos, &tejido, 0.05).expect("hay reparto");
+    let explorado = explorador
+        .repartir(&requisitos, &tejido, 0.05)
+        .expect("hay reparto");
 
     assert_eq!(explorado.reparto.descartes.len(), 2);
     assert_eq!(explorado.reparto.descartes, determinista.descartes);
-    assert_eq!(explorado.reparto.elegida.experto_id, determinista.elegida.experto_id);
+    assert_eq!(
+        explorado.reparto.elegida.experto_id,
+        determinista.elegida.experto_id
+    );
     assert!(!explorado.exploro, "con una candidata no hay exploración");
 }
 
@@ -247,7 +263,11 @@ fn el_generador_nunca_se_queda_atascado_en_cero() {
     for _ in 0..50 {
         vistos.insert(generador.siguiente());
     }
-    assert!(vistos.len() > 40, "el generador se repite: {} distintos", vistos.len());
+    assert!(
+        vistos.len() > 40,
+        "el generador se repite: {} distintos",
+        vistos.len()
+    );
     assert!(!vistos.contains(&0), "no debe producir ceros constantes");
 }
 
