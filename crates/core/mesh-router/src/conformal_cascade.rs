@@ -333,8 +333,7 @@ fn binomial_cdf(k: usize, n: usize, p: f64) -> f64 {
     let mut maximo = f64::NEG_INFINITY;
     let mut terminos = Vec::with_capacity(k + 1);
     for i in 0..=k {
-        let termino =
-            ln_combinatorio + i as f64 * ln_p + (n - i) as f64 * ln_q;
+        let termino = ln_combinatorio + i as f64 * ln_p + (n - i) as f64 * ln_q;
         if termino > maximo {
             maximo = termino;
         }
@@ -369,11 +368,7 @@ fn binomial_cdf(k: usize, n: usize, p: f64) -> f64 {
 /// Con `errores = 0`, la ecuación es `(1 − p)^n = alpha`, es decir `p = 1 − alpha^(1/n)`. Para
 /// `n = 10` y `alpha = 0,05` da `0,2589`, y el test lo comprueba contra esa forma cerrada.
 #[must_use]
-pub fn cota_superior_clopper_pearson(
-    errores: usize,
-    muestras: usize,
-    alpha: f32,
-) -> Option<f32> {
+pub fn cota_superior_clopper_pearson(errores: usize, muestras: usize, alpha: f32) -> Option<f32> {
     if !(alpha > 0.0 && alpha < 1.0) || muestras == 0 || errores > muestras {
         return None;
     }
@@ -442,10 +437,7 @@ impl CascadaClopperPearson {
     /// - [`ErrorCalibracion::SinMuestras`] si la lista está vacía.
     /// - [`ErrorCalibracion::ConfianzaInvalida`] si alguna confianza se sale de `0.0..=1.0`.
     /// - [`ErrorCalibracion::GarantiaInalcanzable`] si **ningún** umbral cumple la cota.
-    pub fn calibrar(
-        muestras: &[(f32, bool)],
-        alpha: f32,
-    ) -> Result<Self, ErrorCalibracion> {
+    pub fn calibrar(muestras: &[(f32, bool)], alpha: f32) -> Result<Self, ErrorCalibracion> {
         if !(alpha > 0.0 && alpha < 1.0) {
             return Err(ErrorCalibracion::AlphaFueraDeRango {
                 milesimas: (alpha * 1000.0).round() as u32,
@@ -482,7 +474,11 @@ impl CascadaClopperPearson {
             let Some(cota) = cota_superior_clopper_pearson(errores, n, alpha) else {
                 continue;
             };
-            if cota <= alpha && mejor.as_ref().is_none_or(|actual| n > actual.muestras_aceptadas) {
+            if cota <= alpha
+                && mejor
+                    .as_ref()
+                    .is_none_or(|actual| n > actual.muestras_aceptadas)
+            {
                 mejor = Some(Self {
                     alpha,
                     umbral,

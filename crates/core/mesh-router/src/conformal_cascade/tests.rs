@@ -531,9 +531,15 @@ fn la_cota_de_clopper_pearson_coincide_con_la_forma_cerrada_con_cero_errores() {
 fn la_cota_crece_con_los_errores_y_encoge_con_las_muestras() {
     let base = cota_superior_clopper_pearson(2, 50, 0.20).expect("cota");
     let mas_errores = cota_superior_clopper_pearson(8, 50, 0.20).expect("cota");
-    assert!(mas_errores > base, "mas errores tiene que ensanchar la cota");
+    assert!(
+        mas_errores > base,
+        "mas errores tiene que ensanchar la cota"
+    );
     let mas_muestras = cota_superior_clopper_pearson(2, 200, 0.20).expect("cota");
-    assert!(mas_muestras < base, "mas muestras tiene que estrechar la cota");
+    assert!(
+        mas_muestras < base,
+        "mas muestras tiene que estrechar la cota"
+    );
 }
 
 #[test]
@@ -560,8 +566,7 @@ fn calibra_un_umbral_cuya_tasa_de_error_aceptada_tiene_cota_bajo_alpha() {
         "la cota publicada no cumple el alpha que dice cumplir"
     );
     // La propiedad que de verdad importa: la cota tapa la tasa observada entre lo aceptado.
-    let observada =
-        cascada.errores_aceptados() as f32 / cascada.muestras_aceptadas().max(1) as f32;
+    let observada = cascada.errores_aceptados() as f32 / cascada.muestras_aceptadas().max(1) as f32;
     assert!(
         observada <= cascada.alpha(),
         "la tasa observada ({observada}) supera el alpha prometido ({})",

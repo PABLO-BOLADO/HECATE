@@ -1293,7 +1293,10 @@ fn metrica_5_baseline_azar_entre_dos() {
         ) {
             router_clava += 1;
         }
-        if misma_puntuacion(matriz[&(tarea.id.to_owned(), elegida.clone())], valores[0].1) {
+        if misma_puntuacion(
+            matriz[&(tarea.id.to_owned(), elegida.clone())],
+            valores[0].1,
+        ) {
             azar_clava += 1;
         }
     }
@@ -1343,11 +1346,7 @@ fn metrica_5_baseline_azar_entre_dos() {
     let gana_al_azar = media_router > media_azar;
     println!(
         "\nVEREDICTO: el router actual {} al azar entre las dos mejores ({:+.4} de puntuación media).",
-        if gana_al_azar {
-            "SUPERA"
-        } else {
-            "NO SUPERA"
-        },
+        if gana_al_azar { "SUPERA" } else { "NO SUPERA" },
         media_router - media_azar
     );
     if !gana_al_azar {
@@ -1378,11 +1377,8 @@ fn metrica_6_auc_confianza_por_categoria() {
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
 
-    println!(
-        "\n=== NÚMERO 2 · AUC DE LA AUTOCONFIANZA POR CATEGORÍA ===");
-    println!(
-        "acierto = puntuación ≥ {RESUELVE}; confianza = exp(media logprob)\n"
-    );
+    println!("\n=== NÚMERO 2 · AUC DE LA AUTOCONFIANZA POR CATEGORÍA ===");
+    println!("acierto = puntuación ≥ {RESUELVE}; confianza = exp(media logprob)\n");
     println!(
         "{:<18} {:>5} {:>4} {:>7} {:>8} {:>9} {:>12}",
         "categoría", "n", "pos", "resueltas", "conf.mej", "AUC", "veredicto"
@@ -1456,8 +1452,7 @@ fn metrica_6_auc_confianza_por_categoria() {
         for celda in &volcado.celdas {
             if let Some(fila) = volcado.fila(tarea.id, celda) {
                 todas_confianzas.push(f64::from(fila.confianza));
-                todos_aciertos
-                    .push(matriz[&(tarea.id.to_owned(), celda.clone())] >= RESUELVE);
+                todos_aciertos.push(matriz[&(tarea.id.to_owned(), celda.clone())] >= RESUELVE);
             }
         }
     }
@@ -1512,10 +1507,7 @@ fn metrica_6_auc_confianza_por_categoria() {
          fallos): {media_intra:.3}",
         aucs_intra.len()
     );
-    println!(
-        "{:<18} {:>6} {:>10}",
-        "categoría", "tareas", "AUC intra"
-    );
+    println!("{:<18} {:>6} {:>10}", "categoría", "tareas", "AUC intra");
     let mut intra_por_cat: Vec<(&str, usize, f64)> = aucs_intra_por_categoria
         .iter()
         .map(|(categoria, valores)| {
@@ -1649,9 +1641,7 @@ fn metrica_7_router_oraculo() {
     }
 
     let margen = media_oraculo - media_constante;
-    println!(
-        "\nmargen del oráculo sobre la mejor constante: {margen:+.4} de puntuación media"
-    );
+    println!("\nmargen del oráculo sobre la mejor constante: {margen:+.4} de puntuación media");
     println!(
         "el router actual captura {:.1} % de ese margen",
         100.0 * (media_router - media_constante) / margen.max(f64::EPSILON)
@@ -1673,11 +1663,7 @@ fn metrica_7_router_oraculo() {
 
     println!(
         "\nVEREDICTO: el oráculo {} a la mejor constante en {tareas_con_recambio} de {} tareas.",
-        if margen > 0.0 {
-            "MEJORA"
-        } else {
-            "NO MEJORA"
-        },
+        if margen > 0.0 { "MEJORA" } else { "NO MEJORA" },
         tareas.len()
     );
     println!(
@@ -1789,7 +1775,9 @@ fn metrica_8_politica_por_confianza() {
 
     let n = tareas.len().max(1) as f64;
     println!("\n=== TICKET 5 · ¿LA CONFIANZA CAPTURA EL MARGEN DEL ORÁCULO? ===");
-    println!("puntuación media sobre las 140 tareas, y precisión sobre tareas con mejor célula clara\n");
+    println!(
+        "puntuación media sobre las 140 tareas, y precisión sobre tareas con mejor célula clara\n"
+    );
     println!(
         "{:<26} {:>9} {:>10} {:>12}",
         "política", "media", "clava/140", "clara-clava"
@@ -1846,7 +1834,11 @@ fn metrica_8_politica_por_confianza() {
     println!("\nCRITERIO DEL TICKET 5 (superar a utilidad en ≥ 10 puntos de especialización):");
     println!(
         "  diferencia en precisión sobre mejor clara: {puntos:+.1} puntos → {}",
-        if puntos >= 10.0 { "CUMPLE" } else { "NO CUMPLE" }
+        if puntos >= 10.0 {
+            "CUMPLE"
+        } else {
+            "NO CUMPLE"
+        }
     );
     println!(
         "  diferencia en puntuación media: {:+.4} → {}",
@@ -1888,7 +1880,6 @@ fn metrica_8_politica_por_confianza() {
         }
     );
 }
-
 
 // -----------------------------------------------------------------------------
 /// Ticket 4 · Clopper–Pearson frente al umbral calibrado, sobre datos reales

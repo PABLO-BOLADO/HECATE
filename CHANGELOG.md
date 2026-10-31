@@ -7,6 +7,63 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.6.2] - 2026-10-31
+
+> **Se mide el techo con el instrumento correcto, y el techo no estaba donde se creía.** La
+> `3.6.0` concluyó que la especialización tenía un techo estructural del 37,5 % y que insistir en el
+> enrutado era gastar recursos en una palanca muerta. Esta versión mide tres números que ningún
+> release había medido y los tres corrigen esa conclusión.
+
+### Añadido
+
+- **`baseline-random.md`** — el rival que faltaba. `arXiv:2610.02762` mide que ningún router
+  comercial supera al **azar entre dos modelos bien elegidos**. Medido en nuestro banco: siempre
+  `llama-3.2-3b` **0,5918**, azar entre las dos mejores **0,5696**, router actual **0,4926**. El
+  router **pierde contra las dos alternativas triviales**.
+- **`confidence-auc.md`** — AUC de la autoconfianza por categoría. Agregado 0,812; **intra-tarea
+  0,757** (matemáticas 0,936, razonamiento 0,779, conocimiento 0,778, código 0,669, depuración
+  0,144). `creatividad` (1 acierto de 120) y `uso_herramientas` (2) se marcan **no fiables** en vez
+  de promediarse.
+- **`oracle-router.md`** — el techo absoluto. Oráculo **0,7158** frente a **0,5918** de la mejor
+  constante: **+0,1240 de margen**. El techo **no es del banco**.
+- **`confidence-router.md`** — la política por confianza simulada da **0,5521**: gana 10 puntos al
+  router y pierde contra la constante y el azar. **No se implementa.**
+- **`CascadaClopperPearson`** y `cota_superior_clopper_pearson` en `mesh-router`
+  (`arXiv:2608.17994`): tercer decisor con su propia garantía — con probabilidad ≥ 1−α, la tasa de
+  error de lo aceptado no supera α. Incluye `heredar_de` para no fingir una mejora sin datos.
+- **ADR 0029** — el techo es de la política, no del banco, con la condición de reapertura.
+
+### Corregido
+
+- **`struct Fila` no deserializaba `confianza`.** El volcado tenía la confianza en las **840 filas**
+  desde el prompt 49 y ninguna medición la había usado: el dato estaba y el instrumento no lo
+  miraba. Mismo patrón que el gate de comentarios de la `3.6.0`.
+- **`v3.6.0` se publicó con `check_metrics.py` en rojo** (161/160 documentos, 30/29 ADR). Corregido
+  en el commit del prompt 52. Los tags se publican con el gate verde, siempre.
+- **La conclusión «el techo es estructural» era un error de instrumento.** El ADR 0027 midió el
+  oráculo con **requisitos** oráculo (37,5 %), no con **elección** oráculo (0,7158). Son dos cosas
+  distintas y el ADR 0029 lo deja escrito.
+
+### Decidido
+
+- **No se sustituye el router por azar** aunque el criterio literal lo permitiera: el azar (0,5696)
+  también pierde contra no enrutar, y `repartir_con_politica` sólo se usa en `cell_failover.rs`,
+  donde elegir un reemplazo al azar empeoraría el failover.
+- **No se implementa el router por confianza**: cumple el criterio del ticket (+10,0 puntos sobre
+  `utility_matching`, justo en el límite) pero **no el del proyecto** — superar al peor candidato no
+  es superar.
+- **`CascadaClopperPearson` se adopta como decisor disponible, no por defecto.** Acepta 17 de 420
+  muestras a α = 0,25: es la herramienta que dice cuánto se puede **demostrar**, y sobre este banco
+  la respuesta es poco.
+
+### Notas
+
+- El **juez sigue siendo contención de palabras clave**, y eso acota todo lo anterior: una respuesta
+  larga sube puntuación *y* confianza, así que parte del AUC de 0,757 y del margen de +0,1240 puede
+  ser verborrea. Sustituir el juez es el requisito previo de `v3.7.0`.
+- La hipótesis de que el defecto del router estaba en su reserva a la célula más barata **se probó y
+  se falsificó**: cambiarla da 0,4926 idéntico, el fallback es código muerto.
+
 ## [3.6.0] - 2026-10-31
 
 > **Se audita la causa, se encuentra el techo y se dice.** La `3.5.1` midió que la especialización

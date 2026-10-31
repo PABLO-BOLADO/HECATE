@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 131,
+    "train": 138,
     "validacion": 18,
     "test": 13
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "b9aafc188190ba8a6ebd638521e9aa02cc2ab159001115653594ff537ccd6d1c",
+      "sha256": "d55953f6a1303df82fa1ecca7742219c9c9646c7328e4d9570003c10e3609cff",
       "cubo": 21
     },
     {
@@ -153,6 +153,11 @@
       "cubo": 79
     },
     {
+      "ruta": "docs/adr/0029-ceiling-is-policy-not-bank.md",
+      "sha256": "48f5e1eefac5ca34690f6cce190bef41b4a22008fb4cb833a7ed7792bdf18ab5",
+      "cubo": 47
+    },
+    {
       "ruta": "docs/adr/README.md",
       "sha256": "0f87e4a2f12b26e3030f69ca86817ed37bd14c0a4c7330fd9bd660504f0c624e",
       "cubo": 0
@@ -273,14 +278,34 @@
       "cubo": 17
     },
     {
+      "ruta": "docs/benchmarks/baseline-random.md",
+      "sha256": "667f88e908509fe3affb6dec43a16ca5275afa358b61cfa09c5d3d9c131a0d5a",
+      "cubo": 52
+    },
+    {
       "ruta": "docs/benchmarks/calibration.md",
       "sha256": "d7af41755db7da7dd4c3a6685d5e780bf01a0bb8ad3405d1be64d922b2153a94",
       "cubo": 39
     },
     {
+      "ruta": "docs/benchmarks/clopper-pearson.md",
+      "sha256": "02f9aac7b2712eca9e1fc63ac84db0fa95f1b6e2752598730bffc3557a620edf",
+      "cubo": 52
+    },
+    {
       "ruta": "docs/benchmarks/codec-size.md",
       "sha256": "6d910c4f00bda3cfbbab3662f1ce3bfd5828adff4b46907f0849484e3f88af10",
       "cubo": 31
+    },
+    {
+      "ruta": "docs/benchmarks/confidence-auc.md",
+      "sha256": "0fdfaa65ef8ee7f8542ccf3b5edc03127eefb5322cf7a7605dfcf76782eb642e",
+      "cubo": 0
+    },
+    {
+      "ruta": "docs/benchmarks/confidence-router.md",
+      "sha256": "5a7d9c2fac671999f1a7e6bf2449406f25d58e7c2888c607268b80ad42aa2ebd",
+      "cubo": 19
     },
     {
       "ruta": "docs/benchmarks/conformal-cascade.md",
@@ -406,6 +431,11 @@
       "ruta": "docs/benchmarks/odar-ab.md",
       "sha256": "9909f5025ac4cd0e8cb5308f947c4703e591b221a6b202ab158f56588f2ed0e5",
       "cubo": 37
+    },
+    {
+      "ruta": "docs/benchmarks/oracle-router.md",
+      "sha256": "0f3b0ef3e977f1e31990d88f57ae03bb44a1512d3d1e6f7ce7061395489a57e2",
+      "cubo": 42
     },
     {
       "ruta": "docs/benchmarks/pipeline-failover.md",
@@ -643,8 +673,13 @@
       "cubo": 2
     },
     {
+      "ruta": "docs/research/10-deep-research-2026-Q4.md",
+      "sha256": "268b537fed03da1d816ec2c6603da2cfed96c82809d75341dc05882f075db71c",
+      "cubo": 68
+    },
+    {
       "ruta": "docs/research/README.md",
-      "sha256": "f01b375e442e27f15b667f121817dd586e9355e061b985edf3242d7f1aeff6f9",
+      "sha256": "eac93bc1d47eacf36eccc4b0919ca3ea75393a92cdf18317df7cda62e504c606",
       "cubo": 34
     },
     {
@@ -659,7 +694,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "3f0c0ad0c95199f7decef4d6e9584c6604b4441fae78393e201a0af413470dcd",
+      "sha256": "cc1cdcd68962368065e5bbe6c04c3a1933e975265b17bcaf7f0c44b4b2c07a02",
       "cubo": 28
     }
   ],
