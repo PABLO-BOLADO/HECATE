@@ -67,6 +67,10 @@ CELULAS: Final[tuple[tuple[str, str], ...]] = (
     # heterogeneo en capacidad, y el reparto no tiene nada que elegir.
     ("qwen2.5-3b", "qwen2.5-3b-instruct-q4_k_m.gguf"),
     ("smollm2-135m", "SmolLM2-135M-Instruct-Q4_K_M.gguf"),
+    # Prompt 49: segunda celula fuerte de **otra familia**. Con una sola, escalar sigue siendo
+    # elegir la misma, y el tejido no tiene a donde subir. Llama 3.2 3B da razonamiento 0,80 y
+    # herramientas 1,00, un perfil distinto del de qwen2.5-3b (0,80 y 0,70).
+    ("llama-3.2-3b", "Llama-3.2-3B-Instruct-Q4_K_M.gguf"),
 )
 
 #: Las dos macros del banco. `tarea_con_herramienta!` se anadio en el prompt 48 y el regex tiene
@@ -270,6 +274,87 @@ def veredicto_previo(ruta: Path) -> str:
     return str(previo.get("veredicto", "pendiente"))
 
 
+def leer_previo(destino: Path, solo: str) -> dict[str, object] | None:
+    """Lee el volcado existente cuando se anade una celula con `--solo`.
+
+    # Por que se conservan las filas anteriores tal cual
+
+    Son medidas reales de `llama-server`. Volver a medirlas no anadiria informacion, solo ruido de
+    otra pasada con otra temperatura de maquina, y haria incomparables dos informes. Lo unico que se
+    anade son las filas de la celula nueva.
+
+    Args:
+        destino: Volcado que se va a ampliar.
+        solo: Identificador de la celula que se anade.
+
+    Returns:
+        El volcado anterior, o `None` si no se pidio `--solo`.
+
+    Raises:
+        SystemExit: Si no existe el volcado, o si la celula ya estaba medida.
+    """
+    if not solo:
+        return None
+    if not destino.is_file():
+        raise SystemExit(
+            f"--solo necesita un volcado existente en {destino} al que anadir la celula"
+        )
+    previo: dict[str, object] = json.loads(destino.read_text(encoding="utf-8"))
+    ya_medidas = {celda["id"] for celda in previo["celdas"]}  # type: ignore[index]
+    if solo in ya_medidas:
+        raise SystemExit(
+            f"la celula «{solo}» ya esta en {destino}; --solo anade, no repite. "
+            "Borra el volcado o usa otro destino"
+        )
+    return previo
+
+
+def componer_volcado(
+    tareas: int,
+    filas: list[dict[str, object]],
+    previo: dict[str, object] | None,
+    solo: str,
+    destino: Path,
+) -> dict[str, object]:
+    """Arma el volcado final, con o sin las filas que ya habia.
+
+    Args:
+        tareas: Cuantas tareas se midieron.
+        filas: Filas medidas en esta pasada.
+        previo: Volcado anterior, si se esta ampliando.
+        solo: Celula anadida, si se esta ampliando.
+        destino: Destino, para recuperar el veredicto publicado.
+
+    Returns:
+        El volcado serializable.
+    """
+    if previo is None:
+        celdas: list[dict[str, object]] = [
+            {"id": nombre, "fichero": fichero} for nombre, fichero in CELULAS
+        ]
+        todas = list(filas)
+        veredicto = veredicto_previo(destino)
+        extras: dict[str, object] = {}
+    else:
+        fichero = dict(CELULAS)[solo]
+        celdas = [*previo["celdas"], {"id": solo, "fichero": fichero}]  # type: ignore[index]
+        todas = [*previo["filas"], *filas]  # type: ignore[index]
+        veredicto = str(previo.get("veredicto", ""))
+        extras = {
+            clave: previo[clave]
+            for clave in ("veredicto_anterior_prompt48", "nota")
+            if clave in previo
+        }
+    return {
+        "tareas": tareas,
+        "celdas": celdas,
+        "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+        "veredicto": veredicto,
+        "filas": todas,
+        **extras,
+    }
+
+
 def main() -> int:
     """Mide las tres celulas y escribe el volcado.
 
@@ -279,6 +364,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", type=Path, default=SALIDA)
     parser.add_argument("--limite", type=int, default=0, help="usa solo las N primeras tareas")
+    parser.add_argument(
+        "--solo",
+        default="",
+        help=(
+            "mide solo esta celula y ANIADE sus filas al volcado que ya existe, en vez de "
+            "repetir las demas. Sirve para incorporar una celula nueva sin volver a pagar las "
+            "medidas ya hechas"
+        ),
+    )
     argumentos = parser.parse_args()
 
     tareas = cargar_tareas()
@@ -286,8 +380,12 @@ def main() -> int:
         tareas = tareas[: argumentos.limite]
     print(f"{len(tareas)} tareas x {len(CELULAS)} celulas = {len(tareas) * len(CELULAS)} medidas")
 
+    previo = leer_previo(argumentos.json, argumentos.solo)
+
     filas: list[dict[str, object]] = []
     for indice, (nombre, fichero) in enumerate(CELULAS):
+        if argumentos.solo and nombre != argumentos.solo:
+            continue
         motor = Motor(nombre, fichero, PUERTO_BASE + indice)
         arranque = time.perf_counter()
         try:
@@ -302,13 +400,7 @@ def main() -> int:
             motor.parar()
             time.sleep(2.0)
 
-    volcado = {
-        "tareas": len(tareas),
-        "celdas": [{"id": nombre, "fichero": fichero} for nombre, fichero in CELULAS],
-        "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
-        "veredicto": veredicto_previo(argumentos.json),
-        "filas": filas,
-    }
+    volcado = componer_volcado(len(tareas), filas, previo, argumentos.solo, argumentos.json)
     argumentos.json.parent.mkdir(parents=True, exist_ok=True)
     argumentos.json.write_text(
         json.dumps(volcado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

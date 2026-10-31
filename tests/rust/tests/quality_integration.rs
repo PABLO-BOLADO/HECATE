@@ -18,16 +18,26 @@ use mesh_quality::{MockEvaluator, QualityEvaluator};
 
 #[test]
 fn el_banco_de_tareas_es_visible_desde_fuera_y_esta_completo() {
-    // Cien tareas, veinte por categoría. El recuento se comprueba desde fuera porque es la cifra
-    // que citan los informes de `docs/benchmarks/quality.md`: si alguien añade una tarea y no
-    // actualiza la documentación, el que miente es el informe.
-    assert_eq!(TAREAS.len(), 100, "el banco declara cien tareas");
+    // Ciento cuarenta tareas, veinte por categoría y siete categorías. El recuento se comprueba
+    // desde fuera porque es la cifra que citan los informes de `docs/benchmarks/quality.md`: si
+    // alguien añade una tarea y no actualiza la documentación, el que miente es el informe.
+    //
+    // # Por que ya no son cien ni cinco categorias
+    //
+    // El prompt 48 amplio el banco de 100 a 140 tareas y anadio `Depuracion` y `UsoHerramientas`,
+    // porque el perfil de una celula tiene cuatro dimensiones y el banco solo cubria tres de ellas:
+    // el reparto por carencia no podia elegir nada en dos dimensiones que no se median. Este test se
+    // quedo en las cifras viejas y llevaba desde entonces en rojo, que es justo lo que el test
+    // existe para impedir — que el informe y el banco se separen.
+    assert_eq!(TAREAS.len(), 140, "el banco declara ciento cuarenta tareas");
     for categoria in [
         Categoria::Matematicas,
         Categoria::Codigo,
         Categoria::Conocimiento,
         Categoria::Creatividad,
         Categoria::Razonamiento,
+        Categoria::Depuracion,
+        Categoria::UsoHerramientas,
     ] {
         let cuantas = TAREAS.iter().filter(|t| t.categoria == categoria).count();
         assert_eq!(cuantas, 20, "{categoria:?} debería tener veinte tareas");

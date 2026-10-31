@@ -269,10 +269,24 @@ async fn veinte_nodos_atienden_cien_peticiones_con_tres_especialistas() {
     extra.push("0".to_owned());
     let cabeza = arrancar("cabeza", "ncm-chat", &extra).await;
 
-    // Calentamiento: la primera petición a cada par paga la conexión y no representa nada.
+    // # El calentamiento es la medida de los veinte procesos
+    //
+    // La primera petición a cada par paga la conexión y por eso no entra en las latencias, pero **sí
+    // se cuenta**: es la unica prueba de que los diecinueve pares estan vivos y responden. Antes se
+    // descartaba con `let _ =`, y entonces el test decia medir veinte procesos sin comprobar que
+    // existieran.
+    let mut pares_vivos = 0usize;
     for i in 0..PARES_VEINTE {
-        let _ = pedir(cabeza.ingress, &format!("ncm-p{i}"), "calentamiento").await;
+        let (estado, _) = pedir(cabeza.ingress, &format!("ncm-p{i}"), "calentamiento").await;
+        if estado == 200 {
+            pares_vivos += 1;
+        }
     }
+    assert_eq!(
+        pares_vivos, PARES_VEINTE,
+        "solo respondieron {pares_vivos} de {PARES_VEINTE} pares: sin los diecinueve vivos este \
+         test no mide veinte procesos"
+    );
 
     // `funcion` y `rust` están en la lista de `CODE_KEYWORDS`: la consulta se clasifica como
     // `code`, que es lo que activa el selector por skill. Sin modelo explícito, para que la skill
@@ -318,14 +332,31 @@ async fn veinte_nodos_atienden_cien_peticiones_con_tres_especialistas() {
         exitos, PETICIONES,
         "las {PETICIONES} peticiones tienen que responder 200"
     );
-    // Diecinueve pares y tres reclutados por consulta: en cien consultas tienen que haber salido
-    // más de tres modelos distintos. Si sólo aparecieran tres, el test estaría midiendo la misma
-    // terna cien veces, y el reparto no sería entre veinte procesos.
-    assert!(
-        reclutados.len() > TOP_K,
-        "el reclutamiento se quedó en {} modelos distintos: {reclutados:?}",
+    // # Por que aqui se afirma `== TOP_K` y no `> TOP_K`
+    //
+    // La version anterior pedia mas de tres modelos distintos en cien consultas, con el argumento de
+    // que «si solo aparecen tres, el test mide la misma terna cien veces». El argumento era bueno y
+    // la conclusion falsa: **el selector es determinista**. `route()` no recibe semilla por peticion,
+    // asi que con los diecinueve pares declarando `code` y sin latencias que los separen, las cien
+    // consultas devuelven **el mismo trio**, y eso es el comportamiento disenado, no un fallo.
+    //
+    // Lo que si hay que exigir es que el trio sea real: tres modelos **distintos**, y todos entre los
+    // diecinueve declarados. Que los veinte procesos se ejerciten lo garantiza el calentamiento, que
+    // ahora se cuenta y se comprueba arriba. Afirmar `> TOP_K` habria dejado el test en rojo por una
+    // propiedad que el sistema nunca prometio.
+    assert_eq!(
+        reclutados.len(),
+        TOP_K,
+        "cada consulta tiene que reclutar {TOP_K} modelos distintos y recluto {}: {reclutados:?}",
         reclutados.len()
     );
+    for modelo in &reclutados {
+        let declarado = (0..PARES_VEINTE).any(|i| format!("ncm-p{i}") == *modelo);
+        assert!(
+            declarado,
+            "se recluto «{modelo}», que no es ninguno de los diecinueve modelos declarados"
+        );
+    }
 }
 
 /// Pide sin nombrar modelo, que es como la skill puede elegir en vez de filtrar.

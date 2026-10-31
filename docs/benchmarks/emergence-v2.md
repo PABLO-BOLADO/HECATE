@@ -1,5 +1,10 @@
 # El organismo, segunda medición: cinco células heterogéneas, 140 tareas, cuatro dimensiones
 
+> **Esta medición también salió negativa.** La tercera, con calibración, está en
+> [`emergence-v3.md`](emergence-v3.md), y es la que fija el estado actual. Este documento se conserva
+> porque registra el resultado que motivó el tercer intento, y porque sus tablas son la línea base
+> contra la que se mide el efecto de las tres palancas.
+>
 > Tickets 8 y 9 del prompt 48. Análisis: `crates/core/hecate-node/tests/emergence.rs`
 > (`el_organismo_con_cinco_celulas_heterogeneas_da_el_veredicto_publicado`). Instrumento:
 > `scripts/measure-emergence.py`. Datos crudos:

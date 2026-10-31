@@ -109,7 +109,10 @@ impl CalibradorIsotonico {
                 (true, true)
             } else {
                 let anterior = tramos[indice - 1];
-                (confianza > anterior.0, probabilidad <= anterior.1 + f32::EPSILON)
+                (
+                    confianza > anterior.0,
+                    probabilidad <= anterior.1 + f32::EPSILON,
+                )
             };
             if !en_rango || !creciente || !decreciente {
                 return Err(ErrorCalibrador::PuntoInvalido { indice });
@@ -183,7 +186,9 @@ impl CalibradorIsotonico {
         let acumulado: f32 = sumas
             .iter()
             .filter(|(_, cuantas, _)| *cuantas > 0.0)
-            .map(|(suma, cuantas, errores)| ((suma / cuantas) - (errores / cuantas)).abs() * cuantas)
+            .map(|(suma, cuantas, errores)| {
+                ((suma / cuantas) - (errores / cuantas)).abs() * cuantas
+            })
             .sum();
         #[allow(clippy::cast_precision_loss)]
         let total = muestras.len() as f32;
@@ -261,7 +266,10 @@ mod tests {
         let c = CalibradorIsotonico::desde_tramos(vec![(0.1, 1.0), (0.9, 0.0)], "perfecta")
             .expect("monotona");
         let muestras = [(0.05, false), (0.05, false), (0.95, true), (0.95, true)];
-        assert!(c.ece(&muestras, 10) < 1e-6, "una curva perfecta tiene ECE cero");
+        assert!(
+            c.ece(&muestras, 10) < 1e-6,
+            "una curva perfecta tiene ECE cero"
+        );
     }
 
     #[test]
@@ -270,15 +278,17 @@ mod tests {
         let c = CalibradorIsotonico::desde_tramos(vec![(0.1, 1.0), (0.9, 0.0)], "invertida")
             .expect("monotona");
         let muestras = [(0.95, false), (0.95, false), (0.05, true), (0.05, true)];
-        assert!(c.ece(&muestras, 10) > 0.9, "predecir al reves tiene que costar casi 1");
+        assert!(
+            c.ece(&muestras, 10) > 0.9,
+            "predecir al reves tiene que costar casi 1"
+        );
     }
 
     #[test]
     fn la_curva_sobrevive_a_un_viaje_por_json() {
         let original = calibrador();
         let texto = serde_json::to_string(&original).expect("serializable");
-        let recuperado: CalibradorIsotonico =
-            serde_json::from_str(&texto).expect("deserializable");
+        let recuperado: CalibradorIsotonico = serde_json::from_str(&texto).expect("deserializable");
         assert_eq!(original, recuperado);
         assert_eq!(original.procedencia(), recuperado.procedencia());
     }

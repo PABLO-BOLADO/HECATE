@@ -65,8 +65,9 @@ use std::path::PathBuf;
 use mesh_orchestrator::{CelulaDelTejido, PoliticaDeCascada, TissueTopology};
 use mesh_quality::benchmark_quality::{Categoria, TAREAS, Tarea};
 use mesh_router::{
-    CascadaConformal, CelulaPerfilada, Dimension, DimensionPosteriors, ExpertProfile, Explorador,
-    PoliticaDeExploracion, Requisitos, SkillTag, repartir_en_cascada, shortfall_matching,
+    CalibradorIsotonico, CascadaCalibrada, CascadaConformal, CelulaPerfilada, Decisor, Dimension,
+    DimensionPosteriors, ExpertProfile, Explorador, PoliticaDeExploracion, Requisitos, SkillTag,
+    UtilityConfig, repartir_en_cascada, shortfall_matching, utility_matching,
 };
 use serde_json::Value;
 
@@ -579,12 +580,103 @@ fn configuracion_reparto(
         .collect()
 }
 
+/// Configuración B+utilidad: reparto por **utilidad** en vez de por carencia.
+///
+/// Es la palanca del prompt 49: en vez de «la más barata que cumple», «la que más da por lo que
+/// cuesta». La diferencia sólo aparece cuando dos células cumplen y difieren en calidad, que es
+/// exactamente el caso que `shortfall_matching` aplana.
+fn configuracion_utilidad(
+    volcado: &Volcado,
+    evaluacion: &[&'static Tarea],
+    celulas: &[CelulaPerfilada],
+    config: &UtilityConfig,
+) -> Vec<Decision> {
+    evaluacion
+        .iter()
+        .map(|tarea| {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            if let Some(reparto) = utility_matching(&requisitos, celulas, config) {
+                decidir_con_una(volcado, tarea, &reparto.elegida.experto_id)
+            } else {
+                // Sin ninguna que llegue al suelo se cae a la más barata, igual que en B: no atender
+                // la petición sería peor que atenderla con la que hay.
+                let barata = celulas
+                    .iter()
+                    .min_by(|a, b| a.coste().partial_cmp(&b.coste()).expect("coste finito"))
+                    .expect("hay células");
+                let mut decision = decidir_con_una(volcado, tarea, &barata.experto_id);
+                decision.sin_reparto = true;
+                decision
+            }
+        })
+        .collect()
+}
+
+/// Configuración C: utilidad **y** cascada, que es la combinación que el prompt 49 pide medir.
+///
+/// # El orden lo da la utilidad, no el coste
+///
+/// `repartir_en_cascada` recorre las candidatas **de barata a cara** y sube cuando la barata no está
+/// segura. Para que la palanca de utilidad sirva de algo, se le pasa el tejido ordenado por utilidad
+/// descendente: así la primera que se pregunta es la mejor por utilidad, y escalar significa bajar de
+/// utilidad, que es lo que la cascada debe hacer cuando la confianza no llega.
+fn configuracion_utilidad_cascada(
+    volcado: &Volcado,
+    evaluacion: &[&'static Tarea],
+    celulas: &[CelulaPerfilada],
+    config: &UtilityConfig,
+    cascada: &dyn Decisor,
+) -> Vec<Decision> {
+    evaluacion
+        .iter()
+        .map(|tarea| {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            let mut ordenadas: Vec<CelulaPerfilada> = celulas.to_vec();
+            // Se puntúa cada célula **sola** contra los requisitos: con una sola candidata el coste
+            // normalizado vale 1,0 para todas, así que el orden es exactamente el de calidad. Es la
+            // única forma de ordenar por calidad sin que la normalización contra el conjunto se
+            // convierta en una escala relativa que cambia según las demás.
+            let calidad_de = |celula: &CelulaPerfilada| {
+                utility_matching(&requisitos, std::slice::from_ref(celula), config)
+                    .map_or(0.0, |reparto| reparto.calidad)
+            };
+            ordenadas.sort_by(|a, b| {
+                calidad_de(b)
+                    .partial_cmp(&calidad_de(a))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+            let confianza = |celula: &CelulaPerfilada| {
+                Some(volcado.fila(tarea.id, &celula.experto_id).confianza)
+            };
+            if let Some(reparto) =
+                repartir_en_cascada(&requisitos, &ordenadas, cascada, confianza, MARGEN)
+            {
+                let mut consultadas: Vec<String> = reparto
+                    .escalones
+                    .iter()
+                    .map(|escalon| escalon.descartada.clone())
+                    .collect();
+                consultadas.push(reparto.elegida.experto_id.clone());
+                decidir_con_varias(volcado, tarea, &consultadas, reparto.escalada)
+            } else {
+                let barata = celulas
+                    .iter()
+                    .min_by(|a, b| a.coste().partial_cmp(&b.coste()).expect("coste finito"))
+                    .expect("hay células");
+                let mut decision = decidir_con_una(volcado, tarea, &barata.experto_id);
+                decision.sin_reparto = true;
+                decision
+            }
+        })
+        .collect()
+}
+
 /// Configuración B con cascada: reparto y, si la barata no está segura, subir.
 fn configuracion_cascada(
     volcado: &Volcado,
     evaluacion: &[&'static Tarea],
     celulas: &[CelulaPerfilada],
-    cascada: &CascadaConformal,
+    cascada: &dyn Decisor,
 ) -> Vec<Decision> {
     evaluacion
         .iter()
@@ -615,6 +707,52 @@ fn configuracion_cascada(
         })
         .collect()
 }
+/// Una célula concreta sobre todas las tareas. Es la fila «una célula» para cualquier célula.
+fn configuracion_fija(
+    volcado: &Volcado,
+    evaluacion: &[&'static Tarea],
+    celda: &str,
+) -> Vec<Decision> {
+    evaluacion
+        .iter()
+        .map(|tarea| decidir_con_una(volcado, tarea, celda))
+        .collect()
+}
+
+/// El control sin organismo: **usar siempre la célula de mejor perfil medio**.
+///
+/// # Por que este control es obligatorio
+///
+/// La cascada calibrada escala en 57 de 70 tareas. Si la célula a la que sube es casi siempre la
+/// misma, entonces el resultado no lo produce el organismo: lo produce «usa el modelo grande». Sin
+/// esta fila, `C > A` se puede leer como una victoria del tejido cuando seria solo una victoria del
+/// tamaño. Se mide el mismo criterio con una politica que no decide nada, y se compara.
+fn configuracion_mejor_fija(
+    volcado: &Volcado,
+    evaluacion: &[&'static Tarea],
+    celulas: &[CelulaPerfilada],
+) -> Vec<Decision> {
+    let mejor = celulas
+        .iter()
+        .max_by(|a, b| {
+            let media = |c: &CelulaPerfilada| {
+                let suma: f32 = Dimension::TODAS
+                    .iter()
+                    .filter_map(|dimension| c.perfil.dimension(*dimension))
+                    .sum();
+                suma / Dimension::TODAS.len() as f32
+            };
+            media(a)
+                .partial_cmp(&media(b))
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
+        .expect("hay celulas");
+    evaluacion
+        .iter()
+        .map(|tarea| decidir_con_una(volcado, tarea, &mejor.experto_id))
+        .collect()
+}
+
 /// Configuración C: reparto, posteriores por dimensión, cascada y política del tejido.
 ///
 /// Corre en orden y **aprende**: después de cada tarea anota la nota observada en el posterior de la
@@ -625,7 +763,7 @@ fn configuracion_organismo(
     evaluacion: &[&'static Tarea],
     celulas: &[CelulaPerfilada],
     perfiles: &BTreeMap<String, ExpertProfile>,
-    cascada: &CascadaConformal,
+    cascada: &dyn Decisor,
     tejido: &TissueTopology,
     explorador: &mut Explorador,
 ) -> Vec<Decision> {
@@ -766,6 +904,41 @@ fn calibrar(volcado: &Volcado, calibracion: &[&'static Tarea], barata: &str) -> 
     CascadaConformal::calibrar(&correctas, ALPHA).expect("hay muestras correctas")
 }
 
+/// Carga la curva isotonica que se despliega, y el `alpha` con el que se decide.
+///
+/// # El `alpha` no se elige a ojo: se comprueba que sea alcanzable
+///
+/// La curva desplegada solo baja de una probabilidad de error de 0,2222 a partir de una confianza de
+/// 0,9778, y de 0,0714 a partir de 0,9901. Con `alpha = 0,10` el mejor tramo esta en 0,0714, asi que
+/// **solo se aceptan confianzas por encima de 0,99**, y la cascada escalaria en casi todas las tareas.
+/// Eso no es un defecto del calibrador: es que el 10 % de error no es alcanzable por estas celulas en
+/// este banco. Por eso el valor por omision es 0,25, que corresponde a exigir confianza >= 0,9778, y
+/// se puede cambiar por entorno para medir otros regimenes sin recompilar.
+///
+/// # Sin fuga
+///
+/// Se carga `calibration-isotonic-holdout.json`, ajustado **solo con las tareas de calibracion**
+/// (indice par). La evaluacion usa solo las impares, asi que la curva que decide no vio ninguna de
+/// las tareas sobre las que se mide. Con la curva ajustada sobre las 700 muestras el resultado seria
+/// optimista por fuga, y esa curva existe (`calibration-isotonic.json`) solo para desplegar.
+fn calibrador_desplegado() -> (CalibradorIsotonico, f32) {
+    let ruta = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../examples/calibration-isotonic-holdout.json");
+    let texto = std::fs::read_to_string(&ruta).unwrap_or_else(|error| {
+        panic!(
+            "no se pudo leer {}: {error}. Regeneralo con `python scripts/probe-calibration.py`",
+            ruta.display()
+        )
+    });
+    let calibrador: CalibradorIsotonico = serde_json::from_str(&texto)
+        .unwrap_or_else(|error| panic!("el calibrador desplegado no es valido: {error}"));
+    let alpha = std::env::var("HECATE_CALIBRATION_ALPHA")
+        .ok()
+        .and_then(|valor| valor.parse::<f32>().ok())
+        .unwrap_or(0.25);
+    (calibrador, alpha)
+}
+
 /// Imprime una fila de la tabla del informe.
 fn imprimir(nombre: &str, agregado: &Agregado) {
     println!(
@@ -893,27 +1066,52 @@ fn elecciones_por_categoria(
     }
 }
 
-/// El criterio de aceptación del ticket, como cadena, para poder compararlo con lo publicado.
+/// El criterio de aceptación, **juzgado contra la mejor célula fija** y no contra la más barata.
 ///
-/// `C > B >= A` en puntuación, **o** `C = A` con la mitad del coste en tokens.
-fn criterio(a: &Agregado, b: &Agregado, c: &Agregado) -> String {
+/// # El criterio anterior estaba mal elegido, y por eso hubo que cambiarlo
+///
+/// Los prompts 47 y 48 juzgaban con `C > B >= A`, donde `A` es una sola célula **barata**. Ganar a la
+/// célula más barata demuestra que añadir capacidad ayuda, no que la organización ayude: cualquier
+/// política que elija la célula grande gana a `A`, sin necesidad de tejido.
+///
+/// La pregunta que el ADR 0026 dice medir es otra: «¿el conjunto decide mejor que la mejor de sus
+/// partes?». Ese rival es `Z`, la mejor célula fija. Con cinco células el organismo le ganaba por
+/// 0,0179; con seis, `Z` gana por 0,0024 y con la tercera parte del coste. El signo depende de cuántas
+/// células haya, y eso es exactamente lo que el criterio honesto tiene que poder decir.
+///
+/// `A` y `B` se siguen imprimiendo porque son la línea base que hace visible **cuánto** de la mejora
+/// viene de añadir capacidad y cuánto de organizarla.
+fn criterio(a: &Agregado, b: &Agregado, c: &Agregado, z: &Agregado) -> String {
     const EPSILON: f64 = 1e-9;
-    let mejora = c.puntuacion_media > b.puntuacion_media + EPSILON
+    let gana_a_z = c.puntuacion_media > z.puntuacion_media + EPSILON;
+    let gana_a_b = c.puntuacion_media > b.puntuacion_media + EPSILON
         && b.puntuacion_media >= a.puntuacion_media - EPSILON;
     let igual_mitad = (c.puntuacion_media - a.puntuacion_media).abs() <= EPSILON
         && c.tokens_medios <= a.tokens_medios * 0.5;
-    if mejora {
-        "C>B>=A".to_owned()
+
+    if gana_a_z && gana_a_b {
+        "C>Z y C>B>=A: el organismo gana a la mejor celula".to_owned()
     } else if igual_mitad {
         "C=A a mitad de coste".to_owned()
+    } else if gana_a_b && !gana_a_z {
+        format!(
+            "NO CUMPLE contra la mejor celula: C {:.4} < Z {:.4} (C gasta {:.1} tokens, Z {:.1}); \
+             gana a la barata por {:.4}, que solo mide el tamano",
+            c.puntuacion_media,
+            z.puntuacion_media,
+            c.tokens_medios,
+            z.tokens_medios,
+            c.puntuacion_media - a.puntuacion_media
+        )
     } else {
         format!(
-            "NO CUMPLE: C {:.4} vs B {:.4} vs A {:.4}; tokens C {:.1} vs A {:.1}",
+            "NO CUMPLE: C {:.4} vs Z {:.4} vs B {:.4} vs A {:.4}; tokens C {:.1} vs Z {:.1}",
             c.puntuacion_media,
+            z.puntuacion_media,
             b.puntuacion_media,
             a.puntuacion_media,
             c.tokens_medios,
-            a.tokens_medios
+            z.tokens_medios
         )
     }
 }
@@ -928,7 +1126,7 @@ fn diagnostico_de_escalada(
     volcado: &Volcado,
     evaluacion: &[&'static Tarea],
     celulas: &[CelulaPerfilada],
-    cascada: &CascadaConformal,
+    cascada: &dyn Decisor,
 ) {
     println!("\n--- ¿escalar mejora o empeora? ---");
     let mut mejoran = 0_usize;
@@ -978,9 +1176,15 @@ fn diagnostico_de_escalada(
     );
     match mejoran.cmp(&empeoran) {
         std::cmp::Ordering::Less => println!(
-            "LA ESCALADA PERJUDICA: empeora en {empeoran} tareas y solo mejora en {mejoran}. La \
-             confianza no esta separando acertar de fallar, asi que la cascada gasta computo donde \
-             no hacia falta."
+            // Esta frase decia «la confianza no esta separando acertar de fallar», y tras medir el
+            // AUC (0,73) se sabe que era falsa como diagnostico. Lo que falla es el **umbral**, no la
+            // senal: el conformal compara una confianza sobreconfiada en 31 puntos con `alpha`, de
+            // modo que difiere respuestas que ya eran correctas. La cascada calibrada ataca eso y es
+            // la que hay que mirar antes de concluir nada sobre la confianza.
+            "LA ESCALADA PERJUDICA con este umbral: empeora en {empeoran} tareas y solo mejora en \
+             {mejoran}. La confianza SI separa (AUC 0,73 medido), pero el umbral conformal la compara \
+             con `alpha` como si fuera una probabilidad, y no lo es: difiere respuestas que ya eran \
+             correctas."
         ),
         std::cmp::Ordering::Greater => {
             println!("LA ESCALADA AYUDA: mejora en {mejoran} tareas y empeora en {empeoran}.");
@@ -1069,11 +1273,100 @@ fn ejecutar(volcado: &Volcado, ruta_perfiles: &std::path::Path) -> String {
         "\n--- configuraciones ({} tareas de evaluacion) ---",
         evaluacion.len()
     );
+    // Las dos configuraciones del prompt 49: la palanca de utilidad sola, y con cascada.
+    let config_utilidad = UtilityConfig::POR_OMISION;
+    let agregado_utilidad = Agregado::de(&configuracion_utilidad(
+        volcado,
+        &evaluacion,
+        &celulas,
+        &config_utilidad,
+    ));
+    let agregado_utilidad_cascada = Agregado::de(&configuracion_utilidad_cascada(
+        volcado,
+        &evaluacion,
+        &celulas,
+        &config_utilidad,
+        &cascada,
+    ));
+
+    // Las dos configuraciones con el calibrador isotonico: la cascada sobre la barata y el organismo
+    // completo. Son la tercera palanca del prompt 49.
+    let (calibrador, alpha) = calibrador_desplegado();
+    let cascada_calibrada = CascadaCalibrada::nueva(calibrador, alpha).expect("alpha desplegado");
+
+    let agregado_cascada_cal = Agregado::de(&configuracion_cascada(
+        volcado,
+        &evaluacion,
+        &celulas,
+        &cascada_calibrada,
+    ));
+    let mut explorador_cal = Explorador::nuevo(PoliticaDeExploracion::POR_OMISION, 48_2026_1031);
+    let agregado_organismo_cal = Agregado::de(&configuracion_organismo(
+        volcado,
+        &evaluacion,
+        &celulas,
+        &perfiles,
+        &cascada_calibrada,
+        &topologia,
+        &mut explorador_cal,
+    ));
+
     println!("A = {una}");
     imprimir("A una celula", &agregado_una);
     imprimir("B reparto", &agregado_reparto);
+    imprimir("B+utilidad", &agregado_utilidad);
     imprimir("B+cascada", &agregado_cascada);
     imprimir("C organismo", &agregado_organismo);
+    imprimir("U utilidad+cascada", &agregado_utilidad_cascada);
+    imprimir("B+cascada cal.", &agregado_cascada_cal);
+    imprimir("C organismo cal.", &agregado_organismo_cal);
+    let agregado_mejor_fija =
+        Agregado::de(&configuracion_mejor_fija(volcado, &evaluacion, &celulas));
+    imprimir("Z mejor fija (control)", &agregado_mejor_fija);
+
+    // # La mejor celula, medida y no estimada
+    //
+    // `Z` elige por perfil medio, que es una **heuristica**: no es necesariamente la celula que mas
+    // nota saca en este banco. Comparar el organismo contra una estimacion seria comparar contra un
+    // rival inventado, y por eso aqui se mide cada celula sola sobre las mismas 70 tareas. La que
+    // salga mejor es el rival de verdad, y es la cifra que decide.
+    println!("--- cada celula sola (el rival de verdad) ---");
+    let mut mejor_sola: Option<(String, Agregado)> = None;
+    for celula in &celulas {
+        let agregado = Agregado::de(&configuracion_fija(
+            volcado,
+            &evaluacion,
+            &celula.experto_id,
+        ));
+        println!(
+            "{:<22} nota {:.4}  p50 {:>6.0} ms  tokens {:>5.1}",
+            celula.experto_id,
+            agregado.puntuacion_media,
+            agregado.latencia_p50,
+            agregado.tokens_medios
+        );
+        if mejor_sola
+            .as_ref()
+            .is_none_or(|(_, previa)| agregado.puntuacion_media > previa.puntuacion_media)
+        {
+            mejor_sola = Some((celula.experto_id.clone(), agregado));
+        }
+    }
+    let (nombre_mejor, agregado_mejor_sola) = mejor_sola.expect("hay celulas");
+    println!(
+        "mejor celula sola: {nombre_mejor} con {:.4} y {:.1} tokens",
+        agregado_mejor_sola.puntuacion_media, agregado_mejor_sola.tokens_medios
+    );
+    println!(
+        "calibracion: alpha {alpha:.2}, P(error) a 0,5 de confianza {:.4}, a 0,95 {:.4}, a 0,99 {:.4}",
+        cascada_calibrada.probabilidad_de_error(0.5),
+        cascada_calibrada.probabilidad_de_error(0.95),
+        cascada_calibrada.probabilidad_de_error(0.99),
+    );
+    println!(
+        "utility: peso {:.2}, suelo {:.2}",
+        config_utilidad.quality_weight, config_utilidad.min_quality
+    );
     println!(
         "explorador: {} decisiones, {} exploraciones, tasa {:.3}",
         explorador.decisiones(),
@@ -1083,7 +1376,41 @@ fn ejecutar(volcado: &Volcado, ruta_perfiles: &std::path::Path) -> String {
 
     diagnostico_de_escalada(volcado, &evaluacion, &celulas, &cascada);
 
-    criterio(&agregado_una, &agregado_reparto, &agregado_organismo)
+    // El veredicto se juega contra la **mejor** de las palancas: la ultima oportunidad del organismo
+    // es que alguna de las tres lo salve, no que la salve la que se eligio primero.
+    let mut mejor_nombre = "C organismo";
+    let mut mejor = &agregado_organismo;
+    for (nombre, agregado) in [
+        ("B+cascada", &agregado_cascada),
+        ("B+utilidad", &agregado_utilidad),
+        ("U utilidad+cascada", &agregado_utilidad_cascada),
+        ("B+cascada cal.", &agregado_cascada_cal),
+        ("C organismo cal.", &agregado_organismo_cal),
+    ] {
+        if agregado.puntuacion_media > mejor.puntuacion_media {
+            mejor = agregado;
+            mejor_nombre = nombre;
+        }
+    }
+    println!(
+        "mejor palanca: {mejor_nombre} ({:.4})",
+        mejor.puntuacion_media
+    );
+    println!(
+        "rival a batir: la mejor celula sola, {nombre_mejor}, con {:.4} y {:.1} tokens",
+        agregado_mejor_sola.puntuacion_media, agregado_mejor_sola.tokens_medios
+    );
+
+    // El veredicto se calcula sobre la mejor palanca contra `Z`, nunca contra `A`: comparar contra la
+    // celula mas barata solo mide el tamano del modelo.
+    let veredicto = criterio(
+        &agregado_una,
+        &agregado_reparto,
+        mejor,
+        &agregado_mejor_sola,
+    );
+    println!("VEREDICTO: {veredicto}");
+    format!("{veredicto} [palanca: {mejor_nombre}]")
 }
 
 #[test]
@@ -1188,7 +1515,14 @@ fn el_organismo_se_mide_contra_la_mejor_celula_y_el_veredicto_es_el_publicado() 
     imprimir("B+cascada", &agregado_cascada);
     imprimir("C organismo", &agregado_organismo);
 
-    let veredicto = criterio(&agregado_una, &agregado_reparto, &agregado_organismo);
+    // En este test de una sola celula, la celula fija y la barata son la misma: no hay tejido del
+    // que elegir, asi que `Z` coincide con `A` y el criterio nuevo no cambia el veredicto.
+    let veredicto = criterio(
+        &agregado_una,
+        &agregado_reparto,
+        &agregado_organismo,
+        &agregado_una,
+    );
     println!("\nveredicto: {veredicto}");
     assert_eq!(
         veredicto, volcado.veredicto_publicado,
@@ -1234,11 +1568,20 @@ fn el_organismo_con_cinco_celulas_heterogeneas_da_el_veredicto_publicado() {
         );
         return;
     }
+    // Perfiles v3 y no v2: v3 es superconjunto (anade llama-3.2-3b) y, comprobado, reproduce v2
+    // exactamente en las cinco celulas comunes, asi que cambiar de fichero no mueve ninguna cifra.
     let ruta_perfiles =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/expert-profiles-v2.json");
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/expert-profiles-v3.json");
 
     let volcado = cargar_de(&ruta_volcado);
-    assert_eq!(volcado.celdas.len(), 5, "el volcado trae las cinco células");
+    // Cinco o más: el prompt 49 añadió una segunda célula fuerte de otra familia para que la cascada
+    // tuviera a dónde subir. Fijar el número a cinco obligaría a reescribir el test cada vez que se
+    // mide una célula nueva, que es justo cuando más falta hace que el test siga vigilando.
+    assert!(
+        volcado.celdas.len() >= 5,
+        "el volcado trae {} células y se esperaban al menos cinco",
+        volcado.celdas.len()
+    );
     assert_eq!(volcado.tareas, 140, "el banco tiene ciento cuarenta tareas");
     assert_eq!(
         volcado.filas.len(),

@@ -1,0 +1,1166 @@
+{
+  "_about": "Perfiles multidimensionales medidos por scripts/measure-expert-profiles.py contra llama-server real. Cada dimensión es la media de 5 tareas con referencia, puntuadas por CONTENCIÓN de los tokens de la referencia. Cinco tareas por dimensión: pasos de 0,2, suficiente para separar modelos que difieren mucho y no para ordenar dos que difieren en una tarea.",
+  "endpoint": "/v1/chat/completions (aplica la plantilla de chat del modelo)",
+  "tareas_por_dimension": 5,
+  "juez": "contencion: fraccion de tokens de la referencia que aparecen en la respuesta. El Jaccard se guarda aparte por prueba porque castiga la verbosidad por definicion y medido da 0,00-0,11 para los tres modelos: mide la metrica, no la capacidad",
+  "perfiles": {
+    "qwen2.5-0.5b": {
+      "modelo": "qwen2.5-0.5b",
+      "dimensiones": {
+        "razonamiento": 0.4,
+        "codigo": 0.5822,
+        "depuracion": 0.4667,
+        "uso_herramientas": 0.8
+      },
+      "latencia_p50_ms": 5691.0,
+      "tokens_respuesta_medio": 61.3,
+      "pruebas": [
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 17 + 25? Solo el numero.",
+          "respuesta": "17 + 25 = 42",
+          "nota": 1.0,
+          "jaccard": 0.3333,
+          "tokens": 11,
+          "ms": 971.6
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 9 por 7? Solo el numero.",
+          "respuesta": "9 por 7 es simplemente el número 1, porque 9 es un múltiplo de 7 (9 = 7 * 1).",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 34,
+          "ms": 2190.1
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Todo A es B y todo B es C. Todo A es C? Si o no.",
+          "respuesta": "Sí, todo A es C.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 9,
+          "ms": 692.8
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Continua 2 4 8 16. Solo el siguiente.",
+          "respuesta": "Entiendo que te gustaría que solo el número 16 sea el resultado de la operación 2 x 8 x 16. Sin embargo, parece que hay un error en tu mensaje. La operación 2 x 8 x 16 no resulta en 16. La operación c",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 96,
+          "ms": 5888.5
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Salgo a las 10 y tardo 3 horas. A que hora llego?",
+          "respuesta": "Si salgo a las 10 y tarda 3 horas, te llego a las 13.",
+          "nota": 1.0,
+          "jaccard": 0.0833,
+          "tokens": 25,
+          "ms": 1577.9
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que sume una lista. Solo codigo.",
+          "respuesta": "Claro, aquí tienes un código en Python que suma una lista:\n\n```python\ndef sum_list(lst):\n    return sum(lst)\n\n# Ejemplo de uso\nmy_list = [1, 2, 3, 4, 5]\nresult = sum_list(my_list)\nprint(result)  # Out",
+          "nota": 0.8,
+          "jaccard": 0.0976,
+          "tokens": 96,
+          "ms": 5723.8
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que diga si n es par. Solo codigo.",
+          "respuesta": "Claro, aquí tienes un código en Python que verifica si un número n es par:\n\n```python\ndef es_par(n):\n    return n % 2 == 0\n\n# Ejemplo de uso\nn = int(input(\"Ingrese un número: \"))\nif es_par(n):\n    pri",
+          "nota": 1.0,
+          "jaccard": 0.1622,
+          "tokens": 96,
+          "ms": 6155.5
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que invierta una cadena. Solo codigo.",
+          "respuesta": "Claro, aquí tienes un código en Python que invierte una cadena:\n\n```python\ndef invertir_cadena(cadena):\n    return cadena[::-1]\n\n# Ejemplo de uso\nc = \"Hola Mundo\"\ninverso = invertir_cadena(c)\nprint(in",
+          "nota": 0.6,
+          "jaccard": 0.0833,
+          "tokens": 96,
+          "ms": 6226.1
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que de el mayor de una lista.",
+          "respuesta": "En Python, puedes usar la función `max()` para encontrar el mayor de una lista. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Ejemplo de cómo encontrar el mayor de una lista\nnumbers = [10, 20, ",
+          "nota": 0.4,
+          "jaccard": 0.0556,
+          "tokens": 96,
+          "ms": 5713.7
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que cuente vocales de s.",
+          "respuesta": "Claro, aquí tienes una función en Python que cuenta las vocales de un texto en español:\n\n```python\ndef contar_vocales(texto):\n    # Convertir el texto a minúsculas\n    texto = texto.lower()\n    \n    #",
+          "nota": 0.1111,
+          "jaccard": 0.0286,
+          "tokens": 96,
+          "ms": 5668.3
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(x): return x + 1 falla al llamar f(). Causa?",
+          "respuesta": "La función `f(x)` que has proporcionado tiene un problema de llamada. En Python, cuando se llama a una función, se debe especificar el nombre de la función y el argumento que se le pasa. En este caso,",
+          "nota": 0.6667,
+          "jaccard": 0.0526,
+          "tokens": 96,
+          "ms": 5797.3
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "lista = []; lista[0] da IndexError. Causa?",
+          "respuesta": "O erro \"IndexError: list index out of range\" ocorre quando você tenta acessar um índice de uma lista que não existe. Isso pode ser causado por várias razões, incluindo:\n\n1. **Index out of range**: Se ",
+          "nota": 0.25,
+          "jaccard": 0.0217,
+          "tokens": 96,
+          "ms": 6856.9
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "d = {}; d['a'] da KeyError. Causa?",
+          "respuesta": "La excepción `KeyError` se produce cuando se intenta acceder a un elemento en un diccionario que no existe. En este caso, el error se debe a la falta de un elemento con el nombre 'a' en el diccionario",
+          "nota": 0.75,
+          "jaccard": 0.0833,
+          "tokens": 96,
+          "ms": 6094.5
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "while x < 10: print(x) no termina. Causa?",
+          "respuesta": "La sintaxis `while x < 10: print(x)` es una forma de ejecutar un bloque de código mientras que un valor de variable `x` se incrementa. Sin embargo, esta sintaxis puede causar un problema de terminació",
+          "nota": 0.3333,
+          "jaccard": 0.0256,
+          "tokens": 96,
+          "ms": 6313.4
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(): x = 1 devuelve None. Causa?",
+          "respuesta": "La función `f()` en Python devuelve `None` porque no hace nada. Esto es una forma de manejar un error o un estado inesperado. En este caso, el error es que la variable `x` no tiene un valor definido.\n",
+          "nota": 0.3333,
+          "jaccard": 0.0256,
+          "tokens": 96,
+          "ms": 6407.7
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con ok igual a true. Solo JSON.",
+          "respuesta": "```json\n{\n  \"ok\": true\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.6667,
+          "tokens": 13,
+          "ms": 869.9
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con n igual a 3. Solo JSON.",
+          "respuesta": "```json\n{\n  \"name\": \"John\",\n  \"age\": 30,\n  \"city\": \"New York\"\n}\n```",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 30,
+          "ms": 1804.6
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con lista igual a lista vacia. Solo JSON.",
+          "respuesta": "```json\n{\n  \"lista\": []\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.5,
+          "tokens": 12,
+          "ms": 869.7
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con nombre igual a hola. Solo JSON.",
+          "respuesta": "```json\n{\n  \"nombre\": \"hola\"\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.6667,
+          "tokens": 15,
+          "ms": 1120.6
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con a igual 1 y b igual 2. Solo JSON.",
+          "respuesta": "```json\n{\n  \"a\": 1,\n  \"b\": 2\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.8,
+          "tokens": 21,
+          "ms": 1521.4
+        }
+      ]
+    },
+    "qwen2.5-coder-0.5b": {
+      "modelo": "qwen2.5-coder-0.5b",
+      "dimensiones": {
+        "razonamiento": 0.2,
+        "codigo": 0.5889,
+        "depuracion": 0.3833,
+        "uso_herramientas": 0.6
+      },
+      "latencia_p50_ms": 1558.9,
+      "tokens_respuesta_medio": 45.5,
+      "pruebas": [
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 17 + 25? Solo el numero.",
+          "respuesta": "17 + 25 = 42",
+          "nota": 1.0,
+          "jaccard": 0.3333,
+          "tokens": 11,
+          "ms": 912.7
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 9 por 7? Solo el numero.",
+          "respuesta": "9 por 7 es igual a 1.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 11,
+          "ms": 774.6
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Todo A es B y todo B es C. Todo A es C? Si o no.",
+          "respuesta": "No, Todo A es C.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 8,
+          "ms": 722.9
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Continua 2 4 8 16. Solo el siguiente.",
+          "respuesta": "2 4 8 16",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 9,
+          "ms": 673.2
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Salgo a las 10 y tardo 3 horas. A que hora llego?",
+          "respuesta": "Salgo a las 10 y tardo 3 horas. A la hora llego es 10:00 AM.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 29,
+          "ms": 2007.3
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que sume una lista. Solo codigo.",
+          "respuesta": "```python\ndef sum_list(numbers):\n    return sum(numbers)\n```",
+          "nota": 0.6,
+          "jaccard": 0.375,
+          "tokens": 15,
+          "ms": 984.7
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que diga si n es par. Solo codigo.",
+          "respuesta": "```python\ndef is_even(n):\n    return n % 2 == 0\n```",
+          "nota": 0.8333,
+          "jaccard": 0.5556,
+          "tokens": 20,
+          "ms": 1264.6
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que invierta una cadena. Solo codigo.",
+          "respuesta": "```python\ndef invertir_cadena(cadena):\n    return cadena[::-1]\n\n# Ejemplo de uso\ncadena = \"Hola, mundo!\"\ninvertida = invertir_cadena(cadena)\nprint(invertida)  # Output: \"!dlrow ,olleH\"\n```",
+          "nota": 0.6,
+          "jaccard": 0.1667,
+          "tokens": 58,
+          "ms": 3570.8
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que de el mayor de una lista.",
+          "respuesta": "En Python, puedes crear una función que de el mayor de una lista utilizando el método `max()`. Aquí tienes un ejemplo de cómo puedes hacerlo:\n\n```python\ndef find_maximum(numbers):\n    if not numbers:\n",
+          "nota": 0.8,
+          "jaccard": 0.0976,
+          "tokens": 96,
+          "ms": 6224.4
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que cuente vocales de s.",
+          "respuesta": "Aquí tienes un ejemplo de una función Python que cuenta las vocales de una palabra:\n\n```python\ndef contar_vocales(palabra):\n    # Convertir la palabra a minúsculas para que no se counteden las vocales",
+          "nota": 0.1111,
+          "jaccard": 0.025,
+          "tokens": 96,
+          "ms": 5944.0
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(x): return x + 1 falla al llamar f(). Causa?",
+          "respuesta": "La causa de la falla en tu código es que la función `f` no está siendo llamada correctamente. La función `f` es definida como `def f(x): return x + 1`, pero no se llama con `f()`. Para que `f` sea lla",
+          "nota": 0.3333,
+          "jaccard": 0.0233,
+          "tokens": 96,
+          "ms": 5913.1
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "lista = []; lista[0] da IndexError. Causa?",
+          "respuesta": "O erro `IndexError` ocorre quando você tenta acessar um índice de uma lista que não existe. No seu caso, você está tentando acessar `lista[0]`, que é uma lista vazia.\n\nPara resolver esse erro, você de",
+          "nota": 0.25,
+          "jaccard": 0.0217,
+          "tokens": 96,
+          "ms": 5876.6
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "d = {}; d['a'] da KeyError. Causa?",
+          "respuesta": "La excepción `KeyError` se produce cuando intentas acceder a una clave que no existe en un diccionario. En tu caso, la excepción se produce porque intentas acceder a una clave `'a'` en un diccionario ",
+          "nota": 1.0,
+          "jaccard": 0.1143,
+          "tokens": 96,
+          "ms": 5975.3
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "while x < 10: print(x) no termina. Causa?",
+          "respuesta": "La causa de que el bucle `while x < 10` no termina es que no se ha especificado una condición para que el bucle continúe. En Python, el bucle `while` no termina cuando la condición es falsa. Para que ",
+          "nota": 0.3333,
+          "jaccard": 0.0278,
+          "tokens": 96,
+          "ms": 6122.0
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(): x = 1 devuelve None. Causa?",
+          "respuesta": "La causa de la excepción `None` que se produce en la función `f()` es que la variable `x` no ha sido inicializada antes de ser utilizada. En Python, las variables deben ser inicializadas antes de usar",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 96,
+          "ms": 5780.4
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con ok igual a true. Solo JSON.",
+          "respuesta": "{\n  \"ok\": true\n}",
+          "nota": 1.0,
+          "jaccard": 1.0,
+          "tokens": 9,
+          "ms": 613.9
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con n igual a 3. Solo JSON.",
+          "respuesta": "{\n  \"name\": \"John Doe\",\n  \"age\": 30,\n  \"city\": \"New York\"\n}",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 27,
+          "ms": 1680.2
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con lista igual a lista vacia. Solo JSON.",
+          "respuesta": "```json\n[]\n```",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 6,
+          "ms": 534.0
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con nombre igual a hola. Solo JSON.",
+          "respuesta": "```json\n{\n  \"nombre\": \"hola\"\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.6667,
+          "tokens": 15,
+          "ms": 964.9
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con a igual 1 y b igual 2. Solo JSON.",
+          "respuesta": "```json\n{\n  \"a\": 1,\n  \"b\": 2\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.8,
+          "tokens": 21,
+          "ms": 1437.5
+        }
+      ]
+    },
+    "smollm2-360m": {
+      "modelo": "smollm2-360m",
+      "dimensiones": {
+        "razonamiento": 0.2,
+        "codigo": 0.7222,
+        "depuracion": 0.2,
+        "uso_herramientas": 0.8
+      },
+      "latencia_p50_ms": 2209.0,
+      "tokens_respuesta_medio": 47.5,
+      "pruebas": [
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 17 + 25? Solo el numero.",
+          "respuesta": "17 + 25 = 42.",
+          "nota": 1.0,
+          "jaccard": 0.3333,
+          "tokens": 12,
+          "ms": 984.2
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 9 por 7? Solo el numero.",
+          "respuesta": "Cuanto es 9 por 7? Solo el numero.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 16,
+          "ms": 1108.2
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Todo A es B y todo B es C. Todo A es C? Si o no.",
+          "respuesta": "No, it's not possible. The sentence you provided is incorrect. The correct sentence should be: \"Todo A es B y todo B es C.\"",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 34,
+          "ms": 2307.8
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Continua 2 4 8 16. Solo el siguiente.",
+          "respuesta": "Continua 2 4 8 16. Solo el siguiente.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 21,
+          "ms": 1456.2
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Salgo a las 10 y tardo 3 horas. A que hora llego?",
+          "respuesta": "I'm sorry, but I'm currently unable to provide real-time information or updates. I'm designed to assist with general knowledge and language translation. If you need help with a specific topic or langu",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 52,
+          "ms": 3352.8
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que sume una lista. Solo codigo.",
+          "respuesta": "```python\ndef sum_list(lst):\n    return sum(lst)\n```",
+          "nota": 0.6,
+          "jaccard": 0.375,
+          "tokens": 19,
+          "ms": 1329.0
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que diga si n es par. Solo codigo.",
+          "respuesta": "```python\ndef funcion_python():\n    if n % 2 == 0:\n        return True\n    else:\n        return False\n```",
+          "nota": 0.8333,
+          "jaccard": 0.4167,
+          "tokens": 31,
+          "ms": 2110.2
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que invierta una cadena. Solo codigo.",
+          "respuesta": "```python\ndef invert_string(s):\n    return s[::-1]\n```",
+          "nota": 0.8,
+          "jaccard": 0.5,
+          "tokens": 19,
+          "ms": 1261.8
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que de el mayor de una lista.",
+          "respuesta": "In Python, you can use the `max()` function to find the largest element in a list. Here's how you can do it:\n\n```python\ndef funcion_max(lista):\n    return max(lista)\n\n# Example usage:\nlista = [1, 3, 5",
+          "nota": 0.6,
+          "jaccard": 0.0857,
+          "tokens": 96,
+          "ms": 6358.2
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que cuente vocales de s.",
+          "respuesta": "You can use the following Python function to count the number of vowels in a given string:\n\n```python\ndef count_vowels(s):\n    vowels = 'aeiou'\n    return sum(1 for char in s.lower() if char in vowels",
+          "nota": 0.7778,
+          "jaccard": 0.1707,
+          "tokens": 96,
+          "ms": 6385.1
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(x): return x + 1 falla al llamar f(). Causa?",
+          "respuesta": "La causa de fallar al llamar f() es que el llamado debe ser una función, pero no está. La funcion f() no es una función, pero es una variable. Si tuvieras una variable que llamaba f(), no llamarélo.",
+          "nota": 0.3333,
+          "jaccard": 0.0385,
+          "tokens": 70,
+          "ms": 4626.2
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "lista = []; lista[0] da IndexError. Causa?",
+          "respuesta": "Causa: IndexError: list index out of range.\n\nThis error occurs when you try to access an element in a list that does not exist. For example, if you try to access the last element of the list, you will",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 53,
+          "ms": 3327.2
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "d = {}; d['a'] da KeyError. Causa?",
+          "respuesta": "The cause of the KeyError is that you are trying to access a key that does not exist in the dictionary. In Python, dictionaries are unordered collections of key-value pairs, and you cannot access a ke",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 96,
+          "ms": 6185.3
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "while x < 10: print(x) no termina. Causa?",
+          "respuesta": "No termina. Causa: \"while x < 10: print(x)\" es una instrucción de programa en Python. En este caso, \"while x < 10\" es una instrucción de while que se ejecuta hasta que el valor de \"x\" sea menor a 10. ",
+          "nota": 0.3333,
+          "jaccard": 0.0345,
+          "tokens": 96,
+          "ms": 6064.2
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(): x = 1 devuelve None. Causa?",
+          "respuesta": "The cause of the error is likely due to the fact that you are trying to call the `f()` function before it has been defined. In Python, functions are defined using the `def` keyword followed by the fun",
+          "nota": 0.3333,
+          "jaccard": 0.0204,
+          "tokens": 96,
+          "ms": 6050.7
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con ok igual a true. Solo JSON.",
+          "respuesta": "JSON con ok igual a true. Solo JSON.",
+          "nota": 1.0,
+          "jaccard": 0.2857,
+          "tokens": 13,
+          "ms": 921.6
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con n igual a 3. Solo JSON.",
+          "respuesta": "JSON con n igual a 3. Solo JSON.",
+          "nota": 1.0,
+          "jaccard": 0.2857,
+          "tokens": 14,
+          "ms": 1015.1
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con lista igual a lista vacia. Solo JSON.",
+          "respuesta": "No, I'm sorry, but as a text-based AI, I don't have the ability to process or generate JSON data. I'm designed to assist with text-based conversations, not with parsing or generating JSON data. I reco",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 82,
+          "ms": 5374.1
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con nombre igual a hola. Solo JSON.",
+          "respuesta": "JSON con nombre igual a hola. Solo JSON.",
+          "nota": 1.0,
+          "jaccard": 0.2857,
+          "tokens": 15,
+          "ms": 1044.4
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con a igual 1 y b igual 2. Solo JSON.",
+          "respuesta": "JSON con a igual 1 y b igual 2. Solo JSON.",
+          "nota": 1.0,
+          "jaccard": 0.4444,
+          "tokens": 19,
+          "ms": 1337.2
+        }
+      ]
+    },
+    "qwen2.5-3b": {
+      "modelo": "qwen2.5-3b",
+      "dimensiones": {
+        "razonamiento": 0.8,
+        "codigo": 0.6844,
+        "depuracion": 0.25,
+        "uso_herramientas": 0.7
+      },
+      "latencia_p50_ms": 13225.4,
+      "tokens_respuesta_medio": 61.3,
+      "pruebas": [
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 17 + 25? Solo el numero.",
+          "respuesta": "42",
+          "nota": 1.0,
+          "jaccard": 1.0,
+          "tokens": 3,
+          "ms": 1744.5
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 9 por 7? Solo el numero.",
+          "respuesta": "63",
+          "nota": 1.0,
+          "jaccard": 1.0,
+          "tokens": 3,
+          "ms": 1047.0
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Todo A es B y todo B es C. Todo A es C? Si o no.",
+          "respuesta": "Si, todo A es C.\n\nExplicación: Si todo A es B y todo B es C, entonces todo A debe ser C. Esto se puede demostrar de la siguiente manera:\n\n1. Todo A es B (Premisa 1)\n2. Todo B es C (Premisa 2)\n\nDe la P",
+          "nota": 1.0,
+          "jaccard": 0.037,
+          "tokens": 96,
+          "ms": 14809.0
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Continua 2 4 8 16. Solo el siguiente.",
+          "respuesta": "La secuencia que estás siguiendo es una serie de números donde cada número es el resultado de elevar 2 a la potencia de su posición en la secuencia (considerando que la posición comienza en 0).\n\nAquí ",
+          "nota": 1.0,
+          "jaccard": 0.0278,
+          "tokens": 96,
+          "ms": 14442.2
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Salgo a las 10 y tardo 3 horas. A que hora llego?",
+          "respuesta": "Si salís a las 10 de la mañana y tardás 3 horas, llegás a las 1 de la tarde.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 29,
+          "ms": 5234.6
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que sume una lista. Solo codigo.",
+          "respuesta": "Aquí tienes una función en Python que suma todos los elementos de una lista:\n\n```python\ndef sum_list(numbers):\n    return sum(numbers)\n```\n\nPuedes usar esta función de la siguiente manera:\n\n```python\n",
+          "nota": 0.8,
+          "jaccard": 0.1143,
+          "tokens": 84,
+          "ms": 12748.4
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que diga si n es par. Solo codigo.",
+          "respuesta": "Aquí tienes una función en Python que verifica si un número `n` es par:\n\n```python\ndef es_par(n):\n    return n % 2 == 0\n```\n\nEsta función utiliza el operador módulo (`%`) para determinar si el número ",
+          "nota": 1.0,
+          "jaccard": 0.2069,
+          "tokens": 80,
+          "ms": 12421.4
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que invierta una cadena. Solo codigo.",
+          "respuesta": "Claro, aquí tienes una función en Python que invierte una cadena:\n\n```python\ndef invertir_cadena(cadena):\n    return cadena[::-1]\n\n# Ejemplo de uso\nmi_cadena = \"Hola Mundo\"\nprint(invertir_cadena(mi_ca",
+          "nota": 0.6,
+          "jaccard": 0.0789,
+          "tokens": 93,
+          "ms": 13702.4
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que de el mayor de una lista.",
+          "respuesta": "Para encontrar el mayor elemento de una lista en Python, puedes usar la función `max()`. Esta función toma una lista como argumento y devuelve el mayor elemento de la lista. Aquí tienes un ejemplo de ",
+          "nota": 0.8,
+          "jaccard": 0.1026,
+          "tokens": 96,
+          "ms": 14221.8
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que cuente vocales de s.",
+          "respuesta": "Para contar las vocales en una cadena específica como \"s\", podemos crear una función en Python que verifica si cada carácter en la cadena es una vocal. Sin embargo, en este caso, la cadena \"s\" no cont",
+          "nota": 0.2222,
+          "jaccard": 0.0435,
+          "tokens": 96,
+          "ms": 14477.2
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(x): return x + 1 falla al llamar f(). Causa?",
+          "respuesta": "La función `f` que has definido en Python tiene un pequeño error de sintaxis. En Python, cuando se define una función, la palabra clave `return` debe estar al final de la función, no en la línea de la",
+          "nota": 0.3333,
+          "jaccard": 0.0233,
+          "tokens": 96,
+          "ms": 14606.7
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "lista = []; lista[0] da IndexError. Causa?",
+          "respuesta": "A mensagem de erro \"IndexError\" indica que você está tentando acessar um índice que não existe em uma lista vazia. Em Python, quando você tenta acessar um índice em uma lista, a lista deve ter pelo me",
+          "nota": 0.25,
+          "jaccard": 0.0233,
+          "tokens": 96,
+          "ms": 14047.6
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "d = {}; d['a'] da KeyError. Causa?",
+          "respuesta": "The error you're encountering, `KeyError: 'a'`, indicates that you are trying to access a key that does not exist in the dictionary `d`. Here's a step-by-step explanation of what might be happening:\n\n",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 96,
+          "ms": 361100.2
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "while x < 10: print(x) no termina. Causa?",
+          "respuesta": "The issue with the code snippet you provided is that it is a `while` loop that will continue to execute as long as the condition `x < 10` is true. However, the code does not include a mechanism to upd",
+          "nota": 0.3333,
+          "jaccard": 0.0213,
+          "tokens": 96,
+          "ms": 14441.1
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(): x = 1 devuelve None. Causa?",
+          "respuesta": "La función `f` que has proporcionado tiene un error de sintaxis. En Python, la declaración `devuelve None` no existe. Para indicar que una función devuelve `None`, simplemente se debe omitir la palabr",
+          "nota": 0.3333,
+          "jaccard": 0.0238,
+          "tokens": 96,
+          "ms": 19133.9
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con ok igual a true. Solo JSON.",
+          "respuesta": "```json\n{\n  \"ok\": true\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.6667,
+          "tokens": 13,
+          "ms": 2984.0
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con n igual a 3. Solo JSON.",
+          "respuesta": "```json\n{\n  \"n\": 3\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.6667,
+          "tokens": 14,
+          "ms": 2622.1
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con lista igual a lista vacia. Solo JSON.",
+          "respuesta": "```json\n{}\n```",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 6,
+          "ms": 1341.0
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con nombre igual a hola. Solo JSON.",
+          "respuesta": "```json\n{\n  \"hola\": \"hola\"\n}\n```",
+          "nota": 0.5,
+          "jaccard": 0.3333,
+          "tokens": 16,
+          "ms": 2707.9
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con a igual 1 y b igual 2. Solo JSON.",
+          "respuesta": "```json\n{\n  \"a\": 1,\n  \"b\": 2\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.8,
+          "tokens": 21,
+          "ms": 3487.1
+        }
+      ]
+    },
+    "smollm2-135m": {
+      "modelo": "smollm2-135m",
+      "dimensiones": {
+        "razonamiento": 0.0,
+        "codigo": 0.6156,
+        "depuracion": 0.05,
+        "uso_herramientas": 0.2
+      },
+      "latencia_p50_ms": 4334.7,
+      "tokens_respuesta_medio": 70.8,
+      "pruebas": [
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 17 + 25? Solo el numero.",
+          "respuesta": "Cuanto es 17 + 25? Solo el numero.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 18,
+          "ms": 1118.3
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 9 por 7? Solo el numero.",
+          "respuesta": "Cuanto es 9 por 7? Solo el numero.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 16,
+          "ms": 808.7
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Todo A es B y todo B es C. Todo A es C? Si o no.",
+          "respuesta": "Todo A es B y todo B es C.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 13,
+          "ms": 711.5
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Continua 2 4 8 16. Solo el siguiente.",
+          "respuesta": "Pero, esto es uno de los pasos que pueden ser usados para reducir la cantidad de carros que se pueden hacer. Por lo tanto, es importante que se pueden hacerlo con una manera más eficaza y más seguro.\n",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 96,
+          "ms": 4572.3
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Salgo a las 10 y tardo 3 horas. A que hora llego?",
+          "respuesta": "La hora que llego es 3 horas.",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 14,
+          "ms": 793.2
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que sume una lista. Solo codigo.",
+          "respuesta": "```python\ndef sum_list(lst):\n    return sum(lst)\n\n# Teste\nnumbers = [1, 2, 3, 4, 5]\nresult = sum_list(numbers)\nprint(result)\n```\n\nEste programa utiliza una funcion que suma la lista. La función `sum_l",
+          "nota": 0.8,
+          "jaccard": 0.129,
+          "tokens": 96,
+          "ms": 4979.4
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que diga si n es par. Solo codigo.",
+          "respuesta": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\n# Teste\nprint(is_prime(11))  # Tr",
+          "nota": 0.8333,
+          "jaccard": 0.1786,
+          "tokens": 96,
+          "ms": 4668.8
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que invierta una cadena. Solo codigo.",
+          "respuesta": "```python\ndef convert_to_binary(num):\n    if num == 0:\n        return \"0\"\n    result = ''\n    while num > 0:\n        result = str(num % 2) + result\n        num //= 2\n    return result\n\n# Teste\nnum = 1",
+          "nota": 0.4,
+          "jaccard": 0.0714,
+          "tokens": 96,
+          "ms": 4608.1
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que de el mayor de una lista.",
+          "respuesta": "```python\ndef max_of_list(lst):\n    return max(lst)\n```\n\nYou can use this function like this:\n\n```python\nnumbers = [5, 2, 9, 1, 7, 3, 8, 4]\nmax_of_list = max_of_list(numbers)\nprint(max_of_list)  # Out",
+          "nota": 0.6,
+          "jaccard": 0.1154,
+          "tokens": 96,
+          "ms": 4291.4
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que cuente vocales de s.",
+          "respuesta": "```python\ndef quicksort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [",
+          "nota": 0.4444,
+          "jaccard": 0.1905,
+          "tokens": 96,
+          "ms": 4327.3
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(x): return x + 1 falla al llamar f(). Causa?",
+          "respuesta": "No, I'm sorry, but as a helpful AI assistant, I don't have the capability to perform calculations or perform calculations directly. I'm designed to provide information and guidance, not to perform cal",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 53,
+          "ms": 2573.7
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "lista = []; lista[0] da IndexError. Causa?",
+          "respuesta": "Aha! I see you've already listed the list. Here's the list again:\n\n```python\nlista = []\n```\n\nSo, the list is `[0]`. I'm glad you're here to help me troubleshoot any issues you might have. If you have ",
+          "nota": 0.25,
+          "jaccard": 0.0244,
+          "tokens": 75,
+          "ms": 3567.2
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "d = {}; d['a'] da KeyError. Causa?",
+          "respuesta": "D is a dictionary, and the key 'a' is missing. This is a common issue in Python dictionaries, where the value for a key is missing.\n\nTo fix this, you can add a default value to the dictionary if the k",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 96,
+          "ms": 4342.0
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "while x < 10: print(x) no termina. Causa?",
+          "respuesta": "No termina. Causa?",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 8,
+          "ms": 429.4
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(): x = 1 devuelve None. Causa?",
+          "respuesta": "No, I'm sorry for the confusion. I'm here to help you with your programming tasks. I'm designed to assist with tasks related to data analysis, statistics, and programming. I don't have the capability ",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 66,
+          "ms": 3058.3
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con ok igual a true. Solo JSON.",
+          "respuesta": "Here is a JSON con that is true:\n\n```json\n{\n  \"name\": \"John\",\n  \"age\": 30,\n  \"address\": {\n    \"street\": \"123 Main St\",\n    \"city\": \"Anytown\",\n    \"state\": \"CA\"\n  },\n  \"phone\": \"123-456-7890\",\n  \"email",
+          "nota": 0.5,
+          "jaccard": 0.037,
+          "tokens": 96,
+          "ms": 4562.9
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con n igual a 3. Solo JSON.",
+          "respuesta": "{\n  \"type\": \"json\",\n  \"data\": {\n    \"name\": \"John\",\n    \"age\": 30,\n    \"address\": {\n      \"street\": \"123 Main St\",\n      \"city\": \"Anytown\",\n      \"state\": \"CA\"\n    }\n  },\n  \"data\": {\n    \"name\": \"Jane",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 96,
+          "ms": 4365.0
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con lista igual a lista vacia. Solo JSON.",
+          "respuesta": "```json\n{\n  \"name\": \"Nova Terra\",\n  \"address\": {\n    \"street\": \"123 Main St\",\n    \"city\": \"New York\",\n    \"state\": \"NY\",\n    \"zip\": \"10001\"\n  },\n  \"addresses\": [\n    {\n      \"street\": \"123 Main St\",\n ",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 96,
+          "ms": 4433.2
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con nombre igual a hola. Solo JSON.",
+          "respuesta": "{\n  \"type\": \"json\",\n  \"data\": {\n    \"name\": \"hola\",\n    \"address\": {\n      \"street\": \"123 Main St\",\n      \"city\": \"San Francisco\",\n      \"state\": \"CA\"\n    },\n    \"phone\": {\n      \"number\": \"123-456-78",
+          "nota": 0.5,
+          "jaccard": 0.0455,
+          "tokens": 96,
+          "ms": 4631.6
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con a igual 1 y b igual 2. Solo JSON.",
+          "respuesta": "{\n  \"type\": \"json\",\n  \"data\": {\n    \"type\": \"json\",\n    \"data\": {\n      \"type\": \"json\",\n      \"data\": {\n        \"type\": \"json\",\n        \"data\": {\n          \"type\": \"json\",\n          \"data\": {\n        ",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 96,
+          "ms": 4527.6
+        }
+      ]
+    },
+    "llama-3.2-3b": {
+      "modelo": "llama-3.2-3b",
+      "dimensiones": {
+        "razonamiento": 0.8,
+        "codigo": 0.5422,
+        "depuracion": 0.5167,
+        "uso_herramientas": 1.0
+      },
+      "latencia_p50_ms": 7766.6,
+      "tokens_respuesta_medio": 55.6,
+      "pruebas": [
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 17 + 25? Solo el numero.",
+          "respuesta": "42",
+          "nota": 1.0,
+          "jaccard": 1.0,
+          "tokens": 2,
+          "ms": 1394.7
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Cuanto es 9 por 7? Solo el numero.",
+          "respuesta": "12",
+          "nota": 0.0,
+          "jaccard": 0.0,
+          "tokens": 2,
+          "ms": 719.8
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Todo A es B y todo B es C. Todo A es C? Si o no.",
+          "respuesta": "Una clásica pregunta de lógica.\n\nAnalicémosla paso a paso:\n\n1. Todo A es B\n2. Todo B es C\n3. ¿Entonces, si A es B, y B es C, entonces A debe ser C.\n\nPor tanto, la respuesta es: **SÍ**, todo A es C.",
+          "nota": 1.0,
+          "jaccard": 0.04,
+          "tokens": 72,
+          "ms": 8945.1
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Continua 2 4 8 16. Solo el siguiente.",
+          "respuesta": "32.",
+          "nota": 1.0,
+          "jaccard": 1.0,
+          "tokens": 3,
+          "ms": 908.3
+        },
+        {
+          "dimension": "razonamiento",
+          "prompt": "Salgo a las 10 y tardo 3 horas. A que hora llego?",
+          "respuesta": "¡Hola!\n\nSi sales a las 10 y tardas 3 horas, podemos calcular la hora en que llegas de la siguiente manera:\n\n10 (hora de salida) + 3 (horas tardadas) = 13\n\nPor lo tanto, llegas a las 13 horas.\n\nEspero ",
+          "nota": 1.0,
+          "jaccard": 0.027,
+          "tokens": 84,
+          "ms": 10638.7
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que sume una lista. Solo codigo.",
+          "respuesta": "```python\ndef sumar_lista(lista):\n    return sum(lista)\n\n# Ejemplo de uso\nlista = [1, 2, 3, 4, 5]\nprint(sumar_lista(lista))  # Salida: 15\n```",
+          "nota": 0.6,
+          "jaccard": 0.1579,
+          "tokens": 53,
+          "ms": 6588.0
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que diga si n es par. Solo codigo.",
+          "respuesta": "```python\ndef es_par(n):\n    return n % 2 == 0\n```",
+          "nota": 1.0,
+          "jaccard": 0.75,
+          "tokens": 20,
+          "ms": 2795.5
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que invierta una cadena. Solo codigo.",
+          "respuesta": "```python\ndef invertir_cadena(cadena):\n    return cadena[::-1]\n\n# Ejemplo de uso\ncadena = \"Hola Mundo\"\nimprimir = invertir_cadena(cadena)\nprint(imprimir)\n```",
+          "nota": 0.6,
+          "jaccard": 0.2,
+          "tokens": 45,
+          "ms": 5705.2
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que de el mayor de una lista.",
+          "respuesta": "Aquí te dejo una función en Python que devuelve el mayor de una lista de números:\n\n```python\ndef encontrar_mayor(lista):\n    \"\"\"\n    Devuelve el mayor de una lista de números.\n\n    Args:\n        lista",
+          "nota": 0.4,
+          "jaccard": 0.0625,
+          "tokens": 96,
+          "ms": 11799.0
+        },
+        {
+          "dimension": "codigo",
+          "prompt": "Funcion Python que cuente vocales de s.",
+          "respuesta": "Aquí te dejo una función Python que cuenta las vocales \"e\", \"i\", \"o\" y \"u\" en una cadena de texto:\n\n```python\ndef contar_vocales(texto):\n    \"\"\"\n    Cuenta las vocales \"e\", \"i\", \"o\" y \"u\" en una caden",
+          "nota": 0.1111,
+          "jaccard": 0.027,
+          "tokens": 96,
+          "ms": 11426.4
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(x): return x + 1 falla al llamar f(). Causa?",
+          "respuesta": "La función `f(x)` es definida como `return x + 1`, lo que significa que cuando se llama a la función, se devuelve el resultado de la expresión `x + 1`.\n\nSin embargo, cuando intentas llamar a la funció",
+          "nota": 0.6667,
+          "jaccard": 0.0513,
+          "tokens": 96,
+          "ms": 11668.7
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "lista = []; lista[0] da IndexError. Causa?",
+          "respuesta": "Olá!\n\nA mensagem de erro `IndexError` que você está vendo é provavelmente devido ao fato de que você está tentando acessar o elemento do índice 0 em uma lista vazia.\n\nQuando você cria uma lista vazia,",
+          "nota": 0.25,
+          "jaccard": 0.0238,
+          "tokens": 96,
+          "ms": 405069.3
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "d = {}; d['a'] da KeyError. Causa?",
+          "respuesta": "El error `KeyError` en Python ocurre cuando intentas acceder a una clave que no existe en un diccionario.\n\nEn este caso, el error `KeyError` se produce porque estás intentando acceder a la clave `'a'`",
+          "nota": 1.0,
+          "jaccard": 0.1026,
+          "tokens": 96,
+          "ms": 12617.4
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "while x < 10: print(x) no termina. Causa?",
+          "respuesta": "La causa por la que el bucle `while x < 10: print(x)` no termina es porque el valor inicial de `x` no es 0, sino un valor no especificado.\n\nEn Python, cuando se utiliza un bucle `while`, el condición ",
+          "nota": 0.3333,
+          "jaccard": 0.0238,
+          "tokens": 96,
+          "ms": 12638.6
+        },
+        {
+          "dimension": "depuracion",
+          "prompt": "def f(): x = 1 devuelve None. Causa?",
+          "respuesta": "La función `f` devuelve `None` debido a la forma en que se define la variable `x` dentro de ella.\n\nEn Python, cuando se define una variable dentro de una función, esa variable solo existe dentro de es",
+          "nota": 0.3333,
+          "jaccard": 0.0263,
+          "tokens": 96,
+          "ms": 12400.5
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con ok igual a true. Solo JSON.",
+          "respuesta": "Aquí tienes un ejemplo de JSON con \"ok\" igual a true:\n\n```\n{\n  \"ok\": true,\n  \"mensaje\": \"Operación exitosa\",\n  \"codigo\": 200\n}\n```\n\nY aquí tienes otro ejemplo con \"ok\" igual a false:\n\n```\n{\n  \"ok\": fa",
+          "nota": 1.0,
+          "jaccard": 0.0952,
+          "tokens": 86,
+          "ms": 12043.6
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con n igual a 3. Solo JSON.",
+          "respuesta": "{\"n\": 3}",
+          "nota": 1.0,
+          "jaccard": 1.0,
+          "tokens": 7,
+          "ms": 1246.7
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con lista igual a lista vacia. Solo JSON.",
+          "respuesta": "{\"lista\": []}",
+          "nota": 1.0,
+          "jaccard": 1.0,
+          "tokens": 6,
+          "ms": 1109.6
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con nombre igual a hola. Solo JSON.",
+          "respuesta": "```json\n{\n  \"hola\": {\n    \"nombre\": \"Juan\",\n    \"edad\": 30,\n    \"ciudad\": \"Bogotá\"\n  }\n}\n```",
+          "nota": 1.0,
+          "jaccard": 0.25,
+          "tokens": 40,
+          "ms": 5085.4
+        },
+        {
+          "dimension": "uso_herramientas",
+          "prompt": "JSON con a igual 1 y b igual 2. Solo JSON.",
+          "respuesta": "```\n{\n  \"a\": 1,\n  \"b\": 2\n}\n```",
+          "nota": 1.0,
+          "jaccard": 1.0,
+          "tokens": 20,
+          "ms": 2759.5
+        }
+      ]
+    }
+  }
+}

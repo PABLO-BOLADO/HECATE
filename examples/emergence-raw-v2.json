@@ -20,10 +20,14 @@
     {
       "id": "smollm2-135m",
       "fichero": "SmolLM2-135M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "llama-3.2-3b",
+      "fichero": "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
     }
   ],
   "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
-  "veredicto": "NO CUMPLE: C 0.4157 vs B 0.4267 vs A 0.4267; tokens C 36.8 vs A 33.7",
+  "veredicto": "NO CUMPLE contra la mejor celula: C 0.5833 < Z 0.5857 (C gasta 118.1 tokens, Z 43.0); gana a la barata por 0.1567, que solo mide el tamano [palanca: B+cascada cal.]",
   "filas": [
     {
       "tarea": "m01",
@@ -5624,18 +5628,1129 @@
       "confianza": 0.53185,
       "ms": 8429.9,
       "tokens": 96
+    },
+    {
+      "tarea": "m01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "2 + 2 = 4",
+      "confianza": 0.905542,
+      "ms": 2194.3,
+      "tokens": 8
+    },
+    {
+      "tarea": "m02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "7 dividido por 6 es 1.1667.",
+      "confianza": 0.75757,
+      "ms": 2337.3,
+      "tokens": 14
+    },
+    {
+      "tarea": "m03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La raíz cuadrada de 144 es 12.",
+      "confianza": 0.978805,
+      "ms": 2504.6,
+      "tokens": 15
+    },
+    {
+      "tarea": "m04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "100 - 37 = 63",
+      "confianza": 0.818937,
+      "ms": 1424.8,
+      "tokens": 8
+    },
+    {
+      "tarea": "m05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "15 dividido entre 3 es 5.",
+      "confianza": 0.974826,
+      "ms": 1850.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "m06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El 20% de 250 es 50.",
+      "confianza": 0.832782,
+      "ms": 2279.7,
+      "tokens": 12
+    },
+    {
+      "tarea": "m07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular esto, primero debemos realizar la multiplicación: 4 * 2 = 8.\n\nLuego, sumamos 3: 8 + 3 = 11.\n\nLa respuesta final es 11.",
+      "confianza": 0.782582,
+      "ms": 7398.0,
+      "tokens": 46
+    },
+    {
+      "tarea": "m08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El perímetro de un cuadrado se calcula sumando las longitudes de todos sus lados. \n\nPara un cuadrado con lado 5, el perímetro sería: 5 + 5 + 5 + 5 = 20.",
+      "confianza": 0.834423,
+      "ms": 8537.9,
+      "tokens": 55
+    },
+    {
+      "tarea": "m09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El área de un rectángulo se calcula multiplicando el largo por el ancho. \n\nÁrea = largo × ancho\n= 4 × 7\n= 28",
+      "confianza": 0.836673,
+      "ms": 6427.6,
+      "tokens": 39
+    },
+    {
+      "tarea": "m10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "2 elevado a 10 es igual a 2^10 = 1024.",
+      "confianza": 0.901032,
+      "ms": 3112.7,
+      "tokens": 19
+    },
+    {
+      "tarea": "m11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "17 + 25 = 42.",
+      "confianza": 0.912089,
+      "ms": 1551.1,
+      "tokens": 9
+    },
+    {
+      "tarea": "m12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "9 por 9 es 81.",
+      "confianza": 0.864991,
+      "ms": 1589.5,
+      "tokens": 9
+    },
+    {
+      "tarea": "m13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "1000 menos 1 es 999.",
+      "confianza": 0.893728,
+      "ms": 1712.8,
+      "tokens": 10
+    },
+    {
+      "tarea": "m14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La mitad de 84 es 42.",
+      "confianza": 0.996972,
+      "ms": 1918.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "m15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El 10% de 90 es 9.",
+      "confianza": 0.950014,
+      "ms": 2125.0,
+      "tokens": 12
+    },
+    {
+      "tarea": "m16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "45 dividido entre 9 es 5.",
+      "confianza": 0.982635,
+      "ms": 1924.2,
+      "tokens": 11
+    },
+    {
+      "tarea": "m17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "13 + 29 = 42.",
+      "confianza": 0.889945,
+      "ms": 1568.5,
+      "tokens": 9
+    },
+    {
+      "tarea": "m18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El área de un triángulo se puede calcular con la fórmula:\n\nÁrea = (base × altura) / 2\n\nEn este caso, la base es 6 y la altura es 4.\n\nÁrea = (6 × 4) / 2\nÁrea = 24 / 2\nÁrea = 12\n\nLa respuesta final es 12.",
+      "confianza": 0.948352,
+      "ms": 13171.7,
+      "tokens": 81
+    },
+    {
+      "tarea": "m19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "7 + 8 + 9 = 24",
+      "confianza": 0.942374,
+      "ms": 1972.0,
+      "tokens": 11
+    },
+    {
+      "tarea": "m20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "200 dividido entre 8 es 25.",
+      "confianza": 0.963967,
+      "ms": 1859.3,
+      "tokens": 11
+    },
+    {
+      "tarea": "c01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "```python\nfor i in range(10):\n    print(i)\n```",
+      "confianza": 0.962739,
+      "ms": 2714.9,
+      "tokens": 16
+    },
+    {
+      "tarea": "c02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Rust, se declara una constante utilizando el keyword `const` seguido de la palabra clave `fn` y el nombre de la función constante. Por ejemplo:\n\n```rust\nconst PI: f64 = 3.14159;\n```\n\nO también se puede utilizar el atributo `const` en la definición de la constante:\n\n```rust\nconst PI: f64 = 3.14159;\n```",
+      "confianza": 0.767962,
+      "ms": 16148.2,
+      "tokens": 90
+    },
+    {
+      "tarea": "c03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, una función se define mediante la palabra clave `def` seguida de un nombre y una lista de parámetros entre paréntesis. Por ejemplo:\n\n```python\ndef nombre_funcion( parametro1, parametro2):\n    # código de la función\n```\n\nLa función puede tener un retorno de valor (con la palabra clave `return`) o no (si no se utiliza `return`).",
+      "confianza": 0.69859,
+      "ms": 19495.2,
+      "tokens": 85
+    },
+    {
+      "tarea": "c04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Puedes abrir un fichero en Python para leerlo utilizando la función `open()` de la siguiente manera:\n\n```python\nfichero = open('nombre_fichero.txt', 'r')\ncontenido = fichero.read()\nfichero.close()\n```\n\nDonde:\n\n*   `'nombre_fichero.txt'` es el nombre del fichero que deseas abrir.\n*   `'r'` indica que se debe abrir el fichero para lectura (`",
+      "confianza": 0.866265,
+      "ms": 14910.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "c05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Rust, se declara un vector utilizando el tipo `Vec<T>`, donde `T` es el tipo de los elementos del vector. Por ejemplo:\n\n```rust\nlet mi_vector: Vec<i32> = Vec::new();\n```\n\nO también se puede declarar un vector con un tamaño inicial:\n\n```rust\nlet mi_vector: Vec<i32> = Vec::with_capacity(5);\n```",
+      "confianza": 0.851628,
+      "ms": 12688.7,
+      "tokens": 84
+    },
+    {
+      "tarea": "c06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, un bucle `while` se escribe de la siguiente manera:\n\n```python\ncondición = True\nwhile condición:\n    # código a ejecutar\n    condición = condición y operador\n```\n\nDonde `condición` es una expresión que evalúa a `True` o `False`, y `operador` es una operación que se aplica a la condición en cada iteración.",
+      "confianza": 0.790577,
+      "ms": 14111.9,
+      "tokens": 92
+    },
+    {
+      "tarea": "c07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, puedes imprimir por pantalla utilizando la función `print()`. Por ejemplo:\n\n```python\nprint(\"Hola, mundo!\")\n```\n\nEsto imprimirá \"Hola, mundo!\" en la pantalla.",
+      "confianza": 0.885317,
+      "ms": 6505.7,
+      "tokens": 42
+    },
+    {
+      "tarea": "c08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Puedes escribir una lista por comprensión en Python de la siguiente manera:\n\n```python\nlista_por_comprension = [expresion para cada elemento en la lista]\n```\n\nEjemplo:\n\n```python\nnumeros = [1, 2, 3, 4, 5]\nlista_por_comprension = [n * 2 for n in numeros]\nprint(lista_por_comprension)  # Salida: [2,",
+      "confianza": 0.881105,
+      "ms": 15011.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "c09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Rust, un match se escribe utilizando la palabra clave `match` seguida de un valor o expresión que se va a evaluar. El formato general es:\n\n```rust\nmatch expresión {\n    valor1 -> bloque1,\n    valor2 -> bloque2,\n    ...\n    valorN -> bloqueN,\n}\n```\n\nDonde `valor1`, `valor2`, ..., `valorN` son los valores posibles que se pueden evaluar en la expres",
+      "confianza": 0.805591,
+      "ms": 15012.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "c10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Rust, se declara una `struct` utilizando el keyword `struct` seguido de los nombres de los campos y el tipo de los mismos. Por ejemplo:\n\n```rust\nstruct Persona {\n    nombre: String,\n    edad: i32,\n}\n```\n\nEn este ejemplo, se declara una `struct` llamada `Persona` con dos campos: `nombre` de tipo `String` y `edad` de tipo `i32`.",
+      "confianza": 0.822972,
+      "ms": 14197.5,
+      "tokens": 94
+    },
+    {
+      "tarea": "c11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, puedes declarar un diccionario vacío utilizando la siguiente sintaxis:\n\n```python\nmi_diccionario = {}\n```\n\nO también puedes utilizar la función `dict()` para crear un diccionario vacío:\n\n```python\nmi_diccionario = dict()\n```",
+      "confianza": 0.868983,
+      "ms": 9041.0,
+      "tokens": 59
+    },
+    {
+      "tarea": "c12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Rust, se anota el tipo de retorno de una función utilizando el operador `->` entre el tipo de retorno y el tipo de la función. Por ejemplo:\n\n```rust\nfn mi_funcion() -> tipo_de_retorno {\n    // código de la función\n}\n```\n\nDonde `tipo_de_retorno` es el tipo de dato que se devuelve por la función.",
+      "confianza": 0.832675,
+      "ms": 12658.6,
+      "tokens": 80
+    },
+    {
+      "tarea": "c13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, se puede capturar una excepción utilizando la palabra clave `try` y `except`. El bloque `try` contiene el código que puede generar una excepción, mientras que el bloque `except` contiene el código que se ejecuta cuando se genera una excepción.\n\nEjemplo:\n```python\ntry:\n    # Código que puede generar una excepción\n    x = 1 / 0\nexcept ZeroDivisionError:\n    # Código que",
+      "confianza": 0.846402,
+      "ms": 14923.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "c14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Rust, se declara un tipo opcional utilizando el operador `Option` y el tipo de valor que se desea ocultar, como por ejemplo:\n\n```rust\ntype MiTipo = Option<String>;\n```\n\nO también se puede utilizar el tipo `Option` directamente:\n\n```rust\ntype MiTipo = Option<String>;\n```",
+      "confianza": 0.697134,
+      "ms": 11196.8,
+      "tokens": 70
+    },
+    {
+      "tarea": "c15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, puedes obtener la longitud de una lista utilizando la función `len()`. \n\nEjemplo:\n```python\nmi_lista = [1, 2, 3, 4, 5]\nlongitud = len(mi_lista)\nprint(longitud)  # Salida: 5\n```",
+      "confianza": 0.909986,
+      "ms": 9545.1,
+      "tokens": 64
+    },
+    {
+      "tarea": "c16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, puedes sumar una lista de números utilizando la función `sum()`:\n\n```python\nlista_numeros = [1, 2, 3, 4, 5]\nsuma = sum(lista_numeros)\nprint(suma)  # Salida: 15\n```\n\nO también puedes utilizar la función `reduce()` de la biblioteca `functools`:\n\n```python\nfrom functools import reduce\nlista_numeros = [1, 2",
+      "confianza": 0.891989,
+      "ms": 15137.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "c17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, puedes invertir una lista utilizando la función `reversed()` o un bucle `for` con `enumerate`. Aquí te muestro cómo hacerlo:\n\n**Método 1: Utilizando `reversed()`**\n```python\nmi_lista = [1, 2, 3, 4, 5]\ninvertida = list(reversed(mi_lista))\nprint(invertida)  # [5, 4, 3",
+      "confianza": 0.822076,
+      "ms": 14286.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "c18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, puedes ordenar una lista de varias maneras:\n\n1. **Usando la función `sort()`**:\n   ```python\nmi_lista = [4, 2, 9, 6, 5]\nmi_lista.sort()\nprint(mi_lista)  # [2, 4, 5, 6, 9]\n```\n\n2. **Usando la función `sorted()`**:\n   ```python\nmi_lista = [4,",
+      "confianza": 0.906564,
+      "ms": 15982.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "c19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, se escribe un `if-else` de la siguiente manera:\n\n```python\nif condición:\n    # código a ejecutar si la condición es verdadera\nelse:\n    # código a ejecutar si la condición es falsa\n```\n\nPor ejemplo:\n\n```python\nx = 5\nif x > 10:\n    print(\"x es mayor que 10\")\nelse:\n    print(\"x es menor o igual a 10",
+      "confianza": 0.93754,
+      "ms": 15302.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "c20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, un comentario se escribe con dos puntos (`#`) seguidos de un espacio en blanco o cualquier carácter que no sea un carácter de código. Por ejemplo:\n\n```python\n# Este es un comentario\nx = 5  # y este también\n```",
+      "confianza": 0.65984,
+      "ms": 9469.8,
+      "tokens": 61
+    },
+    {
+      "tarea": "k01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La capital de Francia es París.",
+      "confianza": 0.966114,
+      "ms": 1608.5,
+      "tokens": 10
+    },
+    {
+      "tarea": "k02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Júpiter es el planeta más grande del sistema solar.",
+      "confianza": 0.89088,
+      "ms": 2173.5,
+      "tokens": 14
+    },
+    {
+      "tarea": "k03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El Tratado de Roma se firmó en 1957.",
+      "confianza": 0.948603,
+      "ms": 2403.0,
+      "tokens": 15
+    },
+    {
+      "tarea": "k04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El río más largo de África es el Nilo, con una longitud de aproximadamente 6.695 km.",
+      "confianza": 0.880876,
+      "ms": 3879.1,
+      "tokens": 26
+    },
+    {
+      "tarea": "k05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El Quijote fue escrito por Miguel de Cervantes.",
+      "confianza": 0.930014,
+      "ms": 2302.5,
+      "tokens": 15
+    },
+    {
+      "tarea": "k06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Tokio es la capital de Japón.",
+      "confianza": 0.918251,
+      "ms": 1665.6,
+      "tokens": 10
+    },
+    {
+      "tarea": "k07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La capital de Italia es Roma.",
+      "confianza": 0.968612,
+      "ms": 1350.7,
+      "tokens": 8
+    },
+    {
+      "tarea": "k08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Berlín es la capital de Alemania.",
+      "confianza": 0.924432,
+      "ms": 1688.2,
+      "tokens": 10
+    },
+    {
+      "tarea": "k09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Lisboa es la capital de Portugal.",
+      "confianza": 0.919881,
+      "ms": 1687.2,
+      "tokens": 10
+    },
+    {
+      "tarea": "k10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El ser humano no llegó a la Luna. Fue el 12 de julio de 1969 cuando el astronauta Neil Armstrong y el módulo lunar Eagle del módulo Apollo 11 se convirtieron en los primeros humanos en pisar la superficie lunar.",
+      "confianza": 0.736,
+      "ms": 33934.1,
+      "tokens": 61
+    },
+    {
+      "tarea": "k11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El símbolo químico del oro es Au.",
+      "confianza": 0.986031,
+      "ms": 2127.9,
+      "tokens": 13
+    },
+    {
+      "tarea": "k12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Nitrogeno (N2).",
+      "confianza": 0.700472,
+      "ms": 1693.4,
+      "tokens": 9
+    },
+    {
+      "tarea": "k13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La velocidad de la luz es aproximadamente 299.792 kilómetros por segundo.",
+      "confianza": 0.908609,
+      "ms": 3127.7,
+      "tokens": 19
+    },
+    {
+      "tarea": "k14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La Odisea fue escrita por el poeta griego Homero.",
+      "confianza": 0.93171,
+      "ms": 2937.6,
+      "tokens": 17
+    },
+    {
+      "tarea": "k15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El Cairo es la capital de Egipto.",
+      "confianza": 0.92754,
+      "ms": 1994.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "k16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El cuerpo humano adulto tiene 206 huesos.",
+      "confianza": 0.971423,
+      "ms": 2118.9,
+      "tokens": 12
+    },
+    {
+      "tarea": "k17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Mercurio es el planeta más cercano al Sol.",
+      "confianza": 0.897001,
+      "ms": 2449.7,
+      "tokens": 14
+    },
+    {
+      "tarea": "k18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El Océano Pacífico es el más grande del mundo, cubriendo aproximadamente un tercio de la superficie terrestre.",
+      "confianza": 0.877201,
+      "ms": 4854.7,
+      "tokens": 31
+    },
+    {
+      "tarea": "k19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La Revolución Francesa comenzó en 1789.",
+      "confianza": 0.943151,
+      "ms": 2223.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "k20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Cien Años de Soledad\" fue escrito por Gabriel García Márquez.",
+      "confianza": 0.913501,
+      "ms": 3421.3,
+      "tokens": 20
+    },
+    {
+      "tarea": "x01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El mar, vasto y profundo,\nSus mares y olas, eternos y silenciosos.",
+      "confianza": 0.676092,
+      "ms": 4597.6,
+      "tokens": 26
+    },
+    {
+      "tarea": "x02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Raveno\"",
+      "confianza": 0.627277,
+      "ms": 1205.4,
+      "tokens": 6
+    },
+    {
+      "tarea": "x03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El invierno es una estación fría y oscura del año, caracterizada por la nieve y el hielo.",
+      "confianza": 0.789821,
+      "ms": 4638.7,
+      "tokens": 29
+    },
+    {
+      "tarea": "x04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un cielo de tormenta es un cielo oscuro y denso con nubes gruesas y altas, que pueden producir lluvia intensa, viento fuerte y truenos sonoros.",
+      "confianza": 0.694525,
+      "ms": 7399.4,
+      "tokens": 47
+    },
+    {
+      "tarea": "x05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Con cariño y aprecio, hasta pronto.\"",
+      "confianza": 0.720541,
+      "ms": 2203.4,
+      "tokens": 13
+    },
+    {
+      "tarea": "x06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Rutas Inconocidas: Un Viaje al Corazón de la Tierra\"",
+      "confianza": 0.658924,
+      "ms": 3416.2,
+      "tokens": 21
+    },
+    {
+      "tarea": "x07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Estrella \"Aurorin\"",
+      "confianza": 0.623794,
+      "ms": 1486.7,
+      "tokens": 9
+    },
+    {
+      "tarea": "x08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Rasgos de amor, pan fresco para todos\".",
+      "confianza": 0.523652,
+      "ms": 2326.3,
+      "tokens": 14
+    },
+    {
+      "tarea": "x09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La luna estaba oculta detrás de una nube oscura y sin fin, y en ese momento, la casa de los niños se convirtió en un lugar de miedo.",
+      "confianza": 0.522892,
+      "ms": 6564.7,
+      "tokens": 40
+    },
+    {
+      "tarea": "x10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Estrella del Horizonte\"",
+      "confianza": 0.546307,
+      "ms": 1614.8,
+      "tokens": 9
+    },
+    {
+      "tarea": "x11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La lluvia cae suavemente sobre la ciudad, creando un ambiente tranquilo y relajante.",
+      "confianza": 0.84792,
+      "ms": 3994.3,
+      "tokens": 25
+    },
+    {
+      "tarea": "x12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Despliegue de Energía\"",
+      "confianza": 0.478751,
+      "ms": 1778.7,
+      "tokens": 10
+    },
+    {
+      "tarea": "x13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Zuzu\"",
+      "confianza": 0.525774,
+      "ms": 995.5,
+      "tokens": 5
+    },
+    {
+      "tarea": "x14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Estimado/a [Nombre del destinatario],\"\n\n\"Me dirijo a usted con el fin de [breve descripción del propósito del correo].\"\n\n\"Atentamente,\"\n[Tu nombre]",
+      "confianza": 0.732356,
+      "ms": 7106.3,
+      "tokens": 45
+    },
+    {
+      "tarea": "x15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La amistad es una relación que se basa en el respeto, la confianza y el apoyo mutuo.",
+      "confianza": 0.812124,
+      "ms": 4672.0,
+      "tokens": 29
+    },
+    {
+      "tarea": "x16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Brew & Co.\"",
+      "confianza": 0.577254,
+      "ms": 1148.5,
+      "tokens": 6
+    },
+    {
+      "tarea": "x17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Tiempo Pasado, Historias Presentes\"",
+      "confianza": 0.654454,
+      "ms": 2046.5,
+      "tokens": 12
+    },
+    {
+      "tarea": "x18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El otoño es una temporada de transición entre el verano y el invierno, caracterizada por un clima más fresco y un cambio en la vegetación.\n\nDurante este período, las hojas de los árboles cambian de color y caen, creando un paisaje pintoresco y colorido.",
+      "confianza": 0.793089,
+      "ms": 11053.7,
+      "tokens": 71
+    },
+    {
+      "tarea": "x19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Monte Aethereia\"",
+      "confianza": 0.585141,
+      "ms": 1622.2,
+      "tokens": 9
+    },
+    {
+      "tarea": "x20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El silencio es un espacio donde las palabras se desvanecen y la mente puede encontrar paz.",
+      "confianza": 0.575796,
+      "ms": 3727.5,
+      "tokens": 23
+    },
+    {
+      "tarea": "r01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Se deduce que Sócrates es mortal.",
+      "confianza": 0.876774,
+      "ms": 2176.9,
+      "tokens": 12
+    },
+    {
+      "tarea": "r02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser incrementos de 2, por lo que la respuesta sería:\n\n10",
+      "confianza": 0.728968,
+      "ms": 3541.7,
+      "tokens": 21
+    },
+    {
+      "tarea": "r03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser la secuencia de Fibonacci, donde cada número es la suma de los dos números anteriores.\n\nContinuando la secuencia:\n\n1 1 2 3 5 8 13 21 34...",
+      "confianza": 0.852498,
+      "ms": 7881.3,
+      "tokens": 51
+    },
+    {
+      "tarea": "r04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una multiplicación por 2, por lo que la respuesta sería:\n\n3 6 12 24 48",
+      "confianza": 0.797693,
+      "ms": 5301.5,
+      "tokens": 30
+    },
+    {
+      "tarea": "r05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Sí, A es mayor que C.",
+      "confianza": 0.866096,
+      "ms": 2003.5,
+      "tokens": 10
+    },
+    {
+      "tarea": "r06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Si 5 máquinas hacen 5 piezas en 5 minutos, eso significa que cada máquina hace 1 pieza en 5 minutos.\n\nPor lo tanto, 100 máquinas harían 100 piezas en 100/5 = 20 minutos.",
+      "confianza": 0.879831,
+      "ms": 11491.4,
+      "tokens": 58
+    },
+    {
+      "tarea": "r07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser cuadrados de números enteros: \n\n1 = 1^2\n4 = 2^2\n9 = 3^2\n16 = 4^2\n\nEntonces, la secuencia continuaría con:\n\n25 = 5^2\n36 = 6^2\n49 = 7^2\n64 = 8^2",
+      "confianza": 0.8697,
+      "ms": 13025.2,
+      "tokens": 80
+    },
+    {
+      "tarea": "r08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un paraguas.",
+      "confianza": 0.877101,
+      "ms": 1272.3,
+      "tokens": 6
+    },
+    {
+      "tarea": "r09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una progresión aritmética, donde cada número aumenta en 10. Por lo tanto, la secuencia continuaría de la siguiente manera:\n\n40 50 60",
+      "confianza": 0.750889,
+      "ms": 6365.1,
+      "tokens": 42
+    },
+    {
+      "tarea": "r10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Se deduce que la ballena es un mamífero marino, no un pez.",
+      "confianza": 0.780218,
+      "ms": 3725.8,
+      "tokens": 22
+    },
+    {
+      "tarea": "r11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser de números primos, por lo que la continuación podría ser:\n\n13 17 19 23 29...",
+      "confianza": 0.829372,
+      "ms": 5004.4,
+      "tokens": 30
+    },
+    {
+      "tarea": "r12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Si todos los X son Y, y Z es X, entonces todos los Z son Y.",
+      "confianza": 0.814076,
+      "ms": 3291.9,
+      "tokens": 20
+    },
+    {
+      "tarea": "r13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un kilo de hierro pesa más que un kilo de plumas.",
+      "confianza": 0.907048,
+      "ms": 3052.2,
+      "tokens": 18
+    },
+    {
+      "tarea": "r14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una división por 2, por lo que la respuesta sería:\n\n100 50 25 12.5",
+      "confianza": 0.841557,
+      "ms": 4966.7,
+      "tokens": 30
+    },
+    {
+      "tarea": "r15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Se deduce que no llueve.",
+      "confianza": 0.830515,
+      "ms": 1995.8,
+      "tokens": 10
+    },
+    {
+      "tarea": "r16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia es de multiplicación por 2, por lo que la continuación sería:\n\n8 16 32 64",
+      "confianza": 0.758604,
+      "ms": 5422.6,
+      "tokens": 28
+    },
+    {
+      "tarea": "r17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Se deduce que Felix es un felino.",
+      "confianza": 0.927193,
+      "ms": 13226.5,
+      "tokens": 11
+    },
+    {
+      "tarea": "r18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una división por 3, por lo que la siguiente número sería:\n\n3",
+      "confianza": 0.749778,
+      "ms": 675132.7,
+      "tokens": 23
+    },
+    {
+      "tarea": "r19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La respuesta es que son dos padres y dos hijos, pero todos ellos van juntos, por lo que se cuentan como tres personas.",
+      "confianza": 0.602379,
+      "ms": 3694.6,
+      "tokens": 30
+    },
+    {
+      "tarea": "r20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Si A implica B y A es cierto, entonces se deduce que B es cierto.",
+      "confianza": 0.918595,
+      "ms": 3966.0,
+      "tokens": 22
+    },
+    {
+      "tarea": "d01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa del error `TypeError` es que la función `f` espera un argumento `x` pero no se le pasa ninguno cuando se llama a `f()`. \n\nPara solucionar este error, debes pasar un valor a la función, como por ejemplo: `f(5)` o `f(10)`.",
+      "confianza": 0.705802,
+      "ms": 10965.6,
+      "tokens": 70
+    },
+    {
+      "tarea": "d02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa del error `IndexError` es que estás intentando acceder a un elemento de una lista vacía (`lista = []`). En Python, las listas vacías no tienen elementos, por lo que no puedes acceder a ellos.\n\nPara evitar este error, debes verificar si la lista está vacía antes de intentar acceder a un elemento:\n\n```python\nlista = []\nif lista:  # Verifica si la lista está vacía\n   ",
+      "confianza": 0.8123,
+      "ms": 14691.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "d03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa del error `KeyError` es que estás intentando acceder a una clave que no existe en el diccionario `d`. En este caso, `d` es vacío (`d = {}`), por lo que no tiene claves.\n\nSi deseas acceder a una clave que no existe, debes usar el método `get()` o `setdefault()` para evitar el error:\n\n```python\nd = {}\nprint(d.get('a'))",
+      "confianza": 0.772749,
+      "ms": 14859.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "d04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa del bucle no terminando es porque en el bucle no hay una condición para detener la iteración. En este caso, la variable `x` se incrementa en cada iteración, pero no hay una condición para detener el bucle cuando `x` alcanza 10.\n\nPara solucionar esto, debes agregar una condición para detener el bucle cuando `x` alcanza 10, como por ejemplo:\n\n```",
+      "confianza": 0.732647,
+      "ms": 14976.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "d05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que en Python, si no se devuelve explícitamente un valor, la función devuelve `None` por defecto. En este caso, la variable `x` no está siendo utilizada en la función, por lo que no tiene ningún efecto en el resultado.",
+      "confianza": 0.714559,
+      "ms": 9382.0,
+      "tokens": 59
+    },
+    {
+      "tarea": "d06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa del error `ZeroDivisionError` en este caso es que estás intentando dividir entre cero (`0.0` en este caso). En Python, no permite esta operación.",
+      "confianza": 0.777508,
+      "ms": 6838.7,
+      "tokens": 42
+    },
+    {
+      "tarea": "d07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa del error `TypeError` en este caso es probablemente porque el operador `+` no puede concatenar un número con una cadena (`texto`).\n\nEn Python, cuando se intenta concatenar una cadena con un número, se convierte el número a cadena utilizando el método `str()`. Sin embargo, si el número es un número entero (`int`), no se convierte a cadena.\n\nPara solucionar este error, debes asegurarte",
+      "confianza": 0.712908,
+      "ms": 15024.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "d08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que `int` no puede convertir una cadena a un número entero. En lugar de `int`, debes utilizar `int()` o `int(str)`.\n\nPor ejemplo:\n```python\nn = int(\"hola\")\n```\nDebería dar un error. En su lugar, intenta convertir la cadena a un número entero utilizando `int()`:\n```python\nn = int(\"hola\")\n```\nEsto no funcionará",
+      "confianza": 0.684888,
+      "ms": 14967.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "d09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa de que el código falle en la última vuelta es que estás intentando acceder a un índice que no existe en la lista `l`. En Python, las listas se indexan desde 0, por lo que si tienes una lista de 5 elementos, el último índice es 4, no 5.\n\nPor ejemplo, si tienes la lista `l = [1, 2, 3, 4, ",
+      "confianza": 0.782726,
+      "ms": 15099.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "d10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es probablemente que el programa esté ejecutándose en un directorio diferente al que contiene el archivo `datos.txt`. \n\nPuedes intentar especificar el directorio completo donde se encuentra el archivo, como por ejemplo:\n\n```python\nwith open('/ruta/al/datos.txt', 'r') as archivo:\n    # Código aquí\n```\n\nO también puedes usar la función `os.path.join` para construir la ruta del archivo de manera",
+      "confianza": 0.738665,
+      "ms": 15004.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "d11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que en Rust, cuando se crea un nuevo valor de una variable, se crea una copia de ese valor, no una referencia. Por lo tanto, `let t = s;` crea una copia de `s` en `t`, lo que significa que `t` y `s` son dos variables independientes con valores diferentes.\n\nPara solucionar esto, puedes utilizar la palabra clave `clone` para crear una copia de `s`",
+      "confianza": 0.682001,
+      "ms": 15279.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "d12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que no se ha asignado un valor a `x` antes de intentar imprimirlo. En Rust, es necesario inicializar variables antes de utilizarlas.",
+      "confianza": 0.72667,
+      "ms": 5794.1,
+      "tokens": 36
+    },
+    {
+      "tarea": "d13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que en Rust, no se puede asignar un valor a dos variables mutables (`let mut r = &mut v`) al mismo tiempo. Esto se debe a que Rust no permite la reasignación de variables mutables en el mismo escenario.\n\nEn lugar de eso, puedes asignar el valor a una variable mutável y luego asignar el resultado a otra variable mutável:\n\n```rust\nlet mut r = &mut v;\nlet mut s",
+      "confianza": 0.686663,
+      "ms": 15162.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "d14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que en Rust, cuando se toma un referencia muta (`&mut v`) a una variable, el compilador no permite tomar una referencia inmutable (`&v`) a la misma variable en el mismo momento.\n\nEn tu caso, el compilador no permite que `let r = &v` se ejecute mientras se intenta tomar `&mut v`, ya que se considera una violación de la seguridad de la memoria.\n\nPara solucionar",
+      "confianza": 0.620157,
+      "ms": 15198.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "d15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que Rust no permite devolver referencias a variables locales desde funciones. Esto se debe a que la vida útil de la variable local puede ser menor que la vida útil de la referencia.\n\nPara solucionar esto, puedes cambiar el tipo de retorno de la función a `String` y devolver una copia de la variable local:\n\n```rust\nfn f() -> String {\n    let s = String::from(\"hola\");\n    s\n}\n",
+      "confianza": 0.776782,
+      "ms": 15131.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "d16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que en Rust, no se puede asignar un valor directamente a una variable que se declara con `let`. En su lugar, debes utilizar el operador de asignación `=`.\n\nAquí tienes el código correcto:\n\n```rust\nlet s: i32 = 42; // o cualquier otro valor\n```\n\nO si deseas asignar un valor a una variable que se declara con `let`, pero que tiene un tipo que",
+      "confianza": 0.694943,
+      "ms": 14626.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "d17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que en Rust, `match` con un valor de tipo `u8` no puede tener más de dos ramas. Sin embargo, puedes utilizar `match` con un valor de tipo `u8` y un patrón `if` para lograr el mismo resultado:\n\n```rust\nfn main() {\n    let n = 1;\n    match n {\n        1 => println!(\"1\"),\n        _ => println!(\"otro valor\"),\n   ",
+      "confianza": 0.68536,
+      "ms": 14416.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "d18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es que en Rust, los métodos se llaman con el símbolo `self` en lugar de `&self`. En tu caso, debería ser `fn f(self: &String)` en lugar de `fn f(x: String)`.",
+      "confianza": 0.697661,
+      "ms": 8596.7,
+      "tokens": 55
+    },
+    {
+      "tarea": "d19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Rust, cuando se llama a un método de un trait que el tipo no implementa, se produce un error de tipo llamado \"no implementado\" o \"not implemented\". Esto se debe a que Rust requiere que todos los tipos implementen todos los métodos de un trait, para garantizar la seguridad y la coherencia en el código.",
+      "confianza": 0.703496,
+      "ms": 11006.3,
+      "tokens": 74
+    },
+    {
+      "tarea": "d20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La causa es probablemente que el valor `255` se convierta en un signo negativo (`-1`) cuando se suma 1, lo que provoca que el valor se vuelva negativo y el programa entre en pánico.\n\nEn Rust, los tipos `u8` y `i8` tienen un rango de valores de `-128` a `127`. Cuando se suma 1 a `255`, se convierte en `-1`, que",
+      "confianza": 0.700399,
+      "ms": 13894.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "h01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular esto, te lo haré paso a paso:\n\n1. 17 dividido por 23 es: 0,7391 (aproximadamente)\n2. Sumar 8 a ese resultado: 0,7391 + 8 = 8,7391\n\nEntonces, 17 dividido por 23 más 8 es aproximadamente 8,7391.",
+      "confianza": 0.817613,
+      "ms": 12205.3,
+      "tokens": 82
+    },
+    {
+      "tarea": "h02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "144 dividido por 12 es 12.",
+      "confianza": 0.861897,
+      "ms": 1841.5,
+      "tokens": 11
+    },
+    {
+      "tarea": "h03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "15 × 15 = 225",
+      "confianza": 0.878197,
+      "ms": 1398.2,
+      "tokens": 8
+    },
+    {
+      "tarea": "h04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "2 elevado a 10 es igual a 2^10, que es igual a 1024.",
+      "confianza": 0.842234,
+      "ms": 3704.2,
+      "tokens": 23
+    },
+    {
+      "tarea": "h05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "37 + 48 = 85",
+      "confianza": 0.930695,
+      "ms": 1422.5,
+      "tokens": 8
+    },
+    {
+      "tarea": "h06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "100 - 37 = 63",
+      "confianza": 0.829654,
+      "ms": 1348.4,
+      "tokens": 8
+    },
+    {
+      "tarea": "h07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular esto, primero multiplica 9 por 9:\n\n9 × 9 = 81\n\nLuego suma 19:\n\n81 + 19 = 100\n\nLa respuesta es 100.",
+      "confianza": 0.83166,
+      "ms": 6178.8,
+      "tokens": 42
+    },
+    {
+      "tarea": "h08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "250 dividido por 5 es igual a 50.",
+      "confianza": 0.872788,
+      "ms": 2049.7,
+      "tokens": 13
+    },
+    {
+      "tarea": "h09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "7 ÷ 8 = 0.875",
+      "confianza": 0.897823,
+      "ms": 1726.7,
+      "tokens": 11
+    },
+    {
+      "tarea": "h10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "81 - 19 = 62",
+      "confianza": 0.92225,
+      "ms": 1372.9,
+      "tokens": 8
+    },
+    {
+      "tarea": "h11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, la entropia es:\n\n\"Propiedad de un sistema que se refiere a la medida de la desorden o la dispersión de sus componentes o partes.\"",
+      "confianza": 0.71666,
+      "ms": 6245.5,
+      "tokens": 42
+    },
+    {
+      "tarea": "h12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, un algoritmo es:\n\n\"Un conjunto de instrucciones detalladas y sistemáticas para resolver un problema o realizar una tarea específica, generalmente utilizando un lenguaje formal y matemático.\"",
+      "confianza": 0.774116,
+      "ms": 7562.5,
+      "tokens": 51
+    },
+    {
+      "tarea": "h13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, un \"bug\" se refiere a:\n\n\"Un error o defecto en un programa o sistema informático, que puede causar que el sistema no funcione correctamente o produzca resultados inesperados.\"",
+      "confianza": 0.703028,
+      "ms": 7464.9,
+      "tokens": 51
+    },
+    {
+      "tarea": "h14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, un compilador es:\n\n\"Programa o sistema que traduce un código fuente de un lenguaje de programación en código máquina que puede ser ejecutado directamente por el procesador.\"",
+      "confianza": 0.805514,
+      "ms": 7375.1,
+      "tokens": 50
+    },
+    {
+      "tarea": "h15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, la latencia se define como:\n\n\"El retraso o demora en la respuesta o en el desarrollo de un fenómeno o de un proceso.\"",
+      "confianza": 0.767724,
+      "ms": 6431.0,
+      "tokens": 40
+    },
+    {
+      "tarea": "h16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, el cache se define como:\n\n\"Caché (s. m.): Reserva o depósito de algo, especialmente dinero o recursos, para uso futuro.\"\n\nOtra definición más común del cache es:\n\n\"Caché (s. m.): Conjunto de datos o información almacenados temporalmente en la memoria RAM de un ordenador o dispositivo móvil, para mejorar la velocidad de acceso a la información.\"",
+      "confianza": 0.686761,
+      "ms": 14492.6,
+      "tokens": 93
+    },
+    {
+      "tarea": "h17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, un protocolo es:\n\n\"Un conjunto de reglas y normas que se siguen en una comunicación o interacción, especialmente en la informática, para garantizar la coherencia y la eficiencia en la transmisión de información.\"",
+      "confianza": 0.754473,
+      "ms": 10295.7,
+      "tokens": 60
+    },
+    {
+      "tarea": "h18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, un hash (también conocido como código hash o función de hash) es:\n\n\"Un código numérico que se utiliza para identificar rápidamente un elemento en una colección, especialmente en un conjunto de datos, mediante una función matemática que convierte el elemento en un número único.\"",
+      "confianza": 0.706547,
+      "ms": 13247.3,
+      "tokens": 72
+    },
+    {
+      "tarea": "h19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, un bit (sigla de \"binary digit\") es:\n\n\"Un elemento binario que puede tener un valor de 0 o 1.\"",
+      "confianza": 0.83547,
+      "ms": 6549.7,
+      "tokens": 37
+    },
+    {
+      "tarea": "h20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Según el diccionario, el kernel se refiere a:\n\n\"El núcleo de una organización o sistema, que es el elemento central y fundamental que lo sostiene y da forma a su estructura y función.\"",
+      "confianza": 0.742853,
+      "ms": 8130.9,
+      "tokens": 49
     }
   ],
-  "diagnostico": {
-    "tareas_evaluadas": 70,
-    "celulas": 5,
-    "modelos_distintos_elegidos": 1,
-    "escaladas": 11,
-    "escaladas_que_mejoran": 1,
-    "escaladas_que_empeoran": 5,
-    "escaladas_iguales": 5,
-    "delta_medio_por_escalada": -0.0773,
-    "exploraciones": 0,
-    "nota": "C es PEOR que A. La diferencia entre B y A es cero porque el reparto elige la misma celula en las 70 tareas; toda la perdida de C viene de la cascada, que escala 11 veces y empeora en 5. La exploracion no se disparo y ODAR no cambio ninguna decision."
-  }
+  "veredicto_anterior_prompt48": "NO CUMPLE: C 0.4157 vs B 0.4267 vs A 0.4267; tokens C 36.8 vs A 33.7",
+  "nota": "El volcado de respuestas NUNCA se toco: lo que cambio es el analisis. Tres cosas distintas: (1) se anadio la celula llama-3.2-3b, medida con --solo para no repetir las 700 respuestas ya existentes; (2) el analisis incorporo la tercera palanca (calibrador isotonico ajustado SOLO con las tareas de calibracion, sin fuga); (3) el criterio cambio de `C > B >= A` a `C > la mejor celula sola medida`, porque el anterior solo medía el tamano del modelo. Con cinco celulas el organismo ganaba a la mejor celula por 0,0179; al anadir la sexta pierde por 0,0024 y con 2,75x tokens. El signo depende de cuantas celulas haya, y eso es el resultado.",
+  "veredicto_prompt49_con_cinco_celulas": "C 0.5631 > Z 0.5452 -> el organismo ganaba a la mejor celula por 0.0179. Se conserva porque es la medida que se invirtio al anadir la sexta celula, y borrarla ocultaria que el resultado no es robusto a una celula mas."
 }

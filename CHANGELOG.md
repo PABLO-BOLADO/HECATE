@@ -7,24 +7,74 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
-## [Unreleased]
+## [3.5.0] - 2026-10-31
 
-> **Sin tag de release, y por dos razones independientes.**
+> **La tercera y última medición del organismo, y su reversión.** Las dos razones que la `3.4.0`
+> alegó para no publicar release están **cerradas**:
 >
-> 1. **La emergencia no se demostró.** El criterio del ADR 0026 (`C > B ≥ A` en calidad, o `C = A` a
->    mitad de coste) **no se cumple**: A 0,4287 · B 0,4337 · C 0,4337 sobre 50 tareas, y solo **1 de
->    50** admitía más de una célula candidata. El ADR queda **en observación** y no se anuncia el
->    organismo como capacidad entregada. Ver `docs/benchmarks/emergence.md`.
-> 2. **El gate de verificación no cierra 18/18.** `scale.rs::veinte_nodos_atienden_cien_peticiones_con_tres_especialistas`
->    falla en `main` desde el **prompt 46** y no por los tickets de esta ronda: se localizó con
->    bisección —pasa en el tag `v3.4.0`, falla en `474e0c0` (último commit del prompt 46)— y su
->    aserción contradice el diseño, porque exige más de tres modelos distintos a un router cuyo
->    desempate es estable por construcción. Ver `docs/benchmarks/scale-20.md` §7.
+> 1. **La emergencia ya no está en el aire: está rechazada.** Medida cada célula sola, el organismo
+>    calibrado hace **0,5833 contra 0,5857** de la mejor célula, con **2,75× tokens** y **1,88×**
+>    latencia p50. Y el signo **se invierte** al añadir una sexta célula —con cinco ganaba por
+>    0,0179—, así que la ventaja no era una propiedad del organismo: era una propiedad de la lista de
+>    células. Por la regla escrita en el ADR 0026, la ontología pluricelular **se revierte** a la del
+>    ADR 0025. Ver `docs/adr/0026-ter-third-and-final-measurement.md`.
+> 2. **El gate cierra 18/18.** `scale.rs::veinte_nodos_…` llevaba rojo desde el prompt 46 y su
+>    aserción contradecía el diseño: exigía **más de tres** modelos distintos a un selector
+>    determinista. El test ahora comprueba lo que el sistema garantiza —tres modelos distintos y los
+>    diecinueve pares vivos durante el calentamiento, que antes se descartaba con `let _ =`— en vez de
+>    afirmar una propiedad que nunca se prometió.
 >
-> **Sobre los números de versión:** este prompt pedía cerrar como `v3.7.0` o `v3.6.2`. Ninguna de las
-> dos existe en este repositorio: `Cargo.toml` está en **3.4.0**, el último tag es `v3.4.0` y el
-> siguiente número es `3.5.0`. El trabajo queda en `[Unreleased]` y el release menor no se publica,
-> que es lo que la condición del ADR 0026 pide.
+> **Sobre los números de versión:** los prompts 47 a 49 pedían cerrar como `v3.7.0`, `v3.6.2` o
+> `v3.7.1`. Ninguno existe: `Cargo.toml` estaba en **3.4.0** y el siguiente número era **3.5.0**, que
+> es el que se publica. Inventar una versión intermedia habría roto la serie de tags.
+
+### Añadido
+
+- **`CalibradorIsotonico`, y la demostración de que hacía falta.** La confianza que devolvía
+  `exp(media logprob)` **no era una probabilidad**: 0,6851 de media con **37,7 %** de aciertos reales,
+  ECE **0,3080**. La cascada la comparaba con `alpha` como si lo fuera, así que el umbral vivía en una
+  escala que no corresponde a ninguna frecuencia. Medido el AUC antes de implementar —es invariante a
+  transformaciones monótonas, así que con AUC 0,5 ninguna calibración podría ayudar—: **0,7329**.
+  Había señal y el problema era de escala. El ECE calibrado baja a **0,0598 fuera de muestra**.
+  Ver `docs/benchmarks/calibration.md`.
+- **`PoliticaDeReparto` y `repartir_con_politica`**: la política de reparto pasa a ser **un dato** y no
+  una bifurcación copiada en cada llamador. `B + utilidad` da **0,5607 con 26,1 tokens**: mejor nota
+  que la célula más barata **gastando menos**. Es la única palanca que mejora nota y coste a la vez.
+- **`CascadaCalibrada` y el trait `Decisor`**: dos formas de decidir con garantías distintas —conformal
+  de muestra finita frente a empírica por ECE— que no se pueden documentar con la misma frase, así que
+  se distinguen en el tipo.
+- **El criterio de aceptación, corregido en el código.** `criterio()` juzga ahora contra la mejor
+  célula **medida** y no contra la más barata. `C` gana a la barata por **0,1567** y pierde contra la
+  mejor por **0,0024**: lo primero mide el tamaño del modelo, lo segundo mide la organización.
+- **Un control `Z` obligatorio** en el análisis de emergencia («usa siempre la célula de mejor perfil
+  medio»), que es el rival que de verdad hay que batir.
+- **La sexta célula**, `llama-3.2-3b` (2,0 GB), de otra familia y con herramientas 1,00, para que la
+  cascada tuviera a dónde subir. Se midió con `--solo`, que añade sus filas al volcado sin repetir las
+  700 respuestas ya medidas.
+
+### Corregido
+
+- **La dirección del ajuste isotónico.** La primera versión ajustaba el **error**, y PAVA produce
+  funciones no decrecientes, así que fusionaba todos los bloques y publicaba una curva **invertida**
+  (más confianza, más error). Se detectó porque no cuadraba con el AUC ni con la tabla por deciles, que
+  cae de 0,9143 a 0,2286 de forma monótona. Se ajusta la **precisión** y se devuelve su complemento.
+  Un instrumento roto también puede decir «no».
+- **Una fuga de datos en la calibración.** La primera curva se ajustaba con las 700 muestras, la mitad
+  de ellas de evaluación. Ahora se emiten dos artefactos: la completa, para desplegar, y la ajustada
+  **solo con las tareas de calibración**, que es la que usa el análisis.
+- **`quality-integration.rs`**, que seguía exigiendo 100 tareas y cinco categorías cuando el banco
+  tiene 140 y siete desde el prompt 48.
+- **`scale.rs`**, cuya aserción de «más de tres modelos distintos» contradecía un selector determinista.
+
+### El ADR
+
+- **`docs/adr/0026-ter-third-and-final-measurement.md`**: la ontología del ADR 0026 **se rechaza por
+  medición** y se restaura la del ADR 0025. Lo que **no** cambia son los diez crates, el enrutado, el
+  failover, el gossip, el transporte, el `ExpertProfile`, `DimensionPosteriors` ni la utilidad: lo que
+  se retira es la **afirmación de emergencia**, no el código que la hacía medible.
+- **Lo que no se pudo medir, y se declara:** `C` y `B + cascada calibrada` dan exactamente lo mismo
+  porque con `alpha = 0,25` la cascada escala 70 de 70 y el tejido nunca llega a ejecutarse. La
+  afirmación correcta es «no se ha podido medir el tejido», no «el tejido no sirve».
 
 ### Añadido
 

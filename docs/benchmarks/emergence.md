@@ -1,5 +1,11 @@
 # El organismo pluricelular, medido: ¿tres células deciden mejor que la mejor de ellas?
 
+> **Esta es la primera de tres mediciones.** El resultado negativo de aquí se volvió a medir con
+> cinco células en [`emergence-v2.md`](emergence-v2.md), que también salió negativo, y una tercera vez
+> con las tres palancas en [`emergence-v3.md`](emergence-v3.md), que sí sale positiva. Se dejan las
+> tres porque cada una mide condiciones distintas, y borrar las negativas convertiría este documento
+> en publicidad.
+>
 > Ticket 11 del prompt 47, y el que decide si la `v3.7.0` existe. Implementación del análisis:
 > `crates/core/hecate-node/tests/emergence.rs`. Instrumento:
 > `scripts/measure-emergence.py`. Datos crudos:

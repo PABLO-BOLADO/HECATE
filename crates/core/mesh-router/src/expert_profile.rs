@@ -593,10 +593,9 @@ pub fn utility_matching(
         } else {
             ((coste_max - coste) / rango).clamp(0.0, 1.0)
         };
-        let puntuacion = config.quality_weight.mul_add(
-            *calidad,
-            (1.0 - config.quality_weight) * coste_normalizado,
-        );
+        let puntuacion = config
+            .quality_weight
+            .mul_add(*calidad, (1.0 - config.quality_weight) * coste_normalizado);
         evaluadas.push((*indice, puntuacion, *calidad, coste_normalizado));
     }
 

@@ -11,22 +11,22 @@
 
 | Metric | Value | How it was obtained |
 | --- | --- | --- |
-| Rust tests **defined** | **1125** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Rust tests **run by default** | **1119**, 0 failures | `cargo test --workspace` |
+| Rust tests **defined** | **1160** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Rust tests **run by default** | **1154**, 0 failures | `cargo test --workspace` |
 | Ignored Rust tests | **6** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |
 | `clippy::pedantic` warnings | **0** outside the justified exceptions | see `Cargo.toml` `[workspace.lints]` |
-| Python tests | **567**, 0 failures | `pytest` |
+| Python tests | **576**, 0 failures | `pytest` |
 | `ruff` errors | **0** (`ALL` rules) | `ruff check python tests scripts` |
 | `mypy` errors | **0** in strict mode | `mypy` over `python/hecate` |
 | Python coverage | **94,38 %** (lines 95,14 % · branches 92,60 %) | `pytest --cov=hecate` |
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **18**, all green | `scripts/verify.sh` |
-| Documents | **141** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **143** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
-| Published version | **3.4.0** | `[workspace.package] version` in `Cargo.toml` |
-| Next planned version | **3.5.0** | derived from the above; `docs/roadmap.md` has to agree |
+| Published version | **3.5.0** | `[workspace.package] version` in `Cargo.toml` |
+| Next planned version | **3.6.0** | derived from the above; `docs/roadmap.md` has to agree |
 
 The difference between 883 and 877 is not rounding: it is the 6 tests in
 `tests/rust/tests/backend_integration.rs`, which talk to a real `llama-server` and are therefore
@@ -181,6 +181,8 @@ that putting them together beats the best cell on its own**; see §3.5.
 | `ExpertProfile` + `shortfall_matching` | `mesh-router` | Four measured dimensions per cell, and the rule "cheapest cell that **meets** the requirement", not "best average" | 30 |
 | `DimensionPosteriors` | `mesh-router` | The measured profile is a **prior**; observations update it **per dimension**, so a cell that degrades at code drops only in code | 27 |
 | `CascadaConformal` | `mesh-router` | Split-conformal threshold calibrated on the data: accept the cheap cell only when its confidence covers `1 − alpha` | 24 |
+| `CalibradorIsotonico` | `mesh-router` | Raw confidence is **not** a probability (ECE 0,31 measured): an isotonic curve maps it to a real error probability, ECE **0,060** out of sample | 9 |
+| `PoliticaDeReparto` | `mesh-router` | Utility vs shortfall as **data**, so no two callers route with different criteria without it being visible | 7 |
 | `KvCacheType` | `mesh-worker-net` | `q8_0` = **46,9 %** KV saving and **1,88×** context, `q4_0` = **71,9 %** and **3,56×** | 11 |
 | `CellHealth` | `mesh-orchestrator` | CPU, RAM, VRAM and temperature reduced to **one** score, which is the **minimum** of the margins and not the average | 25 |
 | `TissueTopology` | `mesh-orchestrator` | Coverage, `critical_cells`, and the cascade **policy**: a skill with a single cell flips escalation to *accept the first* | 20 + 3 |
@@ -198,7 +200,45 @@ that putting them together beats the best cell on its own**; see §3.5.
 | Ten nodes, 100 requests | **100/100**, p50 **0,88 ms**, p95 **15,68 ms** | `scale-10.md` |
 | Pipeline of three nodes against one monolith | identical payload; p50 2,42 ms vs 1,04 ms | `tests/pipeline.rs` |
 
-### 3.5.bis The organism, second measurement — and now it is **worse** than one cell
+### 3.5.ter The organism, third and final measurement — **reverted to ADR 0025**
+
+Six heterogeneous cells (135 M to 3 B, including a second 3 B from another family), 140 tasks, and
+the three levers of the last opportunity: utility, isotonic calibration and cell coverage. 70
+evaluation tasks; the calibration curve was fitted **only** on the 70 calibration tasks, so no
+evaluation task took part in it.
+
+| Configuration | Score | p50 | Tokens | Escalations | Distinct cells |
+| --- | --- | --- | --- | --- | --- |
+| **A** one cell (the cheapest) | 0,4267 | 2 201 ms | 33,7 | 0/70 | 1 |
+| **B** shortfall matching | 0,4267 | 2 201 ms | 33,7 | 0/70 | 1 |
+| **B + utility** | **0,5607** | 2 887 ms | **26,1** | 0/70 | 3 |
+| **B + conformal cascade** | 0,4145 | 2 514 ms | 37,0 | 11/70 | 2 |
+| **C** full organism | 0,4145 | 2 514 ms | 37,0 | 11/70 | 2 |
+| **C organism, calibrated** | **0,5833** | 9 960 ms | 118,1 | 70/70 | 6 |
+| **Best cell alone (`llama-3.2-3b`)** | **0,5857** | **5 302 ms** | **43,0** | 0/70 | 1 |
+
+**`C < best cell`**, on all three axes at once: score (−0,0024), tokens (2,75×) and p50 latency (1,88×).
+Every cell was measured alone rather than estimated from its profile, so the rival is measured and not
+assumed. **The ADR 0026 second reopening condition is met and the ontology is reverted** to the ADR 0025:
+HECATE is an LLM orchestrator, and the pluricellular vocabulary stays descriptive.
+
+The most important number is not the margin, it is the instability: **with five cells the same
+measurement gave `C 0,5631 > 0,5452`** (the organism won by 0,0179), and adding a single cell flipped
+the sign. A result that changes sign when one cell is added is a property of the cell list, not of the
+organism.
+
+The acceptance criterion used in prompts 47 and 48 was `C > B >= A`, with `A` the **cheapest** cell.
+That measures size, not organisation: `C` beats `A` by 0,1567 and loses to the best cell by 0,0024. The
+code now judges against the measured best cell and the test fails if the published verdict drifts.
+
+Two pieces are kept because they are right on their own. **Isotonic calibration**: the raw confidence
+was 0,6851 on average against 37,7 % correct answers (ECE 0,3080, AUC 0,7329), so the cascade was
+comparing a mis-scaled number with `alpha`; the calibrated ECE is 0,0598 out of sample. **Utility
+routing**: 0,5607 at 26,1 tokens, better than the cheapest cell at lower cost. Neither is enough to
+save the ontology, and that is the finding. See
+`docs/benchmarks/emergence-v3.md` and `docs/adr/0026-ter-third-and-final-measurement.md`.
+
+### 3.5.bis The organism, second measurement — and it was **worse** than one cell
 
 Five heterogeneous cells (135 M to 3 B), 140 tasks covering all four profile dimensions, and ε-greedy
 exploration with a fixed seed. 70 evaluation tasks:
@@ -219,7 +259,7 @@ degrades is **one switchable organ**. Nothing added in this round made anything 
 therefore **disabled by default**, and the ontology stays under observation for one more measurement
 instead of being reverted over a part that can be turned off. See `docs/adr/0026-bis-pluricellular-ontology-v2.md`.
 
-### 3.5 The organism, measured — and the claim that did not hold
+### 3.5.quater The organism, first measurement — and the claim that did not hold
 
 The comparison the ADR 0026 asked for, run on three local cells, 50 evaluation tasks, judge =
 containment (the same metric as `expert-profiles.md` and `conformal-cascade.md`):

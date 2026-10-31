@@ -77,7 +77,11 @@ fn con_peso_alto_gana_la_calidad_aunque_cueste_el_doble() {
     // Comprobación de la aritmética publicada, no sólo del resultado.
     //   cara:     0,8 · 0,80 + 0,2 · 0,0 = 0,64
     //   barata:   0,8 · 0,40 + 0,2 · 1,0 = 0,52
-    assert!((reparto.puntuacion - 0.64).abs() < 1e-6, "{}", reparto.puntuacion);
+    assert!(
+        (reparto.puntuacion - 0.64).abs() < 1e-6,
+        "{}",
+        reparto.puntuacion
+    );
 }
 
 #[test]
@@ -106,7 +110,10 @@ fn peso_cero_reproduce_la_mas_barata() {
         min_quality: 0.0,
     };
     let reparto = utility_matching(&codigo(), &tejido, &config).expect("hay reparto");
-    assert_eq!(reparto.elegida.experto_id, "barata", "10 ms es el menor coste");
+    assert_eq!(
+        reparto.elegida.experto_id, "barata",
+        "10 ms es el menor coste"
+    );
 }
 
 #[test]
@@ -130,7 +137,10 @@ fn la_calidad_se_mide_solo_en_las_dimensiones_que_la_tarea_pide() {
     let en_razonamiento =
         calidad_ponderada(&razonamiento(), &perfil).expect("tiene razonamiento medido");
 
-    assert!((en_codigo - 0.75).abs() < 1e-6, "en código vale 0,75: {en_codigo}");
+    assert!(
+        (en_codigo - 0.75).abs() < 1e-6,
+        "en código vale 0,75: {en_codigo}"
+    );
     assert!(
         (en_razonamiento - 0.10).abs() < 1e-6,
         "en razonamiento vale 0,10: {en_razonamiento}"
@@ -196,7 +206,11 @@ fn con_una_sola_candidata_el_coste_no_resta_y_decide_la_calidad() {
     assert_eq!(reparto.elegida.experto_id, "cara");
     assert!((reparto.coste_normalizado - 1.0).abs() < 1e-6);
     // 0,7 · 0,80 + 0,3 · 1,0 = 0,86
-    assert!((reparto.puntuacion - 0.86).abs() < 1e-6, "{}", reparto.puntuacion);
+    assert!(
+        (reparto.puntuacion - 0.86).abs() < 1e-6,
+        "{}",
+        reparto.puntuacion
+    );
 }
 
 #[test]
@@ -252,7 +266,10 @@ fn el_empate_se_resuelve_por_identificador_y_no_por_orden() {
         .experto_id;
 
     assert_eq!(primero, "aaa");
-    assert_eq!(primero, segundo, "el orden de entrada no puede cambiar la elección");
+    assert_eq!(
+        primero, segundo,
+        "el orden de entrada no puede cambiar la elección"
+    );
 }
 
 #[test]
@@ -296,9 +313,7 @@ fn un_perfil_sin_las_dimensiones_pedidas_no_se_puntua() {
     // medida y no una ausencia.
     let sin_medir = CelulaPerfilada::nueva("vacia", "m", ExpertProfile::default());
     assert!(calidad_ponderada(&razonamiento(), &sin_medir.perfil).is_none());
-    assert!(
-        utility_matching(&razonamiento(), &[sin_medir], &UtilityConfig::POR_OMISION).is_none()
-    );
+    assert!(utility_matching(&razonamiento(), &[sin_medir], &UtilityConfig::POR_OMISION).is_none());
 }
 
 #[test]
@@ -339,8 +354,8 @@ fn la_utilidad_distingue_donde_el_umbral_no_y_el_cruce_esta_medido() {
     let tejido = vec![barata, cara];
 
     // El reparto por carencia elige la barata porque las dos «cumplen» el 0,40.
-    let por_carencia = super::super::shortfall_matching(&razonamiento(), &tejido, 0.05)
-        .expect("las dos cumplen");
+    let por_carencia =
+        super::super::shortfall_matching(&razonamiento(), &tejido, 0.05).expect("las dos cumplen");
     assert_eq!(por_carencia.elegida.experto_id, "qwen2.5-0.5b");
 
     // Con el peso por omisión (0,70) la utilidad **tampoco** cambia la elección: el coste normalizado
@@ -423,40 +438,69 @@ fn las_dos_politicas_discrepan_sobre_el_mismo_tejido() {
     // La barata cumple el minimo con 0,50 y es cuatro veces mas rapida; la cara llega a 0,90. Con un
     // peso alto de calidad la utilidad paga la latencia y la carencia no: esa discrepancia es la que
     // demuestra que la politica se aplica de verdad y no es decorativa.
-    let celulas = vec![uniforme("barata", 0.50, 500.0), uniforme("cara", 0.90, 2000.0)];
+    let celulas = vec![
+        uniforme("barata", 0.50, 500.0),
+        uniforme("cara", 0.90, 2000.0),
+    ];
     let requisitos = Requisitos::nuevos(&[(Dimension::Razonamiento, 0.40)]);
     let config = UtilityConfig {
         quality_weight: 0.9,
         min_quality: 0.30,
     };
 
-    let por_carencia =
-        repartir_con_politica(&requisitos, &celulas, 0.0, &config, PoliticaDeReparto::Carencia)
-            .expect("las dos cumplen");
-    let por_utilidad =
-        repartir_con_politica(&requisitos, &celulas, 0.0, &config, PoliticaDeReparto::Utilidad)
-            .expect("las dos llegan al suelo");
+    let por_carencia = repartir_con_politica(
+        &requisitos,
+        &celulas,
+        0.0,
+        &config,
+        PoliticaDeReparto::Carencia,
+    )
+    .expect("las dos cumplen");
+    let por_utilidad = repartir_con_politica(
+        &requisitos,
+        &celulas,
+        0.0,
+        &config,
+        PoliticaDeReparto::Utilidad,
+    )
+    .expect("las dos llegan al suelo");
 
     assert_eq!(por_carencia.politica(), PoliticaDeReparto::Carencia);
     assert_eq!(por_utilidad.politica(), PoliticaDeReparto::Utilidad);
-    assert_eq!(por_carencia.experto_id(), "barata", "la carencia elige la mas barata");
-    assert_eq!(por_utilidad.experto_id(), "cara", "con peso 0,9 la utilidad paga la latencia");
+    assert_eq!(
+        por_carencia.experto_id(),
+        "barata",
+        "la carencia elige la mas barata"
+    );
+    assert_eq!(
+        por_utilidad.experto_id(),
+        "cara",
+        "con peso 0,9 la utilidad paga la latencia"
+    );
 }
 
 #[test]
 fn la_utilidad_cae_a_la_carencia_cuando_nadie_llega_al_suelo() {
     // Un suelo de 0,99 hace que ninguna celula sea elegible por utilidad. La politica no puede dejar
     // la peticion sin atender: cae a la regla permisiva, y la caida queda visible en el resultado.
-    let celulas = vec![uniforme("barata", 0.50, 500.0), uniforme("cara", 0.60, 2000.0)];
+    let celulas = vec![
+        uniforme("barata", 0.50, 500.0),
+        uniforme("cara", 0.60, 2000.0),
+    ];
     let requisitos = Requisitos::nuevos(&[(Dimension::Razonamiento, 0.40)]);
     let config = UtilityConfig {
         quality_weight: 0.7,
         min_quality: 0.99,
     };
 
-    let eleccion =
-        repartir_con_politica(&requisitos, &celulas, 0.0, &config, PoliticaDeReparto::Utilidad)
-            .expect("la carencia sigue encontrando a alguien");
+    let eleccion = repartir_con_politica(
+        &requisitos,
+        &celulas,
+        0.0,
+        &config,
+        PoliticaDeReparto::Utilidad,
+    )
+    .expect("la carencia sigue encontrando a alguien");
     assert_eq!(
         eleccion.politica(),
         PoliticaDeReparto::Carencia,

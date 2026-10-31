@@ -129,6 +129,9 @@ CATALOGO: Final[dict[str, str]] = {
     "qwen2.5-3b": "qwen2.5-3b-instruct-q4_k_m.gguf",
     # Una célula **débil de verdad**: 135 M, lo que cabe en un móvil. Es el extremo bajo del eje.
     "smollm2-135m": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    # Segunda célula **fuerte**, de otra familia. El ticket 6 del prompt 49 la pide porque
+    # la cascada necesita algo a lo que escalar: con una sola fuerte, escalar es repetir.
+    "llama-3.2-3b": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
 }
 
 PUERTO_BASE: Final[int] = 8100
