@@ -11,6 +11,12 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **`mesh_orchestrator::CellHealth`**, la salud instantánea de una célula: CPU, RAM libre, VRAM libre
+  y temperatura, con `health_score()` como **mínimo de los márgenes** (no la media: una célula con CPU
+  de sobra y la VRAM llena no puede servir un modelo que no cabe). Se publica en `GET /health` y
+  **multiplica la calidad esperada del par**: `E[calidad] = calidad × P(servir)`. El «3×» que pedía el
+  ticket es **2×** con multiplicación lineal, y está escrito así a propósito en vez de adaptar la
+  fórmula al enunciado. 25 tests + 3 de integración. Ver `docs/architecture/cell-health.md`.
 - **`mesh_worker_net::KvCacheType`**, el tipo de caché KV con el que se arrancó el motor de una célula:
   `Auto`, `F16`, `Q8_0`, `Q4_0`. El nodo **declara** (no pasa) lo que el operador puso en
   `--cache-type-k`, con `contexto_efectivo()` para que el plano de control sepa cuánto contexto cabe.

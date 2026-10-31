@@ -13,6 +13,7 @@
 #![deny(missing_docs)]
 
 pub mod backend_selector;
+pub mod cell_health;
 pub mod host_guard;
 pub mod jev;
 pub mod mode_controller;
@@ -23,6 +24,9 @@ pub mod telomerase;
 
 pub use backend_selector::{
     BackendChoice, VLLM_VRAM_THRESHOLD_GB, is_heterogeneous, plan_backends, select_backend,
+};
+pub use cell_health::{
+    CellHealth, SUELO_DEL_FACTOR, TEMPERATURA_CRITICA_C, TEMPERATURA_DEGRADACION_C,
 };
 pub use host_guard::{
     AdaptiveWorker, DEFAULT_CPU_THRESHOLD, DEFAULT_HYSTERESIS, DEFAULT_MEMORY_PAUSE_THRESHOLD,

@@ -1247,6 +1247,13 @@ pub struct IngressState {
     telomerase_contributors: Arc<std::sync::atomic::AtomicU64>,
     /// Cortacircuitos por par: aparta a los que dejan de contestar. Ver [`PeerReliability`].
     reliability: PeerReliability,
+    /// Salud instantánea de esta célula: CPU, memoria, VRAM y temperatura.
+    ///
+    /// **La mide otro y aquí se publica.** El guardián del host ya muestrea `HostMetrics` en su
+    /// propio bucle; duplicar el muestreo aquí daría dos medidas de lo mismo con intervalos
+    /// distintos, que acaban discrepando. `std::sync` y no `tokio::sync` porque escribir una salud
+    /// es copiar cinco números, no esperar a nada.
+    cell_health: std::sync::Mutex<mesh_orchestrator::CellHealth>,
     /// El tap de conocimiento, si está encendido. Ver [`crate::tap`].
     tap: Option<Arc<crate::tap::TapLog>>,
     /// Si el ingress habla TLS. Se publica en `/health`. Ver [`crate::tls`].
@@ -1547,11 +1554,53 @@ impl IngressState {
             telomerase_revision: Arc::clone(&counters.revision),
             telomerase_contributors: Arc::clone(&counters.contributors),
             reliability: PeerReliability::new(config.peer_failure_threshold),
+            cell_health: std::sync::Mutex::new(mesh_orchestrator::CellHealth::sana()),
             tap: config.tap,
             tls_enabled: config.tls_enabled,
             metricas: MetricasDeServicio::default(),
             peers_metrics_unreachable: Arc::new(std::sync::atomic::AtomicU64::new(0)),
         }
+    }
+
+    /// Publica la salud medida de esta célula.
+    ///
+    /// La llama el bucle del guardián del host, que es quien ya muestrea el sistema. Sin llamarla
+    /// nunca, `/health` publica [`mesh_orchestrator::CellHealth::sana`], que es el estado de una
+    /// célula recién arrancada: no se inventa una degradación que nadie ha medido.
+    pub fn publicar_salud(&self, salud: mesh_orchestrator::CellHealth) {
+        if let Ok(mut actual) = self.cell_health.lock() {
+            *actual = salud;
+        }
+    }
+
+    /// La salud que se está publicando. Para `/health` y para el informe.
+    #[must_use]
+    pub fn salud_de_celula(&self) -> mesh_orchestrator::CellHealth {
+        *self
+            .cell_health
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Calidad ajustada de un par **corregida por la salud de esta célula**.
+    ///
+    /// # Qué multiplica y qué no, y por qué
+    ///
+    /// Multiplica la calidad por `P(servir)`, que es lo que
+    /// [`mesh_orchestrator::CellHealth::health_score`] declara ser: la probabilidad de atender sin
+    /// degradarse. **No** multiplica por un índice de «lo bien que está el nodo», porque un nodo
+    /// caliente da respuestas igual de buenas *si llegan*.
+    ///
+    /// # Por qué sólo corrige lo local
+    ///
+    /// Los pares remotos publican su propia salud y el enrutado entre nodos la recibe por gossip,
+    /// que es un cambio de contrato. Corregir aquí la calidad de un par remoto con la salud **de
+    /// este** nodo sería restar mérito al vecino por culpa propia, que es peor que no corregir nada.
+    #[must_use]
+    pub fn calidad_ajustada_por_salud(&self, peer: &str) -> Option<f64> {
+        self.reliability
+            .calidad_ajustada_de(peer)
+            .map(|calidad| calidad * f64::from(self.salud_de_celula().factor_de_calidad()))
     }
 
     /// Pares apartados ahora mismo, con sus fallos consecutivos. Para `/health`.
@@ -1938,9 +1987,13 @@ impl IngressState {
                             // empatados se desempataban por la latencia declarada, que es una
                             // promesa; con sigma, gana el que más veces ha demostrado la misma
                             // media.
-                            if let Some(calidad) =
-                                self.reliability.calidad_ajustada_de(&node.node_id)
-                            {
+                            //
+                            // Y se corrige por la salud **de esta célula**, que es la que puede no
+                            // llegar a tiempo: multiplicar por `P(servir)` deja la calidad esperada
+                            // del par en lo que de verdad se puede esperar de él desde aquí. Un
+                            // nodo saturado elige con más prudencia sin castigar al vecino por un
+                            // problema propio que el vecino no tiene.
+                            if let Some(calidad) = self.calidad_ajustada_por_salud(&node.node_id) {
                                 handle = handle.with_quality(calidad as f32);
                             }
                             handle
@@ -4423,9 +4476,33 @@ where
     resultados
 }
 
+/// La salud de la célula con la forma que publica `/health`.
+///
+/// Vive fuera de [`dispatch`] por dos razones: el macro `json!` de ese objeto ya llega al límite de
+/// recursión con esta clave dentro, y tenerla aparte la hace comprobable sin montar un ingress.
+fn salud_para_json(salud: &mesh_orchestrator::CellHealth) -> serde_json::Value {
+    serde_json::json!({
+        "cpu_load": salud.cpu_load,
+        "ram_free_pct": salud.ram_free_pct,
+        // `None` y no `0.0` cuando no hay sensor: un cero fingiría una VRAM agotada que nadie midió.
+        "vram_free_pct": salud.vram_free_pct,
+        "temperature_c": salud.temperature_c,
+        "uptime_s": salud.uptime_s,
+        "health_score": salud.health_score(),
+        "factor_de_calidad": salud.factor_de_calidad(),
+        "factor_de_latencia": salud.factor_de_latencia(),
+        "critica": salud.critica(),
+        "motivo": salud.motivo(),
+    })
+}
+
 /// Traduce la petición HTTP a una respuesta.
 async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, serde_json::Value) {
     if request.method == "GET" && request.path == HEALTH_PATH {
+        // La salud se construye **fuera** del macro `json!` porque el objeto de `/health` ya llega al
+        // límite de recursión del macro con esta clave dentro. Construirla aparte no cambia el
+        // resultado y evita un error de compilación que no dice nada del dato.
+        let salud = salud_para_json(&state.salud_de_celula());
         return (
             200,
             serde_json::json!({
@@ -4484,6 +4561,11 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 "telomerase_contributors": state.telomerase_contributors(),
                 "gossip_require_signed": state.require_signed_gossip,
                 "gossip_pinned_nodes": state.pinned_nodes(),
+                // Salud de esta célula: no es lo que sabe hacer (eso es el perfil) sino si puede
+                // atender ahora. `health_score` es la probabilidad de servir sin degradarse y es lo
+                // que multiplica la calidad esperada; se publica el score y no sólo el factor para
+                // que un operador vea el dato crudo antes del suelo. Ver `salud_para_json`.
+                "cell_health": salud,
             }),
         );
     }
@@ -6100,6 +6182,99 @@ mod tests {
         state.reliability.registrar_exito("nodo-b");
         assert_eq!(state.peers_with_ingress().len(), 1);
         assert!(state.peers_degraded().is_empty());
+    }
+
+    #[tokio::test]
+    async fn la_salud_de_la_celula_se_publica_y_arranca_sana() {
+        // Sin guardián nadie llama a `publicar_salud`, y lo que se publica es una célula sana: no se
+        // inventa una degradación que nadie ha medido. Es la misma regla que `None` en VRAM.
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        let salud = state.salud_de_celula();
+        assert!((salud.health_score() - 1.0).abs() < 0.001);
+        assert!(!salud.critica());
+        assert_eq!(salud.motivo(), None);
+    }
+
+    #[tokio::test]
+    async fn una_celula_cargada_baja_el_score_y_lo_dice_el_health() {
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        state.publicar_salud(mesh_orchestrator::CellHealth::nuevo(
+            0.90,
+            0.20,
+            Some(0.15),
+            Some(45.0),
+            60,
+        ));
+        let salud = state.salud_de_celula();
+        assert!(
+            salud.health_score() < 0.25,
+            "score {} deberia reflejar la carga",
+            salud.health_score()
+        );
+        let json = salud_para_json(&salud);
+        assert!(
+            json["motivo"].is_string(),
+            "el health tiene que decir por que"
+        );
+        assert!(
+            (json["health_score"].as_f64().unwrap_or(1.0) - f64::from(salud.health_score())).abs()
+                < 0.001
+        );
+    }
+
+    #[tokio::test]
+    async fn la_calidad_de_un_par_se_corrige_por_la_salud_de_esta_celula() {
+        // Multiplicar por `P(servir)` y no por un índice cualquiera: una célula al 50 % de salud deja
+        // la calidad esperada del par en la mitad, que es lo que significa «puede que no llegue».
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        // Se alimenta el eje bayesiano, que es el que ordena: `registrar_calidad` sólo toca la EWMA
+        // absoluta y no basta.
+        state
+            .reliability
+            .registrar_calidad_con_prompt("nodo-b", "pregunta", 0.8);
+
+        let sano = state
+            .calidad_ajustada_por_salud("nodo-b")
+            .expect("el par tiene calidad medida");
+        state.publicar_salud(mesh_orchestrator::CellHealth::nuevo(
+            0.50,
+            1.0,
+            Some(1.0),
+            Some(45.0),
+            0,
+        ));
+        let cargado = state
+            .calidad_ajustada_por_salud("nodo-b")
+            .expect("el par sigue teniendo calidad medida");
+
+        assert!(
+            cargado < sano,
+            "cargado {cargado} deberia ser menor que sano {sano}"
+        );
+        assert!(
+            (cargado - sano * 0.5).abs() < 0.05,
+            "cargado {cargado} no es la mitad de sano {sano}"
+        );
+    }
+
+    #[tokio::test]
+    async fn sin_calidad_medida_la_salud_no_inventa_una() {
+        // `None` sigue siendo `None`: la salud corrige una medida, no la crea. Devolver 0.0 haria
+        // que un par nunca medido pareciera malo, que es el defecto que `calidad_ajustada_de` evita.
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        assert_eq!(state.calidad_ajustada_por_salud("nodo-desconocido"), None);
     }
 
     #[tokio::test]

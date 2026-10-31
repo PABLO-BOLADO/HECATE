@@ -887,7 +887,15 @@ async fn serve(args: &[String]) -> CliResult {
             "mode": format!("{:?}", mode_controller.current()),
         })
     );
+    // El guardián del host publica la salud en el estado del ingress, y el ingress puede no existir
+    // (`--ingress` es opcional). Se declara fuera del `match` para que el guardián la vea; con
+    // `None` simplemente no hay `/health` donde publicarla.
+    let estado_para_salud;
     let ingress_task = match ingress_listener {
+        None => {
+            estado_para_salud = None;
+            None
+        }
         Some(listener) => {
             // Un ingress sin motor no puede atender nada y, si arrancara, el router no
             // tendría experto local que elegir: se falla al arrancar en lugar de aceptar
@@ -1117,6 +1125,9 @@ async fn serve(args: &[String]) -> CliResult {
                 mode_controller.clone(),
                 Arc::new(ModeAdmission::new(mode_controller.clone())),
             ));
+            // El guardián publica la salud en el mismo estado que sirve `/health`. Se guarda aquí
+            // porque el `match` de abajo lo consumiría y el guardián arranca después.
+            estado_para_salud = Some(Arc::clone(&state));
             info!(
                 node = %node_id,
                 port = ingress_port.unwrap_or_default(),
@@ -1131,7 +1142,6 @@ async fn serve(args: &[String]) -> CliResult {
                 tls_acceptor,
             )))
         }
-        None => None,
     };
     // El emisor sólo tiene sentido con un ingress abierto (es donde se recibe el anuncio) y con
     // un registro que pueda llenarse: se arranca después del ingress para conocer su puerto.
@@ -1177,7 +1187,7 @@ async fn serve(args: &[String]) -> CliResult {
         None
     };
     let guard_task = if guard_enabled {
-        Some(spawn_host_guard(&node_id, gate, guard_interval).await?)
+        Some(spawn_host_guard(&node_id, gate, guard_interval, estado_para_salud).await?)
     } else {
         warn!(node = %node_id, "guardián del host desactivado por --no-guard");
         None
@@ -1832,6 +1842,7 @@ async fn spawn_host_guard(
     node_id: &str,
     gate: std::sync::Arc<mesh_worker_net::ServiceGate>,
     interval: Duration,
+    estado: Option<std::sync::Arc<ingress::IngressState>>,
 ) -> Result<tokio::task::JoinHandle<()>, Box<dyn std::error::Error>> {
     let options = ProfileOptions::new(node_id.to_owned()).with_slow_benchmarks(false);
     let report = profile_node_with(options).await?;
@@ -1843,9 +1854,29 @@ async fn spawn_host_guard(
     );
     let mut sampler = HostSampler::new();
     let owner = node_id.to_owned();
+    let arranque = std::time::Instant::now();
     let handle = tokio::spawn(async move {
+        // El muestreo del guardián **es** el de la salud: se publica aquí y no en un segundo bucle
+        // porque dos muestreos del mismo sistema con intervalos distintos acaban discrepando, y
+        // entonces `/health` diría una cosa y la decisión de ceder el nodo otra.
+        //
+        // La temperatura y la VRAM quedan en `None`: `HostMetrics` no las trae y rellenarlas con un
+        // valor inventado haría que el plano de control planificara sobre memoria que nadie midió.
         let result = supervisor
-            .run(|| sampler.sample(), interval, std::future::pending::<()>())
+            .run(
+                || {
+                    let metrics = sampler.sample();
+                    if let Some(estado) = &estado {
+                        estado.publicar_salud(mesh_orchestrator::CellHealth::desde_host_metrics(
+                            &metrics,
+                            arranque.elapsed().as_secs(),
+                        ));
+                    }
+                    metrics
+                },
+                interval,
+                std::future::pending::<()>(),
+            )
             .await;
         if let Err(error) = result {
             warn!(node = %owner, %error, "el guardián del host se detuvo");
