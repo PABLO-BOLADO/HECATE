@@ -1,5 +1,14 @@
 # NCM: modelo, tokenizador y fragmentos
 
+> **Qué es esto después de [ADR 0025](adr/0025-ncm-final-decision.md).** Este documento describe la
+> mecánica de las piezas, que es correcta. Lo que **ya no** sostiene es el papel que se les daba: la
+> NCM no es el motor de lenguaje de HECATE. Se midió en las dos direcciones que quedaban —recortar
+> arquitectura y ampliar corpus— y las dos alejaron el resultado del umbral; el mejor número lo da el
+> fragmento **aleatorio** ([`benchmarks/ncm-transformer-small.md`](benchmarks/ncm-transformer-small.md)).
+> HECATE es un **orquestador de LLMs** y la NCM es un **compresor de bytes y predictor local de bajo
+> coste**. Lo que sigue se lee como la especificación de ese códec, no como la de un sustituto de un
+> LLM.
+
 ## 1. Qué es una NCM
 
 Una **NCM** (Neural Codebook Model) es una arquitectura jerárquica en la que la señal se
@@ -17,6 +26,11 @@ Esa diferencia tiene consecuencias directas para el reparto distribuido:
 | Coste de las primeras capas | medio | alto (más información) |
 | Sensibilidad a la latencia en la cola | alta | menor (refinamiento) |
 | Replicar la cabeza | caro | barato y rentable |
+
+**La columna de la derecha describe un diseño, no un resultado.** Lo que se midió es que la predicción
+de códigos se queda en el 10 % de top-1 sin espacio, así que la NCM sirve para comprimir y estimar
+coste, no para responder. La tabla sigue aquí porque explica por qué el reparto por capas encaja; no
+porque prometa un modelo que gane a un LLM.
 
 ## 2. Tokenizador VQ-VAE residual
 

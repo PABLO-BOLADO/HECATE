@@ -11,7 +11,7 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**944 Rust tests and 481 Python tests green**, with no cloud CI: verification is local
+**984 Rust tests and 499 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.4.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
@@ -383,10 +383,10 @@ the `.git` pointer.
 Measured with `hecate-node swarm-sim` and `bench` on an Intel Core Ultra 7 255H laptop,
 data plane on the same machine.
 
-### Does the NCM recover text? Measured, with the number that cannot be gamed
+### Can the NCM generate language? No, and it is now measured in both directions
 
-The honest answer is in one line: **the codec no longer loses anything, and the ceiling is the
-untrained transformer.**
+The honest answer is in one line: **the codec no longer loses anything, and the model does not
+predict well enough to be a language model.**
 
 An audit ([`docs/audit/ncm-vs-spec.md`](docs/audit/ncm-vs-spec.md)) measured why byte frames could
 not work: **98.1 %** of them are unique, and only **1.04 %** of the frames in unseen text had ever
@@ -394,21 +394,34 @@ been seen during training. An objective that never repeats cannot be learned.
 
 The unit is now a subword (`python/hecate/ncm_tokenizer/subword.py`, 4096 tokens, 2.29 bytes per
 token, **exact** round trip on every document). Because decoding is a table lookup, byte recovery
-*is* the head's accuracy:
+*is* the head's accuracy. The metric below excludes the space token, because 35.44 % of the corpus
+tokens are spaces and predicting space every time scores 34.81 % without learning anything.
 
-| Metric | Value |
-| --- | --- |
-| Top-1, raw | 38.48 % |
-| Predicting space every time | 34.81 % |
-| **Top-1 excluding the space token** | **10.49 %** |
-| Unigram baseline, excluding space | 6.27 % |
-| Bytes recovered over 22 unseen documents | 18.60 % |
+Four cells on a **fixed** holdout (`examples/ncm-corpus-split.json`), 30 epochs each, changing one
+thing at a time:
 
-The raw figure passes the naive 30 % target, and it is **useless**: 35.44 % of the corpus tokens
-are spaces. The published metric is the one that excludes them. And the transformer behind it is
-**frozen and randomly initialised** — only the input embedding and the head learn — so the number
-measures what a linear classifier extracts from a random transform, not what a trained NCM would
-([ADR 0024](docs/adr/0024-ncm-vs-llm.md)).
+| Run | What changes | `top1_sin_espacio` |
+| --- | --- | --- |
+| **A** frozen fragment, 32 dim, 4 blocks | — (reference) | **10.19 %** |
+| **B** trained, same architecture | only `requires_grad` | 9.32 % |
+| **C** trained, 20 dim, 1 block, dropout + wd | **architecture** | 9.44 % |
+| **D** C + 3 MB of external corpus | **corpus** | **3.72 %** |
+
+**The best number in the whole matrix comes from the random, frozen fragment.** Training the
+fragment *hurts* — and on the fixed holdout it hurts more than in the previous attempt: the
+memorisation gap climbs to **+9.85 points** while validation goes down. Shrinking the architecture
+10× costs three quarters of a point and the regularisation does fix the overfitting (gap **+3.23**)
+without saving the accuracy. And adding Wikipedia and Rust to train **collapses** the prediction on
+the repository's own documents to a third, stalling there for 30 epochs with the smallest
+memorisation gap of the whole matrix and the worst accuracy. All three levers move away from the
+15 % gate instead of towards it.
+
+So HECATE is an **LLM orchestrator** and the NCM is a **byte compressor and cheap local predictor**.
+The draft head and MHA2MLA of the previous attempt are cancelled — they exist to accelerate a model
+that predicts. Decision, discarded alternatives and reopening conditions in
+[ADR 0025](docs/adr/0025-ncm-final-decision.md); the curves are in
+[`docs/benchmarks/ncm-transformer-small.md`](docs/benchmarks/ncm-transformer-small.md) and the gate
+application in [`docs/benchmarks/ncm-transformer-eval-v2.md`](docs/benchmarks/ncm-transformer-eval-v2.md).
 
 ### Swarm: replicas per layer against the requested pipelines (3 nodes, 12 layers)
 
@@ -582,7 +595,7 @@ just audit     # plus: version, scaffolding and verify.sh
 | 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **944 tests**: unit, integration and doctests. |
+| 11 | `cargo test --workspace` | **984 tests**: unit, integration and doctests. |
 | 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |

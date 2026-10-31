@@ -17,8 +17,8 @@ Measured on one machine, release binary. Method and provenance live in
 
 | Property | Value |
 | --- | --- |
-| Rust tests | **944** defined, **938** run by default, 6 `#[ignore]` |
-| Python tests | **481** |
+| Rust tests | **984** defined, **978** run by default, 6 `#[ignore]` |
+| Python tests | **499** |
 | Verification gates | **18**, all green, local only |
 | Control plane | **10** crates, Rust + Tokio |
 | Architecture decisions | **24** ADRs under `docs/adr/` |
@@ -90,7 +90,7 @@ see §2.10 for the consequence that has.
 **Reopening condition:** an external reference to correlate against, or a second judge whose
 disagreement with the first can be measured.
 
-### 2.3.bis La métrica de calidad de la NCM: `top1_sin_espacio` — **abierta, con instrumento**
+### 2.3.bis La métrica de calidad de la NCM: `top1_sin_espacio` — **cerrada en `v3.6.1`, con veredicto negativo**
 
 Añadido en la `v3.5.2`. La pregunta «¿recupera la NCM el texto?» dejó de ser un adjetivo cuando
 [`audit/ncm-vs-spec.md`](audit/ncm-vs-spec.md) midió que con tramas de bytes el objetivo **no se
@@ -129,8 +129,33 @@ de train sigue bajando. El control de 64 dimensiones confirma el diagnóstico (m
 de forma monótona, pero tampoco alcanza). Detalle y curvas en
 [`benchmarks/ncm-transformer-training.md`](benchmarks/ncm-transformer-training.md).
 
-**Reopening condition:** la que queda viva es el **corpus**. El sobreajuste con 467 957 tokens
-señala volumen, no arquitectura. Con 100× más texto la pregunta vuelve a ser distinta.
+**cerrado del todo el 2026-10-30 (prompt 46), con veredicto negativo.** Aquel 10,70 % se midió con
+un reparto que se recalculaba en vivo y que cambiaba al escribir documentación. Fijado por hash de la
+**ruta** del documento ([`research/09-corpus-split.md`](research/09-corpus-split.md)), la referencia
+pasa a ser **10,19 %**. Sobre ese manifiesto fijo se probaron las dos palancas que quedaban:
+
+| Corrida | Qué cambia | `top1_sin_espacio` | Δ vs congelado |
+| --- | --- | --- | --- |
+| **A** congelado, 32 dim, 4 bloques | — | **10,19 %** | — |
+| **B** entrenado, igual arquitectura | sólo `requires_grad` | 9,32 % | −0,87 |
+| **C** entrenado, 20 dim, 1 bloque, dropout + wd | **arquitectura** | 9,44 % | −0,75 |
+| **D** C + 3 MB de corpus externo | **corpus** | **3,72 %** | **−6,47** |
+
+**Ninguna celda se acerca al umbral del 15 %, y el mejor número lo da el fragmento aleatorio.**
+Entrenar el fragmento **empeora** —y con el reparto fijo el efecto es mayor que en el prompt 45: la
+brecha train-validación sube a **+9,85 puntos**—, recortar arquitectura cuesta tres cuartos de punto
+—la regularización reduce la brecha a **+3,23** y aun así el modelo empeora—, y ampliar el corpus con
+Wikipedia y código **hunde** la predicción en los documentos del repositorio a un tercio: el modelo
+aprende a predecir otro dominio y se **estaciona** ahí durante 30 épocas, con la mejor brecha de la
+matriz (+1,64) y la peor precisión. Detalle en
+[`benchmarks/ncm-transformer-small.md`](benchmarks/ncm-transformer-small.md) y
+[`benchmarks/ncm-transformer-eval-v2.md`](benchmarks/ncm-transformer-eval-v2.md).
+
+**Veredicto:** la NCM **no es viable como generador de lenguaje** dentro de su diseño actual, y no
+queda palanca sin medir. Se reclasifica como **compresor de bytes y predictor local de bajo coste**;
+HECATE es un orquestador de LLMs. Decisión, alternativas descartadas y condiciones de reapertura en
+[ADR 0025](adr/0025-ncm-final-decision.md). Las fases B y C del prompt 45 (cabeza de borrador y
+MHA2MLA) quedan **canceladas**: existían para acelerar un modelo que predice.
 
 ### 2.4 `speculative.rs` is a simulation with no caller in the router — **closed in part in `v3.2.0`**
 

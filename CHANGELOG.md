@@ -11,6 +11,66 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **`hecate.ncm_tokenizer.corpus`**, el reparto del corpus fijado por **hash de la ruta** del
+  documento y no recalculado en cada corrida. El reparto anterior se movía al escribir
+  documentación —114 documentos daban 12,34 % de línea base y 119 daban 10,70 %, sin tocar código—,
+  así que ninguna comparación entre corridas era válida. El manifiesto vive en
+  `examples/ncm-corpus-split.json` (versionado: `/data/` está en `.gitignore`) y
+  `scripts/build-corpus-split.py` lo escribe o lo comprueba con `--check`, que es lo que corre en la
+  puerta. Ver `docs/research/09-corpus-split.md`.
+- **`hecate.ncm_tokenizer.corpus.editados`**: la deriva del texto se **informa** y no bloquea la
+  puerta. Bloquearla obligaría a repetir una matriz de una hora cada vez que alguien corrige una
+  errata, y un instrumento así acaba pasándose por alto. Lo que la puerta exige es que la
+  *pertenencia* a una partición cuadre con la ruta, que es el invariante que de verdad importa.
+- **`scripts/build-corpus-externo.py`**, que construye un corpus externo de 3 MB (Wikipedia + código
+  Rust del propio repositorio) para medir si el cuello de botella era el volumen.
+- **Cuatro palancas nuevas en `scripts/train-ncm-transformer.py`**, todas apagadas por omisión para no
+  invalidar las medidas anteriores: `--externo` (corpus externo **sólo** en train), `--dropout`,
+  `--weight-decay` y `--freeze-fragment` (la línea base congelada, ahora explícita).
+- **`FragmentConfig.dropout`**, que no existía: `NcmBlock` llevaba el valor `0.0` codificado a mano, así
+  que un flag de dropout en el entrenador no habría hecho nada. Se serializa solo porque `to_dict` usa
+  `asdict`.
+- **`BayesianPeerEstimator`** en `mesh-router`: media y varianza por par con olvido exponencial
+  (Welford con decaimiento), intervalo inferior y una confianza `1 - exp(-efectivas/tau)` con
+  `tau = 20`, que es lo que hace que una sola observación dé 0,05 y no 0,63. La confianza entra en el
+  router por `calidad_ajustada_de`, y `/v1/metrics` publica `quality_sigma_avg`.
+- **`ExpertCatalog`** en `mesh-router`: la tabla experto → modelo que el router necesita para resolver
+  pesos que no están en el nodo, con `UbicacionPesos::Local` o `Mesh`. Ver
+  `docs/architecture/expert-catalog.md`.
+- **`tests/odar_ab.rs`**: el A/B de ODAR contra EWMA con la misma ventana, la misma exploración y el
+  arrepentimiento medido contra la calidad **verdadera**, no la observada. ODAR baja el
+  arrepentimiento **6,7 %** y sube la calidad por coste **6,3 %**. Menos que el 75,7 % del artículo, y
+  se publica tal cual. Ver `docs/benchmarks/odar-ab.md`.
+- **`docs/benchmarks/ncm-transformer-eval-v2.md`** y **`docs/benchmarks/ncm-transformer-small.md`**:
+  la matriz de cuatro celdas sobre el manifiesto fijo y la puerta del 15 % aplicada.
+- **ADR 0025**, que sustituye a ADR 0020 y cierra la línea: HECATE es un orquestador de LLMs y la NCM
+  es un compresor de bytes.
+
+### Corregido
+
+- **El reparto del corpus se derivaba del contenido y eso volvía a mover el holdout.** La primera
+  versión del ticket 1 usaba `cubo = sha256(texto) % 100`, que arregla que añadir un documento mueva
+  a los demás pero **reasigna el documento editado**: con 20 de 100 cubos en validación y test, cada
+  corrección de prosa tiene un 20 % de probabilidad de cambiar de partición. Medido al escribir este
+  mismo prompt: cuatro documentos editados y dos nuevos invalidaron el manifiesto y obligaron a
+  **repetir la matriz entera** con el cubo derivado de la ruta. Queda fijado en
+  `test_editar_un_documento_no_lo_mueve_de_particion`.
+- **La confianza del estimador bayesiano del enunciado daba 0,63 con una sola observación.**
+  `1 - exp(-n)` con `n = 1` no es «confianza baja», y el test que la declaraba baja habría fallado. Se
+  añadió la constante `tau = 20`: `n = 1` da 0,049 y `n = 100` da 0,993.
+- **Las dos políticas del A/B daban resultados idénticos** (22,92 de arrepentimiento, 101/200) porque
+  ninguna exploraba: un par sin medir vale `-inf` en EWMA y `-0,25` en ODAR, así que ambas se quedan
+  con el primero para siempre. Se añadió una exploración del 10 % **igual para las dos**, y el defecto
+  queda fijado como test porque también afecta al router de producción.
+- **`docs/adr/README.md` no indexaba el ADR 0024.** Fila añadida junto a la del 0025.
+
+## Prompt 45 (misma versión sin publicar)
+
+Los cambios del prompt 45 quedan aquí porque comparten la misma versión sin publicar; van después de
+los del prompt 46 por orden cronológico inverso.
+
+### Añadido
+
 - **`scripts/train-ncm-transformer.py`**, el entrenamiento del transformer de la NCM que nunca se
   había hecho. Descongela `NcmLayerFragment` (`SubwordNcmConfig(entrenar_fragmento=True)`, nuevo,
   con valor por omisión `False` para no invalidar las medidas anteriores) y lo entrena con objetivo
@@ -44,7 +104,6 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   récord, y truncó una corrida de 60 épocas en la 11 con el top-1 todavía subiendo. Ahora sólo cuenta
   el empeoramiento real (> 1 % sobre el mejor) y necesita 15 épocas seguidas.
 - **`scripts/evaluate-ncm-v2.py`** importa la conversión de bytes del paquete en vez de duplicarla.
-
 
 - **`scripts/audit-ncm-recovery.py`**, el instrumento que dice qué recupera de verdad el
   cuantizador. Barre 6 configuraciones de libro por 2 corpus y, con `--holdout`, mide con

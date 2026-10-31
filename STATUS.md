@@ -11,19 +11,19 @@
 
 | Metric | Value | How it was obtained |
 | --- | --- | --- |
-| Rust tests **defined** | **944** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Rust tests **run by default** | **938**, 0 failures | `cargo test --workspace` |
+| Rust tests **defined** | **984** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Rust tests **run by default** | **978**, 0 failures | `cargo test --workspace` |
 | Ignored Rust tests | **6** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |
 | `clippy::pedantic` warnings | **0** outside the justified exceptions | see `Cargo.toml` `[workspace.lints]` |
-| Python tests | **481**, 0 failures | `pytest` |
+| Python tests | **499**, 0 failures | `pytest` |
 | `ruff` errors | **0** (`ALL` rules) | `ruff check python tests scripts` |
 | `mypy` errors | **0** in strict mode | `mypy` over `python/hecate` |
 | Python coverage | **94,38 %** (lines 95,14 % · branches 92,60 %) | `pytest --cov=hecate` |
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **18**, all green | `scripts/verify.sh` |
-| Documents | **119** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **122** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
 | Published version | **3.4.0** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **3.5.0** | derived from the above; `docs/roadmap.md` has to agree |
@@ -69,7 +69,7 @@ worth the two minutes.
 | Module | Responsibility | State |
 | --- | --- | --- |
 | `ncm_tokenizer` | Multi-stage residual vector quantisation (VQ-VAE) | Working, **measured**: error curve monotonic per level |
-| `ncm_transformer` | Transformer fragment (**incremental depth**) and **code head** | Working + head **trained** |
+| `ncm_transformer` | Transformer fragment (**incremental depth**) and **code head** | Working; head trained, fragment **measured and rejected as a language generator** (ADR 0025) |
 | `telomerase` | Local LoRA, federated merge, depth growth, **periodic trigger since `v2.4.0`** | Working, **measured** |
 | `model_zoo` | Catalogue, quantisation, variant selector per tier | Working |
 | `growth` | Criterion-governed composition and growth | Working, **measured** |
@@ -253,6 +253,14 @@ Ordered by what would break first in a real deployment.
   a CA — then the discussion becomes mutual authentication rather than confidentiality.
 - **The NCM as the product architecture** (ADR 0020, `v3.1.0`): the scaffold is renamed to what it
   is and training is postponed behind three measured reopening conditions.
+- **HECATE is an LLM orchestrator and the NCM is a byte compressor** (ADR 0025, `v3.6.1`): the three
+  conditions of ADR 0020 were all executed and none gave a positive result. On a fixed holdout the
+  frozen fragment scores **10.19 %** `top1_sin_espacio`; training it gives 9.32 %, shrinking it 10×
+  gives 9.44 % and adding 3 MB of external corpus gives **3.72 %** with the smallest memorisation
+  gap of the matrix and the worst accuracy. The best number in the whole matrix is the **random** fragment, so the remaining levers move away from
+  the 15 % gate instead of towards it. The draft head and MHA2MLA of prompt 45 are **cancelled**:
+  they exist to accelerate a model that predicts. It reopens if an external corpus with its own
+  validation beats 10.19 %, or if the NCM measured as a compressor loses to `zstd`.
 
 ---
 
@@ -274,11 +282,16 @@ Ordered by what would break first in a real deployment.
 5. **Forwarding in gossip before lowering fan-out.** With pure push, reducing fan-out *worsens*
    discovery: each node notifies fewer peers and nobody forwards. The right order is forwarding with
    dedup and a hop limit first, small fan-out afterwards.
-6. **Train the NCM conditioning.** The mechanics are implemented and tested
-   (`NcmConditionedCodeHead` with level chaining and *nested dropout*); what is missing is the
-   `(activation, per-level codes)` pairs. Until then the class is presented as structure, not as a
-   model: its docstring says so and `train_ncm_head.py` keeps training the parallel head. ADR 0020
-   lists the three conditions in order.
+6. **~~Train the NCM conditioning.~~ Superseded by ADR 0025.** The mechanics are implemented and
+   tested (`NcmConditionedCodeHead` with level chaining and *nested dropout*); what is missing is the
+   `(activation, per-level codes)` pairs. That work is no longer on the critical path: conditioning a
+   head that predicts 10.19 % of non-space tokens cannot turn the NCM into a language model, and
+   both architecture levers have been measured in both directions
+   ([`docs/benchmarks/ncm-transformer-eval-v2.md`](docs/benchmarks/ncm-transformer-eval-v2.md)).
+   What replaced it: **ODAR routing** (6.7 % lower regret, 6.3 % higher quality per cost than EWMA at
+   the same window and exploration) and the **`ExpertCatalog`**, which is the table the router needs
+   to resolve weights that are not on the node — both transformer-independent and both shipped in
+   `v3.6.1`.
 7. **Close the first contact of gossip.** TOFU detects impersonation *after* the first announcement.
    An allow-list of keys or a CA would close it before, and it is the only thing separating "whoever
    arrives first wins" from "only those who should get in".

@@ -33,6 +33,14 @@
 > mirando sólo la tabla por modelo, con lo que la skill por par existía en el registro y no servía
 > para elegir—. Está escrito en la fila porque es el tipo de cosa que vuelve.
 
+> **Revisión del 2026-10-30 (`v3.6.1`).** Se cierra la **1**, que era la única **Crítica** que
+> quedaba y la que llevaba abierta desde la primera auditoría. **No se cierra arreglando la pieza,
+> sino el nombre**: se entrenó el fragmento (prompt 45), se fijó el holdout y se midieron las dos
+> últimas palancas —arquitectura y corpus— en el prompt 46, y el mejor resultado de la matriz lo da
+> el fragmento **aleatorio**. [ADR 0025](../adr/0025-ncm-final-decision.md) reclasifica el producto:
+> HECATE es un orquestador de LLMs y la NCM es un compresor de bytes. La fila 30 sigue cerrada y no
+> se añade ninguna nueva: la matriz del prompt 46 no destapó defectos de nombre, destapó un resultado.
+
 ## Escala de severidad
 
 | Severidad | Criterio |
@@ -47,7 +55,7 @@
 
 | # | Nombre | Qué promete | Qué hace realmente | Evidencia | Severidad |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **NCM** (Neural Codebook Model) | Un modelo generativo jerárquico sobre códigos discretos, alternativo a un LLM | Un cuantizador residual de bytes + un fragmento de transformer denso de **pesos aleatorios y congelados**, sin conexión entre ambos y sin bucle de generación | `ncm_transformer/layer_fragment.py:252` (`manual_seed`), `:257` (`requires_grad_(False)`); `dataplane/service.py:27` importa solo el fragmento. Ningún `.pt`/`.safetensors` en `git ls-files` | **Crítica** |
+| 1 | **NCM** (Neural Codebook Model) — **cerrada el 2026-10-30 (ADR 0025)** | Un modelo generativo jerárquico sobre códigos discretos, alternativo a un LLM | Un cuantizador residual de bytes + un fragmento de transformer denso, sin conexión entre ambos y sin bucle de generación. El fragmento **ya se entrenó** y no bastó: sobre el manifiesto fijo, congelado da **10,19 %** de `top1_sin_espacio`, entrenado **9,32 %**, recortado 10× 9,44 % y con 3 MB de corpus externo **3,72 %**. El nombre deja de prometer generación de lenguaje: HECATE es un orquestador de LLMs y la NCM un compresor de bytes | `docs/benchmarks/ncm-transformer-small.md`, `docs/benchmarks/ncm-transformer-eval-v2.md`, ADR 0025 | **Cerrada** (era Crítica) |
 | 2 | **VQ-VAE** (tokenizador) | Un autoencoder vectorial-cuantizado con pérdida de reconstrucción y de compromiso | Un **k-means online** residual. No hay encoder ni decoder neuronales, ni un solo `backward()` en el fichero | `ncm_tokenizer/tokenizer_wrapper.py:125-243`; el codebook es `nn.Parameter(requires_grad=False)` y `update` va bajo `@torch.no_grad()` | **Crítica** |
 | 3 | **Coarse-to-fine** | `generate_coarse_to_fine`: generar nivel a nivel, de grueso a fino, con todos los códigos de un nivel en paralelo | Existe la función y existe la cabeza con `nested_dropout`… **usada solo por tests**. El servicio no la llama | `layer_fragment.py:635` y `:719`; `git grep` de `NcmConditionedCodeHead` solo aparece en `tests/python/test_fragment.py:22` | **Crítica** |
 | 4 | **Fragmento del modelo** en el servicio | Cada nodo ejecuta una parte real de la red | Cada nodo ejecuta bloques con pesos sembrados por semilla, sin entrenamiento. La inferencia "funciona" y devuelve bytes con la forma correcta | `layer_fragment.py:248-258`: el constructor siembra y congela. `FrameProjection` lo admite en su docstring (`:463`): «el fragmento tiene los pesos congelados y no hay corpus con supervisión» | **Crítica** |
@@ -84,22 +92,35 @@
 
 El resto son despistes de nombre. Estas cuatro son el producto.
 
-### 2.1 La NCM no tiene pesos
+### 2.1 La NCM no tiene pesos — **cerrada el 2026-10-30: los tiene, y no bastan**
 
-`NcmLayerFragment.__init__` hace `torch.manual_seed(self.config.seed)` y después
-`parameter.requires_grad_(False)`. El resultado es un transformer **estable y reproducible
+`NcmLayerFragment.__init__` hacía `torch.manual_seed(self.config.seed)` y después
+`parameter.requires_grad_(False)`. El resultado era un transformer **estable y reproducible
 pero arbitrario**. La inferencia devuelve tensores con la forma correcta, así que todos los
 tests de contrato pasan y todos los benchmarks miden latencia real — pero la «respuesta» no
 significa nada, porque no hay nada aprendido.
 
-**Qué falta para que el nombre sea verdad:** pesos entrenados y versionados, y un corpus con
-objetivo. `docs/research/01-*.md` §2.4 enumera las seis piezas (C1–C6); ninguna es un
-renombre.
+**Qué se hizo:** se descongeló (`SubwordNcmConfig(entrenar_fragmento=True)`) y se entrenó con
+objetivo causal sobre subpalabras, sobre un reparto **fijado por hash de la ruta** para que la
+comparación signifique algo ([`docs/research/09-corpus-split.md`](../research/09-corpus-split.md)).
+Resultado medido, cuatro celdas, 30 épocas cada una:
 
-**Por qué no es un bug:** el código lo dice. `FrameProjection` lo escribe en su docstring
-(«**No está entrenada**… se inicializa con una semilla fija y se documenta como lo que es»).
-El fallo no está en el código, está en que `README.md` y `docs/ncm.md` presentan NCM como la
-arquitectura del producto sin repetir esa frase.
+| Corrida | Qué cambia | `top1_sin_espacio` |
+| --- | --- | --- |
+| A congelado, 32 dim, 4 bloques | — (referencia) | **10,19 %** |
+| B entrenado, misma arquitectura | sólo `requires_grad` | 9,32 % |
+| C entrenado, 20 dim, 1 bloque, dropout + wd | arquitectura | 9,44 % |
+| D C + 3 MB de corpus externo | corpus | **3,72 %** |
+
+**Qué falta para que el nombre sea verdad:** ya está medido que no se puede con estos medios. El
+mejor número de la matriz lo da el fragmento **aleatorio**. `docs/research/01-*.md` §2.4 enumeraba
+seis piezas (C1–C6) y ninguna es la que faltaba: la que faltaba era que el objetivo fuera aprendible,
+y con subpalabras de 4096 clases sobre 400 K tokens no lo es lo suficiente.
+
+**La divergencia se cierra renombrando el producto, no arreglando la pieza**
+([ADR 0025](../adr/0025-ncm-final-decision.md)): la NCM deja de presentarse como motor de lenguaje
+y pasa a compresor de bytes y predictor local. Un nombre que promete menos y cumple es mejor que uno
+que promete más y no llega.
 
 ### 2.2 El pipeline por capas no está en el camino de servicio
 
