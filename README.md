@@ -42,6 +42,20 @@ on the laptop.
 
 HECATE is a **swarm**: several complete copies of the model live at the same time, the
 topology grows while it runs, and each node can hand over what it learned as an adapter.
+
+It is also, and more precisely, a **pluricellular organism**: every node is a **self-sufficient
+cell** whose behaviour follows the hardware it runs on, and the set of cells is more than their sum
+because they cover each other, measure each other and share what they learn. The orchestrator is an
+**organ** —it routes, and routing is real— but it is not the product; calling the whole thing an
+"LLM orchestrator" is calling an animal a lung because it breathes
+([ADR 0026](docs/adr/0026-pluricellular-ontology.md)).
+
+Whether the set is **better** than its best cell is a measured claim, not a vision, and it is
+currently **not demonstrated**: see [`docs/benchmarks/emergence.md`](docs/benchmarks/emergence.md).
+Three cells of under 1 B parameters on one CPU give A 0.4287 · B 0.4337 · C 0.4337, and only 1 of 50
+tasks admitted more than one candidate cell. The ontology stands; the emergence claim is **under
+observation**.
+
 Three pillars that reinforce each other:
 
 ### Pillar A · Multi-model swarm with redundancy
@@ -117,6 +131,25 @@ Biology is not decoration here: every term has an exact counterpart in the code.
 | **Shared DNA** | `base_model` of the payload | Two adapters from different models cannot be merged: they are rejected. |
 | **Immune rejection** | `TelomeraseError` | An adapter with an incompatible rank or layers is rejected instead of corrupting the model. |
 | **Organism** | `SwarmPlan` | The whole body: which node runs which stretch of which copy. |
+
+### The cell, the tissue and the organ
+
+The metaphor goes one level down and one level up. One level down, a node is not a generic worker:
+it is a **cell with a profile**. One level up, the set of cells is not a list: it is a **tissue**
+with coverage, redundancy and single points of failure.
+
+| Biology | HECATE | What it means technically |
+| --- | --- | --- |
+| **Cell** | `ExpertProfile` | Four measured dimensions —reasoning, code, debugging, tool use— not one `skill` label. A cell is not "good": it is good **at something**. |
+| **Vital signs** | `CellHealth` | CPU, free RAM, free VRAM and temperature, reduced to **one** score. The score is the **minimum** of the margins, not the average: an average hides the one resource that is exhausted. |
+| **Homeostasis** | `DimensionPosteriors` | The measured profile is the **prior**, and observations update it per dimension. A cell that starts failing at code drops in code **and only in code**. |
+| **Reflex arc** | `CascadaConformal` | Accept the cheap cell only when its confidence is calibrated to cover `1 − alpha`; otherwise escalate. The threshold comes from the data, not from a hunch. |
+| **Tissue** | `TissueTopology` | Which cell covers which skill, who is **irreplaceable**, and what the cascade policy is. A skill with a single cell flips the cascade from *escalate* to *accept the first*: escalating with no target is choosing a cell that does not exist. |
+| **Organ** | `ExpertRouter` + ingress | The function of distributing a request. Real, necessary, and **not** the identity of the organism. |
+
+Each of those pieces is measured in `docs/benchmarks/`: `router-slm.md`, `context-compression.md`,
+`conformal-cascade.md` and `emergence.md`. The last one says, with numbers, that the combination has
+**not** been shown to beat the best cell on this hardware, and why.
 
 ---
 

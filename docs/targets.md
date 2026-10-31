@@ -157,6 +157,29 @@ HECATE es un orquestador de LLMs. Decisión, alternativas descartadas y condicio
 [ADR 0025](adr/0025-ncm-final-decision.md). Las fases B y C del prompt 45 (cabeza de borrador y
 MHA2MLA) quedan **canceladas**: existían para acelerar un modelo que predice.
 
+#### 2.3.bis compresor, abierta y medida: la NCM también pierde aquí
+
+La reclasificación del párrafo anterior descansaba en que la NCM **sí comprime**. Eso no se había
+medido contra un compresor de propósito general, y medido sale mal:
+
+| compresor | ratio | comprimir | descomprimir | pérdida |
+| --- | --- | --- | --- | --- |
+| NCM subpalabras, 12 bits | **1,488** | 154,2 ms | 103,5 ms | 0 B |
+| `zstd -19` | **2,324** | 12,6 ms | 0,2 ms | 0 B |
+| `gzip -9` | **2,271** | 1,8 ms | 0,3 ms | 0 B |
+
+Diez documentos de `docs/`, con el tokenizador entrenado con **125 documentos distintos** de los
+medidos para no publicar un ratio inflado por fuga de datos. La NCM comprime un **36 % menos** que
+`zstd`, es **12× más lenta** comprimiendo y **500× más lenta** descomprimiendo, y necesita un
+artefacto de vocabulario de **175 852 bytes** para comprimir **84 429**. Detalle en
+[`benchmarks/ncm-vs-zstd.md`](benchmarks/ncm-vs-zstd.md).
+
+**La laguna cambia de nombre, no se cierra:** el compresor de bytes que justificaba la NCM como
+segunda función **tampoco es competitivo**. No se ha tocado el diseño —la regla de prioridad de la
+ronda lo prohíbe y cambiar el códec para que gane sería responder a una medida con otra medida—, así
+que lo que queda abierto es decidir qué se hace con una pieza que no gana en ninguna de sus dos
+funciones. Eso necesita su propio ADR y no se decide midiendo.
+
 ### 2.4 `speculative.rs` is a simulation with no caller in the router — **closed in part in `v3.2.0`**
 
 `mesh-orchestrator/src/speculative.rs` implements the acceptance test over **synthetic
@@ -635,7 +658,67 @@ drift back. Each later phase adds its own directory to the same list.
   more redundancy, better coverage, better latency under load, and knowledge that accumulates
   through Telomerase. Width and intelligence are different axes and this project has only
   measured the first.
+  **The second axis now has a first measurement and it is negative for the organism on this
+  hardware**: three local cells score 0,4287 / 0,4337 / 0,4337 in the three configurations of
+  [`benchmarks/emergence.md`](benchmarks/emergence.md), with only 1 of 50 tasks admitting more
+  than one candidate. That is not evidence against the ontology; it is evidence that one machine
+  with three sub-1 B models is not a heterogeneous tissue. See §8.
 - It does not claim `k > 1` beats `k = 1`. That comparison needs the metric of §2.3.
 - It does not claim a node can be lost in the middle of a pipeline. It cannot (§2.8).
 - It does not claim any of the three workstreams is finished. W2 has steps 1–3 running and
   step 4 open; W1 and W3 have not started.
+
+---
+
+## 8. The pluricellular organism as the objective
+
+The ontology changed in [ADR 0026](adr/0026-pluricellular-ontology.md) and this section is what it
+means for the targets: **the product is not a router.** A router distributes requests; an organism
+is a set of cells that differ by hardware, cover each other, measure each other and learn from each
+other. Routing is one of its organs, and calling the whole thing an orchestrator is calling an animal
+a lung because it breathes.
+
+### 8.1 What a cell is, and what it is not
+
+A node is not a generic worker. It has:
+
+* **a profile**, four measured dimensions (`razonamiento`, `codigo`, `depuracion`,
+  `uso_herramientas`) instead of one `skill` label, and
+* **vital signs** (`CellHealth`) reduced to **one** score, which is the **minimum** of the resource
+  margins and not the average, because an average hides the one resource that is exhausted.
+
+### 8.2 What the set adds, and where the addition is provable
+
+| Alone | What it cannot do | Together |
+| --- | --- | --- |
+| `ExpertProfile` | does not update: a profile measured once ages | **+ `DimensionPosteriors`**: a cell that degrades at code drops **in code and only in code** |
+| `shortfall_matching` | picks a cell and does not know whether it was right this time | **+ `CascadaConformal`**: spend compute on the tasks that need it, with a coverage guarantee |
+| `CascadaConformal` | escalates towards a cell that may not exist | **+ `TissueTopology`**: a skill covered by one cell flips escalation to *accept the first* |
+
+### 8.3 The measurement, and the honest status
+
+`benchmarks/emergence.md` is the proof this section asks for, and it came out **negative**. The
+acceptance criterion (`C > B >= A` in score, or `C = A` at half the cost) is **not met**, so the ADR
+0026 is **under observation** and `v3.7.0` is not published with an emergence claim.
+
+What the measurement *does* establish is where the next attempt has to go, and none of it is "more
+code":
+
+1. **A tissue where cells actually differ.** With three sub-1 B models, `Requisitos::estimar`'s
+   minimum of 0,40 leaves a **single** candidate in 30 of 50 tasks, and the router picks the same cell
+   in 49 of 50. There is no decision to make, so no decision can be shown to be better.
+2. **A confidence signal that separates right from wrong.** `exp(mean logprob)` from a 0,5 B model
+   scored 0,797 on correct answers against 0,642 on incorrect ones (ticket 6), and 38 of 56
+   incorrect answers passed the threshold. A cascade calibrated on that separator barely fires.
+3. **A bench with tasks in all four dimensions.** The quality bank has 20 code, 40 short-answer and
+   20 creative tasks, and **zero** debugging or tool-use tasks. Two of the four dimensions of a cell
+   are therefore unmeasured and untested.
+
+### 8.4 What is rejected
+
+| Temptation | Why not |
+| --- | --- |
+| Declaring emergence because the pieces exist | The vision is not a result. ADR 0026 says so explicitly |
+| Adding a sixth structure to the tissue | Adding pieces does not prove the set is more than the sum. The proof is in the **combination** of the ones that exist |
+| Tuning `MARGEN`, `alpha` or the prior weight until C wins | That is choosing the answer. The parameters used are the library's own defaults, and they are declared in the benchmark |
+| Publishing `v3.7.0` anyway | The ADR already wrote the condition: no claim, no minor release tag. `v3.6.2` is the honest number |

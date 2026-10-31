@@ -23,7 +23,7 @@
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **18**, all green | `scripts/verify.sh` |
-| Documents | **134** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **135** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
 | Published version | **3.4.0** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **3.5.0** | derived from the above; `docs/roadmap.md` has to agree |
@@ -171,6 +171,20 @@ because it cannot be extrapolated to a cluster.
 | Composition against the best specialist | 1,054 against 1,110 | `growth.md` |
 | NCM code head (validation) | **53,77 %** against 3,12 % chance | this session |
 
+### 2.4 The organs of the organism, added in the `v3.6` round
+
+These six pieces exist, are tested and are published in `/health`. **What is not demonstrated is
+that putting them together beats the best cell on its own**; see §3.5.
+
+| Piece | Crate | What it adds | Tests |
+| --- | --- | --- | --- |
+| `ExpertProfile` + `shortfall_matching` | `mesh-router` | Four measured dimensions per cell, and the rule "cheapest cell that **meets** the requirement", not "best average" | 30 |
+| `DimensionPosteriors` | `mesh-router` | The measured profile is a **prior**; observations update it **per dimension**, so a cell that degrades at code drops only in code | 27 |
+| `CascadaConformal` | `mesh-router` | Split-conformal threshold calibrated on the data: accept the cheap cell only when its confidence covers `1 − alpha` | 24 |
+| `KvCacheType` | `mesh-worker-net` | `q8_0` = **46,9 %** KV saving and **1,88×** context, `q4_0` = **71,9 %** and **3,56×** | 11 |
+| `CellHealth` | `mesh-orchestrator` | CPU, RAM, VRAM and temperature reduced to **one** score, which is the **minimum** of the margins and not the average | 25 |
+| `TissueTopology` | `mesh-orchestrator` | Coverage, `critical_cells`, and the cascade **policy**: a skill with a single cell flips escalation to *accept the first* | 20 + 3 |
+
 ### 3.4 System and scaling
 
 | Measurement | Result | Source |
@@ -183,6 +197,47 @@ because it cannot be extrapolated to a cluster.
 | Portability prediction (6 profiles) | maximum error **14,8 %**, mean 7,6 % | `portability-matrix.md` |
 | Ten nodes, 100 requests | **100/100**, p50 **0,88 ms**, p95 **15,68 ms** | `scale-10.md` |
 | Pipeline of three nodes against one monolith | identical payload; p50 2,42 ms vs 1,04 ms | `tests/pipeline.rs` |
+
+### 3.5 The organism, measured — and the claim that did not hold
+
+The comparison the ADR 0026 asked for, run on three local cells, 50 evaluation tasks, judge =
+containment (the same metric as `expert-profiles.md` and `conformal-cascade.md`):
+
+| Configuration | Score | p50 | Mean | Tokens |
+| --- | --- | --- | --- | --- |
+| **A** one cell (`qwen2.5-0.5b`) | 0,4287 | 822 ms | 1398 ms | 29,8 |
+| **B** shortfall matching | 0,4337 | 822 ms | 1438 ms | 30,3 |
+| **B + cascade** | 0,4337 | 822 ms | 1438 ms | 30,3 |
+| **C** the whole organism | 0,4337 | 822 ms | 1438 ms | 30,3 |
+
+**The acceptance criterion is not met, and `v3.7.0` is not published with an emergence claim.** The
+cause is measured and it is **not** the mechanism:
+
+* **1 of 50 tasks had more than one candidate cell.** The router picks `qwen2.5-0.5b` in **49 of 50**,
+  because `Requisitos::estimar` demands 0,40 as a minimum and only that cell reaches 0,40 at
+  reasoning (the other two measure 0,200). 30 of the 50 tasks are reasoning tasks.
+* **The cascade escalated 0/50**, because in most tasks there was nowhere to escalate to.
+* The **tissue policy was right and therefore changed nothing**: it returns `AceptarPrimera` where one
+  cell covers the skill and `Escalar` where three do. With nothing to escalate to, the correct policy
+  is indistinguishable from the cheapest one.
+
+Source: [`emergence.md`](docs/benchmarks/emergence.md), raw data in `examples/emergence-raw.json`.
+
+### 3.6 NCM as a compressor, against `zstd` and `gzip`
+
+Ten `docs/` documents, the tokenizer trained on 125 other documents so the measured text is unseen:
+
+| Compressor | Ratio | Compress | Decompress | Bytes lost |
+| --- | --- | --- | --- | --- |
+| **NCM subwords, 12 bits** | **1,488** | 154,2 ms | 103,5 ms | 0 |
+| `zstd -19` | **2,324** | 12,6 ms | 0,2 ms | 0 |
+| `gzip -9` | **2,271** | 1,8 ms | 0,3 ms | 0 |
+
+The NCM compresses **36 % less** than `zstd`, is **12× slower** compressing and **500× slower**
+decompressing, and `gzip` —in the standard library since 1992, no trained vocabulary needed— beats it
+on both axes. It also needs a **175 852-byte** vocabulary artifact to compress **84 429 bytes** of
+text. The design was **not** touched: this is a measurement, and the priority rule for the round says
+so. Source: [`ncm-vs-zstd.md`](docs/benchmarks/ncm-vs-zstd.md).
 
 **Standing retraction:** the "latency guarantee ≤ 2×" was withdrawn in `v1.3.0`. The `2,31×` was a
 high sample; with 6 peers the median is 1,52× and the maximum 2,14–2,31×, so no factor can be

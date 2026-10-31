@@ -212,7 +212,6 @@ creencia actualizada.
 Es el mismo patrón del ticket 6, donde la cascada resultó correcta y el hardware local no tenía con
 qué demostrarla. Se cierra **PARCIAL**, con la causa medida y sin inventar el resultado.
 
-
 ## 5. Lo que estos números no dicen
 
 1. **Son tres modelos de menos de mil millones de parámetros en CPU.** No hay ninguna célula que sea
