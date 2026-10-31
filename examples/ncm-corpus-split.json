@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 105,
+    "train": 106,
     "validacion": 14,
     "test": 10
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "570e8d30129f1385680a72362c6be307589648a6fbf7b16a207448f4f7cdd47c",
+      "sha256": "c46bd6fbc318c9ff1a420582babfe0452a5fd2b96e4b2f4da0c7d692c0b7fd75",
       "cubo": 21
     },
     {
@@ -233,6 +233,11 @@
       "cubo": 31
     },
     {
+      "ruta": "docs/benchmarks/context-compression.md",
+      "sha256": "ca248da7be08e64741136f346d3e62f7a7199e62cdd09202425561d77239a32c",
+      "cubo": 19
+    },
+    {
       "ruta": "docs/benchmarks/docker-lab.md",
       "sha256": "31a6f143f6a1f965b6ea338c498554782b0ed9708f87a3e9e02058a5f7933c00",
       "cubo": 73
@@ -329,7 +334,7 @@
     },
     {
       "ruta": "docs/benchmarks/router-slm.md",
-      "sha256": "dbc823b4ebc1136d30c8fd615d2c6b3c46852e8d950726be9b7d63f79cca53f3",
+      "sha256": "87042c6f0a21ab6ddae45281218b64c9222b266ac68ccd4018c53594163fb706",
       "cubo": 55
     },
     {
@@ -529,7 +534,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "85f93627d4d2e5b2a9e28d7b53548828d83a15ceccf7239d72524c0f7c5d6e0e",
+      "sha256": "0e0117cdfe3d9bce64ba6d8b3c4be206e361ad1bc941cb859c4ab738761e5f72",
       "cubo": 28
     }
   ],

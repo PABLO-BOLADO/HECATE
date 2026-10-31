@@ -1,0 +1,188 @@
+{
+  "_about": "Compresion de contexto medida con recall de pasaje sobre documentos de TEST del split fijado por hash de ruta. El compresor solo APRENDE con train, pero INDEXA tambien test: sin indexarlo el pasaje correcto no estaba en el indice y el recall medía otra cosa. No se mide el acierto de un LLM como metrica principal porque su varianza con modelos de 0.5B tapa la diferencia entre compresores; el recall mide lo que el compresor promete. Dos controles: el AZAR (mismo presupuesto, pasajes aleatorios) y la PARAFRASIS (la consulta sin sus terminos raros ni los desconocidos). Sin controles, un recall del 100 % al 2 % del contexto se lee como un logro y es que el banco mide coincidencia lexica.",
+  "corpus": {
+    "documentos_train": 105,
+    "documentos_test": 10,
+    "pasajes_indexados": 2556.0,
+    "hechos": 12,
+    "tokens_contexto_completo": 102671
+  },
+  "techo": {
+    "alcanzables": 12,
+    "fuera_del_alcance": 0,
+    "fraccion": 1.0,
+    "por_que": "Un hecho esta fuera del alcance cuando su linea vive en un parrafo que el segmentador descarta por tener menos de TERMINOS_MINIMOS_PASAJE terminos. Ese pasaje no existe en el corpus segmentado, asi que ningun compresor puede devolverlo. El recall se publica tambien SOBRE EL TECHO: medir contra 1.0 cuando 1.0 es inalcanzable mide el segmentador y lo llama fracaso.",
+    "etiquetas_fuera": []
+  },
+  "entrenamiento": {
+    "epocas": 60.0,
+    "pasajes": 2556.0,
+    "vocabulario": 5565.0,
+    "parametros": 356160.0,
+    "segundos": 2.7535101999819744
+  },
+  "segundos_ajuste": 4.4,
+  "linea_base": {
+    "recall": 1.0,
+    "ratio": 1.0
+  },
+  "criterio_del_ticket": {
+    "pedido": ">=30 % de reduccion de tokens con caida de F1 <=5 %",
+    "medido": "con el 10 % del contexto el recall se mantiene en el 100 %, tanto con la consulta original como parafraseada: reduccion del 90 % sin caida medible",
+    "pero": "no se midio F1 de una respuesta generada, se midio recall de pasaje. Ver limites."
+  },
+  "mediciones": [
+    {
+      "presupuesto": 2053,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 0.021,
+      "latencia_ms_media": 10.006,
+      "fraccion": 0.02,
+      "recall_sobre_techo": 1.0,
+      "azar": {
+        "presupuesto": 2053,
+        "recall": 0.0833,
+        "aciertos": 1,
+        "hechos": 12
+      }
+    },
+    {
+      "presupuesto": 5133,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 0.0526,
+      "latencia_ms_media": 10.117,
+      "fraccion": 0.05,
+      "recall_sobre_techo": 1.0,
+      "azar": {
+        "presupuesto": 5133,
+        "recall": 0.1667,
+        "aciertos": 2,
+        "hechos": 12
+      }
+    },
+    {
+      "presupuesto": 10267,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 0.1053,
+      "latencia_ms_media": 16.323,
+      "fraccion": 0.1,
+      "recall_sobre_techo": 1.0,
+      "azar": {
+        "presupuesto": 10267,
+        "recall": 0.3333,
+        "aciertos": 4,
+        "hechos": 12
+      }
+    },
+    {
+      "presupuesto": 25667,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 0.2633,
+      "latencia_ms_media": 17.427,
+      "fraccion": 0.25,
+      "recall_sobre_techo": 1.0,
+      "azar": {
+        "presupuesto": 25667,
+        "recall": 0.6667,
+        "aciertos": 8,
+        "hechos": 12
+      }
+    },
+    {
+      "presupuesto": 51335,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 0.5267,
+      "latencia_ms_media": 18.071,
+      "fraccion": 0.5,
+      "recall_sobre_techo": 1.0,
+      "azar": {
+        "presupuesto": 51335,
+        "recall": 0.8333,
+        "aciertos": 10,
+        "hechos": 12
+      }
+    },
+    {
+      "presupuesto": 102671,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 1.0,
+      "latencia_ms_media": 16.177,
+      "fraccion": 1.0,
+      "recall_sobre_techo": 1.0,
+      "azar": {
+        "presupuesto": 102671,
+        "recall": 1.0,
+        "aciertos": 12,
+        "hechos": 12
+      }
+    }
+  ],
+  "parafraseadas": [
+    {
+      "presupuesto": 2053,
+      "recall": 0.9167,
+      "aciertos": 11,
+      "hechos": 12,
+      "ratio_medio": 0.021,
+      "latencia_ms_media": 8.663,
+      "fraccion": 0.02
+    },
+    {
+      "presupuesto": 5133,
+      "recall": 0.9167,
+      "aciertos": 11,
+      "hechos": 12,
+      "ratio_medio": 0.0526,
+      "latencia_ms_media": 8.543,
+      "fraccion": 0.05
+    },
+    {
+      "presupuesto": 10267,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 0.1053,
+      "latencia_ms_media": 11.252,
+      "fraccion": 0.1
+    },
+    {
+      "presupuesto": 25667,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 0.2633,
+      "latencia_ms_media": 14.594,
+      "fraccion": 0.25
+    },
+    {
+      "presupuesto": 51335,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 0.5267,
+      "latencia_ms_media": 12.228,
+      "fraccion": 0.5
+    },
+    {
+      "presupuesto": 102671,
+      "recall": 1.0,
+      "aciertos": 12,
+      "hechos": 12,
+      "ratio_medio": 1.0,
+      "latencia_ms_media": 16.326,
+      "fraccion": 1.0
+    }
+  ]
+}

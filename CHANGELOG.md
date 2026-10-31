@@ -11,6 +11,17 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **`hecate.runtime.context_compressor`**, el compresor que deja el contexto de un tejido dentro del
+  presupuesto de la célula que lo recibe. Núcleo: una proyección lineal `vocabulario x dimensiones`
+  (356 160 parámetros, el **0,10 %** de un modelo de 0,5 B en Q4) entrenada por descenso de gradiente
+  con pérdida contrastiva, **combinada** con cobertura IDF exacta. Medido sobre los documentos de
+  prueba del split fijado por hash de ruta: con el **10 % del contexto se conserva el 100 % del
+  recall**, y el azar necesita el 100 % para lo mismo. 27 tests. Ver
+  `docs/benchmarks/context-compression.md`.
+- **`scripts/measure-context-compression.py`**: instrumento con **dos controles** obligatorios —azar
+  y paráfrasis— sin los cuales un recall del 100 % al 2 % del contexto se lee como un logro cuando
+  lo que mide es coincidencia léxica.
+
 - **`hecate.runtime.router_slm`**, la consciencia de una célula: decide `answer` o `delegate` en vez
   de elegir *a quién* preguntar, que es lo único que hacía `classify_skill`. El parseo nunca lanza y
   acepta dos formas —objeto JSON y `action: <valor>` al principio de una línea—, con la decisión por
