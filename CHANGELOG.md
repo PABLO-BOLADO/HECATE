@@ -11,6 +11,12 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **La NCM medida como compresor frente a `zstd -19` y `gzip -9`**: sobre los mismos 10 documentos,
+  **NCM 1,488 · zstd 2,324 · gzip 2,271**. La NCM comprime un **36 % menos** que `zstd` y es **12×
+  más lenta comprimiendo y 500× descomprimiendo**, con pérdida cero en los tres. El tokenizador se
+  entrena con 125 documentos y se mide con 10 que **no** participaron, para no publicar un ratio
+  inflado por fuga de datos. **No se toca el diseño de la NCM**: es una medida, no un cambio. Ver
+  `docs/benchmarks/ncm-vs-zstd.md`.
 - **La medida del organismo pluricelular**, y su resultado: **no se ha podido demostrar que tres
   células decidan mejor que la mejor de ellas**. Instrumento `scripts/measure-emergence.py` (mide qué
   contesta cada célula, con qué confianza, en cuántos ms y con cuántos tokens) y análisis

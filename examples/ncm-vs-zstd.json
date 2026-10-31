@@ -1,0 +1,48 @@
+{
+  "documentos": [
+    "README.md",
+    "docs/adr/0001-acceleration-ratio.md",
+    "docs/adr/0002-host-guarantee.md",
+    "docs/adr/0003-halda-scheduling.md",
+    "docs/adr/0004-backend-federation.md",
+    "docs/adr/0005-moe-sharding.md",
+    "docs/adr/0006-telomerase.md",
+    "docs/adr/0007-growth.md",
+    "docs/adr/0008-transport.md",
+    "docs/adr/0009-transport-decision.md"
+  ],
+  "documentos_entrenamiento": 125,
+  "vocabulario": 4096,
+  "fuga_de_datos": "los diez documentos medidos NO participan en el entrenamiento",
+  "mediciones": [
+    {
+      "compresor": "ncm-subword-12b",
+      "bytes_originales": 84429,
+      "bytes_comprimidos": 56741,
+      "ratio": 1.4879716607039002,
+      "tokens": 37826,
+      "bytes_por_token": 2.232036165600381,
+      "ms_compresion": 154.15719998418353,
+      "ms_descompresion": 103.52100001182407,
+      "perdida_bytes": 0
+    },
+    {
+      "compresor": "zstd-19",
+      "bytes_originales": 84429,
+      "bytes_comprimidos": 36322,
+      "ratio": 2.324459005561368,
+      "ms_compresion": 12.596899934578687,
+      "ms_descompresion": 0.18710005679167807,
+      "perdida_bytes": 0
+    },
+    {
+      "compresor": "gzip-9",
+      "bytes_originales": 84429,
+      "bytes_comprimidos": 37177,
+      "ratio": 2.271000887645587,
+      "ms_compresion": 1.763499982189387,
+      "ms_descompresion": 0.3202999650966376,
+      "perdida_bytes": 0
+    }
+  ]
+}
