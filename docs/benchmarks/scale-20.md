@@ -126,4 +126,3 @@ anotado como deuda con su propia condición de cierre: decidir si la aserción c
 `reclutados.len() == TOP_K` con los tres alcanzables, o si el reparto **debería** rotar entre los
 diecinueve pares —y entonces el fallo está en el router, no en el test—. Mientras no se decida, el gate
 `verify.sh` no cierra 18/18 y **no se publica tag de release**.
-

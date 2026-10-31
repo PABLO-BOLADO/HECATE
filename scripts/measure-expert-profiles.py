@@ -123,6 +123,12 @@ CATALOGO: Final[dict[str, str]] = {
     "qwen2.5-0.5b": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
     "qwen2.5-coder-0.5b": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
     "smollm2-360m": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+    # ---------------------------------------------------------------- prompt 48 (heterogéneo)
+    # Una célula **potente**: 3 B, seis veces el parámetro del resto. Sin esto el tejido no es
+    # heterogéneo en capacidad, sólo en especialidad, y el reparto no tiene nada que elegir.
+    "qwen2.5-3b": "qwen2.5-3b-instruct-q4_k_m.gguf",
+    # Una célula **débil de verdad**: 135 M, lo que cabe en un móvil. Es el extremo bajo del eje.
+    "smollm2-135m": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
 }
 
 PUERTO_BASE: Final[int] = 8100

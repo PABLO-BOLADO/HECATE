@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from typing import Final, Protocol
@@ -271,6 +272,129 @@ def componer_mensaje(prompt: str, capacidad: str | None = None) -> str:
     if capacidad:
         return f"Mi capacidad: {capacidad}\n\nPeticion: {prompt}"
     return f"Peticion: {prompt}"
+
+
+#: Probabilidad de explorar que este modulo declara cuando la confianza es baja.
+#:
+#: Se publica como constante y no como numero suelto porque el informe lo cita, y porque el ticket 5
+#: pide «explora al menos el 20 % con confianza baja y como mucho el 5 % con confianza
+#: alta». Los dos umbrales estan aqui para que el test y el documento hablen del mismo
+#: numero.
+EXPLORACION_CONFIANZA_BAJA: Final[float] = 0.5
+EXPLORACION_CONFIANZA_ALTA: Final[float] = 0.0
+
+#: Confianza por debajo de la cual se considera que la mejor celula no basta.
+UMBRAL_CONFIANZA: Final[float] = 0.6
+
+
+class Rumbo(str, Enum):
+    """Que debe hacer el reparto con esta consulta."""
+
+    EXPLOTAR = "exploit"
+    EXPLORAR = "explore"
+
+
+@dataclass(frozen=True, slots=True)
+class PlanDeReparto:
+    """La decision de explorar o explotar, con su justificacion.
+
+    Attributes:
+        rumbo: Explotar la mejor celula conocida, o probar otra.
+        motivo: Por que se decidio asi, en una frase.
+        confianza: La confianza de la mejor celula que se uso para decidir.
+        probabilidad: La probabilidad de explorar que corresponde a esa confianza.
+        dirigida: ``True`` si la exploracion la pidio el SLM y no el ``epsilon`` del reparto.
+    """
+
+    rumbo: Rumbo
+    motivo: str
+    confianza: float
+    probabilidad: float
+    dirigida: bool
+
+    @property
+    def explora(self) -> bool:
+        """``True`` si hay que probar una celula distinta de la mejor."""
+        return self.rumbo is Rumbo.EXPLORAR
+
+
+def plan_de_reparto(
+    confianzas: Mapping[str, float],
+    *,
+    decidido_por_slm: bool = False,
+) -> PlanDeReparto:
+    """Decide si conviene explorar, a partir de la confianza de cada celula candidata.
+
+    # Por que la confianza manda y no un dado
+
+    El reparto del plano de control explora con un ``epsilon`` que solo mira cuantas decisiones
+    lleva. Una celula real no explora igual cuando sabe y cuando duda: **si la mejor opcion esta
+    clara, gastar una peticion en probar otra es tirar latencia**; si ninguna pasa del umbral,
+    probar es lo unico que puede descubrir algo.
+
+    # La regla, y por que es una rampa y no un escalon
+
+    Con un escalon puro (``confianza < 0.6`` implica explorar siempre), un tejido con confianza 0,59
+    exploraria el 100 % de las veces y con 0,61 el 0 %. Esa discontinuidad hace que el resultado del
+    benchmark dependa de centesimas y no del mecanismo. La rampa lineal entre
+    ``UMBRAL_CONFIANZA`` y 1,0 da ``EXPLORACION_CONFIANZA_BAJA`` en el umbral y
+    ``EXPLORACION_CONFIANZA_ALTA`` en la certeza, y en medio se comporta como lo que es:
+    cuanta menos confianza, mas se prueba.
+
+    # Por que el maximo y no la media
+
+    La pregunta es «¿la mejor opcion basta?», y la respuesta la da la mejor, no el promedio. Con la
+    media, un tejido con una celula excelente y nueve malas exploraria siempre, y el trafico se iria
+    justo a las nueve malas.
+
+    Args:
+        confianzas: Confianza de cada celula candidata, en ``0.0..=1.0``.
+        decidido_por_slm: Si el SLM ya decidio. En ese caso la probabilidad es 1,0 o 0,0 segun su
+            respuesta, porque una decision del modelo no se mezcla con una rampa.
+
+    Returns:
+        El plan, con la probabilidad que le corresponde.
+
+    Raises:
+        ValueError: Si el mapa de confianzas esta vacio o alguna se sale de ``0.0..=1.0``.
+    """
+    if not confianzas:
+        raise ValueError("sin celulas candidatas no hay nada que explorar")
+    for nombre, valor in confianzas.items():
+        if not (0.0 <= valor <= 1.0):
+            raise ValueError(f"la confianza de {nombre} esta fuera de 0..1: {valor}")
+
+    mejor = max(confianzas.values())
+    if decidido_por_slm:
+        explora = mejor < UMBRAL_CONFIANZA
+        return PlanDeReparto(
+            rumbo=Rumbo.EXPLORAR if explora else Rumbo.EXPLOTAR,
+            motivo="el SLM decidio explorar" if explora else "el SLM confia en la mejor celula",
+            confianza=mejor,
+            probabilidad=1.0 if explora else 0.0,
+            dirigida=True,
+        )
+
+    if mejor >= 1.0:
+        probabilidad = EXPLORACION_CONFIANZA_ALTA
+    elif mejor <= UMBRAL_CONFIANZA:
+        probabilidad = EXPLORACION_CONFIANZA_BAJA
+    else:
+        tramo = (mejor - UMBRAL_CONFIANZA) / (1.0 - UMBRAL_CONFIANZA)
+        probabilidad = EXPLORACION_CONFIANZA_BAJA + tramo * (
+            EXPLORACION_CONFIANZA_ALTA - EXPLORACION_CONFIANZA_BAJA
+        )
+
+    return PlanDeReparto(
+        rumbo=Rumbo.EXPLORAR if probabilidad > 0.0 else Rumbo.EXPLOTAR,
+        motivo=(
+            f"la mejor celula confia {mejor:.3f}; "
+            f"por debajo de {UMBRAL_CONFIANZA:.2f} conviene probar"
+        ),
+        confianza=mejor,
+        probabilidad=probabilidad,
+        dirigida=False,
+    )
 
 
 def decidir(

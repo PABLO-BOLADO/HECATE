@@ -377,5 +377,268 @@ pub fn carencia(requisitos: &Requisitos, perfil: &ExpertProfile, margen: f32) ->
     None
 }
 
+/// La tasa de exploración y cómo decae.
+///
+/// # Qué corrige
+///
+/// `shortfall_matching` es **determinista por construccion**: con los mismos perfiles y los mismos
+/// requisitos devuelve siempre la misma celula. Un tejido asi no puede descubrir que una celula a la
+/// que no le da trafico resulta ser mejor para otra cosa. Una celula real explora un poco antes de
+/// explotar, y ese poco es lo que este tipo gobierna.
+///
+/// # La formula, y una correccion al encargo
+///
+/// El ticket pedia `epsilon = max(0.01, inicial * 0.99^n)` donde `n` son *las peticiones atendidas por
+/// ese experto*. **Esa formulacion es circular**: para decrementar el epsilon del experto hay que
+/// saber cual es el experto, y el experto se elige usando el epsilon. Se implementa el contador de
+/// **decisiones tomadas**, que es lo que el explorador sabe antes de elegir, y produce la misma
+/// propiedad observable: cuanto mas se ha decidido, menos se explora.
+///
+/// El suelo del `1 %` no es un adorno: sin el, tras mil decisiones el epsilon seria `0.1 * 0.99^1000
+/// ≈ 4e-6` y la exploracion desapareceria para siempre. Con el suelo, el tejido sigue teniendo una
+/// probabilidad pequeña pero no nula de probar algo distinto, que es lo que impide que un sesgo
+/// temprano se vuelva permanente.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PoliticaDeExploracion {
+    /// Probabilidad de explorar antes de la primera decision, en `0.0..=1.0`.
+    pub inicial: f64,
+    /// Suelo por debajo del cual la exploracion no baja nunca.
+    pub minimo: f64,
+    /// Factor que multiplica al epsilon en cada decision.
+    pub decaimiento: f64,
+}
+
+impl PoliticaDeExploracion {
+    /// La politica del ticket: 10 % inicial, suelo del 1 %, decaimiento del 1 % por decision.
+    pub const POR_OMISION: Self = Self {
+        inicial: 0.1,
+        minimo: 0.01,
+        decaimiento: 0.99,
+    };
+
+    /// Sin exploracion. Es lo que hace `shortfall_matching`, y el valor que debe usar quien quiera
+    /// el comportamiento determinista de siempre.
+    pub const NINGUNA: Self = Self {
+        inicial: 0.0,
+        minimo: 0.0,
+        decaimiento: 1.0,
+    };
+
+    /// El epsilon despues de `decisiones` decisiones.
+    #[must_use]
+    pub fn epsilon_tras(&self, decisiones: u64) -> f64 {
+        let decaido = self.inicial * self.decaimiento.powi(decisiones.min(i32::MAX as u64) as i32);
+        decaido.max(self.minimo)
+    }
+
+    /// El epsilon que corresponde a la primera decision. Sirve para informar del parametro con el que
+    /// se tomo cada decision, sin tener que recalcular la potencia.
+    #[must_use]
+    pub fn epsilon_inicial(&self) -> f64 {
+        self.epsilon_tras(0)
+    }
+}
+
+impl Default for PoliticaDeExploracion {
+    fn default() -> Self {
+        Self::POR_OMISION
+    }
+}
+
+/// Generador pseudoaleatorio determinista para la exploracion.
+///
+/// # Por que no `rand`
+///
+/// Dos razones, y las dos son del proyecto. La primera: `rand` no esta en el arbol de dependencias y
+/// añadirlo por doce lineas de aritmetica de enteros es desproporcionado. La segunda: un generador
+/// **con semilla declarada** hace que el experimento sea **reproducible**, y con `rand::thread_rng`
+/// dos ejecuciones del mismo benchmark darian numeros distintos y nadie podria comprobarlos.
+///
+/// Es `xorshift64*`, que pasa los tests habituales de calidad para este uso y no pretende ser
+/// criptografico. **No se usa para nada de seguridad**: la exploracion solo elige a quien preguntar.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GeneradorLineal {
+    estado: u64,
+}
+
+impl GeneradorLineal {
+    /// Crea el generador con una semilla. La semilla cero se sustituye por la constante aurea: un
+    /// `xorshift` con estado cero se queda en cero para siempre y devolveria siempre el mismo indice.
+    #[must_use]
+    pub fn con_semilla(semilla: u64) -> Self {
+        Self {
+            estado: if semilla == 0 {
+                0x9E37_79B9_7F4A_7C15
+            } else {
+                semilla
+            },
+        }
+    }
+
+    /// El siguiente numero de 64 bits.
+    pub fn siguiente(&mut self) -> u64 {
+        let mut x = self.estado;
+        x ^= x >> 12;
+        x ^= x << 25;
+        x ^= x >> 27;
+        self.estado = x;
+        x.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+
+    /// Un numero real en `[0, 1)`.
+    #[must_use]
+    pub fn siguiente_real(&mut self) -> f64 {
+        // 53 bits es la mantisa de un `f64`: usar los 64 perderia los ultimos bits y sesgaria el
+        // resultado hacia los valores altos.
+        (self.siguiente() >> 11) as f64 / (1_u64 << 53) as f64
+    }
+
+    /// Un indice en `0..tope`. `0` si el tope es cero, que el llamador nunca pide pero evita un
+    /// panico por modulo cero.
+    #[must_use]
+    pub fn indice(&mut self, tope: usize) -> usize {
+        if tope == 0 {
+            return 0;
+        }
+        (self.siguiente() % tope as u64) as usize
+    }
+}
+
+/// El resultado de un reparto que puede haber explorado.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RepartoExplorado {
+    /// El reparto, con la celula elegida y los descartes auditables.
+    pub reparto: Reparto,
+    /// `true` si la eleccion fue exploratoria y **no** la mas barata que cumplia.
+    pub exploro: bool,
+    /// El epsilon con el que se decidio. Se publica porque un informe que diga «exploro» sin decir
+    /// con que probabilidad lo hizo no se puede reproducir.
+    pub epsilon: f64,
+    /// Cuantas celulas cumplian, que es lo que acota la exploracion: con una sola, explorar es
+    /// elegir esa misma.
+    pub candidatas: usize,
+}
+
+/// Explora y explota: elige la mas barata que cumple, salvo que toque explorar.
+///
+/// # Que hace exactamente
+///
+/// 1. Filtra las celulas que cumplen los requisitos, igual que [`shortfall_matching`].
+/// 2. Calcula `epsilon` segun las decisiones que este explorador ya tomo.
+/// 3. Con probabilidad `epsilon` elige **uniformemente entre las candidatas que no son la mas
+///    barata**. Excluir la barata es lo que hace que explorar sirva: repetir la eleccion que ya se
+///    habria tomado no aporta informacion nueva.
+/// 4. Con el resto, devuelve la mas barata, que es exactamente `shortfall_matching`.
+///
+/// # Cuando no explora aunque toque
+///
+/// Con **una sola** candidata, explorar no tiene a donde ir: se devuelve esa y se marca `exploro =
+/// false`, porque decir que se exploro cuando se eligio lo unico posible seria mentir en el informe.
+#[derive(Debug, Clone)]
+pub struct Explorador {
+    politica: PoliticaDeExploracion,
+    generador: GeneradorLineal,
+    decisiones: u64,
+    exploraciones: u64,
+}
+
+impl Explorador {
+    /// Crea el explorador con su politica y una semilla reproducible.
+    #[must_use]
+    pub fn nuevo(politica: PoliticaDeExploracion, semilla: u64) -> Self {
+        Self {
+            politica,
+            generador: GeneradorLineal::con_semilla(semilla),
+            decisiones: 0,
+            exploraciones: 0,
+        }
+    }
+
+    /// Cuantas decisiones ha tomado.
+    #[must_use]
+    pub fn decisiones(&self) -> u64 {
+        self.decisiones
+    }
+
+    /// Cuantas veces exploro de verdad (eligio algo distinto de la mas barata).
+    #[must_use]
+    pub fn exploraciones(&self) -> u64 {
+        self.exploraciones
+    }
+
+    /// La tasa observada de exploracion. `0.0` si no se ha decidido nada.
+    #[must_use]
+    pub fn tasa_observada(&self) -> f64 {
+        if self.decisiones == 0 {
+            return 0.0;
+        }
+        self.exploraciones as f64 / self.decisiones as f64
+    }
+
+    /// Reparte una tarea explorando o explotando.
+    ///
+    /// Devuelve `None` en la misma condicion que [`shortfall_matching`]: ninguna celula cumple.
+    pub fn repartir(
+        &mut self,
+        requisitos: &Requisitos,
+        celulas: &[CelulaPerfilada],
+        margen: f32,
+    ) -> Option<RepartoExplorado> {
+        let epsilon = self.politica.epsilon_tras(self.decisiones);
+        self.decisiones = self.decisiones.saturating_add(1);
+
+        // Las candidatas en el orden estable de `shortfall_matching`, para que la barata sea la misma
+        // que elegiria el camino determinista.
+        let mut candidatas: Vec<&CelulaPerfilada> = celulas
+            .iter()
+            .filter(|celula| carencia(requisitos, &celula.perfil, margen).is_none())
+            .collect();
+        if candidatas.is_empty() {
+            return None;
+        }
+        candidatas.sort_by(|a, b| {
+            a.coste()
+                .partial_cmp(&b.coste())
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| a.experto_id.cmp(&b.experto_id))
+        });
+
+        let barata = candidatas[0].clone();
+        let alternativas: Vec<&CelulaPerfilada> = candidatas.iter().skip(1).copied().collect();
+
+        let exploro = !alternativas.is_empty() && self.generador.siguiente_real() < epsilon;
+        let elegida = if exploro {
+            self.exploraciones = self.exploraciones.saturating_add(1);
+            alternativas[self.generador.indice(alternativas.len())].clone()
+        } else {
+            barata.clone()
+        };
+
+        let mut descartes: Vec<(String, Carencia)> = Vec::new();
+        for celula in celulas {
+            if let Some(motivo) = carencia(requisitos, &celula.perfil, margen) {
+                descartes.push((celula.experto_id.clone(), motivo));
+            }
+        }
+
+        Some(RepartoExplorado {
+            reparto: Reparto {
+                elegida,
+                margen,
+                descartes,
+            },
+            exploro,
+            epsilon,
+            candidatas: candidatas.len(),
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod tests_exploracion;

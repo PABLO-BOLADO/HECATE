@@ -101,7 +101,13 @@ impl ReferenceEvaluator {
     #[must_use]
     pub fn puntuar(&self, prompt: &str, response: &str) -> Option<f32> {
         let tarea = TaskSetEvaluator::tarea_para(prompt)?;
-        if tarea.categoria == Categoria::Creatividad {
+        // Las tres categorías que tienen una regla propia delegan en el juez del banco: si se
+        // calcularan con Jaccard crudo, los dos jueces medirían cosas distintas sobre las mismas
+        // tareas y la afirmación de que son la misma vara dejaría de ser cierta.
+        if matches!(
+            tarea.categoria,
+            Categoria::Creatividad | Categoria::Depuracion | Categoria::UsoHerramientas
+        ) {
             return Some(TaskSetEvaluator::puntuar(tarea, response));
         }
         Some(jaccard_con_referencia(tarea.referencia, response))
