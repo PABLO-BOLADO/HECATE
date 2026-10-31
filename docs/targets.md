@@ -17,7 +17,7 @@ Measured on one machine, release binary. Method and provenance live in
 
 | Property | Value |
 | --- | --- |
-| Rust tests | **1160** defined, **1154** run by default, 6 `#[ignore]` |
+| Rust tests | **1164** defined, **1158** run by default, 6 `#[ignore]` |
 | Python tests | **576** |
 | Verification gates | **18**, all green, local only |
 | Control plane | **10** crates, Rust + Tokio |
@@ -686,6 +686,34 @@ A node is not a generic worker. It has:
   `uso_herramientas`) instead of one `skill` label, and
 - **vital signs** (`CellHealth`) reduced to **one** score, which is the **minimum** of the resource
   margins and not the average, because an average hides the one resource that is exhausted.
+
+### 8.1.bis The four metrics that decide, and their current numbers
+
+The ADR 0026 wrote its reopening condition as `set > best cell` in **quality**, and three measurements
+(47, 48 and 49) used that to revert the ontology. [ADR 0027](adr/0027-category-error-and-restoration.md)
+undid the reversal because **quality (mean score) cannot see any of the four properties the ontology
+promises**, and amended the clause: the ontology is reverted only if **all four** fail, robustly, across
+three cell configurations.
+
+| Metric | What it asks | Current result | Met? |
+| --- | --- | --- | --- |
+| **Coverage** | does the set solve what no single cell solves? | union **78** tasks vs best cell **61** → **+17** | **yes** |
+| **Redundancy** | does the organism survive losing a cell? | 4 of 6 lost for ≤5 %; the two 3 B cells cover each other | **partial** |
+| **Weak-cell contribution** | does the weakest cell add anything? | `smollm2-135m` never chosen: Δ **+0,0000** | **no** |
+| **Specialisation** | is the best cell chosen per task? | utility **15,0 %**; always-the-best **37,5 %**; random 16,7 % | **no** |
+
+The striking number is the last one: the routing policy picks the per-task best cell **worse than
+random and 22,5 points worse than a constant**. Crossed with coverage it gives the target this section
+should carry from now on:
+
+```text
+the tissue can solve      78 tasks
+the routing captures      54 tasks
+lost to choosing badly    24 tasks   <- the next organ to build
+```
+
+Any target that claims a routing improvement must move that 54 towards 78 **and** keep the four metrics
+in the table above. See [`docs/benchmarks/emergence-four-metrics.md`](benchmarks/emergence-four-metrics.md).
 
 ### 8.2 What the set adds, and where the addition is provable
 

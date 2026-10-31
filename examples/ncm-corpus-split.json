@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 119,
-    "validacion": 16,
-    "test": 11
+    "train": 123,
+    "validacion": 17,
+    "test": 13
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "b33fa5d642392ab9dfeab4cbc706de579f917f9ca577bd60afb98f47f1f5b6e9",
+      "sha256": "b4cb4d0bd6b41dfad046ff69a9b01e8cba04bb21c9f5b2aaec1c05a70e53fc6b",
       "cubo": 21
     },
     {
@@ -149,7 +149,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "41feee758f54b4a9d9ec448b6a6a1bf0bce2c2e2aa25bb681d8962249963f4f1",
+      "sha256": "863accff083a08b68030fe24369d73cebb49aa3cd3eb57df5e62804ed1592dbc",
       "cubo": 0
     },
     {
@@ -191,6 +191,11 @@
       "ruta": "docs/architecture.md",
       "sha256": "209d99e57099636d5802716e0f124cc0bc395f236ed79143f5456ea66593741d",
       "cubo": 67
+    },
+    {
+      "ruta": "docs/audit/category-error.md",
+      "sha256": "1f6f2a77d1f62906bc4d455e7d108d0828953f4811d657a5d0e124a8c5488f1e",
+      "cubo": 27
     },
     {
       "ruta": "docs/audit/concurrency.md",
@@ -388,6 +393,11 @@
       "cubo": 59
     },
     {
+      "ruta": "docs/benchmarks/redundancy.md",
+      "sha256": "b76f184e7a4fb2c310f9cb82d3e397be7faa1bf6625dedd042f311730a969b45",
+      "cubo": 65
+    },
+    {
       "ruta": "docs/benchmarks/resource-stability.md",
       "sha256": "d541870c890451140e1509ae7340e525bfe25080088972db055cd082e733809d",
       "cubo": 3
@@ -411,6 +421,11 @@
       "ruta": "docs/benchmarks/shortfall-heterogeneous.md",
       "sha256": "23bc9bf96d4f098a6a2192ca381f7156b1205dbf6f1deaabed3a25c03c73c962",
       "cubo": 49
+    },
+    {
+      "ruta": "docs/benchmarks/specialization.md",
+      "sha256": "51d89cc2ef57144af6e2cebcf77acb2bea2970c17065e6e2ee6f479b7a431773",
+      "cubo": 12
     },
     {
       "ruta": "docs/benchmarks/swarm-quality.md",
@@ -446,6 +461,11 @@
       "ruta": "docs/benchmarks/udp-transport.md",
       "sha256": "05af5e5b4e1036989b8e2a019e9543dcf9d0d64a53697f15bae5755ad9293edc",
       "cubo": 56
+    },
+    {
+      "ruta": "docs/benchmarks/weak-contribution.md",
+      "sha256": "68a0847237175daa3ec591b29fbd52d282de32750cc516e8e200c7990fb9ff6c",
+      "cubo": 68
     },
     {
       "ruta": "docs/data-architecture/host-coexistence.md",
@@ -599,7 +619,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "fbe6c2f743724c3ae351696e0a7b30281f5a2a853c3f95e7ce74c68effed297e",
+      "sha256": "1f2b903c1a6c6b8393b5df78babf44ad22779afd6b36a665115519c8e028ea9a",
       "cubo": 28
     }
   ],
@@ -613,6 +633,11 @@
       "ruta": "docs/audit/push-2026-10-27.md",
       "sha256": "df8a33c49c16012f832a5ec78648db1506761df8b23f9a65e5fa4fbbec63d3b6",
       "cubo": 80
+    },
+    {
+      "ruta": "docs/benchmarks/emergence-four-metrics.md",
+      "sha256": "d7da521696f4c3b2148f6bfc123e9c35782cd9b7106c62c3d0f06b4cd829b692",
+      "cubo": 82
     },
     {
       "ruta": "docs/benchmarks/host-guarantee.md",
@@ -671,7 +696,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "84a5c003af918f46428b578a22c2fe2d11a3417b549b97cdd54b6992517ee0d0",
+      "sha256": "1ed312e5f1f9b1282a82b9bcf91b00ccb9610897ab92b4717b89aa100b61a39c",
       "cubo": 89
     },
     {
@@ -692,6 +717,11 @@
       "cubo": 99
     },
     {
+      "ruta": "docs/adr/0027-category-error-and-restoration.md",
+      "sha256": "673b8d9ac858da5360ff80c6f2cd5a9d3b5def90a02bda0c72076556082a44b0",
+      "cubo": 96
+    },
+    {
       "ruta": "docs/architecture/expert-catalog.md",
       "sha256": "bfa8e9a37b85a3e4d93310aede1c33e19ec5441b826d76671bad63ef2301c349",
       "cubo": 98
@@ -705,6 +735,11 @@
       "ruta": "docs/audit/goal-audit.md",
       "sha256": "f6ee137bb591011c72ea75009a35bc32e286340c182e74c1deefcb6dda9437fa",
       "cubo": 97
+    },
+    {
+      "ruta": "docs/benchmarks/coverage.md",
+      "sha256": "d09ee2defcd7496948c14d2cf2ac68477d2734463ec716dd978d6be3d4931fba",
+      "cubo": 90
     },
     {
       "ruta": "docs/benchmarks/ncm-recovery-audit.md",

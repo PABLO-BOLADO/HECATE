@@ -7,6 +7,62 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.5.1] - 2026-10-31
+
+> **Se restaura la ontología del organismo, y se mide lo que se debía medir.**
+>
+> La `3.5.0` revirtió el ADR 0026 porque el organismo perdía **puntuación media** contra la mejor
+> célula. El [ADR 0027](docs/adr/0027-category-error-and-restoration.md) deshace esa reversión, y **no
+> porque el número fuera injusto**: la media aritmética no puede ver ninguna de las cuatro propiedades
+> que el ADR 0026 promete. Medirlas por separado era la prueba que faltaba.
+
+### Restaurado
+
+- **La ontología del ADR 0026**: HECATE es un organismo pluricelular y el router es un órgano del
+  tejido. La NCM sigue cerrada como compresor y no se reabre.
+- **La condición de reapertura queda enmendada**: sólo se revierte si fallan **las cuatro métricas
+  emergentes** y el fallo es robusto en tres configuraciones distintas de células. `mean_score` contra
+  la mejor célula deja de ser tribunal y pasa a ser un dato más.
+
+### Añadido
+
+- **`crates/core/hecate-node/tests/four_metrics.rs`**: un instrumento, cuatro pruebas, sobre las 840
+  respuestas reales ya medidas. No se vuelve a llamar a ningún modelo.
+- **Métrica 1 · Cobertura — SE CUMPLE.** La unión de las seis células resuelve **78** tareas y la mejor
+  célula sola **61**: **+17 tareas (12,1 %)** que sólo se resuelven gracias a que hay más de una célula.
+  Ver [`coverage.md`](docs/benchmarks/coverage.md).
+- **Métrica 2 · Redundancia — PARCIAL.** Cuatro de las seis células se quitan **gratis** (≤1 % de nota,
+  ≥98 % de tareas resueltas). Las dos de 3 B se cubren entre sí: quitar cualquiera cuesta exactamente
+  lo mismo (−19,68 %, 38 tareas), así que **ninguna célula es irreemplazable**. Ver
+  [`redundancy.md`](docs/benchmarks/redundancy.md).
+- **Métrica 3 · Célula débil — NO SE CUMPLE.** `smollm2-135m` no cambia nada: Δ **+0,0000**, cero tareas
+  en las que sea necesaria. Resuelve 7 tareas por sí sola, pero todas las cubre otra. Ver
+  [`weak-contribution.md`](docs/benchmarks/weak-contribution.md).
+- **Métrica 4 · Especialización — NO SE CUMPLE, y es el hallazgo grave.** La utilidad acierta la mejor
+  célula de cada tarea en **6 de 40** casos (**15,0 %**), la carencia en 8 (**20,0 %**), el azar sería
+  **16,7 %** y usar siempre `llama-3.2-3b` acierta **37,5 %**. La política de especialización
+  **resta 22,5 puntos** frente a una constante. Ver
+  [`specialization.md`](docs/benchmarks/specialization.md).
+- **El cruce de las métricas 1 y 4**, que es el diagnóstico que la media ocultaba: el tejido **puede**
+  resolver 78 tareas, el enrutado aprovecha **54**, y **24 se pierden por elegir mal**. El cuello de
+  botella no es el conjunto de células: es la política de reparto. Ver
+  [`emergence-four-metrics.md`](docs/benchmarks/emergence-four-metrics.md).
+
+### Documentado
+
+- **`docs/audit/category-error.md`**: qué se midió, qué se creyó medir, por qué el número salió
+  plausible, y las dos señales que lo delataban —el propio ADR 0026 avisaba del error que su cláusula
+  cometía, y el signo cambiaba entre cinco y seis células—.
+- **La corrección de la premisa**: el criterio `conjunto > mejor célula` es del **ADR 0026**, no del ADR
+  0025. Se deja escrito porque atribuirlo al 0025 habría sido una corrección edificada sobre un hecho
+  falso.
+
+### No se revierte código
+
+`CalibradorIsotonico`, `PoliticaDeReparto`, `UtilityMatching`, `CascadaConformal`, `CascadaCalibrada`,
+`RouterSLM`, `CellHealth`, `TissueTopology`, `DimensionPosteriors` y `ExpertProfile` se quedan. Lo que
+se retira es **la afirmación de reversión**, no el trabajo.
+
 ## [3.5.0] - 2026-10-31
 
 > **La tercera y última medición del organismo, y su reversión.** Las dos razones que la `3.4.0`

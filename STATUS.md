@@ -11,8 +11,8 @@
 
 | Metric | Value | How it was obtained |
 | --- | --- | --- |
-| Rust tests **defined** | **1160** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Rust tests **run by default** | **1154**, 0 failures | `cargo test --workspace` |
+| Rust tests **defined** | **1164** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Rust tests **run by default** | **1158**, 0 failures | `cargo test --workspace` |
 | Ignored Rust tests | **6** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |
 | `clippy::pedantic` warnings | **0** outside the justified exceptions | see `Cargo.toml` `[workspace.lints]` |
@@ -25,7 +25,7 @@
 | Verification steps | **18**, all green | `scripts/verify.sh` |
 | Documents | **145** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
-| Published version | **3.5.0** | `[workspace.package] version` in `Cargo.toml` |
+| Published version | **3.5.1** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **3.6.0** | derived from the above; `docs/roadmap.md` has to agree |
 
 The difference between 883 and 877 is not rounding: it is the 6 tests in
@@ -200,12 +200,53 @@ that putting them together beats the best cell on its own**; see §3.5.
 | Ten nodes, 100 requests | **100/100**, p50 **0,88 ms**, p95 **15,68 ms** | `scale-10.md` |
 | Pipeline of three nodes against one monolith | identical payload; p50 2,42 ms vs 1,04 ms | `tests/pipeline.rs` |
 
-### 3.5.ter The organism, third and final measurement — **reverted to ADR 0025**
+### 3.5.quinquies The four emergent metrics — **and the reversal that was not justified**
 
-Six heterogeneous cells (135 M to 3 B, including a second 3 B from another family), 140 tasks, and
-the three levers of the last opportunity: utility, isotonic calibration and cell coverage. 70
-evaluation tasks; the calibration curve was fitted **only** on the 70 calibration tasks, so no
-evaluation task took part in it.
+The third measurement above reverted the ontology of the ADR 0026 because the organism lost **mean
+score** against the best cell. That reversal was **undone** by [ADR 0027](docs/adr/0027-category-error-and-restoration.md),
+and the reason is not that the number was unfair: it is that **mean score cannot see any of the four
+properties the ADR 0026 promises**. Coverage, redundancy, weak-cell contribution and per-task
+specialisation are all invisible to an arithmetic mean.
+
+The criterion `set > best cell in quality` was the ADR 0026's own (correcting the record: it did **not**
+come from ADR 0025). But the ADR diagnoses that exact error in its own §Context — "when the only metric
+measured is the router's, everything ends up looking like a router" — and then uses a router metric as
+its reopening clause. The clause was amended, not obeyed.
+
+The four metrics, on 840 real answers, 140 tasks × 6 cells, thresholds fixed **before** measuring:
+
+| Metric | Result | Threshold | Met? |
+| --- | --- | --- | --- |
+| **Coverage** | union **78** tasks vs best cell **61** → **+17** (12,1 %) | ≥5 | **YES** |
+| **Redundancy** | **4 of 6** cells lost for ≤5 % score; **4 of 6** keep ≥90 % of solved tasks | 4 of 6 **and** all ≥90 % | **PARTIAL** |
+| **Weak-cell contribution** | `smollm2-135m` never chosen: Δ **+0,0000**, **0** own tasks | ≥1 | **NO** |
+| **Specialisation** | utility **15,0 %**, carencia 20,0 %, random 16,7 %, **always-the-best 37,5 %** | ≥70 % and +15 pts | **NO** |
+
+**One property is demonstrated, one is partial and two fail**, so the ontology stands *partially
+demonstrated by coverage*. The most important number is the last row: the routing policy picks the
+per-task best cell **worse than random, and 22,5 points worse than always using the same cell**. That is
+the defect the old metric hid, and it explains the three earlier measurements: the organism never
+consistently beat its best cell because **the specialisation organ chooses worse than a constant**.
+
+Crossing metrics 1 and 4 gives the diagnosis the mean blended into one number:
+
+```text
+the tissue CAN solve            78 tasks   <- coverage
+the routing captures            54 tasks
+                               -------
+lost to choosing badly          24 tasks   <- specialisation failure
+```
+
+The bottleneck is not the cell pool: it is the routing policy. See
+`docs/benchmarks/emergence-four-metrics.md`, `docs/benchmarks/specialization.md` and
+`docs/audit/category-error.md`.
+
+### 3.5.ter The organism, third measurement — **superseded by ADR 0027**
+
+Six heterogeneous cells (135 M to 3 B, including a second 3 B from another family), 140 tasks, and the
+three levers of the last opportunity: utility, isotonic calibration and cell coverage. 70 evaluation
+tasks; the calibration curve was fitted **only** on the 70 calibration tasks, so no evaluation task
+took part in it.
 
 | Configuration | Score | p50 | Tokens | Escalations | Distinct cells |
 | --- | --- | --- | --- | --- | --- |
@@ -219,24 +260,21 @@ evaluation task took part in it.
 
 **`C < best cell`**, on all three axes at once: score (−0,0024), tokens (2,75×) and p50 latency (1,88×).
 Every cell was measured alone rather than estimated from its profile, so the rival is measured and not
-assumed. **The ADR 0026 second reopening condition is met and the ontology is reverted** to the ADR 0025:
-HECATE is an LLM orchestrator, and the pluricellular vocabulary stays descriptive.
+assumed.
+
+**This measurement reverted the ontology, and that reversal was undone by ADR 0027** — see
+§3.5.quinquies. The reopening condition did fire, but it fired on a metric that cannot see the
+properties it was meant to test. The measurement is kept here because deleting a negative one would
+turn the record into advertising.
 
 The most important number is not the margin, it is the instability: **with five cells the same
 measurement gave `C 0,5631 > 0,5452`** (the organism won by 0,0179), and adding a single cell flipped
-the sign. A result that changes sign when one cell is added is a property of the cell list, not of the
-organism.
-
-The acceptance criterion used in prompts 47 and 48 was `C > B >= A`, with `A` the **cheapest** cell.
-That measures size, not organisation: `C` beats `A` by 0,1567 and loses to the best cell by 0,0024. The
-code now judges against the measured best cell and the test fails if the published verdict drifts.
+the sign.
 
 Two pieces are kept because they are right on their own. **Isotonic calibration**: the raw confidence
 was 0,6851 on average against 37,7 % correct answers (ECE 0,3080, AUC 0,7329), so the cascade was
 comparing a mis-scaled number with `alpha`; the calibrated ECE is 0,0598 out of sample. **Utility
-routing**: 0,5607 at 26,1 tokens, better than the cheapest cell at lower cost. Neither is enough to
-save the ontology, and that is the finding. See
-`docs/benchmarks/emergence-v3.md` and `docs/adr/0026-ter-third-and-final-measurement.md`.
+routing**: 0,5607 at 26,1 tokens, better than the cheapest cell at lower cost.
 
 ### 3.5.bis The organism, second measurement — and it was **worse** than one cell
 
