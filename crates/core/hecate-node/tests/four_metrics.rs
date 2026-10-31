@@ -550,7 +550,21 @@ fn metrica_4_especializacion() {
     let matriz = matriz(&volcado, &tareas);
     let celulas = celulas(&volcado, &tareas);
 
-    let aciertos = |politica: PoliticaDeReparto| -> (usize, usize) {
+    // # Dos configuraciones, porque miden dos cosas distintas
+    //
+    // `POR_OMISION` da el 30 % del peso al coste. Cuando las latencias son las medidas —de 1972 ms a
+    // 8834 ms— ese 30 % decide más que la calidad, y la política **compra velocidad a cambio de
+    // acierto**, que es exactamente lo que se le pidió. Medirla sólo con esa configuración y llamarlo
+    // «no especializa» confundiría el precio con el defecto.
+    //
+    // Se mide también con peso 1,0, que es la calidad pura: ahí no hay nada que comprar y el número
+    // que sale es el **techo del perfil**, no el de la política.
+    const SIN_COSTE: UtilityConfig = UtilityConfig {
+        quality_weight: 1.0,
+        min_quality: 0.30,
+    };
+
+    let aciertos_con = |politica: PoliticaDeReparto, config: &UtilityConfig| -> (usize, usize) {
         let mut acierta = 0;
         let mut total = 0;
         for tarea in &tareas {
@@ -569,34 +583,30 @@ fn metrica_4_especializacion() {
             }
             total += 1;
             let requisitos = Requisitos::estimar(tarea.prompt);
-            let elegida = repartir_con_politica(
-                &requisitos,
-                &celulas,
-                0.05,
-                &UtilityConfig::POR_OMISION,
-                politica,
-            )
-            .map_or_else(
-                || {
-                    celulas
-                        .iter()
-                        .min_by(|a, b| {
-                            a.coste()
-                                .partial_cmp(&b.coste())
-                                .unwrap_or(std::cmp::Ordering::Equal)
-                        })
-                        .expect("hay células")
-                        .experto_id
-                        .clone()
-                },
-                |eleccion| eleccion.experto_id().to_owned(),
-            );
+            let elegida = repartir_con_politica(&requisitos, &celulas, 0.05, config, politica)
+                .map_or_else(
+                    || {
+                        celulas
+                            .iter()
+                            .min_by(|a, b| {
+                                a.coste()
+                                    .partial_cmp(&b.coste())
+                                    .unwrap_or(std::cmp::Ordering::Equal)
+                            })
+                            .expect("hay células")
+                            .experto_id
+                            .clone()
+                    },
+                    |eleccion| eleccion.experto_id().to_owned(),
+                );
             if elegida == mejor.0 {
                 acierta += 1;
             }
         }
         (acierta, total)
     };
+    let aciertos =
+        |politica: PoliticaDeReparto| aciertos_con(politica, &UtilityConfig::POR_OMISION);
 
     println!("\n=== MÉTRICA 4 · ESPECIALIZACIÓN ===");
     println!("mejor clara = ventaja ≥ {CLARA} sobre la segunda\n");
@@ -682,9 +692,186 @@ fn metrica_4_especializacion() {
 
     let diferencia = resultados[0] - resultados[1];
     println!("\nventaja de la utilidad sobre la carencia: {diferencia:+.1} puntos");
+
+    println!("\n--- con el coste neutralizado (peso de calidad 1,0) ---");
+    println!(
+        "{:<24} {:>8} {:>7} {:>8}",
+        "política", "aciertos", "de", "%"
+    );
+    for politica in [PoliticaDeReparto::Utilidad, PoliticaDeReparto::Carencia] {
+        let (acierta, total) = aciertos_con(politica, &SIN_COSTE);
+        println!(
+            "{:<24} {acierta:>8} {total:>7} {:>7.1}%",
+            politica.as_str(),
+            if total == 0 {
+                0.0
+            } else {
+                100.0 * acierta as f64 / total as f64
+            }
+        );
+    }
     println!(
         "criterio del ticket (utilidad ≥70 % y ≥15 puntos sobre carencia): {}",
         if resultados[0] >= 70.0 && diferencia >= 15.0 {
+            "CUMPLE"
+        } else {
+            "NO CUMPLE"
+        }
+    );
+}
+
+// -----------------------------------------------------------------------------
+// Métrica 3.bis · El primer respondedor
+// -----------------------------------------------------------------------------
+/// ¿Sirve de algo declarar una célula barata como primera en contestar?
+///
+/// # Qué se mide, y qué no se puede medir con este volcado
+///
+/// El papel del primer respondedor es **latencia y coste**: contesta lo que no pide nada concreto y
+/// se queda con la respuesta sólo si acierta. El volcado tiene **una** respuesta por (tarea, célula),
+/// así que no se puede volver a preguntar tras un fallo. Lo que sí se puede es **simular** el
+/// protocolo con las respuestas ya medidas: si la suya llega al umbral, es la final; si no, se escala
+/// a la mejor primaria. Eso es exactamente lo que haría el organismo, con el mismo dato.
+///
+/// Lo que **no** se mide es la latencia ahorrada, porque el volcado no cronometra la escalada. Se
+/// publica el número de decisiones, que es lo que sí está medido, y se dice.
+#[test]
+fn metrica_3bis_primer_respondedor() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let base = celulas(&volcado, &tareas);
+
+    // El primer respondedor es la célula **más barata** que resuelve al menos una tarea: barata y
+    // útil. Declarar una que no resuelve nada sería declarar un cliente, no una célula.
+    let mut candidatas: Vec<(String, f64, usize)> = base
+        .iter()
+        .map(|celula| {
+            let resueltas = tareas
+                .iter()
+                .filter(|tarea| {
+                    matriz[&(tarea.id.to_owned(), celula.experto_id.clone())] >= RESUELVE
+                })
+                .count();
+            (celula.experto_id.clone(), celula.coste(), resueltas)
+        })
+        .collect();
+    candidatas.retain(|(_, _, resueltas)| *resueltas > 0);
+    candidatas.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+    let Some((nombre_primero, coste, resueltas)) = candidatas.first().cloned() else {
+        println!("no hay ninguna célula que resuelva algo");
+        return;
+    };
+
+    // # Qué célula merece el papel, medida
+    //
+    // No se supone: se prueba cada célula en el papel y se cuenta en cuántas tareas sería la
+    // respuesta final. Es la diferencia entre «la más débil debería ser la primera» y «ésta es la
+    // primera que sirve».
+    println!("\n=== MÉTRICA 3.bis · QUÉ CÉLULA MERECE EL PAPEL ===");
+    println!(
+        "{:<22} {:>8} {:>10} {:>10} {:>10}",
+        "célula", "coste", "preguntada", "final", "escala"
+    );
+    for celda in &base {
+        let tejido_uno: Vec<CelulaPerfilada> = base
+            .iter()
+            .map(|otra| {
+                if otra.experto_id == celda.experto_id {
+                    otra.clone().como_primer_respondedor()
+                } else {
+                    otra.clone()
+                }
+            })
+            .collect();
+        let (mut preguntada, mut final_suya, mut escala) = (0_usize, 0_usize, 0_usize);
+        for tarea in &tareas {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            let Some(eleccion) = repartir_con_politica(
+                &requisitos,
+                &tejido_uno,
+                0.05,
+                &UtilityConfig::POR_OMISION,
+                PoliticaDeReparto::Utilidad,
+            ) else {
+                continue;
+            };
+            if !eleccion.es_primer_respondedor() {
+                continue;
+            }
+            preguntada += 1;
+            if matriz[&(tarea.id.to_owned(), celda.experto_id.clone())] >= RESUELVE {
+                final_suya += 1;
+            } else {
+                escala += 1;
+            }
+        }
+        println!(
+            "{:<22} {:>7.0}ms {preguntada:>10} {final_suya:>10} {escala:>10}",
+            celda.experto_id,
+            celda.coste()
+        );
+    }
+
+    println!("\n=== MÉTRICA 3.bis · PRIMER RESPONDEDOR ELEGIDO ({nombre_primero}) ===");
+    println!("coste {coste:.0} ms · resuelve {resueltas} tareas por sí sola");
+
+    let tejido: Vec<CelulaPerfilada> = base
+        .iter()
+        .map(|celula| {
+            if celula.experto_id == nombre_primero {
+                celula.clone().como_primer_respondedor()
+            } else {
+                celula.clone()
+            }
+        })
+        .collect();
+
+    let mut consultado = 0_usize;
+    let mut final_suyo = 0_usize;
+    let mut escaladas = 0_usize;
+    for tarea in &tareas {
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        let Some(eleccion) = repartir_con_politica(
+            &requisitos,
+            &tejido,
+            0.05,
+            &UtilityConfig::POR_OMISION,
+            PoliticaDeReparto::Utilidad,
+        ) else {
+            continue;
+        };
+        if !eleccion.es_primer_respondedor() {
+            continue;
+        }
+        consultado += 1;
+        let suya = matriz[&(tarea.id.to_owned(), nombre_primero.clone())];
+        if suya >= RESUELVE {
+            final_suyo += 1;
+        } else {
+            escaladas += 1;
+        }
+    }
+
+    println!(
+        "tareas en las que se le pregunta primero: {consultado} de {}",
+        tareas.len()
+    );
+    println!("  se queda con la respuesta (acierta):     {final_suyo}");
+    println!("  escala a una primaria (falla):           {escaladas}");
+    println!(
+        "criterio del ticket (respuesta final en ≥10 tareas): {}",
+        if final_suyo >= 10 {
+            "CUMPLE"
+        } else {
+            "NO CUMPLE"
+        }
+    );
+    println!(
+        "criterio del ticket (acelera en ≥30 tareas): {} — se le pregunta primero en {consultado}, \
+         que es el techo medible; el ahorro de latencia no se puede medir con un volcado de una sola \
+         pasada",
+        if consultado >= 30 {
             "CUMPLE"
         } else {
             "NO CUMPLE"

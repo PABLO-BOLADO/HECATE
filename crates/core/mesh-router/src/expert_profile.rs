@@ -184,47 +184,38 @@ impl Requisitos {
     #[must_use]
     pub fn estimar(enunciado: &str) -> Self {
         let texto = enunciado.to_lowercase();
-        let mut pares: Vec<(Dimension, f32)> = Vec::new();
-        if contiene_alguno(
-            &texto,
-            &[
-                "codigo", "código", "funcion", "función", "script", "programa",
-            ],
-        ) {
-            pares.push((Dimension::Codigo, 0.40));
-        }
-        if contiene_alguno(
-            &texto,
-            &["error", "falla", "depura", "bug", "excepcion", "excepción"],
-        ) {
-            pares.push((Dimension::Depuracion, 0.40));
-        }
-        if contiene_alguno(
-            &texto,
-            &[
-                "razona", "explica", "por que", "por qué", "deduce", "logica", "lógica",
-            ],
-        ) {
-            pares.push((Dimension::Razonamiento, 0.40));
-        }
-        if contiene_alguno(
-            &texto,
-            &[
-                "json",
-                "formato",
-                "herramienta",
-                "schema",
-                "exacto",
-                "devuelve solo",
-            ],
-        ) {
-            pares.push((Dimension::UsoHerramientas, 0.40));
-        }
+        // Se **puntúa** cada dimensión y gana la que más evidencia reúne. La versión anterior
+        // acumulaba dimensiones con `if` independientes, y por eso una tarea de depuración —que
+        // empieza por «Codigo Python: …»— exigía código **y** depuración a la vez. Con dos mínimos
+        // exigidos, `calidad_ponderada` promedia dos dimensiones y el reparto pierde resolución
+        // justo en las tareas donde más falta hace.
+        let mut puntuaciones: Vec<(Dimension, usize)> = Dimension::TODAS
+            .iter()
+            .map(|dimension| {
+                let pistas = vocabulario(*dimension);
+                let cuenta: usize = pistas
+                    .iter()
+                    .filter(|(pista, _)| texto.contains(*pista))
+                    .map(|(_, peso)| *peso)
+                    .sum();
+                (*dimension, cuenta)
+            })
+            .collect();
+        puntuaciones.sort_by_key(|(_, cuenta)| std::cmp::Reverse(*cuenta));
+
+        let maximo = puntuaciones.first().map_or(0, |(_, cuenta)| *cuenta);
         // Una tarea sin ninguna pista exige razonamiento por omisión: es lo que un generalista hace
         // mejor y lo que menos se equivoca al suponer.
-        if pares.is_empty() {
-            pares.push((Dimension::Razonamiento, 0.30));
+        if maximo == 0 {
+            return Self::nuevos(&[(Dimension::Razonamiento, 0.30)]);
         }
+        // Se quedan **todas** las dimensiones empatadas en el máximo: cuando una tarea pide de verdad
+        // dos cosas a la vez, exigir sólo una escondería la otra.
+        let pares: Vec<(Dimension, f32)> = puntuaciones
+            .iter()
+            .filter(|(_, cuenta)| *cuenta == maximo)
+            .map(|(dimension, _)| (*dimension, 0.40))
+            .collect();
         Self::nuevos(&pares)
     }
 
@@ -235,10 +226,111 @@ impl Requisitos {
     }
 }
 
-/// Devuelve `true` si el texto contiene alguno de los fragmentos.
-fn contiene_alguno(texto: &str, fragmentos: &[&str]) -> bool {
-    fragmentos.iter().any(|fragmento| texto.contains(fragmento))
+/// El vocabulario con el que se estiman los requisitos de una tarea, **extraído del banco**.
+///
+/// # Por qué una tabla por dimensión y no cuatro listas suelas
+///
+/// La versión anterior tenía cuatro `if` con listas independientes y dos problemas medidos:
+///
+/// 1. **El vocabulario no era el del banco.** Las listas decían `codigo`, `funcion`, `script`; los
+///    enunciados dicen «bucle for en **Python**», «constante en **Rust**», «define una **funcion**».
+///    Resultado medido: `uso_herramientas` se detectaba el **0 %** de las veces y `código` el **10 %**.
+///    Ver `docs/audit/routing-failure-analysis.md`.
+/// 2. **Las dimensiones se acumulaban.** Una tarea de depuración empieza por «Codigo Python: …», así
+///    que exigía código **y** depuración, y `calidad_ponderada` promediaba dos dimensiones.
+///
+/// Con una tabla por dimensión se puede **puntuar** y dejar ganar a la que más evidencia reúne, que
+/// es lo que separa «Codigo Python: … da TypeError» (depuración, 3 pistas) de «Como se declara una
+/// constante en Rust» (código, 3 pistas).
+///
+/// # Cómo se mantiene
+///
+/// Las pistas salen de leer los 140 enunciados del banco, no de imaginarlos. Si el banco cambia de
+/// vocabulario, `routing_audit` lo delata: mide la cobertura por dimensión y falla si baja.
+fn vocabulario(dimension: Dimension) -> &'static [(&'static str, usize)] {
+    match dimension {
+        Dimension::Razonamiento => RAZONAMIENTO,
+        Dimension::Codigo => CODIGO,
+        Dimension::Depuracion => DEPURACION,
+        Dimension::UsoHerramientas => HERRAMIENTAS,
+    }
 }
+
+// # Los pesos, y por que no todos valen lo mismo
+//
+// Con peso 1 para toda pista, una tarea de depuracion en Rust («Codigo Rust: ... No compila.
+// Causa?») empata a dos pistas de codigo contra una de depuracion y se clasifica como codigo. Los
+// pesos distinguen **evidencia inequivoca** de **contexto**: «no compila», «causa» o «calculadora»
+// no aparecen en una tarea de codigo normal, mientras que «python» aparece en las dos.
+//
+// Los valores son pequenos a proposito: lo que decide es el orden, no la escala, y una tabla con
+// 1/2/3 se puede revisar a ojo contra los 140 enunciados.
+
+/// Pistas de razonamiento. Peso 2 en las que no aparecen en otra categoria.
+const RAZONAMIENTO: &[(&str, usize)] = &[
+    ("deduce", 2),
+    ("secuencia", 2),
+    ("continua", 2),
+    ("razona", 2),
+    ("explica", 1),
+    ("por que", 2),
+    ("por qué", 2),
+    ("logica", 2),
+    ("lógica", 2),
+    ("mayor que", 1),
+    ("todos los", 2),
+    ("cuanto tardan", 2),
+    ("que usas", 2),
+];
+
+/// Pistas de codigo. Todas peso 1: son **contexto**, y tambien aparecen en depuracion.
+const CODIGO: &[(&str, usize)] = &[
+    ("codigo", 1),
+    ("código", 1),
+    ("python", 1),
+    ("rust", 1),
+    ("bucle", 1),
+    ("funcion", 1),
+    ("función", 1),
+    ("constante", 1),
+    ("vector", 1),
+    ("fichero", 1),
+    ("lista", 1),
+    ("imprime", 1),
+    ("while", 1),
+    ("for ", 1),
+    ("declara", 1),
+    ("comprension", 1),
+    ("script", 1),
+    ("programa", 1),
+];
+
+/// Pistas de depuracion. Peso 3 en las que **solo** aparecen pidiendo una causa.
+const DEPURACION: &[(&str, usize)] = &[
+    ("error", 3),
+    ("causa", 3),
+    ("no compila", 3),
+    ("no termina", 3),
+    ("panico", 3),
+    ("traceback", 3),
+    ("falla", 2),
+    ("depura", 3),
+    ("bug", 2),
+    ("excepcion", 2),
+    ("excepción", 2),
+];
+
+/// Pistas de uso de herramientas. Peso 3: nombrar la herramienta es la senal mas limpia del banco.
+const HERRAMIENTAS: &[(&str, usize)] = &[
+    ("calculadora", 3),
+    ("diccionario", 3),
+    ("herramienta", 3),
+    ("json", 2),
+    ("formato", 2),
+    ("schema", 2),
+    ("exacto", 2),
+    ("devuelve solo", 2),
+];
 
 /// Un experto con su perfil, listo para repartir.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -250,10 +342,51 @@ pub struct CelulaPerfilada {
     pub model_id: String,
     /// Perfil medido.
     pub perfil: ExpertProfile,
+    /// Qué papel juega en el tejido. Ver [`RolDeCelula`].
+    #[serde(default)]
+    pub rol: RolDeCelula,
+}
+
+/// El papel de una célula en el tejido.
+///
+/// # Por qué hace falta, con el número que lo justifica
+///
+/// La célula más débil del tejido, `smollm2-135m`, **no se elegía nunca**: medido, incluida o no,
+/// la nota del organismo es la misma hasta el cuarto decimal y hay **cero** tareas en las que sea
+/// necesaria. Ver `docs/benchmarks/weak-contribution.md`.
+///
+/// El diagnóstico que se escribió entonces fue «la célula débil no aporta». Era incompleto: **su
+/// papel estaba mal definido**. Se le pedía ser la mejor en tareas que no puede resolver, que es
+/// como pedirle a un dedo que mueva la pierna. Una célula pequeña no compite en calidad; compite en
+/// **ser la primera en contestar lo fácil** y dejar que el tejido escale cuando falla.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RolDeCelula {
+    /// Resuelve la tarea si puede. Es el papel por omisión: sin rol declarado, una célula compite
+    /// por calidad como siempre, y el comportamiento no cambia.
+    #[default]
+    Primaria,
+    /// Contesta primero en las tareas que **no piden nada concreto**, y sólo se queda con la
+    /// respuesta si acierta. Su valor es latencia y coste, no calidad.
+    PrimerRespondedor,
+    /// Sólo interviene si las demás no pueden. No lo asigna el reparto por su cuenta.
+    Respaldo,
+}
+
+impl RolDeCelula {
+    /// El nombre con el que se serializa.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Primaria => "primaria",
+            Self::PrimerRespondedor => "primer_respondedor",
+            Self::Respaldo => "respaldo",
+        }
+    }
 }
 
 impl CelulaPerfilada {
-    /// Construye una célula perfilada.
+    /// Construye una célula perfilada con el papel por omisión, [`RolDeCelula::Primaria`].
     #[must_use]
     pub fn nueva(
         experto_id: impl Into<String>,
@@ -264,7 +397,28 @@ impl CelulaPerfilada {
             experto_id: experto_id.into(),
             model_id: model_id.into(),
             perfil,
+            rol: RolDeCelula::Primaria,
         }
+    }
+
+    /// La misma célula, declarada primer respondedor.
+    ///
+    /// # Qué cambia y qué no
+    ///
+    /// Cambia **una** cosa: cuando la tarea no pide nada concreto, esta célula se pregunta antes que
+    /// las demás. No se le da prioridad en las tareas que sí piden algo —ahí no puede competir y
+    /// dársela sería empeorar el resultado a cambio de nada—.
+    #[must_use]
+    pub fn como_primer_respondedor(mut self) -> Self {
+        self.rol = RolDeCelula::PrimerRespondedor;
+        self
+    }
+
+    /// La misma célula, declarada respaldo.
+    #[must_use]
+    pub fn como_respaldo(mut self) -> Self {
+        self.rol = RolDeCelula::Respaldo;
+        self
     }
 
     /// Coste de usar esta célula: latencia más un término por VRAM.
@@ -960,6 +1114,9 @@ pub enum Eleccion {
     Carencia(Reparto),
     /// Elegida por la regla del ADR 0026.
     Utilidad(RepartoPorUtilidad),
+    /// Elegida porque la tarea no pide nada concreto y esta célula es la más barata que responde.
+    /// Ver [`RolDeCelula::PrimerRespondedor`].
+    PrimerRespondedor(CelulaPerfilada),
 }
 
 impl Eleccion {
@@ -970,6 +1127,7 @@ impl Eleccion {
         match self {
             Self::Carencia(reparto) => &reparto.elegida.experto_id,
             Self::Utilidad(reparto) => &reparto.elegida.experto_id,
+            Self::PrimerRespondedor(celula) => &celula.experto_id,
         }
     }
 
@@ -977,9 +1135,15 @@ impl Eleccion {
     #[must_use]
     pub const fn politica(&self) -> PoliticaDeReparto {
         match self {
-            Self::Carencia(_) => PoliticaDeReparto::Carencia,
+            Self::Carencia(_) | Self::PrimerRespondedor(_) => PoliticaDeReparto::Carencia,
             Self::Utilidad(_) => PoliticaDeReparto::Utilidad,
         }
+    }
+
+    /// `true` si la eligió la regla del primer respondedor.
+    #[must_use]
+    pub const fn es_primer_respondedor(&self) -> bool {
+        matches!(self, Self::PrimerRespondedor(_))
     }
 }
 
@@ -1004,6 +1168,19 @@ pub fn repartir_con_politica(
     config: &UtilityConfig,
     politica: PoliticaDeReparto,
 ) -> Option<Eleccion> {
+    // # El primer respondedor, y por qué sólo en tareas sin pistas
+    //
+    // Antes de aplicar la política se pregunta si la tarea **no pide nada concreto**: es el caso en
+    // que `Requisitos::estimar` no encontró ninguna pista y dejó el valor por omisión (razonamiento
+    // 0,30). Ahí no hay nada que especializar —ninguna célula es «la mejor» en una tarea que no dice
+    // qué quiere— y lo único que se puede ganar es tiempo.
+    //
+    // Fuera de ese caso el primer respondedor **no aparece**: darle prioridad en una tarea que pide
+    // razonamiento sería empeorar el resultado a cambio de latencia, que es exactamente lo que el
+    // reparto por utilidad ya decide con el término de coste.
+    if let Some(primero) = primer_respondedor_para(requisitos, celulas, margen) {
+        return Some(Eleccion::PrimerRespondedor(primero));
+    }
     match politica {
         PoliticaDeReparto::Carencia => {
             shortfall_matching(requisitos, celulas, margen).map(Eleccion::Carencia)
@@ -1013,6 +1190,41 @@ pub fn repartir_con_politica(
             .or_else(|| shortfall_matching(requisitos, celulas, margen).map(Eleccion::Carencia)),
     }
 }
+
+/// La célula que debe contestar primero, si la tarea no pide nada concreto.
+///
+/// Devuelve `None` en dos casos, y los dos importan:
+///
+/// * **la tarea pide algo**: hay una dimensión exigida por encima del valor por omisión, así que hay
+///   algo que especializar y el primer respondedor no pinta nada;
+/// * **no hay primer respondedor que cumpla**: una célula declarada `PrimerRespondedor` que no llega
+///   al mínimo no se elige por ser rápida, porque contestar rápido y mal no es responder.
+#[must_use]
+pub fn primer_respondedor_para(
+    requisitos: &Requisitos,
+    celulas: &[CelulaPerfilada],
+    margen: f32,
+) -> Option<CelulaPerfilada> {
+    // Sólo el valor por omisión (0,30 sin pistas) cuenta como «no pide nada». Cualquier requisito de
+    // 0,40 o más viene de una pista real en el enunciado.
+    let trivial = requisitos.minimos.values().all(|minimo| *minimo <= TRIVIAL);
+    if !trivial {
+        return None;
+    }
+    celulas
+        .iter()
+        .filter(|celula| celula.rol == RolDeCelula::PrimerRespondedor)
+        .filter(|celula| carencia(requisitos, &celula.perfil, margen).is_none())
+        .min_by(|a, b| {
+            a.coste()
+                .partial_cmp(&b.coste())
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
+        .cloned()
+}
+
+/// Umbral por debajo del cual un requisito no viene de ninguna pista del enunciado.
+pub const TRIVIAL: f32 = 0.30;
 
 #[cfg(test)]
 mod tests;

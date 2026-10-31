@@ -66,8 +66,8 @@ pub use expert_catalog::{ExpertCatalog, Experto, UbicacionPesos};
 pub use expert_profile::{
     Carencia, CelulaPerfilada, Dimension, Eleccion, ExpertProfile, Explorador, GeneradorLineal,
     PoliticaDeExploracion, PoliticaDeReparto, Reparto, RepartoExplorado, RepartoPorUtilidad,
-    Requisitos, UtilityConfig, calidad_ponderada, carencia, repartir_con_politica,
-    shortfall_matching, utility_matching,
+    Requisitos, RolDeCelula, TRIVIAL, UtilityConfig, calidad_ponderada, carencia,
+    primer_respondedor_para, repartir_con_politica, shortfall_matching, utility_matching,
 };
 pub use expert_router::{
     ExpertHandle, ExpertRegistry, ExpertRouter, ExpertSelection, LOCAL_PREFERENCE_MS,
