@@ -6,10 +6,10 @@
   "rust_tests": 984,
   "rust_tests_run_default": 978,
   "rust_tests_ignored": 6,
-  "python_tests": 499,
+  "python_tests": 501,
   "verify_steps": 18,
   "verify_steps_without_rust": 13,
-  "docs_count": 122,
-  "adr_count": 24,
+  "docs_count": 125,
+  "adr_count": 25,
   "control_plane_crates": 10
 }
