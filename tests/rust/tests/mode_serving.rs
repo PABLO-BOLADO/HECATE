@@ -52,6 +52,8 @@ async fn nodo_con_admision(
         listener: None,
         connector: None,
         codec: mesh_worker_net::frame::Codec::Json,
+        // Sin motor de inferencia no hay caché KV que declarar.
+        kv_cache_type: mesh_worker_net::KvCacheType::Auto,
     };
     let worker = Worker::bind(config).await.expect("bind del nodo");
     let address = worker.local_addr().expect("dirección efectiva");

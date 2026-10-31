@@ -207,6 +207,11 @@ OPCIONES DE `serve`:
   --telomerase-endpoint <url>     Telomerasa propia, si este nodo la tiene
   --telomerase-merge-node <id>    Nodo que fusiona (por omisión, el primero que responda)
   --frame-codec <c>       Códec de trama del cliente de workers: `json` (por omisión) o `compact`
+  --kv-cache-type <t>     Tipo de caché KV con el que se arrancó el motor: auto (por omisión), f16,
+                          q8_0 o q4_0. NO se pasa al motor —el nodo no lo lanza—: se declara para que
+                          el plano de control sepa cuánto contexto cabe en la misma VRAM. `q8_0`
+                          deja 1,88x el contexto de `f16` y `q4_0` 3,56x. Ver
+                          docs/architecture/backend-flags.md
   --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
   --discovery-wait-ms <n>  Espera a que el gossip traiga el experto que falta antes del 404
                            (200; 0 = desactivado)
@@ -740,6 +745,7 @@ async fn serve(args: &[String]) -> CliResult {
         // que alguien elija. Antes de esto `--frame-codec` sólo afectaba al cliente de `bench`,
         // así que el flag existía y el enjambre seguía hablando JSON.
         codec: parse_frame_codec(args)?,
+        kv_cache_type: parse_kv_cache_type(args)?,
     };
     let worker = Worker::bind(config).await?;
     let address = worker.local_addr()?;
@@ -1404,6 +1410,31 @@ fn parse_frame_codec(
     match value(args, "--frame-codec") {
         Some(raw) => Ok(mesh_worker_net::frame::Codec::parse(raw)?),
         None => Ok(mesh_worker_net::frame::Codec::Json),
+    }
+}
+
+/// Lee `--kv-cache-type` y lo traduce al tipo declarable.
+///
+/// **No se pasa al motor**: el nodo no lanza `llama-server`. Lo que se declara aquí es lo que el
+/// operador puso en `--cache-type-k`/`--cache-type-v` al arrancarlo, para que el plano de control
+/// sepa cuánto contexto cabe en la misma VRAM. Ver `mesh_worker_net::kv_cache_type`, donde está la
+/// comprobación de que `--mla` y `--fp8` no existen en este motor.
+fn parse_kv_cache_type(
+    args: &[String],
+) -> Result<mesh_worker_net::KvCacheType, Box<dyn std::error::Error>> {
+    match value(args, "--kv-cache-type") {
+        // `None` y `auto` son lo mismo a propósito: no declarar nada y declarar que el motor decide
+        // tienen la misma consecuencia, y separarlos obligaría al operador a escribir algo para no
+        // cambiar nada.
+        None | Some("auto") => Ok(mesh_worker_net::KvCacheType::Auto),
+        Some("f16") => Ok(mesh_worker_net::KvCacheType::F16),
+        Some("q8_0") => Ok(mesh_worker_net::KvCacheType::Q8_0),
+        Some("q4_0") => Ok(mesh_worker_net::KvCacheType::Q4_0),
+        Some(otro) => Err(format!(
+            "--kv-cache-type desconocido: {otro} (implementados: auto, f16, q8_0, q4_0; son los que \
+             acepta llama.cpp en --cache-type-k)"
+        )
+        .into()),
     }
 }
 

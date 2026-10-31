@@ -39,6 +39,7 @@ pub mod error;
 pub mod frame;
 pub mod gate;
 pub mod kv_cache;
+pub mod kv_cache_type;
 pub mod mock;
 pub mod pool;
 pub mod quic;
@@ -60,6 +61,7 @@ pub use gate::{MAX_TRANSITIONS, PAUSED_REJECTION, ServiceGate};
 pub use kv_cache::{
     DEFAULT_BLOCK, QuantizedKv, ReconstructionError, dequantize, quantize, reconstruction_error,
 };
+pub use kv_cache_type::KvCacheType;
 pub use mock::MockDataPlane;
 pub use pool::PeerPool;
 pub use quic::{

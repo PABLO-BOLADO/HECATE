@@ -416,6 +416,9 @@ impl Cluster {
                 // aquí se usara otro, los ensayos de failover medirían un cable que producción
                 // no tiene.
                 codec: mesh_worker_net::frame::Codec::Json,
+                // El banco de pruebas no lanza motores de inferencia, así que no hay caché KV que
+                // declarar. `Auto` es exactamente eso: el motor decide, y aquí no hay motor.
+                kv_cache_type: mesh_worker_net::KvCacheType::Auto,
             };
             let worker = Worker::bind(config)
                 .await

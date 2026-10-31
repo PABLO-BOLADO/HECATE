@@ -136,6 +136,14 @@ pub struct WorkerConfig {
     /// el mismo. Esto sólo decide cómo sale un reenvío hacia el siguiente salto. Por omisión,
     /// [`Codec::Json`].
     pub codec: crate::frame::Codec,
+    /// Tipo de caché KV con el que se arrancó el motor de esta célula.
+    ///
+    /// **El nodo no lo pasa al motor**: quien arranca `llama-server` elige
+    /// `--cache-type-k`/`--cache-type-v`, y aquí se **declara** lo que eligió. Sirve para que el
+    /// plano de control sepa cuánto contexto cabe en la misma VRAM y para que el compresor de
+    /// contexto del prompt 47 ajuste su presupuesto. Ver [`crate::kv_cache_type`], donde está la
+    /// demostración de que `--mla` y `--fp8` no existen como opciones de este motor.
+    pub kv_cache_type: crate::kv_cache_type::KvCacheType,
 }
 
 impl WorkerConfig {
@@ -169,6 +177,7 @@ impl WorkerConfig {
             listener: None,
             connector: None,
             codec: crate::frame::Codec::Json,
+            kv_cache_type: crate::kv_cache_type::KvCacheType::Auto,
         })
     }
 
@@ -190,6 +199,18 @@ impl WorkerConfig {
     #[must_use]
     pub fn with_model(mut self, model: impl Into<String>) -> Self {
         self.model = model.into();
+        self
+    }
+
+    /// Declara el tipo de caché KV con el que se arrancó el motor.
+    ///
+    /// Se declara y no se pasa: el nodo no lanza el motor. Ver [`crate::kv_cache_type`].
+    #[must_use]
+    pub const fn with_kv_cache_type(
+        mut self,
+        kv_cache_type: crate::kv_cache_type::KvCacheType,
+    ) -> Self {
+        self.kv_cache_type = kv_cache_type;
         self
     }
 

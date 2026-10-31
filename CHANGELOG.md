@@ -11,6 +11,13 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **`mesh_worker_net::KvCacheType`**, el tipo de caché KV con el que se arrancó el motor de una célula:
+  `Auto`, `F16`, `Q8_0`, `Q4_0`. El nodo **declara** (no pasa) lo que el operador puso en
+  `--cache-type-k`, con `contexto_efectivo()` para que el plano de control sepa cuánto contexto cabe.
+  `q8_0` deja **1,88×** el contexto de `f16` y `q4_0` **3,56×**. 11 tests. Ver
+  `docs/architecture/backend-flags.md`.
+- **Argumento `--kv-cache-type <auto|f16|q8_0|q4_0>`** en `hecate-node serve`.
+
 - **`mesh_router::conformal_cascade`**, la cascada que sube de célula sólo cuando la barata no está
   segura. El umbral se calibra con **split-conformal** y corrección de muestra finita
   (`min(1, ceil((n+1)(1-alpha)/n))`), no con un percentil elegido a ojo. **La premisa del encargo
