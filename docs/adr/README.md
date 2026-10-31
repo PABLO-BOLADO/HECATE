@@ -59,3 +59,5 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0021](0021-tls-ingress.md) | TLS en el ingress con `tokio-rustls`, y un `400` en claro para quien se equivoca de esquema | Aceptado |
 | [0022](0022-pipeline-failover.md) | El plano de control empuja varias direcciones por capa y el worker las prueba en orden sin salir de su sitio: un salto deja de ser punto único de fallo | Aceptado (B2 implementado en la `v3.3.0`) |
 | [0023](0023-four-modes-disposition.md) | Los cuatro modos del roadmap eran tres estados del nodo y una transición del plan; Growth se reclasifica y el autónomo deja de prometer que entrena solo | Aceptado |
+| [0024](0024-ncm-vs-llm.md) | La NCM no reemplaza a un LLM en esta escala, y no está demostrado que pueda: se acepta como compresión y predicción local, no como motor de lenguaje | Aceptado |
+| [0025](0025-ncm-final-decision.md) | HECATE es un orquestador de LLMs y la NCM es un compresor de bytes: reducir arquitectura y ampliar corpus alejan el umbral en vez de acercarlo | Aceptado (sustituye a 0020) |

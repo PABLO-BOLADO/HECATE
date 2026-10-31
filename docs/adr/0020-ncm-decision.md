@@ -1,8 +1,11 @@
 # ADR 0020 · Qué se decide sobre la NCM: renombrar el andamio y aplazar el entrenamiento
 
-- **Estado:** propuesto
+- **Estado:** **sustituido por [ADR 0025](0025-ncm-final-decision.md)** (2026-10-30)
 - **Fecha:** 2026-10-29
 - **Fase:** `v3.1.0`
+- **Por qué se sustituye:** las tres condiciones de reapertura se ejecutaron (prompts 45 y 46) y
+  ninguna dio un resultado positivo. El entrenamiento ya no se aplaza: se cancela, y la NCM se
+  reclasifica como compresor de bytes en lugar de generador de lenguaje
 - **Cierra:** la divergencia crítica nº 1 de `docs/audit/divergences.md` — «el nombre es la
   propuesta de valor del producto»
 - **No implementa:** la decisión se documenta aquí; ejecutarla es un ticket aparte, por la regla
