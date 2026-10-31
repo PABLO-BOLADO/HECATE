@@ -1,0 +1,314 @@
+"""Mide lo que tres celulas reales contestan al banco de cien tareas, para el ticket 11.
+
+# Que mide, y que NO mide
+
+Este script **no decide nada**. Su unico trabajo es dejar constancia de hechos que solo se pueden
+obtener con los motores arrancados: que contesto cada celula a cada tarea, con cuanta confianza
+(`exp(media logprob)`, que `llama-server` devuelve con `logprobs: true`), cuanto tardo y cuantos
+tokens de salida gasto. La decision —reparto, cascada, juez— se toma en Rust, en
+`crates/core/hecate-node/tests/emergence.rs`, con las piezas de verdad del plano de control.
+
+Esa separacion es deliberada. Replicar `shortfall_matching` o la cascada conformal en Python daria
+**dos implementaciones de la misma cifra**, que es el error que este repositorio tiene anotado:
+acaban midiendo cosas distintas y nadie sabe cual de las dos cifras es la buena.
+
+# Las tres celulas, y por que no son cuatro
+
+El ticket pide `N = 1, 2, 4` celulas con perfiles multidimensionales distintos. En esta maquina hay
+**tres** modelos locales en GGUF:
+
+* `qwen2.5-0.5b` — generalista; el mas lento de los tres segun `examples/expert-profiles.json`.
+* `qwen2.5-coder-0.5b` — especialista en codigo; el mas rapido.
+* `smollm2-360m` — el mas pequeno, para que haya un tercer perfil distinto.
+
+Una cuarta celula exigiria un cuarto modelo o una segunda maquina, y no hay ninguna de las dos. Se
+miden tres y se dice, en vez de inventar la cuarta.
+
+# Los motores van de uno en uno
+
+Tres `llama-server` a la vez competirian por los mismos nucleos y **las latencias dejarian de
+significar lo que dicen**. Como la latencia es una de las tres cifras del informe, se arranca un
+motor, se miden sus cien tareas, se para, y se pasa al siguiente.
+
+Uso:
+    python scripts/measure-emergence.py
+    python scripts/measure-emergence.py --limite 5 --json /tmp/prueba.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import subprocess
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final
+
+RAIZ: Final[Path] = Path(__file__).resolve().parents[1]
+BINARIO: Final[Path] = Path("C:/hecate-engines/llama.cpp/build/bin/llama-server.exe")
+MODELOS: Final[Path] = Path("C:/hecate-engines/models")
+BANCO: Final[Path] = RAIZ / "crates/core/mesh-quality/src/benchmark_quality.rs"
+SALIDA: Final[Path] = RAIZ / "examples/emergence-raw.json"
+PUERTO_BASE: Final[int] = 8160
+TIMEOUT_S: Final[float] = 180.0
+MAX_TOKENS: Final[int] = 96
+
+# Las tres celulas. El orden importa: es el orden en el que se miden.
+CELULAS: Final[tuple[tuple[str, str], ...]] = (
+    ("qwen2.5-0.5b", "qwen2.5-0.5b-instruct-q4_k_m.gguf"),
+    ("qwen2.5-coder-0.5b", "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"),
+    ("smollm2-360m", "SmolLM2-360M-Instruct-Q4_K_M.gguf"),
+)
+
+_TAREA: Final[re.Pattern[str]] = re.compile(
+    r'tarea!\(\s*"(?P<id>[a-z]\d+)"\s*,\s*"(?P<prompt>[^"]*)"\s*,\s*"(?P<ref>[^"]*)"'
+    r"\s*,\s*\[[^\]]*\]\s*,\s*(?P<categoria>\w+)",
+    re.DOTALL,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Tarea:
+    """Una tarea del banco de calidad."""
+
+    id: str
+    prompt: str
+    categoria: str
+
+
+def cargar_tareas() -> list[Tarea]:
+    """Extrae las cien tareas del banco escrito en Rust.
+
+    Se lee el `.rs` con una expresion regular en vez de exportarlo desde Rust porque el banco es una
+    tabla constante sin dependencias, y montar un binario generador solo para esto seria una pieza
+    mas que mantener sincronizada. La categoria se lee para el desglose del informe.
+
+    Returns:
+        Las tareas, en el orden del banco.
+
+    Raises:
+        SystemExit: Si el banco no tiene la forma esperada.
+    """
+    texto = BANCO.read_text(encoding="utf-8")
+    cuerpo = texto.split("pub const TAREAS")[1].split("\n];")[0]
+    tareas = [
+        Tarea(id=m["id"], prompt=m["prompt"], categoria=m["categoria"])
+        for m in _TAREA.finditer(cuerpo)
+    ]
+    if len(tareas) != 100:
+        raise SystemExit(
+            f"se esperaban 100 tareas y se extrajeron {len(tareas)} de "
+            f"{BANCO.relative_to(RAIZ)}; el regex y el banco se han desincronizado"
+        )
+    return tareas
+
+
+class Motor:
+    """Un `llama-server` con su puerto."""
+
+    def __init__(self, nombre: str, fichero: str, puerto: int) -> None:
+        self.nombre = nombre
+        self.fichero = fichero
+        self.puerto = puerto
+        self.url = f"http://127.0.0.1:{puerto}"
+        self.proceso: subprocess.Popen[bytes] | None = None
+
+    def arrancar(self) -> None:
+        """Lanza el servidor y espera a que responda.
+
+        Raises:
+            RuntimeError: Si el motor no responde en `TIMEOUT_S`.
+        """
+        self.proceso = subprocess.Popen(
+            [
+                str(BINARIO),
+                "--model",
+                str(MODELOS / self.fichero),
+                "--port",
+                str(self.puerto),
+                "--ctx-size",
+                "2048",
+                "--n-predict",
+                str(MAX_TOKENS),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        limite = time.time() + TIMEOUT_S
+        while time.time() < limite:
+            try:
+                with urllib.request.urlopen(f"{self.url}/health", timeout=2) as respuesta:
+                    if respuesta.status == 200:
+                        return
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                pass
+            time.sleep(1.0)
+        self.parar()
+        raise RuntimeError(f"{self.nombre} no arranco en {TIMEOUT_S:.0f} s")
+
+    def parar(self) -> None:
+        """Termina el servidor si sigue vivo."""
+        if self.proceso is not None and self.proceso.poll() is None:
+            self.proceso.terminate()
+            try:
+                self.proceso.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                self.proceso.kill()
+
+    def preguntar(self, prompt: str) -> tuple[str, float, int]:
+        """Pregunta una tarea y devuelve respuesta, confianza y tokens de salida.
+
+        Args:
+            prompt: Enunciado de la tarea.
+
+        Returns:
+            Texto, confianza en `0.0..=1.0` y tokens generados.
+
+        Raises:
+            RuntimeError: Si el servidor no responde o no devuelve logprobs.
+        """
+        cuerpo = json.dumps(
+            {
+                "messages": [
+                    {"role": "system", "content": "Responde de forma breve y directa."},
+                    {"role": "user", "content": prompt},
+                ],
+                "max_tokens": MAX_TOKENS,
+                "temperature": 0.0,
+                "seed": 7,
+                "stream": False,
+                "logprobs": True,
+                "top_logprobs": 1,
+            }
+        ).encode("utf-8")
+        peticion = urllib.request.Request(
+            f"{self.url}/v1/chat/completions",
+            data=cuerpo,
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(peticion, timeout=TIMEOUT_S) as respuesta:
+                datos = json.loads(respuesta.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"{self.nombre} no respondio: {error}") from error
+
+        eleccion = datos["choices"][0]
+        texto = str(eleccion["message"]["content"])
+        logprobs = eleccion.get("logprobs") or {}
+        tokens = logprobs.get("content") or []
+        if not tokens:
+            raise RuntimeError(
+                f"{self.nombre} no devolvio logprobs; sin senal de confianza la cascada no se "
+                "puede calibrar y el experimento no se puede hacer"
+            )
+        media = sum(float(t["logprob"]) for t in tokens) / len(tokens)
+        generados = int(datos.get("usage", {}).get("completion_tokens", len(tokens)))
+        return texto, math.exp(media), generados
+
+
+def medir_celula(motor: Motor, tareas: list[Tarea]) -> list[dict[str, object]]:
+    """Pregunta todas las tareas a una celula.
+
+    Args:
+        motor: Motor ya arrancado.
+        tareas: Banco a recorrer.
+
+    Returns:
+        Una fila por tarea.
+    """
+    filas: list[dict[str, object]] = []
+    for numero, tarea in enumerate(tareas, start=1):
+        comienzo = time.perf_counter()
+        respuesta, confianza, generados = motor.preguntar(tarea.prompt)
+        milisegundos = (time.perf_counter() - comienzo) * 1000.0
+        filas.append(
+            {
+                "tarea": tarea.id,
+                "celda": motor.nombre,
+                "respuesta": respuesta,
+                "confianza": round(confianza, 6),
+                "ms": round(milisegundos, 1),
+                "tokens": generados,
+            }
+        )
+        if numero % 20 == 0:
+            print(f"  {motor.nombre}: {numero}/{len(tareas)}")
+    return filas
+
+
+def veredicto_previo(ruta: Path) -> str:
+    """Lee el veredicto ya publicado en el volcado, si lo hay.
+
+    Existe para que volver a medir **no borre** la cifra que el informe tiene publicada: si los
+    numeros cambian y el veredicto viejo se queda, el test de `emergence.rs` falla y obliga a mirar
+    cual de los dos esta mal. Un volcado que se regenera limpio cada vez no protege de nada.
+
+    Args:
+        ruta: Fichero de volcado.
+
+    Returns:
+        El veredicto anterior, o `pendiente` si no habia fichero.
+    """
+    if not ruta.exists():
+        return "pendiente"
+    try:
+        previo = json.loads(ruta.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return "pendiente"
+    return str(previo.get("veredicto", "pendiente"))
+
+
+def main() -> int:
+    """Mide las tres celulas y escribe el volcado.
+
+    Returns:
+        Cero si todo fue bien.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", type=Path, default=SALIDA)
+    parser.add_argument("--limite", type=int, default=0, help="usa solo las N primeras tareas")
+    argumentos = parser.parse_args()
+
+    tareas = cargar_tareas()
+    if argumentos.limite > 0:
+        tareas = tareas[: argumentos.limite]
+    print(f"{len(tareas)} tareas x {len(CELULAS)} celulas = {len(tareas) * len(CELULAS)} medidas")
+
+    filas: list[dict[str, object]] = []
+    for indice, (nombre, fichero) in enumerate(CELULAS):
+        motor = Motor(nombre, fichero, PUERTO_BASE + indice)
+        arranque = time.perf_counter()
+        try:
+            motor.arrancar()
+        except RuntimeError as error:
+            print(f"ERROR: {error}")
+            return 1
+        print(f"{nombre}: arrancado en {time.perf_counter() - arranque:.1f} s")
+        try:
+            filas.extend(medir_celula(motor, tareas))
+        finally:
+            motor.parar()
+            time.sleep(2.0)
+
+    volcado = {
+        "tareas": len(tareas),
+        "celdas": [{"id": nombre, "fichero": fichero} for nombre, fichero in CELULAS],
+        "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+        "veredicto": veredicto_previo(argumentos.json),
+        "filas": filas,
+    }
+    argumentos.json.parent.mkdir(parents=True, exist_ok=True)
+    argumentos.json.write_text(
+        json.dumps(volcado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"escrito {argumentos.json} con {len(filas)} filas")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -11,6 +11,16 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **La medida del organismo pluricelular**, y su resultado: **no se ha podido demostrar que tres
+  células decidan mejor que la mejor de ellas**. Instrumento `scripts/measure-emergence.py` (mide qué
+  contesta cada célula, con qué confianza, en cuántos ms y con cuántos tokens) y análisis
+  `crates/core/hecate-node/tests/emergence.rs` (aplica el juez, el reparto, la cascada, los posteriores
+  y la política del tejido **con el código de producción**). Tres células × 100 tareas. Notas medidas
+  con contención, la misma métrica de los tickets 2 y 6: **A 0,4287 · B 0,4337 · C 0,4337**, todas a
+  822 ms de `p50`. La causa está medida y no es el mecanismo: **1 de 50 tareas admitía más de una
+  célula candidata** y el reparto elige `qwen2.5-0.5b` en 49 de 50, porque en razonamiento sólo esa
+  célula llega al mínimo de 0,40 que exige `Requisitos::estimar`. La cascada escaló 0/50. Ver
+  `docs/benchmarks/emergence.md`.
 - **`mesh_orchestrator::TissueTopology`**, la topología del tejido: qué células hay, qué skills cubre
   cada una y **quién es irremplazable**. `critical_cells()` se calcula quitando cada célula y mirando
   si alguna skill se queda sola, no contando cobertura por skill: una célula que es la única que cubre

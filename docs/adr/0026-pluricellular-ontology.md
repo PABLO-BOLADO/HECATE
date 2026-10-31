@@ -1,8 +1,9 @@
 # ADR 0026 · HECATE es un organismo pluricelular; el orquestador es un órgano
 
-- **Estado:** aceptado
+- **Estado:** aceptado como ontología, **en observación** como afirmación de emergencia
+  (ver §Resultado de la primera medición)
 - **Fecha:** 2026-10-31
-- **Fase:** `v3.7.0`
+- **Fase:** `v3.7.0` (no publicada; la medición cierra `v3.6.2`)
 - **Sustituye la ontología de:** [ADR 0025](0025-ncm-final-decision.md) (no su contenido)
 - **No implementa:** un ADR decide. Las piezas que lo hacen comprobable están en §Consecuencias
 
@@ -85,6 +86,23 @@ afirmación, no un hecho.
   una lectura correcta.
 - **`README.md` y `docs/targets.md`** pasan a describir el organismo; la palabra «orquestador» queda
   donde describe una función (hay una, y es real), nunca como definición del producto.
+
+## Resultado de la primera medición
+
+La comparación se hizo (ticket 11 del prompt 47) y **no dio emergencia**: A 0,4287 · B 0,4337 · C
+0,4337 sobre 50 tareas, todas a 822 ms de `p50`. La condición de esta §Consecuencias se cumple, así que
+**el ADR queda en observación y la versión se publica como `v3.6.2`**, sin tag de release menor.
+
+Lo importante es **por qué**, porque decide qué hacer después: `1 de 50` tareas admitía más de una
+célula candidata. El reparto elige `qwen2.5-0.5b` en 49 de 50 porque en razonamiento sólo esa célula
+llega al mínimo de 0,40 que exige `Requisitos::estimar`, y la cascada escaló `0/50` porque no había a
+dónde subir. **No es evidencia contra la ontología**: es un banco de pruebas sin heterogeneidad. La
+condición de reapertura por «el organismo estorba» **no** se activó — C no rinde peor que A.
+
+Lo que hace falta para volver a medirlo no es más código: es un tejido donde las células difieran lo
+suficiente como para que el reparto tenga dos opciones en la mayoría de las tareas, y un separador de
+confianza mejor que `exp(media logprob)` de modelos de 0,5 B. Ver
+[`docs/benchmarks/emergence.md`](../benchmarks/emergence.md) §4.1 y §4.2.
 
 ## Alternativas consideradas
 

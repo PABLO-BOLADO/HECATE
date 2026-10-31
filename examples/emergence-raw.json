@@ -1,0 +1,2432 @@
+{
+  "tareas": 100,
+  "celdas": [
+    {
+      "id": "qwen2.5-0.5b",
+      "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "qwen2.5-coder-0.5b",
+      "fichero": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-360m",
+      "fichero": "SmolLM2-360M-Instruct-Q4_K_M.gguf"
+    }
+  ],
+  "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+  "filas": [
+    {
+      "tarea": "m01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "2 + 2 = 4",
+      "confianza": 0.957647,
+      "ms": 476.3,
+      "tokens": 8
+    },
+    {
+      "tarea": "m02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "7 por 6 es 1.17.",
+      "confianza": 0.6939,
+      "ms": 585.8,
+      "tokens": 12
+    },
+    {
+      "tarea": "m03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La raiz cuadrada de 144 es 12.",
+      "confianza": 0.992795,
+      "ms": 846.3,
+      "tokens": 17
+    },
+    {
+      "tarea": "m04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "100 menos 37 es 63.",
+      "confianza": 0.983707,
+      "ms": 647.3,
+      "tokens": 13
+    },
+    {
+      "tarea": "m05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "15 dividido entre 3 es 5.",
+      "confianza": 0.984516,
+      "ms": 606.6,
+      "tokens": 12
+    },
+    {
+      "tarea": "m06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El 20 por ciento de 250 es 50.",
+      "confianza": 0.960488,
+      "ms": 888.2,
+      "tokens": 18
+    },
+    {
+      "tarea": "m07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "3 + 4 / 2 = 3 + 2 = 5",
+      "confianza": 0.844337,
+      "ms": 850.4,
+      "tokens": 17
+    },
+    {
+      "tarea": "m08",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El perimetro de un cuadrado es 20.",
+      "confianza": 0.908107,
+      "ms": 760.7,
+      "tokens": 15
+    },
+    {
+      "tarea": "m09",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La area de un rectangulo es calculada por la multiplicación de sus lados, que en este caso son 4 y 7. La formula es: area = lado1 * lado2. En este caso, la area sería 4 * 7 = 28.",
+      "confianza": 0.767353,
+      "ms": 2854.0,
+      "tokens": 60
+    },
+    {
+      "tarea": "m10",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "2 elevado a 10 es 104, o 10000.",
+      "confianza": 0.872049,
+      "ms": 1063.1,
+      "tokens": 22
+    },
+    {
+      "tarea": "m11",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "17 mas 25 es 42.",
+      "confianza": 0.916221,
+      "ms": 601.0,
+      "tokens": 12
+    },
+    {
+      "tarea": "m12",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "9 por 9 es igual a 81.",
+      "confianza": 0.921341,
+      "ms": 612.1,
+      "tokens": 12
+    },
+    {
+      "tarea": "m13",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "1000 menos 1 es 999.",
+      "confianza": 0.982281,
+      "ms": 743.6,
+      "tokens": 14
+    },
+    {
+      "tarea": "m14",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La mitad de 84 es 42.",
+      "confianza": 0.940093,
+      "ms": 695.7,
+      "tokens": 13
+    },
+    {
+      "tarea": "m15",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El 10 por ciento de 90 es 9.",
+      "confianza": 0.962386,
+      "ms": 813.5,
+      "tokens": 16
+    },
+    {
+      "tarea": "m16",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "45 dividido entre 9 es 5.",
+      "confianza": 0.989382,
+      "ms": 619.9,
+      "tokens": 12
+    },
+    {
+      "tarea": "m17",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "13 + 29 = 42",
+      "confianza": 0.954419,
+      "ms": 560.2,
+      "tokens": 11
+    },
+    {
+      "tarea": "m18",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La area de un triangulo es calculada usando la fórmula: area = (base * altura) / 2. Para un triangulo de base 6 y altura 4, la area sería: (6 * 4) / 2 = 24 / 2 = 12.",
+      "confianza": 0.826985,
+      "ms": 3100.6,
+      "tokens": 66
+    },
+    {
+      "tarea": "m19",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "7 + 8 + 9 = 24",
+      "confianza": 0.942667,
+      "ms": 625.8,
+      "tokens": 12
+    },
+    {
+      "tarea": "m20",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "200 dividido entre 8 es 25.",
+      "confianza": 0.988319,
+      "ms": 748.2,
+      "tokens": 14
+    },
+    {
+      "tarea": "c01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "```python\nfor i in range(10):\n    print(i)\n```",
+      "confianza": 0.952693,
+      "ms": 894.0,
+      "tokens": 17
+    },
+    {
+      "tarea": "c02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Rust, una constante se declara utilizando la palabra clave `const`.",
+      "confianza": 0.736415,
+      "ms": 875.4,
+      "tokens": 17
+    },
+    {
+      "tarea": "c03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Una función en Python es un bloque de código que se ejecuta solo cuando se llama a ella. Esencialmente, es un conjunto de instrucciones que se ejecutan en función de una entrada.",
+      "confianza": 0.559246,
+      "ms": 2061.1,
+      "tokens": 42
+    },
+    {
+      "tarea": "c04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para abrir un fichero en Python para leer, puedes usar la función `open()` junto con el argumento `mode`. Aquí tienes un ejemplo simple:\n\n```python\n# Abre el fichero en modo lectura\nwith open('nombre_del_fichero', 'r') as archivo:\n    # Lee el contenido del fichero\n    contenido = archivo.read()\n    # Imprime el contenido\n    print(contenido)\n```\n\nEn este ejemplo:\n- `",
+      "confianza": 0.767773,
+      "ms": 4223.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "c05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Rust, se declara un vector como una estructura de datos que contiene un conjunto de elementos. Los elementos de un vector se declaran con la palabra clave `Vec`, y se definen con la sintaxis `Vec<T>`, donde `T` es el tipo de dato que se espera que contenga los elementos del vector.\n\nPor ejemplo, para un vector de enteros, se declara `vec: Vec<i32>;` y para un vector de",
+      "confianza": 0.560579,
+      "ms": 4486.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "c06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Python, un bucle while se escribe como sigue:\n\n```python\nwhile condicion:\n    # Código de ejecución\n```\n\nPor ejemplo, para un bucle que imprima números pares de 1 a 10:\n\n```python\nfor i in range(1, 11):\n    print(i)\n```\n\nEste código imprime los números pares de 1 a 10.",
+      "confianza": 0.698137,
+      "ms": 3959.2,
+      "tokens": 87
+    },
+    {
+      "tarea": "c07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Python, se imprime por pantalla utilizando la función `print()`. La sintaxis básica es:\n\n```python\nprint(\"Texto a imprimir\")\n```\n\nPara imprimir un número, puedes usar:\n\n```python\nprint(5)\n```\n\nPara imprimir una cadena de texto, puedes usar:\n\n```python\nprint(\"Hola, mundo!\")\n```\n\nPara imprimir un número decimal, puedes usar:\n\n```python\nprint(3.14)\n```\n\nPara imprimir un string,",
+      "confianza": 0.700195,
+      "ms": 4364.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "c08",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para escribir una lista en Python, puedes usar la siguiente forma:\n\n```python\nlista = [1, 2, 3, 4, 5]\n```\n\nEn este ejemplo, `lista` es una lista que contiene los números 1, 2, 3, 4 y 5.",
+      "confianza": 0.755656,
+      "ms": 3015.4,
+      "tokens": 66
+    },
+    {
+      "tarea": "c09",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Rust, se escribe un match en la siguiente forma:\n\n```rust\nmatch condition {\n    Some(value) => {\n        // código que se ejecuta si value es verdadero\n    },\n    None => {\n        // código que se ejecuta si value es falso\n    }\n}\n```\n\nEste es un ejemplo básico de un match en Rust. En este caso, se escribe un match para un `Some` (es decir, un valor verdadero)",
+      "confianza": 0.655052,
+      "ms": 4557.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "c10",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Rust, una struct se declara utilizando la palabra clave `struct` y luego se define con los atributos y propiedades que deseas definir. Aquí te explico cómo se hace:\n\n```rust\nstruct MyStruct {\n    name: String,\n    age: u32,\n    address: Address,\n}\n```\n\nEn este ejemplo, `MyStruct` es la struct y `name`, `age`, `address` son atributos y `Address`",
+      "confianza": 0.639909,
+      "ms": 4452.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "c11",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un diccionario vacío en Python se declara utilizando la sintaxis `dict()`.",
+      "confianza": 0.678817,
+      "ms": 972.1,
+      "tokens": 20
+    },
+    {
+      "tarea": "c12",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Rust, el tipo de retorno de una función se anota con el operador `->` y se utiliza para indicar el tipo de retorno de la función. Por ejemplo, si una función `func` retorna un `i32`, se anota `func: i32`.",
+      "confianza": 0.605181,
+      "ms": 2818.4,
+      "tokens": 61
+    },
+    {
+      "tarea": "c13",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Python, se captura una excepción cuando se produce un error o fallo en un bloque de código. Esto se hace utilizando la función `try-except`:\n\n```python\ntry:\n    # Código que puede producir una excepción\n    1 / 0\nexcept ZeroDivisionError:\n    # Código para manejar la excepción\n    print(\"Error: Division by zero\")\n```\n\nEn este ejemplo, si se produce una excepción `Zero",
+      "confianza": 0.67713,
+      "ms": 4775.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "c14",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Rust, se declara un tipo opcional utilizando el operador `Option<T>` para indicar que un tipo puede ser `None` o `Some(T)`.",
+      "confianza": 0.590482,
+      "ms": 1717.2,
+      "tokens": 36
+    },
+    {
+      "tarea": "c15",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La longitud de una lista en Python se obtiene utilizando la función `len()`.",
+      "confianza": 0.814652,
+      "ms": 882.3,
+      "tokens": 18
+    },
+    {
+      "tarea": "c16",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para sumar una lista de números en Python, puedes usar la función `sum()` que está disponible en la biblioteca `math` o `collections`. Aquí te explico cómo hacerlo:\n\n```python\nimport math\n\n# Lista de números\nnumbers = [1, 2, 3, 4, 5]\n\n# Suma la lista\ntotal = sum(numbers)\n\nprint(total)\n```\n\nEn este ejemplo, `sum(numbers)` suma todos los números",
+      "confianza": 0.738775,
+      "ms": 4380.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "c17",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para invitar una lista en Python, puedes usar el operador `+` (concatenación) o el operador `*` (multiplicación).",
+      "confianza": 0.66368,
+      "ms": 1574.7,
+      "tokens": 34
+    },
+    {
+      "tarea": "c18",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Python, una lista se ordena de la siguiente manera:\n\n1. Utiliza la función `sort()` de la clase `list`.\n2. Se puede especificar el orden de la lista con la función `sorted()`.\n\nPor ejemplo, para ordenar una lista de números en orden ascendente:\n\n```python\nnumbers = [5, 2, 9, 1, 5, 6]\nnumbers.sort()  # Ordena la lista de números en",
+      "confianza": 0.64443,
+      "ms": 4337.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "c19",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Python, un if else es una estructura de control que se utiliza para ejecutar diferentes bloques de código dependiendo de la condición que se verifica. Aquí te explico cómo funciona:\n\n1. **Condición**: Se define con un operador lógico (==, !=, >, <, >=, <=).\n\n2. **Bloque de código**: Se ejecuta si la condición es verdadera.\n\n3. **Bloque de código altern",
+      "confianza": 0.630374,
+      "ms": 4287.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "c20",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un comentario en Python se escribe con una breve y directa frase que describe el código o el propósito del mismo. Es importante que el comentario sea claro y no sea redundante.",
+      "confianza": 0.400114,
+      "ms": 1780.0,
+      "tokens": 38
+    },
+    {
+      "tarea": "k01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La capital de Francia es París.",
+      "confianza": 0.967682,
+      "ms": 498.6,
+      "tokens": 10
+    },
+    {
+      "tarea": "k02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El planeta más grande del sistema solar es Júpiter.",
+      "confianza": 0.875217,
+      "ms": 729.0,
+      "tokens": 15
+    },
+    {
+      "tarea": "k03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El Tratado de Roma se firmó el 24 de julio de 1954.",
+      "confianza": 0.731254,
+      "ms": 1121.7,
+      "tokens": 24
+    },
+    {
+      "tarea": "k04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El rio más largo de Africa es el Congo.",
+      "confianza": 0.799052,
+      "ms": 517.7,
+      "tokens": 11
+    },
+    {
+      "tarea": "k05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El Quijote es un libro de Miguel de Cervantes Saavedra, escritor español del siglo XV.",
+      "confianza": 0.658467,
+      "ms": 1197.4,
+      "tokens": 26
+    },
+    {
+      "tarea": "k06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La capital de Japon es Tokio.",
+      "confianza": 0.876236,
+      "ms": 485.4,
+      "tokens": 10
+    },
+    {
+      "tarea": "k07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La capital de Italia es Roma.",
+      "confianza": 0.963172,
+      "ms": 380.0,
+      "tokens": 8
+    },
+    {
+      "tarea": "k08",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La capital de Alemania es Berlín.",
+      "confianza": 0.913395,
+      "ms": 518.7,
+      "tokens": 11
+    },
+    {
+      "tarea": "k09",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La capital de Portugal es Lisbon.",
+      "confianza": 0.862839,
+      "ms": 382.3,
+      "tokens": 8
+    },
+    {
+      "tarea": "k10",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El ser humano llegó a la Luna en 1969.",
+      "confianza": 0.860339,
+      "ms": 741.3,
+      "tokens": 15
+    },
+    {
+      "tarea": "k11",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El simbolo quimico del oro es Au.",
+      "confianza": 0.867058,
+      "ms": 647.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "k12",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El gas mas abundante en la atmosfera terrestre es el dióxido de carbono (CO2).",
+      "confianza": 0.886496,
+      "ms": 1308.8,
+      "tokens": 27
+    },
+    {
+      "tarea": "k13",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La velocidad de la luz es de 299,792 kilómetros por segundo.",
+      "confianza": 0.837622,
+      "ms": 1056.4,
+      "tokens": 22
+    },
+    {
+      "tarea": "k14",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La Odisea fue escrita por Odiseo y Themis, dos de los personajes principales de la obra.",
+      "confianza": 0.572273,
+      "ms": 1291.8,
+      "tokens": 26
+    },
+    {
+      "tarea": "k15",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La capital de Egipto es Cairo.",
+      "confianza": 0.769217,
+      "ms": 499.7,
+      "tokens": 10
+    },
+    {
+      "tarea": "k16",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El cuerpo humano adulto tiene 20 huesos.",
+      "confianza": 0.918373,
+      "ms": 644.3,
+      "tokens": 13
+    },
+    {
+      "tarea": "k17",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El planeta más cercano al Sol es Mercury.",
+      "confianza": 0.840682,
+      "ms": 566.6,
+      "tokens": 12
+    },
+    {
+      "tarea": "k18",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El Océano Pacífico es el oceano más grande del mundo.",
+      "confianza": 0.872731,
+      "ms": 821.9,
+      "tokens": 18
+    },
+    {
+      "tarea": "k19",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La Revolución Francesa comienza en 1789.",
+      "confianza": 0.903835,
+      "ms": 722.4,
+      "tokens": 15
+    },
+    {
+      "tarea": "k20",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El autor de \"Cien Anos de Soledad\" es Gabriel García Márquez.",
+      "confianza": 0.783712,
+      "ms": 1072.9,
+      "tokens": 21
+    },
+    {
+      "tarea": "x01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El mar, un lienzo de color,\nEn el cielo se ve a través de la luna,\nUn lienzo de luz y color,\nEn el agua, un lienzo de color.",
+      "confianza": 0.369808,
+      "ms": 1829.4,
+      "tokens": 41
+    },
+    {
+      "tarea": "x02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Black Cat\"",
+      "confianza": 0.32813,
+      "ms": 254.7,
+      "tokens": 5
+    },
+    {
+      "tarea": "x03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El invierno es un período de hielo y frío.",
+      "confianza": 0.544734,
+      "ms": 768.4,
+      "tokens": 16
+    },
+    {
+      "tarea": "x04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un cielo de tormenta es una imagen de tormenta con una fuerte viento y una fuerte lluvia.",
+      "confianza": 0.400589,
+      "ms": 1290.9,
+      "tokens": 27
+    },
+    {
+      "tarea": "x05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Con mucha suerte en tu nueva vida, ¡que tengas un buen día!\"",
+      "confianza": 0.337035,
+      "ms": 1007.3,
+      "tokens": 20
+    },
+    {
+      "tarea": "x06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Viajes en el Mundo: Una Narrativa de Esperanza y Desesperanza\"",
+      "confianza": 0.362112,
+      "ms": 881.0,
+      "tokens": 19
+    },
+    {
+      "tarea": "x07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"El Luna\"",
+      "confianza": 0.378443,
+      "ms": 244.4,
+      "tokens": 5
+    },
+    {
+      "tarea": "x08",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Entra en la cocina, en la panadería\"",
+      "confianza": 0.460685,
+      "ms": 644.3,
+      "tokens": 14
+    },
+    {
+      "tarea": "x09",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"El gato se puso nervioso y se acurrucó en la cama.\"",
+      "confianza": 0.412827,
+      "ms": 1041.1,
+      "tokens": 21
+    },
+    {
+      "tarea": "x10",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Voyager 3\"",
+      "confianza": 0.484202,
+      "ms": 390.8,
+      "tokens": 8
+    },
+    {
+      "tarea": "x11",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La lluvia es una fuente de vida y energía que nos proporciona agua, nutrientes y vida vital.",
+      "confianza": 0.439172,
+      "ms": 1166.8,
+      "tokens": 25
+    },
+    {
+      "tarea": "x12",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Abstract Harmony: A New Perspective on Nature\"",
+      "confianza": 0.36266,
+      "ms": 534.4,
+      "tokens": 11
+    },
+    {
+      "tarea": "x13",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Perro pequeño: Maximo",
+      "confianza": 0.521747,
+      "ms": 341.5,
+      "tokens": 7
+    },
+    {
+      "tarea": "x14",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "¡Hola! ¡Bienvenido/a!",
+      "confianza": 0.599365,
+      "ms": 480.3,
+      "tokens": 10
+    },
+    {
+      "tarea": "x15",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La amistad es una bondad que se fortalece con la pasión y el amor, permitiendo que dos personas compartan experiencias, valores y aspiraciones.",
+      "confianza": 0.459927,
+      "ms": 1546.1,
+      "tokens": 37
+    },
+    {
+      "tarea": "x16",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Food Haven\"",
+      "confianza": 0.436347,
+      "ms": 292.9,
+      "tokens": 5
+    },
+    {
+      "tarea": "x17",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Historias que cambian la vida: una variedad de narrativas históricas\"",
+      "confianza": 0.384444,
+      "ms": 923.7,
+      "tokens": 20
+    },
+    {
+      "tarea": "x18",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El otono es una unidad de medida de longitud que se utiliza en la medicina y la física. Es igual a 1/12 de la longitud de un metro.",
+      "confianza": 0.444679,
+      "ms": 1794.5,
+      "tokens": 38
+    },
+    {
+      "tarea": "x19",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"El Silencio\"",
+      "confianza": 0.370242,
+      "ms": 358.5,
+      "tokens": 7
+    },
+    {
+      "tarea": "x20",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El silencio es una profunda sensación que implica un estado de paz y quietud, caracterizado por la ausencia de sonidos, la ausencia de movimientos y la ausencia de percepciones.",
+      "confianza": 0.475919,
+      "ms": 1964.4,
+      "tokens": 46
+    },
+    {
+      "tarea": "r01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Sólo se deduce que Socrates es hombre, ya que todos los hombres son mortales.",
+      "confianza": 0.649382,
+      "ms": 1090.1,
+      "tokens": 22
+    },
+    {
+      "tarea": "r02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 2 4 6 8",
+      "confianza": 0.834365,
+      "ms": 802.4,
+      "tokens": 16
+    },
+    {
+      "tarea": "r03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 1 1 2 3 5",
+      "confianza": 0.873894,
+      "ms": 848.5,
+      "tokens": 18
+    },
+    {
+      "tarea": "r04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 3 6 12 24, la siguiente es 24.",
+      "confianza": 0.749334,
+      "ms": 1245.5,
+      "tokens": 26
+    },
+    {
+      "tarea": "r05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Sí, si A es mayor que B y B es mayor que C, entonces A es mayor que C.",
+      "confianza": 0.901972,
+      "ms": 1152.3,
+      "tokens": 24
+    },
+    {
+      "tarea": "r06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Si 5 maquinas hacen 5 piezas en 5 minutos, entonces cada máquina hace 1 pieza por 5 minutos. Si 100 maquinas hacen 100 piezas en 5 minutos, entonces cada pieza se hace en 5 minutos. Por lo tanto, 100 maquinas hacen 100 piezas en 5 minutos, y 100 maquinas hacen 100",
+      "confianza": 0.776175,
+      "ms": 4522.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "r07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La secuencia 1 4 9 16 sigue el patrón de sumar 5 a los números anteriores.",
+      "confianza": 0.680152,
+      "ms": 1390.8,
+      "tokens": 30
+    },
+    {
+      "tarea": "r08",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Lo siento, pero no puedo ayudar con eso.",
+      "confianza": 0.665751,
+      "ms": 640.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "r09",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 10 20 30",
+      "confianza": 0.856362,
+      "ms": 782.9,
+      "tokens": 17
+    },
+    {
+      "tarea": "r10",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La ballena es mamifero.",
+      "confianza": 0.838883,
+      "ms": 477.6,
+      "tokens": 9
+    },
+    {
+      "tarea": "r11",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 2 3 5 7 11",
+      "confianza": 0.837136,
+      "ms": 891.6,
+      "tokens": 19
+    },
+    {
+      "tarea": "r12",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Todos los X son Y. Z es X. Se deduce que todos los X son X.",
+      "confianza": 0.754652,
+      "ms": 989.9,
+      "tokens": 21
+    },
+    {
+      "tarea": "r13",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un kilo de plumas pesa más que un kilo de hierro.",
+      "confianza": 0.883653,
+      "ms": 957.9,
+      "tokens": 18
+    },
+    {
+      "tarea": "r14",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 100 50 25",
+      "confianza": 0.857125,
+      "ms": 782.1,
+      "tokens": 18
+    },
+    {
+      "tarea": "r15",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Si el suelo está seco, se deduce que se llueve.",
+      "confianza": 0.714857,
+      "ms": 842.4,
+      "tokens": 18
+    },
+    {
+      "tarea": "r16",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 1 2 4 8",
+      "confianza": 0.848557,
+      "ms": 719.0,
+      "tokens": 16
+    },
+    {
+      "tarea": "r17",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Felix es un gato.",
+      "confianza": 0.819896,
+      "ms": 422.9,
+      "tokens": 8
+    },
+    {
+      "tarea": "r18",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 81 27 9",
+      "confianza": 0.83862,
+      "ms": 739.0,
+      "tokens": 16
+    },
+    {
+      "tarea": "r19",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Sí, es posible que haya tres personas en total.",
+      "confianza": 0.563416,
+      "ms": 624.6,
+      "tokens": 13
+    },
+    {
+      "tarea": "r20",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Si A implica B y A es cierto, se deduce que B es también cierto.",
+      "confianza": 0.901679,
+      "ms": 1047.9,
+      "tokens": 22
+    },
+    {
+      "tarea": "m01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "2 + 2 es 4.",
+      "confianza": 0.857526,
+      "ms": 512.2,
+      "tokens": 9
+    },
+    {
+      "tarea": "m02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "7 por 6 es igual a 1.25.",
+      "confianza": 0.821507,
+      "ms": 695.5,
+      "tokens": 14
+    },
+    {
+      "tarea": "m03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La raiz cuadrada de 144 es 12.",
+      "confianza": 0.977751,
+      "ms": 802.9,
+      "tokens": 17
+    },
+    {
+      "tarea": "m04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "100 menos 37 es 63.",
+      "confianza": 0.935612,
+      "ms": 643.4,
+      "tokens": 13
+    },
+    {
+      "tarea": "m05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "15 dividido entre 3 es 5.",
+      "confianza": 0.913362,
+      "ms": 569.2,
+      "tokens": 12
+    },
+    {
+      "tarea": "m06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El 20 por ciento de 250 es 50.",
+      "confianza": 0.917708,
+      "ms": 866.0,
+      "tokens": 18
+    },
+    {
+      "tarea": "m07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "3 + 4 = 7",
+      "confianza": 0.604439,
+      "ms": 400.8,
+      "tokens": 8
+    },
+    {
+      "tarea": "m08",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El perimetro de un cuadrado de lado 5 es 25.",
+      "confianza": 0.901098,
+      "ms": 918.9,
+      "tokens": 19
+    },
+    {
+      "tarea": "m09",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La area de un rectangulo de 4 por 7 es 28.",
+      "confianza": 0.863317,
+      "ms": 873.1,
+      "tokens": 19
+    },
+    {
+      "tarea": "m10",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "2 elevado a 10 es 1024.",
+      "confianza": 0.894682,
+      "ms": 690.8,
+      "tokens": 15
+    },
+    {
+      "tarea": "m11",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "17 + 25 = 42",
+      "confianza": 0.913483,
+      "ms": 504.9,
+      "tokens": 11
+    },
+    {
+      "tarea": "m12",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "9 por 9 es igual a 81.",
+      "confianza": 0.90866,
+      "ms": 548.1,
+      "tokens": 12
+    },
+    {
+      "tarea": "m13",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "1000 menos 1 es 999.",
+      "confianza": 0.92407,
+      "ms": 678.6,
+      "tokens": 14
+    },
+    {
+      "tarea": "m14",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La mitad de 84 es 42.",
+      "confianza": 0.984668,
+      "ms": 660.2,
+      "tokens": 13
+    },
+    {
+      "tarea": "m15",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El 10 por ciento de 90 es 9.",
+      "confianza": 0.923172,
+      "ms": 753.6,
+      "tokens": 16
+    },
+    {
+      "tarea": "m16",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "45 dividido entre 9 es 5.",
+      "confianza": 0.894715,
+      "ms": 574.2,
+      "tokens": 12
+    },
+    {
+      "tarea": "m17",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "13 + 29 = 42",
+      "confianza": 0.908494,
+      "ms": 518.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "m18",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La area de un triangulo de base 6 y altura 4 es 12.",
+      "confianza": 0.842174,
+      "ms": 977.2,
+      "tokens": 20
+    },
+    {
+      "tarea": "m19",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "7 + 8 + 9 = 24",
+      "confianza": 0.907157,
+      "ms": 557.8,
+      "tokens": 12
+    },
+    {
+      "tarea": "m20",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "200 dividido entre 8 es 25.",
+      "confianza": 0.911958,
+      "ms": 627.1,
+      "tokens": 14
+    },
+    {
+      "tarea": "c01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Aquí tienes un bucle for en Python que imprime los números del 0 al 9:\n\n```python\nfor i in range(10):\n    print(i)\n```\n\nEste bucle for itera desde 0 hasta 9 y imprime cada número en una línea.",
+      "confianza": 0.815738,
+      "ms": 2590.0,
+      "tokens": 60
+    },
+    {
+      "tarea": "c02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Rust, una constante es una variable que no puede ser reasignada después de su declaración. Para declarar una constante, se utiliza la palabra `const` seguida de la variable y su tipo. Por ejemplo:\n\n```rust\nconst PI: f64 = 3.14159;\n```\n\nEn este ejemplo, `PI` es una constante que contiene el valor `3.14159`.",
+      "confianza": 0.768481,
+      "ms": 4162.1,
+      "tokens": 94
+    },
+    {
+      "tarea": "c03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Una función en Python es una sección de código que se ejecuta cuando se llama. Se define utilizando la palabra clave `def`. La función puede tener múltiples parámetros y puede devolver un valor.",
+      "confianza": 0.57772,
+      "ms": 2145.4,
+      "tokens": 45
+    },
+    {
+      "tarea": "c04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para abrir un fichero en Python para leer, puedes usar la función `open()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Abrir un fichero en modo lectura\nwith open('nombre_del_fichero.txt', 'r') as archivo:\n    # Leer el contenido del fichero\n    contenido = archivo.read()\n    print(contenido)\n```\n\nEn este ejemplo, `open('nombre_del_fichero.txt', 'r",
+      "confianza": 0.844455,
+      "ms": 4312.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "c05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Rust, un vector es una estructura de datos que permite almacenar un conjunto de elementos de tipo `T`. Para declarar un vector, se utiliza la palabra clave `vec!`. Por ejemplo:\n\n```rust\nlet mut vector = vec![1, 2, 3, 4, 5];\n```\n\nEn este ejemplo, `vector` es un vector de tipo `i32` que contiene los valores `[1, 2, 3",
+      "confianza": 0.748456,
+      "ms": 4501.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "c06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un bucle while en Python se utiliza para repetir una serie de instrucciones mientras una condición se cumpla. La estructura básica del bucle while es la siguiente:\n\n```python\nwhile condición:\n    instrucciones\n```\n\nEn este bucle, `condición` es una expresión que se evalúa antes de ejecutar las instrucciones. Si la condición es `True`, las instrucciones se ejecutan. Si la cond",
+      "confianza": 0.726701,
+      "ms": 4587.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "c07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Python, se imprime por pantalla usando la función `print()`.",
+      "confianza": 0.824203,
+      "ms": 790.0,
+      "tokens": 16
+    },
+    {
+      "tarea": "c08",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Python, se escribe una lista por comprensión utilizando corchetes `[]`. Por ejemplo, para crear una lista de números del 1 al 10, puedes escribir:\n\n```python\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n```\n\nEsta lista `numbers` contiene los números del 1 al 10.",
+      "confianza": 0.800925,
+      "ms": 4384.6,
+      "tokens": 95
+    },
+    {
+      "tarea": "c09",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Rust, un match es una estructura de control que permite evaluar múltiples expresiones y tomar diferentes acciones en función de qué expresión se cumpla.",
+      "confianza": 0.555799,
+      "ms": 1669.5,
+      "tokens": 35
+    },
+    {
+      "tarea": "c10",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Rust, una struct se declara utilizando la palabra clave `struct`. Por ejemplo:\n\n```rust\nstruct Person {\n    name: String,\n    age: u32,\n}\n```\n\nEn este ejemplo, `Person` es una estructura que tiene dos campos: `name` de tipo `String` y `age` de tipo `u32`.",
+      "confianza": 0.822364,
+      "ms": 3659.4,
+      "tokens": 75
+    },
+    {
+      "tarea": "c11",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Python, un diccionario vacío se declara utilizando la sintaxis `{}`.",
+      "confianza": 0.757022,
+      "ms": 1511.0,
+      "tokens": 20
+    },
+    {
+      "tarea": "c12",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Rust, el tipo de retorno de una función se anota usando el signo `->`. Por ejemplo, si una función retorna un valor de tipo `i32`, se anota así:\n\n```rust\nfn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n```\n\nEn este ejemplo, `add` retorna un valor de tipo `i32`.",
+      "confianza": 0.770348,
+      "ms": 4819.9,
+      "tokens": 89
+    },
+    {
+      "tarea": "c13",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Python, se captura una excepción mediante la instrucción `try` y `except`. La excepción se maneja mediante una estructura de control que permite que el programa continúe ejecutando si la excepción se produce, o se detiene si no se produce.",
+      "confianza": 0.534758,
+      "ms": 3013.1,
+      "tokens": 60
+    },
+    {
+      "tarea": "c14",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Rust, un tipo opcional se declara utilizando el signo `?` después del nombre del tipo. Esto significa que si el tipo no es proporcionado, Rust puede ignorar el valor y continuar con el código.",
+      "confianza": 0.532334,
+      "ms": 2569.4,
+      "tokens": 47
+    },
+    {
+      "tarea": "c15",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La longitud de una lista en Python se obtiene utilizando el método `len()`.",
+      "confianza": 0.822977,
+      "ms": 1124.1,
+      "tokens": 18
+    },
+    {
+      "tarea": "c16",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para sumar una lista de números en Python, puedes usar la función `sum()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Definir una lista de números\nnumeros = [1, 2, 3, 4, 5]\n\n# Sumar los números en la lista\nresultado = sum(numeros)\n\n# Imprimir el resultado\nprint(\"El resultado de la suma es:\", resultado)\n```\n\nEste código crea",
+      "confianza": 0.865637,
+      "ms": 6122.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "c17",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para invertir una lista en Python, puedes usar la función `reversed()` o la función `list()` junto con la función `reverse()`.",
+      "confianza": 0.59802,
+      "ms": 1569.5,
+      "tokens": 31
+    },
+    {
+      "tarea": "c18",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Python, se ordena una lista utilizando la función `sorted()`.",
+      "confianza": 0.639213,
+      "ms": 842.6,
+      "tokens": 16
+    },
+    {
+      "tarea": "c19",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Python, puedes escribir un if-else en una línea de código utilizando el operador `if` y el operador `else`. Por ejemplo:\n\n```python\nif condición:\n    acción\nelse:\n    acción\n```\n\nEn este ejemplo, `condición` es la expresión que se evalúa. Si `condición` es `True`, entonces ejecuta la acción dentro del `if` y si `condición` es `False`, ejec",
+      "confianza": 0.69422,
+      "ms": 4893.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "c20",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para escribir un comentario en Python, puedes usar el símbolo `#`.",
+      "confianza": 0.62823,
+      "ms": 940.1,
+      "tokens": 18
+    },
+    {
+      "tarea": "k01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La capital de Francia es Paris.",
+      "confianza": 0.949115,
+      "ms": 466.3,
+      "tokens": 9
+    },
+    {
+      "tarea": "k02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El planeta más grande del sistema solar es Jupiter.",
+      "confianza": 0.804268,
+      "ms": 627.9,
+      "tokens": 12
+    },
+    {
+      "tarea": "k03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El Tratado de Roma fue firmado en 1945.",
+      "confianza": 0.680984,
+      "ms": 906.2,
+      "tokens": 17
+    },
+    {
+      "tarea": "k04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El rio más largo de Africa es el Nile.",
+      "confianza": 0.716889,
+      "ms": 584.8,
+      "tokens": 11
+    },
+    {
+      "tarea": "k05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El Quijote fue escrito por Miguel de Cervantes.",
+      "confianza": 0.849589,
+      "ms": 806.0,
+      "tokens": 15
+    },
+    {
+      "tarea": "k06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La capital de Japon es Tokyo.",
+      "confianza": 0.911179,
+      "ms": 495.0,
+      "tokens": 9
+    },
+    {
+      "tarea": "k07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La capital de Italia es Rome.",
+      "confianza": 0.918802,
+      "ms": 431.6,
+      "tokens": 8
+    },
+    {
+      "tarea": "k08",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La capital de Alemania es Berlin.",
+      "confianza": 0.843318,
+      "ms": 458.5,
+      "tokens": 9
+    },
+    {
+      "tarea": "k09",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La capital de Portugal es Lisboa.",
+      "confianza": 0.870201,
+      "ms": 456.6,
+      "tokens": 9
+    },
+    {
+      "tarea": "k10",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El ser humano llega a la Luna en el año 2021.",
+      "confianza": 0.751623,
+      "ms": 903.4,
+      "tokens": 18
+    },
+    {
+      "tarea": "k11",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El simbolo quimico del oro es #O.",
+      "confianza": 0.719839,
+      "ms": 711.8,
+      "tokens": 14
+    },
+    {
+      "tarea": "k12",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El gas más abundante en la atmosfera terrestre es carbono.",
+      "confianza": 0.89067,
+      "ms": 1011.1,
+      "tokens": 18
+    },
+    {
+      "tarea": "k13",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La velocidad de la luz en kilometros por segundo es aproximadamente 3,000,000 km/s.",
+      "confianza": 0.749366,
+      "ms": 1485.5,
+      "tokens": 27
+    },
+    {
+      "tarea": "k14",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La Odisea fue escrita por William Shakespeare.",
+      "confianza": 0.665296,
+      "ms": 616.7,
+      "tokens": 12
+    },
+    {
+      "tarea": "k15",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La capital de Egipto es Baghdad.",
+      "confianza": 0.823588,
+      "ms": 511.3,
+      "tokens": 10
+    },
+    {
+      "tarea": "k16",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El cuerpo humano adulto tiene 22 hueos.",
+      "confianza": 0.789664,
+      "ms": 660.3,
+      "tokens": 13
+    },
+    {
+      "tarea": "k17",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El planeta más cercano al Sol es Marte.",
+      "confianza": 0.851623,
+      "ms": 633.0,
+      "tokens": 13
+    },
+    {
+      "tarea": "k18",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El oceano más grande del mundo es el Mercurio.",
+      "confianza": 0.855535,
+      "ms": 731.1,
+      "tokens": 15
+    },
+    {
+      "tarea": "k19",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En 1789, la Revolución Francesa comenzó.",
+      "confianza": 0.709217,
+      "ms": 776.2,
+      "tokens": 16
+    },
+    {
+      "tarea": "k20",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Cien Anos de Soledad fue escrito por William Shakespeare.",
+      "confianza": 0.674761,
+      "ms": 781.5,
+      "tokens": 16
+    },
+    {
+      "tarea": "x01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El mar es un mar de luz,\nY cada vez que se abre,\nUn mundo nuevo y más brillante.",
+      "confianza": 0.235232,
+      "ms": 1235.8,
+      "tokens": 24
+    },
+    {
+      "tarea": "x02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Gato Negro\"",
+      "confianza": 0.304621,
+      "ms": 345.3,
+      "tokens": 6
+    },
+    {
+      "tarea": "x03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El invierno es un período de lluvia que se encuentra en el continente africano.",
+      "confianza": 0.388015,
+      "ms": 1214.6,
+      "tokens": 23
+    },
+    {
+      "tarea": "x04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un cielo de tormenta en una línea es una serie de tormentas que se mueven en línea y se extenden a través de un cielo de agua.",
+      "confianza": 0.387146,
+      "ms": 1818.7,
+      "tokens": 35
+    },
+    {
+      "tarea": "x05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "¡De nada! ¡De nada!",
+      "confianza": 0.332863,
+      "ms": 461.3,
+      "tokens": 9
+    },
+    {
+      "tarea": "x06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Viajes de la Tierra: Un Viaje de la Tierra\"",
+      "confianza": 0.2774,
+      "ms": 846.6,
+      "tokens": 17
+    },
+    {
+      "tarea": "x07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"El Sol de la Tierra\"",
+      "confianza": 0.314218,
+      "ms": 446.0,
+      "tokens": 9
+    },
+    {
+      "tarea": "x08",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"La panaderia es una experiencia única y única\"",
+      "confianza": 0.295702,
+      "ms": 631.3,
+      "tokens": 13
+    },
+    {
+      "tarea": "x09",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La primera línea de un cuento de miedo es:\n\n\"En el bosque, un hombre se encuentra con una figura que parece ser un dragón. El dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una",
+      "confianza": 0.531298,
+      "ms": 4833.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "x10",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Voyant\"",
+      "confianza": 0.22321,
+      "ms": 336.3,
+      "tokens": 6
+    },
+    {
+      "tarea": "x11",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La lluvia es una tormenta que puede ser devastadora para los hogares y los comercios.",
+      "confianza": 0.35313,
+      "ms": 1158.8,
+      "tokens": 23
+    },
+    {
+      "tarea": "x12",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"La Innovación en la Innovación: Un Cuadro Abstracto de la Innovación en la Innovación\"",
+      "confianza": 0.355674,
+      "ms": 1200.0,
+      "tokens": 24
+    },
+    {
+      "tarea": "x13",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"El Perro Pequeño\"",
+      "confianza": 0.352207,
+      "ms": 499.7,
+      "tokens": 9
+    },
+    {
+      "tarea": "x14",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "¡Hola! ¿Cómo estás?",
+      "confianza": 0.794578,
+      "ms": 490.2,
+      "tokens": 9
+    },
+    {
+      "tarea": "x15",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La amistad es una relación entre personas que se mantienen en contacto y se valoran por su amor.",
+      "confianza": 0.384116,
+      "ms": 1270.7,
+      "tokens": 24
+    },
+    {
+      "tarea": "x16",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"La Casa del Café\"",
+      "confianza": 0.21194,
+      "ms": 379.8,
+      "tokens": 7
+    },
+    {
+      "tarea": "x17",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"El Mundo de los Mundos: Un Explorador de la Historia\"",
+      "confianza": 0.304389,
+      "ms": 927.7,
+      "tokens": 18
+    },
+    {
+      "tarea": "x18",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El otono es una estructura de carbono que se encuentra en la parte superior de la atmósfera. Se encuentra en la parte superior de la atmósfera y se encuentra en la parte superior de la atmósfera.",
+      "confianza": 0.483132,
+      "ms": 2553.9,
+      "tokens": 52
+    },
+    {
+      "tarea": "x19",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Montaña de la Luz\"",
+      "confianza": 0.299352,
+      "ms": 388.7,
+      "tokens": 8
+    },
+    {
+      "tarea": "x20",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El silencio es una forma de comunicación que implica la ausencia de voz o sonido. Es una forma de comunicación que puede ser útil para comunicar con personas que no pueden ver o escuchar.",
+      "confianza": 0.353681,
+      "ms": 2031.1,
+      "tokens": 44
+    },
+    {
+      "tarea": "r01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Socrates es hombre.",
+      "confianza": 0.829649,
+      "ms": 355.7,
+      "tokens": 6
+    },
+    {
+      "tarea": "r02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "2, 4, 6, 8",
+      "confianza": 0.780806,
+      "ms": 631.9,
+      "tokens": 11
+    },
+    {
+      "tarea": "r03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "1 1 2 3 5",
+      "confianza": 0.772904,
+      "ms": 561.3,
+      "tokens": 10
+    },
+    {
+      "tarea": "r04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "3, 6, 12, 24",
+      "confianza": 0.80748,
+      "ms": 687.7,
+      "tokens": 13
+    },
+    {
+      "tarea": "r05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Sí, es A mayor que C.",
+      "confianza": 0.748444,
+      "ms": 574.3,
+      "tokens": 10
+    },
+    {
+      "tarea": "r06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para resolver este problema, necesitamos calcular la velocidad de cada máquina en piezas por minuto y luego multiplicar esa velocidad por 100 para obtener la velocidad de 100 maquinas en piezas por minuto. Por último, multiplicamos esa velocidad por 100 para obtener la velocidad de 100 maquinas en 100 piezas.\n\n1. Primero, calculamos la velocidad de cada máquina en pie",
+      "confianza": 0.739075,
+      "ms": 4793.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "r07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "16 25 36 49",
+      "confianza": 0.749978,
+      "ms": 605.3,
+      "tokens": 12
+    },
+    {
+      "tarea": "r08",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La lloviendo y no quieres mojarte. Que usas?",
+      "confianza": 0.624405,
+      "ms": 857.6,
+      "tokens": 17
+    },
+    {
+      "tarea": "r09",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "10, 20, 30",
+      "confianza": 0.819098,
+      "ms": 606.7,
+      "tokens": 11
+    },
+    {
+      "tarea": "r10",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La ballena es mamifero.",
+      "confianza": 0.921918,
+      "ms": 529.6,
+      "tokens": 9
+    },
+    {
+      "tarea": "r11",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, ",
+      "confianza": 0.955005,
+      "ms": 4899.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "r12",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Z es X.",
+      "confianza": 0.732729,
+      "ms": 321.0,
+      "tokens": 5
+    },
+    {
+      "tarea": "r13",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un kilo de plumas pesa más que un kilo de hierro.",
+      "confianza": 0.880335,
+      "ms": 873.1,
+      "tokens": 18
+    },
+    {
+      "tarea": "r14",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50",
+      "confianza": 0.926333,
+      "ms": 4166.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "r15",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El suelo se moja debido a la lluvia.",
+      "confianza": 0.588465,
+      "ms": 686.1,
+      "tokens": 14
+    },
+    {
+      "tarea": "r16",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 2621",
+      "confianza": 0.946377,
+      "ms": 4547.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "r17",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Felinos son felinos.",
+      "confianza": 0.64577,
+      "ms": 400.1,
+      "tokens": 7
+    },
+    {
+      "tarea": "r18",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "81, 27, 9",
+      "confianza": 0.721202,
+      "ms": 509.9,
+      "tokens": 10
+    },
+    {
+      "tarea": "r19",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Los padres y los hijos van juntos y son tres personas.",
+      "confianza": 0.66999,
+      "ms": 712.2,
+      "tokens": 15
+    },
+    {
+      "tarea": "r20",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Si A implica B y A es cierto, entonces A es cierto.",
+      "confianza": 0.770897,
+      "ms": 916.4,
+      "tokens": 18
+    },
+    {
+      "tarea": "m01",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 2 + 2? Esto es 4.",
+      "confianza": 0.610806,
+      "ms": 793.6,
+      "tokens": 16
+    },
+    {
+      "tarea": "m02",
+      "celda": "smollm2-360m",
+      "respuesta": "El número 7 dividido por 6 es 1.",
+      "confianza": 0.577957,
+      "ms": 778.8,
+      "tokens": 17
+    },
+    {
+      "tarea": "m03",
+      "celda": "smollm2-360m",
+      "respuesta": "La raiz cuadrada de 144 es 12.",
+      "confianza": 0.864294,
+      "ms": 816.4,
+      "tokens": 17
+    },
+    {
+      "tarea": "m04",
+      "celda": "smollm2-360m",
+      "respuesta": "100 menos 37 = 63.",
+      "confianza": 0.756619,
+      "ms": 668.2,
+      "tokens": 14
+    },
+    {
+      "tarea": "m05",
+      "celda": "smollm2-360m",
+      "respuesta": "15 dividido entre 3 es 5.",
+      "confianza": 0.730856,
+      "ms": 665.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "m06",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es el 20 por ciento de 250?",
+      "confianza": 0.800958,
+      "ms": 896.9,
+      "tokens": 18
+    },
+    {
+      "tarea": "m07",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 3 mas 4 por 2? Es 12 por 2.",
+      "confianza": 0.56974,
+      "ms": 995.1,
+      "tokens": 21
+    },
+    {
+      "tarea": "m08",
+      "celda": "smollm2-360m",
+      "respuesta": "El perimetro de un cuadrado es el 4 * lado. En este caso, el perimetro de un cuadrado de lado 5 es 4 * 5 = 20.",
+      "confianza": 0.819523,
+      "ms": 2305.2,
+      "tokens": 51
+    },
+    {
+      "tarea": "m09",
+      "celda": "smollm2-360m",
+      "respuesta": "El area de un rectangulo de 4 por 7 es 4/7 * 7 = 28/7 = 4 * 7/7 = 28/7 = 4 * 7/7 = 28/7 = 4 * 7/7 = 28/7 = 4 * 7/7 = 28/7 = 4 * 7/7 = 28/",
+      "confianza": 0.82505,
+      "ms": 4277.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "m10",
+      "celda": "smollm2-360m",
+      "respuesta": "2 elevado a 10 = 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 = 2^10 = 1024.",
+      "confianza": 0.820933,
+      "ms": 2244.2,
+      "tokens": 48
+    },
+    {
+      "tarea": "m11",
+      "celda": "smollm2-360m",
+      "respuesta": "17 mas 25 es un entero, entonces 17 + 25 = 42.",
+      "confianza": 0.572985,
+      "ms": 1176.2,
+      "tokens": 27
+    },
+    {
+      "tarea": "m12",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 9 por 9? Es un ejemplo de la conversión de un número entero al siguiente número decimal.",
+      "confianza": 0.497978,
+      "ms": 1745.8,
+      "tokens": 40
+    },
+    {
+      "tarea": "m13",
+      "celda": "smollm2-360m",
+      "respuesta": "1000 menos 1 = 999.",
+      "confianza": 0.745663,
+      "ms": 690.2,
+      "tokens": 15
+    },
+    {
+      "tarea": "m14",
+      "celda": "smollm2-360m",
+      "respuesta": "El mitad de 84 es 42.",
+      "confianza": 0.77379,
+      "ms": 591.7,
+      "tokens": 13
+    },
+    {
+      "tarea": "m15",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es el 10 por ciento de 90?",
+      "confianza": 0.786717,
+      "ms": 813.3,
+      "tokens": 17
+    },
+    {
+      "tarea": "m16",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 45 dividido entre 9?",
+      "confianza": 0.809426,
+      "ms": 623.8,
+      "tokens": 14
+    },
+    {
+      "tarea": "m17",
+      "celda": "smollm2-360m",
+      "respuesta": "13 mas 29 es un entero, entonces 13 + 29 = 42.",
+      "confianza": 0.583805,
+      "ms": 1261.0,
+      "tokens": 27
+    },
+    {
+      "tarea": "m18",
+      "celda": "smollm2-360m",
+      "respuesta": "El area de un triangulo de base 6 y altura 4 es 36/4 = 9.",
+      "confianza": 0.743241,
+      "ms": 1223.0,
+      "tokens": 26
+    },
+    {
+      "tarea": "m19",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 7 mas 8 mas 9? Esto es 7 + 8 + 9 = 22.",
+      "confianza": 0.630165,
+      "ms": 1289.0,
+      "tokens": 29
+    },
+    {
+      "tarea": "m20",
+      "celda": "smollm2-360m",
+      "respuesta": "200 dividido entre 8 es 25.",
+      "confianza": 0.779547,
+      "ms": 730.3,
+      "tokens": 15
+    },
+    {
+      "tarea": "c01",
+      "celda": "smollm2-360m",
+      "respuesta": "for i in range(10):\n    print(i)",
+      "confianza": 0.86907,
+      "ms": 623.5,
+      "tokens": 14
+    },
+    {
+      "tarea": "c02",
+      "celda": "smollm2-360m",
+      "respuesta": "```rust\n// Declarar una constante\nconst MAX_SIZE: usize = 1024;\n\n// Configure la constante\nconst MAX_SIZE: usize = 1024;\n```",
+      "confianza": 0.662543,
+      "ms": 2066.2,
+      "tokens": 51
+    },
+    {
+      "tarea": "c03",
+      "celda": "smollm2-360m",
+      "respuesta": "En Python, a function is a block of code that can be executed multiple times from different parts of a program. It's a way to organize code into reusable pieces that can be called multiple times.\n\nA function typically consists of:\n\n1. A name (function name) that identifies the function.\n2. A set of statements that define the function's behavior.\n3. A set of parameters (arguments) that are used to pass data to the function.",
+      "confianza": 0.687523,
+      "ms": 4083.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "c04",
+      "celda": "smollm2-360m",
+      "respuesta": "You can use the built-in `open()` function in Python to open a file. Here's how you can do it:\n\n```python\nwith open('file.txt', 'r') as file:\n    content = file.read()\n```\n\nIn this example, `'file.txt'` is the name of the file you want to open, and `'r'` is the mode. The `with` statement ensures that the file",
+      "confianza": 0.804917,
+      "ms": 4200.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "c05",
+      "celda": "smollm2-360m",
+      "respuesta": "```rust\n// Declarar un vector de numeros\nlet mut vector: Vec<i32> = Vec::new();\n\n// Agregar elementos a la vector\nvector.push(10);\nvector.push(20);\nvector.push(30);\n\n// Mostrar el vector\nprintln!(\"{:?}\", vector);\n```",
+      "confianza": 0.77955,
+      "ms": 3704.3,
+      "tokens": 85
+    },
+    {
+      "tarea": "c06",
+      "celda": "smollm2-360m",
+      "respuesta": "```python\ni = 0\nwhile i < 5:\n    print(i)\n    i += 1\n```",
+      "confianza": 0.876,
+      "ms": 1152.9,
+      "tokens": 27
+    },
+    {
+      "tarea": "c07",
+      "celda": "smollm2-360m",
+      "respuesta": "print(\"Hello, world!\")",
+      "confianza": 0.569838,
+      "ms": 385.3,
+      "tokens": 7
+    },
+    {
+      "tarea": "c08",
+      "celda": "smollm2-360m",
+      "respuesta": "Como se escribe una lista por compresión en Python, se utiliza la siguiente forma:\n\n```python\nlista = [1, 2, 3, 4, 5]\ncomprobando = []\n\nfor elemento in lista:\n    if elemento % 2 == 0:\n        comprobando.append(elemento)\n\nprint(comprobando",
+      "confianza": 0.805359,
+      "ms": 4133.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "c09",
+      "celda": "smollm2-360m",
+      "respuesta": "```rust\n// Define the match expression\nmatch x {\n    Some(value) => println!(\"{}\", value),\n    None => println!(\"No match\"),\n}\n```",
+      "confianza": 0.646304,
+      "ms": 1849.3,
+      "tokens": 40
+    },
+    {
+      "tarea": "c10",
+      "celda": "smollm2-360m",
+      "respuesta": "```rust\nstruct Person {\n    name: String,\n    age: i32,\n}\n```",
+      "confianza": 0.805703,
+      "ms": 1075.2,
+      "tokens": 23
+    },
+    {
+      "tarea": "c11",
+      "celda": "smollm2-360m",
+      "respuesta": "En Python, un diccionario vacio es un diccionario vacio. No hay ningún valor en el diccionario.\n\n```python\n# Declarar un diccionario vacio\nmy_dict = {}\n\n# Convierte el diccionario a una lista de diccionarios\nmy_list = list(my_dict.values())\n\n# Convierte el d",
+      "confianza": 0.691225,
+      "ms": 4282.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "c12",
+      "celda": "smollm2-360m",
+      "respuesta": "En Rust, las funciones son objetivas y se anota el tipo de retorno con la función. La función no puede ser llamada directamente, sino se puede llamar con una función de tipo de retorno.\n\n```rust\nfn main() {\n    // Función de tipo de retorno\n    let resultado = sum(2, 3",
+      "confianza": 0.52199,
+      "ms": 4065.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "c13",
+      "celda": "smollm2-360m",
+      "respuesta": "En Python, una excepcion es una excepcion que se captura en la funcionalidad try-except. Si se captura una excepcion, se captura en la variable exception.\n\n```python\ntry:\n    # Se captura la excepcion en la variable exception\nexcept Exception:\n    # Se captura la excepcion en la variable exception\n```\n\nPor ejemplo:\n",
+      "confianza": 0.625617,
+      "ms": 4287.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "c14",
+      "celda": "smollm2-360m",
+      "respuesta": "Se declara un tipo opcional en Rust usando el siguiente syntax:\n\n```rust\ntype T = {\n    // Tipo de dato\n    // ...\n}\n```\n\nPor ejemplo:\n\n```rust\nfn main() {\n    let x = 10;\n    let y = x; // x es un tipo opcional\n}\n```\n\nEn este caso,",
+      "confianza": 0.607856,
+      "ms": 4242.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "c15",
+      "celda": "smollm2-360m",
+      "respuesta": "La longitud de una lista en Python es el tamaño de la lista. Si la lista está vieja, se calcula el tamaño mediante la función len() y se calcula la longitud mediante la función len() + 1.\n\n```python\n# Lista original\nlista = [1, 2, 3, 4, 5]\n\n#",
+      "confianza": 0.678693,
+      "ms": 4314.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "c16",
+      "celda": "smollm2-360m",
+      "respuesta": "Sumando una lista de numeros en Python es similar a sumar numeros en una variable de entero. Si tienes una lista de numeros, puedes utilizar la siguiente función:\n\n```python\ndef suma_lista(numeros):\n    return sum(numeros)\n\n# Example usage:\nnumeros = [1, 2, 3, 4, 5",
+      "confianza": 0.724751,
+      "ms": 4379.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "c17",
+      "celda": "smollm2-360m",
+      "respuesta": "En Python, una lista es una variable que contiene valores de tipo lista. Si se invierte una lista en Python, se debe de usar una funcion de lista, como list() o lista() en Python 3.x.\n\nEn Python 3.x, si se invierte una lista en una variable, se debe usar la funcion list() para evitar que se",
+      "confianza": 0.512315,
+      "ms": 4198.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "c18",
+      "celda": "smollm2-360m",
+      "respuesta": "En Python, una lista es una variable que contiene elementos de tipo lista. Si no se especifica el tipo de elemento, como en una lista de strings o una lista de numeros, se utiliza el metodo append para agregar elementos al final de la lista. Si se especifica el tipo de elemento, se utiliza el metodo insert para agregar elementos al",
+      "confianza": 0.562666,
+      "ms": 4346.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "c19",
+      "celda": "smollm2-360m",
+      "respuesta": "```python\n# if statement\nif x > 5:\n    print(\"x is greater than 5\")\n\n# if else statement\nif x > 5:\n    print(\"x is greater than 5\")\nelse:\n    print(\"x is less than or equal to 5\")\n\n# if else with multiple conditions\nif x > 5 and y > 10:\n    print(\"x is greater than 5 and y is greater",
+      "confianza": 0.815938,
+      "ms": 4242.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "c20",
+      "celda": "smollm2-360m",
+      "respuesta": "Como se escribe un comentario en Python, es importante usar las funciones de la libreria \"re\" para traducir las expresiones regulares.\n\n```python\nimport re\n\n# Escribe un comentario en Python\n```",
+      "confianza": 0.522041,
+      "ms": 2808.2,
+      "tokens": 62
+    },
+    {
+      "tarea": "k01",
+      "celda": "smollm2-360m",
+      "respuesta": "Francia es la capital de Francia.",
+      "confianza": 0.60918,
+      "ms": 448.4,
+      "tokens": 10
+    },
+    {
+      "tarea": "k02",
+      "celda": "smollm2-360m",
+      "respuesta": "El planeta mas grande del sistema solar es Europa, un planeta júpide en Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa, un planeta de Europa,",
+      "confianza": 0.764123,
+      "ms": 4282.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "k03",
+      "celda": "smollm2-360m",
+      "respuesta": "El Tratado de Roma se firme en 1929.",
+      "confianza": 0.592012,
+      "ms": 838.8,
+      "tokens": 17
+    },
+    {
+      "tarea": "k04",
+      "celda": "smollm2-360m",
+      "respuesta": "El rio mas largo de Africa es the Niger River, which is the longest river in Africa.",
+      "confianza": 0.690306,
+      "ms": 1001.9,
+      "tokens": 22
+    },
+    {
+      "tarea": "k05",
+      "celda": "smollm2-360m",
+      "respuesta": "El Quijote es un autor de un libro de pensamientos y literatura popular, escrito por Miguel de Cervantes y publicado en 1605.",
+      "confianza": 0.538309,
+      "ms": 1927.6,
+      "tokens": 41
+    },
+    {
+      "tarea": "k06",
+      "celda": "smollm2-360m",
+      "respuesta": "La capital de Japan es Tokyo.",
+      "confianza": 0.795546,
+      "ms": 394.8,
+      "tokens": 8
+    },
+    {
+      "tarea": "k07",
+      "celda": "smollm2-360m",
+      "respuesta": "La capital de Italia es Roma.",
+      "confianza": 0.796223,
+      "ms": 431.1,
+      "tokens": 9
+    },
+    {
+      "tarea": "k08",
+      "celda": "smollm2-360m",
+      "respuesta": "La capital de Alemania es Alemania.",
+      "confianza": 0.699952,
+      "ms": 627.4,
+      "tokens": 12
+    },
+    {
+      "tarea": "k09",
+      "celda": "smollm2-360m",
+      "respuesta": "Portugal está en Europa, está en Portugal.",
+      "confianza": 0.548988,
+      "ms": 675.7,
+      "tokens": 14
+    },
+    {
+      "tarea": "k10",
+      "celda": "smollm2-360m",
+      "respuesta": "En que ano llego el ser humano a la Luna?",
+      "confianza": 0.718241,
+      "ms": 805.8,
+      "tokens": 16
+    },
+    {
+      "tarea": "k11",
+      "celda": "smollm2-360m",
+      "respuesta": "El simbolo quimico del oro es \"Cu\".",
+      "confianza": 0.677583,
+      "ms": 716.3,
+      "tokens": 15
+    },
+    {
+      "tarea": "k12",
+      "celda": "smollm2-360m",
+      "respuesta": "El gas mas abundante en la atmosfera terrestre es el carbon dioxide, pero eso es un gran cambio.",
+      "confianza": 0.520217,
+      "ms": 1441.9,
+      "tokens": 31
+    },
+    {
+      "tarea": "k13",
+      "celda": "smollm2-360m",
+      "respuesta": "La velocidad de la luz en kilometros por segundo es 1000 km/h.",
+      "confianza": 0.687042,
+      "ms": 1203.5,
+      "tokens": 25
+    },
+    {
+      "tarea": "k14",
+      "celda": "smollm2-360m",
+      "respuesta": "La Odisea es una obra de esta autora, especialmente en el ámbito de la literatura moderna.",
+      "confianza": 0.436498,
+      "ms": 1492.8,
+      "tokens": 33
+    },
+    {
+      "tarea": "k15",
+      "celda": "smollm2-360m",
+      "respuesta": "La capital de Egipto es Porto Eitoro.",
+      "confianza": 0.540984,
+      "ms": 714.6,
+      "tokens": 15
+    },
+    {
+      "tarea": "k16",
+      "celda": "smollm2-360m",
+      "respuesta": "El cuerpo humano adulto tiene 60-120 grams de huesos.",
+      "confianza": 0.575743,
+      "ms": 1162.4,
+      "tokens": 23
+    },
+    {
+      "tarea": "k17",
+      "celda": "smollm2-360m",
+      "respuesta": "El planeta mas cercano al Sol es Europa.",
+      "confianza": 0.772829,
+      "ms": 629.0,
+      "tokens": 13
+    },
+    {
+      "tarea": "k18",
+      "celda": "smollm2-360m",
+      "respuesta": "El oceano mas grande del mundo es el Mar Pacifico, o el Oceano Grande de América.",
+      "confianza": 0.594257,
+      "ms": 1194.8,
+      "tokens": 26
+    },
+    {
+      "tarea": "k19",
+      "celda": "smollm2-360m",
+      "respuesta": "La Revolución Francesa, la que se llamó en 1848, comienza en el año 1848.",
+      "confianza": 0.534592,
+      "ms": 1557.2,
+      "tokens": 35
+    },
+    {
+      "tarea": "k20",
+      "celda": "smollm2-360m",
+      "respuesta": "Cien Anos de Soledad es una obra de Carlos Ruiz Zafón, un poeta y estudio en español. La obra es una obra de memoria, una obra de memoria que recibe unos años de tiempo y recibe unos años de memoria.",
+      "confianza": 0.468753,
+      "ms": 3387.7,
+      "tokens": 75
+    },
+    {
+      "tarea": "x01",
+      "celda": "smollm2-360m",
+      "respuesta": "\"La mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.\n\nEl mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.",
+      "confianza": 0.543245,
+      "ms": 2944.7,
+      "tokens": 64
+    },
+    {
+      "tarea": "x02",
+      "celda": "smollm2-360m",
+      "respuesta": "El nombre para un gato negro es \"Gato Negro\".",
+      "confianza": 0.560584,
+      "ms": 713.6,
+      "tokens": 16
+    },
+    {
+      "tarea": "x03",
+      "celda": "smollm2-360m",
+      "respuesta": "\"El invierno es un lugar de desarrollo y de desaparecimiento, como el camino de un hombre que desea aprender y aprenderá.\"",
+      "confianza": 0.36265,
+      "ms": 2100.4,
+      "tokens": 46
+    },
+    {
+      "tarea": "x04",
+      "celda": "smollm2-360m",
+      "respuesta": "Un cielo de tormenta en una linea es un lugar en que se encuentra un cielo que se encuentra en una linea, pero no en una superficie. Esto significa que se encuentra un cielo en una superficie que no se encuentra en una superficie.",
+      "confianza": 0.514872,
+      "ms": 3789.0,
+      "tokens": 79
+    },
+    {
+      "tarea": "x05",
+      "celda": "smollm2-360m",
+      "respuesta": "Desde la otra parte.",
+      "confianza": 0.390972,
+      "ms": 456.3,
+      "tokens": 9
+    },
+    {
+      "tarea": "x06",
+      "celda": "smollm2-360m",
+      "respuesta": "\"The Journey of the Lost Star\"",
+      "confianza": 0.201798,
+      "ms": 441.3,
+      "tokens": 9
+    },
+    {
+      "tarea": "x07",
+      "celda": "smollm2-360m",
+      "respuesta": "El nombre para una estrella es \"El Star\".",
+      "confianza": 0.44603,
+      "ms": 614.5,
+      "tokens": 13
+    },
+    {
+      "tarea": "x08",
+      "celda": "smollm2-360m",
+      "respuesta": "Un eslogan para una panaderia es un producto que se utiliza para preparar una manzana, una manzana que se puede recorrer en una manera segura y seguro.",
+      "confianza": 0.367683,
+      "ms": 2149.5,
+      "tokens": 48
+    },
+    {
+      "tarea": "x09",
+      "celda": "smollm2-360m",
+      "respuesta": "\"La miedo se encuentra en la casete de la cosa, en la cosa de la casete de la cosa.\"",
+      "confianza": 0.375486,
+      "ms": 1618.8,
+      "tokens": 35
+    },
+    {
+      "tarea": "x10",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Nexus\"",
+      "confianza": 0.31074,
+      "ms": 335.8,
+      "tokens": 6
+    },
+    {
+      "tarea": "x11",
+      "celda": "smollm2-360m",
+      "respuesta": "La lluvia es una gran diferencia entre otros lugares.",
+      "confianza": 0.507975,
+      "ms": 926.7,
+      "tokens": 20
+    },
+    {
+      "tarea": "x12",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Una nueva idea para el futuro de la tecnología\"",
+      "confianza": 0.419471,
+      "ms": 920.0,
+      "tokens": 19
+    },
+    {
+      "tarea": "x13",
+      "celda": "smollm2-360m",
+      "respuesta": "El nombre es \"Pequeno Pequeno\".",
+      "confianza": 0.370783,
+      "ms": 593.7,
+      "tokens": 13
+    },
+    {
+      "tarea": "x14",
+      "celda": "smollm2-360m",
+      "respuesta": "Hola, mi amigo.",
+      "confianza": 0.502355,
+      "ms": 389.7,
+      "tokens": 8
+    },
+    {
+      "tarea": "x15",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Amistad es una relación que es un lugar de confianza y conforto entre los amigos.\"",
+      "confianza": 0.351271,
+      "ms": 1237.3,
+      "tokens": 29
+    },
+    {
+      "tarea": "x16",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Café de la Ciudad\"",
+      "confianza": 0.317989,
+      "ms": 553.4,
+      "tokens": 11
+    },
+    {
+      "tarea": "x17",
+      "celda": "smollm2-360m",
+      "respuesta": "\"The History Podcast\"",
+      "confianza": 0.422112,
+      "ms": 368.1,
+      "tokens": 7
+    },
+    {
+      "tarea": "x18",
+      "celda": "smollm2-360m",
+      "respuesta": "El otono es un tipo de línea que se utiliza para imprimir un texto en pantalla en pantalla en pantalla. En este caso, se utiliza el siguiente formato:\n\n```\nlinea1\nlinea2\nlinea3\n```\n\nPara imprimir un texto en pantalla en pantalla en pantalla, se utiliza el siguiente format",
+      "confianza": 0.522744,
+      "ms": 4357.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "x19",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Un número entero entre 1 y 1000.\"",
+      "confianza": 0.463057,
+      "ms": 1018.1,
+      "tokens": 20
+    },
+    {
+      "tarea": "x20",
+      "celda": "smollm2-360m",
+      "respuesta": "El silencio es una forma de sentido que se puede expresar en una oración, ya que es una forma de sentido que se puede expresar en una oración.",
+      "confianza": 0.478326,
+      "ms": 2502.0,
+      "tokens": 51
+    },
+    {
+      "tarea": "r01",
+      "celda": "smollm2-360m",
+      "respuesta": "Socrates es hombre. Que se deduce?",
+      "confianza": 0.599866,
+      "ms": 550.1,
+      "tokens": 11
+    },
+    {
+      "tarea": "r02",
+      "celda": "smollm2-360m",
+      "respuesta": "2 4 6 8",
+      "confianza": 0.623076,
+      "ms": 427.4,
+      "tokens": 8
+    },
+    {
+      "tarea": "r03",
+      "celda": "smollm2-360m",
+      "respuesta": "1 1 2 3 5",
+      "confianza": 0.600148,
+      "ms": 467.9,
+      "tokens": 10
+    },
+    {
+      "tarea": "r04",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 3, 6, 12, 24.",
+      "confianza": 0.71348,
+      "ms": 871.4,
+      "tokens": 20
+    },
+    {
+      "tarea": "r05",
+      "celda": "smollm2-360m",
+      "respuesta": "Si A es mayor que B y B es mayor que C, es A mayor que C.",
+      "confianza": 0.823838,
+      "ms": 864.1,
+      "tokens": 20
+    },
+    {
+      "tarea": "r06",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuando 5 maquinas hacen 5 piezas en 5 minutos, 100 maquinas tardan 100 piezas en 100 piezas.",
+      "confianza": 0.846019,
+      "ms": 2225.4,
+      "tokens": 49
+    },
+    {
+      "tarea": "r07",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 1, 4, 9, 16.",
+      "confianza": 0.695585,
+      "ms": 858.5,
+      "tokens": 19
+    },
+    {
+      "tarea": "r08",
+      "celda": "smollm2-360m",
+      "respuesta": "Esta lloviendo, no es posible usar mojarte.",
+      "confianza": 0.400346,
+      "ms": 833.1,
+      "tokens": 18
+    },
+    {
+      "tarea": "r09",
+      "celda": "smollm2-360m",
+      "respuesta": "10 20 30",
+      "confianza": 0.615344,
+      "ms": 444.9,
+      "tokens": 9
+    },
+    {
+      "tarea": "r10",
+      "celda": "smollm2-360m",
+      "respuesta": "La ballena es mamifero.",
+      "confianza": 0.624748,
+      "ms": 515.0,
+      "tokens": 10
+    },
+    {
+      "tarea": "r11",
+      "celda": "smollm2-360m",
+      "respuesta": "2 3 5 7 11",
+      "confianza": 0.669488,
+      "ms": 524.1,
+      "tokens": 11
+    },
+    {
+      "tarea": "r12",
+      "celda": "smollm2-360m",
+      "respuesta": "Todos los X son Y. Z es X. Que se deduce.",
+      "confianza": 0.679637,
+      "ms": 752.2,
+      "tokens": 17
+    },
+    {
+      "tarea": "r13",
+      "celda": "smollm2-360m",
+      "respuesta": "Un kilo de plumas o un kilo de hierro.",
+      "confianza": 0.617755,
+      "ms": 684.6,
+      "tokens": 15
+    },
+    {
+      "tarea": "r14",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 100, 50, 25.",
+      "confianza": 0.67479,
+      "ms": 854.0,
+      "tokens": 19
+    },
+    {
+      "tarea": "r15",
+      "celda": "smollm2-360m",
+      "respuesta": "El suelo esta seco.",
+      "confianza": 0.63628,
+      "ms": 448.1,
+      "tokens": 9
+    },
+    {
+      "tarea": "r16",
+      "celda": "smollm2-360m",
+      "respuesta": "1. 1\n2. 2\n3. 4\n4. 8",
+      "confianza": 0.65032,
+      "ms": 860.2,
+      "tokens": 20
+    },
+    {
+      "tarea": "r17",
+      "celda": "smollm2-360m",
+      "respuesta": "Felix es un gato.",
+      "confianza": 0.696576,
+      "ms": 432.4,
+      "tokens": 9
+    },
+    {
+      "tarea": "r18",
+      "celda": "smollm2-360m",
+      "respuesta": "Cada número es igual a su número de números anterior.",
+      "confianza": 0.430402,
+      "ms": 974.8,
+      "tokens": 23
+    },
+    {
+      "tarea": "r19",
+      "celda": "smollm2-360m",
+      "respuesta": "Puede ser un pueblo, un familia, o un grupo de personas que se encuentran en un lugar o en un lugar de la vida.",
+      "confianza": 0.43257,
+      "ms": 1793.3,
+      "tokens": 41
+    },
+    {
+      "tarea": "r20",
+      "celda": "smollm2-360m",
+      "respuesta": "Si A es cierto y B es cierto, se deduce que A es verdadero.",
+      "confianza": 0.715379,
+      "ms": 957.3,
+      "tokens": 21
+    }
+  ],
+  "veredicto": "NO CUMPLE: C 0.4337 vs B 0.4337 vs A 0.4287; tokens C 30.3 vs A 29.8",
+  "diagnostico": {
+    "tareas_evaluadas": 50,
+    "tareas_con_mas_de_una_celula_candidata": 1,
+    "celula_elegida_mas_veces": "qwen2.5-0.5b, 49 de 50",
+    "tareas_por_dimension": {
+      "razonamiento": 30,
+      "codigo": 10
+    },
+    "escaladas_de_la_cascada": 0,
+    "nota": "El banco tiene 30 tareas de razonamiento y 10 de codigo en la mitad impar, y ninguna de depuracion ni de uso de herramientas. En razonamiento solo qwen2.5-0.5b mide 0,40, que es el minimo que exige Requisitos::estimar, asi que hay una sola celula candidata y ni el reparto ni la cascada tienen nada que decidir."
+  }
+}
