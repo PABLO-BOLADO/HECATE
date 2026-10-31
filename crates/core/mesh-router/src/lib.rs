@@ -36,6 +36,7 @@ pub mod bayesian_peer;
 pub mod cost;
 pub mod error;
 pub mod expert_catalog;
+pub mod expert_profile;
 pub mod expert_router;
 pub mod route;
 pub mod session_hash;
@@ -52,6 +53,10 @@ pub use cost::{
 };
 pub use error::{RoutingError, RoutingFailure};
 pub use expert_catalog::{ExpertCatalog, Experto, UbicacionPesos};
+pub use expert_profile::{
+    Carencia, CelulaPerfilada, Dimension, ExpertProfile, Reparto, Requisitos, carencia,
+    shortfall_matching,
+};
 pub use expert_router::{
     ExpertHandle, ExpertRegistry, ExpertRouter, ExpertSelection, LOCAL_PREFERENCE_MS,
     LatencyEstimate, LocalFirstExpertRouter, NodeId, Query, SkillTag,
