@@ -1,0 +1,244 @@
+{
+  "_about": "Reparto por carencia sobre las cinco celulas heterogeneas del prompt 48. Replica la regla de shortfall_matching: entre las que cumplen el minimo con margen, la de menor coste. Las filas se publican para que cualquiera pueda contrastarlas con la implementacion en Rust.",
+  "margen": 0.05,
+  "minimos": {
+    "razonamiento": 0.4,
+    "codigo": 0.4,
+    "depuracion": 0.4,
+    "uso_herramientas": 0.4
+  },
+  "tareas": 20,
+  "modelos": 5,
+  "modelos_distintos_elegidos": 2,
+  "reparto": {
+    "qwen2.5-coder-0.5b": 15,
+    "qwen2.5-0.5b": 5
+  },
+  "filas": [
+    {
+      "numero": 1,
+      "dimension": "razonamiento",
+      "prompt": "Cuanto es 17 + 25? Solo el numero.",
+      "elegida": "qwen2.5-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-3b"
+      ]
+    },
+    {
+      "numero": 2,
+      "dimension": "razonamiento",
+      "prompt": "Cuanto es 9 por 7? Solo el numero.",
+      "elegida": "qwen2.5-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-3b"
+      ]
+    },
+    {
+      "numero": 3,
+      "dimension": "razonamiento",
+      "prompt": "Todo A es B y todo B es C. Todo A es C? Si o no.",
+      "elegida": "qwen2.5-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-3b"
+      ]
+    },
+    {
+      "numero": 4,
+      "dimension": "razonamiento",
+      "prompt": "Continua 2 4 8 16. Solo el siguiente.",
+      "elegida": "qwen2.5-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-3b"
+      ]
+    },
+    {
+      "numero": 5,
+      "dimension": "razonamiento",
+      "prompt": "Salgo a las 10 y tardo 3 horas. A que hora llego?",
+      "elegida": "qwen2.5-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-3b"
+      ]
+    },
+    {
+      "numero": 6,
+      "dimension": "codigo",
+      "prompt": "Funcion Python que sume una lista. Solo codigo.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b",
+        "smollm2-135m"
+      ]
+    },
+    {
+      "numero": 7,
+      "dimension": "codigo",
+      "prompt": "Funcion Python que diga si n es par. Solo codigo.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b",
+        "smollm2-135m"
+      ]
+    },
+    {
+      "numero": 8,
+      "dimension": "codigo",
+      "prompt": "Funcion Python que invierta una cadena. Solo codigo.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b",
+        "smollm2-135m"
+      ]
+    },
+    {
+      "numero": 9,
+      "dimension": "codigo",
+      "prompt": "Funcion Python que de el mayor de una lista.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b",
+        "smollm2-135m"
+      ]
+    },
+    {
+      "numero": 10,
+      "dimension": "codigo",
+      "prompt": "Funcion Python que cuente vocales de s.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b",
+        "smollm2-135m"
+      ]
+    },
+    {
+      "numero": 11,
+      "dimension": "depuracion",
+      "prompt": "def f(x): return x + 1 falla al llamar f(). Causa?",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b"
+      ]
+    },
+    {
+      "numero": 12,
+      "dimension": "depuracion",
+      "prompt": "lista = []; lista[0] da IndexError. Causa?",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b"
+      ]
+    },
+    {
+      "numero": 13,
+      "dimension": "depuracion",
+      "prompt": "d = {}; d['a'] da KeyError. Causa?",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b"
+      ]
+    },
+    {
+      "numero": 14,
+      "dimension": "depuracion",
+      "prompt": "while x < 10: print(x) no termina. Causa?",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b"
+      ]
+    },
+    {
+      "numero": 15,
+      "dimension": "depuracion",
+      "prompt": "def f(): x = 1 devuelve None. Causa?",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b"
+      ]
+    },
+    {
+      "numero": 16,
+      "dimension": "uso_herramientas",
+      "prompt": "JSON con ok igual a true. Solo JSON.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b"
+      ]
+    },
+    {
+      "numero": 17,
+      "dimension": "uso_herramientas",
+      "prompt": "JSON con n igual a 3. Solo JSON.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b"
+      ]
+    },
+    {
+      "numero": 18,
+      "dimension": "uso_herramientas",
+      "prompt": "JSON con lista igual a lista vacia. Solo JSON.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b"
+      ]
+    },
+    {
+      "numero": 19,
+      "dimension": "uso_herramientas",
+      "prompt": "JSON con nombre igual a hola. Solo JSON.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b"
+      ]
+    },
+    {
+      "numero": 20,
+      "dimension": "uso_herramientas",
+      "prompt": "JSON con a igual 1 y b igual 2. Solo JSON.",
+      "elegida": "qwen2.5-coder-0.5b",
+      "candidatas": [
+        "qwen2.5-0.5b",
+        "qwen2.5-coder-0.5b",
+        "smollm2-360m",
+        "qwen2.5-3b"
+      ]
+    }
+  ]
+}
