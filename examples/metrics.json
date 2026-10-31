@@ -6,7 +6,7 @@
   "rust_tests": 1021,
   "rust_tests_run_default": 1015,
   "rust_tests_ignored": 6,
-  "python_tests": 501,
+  "python_tests": 531,
   "verify_steps": 18,
   "verify_steps_without_rust": 13,
   "docs_count": 127,

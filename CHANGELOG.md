@@ -11,6 +11,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **`hecate.runtime.router_slm`**, la consciencia de una célula: decide `answer` o `delegate` en vez
+  de elegir *a quién* preguntar, que es lo único que hacía `classify_skill`. El parseo nunca lanza y
+  acepta dos formas —objeto JSON y `action: <valor>` al principio de una línea—, con la decisión por
+  omisión en **responder** (`delegar` cuesta dos latencias y puede fallar; responder cuesta una).
+  30 tests centrados en el camino de fallo, que medido es un tercio del tráfico. Ver
+  `docs/benchmarks/router-slm.md`.
+- **`scripts/measure-router-slm.py`**: el instrumento de la decisión, con dos modelos locales y
+  **cuatro** cifras que sólo tienen sentido juntas (`cobertura`, `acierto_sin_omision`,
+  `tasa_delegacion`, `acierto_decision`). Resultado medido: `qwen2.5-0.5b` acierta 0,59 frente al
+  0,50 de «delegar siempre» —**+9 puntos, p ≈ 0,07, no significativo**— y su `tasa_delegacion` es
+  0,944, es decir **no discrimina**. `smollm2-360m` tiene **cobertura 0,00** y no es viable.
+
 - **`hecate.ncm_tokenizer.corpus`**, el reparto del corpus fijado por **hash de la ruta** del
   documento y no recalculado en cada corrida. El reparto anterior se movía al escribir
   documentación —114 documentos daban 12,34 % de línea base y 119 daban 10,70 %, sin tocar código—,

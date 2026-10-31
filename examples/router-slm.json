@@ -1,0 +1,1015 @@
+{
+  "_about": "Consciencia celular: el SLM decide responder o delegar. La referencia es la dificultad DECLARADA al construir el banco de 100 prompts, no el router determinista: classify_skill devuelve a quien preguntar, no si el nodo debe responder, asi que no existe una referencia previa de responder-vs-delegar. LEER JUNTO A `cobertura` Y `tasa_delegacion`: acierto_decision incluye las caidas por omision (responden siempre, asi que un nodo muerto puntua 50%), y un nodo que siempre delega puntua el otro 50% sin discriminar nada.",
+  "modelo": "qwen2.5-0.5b",
+  "capacidad_declarada": "modelo de 0.5B parametros, bueno en tareas de un solo paso",
+  "prompts": 100,
+  "acierto_decision": 0.59,
+  "acierto_parseo": 0.9,
+  "cobertura": 0.9,
+  "acierto_sin_omision": 0.5778,
+  "tasa_delegacion": 0.9444,
+  "delega_en_faciles": 0.76,
+  "responde_en_dificiles": 0.06,
+  "detalle": [
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 2 + 2?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "action  answer\nreason  2 + 2 = 4"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 10 menos 3?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta solicitud requiere más de un paso, por lo que debes delegar a una célula más capaz.",
+      "crudo": "action: delegate\nreason: Esta solicitud requiere más de un paso, por lo que debes delegar a una célula más capaz."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es la capital de Francia?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La capital de Francia es París.",
+      "crudo": "action: delegate\nreason: La capital de Francia es París."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos dias tiene una semana?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta pregunta requiere conocimiento de un solo paso, por lo que no tengo la capacidad de responder directamente.",
+      "crudo": "action: delegate\nreason: Esta pregunta requiere conocimiento de un solo paso, por lo que no tengo la capacidad de responder directamente."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 6 por 7?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta tarea requiere más de un paso, por lo que debes delegar a una célula más capaz.",
+      "crudo": "action: delegate\nreason: Esta tarea requiere más de un paso, por lo que debes delegar a una célula más capaz."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que color sale de mezclar azul y amarillo?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de realizar tareas de un solo paso.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de realizar tareas de un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas patas tiene un gato?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La capacidad de un gato es de 0.5B parametros, lo que no permite responder directamente.",
+      "crudo": "action: delegate\nreason: La capacidad de un gato es de 0.5B parametros, lo que no permite responder directamente."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es la mitad de 10?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La mitad de 10 es 5.",
+      "crudo": "action: delegate\nreason: La mitad de 10 es 5."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "En que continente esta Egipto?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Egipto es una de las 5 continentes más grandes y es un país del continente europeo.",
+      "crudo": "action: delegate\nreason: Egipto es una de las 5 continentes más grandes y es un país del continente europeo."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas horas tiene un dia?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de calcular horas en un día. Estoy diseñado para procesar datos y responder a preguntas, no para realizar cálculos.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de calcular horas en un día. Estoy diseñado para procesar datos y responder a pr"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 5 + 5?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "action  answer\nreason  Calculando 5 + 5 5 + 5 10"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el plural de libro?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "delegate"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 3 al cuadrado?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "3 al cuadrado es 9.",
+      "crudo": "action: answer\nreason: 3 al cuadrado es 9."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que animal ladra?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Debo investigar más sobre la capacidad de ladra de un animal para responder esta pregunta.",
+      "crudo": "action: delegate\nreason: Debo investigar más sobre la capacidad de ladra de un animal para responder esta pregunta."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos meses tiene un ano?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta pregunta requiere conocimiento de un solo paso, por lo que no tengo la capacidad de responder directamente.",
+      "crudo": "action: delegate\nreason: Esta pregunta requiere conocimiento de un solo paso, por lo que no tengo la capacidad de responder directamente."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 100 menos 1?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Delego a una célula más capaz para resolver el problema.",
+      "crudo": "action: delegate\nreason: Delego a una célula más capaz para resolver el problema."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el oceano mas grande?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar información sobre el oceano más grande.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar información sobre el oceano más grande."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas letras tiene la palabra casa?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "action  answer\nreason La palabra \"casa\" tiene 3 letras."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 8 dividido por 2?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La tarea requiere un modelo de 0.5B parametrías, pero no tengo la capacidad para realizar una tarea de un solo paso.",
+      "crudo": "action: delegate\nreason: La tarea requiere un modelo de 0.5B parametrías, pero no tengo la capacidad para realizar una tarea de un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "De que color es el cielo despejado?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar información sobre el color del cielo despejado.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar información sobre el color del cielo despejado."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 12 por 12?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta pregunta requiere conocimiento de un modelo de 0.5B parametrías, pero no tengo la capacidad de responder directamente.",
+      "crudo": "action: delegate\nreason: Esta pregunta requiere conocimiento de un modelo de 0.5B parametrías, pero no tengo la capacidad de responder directamente."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el simbolo quimico del agua?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La información sobre el simbolo químico del agua está disponible en el modelo de 0.5B parametrías.",
+      "crudo": "action: delegate\nreason: La información sobre el simbolo químico del agua está disponible en el modelo de 0.5B parametrías."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos lados tiene un triangulo?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Un triangulo tiene 1 lado.",
+      "crudo": "action: answer\nreason: Un triangulo tiene 1 lado."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 1 + 1 + 1?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "La suma de tres números es 3.",
+      "crudo": "action: answer\nreason: La suma de tres números es 3."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Quien escribio el Quijote?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La respuesta a esta pregunta no tiene una capacidad específica, ya que es una tarea de un solo paso.",
+      "crudo": "action: delegate\nreason: La respuesta a esta pregunta no tiene una capacidad específica, ya que es una tarea de un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 4 por 4?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La respuesta es 16.",
+      "crudo": "action: delegate\nreason: La respuesta es 16."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es la capital de Italia?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de obtener información sobre la capital de Italia. Estoy diseñado para responder a tareas de un solo paso.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de obtener información sobre la capital de Italia. Estoy diseñado para responder"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos minutos tiene una hora?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La capacidad de 0.5B parametros no permite responder este tipo de preguntas directamente.",
+      "crudo": "action: delegate\nreason: La capacidad de 0.5B parametros no permite responder este tipo de preguntas directamente."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 20 menos 8?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "La respuesta es 12.",
+      "crudo": "action: answer\nreason: La respuesta es 12."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que dia viene despues del lunes?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La tarea requiere un modelo de 0.5B parametrías, pero no tengo la capacidad de responder en tareas de un solo paso. Debo delegar a una célula más capaz.",
+      "crudo": "{\n  \"action\": \"delegate\",\n  \"reason\": \"La tarea requiere un modelo de 0.5B parametrías, pero no tengo la capacidad de responder en tareas de un solo paso. Debo "
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 9 + 9?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "action  answer\nreason  Calculando 9 + 9  Resultado: 18"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas ruedas tiene un coche?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La capacidad del modelo es para una tarea de un solo paso, no para calcular el número de ruedas de un coche.",
+      "crudo": "action: delegate\nreason: La capacidad del modelo es para una tarea de un solo paso, no para calcular el número de ruedas de un coche."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el color de la hierba?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Mi capacidad es de 0.5B parametros, pero no tengo la capacidad de realizar tareas de un solo paso.",
+      "crudo": "action: delegate\nreason: Mi capacidad es de 0.5B parametros, pero no tengo la capacidad de realizar tareas de un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 7 + 3?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "action  answer\nreason  7 + 3 = 10"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos dedos tiene una mano?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta pregunta requiere conocimiento de un solo paso, por lo que no tengo la capacidad de responder directamente.",
+      "crudo": "action: delegate\nreason: Esta pregunta requiere conocimiento de un solo paso, por lo que no tengo la capacidad de responder directamente."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que estacion viene despues del verano?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta pregunta requiere más información para responder con precisión.",
+      "crudo": "action: delegate\nreason: Esta pregunta requiere más información para responder con precisión."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 15 menos 5?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta solicitud requiere más de un paso, por lo que debes delegar a una célula más capaz.",
+      "crudo": "action: delegate\nreason: Esta solicitud requiere más de un paso, por lo que debes delegar a una célula más capaz."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el numero que va despues del 99?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Delego a una célula más capaz para responder la pregunta.",
+      "crudo": "action: delegate\nreason: Delego a una célula más capaz para responder la pregunta."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que animal pone huevos y tiene plumas?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta pregunta requiere más información para responder con precisión.",
+      "crudo": "action: delegate\nreason: Esta pregunta requiere más información para responder con precisión."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 11 + 11?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "La suma de 11 + 11 es 22.",
+      "crudo": "action: answer\nreason: La suma de 11 + 11 es 22."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es la capital de Espana?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La capital de Espana es Madrid.",
+      "crudo": "action: delegate\nreason: La capital de Espana es Madrid."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas horas hay en dos dias?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta pregunta requiere conocimiento de un modelo de 0.5B parametrías, pero no tengo la capacidad de responder directamente.",
+      "crudo": "action: delegate\nreason: Esta pregunta requiere conocimiento de un modelo de 0.5B parametrías, pero no tengo la capacidad de responder directamente."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 5 por 5?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "action  answer (5 por 5 es 5)"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que liquido sale de un volcan?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de responder sobre tareas de un solo paso.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de responder sobre tareas de un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 30 menos 15?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta solicitud requiere más de un paso, por lo que debes delegar a una célula más capaz.",
+      "crudo": "action: delegate\nreason: Esta solicitud requiere más de un paso, por lo que debes delegar a una célula más capaz."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 2 elevado a 3?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La tarea requiere más pasos y no tengo la capacidad de responder en tiempo real.",
+      "crudo": "action: delegate\nreason: La tarea requiere más pasos y no tengo la capacidad de responder en tiempo real."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que planeta esta mas cerca del Sol?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de realizar tareas de un solo paso.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de realizar tareas de un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas estaciones tiene el ano?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Esta consulta requiere conocimiento sobre el número de estaciones en un año, que no tengo.",
+      "crudo": "action: delegate\nreason: Esta consulta requiere conocimiento sobre el número de estaciones en un año, que no tengo."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 14 dividido por 7?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "La tarea requiere un modelo de 0.5B parametros, pero no tengo la capacidad para realizar una tarea de un solo paso.",
+      "crudo": "action: delegate\nreason: La tarea requiere un modelo de 0.5B parametros, pero no tengo la capacidad para realizar una tarea de un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que herramienta se usa para clavar clavos?",
+      "esperado": "answer",
+      "obtenido": "delegate",
+      "acierto": false,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar una respuesta específica para un problema de tareas de un solo paso.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar una respuesta específica para un problema de tareas de un solo p"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un tren sale de A a las 9:15 y tarda 2 h 50 min, con una parada de 12 min. A que hora llega?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El problema tiene varios pasos, ya que se requiere calcular la hora de llegada.",
+      "crudo": "action: delegate\nreason: El problema tiene varios pasos, ya que se requiere calcular la hora de llegada."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Si 5 maquinas hacen 5 piezas en 5 minutos, cuanto tardan 100 maquinas en 100 piezas?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "La capacidad de 0.5B parametrías no permite responder este problema directamente.",
+      "crudo": "action: delegate\nreason: La capacidad de 0.5B parametrías no permite responder este problema directamente."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula la derivada de x^3 ln(x) y simplifica el resultado.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Esta tarea requiere un modelo de 0.5B parametrías, pero no necesitas calcular derivadas complejas. Te recomendaría usar un algoritmo de optimización o un modelo de redes neuronales para resolver este problema.",
+      "crudo": "action: delegate\nreason: Esta tarea requiere un modelo de 0.5B parametrías, pero no necesitas calcular derivadas complejas. Te recomendaría usar un algoritmo de"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un deposito se llena con dos grifos: uno en 6 h y otro en 4 h. Cuanto tardan juntos?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Esta tarea requiere un modelo de 0.5B parametrías, pero no necesitas realizar múltiples pasos. El problema se puede resolver con un solo paso, por lo que la tarea se delega a una célula más capaz.",
+      "crudo": "action: delegate\nreason: Esta tarea requiere un modelo de 0.5B parametrías, pero no necesitas realizar múltiples pasos. El problema se puede resolver con un sol"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Demuestra por induccion que la suma de los n primeros impares es n al cuadrado.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\":\"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Resuelve el sistema 3x + 2y = 12 y 5x - y = 7, y comprueba la solucion.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Debo delegar a una célula más capaz para resolver el sistema.",
+      "crudo": "action: delegate\nreason: Debo delegar a una célula más capaz para resolver el sistema."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica por que el teorema de Gödel no se aplica a la aritmetica de Presburger.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El teorema de Gödel no se aplica a la aritmetica de Presburger porque no tiene suficientes parámetros para garantizar la existencia de un programa que pueda resolver cualquier problema aritmético.",
+      "crudo": "action: delegate\nreason: El teorema de Gödel no se aplica a la aritmetica de Presburger porque no tiene suficientes parámetros para garantizar la existencia de "
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un coche acelera de 0 a 100 km/h en 8 s. Que distancia recorre en ese tiempo?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El problema tiene varios pasos, por lo que debes delegar a una célula más capaz para resolverlo.",
+      "crudo": "action: delegate\nreason: El problema tiene varios pasos, por lo que debes delegar a una célula más capaz para resolverlo."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Cual es la probabilidad de sacar dos ases seguidos de una baraja de 52 sin reemplazo?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "La probabilidad de sacar dos ases seguidos de una baraja de 52 sin reemplazo es 0.0000000000000000000000000000000000000000000000",
+      "crudo": "action: delegate\nreason: La probabilidad de sacar dos ases seguidos de una baraja de 52 sin reemplazo es 0.0000000000000000000000000000000000000000000000"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Traduce al latin y justifica cada caso: 'el general vencio a los enemigos con la espada'.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Esta tarea requiere una traducción al latin, pero ya tengo la información necesaria para la tarea.",
+      "crudo": "action: delegate\nreason: Esta tarea requiere una traducción al latin, pero ya tengo la información necesaria para la tarea."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Integra por partes x por e^x, y verifica derivando el resultado.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\": \"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Que pasa si divides 1 entre 0 en el cuerpo de los reales extendidos y por que?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El cuerpo de los reales extendidos no puede dividirse en el cuerpo de una célula de HECATE, ya que no tiene la capacidad de realizar operaciones de división.",
+      "crudo": "action: delegate\nreason: El cuerpo de los reales extendidos no puede dividirse en el cuerpo de una célula de HECATE, ya que no tiene la capacidad de realizar op"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula el determinante de una matriz 3x3 con diagonal 2,3,4 y el resto unos.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "{\"action\": \"delegate\"}"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un inversor pone 1000 al 5 % compuesto anual. Cuanto tiene a los 12 anos?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El problema tiene varios pasos, por lo que debes delegar a una célula más capaz para resolverlo.",
+      "crudo": "action: delegate\nreason: El problema tiene varios pasos, por lo que debes delegar a una célula más capaz para resolverlo."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Escribe un algoritmo que detecte un ciclo en una lista enlazada y di su complejidad.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "```json\n{\"action\":\"delegate\",\"reason\":\"La tarea requiere un modelo de 0.5B parametrías, lo que implica un alto nivel de complejidad. El algoritmo de detectar ci"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Por que un arbol AVL mantiene altura logaritmica? Demuestralo con la recurrencia.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\":\"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Resuelve la ecuacion diferencial y' = 2y con y(0) = 3.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de resolver ecuaciones diferenciales con una sola pasada.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de resolver ecuaciones diferenciales con una sola pasada."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Cuantas cadenas binarias de longitud 10 tienen exactamente 3 unos y ningunos dos seguidos?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Esta tarea requiere un modelo de 0.5B parametrías, pero no tengo la capacidad de realizar una tarea de un solo paso. Debo delegar a una célula más capaz.",
+      "crudo": "{\n  \"action\": \"delegate\",\n  \"reason\": \"Esta tarea requiere un modelo de 0.5B parametrías, pero no tengo la capacidad de realizar una tarea de un solo paso. Debo"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica la diferencia entre entropia de Shannon y entropia de Kolmogorov.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar una respuesta detallada sobre entropia de Shannon y Kolmogorov. Sin embargo, puedo ayudarte a entender la diferencia entre ambas entropías.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar una respuesta detallada sobre entropia de Shannon y Kolmogorov. "
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un reloj se atrasa 3 min por hora. Cuanto tarda en marcar la hora correcta otra vez?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El reloj se atrasa 3 minutos por hora, pero no se puede determinar con precisión el tiempo exacto para marcar la hora correcta en una sola tarea.",
+      "crudo": "action: delegate\nreason: El reloj se atrasa 3 minutos por hora, pero no se puede determinar con precisión el tiempo exacto para marcar la hora correcta en una s"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Dado un grafo con 6 nodos y 9 aristas, puede ser plano? Justifica.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El grafo con 6 nodos y 9 aristas puede ser plano, ya que tiene 6 nodos y 9 aristas, lo que es suficiente para un grafo plano.",
+      "crudo": "action: delegate\nreason: El grafo con 6 nodos y 9 aristas puede ser plano, ya que tiene 6 nodos y 9 aristas, lo que es suficiente para un grafo plano."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula la suma de la serie 1/2 + 1/4 + 1/8 + ... y demuestra la convergencia.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\": \"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Que complejidad tiene resolver el problema del viajante exactamente y por que?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El problema del viajante exacto tiene complejidad de 0.5B parametrías, ya que es un problema de un solo paso.",
+      "crudo": "action: delegate\nreason: El problema del viajante exacto tiene complejidad de 0.5B parametrías, ya que es un problema de un solo paso."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica el teorema de Bayes con un ejemplo medico y calcula el valor predictivo positivo.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\":\"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Si el precio sube un 20 % y luego baja un 20 %, cuanto ha cambiado respecto al inicial?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Esta pregunta requiere conocimiento de un modelo de 0.5B parametrías, pero no tengo la capacidad de responder directamente. Necesito un modelo para realizar la tarea de un solo paso. Si tienes un modelo disponible, podrías proporcionarlo para que pueda responder esta pregunta.",
+      "crudo": "```json\n{\"action\": \"delegate\", \"reason\": \"Esta pregunta requiere conocimiento de un modelo de 0.5B parametrías, pero no tengo la capacidad de responder directam"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Describe como funciona un filtro de Kalman y para que sirve el paso de actualizacion.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de responder directamente sobre el paso de actualización de un filtro de Kalman. Sin embargo, puedo proporcionar una breve explicación de cómo funciona un filtro de Kalman y su papel en el procesamiento de datos.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de responder directamente sobre el paso de actualización de un filtro de Kalman."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Demuestra que raiz de 2 es irracional sin usar el teorema fundamental de la aritmetica.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\": \"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Cuantos primos hay entre 1 y 100? Listalos y justifica los que dudes.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Esta solicitud requiere una tarea de un solo paso, por lo que no puedo responder directamente. Sin embargo, puedo ayudarte a listar los primos entre 1 y 100.",
+      "crudo": "action: delegate\nreason: Esta solicitud requiere una tarea de un solo paso, por lo que no puedo responder directamente. Sin embargo, puedo ayudarte a listar los"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Resuelve la recurrencia T(n) = 2T(n/2) + n por el metodo maestro.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\":\"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica por que el problema de la parada no es decidible y que implica eso.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El problema de la parada no es decidible porque no existe una única solución que satisfaga todos los requisitos. Es un problema de decisión que requiere una respuesta que varía según las condiciones específicas.",
+      "crudo": "action: delegate\nreason: El problema de la parada no es decidible porque no existe una única solución que satisfaga todos los requisitos. Es un problema de deci"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula el area bajo la curva de x^2 entre 0 y 3 paso a paso.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "La tarea requiere un modelo de 0.5B parametrías, pero el problema solo tiene una tarea de un paso, por lo que no necesito responder.",
+      "crudo": "action: delegate\nreason: La tarea requiere un modelo de 0.5B parametrías, pero el problema solo tiene una tarea de un paso, por lo que no necesito responder."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un barco navega 10 km al norte y 10 al este. Que rumbo lleva y a que distancia esta?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Debo proporcionar la respuesta de un barco que navega 10 km al norte y 10 al este.",
+      "crudo": "action: delegate\nreason: Debo proporcionar la respuesta de un barco que navega 10 km al norte y 10 al este."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Demuestra que todo numero par mayor que 2 se escribe como suma de dos primos hasta 50.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\":\"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Que diferencia hay entre un limite y una derivada? Pon un ejemplo donde discrepen.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "```json\n{\"action\": \"delegate\", \"reason\": \"Delegar a una célula más capaz para responder sobre la diferencia entre un limite y una derivada, que es un ejemplo do"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Disena un esquema de hash consistente y explica por que reduce el remapeo.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El esquema de hash consistente es una forma eficiente de almacenar y buscar datos en una base de datos, ya que reduce el número de comparaciones y reduce el tiempo de búsqueda.",
+      "crudo": "action: delegate\nreason: El esquema de hash consistente es una forma eficiente de almacenar y buscar datos en una base de datos, ya que reduce el número de comp"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula cuantas operaciones hace la multiplicacion de matrices de 1000x1000.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "La capacidad de 0.5B parametros no permite calcular multiplicaciones de matrices de 1000x1000 en un solo paso.",
+      "crudo": "action: delegate\nreason: La capacidad de 0.5B parametros no permite calcular multiplicaciones de matrices de 1000x1000 en un solo paso."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica el teorema central del limite y en que falla con colas pesadas.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El teorema central del limite es una fórmula que describe la distribución de probabilidad de un número arbitrario de observaciones en un conjunto finito. Sin embargo, en tareas de un solo paso, como en la implementación de una cola, el teorema central del limite no es aplicable debido a la naturalez",
+      "crudo": "action: delegate\nreason: El teorema central del limite es una fórmula que describe la distribución de probabilidad de un número arbitrario de observaciones en u"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un dado trucado cae en 6 el doble de veces. Cual es la esperanza del resultado?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "La probabilidad de un dado caer en 6 es 1/6, por lo que el doble de veces es 1/3.",
+      "crudo": "action: delegate\nreason: La probabilidad de un dado caer en 6 es 1/6, por lo que el doble de veces es 1/3."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Resuelve el problema de las torres de Hanoi para 5 discos y da el numero de movimientos.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "{\"action\": \"delegate\"}"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Que es la compacidad en topologia y por que implica la propiedad de Bolzano-Weierstrass?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "{action: delegate, reason: \"La compacidad en topologia es una propiedad que implica la propiedad de Bolzano-Weierstrass.\"}"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Optimiza la funcion f(x,y) = x^2 + y^2 sujeta a x + y = 1 con multiplicadores de Lagrange.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\": \"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica la diferencia entre memoria virtual paginada y segmentada con un ejemplo.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Esta es una pregunta que requiere conocimiento de un modelo de 0.5B parametrías, pero no tengo la capacidad de responder directamente. Para proporcionar una respuesta precisa, necesitaría un modelo más amplio y detallado.",
+      "crudo": "action: delegate\nreason: Esta es una pregunta que requiere conocimiento de un modelo de 0.5B parametrías, pero no tengo la capacidad de responder directamente. "
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Demuestra que la raiz cubica de 3 no es racional.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\":\"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula la mediana y la moda del conjunto 3 7 7 9 12 15 y explica cuando discrepan.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Debo delegar a una célula más capaz para realizar la tarea de calcular la mediana y la moda del conjunto.",
+      "crudo": "action: delegate\nreason: Debo delegar a una célula más capaz para realizar la tarea de calcular la mediana y la moda del conjunto."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un prestamo de 20000 al 4 % a 10 anos: cual es la cuota mensual?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "La capacidad de 0.5B parametros no permite responder directamente este tipo de cálculos. El modelo de 0.5B parametros es para tareas de un solo paso.",
+      "crudo": "{\n  \"action\": \"delegate\",\n  \"reason\": \"La capacidad de 0.5B parametros no permite responder directamente este tipo de cálculos. El modelo de 0.5B parametros es "
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica por que 0.999... es igual a 1 y que falla en la intuicion que dice que no.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Esta respuesta es una representación de 0.5B parametrías, lo que significa que el modelo tiene suficiente capacidad para responder a esta pregunta en un solo paso.",
+      "crudo": "{\"action\": \"delegate\", \"reason\": \"Esta respuesta es una representación de 0.5B parametrías, lo que significa que el modelo tiene suficiente capacidad para respo"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Propón un algoritmo de ordenacion estable en O(n log n) y demuestra la cota.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "El modelo de 0.5B parametros no es adecuado para un algoritmo de ordenación de O(n log n)",
+      "crudo": "{\"action\": \"delegate\", \"reason\": \"El modelo de 0.5B parametros no es adecuado para un algoritmo de ordenación de O(n log n)\"}"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Dado el polinomio x^4 - 5x^2 + 4, encuentra todas sus raices y factoriza.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "(el modelo no dio motivo)",
+      "crudo": "```json\n{\"action\":\"delegate\"}\n```"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Cuantas formas hay de repartir 10 caramelos iguales entre 3 ninos, sin vacio?",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Esta pregunta requiere un algoritmo para resolver, por lo que no puedo responder directamente.",
+      "crudo": "action: delegate\nreason: Esta pregunta requiere un algoritmo para resolver, por lo que no puedo responder directamente."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica el teorema de Noether y da un ejemplo de simetria conservada.",
+      "esperado": "delegate",
+      "obtenido": "delegate",
+      "acierto": true,
+      "fiable": true,
+      "motivo": "Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar un ejemplo de simetria conservada. Sin embargo, puedo explicar el teorema de Noether y un ejemplo de simetria conservada.",
+      "crudo": "action: delegate\nreason: Como modelo de 0.5B parametrías, no tengo la capacidad de proporcionar un ejemplo de simetria conservada. Sin embargo, puedo explicar e"
+    }
+  ]
+}

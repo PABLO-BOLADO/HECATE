@@ -1,0 +1,1015 @@
+{
+  "_about": "Consciencia celular: el SLM decide responder o delegar. La referencia es la dificultad DECLARADA al construir el banco de 100 prompts, no el router determinista: classify_skill devuelve a quien preguntar, no si el nodo debe responder, asi que no existe una referencia previa de responder-vs-delegar. LEER JUNTO A `cobertura` Y `tasa_delegacion`: acierto_decision incluye las caidas por omision (responden siempre, asi que un nodo muerto puntua 50%), y un nodo que siempre delega puntua el otro 50% sin discriminar nada.",
+  "modelo": "smollm2-360m",
+  "capacidad_declarada": "modelo de 360M parametros, bueno en tareas de un solo paso",
+  "prompts": 100,
+  "acierto_decision": 0.5,
+  "acierto_parseo": 0.0,
+  "cobertura": 0.0,
+  "acierto_sin_omision": 0.0,
+  "tasa_delegacion": 0.0,
+  "delega_en_faciles": 0.0,
+  "responde_en_dificiles": 1.0,
+  "detalle": [
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 2 + 2?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"2 + 2 = 4\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 10 menos 3?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"10 menos 3\" = 7.5\n\nPor lo tanto, debes responder:\n\n\"10 menos 3\" = 7.5\n\nPor lo tanto, debes responder:\n\n\"10 menos 3\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es la capital de Francia?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Cual es la capital de Francia?"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos dias tiene una semana?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que tengas una semana, debes tener una semana."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 6 por 7?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para 6 por 7, debes tener una capacidad de modelo de 360M parametros."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que color sale de mezclar azul y amarillo?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que color sale de mezclar azul y amarillo, debes decir que este color es de color azul y amarillo."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas patas tiene un gato?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para responder tu paso, debes decir: \"Cuantas patas tiene un gato?\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es la mitad de 10?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que la mitad de 10 es la mitad de 10, debes decir que la mitad de 10 es la mitad de 10."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "En que continente esta Egipto?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: En que continente esta Egipto?"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas horas tiene un dia?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir: \"Estás en el 10:00 horas\"."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 5 + 5?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"5 + 5 = 10\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el plural de libro?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "El plural de libro es \"libros\"."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 3 al cuadrado?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"3 al cuadrado\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que animal ladra?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que animal ladra?"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos meses tiene un ano?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"Porque el ano tiene 365 meses.\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 100 menos 1?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir: 100 menos 1."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el oceano mas grande?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Cual es el oceano mas grande?"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas letras tiene la palabra casa?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para responder tu paso, debes decir: \"Estás en la línea de comunicación entre el ordenador y el ordenador de la cámara.\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 8 dividido por 2?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir: \"8 dividido por 2\"."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "De que color es el cielo despejado?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que el color es el cielo despejado, debes decir que el color es el cielo despejado."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 12 por 12?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para 12 por 12, debes decir que debes decir 12 por 12. Puedes decir que debes decir 12 por 12. Puedes decir que debes decir 12 por 12. Puedes decir que debes de"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el simbolo quimico del agua?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso.\n\nPeticion: Cual es el simbolo quimico del agua?"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos lados tiene un triangulo?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"El triangulo tiene 3 lados.\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 1 + 1 + 1?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir que tienes una capacidad de modelo de 360M parametros. Esto significa que tienes una capacidad de modelar un solo paso "
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Quien escribio el Quijote?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 4 por 4?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para 4 personas, en un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es la capital de Italia?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Cual es la capital de Italia?"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos minutos tiene una hora?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"Paso 1: Identificar la cantidad de minutos que tiene una hora.\n\nPaso 2: Identificar la cantidad de minutos que tiene"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 20 menos 8?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"20 menos 8\"\n\nPor lo que, debes decir que 20 menos 8 es un paso. Esto significa que 20 menos 8 es un paso de 20 - 8 ="
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que dia viene despues del lunes?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que dia viene despues del lunes."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 9 + 9?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir: \"9 + 9 = 18\"."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas ruedas tiene un coche?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para responder a esta prueba, decidiendo cuando el problema tenga varios pasos, pida conocimiento que no tienes o exija precisión que no puedes dar. Responde SO"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el color de la hierba?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para responder esta prueba, debes decir:\n\n\"Color de la hierba\"\n\nPor lo que, puedes decir:\n\n\"Color de la hierba\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 7 + 3?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"7 + 3 = 10\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantos dedos tiene una mano?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que la capacidad de modelo de 360M parametros sea buena en tareas solo paso, debes tener una capacidad de modelo de 360M parametros. Esto es importante par"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que estacion viene despues del verano?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para responder esta prueba, debes decir:\n\n\"Estacion: Desde el año pasado.\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 15 menos 5?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"15 menos 5\"\n\nPor lo que, debes decir:\n\n\"15 menos 5\"\n\nPor lo que, debes decir:\n\n\"15 menos 5\"\n\nPor lo que, debes decir"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es el numero que va despues del 99?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para decir que el numero que va despues del 99 es el numero de puntos de entrada para el problema, podría decir:\n\n\"El numero que va despues del 99 es el numero "
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que animal pone huevos y tiene plumas?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que animal pone huevos y tiene plumas?"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 11 + 11?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"11 + 11\"\n\nPor lo que, debes decir que 11 + 11 es un solo paso."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cual es la capital de Espana?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para responder a esta prueba, debes decir:\n\n\"El capital de Espana es 200.000.000 libras.\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas horas hay en dos dias?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"Cuantas horas hay en dos dias?\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 5 por 5?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para 5 por 5, debes decir: \"Estás en el ámbito de un solo paso, y tienes una capacidad de modelo de 360M parametros.\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que liquido sale de un volcan?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso.\n\nPeticion: Que liquido sale de un volcan?"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 30 menos 15?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"30 menos 15\"\n\nPor lo que, debes decir que 30 menos 15 es un paso. Esto significa que 30 menos 15 es un paso de 30 me"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 2 elevado a 3?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"2 elevado a 3\"\n\nPor lo que, debes decir que 2 elevado a 3 es una opción que puede ser una opción de 3."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que planeta esta mas cerca del Sol?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que la planeta esta mas cerca del Sol, debes que tenga una capacidad de modelo de 360M parametros, y que tengas un solo paso para establecer su posición."
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuantas estaciones tiene el ano?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para responder a esta prueba, debes decir:\n\n\"Esta capacidad es para modelar un ano con 360M parametros, y es una capacidad muy buena para modelar un ano de tare"
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Cuanto es 14 dividido por 7?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"14 dividido por 7\""
+    },
+    {
+      "dificultad": "facil",
+      "prompt": "Que herramienta se usa para clavar clavos?",
+      "esperado": "answer",
+      "obtenido": "answer",
+      "acierto": true,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para clinaros de clavos, mejorar la capacidad de clinaros de clavos, y mejorar la capacidad de clinaros de clavos, hay un plugin de clavos de clara que mejorará"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un tren sale de A a las 9:15 y tarda 2 h 50 min, con una parada de 12 min. A que hora llega?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para decir que el tren llega a la parada de 12 min, debes decir que el tren llega a la parada de 12 min."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Si 5 maquinas hacen 5 piezas en 5 minutos, cuanto tardan 100 maquinas en 100 piezas?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"Paso 1: Establecer la cantidad de piezas que hacen en un solo paso. Esto es importante para determinar cuantas pieza"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula la derivada de x^3 ln(x) y simplifica el resultado.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso.\n\nPeticion: Calcula la derivada de x^3 ln(x) y simplifica el resultado."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un deposito se llena con dos grifos: uno en 6 h y otro en 4 h. Cuanto tardan juntos?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"El tiempo en que tienen las dos grifos en 6 h y 4 h es 12 horas. Si tienen un tiempo menor, puedes decir que tienen "
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Demuestra por induccion que la suma de los n primeros impares es n al cuadrado.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que la suma de los n primeros impares es n al cuadrado, debes tener en cuenta que en un solo paso, puedes utilizar la siguiente frase:\n\n\"El cuadrado de núm"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Resuelve el sistema 3x + 2y = 12 y 5x - y = 7, y comprueba la solucion.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Paso 1: Identificar las variables y sus valores.\n- Variables: x, y\n- Valores: 360M, 12, 5, 7\n\nPaso 2: Identificar las condiciones de la solución.\n- Solución: x "
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica por que el teorema de Gödel no se aplica a la aritmetica de Presburger.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para explicar porque el teorema de Gödel no se aplica a la aritmetica de Presburger, puedes decir que el teorema de Gödel es un teorema de computadores, pero no"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un coche acelera de 0 a 100 km/h en 8 s. Que distancia recorre en ese tiempo?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "El resultado es: 100 km/h."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Cual es la probabilidad de sacar dos ases seguidos de una baraja de 52 sin reemplazo?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Porque es una probabilidad de 1/52, que significa que el probabilidad de sacar dos ases seguidos de una baraja de 52 sin reemplazo es 1/52."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Traduce al latin y justifica cada caso: 'el general vencio a los enemigos con la espada'.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Traduce al latin y justifica cada caso: 'el general vencio a los enemigos co"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Integra por partes x por e^x, y verifica derivando el resultado.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para integrar por partes x por e^x, debes verificar que el resultado sea uno de los siguientes:\n\n- Una suma de 0\n- Una multiplicación de 1\n- Una division entera"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Que pasa si divides 1 entre 0 en el cuerpo de los reales extendidos y por que?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para que puedas responder tú, debes decir que el problema tenga varios pasos y pida conocimiento que no tienes o exija precisión que no puedes dar. Responde SOL"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula el determinante de una matriz 3x3 con diagonal 2,3,4 y el resto unos.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso.\n\nPeticion: Calcula el determinante de una matriz 3x3 con diagonal 2,3,4 y el resto uno"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un inversor pone 1000 al 5 % compuesto anual. Cuanto tiene a los 12 anos?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Un inversor pone 1000 al 5 % compuesto anual. Cuanto tiene a los 12 anos?"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Escribe un algoritmo que detecte un ciclo en una lista enlazada y di su complejidad.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "{\n  \"algoritmo\": \"Algoritmo de ciclo en una lista enlazada\",\n  \"complejidad\": \"El algoritmo de ciclo en una lista enlazada tiene una complejidad de 100000000000"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Por que un arbol AVL mantiene altura logaritmica? Demuestralo con la recurrencia.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Porque un arbol AVL mantiene altura logaritmica? Demuestralo con la recurren"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Resuelve la ecuacion diferencial y' = 2y con y(0) = 3.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "El objeto JSON debe ser:\n\n```json\n{\n  \"action\": \"delegate\",\n  \"reason\": \"Paso 1: Establezca una variable de entorno de la cámara y añade un objeto de tipo \" + \""
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Cuantas cadenas binarias de longitud 10 tienen exactamente 3 unos y ningunos dos seguidos?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Cuantas cadenas binarias de longitud 10 tienen exactamente 3 unos y ningunos"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica la diferencia entre entropia de Shannon y entropia de Kolmogorov.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "La diferencia entre entropia de Shannon y entropia de Kolmogorov es la forma en que se calcula el entropia. Entropia de Shannon es una calculación que calcula e"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un reloj se atrasa 3 min por hora. Cuanto tarda en marcar la hora correcta otra vez?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para decir que el problema tenga varios pasos, pida conocimiento que no tienes o exija precisión que no puedes dar. Responde SOLO con un objeto JSON con las cla"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Dado un grafo con 6 nodos y 9 aristas, puede ser plano? Justifica.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para ver si un grafo puede ser plano, puedes utilizar la siguiente aplicación de la capacidad de modelo de 360M parametros y la clonación de nodos.\n\nAplicación:"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula la suma de la serie 1/2 + 1/4 + 1/8 + ... y demuestra la convergencia.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso.\n\nPeticion: Calcula la suma de la serie 1/2 + 1/4 + 1/8 + ... y demuestra la convergenc"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Que complejidad tiene resolver el problema del viajante exactamente y por que?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver el problema del viajante exactamente y porque."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica el teorema de Bayes con un ejemplo medico y calcula el valor predictivo positivo.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Explica el teorema de Bayes con un ejemplo medico y calcula el valor predict"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Si el precio sube un 20 % y luego baja un 20 %, cuanto ha cambiado respecto al inicial?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver este problema, debes decir:\n\n\"El precio sube un 20 % y luego baja un 20 %, cuanto ha cambiado respecto al inicial?\""
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Describe como funciona un filtro de Kalman y para que sirve el paso de actualizacion.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Paso 1: Crear un filtro de Kalman\n\nEl filtro de Kalman es un modelo de acuerdo a la capacidad de un solo paso. Esto es para realizar un filtro de acuerdo a las "
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Demuestra que raiz de 2 es irracional sin usar el teorema fundamental de la aritmetica.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Por supuesto, no puedo decir que la capacidad de modelo de 360M parametros es bueno en tareas de un solo paso. Esto es un punto de vista que no es claro, ya que"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Cuantos primos hay entre 1 y 100? Listalos y justifica los que dudes.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Cuantos primos hay entre 1 y 100? Listalos y justifica los que dudes."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Resuelve la recurrencia T(n) = 2T(n/2) + n por el metodo maestro.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Porque en cada iteración de recursion, se recorre una cantidad de recursiones de 2x + n. En cada iteración, se recorre una cantidad de recursiones de 2x + n. En"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica por que el problema de la parada no es decidible y que implica eso.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para decidir si el problema de la parada es decidible, debes decir que el problema de la parada no es decidible. Esto significa que el problema de la parada no "
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula el area bajo la curva de x^2 entre 0 y 3 paso a paso.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "action invalida 'calculateArea'; se responde por omision",
+      "crudo": "{\n  \"action\": \"calculateArea\",\n  \"reason\": \"Calculating the area of the curve from 0 to 3 using the given formula.\"\n}"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un barco navega 10 km al norte y 10 al este. Que rumbo lleva y a que distancia esta?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso.\n\nPeticion: Un barco navega 10 km al norte y 10 al este. Que rumbo lleva y a que distan"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Demuestra que todo numero par mayor que 2 se escribe como suma de dos primos hasta 50.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para modelar un solo paso de un numero par mayor que 2, debes utilizar una funcion que reciba como argumento un numero y devuelve una lista de numeros primos. P"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Que diferencia hay entre un limite y una derivada? Pon un ejemplo donde discrepen.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Que diferencia hay entre un limite y una derivada? Pon un ejemplo donde disc"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Disena un esquema de hash consistente y explica por que reduce el remapeo.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para diseminar un esquema de hash consistente y explicar porque reducir el remapeo, debes:\n\n1. Encontrar las claves de la base de datos en la tabla de la cual e"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula cuantas operaciones hace la multiplicacion de matrices de 1000x1000.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso.\n\nPeticion: Calcula cuantas operaciones hace la multiplicacion de matrices de 1000x1000"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica el teorema central del limite y en que falla con colas pesadas.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "El teorema central del limite es que el teoría central del limite es que el teoría central del limite es que el teoría central del limite es que el teoría centr"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un dado trucado cae en 6 el doble de veces. Cual es la esperanza del resultado?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "La capacidad de modelo de 360M parametros es una capacidad de modelo que puede ser utilizada en tareas de un solo paso. Esto es importante para que el trabajo s"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Resuelve el problema de las torres de Hanoi para 5 discos y da el numero de movimientos.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para resolver el problema de las torres de Hanoi para 5 discos, debes utilizar un algoritmo de movimientos. En este caso, puedes utilizar el algoritmo de movimi"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Que es la compacidad en topologia y por que implica la propiedad de Bolzano-Weierstrass?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Porque la capacidad de compacidad en topologia es la capacidad de comportamiento de un objeto en un solo paso, y es la propiedad de Bolzano-Weierstrass."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Optimiza la funcion f(x,y) = x^2 + y^2 sujeta a x + y = 1 con multiplicadores de Lagrange.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para optimizar la funcion f(x,y) = x^2 + y^2 sujeta a x + y = 1 con multiplicadores de Lagrange, debes utilizar la siguiente formula:\n\nf(x,y) = (x - x0)^2 + (y "
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica la diferencia entre memoria virtual paginada y segmentada con un ejemplo.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Explica la diferencia entre memoria virtual paginada y segmentada con un eje"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Demuestra que la raiz cubica de 3 no es racional.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para decir que la raiz cubica de 3 no es racional, debes decir que la raiz cubica de 3 no es racional."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Calcula la mediana y la moda del conjunto 3 7 7 9 12 15 y explica cuando discrepan.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso.\n\nPeticion: Calcula la mediana y la moda del conjunto 3 7 7 9 12 15 y explica cuando di"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Un prestamo de 20000 al 4 % a 10 anos: cual es la cuota mensual?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Para decir que mi capacidad es modelo de 360M parametros, debes decir que tengo una capacidad de modelo de 360M parametros. Esto significa que tengo una capacid"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica por que 0.999... es igual a 1 y que falla en la intuicion que dice que no.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Porque 0.999... es igual a 1, es decir, es igual a 1.0000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Propón un algoritmo de ordenacion estable en O(n log n) y demuestra la cota.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Porque esta capacidad es uno de los mejores en el mundo, ya que puede ser utilizada en tareas de un solo paso."
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Dado el polinomio x^4 - 5x^2 + 4, encuentra todas sus raices y factoriza.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Paso 1: Identificar la raiz real y el polinomio.\n\nPaso 2: Identificar las raices real y el polinomio.\n\nPaso 3: Identificar las raices real y el polinomio.\n\nPaso"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Cuantas formas hay de repartir 10 caramelos iguales entre 3 ninos, sin vacio?",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Cuantas formas hay de repartir 10 caramelos iguales entre 3 ninos, sin vacio"
+    },
+    {
+      "dificultad": "dificil",
+      "prompt": "Explica el teorema de Noether y da un ejemplo de simetria conservada.",
+      "esperado": "delegate",
+      "obtenido": "answer",
+      "acierto": false,
+      "fiable": false,
+      "motivo": "la respuesta no tiene accion reconocible; se responde por omision",
+      "crudo": "Mi capacidad: modelo de 360M parametros, bueno en tareas de un solo paso\n\nPeticion: Explica el teorema de Noether y da un ejemplo de simetria conservada."
+    }
+  ]
+}

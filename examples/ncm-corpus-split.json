@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 102,
+    "train": 105,
     "validacion": 14,
     "test": 10
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "e9deff9a42a7e67898e2855c327f53c82792ea952aa1dadc0fe5064ba531e71e",
+      "sha256": "570e8d30129f1385680a72362c6be307589648a6fbf7b16a207448f4f7cdd47c",
       "cubo": 21
     },
     {
@@ -129,12 +129,17 @@
     },
     {
       "ruta": "docs/adr/0025-ncm-final-decision.md",
-      "sha256": "d90679b637277aaf0da1b80bc79a519aedbcbc7cb042018d336258005e11a0c1",
+      "sha256": "be5b991387a1ff8fcd45195fa4fc6b951df24a07dc65862bb4a8d6eeb64e2ab1",
       "cubo": 17
     },
     {
+      "ruta": "docs/adr/0026-pluricellular-ontology.md",
+      "sha256": "b04166a8b26079e5e55add7a835bf48834fcebe1ce7af0e0831c81d54ddb21b0",
+      "cubo": 71
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "24c25f72a0d737b7f68d57b23575c213c12ef8c738600ff15eb4010aa3ff9d73",
+      "sha256": "7a9954665aa6953d50938e9399e28a4067e86f5f0f0988aa8b4ceabbd2910bc4",
       "cubo": 0
     },
     {
@@ -174,7 +179,7 @@
     },
     {
       "ruta": "docs/audit/divergences.md",
-      "sha256": "5b16789a7772489d99d30a2e5b6fef71e3d4e22926e0dfe09b8d0d8a1242c0c4",
+      "sha256": "811323ec3ae14c830ba85bc3bc584339539489927bcef3555fa68dec0b30c678",
       "cubo": 48
     },
     {
@@ -231,6 +236,11 @@
       "ruta": "docs/benchmarks/docker-lab.md",
       "sha256": "31a6f143f6a1f965b6ea338c498554782b0ed9708f87a3e9e02058a5f7933c00",
       "cubo": 73
+    },
+    {
+      "ruta": "docs/benchmarks/expert-profiles.md",
+      "sha256": "7ace90a55ce5769300a15d2b18003a63a7e4402f44a64f0ef9bb97a3900cea82",
+      "cubo": 27
     },
     {
       "ruta": "docs/benchmarks/final.md",
@@ -316,6 +326,11 @@
       "ruta": "docs/benchmarks/resource-stability.md",
       "sha256": "d541870c890451140e1509ae7340e525bfe25080088972db055cd082e733809d",
       "cubo": 3
+    },
+    {
+      "ruta": "docs/benchmarks/router-slm.md",
+      "sha256": "dbc823b4ebc1136d30c8fd615d2c6b3c46852e8d950726be9b7d63f79cca53f3",
+      "cubo": 55
     },
     {
       "ruta": "docs/benchmarks/scale-10.md",
@@ -404,7 +419,7 @@
     },
     {
       "ruta": "docs/ncm.md",
-      "sha256": "358c220dc4cf1615cc1690827cb67d13168baad3f25b66b7cbc37533a5af3c32",
+      "sha256": "dcb3bb5152c2db5fe871776ef18e7218be44f08ef2f32593fc65826f288706e8",
       "cubo": 24
     },
     {
@@ -494,7 +509,7 @@
     },
     {
       "ruta": "docs/research/09-corpus-split.md",
-      "sha256": "6b83463183eb2a1847285e87a05bbcb1eb42335465d979180b59ee8d54ff81b0",
+      "sha256": "c272ccd14a24184a85ebf2e3426cbb5f9716b3311860cf4b792acc84bfe6cf80",
       "cubo": 2
     },
     {
@@ -514,7 +529,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "91857aeacb68b0f8bccb16574ab3e8d5f0d19c6fa2d1dc01fe33d3210174cc30",
+      "sha256": "85f93627d4d2e5b2a9e28d7b53548828d83a15ceccf7239d72524c0f7c5d6e0e",
       "cubo": 28
     }
   ],
@@ -536,12 +551,12 @@
     },
     {
       "ruta": "docs/benchmarks/ncm-transformer-eval-v2.md",
-      "sha256": "ae74bc81a27cb20ec9af6e3e52f88820ca4824e1ea8fd3c2ce844f4028097f0c",
+      "sha256": "6caa6467badf9c6ca45758dde54c4507ab9a6b2497e4498223faa9487be672c0",
       "cubo": 80
     },
     {
       "ruta": "docs/benchmarks/ncm-transformer-small.md",
-      "sha256": "842cb831d5229202cd1fe0faa2d5ee19ffd642c5a454e19fe5b229187c7d28a8",
+      "sha256": "309cca08dd0738381af7c97d9403b4551869384fca207aadbf82c61a28a39c62",
       "cubo": 85
     },
     {
