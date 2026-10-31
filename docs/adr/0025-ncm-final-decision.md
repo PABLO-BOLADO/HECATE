@@ -3,6 +3,11 @@
 - **Estado:** aceptado
 - **Fecha:** 2026-10-30
 - **Fase:** `v3.6.1` (sin release: ver §Consecuencias)
+- **Ontología sustituida el 2026-10-31:** el [ADR 0026](0026-pluricellular-ontology.md) reemplaza la
+  frase «HECATE es un orquestador de LLMs» por «HECATE es un organismo pluricelular; el orquestador
+  es un órgano». **La decisión sobre la NCM no cambia**: sigue siendo un compresor de bytes y su
+  reapertura sigue siendo la de §Condiciones de reapertura. Lo que deja de ser correcto es citar este
+  ADR para definir el producto como un router.
 - **Cierra:** la línea de investigación abierta en [ADR 0020](0020-ncm-decision.md) y continuada en
   [ADR 0024](0024-ncm-vs-llm.md): «¿puede la NCM generar lenguaje?»
 - **No implementa:** un ADR decide. Lo que hay que construir después está en §Consecuencias
