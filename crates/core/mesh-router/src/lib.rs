@@ -34,6 +34,7 @@
 
 pub mod bayesian_peer;
 pub mod cost;
+pub mod dimension_posteriors;
 pub mod error;
 pub mod expert_catalog;
 pub mod expert_profile;
@@ -50,6 +51,9 @@ pub use bayesian_peer::{
 pub use cost::{
     HOP_PENALTY_MS, LOAD_PENALTY_MS, NodeStates, PROMPT_PENALTY_MS, Route, RouteWeights,
     RoutingRequest, node_cost, route_cost,
+};
+pub use dimension_posteriors::{
+    DimensionPosteriors, Estimacion, PESO_PREVIA, ordenar_por_dimension,
 };
 pub use error::{RoutingError, RoutingFailure};
 pub use expert_catalog::{ExpertCatalog, Experto, UbicacionPesos};
