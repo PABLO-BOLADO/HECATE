@@ -23,7 +23,7 @@
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **18**, all green | `scripts/verify.sh` |
-| Documents | **139** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **141** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
 | Published version | **3.4.0** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **3.5.0** | derived from the above; `docs/roadmap.md` has to agree |
@@ -197,6 +197,27 @@ that putting them together beats the best cell on its own**; see §3.5.
 | Portability prediction (6 profiles) | maximum error **14,8 %**, mean 7,6 % | `portability-matrix.md` |
 | Ten nodes, 100 requests | **100/100**, p50 **0,88 ms**, p95 **15,68 ms** | `scale-10.md` |
 | Pipeline of three nodes against one monolith | identical payload; p50 2,42 ms vs 1,04 ms | `tests/pipeline.rs` |
+
+### 3.5.bis The organism, second measurement — and now it is **worse** than one cell
+
+Five heterogeneous cells (135 M to 3 B), 140 tasks covering all four profile dimensions, and ε-greedy
+exploration with a fixed seed. 70 evaluation tasks:
+
+| Configuration | Score | p50 | Tokens | Escalations | Distinct cells |
+| --- | --- | --- | --- | --- | --- |
+| **A** one cell | **0,4267** | 2 201 ms | 33,7 | 0/70 | 1 |
+| **B** shortfall matching | **0,4267** | 2 201 ms | 33,7 | 0/70 | 1 |
+| **B + cascade** | 0,4145 | 2 514 ms | 37,0 | **11/70** | 2 |
+| **C** full organism | 0,4157 | 2 514 ms | 36,8 | **11/70** | 3 |
+
+**`C < A`**, so the ADR 0026 second reopening condition is met. The cause is measured task by task:
+of 11 escalations, **1 improves and 5 worsen**, mean delta **−0,0773** per escalation. `B = A` exactly
+because the router picks the **same cell in all 70 tasks**, so the whole loss comes from the cascade.
+
+**The precise reading, which is what keeps this from being misread in either direction:** what
+degrades is **one switchable organ**. Nothing added in this round made anything worse. The cascade is
+therefore **disabled by default**, and the ontology stays under observation for one more measurement
+instead of being reverted over a part that can be turned off. See `docs/adr/0026-bis-pluricellular-ontology-v2.md`.
 
 ### 3.5 The organism, measured — and the claim that did not hold
 
