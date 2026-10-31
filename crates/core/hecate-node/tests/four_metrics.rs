@@ -43,8 +43,8 @@ use std::path::PathBuf;
 use mesh_orchestrator::{CellFailover, FALLOS_PARA_CAIDA};
 use mesh_quality::benchmark_quality::{Categoria, TAREAS, Tarea, tokens};
 use mesh_router::{
-    CelulaPerfilada, Dimension, ExpertProfile, PoliticaDeReparto, Requisitos, UtilityConfig,
-    repartir_con_politica,
+    CalibradorIsotonico, CascadaCalibrada, CascadaClopperPearson, CelulaPerfilada, Decisor,
+    Dimension, ExpertProfile, PoliticaDeReparto, Requisitos, UtilityConfig, repartir_con_politica,
 };
 
 /// Una respuesta se considera **resuelta** a partir de esta contención. Es el umbral que fija el
@@ -1889,3 +1889,162 @@ fn metrica_8_politica_por_confianza() {
     );
 }
 
+
+// -----------------------------------------------------------------------------
+/// Ticket 4 · Clopper–Pearson frente al umbral calibrado, sobre datos reales
+// -----------------------------------------------------------------------------
+///
+/// Compara los dos decisores sobre las 840 respuestas reales, con **partición par/impar**: se calibra
+/// con las tareas pares y se evalúa con las impares, para no medir sobre los mismos datos con los que
+/// se ajustó. Es la misma disciplina que el prompt 49 impuso al artefacto de calibración.
+///
+/// `CascadaCalibrada` usa el calibrador isotónico desplegado (ajustado fuera de muestra);
+/// `CascadaClopperPearson` se calibra con las muestras pares, que es lo que el tipo exige.
+///
+/// # Criterio de aceptación del ticket
+///
+/// `CascadaClopperPearson` **no empeora** la precisión final y **reduce o mantiene** la tasa de
+/// escaladas. Si no lo cumple, se dice y no se adopta.
+#[test]
+fn metrica_9_clopper_pearson_frente_a_la_calibrada() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+
+    // Partición por la última cifra del identificador: par calibra, impar evalúa.
+    let es_par = |id: &str| -> bool {
+        id.chars()
+            .last()
+            .and_then(|c| c.to_digit(10))
+            .is_some_and(|d| d % 2 == 0)
+    };
+
+    let mut pares: Vec<(f32, bool)> = Vec::new();
+    let mut impares: Vec<(f32, bool)> = Vec::new();
+    for tarea in &tareas {
+        for celda in &volcado.celdas {
+            let Some(fila) = volcado.fila(tarea.id, celda) else {
+                continue;
+            };
+            let muestra = (
+                fila.confianza,
+                matriz[&(tarea.id.to_owned(), celda.clone())] >= RESUELVE,
+            );
+            if es_par(tarea.id) {
+                pares.push(muestra);
+            } else {
+                impares.push(muestra);
+            }
+        }
+    }
+
+    const ALPHA: f32 = 0.25;
+    let Ok(clopper) = CascadaClopperPearson::calibrar(&pares, ALPHA) else {
+        println!("\n=== TICKET 4 · CLOPPER–PEARSON vs CALIBRADA ===");
+        println!(
+            "Clopper–Pearson devuelve GarantiaInalcanzable con n={} y alpha={ALPHA}: no hay umbral \
+             que sostenga la garantía. Se documenta y NO se adopta.",
+            pares.len()
+        );
+        return;
+    };
+
+    let ruta = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../examples/calibration-isotonic-holdout.json");
+    let Ok(texto) = std::fs::read_to_string(&ruta) else {
+        println!("saltado: falta {}", ruta.display());
+        return;
+    };
+    let Ok(calibrador) = serde_json::from_str::<CalibradorIsotonico>(&texto) else {
+        println!("saltado: el calibrador desplegado no es válido");
+        return;
+    };
+    let Ok(calibrada) = CascadaCalibrada::nueva(calibrador, ALPHA) else {
+        return;
+    };
+
+    let evaluar = |decisor: &dyn Decisor| -> (usize, usize, usize) {
+        let mut aceptadas = 0;
+        let mut aciertos = 0;
+        for (confianza, acierto) in &impares {
+            if decisor.acepta(*confianza) {
+                aceptadas += 1;
+                if *acierto {
+                    aciertos += 1;
+                }
+            }
+        }
+        (aceptadas, aciertos, impares.len())
+    };
+
+    let (aceptadas_cp, aciertos_cp, total) = evaluar(&clopper);
+    let (aceptadas_cal, aciertos_cal, _) = evaluar(&calibrada);
+
+    let escaladas_cp = total.saturating_sub(aceptadas_cp);
+    let escaladas_cal = total.saturating_sub(aceptadas_cal);
+    let precision = |aciertos: usize, aceptadas: usize| -> f64 {
+        if aceptadas == 0 {
+            f64::NAN
+        } else {
+            100.0 * aciertos as f64 / aceptadas as f64
+        }
+    };
+
+    println!("\n=== TICKET 4 · CLOPPER–PEARSON vs CALIBRADA ===");
+    println!(
+        "calibrado con {} muestras pares, evaluado con {total} impares, alpha={ALPHA}\n",
+        pares.len()
+    );
+    println!(
+        "{:<24} {:>10} {:>11} {:>11} {:>10}",
+        "decisor", "umbral", "aceptadas", "escaladas", "precisión"
+    );
+    println!(
+        "{:<24} {:>10.4} {aceptadas_cp:>11} {escaladas_cp:>11} {:>9.1}%",
+        "Clopper–Pearson",
+        clopper.umbral(),
+        precision(aciertos_cp, aceptadas_cp)
+    );
+    println!(
+        "{:<24} {:>10} {aceptadas_cal:>11} {escaladas_cal:>11} {:>9.1}%",
+        "calibrada (isotónica)",
+        "—",
+        precision(aciertos_cal, aceptadas_cal)
+    );
+    println!(
+        "\ncota de la tasa de error aceptada (Clopper–Pearson): {:.4} ≤ alpha {ALPHA} → {}",
+        clopper.cota(),
+        if clopper.cota() <= ALPHA {
+            "garantía sostenida"
+        } else {
+            "GARANTÍA ROTA"
+        }
+    );
+
+    let precision_cp = precision(aciertos_cp, aceptadas_cp);
+    let precision_cal = precision(aciertos_cal, aceptadas_cal);
+    let no_empeora = precision_cp >= precision_cal - 1e-9;
+    let escala_menos = escaladas_cp <= escaladas_cal;
+    println!("\ncriterio del ticket:");
+    println!(
+        "  no empeora la precisión: {:.1}% vs {:.1}% → {}",
+        precision_cp,
+        precision_cal,
+        if no_empeora { "CUMPLE" } else { "NO CUMPLE" }
+    );
+    println!(
+        "  reduce o mantiene las escaladas: {escaladas_cp} vs {escaladas_cal} → {}",
+        if escala_menos { "CUMPLE" } else { "NO CUMPLE" }
+    );
+    println!(
+        "VEREDICTO: {}",
+        if no_empeora && escala_menos {
+            "Clopper–Pearson cumple y se adopta como decisor disponible"
+        } else if no_empeora {
+            "Clopper–Pearson no empeora la precisión pero escala más; se adopta SÓLO donde se exija \
+             garantía de muestra finita, no por defecto"
+        } else {
+            "Clopper–Pearson empeora la precisión sobre este banco; se documenta y NO se adopta"
+        }
+    );
+}

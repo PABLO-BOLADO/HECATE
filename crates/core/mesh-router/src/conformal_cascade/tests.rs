@@ -509,3 +509,183 @@ fn subir_alpha_solo_puede_aceptar_mas() {
         }
     }
 }
+
+// -----------------------------------------------------------------------------
+// Ticket 4 (prompt 53) - Clopper-Pearson
+// -----------------------------------------------------------------------------
+
+#[test]
+fn la_cota_de_clopper_pearson_coincide_con_la_forma_cerrada_con_cero_errores() {
+    // Con k = 0 la ecuacion es (1 - p)^n = alpha, es decir p = 1 - alpha^(1/n).
+    for (n, alpha) in [(10_usize, 0.05_f32), (20, 0.10), (5, 0.50)] {
+        let cota = cota_superior_clopper_pearson(0, n, alpha).expect("cota");
+        let esperado = 1.0_f32 - alpha.powf(1.0 / n as f32);
+        assert!(
+            (cota - esperado).abs() < 1e-4,
+            "n={n} alpha={alpha}: cota {cota} vs forma cerrada {esperado}"
+        );
+    }
+}
+
+#[test]
+fn la_cota_crece_con_los_errores_y_encoge_con_las_muestras() {
+    let base = cota_superior_clopper_pearson(2, 50, 0.20).expect("cota");
+    let mas_errores = cota_superior_clopper_pearson(8, 50, 0.20).expect("cota");
+    assert!(mas_errores > base, "mas errores tiene que ensanchar la cota");
+    let mas_muestras = cota_superior_clopper_pearson(2, 200, 0.20).expect("cota");
+    assert!(mas_muestras < base, "mas muestras tiene que estrechar la cota");
+}
+
+#[test]
+fn la_cota_rechaza_argumentos_imposibles() {
+    assert!(cota_superior_clopper_pearson(0, 0, 0.1).is_none());
+    assert!(cota_superior_clopper_pearson(5, 4, 0.1).is_none());
+    assert!(cota_superior_clopper_pearson(0, 10, 0.0).is_none());
+    assert!(cota_superior_clopper_pearson(0, 10, 1.0).is_none());
+}
+
+#[test]
+fn calibra_un_umbral_cuya_tasa_de_error_aceptada_tiene_cota_bajo_alpha() {
+    // 100 muestras: las 40 mas confiadas aciertan todas y las 60 restantes fallan una de cada tres.
+    let mut muestras = Vec::new();
+    for i in 0..40 {
+        muestras.push((0.90 + i as f32 * 0.001, true));
+    }
+    for i in 0..60 {
+        muestras.push((0.10 + i as f32 * 0.005, i % 3 != 0));
+    }
+    let cascada = CascadaClopperPearson::calibrar(&muestras, 0.20).expect("calibra");
+    assert!(
+        cascada.cota() <= cascada.alpha(),
+        "la cota publicada no cumple el alpha que dice cumplir"
+    );
+    // La propiedad que de verdad importa: la cota tapa la tasa observada entre lo aceptado.
+    let observada =
+        cascada.errores_aceptados() as f32 / cascada.muestras_aceptadas().max(1) as f32;
+    assert!(
+        observada <= cascada.alpha(),
+        "la tasa observada ({observada}) supera el alpha prometido ({})",
+        cascada.alpha()
+    );
+    // Y que acepta de verdad: un umbral que no aceptara nada cumpliria la cota sin servir.
+    assert!(
+        cascada.muestras_aceptadas() >= 40,
+        "tiene que aceptar al menos las 40 limpias; acepto {}",
+        cascada.muestras_aceptadas()
+    );
+    assert!(
+        cascada.acepta(0.90),
+        "la confianza aceptada por la calibracion tiene que aceptarse"
+    );
+    assert!(
+        !cascada.acepta(0.10),
+        "la confianza del grupo con errores no puede aceptarse"
+    );
+}
+
+#[test]
+fn devuelve_garantia_inalcanzable_en_vez_de_un_umbral_mentiroso() {
+    // Dos muestras con un error: ninguna cota puede bajar de 0,1 con n = 1.
+    let muestras = [(0.9_f32, false), (0.1, true)];
+    let resultado = CascadaClopperPearson::calibrar(&muestras, 0.10);
+    assert!(
+        matches!(
+            resultado,
+            Err(ErrorCalibracion::GarantiaInalcanzable { .. })
+        ),
+        "con dos muestras y un error no se puede prometer una tasa del 10 %: {resultado:?}"
+    );
+}
+
+#[test]
+fn hereda_el_umbral_cuando_no_hay_muestras_para_recalibrar() {
+    let mut muestras = Vec::new();
+    for i in 0..60 {
+        muestras.push((0.80 + i as f32 * 0.002, true));
+    }
+    let anterior = CascadaClopperPearson::calibrar(&muestras, 0.25).expect("calibra");
+    let heredada = CascadaClopperPearson::heredar_de(&anterior, &[], 0.25).expect("hereda");
+    assert_eq!(heredada.umbral(), anterior.umbral());
+    assert_eq!(heredada.cota(), anterior.cota());
+    assert_eq!(heredada.muestras_aceptadas(), anterior.muestras_aceptadas());
+
+    let pocas = [(0.99_f32, true); MINIMO_PARA_RECALIBRAR - 1];
+    let heredada_pocas =
+        CascadaClopperPearson::heredar_de(&anterior, &pocas, 0.25).expect("hereda");
+    assert_eq!(
+        heredada_pocas.umbral(),
+        anterior.umbral(),
+        "por debajo del minimo se hereda, no se recalibra"
+    );
+}
+
+#[test]
+fn con_datos_suficientes_recalibra_en_vez_de_heredar() {
+    // Las confiadas aciertan y las inseguras fallan: es el caso en que la cota existe.
+    let mut viejo = Vec::new();
+    for i in 0..40 {
+        viejo.push((0.50 + i as f32 * 0.005, i >= 10));
+    }
+    let anterior = CascadaClopperPearson::calibrar(&viejo, 0.30).expect("calibra");
+
+    let mut nuevo = Vec::new();
+    for i in 0..60 {
+        nuevo.push((0.95 + i as f32 * 0.0005, true));
+    }
+    let recalibrada =
+        CascadaClopperPearson::heredar_de(&anterior, &nuevo, 0.30).expect("recalibra");
+    assert_ne!(
+        recalibrada.umbral(),
+        anterior.umbral(),
+        "con 60 muestras nuevas y sin errores el umbral tiene que bajar"
+    );
+    assert!(recalibrada.muestras_aceptadas() > anterior.muestras_aceptadas());
+}
+
+#[test]
+fn si_las_mas_confiadas_son_las_que_fallan_no_hay_garantia_que_dar() {
+    // Este caso esta aqui porque es el que hace util al error: cuando la confianza esta invertida,
+    // cualquier umbral acepta errores y `GarantiaInalcanzable` es la respuesta correcta, no un fallo.
+    let mut invertidas = Vec::new();
+    for i in 0..40 {
+        invertidas.push((0.50 + i as f32 * 0.005, i < 30));
+    }
+    let resultado = CascadaClopperPearson::calibrar(&invertidas, 0.30);
+    assert!(
+        matches!(
+            resultado,
+            Err(ErrorCalibracion::GarantiaInalcanzable { .. })
+        ),
+        "con la confianza invertida no existe umbral con cota bajo alpha: {resultado:?}"
+    );
+}
+
+#[test]
+fn el_decisor_comparte_la_firma_con_las_otras_dos_cascadas() {
+    let mut muestras = Vec::new();
+    for i in 0..80 {
+        muestras.push((0.70 + i as f32 * 0.002, true));
+    }
+    let cascada = CascadaClopperPearson::calibrar(&muestras, 0.25).expect("calibra");
+    let como_trait: &dyn Decisor = &cascada;
+    assert!(como_trait.acepta(1.0));
+    assert!(!como_trait.acepta(0.0));
+    assert!(como_trait.deferir(0.0));
+}
+
+#[test]
+fn alpha_fuera_de_rango_y_confianza_invalida_se_rechazan() {
+    let muestras = [(0.5_f32, true)];
+    assert!(matches!(
+        CascadaClopperPearson::calibrar(&muestras, 0.0),
+        Err(ErrorCalibracion::AlphaFueraDeRango { .. })
+    ));
+    assert!(matches!(
+        CascadaClopperPearson::calibrar(&[], 0.5),
+        Err(ErrorCalibracion::SinMuestras)
+    ));
+    assert!(matches!(
+        CascadaClopperPearson::calibrar(&[(1.5_f32, true)], 0.5),
+        Err(ErrorCalibracion::ConfianzaInvalida { .. })
+    ));
+}

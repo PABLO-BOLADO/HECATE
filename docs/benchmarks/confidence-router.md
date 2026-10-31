@@ -26,7 +26,7 @@ métrica 4 y de v3.6.0. El arnés es el mismo; lo que cambia es que ahora tiene 
 
 ---
 
-## El criterio del ticket se cumple. El criterio del proyecto, no.
+## El criterio del ticket se cumple. El criterio del proyecto, no
 
 **Criterio del ticket** — «superar a `utility_matching` en al menos 10 puntos de especialización»:
 

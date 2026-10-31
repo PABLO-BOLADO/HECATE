@@ -51,8 +51,8 @@ pub use bayesian_peer::{
     LAMBDA_INCERTIDUMBRE, Posterior, SIGMA_PREVIA, TAU_CONFIANZA,
 };
 pub use conformal_cascade::{
-    CascadaCalibrada, CascadaConformal, Decisor, ErrorCalibracion, Escalon, RepartoEnCascada,
-    repartir_en_cascada,
+    CascadaCalibrada, CascadaClopperPearson, CascadaConformal, Decisor, ErrorCalibracion, Escalon,
+    MINIMO_PARA_RECALIBRAR, RepartoEnCascada, cota_superior_clopper_pearson, repartir_en_cascada,
 };
 pub use cost::{
     HOP_PENALTY_MS, LOAD_PENALTY_MS, NodeStates, PROMPT_PENALTY_MS, Route, RouteWeights,

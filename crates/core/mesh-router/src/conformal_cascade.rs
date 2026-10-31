@@ -79,6 +79,18 @@ pub enum ErrorCalibracion {
         /// Milésimas de la confianza recibida.
         milesimas: u32,
     },
+    /// Ningún umbral sostiene la garantía con las muestras disponibles.
+    ///
+    /// La cota de Clopper–Pearson es **conservadora a propósito**: con `n = 10` y `alpha = 0,10` ni
+    /// siquiera un conjunto aceptado sin errores permite afirmar que la tasa de error está por debajo
+    /// del 10 %. Cuando eso ocurre, devolver un umbral sería publicar una garantía que no se tiene;
+    /// el error es la respuesta correcta.
+    GarantiaInalcanzable {
+        /// Cuántas muestras se ofrecieron.
+        muestras: usize,
+        /// Milésimas de `alpha`, para que el error sea serializable.
+        milesimas: u32,
+    },
 }
 
 /// La cascada calibrada: un umbral de confianza y la garantía que lo acompaña.
@@ -295,6 +307,268 @@ impl Decisor for CascadaCalibrada {
     /// `<=` porque `alpha` es una cota: un error exactamente igual al límite está dentro del límite.
     fn acepta(&self, confianza: f32) -> bool {
         self.calibrador.probabilidad_de_error(confianza) <= self.alpha
+    }
+}
+
+/// Función de distribución binomial `P(X ≤ k)` para `n` ensayos de probabilidad `p`.
+///
+/// Se calcula en escala logarítmica con corrección de máximo (log-sum-exp) porque con `n` del orden
+/// de cientos, `C(n, k) p^k q^(n−k)` desborda por arriba y por abajo en `f64` si se multiplica
+/// directamente. El resultado se recorta a `0..=1` para que el redondeo no saque al bisecador del
+/// intervalo.
+fn binomial_cdf(k: usize, n: usize, p: f64) -> f64 {
+    if n == 0 {
+        return 1.0;
+    }
+    if p <= 0.0 {
+        return 1.0;
+    }
+    if p >= 1.0 {
+        return if k >= n { 1.0 } else { 0.0 };
+    }
+    let k = k.min(n);
+    let ln_p = p.ln();
+    let ln_q = (1.0 - p).ln();
+    let mut ln_combinatorio = 0.0_f64;
+    let mut maximo = f64::NEG_INFINITY;
+    let mut terminos = Vec::with_capacity(k + 1);
+    for i in 0..=k {
+        let termino =
+            ln_combinatorio + i as f64 * ln_p + (n - i) as f64 * ln_q;
+        if termino > maximo {
+            maximo = termino;
+        }
+        terminos.push(termino);
+        if i < k {
+            // `ln C(n, i+1) = ln C(n, i) + ln(n−i) − ln(i+1)`.
+            ln_combinatorio += ((n - i) as f64).ln() - ((i + 1) as f64).ln();
+        }
+    }
+    if !maximo.is_finite() {
+        return 0.0;
+    }
+    let suma: f64 = terminos.iter().map(|t| (t - maximo).exp()).sum();
+    (maximo.exp() * suma).clamp(0.0, 1.0)
+}
+
+/// Cota **superior** de Clopper–Pearson para la proporción `errores / muestras`, al nivel `1 − alpha`.
+///
+/// Es el `p` que resuelve `P(X ≤ errores | n, p) = alpha`, hallado por bisección: la función de
+/// distribución es **decreciente** en `p`, así que la raíz es única y el bisecador no puede oscilar.
+/// Ochenta iteraciones dan una precisión muy por debajo de la que cabe en `f32`.
+///
+/// # Por qué esta cota y no el cuantil empírico
+///
+/// El cuantil empírico de [`CascadaConformal::calibrar`] acierta la cobertura media, pero con pocas
+/// muestras **promete más de lo que puede cumplir**: con `n = 10` un cuantil al 90 % cae en el noveno
+/// valor y no dice nada sobre la probabilidad real en la décima. La cota de Clopper–Pearson es más
+/// conservadora justo en ese régimen, que es donde hace falta.
+///
+/// # Ejemplo comprobable
+///
+/// Con `errores = 0`, la ecuación es `(1 − p)^n = alpha`, es decir `p = 1 − alpha^(1/n)`. Para
+/// `n = 10` y `alpha = 0,05` da `0,2589`, y el test lo comprueba contra esa forma cerrada.
+#[must_use]
+pub fn cota_superior_clopper_pearson(
+    errores: usize,
+    muestras: usize,
+    alpha: f32,
+) -> Option<f32> {
+    if !(alpha > 0.0 && alpha < 1.0) || muestras == 0 || errores > muestras {
+        return None;
+    }
+    let objetivo = f64::from(alpha);
+    let (mut inferior, mut superior) = (0.0_f64, 1.0_f64);
+    for _ in 0..80 {
+        let medio = f64::midpoint(inferior, superior);
+        if binomial_cdf(errores, muestras, medio) > objetivo {
+            // La distribución vale más que alpha: hay que subir `p` para bajarla.
+            inferior = medio;
+        } else {
+            superior = medio;
+        }
+    }
+    Some(f64::midpoint(inferior, superior) as f32)
+}
+
+/// El mínimo de muestras nuevas con el que se recalibra en vez de heredar el umbral anterior.
+///
+/// Con menos, la cota de Clopper–Pearson sale tan ancha que el umbral resultante es peor que el que
+/// ya se tenía. Heredar no es un atajo: es reconocer que no hay datos para mejorar la garantía.
+pub const MINIMO_PARA_RECALIBRAR: usize = 10;
+
+/// La cascada con **cota de Clopper–Pearson** sobre la tasa de error de lo aceptado.
+///
+/// # Qué garantía da, y por qué es una tercera distinta de las otras dos
+///
+/// [`CascadaConformal`] promete cobertura por cuantiles de muestra finita, y [`CascadaCalibrada`]
+/// promete sobre el ECE medido fuera de muestra. Ésta promete algo que ninguna de las dos da:
+///
+/// ```text
+/// con probabilidad ≥ 1 − alpha, la tasa de error de lo ACEPTADO no supera alpha
+/// ```
+///
+/// Es la propuesta de `arXiv:2608.17994` (*Judge, Retrieve, or Abstain*), que calibra umbrales para
+/// que la tasa de falsos descubrimientos entre los veredictos aceptados quede por debajo de `alpha`
+/// con alta probabilidad, usando intervalos de Clopper–Pearson de muestra finita.
+///
+/// # El precio, dicho sin adornos
+///
+/// La cota es conservadora: acepta **menos** que un umbral elegido por cuantiles. Con 140 muestras y
+/// `alpha = 0,25` cubre una parte de la distribución; con 20 muestras y `alpha = 0,10` puede no cubrir
+/// nada y devolver [`ErrorCalibracion::GarantiaInalcanzable`]. Eso no es un defecto del código: es la
+/// diferencia entre «creo que la tasa es baja» y «puedo demostrar que lo es».
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CascadaClopperPearson {
+    alpha: f32,
+    umbral: f32,
+    muestras_aceptadas: usize,
+    errores_aceptados: usize,
+    cota: f32,
+}
+
+impl CascadaClopperPearson {
+    /// Calibra el umbral más bajo posible cuya tasa de error aceptada tenga cota ≤ `alpha`.
+    ///
+    /// Se prueban como umbrales candidatos **todas las confianzas observadas**, de mayor a menor, y
+    /// se elige el que acepta más muestras sin romper la garantía. Elegir el que acepta más es lo que
+    /// convierte la garantía en algo útil: cualquier umbral más alto también la cumple, pero desperdicia
+    /// cobertura.
+    ///
+    /// # Errors
+    ///
+    /// - [`ErrorCalibracion::AlphaFueraDeRango`] si `alpha` no está en `(0, 1)`.
+    /// - [`ErrorCalibracion::SinMuestras`] si la lista está vacía.
+    /// - [`ErrorCalibracion::ConfianzaInvalida`] si alguna confianza se sale de `0.0..=1.0`.
+    /// - [`ErrorCalibracion::GarantiaInalcanzable`] si **ningún** umbral cumple la cota.
+    pub fn calibrar(
+        muestras: &[(f32, bool)],
+        alpha: f32,
+    ) -> Result<Self, ErrorCalibracion> {
+        if !(alpha > 0.0 && alpha < 1.0) {
+            return Err(ErrorCalibracion::AlphaFueraDeRango {
+                milesimas: (alpha * 1000.0).round() as u32,
+            });
+        }
+        if muestras.is_empty() {
+            return Err(ErrorCalibracion::SinMuestras);
+        }
+        for (confianza, _) in muestras {
+            if !(0.0..=1.0).contains(confianza) || confianza.is_nan() {
+                return Err(ErrorCalibracion::ConfianzaInvalida {
+                    milesimas: (confianza * 1000.0).round() as u32,
+                });
+            }
+        }
+
+        let mut candidatos: Vec<f32> = muestras.iter().map(|(confianza, _)| *confianza).collect();
+        candidatos.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
+        candidatos.dedup_by(|a, b| (*a - *b).abs() < f32::EPSILON);
+
+        let mut mejor: Option<Self> = None;
+        for umbral in candidatos {
+            let aceptadas = muestras
+                .iter()
+                .filter(|(confianza, _)| *confianza >= umbral);
+            let mut n = 0_usize;
+            let mut errores = 0_usize;
+            for (_, acierto) in aceptadas {
+                n += 1;
+                if !acierto {
+                    errores += 1;
+                }
+            }
+            let Some(cota) = cota_superior_clopper_pearson(errores, n, alpha) else {
+                continue;
+            };
+            if cota <= alpha && mejor.as_ref().is_none_or(|actual| n > actual.muestras_aceptadas) {
+                mejor = Some(Self {
+                    alpha,
+                    umbral,
+                    muestras_aceptadas: n,
+                    errores_aceptados: errores,
+                    cota,
+                });
+            }
+        }
+
+        mejor.ok_or(ErrorCalibracion::GarantiaInalcanzable {
+            muestras: muestras.len(),
+            milesimas: (alpha * 1000.0).round() as u32,
+        })
+    }
+
+    /// Construye una cascada heredando el umbral de `anterior` cuando no hay datos para recalibrar.
+    ///
+    /// # Qué significa heredar
+    ///
+    /// Si `muestras_nuevas` trae menos de [`MINIMO_PARA_RECALIBRAR`] elementos, se devuelve **el mismo
+    /// umbral y la misma garantía** que `anterior`, sin tocarlos. No es una aproximación: es la
+    /// postura honesta cuando la evidencia nueva no permite sostener una cota mejor. Con datos
+    /// suficientes se recalibra desde cero, porque el umbral heredado podría ser demasiado alto para
+    /// la población nueva.
+    ///
+    /// # Errors
+    ///
+    /// Las mismas que [`Self::calibrar`] cuando recalibra.
+    pub fn heredar_de(
+        anterior: &Self,
+        muestras_nuevas: &[(f32, bool)],
+        alpha: f32,
+    ) -> Result<Self, ErrorCalibracion> {
+        if muestras_nuevas.len() < MINIMO_PARA_RECALIBRAR {
+            return Ok(anterior.clone());
+        }
+        Self::calibrar(muestras_nuevas, alpha)
+    }
+
+    /// El umbral de confianza por debajo del cual hay que subir de célula.
+    #[must_use]
+    pub fn umbral(&self) -> f32 {
+        self.umbral
+    }
+
+    /// El `alpha` que se exigió a la cota.
+    #[must_use]
+    pub fn alpha(&self) -> f32 {
+        self.alpha
+    }
+
+    /// La cota de Clopper–Pearson de la tasa de error entre lo aceptado.
+    #[must_use]
+    pub fn cota(&self) -> f32 {
+        self.cota
+    }
+
+    /// Cuántas muestras de calibración quedaron aceptadas.
+    #[must_use]
+    pub fn muestras_aceptadas(&self) -> usize {
+        self.muestras_aceptadas
+    }
+
+    /// Cuántos errores había entre las aceptadas.
+    #[must_use]
+    pub fn errores_aceptados(&self) -> usize {
+        self.errores_aceptados
+    }
+
+    /// `true` si una confianza basta para no escalar.
+    #[must_use]
+    pub fn acepta(&self, confianza: f32) -> bool {
+        confianza >= self.umbral
+    }
+
+    /// `true` si hay que subir a la célula siguiente.
+    #[must_use]
+    pub fn deferir(&self, confianza: f32) -> bool {
+        !self.acepta(confianza)
+    }
+}
+
+impl Decisor for CascadaClopperPearson {
+    fn acepta(&self, confianza: f32) -> bool {
+        CascadaClopperPearson::acepta(self, confianza)
     }
 }
 
