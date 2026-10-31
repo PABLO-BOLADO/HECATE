@@ -682,9 +682,9 @@ a lung because it breathes.
 
 A node is not a generic worker. It has:
 
-* **a profile**, four measured dimensions (`razonamiento`, `codigo`, `depuracion`,
+- **a profile**, four measured dimensions (`razonamiento`, `codigo`, `depuracion`,
   `uso_herramientas`) instead of one `skill` label, and
-* **vital signs** (`CellHealth`) reduced to **one** score, which is the **minimum** of the resource
+- **vital signs** (`CellHealth`) reduced to **one** score, which is the **minimum** of the resource
   margins and not the average, because an average hides the one resource that is exhausted.
 
 ### 8.2 What the set adds, and where the addition is provable

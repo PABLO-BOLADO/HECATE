@@ -9,6 +9,23 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+> **Sin tag de release, y por dos razones independientes.**
+>
+> 1. **La emergencia no se demostró.** El criterio del ADR 0026 (`C > B ≥ A` en calidad, o `C = A` a
+>    mitad de coste) **no se cumple**: A 0,4287 · B 0,4337 · C 0,4337 sobre 50 tareas, y solo **1 de
+>    50** admitía más de una célula candidata. El ADR queda **en observación** y no se anuncia el
+>    organismo como capacidad entregada. Ver `docs/benchmarks/emergence.md`.
+> 2. **El gate de verificación no cierra 18/18.** `scale.rs::veinte_nodos_atienden_cien_peticiones_con_tres_especialistas`
+>    falla en `main` desde el **prompt 46** y no por los tickets de esta ronda: se localizó con
+>    bisección —pasa en el tag `v3.4.0`, falla en `474e0c0` (último commit del prompt 46)— y su
+>    aserción contradice el diseño, porque exige más de tres modelos distintos a un router cuyo
+>    desempate es estable por construcción. Ver `docs/benchmarks/scale-20.md` §7.
+>
+> **Sobre los números de versión:** este prompt pedía cerrar como `v3.7.0` o `v3.6.2`. Ninguna de las
+> dos existe en este repositorio: `Cargo.toml` está en **3.4.0**, el último tag es `v3.4.0` y el
+> siguiente número es `3.5.0`. El trabajo queda en `[Unreleased]` y el release menor no se publica,
+> que es lo que la condición del ADR 0026 pide.
+
 ### Añadido
 
 - **La NCM medida como compresor frente a `zstd -19` y `gzip -9`**: sobre los mismos 10 documentos,

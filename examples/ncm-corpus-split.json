@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 106,
-    "validacion": 14,
+    "train": 111,
+    "validacion": 15,
     "test": 10
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "c46bd6fbc318c9ff1a420582babfe0452a5fd2b96e4b2f4da0c7d692c0b7fd75",
+      "sha256": "f9e2b2ef5febdb990554808b6128b87798a456742435523998d1a8211b68604f",
       "cubo": 21
     },
     {
@@ -134,13 +134,18 @@
     },
     {
       "ruta": "docs/adr/0026-pluricellular-ontology.md",
-      "sha256": "b04166a8b26079e5e55add7a835bf48834fcebe1ce7af0e0831c81d54ddb21b0",
+      "sha256": "ed7dd45b5d63b028595b95022ecf92d5fdb4c8d9d401f04fd46e4c4b3f4577c6",
       "cubo": 71
     },
     {
       "ruta": "docs/adr/README.md",
       "sha256": "7a9954665aa6953d50938e9399e28a4067e86f5f0f0988aa8b4ceabbd2910bc4",
       "cubo": 0
+    },
+    {
+      "ruta": "docs/architecture/backend-flags.md",
+      "sha256": "fd7f1c33715c7c349b12ce2e73f697cae54ee7d089fdcfed156d1a9fd5a596b2",
+      "cubo": 27
     },
     {
       "ruta": "docs/architecture/branching.md",
@@ -156,6 +161,11 @@
       "ruta": "docs/architecture/pipeline.md",
       "sha256": "6114b567df51c891f8b73fe48b56e5c9e79e5c7274729fefe539a76680b49265",
       "cubo": 6
+    },
+    {
+      "ruta": "docs/architecture/tissue-topology.md",
+      "sha256": "abd460bb4fe223b895fd8016407b081d68595f895795ef607ed2c0f196c8fca8",
+      "cubo": 25
     },
     {
       "ruta": "docs/architecture/v2-scalability.md",
@@ -233,6 +243,11 @@
       "cubo": 31
     },
     {
+      "ruta": "docs/benchmarks/conformal-cascade.md",
+      "sha256": "eb8bb7ee8ed62b4b5b8afcd9c51062d86af9d71231b73a6c316e34c66cb46170",
+      "cubo": 33
+    },
+    {
       "ruta": "docs/benchmarks/context-compression.md",
       "sha256": "ca248da7be08e64741136f346d3e62f7a7199e62cdd09202425561d77239a32c",
       "cubo": 19
@@ -241,6 +256,11 @@
       "ruta": "docs/benchmarks/docker-lab.md",
       "sha256": "31a6f143f6a1f965b6ea338c498554782b0ed9708f87a3e9e02058a5f7933c00",
       "cubo": 73
+    },
+    {
+      "ruta": "docs/benchmarks/emergence.md",
+      "sha256": "2821edde42b6dd0bb8645197852b06de2e100daaac1d886b63ab86f9d78c4fc3",
+      "cubo": 23
     },
     {
       "ruta": "docs/benchmarks/expert-profiles.md",
@@ -311,6 +331,11 @@
       "ruta": "docs/benchmarks/ncm-v2-recovery.md",
       "sha256": "7e7e2a9298affdc571ac98e2b2a05ab67652de4da0885f984b218ef6285e7092",
       "cubo": 62
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-vs-zstd.md",
+      "sha256": "6a31ddfb328b0d992e79a6126c235d7f1aa216a48b4455ca9ec4f63666977897",
+      "cubo": 28
     },
     {
       "ruta": "docs/benchmarks/odar-ab.md",
@@ -534,11 +559,16 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "0e0117cdfe3d9bce64ba6d8b3c4be206e361ad1bc941cb859c4ab738761e5f72",
+      "sha256": "db5ec1f95cff980960f5c3eca380bb9dedd11a41a0ff412d26c06a4a76b728d0",
       "cubo": 28
     }
   ],
   "validacion": [
+    {
+      "ruta": "docs/architecture/cell-health.md",
+      "sha256": "03214d2c80f506c7af0e7622c539cf92064e7529b548663c03f721bb471502d2",
+      "cubo": 88
+    },
     {
       "ruta": "docs/audit/push-2026-10-27.md",
       "sha256": "df8a33c49c16012f832a5ec78648db1506761df8b23f9a65e5fa4fbbec63d3b6",

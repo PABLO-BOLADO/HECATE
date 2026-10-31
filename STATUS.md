@@ -282,33 +282,33 @@ Ordered by what would break first in a real deployment.
 
 ### 4.3 Closed decisions, with their reopening condition
 
-- **Free-threading** (ADR 0010): the interpreter runs **with the GIL** (`sys._is_gil_enabled()` →
+* **Free-threading** (ADR 0010): the interpreter runs **with the GIL** (`sys._is_gil_enabled()` →
   `True`). It reopens with a `3.14t` build **and** `torch` for it.
-- **`TensorRT-LLM`** (ADR 0011) and **RoCEv2**: declared out of scope; each ADR says what would
+* **`TensorRT-LLM`** (ADR 0011) and **RoCEv2**: declared out of scope; each ADR says what would
   reopen them.
-- **`libp2p`/Kademlia**: rejected; a new dependency requires an ADR and here the algorithm is 60
+* **`libp2p`/Kademlia**: rejected; a new dependency requires an ADR and here the algorithm is 60
   verifiable lines.
-- **Signed gossip** (ADR 0012): ed25519 with a **measured** cost (+25 boxes), not estimated. HMAC was
+* **Signed gossip** (ADR 0012): ed25519 with a **measured** cost (+25 boxes), not estimated. HMAC was
   discarded because it does not solve impersonation: with a shared secret, verifying is being able
   to sign.
-- **`PeerPool` over `TransportConnector`** (`v1.8.0`): the output no longer names `TcpStream`. It
+* **`PeerPool` over `TransportConnector`** (`v1.8.0`): the output no longer names `TcpStream`. It
   reopens if a transport appears that needs multiplexing towards the same peer.
-- **QUIC is not the default transport** (ADR 0015): a decision taken **against** the ticket's
+* **QUIC is not the default transport** (ADR 0015): a decision taken **against** the ticket's
   hypothesis. The stress test measures head-of-line blocking in TCP with one connection and its
   absence in QUIC, but also that `PeerPool` already avoided it by opening one connection per
   request, and that in that comparison TCP wins by 20–60×. **Condition 1 of the ADR was met in
   `v1.9.0`** (real multiplexing, measured at 14,1×); condition 2, real loss, is still open.
-- **The skill chooses a backend only when nobody names the model** (`v1.9.0`): with `--skill`
+* **The skill chooses a backend only when nobody names the model** (`v1.9.0`): with `--skill`
   declared and a classified prompt, the query travels with an empty `model_id` — a wildcard the
   router already supported — and the speciality spreads across backends. With an explicit model the
   skill is a filter again, not a redirector. It reopens if a client needs both at once: today asking
   `ncm` for "maths" is a deliberate `404`, not a silent forward.
-- **TLS in the ingress** (ADR 0021, `v3.1.0`): on with `--tls-cert`/`--tls-key`, off by default. It
+* **TLS in the ingress** (ADR 0021, `v3.1.0`): on with `--tls-cert`/`--tls-key`, off by default. It
   reopens if the project leaves the single-machine or home-LAN deployment, or if a client cannot add
   a CA — then the discussion becomes mutual authentication rather than confidentiality.
-- **The NCM as the product architecture** (ADR 0020, `v3.1.0`): the scaffold is renamed to what it
+* **The NCM as the product architecture** (ADR 0020, `v3.1.0`): the scaffold is renamed to what it
   is and training is postponed behind three measured reopening conditions.
-- **HECATE is an LLM orchestrator and the NCM is a byte compressor** (ADR 0025, `v3.6.1`): the three
+* **HECATE is an LLM orchestrator and the NCM is a byte compressor** (ADR 0025, `v3.6.1`): the three
   conditions of ADR 0020 were all executed and none gave a positive result. On a fixed holdout the
   frozen fragment scores **10.19 %** `top1_sin_espacio`; training it gives 9.32 %, shrinking it 10×
   gives 9.44 % and adding 3 MB of external corpus gives **3.72 %** with the smallest memorisation

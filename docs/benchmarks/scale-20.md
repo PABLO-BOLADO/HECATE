@@ -93,3 +93,37 @@ cargo test -p hecate_node --test scale -- --nocapture
 escala · 10 nodos · 100 peticiones · exitos 100/100 · p50 2.93 ms · p95 8.80 ms
 escala · 20 nodos · top-k 3 · 100 peticiones · exitos 100/100 · p50 4.65 ms · p95 9.69 ms · p99 21.24 ms
 ```
+
+## 7. Estado el 2026-10-31: la aserción de reclutamiento está rota, y el motivo no es este documento
+
+`veinte_nodos_atienden_cien_peticiones_con_tres_especialistas` **falla en `main`** con:
+
+```text
+el reclutamiento se quedó en 3 modelos distintos: {"ncm-p6", "ncm-p7", "ncm-p8"}
+```
+
+La aserción es `reclutados.len() > TOP_K`, es decir, exige **más de tres** modelos distintos entre las
+cien consultas. Con el router actual salen siempre los **mismos** tres, porque el orden es
+determinista —calidad, luego latencia, luego identificador— y los diecinueve pares declaran la misma
+skill y la misma latencia. Un router con desempate estable **no puede** producir más de tres, así que
+la aserción y el diseño se contradicen: el test mide una variación que el código promete no tener.
+
+Se localizó con bisección y **no viene de la ronda del prompt 47**:
+
+| Commit | Qué es | Resultado |
+| --- | --- | --- |
+| `9bc8a30` | tag `v3.4.0` | **pasa** (3 de 3 ejecuciones) |
+| `474e0c0` | último commit del prompt 46 | **falla** |
+| `4053f5f` | ticket 1 del prompt 47 (solo un ADR) | **falla** (4 de 4) |
+| `f43d1ac` | ticket 11 del prompt 47 | **falla** |
+
+Entre el tag y el ticket 1 hay **82 ficheros y 13 191 líneas** del prompt 46, incluida la calidad EWMA
+de `ingress.rs` y los cambios de `mesh-worker-net`. El fallo aparece ahí.
+
+**No se ha tocado el test en la ronda del prompt 47**: cambiarlo para que pase sin entender qué
+variación esperaba medir sería exactamente el tipo de arreglo que este repositorio no acepta. Queda
+anotado como deuda con su propia condición de cierre: decidir si la aserción correcta es
+`reclutados.len() == TOP_K` con los tres alcanzables, o si el reparto **debería** rotar entre los
+diecinueve pares —y entonces el fallo está en el router, no en el test—. Mientras no se decida, el gate
+`verify.sh` no cierra 18/18 y **no se publica tag de release**.
+
