@@ -63,11 +63,18 @@ CELULAS: Final[tuple[tuple[str, str], ...]] = (
     ("qwen2.5-0.5b", "qwen2.5-0.5b-instruct-q4_k_m.gguf"),
     ("qwen2.5-coder-0.5b", "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"),
     ("smollm2-360m", "SmolLM2-360M-Instruct-Q4_K_M.gguf"),
+    # Prompt 48: una celula POTENTE (3 B) y una DEBIL (135 M). Sin ellas el tejido no es
+    # heterogeneo en capacidad, y el reparto no tiene nada que elegir.
+    ("qwen2.5-3b", "qwen2.5-3b-instruct-q4_k_m.gguf"),
+    ("smollm2-135m", "SmolLM2-135M-Instruct-Q4_K_M.gguf"),
 )
 
+#: Las dos macros del banco. `tarea_con_herramienta!` se anadio en el prompt 48 y el regex tiene
+#: que aceptarla: la primera version solo casaba `tarea!` y se dejaba las veinte de
+#: herramientas, asi que el volcado salia con 120 tareas de 140 y el conteo lo delato.
 _TAREA: Final[re.Pattern[str]] = re.compile(
-    r'tarea!\(\s*"(?P<id>[a-z]\d+)"\s*,\s*"(?P<prompt>[^"]*)"\s*,\s*"(?P<ref>[^"]*)"'
-    r"\s*,\s*\[[^\]]*\]\s*,\s*(?P<categoria>\w+)",
+    r'tarea(?:_con_herramienta)?!\(\s*"(?P<id>[a-z]\d+)"\s*,\s*"(?P<prompt>[^"]*)"\s*,'
+    r'\s*"(?P<ref>[^"]*)"\s*,\s*\[[^\]]*\]\s*,\s*(?P<categoria>\w+)',
     re.DOTALL,
 )
 
@@ -100,9 +107,9 @@ def cargar_tareas() -> list[Tarea]:
         Tarea(id=m["id"], prompt=m["prompt"], categoria=m["categoria"])
         for m in _TAREA.finditer(cuerpo)
     ]
-    if len(tareas) != 100:
+    if len(tareas) != 140:
         raise SystemExit(
-            f"se esperaban 100 tareas y se extrajeron {len(tareas)} de "
+            f"se esperaban 140 tareas y se extrayeron {len(tareas)} de "
             f"{BANCO.relative_to(RAIZ)}; el regex y el banco se han desincronizado"
         )
     return tareas
