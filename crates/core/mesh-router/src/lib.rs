@@ -40,6 +40,7 @@ pub mod error;
 pub mod expert_catalog;
 pub mod expert_profile;
 pub mod expert_router;
+pub mod isotonic;
 pub mod route;
 pub mod session_hash;
 pub mod state;
@@ -50,7 +51,8 @@ pub use bayesian_peer::{
     LAMBDA_INCERTIDUMBRE, Posterior, SIGMA_PREVIA, TAU_CONFIANZA,
 };
 pub use conformal_cascade::{
-    CascadaConformal, ErrorCalibracion, Escalon, RepartoEnCascada, repartir_en_cascada,
+    CascadaCalibrada, CascadaConformal, Decisor, ErrorCalibracion, Escalon, RepartoEnCascada,
+    repartir_en_cascada,
 };
 pub use cost::{
     HOP_PENALTY_MS, LOAD_PENALTY_MS, NodeStates, PROMPT_PENALTY_MS, Route, RouteWeights,
@@ -63,12 +65,15 @@ pub use error::{RoutingError, RoutingFailure};
 pub use expert_catalog::{ExpertCatalog, Experto, UbicacionPesos};
 pub use expert_profile::{
     Carencia, CelulaPerfilada, Dimension, ExpertProfile, Explorador, GeneradorLineal,
-    PoliticaDeExploracion, Reparto, RepartoExplorado, Requisitos, carencia, shortfall_matching,
+    PoliticaDeExploracion, Reparto, RepartoExplorado, RepartoPorUtilidad, Requisitos,
+    Eleccion, PoliticaDeReparto, UtilityConfig, calidad_ponderada, carencia,
+    repartir_con_politica, shortfall_matching, utility_matching,
 };
 pub use expert_router::{
     ExpertHandle, ExpertRegistry, ExpertRouter, ExpertSelection, LOCAL_PREFERENCE_MS,
     LatencyEstimate, LocalFirstExpertRouter, NodeId, Query, SkillTag,
 };
+pub use isotonic::{CalibradorIsotonico, ErrorCalibrador};
 pub use route::{
     Chain, DEFAULT_FALLBACK_MODEL, FailoverOptions, RoutingTrace, best_chain, failover, score_route,
 };

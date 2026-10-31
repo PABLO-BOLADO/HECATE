@@ -58,6 +58,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::expert_profile::{CelulaPerfilada, Requisitos, carencia};
+use crate::isotonic::CalibradorIsotonico;
 
 #[cfg(test)]
 mod tests;
@@ -194,6 +195,109 @@ impl CascadaConformal {
     }
 }
 
+/// Lo que la cascada necesita de un criterio de aceptación: decidir si una confianza basta.
+///
+/// # Por qué es un trait y no una sola estructura
+///
+/// Hay **dos** maneras de decidir, y no son la misma promesa:
+///
+/// - [`CascadaConformal`] compara la confianza con un umbral calibrado por cuantiles. Su garantía es
+///   **distribución-libre y de muestra finita**: cubre la fracción pedida sin suponer nada sobre la
+///   forma de las confianzas.
+/// - [`CascadaCalibrada`] compara una **probabilidad de error calibrada** con `alpha`. Su garantía es
+///   **empírica**: se apoya en que el ECE medido fuera de muestra sea pequeño.
+///
+/// Meterlas en el mismo tipo obligaría a documentar dos garantías distintas con una sola frase, que es
+/// exactamente la clase de ambigüedad que este proyecto evita. El trait deja que el reparto sea el
+/// mismo código y que la promesa se lea distinta en cada sitio.
+pub trait Decisor {
+    /// `true` si una respuesta con esta confianza se acepta sin escalar.
+    fn acepta(&self, confianza: f32) -> bool;
+
+    /// `true` si hay que subir a la célula siguiente.
+    fn deferir(&self, confianza: f32) -> bool {
+        !self.acepta(confianza)
+    }
+}
+
+impl Decisor for CascadaConformal {
+    fn acepta(&self, confianza: f32) -> bool {
+        CascadaConformal::acepta(self, confianza)
+    }
+}
+
+/// La cascada que decide con una probabilidad de error **calibrada** en vez de con la confianza cruda.
+///
+/// # Qué cambia respecto de [`CascadaConformal`], con los números medidos
+///
+/// La confianza cruda no es una probabilidad: se midió en 0,685 de media con un 37,7 % de aciertos.
+/// Compararla con `alpha` era comparar dos cosas distintas. Aquí se compara lo que sí lo es:
+///
+/// ```text
+/// P(error | confianza) = 0,60  y  alpha = 0,10  ->  se difiere
+/// P(error | confianza) = 0,04  y  alpha = 0,10  ->  se acepta
+/// ```
+///
+/// # La garantía que se gana y la que se pierde
+///
+/// **Se gana** que `alpha` signifique lo que dice: es una cota sobre la probabilidad de error, y el ECE
+/// medido fuera de muestra la respalda (0,286 crudo → 0,060 calibrado).
+///
+/// **Se pierde** la garantía de cobertura de muestra finita del conformal, porque la curva se ajustó
+/// con datos de la misma población y el cuantil ya no se recalcula. Es un cambio de régimen, no un
+/// detalle: el conformal promete sobre la calibración, la calibrada promete sobre el ECE medido. Por
+/// eso son dos tipos y no uno con una bandera.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CascadaCalibrada {
+    alpha: f32,
+    calibrador: CalibradorIsotonico,
+}
+
+impl CascadaCalibrada {
+    /// Construye el decisor calibrado.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve [`ErrorCalibracion::AlphaFueraDeRango`] si `alpha` no está en `(0, 1)`: en los
+    /// extremos la cota deja de tener sentido (con `alpha = 0` no se aceptaría nunca nada, con
+    /// `alpha = 1` nunca se escalaría).
+    pub fn nueva(calibrador: CalibradorIsotonico, alpha: f32) -> Result<Self, ErrorCalibracion> {
+        if !(alpha > 0.0 && alpha < 1.0) {
+            return Err(ErrorCalibracion::AlphaFueraDeRango {
+                milesimas: (alpha * 1000.0).round() as u32,
+            });
+        }
+        Ok(Self { alpha, calibrador })
+    }
+
+    /// La probabilidad de error calibrada para una confianza cruda.
+    #[must_use]
+    pub fn probabilidad_de_error(&self, confianza: f32) -> f32 {
+        self.calibrador.probabilidad_de_error(confianza)
+    }
+
+    /// El `alpha` que se exige a la probabilidad de error.
+    #[must_use]
+    pub fn alpha(&self) -> f32 {
+        self.alpha
+    }
+
+    /// El calibrador que se está usando.
+    #[must_use]
+    pub fn calibrador(&self) -> &CalibradorIsotonico {
+        &self.calibrador
+    }
+}
+
+impl Decisor for CascadaCalibrada {
+    /// Se acepta cuando la probabilidad de error calibrada **no supera** `alpha`, y se compara con
+    /// `<=` porque `alpha` es una cota: un error exactamente igual al límite está dentro del límite.
+    fn acepta(&self, confianza: f32) -> bool {
+        self.calibrador.probabilidad_de_error(confianza) <= self.alpha
+    }
+}
+
 /// Un escalón de la cascada, con el motivo por el que se tomó.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -251,15 +355,16 @@ impl RepartoEnCascada {
 /// Devuelve `None` sólo si **ninguna** célula cumple los requisitos. Es la misma condición que
 /// `shortfall_matching`.
 #[must_use]
-pub fn repartir_en_cascada<F>(
+pub fn repartir_en_cascada<F, D>(
     requisitos: &Requisitos,
     celulas: &[CelulaPerfilada],
-    cascada: &CascadaConformal,
+    cascada: &D,
     confianza_de: F,
     margen: f32,
 ) -> Option<RepartoEnCascada>
 where
     F: Fn(&CelulaPerfilada) -> Option<f32>,
+    D: Decisor + ?Sized,
 {
     let mut candidatas: Vec<&CelulaPerfilada> = celulas
         .iter()

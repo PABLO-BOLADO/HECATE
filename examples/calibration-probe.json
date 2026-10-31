@@ -1,0 +1,93 @@
+{
+  "_about": "Comprobacion de si la calibracion isotonica puede aportar sobre la senal de confianza real. El AUC es la cifra decisiva: es invariante a transformaciones monotonas, asi que si vale 0,5 ninguna calibracion monotona puede mejorar el orden.",
+  "muestras": 700,
+  "aciertos": 264,
+  "ece_crudo": 0.307975,
+  "auc": 0.732937,
+  "ece_evaluacion_crudo": 0.285898,
+  "ece_evaluacion_calibrado": 0.059789,
+  "curva": [
+    [
+      0.201798,
+      1.0
+    ],
+    [
+      0.21194,
+      0.935484
+    ],
+    [
+      0.42328,
+      0.854167
+    ],
+    [
+      0.488347,
+      0.823529
+    ],
+    [
+      0.52199,
+      0.755556
+    ],
+    [
+      0.560579,
+      0.75
+    ],
+    [
+      0.562289,
+      0.7375
+    ],
+    [
+      0.624748,
+      0.666667
+    ],
+    [
+      0.69422,
+      0.622222
+    ],
+    [
+      0.732729,
+      0.619048
+    ],
+    [
+      0.749978,
+      0.615385
+    ],
+    [
+      0.767353,
+      0.576923
+    ],
+    [
+      0.814652,
+      0.5
+    ],
+    [
+      0.819523,
+      0.458824
+    ],
+    [
+      0.899042,
+      0.333333
+    ],
+    [
+      0.901679,
+      0.323529
+    ],
+    [
+      0.927212,
+      0.302326
+    ],
+    [
+      0.977751,
+      0.222222
+    ],
+    [
+      0.990081,
+      0.071429
+    ],
+    [
+      0.999048,
+      0.0
+    ]
+  ],
+  "margen_curva": 1.0,
+  "veredicto": "util"
+}

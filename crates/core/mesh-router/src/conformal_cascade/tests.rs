@@ -400,3 +400,112 @@ fn la_cobertura_prometida_se_cumple_sobre_un_banco_que_cumple_la_hipotesis() {
         "cobertura {cobertura} por debajo del 85 % con alpha=0.1 y 200 muestras"
     );
 }
+
+// # El artefacto real
+//
+// Los tests de arriba usan curvas inventadas para poder razonar sobre ellas. Estos dos cargan el
+// fichero que de verdad se despliega (`examples/calibration-isotonic.json`, generado por
+// `scripts/probe-calibration.py`) y comprueban dos cosas que un test con datos sinteticos no puede
+// comprobar: que el JSON que escribe Python **se lee** en Rust, y que la curva que se despliega tiene
+// el signo correcto sobre las confianzas que de verdad aparecen.
+
+/// Carga la curva que se despliega.
+fn calibrador_desplegado() -> CalibradorIsotonico {
+    let ruta = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../examples/calibration-isotonic.json");
+    let texto = std::fs::read_to_string(&ruta).unwrap_or_else(|error| {
+        panic!(
+            "no se pudo leer {}: {error}. Regeneralo con `python scripts/probe-calibration.py`",
+            ruta.display()
+        )
+    });
+    serde_json::from_str(&texto).unwrap_or_else(|error| {
+        panic!("el artefacto desplegado no es un calibrador valido: {error}")
+    })
+}
+
+#[test]
+fn el_artefacto_desplegado_se_lee_en_rust_y_es_monotono() {
+    let calibrador = calibrador_desplegado();
+    assert!(
+        calibrador.tramos() >= 2,
+        "una curva con menos de dos tramos no transforma nada"
+    );
+    let mut anterior = f32::INFINITY;
+    for paso in 0..=1000 {
+        let confianza = paso as f32 / 1000.0;
+        let actual = calibrador.probabilidad_de_error(confianza);
+        assert!(
+            actual <= anterior + 1e-6,
+            "el artefacto desplegado no es monotono en {confianza}: {anterior} -> {actual}"
+        );
+        anterior = actual;
+    }
+}
+
+#[test]
+fn el_artefacto_calibrado_acepta_lo_seguro_y_difiere_lo_dudoso() {
+    let calibrador = calibrador_desplegado();
+    // alpha = 0,10 exige una probabilidad de error por debajo del 10 %.
+    let cascada = CascadaCalibrada::nueva(calibrador, 0.10).expect("alpha valido");
+    // Una confianza muy alta tiene que quedar por debajo del limite. El 0,995 no es arbitrario: con
+    // `alpha = 0,10` el tramo mas exigente de la curva desplegada empieza en 0,9901, asi que 0,99 se
+    // queda **por debajo** y P(error) todavia vale 0,2222. Ese detalle es justo el hallazgo que
+    // documenta `el_alpha_alcanzable_lo_fija_el_mejor_tramo`.
+    assert!(
+        cascada.acepta(0.995),
+        "una confianza de 0,995 con P(error) {} no puede diferirse",
+        cascada.probabilidad_de_error(0.995)
+    );
+    // Una confianza baja, en cambio, si.
+    assert!(
+        cascada.deferir(0.30),
+        "una confianza de 0,30 con P(error) {} no puede aceptarse",
+        cascada.probabilidad_de_error(0.30)
+    );
+}
+
+#[test]
+fn el_alpha_alcanzable_lo_fija_el_mejor_tramo() {
+    // # El hallazgo que este test fija
+    //
+    // Con `alpha = 0,10` la curva desplegada solo acepta confianzas por encima de 0,9901: por debajo
+    // de ahi la probabilidad de error medida sigue siendo 0,2222. Es decir, **el alpha del 10 % es
+    // inalcanzable para esta poblacion**, y una cascada que lo exigiera escalaria casi siempre.
+    //
+    // Eso explica el dano medido en la segunda oportunidad sin necesidad de suponer un error de
+    // codigo: el umbral estaba por debajo del error real de todas las celulas, de modo que la cascada
+    // subia tambien cuando la barata ya habia acertado. Lo que este test impide es volver a elegir un
+    // alpha sin mirar cual es alcanzable.
+    let calibrador = calibrador_desplegado();
+    let minimo = (0..=1000)
+        .map(|paso| calibrador.probabilidad_de_error(paso as f32 / 1000.0))
+        .fold(f32::INFINITY, f32::min);
+    let cascada = CascadaCalibrada::nueva(calibrador, minimo.max(1e-6)).expect("alpha");
+    assert!(
+        cascada.acepta(1.0),
+        "con alpha igual al minimo alcanzable ({minimo}) la confianza maxima tiene que aceptarse"
+    );
+    let estricta = CascadaCalibrada::nueva(cascada.calibrador().clone(), 0.10).expect("alpha");
+    assert!(
+        estricta.probabilidad_de_error(0.95) > 0.10,
+        "el hallazgo documentado es que 0,95 de confianza todavia erra mas del 10 %"
+    );
+}
+
+#[test]
+fn subir_alpha_solo_puede_aceptar_mas() {
+    let calibrador = calibrador_desplegado();
+    let estricta = CascadaCalibrada::nueva(calibrador.clone(), 0.05).expect("alpha");
+    let laxa = CascadaCalibrada::nueva(calibrador, 0.40).expect("alpha");
+    for paso in 0..=100 {
+        let confianza = paso as f32 / 100.0;
+        if estricta.acepta(confianza) {
+            assert!(
+                laxa.acepta(confianza),
+                "con alpha 0,40 se acepta menos que con 0,05 en confianza {confianza}: la \
+                 comparacion esta invertida"
+            );
+        }
+    }
+}

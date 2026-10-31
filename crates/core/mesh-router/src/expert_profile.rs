@@ -377,6 +377,253 @@ pub fn carencia(requisitos: &Requisitos, perfil: &ExpertProfile, margen: f32) ->
     None
 }
 
+/// Cómo se pesa la calidad frente al coste en el reparto por utilidad.
+///
+/// # Qué corrige, y por qué el umbral no era el culpable
+///
+/// [`shortfall_matching`] elige **la más barata que cumple**. Eso no es un defecto: es su contrato, y
+/// está escrito así porque ordenar por media premia al experto con mejor promedio aunque falle justo
+/// en lo que la tarea pide.
+///
+/// El problema aparece cuando el requisito es un **umbral**, que es lo que hace
+/// [`Requisitos::estimar`] con su 0,40: medir 0,40 y medir 0,80 cumplen igual, y gana la barata. El
+/// tejido heterogéneo se colapsa a una célula aunque los perfiles difieran el doble.
+///
+/// **El umbral no está en `shortfall_matching`: está en el estimador de requisitos.** Cambiarlo aquí
+/// no es posible sin romper el contrato del reparto por carencia, que sirve para otro caso de uso
+/// —«¿puede esta célula con la tarea?»— y tiene que seguir respondiendo eso. Lo que se añade es una
+/// **regla distinta** para otra pregunta: «¿qué célula da más por lo que cuesta?».
+///
+/// # Los dos parámetros
+///
+/// * `quality_weight` en `0.0..=1.0`: `0.0` decide sólo por coste (y reproduce el comportamiento de
+///   la más barata), `1.0` decide sólo por calidad (y elige siempre la mejor, ignore lo que cueste).
+/// * `min_quality` en `0.0..=1.0`: suelo duro. Por debajo de esto, la célula se rechaza **antes** de
+///   puntuar. Sin él, con `quality_weight` alto, una célula muy mala pero muy barata podría colarse en
+///   una tarea donde no cumple nada.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UtilityConfig {
+    /// Peso de la calidad frente al coste, en `0.0..=1.0`.
+    pub quality_weight: f64,
+    /// Calidad mínima aceptable. Por debajo, la célula se rechaza.
+    pub min_quality: f64,
+}
+
+impl UtilityConfig {
+    /// Equilibrio por omisión: 70 % calidad, suelo de 0,30.
+    ///
+    /// El 0,70 se elige porque el coste ya entra normalizado y el rango de calidad de estas células es
+    /// amplio (0,00 a 0,80); con menos peso, la diferencia de 0,30 en latencia decide tanto como
+    /// doblar la calidad, que es lo contrario de lo que se quiere medir.
+    pub const POR_OMISION: Self = Self {
+        quality_weight: 0.7,
+        min_quality: 0.3,
+    };
+
+    /// `true` si los parámetros están en rango. Un valor fuera de `0..1` no es un error de redondeo:
+    /// es una configuaración que produce puntuaciones que no se pueden comparar.
+    #[must_use]
+    pub fn es_valida(&self) -> bool {
+        (0.0..=1.0).contains(&self.quality_weight) && (0.0..=1.0).contains(&self.min_quality)
+    }
+}
+
+impl Default for UtilityConfig {
+    fn default() -> Self {
+        Self::POR_OMISION
+    }
+}
+
+/// El reparto por utilidad, con la aritmética que lo justifica.
+///
+/// Se devuelve una estructura y no un identificador suelto porque una elección sin su descomposición
+/// no se puede auditar: «eligió la 3B» no dice si fue por calidad, por coste o por un empate.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RepartoPorUtilidad {
+    /// La célula elegida.
+    pub elegida: CelulaPerfilada,
+    /// Calidad ponderada de la elegida, en `0.0..=1.0`.
+    pub calidad: f64,
+    /// Coste normalizado de la elegida, en `0.0..=1.0` (`1.0` = la más barata del conjunto).
+    pub coste_normalizado: f64,
+    /// La puntuación final, `quality_weight · calidad + (1 − quality_weight) · coste_normalizado`.
+    pub puntuacion: f64,
+    /// Configuración con la que se decidió, para que el informe la pueda citar.
+    pub config: UtilityConfig,
+    /// Células rechazadas y por qué. Incluye las que no llegan al suelo.
+    pub descartes: Vec<(String, Carencia)>,
+}
+
+/// La calidad de un perfil **en las dimensiones que la tarea exige**, ponderada por cuánto exige cada
+/// una.
+///
+/// # Por qué se pondera por los requisitos y no se promedia a secas
+///
+/// Promediar las cuatro dimensiones castigaría a un especialista en código por no razonar en una tarea
+/// de código, que es precisamente el error que `shortfall_matching` existe para no cometer. El peso de
+/// cada dimensión es su mínimo exigido, así que una tarea que pide código al 0,40 y nada más puntúa
+/// sólo código.
+///
+/// # Qué pasa con las dimensiones que la tarea no exige
+///
+/// Peso cero. Es deliberado: la tarea no las necesita, y meterlas con un peso «por prudencia» sería
+/// volver a penalizar la especialización.
+///
+/// Devuelve `None` si el perfil no tiene medida ninguna de las dimensiones exigidas: sin dato no se
+/// puede afirmar calidad, y devolver `0.0` lo confundiría con «mide cero».
+#[must_use]
+pub fn calidad_ponderada(requisitos: &Requisitos, perfil: &ExpertProfile) -> Option<f64> {
+    let mut peso_total = 0.0_f64;
+    let mut acumulado = 0.0_f64;
+    for dimension in Dimension::TODAS {
+        let Some(exigido) = requisitos.minimo(dimension) else {
+            continue;
+        };
+        let Some(medido) = perfil.dimension(dimension) else {
+            continue;
+        };
+        let peso = f64::from(exigido.max(0.0));
+        if peso <= 0.0 {
+            continue;
+        }
+        peso_total += peso;
+        acumulado += peso * f64::from(medido);
+    }
+    if peso_total <= 0.0 {
+        return None;
+    }
+    Some((acumulado / peso_total).clamp(0.0, 1.0))
+}
+
+/// Elige la célula con mejor **utilidad**: calidad ponderada frente a coste, no «la más barata que
+/// cumple».
+///
+/// # La fórmula, y lo que significa cada término
+///
+/// ```text
+/// coste_normalizado = (coste_max − coste) / (coste_max − coste_min)   en 0..1, 1 = la más barata
+/// puntuacion        = quality_weight · calidad + (1 − quality_weight) · coste_normalizado
+/// ```
+///
+/// # La normalización depende del conjunto, y hay que decirlo
+///
+/// El coste se normaliza **contra las candidatas de esta tarea**, no contra una escala absoluta. Eso
+/// tiene una consecuencia que se puede comprobar: añadir una célula mucho más cara hace parecer más
+/// baratas a todas las demás, y puede cambiar la elección sin que ningún perfil cambie.
+///
+/// Se elige así porque una escala absoluta exigiría un coste de referencia que este módulo no tiene, y
+/// inventarlo sería peor: con una referencia arbitraria, `quality_weight` dejaría de significar lo que
+/// dice. **Si sólo hay una candidata, el coste normalizado es 1,0 por construcción** (es a la vez la
+/// más barata y la más cara), y el reparto decide por calidad, que es lo único que queda.
+///
+/// # Qué pasa si no hay ninguna que llegue al suelo
+///
+/// Se devuelve `None`. Es distinto de [`shortfall_matching`], que en ese caso tampoco devuelve nada;
+/// la diferencia es que aquí el suelo es `min_quality` sobre la calidad ponderada y no un mínimo por
+/// dimensión, así que una célula puede pasar el suelo global y fallar una dimensión concreta. Eso es
+/// intencional: esta regla responde «cuánto da», no «si llega a cada mínimo».
+#[must_use]
+pub fn utility_matching(
+    requisitos: &Requisitos,
+    celulas: &[CelulaPerfilada],
+    config: &UtilityConfig,
+) -> Option<RepartoPorUtilidad> {
+    if !config.es_valida() || celulas.is_empty() {
+        return None;
+    }
+
+    // Primero el suelo: una célula por debajo de `min_quality` no entra en la comparación, y se anota
+    // por qué. Sin esta nota, un informe con menos candidatas de las esperadas no tendría explicación.
+    let mut descartes: Vec<(String, Carencia)> = Vec::new();
+    let mut con_calidad: Vec<(usize, f64)> = Vec::new();
+    for (indice, celula) in celulas.iter().enumerate() {
+        match calidad_ponderada(requisitos, &celula.perfil) {
+            Some(calidad) if calidad >= config.min_quality => con_calidad.push((indice, calidad)),
+            Some(calidad) => {
+                // Se reutiliza `Carencia::NoCumple` con la primera dimensión exigida como excusa
+                // legible: el motivo real es el suelo global, y se declara en la puntuación.
+                let dimension = Dimension::TODAS
+                    .into_iter()
+                    .find(|d| requisitos.minimo(*d).is_some())
+                    .unwrap_or(Dimension::Razonamiento);
+                descartes.push((
+                    celula.experto_id.clone(),
+                    Carencia::NoCumple {
+                        dimension,
+                        exigido: config.min_quality as f32,
+                        medido: calidad as f32,
+                    },
+                ));
+            }
+            None => descartes.push((
+                celula.experto_id.clone(),
+                Carencia::SinMedir {
+                    dimension: Dimension::TODAS
+                        .into_iter()
+                        .find(|d| requisitos.minimo(*d).is_some())
+                        .unwrap_or(Dimension::Razonamiento),
+                },
+            )),
+        }
+    }
+    if con_calidad.is_empty() {
+        return None;
+    }
+
+    let costes: Vec<f64> = con_calidad
+        .iter()
+        .map(|(indice, _)| celulas[*indice].coste())
+        .collect();
+    let coste_min = costes.iter().copied().fold(f64::INFINITY, f64::min);
+    let coste_max = costes.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let rango = coste_max - coste_min;
+
+    // Coste normalizado y puntuación de cada candidata, en una sola pasada. Se guardan en un vector
+    // en lugar de recalcularlos para el desempate: recalcularlos dio un error real en la primera
+    // versión —el índice del desempate cambiaba pero los valores publicados seguían siendo los del
+    // índice anterior— y separar el cálculo del uso lo hace imposible.
+    let mut evaluadas: Vec<(usize, f64, f64, f64)> = Vec::with_capacity(con_calidad.len());
+    for ((indice, calidad), coste) in con_calidad.iter().zip(&costes) {
+        // Si todas cuestan lo mismo no hay nada que normalizar: se da 1,0 a todas para que el término
+        // de coste no reste y la decisión quede en manos de la calidad, que es lo único que distingue.
+        let coste_normalizado = if rango <= f64::EPSILON {
+            1.0
+        } else {
+            ((coste_max - coste) / rango).clamp(0.0, 1.0)
+        };
+        let puntuacion = config.quality_weight.mul_add(
+            *calidad,
+            (1.0 - config.quality_weight) * coste_normalizado,
+        );
+        evaluadas.push((*indice, puntuacion, *calidad, coste_normalizado));
+    }
+
+    let puntuacion_maxima = evaluadas
+        .iter()
+        .map(|(_, puntuacion, _, _)| *puntuacion)
+        .fold(f64::NEG_INFINITY, f64::max);
+
+    // Desempate estable por identificador: con puntuaciones iguales, el orden del vector de entrada
+    // decidiría la elección y dos llamadas con las mismas células en distinto orden darían resultados
+    // distintos.
+    let (indice, puntuacion, calidad, coste_normalizado) = evaluadas
+        .iter()
+        .filter(|(_, puntuacion, _, _)| (puntuacion - puntuacion_maxima).abs() <= 1e-12)
+        .min_by_key(|(indice, _, _, _)| celulas[*indice].experto_id.as_str())
+        .copied()?;
+
+    Some(RepartoPorUtilidad {
+        elegida: celulas[indice].clone(),
+        calidad,
+        coste_normalizado,
+        puntuacion,
+        config: *config,
+        descartes,
+    })
+}
+
 /// La tasa de exploración y cómo decae.
 ///
 /// # Qué corrige
@@ -640,8 +887,139 @@ impl Explorador {
     }
 }
 
+/// Que regla decide entre las celulas que pueden atender una tarea.
+///
+/// # Las tres palancas del prompt 49, en un solo punto de entrada
+///
+/// Medidas por separado, las tres dan esto sobre las mismas 70 tareas de evaluacion:
+///
+/// | palanca | nota | tokens |
+/// | --- | --- | --- |
+/// | carencia (ADR 0025) | 0,4267 | 33,7 |
+/// | utilidad (peso 0,70) | 0,4255 | 36,0 |
+/// | calibrada (alpha 0,25) | 0,5631 | 53,2 |
+/// | mejor celula fija (control) | 0,5452 | 21,1 |
+///
+/// La tabla es la razon de existir de este enum: la politica no es un detalle de configuracion, es
+/// la variable que decide el resultado. Dejarla implicita en cada llamador hace que dos partes del
+/// sistema enruten con criterios distintos y nadie pueda decirlo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PoliticaDeReparto {
+    /// La mas barata que cumple el minimo en las dimensiones exigidas. Es el ADR 0025.
+    #[default]
+    Carencia,
+    /// La que maximiza `calidad ponderada` menos coste normalizado. Es el ADR 0026.
+    Utilidad,
+}
+
+impl PoliticaDeReparto {
+    /// El nombre con el que se serializa y se lee de la linea de ordenes.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Carencia => "carencia",
+            Self::Utilidad => "utilidad",
+        }
+    }
+
+    /// Lee la politica de una cadena, para poder pasarla por argumento.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve un mensaje con las opciones validas si la cadena no corresponde a ninguna. Se
+    /// devuelve `String` y no un error tipado porque el unico consumidor es la linea de ordenes, que
+    /// solo sabe imprimir texto.
+    pub fn parse(raw: &str) -> Result<Self, String> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "carencia" | "shortfall" => Ok(Self::Carencia),
+            "utilidad" | "utility" => Ok(Self::Utilidad),
+            otro => Err(format!(
+                "politica de reparto desconocida «{otro}»; las validas son `carencia` y `utilidad`"
+            )),
+        }
+    }
+}
+
+impl std::fmt::Display for PoliticaDeReparto {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.as_str())
+    }
+}
+
+/// La celula elegida, con el criterio que la eligio y lo que se sabe de ella.
+///
+/// # Por que un enum y no solo el identificador
+///
+/// Porque las dos politicas producen informacion distinta: la carencia dice que se descarto y por
+/// que, la utilidad ademas dice con cuanta calidad y coste se quedo. Unificar a un `String` tiraria
+/// la mitad del dato y dejaria el informe sin poder explicar la decision.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", tag = "politica")]
+pub enum Eleccion {
+    /// Elegida por la regla del ADR 0025.
+    Carencia(Reparto),
+    /// Elegida por la regla del ADR 0026.
+    Utilidad(RepartoPorUtilidad),
+}
+
+impl Eleccion {
+    /// El identificador de la celula que atiende. Es lo unico que necesita el llamador que solo
+    /// quiere enrutar.
+    #[must_use]
+    pub fn experto_id(&self) -> &str {
+        match self {
+            Self::Carencia(reparto) => &reparto.elegida.experto_id,
+            Self::Utilidad(reparto) => &reparto.elegida.experto_id,
+        }
+    }
+
+    /// La politica que tomo la decision.
+    #[must_use]
+    pub const fn politica(&self) -> PoliticaDeReparto {
+        match self {
+            Self::Carencia(_) => PoliticaDeReparto::Carencia,
+            Self::Utilidad(_) => PoliticaDeReparto::Utilidad,
+        }
+    }
+}
+
+/// Reparte aplicando la politica pedida. Es la unica puerta de entrada que deberia usar el enrutado.
+///
+/// # Por que existe esta funcion
+///
+/// Para que la politica sea **un** dato y no una bifurcacion copiada en cada llamador. Si dos sitios
+/// eligen con criterios distintos, el informe de emergencia deja de describir el sistema.
+///
+/// # Que pasa cuando la utilidad no encuentra a nadie
+///
+/// `utility_matching` devuelve `None` si ninguna celula llega al suelo de calidad. Aqui se cae a la
+/// regla de carencia, que es mas permisiva: no atender una peticion por no llegar a un suelo
+/// configurable seria peor que atenderla con la mejor disponible. La caida queda registrada en el
+/// valor devuelto —es un `Eleccion::Carencia`— para que el llamador pueda contarla.
+#[must_use]
+pub fn repartir_con_politica(
+    requisitos: &Requisitos,
+    celulas: &[CelulaPerfilada],
+    margen: f32,
+    config: &UtilityConfig,
+    politica: PoliticaDeReparto,
+) -> Option<Eleccion> {
+    match politica {
+        PoliticaDeReparto::Carencia => {
+            shortfall_matching(requisitos, celulas, margen).map(Eleccion::Carencia)
+        }
+        PoliticaDeReparto::Utilidad => utility_matching(requisitos, celulas, config)
+            .map(Eleccion::Utilidad)
+            .or_else(|| shortfall_matching(requisitos, celulas, margen).map(Eleccion::Carencia)),
+    }
+}
+
 #[cfg(test)]
 mod tests;
 
 #[cfg(test)]
 mod tests_exploracion;
+
+#[cfg(test)]
+mod tests_utilidad;
