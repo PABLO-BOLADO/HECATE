@@ -40,6 +40,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
+use mesh_orchestrator::{CellFailover, FALLOS_PARA_CAIDA};
 use mesh_quality::benchmark_quality::{TAREAS, Tarea, tokens};
 use mesh_router::{
     CelulaPerfilada, Dimension, ExpertProfile, PoliticaDeReparto, Requisitos, UtilityConfig,
@@ -876,5 +877,207 @@ fn metrica_3bis_primer_respondedor() {
         } else {
             "NO CUMPLE"
         }
+    );
+}
+
+// -----------------------------------------------------------------------------
+// Métrica 2.bis · Esencialidad
+// -----------------------------------------------------------------------------
+/// ¿Cuántas células son **irremplazables**, en el sentido de que resuelven algo que nadie más resuelve?
+///
+/// # Por qué hace falta esta tabla
+///
+/// La métrica 2 mide cuánto baja la nota al quitar una célula. Eso mezcla dos cosas: «no hay repuesto»
+/// con «el repuesto existe pero es peor». La esencialidad separa las dos y dice si la redundancia 6/6
+/// es **posible** siquiera: si tres células resuelven cada una algo que ninguna otra resuelve, no hay
+/// tejido que las cubra y ningún cambio de código lo arregla — hace falta capacidad, no política.
+#[test]
+fn metrica_2bis_esencialidad() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+
+    println!("\n=== MÉTRICA 2.bis · ESENCIALIDAD ===");
+    println!(
+        "{:<22} {:>7} {:>18} {:>12}",
+        "célula", "resuelve", "sólo ella resuelve", "¿esencial?"
+    );
+    let mut esenciales = 0_usize;
+    let mut detalle: Vec<(String, usize, Vec<&str>)> = Vec::new();
+    for celda in &volcado.celdas {
+        let mut resuelve = 0_usize;
+        let mut sola = Vec::new();
+        for tarea in &tareas {
+            if matriz[&(tarea.id.to_owned(), celda.clone())] < RESUELVE {
+                continue;
+            }
+            resuelve += 1;
+            let otra_resuelve = volcado
+                .celdas
+                .iter()
+                .filter(|otra| *otra != celda)
+                .any(|otra| matriz[&(tarea.id.to_owned(), otra.clone())] >= RESUELVE);
+            if !otra_resuelve {
+                sola.push(tarea.id);
+            }
+        }
+        if !sola.is_empty() {
+            esenciales += 1;
+        }
+        println!(
+            "{:<22} {resuelve:>7} {:>18} {:>12}",
+            celda,
+            sola.len(),
+            if sola.is_empty() { "no" } else { "SÍ" }
+        );
+        detalle.push((celda.clone(), sola.len(), sola));
+    }
+    for (celda, cuantas, tareas_solas) in &detalle {
+        if *cuantas > 0 {
+            println!("  {celda}: {tareas_solas:?}");
+        }
+    }
+    println!(
+        "\ncélulas esenciales: {esenciales} de {} — la redundancia 6/6 exige que sean 0",
+        volcado.celdas.len()
+    );
+    println!(
+        "criterio del ticket (¿es posible 6/6?): {}",
+        if esenciales == 0 {
+            "sí, todas tienen repuesto"
+        } else {
+            "no con estas células: hace falta capacidad, no política"
+        }
+    );
+}
+
+// -----------------------------------------------------------------------------
+// Métrica 2.ter · Redundancia con failover
+// -----------------------------------------------------------------------------
+/// ¿Cuánto salva el failover de una caída real?
+///
+/// # Dos escenarios que la métrica 2 no separaba
+///
+/// * **célula retirada**: no está en el tejido. Nadie puede recuperar sus tareas exclusivas, y eso
+///   está medido en `metrica_2bis_esencialidad`: cinco de seis células resuelven algo que ninguna otra
+///   resuelve.
+/// * **célula caída**: está en el tejido pero no responde. Aquí sí se puede reintentar en otra, y es
+///   lo que mide este test: se simula la caída con `CellFailover` y se cuenta cuántas tareas siguen
+///   resueltas que la métrica 2 daba por perdidas.
+///
+/// La diferencia entre las dos columnas es **exactamente lo que aporta el failover**, y es la cifra
+/// honesta: no sube la redundancia a 6/6, evita que una caída se convierta en un fallo de servicio.
+#[test]
+fn metrica_2ter_redundancia_con_failover() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let celulas = celulas(&volcado, &tareas);
+
+    println!("\n=== MÉTRICA 2.ter · REDUNDANCIA CON FAILOVER ===");
+    println!(
+        "{:<22} {:>9} {:>11} {:>11} {:>10}",
+        "célula caída", "sin failover", "con failover", "recupera", "conserva"
+    );
+
+    let resolver = |tejido: &[CelulaPerfilada]| -> std::collections::BTreeSet<&'static str> {
+        let mut resueltas = std::collections::BTreeSet::new();
+        for tarea in &tareas {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            let Some(eleccion) = repartir_con_politica(
+                &requisitos,
+                tejido,
+                0.05,
+                &UtilityConfig::POR_OMISION,
+                PoliticaDeReparto::Utilidad,
+            ) else {
+                continue;
+            };
+            if matriz[&(tarea.id.to_owned(), eleccion.experto_id().to_owned())] >= RESUELVE {
+                resueltas.insert(tarea.id);
+            }
+        }
+        resueltas
+    };
+
+    let base = resolver(&celulas);
+    let mut cumple_todas = 0_usize;
+    for caida in &celulas {
+        // Sin failover: la célula sigue en el tejido y se la puede elegir, pero no responde, así que
+        // la tarea se pierde. Se modela contando como perdidas las que la elegían a ella.
+        let mut sin = 0_usize;
+        // Con failover: se reintenta en otra célula que cumpla.
+        let mut failover = CellFailover::nuevo();
+        for _ in 0..FALLOS_PARA_CAIDA {
+            failover.registrar_fallo(&caida.experto_id);
+        }
+        let mut con_resueltas = std::collections::BTreeSet::new();
+        for tarea in &tareas {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            let Some(primera) = repartir_con_politica(
+                &requisitos,
+                &celulas,
+                0.05,
+                &UtilityConfig::POR_OMISION,
+                PoliticaDeReparto::Utilidad,
+            ) else {
+                continue;
+            };
+            if primera.experto_id() != caida.experto_id {
+                // No iba a ella: nada cambia.
+                if matriz[&(tarea.id.to_owned(), primera.experto_id().to_owned())] >= RESUELVE {
+                    con_resueltas.insert(tarea.id);
+                    sin += 1;
+                }
+                continue;
+            }
+            // Iba a la caída: sin failover se pierde.
+            let mut descartadas = std::collections::BTreeSet::new();
+            descartadas.insert(caida.experto_id.clone());
+            let Ok(segunda) = failover.encontrar_alternativa(
+                &requisitos,
+                &celulas,
+                &descartadas,
+                0.05,
+                &UtilityConfig::POR_OMISION,
+                PoliticaDeReparto::Utilidad,
+            ) else {
+                continue;
+            };
+            if matriz[&(tarea.id.to_owned(), segunda.experto_id().to_owned())] >= RESUELVE {
+                con_resueltas.insert(tarea.id);
+            }
+        }
+        let recupera = con_resueltas.len().saturating_sub(sin);
+        let conserva = if base.is_empty() {
+            100.0
+        } else {
+            100.0 * con_resueltas.len() as f64 / base.len() as f64
+        };
+        if conserva >= 90.0 {
+            cumple_todas += 1;
+        }
+        println!(
+            "{:<22} {sin:>9} {:>11} {recupera:>11} {conserva:>9.1}%",
+            caida.experto_id,
+            con_resueltas.len()
+        );
+    }
+    println!(
+        "\ncélulas cuya caída deja el organismo por encima del 90 %: {cumple_todas} de {}",
+        celulas.len()
+    );
+    println!(
+        "criterio del ticket (redundancia 6/6, ≤10 % de caída en todas): {}",
+        if cumple_todas == celulas.len() {
+            "CUMPLE"
+        } else {
+            "NO CUMPLE"
+        }
+    );
+    println!(
+        "NOTA: por debajo de esto está la esencialidad — 5 de 6 células resuelven algo que ninguna \
+         otra resuelve, y eso no lo arregla ningún failover. Ver metrica_2bis y \
+         docs/audit/redundancy-coverage.md"
     );
 }

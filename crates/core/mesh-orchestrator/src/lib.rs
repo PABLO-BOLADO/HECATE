@@ -13,6 +13,7 @@
 #![deny(missing_docs)]
 
 pub mod backend_selector;
+pub mod cell_failover;
 pub mod cell_health;
 pub mod host_guard;
 pub mod jev;
@@ -26,6 +27,7 @@ pub mod tissue_topology;
 pub use backend_selector::{
     BackendChoice, VLLM_VRAM_THRESHOLD_GB, is_heterogeneous, plan_backends, select_backend,
 };
+pub use cell_failover::{CellFailover, FALLOS_PARA_CAIDA, SinAlternativa};
 pub use cell_health::{
     CellHealth, SUELO_DEL_FACTOR, TEMPERATURA_CRITICA_C, TEMPERATURA_DEGRADACION_C,
 };

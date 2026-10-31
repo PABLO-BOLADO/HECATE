@@ -11,7 +11,7 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**1164 Rust tests and 576 Python tests green**, with no cloud CI: verification is local
+**1174 Rust tests and 577 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.5.1**, MIT license.
 
 ### Measured figures (one machine, release binary)
@@ -649,7 +649,7 @@ just audit     # plus: version, scaffolding and verify.sh
 | 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **1164 tests**: unit, integration and doctests. |
+| 11 | `cargo test --workspace` | **1174 tests**: unit, integration and doctests. |
 | 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |

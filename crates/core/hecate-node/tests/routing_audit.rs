@@ -487,7 +487,11 @@ fn auditoria_del_reparto() {
     let mut elecciones: BTreeMap<String, usize> = BTreeMap::new();
     for tarea in &tareas {
         let requisitos = Requisitos::estimar(tarea.prompt);
-        let elegida = utility_matching(&requisitos, &celulas, &UtilityConfig::POR_OMISION).map_or_else(|| "ninguna".to_owned(), |reparto| reparto.elegida.experto_id);
+        let elegida = utility_matching(&requisitos, &celulas, &UtilityConfig::POR_OMISION)
+            .map_or_else(
+                || "ninguna".to_owned(),
+                |reparto| reparto.elegida.experto_id,
+            );
         *elecciones.entry(elegida).or_insert(0) += 1;
     }
     println!(

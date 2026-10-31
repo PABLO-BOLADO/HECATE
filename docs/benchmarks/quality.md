@@ -1,4 +1,4 @@
-# Banco de calidad: cien tareas con respuesta de referencia
+# Banco de calidad: **140 tareas** con respuesta de referencia
 
 > Lo que este documento zanja: si **elegir por puntuación** acierta más que **elegir al azar**.
 > Lo que **no** zanja: si el enjambre es más listo que un nodo único. Está escrito abajo por qué.
@@ -28,9 +28,9 @@ Así que **no se reemplaza, se añade**:
 | Evaluador | Dónde | Con qué prompts funciona | Para qué sirve |
 | --- | --- | --- | --- |
 | `MockEvaluator` | `mesh_quality::quality`, juez del camino de la petición | **Cualquiera** | Ordenar candidatos en tráfico real |
-| `TaskSetEvaluator` | `mesh_quality::benchmark_quality`, instrumento | **Sólo las 100 tareas** | Medir si un juez sirve |
+| `TaskSetEvaluator` | `mesh_quality::benchmark_quality`, instrumento | **Sólo las 140 tareas** | Medir si un juez sirve |
 
-## 2. El conjunto: cien tareas, veinte por categoría
+## 2. El conjunto: 140 tareas, veinte por categoría y siete categorías
 
 Cada tarea lleva `id` estable (`m01`, `c07`, `r13`…), `prompt`, `referencia`, `keywords` y
 `categoria`.
@@ -109,7 +109,7 @@ extremos —una buena entre tres distractores da 1/3; tres copias de la referenc
 **Lo que sí.** Un juez que ordena por referencia bate al azar **cuando las candidatas difieren**. Es
 la condición de `docs/targets.md` §W1 para poder llamar «verificador» a un verificador: *«a number
 showing the selected answer wins more often than a random pick from the same N»*. Está medido y se
-cumple sobre cien tareas.
+cumple sobre 140 tareas.
 
 **Lo que no.** No hay comparación «enjambre de 3 nodos contra nodo único» medida sobre texto real, y
 no es un olvido: **con el mismo backend en todos los nodos la selección es un empate por
@@ -128,7 +128,7 @@ que este repositorio todavía no ha medido en un clúster físico.
 cargo test -p hecate_node benchmark_quality
 ```
 
-Catorce pruebas, todas en milisegundos: el conjunto tiene cien tareas y no hay modelo de por medio.
+Catorce pruebas, todas en milisegundos: el conjunto tiene 140 tareas y no hay modelo de por medio.
 
 | Prueba | Qué fija |
 | --- | --- |

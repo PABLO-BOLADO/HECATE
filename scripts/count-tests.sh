@@ -163,6 +163,12 @@ if [[ "$VERIFY_STEPS_NO_RUST" -ge "$VERIFY_STEPS" ]]; then
 fi
 
 # --- documentos: `.md` versionados bajo docs/ ---------------------------------
+# Se excluyen las comentadas: `grep -c` cuenta lineas, y una tarea comentada no existe.
+BENCH_TASKS="$(grep -E '^[[:space:]]*tarea(_con_herramienta)?!\(' \
+  "$ROOT_DIR/crates/core/mesh-quality/src/benchmark_quality.rs" | grep -vc '^[[:space:]]*//' || true)"
+[[ "$BENCH_TASKS" =~ ^[0-9]+$ && "$BENCH_TASKS" -gt 0 ]] ||
+    die "no se pudo contar el banco: BENCH_TASKS='$BENCH_TASKS'"
+
 DOCS_COUNT="$(
     git ls-files 'docs/*.md' 'docs/**/*.md' | sort -u | grep -c . || true
 )"
@@ -201,7 +207,8 @@ cat >"$OUT" <<JSON
   "verify_steps_without_rust": ${VERIFY_STEPS_NO_RUST},
   "docs_count": ${DOCS_COUNT},
   "adr_count": ${ADR_COUNT},
-  "control_plane_crates": ${CRATES}
+  "control_plane_crates": ${CRATES},
+  "quality_bench_tasks": ${BENCH_TASKS}
 }
 JSON
 
@@ -217,3 +224,4 @@ printf '  verify_steps_no_rust  %s\n' "$VERIFY_STEPS_NO_RUST"
 printf '  docs_count            %s\n' "$DOCS_COUNT"
 printf '  adr_count             %s\n' "$ADR_COUNT"
 printf '  control_plane_crates  %s\n' "$CRATES"
+printf '  quality_bench_tasks   %s\n' "$BENCH_TASKS"

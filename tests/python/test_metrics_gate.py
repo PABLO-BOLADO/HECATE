@@ -41,7 +41,7 @@ STATUS = """# Estado
 | Ignored Rust tests | **3** | `#[ignore]` |
 | Python tests | **50**, 0 failures | `pytest` |
 | Verification steps | **3**, all green | `scripts/verify.sh` |
-| Documents | **6** `.md` files under `docs/` | `git ls-files` |
+| Documents | **7** `.md` files under `docs/` | `git ls-files` |
 | Control-plane crates | **1** | `crates/core/*/Cargo.toml` |
 | Published version | **1.2.3** | `Cargo.toml` |
 | Next planned version | **1.3.0** | derivada |
@@ -171,6 +171,23 @@ def build_tree(root: Path) -> Path:
     (root / "crates" / "core" / "nucleo" / "Cargo.toml").write_text(
         '[package]\nname = "nucleo"\n', encoding="utf-8", newline=""
     )
+    # El banco de calidad, con sus dos macros y una tarea comentada: la comentada **no** cuenta, y
+    # ese es justo el defecto que tuvo la primera version del gate.
+    (root / "crates" / "core" / "mesh-quality" / "src").mkdir(parents=True)
+    (root / "crates" / "core" / "mesh-quality" / "src" / "benchmark_quality.rs").write_text(
+        "pub const TAREAS: &[Tarea] = &[\n"
+        '    tarea!("m01", "p", "r", [], Matematicas),\n'
+        '    tarea!("m02", "p", "r", [], Matematicas),\n'
+        '    tarea_con_herramienta!("h01", "p", "r", [], UsoHerramientas, "calc"),\n'
+        '    // tarea!("m03", "p", "r", [], Matematicas),\n'
+        "];\n",
+        encoding="utf-8",
+        newline="",
+    )
+    (root / "docs" / "benchmarks").mkdir()
+    (root / "docs" / "benchmarks" / "quality.md").write_text(
+        "# Banco: **3 tareas** de prueba\n", encoding="utf-8", newline=""
+    )
     (root / "examples" / "metrics.json").write_text(
         json.dumps(
             {
@@ -182,9 +199,10 @@ def build_tree(root: Path) -> Path:
                 "python_tests": 50,
                 "verify_steps": 3,
                 "verify_steps_without_rust": 2,
-                "docs_count": 6,
+                "docs_count": 7,
                 "adr_count": 1,
                 "control_plane_crates": 1,
+                "quality_bench_tasks": 3,
             },
             indent=2,
         )
@@ -408,3 +426,32 @@ def test_un_adr_nuevo_sin_declararlo_se_detecta(
 
     salida = capsys.readouterr()
     assert "adr_count" in salida.err or "ADR" in salida.err
+
+
+def test_una_tarea_de_banco_que_desaparece_se_detecta(
+    arbol: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Si el banco encoge y el documento no, la puerta lo dice.
+
+    # Por qué este test existe
+
+    El banco creció de 100 a 140 tareas en el prompt 48 y **ninguna puerta lo vio**: `quality.md`
+    siguió diciendo cien durante tres releases. Un documento que declara más tareas de las que el
+    código tiene está publicando una medición sobre un banco que ya no existe.
+
+    Se comprueba además el caso que la primera versión del gate **no** detectaba: una tarea
+    comentada. `grep -c` cuenta líneas, así que `// tarea!(...)` seguía sumando.
+    """
+    banco = arbol / "crates" / "core" / "mesh-quality" / "src" / "benchmark_quality.rs"
+    texto = banco.read_text(encoding="utf-8")
+    banco.write_text(
+        texto.replace('    tarea!("m02"', '    // tarea!("m02"'), encoding="utf-8", newline=""
+    )
+
+    assert check_metrics.main(arbol) == 1
+
+    salida = capsys.readouterr()
+    assert "quality_bench_tasks" in salida.err
+    assert "139" in salida.err or "2" in salida.err, (
+        f"el gate tiene que decir la cifra real del banco, y dijo: {salida.err}"
+    )

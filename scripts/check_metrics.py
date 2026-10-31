@@ -63,6 +63,7 @@ REDERIVABLE_KEYS: Final[tuple[str, ...]] = (
     "docs_count",
     "adr_count",
     "control_plane_crates",
+    "quality_bench_tasks",
 )
 
 #: Cifras que `metrics.json` tiene que declarar aunque no se puedan re-derivar.
@@ -77,6 +78,7 @@ DECLARED_KEYS: Final[tuple[str, ...]] = (
     "docs_count",
     "adr_count",
     "control_plane_crates",
+    "quality_bench_tasks",
 )
 
 #: Variables de entorno que redirigen git a otro repositorio.
@@ -136,6 +138,7 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
     adrs = metrics["adr_count"]
     version = metrics["version"]
     next_version = metrics["next_version"]
+    banco = metrics.get("quality_bench_tasks")
 
     return {
         "STATUS.md": [
@@ -248,6 +251,13 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
                 re.MULTILINE,
             ),
         ],
+        "docs/benchmarks/quality.md": [
+            Rule(
+                "tareas del banco de calidad",
+                r"\*\*\d+ tareas\*\*",
+                f"**{banco} tareas**",
+            ),
+        ],
         "docs/targets.md": [
             # §1 declara las cifras del proyecto y su encabezado dice «se revisa en cada
             # release». Hasta la v3.4.0 no lo vigilaba nadie: el documento iba 24 tests de
@@ -354,6 +364,26 @@ def derive(root: Path, metrics: dict[str, object]) -> dict[str, object]:
     derived["control_plane_crates"] = sum(
         1 for path in (root / "crates" / "core").glob("*/Cargo.toml") if path.is_file()
     )
+
+    # # El banco de calidad, que creció de 100 a 140 tareas sin que ninguna puerta lo viera
+    #
+    # El prompt 48 añadió cuarenta tareas a `benchmark_quality.rs` y el recuento vivía sólo en la
+    # prosa de `quality.md`. Un documento que dice 140 mientras el código tiene 130 no es una errata:
+    # es una medición publicada sobre un banco que ya no existe. Se deriva contando las macros del
+    # fichero, que es la fuente, y se compara con la cifra que declara el documento.
+    banco = root / "crates" / "core" / "mesh-quality" / "src" / "benchmark_quality.rs"
+    if banco.is_file():
+        texto = banco.read_text(encoding="utf-8")
+        cuerpo = texto.split("pub const TAREAS", 1)[-1]
+        # `tarea!(...)` y `tarea_con_herramienta!(...)` cuentan igual: las dos declaran una tarea.
+        # Anclado al principio de linea y sin `//` delante: una tarea comentada no existe. La
+        # primera version contaba tambien las comentadas y por eso el gate no detectaba que el
+        # banco encogiera: se comprobo rompiendolo a proposito y viendo que no fallaba.
+        derived["quality_bench_tasks"] = len(
+            re.findall(r"^\s*tarea(?:_con_herramienta)?!\(", cuerpo, flags=re.MULTILINE)
+        )
+    else:
+        derived["quality_bench_tasks"] = None
 
     manifest = (root / "Cargo.toml").read_text(encoding="utf-8")
     block = manifest.split("[workspace.package]", 1)
