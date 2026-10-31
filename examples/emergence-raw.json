@@ -2417,7 +2417,7 @@
       "tokens": 21
     }
   ],
-  "veredicto": "NO CUMPLE: C 0.4337 vs Z 0.4287 vs B 0.4337 vs A 0.4287; tokens C 30.3 vs Z 29.8",
+  "veredicto": "NO CUMPLE: C 0.4387 vs Z 0.4287 vs B 0.4187 vs A 0.4287; tokens C 31.2 vs Z 29.8",
   "diagnostico": {
     "tareas_evaluadas": 50,
     "tareas_con_mas_de_una_celula_candidata": 1,
@@ -2430,5 +2430,7 @@
     "nota": "El banco tiene 30 tareas de razonamiento y 10 de codigo en la mitad impar, y ninguna de depuracion ni de uso de herramientas. En razonamiento solo qwen2.5-0.5b mide 0,40, que es el minimo que exige Requisitos::estimar, asi que hay una sola celula candidata y ni el reparto ni la cascada tienen nada que decidir."
   },
   "veredicto_anterior_prompt47": "NO CUMPLE: C 0.4337 vs B 0.4337 vs A 0.4287; tokens C 30.3 vs A 29.8",
-  "nota": "El criterio se reescribio en el prompt 49 para juzgar contra la mejor celula sola (Z) y no solo contra la mas barata (A). La conclusion NO cambia: con tres celulas sub-1B el reparto por carencia elegia la misma celula en 49 de 50 tareas. Cambia la cadena, no el resultado."
+  "nota": "El criterio se reescribio en el prompt 49 para juzgar contra la mejor celula sola (Z) y no solo contra la mas barata (A). La conclusion NO cambia: con tres celulas sub-1B el reparto por carencia elegia la misma celula en 49 de 50 tareas. Cambia la cadena, no el resultado.",
+  "veredicto_prompt51_antes_de_reparar": "NO CUMPLE: C 0.4337 vs Z 0.4287 vs B 0.4337 vs A 0.4287; tokens C 30.3 vs Z 29.8",
+  "nota_prompt51": "El veredicto cambio en el prompt 51 al reparar el clasificador de requisitos (vocabulario extraido del banco, cobertura 65 % -> 98,6 %). La CONCLUSION no cambia: el organismo sigue sin superar a la mejor celula sola. Pero el numero se movio A PEOR en la media (C 0,5833 -> 0,5536 y tokens 118,1 -> 140,9), y eso se publica: con requisitos mas precisos la cascada escala a celulas mas caras con mas frecuencia. Mejor clasificar no es mejor rendimiento."
 }

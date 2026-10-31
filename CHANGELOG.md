@@ -7,6 +7,63 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.6.0] - 2026-10-31
+
+> **Se audita la causa, se encuentra el techo y se dice.** La `3.5.1` midió que la especialización
+> estaba en el 15 %, por debajo del azar. Esta versión mide **por qué**, repara el defecto real y
+> demuestra que el 70 % que pedía el encargo es inalcanzable con los datos que hay.
+
+### Añadido
+
+- **Auditoría de las tres hipótesis** (`docs/audit/routing-failure-analysis.md`): perfiles ruidosos
+  (correlación 0,387, cinco pruebas por dimensión), requisitos mal predichos (`uso_herramientas` al
+  **0 %**, `código` al **10 %**) y juez con varianza (descartada: 89,3 % de tareas con mejor clara).
+- **El techo, medido**: con requisitos **oráculo** la especialización llega a **37,5 %** y ahí se para,
+  exactamente la línea base de usar siempre la misma célula. Alcanzar el 70 % exige calidad por tarea,
+  que no existe; queda registrado en el [ADR 0028](docs/adr/0028-next-phase.md) en vez de construirse
+  de tapadillo.
+- **`RolDeCelula`** con `Primaria`, `PrimerRespondedor` y `Respaldo`, dentro de `CelulaPerfilada` para
+  que dos llamadores no puedan usar roles distintos sobre el mismo tejido. El primer respondedor entra
+  sólo en tareas que no piden nada concreto: **23 respuestas finales sobre 62 consultas**.
+- **`CellFailover`** en `mesh-orchestrator`, que reutiliza `repartir_con_politica` sobre el tejido sin
+  las caídas en vez de reimplementar el reparto. Recupera **27 tareas** al caer `qwen2.5-3b`.
+- **`quality_bench_tasks`** en el gate de métricas: deriva las tareas del banco contando las macros del
+  `.rs` y las compara con lo que declara `quality.md`.
+- **`docs/operations/road-to-hardware.md`**, `arm64-build.md`, `docker-lab-v2.md` y
+  `two-machines-final.md`: estado real del hardware, con tres rutas reproducibles para ARM64.
+
+### Corregido
+
+- **El clasificador de requisitos.** El vocabulario no era el del banco: las listas decían
+  `codigo, funcion, script` y los enunciados dicen «bucle for en Python», «constante en Rust», «Usa la
+  calculadora». Sustituido por un vocabulario con pesos extraído de los 140 enunciados, y por
+  puntuación en vez de acumulación — una tarea de depuración empieza por «Codigo Python» y antes exigía
+  código **y** depuración a la vez. Cobertura 65,0 % → **98,6 %**, exactitud 58,6 % → **97,9 %**.
+- **Un efecto secundario que se publica en vez de esconderse**: al reparar el clasificador, la
+  puntuación media del organismo **empeoró** de 0,5833 a **0,5536** con más tokens (118,1 → 140,9). Con
+  requisitos más precisos la cascada reconoce más a menudo que la célula barata no cumple y escala a las
+  caras. El arreglo es correcto —detectar `uso_herramientas` el 0 % no era medir la tarea— y el
+  empeoramiento está en la métrica que el ADR 0027 ya declaró insuficiente.
+- **El test de tiempo intermitente**, con mediana de cinco mediciones y umbral relativo aplicado a
+  **los dos** tests de tiempo. No se marca `flaky`: **10 pasadas seguidas, 10 correctas**.
+- **`quality.md` decía «cien tareas»** desde el prompt 48, tres releases publicando una medición sobre un
+  banco que ya tenía 140. Lo detectó la comprobación nueva del gate.
+- **La primera versión del gate del banco no detectaba nada**: su regex contaba también las tareas
+  comentadas. Se descubrió rompiendo el banco a propósito y viendo que la puerta pasaba.
+
+### Medido y publicado aunque no sea halagüeño
+
+- **La redundancia 6/6 es imposible con estas células**: **5 de 6 son esenciales**. `llama-3.2-3b`
+  resuelve sola 7 tareas que ninguna otra resuelve, y ningún failover las recupera porque la respuesta
+  no existe en el tejido. Exige capacidad, no política.
+- **`smollm2-135m` no puede ni optar al papel de primer respondedor**: su razonamiento mide 0,00 y el
+  mínimo por omisión es 0,30. Su sitio es `Respaldo`.
+- **En producción la especialización sigue en 15,0 %** porque, con latencias de 1972 a 8834 ms, el 30 %
+  de peso del coste decide más que la calidad. Con el coste neutralizado sube al 35,0 %. Se publican las
+  dos cifras.
+- **El hardware está bloqueado por entorno**: sólo `x86_64-pc-windows-gnu` instalado, sin Docker y sin
+  acceso a las placas. El perfil de esta máquina sí está medido (11,07 GFLOPS, 6,48 GB/s, 6,4 GB VRAM).
+
 ## [3.5.1] - 2026-10-31
 
 > **Se restaura la ontología del organismo, y se mide lo que se debía medir.**

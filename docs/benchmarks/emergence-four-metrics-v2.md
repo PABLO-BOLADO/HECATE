@@ -85,6 +85,34 @@ oculta quitándola del tejido, porque eso sería maquillar la tabla.
 
 Ninguno de los dos criterios de redundancia cambia: **4 de 6 y 4 de 6**, parcial.
 
+## Un efecto secundario que hay que publicar: reparar el clasificador empeoró la media
+
+El clasificador mejoró y la **puntuación media del organismo bajó**. Medido con el análisis de
+`emergence.rs`, que es el que comprueba el veredicto publicado:
+
+| | antes del prompt 51 | después |
+| --- | --- | --- |
+| C organismo calibrado (6 células) | **0,5833** con 118,1 tokens | **0,5536** con **140,9** tokens |
+| mejor célula sola (`llama-3.2-3b`) | 0,5857 con 43,0 tokens | 0,5857 con 43,0 tokens |
+
+La causa es directa y no es un fallo: con requisitos **más precisos**, la cascada reconoce más a menudo
+que la célula barata no cumple y **escala a las caras con más frecuencia** — de ahí los 140,9 tokens
+frente a 118,1. Es decir, el arreglo hizo exactamente lo que debía: exigir la dimensión correcta. Y el
+precio de exigirla es que la célula barata deja de servir para tareas que antes colaba.
+
+Dos lecturas, y las dos son ciertas:
+
+1. **El arreglo es correcto en sí mismo.** Un clasificador que detecta `uso_herramientas` el 0 % de las
+   veces no estaba midiendo la tarea, y decidir con él era decidir a ciegas. Que ahora sea preciso es
+   una mejora del instrumento, no un empeoramiento del sistema.
+2. **El resultado final empeoró en la única métrica que el ADR 0027 ya había declarado insuficiente.**
+   Eso no lo salva: si la única forma de que el organismo rinda fuera elegir mal a propósito, no sería
+   un organismo, sería un atajo. Se publica el número tal cual.
+
+Lo que **sí** mejoró con el arreglo es lo que este prompt buscaba: la especialización sin coste subió de
+**35,0 %** y el primer respondedor pasó de 0 a **23 respuestas finales**. El empeoramiento está en la
+media, que es la métrica que no mide organización.
+
 ## Qué NO demuestra esta medición
 
 - **No demuestra que el primer respondedor ahorre latencia.** El volcado tiene una respuesta por

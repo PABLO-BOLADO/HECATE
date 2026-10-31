@@ -12,7 +12,7 @@ Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract 
 **Protobuf**.
 
 **1174 Rust tests and 577 Python tests green**, with no cloud CI: verification is local
-(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.5.1**, MIT license.
+(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.6.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
 
@@ -61,15 +61,19 @@ different and honest:
 | **Coverage** — the set solves what no single cell solves | union **78** tasks, best cell **61** → **+17** (12,1 %) | **met** |
 | **Redundancy** — removing a cell does not break the organism | 4 of 6 cells are lost for free; the two 3 B cells cover each other | **partial** |
 | **Weak-cell contribution** — a weak cell adds something | `smollm2-135m` is never chosen: Δ **+0,0000** | **not met** |
+| **First-responder role** — a cheap cell answers the trivial first | **23 final answers** over 62 queries | **met** |
 | **Specialisation** — the best cell is chosen per task | utility **15,0 %**; always-the-best **37,5 %**; random 16,7 % | **not met** |
 
 So the ontology of the [ADR 0026](docs/adr/0026-pluricellular-ontology.md) **stands, partially
-demonstrated by coverage**, and two of its four promises are measurably unmet — most seriously, the
-router picks the per-task best cell *worse than a constant*. That is the finding the old metric hid:
-the tissue can solve 78 tasks, the routing captures 54, and **24 are lost to choosing badly**. See
-[`docs/benchmarks/emergence-four-metrics.md`](docs/benchmarks/emergence-four-metrics.md) and
-[ADR 0027](docs/adr/0027-category-error-and-restoration.md). The NCM stays closed as a compressor;
-what ADR 0027 revises is only the claim that routing is the whole product.
+demonstrated by coverage and by the first-responder role**, and one promise is measurably unmet — and
+the prompt that measured it also found *why*: the router picks the per-task best cell *worse than a
+constant* because the profile is four constants per cell, measured with five probes each. With
+oracle-quality requirements it reaches 37,5 % and stops there; the ceiling is the data, not the code.
+The tissue can solve 78 tasks, the routing captures 54, and **24 are lost to choosing badly**. See
+[`docs/benchmarks/emergence-four-metrics-v2.md`](docs/benchmarks/emergence-four-metrics-v2.md),
+[ADR 0027](docs/adr/0027-category-error-and-restoration.md) and
+[ADR 0028](docs/adr/0028-next-phase.md). The NCM stays closed as a compressor; what ADR 0027 revises is
+only the claim that routing is the whole product.
 
 Two pieces from the measurement rounds are kept because they are right on their own: **isotonic
 calibration** of confidence (the raw confidence had ECE 0,31 — it was not a probability, and the
@@ -167,10 +171,11 @@ with coverage, redundancy and single points of failure.
 | **Organ** | `ExpertRouter` + ingress | The function of distributing a request. Real, necessary, and **not** the identity of the organism. |
 
 Each of those pieces is measured in `docs/benchmarks/`: `router-slm.md`, `context-compression.md`,
-`conformal-cascade.md`, `calibration.md` and `emergence-four-metrics.md`. The last one is the honest
-scoreboard: **coverage met** (+17 tasks), **redundancy partial**, **weak-cell contribution and
-specialisation unmet**. It also records the number that matters most — the tissue covers 78 tasks and
-the routing captures 54, so **24 are lost to choosing badly**, which is where the next work goes.
+`conformal-cascade.md`, `calibration.md` and `emergence-four-metrics-v2.md`. The last one is the
+honest scoreboard: **coverage met** (+17 tasks), **redundancy partial**, **first-responder met**
+(23 answers), **specialisation unmet with a measured ceiling of 37,5 %**. It also records the number
+that matters most — the tissue covers 78 tasks and the routing captures 54, so **24 are lost to
+choosing badly** — and `docs/operations/road-to-hardware.md` says what is blocked and why.
 
 ---
 
@@ -709,8 +714,8 @@ transport on Unix.
 ### What comes next
 
 The four-week plan is complete; what remains lives in [`docs/roadmap.md`](docs/roadmap.md),
-which is the **source of truth for numbering**. The current version is **3.5.1** and the next
-is **3.6.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
+which is the **source of truth for numbering**. The current version is **3.6.0** and the next
+is **3.7.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
 federated adapters wired into the serving path, the hybrid node, and the quality metric that
 decides whether any of it helps — are written down, with acceptance criteria, in
 [`docs/targets.md`](docs/targets.md).

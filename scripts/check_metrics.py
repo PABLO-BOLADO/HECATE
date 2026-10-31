@@ -368,8 +368,9 @@ def derive(root: Path, metrics: dict[str, object]) -> dict[str, object]:
     # # El banco de calidad, que creció de 100 a 140 tareas sin que ninguna puerta lo viera
     #
     # El prompt 48 añadió cuarenta tareas a `benchmark_quality.rs` y el recuento vivía sólo en la
-    # prosa de `quality.md`. Un documento que dice 140 mientras el código tiene 130 no es una errata:
-    # es una medición publicada sobre un banco que ya no existe. Se deriva contando las macros del
+    # prosa de `quality.md`. Un documento que dice 140 mientras el código tiene 130 no es una
+    # errata: es una medicion publicada sobre un banco que ya no existe. Se deriva contando
+    # las macros del fichero, que es la fuente, y se compara con lo que declara el documento.
     # fichero, que es la fuente, y se compara con la cifra que declara el documento.
     banco = root / "crates" / "core" / "mesh-quality" / "src" / "benchmark_quality.rs"
     if banco.is_file():

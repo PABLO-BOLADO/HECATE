@@ -23,10 +23,10 @@
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **18**, all green | `scripts/verify.sh` |
-| Documents | **155** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **160** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
-| Published version | **3.5.1** | `[workspace.package] version` in `Cargo.toml` |
-| Next planned version | **3.6.0** | derived from the above; `docs/roadmap.md` has to agree |
+| Published version | **3.6.0** | `[workspace.package] version` in `Cargo.toml` |
+| Next planned version | **3.7.0** | derived from the above; `docs/roadmap.md` has to agree |
 
 The difference between 883 and 877 is not rounding: it is the 6 tests in
 `tests/rust/tests/backend_integration.rs`, which talk to a real `llama-server` and are therefore
@@ -199,6 +199,59 @@ that putting them together beats the best cell on its own**; see §3.5.
 | Portability prediction (6 profiles) | maximum error **14,8 %**, mean 7,6 % | `portability-matrix.md` |
 | Ten nodes, 100 requests | **100/100**, p50 **0,88 ms**, p95 **15,68 ms** | `scale-10.md` |
 | Pipeline of three nodes against one monolith | identical payload; p50 2,42 ms vs 1,04 ms | `tests/pipeline.rs` |
+
+### 3.5.sexies The second pass: the cause measured, the ceiling found, and hardware blocked
+
+The prompt 51 audited **why** the router picked the per-task best cell worse than random. Three
+hypotheses, measured on the 840 real answers:
+
+| hypothesis | measurement | verdict |
+| --- | --- | --- |
+| **A** profiles are noisy | profile-real correlation **0,387**; **5 probes per dimension** | real, and it caps everything |
+| **B** requirements mispredicted | `uso_herramientas` detected **0 %**, `código` **10 %** | **the defect, and it is fixed** |
+| **C** judge cannot tell cells apart | **89,3 %** of tasks have a clear best (Δ ≥ 0,1) | **discarded** |
+
+**The vocabulary was the defect.** The keyword lists said `codigo, funcion, script`; the tasks say
+"bucle for en **Python**", "constante en **Rust**", "Usa la **calculadora**". Repaired with a weighted
+vocabulary extracted from the 140 prompts:
+
+| | before | after |
+| --- | --- | --- |
+| coverage of the real dimension | 65,0 % | **98,6 %** |
+| exactness (only that dimension) | 58,6 % | **97,9 %** |
+
+The ticket asked for +20 points; **+39,3** came out.
+
+**And the ceiling, which decides what is possible.** Giving the policy oracle-quality requirements —
+the bank's own label — specialisation rises to **37,5 %** and stops. That is exactly the
+always-the-same-cell baseline. **Four constants per cell cannot do better**, so the 70 % target is
+unreachable by fixing the router; it needs per-task quality, which does not exist yet (ADR 0028).
+
+In production the number stays at 15,0 % because with measured latencies from 1972 to 8834 ms the 30 %
+cost weight decides more than quality: the policy **buys speed with accuracy**, which is what it was
+asked to do. Published both figures rather than confusing the price with the defect.
+
+**The weak cell got a role instead of a verdict.** `RolDeCelula::PrimerRespondedor` answers tasks that
+ask for nothing specific: **23 final answers over 62 queries** (criterion: ≥10). Two findings only
+visible by measuring: `smollm2-135m` **cannot even take that role** (reasoning 0,00 < 0,30 minimum), and
+the fastest cell is not the one that answers most — `llama-3.2-3b` gets 34 answers at 2,5× the cost.
+
+**Redundancy 6/6 is impossible with these cells, and it is demonstrated**: **5 of 6 are essential** —
+`llama-3.2-3b` alone solves 7 tasks nobody else solves. `CellFailover` does not change that (it
+recovers **27 tasks** when `qwen2.5-3b` is dropped, which prevents losing a service over a temporary
+outage, not over missing capacity).
+
+**Hardware is blocked by environment, not code.** Verified: only `x86_64-pc-windows-gnu` is installed
+(no ARM64 toolchain), `docker` is not installed, no physical access to the boards. The profile of
+**this** machine is measured — 11,07 GFLOPS, 6,48 GB/s, 6,4 GB VRAM — and the binary itself declares
+each magnitude's provenance, so nothing can be published as "measured" where it says `absent`.
+
+Also fixed: the flaky timing test (**median of 5, relative threshold, 10/10 passes, not marked
+flaky**), and the metrics gate now watches the quality bank (`quality_bench_tasks`), which caught
+`quality.md` claiming *one hundred tasks* for three releases after the bank grew to 140.
+
+See `docs/benchmarks/emergence-four-metrics-v2.md`, `docs/adr/0028-next-phase.md` and
+`docs/operations/road-to-hardware.md`.
 
 ### 3.5.quinquies The four emergent metrics — **and the reversal that was not justified**
 
