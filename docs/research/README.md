@@ -48,6 +48,13 @@ propio.**
 | [`06-architecture-proposal.md`](06-architecture-proposal.md) | ¿Qué se propone exactamente? | Firmas completas de `ModeController` y `ExpertRouter`, política de expertos y tabla de eficiencia priorizada |
 | [`07-implementation-plan.md`](07-implementation-plan.md) | ¿En qué orden se hace? | 7 fases con criterio de salida medible y, por fase, el riesgo de falsa salida |
 | [`08-ncm-transformer-objective.md`](08-ncm-transformer-objective.md) | ¿Qué se le pide aprender al transformer? | Objetivo elegido (causal LM) con su justificación medida: 18,4 s/época, ~97 épocas de presupuesto, y por qué MLM y el contraste con la cabeza se descartan |
+| [`10-deep-research-2026-Q4.md`](10-deep-research-2026-Q4.md) | ¿Qué dice la literatura de 2026 y qué hacemos con ella? | Cinco ejes con tablas de decisión (incorporar / hibridar / descartar), **20 papers consultados en `arxiv.org`** (8 con abstract completo, 12 solo título, declarado en cada fila), y una explicación falsable del techo de especialización del 37,5 % |
+
+> **`10` es el primer documento de este directorio con citas consultadas en red.** El aviso de arriba
+> describe la situación de los documentos `00`–`08`, escritos sin red. `10` se escribió **con red**:
+> cada referencia se consultó en `arxiv.org` en la misma sesión, y cada una declara **cuánto se
+> leyó** (`[A]` abstract completo · `[T]` solo título). Por eso usa `arXiv:<id>` en lugar de
+> `[BRIEFING]`, y por eso **sí se puede publicar fuera del repo**.
 
 ---
 
