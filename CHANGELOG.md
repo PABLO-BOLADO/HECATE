@@ -11,6 +11,20 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **`mesh_router::conformal_cascade`**, la cascada que sube de célula sólo cuando la barata no está
+  segura. El umbral se calibra con **split-conformal** y corrección de muestra finita
+  (`min(1, ceil((n+1)(1-alpha)/n))`), no con un percentil elegido a ojo. **La premisa del encargo
+  estaba invertida**: pedía el percentil 90 para `alpha = 0.1`, que habría rechazado el 90 % de las
+  respuestas correctas; el cuantil correcto es el percentil `alpha`. 24 tests, incluido el que fija la
+  dirección. Ver `docs/benchmarks/conformal-cascade.md`.
+- **`scripts/measure-conformal-cascade.py`**: mide la cascada contra «siempre el fuerte» y «siempre el
+  barato» con **dos modelos reales** y confianza `exp(media logprob)` —una señal que el motor da de
+  verdad, verificada antes de usarla—, calibrando con la mitad par de las tareas y evaluando con la
+  impar. Resultado: la cascada escala el 20 % de las veces y acierta **exactamente** la mezcla
+  ponderada ($0{,}8 \times 46\% + 0{,}2 \times 36\% = 44\%$), así que **el mecanismo es correcto y la
+  célula cara de este par es peor que la barata** (36 % frente a 46 %). Se cierra PARTIAL en la parte
+  de propiedad emergente: no hay, en este hardware, un par barato/caro con diferencia de calidad que
+  la cascada pueda aprovechar.
 - **`hecate.runtime.context_compressor`**, el compresor que deja el contexto de un tejido dentro del
   presupuesto de la célula que lo recibe. Núcleo: una proyección lineal `vocabulario x dimensiones`
   (356 160 parámetros, el **0,10 %** de un modelo de 0,5 B en Q4) entrenada por descenso de gradiente

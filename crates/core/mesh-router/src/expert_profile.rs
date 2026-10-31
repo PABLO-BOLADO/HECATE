@@ -185,16 +185,39 @@ impl Requisitos {
     pub fn estimar(enunciado: &str) -> Self {
         let texto = enunciado.to_lowercase();
         let mut pares: Vec<(Dimension, f32)> = Vec::new();
-        if contiene_alguno(&texto, &["codigo", "código", "funcion", "función", "script", "programa"]) {
+        if contiene_alguno(
+            &texto,
+            &[
+                "codigo", "código", "funcion", "función", "script", "programa",
+            ],
+        ) {
             pares.push((Dimension::Codigo, 0.40));
         }
-        if contiene_alguno(&texto, &["error", "falla", "depura", "bug", "excepcion", "excepción"]) {
+        if contiene_alguno(
+            &texto,
+            &["error", "falla", "depura", "bug", "excepcion", "excepción"],
+        ) {
             pares.push((Dimension::Depuracion, 0.40));
         }
-        if contiene_alguno(&texto, &["razona", "explica", "por que", "por qué", "deduce", "logica", "lógica"]) {
+        if contiene_alguno(
+            &texto,
+            &[
+                "razona", "explica", "por que", "por qué", "deduce", "logica", "lógica",
+            ],
+        ) {
             pares.push((Dimension::Razonamiento, 0.40));
         }
-        if contiene_alguno(&texto, &["json", "formato", "herramienta", "schema", "exacto", "devuelve solo"]) {
+        if contiene_alguno(
+            &texto,
+            &[
+                "json",
+                "formato",
+                "herramienta",
+                "schema",
+                "exacto",
+                "devuelve solo",
+            ],
+        ) {
             pares.push((Dimension::UsoHerramientas, 0.40));
         }
         // Una tarea sin ninguna pista exige razonamiento por omisión: es lo que un generalista hace

@@ -196,12 +196,12 @@ impl BayesianPeerEstimator {
     #[must_use]
     pub fn con_olvido(decaimiento: f64) -> Self {
         let mut estimador = Self::new();
-        estimador.decaimiento = if decaimiento.is_finite() && decaimiento > 0.0 && decaimiento <= 1.0
-        {
-            decaimiento
-        } else {
-            1.0
-        };
+        estimador.decaimiento =
+            if decaimiento.is_finite() && decaimiento > 0.0 && decaimiento <= 1.0 {
+                decaimiento
+            } else {
+                1.0
+            };
         estimador
     }
 
@@ -262,7 +262,9 @@ impl BayesianPeerEstimator {
         self.efectivas = self.decaimiento.mul_add(self.efectivas, 1.0);
         let delta = observacion - self.mu;
         self.mu += delta / self.efectivas;
-        self.m2 = self.decaimiento.mul_add(self.m2, delta * (observacion - self.mu));
+        self.m2 = self
+            .decaimiento
+            .mul_add(self.m2, delta * (observacion - self.mu));
         self.mu
     }
 
@@ -352,7 +354,9 @@ impl BayesianPeerTable {
     /// Posterior de un par, si se ha observado alguna vez.
     #[must_use]
     pub fn posterior(&self, peer: &str) -> Option<Posterior> {
-        self.estimadores.get(peer).map(BayesianPeerEstimator::posterior)
+        self.estimadores
+            .get(peer)
+            .map(BayesianPeerEstimator::posterior)
     }
 
     /// Número de pares con historial.
@@ -377,9 +381,7 @@ impl BayesianPeerTable {
         let mut filas: Vec<(String, f64)> = self
             .estimadores
             .iter()
-            .map(|(peer, estimador)| {
-                (peer.clone(), estimador.posterior().lower_bound(self.lambda))
-            })
+            .map(|(peer, estimador)| (peer.clone(), estimador.posterior().lower_bound(self.lambda)))
             .collect();
         filas.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
         filas
@@ -394,9 +396,7 @@ impl BayesianPeerTable {
         let mut filas: Vec<(String, f64)> = self
             .estimadores
             .iter()
-            .map(|(peer, estimador)| {
-                (peer.clone(), estimador.posterior().upper_bound(self.lambda))
-            })
+            .map(|(peer, estimador)| (peer.clone(), estimador.posterior().upper_bound(self.lambda)))
             .collect();
         filas.sort_by(|a, b| a.1.total_cmp(&b.1).then_with(|| a.0.cmp(&b.0)));
         filas
@@ -595,7 +595,10 @@ mod tests {
             estimador.posterior().mu
         };
         assert!((sin_olvido - 0.5).abs() < 1e-9, "{sin_olvido}");
-        assert!(con_olvido > 0.7, "con olvido deberia acercarse a 1,0: {con_olvido}");
+        assert!(
+            con_olvido > 0.7,
+            "con olvido deberia acercarse a 1,0: {con_olvido}"
+        );
     }
 
     #[test]

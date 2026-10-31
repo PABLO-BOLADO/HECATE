@@ -292,8 +292,9 @@ impl ExpertCatalog {
     /// tipos planos.
     pub fn to_json(&self) -> Result<String, RoutingError> {
         let expertos: Vec<&Experto> = self.expertos.values().collect();
-        serde_json::to_string_pretty(&expertos)
-            .map_err(|error| RoutingError::Configuracion(format!("catalogo no serializable: {error}")))
+        serde_json::to_string_pretty(&expertos).map_err(|error| {
+            RoutingError::Configuracion(format!("catalogo no serializable: {error}"))
+        })
     }
 }
 
@@ -371,7 +372,11 @@ mod tests {
     #[test]
     fn un_experto_sin_modelo_se_rechaza() {
         let mut catalogo = ExpertCatalog::new();
-        assert!(catalogo.register(Experto::local("x", "", "r.gguf")).is_err());
+        assert!(
+            catalogo
+                .register(Experto::local("x", "", "r.gguf"))
+                .is_err()
+        );
     }
 
     #[test]
@@ -383,7 +388,11 @@ mod tests {
     #[test]
     fn un_experto_sin_identificador_se_rechaza() {
         let mut catalogo = ExpertCatalog::new();
-        assert!(catalogo.register(Experto::local("", "m", "r.gguf")).is_err());
+        assert!(
+            catalogo
+                .register(Experto::local("", "m", "r.gguf"))
+                .is_err()
+        );
     }
 
     #[test]
@@ -430,7 +439,12 @@ mod tests {
     fn los_handles_no_traen_calidad_inventada() {
         // Un experto recien registrado no puede competir como si estuviera medido: si `quality`
         // viniera rellena, el router lo pondria por delante de uno que si lo ha demostrado.
-        assert!(catalogo_de_prueba().handles().iter().all(|h| h.quality.is_none()));
+        assert!(
+            catalogo_de_prueba()
+                .handles()
+                .iter()
+                .all(|h| h.quality.is_none())
+        );
     }
 
     #[test]

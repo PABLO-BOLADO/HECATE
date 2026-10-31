@@ -227,9 +227,7 @@ impl PoliticaOdar {
     /// Crea la política con los cuatro estimadores vacíos.
     fn nueva() -> Self {
         Self {
-            estimadores: std::array::from_fn(|_| {
-                BayesianPeerEstimator::con_olvido(DECAIMIENTO)
-            }),
+            estimadores: std::array::from_fn(|_| BayesianPeerEstimator::con_olvido(DECAIMIENTO)),
         }
     }
 }
@@ -396,5 +394,8 @@ fn con_pares_que_empeoran_el_olvido_importa() {
     let final_sin = sin_olvido.posterior().mu;
     let final_con = con_olvido.posterior().mu;
     assert!(final_sin > 0.4, "{final_sin}");
-    assert!(final_con < final_sin, "{final_con} deberia ser menor que {final_sin}");
+    assert!(
+        final_con < final_sin,
+        "{final_con} deberia ser menor que {final_sin}"
+    );
 }

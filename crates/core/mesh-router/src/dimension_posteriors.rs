@@ -188,7 +188,8 @@ impl DimensionPosteriors {
     /// incertidumbre descontada**, así que una célula con una suerte no adelanta a una con historial.
     #[must_use]
     pub fn lower_bound(&self, dimension: Dimension, lambda: f64) -> Option<f64> {
-        self.estimacion(dimension).map(|estimacion| estimacion.lower_bound(lambda))
+        self.estimacion(dimension)
+            .map(|estimacion| estimacion.lower_bound(lambda))
     }
 
     /// Cuántas observaciones hay en una dimensión.

@@ -1,0 +1,1448 @@
+{
+  "_about": "Cascada conformal medida con dos modelos reales y confianza exp(media logprob), que es una senal que el motor da de verdad. Se calibra con la mitad par y se evalua con la impar: calibrar y evaluar sobre lo mismo daria cobertura perfecta sin significado. El juez es la contencion de la referencia, la misma que en expert-profiles.md.",
+  "alpha": 0.1,
+  "umbral": 0.555799,
+  "muestras_calibracion": 21,
+  "celulas": {
+    "barata": {
+      "nombre": "qwen2.5-coder-0.5b",
+      "ms": 1455.0
+    },
+    "cara": {
+      "nombre": "qwen2.5-0.5b",
+      "ms": 4108.0
+    }
+  },
+  "resultados": [
+    {
+      "politica": "siempre fuerte",
+      "acierto": 0.36,
+      "coste_ms_medio": 4108.0,
+      "fraccion_cara": 1.0,
+      "tareas": 50
+    },
+    {
+      "politica": "siempre barato",
+      "acierto": 0.46,
+      "coste_ms_medio": 1455.0,
+      "fraccion_cara": 0.0,
+      "tareas": 50
+    },
+    {
+      "politica": "cascada conformal",
+      "acierto": 0.44,
+      "coste_ms_medio": 1985.6,
+      "fraccion_cara": 0.2,
+      "tareas": 50
+    }
+  ],
+  "ahorro": 0.5167,
+  "acierto_relativo": 1.2222,
+  "cumple_criterio": true,
+  "detalle": {
+    "barata": [
+      {
+        "id": "m01",
+        "respuesta": "2 + 2 es 4.",
+        "confianza": 0.857526,
+        "contencion": 0.0,
+        "ms": 512.2
+      },
+      {
+        "id": "m02",
+        "respuesta": "7 por 6 es igual a 1.25.",
+        "confianza": 0.821507,
+        "contencion": 0.0,
+        "ms": 738.9
+      },
+      {
+        "id": "m03",
+        "respuesta": "La raiz cuadrada de 144 es 12.",
+        "confianza": 0.977751,
+        "contencion": 1.0,
+        "ms": 860.4
+      },
+      {
+        "id": "m04",
+        "respuesta": "100 menos 37 es 63.",
+        "confianza": 0.935612,
+        "contencion": 1.0,
+        "ms": 666.8
+      },
+      {
+        "id": "m05",
+        "respuesta": "15 dividido entre 3 es 5.",
+        "confianza": 0.913362,
+        "contencion": 0.0,
+        "ms": 610.6
+      },
+      {
+        "id": "m06",
+        "respuesta": "El 20 por ciento de 250 es 50.",
+        "confianza": 0.917708,
+        "contencion": 1.0,
+        "ms": 978.7
+      },
+      {
+        "id": "m07",
+        "respuesta": "3 + 4 = 7",
+        "confianza": 0.604439,
+        "contencion": 0.0,
+        "ms": 433.4
+      },
+      {
+        "id": "m08",
+        "respuesta": "El perimetro de un cuadrado de lado 5 es 25.",
+        "confianza": 0.901098,
+        "contencion": 0.0,
+        "ms": 996.7
+      },
+      {
+        "id": "m09",
+        "respuesta": "La area de un rectangulo de 4 por 7 es 28.",
+        "confianza": 0.863317,
+        "contencion": 1.0,
+        "ms": 990.9
+      },
+      {
+        "id": "m10",
+        "respuesta": "2 elevado a 10 es 1024.",
+        "confianza": 0.894682,
+        "contencion": 1.0,
+        "ms": 798.3
+      },
+      {
+        "id": "m11",
+        "respuesta": "17 + 25 = 42",
+        "confianza": 0.913483,
+        "contencion": 1.0,
+        "ms": 591.6
+      },
+      {
+        "id": "m12",
+        "respuesta": "9 por 9 es igual a 81.",
+        "confianza": 0.90866,
+        "contencion": 1.0,
+        "ms": 626.1
+      },
+      {
+        "id": "m13",
+        "respuesta": "1000 menos 1 es 999.",
+        "confianza": 0.92407,
+        "contencion": 1.0,
+        "ms": 728.8
+      },
+      {
+        "id": "m14",
+        "respuesta": "La mitad de 84 es 42.",
+        "confianza": 0.984668,
+        "contencion": 1.0,
+        "ms": 696.1
+      },
+      {
+        "id": "m15",
+        "respuesta": "El 10 por ciento de 90 es 9.",
+        "confianza": 0.923172,
+        "contencion": 0.0,
+        "ms": 817.3
+      },
+      {
+        "id": "m16",
+        "respuesta": "45 dividido entre 9 es 5.",
+        "confianza": 0.894715,
+        "contencion": 0.0,
+        "ms": 611.6
+      },
+      {
+        "id": "m17",
+        "respuesta": "13 + 29 = 42",
+        "confianza": 0.908494,
+        "contencion": 1.0,
+        "ms": 566.1
+      },
+      {
+        "id": "m18",
+        "respuesta": "La area de un triangulo de base 6 y altura 4 es 12.",
+        "confianza": 0.842174,
+        "contencion": 1.0,
+        "ms": 1072.8
+      },
+      {
+        "id": "m19",
+        "respuesta": "7 + 8 + 9 = 24",
+        "confianza": 0.907157,
+        "contencion": 1.0,
+        "ms": 690.5
+      },
+      {
+        "id": "m20",
+        "respuesta": "200 dividido entre 8 es 25.",
+        "confianza": 0.911958,
+        "contencion": 1.0,
+        "ms": 742.6
+      },
+      {
+        "id": "c01",
+        "respuesta": "Aquí tienes un bucle for en Python que imprime los números del 0 al 9:\n\n```python\nfor i in range(10):\n    print(i)\n```\n\nEste bucle for itera desde 0 hasta 9 y i",
+        "confianza": 0.815738,
+        "contencion": 1.0,
+        "ms": 3227.0
+      },
+      {
+        "id": "c02",
+        "respuesta": "En Rust, una constante es una variable que no puede ser reasignada después de su declaración. Para declarar una constante, se utiliza la palabra `const` seguida",
+        "confianza": 0.768481,
+        "contencion": 0.75,
+        "ms": 4930.4
+      },
+      {
+        "id": "c03",
+        "respuesta": "Una función en Python es una sección de código que se ejecuta cuando se llama. Se define utilizando la palabra clave `def`. La función puede tener múltiples par",
+        "confianza": 0.57772,
+        "contencion": 0.4,
+        "ms": 2242.4
+      },
+      {
+        "id": "c04",
+        "respuesta": "Para abrir un fichero en Python para leer, puedes usar la función `open()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Abrir un fichero en modo lectur",
+        "confianza": 0.844455,
+        "contencion": 0.75,
+        "ms": 4988.4
+      },
+      {
+        "id": "c05",
+        "respuesta": "En Rust, un vector es una estructura de datos que permite almacenar un conjunto de elementos de tipo `T`. Para declarar un vector, se utiliza la palabra clave `",
+        "confianza": 0.748456,
+        "contencion": 0.75,
+        "ms": 5028.4
+      },
+      {
+        "id": "c06",
+        "respuesta": "Un bucle while en Python se utiliza para repetir una serie de instrucciones mientras una condición se cumpla. La estructura básica del bucle while es la siguien",
+        "confianza": 0.726701,
+        "contencion": 0.5,
+        "ms": 5082.7
+      },
+      {
+        "id": "c07",
+        "respuesta": "En Python, se imprime por pantalla usando la función `print()`.",
+        "confianza": 0.824203,
+        "contencion": 0.5,
+        "ms": 828.6
+      },
+      {
+        "id": "c08",
+        "respuesta": "En Python, se escribe una lista por comprensión utilizando corchetes `[]`. Por ejemplo, para crear una lista de números del 1 al 10, puedes escribir:\n\n```python",
+        "confianza": 0.800925,
+        "contencion": 0.0,
+        "ms": 4989.9
+      },
+      {
+        "id": "c09",
+        "respuesta": "En Rust, un match es una estructura de control que permite evaluar múltiples expresiones y tomar diferentes acciones en función de qué expresión se cumpla.",
+        "confianza": 0.555799,
+        "contencion": 0.5,
+        "ms": 2053.6
+      },
+      {
+        "id": "c10",
+        "respuesta": "En Rust, una struct se declara utilizando la palabra clave `struct`. Por ejemplo:\n\n```rust\nstruct Person {\n    name: String,\n    age: u32,\n}\n```\n\nEn este ejempl",
+        "confianza": 0.822364,
+        "contencion": 0.5,
+        "ms": 4037.7
+      },
+      {
+        "id": "c11",
+        "respuesta": "En Python, un diccionario vacío se declara utilizando la sintaxis `{}`.",
+        "confianza": 0.757022,
+        "contencion": 0.0,
+        "ms": 1094.4
+      },
+      {
+        "id": "c12",
+        "respuesta": "En Rust, el tipo de retorno de una función se anota usando el signo `->`. Por ejemplo, si una función retorna un valor de tipo `i32`, se anota así:\n\n```rust\nfn ",
+        "confianza": 0.770348,
+        "contencion": 0.5,
+        "ms": 4603.7
+      },
+      {
+        "id": "c13",
+        "respuesta": "En Python, se captura una excepción mediante la instrucción `try` y `except`. La excepción se maneja mediante una estructura de control que permite que el progr",
+        "confianza": 0.534758,
+        "contencion": 0.5,
+        "ms": 3068.4
+      },
+      {
+        "id": "c14",
+        "respuesta": "En Rust, un tipo opcional se declara utilizando el signo `?` después del nombre del tipo. Esto significa que si el tipo no es proporcionado, Rust puede ignorar ",
+        "confianza": 0.532334,
+        "contencion": 0.0,
+        "ms": 2315.9
+      },
+      {
+        "id": "c15",
+        "respuesta": "La longitud de una lista en Python se obtiene utilizando el método `len()`.",
+        "confianza": 0.822977,
+        "contencion": 1.0,
+        "ms": 940.7
+      },
+      {
+        "id": "c16",
+        "respuesta": "Para sumar una lista de números en Python, puedes usar la función `sum()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Definir una lista de números\nnum",
+        "confianza": 0.865637,
+        "contencion": 1.0,
+        "ms": 4672.3
+      },
+      {
+        "id": "c17",
+        "respuesta": "Para invertir una lista en Python, puedes usar la función `reversed()` o la función `list()` junto con la función `reverse()`.",
+        "confianza": 0.59802,
+        "contencion": 1.0,
+        "ms": 1522.8
+      },
+      {
+        "id": "c18",
+        "respuesta": "En Python, se ordena una lista utilizando la función `sorted()`.",
+        "confianza": 0.639213,
+        "contencion": 1.0,
+        "ms": 863.1
+      },
+      {
+        "id": "c19",
+        "respuesta": "En Python, puedes escribir un if-else en una línea de código utilizando el operador `if` y el operador `else`. Por ejemplo:\n\n```python\nif condición:\n    acción\n",
+        "confianza": 0.69422,
+        "contencion": 0.6667,
+        "ms": 4753.9
+      },
+      {
+        "id": "c20",
+        "respuesta": "Para escribir un comentario en Python, puedes usar el símbolo `#`.",
+        "confianza": 0.62823,
+        "contencion": 1.0,
+        "ms": 906.2
+      },
+      {
+        "id": "k01",
+        "respuesta": "La capital de Francia es Paris.",
+        "confianza": 0.949115,
+        "contencion": 1.0,
+        "ms": 476.8
+      },
+      {
+        "id": "k02",
+        "respuesta": "El planeta más grande del sistema solar es Jupiter.",
+        "confianza": 0.804268,
+        "contencion": 1.0,
+        "ms": 628.9
+      },
+      {
+        "id": "k03",
+        "respuesta": "El Tratado de Roma fue firmado en 1945.",
+        "confianza": 0.680984,
+        "contencion": 0.0,
+        "ms": 898.2
+      },
+      {
+        "id": "k04",
+        "respuesta": "El rio más largo de Africa es el Nile.",
+        "confianza": 0.716889,
+        "contencion": 0.0,
+        "ms": 570.5
+      },
+      {
+        "id": "k05",
+        "respuesta": "El Quijote fue escrito por Miguel de Cervantes.",
+        "confianza": 0.849589,
+        "contencion": 1.0,
+        "ms": 765.6
+      },
+      {
+        "id": "k06",
+        "respuesta": "La capital de Japon es Tokyo.",
+        "confianza": 0.911179,
+        "contencion": 0.0,
+        "ms": 465.5
+      },
+      {
+        "id": "k07",
+        "respuesta": "La capital de Italia es Rome.",
+        "confianza": 0.918802,
+        "contencion": 0.0,
+        "ms": 412.3
+      },
+      {
+        "id": "k08",
+        "respuesta": "La capital de Alemania es Berlin.",
+        "confianza": 0.843318,
+        "contencion": 1.0,
+        "ms": 475.5
+      },
+      {
+        "id": "k09",
+        "respuesta": "La capital de Portugal es Lisboa.",
+        "confianza": 0.870201,
+        "contencion": 1.0,
+        "ms": 459.2
+      },
+      {
+        "id": "k10",
+        "respuesta": "El ser humano llega a la Luna en el año 2021.",
+        "confianza": 0.751623,
+        "contencion": 0.0,
+        "ms": 925.7
+      },
+      {
+        "id": "k11",
+        "respuesta": "El simbolo quimico del oro es #O.",
+        "confianza": 0.719839,
+        "contencion": 0.0,
+        "ms": 707.7
+      },
+      {
+        "id": "k12",
+        "respuesta": "El gas más abundante en la atmosfera terrestre es carbono.",
+        "confianza": 0.89067,
+        "contencion": 0.0,
+        "ms": 924.1
+      },
+      {
+        "id": "k13",
+        "respuesta": "La velocidad de la luz en kilometros por segundo es aproximadamente 3,000,000 km/s.",
+        "confianza": 0.749366,
+        "contencion": 0.0,
+        "ms": 1345.4
+      },
+      {
+        "id": "k14",
+        "respuesta": "La Odisea fue escrita por William Shakespeare.",
+        "confianza": 0.665296,
+        "contencion": 0.0,
+        "ms": 612.8
+      },
+      {
+        "id": "k15",
+        "respuesta": "La capital de Egipto es Baghdad.",
+        "confianza": 0.823588,
+        "contencion": 0.0,
+        "ms": 534.3
+      },
+      {
+        "id": "k16",
+        "respuesta": "El cuerpo humano adulto tiene 22 hueos.",
+        "confianza": 0.789664,
+        "contencion": 0.0,
+        "ms": 677.5
+      },
+      {
+        "id": "k17",
+        "respuesta": "El planeta más cercano al Sol es Marte.",
+        "confianza": 0.851623,
+        "contencion": 0.0,
+        "ms": 687.9
+      },
+      {
+        "id": "k18",
+        "respuesta": "El oceano más grande del mundo es el Mercurio.",
+        "confianza": 0.855535,
+        "contencion": 0.0,
+        "ms": 778.2
+      },
+      {
+        "id": "k19",
+        "respuesta": "En 1789, la Revolución Francesa comenzó.",
+        "confianza": 0.709217,
+        "contencion": 1.0,
+        "ms": 826.0
+      },
+      {
+        "id": "k20",
+        "respuesta": "Cien Anos de Soledad fue escrito por William Shakespeare.",
+        "confianza": 0.674761,
+        "contencion": 0.0,
+        "ms": 833.4
+      },
+      {
+        "id": "x01",
+        "respuesta": "El mar es un mar de luz,\nY cada vez que se abre,\nUn mundo nuevo y más brillante.",
+        "confianza": 0.235232,
+        "contencion": 0.1429,
+        "ms": 1226.1
+      },
+      {
+        "id": "x02",
+        "respuesta": "\"Gato Negro\"",
+        "confianza": 0.304621,
+        "contencion": 0.0,
+        "ms": 369.1
+      },
+      {
+        "id": "x03",
+        "respuesta": "El invierno es un período de lluvia que se encuentra en el continente africano.",
+        "confianza": 0.388015,
+        "contencion": 0.2,
+        "ms": 1255.0
+      },
+      {
+        "id": "x04",
+        "respuesta": "Un cielo de tormenta en una línea es una serie de tormentas que se mueven en línea y se extenden a través de un cielo de agua.",
+        "confianza": 0.387146,
+        "contencion": 0.2,
+        "ms": 1754.3
+      },
+      {
+        "id": "x05",
+        "respuesta": "¡De nada! ¡De nada!",
+        "confianza": 0.332863,
+        "contencion": 0.0,
+        "ms": 469.0
+      },
+      {
+        "id": "x06",
+        "respuesta": "\"Viajes de la Tierra: Un Viaje de la Tierra\"",
+        "confianza": 0.2774,
+        "contencion": 0.0,
+        "ms": 871.9
+      },
+      {
+        "id": "x07",
+        "respuesta": "\"El Sol de la Tierra\"",
+        "confianza": 0.314218,
+        "contencion": 0.0,
+        "ms": 487.8
+      },
+      {
+        "id": "x08",
+        "respuesta": "\"La panaderia es una experiencia única y única\"",
+        "confianza": 0.295702,
+        "contencion": 0.0,
+        "ms": 685.7
+      },
+      {
+        "id": "x09",
+        "respuesta": "La primera línea de un cuento de miedo es:\n\n\"En el bosque, un hombre se encuentra con una figura que parece ser un dragón. El dragón se encuentra en una ciudad,",
+        "confianza": 0.531298,
+        "contencion": 0.4,
+        "ms": 4723.7
+      },
+      {
+        "id": "x10",
+        "respuesta": "\"Voyant\"",
+        "confianza": 0.22321,
+        "contencion": 0.0,
+        "ms": 338.6
+      },
+      {
+        "id": "x11",
+        "respuesta": "La lluvia es una tormenta que puede ser devastadora para los hogares y los comercios.",
+        "confianza": 0.35313,
+        "contencion": 0.0,
+        "ms": 1152.9
+      },
+      {
+        "id": "x12",
+        "respuesta": "\"La Innovación en la Innovación: Un Cuadro Abstracto de la Innovación en la Innovación\"",
+        "confianza": 0.355674,
+        "contencion": 0.3333,
+        "ms": 1198.2
+      },
+      {
+        "id": "x13",
+        "respuesta": "\"El Perro Pequeño\"",
+        "confianza": 0.352207,
+        "contencion": 0.0,
+        "ms": 471.6
+      },
+      {
+        "id": "x14",
+        "respuesta": "¡Hola! ¿Cómo estás?",
+        "confianza": 0.794578,
+        "contencion": 0.0,
+        "ms": 484.3
+      },
+      {
+        "id": "x15",
+        "respuesta": "La amistad es una relación entre personas que se mantienen en contacto y se valoran por su amor.",
+        "confianza": 0.384116,
+        "contencion": 0.2,
+        "ms": 1171.1
+      },
+      {
+        "id": "x16",
+        "respuesta": "\"La Casa del Café\"",
+        "confianza": 0.21194,
+        "contencion": 0.5,
+        "ms": 359.9
+      },
+      {
+        "id": "x17",
+        "respuesta": "\"El Mundo de los Mundos: Un Explorador de la Historia\"",
+        "confianza": 0.304389,
+        "contencion": 0.0,
+        "ms": 915.8
+      },
+      {
+        "id": "x18",
+        "respuesta": "El otono es una estructura de carbono que se encuentra en la parte superior de la atmósfera. Se encuentra en la parte superior de la atmósfera y se encuentra en",
+        "confianza": 0.483132,
+        "contencion": 0.2,
+        "ms": 2689.4
+      },
+      {
+        "id": "x19",
+        "respuesta": "\"Montaña de la Luz\"",
+        "confianza": 0.299352,
+        "contencion": 0.0,
+        "ms": 435.5
+      },
+      {
+        "id": "x20",
+        "respuesta": "El silencio es una forma de comunicación que implica la ausencia de voz o sonido. Es una forma de comunicación que puede ser útil para comunicar con personas qu",
+        "confianza": 0.353681,
+        "contencion": 0.6,
+        "ms": 2310.5
+      },
+      {
+        "id": "r01",
+        "respuesta": "Socrates es hombre.",
+        "confianza": 0.829649,
+        "contencion": 0.6667,
+        "ms": 389.9
+      },
+      {
+        "id": "r02",
+        "respuesta": "2, 4, 6, 8",
+        "confianza": 0.780806,
+        "contencion": 0.0,
+        "ms": 605.6
+      },
+      {
+        "id": "r03",
+        "respuesta": "1 1 2 3 5",
+        "confianza": 0.772904,
+        "contencion": 0.0,
+        "ms": 531.2
+      },
+      {
+        "id": "r04",
+        "respuesta": "3, 6, 12, 24",
+        "confianza": 0.80748,
+        "contencion": 0.0,
+        "ms": 696.2
+      },
+      {
+        "id": "r05",
+        "respuesta": "Sí, es A mayor que C.",
+        "confianza": 0.748444,
+        "contencion": 0.0,
+        "ms": 554.8
+      },
+      {
+        "id": "r06",
+        "respuesta": "Para resolver este problema, necesitamos calcular la velocidad de cada máquina en piezas por minuto y luego multiplicar esa velocidad por 100 para obtener la ve",
+        "confianza": 0.739075,
+        "contencion": 0.0,
+        "ms": 5151.0
+      },
+      {
+        "id": "r07",
+        "respuesta": "16 25 36 49",
+        "confianza": 0.749978,
+        "contencion": 1.0,
+        "ms": 735.7
+      },
+      {
+        "id": "r08",
+        "respuesta": "La lloviendo y no quieres mojarte. Que usas?",
+        "confianza": 0.624405,
+        "contencion": 0.0,
+        "ms": 1038.2
+      },
+      {
+        "id": "r09",
+        "respuesta": "10, 20, 30",
+        "confianza": 0.819098,
+        "contencion": 0.0,
+        "ms": 693.9
+      },
+      {
+        "id": "r10",
+        "respuesta": "La ballena es mamifero.",
+        "confianza": 0.921918,
+        "contencion": 0.5,
+        "ms": 556.6
+      },
+      {
+        "id": "r11",
+        "respuesta": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, ",
+        "confianza": 0.955005,
+        "contencion": 1.0,
+        "ms": 4737.6
+      },
+      {
+        "id": "r12",
+        "respuesta": "Z es X.",
+        "confianza": 0.732729,
+        "contencion": 1.0,
+        "ms": 313.8
+      },
+      {
+        "id": "r13",
+        "respuesta": "Un kilo de plumas pesa más que un kilo de hierro.",
+        "confianza": 0.880335,
+        "contencion": 0.0,
+        "ms": 963.6
+      },
+      {
+        "id": "r14",
+        "respuesta": "100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50",
+        "confianza": 0.926333,
+        "contencion": 0.0,
+        "ms": 4804.9
+      },
+      {
+        "id": "r15",
+        "respuesta": "El suelo se moja debido a la lluvia.",
+        "confianza": 0.588465,
+        "contencion": 0.0,
+        "ms": 770.6
+      },
+      {
+        "id": "r16",
+        "respuesta": "1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 2621",
+        "confianza": 0.946377,
+        "contencion": 1.0,
+        "ms": 4674.6
+      },
+      {
+        "id": "r17",
+        "respuesta": "Felinos son felinos.",
+        "confianza": 0.64577,
+        "contencion": 0.0,
+        "ms": 393.1
+      },
+      {
+        "id": "r18",
+        "respuesta": "81, 27, 9",
+        "confianza": 0.721202,
+        "contencion": 0.0,
+        "ms": 554.6
+      },
+      {
+        "id": "r19",
+        "respuesta": "Los padres y los hijos van juntos y son tres personas.",
+        "confianza": 0.66999,
+        "contencion": 0.0,
+        "ms": 787.5
+      },
+      {
+        "id": "r20",
+        "respuesta": "Si A implica B y A es cierto, entonces A es cierto.",
+        "confianza": 0.770897,
+        "contencion": 1.0,
+        "ms": 920.7
+      }
+    ],
+    "cara": [
+      {
+        "id": "m01",
+        "respuesta": "2 + 2 = 4",
+        "confianza": 0.957647,
+        "contencion": 0.0,
+        "ms": 489.5
+      },
+      {
+        "id": "m02",
+        "respuesta": "7 por 6 es 1.17.",
+        "confianza": 0.6939,
+        "contencion": 0.0,
+        "ms": 612.6
+      },
+      {
+        "id": "m03",
+        "respuesta": "La raiz cuadrada de 144 es 12.",
+        "confianza": 0.992795,
+        "contencion": 1.0,
+        "ms": 864.6
+      },
+      {
+        "id": "m04",
+        "respuesta": "100 menos 37 es 63.",
+        "confianza": 0.983707,
+        "contencion": 1.0,
+        "ms": 684.3
+      },
+      {
+        "id": "m05",
+        "respuesta": "15 dividido entre 3 es 5.",
+        "confianza": 0.984516,
+        "contencion": 0.0,
+        "ms": 647.5
+      },
+      {
+        "id": "m06",
+        "respuesta": "El 20 por ciento de 250 es 50.",
+        "confianza": 0.960488,
+        "contencion": 1.0,
+        "ms": 926.5
+      },
+      {
+        "id": "m07",
+        "respuesta": "3 + 4 / 2 = 3 + 2 = 5",
+        "confianza": 0.844337,
+        "contencion": 0.0,
+        "ms": 874.6
+      },
+      {
+        "id": "m08",
+        "respuesta": "El perimetro de un cuadrado es 20.",
+        "confianza": 0.908107,
+        "contencion": 1.0,
+        "ms": 804.6
+      },
+      {
+        "id": "m09",
+        "respuesta": "La area de un rectangulo es calculada por la multiplicación de sus lados, que en este caso son 4 y 7. La formula es: area = lado1 * lado2. En este caso, la area",
+        "confianza": 0.767353,
+        "contencion": 1.0,
+        "ms": 3158.4
+      },
+      {
+        "id": "m10",
+        "respuesta": "2 elevado a 10 es 104, o 10000.",
+        "confianza": 0.872049,
+        "contencion": 0.0,
+        "ms": 1191.3
+      },
+      {
+        "id": "m11",
+        "respuesta": "17 mas 25 es 42.",
+        "confianza": 0.916221,
+        "contencion": 1.0,
+        "ms": 652.3
+      },
+      {
+        "id": "m12",
+        "respuesta": "9 por 9 es igual a 81.",
+        "confianza": 0.921341,
+        "contencion": 1.0,
+        "ms": 613.8
+      },
+      {
+        "id": "m13",
+        "respuesta": "1000 menos 1 es 999.",
+        "confianza": 0.982281,
+        "contencion": 1.0,
+        "ms": 725.1
+      },
+      {
+        "id": "m14",
+        "respuesta": "La mitad de 84 es 42.",
+        "confianza": 0.940093,
+        "contencion": 1.0,
+        "ms": 661.3
+      },
+      {
+        "id": "m15",
+        "respuesta": "El 10 por ciento de 90 es 9.",
+        "confianza": 0.962386,
+        "contencion": 0.0,
+        "ms": 828.8
+      },
+      {
+        "id": "m16",
+        "respuesta": "45 dividido entre 9 es 5.",
+        "confianza": 0.989382,
+        "contencion": 0.0,
+        "ms": 618.1
+      },
+      {
+        "id": "m17",
+        "respuesta": "13 + 29 = 42",
+        "confianza": 0.954419,
+        "contencion": 1.0,
+        "ms": 575.5
+      },
+      {
+        "id": "m18",
+        "respuesta": "La area de un triangulo es calculada usando la fórmula: area = (base * altura) / 2. Para un triangulo de base 6 y altura 4, la area sería: (6 * 4) / 2 = 24 / 2 ",
+        "confianza": 0.826985,
+        "contencion": 1.0,
+        "ms": 3241.2
+      },
+      {
+        "id": "m19",
+        "respuesta": "7 + 8 + 9 = 24",
+        "confianza": 0.942667,
+        "contencion": 1.0,
+        "ms": 623.8
+      },
+      {
+        "id": "m20",
+        "respuesta": "200 dividido entre 8 es 25.",
+        "confianza": 0.988319,
+        "contencion": 1.0,
+        "ms": 717.1
+      },
+      {
+        "id": "c01",
+        "respuesta": "```python\nfor i in range(10):\n    print(i)\n```",
+        "confianza": 0.952693,
+        "contencion": 1.0,
+        "ms": 874.5
+      },
+      {
+        "id": "c02",
+        "respuesta": "En Rust, una constante se declara utilizando la palabra clave `const`.",
+        "confianza": 0.736415,
+        "contencion": 0.25,
+        "ms": 858.9
+      },
+      {
+        "id": "c03",
+        "respuesta": "Una función en Python es un bloque de código que se ejecuta solo cuando se llama a ella. Esencialmente, es un conjunto de instrucciones que se ejecutan en funci",
+        "confianza": 0.559246,
+        "contencion": 0.0,
+        "ms": 2109.9
+      },
+      {
+        "id": "c04",
+        "respuesta": "Para abrir un fichero en Python para leer, puedes usar la función `open()` junto con el argumento `mode`. Aquí tienes un ejemplo simple:\n\n```python\n# Abre el fi",
+        "confianza": 0.767773,
+        "contencion": 0.75,
+        "ms": 4736.6
+      },
+      {
+        "id": "c05",
+        "respuesta": "En Rust, se declara un vector como una estructura de datos que contiene un conjunto de elementos. Los elementos de un vector se declaran con la palabra clave `V",
+        "confianza": 0.560579,
+        "contencion": 0.5,
+        "ms": 4755.2
+      },
+      {
+        "id": "c06",
+        "respuesta": "En Python, un bucle while se escribe como sigue:\n\n```python\nwhile condicion:\n    # Código de ejecución\n```\n\nPor ejemplo, para un bucle que imprima números pares",
+        "confianza": 0.698137,
+        "contencion": 1.0,
+        "ms": 4398.6
+      },
+      {
+        "id": "c07",
+        "respuesta": "En Python, se imprime por pantalla utilizando la función `print()`. La sintaxis básica es:\n\n```python\nprint(\"Texto a imprimir\")\n```\n\nPara imprimir un número, pu",
+        "confianza": 0.700195,
+        "contencion": 0.5,
+        "ms": 4641.9
+      },
+      {
+        "id": "c08",
+        "respuesta": "Para escribir una lista en Python, puedes usar la siguiente forma:\n\n```python\nlista = [1, 2, 3, 4, 5]\n```\n\nEn este ejemplo, `lista` es una lista que contiene lo",
+        "confianza": 0.755656,
+        "contencion": 0.0,
+        "ms": 3370.1
+      },
+      {
+        "id": "c09",
+        "respuesta": "En Rust, se escribe un match en la siguiente forma:\n\n```rust\nmatch condition {\n    Some(value) => {\n        // código que se ejecuta si value es verdadero\n    }",
+        "confianza": 0.655052,
+        "contencion": 1.0,
+        "ms": 4627.1
+      },
+      {
+        "id": "c10",
+        "respuesta": "En Rust, una struct se declara utilizando la palabra clave `struct` y luego se define con los atributos y propiedades que deseas definir. Aquí te explico cómo s",
+        "confianza": 0.639909,
+        "contencion": 0.25,
+        "ms": 4716.0
+      },
+      {
+        "id": "c11",
+        "respuesta": "Un diccionario vacío en Python se declara utilizando la sintaxis `dict()`.",
+        "confianza": 0.678817,
+        "contencion": 0.0,
+        "ms": 996.7
+      },
+      {
+        "id": "c12",
+        "respuesta": "En Rust, el tipo de retorno de una función se anota con el operador `->` y se utiliza para indicar el tipo de retorno de la función. Por ejemplo, si una función",
+        "confianza": 0.605181,
+        "contencion": 0.25,
+        "ms": 2966.4
+      },
+      {
+        "id": "c13",
+        "respuesta": "En Python, se captura una excepción cuando se produce un error o fallo en un bloque de código. Esto se hace utilizando la función `try-except`:\n\n```python\ntry:\n",
+        "confianza": 0.67713,
+        "contencion": 0.5,
+        "ms": 5131.7
+      },
+      {
+        "id": "c14",
+        "respuesta": "En Rust, se declara un tipo opcional utilizando el operador `Option<T>` para indicar que un tipo puede ser `None` o `Some(T)`.",
+        "confianza": 0.590482,
+        "contencion": 1.0,
+        "ms": 1879.0
+      },
+      {
+        "id": "c15",
+        "respuesta": "La longitud de una lista en Python se obtiene utilizando la función `len()`.",
+        "confianza": 0.814652,
+        "contencion": 1.0,
+        "ms": 1261.6
+      },
+      {
+        "id": "c16",
+        "respuesta": "Para sumar una lista de números en Python, puedes usar la función `sum()` que está disponible en la biblioteca `math` o `collections`. Aquí te explico cómo hace",
+        "confianza": 0.738775,
+        "contencion": 1.0,
+        "ms": 4837.9
+      },
+      {
+        "id": "c17",
+        "respuesta": "Para invitar una lista en Python, puedes usar el operador `+` (concatenación) o el operador `*` (multiplicación).",
+        "confianza": 0.66368,
+        "contencion": 1.0,
+        "ms": 1573.1
+      },
+      {
+        "id": "c18",
+        "respuesta": "En Python, una lista se ordena de la siguiente manera:\n\n1. Utiliza la función `sort()` de la clase `list`.\n2. Se puede especificar el orden de la lista con la f",
+        "confianza": 0.64443,
+        "contencion": 1.0,
+        "ms": 4470.2
+      },
+      {
+        "id": "c19",
+        "respuesta": "En Python, un if else es una estructura de control que se utiliza para ejecutar diferentes bloques de código dependiendo de la condición que se verifica. Aquí t",
+        "confianza": 0.630374,
+        "contencion": 0.6667,
+        "ms": 4297.9
+      },
+      {
+        "id": "c20",
+        "respuesta": "Un comentario en Python se escribe con una breve y directa frase que describe el código o el propósito del mismo. Es importante que el comentario sea claro y no",
+        "confianza": 0.400114,
+        "contencion": 1.0,
+        "ms": 1776.9
+      },
+      {
+        "id": "k01",
+        "respuesta": "La capital de Francia es París.",
+        "confianza": 0.967682,
+        "contencion": 0.0,
+        "ms": 491.3
+      },
+      {
+        "id": "k02",
+        "respuesta": "El planeta más grande del sistema solar es Júpiter.",
+        "confianza": 0.875217,
+        "contencion": 0.0,
+        "ms": 725.8
+      },
+      {
+        "id": "k03",
+        "respuesta": "El Tratado de Roma se firmó el 24 de julio de 1954.",
+        "confianza": 0.731254,
+        "contencion": 0.0,
+        "ms": 1199.2
+      },
+      {
+        "id": "k04",
+        "respuesta": "El rio más largo de Africa es el Congo.",
+        "confianza": 0.799052,
+        "contencion": 0.0,
+        "ms": 541.9
+      },
+      {
+        "id": "k05",
+        "respuesta": "El Quijote es un libro de Miguel de Cervantes Saavedra, escritor español del siglo XV.",
+        "confianza": 0.658467,
+        "contencion": 1.0,
+        "ms": 1228.4
+      },
+      {
+        "id": "k06",
+        "respuesta": "La capital de Japon es Tokio.",
+        "confianza": 0.876236,
+        "contencion": 1.0,
+        "ms": 520.1
+      },
+      {
+        "id": "k07",
+        "respuesta": "La capital de Italia es Roma.",
+        "confianza": 0.963172,
+        "contencion": 1.0,
+        "ms": 408.9
+      },
+      {
+        "id": "k08",
+        "respuesta": "La capital de Alemania es Berlín.",
+        "confianza": 0.913395,
+        "contencion": 0.0,
+        "ms": 522.5
+      },
+      {
+        "id": "k09",
+        "respuesta": "La capital de Portugal es Lisbon.",
+        "confianza": 0.862839,
+        "contencion": 0.0,
+        "ms": 383.7
+      },
+      {
+        "id": "k10",
+        "respuesta": "El ser humano llegó a la Luna en 1969.",
+        "confianza": 0.860339,
+        "contencion": 1.0,
+        "ms": 716.2
+      },
+      {
+        "id": "k11",
+        "respuesta": "El simbolo quimico del oro es Au.",
+        "confianza": 0.867058,
+        "contencion": 1.0,
+        "ms": 612.8
+      },
+      {
+        "id": "k12",
+        "respuesta": "El gas mas abundante en la atmosfera terrestre es el dióxido de carbono (CO2).",
+        "confianza": 0.886496,
+        "contencion": 0.0,
+        "ms": 1241.1
+      },
+      {
+        "id": "k13",
+        "respuesta": "La velocidad de la luz es de 299,792 kilómetros por segundo.",
+        "confianza": 0.837622,
+        "contencion": 0.0,
+        "ms": 1020.5
+      },
+      {
+        "id": "k14",
+        "respuesta": "La Odisea fue escrita por Odiseo y Themis, dos de los personajes principales de la obra.",
+        "confianza": 0.572273,
+        "contencion": 0.0,
+        "ms": 1212.6
+      },
+      {
+        "id": "k15",
+        "respuesta": "La capital de Egipto es Cairo.",
+        "confianza": 0.769217,
+        "contencion": 0.5,
+        "ms": 505.7
+      },
+      {
+        "id": "k16",
+        "respuesta": "El cuerpo humano adulto tiene 20 huesos.",
+        "confianza": 0.918373,
+        "contencion": 0.0,
+        "ms": 614.4
+      },
+      {
+        "id": "k17",
+        "respuesta": "El planeta más cercano al Sol es Mercury.",
+        "confianza": 0.840682,
+        "contencion": 0.0,
+        "ms": 592.9
+      },
+      {
+        "id": "k18",
+        "respuesta": "El Océano Pacífico es el oceano más grande del mundo.",
+        "confianza": 0.872731,
+        "contencion": 0.0,
+        "ms": 866.1
+      },
+      {
+        "id": "k19",
+        "respuesta": "La Revolución Francesa comienza en 1789.",
+        "confianza": 0.903835,
+        "contencion": 1.0,
+        "ms": 722.1
+      },
+      {
+        "id": "k20",
+        "respuesta": "El autor de \"Cien Anos de Soledad\" es Gabriel García Márquez.",
+        "confianza": 0.783712,
+        "contencion": 0.3333,
+        "ms": 1099.2
+      },
+      {
+        "id": "x01",
+        "respuesta": "El mar, un lienzo de color,\nEn el cielo se ve a través de la luna,\nUn lienzo de luz y color,\nEn el agua, un lienzo de color.",
+        "confianza": 0.369808,
+        "contencion": 0.2857,
+        "ms": 1956.9
+      },
+      {
+        "id": "x02",
+        "respuesta": "\"Black Cat\"",
+        "confianza": 0.32813,
+        "contencion": 0.0,
+        "ms": 314.3
+      },
+      {
+        "id": "x03",
+        "respuesta": "El invierno es un período de hielo y frío.",
+        "confianza": 0.544734,
+        "contencion": 0.0,
+        "ms": 776.6
+      },
+      {
+        "id": "x04",
+        "respuesta": "Un cielo de tormenta es una imagen de tormenta con una fuerte viento y una fuerte lluvia.",
+        "confianza": 0.400589,
+        "contencion": 0.4,
+        "ms": 1270.2
+      },
+      {
+        "id": "x05",
+        "respuesta": "\"Con mucha suerte en tu nueva vida, ¡que tengas un buen día!\"",
+        "confianza": 0.337035,
+        "contencion": 0.25,
+        "ms": 960.7
+      },
+      {
+        "id": "x06",
+        "respuesta": "\"Viajes en el Mundo: Una Narrativa de Esperanza y Desesperanza\"",
+        "confianza": 0.362112,
+        "contencion": 0.25,
+        "ms": 908.1
+      },
+      {
+        "id": "x07",
+        "respuesta": "\"El Luna\"",
+        "confianza": 0.378443,
+        "contencion": 0.0,
+        "ms": 257.9
+      },
+      {
+        "id": "x08",
+        "respuesta": "\"Entra en la cocina, en la panadería\"",
+        "confianza": 0.460685,
+        "contencion": 0.0,
+        "ms": 670.1
+      },
+      {
+        "id": "x09",
+        "respuesta": "\"El gato se puso nervioso y se acurrucó en la cama.\"",
+        "confianza": 0.412827,
+        "contencion": 0.4,
+        "ms": 993.8
+      },
+      {
+        "id": "x10",
+        "respuesta": "\"Voyager 3\"",
+        "confianza": 0.484202,
+        "contencion": 0.0,
+        "ms": 395.9
+      },
+      {
+        "id": "x11",
+        "respuesta": "La lluvia es una fuente de vida y energía que nos proporciona agua, nutrientes y vida vital.",
+        "confianza": 0.439172,
+        "contencion": 0.0,
+        "ms": 1191.0
+      },
+      {
+        "id": "x12",
+        "respuesta": "\"Abstract Harmony: A New Perspective on Nature\"",
+        "confianza": 0.36266,
+        "contencion": 0.0,
+        "ms": 538.7
+      },
+      {
+        "id": "x13",
+        "respuesta": "Perro pequeño: Maximo",
+        "confianza": 0.521747,
+        "contencion": 0.0,
+        "ms": 350.3
+      },
+      {
+        "id": "x14",
+        "respuesta": "¡Hola! ¡Bienvenido/a!",
+        "confianza": 0.599365,
+        "contencion": 0.0,
+        "ms": 490.1
+      },
+      {
+        "id": "x15",
+        "respuesta": "La amistad es una bondad que se fortalece con la pasión y el amor, permitiendo que dos personas compartan experiencias, valores y aspiraciones.",
+        "confianza": 0.459927,
+        "contencion": 0.2,
+        "ms": 1692.1
+      },
+      {
+        "id": "x16",
+        "respuesta": "\"Food Haven\"",
+        "confianza": 0.436347,
+        "contencion": 0.0,
+        "ms": 286.5
+      },
+      {
+        "id": "x17",
+        "respuesta": "\"Historias que cambian la vida: una variedad de narrativas históricas\"",
+        "confianza": 0.384444,
+        "contencion": 0.3333,
+        "ms": 963.6
+      },
+      {
+        "id": "x18",
+        "respuesta": "El otono es una unidad de medida de longitud que se utiliza en la medicina y la física. Es igual a 1/12 de la longitud de un metro.",
+        "confianza": 0.444679,
+        "contencion": 0.2,
+        "ms": 1760.4
+      },
+      {
+        "id": "x19",
+        "respuesta": "\"El Silencio\"",
+        "confianza": 0.370242,
+        "contencion": 0.0,
+        "ms": 340.5
+      },
+      {
+        "id": "x20",
+        "respuesta": "El silencio es una profunda sensación que implica un estado de paz y quietud, caracterizado por la ausencia de sonidos, la ausencia de movimientos y la ausencia",
+        "confianza": 0.475919,
+        "contencion": 0.4,
+        "ms": 2045.6
+      },
+      {
+        "id": "r01",
+        "respuesta": "Sólo se deduce que Socrates es hombre, ya que todos los hombres son mortales.",
+        "confianza": 0.649382,
+        "contencion": 0.6667,
+        "ms": 998.3
+      },
+      {
+        "id": "r02",
+        "respuesta": "Continuando la secuencia: 2 4 6 8",
+        "confianza": 0.834365,
+        "contencion": 0.0,
+        "ms": 778.4
+      },
+      {
+        "id": "r03",
+        "respuesta": "Continuando la secuencia: 1 1 2 3 5",
+        "confianza": 0.873894,
+        "contencion": 0.0,
+        "ms": 851.2
+      },
+      {
+        "id": "r04",
+        "respuesta": "Continuando la secuencia: 3 6 12 24, la siguiente es 24.",
+        "confianza": 0.749334,
+        "contencion": 0.0,
+        "ms": 1175.8
+      },
+      {
+        "id": "r05",
+        "respuesta": "Sí, si A es mayor que B y B es mayor que C, entonces A es mayor que C.",
+        "confianza": 0.901972,
+        "contencion": 1.0,
+        "ms": 1203.5
+      },
+      {
+        "id": "r06",
+        "respuesta": "Si 5 maquinas hacen 5 piezas en 5 minutos, entonces cada máquina hace 1 pieza por 5 minutos. Si 100 maquinas hacen 100 piezas en 5 minutos, entonces cada pieza ",
+        "confianza": 0.776175,
+        "contencion": 0.0,
+        "ms": 4475.5
+      },
+      {
+        "id": "r07",
+        "respuesta": "La secuencia 1 4 9 16 sigue el patrón de sumar 5 a los números anteriores.",
+        "confianza": 0.680152,
+        "contencion": 0.0,
+        "ms": 1562.1
+      },
+      {
+        "id": "r08",
+        "respuesta": "Lo siento, pero no puedo ayudar con eso.",
+        "confianza": 0.665751,
+        "contencion": 0.0,
+        "ms": 702.2
+      },
+      {
+        "id": "r09",
+        "respuesta": "Continuando la secuencia: 10 20 30",
+        "confianza": 0.856362,
+        "contencion": 0.0,
+        "ms": 828.4
+      },
+      {
+        "id": "r10",
+        "respuesta": "La ballena es mamifero.",
+        "confianza": 0.838883,
+        "contencion": 0.5,
+        "ms": 471.8
+      },
+      {
+        "id": "r11",
+        "respuesta": "Continuando la secuencia: 2 3 5 7 11",
+        "confianza": 0.837136,
+        "contencion": 0.0,
+        "ms": 892.7
+      },
+      {
+        "id": "r12",
+        "respuesta": "Todos los X son Y. Z es X. Se deduce que todos los X son X.",
+        "confianza": 0.754652,
+        "contencion": 1.0,
+        "ms": 974.3
+      },
+      {
+        "id": "r13",
+        "respuesta": "Un kilo de plumas pesa más que un kilo de hierro.",
+        "confianza": 0.883653,
+        "contencion": 0.0,
+        "ms": 830.2
+      },
+      {
+        "id": "r14",
+        "respuesta": "Continuando la secuencia: 100 50 25",
+        "confianza": 0.857125,
+        "contencion": 0.0,
+        "ms": 827.0
+      },
+      {
+        "id": "r15",
+        "respuesta": "Si el suelo está seco, se deduce que se llueve.",
+        "confianza": 0.714857,
+        "contencion": 0.0,
+        "ms": 886.4
+      },
+      {
+        "id": "r16",
+        "respuesta": "Continuando la secuencia: 1 2 4 8",
+        "confianza": 0.848557,
+        "contencion": 0.0,
+        "ms": 735.3
+      },
+      {
+        "id": "r17",
+        "respuesta": "Felix es un gato.",
+        "confianza": 0.819896,
+        "contencion": 0.6667,
+        "ms": 402.0
+      },
+      {
+        "id": "r18",
+        "respuesta": "Continuando la secuencia: 81 27 9",
+        "confianza": 0.83862,
+        "contencion": 0.0,
+        "ms": 711.8
+      },
+      {
+        "id": "r19",
+        "respuesta": "Sí, es posible que haya tres personas en total.",
+        "confianza": 0.563416,
+        "contencion": 0.0,
+        "ms": 722.6
+      },
+      {
+        "id": "r20",
+        "respuesta": "Si A implica B y A es cierto, se deduce que B es también cierto.",
+        "confianza": 0.901679,
+        "contencion": 1.0,
+        "ms": 1040.7
+      }
+    ]
+  }
+}

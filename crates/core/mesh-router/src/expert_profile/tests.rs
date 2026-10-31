@@ -128,13 +128,15 @@ fn con_dos_que_cumplen_gana_la_mas_barata() {
     let reparto = shortfall_matching(&requisitos, &[grande(), programador()], 0.05).unwrap();
     assert_eq!(reparto.elegida.experto_id, "programador");
     // Y el orden de entrada no cambia la decisión.
-    let reparto_inverso = shortfall_matching(&requisitos, &[programador(), grande()], 0.05).unwrap();
+    let reparto_inverso =
+        shortfall_matching(&requisitos, &[programador(), grande()], 0.05).unwrap();
     assert_eq!(reparto_inverso.elegida.experto_id, "programador");
 }
 
 #[test]
 fn si_solo_cumple_la_cara_se_elige_la_cara() {
-    let requisitos = Requisitos::nuevos(&[(Dimension::Codigo, 0.80), (Dimension::Razonamiento, 0.85)]);
+    let requisitos =
+        Requisitos::nuevos(&[(Dimension::Codigo, 0.80), (Dimension::Razonamiento, 0.85)]);
     let reparto = shortfall_matching(&requisitos, &[generalista(), programador(), grande()], 0.05)
         .expect("grande es la única que cumple las dos");
     assert_eq!(reparto.elegida.experto_id, "grande");

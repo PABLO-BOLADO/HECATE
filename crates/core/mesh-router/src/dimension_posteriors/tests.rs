@@ -20,7 +20,9 @@ fn sin_previa_ni_observaciones_no_hay_estimacion() {
 fn con_previa_pero_sin_observaciones_la_confianza_es_cero() {
     // El perfil es una creencia, no una evidencia: no puede dar confianza.
     let estado = DimensionPosteriors::con_previa(Some(perfil()));
-    let estimacion = estado.estimacion(Dimension::Razonamiento).expect("hay previa");
+    let estimacion = estado
+        .estimacion(Dimension::Razonamiento)
+        .expect("hay previa");
     // El perfil es `f32` y la estimación `f64`, así que la comparación va con la tolerancia del
     // primero y no con la del segundo: `0.80f32` como `f64` es `0.800000011920929`.
     assert!((estimacion.mu - 0.80).abs() < 1e-6);
@@ -80,10 +82,7 @@ fn una_celula_se_degrada_solo_en_la_dimension_que_falla() {
     }
     let codigo = estado.lower_bound(Dimension::Codigo, 1.0).unwrap();
     let razonamiento = estado.lower_bound(Dimension::Razonamiento, 1.0).unwrap();
-    assert!(
-        codigo < 0.2,
-        "código debe haberse degradado: {codigo}"
-    );
+    assert!(codigo < 0.2, "código debe haberse degradado: {codigo}");
     assert!(
         razonamiento > 0.7,
         "razonamiento NO debe haberse degradado: {razonamiento}"

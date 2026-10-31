@@ -33,6 +33,7 @@
 #![deny(missing_docs)]
 
 pub mod bayesian_peer;
+pub mod conformal_cascade;
 pub mod cost;
 pub mod dimension_posteriors;
 pub mod error;
@@ -47,6 +48,9 @@ pub mod swarm_route;
 pub use bayesian_peer::{
     BayesianPeerEstimator, BayesianPeerTable, DECAIMIENTO_LENTO, KAPPA_PREVIA,
     LAMBDA_INCERTIDUMBRE, Posterior, SIGMA_PREVIA, TAU_CONFIANZA,
+};
+pub use conformal_cascade::{
+    CascadaConformal, ErrorCalibracion, Escalon, RepartoEnCascada, repartir_en_cascada,
 };
 pub use cost::{
     HOP_PENALTY_MS, LOAD_PENALTY_MS, NodeStates, PROMPT_PENALTY_MS, Route, RouteWeights,
