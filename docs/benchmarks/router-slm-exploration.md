@@ -12,7 +12,7 @@
 
 ```python
 plan = plan_de_reparto({"qwen2.5-3b": 0.92, "smollm2-360m": 0.31})
-plan.explora       # False — la mejor célula está clara
+plan.explora  # False — la mejor célula está clara
 plan.probabilidad  # 0.0
 ```
 

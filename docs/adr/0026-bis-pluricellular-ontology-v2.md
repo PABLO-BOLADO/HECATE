@@ -88,11 +88,11 @@ regla no la mira.
 3. **La condición de reapertura 2 queda registrada como cumplida** en esta versión, y la 3.ª medición
    (prompt 49) decide. Si vuelve a salir negativa **sin** la cascada, se revierte al ADR 0025.
 4. **El prompt 49 tiene tres palancas concretas, y ninguna es código nuevo:**
-   * **una regla de decisión que mire la brecha de calidad**, no sólo si se cumple el umbral (utilidad
+   - **una regla de decisión que mire la brecha de calidad**, no sólo si se cumple el umbral (utilidad
      por coste, o umbral más alto que separe 0,40 de 0,80);
-   * **una señal de confianza que separe** acertar de fallar, porque sin ella ninguna cascada puede
+   - **una señal de confianza que separe** acertar de fallar, porque sin ella ninguna cascada puede
      funcionar — es la causa raíz del daño medido;
-   * **un banco de depuración con más de una célula candidata**, porque hoy esa dimensión tiene
+   - **un banco de depuración con más de una célula candidata**, porque hoy esa dimensión tiene
      cobertura de una.
 5. **`v3.7.0` no se publica.** El trabajo queda en `[Unreleased]` sin tag de release, y el número de
    versión sigue siendo `3.4.0` con `next_version` = `3.5.0`.

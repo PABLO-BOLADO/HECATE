@@ -122,7 +122,6 @@ Es decir: **no es que la heterogeneidad no sirva, es que `shortfall_matching` no
 latencia de la primera sesión (12 748 ms) ni siquiera una regla de utilidad lo elegiría (6,3 · 10⁻⁵),
 y eso muestra lo frágil que es concluir sobre latencias de una sola sesión.
 
-
 ### 5.2 La depuración casi no tiene cobertura
 
 ```text
