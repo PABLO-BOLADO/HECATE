@@ -41,7 +41,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use mesh_orchestrator::{CellFailover, FALLOS_PARA_CAIDA};
-use mesh_quality::benchmark_quality::{TAREAS, Tarea, tokens};
+use mesh_quality::benchmark_quality::{Categoria, TAREAS, Tarea, tokens};
 use mesh_router::{
     CelulaPerfilada, Dimension, ExpertProfile, PoliticaDeReparto, Requisitos, UtilityConfig,
     repartir_con_politica,
@@ -60,6 +60,14 @@ const CLARA: f32 = 0.1;
 struct Fila {
     respuesta: String,
     ms: f64,
+    /// Autoconfianza de la respuesta: `exp(media logprob)` de los tokens generados, tal como la
+    /// devolvió `llama-server` con `logprobs: true`.
+    ///
+    /// Se lee del volcado desde el prompt 53. El dato **ya estaba** en el fichero desde el prompt 49
+    /// —las 840 filas lo traen—, pero la estructura no lo deserializaba, así que ninguna medición
+    /// anterior pudo usarlo. Es el mismo patrón que el gate de comentarios del prompt 51: el dato
+    /// estaba y el instrumento no lo miraba.
+    confianza: f32,
 }
 
 /// El volcado del script de medida: respuestas, confianza y latencia por (tarea, célula).
@@ -119,6 +127,7 @@ fn cargar() -> Option<Volcado> {
             Fila {
                 respuesta: fila["respuesta"].as_str().unwrap_or("").to_owned(),
                 ms: fila["ms"].as_f64().unwrap_or(0.0),
+                confianza: fila["confianza"].as_f64().unwrap_or(0.0) as f32,
             },
         );
     }
@@ -1081,3 +1090,802 @@ fn metrica_2ter_redundancia_con_failover() {
          docs/audit/redundancy-coverage.md"
     );
 }
+
+// -----------------------------------------------------------------------------
+/// Los tres números del prompt 53
+// -----------------------------------------------------------------------------
+///
+/// El deep research de `docs/research/10-deep-research-2026-Q4.md` encontró tres papers de octubre
+/// de 2026 que **predicen** el techo del 37,5 % ya medido:
+///
+/// - `arXiv:2610.02762`: ningún router comercial bate al **azar entre dos modelos bien elegidos** al
+///   mismo coste, y uno de sus cuatro patrones patológicos es *semantic matching* — enrutar por el
+///   tema de la consulta en vez de por su dificultad, que es lo que hace `Requisitos::estimar`.
+/// - `arXiv:2610.31428`: un predictor de rendimiento sólo bate al baseline si el candidato es
+///   subóptimo **o si el predictor añade capacidad significativa** frente a él. Unas 600 palabras
+///   frente a células de 0,5–3 B no añaden capacidad.
+/// - `arXiv:2610.23249`: la autoconfianza tiene AUC 0,61–0,71 en comprensión pero **0,510 (azar) en
+///   conocimiento y razonamiento**.
+///
+/// Estos tres tests miden si esas predicciones se cumplen en **nuestro** banco. No son opinión: cada
+/// uno imprime una tabla y una conclusión que se puede contradecir con el número de al lado.
+///
+/// # Qué NO mide esta sección
+///
+/// No mide la especialización como la mide [`metrica_4_especializacion`]. Aquélla es **precisión
+/// sobre tareas con una mejor célula clara** (Δ ≥ 0,1 entre la primera y la segunda). Aquí se mide
+/// **puntuación media sobre las 140 tareas**, que es otra cosa: incluye las tareas donde nadie
+/// acierta y donde todas empatan. Las dos cifras no son intercambiables y el informe no las mezcla.
+const SEMILLA_AZAR: u64 = 0x4845_4341_5445;
+
+/// Generador congruencial lineal: da una secuencia **reproducible** con semilla fija.
+///
+/// Se escribe a mano en vez de añadir `rand` como dependencia de test porque el requisito es
+/// exactamente uno —reproducibilidad— y una dependencia nueva para eso sería desproporcionada. Los
+/// parámetros son los de PCG/`Numerical Recipes`, que reparten bien en las 53 bits de mantisa.
+fn pseudoaleatorio(estado: &mut u64) -> f64 {
+    *estado = estado
+        .wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1_442_695_040_888_963_407);
+    ((*estado >> 11) as f64) / ((1_u64 << 53) as f64)
+}
+
+/// Puntuación media de cada célula sobre todas las tareas del volcado, de mejor a peor.
+fn medias_por_celda(
+    volcado: &Volcado,
+    matriz: &BTreeMap<(String, String), f32>,
+    tareas: &[&'static Tarea],
+) -> Vec<(String, f64)> {
+    let mut medias: Vec<(String, f64)> = volcado
+        .celdas
+        .iter()
+        .map(|celda| {
+            let suma: f64 = tareas
+                .iter()
+                .map(|tarea| f64::from(matriz[&(tarea.id.to_owned(), celda.clone())]))
+                .sum();
+            (celda.clone(), suma / tareas.len().max(1) as f64)
+        })
+        .collect();
+    medias.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+    medias
+}
+
+/// Área bajo la curva ROC de `confianzas` prediciendo `aciertos`, por el estadístico de Mann–Whitney.
+///
+/// Se calcula por pares y no por trapezoides: con empates —y las confianzas empatan— la fórmula por
+/// pares cuenta el empate como 0,5, que es la definición correcta del AUC. Un AUC de 0,5 significa
+/// **azar puro**: la confianza no separa aciertos de fallos.
+fn auc(confianzas: &[f64], aciertos: &[bool]) -> f64 {
+    let positivos: Vec<f64> = confianzas
+        .iter()
+        .zip(aciertos)
+        .filter(|(_, acierto)| **acierto)
+        .map(|(confianza, _)| *confianza)
+        .collect();
+    let negativos: Vec<f64> = confianzas
+        .iter()
+        .zip(aciertos)
+        .filter(|(_, acierto)| !**acierto)
+        .map(|(confianza, _)| *confianza)
+        .collect();
+    if positivos.is_empty() || negativos.is_empty() {
+        return f64::NAN;
+    }
+    let mut suma = 0.0;
+    for positivo in &positivos {
+        for negativo in &negativos {
+            suma += match positivo.partial_cmp(negativo) {
+                Some(std::cmp::Ordering::Greater) => 1.0,
+                Some(std::cmp::Ordering::Equal) => 0.5,
+                _ => 0.0,
+            };
+        }
+    }
+    suma / (positivos.len() * negativos.len()) as f64
+}
+
+/// ¿Dos puntuaciones son la misma? Con margen explícito, no con `==`.
+///
+/// Las puntuaciones del juez son `aciertos / palabras_clave`, así que dos valores distintos difieren
+/// como mínimo en `1/len`; un margen de `1e-6` no puede confundir dos valores distintos y sí reconoce
+/// el empate exacto que el juez produce cuando dos células contienen las mismas palabras. Se usa un
+/// helper en vez de `==` porque el lint `float_cmp` prohíbe la comparación estricta, y tiene razón:
+/// la intención aquí es «misma puntuación», no «mismo bit».
+fn misma_puntuacion(a: f32, b: f32) -> bool {
+    (a - b).abs() < 1e-6
+}
+
+/// La puntuación que da el router de producción a una tarea, sobre el tejido completo.
+fn puntuacion_del_router(
+    tarea: &Tarea,
+    celulas: &[CelulaPerfilada],
+    matriz: &BTreeMap<(String, String), f32>,
+) -> f32 {
+    let requisitos = Requisitos::estimar(tarea.prompt);
+    let elegida = elige(&requisitos, celulas);
+    matriz[&(tarea.id.to_owned(), elegida)]
+}
+
+// -----------------------------------------------------------------------------
+/// Número 1 · Azar entre las dos mejores células
+// -----------------------------------------------------------------------------
+///
+/// `arXiv:2610.02762` mide seis routers comerciales y encuentra que **ninguno supera a un router que
+/// elige al azar entre dos modelos bien elegidos al mismo coste**. Es el baseline que este proyecto
+/// nunca tuvo: sin él, el 15 % de especialización no tiene contra qué compararse y puede parecer
+/// «malo» cuando en realidad sería peor que no enrutar.
+///
+/// # La conclusión que este test puede publicar
+///
+/// Si el router actual **no** supera al azar entre las dos mejores células, entonces el clasificador
+/// léxico no aporta nada y hay que decirlo con el número. No es un fallo del test: es el resultado.
+#[test]
+fn metrica_5_baseline_azar_entre_dos() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let celulas_perfiladas = celulas(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+
+    let Some(segunda) = medias.get(1) else {
+        println!("saltado: hacen falta al menos dos células");
+        return;
+    };
+    let dos_mejores = [medias[0].0.clone(), segunda.0.clone()];
+
+    let mut estado = SEMILLA_AZAR;
+    let mut suma_azar = 0.0;
+    let mut suma_constante = 0.0;
+    let mut suma_router = 0.0;
+    let mut acierta_entre_dos = 0_usize;
+    let mut empatan_las_dos = 0_usize;
+    let mut con_mejor_clara = 0_usize;
+    let mut router_clava = 0_usize;
+    let mut azar_clava = 0_usize;
+
+    for tarea in &tareas {
+        let primera = matriz[&(tarea.id.to_owned(), dos_mejores[0].clone())];
+        let otra = matriz[&(tarea.id.to_owned(), dos_mejores[1].clone())];
+
+        // # Por qué se cuentan los empates
+        //
+        // El primer intento de este control contaba sólo `primera > otra` o `otra > primera`, y daba
+        // 16,4 % en vez del ≈50 % que el ticket esperaba. No era un fallo: en 117 de las 140 tareas
+        // las dos mejores células sacan **exactamente la misma puntuación**, así que «cuál es mejor»
+        // no tiene respuesta. Un 16,4 % sin esa explicación se leería como un generador roto.
+        if (primera - otra).abs() < f32::EPSILON {
+            empatan_las_dos += 1;
+        }
+
+        // Elección al azar entre las dos, con semilla fija.
+        let elige_la_segunda = pseudoaleatorio(&mut estado) >= 0.5;
+        let elegida = if elige_la_segunda {
+            &dos_mejores[1]
+        } else {
+            &dos_mejores[0]
+        };
+        suma_azar += f64::from(matriz[&(tarea.id.to_owned(), elegida.clone())]);
+        if (elige_la_segunda && otra > primera) || (!elige_la_segunda && primera > otra) {
+            acierta_entre_dos += 1;
+        }
+
+        suma_constante += f64::from(primera);
+        suma_router += f64::from(puntuacion_del_router(tarea, &celulas_perfiladas, &matriz));
+
+        // Control: sobre las tareas con mejor célula clara, ¿cuántas clava cada política?
+        let mut valores: Vec<(String, f32)> = volcado
+            .celdas
+            .iter()
+            .map(|celda| (celda.clone(), matriz[&(tarea.id.to_owned(), celda.clone())]))
+            .collect();
+        valores.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        let Some(segun) = valores.get(1) else {
+            continue;
+        };
+        if valores[0].1 - segun.1 < CLARA {
+            continue;
+        }
+        con_mejor_clara += 1;
+        if misma_puntuacion(
+            puntuacion_del_router(tarea, &celulas_perfiladas, &matriz),
+            valores[0].1,
+        ) {
+            router_clava += 1;
+        }
+        if misma_puntuacion(matriz[&(tarea.id.to_owned(), elegida.clone())], valores[0].1) {
+            azar_clava += 1;
+        }
+    }
+
+    let n = tareas.len().max(1) as f64;
+    let media_azar = suma_azar / n;
+    let media_constante = suma_constante / n;
+    let media_router = suma_router / n;
+
+    println!("\n=== NÚMERO 1 · AZAR ENTRE LAS DOS MEJORES CÉLULAS ===");
+    println!(
+        "las dos mejores por puntuación media: {} ({:.4}) y {} ({:.4})\n",
+        dos_mejores[0], medias[0].1, dos_mejores[1], segunda.1
+    );
+    println!(
+        "{:<34} {:>9} {:>9}",
+        "política (puntuación media)", "media", "de 140"
+    );
+    println!(
+        "{:<34} {media_constante:>9.4} {:>9}",
+        format!("siempre {}", dos_mejores[0]),
+        tareas.len()
+    );
+    println!(
+        "{:<34} {media_azar:>9.4} {:>9}",
+        "azar entre las dos mejores",
+        tareas.len()
+    );
+    println!(
+        "{:<34} {media_router:>9.4} {:>9}",
+        "router actual (utilidad)",
+        tareas.len()
+    );
+    println!(
+        "\ncontrol · azar eligió la mejor de las dos: {acierta_entre_dos} de {} ({:.1} %); las dos \
+         empatan en {empatan_las_dos} tareas, donde «cuál es mejor» no está definido",
+        tareas.len(),
+        100.0 * acierta_entre_dos as f64 / n
+    );
+    println!(
+        "control · sobre {con_mejor_clara} tareas con mejor célula CLARA: router clava \
+         {router_clava} ({:.1} %), azar-2 clava {azar_clava} ({:.1} %)",
+        100.0 * router_clava as f64 / con_mejor_clara.max(1) as f64,
+        100.0 * azar_clava as f64 / con_mejor_clara.max(1) as f64
+    );
+
+    let gana_al_azar = media_router > media_azar;
+    println!(
+        "\nVEREDICTO: el router actual {} al azar entre las dos mejores ({:+.4} de puntuación media).",
+        if gana_al_azar {
+            "SUPERA"
+        } else {
+            "NO SUPERA"
+        },
+        media_router - media_azar
+    );
+    if !gana_al_azar {
+        println!(
+            "Es el resultado que predice arXiv:2610.02762, y hay que publicarlo: el clasificador \
+             léxico no aporta sobre no clasificar."
+        );
+    }
+}
+
+// -----------------------------------------------------------------------------
+/// Número 2 · AUC de la autoconfianza, por categoría
+// -----------------------------------------------------------------------------
+///
+/// `arXiv:2610.23249` mide 42 288 predicciones y encuentra que la autoconfianza separa aciertos de
+/// fallos en comprensión (AUC 0,61–0,71) pero es **azar en conocimiento y razonamiento (0,510)**,
+/// porque «los modelos pequeños siguen estando muy confiados mientras se equivocan».
+///
+/// HECATE trabaja sobre todo en razonamiento, código y depuración. Si el AUC de nuestra propia
+/// confianza es ≈0,5 en esas categorías, **la palanca del enrutado por confianza no existe** y no hay
+/// que implementarla: hay que documentar que no existe.
+///
+/// Se usa el umbral [`RESUELVE`] para «acierto», el mismo de las otras métricas, para que la cifra
+/// sea comparable con ellas.
+#[test]
+fn metrica_6_auc_confianza_por_categoria() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+
+    println!(
+        "\n=== NÚMERO 2 · AUC DE LA AUTOCONFIANZA POR CATEGORÍA ===");
+    println!(
+        "acierto = puntuación ≥ {RESUELVE}; confianza = exp(media logprob)\n"
+    );
+    println!(
+        "{:<18} {:>5} {:>4} {:>7} {:>8} {:>9} {:>12}",
+        "categoría", "n", "pos", "resueltas", "conf.mej", "AUC", "veredicto"
+    );
+
+    let mut aucs: Vec<(Categoria, f64)> = Vec::new();
+    for categoria in Categoria::todas() {
+        let mut confianzas = Vec::new();
+        let mut aciertos = Vec::new();
+        let mut confianza_resueltas = 0.0_f64;
+        let mut confianza_falladas = 0.0_f64;
+        let mut n_resueltas = 0_usize;
+        let mut n_falladas = 0_usize;
+
+        for tarea in tareas.iter().filter(|t| t.categoria == categoria) {
+            for celda in &volcado.celdas {
+                let Some(fila) = volcado.fila(tarea.id, celda) else {
+                    continue;
+                };
+                let acierto = matriz[&(tarea.id.to_owned(), celda.clone())] >= RESUELVE;
+                confianzas.push(f64::from(fila.confianza));
+                aciertos.push(acierto);
+                if acierto {
+                    confianza_resueltas += f64::from(fila.confianza);
+                    n_resueltas += 1;
+                } else {
+                    confianza_falladas += f64::from(fila.confianza);
+                    n_falladas += 1;
+                }
+            }
+        }
+
+        let valor = auc(&confianzas, &aciertos);
+        aucs.push((categoria, valor));
+        let media_resueltas = confianza_resueltas / n_resueltas.max(1) as f64;
+        let media_falladas = confianza_falladas / n_falladas.max(1) as f64;
+        // # El tamaño del lado positivo manda
+        //
+        // Un AUC con 1 positivo y 119 negativos no mide capacidad discriminante: mide dónde cayó ese
+        // único punto. `creatividad` tiene 1 acierto de 120 y `uso_herramientas` 2, así que sus AUC
+        // —0,849 y 0,487— **no son comparables** con el 0,912 de matemáticas (85 aciertos). La
+        // columna `pos` existe para que nadie los lea como si valieran lo mismo.
+        let veredicto = if valor.is_nan() {
+            "sin datos"
+        } else if n_resueltas.min(n_falladas) < 10 {
+            "no fiable"
+        } else if valor <= 0.55 {
+            "NO SIRVE"
+        } else if valor >= 0.60 {
+            "SIRVE"
+        } else {
+            "débil"
+        };
+        println!(
+            "{:<18} {:>5} {:>4} {:>7} {:>8.3} {:>9.3} {:>12}",
+            categoria.as_str(),
+            confianzas.len(),
+            n_resueltas.min(n_falladas),
+            n_resueltas,
+            media_resueltas,
+            valor,
+            veredicto
+        );
+        let _ = media_falladas;
+    }
+
+    // La misma cifra en agregado, que es la que un informe descuidado publicaría como «el AUC».
+    let mut todas_confianzas = Vec::new();
+    let mut todos_aciertos = Vec::new();
+    for tarea in &tareas {
+        for celda in &volcado.celdas {
+            if let Some(fila) = volcado.fila(tarea.id, celda) {
+                todas_confianzas.push(f64::from(fila.confianza));
+                todos_aciertos
+                    .push(matriz[&(tarea.id.to_owned(), celda.clone())] >= RESUELVE);
+            }
+        }
+    }
+    let auc_agregado = auc(&todas_confianzas, &todos_aciertos);
+    println!(
+        "\nAUC agregado sobre las 840 respuestas: {auc_agregado:.3}  \
+         (un agregado alto puede esconder categorías en el azar — por eso está la tabla)"
+    );
+
+    // # El confound que el AUC agregado esconde
+    //
+    // El AUC de arriba se calcula sobre pares `(tarea, célula)` mezclados. Eso mide, en buena parte,
+    // **dificultad de la tarea**: una tarea fácil hace que la célula esté confiada y acierte, una
+    // difícil que esté insegura y falle. Un AUC de 0,9 puede salir sin que la confianza sepa
+    // distinguir dos células **de la misma tarea**, que es justo lo que necesita un router: «dada
+    // esta consulta, ¿qué célula lo hará mejor?».
+    //
+    // Por eso se mide también el AUC **dentro de cada tarea**, comparando sus seis células entre sí, y
+    // se promedia. Un 0,5 aquí significa que la confianza ordena las células de una misma tarea al
+    // azar aunque el AUC agregado sea alto: la palanca no existiría para enrutar, sólo para detectar
+    // tareas difíciles.
+    let mut aucs_intra: Vec<f64> = Vec::new();
+    let mut aucs_intra_por_categoria: BTreeMap<&'static str, Vec<f64>> = BTreeMap::new();
+    for tarea in &tareas {
+        let mut confianzas = Vec::new();
+        let mut aciertos = Vec::new();
+        for celda in &volcado.celdas {
+            if let Some(fila) = volcado.fila(tarea.id, celda) {
+                confianzas.push(f64::from(fila.confianza));
+                aciertos.push(matriz[&(tarea.id.to_owned(), celda.clone())] >= RESUELVE);
+            }
+        }
+        let valor = auc(&confianzas, &aciertos);
+        if !valor.is_nan() {
+            aucs_intra.push(valor);
+            // La categoría de la tarea, para poder decir en cuáles el intra-tarea funciona.
+            if let Some(tarea_del_banco) = TAREAS.iter().find(|t| t.id == tarea.id) {
+                aucs_intra_por_categoria
+                    .entry(tarea_del_banco.categoria.as_str())
+                    .or_default()
+                    .push(valor);
+            }
+        }
+    }
+    let media_intra = if aucs_intra.is_empty() {
+        f64::NAN
+    } else {
+        aucs_intra.iter().sum::<f64>() / aucs_intra.len() as f64
+    };
+    println!(
+        "\nAUC INTRA-TAREA (seis células de la misma tarea, media de {} tareas donde hay aciertos y \
+         fallos): {media_intra:.3}",
+        aucs_intra.len()
+    );
+    println!(
+        "{:<18} {:>6} {:>10}",
+        "categoría", "tareas", "AUC intra"
+    );
+    let mut intra_por_cat: Vec<(&str, usize, f64)> = aucs_intra_por_categoria
+        .iter()
+        .map(|(categoria, valores)| {
+            (
+                *categoria,
+                valores.len(),
+                valores.iter().sum::<f64>() / valores.len().max(1) as f64,
+            )
+        })
+        .collect();
+    intra_por_cat.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal));
+    for (categoria, n, valor) in &intra_por_cat {
+        println!("{categoria:<18} {n:>6} {valor:>10.3}");
+    }
+    if !media_intra.is_nan() && media_intra < 0.55 {
+        println!(
+            "\nEl AUC intra-tarea es ≈ azar: la confianza **ordena tareas por dificultad**, no \
+             células dentro de una tarea. Para enrutar no sirve, aunque el agregado sea alto."
+        );
+    } else if !media_intra.is_nan() {
+        println!(
+            "\nEl AUC intra-tarea ({media_intra:.3}) supera el azar: la confianza sí distingue \
+             células dentro de una misma tarea, que es lo que un router necesita."
+        );
+    }
+
+    let sirven: Vec<&str> = aucs
+        .iter()
+        .filter(|(_, valor)| *valor >= 0.60)
+        .map(|(categoria, _)| categoria.as_str())
+        .collect();
+    let no_sirven: Vec<&str> = aucs
+        .iter()
+        .filter(|(_, valor)| !valor.is_nan() && *valor <= 0.55)
+        .map(|(categoria, _)| categoria.as_str())
+        .collect();
+
+    println!("\nVEREDICTO:");
+    if sirven.is_empty() {
+        println!(
+            "  ninguna categoría llega a AUC 0,60 → la palanca del enrutado por confianza NO existe."
+        );
+    } else {
+        println!("  categorías con AUC ≥ 0,60: {}", sirven.join(", "));
+    }
+    if !no_sirven.is_empty() {
+        println!(
+            "  categorías donde la confianza es azar (AUC ≤ 0,55): {}",
+            no_sirven.join(", ")
+        );
+    }
+    println!(
+        "  El ticket 5 (router por confianza) sólo se implementa si alguna categoría supera 0,60."
+    );
+}
+
+// -----------------------------------------------------------------------------
+/// Número 3 · Router oráculo: el techo absoluto del banco
+// -----------------------------------------------------------------------------
+///
+/// La métrica 4 midió el techo con **requisitos oráculo** —saber exactamente qué pide la tarea— y
+/// salió 37,5 %, igual que la célula constante. Eso ya decía que con este banco el reparto no aporta.
+///
+/// Este test mide algo más fuerte: un router con **información perfecta de la respuesta**, que elige
+/// por tarea la célula que saca la mejor puntuación. Es el máximo alcanzable por cualquier política.
+///
+/// # Una trampa que este test evita
+///
+/// Si se midiera el oráculo con la vara de la métrica 4 —precisión sobre tareas con mejor célula
+/// clara— saldría **100 % por construcción**, porque el oráculo por definición elige la mejor. Ese
+/// 100 % no se puede comparar con el 37,5 % y publicarlo junto sería un error de categoría. Por eso
+/// aquí la cifra principal es la **puntuación media**, y la precisión se imprime marcada como
+/// tautológica.
+#[test]
+fn metrica_7_router_oraculo() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let celulas_perfiladas = celulas(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+
+    let mut suma_oraculo = 0.0;
+    let mut suma_constante = 0.0;
+    let mut suma_router = 0.0;
+    let mut elecciones: BTreeMap<String, usize> = BTreeMap::new();
+
+    for tarea in &tareas {
+        let mut valores: Vec<(String, f32)> = volcado
+            .celdas
+            .iter()
+            .map(|celda| (celda.clone(), matriz[&(tarea.id.to_owned(), celda.clone())]))
+            .collect();
+        valores.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        let oraculo = valores[0].clone();
+        suma_oraculo += f64::from(oraculo.1);
+        *elecciones.entry(oraculo.0).or_insert(0) += 1;
+
+        suma_constante += f64::from(matriz[&(tarea.id.to_owned(), medias[0].0.clone())]);
+        suma_router += f64::from(puntuacion_del_router(tarea, &celulas_perfiladas, &matriz));
+    }
+
+    let n = tareas.len().max(1) as f64;
+    let media_oraculo = suma_oraculo / n;
+    let media_constante = suma_constante / n;
+    let media_router = suma_router / n;
+
+    println!("\n=== NÚMERO 3 · ROUTER ORÁCULO (INFORMACIÓN PERFECTA) ===");
+    println!(
+        "{:<34} {:>9} {:>9}",
+        "política (puntuación media)", "media", "de 140"
+    );
+    println!(
+        "{:<34} {media_constante:>9.4} {:>9}",
+        format!("siempre {}", medias[0].0),
+        tareas.len()
+    );
+    println!(
+        "{:<34} {media_router:>9.4} {:>9}",
+        "router actual (utilidad)",
+        tareas.len()
+    );
+    println!(
+        "{:<34} {media_oraculo:>9.4} {:>9}",
+        "oráculo (mejor célula por tarea)",
+        tareas.len()
+    );
+
+    println!("\nreparto de las elecciones del oráculo:");
+    for (celda, cuenta) in &elecciones {
+        println!("  {celda:<22} {cuenta:>5} tareas");
+    }
+
+    let margen = media_oraculo - media_constante;
+    println!(
+        "\nmargen del oráculo sobre la mejor constante: {margen:+.4} de puntuación media"
+    );
+    println!(
+        "el router actual captura {:.1} % de ese margen",
+        100.0 * (media_router - media_constante) / margen.max(f64::EPSILON)
+    );
+
+    // El límite práctico: ¿cuántas tareas tienen de verdad una mejor célula distinta de la constante?
+    let mut tareas_con_recambio = 0_usize;
+    for tarea in &tareas {
+        let mejor_constante = matriz[&(tarea.id.to_owned(), medias[0].0.clone())];
+        let mejor = volcado
+            .celdas
+            .iter()
+            .map(|celda| matriz[&(tarea.id.to_owned(), celda.clone())])
+            .fold(0.0_f32, f32::max);
+        if mejor > mejor_constante {
+            tareas_con_recambio += 1;
+        }
+    }
+
+    println!(
+        "\nVEREDICTO: el oráculo {} a la mejor constante en {tareas_con_recambio} de {} tareas.",
+        if margen > 0.0 {
+            "MEJORA"
+        } else {
+            "NO MEJORA"
+        },
+        tareas.len()
+    );
+    println!(
+        "  margen > 0,05 → el techo es de la POLÍTICA y el router es el problema.\n  \
+         margen ≤ 0,05 → el techo es ESTRUCTURAL DEL BANCO: no hay margen que un router capture."
+    );
+    println!(
+        "  NOTA: la precisión del oráculo sobre tareas con mejor célula clara es 100 % por \
+         construcción y NO se compara con el 37,5 % de la métrica 4."
+    );
+}
+
+// -----------------------------------------------------------------------------
+/// Ticket 5 · ¿La confianza captura el margen del oráculo?
+// -----------------------------------------------------------------------------
+///
+/// El número 3 midió que el oráculo llega a 0,7158 frente a 0,5918 de la mejor célula constante: hay
+/// **+0,1240 de margen**, así que el techo **no** es estructural del banco. El número 2 midió que la
+/// confianza distingue células dentro de una misma tarea (AUC intra-tarea 0,757).
+///
+/// Este test une los dos: simula una política que **elige la célula más confiada** y mide cuánto de
+/// ese margen captura de verdad. Es la medición que decide si el ticket 5 se implementa.
+///
+/// # Y comprueba la sospecha sobre el defecto del router actual
+///
+/// [`elige`] cae a **la célula más barata** cuando ninguna supera el suelo de calidad. Con seis
+/// células de 135 M a 3 B, la más barata es la menos capaz. Si el defecto está ahí, se verá en la
+/// fila «utilidad, reserva = mejor media»: la misma política de utilidad, cambiando sólo la reserva.
+#[test]
+fn metrica_8_politica_por_confianza() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let celulas_perfiladas = celulas(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor_constante = medias[0].0.clone();
+
+    let mut suma = BTreeMap::new();
+    let mut aciertos = BTreeMap::new();
+    let mut clara = BTreeMap::new();
+    let mut estado = SEMILLA_AZAR;
+    let dos_mejores = [
+        medias[0].0.clone(),
+        medias.get(1).map(|m| m.0.clone()).unwrap_or_default(),
+    ];
+
+    for tarea in &tareas {
+        let mut valores: Vec<(String, f32)> = volcado
+            .celdas
+            .iter()
+            .map(|celda| (celda.clone(), matriz[&(tarea.id.to_owned(), celda.clone())]))
+            .collect();
+        valores.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        let mejor = valores[0].clone();
+        let mejor_clara = valores
+            .get(1)
+            .is_some_and(|segundo| mejor.1 - segundo.1 >= CLARA);
+
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        let por_utilidad = elige(&requisitos, &celulas_perfiladas);
+        // Misma política de utilidad, reserva distinta: la mejor por media en vez de la más barata.
+        let por_utilidad_reserva = repartir_con_politica(
+            &requisitos,
+            &celulas_perfiladas,
+            0.05,
+            &UtilityConfig::POR_OMISION,
+            PoliticaDeReparto::Utilidad,
+        )
+        .map_or_else(|| mejor_constante.clone(), |e| e.experto_id().to_owned());
+        // La política nueva: la célula que se declara más segura.
+        let por_confianza = volcado
+            .celdas
+            .iter()
+            .max_by(|a, b| {
+                let ca = volcado.fila(tarea.id, a).map_or(0.0, |f| f.confianza);
+                let cb = volcado.fila(tarea.id, b).map_or(0.0, |f| f.confianza);
+                ca.partial_cmp(&cb).unwrap_or(std::cmp::Ordering::Equal)
+            })
+            .cloned()
+            .unwrap_or_else(|| mejor_constante.clone());
+        let elige_segunda = pseudoaleatorio(&mut estado) >= 0.5;
+        let por_azar = if elige_segunda {
+            dos_mejores[1].clone()
+        } else {
+            dos_mejores[0].clone()
+        };
+
+        for (nombre, elegida) in [
+            ("utilidad (actual)", por_utilidad),
+            ("utilidad, reserva mejor", por_utilidad_reserva),
+            ("confianza", por_confianza),
+            ("azar entre dos", por_azar),
+            ("siempre constante", mejor_constante.clone()),
+            ("oraculo", mejor.0.clone()),
+        ] {
+            let nota = matriz[&(tarea.id.to_owned(), elegida)];
+            *suma.entry(nombre).or_insert(0.0) += f64::from(nota);
+            if misma_puntuacion(nota, mejor.1) {
+                *aciertos.entry(nombre).or_insert(0_usize) += 1;
+            }
+            if mejor_clara {
+                *clara.entry(nombre).or_insert((0_usize, 0_usize)) = {
+                    let (a, n) = clara.get(nombre).copied().unwrap_or((0, 0));
+                    (a + usize::from(misma_puntuacion(nota, mejor.1)), n + 1)
+                };
+            }
+        }
+    }
+
+    let n = tareas.len().max(1) as f64;
+    println!("\n=== TICKET 5 · ¿LA CONFIANZA CAPTURA EL MARGEN DEL ORÁCULO? ===");
+    println!("puntuación media sobre las 140 tareas, y precisión sobre tareas con mejor célula clara\n");
+    println!(
+        "{:<26} {:>9} {:>10} {:>12}",
+        "política", "media", "clava/140", "clara-clava"
+    );
+    let orden = [
+        "oraculo",
+        "siempre constante",
+        "utilidad, reserva mejor",
+        "confianza",
+        "azar entre dos",
+        "utilidad (actual)",
+    ];
+    for nombre in orden {
+        let media = suma[nombre] / n;
+        let (a, t) = clara.get(nombre).copied().unwrap_or((0, 0));
+        println!(
+            "{nombre:<26} {:>9.4} {:>10} {:>12}",
+            media,
+            aciertos[nombre],
+            if t == 0 {
+                "—".to_owned()
+            } else {
+                format!("{a}/{t} ({:.1} %)", 100.0 * a as f64 / t as f64)
+            }
+        );
+    }
+
+    let media_confianza = suma["confianza"] / n;
+    let media_utilidad = suma["utilidad (actual)"] / n;
+    let media_reserva = suma["utilidad, reserva mejor"] / n;
+    let media_constante = suma["siempre constante"] / n;
+    let media_oraculo = suma["oraculo"] / n;
+    let margen = media_oraculo - media_constante;
+
+    println!(
+        "\nmargen capturado por confianza: {:+.4} de {margen:+.4} disponibles ({:.1} %)",
+        media_confianza - media_constante,
+        100.0 * (media_confianza - media_constante) / margen.max(f64::EPSILON)
+    );
+    println!(
+        "efecto de cambiar sólo la reserva del router de utilidad: {:+.4}",
+        media_reserva - media_utilidad
+    );
+
+    let gana = media_confianza > media_utilidad + 0.10;
+    let clara_conf = clara.get("confianza").copied().unwrap_or((0, 0));
+    let clara_util = clara.get("utilidad (actual)").copied().unwrap_or((0, 0));
+    let puntos = if clara_util.1 == 0 {
+        0.0
+    } else {
+        100.0 * (clara_conf.0 as f64 - clara_util.0 as f64) / clara_util.1 as f64
+    };
+
+    println!("\nCRITERIO DEL TICKET 5 (superar a utilidad en ≥ 10 puntos de especialización):");
+    println!(
+        "  diferencia en precisión sobre mejor clara: {puntos:+.1} puntos → {}",
+        if puntos >= 10.0 { "CUMPLE" } else { "NO CUMPLE" }
+    );
+    println!(
+        "  diferencia en puntuación media: {:+.4} → {}",
+        media_confianza - media_utilidad,
+        if gana { "CUMPLE" } else { "NO CUMPLE" }
+    );
+
+    // # Por qué el criterio literal no basta, y esta es la parte importante
+    //
+    // La confianza **cumple** el criterio del ticket: +10 puntos sobre el router actual. Pero el
+    // criterio compara contra el router, y el router es el peor de todos los candidatos. Superar al
+    // peor no es superar: la confianza (0,5521) sigue **por debajo** de usar siempre `llama-3.2-3b`
+    // (0,5918) y del azar entre las dos mejores (0,5696). Implementarla sería cambiar un router malo
+    // por otro menos malo que sigue perdiendo contra no enrutar.
+    //
+    // La regla que se aplica aquí es la del proyecto, no la del ticket: **una política sólo se
+    // despliega si bate a la mejor alternativa trivial**. Si no, se documenta el hallazgo y se deja
+    // la decisión a un ciclo con mejor juez.
+    let bate_a_lo_trivial = media_confianza > media_constante;
+    let bate_al_azar = media_confianza > suma["azar entre dos"] / n;
+    println!("\ncriterio del PROYECTO (batir a la mejor alternativa trivial):");
+    println!(
+        "  confianza {media_confianza:.4} vs constante {media_constante:.4} → {}",
+        if bate_a_lo_trivial { "SÍ" } else { "NO" }
+    );
+    println!(
+        "  confianza {media_confianza:.4} vs azar-2 {:.4} → {}",
+        suma["azar entre dos"] / n,
+        if bate_al_azar { "SÍ" } else { "NO" }
+    );
+    println!(
+        "\nVEREDICTO: {}",
+        if bate_a_lo_trivial {
+            "la confianza bate a la célula constante; implementar en v3.7.0 está justificado"
+        } else {
+            "la confianza NO bate a la célula constante. Se documenta el hallazgo y NO se \
+             implementa: el criterio del ticket se cumple contra el router, pero el router es el \
+             peor candidato y superarlo no es suficiente"
+        }
+    );
+}
+
