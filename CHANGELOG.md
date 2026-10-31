@@ -11,6 +11,13 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Añadido
 
+- **`mesh_orchestrator::TissueTopology`**, la topología del tejido: qué células hay, qué skills cubre
+  cada una y **quién es irremplazable**. `critical_cells()` se calcula quitando cada célula y mirando
+  si alguna skill se queda sola, no contando cobertura por skill: una célula que es la única que cubre
+  **dos** skills es un punto único de fallo por partida doble. `politica_para(skill)` conecta con la
+  cascada conformal del ticket 6: **sin respaldo, escalar es intentar elegir una célula que no existe**,
+  y la política correcta es aceptar la primera. 20 tests + 3 de integración, publicado en
+  `GET /health`. Ver `docs/architecture/tissue-topology.md`.
 - **`mesh_orchestrator::CellHealth`**, la salud instantánea de una célula: CPU, RAM libre, VRAM libre
   y temperatura, con `health_score()` como **mínimo de los márgenes** (no la media: una célula con CPU
   de sobra y la VRAM llena no puede servir un modelo que no cabe). Se publica en `GET /health` y

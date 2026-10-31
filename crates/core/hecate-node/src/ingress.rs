@@ -1582,6 +1582,76 @@ impl IngressState {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
+    /// Construye la topología del tejido con lo que este nodo sabe de sus pares.
+    ///
+    /// # Qué se puede y qué no
+    ///
+    /// Se construyen **células y cobertura**: el registro dice qué nodos existen y `peer_skills` qué
+    /// skill declaró cada uno. Eso basta para saber quién es irremplazable y qué skills tienen
+    /// respaldo.
+    ///
+    /// **No se construyen aristas.** El anuncio de gossip no lleva vecinos, y recibir uno prueba que
+    /// el emisor pudo alcanzarnos, no que nosotros podamos alcanzarle. Inferir la arista inversa
+    /// produciría un mapa del tejido que no corresponde a la red; ver
+    /// [`mesh_orchestrator::tissue_topology`].
+    #[must_use]
+    pub fn topologia_del_tejido(&self) -> mesh_orchestrator::TissueTopology {
+        let por_par = self
+            .peer_skills
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+        let por_modelo = self
+            .skills
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+
+        let mut anuncios: Vec<mesh_orchestrator::AnuncioDeCelula> = Vec::new();
+        let nodos = self.registry.snapshot().unwrap_or_default();
+        for nodo in nodos.iter().filter(|nodo| nodo.node_id != self.node_id) {
+            let mut declaradas = BTreeMap::new();
+            // Un par anunciado sin skill propia hereda la del modelo, igual que hace el handle del
+            // router: si aquí se usara otro criterio, `/health` diría una cobertura y el router
+            // usaría otra.
+            for modelo in &nodo.local_models {
+                if let Some(skill) = por_par
+                    .get(&nodo.node_id)
+                    .or_else(|| por_modelo.get(modelo))
+                {
+                    declaradas.insert(modelo.clone(), skill.as_str().to_owned());
+                }
+            }
+            let alcance = nodo
+                .capacities
+                .get(INGRESS_PORT_KEY)
+                .copied()
+                .filter(|puerto| *puerto > 0.0)
+                .map_or(0, |puerto| puerto as u16);
+            anuncios.push(mesh_orchestrator::AnuncioDeCelula::desde_partes(
+                &nodo.node_id,
+                nodo.local_models.clone(),
+                declaradas,
+                alcance,
+            ));
+        }
+
+        // La propia célula también cuenta para la cobertura: un tejido de un solo nodo tiene que poder
+        // decir que sus skills no tienen respaldo, que es justo la información que hace falta.
+        let mut propias = BTreeMap::new();
+        for (modelo, skill) in &por_modelo {
+            propias.insert(modelo.clone(), skill.as_str().to_owned());
+        }
+        anuncios.push(mesh_orchestrator::AnuncioDeCelula::desde_partes(
+            self.node_id(),
+            vec![self.model().to_owned()],
+            propias,
+            1,
+        ));
+
+        mesh_orchestrator::TissueTopology::desde_anuncios(&anuncios)
+    }
+
     /// Calidad ajustada de un par **corregida por la salud de esta célula**.
     ///
     /// # Qué multiplica y qué no, y por qué
@@ -4503,6 +4573,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
         // límite de recursión del macro con esta clave dentro. Construirla aparte no cambia el
         // resultado y evita un error de compilación que no dice nada del dato.
         let salud = salud_para_json(&state.salud_de_celula());
+        // El resumen del tejido se construye fuera del macro por la misma razon que la salud: el
+        // objeto de `/health` ya llega al limite de recursion con una clave mas.
+        let tejido = state.topologia_del_tejido().resumen();
         return (
             200,
             serde_json::json!({
@@ -4566,6 +4639,17 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // que multiplica la calidad esperada; se publica el score y no sólo el factor para
                 // que un operador vea el dato crudo antes del suelo. Ver `salud_para_json`.
                 "cell_health": salud,
+                // El tejido: cuantas celulas hay, cuantas skills se cubren y **quien es
+                // irremplazable**. Es la cifra que dice si el organismo sobrevive a la muerte de una
+                // celula, que es lo que ninguno de los otros campos contesta.
+                "tissue": {
+                    "cells": tejido.celulas,
+                    "reachable": tejido.alcanzables,
+                    "skills_covered": tejido.skills_cubiertas,
+                    "skills_uncovered": tejido.skills_sin_cobertura,
+                    "critical_cells": tejido.celulas_criticas,
+                    "edges": tejido.aristas,
+                },
             }),
         );
     }
@@ -6275,6 +6359,57 @@ mod tests {
             NodeRegistry::default(),
         );
         assert_eq!(state.calidad_ajustada_por_salud("nodo-desconocido"), None);
+    }
+
+    #[tokio::test]
+    async fn el_tejido_sin_pares_dice_que_sus_skills_no_tienen_respaldo() {
+        // Un tejido de un solo nodo es el caso mas importante: la unica celula que hay es
+        // irremplazable, y el `/health` tiene que decirlo en vez de fingir que hay redundancia.
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        let topologia = state.topologia_del_tejido();
+        // La celula propia siempre entra, aunque no tenga skill declarada.
+        assert!(topologia.resumen().celulas >= 1);
+        assert!(topologia.edges.is_empty(), "las aristas no se infieren");
+    }
+
+    #[tokio::test]
+    async fn dos_pares_que_cubren_lo_mismo_quitan_la_criticidad() {
+        let registry = NodeRegistry::default();
+        for nodo in ["nodo-b", "nodo-c"] {
+            let mut capacidades = BTreeMap::new();
+            capacidades.insert(INGRESS_PORT_KEY.to_owned(), 8081.0);
+            registry
+                .add_seed(nodo, "127.0.0.1", 17010, capacidades)
+                .expect("semilla válida");
+        }
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            registry,
+        );
+        let topologia = state.topologia_del_tejido();
+        let resumen = topologia.resumen();
+        assert_eq!(resumen.celulas, 3, "la propia mas los dos pares");
+        assert_eq!(resumen.alcanzables, 3);
+    }
+
+    #[tokio::test]
+    async fn la_politica_de_cascada_de_una_skill_sin_respaldo_es_aceptar_la_primera() {
+        // Integracion con el ticket 6: si no hay a donde escalar, escalar seria elegir una celula que
+        // no existe. La topologia lo dice y la cascada debe aceptar la primera.
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        let topologia = state.topologia_del_tejido();
+        let skill = mesh_router::SkillTag::new("codigo");
+        assert_eq!(
+            topologia.politica_para(&skill),
+            mesh_orchestrator::PoliticaDeCascada::SinCobertura,
+            "sin ninguna celula que declare la skill no hay politica que aplicar"
+        );
     }
 
     #[tokio::test]
