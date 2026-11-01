@@ -1,5 +1,16 @@
 # ¿Una política por confianza captura el margen del oráculo?
 
+> **Nota de coherencia (v3.9.0)**
+> Este documento cita cifras medidas con el juez anterior (ADR 0033), que premiaba la
+> longitud: un loro que repite el enunciado ganaba a la respuesta correcta en 140 de 140
+> tareas. El ADR 0035 revisa el diagnóstico. **La cifra se conserva como se publicó** —no se
+> borra— pero está superada en:
+>
+> - el **margen de +0,1240** sobre la constante. El margen real es **+0,0509**, porque la constante correcta es `qwen2.5-3b` y no `llama-3.2-3b`; ver `docs/benchmarks/policy-confidence-intervals-v2.md`.
+>
+> `docs/benchmarks/confidence-router.md`
+
+
 > **Este documento decide si el ticket 5 se implementa.** El número 2 (`confidence-auc.md`) midió que
 > la confianza separa células dentro de una misma tarea (AUC intra-tarea **0,757**). El número 3
 > (`oracle-router.md`) midió que hay **+0,1240** de margen capturable. Este documento une los dos:

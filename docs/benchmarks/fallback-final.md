@@ -1,5 +1,16 @@
 # El fallback: qué captura y qué no
 
+> **Nota de coherencia (v3.9.0)**
+> Este documento cita cifras medidas con el juez anterior (ADR 0033), que premiaba la
+> longitud: un loro que repite el enunciado ganaba a la respuesta correcta en 140 de 140
+> tareas. El ADR 0035 revisa el diagnóstico. **La cifra se conserva como se publicó** —no se
+> borra— pero está superada en:
+>
+> - el **margen de +0,1240** sobre la constante. El margen real es **+0,0509**, porque la constante correcta es `qwen2.5-3b` y no `llama-3.2-3b`; ver `docs/benchmarks/policy-confidence-intervals-v2.md`.
+>
+> `docs/benchmarks/fallback-final.md`
+
+
 > **Este documento cierra los tickets 2 a 6 del prompt 54.** El resultado es el que menos gusta y el
 > que más información da: **`%_margen_capturado = 0,0 %`**. Ninguna política implementable bate a la
 > célula constante fuera de muestra.

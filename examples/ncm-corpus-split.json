@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 161,
+    "train": 162,
     "validacion": 21,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "1008907f05925c824352f157780a681c4cde2b87a416e45cebc1f9491a878190",
+      "sha256": "4ccd0ffd4323a699ea1b0bd548f997163c88e1979a01b3a5e58ac5c05e333a7e",
       "cubo": 21
     },
     {
@@ -150,22 +150,22 @@
     },
     {
       "ruta": "docs/adr/0028-next-phase.md",
-      "sha256": "c453afe717b0b1b85cb382be7e893271c332a48a5d4d9426c07895e7748cf867",
+      "sha256": "6cb57c57a268097923d529bcbe8339362d73f210e53d55a1196e96447ed1bf5b",
       "cubo": 79
     },
     {
       "ruta": "docs/adr/0029-ceiling-is-policy-not-bank.md",
-      "sha256": "48f5e1eefac5ca34690f6cce190bef41b4a22008fb4cb833a7ed7792bdf18ab5",
+      "sha256": "3df2b6c942b3e9298096e04b7db75365b3981175aef7413fe99a61a9bd256029",
       "cubo": 47
     },
     {
       "ruta": "docs/adr/0031-fallback-does-not-capture.md",
-      "sha256": "f7a73b535abc15e2bdb29616f144e6411af547b303f4799de5dbe6f573789bd4",
+      "sha256": "a01b2e89cb6a121bf63db13284f00ffdb951df7e1a0e121336d9fa25b684eee5",
       "cubo": 69
     },
     {
       "ruta": "docs/adr/0032-what-was-built-and-what-cannot-be.md",
-      "sha256": "aedb8721abf99b15d3b9dc744315d1f54595041378386ff2d23b8a7cdfac1e20",
+      "sha256": "151f41625310937a40604202d649bf8158a61ac79ee1e32be262dc1eb29785d0",
       "cubo": 45
     },
     {
@@ -190,7 +190,7 @@
     },
     {
       "ruta": "docs/architecture/cell-roles.md",
-      "sha256": "714682498da0e6ea63f20a0122713103e50e884889382066b45904a7aab746cb",
+      "sha256": "d115a90febcadcf1e49e374a8d0a035623c05bbea114f8dc05e3701847c6af5d",
       "cubo": 72
     },
     {
@@ -225,7 +225,7 @@
     },
     {
       "ruta": "docs/audit/category-error.md",
-      "sha256": "1f6f2a77d1f62906bc4d455e7d108d0828953f4811d657a5d0e124a8c5488f1e",
+      "sha256": "b9aa77fe2f14fea2ccd0ba7b12ca0ed65a671f1b6637566d1ccda8f9e1e07368",
       "cubo": 27
     },
     {
@@ -280,7 +280,7 @@
     },
     {
       "ruta": "docs/audit/routing-failure-analysis.md",
-      "sha256": "7688d2f5811596dce12d93fd030d775b88febe94567f90bb38680001581e89bb",
+      "sha256": "be8a94cfb97eda867351602e6d3782c2c1ca2c818e419b8c85a1d38a476555a5",
       "cubo": 28
     },
     {
@@ -320,7 +320,7 @@
     },
     {
       "ruta": "docs/benchmarks/confidence-router.md",
-      "sha256": "5a7d9c2fac671999f1a7e6bf2449406f25d58e7c2888c607268b80ad42aa2ebd",
+      "sha256": "1891f34d5e02577cbc852fa3f59adecaf6266df7201cc85005c9adf2fec4d8a2",
       "cubo": 19
     },
     {
@@ -340,7 +340,7 @@
     },
     {
       "ruta": "docs/benchmarks/emergence-four-metrics-v2.md",
-      "sha256": "2d47846695d731b364e843367b799b15db7db6d5561e3d111906323255acbe50",
+      "sha256": "d6297ac3741574c6ff0ffe4df79ec4ddbfcfe8251d600af89e82a59e3de227c4",
       "cubo": 77
     },
     {
@@ -385,7 +385,7 @@
     },
     {
       "ruta": "docs/benchmarks/fallback-final.md",
-      "sha256": "1c39da640c49d37f5685e41801203175ed9e1cce12aa02d622e9a41f788a4471",
+      "sha256": "3851f3223ade8fd7491d3f924af83eae7e565bd3bf0bcdc3753e8242a4111347",
       "cubo": 33
     },
     {
@@ -520,7 +520,7 @@
     },
     {
       "ruta": "docs/benchmarks/oracle-router.md",
-      "sha256": "0f3b0ef3e977f1e31990d88f57ae03bb44a1512d3d1e6f7ce7061395489a57e2",
+      "sha256": "fd884986fe122d0968c997007bb07d9b4ca3cb721c170284d8ab0398c5d3cdc2",
       "cubo": 42
     },
     {
@@ -605,7 +605,7 @@
     },
     {
       "ruta": "docs/benchmarks/weak-contribution.md",
-      "sha256": "68a0847237175daa3ec591b29fbd52d282de32750cc516e8e200c7990fb9ff6c",
+      "sha256": "d8e6c90985fe078e30f06911220f57aa5232db86423fa8ba559edec7534c3df6",
       "cubo": 68
     },
     {
@@ -690,7 +690,7 @@
     },
     {
       "ruta": "docs/operations/road-to-hardware.md",
-      "sha256": "229199c89fb2bf03ef910145704fbf2a4ca1ed63c47a25090d2e32b366aceb11",
+      "sha256": "06dfdd1e060cdbe53eb786c621f13d95c12ac7b16e6ea8f05ed6ece95853b8ad",
       "cubo": 3
     },
     {
@@ -707,6 +707,11 @@
       "ruta": "docs/operations/two-machines-test.md",
       "sha256": "d216cd479bd814cd2603718c76a73111f8d5388c62ad6c2c5b811ba7325eeaf8",
       "cubo": 2
+    },
+    {
+      "ruta": "docs/operations/version-suffix.md",
+      "sha256": "8fdf3ec5975c9d29221efcebd61fa8340e6992561d5d404f852c77dc681eb30a",
+      "cubo": 4
     },
     {
       "ruta": "docs/performance/hot-paths.md",
@@ -810,7 +815,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "cdd728303c087a157930bfcf3a747e504958250ff16661444c2182fb3d0ef82e",
+      "sha256": "c75ee48ba02915093c7d4d4c45ec8f1a9af9c482afe3c1c7e81e8fb0772251e0",
       "cubo": 28
     }
   ],
@@ -832,7 +837,7 @@
     },
     {
       "ruta": "docs/benchmarks/emergence-four-metrics.md",
-      "sha256": "d7da521696f4c3b2148f6bfc123e9c35782cd9b7106c62c3d0f06b4cd829b692",
+      "sha256": "a52b954f19ac5ef600736b7617abc68c7eacff9622240c1c9f2b4f13149ba97a",
       "cubo": 82
     },
     {
@@ -929,7 +934,7 @@
     },
     {
       "ruta": "docs/adr/0027-category-error-and-restoration.md",
-      "sha256": "673b8d9ac858da5360ff80c6f2cd5a9d3b5def90a02bda0c72076556082a44b0",
+      "sha256": "f05a20665acc6e2788d98db1f80cae73f79f8716d0f0e945457b9249b133d579",
       "cubo": 96
     },
     {
@@ -954,7 +959,7 @@
     },
     {
       "ruta": "docs/benchmarks/coverage.md",
-      "sha256": "d09ee2defcd7496948c14d2cf2ac68477d2734463ec716dd978d6be3d4931fba",
+      "sha256": "994b93aef6d5c0fa0dc0bb04383410fb67fddd85a2aa6c2162b78374cee1f4b7",
       "cubo": 90
     },
     {

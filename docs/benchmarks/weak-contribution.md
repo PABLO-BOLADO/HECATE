@@ -1,5 +1,16 @@
 # La célula débil: ¿aporta, o sólo consume?
 
+> **Nota de coherencia (v3.9.0)**
+> Este documento cita cifras medidas con el juez anterior (ADR 0033), que premiaba la
+> longitud: un loro que repite el enunciado ganaba a la respuesta correcta en 140 de 140
+> tareas. El ADR 0035 revisa el diagnóstico. **La cifra se conserva como se publicó** —no se
+> borra— pero está superada en:
+>
+> - la **«célula débil»** (`smollm2-135m` nunca elegida). Con el juez nuevo **ninguna célula es débil**, aunque su nota media (0,2860) sigue siendo la peor; ver `docs/benchmarks/emergence-four-metrics-v4.md`.
+>
+> `docs/benchmarks/weak-contribution.md`
+
+
 > Métrica 3 del [ADR 0027](../adr/0027-category-error-and-restoration.md). Instrumento:
 > `crates/core/hecate-node/tests/four_metrics.rs` (`metrica_3_celula_debil`). Datos:
 > `examples/emergence-raw-v2.json`, 140 tareas × 6 células.

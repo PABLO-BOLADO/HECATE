@@ -1,5 +1,16 @@
 # ADR 0031 · El fallback no resta, y no captura: el límite está en el juez
 
+> **Nota de coherencia (v3.9.0)**
+> Este documento cita cifras medidas con el juez anterior (ADR 0033), que premiaba la
+> longitud: un loro que repite el enunciado ganaba a la respuesta correcta en 140 de 140
+> tareas. El ADR 0035 revisa el diagnóstico. **La cifra se conserva como se publicó** —no se
+> borra— pero está superada en:
+>
+> - el **margen de +0,1240** sobre la constante. El margen real es **+0,0509**, porque la constante correcta es `qwen2.5-3b` y no `llama-3.2-3b`; ver `docs/benchmarks/policy-confidence-intervals-v2.md`.
+>
+> `docs/adr/0031-fallback-does-not-capture.md`
+
+
 - **Estado:** aceptado
 - **Fecha:** 2026-10-31
 - **Sustituye a:** nada. Desarrolla el ADR 0029.

@@ -1,5 +1,16 @@
 # El papel de cada célula: por qué la más débil nunca se elegía
 
+> **Nota de coherencia (v3.9.0)**
+> Este documento cita cifras medidas con el juez anterior (ADR 0033), que premiaba la
+> longitud: un loro que repite el enunciado ganaba a la respuesta correcta en 140 de 140
+> tareas. El ADR 0035 revisa el diagnóstico. **La cifra se conserva como se publicó** —no se
+> borra— pero está superada en:
+>
+> - la **«célula débil»** (`smollm2-135m` nunca elegida). Con el juez nuevo **ninguna célula es débil**, aunque su nota media (0,2860) sigue siendo la peor; ver `docs/benchmarks/emergence-four-metrics-v4.md`.
+>
+> `docs/architecture/cell-roles.md`
+
+
 > Tickets 3 y 4 del prompt 51. Código: `mesh_router::expert_profile::{RolDeCelula,
 > primer_respondedor_para}`. Medición: `crates/core/hecate-node/tests/four_metrics.rs`
 > (`metrica_3bis_primer_respondedor`). Datos: `examples/emergence-raw-v2.json`.

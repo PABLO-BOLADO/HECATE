@@ -1,5 +1,16 @@
 # ADR 0032 · Lo que se construyó, lo que se falsó y lo que no se puede construir aquí
 
+> **Nota de coherencia (v3.9.0)**
+> Este documento cita cifras medidas con el juez anterior (ADR 0033), que premiaba la
+> longitud: un loro que repite el enunciado ganaba a la respuesta correcta en 140 de 140
+> tareas. El ADR 0035 revisa el diagnóstico. **La cifra se conserva como se publicó** —no se
+> borra— pero está superada en:
+>
+> - el **NCM de 2,666 bits/byte**. Sobre el manifiesto congelado son **2,720 bits/byte** (+22,2 % sobre bz2); ver `docs/benchmarks/ncm-entropy.md`.
+>
+> `docs/adr/0032-what-was-built-and-what-cannot-be.md`
+
+
 - **Estado:** aceptado
 - **Fecha:** 2026-11-01
 - **Número:** 0032. El **0030** lo ocupaba otra línea de trabajo; el **0031** es el del fallback.

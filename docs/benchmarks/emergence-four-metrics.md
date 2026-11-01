@@ -1,5 +1,17 @@
 # Las cuatro métricas emergentes, en una tabla
 
+> **Nota de coherencia (v3.9.0)**
+> Este documento cita cifras medidas con el juez anterior (ADR 0033), que premiaba la
+> longitud: un loro que repite el enunciado ganaba a la respuesta correcta en 140 de 140
+> tareas. El ADR 0035 revisa el diagnóstico. **La cifra se conserva como se publicó** —no se
+> borra— pero está superada en:
+>
+> - la **cobertura de +17 tareas** (12,1 %). Con el juez nuevo son **+3 tareas (2,1 %)**; ver `docs/benchmarks/emergence-four-metrics-v4.md`.
+> - la **«célula débil»** (`smollm2-135m` nunca elegida). Con el juez nuevo **ninguna célula es débil**, aunque su nota media (0,2860) sigue siendo la peor; ver `docs/benchmarks/emergence-four-metrics-v4.md`.
+>
+> `docs/benchmarks/emergence-four-metrics.md`
+
+
 > Cierre de la fase B del prompt 50. Instrumento único:
 > `crates/core/hecate-node/tests/four_metrics.rs`. Datos: `examples/emergence-raw-v2.json` — 840
 > respuestas reales de `llama-server`, **140 tareas × 6 células**. Juez: contención de palabras clave,

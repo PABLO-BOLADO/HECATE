@@ -98,6 +98,30 @@ const MIN_KEYWORD_CHARS: usize = 4;
 /// **No están medidos contra nada.** No hay conjunto de tareas con respuestas de referencia, así
 /// que no se puede afirmar que 0,55/0,45 ordene mejor que 0,5/0,5. Se dice aquí para que nadie
 /// cite estos números como si fueran un resultado.
+///
+/// # Este evaluador mide plausibilidad, no corrección
+///
+/// El ADR 0033 midió lo que produce esta fórmula: un loro que repite el enunciado gana a la
+/// respuesta correcta **en las 140 tareas del banco**, y `R² = 0,9076` de la nota lo explica sólo
+/// la longitud. Eso no es un defecto de implementación, y tratarlo como tal llevó tres releases a
+/// la conclusión equivocada.
+///
+/// **Este evaluador existe porque es el único que corre sin una referencia.** No es un juez peor
+/// que los demás: es un juez de **otro tipo**. `ReferenceEvaluator` y el `EmbeddingJudge` de
+/// `python/hecate/runtime/` necesitan la respuesta de referencia para puntuar, y en producción no
+/// la hay — el prompt de un usuario no está en ningún banco. Aquí no hay con qué comparar, así que
+/// se mide lo único que se puede medir sin referencia: si la respuesta **parece** plausible para el
+/// enunciado.
+///
+/// Toda política que optimice contra este evaluador está optimizando **plausibilidad**, no
+/// corrección. Eso es lo que el ADR 0035 mide como `%_margen_capturado = 0,0 %`: la política
+/// persigue un margen que el juez define sin comparar la respuesta con nada.
+///
+/// **No es un bug arreglable.** Cambiar los pesos no lo arregla; sustituirlo por otro juez tampoco,
+/// porque los otros no pueden ejecutarse sin referencia (ADR 0034). La solución es que la política
+/// **acepte la referencia cuando exista**, y que declare baja confianza cuando no. Mientras eso no
+/// exista, este es el juez que hay, y decir que es «el juez malo» confunde el síntoma con la causa.
+#[doc(alias = "juez_sin_referencia")]
 #[derive(Debug, Clone, Copy)]
 pub struct MockEvaluator {
     saturations_chars: usize,

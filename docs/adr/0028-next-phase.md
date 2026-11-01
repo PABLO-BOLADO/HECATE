@@ -1,5 +1,16 @@
 # ADR 0028 · La próxima fase: el órgano que falta es medir la calidad por tarea
 
+> **Nota de coherencia (v3.9.0)**
+> Este documento cita cifras medidas con el juez anterior (ADR 0033), que premiaba la
+> longitud: un loro que repite el enunciado ganaba a la respuesta correcta en 140 de 140
+> tareas. El ADR 0035 revisa el diagnóstico. **La cifra se conserva como se publicó** —no se
+> borra— pero está superada en:
+>
+> - la **cobertura de +17 tareas** (12,1 %). Con el juez nuevo son **+3 tareas (2,1 %)**; ver `docs/benchmarks/emergence-four-metrics-v4.md`.
+>
+> `docs/adr/0028-next-phase.md`
+
+
 - **Estado:** aceptado.
 - **Fecha:** 2026-10-31
 - **Fase:** prompt 51, posterior a `v3.5.1`
