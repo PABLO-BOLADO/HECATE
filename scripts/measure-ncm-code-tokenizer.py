@@ -199,6 +199,47 @@ def informe(
     }
 
 
+def _comprobar_paridad_con_el_modulo(modelo: Modelo, resultados: list[Resultado]) -> None:
+    """Mide lo mismo con `TokenizadorGuiado` y exige la cifra identica.
+
+    # Por que existe
+
+    Desde el prompt 61 hay **dos** implementaciones del agrupado: la de este script y la del modulo
+    `hecate.ncm_tokenizer.subword`. Dos implementaciones de la misma regla es como el repositorio ya
+    se encontro dos jueces midiendo cosas distintas: mientras las dos den lo mismo nadie lo nota, y
+    el dia que se separen la cifra publicada deja de corresponder al codigo que se envia.
+
+    Este modo convierte esa duplicacion en una comprobacion: si las dos cifras discrepan, falla.
+    """
+    from hecate.ncm_tokenizer.predictor_ncm import PredictorNcm  # noqa: PLC0415
+    from hecate.ncm_tokenizer.subword import TokenizadorGuiado  # noqa: PLC0415
+
+    guiado = TokenizadorGuiado(modelo.tokenizador, PredictorNcm())
+    ids_modulo = 0
+    grupos_modulo = 0
+    for ruta in rutas_del_manifiesto(MANIFIESTO):
+        fichero = ROOT / ruta
+        if not fichero.is_file():
+            continue
+        texto = fichero.read_bytes().decode("utf-8", errors="replace")
+        ids_modulo += len(modelo.tokenizador.encode(texto))
+        grupos_modulo += len(guiado.grupos(texto))
+
+    grupos_script = sum(r.estricto.grupos for r in resultados)
+    ids_script = sum(r.tokens_bpe for r in resultados)
+    print(
+        f"paridad con el modulo: script {ids_script} ids/{grupos_script} grupos, "
+        f"modulo {ids_modulo} ids/{grupos_modulo} grupos"
+    )
+    if (ids_script, grupos_script) != (ids_modulo, grupos_modulo):
+        raise SystemExit(
+            "las dos implementaciones del agrupado discrepan: "
+            f"script ({ids_script}, {grupos_script}) vs modulo ({ids_modulo}, {grupos_modulo}). "
+            "Una de las dos cifras publicadas es falsa."
+        )
+    print("  las dos coinciden")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Tokenizador NCM guiado por la predicción")
     parser.add_argument("--json", type=pathlib.Path, default=None)
@@ -206,6 +247,14 @@ def main() -> int:
         "--manifiesto",
         default=MANIFIESTO,
         help="manifiesto del corpus a medir (por omisión, el de código)",
+    )
+    parser.add_argument(
+        "--desde-modulo",
+        action="store_true",
+        help=(
+            "mide tambien con `hecate.ncm_tokenizer.TokenizadorGuiado` y exige que las dos "
+            "implementaciones del agrupado den la misma cifra"
+        ),
     )
     args = parser.parse_args()
     manifiesto = str(args.manifiesto)
@@ -220,6 +269,9 @@ def main() -> int:
 
     if not resultados:
         raise SystemExit("el manifiesto no produjo ninguna medición")
+
+    if args.desde_modulo:
+        _comprobar_paridad_con_el_modulo(modelo, resultados)
 
     datos = informe(resultados, tamano_modelo, manifiesto)
 

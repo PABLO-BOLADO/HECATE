@@ -35,6 +35,7 @@ from __future__ import annotations
 import itertools
 import json
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -391,3 +392,143 @@ class SubwordTokenizer:
             "entries_used": float(len(usados)),
             "unknown": 0.0,
         }
+
+
+# ---------------------------------------------------------------------------
+# Agrupación guiada por la predicción de la NCM
+# ---------------------------------------------------------------------------
+#: Quien predice los siguientes ids dado un prefijo.
+#:
+#: Firma: ``(ids) -> ids predichos``, con **exactamente** ``len(ids) - 1`` elementos. La predicción
+#: de la posición ``i`` es la que se hizo mirando ``ids[:i]``, que es el mismo desplazamiento que
+#: usa ``residuo_xor`` en ``hecate.ncm_entropy.residual``. Un desajuste de uno desplaza todos los
+#: aciertos y la cifra de reducción sale falsa sin avisar, así que ``grupos()`` lo comprueba.
+Predictor = Callable[[list[int]], list[int]]
+
+#: Posiciones máximas que puede abarcar un grupo.
+#:
+#: El tope no es estético: un grupo es **una unidad** para quien lo consume, y un grupo mayor que
+#: `u16` no se podría emitir como un id. Ocho es el mismo valor con el que se midió el −40,31 % de
+#: `docs/benchmarks/ncm-code-tokenizer.md`, y se conserva para que las dos cifras sean comparables.
+TOPE_DE_GRUPO: Final[int] = 8
+
+
+class TokenizadorGuiado:
+    """BPE + agrupación por la predicción de la NCM: menos unidades para el mismo texto.
+
+    # Qué añade sobre [`SubwordTokenizer`], y qué NO
+
+    `SubwordTokenizer` parte cada palabra en subpalabras con un BPE ciego al contexto. Este
+    envoltorio recorre los ids que produce y **agrupa posiciones consecutivas mientras la NCM
+    acierte la siguiente**. El resultado es una lista de grupos donde cada grupo es una unidad.
+
+    Lo que se ahorra es **número de unidades que consume quien lee**, no bytes almacenados. Es una
+    distinción que hay que decir en voz alta:
+
+    * Los ids siguen siendo los mismos; nadie los ha comprimido.
+    * Un modelo que consuma grupos ve un 40 % menos de unidades, y por tanto menos contexto.
+    * Para recuperar el texto hacen falta los ids, que se llevan dentro de cada grupo.
+
+    Confundir las dos cosas sería vender una compresión que no existe: si se guardaran los grupos en
+    disco con sus ids, ocuparían lo mismo que los ids sueltos más la estructura.
+
+    # Por qué el nombre no es `NcmTokenizer`
+
+    `hecate.ncm_tokenizer.NcmTokenizer` ya existe y es **otra cosa**: un tokenizador de cuantización
+    vectorial residual que va de texto a tramas a códigos y que **puede perder información**
+    (``decode_text`` lo documenta así). Reutilizar el nombre para un tokenizador sin pérdida habría
+    dejado dos clases con el mismo nombre y distinto contrato en el mismo paquete.
+
+    Args:
+        bpe: El tokenizador de subpalabras ya entrenado.
+        predictor: Quien ordena el vocabulario dado un prefijo. Se le pasa ``prefijo -> ids
+            ordenados de más a menos probable``. Si es ``None``, el envoltorio degenera en el BPE
+            puro: cada grupo vale una posición.
+
+    Example:
+        >>> bpe = SubwordTokenizer().train(["hola mundo"])
+        >>> guiado = TokenizadorGuiado(bpe)
+        >>> guiado.grupos("hola mundo")[0]      # sin predictor, un grupo por id
+        [0, 1, 2]
+        True
+    """
+
+    def __init__(self, bpe: SubwordTokenizer, predictor: Predictor | None = None) -> None:
+        self.bpe = bpe
+        self.predictor = predictor
+
+    @property
+    def vocab_size(self) -> int:
+        """Tamaño del vocabulario del BPE subyacente."""
+        return self.bpe.vocab_size
+
+    def encode(self, text: str) -> list[int]:
+        """Los ids del BPE, sin agrupar. Es el mismo contrato que [`SubwordTokenizer.encode`]."""
+        return self.bpe.encode(text)
+
+    def grupos(self, text: str) -> list[list[int]]:
+        """Agrupa los ids de ``text`` según lo que acierte el predictor.
+
+        Args:
+            text: Texto a agrupar.
+
+        Returns:
+            Grupos de ids. La concatenación de todos ellos es **exactamente**
+            ``self.bpe.encode(text)``: agrupar no pierde ni reordena nada.
+
+        Raises:
+            SubwordError: Si el predictor devuelve longitudes que no cuadran con los ids.
+        """
+        ids = self.bpe.encode(text)
+        if not ids:
+            return []
+        if self.predictor is None:
+            return [[value] for value in ids]
+        predichos = self.predictor(ids)
+        if len(predichos) != len(ids) - 1:
+            raise SubwordError(
+                f"el predictor devolvio {len(predichos)} predicciones para {len(ids)} ids; "
+                "hacen falta exactamente len(ids) - 1"
+            )
+        grupos: list[list[int]] = []
+        actual: list[int] = [ids[0]]
+        for posicion, predicho in enumerate(predichos, start=1):
+            acierta = predicho == ids[posicion]
+            if acierta and len(actual) < TOPE_DE_GRUPO:
+                actual.append(ids[posicion])
+            else:
+                grupos.append(actual)
+                actual = [ids[posicion]]
+        grupos.append(actual)
+        return grupos
+
+    def decode(self, grupos: list[list[int]]) -> str:
+        """Reconstruye el texto desde los grupos.
+
+        No hace falta el predictor: los grupos llevan sus ids. Lo que se ahorra al agrupar es el
+        **número de unidades**, no los ids, y por eso este método es exacto por construcción.
+
+        Args:
+            grupos: Grupos producidos por :meth:`grupos`.
+
+        Returns:
+            El texto original.
+
+        Raises:
+            SubwordError: Si algún id está fuera del vocabulario.
+        """
+        return self.bpe.decode([value for grupo in grupos for value in grupo])
+
+    def reduccion_pct(self, text: str) -> float:
+        """Porcentaje de unidades que se ahorran frente al BPE puro.
+
+        Args:
+            text: Texto a medir.
+
+        Returns:
+            ``100 * (1 - grupos / ids)``. Cero si el texto está vacío.
+        """
+        ids = self.bpe.encode(text)
+        if not ids:
+            return 0.0
+        return 100.0 * (1.0 - len(self.grupos(text)) / len(ids))
