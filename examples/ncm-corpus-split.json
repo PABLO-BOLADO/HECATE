@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 201,
+    "train": 204,
     "validacion": 24,
     "test": 16
   },
@@ -619,6 +619,11 @@
       "cubo": 37
     },
     {
+      "ruta": "docs/benchmarks/odar-ts-v39.md",
+      "sha256": "7da5215ada67457ba31319e27ed358dc4286e5459ee877be6ed16234997fc4e4",
+      "cubo": 16
+    },
+    {
       "ruta": "docs/benchmarks/oracle-router.md",
       "sha256": "fd884986fe122d0968c997007bb07d9b4ca3cb721c170284d8ab0398c5d3cdc2",
       "cubo": 42
@@ -824,6 +829,11 @@
       "cubo": 3
     },
     {
+      "ruta": "docs/operations/prompt65-baseline.md",
+      "sha256": "b3932ce26df0e81abccd0bd71ba109dc4698c958e831e13893fc4863ac261253",
+      "cubo": 70
+    },
+    {
       "ruta": "docs/operations/real-progress.md",
       "sha256": "11885139c400ef942689e54392bb3a6b6da96f697f99eaa07cbd018b0d047166",
       "cubo": 65
@@ -987,6 +997,11 @@
       "ruta": "docs/research/15-priority-matrix-2027-Q1.md",
       "sha256": "b198e7512a262c3e3088dcc5b5bb7eb25a32db91a0f0139186b927eaba60b8aa",
       "cubo": 43
+    },
+    {
+      "ruta": "docs/research/16-deep-research-2024-2025.md",
+      "sha256": "e79303a050faf392369c239081a0fa462f5d3d9714371eb108dedf20238fe113",
+      "cubo": 9
     },
     {
       "ruta": "docs/research/README.md",
