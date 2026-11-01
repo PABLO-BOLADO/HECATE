@@ -942,6 +942,80 @@ impl PeerReliability {
             .map(|estimador| estimador.posterior().lower_bound(lambda))
     }
 
+    /// Umbral conformal calibrado sobre las calidades **ajustadas** de los pares.
+    ///
+    /// # Qué hace y de dónde viene
+    ///
+    /// `CascadaConformal::calibrar` ordena las observaciones y toma el cuantil `1 - alpha`, que es
+    /// el umbral con garantía de cobertura **distribution-free** sobre el conjunto de calibración
+    /// (Conformal Cascade, `arXiv:2607.25018`). Aquí la «confianza» que se calibra es la calidad
+    /// ajustada de cada par, que es la cifra que el router ya usa para ordenar.
+    ///
+    /// # La escala, que es lo que casi se rompe
+    ///
+    /// Se calibra y se compara **con la misma cifra**: `mu - lambda * sigma` del estimador
+    /// bayesiano, no la EWMA de `calidad_relativa`. La primera versión de este método calibraba con
+    /// la EWMA y comparaba contra la bayesiana, y el filtro se comportaba de forma impredecible
+    /// porque un 1,0 relativo y un 0,6 ajustado no son el mismo número con dos nombres: son dos
+    /// medidas distintas de la misma cosa. El test
+    /// `el_filtro_conformal_no_vacia_el_enjambre` lo detectó dejando el enjambre sin células.
+    ///
+    /// # La traducción, declarada y no escondida
+    ///
+    /// El paper acepta cuando el **conjunto de predicción colapsa a una sola respuesta**. HECATE
+    /// genera texto abierto, así que no hay conjunto de respuestas discretas sobre el que colapsar;
+    /// el paper lo dice en su propio abstract («extension to open-ended generation requires an
+    /// answer-clustering step that we leave for future work»). La traducción que se aplica aquí es
+    /// la única que no inventa un dato: el conjunto de células **aceptables** es el que supera el
+    /// umbral conformal, y esa cardinalidad es lo que se publica en `/health`. Es una hibridación,
+    /// no una reproducción del paper, y se declara como tal.
+    ///
+    /// # Por qué puede devolver `None`
+    ///
+    /// Sin observaciones suficientes no hay calibración posible, y devolver un umbral inventado
+    /// sería peor que no filtrar: el router dejaría fuera pares por una cifra que nadie midió. El
+    /// `None` deja el comportamiento anterior intacto.
+    #[must_use]
+    pub fn umbral_conformal(&self, alpha: f32) -> Option<f32> {
+        // `mu - lambda * sigma` no está acotado a `[0, 1]`: un par con media baja y desviación
+        // grande da un número negativo, y eso es un dato legítimo. `CascadaConformal::calibrar`
+        // exige el rango de una confianza, así que se acota **con `clamp`**, que es monótono y por
+        // tanto no altera el orden del que sale el cuantil. Reescalar en vez de acotar inventaría
+        // una escala nueva; acotar sólo comprime los extremos, y se declara aquí.
+        let observadas: Vec<f32> = self
+            .bayes
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .values()
+            .map(|estimador| {
+                #[allow(clippy::cast_possible_truncation)]
+                let ajustada = estimador.posterior().lower_bound(LAMBDA_INCERTIDUMBRE) as f32;
+                ajustada.clamp(0.0, 1.0)
+            })
+            .collect();
+        mesh_router::CascadaConformal::calibrar(&observadas, alpha)
+            .ok()
+            .map(|cascada| cascada.umbral())
+    }
+
+    /// Cuántas células quedarían por encima de un umbral dado, **en la misma escala** que
+    /// [`Self::calidad_ajustada_de`].
+    ///
+    /// Es la cardinalidad del «conjunto de predicción» en la traducción descrita en
+    /// [`Self::umbral_conformal`].
+    #[must_use]
+    pub fn aceptables_sobre(&self, umbral: f32) -> usize {
+        self.bayes
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .values()
+            .filter(|estimador| {
+                let ajustada = estimador.posterior().lower_bound(LAMBDA_INCERTIDUMBRE);
+                ajustada >= f64::from(umbral)
+            })
+            .count()
+    }
+
     /// Posterior completo de un par: media, desviación, confianza y observaciones. Para `/health`.
     #[must_use]
     pub fn posterior_de(&self, peer: &str) -> Option<mesh_router::Posterior> {
@@ -1314,6 +1388,16 @@ pub struct IngressState {
     skill_top_k: usize,
     /// Qué hacer cuando varios especialistas contestan. Ver [`SkillAggregation`].
     skill_aggregate: SkillAggregation,
+    /// `alpha` del filtro conformal sobre la calidad de los pares.
+    ///
+    /// `None` (por omisión) = no se filtra y el registro incluye todo par con calidad medida, que
+    /// es el comportamiento de todas las versiones anteriores a la `v3.9.0`. `Some(alpha)` activa
+    /// [`Self::calidad_para_el_registro`], que descarta los pares por debajo del umbral calibrado
+    /// con garantía de cobertura (Conformal Cascade, `arXiv:2607.25018`).
+    ///
+    /// Está aquí y no en `IngressConfig` sólo porque el estado lo necesita en la construcción del
+    /// registro; el valor viaja desde `--cascade-conformal`.
+    cascade_conformal: Option<f32>,
     /// Si cada respuesta se puntúa y la puntuación viaja en el JSON.
     evaluate_quality: bool,
     /// El juez que puntúa. Sustituible para que un evaluador de verdad entre sin tocar el camino
@@ -1480,6 +1564,22 @@ pub struct IngressConfig {
     /// Por omisión, [`SkillAggregation::First`]: gana el primero que acierta y los demás se
     /// cancelan. Es el comportamiento de la `v2.2.0` y sigue siendo el más barato en latencia.
     pub skill_aggregate: SkillAggregation,
+    /// `alpha` del filtro conformal sobre la calidad de los pares, o `None` para no filtrar.
+    ///
+    /// # Qué activa
+    ///
+    /// `CascadaConformal` existe en `mesh_router` desde la `v3.6.2` y **nunca estuvo en el camino
+    /// de la petición**; `docs/benchmarks/conformal-cascade.md` lo declaraba con la frase «no está
+    /// conectado al camino de datos». Con `Some(alpha)` el registro de expertos descarta los pares
+    /// cuya calidad no supera el umbral calibrado con garantía de cobertura
+    /// (Conformal Cascade, `arXiv:2607.25018`), y el router escala al siguiente.
+    ///
+    /// # Por qué el valor por omisión es `None`
+    ///
+    /// Porque el filtro **puede dejar el enjambre con una sola célula** cuando todas las calidades
+    /// son parecidas, y un cambio de comportamiento de esa magnitud no se enciende por omisión en
+    /// una release de parche. Se enciende con `--cascade-conformal 0.1` y se mide.
+    pub cascade_conformal: Option<f32>,
     /// Si se puntúa cada respuesta con un juez y la puntuación viaja en el JSON.
     ///
     /// Apagado por omisión: la puntuación cuesta un recorrido del texto por petición y no todo el
@@ -1540,6 +1640,10 @@ impl std::fmt::Debug for IngressConfig {
             .field("peer_query_fanout", &self.peer_query_fanout)
             .field("skill_top_k", &self.skill_top_k)
             .field("skill_aggregate", &self.skill_aggregate)
+            // El alpha configurado. El umbral calibrado y las células aceptables se publican en
+            // `/health` del estado, que es donde hay observaciones con las que calibrar: aquí sólo
+            // hay configuración y un umbral sin datos sería una cifra inventada.
+            .field("cascade_conformal", &self.cascade_conformal)
             .field("evaluate_quality", &self.evaluate_quality)
             .field("evaluator", &self.evaluator)
             .field("peer_failure_threshold", &self.peer_failure_threshold)
@@ -1575,6 +1679,7 @@ impl IngressConfig {
             peer_query_fanout: PEER_QUERY_FANOUT,
             skill_top_k: SKILL_TOP_K_DEFAULT,
             skill_aggregate: SkillAggregation::First,
+            cascade_conformal: None,
             evaluate_quality: false,
             evaluator: None,
             telomerase_counters: None,
@@ -1638,6 +1743,7 @@ impl IngressState {
             peers_rejected: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             skill_top_k: config.skill_top_k.clamp(1, SKILL_TOP_K_MAX),
             skill_aggregate: config.skill_aggregate,
+            cascade_conformal: config.cascade_conformal,
             evaluate_quality: config.evaluate_quality,
             // El juez por omision, y por que cambio.
             //
@@ -1788,6 +1894,66 @@ impl IngressState {
             .map(|calidad| calidad * f64::from(self.salud_de_celula().factor_de_calidad()))
     }
 
+    /// Calidad de un par **filtrada por el umbral conformal**, si la cascada está configurada.
+    ///
+    /// # Por qué esto es la activación y no un módulo más
+    ///
+    /// `CascadaConformal`, `CascadaCalibrada` y `CascadaClopperPearson` existen desde la `v3.6.2`
+    /// y **nunca entraron en el camino de la petición**: `docs/benchmarks/conformal-cascade.md:219`
+    /// lo dice con todas las letras («No está conectado al camino de datos»). Este método es la
+    /// conexión. Con `cascade_conformal = None` el comportamiento es exactamente el de antes; con
+    /// `Some(alpha)` un par cuya calidad no supera el umbral calibrado **no entra en el registro**,
+    /// y el router escala al siguiente. Eso es el *deferral* del paper, aplicado donde HECATE puede
+    /// aplicarlo.
+    ///
+    /// # La salvaguarda que el paper no necesita y este repositorio sí
+    ///
+    /// Si el umbral deja **cero** células aceptables, el filtro **no se aplica**. Un conjunto de
+    /// predicción vacío es un resultado legítimo en el paper —significa «no sé»—, pero aquí
+    /// significa un enjambre sin a quién escalar, y eso no es prudencia: es una caída. Se detectó
+    /// midiendo: con cuatro células de calidad parecida y `alpha = 0,30` el umbral las descartaba a
+    /// todas, porque las calidades **relativas** se concentran alrededor de 1,0 y el cuantil cae por
+    /// encima. El test `el_filtro_conformal_no_vacia_el_enjambre` lo fija.
+    ///
+    /// # Qué NO hace
+    ///
+    /// No cambia el orden dentro de los aceptados: ordenar sigue siendo trabajo de
+    /// `calidad_ajustada_por_salud`. El conformal **filtra**, no ordena. Mezclar las dos cosas haría
+    /// imposible saber cuál de las dos movió una métrica, que es el defecto que este repositorio ya
+    /// documentó en el ticket 5 del prompt 62.
+    #[must_use]
+    pub fn calidad_para_el_registro(&self, peer: &str) -> Option<f64> {
+        let calidad = self.calidad_ajustada_por_salud(peer)?;
+        let Some(alpha) = self.cascade_conformal else {
+            return Some(calidad);
+        };
+        let Some(umbral) = self.reliability.umbral_conformal(alpha) else {
+            return Some(calidad);
+        };
+        // Salvaguarda: un filtro que vacía el enjambre no es un filtro, es una caída.
+        if self.reliability.aceptables_sobre(umbral) == 0 {
+            return Some(calidad);
+        }
+        // La calidad ajustada y el umbral viven en la misma escala (calidad relativa), así que la
+        // comparación es legítima. Mezclar escalas —un 2,0 relativo contra un 0,6 absoluto— es el
+        // error que el comentario de `build_registry` ya avisa de no cometer.
+        if calidad >= f64::from(umbral) {
+            return Some(calidad);
+        }
+        None
+    }
+
+    /// El umbral calibrado y cuántas células lo superan ahora mismo.
+    ///
+    /// Sin esta cifra, un operador no puede distinguir «el filtro no hizo nada» de «el filtro dejó
+    /// fuera a todas», que son el mismo síntoma en la respuesta y dos diagnósticos opuestos.
+    #[must_use]
+    pub fn celulas_aceptables(&self) -> Option<(f32, usize)> {
+        let alpha = self.cascade_conformal?;
+        let umbral = self.reliability.umbral_conformal(alpha)?;
+        Some((umbral, self.reliability.aceptables_sobre(umbral)))
+    }
+
     /// Pares apartados ahora mismo, con sus fallos consecutivos. Para `/health`.
     #[must_use]
     pub fn peers_degraded(&self) -> BTreeMap<String, u32> {
@@ -1842,6 +2008,11 @@ impl IngressState {
             },
             "peers_alive": self.peers_with_ingress().len(),
             "peers_degraded": self.peers_degraded().len(),
+            // El filtro conformal, si está encendido: `null` cuando no se configuró, y si no el
+            // umbral calibrado con las observaciones presentes y cuántas células lo superan.
+            // Las dos cifras juntas son la única forma de distinguir «no filtró nada» de «dejó
+            // fuera a todas», que en la respuesta se ven igual y son diagnósticos opuestos.
+            "cascade_conformal": self.celulas_aceptables(),
             // La relativa al prompt, que es la que ordena; la absoluta vive en `/health`.
             "quality_score_avg": calidad_media,
             // Incertidumbre media (sigma) de esa misma calidad. `null` cuando no hay medidas.
@@ -2178,7 +2349,7 @@ impl IngressState {
                             // del par en lo que de verdad se puede esperar de él desde aquí. Un
                             // nodo saturado elige con más prudencia sin castigar al vecino por un
                             // problema propio que el vecino no tiene.
-                            if let Some(calidad) = self.calidad_ajustada_por_salud(&node.node_id) {
+                            if let Some(calidad) = self.calidad_para_el_registro(&node.node_id) {
                                 handle = handle.with_quality(calidad as f32);
                             }
                             handle
@@ -5116,6 +5287,25 @@ mod tests {
         ))
     }
 
+    /// Igual que [`state_with`], con el filtro conformal encendido desde la configuración.
+    ///
+    /// Se configura al construir y no mutando el estado: `IngressState` viaja detrás de un `Arc` en
+    /// producción, y un campo que se pudiera cambiar después de arrancar sería un enrutado que
+    /// cambia de criterio sin que nadie lo pida.
+    fn state_con_cascada(
+        alpha: Option<f32>,
+        backend: Option<Arc<dyn InferenceBackend>>,
+        registry: NodeRegistry,
+    ) -> Arc<IngressState> {
+        let controller = HecateModeController::new(ModeConfig::default());
+        let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
+        let mut config = IngressConfig::new("nodo-a", "ncm-chat");
+        config.cascade_conformal = alpha;
+        Arc::new(IngressState::new(
+            config, backend, registry, controller, admission,
+        ))
+    }
+
     // -------------------------------------------------- skill y latencia por par
 
     /// Estado sin motor con dos pares que sirven **el mismo** modelo y una skill declarada para
@@ -6818,6 +7008,211 @@ mod tests {
         assert!(
             !json.contains("referencia"),
             "no se serializa un nulo: {json}"
+        );
+    }
+
+    // ------------------------------------------------ cascada conformal en el camino (ADR 0041)
+
+    #[tokio::test]
+    async fn sin_alpha_el_filtro_conformal_no_estrena_comportamiento() {
+        // El valor por omision es `None` y eso tiene que significar exactamente lo de antes: la
+        // calidad del registro es la ajustada por salud, sin filtrar. Un cambio de comportamiento
+        // encendido por omision en una release de parche seria el defecto que este repo ya
+        // documento cinco veces.
+        let state = state_with(
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        state
+            .reliability
+            .registrar_calidad_con_prompt("nodo-b", "pregunta", 0.8);
+
+        assert_eq!(state.celulas_aceptables(), None);
+        let filtrada = state
+            .calidad_para_el_registro("nodo-b")
+            .expect("sin alpha no se filtra nada");
+        let directa = state
+            .calidad_ajustada_por_salud("nodo-b")
+            .expect("el par tiene calidad medida");
+        assert!(
+            (filtrada - directa).abs() < f64::EPSILON,
+            "sin alpha, {filtrada} deberia ser identica a {directa}"
+        );
+    }
+
+    #[tokio::test]
+    async fn el_filtro_conformal_descarta_el_par_que_no_supera_el_umbral() {
+        // La activacion: con alpha configurado, un par cuya calidad no llega al umbral calibrado
+        // no entra en el registro y el router escala. Es el *deferral* del paper
+        // (arXiv:2607.25018) aplicado donde HECATE puede aplicarlo.
+        let state = state_con_cascada(
+            None,
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        // Cuatro pares con calidades muy distintas: el malo tiene que quedar fuera del cuantil.
+        for (peer, calidad) in [("bueno-a", 0.95), ("bueno-b", 0.90), ("medio", 0.80)] {
+            for _ in 0..8 {
+                state
+                    .reliability
+                    .registrar_calidad_con_prompt(peer, "pregunta", calidad);
+            }
+        }
+        for _ in 0..8 {
+            state
+                .reliability
+                .registrar_calidad_con_prompt("malo", "pregunta", 0.05);
+        }
+
+        // Sin filtro, el malo entra: tiene calidad medida.
+        assert!(
+            state.calidad_para_el_registro("malo").is_some(),
+            "sin filtro el par malo deberia entrar"
+        );
+
+        let state = state_con_cascada(
+            Some(0.20),
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        for (peer, calidad) in [("bueno-a", 0.95), ("bueno-b", 0.90), ("medio", 0.80)] {
+            for _ in 0..8 {
+                state
+                    .reliability
+                    .registrar_calidad_con_prompt(peer, "pregunta", calidad);
+            }
+        }
+        for _ in 0..8 {
+            state
+                .reliability
+                .registrar_calidad_con_prompt("malo", "pregunta", 0.05);
+        }
+
+        let (umbral, aceptables) = state
+            .celulas_aceptables()
+            .expect("con cuatro observaciones hay calibracion");
+        assert!(
+            aceptables < 4,
+            "el filtro deberia dejar fuera al menos una celula, quedan {aceptables} de 4 (umbral {umbral})"
+        );
+        assert!(
+            state.calidad_para_el_registro("malo").is_none(),
+            "el par por debajo del umbral {umbral} no deberia entrar en el registro"
+        );
+        assert!(
+            state.calidad_para_el_registro("bueno-a").is_some(),
+            "el mejor par deberia seguir entrando"
+        );
+    }
+
+    #[tokio::test]
+    async fn sin_observaciones_el_filtro_no_inventa_un_umbral() {
+        // Sin datos no hay calibracion, y un umbral inventado dejaria fuera pares por una cifra
+        // que nadie midio. El `None` deja el comportamiento anterior intacto.
+        let state = state_con_cascada(
+            Some(0.10),
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        assert!(
+            state.celulas_aceptables().is_none(),
+            "sin observaciones no puede haber umbral calibrado"
+        );
+    }
+
+    #[tokio::test]
+    async fn el_filtro_conformal_no_cambia_el_orden_de_los_aceptados() {
+        // Filtrar y ordenar son dos trabajos distintos. Si el filtro tambien ordenara, seria
+        // imposible saber cual de los dos movio una metrica, que es el defecto del ticket 5 del
+        // prompt 62: dos causas y una cifra.
+        //
+        // El peer que se comprueba no se elige a mano: se busca el que de verdad supera el umbral,
+        // porque las calidades **relativas** no conservan el orden de las absolutas y suponer cual
+        // gana seria medir la suposicion en vez del codigo.
+        let mut calidades = Vec::new();
+        for (peer, calidad) in [("a", 0.95), ("b", 0.85), ("c", 0.60), ("d", 0.20)] {
+            calidades.push((peer, calidad));
+        }
+
+        let sin_filtro = state_con_cascada(
+            None,
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        for (peer, calidad) in &calidades {
+            for _ in 0..8 {
+                sin_filtro
+                    .reliability
+                    .registrar_calidad_con_prompt(peer, "pregunta", *calidad);
+            }
+        }
+
+        let con_filtro = state_con_cascada(
+            Some(0.20),
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        for (peer, calidad) in &calidades {
+            for _ in 0..8 {
+                con_filtro
+                    .reliability
+                    .registrar_calidad_con_prompt(peer, "pregunta", *calidad);
+            }
+        }
+
+        // El peer con mas calidad relativa es el que debe sobrevivir al filtro.
+        let mejor = ["a", "b", "c", "d"]
+            .into_iter()
+            .max_by(|x, y| {
+                sin_filtro
+                    .calidad_ajustada_por_salud(x)
+                    .unwrap_or_default()
+                    .total_cmp(&sin_filtro.calidad_ajustada_por_salud(y).unwrap_or_default())
+            })
+            .expect("hay cuatro pares");
+        let antes = sin_filtro
+            .calidad_ajustada_por_salud(mejor)
+            .expect("medido");
+        let despues = con_filtro
+            .calidad_para_el_registro(mejor)
+            .expect("el mejor par no puede quedar fuera del registro");
+
+        assert!(
+            (antes - despues).abs() < f64::EPSILON,
+            "el filtro no debe reescribir la calidad del aceptado: {antes} contra {despues}"
+        );
+    }
+
+    #[tokio::test]
+    async fn el_filtro_conformal_no_vacia_el_enjambre() {
+        // La salvaguarda que el paper no necesita y este repositorio si. Un conjunto de prediccion
+        // vacio es un resultado legitimo en `arXiv:2607.25018` —significa «no se»—, pero aqui
+        // significa un enjambre sin a quien escalar, y eso no es prudencia: es una caida.
+        //
+        // Se descubrio midiendo: con calidades parecidas el cuantil cae por encima de todas,
+        // porque las calidades **relativas** se concentran alrededor de 1,0. Con `alpha = 0,30` y
+        // tres pares iguales, el filtro los descartaba a los tres.
+        let state = state_con_cascada(
+            Some(0.30),
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        for peer in ["uno", "dos", "tres"] {
+            for _ in 0..8 {
+                state
+                    .reliability
+                    .registrar_calidad_con_prompt(peer, "pregunta", 0.80);
+            }
+        }
+
+        // O el umbral deja alguna aceptable, o no se aplica: nunca las dos cosas a medias.
+        let vivos = ["uno", "dos", "tres"]
+            .into_iter()
+            .filter(|peer| state.calidad_para_el_registro(peer).is_some())
+            .count();
+        assert!(
+            vivos >= 1,
+            "el filtro dejo el enjambre sin ninguna celula aceptable: es una caida, no prudencia"
         );
     }
 }

@@ -201,6 +201,12 @@ OPCIONES DE `serve`:
                           (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
                           respuesta que más especialistas repiten). Los tres últimos esperan al
                           más lento de los k; `first` no.
+  --cascade-conformal <a> Filtra los pares por el umbral calibrado de la cascada conformal
+                          (Conformal Cascade, arXiv:2607.25018). `a` es el error aceptado, en
+                          (0,1): un par cuya calidad ajustada no supera el cuantil 1-a no entra
+                          en el registro y el router escala. Sin el flag no se filtra nada. Si el
+                          umbral dejara cero células, no se aplica: un enjambre vacío es una
+                          caída, no prudencia. Se publica en `/health` (`cascade_conformal`).
   --evaluate-quality      Puntúa cada respuesta y publica `quality_score` en el JSON
   --enable-telomerase     Dispara rondas de fusión de adaptadores cada --telomerase-interval-secs
   --telomerase-interval-secs <n>  Segundos entre rondas (60 por omisión)
@@ -935,6 +941,27 @@ async fn serve(args: &[String]) -> CliResult {
             // modelo en `build_registry`. Sin esto, dos pares del mismo modelo compartirían
             // etiqueta y no habría forma de declarar una flota especializada.
             ingress_config.peer_skills = peer_skills;
+            // Filtro conformal sobre la calidad de los pares. `alpha` es el nivel de error que se
+            // acepta: 0.10 deja fuera a los pares por debajo del cuantil 90 de la calidad
+            // observada, con la garantía de cobertura del paper (arXiv:2607.25018). Sin el flag no
+            // se filtra nada y el comportamiento es el de siempre.
+            ingress_config.cascade_conformal = value(args, "--cascade-conformal")
+                .map(|raw| {
+                    raw.parse::<f32>()
+                        .map_err(|_| "--cascade-conformal inválido (se espera un número en (0,1))")
+                })
+                .transpose()?
+                .map(|alpha| {
+                    if alpha > 0.0 && alpha < 1.0 {
+                        Ok(alpha)
+                    } else {
+                        Err(
+                            "--cascade-conformal exige un alpha estrictamente entre 0 y 1: con 0 \
+                             no queda ninguna célula aceptable y con 1 el filtro no filtra",
+                        )
+                    }
+                })
+                .transpose()?;
             ingress_config.gossip_ingest = flag(args, "--gossip-ingest");
             ingress_config.gossip_token = value(args, "--gossip-token").map(str::to_owned);
             ingress_config.require_signed_gossip = flag(args, "--require-signed-gossip");
