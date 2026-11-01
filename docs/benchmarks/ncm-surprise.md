@@ -1,4 +1,4 @@
-# La perplejidad NCM no sirve como señal de dificultad. La longitud sí.
+# La perplejidad NCM no sirve como señal de dificultad. La longitud sí
 
 > **Dos hipótesis del prompt 55 falsadas con medición, y un hallazgo que no estaba en el encargo.**
 >
