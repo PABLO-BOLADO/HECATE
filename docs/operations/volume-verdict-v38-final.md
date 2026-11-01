@@ -134,3 +134,22 @@ las dos condiciones se cumplen sobre el commit de release.
 | Por qué `utility_matching` pierde | no se diagnosticó, sólo se midió; los perfiles v3 se construyeron con el juez viejo |
 | Latencia del federado | 596 decodificaciones por paquete, sin medir en CPU |
 | Intervalo de confianza del −6,43 % | el punto está, la cota no |
+
+## Adenda · lo completado DESPUÉS del tag
+
+El tag `v3.8.0` se creó sobre `918b784` con **16/33**. Después se cerró el ticket 6 del prompt 60
+(**NCM-Surprise-Router**), que corresponde al **ticket 12** del prompt 59, con este resultado:
+
+| Señal | AUC juez nuevo | AUC juez viejo |
+| --- | ---: | ---: |
+| Confianza (invertida) | **0,7900** | 0,767 |
+| Sorpresa NCM | **0,4265** | 0,499 |
+| Longitud | **0,6146** | 0,770 |
+| `[conf + perp + long]` | **0,7784** | 0,807 |
+
+**El recuento pasa a 17/33.** No se crea una etiqueta nueva: `v3.9.0` exige ≥26/33 y faltan 9. El
+`v3.8.0` sigue apuntando al commit donde se verificó, que es lo que `tag-release.sh` exige.
+
+Lo que este ticket añadió al balance: el 0,807 que el prompt 55 publicó **era el sesgo del juez**
+(la longitud cae de 0,770 a 0,6146 con el juez honesto), y la perplejidad NCM no es azar sino una
+señal **invertida**.
