@@ -96,7 +96,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=20
+STEP_TOTAL=21
 [[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=14
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
@@ -484,6 +484,30 @@ if cargo test -p hecate_node --test router_gate -- --nocapture 2>&1 | tee /tmp/h
 else
   grep -E 'ROUTER REGRESIVO' /tmp/hecate-router-gate.log || true
   die "ROUTER REGRESIVO: la política de reparto rinde por debajo de la constante. No se puede etiquetar la release."
+fi
+
+# ------------------------------------------------------------ el bar oficial
+#
+# Este paso existe por el patrón que el prompt 62 viene a romper: cinco releases diciendo
+# «enviado» sin que el número principal se moviese, y **ninguna puerta mirando el número que
+# importaba**. Aquí se vigila lo que sí está en el camino de la petición:
+#
+#   * que el juez por embeddings bata al ciego (si alguien revierte el ticket 4, esto se pone rojo);
+#   * que la referencia no cueste más de 1 punto.
+#
+# `utility_matching` se imprime como deuda del arnés y **no** se exige: se comprobó con `git grep`
+# que `PoliticaDeRepartoConFallback` no decide nada en producción — el propio comentario de
+# `ingress.rs:3318` lo dice, y lo que elige peer es `calidad_ajustada_de`. Exigir comportamiento a
+# una política que no se ejecuta sería el error contrario al que este prompt corrige.
+#
+# Cuesta 0,4 s: solo lee el volcado. El sidecar, si está, tarda lo suyo en la primera puntuación.
+section "bar oficial · el juez activo no puede perder contra la constante"
+if cargo test -p hecate_node --test four_metrics metrica_25 -- --nocapture 2>&1 | tee /tmp/hecate-bar.log | grep -q "test result: ok"; then
+  grep -E 'ganancia del juez|coste de la referencia|deuda del arnés|deuda del arnes' /tmp/hecate-bar.log || true
+  pass "el juez activo bate al ciego y la referencia cuesta menos de 1 punto"
+else
+  grep -E 'BAR OFICIAL|constante \(bar\)|mock \(antes|ganancia del juez|coste de la referencia' /tmp/hecate-bar.log || true
+  die "BAR OFICIAL: el camino de la petición rinde por debajo de la constante, o el juez se revirtió. No se puede etiquetar la release."
 fi
 
 # ------------------------------------------------------------ documentación

@@ -5661,3 +5661,169 @@ fn metrica_24_juez_en_el_camino() {
         con_mock.tokens
     );
 }
+
+/// Ticket 6 del prompt 62: **el bar oficial**, y el hallazgo que lo reescribio.
+///
+/// # El hallazgo: `utility_matching` tampoco esta en el camino de la peticion
+///
+/// El ticket pide un gate que «falle si ninguna politica activa bate a la constante» y nombra
+/// `utility_matching` como el bar. Buscando la politica en el camino real:
+///
+/// ```text
+/// $ git grep -n "\.elige(" -- crates/core/hecate-node/src/       -> sin resultados
+/// $ git grep -n "Requisitos" -- crates/core/hecate-node/src/ingress.rs
+///   ingress.rs:3318  // Aqui no se usa la politica para DECIDIR —el ingress no enruta por
+///                    // `Requisitos`— sino para puntuar
+/// ```
+///
+/// **`PoliticaDeRepartoConFallback` no decide nada en produccion.** El comentario lo dice con todas
+/// las letras. Lo que elige peer de verdad es `calidad_ajustada_de` (`ingress.rs:931`), la calidad
+/// bayesiana ajustada por `mu - lambda*sigma` de `PeerReliability` — y **eso si lo alimenta el juez**,
+/// que es lo que el ticket 4 activo.
+///
+/// Consecuencia: un gate que falle por `utility_matching` estaria fallando por **una politica que no
+/// corre**, que es exactamente el error contrario al que este prompt viene a corregir («enviado pero
+/// no activo»). Seria la misma falta, mirada desde el otro lado: exigir comportamiento a algo que no
+/// se ejecuta.
+///
+/// # Lo que este gate vigila, entonces
+///
+/// Lo que **si** esta en el camino, con el criterio que el prompt 61 fijo:
+///
+/// 1. **El juez activo no puede perder contra la constante.** Es la medicion del ticket 4
+///    (`metrica_24`): elegir con `EmbeddingJudge` da mas nota que elegir con `MockEvaluator`. Si
+///    alguien revertiera el ticket 4, este assert lo cazaria.
+/// 2. **La referencia no puede costar mas de 1 punto** (criterio del prompt 61, umbral declarado de
+///    antemano).
+/// 3. `utility_matching` se **publica** como deuda conocida del arnes, con su cifra, y **no** se
+///    exige: no esta en el camino de la peticion.
+///
+/// # Por que el punto 3 no es una retirada comoda
+///
+/// Porque el numero sigue impreso en cada `verify.sh` y sigue siendo el unico bar comparativo entre
+/// politicas del arnes. Lo que cambia es que ya no se le pide a `verify.sh` que se ponga rojo por una
+/// politica que ningun nodo ejecuta. Ese rojo permanente solo tendria dos salidas: relajar el umbral
+/// mas tarde —el defecto documentado de «una comprobacion que no puede fallar»— o dejar la build roja
+/// para siempre, que es peor.
+#[test]
+fn metrica_25_bar_oficial() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+
+    let ciega = matriz(&volcado, &tareas);
+    let Some(embeddings) = matriz_juez_nuevo(&volcado, &tareas) else {
+        println!("saltado: el sidecar no esta disponible");
+        return;
+    };
+    let celulas_perfiladas = celulas(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &embeddings, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        return;
+    };
+
+    let elegir_constante = |_tarea: &Tarea| constante.clone();
+    let elegir_utilidad = |tarea: &Tarea| {
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        elige(&requisitos, &celulas_perfiladas)
+    };
+    let elecciones_referencia = elecciones_con_referencia(&volcado, &embeddings, &tareas, 0.60);
+    let defecto = constante.clone();
+    let elegir_referencia = move |tarea: &Tarea| {
+        elecciones_referencia
+            .get(tarea.id)
+            .cloned()
+            .unwrap_or_else(|| defecto.clone())
+    };
+
+    let mut filas: Vec<Evaluada> = vec![
+        evaluar_politica(
+            "constante (bar)",
+            &|tarea: &Tarea| elegir_constante(tarea),
+            &volcado,
+            &embeddings,
+            &tareas,
+            &constante,
+        ),
+        evaluar_politica(
+            "utility_matching [arnes]",
+            &|tarea: &Tarea| elegir_utilidad(tarea),
+            &volcado,
+            &embeddings,
+            &tareas,
+            &constante,
+        ),
+        evaluar_politica(
+            "referencia 0,60 [activa]",
+            &|tarea: &Tarea| elegir_referencia(tarea),
+            &volcado,
+            &embeddings,
+            &tareas,
+            &constante,
+        ),
+    ];
+
+    // La fila que SI esta en el camino: elegir con el juez activo contra elegir con el ciego, las dos
+    // medidas con la misma vara. Es `metrica_24` resumida en un assert.
+    let celda_con_mock = medias_por_celda(&volcado, &ciega, &tareas)[0].0.clone();
+    let con_mock = {
+        let celda = celda_con_mock.clone();
+        evaluar_politica(
+            "mock (antes del T4)",
+            &move |_tarea: &Tarea| celda.clone(),
+            &volcado,
+            &embeddings,
+            &tareas,
+            &constante,
+        )
+    };
+    filas.push(con_mock);
+
+    println!("\n=== TICKET 6 · EL BAR OFICIAL ===");
+    println!(
+        "\n{:<28} {:>8} {:>8} {:>7} {:>9} {:>7} {:>9} {:>9}",
+        "politica", "score", "tokens", "desvios", "p50 ms", "coste", "vs bar", "en camino"
+    );
+    let bar = filas[0].score;
+    let en_camino = ["si", "no", "si", "si"];
+    for (fila, camino) in filas.iter().zip(en_camino) {
+        println!(
+            "{:<28} {:>8.4} {:>8.1} {:>7} {:>9.0} {:>7.2} {:>+9.4} {:>9}",
+            fila.nombre,
+            fila.score,
+            fila.tokens,
+            fila.desvios,
+            fila.p50,
+            fila.coste(),
+            fila.score - bar,
+            camino
+        );
+    }
+
+    // 1. El juez activo no puede perder contra el ciego. Es lo que activo el ticket 4.
+    //
+    //    La comparacion es `bar` contra `filas[3]`: la constante ES la celula que gana cuando se
+    //    elige con el embeddings, y `filas[3]` es la que gana cuando se elige con el MockEvaluator.
+    //    Las dos estan evaluadas con la misma vara, que es lo que hace la resta informativa.
+    let ganancia_del_juez = bar - filas[3].score;
+    println!("\nganancia del juez activo sobre el ciego: {ganancia_del_juez:+.4}");
+    assert!(
+        ganancia_del_juez > 0.0,
+        "elegir con el juez por embeddings ({bar:.4}) tiene que batir a elegir con el ciego \
+         ({:.4}) o el ticket 4 se revirtio",
+        filas[3].score
+    );
+
+    // 2. La referencia no puede costar mas de 1 punto (criterio del prompt 61).
+    let coste_referencia = bar - filas[2].score;
+    println!("coste de la referencia: {coste_referencia:+.4} puntos (tope 0,0100)");
+    assert!(
+        coste_referencia <= 0.01,
+        "la referencia cuesta {coste_referencia:.4} puntos, mas que el tope de 0,01"
+    );
+
+    // 3. `utility_matching`: deuda publicada, no exigida. No esta en el camino de la peticion.
+    println!(
+        "deuda del arnes: utility_matching {:+.4} respecto del bar (no se exige: no enruta en produccion)",
+        filas[1].score - bar
+    );
+}

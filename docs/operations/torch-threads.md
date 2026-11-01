@@ -37,6 +37,7 @@ repositorio.** Ni en `tests/python/` ni en la raiz. Eso hace el arreglo mas nece
 
 ```python
 import torch as _torch
+
 _torch.set_num_threads(1)
 with contextlib.suppress(RuntimeError):
     _torch.set_num_interop_threads(1)
