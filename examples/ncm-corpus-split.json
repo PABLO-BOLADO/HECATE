@@ -2,7 +2,7 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 151,
+    "train": 152,
     "validacion": 19,
     "test": 13
   },
@@ -636,6 +636,11 @@
       "ruta": "docs/operations/onedrive-shield.md",
       "sha256": "540dc42293685f9c3f7c09a074618163462e3827f1b8eec3f59f7e984a33b21e",
       "cubo": 46
+    },
+    {
+      "ruta": "docs/operations/prompt57-baseline.md",
+      "sha256": "6bc31d134f3f71767457645e473323d6e2635f9b0fae954346a0f066827beb61",
+      "cubo": 45
     },
     {
       "ruta": "docs/operations/road-to-hardware.md",
