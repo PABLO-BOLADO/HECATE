@@ -52,6 +52,69 @@ die() {
     exit 1
 }
 
+# --- deteccion del interprete ------------------------------------------------
+#
+# # Por que esto existe, y que NO puede hacer
+#
+# En este equipo, `where bash` desde PowerShell devuelve
+# `%LOCALAPPDATA%\Microsoft\WindowsApps\bash.exe`, que es el **stub de WSL**. Ese stub no es un
+# interprete: imprime «Subsistema de Windows para Linux no tiene distribuciones instaladas», **sale
+# con codigo 1** y **nunca lee el script**. Comprobado:
+#
+#     $ bash prueba.sh          -> el mensaje del stub, exit 1
+#     $ bash prueba.sh          -> jamas se ejecuta la primera linea de prueba.sh
+#
+# De ahi la conclusion incomoda que este comentario deja escrita: **ninguna comprobacion dentro de
+# este fichero puede mejorar el mensaje del caso PowerShell**, porque en ese caso el fichero no se
+# abre. Lo que si se puede hacer, y se hace:
+#
+#   1. Aqui: negarse a correr en un entorno donde las cifras saldrian mal (WSL con el venv de
+#      Windows, que es la combinacion que produce recuentos silenciosamente incorrectos).
+#   2. En `scripts/count-tests.ps1`: un envoltorio que localiza el bash de Git y delega en este
+#      fichero, para que la invocacion correcta desde PowerShell sea comoda.
+#   3. En `scripts/check_metrics.py`: cuando detecta cifras obsoletas, nombra esta causa y da la
+#      receta. Es donde el usuario ve el sintoma, y ese codigo si corre.
+entorno_de_shell() {
+    local sistema
+    sistema="$(uname -s 2>/dev/null || printf 'desconocido')"
+    case "$sistema" in
+        MINGW* | MSYS* | CYGWIN*)
+            printf 'git-bash'
+            ;;
+        Linux*)
+            if grep -qi microsoft /proc/version 2>/dev/null; then
+                printf 'wsl'
+            else
+                printf 'linux'
+            fi
+            ;;
+        *)
+            printf 'desconocido'
+            ;;
+    esac
+}
+
+ENTORNO="$(entorno_de_shell)"
+case "$ENTORNO" in
+    git-bash | linux)
+        ;;
+    wsl)
+        # WSL real es legitimo, pero con el venv de Windows al lado las rutas no cuadran y el
+        # recuento sale mal sin avisar. Se comprueba explicitamente en vez de suponerlo.
+        if [[ -x ".venv/Scripts/python.exe" ]]; then
+            die "WSL con el venv de Windows al lado: las rutas no cuadran y el recuento saldria mal.
+  Usa el bash de Git:  'C:/Program Files/Git/bin/bash.exe' scripts/count-tests.sh
+  O desde PowerShell:  pwsh -File scripts/count-tests.ps1"
+        fi
+        ;;
+    *)
+        die "no se reconoce el interprete ('uname -s' no dio ni MINGW/MSYS ni Linux).
+  Este script necesita el bash de Git en Windows o un bash de Linux de verdad.
+  Desde PowerShell:  pwsh -File scripts/count-tests.ps1"
+        ;;
+esac
+printf '  . interprete: %s\n' "$ENTORNO"
+
 command -v git >/dev/null 2>&1 || die "falta git"
 command -v cargo >/dev/null 2>&1 || die "falta cargo: rust_tests no se puede inventar"
 

@@ -593,6 +593,38 @@ def check_roadmap(root: Path, declared: dict[str, object]) -> bool:
     return True
 
 
+def _pista_de_interprete() -> str:
+    """Devuelve la pista sobre el intérprete cuando las cifras han derivado.
+
+    # Por que esta funcion existe
+
+    Porque el sintoma de este fallo y su causa viven en sitios distintos. Se ve «las cifras
+    no cuadran»; lo que pasa casi siempre en este equipo es que `count-tests.sh` **no llego a
+    ejecutarse**: `bash` desde PowerShell resuelve al stub de WSL
+    (`%LOCALAPPDATA%\\Microsoft\\WindowsApps\\bash.exe`), que imprime su propio mensaje, **sale con
+    codigo 1 y no abre el script**.
+
+    Un mensaje que solo dice «vuelve a ejecutar el script» invita a ejecutarlo igual, chocar con el
+    mismo stub y volver a empezar. Nombrando la causa se acorta a cero.
+
+    La deteccion es del lado de Python a proposito: este codigo **si se ejecuta** en el caso que
+    describe. Una comprobacion dentro de `count-tests.sh` no puede ayudar ahi, porque el stub nunca
+    lee ese fichero.
+
+    Returns:
+        Un parrafo listo para imprimir en `stderr`.
+    """
+    return (
+        "\n  Pista: si acabas de ejecutarlo y la deriva sigue, no llego a correr.\n"
+        "  En Windows, `bash` desde PowerShell resuelve al stub de WSL\n"
+        "  (%LOCALAPPDATA%\\Microsoft\\WindowsApps\\bash.exe), que sale con codigo 1 y NO\n"
+        "  abre el script. Usa el bash de Git o el envoltorio:\n"
+        "\n"
+        "      & 'C:/Program Files/Git/bin/bash.exe' scripts/count-tests.sh\n"
+        "      pwsh -File scripts/count-tests.ps1\n"
+    )
+
+
 def main(root: Path | None = None) -> int:
     """Punto de entrada.
 
@@ -627,6 +659,10 @@ def main(root: Path | None = None) -> int:
         print(
             "\nDeriva de cifras detectada. Corrígela con: bash scripts/count-tests.sh && "
             "python scripts/sync_metrics.py",
+            file=sys.stderr,
+        )
+        print(
+            _pista_de_interprete(),
             file=sys.stderr,
         )
         return 1
