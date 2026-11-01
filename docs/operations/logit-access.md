@@ -35,14 +35,14 @@ era «usar el backend que ya tienes», y había que descargar los pesos.
 ```python
 from hecate.runtime.model_access import AccesoAlModelo
 
-acceso = AccesoAlModelo()                     # float32 por omisión
+acceso = AccesoAlModelo()  # float32 por omisión
 salida = acceso.analizar("Cuanto es 2 + 2?")
 
-salida.logits            # (1, 9, 151936)  distribución del siguiente token por posición
-salida.estados_ocultos   # 25 tensores (1, 9, 896)  embeddings + 24 bloques
-salida.claves            # 24 tensores (1, 2, 9, 64)  una K por capa
-salida.valores           # lo mismo para V
-salida.tokens            # los ids de entrada, para cruzar con la respuesta
+salida.logits  # (1, 9, 151936)  distribución del siguiente token por posición
+salida.estados_ocultos  # 25 tensores (1, 9, 896)  embeddings + 24 bloques
+salida.claves  # 24 tensores (1, 2, 9, 64)  una K por capa
+salida.valores  # lo mismo para V
+salida.tokens  # los ids de entrada, para cruzar con la respuesta
 ```
 
 La única sorpresa de API fue el KV cache. En `transformers` 5.x `past_key_values` es un

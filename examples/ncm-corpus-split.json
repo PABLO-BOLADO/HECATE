@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 143,
+    "train": 151,
     "validacion": 19,
     "test": 13
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "30e90dcd2b6c7c0704d54d9f3f521bb796002970b73710310cb55090c9d04d0e",
+      "sha256": "514cce1fa4fdb7ef90bcb96fb577f8130eee69531452569dfa9d8c5806462ef6",
       "cubo": 21
     },
     {
@@ -166,6 +166,11 @@
       "ruta": "docs/adr/0032-what-was-built-and-what-cannot-be.md",
       "sha256": "4be72d23d5ee587a684e19d392c40d48464e3ef251bdaeb3493028b1e3c60fef",
       "cubo": 45
+    },
+    {
+      "ruta": "docs/adr/0033-judge-length-bias.md",
+      "sha256": "a2c998069ca20564344f14ba90d044c7a31c91b89e6f8fff79084291e42c25ac",
+      "cubo": 30
     },
     {
       "ruta": "docs/adr/README.md",
@@ -403,6 +408,11 @@
       "cubo": 8
     },
     {
+      "ruta": "docs/benchmarks/judge-length-bias.md",
+      "sha256": "97809c900aa9ed6ec19ec72d7e414e6423ec6da947f98d503b9c9211569b9b6b",
+      "cubo": 29
+    },
+    {
       "ruta": "docs/benchmarks/k-comparison-reference.md",
       "sha256": "9af4b87d81e66f4e468d9b41093e20052ddf3fce40cf8d69c9758f49bb0f61bb",
       "cubo": 6
@@ -418,9 +428,19 @@
       "cubo": 35
     },
     {
+      "ruta": "docs/benchmarks/logit-kv-integration.md",
+      "sha256": "c1e691e2be6ae14b8f8967ade9fec170a2e16dcde459baeaca1e82f1c21d5792",
+      "cubo": 49
+    },
+    {
       "ruta": "docs/benchmarks/methodology.md",
       "sha256": "f610e5093d21b05313a50c3fc527b21f158b095e95d74e563826ea07290ea1f8",
       "cubo": 67
+    },
+    {
+      "ruta": "docs/benchmarks/mla-fp8.md",
+      "sha256": "abbc45e98c12f0a2d844a9bbc01523a88a2ff3b34528489dc22e83991a824058",
+      "cubo": 58
     },
     {
       "ruta": "docs/benchmarks/moe-sharding.md",
@@ -434,7 +454,7 @@
     },
     {
       "ruta": "docs/benchmarks/ncm-surprise.md",
-      "sha256": "d6c01d4d4b8610e2f76a293c8b5bac5ce68e3a228216351f67bcff808ac431bf",
+      "sha256": "330ce29051ace2174f65c6afbf7eb13d2c41093eb922829cac1f12d7db8007f7",
       "cubo": 0
     },
     {
@@ -603,6 +623,16 @@
       "cubo": 20
     },
     {
+      "ruta": "docs/operations/kv-access.md",
+      "sha256": "88f4f726128fe37d6c843267c025eaca374defd3cba94fabc4c95dab40a67c9f",
+      "cubo": 60
+    },
+    {
+      "ruta": "docs/operations/logit-access.md",
+      "sha256": "1a77bba8211065f1dd49e85ebf923a6c4eb317624617b933d75f3741a5bc8657",
+      "cubo": 48
+    },
+    {
       "ruta": "docs/operations/onedrive-shield.md",
       "sha256": "540dc42293685f9c3f7c09a074618163462e3827f1b8eec3f59f7e984a33b21e",
       "cubo": 46
@@ -703,6 +733,16 @@
       "cubo": 68
     },
     {
+      "ruta": "docs/research/12-technology-inventory.md",
+      "sha256": "fbcca561856ad4bd249b799ba81163c654b1791309a3197de5a141ae03484458",
+      "cubo": 24
+    },
+    {
+      "ruta": "docs/research/13-priority-matrix.md",
+      "sha256": "9c8482f8564dae7d5ebed2692af261949d5ccca6c0088b6f33dc99ce7e6078a3",
+      "cubo": 73
+    },
+    {
       "ruta": "docs/research/README.md",
       "sha256": "eac93bc1d47eacf36eccc4b0919ca3ea75393a92cdf18317df7cda62e504c606",
       "cubo": 34
@@ -719,7 +759,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "72b31404e37784b4da4fc41337e056fa32baa5adc3614c19cf2dea57733319c9",
+      "sha256": "d584c7689c432b2ba5b8e3ff075a88f3de24847286d5e61c05112d97fb9dfded",
       "cubo": 28
     }
   ],
