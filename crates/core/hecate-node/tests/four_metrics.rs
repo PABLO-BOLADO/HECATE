@@ -3558,6 +3558,7 @@ fn sintesis_sobre(
                 evidencia: Evidencia {
                     aciertos: 12,
                     fallos: 0,
+                    ..Evidencia::nueva()
                 },
             });
         }
@@ -4190,5 +4191,289 @@ fn metrica_18_longitud_como_politica() {
     println!("  NOTA: se aparta a la segunda mejor célula por media, no a la mejor por tarea. Con");
     println!(
         "  AUC 0,770 la señal ordena; que la alternativa elegida sea la correcta es otra cosa."
+    );
+}
+
+// =============================================================================================
+// Ticket 2 del prompt 59: ¿cuántos empates hay de verdad?
+// =============================================================================================
+
+/// Resultado de los enfrentamientos de una alternativa contra la célula por defecto.
+///
+/// Los tres contadores están separados porque `Evidencia::registrar` sólo distingue dos: hasta el
+/// prompt 58, un empate entraba como derrota. Antes de cambiar esa regla hay que saber cuántos
+/// empates existen, y con qué juez.
+#[derive(Debug, Default, Clone, Copy)]
+struct Reparto {
+    victorias: usize,
+    empates: usize,
+    derrotas: usize,
+}
+
+impl Reparto {
+    fn registrar(&mut self, alternativa: f32, defecto: f32) {
+        if alternativa > defecto {
+            self.victorias += 1;
+        } else if alternativa < defecto {
+            self.derrotas += 1;
+        } else {
+            self.empates += 1;
+        }
+    }
+
+    fn total(&self) -> usize {
+        self.victorias + self.empates + self.derrotas
+    }
+
+    /// Porcentaje de empates sobre el total de enfrentamientos.
+    fn pct_empates(&self) -> f64 {
+        100.0 * self.empates as f64 / self.total().max(1) as f64
+    }
+}
+
+/// Enfrentamientos `alternativa vs defecto` agrupados por la **dimensión dominante** de la tarea.
+///
+/// La dimensión dominante es la misma clave que usa la política para decidir un desvío, así que
+/// agrupar por ella dice cuántos empates hay **en la unidad en la que la política razona**. Contarlos
+/// globalmente daría una cifra que no corresponde a ninguna decisión concreta.
+fn empates_por_dimension(
+    volcado: &Volcado,
+    matriz: &BTreeMap<(String, String), f32>,
+    tareas: &[&'static Tarea],
+    defecto: &str,
+) -> BTreeMap<Option<Dimension>, Reparto> {
+    let mut por_dimension: BTreeMap<Option<Dimension>, Reparto> = BTreeMap::new();
+    for tarea in tareas {
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        let dimension = PoliticaDeRepartoConFallback::dimension_dominante(&requisitos);
+        let Some(nota_defecto) = matriz.get(&(tarea.id.to_owned(), defecto.to_owned())) else {
+            continue;
+        };
+        for celda in &volcado.celdas {
+            if celda == defecto {
+                continue;
+            }
+            let Some(nota) = matriz.get(&(tarea.id.to_owned(), celda.clone())) else {
+                continue;
+            };
+            por_dimension
+                .entry(dimension)
+                .or_default()
+                .registrar(*nota, *nota_defecto);
+        }
+    }
+    por_dimension
+}
+
+/// Suma los tres contadores de todas las dimensiones.
+fn total_de_empates(por_dimension: &BTreeMap<Option<Dimension>, Reparto>) -> Reparto {
+    por_dimension
+        .values()
+        .fold(Reparto::default(), |mut acumulado, unos| {
+            acumulado.victorias += unos.victorias;
+            acumulado.empates += unos.empates;
+            acumulado.derrotas += unos.derrotas;
+            acumulado
+        })
+}
+
+fn nombre_de_dimension(dimension: Option<Dimension>) -> &'static str {
+    match dimension {
+        Some(Dimension::Razonamiento) => "razonamiento",
+        Some(Dimension::Codigo) => "codigo",
+        Some(Dimension::Depuracion) => "depuracion",
+        Some(Dimension::UsoHerramientas) => "uso_herramientas",
+        // `dimension_dominante` devuelve `None` cuando los requisitos son todos iguales: la tarea
+        // no pide nada concreto y la política no puede desviar por dimensión. Se nombra en lugar de
+        // ocultarse, porque ahí no hay desvío posible y contarlo como si lo hubiera sería inflar.
+        None => "(sin dimension dominante)",
+    }
+}
+
+/// Ticket 2 del prompt 59: la tasa de empates, con los dos jueces.
+///
+/// # Lo que este test decide
+///
+/// El prompt 58 dejó escrito que el fallback nunca desvía porque la regla de evidencia cuenta el
+/// empate como derrota. Pero se razonó sobre un Jaccard, y la política no usa un Jaccard: usa
+/// `EmbeddingJudge`, que compara embeddings y **casi nunca da exactamente el mismo número**.
+///
+/// Si con `EmbeddingJudge` los empates son raros, el fix del empate no explica el 0 % y arreglarlo
+/// sería tratar un síntoma que no existe. Si son frecuentes, el fix es la causa y hay que hacerlo.
+#[test]
+fn metrica_20_frecuencia_de_empates() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+
+    let ciega = matriz(&volcado, &tareas);
+    let defecto_ciego = medias_por_celda(&volcado, &ciega, &tareas)[0].0.clone();
+
+    let Some(referencia) = matriz_juez_nuevo(&volcado, &tareas) else {
+        return;
+    };
+    let defecto_nuevo = medias_por_celda(&volcado, &referencia, &tareas)[0]
+        .0
+        .clone();
+
+    let por_dimension_nuevo = empates_por_dimension(&volcado, &referencia, &tareas, &defecto_nuevo);
+    let por_dimension_ciego = empates_por_dimension(&volcado, &ciega, &tareas, &defecto_ciego);
+
+    println!("\n=== TICKET 2 · FRECUENCIA DE EMPATES CONTRA LA CÉLULA POR DEFECTO ===");
+    println!(
+        "juez nuevo: EmbeddingJudge, defecto `{defecto_nuevo}` · juez viejo: MockEvaluator, \
+         defecto `{defecto_ciego}`"
+    );
+
+    for (etiqueta, por_dimension) in [
+        (
+            "EmbeddingJudge (el que usa la política)",
+            &por_dimension_nuevo,
+        ),
+        ("MockEvaluator (con el que se razonó)", &por_dimension_ciego),
+    ] {
+        println!("\n{etiqueta}");
+        println!(
+            "\n{:<26} {:>10} {:>9} {:>9} {:>9}",
+            "dimension", "victorias", "empates", "derrotas", "% empates"
+        );
+        for (dimension, unos) in por_dimension {
+            println!(
+                "{:<26} {:>10} {:>9} {:>9} {:>8.1}%",
+                nombre_de_dimension(*dimension),
+                unos.victorias,
+                unos.empates,
+                unos.derrotas,
+                unos.pct_empates()
+            );
+        }
+        let total = total_de_empates(por_dimension);
+        println!(
+            "{:<26} {:>10} {:>9} {:>9} {:>8.1}%",
+            "TOTAL",
+            total.victorias,
+            total.empates,
+            total.derrotas,
+            total.pct_empates()
+        );
+    }
+
+    let nuevos = total_de_empates(&por_dimension_nuevo);
+    let viejos = total_de_empates(&por_dimension_ciego);
+    println!(
+        "\nempates: {:.1} % con EmbeddingJudge frente a {:.1} % con MockEvaluator",
+        nuevos.pct_empates(),
+        viejos.pct_empates()
+    );
+    println!(
+        "VEREDICTO: {}",
+        if nuevos.pct_empates() < 2.0 {
+            "con el juez que usa la política los empates son raros: el fix del empate NO es la causa \
+             del 0 % de desvíos"
+        } else {
+            "con el juez que usa la política los empates son frecuentes: el fix del empate SÍ puede \
+             explicar el 0 % de desvíos"
+        }
+    );
+
+    // Un test que sólo imprime no protege nada.
+    assert!(nuevos.total() > 0, "no se midió ningún enfrentamiento");
+    assert_eq!(
+        nuevos.total(),
+        viejos.total(),
+        "los dos jueces deben ver los mismos pares"
+    );
+
+    // ---------------------------------------------------------------------------------------
+    // La cifra que de verdad decide: ¿algún par (dimensión, alternativa) alcanza el umbral?
+    // ---------------------------------------------------------------------------------------
+    //
+    // La tasa global agrega todas las alternativas y puede ocultar que **una** de ellas gane en su
+    // dimensión. La política razona por par, así que el par es la unidad correcta.
+    println!("\nmejores pares (dimensión, alternativa) por probabilidad de ganar:");
+    println!(
+        "\n{:<22} {:<22} {:>6} {:>6} {:>7} {:>10} {:>10}",
+        "dimension", "alternativa", "vic", "emp", "der", "antes", "despues"
+    );
+    let mut pares: Vec<(f64, String)> = Vec::new();
+    for dimension in Dimension::TODAS
+        .into_iter()
+        .map(Some)
+        .chain(std::iter::once(None))
+    {
+        let mut por_alternativa: BTreeMap<String, Reparto> = BTreeMap::new();
+        for tarea in &tareas {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            if PoliticaDeRepartoConFallback::dimension_dominante(&requisitos) != dimension {
+                continue;
+            }
+            let Some(nota_defecto) = referencia.get(&(tarea.id.to_owned(), defecto_nuevo.clone()))
+            else {
+                continue;
+            };
+            for celda in &volcado.celdas {
+                if *celda == defecto_nuevo {
+                    continue;
+                }
+                let Some(nota) = referencia.get(&(tarea.id.to_owned(), celda.clone())) else {
+                    continue;
+                };
+                por_alternativa
+                    .entry(celda.clone())
+                    .or_default()
+                    .registrar(*nota, *nota_defecto);
+            }
+        }
+        for (alternativa, unos) in por_alternativa {
+            // La regla vigente desde el prompt 59: el empate cuenta como media victoria.
+            let actual = Evidencia {
+                aciertos: unos.victorias,
+                empates: unos.empates,
+                fallos: unos.derrotas,
+            };
+            // La regla anterior al prompt 59: el empate entraba como derrota.
+            let anterior = Evidencia {
+                aciertos: unos.victorias,
+                empates: 0,
+                fallos: unos.derrotas + unos.empates,
+            };
+            pares.push((
+                f64::from(actual.probabilidad_de_ganar()),
+                format!(
+                    "{:<22} {:<22} {:>6} {:>6} {:>7} {:>10.4} {:>10.4}",
+                    nombre_de_dimension(dimension),
+                    alternativa,
+                    unos.victorias,
+                    unos.empates,
+                    unos.derrotas,
+                    anterior.probabilidad_de_ganar(),
+                    actual.probabilidad_de_ganar()
+                ),
+            ));
+        }
+    }
+    pares.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+    for (_, linea) in pares.iter().take(6) {
+        println!("{linea}");
+    }
+
+    let alcanza = pares
+        .iter()
+        .filter(|(probabilidad, _)| {
+            *probabilidad > f64::from(mesh_router::UMBRAL_DE_DESVIO_POR_OMISION)
+        })
+        .count();
+    println!(
+        "\npares que superan el umbral de {:.2} con la regla vigente: {alcanza} de {}",
+        mesh_router::UMBRAL_DE_DESVIO_POR_OMISION,
+        pares.len()
+    );
+    println!(
+        "VEREDICTO: {}",
+        if alcanza == 0 {
+            "NINGÚN par alcanza el umbral: el fallback no desvía porque las alternativas pierden, \
+             no por el empate"
+        } else {
+            "hay pares que alcanzan el umbral y la política debería desviarse en ellos"
+        }
     );
 }

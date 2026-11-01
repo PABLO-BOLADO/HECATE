@@ -30,12 +30,14 @@ fn la_probabilidad_posterior_coincide_con_los_casos_de_libro() {
     let tres_a_cero = Evidencia {
         aciertos: 2,
         fallos: 0,
+        ..Evidencia::nueva()
     };
     assert!((tres_a_cero.probabilidad_de_ganar() - 0.875).abs() < 1e-6);
     // Simetría: intercambiar aciertos y fallos da el complementario.
     let simetrico = Evidencia {
         aciertos: 0,
         fallos: 2,
+        ..Evidencia::nueva()
     };
     assert!(
         (tres_a_cero.probabilidad_de_ganar() + simetrico.probabilidad_de_ganar() - 1.0).abs()
@@ -50,6 +52,7 @@ fn la_probabilidad_crece_con_la_evidencia_y_no_se_queda_en_uno() {
         let evidencia = Evidencia {
             aciertos,
             fallos: 0,
+            ..Evidencia::nueva()
         };
         let actual = evidencia.probabilidad_de_ganar();
         assert!(
@@ -376,4 +379,199 @@ fn sin_desvios_la_politica_con_referencia_es_la_constante() {
 fn el_valor_de_una_nota_se_recorta_a_cero_uno() {
     assert!(Nota::sin_referencia(-3.0, 0.1).valor().abs() < f32::EPSILON);
     assert!((Nota::sin_referencia(9.0, 0.1).valor() - 1.0).abs() < f32::EPSILON);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ticket 3 del prompt 59: el empate cuenta como media victoria, y las dos implementaciones
+// de la probabilidad tienen que coincidir.
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn sin_enfrentamientos_no_se_puede_declarar_nada() {
+    let vacia = Evidencia::nueva();
+    assert!(
+        (vacia.probabilidad_de_ganar() - 0.5).abs() < 1e-6,
+        "Beta(1,1) es uniforme"
+    );
+    assert_eq!(vacia.cota_inferior_de_ganar(0.05), None);
+    assert_eq!(vacia.total(), 0);
+    assert_eq!(vacia.discordantes(), 0);
+}
+
+#[test]
+fn diez_empates_y_nada_mas_no_declaran_desvio() {
+    // El caso que el ticket exige: Beta(6, 6) está centrada en 0,5, así que P(>0,5) = 0,5 y el
+    // umbral de 0,90 no se alcanza ni de lejos. Un empate no es evidencia de nada.
+    let solo_empates = Evidencia {
+        aciertos: 0,
+        empates: 10,
+        fallos: 0,
+    };
+    assert!(
+        (solo_empates.probabilidad_de_ganar() - 0.5).abs() < 1e-5,
+        "10 empates dan P = {}, debería ser 0,5",
+        solo_empates.probabilidad_de_ganar()
+    );
+    assert!(solo_empates.probabilidad_de_ganar() < UMBRAL_DE_DESVIO_POR_OMISION);
+}
+
+#[test]
+fn diez_victorias_y_cinco_empates_si_declaran_desvio() {
+    // Beta(13,5, 3,5): la alternativa gana diez veces y empata cinco. Con el tratamiento viejo
+    // (empate = derrota) sería Beta(11, 6) = 0,94; con el nuevo es más contundente porque reparte
+    // el empate, y en los dos casos supera el umbral. Lo que se fija es que el nuevo NO lo hunde.
+    let unos = Evidencia {
+        aciertos: 10,
+        empates: 5,
+        fallos: 0,
+    };
+    assert!(
+        unos.probabilidad_de_ganar() > UMBRAL_DE_DESVIO_POR_OMISION,
+        "P = {} no supera el umbral {}",
+        unos.probabilidad_de_ganar(),
+        UMBRAL_DE_DESVIO_POR_OMISION
+    );
+}
+
+#[test]
+fn el_tratamiento_viejo_hundia_estos_mismos_numeros() {
+    // La demostración del defecto: 10 victorias y 5 empates contados como derrotas dan Beta(11,6),
+    // que se queda por debajo del umbral. El mismo registro, dos veredictos opuestos.
+    let viejo = Evidencia {
+        aciertos: 10,
+        empates: 0,
+        fallos: 5,
+    };
+    let nuevo = Evidencia {
+        aciertos: 10,
+        empates: 5,
+        fallos: 0,
+    };
+    assert!(
+        viejo.probabilidad_de_ganar() < UMBRAL_DE_DESVIO_POR_OMISION,
+        "el tratamiento viejo debería quedarse corto, y da {}",
+        viejo.probabilidad_de_ganar()
+    );
+    assert!(
+        nuevo.probabilidad_de_ganar() > viejo.probabilidad_de_ganar(),
+        "el empate no puede pesar más que una derrota"
+    );
+}
+
+#[test]
+fn un_empate_no_infla_la_confianza_de_quien_va_perdiendo() {
+    // La contrapartida, que es lo que impide que el fix abra falsos positivos: con más derrotas que
+    // victorias, añadir empates no puede subir la probabilidad por encima del umbral.
+    let perdiendo = Evidencia {
+        aciertos: 3,
+        empates: 20,
+        fallos: 12,
+    };
+    assert!(
+        perdiendo.probabilidad_de_ganar() < UMBRAL_DE_DESVIO_POR_OMISION,
+        "P = {} con 3 victorias y 12 derrotas",
+        perdiendo.probabilidad_de_ganar()
+    );
+    assert!(perdiendo.probabilidad_de_ganar() < 0.5);
+}
+
+#[test]
+fn la_fraccion_continua_reproduce_la_identidad_binomial() {
+    // Dos implementaciones independientes de la misma probabilidad. La identidad binomial sólo vale
+    // para parámetros enteros; la fracción continua vale para cualquiera. Si discrepan donde las dos
+    // son válidas, una de las dos está mal, y ésta es la única forma de saberlo.
+    for aciertos in 0..12_usize {
+        for fallos in 0..12_usize {
+            let enteros = Evidencia {
+                aciertos,
+                empates: 0,
+                fallos,
+            };
+            let por_identidad = enteros.probabilidad_de_ganar();
+            let por_fraccion =
+                1.0 - super::beta_regularizada(0.5, aciertos as f64 + 1.0, fallos as f64 + 1.0);
+            assert!(
+                (f64::from(por_identidad) - por_fraccion).abs() < 1e-6,
+                "aciertos={aciertos} fallos={fallos}: identidad {por_identidad} frente a \
+                 fracción {por_fraccion}"
+            );
+        }
+    }
+}
+
+#[test]
+fn la_beta_incompleta_acierta_en_los_casos_conocidos() {
+    // Tres valores calculables a mano. Sin ellos, la fracción continua podría converger a cualquier
+    // cosa y el test anterior seguiría pasando si la identidad binomial también estuviera mal.
+    //
+    // `I_x(a, b)` es la CDF de `Beta(a, b)`, no su cola: `Beta(3, 1)` tiene densidad `3x²` y CDF
+    // `x³`, así que `I(3,1)` en ½ vale `0,125` y `I(1,3)` vale `0,875`.
+    assert!((super::beta_regularizada(0.5, 1.0, 1.0) - 0.5).abs() < 1e-12);
+    assert!((super::beta_regularizada(0.5, 3.0, 1.0) - 0.125).abs() < 1e-12);
+    assert!((super::beta_regularizada(0.5, 1.0, 3.0) - 0.875).abs() < 1e-12);
+    // Simetría: a y b intercambiados dan el complementario.
+    for (a, b) in [(0.5_f64, 1.5_f64), (2.5, 1.5), (0.5, 0.5), (4.0, 0.5)] {
+        let directo = super::beta_regularizada(0.5, a, b);
+        let simetrico = super::beta_regularizada(0.5, b, a);
+        assert!(
+            (directo + simetrico - 1.0).abs() < 1e-10,
+            "I(a={a}, b={b}) + I(b={b}, a={a}) = {}, debería ser 1",
+            directo + simetrico
+        );
+    }
+}
+
+#[test]
+fn los_empates_no_estrechan_la_cota_de_clopper_pearson() {
+    // La cota es un contraste de signos: `n` son los discordantes. Si los empates entraran en `n`,
+    // la cota se estrecharía con observaciones que no informan de la dirección.
+    let con_empates = Evidencia {
+        aciertos: 9,
+        empates: 50,
+        fallos: 1,
+    };
+    let sin_empates = Evidencia {
+        aciertos: 9,
+        empates: 0,
+        fallos: 1,
+    };
+    assert_eq!(con_empates.discordantes(), sin_empates.discordantes());
+    assert_eq!(
+        con_empates.cota_inferior_de_ganar(0.05),
+        sin_empates.cota_inferior_de_ganar(0.05)
+    );
+    assert_eq!(con_empates.total(), 60, "total sí cuenta los empates");
+}
+
+#[test]
+fn los_tres_contadores_reproducen_el_adr_0031_sin_empates() {
+    // El criterio de detención del ticket: con empates a cero, nada puede cambiar respecto de lo
+    // que midió el ADR 0031. Se comprueba sobre la tabla que la política usa de verdad.
+    for aciertos in 0..20_usize {
+        for fallos in 0..20_usize {
+            let viejo = Evidencia {
+                aciertos,
+                empates: 0,
+                fallos,
+            };
+            let a = aciertos + 1;
+            let b = fallos + 1;
+            let identidad = super::binomial_cdf(a - 1, a + b - 1, 0.5) as f32;
+            assert!(
+                (viejo.probabilidad_de_ganar() - identidad).abs() < 1e-6,
+                "({aciertos}, {fallos}) cambió sin empates"
+            );
+        }
+    }
+}
+
+#[test]
+fn una_evidencia_publicada_sin_empates_sigue_cargando() {
+    // `serde(default)` sobre `empates` es lo que permite leer los volcados anteriores al prompt 59.
+    // Sin él, `deny_unknown_fields` no estorba pero el campo ausente sí rompería.
+    let json = r#"{"aciertos": 12, "fallos": 8}"#;
+    let cargada: Evidencia = serde_json::from_str(json).expect("debe cargar sin empates");
+    assert_eq!(cargada.aciertos, 12);
+    assert_eq!(cargada.fallos, 8);
+    assert_eq!(cargada.empates, 0);
 }
