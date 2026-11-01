@@ -1,0 +1,855 @@
+{
+  "modelo": "ncm-transformer-v1-d64.pt",
+  "tareas": [
+    {
+      "id": "m01",
+      "categoria": "matematicas",
+      "perplejidad": 135.17025724563334,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m02",
+      "categoria": "matematicas",
+      "perplejidad": 160.84405225439542,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m03",
+      "categoria": "matematicas",
+      "perplejidad": 131.4640142286891,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m04",
+      "categoria": "matematicas",
+      "perplejidad": 302.98350345530827,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m05",
+      "categoria": "matematicas",
+      "perplejidad": 297.16251980700537,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m06",
+      "categoria": "matematicas",
+      "perplejidad": 82.63513140857602,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m07",
+      "categoria": "matematicas",
+      "perplejidad": 176.74051097333583,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m08",
+      "categoria": "matematicas",
+      "perplejidad": 130.79285184875613,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m09",
+      "categoria": "matematicas",
+      "perplejidad": 79.19872206255937,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m10",
+      "categoria": "matematicas",
+      "perplejidad": 296.7575393606764,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m11",
+      "categoria": "matematicas",
+      "perplejidad": 722.1531558783429,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m12",
+      "categoria": "matematicas",
+      "perplejidad": 193.2330439591155,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m13",
+      "categoria": "matematicas",
+      "perplejidad": 140.3478164736795,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m14",
+      "categoria": "matematicas",
+      "perplejidad": 45.99800483797417,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m15",
+      "categoria": "matematicas",
+      "perplejidad": 109.27120096207602,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m16",
+      "categoria": "matematicas",
+      "perplejidad": 370.34885035344035,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m17",
+      "categoria": "matematicas",
+      "perplejidad": 494.46172827028556,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m18",
+      "categoria": "matematicas",
+      "perplejidad": 60.76709923503138,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m19",
+      "categoria": "matematicas",
+      "perplejidad": 302.1245264260088,
+      "normalizada": 1.0
+    },
+    {
+      "id": "m20",
+      "categoria": "matematicas",
+      "perplejidad": 320.1756901537848,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c01",
+      "categoria": "codigo",
+      "perplejidad": 65.5300584798947,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c02",
+      "categoria": "codigo",
+      "perplejidad": 39.043947549116844,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c03",
+      "categoria": "codigo",
+      "perplejidad": 53.69154953383413,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c04",
+      "categoria": "codigo",
+      "perplejidad": 47.24119713804729,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c05",
+      "categoria": "codigo",
+      "perplejidad": 44.87347379496763,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c06",
+      "categoria": "codigo",
+      "perplejidad": 57.49399829517451,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c07",
+      "categoria": "codigo",
+      "perplejidad": 78.00101801289216,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c08",
+      "categoria": "codigo",
+      "perplejidad": 73.26078123356076,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c09",
+      "categoria": "codigo",
+      "perplejidad": 63.969856465122426,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c10",
+      "categoria": "codigo",
+      "perplejidad": 49.25538348753162,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c11",
+      "categoria": "codigo",
+      "perplejidad": 211.41997328650876,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c12",
+      "categoria": "codigo",
+      "perplejidad": 53.46609823904887,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c13",
+      "categoria": "codigo",
+      "perplejidad": 69.60918707645118,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c14",
+      "categoria": "codigo",
+      "perplejidad": 62.28460870733913,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c15",
+      "categoria": "codigo",
+      "perplejidad": 30.632299945485965,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c16",
+      "categoria": "codigo",
+      "perplejidad": 66.78757799573359,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c17",
+      "categoria": "codigo",
+      "perplejidad": 76.90326784647542,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c18",
+      "categoria": "codigo",
+      "perplejidad": 57.998695165863836,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c19",
+      "categoria": "codigo",
+      "perplejidad": 63.55599143593835,
+      "normalizada": 1.0
+    },
+    {
+      "id": "c20",
+      "categoria": "codigo",
+      "perplejidad": 65.75692976619703,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k01",
+      "categoria": "conocimiento",
+      "perplejidad": 246.7439911370155,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k02",
+      "categoria": "conocimiento",
+      "perplejidad": 180.2520167376115,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k03",
+      "categoria": "conocimiento",
+      "perplejidad": 199.2947775149341,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k04",
+      "categoria": "conocimiento",
+      "perplejidad": 98.27559318349387,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k05",
+      "categoria": "conocimiento",
+      "perplejidad": 1020.8656660574563,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k06",
+      "categoria": "conocimiento",
+      "perplejidad": 377.83615147955544,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k07",
+      "categoria": "conocimiento",
+      "perplejidad": 283.9058133376132,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k08",
+      "categoria": "conocimiento",
+      "perplejidad": 227.4296096006392,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k09",
+      "categoria": "conocimiento",
+      "perplejidad": 206.7814947597441,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k10",
+      "categoria": "conocimiento",
+      "perplejidad": 143.59059387293752,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k11",
+      "categoria": "conocimiento",
+      "perplejidad": 97.87527667928295,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k12",
+      "categoria": "conocimiento",
+      "perplejidad": 289.50521571598705,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k13",
+      "categoria": "conocimiento",
+      "perplejidad": 166.4185906261317,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k14",
+      "categoria": "conocimiento",
+      "perplejidad": 2119.188859548341,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k15",
+      "categoria": "conocimiento",
+      "perplejidad": 170.4839841013337,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k16",
+      "categoria": "conocimiento",
+      "perplejidad": 434.64709075544135,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k17",
+      "categoria": "conocimiento",
+      "perplejidad": 262.95736807683153,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k18",
+      "categoria": "conocimiento",
+      "perplejidad": 136.2839480405704,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k19",
+      "categoria": "conocimiento",
+      "perplejidad": 861.4002191141184,
+      "normalizada": 1.0
+    },
+    {
+      "id": "k20",
+      "categoria": "conocimiento",
+      "perplejidad": 321.3276806138911,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x01",
+      "categoria": "creatividad",
+      "perplejidad": 77.96498556155463,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x02",
+      "categoria": "creatividad",
+      "perplejidad": 180.56540783830192,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x03",
+      "categoria": "creatividad",
+      "perplejidad": 62.991130262897926,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x04",
+      "categoria": "creatividad",
+      "perplejidad": 182.6225222931282,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x05",
+      "categoria": "creatividad",
+      "perplejidad": 245.16563700322317,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x06",
+      "categoria": "creatividad",
+      "perplejidad": 121.2244349119018,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x07",
+      "categoria": "creatividad",
+      "perplejidad": 94.97146417959165,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x08",
+      "categoria": "creatividad",
+      "perplejidad": 378.39868873634066,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x09",
+      "categoria": "creatividad",
+      "perplejidad": 48.52339167587031,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x10",
+      "categoria": "creatividad",
+      "perplejidad": 166.25956075068558,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x11",
+      "categoria": "creatividad",
+      "perplejidad": 167.72966622858638,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x12",
+      "categoria": "creatividad",
+      "perplejidad": 212.3851344647889,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x13",
+      "categoria": "creatividad",
+      "perplejidad": 210.00598297324254,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x14",
+      "categoria": "creatividad",
+      "perplejidad": 126.44380416715175,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x15",
+      "categoria": "creatividad",
+      "perplejidad": 84.46912714719821,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x16",
+      "categoria": "creatividad",
+      "perplejidad": 160.2131608967733,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x17",
+      "categoria": "creatividad",
+      "perplejidad": 89.64023852449094,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x18",
+      "categoria": "creatividad",
+      "perplejidad": 87.36691073751196,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x19",
+      "categoria": "creatividad",
+      "perplejidad": 118.3871978530309,
+      "normalizada": 1.0
+    },
+    {
+      "id": "x20",
+      "categoria": "creatividad",
+      "perplejidad": 56.16472221724781,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r01",
+      "categoria": "razonamiento",
+      "perplejidad": 128.25073524635093,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r02",
+      "categoria": "razonamiento",
+      "perplejidad": 120.06079019420197,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r03",
+      "categoria": "razonamiento",
+      "perplejidad": 138.04107275462013,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r04",
+      "categoria": "razonamiento",
+      "perplejidad": 138.04199428127592,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r05",
+      "categoria": "razonamiento",
+      "perplejidad": 45.53162132344345,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r06",
+      "categoria": "razonamiento",
+      "perplejidad": 129.6713417565663,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r07",
+      "categoria": "razonamiento",
+      "perplejidad": 150.05881783243015,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r08",
+      "categoria": "razonamiento",
+      "perplejidad": 204.40643108019123,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r09",
+      "categoria": "razonamiento",
+      "perplejidad": 124.06865894337835,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r10",
+      "categoria": "razonamiento",
+      "perplejidad": 230.71563877251307,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r11",
+      "categoria": "razonamiento",
+      "perplejidad": 144.94316852660953,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r12",
+      "categoria": "razonamiento",
+      "perplejidad": 86.4791822239128,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r13",
+      "categoria": "razonamiento",
+      "perplejidad": 108.83164749100425,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r14",
+      "categoria": "razonamiento",
+      "perplejidad": 138.10249938191131,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r15",
+      "categoria": "razonamiento",
+      "perplejidad": 88.80060399235248,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r16",
+      "categoria": "razonamiento",
+      "perplejidad": 127.29965417048572,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r17",
+      "categoria": "razonamiento",
+      "perplejidad": 259.51166437065655,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r18",
+      "categoria": "razonamiento",
+      "perplejidad": 186.77757677642703,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r19",
+      "categoria": "razonamiento",
+      "perplejidad": 92.24524888209203,
+      "normalizada": 1.0
+    },
+    {
+      "id": "r20",
+      "categoria": "razonamiento",
+      "perplejidad": 64.47628203320038,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d01",
+      "categoria": "depuracion",
+      "perplejidad": 131.28291118011091,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d02",
+      "categoria": "depuracion",
+      "perplejidad": 138.9208256198665,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d03",
+      "categoria": "depuracion",
+      "perplejidad": 126.24788293640745,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d04",
+      "categoria": "depuracion",
+      "perplejidad": 122.63789246056766,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d05",
+      "categoria": "depuracion",
+      "perplejidad": 104.69122271787117,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d06",
+      "categoria": "depuracion",
+      "perplejidad": 187.81051929506083,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d07",
+      "categoria": "depuracion",
+      "perplejidad": 149.7571651574469,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d08",
+      "categoria": "depuracion",
+      "perplejidad": 87.61029231984675,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d09",
+      "categoria": "depuracion",
+      "perplejidad": 216.88946709222304,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d10",
+      "categoria": "depuracion",
+      "perplejidad": 263.2736609026025,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d11",
+      "categoria": "depuracion",
+      "perplejidad": 126.0040691605465,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d12",
+      "categoria": "depuracion",
+      "perplejidad": 166.11248450734823,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d13",
+      "categoria": "depuracion",
+      "perplejidad": 104.47673395732062,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d14",
+      "categoria": "depuracion",
+      "perplejidad": 142.51814406708402,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d15",
+      "categoria": "depuracion",
+      "perplejidad": 117.77375452863734,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d16",
+      "categoria": "depuracion",
+      "perplejidad": 187.43369203437064,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d17",
+      "categoria": "depuracion",
+      "perplejidad": 124.12972765222678,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d18",
+      "categoria": "depuracion",
+      "perplejidad": 116.15015180325908,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d19",
+      "categoria": "depuracion",
+      "perplejidad": 58.50031812342118,
+      "normalizada": 1.0
+    },
+    {
+      "id": "d20",
+      "categoria": "depuracion",
+      "perplejidad": 101.98531327939855,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h01",
+      "categoria": "uso_herramientas",
+      "perplejidad": 344.039971495942,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h02",
+      "categoria": "uso_herramientas",
+      "perplejidad": 432.3707705955684,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h03",
+      "categoria": "uso_herramientas",
+      "perplejidad": 215.9915685115231,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h04",
+      "categoria": "uso_herramientas",
+      "perplejidad": 348.0786417481509,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h05",
+      "categoria": "uso_herramientas",
+      "perplejidad": 426.7291414189316,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h06",
+      "categoria": "uso_herramientas",
+      "perplejidad": 366.699402667893,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h07",
+      "categoria": "uso_herramientas",
+      "perplejidad": 284.22805758456866,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h08",
+      "categoria": "uso_herramientas",
+      "perplejidad": 401.01793697669586,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h09",
+      "categoria": "uso_herramientas",
+      "perplejidad": 288.7024838988069,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h10",
+      "categoria": "uso_herramientas",
+      "perplejidad": 262.5139947039036,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h11",
+      "categoria": "uso_herramientas",
+      "perplejidad": 731.3429402522867,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h12",
+      "categoria": "uso_herramientas",
+      "perplejidad": 424.25894591958536,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h13",
+      "categoria": "uso_herramientas",
+      "perplejidad": 954.9810285727383,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h14",
+      "categoria": "uso_herramientas",
+      "perplejidad": 1293.323931916907,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h15",
+      "categoria": "uso_herramientas",
+      "perplejidad": 340.34258621404143,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h16",
+      "categoria": "uso_herramientas",
+      "perplejidad": 509.2241137662142,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h17",
+      "categoria": "uso_herramientas",
+      "perplejidad": 1762.597845476219,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h18",
+      "categoria": "uso_herramientas",
+      "perplejidad": 1041.8063862041722,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h19",
+      "categoria": "uso_herramientas",
+      "perplejidad": 844.3413549973176,
+      "normalizada": 1.0
+    },
+    {
+      "id": "h20",
+      "categoria": "uso_herramientas",
+      "perplejidad": 511.7930193748195,
+      "normalizada": 1.0
+    }
+  ],
+  "correlacion_dificultad": -0.06557252661746872,
+  "auc_por_categoria": {
+    "codigo": 0.07083333333333333,
+    "conocimiento": 0.7166666666666667,
+    "creatividad": 0.3983333333333333,
+    "depuracion": 0.415,
+    "matematicas": 0.5641666666666667,
+    "razonamiento": 0.39958333333333335,
+    "uso_herramientas": 0.9354166666666667
+  }
+}
