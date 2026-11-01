@@ -38,16 +38,16 @@ docs/operations/volume-verdict-v39.md
 ```
 
 Los cinco recibieron la nota de coherencia del ticket 4, y el ADR 0035 además la enmienda del
-ticket 5. Se comprueba con una línea:
+ticket 5. Se comprueba con un script, que responde **cuáles** y **desde qué commit**:
 
 ```bash
-tr -d '\r' < examples/ncm-test-manifest.txt |
-  while read -r ruta; do
-    case "$ruta" in \#*|'') continue;; esac
-    n=$(git log --oneline <commit-de-la-medicion>..HEAD -- "$ruta" | wc -l)
-    [ "$n" -gt 0 ] && echo "$n  $ruta"
-  done
+scripts/check-corpus-drift.sh          # desde la medición registrada en el JSON
+scripts/check-corpus-drift.sh <commit> # desde un commit concreto
 ```
+
+La puerta de release (`check-release-gate.py`) dice *«la cifra está desactualizada»* comparando
+SHA-256; este script dice *«cambiaron estos cinco, y por estos commits»*, que es la pregunta
+siguiente.
 
 **Ninguno de los cinco entró ni salió del conjunto, y el codificador no cambió.** La cifra se movió
 igual. Ésa es la lección: congelar la lista no congela la cifra.

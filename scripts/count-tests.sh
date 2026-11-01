@@ -186,6 +186,23 @@ BENCH_TASKS="$(grep -E '^[[:space:]]*tarea(_con_herramienta)?!\(' \
 [[ "$BENCH_TASKS" =~ ^[0-9]+$ && "$BENCH_TASKS" -gt 0 ]] ||
     die "no se pudo contar el banco: BENCH_TASKS='$BENCH_TASKS'"
 
+# --- el guardián que faltaba: documentos escritos pero sin versionar --------------
+# `git ls-files` lee el ÍNDICE, no el disco. Un `.md` nuevo que aún no se ha añadido no cuenta,
+# así que el recuento que se publica es el de antes de crearlo y **el commit queda mentiroso**:
+# declara 201 documentos con 202 en el árbol. Pasó en el prompt 58 (commit `e48740c`) y dejó
+# `verify.sh` en rojo en la punta publicada, con la cifra equivocada dentro del propio commit.
+#
+# Un guardián que avisa después no sirve: cuando `check_metrics.py` lo nota, el número ya está
+# publicado. Este avisa **antes**, en el único momento en que arreglarlo es gratis.
+SIN_VERSIONAR="$(
+    git ls-files --others --exclude-standard 'docs/*.md' 'docs/**/*.md' 2>/dev/null | grep -c . || true
+)"
+if [[ "$SIN_VERSIONAR" =~ ^[0-9]+$ && "$SIN_VERSIONAR" -gt 0 ]]; then
+    printf '  ! hay %s documento(s) bajo docs/ sin versionar:\n' "$SIN_VERSIONAR" >&2
+    git ls-files --others --exclude-standard 'docs/*.md' 'docs/**/*.md' | sed 's/^/        /' >&2
+    die "añádelos con \`git add\` antes de contar, o el recuento que publiques será falso"
+fi
+
 DOCS_COUNT="$(
     git ls-files 'docs/*.md' 'docs/**/*.md' | sort -u | grep -c . || true
 )"
