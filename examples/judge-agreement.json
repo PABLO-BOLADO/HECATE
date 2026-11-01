@@ -1,0 +1,65 @@
+{
+  "generado_por": "scripts/measure-judge-agreement.py",
+  "muestras": 560,
+  "jueces": [
+    "MockEvaluator",
+    "ReferenceEvaluator",
+    "EmbeddingJudge",
+    "GradedJudge",
+    "MultiCriteriaJudge"
+  ],
+  "parejas": [
+    {
+      "a": "MockEvaluator",
+      "b": "ReferenceEvaluator",
+      "kappa": -0.214701
+    },
+    {
+      "a": "MockEvaluator",
+      "b": "EmbeddingJudge",
+      "kappa": 0.00088
+    },
+    {
+      "a": "MockEvaluator",
+      "b": "GradedJudge",
+      "kappa": -0.118833
+    },
+    {
+      "a": "MockEvaluator",
+      "b": "MultiCriteriaJudge",
+      "kappa": 0.00088
+    },
+    {
+      "a": "ReferenceEvaluator",
+      "b": "EmbeddingJudge",
+      "kappa": 0.327078
+    },
+    {
+      "a": "ReferenceEvaluator",
+      "b": "GradedJudge",
+      "kappa": 0.680479
+    },
+    {
+      "a": "ReferenceEvaluator",
+      "b": "MultiCriteriaJudge",
+      "kappa": 0.353887
+    },
+    {
+      "a": "EmbeddingJudge",
+      "b": "GradedJudge",
+      "kappa": 0.217158
+    },
+    {
+      "a": "EmbeddingJudge",
+      "b": "MultiCriteriaJudge",
+      "kappa": 0.957143
+    },
+    {
+      "a": "GradedJudge",
+      "b": "MultiCriteriaJudge",
+      "kappa": 0.235925
+    }
+  ],
+  "kappa_maximo": 0.957143,
+  "alfa_krippendorff": -2.061053
+}

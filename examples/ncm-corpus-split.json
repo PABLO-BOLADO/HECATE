@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 155,
+    "train": 156,
     "validacion": 19,
     "test": 13
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "4ffc2d760a6256035ee64b85fedddc19d73345657ac7110c518a0fd5b7165031",
+      "sha256": "ce9112b3829a16f2c5823b9e15565508212f237a833faa2f1843131bf0d424c2",
       "cubo": 21
     },
     {
@@ -408,6 +408,11 @@
       "cubo": 8
     },
     {
+      "ruta": "docs/benchmarks/judge-agreement.md",
+      "sha256": "f3583b5f26fefa266bb9cd4c5d499e1bb9db0fa9cec17a543aabbb49985834e5",
+      "cubo": 65
+    },
+    {
       "ruta": "docs/benchmarks/judge-embedding.md",
       "sha256": "6acc6860939c5e6f23cb4204264e8ef98adc4da9ebb3e3e43c908e128e6aae55",
       "cubo": 59
@@ -779,7 +784,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "406c8e5217bc47dbb9d76777a459363f05b3e990cfed5c05b87959ded74e044d",
+      "sha256": "4181f522fbbfda04ba93ae5e788e656fb0187e6333e85012b7b3e70df5991efa",
       "cubo": 28
     }
   ],
