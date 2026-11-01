@@ -133,7 +133,8 @@ use mesh_discovery::{GossipMessage, GossipPayload, NodeRegistry};
 use mesh_orchestrator::{HecateModeController, ModeController, NodeMode};
 use mesh_router::{
     BayesianPeerEstimator, DECAIMIENTO_LENTO, ExpertHandle, ExpertRegistry, ExpertRouter,
-    LAMBDA_INCERTIDUMBRE, LatencyEstimate, LocalFirstExpertRouter, NodeId, Query, SkillTag,
+    LAMBDA_INCERTIDUMBRE, LatencyEstimate, LocalFirstExpertRouter, NodeId,
+    PoliticaDeRepartoConReferencia, Query, SkillTag,
 };
 use mesh_worker_net::backend::http::{Endpoint, get, post_json, post_json_with_headers};
 use mesh_worker_net::{CompletionRequest, ForwardAdmission, ForwardDecision, InferenceBackend};
@@ -774,7 +775,67 @@ impl PeerReliability {
     ///
     /// El cociente se acota a [`RANGO_CALIDAD_RELATIVA`] porque una media de 0,02 con una nota de
     /// 0,9 daría 45, y un solo par con suerte arrastraría el orden durante decenas de peticiones.
+    /// Anota una nota **sin origen declarado**: cuenta con confianza plena.
+    ///
+    /// # Por que vive bajo `cfg(test)`
+    ///
+    /// Porque en el camino de la peticion ya no se usa: `medir_calidad` construye una
+    /// [`mesh_router::Nota`] con su origen y llama a
+    /// [`Self::registrar_calidad_con_prompt_y_nota`]. Dejarla accesible invitaria a puntuar sin
+    /// origen —que es exactamente el defecto que este ticket cierra: una nota sin referencia
+    /// entrando en el orden como si fuera una comparacion—. Los tests la usan para fijar el
+    /// comportamiento del cociente sin la ponderacion, que es su linea base.
+    ///
+    /// Es el mismo criterio que [`Self::calidad_de`] y `MockEvaluator::with_saturation`: lo que no
+    /// debe usarse desde produccion se compila solo para pruebas, y si alguien lo llamara desde el
+    /// camino de la peticion no compilaria y se enteraria.
+    #[cfg(test)]
     pub fn registrar_calidad_con_prompt(&self, peer: &str, prompt: &str, nota: f32) -> f32 {
+        self.registrar_calidad_con_prompt_y_confianza(peer, prompt, nota, 1.0)
+    }
+
+    /// Anota una [`mesh_router::Nota`] conservando **de donde salio**.
+    ///
+    /// # Por que existe
+    ///
+    /// Porque una nota sin referencia y una con referencia no son la misma afirmacion, y hasta el
+    /// prompt 61 el nodo las metia en la misma media sin distinguirlas. `Nota` ya lleva la
+    /// distincion; lo que faltaba era que no se perdiera al entrar en la EWMA.
+    ///
+    /// # Que hace la confianza
+    ///
+    /// Pondera el cociente hacia el valor neutro (`1.0`, lo que vale una primera observacion):
+    ///
+    /// ```text
+    /// cociente_ponderado = 1 + confianza * (cociente - 1)
+    /// ```
+    ///
+    /// Con confianza 1 el cociente pasa intacto; con confianza 0 la observacion no mueve el orden.
+    /// Una nota sin referencia **informa menos sin mentir**: sigue contando para la media del prompt
+    /// —es una medida real de esa respuesta— pero no arrastra el orden del router como si fuera una
+    /// comparacion contra algo.
+    ///
+    /// # Por que no se descarta la nota sin referencia
+    ///
+    /// Porque descartarla dejaria a los pares sin medida cuando el cliente no manda referencia, y el
+    /// desempate volveria a la latencia pura. Ponderar y descartar no son lo mismo, y el ADR 0031 se
+    /// equivoco por no distinguir «no vale» de «vale menos».
+    pub fn registrar_calidad_con_prompt_y_nota(
+        &self,
+        peer: &str,
+        prompt: &str,
+        nota: mesh_router::Nota,
+    ) -> f32 {
+        self.registrar_calidad_con_prompt_y_confianza(peer, prompt, nota.valor(), nota.confianza())
+    }
+
+    fn registrar_calidad_con_prompt_y_confianza(
+        &self,
+        peer: &str,
+        prompt: &str,
+        nota: f32,
+        confianza: f32,
+    ) -> f32 {
         let alpha = mesh_worker_net::EWMA_ALPHA as f32;
         // Una observación actualiza **los dos** ejes: la nota absoluta, que se publica en
         // `/health`, y el cociente, que es el que ordena. Se hace aquí y no en quien llama para
@@ -809,6 +870,15 @@ impl PeerReliability {
                 }
                 _ => 1.0,
             }
+        };
+        // La confianza pondera el cociente hacia el neutro. Se aplica **aqui**, antes de que el
+        // cociente entre en la EWMA y en el bayesiano, para que los tres ejes lean el mismo numero:
+        // ponderar despues de actualizar exigiria deshacer una actualizacion, y eso es la clase de
+        // aritmetica que se rompe sin que nadie lo note.
+        let proporcion = if confianza >= 1.0 {
+            proporcion
+        } else {
+            confianza.clamp(0.0, 1.0).mul_add(proporcion - 1.0, 1.0)
         };
         let mut relativa = self
             .calidad_relativa
@@ -1079,6 +1149,23 @@ pub struct PromptRequest {
     /// cancelable, que es exactamente lo que era antes de que esto existiera.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub request_id: Option<String>,
+    /// Respuesta de referencia contra la que se puede puntuar lo que se genere.
+    ///
+    /// # Por que viaja en la peticion y no en una tabla aparte
+    ///
+    /// Porque **solo quien pregunta sabe cual es la respuesta correcta**. El nodo no tiene forma de
+    /// deducirla, y una tabla de referencias por prompt en el nodo obligaria a mantener el banco de
+    /// tareas en produccion: exactamente lo que el ADR 0029 cerro.
+    ///
+    /// # Que cambia cuando viene
+    ///
+    /// La nota de la respuesta se marca como `OrigenDeNota::Referencia`, con confianza plena. Sin
+    /// referencia, la nota es `SinReferencia` y su confianza esta topada por
+    /// `CONFIANZA_SIN_REFERENCIA_MAXIMA`, que esta **por debajo** del umbral minimo de la politica.
+    /// Esa es la distincion que el ADR 0031 dijo que faltaba: dos notas de 0,7 no son la misma
+    /// afirmacion segun haya o no con que compararlas.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub referencia: Option<String>,
 }
 
 /// Cuerpo de `POST /v1/cancel`.
@@ -3193,19 +3280,31 @@ impl IngressState {
     /// querer apagar, y el enrutado por calidad tiene que seguir funcionando sin él. Si las dos
     /// cosas estuvieran atadas, apagar el registro cambiaría a quién se enruta, y eso convierte
     /// un instrumento de observación en un parámetro de comportamiento sin decirlo.
-    fn medir_calidad(&self, prompt: &str, peer: &str, status: u16, value: &serde_json::Value) {
+    fn medir_calidad(
+        &self,
+        prompt: &str,
+        referencia: Option<&str>,
+        peer: &str,
+        status: u16,
+        value: &serde_json::Value,
+    ) {
         if status >= 400 {
             return;
         }
         let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
             return;
         };
-        let nota = self.evaluator.score(prompt, texto);
-        // Una sola llamada: registra la nota absoluta (para `/health`) y el cociente relativo al
-        // prompt (que es lo que el router usa para ordenar). Sin él no se puede saber si un 0,8 es
-        // bueno o flojo, y compararlo entre preguntas distintas es lo que hacía la fila 23.
+        let valor = self.evaluator.score(prompt, texto);
+        // La nota se construye **con su origen**: `PoliticaDeRepartoConReferencia::puntuar` es el
+        // unico sitio del repositorio que decide la confianza segun haya referencia o no, y tenerlo
+        // en una sola funcion es lo que impide que el nodo y el arnes de medidas la calculen cada
+        // uno a su manera. Aqui no se usa la politica para DECIDIR —el ingress no enruta por
+        // `Requisitos`— sino para **puntuar**, que es la mitad del contrato que si aplica en este
+        // camino.
+        let politica = PoliticaDeRepartoConReferencia::nueva("");
+        let nota = politica.puntuar(referencia, valor);
         self.reliability
-            .registrar_calidad_con_prompt(peer, prompt, nota);
+            .registrar_calidad_con_prompt_y_nota(peer, prompt, nota);
     }
 
     /// Envía la petición a un par concreto y devuelve la respuesta tal cual llegó.
@@ -3231,6 +3330,7 @@ impl IngressState {
             );
         };
         let payload = PromptRequest {
+            referencia: request.referencia.clone(),
             prompt: request.prompt.clone(),
             model_id: Some(model_id.to_owned()),
             max_tokens: Some(max_tokens),
@@ -3267,7 +3367,13 @@ impl IngressState {
                 }
                 match serde_json::from_str::<serde_json::Value>(&response.body) {
                     Ok(value) => {
-                        self.medir_calidad(&request.prompt, node.as_str(), response.status, &value);
+                        self.medir_calidad(
+                            &request.prompt,
+                            request.referencia.as_deref(),
+                            node.as_str(),
+                            response.status,
+                            &value,
+                        );
                         self.tapar(&request.prompt, node.as_str(), response.status, &value);
                         (response.status, value)
                     }
@@ -6590,6 +6696,100 @@ mod tests {
         assert_eq!(
             registry.local[0].skill, None,
             "sin --skill, el experto local es de propósito general"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Ticket 3 del prompt 61: la referencia en el camino de la peticion
+    // -------------------------------------------------------------------------
+
+    #[test]
+    fn una_nota_con_referencia_pesa_mas_que_una_sin_ella() {
+        // Es la propiedad que el ADR 0031 dijo que faltaba: dos notas de 0,7 no son la misma
+        // afirmacion segun haya o no con que compararlas. Se comprueba sobre la EWMA real.
+        let fiabilidad = PeerReliability::new(3);
+        let politica = PoliticaDeRepartoConReferencia::nueva("");
+
+        // Primero se fija una media para el prompt, para que el cociente tenga contra que medirse.
+        fiabilidad.registrar_calidad_con_prompt("neutro", "pregunta", 0.5);
+        fiabilidad.registrar_calidad_con_prompt("neutro", "pregunta", 0.5);
+
+        let con = fiabilidad.registrar_calidad_con_prompt_y_nota(
+            "con",
+            "pregunta",
+            politica.puntuar(Some("la respuesta correcta"), 0.9),
+        );
+        let sin = fiabilidad.registrar_calidad_con_prompt_y_nota(
+            "sin",
+            "pregunta",
+            politica.puntuar(None, 0.9),
+        );
+
+        assert!(
+            (con - 1.8).abs() < 1e-4,
+            "una nota con referencia entra con su cociente pleno: {con}"
+        );
+        assert!(
+            sin < con,
+            "una nota sin referencia tiene que pesar menos: {sin} frente a {con}"
+        );
+        assert!(
+            sin > 1.0,
+            "pero sigue informando: {sin} no puede quedar en el neutro"
+        );
+    }
+
+    #[test]
+    fn la_referencia_no_puede_subir_la_confianza_de_una_nota_sin_referencia() {
+        // La contrapartida, que es lo que impide que el campo `referencia` se convierta en una
+        // forma de declarar confianza que no se tiene: el techo lo pone el tipo, no el llamante.
+        let politica = PoliticaDeRepartoConReferencia::nueva("");
+        let sin = politica.puntuar(None, 1.0);
+        assert!(sin.confianza() < 1.0);
+        assert!(!sin.sirve_para_desviar());
+        let con = politica.puntuar(Some("algo"), 1.0);
+        assert!(con.confianza() >= sin.confianza());
+        assert!(con.sirve_para_desviar());
+    }
+
+    #[test]
+    fn una_peticion_sin_referencia_se_comporta_exactamente_como_antes() {
+        // Criterio de detencion del ticket: si sin referencia algo cambia, el camino por defecto
+        // se degrada. Con `referencia: None` la nota tiene confianza parcial, pero la media
+        // absoluta del par —lo que publica `/health`— tiene que ser identica.
+        let fiabilidad = PeerReliability::new(3);
+        let politica = PoliticaDeRepartoConReferencia::nueva("");
+        fiabilidad.registrar_calidad_con_prompt_y_nota("a", "p", politica.puntuar(None, 0.8));
+        let absoluta = fiabilidad.calidad_de("a").expect("hay medida");
+        assert!(
+            (absoluta - 0.8).abs() < 1e-5,
+            "la nota absoluta es la de la respuesta, no la ponderada: {absoluta}"
+        );
+    }
+
+    #[test]
+    fn la_referencia_viaja_en_la_peticion_reenviada() {
+        // Un nodo que reenvia no puede perder la referencia: el que puntua puede ser el receptor, y
+        // sin ella puntuaria sin referencia una respuesta que si la tenia.
+        let peticion = PromptRequest {
+            prompt: "¿cuánto es 2 + 2?".to_owned(),
+            referencia: Some("4".to_owned()),
+            ..PromptRequest::default()
+        };
+        let json = serde_json::to_string(&peticion).expect("serializa");
+        assert!(json.contains("referencia"), "el campo viaja: {json}");
+        let vuelta: PromptRequest = serde_json::from_str(&json).expect("deserializa");
+        assert_eq!(vuelta.referencia.as_deref(), Some("4"));
+
+        // Y una peticion sin referencia no la inventa.
+        let sin = PromptRequest {
+            prompt: "hola".to_owned(),
+            ..PromptRequest::default()
+        };
+        let json = serde_json::to_string(&sin).expect("serializa");
+        assert!(
+            !json.contains("referencia"),
+            "no se serializa un nulo: {json}"
         );
     }
 }
