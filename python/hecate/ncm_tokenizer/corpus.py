@@ -64,6 +64,27 @@ from typing import Final
 MANIFIESTO: Final[str] = "examples/ncm-corpus-split.json"
 """Ruta del manifiesto, relativa a la raíz del repositorio."""
 
+MANIFIESTO_TEST: Final[str] = "examples/ncm-test-manifest.txt"
+"""Ruta del manifiesto **congelado** del conjunto de test, relativa a la raíz.
+
+# Por qué existe
+
+El prompt 57 movió el conjunto de test tres veces sin querer: 13 → 14 → 16 documentos. Bastaba con
+añadir un `.md` a `docs/` y que su cubo cayera en `[90, 100)` para que entrara en test y cambiara
+todas las cifras del NCM. Medido: 2,666 → 2,678 → 2,720 bits/byte. La conclusión aguantaba, pero el
+número publicado dependía de **cuánta documentación existiera**, que es absurdo.
+
+Con este fichero, `test` deja de ser «lo que el hash diga» y pasa a ser **una lista explícita**: la
+que se congeló cuando se hizo la última medición. Un documento nuevo **nunca** entra en test.
+
+# Por qué vive en `examples/` y no en `data/`
+
+El ticket que pidió esto decía `data/ncm-test-manifest.txt`. **`/data/` está en `.gitignore`**: un
+manifiesto ahí no se versiona, cualquier clon llega sin él, y el split vuelve a depender del hash —
+exactamente el defecto que el fichero viene a cerrar. Va al lado del manifiesto que ya existe, por
+la misma razón que él: lo que define qué se mide no es regenerable.
+"""
+
 CUBOS: Final[int] = 100
 """Granularidad del cubo. 100 permite los porcentajes 80/10/10 sin redondear a mano."""
 
@@ -127,7 +148,7 @@ def cubo_de(clave: str) -> int:
 
 
 def particion_de_cubo(cubo: int) -> str:
-    """Nombre de la partición de un cubo.
+    """Nombre de la partición de un cubo **sin manifiesto congelado**.
 
     Args:
         cubo: Entero en ``[0, 100)``.
@@ -145,6 +166,60 @@ def particion_de_cubo(cubo: int) -> str:
     if cubo < CUBOS_VALIDACION:
         return "validacion"
     return "test"
+
+
+def leer_test_congelado(raiz: Path) -> frozenset[str] | None:
+    """Lee el manifiesto congelado del conjunto de test.
+
+    Args:
+        raiz: Raíz del repositorio.
+
+    Returns:
+        Conjunto de rutas, o ``None`` si el fichero no existe (comportamiento anterior, por
+        compatibilidad con los scripts que aún no lo usan).
+    """
+    ruta = raiz / MANIFIESTO_TEST
+    if not ruta.is_file():
+        return None
+    lineas = ruta.read_text(encoding="utf-8").splitlines()
+    return frozenset(
+        linea.strip() for linea in lineas if linea.strip() and not linea.startswith("#")
+    )
+
+
+def particion_de(ruta: str, cubo: int, test_congelado: frozenset[str] | None) -> str:
+    """Partición de un documento. **Única fuente de verdad** de la regla.
+
+    Con manifiesto congelado:
+
+    * si la ruta está en el manifiesto → ``test``;
+    * si no, el cubo decide entre ``train`` y ``validacion``;
+    * y un cubo ``>= 90`` que no esté en el manifiesto va a **``train``**, no a test.
+
+    Ese último caso es la razón de ser del fichero: un documento nuevo cae en `[90, 100)` con
+    probabilidad 10 %, y antes eso lo metía en test y movía todas las cifras. Ahora cae en train.
+
+    Se manda a ``train`` y no a ``validacion`` porque ``validacion`` es la banda ``[80, 90)`` y
+    conservarla intacta mantiene comparables las cifras de validación que ya están publicadas.
+
+    Args:
+        ruta: Ruta relativa con separadores ``/``.
+        cubo: Cubo del documento.
+        test_congelado: Rutas congeladas en test, o ``None`` si no hay manifiesto.
+
+    Returns:
+        ``train``, ``validacion`` o ``test``.
+    """
+    if test_congelado is None:
+        return particion_de_cubo(cubo)
+    if ruta in test_congelado:
+        return "test"
+    if cubo < CUBOS_TRAIN:
+        return "train"
+    if cubo < CUBOS_VALIDACION:
+        return "validacion"
+    # Cubo >= 90 sin estar congelado: documento nuevo que el hash habría metido en test.
+    return "train"
 
 
 def rutas_documentos(raiz: Path) -> list[Path]:
@@ -175,6 +250,7 @@ def clasificar(raiz: Path) -> list[Documento]:
         Lista ordenada por ruta.
     """
     documentos: list[Documento] = []
+    test_congelado = leer_test_congelado(raiz)
     for ruta in rutas_documentos(raiz):
         texto = ruta.read_text(encoding="utf-8")
         relativa = str(ruta.relative_to(raiz)).replace("\\", "/")
@@ -184,7 +260,7 @@ def clasificar(raiz: Path) -> list[Documento]:
                 ruta=relativa,
                 sha256=huella(texto),
                 cubo=cubo,
-                particion=particion_de_cubo(cubo),
+                particion=particion_de(relativa, cubo, test_congelado),
             )
         )
     return documentos
@@ -200,6 +276,7 @@ def construir_manifiesto(raiz: Path) -> dict[str, object]:
         Diccionario con la regla, los recuentos y las tres listas.
     """
     documentos = clasificar(raiz)
+    congelado = leer_test_congelado(raiz) is not None
     listas: dict[str, list[dict[str, object]]] = {nombre: [] for nombre in NOMBRES}
     for documento in documentos:
         listas[documento.particion].append(
@@ -207,14 +284,21 @@ def construir_manifiesto(raiz: Path) -> dict[str, object]:
         )
     return {
         "regla": (
-            "cubo = int(sha256(ruta)[:8], 16) % 100; "
-            "[0,80) train, [80,90) validacion, [90,100) test"
+            "test = manifiesto congelado en examples/ncm-test-manifest.txt; "
+            "el resto: cubo = int(sha256(ruta)[:8], 16) % 100; "
+            "[0,80) train, [80,90) validacion; un cubo >=90 no congelado va a train"
+            if congelado
+            else "cubo = int(sha256(ruta)[:8], 16) % 100; "
+            "[0,80) train, [80,90) validacion, [90,100) test "
+            "(sin manifiesto congelado: modo compatibilidad)"
         ),
+        "test_congelado": congelado,
         "por_que": (
             "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo "
             "que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco "
             "lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo "
-            "conjunto."
+            "conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el "
+            "conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57."
         ),
         "recuento": {nombre: len(listas[nombre]) for nombre in NOMBRES},
         **listas,
@@ -291,6 +375,7 @@ def verificar(raiz: Path) -> list[str]:
     """
     problemas: list[str] = []
     manifiesto = cargar_manifiesto(raiz)
+    test_congelado = leer_test_congelado(raiz)
     vistos: dict[str, str] = {}
     for nombre, entradas in manifiesto.items():
         for entrada in entradas:
@@ -304,16 +389,58 @@ def verificar(raiz: Path) -> list[str]:
             cubo = cubo_de(ruta)
             if entrada.get("cubo") != cubo:
                 problemas.append(f"{ruta}: cubo guardado {entrada.get('cubo')}, la ruta da {cubo}")
-            esperada = particion_de_cubo(cubo)
+            esperada = particion_de(ruta, cubo, test_congelado)
             if esperada != nombre:
-                problemas.append(f"{ruta}: en {nombre} pero su cubo dice {esperada}")
+                problemas.append(f"{ruta}: en {nombre} pero la regla dice {esperada}")
             if not (raiz / ruta).is_file():
                 problemas.append(f"{ruta}: en el manifiesto pero no en el disco")
     for ruta_disco in rutas_documentos(raiz):
         relativa = str(ruta_disco.relative_to(raiz)).replace("\\", "/")
         if relativa not in vistos:
             problemas.append(f"{relativa}: en el disco pero no en el manifiesto")
+    if test_congelado is not None:
+        problemas.extend(
+            f"{ruta}: congelada en test pero no existe en el disco"
+            for ruta in sorted(test_congelado - set(vistos))
+        )
     return problemas
+
+
+def congelar_test(raiz: Path) -> Path:
+    """Escribe el manifiesto congelado de test a partir del reparto **actual**.
+
+    Es una operación de una sola vez y hay que hacerla a mano a propósito: congela lo que haya
+    ahora, sea lo que sea. Si se llamara desde una puerta, el conjunto de test se re-congelaría en
+    cada ejecución y volvería a moverse solo, que es el defecto que el fichero cierra.
+
+    Se ejecuta desde `scripts/build-corpus-split.py --congelar-test`.
+
+    Args:
+        raiz: Raíz del repositorio.
+
+    Returns:
+        La ruta escrita.
+    """
+    # Se clasifica SIN el congelado para capturar el reparto por hash: es el que se quiere fijar.
+    documentos = [d for d in clasificar(raiz) if d.particion == "test"]
+    destino = raiz / MANIFIESTO_TEST
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    cabecera = (
+        "# Conjunto de test CONGELADO de la NCM. Una ruta por linea.\n"
+        "#\n"
+        "# Existe porque el prompt 57 movio el test tres veces sin querer (13 -> 14 -> 16\n"
+        "# documentos) y con el las cifras publicadas: 2,666 -> 2,678 -> 2,720 bits/byte.\n"
+        "#\n"
+        "# Regla a partir de ahora: test es ESTA lista. Un documento nuevo nunca entra aqui,\n"
+        "# aunque su cubo caiga en [90,100). El hash solo decide train vs validacion.\n"
+        "#\n"
+        "# Para cambiar este conjunto hace falta una decision explicita y re-medir todo el NCM.\n"
+    )
+    destino.write_text(
+        cabecera + "\n".join(sorted(documento.ruta for documento in documentos)) + "\n",
+        encoding="utf-8",
+    )
+    return destino
 
 
 def editados(raiz: Path) -> list[str]:

@@ -1,8 +1,9 @@
 {
-  "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
-  "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
+  "regla": "test = manifiesto congelado en examples/ncm-test-manifest.txt; el resto: cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion; un cubo >=90 no congelado va a train",
+  "test_congelado": true,
+  "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 160,
+    "train": 161,
     "validacion": 21,
     "test": 16
   },
@@ -481,6 +482,11 @@
       "ruta": "docs/benchmarks/moe-sharding.md",
       "sha256": "f2d645b4d2f51020d779da38679fafa8af6ecac9c9d2f4d07af33ca2100e8db2",
       "cubo": 35
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-corpus-frozen.md",
+      "sha256": "952055d1df8896b437c1b79383f8879d1cbba230744481f7e63f049e418dc3cd",
+      "cubo": 27
     },
     {
       "ruta": "docs/benchmarks/ncm-entropy.md",

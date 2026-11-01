@@ -1,0 +1,25 @@
+# Conjunto de test CONGELADO de la NCM. Una ruta por linea.
+#
+# Existe porque el prompt 57 movio el test tres veces sin querer (13 -> 14 -> 16
+# documentos) y con el las cifras publicadas: 2,666 -> 2,678 -> 2,720 bits/byte.
+#
+# Regla a partir de ahora: test es ESTA lista. Un documento nuevo nunca entra aqui,
+# aunque su cubo caiga en [90,100). El hash solo decide train vs validacion.
+#
+# Para cambiar este conjunto hace falta una decision explicita y re-medir todo el NCM.
+docs/adr/0018-transport-frame-length.md
+docs/adr/0027-category-error-and-restoration.md
+docs/adr/0035-diagnosis-revised.md
+docs/architecture/expert-catalog.md
+docs/architecture/utility-matching.md
+docs/audit/goal-audit.md
+docs/benchmarks/coverage.md
+docs/benchmarks/inventions-ab-v39.md
+docs/benchmarks/ncm-recovery-audit.md
+docs/benchmarks/netem.md
+docs/benchmarks/soak-test.md
+docs/data-architecture/profiling.md
+docs/deep-research/decomposition.md
+docs/operations/volume-verdict-v39.md
+docs/research/03-dual-mode-local-cluster.md
+docs/telomerase.md

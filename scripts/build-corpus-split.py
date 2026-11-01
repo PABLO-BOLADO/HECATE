@@ -25,10 +25,13 @@ sys.path.insert(0, str(RAIZ / "python"))
 
 from hecate.ncm_tokenizer.corpus import (  # noqa: E402
     MANIFIESTO,
+    MANIFIESTO_TEST,
     NOMBRES,
+    congelar_test,
     construir_manifiesto,
     editados,
     guardar_manifiesto,
+    leer_test_congelado,
     verificar,
 )
 
@@ -40,13 +43,40 @@ def main() -> int:
         action="store_true",
         help="verifica el manifiesto en vez de escribirlo; es lo que se usa en las puertas",
     )
+    parser.add_argument(
+        "--congelar-test",
+        action="store_true",
+        help=(
+            f"escribe {MANIFIESTO_TEST} con el conjunto de test que dicta el hash AHORA. "
+            "Operacion de una sola vez: despues, test es esa lista y ningun documento nuevo entra"
+        ),
+    )
     argumentos = parser.parse_args()
+
+    if argumentos.congelar_test:
+        destino = congelar_test(RAIZ)
+        lineas = [
+            linea
+            for linea in destino.read_text(encoding="utf-8").splitlines()
+            if linea.strip() and not linea.startswith("#")
+        ]
+        print(f"escrito {destino.relative_to(RAIZ)} con {len(lineas)} documentos")
+        for linea in lineas:
+            print(f"  {linea}")
+        print(
+            "\nA partir de ahora `test` es esa lista. Regenera el manifiesto con\n"
+            "  python scripts/build-corpus-split.py\n"
+            "y vuelve a medir el NCM: la cifra definitiva es la que salga de aqui."
+        )
+        return 0
 
     if not argumentos.check:
         destino = guardar_manifiesto(RAIZ)
         manifiesto = construir_manifiesto(RAIZ)
         recuento = manifiesto["recuento"]
+        congelado = leer_test_congelado(RAIZ) is not None
         print(f"escrito {destino.relative_to(RAIZ)}")
+        print(f"  test congelado: {'si' if congelado else 'NO (modo compatibilidad)'}")
         assert isinstance(recuento, dict)
         for nombre in NOMBRES:
             print(f"  {nombre:<12} {recuento[nombre]:>3} documentos")
