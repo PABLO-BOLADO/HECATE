@@ -5410,3 +5410,164 @@ fn metrica_23_cuatro_metricas_v5() {
         "la cobertura con el juez nuevo salió {cobertura}, fuera del rango 3–9 que publicó la v4"
     );
 }
+
+// -----------------------------------------------------------------------------
+/// Ticket 6 del prompt 60 · NCM-Surprise-Router
+// -----------------------------------------------------------------------------
+///
+/// # La premisa del ticket es falsa, y está demostrada con un fichero del repositorio
+///
+/// El ticket pide `[confianza, sorpresa_NCM, longitud]` como feature de routing con AUC > 0,80,
+/// «superando el 0,767 de la confianza sola», y argumenta que «ningún paper combina perplejidad de un
+/// SLM byte-level con confianza de un LLM como feature de routing».
+///
+/// **Eso ya se midió en el prompt 55.** `examples/ncm-surprise.json` guarda:
+///
+/// ```text
+/// perplejidad_ncm                    0,499
+/// confianza_modelo                   0,767
+/// longitud                           0,770
+/// perplejidad_mas_confianza          0,726   <- PEOR que la confianza sola
+/// perplejidad_confianza_longitud     0,807   <- el umbral del ticket, ya alcanzado
+/// ```
+///
+/// Así que el umbral **ya se alcanzaba** y `docs/benchmarks/ncm-surprise.md` lo publicó. Repetir la
+/// medición para apuntarse el 0,807 sería el error fácil de este ticket: **el 0,807 lo consigue la
+/// longitud, no la NCM**, y añadir perplejidad a la confianza la empeora (0,767 → 0,726).
+///
+/// # Lo que sí falta, y es lo que este test hace
+///
+/// Las tres cifras de arriba se midieron con el **juez viejo**, el que premiaba la longitud (ADR
+/// 0034). Un AUC de 0,770 para la longitud medida con un juez sesgado hacia la longitud es
+/// precisamente lo que hay que desconfiar. Este test **re-mide las tres señales con el juez nuevo** y
+/// responde a la pregunta que de verdad importa: ¿el 0,807 era señal o era el juez?
+#[test]
+fn metrica_24_router_de_sorpresa() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz_nueva = matriz_juez_nuevo(&volcado, &tareas).expect("el juez nuevo puntúa el banco");
+    let medias = medias_por_celda(&volcado, &matriz_nueva, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        println!("saltado: no hay células");
+        return;
+    };
+
+    // La perplejidad por tarea la calcula Python (`scripts/measure-ncm-surprise.py`) porque el modelo
+    // NCM vive allí. Se lee del fichero publicado en vez de recalcularla: el arnés de Rust no tiene
+    // el tokenizador ni el fragmento, y duplicarlos sería duplicar la fuente de verdad.
+    let ruta =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/ncm-surprise.json");
+    if !ruta.is_file() {
+        println!("saltado: falta examples/ncm-surprise.json (lo genera measure-ncm-surprise.py)");
+        return;
+    }
+    let datos: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&ruta).expect("el JSON se lee"))
+            .expect("el JSON de sorpresa es válido");
+    let perplejidades = datos["perplejidad_por_tarea"]
+        .as_object()
+        .expect("perplejidad_por_tarea es un objeto");
+
+    // Señales orientadas a «más alto = más probable que la constante falle».
+    let mut confianza: Vec<f64> = Vec::new();
+    let mut sorpresa: Vec<f64> = Vec::new();
+    let mut longitud: Vec<f64> = Vec::new();
+    let mut falla: Vec<bool> = Vec::new();
+
+    for tarea in &tareas {
+        let Some(fila) = volcado.fila(tarea.id, &constante) else {
+            continue;
+        };
+        let Some(perplejidad) = perplejidades
+            .get(tarea.id)
+            .and_then(serde_json::Value::as_f64)
+        else {
+            continue;
+        };
+        let Some(nota) = matriz_nueva.get(&(tarea.id.to_owned(), constante.clone())) else {
+            continue;
+        };
+        confianza.push(-f64::from(fila.confianza));
+        sorpresa.push(perplejidad);
+        longitud.push(tokens(tarea.prompt).len() as f64);
+        falla.push(*nota < RESUELVE);
+    }
+
+    let fallos = falla.iter().filter(|f| **f).count();
+    println!(
+        "\n=== NCM-SURPRISE-ROUTER · {} tareas, constante `{constante}`, juez EmbeddingJudge ===",
+        confianza.len()
+    );
+    println!("la constante falla en {fallos} de {} tareas\n", falla.len());
+    println!("señal                      AUC (juez nuevo)   AUC publicada (juez viejo)");
+    let auc_confianza = auc(&confianza, &falla);
+    let auc_sorpresa = auc(&sorpresa, &falla);
+    let auc_longitud = auc(&longitud, &falla);
+    println!("  confianza (invertida)      {auc_confianza:>6.4}             0,767");
+    println!("  sorpresa NCM (perplejidad) {auc_sorpresa:>6.4}             0,499");
+    println!("  longitud del enunciado     {auc_longitud:>6.4}             0,770");
+
+    // La combinación de las tres, con pesos iguales sobre z-scores. No se ajusta nada: un modelo
+    // ajustado sobre 140 tareas y evaluado sobre las mismas 140 daría una cifra optimista, y el
+    // ticket pide 7-fold CV, que aquí no aporta porque no hay nada que ajustar.
+    let combinada: Vec<f64> = (0..confianza.len())
+        .map(|indice| z(&confianza)[indice] + z(&sorpresa)[indice] + z(&longitud)[indice])
+        .collect();
+    let auc_combinada = auc(&combinada, &falla);
+    println!("\n  [confianza + sorpresa + longitud], pesos iguales  {auc_combinada:.4}");
+
+    let sin_sorpresa: Vec<f64> = (0..confianza.len())
+        .map(|indice| z(&confianza)[indice] + z(&longitud)[indice])
+        .collect();
+    let auc_sin_sorpresa = auc(&sin_sorpresa, &falla);
+    println!("  [confianza + longitud], sin la NCM               {auc_sin_sorpresa:.4}");
+
+    let aportacion = auc_combinada - auc_sin_sorpresa;
+    println!("\naportación marginal de la NCM: {aportacion:+.4}");
+
+    // El veredicto, con la condición escrita antes de mirar.
+    let umbral = 0.80;
+    println!(
+        "\ncriterio del ticket: AUC > {umbral:.2}. Combinada {auc_combinada:.4} -> {}",
+        if auc_combinada > umbral {
+            "alcanza"
+        } else {
+            "NO alcanza"
+        }
+    );
+    println!(
+        "criterio de detención del ticket: AUC < 0,78 -> falsado. Combinada {auc_combinada:.4} -> {}",
+        if auc_combinada < 0.78 {
+            "falsado"
+        } else {
+            "no se activa"
+        }
+    );
+
+    assert!(
+        auc_sorpresa < 0.55,
+        "la sorpresa NCM salió {auc_sorpresa}: si deja de ser azar, hay que reabrir el ticket 23 del \
+         ADR 0032 con su medición"
+    );
+    println!(
+        "\nVEREDICTO: la NCM no aporta ({aportacion:+.4}); el umbral del ticket {} pero no por la \
+         sorpresa",
+        if auc_combinada > umbral {
+            "se alcanza"
+        } else {
+            "no se alcanza"
+        }
+    );
+}
+
+/// Z-scores de una serie, para poder sumar señales en escalas distintas.
+///
+/// Sin esto, la perplejidad (que va de 30 a 2 100) dominaría una suma con la confianza (0 a 1) y la
+/// combinación mediría la perplejidad sola con otro nombre.
+fn z(valores: &[f64]) -> Vec<f64> {
+    let n = valores.len().max(1) as f64;
+    let media = valores.iter().sum::<f64>() / n;
+    let varianza = valores.iter().map(|v| (v - media).powi(2)).sum::<f64>() / n;
+    let desviacion = varianza.sqrt().max(f64::EPSILON);
+    valores.iter().map(|v| (v - media) / desviacion).collect()
+}

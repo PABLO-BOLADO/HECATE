@@ -56,6 +56,10 @@ EXCLUIDOS: dict[str, str] = {
         "publica el margen corregido (+0,0509) y la primera medicion de utility_matching; la "
         "nota le pediria que avisara de lo que el propio documento mide"
     ),
+    "docs/benchmarks/ncm-surprise-router.md": (
+        "re-mide las tres senales con el juez nuevo y publica las cifras vigentes; las del juez "
+        "viejo aparecen solo como comparacion"
+    ),
     "docs/benchmarks/stress-1000.md": (
         "mide la estabilidad del orden con el juez nuevo y no republica ninguna cifra superada"
     ),
