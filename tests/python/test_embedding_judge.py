@@ -132,3 +132,28 @@ def test_el_lote_respeta_la_posicion_de_las_vacias(juez: EmbeddingJudge) -> None
     assert notas[1] == 0.0
     assert notas[0] > 0.99
     assert notas[2] < notas[0]
+
+
+def test_la_caracterizacion_del_juez_viejo_ya_no_se_cumple(
+    juez: EmbeddingJudge, tareas: list[dict[str, object]], muestras: list[dict[str, object]]
+) -> None:
+    """Las 140 tareas: el loro no gana ninguna. Es la re-ejecucion del ticket 8.
+
+    El test de Rust `el_loro_que_repite_el_enunciado_gana_a_la_referencia` fija `gana_loro == 140`
+    a proposito, como guardia de regresion del juez VIEJO. Este test es el mismo experimento
+    ejecutado con el juez NUEVO, y comprueba que **la cifra cambia de 140 a 0**: es lo que el
+    ticket 8 exige que pase.
+    """
+    referencias = {str(t["id"]): str(t["referencia"]) for t in tareas}
+    loros = {str(m["id"]): str(m["respuesta"]) for m in muestras if m["variante"] == "loro"}
+    gana = 0
+    for tarea in tareas:
+        identificador = str(tarea["id"])
+        referencia = referencias[identificador]
+        nota_loro = juez.score(str(tarea["prompt"]), loros[identificador], referencia)
+        if nota_loro > juez.score(str(tarea["prompt"]), referencia, referencia):
+            gana += 1
+    assert gana == 0, (
+        f"el loro gana en {gana} de {len(tareas)} tareas con el juez nuevo; "
+        "la migracion del ticket 8 no estaria justificada"
+    )

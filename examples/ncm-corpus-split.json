@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 156,
-    "validacion": 19,
+    "train": 157,
+    "validacion": 20,
     "test": 13
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "ce9112b3829a16f2c5823b9e15565508212f237a833faa2f1843131bf0d424c2",
+      "sha256": "1008907f05925c824352f157780a681c4cde2b87a416e45cebc1f9491a878190",
       "cubo": 21
     },
     {
@@ -174,7 +174,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "0f87e4a2f12b26e3030f69ca86817ed37bd14c0a4c7330fd9bd660504f0c624e",
+      "sha256": "489f7b4339baebfc8a0a22ce4df3c9b911311afc4773d91c3c00888ceaff2afd",
       "cubo": 0
     },
     {
@@ -426,6 +426,11 @@
       "ruta": "docs/benchmarks/judge-length-bias.md",
       "sha256": "97809c900aa9ed6ec19ec72d7e414e6423ec6da947f98d503b9c9211569b9b6b",
       "cubo": 29
+    },
+    {
+      "ruta": "docs/benchmarks/judge-migration.md",
+      "sha256": "c6e4f9ed090baf39889685ad7e1847230ebaf5511a5514e477438131d1cac2ce",
+      "cubo": 9
     },
     {
       "ruta": "docs/benchmarks/judge-multi-criteria.md",
@@ -784,11 +789,16 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "4181f522fbbfda04ba93ae5e788e656fb0187e6333e85012b7b3e70df5991efa",
+      "sha256": "22bd8f612e694142a01623137bafd078404cc62e7966ed88b3d28b7451400133",
       "cubo": 28
     }
   ],
   "validacion": [
+    {
+      "ruta": "docs/adr/0034-judge-choice.md",
+      "sha256": "1a51a95224eae612aeab9ce3c59c1b64fe4f3a72d8660a4c977878e9243d51a0",
+      "cubo": 83
+    },
     {
       "ruta": "docs/architecture/cell-health.md",
       "sha256": "03214d2c80f506c7af0e7622c539cf92064e7529b548663c03f721bb471502d2",
