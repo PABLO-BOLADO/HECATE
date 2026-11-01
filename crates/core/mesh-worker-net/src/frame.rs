@@ -208,6 +208,22 @@ pub struct HopHeader {
     /// con token configurado descarta cualquier trama que no lo traiga.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auth: Option<String>,
+    /// Cabecera del payload federado por la NCM, si el payload viene como residuo de rango.
+    ///
+    /// # Por qué es opcional y no un `bool`
+    ///
+    /// Un `federado: bool` diría que el payload va comprimido y nada más; el receptor necesita
+    /// además **cuántas posiciones** y **cuál es la primera**, porque el residuo no las lleva. Y
+    /// necesita el vocabulario, para rechazar el payload en vez de reconstruir basura cuando los dos
+    /// extremos tienen fragmentos distintos.
+    ///
+    /// # Compatibilidad de cable
+    ///
+    /// Es `Option` con `serde(default)`: un nodo antiguo ignora el campo y trata el payload como
+    /// crudo. Eso hace la federación **negociable sin cambiar la versión del protocolo**, que es lo
+    /// que permite desplegarla en un enjambre ya vivo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub federated: Option<crate::ncm_federated::FederatedHeader>,
 }
 
 /// Predicado de `serde` para omitir campos numéricos con valor cero.
@@ -397,6 +413,19 @@ impl Frame {
     /// Devuelve [`WorkerError::Header`] si un campo no cabe en el formato y
     /// [`WorkerError::FrameTooLarge`] si el payload excede el máximo del protocolo.
     pub fn encode_compact(&self) -> Result<Vec<u8>, WorkerError> {
+        // El bloque de `flags` del formato compacto es un `u8` y los ocho bits estan ocupados. La
+        // cabecera federada no cabe, y **perderla en silencio seria el peor resultado posible**: el
+        // receptor trataria el residuo como payload crudo y devolveria basura sin error. Un error se
+        // ve; un campo perdido, no. Es la misma regla que ya documenta esta funcion para los campos
+        // que no caben.
+        if self.header.federated.is_some() {
+            return Err(WorkerError::Header(
+                "el codec compacto no puede representar una cabecera federada: el bloque de flags \
+                 es un u8 y sus ocho bits estan ocupados. Usa `encode`, que es el formato que el \
+                 transporte usa de verdad."
+                    .to_owned(),
+            ));
+        }
         if self.payload.len() > MAX_PAYLOAD_BYTES {
             return Err(WorkerError::FrameTooLarge {
                 actual: self.payload.len(),
@@ -616,6 +645,7 @@ impl Frame {
             d_model: None,
             next_hop: None,
             auth: None,
+            federated: None,
         };
         let mut cursor = 0;
         // Lectura guiada por `flags`: se consume **exactamente** un TLV por campo presente, en el
@@ -1196,6 +1226,7 @@ mod tests {
             d_model: Some(1024),
             next_hop: Some("10.0.0.2:8080".to_owned()),
             auth: Some("secreto".to_owned()),
+            federated: None,
         };
         let frame = Frame::new(header.clone(), vec![9_u8; 40]);
         let compacto = frame.encode_compact().expect("codifica compacto");
@@ -1336,6 +1367,7 @@ mod tests {
             d_model: None,
             next_hop: None,
             auth: Some("token-de-enjambre".to_owned()),
+            federated: None,
         };
         let frame = Frame::new(header, Vec::new());
         let json = frame.encode().expect("json");

@@ -41,6 +41,7 @@ pub mod gate;
 pub mod kv_cache;
 pub mod kv_cache_type;
 pub mod mock;
+pub mod ncm_federated;
 pub mod pool;
 pub mod quic;
 pub mod telomerase;
