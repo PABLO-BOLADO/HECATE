@@ -56,6 +56,16 @@ propio.**
 > leyó** (`[A]` abstract completo · `[T]` solo título). Por eso usa `arXiv:<id>` en lugar de
 > `[BRIEFING]`, y por eso **sí se puede publicar fuera del repo**.
 
+| documento | pregunta que responde | qué contiene |
+| --- | --- | --- |
+| [`14-deep-research-2027-Q1.md`](14-deep-research-2027-Q1.md) | ¿Qué papers de 2025–2026 pueden mover la barra, y cuáles no se pueden ni citar? | Los 12 papers verificados contra la API de arXiv con abstract completo `[A]`, las cifras del enunciado contrastadas una a una, los **7 que no tienen identificador comprobable** y quedan fuera, y dos hallazgos que cambian el plan: el Conformal Cascade ya está implementado desde la `v3.6.2`, y está validado en **opción múltiple**, no en generación abierta |
+| [`15-priority-matrix-2027-Q1.md`](15-priority-matrix-2027-Q1.md) | ¿Cuáles se implementan y en qué orden? | `(Ganancia × Novedad) / (Coste × Riesgo)` sobre los 12, con el criterio de detención medido (9 papers con ganancia ≥3, así que no se dispara) y los 8 que se implementan con destino y test de activación |
+
+> **El aviso sobre el `11` se cumple y el hueco se declara.** Esta serie salta del `10` al `14`: los
+> `11`, `12` y `13` los ocuparon otros documentos (`12-technology-inventory.md` y
+> `13-priority-matrix.md` existen; el `11` no existe y nunca existió). El `14` y el `15` siguen la
+> numeración real del directorio, no la que pedía el enunciado del prompt 64.
+
 ---
 
 ## Los cinco hallazgos que resumen todo
