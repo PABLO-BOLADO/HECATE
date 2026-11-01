@@ -38,6 +38,7 @@
 #![forbid(unsafe_code)]
 
 pub mod benchmark_quality;
+pub mod embedding_judge_rpc;
 pub mod quality;
 pub mod reference;
 pub mod voto;

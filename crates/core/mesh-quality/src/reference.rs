@@ -143,6 +143,22 @@ impl ReferenceEvaluator {
             .load(std::sync::atomic::Ordering::Relaxed)
     }
 
+    /// La referencia del banco para `prompt`, si la tarea está en él.
+    ///
+    /// # Por qué es `pub` y `puntuar` no basta
+    ///
+    /// Porque un juez que mide de otra forma —el de embeddings— necesita **la referencia**, no la nota
+    /// que produciría el Jaccard. Devolverla aquí evita dos cosas: que cada juez busque la tarea por su
+    /// cuenta y que la busque con otro criterio, que es como se acaba con dos «bancos» distintos.
+    ///
+    /// `None` cuando el prompt no está en el banco. No se devuelve una cadena vacía: «no hay
+    /// referencia» y «la referencia es el texto vacío» son dos cosas, y una de ellas hace que todo
+    /// puntúe cero sin decir por qué.
+    #[must_use]
+    pub fn referencia_de(prompt: &str) -> Option<&'static str> {
+        TaskSetEvaluator::tarea_para(prompt).map(|tarea| tarea.referencia)
+    }
+
     /// La reserva que se usará cuando no haya referencia.
     #[must_use]
     pub fn reserva(&self) -> &MockEvaluator {

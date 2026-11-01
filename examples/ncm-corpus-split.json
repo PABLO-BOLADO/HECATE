@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 187,
+    "train": 188,
     "validacion": 21,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "d48d78c1a166b38642f66f8bc3a98f0bd037ddc76ab60123e13160c001e18c96",
+      "sha256": "76ba9d366b10b0e8952078e48a870d28be940d1fcd6e929afd953685cfb2aa0f",
       "cubo": 21
     },
     {
@@ -346,6 +346,11 @@
     {
       "ruta": "docs/benchmarks/docker-lab.md",
       "sha256": "31a6f143f6a1f965b6ea338c498554782b0ed9708f87a3e9e02058a5f7933c00",
+      "cubo": 73
+    },
+    {
+      "ruta": "docs/benchmarks/embedding-judge-in-quality.md",
+      "sha256": "3954160af568904870cba96f74ebd897054af11fe9ee1a0622c41f92a24ea3c5",
       "cubo": 73
     },
     {
@@ -940,7 +945,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "b11fcafaac911cd590d3ae49f9ebdecf5cbb6868cef636936431033f5e6e587e",
+      "sha256": "ffbe0ba6e44f2f772a06cfa9de5c4a71104250c4dbd053d9491f99eef4e2ff60",
       "cubo": 28
     }
   ],

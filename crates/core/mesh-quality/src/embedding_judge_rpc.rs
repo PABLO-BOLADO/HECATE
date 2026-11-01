@@ -1,0 +1,606 @@
+//! Juez por embeddings, hablado con un sidecar de Python por un protocolo binario.
+//!
+//! # Qué aporta sobre [`crate::reference::ReferenceEvaluator`]
+//!
+//! `ReferenceEvaluator` mide **Jaccard**: cuántos tokens comparte la respuesta con la referencia. Es
+//! aritmética exacta y no necesita nada, pero castiga la paráfrasis —«el gato descansa» y «el felino
+//! duerme» no comparten ni un token— y premia repetir palabras.
+//!
+//! El juez por embeddings mide **similitud semántica**: dos frases que dicen lo mismo con otras
+//! palabras quedan cerca. Medido en el prompt 57 sobre el banco: `R²` **0,0372** frente a **0,0735**
+//! del de referencia, y acuerdo inter-juez κ **0,8733**. No es un juez perfecto; es un juez
+//! **distinto**, y el acuerdo alto dice que mide casi lo mismo por otro camino.
+//!
+//! # Por qué un sidecar y no una implementación en Rust
+//!
+//! El modelo es `sentence-transformers/all-MiniLM-L6-v2`, 384 dimensiones, en PyTorch. Portarlo a
+//! Rust exigiría `candle` o `ort` —cientos de kilobytes de dependencia y un runtime de inferencia
+//! dentro del crate que hoy no tiene **ni una**—. El códec y la aritmética sí son de Rust; el modelo
+//! se queda donde ya funciona.
+//!
+//! # Por qué el protocolo es binario
+//!
+//! Porque este crate tiene **cero dependencias a propósito** y no puede usar `serde_json`. El
+//! protocolo está documentado en `scripts/embedding_judge_sidecar.py`: enteros de longitud en orden
+//! de red, cadenas UTF-8, `f64` para las notas.
+//!
+//! # El criterio de seguridad, y es el que importa
+//!
+//! Si el sidecar no está, no arranca o se cae, esta implementación **no falla**: cae al Jaccard de
+//! [`ReferenceEvaluator`] y lo cuenta. Un juez que devuelve error cuando el proceso auxiliar no está
+//! convertiría un nodo sano en un nodo que no puntúa, y el enrutado por calidad dejaría de funcionar
+//! por una dependencia opcional.
+
+use std::io::{BufReader, Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use crate::quality::QualityEvaluator;
+use crate::reference::ReferenceEvaluator;
+
+/// Operación de cierre del protocolo.
+const OP_CERRAR: u8 = 0;
+/// Operación de salud: devuelve el nombre del modelo.
+const OP_LISTO: u8 = 1;
+/// Operación de puntuación por lote.
+const OP_PUNTUAR: u8 = 2;
+
+/// Estado de respuesta correcta.
+const ESTADO_OK: u8 = 0;
+
+/// Pares máximos por petición. Tiene que coincidir con el del sidecar.
+pub const MAX_PARES_POR_PETICION: usize = 4096;
+
+/// Si el juez por embeddings está sirviendo o no.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EstadoDelSidecar {
+    /// El proceso arrancó y respondió a la comprobación de salud.
+    Disponible,
+    /// No se pudo arrancar: falta el intérprete, falta el script o falló al arrancar.
+    NoArranco,
+    /// Arrancó, respondió, y después se cayó o devolvió algo ilegible.
+    Caido,
+}
+
+impl EstadoDelSidecar {
+    /// Etiqueta estable para `/health` y para los informes.
+    #[must_use]
+    pub const fn etiqueta(self) -> &'static str {
+        match self {
+            Self::Disponible => "disponible",
+            Self::NoArranco => "no_arranco",
+            Self::Caido => "caido",
+        }
+    }
+}
+
+/// Un cliente que habla con `scripts/embedding_judge_sidecar.py`.
+///
+/// # El contrato con el camino de la petición
+///
+/// Implementa [`QualityEvaluator`], así que se puede inyectar donde ya se inyecta cualquier juez.
+/// Pero además expone [`Self::puntuar_con_referencia`], que es lo que **debería** usarse cuando la
+/// referencia está disponible: el trait recibe `(prompt, response)` y la consigue del banco por el
+/// prompt, mientras que una petición real trae la referencia en el cuerpo. Las dos rutas existen
+/// porque las dos se usan.
+#[derive(Debug)]
+pub struct EmbeddingJudgeClient {
+    /// El proceso, si está vivo. `None` cuando no arrancó o se cayó.
+    proceso: Mutex<Option<Enlace>>,
+    /// El juez al que se cae. También es el que puntúa cuando el prompt no trae referencia.
+    reserva: ReferenceEvaluator,
+    /// Puntuaciones servidas por el sidecar.
+    servidas: AtomicU64,
+    /// Puntuaciones que cayeron al Jaccard.
+    caidas: AtomicU64,
+    /// El estado, para publicarlo sin volver a intentar arrancar.
+    estado: Mutex<EstadoDelSidecar>,
+}
+
+impl std::fmt::Debug for Enlace {
+    fn fmt(&self, salida: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        salida.debug_struct("Enlace").finish_non_exhaustive()
+    }
+}
+
+/// El proceso y sus dos extremos.
+struct Enlace {
+    hijo: Child,
+    entrada: std::process::ChildStdin,
+    salida: BufReader<std::process::ChildStdout>,
+}
+
+impl Drop for Enlace {
+    fn drop(&mut self) {
+        // Cerrar el hijo es obligatorio: sin esto, cada reinicio deja un intérprete con el modelo
+        // cargado. Se pide el cierre ordenado y, si no contesta, se mata.
+        let _ = self.entrada.write_all(&[OP_CERRAR]);
+        let _ = self.entrada.flush();
+        let _ = self.hijo.kill();
+        let _ = self.hijo.wait();
+    }
+}
+
+impl Enlace {
+    /// Arranca el sidecar y comprueba que responde.
+    fn arrancar(script: &Path, python: &Path) -> Option<Self> {
+        let mut hijo = Command::new(python)
+            .arg(script)
+            // Un solo hilo de calculo en el sidecar, y por una razon medida.
+            //
+            // `torch` toma todos los nucleos por defecto. Un juez que se lleva la maquina entera
+            // mientras puntua es un juez que **hace fallar a los demas**: medido en esta maquina,
+            // los tests de emulacion de red de `mesh-worker-net` --que miden latencia de reloj y
+            // perdida de datagramas-- pasaron de 24 s a 872 s y de 39/40 a 29/40 aciertos por
+            // culpa de un sidecar cargando el modelo en paralelo. El limite no es una optimizacion:
+            // es lo que permite que este crate conviva con el resto de la suite.
+            //
+            // Embeber pares es una operacion pequena; con un hilo sigue de sobra y deja los demas
+            // libres. Quien necesite mas, que arranque varios sidecares.
+            .env("OMP_NUM_THREADS", "1")
+            .env("MKL_NUM_THREADS", "1")
+            .env("TOKENIZERS_PARALLELISM", "false")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            // stderr heredado: los avisos del modelo («Loading weights», el aviso de HF) son útiles y
+            // silenciarlos convertiría una carga lenta en un cuelgue sin explicación.
+            .stderr(Stdio::inherit())
+            .spawn()
+            .ok()?;
+        let entrada = hijo.stdin.take()?;
+        let salida = BufReader::new(hijo.stdout.take()?);
+        let mut enlace = Self {
+            hijo,
+            entrada,
+            salida,
+        };
+        // La comprobación de salud es lo que distingue «arrancó» de «funciona»: el proceso puede
+        // existir y no haber cargado nunca el modelo.
+        let _modelo = enlace.salud()?;
+        Some(enlace)
+    }
+
+    /// Pregunta el nombre del modelo. Devuelve `None` si la respuesta no es la esperada.
+    fn salud(&mut self) -> Option<String> {
+        self.entrada.write_all(&[OP_LISTO]).ok()?;
+        self.entrada.flush().ok()?;
+        let (estado, cuerpo) = self.leer_respuesta().ok()?;
+        if estado != ESTADO_OK {
+            return None;
+        }
+        // Para `listo` el cuerpo es una cadena, no un lote: el estado es `OK` y la forma la decide la
+        // operación que se pidió, que el cliente conoce.
+        Some(String::from_utf8_lossy(&cuerpo).into_owned())
+    }
+
+    /// Envía un lote de pares y devuelve las notas.
+    fn puntuar(&mut self, pares: &[(&str, &str)]) -> Option<Vec<f64>> {
+        let mut peticion = Vec::with_capacity(64 + pares.len() * 32);
+        peticion.push(OP_PUNTUAR);
+        peticion.extend_from_slice(&u32::try_from(pares.len()).ok()?.to_be_bytes());
+        for (respuesta, referencia) in pares {
+            for parte in [respuesta, referencia] {
+                peticion.extend_from_slice(&u32::try_from(parte.len()).ok()?.to_be_bytes());
+                peticion.extend_from_slice(parte.as_bytes());
+            }
+        }
+        self.entrada.write_all(&peticion).ok()?;
+        self.entrada.flush().ok()?;
+
+        let (estado, cuerpo) = self.leer_respuesta().ok()?;
+        if estado != ESTADO_OK {
+            return None;
+        }
+        // El cuerpo de un lote es `n:u32` seguido de `n` f64.
+        let mut cursor = Cursor::nuevo(&cuerpo);
+        let cuantos = usize::try_from(cursor.u32()?).ok()?;
+        let mut notas = Vec::with_capacity(cuantos);
+        for _ in 0..cuantos {
+            notas.push(cursor.f64()?);
+        }
+        Some(notas)
+    }
+
+    /// Lee `estado:u8` y el cuerpo, que está precedido de su longitud.
+    fn leer_respuesta(&mut self) -> std::io::Result<(u8, Vec<u8>)> {
+        let mut estado = [0_u8; 1];
+        self.salida.read_exact(&mut estado)?;
+        let mut longitud = [0_u8; 4];
+        self.salida.read_exact(&mut longitud)?;
+        let cuantos = u32::from_be_bytes(longitud) as usize;
+        let mut cuerpo = vec![0_u8; cuantos];
+        self.salida.read_exact(&mut cuerpo)?;
+        Ok((estado[0], cuerpo))
+    }
+}
+
+/// Un lector sobre el cuerpo de una respuesta.
+struct Cursor<'a> {
+    datos: &'a [u8],
+    posicion: usize,
+}
+
+impl<'a> Cursor<'a> {
+    const fn nuevo(datos: &'a [u8]) -> Self {
+        Self { datos, posicion: 0 }
+    }
+
+    fn u32(&mut self) -> Option<u32> {
+        let fin = self.posicion + 4;
+        let trozo = self.datos.get(self.posicion..fin)?;
+        self.posicion = fin;
+        Some(u32::from_be_bytes(trozo.try_into().ok()?))
+    }
+
+    fn f64(&mut self) -> Option<f64> {
+        let fin = self.posicion + 8;
+        let trozo = self.datos.get(self.posicion..fin)?;
+        self.posicion = fin;
+        Some(f64::from_be_bytes(trozo.try_into().ok()?))
+    }
+}
+
+impl EmbeddingJudgeClient {
+    /// Intenta arrancar el sidecar. Si no puede, construye uno que cae al Jaccard.
+    ///
+    /// # Por qué no falla
+    ///
+    /// Porque un nodo sano no puede dejar de puntuar por una dependencia opcional. El estado queda
+    /// en [`Self::estado`] y se publica: un operador ve que está en `no_arranco` en vez de descubrir
+    /// que las notas parecen de otro juez.
+    #[must_use]
+    pub fn nuevo() -> Self {
+        let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let script = raiz.join("scripts").join("embedding_judge_sidecar.py");
+        let python = {
+            let venv = raiz.join(".venv").join("Scripts").join("python.exe");
+            if venv.is_file() {
+                venv
+            } else {
+                PathBuf::from("python")
+            }
+        };
+        Self::con_sidecar(&script, &python)
+    }
+
+    /// Construye el cliente con un script y un intérprete concretos.
+    #[must_use]
+    pub fn con_sidecar(script: &Path, python: &Path) -> Self {
+        let (proceso, estado) = match Enlace::arrancar(script, python) {
+            Some(enlace) => (Mutex::new(Some(enlace)), EstadoDelSidecar::Disponible),
+            None => (Mutex::new(None), EstadoDelSidecar::NoArranco),
+        };
+        Self {
+            proceso,
+            reserva: ReferenceEvaluator::new(),
+            servidas: AtomicU64::new(0),
+            caidas: AtomicU64::new(0),
+            estado: Mutex::new(estado),
+        }
+    }
+
+    /// Un cliente sin sidecar: puntúa siempre con el Jaccard. Para medir la línea base.
+    #[must_use]
+    pub fn sin_sidecar() -> Self {
+        Self {
+            proceso: Mutex::new(None),
+            reserva: ReferenceEvaluator::new(),
+            servidas: AtomicU64::new(0),
+            caidas: AtomicU64::new(0),
+            estado: Mutex::new(EstadoDelSidecar::NoArranco),
+        }
+    }
+
+    /// El estado actual del sidecar.
+    #[must_use]
+    pub fn estado(&self) -> EstadoDelSidecar {
+        *self
+            .estado
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Puntuaciones servidas por el sidecar.
+    #[must_use]
+    pub fn servidas(&self) -> u64 {
+        self.servidas.load(Ordering::Relaxed)
+    }
+
+    /// Puntuaciones que cayeron al Jaccard.
+    #[must_use]
+    pub fn caidas(&self) -> u64 {
+        self.caidas.load(Ordering::Relaxed)
+    }
+
+    /// Puntúa **con la referencia delante**, que es el caso en que este juez aporta algo.
+    ///
+    /// Si el sidecar no está, cae al Jaccard contra esa misma referencia y **lo cuenta**.
+    #[must_use]
+    pub fn puntuar_con_referencia(&self, referencia: &str, respuesta: &str) -> f32 {
+        if respuesta.trim().is_empty() || referencia.trim().is_empty() {
+            // Sin una de las dos no hay comparación posible. Se devuelve 0 sin consultar al modelo:
+            // el coseno de una cadena vacía es ruido y devolverlo sería peor que el cero, que
+            // significa «no hay respuesta».
+            return 0.0;
+        }
+        let mut guardia = self
+            .proceso
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(enlace) = guardia.as_mut() {
+            if let Some(nota) = enlace
+                .puntuar(&[(respuesta, referencia)])
+                .and_then(|mut notas| notas.pop())
+            {
+                self.servidas.fetch_add(1, Ordering::Relaxed);
+                return nota.clamp(0.0, 1.0) as f32;
+            }
+            // El sidecar estaba y dejó de contestar: se marca caído y se suelta el proceso. No se
+            // reintenta en cada llamada —arrancar un intérprete con torch cuesta segundos— así que
+            // el nodo sigue sirviendo con el Jaccard hasta que alguien lo reinicie.
+            *self
+                .estado
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = EstadoDelSidecar::Caido;
+            *guardia = None;
+        }
+        drop(guardia);
+        self.caidas.fetch_add(1, Ordering::Relaxed);
+        crate::reference::jaccard_con_referencia(referencia, respuesta)
+    }
+
+    /// Puntúa un lote. Útil para medir el banco entero sin pagar una ida y vuelta por tarea.
+    #[must_use]
+    pub fn puntuar_lote(&self, pares: &[(String, String)]) -> Vec<f32> {
+        if pares.is_empty() {
+            return Vec::new();
+        }
+        let mut guardia = self
+            .proceso
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(enlace) = guardia.as_mut() {
+            let mut acumuladas = Vec::with_capacity(pares.len());
+            for trozo in pares.chunks(MAX_PARES_POR_PETICION) {
+                let crudos: Vec<(&str, &str)> = trozo
+                    .iter()
+                    .map(|(r, f)| (r.as_str(), f.as_str()))
+                    .collect();
+                let Some(notas) = enlace.puntuar(&crudos) else {
+                    *self
+                        .estado
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner) =
+                        EstadoDelSidecar::Caido;
+                    *guardia = None;
+                    break;
+                };
+                acumuladas.extend(notas.into_iter().map(|n| n.clamp(0.0, 1.0) as f32));
+            }
+            if acumuladas.len() == pares.len() {
+                self.servidas
+                    .fetch_add(pares.len() as u64, Ordering::Relaxed);
+                return acumuladas;
+            }
+        }
+        drop(guardia);
+        self.caidas.fetch_add(pares.len() as u64, Ordering::Relaxed);
+        pares
+            .iter()
+            .map(|(respuesta, referencia)| {
+                crate::reference::jaccard_con_referencia(referencia, respuesta)
+            })
+            .collect()
+    }
+}
+
+impl QualityEvaluator for EmbeddingJudgeClient {
+    /// Puntúa mirando la referencia **del banco**, como hace [`ReferenceEvaluator`].
+    ///
+    /// # Qué pasa cuando el prompt no está en el banco
+    ///
+    /// Se delega en el Jaccard, igual que `ReferenceEvaluator`. El sidecar podría puntuar contra la
+    /// propia respuesta —y daría 1,0 siempre—, así que no se le llama.
+    fn score(&self, prompt: &str, response: &str) -> f32 {
+        match ReferenceEvaluator::referencia_de(prompt) {
+            Some(referencia) => self.puntuar_con_referencia(referencia, response),
+            None => self.reserva.score(prompt, response),
+        }
+    }
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    use crate::benchmark_quality::TAREAS;
+
+    /// Una respuesta **buena** del banco: la referencia misma, que cualquier juez debe puntuar alto.
+    fn referencia(indice: usize) -> &'static str {
+        TAREAS[indice].referencia
+    }
+
+    #[test]
+    fn sin_sidecar_cae_al_jaccard_y_lo_cuenta() {
+        let juez = EmbeddingJudgeClient::sin_sidecar();
+        assert_eq!(juez.estado(), EstadoDelSidecar::NoArranco);
+        let nota = juez.puntuar_con_referencia(referencia(0), referencia(0));
+        assert!(
+            (nota - 1.0).abs() < 1e-6,
+            "la referencia contra si misma es 1 con Jaccard: {nota}"
+        );
+        assert_eq!(juez.servidas(), 0);
+        assert_eq!(juez.caidas(), 1);
+    }
+
+    #[test]
+    fn una_respuesta_o_una_referencia_vacia_vale_cero_sin_consultar_al_modelo() {
+        let juez = EmbeddingJudgeClient::sin_sidecar();
+        assert_eq!(juez.puntuar_con_referencia("algo", ""), 0.0);
+        assert_eq!(juez.puntuar_con_referencia("", "algo"), 0.0);
+        assert_eq!(juez.puntuar_con_referencia("   ", "   "), 0.0);
+        assert_eq!(
+            juez.caidas(),
+            0,
+            "un vacio no es una caida: no se intento puntuar"
+        );
+    }
+
+    #[test]
+    fn fuera_del_banco_el_trait_delega_en_la_reserva() {
+        // `score` recibe el prompt, no la referencia. Fuera del banco no hay referencia que buscar,
+        // y el sidecar no puede puntuar contra la propia respuesta sin dar 1,0 siempre.
+        let juez = EmbeddingJudgeClient::sin_sidecar();
+        let nota = juez.score("¿cuánto es 2 + 2?", "4");
+        assert!((0.0..=1.0).contains(&nota));
+        assert_eq!(juez.servidas(), 0);
+    }
+
+    #[test]
+    fn dentro_del_banco_el_trait_busca_la_referencia() {
+        let juez = EmbeddingJudgeClient::sin_sidecar();
+        let tarea = &TAREAS[0];
+        let nota = juez.score(tarea.prompt, tarea.referencia);
+        assert!(
+            nota > 0.99,
+            "la referencia contra si misma tiene que puntuar casi 1: {nota}"
+        );
+    }
+
+    #[test]
+    fn el_lote_vacio_no_toca_el_sidecar() {
+        let juez = EmbeddingJudgeClient::sin_sidecar();
+        assert_eq!(juez.puntuar_lote(&[]), Vec::<f32>::new());
+        assert_eq!(juez.caidas(), 0);
+    }
+
+    #[test]
+    fn el_lote_sin_sidecar_puntua_todo_con_jaccard() {
+        let juez = EmbeddingJudgeClient::sin_sidecar();
+        let pares: Vec<(String, String)> = (0..5)
+            .map(|indice| (referencia(indice).to_owned(), referencia(indice).to_owned()))
+            .collect();
+        let notas = juez.puntuar_lote(&pares);
+        assert_eq!(notas.len(), 5);
+        assert!(notas.iter().all(|nota| (*nota - 1.0).abs() < 1e-6));
+        assert_eq!(juez.caidas(), 5);
+    }
+
+    #[test]
+    fn el_cursor_del_protocolo_lee_lo_que_escribe_el_sidecar() {
+        // El formato del cuerpo del lote lo fija `scripts/embedding_judge_sidecar.py`. Si este
+        // cursor y el `struct.pack` de Python se separan, todas las notas salen mal y nada avisa:
+        // el test las reconstruye byte a byte.
+        let mut cuerpo = Vec::new();
+        cuerpo.extend_from_slice(&2_u32.to_be_bytes());
+        cuerpo.extend_from_slice(&0.5_f64.to_be_bytes());
+        cuerpo.extend_from_slice(&0.25_f64.to_be_bytes());
+        let mut cursor = Cursor::nuevo(&cuerpo);
+        assert_eq!(cursor.u32(), Some(2));
+        assert_eq!(cursor.f64(), Some(0.5));
+        assert_eq!(cursor.f64(), Some(0.25));
+        assert_eq!(cursor.f64(), None, "no hay mas y no se inventa un cero");
+    }
+
+    #[test]
+    fn el_cursor_rechaza_un_cuerpo_truncado() {
+        let cuerpo = [0_u8, 0, 0];
+        let mut cursor = Cursor::nuevo(&cuerpo);
+        assert_eq!(cursor.u32(), None, "tres bytes no son un u32");
+    }
+
+    /// Test de cordura: con la referencia como respuesta, los dos jueces dan 1,0.
+    ///
+    /// # Qué mide y qué NO
+    ///
+    /// Mide que el protocolo funciona de punta a punta sobre las 140 tareas del banco: 140 pares
+    /// salen, 140 notas vuelven, todas en `[0, 1]`. **No** mide que el embeddings sea mejor, porque
+    /// en este caso no puede serlo: la referencia contra sí misma es 1 en cualquier juez que no esté
+    /// roto, y el Jaccard también llega.
+    ///
+    /// La comparación que sí distingue a los dos jueces está en
+    /// [`la_parafrasis_que_el_jaccard_pierde_y_el_embeddings_no`].
+    #[test]
+    fn el_protocolo_funciona_sobre_el_banco_entero() {
+        let con_sidecar = EmbeddingJudgeClient::nuevo();
+        if con_sidecar.estado() != EstadoDelSidecar::Disponible {
+            println!(
+                "saltado: el sidecar esta en {:?} y sin el no se puede medir",
+                con_sidecar.estado()
+            );
+            return;
+        }
+        let pares: Vec<(String, String)> = TAREAS
+            .iter()
+            .map(|tarea| (tarea.referencia.to_owned(), tarea.referencia.to_owned()))
+            .collect();
+        let notas = con_sidecar.puntuar_lote(&pares);
+        assert_eq!(
+            notas.len(),
+            TAREAS.len(),
+            "el lote tiene que cubrir el banco"
+        );
+        assert!(
+            notas.iter().all(|nota| (0.0..=1.0).contains(nota)),
+            "todas las notas tienen que estar en [0, 1]"
+        );
+        let media: f64 = notas.iter().map(|n| f64::from(*n)).sum::<f64>() / notas.len() as f64;
+        println!("\nbanco: {} tareas, media {media:.4}", notas.len());
+        assert!(
+            media > 0.99,
+            "la referencia contra si misma tiene que dar casi 1 en todo el banco: {media}"
+        );
+    }
+
+    /// Donde los dos jueces **no** coinciden: la paráfrasis.
+    ///
+    /// # Por qué este test existe
+    ///
+    /// Porque el test del banco entero no distingue a los dos jueces —los dos dan 1,0— y publicar
+    /// «delta 0,0000» como si fuera una comparación sería medir el caso donde la diferencia es
+    /// imposible. Aquí se mide el caso donde el Jaccard falla por construcción:
+    ///
+    /// ```text
+    /// referencia:  "el gato descansa"
+    /// respuesta:   "el felino duerme"
+    /// ```
+    ///
+    /// Cero tokens en común → Jaccard **0,0**. El embeddings mide cercanía semántica y tiene que dar
+    /// bastante más. Es un caso construido, no una muestra del banco, y se dice: mide **que la
+    /// diferencia existe y en qué dirección**, no cuánto vale de media.
+    #[test]
+    fn la_parafrasis_que_el_jaccard_pierde_y_el_embeddings_no() {
+        let con_sidecar = EmbeddingJudgeClient::nuevo();
+        if con_sidecar.estado() != EstadoDelSidecar::Disponible {
+            println!("saltado: el sidecar no esta disponible");
+            return;
+        }
+        let casos = [
+            ("el gato descansa", "el felino duerme"),
+            ("4", "cuatro"),
+            ("la capital de Francia", "Paris"),
+            ("suma dos y dos", "2 + 2 = 4"),
+        ];
+        println!("\nparafrasis: Jaccard frente a embeddings");
+        println!(
+            "{:<28} {:<22} {:>8} {:>10}",
+            "referencia", "respuesta", "jaccard", "embedding"
+        );
+        let mut mejores = 0_usize;
+        for (referencia, respuesta) in casos {
+            let jaccard = crate::reference::jaccard_con_referencia(referencia, respuesta);
+            let embedding = con_sidecar.puntuar_con_referencia(referencia, respuesta);
+            println!("{referencia:<28} {respuesta:<22} {jaccard:>8.4} {embedding:>10.4}");
+            if embedding > jaccard {
+                mejores += 1;
+            }
+        }
+        assert_eq!(
+            mejores,
+            casos.len(),
+            "el embeddings tiene que ganar al Jaccard en las {} parafrasis, y gano en {mejores}",
+            casos.len()
+        );
+    }
+}
