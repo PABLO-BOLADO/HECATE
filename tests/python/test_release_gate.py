@@ -15,7 +15,9 @@ Así que estos tests hacen las dos cosas:
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import json
 from pathlib import Path
 from types import ModuleType
 
@@ -137,3 +139,47 @@ def test_toda_exencion_apunta_a_un_fichero_que_existe() -> None:
         assert (RAIZ / relativa).is_file(), (
             f"la exención de {relativa} apunta a un fichero inexistente"
         )
+
+
+def _medicion(base: Path, rutas: dict[str, str]) -> None:
+    """Escribe un `examples/ncm-entropy.json` con las huellas de los documentos dados."""
+    filas = []
+    for relativa, contenido in rutas.items():
+        ruta = base / relativa
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text(contenido, encoding="utf-8")
+        filas.append(
+            {
+                "ruta": relativa,
+                "sha256": hashlib.sha256(ruta.read_bytes()).hexdigest(),
+            }
+        )
+    (base / "examples").mkdir(parents=True, exist_ok=True)
+    (base / "examples" / "ncm-entropy.json").write_text(
+        json.dumps({"documentos": filas}), encoding="utf-8"
+    )
+
+
+def test_sin_medicion_no_hay_nada_que_comprobar(tmp_path: Path) -> None:
+    # Un repositorio sin medición no puede tener una cifra desactualizada: devolver un fallo aquí
+    # rompería la puerta en cualquier clon limpio.
+    modulo = _modulo()
+    assert modulo.cifra_desactualizada(tmp_path) == []
+
+
+def test_detecta_un_documento_cambiado_despues_de_medir(tmp_path: Path) -> None:
+    modulo = _modulo()
+    _medicion(tmp_path, {"docs/adr/0001.md": "contenido original\n"})
+    assert modulo.cifra_desactualizada(tmp_path) == []
+
+    (tmp_path / "docs" / "adr" / "0001.md").write_text("contenido nuevo\n", encoding="utf-8")
+    assert modulo.cifra_desactualizada(tmp_path) == ["docs/adr/0001.md"]
+
+
+def test_un_documento_nuevo_junto_al_medido_no_invalida_la_cifra(tmp_path: Path) -> None:
+    # La cifra describe el conjunto congelado. Un documento que no está en la medición no la
+    # invalida: si lo hiciera, la puerta fallaría en cada ADR nuevo.
+    modulo = _modulo()
+    _medicion(tmp_path, {"docs/adr/0001.md": "medido\n"})
+    (tmp_path / "docs" / "adr" / "0002.md").write_text("no medido\n", encoding="utf-8")
+    assert modulo.cifra_desactualizada(tmp_path) == []

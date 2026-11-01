@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import bz2
+import hashlib
 import json
 import lzma
 import pathlib
@@ -120,6 +121,7 @@ def medir_documento(
     return {
         "ruta": ruta,
         "bytes": o,
+        "sha256": hashlib.sha256(datos).hexdigest(),
         "tokens": len(ids),
         "ncm": len(comprimido),
         "lzma": len(lzma.compress(datos, preset=9 | lzma.PRESET_EXTREME)),
@@ -164,7 +166,13 @@ def main() -> int:
     if args.json:
         args.json.write_text(
             json.dumps(
-                {"split": "test", "modelo": MODELO, "documentos": filas, "total": tot},
+                {
+                    "split": "test",
+                    "manifiesto": "examples/ncm-test-manifest.txt",
+                    "modelo": MODELO,
+                    "documentos": filas,
+                    "total": tot,
+                },
                 indent=2,
                 ensure_ascii=False,
             ),

@@ -30,6 +30,8 @@ Código de salida: 0 si todo cuadra, 1 si hay una cifra sin procedencia o un ADR
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -120,6 +122,37 @@ def exenciones_vacias() -> list[str]:
     return sorted(ruta for ruta, razon in EXENTOS.items() if not razon.strip())
 
 
+def cifra_desactualizada(root: Path = ROOT) -> list[str]:
+    """Los documentos del conjunto congelado que ya no tienen el contenido que se midió.
+
+    # Por qué esto es un problema de release y no de la suite de tests
+
+    El manifiesto congela **qué documentos** entran en `test`, no **qué contienen**. En el prompt 58
+    cinco de los dieciséis cambiaron de texto —las notas de coherencia y una enmienda a un ADR— sin
+    que ninguno entrara ni saliera, y la cifra pasó de 2,720 a 2,731 bits/byte sin que el
+    codificador cambiara una línea.
+
+    Con el SHA-256 de cada documento dentro de `examples/ncm-entropy.json`, la deriva se ve. Se
+    comprueba **aquí** y no en `pytest` a propósito: corregir una errata en uno de esos dieciséis
+    dejaría la cifra publicada describiendo un repositorio que ya no existe, y eso impide etiquetar
+    una release, pero no debería romper la suite de cada commit.
+    """
+    medicion = root / "examples" / "ncm-entropy.json"
+    if not medicion.is_file():
+        return []
+    datos = json.loads(medicion.read_text(encoding="utf-8"))
+    cambiados: list[str] = []
+    for fila in datos.get("documentos", []):
+        ruta = fila.get("ruta", "")
+        esperada = fila.get("sha256", "")
+        fichero = root / ruta
+        if not esperada or not fichero.is_file():
+            continue
+        if hashlib.sha256(fichero.read_bytes()).hexdigest() != esperada:
+            cambiados.append(ruta)
+    return cambiados
+
+
 def main() -> int:
     fallos = 0
 
@@ -136,6 +169,20 @@ def main() -> int:
     for ruta in exenciones_vacias():
         fallos += 1
         fail(f"la exención de {ruta} no escribe ninguna razón")
+
+    print("puerta de release: la cifra del NCM describe el repositorio")
+    desactualizados = cifra_desactualizada()
+    if desactualizados:
+        fallos += 1
+        for ruta in desactualizados:
+            fail(f"{ruta} cambió después de medirse la cifra del NCM")
+        print(
+            "      re-mide con `python scripts/measure-ncm-entropy.py --json "
+            "examples/ncm-entropy.json` y publica el número nuevo",
+            file=sys.stderr,
+        )
+    else:
+        ok("los documentos medidos conservan el contenido con el que se midió")
 
     print("puerta de release: índice de ADR")
     huerfanos = adrs_huerfanos()
