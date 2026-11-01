@@ -74,3 +74,8 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0035](0035-diagnosis-revised.md) | El diagnóstico de los cuatro releases se revisa: tres cifras publicadas dejan de poder citarse como prueba de calidad porque se compararon contra una alternativa elegida por el mismo juez sesgado que las medía | Aceptado |
 | [0036](0036-organization-state.md) | El estado del organismo en la `v3.10.0`: las tres grietas estructurales (corpus que deriva, sufijo de versión, juez que no dice qué mide) quedan cerradas con puerta propia, y lo que sigue abierto se nombra sin adornos | Aceptado |
 | [0037](0037-release-v38.md) | La release de la NCM: dos hipótesis aguantan (federada 60,45 %, tokenizador −40,31 %) y cinco se falsan con su cifra; un resultado negativo se publica con su defecto, y un defecto de medición vale tanto como uno de código | Aceptado |
+| [0040](0040-non-negotiable-rules.md) | Las once reglas no negociables entran en el repositorio con su porqué y su comando, porque una regla que solo vive en un prompt externo no se cumple: la `v3.9.0-rc1` se etiquetó sin volver a pasar la verificación y dejó cuatro tests rojos en `main`. La comprobación de la regla 10 se corrige: buscar «simulado» castigaba los 8 usos honestos que la regla exige | Aceptado |
+
+> **Los números `0030`, `0038` y `0039` no existen.** Los reservaron los prompts 51, 62 y 63 y
+> nunca se usaron. Este índice salta del `0037` al `0040` a propósito: los huecos están declarados
+> aquí para que nadie los busque ni los reutilice por error.

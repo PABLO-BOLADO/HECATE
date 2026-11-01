@@ -6,6 +6,10 @@ Porque el porcentaje se publicaba a mano en cada `volume-verdict-*.md` y se olvi
 del prompt 63 pide recalcularlo con evidencia antes de cada release, y eso solo se sostiene si el
 numero lo produce un programa y `verify.sh` comprueba que el documento dice lo mismo.
 
+Regla 11 del ADR 0040: `regla_11_porcentaje_con_evidencia`. Si una metrica ha bajado, se publica
+la bajada; no se pospone al release siguiente. La marca va en el docstring porque `#[doc(alias)]`
+es un atributo de Rust y aqui no existe.
+
 # Que comprueba, ademas de calcular
 
 1. **Toda cifra tiene fuente.** Un item sin `fuente` es un numero inventado con formato de dato, y

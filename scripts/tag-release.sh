@@ -2,6 +2,10 @@
 #
 # HECATE · crea la etiqueta de una release, o se niega a hacerlo y dice por qué.
 #
+# regla_4_commit_y_push (ADR 0040): se niega si `git log --oneline origin/main..HEAD` no está
+# vacío. La `v3.6.2` estuvo tres días con commits sin subir; una rama compartida se puede resetear
+y los commits locales se pierden. Por eso el push no es opcional después del commit.
+#
 # # El fallo que este script existe para impedir
 #
 # En la `v2.0.0` la etiqueta acabó apuntando a un commit que **no** era el de release: tres

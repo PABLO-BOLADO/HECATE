@@ -2,6 +2,15 @@
 #
 # HECATE · verificación local (sustituto íntegro de cualquier CI en la nube).
 #
+# regla_2_cero_ci_nube (ADR 0040): este script es la ÚNICA puerta. El proyecto depende de hardware
+# heterogéneo y no acepta que un runner ajeno decida qué es válido; un runner de dos núcleos no
+# puede medir un factor de latencia. Si aparece un workflow en la nube, `scripts/check-rules.py`
+# falla.
+#
+# regla_5_arbol_limpio (ADR 0040): el paso 16 exige `git status --porcelain` vacío. La `v3.7.0`
+# empezó con dos ficheros en estado `AD` de otra sesión y se perdió media hora reconstruyendo el
+# índice de ADR.
+#
 # Cubre los DOS planos de la arquitectura híbrida:
 #
 #   Plano de datos — Python + PyTorch (`python/hecate`, `tests/python`)
@@ -96,8 +105,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=22
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=14
+STEP_TOTAL=23
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=15
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -583,6 +592,17 @@ if awk -v d="$DIFERENCIA" 'BEGIN { exit !(d > 2.0) }'; then
   die "el documento dice $DECLARADO % y el cálculo da $NUMERO % (diferencia $DIFERENCIA > 2). Recalcula con: python scripts/compute-progress.py"
 fi
 pass "progreso $NUMERO % (documento $DECLARADO %, tolerancia 2)"
+
+# ------------------------------------------------------------ 23. reglas no negociables
+# Las once reglas del ADR 0040 llevan escritas desde la v3.6.0 en el prompt maestro, que NO esta en
+# el repositorio, y cada una se ha erosionado al menos una vez. La v3.9.0-rc1 se etiqueto sin volver
+# a pasar esta verificacion y dejo cuatro tests rojos en main. Una regla que no se comprueba se
+# erosiona: aqui se comprueban doce casos con un comando cada uno.
+section "reglas · ADR 0040, cero stubs y puertas que no se erosionan"
+if ! "$PY" scripts/check-rules.py; then
+  die "alguna regla no negociable esta en rojo: ver el ADR docs/adr/0040-non-negotiable-rules.md"
+fi
+pass "las once reglas del ADR 0040 en verde"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

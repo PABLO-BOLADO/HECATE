@@ -1,0 +1,153 @@
+# Visión
+
+> Documento corto y estable. Dice **qué es esto, qué no es, y hacia dónde**. No publica cifras
+> nuevas: las cita con el documento que las mide, y si una cifra no se ha medido aquí, se dice.
+>
+> Si este documento contradice a un informe de benchmarks, gana el informe y hay que corregir este.
+
+Estado de partida, comprobable: `37,56 %` de progreso real, con el 79 % del peso en ítems que
+tienen un comando detrás ([`docs/operations/real-progress.md`](operations/real-progress.md)).
+Versión `3.9.0-rc1`, 10 crates, 1288 tests de Rust, 771 de Python, 22 puertas de verificación
+locales (`examples/metrics.json`).
+
+---
+
+## 1. Qué es HECATE
+
+Un **enjambre de células autosuficientes**. Cada nodo tiene una copia completa del modelo; la
+topología crece mientras corre; cada célula puede entregar lo que aprendió como adaptador sin
+entregar sus datos.
+
+No es una metáfora suelta: está en el [ADR 0026](adr/0026-pluricellular-ontology.md) y tiene
+consecuencias verificables. El orquestador es un **órgano** —enruta, y enrutar es trabajo real—
+pero no es el producto.
+
+| pieza | lenguaje | qué hace |
+| --- | --- | --- |
+| plano de control | Rust + Tokio | descubrimiento, reparto, enrutado, fallback, contadores |
+| plano de datos | Python + PyTorch | inferencia, jueces, telomerasa, crecimiento |
+| contrato | Protobuf | lo que ambos lados prometen |
+
+**Lo que está medido hoy**, sin adornos:
+
+| promesa de la ontología | resultado | veredicto |
+| --- | --- | --- |
+| cobertura: el conjunto resuelve lo que ninguna célula | unión 78 vs mejor célula 61 → **+17** | **cumplida** |
+| redundancia: quitar una célula no rompe el tejido | **5 de 6** quitables sin perder > 5 % | **cumplida** |
+| célula débil que aporta | `smollm2-135m` gana **5** tareas de 140 | **cumplida** |
+| especialización: se elige la mejor célula por tarea | **+0,00 %** | **no cumplida** |
+
+Y la frase que resume el estado: **medido como nota media, el organismo empata con su mejor
+célula** —0,5645 contra 0,5645 con el juez activo—. La tesis central está demostrada en cobertura y
+en redundancia, y **no** en especialización. Eso es lo que hay.
+
+## 2. Qué no es HECATE
+
+Esta sección existe porque cada una de estas confusiones ya ha costado una release.
+
+- **No es un «orquestador de LLMs».** Es llamar animal a un pulmón porque respira
+  ([ADR 0026](adr/0026-pluricellular-ontology.md)). El enrutado es un órgano, no el producto.
+- **No es un framework de entrenamiento distribuido.** La telomerasa fusiona adaptadores; no
+  reentrena el modelo base.
+- **No es un modelo.** No entrena nada desde cero.
+- **No es un compresor.** La NCM quedó cerrada como compresor de bytes: **2,717 bits/byte**,
+  **+22,2 %** sobre `bz2`, medido sobre los 16 documentos de
+  `examples/ncm-test-manifest.txt` ([`docs/benchmarks/ncm-entropy-final.md`](benchmarks/ncm-entropy-final.md)).
+  Cinco hipótesis sobre usos mayores se falsaron y están publicadas.
+- **No promete que el enjambre gane a su mejor célula.** Hoy empata. La distancia que queda no es
+  una impresión: es el margen entre la constante y el oráculo, **+0,0509**
+  ([`docs/operations/real-progress.md`](operations/real-progress.md)).
+- **No es un servicio en la nube.** No hay CI en la nube; la verificación es local y son 22 pasos.
+- **No da una garantía de latencia máxima.** Hay un factor medido bajo carga (2,47× en el motor) y
+  **no** hay compromiso de máximo. Está escrito así desde el ADR 0002.
+- **No está listo para «hardware beta».** ARM64 nunca se ha compilado, el laboratorio Docker se
+  comprueba de forma estática y no se ejecuta, y no hay una segunda máquina física.
+
+## 3. Visión corta · `v4.0` — hardware beta
+
+**La `v4.0` no añade ninguna capacidad.** Es el mismo software, corriendo en máquinas que no son
+esta. Su único trabajo es convertir «funciona en mi portátil» en «funciona».
+
+Criterio de salida, y cada punto es falsable:
+
+- [ ] **ARM64 compila y los tests pasan.** Nativo o cruzado, pero ejecutado, no declarado.
+- [ ] **El laboratorio Docker se ejecuta.** Hoy el paso 17 comprueba coherencia estática; en
+      `v4.0` levanta contenedores y mide.
+- [ ] **Dos máquinas físicas, con failover real.** El hop con alternativa declarada ya sobrevive a
+      la muerte de un nodo en simulación; falta hacerlo entre dos placas.
+- [ ] **La garantía de latencia se reformula** con un factor máximo medido, o se rechaza por
+      escrito. Las dos cosas valen; prometer sin medir, no.
+- [ ] **El porcentaje se recalcula con evidencia** y se publica la subida. La Fase 2 (hardware)
+      pesa el 35 % y hoy está al **0,0 %**; es la única que puede mover la aguja de golpe.
+
+**Lo que `v4.0` no significa:** no significa que el enjambre empiece a ganar a su mejor célula. Eso
+es la `v5.0`, y depende de un dato, no de un despliegue.
+
+## 4. Visión larga · `v5.0` — que el enjambre gane a su mejor célula
+
+**La frase que se quiere poder decir, con la vara de hoy:**
+
+> en 140 tareas, el conjunto acierta más que la mejor célula sola, y el enrutado es la razón.
+
+Hoy no se puede decir. La distancia exacta:
+
+| | valor | quién lo mide |
+| --- | ---: | --- |
+| constante (siempre `qwen2.5-3b`) | 0,5645 | `metrica_26` |
+| oráculo (la mejor célula por tarea) | 0,6154 | `metrica_26` |
+| **margen disponible** | **+0,0509** | `metrica_26` |
+| capturado por la política activa | **+0,00 %** | `metrica_23` |
+
+Requisito de salida de la `v5.0`: **especialización > 0 con el juez activo**, es decir, capturar
+parte de esos 0,0509 y demostrarlo con el mismo arnés que hoy dice +0,00 %.
+
+**Por qué es difícil, dicho sin rodeos.** El techo no es el código: es el dato. El perfil de cada
+célula son cuatro constantes medidas con cinco sondas cada una. Con un perfil de esa resolución, la
+política no puede distinguir mejor que una constante, y con requisitos de calidad de oráculo se
+queda en 37,5 % y ahí se para. Para mover esto hace falta **más información por célula**, no otro
+algoritmo de reparto.
+
+**Y lo que hay que arreglar antes, porque si no el número miente:** el juez. El juez anterior
+premiaba la longitud y un loro ganaba 140 de 140 tareas ([ADR 0033](adr/0033-judge-length-bias.md)).
+Ese juez ya no corre: en el camino de la petición está el juez por embeddings, que movió la nota
+**+10,68 puntos** y bajó los tokens un **51,3 %** (`metrica_24`). Sin ese cambio, cualquier medida de
+especialización habría sido una medida de verbosidad.
+
+## 5. Lo que la visión larga NO exige
+
+Esta es la lista que evita que la `v5.0` se convierta en una excusa para reescribirlo todo. Cada
+punto está aquí porque alguien lo propuso y no hace falta.
+
+| no exige | porque |
+| --- | --- |
+| **un modelo más grande** | el margen de 0,0509 está entre las seis células actuales; un modelo nuevo cambia la vara, no la captura |
+| **GPU** | las seis células corren en CPU y el oráculo también; lo que falta es perfil, no FLOPS |
+| **nube** | el arnés es local y las 22 puertas también; mover la medida a la nube cambiaría el instrumento |
+| **QUIC** | está bloqueado desde la Fase 6 y no toca la especialización; el enrutado no espera al transporte |
+| **entrenamiento distribuido** | la telomerasa fusiona adaptadores ya entrenados; la `v5.0` mide elección, no entrenamiento |
+| **la NCM** | cerrada como compresor; reabrirla no mueve ni un punto de especialización |
+| **garantía de latencia máxima** | es una promesa de la `v4.0` y del ADR 0002, no de la `v5.0` |
+| **consenso multi-juez** | un juez mejor sí; tres jueces votando añaden superficie de fallo sin añadir información |
+| **reescribir el scheduler** | el reparto Halda ya cumple su criterio; el problema está en lo que se sabe de cada célula |
+
+La lista es tan importante como la visión: **la `v5.0` se consigue con mejor información sobre las
+células que ya existen**, no con una arquitectura nueva.
+
+## 6. Hitos
+
+Ordenados por lo que mueven, no por lo que lucen. El porcentaje de la última columna es el que
+`scripts/compute-progress.py` recalculará cuando el hito esté hecho.
+
+| hito | versión | qué mueve | cifra que lo cierra |
+| --- | --- | --- | --- |
+| mapa antes del kilómetro | `3.9.0-rc2` | nada: hace medible lo que ya hay | `37,56 %` comprobado por el paso 22 |
+| reglas no negociables en el código | `3.9.0-rc2` | nada: impide retroceder | 6 `doc(alias = "regla_X")` y una puerta que las busca |
+| ARM64 compilado y probado | `v4.0` | Fase 2 hardware | `cargo test` verde en `aarch64` |
+| laboratorio Docker ejecutado | `v4.0` | Fase 2 hardware | paso 17 deja de ser estático |
+| dos máquinas, failover real | `v4.0` | Fase 2 hardware | un nodo muere y la petición sobrevive |
+| perfil de célula con más de 5 sondas | `v5.0` | Fase 1 routing | especialización **> 0** con el juez activo |
+| organismo > mejor célula | `v5.0` | la tesis | constante 0,5645 → conjunto > 0,5645 |
+
+Los cuatro hitos de `v4.0` son de despliegue. Los dos de `v5.0` son de medición. **Ninguno de los
+seis es una capacidad nueva**, y eso es deliberado: el proyecto no está corto de ideas, está corto
+de evidencia sobre las que ya tiene.

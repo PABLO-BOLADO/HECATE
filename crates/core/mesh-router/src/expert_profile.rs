@@ -1087,6 +1087,7 @@ impl Explorador {
 /// sistema enruten con criterios distintos y nadie pueda decirlo.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[doc(alias = "regla_7_organismo_no_orquestador")]
 pub enum PoliticaDeReparto {
     /// La mas barata que cumple el minimo en las dimensiones exigidas. Es el ADR 0025.
     #[default]

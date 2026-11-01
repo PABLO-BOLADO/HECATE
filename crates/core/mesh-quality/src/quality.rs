@@ -46,6 +46,12 @@
 /// Las puntuaciones **sólo se comparan dentro del mismo prompt**. Dos respuestas a preguntas
 /// distintas con puntuación 0,8 no son igual de buenas: el número ordena candidatos, no mide
 /// bondad absoluta.
+///
+/// **Regla 1 del ADR 0040: cero stubs.** Toda implementación de este trait puntúa de verdad. En la
+/// `v3.6.0` se publicó un `check_metrics.py` que daba verde sin comparar nada —dos fuentes que se
+/// copiaban la una a la otra— y la release llevó cifras que no verificaban. Una implementación de
+/// este trait que devuelva una constante sería exactamente ese defecto con otro nombre.
+#[doc(alias = "regla_1_cero_stubs")]
 pub trait QualityEvaluator: Send + Sync + std::fmt::Debug {
     /// Puntúa `response` como contestación a `prompt`.
     fn score(&self, prompt: &str, response: &str) -> f32;

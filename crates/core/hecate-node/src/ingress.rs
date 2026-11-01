@@ -1587,6 +1587,11 @@ impl IngressConfig {
 
 impl IngressState {
     /// Compone el estado del ingress.
+    ///
+    /// **Regla 8 del ADR 0040: activacion, no solo envio.** Aquí se decide qué evaluador corre en el
+    /// camino de la petición, y por eso esta función es la marca de la regla: un módulo nuevo que no
+    /// pase por aquí no cambia la respuesta del binario, y entonces no ha activado nada.
+    #[doc(alias = "regla_8_activacion_no_envio")]
     #[must_use]
     pub fn new(
         config: IngressConfig,
@@ -1650,6 +1655,13 @@ impl IngressState {
             //
             // Se construye **perezoso** a proposito: ver [`EmbeddingJudgeClient::perezoso`]. Un
             // nodo que nunca puntua no arranca un interprete de Python con `torch`.
+            //
+            // **Regla 8 del ADR 0040: activacion, no solo envio.** Este es el punto exacto donde la
+            // barra se movio en el prompt 62. El prompt 61 habia enviado cuatro capacidades y solo
+            // una estaba en el camino de la peticion; esta linea es la diferencia entre un modulo
+            // que existe y un binario que responde distinto: +10,68 puntos y -51,3 % de tokens en
+            // `metrica_24`. Si un ticket futuro anade un evaluador y no toca aqui, no ha activado
+            // nada.
             evaluator: config.evaluator.unwrap_or_else(|| {
                 Arc::new(mesh_quality::embedding_judge_rpc::EmbeddingJudgeClient::perezoso())
             }),

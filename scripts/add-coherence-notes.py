@@ -85,6 +85,12 @@ EXCLUIDOS: dict[str, str] = {
         "`smollm2-135m` solo para decir que estan superados; ponerle la nota seria pedirle que "
         "avisara de lo que el propio documento viene a corregir"
     ),
+    "docs/vision.md": (
+        "publica la tabla de la ontologia ya corregida: dice que la celula debil **si aporta** "
+        "(gana 5 tareas de 140) y que la redundancia es 5 de 6, que son las cifras vigentes. El "
+        "patron se dispara por la frase «celula debil» y no por una cifra superada: la nota le "
+        "pediria que avisara de lo que el propio documento viene a afirmar"
+    ),
 }
 """Documentos que **publican** la corrección y por tanto no deben advertir de ella.
 

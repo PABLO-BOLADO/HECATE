@@ -87,6 +87,13 @@ pub struct TransportRecommendation {
 
 impl TransportRecommendation {
     /// `true` si se está sirviendo con el transporte recomendado.
+    ///
+    /// **Regla 10 del ADR 0040: hardware bloqueado se documenta, no se simula.** Esta función
+    /// devuelve `false` cuando la política pide QUIC y solo hay TCP, y eso es el
+    /// comportamiento diseñado: el proyecto prefiere declarar el bloqueo a fingir que la pila
+    /// existe. La Fase 6 quedó parcial por esto, y el ADR 0008 lo dejó escrito con los tres pasos
+    /// que faltan en vez de estimar un resultado.
+    #[doc(alias = "regla_10_hardware_bloqueado")]
     #[must_use]
     pub const fn is_optimal(&self) -> bool {
         matches!(

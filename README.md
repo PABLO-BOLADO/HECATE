@@ -11,7 +11,7 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**1288 Rust tests and 771 Python tests green**, with no cloud CI: verification is local
+**1288 Rust tests and 776 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **3.9.0-rc1**, MIT license.
 
 ### Measured figures (one machine, release binary)
@@ -380,7 +380,7 @@ HECATE/
 ├── CONTRIBUTING.md               # branches, commits and PR flow
 ├── proto/hecate.proto            # single contract (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 22 steps: Rust + Python + SCM + docs + lab
+│   ├── verify.sh                 # 23 steps: Rust + Python + SCM + docs + lab
 │   ├── check_versions.py         # single version (Cargo.toml as the source)
 │   ├── check-scaffolding.sh      # policy files and justfile recipes
 │   ├── check_docker_lab.py       # lab consistency without Docker
@@ -547,7 +547,7 @@ dependencies: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
 ```bash
 cargo build --release
-./scripts/verify.sh                # 22 steps, Rust + Python + docs
+./scripts/verify.sh                # 23 steps, Rust + Python + docs
 ./scripts/install-hooks.sh         # pre-push hook
 ```
 

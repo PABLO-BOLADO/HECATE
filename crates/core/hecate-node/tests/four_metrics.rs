@@ -188,6 +188,11 @@ fn ruta_rescore() -> PathBuf {
 /// `examples/emergence-rescored.json` lo emite `scripts/measure-judge-rescore.py` sobre **las
 /// mismas 840 respuestas**, así que la única variable que cambia es la vara de medir. Devuelve
 /// `None` si el fichero no está, para que el test que lo usa se salte con la orden que lo genera.
+///
+/// **Regla 3 del ADR 0040: A/B intercalado.** Las dos varas se aplican a las mismas respuestas en
+/// la misma sesión, que es lo que este fichero permite. En la `v3.6.0` se midió A/B en sesiones
+/// distintas y la deriva térmica cambió el 0,5918 a 0,4578 sin que nadie lo notara.
+#[doc(alias = "regla_3_ab_intercalado")]
 fn matriz_juez_nuevo(
     volcado: &Volcado,
     tareas: &[&'static Tarea],
@@ -223,6 +228,13 @@ fn matriz_juez_nuevo(
     Some(matriz)
 }
 
+/// La mediana de una muestra, que es como este arnés evita marcar tests como flaky.
+///
+/// **Regla 9 del ADR 0040: un test flaky se arregla, no se marca.** La `v3.6.0` arregló el test de
+/// tiempo con mediana de cinco mediciones en vez de `@pytest.mark.flaky`, porque marcar el test lo
+/// deja en verde y deja de comprobar nada. Aquí no hay ningún `skip` por flakiness: hay mediana y
+/// umbrales relativos.
+#[doc(alias = "regla_9_flaky_se_arregla")]
 fn mediana(valores: &[f64]) -> f64 {
     if valores.is_empty() {
         return 0.0;

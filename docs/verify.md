@@ -56,27 +56,37 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-Veintiuno pasos, en orden y con aborto al primer fallo:
+Veintitrés pasos, en orden y con aborto al primer fallo:
 
-| # | Comando real | Qué se comprueba | Cómo se arregla |
-| --- | --- | --- | --- |
-| 1 | `python -m ruff check --no-fix .` | Lint de Python: imports muertos, comparaciones sospechosas, complejidad. | `python -m ruff check --fix .` |
-| 2 | `python -m ruff format --check .` | Formato de Python estable. | `python -m ruff format .` |
-| 3 | `python -m mypy` | Tipado estricto de `src/hecate`. | Corregir anotaciones; no añadir `# type: ignore` sin motivo. |
-| 4 | `pytest --cov=hecate --cov-fail-under=70` | **150 tests** del plano de datos y telomerasa, cobertura mínima. | Añadir tests; nunca bajar el umbral sin justificarlo. |
-| 5 | `bash scripts/gen-proto.sh --check` | Los stubs de Python coinciden con el `.proto`. | `bash scripts/gen-proto.sh` |
-| 6 | `emit_quant_fixture.py --check` | El fixture de cuantización sigue describiendo lo que hace el algoritmo. | `just fixture` |
-| 7 | `emit_acceleration_fixture.py --check` | El ratio de aceleración del ADR 0001 coincide en los dos planos. | `just fixture` |
-| 8 | `cargo fmt --all -- --check` | Formato de Rust. | `cargo fmt --all` |
-| 9 | `cargo clippy --workspace --all-targets -- -D warnings` | Lints del workspace con warnings como error. | Corregir el aviso; no silenciarlo sin justificar el `#[allow]`. |
-| 10 | `cargo clippy -- -W clippy::pedantic` | Sin avisos fuera de la lista justificada en `Cargo.toml`. | Igual: corregir o justificar en `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **437 tests** de unidad, integración, propiedades y *doctests*. | Corregir el test o el código, nunca ambos a la vez. |
-| 12 | `cargo build --release -p hecate_node` | El binario compila y enlaza con el linker de GNU. | Revisar el toolchain (ver §2). |
-| 13 | `hecate-node bench` en debug | El binario de debug se niega a medir. | Si mide, el guardián `require_release` se rompió. |
-| 14 | `scripts/check_versions.py` | La versión es la misma en Cargo.toml, pyproject, CHANGELOG y CITATION. | `just versions` dice cuál está atrás. |
-| 15 | `scripts/check-scaffolding.sh` | Ficheros de política, visibilidad y recetas del `justfile`. | Crear el fichero que falte. |
-| 16 | `scripts/check_docker_lab.py` | El laboratorio Docker es coherente: sintaxis de los scripts, estructura del compose, servicios que los scripts esperan, puertos sólo en loopback y `.dockerignore`. **No levanta contenedores.** | Corregir el compose o el script; si falta PyYAML, instalar `.[dev]`. |
-| 17 | comprobación de docs | `README.md`, `docs/*.md`, `docs/adr/` y `docker/` existen y superan `MIN_DOC_BYTES`. | Escribir documentación real, no esqueletos. |
+| # | Qué se comprueba | Cómo se arregla |
+| --- | --- | --- |
+| 1 | `ruff check`: lint del plano de datos. | `python -m ruff check --fix .` |
+| 2 | `ruff format --check`: formato estable. | `python -m ruff format .` |
+| 3 | `mypy`: tipado estricto de `python/hecate`. | Corregir anotaciones; no añadir `# type: ignore` sin motivo. |
+| 4 | `pytest` con cobertura mínima del 70 %. | Añadir tests; nunca bajar el umbral sin justificarlo. |
+| 5 | Los stubs de Python coinciden con `proto/hecate.proto`. | `bash scripts/gen-proto.sh` |
+| 6 | El fixture de cuantización sigue describiendo lo que hace el algoritmo. | `just fixture` |
+| 7 | El ratio de aceleración del ADR 0001 coincide en los dos planos. | `just fixture` |
+| 8 | `cargo fmt --all -- --check`. | `cargo fmt --all` |
+| 9 | `cargo clippy` con `pedantic` y warnings como error. | Corregir el aviso; no silenciarlo sin justificar el `#[allow]`. |
+| 10 | `cargo test --workspace`, doctests incluidos. | Corregir el test o el código, nunca ambos a la vez. |
+| 11 | `cargo build --release -p hecate_node`. | Revisar el toolchain (ver §2). |
+| 12 | El binario de debug se niega a medir. | Si mide, el guardián `require_release` se rompió. |
+| 13 | La versión es la misma en los ocho sitios que la muestran. | `just versions` dice cuál está atrás. |
+| 14 | Ficheros de política, visibilidad y recetas del `justfile`. | Crear el fichero que falte. |
+| 15 | Las cifras publicadas coinciden con `examples/metrics.json`. | `bash scripts/count-tests.sh && python scripts/sync_metrics.py` |
+| 16 | `git`: sin stashes y sin ficheros sin seguimiento que no viajarán en el push. | `git add` lo que falte; recuperar el stash antes de seguir. |
+| 17 | El laboratorio Docker es coherente. **No levanta contenedores.** | Corregir el compose o el script; si falta PyYAML, instalar `.[dev]`. |
+| 18 | La política de reparto no resta: ninguna activa baja de la constante. | Revisar la política; la cifra está en `metrica_23`. |
+| 19 | El juez activo no puede perder contra la constante (bar oficial). | Si pierde, el juez dejó de estar en el camino de la petición. |
+| 20 | `README.md`, `docs/*.md`, `docs/adr/` y `docker/` existen y superan `MIN_DOC_BYTES`. | Escribir documentación real, no esqueletos. |
+| 21 | Las cifras del NCM declaran su procedencia y los ADR están indexados. | `python scripts/check-release-gate.py` dice qué falla. |
+| 22 | El porcentaje del documento coincide con `scripts/compute-progress.py` (±2 puntos). | `python scripts/compute-progress.py` y actualizar `docs/operations/real-progress.md`. |
+| 23 | Las once reglas no negociables del ADR 0040. | `python scripts/check-rules.py` dice cuál está en rojo. |
+
+> **Los recuentos de tests no se escriben aquí.** Están en `examples/metrics.json`, que es la
+> fuente única, y el paso 15 falla si este documento o cualquier otro dice otro número. La tabla
+> anterior los citaba a mano y llevaba releases desfasada.
 
 Los lints de Rust no son opcionales: el workspace declara
 `[workspace.lints.rust] unsafe_code = "forbid", missing_docs = "deny"` y
@@ -98,32 +108,24 @@ HECATE · verificación local
   python: .venv/bin/python (Python 3.14.6)
   cargo:  cargo (cargo 1.99.1 (5f94df478 2026-08-27))
 
-[1/21] ruff check · lint del plano de datos
+[1/23] ruff check · lint del plano de datos
   ✔ sin avisos de lint
-...
-[6/21] paridad de cuantización · el fixture coincide con el algoritmo de Python
-  ✔ el fixture de paridad de cuantización está al día
-[7/21] paridad de aceleración · el fixture coincide con el ADR 0001
-  ✔ el fixture de paridad de aceleración está al día
-[8/21] cargo fmt --check · formato de Rust
+[4/23] pytest · suite del plano de datos (mínimo 70 %)
+  ✔ 771 tests de Python en verde
+[8/23] cargo fmt --check · formato de Rust
   ✔ formato consistente
-[9/21] cargo clippy · lints del workspace (warnings = error)
-  ✔ clippy limpio
-[10/21] cargo clippy::pedantic · sin avisos no justificados
-  ✔ pedantic limpio
-[11/21] cargo test · suite del plano de control (Rust + Tokio)
+[10/23] cargo test · suite del plano de control (Rust + Tokio)
   ✔ tests de Rust en verde
-[12/21] cargo build --release · binario hecate-node
-  ✔ binario de release compilado y enlazado
-[17/21] laboratorio Docker · coherencia estática (no se ejecuta)
-  ✔ laboratorio Docker coherente
-[18/21] métricas · la documentación coincide con el recuento
-  [19/21] CSS · toda clase del HTML tiene regla
-  ✔ toda clase del HTML tiene regla CSS
-[21/21] documentación · README y docs
+[15/23] métricas · las cifras publicadas coinciden con el recuento
+  ✔ STATUS, README, CITATION, CHANGELOG y roadmap dicen lo mismo que metrics.json
+[19/23] bar oficial · el juez activo no puede perder contra la constante
+  ✔ el juez en el camino gana a la constante
+[22/23] progreso real · el documento coincide con el cálculo
+  ✔ progreso 37.56 % (documento 37.56 %, tolerancia 2)
+[23/23] reglas · ADR 0040, cero stubs y puertas que no se erosionan
+  ✔ las once reglas del ADR 0040 en verde
 
 TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
-la rama puede publicarse (hook pre-push satisfecho)
 ```
 
 ### Variables de entorno

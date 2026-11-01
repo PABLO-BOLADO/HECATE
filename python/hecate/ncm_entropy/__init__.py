@@ -9,6 +9,13 @@ compresor clasico.
 
 Las dos preguntas son compatibles: un pipeline puede perder por la cuantizacion del
 tokenizador y su distribucion interna seguir siendo un buen modelo de entropia.
+
+Regla 6 del ADR 0040: ``regla_6_ncm_no_se_toca``. La NCM esta cerrada como
+compresor standalone (ADR 0025 como generador, ADR 0027 como compresor) y este
+paquete no la reabre: mide su distribucion como **modelo de entropia**, que es una
+pregunta distinta. Si un ticket parece reabrir el debate del compresor, se para y se
+reporta. La marca va en el docstring porque ``#[doc(alias)]`` es un atributo de Rust
+y en Python no existe; la desviacion esta declarada en el ADR.
 """
 
 from __future__ import annotations

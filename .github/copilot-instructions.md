@@ -1,0 +1,91 @@
+# Instrucciones para agentes · HECATE
+
+> Este fichero **no existía**: el ticket 5 del prompt 63 pedía «actualizar» la memoria del
+> repositorio y la ruta `.github/copilot-instructions.md` no estaba. Se crea, y se dice aquí para
+> que nadie crea que se perdió contenido.
+>
+> Vive dentro del repositorio por el mismo motivo que el [ADR 0040](../docs/adr/0040-non-negotiable-rules.md):
+> una instrucción que solo existe en un prompt externo no la ve un agente nuevo.
+
+## Estado en cinco líneas
+
+1. Versión **`3.9.0-rc1`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
+   PyTorch el de datos, Protobuf el contrato.
+2. **Progreso real `37,56 %`**, con el 79 % del peso en ítems que tienen un comando detrás
+   ([`docs/operations/real-progress.md`](../docs/operations/real-progress.md)). El prompt 63 decía
+   35 %; la medición da 37,56 y la diferencia está explicada ítem por ítem en ese documento.
+3. La tesis central —**el organismo supera a su mejor célula**— **sigue sin demostrarse**: empata
+   (0,5645 contra 0,5645 con el juez activo) y el margen disponible es **+0,0509**, no +0,1513.
+4. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
+   ejecuta y no hay una segunda máquina física.
+5. La única puerta es **`bash scripts/verify.sh`**, 23 pasos, local. No hay CI en la nube y no se
+   acepta: un runner de dos núcleos no puede medir un factor de latencia.
+
+## Qué leer antes de tocar nada
+
+| documento | por qué |
+| --- | --- |
+| [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
+| [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la foto real, con fuente por fila |
+| [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las once reglas, con su porqué y su comando |
+| [`docs/verify.md`](../docs/verify.md) | los 23 pasos y qué comprueba cada uno |
+
+## Las once reglas, una línea cada una
+
+R1 · **Cero stubs.** Nada de `todo!()`, `unimplemented!()` ni un verde que no compare con nada.
+R2 · **Cero CI en la nube.** `scripts/verify.sh` es la única puerta.
+R3 · **A/B intercalado.** Las dos variantes en la misma sesión; nunca una sesión por variante.
+R4 · **Commit atómico y push inmediato.** Un ticket, un commit, un push; nada acumulado.
+R5 · **Árbol limpio antes de codificar.** `git status --porcelain` vacío antes de tocar.
+R6 · **La NCM no se toca como compresor.** Está cerrada; sus usos nuevos son modelo de entropía.
+R7 · **El organismo es el producto, no el orquestador.** Ningún router nuevo.
+R8 · **Activación, no solo envío.** Un ticket cuenta si cambia la respuesta del binario y mueve una
+métrica; si no, se cierra falsándolo con una medición.
+R9 · **Un test flaky se arregla, no se marca.** Mediana o umbral relativo; nunca `skip`.
+R10 · **Hardware bloqueado se documenta, no se simula.** Lo simulado se declara como simulado.
+R11 · **El porcentaje real se recalcula con evidencia.** Si una métrica baja, se publica la bajada.
+
+Cada una tiene su comprobación en `scripts/check-rules.py`, que es el paso 23 de `verify.sh`.
+
+## La lección del prompt 62
+
+**El bar está en el código, no en los documentos.** El prompt 61 envió cuatro capacidades y los
+documentos dijeron «4/4 enviadas»; solo una estaba en el camino de la petición y la barra no se
+movió. La diferencia entre un módulo que existe y uno que activa es una línea en
+`crates/core/hecate-node/src/ingress.rs`, y se mide: **+10,68 puntos y −51,3 % de tokens** en
+`metrica_24`.
+
+De ahí la pregunta que hay que hacerse en cada ticket, antes de escribir código:
+
+> ¿esto cambia lo que responde el binario, y qué número se mueve?
+
+Si la respuesta es «ninguno», el ticket se cierra **falsando la hipótesis con una medición**, no
+con «no aplica».
+
+## Cómo se comprueba el trabajo
+
+```bash
+bash scripts/count-tests.sh            # recalcula examples/metrics.json
+python scripts/sync_metrics.py         # propaga las cifras a la documentación
+python scripts/build-corpus-split.py   # split del corpus del NCM
+git add -A
+bash scripts/verify.sh                 # 23 pasos, aborta al primero que falle
+```
+
+Detalles que cuestan una hora si se descubren a la mitad:
+
+- **`CARGO_TARGET_DIR`** apunta fuera del repositorio. Sin él, el árbol se llena de artefactos.
+- **El fin de línea no es contenido.** `.gitattributes` fuerza LF en el blob; el disco puede tener
+  CRLF. Toda huella se calcula normalizando a LF o la puerta acusará a documentos que nadie tocó.
+- **`verify.sh` se niega a terminar en verde si el conteo de pasos no cuadra.** Un paso añadido sin
+  renumerar es una cifra inventada en la salida que lee el operador.
+- **PowerShell rompe los heredocs** cuando una línea empieza por espacios. Para scripts largos, se
+  escribe un fichero temporal con Python.
+
+## Lo que no se hace
+
+- No se añaden capacidades nuevas mientras el hardware esté al 0 %: primero los bloqueos.
+- No se publica una cifra sin el documento que la mide.
+- No se reescribe un documento fechado y congelado en un manifiesto.
+- No se etiqueta una release sin volver a pasar `verify.sh`. La `v3.9.0-rc1` se etiquetó sin
+  hacerlo y dejó cuatro tests rojos en `main`.
