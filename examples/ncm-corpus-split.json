@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 138,
-    "validacion": 18,
+    "train": 140,
+    "validacion": 19,
     "test": 13
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "d55953f6a1303df82fa1ecca7742219c9c9646c7328e4d9570003c10e3609cff",
+      "sha256": "5b5d881baf8b683a2d4eca1326db65e9e951c61365190ab25a1fa763689d1b32",
       "cubo": 21
     },
     {
@@ -156,6 +156,11 @@
       "ruta": "docs/adr/0029-ceiling-is-policy-not-bank.md",
       "sha256": "48f5e1eefac5ca34690f6cce190bef41b4a22008fb4cb833a7ed7792bdf18ab5",
       "cubo": 47
+    },
+    {
+      "ruta": "docs/adr/0031-fallback-does-not-capture.md",
+      "sha256": "f7a73b535abc15e2bdb29616f144e6411af547b303f4799de5dbe6f573789bd4",
+      "cubo": 69
     },
     {
       "ruta": "docs/adr/README.md",
@@ -356,6 +361,11 @@
       "ruta": "docs/benchmarks/exploration.md",
       "sha256": "652b4adca690cdb22b3c9c150ce2a151f9b4a6f3048c8454acbd86b2f70b6d8e",
       "cubo": 66
+    },
+    {
+      "ruta": "docs/benchmarks/fallback-final.md",
+      "sha256": "1c39da640c49d37f5685e41801203175ed9e1cce12aa02d622e9a41f788a4471",
+      "cubo": 33
     },
     {
       "ruta": "docs/benchmarks/final.md",
@@ -694,7 +704,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "cc1cdcd68962368065e5bbe6c04c3a1933e975265b17bcaf7f0c44b4b2c07a02",
+      "sha256": "167a03c70a7766395e67d4d837312d3e6aeae163211309e10b4a71d41532fee8",
       "cubo": 28
     }
   ],
@@ -740,6 +750,11 @@
       "cubo": 84
     },
     {
+      "ruta": "docs/benchmarks/policy-confidence-intervals.md",
+      "sha256": "91b28d8b5db4073b26366a3e344e2ca9057f847d6dce8b8c764756682327d8c4",
+      "cubo": 87
+    },
+    {
       "ruta": "docs/benchmarks/quality.md",
       "sha256": "9f5dee5f9ef0cc2241f7f16e6628684249cc038775d26750739f1fd261704a32",
       "cubo": 88
@@ -776,7 +791,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "e80f3ce645aee535d80ccfacdc5b20f42abc221ebe1cbc037a0910d3a4928d74",
+      "sha256": "1a2855149f3a56f9d3d3051759aa7f7e6e61dbd43eb86da0bdb9ca22d1ae63ba",
       "cubo": 89
     },
     {

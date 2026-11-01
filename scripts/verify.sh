@@ -96,7 +96,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=18
+STEP_TOTAL=19
 [[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=13
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
@@ -108,7 +108,7 @@ STEP_TOTAL=18
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
   STEP_TOTAL=6
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=11
+  STEP_TOTAL=12
 fi
 STEP=0
 STEP_START=0
@@ -469,7 +469,24 @@ section "laboratorio Docker · coherencia estática (no se ejecuta)"
 "$PY" scripts/check_docker_lab.py
 pass "laboratorio Docker coherente"
 
-# ------------------------------------------------------------ 22. documentación
+# ------------------------------------------------------------ 19. gate del router
+#
+# La v3.6.2 encontró que el router repartía 0,0992 puntos **peor** que no enrutar, y lo
+# descubrió tres releases después de introducirlo: ninguna puerta miraba ese número. Esta
+# puerta lo mira y falla con «ROUTER REGRESIVO» si la política de reparto rinde por debajo
+# de la mejor célula constante.
+#
+# Es barata —sólo lee el volcado, no llama a ningún modelo— y por eso puede correr siempre.
+section "router · la política de reparto no resta"
+if cargo test -p hecate_node --test router_gate -- --nocapture 2>&1 | tee /tmp/hecate-router-gate.log | grep -q "test result: ok"; then
+  grep -E '^gate del router' /tmp/hecate-router-gate.log || true
+  pass "la política no resta respecto de la mejor célula"
+else
+  grep -E 'ROUTER REGRESIVO' /tmp/hecate-router-gate.log || true
+  die "ROUTER REGRESIVO: la política de reparto rinde por debajo de la constante. No se puede etiquetar la release."
+fi
+
+# ------------------------------------------------------------ documentación
 section "documentación · README y docs"
 missing=0
 for doc in "${REQUIRED_DOCS[@]}"; do

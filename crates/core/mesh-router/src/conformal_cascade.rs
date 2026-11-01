@@ -316,7 +316,12 @@ impl Decisor for CascadaCalibrada {
 /// de cientos, `C(n, k) p^k q^(n−k)` desborda por arriba y por abajo en `f64` si se multiplica
 /// directamente. El resultado se recorta a `0..=1` para que el redondeo no saque al bisecador del
 /// intervalo.
-fn binomial_cdf(k: usize, n: usize, p: f64) -> f64 {
+///
+/// Es `pub(crate)` porque [`crate::fallback_policy`] la reutiliza para evaluar la cola de una Beta con
+/// parámetros enteros, que tiene forma cerrada en términos de esta misma distribución. Duplicarla allí
+/// habría dejado dos implementaciones de la misma función numérica, y la segunda siempre acaba
+/// divergiendo de la primera.
+pub(crate) fn binomial_cdf(k: usize, n: usize, p: f64) -> f64 {
     if n == 0 {
         return 1.0;
     }

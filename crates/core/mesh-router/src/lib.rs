@@ -40,6 +40,7 @@ pub mod error;
 pub mod expert_catalog;
 pub mod expert_profile;
 pub mod expert_router;
+pub mod fallback_policy;
 pub mod isotonic;
 pub mod route;
 pub mod session_hash;
@@ -72,6 +73,10 @@ pub use expert_profile::{
 pub use expert_router::{
     ExpertHandle, ExpertRegistry, ExpertRouter, ExpertSelection, LOCAL_PREFERENCE_MS,
     LatencyEstimate, LocalFirstExpertRouter, NodeId, Query, SkillTag,
+};
+pub use fallback_policy::{
+    DesvioConocido, Evidencia, MARGEN_DE_REGRESION, PoliticaDeRepartoConFallback,
+    RegresionDeRouter, UMBRAL_DE_DESVIO_POR_OMISION, comprobar_router,
 };
 pub use isotonic::{CalibradorIsotonico, ErrorCalibrador};
 pub use route::{

@@ -44,7 +44,8 @@ use mesh_orchestrator::{CellFailover, FALLOS_PARA_CAIDA};
 use mesh_quality::benchmark_quality::{Categoria, TAREAS, Tarea, tokens};
 use mesh_router::{
     CalibradorIsotonico, CascadaCalibrada, CascadaClopperPearson, CelulaPerfilada, Decisor,
-    Dimension, ExpertProfile, PoliticaDeReparto, Requisitos, UtilityConfig, repartir_con_politica,
+    DesvioConocido, Dimension, Evidencia, ExpertProfile, PoliticaDeReparto,
+    PoliticaDeRepartoConFallback, Requisitos, UtilityConfig, repartir_con_politica,
 };
 
 /// Una respuesta se considera **resuelta** a partir de esta contención. Es el umbral que fija el
@@ -2312,4 +2313,1216 @@ impl Generador {
     fn booleano(&mut self) -> bool {
         self.siguiente() & 1 == 0
     }
+}
+
+// -----------------------------------------------------------------------------
+/// Ticket 2 · Con la tabla de desvíos vacía, la política nueva ES la constante
+/// -----------------------------------------------------------------------------
+///
+/// La promesa de [`PoliticaDeRepartoConFallback`] es que **no puede restar**, y eso sólo se sostiene
+/// si su comportamiento por omisión es indistinguible de no enrutar. Este test lo comprueba al
+/// bit: no con una tolerancia, sino con `assert_eq!` sobre la suma de puntuaciones.
+///
+/// Si algún día alguien introduce un empate que desempate a favor de otra célula, o un redondeo en
+/// medio, este test falla y dice dónde.
+#[test]
+fn metrica_11_paridad_exacta_con_la_constante() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor = medias[0].0.clone();
+
+    let politica = PoliticaDeRepartoConFallback::nueva(mejor.clone());
+    let mut suma_politica = 0.0_f32;
+    let mut suma_constante = 0.0_f32;
+    let mut desvios = 0_usize;
+    for tarea in &tareas {
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        let elegida = politica.elige(&requisitos);
+        if elegida != mejor {
+            desvios += 1;
+        }
+        suma_politica += matriz[&(tarea.id.to_owned(), elegida.to_owned())];
+        suma_constante += matriz[&(tarea.id.to_owned(), mejor.clone())];
+    }
+
+    println!("\n=== TICKET 2 · PARIDAD CON LA CONSTANTE ===");
+    println!(
+        "política con tabla vacía: {:.4} · constante: {:.4} · desvíos: {desvios}",
+        suma_politica / tareas.len() as f32,
+        suma_constante / tareas.len() as f32
+    );
+    assert_eq!(
+        suma_politica, suma_constante,
+        "con la tabla vacía la política tiene que dar exactamente la misma suma que la constante, \
+         no una aproximación"
+    );
+    assert_eq!(
+        desvios, 0,
+        "una tabla vacía no puede desviar en ninguna tarea"
+    );
+    assert_eq!(politica.defecto(), mejor);
+}
+
+// -----------------------------------------------------------------------------
+/// Ticket 3 · ¿Los desvíos que se pueden aprender son reales o son sobreajuste?
+/// -----------------------------------------------------------------------------
+///
+/// Una tabla construida con las 140 tareas y evaluada sobre esas mismas 140 tareas miente: siempre
+/// encuentra desvíos y siempre parecerá buena. La única cifra honesta es la de validación cruzada,
+/// construyendo la tabla **sin** el fold que se evalúa.
+///
+/// # El diseño
+///
+/// 7 folds de 20 tareas, estratificados por la categoría real del banco, de modo que cada fold tenga
+/// la misma mezcla. Para el fold `k` se construye la tabla con las 120 tareas restantes y se mide el
+/// fold `k` con esa tabla.
+///
+/// # La clave de la tabla es la dimensión estimada, no la categoría
+///
+/// Se agrupa por [`PoliticaDeRepartoConFallback::dimension_dominante`] de los requisitos estimados del
+/// enunciado, porque **la categoría real no existe en producción**. Indexar por ella daría una tabla
+/// que no se puede construir con una consulta real.
+///
+/// # Criterio de detención
+///
+/// Si `score_medio_cv < 0,5918` la tabla sobreajusta, no se despliega y la Fase B no arranca.
+#[test]
+fn metrica_12_desvios_con_validacion_cruzada() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor = medias[0].0.clone();
+
+    const FOLDS: usize = 7;
+    // Cada tarea va a un fold por su índice dentro de su categoría, de forma que cada fold reciba
+    // una mezcla parecida de las siete categorías.
+    let mut por_categoria: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut fold_de: BTreeMap<&'static str, usize> = BTreeMap::new();
+    for tarea in &tareas {
+        let contador = por_categoria.entry(tarea.categoria.as_str()).or_insert(0);
+        fold_de.insert(tarea.id, *contador % FOLDS);
+        *contador += 1;
+    }
+
+    // Mínimo de enfrentamientos para que una dimensión pueda declarar un desvío.
+    const MINIMO_EVIDENCIA: usize = 10;
+    // Ventaja mínima en puntos de tasa de acierto relativa.
+    const VENTAJA_MINIMA: f64 = 0.10;
+
+    let mut suma_cv = 0.0_f64;
+    let mut puntuacion_cv: BTreeMap<&'static str, f64> = BTreeMap::new();
+    let mut suma_cv_por_categoria: BTreeMap<&'static str, (f64, usize)> = BTreeMap::new();
+    let mut desvios_ejecutados = 0_usize;
+    let mut desvios_declarados = 0_usize;
+
+    for fold in 0..FOLDS {
+        // 1. Tabla construida SOLO con las tareas de los otros folds.
+        let mut evidencia: BTreeMap<(Dimension, String), Evidencia> = BTreeMap::new();
+        for tarea in &tareas {
+            if *fold_de.get(tarea.id).unwrap_or(&usize::MAX) == fold {
+                continue;
+            }
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            let Some(dimension) = PoliticaDeRepartoConFallback::dimension_dominante(&requisitos)
+            else {
+                continue;
+            };
+            let nota_defecto = matriz[&(tarea.id.to_owned(), mejor.clone())];
+            for celda in &volcado.celdas {
+                if *celda == mejor {
+                    continue;
+                }
+                let nota_alternativa = matriz[&(tarea.id.to_owned(), celda.clone())];
+                let entrada = evidencia
+                    .entry((dimension, celda.clone()))
+                    .or_insert_with(Evidencia::nueva);
+                if nota_alternativa >= RESUELVE && nota_defecto < RESUELVE {
+                    entrada.registrar(true);
+                } else if nota_defecto >= RESUELVE && nota_alternativa < RESUELVE {
+                    entrada.registrar(false);
+                }
+            }
+        }
+
+        // 2. Sólo entran los desvíos con evidencia suficiente y ventaja mínima.
+        //
+        // # El diagnóstico que hay que imprimir aunque no entre ningún desvío
+        //
+        // Con cero desvíos declarados, «0,5918 = 0,5918» no distingue entre dos causas muy distintas:
+        // (a) el umbral es demasiado exigente para la evidencia disponible, o (b) no hay señal que
+        // capturar a nivel de dimensión. La primera se arregla bajando el umbral; la segunda no se
+        // arregla de ninguna manera con estos datos. Se imprime el lado positivo y el mejor
+        // contendiente por dimensión para poder distinguirlas.
+        if fold == 0 {
+            let mut por_dimension: BTreeMap<Dimension, Vec<(usize, usize, String)>> =
+                BTreeMap::new();
+            for ((dimension, alternativa), ev) in &evidencia {
+                por_dimension.entry(*dimension).or_default().push((
+                    ev.aciertos,
+                    ev.fallos,
+                    alternativa.clone(),
+                ));
+            }
+            println!("\n--- diagnóstico del fold 0: evidencia por dimensión ---");
+            println!(
+                "{:<18} {:>5} {:>10} {:>12} {:>14}",
+                "dimensión", "pares", "mejor alt", "+/−", "ventaja"
+            );
+            for (dimension, mut filas) in por_dimension {
+                let pares: usize = filas.iter().map(|(a, f, _)| a + f).sum();
+                filas.sort_by_key(|(a, f, _)| {
+                    std::cmp::Reverse(
+                        i64::try_from(*a).unwrap_or(i64::MAX)
+                            - i64::try_from(*f).unwrap_or(i64::MAX),
+                    )
+                });
+                let (aciertos, fallos, alternativa) = filas[0].clone();
+                let neto = aciertos as f64 - fallos as f64;
+                println!(
+                    "{:<18} {pares:>5} {alternativa:>10} {:>12} {:>13.2}",
+                    dimension.nombre(),
+                    format!("+{aciertos}/−{fallos}"),
+                    if pares == 0 {
+                        f64::NAN
+                    } else {
+                        neto / pares as f64
+                    }
+                );
+            }
+            println!(
+                "filtros: n ≥ {MINIMO_EVIDENCIA} enfrentamientos y ventaja ≥ {VENTAJA_MINIMA}"
+            );
+        }
+
+        let mut politica = PoliticaDeRepartoConFallback::nueva(mejor.clone());
+        for ((dimension, alternativa), ev) in &evidencia {
+            let n = ev.total();
+            if n < MINIMO_EVIDENCIA {
+                continue;
+            }
+            let ventaja = (ev.aciertos as f64 - ev.fallos as f64) / ev.total().max(1) as f64;
+            if ventaja < VENTAJA_MINIMA {
+                continue;
+            }
+            desvios_declarados += 1;
+            politica = politica.con_desvio(DesvioConocido {
+                dimension: *dimension,
+                alternativa: alternativa.clone(),
+                evidencia: ev.clone(),
+            });
+        }
+
+        // 3. Se mide el fold que la tabla no vio.
+        for tarea in &tareas {
+            if *fold_de.get(tarea.id).unwrap_or(&usize::MAX) != fold {
+                continue;
+            }
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            let elegida = politica.elige(&requisitos);
+            if elegida != mejor {
+                desvios_ejecutados += 1;
+            }
+            let nota = f64::from(matriz[&(tarea.id.to_owned(), elegida.to_owned())]);
+            puntuacion_cv.insert(tarea.id, nota);
+            suma_cv += nota;
+            let entrada = suma_cv_por_categoria
+                .entry(tarea.categoria.as_str())
+                .or_insert((0.0, 0));
+            entrada.0 += nota;
+            entrada.1 += 1;
+        }
+    }
+
+    let n = tareas.len().max(1) as f64;
+    let media_cv = suma_cv / n;
+    let mut suma_constante = 0.0_f64;
+    for tarea in &tareas {
+        suma_constante += f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+    }
+    let media_constante = suma_constante / n;
+
+    // IC bootstrap de la diferencia emparejada CV − constante. Mismo instrumento que en el
+    // Ticket 1: la comparación es por tarea, así que lo que decide es la varianza de la diferencia.
+    let mut generador = Generador::nuevo(0x4641_4C4C_4241_434B);
+    let mut diferencias = Vec::with_capacity(tareas.len());
+    for tarea in &tareas {
+        let con_politica = puntuacion_cv[&tarea.id];
+        let con_constante = f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+        diferencias.push(con_politica - con_constante);
+    }
+    let mut remuestras = Vec::with_capacity(10_000);
+    for _ in 0..10_000 {
+        let suma: f64 = (0..tareas.len())
+            .map(|_| diferencias[generador.hasta(tareas.len())])
+            .sum();
+        remuestras.push(suma / tareas.len() as f64);
+    }
+    remuestras.sort_by(f64::total_cmp);
+    let ic = (remuestras[250], remuestras[9_750]);
+
+    println!("\n=== TICKET 3 · DESVÍOS CON VALIDACIÓN CRUZADA ===");
+    println!("{FOLDS} folds de 20 tareas, tabla construida sin el fold evaluado\n");
+    println!(
+        "desvíos declarados en total (suma de folds): {desvios_declarados}\n\
+         tareas en que la política desvió: {desvios_ejecutados} de {} ({:.1} %)",
+        tareas.len(),
+        100.0 * desvios_ejecutados as f64 / n
+    );
+    println!(
+        "\n{:<18} {:>10} {:>10} {:>10}",
+        "categoría", "cv", "constante", "diff"
+    );
+    for (categoria, (suma, cuenta)) in &suma_cv_por_categoria {
+        let mut suma_cte = 0.0_f64;
+        for tarea in tareas.iter().filter(|t| t.categoria.as_str() == *categoria) {
+            suma_cte += f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+        }
+        println!(
+            "{categoria:<18} {:>10.4} {:>10.4} {:>+10.4}",
+            suma / *cuenta as f64,
+            suma_cte / *cuenta as f64,
+            suma / *cuenta as f64 - suma_cte / *cuenta as f64
+        );
+    }
+    println!(
+        "\nscore_medio_cv: {media_cv:.4} · constante: {media_constante:.4} · diferencia: {:+.4}",
+        media_cv - media_constante
+    );
+    println!(
+        "IC 95 % de la diferencia emparejada: [{:+.4}, {:+.4}]",
+        ic.0, ic.1
+    );
+    println!(
+        "VEREDICTO: {}",
+        if desvios_ejecutados == 0 {
+            "NINGÚN desvío sobrevive a la validación cruzada: la tabla no aporta nada y las cifras \
+             son idénticas a la constante porque la política no se movió ni una vez"
+        } else if media_cv > media_constante {
+            "la tabla captura margen fuera de muestra"
+        } else if media_cv >= media_constante {
+            "la tabla empata con la constante: no resta, pero no captura nada"
+        } else {
+            "la tabla SOBREAJUSTA: no se despliega"
+        }
+    );
+}
+
+// -----------------------------------------------------------------------------
+/// Ticket 4 · Desvíos con cota de Clopper–Pearson en vez de umbral sobre la media
+/// -----------------------------------------------------------------------------
+///
+/// El Ticket 3 declaró **cero** desvíos y el diagnóstico dijo por qué: la evidencia se contaba sólo
+/// sobre resultados **discordantes** —hace falta que la alternativa resuelva y la defecto no— y con un
+/// juez de umbral eso deja cuatro pares en la mejor dimensión, por debajo del mínimo de diez.
+///
+/// Aquí se cambian dos cosas y se miden las dos contra la versión binaria:
+///
+/// 1. **Comparar puntuaciones, no resoluciones.** Gana la alternativa si puntúa estrictamente más, lo
+///    que usa las 20 tareas de la dimensión en vez de los cuatro pares discordantes.
+/// 2. **Cota de Clopper–Pearson en lugar de media posterior.** Se desvía sólo si la cota *inferior*
+///    de la tasa de victorias supera 0,5 al nivel `1 − alpha`. Eso es una afirmación con garantía de
+///    muestra finita, no una estimación puntual.
+///
+/// # Criterio de aceptación del ticket
+///
+/// `score_medio_cv` no puede bajar respecto del binario, y los desvíos ejecutados no pueden pasar del
+/// 40 % de las tareas: si desvía en casi todas, no es un fallback, es un router disfrazado.
+#[test]
+fn metrica_13_desvios_con_clopper_pearson() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor = medias[0].0.clone();
+
+    const FOLDS: usize = 7;
+    let mut por_categoria: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut fold_de: BTreeMap<&'static str, usize> = BTreeMap::new();
+    for tarea in &tareas {
+        let contador = por_categoria.entry(tarea.categoria.as_str()).or_insert(0);
+        fold_de.insert(tarea.id, *contador % FOLDS);
+        *contador += 1;
+    }
+
+    /// Modo de construcción de la tabla.
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Modo {
+        /// Ticket 3: enfrentamientos discordantes, Beta > 0,90.
+        Binario,
+        /// Ticket 4: puntuaciones, cota inferior de Clopper–Pearson > 0,5.
+        ClopperPearson,
+        /// Delta medio de puntuación con IC de bootstrap emparejado.
+        ///
+        /// Es el estimador **alineado con el objetivo**: lo que se optimiza es la puntuación media,
+        /// no la tasa de victorias. Contar victorias obliga a decidir qué hacer con los empates, y
+        /// con un juez de umbral los empates son la mayoría (la constante ya saca ~1,0 en
+        /// matemáticas), así que el conteo de victorias se queda sin señal.
+        Delta,
+    }
+
+    const ALPHA: f32 = 0.05;
+    const MINIMO_PAIRS: usize = 10;
+
+    let evaluar = |modo: Modo| -> (f64, usize, usize, Vec<f64>) {
+        let mut suma = 0.0_f64;
+        let mut desviadas = 0_usize;
+        let mut declarados = 0_usize;
+        let mut por_tarea = vec![0.0_f64; tareas.len()];
+
+        for fold in 0..FOLDS {
+            let mut evidencia: BTreeMap<(Dimension, String), Evidencia> = BTreeMap::new();
+            let mut deltas: BTreeMap<(Dimension, String), Vec<f64>> = BTreeMap::new();
+            for tarea in &tareas {
+                if *fold_de.get(tarea.id).unwrap_or(&usize::MAX) == fold {
+                    continue;
+                }
+                let requisitos = Requisitos::estimar(tarea.prompt);
+                let Some(dimension) =
+                    PoliticaDeRepartoConFallback::dimension_dominante(&requisitos)
+                else {
+                    continue;
+                };
+                let nota_defecto = matriz[&(tarea.id.to_owned(), mejor.clone())];
+                for celda in &volcado.celdas {
+                    if *celda == mejor {
+                        continue;
+                    }
+                    let nota_alternativa = matriz[&(tarea.id.to_owned(), celda.clone())];
+                    deltas
+                        .entry((dimension, celda.clone()))
+                        .or_default()
+                        .push(f64::from(nota_alternativa) - f64::from(nota_defecto));
+                    let entrada = evidencia
+                        .entry((dimension, celda.clone()))
+                        .or_insert_with(Evidencia::nueva);
+                    if modo == Modo::Binario {
+                        if nota_alternativa >= RESUELVE && nota_defecto < RESUELVE {
+                            entrada.registrar(true);
+                        } else if nota_defecto >= RESUELVE && nota_alternativa < RESUELVE {
+                            entrada.registrar(false);
+                        }
+                    } else {
+                        entrada.registrar_puntuaciones(nota_alternativa, nota_defecto);
+                    }
+                }
+            }
+
+            let mut politica = PoliticaDeRepartoConFallback::nueva(mejor.clone());
+            for ((dimension, alternativa), ev) in &evidencia {
+                if ev.total() < MINIMO_PAIRS {
+                    continue;
+                }
+                let vale = match modo {
+                    Modo::Binario => {
+                        let ventaja = (ev.aciertos as f64 - ev.fallos as f64) / ev.total() as f64;
+                        ventaja >= 0.10 && ev.probabilidad_de_ganar() > 0.90
+                    }
+                    Modo::ClopperPearson => ev
+                        .cota_inferior_de_ganar(ALPHA)
+                        .is_some_and(|inferior| inferior > 0.5),
+                    Modo::Delta => {
+                        // Cota inferior del delta medio por bootstrap emparejado: se desvía sólo si
+                        // el intervalo al 95 % queda entero por encima de cero.
+                        let muestras = deltas.get(&(*dimension, alternativa.clone()));
+                        let Some(muestras) = muestras else {
+                            continue;
+                        };
+                        if muestras.len() < MINIMO_PAIRS {
+                            continue;
+                        }
+                        let mut generador = Generador::nuevo(0x4445_4C54_4153_4544);
+                        let mut medias = Vec::with_capacity(2_000);
+                        for _ in 0..2_000 {
+                            let suma: f64 = (0..muestras.len())
+                                .map(|_| muestras[generador.hasta(muestras.len())])
+                                .sum();
+                            medias.push(suma / muestras.len() as f64);
+                        }
+                        medias.sort_by(f64::total_cmp);
+                        medias[50] > 0.0
+                    }
+                };
+                if !vale {
+                    continue;
+                }
+                declarados += 1;
+                politica = politica.con_desvio(DesvioConocido {
+                    dimension: *dimension,
+                    alternativa: alternativa.clone(),
+                    evidencia: ev.clone(),
+                });
+            }
+
+            for (indice, tarea) in tareas.iter().enumerate() {
+                if *fold_de.get(tarea.id).unwrap_or(&usize::MAX) != fold {
+                    continue;
+                }
+                let requisitos = Requisitos::estimar(tarea.prompt);
+                let elegida = politica.elige(&requisitos);
+                if elegida != mejor {
+                    desviadas += 1;
+                }
+                let nota = f64::from(matriz[&(tarea.id.to_owned(), elegida.to_owned())]);
+                suma += nota;
+                por_tarea[indice] = nota;
+            }
+        }
+        (suma / tareas.len() as f64, desviadas, declarados, por_tarea)
+    };
+
+    let mut suma_constante = 0.0_f64;
+    for tarea in &tareas {
+        suma_constante += f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+    }
+    let media_constante = suma_constante / tareas.len() as f64;
+
+    let (media_bin, desv_bin, decl_bin, _) = evaluar(Modo::Binario);
+    let (media_cp, desv_cp, decl_cp, _) = evaluar(Modo::ClopperPearson);
+    let (media_delta, desv_delta, decl_delta, por_tarea_cp) = evaluar(Modo::Delta);
+
+    // IC de la diferencia emparejada por tarea del modo CP frente a la constante.
+    let mut diferencias = Vec::with_capacity(tareas.len());
+    for (indice, tarea) in tareas.iter().enumerate() {
+        let con_constante = f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+        diferencias.push(por_tarea_cp[indice] - con_constante);
+    }
+    let mut generador = Generador::nuevo(0x434C_4F50_5045_5250);
+    let mut remuestras = Vec::with_capacity(10_000);
+    for _ in 0..10_000 {
+        let suma: f64 = (0..diferencias.len())
+            .map(|_| diferencias[generador.hasta(diferencias.len())])
+            .sum();
+        remuestras.push(suma / diferencias.len() as f64);
+    }
+    remuestras.sort_by(f64::total_cmp);
+
+    println!("\n=== TICKET 4 · DESVÍOS CON CLOPPER–PEARSON ===");
+    println!("alpha = {ALPHA}, mínimo de pares = {MINIMO_PAIRS}, 7 folds\n");
+    println!(
+        "{:<22} {:>10} {:>12} {:>12}",
+        "modo", "score_cv", "desvíos", "declarados"
+    );
+    println!(
+        "{:<22} {:>10.4} {desv_bin:>12} {decl_bin:>12}",
+        "binario (ticket 3)", media_bin
+    );
+    println!(
+        "{:<22} {:>10.4} {desv_cp:>12} {decl_cp:>12}",
+        "clopper-pearson (t4)", media_cp
+    );
+    println!(
+        "{:<22} {:>10.4} {desv_delta:>12} {decl_delta:>12}",
+        "delta medio con IC", media_delta
+    );
+    println!("{:<22} {:>10.4}", "constante", media_constante);
+    println!(
+        "\ndiferencia emparejada CP − constante: {:+.4}  IC 95 % [{:+.4}, {:+.4}]",
+        media_cp - media_constante,
+        remuestras[250],
+        remuestras[9_750]
+    );
+    let tasa_desvio = 100.0 * desv_delta as f64 / tareas.len() as f64;
+    println!("tasa de desvío (modo delta): {tasa_desvio:.1} %");
+
+    let no_empeora = media_delta >= media_bin;
+    let sigue_siendo_fallback = tasa_desvio <= 40.0;
+    println!("\ncriterio de aceptación:");
+    println!(
+        "  score_cv no empeora respecto del binario: {media_delta:.4} vs {media_bin:.4} → {}",
+        if no_empeora { "CUMPLE" } else { "NO CUMPLE" }
+    );
+    println!(
+        "  desvíos ≤ 40 % de las tareas: {tasa_desvio:.1} % → {}",
+        if sigue_siendo_fallback {
+            "CUMPLE"
+        } else {
+            "NO CUMPLE"
+        }
+    );
+    println!(
+        "VEREDICTO: {}",
+        if desv_delta == 0 {
+            "NINGÚN modo declara desvíos fuera de muestra: la tabla no captura nada con 140 tareas \
+             y este juez. Las cifras idénticas a la constante significan que la política no se movió, \
+             no que empatara"
+        } else if !sigue_siendo_fallback {
+            "desvía demasiado: no es un fallback, es un router disfrazado"
+        } else if media_delta > media_constante {
+            "el modo delta captura margen y se adopta"
+        } else {
+            "el modo delta no captura margen: se queda el binario y se documenta"
+        }
+    );
+}
+
+// -----------------------------------------------------------------------------
+/// Diagnóstico · ¿Por qué ninguna tabla a nivel de dimensión declara desvíos?
+/// -----------------------------------------------------------------------------
+///
+/// Con los tres modos dando cero, hay que saber si el problema es el umbral o la clave de la tabla.
+/// Se imprimen dos cosas **en muestra** (sirven para diagnosticar, no para publicar cifras):
+///
+/// 1. Cuántas de las 140 tareas caen en cada dimensión dominante estimada.
+/// 2. Para cada dimensión, el mejor delta medio de puntuación de una alternativa sobre la constante.
+///
+/// Si la primera tabla muestra que casi todo cae en una dimensión, la clave es demasiado gruesa y
+/// ninguna tabla por dimensión podrá separar nada. Si la segunda muestra deltas positivos grandes, hay
+/// señal y lo que falla es el filtro.
+#[test]
+fn metrica_14_diagnostico_de_la_clave() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor = medias[0].0.clone();
+
+    let mut por_dimension: BTreeMap<Dimension, Vec<&'static Tarea>> = BTreeMap::new();
+    let mut sin_dimension = 0_usize;
+    for tarea in &tareas {
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        match PoliticaDeRepartoConFallback::dimension_dominante(&requisitos) {
+            Some(dimension) => por_dimension.entry(dimension).or_default().push(tarea),
+            None => sin_dimension += 1,
+        }
+    }
+
+    println!("\n=== DIAGNÓSTICO · REPARTO POR DIMENSIÓN ESTIMADA ===");
+    println!("{:<20} {:>8} {:>8}", "dimensión dominante", "tareas", "%");
+    for dimension in Dimension::TODAS {
+        let cuenta = por_dimension.get(&dimension).map_or(0, Vec::len);
+        println!(
+            "{:<20} {cuenta:>8} {:>7.1} %",
+            dimension.nombre(),
+            100.0 * cuenta as f64 / tareas.len() as f64
+        );
+    }
+    println!("{:<20} {sin_dimension:>8}", "sin dimensión");
+
+    println!("\nmejor alternativa por dimensión (delta medio EN MUESTRA):");
+    println!(
+        "{:<20} {:>12} {:>10} {:>10}",
+        "dimensión", "alternativa", "delta", "tareas"
+    );
+    for (dimension, lista) in &por_dimension {
+        let mut mejor_par: Option<(String, f64)> = None;
+        for celda in &volcado.celdas {
+            if *celda == mejor {
+                continue;
+            }
+            let delta: f64 = lista
+                .iter()
+                .map(|tarea| {
+                    f64::from(matriz[&(tarea.id.to_owned(), celda.clone())])
+                        - f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())])
+                })
+                .sum::<f64>()
+                / lista.len().max(1) as f64;
+            if mejor_par.as_ref().is_none_or(|(_, actual)| delta > *actual) {
+                mejor_par = Some((celda.clone(), delta));
+            }
+        }
+        if let Some((celda, delta)) = mejor_par {
+            println!(
+                "{:<20} {celda:>12} {delta:>+10.4} {:>10}",
+                dimension.nombre(),
+                lista.len()
+            );
+        }
+    }
+
+    // Y el complemento: ¿cuánto margen hay realmente fuera de los empates?
+    let mut con_margen = 0_usize;
+    let mut suma_margen = 0.0_f64;
+    for tarea in &tareas {
+        let nota_defecto = matriz[&(tarea.id.to_owned(), mejor.clone())];
+        let nota_maxima = volcado
+            .celdas
+            .iter()
+            .map(|celda| matriz[&(tarea.id.to_owned(), celda.clone())])
+            .fold(0.0_f32, f32::max);
+        if nota_maxima > nota_defecto {
+            con_margen += 1;
+            suma_margen += f64::from(nota_maxima - nota_defecto);
+        }
+    }
+    println!(
+        "\ntareas donde alguna célula bate a la constante: {con_margen} de {} · margen medio sobre \
+         esas tareas: {:.4}",
+        tareas.len(),
+        suma_margen / con_margen.max(1) as f64
+    );
+    println!(
+        "el margen del oráculo (+0,1240) se concentra en esas tareas, no se reparte por dimensión"
+    );
+}
+
+// -----------------------------------------------------------------------------
+/// Ticket 5 · Cascada solo cuando el defecto duda
+/// -----------------------------------------------------------------------------
+///
+/// El diagnóstico del Ticket 4 dejó el problema localizado: el margen del oráculo no se reparte por
+/// dimensión (+0,02 a +0,04 de delta medio, con IC que cruza cero), sino que se concentra en **38
+/// tareas donde el margen medio es 0,4569**. Es decir: el defecto no falla «en depuración», falla en
+/// **tareas concretas**, y ninguna tabla por categoría las identifica.
+///
+/// Lo que sí las identifica es la **confianza del propio defecto**: el AUC intra-tarea medido en la
+/// v3.6.2 es 0,757, así que cuando el defecto está inseguro tiene probabilidad real de estar
+/// equivocado.
+///
+/// # La política que se mide
+///
+/// ```text
+/// responde el defecto; si su confianza < tau, escala a la alternativa más confiada
+/// ```
+///
+/// Es un fallback en el sentido estricto: por omisión responde la constante, y sólo se aparta cuando
+/// hay una señal. El umbral `tau` **se elige con validación cruzada**, no mirando las 140 tareas.
+#[test]
+fn metrica_15_cascada_por_confianza_del_defecto() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor = medias[0].0.clone();
+
+    let confianza = |tarea: &Tarea, celda: &str| -> f32 {
+        volcado.fila(tarea.id, celda).map_or(0.0, |f| f.confianza)
+    };
+
+    // Candidatos de umbral: los valores de confianza observados del defecto, que es lo único que
+    // tiene sentido como frontera (cualquier valor entre dos observados se comporta igual).
+    let mut candidatos: Vec<f32> = tareas.iter().map(|t| confianza(t, &mejor)).collect();
+    candidatos.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    candidatos.dedup_by(|a, b| (*a - *b).abs() < f32::EPSILON);
+
+    // Alternativa a la que se escala: la más confiada de las demás.
+    let alternativa = |tarea: &Tarea| -> String {
+        volcado
+            .celdas
+            .iter()
+            .filter(|celda| **celda != mejor)
+            .max_by(|a, b| {
+                confianza(tarea, a)
+                    .partial_cmp(&confianza(tarea, b))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            })
+            .cloned()
+            .unwrap_or_else(|| mejor.clone())
+    };
+
+    let nota = |tarea: &Tarea, tau: f32| -> f32 {
+        if confianza(tarea, &mejor) >= tau {
+            matriz[&(tarea.id.to_owned(), mejor.clone())]
+        } else {
+            matriz[&(tarea.id.to_owned(), alternativa(tarea))]
+        }
+    };
+
+    const FOLDS: usize = 7;
+    let mut por_categoria: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut fold_de: BTreeMap<&'static str, usize> = BTreeMap::new();
+    for tarea in &tareas {
+        let contador = por_categoria.entry(tarea.categoria.as_str()).or_insert(0);
+        fold_de.insert(tarea.id, *contador % FOLDS);
+        *contador += 1;
+    }
+
+    let media_de = |lista: &[&'static Tarea], tau: f32| -> f64 {
+        if lista.is_empty() {
+            return 0.0;
+        }
+        lista
+            .iter()
+            .map(|tarea| f64::from(nota(tarea, tau)))
+            .sum::<f64>()
+            / lista.len() as f64
+    };
+
+    let mut suma_cv = 0.0_f64;
+    let mut desviadas = 0_usize;
+    let mut taus: Vec<f32> = Vec::new();
+    for fold in 0..FOLDS {
+        let entrenamiento: Vec<&'static Tarea> = tareas
+            .iter()
+            .filter(|t| *fold_de.get(t.id).unwrap_or(&usize::MAX) != fold)
+            .copied()
+            .collect();
+        let prueba: Vec<&'static Tarea> = tareas
+            .iter()
+            .filter(|t| *fold_de.get(t.id).unwrap_or(&usize::MAX) == fold)
+            .copied()
+            .collect();
+
+        // El umbral se elige SÓLO con las tareas de entrenamiento del fold.
+        let mut mejor_tau = 0.0_f32;
+        let mut mejor_media = f64::NEG_INFINITY;
+        for tau in &candidatos {
+            let media = media_de(&entrenamiento, *tau);
+            if media > mejor_media {
+                mejor_media = media;
+                mejor_tau = *tau;
+            }
+        }
+        taus.push(mejor_tau);
+        for tarea in &prueba {
+            if confianza(tarea, &mejor) < mejor_tau {
+                desviadas += 1;
+            }
+            suma_cv += f64::from(nota(tarea, mejor_tau));
+        }
+    }
+
+    let media_cv = suma_cv / tareas.len() as f64;
+    let mut suma_constante = 0.0_f64;
+    let mut suma_oraculo = 0.0_f64;
+    for tarea in &tareas {
+        suma_constante += f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+        suma_oraculo += f64::from(
+            volcado
+                .celdas
+                .iter()
+                .map(|celda| matriz[&(tarea.id.to_owned(), celda.clone())])
+                .fold(0.0_f32, f32::max),
+        );
+    }
+    let media_constante = suma_constante / tareas.len() as f64;
+    let media_oraculo = suma_oraculo / tareas.len() as f64;
+    let margen = media_oraculo - media_constante;
+    let capturado = if margen.abs() < f64::EPSILON {
+        0.0
+    } else {
+        100.0 * (media_cv - media_constante) / margen
+    };
+
+    // IC de la diferencia emparejada.
+    let mut diferencias = Vec::with_capacity(tareas.len());
+    for tarea in &tareas {
+        let tau = taus[*fold_de.get(tarea.id).unwrap_or(&0).min(&(FOLDS - 1))];
+        diferencias.push(
+            f64::from(nota(tarea, tau)) - f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]),
+        );
+    }
+    let mut generador = Generador::nuevo(0x4341_5343_4144_4131);
+    let mut remuestras = Vec::with_capacity(10_000);
+    for _ in 0..10_000 {
+        let suma: f64 = (0..diferencias.len())
+            .map(|_| diferencias[generador.hasta(diferencias.len())])
+            .sum();
+        remuestras.push(suma / diferencias.len() as f64);
+    }
+    remuestras.sort_by(f64::total_cmp);
+
+    println!("\n=== TICKET 5 · RESPONDE EL DEFECTO, ESCALA SI DUDA ===");
+    println!(
+        "umbrales elegidos por fold: {}",
+        taus.iter()
+            .map(|t| format!("{t:.3}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    println!(
+        "\n{:<34} {:>10}\n{:<34} {:>10.4}\n{:<34} {:>10.4}\n{:<34} {:>10.4}",
+        "política",
+        "score",
+        "constante",
+        media_constante,
+        "cascada por confianza (CV)",
+        media_cv,
+        "oráculo",
+        media_oraculo
+    );
+    println!(
+        "\ndesvíos: {desviadas} de {} ({:.1} %)",
+        tareas.len(),
+        100.0 * desviadas as f64 / tareas.len() as f64
+    );
+    println!(
+        "diferencia emparejada vs constante: {:+.4}  IC 95 % [{:+.4}, {:+.4}]",
+        media_cv - media_constante,
+        remuestras[250],
+        remuestras[9_750]
+    );
+    println!("% de margen del oráculo capturado: {capturado:.1} %");
+    println!(
+        "VEREDICTO: {}",
+        if media_cv > media_constante {
+            "la cascada por confianza BATE a la constante fuera de muestra"
+        } else if (media_cv - media_constante).abs() < 1e-9 {
+            "la cascada no se aparta de la constante: no captura nada"
+        } else {
+            "la cascada EMPEORA la constante: no se despliega"
+        }
+    );
+}
+
+// -----------------------------------------------------------------------------
+/// Diagnóstico · ¿La confianza del defecto separa las tareas donde hay margen?
+/// -----------------------------------------------------------------------------
+///
+/// El Ticket 5 eligió el umbral que no desvía nunca, y desviar empeoraba. Antes de concluir que el
+/// fallback no captura nada hay que separar dos causas posibles:
+///
+/// 1. **La señal no separa**: la confianza del defecto es parecida en las tareas donde alguna célula
+///    lo bate y en las que no, así que ningún umbral las distingue.
+/// 2. **La alternativa es mala**: la señal separa, pero la célula a la que se escala no es mejor.
+///
+/// Se distinguen con un techo: si al dudar el defecto se escalara a la **célula oráculo** de esa
+/// tarea —información que en producción no se tiene—, ¿cuánto se ganaría? Eso mide el máximo
+/// alcanzable por este disparador, con la mejor alternativa posible. Si ese techo es bajo, el
+/// problema es la señal y no la elección.
+#[test]
+fn metrica_16_techo_del_disparador_de_confianza() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor = medias[0].0.clone();
+
+    let confianza =
+        |tarea: &Tarea| -> f32 { volcado.fila(tarea.id, &mejor).map_or(0.0, |f| f.confianza) };
+
+    // # Distribución de la confianza del defecto, partida por si hay margen o no
+    let mut con_margen: Vec<f32> = Vec::new();
+    let mut sin_margen: Vec<f32> = Vec::new();
+    let mut celda_oraculo: BTreeMap<&'static str, String> = BTreeMap::new();
+    for tarea in &tareas {
+        let nota_defecto = matriz[&(tarea.id.to_owned(), mejor.clone())];
+        let mut elegida = mejor.clone();
+        let mut nota_maxima = nota_defecto;
+        for celda in &volcado.celdas {
+            let nota = matriz[&(tarea.id.to_owned(), celda.clone())];
+            if nota > nota_maxima {
+                nota_maxima = nota;
+                elegida = celda.clone();
+            }
+        }
+        celda_oraculo.insert(tarea.id, elegida);
+        if nota_maxima > nota_defecto {
+            con_margen.push(confianza(tarea));
+        } else {
+            sin_margen.push(confianza(tarea));
+        }
+    }
+    let estadistico = |valores: &mut Vec<f32>| -> (f64, f64, f64) {
+        valores.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        if valores.is_empty() {
+            return (f64::NAN, f64::NAN, f64::NAN);
+        }
+        let media = valores.iter().map(|v| f64::from(*v)).sum::<f64>() / valores.len() as f64;
+        let p25 = f64::from(valores[valores.len() / 4]);
+        let p75 = f64::from(valores[valores.len() * 3 / 4]);
+        (media, p25, p75)
+    };
+    let (media_con, p25_con, p75_con) = estadistico(&mut con_margen);
+    let (media_sin, p25_sin, p75_sin) = estadistico(&mut sin_margen);
+
+    println!("\n=== DIAGNÓSTICO · ¿SEPARA LA CONFIANZA DEL DEFECTO? ===");
+    println!(
+        "\n{:<28} {:>6} {:>9} {:>18}",
+        "grupo", "n", "media", "p25 – p75"
+    );
+    println!(
+        "{:<28} {:>6} {:>9.4} {:>18}",
+        "donde alguna célula gana",
+        con_margen.len(),
+        media_con,
+        format!("{p25_con:.3} – {p75_con:.3}")
+    );
+    println!(
+        "{:<28} {:>6} {:>9.4} {:>18}",
+        "donde la constante ya es la mejor",
+        sin_margen.len(),
+        media_sin,
+        format!("{p25_sin:.3} – {p75_sin:.3}")
+    );
+    println!(
+        "el AUC de la confianza separando esos dos grupos es el que importa; si los dos rangos \
+         intercuartílicos se solapan, ningún umbral los distingue"
+    );
+
+    // # Techo honesto: desviar en las k tareas MENOS confiadas
+    //
+    // El primer intento de este diagnóstico eligió el umbral que maximizaba la puntuación y salió
+    // «100 % del margen con 133 desvíos». Ese número no dice nada: desviar en 133 de 140 tareas y
+    // elegir el oráculo en cada una **es** el oráculo. Un techo que se alcanza haciendo trampa no es
+    // un techo.
+    //
+    // Lo que sí informa es la curva de lift: ordenar las tareas por confianza del defecto y desviar
+    // en las `k` primeras, para `k = 1 .. 140`. Si la curva sube rápido con pocos desvíos, la
+    // confianza ordena bien y una política real puede aprovecharla. Si es casi plana, no.
+    let mut ordenadas: Vec<&'static Tarea> = tareas.clone();
+    ordenadas.sort_by(|a, b| {
+        confianza(a)
+            .partial_cmp(&confianza(b))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+
+    let mut suma_constante = 0.0_f64;
+    let mut suma_oraculo = 0.0_f64;
+    for tarea in &tareas {
+        suma_constante += f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+        suma_oraculo += f64::from(matriz[&(tarea.id.to_owned(), celda_oraculo[tarea.id].clone())]);
+    }
+    let media_constante = suma_constante / tareas.len() as f64;
+    let media_oraculo = suma_oraculo / tareas.len() as f64;
+    let margen = media_oraculo - media_constante;
+
+    println!("\ncurva de lift (desviar en las k tareas menos confiadas, elección oráculo):");
+    println!(
+        "{:>5} {:>8} {:>10} {:>12}",
+        "k", "% tareas", "score", "% margen"
+    );
+    let mut mejor_en_presupuesto = (0_usize, f64::NEG_INFINITY);
+    for k in [7_usize, 14, 28, 42, 56, 70, 84, 98, 112, 126, 140] {
+        let mut suma = 0.0_f64;
+        for (indice, tarea) in ordenadas.iter().enumerate() {
+            if indice < k {
+                suma += f64::from(matriz[&(tarea.id.to_owned(), celda_oraculo[tarea.id].clone())]);
+            } else {
+                suma += f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+            }
+        }
+        let media = suma / tareas.len() as f64;
+        let capturado = 100.0 * (media - media_constante) / margen.max(f64::EPSILON);
+        // Presupuesto del ticket 5: no desviar en más del 40 % de las tareas.
+        if k as f64 <= 0.40 * tareas.len() as f64 && media > mejor_en_presupuesto.1 {
+            mejor_en_presupuesto = (k, media);
+        }
+        println!(
+            "{k:>5} {:>7.1} % {media:>10.4} {capturado:>11.1} %",
+            100.0 * k as f64 / tareas.len() as f64
+        );
+    }
+    println!(
+        "\nmejor score con presupuesto ≤ 40 % de desvíos (k={}): {:.4} · captura {:.1} % del margen",
+        mejor_en_presupuesto.0,
+        mejor_en_presupuesto.1,
+        100.0 * (mejor_en_presupuesto.1 - media_constante) / margen.max(f64::EPSILON)
+    );
+    println!(
+        "  EN MUESTRA y eligiendo la alternativa perfecta: ninguna política real puede superar esta \
+         curva, así que sirve de cota superior"
+    );
+}
+
+// -----------------------------------------------------------------------------
+/// Ticket 6 · Síntesis: disparador por confianza y alternativa aprendida por dimensión
+// -----------------------------------------------------------------------------
+///
+/// Los diagnósticos dejaron dos piezas sueltas que por separado no capturan nada:
+///
+/// - La **alternativa por dimensión** tiene deltas positivos pero pequeños (+0,0228 en código,
+///   +0,0417 en depuración) y con 19–20 tareas el intervalo cruza cero, así que sola no desvía.
+/// - El **disparador por confianza** ordena las tareas por probabilidad de margen (la curva de lift
+///   lo muestra), pero la alternativa elegida por confianza no es mejor: comparar confianzas crudas
+///   entre modelos distintos no es válido.
+///
+/// La síntesis es usar cada pieza para lo que sirve: **la confianza decide CUÁNDO** apartarse (es lo
+/// que ordena) y **la tabla por dimensión decide A QUIÉN** (es lo que tiene evidencia medida). Ninguna
+/// de las dos por separado basta, y esa es la hipótesis que este test somete a validación cruzada.
+#[test]
+fn metrica_17_sintesis_disparador_y_alternativa() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor = medias[0].0.clone();
+
+    let confianza = |tarea: &Tarea, celda: &str| -> f32 {
+        volcado.fila(tarea.id, celda).map_or(0.0, |f| f.confianza)
+    };
+
+    const FOLDS: usize = 7;
+    let mut por_categoria: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut fold_de: BTreeMap<&'static str, usize> = BTreeMap::new();
+    for tarea in &tareas {
+        let contador = por_categoria.entry(tarea.categoria.as_str()).or_insert(0);
+        fold_de.insert(tarea.id, *contador % FOLDS);
+        *contador += 1;
+    }
+
+    // Umbrales candidatos: las confianzas observadas del defecto en TODAS las tareas. Elegir el
+    // umbral dentro del fold de entrenamiento con candidatos globales no filtra información de la
+    // etiqueta del fold de prueba, sólo su escala.
+    let mut candidatos: Vec<f32> = tareas.iter().map(|t| confianza(t, &mejor)).collect();
+    candidatos.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    candidatos.dedup_by(|a, b| (*a - *b).abs() < f32::EPSILON);
+
+    let mut suma_cv = 0.0_f64;
+    let mut desviadas = 0_usize;
+    let mut umbrales: Vec<f32> = Vec::new();
+    let mut politicas: Vec<PoliticaDeRepartoConFallback> = Vec::new();
+
+    for fold in 0..FOLDS {
+        let entrenamiento: Vec<&'static Tarea> = tareas
+            .iter()
+            .filter(|t| *fold_de.get(t.id).unwrap_or(&usize::MAX) != fold)
+            .copied()
+            .collect();
+        let prueba: Vec<&'static Tarea> = tareas
+            .iter()
+            .filter(|t| *fold_de.get(t.id).unwrap_or(&usize::MAX) == fold)
+            .copied()
+            .collect();
+
+        // 1. Mejor alternativa por dimensión, con delta medio en el entrenamiento.
+        let mut deltas: BTreeMap<(Dimension, String), (f64, usize)> = BTreeMap::new();
+        for tarea in &entrenamiento {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            let Some(dimension) = PoliticaDeRepartoConFallback::dimension_dominante(&requisitos)
+            else {
+                continue;
+            };
+            let nota_defecto = matriz[&(tarea.id.to_owned(), mejor.clone())];
+            for celda in &volcado.celdas {
+                if *celda == mejor {
+                    continue;
+                }
+                let entrada = deltas.entry((dimension, celda.clone())).or_insert((0.0, 0));
+                entrada.0 +=
+                    f64::from(matriz[&(tarea.id.to_owned(), celda.clone())] - nota_defecto);
+                entrada.1 += 1;
+            }
+        }
+        let mut mejor_por_dimension: BTreeMap<Dimension, String> = BTreeMap::new();
+        for ((dimension, celda), (suma, cuenta)) in &deltas {
+            if *cuenta == 0 {
+                continue;
+            }
+            let media = suma / *cuenta as f64;
+            if media <= 0.0 {
+                continue;
+            }
+            let actual = mejor_por_dimension
+                .get(dimension)
+                .map_or(f64::NEG_INFINITY, |ya| {
+                    deltas[&(*dimension, ya.clone())].0 / deltas[&(*dimension, ya.clone())].1 as f64
+                });
+            if media > actual {
+                mejor_por_dimension.insert(*dimension, celda.clone());
+            }
+        }
+
+        // 2. Umbral por confianza que maximiza la puntuación del entrenamiento con esa tabla.
+        let evaluar = |tau: f32| -> f64 {
+            let mut suma = 0.0_f64;
+            for tarea in &entrenamiento {
+                let nota_defecto = matriz[&(tarea.id.to_owned(), mejor.clone())];
+                let elegida = if confianza(tarea, &mejor) >= tau {
+                    None
+                } else {
+                    let requisitos = Requisitos::estimar(tarea.prompt);
+                    PoliticaDeRepartoConFallback::dimension_dominante(&requisitos)
+                        .and_then(|dimension| mejor_por_dimension.get(&dimension))
+                        .cloned()
+                };
+                suma += match elegida {
+                    Some(celda) => f64::from(matriz[&(tarea.id.to_owned(), celda)]),
+                    None => f64::from(nota_defecto),
+                };
+            }
+            suma / entrenamiento.len().max(1) as f64
+        };
+        let mut mejor_tau = 0.0_f32;
+        let mut mejor_media = f64::NEG_INFINITY;
+        for tau in &candidatos {
+            let media = evaluar(*tau);
+            if media > mejor_media {
+                mejor_media = media;
+                mejor_tau = *tau;
+            }
+        }
+        umbrales.push(mejor_tau);
+
+        let mut politica = PoliticaDeRepartoConFallback::nueva(mejor.clone()).con_umbral(0.001);
+        for (dimension, celda) in &mejor_por_dimension {
+            politica = politica.con_desvio(DesvioConocido {
+                dimension: *dimension,
+                alternativa: celda.clone(),
+                evidencia: Evidencia {
+                    aciertos: 12,
+                    fallos: 0,
+                },
+            });
+        }
+        politicas.push(politica.clone());
+
+        // 3. Se mide el fold que no se vio, con el umbral y la tabla de su entrenamiento.
+        for tarea in &prueba {
+            let nota_defecto = matriz[&(tarea.id.to_owned(), mejor.clone())];
+            let elegida = if confianza(tarea, &mejor) >= mejor_tau {
+                None
+            } else {
+                let requisitos = Requisitos::estimar(tarea.prompt);
+                PoliticaDeRepartoConFallback::dimension_dominante(&requisitos)
+                    .and_then(|dimension| mejor_por_dimension.get(&dimension))
+                    .cloned()
+            };
+            if elegida.is_some() {
+                desviadas += 1;
+            }
+            suma_cv += match elegida {
+                Some(celda) => f64::from(matriz[&(tarea.id.to_owned(), celda)]),
+                None => f64::from(nota_defecto),
+            };
+        }
+    }
+
+    let media_cv = suma_cv / tareas.len() as f64;
+    let mut suma_constante = 0.0_f64;
+    let mut suma_oraculo = 0.0_f64;
+    for tarea in &tareas {
+        suma_constante += f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+        suma_oraculo += f64::from(
+            volcado
+                .celdas
+                .iter()
+                .map(|celda| matriz[&(tarea.id.to_owned(), celda.clone())])
+                .fold(0.0_f32, f32::max),
+        );
+    }
+    let media_constante = suma_constante / tareas.len() as f64;
+    let media_oraculo = suma_oraculo / tareas.len() as f64;
+    let margen = media_oraculo - media_constante;
+    let capturado = 100.0 * (media_cv - media_constante) / margen.max(f64::EPSILON);
+
+    println!("\n=== TICKET 6 · SÍNTESIS: CUÁNDO POR CONFIANZA, A QUIÉN POR DIMENSIÓN ===");
+    println!(
+        "umbrales por fold: {}",
+        umbrales
+            .iter()
+            .map(|t| format!("{t:.3}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    println!(
+        "\n{:<38} {:>10}\n{:<38} {:>10.4}\n{:<38} {:>10.4}\n{:<38} {:>10.4}",
+        "política",
+        "score",
+        "constante",
+        media_constante,
+        "síntesis (validación cruzada)",
+        media_cv,
+        "oráculo",
+        media_oraculo
+    );
+    println!(
+        "\ndesvíos: {desviadas} de {} ({:.1} %)  ·  score_medio_fallback = {media_cv:.4}",
+        tareas.len(),
+        100.0 * desviadas as f64 / tareas.len() as f64
+    );
+    println!("%_margen_capturado = {capturado:.1} %");
+    println!(
+        "VEREDICTO: {}",
+        if media_cv > media_constante {
+            "la síntesis BATE a la constante fuera de muestra"
+        } else if (media_cv - media_constante).abs() < 1e-9 {
+            "la síntesis no se aparta de la constante"
+        } else {
+            "la síntesis EMPEORA la constante: no se despliega"
+        }
+    );
 }

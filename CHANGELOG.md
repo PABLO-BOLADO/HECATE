@@ -7,6 +7,65 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.7.0] - 2026-10-31
+
+> **La política deja de restar. No captura el margen, y se dice.** La `3.6.2` midió que el router
+> rendía 0,4926 frente a 0,5918 de no enrutar. Esta versión construye la primera política que **no
+> puede** rendir por debajo de la constante, mide si captura parte del +0,1240 del oráculo, y
+> publica el resultado: **`%_margen_capturado = 0,0 %`**.
+
+### Añadido
+
+- **`PoliticaDeRepartoConFallback`** (`mesh-router/src/fallback_policy.rs`): empieza en la mejor
+  célula y sólo se aparta con evidencia medida. Con la tabla vacía es la constante **al bit**
+  (`assert_eq!` sobre la suma de puntuaciones, no una tolerancia), y hay un test que lo fija.
+  La probabilidad de que un desvío gane usa una identidad exacta que evita integrar una Beta:
+  `P(Beta(a,b) > 0,5) = P(Binomial(a+b−1, 0,5) ≤ a−1)`.
+- **Gate de no-regresión del router**, puerta **19** de `verify.sh`: falla con «ROUTER REGRESIVO» si
+  la política rinde más de un punto por debajo de la constante. Su detector se prueba contra el caso
+  real de la `3.6.2` (0,4926 vs 0,5918), así que **el gate se ha visto fallar**.
+- **`policy-confidence-intervals.md`**: bootstrap de 10 000 remuestras sobre las 140 tareas.
+- **`fallback-final.md`**: los cinco experimentos y el diagnóstico de por qué ninguno captura.
+- **ADR 0031**: la política primaria sigue siendo la constante y la condición de reapertura es el juez.
+
+### Medido
+
+| Política | score (CV) |
+| --- | --- |
+| Constante `llama-3.2-3b` | **0,5918** |
+| Tabla binaria (Beta > 0,90) | 0,5918 — **0 desvíos** |
+| Tabla Clopper–Pearson | 0,5918 — **0 desvíos** |
+| Tabla delta con IC de bootstrap | 0,5918 — **0 desvíos** |
+| Disparador por confianza del defecto | 0,5918 — **0 desvíos** |
+| **Síntesis disparador + dimensión** | **0,5843** (−6,0 % del margen) |
+| Oráculo | 0,7158 |
+
+- **El gap es real**: IC 95 % de la diferencia emparejada `[+0,0496, +0,1504]`, `p = 0,0001`.
+- **El listón no está sesgado**: la constante 0,5918 es el máximo de seis sobre esta misma muestra,
+  pero su esperanza al remuestrear es 0,5917 (sesgo −0,0000). Es un líder claro, no un máximo frágil.
+
+### Decidido
+
+- **La política primaria sigue siendo la célula constante.** No porque el fallback reste, sino porque
+  **no captura**: la mejor política que se movió restó.
+- **`utility_matching` NO se marca `#[deprecated]`.** El ticket lo condicionaba a que el fallback
+  capturara margen; no lo captura. Marcarlo sin sustituto dejaría al organismo sin política y con una
+  advertencia que nadie puede resolver.
+- **El fallback se queda como experimental**, porque hace imposible reintroducir un router que resta.
+
+### Notas
+
+- **Por qué no captura.** No es la clave de la tabla (deltas por dimensión de +0,02 a +0,04, con IC
+  que cruza cero), ni el disparador (la confianza separa pero los rangos intercuartílicos se solapan),
+  ni la elección de alternativa. El margen se concentra en **38 tareas con margen medio 0,4569** y
+  **el bloqueo es el juez**: la contención de palabras clave premia respuestas largas, y una respuesta
+  larga tiene más palabras clave *y* más confianza.
+- **Cota superior publicada**: con la alternativa **oráculo** y un presupuesto del 40 % de desvíos, el
+  techo es **47,7 %** del margen. Hay algo que capturar; falta la información para hacerlo.
+- **El criterio de parada del ticket 1 era el instrumento equivocado**: los intervalos marginales de
+  constante y router **solapan**, y aun así el gap es real. La comparación es emparejada por tarea y
+  lo que decide es la varianza de la diferencia.
+
 ## [3.6.2] - 2026-10-31
 
 > **Se mide el techo con el instrumento correcto, y el techo no estaba donde se creía.** La

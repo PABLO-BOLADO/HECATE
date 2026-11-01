@@ -21,7 +21,7 @@
 
 ---
 
-## El criterio literal dice «detente». El criterio literal está mal.
+## El criterio literal dice «detente». El criterio literal está mal
 
 El ticket dice: *«si el IC del router actual solapa con el de la constante, la premisa del prompt es
 falsa. Detente y reporta»*.
