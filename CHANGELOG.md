@@ -7,6 +7,51 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.8.0] - 2026-11-01
+
+> **`utility_matching` se mide por primera vez y pierde.** La `rc1` cerró la Fase 1 del prompt 59.
+> Esta versión cierra los dos tickets de validación que quedaban (A/B intercalado y stress de 1000
+> tareas) y produce cuatro mediciones nuevas, tres de ellas sobre huecos que llevaban prompts
+> abiertos.
+
+### Lo medido por primera vez
+
+- **`utility_matching` = 0,5282.** `policy-confidence-intervals-v2.md` la publicaba como «cota: entre
+  0,2860 y 0,6154» porque nadie la había medido. Es **6,43 % peor** que no enrutar (constante
+  0,5645) y gasta un 31 % más de tokens, a cambio de un 9 % menos de latencia mediana. Es la política
+  que el ADR 0027 conserva como política del organismo.
+- **El orden de las 140 tareas no era ruido.** 1000 extracciones con reemplazo, estratificadas por
+  las 7 categorías reales, 200 remuestreos: el orden se reproduce **200/200** y `utility_matching` no
+  gana **ni una vez**. La cobertura de 3 tareas de 140 se confirma fuera del arnés.
+- **Las cuatro métricas emergentes, dentro del arnés.** `metrica_1` a `metrica_4` seguían midiendo
+  con el juez viejo; la v4 se midió fuera de los tests, así que una regresión no rompía nada.
+  `metrica_23` las recalcula con `EmbeddingJudge` y reproduce la v4 exactamente: cobertura 9/3/3 en
+  los cortes 0,6/0,7/0,8, unión 42, mejor célula 39, 5 de 6 células quitables, ninguna célula débil.
+
+### Lo que las NCM son y lo que no
+
+- **Se suman al coste, no al score.** Bytes × 0,3955, tokens × 0,6301, coste 51,89 → 20,52. No eligen
+  célula, así que no pueden mover una métrica del tejido.
+- **El −40,31 % del tokenizador era de código, no de prosa.** Sobre el manifiesto de prosa da
+  **−36,99 %** (55 362 → 34 884). Aplicar el de código al banco de tareas habría sido extrapolar de
+  dominio; se añadió `--manifiesto` al script y se midió.
+
+### Los dos criterios de detención, aplicados
+
+- **A/B**: `utility_matching` cae un 6,43 % frente al mejor individual (límite 5 %) → **no se
+  combina**.
+- **Cuatro métricas**: ninguna baja. El criterio no se activa por las NCM; se activa —y se documenta—
+  por `utility_matching`, que es lo que habría que revertir.
+
+### El recuento, sin cuadrarlo a la fuerza
+
+El prompt 60 afirma que 14 + los 5 tickets de su Fase 0 = 19/33. **Sólo 2 de esos 5 son tickets del
+prompt 59** (T29 y T30). El recuento honesto es **16/33**, tres por debajo del umbral.
+
+La release se emite por la regla que el prompt marca como bloqueante —**Fase 0 completa, 5/5**— y no
+por la de 19/33, que no se alcanza. La discrepancia está publicada en
+`docs/operations/volume-verdict-v38-final.md` en vez de escondida en un redondeo.
+
 ## [3.8.0-rc1] - 2026-11-01
 
 > **La NCM es un compresor de bytes, y sólo eso.** Siete hipótesis medidas: dos aguantan y cinco se
