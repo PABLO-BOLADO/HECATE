@@ -42,10 +42,21 @@ EXCLUIDOS: dict[str, str] = {
     "docs/adr/0033-judge-length-bias.md": "es la medicion del sesgo, no una victima de el",
     "docs/adr/0034-judge-choice.md": "es el ADR que elige el juez nuevo",
     "docs/adr/0035-diagnosis-revised.md": "es el ADR que revisa el diagnostico",
+    "docs/adr/0036-organization-state.md": (
+        "es el ADR que recoge el estado y explica la deriva; una nota que le diga que sus cifras "
+        "estan superadas seria la misma frase que ya contiene"
+    ),
     "docs/adr/README.md": "es el indice; una nota dentro de una tabla no se lee",
     "docs/benchmarks/emergence-four-metrics-v4.md": "publica la cifra corregida (+3)",
     "docs/benchmarks/policy-confidence-intervals-v2.md": "publica el margen corregido (+0,0509)",
     "docs/benchmarks/fallback-final-v2.md": "publica el margen real del fallback",
+    "docs/benchmarks/fallback-final-v3.md": (
+        "re-mide el fallback con los dos jueces y publica las cifras ya corregidas (-6,0 % y "
+        "-1,6 %); la nota le pediria que avisara de lo que el propio documento viene a decir"
+    ),
+    "docs/benchmarks/fallback-con-referencia.md": (
+        "publica el +49,9 % medido con el juez nuevo, que no esta superado por nada"
+    ),
     "docs/benchmarks/judge-length-bias.md": "es la medicion que origino la correccion",
     "docs/operations/prompt57-baseline.md": "documenta el movimiento del corpus, ya con avisos",
     "docs/operations/volume-verdict-v39.md": "cita las cifras corregidas, no las viejas",

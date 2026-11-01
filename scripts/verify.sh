@@ -96,8 +96,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=19
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=13
+STEP_TOTAL=20
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=14
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -106,9 +106,9 @@ STEP_TOTAL=19
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=6
+  STEP_TOTAL=7
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=12
+  STEP_TOTAL=13
 fi
 STEP=0
 STEP_START=0
@@ -509,6 +509,20 @@ if [[ ! -d "docs/benchmarks" ]]; then
 fi
 [[ "$missing" -eq 0 ]] || die "documentación incompleta"
 pass "documentación completa"
+
+# ------------------------------------------------------------ segunda puerta de release
+# Tres releases se rompieron de la misma forma sin que ninguna puerta lo viera: la cifra del NCM
+# se movía porque el corpus se movía, y el índice de ADR se quedaba atrás. El ticket 1 congeló el
+# conjunto de test; esta puerta comprueba que **quien publica la cifra dice sobre qué la publica**.
+#
+# Se ejecuta también con SKIP_PYTHON=1 por la misma razón que la puerta de métricas: lo que
+# verifica es que los documentos dicen la verdad, no que el plano de datos funcione.
+section "release · las cifras declaran su procedencia"
+if "$PY" scripts/check-release-gate.py; then
+  pass "cifras con procedencia e índice de ADR completo"
+else
+  die "hay cifras publicadas sin declarar su corpus, o un ADR fuera del índice. No se puede etiquetar la release."
+fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

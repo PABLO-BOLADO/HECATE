@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 162,
+    "train": 165,
     "validacion": 21,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "4ccd0ffd4323a699ea1b0bd548f997163c88e1979a01b3a5e58ac5c05e333a7e",
+      "sha256": "0d4e11d1330555184481f13c6a92e8798fe139aa4cce2a5a0bdf8847ee369562",
       "cubo": 21
     },
     {
@@ -165,7 +165,7 @@
     },
     {
       "ruta": "docs/adr/0032-what-was-built-and-what-cannot-be.md",
-      "sha256": "151f41625310937a40604202d649bf8158a61ac79ee1e32be262dc1eb29785d0",
+      "sha256": "0bb40abe8c8a854292841df5029aa612cad137126f8255d08ccb2d3c4336fcff",
       "cubo": 45
     },
     {
@@ -174,8 +174,13 @@
       "cubo": 30
     },
     {
+      "ruta": "docs/adr/0036-organization-state.md",
+      "sha256": "abaf13ef5d8617aff0500afd53b943c86b85b56b101585ee656e62762a4b634b",
+      "cubo": 47
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "489f7b4339baebfc8a0a22ce4df3c9b911311afc4773d91c3c00888ceaff2afd",
+      "sha256": "5fd671ee8ec122a3c4fdf39d77bb374699114366cc977613bd3fc38b0bb3c339",
       "cubo": 0
     },
     {
@@ -379,9 +384,19 @@
       "cubo": 66
     },
     {
+      "ruta": "docs/benchmarks/fallback-con-referencia.md",
+      "sha256": "75ff1ecd91133fa28d5a62ec6945d70bf016a52caedbe7864144b163768edec8",
+      "cubo": 44
+    },
+    {
       "ruta": "docs/benchmarks/fallback-final-v2.md",
-      "sha256": "8bae023d98e505f5a1e5a146b70d1e46877c9d2a408bdba14b5d1be95a6c8c6d",
+      "sha256": "50a8c1461cfd0c2cae2e1fe7a3197a99cd4e164d2d1454b0e66e9510e687e323",
       "cubo": 25
+    },
+    {
+      "ruta": "docs/benchmarks/fallback-final-v3.md",
+      "sha256": "26bc2a159722d9476a669f0b3fb5245b4b0cdabe2e8138d648624f6f13ad4b3a",
+      "cubo": 41
     },
     {
       "ruta": "docs/benchmarks/fallback-final.md",
@@ -490,7 +505,7 @@
     },
     {
       "ruta": "docs/benchmarks/ncm-entropy.md",
-      "sha256": "d7818a05c778095cf6efbe0c17800301baa7b1ac2a1481a4263a317e1c1dfbc4",
+      "sha256": "f63d7512ec9b7f6fa419f2a7f8ea891ff54397bb609424db83c414c1626ddf22",
       "cubo": 55
     },
     {
@@ -680,12 +695,12 @@
     },
     {
       "ruta": "docs/operations/prompt57-baseline.md",
-      "sha256": "cfd9925da9f07c8018b99a66e66ffcaefaa3cae7c55ac81dbd1b554d984a63c1",
+      "sha256": "36a9382b291c91115bb40865bf5343e4e2aef84c809292bf23c7ccc1d73dac6b",
       "cubo": 45
     },
     {
       "ruta": "docs/operations/release-decision-v39.md",
-      "sha256": "f20e7f1224ca64f5b384c2a38e3bdbf35b0c187b778804a7df55f58d4633f5b8",
+      "sha256": "cd79de66b4083740e19a3e7abf5193e9903a3f6a77a5e7aa631ce3265862e5b1",
       "cubo": 40
     },
     {
@@ -790,7 +805,7 @@
     },
     {
       "ruta": "docs/research/12-technology-inventory.md",
-      "sha256": "a7b2637d136f555ad5ba9482267e1a6cd116a8bdaee130a7320277753b0743c8",
+      "sha256": "10440ac01256647063b3b7f0b6d36fccda7bbe3f2f83df63352b13f657cacf8f",
       "cubo": 24
     },
     {
@@ -815,7 +830,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "c75ee48ba02915093c7d4d4c45ec8f1a9af9c482afe3c1c7e81e8fb0772251e0",
+      "sha256": "a267b32f202057cf1453d044cefbeebb289fc9ae57258eafe7f07c4aac939cff",
       "cubo": 28
     }
   ],
@@ -939,7 +954,7 @@
     },
     {
       "ruta": "docs/adr/0035-diagnosis-revised.md",
-      "sha256": "f34991c9efb68a686ab4b020125f46e0dd79631d7c61d5c4e3a1959ea7b86f78",
+      "sha256": "1c6e115103344fc88c4b7566221e16d4fc82239611f3fe287db08f0d4b416317",
       "cubo": 93
     },
     {

@@ -58,7 +58,9 @@ pero eso no está implementado y no se promete.
 ## Una medición que se descartó por contaminación
 
 La primera versión de esta medición usó tres documentos de `docs/research/` y dio **2,683 bits/byte**
-con un cálculo de entropía cruzada directo. Se descartó al comprobar el split:
+con un cálculo de entropía cruzada directo. Se descartó al comprobar el split. El conjunto de test
+que produce la cifra vigente está congelado en `examples/ncm-test-manifest.txt` (16 rutas), y es el
+que hay que usar para cualquier comparación futura:
 
 | Documento | Split |
 | --- | --- |

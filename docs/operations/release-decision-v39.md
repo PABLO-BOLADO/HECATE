@@ -67,7 +67,9 @@ de releases, acotado y verificable, y es la primera tarea del próximo prompt de
 
 - El juez está arreglado: `R²` de 0,9076 a 0,0372; el loro de 140/140 a 0/140.
 - El diagnóstico de los cuatro releases anteriores está revisado (ADR 0035).
-- La cifra del NCM está re-medida sobre el conjunto vigente: **2,678 bits/byte, +22,9 %**.
+- La cifra del NCM está re-medida sobre el conjunto de **14** documentos que `test` tenía entonces:
+  **2,678 bits/byte, +22,9 %**. La cifra vigente es otra —**2,720 bits/byte**— porque el conjunto se
+  movió después a 16; queda congelado en `examples/ncm-test-manifest.txt`.
 - **Ninguna cifra publicada se ha retirado**; las tres que dejan de poder citarse como calidad están
   marcadas con su motivo.
 

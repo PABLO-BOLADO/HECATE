@@ -8,8 +8,11 @@
 >
 > - el **NCM de 2,666 bits/byte**. Sobre el manifiesto congelado son **2,720 bits/byte** (+22,2 % sobre bz2); ver `docs/benchmarks/ncm-entropy.md`.
 >
+> El conjunto de documentos que produce la cifra vigente está congelado en
+> `examples/ncm-test-manifest.txt` (16 rutas). Toda cifra de bits/byte de este documento que no lo
+> cite es histórica y no se puede comparar con la actual.
+>
 > `docs/adr/0032-what-was-built-and-what-cannot-be.md`
-
 
 - **Estado:** aceptado
 - **Fecha:** 2026-11-01

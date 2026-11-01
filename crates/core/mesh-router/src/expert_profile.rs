@@ -654,6 +654,35 @@ pub fn calidad_ponderada(requisitos: &Requisitos, perfil: &ExpertProfile) -> Opt
 /// Elige la célula con mejor **utilidad**: calidad ponderada frente a coste, no «la más barata que
 /// cumple».
 ///
+/// # Está medida, y resta
+///
+/// La v3.6.2 midió esta regla contra la alternativa trivial de usar siempre una célula:
+/// **0,4926** frente a **0,5918**. Es decir, repartir por utilidad **quita 0,0992** de puntuación
+/// media (IC 95 % de la diferencia emparejada `[+0,0496, +0,1504]`, p = 0,0001). No es una regla
+/// «que puede mejorar»: es una regla que, medida sobre el banco de 140 tareas, empeora.
+///
+/// # Por qué no está retirada ni marcada `#[deprecated]`, y qué se hizo en su lugar
+///
+/// Se consideraron las tres salidas y se eligió la tercera:
+///
+/// 1. **Retirarla.** Borraría la única implementación del [ADR 0026](../../../../docs/adr/0026-pluricellular-ontology.md),
+///    y con ella la evidencia de que la idea se probó. El repositorio publica los resultados
+///    negativos; no los borra. Retirarla también rompería `--politica utilidad`, que es contrato de
+///    la línea de órdenes.
+/// 2. **Marcarla `#[deprecated]`.** Un aviso de compilación no impide usarla: `--politica utilidad`
+///    seguiría funcionando igual. Habría añadido ruido a las 20 llamadas de los tests a cambio de
+///    cero protección real. Un aviso que no cambia el comportamiento no es un gate, es una nota al
+///    pie que el compilador repite.
+/// 3. **Dejarla donde está y quitarle lo que la hacía peligrosa: ser el defecto.** Eso es lo que se
+///    hizo, y es verificable en el tipo: [`PoliticaDeReparto::Carencia`] es `#[default]`, y hay un
+///    test que falla si alguien cambia el defecto a `Utilidad`. Para usarla hay que pedirlo por
+///    nombre en la línea de órdenes.
+///
+/// **La decisión, escrita para que se pueda discutir:** esta regla no se elige por omisión porque
+/// está medida como regresiva; se conserva porque el ADR 0026 la especifica y su medición es parte
+/// del resultado. Si en algún momento se demuestra lo contrario con otro banco, lo que hay que
+/// revisar es esta sección, no esconder el número.
+///
 /// # La fórmula, y lo que significa cada término
 ///
 /// ```text

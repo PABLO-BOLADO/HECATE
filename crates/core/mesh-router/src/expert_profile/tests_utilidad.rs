@@ -548,3 +548,51 @@ fn la_eleccion_sobrevive_a_un_viaje_por_json() {
     let recuperada: Eleccion = serde_json::from_str(&texto).expect("deserializable");
     assert_eq!(recuperada, eleccion);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Ticket 7 del prompt 58: la regla por utilidad está medida como regresiva, y por eso no es la
+// de por omisión. Estos tests existen para que esa decisión no se pueda deshacer en silencio.
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn la_politica_por_omision_es_carencia_y_no_utilidad() {
+    // La v3.6.2 midió que la utilidad RESTA 0,0992 (0,4926 frente a 0,5918). Si alguien cambia el
+    // `#[default]` a `Utilidad`, el organismo vuelve a un reparto medido como regresivo sin que
+    // ningún otro test se entere: este es el que se entera.
+    assert_eq!(
+        PoliticaDeReparto::default(),
+        PoliticaDeReparto::Carencia,
+        "la política por omisión pasó a ser la utilidad, que está medida como regresiva \
+         (0,4926 frente a 0,5918, ADR 0025/0026)"
+    );
+}
+
+#[test]
+fn la_utilidad_se_pide_por_nombre_y_no_se_activa_sola() {
+    // Opt-in explícito: quien la quiera tiene que escribirla. Y `parse` la sigue aceptando, porque
+    // retirarla rompería el contrato de la línea de órdenes.
+    assert_eq!(
+        PoliticaDeReparto::parse("utilidad"),
+        Ok(PoliticaDeReparto::Utilidad)
+    );
+    assert_eq!(
+        PoliticaDeReparto::parse("carencia"),
+        Ok(PoliticaDeReparto::Carencia)
+    );
+    // Y el nombre que se serializa no cambia: los informes viejos siguen siendo legibles.
+    assert_eq!(PoliticaDeReparto::Utilidad.as_str(), "utilidad");
+}
+
+#[test]
+fn la_documentacion_declara_que_la_utilidad_resta_y_cuanto() {
+    // Un número que sólo vive en un informe se pierde. Este test lo ata al código que lo produce:
+    // la advertencia tiene que estar donde se lee la decisión de usar la regla.
+    let fuente = include_str!("../expert_profile.rs");
+    for obligatorio in ["0,4926", "0,5918", "0,0992", "#[default]"] {
+        assert!(
+            fuente.contains(obligatorio),
+            "la documentación de `utility_matching` dejó de mencionar «{obligatorio}»: la \
+             medición que justifica su estado se ha perdido"
+        );
+    }
+}

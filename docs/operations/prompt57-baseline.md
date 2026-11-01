@@ -125,6 +125,10 @@ re-medirlo en la fase 0.**
 > `test` tenía 13 documentos. Al añadir los documentos de este prompt, el conjunto pasó a **16** y la
 > cifra se re-midió dos veces: **2,720 bits/byte**, +22,2 % sobre bz2. Ver
 > `docs/benchmarks/ncm-entropy.md`, que documenta la deriva como problema estructural.
+>
+> **Cierre definitivo (prompt 58, ticket 1).** La deriva ya no puede repetirse: el conjunto de test
+> está congelado en `examples/ncm-test-manifest.txt` y un documento nuevo cae siempre en `train`.
+> Las cifras de este documento son historia; la vigente y comparable es la del manifiesto.
 
 ## Lo que este baseline no comprueba
 

@@ -331,11 +331,16 @@ fn el_techo_sin_referencia_queda_por_debajo_del_umbral_de_desvio() {
     // Es la invariante que impide que las dos ideas se contradigan: si una nota sin referencia
     // pudiera tener más confianza que el umbral que autoriza un desvío, `sirve_para_desviar`
     // diría una cosa y el umbral otra.
-    assert!(
-        CONFIANZA_SIN_REFERENCIA_MAXIMA < UMBRAL_DE_DESVIO_POR_OMISION,
-        "el techo sin referencia ({CONFIANZA_SIN_REFERENCIA_MAXIMA}) no está por debajo del umbral \
-         de desvío ({UMBRAL_DE_DESVIO_POR_OMISION})"
-    );
+    //
+    // Se comprueba en **tiempo de compilación**: las dos son constantes, así que no hay motivo
+    // para esperar a la ejecución del test para saberlo. Si alguien sube el techo o baja el
+    // umbral, el crate deja de compilar con un mensaje que explica por qué.
+    const {
+        assert!(
+            CONFIANZA_SIN_REFERENCIA_MAXIMA < UMBRAL_DE_DESVIO_POR_OMISION,
+            "el techo sin referencia no está por debajo del umbral de desvío"
+        );
+    };
 }
 
 #[test]
