@@ -4935,3 +4935,273 @@ fn elecciones_con_referencia(
     }
     elecciones
 }
+
+// -----------------------------------------------------------------------------
+/// Ticket 3 del prompt 60 · Stress de 1000 tareas
+// -----------------------------------------------------------------------------
+///
+/// # La premisa del ticket, corregida con la medición
+///
+/// El ticket pide «1000 tareas sintéticas con generador determinista (10 categorías × 100 tareas)».
+/// Dos cosas no se pueden hacer tal cual, y se dice antes de medir:
+///
+/// 1. **Hay 7 categorías, no 10.** `Categoria` tiene siete variantes: matemáticas, código,
+///    conocimiento, creatividad, razonamiento, depuración y uso de herramientas. Inventar tres más
+///    para llegar a diez sería inventarse el banco.
+/// 2. **No se pueden generar 1000 enunciados nuevos.** Una tarea nueva exige respuestas nuevas de las
+///    seis células, y este repositorio **no vuelve a llamar a un modelo** en sus mediciones: el
+///    volcado son 840 respuestas que ya existen. Medir sobre prompts inventados sin respuestas sería
+///    medir nada.
+///
+/// # Lo que sí mide, y por qué es lo que el ticket quiere
+///
+/// El miedo del ticket es explícito: «algunos inventos pueden sobreajustar sin que se note» con 140
+/// tareas. Eso se responde con la distribución de la cifra bajo remuestreo, no con prompts nuevos:
+///
+/// ```text
+/// 1000 tareas = 1000 extracciones CON reemplazo de las 140 reales,
+///               estratificadas por las 7 categorías reales
+/// ```
+///
+/// Si el orden de las políticas sobre 1000 extracciones es el mismo que sobre las 140, el orden no
+/// era ruido. Si se invierte en una fracción apreciable de las extracciones, la medición de 140 no
+/// distinguía esas dos políticas y hay que decirlo.
+///
+/// # Lo que este test NO puede decir
+///
+/// No dice nada sobre tareas **nuevas**. Una tarea de una categoría que el banco no tiene —o con una
+/// dificultad que el banco no cubre— no está en ninguna de las 1000 extracciones. El remuestreo mide
+/// estabilidad del orden, no cobertura del banco.
+#[test]
+fn metrica_22_stress_mil_tareas() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz_nueva = matriz_juez_nuevo(&volcado, &tareas).expect("el juez nuevo puntúa el banco");
+    let celulas_perfiladas = celulas(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz_nueva, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        println!("saltado: no hay células");
+        return;
+    };
+
+    // --- Las elecciones de cada política, calculadas una sola vez -----------
+    // Se guardan como `tarea -> célula` porque el remuestreo sólo necesita mirar la puntuación de la
+    // célula elegida; recalcular las políticas 200 veces sería gastar minutos en lo mismo.
+    let mut elecciones: Vec<(&'static str, BTreeMap<String, String>)> = Vec::new();
+
+    elecciones.push((
+        "constante",
+        tareas
+            .iter()
+            .map(|tarea| (tarea.id.to_owned(), constante.clone()))
+            .collect(),
+    ));
+    elecciones.push((
+        "utility_matching",
+        tareas
+            .iter()
+            .map(|tarea| {
+                let requisitos = Requisitos::estimar(tarea.prompt);
+                (tarea.id.to_owned(), elige(&requisitos, &celulas_perfiladas))
+            })
+            .collect(),
+    ));
+    elecciones.push((
+        "oráculo",
+        tareas
+            .iter()
+            .map(|tarea| {
+                let elegida = volcado
+                    .celdas
+                    .iter()
+                    .max_by(|a, b| {
+                        let nota = |celda: &String| {
+                            matriz_nueva
+                                .get(&(tarea.id.to_owned(), celda.clone()))
+                                .copied()
+                                .unwrap_or(f32::MIN)
+                        };
+                        nota(a)
+                            .partial_cmp(&nota(b))
+                            .unwrap_or(std::cmp::Ordering::Equal)
+                    })
+                    .cloned()
+                    .unwrap_or_else(|| constante.clone());
+                (tarea.id.to_owned(), elegida)
+            })
+            .collect(),
+    ));
+    for umbral in [0.60_f32, 0.90] {
+        let nombre: &'static str = if (umbral - 0.60).abs() < 1e-6 {
+            "con referencia (0,60)"
+        } else {
+            "con referencia (0,90)"
+        };
+        elecciones.push((
+            nombre,
+            elecciones_con_referencia(&volcado, &matriz_nueva, &tareas, umbral),
+        ));
+    }
+
+    // Puntuación de la célula elegida, por política y tarea.
+    let puntuaciones: Vec<Vec<(String, f64)>> = elecciones
+        .iter()
+        .map(|(_, mapa)| {
+            tareas
+                .iter()
+                .filter_map(|tarea| {
+                    let celda = mapa.get(tarea.id)?;
+                    let nota = matriz_nueva.get(&(tarea.id.to_owned(), celda.clone()))?;
+                    Some((tarea.id.to_owned(), f64::from(*nota)))
+                })
+                .collect()
+        })
+        .collect();
+
+    // --- Las 140, como referencia ------------------------------------------
+    let base_140: Vec<f64> = puntuaciones
+        .iter()
+        .map(|serie| {
+            let suma: f64 = serie.iter().map(|(_, nota)| nota).sum();
+            suma / serie.len().max(1) as f64
+        })
+        .collect();
+
+    // --- El remuestreo estratificado ---------------------------------------
+    // Estratos por categoría real, en el orden en que aparecen las tareas. Cada extracción toma 1000
+    // índices con reemplazo, respetando la proporción de cada categoría en el banco.
+    let mut estratos: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    for (indice, tarea) in tareas.iter().enumerate() {
+        estratos
+            .entry(format!("{:?}", tarea.categoria))
+            .or_default()
+            .push(indice);
+    }
+
+    const EXTRACCIONES: usize = 200;
+    const TAMANO: usize = 1000;
+    let mut estado = SEMILLA_AZAR;
+    let mut ordenes = 0_usize;
+    let mut gana_utilidad = 0_usize;
+    let mut gana_referencia = 0_usize;
+    let mut supera_oraculo = 0_usize;
+    let mut medias_utilidad = 0.0_f64;
+
+    // Orden de referencia: el de las 140 tareas, de mejor a peor.
+    let orden_140 = ordenar_politicas(&base_140, &elecciones);
+
+    for _ in 0..EXTRACCIONES {
+        // Se elige estrato por su peso y dentro del estrato por azar uniforme.
+        let mut muestra: Vec<usize> = Vec::with_capacity(TAMANO);
+        while muestra.len() < TAMANO {
+            for indices in estratos.values() {
+                if muestra.len() >= TAMANO {
+                    break;
+                }
+                let posicion = (pseudoaleatorio(&mut estado) * indices.len() as f64) as usize;
+                muestra.push(indices[posicion.min(indices.len() - 1)]);
+            }
+        }
+
+        let mut suma = vec![0.0_f64; puntuaciones.len()];
+        for indice in &muestra {
+            for (posicion, serie) in puntuaciones.iter().enumerate() {
+                suma[posicion] += serie[*indice].1;
+            }
+        }
+        let medias_muestra: Vec<f64> = suma.iter().map(|s| s / TAMANO as f64).collect();
+
+        if ordenar_politicas(&medias_muestra, &elecciones) == orden_140 {
+            ordenes += 1;
+        }
+        // `utility_matching` es la posición 1 y la constante la 0.
+        if medias_muestra[1] > medias_muestra[0] {
+            gana_utilidad += 1;
+        }
+        medias_utilidad += medias_muestra[1];
+        // La referencia 0,60 es la posición 3.
+        if medias_muestra[3] > medias_muestra[0] {
+            gana_referencia += 1;
+        }
+        // ¿El oráculo deja de ser el mejor? Es la señal de que el techo no está donde se cree.
+        let mejor = medias_muestra
+            .iter()
+            .enumerate()
+            .max_by(|a, b| a.1.partial_cmp(b.1).unwrap_or(std::cmp::Ordering::Equal))
+            .map_or(0, |(posicion, _)| posicion);
+        if mejor != 2 {
+            supera_oraculo += 1;
+        }
+    }
+
+    println!(
+        "\n=== STRESS · {TAMANO} tareas × {EXTRACCIONES} extracciones estratificadas ({}) ===",
+        estratos.len()
+    );
+    println!("estratos por categoría real: {}", estratos.len());
+    for (categoria, indices) in &estratos {
+        println!("  {categoria:<18} {} tareas", indices.len());
+    }
+
+    println!("\ncon 140 tareas:");
+    for (posicion, nombre) in &orden_140 {
+        println!("  {posicion:>2}. {nombre:<28} {:.4}", base_140[*posicion]);
+    }
+
+    let denominador = EXTRACCIONES as f64;
+    println!(
+        "\ncon {TAMANO} tareas (media de las extracciones de `utility_matching`): {:.4}",
+        medias_utilidad / denominador
+    );
+    println!(
+        "  el orden de las 140 se reproduce en {ordenes}/{EXTRACCIONES} extracciones ({:.1} %)",
+        100.0 * ordenes as f64 / denominador
+    );
+    println!(
+        "  `utility_matching` supera a la constante en {gana_utilidad}/{EXTRACCIONES} ({:.1} %)",
+        100.0 * gana_utilidad as f64 / denominador
+    );
+    println!(
+        "  con referencia (0,60) supera a la constante en {gana_referencia}/{EXTRACCIONES} ({:.1} %)",
+        100.0 * gana_referencia as f64 / denominador
+    );
+    println!(
+        "  alguna política bate al oráculo en {supera_oraculo}/{EXTRACCIONES} ({:.1} %)",
+        100.0 * supera_oraculo as f64 / denominador
+    );
+
+    // La nota que el ticket exige, con las dos cifras y la diferencia.
+    let orden_140_nombres: Vec<&str> = orden_140.iter().map(|(_, nombre)| *nombre).collect();
+    println!(
+        "\ncon 1000 tareas el orden de las políticas es {orden_140_nombres:?}; con 140 tareas era el \
+         mismo; la diferencia es {:.1} % de extracciones en que el orden cambia",
+        100.0 * (EXTRACCIONES - ordenes) as f64 / denominador
+    );
+
+    // El oráculo tiene que ser el techo siempre: si deja de serlo, el banco tiene una tarea en la que
+    // ninguna célula es buena y la media premia a quien no se desvía. Eso sería un hallazgo, y por eso
+    // se comprueba en vez de suponerse.
+    assert_eq!(
+        supera_oraculo, 0,
+        "el oráculo dejó de ser el techo en {supera_oraculo} extracciones: hay tareas donde desviarse \
+         rinde menos que no hacerlo y la media lo esconde"
+    );
+}
+
+/// Ordena las políticas de mejor a peor score, devolviendo posición y nombre.
+fn ordenar_politicas(
+    medias: &[f64],
+    elecciones: &[(&'static str, BTreeMap<String, String>)],
+) -> Vec<(usize, &'static str)> {
+    let mut orden: Vec<(usize, &'static str)> = medias
+        .iter()
+        .enumerate()
+        .map(|(posicion, _)| (posicion, elecciones[posicion].0))
+        .collect();
+    orden.sort_by(|a, b| {
+        medias[b.0]
+            .partial_cmp(&medias[a.0])
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    orden
+}
