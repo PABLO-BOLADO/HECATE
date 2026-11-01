@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 195,
-    "validacion": 22,
+    "train": 196,
+    "validacion": 23,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "c9a4d78be0ef8d9bb664ff8e62cf1a927c1f90b98b7f3579a901c72d9f9f9515",
+      "sha256": "5c716a1f0be7e3bfa18921e6f0d5701150096219002278cb5769f4cd3239ce5e",
       "cubo": 21
     },
     {
@@ -180,7 +180,7 @@
     },
     {
       "ruta": "docs/adr/0037-release-v38.md",
-      "sha256": "9d1e6b4d877bbafc0dbf69212da2cc634b5984c0bde85792a0cf14f4e7db7e5f",
+      "sha256": "c1cff0bcc3b035ad458263171554aefdfd87c94a561a25772854da7bcb7f2a56",
       "cubo": 25
     },
     {
@@ -545,22 +545,22 @@
     },
     {
       "ruta": "docs/benchmarks/ncm-difficulty-v2.md",
-      "sha256": "2a2cb10d450717c0e2f7714bdbe618ac5a473f32502902e9b51f2bb5c54a5f37",
+      "sha256": "fed890d4357d0c40f565e8bddc584007ade1bfa276c1bc76a0b52ae533bdb784",
       "cubo": 48
     },
     {
       "ruta": "docs/benchmarks/ncm-efficiency-final-v2.md",
-      "sha256": "252f63f1d71256acb9faee0698e796487a05b1cc514038687453d4cbf87fe2cb",
+      "sha256": "0f0cf8493b81945390804d7901cfc8ccf72cc6949f60e5231e9f02da28a78cfb",
       "cubo": 66
     },
     {
       "ruta": "docs/benchmarks/ncm-entropy-category.md",
-      "sha256": "1ab09317e6d76fb93fd260c79f63f9de08b203a4502cdecb78a6538274e2c46e",
+      "sha256": "e6e39db1b4442d2a7b22b151e202e68c6b626c88e9a7fe939678ec791a2da986",
       "cubo": 71
     },
     {
       "ruta": "docs/benchmarks/ncm-entropy-final.md",
-      "sha256": "0fc0918928e71b5a075bc1c1a0becda25c7458f82d775ccd0a2a4ab04f9e4e6f",
+      "sha256": "8dbf3bfe2117128a6a5c47b4b52ca5e271dfb25aca11cd8a528bc092c0c1a63f",
       "cubo": 63
     },
     {
@@ -575,7 +575,7 @@
     },
     {
       "ruta": "docs/benchmarks/ncm-residual.md",
-      "sha256": "1ad9d5497663787d197be155c113017417ba0bee07fdf526dd441d451b50c2a0",
+      "sha256": "7acfa93348c07d510f03971fc7c9be50201142f88d4ef07f9affcdaf24726c6c",
       "cubo": 61
     },
     {
@@ -810,13 +810,18 @@
     },
     {
       "ruta": "docs/operations/prompt59-baseline.md",
-      "sha256": "80e96095333aec9644452c95f6c46f5c843708ee49fc51fb308816a75bf6ffb3",
+      "sha256": "eca12d857fe24846c63072730df01886ba81b1627b98129025a5332a395e7ec9",
       "cubo": 71
     },
     {
       "ruta": "docs/operations/prompt60-baseline.md",
       "sha256": "b947568d168c337674a9139515f6de97f81c5344c0c253ef83b7ecaa01d16d1e",
       "cubo": 3
+    },
+    {
+      "ruta": "docs/operations/real-progress.md",
+      "sha256": "11885139c400ef942689e54392bb3a6b6da96f697f99eaa07cbd018b0d047166",
+      "cubo": 65
     },
     {
       "ruta": "docs/operations/release-decision-v39.md",
@@ -980,7 +985,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "55b7c6d1081e6f28acf52ead748a94bf12aa2dab2bd86ac523401ae0f2446ff0",
+      "sha256": "2d6f426c7779a08be755af9305b9699803cf7b09541ff44050ceb0fa19d3ca4f",
       "cubo": 28
     }
   ],
@@ -1069,6 +1074,11 @@
       "ruta": "docs/operations/docker-lab-v2.md",
       "sha256": "ebfea007f8f766dd3e51269e2d5ddc403f804c01db404092df1bea27705b44c9",
       "cubo": 82
+    },
+    {
+      "ruta": "docs/operations/volume-verdict-v39-rc1.md",
+      "sha256": "7c2dfe541d6191469bb99078117e55c3c8192df74cce3b9f729912147683fe9c",
+      "cubo": 84
     },
     {
       "ruta": "docs/research/01-ncm-vs-diffusion-vs-tokenization.md",
@@ -1164,7 +1174,7 @@
     },
     {
       "ruta": "docs/operations/volume-verdict-v39.md",
-      "sha256": "7c2dfe541d6191469bb99078117e55c3c8192df74cce3b9f729912147683fe9c",
+      "sha256": "14df931b7f3f19e2ab500d7c048936f1121ad6caca3a4b0c8c8a7d3f509cd75f",
       "cubo": 93
     },
     {

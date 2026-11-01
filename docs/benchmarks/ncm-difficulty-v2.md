@@ -67,7 +67,7 @@ número útil.
 - **No toca el clasificador léxico.** `Requisitos::estimar` sigue con su cobertura del 98,6 % medida
   en el prompt 51; no se ha cambiado ni una línea. La cobertura se mantiene al 100 % **porque no se
   añadió la característica**, y eso hay que decirlo así en vez de apuntarse el mérito.
-- **No invalida los 2,731 bits/byte del NCM.** La entropía cruzada del modelo sobre el corpus
+- **No invalida los 2,717 bits/byte del NCM.** La entropía cruzada del modelo sobre el corpus
   congelado es una pregunta distinta de la perplejidad sobre enunciados del banco. Aquella cifra se
   midió sobre `examples/ncm-test-manifest.txt` y su huella vive en `examples/ncm-entropy.json`;
   esta se mide sobre el banco de 1 000 tareas, que no forma parte de ese manifiesto.

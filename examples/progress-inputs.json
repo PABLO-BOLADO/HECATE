@@ -1,0 +1,130 @@
+{
+    "_comment": "Entradas del calculo de progreso real. Cada cifra declara con QUE se midio. Una cifra sin fuente no entra: es la regla 11 del prompt 63, y el script la comprueba.",
+    "medido_en": "fab6014",
+    "fecha": "2026-11-02",
+    "nota_de_las_fases": [
+        "Los pesos de fase son una decision del proyecto, no una medida: 50 % software, 35 % hardware, 15 % calidad.",
+        "Dentro de cada fase, cada item declara su valor y si es MEDIDO (hay un comando que lo produce) o JUICIO (es una estimacion del ingeniero).",
+        "El script publica que fraccion del peso total descansa en juicios, para que el numero no se lea como si todo estuviera medido."
+    ],
+    "fases": [
+        {
+            "nombre": "Fase 1 · software",
+            "peso": 0.5,
+            "items": [
+                {
+                    "nombre": "arquitectura (10 crates, protocolo, tejido)",
+                    "valor": 90,
+                    "tipo": "medido",
+                    "fuente": "examples/metrics.json -> control_plane_crates; verify.sh paso 10 (cargo test --workspace)"
+                },
+                {
+                    "nombre": "juez (activo, sin consenso multi-juez)",
+                    "valor": 85,
+                    "tipo": "medido",
+                    "fuente": "metrica_24: elegir con EmbeddingJudge da 0.5645 frente a 0.4578 del ciego"
+                },
+                {
+                    "nombre": "routing (ninguna politica activa bate a la constante)",
+                    "valor": 15,
+                    "tipo": "medido",
+                    "fuente": "metrica_23: utility_matching -6.43 %, referencia 0.60 -1.20 %, referencia 0.90 +0.00 %"
+                },
+                {
+                    "nombre": "cuatro metricas emergentes",
+                    "valor": 50,
+                    "tipo": "medido",
+                    "fuente": "metrica_23: cobertura 3, redundancia 5/6 quitables, celula debil ninguna, especializacion +0.00 %"
+                },
+                {
+                    "nombre": "NCM (3 usos validados, 1 activado)",
+                    "valor": 40,
+                    "tipo": "juicio",
+                    "fuente": "docs/benchmarks/ncm-efficiency-final-v2.md; no hay metrica automatizada del grado de activacion"
+                }
+            ]
+        },
+        {
+            "nombre": "Fase 2 · hardware",
+            "peso": 0.35,
+            "items": [
+                {
+                    "nombre": "compilacion ARM64",
+                    "valor": 0,
+                    "tipo": "medido",
+                    "fuente": "nunca compilado; ver docs/operations/hardware-acquisition-plan.md"
+                },
+                {
+                    "nombre": "laboratorio Docker real",
+                    "valor": 0,
+                    "tipo": "medido",
+                    "fuente": "verify.sh paso 17: el laboratorio se comprueba de forma estatica, no se ejecuta"
+                },
+                {
+                    "nombre": "multi-nodo fisico",
+                    "valor": 0,
+                    "tipo": "medido",
+                    "fuente": "sin acceso a placas; ver docs/operations/hardware-acquisition-plan.md"
+                },
+                {
+                    "nombre": "benchmarks en placas",
+                    "valor": 0,
+                    "tipo": "medido",
+                    "fuente": "sin placas no hay benchmark que medir"
+                }
+            ]
+        },
+        {
+            "nombre": "Fase 3 · calidad beta",
+            "peso": 0.15,
+            "items": [
+                {
+                    "nombre": "documentacion",
+                    "valor": 65,
+                    "tipo": "juicio",
+                    "fuente": "examples/metrics.json -> docs_count, adr_count; el 65 % es estimacion"
+                },
+                {
+                    "nombre": "reproducibilidad",
+                    "valor": 65,
+                    "tipo": "juicio",
+                    "fuente": "un solo sistema operativo y una sola arquitectura probados; el 65 % es estimacion"
+                },
+                {
+                    "nombre": "tests",
+                    "valor": 95,
+                    "tipo": "medido",
+                    "fuente": "examples/metrics.json -> rust_tests, python_tests; cobertura 94.00 % en verify.sh paso 4"
+                },
+                {
+                    "nombre": "monitorizacion SLI/SLO",
+                    "valor": 30,
+                    "tipo": "juicio",
+                    "fuente": "/health publica contadores, no hay SLO declarado ni alertas; el 30 % es estimacion"
+                }
+            ]
+        }
+    ],
+    "cifras": [
+        {
+            "nombre": "constante",
+            "valor": 0.5645,
+            "fuente": "metrica_21 / metrica_26 con el juez activo"
+        },
+        {
+            "nombre": "utility_matching",
+            "valor": 0.5282,
+            "fuente": "metrica_21"
+        },
+        {
+            "nombre": "oraculo_con_juez_activo",
+            "valor": 0.6154,
+            "fuente": "metrica_26"
+        },
+        {
+            "nombre": "margen_sin_capturar",
+            "valor": 0.0509,
+            "fuente": "metrica_26: oraculo 0.6154 - constante 0.5645"
+        }
+    ]
+}

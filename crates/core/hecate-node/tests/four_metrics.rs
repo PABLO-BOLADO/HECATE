@@ -5827,3 +5827,76 @@ fn metrica_25_bar_oficial() {
         filas[1].score - bar
     );
 }
+
+/// Ticket 1 y 23 del prompt 63: el margen real, medido con el juez **activo**.
+///
+/// # El defecto que este test corrige, y que estaba en el prompt
+///
+/// `metrica_7_router_oraculo` mide el oraculo con `matriz()` —el juez **viejo**— y da:
+///
+/// ```text
+/// siempre llama-3.2-3b    0.5918
+/// oraculo                 0.7158
+/// margen                  +0.1240
+/// ```
+///
+/// Con el juez **activo** (`EmbeddingJudge`, desde el prompt 62) la constante es **0,5645**. Restar
+/// `0,7158 - 0,5645 = +0,1513` mezcla dos jueces distintos y **no es un margen**: es la resta de un
+/// numero medido con una vara y otro medido con otra. El defecto es identico al del ticket 5 del
+/// prompt 62, donde los 0,68 puntos de "la referencia" venian de un arnes que no era el camino.
+///
+/// Aqui se miden las tres filas con **la misma vara**: la del juez que corre en produccion.
+#[test]
+fn metrica_26_margen_con_el_juez_activo() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
+        println!("saltado: el sidecar no esta disponible, y sin el no hay juez activo que medir");
+        return;
+    };
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        return;
+    };
+
+    let mut suma_oraculo = 0.0_f64;
+    let mut suma_constante = 0.0_f64;
+    let mut elecciones: BTreeMap<String, usize> = BTreeMap::new();
+    for tarea in &tareas {
+        let mut valores: Vec<(String, f32)> = volcado
+            .celdas
+            .iter()
+            .map(|celda| (celda.clone(), matriz[&(tarea.id.to_owned(), celda.clone())]))
+            .collect();
+        valores.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        let oraculo = valores[0].clone();
+        suma_oraculo += f64::from(oraculo.1);
+        *elecciones.entry(oraculo.0).or_insert(0) += 1;
+        suma_constante += f64::from(matriz[&(tarea.id.to_owned(), constante.clone())]);
+    }
+    let n = tareas.len().max(1) as f64;
+    let media_oraculo = suma_oraculo / n;
+    let media_constante = suma_constante / n;
+    let margen = media_oraculo - media_constante;
+
+    println!("\n=== MARGEN REAL · juez ACTIVO (EmbeddingJudge) ===");
+    println!("{:<34} {:>9}", "politica (puntuacion media)", "media");
+    println!(
+        "{:<34} {media_constante:>9.4}",
+        format!("siempre {constante}")
+    );
+    println!(
+        "{:<34} {media_oraculo:>9.4}",
+        "oraculo (mejor celula por tarea)"
+    );
+    println!("\nmargen del oraculo sobre la constante: {margen:+.4}");
+    println!("reparto de las elecciones del oraculo:");
+    for (celda, cuenta) in &elecciones {
+        println!("  {celda:<22} {cuenta:>5} tareas");
+    }
+
+    assert!(
+        margen >= 0.0,
+        "el oraculo no puede puntuar por debajo de la constante: por definicion elige la mejor"
+    );
+}

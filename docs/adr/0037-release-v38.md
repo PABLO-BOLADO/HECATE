@@ -74,7 +74,7 @@ El tag no se ha creado. Ejecutarlo exige la cadena de siete ficheros descrita en
 
 ## Consecuencias
 
-- **Lo que se puede citar:** 60,45 %, −40,31 %, 2,731 bits/byte. Cada una con su manifiesto: las
+- **Lo que se puede citar:** 60,45 %, −40,31 %, 2,717 bits/byte. Cada una con su manifiesto: las
   dos primeras sobre `examples/ncm-test-manifest.txt`, la tercera también, con su huella en
   `examples/ncm-entropy.json`; la del tokenizador sobre `examples/ncm-code-manifest.txt`.
 - **Lo que no se puede citar:** ningún uso de la NCM como extractor de dificultad, contexto

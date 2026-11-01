@@ -1,0 +1,146 @@
+# Progreso real: 37,6 % y las tres cifras del prompt que no se sostienen
+
+> Ticket 1 del prompt 63, regla 11. El número lo produce `scripts/compute-progress.py` desde
+> `examples/progress-inputs.json`, y `verify.sh` falla si este documento dice otro.
+
+**PORCENTAJE: 37.56**
+
+Rango honesto: **35–42 %**. El 37,6 sale de la fórmula de abajo, con 79 % del peso en ítems que tienen
+un comando detrás y 21 % en estimaciones declaradas como tales.
+
+## Las tres cifras del prompt que la medición desmiente
+
+Antes de la tabla, esto. El prompt 63 traía una tabla de «estado verificado» y **tres de sus filas no
+se sostienen** al medirlas contra `main`.
+
+### 1. El margen sin capturar no es +0,1513: es +0,0509
+
+El prompt resta `oráculo 0,7158 − constante 0,5645 = +0,1513`. Esa resta **mezcla dos jueces**:
+
+| fila | con qué juez | constante | oráculo | margen |
+| --- | --- | --- | --- | --- |
+| `metrica_7_router_oraculo` | `matriz()` — juez **viejo** | 0,5918 | 0,7158 | **+0,1240** |
+| `metrica_26` (nuevo) | `matriz_juez_nuevo()` — juez **activo** | 0,5645 | **0,6154** | **+0,0509** |
+
+`metrica_7` usa el juez antiguo, y su propio `println` dice «margen del oráculo sobre la mejor
+constante: +0.1240». El 0,7158 pertenece a esa vara. Con el juez que corre en producción el oráculo
+baja a **0,6154** y el margen a **+0,0509**.
+
+Es el mismo defecto que el ticket 5 del prompt 62: restar números medidos con varas distintas. Y no es
+un detalle, porque **el margen es tres veces menor** de lo que el prompt supone. Eso hace que la tesis
+central sea más difícil, no más fácil: no hay 0,15 de margen esperando a un router, hay 0,05.
+
+El número correcto ya estaba publicado: `metrica_21` imprime «oráculo supera a la constante por
++0.0509» desde el prompt 61.
+
+### 2. La redundancia no empeoró: 5 de 6 células son quitables
+
+El prompt dice «5/6 células esenciales (empeoró de 4/6 quitables a 1/6 quitable)». `metrica_23` dice
+lo contrario, en su propia línea:
+
+```text
+redundancia: 5 de 6 células quitables sin perder >5 %
+```
+
+Cinco quitables significa **una** esencial. La redundancia del tejido es buena, no mala.
+
+### 3. No hay célula débil: `smollm2-135m` gana 5 tareas
+
+El prompt dice que `smollm2-135m` «nunca gana (razonamiento 0,00 < mínimo 0,30)». Medido con el juez
+activo:
+
+```text
+célula débil (nunca gana): []
+```
+
+La lista está **vacía**: ninguna célula se queda sin ganar. Y el reparto del oráculo de `metrica_26`
+lo confirma: `smollm2-135m` gana **5 tareas** de 140. La afirmación era cierta antes de activar el
+juez; con el juez por embeddings deja de serlo.
+
+## La tabla, con fuente por fila
+
+### Fase 1 · software (peso 50 %) → media 56,0 % → aporta 28,00
+
+| ítem | valor | tipo | fuente |
+| --- | --- | --- | --- |
+| arquitectura (10 crates, protocolo, tejido) | 90 % | medido | `metrics.json → control_plane_crates`; `verify.sh` paso 10 |
+| juez (activo, sin consenso multi-juez) | 85 % | medido | `metrica_24`: 0,5645 con el juez vs 0,4578 con el ciego |
+| routing (ninguna política activa bate a la constante) | **15 %** | medido | `metrica_23`: −6,43 % / −1,20 % / +0,00 % |
+| cuatro métricas emergentes | **50 %** | medido | `metrica_23`: cobertura 3, redundancia 5/6, célula débil ninguna, especialización +0,00 % |
+| NCM (3 usos validados, 1 activado) | 40 % | juicio | `ncm-efficiency-final-v2.md` |
+
+**El routing baja de 40 % a 15 %.** El prompt ponía 40 %. Con las cifras de `metrica_23` —ninguna
+política activa bate a la constante y la mejor queda a −1,20 %— un 40 % sería generoso. Y
+`metrica_7` lo dice sin rodeos: «el router actual captura −80,0 % de ese margen».
+
+**Las cuatro métricas suben de 40 % a 50 %.** El prompt las puntuaba con la redundancia invertida y
+una célula débil que ya no existe. Corregidas, dos de cuatro están bien (redundancia y célula débil),
+una es pequeña (cobertura +3) y una no se mueve (especialización +0,00 %).
+
+### Fase 2 · hardware (peso 35 %) → media 0,0 % → aporta 0,00
+
+| ítem | valor | tipo | fuente |
+| --- | --- | --- | --- |
+| compilación ARM64 | 0 % | medido | nunca compilado |
+| laboratorio Docker real | 0 % | medido | `verify.sh` paso 17: coherencia estática, no se ejecuta |
+| multi-nodo físico | 0 % | medido | sin acceso a placas |
+| benchmarks en placas | 0 % | medido | sin placas no hay qué medir |
+
+Cuatro ceros. Es la fase que bloquea «hardware beta» y no hay interpretación que la suba.
+
+### Fase 3 · calidad beta (peso 15 %) → media 63,8 % → aporta 9,56
+
+| ítem | valor | tipo | fuente |
+| --- | --- | --- | --- |
+| documentación | 65 % | juicio | `docs_count`, `adr_count`; el 65 % es estimación |
+| reproducibilidad | 65 % | juicio | un SO y una arquitectura probados; estimación |
+| tests | 95 % | medido | `rust_tests`, `python_tests`; cobertura 94,00 % |
+| monitorización SLI/SLO | 30 % | juicio | `/health` publica contadores; no hay SLO declarado |
+
+## El cálculo
+
+```text
+Fase 1 · software     50 % × 56,0 % = 28,00
+Fase 2 · hardware     35 % ×  0,0 % =  0,00
+Fase 3 · calidad      15 % × 63,8 % =  9,56
+                                      ------
+TOTAL                                 37,56  %
+```
+
+Reproducible:
+
+```console
+$ python scripts/compute-progress.py
+PORCENTAJE: 37.56
+```
+
+## Por qué 37,6 y no 35
+
+El prompt llegaba a 35,2. La diferencia no viene de ser más optimista, viene de dos correcciones que
+van en direcciones opuestas:
+
+- **A favor**: la redundancia es 5/6 quitables (no 1/6), y no hay célula débil. El prompt puntuaba las
+  cuatro métricas con esos dos datos invertidos.
+- **En contra**: el routing baja de 40 % a 15 %, porque ninguna política activa bate a la constante.
+
+Y una tercera que no entra en la fórmula porque no es una casilla, pero pesa: **el margen real es
+0,0509, no 0,1513**. El techo es más bajo de lo que el prompt creía. Eso no cambia el porcentaje de
+trabajo hecho, pero cambia mucho lo que se puede prometer.
+
+El número no es el problema. El problema es que **el 35 % de lo hecho está concentrado en la fase más
+larga** (software, 50 % del peso) y las dos fases que bloquean «hardware beta» están al 0 % y al 64 %.
+
+## Cómo se mantiene esto honesto
+
+1. Cada cifra de `examples/progress-inputs.json` declara `fuente` y `tipo`. El script **sale con
+   código 1** si falta alguna: una cifra sin el comando que la produce no entra.
+2. Los pesos de fase suman 1 o el script se niega a calcular.
+3. `verify.sh` compara este documento con lo que da el script, con tolerancia de ±2 puntos.
+4. El histórico está en `git log -- docs/operations/real-progress.md`: cada release añade una fila, no
+   reescribe la anterior.
+
+## Lo que este documento NO dice
+
+No dice que el organismo supere a la mejor célula. **Empata** (0,5645 con el juez activo, +0,00 % de
+especialización). La tesis central sigue sin demostrarse y esta tabla no la maquilla: la fase 1 está
+al 56 % precisamente porque el routing no aporta.

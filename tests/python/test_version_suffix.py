@@ -98,15 +98,21 @@ def test_la_derivacion_sube_el_componente_menor(version: str, siguiente: str) ->
 
 
 @pytest.mark.parametrize("sufijo", ["-rc1", "-rc.1", "-alpha", "-beta.2"])
-def test_cualquier_sufijo_se_quita_antes_de_derivar(sufijo: str) -> None:
-    """`3.10.0-sufijo` deriva lo mismo que `3.10.0`, con cualquier forma de sufijo.
+def test_un_sufijo_no_adelanta_el_numero(sufijo: str) -> None:
+    """`3.10.0-sufijo` deriva `3.10.0`: despues del candidato viene su version, no la siguiente.
 
-    `-rc1` ya funcionaba por accidente. `-rc.1` no, y es la forma que escribe cualquiera que respete
-    semver: cuatro campos separados por puntos, y el `awk` de antes salia con 1.
+    Cualquier forma de sufijo se acepta. `-rc1` ya funcionaba por accidente; `-rc.1` no, y es la
+    forma que escribe cualquiera que respete semver: cuatro campos separados por puntos, y el
+    `awk` de antes salia con 1.
+
+    El derivador subia el componente menor sin mirar el sufijo. Se descubrio al emitir el
+    `v3.9.0-rc1`: declaraba como siguiente un `3.10.0` que no esta en el plan, cuando la version
+    que cierra ese candidato es la `3.9.0`. Con sufijo el siguiente es la MISMA version sin el;
+    sin sufijo se sube el menor, que es lo que comprueba el test anterior.
     """
     exito, resultado = _derivar(f"3.10.0{sufijo}")
     assert exito, f"el bloque real fallo con 3.10.0{sufijo}: {resultado}"
-    assert resultado == "3.11.0"
+    assert resultado == "3.10.0"
 
 
 @pytest.mark.parametrize("version", ["3.10", "3", "3.10.0.1", "v3.10.0", ""])

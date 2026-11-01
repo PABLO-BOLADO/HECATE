@@ -121,7 +121,21 @@ def medir_documento(
     return {
         "ruta": ruta,
         "bytes": o,
-        "sha256": hashlib.sha256(datos).hexdigest(),
+        # La huella va sobre el contenido con fin de linea normalizado.
+        #
+        # # El defecto que esto cierra, y que dejo una puerta roja cinco releases
+        #
+        # `datos` son los BYTES del fichero, y en este arbol conviven dos finales de linea: el disco
+        # puede tener CRLF (lo escribe `Set-Content` y lo deja OneDrive) mientras `.gitattributes`
+        # impone `eol=lf` en el blob. Hashear los bytes crudos mete 183 `\r` en la huella que no son
+        # contenido, y entonces la puerta de release compara una huella de CRLF contra un fichero en
+        # LF y acusa al documento de haber cambiado.
+        #
+        # Paso de verdad: `e48740c` midio `volume-verdict-v39.md` con CRLF (huella 6edcb5c) y el
+        # blob de git es LF (14df931). La puerta comparaba LF contra 6edcb5c y llevaba ROJA desde
+        # entonces; solo pasaba mientras el disco conservaba el CRLF de la medicion. Se descubrio al
+        # emitir el `v3.9.0-rc1` y no re-verificar.
+        "sha256": hashlib.sha256(datos.replace(b"\r\n", b"\n")).hexdigest(),
         "tokens": len(ids),
         "ncm": len(comprimido),
         "lzma": len(lzma.compress(datos, preset=9 | lzma.PRESET_EXTREME)),

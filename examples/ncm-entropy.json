@@ -16,7 +16,7 @@
     {
       "ruta": "docs/adr/0027-category-error-and-restoration.md",
       "bytes": 10397,
-      "sha256": "5790adedf7484527b209602730ac989a9b02c28132b744e78a20520181a0256c",
+      "sha256": "f05a20665acc6e2788d98db1f80cae73f79f8716d0f0e945457b9249b133d579",
       "tokens": 4665,
       "ncm": 3966,
       "lzma": 4224,
@@ -26,7 +26,7 @@
     {
       "ruta": "docs/adr/0035-diagnosis-revised.md",
       "bytes": 6456,
-      "sha256": "f02c8eea46b2d98bf14e9652187dd7aaec40a444cc3e60152a514c8c2ed560af",
+      "sha256": "1c6e115103344fc88c4b7566221e16d4fc82239611f3fe287db08f0d4b416317",
       "tokens": 3026,
       "ncm": 2419,
       "lzma": 2964,
@@ -36,7 +36,7 @@
     {
       "ruta": "docs/architecture/expert-catalog.md",
       "bytes": 6650,
-      "sha256": "e06d34325ea9aabe6b96ba10d8b35ab740fc18c9df6410c1e36918444f806b75",
+      "sha256": "bfa8e9a37b85a3e4d93310aede1c33e19ec5441b826d76671bad63ef2301c349",
       "tokens": 2837,
       "ncm": 2252,
       "lzma": 3056,
@@ -66,7 +66,7 @@
     {
       "ruta": "docs/benchmarks/coverage.md",
       "bytes": 3823,
-      "sha256": "8bc23153474eeea6a75e8a6b24b0f9fd843271bd0f65d4de43f7f584fa1734e8",
+      "sha256": "994b93aef6d5c0fa0dc0bb04383410fb67fddd85a2aa6c2162b78374cee1f4b7",
       "tokens": 1777,
       "ncm": 1485,
       "lzma": 1952,
@@ -76,7 +76,7 @@
     {
       "ruta": "docs/benchmarks/inventions-ab-v39.md",
       "bytes": 3424,
-      "sha256": "5e53c33e10d9a4a66dce8f43ffc5f15a8f930826dbad1c365a5e02dbdd582404",
+      "sha256": "c31f0add5606e1e4be3e01a3d79562fd2e0f390f0b8eb00b48da4b8c588b4af3",
       "tokens": 1753,
       "ncm": 1397,
       "lzma": 1752,
@@ -86,7 +86,7 @@
     {
       "ruta": "docs/benchmarks/ncm-recovery-audit.md",
       "bytes": 8501,
-      "sha256": "2c6679cbf96aa24ed9824bd090f5d5dad9c05035d8d4c87cf38d5cec158e0204",
+      "sha256": "fbd2a40c82fb8474c1039a45ebc14d41b4a2b9f2d129d9f4f7d313faac556722",
       "tokens": 3979,
       "ncm": 3161,
       "lzma": 3748,
@@ -135,13 +135,13 @@
     },
     {
       "ruta": "docs/operations/volume-verdict-v39.md",
-      "bytes": 4877,
-      "sha256": "6edcb5c008d713d007dfac50262b1ac47aab6ae607da24a2c7d4c39b09243e5f",
-      "tokens": 2533,
-      "ncm": 2012,
-      "lzma": 2260,
-      "bz2": 2220,
-      "zlib": 2265
+      "bytes": 4772,
+      "sha256": "14df931b7f3f19e2ab500d7c048936f1121ad6caca3a4b0c8c8a7d3f509cd75f",
+      "tokens": 2428,
+      "ncm": 1764,
+      "lzma": 2252,
+      "bz2": 2205,
+      "zlib": 2244
     },
     {
       "ruta": "docs/research/03-dual-mode-local-cluster.md",
@@ -165,10 +165,10 @@
     }
   ],
   "total": {
-    "bytes": 123662,
-    "ncm": 42217,
-    "lzma": 55716,
-    "bz2": 53959,
-    "zlib": 55969
+    "bytes": 123557,
+    "ncm": 41969,
+    "lzma": 55708,
+    "bz2": 53944,
+    "zlib": 55948
   }
 }

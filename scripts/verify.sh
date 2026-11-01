@@ -96,7 +96,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=21
+STEP_TOTAL=22
 [[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=14
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
@@ -547,6 +547,42 @@ if "$PY" scripts/check-release-gate.py; then
 else
   die "hay cifras publicadas sin declarar su corpus, o un ADR fuera del índice. No se puede etiquetar la release."
 fi
+
+# ------------------------------------------------------------ progreso real
+#
+# Regla 11 del prompt 63: el porcentaje se recalcula con evidencia antes de cada release, y el
+# documento no puede decir un numero distinto del que sale del calculo.
+#
+# El script valida ademas que TODA cifra de `progress-inputs.json` declare `fuente` y `tipo`
+# (medido/juicio). Una cifra sin el comando que la produce es un numero inventado con formato de
+# dato, y esa es la clase de defecto que este repositorio lleva tres prompts cazando.
+#
+# No lleva modelos: lee dos JSON y divide. Cuesta menos de 100 ms.
+section "progreso real · el documento coincide con el cálculo"
+if ! PROGRESO="$("$PY" scripts/compute-progress.py --quiet 2>&1)"; then
+  printf '%s\n' "$PROGRESO" >&2
+  die "el cálculo de progreso falló: revisa examples/progress-inputs.json"
+fi
+NUMERO="$(printf '%s' "$PROGRESO" | sed -n 's/^PORCENTAJE: //p')"
+if [[ -z "$NUMERO" ]]; then
+  die "compute-progress.py no imprimió PORCENTAJE: (salida: $PROGRESO)"
+fi
+# El documento escribe el número con punto (formato del script) y con coma en prosa; se aceptan los
+# dos. La tolerancia es de ±2 puntos: el porcentaje resume estimaciones declaradas, y exigir el
+# decimal convertiría una revisión de redacción en un fallo de release.
+if DOCUMENTO="$(grep -oE 'PORCENTAJE: [0-9]+\.[0-9]+' docs/operations/real-progress.md | head -1)"; then
+  DECLARADO="${DOCUMENTO#PORCENTAJE: }"
+else
+  die "docs/operations/real-progress.md no declara «PORCENTAJE: NN.NN»"
+fi
+DIFERENCIA="$("$PY" -c "
+import sys
+print(abs(float(sys.argv[1]) - float(sys.argv[2])))
+" "$NUMERO" "$DECLARADO")"
+if awk -v d="$DIFERENCIA" 'BEGIN { exit !(d > 2.0) }'; then
+  die "el documento dice $DECLARADO % y el cálculo da $NUMERO % (diferencia $DIFERENCIA > 2). Recalcula con: python scripts/compute-progress.py"
+fi
+pass "progreso $NUMERO % (documento $DECLARADO %, tolerancia 2)"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

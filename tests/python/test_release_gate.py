@@ -15,7 +15,6 @@ Así que estos tests hacen las dos cosas:
 
 from __future__ import annotations
 
-import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -142,7 +141,14 @@ def test_toda_exencion_apunta_a_un_fichero_que_existe() -> None:
 
 
 def _medicion(base: Path, rutas: dict[str, str]) -> None:
-    """Escribe un `examples/ncm-entropy.json` con las huellas de los documentos dados."""
+    """Escribe un `examples/ncm-entropy.json` con las huellas de los documentos dados.
+
+    Las huellas se calculan con `modulo.huella`, la misma que usa el guardia, y no con
+    `hashlib.sha256` sobre los bytes crudos. En Windows `write_text` escribe CRLF y el guardia
+    normaliza a LF: hashear aquí sin normalizar hace que el test espere una huella que el guardia
+    nunca va a calcular, y entonces mide el sistema de ficheros en vez de la detección de deriva.
+    """
+    modulo = _modulo()
     filas = []
     for relativa, contenido in rutas.items():
         ruta = base / relativa
@@ -151,7 +157,7 @@ def _medicion(base: Path, rutas: dict[str, str]) -> None:
         filas.append(
             {
                 "ruta": relativa,
-                "sha256": hashlib.sha256(ruta.read_bytes()).hexdigest(),
+                "sha256": modulo.huella(ruta.read_bytes()),
             }
         )
     (base / "examples").mkdir(parents=True, exist_ok=True)

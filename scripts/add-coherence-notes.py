@@ -79,6 +79,12 @@ EXCLUIDOS: dict[str, str] = {
     "docs/benchmarks/judge-length-bias.md": "es la medicion que origino la correccion",
     "docs/operations/prompt57-baseline.md": "documenta el movimiento del corpus, ya con avisos",
     "docs/operations/volume-verdict-v39.md": "cita las cifras corregidas, no las viejas",
+    "docs/operations/real-progress.md": (
+        "es el documento que publica el progreso real (37,6 %) y que corrige las tres premisas "
+        "falsas: el margen de +0,0509 y la ausencia de celula debil. Cita el +0,1240 y el "
+        "`smollm2-135m` solo para decir que estan superados; ponerle la nota seria pedirle que "
+        "avisara de lo que el propio documento viene a corregir"
+    ),
 }
 """Documentos que **publican** la corrección y por tanto no deben advertir de ella.
 

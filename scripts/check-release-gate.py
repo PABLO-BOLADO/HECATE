@@ -122,6 +122,18 @@ def exenciones_vacias() -> list[str]:
     return sorted(ruta for ruta, razon in EXENTOS.items() if not razon.strip())
 
 
+def huella(crudo: bytes) -> str:
+    """El SHA-256 de un documento, con el fin de línea normalizado a LF.
+
+    El fin de línea no es contenido: el mismo documento con CRLF y con LF es el mismo documento.
+    Sin normalizar, la huella describe el sistema de ficheros y no el texto, y la comparación
+    acusa de haber cambiado a documentos que nadie tocó. Se normaliza aquí y en
+    `scripts/measure-ncm-entropy.py` para que medir y comprobar calculen lo mismo. El caso que
+    dejó la puerta roja cinco releases está comentado en ese script.
+    """
+    return hashlib.sha256(crudo.replace(b"\r\n", b"\n")).hexdigest()
+
+
 def cifra_desactualizada(root: Path = ROOT) -> list[str]:
     """Los documentos del conjunto congelado que ya no tienen el contenido que se midió.
 
@@ -148,7 +160,9 @@ def cifra_desactualizada(root: Path = ROOT) -> list[str]:
         fichero = root / ruta
         if not esperada or not fichero.is_file():
             continue
-        if hashlib.sha256(fichero.read_bytes()).hexdigest() != esperada:
+        # La huella se calcula con el fin de línea normalizado, igual que al medir: si no, este
+        # guardia detecta el sistema de ficheros en vez de la deriva del texto.
+        if huella(fichero.read_bytes()) != esperada:
             cambiados.append(ruta)
     return cambiados
 

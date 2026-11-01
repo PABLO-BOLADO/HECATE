@@ -82,7 +82,7 @@ Comprobado en las dos direcciones: con la sonda presente falla y nombra el fiche
 
 ## Lo que este baseline **no** cambia
 
-Ninguna cifra medida. Los 2,731 bits/byte del NCM —medidos sobre los 16 documentos de
+Ninguna cifra medida. Los 2,717 bits/byte del NCM —medidos sobre los 16 documentos de
 `examples/ncm-test-manifest.txt`—, el −1,6 % del fallback y el +49,9 % de la política con
 referencia se midieron sobre el árbol real y siguen siendo ciertos. Lo que estaba mal era la
 **cuenta de documentos publicada**, no los resultados.

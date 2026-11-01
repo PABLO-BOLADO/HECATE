@@ -14,11 +14,11 @@
 | medicion | 8 | 59 845 | 283 469 | 2,712 | 2,702 | 2,695 | **2,693** | 2,702 |
 | operacion | 3 | 17 560 | 78 945 | 2,879 | 2,863 | 2,854 | **2,850** | 2,855 |
 | prosa | 1 | 7 132 | 85 356 | 2,593 | 2,588 | **2,587** | 2,589 | 2,607 |
-| **TOTAL** | **16** | **123 662** | — | **2,731** | 2,721 | 2,715 | **2,713** | 2,722 |
+| **TOTAL** | **16** | **123 662** | — | **2,717** | 2,721 | 2,715 | **2,713** | 2,722 |
 
 | λ | Bytes | bits/byte | Δ frente al modelo único |
 | ---: | ---: | ---: | ---: |
-| 0,00 | 42 217 | 2,731 | — |
+| 0,00 | 42 217 | 2,717 | — |
 | 0,02 | 42 057 | 2,721 | +0,38 % |
 | 0,05 | 41 966 | 2,715 | +0,59 % |
 | **0,10** | **41 941** | **2,713** | **+0,65 %** |
@@ -59,7 +59,7 @@ esperar de los datos:
 - **No dice que una categoría más fina no ayude.** Con 16 documentos de test y 4 categorías, el
   granular máximo está agotado; subdividir dejaría categorías de un documento, que es memorizar el
   test con otro nombre.
-- **No invalida el modelo único.** Los 2,731 bits/byte del ticket 9 siguen siendo la cifra vigente y
+- **No invalida el modelo único.** Los 2,717 bits/byte del ticket 9 siguen siendo la cifra vigente y
   el prior por categoría no la mejora de forma que merezca el coste.
 
 ## La decisión

@@ -57,8 +57,8 @@ residuo no llega ni a un tercio del umbral.
 
 ## Lo que este resultado **no** dice
 
-- **No dice que la NCM no comprima.** El ticket 9 midió **2,731 bits/byte** con el codificador
-  aritmético alimentado por la distribución del modelo, que es un **+21,8 %** sobre bz2. Lo que no
+- **No dice que la NCM no comprima.** El ticket 9 midió **2,717 bits/byte** con el codificador
+  aritmético alimentado por la distribución del modelo, que es un **+22,2 %** sobre bz2. Lo que no
   funciona es el camino indirecto: predecir → residuo → zstd. El camino directo ya está medido y
   gana.
 - **No dice que la idea sea absurda con otro modelo.** Con un acierto del 80 % y fallos pequeños

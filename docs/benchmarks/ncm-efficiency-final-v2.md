@@ -7,8 +7,8 @@
 
 | Uso | Métrica | Baseline | NCM | Δ | Decisión |
 | --- | --- | ---: | ---: | ---: | --- |
-| **Compresor de bytes** (modelo de entropía + aritmético) | bits/byte sobre `examples/ncm-test-manifest.txt` | bz2 **3,491** | **2,731** | **+21,8 %** | **SE QUEDA.** Es la única victoria, y es la que el ADR 0025 dejó abierta |
-| Modelo de entropía por categoría | bits/byte, λ barrido | 2,731 (λ=0) | 2,713 (λ=0,10) | +0,65 % | **FALSADO.** Umbral 10 %. La curva tiene máximo interior: el prior estorba pasado λ=0,10 |
+| **Compresor de bytes** (modelo de entropía + aritmético) | bits/byte sobre `examples/ncm-test-manifest.txt` | bz2 **3,493** | **2,717** | **+22,2 %** | **SE QUEDA.** Es la única victoria, y es la que el ADR 0025 dejó abierta |
+| Modelo de entropía por categoría | bits/byte, λ barrido | 2,717 (λ=0) | 2,713 (λ=0,10) | +0,65 % | **FALSADO.** Umbral 10 %. La curva tiene máximo interior: el prior estorba pasado λ=0,10 |
 | Residuo de la predicción + zstd | bytes frente a los ids | 51 958 | 48 903 (rango) | +5,88 % | **FALSADO.** Umbral 20 %. El acierto del 37,1 % no basta porque los fallos son enormes |
 | Residuo con XOR | bytes frente a los ids | 51 958 | 51 694 | +0,51 % | **FALSADO, y peor codificador.** Los ids de un BPE son etiquetas arbitrarias |
 | Perplejidad como gauge de dificultad | r con la dificultad observada | 0 | **−0,0656** | nulo | **FALSADO.** Mide rareza de texto, no dificultad. Detecta registro (AUC 0,94) |
@@ -20,7 +20,7 @@
 ## Lo que la tabla dice de un vistazo
 
 **La NCM es un compresor de bytes, y sólo eso.** Ese uso gana por un margen grande y reproducido: los
-2,731 bits/byte del ticket 9 frente a los 3,491 de bz2, medidos sobre 16 documentos congelados y con
+2,717 bits/byte del ticket 9 frente a los 3,493 de bz2, medidos sobre 16 documentos congelados y con
 el SHA-256 de cada uno registrado.
 
 Los **cuatro intentos de hacer algo más** con ella fallan, y fallan **por razones distintas**, que es
