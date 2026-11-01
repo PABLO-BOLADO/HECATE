@@ -603,4 +603,125 @@ mod pruebas {
             casos.len()
         );
     }
+
+    /// El contrato de cuatro notas: buena, mala, parafrasis y vacia.
+    ///
+    /// # Que comprueba, y por que son estas cuatro y no otras
+    ///
+    /// El protocolo binario tiene una propiedad que un test de un solo par **no** puede ver: que las
+    /// notas de una respuesta no se contaminen entre si. Un desalineamiento de un byte —el defecto que
+    /// tuvo la primera version, cuando el sidecar mandaba el conteo donde la cabecera dice longitud—
+    /// deja las notas en `0,0` y el primer par de un lote de uno solo pasaria igual.
+    ///
+    /// Los cuatro casos cubren las cuatro regiones del rango:
+    ///
+    /// | caso | lo que tiene que pasar |
+    /// | --- | --- |
+    /// | buena (la referencia tal cual) | **exactamente 1,0**, por definicion del coseno |
+    /// | mala (otra cosa, sin relacion) | muy por debajo de la buena |
+    /// | parafrasis (mismo sentido, otras palabras) | **no puede ser cero** |
+    /// | vacia | **exactamente 0,0**, por contrato |
+    ///
+    /// # Las dos fronteras son exactas, y eso es del contrato, no del azar
+    ///
+    /// Un `assert!(0.0 < nota && nota < 1.0)` para las cuatro —que es lo que pedia el ticket— **no
+    /// puede pasar**, y conviene decir por que en vez de relajar el umbral hasta que pase:
+    ///
+    /// - La referencia contra si misma da **1,0 exacto**: el coseno de un vector consigo mismo es 1
+    ///   por definicion, no por casualidad. El cliente lo recorta a `f32` y sale `1.0`.
+    /// - La respuesta vacia da **0,0 exacto**, y es una decision escrita en
+    ///   `runtime/embedding_judge.py:113-119`: un embedding de cadena vacia es ruido, y devolver lo
+    ///   que salga seria peor que devolver el cero que significa «no hay respuesta».
+    ///
+    /// Asi que lo que se exige es lo que el contrato dice: las dos intermedias estrictamente dentro,
+    /// y las dos fronteras en su valor correcto. Relajar todo a `[0, 1]` habria dejado pasar el
+    /// defecto que este test existe para cazar —cuatro ceros— porque `0.0` esta dentro de `[0, 1]`.
+    #[test]
+    fn las_cuatro_notas_son_distintas_y_ordenadas() {
+        let juez = EmbeddingJudgeClient::nuevo();
+        if juez.estado() != EstadoDelSidecar::Disponible {
+            println!("saltado: el sidecar no esta disponible");
+            return;
+        }
+
+        let referencia = "la capital de Francia es Paris";
+        let casos = [
+            ("buena", referencia),
+            ("mala", "el elefante gris camina despacio por la sabana"),
+            ("parafrasis", "Paris es la capital de Francia"),
+            ("vacia", ""),
+        ];
+
+        println!("\ncuatro notas: el contrato del protocolo");
+        println!("{:<12} {:>10} respuesta", "caso", "nota");
+        let mut notas = Vec::new();
+        for (caso, respuesta) in casos {
+            let nota = juez.puntuar_con_referencia(referencia, respuesta);
+            println!("{caso:<12} {nota:>10.4} {respuesta:?}");
+            notas.push((caso, nota));
+        }
+
+        let nota_de = |caso: &str| {
+            notas
+                .iter()
+                .find(|(nombre, _)| *nombre == caso)
+                .map(|(_, nota)| *nota)
+                .expect("el caso esta en la tabla")
+        };
+
+        // 1. Las dos fronteras, en su valor exacto.
+        assert!(
+            (nota_de("buena") - 1.0).abs() < 1e-6,
+            "la referencia contra si misma tiene que dar 1,0 y da {}",
+            nota_de("buena")
+        );
+        assert_eq!(
+            nota_de("vacia"),
+            0.0,
+            "una respuesta vacia tiene que dar 0,0 por contrato (no hay respuesta), y da {}",
+            nota_de("vacia")
+        );
+
+        // 2. Las dos intermedias, estrictamente dentro. Un 0,0 exacto aqui es la firma del
+        //    desalineamiento de cabecera, no una nota.
+        for caso in ["mala", "parafrasis"] {
+            let nota = nota_de(caso);
+            assert!(
+                nota > 0.0 && nota < 1.0,
+                "la nota de «{caso}» tiene que estar en (0, 1) y vale {nota}: un 0,0 exacto es la \
+                 firma del desalineamiento de la cabecera, no una nota"
+            );
+        }
+
+        // 3. Las cuatro distintas: si dos coinciden al cuarto decimal, una lectura se ha comido a la
+        //    otra.
+        let distintas: Vec<f32> = notas.iter().map(|(_, nota)| *nota).collect();
+        for i in 0..distintas.len() {
+            for j in (i + 1)..distintas.len() {
+                assert!(
+                    (distintas[i] - distintas[j]).abs() > 1e-4,
+                    "las notas {i} y {j} coinciden ({} = {}): el lote se esta contaminando",
+                    distintas[i],
+                    distintas[j]
+                );
+            }
+        }
+
+        // 4. La buena gana a la mala. Es el unico orden que el juez promete; donde cae exactamente la
+        //    parafrasis se publica, no se exige.
+        assert!(
+            nota_de("buena") > nota_de("mala"),
+            "la respuesta correcta ({}) no puede puntuar por debajo de una que no tiene nada que \
+             ver ({})",
+            nota_de("buena"),
+            nota_de("mala")
+        );
+
+        // 5. La parafrasis no puede ser cero: es exactamente el caso que justifica tener este juez.
+        assert_ne!(
+            nota_de("parafrasis"),
+            0.0,
+            "la parafrasis vale 0,0: el juez esta midiendo palabras, no sentido"
+        );
+    }
 }
