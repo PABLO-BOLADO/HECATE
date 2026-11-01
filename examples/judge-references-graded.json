@@ -1,0 +1,1462 @@
+{
+  "generado_por": "scripts/measure-judge-graded.py",
+  "graduables_3_a_5": 0,
+  "total": 140,
+  "referencias": {
+    "m01": [
+      {
+        "texto": "4",
+        "peso": 1.0,
+        "tokens": [
+          "4"
+        ]
+      }
+    ],
+    "m02": [
+      {
+        "texto": "42",
+        "peso": 1.0,
+        "tokens": [
+          "42"
+        ]
+      }
+    ],
+    "m03": [
+      {
+        "texto": "12",
+        "peso": 1.0,
+        "tokens": [
+          "12"
+        ]
+      }
+    ],
+    "m04": [
+      {
+        "texto": "63",
+        "peso": 1.0,
+        "tokens": [
+          "63"
+        ]
+      }
+    ],
+    "m05": [
+      {
+        "texto": "5",
+        "peso": 1.0,
+        "tokens": [
+          "5"
+        ]
+      }
+    ],
+    "m06": [
+      {
+        "texto": "50",
+        "peso": 1.0,
+        "tokens": [
+          "50"
+        ]
+      }
+    ],
+    "m07": [
+      {
+        "texto": "11",
+        "peso": 1.0,
+        "tokens": [
+          "11"
+        ]
+      }
+    ],
+    "m08": [
+      {
+        "texto": "20",
+        "peso": 1.0,
+        "tokens": [
+          "20"
+        ]
+      }
+    ],
+    "m09": [
+      {
+        "texto": "28",
+        "peso": 1.0,
+        "tokens": [
+          "28"
+        ]
+      }
+    ],
+    "m10": [
+      {
+        "texto": "1024",
+        "peso": 1.0,
+        "tokens": [
+          "1024"
+        ]
+      }
+    ],
+    "m11": [
+      {
+        "texto": "42",
+        "peso": 1.0,
+        "tokens": [
+          "42"
+        ]
+      }
+    ],
+    "m12": [
+      {
+        "texto": "81",
+        "peso": 1.0,
+        "tokens": [
+          "81"
+        ]
+      }
+    ],
+    "m13": [
+      {
+        "texto": "999",
+        "peso": 1.0,
+        "tokens": [
+          "999"
+        ]
+      }
+    ],
+    "m14": [
+      {
+        "texto": "42",
+        "peso": 1.0,
+        "tokens": [
+          "42"
+        ]
+      }
+    ],
+    "m15": [
+      {
+        "texto": "9",
+        "peso": 1.0,
+        "tokens": [
+          "9"
+        ]
+      }
+    ],
+    "m16": [
+      {
+        "texto": "5",
+        "peso": 1.0,
+        "tokens": [
+          "5"
+        ]
+      }
+    ],
+    "m17": [
+      {
+        "texto": "42",
+        "peso": 1.0,
+        "tokens": [
+          "42"
+        ]
+      }
+    ],
+    "m18": [
+      {
+        "texto": "12",
+        "peso": 1.0,
+        "tokens": [
+          "12"
+        ]
+      }
+    ],
+    "m19": [
+      {
+        "texto": "24",
+        "peso": 1.0,
+        "tokens": [
+          "24"
+        ]
+      }
+    ],
+    "m20": [
+      {
+        "texto": "25",
+        "peso": 1.0,
+        "tokens": [
+          "25"
+        ]
+      }
+    ],
+    "c01": [
+      {
+        "texto": "for i in range(10)",
+        "peso": 1.0,
+        "tokens": [
+          "for",
+          "i",
+          "in",
+          "range10"
+        ]
+      }
+    ],
+    "c02": [
+      {
+        "texto": "const NOMBRE",
+        "peso": 0.5,
+        "tokens": [
+          "const",
+          "nombre"
+        ]
+      },
+      {
+        "texto": "tipo = valor",
+        "peso": 0.5,
+        "tokens": [
+          "tipo",
+          "valor"
+        ]
+      }
+    ],
+    "c03": [
+      {
+        "texto": "def nombre(parametros)",
+        "peso": 0.5,
+        "tokens": [
+          "def",
+          "nombreparametro"
+        ]
+      },
+      {
+        "texto": "return valor",
+        "peso": 0.5,
+        "tokens": [
+          "return",
+          "valor"
+        ]
+      }
+    ],
+    "c04": [
+      {
+        "texto": "with open(ruta) as f",
+        "peso": 1.0,
+        "tokens": [
+          "with",
+          "openruta",
+          "as",
+          "f"
+        ]
+      }
+    ],
+    "c05": [
+      {
+        "texto": "let v",
+        "peso": 0.333333,
+        "tokens": [
+          "let",
+          "v"
+        ]
+      },
+      {
+        "texto": "Vec i32 = Vec new()",
+        "peso": 0.666667,
+        "tokens": [
+          "vec",
+          "i32",
+          "vec",
+          "new"
+        ]
+      }
+    ],
+    "c06": [
+      {
+        "texto": "while condicion",
+        "peso": 1.0,
+        "tokens": [
+          "while",
+          "condicion"
+        ]
+      }
+    ],
+    "c07": [
+      {
+        "texto": "print(valor)",
+        "peso": 1.0,
+        "tokens": [
+          "printvalor"
+        ]
+      }
+    ],
+    "c08": [
+      {
+        "texto": "x for x in valores",
+        "peso": 1.0,
+        "tokens": [
+          "x",
+          "for",
+          "x",
+          "in",
+          "valore"
+        ]
+      }
+    ],
+    "c09": [
+      {
+        "texto": "match valor { _ => () }",
+        "peso": 1.0,
+        "tokens": [
+          "match",
+          "valor",
+          "_"
+        ]
+      }
+    ],
+    "c10": [
+      {
+        "texto": "struct Nombre { campo",
+        "peso": 0.75,
+        "tokens": [
+          "struct",
+          "nombre",
+          "campo"
+        ]
+      },
+      {
+        "texto": "tipo }",
+        "peso": 0.25,
+        "tokens": [
+          "tipo"
+        ]
+      }
+    ],
+    "c11": [
+      {
+        "texto": "d = {}",
+        "peso": 1.0,
+        "tokens": [
+          "d"
+        ]
+      }
+    ],
+    "c12": [
+      {
+        "texto": "fn nombre(arg",
+        "peso": 0.5,
+        "tokens": [
+          "fn",
+          "nombrearg"
+        ]
+      },
+      {
+        "texto": "tipo) -> tipo",
+        "peso": 0.5,
+        "tokens": [
+          "tipo",
+          "tipo"
+        ]
+      }
+    ],
+    "c13": [
+      {
+        "texto": "try",
+        "peso": 0.25,
+        "tokens": [
+          "try"
+        ]
+      },
+      {
+        "texto": "pass except Exception",
+        "peso": 0.75,
+        "tokens": [
+          "pas",
+          "except",
+          "exception"
+        ]
+      }
+    ],
+    "c14": [
+      {
+        "texto": "Option T",
+        "peso": 1.0,
+        "tokens": [
+          "option",
+          "t"
+        ]
+      }
+    ],
+    "c15": [
+      {
+        "texto": "len(lista)",
+        "peso": 1.0,
+        "tokens": [
+          "lenlista"
+        ]
+      }
+    ],
+    "c16": [
+      {
+        "texto": "sum(lista)",
+        "peso": 1.0,
+        "tokens": [
+          "sumlista"
+        ]
+      }
+    ],
+    "c17": [
+      {
+        "texto": "lista 1",
+        "peso": 1.0,
+        "tokens": [
+          "lista",
+          "1"
+        ]
+      }
+    ],
+    "c18": [
+      {
+        "texto": "sorted(lista)",
+        "peso": 1.0,
+        "tokens": [
+          "sortedlista"
+        ]
+      }
+    ],
+    "c19": [
+      {
+        "texto": "if condicion",
+        "peso": 0.666667,
+        "tokens": [
+          "if",
+          "condicion"
+        ]
+      },
+      {
+        "texto": "else",
+        "peso": 0.333333,
+        "tokens": [
+          "else"
+        ]
+      }
+    ],
+    "c20": [
+      {
+        "texto": "# comentario",
+        "peso": 1.0,
+        "tokens": [
+          "comentario"
+        ]
+      }
+    ],
+    "k01": [
+      {
+        "texto": "Paris",
+        "peso": 1.0,
+        "tokens": [
+          "pari"
+        ]
+      }
+    ],
+    "k02": [
+      {
+        "texto": "Jupiter",
+        "peso": 1.0,
+        "tokens": [
+          "jupiter"
+        ]
+      }
+    ],
+    "k03": [
+      {
+        "texto": "1957",
+        "peso": 1.0,
+        "tokens": [
+          "1957"
+        ]
+      }
+    ],
+    "k04": [
+      {
+        "texto": "Nilo",
+        "peso": 1.0,
+        "tokens": [
+          "nilo"
+        ]
+      }
+    ],
+    "k05": [
+      {
+        "texto": "Miguel de Cervantes",
+        "peso": 1.0,
+        "tokens": [
+          "miguel",
+          "cervante"
+        ]
+      }
+    ],
+    "k06": [
+      {
+        "texto": "Tokio",
+        "peso": 1.0,
+        "tokens": [
+          "tokio"
+        ]
+      }
+    ],
+    "k07": [
+      {
+        "texto": "Roma",
+        "peso": 1.0,
+        "tokens": [
+          "roma"
+        ]
+      }
+    ],
+    "k08": [
+      {
+        "texto": "Berlin",
+        "peso": 1.0,
+        "tokens": [
+          "berlin"
+        ]
+      }
+    ],
+    "k09": [
+      {
+        "texto": "Lisboa",
+        "peso": 1.0,
+        "tokens": [
+          "lisboa"
+        ]
+      }
+    ],
+    "k10": [
+      {
+        "texto": "1969",
+        "peso": 1.0,
+        "tokens": [
+          "1969"
+        ]
+      }
+    ],
+    "k11": [
+      {
+        "texto": "Au",
+        "peso": 1.0,
+        "tokens": [
+          "au"
+        ]
+      }
+    ],
+    "k12": [
+      {
+        "texto": "nitrogeno",
+        "peso": 1.0,
+        "tokens": [
+          "nitrogeno"
+        ]
+      }
+    ],
+    "k13": [
+      {
+        "texto": "300000",
+        "peso": 1.0,
+        "tokens": [
+          "300000"
+        ]
+      }
+    ],
+    "k14": [
+      {
+        "texto": "Homero",
+        "peso": 1.0,
+        "tokens": [
+          "homero"
+        ]
+      }
+    ],
+    "k15": [
+      {
+        "texto": "El Cairo",
+        "peso": 1.0,
+        "tokens": [
+          "cairo"
+        ]
+      }
+    ],
+    "k16": [
+      {
+        "texto": "206",
+        "peso": 1.0,
+        "tokens": [
+          "206"
+        ]
+      }
+    ],
+    "k17": [
+      {
+        "texto": "Mercurio",
+        "peso": 1.0,
+        "tokens": [
+          "mercurio"
+        ]
+      }
+    ],
+    "k18": [
+      {
+        "texto": "Pacifico",
+        "peso": 1.0,
+        "tokens": [
+          "pacifico"
+        ]
+      }
+    ],
+    "k19": [
+      {
+        "texto": "1789",
+        "peso": 1.0,
+        "tokens": [
+          "1789"
+        ]
+      }
+    ],
+    "k20": [
+      {
+        "texto": "Gabriel Garcia Marquez",
+        "peso": 1.0,
+        "tokens": [
+          "gabriel",
+          "garcia",
+          "marquez"
+        ]
+      }
+    ],
+    "x01": [
+      {
+        "texto": "ola que rompe en la arena blanca",
+        "peso": 1.0,
+        "tokens": [
+          "ola",
+          "rompe",
+          "arena",
+          "blanca"
+        ]
+      }
+    ],
+    "x02": [
+      {
+        "texto": "noche",
+        "peso": 1.0,
+        "tokens": [
+          "noche"
+        ]
+      }
+    ],
+    "x03": [
+      {
+        "texto": "frio que cala los huesos",
+        "peso": 1.0,
+        "tokens": [
+          "frio",
+          "cala",
+          "hueso"
+        ]
+      }
+    ],
+    "x04": [
+      {
+        "texto": "nubes negras cargadas de lluvia",
+        "peso": 1.0,
+        "tokens": [
+          "nube",
+          "negra",
+          "cargada",
+          "lluvia"
+        ]
+      }
+    ],
+    "x05": [
+      {
+        "texto": "hasta pronto con carino",
+        "peso": 1.0,
+        "tokens": [
+          "hasta",
+          "pronto",
+          "carino"
+        ]
+      }
+    ],
+    "x06": [
+      {
+        "texto": "el mapa sin destino",
+        "peso": 1.0,
+        "tokens": [
+          "mapa",
+          "sin",
+          "destino"
+        ]
+      }
+    ],
+    "x07": [
+      {
+        "texto": "chispa",
+        "peso": 1.0,
+        "tokens": [
+          "chispa"
+        ]
+      }
+    ],
+    "x08": [
+      {
+        "texto": "pan de cada dia",
+        "peso": 1.0,
+        "tokens": [
+          "pan",
+          "cada",
+          "dia"
+        ]
+      }
+    ],
+    "x09": [
+      {
+        "texto": "la puerta se abrio sola",
+        "peso": 1.0,
+        "tokens": [
+          "puerta",
+          "se",
+          "abrio",
+          "sola"
+        ]
+      }
+    ],
+    "x10": [
+      {
+        "texto": "errante",
+        "peso": 1.0,
+        "tokens": [
+          "errante"
+        ]
+      }
+    ],
+    "x11": [
+      {
+        "texto": "golpea el cristal sin prisa",
+        "peso": 1.0,
+        "tokens": [
+          "golpea",
+          "cristal",
+          "sin",
+          "prisa"
+        ]
+      }
+    ],
+    "x12": [
+      {
+        "texto": "silencio en rojo",
+        "peso": 1.0,
+        "tokens": [
+          "silencio",
+          "rojo"
+        ]
+      }
+    ],
+    "x13": [
+      {
+        "texto": "trufa",
+        "peso": 1.0,
+        "tokens": [
+          "trufa"
+        ]
+      }
+    ],
+    "x14": [
+      {
+        "texto": "estimado colega",
+        "peso": 1.0,
+        "tokens": [
+          "estimado",
+          "colega"
+        ]
+      }
+    ],
+    "x15": [
+      {
+        "texto": "un hombro que no pregunta",
+        "peso": 1.0,
+        "tokens": [
+          "hombro",
+          "no",
+          "pregunta"
+        ]
+      }
+    ],
+    "x16": [
+      {
+        "texto": "la esquina",
+        "peso": 1.0,
+        "tokens": [
+          "esquina"
+        ]
+      }
+    ],
+    "x17": [
+      {
+        "texto": "lo que quedo",
+        "peso": 1.0,
+        "tokens": [
+          "lo",
+          "quedo"
+        ]
+      }
+    ],
+    "x18": [
+      {
+        "texto": "hojas que caen sin ruido",
+        "peso": 1.0,
+        "tokens": [
+          "hoja",
+          "caen",
+          "sin",
+          "ruido"
+        ]
+      }
+    ],
+    "x19": [
+      {
+        "texto": "aguja",
+        "peso": 1.0,
+        "tokens": [
+          "aguja"
+        ]
+      }
+    ],
+    "x20": [
+      {
+        "texto": "el ruido que no existe",
+        "peso": 1.0,
+        "tokens": [
+          "ruido",
+          "no",
+          "existe"
+        ]
+      }
+    ],
+    "r01": [
+      {
+        "texto": "Socrates es mortal",
+        "peso": 1.0,
+        "tokens": [
+          "socrate",
+          "mortal"
+        ]
+      }
+    ],
+    "r02": [
+      {
+        "texto": "10",
+        "peso": 1.0,
+        "tokens": [
+          "10"
+        ]
+      }
+    ],
+    "r03": [
+      {
+        "texto": "8",
+        "peso": 1.0,
+        "tokens": [
+          "8"
+        ]
+      }
+    ],
+    "r04": [
+      {
+        "texto": "48",
+        "peso": 1.0,
+        "tokens": [
+          "48"
+        ]
+      }
+    ],
+    "r05": [
+      {
+        "texto": "Si",
+        "peso": 1.0,
+        "tokens": [
+          "si"
+        ]
+      }
+    ],
+    "r06": [
+      {
+        "texto": "5",
+        "peso": 1.0,
+        "tokens": [
+          "5"
+        ]
+      }
+    ],
+    "r07": [
+      {
+        "texto": "25",
+        "peso": 1.0,
+        "tokens": [
+          "25"
+        ]
+      }
+    ],
+    "r08": [
+      {
+        "texto": "paraguas",
+        "peso": 1.0,
+        "tokens": [
+          "paragua"
+        ]
+      }
+    ],
+    "r09": [
+      {
+        "texto": "40",
+        "peso": 1.0,
+        "tokens": [
+          "40"
+        ]
+      }
+    ],
+    "r10": [
+      {
+        "texto": "La ballena no es un pez",
+        "peso": 1.0,
+        "tokens": [
+          "ballena",
+          "no",
+          "pez"
+        ]
+      }
+    ],
+    "r11": [
+      {
+        "texto": "13",
+        "peso": 1.0,
+        "tokens": [
+          "13"
+        ]
+      }
+    ],
+    "r12": [
+      {
+        "texto": "Z es Y",
+        "peso": 1.0,
+        "tokens": [
+          "z"
+        ]
+      }
+    ],
+    "r13": [
+      {
+        "texto": "Igual",
+        "peso": 1.0,
+        "tokens": [
+          "igual"
+        ]
+      }
+    ],
+    "r14": [
+      {
+        "texto": "12",
+        "peso": 1.0,
+        "tokens": [
+          "12"
+        ]
+      }
+    ],
+    "r15": [
+      {
+        "texto": "No llovio",
+        "peso": 1.0,
+        "tokens": [
+          "no",
+          "llovio"
+        ]
+      }
+    ],
+    "r16": [
+      {
+        "texto": "16",
+        "peso": 1.0,
+        "tokens": [
+          "16"
+        ]
+      }
+    ],
+    "r17": [
+      {
+        "texto": "Felix es felino",
+        "peso": 1.0,
+        "tokens": [
+          "felix",
+          "felino"
+        ]
+      }
+    ],
+    "r18": [
+      {
+        "texto": "3",
+        "peso": 1.0,
+        "tokens": [
+          "3"
+        ]
+      }
+    ],
+    "r19": [
+      {
+        "texto": "abuelo padre e hijo",
+        "peso": 1.0,
+        "tokens": [
+          "abuelo",
+          "padre",
+          "e",
+          "hijo"
+        ]
+      }
+    ],
+    "r20": [
+      {
+        "texto": "B es cierto",
+        "peso": 1.0,
+        "tokens": [
+          "b",
+          "cierto"
+        ]
+      }
+    ],
+    "d01": [
+      {
+        "texto": "falta el argumento",
+        "peso": 1.0,
+        "tokens": [
+          "falta",
+          "argumento"
+        ]
+      }
+    ],
+    "d02": [
+      {
+        "texto": "la lista esta vacia",
+        "peso": 1.0,
+        "tokens": [
+          "lista",
+          "esta",
+          "vacia"
+        ]
+      }
+    ],
+    "d03": [
+      {
+        "texto": "la clave no existe",
+        "peso": 1.0,
+        "tokens": [
+          "clave",
+          "no",
+          "existe"
+        ]
+      }
+    ],
+    "d04": [
+      {
+        "texto": "x nunca cambia",
+        "peso": 1.0,
+        "tokens": [
+          "x",
+          "nunca",
+          "cambia"
+        ]
+      }
+    ],
+    "d05": [
+      {
+        "texto": "falta el return",
+        "peso": 1.0,
+        "tokens": [
+          "falta",
+          "return"
+        ]
+      }
+    ],
+    "d06": [
+      {
+        "texto": "division por cero",
+        "peso": 1.0,
+        "tokens": [
+          "division",
+          "cero"
+        ]
+      }
+    ],
+    "d07": [
+      {
+        "texto": "sumar texto",
+        "peso": 0.666667,
+        "tokens": [
+          "sumar",
+          "texto"
+        ]
+      },
+      {
+        "texto": "numero",
+        "peso": 0.333333,
+        "tokens": [
+          "numero"
+        ]
+      }
+    ],
+    "d08": [
+      {
+        "texto": "el texto no es un numero",
+        "peso": 1.0,
+        "tokens": [
+          "texto",
+          "no",
+          "numero"
+        ]
+      }
+    ],
+    "d09": [
+      {
+        "texto": "indice fuera de rango",
+        "peso": 1.0,
+        "tokens": [
+          "indice",
+          "fuera",
+          "rango"
+        ]
+      }
+    ],
+    "d10": [
+      {
+        "texto": "el fichero no existe",
+        "peso": 1.0,
+        "tokens": [
+          "fichero",
+          "no",
+          "existe"
+        ]
+      }
+    ],
+    "d11": [
+      {
+        "texto": "el valor se movio",
+        "peso": 1.0,
+        "tokens": [
+          "valor",
+          "se",
+          "movio"
+        ]
+      }
+    ],
+    "d12": [
+      {
+        "texto": "no esta inicializada",
+        "peso": 1.0,
+        "tokens": [
+          "no",
+          "esta",
+          "inicializada"
+        ]
+      }
+    ],
+    "d13": [
+      {
+        "texto": "dos prestamos mutables",
+        "peso": 1.0,
+        "tokens": [
+          "dos",
+          "prestamo",
+          "mutable"
+        ]
+      }
+    ],
+    "d14": [
+      {
+        "texto": "prestamo inmutable activo",
+        "peso": 1.0,
+        "tokens": [
+          "prestamo",
+          "inmutable",
+          "activo"
+        ]
+      }
+    ],
+    "d15": [
+      {
+        "texto": "devuelve una referencia a un local",
+        "peso": 1.0,
+        "tokens": [
+          "devuelve",
+          "referencia",
+          "local"
+        ]
+      }
+    ],
+    "d16": [
+      {
+        "texto": "los tipos son distintos",
+        "peso": 1.0,
+        "tokens": [
+          "tipo",
+          "distinto"
+        ]
+      }
+    ],
+    "d17": [
+      {
+        "texto": "el match no cubre todos los casos",
+        "peso": 1.0,
+        "tokens": [
+          "match",
+          "no",
+          "cubre",
+          "todo",
+          "caso"
+        ]
+      }
+    ],
+    "d18": [
+      {
+        "texto": "el tipo no coincide",
+        "peso": 1.0,
+        "tokens": [
+          "tipo",
+          "no",
+          "coincide"
+        ]
+      }
+    ],
+    "d19": [
+      {
+        "texto": "falta implementar el trait",
+        "peso": 1.0,
+        "tokens": [
+          "falta",
+          "implementar",
+          "trait"
+        ]
+      }
+    ],
+    "d20": [
+      {
+        "texto": "desbordamiento del entero",
+        "peso": 1.0,
+        "tokens": [
+          "desbordamiento",
+          "entero"
+        ]
+      }
+    ],
+    "h01": [
+      {
+        "texto": "calculator 399",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "399"
+        ]
+      }
+    ],
+    "h02": [
+      {
+        "texto": "calculator 12",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "12"
+        ]
+      }
+    ],
+    "h03": [
+      {
+        "texto": "calculator 225",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "225"
+        ]
+      }
+    ],
+    "h04": [
+      {
+        "texto": "calculator 1024",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "1024"
+        ]
+      }
+    ],
+    "h05": [
+      {
+        "texto": "calculator 85",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "85"
+        ]
+      }
+    ],
+    "h06": [
+      {
+        "texto": "calculator 63",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "63"
+        ]
+      }
+    ],
+    "h07": [
+      {
+        "texto": "calculator 100",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "100"
+        ]
+      }
+    ],
+    "h08": [
+      {
+        "texto": "calculator 50",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "50"
+        ]
+      }
+    ],
+    "h09": [
+      {
+        "texto": "calculator 56",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "56"
+        ]
+      }
+    ],
+    "h10": [
+      {
+        "texto": "calculator 62",
+        "peso": 1.0,
+        "tokens": [
+          "calculator",
+          "62"
+        ]
+      }
+    ],
+    "h11": [
+      {
+        "texto": "dictionary medida del desorden",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "medida",
+          "desorden"
+        ]
+      }
+    ],
+    "h12": [
+      {
+        "texto": "dictionary conjunto de pasos",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "conjunto",
+          "paso"
+        ]
+      }
+    ],
+    "h13": [
+      {
+        "texto": "dictionary error en el programa",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "error",
+          "programa"
+        ]
+      }
+    ],
+    "h14": [
+      {
+        "texto": "dictionary traduce codigo a maquina",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "traduce",
+          "codigo",
+          "maquina"
+        ]
+      }
+    ],
+    "h15": [
+      {
+        "texto": "dictionary tiempo de respuesta",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "tiempo",
+          "respuesta"
+        ]
+      }
+    ],
+    "h16": [
+      {
+        "texto": "dictionary memoria rapida",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "memoria",
+          "rapida"
+        ]
+      }
+    ],
+    "h17": [
+      {
+        "texto": "dictionary reglas de comunicacion",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "regla",
+          "comunicacion"
+        ]
+      }
+    ],
+    "h18": [
+      {
+        "texto": "dictionary huella de los datos",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "huella",
+          "dato"
+        ]
+      }
+    ],
+    "h19": [
+      {
+        "texto": "dictionary digito binario",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "digito",
+          "binario"
+        ]
+      }
+    ],
+    "h20": [
+      {
+        "texto": "dictionary nucleo del sistema",
+        "peso": 1.0,
+        "tokens": [
+          "dictionary",
+          "nucleo",
+          "sistema"
+        ]
+      }
+    ]
+  }
+}
