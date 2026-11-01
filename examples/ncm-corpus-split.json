@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "29d83e27c69a95a6bd2a00a435d5718095ebceeac28ac3d03ec0e5e5c8e88454",
+      "sha256": "627148a03341884839b5f6d2217cfd89cf61b49febc6e36a60c87bcd39e13c97",
       "cubo": 21
     },
     {
@@ -180,7 +180,7 @@
     },
     {
       "ruta": "docs/adr/0037-release-v38.md",
-      "sha256": "4f57eb775cd13304874f2d31623f89dc3e801b370ef493d9f42fc97b13f81f5c",
+      "sha256": "9d1e6b4d877bbafc0dbf69212da2cc634b5984c0bde85792a0cf14f4e7db7e5f",
       "cubo": 25
     },
     {
@@ -992,7 +992,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "1a2855149f3a56f9d3d3051759aa7f7e6e61dbd43eb86da0bdb9ca22d1ae63ba",
+      "sha256": "9861091cbee0e5c3827017cdc1cbbf74d5cf8802649274d117e2aba1627d0a95",
       "cubo": 89
     },
     {

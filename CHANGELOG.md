@@ -7,6 +7,49 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.8.0-rc1] - 2026-11-01
+
+> **La NCM es un compresor de bytes, y sólo eso.** Siete hipótesis medidas: dos aguantan y cinco se
+> falsan con su cifra. Es un *release candidate* porque las Fases 2–4 del prompt 59 quedaron en 0 de
+> 22; la regla de volumen sólo autoriza `v3.8.0` a partir de 19/33 y hay 11.
+
+### Se cumple
+
+- **NCM federada**: el residuo de rango entre nodos ahorra el **60,45 %** del tráfico (123 662 B →
+  48 903 B). Reconstrucción exacta comprobada en las primeras 200 posiciones de los 16 documentos:
+  16/16. La letra pequeña se publica: sin el fragmento en el receptor hacen falta **595,7 paquetes**
+  para amortizar sus 2 783 281 B.
+- **Tokenizador de código guiado por la predicción**: **−40,31 %** de tokens sin pérdida sobre
+  `examples/ncm-code-manifest.txt` (260 446 → 155 457). Punto de equilibrio: **6,2 MB** de código.
+
+### Se falsa, y se publica con su número
+
+- **NCM por categoría**: +0,65 % en λ = 0,10 (umbral 10 %).
+- **Residuo con xor**: +0,51 %; **con rango**: +5,88 % (umbral 20 %).
+- **Perplejidad como gauge de dificultad**: r = **−0,0656**. Detecta registro (AUC 0,9354 en
+  `uso_herramientas`) pero no dificultad. Su normalizador **satura**: 0 de 140 tareas baja de 1,0.
+- **ComprExIT**: la precisión cae de **37,06 % a 20,29 %** en el corte de 4×. Un estado oculto de
+  d = 64 en fp16 ocupa 128 B frente a 2 B de un id: para reducir 4× hay que conservar 1 de cada 256
+  posiciones, no 1 de cada 16.
+
+### Corregido
+
+- **`count-tests.sh` se niega a contar con documentos sin versionar.** El commit `e48740c` publicó
+  201 documentos cuando el árbol tenía 202: el recuento leía el índice, no el disco. Ahora falla y
+  nombra el fichero.
+- **`check-corpus-drift.sh`**: cuántos commits tocaron cada uno de los 16 documentos congelados.
+- **El desempate del router** (`fallback_policy`): tres contadores en vez de dos, Beta de parámetros
+  semienteros para el caso de empates pares, y dos implementaciones cruzadas de la misma
+  probabilidad. `metrica_17` no cambia; `metrica_19` pasa de 0,1498 a 0,2442 en el umbral 0,50–0,60.
+
+### El defecto de medición que casi publica un éxito falso
+
+La primera versión del ticket 10 evaluó los logits de la secuencia **completa** en menos posiciones,
+así que la precisión no podía bajar, y el informe publicó **41,70 %** con 4× de reducción: «la
+hipótesis se cumple». Era falso. Submuestrear la evaluación no es comprimir el contexto: hay que
+reejecutar el modelo con lo que queda. La cifra real es 20,29 %. El test
+`test_la_precision_cae_al_cortar_el_contexto` existe para que no vuelva.
+
 ## [3.7.0] - 2026-10-31
 
 > **La política deja de restar. No captura el margen, y se dice.** La `3.6.2` midió que el router

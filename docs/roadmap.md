@@ -13,7 +13,7 @@
 | --- | --- |
 | Versión actual | **`3.0.0`** (tag `v3.0.0`) |
 | Fases ejecutadas | **7 de 8** (la 6 parcial) |
-| Siguiente versión | **`3.8.0`** (sin fase planificada; recoge lo que deja abierto la `3.1.0`) |
+| Siguiente versión | **`3.9.0`** (sin fase planificada; recoge lo que deja abierto la `3.1.0`) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |
 
 El estado se comprueba, no se recuerda: `just versions` dice si los ocho sitios que muestran la

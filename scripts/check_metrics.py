@@ -144,13 +144,13 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
         "STATUS.md": [
             Rule(
                 "versión publicada",
-                r"^\| Published version \| \*\*\d+\.\d+\.\d+\*\*",
+                r"^\| Published version \| \*\*\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?\*\*",
                 f"| Published version | **{version}**",
                 re.MULTILINE,
             ),
             Rule(
                 "siguiente versión planificada",
-                r"^\| Next planned version \| \*\*\d+\.\d+\.\d+\*\*",
+                r"^\| Next planned version \| \*\*\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?\*\*",
                 f"| Next planned version | **{next_version}**",
                 re.MULTILINE,
             ),
@@ -200,7 +200,7 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
         "README.md": [
             Rule(
                 "versión en la cabecera",
-                r"Version \*\*\d+\.\d+\.\d+\*\*, MIT license",
+                r"Version \*\*\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?\*\*, MIT license",
                 f"Version **{version}**, MIT license",
             ),
             Rule(
@@ -227,7 +227,7 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
                 "versión actual y siguiente en la nota de versionado",
                 # El original cruzaba el salto de línea entre «next» y «is»; se admite cualquier
                 # espacio para que reflowar el párrafo no convierta la regla en un fallo eterno.
-                r"The current version is \*\*\d+\.\d+\.\d+\*\* and the next\s+"
+                r"The current version is \*\*\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?\*\* and the next\s+"
                 r"is \*\*\d+\.\d+\.\d+\*\*",
                 f"The current version is **{version}** and the next\nis **{next_version}**",
             ),
@@ -235,7 +235,7 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
         "CITATION.cff": [
             Rule(
                 "versión",
-                r"^version: \d+\.\d+\.\d+$",
+                r"^version: \d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?$",
                 f"version: {version}",
                 re.MULTILINE,
             ),
@@ -526,7 +526,7 @@ def check_changelog(root: Path, declared: dict[str, object]) -> bool:
         return False
 
     headings = re.findall(
-        r"^##\s+\[(\d+\.\d+\.\d+)\]",
+        r"^##\s+\[(\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?)\]",
         path.read_text(encoding="utf-8"),
         flags=re.MULTILINE,
     )
