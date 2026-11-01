@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "e8dda040f63305cf8f17e5d2929798ea190dba33110e14294923cd7f1df416ad",
+      "sha256": "c9a4d78be0ef8d9bb664ff8e62cf1a927c1f90b98b7f3579a901c72d9f9f9515",
       "cubo": 21
     },
     {
@@ -845,7 +845,7 @@
     },
     {
       "ruta": "docs/operations/torch-threads.md",
-      "sha256": "c23b643eb6fc34af67f01ce78c778b3af700015ecc5cef2cbb55444adb4dd25c",
+      "sha256": "4a57434cf6e714d75db4936728449a8ac7d05102481fa85ee09ba82b5980724c",
       "cubo": 44
     },
     {
@@ -1164,7 +1164,7 @@
     },
     {
       "ruta": "docs/operations/volume-verdict-v39.md",
-      "sha256": "14df931b7f3f19e2ab500d7c048936f1121ad6caca3a4b0c8c8a7d3f509cd75f",
+      "sha256": "7c2dfe541d6191469bb99078117e55c3c8192df74cce3b9f729912147683fe9c",
       "cubo": 93
     },
     {

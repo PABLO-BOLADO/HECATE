@@ -7,6 +7,75 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.9.0-rc1] - 2026-11-02
+
+> **La barra se mueve.** Primera vez desde la `v3.6.0` que el número que importa sube. Y sube porque
+> se **activó** lo que estaba solo enviado: el juez por embeddings entró en el camino de la petición
+> y el nodo dejó de elegir la célula más verbosa.
+
+### La activación que mueve la barra
+
+`ingress.rs` construía `MockEvaluator` por omisión —`git grep evaluator -- main.rs` devuelve **cero**,
+así que el `unwrap_or_else` era el único camino—. Ahora construye `EmbeddingJudgeClient`. Medido con
+`metrica_24`, 140 tareas y 6 células:
+
+| quién elige la célula | score | tokens | p50 | p95 |
+| --- | --- | --- | --- | --- |
+| `MockEvaluator` (antes) | 0,4578 | 24,1 | 4911 ms | 15202 ms |
+| `EmbeddingJudge` (ahora) | **0,5645** | **11,8** | **2859 ms** | 12296 ms |
+
+**+10,68 puntos** de nota, **−51,3 % de tokens** y **−40 % de latencia p50**. La causa es la que el
+ADR 0033 había diagnosticado sin poder arreglarla: `llama-3.2-3b` gasta 24,1 tokens frente a 11,8 de
+`qwen2.5-3b` y es 1,72× más lenta; el juez de longitud la prefería **por ser la más verbosa**. El
+sesgo elegía al rival más débil **y** más caro.
+
+Se construye **perezoso**: `IngressState::new` se crea en cada test, y arrancar Python+torch por test
+habría repetido el desastre de contención del prompt 61.
+
+### El bar oficial, en `verify.sh`
+
+`metrica_25_bar_oficial` imprime la tabla en cada verificación y tiene un paso propio (`21/21`).
+Vigila lo que **está en el camino**:
+
+- el juez activo no puede perder contra el ciego — revertir la activación **rompe la build**;
+- la referencia no puede costar más de 1 punto.
+
+Y publica una columna nueva, `en camino`, que es la que faltaba en cinco releases:
+
+```text
+politica                       score   tokens  desvios   p50 ms   coste    vs bar  en camino
+constante (bar)               0.5645     11.8        0     2859   45.37   +0.0000         si
+utility_matching [arnes]      0.5282     15.5       60     2603   55.79   -0.0363         no
+referencia 0,60 [activa]      0.5577     12.8        9     2828   48.86   -0.0068         si
+mock (antes del T4)           0.4578     24.1      140     4911  142.74   -0.1068         si
+```
+
+`utility_matching` se publica como **deuda del arnés y no se exige**: `git grep -n "\.elige(" --
+crates/core/hecate-node/src/` no devuelve nada, y `ingress.rs:3318` lo dice con todas las letras
+—«aquí no se usa la política para DECIDIR»—. Exigir comportamiento a una política que ningún nodo
+ejecuta sería el error contrario al que esta release corrige.
+
+### Los tres defectos del prompt 61, cerrados
+
+1. **Sidecar**: la premisa era falsa —se cerró en `b17fa37`—. Lo que faltaba era el test de cuatro
+   notas, y al escribirlo aparecieron **dos aserciones falsas del propio ticket**: la referencia
+   contra sí misma da **1,0 exacto** (coseno) y la respuesta vacía da **0,0 exacto** por contrato
+   escrito. «Todas en (0,1)» no puede pasar, y relajar a `[0,1]` habría dejado pasar el defecto que
+   el test existe para cazar: cuatro ceros.
+2. **`torch`**: las variables de entorno ya estaban; faltaba la API autoritativa y un `conftest.py`
+   que **no existía**. Medido con carga real: el test de red baja de 24,38 s a 17,20 s con la misma
+   precisión (0,8469), y con un hilo el trabajo de embeddings va **más rápido** (6,65 s vs 6,84 s).
+3. **El stub de WSL**: `bash scripts/count-tests.sh` desde PowerShell **no ejecuta el script** —el
+   stub imprime su mensaje y sale con 1 sin abrir el fichero—, así que ninguna comprobación dentro
+   del script puede mejorar ese mensaje. Se arregla con `scripts/count-tests.ps1` y con una pista en
+   `check_metrics.py`. El test nuevo **se cayó en la misma trampa** en su primera versión.
+
+### Cifras
+
+- **1281 tests de Rust** ejecutados (1281 definidos, 6 ignorados) y **771 de Python**.
+- **232 documentos**, **38 ADR**, **21 pasos** de verificación.
+- `verify.sh` **21/21** en verde, `check_metrics.py` y `check_versions.py` exit 0.
+
 ## [3.8.1] - 2026-11-02
 
 > **Cuatro capacidades enviadas, una activa.** El prompt 61 empieza por el problema contrario al de

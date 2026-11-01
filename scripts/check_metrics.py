@@ -589,6 +589,36 @@ def check_roadmap(root: Path, declared: dict[str, object]) -> bool:
         )
         return False
 
+    # Re-derivacion independiente: comparar los dos ficheros entre si NO es una verificacion,
+    # porque `sync_metrics.py` copia el valor derivado a los dos. Dos fuentes de acuerdo en un error
+    # siguen siendo un error.
+    #
+    # Paso de verdad al emitir el `v3.9.0-rc1`: `count-tests.sh` derivaba la siguiente version
+    # subiendo el componente menor sin mirar el sufijo, asi que declaraba `3.10.0` cuando el release
+    # siguiente era `3.9.0`. `sync_metrics.py` copio `3.10.0` al roadmap, y esta funcion --que solo
+    # los comparaba-- dio verde. El fallo se vio porque el numero no cuadraba con el plan, no porque
+    # ninguna puerta lo mirase.
+    actual = declared.get("version")
+    if isinstance(actual, str):
+        base, _, sufijo = actual.partition("-")
+        if sufijo:
+            # Tras `X.Y.Z-algo` viene `X.Y.Z`: un release candidate no adelanta el numero.
+            esperado = base
+        else:
+            partes = base.split(".")
+            try:
+                esperado = f"{partes[0]}.{int(partes[1]) + 1}.0"
+            except (IndexError, ValueError):
+                esperado = ""
+        if esperado and expected != esperado:
+            print(
+                f"  x next_version es {expected!r} pero con la version {actual!r} la siguiente "
+                f"tiene que ser {esperado!r}. Dos ficheros que se copian el uno al otro no se "
+                "verifican: esto se re-deriva de Cargo.toml.",
+                file=sys.stderr,
+            )
+            return False
+
     print(f"  . docs/roadmap.md y metrics.json coinciden: siguiente versión {expected}")
     return True
 

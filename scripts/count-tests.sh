@@ -167,9 +167,22 @@ SUFIJO=""
     die "sufijo de versión no válido en '$VERSION'"
 
 NEXT_VERSION="$(
-    printf '%s' "$BASE_VERSION" | awk -F. '
-        { printf "%s.%d.0\n", $1, $2 + 1; exit }
-    '
+    # Un `-rc1` no adelanta el número: despues de `3.9.0-rc1` viene `3.9.0`, no `3.10.0`.
+    #
+    # El derivador subia el componente menor sin mirar el sufijo, asi que un release candidate
+    # declaraba como siguiente una version que no existe en el plan. Se detecto al emitir el
+    # `v3.9.0-rc1`: `metrics.json` decia `next_version: 3.10.0` y `docs/roadmap.md` decia `3.9.0`.
+    # La puerta de metricas no lo caza porque compara los dos ficheros entre si, y `sync_metrics.py`
+    # habia copiado el valor derivado encima del correcto: dos fuentes de acuerdo en un error.
+    #
+    # Con sufijo, el siguiente es la MISMA version sin el. Sin sufijo, se sube el menor como siempre.
+    if [[ -n "$SUFIJO" ]]; then
+        printf '%s\n' "$BASE_VERSION"
+    else
+        printf '%s' "$BASE_VERSION" | awk -F. '
+            { printf "%s.%d.0\n", $1, $2 + 1; exit }
+        '
+    fi
 )" || die "no se pudo derivar la siguiente versión de '$BASE_VERSION'"
 [[ -n "$NEXT_VERSION" ]] || die "siguiente versión derivada vacía para '$BASE_VERSION'"
 
