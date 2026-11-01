@@ -11,19 +11,19 @@
 
 | Metric | Value | How it was obtained |
 | --- | --- | --- |
-| Rust tests **defined** | **1236** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Rust tests **run by default** | **1230**, 0 failures | `cargo test --workspace` |
+| Rust tests **defined** | **1247** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Rust tests **run by default** | **1241**, 0 failures | `cargo test --workspace` |
 | Ignored Rust tests | **6** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |
 | `clippy::pedantic` warnings | **0** outside the justified exceptions | see `Cargo.toml` `[workspace.lints]` |
-| Python tests | **671**, 0 failures | `pytest` |
+| Python tests | **706**, 0 failures | `pytest` |
 | `ruff` errors | **0** (`ALL` rules) | `ruff check python tests scripts` |
 | `mypy` errors | **0** in strict mode | `mypy` over `python/hecate` |
 | Python coverage | **94,38 %** (lines 95,14 % · branches 92,60 %) | `pytest --cov=hecate` |
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **20**, all green | `scripts/verify.sh` |
-| Documents | **203** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **207** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
 | Published version | **3.7.0** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **3.8.0** | derived from the above; `docs/roadmap.md` has to agree |
