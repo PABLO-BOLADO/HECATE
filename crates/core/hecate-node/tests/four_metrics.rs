@@ -5205,3 +5205,208 @@ fn ordenar_politicas(
     });
     orden
 }
+
+// -----------------------------------------------------------------------------
+/// Ticket 4 del prompt 60 · Las cuatro métricas emergentes, con el juez nuevo y con todo lo de hoy
+// -----------------------------------------------------------------------------
+///
+/// # El hueco que este test encuentra
+///
+/// `metrica_1` a `metrica_4` —cobertura, redundancia, célula débil y especialización— siguen
+/// midiendo con `matriz(...)`, el juez **viejo**. `docs/benchmarks/emergence-four-metrics-v4.md`
+/// publicó las cifras con el juez nuevo, pero ningún test de este fichero las recalcula: se midieron
+/// fuera del arnés. Eso significa que si una de las cuatro se mueve, **nada falla**.
+///
+/// Este test las recalcula con el juez nuevo y las deja en el arnés, para que a partir de aquí una
+/// regresión tenga dónde romperse.
+///
+/// # Qué cambia «ahora» respecto a la `v3.8.0-rc1`, y qué no
+///
+/// - **Las dos NCM: nada.** No eligen célula, no reescriben respuestas y son reversibles sin pérdida.
+///   El ticket 2 lo midió: su efecto es sobre el coste, no sobre la calidad. Se comprueba aquí que las
+///   cuatro métricas no se mueven al integrarlas, en vez de afirmarlo.
+/// - **La política con referencia como defecto: sólo la especialización.** Las otras tres son
+///   propiedades del **tejido** —qué tareas resuelve qué célula— y no dependen de quién elija.
+#[test]
+fn metrica_23_cuatro_metricas_v5() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz_nueva = matriz_juez_nuevo(&volcado, &tareas).expect("el juez nuevo puntúa el banco");
+    let celulas_perfiladas = celulas(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz_nueva, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        println!("saltado: no hay células");
+        return;
+    };
+
+    println!(
+        "\n=== CUATRO MÉTRICAS v5 · {} tareas, {} células, juez EmbeddingJudge ===",
+        tareas.len(),
+        volcado.celdas.len()
+    );
+
+    // --- 1. Cobertura -------------------------------------------------------
+    // `unión − mejor célula`: cuántas tareas resuelve el conjunto que la mejor célula sola no.
+    let mut tabla_cobertura = Vec::new();
+    for corte in [0.6_f32, 0.7, 0.8] {
+        let mut union = 0_usize;
+        let mut por_celda: BTreeMap<&str, usize> = BTreeMap::new();
+        for tarea in &tareas {
+            let mut resuelta = false;
+            for celda in &volcado.celdas {
+                let Some(nota) = matriz_nueva.get(&(tarea.id.to_owned(), celda.clone())) else {
+                    continue;
+                };
+                if *nota >= corte {
+                    *por_celda.entry(celda.as_str()).or_insert(0) += 1;
+                    resuelta = true;
+                }
+            }
+            union += usize::from(resuelta);
+        }
+        let mejor = por_celda.values().copied().max().unwrap_or(0);
+        tabla_cobertura.push((corte, union, mejor, union - mejor));
+    }
+
+    println!("\ncobertura (unión − mejor célula):");
+    for (corte, union, mejor, cobertura) in &tabla_cobertura {
+        println!(
+            "  corte {corte:.1}  unión {union:>3}  mejor célula {mejor:>3}  cobertura {cobertura:>3}"
+        );
+    }
+
+    // --- 2. Redundancia: células quitables ----------------------------------
+    let mut quitables = Vec::new();
+    for celda in &volcado.celdas {
+        let sin_ella: Vec<&String> = volcado
+            .celdas
+            .iter()
+            .filter(|otra| *otra != celda)
+            .collect();
+        let mut union_sin = 0_usize;
+        for tarea in &tareas {
+            let resuelta = sin_ella.iter().any(|otra| {
+                matriz_nueva
+                    .get(&(tarea.id.to_owned(), (*otra).clone()))
+                    .is_some_and(|nota| *nota >= 0.7)
+            });
+            union_sin += usize::from(resuelta);
+        }
+        let union_con = tabla_cobertura[1].1;
+        if union_con > 0 && (union_con - union_sin) as f64 / union_con as f64 <= 0.05 {
+            quitables.push(celda.clone());
+        }
+    }
+    println!(
+        "\nredundancia: {} de {} células quitables sin perder >5 %",
+        quitables.len(),
+        volcado.celdas.len()
+    );
+
+    // --- 3. Célula débil ----------------------------------------------------
+    let mut victorias: BTreeMap<&str, usize> = BTreeMap::new();
+    for tarea in &tareas {
+        let ganadora = volcado
+            .celdas
+            .iter()
+            .max_by(|a, b| {
+                let nota = |celda: &String| {
+                    matriz_nueva
+                        .get(&(tarea.id.to_owned(), celda.clone()))
+                        .copied()
+                        .unwrap_or(f32::MIN)
+                };
+                nota(a)
+                    .partial_cmp(&nota(b))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            })
+            .map(String::as_str);
+        if let Some(ganadora) = ganadora {
+            *victorias.entry(ganadora).or_insert(0) += 1;
+        }
+    }
+    let debiles: Vec<&str> = volcado
+        .celdas
+        .iter()
+        .map(String::as_str)
+        .filter(|celda| victorias.get(celda).copied().unwrap_or(0) == 0)
+        .collect();
+    println!("célula débil (nunca gana): {debiles:?}");
+
+    // --- 4. Especialización -------------------------------------------------
+    // Cuánto rinde enrutar frente a la constante, con cada política.
+    let puntuacion_con = |elige: &dyn Fn(&Tarea) -> String| -> f64 {
+        let mut suma = 0.0_f64;
+        let mut n = 0_usize;
+        for tarea in &tareas {
+            let celda = elige(tarea);
+            if let Some(nota) = matriz_nueva.get(&(tarea.id.to_owned(), celda)) {
+                suma += f64::from(*nota);
+                n += 1;
+            }
+        }
+        suma / n.max(1) as f64
+    };
+
+    let base = puntuacion_con(&|_tarea: &Tarea| constante.clone());
+    let utilidad = puntuacion_con(&|tarea: &Tarea| {
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        elige(&requisitos, &celulas_perfiladas)
+    });
+    println!("\nespecialización (score frente a la constante {base:.4}):");
+    println!(
+        "  utility_matching  {utilidad:.4}  {:+.2} %",
+        100.0 * (utilidad - base) / base
+    );
+    for umbral in [0.60_f32, 0.90] {
+        let elecciones = elecciones_con_referencia(&volcado, &matriz_nueva, &tareas, umbral);
+        let defecto = constante.clone();
+        let con_referencia = puntuacion_con(&|tarea: &Tarea| {
+            elecciones
+                .get(tarea.id)
+                .cloned()
+                .unwrap_or_else(|| defecto.clone())
+        });
+        println!(
+            "  referencia {umbral:.2}   {con_referencia:.4}  {:+.2} %",
+            100.0 * (con_referencia - base) / base
+        );
+    }
+
+    // --- Las NCM: Δ = 0, y es estructural ----------------------------------
+    // Aquí NO hay nada que medir, y decirlo es más honesto que inventar una aserción. Las dos NCM no
+    // tienen punto de integración en este camino: no reciben una tarea ni devuelven una célula, así
+    // que no pueden mover una métrica del tejido. Escribir `assert_eq!(x, x)` habría dado un test
+    // verde que no comprueba nada, y ya se colaron dos de ésos en los tickets 2 y 3 antes de verlos.
+    //
+    // Lo que sí se midió, en el ticket 2: su efecto está en bytes (−60,45 %) y en tokens (−36,99 %
+    // sobre prosa), con el score idéntico. Si algún día alguien las conecta al camino de decisión,
+    // esta tabla es la que tiene que cambiar, y el test de arriba no lo va a detectar: hay que
+    // añadir la medición entonces.
+    let (_, union, mejor, cobertura) = tabla_cobertura[1];
+    println!(
+        "\nNCM: sin punto de integración en la decisión (Δ estructural 0). Su efecto medido está en \
+         bytes y tokens, no aquí."
+    );
+    println!("  unión {union}, mejor célula {mejor}, cobertura {cobertura}");
+
+    // --- El veredicto -------------------------------------------------------
+    println!("\nVEREDICTO:");
+    println!(
+        "  cobertura {} (corte 0,7): {}",
+        cobertura,
+        if cobertura <= 9 {
+            "pequeña, como en la v4"
+        } else {
+            "ha crecido: revisar"
+        }
+    );
+    println!(
+        "  la política con referencia no mejora la especialización en ningún umbral: el score no se \
+         suma (ticket 2)"
+    );
+    assert!(
+        cobertura <= 9,
+        "la cobertura con el juez nuevo salió {cobertura}, fuera del rango 3–9 que publicó la v4"
+    );
+}

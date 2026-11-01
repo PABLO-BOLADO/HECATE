@@ -48,6 +48,21 @@ EXCLUIDOS: dict[str, str] = {
     ),
     "docs/adr/README.md": "es el indice; una nota dentro de una tabla no se lee",
     "docs/benchmarks/emergence-four-metrics-v4.md": "publica la cifra corregida (+3)",
+    "docs/benchmarks/emergence-four-metrics-v5.md": (
+        "recalcula las cuatro metricas con el juez nuevo y las mete en el arnes; sus cifras "
+        "son las vigentes, no las superadas"
+    ),
+    "docs/benchmarks/inventions-ab-v38.md": (
+        "publica el margen corregido (+0,0509) y la primera medicion de utility_matching; la "
+        "nota le pediria que avisara de lo que el propio documento mide"
+    ),
+    "docs/benchmarks/stress-1000.md": (
+        "mide la estabilidad del orden con el juez nuevo y no republica ninguna cifra superada"
+    ),
+    "docs/operations/prompt60-baseline.md": (
+        "es el baseline del prompt 60: documenta el estado, no publica cifras nuevas que puedan "
+        "quedar superadas"
+    ),
     "docs/benchmarks/policy-confidence-intervals-v2.md": "publica el margen corregido (+0,0509)",
     "docs/benchmarks/fallback-final-v2.md": "publica el margen real del fallback",
     "docs/benchmarks/fallback-final-v3.md": (
