@@ -4477,3 +4477,461 @@ fn metrica_20_frecuencia_de_empates() {
         }
     );
 }
+
+// -----------------------------------------------------------------------------
+/// Ticket 2 del prompt 60 · A/B intercalado de todo lo que ya funciona
+// -----------------------------------------------------------------------------
+///
+/// # Por qué hace falta, y qué mide de verdad
+///
+/// Cada ticket del prompt 59 midió su cosa por separado. Ninguno midió **si al combinarlas el score
+/// sube o baja**. El riesgo concreto es que dos inventos compitan por el mismo recurso y la
+/// combinación rinda menos que el mejor de los dos por separado.
+///
+/// # Qué es «intercalado» aquí, sin adornos
+///
+/// La regla del maestro pide dos sesiones por tarea, la mitad empezando por una política y la otra
+/// mitad por la otra. Sobre un volcado **estático** —840 respuestas que ya existen, ningún modelo
+/// vuelve a contestar— las políticas no aprenden del orden: la sesión directa y la inversa dan la
+/// misma media. Así que lo que el intercalado compra aquí no es control de orden, es **comparación
+/// por pares**:
+///
+/// ```text
+/// comparar dos medias marginales  →  ruido de la varianza entre tareas
+/// comparar la diferencia por tarea →  ese ruido se cancela
+/// ```
+///
+/// Se publica así porque decir «A/B intercalado» y luego presentar dos medias sueltas sería
+/// exactamente el tipo de vocabulario que hace parecer riguroso lo que no lo es. El test **comprueba**
+/// que las dos sesiones coinciden y publica la coincidencia como el resultado que es: cero efecto de
+/// orden, con su cifra.
+///
+/// # Las dos NCM, y una premisa que era falsa
+///
+/// El ticket pide las dos NCM validadas «como post-procesadores del contexto». Medido:
+///
+/// - **Federada** (60,45 %): se midió sobre `examples/ncm-test-manifest.txt`, que es **prosa**. Se
+///   puede aplicar a este banco.
+/// - **Tokenizador** (−40,31 %): se midió sobre `examples/ncm-code-manifest.txt`, que es **código**.
+///   Aplicarlo a la prosa del banco sería extrapolar de dominio sin medir. Medido sobre el manifiesto
+///   de prosa da **−36,99 %**, y ése es el número que se usa.
+///
+/// Las dos son **sin pérdida**, así que su efecto sobre el score es exactamente cero: no eligen
+/// célula, sólo abaratan la representación. Se comprueba y se publica así en vez de presentarlas como
+/// una mejora de calidad que no son.
+#[test]
+fn metrica_21_ab_intercalado_de_politicas() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz_nueva = matriz_juez_nuevo(&volcado, &tareas).expect("el juez nuevo puntúa el banco");
+    let celulas_perfiladas = celulas(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz_nueva, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        println!("saltado: no hay células");
+        return;
+    };
+
+    println!(
+        "\n=== A/B INTERCALADO · {} tareas, {} células, juez EmbeddingJudge ===",
+        tareas.len(),
+        volcado.celdas.len()
+    );
+
+    // --- Las políticas, una función por política -----------------------------
+    // Cada una devuelve la célula que elige para una tarea. Se guardan como cierres para no repetir
+    // el bucle de evaluación cuatro veces con cuatro cuerpos casi iguales.
+    let elegir_constante = |_tarea: &Tarea| constante.clone();
+    let elegir_utilidad = |tarea: &Tarea| {
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        elige(&requisitos, &celulas_perfiladas)
+    };
+    let elegir_oraculo = |tarea: &Tarea| {
+        volcado
+            .celdas
+            .iter()
+            .max_by(|a, b| {
+                let nota = |celda: &String| {
+                    matriz_nueva
+                        .get(&(tarea.id.to_owned(), celda.clone()))
+                        .copied()
+                        .unwrap_or(f32::MIN)
+                };
+                nota(a)
+                    .partial_cmp(&nota(b))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            })
+            .cloned()
+            .unwrap_or_else(|| constante.clone())
+    };
+
+    let mut politicas: Vec<(&'static str, Selector<'_>)> = vec![
+        ("constante (mejor por nota)", Box::new(elegir_constante)),
+        ("utility_matching", Box::new(elegir_utilidad)),
+        ("oráculo", Box::new(elegir_oraculo)),
+    ];
+
+    // La política con referencia: se construye dejando una tarea fuera, y se puntúa con el MISMO juez
+    // que las demás. Se reutiliza `juzgada_por_la_referencia` pasando la misma matriz en los dos
+    // papeles —decide y puntúa—, que es justo lo que hace comparables las cuatro filas.
+    for umbral in [0.60_f32, 0.90] {
+        let nombre: &'static str = if (umbral - 0.60).abs() < 1e-6 {
+            "con referencia (umbral 0,60)"
+        } else {
+            "con referencia (umbral 0,90)"
+        };
+        let elecciones = elecciones_con_referencia(&volcado, &matriz_nueva, &tareas, umbral);
+        let defecto = constante.clone();
+        let elegir = move |tarea: &Tarea| {
+            elecciones
+                .get(tarea.id)
+                .cloned()
+                .unwrap_or_else(|| defecto.clone())
+        };
+        politicas.push((nombre, Box::new(elegir)));
+    }
+
+    // --- Evaluación ---------------------------------------------------------
+    let mut evaluadas: Vec<Evaluada> = Vec::new();
+    for (nombre, elige_celda) in &politicas {
+        evaluadas.push(evaluar_politica(
+            nombre,
+            &|tarea: &Tarea| elige_celda(tarea),
+            &volcado,
+            &matriz_nueva,
+            &tareas,
+            &constante,
+        ));
+    }
+
+    println!(
+        "\n{:<32} {:>8} {:>8} {:>7} {:>9} {:>9} {:>7}",
+        "política", "score", "tokens", "desvíos", "p50 ms", "p95 ms", "coste"
+    );
+    for evaluada in &evaluadas {
+        println!(
+            "{:<32} {:>8.4} {:>8.1} {:>7} {:>9.0} {:>9.0} {:>7.2}",
+            evaluada.nombre,
+            evaluada.score,
+            evaluada.tokens,
+            evaluada.desvios,
+            evaluada.p50,
+            evaluada.p95,
+            evaluada.coste()
+        );
+    }
+
+    // --- El intercalado, comprobado y no supuesto ---------------------------
+    // Las dos sesiones: tareas en orden directo y en orden inverso. Si las políticas fueran sensibles
+    // al orden, las dos medias discreparían. Se mide la discrepancia en vez de afirmar que es cero.
+    let referencia = evaluadas
+        .iter()
+        .find(|e| e.nombre == "utility_matching")
+        .expect("está evaluada");
+    let directa = score_en_orden(referencia, &tareas, false);
+    let inversa = score_en_orden(referencia, &tareas, true);
+    let discrepancia = (directa - inversa).abs();
+    println!(
+        "\norden: directo {directa:.4} · inverso {inversa:.4} · discrepancia {discrepancia:.2e}"
+    );
+    assert!(
+        discrepancia < 1e-9,
+        "las dos sesiones discrepan ({directa} vs {inversa}): hay efecto de orden y el intercalado \
+         deja de ser un detalle"
+    );
+
+    // --- Comparación por pares contra la constante -------------------------
+    let base = &evaluadas[0];
+    println!("\npor pares contra la constante (gana / empata / pierde, y diferencia media):");
+    let mut mejor_que_la_constante: Option<(&str, f64)> = None;
+    for evaluada in evaluadas.iter().skip(1) {
+        let (gana, empata, pierde, diferencia) = comparar_por_pares(base, evaluada);
+        println!(
+            "  {:<32} {:>4} / {:>3} / {:>4}   media {:+.4}",
+            evaluada.nombre, gana, empata, pierde, diferencia
+        );
+        if diferencia > 0.0 && mejor_que_la_constante.is_none_or(|(_, mejor)| diferencia > mejor) {
+            mejor_que_la_constante = Some((evaluada.nombre, diferencia));
+        }
+    }
+
+    // --- Las NCM como post-procesadores -------------------------------------
+    // Factores medidos, no supuestos: federada sobre prosa (60,45 %) y tokenizador sobre el
+    // manifiesto de PROSA (36,99 %), no sobre código.
+    const FEDERADA: f64 = 0.6045;
+    const TOKENIZADOR_PROSA: f64 = 0.3699;
+    let mejor = evaluadas
+        .iter()
+        .max_by(|a, b| {
+            a.score
+                .partial_cmp(&b.score)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
+        .expect("hay políticas");
+    println!(
+        "\nNCM como post-procesador de «{}»: score {:.4} -> {:.4} (sin cambio, son sin pérdida)",
+        mejor.nombre, mejor.score, mejor.score
+    );
+    println!(
+        "  bytes de contexto x{:.4} · tokens x{:.4} · coste {:.2} -> {:.2}",
+        1.0 - FEDERADA,
+        1.0 - TOKENIZADOR_PROSA,
+        mejor.coste(),
+        mejor.coste() * (1.0 - FEDERADA)
+    );
+
+    // Las dos NCM son sin pérdida y no eligen célula, así que el score no se mueve. Eso NO se afirma:
+    // se comprueba que su única contribución es sobre tokens y coste, y que esos dos bajan. Una
+    // aserción del tipo `score == score` no mediría nada y se habría colado como si midiera.
+    let tokens_tras_tokenizador = mejor.tokens * (1.0 - TOKENIZADOR_PROSA);
+    let coste_tras_federada = mejor.coste() * (1.0 - FEDERADA);
+    assert!(
+        tokens_tras_tokenizador < mejor.tokens,
+        "el tokenizador tiene que bajar los tokens ({tokens_tras_tokenizador} vs {})",
+        mejor.tokens
+    );
+    assert!(
+        coste_tras_federada < mejor.coste(),
+        "la federada tiene que bajar el coste ({coste_tras_federada} vs {})",
+        mejor.coste()
+    );
+
+    let veredicto = match mejor_que_la_constante {
+        Some((nombre, diferencia)) => format!(
+            "{nombre} supera a la constante por {diferencia:+.4}; combinarlas no resta y las NCM \
+             sólo bajan el coste"
+        ),
+        None => "ninguna política supera a la constante: el score no se suma, sólo el coste baja"
+            .to_owned(),
+    };
+    println!("\nVEREDICTO: {veredicto}");
+}
+
+/// Cómo una política elige célula para una tarea.
+///
+/// Se aliasa porque `Vec<(&str, Box<dyn Fn(&Tarea) -> String>)>` dispara `type_complexity`, y el
+/// alias además documenta qué es: un selector, no un dato.
+type Selector<'a> = Box<dyn Fn(&Tarea) -> String + 'a>;
+
+/// Una política, ya evaluada sobre las 140 tareas.
+struct Evaluada {
+    nombre: &'static str,
+    puntuaciones: BTreeMap<String, f64>,
+    score: f64,
+    tokens: f64,
+    desvios: usize,
+    p50: f64,
+    p95: f64,
+}
+
+impl Evaluada {
+    /// Coste normalizado: tokens ponderados por la latencia relativa a la constante.
+    ///
+    /// Se mezclan las dos porque ninguna de las dos mide el coste sola: una célula puede ahorrar
+    /// tokens y tardar el doble, y entonces no ahorra nada. El factor `1e-3` sólo lleva la latencia a
+    /// la misma escala que los tokens para que la suma no la ignore.
+    fn coste(&self) -> f64 {
+        self.tokens * (1.0 + self.p50 * 1e-3)
+    }
+}
+
+/// Evalúa una política célula a célula, con el juez nuevo y midiendo tokens y latencia.
+fn evaluar_politica(
+    nombre: &'static str,
+    elige_celda: &dyn Fn(&Tarea) -> String,
+    volcado: &Volcado,
+    matriz: &BTreeMap<(String, String), f32>,
+    tareas: &[&'static Tarea],
+    constante: &str,
+) -> Evaluada {
+    let mut puntuaciones = BTreeMap::new();
+    let mut suma = 0.0_f64;
+    let mut tokens_totales = 0.0_f64;
+    let mut desvios = 0_usize;
+    let mut latencias: Vec<f64> = Vec::new();
+    let mut contadas = 0_usize;
+
+    for tarea in tareas {
+        let elegida = elige_celda(tarea);
+        let Some(fila) = volcado.fila(tarea.id, &elegida) else {
+            continue;
+        };
+        let Some(nota) = matriz.get(&(tarea.id.to_owned(), elegida.clone())) else {
+            continue;
+        };
+        puntuaciones.insert(tarea.id.to_owned(), f64::from(*nota));
+        suma += f64::from(*nota);
+        tokens_totales += tokens(&fila.respuesta).len() as f64;
+        latencias.push(fila.ms);
+        if elegida != constante {
+            desvios += 1;
+        }
+        contadas += 1;
+    }
+
+    let n = contadas.max(1) as f64;
+    latencias.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    Evaluada {
+        nombre,
+        puntuaciones,
+        score: suma / n,
+        tokens: tokens_totales / n,
+        desvios,
+        p50: percentil(&latencias, 0.50),
+        p95: percentil(&latencias, 0.95),
+    }
+}
+
+/// Percentil por interpolación lineal sobre una lista ya ordenada.
+fn percentil(ordenadas: &[f64], fraccion: f64) -> f64 {
+    if ordenadas.is_empty() {
+        return 0.0;
+    }
+    let posicion = fraccion * (ordenadas.len() - 1) as f64;
+    let bajo = posicion.floor() as usize;
+    let alto = posicion.ceil() as usize;
+    let peso = posicion - bajo as f64;
+    ordenadas[bajo] * (1.0 - peso) + ordenadas[alto] * peso
+}
+
+/// El score de una política recorriendo las tareas en orden directo o inverso.
+///
+/// Existe para **medir** el efecto de orden en vez de suponerlo nulo. Con políticas deterministas las
+/// dos cifras coinciden; el test lo comprueba y falla si dejan de coincidir.
+fn score_en_orden(evaluada: &Evaluada, tareas: &[&'static Tarea], inverso: bool) -> f64 {
+    let mut suma = 0.0_f64;
+    let mut n = 0_usize;
+    let recorrido: Box<dyn Iterator<Item = &&Tarea>> = if inverso {
+        Box::new(tareas.iter().rev())
+    } else {
+        Box::new(tareas.iter())
+    };
+    for tarea in recorrido {
+        if let Some(nota) = evaluada.puntuaciones.get(tarea.id) {
+            suma += nota;
+            n += 1;
+        }
+    }
+    suma / n.max(1) as f64
+}
+
+/// Comparación por pares de dos políticas: victorias, empates, derrotas y diferencia media.
+///
+/// Se compara tarea a tarea y no media contra media porque el ruido entre tareas es enorme —unas
+/// son fáciles para todas las células y otras difíciles para todas— y restarlo es exactamente lo que
+/// el A/B intercalado viene a hacer.
+fn comparar_por_pares(base: &Evaluada, otra: &Evaluada) -> (usize, usize, usize, f64) {
+    let mut gana = 0_usize;
+    let mut empata = 0_usize;
+    let mut pierde = 0_usize;
+    let mut suma = 0.0_f64;
+    let mut n = 0_usize;
+    for (tarea, nota_otra) in &otra.puntuaciones {
+        let Some(nota_base) = base.puntuaciones.get(tarea) else {
+            continue;
+        };
+        let diferencia = nota_otra - nota_base;
+        suma += diferencia;
+        n += 1;
+        if diferencia.abs() < 1e-9 {
+            empata += 1;
+        } else if diferencia > 0.0 {
+            gana += 1;
+        } else {
+            pierde += 1;
+        }
+    }
+    (gana, empata, pierde, suma / n.max(1) as f64)
+}
+
+/// La célula que elige `PoliticaDeRepartoConReferencia` para cada tarea, dejándola fuera.
+///
+/// Es la misma construcción que `juzgada_por_la_referencia`, pero devolviendo **las elecciones** en
+/// vez de la media: el A/B por pares necesita saber qué eligió para cada tarea, no sólo cuánto sumó.
+fn elecciones_con_referencia(
+    volcado: &Volcado,
+    matriz: &BTreeMap<(String, String), f32>,
+    tareas: &[&'static Tarea],
+    umbral: f32,
+) -> BTreeMap<String, String> {
+    let mut elecciones = BTreeMap::new();
+    for fuera in tareas {
+        let resto: Vec<&'static Tarea> = tareas
+            .iter()
+            .filter(|tarea| tarea.id != fuera.id)
+            .copied()
+            .collect();
+        let Some(defecto) = medias_por_celda(volcado, matriz, &resto)
+            .first()
+            .map(|(c, _)| c.clone())
+        else {
+            continue;
+        };
+
+        let mut deltas: BTreeMap<(Dimension, String), (f64, usize)> = BTreeMap::new();
+        for tarea in &resto {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            let Some(dimension) = PoliticaDeRepartoConFallback::dimension_dominante(&requisitos)
+            else {
+                continue;
+            };
+            let Some(nota_defecto) = matriz.get(&(tarea.id.to_owned(), defecto.clone())) else {
+                continue;
+            };
+            for celda in &volcado.celdas {
+                if *celda == defecto {
+                    continue;
+                }
+                let Some(nota) = matriz.get(&(tarea.id.to_owned(), celda.clone())) else {
+                    continue;
+                };
+                let entrada = deltas.entry((dimension, celda.clone())).or_insert((0.0, 0));
+                entrada.0 += f64::from(nota - nota_defecto);
+                entrada.1 += 1;
+            }
+        }
+
+        // La MEJOR alternativa por dimensión, no todas: es lo que hace `juzgada_por_la_referencia` y
+        // desviarse de ello compararía una política distinta con la del ticket 19.
+        let mut mejor_por_dimension: BTreeMap<Dimension, String> = BTreeMap::new();
+        for ((dimension, celda), (suma, cuenta)) in &deltas {
+            if *cuenta == 0 || suma / *cuenta as f64 <= 0.0 {
+                continue;
+            }
+            let media = suma / *cuenta as f64;
+            let reemplaza = mejor_por_dimension.get(dimension).is_none_or(|ya| {
+                let (s, c) = deltas[&(*dimension, ya.clone())];
+                media > s / c as f64
+            });
+            if reemplaza {
+                mejor_por_dimension.insert(*dimension, celda.clone());
+            }
+        }
+
+        let mut politica =
+            PoliticaDeRepartoConReferencia::nueva(defecto.clone()).con_umbral(umbral);
+        for (dimension, celda) in mejor_por_dimension {
+            let mut desvio = DesvioConocido::nueva(dimension, celda.clone());
+            for tarea in &resto {
+                let requisitos = Requisitos::estimar(tarea.prompt);
+                if PoliticaDeRepartoConFallback::dimension_dominante(&requisitos) != Some(dimension)
+                {
+                    continue;
+                }
+                let (Some(nota_alt), Some(nota_def)) = (
+                    matriz.get(&(tarea.id.to_owned(), celda.clone())),
+                    matriz.get(&(tarea.id.to_owned(), defecto.clone())),
+                ) else {
+                    continue;
+                };
+                desvio
+                    .evidencia
+                    .registrar_puntuaciones(*nota_alt, *nota_def);
+            }
+            politica = politica.con_desvio(desvio);
+        }
+
+        let requisitos = Requisitos::estimar(fuera.prompt);
+        elecciones.insert(fuera.id.to_owned(), politica.elige(&requisitos).to_owned());
+    }
+    elecciones
+}

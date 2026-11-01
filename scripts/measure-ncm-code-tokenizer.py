@@ -77,11 +77,19 @@ class Resultado:
     relajado: Fragmentacion
 
 
-def rutas_del_manifiesto() -> list[str]:
-    """Las rutas del manifiesto de código, sin comentarios ni líneas vacías."""
-    ruta = ROOT / MANIFIESTO
+def rutas_del_manifiesto(manifiesto: str = MANIFIESTO) -> list[str]:
+    """Las rutas del manifiesto, sin comentarios ni líneas vacías.
+
+    # Por qué el manifiesto es un argumento
+
+    La cifra del ticket 8 del prompt 59 (−40,31 %) se midió sobre **código**. Aplicarla a la prosa
+    del banco de tareas sería extrapolar de un dominio a otro sin medir, que es justo lo que este
+    repositorio no hace. Con el manifiesto como parámetro se puede medir la prosa con el mismo
+    mecanismo y publicar su propia cifra.
+    """
+    ruta = ROOT / manifiesto
     if not ruta.is_file():
-        raise SystemExit(f"falta {MANIFIESTO}: una cifra del NCM sin manifiesto no se publica")
+        raise SystemExit(f"falta {manifiesto}: una cifra del NCM sin manifiesto no se publica")
     lineas = ruta.read_text(encoding="utf-8").splitlines()
     return [linea.strip() for linea in lineas if linea.strip() and not linea.startswith("#")]
 
@@ -150,12 +158,14 @@ def _sumar(resultados: list[Resultado], variante: str) -> Fragmentacion:
     )
 
 
-def informe(resultados: list[Resultado], tamano_modelo: int) -> dict[str, object]:
+def informe(
+    resultados: list[Resultado], tamano_modelo: int, manifiesto: str = MANIFIESTO
+) -> dict[str, object]:
     """Construye el informe con los dos agregados y el veredicto."""
     agregados = {variante: _sumar(resultados, variante) for variante in VARIANTES}
     mejor = min(agregados.values(), key=lambda f: f.grupos)
     return {
-        "manifiesto": MANIFIESTO,
+        "manifiesto": manifiesto,
         "fragmento": MODELO,
         "tope_de_grupo": TOPE_DE_GRUPO,
         "umbral_pct": UMBRAL_PCT,
@@ -192,22 +202,28 @@ def informe(resultados: list[Resultado], tamano_modelo: int) -> dict[str, object
 def main() -> int:
     parser = argparse.ArgumentParser(description="Tokenizador NCM guiado por la predicción")
     parser.add_argument("--json", type=pathlib.Path, default=None)
+    parser.add_argument(
+        "--manifiesto",
+        default=MANIFIESTO,
+        help="manifiesto del corpus a medir (por omisión, el de código)",
+    )
     args = parser.parse_args()
+    manifiesto = str(args.manifiesto)
 
     modelo = cargar_ncm()
     tamano_modelo = (ROOT / "data" / MODELO).stat().st_size
     resultados: list[Resultado] = []
-    for ruta in rutas_del_manifiesto():
+    for ruta in rutas_del_manifiesto(manifiesto):
         medido = medir_fichero(ruta, modelo)
         if medido is not None:
             resultados.append(medido)
 
     if not resultados:
-        raise SystemExit("el manifiesto de código no produjo ninguna medición")
+        raise SystemExit("el manifiesto no produjo ninguna medición")
 
-    datos = informe(resultados, tamano_modelo)
+    datos = informe(resultados, tamano_modelo, manifiesto)
 
-    print(f"manifiesto: {MANIFIESTO} ({datos['documentos']} ficheros de código)")
+    print(f"manifiesto: {manifiesto} ({datos['documentos']} ficheros)")
     print(f"tokens BPE: {datos['tokens_bpe']}")
     print(f"modelo: {tamano_modelo} B    tope de grupo: {TOPE_DE_GRUPO}")
     for variante, cifras in datos["variantes"].items():
