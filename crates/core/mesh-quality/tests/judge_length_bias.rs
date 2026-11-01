@@ -22,6 +22,9 @@
 //! No se mide si un juez mejor arreglaría el enrutado. Se mide el defecto del juez actual, que es
 //! la condición previa para que cualquier resultado de la fase B signifique algo.
 
+use std::fmt::Write as _;
+use std::path::PathBuf;
+
 use mesh_quality::benchmark_quality::{TAREAS, Tarea};
 use mesh_quality::quality::{MockEvaluator, QualityEvaluator};
 
@@ -200,4 +203,92 @@ fn la_longitud_explica_la_nota_mejor_que_nada() {
         r > 0.5,
         "la longitud debería explicar buena parte de la nota con los pesos actuales, y r = {r:.4}"
     );
+}
+
+// ------------------------------------------------------ exportación del conjunto de prueba
+
+/// Escapa una cadena para meterla en un literal JSON. Sin `serde`, a propósito.
+fn escapar(texto: &str) -> String {
+    let mut salida = String::with_capacity(texto.len() + 8);
+    for caracter in texto.chars() {
+        match caracter {
+            '"' => salida.push_str("\\\""),
+            '\\' => salida.push_str("\\\\"),
+            '\n' => salida.push_str("\\n"),
+            '\r' => salida.push_str("\\r"),
+            '\t' => salida.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(salida, "\\u{:04x}", c as u32);
+            }
+            c => salida.push(c),
+        }
+    }
+    salida
+}
+
+/// Emite `examples/judge-probe.json`: 560 muestras con la nota del juez viejo ya calculada.
+///
+/// # Por qué se emite desde aquí
+///
+/// Las cuatro variantes de respuesta (`referencia`, `loro`, `rellena`, `vacia`) se construyen con
+/// las funciones de arriba. Si el export viviera en otro fichero, esas funciones existirían dos
+/// veces y podrían divergir — y entonces los cuatro jueces se compararían sobre textos distintos
+/// sin que nadie lo notase. Escribiéndolo aquí, la comparación no puede mentir.
+///
+/// # Por qué incluye la nota del juez viejo
+///
+/// Para poder calcular el acuerdo entre jueces (ticket 7) sin reimplementar `MockEvaluator` en
+/// Python. Una segunda implementación en otro lenguaje, sin comprobar contra la primera, es
+/// exactamente el defecto que este repositorio ya pagó una vez.
+#[test]
+fn exportar_el_conjunto_de_prueba_para_los_jueces_de_python() {
+    let juez = MockEvaluator::new();
+    // El segundo juez que existe en el repositorio: puntúa por Jaccard contra la referencia y
+    // devuelve `None` cuando la tarea no está en el banco. Se exporta su nota para que la
+    // comparación de cuatro jueces (ticket 7) no deje fuera al que ya existe.
+    let referencia = mesh_quality::reference::ReferenceEvaluator::new();
+    let mut filas: Vec<String> = Vec::new();
+
+    for tarea in &TAREAS {
+        let variantes = [
+            ("referencia", tarea.referencia.to_string()),
+            ("loro", loro(tarea)),
+            ("rellena", referencia_rellena(tarea)),
+            ("vacia", String::new()),
+        ];
+        for (nombre, texto) in variantes {
+            let nota = juez.score(tarea.prompt, &texto);
+            let nota_ref = match referencia.puntuar(tarea.prompt, &texto) {
+                Some(valor) => format!("{valor:.6}"),
+                None => "null".to_string(),
+            };
+            filas.push(format!(
+                "    {{\"id\": \"{}\", \"categoria\": \"{}\", \"variante\": \"{}\", \"longitud\": {}, \"nota_juez_viejo\": {:.6}, \"nota_reference_evaluator\": {}, \"prompt\": \"{}\", \"respuesta\": \"{}\"}}",
+                escapar(tarea.id),
+                tarea.categoria.as_str(),
+                nombre,
+                texto.chars().count(),
+                nota,
+                nota_ref,
+                escapar(tarea.prompt),
+                escapar(&texto)
+            ));
+        }
+    }
+
+    let mut json =
+        String::from("{\n  \"generado_por\": \"crates/core/mesh-quality/tests/judge_length_bias.rs\",\n");
+    let _ = writeln!(json, "  \"total\": {},", filas.len());
+    json.push_str("  \"muestras\": [\n");
+    json.push_str(&filas.join(",\n"));
+    json.push_str("\n  ]\n}\n");
+
+    assert_eq!(filas.len(), TAREAS.len() * 4);
+
+    if std::env::var("HECATE_EMIT_TASKS").as_deref() == Ok("1") {
+        let ruta =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/judge-probe.json");
+        std::fs::write(&ruta, json).expect("no se pudo escribir examples/judge-probe.json");
+        println!("escrito {}", ruta.display());
+    }
 }
