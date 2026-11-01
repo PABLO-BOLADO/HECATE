@@ -51,7 +51,7 @@ Estados, con criterio estricto:
 | 19 | Reencaminar un salto del pipeline | ADR 0022 | implementado | Reencamina, o declara que no reencamina | — |
 | 20 | Los cuatro modos de operación | ADR 0023 | medido-rechazado | Eran **tres estados y una transición**; el cuarto modo no existía | — |
 | 21 | NCM como orquestador de LLMs | ADR 0024, 0025 | medido-rechazado | Pierde frente a un LLM en la tarea que se le pedía | — |
-| 22 | NCM como compresor de bytes | ADR 0025, prompt 55 | **implementado** | **2,666 bits/byte** frente a bz2 3,467 = **+23,1 %**, fuera de muestra, roundtrip 13/13 | — |
+| 22 | NCM como compresor de bytes | ADR 0025, prompt 55 | **implementado** | **2,678 bits/byte** frente a bz2 3,474 = **+22,9 %**, fuera de muestra, roundtrip 14/14 | — |
 | 23 | Codificador aritmético de rango (32 bits, E1/E2/E3) | prompt 55 | implementado | Tres intentos; dos predecesores documentados como fallidos | — |
 | 24 | Ontología pluricelular | ADR 0026, 0026.bis, 0026.ter | medido-rechazado | Tres mediciones; la ontología se **revierte** | — |
 | 25 | Error de categoría en la medición | ADR 0027 | implementado | Se detecta y se restaura el ADR 0026 | — |

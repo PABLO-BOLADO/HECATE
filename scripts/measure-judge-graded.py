@@ -90,9 +90,7 @@ def main() -> int:
     por_tarea: dict[str, dict[str, float]] = {}
     for muestra, nota in zip(muestras, notas, strict=True):
         por_tarea.setdefault(str(muestra["id"]), {})[str(muestra["variante"])] = nota
-    gana_loro = sum(
-        1 for v in por_tarea.values() if v.get("loro", 0) > v.get("referencia", 0)
-    )
+    gana_loro = sum(1 for v in por_tarea.values() if v.get("loro", 0) > v.get("referencia", 0))
     print(f"loro_gana={gana_loro}")
     for clave in ("referencia", "loro", "rellena", "vacia"):
         print(f"nota_media_{clave}={statistics.fmean(v[clave] for v in por_tarea.values()):.4f}")

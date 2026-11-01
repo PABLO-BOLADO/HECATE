@@ -118,8 +118,13 @@ cayeron todos en `train` (143 → 151), y el cubo depende de `sha256(ruta)`, as�
 fichero no mueve a los demás.
 
 **Consecuencia:** el **2,666 bits/byte** del `NcmEntropyCoder` (frente a bz2 3,467 = +23,1 %)
-sigue medido sobre el mismo conjunto de prueba. **No hay que re-medirlo**, y este documento
-existe para que nadie lo re-mida por si acaso.
+sigue medido sobre el mismo conjunto de prueba **en el momento de este baseline**. **No hay que
+re-medirlo en la fase 0.**
+
+> **Aviso añadido al cerrar el prompt 57.** Este baseline era cierto cuando se escribió: en `04be4f7`,
+> `test` tenía 13 documentos. Al añadir `docs/adr/0035-diagnosis-revised.md`, el cubo de ese fichero
+> cayó en `test` y el conjunto pasó a **14 documentos**. La cifra se re-midió al final del prompt:
+> **2,678 bits/byte**, +22,9 % sobre bz2. Ver `docs/benchmarks/ncm-entropy.md`.
 
 ## Lo que este baseline no comprueba
 

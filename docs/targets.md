@@ -21,7 +21,7 @@ Measured on one machine, release binary. Method and provenance live in
 | Python tests | **619** |
 | Verification gates | **19**, all green, local only |
 | Control plane | **10** crates, Rust + Tokio |
-| Architecture decisions | **35** ADRs under `docs/adr/` |
+| Architecture decisions | **36** ADRs under `docs/adr/` |
 | Data plane | Python + PyTorch, Protobuf contract |
 | Release | `v3.4.0`, MIT |
 

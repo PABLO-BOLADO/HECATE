@@ -58,7 +58,9 @@ fn escapar(texto: &str) -> String {
 
 /// Serializa el banco completo.
 fn serializar() -> String {
-    let mut salida = String::from("{\n  \"generado_por\": \"crates/core/mesh-quality/tests/export_tasks.rs\",\n");
+    let mut salida = String::from(
+        "{\n  \"generado_por\": \"crates/core/mesh-quality/tests/export_tasks.rs\",\n",
+    );
     let _ = writeln!(salida, "  \"total\": {},", TAREAS.len());
     salida.push_str("  \"tareas\": [\n");
 
@@ -108,7 +110,11 @@ fn el_banco_se_puede_serializar_sin_perder_ninguna_tarea() {
     );
 
     for tarea in &TAREAS {
-        assert!(!tarea.prompt.is_empty(), "la tarea {} no tiene enunciado", tarea.id);
+        assert!(
+            !tarea.prompt.is_empty(),
+            "la tarea {} no tiene enunciado",
+            tarea.id
+        );
         assert!(
             !tarea.referencia.is_empty(),
             "la tarea {} no tiene referencia",

@@ -2,9 +2,9 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 157,
-    "validacion": 20,
-    "test": 13
+    "train": 159,
+    "validacion": 21,
+    "test": 14
   },
   "train": [
     {
@@ -164,7 +164,7 @@
     },
     {
       "ruta": "docs/adr/0032-what-was-built-and-what-cannot-be.md",
-      "sha256": "4be72d23d5ee587a684e19d392c40d48464e3ef251bdaeb3493028b1e3c60fef",
+      "sha256": "aedb8721abf99b15d3b9dc744315d1f54595041378386ff2d23b8a7cdfac1e20",
       "cubo": 45
     },
     {
@@ -343,6 +343,11 @@
       "cubo": 77
     },
     {
+      "ruta": "docs/benchmarks/emergence-four-metrics-v4.md",
+      "sha256": "f4be2a7c69b63348d4172b8a74d6573bd4c984e6addca04d527952b575a4961d",
+      "cubo": 40
+    },
+    {
       "ruta": "docs/benchmarks/emergence-v2.md",
       "sha256": "2851ad7b28f6005cd2b88bdc68cfe6415da5145025b30302dd9def025058fad4",
       "cubo": 55
@@ -371,6 +376,11 @@
       "ruta": "docs/benchmarks/exploration.md",
       "sha256": "652b4adca690cdb22b3c9c150ce2a151f9b4a6f3048c8454acbd86b2f70b6d8e",
       "cubo": 66
+    },
+    {
+      "ruta": "docs/benchmarks/fallback-final-v2.md",
+      "sha256": "8bae023d98e505f5a1e5a146b70d1e46877c9d2a408bdba14b5d1be95a6c8c6d",
+      "cubo": 25
     },
     {
       "ruta": "docs/benchmarks/fallback-final.md",
@@ -474,7 +484,7 @@
     },
     {
       "ruta": "docs/benchmarks/ncm-entropy.md",
-      "sha256": "c9fedb5c85a2b296e12eac0a60f79913f0fd71cfbd7189b0e149dbe663a11344",
+      "sha256": "2220c9b00101f5a801967990b5a1f9b229ac836dda8cf5cdcecebc910d8d2b44",
       "cubo": 55
     },
     {
@@ -664,7 +674,7 @@
     },
     {
       "ruta": "docs/operations/prompt57-baseline.md",
-      "sha256": "6bc31d134f3f71767457645e473323d6e2635f9b0fae954346a0f066827beb61",
+      "sha256": "bbedc60a259c8fb074ad4911b40c5569e0a8c4c5f8fcbcf0c50353dd43a1428c",
       "cubo": 45
     },
     {
@@ -764,12 +774,12 @@
     },
     {
       "ruta": "docs/research/12-technology-inventory.md",
-      "sha256": "fbcca561856ad4bd249b799ba81163c654b1791309a3197de5a141ae03484458",
+      "sha256": "ab4397206c6ffdb9edae8242bdf592262b9c466a8c2f952e83f6cfaecd0ead5b",
       "cubo": 24
     },
     {
       "ruta": "docs/research/13-priority-matrix.md",
-      "sha256": "9c8482f8564dae7d5ebed2692af261949d5ccca6c0088b6f33dc99ce7e6078a3",
+      "sha256": "14f948c13f2168ee98bdbb60433fcb1d325165f2540dc4fd3a4d875ea01c7eaa",
       "cubo": 73
     },
     {
@@ -789,7 +799,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "22bd8f612e694142a01623137bafd078404cc62e7966ed88b3d28b7451400133",
+      "sha256": "cdd728303c087a157930bfcf3a747e504958250ff16661444c2182fb3d0ef82e",
       "cubo": 28
     }
   ],
@@ -837,6 +847,11 @@
     {
       "ruta": "docs/benchmarks/ncm-transformer-training.md",
       "sha256": "4f34e4dda62dda45315f853f8c2587b0f249d391e591041755ef42c4b50588ef",
+      "cubo": 84
+    },
+    {
+      "ruta": "docs/benchmarks/policy-confidence-intervals-v2.md",
+      "sha256": "c847be789f301fb4c3865581b7b88045efcb8ef3e2e27041bfb7b11c4a78ddd9",
       "cubo": 84
     },
     {
@@ -905,6 +920,11 @@
       "ruta": "docs/adr/0027-category-error-and-restoration.md",
       "sha256": "673b8d9ac858da5360ff80c6f2cd5a9d3b5def90a02bda0c72076556082a44b0",
       "cubo": 96
+    },
+    {
+      "ruta": "docs/adr/0035-diagnosis-revised.md",
+      "sha256": "f34991c9efb68a686ab4b020125f46e0dd79631d7c61d5c4e3a1959ea7b86f78",
+      "cubo": 93
     },
     {
       "ruta": "docs/architecture/expert-catalog.md",

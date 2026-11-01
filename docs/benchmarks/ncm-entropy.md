@@ -1,4 +1,4 @@
-# La NCM como modelo de entropía: +23,1 % sobre el mejor compresor clásico
+# La NCM como modelo de entropía: +22,9 % sobre el mejor compresor clásico
 
 > **Este documento responde a una pregunta que el ADR 0027 dejó abierta a propósito.** Aquel cerró
 > la NCM como **compresor standalone** (tokenizar + cuantizar + codificar) y concluyó que perdía
@@ -15,8 +15,8 @@
 
 | Compresor | Bits/byte | Frente a la NCM |
 | --- | --- | --- |
-| **NCM + codificador aritmético** | **2,666** | — |
-| bz2 nivel 9 | 3,467 | la NCM gana por **+23,1 %** |
+| **NCM + codificador aritmético** | **2,678** | — |
+| bz2 nivel 9 | 3,474 | la NCM gana por **+22,9 %** |
 | lzma preset 9e | 3,585 | +25,6 % |
 | zlib nivel 9 | 3,605 | +26,1 % |
 
@@ -67,7 +67,13 @@ con un cálculo de entropía cruzada directo. Se descartó al comprobar el split
 | `docs/research/02-heterogeneous-expert-composition.md` | **`train`** |
 
 Dos de los tres estaban en entrenamiento. La cifra era una medición **en entrenamiento** y no valía.
-Se rehízo sobre `test`. La cifra válida es **2,666** y coincide con la contaminada dentro del 1 %, lo
+Se rehízo sobre `test`. La cifra válida es **2,678** y coincide con la contaminada dentro del 1 %, lo
+
+> **Re-medida en el prompt 57.** Añadir `docs/adr/0035-diagnosis-revised.md` movió el conjunto de
+> `test` de **13 a 14 documentos** (el cubo depende de `sha256(ruta)`), así que la cifra cambió de
+> **2,666 a 2,678 bits/byte** y la ventaja de **+23,1 % a +22,9 %**. El movimiento es de un 0,4 % y la
+> conclusión no cambia, pero el número publicado tenía que ser el del conjunto vigente. Es la segunda
+> vez que este repositorio paga la dependencia entre el corpus y las cifras publicadas.
 que dice algo bueno del modelo —no memoriza— pero eso no justifica haber publicado la primera.
 
 Este es el segundo caso de contaminación detectado en el proyecto, después del prompt 49. La lección

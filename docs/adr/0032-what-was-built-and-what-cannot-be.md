@@ -21,7 +21,7 @@ en lugar de rellenar tickets con prosa.
 
 | Ticket | Qué | Resultado |
 | --- | --- | --- |
-| **5** | Codificador aritmético E1/E2/E3 + la NCM como modelo de entropía | **IMPLEMENTADO**. 2,666 bits/byte frente a 3,467 de bz2 = **+23,1 %**, fuera de muestra, roundtrip exacto en 13/13 documentos |
+| **5** | Codificador aritmético E1/E2/E3 + la NCM como modelo de entropía | **IMPLEMENTADO**. 2,666 bits/byte frente a 3,467 de bz2 = **+23,1 %**, fuera de muestra, roundtrip exacto en 13/13 documentos. **Re-medido en el prompt 57 al pasar `test` de 13 a 14 documentos: 2,678 bits/byte y +22,9 %.** |
 | **7** | Perplejidad NCM como señal de dificultad | **FALSADO**. AUC **0,499**, azar puro |
 | **16** | Longitud del enunciado como señal | AUC **0,770**, pero como política **−11,0 %** de margen |
 | **23** | Perplejidad + confianza como feature | **FALSADO**. 0,726 < 0,767 de la confianza sola |
@@ -98,7 +98,7 @@ clave como primer trabajo.
 
 ## Lo que este ADR se niega a decir
 
-- **No dice que la NCM no sirva.** Sirve como modelo de entropía, y con +23,1 % medido. Lo que no
+- **No dice que la NCM no sirva.** Sirve como modelo de entropía, y con +22,9 % medido. Lo que no
   sirve es como señal de dificultad.
 - **No dice que la longitud sea inútil.** Predice el fallo mejor que nada. Lo que no hace es decir a
   quién pasar la tarea.

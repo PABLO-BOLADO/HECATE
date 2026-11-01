@@ -276,8 +276,9 @@ fn exportar_el_conjunto_de_prueba_para_los_jueces_de_python() {
         }
     }
 
-    let mut json =
-        String::from("{\n  \"generado_por\": \"crates/core/mesh-quality/tests/judge_length_bias.rs\",\n");
+    let mut json = String::from(
+        "{\n  \"generado_por\": \"crates/core/mesh-quality/tests/judge_length_bias.rs\",\n",
+    );
     let _ = writeln!(json, "  \"total\": {},", filas.len());
     json.push_str("  \"muestras\": [\n");
     json.push_str(&filas.join(",\n"));
