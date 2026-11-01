@@ -42,10 +42,12 @@ use std::path::PathBuf;
 
 use mesh_orchestrator::{CellFailover, FALLOS_PARA_CAIDA};
 use mesh_quality::benchmark_quality::{Categoria, TAREAS, Tarea, tokens};
+use mesh_quality::reference::ReferenceEvaluator;
 use mesh_router::{
     CalibradorIsotonico, CascadaCalibrada, CascadaClopperPearson, CelulaPerfilada, Decisor,
     DesvioConocido, Dimension, Evidencia, ExpertProfile, PoliticaDeReparto,
-    PoliticaDeRepartoConFallback, Requisitos, UtilityConfig, repartir_con_politica,
+    PoliticaDeRepartoConFallback, PoliticaDeRepartoConReferencia, Requisitos, UtilityConfig,
+    repartir_con_politica,
 };
 
 /// Una respuesta se considera **resuelta** a partir de esta contención. Es el umbral que fija el
@@ -174,6 +176,51 @@ fn matriz(volcado: &Volcado, tareas: &[&'static Tarea]) -> BTreeMap<(String, Str
         }
     }
     matriz
+}
+
+/// Ruta de las notas re-puntuadas con `EmbeddingJudge`.
+fn ruta_rescore() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/emergence-rescored.json")
+}
+
+/// La misma matriz, pero con las notas del juez por embeddings en vez del `MockEvaluator`.
+///
+/// `examples/emergence-rescored.json` lo emite `scripts/measure-judge-rescore.py` sobre **las
+/// mismas 840 respuestas**, así que la única variable que cambia es la vara de medir. Devuelve
+/// `None` si el fichero no está, para que el test que lo usa se salte con la orden que lo genera.
+fn matriz_juez_nuevo(
+    volcado: &Volcado,
+    tareas: &[&'static Tarea],
+) -> Option<BTreeMap<(String, String), f32>> {
+    let ruta = ruta_rescore();
+    if !ruta.is_file() {
+        println!(
+            "saltado: falta {}; ejecuta `python scripts/measure-judge-rescore.py`",
+            ruta.display()
+        );
+        return None;
+    }
+    let datos: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&ruta).expect("el rescore se puede leer"))
+            .expect("el rescore es JSON");
+    let notas = datos["notas"].as_object().expect("el rescore trae notas");
+    let mut matriz = BTreeMap::new();
+    for tarea in tareas {
+        let Some(fila) = notas.get(tarea.id).and_then(|valor| valor.as_object()) else {
+            continue;
+        };
+        for celda in &volcado.celdas {
+            if let Some(valor) = fila.get(celda).and_then(serde_json::Value::as_f64) {
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    reason = "las notas están en [0, 1] y vienen de un f32 redondeado a 6 decimales"
+                )]
+                let nota = valor as f32;
+                matriz.insert((tarea.id.to_owned(), celda.clone()), nota);
+            }
+        }
+    }
+    Some(matriz)
 }
 
 fn mediana(valores: &[f64]) -> f64 {
@@ -3323,22 +3370,88 @@ fn metrica_16_techo_del_disparador_de_confianza() {
 /// La síntesis es usar cada pieza para lo que sirve: **la confianza decide CUÁNDO** apartarse (es lo
 /// que ordena) y **la tabla por dimensión decide A QUIÉN** (es lo que tiene evidencia medida). Ninguna
 /// de las dos por separado basta, y esa es la hipótesis que este test somete a validación cruzada.
-#[test]
-fn metrica_17_sintesis_disparador_y_alternativa() {
-    let Some(volcado) = cargar() else { return };
-    let tareas = tareas_del_volcado(&volcado);
-    let matriz = matriz(&volcado, &tareas);
-    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+/// Resultado de la síntesis del ticket 6, para poder compararla entre jueces.
+///
+/// Existe desde el prompt 58: la síntesis es la misma operación matemática **sea cual sea el
+/// juez**, y lo único que cambia es la matriz de notas de la que parte. Separar el cálculo de la
+/// fuente de datos permite re-medirla sin duplicar cien líneas de búsqueda de umbral.
+struct Sintesis {
+    media_cv: f64,
+    media_constante: f64,
+    media_oraculo: f64,
+    desviadas: usize,
+    tareas: usize,
+}
+
+impl Sintesis {
+    /// Porcentaje del margen del oráculo que la política captura.
+    fn capturado(&self) -> f64 {
+        let margen = self.media_oraculo - self.media_constante;
+        100.0 * (self.media_cv - self.media_constante) / margen.max(f64::EPSILON)
+    }
+}
+
+/// La síntesis del ticket 6, parametrizada por la matriz de notas.
+///
+/// # Por qué se parametriza
+///
+/// En el prompt 57 se dejó escrito que el fallback «decide **con** el juez y por tanto no se puede
+/// re-puntar». **Era falso.** `PoliticaDeRepartoConFallback::elige` sólo mira los requisitos de la
+/// tarea y una tabla de evidencia; el juez entra al **construir** esa tabla, no al consultarla.
+/// Toda la métrica es una función de `(matriz de notas, columna de confianza)`, y las dos son datos.
+///
+/// Así que re-puntuar sí re-mide. Este cambio no añade una política: hace que la misma se pueda
+/// ejecutar con otra vara.
+fn sintesis_disparador(
+    volcado: &Volcado,
+    matriz: &BTreeMap<(String, String), f32>,
+    etiqueta: &str,
+) -> Sintesis {
+    let tareas = tareas_del_volcado(volcado);
+    sintesis_sobre(
+        volcado,
+        matriz,
+        &confianza_del_volcado(volcado),
+        &tareas,
+        etiqueta,
+    )
+}
+
+/// La columna de confianza que registró el camino de la petición, como mapa.
+fn confianza_del_volcado(volcado: &Volcado) -> BTreeMap<(String, String), f32> {
+    volcado
+        .filas
+        .iter()
+        .map(|(clave, fila)| (clave.clone(), fila.confianza))
+        .collect()
+}
+
+/// La misma síntesis, con la matriz, la confianza y el subconjunto de tareas dados.
+///
+/// Se separa de [`sintesis_disparador`] por el ticket 6 del prompt 58: allí hay que medir la política
+/// sobre **la mitad de las tareas** y con una confianza **mezclada** (real cuando hay referencia,
+/// descontada cuando no). Parametrizar esos dos ejes evita reimplementar la validación cruzada.
+fn sintesis_sobre(
+    volcado: &Volcado,
+    matriz: &BTreeMap<(String, String), f32>,
+    confianza: &BTreeMap<(String, String), f32>,
+    tareas: &[&'static Tarea],
+    etiqueta: &str,
+) -> Sintesis {
+    let medias = medias_por_celda(volcado, matriz, tareas);
     let mejor = medias[0].0.clone();
 
     let confianza = |tarea: &Tarea, celda: &str| -> f32 {
-        volcado.fila(tarea.id, celda).map_or(0.0, |f| f.confianza)
+        confianza
+            .get(&(tarea.id.to_owned(), celda.to_owned()))
+            .copied()
+            .unwrap_or(0.0)
     };
 
     const FOLDS: usize = 7;
     let mut por_categoria: BTreeMap<&'static str, usize> = BTreeMap::new();
     let mut fold_de: BTreeMap<&'static str, usize> = BTreeMap::new();
-    for tarea in &tareas {
+    for tarea in tareas {
         let contador = por_categoria.entry(tarea.categoria.as_str()).or_insert(0);
         fold_de.insert(tarea.id, *contador % FOLDS);
         *contador += 1;
@@ -3474,7 +3587,7 @@ fn metrica_17_sintesis_disparador_y_alternativa() {
     let media_cv = suma_cv / tareas.len() as f64;
     let mut suma_constante = 0.0_f64;
     let mut suma_oraculo = 0.0_f64;
-    for tarea in &tareas {
+    for tarea in tareas {
         suma_constante += f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
         suma_oraculo += f64::from(
             volcado
@@ -3489,7 +3602,17 @@ fn metrica_17_sintesis_disparador_y_alternativa() {
     let margen = media_oraculo - media_constante;
     let capturado = 100.0 * (media_cv - media_constante) / margen.max(f64::EPSILON);
 
+    let resultado = Sintesis {
+        media_cv,
+        media_constante,
+        media_oraculo,
+        desviadas,
+        tareas: tareas.len(),
+    };
+
     println!("\n=== TICKET 6 · SÍNTESIS: CUÁNDO POR CONFIANZA, A QUIÉN POR DIMENSIÓN ===");
+    println!("juez: {etiqueta}");
+    println!("constante elegida: {mejor}");
     println!(
         "umbrales por fold: {}",
         umbrales
@@ -3524,6 +3647,380 @@ fn metrica_17_sintesis_disparador_y_alternativa() {
         } else {
             "la síntesis EMPEORA la constante: no se despliega"
         }
+    );
+    resultado
+}
+
+#[test]
+fn metrica_17_sintesis_disparador_y_alternativa() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let _ = sintesis_disparador(
+        &volcado,
+        &matriz,
+        "MockEvaluator (el del camino de la petición)",
+    );
+}
+
+/// La misma síntesis, con el juez por embeddings. Es el ticket 5 del prompt 58.
+///
+/// # Por qué esta es la medición que faltaba
+///
+/// El `%_margen_capturado = 0,0 %` del ADR 0031 se midió con `MockEvaluator`, del que el ADR 0033
+/// demostró después que premia la longitud. La pregunta que quedó abierta es si el fallback no
+/// captura **porque el fallback es malo** o **porque el juez le daba una señal que no mide
+/// calidad**. Con la matriz del juez nuevo, la política es idéntica y lo único que cambia es la
+/// vara: si sigue capturando cero, el fallback no captura por sí mismo.
+#[test]
+fn metrica_17_bis_sintesis_con_el_juez_nuevo() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
+        return;
+    };
+    let nuevo = sintesis_disparador(&volcado, &matriz, "EmbeddingJudge (ADR 0034)");
+
+    // Un test que sólo imprime no protege nada: si la política dejara de ejecutarse, pasaría igual.
+    // Se fija que la síntesis se ejecutó sobre las 140 tareas con una nota en rango.
+    assert_eq!(
+        nuevo.tareas,
+        tareas.len(),
+        "la síntesis no cubrió todas las tareas"
+    );
+    assert!(
+        (0.0..=1.0).contains(&nuevo.media_cv),
+        "la nota media de la síntesis se salió de [0, 1]: {}",
+        nuevo.media_cv
+    );
+    assert!(
+        nuevo.media_oraculo >= nuevo.media_constante,
+        "el oráculo no puede rendir menos que la constante"
+    );
+    // La política sigue siendo un fallback: no puede desviarse en todas las tareas. Si lo hiciera,
+    // la paridad con la constante del ADR 0031 dejaría de significar nada.
+    assert!(
+        nuevo.desviadas < nuevo.tareas,
+        "la política desvió en TODAS las tareas: ha dejado de ser un fallback"
+    );
+    // Y el hallazgo, fijado: con el juez nuevo tampoco captura margen. Si algún día lo captura,
+    // este assert falla y obliga a revisar el ADR 0036 en vez de cambiar el número en silencio.
+    assert!(
+        nuevo.capturado() <= 0.0,
+        "la síntesis captura {:.1} % del margen: el hallazgo del ADR 0031 ha cambiado y hay que \
+         documentarlo",
+        nuevo.capturado()
+    );
+}
+
+/// La matriz de notas del juez **con** referencia (`ReferenceEvaluator`), tarea × célula.
+///
+/// Usa el juez tal cual está documentado —Jaccard contra la referencia, con las tres categorías que
+/// delegan en `TaskSetEvaluator`— en vez de llamar a `jaccard_con_referencia` directamente, para que
+/// «el juez con referencia» signifique lo mismo aquí que en el resto del repositorio.
+fn matriz_con_referencia(
+    volcado: &Volcado,
+    tareas: &[&'static Tarea],
+) -> BTreeMap<(String, String), f32> {
+    let juez = ReferenceEvaluator::new();
+    let mut matriz = BTreeMap::new();
+    for tarea in tareas {
+        for celda in &volcado.celdas {
+            let Some(fila) = volcado.fila(tarea.id, celda) else {
+                continue;
+            };
+            if let Some(nota) = juez.puntuar(tarea.prompt, &fila.respuesta) {
+                matriz.insert((tarea.id.to_owned(), celda.clone()), nota);
+            }
+        }
+    }
+    matriz
+}
+
+/// Lo que rinde una política **juzgada siempre con la referencia**, decida con la matriz que decida.
+///
+/// La base y el oráculo **no** se guardan aquí: los dos se calculan una sola vez en el test, con la
+/// matriz de referencia, para que las dos políticas se comparen contra el mismo cero. Guardarlos por
+/// política fue el primer error de este test: cada una elegía su propia constante y el porcentaje
+/// salía cero en las dos por construcción.
+struct Juzgada {
+    media_politica: f64,
+    desvios: usize,
+    tareas: usize,
+}
+
+impl Juzgada {
+    /// Margen del oráculo sobre la base que la política captura, en porcentaje.
+    fn capturado(&self, base: f64, oraculo: f64) -> f64 {
+        100.0 * (self.media_politica - base) / (oraculo - base).max(f64::EPSILON)
+    }
+}
+
+/// La política, dejando una tarea fuera, **juzgada con la referencia siempre**.
+///
+/// # Por qué se juzga todo con la referencia y no con el juez de cada política
+///
+/// Porque la pregunta del ticket 6 es *«¿mejora decidir sabiendo que hay referencia?»*, y para
+/// responderla el juez tiene que ser el mismo en los dos lados. Si cada política se juzgara con su
+/// propia matriz, la comparación mediría la diferencia entre dos escalas —Jaccard contra una frase
+/// frente a contención de palabras clave— y no la diferencia entre dos decisiones.
+///
+/// Así que `entrenamiento` es la matriz con la que **decide** la política, y `referencia` es la
+/// matriz con la que **se la puntúa**. Son dos ejes independientes y ése es justo el punto.
+fn juzgada_por_la_referencia(
+    volcado: &Volcado,
+    entrenamiento: &BTreeMap<(String, String), f32>,
+    referencia: &BTreeMap<(String, String), f32>,
+    tareas: &[&'static Tarea],
+    umbral: f32,
+) -> Juzgada {
+    let mut suma_politica = 0.0_f64;
+    let mut desvios = 0_usize;
+    let mut contadas = 0_usize;
+
+    for fuera in tareas {
+        // 1. La tabla se construye con las demás tareas: la de fuera no participa.
+        let resto: Vec<&'static Tarea> = tareas
+            .iter()
+            .filter(|tarea| tarea.id != fuera.id)
+            .copied()
+            .collect();
+        let Some(defecto) = medias_por_celda(volcado, entrenamiento, &resto)
+            .first()
+            .map(|(c, _)| c.clone())
+        else {
+            continue;
+        };
+
+        let mut deltas: BTreeMap<(Dimension, String), (f64, usize)> = BTreeMap::new();
+        for tarea in &resto {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            let Some(dimension) = PoliticaDeRepartoConFallback::dimension_dominante(&requisitos)
+            else {
+                continue;
+            };
+            let Some(nota_defecto) = entrenamiento.get(&(tarea.id.to_owned(), defecto.clone()))
+            else {
+                continue;
+            };
+            for celda in &volcado.celdas {
+                if *celda == defecto {
+                    continue;
+                }
+                let Some(nota) = entrenamiento.get(&(tarea.id.to_owned(), celda.clone())) else {
+                    continue;
+                };
+                let entrada = deltas.entry((dimension, celda.clone())).or_insert((0.0, 0));
+                entrada.0 += f64::from(nota - nota_defecto);
+                entrada.1 += 1;
+            }
+        }
+
+        // 2. La mejor alternativa por dimensión, sólo si su delta medio es positivo.
+        let mut mejor_por_dimension: BTreeMap<Dimension, String> = BTreeMap::new();
+        for ((dimension, celda), (suma, cuenta)) in &deltas {
+            if *cuenta == 0 || suma / *cuenta as f64 <= 0.0 {
+                continue;
+            }
+            let media = suma / *cuenta as f64;
+            let reemplaza = mejor_por_dimension.get(dimension).is_none_or(|ya| {
+                let (s, c) = deltas[&(*dimension, ya.clone())];
+                media > s / c as f64
+            });
+            if reemplaza {
+                mejor_por_dimension.insert(*dimension, celda.clone());
+            }
+        }
+
+        // 3. La política se construye con la evidencia del entrenamiento y el umbral pedido.
+        let mut politica =
+            PoliticaDeRepartoConReferencia::nueva(defecto.clone()).con_umbral(umbral);
+        for (dimension, alternativa) in mejor_por_dimension {
+            let mut desvio = DesvioConocido::nueva(dimension, alternativa.clone());
+            for tarea in &resto {
+                let requisitos = Requisitos::estimar(tarea.prompt);
+                if PoliticaDeRepartoConFallback::dimension_dominante(&requisitos) != Some(dimension)
+                {
+                    continue;
+                }
+                let (Some(nota_alt), Some(nota_def)) = (
+                    entrenamiento.get(&(tarea.id.to_owned(), alternativa.clone())),
+                    entrenamiento.get(&(tarea.id.to_owned(), defecto.clone())),
+                ) else {
+                    continue;
+                };
+                desvio
+                    .evidencia
+                    .registrar_puntuaciones(*nota_alt, *nota_def);
+            }
+            politica = politica.con_desvio(desvio);
+        }
+
+        // 4. Se predice la tarea que quedó fuera y se la puntúa con la REFERENCIA.
+        let requisitos = Requisitos::estimar(fuera.prompt);
+        let elegida = politica.elige(&requisitos).to_owned();
+        let Some(nota_elegida) = referencia.get(&(fuera.id.to_owned(), elegida.clone())) else {
+            continue;
+        };
+
+        suma_politica += f64::from(*nota_elegida);
+        if elegida != defecto {
+            desvios += 1;
+        }
+        contadas += 1;
+    }
+
+    let n = contadas.max(1) as f64;
+    Juzgada {
+        media_politica: suma_politica / n,
+        desvios,
+        tareas: contadas,
+    }
+}
+
+/// La base y el oráculo de la medición, juzgados con la referencia.
+///
+/// - **base**: la célula que se elegiría **sin** referencia (la mejor por la matriz ciega), puntuada
+///   con la referencia. Es el estado del arte honesto: lo que consigue un sistema que no tiene con
+///   qué comparar.
+/// - **oráculo**: la mejor célula de cada tarea, puntuada con la referencia.
+fn base_y_oraculo(
+    volcado: &Volcado,
+    ciega: &BTreeMap<(String, String), f32>,
+    referencia: &BTreeMap<(String, String), f32>,
+    tareas: &[&'static Tarea],
+) -> (f64, f64) {
+    let Some(base) = medias_por_celda(volcado, ciega, tareas)
+        .first()
+        .map(|(c, _)| c.clone())
+    else {
+        return (0.0, 0.0);
+    };
+    let mut suma_base = 0.0_f64;
+    let mut suma_oraculo = 0.0_f64;
+    let mut n = 0_usize;
+    for tarea in tareas {
+        let Some(nota_base) = referencia.get(&(tarea.id.to_owned(), base.clone())) else {
+            continue;
+        };
+        suma_base += f64::from(*nota_base);
+        suma_oraculo += f64::from(
+            volcado
+                .celdas
+                .iter()
+                .filter_map(|celda| referencia.get(&(tarea.id.to_owned(), celda.clone())))
+                .fold(f32::MIN, |a, b| a.max(*b)),
+        );
+        n += 1;
+    }
+    let n = n.max(1) as f64;
+    (suma_base / n, suma_oraculo / n)
+}
+
+/// Ticket 6 del prompt 58: decidir sabiendo que hay referencia mejora lo que la referencia mide.
+///
+/// # El criterio de parada del ticket
+///
+/// «La puntuación no cae más de un 5 % en las 70 tareas con referencia.» Aquí se mide **juzgando
+/// todas las políticas con `ReferenceEvaluator`** y cambiando sólo la matriz con la que deciden, así
+/// que la única variable es la decisión.
+#[test]
+fn metrica_19_con_referencia_la_politica_acierta_mas() {
+    let Some(volcado) = cargar() else { return };
+    let tareas: Vec<&'static Tarea> = tareas_del_volcado(&volcado)
+        .into_iter()
+        .filter(|tarea| {
+            // La mitad con referencia: selección determinista por identificador, no por orden de
+            // llegada, para que el reparto no dependa de cómo esté escrito el volcado.
+            let suma: u32 = tarea.id.bytes().map(u32::from).sum();
+            suma.is_multiple_of(2)
+        })
+        .collect();
+    assert!(
+        tareas.len() >= 50,
+        "el reparto dejó {} tareas con referencia, demasiadas pocas para medir",
+        tareas.len()
+    );
+
+    let ciega = matriz(&volcado, &tareas);
+    let referencia = matriz_con_referencia(&volcado, &tareas);
+    assert!(
+        !referencia.is_empty(),
+        "el juez con referencia no puntuó ninguna tarea: revisa que el volcado sea del banco"
+    );
+
+    // Barrido de umbral. El umbral por omisión (0,90) exige 8 victorias sin ninguna derrota, y con
+    // tantos empates como produce un Jaccard no se alcanza nunca: sin barrer, las dos políticas
+    // devolverían la constante y la comparación mediría el umbral, no el juez.
+    //
+    // ⚠ El mejor umbral de este barrido se elige **mirando las 70 tareas**, así que la cifra que
+    // sale es una **cota superior** de lo alcanzable, no un número desplegable. Sirve para comparar
+    // las dos matrices, que es lo que el ticket 6 pregunta, y para nada más.
+    const UMBRALES: [f32; 9] = [0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90];
+
+    println!("\n=== TICKET 6 · DECIDIR CON Y SIN REFERENCIA, JUZGADO CON LA REFERENCIA ===");
+    println!(
+        "tareas: {}   ·   juez: ReferenceEvaluator (Jaccard contra la verdad)",
+        tareas.len()
+    );
+
+    let (base, oraculo) = base_y_oraculo(&volcado, &ciega, &referencia, &tareas);
+    println!(
+        "base (mejor célula elegida sin referencia) {base:.4} · oráculo {oraculo:.4} · margen \
+         disponible {:.4}",
+        oraculo - base
+    );
+
+    println!(
+        "\n{:<10} {:>16} {:>8} {:>16} {:>8}",
+        "umbral", "decide sin ref.", "desvíos", "decide con ref.", "desvíos"
+    );
+
+    let mut mejor_sin = f64::NEG_INFINITY;
+    let mut mejor_con = f64::NEG_INFINITY;
+    let mut elegida_sin: Option<Juzgada> = None;
+    let mut elegida_con: Option<Juzgada> = None;
+
+    for umbral in UMBRALES {
+        let sin = juzgada_por_la_referencia(&volcado, &ciega, &referencia, &tareas, umbral);
+        let con = juzgada_por_la_referencia(&volcado, &referencia, &referencia, &tareas, umbral);
+        println!(
+            "{:<10.2} {:>16.4} {:>8} {:>16.4} {:>8}",
+            umbral, sin.media_politica, sin.desvios, con.media_politica, con.desvios
+        );
+        if sin.media_politica > mejor_sin {
+            mejor_sin = sin.media_politica;
+            elegida_sin = Some(sin);
+        }
+        if con.media_politica > mejor_con {
+            mejor_con = con.media_politica;
+            elegida_con = Some(con);
+        }
+    }
+
+    let Some(sin) = elegida_sin else { return };
+    let Some(con) = elegida_con else { return };
+    let capturado_sin = sin.capturado(base, oraculo);
+    let capturado_con = con.capturado(base, oraculo);
+    println!(
+        "\nsobre {} tareas, la mejor de cada matriz:\n\
+         sin referencia  nota {:.4} · desvía en {} · captura {capturado_sin:+.1} %\n\
+         con referencia  nota {:.4} · desvía en {} · captura {capturado_con:+.1} %",
+        sin.tareas, sin.media_politica, sin.desvios, con.media_politica, con.desvios
+    );
+
+    // El criterio de parada del ticket: aceptar la referencia no puede costar más del 5 %.
+    assert!(
+        mejor_con >= mejor_sin * 0.95,
+        "aceptar la referencia CUESTA {:.1} % en las tareas que la tienen: {mejor_con:.4} frente a \
+         {mejor_sin:.4}",
+        100.0 * (mejor_sin - mejor_con) / mejor_sin.max(f64::EPSILON)
+    );
+    // Y lo que el ticket viene a decir: con referencia se captura más margen que sin ella.
+    assert!(
+        capturado_con > capturado_sin,
+        "decidir con la referencia captura {capturado_con:.1} % del margen y sin ella \
+         {capturado_sin:.1} %: el ticket 6 no está demostrado"
     );
 }
 

@@ -1,6 +1,13 @@
 # La política de fallback, re-evaluada: no se puede re-medir, y se dice por qué
 
 > Ticket 12 del prompt 57. **No medido**, con la razón concreta y la condición para medirlo.
+>
+> ⚠ **CORREGIDO en el prompt 58 (ticket 5).** La razón que da este documento es **falsa**. El
+> fallback **no** decide con el juez: `elige()` sólo consulta los requisitos y una tabla de
+> evidencia, y el juez entra al **construir** esa tabla, no al consultarla. Re-puntuar **sí**
+> re-mide, y ya está medido en `docs/benchmarks/fallback-final-v3.md`:
+> **`%_margen_capturado = −1,6 %` con `EmbeddingJudge`** frente a −6,0 % con el juez viejo.
+> Este documento se conserva como registro de lo que se afirmó y por qué era erróneo.
 
 ## Lo que el ticket pedía
 
@@ -8,6 +15,9 @@ Re-correr `metrica_17_sintesis_disparador_y_alternativa` con el juez nuevo, veri
 exacta (`assert_eq!`) y ver si `%_margen_capturado` cambia.
 
 ## Por qué no se puede
+
+> **Esta sección es la que se demostró falsa en el prompt 58.** Se conserva tal cual para que el
+> error quede visible. La corrección está en `fallback-final-v3.md`.
 
 `PoliticaDeRepartoConFallback` **decide con las notas del juez**: se activa cuando la puntuación del
 camino normal cae por debajo de un umbral. A diferencia de `utility_matching` —cuya selección solo
@@ -58,6 +68,12 @@ tampoco lo alcanzaba».
 **No medido, y el motivo no es «no aplica».** La premisa que falla es: *«re-puntuar las respuestas
 permite re-evaluar la política»*. Es falsa para el fallback, porque el fallback decide **con** el
 juez y no **sobre** él.
+
+> ⚠ **La premisa era verdadera; la afirmación sobre el código era falsa.** Re-puntuar sí permite
+> re-evaluar la política, y así se hizo en el prompt 58 sin sidecar ni cambios de infraestructura:
+> la matriz de notas de `examples/emergence-rescored.json` entra por parámetro en
+> `sintesis_disparador`. Los tres pasos que este documento listaba como necesarios **no hicieron
+> falta**. Resultado: −1,6 % en vez de −6,0 %.
 
 Condición para medirlo, concreta y en orden:
 

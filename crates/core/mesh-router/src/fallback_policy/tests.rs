@@ -271,3 +271,104 @@ fn el_gate_rechaza_una_caida_de_mas_de_un_punto() {
          estricto que su propio margen"
     );
 }
+
+// ---------------------------------------------------------------------------------------------
+// Política con referencia (prompt 58, ticket 6)
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn una_nota_sin_referencia_no_puede_superar_el_techo() {
+    // Se pide una confianza absurda y se recorta: el llamante no puede abrir una excepción.
+    let nota = Nota::sin_referencia(0.9, 5.0);
+    assert!(
+        (nota.confianza() - CONFIANZA_SIN_REFERENCIA_MAXIMA).abs() < f32::EPSILON,
+        "la confianza sin referencia se coló por encima del techo: {}",
+        nota.confianza()
+    );
+    assert_eq!(nota.origen(), OrigenDeNota::SinReferencia);
+}
+
+#[test]
+fn la_politica_no_deja_subir_la_confianza_sin_referencia_desde_fuera() {
+    let politica =
+        PoliticaDeRepartoConReferencia::nueva("qwen2.5-3b").con_confianza_sin_referencia(0.99);
+    assert!(
+        politica.confianza_sin_referencia() <= CONFIANZA_SIN_REFERENCIA_MAXIMA,
+        "el constructor permitió saltarse el techo: {}",
+        politica.confianza_sin_referencia()
+    );
+}
+
+#[test]
+fn una_confianza_no_finita_deja_el_valor_por_omision() {
+    let politica =
+        PoliticaDeRepartoConReferencia::nueva("a").con_confianza_sin_referencia(f32::NAN);
+    assert!(
+        (politica.confianza_sin_referencia() - CONFIANZA_SIN_REFERENCIA).abs() < f32::EPSILON,
+        "NaN no debe cambiar la confianza por omisión, y quedó en {}",
+        politica.confianza_sin_referencia()
+    );
+    // Y en la nota, NaN vale cero: no se puede heredar confianza de un número que no es un número.
+    assert!(Nota::sin_referencia(0.5, f32::NAN).confianza().abs() < f32::EPSILON);
+}
+
+#[test]
+fn con_referencia_la_confianza_es_plena_y_el_origen_lo_dice() {
+    let politica = PoliticaDeRepartoConReferencia::nueva("a");
+    let con = politica.puntuar(Some("Paris"), 0.71);
+    assert_eq!(con.origen(), OrigenDeNota::Referencia);
+    assert!((con.confianza() - CONFIANZA_CON_REFERENCIA).abs() < f32::EPSILON);
+    assert!((con.valor() - 0.71).abs() < 1e-6);
+    assert!(con.sirve_para_desviar());
+
+    let sin = politica.puntuar(None, 0.71);
+    assert_eq!(sin.origen(), OrigenDeNota::SinReferencia);
+    assert!(!sin.sirve_para_desviar());
+}
+
+#[test]
+fn el_techo_sin_referencia_queda_por_debajo_del_umbral_de_desvio() {
+    // Es la invariante que impide que las dos ideas se contradigan: si una nota sin referencia
+    // pudiera tener más confianza que el umbral que autoriza un desvío, `sirve_para_desviar`
+    // diría una cosa y el umbral otra.
+    assert!(
+        CONFIANZA_SIN_REFERENCIA_MAXIMA < UMBRAL_DE_DESVIO_POR_OMISION,
+        "el techo sin referencia ({CONFIANZA_SIN_REFERENCIA_MAXIMA}) no está por debajo del umbral \
+         de desvío ({UMBRAL_DE_DESVIO_POR_OMISION})"
+    );
+}
+
+#[test]
+fn la_politica_con_referencia_elige_exactamente_igual_que_la_de_fallback() {
+    // La referencia cambia la confianza de las notas, no la regla de decisión. Si estas dos
+    // divergieran, una de las dos estaría mintiendo sobre lo que hace.
+    let desvio = desvio_con(Dimension::Codigo, "smollm2-360m", 12, 0);
+    let con = PoliticaDeRepartoConReferencia::nueva("qwen2.5-3b").con_desvio(desvio.clone());
+    let sin = PoliticaDeRepartoConFallback::nueva("qwen2.5-3b").con_desvio(desvio);
+
+    for dimension in Dimension::TODAS {
+        for minimo in [0.0_f32, 0.25, 0.5, 0.75, 1.0] {
+            let unos = requisitos(dimension, minimo);
+            assert_eq!(
+                con.elige(&unos),
+                sin.elige(&unos),
+                "divergen con {dimension:?} a {minimo}"
+            );
+        }
+    }
+}
+
+#[test]
+fn sin_desvios_la_politica_con_referencia_es_la_constante() {
+    let politica = PoliticaDeRepartoConReferencia::nueva("qwen2.5-3b");
+    for dimension in Dimension::TODAS {
+        assert_eq!(politica.elige(&requisitos(dimension, 0.9)), "qwen2.5-3b");
+    }
+    assert_eq!(politica.defecto(), "qwen2.5-3b");
+}
+
+#[test]
+fn el_valor_de_una_nota_se_recorta_a_cero_uno() {
+    assert!(Nota::sin_referencia(-3.0, 0.1).valor().abs() < f32::EPSILON);
+    assert!((Nota::sin_referencia(9.0, 0.1).valor() - 1.0).abs() < f32::EPSILON);
+}

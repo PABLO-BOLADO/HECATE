@@ -75,8 +75,10 @@ pub use expert_router::{
     LatencyEstimate, LocalFirstExpertRouter, NodeId, Query, SkillTag,
 };
 pub use fallback_policy::{
-    DesvioConocido, Evidencia, MARGEN_DE_REGRESION, PoliticaDeRepartoConFallback,
-    RegresionDeRouter, UMBRAL_DE_DESVIO_POR_OMISION, comprobar_router,
+    CONFIANZA_CON_REFERENCIA, CONFIANZA_SIN_REFERENCIA, CONFIANZA_SIN_REFERENCIA_MAXIMA,
+    DesvioConocido, Evidencia, MARGEN_DE_REGRESION, Nota, OrigenDeNota,
+    PoliticaDeRepartoConFallback, PoliticaDeRepartoConReferencia, RegresionDeRouter,
+    UMBRAL_DE_DESVIO_POR_OMISION, comprobar_router,
 };
 pub use isotonic::{CalibradorIsotonico, ErrorCalibrador};
 pub use route::{
