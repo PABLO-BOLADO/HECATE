@@ -2,14 +2,14 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 140,
+    "train": 143,
     "validacion": 19,
     "test": 13
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "5b5d881baf8b683a2d4eca1326db65e9e951c61365190ab25a1fa763689d1b32",
+      "sha256": "30e90dcd2b6c7c0704d54d9f3f521bb796002970b73710310cb55090c9d04d0e",
       "cubo": 21
     },
     {
@@ -161,6 +161,11 @@
       "ruta": "docs/adr/0031-fallback-does-not-capture.md",
       "sha256": "f7a73b535abc15e2bdb29616f144e6411af547b303f4799de5dbe6f573789bd4",
       "cubo": 69
+    },
+    {
+      "ruta": "docs/adr/0032-what-was-built-and-what-cannot-be.md",
+      "sha256": "4be72d23d5ee587a684e19d392c40d48464e3ef251bdaeb3493028b1e3c60fef",
+      "cubo": 45
     },
     {
       "ruta": "docs/adr/README.md",
@@ -421,6 +426,16 @@
       "ruta": "docs/benchmarks/moe-sharding.md",
       "sha256": "f2d645b4d2f51020d779da38679fafa8af6ecac9c9d2f4d07af33ca2100e8db2",
       "cubo": 35
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-entropy.md",
+      "sha256": "c9fedb5c85a2b296e12eac0a60f79913f0fd71cfbd7189b0e149dbe663a11344",
+      "cubo": 55
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-surprise.md",
+      "sha256": "d6c01d4d4b8610e2f76a293c8b5bac5ce68e3a228216351f67bcff808ac431bf",
+      "cubo": 0
     },
     {
       "ruta": "docs/benchmarks/ncm-tokenizer-v2-training.md",
@@ -704,7 +719,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "167a03c70a7766395e67d4d837312d3e6aeae163211309e10b4a71d41532fee8",
+      "sha256": "72b31404e37784b4da4fc41337e056fa32baa5adc3614c19cf2dea57733319c9",
       "cubo": 28
     }
   ],

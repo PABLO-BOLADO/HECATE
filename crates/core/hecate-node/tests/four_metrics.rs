@@ -3526,3 +3526,172 @@ fn metrica_17_sintesis_disparador_y_alternativa() {
         }
     );
 }
+
+// -----------------------------------------------------------------------------
+/// Ticket 16 + 31 · ¿La longitud del enunciado captura margen, o solo ordena?
+/// -----------------------------------------------------------------------------
+///
+/// `metrica_16` midió que el AUC de la longitud prediciendo el fallo de la constante es
+/// **0,770**, tan alto como la confianza (0,767). Y la v3.7.0 ya demostró que un AUC alto
+/// **no basta**: la confianza tenía 0,767 y capturó **0 %** del margen del oráculo.
+///
+/// Este test repite el protocolo de la v3.7.0 con la longitud en lugar de la confianza:
+/// 7 folds estratificados, umbral elegido **solo** en entrenamiento, y medida del fold que
+/// la política no vio. La pregunta no es «¿ordena?» sino «¿captura?».
+#[test]
+fn metrica_18_longitud_como_politica() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let matriz = matriz(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let mejor = medias[0].0.clone();
+
+    // La señal: longitud del enunciado en bytes. Es lo único que existe en producción,
+    // sin mirar la categoría real ni la respuesta.
+    let longitud = |tarea: &Tarea| -> f32 { tarea.prompt.len() as f32 };
+
+    const FOLDS: usize = 7;
+    let mut por_categoria: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut fold_de: BTreeMap<&'static str, usize> = BTreeMap::new();
+    for tarea in &tareas {
+        let contador = por_categoria.entry(tarea.categoria.as_str()).or_insert(0);
+        fold_de.insert(tarea.id, *contador % FOLDS);
+        *contador += 1;
+    }
+
+    // Candidatos de umbral: las longitudes observadas.
+    let mut candidatos: Vec<f32> = tareas.iter().map(|t| longitud(t)).collect();
+    candidatos.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    candidatos.dedup_by(|a, b| (*a - *b).abs() < f32::EPSILON);
+
+    // La política: si el enunciado supera `tau`, se aparta del defecto y usa la segunda
+    // mejor célula por media global. Se elige la segunda y no la mejor por dimensión para
+    // no predecir con una tabla que en producción no existe.
+    let segunda = medias.get(1).map_or_else(|| mejor.clone(), |m| m.0.clone());
+
+    let nota = |tarea: &Tarea, tau: f32| -> f32 {
+        if longitud(tarea) >= tau {
+            matriz[&(tarea.id.to_owned(), segunda.clone())]
+        } else {
+            matriz[&(tarea.id.to_owned(), mejor.clone())]
+        }
+    };
+
+    let mut suma_cv = 0.0_f64;
+    let mut desviadas = 0_usize;
+    let mut umbrales: Vec<f32> = Vec::new();
+    for fold in 0..FOLDS {
+        let entrenamiento: Vec<&'static Tarea> = tareas
+            .iter()
+            .filter(|t| *fold_de.get(t.id).unwrap_or(&usize::MAX) != fold)
+            .copied()
+            .collect();
+        let prueba: Vec<&'static Tarea> = tareas
+            .iter()
+            .filter(|t| *fold_de.get(t.id).unwrap_or(&usize::MAX) == fold)
+            .copied()
+            .collect();
+
+        let mut mejor_tau = f32::INFINITY;
+        let mut mejor_media = f64::NEG_INFINITY;
+        for tau in &candidatos {
+            let suma: f64 = entrenamiento.iter().map(|t| f64::from(nota(t, *tau))).sum();
+            let media = suma / entrenamiento.len().max(1) as f64;
+            if media > mejor_media {
+                mejor_media = media;
+                mejor_tau = *tau;
+            }
+        }
+        umbrales.push(mejor_tau);
+
+        for tarea in &prueba {
+            if longitud(tarea) >= mejor_tau {
+                desviadas += 1;
+            }
+            suma_cv += f64::from(nota(tarea, mejor_tau));
+        }
+    }
+
+    let media_cv = suma_cv / tareas.len() as f64;
+    let mut suma_constante = 0.0_f64;
+    let mut suma_oraculo = 0.0_f64;
+    for tarea in &tareas {
+        suma_constante += f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]);
+        suma_oraculo += f64::from(
+            volcado
+                .celdas
+                .iter()
+                .map(|celda| matriz[&(tarea.id.to_owned(), celda.clone())])
+                .fold(0.0_f32, f32::max),
+        );
+    }
+    let media_constante = suma_constante / tareas.len() as f64;
+    let media_oraculo = suma_oraculo / tareas.len() as f64;
+    let margen = media_oraculo - media_constante;
+    let capturado = 100.0 * (media_cv - media_constante) / margen.max(f64::EPSILON);
+
+    // IC de la diferencia emparejada, el mismo instrumento que en el ticket 1.
+    let mut diferencias = Vec::with_capacity(tareas.len());
+    for tarea in &tareas {
+        let tau = umbrales[*fold_de.get(tarea.id).unwrap_or(&0).min(&(FOLDS - 1))];
+        diferencias.push(
+            f64::from(nota(tarea, tau)) - f64::from(matriz[&(tarea.id.to_owned(), mejor.clone())]),
+        );
+    }
+    let mut generador = Generador::nuevo(0x4C4F_4E47_4954_5544);
+    let mut remuestras = Vec::with_capacity(10_000);
+    for _ in 0..10_000 {
+        let suma: f64 = (0..diferencias.len())
+            .map(|_| diferencias[generador.hasta(diferencias.len())])
+            .sum();
+        remuestras.push(suma / diferencias.len() as f64);
+    }
+    remuestras.sort_by(f64::total_cmp);
+
+    println!("\n=== TICKET 16 · LA LONGITUD COMO POLÍTICA ===");
+    println!(
+        "umbrales por fold: {}",
+        umbrales
+            .iter()
+            .map(|t| format!("{t:.0}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    println!(
+        "\n{:<34} {:>10}\n{:<34} {:>10.4}\n{:<34} {:>10.4}\n{:<34} {:>10.4}",
+        "política",
+        "score",
+        "constante",
+        media_constante,
+        format!("longitud (CV, aparta a {segunda})"),
+        media_cv,
+        "oráculo",
+        media_oraculo
+    );
+    println!(
+        "\nse aparta en {desviadas} de {} tareas ({:.1} %)",
+        tareas.len(),
+        100.0 * desviadas as f64 / tareas.len() as f64
+    );
+    println!(
+        "diferencia emparejada: {:+.4}  IC 95 % [{:+.4}, {:+.4}]",
+        media_cv - media_constante,
+        remuestras[250],
+        remuestras[9_750]
+    );
+    println!("% de margen capturado: {capturado:+.1} %");
+    println!(
+        "VEREDICTO: {}",
+        if media_cv > media_constante + 1e-9 {
+            "la longitud CAPTURA margen fuera de muestra y es la primera palanca que lo consigue"
+        } else if (media_cv - media_constante).abs() < 1e-9 {
+            "la longitud no se aparta de la constante: su AUC de 0,770 no se traduce en captura"
+        } else {
+            "la longitud EMPEORA la constante, igual que la confianza en v3.7.0"
+        }
+    );
+    println!("  NOTA: se aparta a la segunda mejor célula por media, no a la mejor por tarea. Con");
+    println!(
+        "  AUC 0,770 la señal ordena; que la alternativa elegida sea la correcta es otra cosa."
+    );
+}

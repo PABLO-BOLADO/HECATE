@@ -89,19 +89,50 @@ lo que refuerza la falsación: ni siquiera con las tres tareas algo memorizadas 
 
 ---
 
+## La longitud como política: ordena, pero no captura
+
+Tener AUC alto **no** significa capturar margen, y aquí está la prueba con la misma disciplina que la
+v3.7.0. Medido con
+`cargo test -p hecate_node --test four_metrics metrica_18 -- --nocapture`: 7 folds estratificados,
+umbral elegido sólo en entrenamiento, y se aparta a la segunda mejor célula por media global cuando el
+enunciado supera el umbral.
+
+| Política | score (validación cruzada) |
+| --- | --- |
+| Constante | **0,5918** |
+| **Longitud (CV)** | **0,5781** |
+| Oráculo | 0,7158 |
+
+**`%_margen_capturado = −11,0 %`.** Se apartó en sólo 5 de 140 tareas y **empeoró**.
+
+Es el mismo resultado que dio la confianza en la v3.7.0 (0 % y −6 %). Y eso, con la señal que tiene el
+AUC más alto medido hasta hoy (0,770), cierra el diagnóstico con una precisión que antes no se tenía:
+
+> **El cuello de botella no es predecir el fallo. Es saber qué célula acierta.**
+
+Las dos preguntas son distintas y sólo la primera tiene señal:
+
+| Pregunta | Señal medida |
+| --- | --- |
+| «¿Va a fallar la constante?» | **AUC 0,770** con la longitud, 0,767 con la confianza |
+| «¿Qué célula lo hará mejor?» | deltas por dimensión de +0,02 a +0,04, IC cruza cero (v3.7.0) |
+
+Se puede saber que una tarea va a fallar y no saber a quién dársela. Eso es exactamente lo que pasa
+aquí, y ninguna señal de entrada lo arregla: hace falta información sobre el **desempeño de cada
+célula en esa tarea**, que es lo que el juez de contención de palabras clave no puede dar.
+
 ## Qué queda para el router
 
 | Señal | AUC | Estado |
 | --- | --- | --- |
 | Perplejidad NCM | 0,499 | **descartada**, es azar |
-| Confianza | 0,767 | buena señal, pero ya se midió que **no captura margen** (v3.7.0) |
-| Longitud | **0,770** | **nueva, pendiente de probar como política** |
-| Confianza + longitud | **0,807** | la mejor combinación medida hasta hoy |
+| Confianza | 0,767 | buena señal, **no captura** (−6 % en v3.7.0) |
+| Longitud | **0,770** | mejor AUC medido, **no captura** (−11 %) |
+| Confianza + longitud | 0,807 | mejor combinación para predecir fallo, sin probar como política |
 
-Que una señal tenga AUC alto **no significa que capture margen**: la confianza con 0,767 no lo capturó
-(v3.7.0 dio 0 %). Antes de creer en la longitud hay que repetir el experimento de la v3.7.0 con ella
-—cross-validation de 7 folds y comparación contra la constante—, y eso **no está hecho**. Presentarlo
-como solución sería el mismo error que la v3.7.0 evitó.
+**Ninguna señal de entrada ha capturado margen.** Tres medidas independientes (confianza, perplejidad,
+longitud) y tres fracasos. La conclusión no es «buscar otra señal de entrada», es que **el problema
+está en la alternativa, no en el disparador**, y eso apunta otra vez al juez.
 
 ## Reproducir
 
