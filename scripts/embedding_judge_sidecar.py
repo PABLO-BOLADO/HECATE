@@ -52,6 +52,7 @@ Uso:
 
 from __future__ import annotations
 
+import contextlib
 import os
 import pathlib
 import struct
@@ -72,7 +73,26 @@ for _variable in ("OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_variable, "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
+# La API autoritativa, ademas de las variables de entorno.
+#
+# Las variables de arriba solo funcionan si `torch` las lee al importarse, y solo cubren el pool de
+# OpenMP. `torch.set_num_threads` es la que manda sobre el numero de hilos del pool intra-op, y
+# tambien hay que bajar el inter-op: con `torch` ya importado por otro modulo, las variables no
+# tienen efecto y el limite se queda en «todos los nucleos». Se hace aqui, en el arranque, una sola
+# vez, en lugar de por peticion.
+#
+# Se importa `torch` a proposito solo para esto: si el sidecar no puede arrancar torch, tampoco
+# podria puntuar, asi que fallar aqui es la senal correcta y temprana.
+import torch as _torch  # noqa: E402
+
 from hecate.runtime.embedding_judge import MODELO_POR_OMISION, EmbeddingJudge  # noqa: E402
+
+_torch.set_num_threads(1)
+# `set_num_interop_threads` exige llamarse antes del primer trabajo paralelo. Si algo lo arranco
+# antes, el intra-op ya esta limitado, que es lo que importa para compartir la maquina.
+with contextlib.suppress(RuntimeError):
+    _torch.set_num_interop_threads(1)
+del _torch
 
 OP_CERRAR: int = 0
 OP_LISTO: int = 1
