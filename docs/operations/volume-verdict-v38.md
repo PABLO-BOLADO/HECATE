@@ -35,7 +35,7 @@
 | 29–30 | Validación (A/B intercalado, 1000 tareas) | **no empezados** |
 | 31 | Este veredicto | **hecho** |
 | 32 | ADR 0037 | **hecho** (`docs/adr/0037-release-v38.md`) |
-| 33 | Release | **autorizado y no ejecutado**: ver abajo |
+| 33 | Release | **hecho**: `v3.8.0-rc1` en el commit `1db136d`, publicado y confirmado en `origin` |
 
 ## La regla aplicada, literalmente
 
@@ -72,10 +72,9 @@ ni la validación A/B. No es un olvido: es el 0 de 22 de la tabla.
 | Coste en CPU del federado | 596 decodificaciones por paquete, sin medir | medir tiempo de pared, no sólo bytes |
 | Umbral 0,90 de captura de margen | 0 de 20 pares lo alcanza con 20 tareas | más tareas por par, o bajar el umbral con su justificación |
 
-## El ticket 33, y por qué no está hecho
+## El ticket 33: hecho, y el defecto que hubo que arreglar para hacerlo
 
-**Autorizado no es hecho.** El tag `v3.8.0-rc1` exige una cadena que toca siete ficheros y que
-`verify.sh` comprueba en cadena:
+La cadena tocó siete ficheros y `verify.sh` la comprueba en orden:
 
 1. `Cargo.toml` → `3.8.0-rc1` (la forma `-rc1` pasa el guardián; `-rc.1` lo rompe, medido en el
    ticket 2 del prompt 58).
@@ -85,6 +84,14 @@ ni la validación A/B. No es un olvido: es el 0 de 22 de la tabla.
    `3.8.0-rc1` pasa a ser `3.9.0`.
 5. `bash scripts/tag-release.sh`, que exige árbol limpio **y** `HEAD == origin/main`.
 
-Saltarse cualquiera de esos cinco deja el repositorio en rojo. Se deja escrito el procedimiento en
-vez de ejecutarlo a medias: un tag sobre un árbol que no verifica es exactamente el fallo que
-`tag-release.sh` existe para impedir.
+**El paso 4 falló la primera vez, y no por el contenido sino por la forma.** `scripts/check_metrics.py`
+exigía `\d+\.\d+\.\d+` **sin sufijo** en seis patrones: `Published version`, `Next planned version`,
+la cabecera del README, la nota de versionado, `CITATION.cff` y el encabezado del CHANGELOG. Un
+release candidate habría fallado el paso 15 de `verify.sh` por llamarse `-rc1`.
+
+Eso responde con medición a la pregunta que el prompt 58 dejó abierta: allí se comprobó que `-rc1` **no**
+rompía `count-tests.sh`, y era cierto. Lo que rompía era `check_metrics.py`, que nadie había probado
+con un sufijo. Los seis patrones admiten ahora `(?:-[A-Za-z0-9.]+)?`.
+
+**Resultado:** `v3.8.0-rc1` creado sobre `1db136d`, publicado y confirmado en `origin` por
+`tag-release.sh`, con las cuatro condiciones en verde.
