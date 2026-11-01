@@ -1,0 +1,143 @@
+{
+  "split": "test",
+  "modelo": "ncm-transformer-v1-d64.pt",
+  "documentos": [
+    {
+      "ruta": "docs/adr/0018-transport-frame-length.md",
+      "bytes": 6182,
+      "tokens": 2651,
+      "ncm": 1970,
+      "lzma": 2904,
+      "bz2": 2854,
+      "zlib": 2844,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/adr/0027-category-error-and-restoration.md",
+      "bytes": 9629,
+      "tokens": 4307,
+      "ncm": 3642,
+      "lzma": 3952,
+      "bz2": 3784,
+      "zlib": 4008,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/architecture/expert-catalog.md",
+      "bytes": 6650,
+      "tokens": 2837,
+      "ncm": 2252,
+      "lzma": 3056,
+      "bz2": 2940,
+      "zlib": 3033,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/architecture/utility-matching.md",
+      "bytes": 6033,
+      "tokens": 2673,
+      "ncm": 2055,
+      "lzma": 2848,
+      "bz2": 2717,
+      "zlib": 2816,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/audit/goal-audit.md",
+      "bytes": 16090,
+      "tokens": 6888,
+      "ncm": 4943,
+      "lzma": 6900,
+      "bz2": 6585,
+      "zlib": 7110,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/benchmarks/coverage.md",
+      "bytes": 3291,
+      "tokens": 1530,
+      "ncm": 1273,
+      "lzma": 1708,
+      "bz2": 1689,
+      "zlib": 1638,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-recovery-audit.md",
+      "bytes": 8501,
+      "tokens": 3979,
+      "ncm": 3161,
+      "lzma": 3748,
+      "bz2": 3607,
+      "zlib": 3796,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/benchmarks/netem.md",
+      "bytes": 4568,
+      "tokens": 2011,
+      "ncm": 1427,
+      "lzma": 2308,
+      "bz2": 2300,
+      "zlib": 2258,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/benchmarks/soak-test.md",
+      "bytes": 5531,
+      "tokens": 2524,
+      "ncm": 1868,
+      "lzma": 2588,
+      "bz2": 2521,
+      "zlib": 2533,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/data-architecture/profiling.md",
+      "bytes": 9310,
+      "tokens": 4212,
+      "ncm": 3095,
+      "lzma": 4436,
+      "bz2": 4272,
+      "zlib": 4468,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/deep-research/decomposition.md",
+      "bytes": 8003,
+      "tokens": 3627,
+      "ncm": 2784,
+      "lzma": 3916,
+      "bz2": 3847,
+      "zlib": 3922,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/research/03-dual-mode-local-cluster.md",
+      "bytes": 16685,
+      "tokens": 7060,
+      "ncm": 5071,
+      "lzma": 6340,
+      "bz2": 6118,
+      "zlib": 6579,
+      "roundtrip": true
+    },
+    {
+      "ruta": "docs/telomerase.md",
+      "bytes": 7132,
+      "tokens": 3146,
+      "ncm": 2312,
+      "lzma": 3520,
+      "bz2": 3400,
+      "zlib": 3484,
+      "roundtrip": true
+    }
+  ],
+  "total": {
+    "bytes": 107605,
+    "ncm": 35853,
+    "lzma": 48224,
+    "bz2": 46634,
+    "zlib": 48489
+  }
+}
