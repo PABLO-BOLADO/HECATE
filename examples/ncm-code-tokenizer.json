@@ -1,0 +1,125 @@
+{
+  "manifiesto": "examples/ncm-code-manifest.txt",
+  "fragmento": "ncm-transformer-v1-d64.pt",
+  "tope_de_grupo": 8,
+  "umbral_pct": 25.0,
+  "documentos": 12,
+  "tokens_bpe": 260446,
+  "bytes_texto": 466352,
+  "tamano_modelo_bytes": 2783281,
+  "variantes": {
+    "estricto": {
+      "grupos": 155457,
+      "grupos_de_uno": 101970,
+      "longitud_media": 1.6754,
+      "reduccion_pct": 40.31
+    },
+    "relajado": {
+      "grupos": 79744,
+      "grupos_de_uno": 3,
+      "longitud_media": 3.266,
+      "reduccion_pct": 69.38
+    }
+  },
+  "mejor_variante": "relajado",
+  "mejor_reduccion_pct": 69.38,
+  "se_cumple": true,
+  "por_documento": [
+    {
+      "ruta": "crates/core/hecate-node/src/ingress.rs",
+      "sha256": "e6166e35e6f6b9e8472645c0eaae9b552d575d7913eaefdcb62d3420a5b89abb",
+      "bytes_texto": 300825,
+      "tokens_bpe": 167000,
+      "estricto": 98734,
+      "relajado": 50732
+    },
+    {
+      "ruta": "crates/core/mesh-discovery/src/lib.rs",
+      "sha256": "e0a3dc35b4023ec7fa732a8b904843d3dac9bb0c9af4ec0e5fdb4dbf387d9a4c",
+      "bytes_texto": 27625,
+      "tokens_bpe": 15466,
+      "estricto": 9060,
+      "relajado": 4630
+    },
+    {
+      "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+      "sha256": "3a91bf4f8560f1366fcaf58f36a63140336040181e32e6fd8c92b12039cb483b",
+      "bytes_texto": 39092,
+      "tokens_bpe": 23377,
+      "estricto": 13214,
+      "relajado": 6852
+    },
+    {
+      "ruta": "crates/core/mesh-profiler/src/lib.rs",
+      "sha256": "f92a86b270defc5e5b6d7968f9fca1e067ef5fa6a56e5ddfac243072f869fd2b",
+      "bytes_texto": 2697,
+      "tokens_bpe": 1323,
+      "estricto": 959,
+      "relajado": 480
+    },
+    {
+      "ruta": "crates/core/mesh-proto/src/lib.rs",
+      "sha256": "083755bf9c48988ce947f85d6ea537537eab78966d75c8366c768b5966a81698",
+      "bytes_texto": 10826,
+      "tokens_bpe": 6221,
+      "estricto": 3765,
+      "relajado": 1919
+    },
+    {
+      "ruta": "crates/core/mesh-router/src/bayesian_peer.rs",
+      "sha256": "4159e5246b8f560579bc2c7c8c5fe123b72c02600a06e4ef88db2d50d4cc08d9",
+      "bytes_texto": 22779,
+      "tokens_bpe": 12728,
+      "estricto": 7812,
+      "relajado": 3975
+    },
+    {
+      "ruta": "crates/core/mesh-scheduler/src/lib.rs",
+      "sha256": "494c9a0b2e4e7ec335098d059cb41a7f172b496ce8a0ddcc801ffdc6cb56fe87",
+      "bytes_texto": 9064,
+      "tokens_bpe": 5157,
+      "estricto": 3208,
+      "relajado": 1647
+    },
+    {
+      "ruta": "crates/core/mesh-worker-net/src/lib.rs",
+      "sha256": "1da63cbf09d4273cae95503f3371c2127ceb981d293146f40405b2198b8864c9",
+      "bytes_texto": 7754,
+      "tokens_bpe": 4119,
+      "estricto": 2529,
+      "relajado": 1282
+    },
+    {
+      "ruta": "python/hecate/ncm_entropy/arithmetic.py",
+      "sha256": "4bc678b228ffd73d3894c711a34d8a1db5f5924a30caaf28e09ec6e909a9d9d5",
+      "bytes_texto": 11449,
+      "tokens_bpe": 6787,
+      "estricto": 4270,
+      "relajado": 2184
+    },
+    {
+      "ruta": "python/hecate/ncm_entropy/category.py",
+      "sha256": "b66d76af357965a49fca91082ebcd96743047d9313eb970cc9bea979c2c12d20",
+      "bytes_texto": 11214,
+      "tokens_bpe": 5458,
+      "estricto": 4028,
+      "relajado": 2014
+    },
+    {
+      "ruta": "python/hecate/ncm_entropy/residual.py",
+      "sha256": "b4a4b4beefbe306ed4eae170b237cdd36ff7f9a8f1a6b34c1298407deb427740",
+      "bytes_texto": 6516,
+      "tokens_bpe": 3377,
+      "estricto": 2565,
+      "relajado": 1283
+    },
+    {
+      "ruta": "python/hecate/ncm_tokenizer/subword.py",
+      "sha256": "7fc45467fafc066d55a8f90a03c63216f681ea19f3a3aeea35e896c10d8d869e",
+      "bytes_texto": 16511,
+      "tokens_bpe": 9433,
+      "estricto": 5313,
+      "relajado": 2746
+    }
+  ]
+}
