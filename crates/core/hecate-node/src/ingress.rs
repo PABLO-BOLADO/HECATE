@@ -1634,9 +1634,25 @@ impl IngressState {
             skill_top_k: config.skill_top_k.clamp(1, SKILL_TOP_K_MAX),
             skill_aggregate: config.skill_aggregate,
             evaluate_quality: config.evaluate_quality,
-            evaluator: config
-                .evaluator
-                .unwrap_or_else(|| Arc::new(mesh_quality::quality::MockEvaluator::new())),
+            // El juez por omision, y por que cambio.
+            //
+            // Hasta la v3.8.1 esto era `MockEvaluator`, que puntua `0,55·longitud +
+            // 0,45·cobertura_del_prompt`. El ADR 0033 lo midio: **un loro que repite el enunciado
+            // gana a la referencia correcta en 140 de 140 tareas**, y el 90,76 % de la nota lo
+            // explica el numero de caracteres. Con ese juez, ninguna politica basada en contenido
+            // puede ganar, y de ahi que `utility_matching` lleve cinco releases por debajo de la
+            // constante.
+            //
+            // `EmbeddingJudgeClient` compara la respuesta con la **referencia del banco** por
+            // similitud coseno, y cae al Jaccard cuando el prompt no trae referencia, cuando el
+            // sidecar no arranca o cuando se cae. La caida esta medida y contada en `servidas` /
+            // `caidas`, asi que un operador ve el estado en vez de descubrirlo por las notas.
+            //
+            // Se construye **perezoso** a proposito: ver [`EmbeddingJudgeClient::perezoso`]. Un
+            // nodo que nunca puntua no arranca un interprete de Python con `torch`.
+            evaluator: config.evaluator.unwrap_or_else(|| {
+                Arc::new(mesh_quality::embedding_judge_rpc::EmbeddingJudgeClient::perezoso())
+            }),
             telomerase_rounds: Arc::clone(&counters.rounds),
             telomerase_revision: Arc::clone(&counters.revision),
             telomerase_contributors: Arc::clone(&counters.contributors),

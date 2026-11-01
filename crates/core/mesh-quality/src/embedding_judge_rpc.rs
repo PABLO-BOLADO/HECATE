@@ -97,6 +97,11 @@ pub struct EmbeddingJudgeClient {
     caidas: AtomicU64,
     /// El estado, para publicarlo sin volver a intentar arrancar.
     estado: Mutex<EstadoDelSidecar>,
+    /// Arranque pendiente: `(script, python)`. `None` = ya se intento o nunca se intenta.
+    ///
+    /// Es lo que hace posible [`Self::perezoso`]: construir el cliente sin pagar los segundos de
+    /// cargar el modelo, y arrancarlo en la primera puntuacion de verdad.
+    pendiente: Mutex<Option<(PathBuf, PathBuf)>>,
 }
 
 impl std::fmt::Debug for Enlace {
@@ -278,6 +283,7 @@ impl EmbeddingJudgeClient {
             servidas: AtomicU64::new(0),
             caidas: AtomicU64::new(0),
             estado: Mutex::new(estado),
+            pendiente: Mutex::new(None),
         }
     }
 
@@ -290,12 +296,93 @@ impl EmbeddingJudgeClient {
             servidas: AtomicU64::new(0),
             caidas: AtomicU64::new(0),
             estado: Mutex::new(EstadoDelSidecar::NoArranco),
+            pendiente: Mutex::new(None),
         }
     }
 
+    /// Como [`Self::nuevo`], pero **sin arrancar el sidecar hasta la primera puntuación**.
+    ///
+    /// # Por qué existe este constructor, y no se usa `nuevo` en su lugar
+    ///
+    /// Porque arrancar el sidecar cuesta segundos: es un intérprete de Python que importa `torch` y
+    /// carga un modelo de 90 MB. `IngressState::new` se construye una vez por nodo en producción
+    /// —ahí el coste es correcto y hasta deseable, porque se paga al arrancar y no en la primera
+    /// petición— pero **también** se construye en cada test que monta un nodo.
+    ///
+    /// Medido en el prompt 61 con el defecto contrario: un proceso `torch` de más compitiendo con
+    /// tests que miden reloj llevó la emulación de red de 24 s a 872 s. Multiplicarlo por cada test
+    /// de `hecate-node` haría la suite inusable, y el fallo aparecería en tests que no tienen nada
+    /// que ver con el juez.
+    ///
+    /// Con este constructor, un nodo que nunca puntúa —el caso de la mayoría de los tests, que usan
+    /// `score()` sobre prompts sin referencia en el banco y caen al Jaccard antes de tocar el
+    /// sidecar— **no arranca ningún proceso**. Un nodo que sí puntúa paga el coste una vez.
+    #[must_use]
+    pub fn perezoso() -> Self {
+        let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let script = raiz.join("scripts").join("embedding_judge_sidecar.py");
+        let python = {
+            let venv = raiz.join(".venv").join("Scripts").join("python.exe");
+            if venv.is_file() {
+                venv
+            } else {
+                PathBuf::from("python")
+            }
+        };
+        Self {
+            proceso: Mutex::new(None),
+            reserva: ReferenceEvaluator::new(),
+            servidas: AtomicU64::new(0),
+            caidas: AtomicU64::new(0),
+            estado: Mutex::new(EstadoDelSidecar::NoArranco),
+            pendiente: Mutex::new(Some((script, python))),
+        }
+    }
+
+    /// Arranca el sidecar si el arranque estaba pendiente. Idempotente.
+    ///
+    /// # Por qué toma `&self` y no `&mut self`
+    ///
+    /// Porque el cliente se comparte como `Arc<dyn QualityEvaluator>` y `score(&self, ...)` no
+    /// puede pedir mutabilidad. El estado mutable vive en los `Mutex`, que es la misma decisión que
+    /// el resto del tipo.
+    fn asegurar_arranque(&self) {
+        let Some((script, python)) = self
+            .pendiente
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take()
+        else {
+            return;
+        };
+        let mut guardia = self
+            .proceso
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if guardia.is_some() {
+            return;
+        }
+        let (enlace, estado) = match Enlace::arrancar(&script, &python) {
+            Some(enlace) => (Some(enlace), EstadoDelSidecar::Disponible),
+            None => (None, EstadoDelSidecar::NoArranco),
+        };
+        *guardia = enlace;
+        drop(guardia);
+        *self
+            .estado
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = estado;
+    }
+
     /// El estado actual del sidecar.
+    ///
+    /// Si el arranque era perezoso y aún no se había intentado, **lo intenta aquí**. Es deliberado:
+    /// `estado()` es lo que consulta un operador (y lo que usan los tests para decidir si pueden
+    /// medir), y devolver `NoArranco` para un cliente que nunca lo intentó sería una respuesta falsa
+    /// con la misma forma que la verdadera.
     #[must_use]
     pub fn estado(&self) -> EstadoDelSidecar {
+        self.asegurar_arranque();
         *self
             .estado
             .lock()
@@ -325,6 +412,7 @@ impl EmbeddingJudgeClient {
             // significa «no hay respuesta».
             return 0.0;
         }
+        self.asegurar_arranque();
         let mut guardia = self
             .proceso
             .lock()
@@ -357,6 +445,7 @@ impl EmbeddingJudgeClient {
         if pares.is_empty() {
             return Vec::new();
         }
+        self.asegurar_arranque();
         let mut guardia = self
             .proceso
             .lock()
@@ -602,6 +691,35 @@ mod pruebas {
             "el embeddings tiene que ganar al Jaccard en las {} parafrasis, y gano en {mejores}",
             casos.len()
         );
+    }
+
+    /// El arranque perezoso arranca cuando se le pregunta, y solo entonces.
+    ///
+    /// # Que se comprueba
+    ///
+    /// Que `perezoso()` no deja el cliente en un estado en el que `estado()` mienta. Un cliente
+    /// perezoso que nunca se arrancase devolveria `NoArranco` para siempre, y ese valor es
+    /// indistinguible del de un sidecar que de verdad no arranco. `estado()` tiene que resolver la
+    /// duda, no repetirla.
+    ///
+    /// # Por que esto importa para la suite
+    ///
+    /// `IngressState::new` construye el juez en cada test de `hecate-node`. Con un constructor
+    /// ansioso, cada uno de esos tests arrancaria un interprete de Python con `torch`. Medido en el
+    /// prompt 61: un solo proceso `torch` de mas llevo la emulacion de red de 24 s a 872 s. Con
+    /// arranque perezoso, un nodo que no puntua no arranca nada.
+    #[test]
+    fn el_arranque_perezoso_se_resuelve_al_preguntar() {
+        let juez = EmbeddingJudgeClient::perezoso();
+        let estado = juez.estado();
+        assert_ne!(
+            estado,
+            EstadoDelSidecar::Caido,
+            "un cliente recien construido no puede estar caido: solo arranco o no arranco"
+        );
+        // La segunda pregunta no vuelve a arrancar nada: el estado ya es el definitivo.
+        assert_eq!(juez.estado(), estado, "estado() tiene que ser estable");
+        println!("perezoso -> {estado:?}");
     }
 
     /// El contrato de cuatro notas: buena, mala, parafrasis y vacia.

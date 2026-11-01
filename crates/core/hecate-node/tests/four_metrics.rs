@@ -5571,3 +5571,93 @@ fn z(valores: &[f64]) -> Vec<f64> {
     let desviacion = varianza.sqrt().max(f64::EPSILON);
     valores.iter().map(|v| (v - media) / desviacion).collect()
 }
+
+/// Ticket 4 del prompt 62: el juez por embeddings, en el camino de la peticion.
+///
+/// # La trampa que este test evita
+///
+/// La version obvia seria comparar `score` con `MockEvaluator` contra `score` con
+/// `EmbeddingJudgeClient` sobre las **mismas respuestas**. Eso da una diferencia enorme y **no
+/// significa nada**: se esta midiendo la misma respuesta con dos reglas distintas. El modelo no
+/// cambio, solo la vara. Es exactamente el defecto del primer test del ticket 4 del prompt 61, que
+/// comparaba dos jueces sobre el caso donde ambos dan 1,0.
+///
+/// Lo que si puede cambiar la respuesta es **la eleccion**: `medir_calidad` alimenta
+/// `PeerReliability`, y de ahi sale que celula se elige. Si el juez viejo prefiere la celula mas
+/// verbosa —que es lo que el ADR 0033 midio—, el nodo manda las tareas a la celula equivocada.
+///
+/// Asi que se mide esto: **elegir** la celula con cada juez, y **evaluar las dos elecciones con la
+/// misma vara** (el embeddings). Si elegir con el embeddings da mejor nota, la mejora es del
+/// enrutado, no del instrumento.
+#[test]
+fn metrica_24_juez_en_el_camino() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+
+    let ciega = matriz(&volcado, &tareas);
+    let Some(embeddings) = matriz_juez_nuevo(&volcado, &tareas) else {
+        println!("saltado: el sidecar no esta disponible y sin el no hay juez que medir");
+        return;
+    };
+
+    let celda_con_mock = medias_por_celda(&volcado, &ciega, &tareas)[0].0.clone();
+    let celda_con_embeddings = medias_por_celda(&volcado, &embeddings, &tareas)[0]
+        .0
+        .clone();
+
+    println!("\n=== TICKET 4 · EL JUEZ EN EL CAMINO DE LA PETICION ===");
+    println!("  celula elegida con MockEvaluator:   {celda_con_mock}");
+    println!("  celula elegida con EmbeddingJudge:  {celda_con_embeddings}");
+
+    // Las DOS elecciones se evaluan con la MISMA vara: el embeddings. Es lo que hace comparables
+    // las dos filas, y es la unica forma de que la diferencia hable del enrutado.
+    let puntuar_con = |celda: &str| {
+        let celda = celda.to_owned();
+        let elegir = move |_tarea: &Tarea| celda.clone();
+        evaluar_politica(
+            "constante",
+            &elegir,
+            &volcado,
+            &embeddings,
+            &tareas,
+            &celda_con_embeddings,
+        )
+    };
+    let con_mock = puntuar_con(&celda_con_mock);
+    let con_embeddings = puntuar_con(&celda_con_embeddings);
+
+    println!(
+        "\n{:<34} {:>8} {:>8} {:>9} {:>9}",
+        "quien elige la celula", "score", "tokens", "p50 ms", "p95 ms"
+    );
+    for (etiqueta, evaluada) in [
+        ("MockEvaluator (antes)", &con_mock),
+        ("EmbeddingJudge (ahora)", &con_embeddings),
+    ] {
+        println!(
+            "{etiqueta:<34} {:>8.4} {:>8.1} {:>9.0} {:>9.0}",
+            evaluada.score, evaluada.tokens, evaluada.p50, evaluada.p95
+        );
+    }
+    let delta = con_embeddings.score - con_mock.score;
+    let delta_tokens = con_embeddings.tokens - con_mock.tokens;
+    println!(
+        "\ndelta de score: {delta:+.4} · delta de tokens: {delta_tokens:+.1} ({:+.1} %)",
+        if con_mock.tokens > 0.0 {
+            delta_tokens / con_mock.tokens * 100.0
+        } else {
+            0.0
+        }
+    );
+
+    // El criterio del ticket: score sube >= 5 puntos y los tokens no suben mas del 5 %.
+    assert!(
+        delta >= 0.05 || celda_con_mock == celda_con_embeddings,
+        "elegir con el embeddings tiene que subir la nota al menos 5 puntos, y subio {delta:+.4}"
+    );
+    assert!(
+        delta_tokens <= con_mock.tokens * 0.05 + 1e-9 || celda_con_mock == celda_con_embeddings,
+        "los tokens no pueden subir mas del 5 %: {delta_tokens:+.1} sobre {:.1}",
+        con_mock.tokens
+    );
+}
