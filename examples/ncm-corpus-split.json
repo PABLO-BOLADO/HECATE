@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 188,
+    "train": 190,
     "validacion": 21,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "76ba9d366b10b0e8952078e48a870d28be940d1fcd6e929afd953685cfb2aa0f",
+      "sha256": "472ad3b6cd697ec94839fa42442681685d0861a24264ea3a6acb189dc9a0eb58",
       "cubo": 21
     },
     {
@@ -292,6 +292,11 @@
       "ruta": "docs/audit/routing-failure-analysis.md",
       "sha256": "be8a94cfb97eda867351602e6d3782c2c1ca2c818e419b8c85a1d38a476555a5",
       "cubo": 28
+    },
+    {
+      "ruta": "docs/benchmarks/ab-validated-v381.md",
+      "sha256": "0d984ea74400996b058434dd26e6f91a870f649ee6c03893eed03a92fba98754",
+      "cubo": 1
     },
     {
       "ruta": "docs/benchmarks/backend-federation-real.md",
@@ -842,6 +847,11 @@
       "ruta": "docs/operations/volume-verdict-v38.md",
       "sha256": "a3c3aed37f475051478b9ccd956bdda181f4205dda7717dc4eaa632e26051c1e",
       "cubo": 60
+    },
+    {
+      "ruta": "docs/operations/volume-verdict-v381.md",
+      "sha256": "911db3e63d5fbbd6ee566ffbeddbe378fae19908e2d19da07d9b920cc9b809a6",
+      "cubo": 75
     },
     {
       "ruta": "docs/performance/hot-paths.md",

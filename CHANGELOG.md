@@ -7,6 +7,68 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.8.1] - 2026-11-02
+
+> **Cuatro capacidades enviadas, una activa.** El prompt 61 empieza por el problema contrario al de
+> las releases anteriores: habia capacidades medidas y validadas que nunca llegaban al codigo de
+> produccion. La Fase 0 las envia. Y al medirlas se descubre que tres no pueden cambiar una
+> respuesta, porque no estan en el camino de la peticion.
+
+### Enviado a codigo de produccion
+
+- **NCM federada** (`crates/core/mesh-worker-net/src/ncm_federated.rs`). Codec de cable con residual
+  por rango y varint LEB128: **39,6 % de ahorro medio** sobre el `json` equivalente (31 B contra 48 B
+  en residual, 26 B contra 48 B en texto, 30 B contra 48 B en codigo), reconstruccion exacta 3/3. La
+  cabecera viaja en `HopHeader` con `serde(default)`, asi que un nodo viejo la ignora en vez de
+  romperse; el codec compacto la **rechaza** en vez de perderla.
+- **Tokenizador guiado** (`python/hecate/ncm_tokenizer/subword.py`). Agrupa tokens con un predictor
+  NCM: **40,00 %** de reduccion sobre `ncm-code-manifest.txt` (264 182 ids -> 158 512 grupos) y
+  **36,99 %** sobre el manifiesto de test. No se llama `NcmTokenizer` porque ese nombre ya lo ocupa
+  un tokenizador VQ con el contrato contrario.
+- **Referencia en el camino de la peticion** (`crates/core/hecate-node/src/ingress.rs`).
+  `PromptRequest::referencia` viaja hasta `medir_calidad`, que construye la nota con su origen via
+  `PoliticaDeRepartoConReferencia::puntuar`. La confianza se aplica **antes** de la EWMA y del
+  estimador bayesiano.
+- **Juez por embeddings** (`crates/core/mesh-quality/src/embedding_judge_rpc.rs`). Cliente del
+  sidecar por un protocolo binario de longitud prefijada, porque `mesh-quality` no tiene ni una
+  dependencia y no puede permitirse `serde`.
+
+### Lo que el A/B obligo a decir
+
+Solo **una de las cuatro** es alcanzable desde una peticion. Medido con `metrica_21` sobre las 140
+tareas y seis celulas, con las politicas **intercaladas** (discrepancia de orden `0.00e0`):
+
+| politica | score | tokens | desvios | coste |
+| --- | --- | --- | --- | --- |
+| constante | **0,5645** | 11,8 | 0 | 45,37 |
+| con referencia (umbral 0,60) | 0,5577 | 12,8 | 9 | 48,86 |
+
+La referencia **cuesta 0,68 puntos** de nota: pierde en 9 tareas de 140, empata en 131, no gana
+ninguna. Pasa el criterio del ticket (hasta 1 punto) y queda declarado.
+
+Las otras tres se publican como **infraestructura inerte**, no como mejora: el codec federado no lo
+invoca ningun `PeerPool`, el tokenizador solo lo usa un script de medicion, y `EmbeddingJudgeClient`
+tiene **cero construcciones** fuera de su propio fichero — `ingress.rs` sigue construyendo
+`MockEvaluator`. Publicar «Δ = 0,0000» para esas tres seria medir el caso donde la diferencia es
+imposible.
+
+### El defecto que encontro el test del juez
+
+El sidecar ponia el **numero de notas** donde la cabecera dice **longitud del cuerpo**. El cliente
+leia dos bytes de un `f64` de ocho, la lectura se desalineaba y todas las notas salian `0.0`. El
+sintoma fue un test de parafrasis fallando con «gano en 0 de 4». Arreglado, y el comentario en
+`escribir_notas` deja escrito por que.
+
+Y el sidecar, con `torch` tomando todos los nucleos, tumbo los tests de emulacion de red de
+`mesh-worker-net`: **24 s -> 872 s** y **39/40 -> 29/40** entregas. Con un solo hilo, las mismas
+notas en la mitad de tiempo (14,09 s -> 6,71 s).
+
+### Cifras
+
+- **1283 tests de Rust** definidos (1277 ejecutados, 6 ignorados) y **762 de Python**, con cobertura
+  del 94,00 % sobre un minimo del 70 %.
+- **226 documentos** y **38 ADR**. `scripts/verify.sh` en **20/20**.
+
 ## [3.8.0] - 2026-11-01
 
 > **`utility_matching` se mide por primera vez y pierde.** La `rc1` cerró la Fase 1 del prompt 59.
