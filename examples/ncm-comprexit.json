@@ -1,0 +1,88 @@
+{
+  "manifiesto": "examples/ncm-test-manifest.txt",
+  "fragmento": "ncm-transformer-v1-d64.pt",
+  "documentos": 16,
+  "dimension_oculta": 64,
+  "bytes_por_id": 2,
+  "bytes_por_estado_fp16": 128,
+  "posiciones_para_empatar_en_bytes": 64.0,
+  "fraccion_necesaria_para_4x": 256.0,
+  "reduccion_en_el_corte": 4.0,
+  "precision_con_todo_el_contexto_pct": 37.06,
+  "precision_en_el_corte_necesario_pct": 20.29,
+  "se_cumple": false,
+  "tabla": [
+    {
+      "fraccion": 1,
+      "posiciones_conservadas": 55346,
+      "precision_pct": 37.06,
+      "bytes_estados": 7084288,
+      "bytes_ids_equivalentes": 110692,
+      "reduccion_veces": 0.02
+    },
+    {
+      "fraccion": 2,
+      "posiciones_conservadas": 27670,
+      "precision_pct": 9.12,
+      "bytes_estados": 3541760,
+      "bytes_ids_equivalentes": 110680,
+      "reduccion_veces": 0.03
+    },
+    {
+      "fraccion": 4,
+      "posiciones_conservadas": 13831,
+      "precision_pct": 14.4,
+      "bytes_estados": 1770368,
+      "bytes_ids_equivalentes": 110648,
+      "reduccion_veces": 0.06
+    },
+    {
+      "fraccion": 8,
+      "posiciones_conservadas": 6914,
+      "precision_pct": 19.71,
+      "bytes_estados": 884992,
+      "bytes_ids_equivalentes": 110624,
+      "reduccion_veces": 0.12
+    },
+    {
+      "fraccion": 16,
+      "posiciones_conservadas": 3453,
+      "precision_pct": 19.78,
+      "bytes_estados": 441984,
+      "bytes_ids_equivalentes": 110496,
+      "reduccion_veces": 0.25
+    },
+    {
+      "fraccion": 32,
+      "posiciones_conservadas": 1721,
+      "precision_pct": 18.77,
+      "bytes_estados": 220288,
+      "bytes_ids_equivalentes": 110144,
+      "reduccion_veces": 0.5
+    },
+    {
+      "fraccion": 64,
+      "posiciones_conservadas": 857,
+      "precision_pct": 19.25,
+      "bytes_estados": 109696,
+      "bytes_ids_equivalentes": 109696,
+      "reduccion_veces": 1.0
+    },
+    {
+      "fraccion": 128,
+      "posiciones_conservadas": 423,
+      "precision_pct": 17.26,
+      "bytes_estados": 54144,
+      "bytes_ids_equivalentes": 108288,
+      "reduccion_veces": 2.0
+    },
+    {
+      "fraccion": 256,
+      "posiciones_conservadas": 207,
+      "precision_pct": 20.29,
+      "bytes_estados": 26496,
+      "bytes_ids_equivalentes": 105984,
+      "reduccion_veces": 4.0
+    }
+  ]
+}

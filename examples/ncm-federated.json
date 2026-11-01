@@ -1,0 +1,148 @@
+{
+  "manifiesto": "examples/ncm-test-manifest.txt",
+  "fragmento": "ncm-transformer-v1-d64.pt",
+  "compresor": "zstd",
+  "umbral_pct": 30.0,
+  "documentos": 16,
+  "paquetes": 16,
+  "bytes_texto": 123662,
+  "bytes_residuo": 48903,
+  "ahorro_pct": 60.45,
+  "tamano_modelo_bytes": 2783281,
+  "ahorro_total_bytes": 74759,
+  "paquetes_para_amortizar_el_modelo": 595.68,
+  "muestra_por_documento": 200,
+  "muestras_exactas": 16,
+  "reconstruccion_exacta_en_la_muestra": true,
+  "se_cumple": true,
+  "por_documento": [
+    {
+      "ruta": "docs/adr/0018-transport-frame-length.md",
+      "bytes_texto": 6182,
+      "bytes_residuo": 2326,
+      "posiciones": 2650,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/adr/0027-category-error-and-restoration.md",
+      "bytes_texto": 10397,
+      "bytes_residuo": 4532,
+      "posiciones": 4664,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/adr/0035-diagnosis-revised.md",
+      "bytes_texto": 6456,
+      "bytes_residuo": 2842,
+      "posiciones": 3025,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/architecture/expert-catalog.md",
+      "bytes_texto": 6650,
+      "bytes_residuo": 2631,
+      "posiciones": 2836,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/architecture/utility-matching.md",
+      "bytes_texto": 6033,
+      "bytes_residuo": 2448,
+      "posiciones": 2672,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/audit/goal-audit.md",
+      "bytes_texto": 16090,
+      "bytes_residuo": 5782,
+      "posiciones": 6887,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/benchmarks/coverage.md",
+      "bytes_texto": 3823,
+      "bytes_residuo": 1743,
+      "posiciones": 1776,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/benchmarks/inventions-ab-v39.md",
+      "bytes_texto": 3424,
+      "bytes_residuo": 1640,
+      "posiciones": 1752,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/benchmarks/ncm-recovery-audit.md",
+      "bytes_texto": 8501,
+      "bytes_residuo": 3643,
+      "posiciones": 3978,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/benchmarks/netem.md",
+      "bytes_texto": 4568,
+      "bytes_residuo": 1723,
+      "posiciones": 2010,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/benchmarks/soak-test.md",
+      "bytes_texto": 5531,
+      "bytes_residuo": 2223,
+      "posiciones": 2523,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/data-architecture/profiling.md",
+      "bytes_texto": 9310,
+      "bytes_residuo": 3637,
+      "posiciones": 4211,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/deep-research/decomposition.md",
+      "bytes_texto": 8003,
+      "bytes_residuo": 3193,
+      "posiciones": 3626,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/operations/volume-verdict-v39.md",
+      "bytes_texto": 4877,
+      "bytes_residuo": 2290,
+      "posiciones": 2532,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/research/03-dual-mode-local-cluster.md",
+      "bytes_texto": 16685,
+      "bytes_residuo": 5522,
+      "posiciones": 7059,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    },
+    {
+      "ruta": "docs/telomerase.md",
+      "bytes_texto": 7132,
+      "bytes_residuo": 2728,
+      "posiciones": 3145,
+      "muestra_comprobada": 200,
+      "muestra_exacta": true
+    }
+  ]
+}
