@@ -26,7 +26,7 @@ ningún resultado de calidad es válido.** Por eso el juez va primero aunque no 
 | **5** | Compresión de contexto con NCM | Memoria por sesión | Medio | Aplazado | Depende de 2 |
 | **6** | Cascada conformal por categoría | Precisión de escalado | Bajo | Implementado | Ya da 76,5 % frente a 66,7 % |
 | **7** | Política de reparto con fallback | Nada mientras no capture margen | Bajo | Implementado, **0,0 %** | Se construyó y no captura. Sigue por disciplina, no por resultado |
-| **8** | NCM como compresor de bytes | Nada más del NCM | Bajo | Implementado | +22,9 % sobre bz2; es el único uso del NCM que ganó |
+| **8** | NCM como compresor de bytes | Nada más del NCM | Bajo | Implementado | +22,2 % sobre bz2; es el único uso del NCM que ganó |
 | **9** | `bfloat16` como precisión de trabajo | Que quepan varias células | Bajo | Implementado | 3,85× más rápido; el coste es 0,1891 de error en el logit |
 | **10** | Skill-MoE | Enrutado por especialista | Medio | Implementado | Funciona; su valor depende del juez |
 | **11** | Telomerase (fusión de adaptadores) | Crecimiento | Alto | Implementado | Informe por fusión, no promedio |

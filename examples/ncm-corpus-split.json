@@ -2,9 +2,9 @@
   "regla": "cubo = int(sha256(ruta)[:8], 16) % 100; [0,80) train, [80,90) validacion, [90,100) test",
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto.",
   "recuento": {
-    "train": 159,
+    "train": 160,
     "validacion": 21,
-    "test": 14
+    "test": 16
   },
   "train": [
     {
@@ -484,7 +484,7 @@
     },
     {
       "ruta": "docs/benchmarks/ncm-entropy.md",
-      "sha256": "2220c9b00101f5a801967990b5a1f9b229ac836dda8cf5cdcecebc910d8d2b44",
+      "sha256": "d7818a05c778095cf6efbe0c17800301baa7b1ac2a1481a4263a317e1c1dfbc4",
       "cubo": 55
     },
     {
@@ -674,8 +674,13 @@
     },
     {
       "ruta": "docs/operations/prompt57-baseline.md",
-      "sha256": "bbedc60a259c8fb074ad4911b40c5569e0a8c4c5f8fcbcf0c50353dd43a1428c",
+      "sha256": "cfd9925da9f07c8018b99a66e66ffcaefaa3cae7c55ac81dbd1b554d984a63c1",
       "cubo": 45
+    },
+    {
+      "ruta": "docs/operations/release-decision-v39.md",
+      "sha256": "f20e7f1224ca64f5b384c2a38e3bdbf35b0c187b778804a7df55f58d4633f5b8",
+      "cubo": 40
     },
     {
       "ruta": "docs/operations/road-to-hardware.md",
@@ -774,12 +779,12 @@
     },
     {
       "ruta": "docs/research/12-technology-inventory.md",
-      "sha256": "ab4397206c6ffdb9edae8242bdf592262b9c466a8c2f952e83f6cfaecd0ead5b",
+      "sha256": "a7b2637d136f555ad5ba9482267e1a6cd116a8bdaee130a7320277753b0743c8",
       "cubo": 24
     },
     {
       "ruta": "docs/research/13-priority-matrix.md",
-      "sha256": "14f948c13f2168ee98bdbb60433fcb1d325165f2540dc4fd3a4d875ea01c7eaa",
+      "sha256": "11ff1cbb2cec2fbecbdbb38c678768609048c6d82022ab7d0b4fa96826a6ec0d",
       "cubo": 73
     },
     {
@@ -947,6 +952,11 @@
       "cubo": 90
     },
     {
+      "ruta": "docs/benchmarks/inventions-ab-v39.md",
+      "sha256": "c31f0add5606e1e4be3e01a3d79562fd2e0f390f0b8eb00b48da4b8c588b4af3",
+      "cubo": 95
+    },
+    {
       "ruta": "docs/benchmarks/ncm-recovery-audit.md",
       "sha256": "fbd2a40c82fb8474c1039a45ebc14d41b4a2b9f2d129d9f4f7d313faac556722",
       "cubo": 90
@@ -970,6 +980,11 @@
       "ruta": "docs/deep-research/decomposition.md",
       "sha256": "4d44e0baf86731fbae148856cb7e0319cae6cf3979ca43184bb2bf4bb4f8172e",
       "cubo": 96
+    },
+    {
+      "ruta": "docs/operations/volume-verdict-v39.md",
+      "sha256": "14df931b7f3f19e2ab500d7c048936f1121ad6caca3a4b0c8c8a7d3f509cd75f",
+      "cubo": 93
     },
     {
       "ruta": "docs/research/03-dual-mode-local-cluster.md",

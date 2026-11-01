@@ -122,9 +122,9 @@ sigue medido sobre el mismo conjunto de prueba **en el momento de este baseline*
 re-medirlo en la fase 0.**
 
 > **Aviso añadido al cerrar el prompt 57.** Este baseline era cierto cuando se escribió: en `04be4f7`,
-> `test` tenía 13 documentos. Al añadir `docs/adr/0035-diagnosis-revised.md`, el cubo de ese fichero
-> cayó en `test` y el conjunto pasó a **14 documentos**. La cifra se re-midió al final del prompt:
-> **2,678 bits/byte**, +22,9 % sobre bz2. Ver `docs/benchmarks/ncm-entropy.md`.
+> `test` tenía 13 documentos. Al añadir los documentos de este prompt, el conjunto pasó a **16** y la
+> cifra se re-midió dos veces: **2,720 bits/byte**, +22,2 % sobre bz2. Ver
+> `docs/benchmarks/ncm-entropy.md`, que documenta la deriva como problema estructural.
 
 ## Lo que este baseline no comprueba
 

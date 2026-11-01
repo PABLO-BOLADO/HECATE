@@ -1,0 +1,65 @@
+{
+  "generado_por": "scripts/measure-policies-ab.py",
+  "juez": "sentence-transformers/all-MiniLM-L6-v2 (coseno, corte 0,7)",
+  "nota_sobre": "notas de examples/emergence-rescored.json",
+  "tiempos_y_tokens": "generacion original de v3.6.0, NO repetida",
+  "advertencia": "utility_matching no aparece: su seleccion vive en Rust y no esta exportada",
+  "politicas": [
+    {
+      "politica": "oraculo",
+      "nota": 0.6154,
+      "tokens": 28.6,
+      "p50_ms": 2188.4,
+      "p95_ms": 13270.8
+    },
+    {
+      "politica": "constante_qwen2.5-3b",
+      "nota": 0.5645,
+      "tokens": 20.2,
+      "p50_ms": 2859.1,
+      "p95_ms": 12296.4
+    },
+    {
+      "politica": "azar_top2",
+      "nota": 0.4801,
+      "tokens": 35.7,
+      "p50_ms": 2559.4,
+      "p95_ms": 14518.5
+    },
+    {
+      "politica": "constante_llama-3.2-3b",
+      "nota": 0.4578,
+      "tokens": 41.3,
+      "p50_ms": 4910.7,
+      "p95_ms": 15202.3
+    },
+    {
+      "politica": "constante_qwen2.5-coder-0.5b",
+      "nota": 0.4109,
+      "tokens": 30.7,
+      "p50_ms": 2037.8,
+      "p95_ms": 10936.6
+    },
+    {
+      "politica": "constante_qwen2.5-0.5b",
+      "nota": 0.4015,
+      "tokens": 31.7,
+      "p50_ms": 1972.2,
+      "p95_ms": 8805.1
+    },
+    {
+      "politica": "constante_smollm2-360m",
+      "nota": 0.3748,
+      "tokens": 42.0,
+      "p50_ms": 2876.3,
+      "p95_ms": 11433.7
+    },
+    {
+      "politica": "constante_smollm2-135m",
+      "nota": 0.286,
+      "tokens": 75.8,
+      "p50_ms": 8833.7,
+      "p95_ms": 10031.8
+    }
+  ]
+}
