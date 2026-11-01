@@ -67,6 +67,37 @@ def cargo_version() -> str:
     return version
 
 
+FORMATO_VERSION = re.compile(r"^\d+\.\d+\.\d+(-[A-Za-z0-9][A-Za-z0-9.]*)?$")
+"""Formato admitido de versión: `X.Y.Z` o `X.Y.Z-algo`.
+
+El prompt 58 lo necesitó porque un release `-rc1` era imposible de emitir. Al mirarlo de cerca,
+resultó que **nadie validaba el formato**: esta comprobación solo comparaba cadenas entre ficheros,
+así que una versión tan inválida como `3.10.0rc1` (sin guion) o `3.10` habría pasado todas las
+puertas mientras los seis ficheros dijeran lo mismo. Seis fuentes que se copian la una a la otra no
+son una verificación; eso ya se aprendió en el prompt 46 con `NEXT_VERSION`.
+"""
+
+
+def check_formato(version: str) -> bool:
+    """Comprueba que la versión tiene una forma válida antes de compararla con nada.
+
+    Args:
+        version: Versión declarada en `Cargo.toml`.
+
+    Returns:
+        `True` si el formato es `X.Y.Z` o `X.Y.Z-algo`.
+    """
+    if not FORMATO_VERSION.match(version):
+        fail(
+            f"Cargo.toml declara {version!r}, que no es X.Y.Z ni X.Y.Z-sufijo. "
+            "Comparar una versión mal formada contra los demás ficheros no detecta nada: si los "
+            "seis dicen lo mismo, todos pasan"
+        )
+        return False
+    ok(f"formato de versión válido: {version}")
+    return True
+
+
 def check_pyproject(expected: str) -> bool:
     data = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))
     project = data.get("project", {})
@@ -272,6 +303,7 @@ def main() -> int:
     ok(f"Cargo.toml (fuente) = {version}")
     healthy = all(
         [
+            check_formato(version),
             check_pyproject(version),
             check_changelog(version),
             check_citation(version),

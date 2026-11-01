@@ -84,14 +84,31 @@ VERSION="$(
 # única política que se puede deducir sin juicio humano. Un salto de mayor (`1.9.0` → `2.0.0`) es
 # una decisión que se toma cambiando la versión, no la proyección: aquí no hay forma de adivinar
 # si el próximo release rompe compatibilidad, y fingir que sí sería peor que no intentarlo.
+#
+# --- sufijos de pre-release (prompt 58, ticket 2) ---------------------------------
+# Un release `3.10.0-rc1` tiene que poder pasar por aquí: si no, la única salida es mentir (poner
+# `3.10.0` sin serlo) o no etiquetar. Lo que había antes NO se rompía con `-rc1` —el `awk` parte
+# por puntos y sólo mira los dos primeros campos— pero sí con `-rc.1`, que es la forma que escribe
+# cualquiera que respete semver al pie de la letra: cuatro campos, y el `awk` salía con 1.
+#
+# Así que se separa el sufijo ANTES de derivar. La línea que había después, comprobando
+# `^[0-9]+\.[0-9]+\.0$` sobre la versión derivada, era **código muerto**: el `awk` sólo puede
+# emitir `X.Y.0`, así que jamás podía fallar. Daba la falsa impresión de que validaba algo. Ahora
+# se valida la versión de ENTRADA, que es lo que sí puede venir mal.
+BASE_VERSION="${VERSION%%-*}"
+SUFIJO=""
+[[ "$VERSION" == *-* ]] && SUFIJO="-${VERSION#*-}"
+[[ "$BASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+    die "versión de Cargo.toml no válida: '$VERSION' (se espera X.Y.Z o X.Y.Z-algo)"
+[[ -z "$SUFIJO" || "$SUFIJO" =~ ^-[A-Za-z0-9][A-Za-z0-9.]*$ ]] ||
+    die "sufijo de versión no válido en '$VERSION'"
+
 NEXT_VERSION="$(
-    printf '%s' "$VERSION" | awk -F. '
-        NF == 3 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ { printf "%s.%d.0\n", $1, $2 + 1; exit }
-        { exit 1 }
+    printf '%s' "$BASE_VERSION" | awk -F. '
+        { printf "%s.%d.0\n", $1, $2 + 1; exit }
     '
-)" || die "no se pudo derivar la siguiente versión de '$VERSION' (¿no es X.Y.Z?)"
-[[ "$NEXT_VERSION" =~ ^[0-9]+\.[0-9]+\.0$ ]] ||
-    die "siguiente versión derivada no válida: '$NEXT_VERSION'"
+)" || die "no se pudo derivar la siguiente versión de '$BASE_VERSION'"
+[[ -n "$NEXT_VERSION" ]] || die "siguiente versión derivada vacía para '$BASE_VERSION'"
 
 # --- tests de Rust: se listan, no se ejecutan -----------------------------------
 RUST_TESTS="$(
