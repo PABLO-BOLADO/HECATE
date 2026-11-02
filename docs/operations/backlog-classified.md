@@ -27,11 +27,10 @@ Regla 8 persigue.
 | clasificación | filas | ADR que la sostiene |
 | --- | ---: | --- |
 | **CERRAR** → ya cerrado | 63 | — (evidencia en T1) |
-| **FALSAR** → ya falsado | 7 | la cifra, en §5 |
+| **FALSAR** → ya falsado | 8 | la cifra, en §5 |
 | **ELIMINAR** | 31 | 0048, 0049, 0051 |
 | **BLOQUEADO** | 10 | 0046, 0051 |
 | **CERRAR** → pendiente | 9 | backlog (11 trabajos) |
-| por resolver en este prompt | 1 | T13 (`P68-25`) |
 | **total** | **121** | |
 
 De las 19 filas abiertas o bloqueadas salen **once trabajos únicos**. Los prompts 67 y 68 volvieron a
@@ -70,7 +69,7 @@ plan. Los 31 eliminados no cambian lo que el binario responde ni hoy ni en el pr
 tiene una sola línea de código (son 0 coincidencias en `crates/`, `python/` y `scripts/`). Un ticket
 sin código no puede activarse, y la Regla 8 exige activación.
 
-## 5 · Los siete falsados, con su cifra
+## 5 · Los ocho falsados, con su cifra
 
 | ticket | hipótesis | cifra | dónde |
 | --- | --- | --- | --- |
@@ -79,6 +78,7 @@ sin código no puede activarse, y la Regla 8 exige activación.
 | `P64-32` | la siguiente versión es `v3.10.0` | se emitió `v3.9.0` | `Cargo.toml`, tag |
 | `P65-13` / `P66-06` | híbrido #1: calidad a cambio de coste | la banda contiene 5 de 6 y `qwen2.5-3b` gana en μ **y** en tokens | `docs/benchmarks/hybrid-1-v39.md` |
 | `P68-21` | contabilidad incremental cierra el gap de 0,0143 | el criterio compara un incremento con un total: **cumple hasta en 21,5 tokens** | `docs/operations/prompt68-baseline.md` §3 |
+| `P68-25` | el estado oculto del prefill predice dónde falla la constante | **AUC 0,7563**, IC95 [0,6605, 0,8449], umbral 0,80 | `examples/hidden-signal.json`, ADR 0047 |
 
 Nota sobre `P68-21`: es el falsado que más importa de este prompt. No se cerró como «casi» ni se
 reimplementó para que pasara; se publicó que el criterio no discrimina.
@@ -96,6 +96,7 @@ distintas es lo que infló el backlog durante cinco prompts.
 
 ## 7 · Lo que este ticket cambia en el enunciado
 
-El prompt 69 pedía «cerrar los 118 tickets». Los tickets heredados eran **121**, los abiertos de
-verdad **81** con la clasificación de T1, y el trabajo pendiente **once**. Las cifras del enunciado no
-se redondean en este documento: se sustituyen por las que salen de la tabla.
+El prompt 69 pedía «cerrar los 118 tickets». Los tickets heredados eran **121**, los resueltos de
+verdad **71** (63 cerrados con evidencia y 8 falsados con su cifra), y el trabajo pendiente detrás de
+las **19 filas abiertas** son **once trabajos**. Las cifras del enunciado no se redondean en este
+documento: se sustituyen por las que salen de la tabla.

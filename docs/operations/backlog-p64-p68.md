@@ -22,10 +22,16 @@ El prompt 69 abre con una tabla y una cifra: **158 tickets, 40 cerrados, 118 abi
 La suma de la columna es correcta, y por eso el error es fácil de no ver: **158 incluye los 37
 tickets que el propio prompt 69 propone**. Al restarles los 40 cerrados, los 37 se cuentan como
 deuda heredada **y** como trabajo de este prompt. Los tickets realmente heredados son
-`158 − 37 = 121`, y los realmente abiertos al empezar, `121 − 40 = 81`.
+`158 − 37 = 121`.
 
-No es una errata sin consecuencias: es la diferencia entre un backlog de 81 y uno de 118, y
-entre «cerrar 103» (imposible) y «cerrar 110 de 121» con once trabajos únicos detrás.
+La segunda cifra tampoco se sostiene. La tabla de §3, hecha contando fila a fila, da **71 resueltos**
+(63 cerrados con evidencia y 8 falsados con su número) y **19 abiertos** (9 abiertos y 10 bloqueados),
+no 40 cerrados y 118 abiertos. La razón de la diferencia es la misma de siempre: **nadie llevaba la
+cuenta**, así que el resumen se escribía de memoria y salía corto en cierres y largo en deuda.
+
+No es una errata sin consecuencias: es la diferencia entre «cerrar 103» —imposible— y cerrar **31 con
+ADR**, dejar **20 filas abiertas que son once trabajos** y resolver el resto con la evidencia que ya
+existe.
 
 ### 1.1 La segunda corrección: los números de ticket del prompt no apuntan a lo que dice
 
@@ -167,7 +173,7 @@ los mismos trabajos con otro número: `B1`…`B5` son la vía B y `C1`…`C6` la
 | `P68-22` | `CascadaDiff` — verificar solo donde la constante fallaría | **eliminado** | no | no | - | 0 coincidencias de `CascadaDiff` — ADR 0049 |
 | `P68-23` | `CascadaCache` — cachear verificaciones por embedding | **eliminado** | no | no | - | 0 coincidencias de `CascadaCache` — ADR 0049 |
 | `P68-24` | `CascadaLazy` — verificar solo cuando la confianza es baja | **eliminado** | no | no | - | 0 coincidencias de `CascadaLazy` — ADR 0049 |
-| `P68-25` | Nueva señal — hidden state del prefill | **pendiente** | - | - | - | se mide en T13 de este prompt |
+| `P68-25` | Nueva señal — hidden state del prefill | **falsado** | sí | sí | - | **AUC 0,7563** (IC95 0,6605–0,8449) < 0,80 — ADR 0047 |
 | `P68-26` | Medir vía A completa | **cerrado** | sí | sí | - | `metrica_29`: vía A cerrada por frontera monótona |
 | `P68-27` | Paper #1 de KV cache (Fase 2 de P67, nunca aplicado) | **eliminado** | no | no | - | paper de KV cache — ADR 0048 |
 | `P68-28` | Paper #1 de heterogéneo (Fase 2 de P67) | **eliminado** | no | no | - | paper de heterogéneo — ADR 0048 |
@@ -181,11 +187,11 @@ los mismos trabajos con otro número: `B1`…`B5` son la vía B y `C1`…`C6` la
 | estado | filas | qué significa |
 | --- | ---: | --- |
 | **cerrado** | 63 | el artefacto existe y se puede señalar con una ruta o un commit |
-| **falsado** | 7 | se midió y la hipótesis no se cumplió; la cifra está publicada |
+| **falsado** | 8 | se midió y la hipótesis no se cumplió; la cifra está publicada |
 | **eliminado** | 31 | no existe y no se va a construir; cada uno con su ADR |
 | **bloqueado** | 10 | requiere hardware o toolchain que esta máquina no tiene |
 | **abierto** | 9 | trabajo real pendiente |
-| pendiente | 1 | se resuelve en este prompt (T13) |
+| pendiente | 0 | se resolvió en este prompt (T13) |
 | **total** | **121** | |
 
 De esas 19 filas abiertas o bloqueadas salen **11 trabajos únicos**: `B1`, `B2`, `B3`, `B4`, `B5`, `C1`, `C2`, `C3`, `C4`, `C5`, `C6`.

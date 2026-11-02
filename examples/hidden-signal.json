@@ -1,0 +1,29 @@
+{
+  "generado_por": "scripts/measure-hidden-signal.py",
+  "modelo_oculto": "Qwen/Qwen2.5-0.5B",
+  "juez": "sentence-transformers/all-MiniLM-L6-v2",
+  "celda": "qwen2.5-3b",
+  "umbral_resuelve": 0.7,
+  "auc_minimo": 0.8,
+  "tareas": 140,
+  "fallos_de_la_constante": 101,
+  "pliegues": 5,
+  "auc_por_pliegue": [
+    0.7482993197278911,
+    0.73125,
+    0.69375,
+    0.94375,
+    0.66875
+  ],
+  "auc_media": 0.7571598639455782,
+  "auc_desviacion": 0.0973681919877246,
+  "auc_agrupado": 0.7562833206397561,
+  "auc_intervalo_95": [
+    0.6604565730779323,
+    0.8449074074074074
+  ],
+  "auc_longitud": 0.6350595238095238,
+  "auc_permutado": 0.4812670068027211,
+  "veredicto": "SIN SENAL",
+  "semilla": 2026
+}
