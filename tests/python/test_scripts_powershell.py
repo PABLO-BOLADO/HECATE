@@ -2,34 +2,36 @@
 
 # El defecto que este test impide
 
-`scripts/test-swarm.ps1` arranca **dos nodos reales**, los conecta por una semilla y comprueba que el
-ingress enruta a expertos locales y remotos. Es la vía B del proyecto entera: dos procesos, un tejido,
-un reenvío.
+`scripts/test-swarm.ps1` arranca **dos nodos reales**, los conecta por una semilla y comprueba
+que el ingress enruta a expertos locales y remotos. Es la vía B del proyecto entera: dos
+procesos, un tejido, un reenvío.
 
-Y **no se podía ejecutar**. PowerShell 5.1 lee un `.ps1` sin BOM con la página de códigos del sistema
-—cp1252 en esta máquina— y un `—` (U+2014) escrito en UTF-8 llega como tres bytes sueltos que rompen
-la cadena en la que viven. El parser falla con `Falta la cadena en el terminador`, que no dice nada
-sobre el carácter culpable ni sobre la línea, y el script entero deja de existir.
+Y **no se podía ejecutar**. PowerShell 5.1 lee un `.ps1` sin BOM con la página de códigos del
+sistema —cp1252 en esta máquina— y un `—` (U+2014) escrito en UTF-8 llega como tres bytes
+sueltos que rompen la cadena en la que viven. El parser falla con `Falta la cadena en el
+terminador`, que no dice nada sobre el carácter culpable ni sobre la línea, y el script entero
+deja de existir.
 
-Llevaba así desde que se escribió, y **nadie se enteró** porque no estaba en la puerta. Un script que
-nunca se ejecuta no se rompe: se queda roto.
+Llevaba así desde que se escribió, y **nadie se enteró** porque no estaba en la puerta. Un
+script que nunca se ejecuta no se rompe: se queda roto.
 
 # Por qué este test y no un paso más en `verify.sh`
 
-Un paso de PowerShell dentro de `verify.sh` (bash) es frágil y no añade cobertura: lo que hace falta
-es que el fichero sea **ejecutable**, no que se ejecute en cada verificación. Un `.ps1` que parsea es
-una condición que se puede comprobar sin arrancar nada, en cualquier plataforma, en milisegundos.
+Un paso de PowerShell dentro de `verify.sh` (bash) es frágil y no añade cobertura: lo que hace
+falta es que el fichero sea **ejecutable**, no que se ejecute en cada verificación. Un `.ps1`
+que parsea es una condición que se puede comprobar sin arrancar nada, en cualquier plataforma,
+en milisegundos.
 
 # Lo que comprueba, y lo que no
 
 Comprueba que **todo carácter del fichero se puede escribir en cp1252**, que es la condición
-necesaria para que PowerShell 5.1 lo lea sin BOM. No comprueba la sintaxis: un `.ps1` con acentos
-válidos y un paréntesis de más sigue fallando, y para eso está ejecutarlo.
+necesaria para que PowerShell 5.1 lo lea sin BOM. No comprueba la sintaxis: un `.ps1` con
+acentos válidos y un paréntesis de más sigue fallando, y para eso está ejecutarlo.
 
 La alternativa —guardar los `.ps1` con BOM UTF-8— también funciona y es más permisiva. No se usa
-porque el proyecto ya decidió, en los documentos del prompt 66, que **lo que el terminal no puede
-imprimir no se escribe**: la misma regla para los `.md` y para los `.ps1` evita dos listas de
-excepciones.
+porque el proyecto ya decidió, en los documentos del prompt 66, que **lo que el terminal no
+puede imprimir no se escribe**: la misma regla para los `.md` y para los `.ps1` evita dos listas
+de excepciones.
 """
 
 from __future__ import annotations
@@ -42,7 +44,8 @@ import pytest
 RAIZ = Path(__file__).resolve().parent.parent.parent
 SCRIPTS = RAIZ / "scripts"
 
-# Los caracteres que cp1252 no puede representar. Se listan por nombre en el mensaje de error, porque
+# Los caracteres que cp1252 no puede representar. Se listan por nombre en el mensaje de error,
+# porque
 # «U+2014» no le dice nada a quien lo lee y «em dash» sí.
 NOMBRES = {
     "\u2014": "em dash",

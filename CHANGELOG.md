@@ -7,6 +7,70 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.9.1] - 2026-11-02
+
+> **Dos huecos del release anterior, cerrados por su causa.** La vía B no estaba «sin construir»:
+> estaba **rota** y fuera de la puerta. Y el gap de 0,0143 tokens **no** era un problema de
+> contabilidad, como el prompt 68 suponía: el criterio propuesto comparaba un incremental contra un
+> total y se cumplía hasta en la fila más cara.
+
+### La vía B existía, y no arrancaba
+
+`scripts/test-swarm.ps1` arranca **dos `hecate-node serve`**, los une por `--ingress-seed` y
+comprueba el enrutado local y remoto. Tres defectos lo dejaban inerte:
+
+| # | defecto | síntoma |
+| :-: | --- | --- |
+| 1 | un `—` (U+2014) en la línea 51 | PowerShell 5.1 lee el `.ps1` como cp1252, sus bytes UTF-8 (E2 80 94) llegan como tres caracteres y el último (0x94) cierra la cadena: `Falta la cadena en el terminador` |
+| 2 | el binario se buscaba en `<repo>/target/release` | `falta el binario` en cualquier máquina que respete el `CARGO_TARGET_DIR` que el proyecto **exige** |
+| 3 | dos `.ps1` más con el mismo carácter | `measure-host-guarantee.ps1` y `soak-test.ps1`, también rotos |
+
+Los tres arreglados. **Por qué nadie se enteró: `test-swarm` no está en `verify.sh`.** Un script que
+nunca se ejecuta no se rompe: se queda roto.
+
+**Resultado:** `OK: 11 comprobaciones, 0 fallos`. Dos procesos reales, descubrimiento, reenvío,
+404 y 400 correctos.
+
+**Latencia medida** (40 locales + 40 reenviadas, misma sesión):
+
+| ruta | p50 | p95 |
+| --- | ---: | ---: |
+| local | 0,8 ms | 2,2 ms |
+| reenviada | 1,3 ms | 22,1 ms |
+| **overhead del tejido** | **+0,5 ms** | **+19,9 ms** |
+
+El overhead es el **0,017 %** de los 2859 ms de inferencia real: si dos nodos pudieran repartir
+inferencia, la coordinación no sería el obstáculo. Lo que **no** se mide es el objetivo de la vía B
+(`p50 ≤ 1430 ms`), porque con `--mock-backend` no hay inferencia. Queda escrito que faltan dos
+`llama-server` reales, uno por nodo.
+
+### El gap de 0,0143 tokens no se cierra con contabilidad
+
+El prompt 68 proponía cambiar `coste_de_la_cascada` a coste incremental y compararlo con `11,757`. No
+se acepta, y la razón está medida:
+
+- Resta mal: `14,779 − 11,757 = 3,02`, no 11,7.
+- Y compara un **incremental** contra un **total**: el criterio se cumple **hasta en la fila de 21,5
+  tokens**, así que no discrimina.
+- Con la misma unidad (`Δ ≤ 0`) falla en las cinco filas.
+
+`coste_de_la_cascada` suma todos los intentos **porque esos intentos se hacen**. Restar la respuesta
+barata no es una medición más justa: es dejar de contar una llamada que consumió cómputo.
+
+### Añadido
+
+- **`tests/python/test_scripts_powershell.py`** (8 tests): ningún `.ps1` puede contener un carácter
+  cuyo UTF-8 cierre una cadena al leerse como cp1252. La condición se **calcula** sobre los bytes, no
+  se tabula, e incluye las comillas tipográficas que PowerShell también acepta como delimitador.
+- **`docs/adr/0044-route-unblock-plans.md`**: plan de las tres vías con su dependencia exacta, su coste
+  y su criterio de desbloqueo.
+- `docs/benchmarks/route-b-local.md`, `docs/operations/prompt68-baseline.md`.
+
+### Cambiado
+
+- `scripts/test-swarm.ps1` respeta `CARGO_TARGET_DIR`.
+- Tres scripts vuelven a ser ejecutables.
+
 ## [3.9.0] - 2026-11-02
 
 > **La `v4.0.0` no se emite, y eso es el resultado.** La Regla 17 del prompt 67 la condicionaba a que

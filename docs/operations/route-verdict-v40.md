@@ -9,14 +9,16 @@
 | --- | --- | --- | :-: |
 | **A** | `score ≥ 0,6009` **con** `tokens ≤ 14,8` | 0,6009 se alcanza, pero el mínimo de tokens con ese score es **21,5**; y con 14,779 tokens el score es **0,5711** | **no** |
 | **A (débil)** | `tokens ≤ 20,2` con `score ≥ 0,6009` | con 20,8 tokens el score es **0,6008** — milésima por debajo; con 20,2 tokens, **0,5952** | **no** |
-| **B** | `score ≥ 0,5645` con `p50 ≤ 1430 ms` | **no medido**: no hay dos nodos | **no** |
+| **B** | `score ≥ 0,5645` con `p50 ≤ 1430 ms` | **tejido funcionando** (11 comprobaciones, +0,5 ms de overhead) pero **sin medir inferencia**: exige dos backends reales | **no** |
 | **C** | `uname -a` de ≥2 placas | **no ejecutado**: no hay placas | **no** |
 | **Regla 17 (b)** | `score ≥ 0,5645` con `tokens ≤ 11,8` y `p50 ≤ 2859` | score **0,5652** ✓, p50 **2859,1** ✓, tokens **11,7714** frente a 11,7571 — falla por **0,0143** | **no** |
 
 ## 2 · La decisión
 
-**No hay `v4.0.0`.** Se emite **`v3.9.0`** con lo conseguido y el objetivo pendiente, exactamente como
-la Regla 17 manda.
+**No hay `v4.0.0`.** Se emite **`v3.9.1`** con lo conseguido y el objetivo pendiente, exactamente como
+la Regla 17 manda. La `v3.9.1` no es un parche de la `v3.9.0` por comodidad: es el release en el que
+**la vía B deja de estar sin intentar** y en el que el gap de 0,0143 tokens deja de atribuirse a la
+causa equivocada.
 
 Y conviene decir por qué la decisión es incómoda y correcta a la vez: `v3.9.0` sugiere «la versión
 estable que cerraba la `v3.9`», y ese release no existe —la `v3.9.0-rc2` es un candidato con la tesis
@@ -44,6 +46,13 @@ coste de la tesis es imposible para una cascada **por construcción**.
 
 Ese número es más útil que un release: dice que el problema no es de calibración, ni de umbral, ni de
 regla. Es aritmética.
+
+**Y no es de contabilidad**, que es lo que el prompt 68 proponía atacar. `coste_de_la_cascada` suma
+todos los intentos porque **esos intentos se hacen**; restar la respuesta barata no es una medición
+más justa, es dejar de contar una llamada que consumió cómputo. La comprobación está en
+[`prompt68-baseline.md`](prompt68-baseline.md) §3: el criterio propuesto (`Δ ≤ 11,757`) se cumple
+**hasta en la fila de 21,5 tokens**, así que no discrimina nada. Con la misma unidad (`Δ ≤ 0`) falla
+en las cinco filas.
 
 ## 4 · Lo que sí se ha movido
 
