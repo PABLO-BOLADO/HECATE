@@ -90,6 +90,7 @@ un compilador cruzado de C, y detrás de él una placa. No falta código.
    crates del plano de control son Rust puro y compilarían.
 3. **La ruta 1 es de 20 minutos** en una máquina con toolchain cruzada. Si alguien tiene WSL con
    distro, el comando es:
+
    ```bash
    sudo apt install gcc-aarch64-linux-gnu
    CARGO_TARGET_DIR=… cargo check --workspace --target aarch64-unknown-linux-gnu --locked

@@ -9,7 +9,7 @@
     fila con la hora, el RSS, los descriptores abiertos, las peticiones en vuelo, el total
     del nodo y los percentiles de las latencias medidas.
 
-    La pregunta que responde no es "que latencia tiene" —eso lo hace `bench`— sino "sigue
+    La pregunta que responde no es "que latencia tiene" -eso lo hace `bench`- sino "sigue
     teniendo la misma latencia dentro de cuatro horas". Un servidor que filtra un descriptor,
     que no libera una peticion en vuelo o que acumula RSS aparece como una pendiente en las
     columnas RSS o FD mucho antes de que nadie note nada en produccion.

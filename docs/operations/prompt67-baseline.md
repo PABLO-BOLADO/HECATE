@@ -85,6 +85,7 @@ constante                           0.5645     11.8   2859.1
 «los de la constante» es correcta para la latencia y falsa para los tokens.
 
 De dónde sale 20,2: es la cascada con fracción 0,75 (24,4 tokens) menos 4, o la de 0,50 (21,2) menos
+
 1. No corresponde a ninguna medición del repositorio. Y hay una **contradicción interna** en el
 propio enunciado:
 
@@ -123,7 +124,7 @@ Medidos con `metrica_27_tesis` y `metrica_28_hibridos` sobre `examples/emergence
 
 Y una cuarta que el ADR 0042 dejó abierta y el prompt 66 cerró:
 
-4. **Una de las tres candidatas de reapertura ya está falsada.** `perplejidad_ncm` predice dónde
+1. **Una de las tres candidatas de reapertura ya está falsada.** `perplejidad_ncm` predice dónde
    falla la constante con **AUC 0,4991**, que es azar (`examples/ncm-surprise.json`).
 
 ## 6 · El estado de las tres vías

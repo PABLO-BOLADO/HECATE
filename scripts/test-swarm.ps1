@@ -35,7 +35,12 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $root = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $root 'target\release\hecate-node.exe'
+# El binario se busca donde `cargo` lo deja, que **no siempre** es `<repo>/target`: el proyecto
+# exige `CARGO_TARGET_DIR` fuera del arbol para no llenarlo de artefactos
+# (`scripts/verify.sh` lo exporta). Sin esta linea el script fallaba con «falta el binario» en
+# cualquier maquina que respetara esa regla, y el mensaje invitaba a compilarlo donde no va.
+$destino = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $root 'target' }
+$exe = Join-Path $destino 'release\hecate-node.exe'
 
 $checks = 0
 $failures = [System.Collections.Generic.List[string]]::new()
@@ -48,7 +53,7 @@ function Write-Check {
         Write-Host ("  . {0}" -f $Name)
     }
     else {
-        $message = if ($Detail) { "$Name — $Detail" } else { $Name }
+        $message = if ($Detail) { "$Name - $Detail" } else { $Name }
         Write-Host ("  x {0}" -f $message) -ForegroundColor Red
         $script:failures.Add($message)
     }

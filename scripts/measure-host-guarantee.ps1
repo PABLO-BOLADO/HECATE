@@ -11,9 +11,9 @@
 #
 # Dos mediciones distintas, a propósito:
 #
-#   * huella del proceso (CPU/RAM) — se muestrean mientras un clúster de 3 nodos atiende
+#   * huella del proceso (CPU/RAM) - se muestrean mientras un clúster de 3 nodos atiende
 #     tráfico de forma continua durante toda la ventana (el bench se relanza al terminar);
-#   * latencia — una pasada corta del benchmark, que es la que produce la tabla p50/p95/p99.
+#   * latencia - una pasada corta del benchmark, que es la que produce la tabla p50/p95/p99.
 #
 # Uso:
 #   pwsh -File scripts/measure-host-guarantee.ps1
@@ -28,8 +28,8 @@
 # proyecto lleva evitando desde el principio.
 #
 # Es de Windows porque `Get-Process` es la vía sin dependencias para leer CPU y RSS. En Linux
-# el equivalente es `pidstat -p <pid> 1` o `/proc/<pid>/stat`; el método —deltas de tiempo de
-# CPU entre muestras— es el mismo.
+# el equivalente es `pidstat -p <pid> 1` o `/proc/<pid>/stat`; el método -deltas de tiempo de
+# CPU entre muestras- es el mismo.
 
 [CmdletBinding()]
 param(
