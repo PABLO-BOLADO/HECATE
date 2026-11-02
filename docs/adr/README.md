@@ -93,6 +93,8 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0056](0056-release-v401.md) | Se emite **`v4.0.1`**: inventario cerrado (0 huerfanos de 151) y **ninguna via cumplida**, que es lo que la regla 31 permite. Lo que avanzo es la capacidad de saber donde esta el proyecto, no lo que el binario responde | Aceptado |
 | [0057](0057-route-d.md) | Se abre **una** via nueva, la D: disponibilidad medida con inferencia real (`RTO`, `MTTR`, perdida). Es la unica que el software puede atacar sin comprar hardware, y la unica que este release puede mover | Aceptado |
 | [0058](0058-release-v402.md) | Se emite **`v4.0.2`**: la via D se mide y **falla la perdida** (11,12 %), el RTO no se puede medir en una placa y se declara asi, y la puerta tenía el contador de los modos parciales tres unidades por debajo en los tres casos | Aceptado |
+| [0059](0059-capacity-metric.md) | La cifra mide **capacidad demostrada**, no fraccion del plan: cinco releases bajando por un solo item que decia «linea cerrada». Una falsacion **no resta**, lo aprendido puntua en `Diagnostico` con peso positivo. 62,57 % y cuatro controles negativos | Aceptado |
+| [0060](0060-release-v403.md) | Se emite **`v4.0.3`**, no `v4.1.0`: la cifra no subio, **cambio de definicion**. De las tres condiciones que el prompt 72 ato a `v4.1.0`, solo una se cumple (la metrica); el motor multi-transporte y el Jetson no. Un cambio de instrumento es un parche | Aceptado |
 > **Los números `0030`, `0038`, `0039` y `0041` no existen.** Los reservaron los prompts 51, 62, 63 y
 > 64 y nunca se usaron. Este índice salta del `0037` al `0040` y del `0044` al `0045` a propósito: los
 > huecos están declarados aquí para que nadie los busque ni los reutilice por error.

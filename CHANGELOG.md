@@ -7,6 +7,69 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.0.3] - 2026-11-02
+
+> **La cifra deja de medir el plan y pasa a medir capacidad.** Llevaba cinco releases bajando
+> (37,56 -> 37,06 -> 36,56 -> 36,56 -> 36,56) y la causa era el instrumento, no el proyecto: la
+> fase de software pesa 0,5 y tiene 5 items, asi que **un solo item movia 0,1 puntos por punto**, y
+> el item `routing` paso de 15 a 5. Diez puntos de ese item son **exactamente el 1,00** que bajo el
+> total. Toda la bajada de cinco releases fue un item diciendo «linea cerrada», que no es una
+> capacidad al 5 %: es una pregunta de investigacion respondida. **Investigar restaba.**
+
+### Capacidad demostrada: 62,57 %
+
+| dimension | peso | estado |
+| --- | ---: | ---: |
+| Cobertura | 0,30 | 0,4216 |
+| Robustez | 0,25 | 0,9751 |
+| Disponibilidad | 0,25 | 0,3733 |
+| Eficiencia | 0,10 | 0,6214 |
+| Diagnostico | 0,10 | 1,0000 |
+
+Once items, **cero de opinion** (la metrica anterior tenia 4,42 puntos de juicio en el titular) y
+techo 100 (la anterior tenia techo 65, porque el 35 % del peso era hardware a cero).
+
+**No es un avance del producto.** Pasar de 36,56 a 62,57 no significa que el sistema mejore un 71 %:
+son dos cantidades distintas. Por eso el release es `v4.0.3` y no `v4.1.0` (ADR 0060).
+
+### Una falsacion ya no resta
+
+Las diez falsaciones documentadas valen **0,05 a favor**, en la dimension de diagnostico. Es la
+correccion directa del defecto: el sistema que descubre que su mejor politica es la constante y usa
+la constante esta **completo** en ese item.
+
+### Cuatro controles negativos, porque una metrica que no baja es un adorno
+
+| que se rompe | cuanto baja |
+| --- | ---: |
+| un test en rojo | **-10,00** (62,57 -> 52,57) |
+| un ticket huerfano | -0,03 |
+| perdida de peticiones al 50 % | **-4,86** |
+| el documento se desfasa | el paso 26 falla (probado: 90,00 contra 62,57) |
+
+### Un falso positivo, encontrado mientras se corregia el defecto
+
+La deteccion de interfaces contaba un comentario de `transport.rs` que dice «**No implementado**: solo
+declarado» como una interfaz presente. Valia **3 puntos** de capacidad regalados. Ahora exige
+`impl TransportStream for` en un fichero por interfaz, con un test que construye el arbol falso.
+
+Es la misma clase de defecto que este release denuncia, cometido por el que lo denunciaba. Queda
+anotado por eso mismo.
+
+### Lo que este release NO hace
+
+- **Cero lineas** en `crates/` y en `python/hecate/`: no anade ni una capacidad al producto.
+- **No mueve el motor** (Fase 4 del prompt 72: 14 tickets con medicion antes/despues).
+- **No anade transportes**: `interfaces_de_primera` sigue en **0,400 (2 de 5)**, que es justo lo que
+  el prompt queria subir. Ahora esta medido y se ve.
+- **No mide el Jetson**: la guia (`docs/operations/jetson-formateado.md`) esta escrita y es
+  ejecutable, pero sin `uname -a` real la placa no cuenta.
+
+### Estado
+
+`version 4.0.3` · `rust_tests 1316` · `python_tests 793` · `docs_count 310` · `adr_count 58` ·
+`verify_steps 26` (21 con `SKIP_RUST=1`) · **capacidad 62,57 %**.
+
 ## [4.0.2] - 2026-11-02
 
 > **La disponibilidad deja de ser una suposición y pasa a ser una cifra — que no cumple.** La vía D
