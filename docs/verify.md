@@ -83,6 +83,7 @@ Veintitrés pasos, en orden y con aborto al primer fallo:
 | 21 | Las cifras del NCM declaran su procedencia y los ADR están indexados. | `python scripts/check-release-gate.py` dice qué falla. |
 | 22 | El porcentaje del documento coincide con `scripts/compute-progress.py` (±2 puntos). | `python scripts/compute-progress.py` y actualizar `docs/operations/real-progress.md`. |
 | 23 | Las once reglas no negociables del ADR 0040. | `python scripts/check-rules.py` dice cuál está en rojo. |
+| 24 | El backlog gestionado: ≤15 abiertos, cada uno con dueño, fecha y criterios, y cada eliminado con su ADR (reglas 25–27 del ADR 0045). | `python scripts/check-rules.py --solo-backlog` dice cuál es la fila que falta o sobra. |
 
 > **Los recuentos de tests no se escriben aquí.** Están en `examples/metrics.json`, que es la
 > fuente única, y el paso 15 falla si este documento o cualquier otro dice otro número. La tabla
@@ -108,22 +109,24 @@ HECATE · verificación local
   python: .venv/bin/python (Python 3.14.6)
   cargo:  cargo (cargo 1.99.1 (5f94df478 2026-08-27))
 
-[1/23] ruff check · lint del plano de datos
+[1/24] ruff check · lint del plano de datos
   ✔ sin avisos de lint
-[4/23] pytest · suite del plano de datos (mínimo 70 %)
+[4/24] pytest · suite del plano de datos (mínimo 70 %)
   ✔ 771 tests de Python en verde
-[8/23] cargo fmt --check · formato de Rust
+[8/24] cargo fmt --check · formato de Rust
   ✔ formato consistente
-[10/23] cargo test · suite del plano de control (Rust + Tokio)
+[10/24] cargo test · suite del plano de control (Rust + Tokio)
   ✔ tests de Rust en verde
-[15/23] métricas · las cifras publicadas coinciden con el recuento
+[15/24] métricas · las cifras publicadas coinciden con el recuento
   ✔ STATUS, README, CITATION, CHANGELOG y roadmap dicen lo mismo que metrics.json
-[19/23] bar oficial · el juez activo no puede perder contra la constante
+[19/24] bar oficial · el juez activo no puede perder contra la constante
   ✔ el juez en el camino gana a la constante
-[22/23] progreso real · el documento coincide con el cálculo
-  ✔ progreso 37.56 % (documento 37.56 %, tolerancia 2)
-[23/23] reglas · ADR 0040, cero stubs y puertas que no se erosionan
+[22/24] progreso real · el documento coincide con el cálculo
+  ✔ progreso 36.56 % (documento 36.56 %, tolerancia 2)
+[23/24] reglas · ADR 0040, cero stubs y puertas que no se erosionan
   ✔ las once reglas del ADR 0040 en verde
+[24/24] backlog · quince abiertos como máximo, con dueño y fecha
+  ✔ el backlog cabe, y cada abierto declara dueno, fecha y criterios
 
 TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 ```

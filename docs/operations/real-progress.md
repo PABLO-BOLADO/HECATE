@@ -15,6 +15,14 @@ tienen un comando detrás y 21 % en estimaciones declaradas como tales.
 > es la infraestructura que usan el failover y la cascada. **Un punto entero de bajada en dos
 > prompts por enterarse de que una línea no iba a ninguna parte** es el mejor cambio del trimestre.
 
+> **Prompt 69: el número no se mueve, y es la lectura correcta.** Se queda en **36,56**. Lo que se
+> cerró en ese prompt no era trabajo hecho, era trabajo **no hecho**: falsar la señal oculta
+> (AUC 0,7563) o eliminar 31 tickets que nunca tuvieron código no sube ninguna capacidad, y tampoco
+> baja nada porque ningún ítem contaba las vías como «casi». Es la primera vez en cinco prompts que
+> el porcentaje se queda quieto, y la razón es que el porcentaje **mide producto, no backlog**. Lo que
+> bajó no fue el producto: fue la deuda, de 121 tickets a **11 trabajos**
+> ([`backlog.md`](backlog.md)).
+
 ## Las tres cifras del prompt que la medición desmiente
 
 Antes de la tabla, esto. El prompt 63 traía una tabla de «estado verificado» y **tres de sus filas no

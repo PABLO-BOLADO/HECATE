@@ -105,8 +105,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=23
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=15
+STEP_TOTAL=24
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=16
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -115,9 +115,9 @@ STEP_TOTAL=23
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=7
+  STEP_TOTAL=8
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=13
+  STEP_TOTAL=14
 fi
 STEP=0
 STEP_START=0
@@ -603,6 +603,18 @@ if ! "$PY" scripts/check-rules.py; then
   die "alguna regla no negociable esta en rojo: ver el ADR docs/adr/0040-non-negotiable-rules.md"
 fi
 pass "las once reglas del ADR 0040 en verde"
+
+# ------------------------------------------------------------ 24. backlog gestionado
+# Las reglas 25, 26 y 27 del ADR 0045 no son una regla mas del ADR 0040: son otro acuerdo, y su fallo
+# se lee mejor solo. «El backlog tiene 16 abiertos» es un mensaje; «fallo la regla 12 de 13» no.
+#
+# Este paso es el que impide que el proyecto vuelva a acumular veinte tickets por prompt: si el
+# conteo pasa de quince, el push se para aqui.
+section "backlog · quince abiertos como máximo, con dueño y fecha"
+if ! "$PY" scripts/check-rules.py --solo-backlog; then
+  die "el backlog gestionado esta en rojo: ver docs/operations/backlog.md y el ADR 0045"
+fi
+pass "el backlog cabe, y cada abierto declara dueno, fecha y criterios"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

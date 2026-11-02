@@ -141,13 +141,35 @@ Ordenados por lo que mueven, no por lo que lucen. El porcentaje de la última co
 | hito | versión | qué mueve | cifra que lo cierra |
 | --- | --- | --- | --- |
 | mapa antes del kilómetro | `3.9.0-rc2` | nada: hace medible lo que ya hay | `37,56 %` comprobado por el paso 22 |
-| reglas no negociables en el código | `3.9.0-rc2` | nada: impide retroceder | 6 `doc(alias = "regla_X")` y una puerta que las busca |
-| ARM64 compilado y probado | `v4.0` | Fase 2 hardware | `cargo test` verde en `aarch64` |
-| laboratorio Docker ejecutado | `v4.0` | Fase 2 hardware | paso 17 deja de ser estático |
-| dos máquinas, failover real | `v4.0` | Fase 2 hardware | un nodo muere y la petición sobrevive |
+| reglas no negociables en el código | `4.0.0` | nada: impide retroceder | 6 `doc(alias = "regla_X")` y una puerta que las busca |
+| **backlog finito y comprobado** | `4.0.0` | nada al producto: impide que la deuda crezca | **≤15 abiertos** con dueño y fecha, paso 24 ([ADR 0045](../adr/0045-backlog-is-finite.md)) |
+| ARM64 compilado y probado | `v5.0` | Fase 2 hardware | `cargo test` verde en `aarch64` |
+| laboratorio Docker ejecutado | `v5.0` | Fase 2 hardware | paso 17 deja de ser estático |
+| dos máquinas, failover real | `v5.0` | Fase 2 hardware | un nodo muere y la petición sobrevive |
 | perfil de célula con más de 5 sondas | `v5.0` | Fase 1 routing | especialización **> 0** con el juez activo |
 | organismo > mejor célula | `v5.0` | la tesis | constante 0,5645 → conjunto > 0,5645 |
 
-Los cuatro hitos de `v4.0` son de despliegue. Los dos de `v5.0` son de medición. **Ninguno de los
-seis es una capacidad nueva**, y eso es deliberado: el proyecto no está corto de ideas, está corto
-de evidencia sobre las que ya tiene.
+Los cuatro hitos de hardware son de despliegue. Los de `v5.0` son de medición. **Ninguno de los seis
+es una capacidad nueva**, y eso es deliberado: el proyecto no está corto de ideas, está corto de
+evidencia sobre las que ya tiene.
+
+## 7. Cómo se gestiona lo que falta
+
+Un proyecto que se mide a sí mismo también tiene que medir **su lista de tareas**, y durante cinco
+prompts no lo hizo: se abrieron 121 tickets y se cerraron 63, y cada sesión repetía el mismo trabajo
+con otro número. La `v4.0.0` sustituye el contador de tickets por un límite, con cuatro reglas
+([ADR 0045](../adr/0045-backlog-is-finite.md)):
+
+1. **Como máximo quince abiertos** ([`backlog.md`](operations/backlog.md)). Si se abre uno, se cierra
+   otro. No es un objetivo: es una restricción que se aplica al abrir.
+2. **Cada uno con dueño (archivo), fecha, criterio de cierre y criterio de eliminación.** Un ticket sin
+   dueño no existe.
+3. **Lo que se abandona se documenta con ADR**, con lo que se intentó y cuándo se reabriría. No
+   desaparece.
+4. **El release se emite con el backlog gestionado, no con el backlog a cero.** Atar la publicación del
+   estado del proyecto a un experimento de investigación fue lo que dejó tres prompts sin publicar y un
+   backlog creciendo.
+
+Y una puerta lo comprueba: el paso 24 de `verify.sh` falla si hay dieciséis abiertos, si una fila no
+declara dueño o fecha, o si un ticket eliminado cita un ADR que no existe. **Una regla sin comando no
+se cumple**; esa lección ya estaba aprendida para las once de código y faltaba aplicarla a la lista.

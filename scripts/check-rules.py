@@ -311,6 +311,86 @@ def marcas_en_el_codigo() -> bool:
     return True
 
 
+BACKLOG = "docs/operations/backlog.md"
+INVENTARIO = "docs/operations/backlog-p64-p68.md"
+LIMITE_ABIERTOS = 15
+
+# Columnas que la Regla 26 exige en cada fila abierta, por posicion: id, titulo, abierto_en,
+# dueno, deadline, estado, criterio_cierre, criterio_eliminacion.
+CAMPOS_OBLIGATORIOS = (2, 3, 4, 6, 7)
+
+
+def _filas_de_tabla(markdown: str) -> list[list[str]]:
+    """Celdas de las filas cuyo primer campo es un identificador entre comillas.
+
+    Se ancla a «| `» porque las tablas de este repositorio usan el identificador como primera celda
+    y asi las cabeceras y las filas de prosa quedan fuera sin necesidad de contar lineas.
+    """
+    return [
+        [celda.strip() for celda in linea.strip().strip("|").split("|")]
+        for linea in markdown.splitlines()
+        if linea.startswith("| `")
+    ]
+
+
+def _abiertos_incompletos(texto: str) -> tuple[list[str], list[str]]:
+    """Los identificadores abiertos y los que no declaran dueño, fecha o criterios."""
+    abiertos, incompletos = [], []
+    for celdas in _filas_de_tabla(texto):
+        if len(celdas) < 8 or celdas[5].strip("* ") != "abierto":
+            continue
+        abiertos.append(celdas[0])
+        if any(not celdas[i] or celdas[i] == "-" for i in CAMPOS_OBLIGATORIOS):
+            incompletos.append(celdas[0])
+    return abiertos, incompletos
+
+
+def _eliminados_sin_adr(inventario: str) -> tuple[list[str], list[str]]:
+    """Los eliminados que no citan ADR, y los que citan uno que no existe."""
+    sin_adr, inexistente = [], []
+    for celdas in _filas_de_tabla(inventario):
+        if len(celdas) < 7 or celdas[2].strip("* ") != "eliminado":
+            continue
+        referencia = re.search(r"ADR (\d{4})", celdas[-1])
+        if referencia is None:
+            sin_adr.append(celdas[0])
+            continue
+        numero = referencia.group(1)
+        if not list((RAIZ / "docs" / "adr").glob(f"{numero}-*.md")):
+            inexistente.append(f"{celdas[0]} -> ADR {numero}")
+    return sin_adr, inexistente
+
+
+def reglas_25_27_backlog_gestionado() -> bool:
+    """El backlog cabe en quince, cada abierto declara dueno y fecha, y cada eliminado cita su ADR.
+
+    Es el paso que convierte el ADR 0045 en una regla: sin esta comprobacion, «quince abiertos»
+    seria otra frase en un documento, y el proyecto ya sabe como acaban esas frases.
+    """
+    texto = _texto(BACKLOG)
+    if not texto:
+        return _falla("reglas 25-27", f"no existe {BACKLOG}", [])
+    abiertos, incompletos = _abiertos_incompletos(texto)
+    if len(abiertos) > LIMITE_ABIERTOS:
+        return _falla(
+            "regla 25",
+            f"{len(abiertos)} tickets abiertos, y el limite es {LIMITE_ABIERTOS}",
+            abiertos,
+        )
+    if incompletos:
+        return _falla("regla 26", "filas abiertas sin dueno, fecha o criterios", incompletos)
+    sin_adr, inexistente = _eliminados_sin_adr(_texto(INVENTARIO))
+    if sin_adr:
+        return _falla("regla 27", "tickets eliminados que no citan su ADR", sin_adr)
+    if inexistente:
+        return _falla("regla 27", "tickets que citan un ADR que no existe", inexistente)
+    print(
+        f"  . backlog: {len(abiertos)} abiertos de {LIMITE_ABIERTOS} posibles, "
+        "todos con dueno, fecha y criterios"
+    )
+    return True
+
+
 COMPROBACIONES = (
     ("regla 1 · cero stubs", regla_1_cero_stubs),
     ("regla 2 · cero CI en la nube", regla_2_cero_ci_nube),
@@ -326,19 +406,31 @@ COMPROBACIONES = (
     ("marcas del ADR 0040", marcas_en_el_codigo),
 )
 
+# Las reglas 25 a 27 (ADR 0045) tienen su propia invocacion, `--solo-backlog`, y su propio paso en
+# `verify.sh`. No se mezclan con las once del ADR 0040 porque son otro acuerdo, otro ADR y otro
+# mensaje de fallo: «el backlog tiene 16 abiertos» se lee mejor solo que enterrado en trece checks.
+COMPROBACIONES_BACKLOG = (("reglas 25-27 · backlog gestionado", reglas_25_27_backlog_gestionado),)
+
 
 def main() -> int:
-    """Ejecuta las doce comprobaciones y devuelve 0 solo si todas pasan."""
-    print("reglas no negociables · ADR 0040")
-    fallos = [nombre for nombre, funcion in COMPROBACIONES if not funcion()]
+    """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
+
+    `--solo-backlog` ejecuta unicamente las reglas 25 a 27 y las imprime con su propio epigrafe. Es
+    lo que llama el paso 24 de `verify.sh`, para que un backlog fuera de limite se lea como lo que
+    es y no como un fallo mas de la lista de reglas.
+    """
+    solo_backlog = "--solo-backlog" in sys.argv[1:]
+    comprobaciones = COMPROBACIONES_BACKLOG if solo_backlog else COMPROBACIONES
+    print("backlog gestionado · ADR 0045" if solo_backlog else "reglas no negociables · ADR 0040")
+    fallos = [nombre for nombre, funcion in comprobaciones if not funcion()]
     if fallos:
         print()
-        print(f"reglas en rojo: {len(fallos)} de {len(COMPROBACIONES)}")
+        print(f"reglas en rojo: {len(fallos)} de {len(comprobaciones)}")
         for nombre in fallos:
             print(f"  - {nombre}")
         return 1
     print()
-    print(f"las {len(COMPROBACIONES)} comprobaciones en verde")
+    print(f"las {len(comprobaciones)} comprobaciones en verde")
     return 0
 
 
