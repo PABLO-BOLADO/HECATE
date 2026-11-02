@@ -21,7 +21,7 @@
    disponible es **+0,0509** y está fuera del alcance de cualquier señal previa a la respuesta.
 4. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
    ejecuta y no hay una segunda máquina física.
-5. La única puerta es **`bash scripts/verify.sh`**, 25 pasos, local. No hay CI en la nube y no se
+5. La única puerta es **`bash scripts/verify.sh`**, 25 pasos, local (20 con `SKIP_RUST=1`). No hay CI en la nube y no se
    acepta: un runner de dos núcleos no puede medir un factor de latencia.
 
 ## Qué leer antes de tocar nada

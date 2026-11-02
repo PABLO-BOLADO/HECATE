@@ -106,7 +106,12 @@ else
 fi
 
 STEP_TOTAL=25
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=17
+# Los tres totales de los modos parciales se recuentan con la misma regla que el total: siete
+# pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 25-5=20, 25-7=18 y
+# 25-5-7=13. Estaban en 17, 15 y 9 —tres de menos en los tres casos— porque en su dia se
+# anadieron tres pasos sin renumerar los modos parciales. El guardin del final lo detecto:
+# «se anunciaron 17 pasos y se ejecutaron 20». Se corrige el numero, no el guardian.
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=20
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -115,9 +120,9 @@ STEP_TOTAL=25
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=9
+  STEP_TOTAL=13
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=15
+  STEP_TOTAL=18
 fi
 STEP=0
 STEP_START=0
