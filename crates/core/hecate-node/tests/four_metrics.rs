@@ -7004,3 +7004,96 @@ fn metrica_29_frontera_de_la_cascada() {
         );
     }
 }
+
+// -----------------------------------------------------------------------------
+// metrica_30 · la estabilidad del organismo
+// -----------------------------------------------------------------------------
+
+/// # ¿El resultado del bandido depende de la semilla?
+///
+/// `metrica_27_tesis` publica la cifra de Thompson Sampling con **una** semilla (2026). Una cifra
+/// sola no dice si el resultado es una propiedad de la politica o una tirada afortunada, y esa
+/// distincion importa: la conclusion del ADR 0042 —«no hay nada que aprender»— se apoya en que TS
+/// pierde, y si perdiera solo con la semilla 2026 la conclusion seria del dado, no del tejido.
+///
+/// # Que se mide
+///
+/// Cinco semillas, el mismo banco, las mismas 140 tareas. Se publica la media, la desviacion y el
+/// rango del score. **La asercion no es que la desviacion sea cero**: seria un verde que no compara
+/// nada, porque el generador es determinista y la unica fuente de variacion es la semilla. Lo que se
+/// exige es lo que hace util el numero: que **ninguna** de las cinco semillas deje a Thompson por
+/// encima de la constante. Si alguna lo hiciera, la falsacion del ADR 0042 habria que reescribirla.
+#[test]
+fn metrica_30_estabilidad_del_bandido() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
+        println!("saltado: el juez nuevo no puntua el banco");
+        return;
+    };
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        println!("saltado: no hay celulas");
+        return;
+    };
+    let constante_cerrada = constante.clone();
+    let base = evaluar_politica(
+        "constante",
+        &move |_tarea: &Tarea| constante_cerrada.clone(),
+        &volcado,
+        &matriz,
+        &tareas,
+        &constante,
+    );
+
+    let semillas: [u64; 5] = [1, 7, 42, 2026, 999_983];
+    let mut scores = Vec::new();
+    let mut desvios = Vec::new();
+    for semilla in semillas {
+        let corrida = evaluar_bandido("odar-ts", &volcado, &matriz, &tareas, &constante, semilla);
+        scores.push(corrida.score);
+        desvios.push(corrida.desvios);
+    }
+
+    let n = scores.len() as f64;
+    let media = scores.iter().sum::<f64>() / n;
+    let varianza = scores.iter().map(|s| (s - media).powi(2)).sum::<f64>() / n;
+    let desviacion = varianza.sqrt();
+    let minimo = scores.iter().copied().fold(f64::INFINITY, f64::min);
+    let maximo = scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+
+    println!(
+        "\n=== ESTABILIDAD · cinco semillas, mismas {} tareas ===",
+        tareas.len()
+    );
+    println!(
+        "{:<10} {:>8} {:>8} {:>9}",
+        "semilla", "score", "desvios", "D_const"
+    );
+    for (semilla, (score, desvio)) in semillas.iter().zip(scores.iter().zip(desvios.iter())) {
+        println!(
+            "{:<10} {:>8.4} {:>8} {:>+9.4}",
+            semilla,
+            score,
+            desvio,
+            score - base.score
+        );
+    }
+    println!(
+        "\nmedia {media:.4} · desviacion {desviacion:.4} · rango [{minimo:.4}, {maximo:.4}] · \
+         constante {:.4}",
+        base.score
+    );
+
+    // La unica asercion que sostiene la conclusion: ninguna semilla rescata a TS.
+    assert!(
+        maximo <= base.score,
+        "alguna semilla deja a Thompson por encima de la constante ({maximo:.4} > {:.4}): la \
+         falsacion del ADR 0042 depende de la semilla y hay que reescribirla",
+        base.score
+    );
+    assert!(
+        scores.iter().all(|s| s.is_finite()),
+        "todos los scores tienen que ser finitos para que la media signifique algo"
+    );
+}
