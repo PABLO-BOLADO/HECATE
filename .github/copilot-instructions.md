@@ -9,7 +9,7 @@
 
 ## Estado en cinco líneas
 
-1. Versión **`3.9.0-rc2`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
+1. Versión **`3.9.0`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
    PyTorch el de datos, Protobuf el contrato.
 2. **Progreso real `37,06 %`**, con el 79 % del peso en ítems que tienen un comando detrás
    ([`docs/operations/real-progress.md`](../docs/operations/real-progress.md)). Bajó de 37,56 al

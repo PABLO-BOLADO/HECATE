@@ -7,6 +7,69 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.9.0] - 2026-11-02
+
+> **La `v4.0.0` no se emite, y eso es el resultado.** La Regla 17 del prompt 67 la condicionaba a que
+> se cumpliera una de tres vías. Ninguna se cumple, y las tres se midieron o se bloquearon con el
+> motivo escrito. Lo que sí se publica es el primer release del proyecto **cuya tesis está falsada y
+> publicada como falsada**, con la línea de enrutado cerrada por ADR y un test que impide reabrirla.
+
+### Por qué no hay `v4.0.0`
+
+| vía | objetivo | resultado | ¿cumple? |
+| --- | --- | --- | :-: |
+| A | `score ≥ 0,6009` con `tokens ≤ 14,8` | el mínimo de tokens con ese score es **21,5**; con 14,779 el score es **0,5711** | **no** |
+| B | `p50 ≤ 1430 ms` con dos nodos | no medido: sin dos nodos | **no** |
+| C | `uname -a` de ≥2 placas | bloqueado en `ring`: falta `aarch64-linux-gnu-gcc` | **no** |
+| Regla 17 (b) | `tokens ≤ 11,757` con `score > 0,5645` | **11,7714** — falla por **0,0143** | **no** |
+
+La tentación era etiquetar `v4.0.0` por el volumen de trabajo. La Regla 17 existe para impedirlo, y se
+aplica: `v3.9.0`.
+
+### La medición que cierra la vía A
+
+`metrica_29_frontera_de_la_cascada` barre **50 puntos** de la fracción verificada, con paso 0,02:
+
+| configuración | score | tokens | p50 (ms) |
+| --- | ---: | ---: | ---: |
+| constante | 0,5645 | **11,757** | **2859,1** |
+| cascada, fracción 0,12 | 0,5711 | **14,779** | 2877,3 |
+| cascada, fracción 0,52 | **0,6012** | **21,500** | 3129,5 |
+| oráculo (fracción 0,92) | 0,6154 | 25,100 | 4498,9 |
+
+**La tabla es monótona: no hay punto escondido.** Bajar el coste exige una señal con más AUC que la
+confianza (0,767), no una regla mejor — la selección por cuantil ya es óptima para una señal monótona.
+
+Y la tesis por la puerta de atrás falla por **catorce milésimas de token**: escalar 2 de 140 tareas da
+0,5652 de score con 11,7714 tokens frente a 11,7571. No es mala suerte: `coste_de_la_cascada` **suma
+todos los intentos**, así que verificar aunque sea una tarea pone el coste por encima. La condición de
+coste de la tesis es imposible para una cascada **por construcción**.
+
+### Añadido
+
+- **`docs/adr/0043-routing-line-closed.md`**: cierra la línea de enrutado por señal previa, con
+  condición de reapertura en tres cláusulas comprobables.
+- **`tests_adr_0043`** (2 tests): uno cuenta las variantes de `PoliticaDeReparto` y **falla si aparece
+  una tercera** — la Regla 7 deja de ser una convención en un prompt y pasa a ser una aserción.
+- `metrica_29_frontera_de_la_cascada` con tres aserciones que pueden fallar.
+- `docs/architecture/v4-strategy.md` (tres vías con umbral y falsación), `docs/research/20-papers-master-index.md`
+  (32 papers con estado), `docs/operations/prompt67-{baseline,plan,t5-metrica}.md`,
+  `docs/benchmarks/route-a-v40.md`, `route-b-v40.md`,
+  `docs/operations/{route-verdict-v40,hardware-blocked-v40,hardware-acquisition-v40}.md`.
+
+### Cambiado
+
+- El progreso real baja de **37,06 %** a **36,56 %**: el ítem de routing pasa de 10 % a **5 %** al
+  cerrarse la línea. Un punto entero de bajada en dos prompts, publicado.
+
+### No aplicado, con el motivo medido
+
+`#[deprecated]` sobre `PoliticaDeReparto`, que el prompt 67 pedía. El gate invoca
+`cargo clippy … -D warnings`, y `-D warnings` **implica `-D deprecated`** —comprobado con `rustc`—. El
+enum se usa en **122 sitios**, incluidos los tests que documentan la falsación; marcarlo exigiría 122
+`#[allow(deprecated)]`, que es el `allow` sin razón que el proyecto prohíbe. Se aplica en su lugar un
+`#[doc(alias)]` y el test que cuenta variantes, que es más fuerte: una deprecación avisa, un test falla.
+
 ## [3.9.0-rc2] - 2026-11-02
 
 > **La tesis se mide, y se falsa.** No es «no aplica», no es «empata»: es un número, con coste

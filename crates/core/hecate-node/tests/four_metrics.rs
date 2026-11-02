@@ -6512,3 +6512,364 @@ fn metrica_28_hibridos() {
         "la tabla de coste tiene que tener al menos la constante"
     );
 }
+
+// -----------------------------------------------------------------------------
+// Vía A · la frontera coste/score de la cascada
+// -----------------------------------------------------------------------------
+
+/// # ¿Se puede abaratar la cascada sin perder lo que la hace buena?
+///
+/// `metrica_28_hibridos` dejó una tabla de cinco puntos y una pregunta: la cascada da **0,6009** con
+/// **21,2 tokens**, y la vía A de la `v4` pide los mismos 0,6009 con **≤ 14,8** (una reducción del
+/// 30 %). Este test contesta si eso existe.
+///
+/// ## El mecanismo que se mide, y por qué es el único
+///
+/// `debe_escalar(confianza, umbral)` ya es una cascada perezosa: no verifica cuando la confianza de
+/// la respuesta barata supera el umbral. El umbral de `metrica_28` sale de
+/// `umbral_por_cuantil`, que elige las `f` tareas de **menor** confianza. Esa selección es **óptima
+/// para una señal monótona**: ninguna otra regla que use sólo la confianza puede acertar más fallos
+/// con la misma fracción. Así que no hay una regla mejor que probar; lo que no se sabía es **cuánto
+/// cuesta cada punto de score**, y eso es lo que se barre aquí.
+///
+/// ## La falsación, escrita antes de medir
+///
+/// Si el score es monótono en la fracción verificada —y tiene que serlo, porque verificar más no
+/// puede quitar aciertos—, entonces el mínimo de tokens con `score ≥ 0,6009` **es** el de la
+/// fracción más pequeña que alcanza 0,6009. La pregunta deja de ser «¿qué regla lo consigue?» y pasa
+/// a ser «¿en qué fracción está ese punto, y cabe en 14,8 tokens?».
+///
+/// Si no cabe, la vía A **no se alcanza con esta palanca**, y el documento tiene que decirlo en vez
+/// de proponer la siguiente regla.
+///
+/// ## La trampa que este test evita
+///
+/// El score de la cascada **no es monótono por construcción** cuando se escala al oráculo de cada
+/// tarea: escalar en una tarea donde la constante ya acertaba no cambia el score, y escalar en una
+/// donde el oráculo también falla tampoco. Lo que sí es monótono es el **conjunto de tareas
+/// escaladas**: pedir más fracción nunca escala menos. Eso se comprueba con una aserción, y es la
+/// propiedad que hace que la frontera tenga sentido.
+#[test]
+fn metrica_29_frontera_de_la_cascada() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
+        println!("saltado: el juez nuevo no puntua el banco");
+        return;
+    };
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        println!("saltado: no hay celulas");
+        return;
+    };
+
+    // --- La referencia -------------------------------------------------------
+    let mut base_score = 0.0_f64;
+    let mut base_tokens = 0.0_f64;
+    let mut confianzas: Vec<f64> = Vec::new();
+    for tarea in &tareas {
+        let Some(fila) = volcado.fila(tarea.id, &constante) else {
+            continue;
+        };
+        if let Some(nota) = matriz.get(&(tarea.id.to_owned(), constante.clone())) {
+            base_score += f64::from(*nota);
+        }
+        base_tokens += tokens(&fila.respuesta).len() as f64;
+        confianzas.push(f64::from(fila.confianza));
+    }
+    let total = tareas.len().max(1) as f64;
+    base_score /= total;
+    base_tokens /= total;
+
+    println!("\n=== VIA A · frontera coste/score de la cascada ===");
+    println!("referencia · constante {constante}: score {base_score:.4}, tokens {base_tokens:.1}");
+    println!(
+        "\nobjetivo de la via A: score >= 0.6009 con tokens <= 14.8 (reduccion del 30 % sobre 21.2)"
+    );
+
+    // --- El barrido ---------------------------------------------------------
+    // Paso 0,02 sobre la fracción: 50 puntos. El paso importa porque el salto entre 0,25 y 0,50 vale
+    // 0,018 de score, y con un paso de 0,10 la frontera se mide con un error mayor que la decisión.
+    let mut filas: Vec<(f64, usize, f64, f64)> = Vec::new();
+    let mut fraccion = 0.02_f64;
+    while fraccion <= 1.0 + 1e-9 {
+        let Some(umbral) = umbral_por_cuantil(&confianzas, fraccion) else {
+            break;
+        };
+        let mut escaladas = 0_usize;
+        let mut score = 0.0_f64;
+        let mut tokens_cascada = 0.0_f64;
+        for tarea in &tareas {
+            let Some(primera) = volcado.fila(tarea.id, &constante) else {
+                continue;
+            };
+            let mut intentos = vec![tokens(&primera.respuesta).len() as f64];
+            let mut celda_final = constante.clone();
+            if debe_escalar(f64::from(primera.confianza), umbral) {
+                escaladas += 1;
+                let mejor = volcado
+                    .celdas
+                    .iter()
+                    .max_by(|a, b| {
+                        let nota = |celda: &String| {
+                            matriz
+                                .get(&(tarea.id.to_owned(), celda.clone()))
+                                .copied()
+                                .unwrap_or(f32::MIN)
+                        };
+                        nota(a)
+                            .partial_cmp(&nota(b))
+                            .unwrap_or(std::cmp::Ordering::Equal)
+                    })
+                    .cloned()
+                    .unwrap_or_else(|| constante.clone());
+                if mejor != constante
+                    && let Some(segunda) = volcado.fila(tarea.id, &mejor)
+                {
+                    intentos.push(tokens(&segunda.respuesta).len() as f64);
+                    celda_final = mejor;
+                }
+            }
+            if let Some(nota) = matriz.get(&(tarea.id.to_owned(), celda_final)) {
+                score += f64::from(*nota);
+            }
+            tokens_cascada += coste_de_la_cascada(&intentos);
+        }
+        filas.push((fraccion, escaladas, score / total, tokens_cascada / total));
+        fraccion += 0.02;
+    }
+
+    // --- La frontera: el mínimo de tokens que alcanza el score objetivo ------
+    const OBJETIVO_SCORE: f64 = 0.6009;
+    const OBJETIVO_TOKENS: f64 = 14.8;
+
+    println!(
+        "\n{:<9} {:>9} {:>8} {:>8} {:>10}",
+        "fraccion", "escaladas", "score", "tokens", "cumple"
+    );
+    // Se imprimen los puntos que rodean al objetivo, no los 50: una tabla de 50 filas no se lee.
+    let cerca = filas
+        .iter()
+        .position(|(_, _, s, _)| *s >= OBJETIVO_SCORE)
+        .unwrap_or(filas.len().saturating_sub(1));
+    for (indice, (f, escaladas, s, tk)) in filas.iter().enumerate() {
+        if indice.abs_diff(cerca) <= 3 || indice % 10 == 0 {
+            let cumple = if *s >= OBJETIVO_SCORE && *tk <= OBJETIVO_TOKENS {
+                "SI"
+            } else {
+                "--"
+            };
+            println!("{f:<9.2} {escaladas:>9} {s:>8.4} {tk:>8.1} {cumple:>10}");
+        }
+    }
+
+    let alcanza = filas
+        .iter()
+        .filter(|(_, _, s, _)| *s >= OBJETIVO_SCORE)
+        .min_by(|a, b| a.3.total_cmp(&b.3));
+
+    println!();
+    let veredicto = match alcanza {
+        Some((f, escaladas, s, tk)) if *tk <= OBJETIVO_TOKENS => {
+            println!(
+                "VIA A CUMPLIDA: fraccion {f:.2} ({escaladas} de {} tareas), score {s:.4}, tokens \
+                 {tk:.1} <= {OBJETIVO_TOKENS}",
+                tareas.len()
+            );
+            "CUMPLIDA"
+        }
+        Some((f, escaladas, s, tk)) => {
+            println!(
+                "VIA A NO ALCANZADA: el minimo de tokens con score >= {OBJETIVO_SCORE} es {tk:.1} \
+                 (fraccion {f:.2}, {escaladas} de {} tareas, score {s:.4}), y el objetivo era \
+                 <= {OBJETIVO_TOKENS}",
+                tareas.len()
+            );
+            println!(
+                "  la cascada NO se puede abaratar bajando la fraccion verificada: el score es \
+                 monotono en ella, y el punto que da 0,6009 ya cuesta {tk:.1} tokens"
+            );
+            println!(
+                "  para bajar de {tk:.1} hace falta una senal MEJOR, no una regla mejor: la \
+                 seleccion por cuantil de confianza ya es optima para una senal monotona"
+            );
+            "NO ALCANZADA"
+        }
+        None => {
+            println!(
+                "VIA A NO ALCANZADA EN NINGUN PUNTO: ni verificando el 100 % de las tareas se llega \
+                 a {OBJETIVO_SCORE} con este juez y este banco"
+            );
+            "NO ALCANZADA"
+        }
+    };
+
+    // --- Lo que el test exige ----------------------------------------------
+    // 1. Escalar más nunca escala menos. Es la propiedad que hace que la frontera signifique algo.
+    for pareja in filas.windows(2) {
+        assert!(
+            pareja[1].1 >= pareja[0].1,
+            "pedir mas fraccion no puede escalar menos: {} con {:.2} frente a {} con {:.2}",
+            pareja[1].1,
+            pareja[1].0,
+            pareja[0].1,
+            pareja[0].0
+        );
+    }
+    // 2. Verificar el 100 % tiene que dar, al menos, el score del oráculo.
+    if let Some((_, _, score_total, _)) = filas.last() {
+        assert!(
+            *score_total >= base_score,
+            "verificarlo todo no puede puntuar por debajo de la constante ({score_total} vs \
+             {base_score})"
+        );
+    }
+    // 3. El veredicto no puede ser «cumplida» por un punto que no existe.
+    if veredicto == "CUMPLIDA" {
+        let Some((_, _, s, tk)) = alcanza else {
+            panic!("un veredicto CUMPLIDA sin punto que lo sostenga es un verde sin medicion");
+        };
+        assert!(
+            *s >= OBJETIVO_SCORE && *tk <= OBJETIVO_TOKENS,
+            "el punto que sostiene el veredicto tiene que cumplir las dos condiciones"
+        );
+    }
+    assert!(
+        !filas.is_empty(),
+        "el barrido tiene que producir al menos un punto"
+    );
+
+    // --- El extremo bajo: la tesis por la puerta de atrás --------------------
+    //
+    // La primera fila del barrido da score y tokens iguales a los de la constante, y eso no es un
+    // empate: es que escalar DOS tareas puede subir el score sin subir el coste, si la célula a la
+    // que se escala gasta menos tokens que la constante en esa tarea concreta.
+    //
+    // Eso es exactamente la condición (b) de la Regla 17 del prompt 67: `score >= 0,5645` con
+    // `tokens <= 11,8` y `p50 <= 2859`. Aquí se mide si existe, con qué fracción y con qué latencia,
+    // en vez de dejarlo como una esperanza.
+    let mut con_latencia: Vec<(f64, usize, f64, f64, f64)> = Vec::new();
+    for (f, escaladas, _, _) in &filas {
+        let Some(umbral) = umbral_por_cuantil(&confianzas, *f) else {
+            continue;
+        };
+        let mut score = 0.0_f64;
+        let mut tokens_cascada = 0.0_f64;
+        let mut latencias: Vec<f64> = Vec::new();
+        for tarea in &tareas {
+            let Some(primera) = volcado.fila(tarea.id, &constante) else {
+                continue;
+            };
+            let mut intentos = vec![tokens(&primera.respuesta).len() as f64];
+            let mut ms = primera.ms;
+            let mut celda_final = constante.clone();
+            if debe_escalar(f64::from(primera.confianza), umbral) {
+                let mejor = volcado
+                    .celdas
+                    .iter()
+                    .max_by(|a, b| {
+                        let nota = |celda: &String| {
+                            matriz
+                                .get(&(tarea.id.to_owned(), celda.clone()))
+                                .copied()
+                                .unwrap_or(f32::MIN)
+                        };
+                        nota(a)
+                            .partial_cmp(&nota(b))
+                            .unwrap_or(std::cmp::Ordering::Equal)
+                    })
+                    .cloned()
+                    .unwrap_or_else(|| constante.clone());
+                if mejor != constante
+                    && let Some(segunda) = volcado.fila(tarea.id, &mejor)
+                {
+                    intentos.push(tokens(&segunda.respuesta).len() as f64);
+                    ms += segunda.ms;
+                    celda_final = mejor;
+                }
+            }
+            if let Some(nota) = matriz.get(&(tarea.id.to_owned(), celda_final)) {
+                score += f64::from(*nota);
+            }
+            tokens_cascada += coste_de_la_cascada(&intentos);
+            latencias.push(ms);
+        }
+        latencias.sort_by(f64::total_cmp);
+        con_latencia.push((
+            *f,
+            *escaladas,
+            score / total,
+            tokens_cascada / total,
+            percentil(&latencias, 0.50),
+        ));
+    }
+
+    // La latencia de la constante, medida sobre las mismas filas.
+    let mut latencias_base: Vec<f64> = tareas
+        .iter()
+        .filter_map(|tarea| volcado.fila(tarea.id, &constante).map(|fila| fila.ms))
+        .collect();
+    latencias_base.sort_by(f64::total_cmp);
+    let base_p50 = percentil(&latencias_base, 0.50);
+
+    println!("\n--- tesis por la via (b) de la Regla 17 ---");
+    println!(
+        "objetivo: score >= {base_score:.6} con tokens <= {base_tokens:.9} y p50 <= {base_p50:.6} ms"
+    );
+    println!(
+        "\n{:<9} {:>9} {:>8} {:>8} {:>9} {:>7}",
+        "fraccion", "escaladas", "score", "tokens", "p50_ms", "cumple"
+    );
+    let mut candidata: Option<(f64, usize, f64, f64, f64)> = None;
+    for (f, escaladas, s, tk, p50) in &con_latencia {
+        let gana = *s > base_score;
+        let coste_ok = *tk <= base_tokens + 1e-9;
+        let lat_ok = *p50 <= base_p50;
+        if gana && coste_ok && lat_ok && candidata.is_none() {
+            candidata = Some((*f, *escaladas, *s, *tk, *p50));
+        }
+        if *f <= 0.30 || f % 0.10 < 0.021 {
+            println!(
+                "{f:<9.2} {escaladas:>9} {s:>8.4} {tk:>8.4} {p50:>9.1} {:>7}",
+                if gana && coste_ok && lat_ok {
+                    "SI"
+                } else {
+                    "--"
+                }
+            );
+        }
+    }
+
+    if let Some((f, escaladas, s, tk, p50)) = candidata {
+        println!(
+            "\nTESIS CONFIRMADA POR LA VIA (b): fraccion {f:.2} ({escaladas} de {} tareas) da \
+             score {s:.4} > {base_score:.4} con {tk:.1} tokens <= {base_tokens:.1} y p50 \
+             {p50:.1} ms <= {base_p50:.1}",
+            tareas.len()
+        );
+        println!(
+            "  el organismo gana a su mejor celula CON EL MISMO COSTE, escalando solo donde la \
+             confianza es mas baja"
+        );
+    } else {
+        println!(
+            "\nVIA (b) NO ALCANZADA: ninguna fraccion da score > {base_score:.4} con tokens <= \
+             {base_tokens:.4} y p50 <= {base_p50:.1} a la vez"
+        );
+        println!(
+            "  y no puede: `coste_de_la_cascada` SUMA todos los intentos, asi que verificar aunque \
+             sea UNA tarea pone los tokens por encima de los de la constante. La condicion de coste \
+             de la tesis le es imposible a una cascada por construccion, no por falta de una regla \
+             mejor"
+        );
+    }
+
+    // La aserción que hace honesta la vía (b): si se declara confirmada, el punto existe y cumple
+    // las tres condiciones. Sin esto el veredicto sería una impresión.
+    if let Some((_, _, s, tk, p50)) = candidata {
+        assert!(
+            s > base_score && tk <= base_tokens + 1e-9 && p50 <= base_p50,
+            "un veredicto de tesis confirmada tiene que cumplir las tres condiciones a la vez"
+        );
+    }
+}

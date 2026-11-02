@@ -25,10 +25,10 @@
                     "fuente": "metrica_24: elegir con EmbeddingJudge da 0.5645 frente a 0.4578 del ciego"
                 },
                 {
-                    "nombre": "routing (la politica que corre es una constante)",
-                    "valor": 10,
+                    "nombre": "routing (linea cerrada por ADR 0043)",
+                    "valor": 5,
                     "tipo": "medido",
-                    "fuente": "metrica_27_tesis: ODAR elige la misma celula en las 140 tareas (0 desvios, score identico al de la constante) y utility_matching pierde 6.43 % pagando 32 % mas tokens; metrica_23 lo confirma"
+                    "fuente": "metrica_27_tesis y metrica_29_frontera_de_la_cascada: ODAR elige la misma celula en las 140 tareas y la cascada no puede abaratar por debajo de 21.5 tokens con 0.6009 de score. La linea se cierra y baja de 10 a 5: lo que queda es infraestructura usada por el failover y la cascada, no una via de mejora"
                 },
                 {
                     "nombre": "cuatro metricas emergentes",

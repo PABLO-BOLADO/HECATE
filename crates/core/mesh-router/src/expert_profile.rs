@@ -1085,9 +1085,25 @@ impl Explorador {
 /// La tabla es la razon de existir de este enum: la politica no es un detalle de configuracion, es
 /// la variable que decide el resultado. Dejarla implicita en cada llamador hace que dos partes del
 /// sistema enruten con criterios distintos y nadie pueda decirlo.
+///
+/// # Esta linea esta cerrada
+///
+/// El [ADR 0043](https://github.com/PABLO-BOLADO/HECATE/blob/main/docs/adr/0043-routing-line-closed.md)
+/// cierra el enrutado por senal previa a la respuesta, y lo hace con una medicion: `ODAR`/
+/// [`Self::Utilidad`] eligen la misma celula en las **140** tareas del banco, y `utility_matching`
+/// pierde 6,4 % pagando 32 % mas tokens. El margen de +0,0509 existe y no esta al alcance de ninguna
+/// senal que no sea la respuesta ya generada.
+///
+/// El tipo **no** lleva `#[deprecated]` a proposito: el gate invoca `cargo clippy … -D warnings`, que
+/// implica `-D deprecated`, y el enum se usa en 122 sitios —incluidos los tests que documentan la
+/// falsacion—. Marcarlo exigiria 122 `#[allow(deprecated)]`, que es el `allow` sin razon que el
+/// proyecto prohibe. Lo que impide reabrir la linea es
+/// [`pruebas::no_hay_una_tercera_politica_de_reparto`], que cuenta las variantes y falla si aparece
+/// una.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[doc(alias = "regla_7_organismo_no_orquestador")]
+#[doc(alias = "adr_0043_routing_cerrado")]
 pub enum PoliticaDeReparto {
     /// La mas barata que cumple el minimo en las dimensiones exigidas. Es el ADR 0025.
     #[default]
@@ -1258,6 +1274,9 @@ pub const TRIVIAL: f32 = 0.30;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod tests_adr_0043;
 
 #[cfg(test)]
 mod tests_exploracion;

@@ -1,17 +1,19 @@
-# Progreso real: 37,06 % y las cifras que la medición no sostiene
+# Progreso real: 36,56 % y las cifras que la medición no sostiene
 
 > Ticket 1 del prompt 63, regla 11. El número lo produce `scripts/compute-progress.py` desde
 > `examples/progress-inputs.json`, y `verify.sh` falla si este documento dice otro.
 
-**PORCENTAJE: 37.06**
+**PORCENTAJE: 36.56**
 
-Rango honesto: **35–42 %**. El 37,06 sale de la fórmula de abajo, con 79 % del peso en ítems que
+Rango honesto: **35–42 %**. El 36,56 sale de la fórmula de abajo, con 79 % del peso en ítems que
 tienen un comando detrás y 21 % en estimaciones declaradas como tales.
 
-> **Bajada publicada (prompt 66, regla 11).** Estaba en **37,56** y baja a **37,06**: el ítem de
-> routing pasa de 15 % a 10 % al medir, con `metrica_27_tesis`, que `ODAR` elige la misma célula en
-> las 140 tareas. La bajada es de medio punto y no se esconde: es lo que cuesta enterarse de que la
-> política de producción es una constante.
+> **Bajadas publicadas (regla 11).** De **37,56** a **37,06** en el prompt 66: el routing pasa de
+> 15 % a 10 % al medir que `ODAR` elige la misma célula en las 140 tareas. De **37,06** a **36,56**
+> en el prompt 67: el routing baja a **5 %** al **cerrarse la línea** con el
+> [ADR 0043](../adr/0043-routing-line-closed.md). Lo que queda de ese ítem no es una vía de mejora:
+> es la infraestructura que usan el failover y la cascada. **Un punto entero de bajada en dos
+> prompts por enterarse de que una línea no iba a ninguna parte** es el mejor cambio del trimestre.
 
 ## Las tres cifras del prompt que la medición desmiente
 
@@ -70,7 +72,7 @@ juez; con el juez por embeddings deja de serlo.
 | --- | --- | --- | --- |
 | arquitectura (10 crates, protocolo, tejido) | 90 % | medido | `metrics.json → control_plane_crates`; `verify.sh` paso 10 |
 | juez (activo, sin consenso multi-juez) | 85 % | medido | `metrica_24`: 0,5645 con el juez vs 0,4578 con el ciego |
-| routing (la política que corre es una constante) | **10 %** | medido | `metrica_27_tesis`: ODAR, 0 desvíos en 140 tareas; `utility_matching` −6,43 % con +32 % de tokens |
+| routing (línea cerrada por ADR 0043) | **5 %** | medido | `metrica_27_tesis` y `metrica_29`: la cascada no baja de 21,5 tokens con 0,6009 |
 | cuatro métricas emergentes | **50 %** | medido | `metrica_23`: cobertura 3, redundancia 5/6, célula débil ninguna, especialización +0,00 % |
 | NCM (3 usos validados, 1 activado) | 40 % | juicio | `ncm-efficiency-final-v2.md` |
 
@@ -108,18 +110,18 @@ Cuatro ceros. Es la fase que bloquea «hardware beta» y no hay interpretación 
 ## El cálculo
 
 ```text
-Fase 1 · software     50 % × 55,0 % = 27,50
+Fase 1 · software     50 % × 54,0 % = 27,00
 Fase 2 · hardware     35 % ×  0,0 % =  0,00
 Fase 3 · calidad      15 % × 63,8 % =  9,56
                                       ------
-TOTAL                                 37,06  %
+TOTAL                                 36,56  %
 ```
 
 Reproducible:
 
 ```console
 $ python scripts/compute-progress.py
-PORCENTAJE: 37.06
+PORCENTAJE: 36.56
 ```
 
 ## Por qué 37,6 y no 35
@@ -164,9 +166,30 @@ enrutado actual, porque la única señal que la política mira —el perfil de l
 y no *acierto*. El análisis completo, con lo que se falsó y lo que no, está en
 [`docs/benchmarks/thesis-v39.md`](../benchmarks/thesis-v39.md).
 
+## La vía A, medida: la cascada no se puede abaratar bajando la fracción
+
+El prompt 67 pidió cerrar el coste de la cascada. `metrica_29_frontera_de_la_cascada` barre 50 puntos
+de la fracción verificada y el resultado cierra la vía con una cifra:
+
+| configuración | score | tokens | p50 (ms) |
+| --- | ---: | ---: | ---: |
+| constante | 0,5645 | **11,757** | **2859,1** |
+| cascada, fracción 0,12 | 0,5711 | **14,779** | 2877,3 |
+| cascada, fracción 0,52 | **0,6012** | **21,500** | 3129,5 |
+| oráculo (fracción 0,92) | 0,6154 | 25,100 | 4498,9 |
+
+**Ninguna fila da `0,6009` con `≤ 14,8` tokens.** El mínimo de tokens para ese score es **21,5**, y la
+fila que llega al objetivo de coste se queda en 0,5711. La tabla es monótona: no hay punto escondido.
+
+Y la tesis por la puerta de atrás (Regla 17 b) falla por **0,0143 tokens**: escalar 2 de 140 tareas da
+0,5652 de score con 11,7714 tokens frente a 11,7571. No es mala suerte — `coste_de_la_cascada` suma
+todos los intentos, así que verificar aunque sea una tarea pone el coste por encima.
+
 ## Lo que este documento NO dice
 
-No dice que el organismo supere a la mejor célula. **Empata** (0,5645 con el juez activo, +0,00 % de
-especialización) y la política de producción resulta ser la constante. La tesis central sigue sin
-demostrarse y esta tabla no la maquilla: la fase 1 está al 55 % precisamente porque el routing no
-aporta.
+No dice que el organismo supere a la mejor célula. **La tesis está falsada** (0,5645 con el juez
+activo; `ODAR` elige la misma célula en las 140 tareas) y la línea de enrutado está **cerrada** por el
+[ADR 0043](../adr/0043-routing-line-closed.md). La cascada captura el 71 % del margen del oráculo
+pero **no puede bajar de 21,5 tokens** con ese score. Esta tabla no maquilla nada de eso: la fase 1
+está al 54 % precisamente porque las dos vías que dependen de software han dicho que no, y la tercera
+—hardware— sigue al 0 %.
