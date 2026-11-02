@@ -23,6 +23,13 @@ tienen un comando detrás y 21 % en estimaciones declaradas como tales.
 > bajó no fue el producto: fue la deuda, de 121 tickets a **11 trabajos**
 > ([`backlog.md`](backlog.md)).
 
+> **Prompt 70: sigue en 36,56 %, y el backlog baja a dos.** Nada nuevo entró en el camino de la
+> petición: lo que se hizo fue **medir** lo que ya estaba (la vía B con inferencia real, la señal
+> combinada, la estabilidad del bandido) y **cerrar el inventario** a 151 tickets verificados. La
+> deuda restante cabe en una frase: `C3` y `C4` son la misma compra, **una placa ARM64** — el binario
+> ya está compilado (7 247 808 B, `e_machine = 0xb7`). Que el número no se mueva dos releases seguidos
+> es correcto: **el porcentaje mide producto y lo que bajó fue la lista**, de 121 tickets a 2 trabajos.
+
 ## Las tres cifras del prompt que la medición desmiente
 
 Antes de la tabla, esto. El prompt 63 traía una tabla de «estado verificado» y **tres de sus filas no

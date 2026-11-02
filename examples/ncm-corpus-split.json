@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 244,
-    "validacion": 25,
+    "train": 255,
+    "validacion": 26,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "a546321aa208f96fdb192ea77cb6abef5d3ce6459f4d6d1730a5f68973b22886",
+      "sha256": "834edf90d09ab1dec9361481cbcd138dfa94a1eef43e002bfc019cb79b35b4b3",
       "cubo": 21
     },
     {
@@ -244,8 +244,23 @@
       "cubo": 74
     },
     {
+      "ruta": "docs/adr/0054-route-c-nature-changed.md",
+      "sha256": "69c1bf6fdff59e4986982f703388faac3449b40b65f24ec725dc9a2525c5e260",
+      "cubo": 3
+    },
+    {
+      "ruta": "docs/adr/0055-no-orphan-tickets.md",
+      "sha256": "aa0192e13753bdb6c77a9b346304b105e3efed1f240dd3de9c54f284fece5f08",
+      "cubo": 0
+    },
+    {
+      "ruta": "docs/adr/0056-release-v401.md",
+      "sha256": "2e58327f932a30944963e6cca9b66740af821bfa4451b98c64ebc670eeeae533",
+      "cubo": 48
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "875e3c7e0b48cd6ec2e8a3838b6d073b68ef00ef5b6f900493d9bf34855bd5c9",
+      "sha256": "0be5ea06628ba23e6873df5f950553cf4c4cf7787bc2f115fdf3d1c95b1d5e0c",
       "cubo": 0
     },
     {
@@ -744,6 +759,11 @@
       "cubo": 55
     },
     {
+      "ruta": "docs/benchmarks/route-b-real-v41.md",
+      "sha256": "0139fa102dc3f2c5261d64879851faa89af04e9fded09b9a436513ae509d764e",
+      "cubo": 68
+    },
+    {
       "ruta": "docs/benchmarks/route-b-v40.md",
       "sha256": "1fcf811b8b541464807df17310633a0f1c3be6b4c25579ccdec44592bc771edf",
       "cubo": 60
@@ -889,6 +909,11 @@
       "cubo": 38
     },
     {
+      "ruta": "docs/operations/arm64-cross-compile-v41.md",
+      "sha256": "4cd9adc7818a11141f28b7a7da8d1694e21c8d0364f34ab1a416b6f07d90cff1",
+      "cubo": 47
+    },
+    {
       "ruta": "docs/operations/backlog-classified.md",
       "sha256": "5d4a66aa3a78c1b43294de94eae9d2e69a6c0f06a220bb45f380cb14b342ee05",
       "cubo": 77
@@ -900,7 +925,7 @@
     },
     {
       "ruta": "docs/operations/backlog.md",
-      "sha256": "0190e7fdb919fd53fe7644a0392936c8d9e63ff1ff96d7b8ec1e09e8a81e5414",
+      "sha256": "7d64e2dba786140a5061c28cc850a54e9b86663bc7a4342e7be765b5e5d2de3a",
       "cubo": 36
     },
     {
@@ -914,6 +939,11 @@
       "cubo": 20
     },
     {
+      "ruta": "docs/operations/fase-1-closures-v41.md",
+      "sha256": "58412dbc6e3a2901ee530af2d3d8e8e83100b112a58e2ea783f37bcbe5a08140",
+      "cubo": 32
+    },
+    {
       "ruta": "docs/operations/fase-1-closures.md",
       "sha256": "99ad2dcdb4c512fb71487774f0540a81447091fc1aaa24ced7711ee8d22cefbe",
       "cubo": 19
@@ -922,6 +952,11 @@
       "ruta": "docs/operations/fase-2-closures.md",
       "sha256": "dd9c5258cbe404cfcdb9f28a70f4730805ab285260bf2af88613748aea6478f0",
       "cubo": 8
+    },
+    {
+      "ruta": "docs/operations/fase-2-v41.md",
+      "sha256": "1136e39ef4e0d3cab7e5e3a5d3ca7c66d3ba02e8aefacc65ccb14860eaeae3e4",
+      "cubo": 34
     },
     {
       "ruta": "docs/operations/fase-3-closures.md",
@@ -1000,7 +1035,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "932c8501bd77ebc2ccc6488e7197a9e61c016f69628d5c2be624ce3f27665cbb",
+      "sha256": "5e2490486f9f16b6ef1acf7fd95a2f4c67b3f354883290d5a90a337c6645de28",
       "cubo": 65
     },
     {
@@ -1019,6 +1054,11 @@
       "cubo": 45
     },
     {
+      "ruta": "docs/operations/route-verdict-v41.md",
+      "sha256": "0bf84853d545335bebd00ecf658b81f412c1c797f02e4398ef0368e70f051a05",
+      "cubo": 55
+    },
+    {
       "ruta": "docs/operations/shell-detection.md",
       "sha256": "184355b9572ded16b35f507dd8855fdee9065bd3dc987469025bc8da3ae5ccbb",
       "cubo": 54
@@ -1032,6 +1072,11 @@
       "ruta": "docs/operations/sync-workflow.md",
       "sha256": "c898db277dd8dfb7ef7e5951430b88582679ee502844bbb7ae81a2493ee6bfb0",
       "cubo": 45
+    },
+    {
+      "ruta": "docs/operations/ticket-audit.md",
+      "sha256": "360c44ffa862619fa583110d90d12e698388f4b8b48687b3445c7cf6502a8c38",
+      "cubo": 7
     },
     {
       "ruta": "docs/operations/torch-threads.md",
@@ -1052,6 +1097,11 @@
       "ruta": "docs/operations/version-suffix.md",
       "sha256": "8fdf3ec5975c9d29221efcebd61fa8340e6992561d5d404f852c77dc681eb30a",
       "cubo": 4
+    },
+    {
+      "ruta": "docs/operations/via-b-cost-benefit-v41.md",
+      "sha256": "1d72c925190e88f5364270abbeb177cd19170eb4d19757af0bdb60ee6cea3ed8",
+      "cubo": 31
     },
     {
       "ruta": "docs/operations/volume-verdict-v38-final.md",
@@ -1077,6 +1127,11 @@
       "ruta": "docs/operations/volume-verdict-v40.md",
       "sha256": "62917f0f5350a9edaedbc2aa4d7ca8338608258b0753ae10adadf363ef104cff",
       "cubo": 32
+    },
+    {
+      "ruta": "docs/operations/volume-verdict-v41.md",
+      "sha256": "92bc86c8ecba71fb2e2a04522de76ecea80e27683b5a02e62b4824bae5903c36",
+      "cubo": 67
     },
     {
       "ruta": "docs/performance/hot-paths.md",
@@ -1220,12 +1275,12 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "c7f8eb6a4abcb2337ce9d57dd93a85331939944ebd084fd9afeefa4844338ef2",
+      "sha256": "71688568b59275927d82f4a577e8c952bd9932c0ce57460e1edfc19ee2f87ba6",
       "cubo": 28
     },
     {
       "ruta": "docs/vision.md",
-      "sha256": "eb4ccf77cdcff2ba388759e175b892c2850c975c2bf75c90936f00554c9e999e",
+      "sha256": "2eb826e5d97537320cc881e674cb63c95ad34f3e0c109a1ed5aed7e77a52cfcf",
       "cubo": 31
     }
   ],
@@ -1234,6 +1289,11 @@
       "ruta": "docs/adr/0034-judge-choice.md",
       "sha256": "1a51a95224eae612aeab9ce3c59c1b64fe4f3a72d8660a4c977878e9243d51a0",
       "cubo": 83
+    },
+    {
+      "ruta": "docs/adr/0053-route-b-falsified.md",
+      "sha256": "1830638ba01562f7eb15f18585cc8eed67c4ba964b8a173b0861fcd8243b68bb",
+      "cubo": 89
     },
     {
       "ruta": "docs/architecture/cell-health.md",
@@ -1352,7 +1412,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "eb49eed250ef6a86ad9d9972499a3f2a2e3072816c4f4ba1b140ccf1b6d13677",
+      "sha256": "c3c622567c1c7320748d8563dca391beddc5a958b2ddbb34152a1b055323fc82",
       "cubo": 81
     }
   ],

@@ -105,8 +105,8 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=24
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=16
+STEP_TOTAL=25
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=17
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -115,9 +115,9 @@ STEP_TOTAL=24
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=8
+  STEP_TOTAL=9
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=14
+  STEP_TOTAL=15
 fi
 STEP=0
 STEP_START=0
@@ -615,6 +615,17 @@ if ! "$PY" scripts/check-rules.py --solo-backlog; then
   die "el backlog gestionado esta en rojo: ver docs/operations/backlog.md y el ADR 0045"
 fi
 pass "el backlog cabe, y cada abierto declara dueno, fecha y criterios"
+
+# ------------------------------------------------------------ 25. cero tickets huerfanos
+# Las reglas 29 a 32 del ADR 0055 convierten el inventario en algo que se ejecuta: cada uno de los
+# 151 tickets lleva una orden de shell que lo respalda, y este paso las ejecuta todas. Un ticket
+# declarado cerrado cuya evidencia ya no existe en el arbol es un huerfano, y con uno solo no hay
+# release. Es lo que separa un recuento de una promesa.
+section "inventario · cero tickets huerfanos, cada uno con su evidencia"
+if ! "$PY" scripts/check-rules.py --solo-huerfanos; then
+  die "hay tickets huerfanos: ver docs/operations/ticket-audit.md y el ADR 0055"
+fi
+pass "ningun ticket huerfano y todos los verificadores pasan"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

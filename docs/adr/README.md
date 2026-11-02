@@ -87,6 +87,10 @@ Qué mejora, qué empeora, qué queda abierto y qué habría que medir para cerr
 | [0051](0051-hardware-is-not-simulated.md) | El emulador de red no sustituye al hardware y se elimina como validacion; el laboratorio Docker queda bloqueado, no eliminado, porque le falta el motor y no una idea | Aceptado |
 | [0052](0052-release-v40.md) | La `v4.0.0` se emite por la Regla 28: 11 abiertos con dueno y fecha, 102 cerrados, falsados o eliminados con ADR, y **ninguna via cumplida**, que es lo que la regla permite y lo que el proyecto puede afirmar sin mentir | Aceptado |
 
+| [0053](0053-route-b-falsified.md) | La via B se mide **por primera vez con inferencia real** y se falsa: 2186 ms de p50 frente a 1430, con una ganancia de -4,7 % (IC95 [-169, -23] ms) que demuestra que repartir hilos de la misma maquina no anade computo. `B1` y `B3` atacaban el reparto de CPU cuando el cuello medido es la memoria | Aceptado |
+| [0054](0054-route-c-nature-changed.md) | El bloqueo de la via C **no era `ring`**: era no haber probado un compilador cruzado que no exige una distro WSL. Con zig 0.17 y `cargo-zigbuild` el binario ARM64 existe (7 247 808 B, `e_machine = 0xb7`) y el bloqueo pasa de software a hardware | Aceptado |
+| [0055](0055-no-orphan-tickets.md) | El inventario deja de ser un documento: **151 tickets con una orden de shell por fila**, ejecutadas por el paso 25. Cuatro estados excluyentes, cero huerfanos, control negativo probado, y el recuento corregido a 151 en vez de los 158 del enunciado | Aceptado |
+| [0056](0056-release-v401.md) | Se emite **`v4.0.1`**: inventario cerrado (0 huerfanos de 151) y **ninguna via cumplida**, que es lo que la regla 31 permite. Lo que avanzo es la capacidad de saber donde esta el proyecto, no lo que el binario responde | Aceptado |
 > **Los números `0030`, `0038`, `0039` y `0041` no existen.** Los reservaron los prompts 51, 62, 63 y
 > 64 y nunca se usaron. Este índice salta del `0037` al `0040` y del `0044` al `0045` a propósito: los
 > huecos están declarados aquí para que nadie los busque ni los reutilice por error.

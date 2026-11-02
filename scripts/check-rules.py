@@ -24,6 +24,7 @@ sin anadir no se revisa, y eso se declara en vez de disimularse.
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -411,6 +412,42 @@ COMPROBACIONES = (
 # mensaje de fallo: «el backlog tiene 16 abiertos» se lee mejor solo que enterrado en trece checks.
 COMPROBACIONES_BACKLOG = (("reglas 25-27 · backlog gestionado", reglas_25_27_backlog_gestionado),)
 
+# Regla 29 (ADR 0055): ningun ticket huerfano. Se ejecuta el auditor, que recorre el inventario y
+# ejecuta el verificador de cada fila. Un ticket declarado cerrado cuya evidencia no existe en el
+# arbol es un huerfano, y con uno solo no hay release.
+INVENTARIO = "docs/operations/ticket-inventory.json"
+AUDITOR = "scripts/audit-tickets.py"
+
+
+def regla_29_cero_huerfanos() -> bool:
+    """El inventario no tiene ni un ticket sin evidencia verificable."""
+    if not (RAIZ / INVENTARIO).is_file():
+        return _falla("regla 29", f"no existe {INVENTARIO}", [])
+    proceso = subprocess.run(
+        [sys.executable, str(RAIZ / AUDITOR), "--json"],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=300,
+    )
+    if proceso.returncode != 0:
+        detalle = (proceso.stdout or proceso.stderr).strip().splitlines()
+        return _falla("regla 29", "hay tickets huerfanos en el inventario", detalle)
+    try:
+        cuenta = json.loads(proceso.stdout)
+    except json.JSONDecodeError:
+        return _falla("regla 29", "el auditor no devolvio JSON", [proceso.stdout[:120]])
+    print(
+        f"  . inventario: {cuenta.get('total', 0)} tickets, "
+        f"{cuenta.get('huerfano', 0)} huerfanos, "
+        f"{cuenta.get('abierto_con_dueno', 0)} abiertos con dueno"
+    )
+    return True
+
+
+COMPROBACIONES_HUERFANOS = (("regla 29 · cero tickets huerfanos", regla_29_cero_huerfanos),)
+
 
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
@@ -420,8 +457,17 @@ def main() -> int:
     es y no como un fallo mas de la lista de reglas.
     """
     solo_backlog = "--solo-backlog" in sys.argv[1:]
-    comprobaciones = COMPROBACIONES_BACKLOG if solo_backlog else COMPROBACIONES
-    print("backlog gestionado · ADR 0045" if solo_backlog else "reglas no negociables · ADR 0040")
+    solo_huerfanos = "--solo-huerfanos" in sys.argv[1:]
+    if solo_backlog:
+        comprobaciones = COMPROBACIONES_BACKLOG
+        cabecera = "backlog gestionado · ADR 0045"
+    elif solo_huerfanos:
+        comprobaciones = COMPROBACIONES_HUERFANOS
+        cabecera = "tickets huerfanos · ADR 0055"
+    else:
+        comprobaciones = COMPROBACIONES
+        cabecera = "reglas no negociables · ADR 0040"
+    print(cabecera)
     fallos = [nombre for nombre, funcion in comprobaciones if not funcion()]
     if fallos:
         print()

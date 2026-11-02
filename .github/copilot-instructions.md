@@ -9,9 +9,9 @@
 
 ## Estado en cinco líneas
 
-1. Versión **`3.9.1`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
+1. Versión **`4.0.1`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
    PyTorch el de datos, Protobuf el contrato.
-2. **Progreso real `37,06 %`**, con el 79 % del peso en ítems que tienen un comando detrás
+2. **Progreso real `36,56 %`**, con el 79 % del peso en ítems que tienen un comando detrás
    ([`docs/operations/real-progress.md`](../docs/operations/real-progress.md)). Bajó de 37,56 al
    medir que la política de producción no discrimina por tarea; la bajada está publicada, no
    redondeada.
@@ -21,7 +21,7 @@
    disponible es **+0,0509** y está fuera del alcance de cualquier señal previa a la respuesta.
 4. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
    ejecuta y no hay una segunda máquina física.
-5. La única puerta es **`bash scripts/verify.sh`**, 23 pasos, local. No hay CI en la nube y no se
+5. La única puerta es **`bash scripts/verify.sh`**, 25 pasos, local. No hay CI en la nube y no se
    acepta: un runner de dos núcleos no puede medir un factor de latencia.
 
 ## Qué leer antes de tocar nada
@@ -31,7 +31,7 @@
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la foto real, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las once reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 23 pasos y qué comprueba cada uno |
+| [`docs/verify.md`](../docs/verify.md) | los 25 pasos y qué comprueba cada uno |
 
 ## Las once reglas, una línea cada una
 
@@ -49,6 +49,17 @@ R10 · **Hardware bloqueado se documenta, no se simula.** Lo simulado se declara
 R11 · **El porcentaje real se recalcula con evidencia.** Si una métrica baja, se publica la bajada.
 
 Cada una tiene su comprobación en `scripts/check-rules.py`, que es el paso 23 de `verify.sh`.
+
+## Las cuatro reglas del backlog (ADR 0045 y 0055)
+
+R25 · **Como máximo quince abiertos**, con dueño (archivo), fecha y criterio de cierre (paso 24).
+R26 · **Un ticket sin dueño no existe.**
+R27 · **Lo que se abandona se documenta con ADR**, no desaparece.
+R28 · **El release se emite con el backlog gestionado**, no con una vía cumplida.
+R29 · **Cero huérfanos**: cada ticket del inventario tiene una orden de shell que lo respalda y
+`scripts/audit-tickets.py` la ejecuta; si falla, el ticket es huérfano (paso 25).
+
+El inventario son **151** tickets (121 de los prompts 64–68 + 30 del 69), no los 158 del enunciado.
 
 ## La lección del prompt 62
 
@@ -72,7 +83,7 @@ bash scripts/count-tests.sh            # recalcula examples/metrics.json
 python scripts/sync_metrics.py         # propaga las cifras a la documentación
 python scripts/build-corpus-split.py   # split del corpus del NCM
 git add -A
-bash scripts/verify.sh                 # 23 pasos, aborta al primero que falle
+bash scripts/verify.sh                 # 25 pasos, aborta al primero que falle
 ```
 
 Detalles que cuestan una hora si se descubren a la mitad:

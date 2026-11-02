@@ -7,6 +7,94 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.0.1] - 2026-11-02
+
+> **El inventario deja de ser un documento y pasa a ser un comando.** 151 tickets, cada uno con una
+> orden de shell que lo respalda, las 151 ejecutadas y **cero huérfanos**. Ninguna vía se cumple, y
+> eso también se publica.
+
+### El recuento corregido: 151, no 158
+
+Contados desde los títulos de los cinco prompts de origen: 32 + 16 + 10 + 31 + 32 = **121** heredados
+de los prompts 64 a 68, más **30** del prompt 69. El enunciado del prompt 70 sumaba 32 ahí y el prompt
+69 tuvo treinta. Los siete que sobran se publican, no se ajustan.
+
+| estado | tickets |
+| --- | ---: |
+| `cerrado` | 92 |
+| `falsado` | 10 |
+| `eliminado_con_ADR` | 45 |
+| `abierto_con_dueno` | 4 filas = **2 trabajos** (`C3`, `C4`) |
+| **`huerfano`** | **0** |
+
+`scripts/build-ticket-inventory.py` deriva el verificador de la evidencia y **se niega a inventarlo**:
+siete filas con evidencia en prosa se declararon a mano en vez de escribir un `true` que pasaría
+siempre. `scripts/audit-tickets.py` ejecuta los 151 con plazo de 5 s en paralelo (2 s en total) y
+publica la tabla. **Control negativo probado**: cuatro verificadores imposibles —ruta, ADR, commit y
+fila de backlog inexistentes— salen `huerfano`.
+
+### La vía B, medida con inferencia real por primera vez
+
+`llama-server` 0.7.0-dev con el `qwen2.5-3b` de **2 104 932 768 B**, el mismo que produjo el 0,5645 del
+banco, en dos `hecate-node serve` unidos por `--ingress-seed`. 40 tareas:
+
+| configuración | p50 | p95 |
+| --- | ---: | ---: |
+| 1 nodo, 16 hilos | 2294,1 ms | 2410,0 ms |
+| 2 nodos, 8 + 8 hilos | **2186,3 ms** | 2386,8 ms |
+
+**−4,7 %, IC95 [−169, −23] ms, P(mejor) = 1,0.** La ganancia es real y es un séptimo de la que la vía
+pedía: **2186 contra 1430, 756 ms de distancia**. La causa está medida — los dos nodos comparten CPU y
+memoria, así que repartir hilos no añade cómputo. `B1` (prefill/decode) y `B3` (pipeline) atacaban el
+reparto de CPU cuando el cuello es la memoria: eliminados con esa cifra.
+
+### La vía C cambió de naturaleza: de software a hardware
+
+Cuatro prompts repitieron «falta `aarch64-linux-gnu-gcc`». **Era verdad y era el diagnóstico
+equivocado**: un compilador C cruzado no exige GCC de Debian. Con **zig 0.17.0** y `cargo-zigbuild`:
+
+```text
+7f45 4c46 0201 0100  →  ELF 64-bit   ·   e_machine = 0x00b7 = AArch64   ·   7 247 808 B
+```
+
+`ring` compila cruzado, así que sustituir el proveedor criptográfico (`C6`) deja de tener sentido. Lo
+que falta es **una placa**: QEMU para Windows no trae emulación de usuario para aarch64.
+
+### La señal combinada: más característica no es más señal
+
+`scripts/measure-consroute-combined.py`, 140 tareas, 7 pliegues, bootstrap de 2000:
+
+| señal | AUC | IC95 |
+| --- | ---: | --- |
+| previa · longitud | 0,6282 | [0,5139, 0,7082] |
+| previa · estado oculto (896 dim) | 0,7669 | [0,6696, 0,8491] |
+| previa · estado oculto + longitud | 0,7671 | [0,6713, 0,8502] |
+| **posterior · confianza** | **0,7990** | [0,6791, 0,8563] |
+| posterior · estado oculto + longitud + confianza | 0,7671 | [0,6697, 0,8494] |
+
+Ninguna supera 0,80 con el intervalo entero por encima. Y el hallazgo que no estaba en el enunciado:
+**añadir el estado oculto a la confianza la empeora** (0,7990 → 0,7671). La confianza es la mejor señal
+disponible y es **posterior**: sirve para verificar en una cascada, no para enrutar antes de pagar.
+
+### `metrica_30`: la falsación de Thompson no depende de la semilla
+
+| semilla | score | Δ constante |
+| ---: | ---: | ---: |
+| 1 | 0,4331 | −0,1314 |
+| 7 | 0,5154 | −0,0492 |
+| 42 | 0,4688 | −0,0958 |
+| 2026 | 0,4789 | −0,0857 |
+| 999 983 | 0,4516 | −0,1129 |
+
+media **0,4696** ± **0,0277**, rango [0,4331, 0,5154], constante 0,5645. **La mejor semilla sigue 4,92
+puntos por debajo**: la conclusión del ADR 0042 es del tejido, no del dado.
+
+### Cuatro reglas nuevas y un paso de puerta
+
+[ADR 0055](docs/adr/0055-no-orphan-tickets.md): cuatro estados excluyentes, verificador ejecutable,
+release solo con inventario cerrado, y abrir un ticket exige cerrar otro. **Paso 25** de `verify.sh`
+(25/25). El porcentaje no se mueve (**36,56 %**): lo que se cerró era deuda, no producto.
+
 ## [4.0.0] - 2026-11-02
 
 > **El release de la deuda, no de la capacidad.** Cinco prompts acumularon 121 tickets y cerraron 63;

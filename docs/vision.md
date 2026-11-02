@@ -143,7 +143,9 @@ Ordenados por lo que mueven, no por lo que lucen. El porcentaje de la última co
 | mapa antes del kilómetro | `3.9.0-rc2` | nada: hace medible lo que ya hay | `37,56 %` comprobado por el paso 22 |
 | reglas no negociables en el código | `4.0.0` | nada: impide retroceder | 6 `doc(alias = "regla_X")` y una puerta que las busca |
 | **backlog finito y comprobado** | `4.0.0` | nada al producto: impide que la deuda crezca | **≤15 abiertos** con dueño y fecha, paso 24 ([ADR 0045](../adr/0045-backlog-is-finite.md)) |
-| ARM64 compilado y probado | `v5.0` | Fase 2 hardware | `cargo test` verde en `aarch64` |
+| **inventario ejecutable** | `4.0.1` | nada al producto: cada ticket con su evidencia | **151 verificadores, 0 huérfanos**, paso 25 ([ADR 0055](../adr/0055-no-orphan-tickets.md)) |
+| ARM64 compilado | `4.0.1` | Fase 2: desbloquea la vía C en software | binario de **7 247 808 B**, `e_machine = 0xb7` ([ADR 0054](../adr/0054-route-c-nature-changed.md)) |
+| ARM64 probado en placa | `v5.0` | Fase 2 hardware | `uname -a` de la placa ejecutando ese binario |
 | laboratorio Docker ejecutado | `v5.0` | Fase 2 hardware | paso 17 deja de ser estático |
 | dos máquinas, failover real | `v5.0` | Fase 2 hardware | un nodo muere y la petición sobrevive |
 | perfil de célula con más de 5 sondas | `v5.0` | Fase 1 routing | especialización **> 0** con el juez activo |
@@ -173,3 +175,25 @@ con otro número. La `v4.0.0` sustituye el contador de tickets por un límite, c
 Y una puerta lo comprueba: el paso 24 de `verify.sh` falla si hay dieciséis abiertos, si una fila no
 declara dueño o fecha, o si un ticket eliminado cita un ADR que no existe. **Una regla sin comando no
 se cumple**; esa lección ya estaba aprendida para las once de código y faltaba aplicarla a la lista.
+
+## 8. Cómo se cierra un ticket
+
+El paso 24 controla **cuántos** tickets hay abiertos. La `v4.0.1` añadió lo que faltaba: controlar si
+los demás **están cerrados de verdad** ([ADR 0055](../adr/0055-no-orphan-tickets.md)).
+
+Cada una de las 151 filas del inventario declara uno de cuatro estados y una orden de shell que lo
+respalda: `test -e <ruta>`, `ls docs/adr/NNNN-*.md`, `git cat-file -e <commit>` o una fila de
+`backlog.md`. `scripts/audit-tickets.py` **las ejecuta todas** y publica el resultado. Una fila cuyo
+verificador falla no es cerrada: es **huérfana**, y con una sola no hay release.
+
+Dos detalles que hacen que esto no sea un adorno:
+
+1. **El generador se niega a inventar un verificador.** Si una fila no cita una ruta, un ADR, un commit
+   o una métrica, `build-ticket-inventory.py` **falla** en vez de escribir un `true` que pasaría
+   siempre. Siete filas cayeron en ese caso y se declararon a mano, con su razón escrita en el código.
+2. **El control negativo está probado.** Cuatro filas con verificadores imposibles —ruta, ADR, commit
+   y fila de backlog inexistentes— salen `huerfano`, y una quinta buena sale `cerrado`.
+
+El prompt 70 pidió «158 tickets». Contados desde los títulos de los cinco prompts de origen son
+**151** (121 heredados más 30 del prompt 69, que tuvo treinta y no treinta y dos). El inventario publica
+151 y el enunciado se corrige, que es exactamente lo que la puerta existe para hacer.

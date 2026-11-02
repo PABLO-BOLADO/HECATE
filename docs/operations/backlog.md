@@ -14,25 +14,32 @@
 
 ## 1 · Los tickets abiertos
 
-Hay **11 abiertos**, de los 121 tickets heredados. Los otros 110 están cerrados (63), falsados (7) o
-eliminados con ADR (31), más los 10 bloqueados que aquí aparecen como filas con su condición.
+Hay **dos abiertos** al terminar el prompt 70. Al empezar había once (`B1`–`B5`, `C1`–`C6`); los otros
+nueve están medidos, falsados o eliminados con ADR, y cada uno con su cifra
+([`fase-1-closures-v41.md`](fase-1-closures-v41.md)). Del inventario completo de 151 tickets, 147 están
+resueltos y los 4 restantes son estas dos filas contadas dos veces (un ticket por prompt de origen).
 
 | id | título | abierto_en | dueño | deadline | estado | criterio_cierre | criterio_eliminacion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `B4` | dos `llama-server` reales, uno por nodo, y medir la vía B | 2026-11-02 | `crates/core/hecate-node/src/main.rs` | 2026-W47 | abierto | `p50 ≤ 1430 ms` con `/health` de un modelo cargado (Regla 22) | si un `llama-server` no arranca en esta máquina, ADR 0050 lo declara y la vía B se cierra |
-| `B1` | reparto prefill/decode entre los dos nodos | 2026-11-02 | `crates/core/mesh-scheduler/src/partition.rs` | 2026-W48 | abierto | el flag existe y `B4` se mide con él | si `B4` no llega a medirse, ADR 0050 |
-| `B2` | reparto del batch en round-robin | 2026-11-02 | `crates/core/mesh-orchestrator/src/lib.rs` | 2026-W49 | abierto | 40 tareas con desviación < 5 % del reparto ideal | si el reparto no mueve `p50`, ADR 0050 |
-| `B3` | pipeline: prefill de i+1 con decode de i | 2026-11-02 | `crates/core/hecate-node/src/ingress.rs` | 2026-W50 | abierto | `p50` menor que `B2` en la misma sesión | si no baja de `B2`, ADR 0050 |
-| `B5` | decidir si la vía B justifica comprar placas | 2026-11-02 | `docs/operations/hardware-acquisition-v40.md` | 2026-W51 | abierto | decisión escrita con la cifra de `B4` | no aplica: una decisión siempre se puede escribir |
-| `C1` | `cargo check --target aarch64-unknown-linux-gnu` | 2026-11-02 | `scripts/build-aarch64.sh` | 2026-W47 | abierto | binario ARM64, o el error reproducido en ADR 0046 | con `C6` hecho y `ring` fuera, el ticket deja de existir |
-| `C6` | sustituir `ring` por `rustls` | 2026-11-02 | `crates/core/mesh-worker-net/Cargo.toml` | 2026-W48 | abierto | `C1` compila sin `ring` | si el coste supera el de un toolchain cruzado, ADR 0046 lo difiere |
-| `C4` | medir la vía C con `uname -a` de placa | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | 2026-W52 | abierto | `uname -a` + informe de 40 tareas en la placa | sin placa, ADR 0046 (ya escrito) |
-| `C3` | perfil medido en placa | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | 2026-W52 | abierto | perfil de la placa, no de esta máquina | sin placa, ADR 0046 |
-| `C2` | QEMU nativo | 2026-11-02 | `scripts/build-aarch64.sh` | 2026-W51 | abierto | `uname -a` aarch64 bajo QEMU + 40 tareas | si `C1` se resuelve antes, ADR 0046 lo elimina |
-| `C5` | laboratorio Docker real | 2026-11-02 | `scripts/check_docker_lab.py` | 2026-W52 | abierto | red entre nodos creada y `test-failover.sh` en verde | sin motor Docker, ADR 0051 lo elimina |
+| `C3` | compilar y perfilar `hecate-node` en una placa ARM64 | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | 2026-W52 | abierto | `uname -a` de la placa + `profile` medido en ella | si la placa no se compra, ADR 0054 lo declara cerrado por decisión |
+| `C4` | medir la vía C: dos placas, `uname -a` y 40 tareas | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | 2026-W52 | abierto | dos `uname -a` distintos + informe de 40 tareas | sin dos placas, la vía C queda declarada como no medida (ADR 0054) |
 
-Once filas: **cuatro por debajo del límite**. La holgura es deliberada — una regla que se cumple al
-límite se rompe con el siguiente ticket.
+**Dos abiertos**, de los once que había al empezar el prompt 70. Los nueve restantes están cerrados con
+su medición o eliminados con ADR ([`fase-1-closures-v41.md`](fase-1-closures-v41.md)):
+
+| cerrado o eliminado | cómo |
+| --- | --- |
+| `B4` | **falsado**: p50 2186 ms frente a 1430 (ADR 0053) |
+| `B2` | **medido**: −4,7 % p50, IC95 [−169, −23] ms |
+| `B1`, `B3` | **eliminados**: atacan CPU cuando el cuello es memoria (ADR 0053) |
+| `B5` | **decidido**: no comprar con esta cifra (`via-b-cost-benefit-v41.md`) |
+| `C1` | **cerrado**: binario ARM64 de 7 247 808 B, `e_machine = 0xb7` |
+| `C6` | **eliminado**: `ring` compila con zig; el cambio de crypto no hace falta (ADR 0054) |
+| `C2` | **bloqueado**: QEMU para Windows no trae emulación de usuario aarch64 |
+| `C5` | **eliminado**: Docker exige un motor que esta máquina no tiene (ADR 0051) |
+
+Los dos que quedan dependen de **comprar una placa**, que es lo único que ninguna sesión de software
+puede hacer. La holgura es de trece tickets por debajo del límite.
 
 ## 2 · Cómo se usa
 
