@@ -171,15 +171,48 @@ if [[ "$MODO" == "check" ]]; then
     exit 0
 fi
 
+# --- la anotación de la etiqueta, sacada del CHANGELOG -------------------------
+#
+# Antes la anotación era `HECATE vX.Y.Z`: el título y nada más. Una etiqueta es lo único que
+# sobrevive cuando alguien hace `git checkout vX.Y.Z` dentro de dos años, y con un título no se
+# puede saber **qué se midió** en ese release ni **contra qué commit** se verificó. Escribir la
+# anotación a mano es garantizar que se quede atrás, así que se compone del CHANGELOG, que ya es
+# la fuente de verdad de lo que cambió, más los dos datos que el CHANGELOG no tiene: el commit
+# exacto y el hecho de que las puertas estaban verdes al etiquetar.
+#
+# El texto NO se trunca: una anotación larga cuesta unos kilobytes y una corta cuesta la
+# trazabilidad entera.
+VERSION="${TAG#v}"
+NOTAS="$(mktemp)"
+trap 'rm -f "$NOTAS"' EXIT
+{
+    printf 'HECATE %s\n\n' "$TAG"
+    printf 'commit   %s\n' "$HEAD_SHA"
+    printf 'fecha    %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    printf 'puertas  bash scripts/verify.sh en verde sobre este commit, con el árbol limpio\n'
+    printf '\n--- CHANGELOG · %s ---\n\n' "$VERSION"
+    awk -v version="$VERSION" '
+        /^## \[/ {
+            if (dentro) exit
+            if (index($0, "## [" version "]") == 1) { dentro = 1; next }
+        }
+        dentro { print }
+    ' CHANGELOG.md
+} > "$NOTAS"
+
+if [[ "$(wc -l < "$NOTAS")" -lt 8 ]]; then
+    die "no hay sección de $VERSION en CHANGELOG.md: la anotación de la etiqueta saldría vacía"
+fi
+
 if [[ -n "$EXISTENTE" ]]; then
     git tag -d "$TAG" >/dev/null
     ok "etiqueta anterior (${EXISTENTE:0:7}) retirada"
     # El remoto conserva la vieja: se reemplaza con --force **solo** aquí, y sólo porque las
     # cuatro condiciones de arriba se han cumplido sobre el commit nuevo.
-    git tag -a "$TAG" -m "HECATE $TAG" "$HEAD_SHA"
+    git tag -a "$TAG" -F "$NOTAS" "$HEAD_SHA"
     git push --force origin "refs/tags/$TAG" || die "no se pudo reemplazar la etiqueta en origin"
 else
-    git tag -a "$TAG" -m "HECATE $TAG" "$HEAD_SHA"
+    git tag -a "$TAG" -F "$NOTAS" "$HEAD_SHA"
     git push origin "refs/tags/$TAG" || die "no se pudo subir la etiqueta a origin"
 fi
 
