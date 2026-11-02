@@ -1,0 +1,1514 @@
+{
+  "tickets": [
+    {
+      "id": "P64-01",
+      "prompt": 64,
+      "titulo": "Eje routing y cascadas — papers 2025–2026",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/14-deep-research-2027-Q1.md` (commit `510bddf`)",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+    },
+    {
+      "id": "P64-02",
+      "prompt": 64,
+      "titulo": "Eje KV cache y eficiencia de inferencia",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "§KV cache de `14-deep-research-2027-Q1.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+    },
+    {
+      "id": "P64-03",
+      "prompt": 64,
+      "titulo": "Eje decodificación especulativa y early exit",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "§decodificación especulativa de `14-deep-research-2027-Q1.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+    },
+    {
+      "id": "P64-04",
+      "prompt": 64,
+      "titulo": "Eje heterogéneo y edge",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "§heterogéneo de `14-deep-research-2027-Q1.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+    },
+    {
+      "id": "P64-05",
+      "prompt": 64,
+      "titulo": "Eje evaluación y jueces",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "§evaluación y jueces de `14-deep-research-2027-Q1.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+    },
+    {
+      "id": "P64-06",
+      "prompt": 64,
+      "titulo": "Matriz de prioridad y plan de hibridación",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/15-priority-matrix-2027-Q1.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/15-priority-matrix-2027-Q1.md"
+    },
+    {
+      "id": "P64-07",
+      "prompt": 64,
+      "titulo": "Conformal Cascade (`arXiv:2607.25018`) en `repartir_en_cascada`",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`conformal_cascade.rs`, `--cascade-conformal`, `metrica_28`",
+      "estado": "cerrado",
+      "verificador": "git grep -l metrica_28 -- crates >/dev/null"
+    },
+    {
+      "id": "P64-08",
+      "prompt": 64,
+      "titulo": "Conformal Alignment edge-cloud (`arXiv:2510.17543`)",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias de `conformal_alignment` — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-09",
+      "prompt": 64,
+      "titulo": "ODAR-TS (`ArcAsha`) activado en `ingress`",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`--routing-policy thompson`, `docs/benchmarks/odar-ts-v39.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/odar-ts-v39.md"
+    },
+    {
+      "id": "P64-10",
+      "prompt": 64,
+      "titulo": "R2-Pareto-Cascade",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias de una política Pareto — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-11",
+      "prompt": 64,
+      "titulo": "Routing por dificultad + longitud (HyDRA-FLARE)",
+      "estado_observado": "falsado",
+      "trabajo": "-",
+      "evidencia": "`perplejidad_ncm` medida: **AUC 0,4991** = azar",
+      "estado": "falsado",
+      "verificador": "test -e examples/ncm-surprise.json"
+    },
+    {
+      "id": "P64-12",
+      "prompt": 64,
+      "titulo": "Early exit (T-Tamer/SimExit/LYNX) en `repartir_en_cascada`",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias de early exit — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-13",
+      "prompt": 64,
+      "titulo": "Medir el organismo vs la mejor célula con routing nuevo",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`metrica_27_tesis` (constante/ODAR/utility/oráculo)",
+      "estado": "cerrado",
+      "verificador": "git grep -l metrica_27_tesis -- crates >/dev/null"
+    },
+    {
+      "id": "P64-14",
+      "prompt": 64,
+      "titulo": "GAAC (`arXiv:2610.38210`) en el sidecar",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "GAAC: 0 coincidencias en código — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-15",
+      "prompt": 64,
+      "titulo": "KVTC (`arXiv:2511.01815`) para contexto largo",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "KVTC: 0 coincidencias en código — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-16",
+      "prompt": 64,
+      "titulo": "EASD (`arXiv:2512.23765`) con `smollm2-360m`",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "EASD: 0 coincidencias en código — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-17",
+      "prompt": 64,
+      "titulo": "Speculative-NCM con EASD",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "`speculative.rs` existe, pero sin borrador NCM — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-18",
+      "prompt": 64,
+      "titulo": "ThinKV (`arXiv:2510.01290`) para reasoning",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "ThinKV: 0 coincidencias en código — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-19",
+      "prompt": 64,
+      "titulo": "Medir latencia y coste con KV nuevo",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "depende de T14–T18, que no existen — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-20",
+      "prompt": 64,
+      "titulo": "HeteroMosaic (`arXiv:2607.12839`) en el emulador",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "HeteroMosaic: 0 coincidencias — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-21",
+      "prompt": 64,
+      "titulo": "DySCo (`arXiv:2610.08268`) edge-cloud",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "DySCo: 0 coincidencias — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-22",
+      "prompt": 64,
+      "titulo": "Compilar ARM64 en la placa (o QEMU)",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/arm64-cross-compile-v41.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md"
+    },
+    {
+      "id": "P64-23",
+      "prompt": 64,
+      "titulo": "Docker lab real (o alternativa documentada)",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "ADR 0051",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-24",
+      "prompt": 64,
+      "titulo": "Test plan para Jetson + Radxa + ThinkPad",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/deploy-radxa-jetson.md`, `two-machines-final.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+    },
+    {
+      "id": "P64-25",
+      "prompt": 64,
+      "titulo": "Medir el organismo en el emulador heterogéneo",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "`mesh-net-emulator` no es hardware (Regla 15) — ADR 0051",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-26",
+      "prompt": 64,
+      "titulo": "Activar las 9 capacidades validadas",
+      "estado_observado": "falsado",
+      "trabajo": "-",
+      "evidencia": "4 enviadas, **1 activa** (P61); 9 validadas no existían",
+      "estado": "falsado",
+      "verificador": "ls docs/adr/0042-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-27",
+      "prompt": 64,
+      "titulo": "A/B intercalado de todo lo activo",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`metrica_21` y `metrica_27`: A/B intercalado en la misma sesión",
+      "estado": "cerrado",
+      "verificador": "git grep -l metrica_21 -- crates >/dev/null"
+    },
+    {
+      "id": "P64-28",
+      "prompt": 64,
+      "titulo": "Stress test 1000 tareas con todo activo",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/benchmarks/stress-1000.md` (commit `b3ba94e`)",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/stress-1000.md"
+    },
+    {
+      "id": "P64-29",
+      "prompt": 64,
+      "titulo": "Cuatro métricas emergentes v6 con todo activo",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`four_metrics.rs` + ADR 0027",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0027-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-30",
+      "prompt": 64,
+      "titulo": "ADR 0041 — Decisión final",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "absorbido: la decisión vive en ADR 0042 y 0043; el número 0041 no se usó",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0042-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P64-31",
+      "prompt": 64,
+      "titulo": "Actualizar `real-progress.md` y `vision.md`",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`c3e0198` (37,56 %) y `docs/vision.md` (`b1a5d88`)",
+      "estado": "cerrado",
+      "verificador": "git cat-file -e c3e0198^{commit}"
+    },
+    {
+      "id": "P64-32",
+      "prompt": 64,
+      "titulo": "Release `v3.10.0` (o `v3.9.1`)",
+      "estado_observado": "falsado",
+      "trabajo": "-",
+      "evidencia": "`v3.10.0` no se emitió: salió `v3.9.0-rc1` → `v3.9.0`",
+      "estado": "falsado",
+      "verificador": "git rev-parse -q --verify refs/tags/v3.9.0"
+    },
+    {
+      "id": "P65-01",
+      "prompt": 65,
+      "titulo": "Confirmar verify.sh y árbol limpio",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/prompt65-baseline.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/prompt65-baseline.md"
+    },
+    {
+      "id": "P65-02",
+      "prompt": 65,
+      "titulo": "Conformal Alignment (`arXiv:2510.17543`) — traducción declarada",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P65-03",
+      "prompt": 65,
+      "titulo": "ODAR-TS — el ticket clave (mayor ROI de toda la Fase 1)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "26 tests, `--routing-policy`, `odar-ts-v39.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/odar-ts-v39.md"
+    },
+    {
+      "id": "P65-04",
+      "prompt": 65,
+      "titulo": "R2-Pareto-Cascade — verificar y decidir",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P65-05",
+      "prompt": 65,
+      "titulo": "HyDRA-FLARE — features de longitud y perplejidad",
+      "estado_observado": "falsado",
+      "trabajo": "-",
+      "evidencia": "perplejidad como feature: **AUC 0,4991**",
+      "estado": "falsado",
+      "verificador": "test -e examples/ncm-surprise.json"
+    },
+    {
+      "id": "P65-06",
+      "prompt": 65,
+      "titulo": "Early exit — verificar existencia",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P65-07",
+      "prompt": 65,
+      "titulo": "Medir organismo vs célula (gate del release)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`metrica_27_tesis`",
+      "estado": "cerrado",
+      "verificador": "git grep -l metrica_27_tesis -- crates >/dev/null"
+    },
+    {
+      "id": "P65-08",
+      "prompt": 65,
+      "titulo": "Papers de KV cache (2023-2025)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/17-kv-cache-2024-2025.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/17-kv-cache-2024-2025.md"
+    },
+    {
+      "id": "P65-09",
+      "prompt": 65,
+      "titulo": "Papers de routing (2024-2025)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/16-deep-research-2024-2025.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/16-deep-research-2024-2025.md"
+    },
+    {
+      "id": "P65-10",
+      "prompt": 65,
+      "titulo": "Papers de heterogéneo (2024-2025)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/18-heterogeneous-2024-2025.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/18-heterogeneous-2024-2025.md"
+    },
+    {
+      "id": "P65-11",
+      "prompt": 65,
+      "titulo": "Papers de cascadas (2023-2025)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/19-cascades-2023-2025.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/19-cascades-2023-2025.md"
+    },
+    {
+      "id": "P65-12",
+      "prompt": 65,
+      "titulo": "Matriz consolidada + 5 papers seleccionados",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/20-papers-master-index.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/20-papers-master-index.md"
+    },
+    {
+      "id": "P65-13",
+      "prompt": 65,
+      "titulo": "El paper con mayor ROI de Fase 2",
+      "estado_observado": "falsado",
+      "trabajo": "-",
+      "evidencia": "híbrido #1: `hybrid-1-v39.md`, **falsado sin trade-off**",
+      "estado": "falsado",
+      "verificador": "test -e docs/benchmarks/hybrid-1-v39.md"
+    },
+    {
+      "id": "P65-14",
+      "prompt": 65,
+      "titulo": "El paper #2 de Fase 2",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "híbrido #2: `hybrid-2-v39.md`, **0,6009 a fracción 0,50**",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/hybrid-2-v39.md"
+    },
+    {
+      "id": "P65-15",
+      "prompt": 65,
+      "titulo": "El paper #3 (si hay tiempo)",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "el tercer paper nunca se eligió — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P65-16",
+      "prompt": 65,
+      "titulo": "Veredicto y release",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`v3.9.0-rc1` (`fab6014`)",
+      "estado": "cerrado",
+      "verificador": "git cat-file -e fab6014^{commit}"
+    },
+    {
+      "id": "P66-01",
+      "prompt": 66,
+      "titulo": "Confirmar y arreglar el estado tras Prompt 65",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/prompt66-baseline.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/prompt66-baseline.md"
+    },
+    {
+      "id": "P66-02",
+      "prompt": 66,
+      "titulo": "Estado de los 8 tickets de P65 que quedaron abiertos",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/prompt66-p65-gaps.md` — auditoría ticket a ticket",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/prompt66-p65-gaps.md"
+    },
+    {
+      "id": "P66-03",
+      "prompt": 66,
+      "titulo": "KV cache 2024-2025 (5 papers verificados)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/17-kv-cache-2024-2025.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/17-kv-cache-2024-2025.md"
+    },
+    {
+      "id": "P66-04",
+      "prompt": 66,
+      "titulo": "Heterogéneo 2024-2025 (5 papers verificados)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/18-heterogeneous-2024-2025.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/18-heterogeneous-2024-2025.md"
+    },
+    {
+      "id": "P66-05",
+      "prompt": 66,
+      "titulo": "Cascadas 2023-2025 (5 papers verificados)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/19-cascades-2023-2025.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/19-cascades-2023-2025.md"
+    },
+    {
+      "id": "P66-06",
+      "prompt": 66,
+      "titulo": "Híbrido #1 — el de mayor ROI de la matriz",
+      "estado_observado": "falsado",
+      "trabajo": "-",
+      "evidencia": "`hybrid-1-v39.md`: la banda contiene 5 de 6; `qwen2.5-3b` gana en μ **y** tokens",
+      "estado": "falsado",
+      "verificador": "test -e docs/benchmarks/hybrid-1-v39.md"
+    },
+    {
+      "id": "P66-07",
+      "prompt": 66,
+      "titulo": "Híbrido #2 — el de segundo mayor ROI",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`hybrid-2-v39.md`: matizado, paga tokens por construcción",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/hybrid-2-v39.md"
+    },
+    {
+      "id": "P66-08",
+      "prompt": 66,
+      "titulo": "La medición de la tesis — el único ticket que importa",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`thesis-v39.md` + `metrica_27_tesis`: la tesis **se falsa**",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/thesis-v39.md"
+    },
+    {
+      "id": "P66-09",
+      "prompt": 66,
+      "titulo": "Actualizar `real-progress.md` y ADR con la conclusión",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0042 y progreso 37,56 → **37,06**",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0042-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P66-10",
+      "prompt": 66,
+      "titulo": "Release con la cifra",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`v3.9.0-rc2` (`bca1aab`) → `v3.9.0` (`942973d`)",
+      "estado": "cerrado",
+      "verificador": "git cat-file -e bca1aab^{commit}"
+    },
+    {
+      "id": "P67-01",
+      "prompt": 67,
+      "titulo": "Confirmar el estado físico y los cuatro números",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/prompt67-baseline.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/prompt67-baseline.md"
+    },
+    {
+      "id": "P67-02",
+      "prompt": 67,
+      "titulo": "ADR 0043 — Aceptar la falsación, cerrar la línea de routing",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0043 — la línea de routing se cierra",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0043-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-03",
+      "prompt": 67,
+      "titulo": "Las tres vías abiertas — documento de estrategia",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/architecture/v4-strategy.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/architecture/v4-strategy.md"
+    },
+    {
+      "id": "P67-04",
+      "prompt": 67,
+      "titulo": "Marcar los papers ya implementados vs los que quedan por aplicar",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/research/20-papers-master-index.md` (§aplicados/aplicables/cerrados)",
+      "estado": "cerrado",
+      "verificador": "test -e docs/research/20-papers-master-index.md"
+    },
+    {
+      "id": "P67-05",
+      "prompt": 67,
+      "titulo": "Revisar `metrica_27` y sus tres testigos",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/prompt67-t5-metrica.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/prompt67-t5-metrica.md"
+    },
+    {
+      "id": "P67-06",
+      "prompt": 67,
+      "titulo": "Estimar el esfuerzo total del prompt 67",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/prompt67-plan.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/prompt67-plan.md"
+    },
+    {
+      "id": "P67-07",
+      "prompt": 67,
+      "titulo": "`CascadaPerezosa` — verificar solo cuando la confianza es baja",
+      "estado_observado": "eliminado",
+      "trabajo": "—",
+      "evidencia": "0 coincidencias de `CascadaPerezosa` — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-08",
+      "prompt": 67,
+      "titulo": "Cache de verificaciones por tarea",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias de cache de verificaciones — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-09",
+      "prompt": 67,
+      "titulo": "Batching de verificaciones",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias de batching de verificaciones — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-10",
+      "prompt": 67,
+      "titulo": "Verificación probabilística (muestreo)",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias de verificación por muestreo — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-11",
+      "prompt": 67,
+      "titulo": "Early exit por confianza calibrada",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-12",
+      "prompt": 67,
+      "titulo": "Speculative decoding con EASD",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "EASD: 0 coincidencias — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-13",
+      "prompt": 67,
+      "titulo": "Medir vía A completa — ¿se alcanza el objetivo?",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`metrica_29`: frontera **monótona**, mínimo 21,5 tokens",
+      "estado": "cerrado",
+      "verificador": "git grep -l metrica_29 -- crates >/dev/null"
+    },
+    {
+      "id": "P67-14",
+      "prompt": 67,
+      "titulo": "Docker lab real (o bloqueo documentado)",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "ADR 0051",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-15",
+      "prompt": 67,
+      "titulo": "Prefill en un nodo, decode en otro (DistServe/Splitwise)",
+      "estado_observado": "abierto",
+      "trabajo": "-",
+      "evidencia": "ADR 0053",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-16",
+      "prompt": 67,
+      "titulo": "Distribuir el batch entre dos nodos",
+      "estado_observado": "abierto",
+      "trabajo": "-",
+      "evidencia": "`docs/benchmarks/route-b-real-v41.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/route-b-real-v41.md"
+    },
+    {
+      "id": "P67-17",
+      "prompt": 67,
+      "titulo": "Pipeline paralelo (prefill y decode simultáneos)",
+      "estado_observado": "abierto",
+      "trabajo": "-",
+      "evidencia": "ADR 0053",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-18",
+      "prompt": 67,
+      "titulo": "Medir vía B completa",
+      "estado_observado": "abierto",
+      "trabajo": "-",
+      "evidencia": "ADR 0053",
+      "estado": "falsado",
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-19",
+      "prompt": 67,
+      "titulo": "Considerar si la vía B justifica hardware",
+      "estado_observado": "abierto",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/via-b-cost-benefit-v41.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/via-b-cost-benefit-v41.md"
+    },
+    {
+      "id": "P67-20",
+      "prompt": 67,
+      "titulo": "Compilar ARM64 en Jetson (o QEMU)",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/arm64-cross-compile-v41.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md"
+    },
+    {
+      "id": "P67-21",
+      "prompt": 67,
+      "titulo": "Test plan Jetson Orin Nano",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/deploy-radxa-jetson.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+    },
+    {
+      "id": "P67-22",
+      "prompt": 67,
+      "titulo": "Test plan Radxa Cubie A7Z",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/deploy-radxa-jetson.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+    },
+    {
+      "id": "P67-23",
+      "prompt": 67,
+      "titulo": "Plan de adquisición y desbloqueo",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/hardware-acquisition-v40.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/hardware-acquisition-v40.md"
+    },
+    {
+      "id": "P67-24",
+      "prompt": 67,
+      "titulo": "Perfil de Jetson en placa (si hay acceso)",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "C3 en `docs/operations/backlog.md`",
+      "estado": "abierto_con_dueno",
+      "verificador": "test -e docs/operations/backlog.md"
+    },
+    {
+      "id": "P67-25",
+      "prompt": 67,
+      "titulo": "Medir vía C completa",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "C4 en `docs/operations/backlog.md`",
+      "estado": "abierto_con_dueno",
+      "verificador": "test -e docs/operations/backlog.md"
+    },
+    {
+      "id": "P67-26",
+      "prompt": 67,
+      "titulo": "KV cache — aplicar el paper #1 de la ronda de P66",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "paper de KV cache nunca aplicado — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-27",
+      "prompt": 67,
+      "titulo": "Heterogéneo — aplicar el paper #1 de P66",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "paper de heterogéneo nunca aplicado — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-28",
+      "prompt": 67,
+      "titulo": "Speculative decoding mejorado",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P67-29",
+      "prompt": 67,
+      "titulo": "A/B intercalado de todas las capacidades nuevas",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`metrica_21`/`metrica_27` intercaladas",
+      "estado": "cerrado",
+      "verificador": "git grep -l metrica_21 -- crates >/dev/null"
+    },
+    {
+      "id": "P67-30",
+      "prompt": 67,
+      "titulo": "Veredicto del objetivo — ¿se cumple alguna vía?",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/route-verdict-v40.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/route-verdict-v40.md"
+    },
+    {
+      "id": "P67-31",
+      "prompt": 67,
+      "titulo": "Release (`v4.0.0` o `v3.9.0`)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`v3.9.0` (`942973d`)",
+      "estado": "cerrado",
+      "verificador": "git cat-file -e 942973d^{commit}"
+    },
+    {
+      "id": "P68-01",
+      "prompt": 68,
+      "titulo": "Confirmar el estado físico y los cuatro números",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/prompt68-baseline.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/prompt68-baseline.md"
+    },
+    {
+      "id": "P68-02",
+      "prompt": 68,
+      "titulo": "ADR 0044 — Plan de desbloqueo de las tres vías",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0044",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0044-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-03",
+      "prompt": 68,
+      "titulo": "Plan detallado de vía B — los 7 tickets concretos",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/benchmarks/route-b-v40.md`, `route-b-local.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/route-b-v40.md"
+    },
+    {
+      "id": "P68-04",
+      "prompt": 68,
+      "titulo": "Plan detallado de vía C — los 7 tickets concretos",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/hardware-blocked-v40.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/hardware-blocked-v40.md"
+    },
+    {
+      "id": "P68-05",
+      "prompt": 68,
+      "titulo": "Plan detallado de vía A — los 6 tickets concretos",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/benchmarks/route-a-v40.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/route-a-v40.md"
+    },
+    {
+      "id": "P68-06",
+      "prompt": 68,
+      "titulo": "Estimar el esfuerzo total del prompt 68",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`prompt68-baseline.md` §esfuerzo",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/prompt68-baseline.md"
+    },
+    {
+      "id": "P68-07",
+      "prompt": 68,
+      "titulo": "`--listen` distintos, dos `hecate-node serve`",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`69dca2f`: dos `hecate-node serve`, **11 comprobaciones, 0 fallos**",
+      "estado": "cerrado",
+      "verificador": "git cat-file -e 69dca2f^{commit}"
+    },
+    {
+      "id": "P68-08",
+      "prompt": 68,
+      "titulo": "`--partition prefill-decode` (Splitwise ya existe, ADR 0003)",
+      "estado_observado": "abierto",
+      "trabajo": "-",
+      "evidencia": "ADR 0053",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-09",
+      "prompt": 68,
+      "titulo": "Distribuir el batch (round-robin)",
+      "estado_observado": "abierto",
+      "trabajo": "-",
+      "evidencia": "`docs/benchmarks/route-b-real-v41.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/route-b-real-v41.md"
+    },
+    {
+      "id": "P68-10",
+      "prompt": 68,
+      "titulo": "Pipeline paralelo (prefill i+1 + decode i)",
+      "estado_observado": "abierto",
+      "trabajo": "-",
+      "evidencia": "ADR 0053",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-11",
+      "prompt": 68,
+      "titulo": "Medir vía B con dos procesos locales",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "**parcial** (Regla 22): +0,5 ms p50 / +19,9 ms p95, sin inferencia",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/route-b-local.md"
+    },
+    {
+      "id": "P68-12",
+      "prompt": 68,
+      "titulo": "¿Justifica la vía B comprar placas?",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`hardware-acquisition-v40.md`: no se compra con mock",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/hardware-acquisition-v40.md"
+    },
+    {
+      "id": "P68-13",
+      "prompt": 68,
+      "titulo": "Considerar `mesh-net-emulator` como validación (no como hardware)",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "`mesh-net-emulator` no sustituye hardware (Regla 15) — ADR 0051",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-14",
+      "prompt": 68,
+      "titulo": "`ring` en aarch64 — intentar cross-compile con `gcc-aarch64-linux-gnu`",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/arm64-cross-compile-v41.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md"
+    },
+    {
+      "id": "P68-15",
+      "prompt": 68,
+      "titulo": "`ring` en aarch64 — ruta QEMU nativo",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "ADR 0054",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0054-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-16",
+      "prompt": 68,
+      "titulo": "`ring` en aarch64 — ruta compilación en placa",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "C3 en `docs/operations/backlog.md`",
+      "estado": "abierto_con_dueno",
+      "verificador": "test -e docs/operations/backlog.md"
+    },
+    {
+      "id": "P68-17",
+      "prompt": 68,
+      "titulo": "Sustituir `ring` por `rustls` (si es viable)",
+      "estado_observado": "abierto",
+      "trabajo": "-",
+      "evidencia": "ADR 0054",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0054-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-18",
+      "prompt": 68,
+      "titulo": "Test plan Jetson Orin Nano (actualizado)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`deploy-radxa-jetson.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+    },
+    {
+      "id": "P68-19",
+      "prompt": 68,
+      "titulo": "Test plan Radxa Cubie A7Z",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`deploy-radxa-jetson.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+    },
+    {
+      "id": "P68-20",
+      "prompt": 68,
+      "titulo": "Medir vía C",
+      "estado_observado": "bloqueado",
+      "trabajo": "-",
+      "evidencia": "C4 en `docs/operations/backlog.md`",
+      "estado": "abierto_con_dueno",
+      "verificador": "test -e docs/operations/backlog.md"
+    },
+    {
+      "id": "P68-21",
+      "prompt": 68,
+      "titulo": "`coste_de_la_cascada` — contabilidad incremental",
+      "estado_observado": "falsado",
+      "trabajo": "-",
+      "evidencia": "el criterio compara un incremento con un total: cumple hasta en 21,5",
+      "estado": "falsado",
+      "verificador": "test -e docs/operations/prompt68-baseline.md"
+    },
+    {
+      "id": "P68-22",
+      "prompt": 68,
+      "titulo": "`CascadaDiff` — verificar solo donde la constante fallaría",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias de `CascadaDiff` — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-23",
+      "prompt": 68,
+      "titulo": "`CascadaCache` — cachear verificaciones por embedding",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias de `CascadaCache` — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-24",
+      "prompt": 68,
+      "titulo": "`CascadaLazy` — verificar solo cuando la confianza es baja",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "0 coincidencias de `CascadaLazy` — ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-25",
+      "prompt": 68,
+      "titulo": "Nueva señal — hidden state del prefill",
+      "estado_observado": "falsado",
+      "trabajo": "-",
+      "evidencia": "**AUC 0,7563** (IC95 0,6605–0,8449) < 0,80 — ADR 0047",
+      "estado": "falsado",
+      "verificador": "ls docs/adr/0047-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-26",
+      "prompt": 68,
+      "titulo": "Medir vía A completa",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`metrica_29`: vía A cerrada por frontera monótona",
+      "estado": "cerrado",
+      "verificador": "git grep -l metrica_29 -- crates >/dev/null"
+    },
+    {
+      "id": "P68-27",
+      "prompt": 68,
+      "titulo": "Paper #1 de KV cache (Fase 2 de P67, nunca aplicado)",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "paper de KV cache — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-28",
+      "prompt": 68,
+      "titulo": "Paper #1 de heterogéneo (Fase 2 de P67)",
+      "estado_observado": "eliminado",
+      "trabajo": "-",
+      "evidencia": "paper de heterogéneo — ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-29",
+      "prompt": 68,
+      "titulo": "A/B intercalado de todo lo activado",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "A/B intercalado ya vigente",
+      "estado": "cerrado",
+      "verificador": "git grep -q 'fn metrica_21' -- crates/core/hecate-node/tests/four_metrics.rs"
+    },
+    {
+      "id": "P68-30",
+      "prompt": 68,
+      "titulo": "Veredicto del objetivo",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`route-verdict-v40.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/route-verdict-v40.md"
+    },
+    {
+      "id": "P68-31",
+      "prompt": 68,
+      "titulo": "ADR 0045 — Decisión final",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0045 — la política de backlog (Reglas 25–28)",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0045-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P68-32",
+      "prompt": 68,
+      "titulo": "Release (`v4.0.0` o `v3.9.1`)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`v3.9.1` (`4286a45`)",
+      "estado": "cerrado",
+      "verificador": "git cat-file -e 4286a45^{commit}"
+    },
+    {
+      "id": "P69-T01",
+      "prompt": 69,
+      "titulo": "Extraer los tickets abiertos de los prompts 64–68",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/backlog-p64-p68.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/backlog-p64-p68.md"
+    },
+    {
+      "id": "P69-T02",
+      "prompt": 69,
+      "titulo": "Clasificar cada ticket abierto en CERRAR / FALSAR / ELIMINAR",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/backlog-classified.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/backlog-classified.md"
+    },
+    {
+      "id": "P69-T03",
+      "prompt": 69,
+      "titulo": "Priorizar los CERRAR por impacto",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/backlog.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/backlog.md"
+    },
+    {
+      "id": "P69-T04",
+      "prompt": 69,
+      "titulo": "`CascadaLazy` (P64 T7, P65 T24) — activar y medir",
+      "estado_observado": "eliminado_con_ADR",
+      "trabajo": "-",
+      "evidencia": "ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T05",
+      "prompt": 69,
+      "titulo": "`CascadaProbabilistica` (P64 T10) — activar y medir",
+      "estado_observado": "eliminado_con_ADR",
+      "trabajo": "-",
+      "evidencia": "ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T06",
+      "prompt": 69,
+      "titulo": "`VerificationCache` (P67 T23) — activar y medir",
+      "estado_observado": "eliminado_con_ADR",
+      "trabajo": "-",
+      "evidencia": "ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T07",
+      "prompt": 69,
+      "titulo": "`EarlyExitConfianza` (P64 T6, P65 T26) — activar y medir",
+      "estado_observado": "eliminado_con_ADR",
+      "trabajo": "-",
+      "evidencia": "ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T08",
+      "prompt": 69,
+      "titulo": "`ParetoPolicy` (P64 T15) — falsar con medición",
+      "estado_observado": "eliminado_con_ADR",
+      "trabajo": "-",
+      "evidencia": "ADR 0049",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T09",
+      "prompt": 69,
+      "titulo": "`ODAR-TS` (P65 T3) — cerrar definitivamente",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/benchmarks/thompson-vs-odar.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/thompson-vs-odar.md"
+    },
+    {
+      "id": "P69-T10",
+      "prompt": 69,
+      "titulo": "`Speculative-NCM` (P64 T24) — activar y medir",
+      "estado_observado": "eliminado_con_ADR",
+      "trabajo": "-",
+      "evidencia": "ADR 0048",
+      "estado": "eliminado_con_ADR",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T11",
+      "prompt": 69,
+      "titulo": "Consolidar los cierres de Fase 1",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/fase-1-closures.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/fase-1-closures.md"
+    },
+    {
+      "id": "P69-T12",
+      "prompt": 69,
+      "titulo": "`metrica_29` — la barrida de la fracción verificada",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/benchmarks/metrica-29-final.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/metrica-29-final.md"
+    },
+    {
+      "id": "P69-T13",
+      "prompt": 69,
+      "titulo": "Hidden states (`consroute.py`) — el único intento de vía A",
+      "estado_observado": "falsado",
+      "trabajo": "-",
+      "evidencia": "ADR 0047 + `examples/hidden-signal.json`",
+      "estado": "falsado",
+      "verificador": "ls docs/adr/0047-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T14",
+      "prompt": 69,
+      "titulo": "Thompson Sampling — medición completa",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/benchmarks/thompson-vs-odar.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/thompson-vs-odar.md"
+    },
+    {
+      "id": "P69-T15",
+      "prompt": 69,
+      "titulo": "Splitwise con dos procesos mock — medición",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/benchmarks/route-b-local.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/benchmarks/route-b-local.md"
+    },
+    {
+      "id": "P69-T16",
+      "prompt": 69,
+      "titulo": "Failover con dos procesos mock",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`crates/core/hecate-node/tests/pipeline.rs`",
+      "estado": "cerrado",
+      "verificador": "test -e crates/core/hecate-node/tests/pipeline.rs"
+    },
+    {
+      "id": "P69-T17",
+      "prompt": 69,
+      "titulo": "Consolidar los cierres de Fase 2",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/fase-2-closures.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/fase-2-closures.md"
+    },
+    {
+      "id": "P69-T18",
+      "prompt": 69,
+      "titulo": "Los 15 papers de P64 (Fase 2 nunca aplicada)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0048",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T19",
+      "prompt": 69,
+      "titulo": "Los 15 tickets de vía B (P69 propuestos) — decisión binaria",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0050",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0050-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T20",
+      "prompt": 69,
+      "titulo": "Vía C — `ring` — plan definitivo",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0046",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0046-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T21",
+      "prompt": 69,
+      "titulo": "`ring` cross-compile — el único ticket de vía C que se hace",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/arm64-cross-compile-v41.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md"
+    },
+    {
+      "id": "P69-T22",
+      "prompt": 69,
+      "titulo": "Los 8 tickets de Fase 2 de P66 (nunca empezados)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0048",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T23",
+      "prompt": 69,
+      "titulo": "Los 6 tickets de P67 Fase 4 (nunca empezados)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0050",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0050-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T24",
+      "prompt": 69,
+      "titulo": "Los 10 tickets de P68 Fase 3 (nunca empezados)",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "ADR 0049",
+      "estado": "cerrado",
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+    },
+    {
+      "id": "P69-T25",
+      "prompt": 69,
+      "titulo": "Consolidar los cierres de Fase 3",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/fase-3-closures.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/fase-3-closures.md"
+    },
+    {
+      "id": "P69-T26",
+      "prompt": 69,
+      "titulo": "Crear `docs/operations/backlog.md`",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/backlog.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/backlog.md"
+    },
+    {
+      "id": "P69-T27",
+      "prompt": 69,
+      "titulo": "Extender `check-rules.py` para verificar el backlog",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`scripts/check-rules.py`",
+      "estado": "cerrado",
+      "verificador": "test -e scripts/check-rules.py"
+    },
+    {
+      "id": "P69-T28",
+      "prompt": 69,
+      "titulo": "ADR 0054 — Decisión del release",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/adr/0052-release-v40.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/adr/0052-release-v40.md"
+    },
+    {
+      "id": "P69-T29",
+      "prompt": 69,
+      "titulo": "Actualizar `real-progress.md` y `vision.md`",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`docs/operations/real-progress.md`",
+      "estado": "cerrado",
+      "verificador": "test -e docs/operations/real-progress.md"
+    },
+    {
+      "id": "P69-T30",
+      "prompt": 69,
+      "titulo": "Release `v4.0.0`",
+      "estado_observado": "cerrado",
+      "trabajo": "-",
+      "evidencia": "`CHANGELOG.md`",
+      "estado": "cerrado",
+      "verificador": "test -e CHANGELOG.md"
+    }
+  ]
+}
