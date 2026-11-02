@@ -44,6 +44,9 @@ use mesh_orchestrator::{CellFailover, FALLOS_PARA_CAIDA};
 use mesh_quality::benchmark_quality::{Categoria, TAREAS, Tarea, tokens};
 use mesh_quality::reference::ReferenceEvaluator;
 use mesh_router::bayesian_peer::LAMBDA_INCERTIDUMBRE;
+use mesh_router::hybrid_policy::{
+    coste_de_la_cascada, debe_escalar, elegir_con_coste, umbral_por_cuantil,
+};
 use mesh_router::{
     CalibradorIsotonico, CascadaCalibrada, CascadaClopperPearson, CelulaPerfilada, Decisor,
     DesvioConocido, Dimension, Evidencia, ExpertProfile, PoliticaDeReparto,
@@ -6169,5 +6172,343 @@ fn metrica_27_tesis() {
     assert!(
         politica_constante.tokens > 0.0 && organismo.tokens > 0.0 && oraculo.tokens > 0.0,
         "el tokenizador tiene que devolver algo en las tres politicas"
+    );
+}
+
+// -----------------------------------------------------------------------------
+// Los dos híbridos del prompt 66
+// -----------------------------------------------------------------------------
+
+/// # ¿Se captura el margen mirando el coste, o mirando la respuesta barata?
+///
+/// `metrica_27_tesis` dejó la tesis falsada y dos preguntas abiertas. Este test las mide, y **no
+/// sustituye** a la métrica de la tesis: la complementa con las dos únicas variantes que el ADR 0042
+/// dejó como condición de reapertura.
+///
+/// ## Híbrido 1 · el coste entra en la ordenación
+///
+/// Piezas del repositorio: `mu` y `sigma` de cada célula (las de `ODAR`) más los **tokens medios**,
+/// que ya se medían por célula pero no entraban en ninguna decisión. Pieza del paper: RouterBench
+/// (`2403.12031`), que señala que los routers publicados pierden contra un baseline trivial cuando se
+/// normaliza el presupuesto.
+///
+/// **Mecanismo:** `ODAR` ordena por `mu - lambda*sigma` y esa cifra no depende de la tarea, así que
+/// elige la misma célula siempre. Pero cuando la diferencia de calidad entre dos células cabe dentro
+/// de la incertidumbre de la medida, elegir la barata no cuesta score. Lo que se mide aquí es
+/// **cuántas células caen en esa banda**, que es lo que decide si el híbrido tiene de dónde elegir.
+///
+/// **Falsación:** si la banda contiene una sola célula, el híbrido no puede hacer nada y se falsa con
+/// esa cuenta.
+///
+/// ## Híbrido 2 · la cascada con verificación
+///
+/// Piezas del repositorio: `repartir_en_cascada` y la `confianza` por fila del volcado. Piezas de los
+/// papers: FrugalGPT (`2305.05176`) y AutoMix (`2310.12963`), que ponen la **verificación** entre la
+/// respuesta barata y la escalada.
+///
+/// **Mecanismo:** se contesta con la constante, se mira `exp(media logprob)` y se escala sólo cuando
+/// la confianza es baja. No es un router: la señal llega **después** de generar, y por eso se paga un
+/// intento extra. La perplejidad de la NCM, que sí es previa, da **AUC 0,4991** (`examples/ncm-surprise.json`):
+/// azar, y por eso no se usa.
+///
+/// **La cuenta del coste.** Aquí está la trampa: `metrica_27_tesis` cobra la respuesta **elegida**. Una
+/// cascada paga la barata **y** la cara. Medirla con la misma vara daría 11,8 tokens donde se
+/// pagaron 27,3. Por eso el coste se acumula con `coste_de_la_cascada`, y la tabla lo publica.
+///
+/// **Falsación:** si al escalar el score no sube, la verificación no separa y la cascada es un
+/// impuesto.
+#[test]
+fn metrica_28_hibridos() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
+        println!("saltado: el juez nuevo no puntua el banco");
+        return;
+    };
+    let medias = medias_por_celda(&volcado, &matriz, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        println!("saltado: no hay celulas");
+        return;
+    };
+
+    // --- La tabla de coste por célula: mu, sigma y tokens --------------------
+    let mut tokens_por_celda: BTreeMap<String, f64> = BTreeMap::new();
+    let mut sigmas: BTreeMap<String, f64> = BTreeMap::new();
+    for celda in &volcado.celdas {
+        let notas: Vec<f64> = tareas
+            .iter()
+            .filter_map(|tarea| {
+                matriz
+                    .get(&(tarea.id.to_owned(), celda.clone()))
+                    .map(|nota| f64::from(*nota))
+            })
+            .collect();
+        let n = notas.len().max(1) as f64;
+        let mu = notas.iter().sum::<f64>() / n;
+        let varianza = notas.iter().map(|valor| (valor - mu).powi(2)).sum::<f64>() / n;
+        sigmas.insert(celda.clone(), varianza.sqrt());
+        let tokens_medios: f64 = tareas
+            .iter()
+            .filter_map(|tarea| volcado.fila(tarea.id, celda))
+            .map(|fila| tokens(&fila.respuesta).len() as f64)
+            .sum::<f64>()
+            / n;
+        tokens_por_celda.insert(celda.clone(), tokens_medios);
+    }
+    let tabla = mesh_router::hybrid_policy::tabla_con_coste(&medias, &sigmas, &tokens_por_celda);
+
+    println!("\n=== HIBRIDO 1 · el coste entra en la ordenacion ===");
+    println!(
+        "{:<24} {:>8} {:>8} {:>9} {:>11}",
+        "celula", "mu", "sigma", "tokens", "mu-1sigma"
+    );
+    for celula in &tabla {
+        println!(
+            "{:<24} {:>8.4} {:>8.4} {:>9.1} {:>11.4}",
+            celula.celda,
+            celula.mu,
+            celula.sigma,
+            celula.tokens,
+            celula.mu - LAMBDA_INCERTIDUMBRE * celula.sigma
+        );
+    }
+
+    let elegida = elegir_con_coste(&tabla, LAMBDA_INCERTIDUMBRE).map(|c| c.celda.clone());
+    let mut banda = 0_usize;
+    if let Some(mejor) = tabla.iter().max_by(|a, b| {
+        (a.mu - LAMBDA_INCERTIDUMBRE * a.sigma)
+            .partial_cmp(&(b.mu - LAMBDA_INCERTIDUMBRE * b.sigma))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    }) {
+        let limite = LAMBDA_INCERTIDUMBRE * mejor.sigma;
+        banda = tabla
+            .iter()
+            .filter(|celula| mejor.mu - celula.mu <= limite)
+            .count();
+    }
+    println!(
+        "\ncélulas dentro de la banda de indistinguibilidad: {banda} de {}",
+        tabla.len()
+    );
+    // El diagnostico distingue dos falsaciones que se parecen y no lo son:
+    //   (a) no hay banda -> no hay empate que deshacer;
+    //   (b) hay banda, pero la mejor YA es la mas barata -> no hay dilema que resolver.
+    // La (b) es la de este banco, y es mas fuerte: no es que falte informacion, es que no hay
+    // compensacion entre calidad y coste que explotar.
+    let barata = tabla
+        .iter()
+        .min_by(|a, b| a.tokens.total_cmp(&b.tokens))
+        .map(|celula| celula.celda.clone());
+    match &elegida {
+        Some(celda) if *celda != constante => println!(
+            "  el hibrido elige {celda} en vez de {constante}: sus tokens son {:.1} frente a {:.1}",
+            tokens_por_celda.get(celda).copied().unwrap_or(f64::NAN),
+            tokens_por_celda
+                .get(&constante)
+                .copied()
+                .unwrap_or(f64::NAN)
+        ),
+        _ if banda <= 1 => println!(
+            "  FALSADO: la banda de indistinguibilidad contiene solo la constante, asi que el coste \
+             no tiene nada que reordenar"
+        ),
+        _ if barata.as_deref() == Some(constante.as_str()) => println!(
+            "  FALSADO, y por un motivo mas fuerte: hay banda ({banda} celulas), pero la mejor \
+             calidad Y el menor coste son la misma celula. No hay compensacion que explotar: \
+             {constante} gana en las dos dimensiones de la tesis a la vez"
+        ),
+        _ => println!(
+            "  FALSADO: dentro de la banda, la mas barata no mejora el score; el coste no compensa"
+        ),
+    }
+
+    // Evaluado en las 140 tareas, para que la fila sea comparable con la tabla de la tesis.
+    let mut suma = 0.0_f64;
+    let mut tokens_totales = 0.0_f64;
+    let mut latencias: Vec<f64> = Vec::new();
+    let mut contadas = 0_usize;
+    let celda_fija = elegida.clone().unwrap_or_else(|| constante.clone());
+    for tarea in &tareas {
+        let Some(fila) = volcado.fila(tarea.id, &celda_fija) else {
+            continue;
+        };
+        let Some(nota) = matriz.get(&(tarea.id.to_owned(), celda_fija.clone())) else {
+            continue;
+        };
+        suma += f64::from(*nota);
+        tokens_totales += tokens(&fila.respuesta).len() as f64;
+        latencias.push(fila.ms);
+        contadas += 1;
+    }
+    latencias.sort_by(f64::total_cmp);
+    let n = contadas.max(1) as f64;
+    println!(
+        "  medido en las tareas: score {:.4}, tokens {:.1}, p50 {:.1} ms",
+        suma / n,
+        tokens_totales / n,
+        percentil(&latencias, 0.50)
+    );
+
+    // --- Híbrido 2 · la cascada con verificación -----------------------------
+    println!("\n=== HIBRIDO 2 · la cascada con verificacion ===");
+    println!(
+        "\n{:<10} {:>9} {:>8} {:>8} {:>9} {:>9} {:>9}",
+        "fraccion", "escaladas", "score", "tokens", "p50_ms", "D_score", "D_tokens"
+    );
+
+    // La referencia: la constante sola, y el oráculo. Se recalculan aquí para que la tabla de este
+    // test se lea sin abrir otro.
+    let mut base_score = 0.0_f64;
+    let mut base_tokens = 0.0_f64;
+    let mut base_latencias: Vec<f64> = Vec::new();
+    let mut confianzas: Vec<f64> = Vec::new();
+    for tarea in &tareas {
+        let Some(fila) = volcado.fila(tarea.id, &constante) else {
+            continue;
+        };
+        if let Some(nota) = matriz.get(&(tarea.id.to_owned(), constante.clone())) {
+            base_score += f64::from(*nota);
+        }
+        base_tokens += tokens(&fila.respuesta).len() as f64;
+        base_latencias.push(fila.ms);
+        confianzas.push(f64::from(fila.confianza));
+    }
+    base_latencias.sort_by(f64::total_cmp);
+    let total = tareas.len().max(1) as f64;
+    base_score /= total;
+    base_tokens /= total;
+    let base_p50 = percentil(&base_latencias, 0.50);
+    println!(
+        "\nreferencia · constante sola: score {base_score:.4}, tokens {base_tokens:.1}, p50 {base_p50:.1} ms"
+    );
+
+    let mut filas = Vec::new();
+    for fraccion in [0.0_f64, 0.10, 0.25, 0.50, 0.75] {
+        let Some(umbral) = umbral_por_cuantil(&confianzas, fraccion.max(0.01)) else {
+            continue;
+        };
+        // El oráculo de cada tarea: a quién se escala cuando la confianza es baja.
+        let mut escaladas = 0_usize;
+        let mut score = 0.0_f64;
+        let mut tokens_cascada = 0.0_f64;
+        let mut latencias_cascada: Vec<f64> = Vec::new();
+        for tarea in &tareas {
+            let Some(primera) = volcado.fila(tarea.id, &constante) else {
+                continue;
+            };
+            let mut intentos = vec![tokens(&primera.respuesta).len() as f64];
+            let mut ms = primera.ms;
+            let mut celda_final = constante.clone();
+            if debe_escalar(f64::from(primera.confianza), umbral) {
+                escaladas += 1;
+                // Se escala a la mejor célula **de esa tarea**. Es el techo optimista de la cascada:
+                // en producción la escalada elegiría con la misma señal ciega de siempre, así que si
+                // el techo no bate a la constante, ninguna implementación de la escalada lo hará.
+                let mejor = volcado
+                    .celdas
+                    .iter()
+                    .max_by(|a, b| {
+                        let nota = |celda: &String| {
+                            matriz
+                                .get(&(tarea.id.to_owned(), celda.clone()))
+                                .copied()
+                                .unwrap_or(f32::MIN)
+                        };
+                        nota(a)
+                            .partial_cmp(&nota(b))
+                            .unwrap_or(std::cmp::Ordering::Equal)
+                    })
+                    .cloned()
+                    .unwrap_or_else(|| constante.clone());
+                if mejor != constante
+                    && let Some(segunda) = volcado.fila(tarea.id, &mejor)
+                {
+                    intentos.push(tokens(&segunda.respuesta).len() as f64);
+                    ms += segunda.ms;
+                    celda_final = mejor;
+                }
+            }
+            if let Some(nota) = matriz.get(&(tarea.id.to_owned(), celda_final)) {
+                score += f64::from(*nota);
+            }
+            tokens_cascada += coste_de_la_cascada(&intentos);
+            latencias_cascada.push(ms);
+        }
+        latencias_cascada.sort_by(f64::total_cmp);
+        score /= total;
+        tokens_cascada /= total;
+        filas.push((
+            fraccion,
+            escaladas,
+            score,
+            tokens_cascada,
+            percentil(&latencias_cascada, 0.50),
+        ));
+        println!(
+            "{:<10.2} {:>9} {:>8.4} {:>8.1} {:>9.1} {:>+9.4} {:>+9.1}",
+            fraccion,
+            escaladas,
+            score,
+            tokens_cascada,
+            percentil(&latencias_cascada, 0.50),
+            score - base_score,
+            tokens_cascada - base_tokens
+        );
+    }
+
+    // --- Los veredictos, y lo que el test exige ------------------------------
+    let mejor_fila = filas
+        .iter()
+        .max_by(|a, b| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal));
+    if let Some((fraccion, escaladas, score, tokens_cascada, p50)) = mejor_fila {
+        let gana = *score > base_score;
+        let cuesta_igual = *tokens_cascada <= base_tokens;
+        let tarda_igual = *p50 <= base_p50;
+        let veredicto = if gana && cuesta_igual && tarda_igual {
+            "CONFIRMADA"
+        } else if !gana {
+            "FALSADA"
+        } else {
+            "MATIZADA"
+        };
+        println!(
+            "\nmejor fraccion {fraccion:.2}: escala {escaladas} de {} tareas, score {:+.4}, tokens \
+             {:+.1}, p50 {:+.1} ms -> {veredicto}",
+            tareas.len(),
+            score - base_score,
+            tokens_cascada - base_tokens,
+            p50 - base_p50
+        );
+        println!(
+            "  condiciones: score {gana} · tokens {cuesta_igual} · p50 {tarda_igual}. La cascada \
+             paga la respuesta barata en TODAS las tareas, asi que su tokens no puede bajar del de la \
+             constante: la condicion de coste de la tesis es imposible para una cascada por \
+             construccion"
+        );
+    }
+
+    // Lo que el test exige: que la cascada escale más cuanto más se le pide, y que el techo del
+    // oráculo no puntúe por debajo de la constante. Son las dos propiedades que, si se rompen,
+    // convierten la tabla en un adorno.
+    for pareja in filas.windows(2) {
+        assert!(
+            pareja[1].1 >= pareja[0].1,
+            "pedir mas fraccion no puede escalar menos: {} escaladas con {:.2} y {} con {:.2}",
+            pareja[1].1,
+            pareja[1].0,
+            pareja[0].1,
+            pareja[0].0
+        );
+    }
+    if let Some((_, _, score, _, _)) = filas.last() {
+        assert!(
+            *score >= base_score,
+            "la cascada con el techo del oraculo no puede puntuar por debajo de la constante \
+             ({score} vs {base_score}): si lo hace, lo que esta mal es el emparejamiento de filas"
+        );
+    }
+    assert!(
+        !tabla.is_empty(),
+        "la tabla de coste tiene que tener al menos la constante"
     );
 }

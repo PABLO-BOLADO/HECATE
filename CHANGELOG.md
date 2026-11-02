@@ -44,6 +44,48 @@ comprobable: una señal por tarea que exista *antes* de la respuesta.
 Lo falsado es una familia de políticas, no el proyecto: seguirá sin medirse si otra señal puede
 capturar el margen, y eso se dice en el documento en vez de dejarlo implícito.
 
+### Los dos híbridos, medidos y falsados
+
+`metrica_28_hibridos` mide los dos que la condición de reapertura del ADR 0042 permitía probar. Código
+en `crates/core/mesh-router/src/hybrid_policy.rs`, 8 tests.
+
+**Híbrido 1 · el coste entra en la ordenación** (RouterBench `2403.12031`) — **FALSADO, por un motivo
+más fuerte del previsto.** La banda de indistinguibilidad contiene **5 de las 6 células** (σ = 0,25
+para la mejor), así que había de dónde elegir. Pero `qwen2.5-3b` tiene **a la vez** el mejor μ
+(0,5645) y el menor número de tokens (11,8 frente a 24,1). **No hay compensación calidad/coste que
+explotar**: la constante ya es la decisión óptima y ninguna reordenación puede mejorarla.
+
+**Híbrido 2 · la cascada con verificación** (FrugalGPT `2305.05176` + AutoMix `2310.12963`) —
+**MATIZADA.** Escalando al oráculo de cada tarea según la confianza (`AUC` 0,767):
+
+| fracción | escala | score | tokens | p50 (ms) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0,00 | 1 | 0,5645 | 11,8 | 2859 |
+| 0,50 | 69 | **0,6009** | 21,2 | 3130 |
+| 0,75 | 104 | **0,6082** | 24,4 | 4020 |
+
+Captura el **71 % del margen** del oráculo con una señal que ya estaba en el dato, la primera vez que
+algo bate el score de la constante. Pero **una cascada paga la respuesta barata en todas las tareas**:
+su `tokens` no puede bajar del de la constante por construcción, así que la condición de coste de la
+tesis es imposible para ella. Se publican las dos columnas y no se elige por el lector.
+
+Corregido al medirlo: `metrica_27_tesis` cobra los tokens de la respuesta **elegida**; una cascada
+paga todas. `coste_de_la_cascada` acumula intento a intento, porque medirla con la vara de las demás
+habría publicado 11,8 tokens donde se pagaron 21,2.
+
+### Investigación · tres ejes, 17 papers, ninguno nuevo medido
+
+`docs/research/17-kv-cache-2024-2025.md` (7), `18-heterogeneous-2024-2025.md` (5) y
+`19-cascades-2023-2025.md` (5). Los identificadores salen de la verificación por título del prompt 65;
+no se volvió a consultar arXiv (la API devuelve 429 con reintentos cortos y no añadía nada).
+
+Los dos primeros ejes están **bloqueados por hardware**: son cambios en el motor de inferencia, y
+HECATE no tiene kernel de atención ni dos máquinas. El tercero es el único medible sin GPU y es el que
+alimentó los híbridos. Splitwise sigue donde estaba y **no se reimplementó** (ADR 0003).
+
+De ahí sale una falsación que cierra una de las tres candidatas de reapertura del ADR 0042:
+`perplejidad_ncm` predice dónde falla la constante con **AUC 0,4991** — azar.
+
 ### Añadido
 
 - `metrica_27_tesis` con cuatro aserciones que pueden fallar: el oráculo no puede puntuar por debajo
