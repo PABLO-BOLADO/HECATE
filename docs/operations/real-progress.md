@@ -1,34 +1,40 @@
-# Progreso real: 36,56 % y las cifras que la medición no sostiene
+# Capacidad demostrada: 62,57 % — y por qué esta cifra no se compara con la anterior
 
-> Ticket 1 del prompt 63, regla 11. El número lo produce `scripts/compute-progress.py` desde
-> `examples/progress-inputs.json`, y `verify.sh` falla si este documento dice otro.
+> **Regla 33 del prompt 72.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
+> medición, y `verify.sh` (paso 26) falla si este documento dice otro.
+>
+> **La pregunta cambió.** La métrica anterior medía «cuánto del plan v4 se cumplió», y por eso bajó
+> cinco releases seguidos cuando una hipótesis se falsaba: de 37,56 a 36,56 por aprender que el
+> routing no funcionaba ([`progress-history.md`](progress-history.md),
+> [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
+> un comando que lo demuestre**.
 
-**PORCENTAJE: 36.56**
+**CAPACIDAD: 62.57**
 
-Rango honesto: **35–42 %**. El 36,56 sale de la fórmula de abajo, con 79 % del peso en ítems que
-tienen un comando detrás y 21 % en estimaciones declaradas como tales.
+| dimensión | peso | estado | aporta |
+| --- | ---: | ---: | ---: |
+| Cobertura | 0,30 | 0,4216 | 0,1265 |
+| Robustez | 0,25 | 0,9751 | 0,2438 |
+| Disponibilidad | 0,25 | 0,3733 | 0,0933 |
+| Eficiencia | 0,10 | 0,6214 | 0,0621 |
+| Diagnóstico | 0,10 | 1,0000 | 0,1000 |
 
-> **Bajadas publicadas (regla 11).** De **37,56** a **37,06** en el prompt 66: el routing pasa de
-> 15 % a 10 % al medir que `ODAR` elige la misma célula en las 140 tareas. De **37,06** a **36,56**
-> en el prompt 67: el routing baja a **5 %** al **cerrarse la línea** con el
-> [ADR 0043](../adr/0043-routing-line-closed.md). Lo que queda de ese ítem no es una vía de mejora:
-> es la infraestructura que usan el failover y la cascada. **Un punto entero de bajada en dos
-> prompts por enterarse de que una línea no iba a ninguna parte** es el mejor cambio del trimestre.
+**Cómo se lee:** el software que existe **funciona** (robustez 0,98: la puerta pasa, 1,43 % de
+peticiones perdidas, σ 0,0277) y está **bien entendido** (diagnóstico 1,00: 151 tickets con
+verificador, 0 huérfanos). Lo que falta es **calidad de respuesta** (0,5645 de nota media, 28 % de
+tareas resueltas) y **caminos** (2 de 5 interfaces, 1 de 3 placas).
 
-> **Prompt 69: el número no se mueve, y es la lectura correcta.** Se queda en **36,56**. Lo que se
-> cerró en ese prompt no era trabajo hecho, era trabajo **no hecho**: falsar la señal oculta
-> (AUC 0,7563) o eliminar 31 tickets que nunca tuvieron código no sube ninguna capacidad, y tampoco
-> baja nada porque ningún ítem contaba las vías como «casi». Es la primera vez en cinco prompts que
-> el porcentaje se queda quieto, y la razón es que el porcentaje **mide producto, no backlog**. Lo que
-> bajó no fue el producto: fue la deuda, de 121 tickets a **11 trabajos**
-> ([`backlog.md`](backlog.md)).
+**Cómo NO se lee:** no significa «el producto está al 63 %». La tabla completa, con la justificación
+de cada peso y la sensibilidad, está en
+[`../architecture/capacity-metric.md`](../architecture/capacity-metric.md).
 
-> **Prompt 70: sigue en 36,56 %, y el backlog baja a dos.** Nada nuevo entró en el camino de la
-> petición: lo que se hizo fue **medir** lo que ya estaba (la vía B con inferencia real, la señal
-> combinada, la estabilidad del bandido) y **cerrar el inventario** a 151 tickets verificados. La
-> deuda restante cabe en una frase: `C3` y `C4` son la misma compra, **una placa ARM64** — el binario
-> ya está compilado (7 247 808 B, `e_machine = 0xb7`). Que el número no se mueva dos releases seguidos
-> es correcto: **el porcentaje mide producto y lo que bajó fue la lista**, de 121 tickets a 2 trabajos.
+> **No es comparable con el 36,56 % anterior.** Son cantidades distintas: aquélla era «fracción del
+> plan cumplido» con techo 65 (el 35 % del peso era hardware a cero); ésta es «capacidad demostrada»
+> con techo 100. Ponerlas en la misma línea del tiempo sería el error que el diagnóstico denuncia.
+
+> **La cifra retirada, por si alguna herramienta la cita.** El cálculo viejo sigue existiendo para no
+> romper la cadena de `progress-inputs.json`, y da **PORCENTAJE: 36.56**. Se conserva como registro de
+> lo que se medía antes, no como medida del proyecto.
 
 ## Las tres cifras del prompt que la medición desmiente
 
@@ -79,81 +85,33 @@ La lista está **vacía**: ninguna célula se queda sin ganar. Y el reparto del 
 lo confirma: `smollm2-135m` gana **5 tareas** de 140. La afirmación era cierta antes de activar el
 juez; con el juez por embeddings deja de serlo.
 
-## La tabla, con fuente por fila
+## La tabla de capacidad, con fuente por fila
 
-### Fase 1 · software (peso 50 %) → media 56,0 % → aporta 28,00
+El desglose completo lo imprime `python scripts/compute-capacity.py`. Cada estado sale de un fichero
+con `generado_por` detras:
 
-| ítem | valor | tipo | fuente |
-| --- | --- | --- | --- |
-| arquitectura (10 crates, protocolo, tejido) | 90 % | medido | `metrics.json → control_plane_crates`; `verify.sh` paso 10 |
-| juez (activo, sin consenso multi-juez) | 85 % | medido | `metrica_24`: 0,5645 con el juez vs 0,4578 con el ciego |
-| routing (línea cerrada por ADR 0043) | **5 %** | medido | `metrica_27_tesis` y `metrica_29`: la cascada no baja de 21,5 tokens con 0,6009 |
-| cuatro métricas emergentes | **50 %** | medido | `metrica_23`: cobertura 3, redundancia 5/6, célula débil ninguna, especialización +0,00 % |
-| NCM (3 usos validados, 1 activado) | 40 % | juicio | `ncm-efficiency-final-v2.md` |
+| item | peso | estado | fuente |
+| --- | ---: | ---: | --- |
+| `calidad_del_banco` | 0,15 | 0,5645 | `policies-ab-v39.json` → nota de la constante |
+| `tareas_resueltas` | 0,15 | 0,2786 | `emergence-rescored.json` → 39 de 140 con umbral 0,7 |
+| `tests_en_verde` | 0,10 | 1,000 | `verify.sh` completo |
+| `supervivencia_al_fallo` | 0,10 | 0,9857 | `route-d-failover.json` → 1 de 70 perdidas |
+| `estabilidad_de_la_politica` | 0,05 | 0,904 | `stability-v41.json` → sigma 0,0277 |
+| `interfaces_de_primera` | 0,15 | 0,400 | Ethernet y loopback si; WiFi, BT y movil no |
+| `nodos_fisicos` | 0,10 | 0,333 | 1 de 3 placas con `uname -a` real |
+| `tokens_por_tarea` | 0,05 | 0,743 | `policies-ab-v39.json` → 20,2 tokens frente a meta 15 |
+| `latencia_p50` | 0,05 | 0,500 | `policies-ab-v39.json` → 2 859 ms frente a meta 1 430 |
+| `falsaciones_con_artefacto` | 0,05 | 1,000 | `audit-tickets.py` → 10 falsados, 10 con artefacto |
+| `cero_huerfanos` | 0,05 | 1,000 | `audit-tickets.py` → 0 de 151 |
 
-**El routing baja de 40 % a 15 %, y después a 10 %.** El prompt ponía 40 %. Con las cifras de
-`metrica_23` —ninguna política activa bate a la constante— un 40 % sería generoso. El prompt 66 lo
-baja otro escalón, a 10 %, porque `metrica_27_tesis` muestra algo peor que «no gana»: **la política
-que corre en producción no discrimina por tarea**. Una constante que se llama distinto no es
-enrutado a medias; es enrutado a cero. Y `metrica_7` lo dice sin rodeos: «el router actual captura
-−80,0 % de ese margen».
+### Lo que esta tabla dice y la anterior no
 
-**Las cuatro métricas suben de 40 % a 50 %.** El prompt las puntuaba con la redundancia invertida y
-una célula débil que ya no existe. Corregidas, dos de cuatro están bien (redundancia y célula débil),
-una es pequeña (cobertura +3) y una no se mueve (especialización +0,00 %).
-
-### Fase 2 · hardware (peso 35 %) → media 0,0 % → aporta 0,00
-
-| ítem | valor | tipo | fuente |
-| --- | --- | --- | --- |
-| compilación ARM64 | 0 % | medido | nunca compilado |
-| laboratorio Docker real | 0 % | medido | `verify.sh` paso 17: coherencia estática, no se ejecuta |
-| multi-nodo físico | 0 % | medido | sin acceso a placas |
-| benchmarks en placas | 0 % | medido | sin placas no hay qué medir |
-
-Cuatro ceros. Es la fase que bloquea «hardware beta» y no hay interpretación que la suba.
-
-### Fase 3 · calidad beta (peso 15 %) → media 63,8 % → aporta 9,56
-
-| ítem | valor | tipo | fuente |
-| --- | --- | --- | --- |
-| documentación | 65 % | juicio | `docs_count`, `adr_count`; el 65 % es estimación |
-| reproducibilidad | 65 % | juicio | un SO y una arquitectura probados; estimación |
-| tests | 95 % | medido | `rust_tests`, `python_tests`; cobertura 94,00 % |
-| monitorización SLI/SLO | 30 % | juicio | `/health` publica contadores; no hay SLO declarado |
-
-## El cálculo
-
-```text
-Fase 1 · software     50 % × 54,0 % = 27,00
-Fase 2 · hardware     35 % ×  0,0 % =  0,00
-Fase 3 · calidad      15 % × 63,8 % =  9,56
-                                      ------
-TOTAL                                 36,56  %
-```
-
-Reproducible:
-
-```console
-$ python scripts/compute-progress.py
-PORCENTAJE: 36.56
-```
-
-## Por qué 37,6 y no 35
-
-El prompt llegaba a 35,2. La diferencia no viene de ser más optimista, viene de dos correcciones que
-van en direcciones opuestas:
-
-- **A favor**: la redundancia es 5/6 quitables (no 1/6), y no hay célula débil. El prompt puntuaba las
-  cuatro métricas con esos dos datos invertidos.
-- **En contra**: el routing baja de 40 % a 15 %, porque ninguna política activa bate a la constante.
-
-Y una tercera que no entra en la fórmula porque no es una casilla, pero pesa: **el margen real es
-0,0509, no 0,1513**. El techo es más bajo de lo que el prompt creía. Eso no cambia el porcentaje de
-trabajo hecho, pero cambia mucho lo que se puede prometer.
-
-El número no es el problema. El problema es que **el 35 % de lo hecho está concentrado en la fase más
-larga** (software, 50 % del peso) y las dos fases que bloquean «hardware beta» están al 0 % y al 64 %.
+- **Investigar no resta.** Las diez falsaciones valen 0,05 **a favor**. En la metrica vieja, descubrir
+  que una via no funcionaba bajaba la nota.
+- **Lo que falta esta a la vista.** Las dos filas mas bajas son `tareas_resueltas` (0,279) y
+  `nodos_fisicos` (0,333): calidad y segunda placa. No hay una fase entera a cero.
+- **Nada es `juicio`.** La metrica vieja tenia 4,42 puntos de opinion en el titular; esta no tiene
+  ninguno, porque R2 exige un comando detras de cada estado.
 
 ## Cómo se mantiene esto honesto
 

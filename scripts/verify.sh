@@ -105,13 +105,14 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=25
+STEP_TOTAL=26
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total: siete
-# pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 25-5=20, 25-7=18 y
-# 25-5-7=13. Estaban en 17, 15 y 9 —tres de menos en los tres casos— porque en su dia se
-# anadieron tres pasos sin renumerar los modos parciales. El guardin del final lo detecto:
-# «se anunciaron 17 pasos y se ejecutaron 20». Se corrige el numero, no el guardian.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=20
+# pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 26-5=21, 26-7=19 y
+# 26-5-7=14. Estuvieron en 17, 15 y 9 —tres de menos en los tres casos— por pasos anadidos sin
+# renumerar los modos parciales; el guardian del final lo detecto («se anunciaron 17 pasos y se
+# ejecutaron 20»). Se corrigio el numero, no el guardian. Al anadir un paso hay que mover los
+# CUATRO numeros a la vez.
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=21
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -120,9 +121,9 @@ STEP_TOTAL=25
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=13
+  STEP_TOTAL=14
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=18
+  STEP_TOTAL=19
 fi
 STEP=0
 STEP_START=0
@@ -631,6 +632,40 @@ if ! "$PY" scripts/check-rules.py --solo-huerfanos; then
   die "hay tickets huerfanos: ver docs/operations/ticket-audit.md y el ADR 0055"
 fi
 pass "ningun ticket huerfano y todos los verificadores pasan"
+
+# ------------------------------------------------------------ 26. capacidad demostrada
+# Regla 33 del prompt 72. La metrica anterior medía «cuanto del plan se cumplio» y bajaba cada vez que
+# una hipotesis se falsaba: cinco releases sin subir un decimal. Esta mide «que puede hacer el sistema
+# hoy», con un comando detras de cada item, y **una falsacion no resta**: lo aprendido puntua en la
+# dimension de diagnostico, con peso positivo.
+#
+# El paso no comprueba que la cifra sea alta. Comprueba dos cosas: que el calculo no revienta (un item
+# sin fuente es un numero inventado y el script sale con 1) y que el documento dice lo mismo que el
+# calculo. Si alguien mejora el sistema y no actualiza el documento, esto se para.
+section "capacidad · el documento coincide con el calculo de la Regla 33"
+if ! CAPACIDAD="$("$PY" scripts/compute-capacity.py --quiet 2>&1)"; then
+  printf '%s\n' "$CAPACIDAD" >&2
+  die "el calculo de capacidad fallo: revisa los ficheros de medicion"
+fi
+NUMERO_CAP="$(printf '%s' "$CAPACIDAD" | sed -n 's/^CAPACIDAD: //p')"
+if [[ -z "$NUMERO_CAP" ]]; then
+  die "compute-capacity.py no imprimio CAPACIDAD: (salida: $CAPACIDAD)"
+fi
+if DOC_CAP="$(grep -oE 'CAPACIDAD: [0-9]+\.[0-9]+' docs/operations/real-progress.md | head -1)"; then
+  DECLARADA_CAP="${DOC_CAP#CAPACIDAD: }"
+else
+  die "docs/operations/real-progress.md no declara «CAPACIDAD: NN.NN»"
+fi
+# La tolerancia es de 1 punto, no de 2: la metrica de capacidad no lleva items de juicio, asi que no
+# hay estimacion que justifique holgura. Cada estado sale de un fichero con su comando.
+DIF_CAP="$("$PY" -c "
+import sys
+print(abs(float(sys.argv[1]) - float(sys.argv[2])))
+" "$NUMERO_CAP" "$DECLARADA_CAP")"
+if awk -v d="$DIF_CAP" 'BEGIN { exit !(d > 1.0) }'; then
+  die "el documento dice $DECLARADA_CAP % y el calculo da $NUMERO_CAP % (diferencia $DIF_CAP > 1)"
+fi
+pass "capacidad $NUMERO_CAP % (documento $DECLARADA_CAP %, tolerancia 1)"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

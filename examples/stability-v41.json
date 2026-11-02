@@ -1,0 +1,12 @@
+{
+  "generado_por": "cargo test -p hecate_node --test four_metrics metrica_30_estabilidad_del_bandido -- --nocapture",
+  "fecha": "2026-11-02",
+  "nota": "cinco semillas, mismas 140 tareas, el mismo banco. El test imprime esta tabla; aqui se guarda para que la metrica de capacidad la lea sin compilar Rust.",
+  "semillas": [1, 7, 42, 2026, 999983],
+  "scores": [0.4331, 0.5154, 0.4688, 0.4789, 0.4516],
+  "desvios": [116, 55, 73, 54, 92],
+  "media": 0.4696,
+  "desviacion": 0.0277,
+  "rango": [0.4331, 0.5154],
+  "constante": 0.5645
+}

@@ -110,26 +110,28 @@ HECATE · verificación local
   python: .venv/bin/python (Python 3.14.6)
   cargo:  cargo (cargo 1.99.1 (5f94df478 2026-08-27))
 
-[1/25] ruff check · lint del plano de datos
+[1/26] ruff check · lint del plano de datos
   ✔ sin avisos de lint
-[4/25] pytest · suite del plano de datos (mínimo 70 %)
+[4/26] pytest · suite del plano de datos (mínimo 70 %)
   ✔ 771 tests de Python en verde
-[8/25] cargo fmt --check · formato de Rust
+[8/26] cargo fmt --check · formato de Rust
   ✔ formato consistente
-[10/25] cargo test · suite del plano de control (Rust + Tokio)
+[10/26] cargo test · suite del plano de control (Rust + Tokio)
   ✔ tests de Rust en verde
-[15/25] métricas · las cifras publicadas coinciden con el recuento
+[15/26] métricas · las cifras publicadas coinciden con el recuento
   ✔ STATUS, README, CITATION, CHANGELOG y roadmap dicen lo mismo que metrics.json
-[19/25] bar oficial · el juez activo no puede perder contra la constante
+[19/26] bar oficial · el juez activo no puede perder contra la constante
   ✔ el juez en el camino gana a la constante
-[22/25] progreso real · el documento coincide con el cálculo
+[22/26] progreso real · el documento coincide con el cálculo
   ✔ progreso 36.56 % (documento 36.56 %, tolerancia 2)
-[23/25] reglas · ADR 0040, cero stubs y puertas que no se erosionan
+[23/26] reglas · ADR 0040, cero stubs y puertas que no se erosionan
   ✔ las once reglas del ADR 0040 en verde
-[24/25] backlog · quince abiertos como máximo, con dueño y fecha
+[24/26] backlog · quince abiertos como máximo, con dueño y fecha
   ✔ el backlog cabe, y cada abierto declara dueno, fecha y criterios
-[25/25] inventario · cero tickets huérfanos, cada uno con su evidencia
+[25/26] inventario · cero tickets huérfanos, cada uno con su evidencia
   ✔ ningún ticket huérfano y todos los verificadores pasan
+[26/26] capacidad · el documento coincide con el cálculo de la Regla 33
+  ✔ capacidad 62.57 % (documento 62.57 %, tolerancia 1)
 
 TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 ```

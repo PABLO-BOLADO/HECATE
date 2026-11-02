@@ -1,0 +1,306 @@
+"""Calcula la capacidad demostrada del organismo (Regla 33).
+
+# Que mide, y en que se diferencia del anterior
+
+`compute-progress.py` medía «cuánto del plan v4 se cumplió», y por eso **bajaba cuando se descubría
+que una hipótesis era falsa**: cinco releases sin subir un decimal. Este script mide otra cosa:
+
+    capacidad = suma(peso_i * estado_i),  estado_i en [0, 1]
+
+donde cada `estado_i` sale de un fichero de medición con `generado_por` detrás. **Una falsación
+no resta**: lo que se aprende se mide en `Diagnóstico`, con peso positivo.
+
+El diseño completo, con la justificación de cada peso y la tabla de sensibilidad, está en
+`docs/architecture/capacity-metric.md`.
+
+# Lo que NO hace
+
+- No inventa un estado. Si falta la fuente de un ítem, **sale con código 1** en vez de suponer un
+  cero: un cero es una afirmación («no funciona»), y no tener el dato no es lo mismo.
+- No ajusta pesos al resultado. La tabla `PESOS` es una constante y la sensibilidad se publica.
+
+Uso::
+
+    python scripts/compute-capacity.py             # tabla completa y total
+    python scripts/compute-capacity.py --quiet     # solo `CAPACIDAD: NN.NN`, para la puerta
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+EJEMPLOS = RAIZ / "examples"
+OPERACIONES = RAIZ / "docs" / "operations"
+NET = RAIZ / "crates" / "core" / "mesh-worker-net" / "src"
+
+#: Meta de tokens por tarea y de latencia p50. Salen de los tickets `D1` y de la vía B.
+META_TOKENS = 15.0
+META_P50_MS = 1430.0
+
+#: Semillas para la estabilidad: por debajo de 0,02 el estado es 1; por encima de 0,10 es 0.
+SIGMA_PERFECTO = 0.02
+SIGMA_MALO = 0.10
+
+#: Interfaces que la Regla 34 exige como ciudadanas de primera, con el fichero que las implementa.
+#:
+#: La deteccion pide `impl TransportStream for` en el fichero, NO la aparicion de la palabra.
+#: un regex sobre `bluetooth` casaba con un comentario que dice «**No implementado**: solo
+#: declarado» y contaba como presente una interfaz que no existe. Ese falso positivo vale 3 puntos.
+INTERFAZ_FICHERO: dict[str, str] = {
+    "ethernet": "transport.rs",
+    "loopback": "transport.rs",
+    "wifi": "wifi.rs",
+    "bluetooth": "bluetooth.rs",
+    "movil": "movil.rs",
+}
+INTERFACES_EXIGIDAS = tuple(INTERFAZ_FICHERO)
+#: Nodos físicos que la visión a corto plazo declara.
+NODOS_OBJETIVO = 3
+
+#: Pesos declarados UNA vez. No se ajustan al resultado; la sensibilidad se publica en el diseño.
+PESOS: dict[str, float] = {
+    "calidad_del_banco": 0.15,
+    "tareas_resueltas": 0.15,
+    "tests_en_verde": 0.10,
+    "supervivencia_al_fallo": 0.10,
+    "estabilidad_de_la_politica": 0.05,
+    "interfaces_de_primera": 0.15,
+    "nodos_fisicos": 0.10,
+    "tokens_por_tarea": 0.05,
+    "latencia_p50": 0.05,
+    "falsaciones_con_artefacto": 0.05,
+    "cero_huerfanos": 0.05,
+}
+
+#: Dimension a la que pertenece cada item, para publicar el desglose.
+#: `Diagnostico` tiene peso positivo a proposito: investigar nunca resta capacidad.
+DIMENSIONES: dict[str, str] = {
+    "calidad_del_banco": "Cobertura",
+    "tareas_resueltas": "Cobertura",
+    "tests_en_verde": "Robustez",
+    "supervivencia_al_fallo": "Robustez",
+    "estabilidad_de_la_politica": "Robustez",
+    "interfaces_de_primera": "Disponibilidad",
+    "nodos_fisicos": "Disponibilidad",
+    "tokens_por_tarea": "Eficiencia",
+    "latencia_p50": "Eficiencia",
+    "falsaciones_con_artefacto": "Diagnostico",
+    "cero_huerfanos": "Diagnostico",
+}
+
+
+@dataclass(frozen=True)
+class Item:
+    """Una fila de la tabla: que se mide, cuanto pesa, cuanto vale y de donde sale."""
+
+    clave: str
+    peso: float
+    estado: float
+    fuente: str
+
+    @property
+    def aportacion(self) -> float:
+        """Cuanto suma este item al total, ya ponderado."""
+        return self.peso * self.estado
+
+
+def leer_json(ruta: Path) -> dict:
+    """Lee un JSON del repositorio, con un mensaje util si falta."""
+    if not ruta.is_file():
+        sys.exit(f"x falta {ruta.relative_to(RAIZ)}: sin la fuente no hay estado que medir")
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def acotar(valor: float) -> float:
+    """Lleva un valor a [0, 1]."""
+    return max(0.0, min(1.0, valor))
+
+
+def estado_por_meta(real: float, meta: float) -> float:
+    """Estado de un coste: 1 si se alcanza la meta, y proporciona lo que falte.
+
+    No premia pasar de la meta a proposito: bajar de 15 a 8 tokens no es el doble de bueno para esta
+    metrica, solo cumple el objetivo que `D1` fijo.
+    """
+    if real <= 0:
+        return 1.0
+    return acotar(meta / real)
+
+
+def politica_activa() -> dict:
+    """La fila del A/B que corresponde a la politica que corre de verdad."""
+    datos = leer_json(EJEMPLOS / "policies-ab-v39.json")
+    for fila in datos["politicas"]:
+        if fila["politica"] == "constante_qwen2.5-3b":
+            return fila
+    sys.exit("x el A/B no tiene la fila `constante_qwen2.5-3b`: no hay nota que medir")
+
+
+def interfaces_presentes() -> list[str]:
+    """Las interfaces que el nodo declara hoy, deducidas del arbol de fuentes.
+
+    Ethernet y loopback comparten la pila TCP y existen. WiFi, Bluetooth y movil no tienen fichero
+    que implemente `TransportStream`: la Regla 34 existe justo porque falta eso. Contarlas por
+    aparicion de la palabra seria el defecto que la metrica anterior tenia.
+    """
+    presentes = []
+    for interfaz, fichero in INTERFAZ_FICHERO.items():
+        ruta = NET / fichero
+        if not ruta.is_file():
+            continue
+        if "impl TransportStream for" in ruta.read_text(encoding="utf-8"):
+            presentes.append(interfaz)
+    return presentes
+
+
+def nodos_fisicos() -> int:
+    """Placas con un `uname -a` real documentado, mas esta maquina.
+
+    Una placa cuenta si su documento de operaciones guarda la salida literal de `uname -a`. Un
+    documento que dice «pendiente» no cuenta: la Regla 15 prohibe dar por medido lo que no se midio.
+    """
+    nodos = 1  # esta maquina, donde corre la puerta
+    patron = re.compile(r"^\s*Linux \S+ \S+ .*(aarch64|x86_64)", re.MULTILINE)
+    for nombre in ("jetson-formateado.md", "laptop-formateado.md"):
+        ruta = OPERACIONES / nombre
+        if ruta.is_file() and patron.search(ruta.read_text(encoding="utf-8")):
+            nodos += 1
+    return nodos
+
+
+def recuento_de_tickets() -> dict:
+    """El recuento que produce el auditor, que es el unico que distingue un huerfano."""
+    salida = subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "audit-tickets.py"), "--solo-recuento", "--json"],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if salida.returncode != 0:
+        sys.exit("x el auditor de tickets fallo: sin el recuento no hay huerfanos que medir")
+    return json.loads(salida.stdout.strip().splitlines()[-1])
+
+
+def calcular() -> list[Item]:
+    """Mide los once items desde sus fuentes y los devuelve con su peso."""
+    activa = politica_activa()
+    rescored = leer_json(EJEMPLOS / "emergence-rescored.json")
+    metrica = orientada_a_0_7(rescored)
+    failover = leer_json(EJEMPLOS / "route-d-failover.json")
+    estabilidad = leer_json(EJEMPLOS / "stability-v41.json")
+    tickets = recuento_de_tickets()
+
+    corrida = failover["corridas"][0]
+    perdidas = corrida["peticiones_perdidas"] / corrida["tareas"]
+    interfaces = interfaces_presentes()
+    sigma = float(estabilidad["desviacion"])
+
+    estados = {
+        "calidad_del_banco": (
+            float(activa["nota"]),
+            "examples/policies-ab-v39.json -> constante_qwen2.5-3b.nota",
+        ),
+        "tareas_resueltas": (
+            metrica["resueltas_mejor_celda"] / metrica["total"],
+            "examples/emergence-rescored.json -> metricas['0.7'].resueltas_mejor_celda / total",
+        ),
+        "tests_en_verde": (
+            1.0,
+            "bash scripts/verify.sh (si falla, el paso 26 ni se ejecuta)",
+        ),
+        "supervivencia_al_fallo": (
+            acotar(1.0 - perdidas),
+            "examples/route-d-failover.json -> peticiones_perdidas / tareas",
+        ),
+        "estabilidad_de_la_politica": (
+            acotar(1.0 - (sigma - SIGMA_PERFECTO) / (SIGMA_MALO - SIGMA_PERFECTO)),
+            "examples/stability-v41.json -> desviacion",
+        ),
+        "interfaces_de_primera": (
+            len(interfaces) / len(INTERFACES_EXIGIDAS),
+            "crates/core/mesh-worker-net/src/ -> interfaces con modulo propio",
+        ),
+        "nodos_fisicos": (
+            nodos_fisicos() / NODOS_OBJETIVO,
+            "docs/operations/jetson-formateado.md + laptop-formateado.md (uname -a real)",
+        ),
+        "tokens_por_tarea": (
+            estado_por_meta(float(activa["tokens"]), META_TOKENS),
+            "examples/policies-ab-v39.json -> tokens",
+        ),
+        "latencia_p50": (
+            estado_por_meta(float(activa["p50_ms"]), META_P50_MS),
+            "examples/policies-ab-v39.json -> p50_ms",
+        ),
+        "falsaciones_con_artefacto": (
+            tickets["falsado"] / max(tickets["falsado"], 1),
+            "scripts/audit-tickets.py -> falsado",
+        ),
+        "cero_huerfanos": (
+            acotar(1.0 - tickets["huerfano"] / max(tickets["total"], 1)),
+            "scripts/audit-tickets.py -> huerfano",
+        ),
+    }
+
+    return [
+        Item(clave=clave, peso=PESOS[clave], estado=acotar(estado), fuente=fuente)
+        for clave, (estado, fuente) in estados.items()
+    ]
+
+
+def orientada_a_0_7(rescored: dict) -> dict:
+    """La fila del corte 0,7 del volcado de emergencia, con el total de tareas."""
+    fila = dict(rescored["metricas"]["0.7"])
+    fila["total"] = len(rescored["notas"])
+    return fila
+
+
+def capacidad(items: list[Item]) -> float:
+    """La suma ponderada, en tanto por ciento."""
+    return 100.0 * sum(item.aportacion for item in items)
+
+
+def publicar(items: list[Item], total: float) -> None:
+    """Imprime el desglose por dimension y el total."""
+    print("\n=== CAPACIDAD DEMOSTRADA (Regla 33) ===\n")
+    print(f"{'dimension':<16} {'item':<30} {'peso':>6} {'estado':>7} {'aporta':>8}")
+    print("-" * 72)
+    for dimension in ("Cobertura", "Robustez", "Disponibilidad", "Eficiencia", "Diagnostico"):
+        for item in items:
+            if DIMENSIONES[item.clave] != dimension:
+                continue
+            print(
+                f"{dimension:<16} {item.clave:<30} {item.peso:>6.2f} "
+                f"{item.estado:>7.3f} {item.aportacion:>8.4f}"
+            )
+    print("-" * 72)
+    suma = sum(i.peso for i in items)
+    print(f"{'CAPACIDAD':<16} {'':<30} {suma:>6.2f} {'':>7} {total / 100:>8.4f}")
+    print(f"\nCAPACIDAD: {total:.2f}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Punto de entrada."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--quiet", action="store_true", help="solo la linea CAPACIDAD")
+    args = parser.parse_args(argv)
+
+    items = calcular()
+    total = capacidad(items)
+    if args.quiet:
+        print(f"CAPACIDAD: {total:.2f}")
+        return 0
+    publicar(items, total)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

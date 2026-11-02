@@ -21,7 +21,7 @@
    disponible es **+0,0509** y está fuera del alcance de cualquier señal previa a la respuesta.
 4. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
    ejecuta y no hay una segunda máquina física.
-5. La única puerta es **`bash scripts/verify.sh`**, 25 pasos, local (20 con `SKIP_RUST=1`). No hay CI en la nube y no se
+5. La única puerta es **`bash scripts/verify.sh`**, 26 pasos, local (21 con `SKIP_RUST=1`). No hay CI en la nube y no se
    acepta: un runner de dos núcleos no puede medir un factor de latencia.
 
 ## Qué leer antes de tocar nada
@@ -31,7 +31,7 @@
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la foto real, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las once reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 25 pasos y qué comprueba cada uno |
+| [`docs/verify.md`](../docs/verify.md) | los 26 pasos y qué comprueba cada uno |
 
 ## Las once reglas, una línea cada una
 
@@ -83,7 +83,7 @@ bash scripts/count-tests.sh            # recalcula examples/metrics.json
 python scripts/sync_metrics.py         # propaga las cifras a la documentación
 python scripts/build-corpus-split.py   # split del corpus del NCM
 git add -A
-bash scripts/verify.sh                 # 25 pasos, aborta al primero que falle
+bash scripts/verify.sh                 # 26 pasos, aborta al primero que falle
 ```
 
 Detalles que cuestan una hora si se descubren a la mitad:
