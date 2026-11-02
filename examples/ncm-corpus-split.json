@@ -855,7 +855,7 @@
     },
     {
       "ruta": "docs/operations/prompt66-baseline.md",
-      "sha256": "7796036d656716e44421e618c6a620c3b112697d0fdc48b67742e027dd566569",
+      "sha256": "d422f3ca629faf54dedd1a4b8b8da1987104569a15e9a13b6bc81b59c8ecb37e",
       "cubo": 71
     },
     {
@@ -930,7 +930,7 @@
     },
     {
       "ruta": "docs/operations/volume-verdict-v39-rc2.md",
-      "sha256": "9f2ba3aa6043e0464d8432a590260b22ef145b28e156f5341bd83065b1d94edb",
+      "sha256": "008f7aec6a1d836a00326cae57a324bac9abfd6c29b114ac690a260137802abb",
       "cubo": 37
     },
     {
