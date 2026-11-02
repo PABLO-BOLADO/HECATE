@@ -7,6 +7,71 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.0.0] - 2026-11-02
+
+> **El release de la deuda, no de la capacidad.** Cinco prompts acumularon 121 tickets y cerraron 63;
+> cada sesión abría treinta y cerraba cinco. Esta versión no añade ninguna vía cumplida: **ordena lo
+> que falta**, lo pone en una lista de once y pone una puerta que impide que vuelva a crecer.
+
+### El inventario: 121 tickets, no 118, y once trabajos
+
+Los títulos se extrajeron de los cinco prompts originales y el estado de cada fila se comprobó con
+`git grep`, `Test-Path` o el commit que lo cerró. Tres correcciones al enunciado:
+
+- el prompt decía **158 tickets**; los heredados son **121** — la suma incluía los 37 que el propio
+  prompt proponía y luego los restaba como deuda, contándolos dos veces;
+- decía **40 cerrados**; hay **71 resueltos** (63 cerrados con evidencia y 8 falsados con su cifra);
+- **siete de las diez referencias** del tipo «`CascadaLazy` (P64 T7, P65 T24)» son falsas: P65 no
+  tiene T24 y P64 T7 es otra cosa.
+
+De las 19 filas abiertas o bloqueadas salen **once trabajos únicos**: los prompts 67 y 68 reabrieron
+el mismo trabajo con otro número. Documentos: `backlog-p64-p68.md`, `backlog-classified.md`,
+`backlog.md`.
+
+### Cuatro reglas nuevas, con comando
+
+`docs/adr/0045-backlog-is-finite.md` y el **paso 24** de `verify.sh`:
+
+- **Regla 25** · como máximo **quince abiertos**; si se abre uno, se cierra otro.
+- **Regla 26** · cada fila declara dueño (archivo), fecha, criterio de cierre y de eliminación.
+- **Regla 27** · lo que se abandona se documenta con ADR; no desaparece.
+- **Regla 28** · el release se emite con el backlog **gestionado**, no con una vía cumplida. Sustituye
+  la Regla 24, que ataba publicar el estado del proyecto a un experimento de investigación.
+
+### Tres falsaciones nuevas, con cifra
+
+| hipótesis | cifra | artefacto |
+| --- | --- | --- |
+| Thompson Sampling bate a `ODAR` | **0,4789** frente a 0,5645, **+39,2 % de tokens**, 54 desvíos | fila de bandido en `metrica_27_tesis` |
+| el estado oculto del prefill predice dónde falla la constante (AUC > 0,80) | **0,7563**, IC95 [0,6605, 0,8449] | `scripts/measure-hidden-signal.py`, `examples/hidden-signal.json` |
+| la contabilidad incremental cierra el gap de 0,0143 | el criterio se cumple **hasta en 21,5 tokens** | `prompt68-baseline.md` §3 |
+
+La primera cierra el hueco que `prompt66-p65-gaps.md` había declarado: `thompson` existía detrás de un
+flag y **no se había medido nunca**. La segunda es el último intento de vía A y **no llega al umbral**:
+hay señal (0,5 de azar, 0,6351 de longitud, 0,4991 de perplejidad NCM) pero el intervalo cruza 0,80, y
+probarlo hasta que pase no es validar.
+
+### Una cifra que llevaba un prompt sin documento
+
+`metrica_29` se midió en el prompt 67 y vivía en un baseline. Ahora tiene documento propio:
+la frontera es **monótona**, el mínimo de tokens con 0,6009 es **21,5** y el objetivo era 14,8.
+
+### Cuatro ADRs de abandono
+
+- **0046** · vía C: `ring` es la única dependencia C y el error está citado
+  (`ToolNotFound: aarch64-linux-gnu-gcc`); tres rutas, una intentable, ninguna ejecutada.
+- **0048** · papers: **2 aplicados**, **0 aplicables** con señal disponible, **15 eliminados**.
+- **0049** · **14 capacidades que nunca existieron** (0 coincidencias en código).
+- **0051** · el emulador de red no sustituye al hardware; el laboratorio Docker queda bloqueado, no
+  eliminado.
+
+### Lo que no cambia
+
+El porcentaje sigue en **36,56 %**, y es la lectura correcta: lo que se cerró era trabajo **no hecho**.
+El porcentaje mide producto, no backlog. Lo que bajó es la deuda: **121 tickets → 11 trabajos**.
+Ninguna vía se cumple: **A cerrada**, **B con el tejido medido (+0,5 ms p50) y sin inferencia real**,
+**C bloqueada** en un compilador cruzado.
+
 ## [3.9.1] - 2026-11-02
 
 > **Dos huecos del release anterior, cerrados por su causa.** La vía B no estaba «sin construir»:
