@@ -167,6 +167,22 @@ SKIP_RUST=1 SKIP_PYTHON=1 ./scripts/verify.sh   # solo SCM y documentación
 
 ## 4. `scripts/install-hooks.sh`
 
+> **Aviso medido el 2026-11-02: el hook NO estaba instalado.** En
+> `C:/Users/josep/Projects/hecate-git/hooks/` solo habia ficheros `.sample`: el `pre-push`
+> real no existia, asi que **ningun push de esa temporada paso por esta puerta**. Se detecto
+> porque un push de documentacion tardo segundos en vez de minutos. La causa encaja con el
+> incidente del gitdir recreado desde GitHub: al clonar de nuevo se pierden `hooks/` e
+> `info/exclude`, que son locales y no viajan en el repositorio. Reparado con
+> `./scripts/install-hooks.sh --force`, y comprobado que el hook instalado invoca
+> `scripts/tag-guard.sh` y `scripts/verify.sh`.
+>
+> **Comprobacion que hay que hacer al empezar a trabajar**, no al final:
+> `ls C:/Users/josep/Projects/hecate-git/hooks/ | grep -v sample` tiene que listar `pre-push`.
+> Si solo hay `.sample`, la Regla 2 no se esta aplicando y la unica puerta depende de que
+> alguien se acuerde de lanzarla a mano.
+
+
+
 ```bash
 ./scripts/install-hooks.sh            # instala o reinstala el hook
 ./scripts/install-hooks.sh --force    # sobrescribe un pre-push ajeno (guarda .bak)

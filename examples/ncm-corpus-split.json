@@ -940,7 +940,7 @@
     },
     {
       "ruta": "docs/operations/backlog.md",
-      "sha256": "4100e627768e028c69ce7d9bcf8061934c0470e979167507c5377abb88eb8aa1",
+      "sha256": "499d8a854f699edf2a24f9cb8dcd29df546be60bb2f1a3a41e77a0a9305be8c2",
       "cubo": 36
     },
     {
@@ -1305,7 +1305,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "1587522edd39212de16cc5804ebc62e9880ef13500f6e27cb76c8ad4e907c45a",
+      "sha256": "755bc08c8420d2ba54a82906460b6316b74ea6918ebd7b20100a98aa44e2b5fe",
       "cubo": 28
     },
     {
@@ -1442,7 +1442,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "2c85ed464c04ddab62e214f918ac7a0d921e0885bc4d3ac63c5e3c392f3d272d",
+      "sha256": "c82b4d688b09cbaf0d396679210da063362c58b54a23ecd756dc369f5b6b038e",
       "cubo": 81
     }
   ],
