@@ -43,13 +43,13 @@ use std::path::PathBuf;
 use mesh_orchestrator::{CellFailover, FALLOS_PARA_CAIDA};
 use mesh_quality::benchmark_quality::{Categoria, TAREAS, Tarea, tokens};
 use mesh_quality::reference::ReferenceEvaluator;
-use mesh_router::bayesian_peer::LAMBDA_INCERTIDUMBRE;
+use mesh_router::bayesian_peer::{BayesianPeerEstimator, LAMBDA_INCERTIDUMBRE};
 use mesh_router::hybrid_policy::{
     coste_de_la_cascada, debe_escalar, elegir_con_coste, umbral_por_cuantil,
 };
 use mesh_router::{
     CalibradorIsotonico, CascadaCalibrada, CascadaClopperPearson, CelulaPerfilada, Decisor,
-    DesvioConocido, Dimension, Evidencia, ExpertProfile, PoliticaDeReparto,
+    DesvioConocido, Dimension, Evidencia, ExpertProfile, GeneradorLineal, PoliticaDeReparto,
     PoliticaDeRepartoConFallback, PoliticaDeRepartoConReferencia, Requisitos, UtilityConfig,
     repartir_con_politica,
 };
@@ -58,6 +58,13 @@ use mesh_router::{
 /// ticket 3, y es más exigente que el `ACIERTO = 0,5` de `emergence.rs`: aquél decide si una
 /// respuesta cuenta como acierto, éste si la tarea está resuelta.
 const RESUELVE: f32 = 0.7;
+
+/// Semilla del bandido de Thompson en `metrica_27_tesis`.
+///
+/// Fija a propósito: sin semilla, la cifra cambia en cada pasada y deja de ser una medición para
+/// convertirse en una tirada. El generador es un `xorshift`, así que el resultado es idéntico en
+/// cualquier máquina y cualquier ejecución.
+const SEMILLA_THOMPSON: u64 = 2026;
 
 /// Diferencia mínima entre la mejor célula de una tarea y la segunda para llamarla «mejor clara».
 const CLARA: f32 = 0.1;
@@ -4797,6 +4804,90 @@ fn evaluar_politica(
     }
 }
 
+/// Thompson Sampling como **bandido**: la política observa la nota de la célula que eligió.
+///
+/// # Por qué no es un `closure`
+///
+/// [`evaluar_politica`] recibe una función pura `&Tarea -> String`. Una política que aprende no es
+/// pura: su decisión en la tarea 40 depende de lo que observó en las 39 anteriores. Esconderlo en un
+/// `RefCell` dejaría fuera de la firma la única diferencia que tiene frente a `ODAR` —que
+/// **explora**—, y esa diferencia es justo lo que este ticket mide.
+///
+/// # La regla, y qué cuesta
+///
+/// Cada célula tiene un [`BayesianPeerEstimator`]. Antes de cada tarea se pide **una muestra** a
+/// cada posterior y se elige la mayor ([`mesh_router::bayesian_peer::Posterior::muestra`],
+/// Box–Muller sobre `GeneradorLineal`). Después de responder, la nota del juez entra como
+/// observación. Eso es Thompson Sampling: un brazo poco observado tiene `sigma` grande, gana el
+/// turno de vez en cuando, y no hay `epsilon` que decidir.
+///
+/// El coste es explícito: **toda exploración es una tarea contestada por una célula que no es la
+/// mejor**. Si la mejor célula es la misma en las 140 tareas —que es lo que `metrica_27_tesis`
+/// estableció—, el score no puede superar al de la constante. Lo que se busca no es que gane: es
+/// **saber cuánto cuesta averiguarlo**, y separar «la política no explora» de «no hay nada que
+/// explorar». La semilla es fija: el resultado es reproducible, no es una tirada.
+fn evaluar_bandido(
+    nombre: &'static str,
+    volcado: &Volcado,
+    matriz: &BTreeMap<(String, String), f32>,
+    tareas: &[&'static Tarea],
+    constante: &str,
+    semilla: u64,
+) -> Evaluada {
+    let mut estimadores: BTreeMap<String, BayesianPeerEstimator> = volcado
+        .celdas
+        .iter()
+        .map(|celda| (celda.clone(), BayesianPeerEstimator::new()))
+        .collect();
+    let mut generador = GeneradorLineal::con_semilla(semilla);
+    let mut puntuaciones = BTreeMap::new();
+    let mut suma = 0.0_f64;
+    let mut tokens_totales = 0.0_f64;
+    let mut desvios = 0_usize;
+    let mut latencias: Vec<f64> = Vec::new();
+    let mut contadas = 0_usize;
+
+    for tarea in tareas {
+        // Muestrear y elegir ANTES de mirar la nota: la política no ve el futuro.
+        let elegida = estimadores
+            .iter()
+            .map(|(celda, estimador)| {
+                (celda.clone(), estimador.posterior().muestra(&mut generador))
+            })
+            .max_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
+            .map_or_else(|| constante.to_owned(), |(celda, _)| celda);
+        let Some(fila) = volcado.fila(tarea.id, &elegida) else {
+            continue;
+        };
+        let Some(nota) = matriz.get(&(tarea.id.to_owned(), elegida.clone())) else {
+            continue;
+        };
+        if let Some(estimador) = estimadores.get_mut(&elegida) {
+            estimador.update(f64::from(*nota));
+        }
+        puntuaciones.insert(tarea.id.to_owned(), f64::from(*nota));
+        suma += f64::from(*nota);
+        tokens_totales += tokens(&fila.respuesta).len() as f64;
+        latencias.push(fila.ms);
+        if elegida != constante {
+            desvios += 1;
+        }
+        contadas += 1;
+    }
+
+    let n = contadas.max(1) as f64;
+    latencias.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    Evaluada {
+        nombre,
+        puntuaciones,
+        score: suma / n,
+        tokens: tokens_totales / n,
+        desvios,
+        p50: percentil(&latencias, 0.50),
+        p95: percentil(&latencias, 0.95),
+    }
+}
+
 /// Percentil por interpolación lineal sobre una lista ya ordenada.
 fn percentil(ordenadas: &[f64], fraccion: f64) -> f64 {
     if ordenadas.is_empty() {
@@ -6075,6 +6166,21 @@ fn metrica_27_tesis() {
         &constante,
     );
 
+    // --- La otra mitad del nombre: TS -------------------------------------------
+    //
+    // `ODAR-TS` son dos políticas, no una: `ODAR` es la cota pesimista (`mu - lambda*sigma`) y `TS`
+    // es el muestreo. El prompt 65 dio por hecho que la variante no existía; existe desde el prompt
+    // 66 detrás de `--routing-policy thompson`, y lo que faltaba era **medirla**. Sin esa cifra,
+    // `thompson` es una capacidad enviada y no activada, que es lo que la regla 8 prohíbe.
+    let thompson = evaluar_bandido(
+        "odar-ts (thompson, explora)",
+        &volcado,
+        &matriz_nueva,
+        &tareas,
+        &constante,
+        SEMILLA_THOMPSON,
+    );
+
     let margen = oraculo.score - politica_constante.score;
 
     println!("\n=== TESIS · ¿el organismo supera a su mejor celula? ===");
@@ -6087,7 +6193,7 @@ fn metrica_27_tesis() {
         "{:<34} {:>7} {:>8} {:>8} {:>8} {:>9} {:>9} {:>6}",
         "politica", "score", "tokens", "p50_ms", "p95_ms", "D_const", "D_orac", "desv"
     );
-    for evaluada in [&politica_constante, &odar, &organismo, &oraculo] {
+    for evaluada in [&politica_constante, &odar, &thompson, &organismo, &oraculo] {
         println!(
             "{:<34} {:>7.4} {:>8.1} {:>8.1} {:>8.1} {:>+9.4} {:>+9.4} {:>6}",
             evaluada.nombre,
@@ -6108,6 +6214,15 @@ fn metrica_27_tesis() {
          es una constante con otro nombre",
         tareas.len(),
         odar.desvios
+    );
+    println!(
+        "ODAR-TS explora: {} desvios, score {:.4} ({:+.4}) y {:.1} tokens ({:+.1} %) — el precio de \
+         averiguar si habia algo que aprender",
+        thompson.desvios,
+        thompson.score,
+        thompson.score - politica_constante.score,
+        thompson.tokens,
+        100.0 * (thompson.tokens - politica_constante.tokens) / politica_constante.tokens,
     );
 
     // --- Los tres desenlaces posibles, decididos por los números -------------
@@ -6168,6 +6283,22 @@ fn metrica_27_tesis() {
     assert_eq!(
         odar.score, politica_constante.score,
         "si ODAR elige la misma celula siempre, su score tiene que ser el de la constante"
+    );
+    // Y la contraparte: TS **sí** explora. Si un día deja de desviarse es que el muestreo se rompió
+    // (semilla constante, sigma cero, o el `update` sin efecto), y entonces la fila de la tabla
+    // estaría midiendo `ODAR` con otro nombre sin que nadie lo notara.
+    assert!(
+        thompson.desvios > 0,
+        "Thompson tiene que desviarse de la constante en alguna de las {} tareas; si no, el \
+         muestreo no llega a elegir y la cifra no mide exploracion",
+        tareas.len()
+    );
+    assert!(
+        thompson.score <= oraculo.score,
+        "ninguna politica puede superar al oraculo, que elige la mejor nota en cada tarea \
+         ({} vs {})",
+        thompson.score,
+        oraculo.score
     );
     assert!(
         politica_constante.tokens > 0.0 && organismo.tokens > 0.0 && oraculo.tokens > 0.0,
