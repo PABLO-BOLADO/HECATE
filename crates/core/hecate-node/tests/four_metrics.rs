@@ -43,6 +43,7 @@ use std::path::PathBuf;
 use mesh_orchestrator::{CellFailover, FALLOS_PARA_CAIDA};
 use mesh_quality::benchmark_quality::{Categoria, TAREAS, Tarea, tokens};
 use mesh_quality::reference::ReferenceEvaluator;
+use mesh_router::bayesian_peer::LAMBDA_INCERTIDUMBRE;
 use mesh_router::{
     CalibradorIsotonico, CascadaCalibrada, CascadaClopperPearson, CelulaPerfilada, Decisor,
     DesvioConocido, Dimension, Evidencia, ExpertProfile, PoliticaDeReparto,
@@ -5910,5 +5911,263 @@ fn metrica_26_margen_con_el_juez_activo() {
     assert!(
         margen >= 0.0,
         "el oraculo no puede puntuar por debajo de la constante: por definicion elige la mejor"
+    );
+}
+
+// -----------------------------------------------------------------------------
+// La tesis, en un solo número
+// -----------------------------------------------------------------------------
+
+/// # ¿El organismo supera a su mejor célula?
+///
+/// Esta es la afirmación central del proyecto, y hasta ahora se había medido **por partes**:
+/// `metrica_23` da la especialización, `metrica_26` el margen del oráculo, `metrica_8` la política
+/// por confianza, `metrica_24` la activación del juez. Ninguna de esas cifras **responde a la
+/// pregunta**, porque ninguna compara lo que entrega el organismo contra lo que entrega la
+/// constante **con el mismo coste**.
+///
+/// Una victoria en score no vale si se paga con el doble de tokens y el triple de latencia: eso no
+/// es un organismo mejor, es un modelo más caro. Así que la condición se escribe entera:
+///
+/// ```text
+/// score(organismo)  >  score(constante)
+/// tokens(organismo) <=  tokens(constante)
+/// p50(organismo)    <=  p50(constante)
+/// ```
+///
+/// Y se publica el margen disponible —`score(oráculo) − score(constante)`— para saber cuánto había
+/// en juego. Un empate con un margen de `+0,00` no es lo mismo que un empate con `+0,05`: el
+/// primero dice que enrutar no sirve; el segundo, que enrutar sirve y esta política no lo captura.
+///
+/// # Qué política es «el organismo» aquí, y qué no
+///
+/// El arnés **no puede** evaluar `calidad_ajustada_de`, que es la política que corre de verdad en
+/// `IngressState::calidad_para_el_registro`: necesita observaciones por peer —latencias, aciertos—
+/// que un volcado estático de respuestas no tiene. Lo que sí puede evaluar es la regla que el
+/// ADR 0027 conserva como política del organismo, `utility_matching`, que elige célula a partir del
+/// perfil estimado de la tarea. Es la misma que mide `metrica_23`, así que las dos cifras son
+/// comparables entre sí.
+///
+/// Decirlo importa: si esta métrica sale falsada, lo falsado es **enrutar por perfil con células
+/// estáticas**, no toda política de enrutado posible. RouterBench (`2403.12031`) llega al mismo
+/// sitio por otro camino.
+///
+/// # Predicción escrita antes de medir
+///
+/// `docs/benchmarks/odar-ts-v39.md` §5 predice **+0,00 %**: con seis células estáticas y un perfil
+/// de cuatro constantes, la exploración no tiene nada que descubrir. Si la medición confirma la
+/// predicción, el paso siguiente no es otra política sino más diversidad en el tejido.
+///
+/// # Qué se afirma y qué no
+///
+/// El test **no** afirma que la tesis se cumpla, porque un fracaso no es un fallo del código. Lo que
+/// sí afirma, y fallaría de verdad, es:
+///
+/// - que el oráculo no puntúe por debajo de la constante —por definición elige la mejor—;
+/// - que la política del organismo **desvíe** en alguna tarea. Una política que elige siempre la
+///   constante da un score idéntico y una comparación vacía: sería un verde que no compara nada, que
+///   es justo lo que prohíbe la regla 1.
+#[test]
+fn metrica_27_tesis() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let Some(matriz_nueva) = matriz_juez_nuevo(&volcado, &tareas) else {
+        println!("saltado: el juez nuevo no puntua el banco");
+        return;
+    };
+    let celulas_perfiladas = celulas(&volcado, &tareas);
+    let medias = medias_por_celda(&volcado, &matriz_nueva, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        println!("saltado: no hay celulas");
+        return;
+    };
+
+    // Las tres políticas, evaluadas sobre las mismas 140 tareas y el mismo juez.
+    let constante_cerrada = constante.clone();
+    let politica_constante = evaluar_politica(
+        "constante",
+        &move |_tarea: &Tarea| constante_cerrada.clone(),
+        &volcado,
+        &matriz_nueva,
+        &tareas,
+        &constante,
+    );
+    let organismo = evaluar_politica(
+        "organismo (utility_matching)",
+        &|tarea: &Tarea| {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            elige(&requisitos, &celulas_perfiladas)
+        },
+        &volcado,
+        &matriz_nueva,
+        &tareas,
+        &constante,
+    );
+    let oraculo = evaluar_politica(
+        "oraculo",
+        &|tarea: &Tarea| {
+            volcado
+                .celdas
+                .iter()
+                .max_by(|a, b| {
+                    let nota = |celda: &String| {
+                        matriz_nueva
+                            .get(&(tarea.id.to_owned(), celda.clone()))
+                            .copied()
+                            .unwrap_or(f32::MIN)
+                    };
+                    nota(a)
+                        .partial_cmp(&nota(b))
+                        .unwrap_or(std::cmp::Ordering::Equal)
+                })
+                .cloned()
+                .unwrap_or_else(|| constante.clone())
+        },
+        &volcado,
+        &matriz_nueva,
+        &tareas,
+        &constante,
+    );
+
+    // --- La política que corre de verdad: ODAR ---------------------------------
+    //
+    // `calidad_ajustada_de` ordena por `mu - lambda*sigma` sobre las observaciones de cada peer, y
+    // esas observaciones **no dependen de la tarea**: un peer no tiene «una calidad para esta
+    // tarea», tiene una calidad. Con un volcado estático se ve en una línea, y por eso se mide aquí:
+    // si ODAR elige la misma célula para las 140 tareas, entonces **la política de producción es una
+    // constante con otro nombre**, y ninguna cantidad de calibración la va a hacer ganar.
+    //
+    // Esto separa dos frases que parecen la misma y no lo son:
+    //   «utility_matching pierde»            -> esta política no captura el margen
+    //   «la política que corre no puede ganar» -> el margen no está al alcance del enrutado actual
+    let mut rankings_odar: Vec<(String, f64)> = volcado
+        .celdas
+        .iter()
+        .map(|celda| {
+            let notas: Vec<f64> = tareas
+                .iter()
+                .filter_map(|tarea| {
+                    matriz_nueva
+                        .get(&(tarea.id.to_owned(), celda.clone()))
+                        .map(|nota| f64::from(*nota))
+                })
+                .collect();
+            let n = notas.len().max(1) as f64;
+            let mu = notas.iter().sum::<f64>() / n;
+            let varianza = notas.iter().map(|valor| (valor - mu).powi(2)).sum::<f64>() / n;
+            (celda.clone(), mu - LAMBDA_INCERTIDUMBRE * varianza.sqrt())
+        })
+        .collect();
+    rankings_odar.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+    let fija = rankings_odar
+        .first()
+        .map_or_else(|| constante.clone(), |(celda, _)| celda.clone());
+    let fija_cerrada = fija.clone();
+    let odar = evaluar_politica(
+        "odar (mu-1sigma, ciego a la tarea)",
+        &move |_tarea: &Tarea| fija_cerrada.clone(),
+        &volcado,
+        &matriz_nueva,
+        &tareas,
+        &constante,
+    );
+
+    let margen = oraculo.score - politica_constante.score;
+
+    println!("\n=== TESIS · ¿el organismo supera a su mejor celula? ===");
+    println!(
+        "juez EmbeddingJudge · {} tareas · {} celulas\n",
+        tareas.len(),
+        volcado.celdas.len()
+    );
+    println!(
+        "{:<34} {:>7} {:>8} {:>8} {:>8} {:>9} {:>9} {:>6}",
+        "politica", "score", "tokens", "p50_ms", "p95_ms", "D_const", "D_orac", "desv"
+    );
+    for evaluada in [&politica_constante, &odar, &organismo, &oraculo] {
+        println!(
+            "{:<34} {:>7.4} {:>8.1} {:>8.1} {:>8.1} {:>+9.4} {:>+9.4} {:>6}",
+            evaluada.nombre,
+            evaluada.score,
+            evaluada.tokens,
+            evaluada.p50,
+            evaluada.p95,
+            evaluada.score - politica_constante.score,
+            evaluada.score - oraculo.score,
+            evaluada.desvios,
+        );
+    }
+    println!(
+        "\nmargen disponible (oraculo - constante): {margen:+.4}  |  la tesis pide score estrictamente mayor"
+    );
+    println!(
+        "ODAR elige {fija} en las {} tareas ({} desvios de la constante): la politica de produccion \
+         es una constante con otro nombre",
+        tareas.len(),
+        odar.desvios
+    );
+
+    // --- Los tres desenlaces posibles, decididos por los números -------------
+    let gana_score = organismo.score > politica_constante.score;
+    let cuesta_igual_o_menos = organismo.tokens <= politica_constante.tokens;
+    let tarda_igual_o_menos = organismo.p50 <= politica_constante.p50;
+
+    let veredicto = if gana_score && cuesta_igual_o_menos && tarda_igual_o_menos {
+        "CONFIRMADA"
+    } else if organismo.score < politica_constante.score {
+        "FALSADA"
+    } else {
+        "MATIZADA"
+    };
+    println!(
+        "\ncondiciones: score {gana_score} · tokens {cuesta_igual_o_menos} · p50 {tarda_igual_o_menos}"
+    );
+    println!("VEREDICTO: {veredicto}");
+    match veredicto {
+        "CONFIRMADA" => println!(
+            "  el organismo gana con el mismo coste -> la tesis se sostiene y la v3.9.0 puede cerrarse"
+        ),
+        "FALSADA" => println!(
+            "  ninguna politica que exista hoy captura el margen: ODAR *es* la constante y \
+             utility_matching pierde {:.2} % pagando {:.0} % mas tokens. El margen {margen:+.4} \
+             queda fuera del alcance del enrutado -> se cierra la linea con una medicion",
+            100.0 * (politica_constante.score - organismo.score) / politica_constante.score,
+            100.0 * (organismo.tokens - politica_constante.tokens) / politica_constante.tokens,
+        ),
+        _ => println!(
+            "  el organismo no gana; si empata o pierde por coste, el margen {margen:+.4} dice si la \
+             culpa es de la politica o de un tejido sin diversidad"
+        ),
+    }
+
+    // --- Lo que el test SÍ exige -------------------------------------------
+    assert!(
+        oraculo.score >= politica_constante.score,
+        "el oraculo no puede puntuar por debajo de la constante: por definicion elige la mejor \
+         ({} vs {})",
+        oraculo.score,
+        politica_constante.score
+    );
+    assert!(
+        organismo.desvios > 0,
+        "la politica del organismo elige la constante en las {} tareas: la comparacion seria vacia \
+         y este verde no compararia nada",
+        tareas.len()
+    );
+    // Y la comprobación que sostiene el veredicto: ODAR **no discrimina por tarea**. Si algún día
+    // empieza a hacerlo es porque alguien le dio señal por tarea, y entonces esta métrica tiene que
+    // volver a pasarse y el número cambiará. Si no, el fallo no es de la política sino del tejido.
+    assert_eq!(
+        odar.desvios, 0,
+        "ODAR no puede desviarse de la constante sin una senal por tarea; si lo hace, la metrica ya \
+         no mide lo que dice medir"
+    );
+    assert_eq!(
+        odar.score, politica_constante.score,
+        "si ODAR elige la misma celula siempre, su score tiene que ser el de la constante"
+    );
+    assert!(
+        politica_constante.tokens > 0.0 && organismo.tokens > 0.0 && oraculo.tokens > 0.0,
+        "el tokenizador tiene que devolver algo en las tres politicas"
     );
 }

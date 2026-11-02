@@ -57,6 +57,8 @@
 
 use std::collections::BTreeMap;
 
+use crate::expert_profile::GeneradorLineal;
+
 /// Escala de la confianza: número de observaciones para el que la confianza vale `1 - e^-1`.
 ///
 /// `20` observaciones dan el 63 % y `60` el 95 %. Se elige por el orden de magnitud del tráfico de
@@ -137,6 +139,39 @@ impl Posterior {
     #[must_use]
     pub fn upper_bound(&self, lambda: f64) -> f64 {
         lambda.mul_add(self.sigma, self.mu)
+    }
+
+    /// Una muestra de `N(mu, sigma)`, la regla de decisión de Thompson Sampling.
+    ///
+    /// # Qué cambia frente a [`Self::lower_bound`]
+    ///
+    /// `lower_bound` es **pesimista y determinista**: resta `lambda * sigma` y siempre da el mismo
+    /// número para el mismo posterior. Eso explota lo que sabe y no explora nunca, así que un par
+    /// castigado por una racha temprana no vuelve.
+    ///
+    /// Thompson Sampling **muestrea**: un par con `sigma` grande tiene muestras dispersas y gana el
+    /// turno de vez en cuando, sin `epsilon` que decidir. Es la diferencia entre «ordenar por una
+    /// cota» y «ordenar por una creencia», y no es la misma política con otro nombre.
+    ///
+    /// # La transformación, y por qué es Box–Muller
+    ///
+    /// `GeneradorLineal` da uniformes en `[0, 1)`. Box–Muller los convierte en normales con dos
+    /// logaritmos y una raíz, sin dependencias nuevas. Se descarta el segundo valor de la pareja
+    /// porque aquí se pide una muestra cada vez y guardar estado entre llamadas haría la función
+    /// `&mut` sobre un `Posterior` que es `Copy`.
+    ///
+    /// El `log` de un uniforme puede ser cero si el generador devuelve exactamente `0.0`, y
+    /// `ln(0)` es `-inf`. Se acota el uniforme a `f64::MIN_POSITIVE` para que la muestra sea finita:
+    /// una muestra infinita ordenaría mal en silencio.
+    #[must_use]
+    pub fn muestra(&self, generador: &mut GeneradorLineal) -> f64 {
+        // `siguiente_real` está en `[0, 1)`, así que `1 - u` está en `(0, 1]` y su logaritmo nunca
+        // es `-inf`. Se usa esa forma en vez de acotar el resultado.
+        let u1: f64 = 1.0 - generador.siguiente_real();
+        let u2: f64 = generador.siguiente_real();
+        let radio: f64 = (-2.0 * u1.ln()).sqrt();
+        let normal: f64 = radio * (std::f64::consts::TAU * u2).cos();
+        self.mu + self.sigma * normal
     }
 }
 
@@ -615,5 +650,108 @@ mod tests {
     fn una_lambda_invalida_cae_en_la_de_omision() {
         let tabla = BayesianPeerTable::con_lambda(f64::NAN);
         assert_eq!(tabla, BayesianPeerTable::new());
+    }
+
+    #[test]
+    fn la_muestra_cae_dentro_de_tres_sigmas_casi_siempre() {
+        // La propiedad que hace util a la muestra: es de `N(mu, sigma)` de verdad. Con 2000
+        // muestras, mas del 99 % debe caer en `mu +- 3 sigma`. Si Box-Muller estuviera mal (un
+        // signo, un `TAU` cambiado), la distribucion saldria sesgada y esto lo caza.
+        let posterior = Posterior {
+            mu: 0.6,
+            sigma: 0.1,
+            confidence: 0.9,
+            n: 50,
+            efectivas: 40.0,
+        };
+        let mut generador = GeneradorLineal::con_semilla(12345);
+        let mut dentro = 0_u32;
+        for _ in 0..2000 {
+            let muestra = posterior.muestra(&mut generador);
+            assert!(muestra.is_finite(), "muestra no finita: {muestra}");
+            if (muestra - posterior.mu).abs() <= 3.0 * posterior.sigma {
+                dentro += 1;
+            }
+        }
+        assert!(
+            dentro > 1980,
+            "solo {dentro} de 2000 muestras dentro de 3 sigma; la distribucion no es la declarada"
+        );
+    }
+
+    #[test]
+    fn la_media_de_las_muestras_se_acerca_a_mu() {
+        // El sesgo de Box-Muller, si lo hubiera, se veria aqui: con 5000 muestras la media debe
+        // quedar a menos de un sigma/10 de `mu`.
+        let posterior = Posterior {
+            mu: 0.75,
+            sigma: 0.05,
+            confidence: 0.9,
+            n: 50,
+            efectivas: 40.0,
+        };
+        let mut generador = GeneradorLineal::con_semilla(99);
+        let suma: f64 = (0..5000).map(|_| posterior.muestra(&mut generador)).sum();
+        #[allow(clippy::cast_precision_loss)]
+        let media = suma / 5000.0;
+        assert!(
+            (media - posterior.mu).abs() < posterior.sigma / 10.0,
+            "media de las muestras {media}, esperada cerca de {}",
+            posterior.mu
+        );
+    }
+
+    #[test]
+    fn con_sigma_cero_la_muestra_es_la_media() {
+        // Un par con una sola observacion no tiene dispersion: muestrear no puede inventar
+        // variacion, o el explorador elegiria al azar sobre datos que no la sostienen.
+        let posterior = Posterior {
+            mu: 0.42,
+            sigma: 0.0,
+            confidence: 0.1,
+            n: 1,
+            efectivas: 1.0,
+        };
+        let mut generador = GeneradorLineal::con_semilla(7);
+        for _ in 0..100 {
+            assert!((posterior.muestra(&mut generador) - 0.42).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn thompson_explora_donde_odar_no() {
+        // La diferencia entre las dos reglas, medida en vez de afirmada. Dos pares con la MISMA
+        // media: uno con poca dispersion y otro con mucha. `lower_bound` prefiere siempre al de
+        // poca sigma (es el que ha demostrado mas), asi que nunca elige al incierto. Thompson
+        // Sampling lo elige algunas veces, que es lo que se le pide.
+        let seguro = Posterior {
+            mu: 0.60,
+            sigma: 0.01,
+            confidence: 0.99,
+            n: 200,
+            efectivas: 200.0,
+        };
+        let incierto = Posterior {
+            mu: 0.60,
+            sigma: 0.20,
+            confidence: 0.10,
+            n: 1,
+            efectivas: 1.0,
+        };
+
+        // ODAR: el seguro gana siempre, porque su cota inferior es mas alta.
+        assert!(seguro.lower_bound(1.0) > incierto.lower_bound(1.0));
+
+        let mut generador = GeneradorLineal::con_semilla(2024);
+        let mut gana_el_incierto = 0_u32;
+        for _ in 0..1000 {
+            if incierto.muestra(&mut generador) > seguro.muestra(&mut generador) {
+                gana_el_incierto += 1;
+            }
+        }
+        assert!(
+            gana_el_incierto > 50,
+            "Thompson solo eligio al incierto {gana_el_incierto} de 1000 veces: no esta explorando"
+        );
     }
 }

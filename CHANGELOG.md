@@ -7,6 +7,60 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [3.9.0-rc2] - 2026-11-02
+
+> **La tesis se mide, y se falsa.** No es «no aplica», no es «empata»: es un número, con coste
+> incluido, y dice que la política que corre en producción elige la misma célula en las 140 tareas.
+
+### La medición
+
+`metrica_27_tesis` es la primera métrica del proyecto que compara el organismo con su mejor célula
+**al mismo coste**. Hasta hoy se medía por partes (`metrica_23` la especialización, `metrica_26` el
+margen, `metrica_8` la confianza) y ninguna respondía a la pregunta.
+
+```
+politica                             score   tokens   p50_ms   desvios
+constante                           0.5645     11.8   2859.1        0
+odar (mu-1sigma, ciego a la tarea)  0.5645     11.8   2859.1        0
+organismo (utility_matching)        0.5282     15.5   2602.8       60
+oraculo                             0.6154     16.5   2140.8       75
+
+VEREDICTO: FALSADA
+```
+
+- **`utility_matching` pierde 6,4 %** de score y paga **32 % más de tokens**.
+- **`ODAR` no discrimina por tarea**: mismo score que la constante, 0 desvíos en 140 tareas. La
+  política de producción es una constante con otro nombre.
+- **El margen existe** (`+0,0509`) y las cinco células no constantes ganan 74 de 140 tareas. No es un
+  tejido sin diversidad: es una señal que no está.
+
+### Lo que se cierra
+
+La línea de enrutado se cierra con esta medición ([ADR 0042](docs/adr/0042-thesis-v39.md)). Los
+tickets que construían routers nuevos —Conformal Alignment, R2-Pareto, Early Exit, híbridos— **no se
+implementan**: el problema no es que falte un router. La condición de reapertura está escrita y es
+comprobable: una señal por tarea que exista *antes* de la respuesta.
+
+Lo falsado es una familia de políticas, no el proyecto: seguirá sin medirse si otra señal puede
+capturar el margen, y eso se dice en el documento en vez de dejarlo implícito.
+
+### Añadido
+
+- `metrica_27_tesis` con cuatro aserciones que pueden fallar: el oráculo no puede puntuar por debajo
+  de la constante, la política del organismo tiene que desviarse (un verde que elige siempre la
+  constante no compara nada) y `ODAR` tiene que seguir sin desviarse.
+- `docs/benchmarks/thesis-v39.md`, `docs/adr/0042-thesis-v39.md`,
+  `docs/operations/prompt66-p65-gaps.md`.
+- Thompson Sampling: `Posterior::muestra` (Box-Muller sobre el generador con semilla), `PoliticaDeOrden
+  { Odar, Thompson }`, `--routing-policy` y `routing_policy` en `/v1/metrics`. **Apagado por omisión**
+  y **sin efecto medido sobre el score**: se conserva porque el mecanismo sirve para la siguiente
+  señal, no porque haya demostrado nada.
+
+### Cambiado
+
+- El progreso real baja de **37,56 %** a **37,06 %**: el ítem de routing pasa de 15 % a 10 % al
+  comprobarse que la política de producción no discrimina. La bajada se publica, no se redondea.
+
 ## [3.9.0-rc1] - 2026-11-02
 
 > **La barra se mueve.** Primera vez desde la `v3.6.0` que el número que importa sube. Y sube porque

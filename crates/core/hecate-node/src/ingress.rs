@@ -546,6 +546,14 @@ pub const PEER_FAILURE_THRESHOLD_DEFAULT: u32 = 3;
 /// al cumplirse el plazo que lo cierra si acierta.
 pub const PEER_DEMOTION_COOLDOWN: Duration = Duration::from_secs(30);
 
+/// Semilla del generador que muestrea los posteriores para Thompson Sampling.
+///
+/// Es una constante y no un reloj a propósito. Con una semilla fija, dos ejecuciones del mismo
+/// arnés producen las mismas muestras y por tanto las mismas decisiones: la medición se puede
+/// comprobar, que es lo que la regla 3 exige. El valor es arbitrario; lo que importa es que no
+/// cambie entre ejecuciones del mismo binario.
+pub const SEMILLA_MUESTREO: u64 = 0x4845_4341_5445_0001;
+
 /// Lo que se sabe de un par: cuántos fallos lleva seguidos y cuándo fue el último.
 #[derive(Debug, Clone, Copy)]
 struct FallosDelPar {
@@ -655,6 +663,12 @@ pub struct PeerReliability {
     /// Acotado a [`MAX_PROMPTS_RECORDADOS`]: sin tope crecería con cada pregunta distinta que
     /// atienda el nodo, y esto vive en el proceso que sirve.
     prompts: std::sync::Mutex<BTreeMap<String, MediaDelPrompt>>,
+    /// Generador con semilla para el muestreo de Thompson.
+    ///
+    /// Con semilla declarada y no `thread_rng` a propósito: el mismo arnés tiene que dar las mismas
+    /// muestras en dos ejecuciones, o la medición no es comprobable. Ver
+    /// [`Self::calidad_muestreada_de`].
+    muestreo: std::sync::Mutex<mesh_router::GeneradorLineal>,
 }
 
 impl PeerReliability {
@@ -675,6 +689,9 @@ impl PeerReliability {
             calidad_relativa: std::sync::Mutex::new(BTreeMap::new()),
             bayes: std::sync::Mutex::new(BTreeMap::new()),
             prompts: std::sync::Mutex::new(BTreeMap::new()),
+            muestreo: std::sync::Mutex::new(mesh_router::GeneradorLineal::con_semilla(
+                SEMILLA_MUESTREO,
+            )),
         }
     }
 
@@ -1014,6 +1031,44 @@ impl PeerReliability {
                 ajustada >= f64::from(umbral)
             })
             .count()
+    }
+
+    /// Calidad de un par **muestreada** de su posterior: Thompson Sampling.
+    ///
+    /// # Qué añade a [`Self::calidad_ajustada_de`]
+    ///
+    /// `calidad_ajustada_de` resta `lambda * sigma`: es determinista y pesimista, explota lo que ya
+    /// sabe y no prueba nada nuevo. Un par castigado por una racha temprana no vuelve nunca.
+    ///
+    /// Esto **muestrea** de `N(mu, sigma)` con [`Posterior::muestra`]. Un par con `sigma` grande
+    /// gana el turno de vez en cuando sin necesidad de un `epsilon` que decidir. Es la mitad «TS»
+    /// de «ODAR-TS», y la única pieza del nombre que no existía en el repositorio.
+    ///
+    /// # Por qué el generador vive detrás de un candado
+    ///
+    /// Un `xorshift64*` necesita estado mutable y el enrutado es `&self`. Se guarda en un `Mutex`
+    /// con semilla declarada (no `thread_rng`) para que dos ejecuciones del mismo arnés den las
+    /// mismas muestras: sin eso, el mismo benchmark daría números distintos en cada pasada y nadie
+    /// podría comprobarlos. Es la misma razón por la que `rand` no entra en el árbol.
+    ///
+    /// # Qué NO hace
+    ///
+    /// No cambia la escala: devuelve una muestra de la calidad relativa, igual que
+    /// `calidad_ajustada_de` devuelve su cota inferior. Ordenar con una u otra es la decisión que
+    /// toma quien llama, y por eso son dos métodos y no un parámetro booleano.
+    #[must_use]
+    pub fn calidad_muestreada_de(&self, peer: &str) -> Option<f64> {
+        let posterior = self
+            .bayes
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(peer)
+            .map(BayesianPeerEstimator::posterior)?;
+        let mut generador = self
+            .muestreo
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        Some(posterior.muestra(&mut generador))
     }
 
     /// Posterior completo de un par: media, desviación, confianza y observaciones. Para `/health`.
@@ -1388,6 +1443,8 @@ pub struct IngressState {
     skill_top_k: usize,
     /// Qué hacer cuando varios especialistas contestan. Ver [`SkillAggregation`].
     skill_aggregate: SkillAggregation,
+    /// Cómo se ordena a los pares. Ver [`PoliticaDeOrden`].
+    routing_policy: PoliticaDeOrden,
     /// `alpha` del filtro conformal sobre la calidad de los pares.
     ///
     /// `None` (por omisión) = no se filtra y el registro incluye todo par con calidad medida, que
@@ -1480,6 +1537,56 @@ impl std::fmt::Debug for IngressState {
     }
 }
 
+/// Cómo se **ordena** a los pares antes de elegir: la política de la mitad «ODAR-TS».
+///
+/// # Las dos, en una línea cada una
+///
+/// * [`Self::Odar`] ordena por `mu - lambda * sigma`: determinista y pesimista. Es lo que hace el
+///   nodo desde la `v3.6.0` y **no cambia**.
+/// * [`Self::Thompson`] muestrea de `N(mu, sigma)` y ordena por la muestra: explora por
+///   construcción, sin `epsilon` que decidir.
+///
+/// # Por qué el valor por omisión es `Odar`
+///
+/// Porque es lo que ya corría. Un cambio de política de orden encendido por omisión en una release
+/// de parche movería las decisiones de todos los nodos sin que nadie lo pidiera, y este repositorio
+/// ya documentó ese defecto cinco veces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum PoliticaDeOrden {
+    /// `mu - lambda * sigma`. Determinista, la de siempre.
+    #[default]
+    Odar,
+    /// Muestreo del posterior. Explora por construcción.
+    Thompson,
+}
+
+impl PoliticaDeOrden {
+    /// Interpreta el nombre que viaja por `--routing-policy`.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve un mensaje con las dos opciones válidas si el nombre no es ninguna.
+    pub fn parse(raw: &str) -> Result<Self, String> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "odar" | "odar-ts" => Ok(Self::Odar),
+            "thompson" | "ts" => Ok(Self::Thompson),
+            otro => Err(format!(
+                "--routing-policy desconocida: '{otro}' (se espera 'odar' o 'thompson')"
+            )),
+        }
+    }
+}
+
+impl std::fmt::Display for PoliticaDeOrden {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Odar => "odar",
+            Self::Thompson => "thompson",
+        })
+    }
+}
+
+/// Configuración completa del ingress: todos los campos tienen valor por omisión.
 /// Constructor del estado del ingress.
 #[derive(Clone)]
 /// Mismo motivo que en [`IngressState`]: las banderas son del operador y son independientes.
@@ -1564,6 +1671,9 @@ pub struct IngressConfig {
     /// Por omisión, [`SkillAggregation::First`]: gana el primero que acierta y los demás se
     /// cancelan. Es el comportamiento de la `v2.2.0` y sigue siendo el más barato en latencia.
     pub skill_aggregate: SkillAggregation,
+    /// Cómo se ordena a los pares antes de elegir. Por omisión [`PoliticaDeOrden::Odar`], que es
+    /// lo que el nodo hace desde la `v3.6.0`.
+    pub routing_policy: PoliticaDeOrden,
     /// `alpha` del filtro conformal sobre la calidad de los pares, o `None` para no filtrar.
     ///
     /// # Qué activa
@@ -1643,6 +1753,7 @@ impl std::fmt::Debug for IngressConfig {
             // El alpha configurado. El umbral calibrado y las células aceptables se publican en
             // `/health` del estado, que es donde hay observaciones con las que calibrar: aquí sólo
             // hay configuración y un umbral sin datos sería una cifra inventada.
+            .field("routing_policy", &self.routing_policy.to_string())
             .field("cascade_conformal", &self.cascade_conformal)
             .field("evaluate_quality", &self.evaluate_quality)
             .field("evaluator", &self.evaluator)
@@ -1679,6 +1790,7 @@ impl IngressConfig {
             peer_query_fanout: PEER_QUERY_FANOUT,
             skill_top_k: SKILL_TOP_K_DEFAULT,
             skill_aggregate: SkillAggregation::First,
+            routing_policy: PoliticaDeOrden::Odar,
             cascade_conformal: None,
             evaluate_quality: false,
             evaluator: None,
@@ -1743,6 +1855,7 @@ impl IngressState {
             peers_rejected: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             skill_top_k: config.skill_top_k.clamp(1, SKILL_TOP_K_MAX),
             skill_aggregate: config.skill_aggregate,
+            routing_policy: config.routing_policy,
             cascade_conformal: config.cascade_conformal,
             evaluate_quality: config.evaluate_quality,
             // El juez por omision, y por que cambio.
@@ -1923,7 +2036,16 @@ impl IngressState {
     /// documentó en el ticket 5 del prompt 62.
     #[must_use]
     pub fn calidad_para_el_registro(&self, peer: &str) -> Option<f64> {
-        let calidad = self.calidad_ajustada_por_salud(peer)?;
+        // La política de orden se aplica **antes** del filtro: son dos decisiones distintas y el
+        // orden en que se toman no es indiferente. Filtrar con una cifra y ordenar con otra sería
+        // el defecto de las dos escalas que este fichero ya documentó.
+        let calidad = match self.routing_policy {
+            PoliticaDeOrden::Odar => self.calidad_ajustada_por_salud(peer)?,
+            // Thompson no se corrige por salud: la muestra ya lleva la incertidumbre dentro, y
+            // multiplicarla por `P(servir)` convertiría dos fuentes de varianza en una sola cifra
+            // sin forma de separarlas al diagnosticar.
+            PoliticaDeOrden::Thompson => self.reliability.calidad_muestreada_de(peer)?,
+        };
         let Some(alpha) = self.cascade_conformal else {
             return Some(calidad);
         };
@@ -2013,6 +2135,9 @@ impl IngressState {
             // Las dos cifras juntas son la única forma de distinguir «no filtró nada» de «dejó
             // fuera a todas», que en la respuesta se ven igual y son diagnósticos opuestos.
             "cascade_conformal": self.celulas_aceptables(),
+            // La politica de orden con la que se decide, publicada para que un operador pueda
+            // distinguir "ordena igual que siempre" de "esta muestreando" sin leer el arranque.
+            "routing_policy": self.routing_policy.to_string(),
             // La relativa al prompt, que es la que ordena; la absoluta vive en `/health`.
             "quality_score_avg": calidad_media,
             // Incertidumbre media (sigma) de esa misma calidad. `null` cuando no hay medidas.
@@ -5292,6 +5417,21 @@ mod tests {
     /// Se configura al construir y no mutando el estado: `IngressState` viaja detrás de un `Arc` en
     /// producción, y un campo que se pudiera cambiar después de arrancar sería un enrutado que
     /// cambia de criterio sin que nadie lo pida.
+    /// Igual que [`state_con_cascada`], eligiendo además la política de orden.
+    fn state_con_politica(
+        politica: PoliticaDeOrden,
+        backend: Option<Arc<dyn InferenceBackend>>,
+        registry: NodeRegistry,
+    ) -> Arc<IngressState> {
+        let controller = HecateModeController::new(ModeConfig::default());
+        let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
+        let mut config = IngressConfig::new("nodo-a", "ncm-chat");
+        config.routing_policy = politica;
+        Arc::new(IngressState::new(
+            config, backend, registry, controller, admission,
+        ))
+    }
+
     fn state_con_cascada(
         alpha: Option<f32>,
         backend: Option<Arc<dyn InferenceBackend>>,
@@ -7214,5 +7354,96 @@ mod tests {
             vivos >= 1,
             "el filtro dejo el enjambre sin ninguna celula aceptable: es una caida, no prudencia"
         );
+    }
+
+    // ------------------------------------------------- politica de orden: ODAR frente a Thompson
+
+    #[tokio::test]
+    async fn la_politica_de_orden_por_omision_es_la_de_siempre() {
+        // `Odar` es lo que el nodo hace desde la v3.6.0. Encender Thompson por omision moveria las
+        // decisiones de todos los nodos sin que nadie lo pidiera.
+        assert_eq!(PoliticaDeOrden::default(), PoliticaDeOrden::Odar);
+        assert_eq!(
+            PoliticaDeOrden::parse("odar").expect("valida"),
+            PoliticaDeOrden::Odar
+        );
+        assert_eq!(
+            PoliticaDeOrden::parse("ODAR-TS").expect("valida"),
+            PoliticaDeOrden::Odar
+        );
+    }
+
+    #[tokio::test]
+    async fn una_politica_desconocida_se_rechaza_con_el_motivo() {
+        let error = PoliticaDeOrden::parse("vectorial").expect_err("deberia rechazarse");
+        assert!(
+            error.contains("vectorial"),
+            "el mensaje no nombra el valor: {error}"
+        );
+        assert!(
+            error.contains("thompson"),
+            "el mensaje no lista las opciones: {error}"
+        );
+    }
+
+    #[tokio::test]
+    async fn con_odar_la_calidad_del_registro_es_determinista() {
+        // La propiedad que hace comprobable la medicion: dos llamadas seguidas dan el mismo numero.
+        let state = state_con_cascada(
+            None,
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        for _ in 0..8 {
+            state
+                .reliability
+                .registrar_calidad_con_prompt("nodo-b", "pregunta", 0.80);
+        }
+        let primera = state.calidad_para_el_registro("nodo-b").expect("medido");
+        let segunda = state.calidad_para_el_registro("nodo-b").expect("medido");
+        assert!(
+            (primera - segunda).abs() < f64::EPSILON,
+            "ODAR deberia ser determinista: {primera} contra {segunda}"
+        );
+    }
+
+    #[tokio::test]
+    async fn con_thompson_la_calidad_del_registro_varia_entre_llamadas() {
+        // Y la contraria: muestrear significa que dos llamadas dan numeros distintos. Si fueran
+        // iguales, la politica no estaria muestreando y el nombre "thompson" mentiria.
+        let state = state_con_politica(
+            PoliticaDeOrden::Thompson,
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        for _ in 0..8 {
+            state
+                .reliability
+                .registrar_calidad_con_prompt("nodo-b", "pregunta", 0.80);
+        }
+        let valores: Vec<f64> = (0..20)
+            .filter_map(|_| state.calidad_para_el_registro("nodo-b"))
+            .collect();
+        assert_eq!(valores.len(), 20, "el par tiene calidad medida");
+        let distintos = valores
+            .windows(2)
+            .filter(|par| (par[0] - par[1]).abs() > f64::EPSILON)
+            .count();
+        assert!(
+            distintos > 15,
+            "solo {distintos} de 19 pares consecutivos difieren: no esta muestreando"
+        );
+    }
+
+    #[tokio::test]
+    async fn thompson_no_inventa_calidad_donde_no_la_hay() {
+        // Sin observaciones no hay posterior, y muestrear de la nada seria inventar. `None` se
+        // propaga igual que en ODAR.
+        let state = state_con_politica(
+            PoliticaDeOrden::Thompson,
+            Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
+            NodeRegistry::default(),
+        );
+        assert!(state.calidad_para_el_registro("nunca-visto").is_none());
     }
 }

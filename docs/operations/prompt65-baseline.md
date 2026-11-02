@@ -78,7 +78,7 @@ PORCENTAJE: 37.56
 | tests de Rust definidos | **1293** | 1293 ✓ |
 | tests de Rust por omisión | 1287 | — |
 | tests de Python | **776** | 776 ✓ |
-| documentos | **240** | 240 ✓ || ADR | **39** | 39 ✓ |
+| documentos | **240** | 240 ✓ | | ADR | **39** | 39 ✓ |
 | pasos de verificación | **23** | 23 ✓ |
 | crates del plano de control | 10 | — |
 | progreso real | **37,56 %** | 37,56 % ✓ |

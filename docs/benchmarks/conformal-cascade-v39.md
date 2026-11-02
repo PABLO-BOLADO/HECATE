@@ -126,12 +126,16 @@ puede sostener. Se declara en vez de fingir que se ha replicado el paper.
 **Medido en el binario**, con `hecate-node serve --mock-backend --cascade-conformal 0.10`:
 
 ```console
-$ curl -s http://127.0.0.1:18100/health | jq .cascade_conformal
+$ curl -s http://127.0.0.1:18100/v1/metrics | jq .cascade_conformal
 null
 ```
 
 `null` es el resultado **correcto** en un nodo sin pares: sin observaciones no hay calibración, y
 un umbral inventado filtraría por una cifra que nadie midió.
+
+> El endpoint es **`/v1/metrics`**, no `/health`. `/health` responde `alive`, `backend` y
+> `cell_health`; las cifras por par y la configuración de enrutado viven en `/v1/metrics`
+> (`metricas_propias`). Se corrige aquí porque el documento lo daba por supuesto.
 
 **No medido, y hay que decirlo:** el delta en las 140 tareas. Medirlo exige un enjambre con pares
 reales alimentando `registrar_calidad_con_prompt`, que es el arnés de `metrica_21`/`metrica_23`.

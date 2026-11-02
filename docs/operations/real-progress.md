@@ -1,12 +1,17 @@
-# Progreso real: 37,6 % y las tres cifras del prompt que no se sostienen
+# Progreso real: 37,06 % y las cifras que la medición no sostiene
 
 > Ticket 1 del prompt 63, regla 11. El número lo produce `scripts/compute-progress.py` desde
 > `examples/progress-inputs.json`, y `verify.sh` falla si este documento dice otro.
 
-**PORCENTAJE: 37.56**
+**PORCENTAJE: 37.06**
 
-Rango honesto: **35–42 %**. El 37,6 sale de la fórmula de abajo, con 79 % del peso en ítems que tienen
-un comando detrás y 21 % en estimaciones declaradas como tales.
+Rango honesto: **35–42 %**. El 37,06 sale de la fórmula de abajo, con 79 % del peso en ítems que
+tienen un comando detrás y 21 % en estimaciones declaradas como tales.
+
+> **Bajada publicada (prompt 66, regla 11).** Estaba en **37,56** y baja a **37,06**: el ítem de
+> routing pasa de 15 % a 10 % al medir, con `metrica_27_tesis`, que `ODAR` elige la misma célula en
+> las 140 tareas. La bajada es de medio punto y no se esconde: es lo que cuesta enterarse de que la
+> política de producción es una constante.
 
 ## Las tres cifras del prompt que la medición desmiente
 
@@ -65,13 +70,16 @@ juez; con el juez por embeddings deja de serlo.
 | --- | --- | --- | --- |
 | arquitectura (10 crates, protocolo, tejido) | 90 % | medido | `metrics.json → control_plane_crates`; `verify.sh` paso 10 |
 | juez (activo, sin consenso multi-juez) | 85 % | medido | `metrica_24`: 0,5645 con el juez vs 0,4578 con el ciego |
-| routing (ninguna política activa bate a la constante) | **15 %** | medido | `metrica_23`: −6,43 % / −1,20 % / +0,00 % |
+| routing (la política que corre es una constante) | **10 %** | medido | `metrica_27_tesis`: ODAR, 0 desvíos en 140 tareas; `utility_matching` −6,43 % con +32 % de tokens |
 | cuatro métricas emergentes | **50 %** | medido | `metrica_23`: cobertura 3, redundancia 5/6, célula débil ninguna, especialización +0,00 % |
 | NCM (3 usos validados, 1 activado) | 40 % | juicio | `ncm-efficiency-final-v2.md` |
 
-**El routing baja de 40 % a 15 %.** El prompt ponía 40 %. Con las cifras de `metrica_23` —ninguna
-política activa bate a la constante y la mejor queda a −1,20 %— un 40 % sería generoso. Y
-`metrica_7` lo dice sin rodeos: «el router actual captura −80,0 % de ese margen».
+**El routing baja de 40 % a 15 %, y después a 10 %.** El prompt ponía 40 %. Con las cifras de
+`metrica_23` —ninguna política activa bate a la constante— un 40 % sería generoso. El prompt 66 lo
+baja otro escalón, a 10 %, porque `metrica_27_tesis` muestra algo peor que «no gana»: **la política
+que corre en producción no discrimina por tarea**. Una constante que se llama distinto no es
+enrutado a medias; es enrutado a cero. Y `metrica_7` lo dice sin rodeos: «el router actual captura
+−80,0 % de ese margen».
 
 **Las cuatro métricas suben de 40 % a 50 %.** El prompt las puntuaba con la redundancia invertida y
 una célula débil que ya no existe. Corregidas, dos de cuatro están bien (redundancia y célula débil),
@@ -100,18 +108,18 @@ Cuatro ceros. Es la fase que bloquea «hardware beta» y no hay interpretación 
 ## El cálculo
 
 ```text
-Fase 1 · software     50 % × 56,0 % = 28,00
+Fase 1 · software     50 % × 55,0 % = 27,50
 Fase 2 · hardware     35 % ×  0,0 % =  0,00
 Fase 3 · calidad      15 % × 63,8 % =  9,56
                                       ------
-TOTAL                                 37,56  %
+TOTAL                                 37,06  %
 ```
 
 Reproducible:
 
 ```console
 $ python scripts/compute-progress.py
-PORCENTAJE: 37.56
+PORCENTAJE: 37.06
 ```
 
 ## Por qué 37,6 y no 35
@@ -139,8 +147,26 @@ larga** (software, 50 % del peso) y las dos fases que bloquean «hardware beta»
 4. El histórico está en `git log -- docs/operations/real-progress.md`: cada release añade una fila, no
    reescribe la anterior.
 
+## La tesis, medida: 0,5645 contra 0,5645
+
+El prompt 66 pidió un solo número, y existe: `metrica_27_tesis`. Compara el organismo con la
+constante **al mismo coste**, y el resultado es que ninguna política que exista hoy gana.
+
+| política | score | tokens | p50 (ms) | desvíos de la constante |
+| --- | ---: | ---: | ---: | ---: |
+| constante (`qwen2.5-3b`) | 0,5645 | 11,8 | 2859 | 0 |
+| `ODAR` (`mu - sigma`, ciego a la tarea) | 0,5645 | 11,8 | 2859 | **0** |
+| organismo (`utility_matching`) | 0,5282 | 15,5 | 2603 | 60 |
+| oráculo (mejor célula por tarea) | 0,6154 | 16,5 | 2141 | 75 |
+
+**Veredicto: la tesis se falsa.** El margen disponible es **+0,0509** y está fuera del alcance del
+enrutado actual, porque la única señal que la política mira —el perfil de la tarea— mide *parecido*
+y no *acierto*. El análisis completo, con lo que se falsó y lo que no, está en
+[`docs/benchmarks/thesis-v39.md`](../benchmarks/thesis-v39.md).
+
 ## Lo que este documento NO dice
 
 No dice que el organismo supere a la mejor célula. **Empata** (0,5645 con el juez activo, +0,00 % de
-especialización). La tesis central sigue sin demostrarse y esta tabla no la maquilla: la fase 1 está
-al 56 % precisamente porque el routing no aporta.
+especialización) y la política de producción resulta ser la constante. La tesis central sigue sin
+demostrarse y esta tabla no la maquilla: la fase 1 está al 55 % precisamente porque el routing no
+aporta.

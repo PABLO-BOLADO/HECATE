@@ -7,7 +7,7 @@
 
 Estado de partida, comprobable: `37,56 %` de progreso real, con el 79 % del peso en ítems que
 tienen un comando detrás ([`docs/operations/real-progress.md`](operations/real-progress.md)).
-Versión `3.9.0-rc1`, 10 crates, 1288 tests de Rust, 771 de Python, 22 puertas de verificación
+Versión `3.9.0-rc2`, 10 crates, 1288 tests de Rust, 771 de Python, 22 puertas de verificación
 locales (`examples/metrics.json`).
 
 ---

@@ -201,6 +201,10 @@ OPCIONES DE `serve`:
                           (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
                           respuesta que más especialistas repiten). Los tres últimos esperan al
                           más lento de los k; `first` no.
+  --routing-policy <p>    Cómo se ordenan los pares antes de elegir: `odar` (por omisión,
+                          ordena por `mu - lambda*sigma`, determinista y pesimista) o `thompson`
+                          (muestrea de `N(mu, sigma)`, explora por construcción sin épsilon). Se
+                          publica en `/health` (`routing_policy`).
   --cascade-conformal <a> Filtra los pares por el umbral calibrado de la cascada conformal
                           (Conformal Cascade, arXiv:2607.25018). `a` es el error aceptado, en
                           (0,1): un par cuya calidad ajustada no supera el cuantil 1-a no entra
@@ -941,6 +945,13 @@ async fn serve(args: &[String]) -> CliResult {
             // modelo en `build_registry`. Sin esto, dos pares del mismo modelo compartirían
             // etiqueta y no habría forma de declarar una flota especializada.
             ingress_config.peer_skills = peer_skills;
+            // Política de orden. `odar` es la de siempre (`mu - lambda*sigma`, determinista);
+            // `thompson` muestrea el posterior y explora por construcción. Sin flag, `odar`: es lo
+            // que el nodo hacía desde la v3.6.0 y no se cambia por omisión en un parche.
+            ingress_config.routing_policy = value(args, "--routing-policy")
+                .map(ingress::PoliticaDeOrden::parse)
+                .transpose()?
+                .unwrap_or_default();
             // Filtro conformal sobre la calidad de los pares. `alpha` es el nivel de error que se
             // acepta: 0.10 deja fuera a los pares por debajo del cuantil 90 de la calidad
             // observada, con la garantía de cobertura del paper (arXiv:2607.25018). Sin el flag no

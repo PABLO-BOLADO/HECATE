@@ -9,13 +9,16 @@
 
 ## Estado en cinco líneas
 
-1. Versión **`3.9.0-rc1`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
+1. Versión **`3.9.0-rc2`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
    PyTorch el de datos, Protobuf el contrato.
-2. **Progreso real `37,56 %`**, con el 79 % del peso en ítems que tienen un comando detrás
-   ([`docs/operations/real-progress.md`](../docs/operations/real-progress.md)). El prompt 63 decía
-   35 %; la medición da 37,56 y la diferencia está explicada ítem por ítem en ese documento.
-3. La tesis central —**el organismo supera a su mejor célula**— **sigue sin demostrarse**: empata
-   (0,5645 contra 0,5645 con el juez activo) y el margen disponible es **+0,0509**, no +0,1513.
+2. **Progreso real `37,06 %`**, con el 79 % del peso en ítems que tienen un comando detrás
+   ([`docs/operations/real-progress.md`](../docs/operations/real-progress.md)). Bajó de 37,56 al
+   medir que la política de producción no discrimina por tarea; la bajada está publicada, no
+   redondeada.
+3. La tesis central —**el organismo supera a su mejor célula**— **se falsó con una medición**
+   (`metrica_27_tesis`, [ADR 0042](../docs/adr/0042-thesis-v39.md)): `utility_matching` pierde 6,4 %
+   pagando un 32 % más de tokens y `ODAR` elige la misma célula en las 140 tareas. El margen
+   disponible es **+0,0509** y está fuera del alcance de cualquier señal previa a la respuesta.
 4. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
    ejecuta y no hay una segunda máquina física.
 5. La única puerta es **`bash scripts/verify.sh`**, 23 pasos, local. No hay CI en la nube y no se

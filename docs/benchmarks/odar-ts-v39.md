@@ -144,3 +144,53 @@ entre producción y un banco, no entre dos políticas.
   falla es el diagnóstico de qué falta allí.
 - **No cierra el ticket.** Lo reabre con el enunciado correcto. La implementación y la medición son
   el trabajo siguiente, y el criterio para darlo por cerrado es una cifra, no un módulo.
+
+## 8 · Lo que se implementó, y qué mide
+
+Thompson Sampling está en `Posterior::muestra` (`bayesian_peer.rs`), con Box–Muller sobre el
+generador xorshift que ya existía. La conexión está en `ingress.rs`:
+
+| pieza | dónde |
+| --- | --- |
+| muestra de `N(mu, sigma)` | `Posterior::muestra(&mut GeneradorLineal)` |
+| muestreo desde el estado | `PeerReliability::calidad_muestreada_de(peer)` |
+| selección de política | `PoliticaDeOrden::{Odar, Thompson}` y `--routing-policy` |
+| punto de decisión | `IngressState::calidad_para_el_registro` |
+| publicación | `/v1/metrics` → `routing_policy` |
+
+```console
+$ hecate-node serve ... --mock-backend --routing-policy thompson
+$ curl -s http://127.0.0.1:18100/v1/metrics | jq .routing_policy
+"thompson"
+```
+
+### Medido, con cuatro tests que se pueden leer
+
+| test | qué fija |
+| --- | --- |
+| `la_muestra_cae_dentro_de_tres_sigmas_casi_siempre` | 2000 muestras, >1980 dentro de `mu ± 3σ`: Box–Muller está bien |
+| `la_media_de_las_muestras_se_acerca_a_mu` | 5000 muestras, media a menos de `σ/10` de `mu`: sin sesgo |
+| `con_sigma_cero_la_muestra_es_la_media` | sin dispersión no se inventa variación |
+| `thompson_explora_donde_odar_no` | con dos pares de **igual media** (σ 0,01 y 0,20), ODAR elige siempre al seguro y Thompson al incierto **más de 50 veces de 1000** |
+
+El cuarto es el que justifica la política entera: es la diferencia medida, no afirmada.
+
+Y en el camino de la petición:
+
+| test | qué fija |
+| --- | --- |
+| `con_odar_la_calidad_del_registro_es_determinista` | dos llamadas seguidas dan el mismo número (`f64::EPSILON`) |
+| `con_thompson_la_calidad_del_registro_varia_entre_llamadas` | >15 de 19 pares consecutivos difieren: está muestreando |
+| `thompson_no_inventa_calidad_donde_no_la_hay` | sin observaciones devuelve `None`, igual que ODAR |
+| `la_politica_de_orden_por_omision_es_la_de_siempre` | `Default = Odar`: un parche no cambia el orden de todos los nodos |
+
+### Lo que sigue sin medirse, y es lo único que importa
+
+**El delta de score en las 140 tareas.** No se ha medido, y no por falta de ganas: exige alimentar
+`registrar_calidad_con_prompt` con pares reales a lo largo de una tanda, que es el arnés de
+`metrica_21`/`metrica_23`, y ese arnés no tiene hoy un enjambre con calidad variable por par.
+
+La predicción escrita en §5 sigue en pie: **+0,00 %**. Si se mide y sale eso, la conclusión no es
+«Thompson no sirve»: es que **el routing por perfil no bate a la constante con seis células
+estáticas**, que es lo que RouterBench (`2403.12031`) reporta sobre su propio banco. Eso cierra la
+línea de trabajo en vez de dejarla abierta, y ese es el valor real del ticket.

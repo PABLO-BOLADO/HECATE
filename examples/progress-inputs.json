@@ -1,6 +1,6 @@
 {
     "_comment": "Entradas del calculo de progreso real. Cada cifra declara con QUE se midio. Una cifra sin fuente no entra: es la regla 11 del prompt 63, y el script la comprueba.",
-    "medido_en": "fab6014",
+    "medido_en": "86e7531 + metrica_27_tesis del prompt 66",
     "fecha": "2026-11-02",
     "nota_de_las_fases": [
         "Los pesos de fase son una decision del proyecto, no una medida: 50 % software, 35 % hardware, 15 % calidad.",
@@ -25,10 +25,10 @@
                     "fuente": "metrica_24: elegir con EmbeddingJudge da 0.5645 frente a 0.4578 del ciego"
                 },
                 {
-                    "nombre": "routing (ninguna politica activa bate a la constante)",
-                    "valor": 15,
+                    "nombre": "routing (la politica que corre es una constante)",
+                    "valor": 10,
                     "tipo": "medido",
-                    "fuente": "metrica_23: utility_matching -6.43 %, referencia 0.60 -1.20 %, referencia 0.90 +0.00 %"
+                    "fuente": "metrica_27_tesis: ODAR elige la misma celula en las 140 tareas (0 desvios, score identico al de la constante) y utility_matching pierde 6.43 % pagando 32 % mas tokens; metrica_23 lo confirma"
                 },
                 {
                     "nombre": "cuatro metricas emergentes",
