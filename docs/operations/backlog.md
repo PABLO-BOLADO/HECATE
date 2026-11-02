@@ -25,8 +25,9 @@ resueltos y los 4 restantes son estas dos filas contadas dos veces (un ticket po
 | `C4` | medir la vía C: dos placas, `uname -a` y 40 tareas | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | 2026-W52 | abierto | dos `uname -a` distintos + informe de 40 tareas | sin dos placas, la vía C queda declarada como no medida (ADR 0054) |
 | `D1` | bajar la cascada de 21,5 a 15 tokens sin bajar de 0,599 de nota | 2026-11-02 | `crates/core/hecate-node/tests/four_metrics.rs` + `docs/benchmarks/cascada-v41.md` | 2026-W48 | abierto | `metrica_29_frontera_de_la_cascada` con mínimo ≤ 15 tokens y nota ≥ 0,599 | si no se puede sin romper el bar, se declara que la cascada ya está en su frontera y se cierra con ADR |
 | `D2` | elegir el secundario de la vía D por nota, no por latencia | 2026-11-02 | `scripts/measure-model-inventory.py` + `docs/operations/model-inventory-v41.md` | 2026-W48 | abierto | nota de los 6 modelos sobre las 140 tareas; el elegido pierde < 10 % frente al primario | si ninguno baja del 10 %, la vía D se cierra como no viable con un secundario de este catálogo (ADR) |
+| `D3` | medir los dos escenarios de caída que faltan y el RTO en dos equipos | 2026-11-02 | `scripts/measure-failover.py` + `docs/benchmarks/route-d-v41.md` | 2026-W49 | abierto | (a) secundario caído y (b) ambos caídos con 503 en <100 ms, medidos; y el RTO en dos placas con `uname -a` de las dos | sin segunda máquina, (a) y (b) se publican igual y el RTO se queda declarado como no medido (ADR 0058) |
 
-**Cuatro abiertos** al cerrar el prompt 71: los dos de la vía C, más `D1` y `D2`, que son lo que la
+**Cinco abiertos** al cerrar el prompt 71: los dos de la vía C, más `D1` y `D2`, que son lo que la
 medición de la vía D dejó sin resolver. De los once que había al empezar el prompt 70, Los nueve restantes están cerrados con
 su medición o eliminados con ADR ([`fase-1-closures-v41.md`](fase-1-closures-v41.md)):
 
