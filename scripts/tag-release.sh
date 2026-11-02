@@ -4,7 +4,15 @@
 #
 # regla_4_commit_y_push (ADR 0040): se niega si `git log --oneline origin/main..HEAD` no está
 # vacío. La `v3.6.2` estuvo tres días con commits sin subir; una rama compartida se puede resetear
-y los commits locales se pierden. Por eso el push no es opcional después del commit.
+# y los commits locales se pierden. Por eso el push no es opcional después del commit.
+#
+# # El defecto que se corrigió al emitir la `v3.9.0-rc2`
+#
+# Esta línea no empezaba por `#`: era la continuación del comentario anterior escrita sin la
+# almohadilla, así que bash la **ejecutaba** y el script imprimía `y: command not found` en cada
+# release. No rompía nada —el `set -e` no la miraba—, y por eso llevaba ahí desde la `v3.6.2`. Un
+# comentario que se ejecuta es un comentario que miente: el fichero parecía no tener código suelto.
+#
 #
 # # El fallo que este script existe para impedir
 #
