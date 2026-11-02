@@ -7,6 +7,73 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.0.2] - 2026-11-02
+
+> **La disponibilidad deja de ser una suposición y pasa a ser una cifra — que no cumple.** La vía D
+> se midió con dos `llama-server` reales, dos `hecate-node` y 70 tareas emparejadas. La pérdida de
+> calidad es del **11,12 %** y el umbral era el 10 %. El RTO resultó **no medible en una sola
+> máquina**, y se declara así en vez de aprobarlo por inferencia. Además, la puerta acusó a sí misma
+> de un contador mal.
+
+### La vía D, medida
+
+| umbral | objetivo | medido | veredicto |
+| --- | --- | --- | --- |
+| RTO | < 2 000 ms | no medible en una placa | **no medido** |
+| MTTR | < 5 000 ms | ídem, por la ruta recordada | ídem |
+| pérdida | < 10 % | **11,12 %**, IC95 [0,78 %, 20,83 %] | **no cumple** |
+| peticiones perdidas | < 10 % | **1 de 70 = 1,43 %** | cumple |
+
+El primario es `qwen2.5-3b` (2 104 932 768 B) y el secundario `qwen2.5-0.5b` (491 400 032 B). El
+secundario es **3,8 veces más rápido** (p50 335,6 ms frente a 1 283,6 ms) y pierde 11 puntos de nota
+(0,6405 → 0,5693). Ese es el precio exacto de seguir contestando con lo que queda.
+
+### El RTO de 2,4 s no era el failover
+
+Tres sondas idénticas de un token al mismo destino:
+
+| sonda | ms |
+| --- | ---: |
+| en caliente, con el primario vivo | **45,8** |
+| primera, justo después de matar el primario y su motor | **2 471,8** |
+| segunda, idéntica, inmediatamente después | **49,9** |
+
+La segunda vuelve a la línea base: no hay nada que recuperar dos veces. Los 2,4 s son el sistema
+operativo recuperando los 2 GB del modelo muerto. En dos equipos eso no ocurre, así que el RTO real
+ronda los 50 ms — pero **eso es una inferencia, no una medición en dos placas**, y la Regla 15 prohíbe
+publicarlo como cumplido.
+
+### Tres defectos del propio arnés, encontrados midiendo
+
+| defecto | efecto | corrección |
+| --- | --- | --- |
+| pedir `model` en vez de `model_id` | el router elegía el experto local y **nunca se reenviaba**; el «failover» medido era una consulta local | `model_id`, y comprobar `forwarded`/`served_by` antes de romper nada |
+| sumar el tiempo de generación de las 70 tareas al MTTR | MTTR de 67 s, que no es tiempo de recuperación | cronometrar hasta la primera respuesta |
+| prompts sin plantilla de chat | el 3B continuaba el texto (`- Brainly.com profile…`) y la nota caía a 0,2239 | plantilla `<|im_start|>` de Qwen2.5 |
+
+### La puerta tenía el contador mal, y lo dijo ella
+
+`scripts/verify.sh` declaraba `STEP_TOTAL` **17, 15 y 9** para los modos parciales. El recuento real es
+**20, 18 y 13**: siete pasos bajo `SKIP_PYTHON`, cinco bajo `SKIP_RUST` y trece libres. Los tres
+números estaban tres unidades por debajo, por los mismos tres pasos añadidos en su día sin renumerar.
+Sólo se veía en los modos parciales, porque el completo anunciaba 25 y ejecutaba 25.
+
+El guardián falló en rojo con `se anunciaron 17 pasos y se ejecutaron 20` en lugar de publicar una
+cifra inventada. Se corrigió el número, no el guardián.
+
+### Inventario de modelos
+
+Seis GGUF en disco, **cinco contestan**. `SmolLM2-360M` carga, abre `/health` y devuelve `content`
+vacío en **tres intentos seguidos**: se publica con latencia nula declarada, no se le inventa una.
+`qwen2.5-3b` 1 132,2 ms / 8,8 tok/s; `qwen2.5-0.5b` 486,7 ms / 20,5 tok/s; `SmolLM2-135M` 399,5 ms /
+25,0 tok/s.
+
+### Estado
+
+`version 4.0.2` · `rust_tests 1316` · `python_tests 784` · `docs_count 302` · `adr_count 56` ·
+`verify_steps 25` · progreso real **36,56 %**. La vía D no cumple; Fase 2 (cascada 21,5 → 15 tokens)
+sigue abierta con dueño y fecha.
+
 ## [4.0.1] - 2026-11-02
 
 > **El inventario deja de ser un documento y pasa a ser un comando.** 151 tickets, cada uno con una
