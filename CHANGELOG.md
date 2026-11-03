@@ -9,6 +9,7 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [4.0.3] - 2026-11-02
 
+
 > **La cifra deja de medir el plan y pasa a medir capacidad.** Llevaba cinco releases bajando
 > (37,56 -> 37,06 -> 36,56 -> 36,56 -> 36,56) y la causa era el instrumento, no el proyecto: la
 > fase de software pesa 0,5 y tiene 5 items, asi que **un solo item movia 0,1 puntos por punto**, y
@@ -69,6 +70,19 @@ anotado por eso mismo.
 
 `version 4.0.3` · `rust_tests 1316` · `python_tests 793` · `docs_count 310` · `adr_count 58` ·
 `verify_steps 26` (21 con `SKIP_RUST=1`) · **capacidad 62,57 %**.
+
+### Corregido
+
+- **`push` del release abortado por el propio instrumento.** `compute-capacity.py` interpretaba
+  `returncode != 0` de `audit-tickets.py` como «no hay medición» y llamaba a `sys.exit`. Pero ese
+  auditor sale con **1 cuando encuentra huérfanos**, y encuentra uno cada vez que alguno de sus 151
+  verificadores `bash` agota el plazo de cinco segundos: pasa en una máquina cargada, que es
+  exactamente cuando corre el hook `pre-push`. El `SystemExit` salía durante el *setup* del fixture
+  y dejaba las **seis** pruebas de capacidad en `ERROR`. Medido: `787 passed, 6 errors`.
+  El recuento pasa a ser **la medición y no el veredicto**: si el auditor imprime su JSON, ese JSON
+  vale aunque el código sea 1, y el huérfano de más cuesta sus 0,03 puntos. Solo se aborta sin JSON.
+  Dos controles negativos nuevos (5 y 6) y `docs/architecture/capacity-metric.md` §8 con la cadena
+  del fallo eslabón a eslabón.
 
 ## [4.0.2] - 2026-11-02
 

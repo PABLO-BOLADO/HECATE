@@ -151,3 +151,62 @@ La métrica tiene que **bajar cuando algo se rompe**, o no es una métrica. Las 
 4. `real-progress.md` con una cifra que no cuadra → el paso 26 de `verify.sh` falla.
 
 Las cuatro están implementadas como test en `tests/python/test_capacity.py`.
+
+## 8 · El instrumento, medido a la inversa (controles 5 y 6)
+
+Los cuatro controles de arriba prueban que la **cifra** responde. Estos dos prueban que el
+**instrumento** no se rompe solo, que es otra cosa y costó un `push` entero.
+
+### Lo que pasó el 2026-11-03
+
+El `push` del release `v4.0.3` fue **abortado por el hook `pre-push`** con este resumen:
+
+```text
+ERROR tests/python/test_capacity.py::test_cada_item_tiene_fuente_y_rango_valido
+ERROR tests/python/test_capacity.py::test_todos_los_pesos_declarados_se_usan
+ERROR tests/python/test_capacity.py::test_la_capacidad_coincide_con_el_documento
+ERROR tests/python/test_capacity.py::test_un_test_en_rojo_baja_diez_puntos
+ERROR tests/python/test_capacity.py::test_un_huerfano_baja_la_cifra
+ERROR tests/python/test_capacity.py::test_perder_la_mitad_de_las_peticiones_baja_casi_cinco_puntos
+============= 787 passed, 6 errors in 99521.83s (1 day, 3:38:41) ==============
+```
+
+Los seis que fallan son **exactamente los seis** que usan el fixture `items`. Aislado pasaba
+(`9 passed`), y la suite completa en reproducción también (`793 passed`). No era un test flaky: era
+un **camino de fallo real** que solo se abre cuando la máquina está cargada.
+
+### La cadena, eslabón a eslabón
+
+| paso | qué hace | qué puede salir mal |
+| --- | --- | --- |
+| fixture `items` | llama a `calcular()` | — |
+| `calcular()` | llama a `recuento_de_tickets()` | — |
+| `recuento_de_tickets()` | lanza `audit-tickets.py --solo-recuento --json` | — |
+| `audit-tickets.py` | ejecuta **151 verificadores `bash`**, 8 en vuelo, **plazo de 5 s** cada uno | bajo carga, alguno expira |
+| `audit-tickets.py` | devuelve **1** si hay al menos un huérfano | — |
+| `recuento_de_tickets()` | interpretaba `returncode != 0` como «no hay medición» → `sys.exit(...)` | **convierte un huérfano en un aborto** |
+| fixture | el `SystemExit` sale durante el *setup* | las **6** pruebas quedan en `ERROR`, no en `FAILED` |
+
+El mensaje del `sys.exit` decía «el auditor de tickets fallo», que es **falso**: el auditor hizo
+exactamente lo que debe. Y el mensaje no mencionaba el plazo de cinco segundos, así que el resumen
+apuntaba a la métrica cuando el problema era el reloj.
+
+### El arreglo, y por qué es el correcto
+
+**El recuento es la medición, no el veredicto.** Si el auditor imprime su JSON, ese JSON vale
+aunque el código sea 1; el huérfano de más entra en el ítem `cero_huerfanos` como cualquier otro, y
+cuesta **0,03 puntos**, muy por debajo de la tolerancia de 1,0 del paso 26. Solo se aborta cuando
+**no hay JSON que leer**, que es el único caso en que de verdad no se puede medir.
+
+Se descartaron dos alternativas:
+
+- **Subir el plazo de 5 s.** Reduce el valor del guardián (un `git grep` enganchado pasaría) y no
+  arregla la clase del defecto: cualquier plazo se agota en alguna máquina.
+- **Cachear el recuento en un JSON de `examples/`.** Un dato cacheado que se compara consigo mismo
+  es justo el defecto que retiró la métrica anterior (§1 del [ADR 0059](../adr/0059-capacity-metric.md)).
+
+### Los dos controles
+
+1. **Auditor con código 1 y JSON en la salida** → el recuento se lee y la métrica baja sus 0,03
+   puntos. Medido: `huerfano: 4` → capacidad **62,44** en vez de 62,57. No tumba nada.
+2. **Auditor mudo (sin JSON)** → `SystemExit`. Es el único caso en que no hay medición.

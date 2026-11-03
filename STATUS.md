@@ -16,7 +16,7 @@
 | Ignored Rust tests | **6** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |
 | `clippy::pedantic` warnings | **0** outside the justified exceptions | see `Cargo.toml` `[workspace.lints]` |
-| Python tests | **793**, 0 failures | `pytest` |
+| Python tests | **795**, 0 failures | `pytest` |
 | `ruff` errors | **0** (`ALL` rules) | `ruff check python tests scripts` |
 | `mypy` errors | **0** in strict mode | `mypy` over `python/hecate` |
 | Python coverage | **94,38 %** (lines 95,14 % · branches 92,60 %) | `pytest --cov=hecate` |

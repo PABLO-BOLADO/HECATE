@@ -145,6 +145,44 @@ def test_interfaces_cuenta_implementaciones_y_no_menciones(tmp_path: Path) -> No
         modulo.NET = original
 
 
+def test_un_auditor_con_codigo_uno_sigue_dando_recuento(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Control negativo 5: el código de salida del auditor no puede tumbar la medición.
+
+    Es el defecto que abortó el `push` del release `v4.0.3`: `audit-tickets.py` sale con 1 cuando
+    encuentra huérfanos, y encuentra uno cada vez que alguno de los 151 verificadores agota su plazo
+    de cinco segundos — cosa que pasa en una máquina cargada, que es exactamente cuando corre la
+    puerta. El recuento se convertía en `sys.exit` y el `SystemExit` tumbaba las seis pruebas del
+    fixture con un mensaje que no hablaba del plazo.
+
+    La medición correcta: si el auditor imprime su JSON, ese JSON es el resultado, y el huérfano de
+    más entra en `cero_huerfanos` como cualquier otro.
+    """
+    modulo = _modulo()
+
+    class _Salida:
+        returncode = 1
+        stdout = '{"total": 151, "falsado": 10, "huerfano": 3}\n'
+        stderr = "3 huerfanos: no hay release hasta que lleguen a cero\n"
+
+    monkeypatch.setattr(modulo.subprocess, "run", lambda *_a, **_k: _Salida())
+    recuento = modulo.recuento_de_tickets()
+    assert recuento == {"total": 151, "falsado": 10, "huerfano": 3}
+
+
+def test_un_auditor_mudo_si_aborta(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Control negativo 6: sin JSON no hay medición, y eso sí tiene que parar."""
+    modulo = _modulo()
+
+    class _Mudo:
+        returncode = 2
+        stdout = ""
+        stderr = "no se pudo leer el inventario"
+
+    monkeypatch.setattr(modulo.subprocess, "run", lambda *_a, **_k: _Mudo())
+    with pytest.raises(SystemExit):
+        modulo.recuento_de_tickets()
+
+
 def test_la_sensibilidad_no_es_una_horca_arbitraria() -> None:
     """Si mover los pesos cambiara el total en 40 puntos, el reparto sería el resultado."""
     modulo = _modulo()

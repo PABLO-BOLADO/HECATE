@@ -176,7 +176,26 @@ def nodos_fisicos() -> int:
 
 
 def recuento_de_tickets() -> dict:
-    """El recuento que produce el auditor, que es el unico que distingue un huerfano."""
+    """El recuento que produce el auditor, que es el unico que distingue un huerfano.
+
+    # Por que un codigo de salida 1 NO es un fallo de la medicion
+
+    `audit-tickets.py` devuelve 1 cuando encuentra huerfanos, y es un huerfano cualquier ticket cuyo
+    verificador no pase. Los verificadores son 151 procesos `bash` con un plazo de cinco segundos
+    cada uno, lanzados de ocho en ocho: **en una maquina cargada alguno expira**, y entonces el
+    auditor sale con 1 sin que el repositorio haya cambiado.
+
+    Convertir ese 1 en un `sys.exit` costaba caro: la puerta corre bajo el hook `pre-push`, que es
+    justo cuando la maquina esta cargada. Medido el 2026-11-03, el `push` del release `v4.0.3`
+    aborto con **6 errores** en `tests/python/test_capacity.py`: el `SystemExit` lanzado dentro del
+    fixture de modulo tumbaba las seis pruebas que lo usan, y el mensaje no decia nada del plazo.
+
+    La regla que queda: **el recuento es la medicion, no el veredicto**. Si el auditor imprime su
+    JSON, ese JSON vale aunque el codigo sea 1, y el huerfano de mas entra en el item
+    `cero_huerfanos` como cualquier otro (cuesta 0,03 puntos, muy por debajo de la tolerancia 1,0
+    del paso 26). Solo se aborta cuando **no hay JSON que leer**, que es el unico caso en que de
+    verdad no se puede medir.
+    """
     salida = subprocess.run(
         [sys.executable, str(RAIZ / "scripts" / "audit-tickets.py"), "--solo-recuento", "--json"],
         cwd=RAIZ,
@@ -184,9 +203,13 @@ def recuento_de_tickets() -> dict:
         text=True,
         check=False,
     )
-    if salida.returncode != 0:
-        sys.exit("x el auditor de tickets fallo: sin el recuento no hay huerfanos que medir")
-    return json.loads(salida.stdout.strip().splitlines()[-1])
+    lineas = salida.stdout.strip().splitlines()
+    if not lineas:
+        sys.exit(
+            "x el auditor de tickets no imprimio su recuento: "
+            f"codigo {salida.returncode}, stderr {salida.stderr.strip()[:200]!r}"
+        )
+    return json.loads(lineas[-1])
 
 
 def calcular() -> list[Item]:
