@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 273,
-    "validacion": 27,
+    "train": 274,
+    "validacion": 28,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "a06c295eb67d5f1b8e8fae812ccc17f6a394831fe7b32ba09032c91323bd3f80",
+      "sha256": "50b5088d92d74de5b3ca959b136bc1395e6b7346544d3849ca388a6384379877",
       "cubo": 21
     },
     {
@@ -295,7 +295,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "8e37e184835ab9a2ceda67839cf3396ca4721b4a63e3fde5632b5df1744039b3",
+      "sha256": "68df5452577b4d6d394dd8188336715e333f95b5dbb53158c7a2ab9b628be060",
       "cubo": 0
     },
     {
@@ -1124,6 +1124,11 @@
       "cubo": 8
     },
     {
+      "ruta": "docs/operations/prompt73-closure.md",
+      "sha256": "b35b1472b09b5c183ad61aec4375e6b76ccc582aee1b5ded7ff60d9c71aedef6",
+      "cubo": 71
+    },
+    {
       "ruta": "docs/operations/real-progress.md",
       "sha256": "01e173f6caeeea586908a11a3f99f74238fcf84ccad913a28cf51970f775bc31",
       "cubo": 65
@@ -1365,7 +1370,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "9ee0c610cc3d7b766b1aa3870ad62f331b5623b6d637451193a009cbd4bb930d",
+      "sha256": "661568e80ce3eb0432aacc14e13c441e59f61091045c63c31038396fa90f9768",
       "cubo": 28
     },
     {
@@ -1383,6 +1388,11 @@
     {
       "ruta": "docs/adr/0053-route-b-falsified.md",
       "sha256": "1830638ba01562f7eb15f18585cc8eed67c4ba964b8a173b0861fcd8243b68bb",
+      "cubo": 89
+    },
+    {
+      "ruta": "docs/adr/0064-r38-not-met-v411.md",
+      "sha256": "7df7061883cfb1101480a3fff3edd5f6ac60797d5f17eddf7e43640c5fb74d5d",
       "cubo": 89
     },
     {
