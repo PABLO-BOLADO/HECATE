@@ -183,8 +183,6 @@ SKIP_RUST=1 SKIP_PYTHON=1 ./scripts/verify.sh   # solo SCM y documentación
 > Si solo hay `.sample`, la Regla 2 no se esta aplicando y la unica puerta depende de que
 > alguien se acuerde de lanzarla a mano.
 
-
-
 ```bash
 ./scripts/install-hooks.sh            # instala o reinstala el hook
 ./scripts/install-hooks.sh --force    # sobrescribe un pre-push ajeno (guarda .bak)

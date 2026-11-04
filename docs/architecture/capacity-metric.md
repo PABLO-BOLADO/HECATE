@@ -288,7 +288,7 @@ Se descartaron dos alternativas:
 
 ### Los dos controles
 
-5. **Auditor con código 1 y JSON en la salida** → el recuento se lee y la métrica baja sus 0,16
+1. **Auditor con código 1 y JSON en la salida** → el recuento se lee y la métrica baja sus 0,16
    puntos. Medido con la métrica de siete dimensiones: `huerfano: 4` → capacidad **40,56** en vez de
    40,72. No tumba nada.
 2. **Auditor mudo (sin JSON)** → `SystemExit`. Es el único caso en que no hay medición.
