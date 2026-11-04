@@ -61,12 +61,39 @@ UMBRAL_RESUELVE = 0.7
 TOKENS = 64
 PLAZO_ARRANQUE_S = 240.0
 
-#: Plantilla de chat de Qwen2.5. Sin ella el modelo **continua el texto** en vez de contestar, y la
-#: nota se hunde por el formato: medido, `- Brainly.com profile...` con 0,2239.
-PLANTILLA = (
-    "<|im_start|>system\nResponde en una sola frase, sin explicar el razonamiento.<|im_end|>\n"
-    "<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
-)
+#: Plantilla de chat **por modelo**. Aplicar la de Qwen a un Llama hunde su nota por el formato y
+#: no por la calidad, que es el defecto que ya costo una medicion entera en el prompt 71: sin
+#: plantilla, el 3B «continua el texto» (`- Brainly.com profile...`) y la nota caia a 0,2239 frente
+#: al 0,5645 del banco. Aqui es al reves pero igual de falso: con la plantilla equivocada el modelo
+#: recibe delimitadores que no conoce y contesta peor de lo que sabe.
+PLANTILLAS: dict[str, str] = {
+    "qwen": (
+        "<|im_start|>system\nResponde en una sola frase, sin explicar el razonamiento.<|im_end|>\n"
+        "<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
+    ),
+    # Llama 3.x usa cabeceras con nombre de rol, no tokens especiales de turno.
+    "llama3": (
+        "<|start_header_id|>system<|end_header_id|>\n\n"
+        "Responde en una sola frase, sin explicar el razonamiento.<|eot_id|>"
+        "<|start_header_id|>user<|end_header_id|>\n\n{prompt}<|eot_id|>"
+        "<|start_header_id|>assistant<|end_header_id|>\n\n"
+    ),
+    # SmolLM2 usa el formato ChatML de Smol, que coincide con el de Qwen salvo el turno de sistema.
+    "smol": (
+        "<|im_start|>system\nResponde en una sola frase, sin explicar el razonamiento.<|im_end|>\n"
+        "<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
+    ),
+}
+
+#: Que plantilla le toca a cada candidato. Va explicito y no por `if 'Llama' in nombre` para que
+#: anadir un modelo obligue a decidir su plantilla en vez de heredar la de otro.
+PLANTILLA_DE: dict[str, str] = {
+    "qwen2.5-3b-instruct-q4_k_m.gguf": "qwen",
+    "qwen2.5-0.5b-instruct-q4_k_m.gguf": "qwen",
+    "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf": "qwen",
+    "SmolLM2-135M-Instruct-Q4_K_M.gguf": "smol",
+    "Llama-3.2-3B-Instruct-Q4_K_M.gguf": "llama3",
+}
 
 
 def puerto_libre(base: int) -> int:
@@ -98,12 +125,19 @@ def esperar_salud(puerto: int, plazo_s: float) -> None:
     raise SystemExit(f"el modelo no arranco en {plazo_s:.0f} s en el puerto {puerto}")
 
 
-def sonda(puerto: int, prompt: str, intentos: int = 3) -> tuple[float, str]:
+def sonda(puerto: int, prompt: str, plantilla: str, intentos: int = 3) -> tuple[float, str]:
     """Una completion. Devuelve (ms, texto) del ultimo intento que genero."""
+    molde = PLANTILLAS[plantilla]
     ultimo = 0.0
     for intento in range(intentos):
         cuerpo = json.dumps(
-            {"prompt": PLANTILLA.format(prompt=prompt), "n_predict": TOKENS, "temperature": 0.0}
+            {
+                "prompt": molde.format(prompt=prompt),
+                "n_predict": TOKENS,
+                "temperature": 0.0,
+                # Sin esto el modelo puede quedarse generando hasta el final de la ventana.
+                "stop": ["<|im_end|>", "<|eot_id|>", "<|endoftext|>"],
+            }
         ).encode("utf-8")
         peticion = urllib.request.Request(
             f"http://127.0.0.1:{puerto}/completion",
@@ -128,18 +162,33 @@ def cargar_tareas(cuantas: int) -> list[dict]:
     return list(tareas[:cuantas])
 
 
-def notas(respuestas: list[str], referencias: list[str]) -> list[float]:
-    """Coseno entre respuesta y referencia con el juez oficial (ADR 0034)."""
-    import numpy as np  # noqa: PLC0415 - solo se necesita cuando hay respuestas
-    from sentence_transformers import SentenceTransformer  # noqa: PLC0415
+def notas(respuestas: list[str], referencias: list[str], juez: object) -> list[float]:
+    """Coseno entre respuesta y referencia con el juez oficial (ADR 0034).
 
-    juez = SentenceTransformer(JUEZ)
+    El juez se recibe ya construido en vez de cargarse aqui. Eran cinco cargas por medicion, y cada
+    carga consulta el Hub de Hugging Face: en una pasada se quedo bloqueada cuarenta minutos en esa
+    consulta con el servidor del modelo respondiendo en menos de un segundo. Un instrumento que se
+    para en el paso de puntuar, despues de haber medido, tira el trabajo entero.
+    """
+    import numpy as np  # noqa: PLC0415 - solo se necesita cuando hay respuestas
+
     a = juez.encode(respuestas, normalize_embeddings=True)
     b = juez.encode(referencias, normalize_embeddings=True)
     return [float(v) for v in np.sum(a * b, axis=1)]
 
 
-def medir_modelo(modelo: str, tareas: list[dict]) -> dict:
+def cargar_juez() -> object:
+    """Carga el juez una sola vez, y solo desde la cache local.
+
+    `local_files_only=True` a proposito: si la copia no esta, queremos un error inmediato y no una
+    espera de red dentro de una medicion que ya cuesta veinte minutos.
+    """
+    from sentence_transformers import SentenceTransformer  # noqa: PLC0415
+
+    return SentenceTransformer(JUEZ, local_files_only=True)
+
+
+def medir_modelo(modelo: str, tareas: list[dict], juez: object) -> dict:
     """Arranca un modelo, contesta las tareas y devuelve su nota."""
     puerto = puerto_libre(18200)
     proceso = subprocess.Popen(
@@ -153,16 +202,16 @@ def medir_modelo(modelo: str, tareas: list[dict]) -> dict:
             "2048",
             "-t",
             "8",
-            "--no-warmup",
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+    plantilla = PLANTILLA_DE[modelo]
     try:
         esperar_salud(puerto, PLAZO_ARRANQUE_S)
         textos, latencias = [], []
         for tarea in tareas:
-            ms, texto = sonda(puerto, tarea["prompt"])
+            ms, texto = sonda(puerto, tarea["prompt"], plantilla)
             latencias.append(ms)
             textos.append(texto)
     finally:
@@ -173,10 +222,11 @@ def medir_modelo(modelo: str, tareas: list[dict]) -> dict:
             proceso.kill()
 
     vacias = sum(1 for t in textos if not t)
-    pares = notas(textos, [t["referencia"] for t in tareas])
+    pares = notas(textos, [t["referencia"] for t in tareas], juez)
     resueltas = sum(1 for n in pares if n >= UMBRAL_RESUELVE)
     return {
         "modelo": modelo,
+        "plantilla": plantilla,
         "tareas": len(tareas),
         "respuestas_vacias": vacias,
         "nota": round(statistics.fmean(pares), 4) if pares else 0.0,
@@ -186,44 +236,73 @@ def medir_modelo(modelo: str, tareas: list[dict]) -> dict:
     }
 
 
-def main() -> int:
-    """Mide cada candidato y publica la tabla."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tareas", type=int, default=140)
-    args = parser.parse_args()
+def escribir(filas: list[dict], *, completa: bool) -> None:
+    """Escribe el registro. `completa=False` marca la pasada como parcial no terminada.
 
-    if shutil.which(str(LLAMA)) is None and not LLAMA.is_file():
-        sys.exit(f"no esta {LLAMA}: sin motor no hay nota que medir")
-
-    tareas = cargar_tareas(args.tareas)
-    filas = []
-    for modelo in CANDIDATOS:
-        if not (MODELOS / modelo).is_file():
-            print(f"  {modelo}: no esta en disco, se omite", file=sys.stderr)
-            continue
-        print(f"midiendo {modelo} sobre {len(tareas)} tareas...")
-        fila = medir_modelo(modelo, tareas)
-        filas.append(fila)
-        print(
-            f"  nota {fila['nota']:.4f} · resueltas {fila['resueltas']}/{fila['tareas']} · "
-            f"p50 {fila['p50_ms']} ms · vacias {fila['respuestas_vacias']}"
-        )
-
-    filas.sort(key=lambda f: f["nota"], reverse=True)
+    Se escribe **después de cada modelo** y no al final. Medido el 2026-11-04: una pasada se quedó
+    parada en el tercer modelo con dos medidas ya hechas, y como el registro solo se escribía al
+    terminar, esas dos se perdieron. Un instrumento que tira el trabajo hecho por no haberlo
+    apuntado no es un instrumento.
+    """
+    ordenadas = sorted(filas, key=lambda f: f["nota"], reverse=True)
     registro = {
         "generado_por": "scripts/measure-model-quality.py",
+        "completa": completa,
         "juez": JUEZ,
         "umbral_resuelve": UMBRAL_RESUELVE,
         "tokens": TOKENS,
-        "modelos": filas,
-        "mejor_por_nota": filas[0]["modelo"] if filas else None,
+        "modelos": ordenadas,
+        "mejor_por_nota": ordenadas[0]["modelo"] if ordenadas else None,
         "nota": (
             "la nota es coseno contra la referencia del banco; un modelo que contesta mal pero con "
             "palabras de la referencia puntua mas alto que uno que contesta bien y corto"
         ),
     }
     SALIDA.write_text(json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"\nregistro -> {SALIDA.relative_to(RAIZ)}")
+
+
+def main() -> int:
+    """Mide cada candidato y publica la tabla."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tareas", type=int, default=140)
+    parser.add_argument(
+        "--solo",
+        action="append",
+        default=None,
+        help="mide solo los modelos cuyo nombre contenga este texto (repetible)",
+    )
+    args = parser.parse_args()
+
+    if shutil.which(str(LLAMA)) is None and not LLAMA.is_file():
+        sys.exit(f"no esta {LLAMA}: sin motor no hay nota que medir")
+
+    tareas = cargar_tareas(args.tareas)
+    candidatos = [
+        m
+        for m in CANDIDATOS
+        if args.solo is None or any(fragmento.lower() in m.lower() for fragmento in args.solo)
+    ]
+    juez = cargar_juez()
+    print(f"juez cargado; {len(candidatos)} modelos sobre {len(tareas)} tareas", flush=True)
+
+    filas: list[dict] = []
+    for modelo in candidatos:
+        if not (MODELOS / modelo).is_file():
+            print(f"  {modelo}: no esta en disco, se omite", file=sys.stderr, flush=True)
+            continue
+        print(f"midiendo {modelo} sobre {len(tareas)} tareas...", flush=True)
+        fila = medir_modelo(modelo, tareas, juez)
+        filas.append(fila)
+        # Parcial a disco: si la pasada se corta en el siguiente modelo, este ya esta guardado.
+        escribir(filas, completa=False)
+        print(
+            f"  nota {fila['nota']:.4f} · resueltas {fila['resueltas']}/{fila['tareas']} · "
+            f"p50 {fila['p50_ms']} ms · vacias {fila['respuestas_vacias']}",
+            flush=True,
+        )
+
+    escribir(filas, completa=True)
+    print(f"\nregistro -> {SALIDA.relative_to(RAIZ)}", flush=True)
     return 0
 
 

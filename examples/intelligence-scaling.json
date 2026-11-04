@@ -1,0 +1,106 @@
+{
+  "generado_por": "scripts/measure-intelligence.py",
+  "fecha": "2026-11-04",
+  "medido": true,
+  "juez": "sentence-transformers/all-MiniLM-L6-v2",
+  "umbral_resuelve": 0.7,
+  "pesos": {
+    "acierto": 0.4,
+    "calibracion": 0.2,
+    "cobertura": 0.2,
+    "robustez": 0.2
+  },
+  "puntos": [
+    {
+      "n": 1,
+      "configuracion": "qwen2.5-3b-q4_k_m",
+      "celulas": [
+        "qwen2.5-3b-instruct-q4_k_m.gguf"
+      ],
+      "tareas": 140,
+      "componentes": {
+        "acierto": 0.5968,
+        "calibracion": 0.6772,
+        "cobertura": 0.8571,
+        "robustez": 0.491
+      },
+      "I": 0.6438,
+      "por_celula": [
+        {
+          "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+          "nota_media": 0.5968,
+          "resueltas": 45,
+          "vacias": 0
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "configuracion": "qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m",
+      "celulas": [
+        "qwen2.5-3b-instruct-q4_k_m.gguf",
+        "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+      ],
+      "tareas": 140,
+      "componentes": {
+        "acierto": 0.64,
+        "calibracion": 0.675,
+        "cobertura": 0.8571,
+        "robustez": 0.5133
+      },
+      "I": 0.6651,
+      "por_celula": [
+        {
+          "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+          "nota_media": 0.5968,
+          "resueltas": 45,
+          "vacias": 0
+        },
+        {
+          "modelo": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+          "nota_media": 0.4805,
+          "resueltas": 24,
+          "vacias": 0
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "configuracion": "qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m+SmolLM2-135M-Instruct-Q4_K_M",
+      "celulas": [
+        "qwen2.5-3b-instruct-q4_k_m.gguf",
+        "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "SmolLM2-135M-Instruct-Q4_K_M.gguf"
+      ],
+      "tareas": 140,
+      "componentes": {
+        "acierto": 0.6449,
+        "calibracion": 0.6701,
+        "cobertura": 0.8571,
+        "robustez": 0.5255
+      },
+      "I": 0.6685,
+      "por_celula": [
+        {
+          "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+          "nota_media": 0.5968,
+          "resueltas": 45,
+          "vacias": 0
+        },
+        {
+          "modelo": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+          "nota_media": 0.4805,
+          "resueltas": 24,
+          "vacias": 0
+        },
+        {
+          "modelo": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+          "nota_media": 0.2995,
+          "resueltas": 1,
+          "vacias": 0
+        }
+      ]
+    }
+  ],
+  "nota": "N cuenta CELULAS, no placas (ADR 0063): el hardware esta diferido, y llamarlo 'nodos' seria vender lo que no se mide. Cada celula contesta sus propias tareas; la nota de una tarea es la mejor de las celulas que la contestaron."
+}

@@ -1,0 +1,387 @@
+{
+  "generado_por": "scripts/test-casuisticas.py",
+  "fecha": "2026-11-04",
+  "medido": true,
+  "regla": "R43 · los transportes se modelan, las casuisticas se prueban",
+  "semilla": 20261104,
+  "escenarios": [
+    {
+      "nombre": "packet_loss_1pct",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "enviados": 200,
+        "resueltos": 196,
+        "descartados": 4,
+        "perdida_medida": 0.02,
+        "p50_ms": 0.02,
+        "p95_ms": 0.04
+      },
+      "condicion": {
+        "perdida": 0.01
+      },
+      "umbral": "|perdida medida - inyectada| <= 0,035",
+      "cumple": true
+    },
+    {
+      "nombre": "packet_loss_5pct",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "enviados": 200,
+        "resueltos": 185,
+        "descartados": 15,
+        "perdida_medida": 0.075,
+        "p50_ms": 0.02,
+        "p95_ms": 0.06
+      },
+      "condicion": {
+        "perdida": 0.05
+      },
+      "umbral": "|perdida medida - inyectada| <= 0,035",
+      "cumple": true
+    },
+    {
+      "nombre": "packet_loss_10pct",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "enviados": 200,
+        "resueltos": 174,
+        "descartados": 26,
+        "perdida_medida": 0.13,
+        "p50_ms": 0.02,
+        "p95_ms": 0.04
+      },
+      "condicion": {
+        "perdida": 0.1
+      },
+      "umbral": "|perdida medida - inyectada| <= 0,035",
+      "cumple": true
+    },
+    {
+      "nombre": "jitter_10ms",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "enviados": 100,
+        "resueltos": 100,
+        "descartados": 0,
+        "perdida_medida": 0.0,
+        "p50_ms": 10.74,
+        "p95_ms": 20.09,
+        "cola_p95_p50_ms": 9.35,
+        "desvio_cola_pct": 3.9
+      },
+      "condicion": {
+        "jitter_ms": 10.0
+      },
+      "umbral": "cola (p95-p50) dentro del 50 % del 90 % del jitter",
+      "cumple": true
+    },
+    {
+      "nombre": "jitter_50ms",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "enviados": 100,
+        "resueltos": 100,
+        "descartados": 0,
+        "perdida_medida": 0.0,
+        "p50_ms": 11.3,
+        "p95_ms": 58.79,
+        "cola_p95_p50_ms": 47.49,
+        "desvio_cola_pct": 5.5
+      },
+      "condicion": {
+        "jitter_ms": 50.0
+      },
+      "umbral": "cola (p95-p50) dentro del 50 % del 90 % del jitter",
+      "cumple": true
+    },
+    {
+      "nombre": "jitter_200ms",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "enviados": 100,
+        "resueltos": 100,
+        "descartados": 0,
+        "perdida_medida": 0.0,
+        "p50_ms": 13.56,
+        "p95_ms": 203.48,
+        "cola_p95_p50_ms": 189.92,
+        "desvio_cola_pct": 5.5
+      },
+      "condicion": {
+        "jitter_ms": 200.0
+      },
+      "umbral": "cola (p95-p50) dentro del 50 % del 90 % del jitter",
+      "cumple": true
+    },
+    {
+      "nombre": "latencia_50ms",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "enviados": 50,
+        "resueltos": 50,
+        "descartados": 0,
+        "perdida_medida": 0.0,
+        "p50_ms": 50.56,
+        "p95_ms": 50.82,
+        "desvio_frente_a_inyectada_pct": 1.1
+      },
+      "condicion": {
+        "latencia_ms": 50.0
+      },
+      "umbral": "|p50 - inyectada| / inyectada <= 30 %",
+      "cumple": true
+    },
+    {
+      "nombre": "latencia_200ms",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "enviados": 50,
+        "resueltos": 50,
+        "descartados": 0,
+        "perdida_medida": 0.0,
+        "p50_ms": 200.5,
+        "p95_ms": 200.8,
+        "desvio_frente_a_inyectada_pct": 0.2
+      },
+      "condicion": {
+        "latencia_ms": 200.0
+      },
+      "umbral": "|p50 - inyectada| / inyectada <= 30 %",
+      "cumple": true
+    },
+    {
+      "nombre": "latencia_500ms",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "enviados": 50,
+        "resueltos": 50,
+        "descartados": 0,
+        "perdida_medida": 0.0,
+        "p50_ms": 500.56,
+        "p95_ms": 500.82,
+        "desvio_frente_a_inyectada_pct": 0.1
+      },
+      "condicion": {
+        "latencia_ms": 500.0
+      },
+      "umbral": "|p50 - inyectada| / inyectada <= 30 %",
+      "cumple": true
+    },
+    {
+      "nombre": "bandwidth_1mbps",
+      "familia": "red",
+      "procedencia": "perfil",
+      "medido": false,
+      "resultado": {
+        "bytes_s": 125000,
+        "nota": "limitar de verdad exige tc/netem (ADR 0009)"
+      },
+      "condicion": {
+        "mbps": 1
+      },
+      "umbral": "sin umbral: se publica el perfil",
+      "cumple": null
+    },
+    {
+      "nombre": "bandwidth_10mbps",
+      "familia": "red",
+      "procedencia": "perfil",
+      "medido": false,
+      "resultado": {
+        "bytes_s": 1250000,
+        "nota": "limitar de verdad exige tc/netem (ADR 0009)"
+      },
+      "condicion": {
+        "mbps": 10
+      },
+      "umbral": "sin umbral: se publica el perfil",
+      "cumple": null
+    },
+    {
+      "nombre": "bandwidth_100mbps",
+      "familia": "red",
+      "procedencia": "perfil",
+      "medido": false,
+      "resultado": {
+        "bytes_s": 12500000,
+        "nota": "limitar de verdad exige tc/netem (ADR 0009)"
+      },
+      "condicion": {
+        "mbps": 100
+      },
+      "umbral": "sin umbral: se publica el perfil",
+      "cumple": null
+    },
+    {
+      "nombre": "desconexion_intermitente",
+      "familia": "red",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "intentos": 10,
+        "caidos": 2,
+        "resueltos": 8,
+        "fallos": 2,
+        "p50_ms": 7.68
+      },
+      "condicion": {
+        "caidas": 1
+      },
+      "umbral": "al menos 1 intento falla y el resto se resuelve",
+      "cumple": true
+    },
+    {
+      "nombre": "concurrencia_1",
+      "familia": "concurrencia",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "conexiones": 1,
+        "resueltas": 1,
+        "fallos": 0,
+        "p50_ms": 16.12,
+        "p95_ms": 16.12
+      },
+      "condicion": {
+        "concurrentes": 1
+      },
+      "umbral": "p95 < 1500 ms",
+      "cumple": true
+    },
+    {
+      "nombre": "concurrencia_5",
+      "familia": "concurrencia",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "conexiones": 5,
+        "resueltas": 5,
+        "fallos": 0,
+        "p50_ms": 0.43,
+        "p95_ms": 13.35
+      },
+      "condicion": {
+        "concurrentes": 5
+      },
+      "umbral": "p95 < 1500 ms",
+      "cumple": true
+    },
+    {
+      "nombre": "concurrencia_10",
+      "familia": "concurrencia",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "conexiones": 10,
+        "resueltas": 10,
+        "fallos": 0,
+        "p50_ms": 16.2,
+        "p95_ms": 17.25
+      },
+      "condicion": {
+        "concurrentes": 10
+      },
+      "umbral": "p95 < 1500 ms",
+      "cumple": true
+    },
+    {
+      "nombre": "concurrencia_50",
+      "familia": "concurrencia",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "conexiones": 50,
+        "resueltas": 50,
+        "fallos": 0,
+        "p50_ms": 16.0,
+        "p95_ms": 17.34
+      },
+      "condicion": {
+        "concurrentes": 50
+      },
+      "umbral": "p95 < 1500 ms",
+      "cumple": true
+    },
+    {
+      "nombre": "burst_50_en_1s",
+      "familia": "concurrencia",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "conexiones": 50,
+        "resueltas": 50,
+        "fallos": 0,
+        "p50_ms": 14.7,
+        "p95_ms": 17.1,
+        "ventana_s": 1.0
+      },
+      "condicion": {
+        "peticiones": 50,
+        "ventana_s": 1.0
+      },
+      "umbral": "todas resueltas, p95 < 1500 ms",
+      "cumple": true
+    },
+    {
+      "nombre": "sesion_1min",
+      "familia": "sesion",
+      "procedencia": "medida",
+      "medido": true,
+      "resultado": {
+        "duracion_s": 60.0,
+        "muestras_inicio": 49,
+        "muestras_final": 49,
+        "p50_inicio_ms": 0.87,
+        "p50_final_ms": 0.74,
+        "deriva_pct": -14.63
+      },
+      "condicion": {
+        "duracion_s": 60
+      },
+      "umbral": "p50(final) <= 1,2 x p50(inicio)",
+      "cumple": true
+    },
+    {
+      "nombre": "sesion_1h",
+      "familia": "sesion",
+      "procedencia": "no_medible",
+      "medido": false,
+      "resultado": {
+        "nota": "una hora de reloj no cabe en la puerta; T48 la mide aparte"
+      },
+      "condicion": {
+        "duracion_s": 3600
+      },
+      "umbral": "p50(60 min) <= 1,2 x p50(1 min)",
+      "cumple": null
+    }
+  ],
+  "recuento": {
+    "total": 20,
+    "medidos": 16,
+    "de_perfil": 3,
+    "no_medibles": 1
+  },
+  "declarados_no_medibles": [
+    "sesion_1h"
+  ],
+  "nota": "las casuisticas de red se miden sobre UDP porque un rele de usuario que descarta bajo TCP no provoca la retransmision que provoca netem: sobre TCP se mide latencia y concurrencia, y se declara. `bandwidth` queda como perfil porque limitar de verdad exige tc (ADR 0009 sigue sin cumplirse: no hay Docker en esta maquina)"
+}

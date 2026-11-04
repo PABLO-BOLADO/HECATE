@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 272,
+    "train": 273,
     "validacion": 27,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "d8882db87cc602f200a45c9fe76990a84528ceb196a3e991f2a27bb396f7fbfc",
+      "sha256": "a06c295eb67d5f1b8e8fae812ccc17f6a394831fe7b32ba09032c91323bd3f80",
       "cubo": 21
     },
     {
@@ -310,7 +310,7 @@
     },
     {
       "ruta": "docs/architecture/capacity-metric.md",
-      "sha256": "3b4a20986d8f2538914812654c9bc7a72f604c8830e4ed33e274e71ab071cdf5",
+      "sha256": "090960823c9eb62700ca93d760e565bd354ac6069b8cd6e721f791cb0672e1fc",
       "cubo": 38
     },
     {
@@ -437,6 +437,11 @@
       "ruta": "docs/benchmarks/calibration.md",
       "sha256": "d7af41755db7da7dd4c3a6685d5e780bf01a0bb8ad3405d1be64d922b2153a94",
       "cubo": 39
+    },
+    {
+      "ruta": "docs/benchmarks/casuisticas-v41.md",
+      "sha256": "226e13a6d0fd276b616493a56455729db7b7114d879b776caf0588819e961cb8",
+      "cubo": 30
     },
     {
       "ruta": "docs/benchmarks/clopper-pearson.md",
@@ -1120,7 +1125,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "b3a5dbd751a453005fee9d82bf25f027f0d775c8b23fa20217329e0e9a1df58b",
+      "sha256": "01e173f6caeeea586908a11a3f99f74238fcf84ccad913a28cf51970f775bc31",
       "cubo": 65
     },
     {
@@ -1502,7 +1507,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "19d2d16d731a8c11d3313725c4d8946b62d008a062cc69f35c6c97d82bfb1861",
+      "sha256": "68d87b106d732da8de8a6a52346ae71242fd574fd0d1f97cfede640443ffcd35",
       "cubo": 81
     }
   ],

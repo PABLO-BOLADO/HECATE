@@ -1,0 +1,61 @@
+{
+  "generado_por": "scripts/measure-model-quality.py",
+  "completa": true,
+  "juez": "sentence-transformers/all-MiniLM-L6-v2",
+  "umbral_resuelve": 0.7,
+  "tokens": 64,
+  "modelos": [
+    {
+      "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+      "plantilla": "qwen",
+      "tareas": 140,
+      "respuestas_vacias": 0,
+      "nota": 0.5968,
+      "resueltas": 45,
+      "resueltas_pct": 32.14,
+      "p50_ms": 2278.2
+    },
+    {
+      "modelo": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "plantilla": "llama3",
+      "tareas": 140,
+      "respuestas_vacias": 0,
+      "nota": 0.5694,
+      "resueltas": 41,
+      "resueltas_pct": 29.29,
+      "p50_ms": 2006.5
+    },
+    {
+      "modelo": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "plantilla": "qwen",
+      "tareas": 140,
+      "respuestas_vacias": 0,
+      "nota": 0.4805,
+      "resueltas": 24,
+      "resueltas_pct": 17.14,
+      "p50_ms": 902.3
+    },
+    {
+      "modelo": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+      "plantilla": "qwen",
+      "tareas": 140,
+      "respuestas_vacias": 0,
+      "nota": 0.453,
+      "resueltas": 14,
+      "resueltas_pct": 10.0,
+      "p50_ms": 1229.6
+    },
+    {
+      "modelo": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+      "plantilla": "smol",
+      "tareas": 140,
+      "respuestas_vacias": 0,
+      "nota": 0.2995,
+      "resueltas": 1,
+      "resueltas_pct": 0.71,
+      "p50_ms": 4324.3
+    }
+  ],
+  "mejor_por_nota": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "nota": "la nota es coseno contra la referencia del banco; un modelo que contesta mal pero con palabras de la referencia puntua mas alto que uno que contesta bien y corto"
+}

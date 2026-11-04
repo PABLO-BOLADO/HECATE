@@ -45,6 +45,13 @@ pub use v1::{
 
 use thiserror::Error;
 
+pub mod interfaces;
+
+pub use interfaces::{
+    ClaseDeInterfaz, InterfacesDelNodo, InterfazDelNodo, PERFIL_BLUETOOTH, PERFIL_ETHERNET,
+    PERFIL_MOVIL, PERFIL_WIFI, PerfilDeTransporte, Procedencia,
+};
+
 /// Bytes por elemento de activación (`f32`).
 pub const ELEMENT_BYTES: usize = 4;
 

@@ -17,6 +17,12 @@ prost.workspace = true
 tonic.workspace = true
 thiserror.workspace = true
 tonic-prost = "0.14.6"
+# El contrato incluye tipos que viajan serializados fuera de protobuf (las interfaces del nodo),
+# asi que el crate tiene que poder serializarse a si mismo.
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
 
 [build-dependencies]
 prost-build = "0.14.4"

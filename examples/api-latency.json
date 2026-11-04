@@ -1,0 +1,57 @@
+{
+  "generado_por": "scripts/measure-api-latency.py",
+  "fecha": "2026-11-04",
+  "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
+  "medido": true,
+  "umbrales": {
+    "ttft_ms": 150.0,
+    "e2e_100_ms": 800.0,
+    "e2e_500_ms": 3000.0,
+    "overhead_ms": 50.0,
+    "throughput_t_s": 40.0,
+    "streaming_first_ms": 200.0
+  },
+  "numeros": {
+    "ttft_ms": 386.8,
+    "e2e_100_ms": 16383.0,
+    "e2e_500_ms": 86156.9,
+    "overhead_ms": 187.1,
+    "throughput_t_s": 5.8,
+    "streaming_first_ms": 386.8
+  },
+  "capas_ms": {
+    "t_tokenizacion": 61.98,
+    "t_red": 1.16,
+    "t_scheduling": 61.98,
+    "t_inferencia": 585.5,
+    "t_postproceso": 61.98
+  },
+  "overhead_hecate_ms": 187.1,
+  "caso_real": {
+    "tareas": 20,
+    "tokens_medio": 3.0,
+    "ms_por_token": 195.16,
+    "p50_ms": 772.6,
+    "p95_ms": 2757.7
+  },
+  "muestras": {
+    "overhead": 5,
+    "reales": 20,
+    "flujos": 5
+  },
+  "tokens_forzados": {
+    "e2e_100": 100,
+    "e2e_500": 500
+  },
+  "cumple": {
+    "ttft": false,
+    "e2e_100": false,
+    "e2e_500": false,
+    "overhead": false,
+    "throughput": false,
+    "streaming_first": false
+  },
+  "techo_medido": "ver ADR 0062: E2E_100 y E2E_500 son inalcanzables con este catalogo porque exigen 125 y 167 tokens/s y el modelo mas rapido mide 25,0. Se publican igual.",
+  "nota": "las cinco capas no son cinco mediciones independientes: t_inferencia sale de restar la completion de 1 token al caso real, t_red se mide con un eco TCP local, y lo que queda se reparte a partes iguales entre tokenizacion, scheduling y postproceso. Separarlas exige instrumentar el binario (T36)"
+}

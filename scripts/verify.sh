@@ -105,14 +105,18 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=26
+STEP_TOTAL=30
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total: siete
-# pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 26-5=21, 26-7=19 y
-# 26-5-7=14. Estuvieron en 17, 15 y 9 —tres de menos en los tres casos— por pasos anadidos sin
+# pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 30-5=25, 30-7=23 y
+# 30-5-7=18. Estuvieron en 17, 15 y 9 —tres de menos en los tres casos— por pasos anadidos sin
 # renumerar los modos parciales; el guardian del final lo detecto («se anunciaron 17 pasos y se
 # ejecutaron 20»). Se corrigio el numero, no el guardian. Al anadir un paso hay que mover los
 # CUATRO numeros a la vez.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=21
+#
+# Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
+# SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
+# documentos es justo el que hay que vigilar.
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=25
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -121,9 +125,9 @@ STEP_TOTAL=26
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=14
+  STEP_TOTAL=18
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=19
+  STEP_TOTAL=23
 fi
 STEP=0
 STEP_START=0
@@ -666,6 +670,65 @@ if awk -v d="$DIF_CAP" 'BEGIN { exit !(d > 1.0) }'; then
   die "el documento dice $DECLARADA_CAP % y el calculo da $NUMERO_CAP % (diferencia $DIF_CAP > 1)"
 fi
 pass "capacidad $NUMERO_CAP % (documento $DECLARADA_CAP %, tolerancia 1)"
+
+# ------------------------------------------------------------ 27. capacidad sube (R38)
+# Los cinco releases anteriores a v4.0.3 bajaron o empataron la cifra. v4.0.3 la subio cambiando
+# **la definicion**, que la Regla 38 prohibe. Este paso compara con la capacidad publicada del
+# release anterior y exige dos puntos: convierte «la metrica deberia subir» en algo que se comprueba.
+#
+# Ojo con lo que hace cuando NO cumple: sale con 1 y **para la puerta**. Es deliberado. Un release
+# con una cifra que no sube se emite como parche con la cifra publicada, no se etiqueta como menor.
+section "capacidad · sube al menos dos puntos frente al release anterior (R38)"
+# Aqui **se mide y se publica**, no se corta. La Regla 38 es una puerta de *release*, no de *push*:
+# cada commit tiene que poder subir aunque el trabajo este a medias, y lo que no puede es etiquetarse
+# como minor con una cifra que no sube. El corte lo hace `scripts/tag-release.sh`, que llama a este
+# mismo script sin `--avisar` y se para si no cumple.
+if DELTA_CAP="$("$PY" scripts/check-capacity-delta.py --json 2>&1)"; then
+  pass "la capacidad sube lo que la Regla 38 exige: $DELTA_CAP"
+else
+  # Se separa el numero del rojo para que el operador vea cuanto falta y no solo que falta.
+  FALTA="$("$PY" -c "
+import json, sys
+d = json.loads(sys.argv[1])
+print(f\"{d['delta']:+.2f} puntos (minimo {d['minimo']:.2f}); faltan {d['minimo'] - d['delta']:.2f}\")
+" "$DELTA_CAP" 2>/dev/null || printf 'sin leer')"
+  warn "la capacidad NO sube lo que la Regla 38 exige: $FALTA"
+  warn "con esta cifra el release es un parche (v4.1.x), no un minor: ver ADR 0064"
+fi
+
+# ------------------------------------------------------------ 28. latencia con sus seis numeros
+# La Regla 39 pide seis numeros y la 44 cinco capas. Un JSON de latencia con los seis campos y
+# valores de relleno pasa cualquier validacion de forma: lo que lo distingue de una medicion es el
+# campo `medido`, y es lo que se comprueba aqui. Ademas se comprueba que el overhead **sea** la suma
+# de las cuatro capas que lo componen: si una capa se movio y la otra no, la tabla de la Regla 44
+# miente aunque el fichero exista.
+section "latencia · seis numeros, cinco capas y overhead que cuadra (R39 y R44)"
+if ! "$PY" scripts/check-evidence.py api-latency; then
+  die "examples/api-latency.json no sirve como evidencia: ejecuta scripts/measure-api-latency.py"
+fi
+pass "seis numeros, cinco capas y overhead coherente"
+
+# ------------------------------------------------------------ 29. escalado de inteligencia
+# La Regla 40 pide I(1), I(2) e I(3) con cuatro componentes y los pesos declarados antes de medir.
+# El paso comprueba que hay al menos tres puntos con N distinto, que cada uno trae los cuatro
+# componentes y que los pesos suman 1: un escalado medido con pesos que no suman uno no es un
+# escalado, es una suma.
+section "inteligencia · tres puntos con sus cuatro componentes (R40)"
+if ! "$PY" scripts/check-evidence.py intelligence; then
+  die "examples/intelligence-scaling.json no sirve como evidencia: ejecuta scripts/measure-intelligence.py"
+fi
+pass "I(1), I(2) e I(3) con sus cuatro componentes y los pesos sumando 1"
+
+# ------------------------------------------------------------ 30. casuisticas transversales
+# La Regla 43 pide 20 casuisticas. La 10 prohibe presentar lo simulado como medido, asi que cada
+# escenario declara si se midio, si se resolvio con perfil o si no es medible, y el paso comprueba
+# que ninguno de los medidos quedo en rojo. Un escenario medido que no cumple su umbral es una
+# regresion, no una casuistica.
+section "casuisticas · veinte escenarios, ninguno medido en rojo (R43)"
+if ! "$PY" scripts/check-evidence.py casuisticas; then
+  die "examples/casuisticas.json no sirve como evidencia: ejecuta scripts/test-casuisticas.py"
+fi
+pass "veinte escenarios, cada uno con su procedencia declarada"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

@@ -38,6 +38,7 @@ pub mod dataplane;
 pub mod error;
 pub mod frame;
 pub mod gate;
+pub mod interfaces_detect;
 pub mod kv_cache;
 pub mod kv_cache_type;
 pub mod mock;

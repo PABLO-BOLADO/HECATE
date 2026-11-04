@@ -1,4 +1,4 @@
-# Capacidad demostrada: 40,72 % — y por qué el número baja al hacerlo mejor
+# Capacidad demostrada: 58,95 % — y la subida viene de mediciones, no de la fórmula
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` (paso 26) falla si este documento dice otro. La Regla 38 añade el gate que
@@ -10,7 +10,7 @@
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
 > un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
 
-**CAPACIDAD: 40.72**
+**CAPACIDAD: 58.95**
 
 | dimensión | peso | estado | aporta |
 | --- | ---: | ---: | ---: |
@@ -18,28 +18,35 @@
 | Robustez | 0,12 | 0,9751 | 0,1170 |
 | Disponibilidad | 0,12 | 0,3733 | 0,0448 |
 | Eficiencia | 0,12 | 0,6214 | 0,0746 |
-| **Velocidad** | **0,20** | **0,0000** | **0,0000** |
-| **Inteligencia** | **0,20** | **0,0000** | **0,0000** |
+| **Velocidad** | **0,20** | **0,2621** | **0,0524** |
+| **Inteligencia** | **0,20** | **0,6692** | **0,1338** |
 | Diagnóstico | 0,12 | 1,0000 | 0,1200 |
 
-**La cifra baja de 62,57 a 40,72 y eso es correcto.** No es una regresión del producto: es que el
-instrumento ahora pregunta dos cosas que antes no preguntaba —cuánto tarda y cuánto sabe— y la
-respuesta hoy es **cero medido**. Las fuentes (`examples/api-latency.json` y
-`examples/intelligence-scaling.json`) **no existen todavía**; el estado 0 es la afirmación honesta de
-que esas capacidades no están demostradas, y la columna `fuente` de la tabla del script lo dice con
-las palabras «sin medir».
+### La subida, con su procedencia
 
-Es exactamente lo contrario del vicio que el ADR 0059 retiró: allí la cifra se movía **sin** trabajo;
-aquí se mueve **solo** con trabajo, y por eso el punto de partida es más bajo. Para volver a 62,57 %
-hacen falta **21,85 puntos** de velocidad e inteligencia reales, y la Regla 38 exige 23,85.
+| tramo | capacidad | qué la movió |
+| --- | ---: | --- |
+| `v4.0.3`, cinco dimensiones | 62,57 % | — (definición anterior) |
+| prompt 73 T5, siete dimensiones | 40,72 % | velocidad e inteligencia entran **a cero** |
+| prompt 73, con las dos medidas | **58,95 %** | **+18,23 puntos de medición real** |
+
+Los 18,23 puntos salen de dos ficheros que **no existían** al empezar la ronda:
+
+- `examples/api-latency.json` — los seis números de la Regla 39 y las cinco capas de la 44, medidos
+  con `llama-server` real sobre 20 tareas. Dimensión de velocidad: **0,2621**.
+- `examples/intelligence-scaling.json` — tres puntos de `I` con cuatro componentes cada uno, medidos
+  sobre las 140 tareas. Dimensión de inteligencia: **0,6692** en `N = 3`.
+
+**Ninguna de las dos subidas viene de tocar la fórmula.** Los pesos son los mismos del T5; lo que
+cambió es que hay medición donde había un cero declarado.
 
 **Cómo se lee:** el software que existe **funciona** (robustez 0,9751: la puerta pasa, 1,43 % de
 peticiones perdidas, σ 0,0277) y está **bien entendido** (diagnóstico 1,00: 151 tickets con
 verificador, 0 huérfanos). Lo que falta es **calidad de respuesta** (0,5645 de nota media, 28 % de
-tareas resueltas), **caminos** (2 de 5 interfaces, 1 de 3 placas) y ahora también **velocidad e
-inteligencia medidas**, que es lo que esta ronda ataca.
+tareas resueltas), **caminos** (2 de 5 interfaces, 1 de 3 placas) y **velocidad**: 0,2621 mide que
+seis números están lejos de su umbral, no que el sistema no funcione.
 
-**Cómo NO se lee:** no significa «el producto está al 41 %». La tabla completa, con la justificación
+**Cómo NO se lee:** no significa «el producto está al 59 %». La tabla completa, con la justificación
 de cada peso y la sensibilidad, está en
 [`../architecture/capacity-metric.md`](../architecture/capacity-metric.md).
 

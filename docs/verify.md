@@ -56,7 +56,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-Veintitrés pasos, en orden y con aborto al primer fallo:
+Treinta pasos, en orden y con aborto al primer fallo:
 
 | # | Qué se comprueba | Cómo se arregla |
 | --- | --- | --- |
@@ -85,6 +85,14 @@ Veintitrés pasos, en orden y con aborto al primer fallo:
 | 23 | Las once reglas no negociables del ADR 0040. | `python scripts/check-rules.py` dice cuál está en rojo. |
 | 24 | El backlog gestionado: ≤15 abiertos, cada uno con dueño, fecha y criterios, y cada eliminado con su ADR (reglas 25–27 del ADR 0045). | `python scripts/check-rules.py --solo-backlog` dice cuál es la fila que falta o sobra. |
 | 25 | Cero tickets huérfanos: cada fila del inventario ejecuta su verificador y todas pasan (reglas 29–32 del ADR 0055). | `python scripts/audit-tickets.py` dice cuál es el huérfano. |
+| 26 | El documento de capacidad coincide con el cálculo de la Regla 33 (±1 punto). | `python scripts/compute-capacity.py` y actualizar `docs/operations/real-progress.md`. |
+| 27 | La capacidad sube al menos dos puntos frente al release anterior (Regla 38). **Mide y publica; no corta**: el corte lo hace `tag-release.sh`. | Si no sube, el release es un parche con la cifra publicada, no un minor. |
+| 28 | `examples/api-latency.json` existe, dice `medido: true`, trae los seis números de la Regla 39 y las cinco capas de la 44, y el overhead **es** la suma de las cuatro capas (Regla 39 y 44). | `python scripts/measure-api-latency.py` |
+| 29 | `examples/intelligence-scaling.json` existe con tres puntos de `N` distinto, sus cuatro componentes y los pesos sumando 1 (Regla 40). | `python scripts/measure-intelligence.py` |
+| 30 | `examples/casuisticas.json` existe con veinte escenarios, cada uno con su procedencia declarada y ninguno medido en rojo (Reglas 43 y 10). | `python scripts/test-casuisticas.py` |
+
+Los pasos 27–30 **no** entran bajo `SKIP_PYTHON`: miden documentos, igual que la puerta de
+métricas, y un commit que solo toca documentación es justo el que hay que vigilar.
 
 > **Los recuentos de tests no se escriben aquí.** Están en `examples/metrics.json`, que es la
 > fuente única, y el paso 15 falla si este documento o cualquier otro dice otro número. La tabla
@@ -110,28 +118,36 @@ HECATE · verificación local
   python: .venv/bin/python (Python 3.14.6)
   cargo:  cargo (cargo 1.99.1 (5f94df478 2026-08-27))
 
-[1/26] ruff check · lint del plano de datos
+[1/30] ruff check · lint del plano de datos
   ✔ sin avisos de lint
-[4/26] pytest · suite del plano de datos (mínimo 70 %)
+[4/30] pytest · suite del plano de datos (mínimo 70 %)
   ✔ 771 tests de Python en verde
-[8/26] cargo fmt --check · formato de Rust
+[8/30] cargo fmt --check · formato de Rust
   ✔ formato consistente
-[10/26] cargo test · suite del plano de control (Rust + Tokio)
+[10/30] cargo test · suite del plano de control (Rust + Tokio)
   ✔ tests de Rust en verde
-[15/26] métricas · las cifras publicadas coinciden con el recuento
+[15/30] métricas · las cifras publicadas coinciden con el recuento
   ✔ STATUS, README, CITATION, CHANGELOG y roadmap dicen lo mismo que metrics.json
-[19/26] bar oficial · el juez activo no puede perder contra la constante
+[19/30] bar oficial · el juez activo no puede perder contra la constante
   ✔ el juez en el camino gana a la constante
-[22/26] progreso real · el documento coincide con el cálculo
+[22/30] progreso real · el documento coincide con el cálculo
   ✔ progreso 36.56 % (documento 36.56 %, tolerancia 2)
-[23/26] reglas · ADR 0040, cero stubs y puertas que no se erosionan
+[23/30] reglas · ADR 0040, cero stubs y puertas que no se erosionan
   ✔ las once reglas del ADR 0040 en verde
-[24/26] backlog · quince abiertos como máximo, con dueño y fecha
+[24/30] backlog · quince abiertos como máximo, con dueño y fecha
   ✔ el backlog cabe, y cada abierto declara dueno, fecha y criterios
-[25/26] inventario · cero tickets huérfanos, cada uno con su evidencia
+[25/30] inventario · cero tickets huérfanos, cada uno con su evidencia
   ✔ ningún ticket huérfano y todos los verificadores pasan
-[26/26] capacidad · el documento coincide con el cálculo de la Regla 33
-  ✔ capacidad 40.72 % (documento 40.72 %, tolerancia 1)
+[26/30] capacidad · el documento coincide con el cálculo de la Regla 33
+  ✔ capacidad 58.95 % (documento 58.95 %, tolerancia 1)
+[27/30] capacidad · sube al menos dos puntos frente al release anterior (R38)
+  ✔ la capacidad sube lo que la Regla 38 exige
+[28/30] latencia · seis numeros, cinco capas y overhead que cuadra (R39 y R44)
+  ✔ seis numeros, cinco capas y overhead coherente
+[29/30] inteligencia · tres puntos con sus cuatro componentes (R40)
+  ✔ I(1), I(2) e I(3) con sus cuatro componentes y los pesos sumando 1
+[30/30] casuisticas · veinte escenarios, ninguno medido en rojo (R43)
+  ✔ veinte escenarios, cada uno con su procedencia declarada
 
 TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 ```
