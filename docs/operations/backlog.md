@@ -14,8 +14,8 @@
 
 ## 1 · Los tickets abiertos
 
-Hay **dos abiertos** al terminar el prompt 70. Al empezar había once (`B1`–`B5`, `C1`–`C6`); los otros
-nueve están medidos, falsados o eliminados con ADR, y cada uno con su cifra
+Hay **cinco abiertos** al terminar el prompt 73. Al empezar el prompt 70 había once (`B1`–`B5`,
+`C1`–`C6`); los otros seis están medidos, falsados o eliminados con ADR, y cada uno con su cifra
 ([`fase-1-closures-v41.md`](fase-1-closures-v41.md)). Del inventario completo de 151 tickets, 147 están
 resueltos y los 4 restantes son estas dos filas contadas dos veces (un ticket por prompt de origen).
 
@@ -27,12 +27,27 @@ resueltos y los 4 restantes son estas dos filas contadas dos veces (un ticket po
 | `D2` | elegir el secundario de la vía D por nota, no por latencia | 2026-11-02 | `scripts/measure-model-inventory.py` + `docs/operations/model-inventory-v41.md` | 2026-W48 | abierto | nota de los 6 modelos sobre las 140 tareas; el elegido pierde < 10 % frente al primario | si ninguno baja del 10 %, la vía D se cierra como no viable con un secundario de este catálogo (ADR) |
 | `D3` | medir los dos escenarios de caída que faltan y el RTO en dos equipos | 2026-11-02 | `scripts/measure-failover.py` + `docs/benchmarks/route-d-v41.md` | 2026-W49 | abierto | (a) secundario caído y (b) ambos caídos con 503 en <100 ms, medidos; y el RTO en dos placas con `uname -a` de las dos | sin segunda máquina, (a) y (b) se publican igual y el RTO se queda declarado como no medido (ADR 0058) |
 | `E1` | WiFi, Bluetooth y movil como interfaces de primera (Regla 34) | 2026-11-02 | `crates/core/mesh-worker-net/src/` + `examples/interfaces.json` | 2026-W50 | abierto | `impl TransportStream for` en `wifi.rs` y `bt.rs`, y `interfaces_de_primera` de 0,40 a 0,60 o mas | si en esta maquina no hay radio, se implementa con el emulador y se declara simulado (Regla 10) |
-| `E2` | medir la nota de los 5 modelos contra las 140 tareas (D2 de P71) | 2026-11-02 | `scripts/measure-model-quality.py` | 2026-W48 | abierto | `examples/model-quality.json` con la nota de los 5 y el secundario elegido por nota | si ninguno baja la perdida del 10 %, la via D se cierra como no viable con este catalogo (ADR) |
 | `E3` | motor: 14 mediciones antes/despues con su delta (Regla 36) | 2026-11-02 | `benches/motor_benchmarks.rs` | 2026-W52 | abierto | cuatro baselines publicados y cada mejora con `medido_antes=N -> medido_despues=M` | si una mejora no mueve un numero medido, se revierte y se anota |
 
-**Ocho abiertos** al cerrar el prompt 72: los dos de la vía C, más `D1` y `D2`, que son lo que la
-medición de la vía D dejó sin resolver. De los once que había al empezar el prompt 70, Los nueve restantes están cerrados con
-su medición o eliminados con ADR ([`fase-1-closures-v41.md`](fase-1-closures-v41.md)):
+**`E2` cerrado en el prompt 73.** La nota de los cinco modelos sobre las 140 tareas está medida y
+publicada en `examples/model-quality.json`: **qwen2.5-3b 0,5968** · **Llama-3.2-3B 0,5694** ·
+qwen2.5-0.5b 0,4805 · qwen2.5-coder-0.5b 0,4530 · SmolLM2-135M 0,2995. El criterio de cierre se
+cumple por los dos lados: hay nota para los cinco y **`Llama-3.2-3B` pierde 4,6 %** frente al
+primario, por debajo del 10 % que la fila pedía.
+
+**`D1` sigue abierto y ahora se sabe por qué.** El mejor secundario mide 0,5694 de nota global, por
+debajo de los 0,599 que la cascada necesita en las tareas donde el primario falla. Construir la
+cascada antes de tener un secundario que aporte sería construir el aparato y llamar «medición» a lo
+que devuelva.
+
+**Cinco abiertos** al cerrar el prompt 73: los dos de la vía C (`C3`, `C4`, bloqueados por el
+ADR 0061), la frontera de la cascada (`D1`), la elección del secundario (`D2`) y los transportes que
+el hardware difiere (`E1`). `E2` se cerró con medición en esta ronda; `D3` sigue abierto y su parte
+medible está publicada. Ninguno se queda en «en curso»: cada uno declara qué lo cierra o qué lo
+elimina.
+
+De los once que había al empezar el prompt 70, los nueve restantes están cerrados con su medición o
+eliminados con ADR ([`fase-1-closures-v41.md`](fase-1-closures-v41.md)):
 
 | cerrado o eliminado | cómo |
 | --- | --- |

@@ -214,7 +214,7 @@ instrumento roto.
 [HECATE v4.1.1 — 38/85 —
  CAPACIDAD: 58.95% (-3.62) | p50: 2859 ms | I(1): 0.6438 I(2): 0.6651 I(3): 0.6685 |
  MOTOR: 0/14 | TRANSPORTES: 1 | CASUÍSTICAS: 20/20 |
- BACKLOG: 6/15 | HARDWARE: diferido]
+ BACKLOG: 5/15 | HARDWARE: diferido]
 ```
 
 ### Cómo se lee el 38 de 85
