@@ -131,7 +131,7 @@ HECATE · verificación local
 [25/26] inventario · cero tickets huérfanos, cada uno con su evidencia
   ✔ ningún ticket huérfano y todos los verificadores pasan
 [26/26] capacidad · el documento coincide con el cálculo de la Regla 33
-  ✔ capacidad 62.57 % (documento 62.57 %, tolerancia 1)
+  ✔ capacidad 40.72 % (documento 40.72 %, tolerancia 1)
 
 TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 ```

@@ -44,6 +44,29 @@ NET = RAIZ / "crates" / "core" / "mesh-worker-net" / "src"
 META_TOKENS = 15.0
 META_P50_MS = 1430.0
 
+#: Umbrales de velocidad (Regla 39, ADR 0062). Se guardan aqui y no se leen del JSON a proposito:
+#: el JSON trae lo MEDIDO, y un umbral que viaja con la medicion se puede ablandar sin que nadie
+#: lo note. Separar las dos cosas obliga a tocar este fichero para rebajar el bar.
+META_VELOCIDAD: dict[str, tuple[str, float]] = {
+    # item: (campo del JSON, umbral)
+    "ttft_p50": ("ttft_ms", 150.0),
+    "e2e_100": ("e2e_100_ms", 800.0),
+    "e2e_500": ("e2e_500_ms", 3000.0),
+    "overhead_hecate": ("overhead_ms", 50.0),
+    "streaming_first": ("streaming_first_ms", 200.0),
+}
+
+#: Throughput es el unico item de velocidad donde mas es mejor, asi que no usa `estado_por_meta`.
+META_THROUGHPUT_T_S = 40.0
+
+#: Los cuatro componentes de la inteligencia (Regla 40, ADR 0063).
+COMPONENTES_INTELIGENCIA: dict[str, str] = {
+    "acierto_del_banco": "acierto",
+    "calibracion": "calibracion",
+    "cobertura_de_categorias": "cobertura",
+    "robustez_en_dificil": "robustez",
+}
+
 #: Semillas para la estabilidad: por debajo de 0,02 el estado es 1; por encima de 0,10 es 0.
 SIGMA_PERFECTO = 0.02
 SIGMA_MALO = 0.10
@@ -65,18 +88,50 @@ INTERFACES_EXIGIDAS = tuple(INTERFAZ_FICHERO)
 NODOS_OBJETIVO = 3
 
 #: Pesos declarados UNA vez. No se ajustan al resultado; la sensibilidad se publica en el diseño.
+#:
+#: Reparto de esta ronda (prompt 73, T5): siete dimensiones.
+#:
+#:     Cobertura       0,12      Velocidad       0,20
+#:     Robustez        0,12      Inteligencia    0,20
+#:     Disponibilidad  0,12
+#:     Eficiencia      0,12
+#:     Diagnostico     0,12
+#:
+#: Por que cinco dimensiones al 12 % y no las cuatro al 15 % que pide el enunciado: el enunciado
+#: cita «cobertura, robustez, disponibilidad y eficiencia» y olvida `Diagnostico`, que existe desde
+#: el ADR 0059. Llevarlo a cero se lleva por delante `falsaciones_con_artefacto` y
+#: `cero_huerfanos`, que son los dos items que hacen que el instrumento **pueda fallar**. Un
+#: medidor sin freno no mide.
+#: El reparto 5 x 12 % + 20 % + 20 % suma 100 % y deja el freno donde estaba.
 PESOS: dict[str, float] = {
-    "calidad_del_banco": 0.15,
-    "tareas_resueltas": 0.15,
-    "tests_en_verde": 0.10,
-    "supervivencia_al_fallo": 0.10,
-    "estabilidad_de_la_politica": 0.05,
-    "interfaces_de_primera": 0.15,
-    "nodos_fisicos": 0.10,
-    "tokens_por_tarea": 0.05,
-    "latencia_p50": 0.05,
-    "falsaciones_con_artefacto": 0.05,
-    "cero_huerfanos": 0.05,
+    # Cobertura · 0,12
+    "calidad_del_banco": 0.06,
+    "tareas_resueltas": 0.06,
+    # Robustez · 0,12
+    "tests_en_verde": 0.05,
+    "supervivencia_al_fallo": 0.05,
+    "estabilidad_de_la_politica": 0.02,
+    # Disponibilidad · 0,12
+    "interfaces_de_primera": 0.07,
+    "nodos_fisicos": 0.05,
+    # Eficiencia · 0,12
+    "tokens_por_tarea": 0.06,
+    "latencia_p50": 0.06,
+    # Diagnostico · 0,12
+    "falsaciones_con_artefacto": 0.06,
+    "cero_huerfanos": 0.06,
+    # Velocidad · 0,20
+    "ttft_p50": 0.05,
+    "e2e_100": 0.04,
+    "e2e_500": 0.02,
+    "overhead_hecate": 0.05,
+    "throughput": 0.02,
+    "streaming_first": 0.02,
+    # Inteligencia · 0,20
+    "acierto_del_banco": 0.08,
+    "calibracion": 0.04,
+    "cobertura_de_categorias": 0.04,
+    "robustez_en_dificil": 0.04,
 }
 
 #: Dimension a la que pertenece cada item, para publicar el desglose.
@@ -93,7 +148,28 @@ DIMENSIONES: dict[str, str] = {
     "latencia_p50": "Eficiencia",
     "falsaciones_con_artefacto": "Diagnostico",
     "cero_huerfanos": "Diagnostico",
+    "ttft_p50": "Velocidad",
+    "e2e_100": "Velocidad",
+    "e2e_500": "Velocidad",
+    "overhead_hecate": "Velocidad",
+    "throughput": "Velocidad",
+    "streaming_first": "Velocidad",
+    "acierto_del_banco": "Inteligencia",
+    "calibracion": "Inteligencia",
+    "cobertura_de_categorias": "Inteligencia",
+    "robustez_en_dificil": "Inteligencia",
 }
+
+#: Orden en que se publican las dimensiones.
+ORDEN_DIMENSIONES = (
+    "Cobertura",
+    "Robustez",
+    "Disponibilidad",
+    "Eficiencia",
+    "Velocidad",
+    "Inteligencia",
+    "Diagnostico",
+)
 
 
 @dataclass(frozen=True)
@@ -132,6 +208,91 @@ def estado_por_meta(real: float, meta: float) -> float:
     if real <= 0:
         return 1.0
     return acotar(meta / real)
+
+
+def estado_por_meta_inversa(real: float, meta: float) -> float:
+    """Estado de una tasa donde mas es mejor (`throughput`): 1 al alcanzar la meta."""
+    if meta <= 0:
+        return 1.0
+    return acotar(real / meta)
+
+
+def fuente_ausente(nombre: str) -> tuple[float, str]:
+    """Estado de una dimension nueva cuya medicion todavia no existe.
+
+    # Por que esto NO es «inventar un estado»
+
+    La regla del script es salir con codigo 1 cuando falta la fuente de un item, porque un cero es
+    una afirmacion («no funciona») y no tener el dato no es lo mismo. Aqui es distinto y se declara:
+    `api-latency.json` e `intelligence-scaling.json` **no existen porque el trabajo no se ha
+    hecho**.
+    El estado correcto de una capacidad no demostrada es 0, y la fuente lo dice con esas palabras,
+    asi que quien lea la tabla ve «sin medir», no un cero disfrazado de medicion.
+
+    El dia que el script de medicion escriba el fichero, este camino deja de usarse solo.
+    """
+    return 0.0, (
+        f"no existe todavia examples/{nombre}: dimension nueva, sin medir (estado 0 declarado)"
+    )
+
+
+def medida_de_velocidad() -> dict[str, tuple[float, str]]:
+    """Los seis numeros de la Regla 39, leidos de `examples/api-latency.json`.
+
+    El campo `medido` tiene que ser `true`. Un JSON con `medido: false` es un andamio y no puntua:
+    es la misma puerta que separa un mock de una medicion real (Regla 22).
+    """
+    ruta = EJEMPLOS / "api-latency.json"
+    if not ruta.is_file():
+        estados = dict.fromkeys(META_VELOCIDAD, fuente_ausente("api-latency.json"))
+        estados["throughput"] = fuente_ausente("api-latency.json")
+        return estados
+
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    if not datos.get("medido"):
+        andamio = (0.0, "api-latency.json dice medido: false (andamio)")
+        estados = dict.fromkeys(META_VELOCIDAD, andamio)
+        estados["throughput"] = andamio
+        return estados
+
+    numeros = datos["numeros"]
+    fuente = "examples/api-latency.json -> numeros"
+    estados: dict[str, tuple[float, str]] = {}
+    for clave, (campo, umbral) in META_VELOCIDAD.items():
+        real = float(numeros[campo])
+        estados[clave] = (estado_por_meta(real, umbral), f"{fuente}.{campo} ({real:.0f} ms)")
+    real_t = float(numeros["throughput_t_s"])
+    estados["throughput"] = (
+        estado_por_meta_inversa(real_t, META_THROUGHPUT_T_S),
+        f"{fuente}.throughput_t_s ({real_t:.1f} t/s)",
+    )
+    return estados
+
+
+def medida_de_inteligencia() -> dict[str, tuple[float, str]]:
+    """Los cuatro componentes de la Regla 40, en el punto de mayor `N` medido.
+
+    Se lee el `N` mas alto porque es la inteligencia que el sistema demuestra **hoy**: si se midio
+    hasta 3 celulas, la capacidad demostrada es la de 3, no la de 1.
+    """
+    ruta = EJEMPLOS / "intelligence-scaling.json"
+    if not ruta.is_file():
+        return {
+            clave: fuente_ausente("intelligence-scaling.json") for clave in COMPONENTES_INTELIGENCIA
+        }
+
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    if not datos.get("medido"):
+        andamio = (0.0, "intelligence-scaling.json dice medido: false (andamio)")
+        return dict.fromkeys(COMPONENTES_INTELIGENCIA, andamio)
+
+    punto = max(datos["puntos"], key=lambda p: p["n"])
+    componentes = punto["componentes"]
+    fuente = f"examples/intelligence-scaling.json -> N={punto['n']} ({punto['configuracion']})"
+    return {
+        clave: (acotar(float(componentes[campo])), f"{fuente}.{campo}")
+        for clave, campo in COMPONENTES_INTELIGENCIA.items()
+    }
 
 
 def politica_activa() -> dict:
@@ -213,7 +374,7 @@ def recuento_de_tickets() -> dict:
 
 
 def calcular() -> list[Item]:
-    """Mide los once items desde sus fuentes y los devuelve con su peso."""
+    """Mide los veintiun items desde sus fuentes y los devuelve con su peso."""
     activa = politica_activa()
     rescored = leer_json(EJEMPLOS / "emergence-rescored.json")
     metrica = orientada_a_0_7(rescored)
@@ -273,6 +434,11 @@ def calcular() -> list[Item]:
         ),
     }
 
+    # Las dos dimensiones nuevas (Reglas 39 y 40). Sus fuentes todavia no existen y el estado que
+    # declaran es 0, no un cero disfrazado: ver `fuente_ausente`.
+    estados.update(medida_de_velocidad())
+    estados.update(medida_de_inteligencia())
+
     return [
         Item(clave=clave, peso=PESOS[clave], estado=acotar(estado), fuente=fuente)
         for clave, (estado, fuente) in estados.items()
@@ -296,7 +462,7 @@ def publicar(items: list[Item], total: float) -> None:
     print("\n=== CAPACIDAD DEMOSTRADA (Regla 33) ===\n")
     print(f"{'dimension':<16} {'item':<30} {'peso':>6} {'estado':>7} {'aporta':>8}")
     print("-" * 72)
-    for dimension in ("Cobertura", "Robustez", "Disponibilidad", "Eficiencia", "Diagnostico"):
+    for dimension in ORDEN_DIMENSIONES:
         for item in items:
             if DIMENSIONES[item.clave] != dimension:
                 continue

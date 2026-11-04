@@ -24,10 +24,18 @@ def ejecutar(capacidad: str | None) -> tuple[bool, str]:
     respaldo.write_text(original, encoding="utf-8")
     try:
         if capacidad is not None:
-            DOC.write_text(
-                original.replace("**CAPACIDAD: 62.57**", f"**CAPACIDAD: {capacidad}**"),
-                encoding="utf-8",
-            )
+            # Se rompe la linea **que declara la cifra**, sea cual sea, en vez de buscar un literal
+            # concreto. Antes decia `replace("**CAPACIDAD: 62.57**", ...)`, asi que al cambiar la
+            # cifra publicada (prompt 73: 62,57 -> 40,72) el control negativo dejaba de romper nada
+            # y habria dado un falso «no detecta». Un instrumento que se apaga solo no prueba.
+            roto = []
+            for linea in original.splitlines(keepends=True):
+                if "CAPACIDAD:" in linea and "PORCENTAJE:" not in linea:
+                    sangria = linea[: len(linea) - len(linea.lstrip())]
+                    roto.append(f"{sangria}**CAPACIDAD: {capacidad}**\n")
+                else:
+                    roto.append(linea)
+            DOC.write_text("".join(roto), encoding="utf-8")
 
         calculo = subprocess.run(
             [sys.executable, "scripts/compute-capacity.py", "--quiet"],

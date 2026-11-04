@@ -1,36 +1,50 @@
-# Capacidad demostrada: 62,57 % — y por qué esta cifra no se compara con la anterior
+# Capacidad demostrada: 40,72 % — y por qué el número baja al hacerlo mejor
 
-> **Regla 33 del prompt 72.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
-> medición, y `verify.sh` (paso 26) falla si este documento dice otro.
+> **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
+> medición, y `verify.sh` (paso 26) falla si este documento dice otro. La Regla 38 añade el gate que
+> faltaba: **la capacidad tiene que subir ≥2 puntos por release o no hay release**.
 >
 > **La pregunta cambió.** La métrica anterior medía «cuánto del plan v4 se cumplió», y por eso bajó
 > cinco releases seguidos cuando una hipótesis se falsaba: de 37,56 a 36,56 por aprender que el
 > routing no funcionaba ([`progress-history.md`](progress-history.md),
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
-> un comando que lo demuestre**.
+> un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
 
-**CAPACIDAD: 62.57**
+**CAPACIDAD: 40.72**
 
 | dimensión | peso | estado | aporta |
 | --- | ---: | ---: | ---: |
-| Cobertura | 0,30 | 0,4216 | 0,1265 |
-| Robustez | 0,25 | 0,9751 | 0,2438 |
-| Disponibilidad | 0,25 | 0,3733 | 0,0933 |
-| Eficiencia | 0,10 | 0,6214 | 0,0621 |
-| Diagnóstico | 0,10 | 1,0000 | 0,1000 |
+| Cobertura | 0,12 | 0,4216 | 0,0506 |
+| Robustez | 0,12 | 0,9751 | 0,1170 |
+| Disponibilidad | 0,12 | 0,3733 | 0,0448 |
+| Eficiencia | 0,12 | 0,6214 | 0,0746 |
+| **Velocidad** | **0,20** | **0,0000** | **0,0000** |
+| **Inteligencia** | **0,20** | **0,0000** | **0,0000** |
+| Diagnóstico | 0,12 | 1,0000 | 0,1200 |
 
-**Cómo se lee:** el software que existe **funciona** (robustez 0,98: la puerta pasa, 1,43 % de
+**La cifra baja de 62,57 a 40,72 y eso es correcto.** No es una regresión del producto: es que el
+instrumento ahora pregunta dos cosas que antes no preguntaba —cuánto tarda y cuánto sabe— y la
+respuesta hoy es **cero medido**. Las fuentes (`examples/api-latency.json` y
+`examples/intelligence-scaling.json`) **no existen todavía**; el estado 0 es la afirmación honesta de
+que esas capacidades no están demostradas, y la columna `fuente` de la tabla del script lo dice con
+las palabras «sin medir».
+
+Es exactamente lo contrario del vicio que el ADR 0059 retiró: allí la cifra se movía **sin** trabajo;
+aquí se mueve **solo** con trabajo, y por eso el punto de partida es más bajo. Para volver a 62,57 %
+hacen falta **21,85 puntos** de velocidad e inteligencia reales, y la Regla 38 exige 23,85.
+
+**Cómo se lee:** el software que existe **funciona** (robustez 0,9751: la puerta pasa, 1,43 % de
 peticiones perdidas, σ 0,0277) y está **bien entendido** (diagnóstico 1,00: 151 tickets con
 verificador, 0 huérfanos). Lo que falta es **calidad de respuesta** (0,5645 de nota media, 28 % de
-tareas resueltas) y **caminos** (2 de 5 interfaces, 1 de 3 placas).
+tareas resueltas), **caminos** (2 de 5 interfaces, 1 de 3 placas) y ahora también **velocidad e
+inteligencia medidas**, que es lo que esta ronda ataca.
 
-**Cómo NO se lee:** no significa «el producto está al 63 %». La tabla completa, con la justificación
+**Cómo NO se lee:** no significa «el producto está al 41 %». La tabla completa, con la justificación
 de cada peso y la sensibilidad, está en
 [`../architecture/capacity-metric.md`](../architecture/capacity-metric.md).
 
-> **No es comparable con el 36,56 % anterior.** Son cantidades distintas: aquélla era «fracción del
-> plan cumplido» con techo 65 (el 35 % del peso era hardware a cero); ésta es «capacidad demostrada»
-> con techo 100. Ponerlas en la misma línea del tiempo sería el error que el diagnóstico denuncia.
+> **Tampoco es comparable con el 36,56 % de la métrica retirada.** Son cantidades distintas: aquélla
+> era «fracción del plan cumplido» con techo 65 (el 35 % del peso era hardware a cero).
 
 > **La cifra retirada, por si alguna herramienta la cita.** El cálculo viejo sigue existiendo para no
 > romper la cadena de `progress-inputs.json`, y da **PORCENTAJE: 36.56**. Se conserva como registro de

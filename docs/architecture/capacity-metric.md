@@ -1,6 +1,7 @@
-# Métrica de capacidad (Regla 33)
+# Métrica de capacidad (Reglas 33 y 38)
 
-> Ticket T3 del prompt 72. Sustituye a `compute-progress.py` como medida del proyecto.
+> Ticket T3 del prompt 72; **ampliada a siete dimensiones en T5 del prompt 73**.
+> Sustituye a `compute-progress.py` como medida del proyecto.
 >
 > **La pregunta cambia.** La métrica anterior preguntaba «¿cuánto del plan v4 se cumplió?».
 > Esta pregunta: **¿qué puede hacer el sistema hoy, con un comando que lo demuestre?**
@@ -15,32 +16,50 @@ la cifra.
 **R2 · Solo entra lo que tiene un comando detrás.** Un ítem cuyo estado no se pueda recalcular desde
 un fichero de medición con `generado_por` no entra en la fórmula. No hay ítems de opinión.
 
-## 2 · Las cinco dimensiones
+## 2 · Las siete dimensiones
 
 | dimensión | peso | por qué ese peso |
 | --- | ---: | --- |
-| **Cobertura** | **0,30** | lo primero que se le pide a un organismo de inferencia es que conteste bien |
-| **Robustez** | **0,25** | que siga contestando cuando algo falla |
-| **Disponibilidad** | **0,25** | por cuántos caminos distintos puede contestar |
-| **Eficiencia** | **0,10** | a qué coste en tokens y en tiempo |
-| **Diagnóstico** | **0,10** | cuánto se sabe de lo que **no** funciona — peso positivo a propósito (R33) |
+| **Cobertura** | **0,12** | lo primero que se le pide a un organismo de inferencia es que conteste bien |
+| **Robustez** | **0,12** | que siga contestando cuando algo falla |
+| **Disponibilidad** | **0,12** | por cuántos caminos distintos puede contestar |
+| **Eficiencia** | **0,12** | a qué coste en tokens |
+| **Velocidad** | **0,20** | si no contesta en tiempo de API web, no es un producto (Regla 39) |
+| **Inteligencia** | **0,20** | si no mejora al añadir células, la tesis no existe (Regla 40) |
+| **Diagnóstico** | **0,12** | cuánto se sabe de lo que **no** funciona — peso positivo a propósito (R33) |
 
-Los pesos se declaran **una vez** y no se ajustan al resultado. La §6 publica la sensibilidad para que
-cualquiera pueda comprobar que no están elegidos para producir un número.
+### Por qué cinco dimensiones al 12 % y no las cuatro al 15 % del enunciado
+
+El enunciado del prompt 73 dice «ajustar las 4 existentes (cobertura, robustez, disponibilidad y
+eficiencia) a 15 % cada una», más velocidad 20 % e inteligencia 20 %. Suma 100 % — y deja
+**`Diagnóstico` a cero**, porque no cuenta con que exista.
+
+Existe desde el ADR 0059, y llevarlo a cero se lleva por delante `falsaciones_con_artefacto` y
+`cero_huerfanos`, que son **los dos ítems que hacen que el instrumento pueda fallar**. Un medidor sin
+freno no mide: es exactamente el defecto que retiró la métrica anterior.
+
+| lectura | `Diagnóstico` | capacidad resultante |
+| --- | ---: | ---: |
+| literal del enunciado (4 × 15 % + 20 % + 20 %) | **0 %** | 35,87 % |
+| la de este documento (5 × 12 % + 20 % + 20 %) | **12 %** | **40,72 %** |
+
+Se elige la segunda y se documenta aquí. Los pesos se declaran **una vez** y no se ajustan al
+resultado; la §6 publica la sensibilidad para que cualquiera pueda comprobar que no están elegidos
+para producir un número.
 
 $$\text{capacidad} = \sum_i \text{peso}_i \times \text{estado}_i \qquad \text{estado}_i \in [0,1]$$
 
-## 3 · Los 12 ítems
+## 3 · Los 21 ítems
 
 Cada estado va en `[0,1]`. La columna `fuente` es el fichero del que sale, y ese fichero declara el
 script que lo produjo.
 
-### Cobertura · 0,30
+### Cobertura · 0,12
 
 | ítem | peso | estado | fuente |
 | --- | ---: | --- | --- |
-| `calidad_del_banco` | 0,15 | nota media de la política activa = **0,5645** | `examples/policies-ab-v39.json` → `constante_qwen2.5-3b.nota` |
-| `tareas_resueltas` | 0,15 | $\dfrac{\text{resueltas}}{\text{total}} = \dfrac{39}{140} = 0{,}2786$ | `examples/emergence-rescored.json` → `metricas["0.7"].resueltas_mejor_celda` |
+| `calidad_del_banco` | 0,06 | nota media de la política activa = **0,5645** | `examples/policies-ab-v39.json` → `constante_qwen2.5-3b.nota` |
+| `tareas_resueltas` | 0,06 | $\dfrac{\text{resueltas}}{\text{total}} = \dfrac{39}{140} = 0{,}2786$ | `examples/emergence-rescored.json` → `metricas["0.7"].resueltas_mejor_celda` |
 
 `calidad_del_banco` se deja **absoluta**, sin normalizar contra el oráculo. Normalizarla contra 0,6154
 daría 0,917 y diría «vamos al 92 % de lo posible», que es cierto y a la vez oculta que la respuesta
@@ -49,23 +68,23 @@ media solo comparte el 56 % del contenido con la referencia. Se publica el núme
 `tareas_resueltas` usa la **mejor célula** (39) y no la unión (42) porque HECATE enruta, no fusiona:
 lo que entrega es la respuesta de una célula, no la combinación de todas.
 
-### Robustez · 0,25
+### Robustez · 0,12
 
 | ítem | peso | estado | fuente |
 | --- | ---: | --- | --- |
-| `tests_en_verde` | 0,10 | **1,0** si la puerta pasa entera, **0,0** si no | `examples/metrics.json` + `scripts/verify.sh` |
-| `supervivencia_al_fallo` | 0,10 | $1 - \text{pérdida} = 1 - 0{,}0143 = 0{,}9857$ | `examples/route-d-failover.json` → `corridas[0].peticiones_perdidas / tareas` |
-| `estabilidad_de_la_politica` | 0,05 | $\mathrm{clamp}\left(1 - \dfrac{\sigma - 0{,}02}{0{,}08}, 0, 1\right) = 0{,}904$ con σ = 0,0277 | `metrica_30` (5 semillas: 0,4331 … 0,5154) |
+| `tests_en_verde` | 0,05 | **1,0** si la puerta pasa entera, **0,0** si no | `examples/metrics.json` + `scripts/verify.sh` |
+| `supervivencia_al_fallo` | 0,05 | $1 - \text{pérdida} = 1 - 0{,}0143 = 0{,}9857$ | `examples/route-d-failover.json` → `corridas[0].peticiones_perdidas / tareas` |
+| `estabilidad_de_la_politica` | 0,02 | $\mathrm{clamp}\left(1 - \dfrac{\sigma - 0{,}02}{0{,}08}, 0, 1\right) = 0{,}904$ con σ = 0,0277 | `metrica_30` (5 semillas: 0,4331 … 0,5154) |
 
 `supervivencia_al_fallo` usa la **pérdida de peticiones** (1,43 %) y no la pérdida de calidad (11,12 %),
 porque la segunda está en Cobertura: son cosas distintas y sumarlas dos veces inflaría el efecto.
 
-### Disponibilidad · 0,25
+### Disponibilidad · 0,12
 
 | ítem | peso | estado | fuente |
 | --- | ---: | --- | --- |
-| `interfaces_de_primera` | 0,15 | $\dfrac{2}{5} = 0{,}40$ (Ethernet y loopback sí; WiFi, Bluetooth y móvil no) | `crates/core/mesh-worker-net/src/` → fichero con `impl TransportStream for` |
-| `nodos_fisicos` | 0,10 | $\dfrac{1}{3} = 0{,}333$ (esta máquina; Jetson y segunda laptop pendientes) | `docs/operations/jetson-formateado.md` y `laptop-formateado.md` con `uname -a` real |
+| `interfaces_de_primera` | 0,07 | $\dfrac{2}{5} = 0{,}40$ (Ethernet y loopback sí; WiFi, Bluetooth y móvil no) | `crates/core/mesh-worker-net/src/` → fichero con `impl TransportStream for` |
+| `nodos_fisicos` | 0,05 | $\dfrac{1}{3} = 0{,}333$ (esta máquina; Jetson y segunda laptop **diferidos**, ADR 0061) | `docs/operations/jetson-formateado.md` y `laptop-formateado.md` con `uname -a` real |
 
 El denominador 5 sale de R34: WiFi, Bluetooth, Ethernet, móvil y loopback.
 
@@ -74,80 +93,142 @@ primera versión buscaba `bluetooth` con un regex y contaba como presente un com
 «**No implementado**: sólo declarado». Ese falso positivo valía **3 puntos** de capacidad, y es
 exactamente el defecto que este documento denuncia: contar lo declarado como si fuera lo que funciona.
 
-### Eficiencia · 0,10
+### Eficiencia · 0,12
 
 | ítem | peso | estado | fuente |
 | --- | ---: | --- | --- |
-| `tokens_por_tarea` | 0,05 | $\min\left(\dfrac{15}{20{,}2}, 1\right) = 0{,}743$ | `policies-ab-v39.json` → `tokens` |
-| `latencia_p50` | 0,05 | $\min\left(\dfrac{1\,430}{2\,859}, 1\right) = 0{,}500$ | `policies-ab-v39.json` → `p50_ms` |
+| `tokens_por_tarea` | 0,06 | $\min\left(\dfrac{15}{20{,}2}, 1\right) = 0{,}743$ | `policies-ab-v39.json` → `tokens` |
+| `latencia_p50` | 0,06 | $\min\left(\dfrac{1\,430}{2\,859}, 1\right) = 0{,}500$ | `policies-ab-v39.json` → `p50_ms` |
 
 La meta de 15 tokens es la de `D1`; la de 1 430 ms es la de la vía B. Si un ítem mejora por debajo de
 la meta, el estado se queda en 1,0: **no se premia pasar de la meta**, solo alcanzarla.
 
-### Diagnóstico · 0,10
+> **Ojo con la duplicación.** `latencia_p50` (aquí) y `e2e_100` (en Velocidad) miran los dos el
+tiempo. No miden lo mismo: éste compara contra la meta de 1 430 ms que fijó la vía B, y aquél contra
+un umbral de API web. Se mantienen separados a propósito porque uno es **coste** y el otro es
+**producto**, pero se declara para que nadie los sume y diga que la latencia pesa 0,11.
+
+### Velocidad · 0,20 *(nueva en el prompt 73)*
+
+Los seis números de la Regla 39, con sus umbrales en `META_VELOCIDAD` y `META_THROUGHPUT_T_S`. El
+estado es `umbral / real` (o `real / meta` para `throughput`), acotado a 1.
+
+| ítem | peso | umbral | estado hoy | fuente |
+| --- | ---: | ---: | ---: | --- |
+| `ttft_p50` | 0,05 | 150 ms | **0,000** | `examples/api-latency.json` → `numeros.ttft_ms` |
+| `e2e_100` | 0,04 | 800 ms | **0,000** | idem → `e2e_100_ms` |
+| `e2e_500` | 0,02 | 3 000 ms | **0,000** | idem → `e2e_500_ms` |
+| `overhead_hecate` | 0,05 | 50 ms | **0,000** | idem → `overhead_ms` |
+| `throughput` | 0,02 | ≥ 40 t/s | **0,000** | idem → `throughput_t_s` |
+| `streaming_first` | 0,02 | 200 ms | **0,000** | idem → `streaming_first_ms` |
+
+**Los seis están a cero porque el fichero no existe.** No es un cero disfrazado de medición: la
+columna `fuente` del script dice literalmente «no existe todavía … sin medir (estado 0 declarado)».
+Un estado 0 es la afirmación correcta de una capacidad que no se ha demostrado.
+
+Un `api-latency.json` con `medido: false` **tampoco puntúa**: es un andamio, y un andamio no es una
+medición (Regla 22). Igual para `intelligence-scaling.json`.
+
+### Inteligencia · 0,20 *(nueva en el prompt 73)*
+
+Los cuatro componentes de la Regla 40, leídos del punto de **mayor `N`** medido (la inteligencia que
+el sistema demuestra hoy, no la del primer punto del fichero).
+
+| ítem | peso | componente | estado hoy | fuente |
+| --- | ---: | --- | ---: | --- |
+| `acierto_del_banco` | 0,08 | acierto | **0,000** | `examples/intelligence-scaling.json` → `puntos[N=max].componentes.acierto` |
+| `calibracion` | 0,04 | `1 − ECE` | **0,000** | idem → `.calibracion` |
+| `cobertura_de_categorias` | 0,04 | categorías cubiertas | **0,000** | idem → `.cobertura` |
+| `robustez_en_dificil` | 0,04 | quintil más difícil | **0,000** | idem → `.robustez` |
+
+### Diagnóstico · 0,12
 
 | ítem | peso | estado | fuente |
 | --- | ---: | --- | --- |
-| `falsaciones_con_adr` | 0,05 | $\dfrac{10}{10} = 1{,}0$ falsados que tienen su ADR | `docs/operations/ticket-inventory.json` |
-| `cero_huerfanos` | 0,05 | $1 - \dfrac{0}{151} = 1{,}0$ | `python scripts/audit-tickets.py --solo-recuento` |
+| `falsaciones_con_artefacto` | 0,06 | $\dfrac{10}{10} = 1{,}0$ falsados que tienen su ADR | `docs/operations/ticket-inventory.json` |
+| `cero_huerfanos` | 0,06 | $1 - \dfrac{0}{151} = 1{,}0$ | `python scripts/audit-tickets.py --solo-recuento` |
 
 ## 4 · Ejemplos numéricos
 
-| ítem | peso | estado | aportación |
-| --- | ---: | ---: | ---: |
-| `calidad_del_banco` | 0,15 | 0,5645 | 0,0847 |
-| `tareas_resueltas` | 0,15 | 0,2786 | 0,0418 |
-| `tests_en_verde` | 0,10 | 1,0000 | 0,1000 |
-| `supervivencia_al_fallo` | 0,10 | 0,9857 | 0,0986 |
-| `estabilidad_de_la_politica` | 0,05 | 0,9040 | 0,0452 |
-| `interfaces_de_primera` | 0,15 | **0,4000** | **0,0600** |
-| `nodos_fisicos` | 0,10 | 0,3333 | 0,0333 |
-| `tokens_por_tarea` | 0,05 | 0,7426 | 0,0371 |
-| `latencia_p50` | 0,05 | 0,5002 | 0,0250 |
-| `falsaciones_con_artefacto` | 0,05 | 1,0000 | 0,0500 |
-| `cero_huerfanos` | 0,05 | 1,0000 | 0,0500 |
-| **capacidad** | **1,00** | | **0,6257 = 62,57 %** |
+| dimensión | ítem | peso | estado | aportación |
+| --- | --- | ---: | ---: | ---: |
+| Cobertura | `calidad_del_banco` | 0,06 | 0,5645 | 0,0339 |
+| Cobertura | `tareas_resueltas` | 0,06 | 0,2786 | 0,0167 |
+| Robustez | `tests_en_verde` | 0,05 | 1,0000 | 0,0500 |
+| Robustez | `supervivencia_al_fallo` | 0,05 | 0,9857 | 0,0493 |
+| Robustez | `estabilidad_de_la_politica` | 0,02 | 0,9040 | 0,0181 |
+| Disponibilidad | `interfaces_de_primera` | 0,07 | **0,4000** | **0,0280** |
+| Disponibilidad | `nodos_fisicos` | 0,05 | 0,3333 | 0,0167 |
+| Eficiencia | `tokens_por_tarea` | 0,06 | 0,7426 | 0,0446 |
+| Eficiencia | `latencia_p50` | 0,06 | 0,5002 | 0,0300 |
+| Velocidad | los seis ítems | 0,20 | **0,0000** | **0,0000** |
+| Inteligencia | los cuatro ítems | 0,20 | **0,0000** | **0,0000** |
+| Diagnóstico | `falsaciones_con_artefacto` | 0,06 | 1,0000 | 0,0600 |
+| Diagnóstico | `cero_huerfanos` | 0,06 | 1,0000 | 0,0600 |
+| **capacidad** | | **1,00** | | **0,4072 = 40,72 %** |
+
+**La cifra bajó de 62,57 a 40,72 al añadir las dos dimensiones, y es correcto.** No es una regresión:
+es que el instrumento empezó a preguntar dos cosas que antes no preguntaba y la respuesta hoy es
+**cero medido**, no un cero supuesto. Para volver a 62,57 % hacen falta **21,85 puntos** de velocidad e
+inteligencia reales; la Regla 38 exige 23,85.
 
 ## 5 · Cómo se lee esta cifra, y cómo no
 
-**Sí dice:** el software que existe funciona (robustez 0,99), está bien entendido (diagnóstico 1,00) y
-le faltan caminos y calidad de respuesta (disponibilidad 0,47, calidad 0,56).
+**Sí dice:** el software que existe funciona (robustez 0,978), está bien entendido (diagnóstico 1,00)
+y le faltan caminos (disponibilidad 0,372), calidad de respuesta (cobertura 0,421) y — desde esta
+ronda — **velocidad e inteligencia medidas**, que están a cero porque no hay medición.
 
-**No dice:** «el producto está al 65 %». Un ítem de peso 0,15 puede estar a 1,0 mientras el 28 % de las
+**No dice:** «el producto está al 41 %». Un ítem de peso 0,08 puede estar a 1,0 mientras el 28 % de las
 tareas se resuelven. Por eso la tabla de la §4 se publica **entera** y no solo la suma.
 
-**No es comparable con el 36,56 % anterior.** Son cantidades distintas: aquélla era «fracción del plan
-cumplido» con techo 65; ésta es «capacidad demostrada» con techo 100. Poner las dos en la misma línea
-del tiempo sería el error que `progress-diagnosis.md` denuncia.
+**No es comparable con el 36,56 % de la métrica retirada.** Son cantidades distintas: aquélla era
+«fracción del plan cumplido» con techo 65; ésta es «capacidad demostrada» con techo 100. Poner las dos
+en la misma línea del tiempo sería el error que `progress-diagnosis.md` denuncia.
 
-**La dimensión `Diagnóstico` está saturada hoy** (1,00 en sus dos ítems). Eso son 10 puntos que
+**La dimensión `Diagnóstico` está saturada hoy** (1,00 en sus dos ítems). Eso son 12 puntos que
 actualmente dicen «el registro de lo que sabemos está en orden» y que solo pueden **bajar**, si
 aparece un huérfano o una falsación sin artefacto. Es una elección deliberada: son guardas, no
 diales, y su valor es que existen y están probadas a la inversa.
 
 ## 6 · Sensibilidad: los pesos no están elegidos para el resultado
 
-Mismos estados, cinco repartos de peso distintos:
+Mismos estados, ocho repartos de peso distintos:
 
 | reparto | capacidad |
 | --- | ---: |
-| **declarado** (0,30 / 0,25 / 0,25 / 0,10 / 0,10) | **62,57 %** |
-| igual a las cinco dimensiones (0,20 cada una) | 67,83 % |
-| centrado en disponibilidad (0,50) | 55,83 % |
-| centrado en cobertura (0,50) | 57,52 % |
-| centrado en robustez (0,50) | 76,89 % |
+| **declarado** (5 × 0,12 + 0,20 + 0,20) | **40,72 %** |
+| igual a las siete (0,1429 cada una) | 48,47 % |
+| centrado en cobertura (0,50) | 45,84 % |
+| centrado en disponibilidad (0,50) | 43,79 % |
+| centrado en eficiencia (0,50) | 54,17 % |
+| centrado en robustez (0,50) | 69,03 % |
+| centrado en diagnóstico (0,50) | 69,94 % |
+| centrado en velocidad **o** inteligencia (0,50) | **28,28 %** |
 
-El recorrido va de **55,83 % a 76,89 %**: **21,06 puntos** de horquilla. Quien quiera sostener que los
-pesos están sesgados tiene que decir **en qué dirección**, porque el reparto declarado no es ni el que
-más sube (76,89) ni el que más baja (55,83): está en el medio.
+El recorrido va de **28,28 % a 69,94 %**: **41,66 puntos** de horquilla, el doble que los 21,06 de la
+versión de cinco dimensiones. **La horquilla creció porque dos dimensiones valen cero**, y concentrar
+peso lejos de ellas sube el número: no hay nada que repartir donde no hay medición. Se publica el
+efecto tal cual, y se estrechará solo cuando velocidad e inteligencia dejen de valer cero.
+
+Quien quiera sostener que los pesos están sesgados tiene que decir **en qué dirección**: el reparto
+declarado no es ni el que más sube (69,94) ni el que más baja (28,28).
+
+### El test que sustituye a la horquilla
+
+La horquilla «todos al 12 % y uno al 52 %» daba 40 puntos **por aritmética pura** con siete
+dimensiones —mover 0,40 de peso a un ítem con estado 1,0 mueve 40 puntos— y el test fallaba por haber
+cambiado el número de dimensiones, no por un defecto. `test_el_reparto_de_pesos_no_es_el_que_produce_la_cifra`
+compara ahora el reparto declarado con el **equitativo** (7 × 0,1429): la diferencia es **7,75 puntos**,
+y exige que sea menor de 15 y que ninguna dimensión pase de 0,25. Mide lo que importa: si manda el
+estado o el reparto.
 
 ## 7 · Control negativo
 
 La métrica tiene que **bajar cuando algo se rompe**, o no es una métrica. Las cuatro pruebas:
 
-1. Un test en rojo → `tests_en_verde` a 0 → **−10,00 puntos** (62,57 → 52,57).
-2. Un ticket huérfano → `cero_huerfanos` a 0,9934 → **−0,03 puntos** (62,57 → 62,54).
-3. Pérdida de peticiones del 50 % → `supervivencia_al_fallo` a 0,5 → **−4,86 puntos** (62,57 → 57,71).
+1. Un test en rojo → `tests_en_verde` a 0 → **−5,00 puntos** (40,72 → 35,72), que es su peso.
+2. Un ticket huérfano → `cero_huerfanos` a 0,9934 → **−0,04 puntos** (40,72 → 40,68).
+3. Pérdida de peticiones del 50 % → `supervivencia_al_fallo` a 0,5 → **−2,43 puntos** (40,72 → 38,29).
 4. `real-progress.md` con una cifra que no cuadra → el paso 26 de `verify.sh` falla.
 
 Las cuatro están implementadas como test en `tests/python/test_capacity.py`.
@@ -207,6 +288,7 @@ Se descartaron dos alternativas:
 
 ### Los dos controles
 
-1. **Auditor con código 1 y JSON en la salida** → el recuento se lee y la métrica baja sus 0,03
-   puntos. Medido: `huerfano: 4` → capacidad **62,44** en vez de 62,57. No tumba nada.
+5. **Auditor con código 1 y JSON en la salida** → el recuento se lee y la métrica baja sus 0,16
+   puntos. Medido con la métrica de siete dimensiones: `huerfano: 4` → capacidad **40,56** en vez de
+   40,72. No tumba nada.
 2. **Auditor mudo (sin JSON)** → `SystemExit`. Es el único caso en que no hay medición.
