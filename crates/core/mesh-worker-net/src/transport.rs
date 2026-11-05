@@ -108,6 +108,13 @@ pub enum TransportBackend {
     /// Existe como variante para que la política de selección pueda nombrarlo y para que un
     /// despliegue pueda declarar que lo prefiere sin que el código finja hablarlo.
     Ble,
+    /// Enlace móvil (4G/LTE) con segmentación propia. Disponible en [`crate::movil`].
+    ///
+    /// Se añade **en el mismo cambio** que el motor, que es la condición que este mismo enum exige
+    /// desde la `v1.7.0`: una variante que siempre devuelve error es un stub disfrazado. Aquí hay
+    /// motor de verdad —segmenta, reensambla y confirma sobre un socket real—; lo que no se ejerce
+    /// es la radio, y el motor lo declara con [`crate::movil::MovilStream::radio_ejercida`].
+    Movil,
     /// LoRa / LoRaWAN. **No implementado**: sólo declarado.
     ///
     /// Un enlace LoRa tiene un *duty cycle* regulado del 1 % y MTU de decenas de bytes: no
@@ -125,6 +132,7 @@ impl TransportBackend {
             Self::Quic => "quic",
             Self::Udp => "udp",
             Self::Ble => "ble",
+            Self::Movil => "movil",
             Self::LoRa => "lora",
         }
     }
@@ -148,6 +156,9 @@ impl TransportBackend {
             Self::Tcp | Self::Quic | Self::Udp => 250,
             // BLE: intervalo de conexión típico 7,5–30 ms; se usa el mínimo como referencia.
             Self::Ble => 7_500,
+            // Móvil: el perfil de la Regla 34 declara 50 ms de subida y 150 ms de bajada. Se usa
+            // el mayor de los dos, porque el ida y vuelta lo paga el que espera la respuesta.
+            Self::Movil => 150_000,
             // LoRaWAN clase A: la ventana de recepción tras transmitir domina el RTT. Las
             // cifras publicadas van de segundos a decenas de segundos; se declara 2 s como
             // orden de magnitud, y se marca como no medido aquí.
@@ -688,6 +699,10 @@ pub fn select_backend(preferred: TransportBackend) -> (TransportBackend, Option<
         // preferencia explícita y se deja constancia en el log del que la pidió, porque degradar
         // en silencio lo que alguien pidió sería peor que decirle que no hay TLS.
         TransportBackend::Udp => (TransportBackend::Udp, None),
+        // Móvil tiene motor desde el prompt 75: se honra sin degradar. Lo que no se ejerce es la
+        // radio, y eso lo declara el propio flujo con `radio_ejercida() == false`; degradar por
+        // eso sería confundir «no hay módem en este rig» con «el transporte no existe».
+        TransportBackend::Movil => (TransportBackend::Movil, None),
         TransportBackend::Ble | TransportBackend::LoRa => (
             TransportBackend::Tcp,
             Some(format!(
@@ -759,6 +774,15 @@ pub async fn open_strict(
                 reason: probe.reason,
             })
         }
+        // Mismo motivo que UDP: `TransportEngine` no lleva el reensamblado por segmento de
+        // [`crate::movil::MovilStream`], así que exponerlo aquí sería una versión incompleta del
+        // mismo transporte con el mismo nombre.
+        TransportBackend::Movil => Err(TransportError::Unsupported {
+            backend,
+            reason: "móvil se ofrece por los traits de flujo (TransportConnector); el motor de un \
+                     solo flujo no segmenta ni reensambla"
+                .to_owned(),
+        }),
         TransportBackend::Ble | TransportBackend::LoRa => Err(TransportError::Unsupported {
             backend,
             reason: format!(

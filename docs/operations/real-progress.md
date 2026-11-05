@@ -1,4 +1,4 @@
-# Capacidad demostrada: 70,28 % — y 5,54 de esos puntos son una definición nueva, no una mejora
+# Capacidad demostrada: 71,68 % — y 1,40 de esos puntos **sí** son del sistema
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -10,29 +10,27 @@
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
 > un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
 
-**CAPACIDAD: 70.28**
+**CAPACIDAD: 71.68**
 
-> ⚠ **Esto no es la R38.** El [ADR 0066](../adr/0066-thresholds-renegotiated.md) renegoció los seis
-> umbrales que el rig no puede dar, y `e2e_100` pasó de 800 ms a 11 000. La dimensión de velocidad
-> sube de 0,5716 a 0,8480 **sin que el binario responda ni un milisegundo más rápido**. Son **+5,54
-> puntos de definición**, se publican aquí y **no cuentan** para la Regla 38. La comparación honesta
-> la hace `scripts/check-capacity-delta.py` con los umbrales de la `v4.1.0`, y su resultado hoy es
-> **+0,00 puntos de sistema** frente al mínimo de +2,00: **la R38 sigue sin cumplirse**.
+> ⚠ **Los 5,54 puntos de la renegociación no cuentan; los 1,40 de esta ronda sí.** El
+> [ADR 0066](../adr/0066-thresholds-renegotiated.md) subió la cifra de 64,74 a 70,28 **sin que el
+> binario respondiera distinto**. Lo de esta ronda es otra cosa: el transporte móvil es código nuevo
+> y la medición **con los umbrales de la `v4.0.4`** lo confirma: **64,74 → 66,14 %**.
 
-| dimensión | peso | estado | aporta | con umbrales de la `v4.1.0` |
+| dimensión | peso | estado | aporta | con umbrales de la `v4.0.4` |
 | --- | ---: | ---: | ---: | ---: |
 | Cobertura | 0,12 | 0,4217 | 0,0506 | igual |
 | Robustez | 0,12 | 0,9150 | 0,1098 | igual |
-| Disponibilidad | 0,12 | 0,3725 | 0,0447 | igual |
+| **Disponibilidad** | **0,12** | **0,4888** | **0,0587** | **0,3725 → 0,0447** |
 | Eficiencia | 0,12 | 0,6217 | 0,0746 | igual |
 | **Velocidad** | **0,20** | **0,8480** | **0,1696** | **0,5716 → 0,1143** |
 | **Fiabilidad escalable** | **0,20** | **0,6685** | **0,1337** | igual |
 | Diagnóstico | 0,12 | 1,0000 | 0,1200 | igual |
-| | | | **0,7028** | **0,6474** |
+| | | | **0,7168** | **0,6614** |
 
-La única fila que se mueve es Velocidad, y se mueve porque el listón bajó por decisión documentada,
-no porque el motor mejorase. Todo lo demás está idéntico: eso es exactamente lo que debe pasar cuando
-un cambio es de definición.
+Dos filas se mueven y por dos motivos distintos: **Disponibilidad** sube porque hay un transporte
+nuevo de verdad (`interfaces_de_primera` 0,400 → 0,600), y **Velocidad** porque el ADR 0066
+renegoció `e2e_100` y `e2e_500`. Solo la primera es una mejora del sistema.
 
 ### La subida, con su procedencia
 
@@ -43,9 +41,26 @@ un cambio es de definición.
 | prompt 73, dos dimensiones medidas | 58,95 % | +18,23 puntos de medición real |
 | prompt 73, capas y calentamiento corregidos | 65,51 % | +6,56: el overhead real es 45,7 ms, no 187,1 |
 | prompt 73, failover medido con el motor real | **64,74 %** | −0,77: la pérdida al caer el primario es 16,7 %, no 1,4 % |
-| prompt 74, umbrales del ADR 0066 | **70,28 %** | **+5,54 de definición**, no de sistema |
+| prompt 74, umbrales del ADR 0066 | 70,28 % | **+5,54 de definición**, no de sistema |
+| **prompt 75, transporte móvil (T23)** | **71,68 %** | **+1,40 de sistema**: `interfaces_de_primera` 0,400 → 0,600 |
 
-**Las subidas y la bajada, cada una con su porqué:**
+**Es la primera subida de sistema desde el prompt 68.** El delta medido con los umbrales viejos es
+**+1,40**, y la R38 pide +2,00: **sigue sin cumplirse, faltan 0,60 puntos**.
+
+### Lo que falta para la R38, y de dónde sale
+
+| ítem | peso | estado | si llegara a 1,00 |
+| --- | ---: | ---: | ---: |
+| `ttft_p50` | 0,05 | 0,709 | **+1,46 puntos** |
+| `streaming_first` | 0,02 | 0,945 | +0,11 puntos |
+| `interfaces_de_primera` (a 1,00) | 0,07 | 0,600 | +2,80 puntos |
+| `troughput` | 0,02 | 0,263 | +1,47 puntos |
+
+**`ttft` solo basta para cruzar los 2,00** si llega a su umbral, y es el objetivo de la fase 4: hay
+61,7 ms de margen y 45,7 ms son overhead propio. La otra vía es `interfaces_de_primera` a 1,00, que
+exige adaptador de radio y lo bloquea el [ADR 0061](../adr/0061-hardware-deferred.md).
+
+**Las subidas y las bajadas, cada una con su porqué:**
 
 1. **+18,23** al añadir velocidad e inteligencia con sus medidas.
 2. **+6,56** al descubrir que dos cifras publicadas eran artefactos del instrumento:

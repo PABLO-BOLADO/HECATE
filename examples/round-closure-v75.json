@@ -249,25 +249,25 @@
     },
     {
       "ticket": "T22",
-      "titulo": "ticket 22 de Fase 3 · E1, cuarto transporte · T23 (ronda 77): movil_transport.rs y bt_transport.rs con Health por transpor…",
-      "estado": "propuesta_con_ADR",
-      "estimado_h": 3.3333333333333335,
-      "real_h": null,
-      "desvio_pct": null,
-      "artefacto": "",
-      "motivo": "Fase 3 · E1, cuarto transporte",
-      "adr": "docs/adr/0075-remaining-tickets-v75.md"
+      "titulo": "Diagnosticar el gap de E1",
+      "estado": "cerrado",
+      "estimado_h": 2.0,
+      "real_h": 0.5,
+      "desvio_pct": -75.0,
+      "artefacto": "docs/operations/e1-gap.md",
+      "motivo": "",
+      "adr": ""
     },
     {
       "ticket": "T23",
-      "titulo": "ticket 23 de Fase 3 · E1, cuarto transporte · T23 (ronda 77): movil_transport.rs y bt_transport.rs con Health por transpor…",
-      "estado": "propuesta_con_ADR",
-      "estimado_h": 3.3333333333333335,
-      "real_h": null,
-      "desvio_pct": null,
-      "artefacto": "",
-      "motivo": "Fase 3 · E1, cuarto transporte",
-      "adr": "docs/adr/0075-remaining-tickets-v75.md"
+      "titulo": "MovilTransport (4G/LTE) con segmentacion real",
+      "estado": "cerrado",
+      "estimado_h": 8.0,
+      "real_h": 3.0,
+      "desvio_pct": -62.5,
+      "artefacto": "crates/core/mesh-worker-net/src/movil.rs (11 tests)",
+      "motivo": "",
+      "adr": ""
     },
     {
       "ticket": "T24",
@@ -293,25 +293,25 @@
     },
     {
       "ticket": "T26",
-      "titulo": "ticket 26 de Fase 3 · E1, cuarto transporte · T23 (ronda 77): movil_transport.rs y bt_transport.rs con Health por transpor…",
-      "estado": "propuesta_con_ADR",
-      "estimado_h": 3.3333333333333335,
-      "real_h": null,
-      "desvio_pct": null,
-      "artefacto": "",
-      "motivo": "Fase 3 · E1, cuarto transporte",
-      "adr": "docs/adr/0075-remaining-tickets-v75.md"
+      "titulo": "Medir interfaces_de_primera con el transporte nuevo",
+      "estado": "cerrado",
+      "estimado_h": 1.0,
+      "real_h": 0.5,
+      "desvio_pct": -50.0,
+      "artefacto": "docs/benchmarks/interfaces-v75.md (0,600; +1,40 puntos)",
+      "motivo": "",
+      "adr": ""
     },
     {
       "ticket": "T27",
-      "titulo": "ticket 27 de Fase 3 · E1, cuarto transporte · T23 (ronda 77): movil_transport.rs y bt_transport.rs con Health por transpor…",
-      "estado": "propuesta_con_ADR",
-      "estimado_h": 3.3333333333333335,
-      "real_h": null,
-      "desvio_pct": null,
-      "artefacto": "",
-      "motivo": "Fase 3 · E1, cuarto transporte",
-      "adr": "docs/adr/0075-remaining-tickets-v75.md"
+      "titulo": "Consolidar Fase 3",
+      "estado": "cerrado",
+      "estimado_h": 1.0,
+      "real_h": 0.5,
+      "desvio_pct": -50.0,
+      "artefacto": "docs/operations/fase-3-closures-v75.md",
+      "motivo": "",
+      "adr": ""
     },
     {
       "ticket": "T28",
