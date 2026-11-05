@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=30
+STEP_TOTAL=36
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total: siete
 # pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 30-5=25, 30-7=23 y
 # 30-5-7=18. Estuvieron en 17, 15 y 9 —tres de menos en los tres casos— por pasos anadidos sin
@@ -116,7 +116,7 @@ STEP_TOTAL=30
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=25
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=31
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -125,9 +125,9 @@ STEP_TOTAL=30
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=18
+  STEP_TOTAL=24
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=23
+  STEP_TOTAL=29
 fi
 STEP=0
 STEP_START=0
@@ -729,6 +729,53 @@ if ! "$PY" scripts/check-evidence.py casuisticas; then
   die "examples/casuisticas.json no sirve como evidencia: ejecuta scripts/test-casuisticas.py"
 fi
 pass "veinte escenarios, cada uno con su procedencia declarada"
+
+# ------------------------------------------- 31 a 35. integridad de la metrica (R46 a R50)
+# El prompt 73 encontro cuatro defectos de instrumento que ningun test cubria, y todos tenian la
+# misma forma: un numero plausible que no medía lo que decía medir. El ADR 0068 los convierte en
+# cinco reglas, y cada una tiene su paso aqui para que no vuelvan por la puerta de atras. Un paso
+# por regla, y no uno para las cinco, porque cuando algo se pone en rojo el operador necesita saber
+# cual de las cinco es sin leer el detalle.
+section "integridad · ningun umbral imposible se ignora (R46)"
+if ! "$PY" scripts/check-rules.py --solo-umbral; then
+  die "falta la renegociacion de un umbral imposible: ADR 0066 y scripts/threshold-ceilings.py"
+fi
+pass "cada umbral imposible tiene su fila en el ADR con cifra nueva"
+
+section "integridad · los medidores calientan antes de contar (R47)"
+if ! "$PY" scripts/check-rules.py --solo-calentamiento; then
+  die "un medidor cuenta la primera observacion: `ttft` paso de 386,6 a 211,7 ms por esto"
+fi
+pass "los cinco medidores declaran calentamiento y el registro lo dice"
+
+section "integridad · el A/B se intercala por mejora (R48)"
+if ! "$PY" scripts/check-rules.py --solo-intercalado; then
+  die "un arnes compara contra una base tomada una sola vez: `kv_q8_0` paso de +42,1 % a -6,2 %"
+fi
+pass "los dos arneses miden la base junto a cada palanca"
+
+section "integridad · la metrica no reparte un resto (R49)"
+if ! "$PY" scripts/check-rules.py --solo-imputado; then
+  die "una capa de latencia se publica sin decir como se midio: es un reparto, no una medida"
+fi
+pass "las cinco capas declaran su procedencia y ninguna es un resto"
+
+section "integridad · la ronda anterior cerro al 85 % o esta se declara de estabilizacion (R50)"
+if ! "$PY" scripts/check-rules.py --solo-estabilizacion; then
+  die "la ronda anterior no cerro el 85 % y esta abre features: examples/round-closure.json"
+fi
+pass "el cierre de ronda esta declarado y se respeta"
+
+# ------------------------------------------- 36. las cinco reglas saben fallar
+# Un `check` que solo sabe decir que si no comprueba nada. Este paso rompe a proposito el
+# prerrequisito de cada una de las cinco reglas, comprueba que se pone en rojo y lo restaura. Es lo
+# que separa «hay un check» de «el check sirve»: sin este paso, un `return True` mal puesto en
+# cualquiera de las cinco pasaria desapercibido durante toda la vida del proyecto.
+section "integridad · las cinco reglas anteriores saben fallar (control negativo)"
+if ! "$PY" scripts/test-negative-control.py; then
+  die "alguna de las reglas 46-50 no se pone en rojo con su prerrequisito roto"
+fi
+pass "cinco de cinco saben fallar"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

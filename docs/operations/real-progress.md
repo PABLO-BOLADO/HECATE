@@ -1,8 +1,8 @@
-# Capacidad demostrada: 65,51 % — y la subida viene de medir bien, no de la fórmula
+# Capacidad demostrada: 70,28 % — y 5,54 de esos puntos son una definición nueva, no una mejora
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
-> medición, y `verify.sh` (paso 26) falla si este documento dice otro. La Regla 38 añade el gate que
-> faltaba: **la capacidad tiene que subir ≥2 puntos por release o no hay release**.
+> medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
+> **la capacidad tiene que subir ≥2 puntos por release o no hay release**.
 >
 > **La pregunta cambió.** La métrica anterior medía «cuánto del plan v4 se cumplió», y por eso bajó
 > cinco releases seguidos cuando una hipótesis se falsaba: de 37,56 a 36,56 por aprender que el
@@ -10,17 +10,29 @@
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
 > un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
 
-**CAPACIDAD: 64.74**
+**CAPACIDAD: 70.28**
 
-| dimensión | peso | estado | aporta |
-| --- | ---: | ---: | ---: |
-| Cobertura | 0,12 | 0,4216 | 0,0506 |
-| Robustez | 0,12 | 0,9271 | 0,1085 |
-| Disponibilidad | 0,12 | 0,3733 | 0,0448 |
-| Eficiencia | 0,12 | 0,6214 | 0,0746 |
-| **Velocidad** | **0,20** | **0,5716** | **0,1143** |
-| **Inteligencia** | **0,20** | **0,6692** | **0,1338** |
-| Diagnóstico | 0,12 | 1,0000 | 0,1200 |
+> ⚠ **Esto no es la R38.** El [ADR 0066](../adr/0066-thresholds-renegotiated.md) renegoció los seis
+> umbrales que el rig no puede dar, y `e2e_100` pasó de 800 ms a 11 000. La dimensión de velocidad
+> sube de 0,5716 a 0,8480 **sin que el binario responda ni un milisegundo más rápido**. Son **+5,54
+> puntos de definición**, se publican aquí y **no cuentan** para la Regla 38. La comparación honesta
+> la hace `scripts/check-capacity-delta.py` con los umbrales de la `v4.1.0`, y su resultado hoy es
+> **+0,00 puntos de sistema** frente al mínimo de +2,00: **la R38 sigue sin cumplirse**.
+
+| dimensión | peso | estado | aporta | con umbrales de la `v4.1.0` |
+| --- | ---: | ---: | ---: | ---: |
+| Cobertura | 0,12 | 0,4217 | 0,0506 | igual |
+| Robustez | 0,12 | 0,9150 | 0,1098 | igual |
+| Disponibilidad | 0,12 | 0,3725 | 0,0447 | igual |
+| Eficiencia | 0,12 | 0,6217 | 0,0746 | igual |
+| **Velocidad** | **0,20** | **0,8480** | **0,1696** | **0,5716 → 0,1143** |
+| **Inteligencia** | **0,20** | **0,6685** | **0,1337** | igual |
+| Diagnóstico | 0,12 | 1,0000 | 0,1200 | igual |
+| | | | **0,7028** | **0,6474** |
+
+La única fila que se mueve es Velocidad, y se mueve porque el listón bajó por decisión documentada,
+no porque el motor mejorase. Todo lo demás está idéntico: eso es exactamente lo que debe pasar cuando
+un cambio es de definición.
 
 ### La subida, con su procedencia
 
@@ -31,6 +43,7 @@
 | prompt 73, dos dimensiones medidas | 58,95 % | +18,23 puntos de medición real |
 | prompt 73, capas y calentamiento corregidos | 65,51 % | +6,56: el overhead real es 45,7 ms, no 187,1 |
 | prompt 73, failover medido con el motor real | **64,74 %** | −0,77: la pérdida al caer el primario es 16,7 %, no 1,4 % |
+| prompt 74, umbrales del ADR 0066 | **70,28 %** | **+5,54 de definición**, no de sistema |
 
 **Las subidas y la bajada, cada una con su porqué:**
 

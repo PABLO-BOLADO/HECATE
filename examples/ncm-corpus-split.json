@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 277,
-    "validacion": 29,
+    "train": 281,
+    "validacion": 30,
     "test": 16
   },
   "train": [
@@ -280,7 +280,7 @@
     },
     {
       "ruta": "docs/adr/0061-hardware-deferred.md",
-      "sha256": "cb9375d3b02649263f4f046a6c483a8f0249c6c5bcc7bce5d2023921a24e3fb2",
+      "sha256": "2fd53bc7740d0e79bf41550684068fe7851392ce05da7f61e0607a2cdf8aaaec",
       "cubo": 20
     },
     {
@@ -295,12 +295,22 @@
     },
     {
       "ruta": "docs/adr/0065-r38-met-v410.md",
-      "sha256": "040fdde44e2fdf0f39aa04456230b96e86ff6a75c2bb980e3a6de4681cbfcfb1",
+      "sha256": "872280b8f321b8a56920f0013e761e2a8254d31b0fa0f65d65c148bb5d03da7a",
       "cubo": 71
     },
     {
+      "ruta": "docs/adr/0066-thresholds-renegotiated.md",
+      "sha256": "c95828b3cc00f3d0a511866e2c840818eeb59b1578216463459f7b4cf0149edc",
+      "cubo": 66
+    },
+    {
+      "ruta": "docs/adr/0068-metric-integrity.md",
+      "sha256": "d63e6d7afd4d155554f6576297ae62a40b679634d087a81d454bc8b0ccb48bbf",
+      "cubo": 64
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "d2df57015f94325766db1ed0f59771c2e79306e473154351b0481342f60281cf",
+      "sha256": "ccab030da809e6e603615fe2c6da8d7a5b0bb6d1ff1f5a1b4a92cab828972db3",
       "cubo": 0
     },
     {
@@ -1144,6 +1154,11 @@
       "cubo": 71
     },
     {
+      "ruta": "docs/operations/prompt74-baseline.md",
+      "sha256": "c53f44b375657e6f3cca8eb22842627b30d89f6a26e1974505a25e724f780a4b",
+      "cubo": 29
+    },
+    {
       "ruta": "docs/operations/real-progress.md",
       "sha256": "aa7570cbcec81ddb3fc7e2bee0c7e7943add14caf82a899eace561ade5f68fd2",
       "cubo": 65
@@ -1182,6 +1197,11 @@
       "ruta": "docs/operations/sync-workflow.md",
       "sha256": "c898db277dd8dfb7ef7e5951430b88582679ee502844bbb7ae81a2493ee6bfb0",
       "cubo": 45
+    },
+    {
+      "ruta": "docs/operations/threshold-ceilings.md",
+      "sha256": "86865e37a1ef17e254ff598f830bd8a4be287343b4de8dcaaa71e9dbeade805c",
+      "cubo": 99
     },
     {
       "ruta": "docs/operations/ticket-audit.md",
@@ -1385,7 +1405,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "02e9f6863daabac7631bde03b983debe669c24451b64e0d089e3f0352e1744a3",
+      "sha256": "238c6cab5ff0aa2621801128d24d92e83a2cc4df98e7418ad7cd511cbd98ff46",
       "cubo": 28
     },
     {
@@ -1409,6 +1429,11 @@
       "ruta": "docs/adr/0064-r38-not-met-v411.md",
       "sha256": "7df7061883cfb1101480a3fff3edd5f6ac60797d5f17eddf7e43640c5fb74d5d",
       "cubo": 89
+    },
+    {
+      "ruta": "docs/adr/0067-thesis-reframed.md",
+      "sha256": "629217df0c849637ba81eb98ffb0d2910722c660f5db9a26e7a035566f150b9f",
+      "cubo": 88
     },
     {
       "ruta": "docs/architecture/cell-health.md",
@@ -1537,7 +1562,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "68d87b106d732da8de8a6a52346ae71242fd574fd0d1f97cfede640443ffcd35",
+      "sha256": "18bf2427831b2fa38af62ea1e8ae406b771fe29db5b966cc040a6c67d2258817",
       "cubo": 81
     }
   ],

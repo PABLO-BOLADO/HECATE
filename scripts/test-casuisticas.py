@@ -103,7 +103,13 @@ def eco_udp(condiciones: Relay, paquetes: int, tamano: int = 64) -> dict:
 
     Devuelve las latencias medidas y cuantos paquetes se perdieron **por el rele** (no por el
     servidor). El servidor de eco es real: un socket UDP en bucle local.
+
+    Las **tres primeras** observaciones se descartan (R47): la primera paga la creacion del socket,
+    la resolucion de la ruta local y el arranque del hilo del eco, que no son latencia del
+    escenario. Con `paquetes` menor que 4 el descarte se recorta a la mitad para no quedarse sin
+    muestra.
     """
+    descartar = min(3, max(0, paquetes // 2))
     servidor = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     servidor.bind(("127.0.0.1", 0))
     servidor.settimeout(2.0)
@@ -137,7 +143,10 @@ def eco_udp(condiciones: Relay, paquetes: int, tamano: int = 64) -> dict:
         try:
             cliente.sendto(carga, destino)
             cliente.recvfrom(4096)
-            latencias.append((time.perf_counter() - inicio) * 1000.0)
+            # R47: las `descartar` primeras se tiran. Van al final de la lista para que el descarte
+            # sea por orden de llegada y no por valor, que seria sesgar la muestra a proposito.
+            if i >= descartar:
+                latencias.append((time.perf_counter() - inicio) * 1000.0)
         except (TimeoutError, OSError):
             descartados += 1
     cliente.close()
@@ -536,6 +545,7 @@ def main() -> int:
         "medido": True,
         "regla": "R43 · los transportes se modelan, las casuisticas se prueban",
         "semilla": SEMILLA,
+        "calentamiento": "3 primeras observaciones descartadas por escenario (R47)",
         "escenarios": filas,
         "recuento": {
             "total": len(filas),

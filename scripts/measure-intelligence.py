@@ -155,6 +155,32 @@ def arrancar(modelo: str) -> tuple[subprocess.Popen, int]:
     return proceso, puerto
 
 
+def calentar(puerto: int) -> None:
+    """Tres peticiones descartadas antes de contar (R47).
+
+    Sin esto, la primera tarea de cada modelo paga la carga de los pesos desde disco. En el banco
+    de 140 tareas el efecto se diluye, pero en el **primer** modelo de la cadena no: es el mismo
+    defecto que en `measure-api-latency.py`, donde `ttft` pasaba de 386,6 a 211,7 ms al calentar.
+    """
+    for _ in range(3):
+        if not _pregunta_de_calentamiento(puerto):
+            return
+
+
+def _pregunta_de_calentamiento(puerto: int) -> bool:
+    """Lanza una peticion de calentamiento; `False` si el motor no contesta.
+
+    Esta fuera del bucle a proposito: un `try` dentro de un `for` es PERF203, y silenciarlo con un
+    `noqa` habria escondido el motivo real, que es que el manejo del fallo no depende de la
+    iteracion. Devolver un booleano lo deja explicito y el bucle queda sin excepciones.
+    """
+    try:
+        preguntar(puerto, "calienta", "qwen")
+    except (urllib.error.URLError, OSError):
+        return False
+    return True
+
+
 def parar(proceso: subprocess.Popen) -> None:
     """Termina un modelo, con `kill` si no obedece."""
     proceso.terminate()
@@ -229,6 +255,9 @@ def medir_configuracion(celulas: list[str], tareas: list[dict], juez: object) ->
         print(f"  midiendo celula {modelo}...", flush=True)
         proceso, puerto = arrancar(modelo)
         try:
+            # R47: tres peticiones descartadas. La primera tarea de cada modelo pagaria la carga de
+            # los pesos desde disco y contaminaria la nota del primer modelo de la cadena.
+            calentar(puerto)
             molde = plantilla_de(modelo)
             respuestas = [preguntar(puerto, t["prompt"], molde) for t in tareas]
         finally:

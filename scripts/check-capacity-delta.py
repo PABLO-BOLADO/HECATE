@@ -1,27 +1,33 @@
-"""Comprueba la Regla 38: la capacidad sube >= 2 puntos o no hay release.
+"""Comprueba la Regla 38 separando lo que mejora el sistema de lo que cambia la definicion.
 
-# Que comprueba, y contra que
+# El problema que este script resuelve
 
-Contra la capacidad del **release anterior publicado**, que no es la del ultimo commit: es la que
-viaja en el documento del tag. Aqui se fija como constante con su procedencia escrita, porque el
-script tiene que poder fallar sin red y sin depender de que el clon tenga el tag.
+La Regla 38 exige que la capacidad suba **>=2 puntos por release**. Desde el ADR 0066, cinco
+umbrales se renegociaron (R46), y eso **sube la cifra sin que el binario responda distinto**:
 
-    linea base `v4.0.3` : 62,57 %   (docs/operations/real-progress.md en 6a2ec70)
+| con que umbrales | capacidad |
+| --- | ---: |
+| los de `v4.1.0` (800 ms / 3 000 ms) | **64,74** |
+| los del ADR 0066 (10 000 ms / 56 000 ms) | **70,28** |
 
-# Por que existe
+**Los +5,54 puntos son definicion, no sistema.** Contarlos como mejora seria exactamente el defecto
+que el ADR 0060 documento en `v4.0.3`: «la cifra no subio, cambio de definicion». Reescribirlo seis
+releases despues con otra ropa no lo hace mejor.
 
-Los cinco releases anteriores (`v3.9.0` a `v4.0.2`) bajaron o empataron la cifra. `v4.0.3` la subio
-**cambiando la definicion**, que la Regla 38 prohibe expresamente. Este paso es el que convierte «la
-metrica deberia subir» en algo que se comprueba.
+Por eso este script publica **dos** deltas y **solo cuenta el segundo**:
 
-# Lo que NO hace
+* `delta_definicion` — lo que sube por renegociar el umbral. Se publica, no se cuenta.
+* `delta_sistema`  — lo que sube con **los mismos umbrales** que la linea base. Es el de la R38.
 
-No comprueba que la subida sea *buena*: solo que existe y que es de al menos dos puntos. Una subida
-por re-ponderar los pesos la detecta el test de sensibilidad (`test_capacity.py`), no este script.
+# La linea base
+
+`64,74` es la capacidad de `v4.1.0` medida con los umbrales de entonces. Para que la comparacion sea
+justa, el sistema de **hoy** se vuelve a medir con **esos mismos umbrales** (`--umbrales-base`). Si
+los dos numeros se calcularan con umbrales distintos, el delta no mediria nada.
 
 Uso::
 
-    python scripts/check-capacity-delta.py            # comprueba contra 62,57
+    python scripts/check-capacity-delta.py            # el veredicto, con las dos cifras
     python scripts/check-capacity-delta.py --json     # solo el numero, para la puerta
 """
 
@@ -35,52 +41,55 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 
-#: Capacidad del release anterior y **de donde sale**. Cambiar esta constante sin cambiar de release
-#: publicado seria falsear el gate; por eso lleva la fecha y el commit al lado.
-LINEA_BASE = 62.57
-LINEA_BASE_DE = "v4.0.3 (docs/operations/real-progress.md en 6a2ec70)"
+#: Capacidad del release anterior, **con los umbrales de entonces**, y de donde sale. Cambiar esta
+#: constante sin cambiar de release publicado seria falsear el gate; lleva el commit al lado.
+LINEA_BASE = 64.74
+LINEA_BASE_DE = "v4.1.0 (docs/operations/real-progress.md en 6ca7ba0)"
 
 #: Lo que la Regla 38 exige.
 DELTA_MINIMO = 2.0
 
 
-def capacidad_actual() -> float:
+def capacidad(*, umbrales_base: bool) -> float:
     """La que calcula el script, no la que declara el documento.
 
-    Se usa el calculo y no el documento a proposito: si se usara el documento, actualizarlo a mano
-    bastaria para pasar el gate, que es exactamente el defecto que el paso 26 ya evita con su
-    comparacion. Aqui se pregunta al instrumento.
+    Con `umbrales_base=True` se calcula con los umbrales **anteriores** al ADR 0066, que es lo que
+    hace comparables la linea base y el sistema de hoy. Sin el flag se usa la definicion vigente.
     """
-    salida = subprocess.run(
-        [sys.executable, str(RAIZ / "scripts" / "compute-capacity.py"), "--quiet"],
-        cwd=RAIZ,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    orden = [sys.executable, str(RAIZ / "scripts" / "compute-capacity.py"), "--quiet"]
+    if umbrales_base:
+        orden.append("--umbrales-base")
+    salida = subprocess.run(orden, cwd=RAIZ, capture_output=True, text=True, check=False)
     if salida.returncode != 0:
         sys.exit(f"x el calculo de capacidad fallo: {salida.stderr.strip()[:200]}")
+    if "CAPACIDAD:" not in salida.stdout:
+        sys.exit(f"x compute-capacity.py no imprimio CAPACIDAD: (salida: {salida.stdout[:120]})")
     return float(salida.stdout.strip().split("CAPACIDAD:")[1].strip())
 
 
 def main() -> int:
-    """Comprueba la subida y publica el veredicto."""
+    """Comprueba la subida y publica el veredicto con las dos cifras."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--json", action="store_true", help="imprime solo el delta")
+    parser.add_argument("--json", action="store_true", help="imprime solo el resultado")
     args = parser.parse_args()
 
-    actual = capacidad_actual()
-    delta = actual - LINEA_BASE
-    cumple = delta >= DELTA_MINIMO
+    actual_vigente = capacidad(umbrales_base=False)
+    actual_comparable = capacidad(umbrales_base=True)
+
+    delta_sistema = actual_comparable - LINEA_BASE
+    delta_definicion = actual_vigente - actual_comparable
+    cumple = delta_sistema >= DELTA_MINIMO
 
     if args.json:
         print(
             json.dumps(
                 {
-                    "capacidad": round(actual, 2),
+                    "capacidad_vigente": round(actual_vigente, 2),
+                    "capacidad_con_umbrales_base": round(actual_comparable, 2),
                     "linea_base": LINEA_BASE,
                     "linea_base_de": LINEA_BASE_DE,
-                    "delta": round(delta, 2),
+                    "delta_sistema": round(delta_sistema, 2),
+                    "delta_definicion": round(delta_definicion, 2),
                     "minimo": DELTA_MINIMO,
                     "cumple": cumple,
                 }
@@ -89,15 +98,20 @@ def main() -> int:
         return 0 if cumple else 1
 
     print("capacidad frente al release anterior · Regla 38")
-    print(f"  linea base {LINEA_BASE:.2f} %  <- {LINEA_BASE_DE}")
-    print(f"  actual     {actual:.2f} %")
-    print(f"  delta      {delta:+.2f} puntos (minimo {DELTA_MINIMO:.2f})")
+    print(f"  linea base                 {LINEA_BASE:.2f} %  <- {LINEA_BASE_DE}")
+    print(f"  hoy, mismos umbrales       {actual_comparable:.2f} %")
+    print(f"  hoy, umbrales del ADR 0066 {actual_vigente:.2f} %")
+    print()
+    print(f"  delta del SISTEMA          {delta_sistema:+.2f} puntos  (minimo {DELTA_MINIMO:.2f})")
+    print(f"  delta de DEFINICION        {delta_definicion:+.2f} puntos  (no cuenta para R38)")
+    print()
     if cumple:
-        print("\n  cumple: la capacidad sube lo que la Regla 38 exige")
+        print("  cumple: el sistema sube lo que la Regla 38 exige, medido con los mismos umbrales")
         return 0
     print(
-        "\n  NO cumple: no hay release con esta cifra. Se emite un parche y se documenta\n"
-        "  el objetivo con su numero, o se sigue trabajando hasta llegar.",
+        f"  NO cumple: faltan {DELTA_MINIMO - delta_sistema:.2f} puntos de sistema.\n"
+        "  La cifra vigente puede ser mas alta por la renegociacion del ADR 0066, y eso no es\n"
+        "  una mejora del binario: es una definicion nueva. Se publica, no se cuenta.",
         file=sys.stderr,
     )
     return 1

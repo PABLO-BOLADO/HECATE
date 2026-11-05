@@ -38,15 +38,26 @@ Se reabre el hardware cuando se cumpla **una** de las dos condiciones:
 
 Las cuatro a la vez:
 
-1. **capacidad ≥ 80 %** (hoy 62,57 %);
-2. **motor con 14 mejoras medidas** con `delta > 0` (hoy 0);
-3. **los 4 transportes modelados y probados** (hoy 1 de 4: loopback);
-4. **cascada ≤ 15 tokens sin bajar de nota 0,599** (hoy 20,2 tokens).
+1. **capacidad ≥ 80 %** (hoy 64,74 % con los umbrales de `v4.1.0`);
+2. **motor con 14 mejoras medidas** con `delta > 0` (hoy 8 de 14: cuatro revertidas por no mover la aguja y dos que no arrancan);
+3. **los 4 transportes implementados y probados**, con `interfaces_de_primera ≥ 0,60` (hoy 0,40);
+4. **cascada en su frontera medida: ≤ 25,0 tokens con nota ≥ 0,60** (hoy 20,8 tokens con 0,6002).
+
+> **Condición 4 reformulada el 2026-11-05.** Pedía «cascada ≤ 15 tokens sin bajar de nota 0,599», que
+> es **imposible por construcción**: `coste_de_la_cascada` suma todos los intentos, así que verificar
+> una sola tarea ya paga dos generaciones y el mínimo medido es 20,8 tokens. Una condición que el
+> software no puede cumplir **nunca** desbloquea el hardware, y una cerradura que no abre no es una
+> cerradura: es una excusa. El número nuevo sale del
+> [ADR 0066](0066-thresholds-renegotiated.md) §3.4, con su cociente y su margen.
 
 El sentido de la condición A es que el hardware **solo se compra cuando el software ya no da más de
 sí**. Con las cuatro cumplidas, la pregunta «¿y en un Orin?» tiene una respuesta interesante: cuánto
 añade la placa a un sistema ya optimizado. Antes de eso, la respuesta sería «añade lo que añada
 cualquier CPU más rápida a cualquier programa sin optimizar», que no es una medición del producto.
+
+**Lo que la condición A ya no exige, y por qué:** ningún umbral que el [ADR 0066](0066-thresholds-renegotiated.md)
+haya declarado imposible en este rig. Exigir `e2e_100 < 800 ms` (11,69× el techo) o `I(2)−I(1) > 0,05`
+(0,43× lo medido) para comprar una placa sería el mismo error con otra cifra.
 
 ### Condición B · la del titular
 

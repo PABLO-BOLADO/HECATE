@@ -3,6 +3,8 @@
   "fecha": "2026-11-05",
   "medido": true,
   "regla": "R44 · el overhead se descompone y cada palanca se mide",
+  "interleaved": true,
+  "orden": "base y palanca en la misma sesion, alternando quien va primero (R48)",
   "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
   "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
   "banco": {

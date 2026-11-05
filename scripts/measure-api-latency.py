@@ -89,8 +89,11 @@ CRIADOR_S = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 #: es `META_VELOCIDAD` de `compute-capacity.py`: alli se comprueba el cumplimiento.
 UMBRALES = {
     "ttft_ms": 150.0,
-    "e2e_100_ms": 800.0,
-    "e2e_500_ms": 3000.0,
+    # Renegociados en el ADR 0066 (R46): el suelo fisico del rig es 100 tok x 93,50 ms/tok =
+    # 9 350 ms con overhead CERO, y el umbral de 800 ms exigia 125 tok/s cuando el rig da 10,7.
+    # El numero nuevo sale del suelo por 1,20 de margen, no de lo que salio en una corrida.
+    "e2e_100_ms": 10_000.0,
+    "e2e_500_ms": 56_000.0,
     "overhead_ms": 50.0,
     "throughput_t_s": 40.0,
     "streaming_first_ms": 200.0,

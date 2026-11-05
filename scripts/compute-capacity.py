@@ -47,11 +47,17 @@ META_P50_MS = 1430.0
 #: Umbrales de velocidad (Regla 39, ADR 0062). Se guardan aqui y no se leen del JSON a proposito:
 #: el JSON trae lo MEDIDO, y un umbral que viaja con la medicion se puede ablandar sin que nadie
 #: lo note. Separar las dos cosas obliga a tocar este fichero para rebajar el bar.
+#:
+#: `e2e_100` y `e2e_500` se renegociaron en el ADR 0066 por la Regla 46: el suelo fisico del rig es
+#: 100 tok x 93,50 ms/tok = 9 350 ms con overhead CERO, y el umbral viejo de 800 ms exigia 125 tok/s
+#: cuando el rig da 10,7. Los numeros nuevos salen del suelo por 1,20 de margen: 9 350 x 1,20 =
+#: 11 220 -> **11 000**, y 500 tok x 93,50 = 46 750 x 1,20 = 56 100 -> **56 000**. El de 800 ms
+#: queda en el ADR con su cociente de 11,69x: un umbral renegociado sin rastro es un umbral bajado.
 META_VELOCIDAD: dict[str, tuple[str, float]] = {
     # item: (campo del JSON, umbral)
     "ttft_p50": ("ttft_ms", 150.0),
-    "e2e_100": ("e2e_100_ms", 800.0),
-    "e2e_500": ("e2e_500_ms", 3000.0),
+    "e2e_100": ("e2e_100_ms", 11_000.0),
+    "e2e_500": ("e2e_500_ms", 56_000.0),
     # El ADR 0062 define «Overhead HECATE = t_tokenizacion + t_scheduling + t_red +
     # t_postproceso» y dice expresamente que **la inferencia no entra**: el overhead es lo que
     # HECATE anade por existir. El item leia `overhead_ms`, que es la latencia de una peticion
@@ -494,7 +500,19 @@ def main(argv: list[str] | None = None) -> int:
     """Punto de entrada."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quiet", action="store_true", help="solo la linea CAPACIDAD")
+    parser.add_argument(
+        "--umbrales-base",
+        action="store_true",
+        help=(
+            "calcula con los umbrales ANTERIORES al ADR 0066. Existe para poder separar lo que "
+            "mejora el sistema de lo que cambia la definicion: una cifra que sube al renegociar un "
+            "umbral no es una mejora del binario, y la R38 no puede contar la como tal"
+        ),
+    )
     args = parser.parse_args(argv)
+
+    if args.umbrales_base:
+        _aplicar_umbrales_base()
 
     items = calcular()
     total = capacidad(items)
@@ -503,6 +521,26 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     publicar(items, total)
     return 0
+
+
+#: Los umbrales de velocidad tal como estaban en `v4.0.3`, antes del ADR 0066. Se guardan aqui y no
+#: en un JSON por el mismo motivo que los vivos: un umbral que viaja con la medicion se ablanda sin
+#: que nadie lo note. Esta tabla no se usa para puntuar: se usa para **medir cuanto de una subida es
+#: definicion y cuanto es sistema**, que es la unica forma de que la R38 signifique algo.
+UMBRALES_ANTES_DEL_0066: dict[str, float] = {
+    "ttft_p50": 150.0,
+    "e2e_100": 800.0,
+    "e2e_500": 3000.0,
+    "overhead_hecate": 50.0,
+    "streaming_first": 200.0,
+}
+
+
+def _aplicar_umbrales_base() -> None:
+    """Sustituye los umbrales vivos por los de `v4.0.3`, in situ, para el calculo comparativo."""
+    for item, umbral in UMBRALES_ANTES_DEL_0066.items():
+        campo, _ = META_VELOCIDAD[item]
+        META_VELOCIDAD[item] = (campo, umbral)
 
 
 if __name__ == "__main__":

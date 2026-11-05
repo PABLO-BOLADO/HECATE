@@ -1,0 +1,112 @@
+{
+  "generado_por": "scripts/threshold-ceilings.py",
+  "fecha": "2026-11-05",
+  "medido": true,
+  "regla": "R46 · un umbral imposible se renegocia con ADR, no se ignora",
+  "fuentes": [
+    "examples/api-latency.json",
+    "examples/route-d-failover.json",
+    "examples/intelligence-scaling.json",
+    "examples/cascada-frontera.json"
+  ],
+  "motor": {
+    "ms_por_token": 93.5,
+    "t_s_decode": 10.7,
+    "t_s_exigido_por_e2e_100": 125.0,
+    "overhead_propio_ms": 45.67,
+    "tokens_tarea_media": 5.0,
+    "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+    "calentado": "si (2 tareas + 8 tokens descartados)"
+  },
+  "inteligencia": {
+    "i_1": 0.6438,
+    "i_2": 0.6651,
+    "i_3": 0.6685,
+    "delta_2_1": 0.0213,
+    "delta_3_2": 0.0034,
+    "techo_empirico": 0.0213,
+    "conflicto_de_fuentes": "emergence-rescored.json da nota_media_del_oraculo 0,6154 y intelligence-scaling.json da acierto 0,6400 con N = 2: el segundo supera al primero, asi que no miden lo mismo. Por eso el techo de I se declara empirico"
+  },
+  "margen_aplicado": 1.2,
+  "filas": [
+    {
+      "umbral": "e2e_100_ms",
+      "exigido": 800.0,
+      "techo": 9350.0,
+      "cociente": 11.69,
+      "unidad": "ms",
+      "aritmetica": "suelo fisico = 100 tok x 93.50 ms/tok = 9350 ms con overhead CERO. El rig decodifica a 10.7 tok/s y el umbral exige 125 tok/s: x11.7 de velocidad pura de decode, y ninguna bandera del motor multiplica eso por dos",
+      "tipo_techo": "fisico",
+      "imposible": true,
+      "nuevo_umbral": 11000.0
+    },
+    {
+      "umbral": "e2e_500_ms",
+      "exigido": 3000.0,
+      "techo": 46750.0,
+      "cociente": 15.58,
+      "unidad": "ms",
+      "aritmetica": "suelo fisico = 500 tok x 93.50 ms/tok = 46750 ms con overhead CERO, o sea 167 tok/s exigidos contra los 10.7 tok/s del rig. Es el mismo defecto que `e2e_100` con el bar un orden de magnitud mas arriba",
+      "tipo_techo": "fisico",
+      "imposible": true,
+      "nuevo_umbral": 56000.0
+    },
+    {
+      "umbral": "ttft_ms",
+      "exigido": 150.0,
+      "techo": 211.7,
+      "cociente": 1.41,
+      "unidad": "ms",
+      "aritmetica": "211.7 ms medidos y calentados; faltan 61.7 ms. El overhead propio ya es 45.7 ms, asi que bajar el envoltorio a cero dejaria el ttft donde el prefill lo ponga: el margen esta en el motor, no en HECATE",
+      "tipo_techo": "alcanzable",
+      "imposible": false,
+      "nuevo_umbral": null
+    },
+    {
+      "umbral": "rto_ms",
+      "exigido": 2000.0,
+      "techo": 2288.4,
+      "cociente": 1.14,
+      "unidad": "ms",
+      "aritmetica": "2288.4 ms con dos procesos en la MISMA maquina: al morir el primario hay que liberar 2 GB de pesos y recargarlos. Con dos equipos el secundario ya esta caliente y el RTO seria menor, pero eso no se puede medir aqui (Regla 15)",
+      "tipo_techo": "construccion",
+      "imposible": true,
+      "nuevo_umbral": 3000.0
+    },
+    {
+      "umbral": "cascada_tokens",
+      "exigido": 15.0,
+      "techo": 20.8,
+      "cociente": 1.39,
+      "unidad": "tokens",
+      "aritmetica": "el barrido da 20.8 tokens como minimo para nota 0,599 y el mismo minimo para 0,60. La propuesta del enunciado (20,5) NO se alcanza: 0,60 exige 20.8. El umbral honesto es 25.0 tokens con la nota reformulada a 0,60",
+      "tipo_techo": "construccion",
+      "imposible": true,
+      "nuevo_umbral": 25.0
+    },
+    {
+      "umbral": "delta_i_2_1",
+      "exigido": 0.05,
+      "techo": 0.0213,
+      "cociente": 0.43,
+      "unidad": "puntos I",
+      "aritmetica": "I(2)-I(1) = 0.0213 medido. Techo EMPIRICO del barrido: 0.0213, y el umbral pide 0.05, o sea x2.35 lo que se consiguio",
+      "tipo_techo": "empirico",
+      "imposible": true,
+      "nuevo_umbral": 0.02
+    },
+    {
+      "umbral": "delta_i_3_2",
+      "exigido": 0.03,
+      "techo": 0.0034,
+      "cociente": 0.11,
+      "unidad": "puntos I",
+      "aritmetica": "I(3)-I(2) = 0.0034, el 16 % de lo que aporto la segunda celula. El umbral pide 0.03: x8.8. Con estos tres modelos no hay cuarta celula que anada algo medible",
+      "tipo_techo": "empirico",
+      "imposible": true,
+      "nuevo_umbral": 0.005
+    }
+  ],
+  "renegociables": 6,
+  "nota": "el margen de 1,20 sobre el techo no es un colchon arbitrario: un umbral pegado al techo se incumple el primer dia que la maquina este cargada, y eso ya paso con el bench del perfilador"
+}

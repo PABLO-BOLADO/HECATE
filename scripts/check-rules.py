@@ -449,6 +449,193 @@ def regla_29_cero_huerfanos() -> bool:
 COMPROBACIONES_HUERFANOS = (("regla 29 · cero tickets huerfanos", regla_29_cero_huerfanos),)
 
 
+# ---------------------------------------------------------------- reglas 46 a 50 (ADR 0068)
+# Las cinco existen porque el prompt 73 encontro cuatro defectos que ningun test cubria. Una regla
+# sin comprobacion en la puerta es una intencion; estas tienen su paso en `verify.sh` y su control
+# negativo, porque un `check` que no sabe fallar no comprueba nada.
+
+
+def _json_de_ejemplos(nombre: str) -> dict:
+    """Lee un JSON de `examples/`. Devuelve `{}` si no esta, para que el check lo declare."""
+    ruta = RAIZ / "examples" / nombre
+    if not ruta.is_file():
+        return {}
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def regla_46_umbral_renegociado() -> bool:
+    """R46: todo umbral declarado imposible tiene su fila en el ADR de renegociacion.
+
+    No basta con que exista el documento: el ADR tiene que nombrar **cada** umbral que el calculo de
+    techos declaro imposible, con su cifra nueva. Un ADR que renegocia cuatro de cinco deja el
+    quinto fallando en silencio, que es el defecto que la regla existe para impedir.
+    """
+    techos = _json_de_ejemplos("threshold-ceilings.json")
+    if not techos:
+        return _falla(
+            "regla 46",
+            "falta examples/threshold-ceilings.json",
+            ["ejecuta: python scripts/threshold-ceilings.py"],
+        )
+    adr = RAIZ / "docs" / "adr" / "0066-thresholds-renegotiated.md"
+    if not adr.is_file():
+        return _falla("regla 46", "falta el ADR de renegociacion de umbrales", [str(adr.name)])
+
+    texto = adr.read_text(encoding="utf-8")
+    imposibles = [f for f in techos.get("filas", []) if f.get("imposible")]
+    sin_fila = [f["umbral"] for f in imposibles if f["umbral"] not in texto]
+    if sin_fila:
+        return _falla("regla 46", "umbrales imposibles sin fila en el ADR", sin_fila)
+    sin_nuevo = [f["umbral"] for f in imposibles if not f.get("nuevo_umbral")]
+    if sin_nuevo:
+        return _falla("regla 46", "umbrales imposibles sin umbral nuevo propuesto", sin_nuevo)
+    print(
+        f"  . umbrales: {len(imposibles)} imposibles, los {len(imposibles)} con ADR y cifra nueva"
+    )
+    return True
+
+
+def regla_47_calentamiento() -> bool:
+    """R47: los scripts de medicion declaran calentamiento y el JSON dice que se calento.
+
+    Se comprueban las dos mitades a proposito. Un script con calentamiento que el JSON no registra
+    deja la duda de si se uso; un JSON que dice «calentado» sin que el script sepa calentar es una
+    etiqueta, no una medida. El testigo se busca en minusculas y sin exigir una forma concreta de la
+    palabra: lo que la regla pide es que exista el concepto, no que se llame de una manera.
+    """
+    medidores = (
+        "measure-api-latency.py",
+        "measure-motor-levers.py",
+        "measure-net-levers.py",
+        "measure-intelligence.py",
+        "test-casuisticas.py",
+    )
+    sin_calentar = [
+        nombre
+        for nombre in medidores
+        if (RAIZ / "scripts" / nombre).is_file()
+        and "calent" not in (RAIZ / "scripts" / nombre).read_text(encoding="utf-8").lower()
+    ]
+    if sin_calentar:
+        return _falla("regla 47", "scripts de medicion sin calentamiento declarado", sin_calentar)
+
+    latencia = _json_de_ejemplos("api-latency.json")
+    if latencia and "calent" not in json.dumps(latencia, ensure_ascii=False).lower():
+        return _falla(
+            "regla 47",
+            "api-latency.json no declara que se calento",
+            ["anade la clave `calentamiento` al registro"],
+        )
+    presentes = sum(1 for n in medidores if (RAIZ / "scripts" / n).is_file())
+    print(f"  . calentamiento: {presentes} medidores lo declaran y el JSON lo registra")
+    return True
+
+
+def regla_48_intercalado() -> bool:
+    """R48: los arneses con N > 2 comparaciones miden A/B por mejora, no contra una base global.
+
+    La base propia puede venir de dos formas y las dos valen: `antes` anidado (motor-levers, que
+    guarda el objeto entero de la corrida) o `antes_ms` plano (net-levers, que solo guarda la
+    cifra). Exigir una sola de las dos era el defecto: el check fallaba sobre un arnes que si
+    intercalaba, solo porque su registro era mas pobre.
+    """
+    problemas: list[str] = []
+    for nombre in ("motor-levers.json", "net-levers.json"):
+        datos = _json_de_ejemplos(nombre)
+        if not datos:
+            problemas.append(f"falta examples/{nombre}")
+            continue
+        if not datos.get("interleaved"):
+            problemas.append(f"{nombre} no declara `interleaved: true`")
+        palancas = datos.get("palancas") or []
+
+        def tiene_base(p: dict) -> bool:
+            """La palanca trae su base medida en la misma sesion, en cualquiera de las 2 formas."""
+            return bool(p.get("antes")) or p.get("antes_ms") is not None
+
+        sin_base = [p.get("id", "?") for p in palancas if p.get("medido") and not tiene_base(p)]
+        if sin_base:
+            problemas.append(f"{nombre}: {len(sin_base)} palancas sin su base propia")
+    if problemas:
+        return _falla("regla 48", "A/B no intercalado en el arnes", problemas)
+    print("  . intercalado: 2 arneses con base propia por palanca")
+    return True
+
+
+def regla_49_sin_imputado() -> bool:
+    """R49: ninguna metrica reparte un resto. Cada capa declara como se midio, o no se publica."""
+    latencia = _json_de_ejemplos("api-latency.json")
+    if not latencia:
+        return _falla("regla 49", "falta examples/api-latency.json", ["ejecuta el medidor"])
+    if latencia.get("imputed"):
+        return _falla("regla 49", "api-latency.json declara valores imputados", ["imputed: true"])
+
+    capas = latencia.get("capas_ms") or {}
+    medidas = latencia.get("capas_medidas") or {}
+    sin_procedencia = [c for c in capas if c not in medidas]
+    if sin_procedencia:
+        return _falla("regla 49", "capas sin declarar como se midieron", sin_procedencia)
+    # Y el texto de la procedencia no puede delatarse a si mismo: un reparto se escribe como
+    # «resto», «partes iguales» o «reparte», y esas tres palabras son el defecto, no la medida.
+    delatores = [
+        c
+        for c, como in medidas.items()
+        if any(w in como.lower() for w in ("resto", "partes iguales"))
+    ]
+    if delatores:
+        return _falla("regla 49", "capas medidas como un reparto del resto", delatores)
+    print(f"  . imputado: {len(capas)} capas, las {len(medidas)} con procedencia declarada")
+    return True
+
+
+def regla_50_estabilizacion() -> bool:
+    """R50: una ronda abre features nuevas solo si la anterior cerro >= 85 % de su deuda.
+
+    Los bloqueados por un ADR vigente **no** cuentan como deuda: no son trabajo sin hacer, son
+    trabajo que una decision vigente impide hacer. Si contaran, ninguna ronda podria cerrar nunca y
+    la regla se volveria inaplicable, que es la forma mas comoda de saltarsela.
+    """
+    datos = _json_de_ejemplos("round-closure.json")
+    if not datos:
+        return _falla(
+            "regla 50",
+            "falta examples/round-closure.json",
+            ["declara el cierre de la ronda anterior"],
+        )
+    cerrados = int(datos.get("cerrados", 0))
+    deuda = int(datos.get("deuda", 0))
+    total_computable = cerrados + deuda
+    if total_computable <= 0:
+        return _falla(
+            "regla 50", "round-closure.json no declara cerrados ni deuda", [str(datos)[:80]]
+        )
+    ratio = cerrados / total_computable
+    if ratio >= 0.85:
+        print(f"  . estabilizacion: ronda anterior al {ratio * 100:.1f} % (>= 85 %)")
+        return True
+    # Por debajo del 85 %, la unica forma licita de seguir es que ESTA ronda no abra features: sus
+    # tickets tienen que ser de estabilizacion. Se exige declarado, no se supone.
+    if datos.get("ronda_actual_tipo") == "estabilizacion":
+        print(
+            f"  . estabilizacion: ronda anterior al {ratio * 100:.1f} % (< 85 %), "
+            "y esta ronda se declara de estabilizacion: no abre features"
+        )
+        return True
+    return _falla(
+        "regla 50",
+        f"la ronda anterior cerro el {ratio * 100:.1f} % "
+        "y esta ronda no se declara de estabilizacion",
+        [f"cerrados {cerrados} / computables {total_computable}"],
+    )
+
+
+COMPROBACIONES_UMBRAL = (("regla 46 · umbral imposible renegociado", regla_46_umbral_renegociado),)
+COMPROBACIONES_CALENTAMIENTO = (("regla 47 · calentamiento obligatorio", regla_47_calentamiento),)
+COMPROBACIONES_INTERCALADO = (("regla 48 · A/B en el arnes", regla_48_intercalado),)
+COMPROBACIONES_IMPUTADO = (("regla 49 · la metrica no inventa repartos", regla_49_sin_imputado),)
+COMPROBACIONES_ESTABILIZACION = (("regla 50 · la ronda cierra al 85 %", regla_50_estabilizacion),)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -458,12 +645,25 @@ def main() -> int:
     """
     solo_backlog = "--solo-backlog" in sys.argv[1:]
     solo_huerfanos = "--solo-huerfanos" in sys.argv[1:]
+    solos = {
+        "--solo-umbral": (COMPROBACIONES_UMBRAL, "umbrales renegociados · ADR 0066 (R46)"),
+        "--solo-calentamiento": (COMPROBACIONES_CALENTAMIENTO, "calentamiento · ADR 0068 (R47)"),
+        "--solo-intercalado": (COMPROBACIONES_INTERCALADO, "A/B en el arnes · ADR 0068 (R48)"),
+        "--solo-imputado": (COMPROBACIONES_IMPUTADO, "sin repartos · ADR 0068 (R49)"),
+        "--solo-estabilizacion": (
+            COMPROBACIONES_ESTABILIZACION,
+            "cierre de ronda · ADR 0068 (R50)",
+        ),
+    }
+    elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)
     if solo_backlog:
         comprobaciones = COMPROBACIONES_BACKLOG
         cabecera = "backlog gestionado · ADR 0045"
     elif solo_huerfanos:
         comprobaciones = COMPROBACIONES_HUERFANOS
         cabecera = "tickets huerfanos · ADR 0055"
+    elif elegido:
+        comprobaciones, cabecera = solos[elegido]
     else:
         comprobaciones = COMPROBACIONES
         cabecera = "reglas no negociables · ADR 0040"

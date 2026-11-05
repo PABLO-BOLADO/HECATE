@@ -422,6 +422,8 @@ def main() -> int:
         "fecha": time.strftime("%Y-%m-%d"),
         "medido": True,
         "regla": "R44 · el overhead se descompone y cada palanca se mide",
+        "interleaved": True,
+        "orden": "base y palanca en la misma sesion, alternando quien va primero (R48)",
         "modelo": MODELO,
         "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
         "banco": {"tareas": len(prompts), "repeticiones": args.repeticiones},

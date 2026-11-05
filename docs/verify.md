@@ -56,7 +56,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-Treinta pasos, en orden y con aborto al primer fallo:
+Treinta y seis pasos, en orden y con aborto al primer fallo:
 
 | # | Qué se comprueba | Cómo se arregla |
 | --- | --- | --- |
@@ -90,9 +90,22 @@ Treinta pasos, en orden y con aborto al primer fallo:
 | 28 | `examples/api-latency.json` existe, dice `medido: true`, trae los seis números de la Regla 39 y las cinco capas de la 44, y el overhead **es** la suma de las cuatro capas (Regla 39 y 44). | `python scripts/measure-api-latency.py` |
 | 29 | `examples/intelligence-scaling.json` existe con tres puntos de `N` distinto, sus cuatro componentes y los pesos sumando 1 (Regla 40). | `python scripts/measure-intelligence.py` |
 | 30 | `examples/casuisticas.json` existe con veinte escenarios, cada uno con su procedencia declarada y ninguno medido en rojo (Reglas 43 y 10). | `python scripts/test-casuisticas.py` |
+| 31 | Ningún umbral declarado imposible se queda sin renegociar: cada uno tiene su fila en el ADR 0066 y su cifra nueva (Regla 46). | `python scripts/check-rules.py --solo-umbral` nombra el que falta. |
+| 32 | Los cinco medidores declaran calentamiento y el registro dice qué se descartó (Regla 47). | `python scripts/check-rules.py --solo-calentamiento` dice cuál no calienta. |
+| 33 | Los dos arneses de palancas declaran `interleaved` y cada palanca trae su base medida en la misma sesión (Regla 48). | `python scripts/check-rules.py --solo-intercalado` dice qué palanca no tiene base. |
+| 34 | Ninguna capa de latencia se publica sin declarar cómo se midió, y ninguna es un reparto del resto (Regla 49). | `python scripts/check-rules.py --solo-imputado` nombra la capa imputada. |
+| 35 | La ronda anterior cerró el 85 % de su deuda, o esta se declara de estabilización y no abre features (Regla 50). | `python scripts/check-rules.py --solo-estabilizacion` da el porcentaje y lo que falta. |
+| 36 | **Las cinco reglas anteriores saben fallar**: se rompe el prerrequisito de cada una y se comprueba que se pone en rojo, y se restaura. | `python scripts/test-negative-control.py` dice cuál se quedó en verde. |
 
-Los pasos 27–30 **no** entran bajo `SKIP_PYTHON`: miden documentos, igual que la puerta de
-métricas, y un commit que solo toca documentación es justo el que hay que vigilar.
+Los pasos 31–36 existen por una razón concreta: el prompt 73 encontró **cuatro defectos de
+instrumento** que ningún test cubría, y los cuatro tenían la misma forma —un número plausible que no
+medía lo que decía medir—. El ADR 0068 los convierte en cinco reglas. El paso 36 es el que impide
+que las cinco se conviertan en decoración: sin él, un `return True` mal puesto en cualquiera de
+ellas pasaría inadvertido durante toda la vida del proyecto.
+
+Los pasos 27–36 **no** entran bajo `SKIP_PYTHON`: miden documentos y comprueban la integridad de la
+métrica, igual que la puerta de métricas, y un commit que solo toca documentación es justo el que hay
+que vigilar.
 
 > **Los recuentos de tests no se escriben aquí.** Están en `examples/metrics.json`, que es la
 > fuente única, y el paso 15 falla si este documento o cualquier otro dice otro número. La tabla
@@ -118,36 +131,48 @@ HECATE · verificación local
   python: .venv/bin/python (Python 3.14.6)
   cargo:  cargo (cargo 1.99.1 (5f94df478 2026-08-27))
 
-[1/30] ruff check · lint del plano de datos
+[1/36] ruff check · lint del plano de datos
   ✔ sin avisos de lint
-[4/30] pytest · suite del plano de datos (mínimo 70 %)
+[4/36] pytest · suite del plano de datos (mínimo 70 %)
   ✔ 771 tests de Python en verde
-[8/30] cargo fmt --check · formato de Rust
+[8/36] cargo fmt --check · formato de Rust
   ✔ formato consistente
-[10/30] cargo test · suite del plano de control (Rust + Tokio)
+[10/36] cargo test · suite del plano de control (Rust + Tokio)
   ✔ tests de Rust en verde
-[15/30] métricas · las cifras publicadas coinciden con el recuento
+[15/36] métricas · las cifras publicadas coinciden con el recuento
   ✔ STATUS, README, CITATION, CHANGELOG y roadmap dicen lo mismo que metrics.json
-[19/30] bar oficial · el juez activo no puede perder contra la constante
+[19/36] bar oficial · el juez activo no puede perder contra la constante
   ✔ el juez en el camino gana a la constante
-[22/30] progreso real · el documento coincide con el cálculo
+[22/36] progreso real · el documento coincide con el cálculo
   ✔ progreso 36.56 % (documento 36.56 %, tolerancia 2)
-[23/30] reglas · ADR 0040, cero stubs y puertas que no se erosionan
+[23/36] reglas · ADR 0040, cero stubs y puertas que no se erosionan
   ✔ las once reglas del ADR 0040 en verde
-[24/30] backlog · quince abiertos como máximo, con dueño y fecha
+[24/36] backlog · quince abiertos como máximo, con dueño y fecha
   ✔ el backlog cabe, y cada abierto declara dueno, fecha y criterios
-[25/30] inventario · cero tickets huérfanos, cada uno con su evidencia
+[25/36] inventario · cero tickets huérfanos, cada uno con su evidencia
   ✔ ningún ticket huérfano y todos los verificadores pasan
-[26/30] capacidad · el documento coincide con el cálculo de la Regla 33
+[26/36] capacidad · el documento coincide con el cálculo de la Regla 33
   ✔ capacidad 58.95 % (documento 58.95 %, tolerancia 1)
-[27/30] capacidad · sube al menos dos puntos frente al release anterior (R38)
+[27/36] capacidad · sube al menos dos puntos frente al release anterior (R38)
   ✔ la capacidad sube lo que la Regla 38 exige
-[28/30] latencia · seis numeros, cinco capas y overhead que cuadra (R39 y R44)
+[28/36] latencia · seis numeros, cinco capas y overhead que cuadra (R39 y R44)
   ✔ seis numeros, cinco capas y overhead coherente
-[29/30] inteligencia · tres puntos con sus cuatro componentes (R40)
+[29/36] inteligencia · tres puntos con sus cuatro componentes (R40)
   ✔ I(1), I(2) e I(3) con sus cuatro componentes y los pesos sumando 1
-[30/30] casuisticas · veinte escenarios, ninguno medido en rojo (R43)
+[30/36] casuisticas · veinte escenarios, ninguno medido en rojo (R43)
   ✔ veinte escenarios, cada uno con su procedencia declarada
+[31/36] integridad · ningun umbral imposible se ignora (R46)
+  ✔ cada umbral imposible tiene su fila en el ADR con cifra nueva
+[32/36] integridad · los medidores calientan antes de contar (R47)
+  ✔ los cinco medidores declaran calentamiento y el registro lo dice
+[33/36] integridad · el A/B se intercala por mejora (R48)
+  ✔ los dos arneses miden la base junto a cada palanca
+[34/36] integridad · la metrica no reparte un resto (R49)
+  ✔ las cinco capas declaran su procedencia y ninguna es un resto
+[35/36] integridad · la ronda anterior cerro al 85 % o esta se declara de estabilizacion (R50)
+  ✔ el cierre de ronda esta declarado y se respeta
+[36/36] integridad · las cinco reglas anteriores saben fallar (control negativo)
+  ✔ cinco de cinco saben fallar
 
 TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 ```
@@ -160,8 +185,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los cinco pasos del plano de control y el chequeo de toolchain: quedan 20. |
-| `SKIP_PYTHON` | `0` | `1` omite los siete pasos del plano de datos: quedan 15. Con los dos a `1`, quedan 10. |
+| `SKIP_RUST` | `0` | `1` omite los cinco pasos del plano de control y el chequeo de toolchain: quedan 31. |
+| `SKIP_PYTHON` | `0` | `1` omite los siete pasos del plano de datos: quedan 29. Con los dos a `1`, quedan 24. |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

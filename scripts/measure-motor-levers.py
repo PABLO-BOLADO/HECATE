@@ -496,6 +496,8 @@ def main() -> int:
         "fecha": time.strftime("%Y-%m-%d"),
         "medido": True,
         "regla": "R36 · cada mejora de motor con medido_antes -> medido_despues",
+        "interleaved": True,
+        "orden": "base primero en las palancas pares, palanca primero en las impares (R48)",
         "modelo": MODELO,
         "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
         "nucleos_logicos": 16,

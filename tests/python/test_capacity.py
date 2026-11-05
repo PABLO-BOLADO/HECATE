@@ -226,8 +226,19 @@ def test_velocidad_lee_los_seis_numeros_de_su_json(
     """Con un `api-latency.json` real, cada número se convierte en estado por su umbral.
 
     Dos comprobaciones en una: que el umbral se aplica por proporción, y que un número que **no**
-    cumple el umbral no puntúa 1 por el hecho de existir. El `e2e_100` de abajo es el caso real
-    medido en este rig (11 364 ms): da 0,07, no 1,0.
+    cumple el umbral no puntúa 1 por el hecho de existir.
+
+    # Por qué las dos cifras de `e2e` son las que son
+
+    Los umbrales de `e2e_100` y `e2e_500` ya no son 800 y 3 000 ms: el [ADR 0066][adr] los
+    renegoció a **11 000** y **56 000** porque el suelo físico del rig —100 tokens a 93,50 ms/token,
+    con overhead cero— ya es 9 350 ms. Los valores de abajo son los del rig tal como está hoy
+    (`api-latency.json`: 9 534,5 y 47 566,5 ms) **subidos a 11 364 y 56 800** a propósito: con esas
+    dos cifras el ítem **no** llega a 1,0, y el test demuestra que el umbral nuevo sigue siendo un
+    umbral y no un pase automático. Un umbral renegociado que todo lo que existe ya cumple no
+    discrimina nada, y ése es justo el defecto que este archivo existe para impedir.
+
+    [adr]: ../../docs/adr/0066-thresholds-renegotiated.md
     """
     modulo = _modulo()
     datos = {
@@ -239,8 +250,8 @@ def test_velocidad_lee_los_seis_numeros_de_su_json(
         "overhead_hecate_ms": 45.0,
         "numeros": {
             "ttft_ms": 75.0,  # umbral 150 -> 1,0
-            "e2e_100_ms": 11364.0,  # umbral 800 -> 0,07 (inalcanzable, ver ADR 0062)
-            "e2e_500_ms": 56800.0,  # umbral 3 000 -> 0,05
+            "e2e_100_ms": 11364.0,  # umbral 11 000 (ADR 0066) -> 0,968, no 1,0
+            "e2e_500_ms": 56800.0,  # umbral 56 000 (ADR 0066) -> 0,986, no 1,0
             "overhead_ms": 45.0,  # umbral 50 -> 1,0
             "throughput_t_s": 20.0,  # meta 40 -> 0,5
             "streaming_first_ms": 400.0,  # umbral 200 -> 0,5
@@ -251,7 +262,8 @@ def test_velocidad_lee_los_seis_numeros_de_su_json(
     estados = modulo.medida_de_velocidad()
     assert estados["ttft_p50"][0] == pytest.approx(1.0)
     assert estados["overhead_hecate"][0] == pytest.approx(1.0)
-    assert estados["e2e_100"][0] == pytest.approx(800.0 / 11364.0, abs=1e-6)
+    assert estados["e2e_100"][0] == pytest.approx(11_000.0 / 11364.0, abs=1e-6)
+    assert estados["e2e_500"][0] == pytest.approx(56_000.0 / 56800.0, abs=1e-6)
     assert estados["throughput"][0] == pytest.approx(0.5)
     assert estados["streaming_first"][0] == pytest.approx(0.5)
 

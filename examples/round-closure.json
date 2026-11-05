@@ -1,0 +1,15 @@
+{
+    "generado_por": "scripts/check-rules.py (consumido) · escrito a mano con las cifras del cierre",
+    "fecha": "2026-11-06",
+    "regla": "R50 · una ronda abre features nuevas solo si la anterior cerro >= 85 % de su deuda",
+    "ronda_anterior": "prompt 73 · 85 tickets en ocho fases",
+    "fuente": "docs/operations/prompt73-closure.md",
+    "cerrados": 60,
+    "deuda": 17,
+    "bloqueados": 8,
+    "total": 85,
+    "cuenta": "85 - 8 bloqueados por ADR 0061 = 77 computables; 60 cerrados, 17 de deuda (12 falsados + 5 no empezados)",
+    "ronda_actual_tipo": "estabilizacion",
+    "por_que": "el prompt 74 no abre capacidades nuevas con hardware al 0 %: renegocia los cinco umbrales imposibles con ADR, cierra las dos rondas de deuda acumulada (E1 y ttft) y estabiliza los instrumentos antes de volver a medir",
+    "consecuencia": "el 77,9 % < 85 % obliga a que esta ronda sea de estabilizacion. Si el prompt 74 cerrase menos del 85 % de su propia deuda, el 75 tendria que declararse igual."
+}

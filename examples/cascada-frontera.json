@@ -1,0 +1,292 @@
+{
+    "generado_por": "cargo test -p hecate_node --test four_metrics metrica_29 -- --nocapture",
+    "fecha": "2026-11-05",
+    "medido": true,
+    "regla": "R46 · la curva completa es la fuente del nuevo umbral de la cascada",
+    "nota": "dos tablas: la primera (12 filas) es la cascada con cache de verificaciones y no mide p50; la segunda (29 filas) es el barrido original con p50. El minimo de tokens para una nota dada sale de la primera, que es la que el sistema puede ejecutar hoy",
+    "objetivo_de_la_tesis": {
+        "score": 0.5645,
+        "tokens": 11.7571,
+        "p50_ms": 2859.1,
+        "alcanzada": false
+    },
+    "curva_con_cache": [
+        {
+            "fraccion": 0.02,
+            "escaladas": 2,
+            "score": 0.5652,
+            "tokens": 11.8
+        },
+        {
+            "fraccion": 0.22,
+            "escaladas": 30,
+            "score": 0.5791,
+            "tokens": 16.8
+        },
+        {
+            "fraccion": 0.42,
+            "escaladas": 58,
+            "score": 0.5952,
+            "tokens": 20.2
+        },
+        {
+            "fraccion": 0.46,
+            "escaladas": 64,
+            "score": 0.6002,
+            "tokens": 20.8
+        },
+        {
+            "fraccion": 0.48,
+            "escaladas": 67,
+            "score": 0.6008,
+            "tokens": 20.8
+        },
+        {
+            "fraccion": 0.50,
+            "escaladas": 70,
+            "score": 0.6009,
+            "tokens": 21.2
+        },
+        {
+            "fraccion": 0.52,
+            "escaladas": 72,
+            "score": 0.6012,
+            "tokens": 21.5
+        },
+        {
+            "fraccion": 0.54,
+            "escaladas": 75,
+            "score": 0.6025,
+            "tokens": 21.9
+        },
+        {
+            "fraccion": 0.56,
+            "escaladas": 78,
+            "score": 0.6037,
+            "tokens": 22.4
+        },
+        {
+            "fraccion": 0.58,
+            "escaladas": 81,
+            "score": 0.6050,
+            "tokens": 22.9
+        },
+        {
+            "fraccion": 0.62,
+            "escaladas": 86,
+            "score": 0.6060,
+            "tokens": 23.3
+        },
+        {
+            "fraccion": 0.82,
+            "escaladas": 114,
+            "score": 0.6091,
+            "tokens": 24.8
+        }
+    ],
+    "curva_original": [
+        {
+            "fraccion": 0.02,
+            "escaladas": 2,
+            "score": 0.5652,
+            "tokens": 11.7714,
+            "p50_ms": 2859.1
+        },
+        {
+            "fraccion": 0.04,
+            "escaladas": 5,
+            "score": 0.5661,
+            "tokens": 11.9,
+            "p50_ms": 2877.3
+        },
+        {
+            "fraccion": 0.06,
+            "escaladas": 8,
+            "score": 0.5674,
+            "tokens": 12.5429,
+            "p50_ms": 2877.3
+        },
+        {
+            "fraccion": 0.08,
+            "escaladas": 11,
+            "score": 0.5691,
+            "tokens": 13.3643,
+            "p50_ms": 2877.3
+        },
+        {
+            "fraccion": 0.1,
+            "escaladas": 13,
+            "score": 0.5708,
+            "tokens": 13.9857,
+            "p50_ms": 2877.3
+        },
+        {
+            "fraccion": 0.12,
+            "escaladas": 16,
+            "score": 0.5711,
+            "tokens": 14.7786,
+            "p50_ms": 2877.3
+        },
+        {
+            "fraccion": 0.14,
+            "escaladas": 19,
+            "score": 0.5737,
+            "tokens": 15.4857,
+            "p50_ms": 2877.3
+        },
+        {
+            "fraccion": 0.16,
+            "escaladas": 22,
+            "score": 0.5759,
+            "tokens": 15.8143,
+            "p50_ms": 2943.7
+        },
+        {
+            "fraccion": 0.18,
+            "escaladas": 25,
+            "score": 0.5762,
+            "tokens": 15.9214,
+            "p50_ms": 2943.7
+        },
+        {
+            "fraccion": 0.2,
+            "escaladas": 27,
+            "score": 0.5778,
+            "tokens": 16.0786,
+            "p50_ms": 2943.7
+        },
+        {
+            "fraccion": 0.22,
+            "escaladas": 30,
+            "score": 0.5791,
+            "tokens": 16.7714,
+            "p50_ms": 2943.7
+        },
+        {
+            "fraccion": 0.24,
+            "escaladas": 33,
+            "score": 0.5815,
+            "tokens": 17.5071,
+            "p50_ms": 3030.2
+        },
+        {
+            "fraccion": 0.26,
+            "escaladas": 36,
+            "score": 0.5828,
+            "tokens": 17.8929,
+            "p50_ms": 3030.2
+        },
+        {
+            "fraccion": 0.28,
+            "escaladas": 39,
+            "score": 0.5842,
+            "tokens": 17.9214,
+            "p50_ms": 3066.9
+        },
+        {
+            "fraccion": 0.3,
+            "escaladas": 41,
+            "score": 0.5853,
+            "tokens": 17.9857,
+            "p50_ms": 3066.9
+        },
+        {
+            "fraccion": 0.32,
+            "escaladas": 44,
+            "score": 0.5886,
+            "tokens": 18.4786,
+            "p50_ms": 3066.9
+        },
+        {
+            "fraccion": 0.4,
+            "escaladas": 56,
+            "score": 0.5952,
+            "tokens": 20.0143,
+            "p50_ms": 3129.5
+        },
+        {
+            "fraccion": 0.42,
+            "escaladas": 58,
+            "score": 0.5952,
+            "tokens": 20.1786,
+            "p50_ms": 3129.5
+        },
+        {
+            "fraccion": 0.5,
+            "escaladas": 70,
+            "score": 0.6009,
+            "tokens": 21.1643,
+            "p50_ms": 3129.5
+        },
+        {
+            "fraccion": 0.52,
+            "escaladas": 72,
+            "score": 0.6012,
+            "tokens": 21.5071,
+            "p50_ms": 3129.5
+        },
+        {
+            "fraccion": 0.6,
+            "escaladas": 84,
+            "score": 0.6051,
+            "tokens": 22.9857,
+            "p50_ms": 3304.1
+        },
+        {
+            "fraccion": 0.62,
+            "escaladas": 86,
+            "score": 0.606,
+            "tokens": 23.3286,
+            "p50_ms": 3304.1
+        },
+        {
+            "fraccion": 0.7,
+            "escaladas": 98,
+            "score": 0.6077,
+            "tokens": 24.1571,
+            "p50_ms": 3760.9
+        },
+        {
+            "fraccion": 0.72,
+            "escaladas": 100,
+            "score": 0.6077,
+            "tokens": 24.2071,
+            "p50_ms": 3905.6
+        },
+        {
+            "fraccion": 0.8,
+            "escaladas": 112,
+            "score": 0.6091,
+            "tokens": 24.7429,
+            "p50_ms": 4377.9
+        },
+        {
+            "fraccion": 0.82,
+            "escaladas": 114,
+            "score": 0.6091,
+            "tokens": 24.8071,
+            "p50_ms": 4446.9
+        },
+        {
+            "fraccion": 0.9,
+            "escaladas": 126,
+            "score": 0.6152,
+            "tokens": 25.1,
+            "p50_ms": 4498.9
+        },
+        {
+            "fraccion": 0.92,
+            "escaladas": 128,
+            "score": 0.6154,
+            "tokens": 25.1429,
+            "p50_ms": 4498.9
+        }
+    ],
+    "frontera": {
+        "minimo_tokens_para_0599": 20.8,
+        "minimo_tokens_para_060": 20.8,
+        "minimo_tokens_para_0610": 24.8,
+        "ninguna_fraccion_bate_a_la_constante": true,
+        "por_que": "coste_de_la_cascada suma todos los intentos: verificar una sola tarea ya paga dos generaciones"
+    }
+}
