@@ -470,6 +470,27 @@ CLAVE_DE_CUMPLE: dict[str, str] = {
 }
 
 
+#: Campos que se combinan entre corridas. Se enumeran enteros a proposito: un `**medicion`
+#: arrastraria los textos de `capas_medidas` y los recuentos de `muestras`, que son de una
+#: corrida y no se medianizan.
+CAMPOS_NUMEROS: tuple[str, ...] = (
+    "ttft_ms",
+    "e2e_100_ms",
+    "e2e_500_ms",
+    "overhead_ms",
+    "throughput_t_s",
+    "streaming_first_ms",
+)
+CAMPOS_CAPAS: tuple[str, ...] = (
+    "t_tokenizacion",
+    "t_red",
+    "t_scheduling",
+    "t_inferencia",
+    "t_postproceso",
+)
+CAMPOS_CASO: tuple[str, ...] = ("tokens_medio", "ms_por_token", "p50_ms", "p95_ms")
+
+
 def cumple(numeros: dict, clave: str) -> bool | None:
     """Compara con el umbral. `None` si el numero no se pudo medir (no es un cero)."""
     valor = numeros[clave]
@@ -477,6 +498,62 @@ def cumple(numeros: dict, clave: str) -> bool | None:
         return None
     umbral = UMBRALES[clave]
     return valor >= umbral if clave == "throughput_t_s" else valor <= umbral
+
+
+def combinar(mediciones: list[dict]) -> dict:
+    """Mediana de N corridas, campo a campo.
+
+    Sin esto el numero publicado depende de que corrida salga. Medido el 2026-11-06: tres
+    corridas **identicas** de la base dieron `ttft` de 201,0, 201,9 y 188,8 ms, un rango del
+    6,5 % sobre el mismo binario y el mismo modelo. Publicar la mejor de tres es exactamente el
+    sesgo que prohibe la Regla 11, y publicar la ultima es publicar azar. La mediana es la unica
+    cifra que se sostiene, y el rango se publica al lado para que se vea cuanto pesa el ruido.
+    """
+    if len(mediciones) == 1:
+        unica = dict(mediciones[0])
+        unica["repetibilidad"] = None
+        return unica
+
+    def mediana_de(bloque: str, campo: str) -> float | None:
+        valores = [m[bloque][campo] for m in mediciones]
+        if any(v is None for v in valores):
+            return None
+        return p50([float(v) for v in valores])
+
+    def rango_pct(campo: str) -> float:
+        valores = [m["numeros"][campo] for m in mediciones]
+        if any(v is None for v in valores):
+            return 0.0
+        altos = [float(v) for v in valores]
+        tope = max(altos)
+        return round(100.0 * (tope - min(altos)) / tope, 2) if tope > 0 else 0.0
+
+    combinada = dict(mediciones[0])
+    combinada["numeros"] = {c: mediana_de("numeros", c) for c in CAMPOS_NUMEROS}
+    combinada["capas_ms"] = {c: mediana_de("capas_ms", c) for c in CAMPOS_CAPAS}
+    combinada["caso_real"] = {c: mediana_de("caso_real", c) for c in CAMPOS_CASO}
+    combinada["peticion_minima_ms"] = p50(
+        [float(m["peticion_minima_ms"]) for m in mediciones],
+    )
+    combinada["overhead_hecate_ms"] = round(
+        sum(
+            float(combinada["capas_ms"][c])
+            for c in ("t_tokenizacion", "t_red", "t_scheduling", "t_postproceso")
+        ),
+        2,
+    )
+    # El ADR 0062 define el overhead como la SUMA de las cuatro capas propias. Medianizar el
+    # overhead de cada corrida por separado y medianizar las capas por otro lado da **dos cifras
+    # para el mismo concepto** (medido: 39,22 frente a 40,31), y el paso 16 de la puerta lo caza.
+    # Se publica la suma de las capas medianas, que es la definicion, y se iguala el numero.
+    combinada["numeros"]["overhead_ms"] = combinada["overhead_hecate_ms"]
+    combinada["repetibilidad"] = {
+        "corridas": len(mediciones),
+        "valores": {c: [m["numeros"][c] for m in mediciones] for c in CAMPOS_NUMEROS},
+        "rango_pct": {c: rango_pct(c) for c in CAMPOS_NUMEROS},
+        "publicado": "mediana de las corridas, no la mejor ni la ultima",
+    }
+    return combinada
 
 
 def construir_registro(medicion: dict, modelo: str, extra: list[str]) -> dict:
@@ -499,6 +576,7 @@ def construir_registro(medicion: dict, modelo: str, extra: list[str]) -> dict:
         "caso_real": medicion["caso_real"],
         "muestras": medicion["muestras"],
         "tokens_forzados": medicion["tokens_forzados"],
+        "repetibilidad": medicion.get("repetibilidad"),
         "cumple": {d: cumple(numeros, o) for o, d in CLAVE_DE_CUMPLE.items()},
         "techo_medido": (
             "ver ADR 0062: E2E_100 y E2E_500 son inalcanzables con este catalogo porque exigen "
@@ -518,6 +596,15 @@ def main() -> int:
     """Mide y publica los seis numeros y las cinco capas."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tareas", type=int, default=20)
+    parser.add_argument(
+        "--repeticiones",
+        type=int,
+        default=3,
+        help=(
+            "corridas del motor que se resumen con la mediana. Por omision 3: medido que una "
+            "sola corrida mueve el `ttft` un 6,5 %% entre arranques identicos"
+        ),
+    )
     parser.add_argument("--modelo", default=MODELO_POR_OMISION)
     parser.add_argument("--puerto", type=int, default=18300)
     parser.add_argument(
@@ -538,26 +625,33 @@ def main() -> int:
 
     extra = [b for b in args.banderas.split(",") if b.strip()]
     prompts = cargar_prompts(args.tareas)
-    puerto = puerto_libre(args.puerto)
-    proceso = arrancar(extra, args.modelo, puerto)
-    try:
-        print(f"arrancando {args.modelo} en el puerto {puerto}...", flush=True)
-        esperar_salud(puerto, PLAZO_ARRANQUE_S)
-        # Calentamiento **descartado**. Sin esto la primera medicion paga la carga de los 2 GB de
-        # pesos desde disco y sale hasta un 45 % peor: se estaria midiendo el cache de pagina y
-        # llamandolo latencia del producto. Lo encontro el arnes de las 14 mejoras de motor, que
-        # tenia el mismo defecto y lo publico antes de corregirlo.
-        print("calentamiento descartado...", flush=True)
-        calentar(puerto, prompts)
-        print(f"midiendo {len(prompts)} tareas...", flush=True)
-        medicion = medir(puerto, prompts, texto_cien=prompts[0])
-        medicion["banderas"] = extra
-    finally:
-        proceso.terminate()
+    mediciones: list[dict] = []
+    for corrida in range(args.repeticiones):
+        puerto = puerto_libre(args.puerto)
+        proceso = arrancar(extra, args.modelo, puerto)
         try:
-            proceso.wait(timeout=30)
-        except subprocess.TimeoutExpired:
-            proceso.kill()
+            print(
+                f"corrida {corrida + 1}/{args.repeticiones}: "
+                f"{args.modelo} en el puerto {puerto}...",
+                flush=True,
+            )
+            esperar_salud(puerto, PLAZO_ARRANQUE_S)
+            # Calentamiento **descartado**. Sin esto la primera medicion paga la carga de los 2 GB
+            # de pesos desde disco y sale hasta un 45 % peor: se estaria midiendo el cache de
+            # pagina y llamandolo latencia del producto. Lo encontro el arnes de las 14 mejoras de
+            # motor, que tenia el mismo defecto y lo publico antes de corregirlo.
+            calentar(puerto, prompts)
+            print(f"  midiendo {len(prompts)} tareas...", flush=True)
+            mediciones.append(medir(puerto, prompts, texto_cien=prompts[0]))
+        finally:
+            proceso.terminate()
+            try:
+                proceso.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                proceso.kill()
+
+    medicion = combinar(mediciones)
+    medicion["banderas"] = extra
 
     numeros = medicion["numeros"]
     registro = construir_registro(medicion, args.modelo, extra)

@@ -11,7 +11,7 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**1344 Rust tests and 802 Python tests green**, with no cloud CI: verification is local
+**1344 Rust tests and 809 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.0.4**, MIT license.
 
 ### Measured figures (one machine, release binary)

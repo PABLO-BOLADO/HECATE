@@ -8,27 +8,27 @@
   "medido": true,
   "umbrales": {
     "ttft_ms": 150.0,
-    "e2e_100_ms": 800.0,
-    "e2e_500_ms": 3000.0,
+    "e2e_100_ms": 10000.0,
+    "e2e_500_ms": 56000.0,
     "overhead_ms": 50.0,
     "throughput_t_s": 40.0,
     "streaming_first_ms": 200.0
   },
   "numeros": {
-    "ttft_ms": 211.7,
-    "e2e_100_ms": 9534.5,
-    "e2e_500_ms": 47566.5,
-    "overhead_ms": 45.67,
-    "throughput_t_s": 10.5,
-    "streaming_first_ms": 211.7
+    "ttft_ms": 208.4,
+    "e2e_100_ms": 9326.1,
+    "e2e_500_ms": 48026.8,
+    "overhead_ms": 40.47,
+    "throughput_t_s": 10.4,
+    "streaming_first_ms": 208.4
   },
-  "peticion_minima_ms": 102.2,
+  "peticion_minima_ms": 100.1,
   "capas_ms": {
-    "t_tokenizacion": 15.33,
-    "t_red": 14.74,
+    "t_tokenizacion": 15.43,
+    "t_red": 9.99,
     "t_scheduling": 0.0,
-    "t_inferencia": 280.8,
-    "t_postproceso": 15.6
+    "t_inferencia": 298.0,
+    "t_postproceso": 15.05
   },
   "capas_medidas": {
     "t_tokenizacion": "GET /tokenize, mediana de 7",
@@ -37,17 +37,16 @@
     "t_inferencia": "prompt_ms + predicted_ms declarados por el servidor",
     "t_postproceso": "POST /detokenize, mediana de 7"
   },
-  "overhead_hecate_ms": 45.67,
+  "overhead_hecate_ms": 40.47,
   "caso_real": {
-    "tareas": 30,
-    "tokens_medio": 5.0,
-    "ms_por_token": 93.5,
-    "p50_ms": 569.7,
-    "p95_ms": 1963.4
+    "tokens_medio": 3.0,
+    "ms_por_token": 106.16,
+    "p50_ms": 418.2,
+    "p95_ms": 1506.3
   },
   "muestras": {
     "overhead": 5,
-    "reales": 30,
+    "reales": 20,
     "flujos": 5,
     "tokenizacion": 7,
     "detokenizacion": 7
@@ -56,10 +55,54 @@
     "e2e_100": 100,
     "e2e_500": 500
   },
+  "repetibilidad": {
+    "corridas": 3,
+    "valores": {
+      "ttft_ms": [
+        204.7,
+        211.2,
+        208.4
+      ],
+      "e2e_100_ms": [
+        9316.3,
+        9400.6,
+        9326.1
+      ],
+      "e2e_500_ms": [
+        47424.6,
+        48426.8,
+        48026.8
+      ],
+      "overhead_ms": [
+        32.02,
+        40.93,
+        31.98
+      ],
+      "throughput_t_s": [
+        10.5,
+        10.3,
+        10.4
+      ],
+      "streaming_first_ms": [
+        204.7,
+        211.2,
+        208.4
+      ]
+    },
+    "rango_pct": {
+      "ttft_ms": 3.08,
+      "e2e_100_ms": 0.9,
+      "e2e_500_ms": 2.07,
+      "overhead_ms": 21.87,
+      "throughput_t_s": 1.9,
+      "streaming_first_ms": 3.08
+    },
+    "publicado": "mediana de las corridas, no la mejor ni la ultima"
+  },
   "cumple": {
     "ttft": false,
-    "e2e_100": false,
-    "e2e_500": false,
+    "e2e_100": true,
+    "e2e_500": true,
     "overhead": true,
     "throughput": false,
     "streaming_first": false

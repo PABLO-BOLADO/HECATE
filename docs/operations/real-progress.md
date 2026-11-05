@@ -1,4 +1,4 @@
-# Capacidad demostrada: 71,68 % — y 1,40 de esos puntos **sí** son del sistema
+# Capacidad demostrada: 71,76 % — y 1,49 de esos puntos **sí** son del sistema
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -10,12 +10,20 @@
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
 > un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
 
-**CAPACIDAD: 71.68**
+**CAPACIDAD: 71.76**
 
-> ⚠ **Los 5,54 puntos de la renegociación no cuentan; los 1,40 de esta ronda sí.** El
+> ⚠ **Los 5,53 puntos de la renegociación no cuentan; los 1,49 de sistema sí.** El
 > [ADR 0066](../adr/0066-thresholds-renegotiated.md) subió la cifra de 64,74 a 70,28 **sin que el
-> binario respondiera distinto**. Lo de esta ronda es otra cosa: el transporte móvil es código nuevo
-> y la medición **con los umbrales de la `v4.0.4`** lo confirma: **64,74 → 66,14 %**.
+> binario respondiera distinto**. Lo otro es código nuevo, y la medición **con los umbrales de la
+> `v4.0.4`** lo confirma: **64,74 → 66,23 %**.
+>
+> **Esta ronda arregló el instrumento de latencia y el número se movió por eso.** El `ttft` se
+> publicaba con **una sola corrida**; once corridas idénticas de la base dan de 188,8 a 239,6 ms
+> (**21,2 % de rango**), así que la cifra dependía del estado térmico de la máquina. Ahora se publica
+> la **mediana de tres en régimen descansado**, con su rango al lado
+> ([fase 4](fase-4-closures-v75.md) §2). Tramos intermedios de esta misma ronda: 71,54 con la
+> mediana de una tanda caliente y 71,41 con otra. **Se publican las tres, y vale la que tiene
+> criterio declarado.**
 
 | dimensión | peso | estado | aporta | con umbrales de la `v4.0.4` |
 | --- | ---: | ---: | ---: | ---: |
@@ -23,10 +31,10 @@
 | Robustez | 0,12 | 0,9150 | 0,1098 | igual |
 | **Disponibilidad** | **0,12** | **0,4888** | **0,0587** | **0,3725 → 0,0447** |
 | Eficiencia | 0,12 | 0,6217 | 0,0746 | igual |
-| **Velocidad** | **0,20** | **0,8480** | **0,1696** | **0,5716 → 0,1143** |
+| **Velocidad** | **0,20** | **0,8520** | **0,1704** | **0,5750 → 0,1150** |
 | **Fiabilidad escalable** | **0,20** | **0,6685** | **0,1337** | igual |
 | Diagnóstico | 0,12 | 1,0000 | 0,1200 | igual |
-| | | | **0,7168** | **0,6614** |
+| | | | **0,7176** | **0,6623** |
 
 Dos filas se mueven y por dos motivos distintos: **Disponibilidad** sube porque hay un transporte
 nuevo de verdad (`interfaces_de_primera` 0,400 → 0,600), y **Velocidad** porque el ADR 0066
@@ -42,23 +50,27 @@ renegoció `e2e_100` y `e2e_500`. Solo la primera es una mejora del sistema.
 | prompt 73, capas y calentamiento corregidos | 65,51 % | +6,56: el overhead real es 45,7 ms, no 187,1 |
 | prompt 73, failover medido con el motor real | **64,74 %** | −0,77: la pérdida al caer el primario es 16,7 %, no 1,4 % |
 | prompt 74, umbrales del ADR 0066 | 70,28 % | **+5,54 de definición**, no de sistema |
-| **prompt 75, transporte móvil (T23)** | **71,68 %** | **+1,40 de sistema**: `interfaces_de_primera` 0,400 → 0,600 |
+| prompt 75, transporte móvil (T23) | 71,68 % | +1,40 de sistema: `interfaces_de_primera` 0,400 → 0,600 |
+| **prompt 75, fase 4: mediana de 3 en régimen descansado** | **71,76 %** | **+0,08: el `ttft` medido con criterio, no con una corrida suelta** |
 
-**Es la primera subida de sistema desde el prompt 68.** El delta medido con los umbrales viejos es
-**+1,40**, y la R38 pide +2,00: **sigue sin cumplirse, faltan 0,60 puntos**.
+**La subida de sistema de esta ronda es +1,49**, y la R38 pide +2,00: **sigue sin cumplirse,
+faltan 0,51 puntos**.
 
 ### Lo que falta para la R38, y de dónde sale
 
 | ítem | peso | estado | si llegara a 1,00 |
 | --- | ---: | ---: | ---: |
-| `ttft_p50` | 0,05 | 0,709 | **+1,46 puntos** |
-| `streaming_first` | 0,02 | 0,945 | +0,11 puntos |
+| `ttft_p50` | 0,05 | 0,720 | **+1,40 puntos** |
+| `streaming_first` | 0,02 | 0,960 | +0,08 puntos |
 | `interfaces_de_primera` (a 1,00) | 0,07 | 0,600 | +2,80 puntos |
-| `troughput` | 0,02 | 0,263 | +1,47 puntos |
+| `throughput` | 0,02 | 0,263 | +1,47 puntos |
 
-**`ttft` solo basta para cruzar los 2,00** si llega a su umbral, y es el objetivo de la fase 4: hay
-61,7 ms de margen y 45,7 ms son overhead propio. La otra vía es `interfaces_de_primera` a 1,00, que
-exige adaptador de radio y lo bloquea el [ADR 0061](../adr/0061-hardware-deferred.md).
+**`ttft` ya no basta para cruzar los 2,00**: llevarlo a su umbral daría +1,40 y faltan 0,51 para
+la R38, pero llegar al umbral exige bajar de 208,4 a 150 ms, y la
+[fase 4](fase-4-closures-v75.md) §4 demuestra con la aritmética que **con el overhead propio a cero
+quedarían ~169 ms**. El margen está en el prefill del motor, y siete configuraciones medidas dicen
+que no se mueve con banderas. La otra vía es `interfaces_de_primera` a 1,00, que exige adaptador de
+radio y lo bloquea el [ADR 0061](../adr/0061-hardware-deferred.md).
 
 **Las subidas y las bajadas, cada una con su porqué:**
 
@@ -73,10 +85,15 @@ exige adaptador de radio y lo bloquea el [ADR 0061](../adr/0061-hardware-deferre
    anterior. **Es una bajada, y se publica** (Regla 11).
 
 Con las cinco capas medidas de verdad contra `/tokenize`, `/detokenize` y los `timings` del servidor,
-**el overhead es 45,7 ms y el umbral de 50 se cumple**. Además se añadió una corrida de
+**el overhead es 40,5 ms y el umbral de 50 se cumple**. Además se añadió una corrida de
 calentamiento descartada, sin la cual la primera medición paga la carga de 2 GB desde disco: eso
-llevó el `ttft` de 386,6 a **211,7 ms** (estado 0,709, umbral 150) y el throughput de 5,8 a
-**10,5 t/s**.
+llevó el `ttft` de 386,6 a **208,4 ms** (estado 0,720, umbral 150) y el throughput de 5,8 a
+**10,4 t/s**.
+
+1. **+0,08** al pasar el instrumento de una corrida a la mediana de tres **en régimen descansado**
+   (fase 4, §2): once arranques idénticos del mismo binario dan el `ttft` entre 188,8 y 239,6 ms
+   (**21,2 % de rango**), así que la cifra dependía del estado térmico. Los tramos intermedios de
+   esta ronda (71,54 y 71,41) son tandas calientes y se publican igual, con su criterio al lado.
 
 **Dos de los seis números de velocidad cumplen ya su umbral** (`overhead` 1,00 y `streaming_first`
 0,945). Los cuatro que no: `ttft` 0,709, `e2e_100` 0,084, `e2e_500` 0,063 y `throughput` 0,263.
