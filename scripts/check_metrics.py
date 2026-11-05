@@ -250,6 +250,21 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
                 f"| Siguiente versión | **`{next_version}`**",
                 re.MULTILINE,
             ),
+            Rule(
+                "versión actual de la tabla de estado",
+                # Este documento dice de sí mismo que **manda sobre la numeración** («si un
+                # enunciado, un prompt o un comentario dice otra cosa, la versión correcta es la de
+                # esta tabla»), y hasta el release `v4.0.4` su fila de versión actual decía `3.0.0`:
+                # cinco minors de desfase que ninguna puerta miraba, porque sólo se vigilaba la fila
+                # de «Siguiente versión». Un documento que manda y no se comprueba manda mal.
+                #
+                # Se sustituye la fila entera, cifra **y** etiqueta, porque las dos llevan la misma
+                # versión y arreglar una sola deja la contradicción dentro de la misma línea.
+                r"^\|\s*Versión actual\s*\|\s*\*\*`\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?`\*\*"
+                r"(?:\s*\(tag `v\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?`\))?",
+                f"| Versión actual | **`{version}`** (tag `v{version}`)",
+                re.MULTILINE,
+            ),
         ],
         "docs/benchmarks/quality.md": [
             Rule(

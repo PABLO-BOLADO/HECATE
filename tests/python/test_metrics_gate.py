@@ -78,6 +78,7 @@ ROADMAP = """# Roadmap
 
 | Campo | Valor |
 | --- | --- |
+| Versión actual | **`1.2.3`** (tag `v1.2.3`) |
 | Siguiente versión | **`1.3.0`** (sin fase planificada) |
 """
 
@@ -314,6 +315,31 @@ def test_un_roadmap_que_declara_otra_siguiente_version_se_detecta(arbol: Path) -
     assert check_metrics.main(arbol) == 1
     assert sync_metrics.main(arbol) == 0
     assert "**`1.3.0`**" in roadmap.read_text(encoding="utf-8")
+
+
+def test_un_roadmap_que_declara_otra_version_actual_se_detecta(arbol: Path) -> None:
+    """La fila «Versión actual» del roadmap también se comprueba, y hasta la `v4.0.4` no se hacía.
+
+    Es el caso real: el roadmap dice de sí mismo que **manda sobre la numeración**, y su fila de
+    versión actual decía `3.0.0` cuando el proyecto iba por la `4.0.4`. Cinco minors de desfase que
+    ninguna puerta miraba, porque sólo se vigilaba la fila de «Siguiente versión». Un documento que
+    manda y no se comprueba manda mal.
+
+    Se comprueban las dos mitades de la fila: la cifra **y** la etiqueta. Arreglar sólo la cifra
+    dejaría la contradicción dentro de la misma línea.
+    """
+    roadmap = arbol / "docs" / "roadmap.md"
+    roadmap.write_text(
+        ROADMAP.replace("**`1.2.3`** (tag `v1.2.3`)", "**`3.0.0`** (tag `v3.0.0`)"),
+        encoding="utf-8",
+        newline="",
+    )
+
+    assert check_metrics.main(arbol) == 1
+    assert sync_metrics.main(arbol) == 0
+    texto = roadmap.read_text(encoding="utf-8")
+    assert "**`1.2.3`** (tag `v1.2.3`)" in texto
+    assert "3.0.0" not in texto
 
 
 def test_unos_targets_desfasados_se_detectan_y_se_corrigen(
