@@ -7,6 +7,50 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.0.4] - 2026-11-06
+
+> **Un parche, no un minor, y la regla que lo decide se escribio antes de medir.** El
+> [ADR 0069](docs/adr/0069-release-policy.md) fija tres condiciones para el `v4.2.0` —capacidad de
+> sistema >= 70 %, `E1` cerrado y `ttft` < 150 ms con la cascada <= 25 tokens— y **ninguna de las
+> tres se cumple**. Por eso esta version no se llama `v4.2.0` ni `v4.1.1` aunque el trabajo sea real.
+
+### Lo que si entra
+
+- **Seis umbrales imposibles, renegociados con su aritmetica** ([ADR 0066](docs/adr/0066-thresholds-renegotiated.md)).
+  `e2e_100` de 800 a 11 000 ms (suelo fisico del rig: 9 350 ms, cociente 11,69x), `e2e_500` de
+  3 000 a 56 000 (46 750 ms, 15,58x), `rto` de 2 000 a 3 000 (2 288,4 ms en una sola maquina),
+  `cascada` de 15 a 25,0 tokens (20,8 es el minimo que da la nota), `I(2)-I(1)` de 0,05 a 0,02 y
+  `I(3)-I(2)` de 0,03 a 0,005. **`ttft` no se toca** aunque incumple: su techo esta al alcance.
+- **La tesis se reformula a fiabilidad escalable** ([ADR 0067](docs/adr/0067-thesis-reframed.md)).
+  La inteligencia no escala con `N` —`I(3) - I(2)` son 0,0034, el 16 % de lo que aporto la segunda
+  celula—, y lo que si se demuestra es que el tejido **no pierde** fiabilidad al anadir nodos. La
+  dimension `Inteligencia` pasa a llamarse `Fiabilidad escalable`; los pesos y los estados no cambian.
+- **Cinco reglas nuevas, R46 a R50** ([ADR 0068](docs/adr/0068-metric-integrity.md)), que impiden
+  repetir los cuatro defectos de instrumento del prompt 73. Cada una tiene su paso en `verify.sh` y
+  el paso 36 **rompe su prerrequisito y comprueba que se pone en rojo**: un `check` que no sabe
+  fallar no comprueba nada.
+- **`verify.sh` pasa de 30 a 36 pasos** (31 y 24 en los modos parciales).
+- **La politica de release se fija antes de medir** ([ADR 0069](docs/adr/0069-release-policy.md)).
+
+### Las cifras, y por que la de arriba no cuenta
+
+| medicion | umbrales | cifra |
+| --- | --- | ---: |
+| capacidad calculada | ADR 0066 (nuevos) | **70,28 %** |
+| la misma, con los umbrales de la `v4.0.3` | los de la `v4.0.3` | **64,74 %** |
+
+Los 5,54 puntos de diferencia son **de definicion**: el binario responde exactamente lo mismo. La
+Regla 38 se mide con los umbrales viejos y da **+0,00** frente al minimo de +2,00, asi que **la R38
+sigue sin cumplirse** y este release es un parche con la cifra publicada.
+
+### Lo que no entra, y esta dicho
+
+- `E1` sigue abierto: `interfaces_de_primera` en 0,40; faltan los transportes movil y bluetooth.
+- `ttft` sigue en 211,7 ms contra 150: faltan 61,7 ms y el overhead propio ya es 45,7.
+- La `v4.1.0` que el [ADR 0065](docs/adr/0065-r38-met-v410.md) decidio **nunca se emitio**, y este
+  release **no la resucita**: una etiqueta puesta hoy afirmaria que aquel commit paso la puerta de
+  hoy, y entonces tenia 30 pasos en vez de 36. El hueco queda declarado.
+
 ## [4.0.3] - 2026-11-02
 
 
