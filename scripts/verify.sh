@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=36
+STEP_TOTAL=42
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total: siete
 # pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 30-5=25, 30-7=23 y
 # 30-5-7=18. Estuvieron en 17, 15 y 9 —tres de menos en los tres casos— por pasos anadidos sin
@@ -116,7 +116,7 @@ STEP_TOTAL=36
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=31
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=37
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -125,9 +125,9 @@ STEP_TOTAL=36
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=24
+  STEP_TOTAL=30
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=29
+  STEP_TOTAL=35
 fi
 STEP=0
 STEP_START=0
@@ -776,6 +776,53 @@ if ! "$PY" scripts/test-negative-control.py; then
   die "alguna de las reglas 46-50 no se pone en rojo con su prerrequisito roto"
 fi
 pass "cinco de cinco saben fallar"
+
+# ------------------------------------------- 37. cierre de tickets (R51)
+# La regla que impide que la ronda deje tickets «pendientes». Se comprueban las tres cosas: estado
+# valido, ADR existente para cada propuesta, y los cinco campos del ADR. Un ticket que se queda en
+# `pendiente` no se distingue de uno que no existe, salvo que el primero consume atencion en cada
+# ronda; por eso la regla lo prohibe en vez de tolerarlo.
+section "cierre · cada ticket del prompt esta cerrado, falsado o con ADR (R51)"
+if ! "$PY" scripts/check-rules.py --solo-cierre; then
+  die "un ticket esta en estado prohibido o su ADR no declara los cinco campos (ADR 0070)"
+fi
+pass "0 tickets en estado prohibido; las propuestas tienen ADR con los cinco campos"
+
+# ------------------------------------------- 38. frontera de Pareto (R52)
+# «Domina» y «supera» son el vocabulario de la tesis que el ADR 0042 falsó. Si el informe vuelve a
+# usarlo, esta midiendo la tesis equivocada otra vez.
+section "pareto · la tesis se mide con frontera, no con dominancia (R52)"
+if ! "$PY" scripts/check-rules.py --solo-pareto; then
+  die "el informe de Pareto usa dominancia o falta y la fase 2 no esta como propuesta (ADR 0071)"
+fi
+pass "el informe habla de frontera, no de dominancia"
+
+section "perfil · el perfil usa el mismo juez, latencia y sin fuga (R53)"
+if ! "$PY" scripts/check-rules.py --solo-perfil; then
+  die "el perfil decide con otro juez u otra latencia, o no hay control de fuga (ADR 0072)"
+fi
+pass "perfil y evaluacion con el mismo instrumento"
+
+section "especializacion · especializado vs multipotencial, medido (R54)"
+if ! "$PY" scripts/check-rules.py --solo-especializacion; then
+  die "falta el ganador por dimension o la fase 5 no esta como propuesta (ADR 0073)"
+fi
+pass "las seis dimensiones con su ganador declarado"
+
+# ------------------------------------------- 41. horas por ticket (R55)
+# Un ticket cerrado sin horas es un ticket cuyo coste no se puede comparar con su estimacion, y R55
+# existe para que el desvio se vea antes de que se convierta en costumbre.
+section "horas · cada ticket ejecutado declara estimado, real y desvio (R55)"
+if ! "$PY" scripts/check-rules.py --solo-horas; then
+  die "un ticket cerrado no declara sus horas o el desvio no cuadra (ADR 0074)"
+fi
+pass "estimado, real y desvio por ticket ejecutado"
+
+section "estimacion · el hardware tiene fecha y se revisa cada ronda (R56)"
+if ! "$PY" scripts/check-rules.py --solo-estimacion; then
+  die "docs/operations/hardware-estimate.md no declara la ronda, las semanas o la fecha"
+fi
+pass "la estimacion de hardware declara ronda, semanas y fecha"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

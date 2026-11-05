@@ -56,7 +56,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-Treinta y seis pasos, en orden y con aborto al primer fallo:
+Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 
 | # | Qué se comprueba | Cómo se arregla |
 | --- | --- | --- |
@@ -96,6 +96,12 @@ Treinta y seis pasos, en orden y con aborto al primer fallo:
 | 34 | Ninguna capa de latencia se publica sin declarar cómo se midió, y ninguna es un reparto del resto (Regla 49). | `python scripts/check-rules.py --solo-imputado` nombra la capa imputada. |
 | 35 | La ronda anterior cerró el 85 % de su deuda, o esta se declara de estabilización y no abre features (Regla 50). | `python scripts/check-rules.py --solo-estabilizacion` da el porcentaje y lo que falta. |
 | 36 | **Las cinco reglas anteriores saben fallar**: se rompe el prerrequisito de cada una y se comprueba que se pone en rojo, y se restaura. | `python scripts/test-negative-control.py` dice cuál se quedó en verde. |
+| 37 | Ningún ticket de la ronda queda en estado prohibido (`pendiente`, `en_progreso`, `casi_hecho`, `parcial`), y cada `propuesta_con_ADR` apunta a un ADR que declara los cinco campos (Regla 51). | `python scripts/check-rules.py --solo-cierre` nombra el ticket y el campo que falta. |
+| 38 | La tesis se mide con **frontera de Pareto**: el informe no dice «domina» ni «supera», o los tickets T17–T21 están declarados como propuesta (Regla 52). | `python scripts/check-rules.py --solo-pareto` dice qué delator encontró. |
+| 39 | El perfil de expertos usa el **mismo juez**, la **misma fuente de latencia** y **sin fuga**, o sus tickets están como propuesta (Regla 53). | `python scripts/check-rules.py --solo-perfil` nombra la declaración que falta. |
+| 40 | Especializado vs multipotencial declara el ganador de las **seis** dimensiones, o sus tickets están como propuesta (Regla 54). | `python scripts/check-rules.py --solo-especializacion` dice qué dimensión no tiene ganador. |
+| 41 | Cada ticket ejecutado declara horas estimadas, reales y su desvío, y el desvío cuadra con las dos horas (Regla 55). | `python scripts/check-rules.py --solo-horas` nombra el ticket o el descuadre. |
+| 42 | La estimación de hardware declara la ronda en que se revisó, las semanas y la fecha estimada (Regla 56). | `python scripts/check-rules.py --solo-estimacion` dice qué falta. |
 
 Los pasos 31–36 existen por una razón concreta: el prompt 73 encontró **cuatro defectos de
 instrumento** que ningún test cubría, y los cuatro tenían la misma forma —un número plausible que no
@@ -103,7 +109,14 @@ medía lo que decía medir—. El ADR 0068 los convierte en cinco reglas. El pas
 que las cinco se conviertan en decoración: sin él, un `return True` mal puesto en cualquiera de
 ellas pasaría inadvertido durante toda la vida del proyecto.
 
-Los pasos 27–36 **no** entran bajo `SKIP_PYTHON`: miden documentos y comprueban la integridad de la
+Los pasos 37–42 hacen lo mismo con la deriva de la ronda 75: seis rondas dejando entre 15 y 30
+tickets abiertos con la métrica sin subir. Los pasos 38, 39 y 40 están diseñados con **dos ramas
+comprobables** —el artefacto existe y es correcto, **o** el ticket está declarado
+`propuesta_con_ADR`— para que sepan fallar hoy y se vuelvan estrictos solos cuando llegue el
+artefacto. Un check que devuelve verde mientras el fichero no exista es el adorno que la Regla 49
+prohíbe.
+
+Los pasos 27–42 **no** entran bajo `SKIP_PYTHON`: miden documentos y comprueban la integridad de la
 métrica, igual que la puerta de métricas, y un commit que solo toca documentación es justo el que hay
 que vigilar.
 
@@ -131,48 +144,60 @@ HECATE · verificación local
   python: .venv/bin/python (Python 3.14.6)
   cargo:  cargo (cargo 1.99.1 (5f94df478 2026-08-27))
 
-[1/36] ruff check · lint del plano de datos
+[1/42] ruff check · lint del plano de datos
   ✔ sin avisos de lint
-[4/36] pytest · suite del plano de datos (mínimo 70 %)
+[4/42] pytest · suite del plano de datos (mínimo 70 %)
   ✔ 771 tests de Python en verde
-[8/36] cargo fmt --check · formato de Rust
+[8/42] cargo fmt --check · formato de Rust
   ✔ formato consistente
-[10/36] cargo test · suite del plano de control (Rust + Tokio)
+[10/42] cargo test · suite del plano de control (Rust + Tokio)
   ✔ tests de Rust en verde
-[15/36] métricas · las cifras publicadas coinciden con el recuento
+[15/42] métricas · las cifras publicadas coinciden con el recuento
   ✔ STATUS, README, CITATION, CHANGELOG y roadmap dicen lo mismo que metrics.json
-[19/36] bar oficial · el juez activo no puede perder contra la constante
+[19/42] bar oficial · el juez activo no puede perder contra la constante
   ✔ el juez en el camino gana a la constante
-[22/36] progreso real · el documento coincide con el cálculo
+[22/42] progreso real · el documento coincide con el cálculo
   ✔ progreso 36.56 % (documento 36.56 %, tolerancia 2)
-[23/36] reglas · ADR 0040, cero stubs y puertas que no se erosionan
+[23/42] reglas · ADR 0040, cero stubs y puertas que no se erosionan
   ✔ las once reglas del ADR 0040 en verde
-[24/36] backlog · quince abiertos como máximo, con dueño y fecha
+[24/42] backlog · quince abiertos como máximo, con dueño y fecha
   ✔ el backlog cabe, y cada abierto declara dueno, fecha y criterios
-[25/36] inventario · cero tickets huérfanos, cada uno con su evidencia
+[25/42] inventario · cero tickets huérfanos, cada uno con su evidencia
   ✔ ningún ticket huérfano y todos los verificadores pasan
-[26/36] capacidad · el documento coincide con el cálculo de la Regla 33
+[26/42] capacidad · el documento coincide con el cálculo de la Regla 33
   ✔ capacidad 58.95 % (documento 58.95 %, tolerancia 1)
-[27/36] capacidad · sube al menos dos puntos frente al release anterior (R38)
+[27/42] capacidad · sube al menos dos puntos frente al release anterior (R38)
   ✔ la capacidad sube lo que la Regla 38 exige
-[28/36] latencia · seis numeros, cinco capas y overhead que cuadra (R39 y R44)
+[28/42] latencia · seis numeros, cinco capas y overhead que cuadra (R39 y R44)
   ✔ seis numeros, cinco capas y overhead coherente
-[29/36] inteligencia · tres puntos con sus cuatro componentes (R40)
+[29/42] inteligencia · tres puntos con sus cuatro componentes (R40)
   ✔ I(1), I(2) e I(3) con sus cuatro componentes y los pesos sumando 1
-[30/36] casuisticas · veinte escenarios, ninguno medido en rojo (R43)
+[30/42] casuisticas · veinte escenarios, ninguno medido en rojo (R43)
   ✔ veinte escenarios, cada uno con su procedencia declarada
-[31/36] integridad · ningun umbral imposible se ignora (R46)
+[31/42] integridad · ningun umbral imposible se ignora (R46)
   ✔ cada umbral imposible tiene su fila en el ADR con cifra nueva
-[32/36] integridad · los medidores calientan antes de contar (R47)
+[32/42] integridad · los medidores calientan antes de contar (R47)
   ✔ los cinco medidores declaran calentamiento y el registro lo dice
-[33/36] integridad · el A/B se intercala por mejora (R48)
+[33/42] integridad · el A/B se intercala por mejora (R48)
   ✔ los dos arneses miden la base junto a cada palanca
-[34/36] integridad · la metrica no reparte un resto (R49)
+[34/42] integridad · la metrica no reparte un resto (R49)
   ✔ las cinco capas declaran su procedencia y ninguna es un resto
-[35/36] integridad · la ronda anterior cerro al 85 % o esta se declara de estabilizacion (R50)
+[35/42] integridad · la ronda anterior cerro al 85 % o esta se declara de estabilizacion (R50)
   ✔ el cierre de ronda esta declarado y se respeta
-[36/36] integridad · las cinco reglas anteriores saben fallar (control negativo)
+[36/42] integridad · las cinco reglas anteriores saben fallar (control negativo)
   ✔ cinco de cinco saben fallar
+[37/42] cierre · cada ticket del prompt esta cerrado, falsado o con ADR (R51)
+  ✔ 0 tickets en estado prohibido; las propuestas tienen ADR con los cinco campos
+[38/42] pareto · la tesis se mide con frontera, no con dominancia (R52)
+  ✔ el informe habla de frontera, no de dominancia
+[39/42] perfil · el perfil usa el mismo juez, latencia y sin fuga (R53)
+  ✔ perfil y evaluacion con el mismo instrumento
+[40/42] especializacion · especializado vs multipotencial, medido (R54)
+  ✔ las seis dimensiones con su ganador declarado
+[41/42] horas · cada ticket ejecutado declara estimado, real y desvio (R55)
+  ✔ estimado, real y desvio por ticket ejecutado
+[42/42] estimacion · el hardware tiene fecha y se revisa cada ronda (R56)
+  ✔ la estimacion de hardware declara ronda, semanas y fecha
 
 TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 ```
@@ -185,8 +210,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los cinco pasos del plano de control y el chequeo de toolchain: quedan 31. |
-| `SKIP_PYTHON` | `0` | `1` omite los siete pasos del plano de datos: quedan 29. Con los dos a `1`, quedan 24. |
+| `SKIP_RUST` | `0` | `1` omite los cinco pasos del plano de control y el chequeo de toolchain: quedan 37. |
+| `SKIP_PYTHON` | `0` | `1` omite los siete pasos del plano de datos: quedan 35. Con los dos a `1`, quedan 30. |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

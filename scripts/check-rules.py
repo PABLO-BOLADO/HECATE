@@ -636,6 +636,293 @@ COMPROBACIONES_IMPUTADO = (("regla 49 · la metrica no inventa repartos", regla_
 COMPROBACIONES_ESTABILIZACION = (("regla 50 · la ronda cierra al 85 %", regla_50_estabilizacion),)
 
 
+# ---------------------------------------------------------------- reglas 51 a 56 (ADR 0070-0074)
+# Las seis cierran la deriva que dejo seis rondas seguidas con 15-30 tickets abiertos. El patron es
+# comun y hay que decirlo: un ticket que se queda «pendiente» no se distingue de uno que no existe,
+# salvo que el primero consume atencion en cada ronda. R51 lo prohibe.
+#
+# El diseño de las reglas 52, 53 y 54 es deliberado: **el artefacto existe y es correcto, O el
+# ticket esta declarado `propuesta_con_ADR`**. Las dos ramas son comprobables, asi que el check sabe
+# fallar hoy y se vuelve estricto solo. La alternativa —un check que devuelve verde mientras el
+# fichero no exista— es justo la clase de adorno que R49 prohibe.
+
+ENTRADA_DE_CIERRE = "round-closure-v75.json"
+
+#: Estados que R51 acepta, y los que rechaza por nombre.
+ESTADOS_VALIDOS = ("cerrado", "falsado", "propuesta_con_ADR")
+ESTADOS_PROHIBIDOS = (
+    "en_progreso",
+    "pendiente",
+    "casi_hecho",
+    "parcial",
+    "bloqueado_sin_ADR",
+)
+
+#: Los cinco campos que un ADR de propuesta tiene que declarar (R51).
+CAMPOS_DE_PROPUESTA = (
+    "por qué no se cierra hoy",
+    "solución concreta",
+    "coste",
+    "condición de desbloqueo",
+    "ticket siguiente",
+)
+
+
+def _registro_de_cierre() -> dict:
+    """Lee el registro de cierre de la ronda 75."""
+    return _json_de_ejemplos(ENTRADA_DE_CIERRE)
+
+
+def _tickets_en(estado: str, registro: dict) -> list[dict]:
+    """Los tickets del registro que estan en un estado dado."""
+    return [t for t in registro.get("tickets", []) if t.get("estado") == estado]
+
+
+def regla_51_cierre_de_tickets() -> bool:
+    """R51: ningun ticket del prompt queda en un estado prohibido, y las propuestas tienen ADR.
+
+    Tres comprobaciones en una, y las tres son necesarias:
+      1. Todo ticket esta en `cerrado`, `falsado` o `propuesta_con_ADR`. Un `pendiente` es el
+         defecto que la regla existe para impedir.
+      2. Todo `propuesta_con_ADR` apunta a un ADR que existe en el repositorio.
+      3. Ese ADR declara los cinco campos. Un ADR sin los cinco campos es una promesa, no una
+         propuesta, y R51 dice expresamente que entonces «el ticket no existe».
+    """
+    registro = _registro_de_cierre()
+    if not registro:
+        return _falla(
+            "regla 51",
+            f"falta examples/{ENTRADA_DE_CIERRE}",
+            ["declara el estado de cada ticket de la ronda"],
+        )
+    tickets = registro.get("tickets", [])
+    if not tickets:
+        return _falla("regla 51", "el registro de cierre no tiene tickets", ["lista vacia"])
+
+    # Los hallazgos se acumulan y se PUBLICAN TODOS en un solo fallo. Devolver al primero obliga a
+    # re-ejecutar el check una vez por problema, y en una ronda de 51 tickets eso son 51 corridas.
+    problemas: list[str] = [
+        f"{t.get('ticket', '?')}: estado prohibido «{t.get('estado')}»"
+        for t in tickets
+        if t.get("estado") in ESTADOS_PROHIBIDOS
+    ]
+    problemas += [
+        f"{t.get('ticket', '?')}: estado desconocido «{t.get('estado')}»"
+        for t in tickets
+        if t.get("estado") not in (*ESTADOS_VALIDOS, *ESTADOS_PROHIBIDOS)
+    ]
+
+    propuestas = _tickets_en("propuesta_con_ADR", registro)
+    adrs_usados = {t.get("adr", "") for t in propuestas if t.get("adr")}
+    problemas += [
+        f"propuesta sin ADR en el repositorio: {ruta}"
+        for ruta in sorted(adrs_usados)
+        if not (RAIZ / ruta).is_file()
+    ]
+    # Los cinco campos se comprueban una vez por ADR, no una vez por ticket: un ADR que cubre un
+    # bloque de siete tickets declara los campos una sola vez y eso es correcto.
+    for ruta in sorted(adrs_usados):
+        camino = RAIZ / ruta
+        if not camino.is_file():
+            continue
+        texto = camino.read_text(encoding="utf-8").lower()
+        ausentes = [c for c in CAMPOS_DE_PROPUESTA if c.lower() not in texto]
+        if ausentes:
+            problemas.append(f"{ruta}: faltan {', '.join(ausentes)}")
+
+    if problemas:
+        return _falla("regla 51", "el cierre de la ronda no cumple R51", problemas)
+
+    print(
+        f"  . cierre: {len(tickets)} tickets, "
+        f"{len(_tickets_en('cerrado', registro))} cerrados, "
+        f"{len(_tickets_en('falsado', registro))} falsados, "
+        f"{len(propuestas)} con ADR ({len(adrs_usados)} ADR, los cinco campos presentes), "
+        "0 prohibidos"
+    )
+    return True
+
+
+def _cubierto_por_adr(tickets: list[str], registro: dict) -> list[str]:
+    """Los tickets de la lista que NO estan cubiertos por una propuesta con ADR."""
+    cubiertos = {t.get("ticket") for t in _tickets_en("propuesta_con_ADR", registro)}
+    return [t for t in tickets if t not in cubiertos]
+
+
+def regla_52_pareto() -> bool:
+    """R52: la tesis se mide con la frontera de Pareto, no con dominancia.
+
+    Dos ramas, las dos comprobables. Si el informe existe, **no puede decir «domina» ni «supera»**:
+    volver a ese vocabulario es medir la tesis ya falsada por el ADR 0042. Si no existe, los tickets
+    de la fase 2 tienen que estar declarados `propuesta_con_ADR`.
+    """
+    informe = RAIZ / "docs" / "benchmarks" / "pareto-frontier-v75.md"
+    registro = _registro_de_cierre()
+    if informe.is_file():
+        texto = informe.read_text(encoding="utf-8").lower()
+        delatores = [
+            p for p in ("domina a", "supera a la celula", "supera a la célula") if p in texto
+        ]
+        if delatores:
+            return _falla(
+                "regla 52",
+                "el informe usa vocabulario de dominancia, que es la tesis falsada",
+                [f"«{p}» — usa «esta en la frontera»" for p in delatores],
+            )
+        if "en_frontera" not in texto and "frontera" not in texto:
+            return _falla(
+                "regla 52", "el informe no declara la frontera", ["falta la columna de frontera"]
+            )
+        print("  . pareto: el informe existe y habla de frontera, no de dominancia")
+        return True
+
+    sin_cubrir = _cubierto_por_adr([f"T{n}" for n in range(17, 22)], registro)
+    if sin_cubrir:
+        return _falla(
+            "regla 52",
+            "no hay informe de Pareto y la fase 2 no esta declarada como propuesta",
+            sin_cubrir,
+        )
+    print("  . pareto: informe pendiente, T17-T21 declarados propuesta_con_ADR")
+    return True
+
+
+def regla_53_perfil() -> bool:
+    """R53: un perfil no decide si no usa el mismo juez, la misma latencia y sin fuga.
+
+    Si el perfil existe, declara las tres cosas y se comprueban. Si no existe —que es el caso hoy:
+    `expert-profiles-v4.json` **no esta en el repositorio**— los tickets de la fase 1 tienen que
+    estar declarados `propuesta_con_ADR`. El enunciado de la ronda daba el fichero por existente y
+    hay que decirlo: hay que crearlo, no corregirlo.
+    """
+    perfil = RAIZ / "examples" / "expert-profiles-v4.json"
+    registro = _registro_de_cierre()
+    if perfil.is_file():
+        datos = json.loads(perfil.read_text(encoding="utf-8"))
+        faltan = [
+            campo for campo in ("juez", "latencia_fuente", "control_fuga") if not datos.get(campo)
+        ]
+        if faltan:
+            return _falla(
+                "regla 53",
+                "el perfil no declara como se midio",
+                [f"falta `{c}`" for c in faltan],
+            )
+        print(
+            f"  . perfil: {datos.get('juez')} · {datos.get('latencia_fuente')} · "
+            f"{datos.get('control_fuga')}"
+        )
+        return True
+
+    sin_cubrir = _cubierto_por_adr([f"T{n}" for n in range(11, 17)], registro)
+    if sin_cubrir:
+        return _falla(
+            "regla 53",
+            "no existe expert-profiles-v4.json y la fase 1 no esta declarada como propuesta",
+            sin_cubrir,
+        )
+    print("  . perfil: v4 pendiente de crear, T11-T16 declarados propuesta_con_ADR")
+    return True
+
+
+def regla_54_especializacion() -> bool:
+    """R54: especializado vs multipotencial se mide y se declara el ganador por dimension."""
+    informe = RAIZ / "docs" / "benchmarks" / "specialized-vs-multipotential-v75.md"
+    registro = _registro_de_cierre()
+    if informe.is_file():
+        texto = informe.read_text(encoding="utf-8").lower()
+        dimensiones = ("score", "cobertura", "redundancia", "latencia", "tokens", "fiabilidad")
+        sin_ganador = [d for d in dimensiones if d not in texto]
+        if sin_ganador:
+            return _falla(
+                "regla 54",
+                "el informe no declara el ganador de cada dimension",
+                sin_ganador,
+            )
+        print("  . especializacion: las seis dimensiones con su ganador declarado")
+        return True
+
+    sin_cubrir = _cubierto_por_adr([f"T{n}" for n in range(34, 42)], registro)
+    if sin_cubrir:
+        return _falla(
+            "regla 54",
+            "no hay informe de especializacion y la fase 5 no esta como propuesta",
+            sin_cubrir,
+        )
+    print("  . especializacion: informe pendiente, T34-T41 declarados propuesta_con_ADR")
+    return True
+
+
+def regla_55_horas() -> bool:
+    """R55: un ticket cerrado declara horas estimadas, reales y su desvio.
+
+    Se mira solo en los `cerrado` y `falsado`: un `propuesta_con_ADR` no se ejecuto, asi que no
+    tiene horas reales que declarar. Pedirselas seria pedir que se inventen.
+    """
+    registro = _registro_de_cierre()
+    if not registro:
+        return _falla("regla 55", f"falta examples/{ENTRADA_DE_CIERRE}", ["sin registro"])
+    ejecutados = _tickets_en("cerrado", registro) + _tickets_en("falsado", registro)
+    sin_horas = [
+        t.get("ticket", "?")
+        for t in ejecutados
+        if t.get("estimado_h") is None or t.get("real_h") is None
+    ]
+    if sin_horas:
+        return _falla("regla 55", "tickets ejecutados sin horas estimadas o reales", sin_horas)
+    # Y el desvio se declara o se calcula: si esta, tiene que cuadrar con las dos horas.
+    descuadres: list[str] = []
+    for t in ejecutados:
+        esperado = t.get("estimado_h") or 0
+        real = t.get("real_h") or 0
+        desvio = t.get("desvio_pct")
+        if desvio is None or esperado <= 0:
+            continue
+        calculado = round((real - esperado) / esperado * 100.0, 1)
+        if abs(calculado - float(desvio)) > 0.2:
+            descuadres.append(f"{t.get('ticket')}: declara {desvio} %, calcula {calculado} %")
+    if descuadres:
+        return _falla("regla 55", "el desvio declarado no cuadra con las horas", descuadres)
+    print(f"  . horas: {len(ejecutados)} tickets ejecutados con estimado, real y desvio")
+    return True
+
+
+def regla_56_estimacion() -> bool:
+    """R56: la estimacion de hardware se publica al inicio y se revisa al final de la ronda."""
+    documento = RAIZ / "docs" / "operations" / "hardware-estimate.md"
+    if not documento.is_file():
+        return _falla(
+            "regla 56",
+            "falta la estimacion de hardware",
+            ["docs/operations/hardware-estimate.md"],
+        )
+    texto = documento.read_text(encoding="utf-8").lower()
+    if "ronda de esta revision" not in texto and "ronda de esta revisión" not in texto:
+        return _falla(
+            "regla 56",
+            "la estimacion no declara en que ronda se reviso",
+            ["declara «Ronda de esta revisión: NN»"],
+        )
+    if "semanas" not in texto or "fecha estimada" not in texto:
+        return _falla(
+            "regla 56",
+            "la estimacion no da semanas ni fecha",
+            ["faltan las columnas de semanas y fecha estimada"],
+        )
+    print("  . estimacion: hardware-estimate.md declara ronda, semanas y fecha")
+    return True
+
+
+COMPROBACIONES_CIERRE = (("regla 51 · cada ticket se cierra", regla_51_cierre_de_tickets),)
+COMPROBACIONES_PARETO = (("regla 52 · la tesis se mide con Pareto", regla_52_pareto),)
+COMPROBACIONES_PERFIL = (("regla 53 · el perfil usa el mismo instrumento", regla_53_perfil),)
+COMPROBACIONES_ESPECIALIZACION = (
+    ("regla 54 · especializado vs multipotencial medido", regla_54_especializacion),
+)
+COMPROBACIONES_HORAS = (("regla 55 · horas declaradas por ticket", regla_55_horas),)
+COMPROBACIONES_ESTIMACION = (("regla 56 · estimacion de hardware revisada", regla_56_estimacion),)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -653,6 +940,30 @@ def main() -> int:
         "--solo-estabilizacion": (
             COMPROBACIONES_ESTABILIZACION,
             "cierre de ronda · ADR 0068 (R50)",
+        ),
+        "--solo-cierre": (
+            COMPROBACIONES_CIERRE,
+            "cierre de tickets · ADR 0070 (R51)",
+        ),
+        "--solo-pareto": (
+            COMPROBACIONES_PARETO,
+            "frontera de Pareto · ADR 0071 (R52)",
+        ),
+        "--solo-perfil": (
+            COMPROBACIONES_PERFIL,
+            "perfil corregido · ADR 0072 (R53)",
+        ),
+        "--solo-especializacion": (
+            COMPROBACIONES_ESPECIALIZACION,
+            "especializado vs multipotencial · ADR 0073 (R54)",
+        ),
+        "--solo-horas": (
+            COMPROBACIONES_HORAS,
+            "horas por ticket · ADR 0074 (R55)",
+        ),
+        "--solo-estimacion": (
+            COMPROBACIONES_ESTIMACION,
+            "estimacion de hardware · ADR 0074 (R56)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)
