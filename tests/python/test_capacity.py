@@ -233,6 +233,10 @@ def test_velocidad_lee_los_seis_numeros_de_su_json(
     datos = {
         "generado_por": "scripts/measure-api-latency.py",
         "medido": True,
+        # El ADR 0062 define el overhead como la suma de las cuatro capas propias; la inferencia no
+        # entra. Ese es el campo que el item lee, y no `overhead_ms`, que es la latencia de una
+        # peticion minima entera (prefill del motor incluido) y mide otra cosa.
+        "overhead_hecate_ms": 45.0,
         "numeros": {
             "ttft_ms": 75.0,  # umbral 150 -> 1,0
             "e2e_100_ms": 11364.0,  # umbral 800 -> 0,07 (inalcanzable, ver ADR 0062)

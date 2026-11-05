@@ -52,7 +52,12 @@ META_VELOCIDAD: dict[str, tuple[str, float]] = {
     "ttft_p50": ("ttft_ms", 150.0),
     "e2e_100": ("e2e_100_ms", 800.0),
     "e2e_500": ("e2e_500_ms", 3000.0),
-    "overhead_hecate": ("overhead_ms", 50.0),
+    # El ADR 0062 define «Overhead HECATE = t_tokenizacion + t_scheduling + t_red +
+    # t_postproceso» y dice expresamente que **la inferencia no entra**: el overhead es lo que
+    # HECATE anade por existir. El item leia `overhead_ms`, que es la latencia de una peticion
+    # minima **entera** (prefill del motor incluido): media el trabajo del motor y lo llamaba
+    # overhead. Con las capas ya medidas de verdad, el campo correcto existe y es este.
+    "overhead_hecate": ("overhead_hecate_ms", 50.0),
     "streaming_first": ("streaming_first_ms", 200.0),
 }
 
@@ -259,7 +264,16 @@ def medida_de_velocidad() -> dict[str, tuple[float, str]]:
     fuente = "examples/api-latency.json -> numeros"
     estados: dict[str, tuple[float, str]] = {}
     for clave, (campo, umbral) in META_VELOCIDAD.items():
-        real = float(numeros[campo])
+        # `overhead_hecate_ms` vive en la raiz del JSON y no dentro de `numeros`: es la suma de las
+        # cuatro capas propias, que se publica aparte de los seis numeros de la Regla 39. Se busca
+        # en los dos sitios para que moverlo de capa no rompa la metrica con un KeyError.
+        if campo in numeros:
+            real = float(numeros[campo])
+        elif campo in datos:
+            real = float(datos[campo])
+        else:
+            estados[clave] = (0.0, f"{fuente}.{campo} (campo ausente)")
+            continue
         estados[clave] = (estado_por_meta(real, umbral), f"{fuente}.{campo} ({real:.0f} ms)")
     real_t = float(numeros["throughput_t_s"])
     estados["throughput"] = (

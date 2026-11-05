@@ -1,0 +1,105 @@
+{
+  "generado_por": "scripts/measure-net-levers.py",
+  "fecha": "2026-11-05",
+  "medido": true,
+  "regla": "R44 · el overhead se descompone y cada palanca se mide",
+  "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
+  "banco": {
+    "tareas": 8,
+    "repeticiones": 2
+  },
+  "palancas": [
+    {
+      "id": "keep_alive",
+      "ticket": "T50",
+      "nombre": "conexion HTTP persistente",
+      "hipotesis": "abrir un socket por peticion paga el handshake TCP en cada una",
+      "medido": true,
+      "antes_ms": 1476.53,
+      "despues_ms": 1456.63,
+      "delta_pct": -1.35,
+      "aplicar": true,
+      "muestras": 16
+    },
+    {
+      "id": "sin_cache_prompt",
+      "ticket": "T51",
+      "nombre": "sin cache de prompt",
+      "hipotesis": "si el motor re-procesa el prompt cada vez, quitarlo lo empeora: comprueba que sirve",
+      "medido": true,
+      "antes_ms": 1464.16,
+      "despues_ms": 1550.28,
+      "delta_pct": 5.88,
+      "aplicar": false,
+      "muestras": 16
+    },
+    {
+      "id": "json_minimo",
+      "ticket": "T52",
+      "nombre": "peticion JSON minima",
+      "hipotesis": "cada campo que viaja se serializa y se valida; los opcionales sobran",
+      "medido": true,
+      "antes_ms": 1470.93,
+      "despues_ms": 1451.64,
+      "delta_pct": -1.31,
+      "aplicar": true,
+      "muestras": 16
+    },
+    {
+      "id": "chunk_grande",
+      "ticket": "T53",
+      "nombre": "lectura del flujo por bloques",
+      "hipotesis": "leer el SSE linea a linea cuesta una llamada por token; por bloques, una por 4 KB",
+      "medido": true,
+      "antes_ms": 1501.72,
+      "despues_ms": 1477.89,
+      "delta_pct": -1.59,
+      "aplicar": true,
+      "muestras": 16
+    },
+    {
+      "id": "sin_streaming",
+      "ticket": "T54",
+      "nombre": "streaming frente a respuesta entera",
+      "hipotesis": "el SSE paga un frame por token; la respuesta entera paga uno solo. Control del T53",
+      "medido": true,
+      "antes_ms": 1530.46,
+      "despues_ms": 1540.49,
+      "delta_pct": 0.66,
+      "aplicar": false,
+      "muestras": 16
+    },
+    {
+      "id": "http10",
+      "ticket": "T55",
+      "nombre": "HTTP/1.0 sin keep-alive",
+      "hipotesis": "fuerza cerrar la conexion en cada peticion: el control negativo del T50",
+      "medido": true,
+      "antes_ms": 1474.63,
+      "despues_ms": 1505.9,
+      "delta_pct": 2.12,
+      "aplicar": false,
+      "muestras": 16
+    }
+  ],
+  "transporte": {
+    "T57": {
+      "sondeo_p50_ms": 50.677,
+      "muestras": 21,
+      "nota": "coste de un recv que no recibe nada: suelo de la capa de red"
+    },
+    "T56": {
+      "con_nodelay_ms": 5368.53,
+      "sin_nodelay_ms": 5366.45,
+      "delta_pct": 0.04,
+      "muestras": 15
+    }
+  },
+  "recuento": {
+    "total": 6,
+    "aplicadas": 3,
+    "revertidas": 3
+  },
+  "nota": "el intercalado es por peticion, no por corrida: dentro del mismo bucle se mide una base y una palanca, asi que cualquier deriva de la maquina afecta a las dos por igual (R3). Una palanca se aplica solo si mejora mas de un 1 %: por debajo de eso es ruido y quedarse con ella seria contar el azar como optimizacion"
+}

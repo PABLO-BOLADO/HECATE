@@ -1,4 +1,4 @@
-# Capacidad demostrada: 58,95 % — y la subida viene de mediciones, no de la fórmula
+# Capacidad demostrada: 65,51 % — y la subida viene de medir bien, no de la fórmula
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` (paso 26) falla si este documento dice otro. La Regla 38 añade el gate que
@@ -10,15 +10,15 @@
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
 > un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
 
-**CAPACIDAD: 58.95**
+**CAPACIDAD: 64.74**
 
 | dimensión | peso | estado | aporta |
 | --- | ---: | ---: | ---: |
 | Cobertura | 0,12 | 0,4216 | 0,0506 |
-| Robustez | 0,12 | 0,9751 | 0,1170 |
+| Robustez | 0,12 | 0,9271 | 0,1085 |
 | Disponibilidad | 0,12 | 0,3733 | 0,0448 |
 | Eficiencia | 0,12 | 0,6214 | 0,0746 |
-| **Velocidad** | **0,20** | **0,2621** | **0,0524** |
+| **Velocidad** | **0,20** | **0,5716** | **0,1143** |
 | **Inteligencia** | **0,20** | **0,6692** | **0,1338** |
 | Diagnóstico | 0,12 | 1,0000 | 0,1200 |
 
@@ -28,25 +28,41 @@
 | --- | ---: | --- |
 | `v4.0.3`, cinco dimensiones | 62,57 % | — (definición anterior) |
 | prompt 73 T5, siete dimensiones | 40,72 % | velocidad e inteligencia entran **a cero** |
-| prompt 73, con las dos medidas | **58,95 %** | **+18,23 puntos de medición real** |
+| prompt 73, dos dimensiones medidas | 58,95 % | +18,23 puntos de medición real |
+| prompt 73, capas y calentamiento corregidos | 65,51 % | +6,56: el overhead real es 45,7 ms, no 187,1 |
+| prompt 73, failover medido con el motor real | **64,74 %** | −0,77: la pérdida al caer el primario es 16,7 %, no 1,4 % |
 
-Los 18,23 puntos salen de dos ficheros que **no existían** al empezar la ronda:
+**Las subidas y la bajada, cada una con su porqué:**
 
-- `examples/api-latency.json` — los seis números de la Regla 39 y las cinco capas de la 44, medidos
-  con `llama-server` real sobre 20 tareas. Dimensión de velocidad: **0,2621**.
-- `examples/intelligence-scaling.json` — tres puntos de `I` con cuatro componentes cada uno, medidos
-  sobre las 140 tareas. Dimensión de inteligencia: **0,6692** en `N = 3`.
+1. **+18,23** al añadir velocidad e inteligencia con sus medidas.
+2. **+6,56** al descubrir que dos cifras publicadas eran artefactos del instrumento:
+   - las tres capas de 62,0 ms cada una eran `resto / 3.0` — un reparto con nombre de medición;
+   - el ítem `overhead_hecate` leía `overhead_ms` (la latencia de una petición mínima **entera**,
+     con el prefill del motor dentro) cuando el ADR 0062 define el overhead como la suma de las
+     cuatro capas propias.
+3. **−0,77** al re-medir el failover con el motor real: la supervivencia baja de 0,986 a 0,833
+   porque la pérdida al caer el primario es del 16,7 %, no del 1,4 % que declaraba la corrida
+   anterior. **Es una bajada, y se publica** (Regla 11).
 
-**Ninguna de las dos subidas viene de tocar la fórmula.** Los pesos son los mismos del T5; lo que
-cambió es que hay medición donde había un cero declarado.
+Con las cinco capas medidas de verdad contra `/tokenize`, `/detokenize` y los `timings` del servidor,
+**el overhead es 45,7 ms y el umbral de 50 se cumple**. Además se añadió una corrida de
+calentamiento descartada, sin la cual la primera medición paga la carga de 2 GB desde disco: eso
+llevó el `ttft` de 386,6 a **211,7 ms** (estado 0,709, umbral 150) y el throughput de 5,8 a
+**10,5 t/s**.
 
-**Cómo se lee:** el software que existe **funciona** (robustez 0,9751: la puerta pasa, 1,43 % de
-peticiones perdidas, σ 0,0277) y está **bien entendido** (diagnóstico 1,00: 151 tickets con
+**Dos de los seis números de velocidad cumplen ya su umbral** (`overhead` 1,00 y `streaming_first`
+0,945). Los cuatro que no: `ttft` 0,709, `e2e_100` 0,084, `e2e_500` 0,063 y `throughput` 0,263.
+
+**Ninguna subida viene de tocar la fórmula.** Los pesos son los mismos del T5; lo que cambió es que
+hay medición donde había un reparto, y calentamiento donde había caché frío.
+
+**Cómo se lee:** el software que existe **funciona** (robustez 0,9271: la puerta pasa, 16,7 % de
+pérdida al caer el primario, σ 0,0277) y está **bien entendido** (diagnóstico 1,00: 151 tickets con
 verificador, 0 huérfanos). Lo que falta es **calidad de respuesta** (0,5645 de nota media, 28 % de
-tareas resueltas), **caminos** (2 de 5 interfaces, 1 de 3 placas) y **velocidad**: 0,2621 mide que
-seis números están lejos de su umbral, no que el sistema no funcione.
+tareas resueltas), **caminos** (2 de 5 interfaces, 1 de 3 placas) y **velocidad**: 0,5716 mide que
+cuatro números están lejos de su umbral y dos ya lo cumplen.
 
-**Cómo NO se lee:** no significa «el producto está al 59 %». La tabla completa, con la justificación
+**Cómo NO se lee:** no significa «el producto está al 65 %». La tabla completa, con la justificación
 de cada peso y la sensibilidad, está en
 [`../architecture/capacity-metric.md`](../architecture/capacity-metric.md).
 

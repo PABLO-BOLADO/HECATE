@@ -123,12 +123,23 @@ def _revisar_latencia(datos: dict) -> list[str]:
     # movio una capa y no la otra, y la tabla de la Regla 44 estaria mintiendo.
     capas = datos["capas_ms"]
     suma = capas["t_tokenizacion"] + capas["t_red"] + capas["t_scheduling"] + capas["t_postproceso"]
-    declarado = datos["overhead_hecate_ms"]
+    declarado = datos["numeros"]["overhead_ms"]
     if abs(suma - declarado) > 0.5:
         problemas.append(
-            f"api-latency.json: overhead_hecate_ms dice {declarado:.2f} y la suma de las cuatro "
-            f"capas da {suma:.2f}: la tabla de la Regla 44 no cuadra"
+            f"api-latency.json: numeros.overhead_ms dice {declarado:.2f} y la suma de las cuatro "
+            f"capas da {suma:.2f}: el overhead publicado no es el que define el ADR 0062"
         )
+    if abs(datos["overhead_hecate_ms"] - declarado) > 0.5:
+        problemas.append(
+            f"api-latency.json: overhead_hecate_ms dice {datos['overhead_hecate_ms']:.2f} y "
+            f"numeros.overhead_ms dice {declarado:.2f}: dos cifras para el mismo concepto"
+        )
+    # Cada capa tiene que declarar como se midio. Una capa sin procedencia es un reparto con nombre
+    # de medida, que es exactamente el defecto que se retiro de este instrumento.
+    medidas = datos.get("capas_medidas") or {}
+    faltan = [c for c in CAPAS if c not in medidas]
+    if faltan:
+        problemas.append(f"api-latency.json: las capas {faltan} no declaran como se midieron")
     # `e2e_500` no puede ser menor que `e2e_100`: es la misma medicion con mas tokens.
     e100 = datos["numeros"].get("e2e_100_ms")
     e500 = datos["numeros"].get("e2e_500_ms")

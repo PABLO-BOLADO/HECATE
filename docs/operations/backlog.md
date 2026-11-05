@@ -23,11 +23,23 @@ resueltos y los 4 restantes son estas dos filas contadas dos veces (un ticket po
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `C3` | compilar y perfilar `hecate-node` en una placa ARM64 | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | `uname -a` de la placa + `profile` medido en ella | si la placa no se compra, ADR 0054 lo declara cerrado por decisión |
 | `C4` | medir la vía C: dos placas, `uname -a` y 40 tareas | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | dos `uname -a` distintos + informe de 40 tareas | sin dos placas, la vía C queda declarada como no medida (ADR 0054) |
-| `D1` | bajar la cascada de 21,5 a 15 tokens sin bajar de 0,599 de nota | 2026-11-02 | `crates/core/hecate-node/tests/four_metrics.rs` + `docs/benchmarks/cascada-v41.md` | 2026-W48 | abierto | `metrica_29_frontera_de_la_cascada` con mínimo ≤ 15 tokens y nota ≥ 0,599 | si no se puede sin romper el bar, se declara que la cascada ya está en su frontera y se cierra con ADR |
-| `D2` | elegir el secundario de la vía D por nota, no por latencia | 2026-11-02 | `scripts/measure-model-inventory.py` + `docs/operations/model-inventory-v41.md` | 2026-W48 | abierto | nota de los 6 modelos sobre las 140 tareas; el elegido pierde < 10 % frente al primario | si ninguno baja del 10 %, la vía D se cierra como no viable con un secundario de este catálogo (ADR) |
 | `D3` | medir los dos escenarios de caída que faltan y el RTO en dos equipos | 2026-11-02 | `scripts/measure-failover.py` + `docs/benchmarks/route-d-v41.md` | 2026-W49 | abierto | (a) secundario caído y (b) ambos caídos con 503 en <100 ms, medidos; y el RTO en dos placas con `uname -a` de las dos | sin segunda máquina, (a) y (b) se publican igual y el RTO se queda declarado como no medido (ADR 0058) |
 | `E1` | WiFi, Bluetooth y movil como interfaces de primera (Regla 34) | 2026-11-02 | `crates/core/mesh-worker-net/src/` + `examples/interfaces.json` | 2026-W50 | abierto | `impl TransportStream for` en `wifi.rs` y `bt.rs`, y `interfaces_de_primera` de 0,40 a 0,60 o mas | si en esta maquina no hay radio, se implementa con el emulador y se declara simulado (Regla 10) |
-| `E3` | motor: 14 mediciones antes/despues con su delta (Regla 36) | 2026-11-02 | `benches/motor_benchmarks.rs` | 2026-W52 | abierto | cuatro baselines publicados y cada mejora con `medido_antes=N -> medido_despues=M` | si una mejora no mueve un numero medido, se revierte y se anota |
+
+**`D1` cerrado con medición en el prompt 73.** `metrica_29_frontera_de_la_cascada` barren 29 fracciones
+(0,02 a 0,92 y **ninguna** da las tres condiciones a la vez: score ≥ 0,5645 **con** tokens ≤ 11,76
+y p50 ≤ 2 859 ms. La primera fila ya paga **11,77 tokens** con un margen de 0,01, y no es cuestión de
+afinar: el modelo de coste **suma todos los intentos**, así que verificar una sola tarea pone los
+tokens por encima de la constante. La condición le es imposible a una cascada **por construcción**.
+→ [`../benchmarks/cascada-frontera-v41.md`](../benchmarks/cascada-frontera-v41.md)
+
+**`D2` cerrado con medición en el prompt 73.** La nota de los cinco modelos está medida y
+`Llama-3.2-3B` pierde **4,6 %** frente al primario, por debajo del 10 % que la fila pedía.
+→ [`../operations/prompt73-closure.md`](prompt73-closure.md) §1, `examples/model-quality.json`
+
+**`E3` cerrado con medición en el prompt 73.** Las 14 palancas del motor medidas con A/B intercalado:
+**8 mueven un número y se aplican, 4 se revierten, 2 no arrancan**.
+→ [`../benchmarks/motor-levers-v41.md`](../benchmarks/motor-levers-v41.md), `examples/motor-levers.json`
 
 **`E2` cerrado en el prompt 73.** La nota de los cinco modelos sobre las 140 tareas está medida y
 publicada en `examples/model-quality.json`: **qwen2.5-3b 0,5968** · **Llama-3.2-3B 0,5694** ·

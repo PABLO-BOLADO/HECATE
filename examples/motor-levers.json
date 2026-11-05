@@ -1,0 +1,399 @@
+{
+  "generado_por": "scripts/measure-motor-levers.py",
+  "fecha": "2026-11-05",
+  "medido": true,
+  "regla": "R36 · cada mejora de motor con medido_antes -> medido_despues",
+  "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
+  "nucleos_logicos": 16,
+  "banco": {
+    "tareas": 6,
+    "repeticiones": 2,
+    "fuente": "examples/judge-tasks.json"
+  },
+  "linea_base": {
+    "banderas": [
+      "-c",
+      "4096",
+      "-t",
+      "8",
+      "--parallel",
+      "1",
+      "--no-warmup"
+    ],
+    "throughput_t_s_mediana_de_bases": 11.326,
+    "muestras_por_corrida": 12
+  },
+  "palancas": [
+    {
+      "id": "threads_fisicos",
+      "ticket": "T22",
+      "nombre": "un hilo por nucleo fisico",
+      "banderas": [
+        "-t",
+        "8"
+      ],
+      "hipotesis": "16 nucleos logicos compiten por 8 fisicos; mas hilos anaden contencion",
+      "numero_objetivo": "throughput_t_s",
+      "medido": true,
+      "orden": "base->palanca",
+      "antes": {
+        "ttft_ms": 2236.797,
+        "throughput_t_s": 11.429
+      },
+      "despues": {
+        "ttft_ms": 2224.19,
+        "throughput_t_s": 11.442
+      },
+      "delta": {
+        "absoluto": 0.014,
+        "relativo_pct": 0.12,
+        "mejora": true
+      },
+      "aplicar": true,
+      "muestras": 12
+    },
+    {
+      "id": "threads_mitad",
+      "ticket": "T23",
+      "nombre": "la mitad de hilos",
+      "banderas": [
+        "-t",
+        "4"
+      ],
+      "hipotesis": "si el cuello es memoria y no CPU, menos hilos no pierden throughput",
+      "numero_objetivo": "throughput_t_s",
+      "medido": true,
+      "orden": "palanca->base",
+      "antes": {
+        "ttft_ms": 2260.181,
+        "throughput_t_s": 11.323
+      },
+      "despues": {
+        "ttft_ms": 1959.524,
+        "throughput_t_s": 12.939
+      },
+      "delta": {
+        "absoluto": 1.616,
+        "relativo_pct": 14.27,
+        "mejora": true
+      },
+      "aplicar": true,
+      "muestras": 12
+    },
+    {
+      "id": "threads_batch",
+      "ticket": "T24",
+      "nombre": "hilos de batch separados",
+      "banderas": [
+        "-tb",
+        "12"
+      ],
+      "hipotesis": "el prefill y el decode tienen regimenes distintos; separarlos ayuda al ttft",
+      "numero_objetivo": "ttft_ms",
+      "medido": true,
+      "orden": "base->palanca",
+      "antes": {
+        "ttft_ms": 2257.592,
+        "throughput_t_s": 11.344
+      },
+      "despues": {
+        "ttft_ms": 2195.642,
+        "throughput_t_s": 11.701
+      },
+      "delta": {
+        "absoluto": -61.951,
+        "relativo_pct": -2.74,
+        "mejora": true
+      },
+      "aplicar": true,
+      "muestras": 12
+    },
+    {
+      "id": "flash_attn_on",
+      "ticket": "T25",
+      "nombre": "flash attention forzada",
+      "banderas": [
+        "-fa",
+        "on"
+      ],
+      "hipotesis": "`auto` puede elegir mal; forzarla reduce memoria de atencion",
+      "numero_objetivo": "throughput_t_s",
+      "medido": true,
+      "orden": "palanca->base",
+      "antes": {
+        "ttft_ms": 2218.945,
+        "throughput_t_s": 11.467
+      },
+      "despues": {
+        "ttft_ms": 2136.706,
+        "throughput_t_s": 11.916
+      },
+      "delta": {
+        "absoluto": 0.449,
+        "relativo_pct": 3.92,
+        "mejora": true
+      },
+      "aplicar": true,
+      "muestras": 12
+    },
+    {
+      "id": "flash_attn_off",
+      "ticket": "T26",
+      "nombre": "flash attention apagada",
+      "banderas": [
+        "-fa",
+        "off"
+      ],
+      "hipotesis": "en CPU sin SIMD especifico puede ser mas lenta que la clasica",
+      "numero_objetivo": "throughput_t_s",
+      "medido": true,
+      "orden": "base->palanca",
+      "antes": {
+        "ttft_ms": 2229.089,
+        "throughput_t_s": 11.469
+      },
+      "despues": {
+        "ttft_ms": 2413.354,
+        "throughput_t_s": 10.888
+      },
+      "delta": {
+        "absoluto": -0.58,
+        "relativo_pct": -5.06,
+        "mejora": false
+      },
+      "aplicar": false,
+      "muestras": 12
+    },
+    {
+      "id": "kv_q8_0",
+      "ticket": "T27",
+      "nombre": "cache KV cuantizada q8_0",
+      "banderas": [
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0"
+      ],
+      "hipotesis": "menos bytes por token en la cache = menos ancho de banda por paso de decode",
+      "numero_objetivo": "throughput_t_s",
+      "medido": true,
+      "orden": "palanca->base",
+      "antes": {
+        "ttft_ms": 2263.075,
+        "throughput_t_s": 11.319
+      },
+      "despues": {
+        "ttft_ms": 2409.408,
+        "throughput_t_s": 10.618
+      },
+      "delta": {
+        "absoluto": -0.701,
+        "relativo_pct": -6.19,
+        "mejora": false
+      },
+      "aplicar": false,
+      "muestras": 12
+    },
+    {
+      "id": "kv_q4_0",
+      "ticket": "T28",
+      "nombre": "cache KV cuantizada q4_0",
+      "banderas": [
+        "-ctk",
+        "q4_0",
+        "-ctv",
+        "q4_0"
+      ],
+      "hipotesis": "el mismo argumento que q8_0, mas agresivo; el riesgo es calidad",
+      "numero_objetivo": "throughput_t_s",
+      "medido": true,
+      "orden": "base->palanca",
+      "antes": {
+        "ttft_ms": 2279.506,
+        "throughput_t_s": 11.114
+      },
+      "despues": {
+        "ttft_ms": 2351.781,
+        "throughput_t_s": 10.841
+      },
+      "delta": {
+        "absoluto": -0.273,
+        "relativo_pct": -2.46,
+        "mejora": false
+      },
+      "aplicar": false,
+      "muestras": 12
+    },
+    {
+      "id": "ubatch_256",
+      "ticket": "T29",
+      "nombre": "micro-batch de 256",
+      "banderas": [
+        "-ub",
+        "256"
+      ],
+      "hipotesis": "un micro-batch menor reduce la latencia del primer token",
+      "numero_objetivo": "ttft_ms",
+      "medido": true,
+      "orden": "palanca->base",
+      "antes": {
+        "ttft_ms": 2276.16,
+        "throughput_t_s": 11.217
+      },
+      "despues": {
+        "ttft_ms": 2200.368,
+        "throughput_t_s": 11.549
+      },
+      "delta": {
+        "absoluto": -75.792,
+        "relativo_pct": -3.33,
+        "mejora": true
+      },
+      "aplicar": true,
+      "muestras": 12
+    },
+    {
+      "id": "ubatch_128",
+      "ticket": "T30",
+      "nombre": "micro-batch de 128",
+      "banderas": [
+        "-ub",
+        "128"
+      ],
+      "hipotesis": "el mismo argumento, mas lejos",
+      "numero_objetivo": "ttft_ms",
+      "medido": true,
+      "orden": "base->palanca",
+      "antes": {
+        "ttft_ms": 2269.176,
+        "throughput_t_s": 11.187
+      },
+      "despues": {
+        "ttft_ms": 2226.125,
+        "throughput_t_s": 11.437
+      },
+      "delta": {
+        "absoluto": -43.051,
+        "relativo_pct": -1.9,
+        "mejora": true
+      },
+      "aplicar": true,
+      "muestras": 12
+    },
+    {
+      "id": "batch_512",
+      "ticket": "T31",
+      "nombre": "batch logico de 512",
+      "banderas": [
+        "-b",
+        "512"
+      ],
+      "hipotesis": "menos memoria reservada puede mejorar la localidad de la cache",
+      "numero_objetivo": "throughput_t_s",
+      "medido": true,
+      "orden": "palanca->base",
+      "antes": {
+        "ttft_ms": 2267.996,
+        "throughput_t_s": 11.329
+      },
+      "despues": {
+        "ttft_ms": 2175.472,
+        "throughput_t_s": 11.727
+      },
+      "delta": {
+        "absoluto": 0.399,
+        "relativo_pct": 3.52,
+        "mejora": true
+      },
+      "aplicar": true,
+      "muestras": 12
+    },
+    {
+      "id": "sin_kv_offload",
+      "ticket": "T32",
+      "nombre": "sin offload de KV",
+      "banderas": [
+        "-nkvo"
+      ],
+      "hipotesis": "en CPU pura el offload puede anadir una copia inutil",
+      "numero_objetivo": "throughput_t_s",
+      "medido": true,
+      "orden": "base->palanca",
+      "antes": {
+        "ttft_ms": 2246.784,
+        "throughput_t_s": 11.271
+      },
+      "despues": {
+        "ttft_ms": 2234.043,
+        "throughput_t_s": 11.464
+      },
+      "delta": {
+        "absoluto": 0.193,
+        "relativo_pct": 1.71,
+        "mejora": true
+      },
+      "aplicar": true,
+      "muestras": 12
+    },
+    {
+      "id": "mmap_off",
+      "ticket": "T33",
+      "nombre": "sin mmap",
+      "banderas": [
+        "--no-mmap"
+      ],
+      "hipotesis": "con el modelo entero en RAM, mmap anade un fallo de pagina por acceso frio",
+      "medido": false,
+      "motivo": "el motor no arranco en 180 s",
+      "aplicar": false
+    },
+    {
+      "id": "mlock",
+      "ticket": "T34",
+      "nombre": "modelo clavado en RAM",
+      "banderas": [
+        "--mlock"
+      ],
+      "hipotesis": "con 16 GB y un modelo de 2 GB no deberia haber swap, pero se comprueba",
+      "medido": false,
+      "motivo": "el motor no arranco en 180 s",
+      "aplicar": false
+    },
+    {
+      "id": "ctx_2048",
+      "ticket": "T35",
+      "nombre": "contexto de 2048",
+      "banderas": [
+        "-c",
+        "2048"
+      ],
+      "hipotesis": "la mitad de contexto = la mitad de cache KV que recorrer por paso",
+      "numero_objetivo": "throughput_t_s",
+      "medido": true,
+      "orden": "palanca->base",
+      "antes": {
+        "ttft_ms": 2189.833,
+        "throughput_t_s": 11.694
+      },
+      "despues": {
+        "ttft_ms": 2211.34,
+        "throughput_t_s": 11.46
+      },
+      "delta": {
+        "absoluto": -0.234,
+        "relativo_pct": -2.0,
+        "mejora": false
+      },
+      "aplicar": false,
+      "muestras": 12
+    }
+  ],
+  "recuento": {
+    "total": 14,
+    "medidas": 12,
+    "aplicadas": 8,
+    "revertidas": 4
+  },
+  "nota": "cada palanca se mide junto a su propia base, en la misma sesion, y el orden alterna entre palancas (R3). La primera version comparaba las catorce contra una base tomada una sola vez al principio y todas las posteriores parecian mejores por el cache de pagina caliente: aquello medía el calentamiento y no la bandera. Una mejora se aplica solo si mueve el numero que dice mover; las que no lo mueven se publican y se revierten, que es lo que la Regla 36 impide acumular"
+}

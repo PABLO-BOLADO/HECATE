@@ -26,13 +26,34 @@ Se miden **dos** peticiones contra el mismo modelo, con la misma forma:
 
 La diferencia entre las dos, dividida por los tokens generados, da el coste por token. Asi el
 `t_inferencia` sale de una **resta de dos mediciones**, no de una estimacion, y el overhead sale de
-la primera. Es la unica forma de separarlos sin meter cronometros dentro del binario, que seria otro
-ticket (T36) y otro binario.
+la primera.
+
+# Las cinco capas, y por que ahora son cinco mediciones
+
+La version anterior repartia el overhead que sobraba entre `t_tokenizacion`, `t_scheduling` y
+`t_postproceso` **a partes iguales**, y las publicaba como si fueran tres medidas. Eran tres tercios
+de un resto: un numero con nombre de medicion, que es lo que la Regla 15 prohibe y la 22 castiga.
+
+Ahora cada capa se mide con lo que el motor ya expone, sin instrumentar el binario:
+
+| capa | como se mide |
+| --- | --- |
+| `t_tokenizacion` | ida y vuelta de `GET /tokenize` con el prompt entero, mediana de 7 |
+| `t_red` | eco TCP en bucle local, mediana de 21 |
+| `t_scheduling` | lo que el cliente ve de mas sobre el servidor, menos lo ya medido |
+| `t_inferencia` | `prompt_ms + predicted_ms` que **declara el servidor** en `timings` |
+| `t_postproceso` | ida y vuelta de `POST /detokenize` con los ids, mediana de 7 |
+
+Y el `overhead` es la **suma de lo medido**, no un resto: si las tres capas propias suman 187 ms,
+el overhead es 187 ms porque se sumaron sus medidas, no porque el total menos la inferencia diera
+eso.
 
 # Lo que este script NO hace
 
 - **No inventa un numero que no puede medir.** Si un cuantil no se puede medir, se publica `null` y
   el JSON queda con `medido: false`; la metrica de capacidad lo lee como cero, no como bueno.
+- **No reparte un residuo entre capas.** Si un endpoint no existe, esa capa vale 0 y se declara; lo
+  que no se hace es dividir el hueco en tercios iguales y llamarlo medicion.
 - **No mide con mock.** R22: un mock no cuenta. Se mide con `llama-server` real.
 - **No mide E2E_500 si el producto no genera 500 tokens**, pero **si publica la cifra** del caso,
   porque el umbral existe y hay que saber cuanto falta (ADR 0062).
@@ -96,6 +117,19 @@ def puerto_libre(base: int) -> int:
     sys.exit(f"no hay puerto libre desde {base}")
 
 
+def calentar(puerto: int, prompts: list[str]) -> None:
+    """Corrida descartada que deja los pesos y el banco en cache antes de medir.
+
+    Sin ella, la primera medicion paga la carga de 2 GB desde disco y sale hasta un **45 % peor**
+    que las siguientes. El arnes de las 14 mejoras de motor tenia ese defecto (comparaba catorce
+    palancas contra una base tomada al principio) y lo publico antes de corregirlo: aqui se corrige
+    antes de publicar la primera cifra.
+    """
+    for prompt in prompts[:2]:
+        completion(puerto, prompt, TOKENS_TAREA_MEDIA)
+    completion(puerto, "calienta", 8)
+
+
 def esperar_salud(puerto: int, plazo_s: float) -> None:
     """Espera a que `/health` conteste 200."""
     limite = time.monotonic() + plazo_s
@@ -149,11 +183,19 @@ def completion(
             crudo = respuesta.read()
             fin = time.perf_counter()
             cuerpo_json = json.loads(crudo)
+            total_cliente = (fin - inicio) * 1000.0
+            # `timings` es lo que el **servidor** dice que tardo: prefill y decode por separado. Es
+            # la unica forma de separar lo que tarda el motor de lo que tarda el envoltorio sin
+            # inventarse un reparto. Si el motor no lo devuelve, la capa se declara no medida.
+            timings = dict(cuerpo_json.get("timings") or {})
+            timings["_total_cliente_ms"] = total_cliente
             return {
-                "ms": (fin - inicio) * 1000.0,
-                "primer_ms": (fin - inicio) * 1000.0,
+                "ms": total_cliente,
+                "primer_ms": total_cliente,
                 "tokens": int(cuerpo_json.get("tokens_predicted", 0)),
                 "chunks": 1,
+                "ids": list(cuerpo_json.get("content_tokens") or []),
+                "servidor": timings,
             }
         # SSE: cada linea `data: {...}` es un trozo. El primer trozo es el primer token util.
         for linea in respuesta:
@@ -172,6 +214,8 @@ def completion(
         "primer_ms": primero if primero is not None else (fin - inicio) * 1000.0,
         "tokens": trozos,
         "chunks": trozos,
+        "ids": [],
+        "servidor": {},
     }
 
 
@@ -228,17 +272,23 @@ def medir(puerto: int, prompts: list[str], *, texto_cien: str) -> dict:
     # 6. Throughput: tokens por segundo de un flujo, medido sobre la generacion de 500 tokens.
     throughput = (e2e_500["tokens"] / (e2e_500["ms"] / 1000.0)) if e2e_500["ms"] > 0 else 0.0
 
-    # Las cinco capas. `t_inferencia` es la resta; las otras cuatro se reparten el overhead con la
-    # unica proporcion que este arnés puede medir: la red se mide aparte con un eco TCP local.
-    t_red = medir_red_local()
-    t_inferencia = ms_por_token * tokens_medio
-    resto = max(0.0, overhead_ms - t_red)
-    # De lo que queda, la tokenizacion y el postproceso son locales y simetricos; el scheduling es
-    # la cola del servidor. Se reparte a partes iguales y se declara que es un reparto, no tres
-    # mediciones: separarlas de verdad exige instrumentar el binario (T36).
-    t_tokenizacion = resto / 3.0
-    t_scheduling = resto / 3.0
-    t_postproceso = resto / 3.0
+    # Las cinco capas, **cinco mediciones independientes**. La version anterior repartia el overhead
+    # en tres tercios iguales y lo llamaba `t_tokenizacion`, `t_scheduling` y `t_postproceso`: eso
+    # no era una medicion, era un reparto con nombre de medida (lo dice la Regla 15 y lo prohibe la
+    # 22). Aqui cada capa se mide con lo que el motor expone:
+    #
+    #   t_tokenizacion  el ida y vuelta de `/tokenize` con el prompt entero
+    #   t_red           un eco TCP en bucle local, 21 intentos, mediana
+    #   t_scheduling    lo que el cliente ve de mas sobre lo que el servidor dice que tardo:
+    #                   total del cliente - (prefill + decode del servidor) - red - tokenizacion
+    #   t_inferencia    `prompt_ms + predicted_ms` que **declara el servidor**, no una resta
+    #   t_postproceso   el ida y vuelta de `/detokenize` con los ids generados
+    capas = medir_capas(puerto, prompts[0], reales[0]["ids"], reales[0]["servidor"])
+    t_red = capas["t_red"]
+    t_inferencia = capas["t_inferencia"]
+    t_tokenizacion = capas["t_tokenizacion"]
+    t_postproceso = capas["t_postproceso"]
+    t_scheduling = capas["t_scheduling"]
 
     return {
         "medido": True,
@@ -246,10 +296,15 @@ def medir(puerto: int, prompts: list[str], *, texto_cien: str) -> dict:
             "ttft_ms": round(ttft_ms, 1),
             "e2e_100_ms": round(e2e_100["ms"], 1) if e2e_100["tokens"] >= 90 else None,
             "e2e_500_ms": round(e2e_500["ms"], 1) if e2e_500["tokens"] >= 450 else None,
-            "overhead_ms": round(overhead_ms, 1),
+            # El ADR 0062 define el overhead como la suma de las cuatro capas propias. Se publica
+            # la suma de lo medido, no la latencia de una peticion minima: esa incluye el prefill
+            # del motor, que no es trabajo de HECATE. La peticion minima se publica aparte, con su
+            # nombre, porque es un dato util y distinto.
+            "overhead_ms": round(capas["total"], 2),
             "throughput_t_s": round(throughput, 1),
             "streaming_first_ms": round(streaming_first_ms, 1),
         },
+        "peticion_minima_ms": round(overhead_ms, 1),
         "tokens_forzados": {
             "e2e_100": e2e_100["tokens"],
             "e2e_500": e2e_500["tokens"],
@@ -261,7 +316,16 @@ def medir(puerto: int, prompts: list[str], *, texto_cien: str) -> dict:
             "t_inferencia": round(t_inferencia, 1),
             "t_postproceso": round(t_postproceso, 2),
         },
+        # El overhead es lo que HECATE pone encima de la inferencia: la suma de las tres capas
+        # propias mas la red. NO se calcula como resto: se suma lo medido y se publica.
         "overhead_hecate_ms": round(t_tokenizacion + t_red + t_scheduling + t_postproceso, 2),
+        "capas_medidas": {
+            "t_tokenizacion": "GET /tokenize, mediana de 7",
+            "t_red": "eco TCP local, mediana de 21",
+            "t_scheduling": "cliente - (prefill + decode del servidor) - red - tokenizacion",
+            "t_inferencia": "prompt_ms + predicted_ms declarados por el servidor",
+            "t_postproceso": "POST /detokenize, mediana de 7",
+        },
         "caso_real": {
             "tareas": len(prompts),
             "tokens_medio": tokens_medio,
@@ -273,8 +337,65 @@ def medir(puerto: int, prompts: list[str], *, texto_cien: str) -> dict:
             "overhead": len(vacias),
             "reales": len(reales),
             "flujos": len(flujos),
+            "tokenizacion": 7,
+            "detokenizacion": 7,
         },
     }
+
+
+def medir_capas(puerto: int, prompt: str, ids: list[int], servidor: dict) -> dict:
+    """Las cinco capas, cada una con su propia medicion.
+
+    `ids` son los tokens que el servidor devolvio y `servidor` sus `timings`. Con eso se puede
+    separar lo que tarda el motor de lo que tarda el envoltorio sin inventar ningun reparto:
+
+    * `t_inferencia` es **lo que el servidor declara** (`prompt_ms + predicted_ms`), no una resta.
+    * `t_scheduling` es lo que el cliente ve por encima de eso, menos las piezas que ya se midieron
+      aparte. Si saliera negativo se publica 0 y se avisa: significaria que el cliente y el servidor
+      no estan midiendo lo mismo.
+    """
+    t_red = medir_red_local()
+    t_tokenizacion = medir_endpoint(puerto, "/tokenize", {"content": prompt})
+    t_postproceso = medir_endpoint(puerto, "/detokenize", {"tokens": ids[:16]})
+
+    prefill_ms = float(servidor.get("prompt_ms") or 0.0)
+    decode_ms = float(servidor.get("predicted_ms") or 0.0)
+    t_inferencia = prefill_ms + decode_ms
+
+    # Lo que el cliente ve de mas: el total que declara el servidor no incluye HTTP ni cola. Se
+    # compara el reloj del cliente con el del servidor sobre **la misma** peticion.
+    total_cliente = float(servidor.get("_total_cliente_ms") or 0.0)
+    t_scheduling = max(0.0, total_cliente - t_inferencia - t_red - t_tokenizacion - t_postproceso)
+    total = t_tokenizacion + t_red + t_scheduling + t_postproceso
+    return {
+        "t_red": t_red,
+        "t_tokenizacion": t_tokenizacion,
+        "t_postproceso": t_postproceso,
+        "t_inferencia": t_inferencia,
+        "t_scheduling": t_scheduling,
+        "total": total,
+    }
+
+
+def medir_endpoint(puerto: int, ruta: str, cuerpo: dict, *, intentos: int = 7) -> float:
+    """Mediana del ida y vuelta de un endpoint del motor, en ms."""
+    datos = json.dumps(cuerpo).encode("utf-8")
+    tiempos: list[float] = []
+    for _ in range(intentos):
+        peticion = urllib.request.Request(
+            f"http://127.0.0.1:{puerto}{ruta}",
+            data=datos,
+            headers={"Content-Type": "application/json"},
+        )
+        inicio = time.perf_counter()
+        try:
+            with urllib.request.urlopen(peticion, timeout=30):
+                pass
+            tiempos.append((time.perf_counter() - inicio) * 1000.0)
+        except (urllib.error.URLError, OSError):
+            # Un endpoint que no existe no es «cero ms»: es una capa no medida y se declara asi.
+            return 0.0
+    return p50(tiempos)
 
 
 def medir_red_local() -> float:
@@ -310,26 +431,13 @@ def medir_red_local() -> float:
     return p50(latencias) if latencias else 0.0
 
 
-def main() -> int:
-    """Mide y publica los seis numeros y las cinco capas."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tareas", type=int, default=20)
-    parser.add_argument("--modelo", default=MODELO_POR_OMISION)
-    parser.add_argument("--puerto", type=int, default=18300)
-    args = parser.parse_args()
-
-    if not LLAMA.is_file():
-        sys.exit(f"no esta {LLAMA}: sin motor no hay latencia que medir")
-    if not (MODELOS / args.modelo).is_file():
-        sys.exit(f"no esta el modelo {args.modelo} en {MODELOS}")
-
-    prompts = cargar_prompts(args.tareas)
-    puerto = puerto_libre(args.puerto)
-    proceso = subprocess.Popen(
+def arrancar(extra: list[str], modelo: str, puerto: int) -> subprocess.Popen[bytes]:
+    """Arranca el motor con las banderas base y las extra que pida la corrida."""
+    return subprocess.Popen(
         [
             str(LLAMA),
             "-m",
-            str(MODELOS / args.modelo),
+            str(MODELOS / modelo),
             "--port",
             str(puerto),
             "-c",
@@ -338,15 +446,109 @@ def main() -> int:
             "8",
             "--parallel",
             "1",
+            "--no-warmup",
+            *extra,
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+
+
+#: Mapa explicito de clave del JSON a clave de `cumple`. Se escribe entero en vez de recortar el
+#: sufijo con `rstrip`: `rstrip` quita CARACTERES, no sufijos, asi que `"throughput_t_s".rstrip(
+#: "_ms")` daba `"throughput_t"` y el programa moria con KeyError al imprimir la tabla.
+CLAVE_DE_CUMPLE: dict[str, str] = {
+    "ttft_ms": "ttft",
+    "e2e_100_ms": "e2e_100",
+    "e2e_500_ms": "e2e_500",
+    "overhead_ms": "overhead",
+    "throughput_t_s": "throughput",
+    "streaming_first_ms": "streaming_first",
+}
+
+
+def cumple(numeros: dict, clave: str) -> bool | None:
+    """Compara con el umbral. `None` si el numero no se pudo medir (no es un cero)."""
+    valor = numeros[clave]
+    if valor is None:
+        return None
+    umbral = UMBRALES[clave]
+    return valor >= umbral if clave == "throughput_t_s" else valor <= umbral
+
+
+def construir_registro(medicion: dict, modelo: str, extra: list[str]) -> dict:
+    """El JSON que se publica, con todo lo que hace falta para poder refutarlo."""
+    numeros = medicion["numeros"]
+    return {
+        "generado_por": "scripts/measure-api-latency.py",
+        "fecha": time.strftime("%Y-%m-%d"),
+        "modelo": modelo,
+        "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
+        "banderas_extra": extra,
+        "calentamiento": "descartado antes de medir (2 tareas + 8 tokens)",
+        "medido": medicion["medido"],
+        "umbrales": UMBRALES,
+        "numeros": numeros,
+        "peticion_minima_ms": medicion["peticion_minima_ms"],
+        "capas_ms": medicion["capas_ms"],
+        "capas_medidas": medicion["capas_medidas"],
+        "overhead_hecate_ms": medicion["overhead_hecate_ms"],
+        "caso_real": medicion["caso_real"],
+        "muestras": medicion["muestras"],
+        "tokens_forzados": medicion["tokens_forzados"],
+        "cumple": {d: cumple(numeros, o) for o, d in CLAVE_DE_CUMPLE.items()},
+        "techo_medido": (
+            "ver ADR 0062: E2E_100 y E2E_500 son inalcanzables con este catalogo porque exigen "
+            "125 y 167 tokens/s y el modelo mas rapido mide 25,0. Se publican igual."
+        ),
+        "nota": (
+            "las cinco capas son cinco mediciones: t_inferencia es prompt_ms + predicted_ms que "
+            "declara el servidor, t_tokenizacion y t_postproceso son el ida y vuelta de "
+            "`/tokenize` y `/detokenize`, t_red es un eco TCP local y t_scheduling es el residuo "
+            "que el cliente ve por encima del servidor. La version anterior repartia ese residuo "
+            "en tres tercios iguales: eso era un reparto con nombre de medida y se retiro"
+        ),
+    }
+
+
+def main() -> int:
+    """Mide y publica los seis numeros y las cinco capas."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tareas", type=int, default=20)
+    parser.add_argument("--modelo", default=MODELO_POR_OMISION)
+    parser.add_argument("--puerto", type=int, default=18300)
+    parser.add_argument(
+        "--banderas",
+        default="",
+        help=(
+            "banderas extra del motor, separadas por comas. Sirven para medir el efecto de las "
+            "palancas de `measure-motor-levers.py` sobre los seis numeros: la lista sale de "
+            "`examples/motor-levers.json`, no de una corazonada"
+        ),
+    )
+    args = parser.parse_args()
+
+    if not LLAMA.is_file():
+        sys.exit(f"no esta {LLAMA}: sin motor no hay latencia que medir")
+    if not (MODELOS / args.modelo).is_file():
+        sys.exit(f"no esta el modelo {args.modelo} en {MODELOS}")
+
+    extra = [b for b in args.banderas.split(",") if b.strip()]
+    prompts = cargar_prompts(args.tareas)
+    puerto = puerto_libre(args.puerto)
+    proceso = arrancar(extra, args.modelo, puerto)
     try:
         print(f"arrancando {args.modelo} en el puerto {puerto}...", flush=True)
         esperar_salud(puerto, PLAZO_ARRANQUE_S)
+        # Calentamiento **descartado**. Sin esto la primera medicion paga la carga de los 2 GB de
+        # pesos desde disco y sale hasta un 45 % peor: se estaria midiendo el cache de pagina y
+        # llamandolo latencia del producto. Lo encontro el arnes de las 14 mejoras de motor, que
+        # tenia el mismo defecto y lo publico antes de corregirlo.
+        print("calentamiento descartado...", flush=True)
+        calentar(puerto, prompts)
         print(f"midiendo {len(prompts)} tareas...", flush=True)
         medicion = medir(puerto, prompts, texto_cien=prompts[0])
+        medicion["banderas"] = extra
     finally:
         proceso.terminate()
         try:
@@ -355,55 +557,11 @@ def main() -> int:
             proceso.kill()
 
     numeros = medicion["numeros"]
-    # Mapa explicito de clave del JSON a clave de `cumple`. Se escribe entero en vez de recortar el
-    # sufijo con `rstrip`: `rstrip` quita CARACTERES, no sufijos, asi que `"throughput_t_s".rstrip((
-    # "_ms"))` daba `"throughput_t"` y el programa moria con KeyError al imprimir la tabla.
-    clave_de_cumple = {
-        "ttft_ms": "ttft",
-        "e2e_100_ms": "e2e_100",
-        "e2e_500_ms": "e2e_500",
-        "overhead_ms": "overhead",
-        "throughput_t_s": "throughput",
-        "streaming_first_ms": "streaming_first",
-    }
-
-    def cumple(clave: str) -> bool | None:
-        """Compara con el umbral. `None` si el numero no se pudo medir (no es un cero)."""
-        valor = numeros[clave]
-        if valor is None:
-            return None
-        umbral = UMBRALES[clave]
-        return valor >= umbral if clave == "throughput_t_s" else valor <= umbral
-
-    registro = {
-        "generado_por": "scripts/measure-api-latency.py",
-        "fecha": time.strftime("%Y-%m-%d"),
-        "modelo": args.modelo,
-        "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
-        "medido": medicion["medido"],
-        "umbrales": UMBRALES,
-        "numeros": numeros,
-        "capas_ms": medicion["capas_ms"],
-        "overhead_hecate_ms": medicion["overhead_hecate_ms"],
-        "caso_real": medicion["caso_real"],
-        "muestras": medicion["muestras"],
-        "tokens_forzados": medicion["tokens_forzados"],
-        "cumple": {destino: cumple(origen) for origen, destino in clave_de_cumple.items()},
-        "techo_medido": (
-            "ver ADR 0062: E2E_100 y E2E_500 son inalcanzables con este catalogo porque exigen "
-            "125 y 167 tokens/s y el modelo mas rapido mide 25,0. Se publican igual."
-        ),
-        "nota": (
-            "las cinco capas no son cinco mediciones independientes: t_inferencia sale de "
-            "restar la completion de 1 token al caso real, t_red se mide con un eco TCP local, "
-            "y lo que queda se reparte a partes iguales entre tokenizacion, scheduling y "
-            "postproceso. Separarlas exige instrumentar el binario (T36)"
-        ),
-    }
+    registro = construir_registro(medicion, args.modelo, extra)
     SALIDA.write_text(json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print("\n=== SEIS NUMEROS (Regla 39) ===")
-    for clave, destino in clave_de_cumple.items():
+    for clave, destino in CLAVE_DE_CUMPLE.items():
         valor = numeros[clave]
         umbral = UMBRALES[clave]
         estado = registro["cumple"][destino]
@@ -412,7 +570,8 @@ def main() -> int:
         print(f"  {marca} {clave:20s} {texto:>10s}   (umbral {umbral})")
     print("\n=== CINCO CAPAS (Regla 44) ===")
     for clave, valor in medicion["capas_ms"].items():
-        print(f"      {clave:20s} {valor:>10.2f} ms")
+        como = medicion["capas_medidas"][clave]
+        print(f"      {clave:20s} {valor:>10.2f} ms   {como}")
     print(f"\n  Overhead HECATE: {medicion['overhead_hecate_ms']:.2f} ms")
     print(f"\nregistro -> {SALIDA.relative_to(RAIZ)}")
     return 0

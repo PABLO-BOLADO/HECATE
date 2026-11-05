@@ -1,8 +1,10 @@
 {
   "generado_por": "scripts/measure-api-latency.py",
-  "fecha": "2026-11-04",
+  "fecha": "2026-11-05",
   "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
   "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
+  "banderas_extra": [],
+  "calentamiento": "descartado antes de medir (2 tareas + 8 tokens)",
   "medido": true,
   "umbrales": {
     "ttft_ms": 150.0,
@@ -13,32 +15,42 @@
     "streaming_first_ms": 200.0
   },
   "numeros": {
-    "ttft_ms": 386.8,
-    "e2e_100_ms": 16383.0,
-    "e2e_500_ms": 86156.9,
-    "overhead_ms": 187.1,
-    "throughput_t_s": 5.8,
-    "streaming_first_ms": 386.8
+    "ttft_ms": 211.7,
+    "e2e_100_ms": 9534.5,
+    "e2e_500_ms": 47566.5,
+    "overhead_ms": 45.67,
+    "throughput_t_s": 10.5,
+    "streaming_first_ms": 211.7
   },
+  "peticion_minima_ms": 102.2,
   "capas_ms": {
-    "t_tokenizacion": 61.98,
-    "t_red": 1.16,
-    "t_scheduling": 61.98,
-    "t_inferencia": 585.5,
-    "t_postproceso": 61.98
+    "t_tokenizacion": 15.33,
+    "t_red": 14.74,
+    "t_scheduling": 0.0,
+    "t_inferencia": 280.8,
+    "t_postproceso": 15.6
   },
-  "overhead_hecate_ms": 187.1,
+  "capas_medidas": {
+    "t_tokenizacion": "GET /tokenize, mediana de 7",
+    "t_red": "eco TCP local, mediana de 21",
+    "t_scheduling": "cliente - (prefill + decode del servidor) - red - tokenizacion",
+    "t_inferencia": "prompt_ms + predicted_ms declarados por el servidor",
+    "t_postproceso": "POST /detokenize, mediana de 7"
+  },
+  "overhead_hecate_ms": 45.67,
   "caso_real": {
-    "tareas": 20,
-    "tokens_medio": 3.0,
-    "ms_por_token": 195.16,
-    "p50_ms": 772.6,
-    "p95_ms": 2757.7
+    "tareas": 30,
+    "tokens_medio": 5.0,
+    "ms_por_token": 93.5,
+    "p50_ms": 569.7,
+    "p95_ms": 1963.4
   },
   "muestras": {
     "overhead": 5,
-    "reales": 20,
-    "flujos": 5
+    "reales": 30,
+    "flujos": 5,
+    "tokenizacion": 7,
+    "detokenizacion": 7
   },
   "tokens_forzados": {
     "e2e_100": 100,
@@ -48,10 +60,10 @@
     "ttft": false,
     "e2e_100": false,
     "e2e_500": false,
-    "overhead": false,
+    "overhead": true,
     "throughput": false,
     "streaming_first": false
   },
   "techo_medido": "ver ADR 0062: E2E_100 y E2E_500 son inalcanzables con este catalogo porque exigen 125 y 167 tokens/s y el modelo mas rapido mide 25,0. Se publican igual.",
-  "nota": "las cinco capas no son cinco mediciones independientes: t_inferencia sale de restar la completion de 1 token al caso real, t_red se mide con un eco TCP local, y lo que queda se reparte a partes iguales entre tokenizacion, scheduling y postproceso. Separarlas exige instrumentar el binario (T36)"
+  "nota": "las cinco capas son cinco mediciones: t_inferencia es prompt_ms + predicted_ms que declara el servidor, t_tokenizacion y t_postproceso son el ida y vuelta de `/tokenize` y `/detokenize`, t_red es un eco TCP local y t_scheduling es el residuo que el cliente ve por encima del servidor. La version anterior repartia ese residuo en tres tercios iguales: eso era un reparto con nombre de medida y se retiro"
 }
