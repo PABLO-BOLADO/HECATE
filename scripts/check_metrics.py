@@ -616,15 +616,8 @@ def check_roadmap(root: Path, declared: dict[str, object]) -> bool:
     actual = declared.get("version")
     if isinstance(actual, str):
         base, _, sufijo = actual.partition("-")
-        if sufijo:
-            # Tras `X.Y.Z-algo` viene `X.Y.Z`: un release candidate no adelanta el numero.
-            esperado = base
-        else:
-            partes = base.split(".")
-            try:
-                esperado = f"{partes[0]}.{int(partes[1]) + 1}.0"
-            except (IndexError, ValueError):
-                esperado = ""
+        # Tras `X.Y.Z-algo` viene `X.Y.Z`: un release candidate no adelanta el numero.
+        esperado = base if sufijo else siguiente_version(base)
         if esperado and expected != esperado:
             print(
                 f"  x next_version es {expected!r} pero con la version {actual!r} la siguiente "
@@ -636,6 +629,44 @@ def check_roadmap(root: Path, declared: dict[str, object]) -> bool:
 
     print(f"  . docs/roadmap.md y metrics.json coinciden: siguiente versión {expected}")
     return True
+
+
+def siguiente_version(base: str) -> str:
+    """Deriva la versión siguiente saltando los huecos declarados (ADR 0069).
+
+    Sube el componente menor, que es la única política deducible sin juicio humano, y **salta las
+    versiones que un ADR declara inexistentes**. Sin el salto, tras la `4.0.4` saldría `4.1.0`, que
+    es justo el número que el ADR 0069 declara hueco: se decidió en el ADR 0065, nunca se ejecutó,
+    y resucitarla hoy afirmaría que aquel commit pasó una puerta de 36 pasos cuando tenía 30.
+
+    Los huecos se leen de `scripts/version-holes.txt`, que es el **único** sitio donde viven, y lo
+    lee también `count-tests.sh`. Si la lista estuviera en los dos ficheros tendríamos otra vez dos
+    fuentes copiándose, que es la clase de defecto que esta comprobación existe para impedir.
+
+    Devuelve `""` si la versión de entrada no tiene la forma esperada, para que quien llama decida
+    no comprobar nada en vez de inventar una expectativa.
+    """
+    partes = base.split(".")
+    try:
+        mayor, menor = partes[0], int(partes[1])
+    except (IndexError, ValueError):
+        return ""
+    huecos = versiones_inexistentes()
+    while f"{mayor}.{menor + 1}.0" in huecos:
+        menor += 1
+    return f"{mayor}.{menor + 1}.0"
+
+
+def versiones_inexistentes() -> frozenset[str]:
+    """Las versiones que un ADR declara inexistentes, un único sitio para los dos derivadores."""
+    ruta = ROOT / "scripts" / "version-holes.txt"
+    if not ruta.is_file():
+        return frozenset()
+    return frozenset(
+        linea.strip()
+        for linea in ruta.read_text(encoding="utf-8").splitlines()
+        if linea.strip() and not linea.lstrip().startswith("#")
+    )
 
 
 def _pista_de_interprete() -> str:

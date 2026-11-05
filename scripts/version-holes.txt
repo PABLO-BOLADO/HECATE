@@ -1,0 +1,22 @@
+# Versiones declaradas inexistentes, una por línea.
+#
+# Una versión entra en esta lista cuando un ADR decide que **nunca se va a emitir**, y la
+# derivación mecánica de `next_version` (subir el componente menor) tiene que saltarla. Sin esta
+# lista, tras la `4.0.4` el proyecto anunciaría como siguiente la `4.1.0`, que es exactamente el
+# número que el ADR 0069 declara hueco: se decidió en el ADR 0065, nunca se ejecutó, y resucitarla
+# hoy afirmaría que aquel commit pasó una puerta de 36 pasos cuando tenía 30.
+#
+# Lo leen los DOS sitios que derivan la siguiente versión, y por eso vive en un fichero:
+#   · `scripts/count-tests.sh`, que la escribe en `examples/metrics.json`
+#   · `scripts/check_metrics.py`, que la re-deriva para comprobar que no se copiaron el uno al otro
+#
+# Duplicar la lista en los dos sería la misma clase de defecto que esta lista existe para evitar:
+# dos fuentes que se copian no se verifican. Si la lista se parte en dos, vuelven a estar de
+# acuerdo en un error.
+#
+# Para reabrir un hueco: se quita de aquí **y** se corrige el ADR que lo declaró, en el mismo
+# commit. Si se quita sólo de aquí, el proyecto se contradice con su propia política.
+#
+# Formato: una versión `X.Y.Z` por línea. Las líneas vacías y las que empiezan por `#` se ignoran.
+
+4.1.0

@@ -179,9 +179,26 @@ NEXT_VERSION="$(
     if [[ -n "$SUFIJO" ]]; then
         printf '%s\n' "$BASE_VERSION"
     else
-        printf '%s' "$BASE_VERSION" | awk -F. '
-            { printf "%s.%d.0\n", $1, $2 + 1; exit }
-        '
+        # --- huecos declarados (ADR 0069) ---------------------------------------------------
+        # La derivacion sube el menor y da `X.(Y+1).0`. Eso asume que todo numero intermedio se
+        # emite alguna vez, y desde el ADR 0069 no es cierto: la `v4.1.0` esta **declarada
+        # inexistente** —se decidio en el ADR 0065, nunca se ejecuto, y el ADR 0069 se niega a
+        # resucitarla porque afirmaria que aquel commit paso la puerta de hoy—. Derivar `4.1.0`
+        # como «siguiente» anuncia precisamente el numero que la politica declara hueco.
+        #
+        # Es la misma clase de defecto que el `3.10.0` del `-rc1`, y la puerta tampoco lo caza
+        # sola: compara `metrics.json` contra el roadmap, y si los dos dicen `4.1.0` estan de
+        # acuerdo en un error. Los huecos viven en `scripts/version-holes.txt`, que es el **unico**
+        # sitio, y lo lee tambien `check_metrics.py`: si se duplicara la lista, tendriamos otra vez
+        # dos fuentes copiandose.
+        HUECOS_FICHERO="$ROOT_DIR/scripts/version-holes.txt"
+        [[ -f "$HUECOS_FICHERO" ]] || die "falta scripts/version-holes.txt"
+        HUECOS=" $(grep -vE '^[[:space:]]*(#|$)' "$HUECOS_FICHERO" | tr -d '\r' | tr '\n' ' ') "
+        candidato="$(printf '%s' "$BASE_VERSION" | awk -F. '{ printf "%s.%d.0", $1, $2 + 1 }')"
+        while [[ "$HUECOS" == *" $candidato "* ]]; do
+            candidato="$(printf '%s' "$candidato" | awk -F. '{ printf "%s.%d.0", $1, $2 + 1 }')"
+        done
+        printf '%s\n' "$candidato"
     fi
 )" || die "no se pudo derivar la siguiente versión de '$BASE_VERSION'"
 [[ -n "$NEXT_VERSION" ]] || die "siguiente versión derivada vacía para '$BASE_VERSION'"

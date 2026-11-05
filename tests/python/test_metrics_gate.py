@@ -342,6 +342,29 @@ def test_un_roadmap_que_declara_otra_version_actual_se_detecta(arbol: Path) -> N
     assert "3.0.0" not in texto
 
 
+def test_una_version_hueco_se_salta_al_derivar_la_siguiente() -> None:
+    """La lista de huecos del ADR 0069 se respeta en los DOS derivadores.
+
+    Sin esto, la lista podría estar mal escrita y nadie se enteraría: `count-tests.sh` escribiría el
+    número equivocado en `metrics.json`, `sync_metrics.py` lo copiaría al roadmap, y la puerta —que
+    re-deriva con la misma lista— daría verde. Es exactamente el patrón del `3.10.0`: **dos fuentes
+    de acuerdo en un error**. Por eso el test comprueba la derivación **contra un valor esperado
+    escrito a mano**, no contra lo que devuelva el otro script.
+
+    Se prueba sobre la función pura y sobre el fichero real de huecos, para que el test falle si
+    alguien vacía `scripts/version-holes.txt` sin tocar el ADR.
+    """
+    assert check_metrics.versiones_inexistentes() == frozenset({"4.1.0"}), (
+        "la lista de huecos cambió: si es a propósito, corrige el ADR 0069 en el mismo commit"
+    )
+    # `4.0.4` + menor = `4.1.0`, que está declarada inexistente -> `4.2.0`.
+    assert check_metrics.siguiente_version("4.0.4") == "4.2.0"
+    # Y sin hueco de por medio, la derivación es la de siempre.
+    assert check_metrics.siguiente_version("4.2.0") == "4.3.0"
+    # Una versión con forma inesperada no inventa expectativa.
+    assert check_metrics.siguiente_version("no-es-una-version") == ""
+
+
 def test_unos_targets_desfasados_se_detectan_y_se_corrigen(
     arbol: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
