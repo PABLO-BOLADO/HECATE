@@ -55,16 +55,29 @@ def _bloque_de_derivacion() -> str:
     return texto[inicio : texto.index("\n", final) + 1]
 
 
-def _derivar(version: str) -> tuple[bool, str]:
+def _derivar(version: str, raiz: Path | None = None) -> tuple[bool, str]:
     """Ejecuta el bloque real con `VERSION` inyectada.
+
+    El bloque necesita dos cosas del exterior y el arnes se las da las dos, igual que hace
+    `count-tests.sh`: `VERSION` y **`ROOT_DIR`**. La segunda entro en el prompt 74, cuando la
+    derivacion empezo a consultar `scripts/version-holes.txt` para saltar las versiones que un ADR
+    declara inexistentes (ADR 0069). Sin `ROOT_DIR` el bloque sale con *unbound variable*, que es
+    lo que aviso el `pre-push` del commit `7fa08c8`.
+
+    Args:
+        version: La version de partida, tal y como la leeria `Cargo.toml`.
+        raiz: Raiz del repositorio; por defecto la real. Los tests del salto de huecos pasan un
+            directorio temporal con su propio `version-holes.txt`.
 
     Returns:
         ``(exito, salida)``: la salida es la version derivada si tuvo exito, o el mensaje de `die`.
     """
     bloque = _bloque_de_derivacion()
+    destino = (raiz or RAIZ).as_posix()
     guion = (
         "set -u\n"
         'die() { echo "DIE:$*"; exit 1; }\n'
+        f'ROOT_DIR="{destino}"\n'
         f'VERSION="{version}"\n'
         f"{bloque}"
         'echo "OK:$NEXT_VERSION"\n'
@@ -95,6 +108,38 @@ def test_la_derivacion_sube_el_componente_menor(version: str, siguiente: str) ->
     exito, resultado = _derivar(version)
     assert exito, f"el bloque real fallo con {version}: {resultado}"
     assert resultado == siguiente
+
+
+def test_la_derivacion_salta_los_huecos_declarados(tmp_path: Path) -> None:
+    """Una version que un ADR declara inexistente no se anuncia como siguiente (ADR 0069).
+
+    Es el defecto real: tras la `4.0.4` la derivacion mecanica da `4.1.0`, que es exactamente el
+    numero que el ADR 0069 declara hueco, y el roadmap lo habria anunciado como el proximo release.
+
+    Se ejecuta **el bloque real** contra un `version-holes.txt` de verdad, no contra una copia de la
+    logica: si el bucle del salto se rompe, este test se entera. Y al final se comprueba tambien,
+    sin saltar nada, que la derivacion normal sigue siendo la de siempre, para que el test no pueda
+    pasar por tener la lista llena de todo.
+    """
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "version-holes.txt").write_text(
+        "# comentario que se ignora\n4.1.0\n\n4.3.0", encoding="utf-8"
+    )
+
+    # 4.0.4 sube a 4.1.0 -> hueco -> 4.2.0.
+    exito, resultado = _derivar("4.0.4", tmp_path)
+    assert exito, resultado
+    assert resultado == "4.2.0"
+
+    # 4.2.0 sube a 4.3.0 -> hueco -> 4.4.0. Dos saltos encadenados.
+    exito, resultado = _derivar("4.2.0", tmp_path)
+    assert exito, resultado
+    assert resultado == "4.4.0"
+
+    # Sin hueco de por medio no se salta nada: si esto fallara, el salto estaria comiendo versiones.
+    exito, resultado = _derivar("3.7.0", tmp_path)
+    assert exito, resultado
+    assert resultado == "3.8.0"
 
 
 @pytest.mark.parametrize("sufijo", ["-rc1", "-rc.1", "-alpha", "-beta.2"])
