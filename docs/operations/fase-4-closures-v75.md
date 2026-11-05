@@ -1,6 +1,6 @@
 # Fase 4 · velocidad — lo que se midió y por qué no se adoptó ninguna palanca
 
-> Ronda 79 del prompt 75. Cierra **T28 a T33**. Todo lo que sigue salió del motor real
+> Ronda 75. Cierra **T28 a T33**. Todo lo que sigue salió del motor real
 > (`llama-server 0.7.0-dev`, `qwen2.5-3b-instruct-q4_k_m.gguf`) en esta máquina, el 2026-11-06.
 > Nada está estimado.
 

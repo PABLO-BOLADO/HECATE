@@ -6307,6 +6307,523 @@ fn metrica_27_tesis() {
 }
 
 // -----------------------------------------------------------------------------
+// La tesis con el perfil corregido (ADR 0072; tickets T12, T14 y T15 del prompt 75)
+// -----------------------------------------------------------------------------
+
+/// Ruta del perfil corregido v4.
+fn ruta_perfiles_v4() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/expert-profiles-v4.json")
+}
+
+/// Ruta de la calidad por modelo: la **única** fuente de latencia que enruta (ticket T12).
+fn ruta_calidad() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/model-quality.json")
+}
+
+/// El `fichero` de cada célula, leído del volcado. Hace falta para cruzar con `model-quality.json`,
+/// que indexa por nombre de fichero y no por id.
+fn ficheros_de_las_celdas() -> BTreeMap<String, String> {
+    let ruta = ruta_volcado();
+    let Ok(texto) = std::fs::read_to_string(&ruta) else {
+        return BTreeMap::new();
+    };
+    let Ok(datos) = serde_json::from_str::<serde_json::Value>(&texto) else {
+        return BTreeMap::new();
+    };
+    let mut mapa = BTreeMap::new();
+    if let Some(celdas) = datos["celdas"].as_array() {
+        for celda in celdas {
+            if let (Some(id), Some(fichero)) = (celda["id"].as_str(), celda["fichero"].as_str()) {
+                mapa.insert(id.to_owned(), fichero.to_owned());
+            }
+        }
+    }
+    mapa
+}
+
+/// De donde sale la latencia con la que se calcula el coste de una celula.
+///
+/// Existe para poder **medir el defecto 2** del ADR 0072 en vez de afirmarlo: el mismo tejido, las
+/// mismas notas y el mismo juez, cambiando solo de donde se lee la latencia. Si las dos fuentes
+/// eligen la misma celula en las 140 tareas, el defecto es real y no mueve nada; si difieren, el
+/// termino de coste estaba invirtiendo el reparto.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FuenteDeLatencia {
+    /// `examples/model-quality.json`: la que mide la nota que se evalua. Es la correcta.
+    Calidad,
+    /// `examples/expert-profiles-v3.json`: la que el perfil guardaba dentro. Es el defecto.
+    PerfilV3,
+}
+
+/// El perfil v4 como células perfiladas, con la latencia de `model-quality.json`.
+///
+/// # Por qué la latencia no sale del perfil
+///
+/// El defecto 2 del [ADR 0072](../../../../docs/adr/0072-profile-correction.md) es que el perfil
+/// guardaba su propia latencia (5 691–13 225 ms) y la evaluación usaba otra (902–2 278 ms): un
+/// factor **5,8×** en el término de coste. `expert-profiles-v4.json` **no tiene campo de latencia** a
+/// propósito, y aquí se toma de `model-quality.json`, que es el mismo fichero del que sale la nota
+/// que se evalúa. Una sola fuente.
+///
+/// # Por qué se leen cuatro de las siete categorías
+///
+/// [`Requisitos`] tiene cuatro dimensiones y `utility_matching` reparte con ellas. Las cuatro
+/// categorías del banco que se llaman igual que una dimensión (`razonamiento`, `codigo`,
+/// `depuracion`, `uso_herramientas`) entran tal cual. Las otras tres —`matematicas`, `conocimiento`,
+/// `creatividad`— no tienen dimensión donde entrar, y **no se inventan**: se quedan fuera del perfil
+/// de reparto y se usan en las métricas de frontera y de especialización (T18 y T37).
+fn celulas_v4(volcado: &Volcado) -> Option<Vec<CelulaPerfilada>> {
+    celulas_v4_con(volcado, FuenteDeLatencia::Calidad)
+}
+
+/// La misma construcción, con la fuente de latencia elegida. Ver [`FuenteDeLatencia`].
+fn celulas_v4_con(volcado: &Volcado, fuente: FuenteDeLatencia) -> Option<Vec<CelulaPerfilada>> {
+    let ruta = ruta_perfiles_v4();
+    if !ruta.is_file() {
+        println!(
+            "saltado: falta {}; ejecuta `python scripts/measure-expert-profiles.py \
+             --desde-emergence`",
+            ruta.display()
+        );
+        return None;
+    }
+    let calidad = ruta_calidad();
+    if !calidad.is_file() {
+        println!(
+            "saltado: falta {} (latencia de una sola fuente)",
+            calidad.display()
+        );
+        return None;
+    }
+    let datos: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&ruta).expect("los perfiles v4 se leen"))
+            .expect("los perfiles v4 son JSON");
+    let calidades: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&calidad).expect("la calidad se lee"))
+            .expect("la calidad es JSON");
+    let ficheros = ficheros_de_las_celdas();
+
+    let latencia_de = |celda: &str| -> Option<f64> {
+        let fichero = ficheros.get(celda)?;
+        match fuente {
+            FuenteDeLatencia::Calidad => calidades["modelos"]
+                .as_array()?
+                .iter()
+                .find(|modelo| modelo["modelo"].as_str() == Some(fichero.as_str()))?
+                .get("p50_ms")?
+                .as_f64(),
+            // La latencia que el perfil v3 guardaba dentro, que es el defecto que se mide.
+            FuenteDeLatencia::PerfilV3 => {
+                let v3: serde_json::Value = serde_json::from_str(
+                    &std::fs::read_to_string(ruta_perfiles()).expect("los perfiles v3 se leen"),
+                )
+                .expect("los perfiles v3 son JSON");
+                v3["perfiles"][celda]["latencia_p50_ms"].as_f64()
+            }
+        }
+    };
+
+    let mut salida = Vec::new();
+    for celda in &volcado.celdas {
+        let mut perfil = ExpertProfile::default();
+        for dimension in Dimension::TODAS {
+            let valor =
+                datos["por_categoria"][dimension.nombre()]["celulas"][celda.as_str()].as_f64();
+            if let Some(valor) = valor {
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    reason = "las notas están en [0, 1] y vienen de un f64 redondeado a 4 decimales"
+                )]
+                let nota = valor as f32;
+                perfil.dimensiones.insert(dimension, nota);
+            }
+        }
+        // Sin latencia no hay término de coste y la comparación no sería la misma que la de
+        // producción: se para en vez de rellenar con una mediana inventada.
+        perfil.latencia_p50_ms = latencia_de(celda)
+            .unwrap_or_else(|| panic!("la celda {celda} no tiene latencia en model-quality.json"));
+        salida.push(CelulaPerfilada::nueva(celda.clone(), celda.clone(), perfil));
+    }
+    Some(salida)
+}
+
+/// El intervalo del delta medio por bootstrap sobre **tareas**.
+///
+/// Se remuestrean tareas y no células porque la unidad de la que se duda es la tarea: el intervalo
+/// responde a «si el banco fuese otro conjunto de 140 tareas del mismo tipo, ¿seguiría el organismo
+/// por delante?». Dos mil repeticiones, semilla fija: la cifra es reproducible.
+fn ic95_del_delta(deltas: &[f64], semilla: u64) -> [f64; 2] {
+    let mut generador = GeneradorLineal::con_semilla(semilla);
+    let mut medias = Vec::with_capacity(2_000);
+    for _ in 0..2_000 {
+        let mut suma = 0.0_f64;
+        for _ in 0..deltas.len() {
+            suma += deltas[generador.indice(deltas.len())];
+        }
+        #[expect(clippy::cast_precision_loss, reason = "deltas.len() es 140")]
+        let n = deltas.len() as f64;
+        medias.push(suma / n);
+    }
+    medias.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "2 000 elementos y proporciones en [0, 1]: los índices caben de sobra"
+    )]
+    let bajo = medias[(0.025 * medias.len() as f64) as usize];
+    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let alto = medias[(0.975 * medias.len() as f64) as usize];
+    [bajo, alto]
+}
+
+/// # La tesis, medida con el perfil corregido y en cinco pliegues
+///
+/// `metrica_27_tesis` falsó «el organismo supera a su mejor célula» con el perfil v3, medido por
+/// contención de tokens y con 5 tareas por dimensión. El [ADR 0072](../../../../docs/adr/0072-profile-correction.md)
+/// dejó escrito que ese perfil tenía tres defectos y que la falsación **podía ser del instrumento**.
+/// Esta métrica es la que cierra esa duda, y lo hace con las tres cosas que faltaban:
+///
+/// 1. el juez del resultado (`EmbeddingJudge`) para perfil y evaluación;
+/// 2. la latencia de una sola fuente (`model-quality.json`), no la del perfil;
+/// 3. **cinco pliegues** en la evaluación y **bootstrap** para el intervalo.
+///
+/// # Los tres desenlaces son válidos, y por eso el test no exige un ganador
+///
+/// El veredicto se decide **contra el intervalo**, no contra la media: si el IC95 del delta contiene
+/// el cero, el veredicto es `empata` y se publica como tal. Un test que exigiera «gana» convertiría
+/// esta métrica en una promesa en vez de una medición, que es exactamente lo que la Regla 8 prohíbe.
+///
+/// Lo que sí se exige es que la comparación **no sea vacía**: que la política del organismo elija más
+/// de una célula, que los cinco pliegues sumen las 140 tareas, y que el intervalo esté ordenado.
+///
+/// La variable de entorno `HECATE_EMIT_TESIS=1` escribe `examples/tesis-v75.json`; sin ella el
+/// test solo imprime, para no ensuciar el árbol durante `verify.sh`.
+#[test]
+fn metrica_28_tesis_con_perfil_v4() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let Some(matriz_nueva) = matriz_juez_nuevo(&volcado, &tareas) else {
+        println!("saltado: el juez nuevo no puntúa el banco");
+        return;
+    };
+    let Some(celulas_perfiladas) = celulas_v4(&volcado) else {
+        return;
+    };
+    let perfiles: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(ruta_perfiles_v4()).expect("los perfiles v4 se leen"),
+    )
+    .expect("los perfiles v4 son JSON");
+    assert_eq!(
+        perfiles["por_categoria"]
+            .as_object()
+            .map_or(0, serde_json::Map::len),
+        7,
+        "el perfil v4 tiene que traer las 7 categorías del banco (T11)"
+    );
+
+    let medias = medias_por_celda(&volcado, &matriz_nueva, &tareas);
+    let Some((constante, _)) = medias.first().cloned() else {
+        println!("saltado: no hay células");
+        return;
+    };
+
+    let constante_cerrada = constante.clone();
+    let politica_constante = evaluar_politica(
+        "constante",
+        &move |_tarea: &Tarea| constante_cerrada.clone(),
+        &volcado,
+        &matriz_nueva,
+        &tareas,
+        &constante,
+    );
+    let organismo = evaluar_politica(
+        "organismo (perfil v4)",
+        &|tarea: &Tarea| {
+            let requisitos = Requisitos::estimar(tarea.prompt);
+            elige(&requisitos, &celulas_perfiladas)
+        },
+        &volcado,
+        &matriz_nueva,
+        &tareas,
+        &constante,
+    );
+
+    // Delta por tarea, que es la unidad del bootstrap y del reparto en pliegues.
+    let mut deltas: Vec<f64> = Vec::new();
+    for tarea in &tareas {
+        let Some(nota) = organismo.puntuaciones.get(tarea.id) else {
+            continue;
+        };
+        let Some(base) = politica_constante.puntuaciones.get(tarea.id) else {
+            continue;
+        };
+        deltas.push(nota - base);
+    }
+    assert_eq!(
+        deltas.len(),
+        tareas.len(),
+        "la comparación tiene que cubrir las {} tareas; si cubre menos, el delta medio no es el que \
+         dice ser",
+        tareas.len()
+    );
+    assert!(
+        organismo.desvios > 0,
+        "la política del organismo elige la constante en las {} tareas: la comparación sería vacía \
+         y este verde no compararía nada",
+        tareas.len()
+    );
+
+    let intervalo = ic95_del_delta(&deltas, SEMILLA_THOMPSON);
+    let margen = organismo.score - politica_constante.score;
+    let veredicto = if intervalo[0] > 0.0 {
+        "gana"
+    } else if intervalo[1] < 0.0 {
+        "pierde"
+    } else {
+        "empata"
+    };
+
+    // Los cinco pliegues de la evaluación: cada tarea cae en `indice % 5`.
+    let mut pliegues = Vec::new();
+    for pliegue in 0..5 {
+        let mut suma_organismo = 0.0_f64;
+        let mut suma_constante = 0.0_f64;
+        let mut n = 0_usize;
+        for (indice, tarea) in tareas.iter().enumerate() {
+            if indice % 5 != pliegue {
+                continue;
+            }
+            let (Some(nota), Some(base)) = (
+                organismo.puntuaciones.get(tarea.id),
+                politica_constante.puntuaciones.get(tarea.id),
+            ) else {
+                continue;
+            };
+            suma_organismo += nota;
+            suma_constante += base;
+            n += 1;
+        }
+        assert!(
+            n > 0,
+            "el pliegue {pliegue} quedó vacío: el reparto está mal"
+        );
+        #[expect(clippy::cast_precision_loss, reason = "n son 28 tareas")]
+        let nf = n as f64;
+        pliegues.push(serde_json::json!({
+            "pliegue": pliegue,
+            "organismo": (suma_organismo / nf * 10_000.0).round() / 10_000.0,
+            "constante": (suma_constante / nf * 10_000.0).round() / 10_000.0,
+            "delta": ((suma_organismo - suma_constante) / nf * 10_000.0).round() / 10_000.0,
+            "n": n,
+        }));
+    }
+    let cobertura: usize = pliegues
+        .iter()
+        .map(|pliegue| pliegue["n"].as_u64().unwrap_or(0) as usize)
+        .sum();
+    assert_eq!(
+        cobertura,
+        tareas.len(),
+        "los cinco pliegues tienen que sumar las {} tareas, ni una más ni una menos",
+        tareas.len()
+    );
+
+    println!("\n=== TESIS con el perfil v4 · cinco pliegues e intervalo ===");
+    println!(
+        "{:<28} {:>8} {:>8} {:>9} {:>6}",
+        "politica", "score", "tokens", "p50_ms", "desv"
+    );
+    for evaluada in [&politica_constante, &organismo] {
+        println!(
+            "{:<28} {:>8.4} {:>8.1} {:>9.1} {:>6}",
+            evaluada.nombre, evaluada.score, evaluada.tokens, evaluada.p50, evaluada.desvios
+        );
+    }
+    println!(
+        "\n  delta medio {margen:+.4}  IC95 [{:+.4}, {:+.4}]",
+        intervalo[0], intervalo[1]
+    );
+    println!(
+        "  margen del ADR 0042: +0.0509  |  veredicto: {}",
+        veredicto.to_uppercase()
+    );
+
+    if std::env::var("HECATE_EMIT_TESIS").as_deref() == Ok("1") {
+        let mut deltas_brutos = deltas.clone();
+        deltas_brutos.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        let registro = serde_json::json!({
+            "generado_por": "cargo test -p hecate_node --test four_metrics metrica_28 \
+                             (HECATE_EMIT_TESIS=1)",
+            "perfil": "examples/expert-profiles-v4.json",
+            "juez": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+            "latencia_fuente": "examples/model-quality.json",
+            "tareas": tareas.len(),
+            "constante": constante,
+            "pliegues": pliegues,
+            "veredicto": veredicto,
+            "ic95": [
+                (intervalo[0] * 10_000.0).round() / 10_000.0,
+                (intervalo[1] * 10_000.0).round() / 10_000.0,
+            ],
+            "margen": (margen * 10_000.0).round() / 10_000.0,
+            "margen_adr0042": 0.0509,
+            "organismo": serde_json::json!({
+                "score": (organismo.score * 10_000.0).round() / 10_000.0,
+                "tokens": (organismo.tokens * 10.0).round() / 10.0,
+                "p50_ms": (organismo.p50 * 10.0).round() / 10.0,
+                "desvios": organismo.desvios,
+            }),
+            "constante_medida": serde_json::json!({
+                "score": (politica_constante.score * 10_000.0).round() / 10_000.0,
+                "tokens": (politica_constante.tokens * 10.0).round() / 10.0,
+                "p50_ms": (politica_constante.p50 * 10.0).round() / 10.0,
+                "desvios": politica_constante.desvios,
+            }),
+            "delta_por_tarea": serde_json::json!({
+                "minimo": (deltas_brutos.first().copied().unwrap_or_default() * 10_000.0).round()
+                    / 10_000.0,
+                "mediana": (mediana(&deltas_brutos) * 10_000.0).round() / 10_000.0,
+                "maximo": (deltas_brutos.last().copied().unwrap_or_default() * 10_000.0).round()
+                    / 10_000.0,
+                "positivas": deltas.iter().filter(|d| **d > 0.0).count(),
+                "negativas": deltas.iter().filter(|d| **d < 0.0).count(),
+            }),
+            // La lista completa, no solo el resumen: el bootstrap, la potencia y las cinco semillas
+            // necesitan la muestra entera y no tres estadisticos. Sin esto, los tickets T10, T13 y
+            // Los tickets T12 y T14 tendrian que volver a medir el delta por tarea, y volver a medirlo
+            // es volver a elegir la politica: dos corridas no dan la misma muestra.
+            "deltas_por_tarea": deltas
+                .iter()
+                .map(|d| (d * 10_000.0).round() / 10_000.0)
+                .collect::<Vec<f64>>(),
+            "nota": (
+                "los cinco pliegues son el reparto de la EVALUACION, no del ajuste: el perfil se \
+                 ajusta en 4/5 y se evalua en el 1/5 que no vio (T11), y el control de barajar \
+                 la categoria es T15. El veredicto se decide contra el IC95 y no contra la media"
+            ),
+        });
+        let ruta =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/tesis-v75.json");
+        std::fs::write(&ruta, format!("{registro:#}\n")).expect("se puede escribir el registro");
+        println!("  registro -> {}", ruta.display());
+    }
+}
+
+/// # ¿Cuántas decisiones invierte la latencia equivocada?
+///
+/// El defecto 2 del [ADR 0072](../../../../docs/adr/0072-profile-correction.md) está descrito pero
+/// **no cuantificado**: se sabe que hay un factor 5,8× entre la latencia que el perfil guardaba
+/// (5 691–13 225 ms) y la que mide la nota que se evalúa (902–2 278 ms), pero no cuántas de las 140
+/// decisiones de reparto cambian al corregirla.
+///
+/// Este test responde a esa pregunta con el mismo tejido, las mismas notas y el mismo juez: **lo
+/// único** que cambia es de dónde sale la latencia (`FuenteDeLatencia`). Si el número es cero, el
+/// defecto es real y no mueve nada, y hay que decirlo. Si es doce, el término de coste estaba
+/// invirtiendo el reparto y eso explica parte del margen perdido.
+///
+/// La fórmula de utilidad y sus pesos **no se tocan**: cambiar a la vez la fuente y la combinación
+/// haría imposible saber cuál movió el resultado (Regla 3).
+#[test]
+fn metrica_29_latencia_de_una_sola_fuente() {
+    let Some(volcado) = cargar() else { return };
+    let tareas = tareas_del_volcado(&volcado);
+    let Some(correctas) = celulas_v4_con(&volcado, FuenteDeLatencia::Calidad) else {
+        return;
+    };
+    let Some(con_defecto) = celulas_v4_con(&volcado, FuenteDeLatencia::PerfilV3) else {
+        return;
+    };
+
+    let mut cambian: Vec<String> = Vec::new();
+    for tarea in &tareas {
+        let requisitos = Requisitos::estimar(tarea.prompt);
+        let buena = elige(&requisitos, &correctas);
+        let mala = elige(&requisitos, &con_defecto);
+        if buena != mala {
+            cambian.push(tarea.id.to_owned());
+        }
+    }
+
+    // El factor se calcula, no se cita: peor latencia del perfil contra la del mismo modelo medido.
+    let mut peor = 0.0_f64;
+    let mut mejor = 0.0_f64;
+    for celda in &volcado.celdas {
+        if let (Some(a), Some(b)) = (
+            con_defecto
+                .iter()
+                .find(|c| c.experto_id == *celda)
+                .map(|c| c.perfil.latencia_p50_ms),
+            correctas
+                .iter()
+                .find(|c| c.experto_id == *celda)
+                .map(|c| c.perfil.latencia_p50_ms),
+        ) && b > 0.0
+            && a / b > peor
+        {
+            peor = a / b;
+            mejor = b;
+        }
+    }
+
+    println!("\n=== LATENCIA · una sola fuente (defecto 2 del ADR 0072) ===");
+    println!(
+        "  factor peor: {peor:.2}x  ({:.0} ms del perfil frente a {:.0} ms medidos)",
+        mejor * peor,
+        mejor
+    );
+    println!(
+        "  decisiones que cambian: {} de {}",
+        cambian.len(),
+        tareas.len()
+    );
+    if !cambian.is_empty() {
+        println!("  tareas: {}", cambian.join(", "));
+    }
+
+    assert!(
+        peor > 1.0,
+        "el perfil v3 tiene que declarar una latencia distinta de la medida; si coinciden, este \
+         test no compara dos fuentes y la cifra de decisiones no significa nada"
+    );
+    assert!(
+        mejor > 0.0,
+        "la latencia medida tiene que ser positiva: un coste cero hace que la celula gane todas las \
+         comparaciones sin haber sido medida"
+    );
+
+    if std::env::var("HECATE_EMIT_TESIS").as_deref() == Ok("1") {
+        let conclusion = if cambian.is_empty() {
+            "el defecto es real y no mueve ninguna decision: la latencia equivocada no invertia el \
+             reparto en este banco"
+        } else {
+            "la latencia equivocada invertia decisiones de reparto: el termino de coste estaba \
+             eligiendo otra celula en parte del banco"
+        };
+        let registro = serde_json::json!({
+            "generado_por": "cargo test -p hecate_node --test four_metrics \
+                             metrica_29 (HECATE_EMIT_TESIS=1)",
+            "fuente_unica": "examples/model-quality.json",
+            "fuente_del_defecto": "examples/expert-profiles-v3.json",
+            "tareas": tareas.len(),
+            "factor_de_la_discrepancia": (peor * 100.0).round() / 100.0,
+            "decisiones_que_cambian": cambian.len(),
+            "lista_que_cambian": cambian,
+            "conclusion": conclusion,
+            "nota": (
+                "mismo tejido, mismas notas del juez y mismos requisitos; lo unico que cambia es de \
+                 donde sale la latencia del termino de coste. La formula de utilidad y sus pesos NO \
+                 se tocan (R3): cambiar las dos cosas a la vez haria imposible saber cual movio el \
+                 resultado"
+            ),
+        });
+        let ruta = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../examples/router-latency-source.json");
+        std::fs::write(&ruta, format!("{registro:#}\n")).expect("se puede escribir el registro");
+        println!("  registro -> {}", ruta.display());
+    }
+}
+
+// -----------------------------------------------------------------------------
 // Los dos híbridos del prompt 66
 // -----------------------------------------------------------------------------
 

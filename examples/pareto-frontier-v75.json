@@ -1,0 +1,121 @@
+{
+  "generado_por": "scripts/measure-pareto-v75.py",
+  "fecha": "2026-11-05",
+  "regla": "R52 · la tesis es intersticio + suma, medida con frontera de Pareto",
+  "dimensiones": [
+    "nota",
+    "latencia_p50_ms",
+    "tokens",
+    "cobertura",
+    "redundancia"
+  ],
+  "sentido": {
+    "nota": "mas es mejor",
+    "latencia_p50_ms": "menos es mejor",
+    "tokens": "menos es mejor",
+    "cobertura": "mas es mejor",
+    "redundancia": "mas es mejor"
+  },
+  "fuente_nota": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2 sobre las 840 respuestas del volcado",
+  "fuente_latencia": "examples/model-quality.json (p50_ms por modelo, una sola fuente)",
+  "fuente_tokens": "los tokens por respuesta de examples/emergence-raw-v2.json",
+  "fuente_cobertura": "tareas con nota >= umbral de resolucion servidas por la configuracion",
+  "fuente_redundancia": "media por tarea de cuantas celulas de la red de la configuracion resuelven esa tarea; misma definicion que la columna `redundancia` de la tabla A/B/C, para que sean el mismo numero",
+  "resuelve_umbral": 0.7,
+  "celulas": [
+    {
+      "configuracion": "llama-3.2-3b",
+      "nota": 0.4578,
+      "latencia_p50_ms": 1392.1,
+      "tokens": 41.3,
+      "cobertura": 11,
+      "redundancia": 0.0786,
+      "en_frontera": false,
+      "en_frontera_desplegable": false
+    },
+    {
+      "configuracion": "qwen2.5-0.5b",
+      "nota": 0.4015,
+      "latencia_p50_ms": 477.0,
+      "tokens": 31.7,
+      "cobertura": 5,
+      "redundancia": 0.0357,
+      "en_frontera": true,
+      "en_frontera_desplegable": true
+    },
+    {
+      "configuracion": "qwen2.5-3b",
+      "nota": 0.5645,
+      "latencia_p50_ms": 1308.2,
+      "tokens": 20.2,
+      "cobertura": 39,
+      "redundancia": 0.2786,
+      "en_frontera": true,
+      "en_frontera_desplegable": true
+    },
+    {
+      "configuracion": "qwen2.5-coder-0.5b",
+      "nota": 0.4109,
+      "latencia_p50_ms": 655.4,
+      "tokens": 30.7,
+      "cobertura": 7,
+      "redundancia": 0.05,
+      "en_frontera": true,
+      "en_frontera_desplegable": true
+    },
+    {
+      "configuracion": "smollm2-135m",
+      "nota": 0.286,
+      "latencia_p50_ms": 2213.1,
+      "tokens": 75.8,
+      "cobertura": 1,
+      "redundancia": 0.0071,
+      "en_frontera": false,
+      "en_frontera_desplegable": false
+    },
+    {
+      "configuracion": "smollm2-360m",
+      "nota": 0.3748,
+      "latencia_p50_ms": 1158.9,
+      "tokens": 42.0,
+      "cobertura": 4,
+      "redundancia": 0.0286,
+      "en_frontera": false,
+      "en_frontera_desplegable": false
+    },
+    {
+      "configuracion": "oraculo (mejor celula por tarea)",
+      "nota": 0.6154,
+      "latencia_p50_ms": 1177.9,
+      "tokens": 28.5,
+      "cobertura": 42,
+      "redundancia": 0.4786,
+      "en_frontera": true
+    },
+    {
+      "configuracion": "nicho (ganadora de la categoria, perfil v4)",
+      "nota": 0.57,
+      "latencia_p50_ms": 1238.9,
+      "tokens": 29.3,
+      "cobertura": 37,
+      "redundancia": 0.4071,
+      "en_frontera": false,
+      "en_frontera_desplegable": true
+    },
+    {
+      "configuracion": "organismo (utility_matching, perfil v4)",
+      "nota": 0.4041,
+      "latencia_p50_ms": 2042.2,
+      "tokens": 19.1,
+      "cobertura": 0,
+      "redundancia": 0.4786,
+      "en_frontera": true,
+      "en_frontera_desplegable": true
+    }
+  ],
+  "en_frontera": 5,
+  "total_puntos": 9,
+  "en_frontera_desplegable": 5,
+  "total_desplegables": 8,
+  "nota": "«en frontera» significa que ningun otro punto es a la vez al menos tan bueno en las CINCO dimensiones y estrictamente mejor en una. NO significa que gane a nadie: significa que no se le puede mejorar en un eje sin empeorar otro. Mas dimensiones hacen la frontera MAS grande, no mas pequena. Se publican dos lecturas: con el oraculo, que es la cota superior y NO es desplegable, y sin el, que es la que dice algo del producto"
+}

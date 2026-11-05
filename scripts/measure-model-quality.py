@@ -53,6 +53,7 @@ CANDIDATOS = (
     "qwen2.5-0.5b-instruct-q4_k_m.gguf",
     "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
     "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    "SmolLM2-360M-Instruct-Q4_K_M.gguf",
     "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
 )
 
@@ -92,6 +93,7 @@ PLANTILLA_DE: dict[str, str] = {
     "qwen2.5-0.5b-instruct-q4_k_m.gguf": "qwen",
     "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf": "qwen",
     "SmolLM2-135M-Instruct-Q4_K_M.gguf": "smol",
+    "SmolLM2-360M-Instruct-Q4_K_M.gguf": "smol",
     "Llama-3.2-3B-Instruct-Q4_K_M.gguf": "llama3",
 }
 
@@ -275,6 +277,17 @@ def main() -> int:
 
     if shutil.which(str(LLAMA)) is None and not LLAMA.is_file():
         sys.exit(f"no esta {LLAMA}: sin motor no hay nota que medir")
+
+    # Dos listas que tienen que ir en paralelo. Sin esta comprobacion, un modelo añadido a
+    # `CANDIDATOS` y no a `PLANTILLA_DE` revienta con `KeyError` a los veinte minutos de medir los
+    # anteriores: paso el 2026-11-05 con SmolLM2-360M y costo una pasada entera de seis modelos.
+    sin_plantilla = [modelo for modelo in CANDIDATOS if modelo not in PLANTILLA_DE]
+    if sin_plantilla:
+        sys.exit(
+            "faltan plantillas de chat en PLANTILLA_DE: "
+            + ", ".join(sin_plantilla)
+            + ". Se comprueba al arrancar para no perder la pasada a mitad"
+        )
 
     tareas = cargar_tareas(args.tareas)
     candidatos = [

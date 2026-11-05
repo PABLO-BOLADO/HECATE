@@ -7,6 +7,61 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.1.0] - 2026-11-06
+
+> **Un minor de capacidad, y el criterio estaba escrito antes de medir.** El
+> [ADR 0075](docs/adr/0075-remaining-tickets-v75.md) §8 fijó «≥ 72,28 % → `v4.1.0`; si no,
+> `v4.0.5`» y la capacidad cierra en **73,16 %** con un delta de **+2,88**, sobre los +2,00 que
+> exige la R38. La decisión está en el [ADR 0076](docs/adr/0076-release-v75.md).
+>
+> **Lo que este número no significa:** los 2,88 puntos vienen de dos transportes nuevos y de un
+> instrumento que dejó de mentir. **Cero vienen de que el tejido resuelva**: el organismo no
+> resuelve ninguna de las 140 tareas por encima de 0,70 y su margen contra su mejor célula es
+> **−0,1605** (IC95 [−0,1993, −0,1251]).
+
+### Lo que sí entra
+
+- **El perfil v4, con el juez del resultado** ([ADR 0072](docs/adr/0072-profile-correction.md),
+  [informe](docs/benchmarks/profile-correction-v75.md)). `expert-profiles-v4.json` sustituye el
+  contador de tokens por `EmbeddingJudge`, mide **20 tareas por categoría** en vez de 5, usa **5
+  pliegues** en vez de ajustar y evaluar sobre la misma matriz, y declara la latencia de fuera. El
+  recuento de nichos pasa de **cuatro a dos**: sólo matemáticas (+0,3587) y razonamiento (+0,2607)
+  sobreviven a Holm-Bonferroni sobre las siete comparaciones.
+- **La tesis, cerrada con el instrumento bueno** ([informe](docs/benchmarks/thesis-v75.md)). El
+  [ADR 0042](docs/adr/0042-thesis-v39.md) falsó «el organismo supera a su mejor célula»; con los
+  tres defectos del ADR 0072 corregidos, el veredicto es **−0,1605** con 103 tareas de 140 peores.
+  **La causa no era el instrumento.**
+- **La frontera de Pareto con cinco dimensiones y dos lecturas**
+  ([informe](docs/benchmarks/pareto-frontier-v75.md)). 5 de 9 puntos con oráculo y 5 de 8 sin él. El
+  nicho sale de la frontera **sólo** por culpa del oráculo, que elige tarea a tarea mirando la
+  respuesta y no es una configuración de despliegue.
+- **La especialización, medida** ([ADR 0073](docs/adr/0073-specialized-vs-multipotential.md),
+  [acta](docs/operations/fase-5-closures-v75.md)). A gana 3 dimensiones de 6, B gana 2, C empata 1.
+  La conclusión accionable es especializar **2 de 7** categorías y repartir las otras 5. La
+  especialización es además un **punto único de fallo**: si cae `qwen2.5-3b`, la fiabilidad se
+  hunde de 0,2643 a 0,0143.
+- **Cuarto y quinto transporte de primera.**
+  [`movil.rs`](crates/core/mesh-worker-net/src/movil.rs) (1 200 B de MTU, 11 tests) y
+  [`bluetooth.rs`](crates/core/mesh-worker-net/src/bluetooth.rs) (MTU de ATT negociable de 23 a 517,
+  14 tests), los dos con segmentación y reensamblado reales. `interfaces_de_primera` de **0,400 a
+  0,800**. Arnés nuevo: `scripts/test-multitransporte.ps1`.
+- **La velocidad, medida con criterio.** El `ttft` se publicaba con una sola corrida y once arranques
+  idénticos dan de 188,8 a 239,6 ms (**21,2 % de rango**). Ahora se publica la **mediana de tres en
+  régimen descansado** con su rango al lado: **208,4 ms**.
+- **Los 51 tickets de la ronda cerrados**, sin `pendiente` ni `propuesta_con_ADR`
+  ([registro](examples/round-closure-v75.json)).
+
+### Lo que **no** entra, y se dice
+
+- **Ninguna de las tres palancas de velocidad.** `--prompt-cache` no existe en este binario;
+  `--flash-attn` y `--cache-type q8_0` quedaron dentro del ruido de máquina del 21,2 %. No se adopta
+  ninguna ([acta](docs/operations/fase-4-closures-v75.md)).
+- **La tesis no se ha movido.** Sigue falsada. Un `v4.1.0` que se leyera como «el tejido ya gana»
+  sería falso.
+- **El hardware sigue al 0 %.** Ni ARM64 compilado, ni laboratorio Docker, ni segunda máquina. Las
+  radios de los dos transportes nuevos **no se han ejercido**: `radio_ejercida()` devuelve `false` en
+  los dos, y eso es el dato más importante de los dos módulos.
+
 ## [4.0.4] - 2026-11-06
 
 > **Un parche, no un minor, y la regla que lo decide se escribio antes de medir.** El
@@ -52,7 +107,6 @@ sigue sin cumplirse** y este release es un parche con la cifra publicada.
   hoy, y entonces tenia 30 pasos en vez de 36. El hueco queda declarado.
 
 ## [4.0.3] - 2026-11-02
-
 
 > **La cifra deja de medir el plan y pasa a medir capacidad.** Llevaba cinco releases bajando
 > (37,56 -> 37,06 -> 36,56 -> 36,56 -> 36,56) y la causa era el instrumento, no el proyecto: la
@@ -170,7 +224,7 @@ publicarlo como cumplido.
 | --- | --- | --- |
 | pedir `model` en vez de `model_id` | el router elegía el experto local y **nunca se reenviaba**; el «failover» medido era una consulta local | `model_id`, y comprobar `forwarded`/`served_by` antes de romper nada |
 | sumar el tiempo de generación de las 70 tareas al MTTR | MTTR de 67 s, que no es tiempo de recuperación | cronometrar hasta la primera respuesta |
-| prompts sin plantilla de chat | el 3B continuaba el texto (`- Brainly.com profile…`) y la nota caía a 0,2239 | plantilla `<|im_start|>` de Qwen2.5 |
+| prompts sin plantilla de chat | el 3B continuaba el texto (`- Brainly.com profile…`) y la nota caía a 0,2239 | plantilla `< | im_start | >` de Qwen2.5 |
 
 ### La puerta tenía el contador mal, y lo dijo ella
 

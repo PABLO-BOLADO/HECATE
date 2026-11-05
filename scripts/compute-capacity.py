@@ -334,9 +334,14 @@ def politica_activa() -> dict:
 def interfaces_presentes() -> list[str]:
     """Las interfaces que el nodo declara hoy, deducidas del arbol de fuentes.
 
-    Ethernet y loopback comparten la pila TCP y existen. WiFi, Bluetooth y movil no tienen fichero
-    que implemente `TransportStream`: la Regla 34 existe justo porque falta eso. Contarlas por
-    aparicion de la palabra seria el defecto que la metrica anterior tenia.
+    Ethernet y loopback comparten la pila TCP y existen. WiFi **no** tiene fichero que implemente
+    `TransportStream`: la Regla 34 existe justo porque falta eso. Contarlas por aparicion de la
+    palabra seria el defecto que la metrica anterior tenia.
+
+    Bluetooth y movil dejaron de ser palabras en la `v4.0.5`: `bluetooth.rs` y `movil.rs`
+    implementan `TransportStream`, segmentan y reensamblan. El medio no se ha ejercido en ninguno
+    de los dos —no hay radio— y eso **no** lo cuenta esta funcion: cuenta que el motor exista, y el
+    medio se declara aparte en `radio_ejercida()`, que devuelve `false`.
     """
     presentes = []
     for interfaz, fichero in INTERFAZ_FICHERO.items():

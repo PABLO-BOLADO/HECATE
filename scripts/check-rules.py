@@ -749,16 +749,43 @@ def _cubierto_por_adr(tickets: list[str], registro: dict) -> list[str]:
     return [t for t in tickets if t not in cubiertos]
 
 
+def informe_mas_reciente(patron: str) -> Path | None:
+    """El informe de la ronda mas alta que exista, o `None` si no hay ninguno.
+
+    # Por que no un nombre fijo
+
+    Las reglas 52, 53 y 54 se escribieron en el prompt 75 y comprobaban el nombre literal
+    `pareto-frontier-v75.md`. Una comprobacion que solo mira el informe de la ronda **anterior**
+    no puede verificar la ronda en curso: en cuanto el fichero pase a llamarse `-v76.md` la puerta
+    daria verde sin haberlo leido nunca. El defecto se encontro al montar los informes de la fase 2
+    con nombre nuevo, no antes, porque en la fase 1 el nombre fijo si existia.
+
+    Se elige la version mas alta por numero, no por fecha de fichero: el reloj del sistema cambia
+    al copiar y el numero esta en el nombre por convencion.
+    """
+    candidatos: list[tuple[int, Path]] = []
+    for ruta in (RAIZ / "docs" / "benchmarks").glob(patron):
+        casada = re.search(r"-v(\d+)\.md$", ruta.name)
+        if casada:
+            candidatos.append((int(casada.group(1)), ruta))
+    if not candidatos:
+        return None
+    return max(candidatos)[1]
+
+
 def regla_52_pareto() -> bool:
     """R52: la tesis se mide con la frontera de Pareto, no con dominancia.
 
     Dos ramas, las dos comprobables. Si el informe existe, **no puede decir «domina» ni «supera»**:
     volver a ese vocabulario es medir la tesis ya falsada por el ADR 0042. Si no existe, los tickets
     de la fase 2 tienen que estar declarados `propuesta_con_ADR`.
+
+    Se comprueba el informe de la ronda **mas alta** que exista, no uno con el nombre fijo de una
+    ronda concreta: si no, la regla deja de ver la ronda en curso y da verde sin leer nada.
     """
-    informe = RAIZ / "docs" / "benchmarks" / "pareto-frontier-v75.md"
+    informe = informe_mas_reciente("pareto-frontier-v*.md")
     registro = _registro_de_cierre()
-    if informe.is_file():
+    if informe is not None:
         texto = informe.read_text(encoding="utf-8").lower()
         delatores = [
             p for p in ("domina a", "supera a la celula", "supera a la célula") if p in texto
@@ -773,7 +800,7 @@ def regla_52_pareto() -> bool:
             return _falla(
                 "regla 52", "el informe no declara la frontera", ["falta la columna de frontera"]
             )
-        print("  . pareto: el informe existe y habla de frontera, no de dominancia")
+        print(f"  . pareto: {informe.name} existe y habla de frontera, no de dominancia")
         return True
 
     sin_cubrir = _cubierto_por_adr([f"T{n}" for n in range(17, 22)], registro)
@@ -826,10 +853,14 @@ def regla_53_perfil() -> bool:
 
 
 def regla_54_especializacion() -> bool:
-    """R54: especializado vs multipotencial se mide y se declara el ganador por dimension."""
-    informe = RAIZ / "docs" / "benchmarks" / "specialized-vs-multipotential-v75.md"
+    """R54: especializado vs multipotencial se mide y se declara el ganador por dimension.
+
+    Comprueba el informe de la ronda **mas alta**, por el mismo motivo que la regla 52: el nombre
+    fijo de una ronda hace que la comprobacion deje de ver la ronda en curso.
+    """
+    informe = informe_mas_reciente("specialized-vs-multipotential-v*.md")
     registro = _registro_de_cierre()
-    if informe.is_file():
+    if informe is not None:
         texto = informe.read_text(encoding="utf-8").lower()
         dimensiones = ("score", "cobertura", "redundancia", "latencia", "tokens", "fiabilidad")
         sin_ganador = [d for d in dimensiones if d not in texto]
@@ -839,7 +870,7 @@ def regla_54_especializacion() -> bool:
                 "el informe no declara el ganador de cada dimension",
                 sin_ganador,
             )
-        print("  . especializacion: las seis dimensiones con su ganador declarado")
+        print(f"  . especializacion: {informe.name}, las seis dimensiones con su ganador")
         return True
 
     sin_cubrir = _cubierto_por_adr([f"T{n}" for n in range(34, 42)], registro)

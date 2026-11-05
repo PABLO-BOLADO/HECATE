@@ -1,0 +1,358 @@
+{
+  "generado_por": "scripts/measure-pareto-v75.py",
+  "fecha": "2026-11-05",
+  "regla": "R54 · especializado vs multipotencial se mide, no se asume",
+  "pool": [
+    "qwen2.5-3b",
+    "llama-3.2-3b",
+    "smollm2-360m"
+  ],
+  "fuente_nota": "EmbeddingJudge sobre las 840 respuestas del volcado",
+  "fuente_latencia": "examples/model-quality.json",
+  "configuraciones": {
+    "A": {
+      "asignacion": {
+        "codigo": "llama-3.2-3b",
+        "conocimiento": "qwen2.5-3b",
+        "creatividad": "llama-3.2-3b",
+        "depuracion": "qwen2.5-coder-0.5b",
+        "matematicas": "qwen2.5-3b",
+        "razonamiento": "qwen2.5-3b",
+        "uso_herramientas": "qwen2.5-3b"
+      },
+      "red_por_categoria": {
+        "codigo": [
+          "llama-3.2-3b"
+        ],
+        "conocimiento": [
+          "qwen2.5-3b"
+        ],
+        "creatividad": [
+          "llama-3.2-3b"
+        ],
+        "depuracion": [
+          "qwen2.5-coder-0.5b"
+        ],
+        "matematicas": [
+          "qwen2.5-3b"
+        ],
+        "razonamiento": [
+          "qwen2.5-3b"
+        ],
+        "uso_herramientas": [
+          "qwen2.5-3b"
+        ]
+      },
+      "score": 0.57,
+      "cobertura": 37,
+      "redundancia": 0.2643,
+      "latencia": 1238.9,
+      "tokens": 29.3,
+      "fiabilidad": 0.2643
+    },
+    "B": {
+      "asignacion": {
+        "codigo": "smollm2-360m",
+        "conocimiento": "qwen2.5-3b",
+        "creatividad": "llama-3.2-3b",
+        "depuracion": "smollm2-360m",
+        "matematicas": "qwen2.5-3b",
+        "razonamiento": "llama-3.2-3b",
+        "uso_herramientas": "smollm2-360m"
+      },
+      "red_por_categoria": {
+        "codigo": [
+          "llama-3.2-3b",
+          "qwen2.5-3b",
+          "smollm2-360m"
+        ],
+        "conocimiento": [
+          "llama-3.2-3b",
+          "qwen2.5-3b",
+          "smollm2-360m"
+        ],
+        "creatividad": [
+          "llama-3.2-3b",
+          "qwen2.5-3b",
+          "smollm2-360m"
+        ],
+        "depuracion": [
+          "llama-3.2-3b",
+          "qwen2.5-3b",
+          "smollm2-360m"
+        ],
+        "matematicas": [
+          "llama-3.2-3b",
+          "qwen2.5-3b",
+          "smollm2-360m"
+        ],
+        "razonamiento": [
+          "llama-3.2-3b",
+          "qwen2.5-3b",
+          "smollm2-360m"
+        ],
+        "uso_herramientas": [
+          "llama-3.2-3b",
+          "qwen2.5-3b",
+          "smollm2-360m"
+        ]
+      },
+      "score": 0.4968,
+      "cobertura": 25,
+      "redundancia": 0.3857,
+      "latencia": 1268.2,
+      "tokens": 37.3,
+      "fiabilidad": 0.2929
+    },
+    "C": {
+      "asignacion": {
+        "codigo": "smollm2-360m",
+        "conocimiento": "qwen2.5-3b",
+        "creatividad": "llama-3.2-3b",
+        "depuracion": "smollm2-360m",
+        "matematicas": "qwen2.5-3b",
+        "razonamiento": "qwen2.5-3b",
+        "uso_herramientas": "qwen2.5-3b"
+      },
+      "red_por_categoria": {
+        "codigo": [
+          "qwen2.5-3b",
+          "smollm2-360m"
+        ],
+        "conocimiento": [
+          "qwen2.5-3b"
+        ],
+        "creatividad": [
+          "llama-3.2-3b",
+          "qwen2.5-3b"
+        ],
+        "depuracion": [
+          "qwen2.5-3b",
+          "smollm2-360m"
+        ],
+        "matematicas": [
+          "qwen2.5-3b"
+        ],
+        "razonamiento": [
+          "qwen2.5-3b"
+        ],
+        "uso_herramientas": [
+          "qwen2.5-3b"
+        ]
+      },
+      "score": 0.5552,
+      "cobertura": 37,
+      "redundancia": 0.2929,
+      "latencia": 1277.5,
+      "tokens": 32.7,
+      "fiabilidad": 0.2786
+    }
+  },
+  "fiabilidad_al_caer": {
+    "A": {
+      "tareas": 140,
+      "resueltas_con_todas_vivas": 0.2643,
+      "resueltas_si_cae_cada_celda": {
+        "qwen2.5-3b": 0.0143,
+        "llama-3.2-3b": 0.25,
+        "smollm2-360m": 0.2643
+      },
+      "peor_caida": 0.0143
+    },
+    "B": {
+      "tareas": 140,
+      "resueltas_con_todas_vivas": 0.2929,
+      "resueltas_si_cae_cada_celda": {
+        "qwen2.5-3b": 0.0857,
+        "llama-3.2-3b": 0.2786,
+        "smollm2-360m": 0.2929
+      },
+      "peor_caida": 0.0857
+    },
+    "C": {
+      "tareas": 140,
+      "resueltas_con_todas_vivas": 0.2786,
+      "resueltas_si_cae_cada_celda": {
+        "qwen2.5-3b": 0.0143,
+        "llama-3.2-3b": 0.2786,
+        "smollm2-360m": 0.2786
+      },
+      "peor_caida": 0.0143
+    }
+  },
+  "fiabilidad_escalable": {
+    "definicion": "R(N) = fraccion de tareas resueltas (nota >= umbral) por un tejido de N celulas que elige la ganadora de cada categoria entre las disponibles",
+    "curva": [
+      {
+        "n": 1,
+        "celulas": [
+          "qwen2.5-3b"
+        ],
+        "evaluadas": 140,
+        "resueltas": 39,
+        "r": 0.2786,
+        "latencia_p50_ms": 1308.2
+      },
+      {
+        "n": 2,
+        "celulas": [
+          "qwen2.5-3b",
+          "llama-3.2-3b"
+        ],
+        "evaluadas": 140,
+        "resueltas": 37,
+        "r": 0.2643,
+        "latencia_p50_ms": 1332.2
+      },
+      {
+        "n": 3,
+        "celulas": [
+          "qwen2.5-3b",
+          "llama-3.2-3b",
+          "qwen2.5-coder-0.5b"
+        ],
+        "evaluadas": 140,
+        "resueltas": 37,
+        "r": 0.2643,
+        "latencia_p50_ms": 1238.9
+      },
+      {
+        "n": 4,
+        "celulas": [
+          "qwen2.5-3b",
+          "llama-3.2-3b",
+          "qwen2.5-coder-0.5b",
+          "qwen2.5-0.5b"
+        ],
+        "evaluadas": 140,
+        "resueltas": 37,
+        "r": 0.2643,
+        "latencia_p50_ms": 1238.9
+      },
+      {
+        "n": 5,
+        "celulas": [
+          "qwen2.5-3b",
+          "llama-3.2-3b",
+          "qwen2.5-coder-0.5b",
+          "qwen2.5-0.5b",
+          "smollm2-360m"
+        ],
+        "evaluadas": 140,
+        "resueltas": 37,
+        "r": 0.2643,
+        "latencia_p50_ms": 1238.9
+      },
+      {
+        "n": 6,
+        "celulas": [
+          "qwen2.5-3b",
+          "llama-3.2-3b",
+          "qwen2.5-coder-0.5b",
+          "qwen2.5-0.5b",
+          "smollm2-360m",
+          "smollm2-135m"
+        ],
+        "evaluadas": 140,
+        "resueltas": 37,
+        "r": 0.2643,
+        "latencia_p50_ms": 1238.9
+      }
+    ],
+    "monotona": false,
+    "nota_monotonia": "`monotona: false` NO es un defecto del instrumento: la regla elige por nota media y el recuento de resueltas no hereda la monotonia de la media. Se publica el resultado tal cual; cambiar la regla para que la curva suba seria elegir el resultado",
+    "r1": 0.2786,
+    "r3": 0.2643,
+    "r_final": 0.2643,
+    "nota": "es una curva de COBERTURA al crecer el tejido, no de supervivencia a caidas; la supervivencia esta en `fiabilidad_al_caer` y es otra pregunta. Se llama R(N) porque asi la nombra el ADR 0067"
+  },
+  "ganador_por_dimension": {
+    "score": "A",
+    "cobertura": "empate",
+    "redundancia": "B",
+    "latencia": "A",
+    "tokens": "A",
+    "fiabilidad": "B"
+  },
+  "categorias_con_nicho": [
+    "matematicas",
+    "razonamiento"
+  ],
+  "categorias_sin_nicho": [
+    "codigo",
+    "conocimiento",
+    "creatividad",
+    "depuracion",
+    "uso_herramientas"
+  ],
+  "holm": {
+    "metodo": "Holm-Bonferroni sobre las siete comparaciones; p de dos colas por la normal, con el error tipico sacado del IC95 del bootstrap del perfil v4. Aproximacion declarada",
+    "alfa": 0.05,
+    "comparaciones": 7,
+    "tabla": [
+      {
+        "categoria": "matematicas",
+        "delta": 0.3587,
+        "z": 5.81,
+        "p": 6.234e-09,
+        "umbral_holm": 0.0071,
+        "sobrevive": true
+      },
+      {
+        "categoria": "razonamiento",
+        "delta": 0.2607,
+        "z": 3.55,
+        "p": 0.0003804,
+        "umbral_holm": 0.0083,
+        "sobrevive": true
+      },
+      {
+        "categoria": "uso_herramientas",
+        "delta": 0.0698,
+        "z": 2.19,
+        "p": 0.02847,
+        "umbral_holm": 0.01,
+        "sobrevive": false
+      },
+      {
+        "categoria": "creatividad",
+        "delta": 0.0243,
+        "z": 1.08,
+        "p": 0.2791,
+        "umbral_holm": 0.0125,
+        "sobrevive": false
+      },
+      {
+        "categoria": "conocimiento",
+        "delta": 0.0447,
+        "z": 0.99,
+        "p": 0.3214,
+        "umbral_holm": 0.0167,
+        "sobrevive": false
+      },
+      {
+        "categoria": "depuracion",
+        "delta": 0.0067,
+        "z": 0.3,
+        "p": 0.7617,
+        "umbral_holm": 0.025,
+        "sobrevive": false
+      },
+      {
+        "categoria": "codigo",
+        "delta": 0.0019,
+        "z": 0.08,
+        "p": 0.9372,
+        "umbral_holm": 0.05,
+        "sobrevive": false
+      }
+    ],
+    "sobreviven": [
+      "matematicas",
+      "razonamiento"
+    ],
+    "cuantas": 2
+  },
+  "veredicto": "segun la dimension: el nicho (A) gana donde el hueco de la categoria supera la resolucion del instrumento; el multipotencial (B) gana donde no hay hueco que explotar y en fiabilidad. La conclusion accionable es especializar solo las 2 de 7 categorias con nicho que sobrevive a Holm (matematicas, razonamiento) y repartir las otras 5",
+  "nota": "la eleccion es por categoria porque con un volcado estatico no se puede simular una politica que mire la respuesta de la tarea, y esa politica seria el oraculo, que no es una configuracion de despliegue. `empate` significa que la diferencia no supera el 1 % de la magnitud, que es la resolucion util del instrumento"
+}

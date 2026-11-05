@@ -33,6 +33,7 @@
 #![deny(missing_docs)]
 
 pub mod backend;
+pub mod bluetooth;
 pub mod client;
 pub mod dataplane;
 pub mod error;

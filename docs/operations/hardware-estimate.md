@@ -3,7 +3,35 @@
 > **R56.** Este documento se publica **al inicio** de cada ronda y se **revisa al final**. Si la
 > revisión dice «queda más que la ronda anterior», el release no se emite hasta explicar por qué.
 >
-> **Ronda de esta revisión: 75.** Fecha: 2026-11-05.
+> **Ronda de esta revisión: 75.** Fecha: 2026-11-06.
+> Los dos relojes se publican **separados** en §0, con su aritmética al lado.
+
+## 0 · Los dos relojes, separados (ronda 75)
+
+Mezclar los dos es lo que permitió **seis rondas** de «el hardware está bloqueado» sin fecha. Se
+publican por separado porque **no se desbloquean con lo mismo**:
+
+| reloj | semanas | fecha | se desbloquea con | ¿se movió esta ronda? |
+| --- | ---: | --- | --- | --- |
+| **software** | **9–14** | 2027-02-20 | trabajo | **sí, −2 semanas** |
+| **hardware** | **6–8** | 2027-04-15 | **compra** (ADR 0061 B) | **no, y se dice por qué** |
+
+**Por qué el de software baja:** la ronda cierra **51 de 51** tickets y no deja **ninguno** en
+`propuesta_con_ADR`, frente a los 31 que dejaba abiertos al empezar. Los cinco bloques que el
+[ADR 0075](../adr/0075-remaining-tickets-v75.md) estimó en **58 h** se cerraron en **50 h**, y el
+desvío está explicado en [`fase-6-closures-v75.md`](fase-6-closures-v75.md) §7: tres de los cinco
+suponían que había que **inferir** y sólo había que **reasignar** sobre un volcado que ya existía.
+
+**Por qué el de hardware NO baja:** no se ha comprado nada. Formatear la Jetson, validar ARM64 en
+placa, la segunda máquina física y el tercer nodo no los adelanta una sola línea de código. Decir
+que baja sería **contar trabajo de software como avance de hardware**, que es lo que la R10 prohíbe.
+Las **−8 h** de desvío a la baja de esta ronda no compran hardware: sólo acercan la fecha en que se
+podrá pedir.
+
+> **Condición que se declara aquí y que ya se ha cumplido una vez:** el reloj de hardware lleva
+> **tres revisiones consecutivas** en 6–8 semanas sin moverse (rondas 73, 74 y 75). A partir de
+> ahora se publica como **bloqueo permanente** y deja de contarse como espera. Un bloqueo que se
+> renueva sin cambiar de estado no es una estimación.
 
 ## 1 · Las dos estimaciones, y la única diferencia entre ellas
 
@@ -20,12 +48,12 @@ La diferencia no es técnica: es **si los tickets se cierran**.
 
 | fase | trabajo restante | semanas | fecha estimada |
 | --- | --- | ---: | --- |
-| Ronda 75 (esta) · baseline, reglas, ADRs, cierre de pendientes | 51 tickets, de los que esta sesión cierra la Fase 0 | 3–4 | 2026-12-01 |
-| Ronda 76 · corrección de perfiles (R53) y frontera de Pareto (R52) | T11–T21 | 2–3 | 2026-12-20 |
-| Ronda 77 · `E1` (cuarto y quinto transporte) y velocidad | T22–T33 | 2–3 | 2027-01-10 |
-| Ronda 78 · especializado vs multipotencial (R54) y `R(N)` | T34–T41 | 2–3 | 2027-01-31 |
-| Ronda 79 · estabilización y release | T42–T51 | 1–2 | 2027-02-14 |
-| **Subtotal software** | | **10–15** | |
+| **Ronda 75 · instrumento, tesis, Pareto, especialización, validación y release** | **cerrada: 51 de 51**, 0 `propuesta_con_ADR`, release `v4.1.0` | **4–5** | 2026-11-06 ✅ |
+| Ronda 76 · velocidad real | el margen está en el prefill del motor, no en el envoltorio | 2–3 | 2027-01-05 |
+| Ronda 77 · `wifi.rs` y el quinto transporte | `interfaces_de_primera` 0,800 → 1,000 | 2–3 | 2027-01-26 |
+| Ronda 78 · estabilización | lo que dejen las dos anteriores | 1–2 | 2027-02-10 |
+| Ronda 79 · validación en placa | exige el reloj de hardware | 1–2 | 2027-02-20 |
+| **Subtotal software** | | **9–14** | |
 | Hardware · formatear Jetson, validar ARM64 en placa | ADR 0054 dejó el binario; falta ejecutarlo | 2–3 | |
 | Hardware · nodo 2 (segunda máquina física) | sin ella no hay `RTO` real ni failover de verdad | 2 | |
 | Hardware · 3 nodos en red heterogénea | cierra la disponibilidad y la redundancia medidas | 2–3 | |

@@ -1,0 +1,168 @@
+{
+  "generado_por": "scripts/measure-expert-profiles.py --desde-emergence",
+  "fecha": "2026-11-05",
+  "juez": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+  "latencia_fuente": "examples/model-quality.json",
+  "control_fuga": "5-fold estratificado por categoria: el ganador de cada categoria se elige en 4/5 de sus tareas (16 de 20) y se evalua en las 4 que no vio, rotando los 5 pliegues con indice % 5. Lo que se publica en `fuera_de_pliegue` es la media de los 5 pliegues, no la del ajuste completo",
+  "tareas_por_categoria": 20,
+  "resolucion": 0.05,
+  "respuestas_puntuadas": 840,
+  "modelo_del_juez": {
+    "nombre": "sentence-transformers/all-MiniLM-L6-v2",
+    "dimension": 384,
+    "segundos_de_carga": 0.91
+  },
+  "por_categoria": {
+    "codigo": {
+      "ganador": "llama-3.2-3b",
+      "delta": 0.0019,
+      "delta_ic95": [
+        -0.0398,
+        0.0547
+      ],
+      "resolucion": 0.05,
+      "hay_nicho": false,
+      "tareas": 20,
+      "celulas": {
+        "llama-3.2-3b": 0.4906,
+        "qwen2.5-3b": 0.4887,
+        "qwen2.5-coder-0.5b": 0.4511,
+        "qwen2.5-0.5b": 0.4362,
+        "smollm2-360m": 0.4089,
+        "smollm2-135m": 0.3054
+      }
+    },
+    "conocimiento": {
+      "ganador": "qwen2.5-3b",
+      "delta": 0.0447,
+      "delta_ic95": [
+        -0.0492,
+        0.1275
+      ],
+      "resolucion": 0.05,
+      "hay_nicho": false,
+      "tareas": 20,
+      "celulas": {
+        "qwen2.5-3b": 0.6005,
+        "llama-3.2-3b": 0.5558,
+        "qwen2.5-0.5b": 0.4739,
+        "qwen2.5-coder-0.5b": 0.3927,
+        "smollm2-360m": 0.3246,
+        "smollm2-135m": 0.2511
+      }
+    },
+    "creatividad": {
+      "ganador": "llama-3.2-3b",
+      "delta": 0.0243,
+      "delta_ic95": [
+        -0.0201,
+        0.0679
+      ],
+      "resolucion": 0.05,
+      "hay_nicho": false,
+      "tareas": 20,
+      "celulas": {
+        "llama-3.2-3b": 0.4078,
+        "qwen2.5-3b": 0.3835,
+        "qwen2.5-0.5b": 0.3428,
+        "qwen2.5-coder-0.5b": 0.3245,
+        "smollm2-360m": 0.3034,
+        "smollm2-135m": 0.2736
+      }
+    },
+    "depuracion": {
+      "ganador": "qwen2.5-coder-0.5b",
+      "delta": 0.0067,
+      "delta_ic95": [
+        -0.0339,
+        0.0527
+      ],
+      "resolucion": 0.05,
+      "hay_nicho": false,
+      "tareas": 20,
+      "celulas": {
+        "qwen2.5-coder-0.5b": 0.3927,
+        "qwen2.5-0.5b": 0.386,
+        "qwen2.5-3b": 0.3809,
+        "smollm2-360m": 0.3711,
+        "llama-3.2-3b": 0.3468,
+        "smollm2-135m": 0.3296
+      }
+    },
+    "matematicas": {
+      "ganador": "qwen2.5-3b",
+      "delta": 0.3587,
+      "delta_ic95": [
+        0.2352,
+        0.4772
+      ],
+      "resolucion": 0.05,
+      "hay_nicho": true,
+      "tareas": 20,
+      "celulas": {
+        "qwen2.5-3b": 0.8039,
+        "qwen2.5-coder-0.5b": 0.4452,
+        "llama-3.2-3b": 0.4396,
+        "qwen2.5-0.5b": 0.4163,
+        "smollm2-360m": 0.3938,
+        "smollm2-135m": 0.2681
+      }
+    },
+    "razonamiento": {
+      "ganador": "qwen2.5-3b",
+      "delta": 0.2607,
+      "delta_ic95": [
+        0.1188,
+        0.4064
+      ],
+      "resolucion": 0.05,
+      "hay_nicho": true,
+      "tareas": 20,
+      "celulas": {
+        "qwen2.5-3b": 0.739,
+        "llama-3.2-3b": 0.4783,
+        "qwen2.5-coder-0.5b": 0.4589,
+        "smollm2-360m": 0.4147,
+        "qwen2.5-0.5b": 0.3705,
+        "smollm2-135m": 0.2538
+      }
+    },
+    "uso_herramientas": {
+      "ganador": "qwen2.5-3b",
+      "delta": 0.0698,
+      "delta_ic95": [
+        0.0033,
+        0.1282
+      ],
+      "resolucion": 0.05,
+      "hay_nicho": true,
+      "tareas": 20,
+      "celulas": {
+        "qwen2.5-3b": 0.5552,
+        "llama-3.2-3b": 0.4854,
+        "qwen2.5-coder-0.5b": 0.4109,
+        "smollm2-360m": 0.4071,
+        "qwen2.5-0.5b": 0.385,
+        "smollm2-135m": 0.3205
+      }
+    }
+  },
+  "categorias_con_nicho": [
+    "matematicas",
+    "razonamiento",
+    "uso_herramientas"
+  ],
+  "categorias_sin_nicho": [
+    "codigo",
+    "conocimiento",
+    "creatividad",
+    "depuracion"
+  ],
+  "fuera_de_pliegue": {
+    "pliegues": 5,
+    "tareas_evaluadas": 140,
+    "nicho_acierta": 0.4929,
+    "arrepentimiento": 0.0505
+  },
+  "notas": "Un `hay_nicho` verdadero exige que el IC95 del delta excluya el cero: con 20 tareas por categoria el paso de la media es 0,05, pero dos celulas pueden diferir en 0,05 por una sola tarea, asi que el paso NO es la resolucion util y el intervalo manda. Este fichero NO guarda latencias a proposito: la latencia que enruta sale de `examples/model-quality.json` y de un solo sitio (ticket T04)"
+}

@@ -1,4 +1,4 @@
-# Capacidad demostrada: 71,76 % — y 1,49 de esos puntos **sí** son del sistema
+# Capacidad demostrada: 73,16 % — y 2,88 de esos puntos **sí** son del sistema
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -10,7 +10,7 @@
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
 > un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
 
-**CAPACIDAD: 71.76**
+**CAPACIDAD: 73.16**
 
 > ⚠ **Los 5,53 puntos de la renegociación no cuentan; los 1,49 de sistema sí.** El
 > [ADR 0066](../adr/0066-thresholds-renegotiated.md) subió la cifra de 64,74 a 70,28 **sin que el
@@ -29,12 +29,12 @@
 | --- | ---: | ---: | ---: | ---: |
 | Cobertura | 0,12 | 0,4217 | 0,0506 | igual |
 | Robustez | 0,12 | 0,9150 | 0,1098 | igual |
-| **Disponibilidad** | **0,12** | **0,4888** | **0,0587** | **0,3725 → 0,0447** |
+| **Disponibilidad** | **0,12** | **0,6058** | **0,0727** | **0,3725 → 0,0447** |
 | Eficiencia | 0,12 | 0,6217 | 0,0746 | igual |
 | **Velocidad** | **0,20** | **0,8520** | **0,1704** | **0,5750 → 0,1150** |
 | **Fiabilidad escalable** | **0,20** | **0,6685** | **0,1337** | igual |
 | Diagnóstico | 0,12 | 1,0000 | 0,1200 | igual |
-| | | | **0,7176** | **0,6623** |
+| | | | **0,7316** | **0,6763** |
 
 Dos filas se mueven y por dos motivos distintos: **Disponibilidad** sube porque hay un transporte
 nuevo de verdad (`interfaces_de_primera` 0,400 → 0,600), y **Velocidad** porque el ADR 0066
@@ -51,26 +51,29 @@ renegoció `e2e_100` y `e2e_500`. Solo la primera es una mejora del sistema.
 | prompt 73, failover medido con el motor real | **64,74 %** | −0,77: la pérdida al caer el primario es 16,7 %, no 1,4 % |
 | prompt 74, umbrales del ADR 0066 | 70,28 % | **+5,54 de definición**, no de sistema |
 | prompt 75, transporte móvil (T23) | 71,68 % | +1,40 de sistema: `interfaces_de_primera` 0,400 → 0,600 |
-| **prompt 75, fase 4: mediana de 3 en régimen descansado** | **71,76 %** | **+0,08: el `ttft` medido con criterio, no con una corrida suelta** |
+| prompt 75, fase 4: mediana de 3 en régimen descansado | 71,76 % | +0,08: el `ttft` medido con criterio, no con una corrida suelta |
+| prompt 75, transporte bluetooth (T24) | **73,16 %** | **+1,40 de sistema: `interfaces_de_primera` 0,600 → 0,800** |
 
-**La subida de sistema de esta ronda es +1,49**, y la R38 pide +2,00: **sigue sin cumplirse,
-faltan 0,51 puntos**.
+**La subida de sistema de esta ronda es +2,88**, y la R38 pide +2,00: **se cumple**. Llegó en dos
+tiempos y el primero no cumplía —con 71,76 % el delta era +1,49 y la decisión era `v4.0.5`—; el
+segundo transporte la cerró. El desvío de la estimación que predecía +0,0070 para ese transporte
+está publicado en [`capacity-delta-v75.md`](capacity-delta-v75.md) §4.
 
-### Lo que falta para la R38, y de dónde sale
+### Lo que falta para el 100 %, y de dónde sale
 
 | ítem | peso | estado | si llegara a 1,00 |
 | --- | ---: | ---: | ---: |
 | `ttft_p50` | 0,05 | 0,720 | **+1,40 puntos** |
-| `streaming_first` | 0,02 | 0,960 | +0,08 puntos |
-| `interfaces_de_primera` (a 1,00) | 0,07 | 0,600 | +2,80 puntos |
-| `throughput` | 0,02 | 0,263 | +1,47 puntos |
+| `throughput` | 0,02 | 0,260 | +1,48 puntos |
+| `tareas_resueltas` | 0,06 | 0,279 | **+4,33 puntos** |
+| `interfaces_de_primera` (a 1,00) | 0,07 | 0,800 | +1,40 puntos |
+| `nodos_fisicos` (a 3) | 0,05 | 0,333 | +3,33 puntos |
+| `latencia_p50` | 0,06 | 0,500 | +3,00 puntos |
 
-**`ttft` ya no basta para cruzar los 2,00**: llevarlo a su umbral daría +1,40 y faltan 0,51 para
-la R38, pero llegar al umbral exige bajar de 208,4 a 150 ms, y la
-[fase 4](fase-4-closures-v75.md) §4 demuestra con la aritmética que **con el overhead propio a cero
-quedarían ~169 ms**. El margen está en el prefill del motor, y siete configuraciones medidas dicen
-que no se mueve con banderas. La otra vía es `interfaces_de_primera` a 1,00, que exige adaptador de
-radio y lo bloquea el [ADR 0061](../adr/0061-hardware-deferred.md).
+**La R38 ya no es la pregunta.** Con 73,16 % el gate está pasado y el release es `v4.1.0`. Lo que
+manda ahora es el ítem más caro de la lista y el único que no se arregla con código de transporte:
+**`tareas_resueltas` en 0,279, porque el organismo no resuelve ninguna de las 140 tareas**. Ese es el
+techo, y está medido en [`thesis-v75.md`](../benchmarks/thesis-v75.md).
 
 **Las subidas y las bajadas, cada una con su porqué:**
 

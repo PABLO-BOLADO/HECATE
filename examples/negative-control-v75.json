@@ -1,0 +1,13 @@
+{
+  "generado_por": "scripts/measure-expert-profiles.py --control-negativo",
+  "fecha": "2026-11-05",
+  "categorias_barajadas": true,
+  "repeticiones": 200,
+  "politica": "manda cada tarea a la ganadora de su categoria (la misma regla en los dos lados); el delta se mide contra la mejor celula global",
+  "delta_real": 0.0054,
+  "delta_barajado": 0.0002,
+  "delta_barajado_sd": 0.0006,
+  "cae_a_cero": true,
+  "veredicto": "control valido",
+  "nota": "el delta del ticket T02 es otra politica (utility_matching con Requisitos) y por eso no se usa como `delta_real` aqui: un control con dos politicas distintas no controla nada. Si `cae_a_cero` es falso, la ganancia no viene de la categoria y el nicho es un nombre"
+}

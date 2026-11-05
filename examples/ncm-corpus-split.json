@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 295,
-    "validacion": 31,
+    "train": 308,
+    "validacion": 33,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "47989069a2d982ddc7967379d3ecbda7b50f158dac5f629e2e74f11edad0ecd1",
+      "sha256": "9af38d72f2aa698c41a065295eb9dd10b0b72f04975ce39abe3bcfb9e177d503",
       "cubo": 21
     },
     {
@@ -335,12 +335,17 @@
     },
     {
       "ruta": "docs/adr/0075-remaining-tickets-v75.md",
-      "sha256": "7a45a04b1ce5fb03e72c639cac511379d3c94ac4a0bd68b92208f22abbdf693f",
+      "sha256": "d10b7ca64ee9ad7eddb6f62563c3a668e41e65e2f5f8d32ca14f6f80880b57d4",
       "cubo": 35
     },
     {
+      "ruta": "docs/adr/0076-release-v75.md",
+      "sha256": "0681945870b084f670d464ecf58c71d2dac66e86f8207fca2fdfffc46c59be5c",
+      "cubo": 3
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "96bcfacbdfa5e11faca0849020a0ed380d32ade7637ea3220676b3656494e54c",
+      "sha256": "609dc67384d098a46e5f59845a8262ce13fc7ad92fd77717509759ea4221d8ea",
       "cubo": 0
     },
     {
@@ -367,6 +372,11 @@
       "ruta": "docs/architecture/ncm-harness.md",
       "sha256": "ba26dfd45bf796d6f461b110774fd04902f526320e9664fa255360d6a958bc0a",
       "cubo": 8
+    },
+    {
+      "ruta": "docs/architecture/pareto-dimensions.md",
+      "sha256": "573a80aa9673568d7eac9c0b131372dd3b99d396a51c57caa95a720e4459e4a3",
+      "cubo": 43
     },
     {
       "ruta": "docs/architecture/pipeline.md",
@@ -604,6 +614,11 @@
       "cubo": 98
     },
     {
+      "ruta": "docs/benchmarks/fiabilidad-escalable-v75.md",
+      "sha256": "41317d5b60968ab1511dcbe979df8b5a5db47219ffba13cb8758ea48a0759e6c",
+      "cubo": 33
+    },
+    {
       "ruta": "docs/benchmarks/final.md",
       "sha256": "d51e281c6ddc02a886c2274847d9d78afb60899696986011c141abc2b881bd7f",
       "cubo": 62
@@ -645,7 +660,7 @@
     },
     {
       "ruta": "docs/benchmarks/interfaces-v75.md",
-      "sha256": "85ab95604acdec931b22bcdeb90759a22294d7ab057f529c9ccbdb157864d155",
+      "sha256": "7e6993b80db33cf7f1dbca0701b36300a97d1f44838c1bae7727696e1225aeec",
       "cubo": 68
     },
     {
@@ -692,6 +707,11 @@
       "ruta": "docs/benchmarks/k-comparison.md",
       "sha256": "635a375987a9fe8b43c84f87ed9acded2d2a2888ff87f116a422ea2652ee9916",
       "cubo": 22
+    },
+    {
+      "ruta": "docs/benchmarks/latency-reconciled-v75.md",
+      "sha256": "8c4b4b518705bf3816ff699460c563215523cb61912f313f68e0f18f8d26d2e8",
+      "cubo": 24
     },
     {
       "ruta": "docs/benchmarks/llama-cpp-setup.md",
@@ -824,9 +844,19 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/benchmarks/pareto-frontier-v75.md",
+      "sha256": "8aa3c2ae46471a1dc6738b59da40d421bb299c53a931c407ff74ab5fb0038ace",
+      "cubo": 47
+    },
+    {
       "ruta": "docs/benchmarks/pipeline-failover.md",
       "sha256": "4daf3b45d0e538ad218ce99df7410858d61a8135d63fb8d6bce8f0bac353cdb5",
       "cubo": 3
+    },
+    {
+      "ruta": "docs/benchmarks/profile-correction-v75.md",
+      "sha256": "43653fc37c514736169149fc416f5f5dddf8ccd58335b2a5bf33da94494d5439",
+      "cubo": 13
     },
     {
       "ruta": "docs/benchmarks/quic-stress.md",
@@ -904,6 +934,11 @@
       "cubo": 12
     },
     {
+      "ruta": "docs/benchmarks/specialized-vs-multipotential-v75.md",
+      "sha256": "3bb22af6f3241fb2421c6c920078a92b5db98389ead16a0532ffcafca2078ce3",
+      "cubo": 73
+    },
+    {
       "ruta": "docs/benchmarks/stress-1000.md",
       "sha256": "b4f17632952973a5c47b528ea800c4f94369141db4ffd10d84babd13b6cc5978",
       "cubo": 16
@@ -927,6 +962,11 @@
       "ruta": "docs/benchmarks/thesis-v39.md",
       "sha256": "390f4d78a53fec0b24c1e387cf351e3054a71cd4009deb306380bff186e78ad5",
       "cubo": 31
+    },
+    {
+      "ruta": "docs/benchmarks/thesis-v75.md",
+      "sha256": "e33dc18461c732d2ed4660897bc793e40ebc5b323acbc4114affed8dfe06a720",
+      "cubo": 2
     },
     {
       "ruta": "docs/benchmarks/thompson-vs-odar.md",
@@ -1044,6 +1084,11 @@
       "cubo": 57
     },
     {
+      "ruta": "docs/operations/capacity-delta-v75.md",
+      "sha256": "71db68987ea4ec17560ea6f63890e9a0e21af4708cbb0e90079554c0284e51ba",
+      "cubo": 38
+    },
+    {
       "ruta": "docs/operations/capacity-report-v74.md",
       "sha256": "e5cd5e495f849fcfd9d37bfc8ac550fc3cc086747a04b6774d4834e2f78fbf93",
       "cubo": 62
@@ -1084,9 +1129,19 @@
       "cubo": 32
     },
     {
+      "ruta": "docs/operations/fase-1-closures-v75.md",
+      "sha256": "59ad47aa67e943526f8846835474ac5865694cea9a5f8d0fde8586d1a642aae7",
+      "cubo": 24
+    },
+    {
       "ruta": "docs/operations/fase-1-closures.md",
       "sha256": "99ad2dcdb4c512fb71487774f0540a81447091fc1aaa24ced7711ee8d22cefbe",
       "cubo": 19
+    },
+    {
+      "ruta": "docs/operations/fase-2-closures-v75.md",
+      "sha256": "e33128923cdc0333ae7c1bbf4089252699308e5a89ae79b246f931ed44b0b6a2",
+      "cubo": 38
     },
     {
       "ruta": "docs/operations/fase-2-closures.md",
@@ -1100,7 +1155,7 @@
     },
     {
       "ruta": "docs/operations/fase-3-closures-v75.md",
-      "sha256": "d69139bb607fe406c93dfe155bc725a52c5ca4a4efab5c83b6f4a3fe4a838ddd",
+      "sha256": "bae3910294498c73a73f9ba6f91a5d75c65bc3d11393e8dc8d88847278a30b2c",
       "cubo": 12
     },
     {
@@ -1110,8 +1165,18 @@
     },
     {
       "ruta": "docs/operations/fase-4-closures-v75.md",
-      "sha256": "3dce1d62598b9ba8fea221365cfa6b1718e21e557ebdbf63bb2b2d47e9231c79",
+      "sha256": "2956806c9cd46a12c93aa043a49887c52f38f06ab9b2ba6b4c0686e975d38122",
       "cubo": 33
+    },
+    {
+      "ruta": "docs/operations/fase-5-closures-v75.md",
+      "sha256": "a2061c9c2ead061c6351a0a2d316321b4d349c3bc605d054802e41096e3ae6c2",
+      "cubo": 6
+    },
+    {
+      "ruta": "docs/operations/fase-6-closures-v75.md",
+      "sha256": "fed726a69f738fb002d14f6eaccc64e8bf6580ad78f213d1d5e578b6c8fd876d",
+      "cubo": 62
     },
     {
       "ruta": "docs/operations/hardware-acquisition-v40.md",
@@ -1125,7 +1190,7 @@
     },
     {
       "ruta": "docs/operations/hardware-estimate.md",
-      "sha256": "5ad18bc07f7650c9b200d47848d17ea2e04853e87d681ad2b9445804b72e247b",
+      "sha256": "d85db9373cbd9a5bd3e2053dd48e1f25b3785982893304a122812b69bff6e38f",
       "cubo": 74
     },
     {
@@ -1230,7 +1295,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "697690203048c70e669cfe5131ae748fc7db17f0fb3c00739d07e64b180b11f0",
+      "sha256": "18e1993e062f2a3a31fa9e6acbd6f4cdd131aca61551b0970bc7172ab19d9bcc",
       "cubo": 65
     },
     {
@@ -1475,7 +1540,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "8ad9161c77b692e0d1f5090bc608da4129330f5cf268f1327ccfe603ec9bc9e4",
+      "sha256": "8eeca034d4c43836a37d82d260d687b07ba4f69f72827b994848983e7d8b9a9c",
       "cubo": 28
     },
     {
@@ -1514,6 +1579,11 @@
       "ruta": "docs/architecture/cell-health.md",
       "sha256": "03214d2c80f506c7af0e7622c539cf92064e7529b548663c03f721bb471502d2",
       "cubo": 88
+    },
+    {
+      "ruta": "docs/architecture/specialized-or-multipotential.md",
+      "sha256": "23700e6033d844f0544172b06b497853104d04c69440c9259e287cc6db28897e",
+      "cubo": 89
     },
     {
       "ruta": "docs/audit/push-2026-10-27.md",
@@ -1611,6 +1681,11 @@
       "cubo": 81
     },
     {
+      "ruta": "docs/operations/prompt75-status.md",
+      "sha256": "d56f7f6e9c35c2791121b2d510930e1fa91e91c4e09db1da21e88bfa3aeb16b7",
+      "cubo": 89
+    },
+    {
       "ruta": "docs/operations/volume-verdict-v39-rc1.md",
       "sha256": "7c2dfe541d6191469bb99078117e55c3c8192df74cce3b9f729912147683fe9c",
       "cubo": 84
@@ -1627,7 +1702,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "a52a0e3c764172192ee804deda4e90b422e34c5cc91545316ea33345e3e3f7b7",
+      "sha256": "8ad46b94009b8b19cafa39a4b82f9cd39482d3532e0abc821d1d15913f250d4c",
       "cubo": 89
     },
     {

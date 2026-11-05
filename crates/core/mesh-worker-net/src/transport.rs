@@ -103,10 +103,12 @@ pub enum TransportBackend {
     /// cuando el MTU es de decenas de bytes. Tampoco lo sustituye: no cifra ni autentica, y por
     /// eso **no** es el transporte por omisión.
     Udp,
-    /// Bluetooth Low Energy (GATT). **No implementado**: sólo declarado.
+    /// Bluetooth Low Energy (GATT), con segmentación propia. Disponible en [`crate::bt`].
     ///
-    /// Existe como variante para que la política de selección pueda nombrarlo y para que un
-    /// despliegue pueda declarar que lo prefiere sin que el código finja hablarlo.
+    /// Existe como variante desde la `v1.7.0` **sin motor**, y ése era el stub que este mismo enum
+    /// prohíbe. Ahora tiene motor de verdad: negocia el MTU de ATT, segmenta en trozos de 14 bytes
+    /// con el MTU por omisión y reensambla en orden sobre un socket real. Lo que no se ejerce es la
+    /// radio, y el motor lo declara con [`crate::bluetooth::BtStream::radio_ejercida`].
     Ble,
     /// Enlace móvil (4G/LTE) con segmentación propia. Disponible en [`crate::movil`].
     ///
@@ -703,7 +705,10 @@ pub fn select_backend(preferred: TransportBackend) -> (TransportBackend, Option<
         // radio, y eso lo declara el propio flujo con `radio_ejercida() == false`; degradar por
         // eso sería confundir «no hay módem en este rig» con «el transporte no existe».
         TransportBackend::Movil => (TransportBackend::Movil, None),
-        TransportBackend::Ble | TransportBackend::LoRa => (
+        // Bluetooth dejó de ser un stub en la `v4.1.0`: negocia el MTU de ATT, segmenta y
+        // reensambla. Mismo criterio que móvil: se honra, y la radio se declara no ejercida.
+        TransportBackend::Ble => (TransportBackend::Ble, None),
+        TransportBackend::LoRa => (
             TransportBackend::Tcp,
             Some(format!(
                 "{} no está implementado en este binario: se usa TCP",
@@ -783,7 +788,16 @@ pub async fn open_strict(
                      solo flujo no segmenta ni reensambla"
                 .to_owned(),
         }),
-        TransportBackend::Ble | TransportBackend::LoRa => Err(TransportError::Unsupported {
+        // Mismo motivo que UDP: `TransportEngine` no lleva el reensamblado por segmento de
+        // [`crate::bluetooth::BtStream`], así que exponerlo aquí sería una versión incompleta del
+        // mismo transporte con el mismo nombre.
+        TransportBackend::Ble => Err(TransportError::Unsupported {
+            backend,
+            reason: "bluetooth se ofrece por los traits de flujo (TransportConnector); el motor \
+                     de un solo flujo no negocia MTU ni reensambla"
+                .to_owned(),
+        }),
+        TransportBackend::LoRa => Err(TransportError::Unsupported {
             backend,
             reason: format!(
                 "el motor {} no está implementado: falta el ADR de la pila y el adaptador",
@@ -1360,14 +1374,20 @@ mod heterogeneous_transport_tests {
 
     #[test]
     fn los_backends_no_implementados_se_declaran() {
-        // No se finge hablar BLE ni LoRa: se declaran, se nombran y se rechazan con motivo.
-        for backend in [TransportBackend::Ble, TransportBackend::LoRa] {
-            let (chosen, note) = select_backend(backend);
-            assert_eq!(chosen, TransportBackend::Tcp, "debe degradar a TCP");
-            let note = note.expect("la degradación debe explicarse");
-            assert!(note.contains(backend.as_str()), "{note}");
-            assert!(note.contains("no está implementado"), "{note}");
-        }
+        // No se finge hablar LoRa: se declara, se nombra y se rechaza con motivo. BLE ya **no**
+        // está en esta lista: tiene motor desde la `v4.1.0` y degradarlo sería mentir al revés.
+        let (chosen, note) = select_backend(TransportBackend::LoRa);
+        assert_eq!(chosen, TransportBackend::Tcp, "debe degradar a TCP");
+        let note = note.expect("la degradación debe explicarse");
+        assert!(note.contains("lora"), "{note}");
+        assert!(note.contains("no está implementado"), "{note}");
+    }
+
+    #[test]
+    fn ble_no_se_degrada_porque_ya_tiene_motor() {
+        let (chosen, note) = select_backend(TransportBackend::Ble);
+        assert_eq!(chosen, TransportBackend::Ble);
+        assert!(note.is_none(), "un transporte con motor no se degrada");
     }
 
     #[test]
@@ -1378,15 +1398,22 @@ mod heterogeneous_transport_tests {
     }
 
     #[tokio::test]
-    async fn abrir_ble_o_lora_falla_con_unsupported() {
+    async fn abrir_lora_falla_con_unsupported() {
         // `open_strict` es la puerta que exige el backend exacto: devuelve error explícito en
-        // vez de abrir TCP y que el llamante crea que habla LoRa.
-        for backend in [TransportBackend::Ble, TransportBackend::LoRa] {
-            let result = open_strict(backend, "127.0.0.1:1").await;
-            assert!(
-                matches!(result, Err(TransportError::Unsupported { .. })),
-                "{backend:?} debería devolver Unsupported"
-            );
+        // vez de abrir TCP y que el llamante crea que habla LoRa. BLE sale de esta lista porque
+        // ahora tiene motor: lo que rechaza `open_strict` es el motor de **un solo flujo**, que
+        // no reensambla, y ese rechazo se prueba aparte con su motivo.
+        let result = open_strict(TransportBackend::LoRa, "127.0.0.1:1").await;
+        assert!(
+            matches!(result, Err(TransportError::Unsupported { .. })),
+            "LoRa debería devolver Unsupported"
+        );
+        let result = open_strict(TransportBackend::Ble, "127.0.0.1:1").await;
+        match result {
+            Err(TransportError::Unsupported { reason, .. }) => {
+                assert!(reason.contains("reensambla"), "{reason}");
+            }
+            _ => panic!("BLE por TransportEngine debería rechazarse con motivo"),
         }
     }
 
