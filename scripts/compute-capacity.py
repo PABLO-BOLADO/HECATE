@@ -103,7 +103,7 @@ NODOS_OBJETIVO = 3
 #: Reparto de esta ronda (prompt 73, T5): siete dimensiones.
 #:
 #:     Cobertura       0,12      Velocidad       0,20
-#:     Robustez        0,12      Inteligencia    0,20
+#:     Robustez        0,12      Fiabilidad esc. 0,20
 #:     Disponibilidad  0,12
 #:     Eficiencia      0,12
 #:     Diagnostico     0,12
@@ -138,7 +138,7 @@ PESOS: dict[str, float] = {
     "overhead_hecate": 0.05,
     "throughput": 0.02,
     "streaming_first": 0.02,
-    # Inteligencia · 0,20
+    # Fiabilidad escalable · 0,20 (ADR 0067; era «Inteligencia» hasta el prompt 74)
     "acierto_del_banco": 0.08,
     "calibracion": 0.04,
     "cobertura_de_categorias": 0.04,
@@ -147,6 +147,13 @@ PESOS: dict[str, float] = {
 
 #: Dimension a la que pertenece cada item, para publicar el desglose.
 #: `Diagnostico` tiene peso positivo a proposito: investigar nunca resta capacidad.
+#:
+#: El prompt 74 (ADR 0067) renombro la dimension `Inteligencia` a **`Fiabilidad escalable`** porque
+#: la tesis se reformulo: lo que el producto demuestra no es que gane inteligencia al anadir nodos
+#: —se falsó, `I(3) - I(2)` son 0,0034— sino que **no la pierde**. Los nombres de los cuatro items
+#: NO cambian aqui, y es deliberado: `acierto_del_banco` sigue midiendo el acierto del banco entero
+#: hasta que la Fase 4 mida `R(N)` sobre tareas faciles (ADR 0067 §4). Cambiar la etiqueta sin
+#: cambiar la medicion seria justo el fraude que la Regla 46 persigue, con otra ropa.
 DIMENSIONES: dict[str, str] = {
     "calidad_del_banco": "Cobertura",
     "tareas_resueltas": "Cobertura",
@@ -165,10 +172,10 @@ DIMENSIONES: dict[str, str] = {
     "overhead_hecate": "Velocidad",
     "throughput": "Velocidad",
     "streaming_first": "Velocidad",
-    "acierto_del_banco": "Inteligencia",
-    "calibracion": "Inteligencia",
-    "cobertura_de_categorias": "Inteligencia",
-    "robustez_en_dificil": "Inteligencia",
+    "acierto_del_banco": "Fiabilidad escalable",
+    "calibracion": "Fiabilidad escalable",
+    "cobertura_de_categorias": "Fiabilidad escalable",
+    "robustez_en_dificil": "Fiabilidad escalable",
 }
 
 #: Orden en que se publican las dimensiones.
@@ -178,7 +185,7 @@ ORDEN_DIMENSIONES = (
     "Disponibilidad",
     "Eficiencia",
     "Velocidad",
-    "Inteligencia",
+    "Fiabilidad escalable",
     "Diagnostico",
 )
 
@@ -478,21 +485,26 @@ def capacidad(items: list[Item]) -> float:
 
 
 def publicar(items: list[Item], total: float) -> None:
-    """Imprime el desglose por dimension y el total."""
+    """Imprime el desglose por dimension y el total.
+
+    La columna de dimension mide **22** caracteres porque `Fiabilidad escalable` ocupa 20 desde el
+    ADR 0067 y con `:<20` la fila quedaba pegada al nombre del item; con 16 se desbordaba del todo.
+    Una tabla desalineada se lee mal y se copia peor, y estas cifras se copian a los documentos.
+    """
     print("\n=== CAPACIDAD DEMOSTRADA (Regla 33) ===\n")
-    print(f"{'dimension':<16} {'item':<30} {'peso':>6} {'estado':>7} {'aporta':>8}")
-    print("-" * 72)
+    print(f"{'dimension':<22} {'item':<30} {'peso':>6} {'estado':>7} {'aporta':>8}")
+    print("-" * 78)
     for dimension in ORDEN_DIMENSIONES:
         for item in items:
             if DIMENSIONES[item.clave] != dimension:
                 continue
             print(
-                f"{dimension:<16} {item.clave:<30} {item.peso:>6.2f} "
+                f"{dimension:<22} {item.clave:<30} {item.peso:>6.2f} "
                 f"{item.estado:>7.3f} {item.aportacion:>8.4f}"
             )
-    print("-" * 72)
+    print("-" * 78)
     suma = sum(i.peso for i in items)
-    print(f"{'CAPACIDAD':<16} {'':<30} {suma:>6.2f} {'':>7} {total / 100:>8.4f}")
+    print(f"{'CAPACIDAD':<22} {'':<30} {suma:>6.2f} {'':>7} {total / 100:>8.4f}")
     print(f"\nCAPACIDAD: {total:.2f}")
 
 

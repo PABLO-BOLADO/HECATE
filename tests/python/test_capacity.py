@@ -203,7 +203,9 @@ def test_una_dimension_sin_medir_vale_cero_y_lo_declara() -> None:
     """
     modulo = _modulo()
     items = modulo.calcular()
-    nuevas = [i for i in items if modulo.DIMENSIONES[i.clave] in {"Velocidad", "Inteligencia"}]
+    nuevas = [
+        i for i in items if modulo.DIMENSIONES[i.clave] in {"Velocidad", "Fiabilidad escalable"}
+    ]
     assert len(nuevas) == 10, f"se esperaban 10 ítems nuevos, hay {len(nuevas)}"
     for item in nuevas:
         # Solo se exige el contrato del placeholder mientras la fuente no exista en el repositorio.

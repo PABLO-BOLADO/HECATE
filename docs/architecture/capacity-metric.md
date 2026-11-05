@@ -25,7 +25,7 @@ un fichero de medición con `generado_por` no entra en la fórmula. No hay ítem
 | **Disponibilidad** | **0,12** | por cuántos caminos distintos puede contestar |
 | **Eficiencia** | **0,12** | a qué coste en tokens |
 | **Velocidad** | **0,20** | si no contesta en tiempo de API web, no es un producto (Regla 39) |
-| **Inteligencia** | **0,20** | si no mejora al añadir células, la tesis no existe (Regla 40) |
+| **Fiabilidad escalable** | **0,20** | lo que se demuestra no es que gane inteligencia al añadir nodos, sino que **no la pierde** (ADR 0067) |
 | **Diagnóstico** | **0,12** | cuánto se sabe de lo que **no** funciona — peso positivo a propósito (R33) |
 
 ### Por qué cinco dimensiones al 12 % y no las cuatro al 15 % del enunciado
@@ -129,10 +129,19 @@ Un estado 0 es la afirmación correcta de una capacidad que no se ha demostrado.
 Un `api-latency.json` con `medido: false` **tampoco puntúa**: es un andamio, y un andamio no es una
 medición (Regla 22). Igual para `intelligence-scaling.json`.
 
-### Inteligencia · 0,20 *(nueva en el prompt 73)*
+### Fiabilidad escalable · 0,20 *(era «Inteligencia» hasta el prompt 74)*
 
-Los cuatro componentes de la Regla 40, leídos del punto de **mayor `N`** medido (la inteligencia que
-el sistema demuestra hoy, no la del primer punto del fichero).
+El [ADR 0067](../adr/0067-thesis-reframed.md) renombró la dimensión porque la tesis se reformuló: la
+inteligencia **no** escala con `N` (se midió: `I(2) − I(1) = 0,0213`, `I(3) − I(2) = 0,0034`), y lo
+que sí se demuestra es que el tejido **mantiene** la fiabilidad al añadir nodos.
+
+**Los cuatro nombres de ítem siguen iguales a propósito**, y conviene decirlo antes de que alguien lo
+lea como un descuido: `acierto_del_banco` sigue midiendo el acierto del banco **entero**, no el de las
+tareas fáciles, porque `R(N)` todavía no está medido (es la Fase 4 de la ronda). Cambiar la etiqueta
+sin cambiar la medición sería justo el fraude que la Regla 46 persigue, con otra ropa.
+
+Los cuatro componentes de la Regla 40, leídos del punto de **mayor `N`** medido (la fiabilidad que el
+sistema demuestra hoy, no la del primer punto del fichero).
 
 | ítem | peso | componente | estado hoy | fuente |
 | --- | ---: | --- | ---: | --- |
@@ -162,10 +171,14 @@ el sistema demuestra hoy, no la del primer punto del fichero).
 | Eficiencia | `tokens_por_tarea` | 0,06 | 0,7426 | 0,0446 |
 | Eficiencia | `latencia_p50` | 0,06 | 0,5002 | 0,0300 |
 | Velocidad | los seis ítems | 0,20 | **0,0000** | **0,0000** |
-| Inteligencia | los cuatro ítems | 0,20 | **0,0000** | **0,0000** |
+| Inteligencia † | los cuatro ítems | 0,20 | **0,0000** | **0,0000** |
 | Diagnóstico | `falsaciones_con_artefacto` | 0,06 | 1,0000 | 0,0600 |
 | Diagnóstico | `cero_huerfanos` | 0,06 | 1,0000 | 0,0600 |
 | **capacidad** | | **1,00** | | **0,4072 = 40,72 %** |
+
+† La fila se llamaba `Inteligencia` **cuando se midió este ejemplo** (prompt 73). Se deja el nombre de
+entonces a propósito: reescribir una tabla fechada para que diga el nombre nuevo es reescribir una
+medición, y lo que la dimensión se llama hoy está en la tabla de arriba y en el `compute-capacity.py`.
 
 **La cifra bajó de 62,57 a 40,72 al añadir las dos dimensiones, y es correcto.** No es una regresión:
 es que el instrumento empezó a preguntar dos cosas que antes no preguntaba y la respuesta hoy es
