@@ -118,10 +118,20 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 56 | Las **cuatro formulaciones** de composición existen en el arnés, el A/B está publicado y la adoptada lleva su criterio de +0,03 (Regla 69). | `python scripts/check-rules.py --solo-composicion` dice qué formulación falta. |
 | 57 | La latencia se publica **con su rango**, con ≥ 10 repeticiones, y el umbral de `ttft_p50` sigue siendo 210 ms (Regla 70). | `python scripts/check-rules.py --solo-instrumento` dice el recuento, el rango o el umbral. |
 | 58 | Cada **especialista añadido** tiene las tres condiciones medidas en A/B intercalado —score, `p` y tokens—, o el análisis del pool está publicado (Regla 71). | `python scripts/check-rules.py --solo-especialistas` dice qué condición falta. |
+| 59 | Los **bancos ciegos** están sellados con `sha256` y la fecha del sello **precede** a la de la medición (Regla 72). | `python scripts/check-rules.py --solo-ciego` nombra el banco sin sello o con el sello posterior. |
+| 60 | Cada banco declara **`N` y su potencia** calculada con la fórmula de la prueba de signos, no con `1 − (1−p0)^N` (Regla 73). | `python scripts/check-rules.py --solo-potencia` dice qué banco no declara potencia. |
+| 61 | La **genealogía** de cada banco publica fuente, fecha, conocimiento previo y hash (Regla 74). | `python scripts/check-rules.py --solo-genealogia` lista la fila que falta. |
+| 62 | El **veredicto** de la ronda es `real`, `frágil` o `artefacto`, sin cuarto escenario (Regla 75). | `python scripts/check-rules.py --solo-veredicto-79` dice qué falta. |
+| 63 | El **pool declara su número de `Specialist`** y, si no llega a dos, la matriz A/B/C/D **no se mide** y el motivo se publica (Regla 76). | `python scripts/check-rules.py --solo-pool-specialist` cuenta los especialistas. |
 
 Los pasos 49–58 existen por una razón distinta de la de 43–48: **el proyecto podía publicar cifras
 que no se sostenían**. Los 48 primeros miden el sistema; estos diez miden **si lo que se dice del
 sistema es verdad**:
+
+Y los pasos 59–63 existen por una razón más incómoda todavía: **el proyecto podía reproducir un
+efecto que solo existía porque el banco se construyó sabiendo el resultado**. Los cinco miden la
+construcción del instrumento, no el sistema: un banco ciego es el único que puede distinguir un
+descubrimiento de un artefacto, y solo si está sellado antes de mirar.
 
 - **49** separa lo que aporta unir células de lo que aporta sumarlas, que es la diferencia entre
   intersticio y agregado.

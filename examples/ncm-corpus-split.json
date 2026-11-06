@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 365,
-    "validacion": 39,
+    "train": 404,
+    "validacion": 43,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "09911328a790f9406d8a4421d59cec5c530dcbe7a967dee28159113fa15dba78",
+      "sha256": "96a8ae48fc30632150024f15e5f8986e57af481983c83866086e5d6b63e1d4af",
       "cubo": 21
     },
     {
@@ -454,8 +454,38 @@
       "cubo": 71
     },
     {
+      "ruta": "docs/adr/0101-objective-v4.md",
+      "sha256": "7361d6837ce698db3e7039630169817cde9e072a2d73834e9f9f242bf7fbbdb3",
+      "cubo": 96
+    },
+    {
+      "ruta": "docs/adr/0102-blind-construction.md",
+      "sha256": "2709e3a9b556ea5d8f4f13408186b959c82a31703cdf621e7837e075696db945",
+      "cubo": 71
+    },
+    {
+      "ruta": "docs/adr/0103-statistical-power.md",
+      "sha256": "be9a66a412c53cd33401ba7344858de215250105fbe765d8baa9d26fe6d4dcb1",
+      "cubo": 95
+    },
+    {
+      "ruta": "docs/adr/0104-fragile-or-artifact.md",
+      "sha256": "2db7a4ab06af3cff4d2a8f3deda1feab25ff9ce689cf52326f0339167c89596e",
+      "cubo": 7
+    },
+    {
+      "ruta": "docs/adr/0106-formulacion-cierre.md",
+      "sha256": "4acf19dacf25d2852debaf91853bb78fa5bcb6ba0cd628bb527004213c0d65b2",
+      "cubo": 46
+    },
+    {
+      "ruta": "docs/adr/0107-release-v79.md",
+      "sha256": "4a266d512c740edd341816710697d4a3853dbc951276d4ad9e918b3b1a612103",
+      "cubo": 53
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "1c389ebc8708b829c66f0c8e15227f4fb3753473ff20e58f88045803bbd07a3f",
+      "sha256": "7bcd47f51977c3d3cec7876b158e0459e642b3e0c44ae436d930c603752956b7",
       "cubo": 0
     },
     {
@@ -484,6 +514,11 @@
       "cubo": 56
     },
     {
+      "ruta": "docs/architecture/construccion-ciega.md",
+      "sha256": "a6768302c0457468aabda4e8f6441712d69d66298d3bc2618e17a60c3b83bf97",
+      "cubo": 40
+    },
+    {
       "ruta": "docs/architecture/ncm-harness.md",
       "sha256": "ba26dfd45bf796d6f461b110774fd04902f526320e9664fa255360d6a958bc0a",
       "cubo": 8
@@ -499,8 +534,13 @@
       "cubo": 6
     },
     {
+      "ruta": "docs/architecture/specialized-vs-multipotential-final-v79.md",
+      "sha256": "cfe6139668f6586c68d3dc94f284e6f3c3b97b1590491bce04d40f6c538563ca",
+      "cubo": 39
+    },
+    {
       "ruta": "docs/architecture/specialized-vs-multipotential-final.md",
-      "sha256": "203d6843b2714e1d3fcef3237a86bc6a9ccf5b671e162c2d202767bcd26c4038",
+      "sha256": "8dfaf62c62307e9a6eb3c36f3447518ed8fa280fdb66b2c9897395d81e616734",
       "cubo": 98
     },
     {
@@ -589,14 +629,29 @@
       "cubo": 28
     },
     {
+      "ruta": "docs/benchmarks/ab-formulaciones-v79.md",
+      "sha256": "53be7fd5a171b95a489cf4817273ccd49ec25f0b4a98f1ca6f5b3eb08936f7c1",
+      "cubo": 1
+    },
+    {
       "ruta": "docs/benchmarks/ab-v77.md",
       "sha256": "88fb35b78f373106c8d0b9750a741311b0cf2a08988b7cb4e82666e54fcf4929",
       "cubo": 8
     },
     {
+      "ruta": "docs/benchmarks/ab-v79.md",
+      "sha256": "4ad981fb2f72df1c45fe4d466fab982b8efc08ac3205401af890920983b1e884",
+      "cubo": 95
+    },
+    {
       "ruta": "docs/benchmarks/ab-validated-v381.md",
       "sha256": "0d984ea74400996b058434dd26e6f91a870f649ee6c03893eed03a92fba98754",
       "cubo": 1
+    },
+    {
+      "ruta": "docs/benchmarks/ataque-hipotesis-v79.md",
+      "sha256": "ef532b750df19231af1fa5cf3c116763140b92e7ec1f86dff566f060c57365f2",
+      "cubo": 41
     },
     {
       "ruta": "docs/benchmarks/backend-federation-real.md",
@@ -607,6 +662,16 @@
       "ruta": "docs/benchmarks/backend-federation.md",
       "sha256": "ea34608b8a381f5581890dad69cf6a2a1ef12a033bf30b06fd69d03d5c0ef1b2",
       "cubo": 17
+    },
+    {
+      "ruta": "docs/benchmarks/banco-ciego-v79.md",
+      "sha256": "233bff0a64332da0df98d69ce51953054a3a3f7d91cd5cab78cd34f65257683d",
+      "cubo": 49
+    },
+    {
+      "ruta": "docs/benchmarks/banco-v79-potencia.md",
+      "sha256": "cbcbbe2e1f15053a8bf8f37f8a06e66b266278417cb49e6ca00a605931e4fef1",
+      "cubo": 61
     },
     {
       "ruta": "docs/benchmarks/banda-070-causa-v77.md",
@@ -632,6 +697,46 @@
       "ruta": "docs/benchmarks/casuisticas-v41.md",
       "sha256": "226e13a6d0fd276b616493a56455729db7b7114d879b776caf0588819e961cb8",
       "cubo": 30
+    },
+    {
+      "ruta": "docs/benchmarks/ciego-1-p1-v79.md",
+      "sha256": "1830b14144141af2e776461e9c25ee87383629e24885c35998407933405f2937",
+      "cubo": 36
+    },
+    {
+      "ruta": "docs/benchmarks/ciego-1-p2-v79.md",
+      "sha256": "405c72de78f50e64fc425d7eb524971a135bce008c16efa26f3db2865bb1339a",
+      "cubo": 77
+    },
+    {
+      "ruta": "docs/benchmarks/ciego-1-p3-v79.md",
+      "sha256": "dcdbca33b5a0fdf2f072d7d3896ecfd6495b3aaae4632ef174012ded2bc3d312",
+      "cubo": 30
+    },
+    {
+      "ruta": "docs/benchmarks/ciego-1-p4-v79.md",
+      "sha256": "8dd6a8f54975244b3ecc3b597778ef2572de40df202057dad5d097b8a8385c51",
+      "cubo": 32
+    },
+    {
+      "ruta": "docs/benchmarks/ciego-2-p1-v79.md",
+      "sha256": "da56860771e95508f590c8f001f0006b60d5b2787e19395f54c574c07d2f69a3",
+      "cubo": 74
+    },
+    {
+      "ruta": "docs/benchmarks/ciego-2-p2-v79.md",
+      "sha256": "842567558272efb571c0a7cb69b55d12df390645c3355ee6a952b9ef999ccd89",
+      "cubo": 68
+    },
+    {
+      "ruta": "docs/benchmarks/ciego-2-p3-v79.md",
+      "sha256": "ca9db67d3c7194578cb84b9497086fe314fcf85fc724f7f62c0eec13679a3f5a",
+      "cubo": 75
+    },
+    {
+      "ruta": "docs/benchmarks/ciego-2-p4-v79.md",
+      "sha256": "48a24108d2f8ee5b24d0677d1a85ecc1f23f3e0623ca9790a255377e8b3b6179",
+      "cubo": 4
     },
     {
       "ruta": "docs/benchmarks/clopper-pearson.md",
@@ -660,7 +765,7 @@
     },
     {
       "ruta": "docs/benchmarks/collective-intelligence-v78.md",
-      "sha256": "a30dcfdc02dcbc19260365df5dbf0d70637619d224555d0cd7ee1090d9077e91",
+      "sha256": "650c86003eb094d66018276000e6a87bc74817a88e8d7795f4ea5c7036bc2652",
       "cubo": 59
     },
     {
@@ -670,7 +775,7 @@
     },
     {
       "ruta": "docs/benchmarks/composicion-por-paso-v78.md",
-      "sha256": "e2799ec931d6f149eb33e5154f680b8af2b716bbc0c13da433fbf14bef9a4bdb",
+      "sha256": "b20e25abdb1a774b4906130c862be58effc99d99a5e2edb3910d0ed2bfc17348",
       "cubo": 64
     },
     {
@@ -692,6 +797,11 @@
       "ruta": "docs/benchmarks/context-compression.md",
       "sha256": "ca248da7be08e64741136f346d3e62f7a7199e62cdd09202425561d77239a32c",
       "cubo": 19
+    },
+    {
+      "ruta": "docs/benchmarks/control-negativo-v79.md",
+      "sha256": "8b06970dc2b07c13b45a1b9905fb41f03d968469214b024bb3361663d6c7d978",
+      "cubo": 27
     },
     {
       "ruta": "docs/benchmarks/docker-lab.md",
@@ -789,9 +899,19 @@
       "cubo": 62
     },
     {
+      "ruta": "docs/benchmarks/formulacion-adoptada-v79.md",
+      "sha256": "9bfb09f096696bff7022bb9a40828cd3a1476eac841e58070beaf63e1c006d69",
+      "cubo": 2
+    },
+    {
       "ruta": "docs/benchmarks/free-threading.md",
       "sha256": "259f065f90474a6aaa7a08836904a1d3c731faaaabd2f280139ea4d60c4372b4",
       "cubo": 13
+    },
+    {
+      "ruta": "docs/benchmarks/genealogia-bancos.md",
+      "sha256": "f426905e577cf4ea8bf8ffabfd03ba1a8e1c71f35a3f75803c7c989337797585",
+      "cubo": 77
     },
     {
       "ruta": "docs/benchmarks/gossip-recovery.md",
@@ -812,6 +932,11 @@
       "ruta": "docs/benchmarks/hardware-real.md",
       "sha256": "3cb460ed0672f07d95c6ad250b4cce05e6c030288cfa29c9c27270e219679cf6",
       "cubo": 8
+    },
+    {
+      "ruta": "docs/benchmarks/hipotesis-no-efecto-v79.md",
+      "sha256": "9cc60cbcba26f58bd7b93ccfbe863086064255529c0d835f1fa5991d72ac1421",
+      "cubo": 64
     },
     {
       "ruta": "docs/benchmarks/hybrid-1-v39.md",
@@ -1019,6 +1144,16 @@
       "cubo": 3
     },
     {
+      "ruta": "docs/benchmarks/pool-nuevo-v79.md",
+      "sha256": "0ebff589ee21dd0576c3825314cef7d494399499a8015d3aa8790a1a83a1fb74",
+      "cubo": 30
+    },
+    {
+      "ruta": "docs/benchmarks/pool-v79.md",
+      "sha256": "69feebf2c04d5de3ea8b7bf15b21711d12a71ba2762097cf47336a25186560cf",
+      "cubo": 91
+    },
+    {
       "ruta": "docs/benchmarks/profile-correction-v75.md",
       "sha256": "43653fc37c514736169149fc416f5f5dddf8ccd58335b2a5bf33da94494d5439",
       "cubo": 13
@@ -1094,6 +1229,11 @@
       "cubo": 56
     },
     {
+      "ruta": "docs/benchmarks/sesgo-61-v79.md",
+      "sha256": "1ba97eafb44640abaee2d2453a7e0f066699b6886dc20a040386b5350e042a66",
+      "cubo": 64
+    },
+    {
       "ruta": "docs/benchmarks/shortfall-heterogeneous.md",
       "sha256": "23bc9bf96d4f098a6a2192ca381f7156b1205dbf6f1deaabed3a25c03c73c962",
       "cubo": 49
@@ -1119,6 +1259,11 @@
       "cubo": 20
     },
     {
+      "ruta": "docs/benchmarks/stability-v79.md",
+      "sha256": "05443e2597bc8eaaff932ae1a72d22e58b49eda0acc13b9caf32682477758e5e",
+      "cubo": 31
+    },
+    {
       "ruta": "docs/benchmarks/stress-1000.md",
       "sha256": "b4f17632952973a5c47b528ea800c4f94369141db4ffd10d84babd13b6cc5978",
       "cubo": 16
@@ -1132,6 +1277,11 @@
       "ruta": "docs/benchmarks/tap-to-lora.md",
       "sha256": "0bf538de3b5d63a22690c04bd443b552a5153da503f836bafa2920c521c1bb44",
       "cubo": 56
+    },
+    {
+      "ruta": "docs/benchmarks/tareas-ganadoras-v79.md",
+      "sha256": "d32ec41c1b2368bb931c70f5be181e52d02e2508f43cfb695dace37cd1866d51",
+      "cubo": 13
     },
     {
       "ruta": "docs/benchmarks/telomerase.md",
@@ -1289,6 +1439,11 @@
       "cubo": 33
     },
     {
+      "ruta": "docs/operations/capacity-delta-v79.md",
+      "sha256": "b3fc4c9ae2ce2ecfb593e4f3065036404b19dc476d2f53d152e0b97027855b7c",
+      "cubo": 71
+    },
+    {
       "ruta": "docs/operations/capacity-report-v74.md",
       "sha256": "e5cd5e495f849fcfd9d37bfc8ac550fc3cc086747a04b6774d4834e2f78fbf93",
       "cubo": 62
@@ -1324,6 +1479,11 @@
       "cubo": 72
     },
     {
+      "ruta": "docs/operations/fase-0-closures-v79.md",
+      "sha256": "fc8cff2d18f4bbb58159b96260f3b20ada5ecf4cf38b1f4e792b69a0332acfa3",
+      "cubo": 17
+    },
+    {
       "ruta": "docs/operations/fase-0-v41.md",
       "sha256": "6279fe88f4e1e5a70c63fd725b98d45716dc8757bf0d79af2e8c2cb6d8e8cdc6",
       "cubo": 79
@@ -1349,6 +1509,11 @@
       "cubo": 69
     },
     {
+      "ruta": "docs/operations/fase-1-closures-v79.md",
+      "sha256": "7b3892938dbe7ac2260771479b475b55b1f31eba8e55908417317f8ee2e3af49",
+      "cubo": 6
+    },
+    {
       "ruta": "docs/operations/fase-1-closures.md",
       "sha256": "99ad2dcdb4c512fb71487774f0540a81447091fc1aaa24ced7711ee8d22cefbe",
       "cubo": 19
@@ -1367,6 +1532,11 @@
       "ruta": "docs/operations/fase-2-closures-v77.md",
       "sha256": "b27cde5d28b7226dc535d9ea7dbf90265611a5041f7e23f1fb3f948741c57d4e",
       "cubo": 72
+    },
+    {
+      "ruta": "docs/operations/fase-2-closures-v79.md",
+      "sha256": "12998607461f9c0e1b09bdcf19243553f279e1f43a3b60abe31e0a0b1a66cceb",
+      "cubo": 58
     },
     {
       "ruta": "docs/operations/fase-2-closures.md",
@@ -1394,6 +1564,11 @@
       "cubo": 43
     },
     {
+      "ruta": "docs/operations/fase-3-closures-v79.md",
+      "sha256": "984abed4a23e3542d92169734e812895b9d22993a9343aa1982803dbef80b567",
+      "cubo": 22
+    },
+    {
       "ruta": "docs/operations/fase-3-closures.md",
       "sha256": "6b380c6238a12749efaee7881605c8ac84172ac84dcf741ca0203b9100a43aa7",
       "cubo": 51
@@ -1402,6 +1577,11 @@
       "ruta": "docs/operations/fase-4-closures-v75.md",
       "sha256": "2956806c9cd46a12c93aa043a49887c52f38f06ab9b2ba6b4c0686e975d38122",
       "cubo": 33
+    },
+    {
+      "ruta": "docs/operations/fase-4-closures-v79.md",
+      "sha256": "3e3d1afdcef949d0097be6aee29494a0728ec44032e638f948e3fbbecdaece24",
+      "cubo": 99
     },
     {
       "ruta": "docs/operations/fase-5-closures-v75.md",
@@ -1417,6 +1597,11 @@
       "ruta": "docs/operations/fase-5-closures-v77.md",
       "sha256": "511ae29889e1b461184ac9e47f05395428ec1600c1eb8685827dcc0cbfbffb0c",
       "cubo": 13
+    },
+    {
+      "ruta": "docs/operations/fase-5-closures-v79.md",
+      "sha256": "e7d30d74e64081dbdc60b73e40e2d6191528ce683ef195fedd0ed59613377c12",
+      "cubo": 50
     },
     {
       "ruta": "docs/operations/fase-6-closures-v75.md",
@@ -1559,8 +1744,13 @@
       "cubo": 23
     },
     {
+      "ruta": "docs/operations/prompt79-baseline.md",
+      "sha256": "388155b71ae39d6ff0d159ca5b0db10345b88b4c70254ec6fe7861b94d51409f",
+      "cubo": 44
+    },
+    {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "d21f71cb50269f4830bce54d5bbbe068cc7a07abeba7bbad92c6f61b7d116c6e",
+      "sha256": "1da74e8ccc81f5698ea46206ac9a891cda3a86f923b61091e4b554562f0676f7",
       "cubo": 65
     },
     {
@@ -1612,6 +1802,11 @@
       "ruta": "docs/operations/ticket-audit-v77.md",
       "sha256": "134e8e803cae67ad252139227fe74fa47a75feb7dd4ae1dd4cf63e948bace76a",
       "cubo": 71
+    },
+    {
+      "ruta": "docs/operations/ticket-audit-v79.md",
+      "sha256": "f913ab5eef3aa1e955d00299e8f662850e967085e76749374625e76f19d99eeb",
+      "cubo": 58
     },
     {
       "ruta": "docs/operations/ticket-audit.md",
@@ -1825,7 +2020,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "4ba7a2363d2cb4d7856d32b2e0133e694cdafe876a736216295085bc166a91d7",
+      "sha256": "db07cd52e3725df1fe0d2249a661a6a66053f842490007abacd28a465fc098bb",
       "cubo": 28
     },
     {
@@ -1866,6 +2061,11 @@
       "cubo": 80
     },
     {
+      "ruta": "docs/adr/0105-pool-specialists.md",
+      "sha256": "a95db2e0ee6d5e6522d03714b38682a42bf6929f73e7fd69d3f175c5f6d0ba31",
+      "cubo": 88
+    },
+    {
       "ruta": "docs/architecture/cell-health.md",
       "sha256": "03214d2c80f506c7af0e7622c539cf92064e7529b548663c03f721bb471502d2",
       "cubo": 88
@@ -1884,6 +2084,11 @@
       "ruta": "docs/benchmarks/ab-v76.md",
       "sha256": "6abe981c94759b4f9c67861568595b5e97868ed1233749fbdd4e2028475f69de",
       "cubo": 88
+    },
+    {
+      "ruta": "docs/benchmarks/analisis-49-v79.md",
+      "sha256": "192ae4d96ca938afa6faa5212fd335de6b476a15fca7490a2cb38929ac5bc7da",
+      "cubo": 87
     },
     {
       "ruta": "docs/benchmarks/composite-bank-qc-v76.md",
@@ -1919,6 +2124,11 @@
       "ruta": "docs/benchmarks/instrumento-latencia-v78.md",
       "sha256": "50d0b4abe98bbd14596876310fe7b1906852a800c90eb882f5eeff0ec64b2e71",
       "cubo": 88
+    },
+    {
+      "ruta": "docs/benchmarks/instrumento-latencia-v79.md",
+      "sha256": "4ace324d37a4bef2543b8948c77df8895119490b40df63f9440878391c763ac8",
+      "cubo": 81
     },
     {
       "ruta": "docs/benchmarks/interfaces-v76.md",
@@ -1971,6 +2181,11 @@
       "cubo": 89
     },
     {
+      "ruta": "docs/benchmarks/veredicto-v79.md",
+      "sha256": "657960686e4cba591d5c318106f8e8710452b255b800c8ea0ea4c4a3e397afd7",
+      "cubo": 86
+    },
+    {
       "ruta": "docs/deep-research/latency.md",
       "sha256": "bfd1a2ec7a3927d8a3bed9852b0f1983cae0aad75bca0ac45f05f8f31562183d",
       "cubo": 89
@@ -2017,7 +2232,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "755e6cbd0d1332924b76d7078a8aa4e393e798a523d78449d9edc9a89ca5ad4b",
+      "sha256": "d7b4a2fa75e69ee51d296560bda0f7738b1f9f8217647aa435e6c0940769b849",
       "cubo": 89
     },
     {
@@ -2027,7 +2242,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "439d718b756fab2caa5b42c324050b9957b57b3e11481a81d5bcc86921b7b773",
+      "sha256": "681c492573a129d53de6741b6e1936e1cc1a026a01b8fd4ca67fa5ce5547a785",
       "cubo": 81
     }
   ],

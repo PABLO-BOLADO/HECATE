@@ -9,22 +9,30 @@
 
 ## Estado en cinco líneas
 
-1. Versión **`4.2.0`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
+1. Versión **`4.2.1`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
    PyTorch el de datos, Protobuf el contrato.
 2. **Progreso real `36,56 %`**, con el 79 % del peso en ítems que tienen un comando detrás
    ([`docs/operations/real-progress.md`](../docs/operations/real-progress.md)). La capacidad
-   demostrada de la fórmula es **74,52 %**, y **baja 1,00 punto** en la ronda 78: **−0,89 de
-   definición** (R67, decidido antes de medir) y **−0,11 de sistema** (no atribuible).
-3. La tesis central —**el organismo supera a su mejor célula**— **sigue sin demostrarse**
-   (`metrica_27_tesis`, [ADR 0042](../docs/adr/0042-thesis-v39.md), [ADR 0091](../docs/adr/0091-objective-v3.md)):
-   el efecto aparece en el banco ampliado (`7 de 61`, `p = 0,0078`) y **no en el independiente**
-   (`1 de 49`, `p = 0,50`), y en la ronda 78 se añadió una tercera medición: componer **por paso**
-   sube el ampliado a `11 de 76` (`p = 0,00049`) y da **cero de 68** en validación. Sobre las mismas
-   61 tareas, la fórmula nueva es **peor** (`0,4590 → 0,4061`). **El progreso era el banco creciendo.**
+   demostrada de la fórmula es **74,41 %**. La bajada de esta ronda son **−0,11 puntos** y se publica
+   por R11: los dos bancos ciegos entran en el ítem compuesto y el ítem pasa de **1 de 2**
+   confirmaciones a **1 de 4** ([`capacity-delta-v79.md`](../docs/operations/capacity-delta-v79.md)).
+   R38 se cumple igual —**+2,76 ≥ +2,00** contra `v4.1.0` con los mismos umbrales— porque R38 mide el
+   **release**, no la ronda.
+3. La tesis central —**el organismo supera a su mejor célula**— **no se ha demostrado, y la ronda 79
+   la declara `artefacto`** (`metrica_27_tesis`, [ADR 0104](../docs/adr/0104-fragile-or-artifact.md),
+   [ADR 0107](../docs/adr/0107-release-v79.md)). Dos bancos **ciegos sellados antes de medir**:
+   **3 de 50 (`p = 0,125`)** y **1 de 59 (`p = 0,500`)**, con el **control negativo empatando con la
+   señal** en los dos. El efecto solo vive en el banco que se construyó para encontrarlo
+   (`7 de 61`, `p = 0,0078`; `11 de 76` por paso, `p = 0,00049`) y **desaparece al cambiar de banco**.
+   La genealogía lo cierra: `40 ⊆ 61`, `61 ⊆ 76`, `49 ⊆ 68` — **antes de esta ronda no existía
+   ninguna réplica independiente**. La potencia del banco de 61 es **0,844**, así que **no era un
+   problema de tamaño**. **El progreso era el banco creciendo.**
 4. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
    ejecuta y no hay una segunda máquina física.
-5. La única puerta es **`bash scripts/verify.sh`**, **58 pasos**, local (53 con `SKIP_RUST=1`). No hay
-   CI en la nube y no se acepta: un runner de dos núcleos no puede medir un factor de latencia.
+5. La única puerta es **`bash scripts/verify.sh`**, **63 pasos**, local (58 con `SKIP_RUST=1`, 56 con
+   `SKIP_PYTHON=1`, 46 con las dos). No hay CI en la nube y no se acepta: un runner de dos núcleos no
+   puede medir un factor de latencia. **Los cuatro números viajan juntos**: añadir un paso sin
+   renumerar los cuatro es una cifra inventada en la salida que lee el operador.
 
 ## Las dos lecciones que más caro han costado
 
@@ -36,6 +44,12 @@
   las tareas que una célula sola resuelve; una regla de puntuación más blanda **deja pasar más
   tareas** y el recuento sube sin que el sistema mejore. La comparación se hace **sobre la
   intersección**.
+- **Un banco que se construye sabiendo el resultado encuentra el resultado.** Los siete bancos del
+  proyecto eran **superconjuntos unos de otros** (`40 ⊆ 61 ⊆ 76`, `49 ⊆ 68`): no había ni una réplica
+  independiente y «confirmar» era confirmar lo ya confirmado. Y el control negativo decide: si
+  barajar `requires` **iguala** la señal —3 contra 3, 1 contra 1—, lo que se mide no es la señal
+  ([ADR 0104](../docs/adr/0104-fragile-or-artifact.md)). El banco se sella **antes** de medir o no
+  es ciego (R72).
 
 
 ## Qué leer antes de tocar nada
@@ -44,10 +58,11 @@
 | --- | --- |
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la foto real, con fuente por fila |
-| [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las once reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 58 pasos y qué comprueba cada uno |
+| [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las reglas, con su porqué y su comando |
+| [`docs/verify.md`](../docs/verify.md) | los 63 pasos y qué comprueba cada uno |
+| [`docs/operations/capacity-delta-v79.md`](../docs/operations/capacity-delta-v79.md) | por qué la cifra baja y no se esconde (R11, R38) |
 
-## Las once reglas, una línea cada una
+## Las reglas, una línea cada una
 
 R1 · **Cero stubs.** Nada de `todo!()`, `unimplemented!()` ni un verde que no compare con nada.
 R2 · **Cero CI en la nube.** `scripts/verify.sh` es la única puerta.
@@ -61,6 +76,11 @@ métrica; si no, se cierra falsándolo con una medición.
 R9 · **Un test flaky se arregla, no se marca.** Mediana o umbral relativo; nunca `skip`.
 R10 · **Hardware bloqueado se documenta, no se simula.** Lo simulado se declara como simulado.
 R11 · **El porcentaje real se recalcula con evidencia.** Si una métrica baja, se publica la bajada.
+R72 · **La construcción ciega se demuestra, no se declara.** El sello va sellado antes de medir.
+R73 · **La potencia se calcula antes de concluir.** La potencia es `P(X ≥ 5)`, no `1 − (1 − p₀)ᴺ`.
+R74 · **La independencia se comprueba por plantilla, no solo por texto exacto.**
+R75 · **O `efecto real`, o `fragil`, o `artefacto`.** No hay cuarto veredicto.
+R76 · **La matriz A/B/C/D exige dos Specialist.** Con uno vale cero por construcción.
 
 Cada una tiene su comprobación en `scripts/check-rules.py`, que es el paso 23 de `verify.sh`.
 
@@ -97,7 +117,7 @@ bash scripts/count-tests.sh            # recalcula examples/metrics.json
 python scripts/sync_metrics.py         # propaga las cifras a la documentación
 python scripts/build-corpus-split.py   # split del corpus del NCM
 git add -A
-bash scripts/verify.sh                 # 58 pasos, aborta al primero que falle
+bash scripts/verify.sh                 # 63 pasos, aborta al primero que falle
 ```
 
 Detalles que cuestan una hora si se descubren a la mitad:

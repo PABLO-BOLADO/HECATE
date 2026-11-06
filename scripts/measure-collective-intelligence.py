@@ -527,12 +527,29 @@ def main() -> int:  # noqa: PLR0912, PLR0915
             "paso; p3 = primera frase de cada paso; p4 = como p2 pero eligiendo por confianza"
         ),
     )
+    parser.add_argument(
+        "--volcado",
+        default=VOLCADO,
+        help=(
+            "volcado de respuestas de las celulas. Por defecto el de las 140 tareas del banco de "
+            "calidad; los bancos ciegos traen el suyo, medido sobre su propia fuente"
+        ),
+    )
+    parser.add_argument(
+        "--banco-compuesto",
+        default="",
+        help=(
+            "mide ESTE banco ya construido en vez de construir uno desde judge-tasks.json. Es lo "
+            "que exige R72: el banco ciego se sella antes de medir, asi que sus pares no los "
+            "puede elegir este script despues de ver los resultados"
+        ),
+    )
     args = parser.parse_args()
     truncar: int | None = int(args.truncar) if args.truncar else None
     salida_banco, salida_medicion, salida_control = _salidas(str(args.sufijo))
 
     banco = leer(BANCO)["tareas"]  # type: ignore[index]
-    volcado = leer(VOLCADO)
+    volcado = leer(str(args.volcado))
     perfil = leer(PERFIL)
     holm = _holm(leer(HOLM))  # type: ignore[arg-type]
     respuestas = respuestas_por_tarea(volcado)  # type: ignore[arg-type]
@@ -549,16 +566,25 @@ def main() -> int:  # noqa: PLR0912, PLR0915
         detalle = ", ".join(nichos.get(celda, [])) or "—"
         print(f"  {celda:22s} {roles[celda]:15s} nichos: {detalle}")
 
-    construidas = construir(
-        banco,
-        ganadores,  # type: ignore[arg-type]
-        int(args.por_par),
-        int(args.desde),
-        invertir=bool(args.invertir_pares),
-        homogeneo=bool(args.formato_homogeneo),
-    )
-    print(f"\n== banco: {len(construidas)} tareas compuestas construidas ==")
-
+    if args.banco_compuesto:
+        # R72: el banco ciego se sella ANTES de medir. Construirlo aqui, despues de conocer los
+        # ganadores por categoria, seria exactamente el sesgo que esta ronda intenta aislar: los
+        # pares los elegiria el mismo script que sabe que celula gana cada dimension.
+        sellado = leer(str(args.banco_compuesto))
+        construidas = list(sellado["tareas"])  # type: ignore[index]
+        print(
+            f"\n== banco: {len(construidas)} tareas compuestas leidas de {args.banco_compuesto} =="
+        )
+    else:
+        construidas = construir(
+            banco,
+            ganadores,  # type: ignore[arg-type]
+            int(args.por_par),
+            int(args.desde),
+            invertir=bool(args.invertir_pares),
+            homogeneo=bool(args.formato_homogeneo),
+        )
+        print(f"\n== banco: {len(construidas)} tareas compuestas construidas ==")
     # Una sola pasada del juez: cada celula sola y el tejido, para todas las tareas.
     juez = EmbeddingJudge()
     juez.cargar()

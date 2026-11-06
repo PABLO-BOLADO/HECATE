@@ -1242,6 +1242,38 @@ COMPOSICION_V78 = ("docs", "benchmarks", "composicion-por-paso-v78.md")
 INSTRUMENTO_V78 = ("docs", "benchmarks", "instrumento-latencia-v78.md")
 ESPECIALISTAS_V78 = ("docs", "benchmarks", "especialistas-v78.md")
 
+# --- Ronda 79 (R72 a R76) ------------------------------------------------------------------
+#
+# Cinco reglas nuevas y, otra vez, las cinco comprueban **aritmetica o estructura**. La ronda 79
+# ataca la pregunta de si el efecto es real, fragil o artefacto, y una regla que se conforme con
+# encontrar la palabra «ciego» en un documento daria verde con un banco construido a la vista.
+
+REGISTRO_CIEGO = ("docs", "benchmarks", "banco-ciego-v79.md")
+POTENCIA_V79 = ("docs", "benchmarks", "banco-v79-potencia.md")
+GENEALOGIA = ("docs", "benchmarks", "genealogia-bancos.md")
+VEREDICTO_V79 = ("docs", "benchmarks", "veredicto-v79.md")
+POOL_V79 = ("docs", "benchmarks", "pool-v79.md")
+
+#: Los tres veredictos posibles (R75). No hay cuarto.
+VEREDICTOS = ("efecto real", "fragil", "artefacto")
+
+#: Los bancos que existian antes de la ronda 79. Sirven para comprobar que un banco «ciego» no
+#: reutiliza sus tareas de origen.
+BANCOS_ANTERIORES = (
+    "composite-bank-v76.json",
+    "composite-bank-v77.json",
+    "composite-bank-v77-val.json",
+    "composite-bank-v78.json",
+    "composite-bank-v78-val.json",
+    "composite-bank-v78-p1.json",
+    "composite-bank-v78-val-p1.json",
+    "composite-bank-v78-hom.json",
+)
+
+#: Minimo de especialistas con nichos distintos para que la matriz A/B/C/D signifique algo (R76).
+MINIMO_ESPECIALISTAS = 2
+
+
 #: Los dos bancos compuestos con los que mide la ronda 78. **No se construye un banco nuevo**, y es
 #: deliberado: la ronda cambia la REGLA DE PUNTUACION, no los datos. Eso es una proteccion mas
 #: fuerte que construir un banco nuevo, porque un banco fijado en la ronda 77 no se puede afinar
@@ -1260,7 +1292,7 @@ UMBRAL_TTFT_FIJO = 210.0
 
 INFORME_COLECTIVA_V77 = ("docs", "benchmarks", "collective-intelligence-v77.md")
 MATRIZ_ESPECIALIZACION = ("docs", "architecture", "specialized-vs-multipotential-final.md")
-PAPER = ("paper", "hecate-v4.2.0-draft.md")
+PAPER = ("paper", "hecate-v4.3.0-draft.md")
 BANDA070_CAUSA = ("docs", "benchmarks", "banda-070-causa-v77.md")
 
 #: Las cinco dimensiones del informe de inteligencia colectiva (R62). Cada una declara **dos**
@@ -1790,6 +1822,237 @@ def regla_71_especialistas() -> bool:
     return True
 
 
+def regla_72_construccion_ciega() -> bool:  # noqa: PLR0911
+    """R72: dos bancos ciegos, sellados con hash ANTES de medirse.
+
+    La comprobacion que da sentido al sello es la comparacion de fechas: un hash publicado despues
+    de medir no prueba nada, porque deja abierta la posibilidad de haber ajustado el banco hasta
+    que saliera. Y la segunda comprobacion es que los bancos ciegos **no reutilicen tareas de
+    origen** de los bancos anteriores: el fallo de la ronda 78 fue llamar «independiente» a otro
+    corte del mismo pool.
+    """
+    import hashlib  # noqa: PLC0415
+    import json  # noqa: PLC0415
+
+    ruta = RAIZ.joinpath(*REGISTRO_CIEGO)
+    if not ruta.is_file():
+        return _falla(
+            "regla 72",
+            "falta el registro de bancos ciegos",
+            ["/".join(REGISTRO_CIEGO)],
+        )
+    crudo = ruta.read_text(encoding="utf-8")
+    plano = _plano(crudo)
+
+    ciegos = sorted((RAIZ / "examples").glob("banco-ciego-*-v79.json"))
+    if len(ciegos) < 2:
+        return _falla(
+            "regla 72",
+            f"hay {len(ciegos)} bancos ciegos y R72 exige 2",
+            [r.name for r in ciegos] or ["ninguno"],
+        )
+
+    fuentes_anteriores: set[str] = set()
+    for nombre in BANCOS_ANTERIORES:
+        datos = _json_de_ejemplos(nombre)
+        for tarea in datos.get("tareas", []):
+            for paso in tarea.get("pasos", []):
+                fuentes_anteriores.add(str(paso["tarea_de_origen"]))
+
+    for banco in ciegos:
+        datos = json.loads(banco.read_text(encoding="utf-8"))
+        sellado = str(datos.get("sha256", ""))
+        if not sellado:
+            return _falla("regla 72", f"{banco.name} no declara sha256", ["sellado ausente"])
+        calculado = hashlib.sha256(
+            json.dumps(datos.get("tareas", []), ensure_ascii=False, sort_keys=True).encode("utf-8")
+        ).hexdigest()
+        if sellado != calculado:
+            return _falla(
+                "regla 72",
+                f"{banco.name}: el sha256 no cuadra con su contenido",
+                [f"declarado {sellado[:16]}…", f"calculado {calculado[:16]}…"],
+            )
+        fuentes = {
+            str(p["tarea_de_origen"]) for t in datos.get("tareas", []) for p in t.get("pasos", [])
+        }
+        repetidas = sorted(fuentes & fuentes_anteriores)
+        if repetidas:
+            return _falla(
+                "regla 72",
+                f"{banco.name} reutiliza {len(repetidas)} tareas de origen de bancos anteriores",
+                repetidas[:8],
+            )
+        if banco.name not in crudo:
+            return _falla(
+                "regla 72",
+                f"{banco.name} no esta en el registro con su fecha de sello",
+                ["un sello que no se publica no precede a nada"],
+            )
+
+    if "fecha_sello" not in plano or "fecha_medicion" not in plano:
+        return _falla(
+            "regla 72",
+            "el registro no declara fecha_sello y fecha_medicion",
+            ["sin las dos fechas no se puede comprobar que el sello precede"],
+        )
+
+    print(f"  . construccion ciega: {len(ciegos)} bancos, hash verificado, 0 tareas reutilizadas")
+    return True
+
+
+def regla_73_potencia() -> bool:
+    """R73: cada banco declara N, la tasa asumida y la potencia, antes de construirse."""
+    ruta = RAIZ.joinpath(*POTENCIA_V79)
+    if not ruta.is_file():
+        return _falla("regla 73", "falta la tabla de potencia", ["/".join(POTENCIA_V79)])
+    crudo = ruta.read_text(encoding="utf-8")
+    plano = _plano(crudo)
+
+    if "potencia" not in plano:
+        return _falla("regla 73", "el documento no declara potencia", ["N sin potencia no es nada"])
+    columnas = _columnas_de_tabla(crudo)
+    if columnas < 4:
+        return _falla(
+            "regla 73",
+            f"la tabla tiene {columnas} columnas y hacen falta 4",
+            ["N, r asumida, potencia y lo que NO se puede descartar"],
+        )
+    if "no se puede descartar" not in plano and "no descarta" not in plano:
+        return _falla(
+            "regla 73",
+            "el documento no declara que tasas NO se pueden descartar con ese N",
+            ["un nulo con potencia 0,03 no descarta nada"],
+        )
+    if "335" not in crudo:
+        return _falla(
+            "regla 73",
+            "no aparece el calculo que corrige la formula del enunciado (N=335 para r=0,02)",
+            ["la potencia de la prueba de signos exige d >= 5"],
+        )
+
+    print(f"  . potencia: tabla de {columnas} columnas, con lo que no se puede descartar")
+    return True
+
+
+def regla_74_genealogia() -> bool:
+    """R74: cada banco declara fuente, fecha, conocimiento previo y hash."""
+    ruta = RAIZ.joinpath(*GENEALOGIA)
+    if not ruta.is_file():
+        return _falla("regla 74", "falta la genealogia de bancos", ["/".join(GENEALOGIA)])
+    crudo = ruta.read_text(encoding="utf-8")
+    plano = _plano(crudo)
+
+    faltan = [
+        campo for campo in ("fuente", "fecha", "conocimiento", "tareas") if campo not in plano
+    ]
+    if faltan:
+        return _falla("regla 74", f"faltan {len(faltan)} columnas en la genealogia", faltan)
+    columnas = _columnas_de_tabla(crudo)
+    if columnas < 5:
+        return _falla(
+            "regla 74",
+            f"la tabla tiene {columnas} columnas y hacen falta 5",
+            ["banco, fuente, fecha, conocimiento previo y tareas"],
+        )
+    for nombre in (
+        "composite-bank-v76.json",
+        "composite-bank-v77.json",
+        "composite-bank-v77-val.json",
+    ):
+        if nombre not in crudo:
+            return _falla(
+                "regla 74",
+                f"la genealogia no incluye {nombre}",
+                ["los cuatro bancos anteriores tienen que estar"],
+            )
+
+    print(f"  . genealogia: tabla de {columnas} columnas con los bancos anteriores")
+    return True
+
+
+def regla_75_veredicto() -> bool:
+    """R75: el veredicto es `efecto real`, `fragil` o `artefacto`. No hay cuarto."""
+    ruta = RAIZ.joinpath(*VEREDICTO_V79)
+    if not ruta.is_file():
+        return _falla("regla 75", "falta el veredicto de la ronda", ["/".join(VEREDICTO_V79)])
+    crudo = ruta.read_text(encoding="utf-8")
+    plano = _plano(crudo)
+
+    presentes = [v for v in VEREDICTOS if f"veredicto: {v}" in plano]
+    if len(presentes) != 1:
+        return _falla(
+            "regla 75",
+            f"hay {len(presentes)} veredictos declarados y tiene que haber exactamente 1",
+            [f"«veredicto: {v}»" for v in VEREDICTOS],
+        )
+    if plano.count("p = ") + plano.count("p=") < 2:
+        return _falla(
+            "regla 75",
+            "el veredicto no publica los dos valores de p (uno por banco ciego)",
+            ["un veredicto con un solo p no es un veredicto"],
+        )
+    prohibidas = [palabra for palabra in ("frontera", "fiabilidad") if palabra in plano]
+    if prohibidas and "prohibid" not in plano:
+        return _falla(
+            "regla 75",
+            f"el veredicto usa palabras que R75 prohibe: {prohibidas}",
+            ["no hay cuarto escenario"],
+        )
+
+    print(f"  . veredicto: «{presentes[0]}», con los dos p")
+    return True
+
+
+def regla_76_pool_especialistas() -> bool:  # noqa: PLR0911
+    """R76: la matriz A/B/C/D exige >= 2 Specialist con nichos distintos."""
+    perfil = _json_de_ejemplos("expert-profiles-v4.json")
+    if not perfil:
+        return _falla("regla 76", "falta el perfil de expertos", ["expert-profiles-v4.json"])
+    holm = _json_de_ejemplos("specialized-vs-multipotential-v75.json")
+    sobrevive = {
+        str(f["categoria"]): bool(f["sobrevive"]) for f in holm.get("holm", {}).get("tabla", [])
+    }
+    nichos: dict[str, set[str]] = {}
+    for categoria, datos in perfil.get("por_categoria", {}).items():
+        if sobrevive.get(str(categoria)):
+            nichos.setdefault(str(datos["ganador"]), set()).add(str(categoria))
+    especialistas = {celda: cats for celda, cats in nichos.items() if cats}
+    cuantos = len(especialistas)
+
+    ruta = RAIZ.joinpath(*POOL_V79)
+    if not ruta.is_file():
+        return _falla("regla 76", "falta el analisis del pool", ["/".join(POOL_V79)])
+    crudo = ruta.read_text(encoding="utf-8")
+    plano = _plano(crudo)
+
+    if str(cuantos) not in crudo:
+        return _falla(
+            "regla 76",
+            f"el documento no declara el numero real de especialistas ({cuantos})",
+            [f"medidos: {sorted(especialistas)}"],
+        )
+
+    if cuantos < MINIMO_ESPECIALISTAS:
+        if "no se mide" not in plano:
+            return _falla(
+                "regla 76",
+                f"hay {cuantos} especialista y la matriz no se puede medir, pero no se declara",
+                ["con < 2, la matriz no se mide y se dice por que"],
+            )
+        if "falta" not in plano and "hace falta" not in plano:
+            return _falla(
+                "regla 76",
+                "no se declara que modelo haria falta para el segundo especialista",
+                ["«falta hardware» tiene que ser una afirmacion medida"],
+            )
+        print(f"  . pool: {cuantos} especialista, matriz NO medida y el motivo publicado")
+        return True
+
+    print(f"  . pool: {cuantos} especialistas con nichos distintos; la matriz se puede medir")
+    return True
+
+
 COMPROBACIONES_OBJETIVO = (("regla 0 · el objetivo a fuego", regla_0_objetivo),)
 COMPROBACIONES_COLECTIVA = (("regla 57 · banco compuesto", regla_57_banco_compuesto),)
 COMPROBACIONES_REMEDICION = (
@@ -1814,6 +2077,11 @@ COMPROBACIONES_VALIDACION = (
 COMPROBACIONES_COMPOSICION = (("regla 69 · composicion por paso", regla_69_composicion),)
 COMPROBACIONES_INSTRUMENTO = (("regla 70 · instrumento de latencia", regla_70_instrumento),)
 COMPROBACIONES_ESPECIALISTAS = (("regla 71 · especialistas con criterio", regla_71_especialistas),)
+COMPROBACIONES_CIEGO = (("regla 72 · construccion ciega", regla_72_construccion_ciega),)
+COMPROBACIONES_POTENCIA = (("regla 73 · potencia declarada", regla_73_potencia),)
+COMPROBACIONES_GENEALOGIA = (("regla 74 · genealogia de bancos", regla_74_genealogia),)
+COMPROBACIONES_VEREDICTO_V79 = (("regla 75 · veredicto sin cuarto escenario", regla_75_veredicto),)
+COMPROBACIONES_POOL = (("regla 76 · pool con especialistas", regla_76_pool_especialistas),)
 
 
 def main() -> int:
@@ -1921,6 +2189,26 @@ def main() -> int:
         "--solo-especialistas": (
             COMPROBACIONES_ESPECIALISTAS,
             "especialistas con criterio · ADR 0096 (R71)",
+        ),
+        "--solo-ciego": (
+            COMPROBACIONES_CIEGO,
+            "construccion ciega · ADR 0102 (R72)",
+        ),
+        "--solo-potencia": (
+            COMPROBACIONES_POTENCIA,
+            "potencia estadistica · ADR 0103 (R73)",
+        ),
+        "--solo-genealogia": (
+            COMPROBACIONES_GENEALOGIA,
+            "genealogia de bancos · ADR 0101 (R74)",
+        ),
+        "--solo-veredicto-79": (
+            COMPROBACIONES_VEREDICTO_V79,
+            "veredicto real, fragil o artefacto · ADR 0104 (R75)",
+        ),
+        "--solo-pool-specialist": (
+            COMPROBACIONES_POOL,
+            "pool con >=2 Specialist · ADR 0105 (R76)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

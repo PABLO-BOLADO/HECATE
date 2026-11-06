@@ -92,12 +92,17 @@ class Tarea:
     categoria: str
 
 
-def cargar_tareas() -> list[Tarea]:
-    """Extrae las cien tareas del banco escrito en Rust.
+def cargar_tareas(banco: Path | None = None) -> list[Tarea]:
+    """Extrae las cien tareas del banco escrito en Rust, o de una fuente JSON.
 
     Se lee el `.rs` con una expresion regular en vez de exportarlo desde Rust porque el banco es una
     tabla constante sin dependencias, y montar un binario generador solo para esto seria una pieza
     mas que mantener sincronizada. La categoria se lee para el desglose del informe.
+
+    Args:
+        banco: Fuente JSON alternativa (`{"tareas": [{id, prompt, categoria}]}`). Sirve para medir
+            un banco ciego sin tocar el `.rs`, que esta congelado con sus 140 tareas publicadas.
+            Con `None` se lee el banco de Rust y se exigen las 140.
 
     Returns:
         Las tareas, en el orden del banco.
@@ -105,6 +110,16 @@ def cargar_tareas() -> list[Tarea]:
     Raises:
         SystemExit: Si el banco no tiene la forma esperada.
     """
+    if banco is not None:
+        datos = json.loads(banco.read_text(encoding="utf-8"))
+        tareas = [
+            Tarea(id=str(t["id"]), prompt=str(t["prompt"]), categoria=str(t["categoria"]))
+            for t in datos["tareas"]
+        ]
+        if not tareas:
+            raise SystemExit(f"{banco} no tiene tareas")
+        return tareas
+
     texto = BANCO.read_text(encoding="utf-8")
     cuerpo = texto.split("pub const TAREAS")[1].split("\n];")[0]
     tareas = [
@@ -355,6 +370,78 @@ def componer_volcado(
     }
 
 
+def _volcar(
+    tareas: int,
+    filas: list[dict[str, object]],
+    destino: Path,
+    celdas: set[str],
+) -> None:
+    """Escribe el volcado con lo medido hasta ahora.
+
+    Se llama **tras cada celula**, no al final. Un volcado de 294 medidas tarda minutos; escribirlo
+    solo al terminar convierte cualquier cierre de ventana en trabajo perdido. El veredicto
+    publicado se conserva para que reanudar no borre la cifra que el informe tiene escrita.
+
+    Args:
+        tareas: Cuantas tareas tiene el banco.
+        filas: Filas medidas hasta ahora.
+        destino: Fichero de salida.
+        celdas: Identificadores de las celdas ya completas.
+    """
+    # Las celdas se deducen **tambien** de las filas. Es lo que hace el volcado autorreparable: si
+    # un registro anterior declaro menos celdas de las que tiene (paso una vez), la siguiente
+    # escritura lo corrige sola en vez de volver a medir seis motores para arreglar un contador.
+    vistas = {str(fila["celda"]) for fila in filas}
+    completas = set(celdas) | vistas
+    volcado = {
+        "tareas": tareas,
+        "celdas": [
+            {"id": nombre, "fichero": fichero} for nombre, fichero in CELULAS if nombre in completas
+        ],
+        "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+        "veredicto": veredicto_previo(destino),
+        "filas": filas,
+    }
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(
+        json.dumps(volcado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+
+
+def _reanudar(destino: Path) -> tuple[list[dict[str, object]], set[str]]:
+    """Lee el volcado existente y devuelve las filas limpias y las celdas ya medidas.
+
+    Deduplica por `(tarea, celda)`: si una corrida se interrumpe a mitad de una celula y se reanuda,
+    esa celula queda con filas de dos pasadas, y sumarlas contaria dos veces la misma tarea. Se
+    conserva la **primera** medicion de cada par, que es la que se hizo antes de conocer un
+    resultado. Y las celdas se deducen de las filas, no del campo `celdas`: una vez el campo declaro
+    menos celdas de las que habia y reanudar habria vuelto a medir seis motores para arreglar un
+    contador.
+
+    Args:
+        destino: Volcado existente.
+
+    Returns:
+        Las filas sin duplicados y los identificadores de celda ya completos.
+    """
+    existente = json.loads(destino.read_text(encoding="utf-8"))
+    crudas = list(existente.get("filas", []))
+    vistas: set[tuple[str, str]] = set()
+    filas: list[dict[str, object]] = []
+    for fila in crudas:
+        clave = (str(fila["tarea"]), str(fila["celda"]))
+        if clave in vistas:
+            continue
+        vistas.add(clave)
+        filas.append(fila)
+    if len(filas) != len(crudas):
+        print(f"aviso: {len(crudas) - len(filas)} filas duplicadas descartadas")
+    hechas = {str(c["id"]) for c in existente.get("celdas", [])} | {
+        str(fila["celda"]) for fila in filas
+    }
+    return filas, hechas
+
+
 def main() -> int:
     """Mide las tres celulas y escribe el volcado.
 
@@ -364,6 +451,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", type=Path, default=SALIDA)
     parser.add_argument("--limite", type=int, default=0, help="usa solo las N primeras tareas")
+    parser.add_argument(
+        "--banco",
+        type=Path,
+        default=None,
+        help=(
+            "mide esta fuente JSON en vez de las 140 tareas del banco de Rust. Es lo que usan los "
+            "bancos ciegos: el `.rs` esta congelado con sus 140 tareas publicadas y anadirle "
+            "tareas nuevas cambiaria la cifra que el informe tiene escrita"
+        ),
+    )
+    parser.add_argument(
+        "--reanudar",
+        action="store_true",
+        help=(
+            "conserva las celdas ya medidas del volcado existente y mide solo las que faltan. "
+            "El volcado se escribe TRAS CADA CELULA, asi que cerrar el terminal a mitad ya no "
+            "pierde el trabajo hecho"
+        ),
+    )
     parser.add_argument(
         "--solo",
         default="",
@@ -375,16 +481,36 @@ def main() -> int:
     )
     argumentos = parser.parse_args()
 
-    tareas = cargar_tareas()
+    if argumentos.banco is not None:
+        argumentos.banco = argumentos.banco.resolve()
+    tareas = cargar_tareas(argumentos.banco)
     if argumentos.limite > 0:
         tareas = tareas[: argumentos.limite]
-    print(f"{len(tareas)} tareas x {len(CELULAS)} celulas = {len(tareas) * len(CELULAS)} medidas")
+    origen = argumentos.banco.name if argumentos.banco is not None else BANCO.name
+    print(
+        f"{len(tareas)} tareas de {origen} x {len(CELULAS)} celulas "
+        f"= {len(tareas) * len(CELULAS)} medidas"
+    )
 
-    previo = leer_previo(argumentos.json, argumentos.solo)
+    # `leer_previo` solo valida el uso de `--solo`: aborta si el volcado no existe o si la celula
+    # ya estaba medida. El valor que devuelve no se usa porque el volcado se arma en `_volcar`.
+    leer_previo(argumentos.json, argumentos.solo)
 
+    # Reanudacion. Un volcado de 294 medidas tarda minutos y si el terminal se cierra a mitad se
+    # pierde todo, porque antes solo se escribia al final. Ahora **se vuelca tras cada celula** y se
+    # salta las que ya estan: volver a medir celdas hechas no anade informacion, solo otra pasada
+    # con otra temperatura de maquina, y haria incomparables dos informes.
+    hechas: set[str] = set()
     filas: list[dict[str, object]] = []
+    if argumentos.reanudar and argumentos.json.is_file():
+        filas, hechas = _reanudar(argumentos.json)
+        print(f"reanudando: {len(hechas)} celdas ya medidas, {len(filas)} filas conservadas")
+
     for indice, (nombre, fichero) in enumerate(CELULAS):
         if argumentos.solo and nombre != argumentos.solo:
+            continue
+        if nombre in hechas:
+            print(f"{nombre}: ya medida, se salta")
             continue
         motor = Motor(nombre, fichero, PUERTO_BASE + indice)
         arranque = time.perf_counter()
@@ -399,12 +525,14 @@ def main() -> int:
         finally:
             motor.parar()
             time.sleep(2.0)
+        # El acumulador se actualiza **antes** de volcar: si no, el registro declara menos celdas de
+        # las que contiene y `--reanudar` volveria a medir lo ya medido.
+        hechas.add(nombre)
+        # Volcado parcial: si el proceso muere aqui, lo medido hasta ahora esta en disco.
+        _volcar(len(tareas), filas, argumentos.json, hechas)
+        print(f"  volcado parcial: {len(filas)} filas, {len(hechas)} celdas")
 
-    volcado = componer_volcado(len(tareas), filas, previo, argumentos.solo, argumentos.json)
-    argumentos.json.parent.mkdir(parents=True, exist_ok=True)
-    argumentos.json.write_text(
-        json.dumps(volcado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _volcar(len(tareas), filas, argumentos.json, hechas)
     print(f"escrito {argumentos.json} con {len(filas)} filas")
     return 0
 

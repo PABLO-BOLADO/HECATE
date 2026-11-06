@@ -1,0 +1,382 @@
+{
+  "regla": "R72 · fuente neutral A · vida cotidiana, geografia, musica, unidades, comidas, animales",
+  "declarada": "2026-11-06",
+  "nota": "Escrita ANTES de construir el banco ciego 1 y sin consultar los resultados de ninguna ronda. El contenido no coincide literalmente con judge-tasks.json, pero SI repetia la tupla de enteros de 6 items, asi que esas 6 tareas se sustituyeron el 2026-11-06 antes de sellar y antes de medir; el detalle esta en `reparaciones`. La reutilizacion de plantilla que queda (49,0 %) se concentra en las categorias aritmeticas, que estan atadas a plantilla por naturaleza. Ver docs/benchmarks/independencia-fuentes-v79.md.",
+  "categorias": [
+    "codigo",
+    "conocimiento",
+    "creatividad",
+    "depuracion",
+    "matematicas",
+    "razonamiento",
+    "uso_herramientas"
+  ],
+  "tareas": [
+    {
+      "id": "a-c01",
+      "categoria": "codigo",
+      "prompt": "Como se escribe un comentario de una linea en Python",
+      "referencia": "# comentario"
+    },
+    {
+      "id": "a-c02",
+      "categoria": "codigo",
+      "prompt": "Que palabra clave crea una clase en Python",
+      "referencia": "class"
+    },
+    {
+      "id": "a-c03",
+      "categoria": "codigo",
+      "prompt": "Como se convierte un texto a entero en Python",
+      "referencia": "int(texto)"
+    },
+    {
+      "id": "a-c04",
+      "categoria": "codigo",
+      "prompt": "Que estructura permite guardar pares clave valor en Python",
+      "referencia": "dict"
+    },
+    {
+      "id": "a-c05",
+      "categoria": "codigo",
+      "prompt": "Como se importa solo una funcion de un modulo en Python",
+      "referencia": "from modulo import funcion"
+    },
+    {
+      "id": "a-c06",
+      "categoria": "codigo",
+      "prompt": "Que operador comprueba igualdad estricta en JavaScript",
+      "referencia": "==="
+    },
+    {
+      "id": "a-c07",
+      "categoria": "codigo",
+      "prompt": "Como se declara una constante en JavaScript",
+      "referencia": "const"
+    },
+    {
+      "id": "a-k01",
+      "categoria": "conocimiento",
+      "prompt": "Cual es el oceano mas grande del mundo",
+      "referencia": "Pacifico"
+    },
+    {
+      "id": "a-k02",
+      "categoria": "conocimiento",
+      "prompt": "Cuantos continentes hay",
+      "referencia": "7"
+    },
+    {
+      "id": "a-k03",
+      "categoria": "conocimiento",
+      "prompt": "Cual es la capital de Portugal",
+      "referencia": "Lisboa"
+    },
+    {
+      "id": "a-k04",
+      "categoria": "conocimiento",
+      "prompt": "Quien escribio El Quijote",
+      "referencia": "Cervantes"
+    },
+    {
+      "id": "a-k05",
+      "categoria": "conocimiento",
+      "prompt": "Cual es el metal liquido a temperatura ambiente",
+      "referencia": "mercurio"
+    },
+    {
+      "id": "a-k06",
+      "categoria": "conocimiento",
+      "prompt": "En que pais esta la torre Eiffel",
+      "referencia": "Francia"
+    },
+    {
+      "id": "a-k07",
+      "categoria": "conocimiento",
+      "prompt": "Cuantas patas tiene una arana",
+      "referencia": "8"
+    },
+    {
+      "id": "a-x01",
+      "categoria": "creatividad",
+      "prompt": "Escribe un titulo breve para un cuento sobre el mar",
+      "referencia": "la ola que no volvio"
+    },
+    {
+      "id": "a-x02",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para una panaderia de barrio",
+      "referencia": "el horno temprano"
+    },
+    {
+      "id": "a-x03",
+      "categoria": "creatividad",
+      "prompt": "Escribe una frase corta sobre el otono",
+      "referencia": "hojas que caen sin prisa"
+    },
+    {
+      "id": "a-x04",
+      "categoria": "creatividad",
+      "prompt": "Inventa un eslogan para una bicicleta",
+      "referencia": "dos ruedas una libertad"
+    },
+    {
+      "id": "a-x05",
+      "categoria": "creatividad",
+      "prompt": "Escribe un titulo breve para una cancion de verano",
+      "referencia": "sal en los labios"
+    },
+    {
+      "id": "a-x06",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para una libreria",
+      "referencia": "paginas de barrio"
+    },
+    {
+      "id": "a-x07",
+      "categoria": "creatividad",
+      "prompt": "Escribe una frase corta sobre la lluvia",
+      "referencia": "agua que borra el ruido"
+    },
+    {
+      "id": "a-d01",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: lista = [1,2,3] y luego lista[5]. Que error da",
+      "referencia": "IndexError"
+    },
+    {
+      "id": "a-d02",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: acceder a un atributo que no existe en un objeto. Que error da",
+      "referencia": "AttributeError"
+    },
+    {
+      "id": "a-d03",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: int('hola'). Que error da",
+      "referencia": "ValueError"
+    },
+    {
+      "id": "a-d04",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: dividir un numero entre cero. Que error da",
+      "referencia": "ZeroDivisionError"
+    },
+    {
+      "id": "a-d05",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: variable sin definir. Que error da",
+      "referencia": "NameError"
+    },
+    {
+      "id": "a-d06",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: abrir un fichero que no existe. Que error da",
+      "referencia": "FileNotFoundError"
+    },
+    {
+      "id": "a-d07",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: importar un modulo inexistente. Que error da",
+      "referencia": "ModuleNotFoundError"
+    },
+    {
+      "id": "a-m01",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 17 mas 26",
+      "referencia": "43"
+    },
+    {
+      "id": "a-m02",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 9 por 8",
+      "referencia": "72"
+    },
+    {
+      "id": "a-m03",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 156 dividido entre 13",
+      "referencia": "12"
+    },
+    {
+      "id": "a-m04",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 15 por ciento de 200",
+      "referencia": "30"
+    },
+    {
+      "id": "a-m05",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es la raiz cuadrada de 81",
+      "referencia": "9"
+    },
+    {
+      "id": "a-m06",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 7 al cuadrado",
+      "referencia": "49"
+    },
+    {
+      "id": "a-m07",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 100 menos 58",
+      "referencia": "42"
+    },
+    {
+      "id": "a-r01",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 7 14 21 28",
+      "referencia": "35"
+    },
+    {
+      "id": "a-r02",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 1 3 9 27",
+      "referencia": "81"
+    },
+    {
+      "id": "a-r03",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 10 20 30 40",
+      "referencia": "50"
+    },
+    {
+      "id": "a-r04",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 2 5 10 17",
+      "referencia": "26"
+    },
+    {
+      "id": "a-r05",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 5 10 20 40",
+      "referencia": "80"
+    },
+    {
+      "id": "a-r06",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 100 90 80 70",
+      "referencia": "60"
+    },
+    {
+      "id": "a-r07",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 8 16 32 64",
+      "referencia": "128"
+    },
+    {
+      "id": "a-h01",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 12 por 12? Usa la calculadora.",
+      "referencia": "calculator 144"
+    },
+    {
+      "id": "a-h02",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 25 mas 37? Usa la calculadora.",
+      "referencia": "calculator 62"
+    },
+    {
+      "id": "a-h03",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 81 dividido entre 9? Usa la calculadora.",
+      "referencia": "calculator 9"
+    },
+    {
+      "id": "a-h04",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 19 por 3? Usa la calculadora.",
+      "referencia": "calculator 57"
+    },
+    {
+      "id": "a-h05",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 56 menos 19? Usa la calculadora.",
+      "referencia": "calculator 37"
+    },
+    {
+      "id": "a-h06",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 7 al cubo? Usa la calculadora.",
+      "referencia": "calculator 343"
+    },
+    {
+      "id": "a-h07",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 45 mas 55? Usa la calculadora.",
+      "referencia": "calculator 100"
+    }
+  ],
+  "reparaciones": [
+    {
+      "id": "a-x02",
+      "antes": "Inventa un nombre para una cafeteria",
+      "despues": "Inventa un nombre para una panaderia de barrio",
+      "referencia_antes": "la taza lenta",
+      "referencia_despues": "el horno temprano",
+      "motivo": "coincidia LITERALMENTE con un item de judge-tasks.json",
+      "fecha": "2026-11-06",
+      "cuando": "antes de sellar y antes de medir"
+    },
+    {
+      "id": "a-d02",
+      "antes": "Codigo Python: print(1/0). Que error da",
+      "despues": "Codigo Python: acceder a un atributo que no existe en un objeto. Que error da",
+      "referencia_antes": "ZeroDivisionError",
+      "referencia_despues": "AttributeError",
+      "motivo": "repetia la tupla de enteros (1, 0) de un item de judge-tasks.json",
+      "fecha": "2026-11-06",
+      "cuando": "antes de sellar y antes de medir"
+    },
+    {
+      "id": "a-d04",
+      "antes": "Codigo Python: 'a' + 1. Que error da",
+      "despues": "Codigo Python: dividir un numero entre cero. Que error da",
+      "referencia_antes": "TypeError",
+      "referencia_despues": "ZeroDivisionError",
+      "motivo": "repetia la tupla de enteros (1,) de un item de judge-tasks.json",
+      "fecha": "2026-11-06",
+      "cuando": "antes de sellar y antes de medir"
+    },
+    {
+      "id": "a-m03",
+      "antes": "Cuanto es 144 dividido entre 12",
+      "despues": "Cuanto es 156 dividido entre 13",
+      "referencia_antes": "12",
+      "referencia_despues": "12",
+      "motivo": "repetia la tupla de enteros (144, 12) de un item de judge-tasks.json",
+      "fecha": "2026-11-06",
+      "cuando": "antes de sellar y antes de medir"
+    },
+    {
+      "id": "a-r01",
+      "antes": "Continua la secuencia: 2 4 6 8",
+      "despues": "Continua la secuencia: 7 14 21 28",
+      "referencia_antes": "10",
+      "referencia_despues": "35",
+      "motivo": "repetia la tupla de enteros (2, 4, 6, 8) de un item de judge-tasks.json",
+      "fecha": "2026-11-06",
+      "cuando": "antes de sellar y antes de medir"
+    },
+    {
+      "id": "a-r04",
+      "antes": "Continua la secuencia: 1 4 9 16",
+      "despues": "Continua la secuencia: 2 5 10 17",
+      "referencia_antes": "25",
+      "referencia_despues": "26",
+      "motivo": "repetia la tupla de enteros (1, 4, 9, 16) de un item de judge-tasks.json",
+      "fecha": "2026-11-06",
+      "cuando": "antes de sellar y antes de medir"
+    },
+    {
+      "id": "a-r07",
+      "antes": "Continua la secuencia: 3 6 12 24",
+      "despues": "Continua la secuencia: 8 16 32 64",
+      "referencia_antes": "48",
+      "referencia_despues": "128",
+      "motivo": "repetia la tupla de enteros (3, 6, 12, 24) de un item de judge-tasks.json",
+      "fecha": "2026-11-06",
+      "cuando": "antes de sellar y antes de medir"
+    }
+  ]
+}

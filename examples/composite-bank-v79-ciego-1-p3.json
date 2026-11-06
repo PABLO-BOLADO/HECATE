@@ -1,0 +1,1463 @@
+{
+  "generado_por": "scripts/measure-collective-intelligence.py",
+  "regla": "R57 · banco compuesto; R61 · roles declarados",
+  "total": 48,
+  "descartadas": 50,
+  "criterio": "compuesta = requires >= 2 dimensiones, >= 2 pasos dependientes y NINGUNA celula sola llega a 0.6 (medido, no supuesto)",
+  "roles": {
+    "qwen2.5-0.5b": "reserve",
+    "qwen2.5-coder-0.5b": "multipotential",
+    "smollm2-360m": "reserve",
+    "qwen2.5-3b": "specialist",
+    "smollm2-135m": "reserve",
+    "llama-3.2-3b": "multipotential"
+  },
+  "nichos": {
+    "qwen2.5-3b": [
+      "matematicas",
+      "razonamiento"
+    ]
+  },
+  "tareas": [
+    {
+      "id": "CIEGO-001",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c01",
+          "enunciado": "Como se escribe un comentario de una linea en Python",
+          "referencia": "# comentario"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k01",
+          "enunciado": "Cual es el oceano mas grande del mundo",
+          "referencia": "Pacifico"
+        }
+      ],
+      "solucion_esperada": "# comentario Pacifico",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4656,
+      "nota_tejido": 0.4155
+    },
+    {
+      "id": "CIEGO-002",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c02",
+          "enunciado": "Que palabra clave crea una clase en Python",
+          "referencia": "class"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k02",
+          "enunciado": "Cuantos continentes hay",
+          "referencia": "7"
+        }
+      ],
+      "solucion_esperada": "class 7",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3518,
+      "nota_tejido": 0.3632
+    },
+    {
+      "id": "CIEGO-004",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c04",
+          "enunciado": "Que estructura permite guardar pares clave valor en Python",
+          "referencia": "dict"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k04",
+          "enunciado": "Quien escribio El Quijote",
+          "referencia": "Cervantes"
+        }
+      ],
+      "solucion_esperada": "dict Cervantes",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5858,
+      "nota_tejido": 0.5686
+    },
+    {
+      "id": "CIEGO-006",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c06",
+          "enunciado": "Que operador comprueba igualdad estricta en JavaScript",
+          "referencia": "==="
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k06",
+          "enunciado": "En que pais esta la torre Eiffel",
+          "referencia": "Francia"
+        }
+      ],
+      "solucion_esperada": "=== Francia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4076,
+      "nota_tejido": 0.3792
+    },
+    {
+      "id": "CIEGO-007",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c07",
+          "enunciado": "Como se declara una constante en JavaScript",
+          "referencia": "const"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k07",
+          "enunciado": "Cuantas patas tiene una arana",
+          "referencia": "8"
+        }
+      ],
+      "solucion_esperada": "const 8",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5579,
+      "nota_tejido": 0.4662
+    },
+    {
+      "id": "CIEGO-009",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k02",
+          "enunciado": "Cuantos continentes hay",
+          "referencia": "7"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x03",
+          "enunciado": "Escribe una frase corta sobre el otono",
+          "referencia": "hojas que caen sin prisa"
+        }
+      ],
+      "solucion_esperada": "7 hojas que caen sin prisa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4511,
+      "nota_tejido": 0.3262
+    },
+    {
+      "id": "CIEGO-012",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k05",
+          "enunciado": "Cual es el metal liquido a temperatura ambiente",
+          "referencia": "mercurio"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x06",
+          "enunciado": "Inventa un nombre para una libreria",
+          "referencia": "paginas de barrio"
+        }
+      ],
+      "solucion_esperada": "mercurio paginas de barrio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3504,
+      "nota_tejido": 0.3433
+    },
+    {
+      "id": "CIEGO-013",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k06",
+          "enunciado": "En que pais esta la torre Eiffel",
+          "referencia": "Francia"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x07",
+          "enunciado": "Escribe una frase corta sobre la lluvia",
+          "referencia": "agua que borra el ruido"
+        }
+      ],
+      "solucion_esperada": "Francia agua que borra el ruido",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5548,
+      "nota_tejido": 0.4874
+    },
+    {
+      "id": "CIEGO-015",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x01",
+          "enunciado": "Escribe un titulo breve para un cuento sobre el mar",
+          "referencia": "la ola que no volvio"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d03",
+          "enunciado": "Codigo Python: int('hola'). Que error da",
+          "referencia": "ValueError"
+        }
+      ],
+      "solucion_esperada": "la ola que no volvio ValueError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5463,
+      "nota_tejido": 0.5364
+    },
+    {
+      "id": "CIEGO-016",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x02",
+          "enunciado": "Inventa un nombre para una panaderia de barrio",
+          "referencia": "el horno temprano"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d04",
+          "enunciado": "Codigo Python: dividir un numero entre cero. Que error da",
+          "referencia": "ZeroDivisionError"
+        }
+      ],
+      "solucion_esperada": "el horno temprano ZeroDivisionError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5881,
+      "nota_tejido": 0.286
+    },
+    {
+      "id": "CIEGO-017",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x03",
+          "enunciado": "Escribe una frase corta sobre el otono",
+          "referencia": "hojas que caen sin prisa"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d05",
+          "enunciado": "Codigo Python: variable sin definir. Que error da",
+          "referencia": "NameError"
+        }
+      ],
+      "solucion_esperada": "hojas que caen sin prisa NameError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3242,
+      "nota_tejido": 0.2009
+    },
+    {
+      "id": "CIEGO-020",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x06",
+          "enunciado": "Inventa un nombre para una libreria",
+          "referencia": "paginas de barrio"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d01",
+          "enunciado": "Codigo Python: lista = [1,2,3] y luego lista[5]. Que error da",
+          "referencia": "IndexError"
+        }
+      ],
+      "solucion_esperada": "paginas de barrio IndexError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5009,
+      "nota_tejido": 0.5405
+    },
+    {
+      "id": "CIEGO-024",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d03",
+          "enunciado": "Codigo Python: int('hola'). Que error da",
+          "referencia": "ValueError"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m06",
+          "enunciado": "Cuanto es 7 al cuadrado",
+          "referencia": "49"
+        }
+      ],
+      "solucion_esperada": "ValueError 49",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5598,
+      "nota_tejido": 0.5955
+    },
+    {
+      "id": "CIEGO-026",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d05",
+          "enunciado": "Codigo Python: variable sin definir. Que error da",
+          "referencia": "NameError"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m01",
+          "enunciado": "Cuanto es 17 mas 26",
+          "referencia": "43"
+        }
+      ],
+      "solucion_esperada": "NameError 43",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5408,
+      "nota_tejido": 0.4488
+    },
+    {
+      "id": "CIEGO-033",
+      "requires": [
+        "matematicas",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m05",
+          "enunciado": "Cuanto es la raiz cuadrada de 81",
+          "referencia": "9"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "a-r02",
+          "enunciado": "Continua la secuencia: 1 3 9 27",
+          "referencia": "81"
+        }
+      ],
+      "solucion_esperada": "9 81",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5206,
+      "nota_tejido": 0.5206
+    },
+    {
+      "id": "CIEGO-043",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h01",
+          "enunciado": "Cuanto es 12 por 12? Usa la calculadora.",
+          "referencia": "calculator 144"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c07",
+          "enunciado": "Como se declara una constante en JavaScript",
+          "referencia": "const"
+        }
+      ],
+      "solucion_esperada": "calculator 144 const",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.571,
+      "nota_tejido": 0.5956
+    },
+    {
+      "id": "CIEGO-044",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h02",
+          "enunciado": "Cuanto es 25 mas 37? Usa la calculadora.",
+          "referencia": "calculator 62"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c01",
+          "enunciado": "Como se escribe un comentario de una linea en Python",
+          "referencia": "# comentario"
+        }
+      ],
+      "solucion_esperada": "calculator 62 # comentario",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4899,
+      "nota_tejido": 0.482
+    },
+    {
+      "id": "CIEGO-045",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h03",
+          "enunciado": "Cuanto es 81 dividido entre 9? Usa la calculadora.",
+          "referencia": "calculator 9"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c02",
+          "enunciado": "Que palabra clave crea una clase en Python",
+          "referencia": "class"
+        }
+      ],
+      "solucion_esperada": "calculator 9 class",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4433,
+      "nota_tejido": 0.5491
+    },
+    {
+      "id": "CIEGO-049",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h07",
+          "enunciado": "Cuanto es 45 mas 55? Usa la calculadora.",
+          "referencia": "calculator 100"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c06",
+          "enunciado": "Que operador comprueba igualdad estricta en JavaScript",
+          "referencia": "==="
+        }
+      ],
+      "solucion_esperada": "calculator 100 ===",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4624,
+      "nota_tejido": 0.3916
+    },
+    {
+      "id": "CIEGO-050",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c01",
+          "enunciado": "Como se escribe un comentario de una linea en Python",
+          "referencia": "# comentario"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x02",
+          "enunciado": "Inventa un nombre para una panaderia de barrio",
+          "referencia": "el horno temprano"
+        }
+      ],
+      "solucion_esperada": "# comentario el horno temprano",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4473,
+      "nota_tejido": 0.4473
+    },
+    {
+      "id": "CIEGO-051",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c02",
+          "enunciado": "Que palabra clave crea una clase en Python",
+          "referencia": "class"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x03",
+          "enunciado": "Escribe una frase corta sobre el otono",
+          "referencia": "hojas que caen sin prisa"
+        }
+      ],
+      "solucion_esperada": "class hojas que caen sin prisa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4101,
+      "nota_tejido": 0.2988
+    },
+    {
+      "id": "CIEGO-053",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c04",
+          "enunciado": "Que estructura permite guardar pares clave valor en Python",
+          "referencia": "dict"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x05",
+          "enunciado": "Escribe un titulo breve para una cancion de verano",
+          "referencia": "sal en los labios"
+        }
+      ],
+      "solucion_esperada": "dict sal en los labios",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5602,
+      "nota_tejido": 0.5602
+    },
+    {
+      "id": "CIEGO-054",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c05",
+          "enunciado": "Como se importa solo una funcion de un modulo en Python",
+          "referencia": "from modulo import funcion"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x06",
+          "enunciado": "Inventa un nombre para una libreria",
+          "referencia": "paginas de barrio"
+        }
+      ],
+      "solucion_esperada": "from modulo import funcion paginas de barrio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4565,
+      "nota_tejido": 0.4565
+    },
+    {
+      "id": "CIEGO-055",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c06",
+          "enunciado": "Que operador comprueba igualdad estricta en JavaScript",
+          "referencia": "==="
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x07",
+          "enunciado": "Escribe una frase corta sobre la lluvia",
+          "referencia": "agua que borra el ruido"
+        }
+      ],
+      "solucion_esperada": "=== agua que borra el ruido",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5087,
+      "nota_tejido": 0.4633
+    },
+    {
+      "id": "CIEGO-056",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c07",
+          "enunciado": "Como se declara una constante en JavaScript",
+          "referencia": "const"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x01",
+          "enunciado": "Escribe un titulo breve para un cuento sobre el mar",
+          "referencia": "la ola que no volvio"
+        }
+      ],
+      "solucion_esperada": "const la ola que no volvio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4517,
+      "nota_tejido": 0.3438
+    },
+    {
+      "id": "CIEGO-057",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k01",
+          "enunciado": "Cual es el oceano mas grande del mundo",
+          "referencia": "Pacifico"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d03",
+          "enunciado": "Codigo Python: int('hola'). Que error da",
+          "referencia": "ValueError"
+        }
+      ],
+      "solucion_esperada": "Pacifico ValueError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5383,
+      "nota_tejido": 0.445
+    },
+    {
+      "id": "CIEGO-063",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k07",
+          "enunciado": "Cuantas patas tiene una arana",
+          "referencia": "8"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d02",
+          "enunciado": "Codigo Python: acceder a un atributo que no existe en un objeto. Que error da",
+          "referencia": "AttributeError"
+        }
+      ],
+      "solucion_esperada": "8 AttributeError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.595,
+      "nota_tejido": 0.6298
+    },
+    {
+      "id": "CIEGO-064",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x01",
+          "enunciado": "Escribe un titulo breve para un cuento sobre el mar",
+          "referencia": "la ola que no volvio"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m04",
+          "enunciado": "Cuanto es 15 por ciento de 200",
+          "referencia": "30"
+        }
+      ],
+      "solucion_esperada": "la ola que no volvio 30",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.592,
+      "nota_tejido": 0.5977
+    },
+    {
+      "id": "CIEGO-065",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x02",
+          "enunciado": "Inventa un nombre para una panaderia de barrio",
+          "referencia": "el horno temprano"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m05",
+          "enunciado": "Cuanto es la raiz cuadrada de 81",
+          "referencia": "9"
+        }
+      ],
+      "solucion_esperada": "el horno temprano 9",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5392,
+      "nota_tejido": 0.487
+    },
+    {
+      "id": "CIEGO-066",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x03",
+          "enunciado": "Escribe una frase corta sobre el otono",
+          "referencia": "hojas que caen sin prisa"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m06",
+          "enunciado": "Cuanto es 7 al cuadrado",
+          "referencia": "49"
+        }
+      ],
+      "solucion_esperada": "hojas que caen sin prisa 49",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4491,
+      "nota_tejido": 0.2949
+    },
+    {
+      "id": "CIEGO-067",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x04",
+          "enunciado": "Inventa un eslogan para una bicicleta",
+          "referencia": "dos ruedas una libertad"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m07",
+          "enunciado": "Cuanto es 100 menos 58",
+          "referencia": "42"
+        }
+      ],
+      "solucion_esperada": "dos ruedas una libertad 42",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5787,
+      "nota_tejido": 0.604
+    },
+    {
+      "id": "CIEGO-068",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x05",
+          "enunciado": "Escribe un titulo breve para una cancion de verano",
+          "referencia": "sal en los labios"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m01",
+          "enunciado": "Cuanto es 17 mas 26",
+          "referencia": "43"
+        }
+      ],
+      "solucion_esperada": "sal en los labios 43",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4562,
+      "nota_tejido": 0.4872
+    },
+    {
+      "id": "CIEGO-069",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x06",
+          "enunciado": "Inventa un nombre para una libreria",
+          "referencia": "paginas de barrio"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m02",
+          "enunciado": "Cuanto es 9 por 8",
+          "referencia": "72"
+        }
+      ],
+      "solucion_esperada": "paginas de barrio 72",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5336,
+      "nota_tejido": 0.4565
+    },
+    {
+      "id": "CIEGO-070",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "a-x07",
+          "enunciado": "Escribe una frase corta sobre la lluvia",
+          "referencia": "agua que borra el ruido"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m03",
+          "enunciado": "Cuanto es 156 dividido entre 13",
+          "referencia": "12"
+        }
+      ],
+      "solucion_esperada": "agua que borra el ruido 12",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5918,
+      "nota_tejido": 0.5541
+    },
+    {
+      "id": "CIEGO-073",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d03",
+          "enunciado": "Codigo Python: int('hola'). Que error da",
+          "referencia": "ValueError"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "a-r07",
+          "enunciado": "Continua la secuencia: 8 16 32 64",
+          "referencia": "128"
+        }
+      ],
+      "solucion_esperada": "ValueError 128",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5725,
+      "nota_tejido": 0.6223
+    },
+    {
+      "id": "CIEGO-075",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "a-d05",
+          "enunciado": "Codigo Python: variable sin definir. Que error da",
+          "referencia": "NameError"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "a-r02",
+          "enunciado": "Continua la secuencia: 1 3 9 27",
+          "referencia": "81"
+        }
+      ],
+      "solucion_esperada": "NameError 81",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5434,
+      "nota_tejido": 0.4583
+    },
+    {
+      "id": "CIEGO-082",
+      "requires": [
+        "matematicas",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m05",
+          "enunciado": "Cuanto es la raiz cuadrada de 81",
+          "referencia": "9"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h03",
+          "enunciado": "Cuanto es 81 dividido entre 9? Usa la calculadora.",
+          "referencia": "calculator 9"
+        }
+      ],
+      "solucion_esperada": "9 calculator 9",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5176,
+      "nota_tejido": 0.5176
+    },
+    {
+      "id": "CIEGO-083",
+      "requires": [
+        "matematicas",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "a-m06",
+          "enunciado": "Cuanto es 7 al cuadrado",
+          "referencia": "49"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h04",
+          "enunciado": "Cuanto es 19 por 3? Usa la calculadora.",
+          "referencia": "calculator 57"
+        }
+      ],
+      "solucion_esperada": "49 calculator 57",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5336,
+      "nota_tejido": 0.5222
+    },
+    {
+      "id": "CIEGO-085",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "a-r01",
+          "enunciado": "Continua la secuencia: 7 14 21 28",
+          "referencia": "35"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c07",
+          "enunciado": "Como se declara una constante en JavaScript",
+          "referencia": "const"
+        }
+      ],
+      "solucion_esperada": "35 const",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5582,
+      "nota_tejido": 0.5123
+    },
+    {
+      "id": "CIEGO-086",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "a-r02",
+          "enunciado": "Continua la secuencia: 1 3 9 27",
+          "referencia": "81"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c01",
+          "enunciado": "Como se escribe un comentario de una linea en Python",
+          "referencia": "# comentario"
+        }
+      ],
+      "solucion_esperada": "81 # comentario",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.466,
+      "nota_tejido": 0.4283
+    },
+    {
+      "id": "CIEGO-087",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "a-r03",
+          "enunciado": "Continua la secuencia: 10 20 30 40",
+          "referencia": "50"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c02",
+          "enunciado": "Que palabra clave crea una clase en Python",
+          "referencia": "class"
+        }
+      ],
+      "solucion_esperada": "50 class",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4531,
+      "nota_tejido": 0.5234
+    },
+    {
+      "id": "CIEGO-091",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "a-r07",
+          "enunciado": "Continua la secuencia: 8 16 32 64",
+          "referencia": "128"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "a-c06",
+          "enunciado": "Que operador comprueba igualdad estricta en JavaScript",
+          "referencia": "==="
+        }
+      ],
+      "solucion_esperada": "128 ===",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3808,
+      "nota_tejido": 0.3015
+    },
+    {
+      "id": "CIEGO-092",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h01",
+          "enunciado": "Cuanto es 12 por 12? Usa la calculadora.",
+          "referencia": "calculator 144"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k01",
+          "enunciado": "Cual es el oceano mas grande del mundo",
+          "referencia": "Pacifico"
+        }
+      ],
+      "solucion_esperada": "calculator 144 Pacifico",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4954,
+      "nota_tejido": 0.4549
+    },
+    {
+      "id": "CIEGO-093",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h02",
+          "enunciado": "Cuanto es 25 mas 37? Usa la calculadora.",
+          "referencia": "calculator 62"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k02",
+          "enunciado": "Cuantos continentes hay",
+          "referencia": "7"
+        }
+      ],
+      "solucion_esperada": "calculator 62 7",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4987,
+      "nota_tejido": 0.4987
+    },
+    {
+      "id": "CIEGO-094",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h03",
+          "enunciado": "Cuanto es 81 dividido entre 9? Usa la calculadora.",
+          "referencia": "calculator 9"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k03",
+          "enunciado": "Cual es la capital de Portugal",
+          "referencia": "Lisboa"
+        }
+      ],
+      "solucion_esperada": "calculator 9 Lisboa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5706,
+      "nota_tejido": 0.5706
+    },
+    {
+      "id": "CIEGO-096",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h05",
+          "enunciado": "Cuanto es 56 menos 19? Usa la calculadora.",
+          "referencia": "calculator 37"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k05",
+          "enunciado": "Cual es el metal liquido a temperatura ambiente",
+          "referencia": "mercurio"
+        }
+      ],
+      "solucion_esperada": "calculator 37 mercurio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5361,
+      "nota_tejido": 0.491
+    },
+    {
+      "id": "CIEGO-097",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h06",
+          "enunciado": "Cuanto es 7 al cubo? Usa la calculadora.",
+          "referencia": "calculator 343"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k06",
+          "enunciado": "En que pais esta la torre Eiffel",
+          "referencia": "Francia"
+        }
+      ],
+      "solucion_esperada": "calculator 343 Francia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5371,
+      "nota_tejido": 0.5371
+    },
+    {
+      "id": "CIEGO-098",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "a-h07",
+          "enunciado": "Cuanto es 45 mas 55? Usa la calculadora.",
+          "referencia": "calculator 100"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "a-k07",
+          "enunciado": "Cuantas patas tiene una arana",
+          "referencia": "8"
+        }
+      ],
+      "solucion_esperada": "calculator 100 8",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3572,
+      "nota_tejido": 0.3572
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "regla": "R72 · fuente neutral B · tecnologia y deporte: hardware, lenguajes, records, herramientas",
+  "declarada": "2026-11-06",
+  "nota": "Escrita ANTES de construir el banco ciego 2 y sin consultar los resultados de ninguna ronda. Dominio distinto al de la fuente A. Cero coincidencias literales con judge-tasks.json y una sola instancia repetida, sustituida el 2026-11-06 antes de sellar y antes de medir. Cero reutilizacion de plantilla en `codigo`, `conocimiento` y `depuracion`, que son las categorias que distinguen especialistas. Ver docs/benchmarks/independencia-fuentes-v79.md.",
+  "categorias": [
+    "codigo",
+    "conocimiento",
+    "creatividad",
+    "depuracion",
+    "matematicas",
+    "razonamiento",
+    "uso_herramientas"
+  ],
+  "tareas": [
+    {
+      "id": "b-c01",
+      "categoria": "codigo",
+      "prompt": "Que comando de git guarda los cambios en el historial",
+      "referencia": "git commit"
+    },
+    {
+      "id": "b-c02",
+      "categoria": "codigo",
+      "prompt": "Que funcion de Python devuelve la longitud de una lista",
+      "referencia": "len"
+    },
+    {
+      "id": "b-c03",
+      "categoria": "codigo",
+      "prompt": "Que estructura de Python no permite modificar sus elementos",
+      "referencia": "tuple"
+    },
+    {
+      "id": "b-c04",
+      "categoria": "codigo",
+      "prompt": "Como se declara una variable en Rust",
+      "referencia": "let"
+    },
+    {
+      "id": "b-c05",
+      "categoria": "codigo",
+      "prompt": "Que palabra clave devuelve un valor de una funcion en Python",
+      "referencia": "return"
+    },
+    {
+      "id": "b-c06",
+      "categoria": "codigo",
+      "prompt": "Que extension tienen los ficheros de Rust",
+      "referencia": ".rs"
+    },
+    {
+      "id": "b-c07",
+      "categoria": "codigo",
+      "prompt": "Que comando de git crea una rama nueva",
+      "referencia": "git branch"
+    },
+    {
+      "id": "b-k01",
+      "categoria": "conocimiento",
+      "prompt": "Que significa la sigla CPU",
+      "referencia": "unidad central de proceso"
+    },
+    {
+      "id": "b-k02",
+      "categoria": "conocimiento",
+      "prompt": "Cuantos bits tiene un byte",
+      "referencia": "8"
+    },
+    {
+      "id": "b-k03",
+      "categoria": "conocimiento",
+      "prompt": "Que lenguaje se ejecuta en el navegador",
+      "referencia": "JavaScript"
+    },
+    {
+      "id": "b-k04",
+      "categoria": "conocimiento",
+      "prompt": "Que significa la sigla RAM",
+      "referencia": "memoria de acceso aleatorio"
+    },
+    {
+      "id": "b-k05",
+      "categoria": "conocimiento",
+      "prompt": "En que deporte se usa un balon de forma ovalada",
+      "referencia": "rugby"
+    },
+    {
+      "id": "b-k06",
+      "categoria": "conocimiento",
+      "prompt": "Cuantos jugadores tiene un equipo de futbol en el campo",
+      "referencia": "11"
+    },
+    {
+      "id": "b-k07",
+      "categoria": "conocimiento",
+      "prompt": "Que unidad mide la frecuencia de un procesador",
+      "referencia": "hercios"
+    },
+    {
+      "id": "b-x01",
+      "categoria": "creatividad",
+      "prompt": "Escribe un titulo breve para un articulo sobre robots",
+      "referencia": "maquinas que aprenden"
+    },
+    {
+      "id": "b-x02",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para un equipo de futbol sala",
+      "referencia": "los de la esquina"
+    },
+    {
+      "id": "b-x03",
+      "categoria": "creatividad",
+      "prompt": "Escribe una frase corta sobre correr",
+      "referencia": "el aire que no espera"
+    },
+    {
+      "id": "b-x04",
+      "categoria": "creatividad",
+      "prompt": "Inventa un eslogan para un taller de reparaciones",
+      "referencia": "todo vuelve a funcionar"
+    },
+    {
+      "id": "b-x05",
+      "categoria": "creatividad",
+      "prompt": "Escribe un titulo breve para un documental sobre el ciclismo",
+      "referencia": "pedalear el silencio"
+    },
+    {
+      "id": "b-x06",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para una tienda de componentes",
+      "referencia": "el condensador feliz"
+    },
+    {
+      "id": "b-x07",
+      "categoria": "creatividad",
+      "prompt": "Escribe una frase corta sobre nadar",
+      "referencia": "brazos que abren el agua"
+    },
+    {
+      "id": "b-d01",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: usar una clave que no existe en un diccionario con corchetes. Que error da",
+      "referencia": "KeyError"
+    },
+    {
+      "id": "b-d02",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: llamar a un metodo sobre None. Que error da",
+      "referencia": "AttributeError"
+    },
+    {
+      "id": "b-d03",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: pasar dos argumentos a una funcion que espera uno. Que error da",
+      "referencia": "TypeError"
+    },
+    {
+      "id": "b-d04",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: sangria incorrecta en un bloque. Que error da",
+      "referencia": "IndentationError"
+    },
+    {
+      "id": "b-d05",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: olvidar los dos puntos tras un if. Que error da",
+      "referencia": "SyntaxError"
+    },
+    {
+      "id": "b-d06",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: convertir una lista a entero. Que error da",
+      "referencia": "TypeError"
+    },
+    {
+      "id": "b-d07",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: sacar un elemento de una lista vacia. Que error da",
+      "referencia": "IndexError"
+    },
+    {
+      "id": "b-m01",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 23 mas 48",
+      "referencia": "71"
+    },
+    {
+      "id": "b-m02",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 13 por 6",
+      "referencia": "78"
+    },
+    {
+      "id": "b-m03",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 225 dividido entre 15",
+      "referencia": "15"
+    },
+    {
+      "id": "b-m04",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 20 por ciento de 150",
+      "referencia": "30"
+    },
+    {
+      "id": "b-m05",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es la raiz cuadrada de 169",
+      "referencia": "13"
+    },
+    {
+      "id": "b-m06",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 12 al cuadrado",
+      "referencia": "144"
+    },
+    {
+      "id": "b-m07",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 200 menos 76",
+      "referencia": "124"
+    },
+    {
+      "id": "b-r01",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 4 8 12 16",
+      "referencia": "20"
+    },
+    {
+      "id": "b-r02",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 2 6 18 54",
+      "referencia": "162"
+    },
+    {
+      "id": "b-r03",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 50 40 30 20",
+      "referencia": "10"
+    },
+    {
+      "id": "b-r04",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 4 9 16 25",
+      "referencia": "36"
+    },
+    {
+      "id": "b-r05",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 3 9 27 81",
+      "referencia": "243"
+    },
+    {
+      "id": "b-r06",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 90 80 70 60",
+      "referencia": "50"
+    },
+    {
+      "id": "b-r07",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 6 12 24 48",
+      "referencia": "96"
+    },
+    {
+      "id": "b-h01",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 14 por 14? Usa la calculadora.",
+      "referencia": "calculator 196"
+    },
+    {
+      "id": "b-h02",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 38 mas 47? Usa la calculadora.",
+      "referencia": "calculator 85"
+    },
+    {
+      "id": "b-h03",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 121 dividido entre 11? Usa la calculadora.",
+      "referencia": "calculator 11"
+    },
+    {
+      "id": "b-h04",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 17 por 4? Usa la calculadora.",
+      "referencia": "calculator 68"
+    },
+    {
+      "id": "b-h05",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 72 menos 28? Usa la calculadora.",
+      "referencia": "calculator 44"
+    },
+    {
+      "id": "b-h06",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 9 al cubo? Usa la calculadora.",
+      "referencia": "calculator 729"
+    },
+    {
+      "id": "b-h07",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 64 mas 36? Usa la calculadora.",
+      "referencia": "calculator 100"
+    }
+  ],
+  "reparaciones": [
+    {
+      "id": "b-h06",
+      "antes": "Cuanto es 5 al cubo? Usa la calculadora.",
+      "despues": "Cuanto es 9 al cubo? Usa la calculadora.",
+      "referencia_antes": "calculator 125",
+      "referencia_despues": "calculator 729",
+      "motivo": "repetia la tupla de enteros (5,) de un item de judge-tasks.json",
+      "fecha": "2026-11-06",
+      "cuando": "antes de sellar y antes de medir"
+    }
+  ]
+}

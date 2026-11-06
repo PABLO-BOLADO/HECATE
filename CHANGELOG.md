@@ -7,6 +7,78 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.2.1] - 2026-11-06
+
+> **El veredicto es `artefacto`, y es la entrega más importante del proyecto hasta ahora.** La tesis
+> central —«el organismo supera a su mejor célula»— **no se reproduce en ningún banco construido sin
+> saber el resultado**. Dos bancos ciegos, sellados con `sha256` antes de medir: **3 de 50
+> (`p = 0,125`)** y **1 de 59 (`p = 0,500`)**. Y el control negativo —barajar `requires`— alcanza
+> **exactamente el valor real en los dos**: 3 contra 3 y 1 contra 1. Un instrumento cuyo barajado
+> reproduce la señal no está midiendo la señal.
+>
+> **Por qué es un parche y no una versión menor:** porque esta ronda no entrega una capacidad, **retira
+> una afirmación**. R38 sigue cumpliendo (**+2,76** contra `v4.1.0` con sus umbrales) y R51 también
+> (68 de 68 tickets en estado válido), así que la capacidad no obliga a parche; **lo obliga el
+> veredicto**, y el criterio del release lo dice sin ambigüedad.
+
+### Lo que entra: dos bancos ciegos, y con ellos la primera replicación honesta
+
+| banco ciego | fuente | `sha256` | reales | tejido | célula | `p` | control |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | vida cotidiana | `69c880a4…` | 50 | 3 | 0 | **0,125** | **3** |
+| 2 | tecnología y deporte | `32330d9a…` | 59 | 1 | 0 | **0,500** | **1** |
+
+Las fuentes se escribieron **antes** de construir, no contienen **ninguna** tarea de
+`judge-tasks.json` —ni por texto ni por tupla de enteros— y los dos bancos **no comparten ninguna tarea
+de origen**. 98 tareas por banco, 49 orígenes, 4 usos por origen, cero pares con categoría repetida.
+
+### Lo que se descubre al mirar la genealogía
+
+**Los siete bancos anteriores son superconjuntos unos de otros**: los 40 pares del banco de 40 están
+íntegros en el de 61, los 61 del de 61 están íntegros en el de 76, y el banco de validación de 68
+contiene 48 de los 49 pares del de 49. **No había ni una replicación independiente en el
+repositorio.** Confirmar en un banco más grande era confirmar el anterior.
+
+Y la potencia no era el problema: el banco de 61 tenía **0,844** de potencia para la tasa que
+reportaba. Observar `≤ 1` acierto en 49 tareas con esa tasa tiene `p = 0,0187`: las dos tasas son
+**estadísticamente incompatibles**, no «una con pocas tareas».
+
+### Lo que entra en el instrumento
+
+- **`scripts/build-blind-bank.py`** — construye y sella bancos ciegos con una regla de emparejamiento
+  puramente estructural, auditable y reproducible byte a byte.
+- **`scripts/analyze-blind-independence.py`** — mide independencia por **plantilla** y por **instancia**,
+  no solo por texto exacto. Descubrió que 7 tareas de las fuentes repetían la tupla de enteros de un
+  ítem anterior sin repetir la redacción; se sustituyeron **antes de sellar**.
+- **`scripts/measure-latency-floor.py`** — mide el **piso del cronómetro**, no el sistema. La palanca
+  resultó ser la **mediana interna de 25**, no la afinidad de CPU: **Δ mínima 7,63 ms** frente a 55,1 ms
+  con una petición por corrida.
+- **`measure-emergence.py --banco`** — mide una fuente JSON en vez de las 140 tareas del banco de Rust,
+  con **volcado tras cada célula** y reanudación que deduplica por `(tarea, celda)`.
+
+### Lo que se cierra
+
+- **ADR 0106** cierra la línea de formulaciones de composición: ocho mediciones ciegas, **ninguna con
+  `p < 0,05`**, y **P2 es peor que P1** en los dos bancos (Δ −0,0673 y −0,0406). Se adopta P1 **por
+  descarte**, no por victoria.
+- **P4 se retira del arnés** como formulación independiente: delega en P2 y da resultados idénticos bit
+  a bit. Mantenerla fingiría cuatro intentos donde hay tres.
+- **La matriz A/B/C/D no se mide** (R76): hay **1 `Specialist`** en 6 células y **ningún candidato en
+  disco**. La célula llamada `qwen2.5-coder-0.5b` queda **tercera** en `codigo` (0,4511 contra 0,4906) y
+  el IC de su delta cruza cero: el nombre del fichero no crea un especialista.
+
+### Lo que baja, publicado (R11)
+
+**La capacidad baja 0,11 puntos: de 74,52 % a 74,41 %.** Los dos bancos ciegos entran en el ítem
+`tareas_compuestas_resueltas`, que pasa de una confirmación de dos bancos a **una de cuatro**:
+`0,0574 → 0,0287`. Dejarlos fuera después de medirlos sería quedarse con la evidencia que conviene.
+
+### La puerta
+
+**63 pasos** (58 con `SKIP_RUST=1`). Los cinco nuevos comprueban la **construcción del instrumento**, no
+el sistema: sello previo a la medición (R72), potencia declarada antes de construir (R73), genealogía
+publicada (R74), veredicto sin cuarto escenario (R75) y número de especialistas declarado (R76).
+
 ## [4.2.0] - 2026-11-06
 
 > **Tres hallazgos, y la cifra de la ronda baja otra vez.** La capacidad de la ronda cae de 75,52 % a

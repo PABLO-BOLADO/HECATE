@@ -1,4 +1,4 @@
-# Capacidad demostrada: 74,52 % — la ronda 78 baja 1,00 punto y **mide mejor**
+# Capacidad demostrada: 74,41 % — la ronda 79 baja 0,11 puntos y **la bajada se publica**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -11,7 +11,7 @@
 > un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones y **veintidós ítems**.
 > Desde la ronda 78, uno de ellos es el banco compuesto.
 
-**CAPACIDAD: 74.52**
+**CAPACIDAD: 74.41**
 
 > **En la ronda 78 la cifra BAJA 1,00 punto y la caída se parte en dos, porque una mitad es una
 > decisión y la otra una medición:**
@@ -25,7 +25,9 @@
 > fórmula**, así que el trabajo científico de aquella ronda valía **0,00 puntos por construcción**. La
 > ronda 78 lo mete con **peso 0,04** —y con la regla de que un efecto que no se reproduce **vale
 > menos**: el ítem se pondera por la fracción de bancos que confirman, **1 de 2**, y aporta
-> **0,0574**. De 0,04 puntos posibles, el banco compuesto aporta **0,0023**.
+> **0,0574**. De 0,04 puntos posibles, el banco compuesto aporta **0,0023**. **En la ronda 79 el
+> denominador sube a cuatro y el ítem cae a 0,0287 / 0,0011**, porque los dos bancos ciegos **no
+> confirman**; ahí está el −0,11 que separa 74,52 de 74,41.
 >
 > **Aplicar R67 baja la cifra, y es lo correcto.** Si el reparto nuevo la hubiera subido, habría que
 > sospechar del reparto. Lo que ha hecho la ronda es **medir mejor**, y medir mejor a veces baja el
@@ -58,19 +60,25 @@
 
 | dimensión | peso | estado | aporta | con umbrales de la `v4.0.4` |
 | --- | ---: | ---: | ---: | ---: |
-| Cobertura | 0,12 | **0,3483** | **0,0418** | igual |
+| Cobertura | 0,12 | **0,3392** | **0,0407** | igual |
 | Robustez | 0,12 | 0,9150 | 0,1098 | igual |
 | **Disponibilidad** | **0,12** | **0,7225** | **0,0867** | **0,3725 → 0,0447** |
 | Eficiencia | 0,12 | 0,6217 | 0,0746 | igual |
 | **Velocidad** | **0,20** | **0,8940** | **0,1788** | **0,5750 → 0,1150** |
 | **Fiabilidad escalable** | **0,20** | **0,6685** | 0,1337 | igual |
 | Diagnóstico | 0,12 | 1,0000 | 0,1200 | igual |
-| | | | **0,7452** | **0,6762** |
+| | | | **0,7441** | **0,6750** |
 
-**Cobertura baja de 0,4217 a 0,3483 en la ronda 78, y no porque empeore el sistema:** el 0,12 de la
+**Cobertura baja de 0,4217 a 0,3392 —0,3483 al cerrar la ronda 78 y 0,3392 con la 79—, y no porque
+empeore el sistema:** el 0,12 de la
 dimensión se reparte ahora en **tres** ítems y `tareas_resueltas` baja de peso 0,06 a 0,02 para darle
 0,04 al banco compuesto ([ADR 0092](../adr/0092-capacity-includes-composite.md)). El ítem nuevo vale
-**0,0574** —7 de 61 ponderado por 1 de 2 bancos que confirman— y aporta **0,0023 puntos**.
+**0,0287** —7 de 61 ponderado por **1 de 4** bancos que confirman— y aporta **0,0011 puntos**.
+En la **ronda 79** los dos bancos ciegos entran en el denominador: el ítem pasa de **1 de 2** a
+**1 de 4** confirmaciones, la capacidad baja de **74,52 % a 74,41 %** y la bajada **se publica**
+por R11 ([`capacity-delta-v79.md`](capacity-delta-v79.md)). Dejar fuera dos mediciones que
+desmienten la tesis sería quedarse con la evidencia que conviene, que es justo lo que esa ronda
+investiga.
 
 **Velocidad baja de 0,9000 a 0,8940** porque el `ttft` pasa de 222,8 a **226,15 ms** con la mediana de
 diez corridas, y ese movimiento (−0,11 puntos de capacidad) está **por debajo de la resolución del
@@ -103,15 +111,17 @@ renegoció `e2e_100` y `e2e_500`. Solo la primera es una mejora del sistema.
 | prompt 76, ADR 0083 (ttft 150 → 210) | 75,97 % | **+1,40 de definición, no de sistema** |
 | prompt 77, `ttft` medido en 222,8 ms | **75,52 %** | **−0,45: el `ttft` incumple su umbral de 210** |
 | **prompt 78, R67: el banco compuesto en la fórmula** | **74,52 %** | **−0,89 de DEFINICIÓN: el 0,04 sale de `tareas_resueltas`; el efecto no se reproduce en un banco de dos** |
+| **prompt 79, los dos bancos ciegos en la fórmula** | **74,41 %** | **−0,11: el ítem compuesto pasa de 1 de 2 confirmaciones a 1 de 4; ninguna de las dos confirma** |
 
 **Y la lectura que manda para R38 no es la de la ronda, es la del release.** Con la vara de
-`v4.1.0` —**mismos umbrales**— el sistema pasa de **64,74 %** a **67,62 %**: **+2,88 ≥ +2,00**, y ese
-número **ya absorbe el −0,89 de R67**. Por eso el release es **`v4.2.0`** y no un parche
-([ADR 0100](../adr/0100-release-v78.md) §1.1).
+`v4.1.0` —**mismos umbrales**— el sistema pasa de **64,74 %** a **67,50 %**: **+2,76 ≥ +2,00**, y ese
+número **ya absorbe el −0,89 de R67 y el −0,11 de la ronda 79**. Por eso el release es **`v4.2.1`**
+y no un parche ([ADR 0107](../adr/0107-release-v79.md) §1).
 
-**Las dos cifras son ciertas a la vez:** la ronda baja 1,00 punto porque **entra en la fórmula algo
-que antes valía cero por construcción**, y el ciclo del release sube 2,88 porque el sistema, medido
-de la misma manera que hace tres releases, es mejor que entonces.
+**Las dos cifras son ciertas a la vez:** la ronda baja 1,11 puntos porque **entra en la fórmula algo
+que antes valía cero por construcción** (−0,89 en la 78) y porque **se admiten dos mediciones que
+no confirman** (−0,11 en la 79), y el ciclo del release sube 2,76 porque el sistema, medido de la
+misma manera que hace tres releases, es mejor que entonces.
 
 **La subida de sistema de esta ronda es +1,40**, y la R38 pide +2,00: **no se cumple sin contar la
 renegociación**. Por eso el release es **`v4.1.1`**. La cifra de 75,97 % se publica porque es la que

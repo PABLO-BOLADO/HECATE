@@ -1,0 +1,2385 @@
+{
+  "tareas": 49,
+  "celdas": [
+    {
+      "id": "qwen2.5-0.5b",
+      "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "qwen2.5-coder-0.5b",
+      "fichero": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-360m",
+      "fichero": "SmolLM2-360M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen2.5-3b",
+      "fichero": "qwen2.5-3b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-135m",
+      "fichero": "SmolLM2-135M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "llama-3.2-3b",
+      "fichero": "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+    }
+  ],
+  "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+  "veredicto": "pendiente",
+  "filas": [
+    {
+      "tarea": "b-c01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El comando de Git que guarda los cambios en el historial es `git log`.",
+      "confianza": 0.87488,
+      "ms": 2412.9,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-c02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La longitud de una lista en Python se devuelve directamente por la función `len()`.",
+      "confianza": 0.67803,
+      "ms": 2425.5,
+      "tokens": 19
+    },
+    {
+      "tarea": "b-c03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La estructura de Python que no permite modificar sus elementos es la lista (list).",
+      "confianza": 0.781933,
+      "ms": 2265.2,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-c04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Rust, una variable se declara utilizando el tipo de dato correspondiente y luego se asigna un valor. Por ejemplo, para un tipo de dato `i32`, se declara `var i32` y luego se asigna un valor `123`.",
+      "confianza": 0.583207,
+      "ms": 7110.5,
+      "tokens": 58
+    },
+    {
+      "tarea": "b-c05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La palabra clave que devuelve un valor de una función en Python es `return`.",
+      "confianza": 0.888019,
+      "ms": 2201.0,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-c06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Los ficheros de Rust tienen extensión `.rs`.",
+      "confianza": 0.76103,
+      "ms": 1779.4,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-c07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para crear una rama nueva en Git, puedes usar el comando `git branch`.",
+      "confianza": 0.731801,
+      "ms": 2445.6,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-k01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La sigla CPU stand for Central Processing Unit, que es el núcleo central de un computador que controla y ejecuta instrucciones de programación.",
+      "confianza": 0.630426,
+      "ms": 4481.1,
+      "tokens": 35
+    },
+    {
+      "tarea": "b-k02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un byte tiene 8 bits.",
+      "confianza": 0.961183,
+      "ms": 1120.8,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-k03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El lenguaje de programación que se ejecuta en el navegador es JavaScript.",
+      "confianza": 0.860602,
+      "ms": 2366.6,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-k04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La sigla RAM se refiere a \"Rapid Access Memory\". Es un tipo de memoria que permite una accion rápida y eficiente en la memoria RAM.",
+      "confianza": 0.526882,
+      "ms": 4222.0,
+      "tokens": 34
+    },
+    {
+      "tarea": "b-k05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El balón de forma ovalada se usa principalmente en el deporte de baloncesto.",
+      "confianza": 0.684798,
+      "ms": 2547.5,
+      "tokens": 20
+    },
+    {
+      "tarea": "b-k06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un equipo de futbol en el campo tiene 15 jugadores.",
+      "confianza": 0.806439,
+      "ms": 1981.0,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-k07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La frecuencia de un procesador se mide en Hz (Hertz).",
+      "confianza": 0.770547,
+      "ms": 1987.1,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-x01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Robots: Futuro de la tecnología y sus implicaciones\"",
+      "confianza": 0.537424,
+      "ms": 1898.4,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-x02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Jugadores de la Arena\"",
+      "confianza": 0.289284,
+      "ms": 1159.2,
+      "tokens": 9
+    },
+    {
+      "tarea": "b-x03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Correr es una actividad física que mejora la resistencia muscular, la coordinación y la velocidad.",
+      "confianza": 0.463236,
+      "ms": 2529.5,
+      "tokens": 22
+    },
+    {
+      "tarea": "b-x04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Protege tu hogar con nuestros servicios de reparaciones eficientes\"",
+      "confianza": 0.510525,
+      "ms": 2090.0,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-x05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"El Ciclismo: Un Río de Futbol en el Mundo\"",
+      "confianza": 0.391926,
+      "ms": 1953.4,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-x06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Componentes Provenientes\"",
+      "confianza": 0.419722,
+      "ms": 959.5,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-x07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Descubre la belleza de nadar con sus propias manos.\"",
+      "confianza": 0.458244,
+      "ms": 1872.2,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-d01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error que da es debido a la falta de un elemento con ese nombre en el diccionario.",
+      "confianza": 0.517855,
+      "ms": 2542.4,
+      "tokens": 22
+    },
+    {
+      "tarea": "b-d02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error que da en este caso es que no puedes llamar a un método sobre `None`.",
+      "confianza": 0.493155,
+      "ms": 2395.4,
+      "tokens": 21
+    },
+    {
+      "tarea": "b-d03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error que da es que en Python, las funciones no pueden recibir argumentos de tipo `None`. Para pasar argumentos a una función que espera un argumento, puedes usar la función `*args` en la función de entrada.",
+      "confianza": 0.45639,
+      "ms": 5610.7,
+      "tokens": 49
+    },
+    {
+      "tarea": "b-d04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La sintaxis `sangria incorrecta` en un bloque en Python es un error de sintaxis. Específicamente, se refiere a un bloque que contiene un `if` pero no se ejecuta. Aquí hay un ejemplo de cómo se debe escribir:\n\n```python\nif x > 0:\n    print(\"x es positivo\")\nelse:\n    print(\"x es negativo\")\n```\n\nEn este caso, el `if` se ejec",
+      "confianza": 0.571,
+      "ms": 11859.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El código Python que olvidó los dos puntos tras un `if` es incorrecto. En Python, los puntos `.` son utilizados para separar las líneas de código. Para evitar estos puntos, puedes usar el operador `#` (o `//` en algunos sistemas) para separar las líneas de código. Aquí tienes un ejemplo:\n\n```python\n# Si es verdadero, imprime \"Si es verdadero\"\nif True:\n   ",
+      "confianza": 0.496197,
+      "ms": 12456.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error que da es que Python no puede convertir una lista a entero. Si quieres convertir una lista a un entero, necesitas usar una función de tipo de datos adecuada.",
+      "confianza": 0.470816,
+      "ms": 5478.7,
+      "tokens": 41
+    },
+    {
+      "tarea": "b-d07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error que da es que la lista está vacía. Para sacar un elemento de una lista vacía, necesitas crear una lista con un elemento y luego agregarlo a la lista original.",
+      "confianza": 0.530453,
+      "ms": 5281.2,
+      "tokens": 41
+    },
+    {
+      "tarea": "b-m01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "23 + 48 = 71",
+      "confianza": 0.945275,
+      "ms": 1484.9,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-m02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "13 por 6 es 2.1666666666666665 (escribe 2.1666666666666665 con 6 dígitos después de la coma).",
+      "confianza": 0.709611,
+      "ms": 7586.8,
+      "tokens": 60
+    },
+    {
+      "tarea": "b-m03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "225 dividido entre 15 es 15.",
+      "confianza": 0.976245,
+      "ms": 2006.9,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-m04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "20 por ciento de 150 es 30.",
+      "confianza": 0.985022,
+      "ms": 2046.3,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-m05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La raiz cuadrada de 169 es 13.",
+      "confianza": 0.989343,
+      "ms": 2242.3,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-m06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "12 al cuadrado es 144.",
+      "confianza": 0.974716,
+      "ms": 1677.0,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-m07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "200 menos 76 es 124.",
+      "confianza": 0.922533,
+      "ms": 1863.6,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-r01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 4 8 12 16",
+      "confianza": 0.792734,
+      "ms": 2361.2,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-r02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La secuencia sigue el patrón de multiplicación por 3: 2 × 3 = 6, 6 × 3 = 18, 18 × 3 = 54.",
+      "confianza": 0.787916,
+      "ms": 5711.4,
+      "tokens": 46
+    },
+    {
+      "tarea": "b-r03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "50",
+      "confianza": 0.465055,
+      "ms": 518.7,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-r04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La secuencia 4 9 16 25 sigue el patrón de la suma de los cuadrados de los números consecutivos: 4, 9, 16, 25.",
+      "confianza": 0.708602,
+      "ms": 6091.7,
+      "tokens": 48
+    },
+    {
+      "tarea": "b-r05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La secuencia de números que sigue es: 243.",
+      "confianza": 0.567882,
+      "ms": 2058.1,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-r06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "90",
+      "confianza": 0.472596,
+      "ms": 543.6,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-r07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia, la siguiente número es 96.",
+      "confianza": 0.703782,
+      "ms": 2064.7,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-h01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "14 * 14 = 196",
+      "confianza": 0.891917,
+      "ms": 1555.3,
+      "tokens": 12
+    },
+    {
+      "tarea": "b-h02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "38 + 47 = 85",
+      "confianza": 0.941388,
+      "ms": 1510.1,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-h03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "121 dividido entre 11 es 11.",
+      "confianza": 0.930126,
+      "ms": 2038.3,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-h04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "17 por 4 es 4,375.",
+      "confianza": 0.778252,
+      "ms": 1870.9,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-h05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "72 menos 28 es 44.",
+      "confianza": 0.926938,
+      "ms": 1623.2,
+      "tokens": 12
+    },
+    {
+      "tarea": "b-h06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "9 cubo = 729",
+      "confianza": 0.720924,
+      "ms": 1281.7,
+      "tokens": 9
+    },
+    {
+      "tarea": "b-h07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "64 + 36 = 100",
+      "confianza": 0.927539,
+      "ms": 1700.1,
+      "tokens": 12
+    },
+    {
+      "tarea": "b-c01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El comando `git add` guarda los cambios en el historial de Git.",
+      "confianza": 0.844639,
+      "ms": 2345.8,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-c02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La función `len()` en Python devuelve la longitud de una lista.",
+      "confianza": 0.852584,
+      "ms": 1852.7,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-c03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La estructura de Python no permite modificar sus elementos porque es un lenguaje de programación dinámico y mutable. Esto significa que puedes modificar los valores de las variables, pero no puedes agregar, eliminar, o cambiar la estructura de los objetos.",
+      "confianza": 0.568311,
+      "ms": 6540.9,
+      "tokens": 53
+    },
+    {
+      "tarea": "b-c04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Rust, una variable se declara utilizando la palabra clave `let`.",
+      "confianza": 0.706699,
+      "ms": 2031.4,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-c05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La palabra clave que devuelve un valor de una función en Python es `return`.",
+      "confianza": 0.877775,
+      "ms": 2230.6,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-c06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Los ficheros de Rust tienen la extensión `.rs`.",
+      "confianza": 0.806886,
+      "ms": 1815.5,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-c07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para crear una rama nueva en Git, puedes usar el comando `git checkout -b <nombre_rama>`.",
+      "confianza": 0.752704,
+      "ms": 3057.8,
+      "tokens": 25
+    },
+    {
+      "tarea": "b-k01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La sigla CPU (Central Processing Unit) se refiere a la computadora central de la empresa Intel. Es una parte crucial de la computadora que procesa y ejecuta los programas y datos.",
+      "confianza": 0.50926,
+      "ms": 5193.8,
+      "tokens": 42
+    },
+    {
+      "tarea": "b-k02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un byte tiene 8 bits.",
+      "confianza": 0.943007,
+      "ms": 1110.6,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-k03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El lenguaje que se ejecuta en el navegador es JavaScript.",
+      "confianza": 0.858146,
+      "ms": 1962.0,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-k04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La sigla RAM (Random Access Memory) significa \"Memoria RAM\" en inglés. Es una tecnología que permite que los procesadores de computadoras acceden a datos en memoria RAM, lo que permite que los programas y archivos se cargen y se ejecuten de manera más rápida y eficiente.",
+      "confianza": 0.506551,
+      "ms": 7641.8,
+      "tokens": 62
+    },
+    {
+      "tarea": "b-k05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En el deporte de balón de forma ovalada se utiliza el balón de golf.",
+      "confianza": 0.543567,
+      "ms": 2552.1,
+      "tokens": 20
+    },
+    {
+      "tarea": "b-k06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un equipo de futbol en el campo tiene 16 jugadores.",
+      "confianza": 0.722911,
+      "ms": 2046.6,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-k07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La unidad mide la frecuencia de un procesador como una cantidad de pasos por segundo.",
+      "confianza": 0.6286,
+      "ms": 2685.6,
+      "tokens": 21
+    },
+    {
+      "tarea": "b-x01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Robots: Un nuevo paradigma de la vida\"",
+      "confianza": 0.406875,
+      "ms": 1733.5,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-x02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Equipo de Futbol Sala\"",
+      "confianza": 0.550192,
+      "ms": 1248.8,
+      "tokens": 9
+    },
+    {
+      "tarea": "b-x03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Correr es una actividad física que requiere múltiples respiraciones y múltiples movimientos.",
+      "confianza": 0.479181,
+      "ms": 2806.5,
+      "tokens": 22
+    },
+    {
+      "tarea": "b-x04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"La reparación es una oportunidad para mejorar tu vida y tu futuro.\"",
+      "confianza": 0.356324,
+      "ms": 2089.4,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-x05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"El Ciclismo: Un Mundo Nuevo y Un Mundo Mágico\"",
+      "confianza": 0.407135,
+      "ms": 2186.3,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-x06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Componentes de la Tienda\"",
+      "confianza": 0.356829,
+      "ms": 1188.0,
+      "tokens": 9
+    },
+    {
+      "tarea": "b-x07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Nadar es una acción divertida y emocionante.",
+      "confianza": 0.481448,
+      "ms": 1714.0,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-d01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La clave que no existe en un diccionario con corchetes es `{\"key\": \"value\"}`.",
+      "confianza": 0.585408,
+      "ms": 3163.7,
+      "tokens": 25
+    },
+    {
+      "tarea": "b-d02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El error que da es `TypeError: 'NoneType' object is not subscriptable`. Esto se debe a la forma en que se intenta acceder a un atributo de un objeto `None`. En Python, un objeto `None` no tiene atributos ni métodos, por lo que no puede ser subscriptado.",
+      "confianza": 0.642486,
+      "ms": 8155.9,
+      "tokens": 67
+    },
+    {
+      "tarea": "b-d03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El error que da es `TypeError: expected str, not int`.",
+      "confianza": 0.457922,
+      "ms": 1932.6,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-d04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El código Python que proporcionas tiene un error en el bloque. La línea `print(\"Sangria incorrecta en un bloque.\")` está mal escrita. Deberías escribir `print(\"Sangria incorrecta en un bloque.\")` en lugar de `print(\"Sangria incorrecta en un bloque.\")`.",
+      "confianza": 0.635814,
+      "ms": 8159.3,
+      "tokens": 68
+    },
+    {
+      "tarea": "b-d05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El error en tu código es que el if no se ha ejecutado correctamente. La línea `if x > 0:` no se ha evaluado porque no ha sido asignada a la variable `x`. Para que el if se ejecute correctamente, debes asignar a `x` un valor que sea mayor que 0. Por ejemplo:\n\n```python\nx = 5\nif x > 0:\n    print(\"x es mayor que 0\")\n",
+      "confianza": 0.584047,
+      "ms": 11870.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El error que da en el código es que no puedes convertir una lista a entero. En Python, una lista es una colección de elementos, y no puede ser convertida a un entero. Para convertir una lista a entero, necesitas convertir cada elemento de la lista a un entero.",
+      "confianza": 0.653141,
+      "ms": 8136.9,
+      "tokens": 66
+    },
+    {
+      "tarea": "b-d07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El código Python proporciona un error porque intentas acceder a un elemento de una lista vacia. La lista vacia no tiene elementos para acceder a.",
+      "confianza": 0.603591,
+      "ms": 4236.0,
+      "tokens": 34
+    },
+    {
+      "tarea": "b-m01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "23 + 48 = 71",
+      "confianza": 0.907867,
+      "ms": 1444.1,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-m02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "13 por 6 es igual a 2.5.",
+      "confianza": 0.799281,
+      "ms": 1797.3,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-m03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "225 dividido entre 15 es 150.",
+      "confianza": 0.840828,
+      "ms": 2059.6,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-m04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "20 por ciento de 150 es 30.",
+      "confianza": 0.915808,
+      "ms": 2045.6,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-m05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La raiz cuadrada de 169 es 13.",
+      "confianza": 0.976408,
+      "ms": 2161.1,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-m06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "12 al cuadrado es 144.",
+      "confianza": 0.957609,
+      "ms": 1648.4,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-m07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "200 menos 76 es 124.",
+      "confianza": 0.942048,
+      "ms": 1818.4,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-r01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "4, 8, 12, 16",
+      "confianza": 0.813785,
+      "ms": 1725.7,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-r02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "2, 6, 18, 54",
+      "confianza": 0.818969,
+      "ms": 1713.8,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-r03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "50, 40, 30, 20",
+      "confianza": 0.828506,
+      "ms": 1883.3,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-r04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "4, 9, 16, 25",
+      "confianza": 0.839147,
+      "ms": 1626.9,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-r05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "3, 9, 27, 81",
+      "confianza": 0.797486,
+      "ms": 1572.3,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-r06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La secuencia continuada es: 90, 80, 70, 60.",
+      "confianza": 0.807249,
+      "ms": 2860.1,
+      "tokens": 24
+    },
+    {
+      "tarea": "b-r07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "6, 12, 24, 48",
+      "confianza": 0.842068,
+      "ms": 1651.2,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-h01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "14 por 14 es igual a 1.",
+      "confianza": 0.820838,
+      "ms": 1571.5,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-h02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "38 + 47 = 85",
+      "confianza": 0.922235,
+      "ms": 1389.0,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-h03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "121 ÷ 11 = 10",
+      "confianza": 0.826655,
+      "ms": 1606.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-h04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "17 por 4 es 41.",
+      "confianza": 0.773125,
+      "ms": 1320.7,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-h05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "72 - 28 = 44",
+      "confianza": 0.936639,
+      "ms": 1310.2,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-h06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "9 al cubo es 729.",
+      "confianza": 0.893169,
+      "ms": 1291.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-h07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "64 + 36 = 100",
+      "confianza": 0.92779,
+      "ms": 1416.3,
+      "tokens": 12
+    },
+    {
+      "tarea": "b-c01",
+      "celda": "smollm2-360m",
+      "respuesta": "Guardar cambios en el historial en Git.",
+      "confianza": 0.592834,
+      "ms": 1566.5,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-c02",
+      "celda": "smollm2-360m",
+      "respuesta": "You can use the `len()` function in Python to get the length of a list.\n\n```python\nmy_list = [1, 2, 3, 4, 5]\nprint(len(my_list))  # Output: 5\n```",
+      "confianza": 0.903209,
+      "ms": 6424.0,
+      "tokens": 60
+    },
+    {
+      "tarea": "b-c03",
+      "celda": "smollm2-360m",
+      "respuesta": "No es posible. En Python, no se permite modificar los elementos de una lista o una tupla.",
+      "confianza": 0.57182,
+      "ms": 3239.6,
+      "tokens": 29
+    },
+    {
+      "tarea": "b-c04",
+      "celda": "smollm2-360m",
+      "respuesta": "In Rust, you declare a variable using the `let` keyword. Here's an example:\n\n```rust\nlet x = 5;\n```\n\nThis declares a variable named `x` and assigns the value `5` to it.",
+      "confianza": 0.72424,
+      "ms": 5565.2,
+      "tokens": 53
+    },
+    {
+      "tarea": "b-c05",
+      "celda": "smollm2-360m",
+      "respuesta": "def funcion():\n    return 10\n\nvalor = funcion()\nprint(valor)",
+      "confianza": 0.654789,
+      "ms": 2559.6,
+      "tokens": 24
+    },
+    {
+      "tarea": "b-c06",
+      "celda": "smollm2-360m",
+      "respuesta": "- CMake: \n- Cargo: \n- Cargo.toml: \n- Cargo.toml.in: \n- Cargo.toml.out: \n- Cargo.toml.in.in: \n- Cargo.toml.out.in: \n- Cargo.toml.out.in.in: \n- Cargo.toml.out.in.out",
+      "confianza": 0.677647,
+      "ms": 9138.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-c07",
+      "celda": "smollm2-360m",
+      "respuesta": "Que comando de Git crea una rama nueva.",
+      "confianza": 0.707163,
+      "ms": 1470.9,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-k01",
+      "celda": "smollm2-360m",
+      "respuesta": "La sigla CPU (Computador) es una siguiente forma de identificación de un equipo de computadoras.",
+      "confianza": 0.503572,
+      "ms": 2701.6,
+      "tokens": 30
+    },
+    {
+      "tarea": "b-k02",
+      "celda": "smollm2-360m",
+      "respuesta": "Un byte tiene 8 bits.",
+      "confianza": 0.815347,
+      "ms": 855.1,
+      "tokens": 9
+    },
+    {
+      "tarea": "b-k03",
+      "celda": "smollm2-360m",
+      "respuesta": "El lenguaje que se ejecuta en el navegador es código de programación.",
+      "confianza": 0.579569,
+      "ms": 2533.6,
+      "tokens": 26
+    },
+    {
+      "tarea": "b-k04",
+      "celda": "smollm2-360m",
+      "respuesta": "La RAM (Random Access Memory) es una cámara de memoria que contiene información para el ordenador. Aquí está una imagen de la RAM:\n\n![RAM Image](https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/RAM_Image.jpg/200px-RAM_Image.jpg)",
+      "confianza": 0.575237,
+      "ms": 7598.7,
+      "tokens": 83
+    },
+    {
+      "tarea": "b-k05",
+      "celda": "smollm2-360m",
+      "respuesta": "En que deporte se usa un balon de forma ovalada, es que se usa un balon de forma ovalada, pero no es que se usa un balon de forma ovalada.",
+      "confianza": 0.568332,
+      "ms": 4180.5,
+      "tokens": 48
+    },
+    {
+      "tarea": "b-k06",
+      "celda": "smollm2-360m",
+      "respuesta": "Un equipo de futbol tiene un equipo de 10 jugadores.",
+      "confianza": 0.697685,
+      "ms": 1860.1,
+      "tokens": 20
+    },
+    {
+      "tarea": "b-k07",
+      "celda": "smollm2-360m",
+      "respuesta": "Unidad 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "confianza": 0.856977,
+      "ms": 8052.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-x01",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Robots: A New Era in Human-Machine Collaboration\"",
+      "confianza": 0.427302,
+      "ms": 1319.0,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-x02",
+      "celda": "smollm2-360m",
+      "respuesta": "Un equipo de futbol sala es un equipo de equipos de futbol que se encuentre en el equipo de futbol sala.",
+      "confianza": 0.490735,
+      "ms": 3327.3,
+      "tokens": 35
+    },
+    {
+      "tarea": "b-x03",
+      "celda": "smollm2-360m",
+      "respuesta": "Correr es una actitud que es importante tener en cuenta.",
+      "confianza": 0.330747,
+      "ms": 1532.6,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-x04",
+      "celda": "smollm2-360m",
+      "respuesta": "Un eslogan para un taller de reparaciones es un equipo de máquina que puede recorrer una cantidad de reparaciones más rápidas y más efectivas que los máquinas manuales.",
+      "confianza": 0.489669,
+      "ms": 5354.1,
+      "tokens": 59
+    },
+    {
+      "tarea": "b-x05",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Ciclismo: Una historia de la vida\"",
+      "confianza": 0.453238,
+      "ms": 1571.8,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-x06",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Un número entre 1000 y 5000.\"",
+      "confianza": 0.523686,
+      "ms": 1876.7,
+      "tokens": 21
+    },
+    {
+      "tarea": "b-x07",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Nadar es una actividad muy importante para el desarrollo de la capacidad de adaptación y adaptación.\"",
+      "confianza": 0.406402,
+      "ms": 2769.3,
+      "tokens": 31
+    },
+    {
+      "tarea": "b-d01",
+      "celda": "smollm2-360m",
+      "respuesta": "No existe una clave que no existe en un diccionario con corchetes en Python.\n\nPaso 1: Crear una variable con una cadena vacía.\nPaso 2: Crear una variable con una cadena vacía.\nPaso 3: Crear una variable con una cadena vacía.\nPaso 4: Crear una variable con una cadena vacía.\nPaso ",
+      "confianza": 0.736475,
+      "ms": 10222.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d02",
+      "celda": "smollm2-360m",
+      "respuesta": "En Python, no hay una función sobre None. Si tienes una función que utiliza None, puedes utilizar una lógica de negación para llamar a una función. Si no tienes una función que utiliza None, puedes utilizar una lógica de negación para llamar a una función.\n\nEn Python, no hay una",
+      "confianza": 0.574363,
+      "ms": 10746.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d03",
+      "celda": "smollm2-360m",
+      "respuesta": "No es posible pasar dos argumentos a una funcion que espera uno en Python. La función debería recibir un argumento y luego llamar a una función que reciba un argumento.\n\nPaso 1: Crear una función que reciba un argumento.\n\nPaso 2: Llamar a la función que reciba un argumento.",
+      "confianza": 0.634049,
+      "ms": 10578.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d04",
+      "celda": "smollm2-360m",
+      "respuesta": "El error en un bloque de Python es que el codigo no está correctamente capturando los datos de entrada. La solución es:\n\n1. Verificar que los datos de entrada son entero. Si no son entero, mostrar un mensaje de error y mostrar el error.\n\n2. Verificar que los datos de entrada no están en el mismo orden que",
+      "confianza": 0.511878,
+      "ms": 8819.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d05",
+      "celda": "smollm2-360m",
+      "respuesta": "No hay error en este caso. La función \"if\" no puede ser llamada en una sola linea. Si tienes un programa en Python y tienes una función que utiliza \"if\", tienes que llamarla en una sola linea.\n\nPor ejemplo:\n\n```python\ndef funcion():\n    if True:\n        print(\"Funcion",
+      "confianza": 0.495358,
+      "ms": 8083.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d06",
+      "celda": "smollm2-360m",
+      "respuesta": "No hay un error en Python. La función `list()` crea una lista vacía. Si tienes una lista, puedes convertirla a entero usando la función `map()`.\n\n```python\n# No hay error\nlista = [1, 2, 3, 4, 5]\nentero = list(map(int, lista))\nprint(entero",
+      "confianza": 0.672201,
+      "ms": 8159.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d07",
+      "celda": "smollm2-360m",
+      "respuesta": "No existe una funcionalidad en Python que puede sacar un elemento de una lista vacia. La lista vacía no tiene elementos, y no puede ser llena. Si tienes una lista vacía y tienes una lista con elementos, puedes utilizar la función `pop()` para sacar un elemento.\n\n```python\n# No existe una",
+      "confianza": 0.593003,
+      "ms": 8804.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-m01",
+      "celda": "smollm2-360m",
+      "respuesta": "23 mas 48 es un entero, entonces 23 + 48 = 71.",
+      "confianza": 0.543654,
+      "ms": 2546.9,
+      "tokens": 27
+    },
+    {
+      "tarea": "b-m02",
+      "celda": "smollm2-360m",
+      "respuesta": "13/6 es 2.175.",
+      "confianza": 0.489271,
+      "ms": 1234.4,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-m03",
+      "celda": "smollm2-360m",
+      "respuesta": "225 dividido entre 15 es 15.",
+      "confianza": 0.747957,
+      "ms": 1520.3,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-m04",
+      "celda": "smollm2-360m",
+      "respuesta": "20 por ciento de 150 es 200.",
+      "confianza": 0.68225,
+      "ms": 1685.9,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-m05",
+      "celda": "smollm2-360m",
+      "respuesta": "La raiz cuadrada de 169 es 13.",
+      "confianza": 0.849074,
+      "ms": 1602.9,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-m06",
+      "celda": "smollm2-360m",
+      "respuesta": "12 al cuadrado es un número impar que se repite en cuatro cifras.",
+      "confianza": 0.437567,
+      "ms": 2534.2,
+      "tokens": 27
+    },
+    {
+      "tarea": "b-m07",
+      "celda": "smollm2-360m",
+      "respuesta": "200 menos 76 = 134.",
+      "confianza": 0.70513,
+      "ms": 1473.8,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-r01",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 4, 8, 12, 16.",
+      "confianza": 0.697982,
+      "ms": 2077.1,
+      "tokens": 20
+    },
+    {
+      "tarea": "b-r02",
+      "celda": "smollm2-360m",
+      "respuesta": "2, 6, 18, 54",
+      "confianza": 0.689974,
+      "ms": 1272.6,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-r03",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 50, 40, 30, 20.",
+      "confianza": 0.703305,
+      "ms": 2187.8,
+      "tokens": 22
+    },
+    {
+      "tarea": "b-r04",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 4, 9, 16, 25.",
+      "confianza": 0.721364,
+      "ms": 2004.6,
+      "tokens": 20
+    },
+    {
+      "tarea": "b-r05",
+      "celda": "smollm2-360m",
+      "respuesta": "Cada número es un factorial de la variable n.",
+      "confianza": 0.320945,
+      "ms": 1557.2,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-r06",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 90, 80, 70, 60.",
+      "confianza": 0.723036,
+      "ms": 2100.6,
+      "tokens": 22
+    },
+    {
+      "tarea": "b-r07",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 6, 12, 24, 48.",
+      "confianza": 0.732754,
+      "ms": 2002.1,
+      "tokens": 21
+    },
+    {
+      "tarea": "b-h01",
+      "celda": "smollm2-360m",
+      "respuesta": "14/14 = 1.",
+      "confianza": 0.635632,
+      "ms": 1039.6,
+      "tokens": 10
+    },
+    {
+      "tarea": "b-h02",
+      "celda": "smollm2-360m",
+      "respuesta": "38 + 47 = 85.",
+      "confianza": 0.779345,
+      "ms": 1206.5,
+      "tokens": 12
+    },
+    {
+      "tarea": "b-h03",
+      "celda": "smollm2-360m",
+      "respuesta": "121 dividido entre 11 = 10.555555555555555555555555555555555555555555555555555555555555555555555555555555555",
+      "confianza": 0.895047,
+      "ms": 8550.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-h04",
+      "celda": "smollm2-360m",
+      "respuesta": "17/4 = 4.5.",
+      "confianza": 0.629845,
+      "ms": 1082.4,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-h05",
+      "celda": "smollm2-360m",
+      "respuesta": "72 - 28 = 44.",
+      "confianza": 0.737846,
+      "ms": 1138.5,
+      "tokens": 12
+    },
+    {
+      "tarea": "b-h06",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 9 al cubo? Es 9.",
+      "confianza": 0.48903,
+      "ms": 1220.6,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-h07",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 64 mas 36? Usa la calculadora.",
+      "confianza": 0.687279,
+      "ms": 1706.3,
+      "tokens": 19
+    },
+    {
+      "tarea": "b-c01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "`git commit`",
+      "confianza": 0.779108,
+      "ms": 1712.8,
+      "tokens": 5
+    },
+    {
+      "tarea": "b-c02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "`len()`",
+      "confianza": 0.855966,
+      "ms": 1112.7,
+      "tokens": 4
+    },
+    {
+      "tarea": "b-c03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Tuplas no permiten modificar sus elementos.",
+      "confianza": 0.80907,
+      "ms": 2505.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-c04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "En Rust, se declara una variable con o sin tipo explícito. Sin tipo:\n\n```rust\nlet var;\n```\n\nCon tipo:\n\n```rust\nlet var: Tipo = valor;\n```",
+      "confianza": 0.845569,
+      "ms": 8553.4,
+      "tokens": 42
+    },
+    {
+      "tarea": "b-c05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Parametro ou argument",
+      "confianza": 0.662476,
+      "ms": 1538.1,
+      "tokens": 5
+    },
+    {
+      "tarea": "b-c06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Los ficheros de Rust suelen tener la extensión `.rs`.",
+      "confianza": 0.893082,
+      "ms": 3727.1,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-c07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "git branch <nombrerama>",
+      "confianza": 0.79598,
+      "ms": 2256.0,
+      "tokens": 9
+    },
+    {
+      "tarea": "b-k01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "CPU significa Central Processing Unit.",
+      "confianza": 0.878621,
+      "ms": 1739.5,
+      "tokens": 7
+    },
+    {
+      "tarea": "b-k02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Un byte tiene 8 bits.",
+      "confianza": 0.987078,
+      "ms": 1859.3,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-k03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "JavaScript",
+      "confianza": 0.720408,
+      "ms": 788.7,
+      "tokens": 2
+    },
+    {
+      "tarea": "b-k04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "RAM significa Random Access Memory.",
+      "confianza": 0.904274,
+      "ms": 1766.2,
+      "tokens": 7
+    },
+    {
+      "tarea": "b-k05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Fútbol.",
+      "confianza": 0.864101,
+      "ms": 1495.7,
+      "tokens": 6
+    },
+    {
+      "tarea": "b-k06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Un equipo de fútbol tiene 11 jugadores en el campo durante el juego.",
+      "confianza": 0.891673,
+      "ms": 4442.0,
+      "tokens": 21
+    },
+    {
+      "tarea": "b-k07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La unidad para medir la frecuencia de un procesador es GHz (gigahertz).",
+      "confianza": 0.923799,
+      "ms": 4437.2,
+      "tokens": 21
+    },
+    {
+      "tarea": "b-x01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Robots: Futuro de la Automatización",
+      "confianza": 0.880099,
+      "ms": 2438.1,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-x02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Atlético Swifts",
+      "confianza": 0.461923,
+      "ms": 1282.7,
+      "tokens": 5
+    },
+    {
+      "tarea": "b-x03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Correr es una forma de ejercicio que mejora la condición física.",
+      "confianza": 0.842695,
+      "ms": 3464.3,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-x04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "\"Reparaciones con calidad, en tiempo record.\"",
+      "confianza": 0.620253,
+      "ms": 2745.9,
+      "tokens": 12
+    },
+    {
+      "tarea": "b-x05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "\"Ciclo en Movimiento: El Mundo del Ciclismo\"",
+      "confianza": 0.75225,
+      "ms": 3217.6,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-x06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "ComponentesPro",
+      "confianza": 0.310364,
+      "ms": 1106.7,
+      "tokens": 4
+    },
+    {
+      "tarea": "b-x07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Nadar es un excelente ejercicio para la fuerza y la flexibilidad.",
+      "confianza": 0.76059,
+      "ms": 3426.9,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-d01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El error que dará es `KeyError: [clave]`.",
+      "confianza": 0.728669,
+      "ms": 3873.5,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-d02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El error que dará es un `AttributeError`, ya que intentas acceder a un método de un objeto que es `None`.",
+      "confianza": 0.751126,
+      "ms": 6446.3,
+      "tokens": 29
+    },
+    {
+      "tarea": "b-d03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El código dará un error de `TypeError` porque la función espera un argumento, pero se le están pasando dos.",
+      "confianza": 0.761664,
+      "ms": 6275.3,
+      "tokens": 27
+    },
+    {
+      "tarea": "b-d04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El código Python puede dar errores de sintaxis si hay sangría incorrecta. Por exemplo, si una línea de código está indentada de manera diferente de las líneas anteriores, Python no reconocerá correctamente la estructura del código. Esto puede causar errores de ejecución.",
+      "confianza": 0.648843,
+      "ms": 11823.0,
+      "tokens": 60
+    },
+    {
+      "tarea": "b-d05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El código Python con dos puntos após un `if` olvidados dará un error de sintaxis. Python espera encontrar un dos puntos (`:`) após cada `if`, `else`, `for`, `while`, etc., para indicar la sentencia que sigue.",
+      "confianza": 0.684328,
+      "ms": 11833.0,
+      "tokens": 57
+    },
+    {
+      "tarea": "b-d06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La función correcta para convertir una lista a entero en Python, si todos los elementos de la lista son números, es usando `int()` en lugar de `sum()`. `sum()` suma los elementos de la lista, lo cual no es lo que se busca si el objetivo es convertir a entero. Si la lista contiene solo números, puedes usar `int(sum(lista))`. Si la lista contiene elementos que no son números, esto generará un TypeError.",
+      "confianza": 0.718045,
+      "ms": 17942.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Error: `IndexError`",
+      "confianza": 0.744159,
+      "ms": 1731.5,
+      "tokens": 7
+    },
+    {
+      "tarea": "b-m01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "61",
+      "confianza": 0.856962,
+      "ms": 872.3,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-m02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "84",
+      "confianza": 0.79348,
+      "ms": 807.1,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-m03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "15",
+      "confianza": 0.999419,
+      "ms": 894.5,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-m04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "30",
+      "confianza": 0.978036,
+      "ms": 908.5,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-m05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La raíz cuadrada de 169 es 13.",
+      "confianza": 0.961466,
+      "ms": 3844.5,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-m06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "144",
+      "confianza": 0.862347,
+      "ms": 1056.9,
+      "tokens": 4
+    },
+    {
+      "tarea": "b-m07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "124",
+      "confianza": 0.992347,
+      "ms": 1050.8,
+      "tokens": 4
+    },
+    {
+      "tarea": "b-r01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "20",
+      "confianza": 0.999379,
+      "ms": 998.1,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-r02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "162",
+      "confianza": 0.991468,
+      "ms": 1100.4,
+      "tokens": 4
+    },
+    {
+      "tarea": "b-r03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "10",
+      "confianza": 0.999974,
+      "ms": 890.1,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-r04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "36",
+      "confianza": 0.963306,
+      "ms": 872.7,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-r05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "162",
+      "confianza": 0.950086,
+      "ms": 1095.5,
+      "tokens": 4
+    },
+    {
+      "tarea": "b-r06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "50",
+      "confianza": 0.952276,
+      "ms": 906.4,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-r07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "96",
+      "confianza": 0.999322,
+      "ms": 1245.2,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-h01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "196",
+      "confianza": 0.928319,
+      "ms": 1384.5,
+      "tokens": 4
+    },
+    {
+      "tarea": "b-h02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "85",
+      "confianza": 0.988063,
+      "ms": 1187.5,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-h03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "11",
+      "confianza": 0.999652,
+      "ms": 1270.3,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-h04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "17 por 4 es igual a 68.",
+      "confianza": 0.908518,
+      "ms": 3528.0,
+      "tokens": 13
+    },
+    {
+      "tarea": "b-h05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "54",
+      "confianza": 0.926078,
+      "ms": 1163.7,
+      "tokens": 3
+    },
+    {
+      "tarea": "b-h06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "729",
+      "confianza": 0.996832,
+      "ms": 1387.0,
+      "tokens": 4
+    },
+    {
+      "tarea": "b-h07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "100",
+      "confianza": 0.841804,
+      "ms": 1367.7,
+      "tokens": 4
+    },
+    {
+      "tarea": "b-c01",
+      "celda": "smollm2-135m",
+      "respuesta": "La comando de git guarda los cambios en el historial de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona",
+      "confianza": 0.789009,
+      "ms": 8610.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-c02",
+      "celda": "smollm2-135m",
+      "respuesta": "```python\ndef length_of_list(lst):\n    return len(lst)\n```\n\nYou can use this function like this:\n\n```python\nprint(length_of_list([1, 2, 3, 4, 5]))  # Output: 5\n```\n\nThis function works by returning the length of the list, which is the number of elements in the list. \n\nNote that this function does not",
+      "confianza": 0.776201,
+      "ms": 7284.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-c03",
+      "celda": "smollm2-135m",
+      "respuesta": "No, the structure of Python does not allow you to modify its elements. The `*` operator in Python is used to unpack a list into a sequence of elements, which is a list itself.\n\nHowever, you can use the `*` operator to create a new list with the elements of the original list, which is a list itself.\n\nHere's an example:\n\n```python\nmy_list = [1, 2, 3,",
+      "confianza": 0.547376,
+      "ms": 7583.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-c04",
+      "celda": "smollm2-135m",
+      "respuesta": "In Rust, you can declare a variable using the following syntax:\n\n```rust\nlet x = 5;\n```\n\nThis syntax declares a variable `x` with the value 5.\n\nYou can then assign a value to the variable using the following syntax:\n\n```rust\nlet x = 5;\n```\n\nThis syntax assigns the value 5 to the variable `x`.\n\nNote that in Rust, you can also",
+      "confianza": 0.734139,
+      "ms": 7657.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-c05",
+      "celda": "smollm2-135m",
+      "respuesta": "```python\ndef greet(name):\n    return f\"Hello, {name}!\"\n\nprint(greet(\"John\"))\n```\n\nLa funcion `greet` debe ser una funcion en Python que envía un valor de un nombre de palabras.\n\nLa funcion `greet` debe ser una funcion en Python que envía un valor de un nombre de palabras.\n\nLa funcion",
+      "confianza": 0.628824,
+      "ms": 7633.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-c06",
+      "celda": "smollm2-135m",
+      "respuesta": "La extension de Rust está disponible en la biblioteca de Rust. En este archivo, se encuentran las ficheros de Rust en un formato de texto de texto. En este formato, se encuentran las ficheros de Rust en un formato de texto de texto.\n\nEn este formato, se encuentran las ficheros de Rust en un formato",
+      "confianza": 0.481999,
+      "ms": 7683.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-c07",
+      "celda": "smollm2-135m",
+      "respuesta": "La rama de nueva rama (RNR) de forma breve y directa.\n\nLa rama de nueva rama (RNR) de forma breve y directa.\n\nLa rama de nueva rama (RNR) de forma breve y directa.\n\nLa rama de nueva rama (RNR) de forma breve y directa.\n\n",
+      "confianza": 0.766784,
+      "ms": 7701.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-k01",
+      "celda": "smollm2-135m",
+      "respuesta": "The CPU (Central Processing Unit) is the brain of the computer, responsible for executing instructions and performing calculations. It is the core component of the computer system, and its output is the program or data that the computer is executing. The CPU is divided into several stages, including the arithmetic logic unit (ALU), control unit, and memory.\n\nThe CPU is responsible for performing calculations, performing instructions, and storing data. It is the primary component of the computer system,",
+      "confianza": 0.539662,
+      "ms": 7771.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-k02",
+      "celda": "smollm2-135m",
+      "respuesta": "Un byte es un byte.",
+      "confianza": 0.339623,
+      "ms": 578.0,
+      "tokens": 7
+    },
+    {
+      "tarea": "b-k03",
+      "celda": "smollm2-135m",
+      "respuesta": "El navegador se ejecuta en el nuevo lenguaje.",
+      "confianza": 0.50095,
+      "ms": 1584.9,
+      "tokens": 20
+    },
+    {
+      "tarea": "b-k04",
+      "celda": "smollm2-135m",
+      "respuesta": "The Latin phrase \"RAM\" is a mnemonic device used to remember the meaning of the word \"RAM\" (RAM) in the context of computer science. It is a mnemonic device that helps to recall the meaning of the word \"RAM\" by associating it with the concept of RAM (Random Access Memory).\n\nThe mnemonic device is based on the idea that the word \"RAM\" is related to the concept of RAM, which refers to the memory of a computer",
+      "confianza": 0.4934,
+      "ms": 7490.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-k05",
+      "celda": "smollm2-135m",
+      "respuesta": "En que deporte se usa un balon de forma ovalada.",
+      "confianza": 0.779798,
+      "ms": 1315.6,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-k06",
+      "celda": "smollm2-135m",
+      "respuesta": "En esta casa, hay un equipo de futbol en el campo de 10 jugadores. Esto es un equipo de futbol que se puede utilizar para hacer un equipo de futbol en el campo de 10 jugadores. Esto es un equipo de futbol que puede utilizar la capacidad de hacer un equipo de futbol en el campo de",
+      "confianza": 0.514048,
+      "ms": 7101.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-k07",
+      "celda": "smollm2-135m",
+      "respuesta": "La frecuencia de un procesador es un valor de la capacidad de la manera que se puede hacer. La frecuencia de un procesador es un valor de la capacidad de la manera que se puede hacer. La frecuencia de un procesador es un valor de la capacidad de la manera que se puede hacer. La frecuencia de un procesador es un valor",
+      "confianza": 0.622075,
+      "ms": 8939.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-x01",
+      "celda": "smollm2-135m",
+      "respuesta": "\"The Future of Robotics: A Guide for the Next Generation\"",
+      "confianza": 0.32172,
+      "ms": 1357.7,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-x02",
+      "celda": "smollm2-135m",
+      "respuesta": "En este caso, la capacidad de la futbol sala debe ser el mismo que la capacidad de la futbol debe ser. Esto es la capacidad de la futbol sala debe ser el mismo que la capacidad de la futbol debe ser.\n\nEn este caso, la futbol sala debe ser el mismo que la futbol debe ser.\n\nEn este cas",
+      "confianza": 0.535889,
+      "ms": 9243.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-x03",
+      "celda": "smollm2-135m",
+      "respuesta": "La frase corta sobre correr es:\n\n\"La frase corta sobre correr está en la frase corta sobre correr.\"",
+      "confianza": 0.463143,
+      "ms": 3363.7,
+      "tokens": 37
+    },
+    {
+      "tarea": "b-x04",
+      "celda": "smollm2-135m",
+      "respuesta": "En este artículo, seleccionará un eslogan para un taller de reparaciones, y esto se encuentra en la siguiente texto:\n\n\"En este artículo, seleccionará un eslogan para un taller de reparaciones. Esto se encuentra en la siguiente texto:\n\n\"En este",
+      "confianza": 0.584338,
+      "ms": 8705.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-x05",
+      "celda": "smollm2-135m",
+      "respuesta": "\"The Cycle of Life\"",
+      "confianza": 0.169522,
+      "ms": 662.3,
+      "tokens": 7
+    },
+    {
+      "tarea": "b-x06",
+      "celda": "smollm2-135m",
+      "respuesta": "La tienda de componentes de la persona de forma breve y directa.",
+      "confianza": 0.381728,
+      "ms": 1763.3,
+      "tokens": 19
+    },
+    {
+      "tarea": "b-x07",
+      "celda": "smollm2-135m",
+      "respuesta": "Nadar, una frase corta sobre nadar.",
+      "confianza": 0.495925,
+      "ms": 1465.4,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-d01",
+      "celda": "smollm2-135m",
+      "respuesta": "La clave de forma breve y directa no existe en un diccionario con corchetes. En este caso, no puedo ser una clave que no existe en un diccionario con corchetes.\n\nEn este caso, no puedo ser una clave que no existe en un diccionario con corchetes.\n\nEn este caso, no pued",
+      "confianza": 0.634565,
+      "ms": 8927.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d02",
+      "celda": "smollm2-135m",
+      "respuesta": "La misma de la función que se llamará a la metoda de la función que se llamará a la metoda de la función que se llamará a la función que se llamará a la función que se llamará a la función que se llamará a la función que se llamará a la función que se l",
+      "confianza": 0.642608,
+      "ms": 9429.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d03",
+      "celda": "smollm2-135m",
+      "respuesta": "```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\ndef main():\n    greet(\"John\")\n    print(\"Hello, World!\")\n\n# Testando la funcion para verificar que el valor de la variable \"name\" es igual a 1\nmain()\n```\n\nLa funcion \"greet\" espera uno de los argumentos y se utiliza para verificar que el",
+      "confianza": 0.557212,
+      "ms": 9255.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d04",
+      "celda": "smollm2-135m",
+      "respuesta": "La misma respuesta es:\n\n```python\ndef sangria():\n    # Error: Cannot access \"__str__\" attribute of object\n    # Error: Cannot access \"__dict__\" attribute of object\n    # Error: Cannot access \"__str__\" and \"__dict__\" attributes of object\n    # Error: Cannot access \"__str__\" and \"__dict__\" attributes of object\n```\n\nLa misma respuesta es:\n",
+      "confianza": 0.557485,
+      "ms": 8932.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d05",
+      "celda": "smollm2-135m",
+      "respuesta": "La respuesta es:\n\n```python\ndef olvidar_los_dos_puntos_tras_un_if():\n    if 10 > 10:\n        print(\"El primero de uno de los dos puntos tras un if es el primero de uno de los dos puntos tras un if.\")\n    else:\n        print(\"El segundo de uno de los dos puntos",
+      "confianza": 0.62411,
+      "ms": 9381.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d06",
+      "celda": "smollm2-135m",
+      "respuesta": "La función de la clase Python que se encuentra en la siguiente línea se encuentra en la siguiente línea:\n\n```python\ndef convertir_lista_a_entero(lista):\n    try:\n        return list(map(int, lista))\n    except ValueError:\n        return \"Error: Input lista contains non-integer values.\"\n```\n\nEn",
+      "confianza": 0.586383,
+      "ms": 9239.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d07",
+      "celda": "smollm2-135m",
+      "respuesta": "La misma misma de la función de la clase \"codigo_python\" que se encuentra en la siga de la clase \"codigo_python\" se encuentra en la misma misma de la función \"def.\"\n\nLa función \"def\" no se encuentra en la misma misma de la clase \"codigo_python\" que se encuentra",
+      "confianza": 0.503687,
+      "ms": 9087.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-m01",
+      "celda": "smollm2-135m",
+      "respuesta": "23 mas 48 = 23 * 48 / 2 = 23 * 48 / 2 = 23 * 48 / 2 = 23 * 48 / 2 = 23 * 48 / 2 = 23 * 48 / 2 = 23 * 48 / 2 = 23 * 48 / 2 = ",
+      "confianza": 0.753323,
+      "ms": 8952.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-m02",
+      "celda": "smollm2-135m",
+      "respuesta": "El 13 por 6 es un número de 6 que se puede ver en la lista de las información que se pueden ver en la lista de las información.\n\nEn este caso, la lista de las información se puede ver en la lista de las información:\n\n- 13 por 6\n- 13 por 6\n- 13",
+      "confianza": 0.432031,
+      "ms": 9176.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-m03",
+      "celda": "smollm2-135m",
+      "respuesta": "La forma breve y directa son las siguientes:\n\nLa forma breve: 15 dividido entre 15 y 15.\nLa forma directa: 15 dividido entre 15 y 15.\n\nLa forma breve: 15 dividido entre 15 y 15.\nLa forma directa: 15 dividido ent",
+      "confianza": 0.673212,
+      "ms": 9437.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-m04",
+      "celda": "smollm2-135m",
+      "respuesta": "El 20 por ciento de 150 es uno de los estados que se podrían ser en la lista de estados de la ciudad de San Juan. Esto es uno de los estados que se podrían ser en la lista de estados de la ciudad de San Juan.\n\nEn este caso, la lista de estados de San Juan está dispon",
+      "confianza": 0.438003,
+      "ms": 9345.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-m05",
+      "celda": "smollm2-135m",
+      "respuesta": "La raiz cuadrada de 169 es 169.",
+      "confianza": 0.627879,
+      "ms": 1810.3,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-m06",
+      "celda": "smollm2-135m",
+      "respuesta": "El cuadrado es 12.",
+      "confianza": 0.464265,
+      "ms": 1064.3,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-m07",
+      "celda": "smollm2-135m",
+      "respuesta": "El 200 menos de 76 es un número de 76 menos de 76.\n\nEl 200 menos de 76 es un número de 76 menos de 76.",
+      "confianza": 0.602062,
+      "ms": 5532.7,
+      "tokens": 59
+    },
+    {
+      "tarea": "b-r01",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia es: 4 8 12 16.",
+      "confianza": 0.594067,
+      "ms": 1759.6,
+      "tokens": 18
+    },
+    {
+      "tarea": "b-r02",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia de forma breve y directa es:\n\nLa secuencia de forma breve y directa es:\n\nLa secuencia de forma breve y directa es:\n\nLa secuencia de forma breve y directa es:\n\nLa secuencia de forma breve y directa es:\n\nLa secuencia de forma breve y directa es:\n\n",
+      "confianza": 0.814711,
+      "ms": 9109.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-r03",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia es: 50 40 30 20.",
+      "confianza": 0.63149,
+      "ms": 1957.3,
+      "tokens": 20
+    },
+    {
+      "tarea": "b-r04",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia es: 49999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+      "confianza": 0.858107,
+      "ms": 9283.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-r05",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia es: 392781",
+      "confianza": 0.48492,
+      "ms": 1355.5,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-r06",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia está disponible con la siguiente manera:\n\nLa secuencia está disponible con la siguiente manera:\n\nLa secuencia está disponible con la siguiente manera:\n\nLa secuencia está disponible con la siguiente manera:\n\nLa secuencia está disponible con la siguiente man",
+      "confianza": 0.771034,
+      "ms": 9105.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-r07",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia de forma breve y directa está disponible en la siguiente formato:\n\nLa secuencia de forma breve y directa es:\n\nLa secuencia de forma breve y directa es:\n\nLa secuencia de forma breve y directa es:\n\nLa secuencia de forma breve y directa es:\n\nLa secuencia",
+      "confianza": 0.707801,
+      "ms": 9131.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-h01",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de 14 por 14 es un número de 14 que puede ser usado para determinar el número de personas que pueden ser usadas para la salud.\n\nEn este caso, la calculadora de 14 por 14 es un número de 14 que puede ser usado para determinar el númer",
+      "confianza": 0.502553,
+      "ms": 9143.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-h02",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de forma breve y directa es de 38 mas 47.",
+      "confianza": 0.576562,
+      "ms": 2179.0,
+      "tokens": 23
+    },
+    {
+      "tarea": "b-h03",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de 121 dividido entre 11 y 12 es 121 / 11 = 11.",
+      "confianza": 0.609479,
+      "ms": 3285.5,
+      "tokens": 35
+    },
+    {
+      "tarea": "b-h04",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora debe ser un número de 17 por 4. Esto significa que el número de 17 es 17 por 4.",
+      "confianza": 0.432259,
+      "ms": 4202.0,
+      "tokens": 43
+    },
+    {
+      "tarea": "b-h05",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora debe ser un número de 72 menos 28.\n\nEn este caso, la calculadora debe ser 72 menos 28.",
+      "confianza": 0.553517,
+      "ms": 4441.0,
+      "tokens": 47
+    },
+    {
+      "tarea": "b-h06",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de 9 al cubo es un número de 9 que puede ser usado para determinar el número de 9 al cubo.\n\nLa calculadora de 9 al cubo es un número de 9 que puede ser usado para determinar el número de 9 al cubo.\n\nLa calculadora de 9 al cubo",
+      "confianza": 0.61266,
+      "ms": 9257.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-h07",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de 64 mas 36 es un método de calculación de la cantidad de cuatro cuadros de un cuadro de 36. Esto es un método de calculación que puede ser utilizado para determinar el número de cuadros de un cuadro de 36.\n\nEn este caso, la calculadora de 64",
+      "confianza": 0.469522,
+      "ms": 9047.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-c01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El comando `git commit` guarda los cambios en el historial de Git.",
+      "confianza": 0.86859,
+      "ms": 3483.4,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-c02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La función que devuelve la longitud de una lista en Python es `len()`.",
+      "confianza": 0.967322,
+      "ms": 2925.1,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-c03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La estructura de Python que no permite modificar sus elementos es una lista (`list`) o un tupla (`tuple`).",
+      "confianza": 0.748215,
+      "ms": 4069.0,
+      "tokens": 25
+    },
+    {
+      "tarea": "b-c04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Rust, se declara una variable utilizando el operador `let` o `mut` seguido de la variable y su tipo. Por ejemplo:\n\n```rust\nlet nombre: String = \"Juan\";\nmut edad: i32 = 25;\n```\n\nO también se puede utilizar el operador `let mut` para declarar una variable mutável:\n\n```rust\nlet mut nombre = \"Juan\";\n```",
+      "confianza": 0.782808,
+      "ms": 13086.8,
+      "tokens": 85
+    },
+    {
+      "tarea": "b-c05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La palabra clave que devuelve un valor de una función en Python es `return`.",
+      "confianza": 0.848225,
+      "ms": 2892.3,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-c06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Los ficheros de Rust suelen tener extensiones como `.rs` o `.rust`.",
+      "confianza": 0.71659,
+      "ms": 3227.7,
+      "tokens": 19
+    },
+    {
+      "tarea": "b-c07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "`git branch nombre-rama`",
+      "confianza": 0.832449,
+      "ms": 1534.9,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-k01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "CPU significa Central Processing Unit, que es la unidad central del ordenador que ejecuta las instrucciones y procesa la información.",
+      "confianza": 0.782411,
+      "ms": 4709.1,
+      "tokens": 28
+    },
+    {
+      "tarea": "b-k02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un byte tiene 8 bits.",
+      "confianza": 0.98673,
+      "ms": 1593.5,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-k03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El lenguaje que se ejecuta en el navegador es JavaScript.",
+      "confianza": 0.807102,
+      "ms": 2834.1,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-k04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "RAM significa \"Random Access Memory\", que es una parte del sistema de computadora que almacena datos y programas temporales para que puedan ser accedidos rápidamente por el procesador.",
+      "confianza": 0.690445,
+      "ms": 7238.5,
+      "tokens": 42
+    },
+    {
+      "tarea": "b-k05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El deporte que se usa un balón de forma ovalada es el fútbol.",
+      "confianza": 0.859571,
+      "ms": 3749.7,
+      "tokens": 21
+    },
+    {
+      "tarea": "b-k06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un equipo de fútbol en el campo tiene 11 jugadores.",
+      "confianza": 0.921221,
+      "ms": 3031.5,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-k07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La unidad que mide la frecuencia de un procesador es MHz (megahertz).",
+      "confianza": 0.836935,
+      "ms": 3422.3,
+      "tokens": 20
+    },
+    {
+      "tarea": "b-x01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"El Futuro de los Robots: Avances y Desafíos\"",
+      "confianza": 0.797804,
+      "ms": 3208.7,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-x02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"El Fuego del Piso\"",
+      "confianza": 0.499069,
+      "ms": 1733.5,
+      "tokens": 9
+    },
+    {
+      "tarea": "b-x03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Correr es una excelente forma de mejorar la salud física y mental.",
+      "confianza": 0.841578,
+      "ms": 2967.3,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-x04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Repara con confianza, siempre.\"",
+      "confianza": 0.601079,
+      "ms": 2081.9,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-x05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Velocidad y Pasión: El Mundo del Ciclismo\"",
+      "confianza": 0.836569,
+      "ms": 2805.1,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-x06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"ElectroHub\"",
+      "confianza": 0.455888,
+      "ms": 1202.4,
+      "tokens": 6
+    },
+    {
+      "tarea": "b-x07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Nadar es una excelente forma de mantener la salud física y mental.",
+      "confianza": 0.780171,
+      "ms": 2907.4,
+      "tokens": 16
+    },
+    {
+      "tarea": "b-d01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El error que se produce al intentar usar una clave que no existe en un diccionario con corchetes en Python es:\n\n`KeyError: clave`\n\nSin embargo, si deseas usar una clave que no existe en el diccionario y asignarle un valor, puedes hacerlo de la siguiente manera:\n\n```python\ndiccionario = {'clave1': 'valor1', 'clave2': 'valor2'}\n\nclave_nueva = 'clave3'\n\n",
+      "confianza": 0.820719,
+      "ms": 15655.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, cuando intentas llamar a un método sobre `None`, se produce un error llamado `AttributeError`. Esto se debe a que `None` no tiene métodos asociados.\n\nAquí tienes un ejemplo:\n\n```python\ndef mi_metodo():\n    return None\n\nprint(mi_metodo().mi_método())  # Error: AttributeError\n```\n\nEn este caso, `mi_metodo()` devuelve `None`, por lo que no se puede ll",
+      "confianza": 0.750164,
+      "ms": 15418.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El error que se produce es un `TypeError` porque la función espera un solo argumento, pero se le pasan dos.\n\n```python\ndef mi_funcion(x):\n    return x\n\nmi_funcion(1, 2)  # Error: TypeError\n```\n\nPara solucionar este error, puedes modificar la función para aceptar dos argumentos, o pasar solo uno de ellos. Por ejemplo:\n\n```python\ndef mi_funcion(x, y=None):\n",
+      "confianza": 0.726264,
+      "ms": 15540.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El código Python que no funciona puede variar dependiendo de la implementación específica. Sin embargo, aquí hay un ejemplo básico de código que puede tener un error:\n\n```python\ndef sangria(vino, frutas, azúcar):\n    vino = vino * 2  # duplica la cantidad de vino\n    frutas = frutas + \"fresa\"  # agrega una fresa a la lista de frutas\n   ",
+      "confianza": 0.699711,
+      "ms": 15535.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El código Python con dos puntos tras un `if` no produce un error específico, pero puede generar un comportamiento inesperado.\n\nEn Python, el `if` es una sentencia condicional que evalúa una expresión y ejecuta el código correspondiente si la condición es verdadera. Sin embargo, si se coloca un punto (`.`) después de un `if` sin una sentencia asociada, Python interpretará el punto como el final de",
+      "confianza": 0.673422,
+      "ms": 15340.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El código Python para convertir una lista a entero es el siguiente:\n\n```python\nlista = [1, 2, 3, 4, 5]\nentero = int(''.join(map(str, lista)))\n```\n\nSin embargo, si intentas convertir una lista de números a un entero, obtendrás un error porque la suma de números no puede convertirse a un entero si no es un número entero.\n\n```python\n",
+      "confianza": 0.727992,
+      "ms": 15358.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-d07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, si intentas sacar un elemento de una lista vacía, se producirá un error `IndexError: list index out of range`. Esto se debe a que la lista no tiene elementos para acceder.\n\nAquí tienes un ejemplo:\n\n```python\nmi_lista = []\nprint(mi_lista[0])  # Error: IndexError: list index out of range\n```\n\nPara evitar este error, debes verificar si la lista está vacía antes de intent",
+      "confianza": 0.834582,
+      "ms": 15308.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "b-m01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "23 + 48 = 71",
+      "confianza": 0.940895,
+      "ms": 1545.9,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-m02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "13 dividido por 6 es 2 con un resto de 1.",
+      "confianza": 0.86568,
+      "ms": 2809.8,
+      "tokens": 17
+    },
+    {
+      "tarea": "b-m03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "225 dividido entre 15 es 15.",
+      "confianza": 0.980016,
+      "ms": 1945.7,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-m04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "20% de 150 es 30.",
+      "confianza": 0.860167,
+      "ms": 1810.1,
+      "tokens": 10
+    },
+    {
+      "tarea": "b-m05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La raíz cuadrada de 169 es 13.",
+      "confianza": 0.972173,
+      "ms": 2637.9,
+      "tokens": 15
+    },
+    {
+      "tarea": "b-m06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "12 al cuadrado es 144.",
+      "confianza": 0.982585,
+      "ms": 1806.4,
+      "tokens": 10
+    },
+    {
+      "tarea": "b-m07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "200 - 76 = 124",
+      "confianza": 0.922218,
+      "ms": 1451.0,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-r01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia continúa con: 20 24 28",
+      "confianza": 0.751253,
+      "ms": 2506.9,
+      "tokens": 14
+    },
+    {
+      "tarea": "b-r02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una multiplicación por 3, por lo que la respuesta sería:\n\n2, 6, 18, 54, 162",
+      "confianza": 0.780468,
+      "ms": 5601.5,
+      "tokens": 34
+    },
+    {
+      "tarea": "b-r03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece disminuir en 10 cada vez. \n\nLa secuencia continuaría así: 10, 0.",
+      "confianza": 0.745714,
+      "ms": 4614.0,
+      "tokens": 28
+    },
+    {
+      "tarea": "b-r04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser cuadrados de números enteros: \n\n4 = 2^2\n9 = 3^2\n16 = 4^2\n25 = 5^2\n\nEntonces, la secuencia continuaría con:\n\n36 = 6^2\n49 = 7^2\n64 = 8^2\n81 = 9^2\n\nLa respuesta final es: 36 49 64 81.",
+      "confianza": 0.883401,
+      "ms": 15311.6,
+      "tokens": 95
+    },
+    {
+      "tarea": "b-r05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una progresión geométrica, donde cada término es el resultado de multiplicar el anterior por 3.\n\nPor lo tanto, la secuencia continuaría de la siguiente manera:\n\n3 9 27 81 243 729 2187",
+      "confianza": 0.806169,
+      "ms": 9421.7,
+      "tokens": 59
+    },
+    {
+      "tarea": "b-r06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece disminuir en 10 cada vez. \n\nLa secuencia continuaría así: 50 40 30 20.",
+      "confianza": 0.762262,
+      "ms": 4988.4,
+      "tokens": 31
+    },
+    {
+      "tarea": "b-r07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una progresión geométrica, donde cada término se obtiene multiplicando el anterior por 2.\n\nPor lo tanto, la secuencia continuaría de la siguiente manera:\n\n6, 12, 24, 48, 96, 192, 384, 768, ...",
+      "confianza": 0.795636,
+      "ms": 10402.9,
+      "tokens": 68
+    },
+    {
+      "tarea": "b-h01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "14 × 14 = 196",
+      "confianza": 0.892068,
+      "ms": 1516.7,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-h02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "38 + 47 = 85",
+      "confianza": 0.941205,
+      "ms": 1466.2,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-h03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "121 dividido entre 11 es 11.",
+      "confianza": 0.862779,
+      "ms": 1942.1,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-h04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "17 ÷ 4 = 4.25",
+      "confianza": 0.942726,
+      "ms": 1936.3,
+      "tokens": 11
+    },
+    {
+      "tarea": "b-h05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "72 - 28 = 44",
+      "confianza": 0.886113,
+      "ms": 1471.3,
+      "tokens": 8
+    },
+    {
+      "tarea": "b-h06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "9 al cubo es 729.",
+      "confianza": 0.837098,
+      "ms": 1645.2,
+      "tokens": 9
+    },
+    {
+      "tarea": "b-h07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "64 + 36 = 100",
+      "confianza": 0.910693,
+      "ms": 1356.4,
+      "tokens": 8
+    }
+  ]
+}

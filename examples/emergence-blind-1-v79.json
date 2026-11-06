@@ -1,0 +1,2385 @@
+{
+  "tareas": 49,
+  "celdas": [
+    {
+      "id": "qwen2.5-0.5b",
+      "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "qwen2.5-coder-0.5b",
+      "fichero": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-360m",
+      "fichero": "SmolLM2-360M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen2.5-3b",
+      "fichero": "qwen2.5-3b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-135m",
+      "fichero": "SmolLM2-135M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "llama-3.2-3b",
+      "fichero": "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+    }
+  ],
+  "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+  "veredicto": "pendiente",
+  "filas": [
+    {
+      "tarea": "a-c01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un comentario de una línea en Python se escribe con un punto y una coma. Por ejemplo, si tienes una línea de código como:\n\n```python\ndef saludar():\n    print(\"Hola, mundo!\")\n```\n\nSe escribiría así:\n\n```python\ndef saludar():\n    print(\"Hola, mundo!\")\n```",
+      "confianza": 0.647759,
+      "ms": 7098.6,
+      "tokens": 66
+    },
+    {
+      "tarea": "a-c02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La palabra clave que crea una clase en Python es `class`.",
+      "confianza": 0.914333,
+      "ms": 1567.4,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-c03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para convertir un texto a un entero en Python, puedes usar la función `int()` de la biblioteca `int` (integers). Aquí tienes un ejemplo simple:\n\n```python\ntexto = \"123\"\nnumero = int(texto)\nprint(numero)  # Output: 123\n```\n\nEn este ejemplo, `texto` es el texto que deseas convertir a un entero, y `numero` es el entero que",
+      "confianza": 0.744534,
+      "ms": 10424.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En Python, se utiliza la estructura de datos `dict` para guardar pares clave valor.",
+      "confianza": 0.685464,
+      "ms": 2334.1,
+      "tokens": 21
+    },
+    {
+      "tarea": "a-c05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para importar solo una función de un modulo en Python, puedes usar el siguiente método:\n\n```python\nfrom my_module import my_function\n```\n\nLuego, puedes importar la función de manera directa:\n\n```python\nfrom my_module import my_function\nmy_function()\n```\n\nSi quieres importar la función de manera directa y no necesitas el nombre, puedes simplemente usar:\n\n```python\nmy_function()\n```\n\nEn ambos casos, importarás la",
+      "confianza": 0.60504,
+      "ms": 10398.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En JavaScript, el operador `===` (igual que) comprueba igualdad estricta entre dos valores.",
+      "confianza": 0.636093,
+      "ms": 2803.5,
+      "tokens": 26
+    },
+    {
+      "tarea": "a-c07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En JavaScript, una constante se declara utilizando la palabra clave `const`.",
+      "confianza": 0.75821,
+      "ms": 1810.2,
+      "tokens": 17
+    },
+    {
+      "tarea": "a-k01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El Océano Pacífico es el oceano más grande del mundo.",
+      "confianza": 0.897524,
+      "ms": 2019.9,
+      "tokens": 18
+    },
+    {
+      "tarea": "a-k02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Hay 5 continentes: América, Asia, Europa, África y Oceania.",
+      "confianza": 0.748492,
+      "ms": 2200.6,
+      "tokens": 20
+    },
+    {
+      "tarea": "a-k03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La capital de Portugal es Lisbon.",
+      "confianza": 0.84254,
+      "ms": 914.5,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-k04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El Quijote fue escrito por Miguel de Cervantes Saavedra.",
+      "confianza": 0.899123,
+      "ms": 1999.9,
+      "tokens": 18
+    },
+    {
+      "tarea": "a-k05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El metal liquido a temperatura ambiente es la plata.",
+      "confianza": 0.680574,
+      "ms": 1408.4,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-k06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La torre Eiffel está en Francia.",
+      "confianza": 0.836876,
+      "ms": 1445.7,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-k07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Una araña tiene 8 patas.",
+      "confianza": 0.827673,
+      "ms": 1151.7,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-x01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"El Mar en Viaje\"",
+      "confianza": 0.474556,
+      "ms": 959.7,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-x02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Barrio Biscuit\"",
+      "confianza": 0.533854,
+      "ms": 1025.6,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-x03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El otono es una frecuencia musical que se utiliza en la música electrónica.",
+      "confianza": 0.486949,
+      "ms": 2151.9,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-x04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Tiempo, velocidad y aventura en tu bicicleta\"",
+      "confianza": 0.377068,
+      "ms": 1667.7,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-x05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Verano\"",
+      "confianza": 0.673975,
+      "ms": 689.9,
+      "tokens": 5
+    },
+    {
+      "tarea": "a-x06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Librería de libros de ciencia y tecnología",
+      "confianza": 0.3659,
+      "ms": 1298.2,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-x07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La lluvia es una fuente de vida y energía.",
+      "confianza": 0.481224,
+      "ms": 1617.9,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-d01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error que da es debido a que intentas acceder a un índice fuera del rango. En Python, los índices de listas comienzan en 0. Si intentas acceder a un índice fuera del rango, Python te da un error.",
+      "confianza": 0.630659,
+      "ms": 6254.3,
+      "tokens": 56
+    },
+    {
+      "tarea": "a-d02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error que da es `AttributeError`.",
+      "confianza": 0.499948,
+      "ms": 1210.9,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-d03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El código `int('hola')` da el error `ValueError: invalid literal for int()`.",
+      "confianza": 0.731762,
+      "ms": 2688.7,
+      "tokens": 23
+    },
+    {
+      "tarea": "a-d04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error que da en el código Python para dividir un número entre cero es:\n\n```\nZeroDivisionError: division by zero\n```\n\nEste error se debe a que intentas dividir un número por cero, que no es posible.",
+      "confianza": 0.636275,
+      "ms": 5853.7,
+      "tokens": 52
+    },
+    {
+      "tarea": "a-d05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "\"Sin definir\" significa que la variable no fue declarada antes. En Python, es necesario declarar una variable antes de usarla.",
+      "confianza": 0.516289,
+      "ms": 3509.2,
+      "tokens": 30
+    },
+    {
+      "tarea": "a-d06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error que da en este caso es:\n\n```\nNo such file or directory: 'nombre_del_fichero'\n```\n\nEste error indica que el archivo que intentas abrir no existe en el directorio actual.",
+      "confianza": 0.588388,
+      "ms": 4984.3,
+      "tokens": 45
+    },
+    {
+      "tarea": "a-d07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El error \"ImportError: No module named 'inexistente'\" indica que el módulo que estás intentando importar no existe en tu entorno de desarrollo. Aquí te dejo algunos pasos para resolver este problema:\n\n1. **Verifica el nombre del módulo**: asegúrate de que el nombre del módulo esté correctamente formado. Por ejemplo, si el módulo es `my_module`, debería ser `import my",
+      "confianza": 0.612077,
+      "ms": 10736.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-m01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "17 + 26 = 43",
+      "confianza": 0.949392,
+      "ms": 1304.3,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-m02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "9 por 8 es igual a 1,125.",
+      "confianza": 0.858341,
+      "ms": 1757.7,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-m03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "156 dividido entre 13 es 12.",
+      "confianza": 0.973417,
+      "ms": 1740.9,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-m04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "15 por ciento de 200 es 300.",
+      "confianza": 0.977347,
+      "ms": 2079.7,
+      "tokens": 17
+    },
+    {
+      "tarea": "a-m05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La raiz cuadrada de 81 es 9.",
+      "confianza": 0.990523,
+      "ms": 1757.4,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-m06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "7 al cuadrado es 49.",
+      "confianza": 0.976379,
+      "ms": 1260.2,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-m07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "100 menos 58 es 42.",
+      "confianza": 0.935318,
+      "ms": 1468.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-r01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La secuencia de números que has proporcionado es: 7, 14, 21, 28.",
+      "confianza": 0.754724,
+      "ms": 3059.6,
+      "tokens": 27
+    },
+    {
+      "tarea": "a-r02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 1 3 9 27",
+      "confianza": 0.79223,
+      "ms": 1986.2,
+      "tokens": 17
+    },
+    {
+      "tarea": "a-r03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 10 20 30 40",
+      "confianza": 0.865465,
+      "ms": 2198.2,
+      "tokens": 20
+    },
+    {
+      "tarea": "a-r04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 2 5 10 17, la siguiente es 22.",
+      "confianza": 0.68323,
+      "ms": 2928.4,
+      "tokens": 26
+    },
+    {
+      "tarea": "a-r05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 5 10 20 40",
+      "confianza": 0.815903,
+      "ms": 2098.0,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-r06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia: 100 90 80 70",
+      "confianza": 0.864548,
+      "ms": 2243.8,
+      "tokens": 21
+    },
+    {
+      "tarea": "a-r07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Continuando la secuencia, la siguiente número es 128.",
+      "confianza": 0.708301,
+      "ms": 1911.9,
+      "tokens": 17
+    },
+    {
+      "tarea": "a-h01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "12 por 12 es igual a 14.",
+      "confianza": 0.75379,
+      "ms": 1537.6,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-h02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "25 + 37 = 62",
+      "confianza": 0.933727,
+      "ms": 1244.3,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-h03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "81 dividido entre 9 es 9.",
+      "confianza": 0.929869,
+      "ms": 1399.6,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-h04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "19 / 3 = 6.666...",
+      "confianza": 0.851333,
+      "ms": 1525.9,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-h05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "56 menos 19 es 37.",
+      "confianza": 0.938542,
+      "ms": 1394.8,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-h06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "7 al cubo es 343.",
+      "confianza": 0.9126,
+      "ms": 1331.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-h07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "45 + 55 = 100",
+      "confianza": 0.951998,
+      "ms": 1383.2,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-c01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para escribir un comentario de una línea en Python, puedes usar el carácter `#`. Por ejemplo:\n\n```python\n# Este es un comentario de una línea\n```\n\nEste comentario se mostrará en la salida del programa cuando se ejecuta.",
+      "confianza": 0.652665,
+      "ms": 5724.0,
+      "tokens": 51
+    },
+    {
+      "tarea": "a-c02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La palabra clave que crea una clase en Python es \"class\".",
+      "confianza": 0.869738,
+      "ms": 1532.6,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-c03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para convertir un texto a entero en Python, puedes usar la función `int()` o `float()`. Aquí te dejo un ejemplo:\n\n```python\n# Ejemplo de conversion de texto a entero\ntexto = \"123\"\nnumero = int(texto)\nprint(numero)  # Output: 123\n```\n\nEn este ejemplo, `texto` es un string que contiene el número \"123\". La función `int(text",
+      "confianza": 0.754561,
+      "ms": 10007.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Python, se puede guardar pares clave valor en una estructura llamada diccionario. Un diccionario es una colección de pares clave valor, donde las claves son strings y los valores pueden ser de cualquier tipo.",
+      "confianza": 0.675355,
+      "ms": 5158.5,
+      "tokens": 50
+    },
+    {
+      "tarea": "a-c05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En Python, solo una función de un modulo se importa utilizando el `import` keyword. Por ejemplo, si tienes un archivo `my_module.py` con una función `add` que suma dos números, puedes importarla de la siguiente manera:\n\n```python\nimport my_module\n\nresult = my_module.add(3, 5)\nprint(result)  # Output: 8\n```\n\nEn este ejemplo, `my_module` es el nombre del archivo, y",
+      "confianza": 0.72889,
+      "ms": 9735.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El operador `===` comprueba igualdad estricta en JavaScript.",
+      "confianza": 0.794143,
+      "ms": 1906.8,
+      "tokens": 17
+    },
+    {
+      "tarea": "a-c07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En JavaScript, una constante es una variable que no puede ser reasignada. Se declara utilizando la palabra reservada `const`.",
+      "confianza": 0.682511,
+      "ms": 3138.2,
+      "tokens": 30
+    },
+    {
+      "tarea": "a-k01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El oceano más grande del mundo es el Mercurio.",
+      "confianza": 0.84274,
+      "ms": 1594.8,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-k02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Hay 5 continentes en el mundo.",
+      "confianza": 0.615059,
+      "ms": 1037.7,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-k03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La capital de Portugal es Lisboa.",
+      "confianza": 0.863137,
+      "ms": 954.7,
+      "tokens": 9
+    },
+    {
+      "tarea": "a-k04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El Quijote fue escrito por Miguel de Cervantes.",
+      "confianza": 0.836163,
+      "ms": 1584.5,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-k05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El metal liquido a temperatura ambiente es el metal carbono.",
+      "confianza": 0.693771,
+      "ms": 1520.4,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-k06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La torre Eiffel está en Francia.",
+      "confianza": 0.791783,
+      "ms": 1352.0,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-k07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Una arana tiene 4 patas.",
+      "confianza": 0.789145,
+      "ms": 1132.8,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-x01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"El Mar: Un Mundo Nuevo y Un Mundo Mágico\"",
+      "confianza": 0.391141,
+      "ms": 1679.4,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-x02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Barrio Panaderia\"",
+      "confianza": 0.48838,
+      "ms": 988.2,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-x03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El otono es una canción de rock que se escucha en la canción \"The Way I Met Your Mother\".",
+      "confianza": 0.326968,
+      "ms": 2973.5,
+      "tokens": 27
+    },
+    {
+      "tarea": "a-x04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"La bicicleta es la mejor manera de vivir\"",
+      "confianza": 0.368345,
+      "ms": 1601.6,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-x05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Verano de la paz\"",
+      "confianza": 0.32021,
+      "ms": 1029.8,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-x06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"Librería de la Innovación\"",
+      "confianza": 0.317746,
+      "ms": 1128.9,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-x07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La lluvia es una tormenta que puede llevar a una tormenta severa.",
+      "confianza": 0.381119,
+      "ms": 2239.9,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-d01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El error que da es `IndexError: list index out of range`.",
+      "confianza": 0.666673,
+      "ms": 1856.5,
+      "tokens": 16
+    },
+    {
+      "tarea": "a-d02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Se produce un error de `AttributeError` en Python cuando intentas acceder a un atributo que no existe en un objeto.",
+      "confianza": 0.673939,
+      "ms": 3089.9,
+      "tokens": 28
+    },
+    {
+      "tarea": "a-d03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El error que da en el código `int('hola')` es `ValueError`. Esto se debe a que la cadena de texto `'hola'` no puede interpretarse como un número entero en Python. La función `int()` solo puede interpretarse como un número entero si se proporciona un argumento que sea un número entero.",
+      "confianza": 0.627227,
+      "ms": 7976.6,
+      "tokens": 74
+    },
+    {
+      "tarea": "a-d04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El código Python que divide un número entre cero da un error porque no se puede dividir por cero.",
+      "confianza": 0.629463,
+      "ms": 2500.9,
+      "tokens": 24
+    },
+    {
+      "tarea": "a-d05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El código Python no tiene una variable sin definir.",
+      "confianza": 0.462809,
+      "ms": 1397.5,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-d06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Se produce un error `FileNotFoundError` en Python cuando intentas abrir un fichero que no existe.",
+      "confianza": 0.652216,
+      "ms": 2470.9,
+      "tokens": 22
+    },
+    {
+      "tarea": "a-d07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El error que da es `ImportError`. Esto se debe a que el modulo que estás intentando importar no existe en tu sistema.",
+      "confianza": 0.542216,
+      "ms": 3119.4,
+      "tokens": 30
+    },
+    {
+      "tarea": "a-m01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "17 + 26 = 43",
+      "confianza": 0.91124,
+      "ms": 1206.0,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-m02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "9 por 8 es igual a 1,25.",
+      "confianza": 0.799684,
+      "ms": 1443.0,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-m03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "156 dividido entre 13 es 11.",
+      "confianza": 0.773786,
+      "ms": 1596.9,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-m04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "15 por ciento de 200 es 30.",
+      "confianza": 0.879938,
+      "ms": 1849.1,
+      "tokens": 16
+    },
+    {
+      "tarea": "a-m05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La raiz cuadrada de 81 es 9.",
+      "confianza": 0.978156,
+      "ms": 1664.9,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-m06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "7 al cuadrado es 49.",
+      "confianza": 0.959962,
+      "ms": 1222.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-m07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "100 menos 58 es 42.",
+      "confianza": 0.919012,
+      "ms": 1659.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-r01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "7, 14, 21, 28",
+      "confianza": 0.837536,
+      "ms": 1786.3,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-r02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "1, 3, 9, 27",
+      "confianza": 0.752995,
+      "ms": 1538.5,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-r03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "10, 20, 30, 40",
+      "confianza": 0.858409,
+      "ms": 1823.7,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-r04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "2, 5, 10, 17",
+      "confianza": 0.825971,
+      "ms": 1849.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-r05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "5, 10, 20, 40",
+      "confianza": 0.846357,
+      "ms": 1820.8,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-r06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "100, 90, 80, 70",
+      "confianza": 0.814834,
+      "ms": 2067.1,
+      "tokens": 16
+    },
+    {
+      "tarea": "a-r07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "8, 16, 32, 64",
+      "confianza": 0.850275,
+      "ms": 1781.8,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-h01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "12 por 12 es igual a 144.",
+      "confianza": 0.877203,
+      "ms": 1937.9,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-h02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "25 + 37 = 62",
+      "confianza": 0.940559,
+      "ms": 1449.5,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-h03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "81 dividido entre 9 es 9.",
+      "confianza": 0.733416,
+      "ms": 1533.2,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-h04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "19 por 3 es igual a 6.",
+      "confianza": 0.859061,
+      "ms": 1515.9,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-h05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "56 - 19 = 37",
+      "confianza": 0.928541,
+      "ms": 1431.4,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-h06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "7 al cubo es 343.",
+      "confianza": 0.911791,
+      "ms": 1426.8,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-h07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "45 + 55 = 100",
+      "confianza": 0.930487,
+      "ms": 1547.7,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-c01",
+      "celda": "smollm2-360m",
+      "respuesta": "\"def funcion():\n    print('Hola mundo')\n\nfuncion()  # Imprime \"Hola mundo\"\n\ndef funcion():\n    print('Hola mundo')\n\nfuncion()  # Imprime \"Hola mundo\"\n\ndef funcion():\n    print('Hola mundo')\n\ndef funcion():\n    print('Hola mundo')\n\ndef funcion():\n    print('Hola",
+      "confianza": 0.769279,
+      "ms": 10802.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c02",
+      "celda": "smollm2-360m",
+      "respuesta": "Clase = \"Clase\"\n\nClase es una clave en Python, lo que significa una clase específica que se define para representar una colección de objetos.",
+      "confianza": 0.453521,
+      "ms": 5636.6,
+      "tokens": 47
+    },
+    {
+      "tarea": "a-c03",
+      "celda": "smollm2-360m",
+      "respuesta": "En Python, se puede convertir un texto a entero mediante la siguiente función:\n\n```python\ndef convert_to_int(text):\n    return int(text)\n\n# Example usage:\ntext = \"123\"\nint_value = convert_to_int(text)\nprint(int_value)  # Output: 123\n```\n\nEn Python,",
+      "confianza": 0.819818,
+      "ms": 11127.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c04",
+      "celda": "smollm2-360m",
+      "respuesta": "El modulo `pickle` permite guardar pares clave-valor en Python.\n\n```python\nimport pickle\n\n# Guardar pares clave-valor en un archivo\nwith open('pares.pkl', 'wb') as f:\n    pickle.dump({'key1': 'valor1', 'key2': 'valor2'}, f)\n```\n\nEn este caso, `'pares",
+      "confianza": 0.74515,
+      "ms": 11389.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c05",
+      "celda": "smollm2-360m",
+      "respuesta": "En Python, una funcion es una línea de código que se ejecuta una vez lanzada. Si se importa una funcion en un modulo, se puede utilizar la funcion en una variable o en una funcion de la misma clase.\n\n```python\n# Importando una funcion en un modulo\nfrom my_module import my_function\n\n# Ejempl",
+      "confianza": 0.551389,
+      "ms": 11027.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c06",
+      "celda": "smollm2-360m",
+      "respuesta": "El operador de igualdad estricta en JavaScript utiliza el operador \"==\". Si un operador es igual a otro operador, el operador de igualdad estricto devuelve true. Si un operador no es igual a otro operador, el operador de igualdad estricto devuelve false.\n\n```javascript\nlet x = 5;\nlet y = ",
+      "confianza": 0.689401,
+      "ms": 11028.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c07",
+      "celda": "smollm2-360m",
+      "respuesta": "const PI = 3.14159;",
+      "confianza": 0.717181,
+      "ms": 1564.3,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-k01",
+      "celda": "smollm2-360m",
+      "respuesta": "El oceano mas grande del mundo es el Mar Pacifico, o el Oceano de la America Latina.",
+      "confianza": 0.56923,
+      "ms": 2877.2,
+      "tokens": 26
+    },
+    {
+      "tarea": "a-k02",
+      "celda": "smollm2-360m",
+      "respuesta": "Esta idea es muy buena, pero eso es un ejemplo. En general, hay 7 continentes: America, Asia, Europe, Oceania, Africa, Antarctica, and South America.",
+      "confianza": 0.435591,
+      "ms": 5491.2,
+      "tokens": 47
+    },
+    {
+      "tarea": "a-k03",
+      "celda": "smollm2-360m",
+      "respuesta": "Portugal está en Europa, está en Portugal.",
+      "confianza": 0.539939,
+      "ms": 1724.8,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-k04",
+      "celda": "smollm2-360m",
+      "respuesta": "El Quijote es un libro de estándar escritorio que se ha escribido por Miguel de Cervantes y se ha publicado en 1605.",
+      "confianza": 0.471516,
+      "ms": 5047.3,
+      "tokens": 41
+    },
+    {
+      "tarea": "a-k05",
+      "celda": "smollm2-360m",
+      "respuesta": "El metal liquido a temperatura ambiente es el metal de la ciencias, especialmente el metal de la ciencias de la naturaleza.",
+      "confianza": 0.448835,
+      "ms": 4645.7,
+      "tokens": 39
+    },
+    {
+      "tarea": "a-k06",
+      "celda": "smollm2-360m",
+      "respuesta": "En que pais esta la torre Eiffel.",
+      "confianza": 0.76102,
+      "ms": 1523.2,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-k07",
+      "celda": "smollm2-360m",
+      "respuesta": "Una arana tiene 10 patas.",
+      "confianza": 0.599653,
+      "ms": 1529.3,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-x01",
+      "celda": "smollm2-360m",
+      "respuesta": "\"The Sea\"",
+      "confianza": 0.428602,
+      "ms": 668.0,
+      "tokens": 5
+    },
+    {
+      "tarea": "a-x02",
+      "celda": "smollm2-360m",
+      "respuesta": "\"El nombre para la panaderia es 'La Casa de la Vida'.\"",
+      "confianza": 0.363907,
+      "ms": 2480.5,
+      "tokens": 21
+    },
+    {
+      "tarea": "a-x03",
+      "celda": "smollm2-360m",
+      "respuesta": "El otono es una oportunidad para aprender a hablar y aprender a pensar en la comunidad.",
+      "confianza": 0.454203,
+      "ms": 3411.9,
+      "tokens": 31
+    },
+    {
+      "tarea": "a-x04",
+      "celda": "smollm2-360m",
+      "respuesta": "Un eslogan para una bicicleta es un eslogan de 1000 gramos, que es una cantidad muy grande para un bicicleta. Un eslogan de 1000 gramos es un eslogan de 1000000 gramos.",
+      "confianza": 0.450622,
+      "ms": 7245.4,
+      "tokens": 68
+    },
+    {
+      "tarea": "a-x05",
+      "celda": "smollm2-360m",
+      "respuesta": "\"La Verga\"",
+      "confianza": 0.254235,
+      "ms": 916.3,
+      "tokens": 7
+    },
+    {
+      "tarea": "a-x06",
+      "celda": "smollm2-360m",
+      "respuesta": "\"La libreria es una biblioteca que se utiliza para generar libros de obra de autor y publicarlo en un formato de libro digital.\"",
+      "confianza": 0.272139,
+      "ms": 4216.7,
+      "tokens": 39
+    },
+    {
+      "tarea": "a-x07",
+      "celda": "smollm2-360m",
+      "respuesta": "La lluvia es una gran diferencia entre otros lugares.",
+      "confianza": 0.533563,
+      "ms": 2407.0,
+      "tokens": 20
+    },
+    {
+      "tarea": "a-d01",
+      "celda": "smollm2-360m",
+      "respuesta": "No existe una excepcion en Python. La función list() crea una lista vacía. Si deseas modificar un elemento, puedes utilizar la función append() o insert(). Si deseas modificar un elemento en una posición determinada, puedes utilizar la función insert() o insert(index, elemento).",
+      "confianza": 0.57996,
+      "ms": 9731.2,
+      "tokens": 88
+    },
+    {
+      "tarea": "a-d02",
+      "celda": "smollm2-360m",
+      "respuesta": "El error que da en Python cuando accedes a un atributo que no existe en un objeto es \"AttributeError: 'NoneType' object has no attribute 'foo'\".\n\nPaso 1: Identificar el objeto y el atributo que no existe.\nPaso 2: Mostrar el error en consola.\n\nPaso 3: Descomprimir el error.\n\nPaso",
+      "confianza": 0.642794,
+      "ms": 10585.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d03",
+      "celda": "smollm2-360m",
+      "respuesta": "No es posible. La función int() en Python no permite convertir una cadena a entero.",
+      "confianza": 0.49055,
+      "ms": 3126.4,
+      "tokens": 26
+    },
+    {
+      "tarea": "a-d04",
+      "celda": "smollm2-360m",
+      "respuesta": "No, Python does not have a built-in division by zero error. However, if you try to divide a number by zero, you will get a ZeroDivisionError: division by zero.\n\nTo avoid this error, you can use the `float()` function to convert the number to a floating-point number, and then use the `/` operator to perform the division.\n\nExample:\n\n```python\ndef divide_by_zero(num",
+      "confianza": 0.696458,
+      "ms": 10908.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d05",
+      "celda": "smollm2-360m",
+      "respuesta": "No, Python does not have a variable that does not have a definition. In Python, variables are defined using the assignment operator (=).\n\n```python\nx = 5  # x is defined\n```\n\nIf you try to assign a value to a variable that does not exist, you will get a `NameError`.\n\n```python\nx = 5  # x is not defined\n```",
+      "confianza": 0.631478,
+      "ms": 9852.3,
+      "tokens": 86
+    },
+    {
+      "tarea": "a-d06",
+      "celda": "smollm2-360m",
+      "respuesta": "No es posible abrir un fichero que no existe en Python. La función \"open()\" no permite abrir fichero que no exista.\n\nPaso 1: Crear una variable con el nombre de la carpeta en que este fichero existe.\n\nPaso 2: Crear una variable con el nombre de la carpeta en que este fichero exist",
+      "confianza": 0.651635,
+      "ms": 10656.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d07",
+      "celda": "smollm2-360m",
+      "respuesta": "No se puede importar un modulo en Python sin tener un modulo existente. Si existe un modulo en la biblioteca, se importará. Si no existe, se deberá mostrar un error.\n\nPaso 1: Importar un modulo en Python.\n\n```python\n# Importar modulo en Python\nfrom mymodule import myfunction\n\n# Calling myfunction\nmyfunction",
+      "confianza": 0.536173,
+      "ms": 10895.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-m01",
+      "celda": "smollm2-360m",
+      "respuesta": "17 + 26 = 43.",
+      "confianza": 0.665686,
+      "ms": 1399.1,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-m02",
+      "celda": "smollm2-360m",
+      "respuesta": "El cálculo es 9/8.",
+      "confianza": 0.434366,
+      "ms": 1524.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-m03",
+      "celda": "smollm2-360m",
+      "respuesta": "156 dividido entre 13 es 12.",
+      "confianza": 0.712039,
+      "ms": 1801.2,
+      "tokens": 16
+    },
+    {
+      "tarea": "a-m04",
+      "celda": "smollm2-360m",
+      "respuesta": "15 por ciento de 200 es 150.",
+      "confianza": 0.680392,
+      "ms": 2006.2,
+      "tokens": 18
+    },
+    {
+      "tarea": "a-m05",
+      "celda": "smollm2-360m",
+      "respuesta": "La raiz cuadrada de 81 es 9.",
+      "confianza": 0.884232,
+      "ms": 1674.8,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-m06",
+      "celda": "smollm2-360m",
+      "respuesta": "El cuadrado es 7.",
+      "confianza": 0.479184,
+      "ms": 1174.1,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-m07",
+      "celda": "smollm2-360m",
+      "respuesta": "100 menos 58 es 42.",
+      "confianza": 0.739504,
+      "ms": 1635.5,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-r01",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 7, 14, 21, 28.",
+      "confianza": 0.716788,
+      "ms": 2244.9,
+      "tokens": 21
+    },
+    {
+      "tarea": "a-r02",
+      "celda": "smollm2-360m",
+      "respuesta": "Cada número es un factorial de la variable n.",
+      "confianza": 0.343597,
+      "ms": 1675.1,
+      "tokens": 16
+    },
+    {
+      "tarea": "a-r03",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 10 20 30 40.",
+      "confianza": 0.685505,
+      "ms": 2154.9,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-r04",
+      "celda": "smollm2-360m",
+      "respuesta": "2, 5, 10, 17",
+      "confianza": 0.712149,
+      "ms": 1394.9,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-r05",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es 5, 10, 20, 40.",
+      "confianza": 0.72806,
+      "ms": 2294.6,
+      "tokens": 21
+    },
+    {
+      "tarea": "a-r06",
+      "celda": "smollm2-360m",
+      "respuesta": "La secuencia es: 100 90 80 70.",
+      "confianza": 0.688549,
+      "ms": 2361.4,
+      "tokens": 21
+    },
+    {
+      "tarea": "a-r07",
+      "celda": "smollm2-360m",
+      "respuesta": "8 16 32 64",
+      "confianza": 0.645345,
+      "ms": 1301.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-h01",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 12 por 12? Usa la calculadora.",
+      "confianza": 0.711806,
+      "ms": 2306.7,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-h02",
+      "celda": "smollm2-360m",
+      "respuesta": "25 + 37 = 62.",
+      "confianza": 0.772795,
+      "ms": 1479.4,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-h03",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 81 dividido entre 9? Usa la calculadora.",
+      "confianza": 0.776039,
+      "ms": 2567.3,
+      "tokens": 21
+    },
+    {
+      "tarea": "a-h04",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 19 por 3? Usa la calculadora.",
+      "confianza": 0.710935,
+      "ms": 2234.8,
+      "tokens": 18
+    },
+    {
+      "tarea": "a-h05",
+      "celda": "smollm2-360m",
+      "respuesta": "56 - 19 = 37.",
+      "confianza": 0.762638,
+      "ms": 1469.3,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-h06",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 7 al cubo? Es 49.",
+      "confianza": 0.489374,
+      "ms": 1714.9,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-h07",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto es 45 mas 55? Usa la calculadora.",
+      "confianza": 0.711468,
+      "ms": 1749.7,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-c01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Un comentario de una línea en Python se escribe con el símbolo `#`.",
+      "confianza": 0.819804,
+      "ms": 4434.4,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-c02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "\"cls\"",
+      "confianza": 0.763367,
+      "ms": 1092.6,
+      "tokens": 4
+    },
+    {
+      "tarea": "a-c03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Para convertir un texto a entero en Python, puedes usar la función `int(texto)`.",
+      "confianza": 0.918897,
+      "ms": 4634.8,
+      "tokens": 22
+    },
+    {
+      "tarea": "a-c04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Dicionário (dict) em Python.",
+      "confianza": 0.714973,
+      "ms": 2222.3,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-c05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Para importar solo una função de um módulo em Python, você pode usar o seguinte formato:\n\n```python\nfrom modulo import funcao\n```",
+      "confianza": 0.899593,
+      "ms": 6864.6,
+      "tokens": 33
+    },
+    {
+      "tarea": "a-c06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "O operador de igualdad (`==`) estricta (`===`) en JavaScript.",
+      "confianza": 0.807894,
+      "ms": 3998.7,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-c07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Se declara una constante en JavaScript usando la palabra clave `const`.",
+      "confianza": 0.803888,
+      "ms": 3315.5,
+      "tokens": 16
+    },
+    {
+      "tarea": "a-k01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El oceano más grande del mundo es el Océano Antártico.",
+      "confianza": 0.876545,
+      "ms": 4018.9,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-k02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Hay 7 continentes.",
+      "confianza": 0.939196,
+      "ms": 1615.3,
+      "tokens": 7
+    },
+    {
+      "tarea": "a-k03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "A capital de Portugal é Lisboa.",
+      "confianza": 0.946713,
+      "ms": 1976.0,
+      "tokens": 9
+    },
+    {
+      "tarea": "a-k04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Miguel de Cervantes escribió El Quijote.",
+      "confianza": 0.984272,
+      "ms": 3193.5,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-k05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El metal líquido a temperatura ambiente es el mercurio.",
+      "confianza": 0.936621,
+      "ms": 3260.9,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-k06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La Torre Eiffel está en Francia.",
+      "confianza": 0.963045,
+      "ms": 2609.0,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-k07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Una araña típica tiene 8 patas.",
+      "confianza": 0.958851,
+      "ms": 2634.6,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-x01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El Mar Mudo",
+      "confianza": 0.546435,
+      "ms": 1194.8,
+      "tokens": 5
+    },
+    {
+      "tarea": "a-x02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Pan de Vecino",
+      "confianza": 0.598498,
+      "ms": 1213.6,
+      "tokens": 5
+    },
+    {
+      "tarea": "a-x03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El otoño es cuando las árboles cambian de color.",
+      "confianza": 0.747621,
+      "ms": 3982.4,
+      "tokens": 17
+    },
+    {
+      "tarea": "a-x04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "\"Pedalea libremente, vive sano.\"",
+      "confianza": 0.679579,
+      "ms": 2735.0,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-x05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Verano Sin Compromiso",
+      "confianza": 0.679491,
+      "ms": 1915.3,
+      "tokens": 7
+    },
+    {
+      "tarea": "a-x06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Librería del Saber",
+      "confianza": 0.761203,
+      "ms": 1609.9,
+      "tokens": 7
+    },
+    {
+      "tarea": "a-x07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La lluvia cae en perezosos chorros.",
+      "confianza": 0.703723,
+      "ms": 2999.2,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-d01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "IndexError: lista[5] fora do range da lista.",
+      "confianza": 0.812056,
+      "ms": 3392.5,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-d02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El error que dará es un `AttributeError`.",
+      "confianza": 0.796326,
+      "ms": 2737.0,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-d03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Da error porque 'int()' solo acepta strings que representan números, no strings que contienen caracteres como 'hola'.",
+      "confianza": 0.799526,
+      "ms": 5587.4,
+      "tokens": 27
+    },
+    {
+      "tarea": "a-d04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Da un `ZeroDivisionError`.",
+      "confianza": 0.813147,
+      "ms": 1796.2,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-d05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El código Python dará un error de `NameError` si intentas usar una variable sin definirla primero.",
+      "confianza": 0.777889,
+      "ms": 5303.8,
+      "tokens": 25
+    },
+    {
+      "tarea": "a-d06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El código Python que intenta abrir un fichero que no existe dará un error de tipo `FileNotFoundError`.",
+      "confianza": 0.831837,
+      "ms": 5023.4,
+      "tokens": 24
+    },
+    {
+      "tarea": "a-d07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El error que dará es `ModuleNotFoundError: No module named 'inexistente'`.",
+      "confianza": 0.779222,
+      "ms": 4285.5,
+      "tokens": 20
+    },
+    {
+      "tarea": "a-m01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "43",
+      "confianza": 0.941101,
+      "ms": 897.9,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-m02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "72",
+      "confianza": 0.998572,
+      "ms": 782.0,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-m03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "12",
+      "confianza": 0.963953,
+      "ms": 890.2,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-m04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "30",
+      "confianza": 0.987232,
+      "ms": 826.9,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-m05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La raíz cuadrada de 81 es 9.",
+      "confianza": 0.966413,
+      "ms": 3501.0,
+      "tokens": 16
+    },
+    {
+      "tarea": "a-m06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "49",
+      "confianza": 0.99275,
+      "ms": 800.8,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-m07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "42",
+      "confianza": 0.999544,
+      "ms": 985.1,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-r01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "35",
+      "confianza": 0.99995,
+      "ms": 1151.9,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-r02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "81",
+      "confianza": 0.999458,
+      "ms": 918.2,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-r03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "50",
+      "confianza": 0.999971,
+      "ms": 965.4,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-r04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "26",
+      "confianza": 0.9997,
+      "ms": 877.3,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-r05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "80",
+      "confianza": 0.999813,
+      "ms": 912.9,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-r06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "60 50 40 30",
+      "confianza": 0.96598,
+      "ms": 2872.0,
+      "tokens": 12
+    },
+    {
+      "tarea": "a-r07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "128",
+      "confianza": 0.999778,
+      "ms": 1158.9,
+      "tokens": 4
+    },
+    {
+      "tarea": "a-h01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "144",
+      "confianza": 0.998464,
+      "ms": 1109.0,
+      "tokens": 4
+    },
+    {
+      "tarea": "a-h02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "62",
+      "confianza": 0.991417,
+      "ms": 1011.5,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-h03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "81 ÷ 9 = 9",
+      "confianza": 0.95156,
+      "ms": 2469.0,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-h04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "6.3333",
+      "confianza": 0.884353,
+      "ms": 1756.2,
+      "tokens": 7
+    },
+    {
+      "tarea": "a-h05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "47",
+      "confianza": 0.991631,
+      "ms": 958.9,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-h06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "343",
+      "confianza": 0.99738,
+      "ms": 1156.6,
+      "tokens": 4
+    },
+    {
+      "tarea": "a-h07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "100",
+      "confianza": 0.994322,
+      "ms": 1149.5,
+      "tokens": 4
+    },
+    {
+      "tarea": "a-c01",
+      "celda": "smollm2-135m",
+      "respuesta": "```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\ndef main():\n    greet(\"John\")\n    print(\"Hello, World!\")\n\nmain()\n```\n\nLa primera linea de Python se encuentra en la linea anterior, como se encuentra en la linea anterior en una linea en Python.\n\nLa segunda linea de Python se encuentra en",
+      "confianza": 0.571164,
+      "ms": 10416.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c02",
+      "celda": "smollm2-135m",
+      "respuesta": "```python\ndef greet(name):\n    return f\"Hello, {name}!\"\n\nprint(greet(\"John\"))\n```\n\nEste script utiliza la clase `greet` para crear una clase en Python. La clase `greet` contiene una funcion `greet` que muestra una clase en Python.\n\nEn este caso, `greet` se crea una cl",
+      "confianza": 0.625909,
+      "ms": 10402.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c03",
+      "celda": "smollm2-135m",
+      "respuesta": "You can convert a text to an integer in Python using the following code:\n\n```python\ndef convert_to_integer(text):\n    return int(text)\n\ntext = \"123\"\nprint(convert_to_integer(text))\n```\n\nThis code defines a function `convert_to_integer` that takes a string `text` as input and returns an integer. The `int` function is used to convert the string",
+      "confianza": 0.789553,
+      "ms": 10262.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c04",
+      "celda": "smollm2-135m",
+      "respuesta": "```python\ndef get_permutations(n):\n    if len(n) == 1:\n        return [n]\n    permutations = []\n    for i in range(1, n + 1):\n        left = []\n        right = []\n        for j in range(i):\n            if j == 0:\n                left.append(i)\n            elif j == n - 1:\n                right.append(i)\n        permutations.append(",
+      "confianza": 0.753262,
+      "ms": 10267.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c05",
+      "celda": "smollm2-135m",
+      "respuesta": "In Python, you can use the `divmod()` function to divide two numbers and return the quotient and remainder. Here's how you can do it:\n\n```python\ndef divide_by_two(a, b):\n    quotient = a % b\n    remainder = a // b\n    return quotient, remainder\n\n# Example usage:\na = 10\nb = 5\nresult = divide_by_two(a, b",
+      "confianza": 0.746191,
+      "ms": 9594.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c06",
+      "celda": "smollm2-135m",
+      "respuesta": "In JavaScript, you can check if two objects are equal in a strict equality context using the `===` operator. Here's an example:\n\n```javascript\nlet obj1 = { a: 1, b: 2 };\nlet obj2 = { a: 1, b: 2 };\n\nconsole.log(obj1 === obj2); // true\n```\n\nHowever, this approach is not the most",
+      "confianza": 0.743431,
+      "ms": 10147.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c07",
+      "celda": "smollm2-135m",
+      "respuesta": "In JavaScript, you can declare a constant using the `const` keyword. Here's an example:\n\n```javascript\nconst name = \"John\";\n```\n\nAlternatively, you can use the `const` keyword with a scope:\n\n```javascript\nconst name = \"John\";\n```\n\nHowever, using `const` with a scope is generally discouraged, as it can lead to naming conflicts and make the code harder to read",
+      "confianza": 0.712414,
+      "ms": 9954.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-k01",
+      "celda": "smollm2-135m",
+      "respuesta": "El oceano mas grande del mundo es uno de los principales ocupios de la vida y la vida es la vida de la ocean. La vida de la ocean es uno de los principales ocupios de la vida y la vida es la vida de la ocean. La vida de la ocean es uno de los principales ocupios de la vida y la vida es la vida de",
+      "confianza": 0.548054,
+      "ms": 10171.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-k02",
+      "celda": "smollm2-135m",
+      "respuesta": "Cuantos continentes hay:\n\n- 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "confianza": 0.769983,
+      "ms": 10602.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-k03",
+      "celda": "smollm2-135m",
+      "respuesta": "La capital de Portugal, also known as Porto, está en la ciudad de Porto, está en la ciudad de Porto, está en la ciudad de Porto, está en la ciudad de Porto, está en la ciudad de Porto, está en la ciudad de Porto, está en la ciudad de Porto, está en la ciudad de",
+      "confianza": 0.767385,
+      "ms": 9393.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-k04",
+      "celda": "smollm2-135m",
+      "respuesta": "El Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,\n\nEl Quijote,",
+      "confianza": 0.852819,
+      "ms": 9028.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-k05",
+      "celda": "smollm2-135m",
+      "respuesta": "El metal liquido a temperatura ambiente es un metalo de temperatura ambiente.",
+      "confianza": 0.509977,
+      "ms": 2003.0,
+      "tokens": 20
+    },
+    {
+      "tarea": "a-k06",
+      "celda": "smollm2-135m",
+      "respuesta": "En la Torre Eiffel, la torre es una especialmente importante y es una especialmente importante. La torre es una especialmente importante y es una especialmente importante. La torre es una especialmente importante y es una especialmente importante. La torre es una especialmente importante y es una especialmente",
+      "confianza": 0.594579,
+      "ms": 9732.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-k07",
+      "celda": "smollm2-135m",
+      "respuesta": "La arana tiene una arana.",
+      "confianza": 0.39771,
+      "ms": 1178.4,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-x01",
+      "celda": "smollm2-135m",
+      "respuesta": "\"La historia de la mar y el mundo en el que el mundo está encontrado\"",
+      "confianza": 0.210986,
+      "ms": 2819.1,
+      "tokens": 25
+    },
+    {
+      "tarea": "a-x02",
+      "celda": "smollm2-135m",
+      "respuesta": "La panaderia de barrio.",
+      "confianza": 0.480599,
+      "ms": 968.9,
+      "tokens": 9
+    },
+    {
+      "tarea": "a-x03",
+      "celda": "smollm2-135m",
+      "respuesta": "La frase corta sobre el otono es: \"La frase corta sobre el otono es: \"La frase corta sobre el otono es: \"La frase corta sobre el otono es: \"La frase corta sobre el otono es: \"La frase corta sobre el otono es: \"La frase corta sobre el otono es",
+      "confianza": 0.826667,
+      "ms": 9432.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-x04",
+      "celda": "smollm2-135m",
+      "respuesta": "En este caso, se puede crear un eslogan que puede ser una bicicleta. En este caso, se puede crear un eslogan que puede ser una bicicleta.\n\nEn este caso, se puede crear un eslogan que puede ser una bicicleta. En este caso, se puede crear un eslogan",
+      "confianza": 0.580522,
+      "ms": 9705.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-x05",
+      "celda": "smollm2-135m",
+      "respuesta": "La canción de verano está en la tarde y está en la hora de 10:00.",
+      "confianza": 0.320441,
+      "ms": 2771.1,
+      "tokens": 30
+    },
+    {
+      "tarea": "a-x06",
+      "celda": "smollm2-135m",
+      "respuesta": "La libreria de forma breve y directa es un nombre que puede ser usada para una libreria de forma breve y directa. La libreria de forma breve es una libreria que puede ser usada para una libreria de forma breve y directa. La libreria de forma breve y directa es una libreria que puede ser usada",
+      "confianza": 0.645217,
+      "ms": 9480.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-x07",
+      "celda": "smollm2-135m",
+      "respuesta": "La lluvia es una lluva de la lluva.",
+      "confianza": 0.278916,
+      "ms": 1742.4,
+      "tokens": 16
+    },
+    {
+      "tarea": "a-d01",
+      "celda": "smollm2-135m",
+      "respuesta": "La misma función de lista es:\n\n```python\ndef lista():\n    return [1, 2, 3]\n\nlista = lista()\nlista[5] = 10\nprint(lista)\n```\n\nLa función lista() se crea como una lista de 5 elementos. La función lista() se crea como una lista de",
+      "confianza": 0.61064,
+      "ms": 9554.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d02",
+      "celda": "smollm2-135m",
+      "respuesta": "La misma de la función de acceder a un atributo a un objeto es un error de atributo de atributo.\n\nLa función de acceder a un atributo a un objeto es:\n\n```python\ndef acceder_a_atributo(objeto):\n    atributo = objeto.atributo\n    return atributo\n```\n\nLa función de acc",
+      "confianza": 0.628517,
+      "ms": 9466.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d03",
+      "celda": "smollm2-135m",
+      "respuesta": "La respuesta es:\n\n```python\ndef int_repeats(n):\n    for i in range(1, n + 1):\n        if i % 2 == 0:\n            print(i)\n\nint_repeats(10)\n```\n\nLa respuesta es:\n\n```python\ndef int_repeats(n):\n    for i in range(1, n + 1):",
+      "confianza": 0.701962,
+      "ms": 9687.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d04",
+      "celda": "smollm2-135m",
+      "respuesta": "```python\ndef divider_numero_entre_cero(numero):\n    \"\"\"\n    Dividir un numero entre cero.\n    \n    Args:\n        numero (int): Un numero entre cero.\n    \n    Returns:\n        int: Un numero entre cero.\n    \"\"\"\n    if numero == 0:\n        raise ValueError(\"Numero debe ser un numero entre cero.\")\n    \n    return numero\n\n",
+      "confianza": 0.715818,
+      "ms": 9776.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d05",
+      "celda": "smollm2-135m",
+      "respuesta": "La variable sin definir es un error de declaración. La variable sin definir es una variable que no puede ser declarada.\n\nLa variable sin definir no puede ser declarada en la siguiente modo:\n\n```python\nx = 5\ny = 6\n\n# Error: variable sin definir no puede ser declarada\n```\n\nLa variable sin definir no",
+      "confianza": 0.510859,
+      "ms": 9588.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d06",
+      "celda": "smollm2-135m",
+      "respuesta": "La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma. La misma.",
+      "confianza": 0.828582,
+      "ms": 9940.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d07",
+      "celda": "smollm2-135m",
+      "respuesta": "```python\nimport random\n\ndef random_number():\n    return random.randint(1, 100)\n\ndef main():\n    num_trials = 10  # num_trials = 10\n    result = random_number()\n    print(f\"The random number is {result}\")\n\nif __name__ == \"__main__\":\n    main()\n```\n\nIn this code:\n\n- We import the `random`",
+      "confianza": 0.672132,
+      "ms": 9951.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-m01",
+      "celda": "smollm2-135m",
+      "respuesta": "El 17 mas 26 es un mensaje de 17 mas de 26.\n\nEl 17 mas de 26 es un mensaje de 17 mas de 26.",
+      "confianza": 0.528425,
+      "ms": 5190.9,
+      "tokens": 52
+    },
+    {
+      "tarea": "a-m02",
+      "celda": "smollm2-135m",
+      "respuesta": "La respuesta es: 9 por 8.\n\nLa respuesta es: 9 por 8 significa que el contenido de la respuesta es 9 por 8.\n\nLa respuesta es: 9 por 8 significa que el contenido de la respuesta es 9 por 8.\n\nLa respuesta es: 9 por 8 significa que el contenido",
+      "confianza": 0.656531,
+      "ms": 9611.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-m03",
+      "celda": "smollm2-135m",
+      "respuesta": "La primera segunda dividido entre 13 y 14 es 13 + 14 = 25.\nLa segunda dividido entre 13 y 14 es 13 + 14 = 25.\nLa segunda dividido entre 13 y 14 es 13 + 14 = 25.\nLa segunda dividido entre 13",
+      "confianza": 0.729294,
+      "ms": 9680.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-m04",
+      "celda": "smollm2-135m",
+      "respuesta": "El 15 por ciento de 200 es uno de los estudios que se pueden ser realizados en la ciudad de San Juan de la Juventud. Esto es uno de los estudios que se pueden ser realizados en la ciudad de San Juan de la Juventud.\n\nEn este caso, esto se puede ser realizado por",
+      "confianza": 0.458305,
+      "ms": 9846.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-m05",
+      "celda": "smollm2-135m",
+      "respuesta": "La raiz cuadrada de 81 es un gran raiz que se encuentra en la misma de la que se encuentra en la misma de la que se encuentra en la misma de la que se encuentra en la misma de la que se encuentra en la misma de la que se encuentra en la misma de la que se encuentra en la mism",
+      "confianza": 0.681314,
+      "ms": 9701.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-m06",
+      "celda": "smollm2-135m",
+      "respuesta": "El cuadrado es 7.",
+      "confianza": 0.505902,
+      "ms": 1019.9,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-m07",
+      "celda": "smollm2-135m",
+      "respuesta": "El 100 menos 58 es un mensaje de 100 menos 58.\n\nEl mensaje de 100 menos 58 es:\n\n- 100 menos 58\n- 58 menos 58\n- 58 menos 58\n- 58 menos 58\n- 58 menos ",
+      "confianza": 0.649788,
+      "ms": 9499.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-r01",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia de forma breve y directa está disponible en la siguiente formato:\n\nLa secuencia de forma breve y directa es la segunda secuencia de forma breve y directa que se puede utilizar.\n\nLa secuencia de forma breve y directa es la segunda secuencia de forma breve y directa que se p",
+      "confianza": 0.608201,
+      "ms": 9169.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-r02",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia de forma breve y directa es: 1 3 9 27.\n\nLa secuencia de forma breve y directa es: 1 3 9 27.\n\nLa secuencia de forma breve y directa es: 1 3 9 27.\n\nLa secuencia de forma breve y directa es: 1 3",
+      "confianza": 0.784233,
+      "ms": 8797.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-r03",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia es: 1020.2030.",
+      "confianza": 0.422153,
+      "ms": 1857.3,
+      "tokens": 18
+    },
+    {
+      "tarea": "a-r04",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia es: 2 5 17",
+      "confianza": 0.515856,
+      "ms": 1469.3,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-r05",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia es: 5 10 20 40.",
+      "confianza": 0.60833,
+      "ms": 2028.4,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-r06",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia es: 100 90 80 70.",
+      "confianza": 0.645499,
+      "ms": 2127.7,
+      "tokens": 21
+    },
+    {
+      "tarea": "a-r07",
+      "celda": "smollm2-135m",
+      "respuesta": "La secuencia es: 8 16 32 64.",
+      "confianza": 0.637404,
+      "ms": 1874.4,
+      "tokens": 19
+    },
+    {
+      "tarea": "a-h01",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de 12 por 12 es un método de calculación que puede ser utilizada para determinar el número de puntos de vuelta de un paquete de 12 puntos de vuelta.\n\nEn este caso, la calculadora de 12 por 12 puede ser utilizada para determinar el número",
+      "confianza": 0.518363,
+      "ms": 9269.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-h02",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de 25 mas 37 es un método de calculación de la cantidad de cuentos de un número de 25 mas de 37. Esto es una calculadora que puede ser utilizada para determinar el número de cuentos de un número de 25 mas de 37.\n\nEn este caso, la",
+      "confianza": 0.481568,
+      "ms": 9227.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-h03",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de forma breve y directa es 81 dividido entre 9.\n\nLa calculadora de forma breve y directa es 81 dividido entre 9.\n\nLa calculadora de forma breve y directa es 81 dividido entre 9.\n\nLa calculadora de forma breve y directa es 81 dividido entre ",
+      "confianza": 0.78406,
+      "ms": 9626.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-h04",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora debe ser un número de 19 por 3. Esto significa que 19 personas son igualmente 3 personas. En este caso, 19 personas son 3 personas.",
+      "confianza": 0.463342,
+      "ms": 5799.3,
+      "tokens": 58
+    },
+    {
+      "tarea": "a-h05",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de 56 menos 19 es 56 * 19 = 870.\n\nLa calculadora de 56 menos 19 es 56 * 19 = 870.\n\nLa calculadora de 56 menos 19 es 56 * 19 = 870.\n\nLa calculadora de 56 men",
+      "confianza": 0.708574,
+      "ms": 8545.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-h06",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de 7 al cubo es un número de 7 que puede ser calculado en una forma directa. Si la calculadora de 7 al cubo es un número de 7, la calculadora de 7 al cubo debe ser un número de 7. Si la calculadora de 7 al cubo es un número de 7",
+      "confianza": 0.529224,
+      "ms": 9233.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-h07",
+      "celda": "smollm2-135m",
+      "respuesta": "La calculadora de forma breve y directa es de 45 mas 55.",
+      "confianza": 0.576287,
+      "ms": 2357.4,
+      "tokens": 23
+    },
+    {
+      "tarea": "a-c01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, un comentario de una línea se escribe con el símbolo `#` seguido de la cadena que deseas comentar.",
+      "confianza": 0.753751,
+      "ms": 6027.5,
+      "tokens": 31
+    },
+    {
+      "tarea": "a-c02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La palabra clave para crear una clase en Python es `class`.",
+      "confianza": 0.848291,
+      "ms": 2414.7,
+      "tokens": 14
+    },
+    {
+      "tarea": "a-c03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, puedes convertir un texto a entero utilizando la función `int()` o el operador `int()`. Aquí te muestro cómo hacerlo:\n\n```python\ntexto = \"123\"\nentero = int(texto)\nprint(entero)  # Salida: 123\n```\n\nOtra forma de hacerlo es utilizando el operador `int()`:\n\n```python\ntexto = \"123\"\nentero = int(texto)\nprint(ent",
+      "confianza": 0.812795,
+      "ms": 15674.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, se utiliza un diccionario (dict) para guardar pares clave-valor.",
+      "confianza": 0.828627,
+      "ms": 3725.3,
+      "tokens": 21
+    },
+    {
+      "tarea": "a-c05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para importar solo una función de un módulo en Python, puedes utilizar el operador `from` con el símbolo `as` para asignar un nombre a la función. Por ejemplo:\n\n```python\nfrom módulo import función\n```\n\nSin embargo, si solo deseas importar una función específica, puedes utilizar el operador `from` con el símbolo `as` y especificar el nombre de la función:\n\n```python\n",
+      "confianza": 0.745299,
+      "ms": 15501.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-c06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El operador que comprueba igualdad estricta en JavaScript es `===`.",
+      "confianza": 0.94256,
+      "ms": 3084.9,
+      "tokens": 18
+    },
+    {
+      "tarea": "a-c07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En JavaScript, se declara una constante utilizando la palabra clave `const` seguida de la variable que se desea declarar como constante.",
+      "confianza": 0.784087,
+      "ms": 4940.3,
+      "tokens": 31
+    },
+    {
+      "tarea": "a-k01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El Océano Pacífico es el más grande del mundo, cubriendo aproximadamente un 46% de la superficie terrestre.",
+      "confianza": 0.864696,
+      "ms": 5130.7,
+      "tokens": 32
+    },
+    {
+      "tarea": "a-k02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Hay 7 continentes: \n\n1. África\n2. Antártida\n3. Asia\n4. Australia\n5. Europa\n6. Norteamérica\n7. Sudamérica",
+      "confianza": 0.952937,
+      "ms": 6958.2,
+      "tokens": 44
+    },
+    {
+      "tarea": "a-k03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Lisboa.",
+      "confianza": 0.839722,
+      "ms": 985.6,
+      "tokens": 5
+    },
+    {
+      "tarea": "a-k04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El Quijote fue escrito por Miguel de Cervantes.",
+      "confianza": 0.905483,
+      "ms": 2583.1,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-k05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El metal líquido a temperatura ambiente es el mercurio (Hg).",
+      "confianza": 0.912296,
+      "ms": 3213.5,
+      "tokens": 18
+    },
+    {
+      "tarea": "a-k06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La Torre Eiffel se encuentra en Francia.",
+      "confianza": 0.897645,
+      "ms": 2369.5,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-k07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Una araña tiene 8 patas.",
+      "confianza": 0.967654,
+      "ms": 1874.9,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-x01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"El secreto del mar azul\"",
+      "confianza": 0.678371,
+      "ms": 1902.5,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-x02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Panadería del Barrio Azul\"",
+      "confianza": 0.587929,
+      "ms": 2015.2,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-x03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El otoño es una temporada de transición entre el verano y el invierno, caracterizada por un clima fresco y colores vibrantes en el paisaje.",
+      "confianza": 0.79902,
+      "ms": 5990.7,
+      "tokens": 38
+    },
+    {
+      "tarea": "a-x04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Rueda libre, alma libre\".",
+      "confianza": 0.717294,
+      "ms": 1929.5,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-x05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Calor de Noche\"",
+      "confianza": 0.672125,
+      "ms": 1543.1,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-x06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "\"Libros en el Corazón\"",
+      "confianza": 0.571295,
+      "ms": 1826.6,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-x07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La lluvia puede ser alegre y revitalizante, pero también puede ser abrumadora y desagradable.",
+      "confianza": 0.683009,
+      "ms": 4805.6,
+      "tokens": 28
+    },
+    {
+      "tarea": "a-d01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El error que da es un `Índice fuera de rango`. En Python, las listas se indexan desde 0, por lo que el índice 5 es fuera del rango de la lista, que solo tiene 3 elementos.\n\n```python\nlista = [1, 2, 3]\nprint(lista[5])  # Error: índice fuera de rango\n```",
+      "confianza": 0.78422,
+      "ms": 13552.5,
+      "tokens": 86
+    },
+    {
+      "tarea": "a-d02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, si intentas acceder a un atributo que no existe en un objeto, se producirá un error llamado `AttributeError`. \n\nEjemplo:\n```python\nobjeto = {}\nprint(objeto['atributo'])  # Error: AttributeError\n```\nEn este caso, el error se producirá porque el objeto `objeto` no tiene un atributo llamado `'atributo'`.\n\nSin embargo, si el atributo no existe",
+      "confianza": 0.796456,
+      "ms": 14529.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El error es que `int('hola')` intenta convertir una cadena de texto (`'hola'`) a un número entero (`int`), lo que no es posible. \n\nEl error producido sería:\n\n`ValueError: invalid literal for int() with base 10: 'hola'`",
+      "confianza": 0.80633,
+      "ms": 10431.8,
+      "tokens": 68
+    },
+    {
+      "tarea": "a-d04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, dividir un número entre cero produce un error llamado \"División por cero\" o \"ZeroDivisionError\". \n\n```python\n# Código que produce el error\ntry:\n    num = 10\n    division = num / 0\n    print(division)\nexcept ZeroDivisionError:\n    print(\"Error: No se puede dividir por cero\")\n```\n\nEn este ejemplo, si intentas dividir `num` por `",
+      "confianza": 0.786026,
+      "ms": 14847.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, si intentas utilizar una variable sin definirla, obtendrás un error de tipo `NameError`. Este error se produce cuando Python intenta ejecutar un nombre de variable que no ha sido definido previamente.\n\nEjemplo:\n```python\nx = 5  # Definimos la variable x\ny = x  # Intentamos utilizar la variable x sin definirla previamente\n\n# Error: NameError: name",
+      "confianza": 0.76348,
+      "ms": 15085.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En Python, si intentas abrir un fichero que no existe, obtendrás un error `FileNotFoundError`. Puedes capturar este error utilizando un bloque `try-except`:\n\n```python\ntry:\n    with open('fichero_no_existe.txt', 'r') as archivo:\n        contenido = archivo.read()\nexcept FileNotFoundError:\n    print(\"El fichero no existe\")\n```\n\nEn este ejemplo, si intentas abrir un fichero que no",
+      "confianza": 0.837769,
+      "ms": 15383.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "a-d07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Cuando intentas importar un módulo inexistente en Python, obtienes el siguiente error:\n\n```\nImportError: No se puede encontrar el módulo 'nombre_módulo'\n```\n\nEste error se debe a que Python no puede encontrar el archivo correspondiente al módulo que estás intentando importar.",
+      "confianza": 0.834307,
+      "ms": 11621.8,
+      "tokens": 70
+    },
+    {
+      "tarea": "a-m01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "17 + 26 = 43",
+      "confianza": 0.939873,
+      "ms": 1507.9,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-m02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "9 por 8 es igual a 1.125.",
+      "confianza": 0.837602,
+      "ms": 2170.5,
+      "tokens": 13
+    },
+    {
+      "tarea": "a-m03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "156 dividido entre 13 es 12.",
+      "confianza": 0.924008,
+      "ms": 1838.4,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-m04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "15% de 200 es:\n\n200 x 0,15 = 30\n\nLa respuesta es 30.",
+      "confianza": 0.911492,
+      "ms": 3881.7,
+      "tokens": 24
+    },
+    {
+      "tarea": "a-m05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La raíz cuadrada de 81 es 9.",
+      "confianza": 0.971452,
+      "ms": 2561.7,
+      "tokens": 15
+    },
+    {
+      "tarea": "a-m06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "7 al cuadrado es 49.",
+      "confianza": 0.981053,
+      "ms": 1718.7,
+      "tokens": 10
+    },
+    {
+      "tarea": "a-m07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "100 - 58 = 42",
+      "confianza": 0.878268,
+      "ms": 1379.2,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-r01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece aumentar en 7, 7 y 7, por lo que la siguiente cantidad sería:\n\n7 + 7 = 14\n14 + 7 = 21\n21 + 7 = 28\n28 + 7 = 35\n\nLa respuesta es: 35",
+      "confianza": 0.852427,
+      "ms": 10351.7,
+      "tokens": 64
+    },
+    {
+      "tarea": "a-r02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia es una progresión geométrica, donde cada término se obtiene multiplicando el anterior por 3.\n\nPor lo tanto, la secuencia continúa de la siguiente manera:\n\n1, 3, 9, 27, 81, 243, 729, ...",
+      "confianza": 0.813897,
+      "ms": 10378.1,
+      "tokens": 64
+    },
+    {
+      "tarea": "a-r03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una progresión aritmética, donde cada número aumenta en 10. Por lo tanto, la secuencia continuaría de la siguiente manera:\n\n50 60 70 80",
+      "confianza": 0.775918,
+      "ms": 7068.3,
+      "tokens": 44
+    },
+    {
+      "tarea": "a-r04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece seguir una tendencia de suma de 3, 5 y 7, por lo que la siguiente suma sería 8, por lo que la secuencia continuaría de la siguiente manera:\n\n2 5 10 17 24",
+      "confianza": 0.756199,
+      "ms": 8919.0,
+      "tokens": 54
+    },
+    {
+      "tarea": "a-r05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una multiplicación por 2, por lo que la respuesta sería:\n\n80",
+      "confianza": 0.787969,
+      "ms": 3769.8,
+      "tokens": 22
+    },
+    {
+      "tarea": "a-r06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "60.",
+      "confianza": 0.623251,
+      "ms": 757.5,
+      "tokens": 3
+    },
+    {
+      "tarea": "a-r07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia parece ser una potencia de 2, por lo que la respuesta sería:\n\n128",
+      "confianza": 0.727867,
+      "ms": 3586.6,
+      "tokens": 22
+    },
+    {
+      "tarea": "a-h01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "12 x 12 = 144",
+      "confianza": 0.838721,
+      "ms": 1605.7,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-h02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "25 + 37 = 62",
+      "confianza": 0.915165,
+      "ms": 1542.6,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-h03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "81 dividido entre 9 es 9.",
+      "confianza": 0.904811,
+      "ms": 2040.8,
+      "tokens": 11
+    },
+    {
+      "tarea": "a-h04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "19 × 3 = 57",
+      "confianza": 0.837517,
+      "ms": 1499.7,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-h05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "56 - 19 = 37",
+      "confianza": 0.877882,
+      "ms": 1532.6,
+      "tokens": 8
+    },
+    {
+      "tarea": "a-h06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "7 al cubo es igual a 7 × 7 × 7 = 343.",
+      "confianza": 0.865945,
+      "ms": 3330.6,
+      "tokens": 20
+    },
+    {
+      "tarea": "a-h07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "45 + 55 = 100",
+      "confianza": 0.941592,
+      "ms": 1485.9,
+      "tokens": 8
+    }
+  ]
+}

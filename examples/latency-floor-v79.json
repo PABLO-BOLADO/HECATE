@@ -1,0 +1,110 @@
+{
+  "medidas": [
+    {
+      "etiqueta": "base",
+      "modelo": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "afinidad": "no aplicada",
+      "internas": 5,
+      "calentamiento_descartado": 3,
+      "tandas": {
+        "corridas": 20,
+        "mediana_ms": 122.96,
+        "min_ms": 120.59,
+        "max_ms": 141.19,
+        "rango_pct": 16.75,
+        "desviacion_ms": 5.04,
+        "delta_minima_ms": 20.6
+      },
+      "peticiones_sueltas": {
+        "corridas": 100,
+        "mediana_ms": 123.51,
+        "min_ms": 118.63,
+        "max_ms": 173.73,
+        "rango_pct": 44.61,
+        "desviacion_ms": 9.29,
+        "delta_minima_ms": 55.1
+      },
+      "termico": {
+        "frio_ms": 120.13,
+        "caliente_ms": 120.29,
+        "diferencia_pct": 0.14,
+        "supera_el_5_por_ciento": false
+      }
+    },
+    {
+      "etiqueta": "afinidad",
+      "modelo": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "afinidad": "fijada a los nucleos [0, 1, 2, 3, 4, 5, 6, 7] (mascara 0xff)",
+      "internas": 5,
+      "calentamiento_descartado": 3,
+      "tandas": {
+        "corridas": 20,
+        "mediana_ms": 183.99,
+        "min_ms": 182.04,
+        "max_ms": 201.16,
+        "rango_pct": 10.39,
+        "desviacion_ms": 4.06,
+        "delta_minima_ms": 19.12
+      },
+      "peticiones_sueltas": {
+        "corridas": 100,
+        "mediana_ms": 184.47,
+        "min_ms": 173.68,
+        "max_ms": 205.98,
+        "rango_pct": 17.51,
+        "desviacion_ms": 5.51,
+        "delta_minima_ms": 32.3
+      }
+    },
+    {
+      "etiqueta": "internas-15",
+      "modelo": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "afinidad": "no aplicada",
+      "internas": 15,
+      "calentamiento_descartado": 3,
+      "tandas": {
+        "corridas": 20,
+        "mediana_ms": 129.86,
+        "min_ms": 124.68,
+        "max_ms": 134.16,
+        "rango_pct": 7.3,
+        "desviacion_ms": 3.06,
+        "delta_minima_ms": 9.48
+      },
+      "peticiones_sueltas": {
+        "corridas": 300,
+        "mediana_ms": 130.14,
+        "min_ms": 120.55,
+        "max_ms": 176.47,
+        "rango_pct": 42.97,
+        "desviacion_ms": 6.87,
+        "delta_minima_ms": 55.92
+      }
+    },
+    {
+      "etiqueta": "internas-25",
+      "modelo": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "afinidad": "no aplicada",
+      "internas": 25,
+      "calentamiento_descartado": 3,
+      "tandas": {
+        "corridas": 20,
+        "mediana_ms": 126.38,
+        "min_ms": 122.6,
+        "max_ms": 130.24,
+        "rango_pct": 6.04,
+        "desviacion_ms": 1.86,
+        "delta_minima_ms": 7.63
+      },
+      "peticiones_sueltas": {
+        "corridas": 500,
+        "mediana_ms": 125.95,
+        "min_ms": 119.29,
+        "max_ms": 230.56,
+        "rango_pct": 88.35,
+        "desviacion_ms": 9.08,
+        "delta_minima_ms": 111.27
+      }
+    }
+  ]
+}

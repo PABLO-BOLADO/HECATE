@@ -105,13 +105,16 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=58
+STEP_TOTAL=63
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
 # exactamente lo que tiene que hacer.
 #
 # Ronda 78: los cinco pasos nuevos (R67 a R71) son incondicionales y las cuatro constantes pasan
+# de 53/48/36/46 a 58/53/41/51. Ronda 79: otros cinco (R72 a R76) tambien incondicionales, y
+# pasan de 58/53/41/51 a 63/58/46/56.
+#
 # de 53/48/36/46 a 58/53/41/51 — +5 en las cuatro.
 #
 # El comentario anterior decia «48-5=43, 48-7=41 y 48-5-7=36», que no cuadraba con las constantes
@@ -121,7 +124,7 @@ STEP_TOTAL=58
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=53
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=58
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -130,9 +133,9 @@ STEP_TOTAL=58
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=41
+  STEP_TOTAL=46
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=51
+  STEP_TOTAL=56
 fi
 STEP=0
 STEP_START=0
@@ -951,6 +954,36 @@ if ! "$PY" scripts/check-rules.py --solo-especialistas; then
   die "un especialista sin las tres condiciones medidas en A/B intercalado"
 fi
 pass "score, p y tokens: las tres, o el analisis del pool publicado"
+
+section "bancos · la construccion es ciega y esta sellada (R72)"
+if ! "$PY" scripts/check-rules.py --solo-ciego; then
+  die "faltan bancos ciegos, el hash no cuadra, o el sello no precede a la medicion"
+fi
+pass "dos bancos ciegos, sha256 verificado y cero tareas de origen reutilizadas"
+
+section "bancos · la potencia se declaro antes de construir (R73)"
+if ! "$PY" scripts/check-rules.py --solo-potencia; then
+  die "falta la tabla de potencia o no declara lo que NO se puede descartar"
+fi
+pass "N, tasa asumida, potencia y lo que el banco no puede descartar"
+
+section "bancos · la genealogia esta documentada (R74)"
+if ! "$PY" scripts/check-rules.py --solo-genealogia; then
+  die "falta la genealogia: fuente, fecha, conocimiento previo y tareas por banco"
+fi
+pass "cada banco con su fuente, su fecha y lo que se sabia al construirlo"
+
+section "tesis · el veredicto es real, fragil o artefacto (R75)"
+if ! "$PY" scripts/check-rules.py --solo-veredicto-79; then
+  die "el veredicto no es una de las tres palabras, o no publica los dos p"
+fi
+pass "un veredicto, dos cifras y ningun cuarto escenario"
+
+section "roles · la matriz exige dos especialistas (R76)"
+if ! "$PY" scripts/check-rules.py --solo-pool-specialist; then
+  die "hay menos de 2 Specialist y no se declara que la matriz no se mide"
+fi
+pass "conteo de especialistas y, si no llega a 2, el motivo publicado"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

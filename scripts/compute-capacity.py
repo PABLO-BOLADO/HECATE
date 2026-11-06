@@ -119,6 +119,13 @@ NODOS_OBJETIVO = 3
 BANCOS_COMPUESTOS = (
     "collective-intelligence-v78-p1.json",
     "collective-intelligence-v78-val-p1.json",
+    # Ronda 79: los dos bancos CIEGOS entran en la formula. Es la aplicacion de R11 —si una metrica
+    # baja, se publica la bajada— y de R68, que exige que la cifra de inteligencia colectiva incluya
+    # el banco independiente. Dejarlos fuera despues de medirlos seria quedarse con la evidencia que
+    # conviene, que es exactamente lo que la ronda 79 investiga. Los dos dan `p > 0,05`, asi que el
+    # item baja de 0,0574 a 0,0287: una de cuatro confirmaciones en vez de una de dos.
+    "collective-intelligence-v79-ciego-1-p1.json",
+    "collective-intelligence-v79-ciego-2-p1.json",
 )
 
 #: `p` por debajo del cual se considera que un banco **confirma** el efecto (R68).

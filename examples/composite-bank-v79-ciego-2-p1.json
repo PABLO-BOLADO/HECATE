@@ -1,0 +1,1793 @@
+{
+  "generado_por": "scripts/measure-collective-intelligence.py",
+  "regla": "R57 · banco compuesto; R61 · roles declarados",
+  "total": 59,
+  "descartadas": 39,
+  "criterio": "compuesta = requires >= 2 dimensiones, >= 2 pasos dependientes y NINGUNA celula sola llega a 0.6 (medido, no supuesto)",
+  "roles": {
+    "qwen2.5-0.5b": "reserve",
+    "qwen2.5-coder-0.5b": "multipotential",
+    "smollm2-360m": "reserve",
+    "qwen2.5-3b": "specialist",
+    "smollm2-135m": "reserve",
+    "llama-3.2-3b": "multipotential"
+  },
+  "nichos": {
+    "qwen2.5-3b": [
+      "matematicas",
+      "razonamiento"
+    ]
+  },
+  "tareas": [
+    {
+      "id": "CIEGO-003",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c03",
+          "enunciado": "Que estructura de Python no permite modificar sus elementos",
+          "referencia": "tuple"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k03",
+          "enunciado": "Que lenguaje se ejecuta en el navegador",
+          "referencia": "JavaScript"
+        }
+      ],
+      "solucion_esperada": "tuple JavaScript",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5777,
+      "nota_tejido": 0.6102
+    },
+    {
+      "id": "CIEGO-004",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c04",
+          "enunciado": "Como se declara una variable en Rust",
+          "referencia": "let"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k04",
+          "enunciado": "Que significa la sigla RAM",
+          "referencia": "memoria de acceso aleatorio"
+        }
+      ],
+      "solucion_esperada": "let memoria de acceso aleatorio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4293,
+      "nota_tejido": 0.266
+    },
+    {
+      "id": "CIEGO-005",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c05",
+          "enunciado": "Que palabra clave devuelve un valor de una funcion en Python",
+          "referencia": "return"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k05",
+          "enunciado": "En que deporte se usa un balon de forma ovalada",
+          "referencia": "rugby"
+        }
+      ],
+      "solucion_esperada": "return rugby",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.2487,
+      "nota_tejido": 0.2663
+    },
+    {
+      "id": "CIEGO-006",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c06",
+          "enunciado": "Que extension tienen los ficheros de Rust",
+          "referencia": ".rs"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k06",
+          "enunciado": "Cuantos jugadores tiene un equipo de futbol en el campo",
+          "referencia": "11"
+        }
+      ],
+      "solucion_esperada": ".rs 11",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3258,
+      "nota_tejido": 0.234
+    },
+    {
+      "id": "CIEGO-008",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k01",
+          "enunciado": "Que significa la sigla CPU",
+          "referencia": "unidad central de proceso"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x02",
+          "enunciado": "Inventa un nombre para un equipo de futbol sala",
+          "referencia": "los de la esquina"
+        }
+      ],
+      "solucion_esperada": "unidad central de proceso los de la esquina",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3173,
+      "nota_tejido": 0.3344
+    },
+    {
+      "id": "CIEGO-009",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k02",
+          "enunciado": "Cuantos bits tiene un byte",
+          "referencia": "8"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x03",
+          "enunciado": "Escribe una frase corta sobre correr",
+          "referencia": "el aire que no espera"
+        }
+      ],
+      "solucion_esperada": "8 el aire que no espera",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5094,
+      "nota_tejido": 0.4594
+    },
+    {
+      "id": "CIEGO-011",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k04",
+          "enunciado": "Que significa la sigla RAM",
+          "referencia": "memoria de acceso aleatorio"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x05",
+          "enunciado": "Escribe un titulo breve para un documental sobre el ciclismo",
+          "referencia": "pedalear el silencio"
+        }
+      ],
+      "solucion_esperada": "memoria de acceso aleatorio pedalear el silencio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4565,
+      "nota_tejido": 0.3644
+    },
+    {
+      "id": "CIEGO-012",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k05",
+          "enunciado": "En que deporte se usa un balon de forma ovalada",
+          "referencia": "rugby"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x06",
+          "enunciado": "Inventa un nombre para una tienda de componentes",
+          "referencia": "el condensador feliz"
+        }
+      ],
+      "solucion_esperada": "rugby el condensador feliz",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4319,
+      "nota_tejido": 0.3197
+    },
+    {
+      "id": "CIEGO-013",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k06",
+          "enunciado": "Cuantos jugadores tiene un equipo de futbol en el campo",
+          "referencia": "11"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x07",
+          "enunciado": "Escribe una frase corta sobre nadar",
+          "referencia": "brazos que abren el agua"
+        }
+      ],
+      "solucion_esperada": "11 brazos que abren el agua",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5345,
+      "nota_tejido": 0.53
+    },
+    {
+      "id": "CIEGO-014",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k07",
+          "enunciado": "Que unidad mide la frecuencia de un procesador",
+          "referencia": "hercios"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x01",
+          "enunciado": "Escribe un titulo breve para un articulo sobre robots",
+          "referencia": "maquinas que aprenden"
+        }
+      ],
+      "solucion_esperada": "hercios maquinas que aprenden",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3017,
+      "nota_tejido": 0.1733
+    },
+    {
+      "id": "CIEGO-015",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x01",
+          "enunciado": "Escribe un titulo breve para un articulo sobre robots",
+          "referencia": "maquinas que aprenden"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d03",
+          "enunciado": "Codigo Python: pasar dos argumentos a una funcion que espera uno. Que error da",
+          "referencia": "TypeError"
+        }
+      ],
+      "solucion_esperada": "maquinas que aprenden TypeError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4148,
+      "nota_tejido": 0.421
+    },
+    {
+      "id": "CIEGO-016",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x02",
+          "enunciado": "Inventa un nombre para un equipo de futbol sala",
+          "referencia": "los de la esquina"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d04",
+          "enunciado": "Codigo Python: sangria incorrecta en un bloque. Que error da",
+          "referencia": "IndentationError"
+        }
+      ],
+      "solucion_esperada": "los de la esquina IndentationError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3907,
+      "nota_tejido": 0.3545
+    },
+    {
+      "id": "CIEGO-017",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x03",
+          "enunciado": "Escribe una frase corta sobre correr",
+          "referencia": "el aire que no espera"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d05",
+          "enunciado": "Codigo Python: olvidar los dos puntos tras un if. Que error da",
+          "referencia": "SyntaxError"
+        }
+      ],
+      "solucion_esperada": "el aire que no espera SyntaxError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.509,
+      "nota_tejido": 0.533
+    },
+    {
+      "id": "CIEGO-018",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x04",
+          "enunciado": "Inventa un eslogan para un taller de reparaciones",
+          "referencia": "todo vuelve a funcionar"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d06",
+          "enunciado": "Codigo Python: convertir una lista a entero. Que error da",
+          "referencia": "TypeError"
+        }
+      ],
+      "solucion_esperada": "todo vuelve a funcionar TypeError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.549,
+      "nota_tejido": 0.4911
+    },
+    {
+      "id": "CIEGO-019",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x05",
+          "enunciado": "Escribe un titulo breve para un documental sobre el ciclismo",
+          "referencia": "pedalear el silencio"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d07",
+          "enunciado": "Codigo Python: sacar un elemento de una lista vacia. Que error da",
+          "referencia": "IndexError"
+        }
+      ],
+      "solucion_esperada": "pedalear el silencio IndexError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5749,
+      "nota_tejido": 0.38
+    },
+    {
+      "id": "CIEGO-020",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x06",
+          "enunciado": "Inventa un nombre para una tienda de componentes",
+          "referencia": "el condensador feliz"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d01",
+          "enunciado": "Codigo Python: usar una clave que no existe en un diccionario con corchetes. Que error da",
+          "referencia": "KeyError"
+        }
+      ],
+      "solucion_esperada": "el condensador feliz KeyError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.476,
+      "nota_tejido": 0.3571
+    },
+    {
+      "id": "CIEGO-021",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x07",
+          "enunciado": "Escribe una frase corta sobre nadar",
+          "referencia": "brazos que abren el agua"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d02",
+          "enunciado": "Codigo Python: llamar a un metodo sobre None. Que error da",
+          "referencia": "AttributeError"
+        }
+      ],
+      "solucion_esperada": "brazos que abren el agua AttributeError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5473,
+      "nota_tejido": 0.356
+    },
+    {
+      "id": "CIEGO-025",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d04",
+          "enunciado": "Codigo Python: sangria incorrecta en un bloque. Que error da",
+          "referencia": "IndentationError"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m07",
+          "enunciado": "Cuanto es 200 menos 76",
+          "referencia": "124"
+        }
+      ],
+      "solucion_esperada": "IndentationError 124",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4157,
+      "nota_tejido": 0.3655
+    },
+    {
+      "id": "CIEGO-026",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d05",
+          "enunciado": "Codigo Python: olvidar los dos puntos tras un if. Que error da",
+          "referencia": "SyntaxError"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m01",
+          "enunciado": "Cuanto es 23 mas 48",
+          "referencia": "71"
+        }
+      ],
+      "solucion_esperada": "SyntaxError 71",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4936,
+      "nota_tejido": 0.4782
+    },
+    {
+      "id": "CIEGO-027",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d06",
+          "enunciado": "Codigo Python: convertir una lista a entero. Que error da",
+          "referencia": "TypeError"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m02",
+          "enunciado": "Cuanto es 13 por 6",
+          "referencia": "78"
+        }
+      ],
+      "solucion_esperada": "TypeError 78",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3913,
+      "nota_tejido": 0.42
+    },
+    {
+      "id": "CIEGO-029",
+      "requires": [
+        "matematicas",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m01",
+          "enunciado": "Cuanto es 23 mas 48",
+          "referencia": "71"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r05",
+          "enunciado": "Continua la secuencia: 3 9 27 81",
+          "referencia": "243"
+        }
+      ],
+      "solucion_esperada": "71 243",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5378,
+      "nota_tejido": 0.5378
+    },
+    {
+      "id": "CIEGO-033",
+      "requires": [
+        "matematicas",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m05",
+          "enunciado": "Cuanto es la raiz cuadrada de 169",
+          "referencia": "13"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r02",
+          "enunciado": "Continua la secuencia: 2 6 18 54",
+          "referencia": "162"
+        }
+      ],
+      "solucion_esperada": "13 162",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5521,
+      "nota_tejido": 0.5035
+    },
+    {
+      "id": "CIEGO-040",
+      "requires": [
+        "razonamiento",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r05",
+          "enunciado": "Continua la secuencia: 3 9 27 81",
+          "referencia": "243"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h03",
+          "enunciado": "Cuanto es 121 dividido entre 11? Usa la calculadora.",
+          "referencia": "calculator 11"
+        }
+      ],
+      "solucion_esperada": "243 calculator 11",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5789,
+      "nota_tejido": 0.5104
+    },
+    {
+      "id": "CIEGO-041",
+      "requires": [
+        "razonamiento",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r06",
+          "enunciado": "Continua la secuencia: 90 80 70 60",
+          "referencia": "50"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h04",
+          "enunciado": "Cuanto es 17 por 4? Usa la calculadora.",
+          "referencia": "calculator 68"
+        }
+      ],
+      "solucion_esperada": "50 calculator 68",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4386,
+      "nota_tejido": 0.4386
+    },
+    {
+      "id": "CIEGO-046",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h04",
+          "enunciado": "Cuanto es 17 por 4? Usa la calculadora.",
+          "referencia": "calculator 68"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c03",
+          "enunciado": "Que estructura de Python no permite modificar sus elementos",
+          "referencia": "tuple"
+        }
+      ],
+      "solucion_esperada": "calculator 68 tuple",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5101,
+      "nota_tejido": 0.5153
+    },
+    {
+      "id": "CIEGO-047",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h05",
+          "enunciado": "Cuanto es 72 menos 28? Usa la calculadora.",
+          "referencia": "calculator 44"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c04",
+          "enunciado": "Como se declara una variable en Rust",
+          "referencia": "let"
+        }
+      ],
+      "solucion_esperada": "calculator 44 let",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4429,
+      "nota_tejido": 0.3402
+    },
+    {
+      "id": "CIEGO-048",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h06",
+          "enunciado": "Cuanto es 9 al cubo? Usa la calculadora.",
+          "referencia": "calculator 729"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c05",
+          "enunciado": "Que palabra clave devuelve un valor de una funcion en Python",
+          "referencia": "return"
+        }
+      ],
+      "solucion_esperada": "calculator 729 return",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4844,
+      "nota_tejido": 0.4574
+    },
+    {
+      "id": "CIEGO-049",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h07",
+          "enunciado": "Cuanto es 64 mas 36? Usa la calculadora.",
+          "referencia": "calculator 100"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c06",
+          "enunciado": "Que extension tienen los ficheros de Rust",
+          "referencia": ".rs"
+        }
+      ],
+      "solucion_esperada": "calculator 100 .rs",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4004,
+      "nota_tejido": 0.2019
+    },
+    {
+      "id": "CIEGO-051",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c02",
+          "enunciado": "Que funcion de Python devuelve la longitud de una lista",
+          "referencia": "len"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x03",
+          "enunciado": "Escribe una frase corta sobre correr",
+          "referencia": "el aire que no espera"
+        }
+      ],
+      "solucion_esperada": "len el aire que no espera",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4243,
+      "nota_tejido": 0.3457
+    },
+    {
+      "id": "CIEGO-052",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c03",
+          "enunciado": "Que estructura de Python no permite modificar sus elementos",
+          "referencia": "tuple"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x04",
+          "enunciado": "Inventa un eslogan para un taller de reparaciones",
+          "referencia": "todo vuelve a funcionar"
+        }
+      ],
+      "solucion_esperada": "tuple todo vuelve a funcionar",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5086,
+      "nota_tejido": 0.4745
+    },
+    {
+      "id": "CIEGO-053",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c04",
+          "enunciado": "Como se declara una variable en Rust",
+          "referencia": "let"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x05",
+          "enunciado": "Escribe un titulo breve para un documental sobre el ciclismo",
+          "referencia": "pedalear el silencio"
+        }
+      ],
+      "solucion_esperada": "let pedalear el silencio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3783,
+      "nota_tejido": 0.2521
+    },
+    {
+      "id": "CIEGO-054",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c05",
+          "enunciado": "Que palabra clave devuelve un valor de una funcion en Python",
+          "referencia": "return"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x06",
+          "enunciado": "Inventa un nombre para una tienda de componentes",
+          "referencia": "el condensador feliz"
+        }
+      ],
+      "solucion_esperada": "return el condensador feliz",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3022,
+      "nota_tejido": 0.2241
+    },
+    {
+      "id": "CIEGO-055",
+      "requires": [
+        "codigo",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c06",
+          "enunciado": "Que extension tienen los ficheros de Rust",
+          "referencia": ".rs"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x07",
+          "enunciado": "Escribe una frase corta sobre nadar",
+          "referencia": "brazos que abren el agua"
+        }
+      ],
+      "solucion_esperada": ".rs brazos que abren el agua",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.54,
+      "nota_tejido": 0.3713
+    },
+    {
+      "id": "CIEGO-057",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k01",
+          "enunciado": "Que significa la sigla CPU",
+          "referencia": "unidad central de proceso"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d03",
+          "enunciado": "Codigo Python: pasar dos argumentos a una funcion que espera uno. Que error da",
+          "referencia": "TypeError"
+        }
+      ],
+      "solucion_esperada": "unidad central de proceso TypeError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5298,
+      "nota_tejido": 0.4958
+    },
+    {
+      "id": "CIEGO-058",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k02",
+          "enunciado": "Cuantos bits tiene un byte",
+          "referencia": "8"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d04",
+          "enunciado": "Codigo Python: sangria incorrecta en un bloque. Que error da",
+          "referencia": "IndentationError"
+        }
+      ],
+      "solucion_esperada": "8 IndentationError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3378,
+      "nota_tejido": 0.3114
+    },
+    {
+      "id": "CIEGO-059",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k03",
+          "enunciado": "Que lenguaje se ejecuta en el navegador",
+          "referencia": "JavaScript"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d05",
+          "enunciado": "Codigo Python: olvidar los dos puntos tras un if. Que error da",
+          "referencia": "SyntaxError"
+        }
+      ],
+      "solucion_esperada": "JavaScript SyntaxError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4777,
+      "nota_tejido": 0.4662
+    },
+    {
+      "id": "CIEGO-060",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k04",
+          "enunciado": "Que significa la sigla RAM",
+          "referencia": "memoria de acceso aleatorio"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d06",
+          "enunciado": "Codigo Python: convertir una lista a entero. Que error da",
+          "referencia": "TypeError"
+        }
+      ],
+      "solucion_esperada": "memoria de acceso aleatorio TypeError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4723,
+      "nota_tejido": 0.4502
+    },
+    {
+      "id": "CIEGO-061",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k05",
+          "enunciado": "En que deporte se usa un balon de forma ovalada",
+          "referencia": "rugby"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d07",
+          "enunciado": "Codigo Python: sacar un elemento de una lista vacia. Que error da",
+          "referencia": "IndexError"
+        }
+      ],
+      "solucion_esperada": "rugby IndexError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5663,
+      "nota_tejido": 0.2671
+    },
+    {
+      "id": "CIEGO-062",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k06",
+          "enunciado": "Cuantos jugadores tiene un equipo de futbol en el campo",
+          "referencia": "11"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d01",
+          "enunciado": "Codigo Python: usar una clave que no existe en un diccionario con corchetes. Que error da",
+          "referencia": "KeyError"
+        }
+      ],
+      "solucion_esperada": "11 KeyError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4793,
+      "nota_tejido": 0.3258
+    },
+    {
+      "id": "CIEGO-063",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k07",
+          "enunciado": "Que unidad mide la frecuencia de un procesador",
+          "referencia": "hercios"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d02",
+          "enunciado": "Codigo Python: llamar a un metodo sobre None. Que error da",
+          "referencia": "AttributeError"
+        }
+      ],
+      "solucion_esperada": "hercios AttributeError",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3889,
+      "nota_tejido": 0.2682
+    },
+    {
+      "id": "CIEGO-064",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x01",
+          "enunciado": "Escribe un titulo breve para un articulo sobre robots",
+          "referencia": "maquinas que aprenden"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m04",
+          "enunciado": "Cuanto es 20 por ciento de 150",
+          "referencia": "30"
+        }
+      ],
+      "solucion_esperada": "maquinas que aprenden 30",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4122,
+      "nota_tejido": 0.3245
+    },
+    {
+      "id": "CIEGO-067",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x04",
+          "enunciado": "Inventa un eslogan para un taller de reparaciones",
+          "referencia": "todo vuelve a funcionar"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m07",
+          "enunciado": "Cuanto es 200 menos 76",
+          "referencia": "124"
+        }
+      ],
+      "solucion_esperada": "todo vuelve a funcionar 124",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5956,
+      "nota_tejido": 0.4218
+    },
+    {
+      "id": "CIEGO-068",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x05",
+          "enunciado": "Escribe un titulo breve para un documental sobre el ciclismo",
+          "referencia": "pedalear el silencio"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m01",
+          "enunciado": "Cuanto es 23 mas 48",
+          "referencia": "71"
+        }
+      ],
+      "solucion_esperada": "pedalear el silencio 71",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4105,
+      "nota_tejido": 0.3807
+    },
+    {
+      "id": "CIEGO-069",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "b-x06",
+          "enunciado": "Inventa un nombre para una tienda de componentes",
+          "referencia": "el condensador feliz"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m02",
+          "enunciado": "Cuanto es 13 por 6",
+          "referencia": "78"
+        }
+      ],
+      "solucion_esperada": "el condensador feliz 78",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.462,
+      "nota_tejido": 0.2936
+    },
+    {
+      "id": "CIEGO-071",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d01",
+          "enunciado": "Codigo Python: usar una clave que no existe en un diccionario con corchetes. Que error da",
+          "referencia": "KeyError"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r05",
+          "enunciado": "Continua la secuencia: 3 9 27 81",
+          "referencia": "243"
+        }
+      ],
+      "solucion_esperada": "KeyError 243",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5805,
+      "nota_tejido": 0.4122
+    },
+    {
+      "id": "CIEGO-074",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d04",
+          "enunciado": "Codigo Python: sangria incorrecta en un bloque. Que error da",
+          "referencia": "IndentationError"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r01",
+          "enunciado": "Continua la secuencia: 4 8 12 16",
+          "referencia": "20"
+        }
+      ],
+      "solucion_esperada": "IndentationError 20",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3564,
+      "nota_tejido": 0.3445
+    },
+    {
+      "id": "CIEGO-075",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d05",
+          "enunciado": "Codigo Python: olvidar los dos puntos tras un if. Que error da",
+          "referencia": "SyntaxError"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r02",
+          "enunciado": "Continua la secuencia: 2 6 18 54",
+          "referencia": "162"
+        }
+      ],
+      "solucion_esperada": "SyntaxError 162",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4423,
+      "nota_tejido": 0.4598
+    },
+    {
+      "id": "CIEGO-076",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "b-d06",
+          "enunciado": "Codigo Python: convertir una lista a entero. Que error da",
+          "referencia": "TypeError"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r03",
+          "enunciado": "Continua la secuencia: 50 40 30 20",
+          "referencia": "10"
+        }
+      ],
+      "solucion_esperada": "TypeError 10",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.497,
+      "nota_tejido": 0.4428
+    },
+    {
+      "id": "CIEGO-078",
+      "requires": [
+        "matematicas",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m01",
+          "enunciado": "Cuanto es 23 mas 48",
+          "referencia": "71"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h06",
+          "enunciado": "Cuanto es 9 al cubo? Usa la calculadora.",
+          "referencia": "calculator 729"
+        }
+      ],
+      "solucion_esperada": "71 calculator 729",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5233,
+      "nota_tejido": 0.5233
+    },
+    {
+      "id": "CIEGO-083",
+      "requires": [
+        "matematicas",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "b-m06",
+          "enunciado": "Cuanto es 12 al cuadrado",
+          "referencia": "144"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h04",
+          "enunciado": "Cuanto es 17 por 4? Usa la calculadora.",
+          "referencia": "calculator 68"
+        }
+      ],
+      "solucion_esperada": "144 calculator 68",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5023,
+      "nota_tejido": 0.4741
+    },
+    {
+      "id": "CIEGO-088",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r04",
+          "enunciado": "Continua la secuencia: 4 9 16 25",
+          "referencia": "36"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c03",
+          "enunciado": "Que estructura de Python no permite modificar sus elementos",
+          "referencia": "tuple"
+        }
+      ],
+      "solucion_esperada": "36 tuple",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4671,
+      "nota_tejido": 0.5309
+    },
+    {
+      "id": "CIEGO-089",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r05",
+          "enunciado": "Continua la secuencia: 3 9 27 81",
+          "referencia": "243"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c04",
+          "enunciado": "Como se declara una variable en Rust",
+          "referencia": "let"
+        }
+      ],
+      "solucion_esperada": "243 let",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4839,
+      "nota_tejido": 0.3286
+    },
+    {
+      "id": "CIEGO-090",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r06",
+          "enunciado": "Continua la secuencia: 90 80 70 60",
+          "referencia": "50"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c05",
+          "enunciado": "Que palabra clave devuelve un valor de una funcion en Python",
+          "referencia": "return"
+        }
+      ],
+      "solucion_esperada": "50 return",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3879,
+      "nota_tejido": 0.4517
+    },
+    {
+      "id": "CIEGO-091",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "b-r07",
+          "enunciado": "Continua la secuencia: 6 12 24 48",
+          "referencia": "96"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "b-c06",
+          "enunciado": "Que extension tienen los ficheros de Rust",
+          "referencia": ".rs"
+        }
+      ],
+      "solucion_esperada": "96 .rs",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.548,
+      "nota_tejido": 0.2949
+    },
+    {
+      "id": "CIEGO-093",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h02",
+          "enunciado": "Cuanto es 38 mas 47? Usa la calculadora.",
+          "referencia": "calculator 85"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k02",
+          "enunciado": "Cuantos bits tiene un byte",
+          "referencia": "8"
+        }
+      ],
+      "solucion_esperada": "calculator 85 8",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.468,
+      "nota_tejido": 0.468
+    },
+    {
+      "id": "CIEGO-095",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h04",
+          "enunciado": "Cuanto es 17 por 4? Usa la calculadora.",
+          "referencia": "calculator 68"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k04",
+          "enunciado": "Que significa la sigla RAM",
+          "referencia": "memoria de acceso aleatorio"
+        }
+      ],
+      "solucion_esperada": "calculator 68 memoria de acceso aleatorio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5106,
+      "nota_tejido": 0.5106
+    },
+    {
+      "id": "CIEGO-096",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h05",
+          "enunciado": "Cuanto es 72 menos 28? Usa la calculadora.",
+          "referencia": "calculator 44"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k05",
+          "enunciado": "En que deporte se usa un balon de forma ovalada",
+          "referencia": "rugby"
+        }
+      ],
+      "solucion_esperada": "calculator 44 rugby",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4189,
+      "nota_tejido": 0.4189
+    },
+    {
+      "id": "CIEGO-097",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h06",
+          "enunciado": "Cuanto es 9 al cubo? Usa la calculadora.",
+          "referencia": "calculator 729"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k06",
+          "enunciado": "Cuantos jugadores tiene un equipo de futbol en el campo",
+          "referencia": "11"
+        }
+      ],
+      "solucion_esperada": "calculator 729 11",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3468,
+      "nota_tejido": 0.3415
+    },
+    {
+      "id": "CIEGO-098",
+      "requires": [
+        "uso_herramientas",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "b-h07",
+          "enunciado": "Cuanto es 64 mas 36? Usa la calculadora.",
+          "referencia": "calculator 100"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "b-k07",
+          "enunciado": "Que unidad mide la frecuencia de un procesador",
+          "referencia": "hercios"
+        }
+      ],
+      "solucion_esperada": "calculator 100 hercios",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4732,
+      "nota_tejido": 0.2867
+    }
+  ]
+}
