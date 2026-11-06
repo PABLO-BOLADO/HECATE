@@ -117,6 +117,13 @@ pub enum TransportBackend {
     /// motor de verdad —segmenta, reensambla y confirma sobre un socket real—; lo que no se ejerce
     /// es la radio, y el motor lo declara con [`crate::movil::MovilStream::radio_ejercida`].
     Movil,
+    /// WiFi (802.11), con reenvío por segmento. Disponible en [`crate::wifi`].
+    ///
+    /// Se añade **con motor** en la misma variante, que es la condición que este enum exige desde
+    /// la `v1.7.0`. Su MTU útil es el de Ethernet —la trama 802.11 encapsula una Ethernet de
+    /// 1 500— así que no segmenta por tamaño: segmenta porque con un 1 % de pérdida, reenviar el
+    /// trozo perdido cuesta 1 400 bytes y reenviar la trama cuesta 100 000.
+    Wifi,
     /// LoRa / LoRaWAN. **No implementado**: sólo declarado.
     ///
     /// Un enlace LoRa tiene un *duty cycle* regulado del 1 % y MTU de decenas de bytes: no
@@ -134,6 +141,7 @@ impl TransportBackend {
             Self::Quic => "quic",
             Self::Udp => "udp",
             Self::Ble => "ble",
+            Self::Wifi => "wifi",
             Self::Movil => "movil",
             Self::LoRa => "lora",
         }
@@ -158,6 +166,9 @@ impl TransportBackend {
             Self::Tcp | Self::Quic | Self::Udp => 250,
             // BLE: intervalo de conexión típico 7,5–30 ms; se usa el mínimo como referencia.
             Self::Ble => 7_500,
+            // WiFi: 5 ms de mediana según el perfil de `mesh-proto`; es el más rápido de los
+            // inalámbricos y sólo le gana RoCEv2.
+            Self::Wifi => 5_000,
             // Móvil: el perfil de la Regla 34 declara 50 ms de subida y 150 ms de bajada. Se usa
             // el mayor de los dos, porque el ida y vuelta lo paga el que espera la respuesta.
             Self::Movil => 150_000,
@@ -708,6 +719,8 @@ pub fn select_backend(preferred: TransportBackend) -> (TransportBackend, Option<
         // Bluetooth dejó de ser un stub en la `v4.1.0`: negocia el MTU de ATT, segmenta y
         // reensambla. Mismo criterio que móvil: se honra, y la radio se declara no ejercida.
         TransportBackend::Ble => (TransportBackend::Ble, None),
+        // WiFi entra en la `v4.2.0` y cierra los cinco transportes de primera.
+        TransportBackend::Wifi => (TransportBackend::Wifi, None),
         TransportBackend::LoRa => (
             TransportBackend::Tcp,
             Some(format!(
@@ -795,6 +808,14 @@ pub async fn open_strict(
             backend,
             reason: "bluetooth se ofrece por los traits de flujo (TransportConnector); el motor \
                      de un solo flujo no negocia MTU ni reensambla"
+                .to_owned(),
+        }),
+        // Mismo motivo otra vez: `TransportEngine` no lleva el reenvío por segmento que
+        // [`crate::wifi::WifiStream`] sí implementa.
+        TransportBackend::Wifi => Err(TransportError::Unsupported {
+            backend,
+            reason: "wifi se ofrece por los traits de flujo (TransportConnector); el motor de un \
+                     solo flujo no reenvia segmentos sueltos"
                 .to_owned(),
         }),
         TransportBackend::LoRa => Err(TransportError::Unsupported {

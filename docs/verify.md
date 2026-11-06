@@ -102,6 +102,26 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 40 | Especializado vs multipotencial declara el ganador de las **seis** dimensiones, o sus tickets están como propuesta (Regla 54). | `python scripts/check-rules.py --solo-especializacion` dice qué dimensión no tiene ganador. |
 | 41 | Cada ticket ejecutado declara horas estimadas, reales y su desvío, y el desvío cuadra con las dos horas (Regla 55). | `python scripts/check-rules.py --solo-horas` nombra el ticket o el descuadre. |
 | 42 | La estimación de hardware declara la ronda en que se revisó, las semanas y la fecha estimada (Regla 56). | `python scripts/check-rules.py --solo-estimacion` dice qué falta. |
+| 43 | El **objetivo a fuego** está escrito: el ADR 0077 declara células autónomas, roles heterogéneos y emergencia (Regla 0). | `python scripts/check-rules.py --solo-objetivo` dice qué pieza falta. |
+| 44 | El **banco compuesto** existe con ≥20 tareas que piden ≥2 capacidades y ninguna célula sola resuelve (Regla 57). | `python scripts/check-rules.py --solo-colectiva` cuenta las tareas. |
+| 45 | La **tesis falsada no se ha re-medido** con el banco de 140 (Regla 58). | `python scripts/check-rules.py --solo-remedicion` dice si se ejecutó. |
+| 46 | El **veredicto** de inteligencia colectiva es `sí` o `no`, sin salidas intermedias (Regla 59). | `python scripts/check-rules.py --solo-veredicto` dice qué encontró. |
+| 47 | Los **roles heterogéneos** se miden en las tres configuraciones y el informe declara el ganador por dimensión (Regla 61). | `python scripts/check-rules.py --solo-roles` dice qué configuración falta. |
+| 48 | Cada **estimación** declara un script como fuente, no una regla de tres a mano (Regla 60). | `python scripts/check-rules.py --solo-estimaciones` nombra la que falla. |
+
+Los pasos 43–48 existen por una razón concreta y distinta de la de 31–36: **el proyecto podía
+desviarse sin que ninguna regla lo notara**. Las 42 anteriores miden el sistema —latencia, tests,
+capacidad, tickets—, pero ninguna comprobaba que lo medido fuera **el objetivo**. Un orquestador con
+51 tickets cerrados, capacidad al 90 % y cero huérfanos pasaría los 42 pasos y no sería HECATE. Los
+seis nuevos son los que lo impiden:
+
+- **43** fija el objetivo en un ADR que se lee antes que ningún otro.
+- **44 y 46** obligan a medir la emergencia en un banco donde sea medible, y a contestar sí o no.
+- **47** impide que «inteligencia colectiva» sea un eslogan: el híbrido dinámico tiene que ganar al
+  especialista fijo y al multipotencial, o la emergencia no existe.
+- **45** impide re-medir la tesis falsada buscando el número que conviene.
+- **48** impide que una cifra de capacidad se escriba a mano: en el prompt 75 una estimación a ojo se
+  equivocó por un factor de 200.
 
 Los pasos 31–36 existen por una razón concreta: el prompt 73 encontró **cuatro defectos de
 instrumento** que ningún test cubría, y los cuatro tenían la misma forma —un número plausible que no
@@ -109,14 +129,14 @@ medía lo que decía medir—. El ADR 0068 los convierte en cinco reglas. El pas
 que las cinco se conviertan en decoración: sin él, un `return True` mal puesto en cualquiera de
 ellas pasaría inadvertido durante toda la vida del proyecto.
 
-Los pasos 37–42 hacen lo mismo con la deriva de la ronda 75: seis rondas dejando entre 15 y 30
+Los pasos 37–48 hacen lo mismo con la deriva de la ronda 75: seis rondas dejando entre 15 y 30
 tickets abiertos con la métrica sin subir. Los pasos 38, 39 y 40 están diseñados con **dos ramas
 comprobables** —el artefacto existe y es correcto, **o** el ticket está declarado
 `propuesta_con_ADR`— para que sepan fallar hoy y se vuelvan estrictos solos cuando llegue el
 artefacto. Un check que devuelve verde mientras el fichero no exista es el adorno que la Regla 49
 prohíbe.
 
-Los pasos 27–42 **no** entran bajo `SKIP_PYTHON`: miden documentos y comprueban la integridad de la
+Los pasos 27–48 **no** entran bajo `SKIP_PYTHON`: miden documentos y comprueban la integridad de la
 métrica, igual que la puerta de métricas, y un commit que solo toca documentación es justo el que hay
 que vigilar.
 
@@ -144,19 +164,19 @@ HECATE · verificación local
   python: .venv/bin/python (Python 3.14.6)
   cargo:  cargo (cargo 1.99.1 (5f94df478 2026-08-27))
 
-[1/42] ruff check · lint del plano de datos
+[1/48] ruff check · lint del plano de datos
   ✔ sin avisos de lint
-[4/42] pytest · suite del plano de datos (mínimo 70 %)
+[4/48] pytest · suite del plano de datos (mínimo 70 %)
   ✔ 771 tests de Python en verde
-[8/42] cargo fmt --check · formato de Rust
+[8/48] cargo fmt --check · formato de Rust
   ✔ formato consistente
-[10/42] cargo test · suite del plano de control (Rust + Tokio)
+[10/48] cargo test · suite del plano de control (Rust + Tokio)
   ✔ tests de Rust en verde
-[15/42] métricas · las cifras publicadas coinciden con el recuento
+[15/48] métricas · las cifras publicadas coinciden con el recuento
   ✔ STATUS, README, CITATION, CHANGELOG y roadmap dicen lo mismo que metrics.json
-[19/42] bar oficial · el juez activo no puede perder contra la constante
+[19/48] bar oficial · el juez activo no puede perder contra la constante
   ✔ el juez en el camino gana a la constante
-[22/42] progreso real · el documento coincide con el cálculo
+[22/48] progreso real · el documento coincide con el cálculo
   ✔ progreso 36.56 % (documento 36.56 %, tolerancia 2)
 [23/42] reglas · ADR 0040, cero stubs y puertas que no se erosionan
   ✔ las once reglas del ADR 0040 en verde

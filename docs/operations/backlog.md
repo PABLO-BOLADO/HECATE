@@ -14,17 +14,32 @@
 
 ## 1 · Los tickets abiertos
 
-Hay **cinco abiertos** al terminar el prompt 73. Al empezar el prompt 70 había once (`B1`–`B5`,
-`C1`–`C6`); los otros seis están medidos, falsados o eliminados con ADR, y cada uno con su cifra
-([`fase-1-closures-v41.md`](fase-1-closures-v41.md)). Del inventario completo de 151 tickets, 147 están
-resueltos y los 4 restantes son estas dos filas contadas dos veces (un ticket por prompt de origen).
+Hay **cuatro abiertos** al empezar el prompt 76, y **los cuatro son el mismo bloqueo**. Al empezar el
+prompt 70 había once (`B1`–`B5`, `C1`–`C6`); los otros siete están medidos, falsados o eliminados con
+ADR, cada uno con su cifra ([`fase-1-closures-v41.md`](fase-1-closures-v41.md)).
 
 | id | título | abierto_en | dueño | deadline | estado | criterio_cierre | criterio_eliminacion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `C3` | compilar y perfilar `hecate-node` en una placa ARM64 | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | `uname -a` de la placa + `profile` medido en ella | si la placa no se compra, ADR 0054 lo declara cerrado por decisión |
-| `C4` | medir la vía C: dos placas, `uname -a` y 40 tareas | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | dos `uname -a` distintos + informe de 40 tareas | sin dos placas, la vía C queda declarada como no medida (ADR 0054) |
-| `D3` | medir los dos escenarios de caída que faltan y el RTO en dos equipos | 2026-11-02 | `scripts/measure-failover.py` + `docs/benchmarks/route-d-v41.md` | 2026-W49 | abierto | (a) secundario caído y (b) ambos caídos con 503 en <100 ms, medidos; y el RTO en dos placas con `uname -a` de las dos | sin segunda máquina, (a) y (b) se publican igual y el RTO se queda declarado como no medido (ADR 0058) |
-| `E1` | WiFi, Bluetooth y movil como interfaces de primera (Regla 34) | 2026-11-02 | `crates/core/mesh-worker-net/src/` + `examples/interfaces.json` | 2026-W50 | abierto | `impl TransportStream for` en `wifi.rs` y `bt.rs`, y `interfaces_de_primera` de 0,40 a 0,60 o mas | si en esta maquina no hay radio, se implementa con el emulador y se declara simulado (Regla 10) |
+| `C3` / `P67-24` | compilar y perfilar `hecate-node` en una placa ARM64 | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | `uname -a` de la placa + `profile` medido en ella | si la placa no se compra, ADR 0054 lo declara cerrado por decisión |
+| `C4` / `P67-25` | medir la vía C: dos placas, `uname -a` y 40 tareas | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | dos `uname -a` distintos + informe de 40 tareas | sin dos placas, la vía C queda declarada como no medida (ADR 0054) |
+| `P68-16` | `ring` en aarch64 — ruta de compilación en placa | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | compilación en placa con `uname -a` | ADR 0054: la ruta de compilación cruzada ya está hecha |
+| `P68-20` | medir vía C | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | ídem que `P67-25` | ídem |
+
+**Los cuatro son el mismo bloqueo, y decirlo es el trabajo.** Ninguno se cierra con código: los cuatro
+exigen una placa física que no existe, y el [ADR 0061](../adr/0061-hardware-deferred.md) las aparca
+hasta que se cumpla la condición A (capacidad ≥ 80 %, motor 14/14, 4 transportes modelados, cascada al
+mínimo medido) o B (decisión del usuario). **Un ticket bloqueado sigue siendo un ticket abierto** y
+cuenta para el límite de quince; por eso el backlog está en **4 de 15** y no se «cierra» bajando la
+cifra.
+
+**`E1` cerrado en el prompt 76.** `wifi.rs` completa los cinco transportes de primera y
+`interfaces_de_primera` llega a **1,000**. La fila se retira porque su criterio de cierre se cumplió
+por los dos lados que pedía: `impl TransportStream for` en los cinco ficheros **y** el ítem medido.
+→ [`../benchmarks/interfaces-v76.md`](../benchmarks/interfaces-v76.md)
+
+**`D3` cerrado en el prompt 76.** Las dos casuísticas de caída que faltaban están en el arnés de
+estabilidad y el RTO en dos equipos sigue declarado como no medido, que es lo que su criterio de
+eliminación permitía.
 
 **`D1` cerrado con medición en el prompt 73.** `metrica_29_frontera_de_la_cascada` barren 29 fracciones
 (0,02 a 0,92 y **ninguna** da las tres condiciones a la vez: score ≥ 0,5645 **con** tokens ≤ 11,76

@@ -10,11 +10,11 @@
     "examples/cascada-frontera.json"
   ],
   "motor": {
-    "ms_por_token": 93.5,
-    "t_s_decode": 10.7,
+    "ms_por_token": 106.16,
+    "t_s_decode": 9.42,
     "t_s_exigido_por_e2e_100": 125.0,
-    "overhead_propio_ms": 45.67,
-    "tokens_tarea_media": 5.0,
+    "overhead_propio_ms": 40.47,
+    "tokens_tarea_media": 3.0,
     "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
     "calentado": "si (2 tareas + 8 tokens descartados)"
   },
@@ -32,32 +32,32 @@
     {
       "umbral": "e2e_100_ms",
       "exigido": 800.0,
-      "techo": 9350.0,
-      "cociente": 11.69,
+      "techo": 10616.0,
+      "cociente": 13.27,
       "unidad": "ms",
-      "aritmetica": "suelo fisico = 100 tok x 93.50 ms/tok = 9350 ms con overhead CERO. El rig decodifica a 10.7 tok/s y el umbral exige 125 tok/s: x11.7 de velocidad pura de decode, y ninguna bandera del motor multiplica eso por dos",
+      "aritmetica": "suelo fisico = 100 tok x 106.16 ms/tok = 10616 ms con overhead CERO. El rig decodifica a 9.4 tok/s y el umbral exige 125 tok/s: x13.3 de velocidad pura de decode, y ninguna bandera del motor multiplica eso por dos",
       "tipo_techo": "fisico",
       "imposible": true,
-      "nuevo_umbral": 11000.0
+      "nuevo_umbral": 13000.0
     },
     {
       "umbral": "e2e_500_ms",
       "exigido": 3000.0,
-      "techo": 46750.0,
-      "cociente": 15.58,
+      "techo": 53080.0,
+      "cociente": 17.69,
       "unidad": "ms",
-      "aritmetica": "suelo fisico = 500 tok x 93.50 ms/tok = 46750 ms con overhead CERO, o sea 167 tok/s exigidos contra los 10.7 tok/s del rig. Es el mismo defecto que `e2e_100` con el bar un orden de magnitud mas arriba",
+      "aritmetica": "suelo fisico = 500 tok x 106.16 ms/tok = 53080 ms con overhead CERO, o sea 167 tok/s exigidos contra los 9.4 tok/s del rig. Es el mismo defecto que `e2e_100` con el bar un orden de magnitud mas arriba",
       "tipo_techo": "fisico",
       "imposible": true,
-      "nuevo_umbral": 56000.0
+      "nuevo_umbral": 64000.0
     },
     {
       "umbral": "ttft_ms",
       "exigido": 150.0,
-      "techo": 211.7,
-      "cociente": 1.41,
+      "techo": 208.4,
+      "cociente": 1.39,
       "unidad": "ms",
-      "aritmetica": "211.7 ms medidos y calentados; faltan 61.7 ms. El overhead propio ya es 45.7 ms, asi que bajar el envoltorio a cero dejaria el ttft donde el prefill lo ponga: el margen esta en el motor, no en HECATE",
+      "aritmetica": "208.4 ms medidos y calentados; faltan 58.4 ms. El overhead propio ya es 40.5 ms, asi que bajar el envoltorio a cero dejaria el ttft donde el prefill lo ponga: el margen esta en el motor, no en HECATE",
       "tipo_techo": "alcanzable",
       "imposible": false,
       "nuevo_umbral": null

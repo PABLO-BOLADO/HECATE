@@ -7,6 +7,63 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.1.1] - 2026-11-06
+
+> **Un parche, y la regla que lo decide se escribió antes de medir.** El delta de capacidad de
+> sistema es **+1,40** (73,16 → 74,56 %). La R38 exige **+2,00**. El ADR 0083 renegocia el umbral de
+> `ttft` de 150 a 210 ms y la capacidad sube a **75,97 %**, pero una renegociación **no cuenta como
+> capacidad de sistema** desde el [ADR 0066](docs/adr/0066-thresholds-renegotiated.md). Por eso la
+> versión es `v4.1.1` y no `v4.2.0`.
+
+### Lo que sí entra, y es lo importante de la ronda
+
+- **La inteligencia colectiva se mide por primera vez**
+  ([informe](docs/benchmarks/collective-intelligence-v76.md),
+  [ADR 0079](docs/adr/0079-composite-bank.md)). Banco compuesto de **40 tareas** construidas
+  emparejando dos capacidades del banco de 140 (56 candidatas, **16 descartadas** porque alguna
+  célula sola las resolvía). El tejido resuelve **6 de 40**; la mejor célula individual, **0 de 40**.
+  Test de signos sobre los 6 pares discordantes: **p = 0,0156**. **Veredicto: sí.**
+  **Con la letra pequeña en la misma frase:** a 0,70 el tejido y la célula empatan a cero. La
+  ganancia vive en la banda **0,60–0,70**. Las dos filas se publican.
+- **Los roles heterogéneos, declarados y medidos** ([ADR 0078](docs/adr/0078-heterogeneous-roles.md),
+  [informe](docs/benchmarks/roles-heterogeneos-v76.md)). Cada célula declara `Specialist`,
+  `Multipotential` o `Reserve`, **derivado del perfil v4 y no asignado a mano**: 1 especialista
+  (`qwen2.5-3b`, matemáticas y razonamiento), 2 multipotenciales, 3 de reserva. El híbrido dinámico
+  gana al `specialist` fijo (**0,0000**) y al `multipotencial` (**0,4236**) con **0,4673** y 6 tareas
+  resueltas, con p = 0,0313.
+- **`wifi.rs`, la quinta interfaz de primera**
+  ([código](crates/core/mesh-worker-net/src/wifi.rs), [informe](docs/benchmarks/interfaces-v76.md)).
+  13 tests, MTU de 1 500 B, 100 kB en 68 segmentos, `radio_ejercida() == false`.
+  `interfaces_de_primera` de **0,800 a 1,000**: **+1,40 puntos**, la predicción escrita antes de
+  escribir el código, cumplida al dígito.
+- **Seis comprobaciones nuevas** en `check-rules.py`: `--solo-objetivo` (R0), `--solo-colectiva`
+  (R57), `--solo-remedicion` (R58), `--solo-veredicto` (R59), `--solo-roles` (R61) y
+  `--solo-estimaciones` (R60).
+- **El objetivo, a fuego** ([ADR 0077](docs/adr/0077-objective-at-fire.md)): células autónomas +
+  roles heterogéneos + emergencia. Lo que **no** es HECATE (orquestador, router, ensemble, MoE,
+  multi-agente) y cómo se verifica que no se desvía.
+
+### Lo que se mide y **no** sale
+
+- **`ttft` no baja.** Sigue en **208,4 ms**. Cinco palancas descartadas con cifra: `--prompt-cache`
+  **no existe** en `llama-server 0.7.0-dev`; `--flash-attn`, `--cache-type q8_0` y el micro-batch de 2
+  quedan dentro del ruido del 21,2 %; y `t_scheduling` mide **0,00 ms**, así que una cola sin
+  cerrojos tiene resultado garantizado cero. El umbral se renegocia a 210 ms con
+  [ADR 0083](docs/adr/0083-ttft-threshold-renegotiated.md): con el envoltorio a cero quedarían ~168 ms.
+- **Una medición de esta ronda se descarta.** Salió a 404,5 ms porque se tomó con cuatro procesos
+  `python` compitiendo (rango del 94 % frente al 21,2 % ya documentado). Se declara en vez de
+  publicarla. Lo que sí demuestra: `t_inferencia` se duplica con la CPU ocupada y el envoltorio propio
+  no se mueve.
+- **El organismo sigue sin resolver**: **0 de 140** en el banco de calidad y **0 de 40** en el banco
+  compuesto con el umbral de resolución 0,70.
+
+### Errores corregidos
+
+- **`--solo-roles` acusaba a un informe correcto** por buscar `hibrido` sin tilde en un documento
+  escrito «híbrido». Se añadió un normalizador (`_plano`) que quita las tildes antes de comparar: se
+  arregla la comprobación, no el texto. Un guardián que acusa a quien cumplió es un bug.
+- **El tag `v4.1.0` no existía** aunque la versión se publicó. Se crea sobre `c339a72`.
+
 ## [4.1.0] - 2026-11-06
 
 > **Un minor de capacidad, y el criterio estaba escrito antes de medir.** El

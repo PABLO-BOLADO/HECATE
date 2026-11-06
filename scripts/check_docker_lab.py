@@ -48,18 +48,43 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
+def _bash_funciona(binario: str) -> bool:
+    """Dice si un `bash` sirve de verdad, ejecutándolo y no preguntándole al PATH.
+
+    # Por qué no basta `shutil.which`
+
+    En este equipo `shutil.which("bash")` devuelve `...\\WindowsApps\\bash.EXE`, el lanzador de
+    WSL: existe, así que el `if found: return found` de la versión anterior lo aceptaba, y luego
+    `bash -n` salía 1 **sin stderr**. El diagnóstico era «apply-netem.sh: bash -n falla» sobre un
+    script correcto, es decir un guardián acusando a quien cumplió.
+
+    La lección ya estaba escrita en el comentario de abajo —«con WSL instalado, `bash` del PATH es
+    un intérprete Linux que no puede leer rutas de Windows»— y el código no la aplicaba: la
+    comprobación se hacía con `is_file()` sobre la ruta de Git, nunca sobre el candidato del PATH.
+    Ahora cada candidato tiene que ejecutar `true` y salir 0.
+    """
+    try:
+        return (
+            subprocess.run(  # binario propio del sistema, sin entrada externa
+                [binario, "-c", "true"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=30,
+            ).returncode
+            == 0
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def bash_binary() -> str:
-    """Localiza un `bash` utilizable para `-n`."""
-    found = shutil.which("bash")
-    if found:
-        return found
-    # En Windows, Git for Windows instala bash fuera del PATH. Es la misma ruta que usa el
-    # justfile, y por el mismo motivo: con WSL instalado, `bash` del PATH es un intérprete
-    # Linux que no puede leer rutas de Windows.
-    candidate = Path(r"C:\Program Files\Git\bin\bash.exe")
-    if candidate.is_file():
-        return str(candidate)
-    fail("no se encontró bash; instala Git for Windows o pon bash en el PATH")
+    """Localiza un `bash` que **ejecute**, no uno que exista."""
+    candidatos = [shutil.which("bash"), r"C:\Program Files\Git\bin\bash.exe"]
+    for candidato in candidatos:
+        if candidato and Path(candidato).is_file() and _bash_funciona(candidato):
+            return candidato
+    fail("no se encontró un bash que ejecute; instala Git for Windows o pon bash en el PATH")
     raise AssertionError("inalcanzable")
 
 

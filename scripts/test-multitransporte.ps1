@@ -27,6 +27,7 @@
 #
 #   pwsh -File scripts/test-multitransporte.ps1
 #   pwsh -File scripts/test-multitransporte.ps1 -Plano bluetooth
+#   pwsh -File scripts/test-multitransporte.ps1 -Plano wifi
 #
 # # Nota de codificacion
 #
@@ -36,7 +37,7 @@
 
 [CmdletBinding()]
 param(
-    [ValidateSet('todos', 'movil', 'bluetooth', 'udp', 'tcp')]
+    [ValidateSet('todos', 'wifi', 'movil', 'bluetooth', 'udp', 'tcp')]
     [string]$Plano = 'todos'
 )
 
@@ -51,7 +52,8 @@ try {
     Write-Host '== multi-transporte - contrato compartido ==' -ForegroundColor Cyan
 
     $filtros = switch ($Plano) {
-        'todos' { @('transport::', 'movil::', 'bluetooth::') }
+        'todos' { @('transport::', 'wifi::', 'movil::', 'bluetooth::') }
+        'wifi' { @('wifi::') }
         'movil' { @('movil::') }
         'bluetooth' { @('bluetooth::') }
         'udp' { @('transport::') }
@@ -98,8 +100,8 @@ try {
         exit 1
     }
     Write-Host "`nMULTI-TRANSPORTE: VERDE - $total tests" -ForegroundColor Green
-    Write-Host '   TCP, loopback, movil y bluetooth hacen ida y vuelta;' -ForegroundColor Green
-    Write-Host '   la radio no se declara ejercida en ninguno (R10).' -ForegroundColor Green
+    Write-Host '   TCP, loopback, wifi, movil y bluetooth hacen ida y vuelta;' -ForegroundColor Green
+    Write-Host '   la radio no se declara ejercida en ninguna (R10).' -ForegroundColor Green
 }
 finally {
     Pop-Location

@@ -1,4 +1,4 @@
-# Capacidad demostrada: 73,16 % — y 2,88 de esos puntos **sí** son del sistema
+# Capacidad demostrada: 75,97 % — y solo **1,40** de los 2,81 son del sistema
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -10,7 +10,18 @@
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
 > un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
 
-**CAPACIDAD: 73.16**
+**CAPACIDAD: 75.97**
+
+> ⚠ **De los 2,81 puntos de esta ronda, 1,40 son del sistema y 1,40 son una renegociación.** El
+> [ADR 0083](../adr/0083-ttft-threshold-renegotiated.md) sube el umbral de `ttft` de 150 a 210 ms
+> porque con el envoltorio propio a **cero** quedarían **~168 ms**: el umbral viejo estaba 18 ms por
+> debajo del suelo alcanzable. Esa renegociación **no cuenta como capacidad de sistema** —la regla la
+> fijó el [ADR 0066](../adr/0066-thresholds-renegotiated.md)— y por eso el release es **`v4.1.1`** y no
+> `v4.2.0`.
+>
+> **Lo que sí es del sistema:** `interfaces_de_primera` de **0,800 a 1,000** con `wifi.rs`, 13 tests, una
+> quinta interfaz de primera. **+1,40 puntos, con la predicción escrita antes de escribir el código y
+> cumplida al dígito** ([`interfaces-v76.md`](../benchmarks/interfaces-v76.md)).
 
 > ⚠ **Los 5,53 puntos de la renegociación no cuentan; los 1,49 de sistema sí.** El
 > [ADR 0066](../adr/0066-thresholds-renegotiated.md) subió la cifra de 64,74 a 70,28 **sin que el
@@ -29,12 +40,12 @@
 | --- | ---: | ---: | ---: | ---: |
 | Cobertura | 0,12 | 0,4217 | 0,0506 | igual |
 | Robustez | 0,12 | 0,9150 | 0,1098 | igual |
-| **Disponibilidad** | **0,12** | **0,6058** | **0,0727** | **0,3725 → 0,0447** |
+| **Disponibilidad** | **0,12** | **0,6688** | **0,0803** | **0,3725 → 0,0447** |
 | Eficiencia | 0,12 | 0,6217 | 0,0746 | igual |
-| **Velocidad** | **0,20** | **0,8520** | **0,1704** | **0,5750 → 0,1150** |
+| **Velocidad** | **0,20** | **0,9220** | **0,1844** | **0,5750 → 0,1150** |
 | **Fiabilidad escalable** | **0,20** | **0,6685** | **0,1337** | igual |
 | Diagnóstico | 0,12 | 1,0000 | 0,1200 | igual |
-| | | | **0,7316** | **0,6763** |
+| | | | **0,7597** | **0,7043** |
 
 Dos filas se mueven y por dos motivos distintos: **Disponibilidad** sube porque hay un transporte
 nuevo de verdad (`interfaces_de_primera` 0,400 → 0,600), y **Velocidad** porque el ADR 0066
@@ -52,12 +63,13 @@ renegoció `e2e_100` y `e2e_500`. Solo la primera es una mejora del sistema.
 | prompt 74, umbrales del ADR 0066 | 70,28 % | **+5,54 de definición**, no de sistema |
 | prompt 75, transporte móvil (T23) | 71,68 % | +1,40 de sistema: `interfaces_de_primera` 0,400 → 0,600 |
 | prompt 75, fase 4: mediana de 3 en régimen descansado | 71,76 % | +0,08: el `ttft` medido con criterio, no con una corrida suelta |
-| prompt 75, transporte bluetooth (T24) | **73,16 %** | **+1,40 de sistema: `interfaces_de_primera` 0,600 → 0,800** |
+| prompt 75, transporte bluetooth (T24) | 73,16 % | **+1,40 de sistema: `interfaces_de_primera` 0,600 → 0,800** |
+| prompt 76, transporte wifi (T11) | 74,56 % | **+1,40 de sistema: `interfaces_de_primera` 0,800 → 1,000** |
+| prompt 76, ADR 0083 (ttft 150 → 210) | **75,97 %** | **+1,40 de definición, no de sistema** |
 
-**La subida de sistema de esta ronda es +2,88**, y la R38 pide +2,00: **se cumple**. Llegó en dos
-tiempos y el primero no cumplía —con 71,76 % el delta era +1,49 y la decisión era `v4.0.5`—; el
-segundo transporte la cerró. El desvío de la estimación que predecía +0,0070 para ese transporte
-está publicado en [`capacity-delta-v75.md`](capacity-delta-v75.md) §4.
+**La subida de sistema de esta ronda es +1,40**, y la R38 pide +2,00: **no se cumple sin contar la
+renegociación**. Por eso el release es **`v4.1.1`**. La cifra de 75,97 % se publica porque es la que
+produce el script con los umbrales vigentes; **lo que no se publica es que sea toda del sistema.**
 
 ### Lo que falta para el 100 %, y de dónde sale
 
@@ -66,14 +78,17 @@ está publicado en [`capacity-delta-v75.md`](capacity-delta-v75.md) §4.
 | `ttft_p50` | 0,05 | 0,720 | **+1,40 puntos** |
 | `throughput` | 0,02 | 0,260 | +1,48 puntos |
 | `tareas_resueltas` | 0,06 | 0,279 | **+4,33 puntos** |
-| `interfaces_de_primera` (a 1,00) | 0,07 | 0,800 | +1,40 puntos |
+| `interfaces_de_primera` | 0,07 | **1,000** | **0,00 — ya está al máximo** |
 | `nodos_fisicos` (a 3) | 0,05 | 0,333 | +3,33 puntos |
 | `latencia_p50` | 0,06 | 0,500 | +3,00 puntos |
 
-**La R38 ya no es la pregunta.** Con 73,16 % el gate está pasado y el release es `v4.1.0`. Lo que
-manda ahora es el ítem más caro de la lista y el único que no se arregla con código de transporte:
-**`tareas_resueltas` en 0,279, porque el organismo no resuelve ninguna de las 140 tareas**. Ese es el
-techo, y está medido en [`thesis-v75.md`](../benchmarks/thesis-v75.md).
+**La R38 ya no es la pregunta.** Con 75,97 % el gate está pasado **solo contando la renegociación**, y
+por eso el número de versión no sube de minor. Lo que manda ahora es el ítem más caro de la lista y el
+único que no se arregla con código de transporte ni con un ADR de umbral:
+**`tareas_resueltas` en 0,279, porque el organismo no resuelve ninguna de las 140 tareas** —ni ninguna
+de las 40 compuestas con el umbral de 0,70—. Ese es el techo, y está medido en
+[`thesis-v75.md`](../benchmarks/thesis-v75.md) y en
+[`collective-intelligence-v76.md`](../benchmarks/collective-intelligence-v76.md) §3.
 
 **Las subidas y las bajadas, cada una con su porqué:**
 

@@ -105,10 +105,10 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=42
+STEP_TOTAL=48
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total: siete
-# pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 30-5=25, 30-7=23 y
-# 30-5-7=18. Estuvieron en 17, 15 y 9 —tres de menos en los tres casos— por pasos anadidos sin
+# pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 48-5=43, 48-7=41 y
+# 48-5-7=36. Estuvieron en 17, 15 y 9 —tres de menos en los tres casos— por pasos anadidos sin
 # renumerar los modos parciales; el guardian del final lo detecto («se anunciaron 17 pasos y se
 # ejecutaron 20»). Se corrigio el numero, no el guardian. Al anadir un paso hay que mover los
 # CUATRO numeros a la vez.
@@ -116,7 +116,7 @@ STEP_TOTAL=42
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=37
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=43
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -125,9 +125,9 @@ STEP_TOTAL=42
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=30
+  STEP_TOTAL=36
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=35
+  STEP_TOTAL=41
 fi
 STEP=0
 STEP_START=0
@@ -823,6 +823,62 @@ if ! "$PY" scripts/check-rules.py --solo-estimacion; then
   die "docs/operations/hardware-estimate.md no declara la ronda, las semanas o la fecha"
 fi
 pass "la estimacion de hardware declara ronda, semanas y fecha"
+
+# ------------------------------------------- 43. el objetivo a fuego
+# R0 es la regla que se lee antes que ninguna otra. Si el ADR 0077 desaparece o deja de declarar las
+# tres piezas (autonomia, heterogeneidad, emergencia), el proyecto ha derivado hacia un orquestador y
+# ninguna de las otras 60 reglas lo detectaria: todas miden el sistema, no el objetivo.
+section "objetivo · celulas autonomas, roles heterogeneos y emergencia (R0)"
+if ! "$PY" scripts/check-rules.py --solo-objetivo; then
+  die "docs/adr/0077-objective-at-fire.md no declara las tres piezas del objetivo"
+fi
+pass "el ADR 0077 declara autonomia, heterogeneidad y emergencia"
+
+# ------------------------------------------- 44. el banco compuesto
+# Sin un banco donde las tareas exijan mas de una capacidad, la inteligencia colectiva no es medible:
+# el banco de 140 es ciego a la composicion. Este paso comprueba que el banco existe y que sus tareas
+# piden >=2 capacidades con pasos dependientes.
+section "colectiva · el banco compuesto exige mas de una celula (R57)"
+if ! "$PY" scripts/check-rules.py --solo-colectiva; then
+  die "examples/composite-bank-v76.json no tiene >=20 tareas compuestas de verdad"
+fi
+pass "el banco compuesto tiene tareas que ninguna celula sola resuelve"
+
+# ------------------------------------------- 45. no se re-mide la tesis falsada
+# R14 dice que una hipotesis falsada con cifra no se vuelve a medir sin reabrir su ADR. La tesis del
+# banco de 140 esta falsada en -0,1605. Volver a medirla seria buscar el numero que conviene.
+section "remedicion · la tesis falsada no se vuelve a medir (R58)"
+if ! "$PY" scripts/check-rules.py --solo-remedicion; then
+  die "metrica_27_tesis se ha vuelto a ejecutar con el banco de 140"
+fi
+pass "la tesis falsada no se ha re-medido"
+
+# ------------------------------------------- 46. el veredicto, si o no
+# R59 admite dos resultados y ninguno intermedio. «Esta en la frontera» y «mantiene fiabilidad» no son
+# veredictos: son formas de no contestar.
+section "veredicto · la inteligencia colectiva se publica como si o como no (R59)"
+if ! "$PY" scripts/check-rules.py --solo-veredicto; then
+  die "collective-intelligence-v76.md no declara veredicto si/no"
+fi
+pass "el veredicto es si o no, sin salidas intermedias"
+
+# ------------------------------------------- 47. los roles, medidos
+# R61 es la regla que hace que «inteligencia colectiva» no sea un eslogan: si el hibrido dinamico no
+# gana al specialist fijo y al multipotencial, la emergencia no existe.
+section "roles · especialista, multipotencial e hibrido, medidos (R61)"
+if ! "$PY" scripts/check-rules.py --solo-roles; then
+  die "roles-heterogeneos-v76.md no declara el ganador por dimension"
+fi
+pass "las tres configuraciones se miden y el ganador por dimension esta declarado"
+
+# ------------------------------------------- 48. la estimacion sale de un script
+# R60: la cifra la produce un script, no una regla de tres a mano. En el prompt 75 una estimacion a ojo
+# se equivoco por un factor de 200.
+section "estimaciones · la fuente de cada cifra es un comando (R60)"
+if ! "$PY" scripts/check-rules.py --solo-estimaciones; then
+  die "alguna estimacion no declara la fuente o la fuente no es un script"
+fi
+pass "cada estimacion declara un script como fuente"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

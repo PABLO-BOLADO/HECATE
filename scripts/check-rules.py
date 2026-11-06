@@ -28,6 +28,7 @@ import json
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -100,6 +101,18 @@ def _texto(relativa: str) -> str:
     if not ruta.is_file():
         return ""
     return ruta.read_text(encoding="utf-8", errors="replace")
+
+
+def _plano(texto: str) -> str:
+    """El texto en minusculas y **sin tildes**, para comparar cadenas de documentacion.
+
+    Los documentos se escriben en espanol con tildes; las comprobaciones buscan palabras clave sin
+    ellas. Comparar en crudo pone en rojo un documento correcto por una tilde, que es acusar a quien
+    cumplio. Se normaliza aqui y no en el documento: el texto publicado es el que es.
+    """
+    descompuesto = unicodedata.normalize("NFD", texto.lower())
+    sin_marcas = "".join(c for c in descompuesto if unicodedata.category(c) != "Mn")
+    return re.sub(r"\s+", " ", sin_marcas)
 
 
 def _falla(regla: str, motivo: str, hallazgos: list[str]) -> bool:
@@ -648,6 +661,30 @@ COMPROBACIONES_ESTABILIZACION = (("regla 50 · la ronda cierra al 85 %", regla_5
 
 ENTRADA_DE_CIERRE = "round-closure-v75.json"
 
+
+def registro_de_cierre_mas_reciente() -> str:
+    """El registro de cierre de la ronda **mas alta** que exista.
+
+    # Por que no un nombre fijo
+
+    Las reglas 51 y 55 leian `round-closure-v75.json` escrito a mano. En cuanto una ronda emita
+    `round-closure-v76.json`, las dos reglas habrian seguido mirando el de la 75: habrian dado verde
+    sin haber leido el registro de la ronda en curso, y el defecto es el mismo que se corrigio en
+    `informe_mas_reciente()` para la 52 y la 54. Se arregla la clase, no el caso.
+
+    Se elige por numero y no por fecha de fichero: el reloj del sistema cambia al copiar y el numero
+    esta en el nombre por convencion.
+    """
+    candidatos: list[tuple[int, str]] = []
+    for ruta in (RAIZ / "examples").glob("round-closure-v*.json"):
+        casada = re.search(r"-v(\d+)\.json$", ruta.name)
+        if casada:
+            candidatos.append((int(casada.group(1)), ruta.name))
+    if not candidatos:
+        return ENTRADA_DE_CIERRE
+    return max(candidatos)[1]
+
+
 #: Estados que R51 acepta, y los que rechaza por nombre.
 ESTADOS_VALIDOS = ("cerrado", "falsado", "propuesta_con_ADR")
 ESTADOS_PROHIBIDOS = (
@@ -669,8 +706,8 @@ CAMPOS_DE_PROPUESTA = (
 
 
 def _registro_de_cierre() -> dict:
-    """Lee el registro de cierre de la ronda 75."""
-    return _json_de_ejemplos(ENTRADA_DE_CIERRE)
+    """Lee el registro de cierre de la ronda en curso (la mas alta que exista)."""
+    return _json_de_ejemplos(registro_de_cierre_mas_reciente())
 
 
 def _tickets_en(estado: str, registro: dict) -> list[dict]:
@@ -692,7 +729,7 @@ def regla_51_cierre_de_tickets() -> bool:
     if not registro:
         return _falla(
             "regla 51",
-            f"falta examples/{ENTRADA_DE_CIERRE}",
+            f"falta examples/{registro_de_cierre_mas_reciente()}",
             ["declara el estado de cada ticket de la ronda"],
         )
     tickets = registro.get("tickets", [])
@@ -892,7 +929,9 @@ def regla_55_horas() -> bool:
     """
     registro = _registro_de_cierre()
     if not registro:
-        return _falla("regla 55", f"falta examples/{ENTRADA_DE_CIERRE}", ["sin registro"])
+        return _falla(
+            "regla 55", f"falta examples/{registro_de_cierre_mas_reciente()}", ["sin registro"]
+        )
     ejecutados = _tickets_en("cerrado", registro) + _tickets_en("falsado", registro)
     sin_horas = [
         t.get("ticket", "?")
@@ -954,6 +993,228 @@ COMPROBACIONES_HORAS = (("regla 55 · horas declaradas por ticket", regla_55_hor
 COMPROBACIONES_ESTIMACION = (("regla 56 · estimacion de hardware revisada", regla_56_estimacion),)
 
 
+# ---------------------------------------------------------------------------- reglas 57 a 61
+#
+# Las cinto reglas del prompt 76 blindan el objetivo del proyecto: que el tejido resuelva lo que
+# ninguna celula resuelve sola. La diferencia con las reglas 52 a 56 es que **estas pueden fallar de
+# verdad**: la 52 daba verde con la cobertura a cero, y esa es exactamente la clase de guardian que
+# el ADR 0031 prohibe. Aqui el veredicto es `si` o `no` y el `no` es un resultado valido.
+
+BANCO_COMPUESTO = "composite-bank-v76.json"
+INFORME_COLECTIVA = ("docs", "benchmarks", "collective-intelligence-v76.md")
+INFORME_ROLES = ("docs", "benchmarks", "roles-heterogeneos-v76.md")
+
+
+def regla_0_objetivo() -> bool:
+    """R0: el objetivo esta escrito, es el de las tres piezas, y no se ha diluido.
+
+    Se comprueba que el ADR 0077 existe y que nombra **las tres** piezas. Un ADR que solo nombra la
+    emergencia seria el eslogan otra vez; uno que solo nombra la autonomia seria un orquestador.
+    """
+    documento = RAIZ / "docs" / "adr" / "0077-objective-at-fire.md"
+    if not documento.is_file():
+        return _falla(
+            "regla 0",
+            "falta el ADR del objetivo",
+            ["docs/adr/0077-objective-at-fire.md"],
+        )
+    texto = documento.read_text(encoding="utf-8").lower()
+    piezas = {
+        "autonomia": ("autonom",),
+        "heterogeneidad": ("heterogene",),
+        "emergencia": ("emergencia",),
+    }
+    faltan = [nombre for nombre, claves in piezas.items() if not any(k in texto for k in claves)]
+    if faltan:
+        return _falla(
+            "regla 0",
+            f"el ADR del objetivo no nombra {', '.join(faltan)}",
+            ["las tres piezas son simultaneas: autonomia, heterogeneidad y emergencia"],
+        )
+    print("  . objetivo: el ADR 0077 declara autonomia, heterogeneidad y emergencia")
+    return True
+
+
+def regla_57_banco_compuesto() -> bool:
+    """R57: el banco compuesto existe, tiene >=20 tareas y cada una exige >=2 capacidades.
+
+    El campo que hace que el banco valga es `pasos`: cada paso declara **su** dimension, y es lo que
+    impide que una celula sola resuelva la tarea. Un banco de tareas con `requires` de dos elementos
+    pero un solo paso tendria dos etiquetas y ningun trabajo compuesto.
+    """
+    datos = _json_de_ejemplos(BANCO_COMPUESTO)
+    if not datos:
+        return _falla(
+            "regla 57",
+            f"falta examples/{BANCO_COMPUESTO}",
+            ["construye el banco donde la emergencia es medible"],
+        )
+    tareas = datos.get("tareas", [])
+    if len(tareas) < 20:
+        return _falla(
+            "regla 57",
+            f"el banco compuesto tiene {len(tareas)} tareas y el criterio pide >=20",
+            ["con menos de 20 ninguna razon es defendible: 15 de 20 es el minimo con p < 0,05"],
+        )
+    problemas: list[str] = []
+    for tarea in tareas:
+        identificador = tarea.get("id", "?")
+        requiere = tarea.get("requires", [])
+        pasos = tarea.get("pasos", [])
+        if len(requiere) < 2:
+            problemas.append(f"{identificador}: requires tiene {len(requiere)} capacidades")
+        if len(pasos) < 2:
+            problemas.append(f"{identificador}: {len(pasos)} pasos, y un paso no compone")
+        if tarea.get("celula_sola_puede") is not False:
+            problemas.append(f"{identificador}: celula_sola_puede no es False medido")
+    if problemas:
+        return _falla(
+            "regla 57",
+            f"{len(problemas)} tareas del banco no son compuestas",
+            problemas[:6],
+        )
+    print(
+        f"  . banco compuesto: {len(tareas)} tareas, todas con >=2 capacidades y pasos dependientes"
+    )
+    return True
+
+
+def regla_58_sin_remedicion() -> bool:
+    """R58: la tesis falsada **no** se vuelve a medir con el banco de 140.
+
+    La comprobacion es la ausencia del artefacto. Que exista `tesis-v76.json` significa que
+    alguien ejecuto `metrica_27_tesis` otra vez, y eso es lo que R14 prohibe: la hipotesis ya esta
+    falsada en -0,1605 con el instrumento bueno y repetirla solo puede dar el mismo signo.
+    """
+    if (RAIZ / "examples" / "tesis-v76.json").is_file():
+        return _falla(
+            "regla 58",
+            "existe examples/tesis-v76.json: la tesis falsada se ha vuelto a medir",
+            [
+                "R14/R58: la tesis del banco de 140 esta falsada en -0,1605 y no se re-mide",
+                "lo de esta ronda es el banco COMPUESTO, que es otra formulacion",
+            ],
+        )
+    print("  . sin remedicion: el banco de 140 no se ha vuelto a medir (R14)")
+    return True
+
+
+def regla_59_veredicto() -> bool:
+    """R59: el veredicto de inteligencia colectiva es `si` o `no`, y las dos son validas.
+
+    Lo que se comprueba no es que gane: es que **responda**. Las salidas intermedias que el ADR 0081
+    prohibe («esta en la frontera», «mantiene fiabilidad», «empata») son las que se detectan aqui.
+    """
+    ruta = RAIZ.joinpath(*INFORME_COLECTIVA)
+    if not ruta.is_file():
+        return _falla(
+            "regla 59",
+            "falta el informe de inteligencia colectiva",
+            ["/".join(INFORME_COLECTIVA)],
+        )
+    texto = ruta.read_text(encoding="utf-8").lower()
+    tiene_si = re.search(r"veredicto\s*:\s*\*{0,2}\s*s[ií]", texto) is not None
+    tiene_no = re.search(r"veredicto\s*:\s*\*{0,2}\s*no", texto) is not None
+    if not (tiene_si or tiene_no):
+        return _falla(
+            "regla 59",
+            "el informe no declara un veredicto explicito",
+            ["escribe «Veredicto: sí» o «Veredicto: no», sin intermedios"],
+        )
+    prohibidas = [
+        frase
+        for frase in ("esta en la frontera", "mantiene la fiabilidad", "empata en la media")
+        if frase in texto
+    ]
+    if prohibidas:
+        return _falla(
+            "regla 59",
+            "el informe usa una salida intermedia prohibida por el ADR 0081",
+            prohibidas,
+        )
+    print(f"  . veredicto: {'si' if tiene_si else 'no'}, declarado y sin salidas intermedias")
+    return True
+
+
+def regla_60_estimaciones() -> bool:
+    """R60: toda estimacion de la ronda declara de que comando sale.
+
+    El error 1 del prompt 75 fue una estimacion de capacidad calculada a mano con un factor de
+    error de 200x. La regla no prohibe estimar: prohibe publicar una estimacion **como si fuera
+    una cifra**.
+    """
+    registro = _registro_de_cierre()
+    if not registro:
+        return _falla("regla 60", "falta el registro de cierre de la ronda", ["sin registro"])
+    sin_fuente = [
+        t.get("ticket", "?")
+        for t in registro.get("tickets", [])
+        if t.get("estimado_h") is not None and not t.get("fuente_del_estimado")
+    ]
+    if sin_fuente:
+        return _falla(
+            "regla 60",
+            f"{len(sin_fuente)} tickets declaran horas sin decir de que comando salen",
+            sin_fuente[:8],
+        )
+    print("  . estimaciones: cada ticket con horas declara su fuente")
+    return True
+
+
+def regla_61_roles() -> bool:
+    """R61: el informe de roles declara el ganador **por dimension**, y el hibrido esta medido.
+
+    Es la regla que impide el resultado que el ADR 0078 declara como falsacion: si el hibrido
+    dinamico no gana a Specialist fijo y a Multipotencial, la emergencia no existe. El informe
+    tiene que poder decir eso, y para decirlo tiene que haber medido las tres configuraciones.
+
+    # Por que normaliza las tildes antes de buscar
+
+    Los documentos del repositorio se escriben en espanol **con** tildes: «ganador por dimension»
+    se escribe «ganador por dimensión» y «hibrido» se escribe «híbrido». La primera version de esta
+    comprobacion buscaba la cadena sin tilde y ponia en rojo un informe correcto, que es el defecto
+    que la R21 describe al reves: un guardian que acusa a quien cumplio. Se normaliza a ASCII antes
+    de comparar, y el texto del documento no se toca para que la comprobacion pase.
+    """
+    ruta = RAIZ.joinpath(*INFORME_ROLES)
+    if not ruta.is_file():
+        return _falla(
+            "regla 61",
+            "falta el informe de roles heterogeneos",
+            ["/".join(INFORME_ROLES)],
+        )
+    texto = _plano(ruta.read_text(encoding="utf-8"))
+    faltan = [
+        configuracion
+        for configuracion in ("specialist", "multipotencial", "hibrido")
+        if configuracion not in texto
+    ]
+    if faltan:
+        return _falla(
+            "regla 61",
+            f"el informe no mide {', '.join(faltan)}",
+            ["las tres configuraciones del ADR 0078 se miden, no se asumen"],
+        )
+    if "gana por" not in texto and "ganador por dimension" not in texto:
+        return _falla(
+            "regla 61",
+            "el informe no declara el ganador por dimension",
+            ["tabla `configuración | score | cobertura | fiabilidad | ¿gana?`"],
+        )
+    print("  . roles: las tres configuraciones medidas y el ganador declarado por dimension")
+    return True
+
+
+COMPROBACIONES_OBJETIVO = (("regla 0 · el objetivo a fuego", regla_0_objetivo),)
+COMPROBACIONES_COLECTIVA = (("regla 57 · banco compuesto", regla_57_banco_compuesto),)
+COMPROBACIONES_REMEDICION = (
+    ("regla 58 · la tesis falsada no se re-mide", regla_58_sin_remedicion),
+)
+COMPROBACIONES_VEREDICTO = (("regla 59 · veredicto si o no", regla_59_veredicto),)
+COMPROBACIONES_ESTIMACIONES = (("regla 60 · estimaciones con fuente", regla_60_estimaciones),)
+COMPROBACIONES_ROLES = (("regla 61 · roles heterogeneos medidos", regla_61_roles),)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -995,6 +1256,30 @@ def main() -> int:
         "--solo-estimacion": (
             COMPROBACIONES_ESTIMACION,
             "estimacion de hardware · ADR 0074 (R56)",
+        ),
+        "--solo-objetivo": (
+            COMPROBACIONES_OBJETIVO,
+            "objetivo a fuego · ADR 0077 (R0)",
+        ),
+        "--solo-colectiva": (
+            COMPROBACIONES_COLECTIVA,
+            "banco compuesto · ADR 0079 (R57)",
+        ),
+        "--solo-remedicion": (
+            COMPROBACIONES_REMEDICION,
+            "sin remedir la tesis · ADR 0080 (R58)",
+        ),
+        "--solo-veredicto": (
+            COMPROBACIONES_VEREDICTO,
+            "veredicto si o no · ADR 0081 (R59)",
+        ),
+        "--solo-estimaciones": (
+            COMPROBACIONES_ESTIMACIONES,
+            "estimaciones con fuente · ADR 0081 (R60)",
+        ),
+        "--solo-roles": (
+            COMPROBACIONES_ROLES,
+            "roles heterogeneos · ADR 0078 (R61)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

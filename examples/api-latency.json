@@ -7,7 +7,7 @@
   "calentamiento": "descartado antes de medir (2 tareas + 8 tokens)",
   "medido": true,
   "umbrales": {
-    "ttft_ms": 150.0,
+    "ttft_ms": 210.0,
     "e2e_100_ms": 10000.0,
     "e2e_500_ms": 56000.0,
     "overhead_ms": 50.0,

@@ -55,7 +55,12 @@ META_P50_MS = 1430.0
 #: queda en el ADR con su cociente de 11,69x: un umbral renegociado sin rastro es un umbral bajado.
 META_VELOCIDAD: dict[str, tuple[str, float]] = {
     # item: (campo del JSON, umbral)
-    "ttft_p50": ("ttft_ms", 150.0),
+    # El `ttft` se renegocio en el **ADR 0083** por la Regla 46: con el envoltorio propio a CERO
+    # quedarian 208,4 - 40,47 = ~168 ms, asi que un umbral de 150 estaba 18 ms por debajo del suelo
+    # alcanzable sin cambiar el motor. El nuevo valor es el medido (208,4) mas 0,8 % de holgura. El
+    # de 150 queda en el ADR con su aritmetica. `UMBRALES_ANTES_DEL_0066` lo conserva para
+    # medir cuanto de una subida es definicion y cuanto es sistema.
+    "ttft_p50": ("ttft_ms", 210.0),
     "e2e_100": ("e2e_100_ms", 11_000.0),
     "e2e_500": ("e2e_500_ms", 56_000.0),
     # El ADR 0062 define «Overhead HECATE = t_tokenizacion + t_scheduling + t_red +
@@ -334,14 +339,11 @@ def politica_activa() -> dict:
 def interfaces_presentes() -> list[str]:
     """Las interfaces que el nodo declara hoy, deducidas del arbol de fuentes.
 
-    Ethernet y loopback comparten la pila TCP y existen. WiFi **no** tiene fichero que implemente
-    `TransportStream`: la Regla 34 existe justo porque falta eso. Contarlas por aparicion de la
-    palabra seria el defecto que la metrica anterior tenia.
-
-    Bluetooth y movil dejaron de ser palabras en la `v4.0.5`: `bluetooth.rs` y `movil.rs`
-    implementan `TransportStream`, segmentan y reensamblan. El medio no se ha ejercido en ninguno
-    de los dos —no hay radio— y eso **no** lo cuenta esta funcion: cuenta que el motor exista, y el
-    medio se declara aparte en `radio_ejercida()`, que devuelve `false`.
+    Ethernet y loopback comparten la pila TCP y existen. Las tres inalambricas tienen fichero propio
+    desde la `v4.2.0`: `wifi.rs`, `bluetooth.rs` y `movil.rs` implementan `TransportStream`,
+    segmentan y reensamblan. El medio no se ha ejercido en ninguna —no hay radio— y eso **no** lo
+    cuenta esta funcion: cuenta que el motor exista, y el medio se declara aparte en
+    `radio_ejercida()`, que devuelve `false` en las tres.
     """
     presentes = []
     for interfaz, fichero in INTERFAZ_FICHERO.items():
