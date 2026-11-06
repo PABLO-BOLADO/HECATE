@@ -9,20 +9,34 @@
 
 ## Estado en cinco líneas
 
-1. Versión **`4.0.1`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
+1. Versión **`4.2.0`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
    PyTorch el de datos, Protobuf el contrato.
 2. **Progreso real `36,56 %`**, con el 79 % del peso en ítems que tienen un comando detrás
-   ([`docs/operations/real-progress.md`](../docs/operations/real-progress.md)). Bajó de 37,56 al
-   medir que la política de producción no discrimina por tarea; la bajada está publicada, no
-   redondeada.
-3. La tesis central —**el organismo supera a su mejor célula**— **se falsó con una medición**
-   (`metrica_27_tesis`, [ADR 0042](../docs/adr/0042-thesis-v39.md)): `utility_matching` pierde 6,4 %
-   pagando un 32 % más de tokens y `ODAR` elige la misma célula en las 140 tareas. El margen
-   disponible es **+0,0509** y está fuera del alcance de cualquier señal previa a la respuesta.
+   ([`docs/operations/real-progress.md`](../docs/operations/real-progress.md)). La capacidad
+   demostrada de la fórmula es **74,52 %**, y **baja 1,00 punto** en la ronda 78: **−0,89 de
+   definición** (R67, decidido antes de medir) y **−0,11 de sistema** (no atribuible).
+3. La tesis central —**el organismo supera a su mejor célula**— **sigue sin demostrarse**
+   (`metrica_27_tesis`, [ADR 0042](../docs/adr/0042-thesis-v39.md), [ADR 0091](../docs/adr/0091-objective-v3.md)):
+   el efecto aparece en el banco ampliado (`7 de 61`, `p = 0,0078`) y **no en el independiente**
+   (`1 de 49`, `p = 0,50`), y en la ronda 78 se añadió una tercera medición: componer **por paso**
+   sube el ampliado a `11 de 76` (`p = 0,00049`) y da **cero de 68** en validación. Sobre las mismas
+   61 tareas, la fórmula nueva es **peor** (`0,4590 → 0,4061`). **El progreso era el banco creciendo.**
 4. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
    ejecuta y no hay una segunda máquina física.
-5. La única puerta es **`bash scripts/verify.sh`**, 30 pasos, local (25 con `SKIP_RUST=1`). No hay CI en la nube y no se
-   acepta: un runner de dos núcleos no puede medir un factor de latencia.
+5. La única puerta es **`bash scripts/verify.sh`**, **58 pasos**, local (53 con `SKIP_RUST=1`). No hay
+   CI en la nube y no se acepta: un runner de dos núcleos no puede medir un factor de latencia.
+
+## Las dos lecciones que más caro han costado
+
+- **Un instrumento sin resolución declarada no mide.** Diez corridas idénticas dan `ttft`
+  **226,15 ms** con un rango del **13,45 %**: la **Δ mínima detectable son 30,4 ms**
+  ([ADR 0097](../docs/adr/0097-latency-resolution-ceiling.md)). Antes de prometer una mejora de
+  velocidad, comprobar que el cronómetro la distingue de cero.
+- **Un número que sube al cambiar de banco no es un número que sube.** El banco compuesto descarta
+  las tareas que una célula sola resuelve; una regla de puntuación más blanda **deja pasar más
+  tareas** y el recuento sube sin que el sistema mejore. La comparación se hace **sobre la
+  intersección**.
+
 
 ## Qué leer antes de tocar nada
 
@@ -31,7 +45,7 @@
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la foto real, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las once reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 30 pasos y qué comprueba cada uno |
+| [`docs/verify.md`](../docs/verify.md) | los 58 pasos y qué comprueba cada uno |
 
 ## Las once reglas, una línea cada una
 
@@ -83,7 +97,7 @@ bash scripts/count-tests.sh            # recalcula examples/metrics.json
 python scripts/sync_metrics.py         # propaga las cifras a la documentación
 python scripts/build-corpus-split.py   # split del corpus del NCM
 git add -A
-bash scripts/verify.sh                 # 30 pasos, aborta al primero que falle
+bash scripts/verify.sh                 # 58 pasos, aborta al primero que falle
 ```
 
 Detalles que cuestan una hora si se descubren a la mitad:

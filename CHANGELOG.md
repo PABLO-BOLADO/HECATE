@@ -7,6 +7,75 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.2.0] - 2026-11-06
+
+> **Tres hallazgos, y la cifra de la ronda baja otra vez.** La capacidad de la ronda cae de 75,52 % a
+> **74,52 %** (−1,00) y **R38 se cumple igualmente**, porque R38 mide el **release** y no la ronda: de
+> **64,74 %** en `v4.1.0` a **67,62 %** con **los mismos umbrales** son **+2,88 ≥ +2,00**, y ese número
+> **ya absorbe el −0,89 de R67**. Las dos lecturas se publican juntas. La caída de la ronda se parte en
+> **−0,89 de definición** (el banco compuesto entra en la fórmula con peso 0,04 y su valor, ponderado
+> por el banco que no reproduce, es bajo) y **−0,11 de sistema** (el `ttft`, no atribuible).
+
+### Lo que entra: el banco compuesto deja de valer cero por construcción
+
+- **R67 aplicada (era bloqueante).** `compute-capacity.py` gana el ítem `tareas_compuestas_resueltas`
+  con **peso 0,04**, tomado de `tareas_resueltas` (0,06 → 0,02) para no tocar ninguna otra dimensión;
+  la suma de `PESOS` sigue siendo **1,0000** y lo comprueba el paso 54. **Hasta la ronda 77 ningún
+  ítem de la fórmula leía el banco compuesto**, así que todo el trabajo científico de esa ronda valía
+  `0,00` puntos **por construcción**. Eso se acabó.
+- **El valor del ítem se pondera por la fracción de bancos que confirman**, que es lo que hace R67 con
+  un efecto que se reproduce en un banco y no en otro. Un efecto que no se reproduce **vale menos**, y
+  ahora la fórmula lo dice en vez de dejarlo en un apéndice.
+- **Cinco comprobaciones nuevas** (R67–R71), pasos **54 a 58** de `verify.sh`. Las cinco se
+  verificaron **en rojo** antes de que existieran sus documentos: un check que no puede fallar es
+  adorno.
+
+### Los tres hallazgos de la ronda
+
+| # | hallazgo | la cifra |
+| --- | --- | --- |
+| 1 | **el instrumento de latencia no tenía resolución** | rango **13,45 %** entre diez corridas idénticas → **Δ mínima detectable 30,4 ms** |
+| 2 | **componer por paso encuentra más y con mejor `p`** | P2: **11 de 76, `p = 0,00049`** frente a P1: 7 de 61, `p = 0,0078` |
+| 3 | **ningún especialista nuevo entra** | veinte sustituciones evaluadas, **las veinte empeoran**; la mejor, −0,0007 |
+
+**Sobre el instrumento, y es incómodo en las dos direcciones.** Con un piso del 13,45 %, cualquier
+palanca de velocidad menor que 30,4 ms es **inmedible**: la ronda no puede prometer mejoras de
+latencia, y no las promete. Pero la otra mitad importa más: **las diez corridas superan el umbral de
+210 ms** (mínimo **211,1**), así que el incumplimiento es **real y consistente** aunque su magnitud
+exacta no sea resoluble. La ronda 77 dijo «está dentro del ruido»; era cierto para la comparación con
+la ronda anterior y **falso** para la comparación con el umbral. Se corrige la lectura
+([ADR 0097](docs/adr/0097-latency-resolution-ceiling.md)).
+
+**Sobre la composición, con la vara igual para todos.** Las cuatro formulaciones se puntúan **con la
+misma regla** —tejido y célula sola—, porque cambiar la regla de una sola política es el sesgo más
+fácil de introducir y el más difícil de ver en una tabla. Y la comparación se hace **sobre la
+intersección de tareas**, porque P2 conserva 76 tareas donde P1 conserva 61: comparar los dos bancos
+completos sería comparar dos conjuntos distintos y llamarlo una diferencia de formulación.
+
+**Sobre los especialistas: no añadir es un resultado.** El pool tiene **seis células y un solo
+especialista** (`qwen2.5-3b`, nichos: matemáticas y razonamiento), y eso —no un defecto del
+tejido— es lo que pone la configuración A en **0,0000**. Y el hallazgo que hay que decir en voz alta:
+**retirar ese mismo especialista hunde la cobertura del 30,00 % al 10,71 %**; **27 tareas de 140
+dependen solo de él**. El tejido depende de **una sola célula** para especializar y para cubrir.
+
+### Lo que se falsa
+
+| hipótesis | cifra |
+| --- | --- |
+| elegir la célula por **confianza declarada** enruta mejor (P4) | **2 de 76** frente a 11 eligiendo por perfil: la confianza no es señal de enrutado |
+| el fallo de la concatenación era de **relleno** | ya falsado en la 77; el banco homogéneo lo vuelve a poner a prueba |
+| hay una **palanca de velocidad** certificable en esta máquina | ninguna: el piso de ruido (30,4 ms) supera el efecto de todas las probadas |
+| añadir un especialista mejora el tejido | **0 de 20** candidatas cumplen las tres condiciones (ADR 0096) |
+
+### Lo que no cambia, y hay que decirlo
+
+- **El umbral de `ttft` sigue en 210 ms.** Bajarlo para que el ítem vuelva a valer 1,000 es la forma
+  más rápida de que la capacidad suba sin que el sistema mejore, y está prohibido por escrito.
+- **El resultado de la ronda 77 no se re-mide.** `7/61` y `1/49` se siguen publicando juntos; repetir
+  un banco hasta que salga es lo contrario de medir.
+- **El hardware sigue al 0 %.** ARM64 no se ha compilado nunca y no hay una segunda máquina. Se
+  documenta, no se simula.
+
 ## [4.1.2] - 2026-11-06
 
 > **Un parche, y la cifra baja.** La capacidad pasa de **75,97 % a 75,52 %** (−0,45): el `ttft` sube

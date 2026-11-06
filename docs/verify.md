@@ -108,6 +108,30 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 46 | El **veredicto** de inteligencia colectiva es `sí` o `no`, sin salidas intermedias (Regla 59). | `python scripts/check-rules.py --solo-veredicto` dice qué encontró. |
 | 47 | Los **roles heterogéneos** se miden en las tres configuraciones y el informe declara el ganador por dimensión (Regla 61). | `python scripts/check-rules.py --solo-roles` dice qué configuración falta. |
 | 48 | Cada **estimación** declara un script como fuente, no una regla de tres a mano (Regla 60). | `python scripts/check-rules.py --solo-estimaciones` nombra la que falla. |
+| 49 | El informe de inteligencia colectiva declara, **por dimensión**, lo que aporta el intersticio y lo que aporta la suma (Regla 62). | `python scripts/check-rules.py --solo-doble-naturaleza` cuenta las columnas. |
+| 50 | Las **dos bandas**, 0,60 y 0,70, se publican con su recuento y su interpretación; publicar una sola es elegir el umbral que conviene (Regla 63). | `python scripts/check-rules.py --solo-bandas` dice cuál falta. |
+| 51 | La matriz **A/B/C/D** tiene las cuatro configuraciones en cuatro dimensiones, con D como control negativo (Regla 64). | `python scripts/check-rules.py --solo-matriz` dice qué configuración falta. |
+| 52 | El **paper** tiene las ocho secciones y ≥ 10 referencias con identificador verificable, y publica el resultado negativo (Regla 65). | `python scripts/check-rules.py --solo-paper` dice qué sección falta. |
+| 53 | La banda 0,70 se ataca **por causa**, con las tres hipótesis y un resultado por cada una (Regla 66). | `python scripts/check-rules.py --solo-banda070-causa` dice qué hipótesis no tiene resultado. |
+| 54 | El **banco compuesto pesa ≥ 0,04** en la fórmula de capacidad, su fuente nombra el banco y la suma de `PESOS` sigue siendo 1,0000 (Regla 67). | `python scripts/check-rules.py --solo-capacidad-compuesta` dice el peso, la suma o el delta que falta. |
+| 55 | Los dos bancos compuestos **no comparten ninguna `tarea_de_origen`** y el informe publica las dos cifras con los dos `p` y la palabra «frágil» (Regla 68). | `python scripts/check-rules.py --solo-validacion-independiente` lista las tareas compartidas. |
+| 56 | Las **cuatro formulaciones** de composición existen en el arnés, el A/B está publicado y la adoptada lleva su criterio de +0,03 (Regla 69). | `python scripts/check-rules.py --solo-composicion` dice qué formulación falta. |
+| 57 | La latencia se publica **con su rango**, con ≥ 10 repeticiones, y el umbral de `ttft_p50` sigue siendo 210 ms (Regla 70). | `python scripts/check-rules.py --solo-instrumento` dice el recuento, el rango o el umbral. |
+| 58 | Cada **especialista añadido** tiene las tres condiciones medidas en A/B intercalado —score, `p` y tokens—, o el análisis del pool está publicado (Regla 71). | `python scripts/check-rules.py --solo-especialistas` dice qué condición falta. |
+
+Los pasos 49–58 existen por una razón distinta de la de 43–48: **el proyecto podía publicar cifras
+que no se sostenían**. Los 48 primeros miden el sistema; estos diez miden **si lo que se dice del
+sistema es verdad**:
+
+- **49** separa lo que aporta unir células de lo que aporta sumarlas, que es la diferencia entre
+  intersticio y agregado.
+- **50** obliga a publicar la banda dura además de la blanda. La ronda 76 publicó `6/40` en la 0,60 y
+  `0/40` en la 0,70, y las dos eran ciertas.
+- **54** es la que faltaba y la más incómoda: hasta la ronda 77 el banco compuesto no entraba en la
+  fórmula, así que el trabajo científico valía **0,00 puntos por construcción**.
+- **55 y 57** existen porque las dos cosas que más fácil se publican mal son la reproducción de un
+  efecto y el ruido de un instrumento.
+- **58** impide añadir células por entusiasmo: entran con tres condiciones medidas o no entran.
 
 Los pasos 43–48 existen por una razón concreta y distinta de la de 31–36: **el proyecto podía
 desviarse sin que ninguna regla lo notara**. Las 42 anteriores miden el sistema —latencia, tests,

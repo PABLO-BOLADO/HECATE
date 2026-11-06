@@ -33,6 +33,7 @@ import argparse
 import itertools
 import json
 import random
+import re
 import statistics
 from math import comb
 from pathlib import Path
@@ -139,6 +140,7 @@ def construir(
     desde: int = 0,
     *,
     invertir: bool = False,
+    homogeneo: bool = False,
 ) -> list[dict]:
     """Empareja tareas de categorias cuyos ganadores sean **celulas distintas**.
 
@@ -176,6 +178,8 @@ def construir(
             )
         )[:cuantas]
         for tarea_a, tarea_b in elegidas:
+            if homogeneo and not formato_homogeneo(tarea_a, tarea_b):
+                continue
             construidas.append(
                 {
                     "id": f"X-{len(construidas) + 1:03d}",
@@ -204,6 +208,31 @@ def construir(
                 }
             )
     return construidas
+
+
+#: Criterio del banco de **formato homogeneo** (F4). Se declara antes de medir.
+#:
+#: La hipotesis que se prueba: la concatenacion resta porque las dos respuestas estan en registros
+#: distintos —una frase de codigo junto a una fecha, un parrafo junto a un numero— y el texto unido
+#: no se parece a ninguna referencia. Si el fallo fuera de formato, un banco donde los dos pasos
+#: tienen el **mismo registro** deberia componer mejor que el banco mixto.
+#:
+#: Operacionalizacion, y es una eleccion que se declara: dos referencias son del mismo registro si
+#: (a) ninguna pasa de `HOMOGENEO_MAXIMO` caracteres y (b) la mayor no llega al doble de la menor.
+#: Son dos condiciones falsables y baratas; no pretenden capturar «registro» en abstracto.
+HOMOGENEO_MAXIMO: Final[int] = 60
+HOMOGENEO_RAZON: Final[float] = 2.0
+
+
+def formato_homogeneo(tarea_a: dict, tarea_b: dict) -> bool:
+    """`True` si los dos pasos estan en el mismo registro segun el criterio de arriba."""
+    larga_a = len(str(tarea_a["referencia"]).strip())
+    larga_b = len(str(tarea_b["referencia"]).strip())
+    if larga_a == 0 or larga_b == 0:
+        return False
+    if max(larga_a, larga_b) > HOMOGENEO_MAXIMO:
+        return False
+    return max(larga_a, larga_b) / min(larga_a, larga_b) <= HOMOGENEO_RAZON
 
 
 def componer(
@@ -239,6 +268,147 @@ def componer(
                 suya = suya.rsplit(" ", 1)[0]
         partes.append(suya)
     return " ".join(partes)
+
+
+def _suya(
+    tarea: dict,
+    respuestas: dict[str, dict[str, str]],
+    indice: int,
+    celda: str | None,
+) -> str:
+    """La respuesta de `celda` al paso `indice`, o cadena vacia si no la hay."""
+    if celda is None:
+        return ""
+    paso = tarea["pasos"][indice]
+    return str(respuestas.get(paso["tarea_de_origen"], {}).get(celda, ""))
+
+
+def componer_p1(
+    tarea: dict,
+    respuestas: dict[str, dict[str, str]],
+    elegidas: list[str | None],
+    truncar: int | None = None,
+) -> list[tuple[str, str]]:
+    """**P1 · concatenar respuestas.** La formulacion de la ronda 77, sin recorte.
+
+    Devuelve **un solo par**: el texto unido contra la solucion esperada unida. Es la formulacion
+    que la ronda 77 midio y que **resta en 51 de 61 tareas**: unir dos explicaciones correctas
+    produce un texto que no es la respuesta a la pregunta compuesta.
+    """
+    texto = componer(tarea, respuestas, elegidas, truncar)
+    if texto is None:
+        return []
+    return [(texto, str(tarea["solucion_esperada"]))]
+
+
+def componer_p2(
+    tarea: dict,
+    respuestas: dict[str, dict[str, str]],
+    elegidas: list[str | None],
+) -> list[tuple[str, str]]:
+    """**P2 · componer y puntuar por paso.** El tejido encadena pasos, no respuestas.
+
+    Devuelve **un par por paso**: la respuesta del paso `i` contra la referencia **de ese paso**.
+    No hay texto concatenado que diluir, asi que la pregunta que se responde es «¿esta respuesta
+    contesta a su pregunta?», dos veces, en vez de «¿este texto contesta a las dos a la vez?».
+
+    Se puntua al tejido y a la celula sola **con la misma regla**, asi que la comparacion sigue
+    siendo justa: si el tejido sube solo, el sesgo esta en el agregado y se vera en el A/B.
+    """
+    pares: list[tuple[str, str]] = []
+    for indice, celda in enumerate(elegidas):
+        suya = _suya(tarea, respuestas, indice, celda)
+        if not suya:
+            return []
+        pares.append((suya, str(tarea["pasos"][indice]["referencia"])))
+    return pares
+
+
+def componer_p3(
+    tarea: dict,
+    respuestas: dict[str, dict[str, str]],
+    elegidas: list[str | None],
+) -> list[tuple[str, str]]:
+    """**P3 · componer por resultado.** De cada paso se pasa la respuesta, no la explicacion.
+
+    Operacionalizacion con datos estaticos —no hay ejecucion que encadenar—: de cada respuesta se
+    toma **la primera frase**, que es donde vive el resultado, y se unen esas. Es distinto de
+    truncar a N caracteres, que la ronda 77 midio y **empeoro** (7 -> 1 de 59): truncar corta a
+    mitad de idea, tomar la primera frase corta donde la idea termina.
+    """
+    partes: list[str] = []
+    for indice, celda in enumerate(elegidas):
+        suya = _suya(tarea, respuestas, indice, celda)
+        if not suya:
+            return []
+        primera = re.split(r"(?<=[.!?])\s", suya.strip(), maxsplit=1)[0]
+        partes.append(primera)
+    return [(" ".join(partes), str(tarea["solucion_esperada"]))]
+
+
+def componer_p4(
+    tarea: dict,
+    respuestas: dict[str, dict[str, str]],
+    elegidas: list[str | None],
+) -> list[tuple[str, str]]:
+    """P4 · voto calibrado, puntuado por paso.
+
+    Misma agregacion que P2, pero la celula de cada paso **no la elige el ganador del perfil, la
+    elige la confianza que la celula declaro para ese paso** (`--formulacion p4` cambia la
+    seleccion, no la puntuacion). Sirve para separar «acierta porque el perfil lo dice» de «acierta
+    porque sabe cuando sabe», que son dos capacidades distintas.
+    """
+    return componer_p2(tarea, respuestas, elegidas)
+
+
+def pares_de_la_formulacion(
+    formulacion: str,
+    tarea: dict,
+    respuestas: dict[str, dict[str, str]],
+    elegidas: list[str | None],
+    truncar: int | None = None,
+) -> list[tuple[str, str]]:
+    """Despacha a la formulacion pedida.
+
+    Nunca cae en P1 por omision: una formulacion desconocida es un error, no una comodidad.
+    `truncar` solo lo usa P1, que es la formulacion con texto concatenado que se puede recortar.
+    """
+    if formulacion == "p1":
+        return componer_p1(tarea, respuestas, elegidas, truncar)
+    funciones = {
+        "p2": componer_p2,
+        "p3": componer_p3,
+        "p4": componer_p4,
+    }
+    if formulacion not in funciones:
+        raise SystemExit(f"formulacion desconocida: {formulacion!r} (validas: p1, p2, p3, p4)")
+    return funciones[formulacion](tarea, respuestas, elegidas)
+
+
+def confianza_por_tarea(volcado: dict) -> dict[str, dict[str, float]]:
+    """`id de tarea -> {celula -> confianza declarada}`. Lo usa P4 y solo P4."""
+    salida: dict[str, dict[str, float]] = {}
+    for fila in volcado["filas"]:
+        confianza = fila.get("confianza")
+        if confianza is None:
+            continue
+        salida.setdefault(str(fila["tarea"]), {})[str(fila["celda"])] = float(confianza)
+    return salida
+
+
+def elegidas_por_confianza(
+    tarea: dict,
+    confianzas: dict[str, dict[str, float]],
+    celdas: list[str],
+) -> list[str | None]:
+    """Para cada paso, la celula que **declaro mas confianza** en la tarea de origen de ese paso."""
+    elegidas: list[str | None] = []
+    for paso in tarea["pasos"]:
+        suyas = confianzas.get(str(paso["tarea_de_origen"]), {})
+        candidatas = [(suyas.get(c, -1.0), c) for c in celdas]
+        candidatas.sort(reverse=True)
+        elegidas.append(candidatas[0][1] if candidatas and candidatas[0][0] >= 0 else None)
+    return elegidas
 
 
 def puntuar(
@@ -335,10 +505,27 @@ def main() -> int:  # noqa: PLR0912, PLR0915
         help="empareja (b, a) en vez de (a, b): cambia el orden de los enunciados",
     )
     parser.add_argument(
+        "--formato-homogeneo",
+        action="store_true",
+        help=(
+            "F4: solo compone pasos del mismo registro (referencias <= 60 caracteres y longitud "
+            "comparable). Prueba si el fallo de la concatenacion es de formato"
+        ),
+    )
+    parser.add_argument(
         "--truncar",
         type=int,
         default=None,
         help="P1: recorta cada respuesta a N caracteres antes de concatenar (vacio = sin recorte)",
+    )
+    parser.add_argument(
+        "--formulacion",
+        default="p1",
+        choices=("p1", "p2", "p3", "p4"),
+        help=(
+            "formulacion de composicion (ADR 0094). p1 = concatenar (ronda 77); p2 = puntuar por "
+            "paso; p3 = primera frase de cada paso; p4 = como p2 pero eligiendo por confianza"
+        ),
     )
     args = parser.parse_args()
     truncar: int | None = int(args.truncar) if args.truncar else None
@@ -368,6 +555,7 @@ def main() -> int:  # noqa: PLR0912, PLR0915
         int(args.por_par),
         int(args.desde),
         invertir=bool(args.invertir_pares),
+        homogeneo=bool(args.formato_homogeneo),
     )
     print(f"\n== banco: {len(construidas)} tareas compuestas construidas ==")
 
@@ -381,30 +569,47 @@ def main() -> int:  # noqa: PLR0912, PLR0915
         else (multipotenciales[0] if multipotenciales else celdas[0])
     )
 
+    # Una etiqueta puede aportar VARIOS pares (P2 y P4 dan uno por paso). Se guardan en crudo y se
+    # agregan por **minimo**: una tarea compuesta esta resuelta si lo estan **los dos** pasos. Con
+    # la media, un paso bueno taparia uno malo, que es justo el fallo que la ronda 77 describio.
+    # Con P1 y P3 hay un solo par por etiqueta, asi que el minimo es ese valor y P1 no cambia.
+    formulacion = str(args.formulacion)
+    confianzas = confianza_por_tarea(volcado)  # type: ignore[arg-type]
     pares: list[tuple[str, str]] = []
     claves: list[tuple[str, str]] = []
+
+    def anadir(
+        tarea: dict,
+        elegidas: list[str | None],
+        etiqueta: str,
+    ) -> None:
+        for suya, referencia in pares_de_la_formulacion(
+            formulacion,
+            tarea,
+            respuestas,
+            elegidas,  # type: ignore[arg-type]
+        ):
+            pares.append((suya, referencia))
+            claves.append((str(tarea["id"]), etiqueta))
+
     for tarea in construidas:
         for celda in celdas:
-            texto = componer(tarea, respuestas, [celda, celda], truncar)
-            if texto is None:
-                continue
-            pares.append((texto, str(tarea["solucion_esperada"])))
-            claves.append((str(tarea["id"]), f"celula:{celda}"))
-        texto_tejido = componer(
-            tarea, respuestas, [ganadores.get(p["dimension"]) for p in tarea["pasos"]], truncar
-        )
-        if texto_tejido is not None:
-            pares.append((texto_tejido, str(tarea["solucion_esperada"])))
-            claves.append((str(tarea["id"]), "tejido"))
-        texto_multi = componer(tarea, respuestas, [multipotencial, multipotencial], truncar)
-        if texto_multi is not None:
-            pares.append((texto_multi, str(tarea["solucion_esperada"])))
-            claves.append((str(tarea["id"]), "multipotencial"))
+            anadir(tarea, [celda, celda], f"celula:{celda}")
+        if formulacion == "p4":
+            del_tejido = elegidas_por_confianza(tarea, confianzas, celdas)
+        else:
+            del_tejido = [ganadores.get(p["dimension"]) for p in tarea["pasos"]]
+        anadir(tarea, del_tejido, "tejido")
+        anadir(tarea, [multipotencial, multipotencial], "multipotencial")
 
     notas = juez.score_lote(pares)
-    por_tarea: dict[str, dict[str, float]] = {}
+    crudos: dict[str, dict[str, list[float]]] = {}
     for (identificador, etiqueta), nota in zip(claves, notas, strict=True):
-        por_tarea.setdefault(identificador, {})[etiqueta] = float(nota)
+        crudos.setdefault(identificador, {}).setdefault(etiqueta, []).append(float(nota))
+    por_tarea: dict[str, dict[str, float]] = {
+        identificador: {etiqueta: min(valores) for etiqueta, valores in suyas.items()}
+        for identificador, suyas in crudos.items()
+    }
 
     compuestas: list[dict] = []
     descartadas = 0
@@ -472,19 +677,35 @@ def main() -> int:  # noqa: PLR0912, PLR0915
             "hibrido": [ganadores.get(p["dimension"]) for p in tarea["pasos"]],
         }
         for nombre, celdas_elegidas in elecciones.items():
-            texto = componer(tarea, respuestas, celdas_elegidas, truncar)
-            if texto is None:
-                # Sin nadie que sirva el paso, la configuracion no resuelve: cuenta como 0 y no se
-                # omite. Omitirla inflaria la media de la configuracion que falla.
+            # La MISMA formulacion que el tejido (ADR 0094 §2). Medir el tejido por paso y las
+            # configuraciones por concatenacion da dos reglas en el mismo artefacto, y entonces
+            # comparar `tejido` con `hibrido` no significa nada.
+            suyos = pares_de_la_formulacion(
+                formulacion, tarea, respuestas, celdas_elegidas, truncar
+            )
+            if not suyos:
+                # Sin nadie que sirva el paso, la configuracion no resuelve: cuenta como 0 y no
+                # se omite. Omitirla inflaria la media de la configuracion que falla.
                 claves_cfg.append((str(tarea["id"]), f"cfg:{nombre}"))
                 pares_cfg.append(("", str(tarea["solucion_esperada"])))
                 continue
-            claves_cfg.append((str(tarea["id"]), f"cfg:{nombre}"))
-            pares_cfg.append((texto, str(tarea["solucion_esperada"])))
+            # Una etiqueta puede aportar VARIOS pares (P2 y P4 dan uno por paso), asi que la clave
+            # se anade una vez por par o el `zip(strict=True)` de abajo aborta. El error se vio en
+            # la primera corrida: `zip() argument 2 is longer than argument 1`.
+            claves_cfg.extend((str(tarea["id"]), f"cfg:{nombre}") for _ in suyos)
+            pares_cfg.extend(suyos)
     notas_cfg = juez.score_lote(pares_cfg)
+    crudos_cfg: dict[str, dict[str, list[float]]] = {}
+    for (identificador, etiqueta), nota in zip(claves_cfg, notas_cfg, strict=True):
+        crudos_cfg.setdefault(identificador, {}).setdefault(
+            etiqueta.removeprefix("cfg:"), []
+        ).append(float(nota))
     por_config: dict[str, list[float]] = {}
-    for (_, etiqueta), nota in zip(claves_cfg, notas_cfg, strict=True):
-        por_config.setdefault(etiqueta.removeprefix("cfg:"), []).append(float(nota))
+    for suyas in crudos_cfg.values():
+        for nombre, valores in suyas.items():
+            # Minimo por tarea, igual que el camino principal: una compuesta esta resuelta si lo
+            # estan los dos pasos.
+            por_config.setdefault(nombre, []).append(min(valores))
 
     resumen_config = {
         nombre: {
@@ -530,10 +751,15 @@ def main() -> int:  # noqa: PLR0912, PLR0915
         gana = 0
         for indice, tarea in enumerate(compuestas):
             elegidas = [ganadores.get(barajadas[indice * 2 + i]) for i in range(2)]
-            texto = componer(tarea, respuestas, elegidas, truncar)
-            if texto is None:
+            # El control tiene que usar **la misma formulacion** que la medicion real. Con
+            # `componer` fijo (P1) el barajado de P2 mediria otra cosa y la comparacion
+            # «real contra azar» no significaria nada: seria comparar una concatenacion barajada
+            # con una puntuacion por paso. Se agrega por minimo, igual que el camino principal.
+            pares_barajados = pares_de_la_formulacion(formulacion, tarea, respuestas, elegidas)
+            if not pares_barajados:
                 continue
-            nota_tejido = float(juez.score_lote([(texto, str(tarea["solucion_esperada"]))])[0])
+            notas_barajadas = [float(n) for n in juez.score_lote(pares_barajados)]
+            nota_tejido = min(notas_barajadas)
             mejor = max(
                 por_tarea[str(tarea["id"])][k]
                 for k in por_tarea[str(tarea["id"])]

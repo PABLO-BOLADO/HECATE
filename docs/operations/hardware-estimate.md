@@ -1,32 +1,42 @@
-# Estimación de trabajo hasta hardware propio — revisada al cerrar la ronda 75
+# Estimación de trabajo hasta hardware propio — revisada al cerrar la ronda 78
 
 > **R56.** Este documento se publica **al inicio** de cada ronda y se **revisa al final**. Si la
 > revisión dice «queda más que la ronda anterior», el release no se emite hasta explicar por qué.
 >
-> **Ronda de esta revisión: 75.** Fecha: 2026-11-06.
+> **Ronda de esta revisión: 78.** Fecha: 2026-11-06.
 > Los dos relojes se publican **separados** en §0, con su aritmética al lado.
 
-## 0 · Los dos relojes, separados (ronda 75)
+## 0 · Los dos relojes, separados (ronda 78)
 
 Mezclar los dos es lo que permitió **seis rondas** de «el hardware está bloqueado» sin fecha. Se
 publican por separado porque **no se desbloquean con lo mismo**:
 
 | reloj | semanas | fecha | se desbloquea con | ¿se movió esta ronda? |
 | --- | ---: | --- | --- | --- |
-| **software** | **9–14** | 2027-02-20 | trabajo | **sí, −2 semanas** |
+| **software** | **5–8** | 2027-01-10 | trabajo | **sí, −4 semanas** |
 | **hardware** | **6–8** | 2027-04-15 | **compra** (ADR 0061 B) | **no, y se dice por qué** |
 
-**Por qué el de software baja:** la ronda cierra **51 de 51** tickets y no deja **ninguno** en
-`propuesta_con_ADR`, frente a los 31 que dejaba abiertos al empezar. Los cinco bloques que el
-[ADR 0075](../adr/0075-remaining-tickets-v75.md) estimó en **58 h** se cerraron en **50 h**, y el
-desvío está explicado en [`fase-6-closures-v75.md`](fase-6-closures-v75.md) §7: tres de los cinco
-suponían que había que **inferir** y sólo había que **reasignar** sobre un volcado que ya existía.
+**Por qué el de software baja 4 semanas:** la ronda 78 cierra **70 de 70** tickets y, sobre todo,
+**cierra por falsación tres de los cinco bloques** que quedaban abiertos. Un bloque falsado con
+medición **no vuelve**: la ronda 77 dejó «P2», «banco homogéneo» y «más especialistas» como trabajo
+futuro, y la 78 los ha ejecutado y falsado los tres. Lo que queda es más pequeño y está mejor
+acotado:
 
-**Por qué el de hardware NO baja:** no se ha comprado nada. Formatear la Jetson, validar ARM64 en
-placa, la segunda máquina física y el tercer nodo no los adelanta una sola línea de código. Decir
-que baja sería **contar trabajo de software como avance de hardware**, que es lo que la R10 prohíbe.
-Las **−8 h** de desvío a la baja de esta ronda no compran hardware: sólo acercan la fecha en que se
-podrá pedir.
+| bloque | estado tras la ronda 78 |
+| --- | --- |
+| P2 · componer por paso | **falsado**: peor sobre las mismas tareas, cero en validación |
+| banco de formato homogéneo | **falsado**: 0,4238 frente a 0,4284 |
+| más especialistas | **evaluado**: 20 candidatas, todas empeoran; hace falta hardware |
+| el instrumento de latencia | **resuelto**: 30,4 ms, declarado en ADR 0097 |
+| un efecto que se reproduzca | **abierto**, y es el único grande que queda |
+
+**Por qué el de hardware NO baja una sola semana:** no se ha comprado nada. Y esta ronda lo deja más
+claro que las anteriores: **el desbloqueo del especialista número dos no es código, es un modelo que
+no está en la máquina.** La ronda lo dice con la cifra delante —veinte sustituciones, todas
+negativas— y eso convierte el «haría falta hardware» en una afirmación medida en vez de una excusa.
+
+Decir que el reloj de hardware baja sería **contar trabajo de software como avance de hardware**, que
+es lo que la R10 prohíbe.
 
 > **Condición que se declara aquí y que ya se ha cumplido una vez:** el reloj de hardware lleva
 > **tres revisiones consecutivas** en 6–8 semanas sin moverse (rondas 73, 74 y 75). A partir de

@@ -12,7 +12,7 @@ Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract 
 **Protobuf**.
 
 **1374 Rust tests and 815 Python tests green**, with no cloud CI: verification is local
-(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.1.2**, MIT license.
+(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.2.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
 
@@ -380,7 +380,7 @@ HECATE/
 ├── CONTRIBUTING.md               # branches, commits and PR flow
 ├── proto/hecate.proto            # single contract (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 53 steps: Rust + Python + SCM + docs + lab
+│   ├── verify.sh                 # 58 steps: Rust + Python + SCM + docs + lab
 │   ├── check_versions.py         # single version (Cargo.toml as the source)
 │   ├── check-scaffolding.sh      # policy files and justfile recipes
 │   ├── check_docker_lab.py       # lab consistency without Docker
@@ -547,7 +547,7 @@ dependencies: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
 ```bash
 cargo build --release
-./scripts/verify.sh                # 53 steps, Rust + Python + docs
+./scripts/verify.sh                # 58 steps, Rust + Python + docs
 ./scripts/install-hooks.sh         # pre-push hook
 ```
 
@@ -714,8 +714,8 @@ transport on Unix.
 ### What comes next
 
 The four-week plan is complete; what remains lives in [`docs/roadmap.md`](docs/roadmap.md),
-which is the **source of truth for numbering**. The current version is **4.1.2** and the next
-is **4.2.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
+which is the **source of truth for numbering**. The current version is **4.2.0** and the next
+is **4.3.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
 federated adapters wired into the serving path, the hybrid node, and the quality metric that
 decides whether any of it helps — are written down, with acceptance criteria, in
 [`docs/targets.md`](docs/targets.md).

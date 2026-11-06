@@ -1,0 +1,170 @@
+{
+  "regla": "R69 · ADR 0094 · composicion por paso, A/B de cuatro formulaciones",
+  "criterio_de_victoria": {
+    "delta_minimo_score": 0.03,
+    "condiciones": [
+      "score(P2) > score(P1) + 0,03 sobre la misma interseccion de tareas",
+      "las resueltas del tejido no bajan",
+      "no empeora en el banco independiente"
+    ],
+    "base": "interseccion de tareas que los dos bancos conservan, no los bancos completos"
+  },
+  "filas": {
+    "P1 · main": {
+      "formulacion": "P1 · main",
+      "tareas": 61,
+      "score_tejido": 0.459,
+      "resueltas_060": 7,
+      "cobertura_070": 1,
+      "tejido_resuelve": 7,
+      "mejor_celula_resuelve": 0,
+      "solo_tejido": 7,
+      "discordantes": 7,
+      "p_binomial": 0.007812,
+      "control_negativo_max": 3,
+      "control_negativo_medio": 0.8
+    },
+    "P2 · main": {
+      "formulacion": "P2 · main",
+      "tareas": 76,
+      "score_tejido": 0.4284,
+      "resueltas_060": 11,
+      "cobertura_070": 0,
+      "tejido_resuelve": 11,
+      "mejor_celula_resuelve": 0,
+      "solo_tejido": 11,
+      "discordantes": 11,
+      "p_binomial": 0.000488,
+      "control_negativo_max": 3,
+      "control_negativo_medio": 1.25
+    },
+    "P3 · main": {
+      "formulacion": "P3 · main",
+      "tareas": 61,
+      "score_tejido": 0.44,
+      "resueltas_060": 5,
+      "cobertura_070": 0,
+      "tejido_resuelve": 5,
+      "mejor_celula_resuelve": 0,
+      "solo_tejido": 5,
+      "discordantes": 5,
+      "p_binomial": 0.03125,
+      "control_negativo_max": 3,
+      "control_negativo_medio": 0.65
+    },
+    "P4 · main": {
+      "formulacion": "P4 · main",
+      "tareas": 76,
+      "score_tejido": 0.4284,
+      "resueltas_060": 11,
+      "cobertura_070": 0,
+      "tejido_resuelve": 2,
+      "mejor_celula_resuelve": 0,
+      "solo_tejido": 2,
+      "discordantes": 2,
+      "p_binomial": 0.25,
+      "control_negativo_max": 3,
+      "control_negativo_medio": 1.25
+    },
+    "P1 · val": {
+      "formulacion": "P1 · val",
+      "tareas": 49,
+      "score_tejido": 0.3909,
+      "resueltas_060": 1,
+      "cobertura_070": 0,
+      "tejido_resuelve": 1,
+      "mejor_celula_resuelve": 0,
+      "solo_tejido": 1,
+      "discordantes": 1,
+      "p_binomial": 0.5,
+      "control_negativo_max": 1,
+      "control_negativo_medio": 0.4
+    },
+    "P2 · val": {
+      "formulacion": "P2 · val",
+      "tareas": 68,
+      "score_tejido": 0.3606,
+      "resueltas_060": 0,
+      "cobertura_070": 0,
+      "tejido_resuelve": 0,
+      "mejor_celula_resuelve": 0,
+      "solo_tejido": 0,
+      "discordantes": 0,
+      "p_binomial": 1.0,
+      "control_negativo_max": 0,
+      "control_negativo_medio": 0.0
+    },
+    "P2 · homogeneo": {
+      "formulacion": "P2 · homogeneo",
+      "tareas": 25,
+      "score_tejido": 0.4238,
+      "resueltas_060": 4,
+      "cobertura_070": 0,
+      "tejido_resuelve": 4,
+      "mejor_celula_resuelve": 0,
+      "solo_tejido": 4,
+      "discordantes": 4,
+      "p_binomial": 0.0625,
+      "control_negativo_max": 2,
+      "control_negativo_medio": 0.55
+    }
+  },
+  "pareado": {
+    "ampliado": {
+      "izquierda": {
+        "n": 61,
+        "score": 0.459,
+        "resueltas_060": 7,
+        "cobertura_070": 1
+      },
+      "derecha": {
+        "n": 61,
+        "score": 0.4061,
+        "resueltas_060": 6,
+        "cobertura_070": 0
+      }
+    },
+    "validacion": {
+      "izquierda": {
+        "n": 48,
+        "score": 0.3875,
+        "resueltas_060": 1,
+        "cobertura_070": 0
+      },
+      "derecha": {
+        "n": 48,
+        "score": 0.3167,
+        "resueltas_060": 0,
+        "cobertura_070": 0
+      }
+    }
+  },
+  "tareas_comunes": {
+    "ampliado": 61,
+    "validacion": 48
+  },
+  "delta_p2_menos_p1": -0.0529,
+  "condiciones": {
+    "score": false,
+    "resueltas": false,
+    "validacion": false
+  },
+  "mejor_formulacion": "P1 · main",
+  "se_adopta": "ninguna",
+  "fragil": false,
+  "veredicto": "ninguna formulacion supera el criterio: la composicion no gana a la mejor celula",
+  "homogeneo": {
+    "formulacion": "P2 · homogeneo",
+    "tareas": 25,
+    "score_tejido": 0.4238,
+    "resueltas_060": 4,
+    "cobertura_070": 0,
+    "tejido_resuelve": 4,
+    "mejor_celula_resuelve": 0,
+    "solo_tejido": 4,
+    "discordantes": 4,
+    "p_binomial": 0.0625,
+    "control_negativo_max": 2,
+    "control_negativo_medio": 0.55
+  }
+}

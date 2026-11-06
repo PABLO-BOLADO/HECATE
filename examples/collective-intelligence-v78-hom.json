@@ -1,0 +1,260 @@
+{
+  "generado_por": "scripts/measure-collective-intelligence.py",
+  "regla": "R59 · veredicto si o no; R61 · roles heterogeneos",
+  "banco": "examples/composite-bank-v78-hom.json",
+  "tareas": 25,
+  "descartadas": 4,
+  "umbral_resuelta": 0.7,
+  "umbral_veredicto": 0.6,
+  "roles": {
+    "qwen2.5-0.5b": "reserve",
+    "qwen2.5-coder-0.5b": "multipotential",
+    "smollm2-360m": "reserve",
+    "qwen2.5-3b": "specialist",
+    "smollm2-135m": "reserve",
+    "llama-3.2-3b": "multipotential"
+  },
+  "nichos": {
+    "qwen2.5-3b": [
+      "matematicas",
+      "razonamiento"
+    ]
+  },
+  "multipotencial_usado": "llama-3.2-3b",
+  "configuraciones": {
+    "specialist": {
+      "n": 25,
+      "score_medio": 0.0,
+      "resueltas": 0,
+      "cobertura": 0
+    },
+    "multipotencial": {
+      "n": 25,
+      "score_medio": 0.3446,
+      "resueltas": 0,
+      "cobertura": 0
+    },
+    "hibrido": {
+      "n": 25,
+      "score_medio": 0.4238,
+      "resueltas": 4,
+      "cobertura": 0
+    }
+  },
+  "tejido_resuelve": 4,
+  "mejor_celula_resuelve": 0,
+  "solo_tejido": 4,
+  "solo_celula": 0,
+  "discordantes": 4,
+  "p_binomial": 0.0625,
+  "prueba": "signos sobre pares discordantes: de las tareas en que solo una de las dos politicas resuelve, cuantas caen del lado del tejido (H0: p = 0,5)",
+  "control_negativo": {
+    "barajados": 20,
+    "semilla": 76,
+    "solo_tejido_medio": 0.55,
+    "solo_tejido_max": 2,
+    "real": 4
+  },
+  "por_tarea": {
+    "X-001": {
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "mejor_celula": 0.5669,
+      "tejido": 0.5534
+    },
+    "X-002": {
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "mejor_celula": 0.4671,
+      "tejido": 0.4114
+    },
+    "X-003": {
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "mejor_celula": 0.4553,
+      "tejido": 0.4114
+    },
+    "X-004": {
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "mejor_celula": 0.5024,
+      "tejido": 0.6455
+    },
+    "X-005": {
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "mejor_celula": 0.3918,
+      "tejido": 0.3185
+    },
+    "X-006": {
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "mejor_celula": 0.4161,
+      "tejido": 0.4161
+    },
+    "X-007": {
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "mejor_celula": 0.3262,
+      "tejido": 0.1766
+    },
+    "X-010": {
+      "requires": [
+        "codigo",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.3861,
+      "tejido": 0.3185
+    },
+    "X-011": {
+      "requires": [
+        "codigo",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.5548,
+      "tejido": 0.5548
+    },
+    "X-012": {
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "mejor_celula": 0.2415,
+      "tejido": 0.2263
+    },
+    "X-014": {
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "mejor_celula": 0.4161,
+      "tejido": 0.4161
+    },
+    "X-015": {
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "mejor_celula": 0.4566,
+      "tejido": 0.4114
+    },
+    "X-016": {
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "mejor_celula": 0.3637,
+      "tejido": 0.614
+    },
+    "X-017": {
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "mejor_celula": 0.2965,
+      "tejido": 0.4161
+    },
+    "X-018": {
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "mejor_celula": 0.3132,
+      "tejido": 0.1766
+    },
+    "X-019": {
+      "requires": [
+        "creatividad",
+        "razonamiento"
+      ],
+      "mejor_celula": 0.4833,
+      "tejido": 0.4463
+    },
+    "X-020": {
+      "requires": [
+        "creatividad",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.5584,
+      "tejido": 0.614
+    },
+    "X-022": {
+      "requires": [
+        "creatividad",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.4351,
+      "tejido": 0.4351
+    },
+    "X-023": {
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "mejor_celula": 0.4671,
+      "tejido": 0.4114
+    },
+    "X-024": {
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.4671,
+      "tejido": 0.4114
+    },
+    "X-025": {
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.5434,
+      "tejido": 0.5135
+    },
+    "X-026": {
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.4087,
+      "tejido": 0.6548
+    },
+    "X-027": {
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.4499,
+      "tejido": 0.4499
+    },
+    "X-028": {
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.4161,
+      "tejido": 0.4161
+    },
+    "X-029": {
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "mejor_celula": 0.3858,
+      "tejido": 0.1766
+    }
+  }
+}

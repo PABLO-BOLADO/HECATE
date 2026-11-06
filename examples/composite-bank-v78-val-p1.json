@@ -1,0 +1,1493 @@
+{
+  "generado_por": "scripts/measure-collective-intelligence.py",
+  "regla": "R57 · banco compuesto; R61 · roles declarados",
+  "total": 49,
+  "descartadas": 21,
+  "criterio": "compuesta = requires >= 2 dimensiones, >= 2 pasos dependientes y NINGUNA celula sola llega a 0.6 (medido, no supuesto)",
+  "roles": {
+    "qwen2.5-0.5b": "reserve",
+    "qwen2.5-coder-0.5b": "multipotential",
+    "smollm2-360m": "reserve",
+    "qwen2.5-3b": "specialist",
+    "smollm2-135m": "reserve",
+    "llama-3.2-3b": "multipotential"
+  },
+  "nichos": {
+    "qwen2.5-3b": [
+      "matematicas",
+      "razonamiento"
+    ]
+  },
+  "tareas": [
+    {
+      "id": "X-002",
+      "requires": [
+        "conocimiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k08",
+          "enunciado": "Cual es la capital de Alemania?",
+          "referencia": "Berlin"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c08",
+          "enunciado": "Como se escribe una lista por comprension en Python",
+          "referencia": "x for x in valores"
+        }
+      ],
+      "solucion_esperada": "Berlin x for x in valores",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4513,
+      "nota_tejido": 0.313
+    },
+    {
+      "id": "X-005",
+      "requires": [
+        "conocimiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k11",
+          "enunciado": "Cual es el simbolo quimico del oro?",
+          "referencia": "Au"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c11",
+          "enunciado": "Como se declara un diccionario vacio en Python",
+          "referencia": "d = {}"
+        }
+      ],
+      "solucion_esperada": "Au d = {}",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.2648,
+      "nota_tejido": 0.0993
+    },
+    {
+      "id": "X-006",
+      "requires": [
+        "depuracion",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d07",
+          "enunciado": "Codigo Python: total = texto dos mas el numero 2. Da TypeError. Cual es la causa?",
+          "referencia": "sumar texto y numero"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c07",
+          "enunciado": "Como se imprime por pantalla en Python",
+          "referencia": "print(valor)"
+        }
+      ],
+      "solucion_esperada": "sumar texto y numero print(valor)",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5846,
+      "nota_tejido": 0.5455
+    },
+    {
+      "id": "X-007",
+      "requires": [
+        "depuracion",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d08",
+          "enunciado": "Codigo Python: n = int de la cadena hola. Da ValueError. Cual es la causa?",
+          "referencia": "el texto no es un numero"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c08",
+          "enunciado": "Como se escribe una lista por comprension en Python",
+          "referencia": "x for x in valores"
+        }
+      ],
+      "solucion_esperada": "el texto no es un numero x for x in valores",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5214,
+      "nota_tejido": 0.5047
+    },
+    {
+      "id": "X-008",
+      "requires": [
+        "depuracion",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d09",
+          "enunciado": "Codigo Python: for i in range(len(l)): print(l[i + 1]). Falla en la ultima vuelta. Causa?",
+          "referencia": "indice fuera de rango"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c09",
+          "enunciado": "Como se escribe un match en Rust",
+          "referencia": "match valor { _ => () }"
+        }
+      ],
+      "solucion_esperada": "indice fuera de rango match valor { _ => () }",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5954,
+      "nota_tejido": 0.5467
+    },
+    {
+      "id": "X-009",
+      "requires": [
+        "depuracion",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d10",
+          "enunciado": "Codigo Python: open del fichero datos.txt sin mas. Da FileNotFoundError. Causa?",
+          "referencia": "el fichero no existe"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c10",
+          "enunciado": "Como se declara una struct en Rust",
+          "referencia": "struct Nombre { campo: tipo }"
+        }
+      ],
+      "solucion_esperada": "el fichero no existe struct Nombre { campo: tipo }",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5609,
+      "nota_tejido": 0.3942
+    },
+    {
+      "id": "X-010",
+      "requires": [
+        "depuracion",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d11",
+          "enunciado": "Codigo Rust: let s = String from a; let t = s; println de s. No compila. Causa?",
+          "referencia": "el valor se movio"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c11",
+          "enunciado": "Como se declara un diccionario vacio en Python",
+          "referencia": "d = {}"
+        }
+      ],
+      "solucion_esperada": "el valor se movio d = {}",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.421,
+      "nota_tejido": 0.3172
+    },
+    {
+      "id": "X-011",
+      "requires": [
+        "matematicas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m07",
+          "enunciado": "Cuanto es 3 mas 4 por 2?",
+          "referencia": "11"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c07",
+          "enunciado": "Como se imprime por pantalla en Python",
+          "referencia": "print(valor)"
+        }
+      ],
+      "solucion_esperada": "11 print(valor)",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4804,
+      "nota_tejido": 0.4277
+    },
+    {
+      "id": "X-012",
+      "requires": [
+        "matematicas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m08",
+          "enunciado": "Cual es el perimetro de un cuadrado de lado 5?",
+          "referencia": "20"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c08",
+          "enunciado": "Como se escribe una lista por comprension en Python",
+          "referencia": "x for x in valores"
+        }
+      ],
+      "solucion_esperada": "20 x for x in valores",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.2904,
+      "nota_tejido": 0.2526
+    },
+    {
+      "id": "X-013",
+      "requires": [
+        "matematicas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m09",
+          "enunciado": "Cual es el area de un rectangulo de 4 por 7?",
+          "referencia": "28"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c09",
+          "enunciado": "Como se escribe un match en Rust",
+          "referencia": "match valor { _ => () }"
+        }
+      ],
+      "solucion_esperada": "28 match valor { _ => () }",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5457,
+      "nota_tejido": 0.5609
+    },
+    {
+      "id": "X-015",
+      "requires": [
+        "matematicas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m11",
+          "enunciado": "Cuanto es 17 mas 25?",
+          "referencia": "42"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c11",
+          "enunciado": "Como se declara un diccionario vacio en Python",
+          "referencia": "d = {}"
+        }
+      ],
+      "solucion_esperada": "42 d = {}",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3138,
+      "nota_tejido": 0.0881
+    },
+    {
+      "id": "X-016",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r07",
+          "enunciado": "Continua la secuencia: 1 4 9 16",
+          "referencia": "25"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c07",
+          "enunciado": "Como se imprime por pantalla en Python",
+          "referencia": "print(valor)"
+        }
+      ],
+      "solucion_esperada": "25 print(valor)",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4925,
+      "nota_tejido": 0.422
+    },
+    {
+      "id": "X-017",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r08",
+          "enunciado": "Esta lloviendo y no quieres mojarte. Que usas?",
+          "referencia": "paraguas"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c08",
+          "enunciado": "Como se escribe una lista por comprension en Python",
+          "referencia": "x for x in valores"
+        }
+      ],
+      "solucion_esperada": "paraguas x for x in valores",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3898,
+      "nota_tejido": 0.2859
+    },
+    {
+      "id": "X-018",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r09",
+          "enunciado": "Continua la secuencia: 10 20 30",
+          "referencia": "40"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c09",
+          "enunciado": "Como se escribe un match en Rust",
+          "referencia": "match valor { _ => () }"
+        }
+      ],
+      "solucion_esperada": "40 match valor { _ => () }",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5443,
+      "nota_tejido": 0.6083
+    },
+    {
+      "id": "X-020",
+      "requires": [
+        "razonamiento",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r11",
+          "enunciado": "Continua la secuencia: 2 3 5 7 11",
+          "referencia": "13"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c11",
+          "enunciado": "Como se declara un diccionario vacio en Python",
+          "referencia": "d = {}"
+        }
+      ],
+      "solucion_esperada": "13 d = {}",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4251,
+      "nota_tejido": 0.1471
+    },
+    {
+      "id": "X-021",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h07",
+          "enunciado": "Cuanto es 9 por 9 mas 19? Usa la calculadora.",
+          "referencia": "calculator 100"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c07",
+          "enunciado": "Como se imprime por pantalla en Python",
+          "referencia": "print(valor)"
+        }
+      ],
+      "solucion_esperada": "calculator 100 print(valor)",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5439,
+      "nota_tejido": 0.4106
+    },
+    {
+      "id": "X-022",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h08",
+          "enunciado": "Cuanto es 250 dividido 5? Usa la calculadora.",
+          "referencia": "calculator 50"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c08",
+          "enunciado": "Como se escribe una lista por comprension en Python",
+          "referencia": "x for x in valores"
+        }
+      ],
+      "solucion_esperada": "calculator 50 x for x in valores",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4952,
+      "nota_tejido": 0.4242
+    },
+    {
+      "id": "X-023",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h09",
+          "enunciado": "Cuanto es 7 por 8? Usa la calculadora.",
+          "referencia": "calculator 56"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c09",
+          "enunciado": "Como se escribe un match en Rust",
+          "referencia": "match valor { _ => () }"
+        }
+      ],
+      "solucion_esperada": "calculator 56 match valor { _ => () }",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5722,
+      "nota_tejido": 0.543
+    },
+    {
+      "id": "X-024",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h10",
+          "enunciado": "Cuanto es 81 menos 19? Usa la calculadora.",
+          "referencia": "calculator 62"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c10",
+          "enunciado": "Como se declara una struct en Rust",
+          "referencia": "struct Nombre { campo: tipo }"
+        }
+      ],
+      "solucion_esperada": "calculator 62 struct Nombre { campo: tipo }",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5948,
+      "nota_tejido": 0.5514
+    },
+    {
+      "id": "X-025",
+      "requires": [
+        "uso_herramientas",
+        "codigo"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(codigo)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h11",
+          "enunciado": "Define entropia. Usa el diccionario.",
+          "referencia": "dictionary medida del desorden"
+        },
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c11",
+          "enunciado": "Como se declara un diccionario vacio en Python",
+          "referencia": "d = {}"
+        }
+      ],
+      "solucion_esperada": "dictionary medida del desorden d = {}",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4368,
+      "nota_tejido": 0.3927
+    },
+    {
+      "id": "X-026",
+      "requires": [
+        "creatividad",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x07",
+          "enunciado": "Inventa un nombre para una estrella",
+          "referencia": "chispa"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k07",
+          "enunciado": "Cual es la capital de Italia?",
+          "referencia": "Roma"
+        }
+      ],
+      "solucion_esperada": "chispa Roma",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5244,
+      "nota_tejido": 0.4907
+    },
+    {
+      "id": "X-029",
+      "requires": [
+        "creatividad",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x10",
+          "enunciado": "Inventa un nombre para una nave espacial",
+          "referencia": "errante"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k10",
+          "enunciado": "En que ano llego el ser humano a la Luna?",
+          "referencia": "1969"
+        }
+      ],
+      "solucion_esperada": "errante 1969",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4474,
+      "nota_tejido": 0.4159
+    },
+    {
+      "id": "X-030",
+      "requires": [
+        "creatividad",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x11",
+          "enunciado": "Escribe una frase sobre la lluvia",
+          "referencia": "golpea el cristal sin prisa"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k11",
+          "enunciado": "Cual es el simbolo quimico del oro?",
+          "referencia": "Au"
+        }
+      ],
+      "solucion_esperada": "golpea el cristal sin prisa Au",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4386,
+      "nota_tejido": 0.3344
+    },
+    {
+      "id": "X-031",
+      "requires": [
+        "depuracion",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d07",
+          "enunciado": "Codigo Python: total = texto dos mas el numero 2. Da TypeError. Cual es la causa?",
+          "referencia": "sumar texto y numero"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k07",
+          "enunciado": "Cual es la capital de Italia?",
+          "referencia": "Roma"
+        }
+      ],
+      "solucion_esperada": "sumar texto y numero Roma",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5644,
+      "nota_tejido": 0.4747
+    },
+    {
+      "id": "X-033",
+      "requires": [
+        "depuracion",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d09",
+          "enunciado": "Codigo Python: for i in range(len(l)): print(l[i + 1]). Falla en la ultima vuelta. Causa?",
+          "referencia": "indice fuera de rango"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k09",
+          "enunciado": "Cual es la capital de Portugal?",
+          "referencia": "Lisboa"
+        }
+      ],
+      "solucion_esperada": "indice fuera de rango Lisboa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4949,
+      "nota_tejido": 0.3737
+    },
+    {
+      "id": "X-034",
+      "requires": [
+        "depuracion",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d10",
+          "enunciado": "Codigo Python: open del fichero datos.txt sin mas. Da FileNotFoundError. Causa?",
+          "referencia": "el fichero no existe"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k10",
+          "enunciado": "En que ano llego el ser humano a la Luna?",
+          "referencia": "1969"
+        }
+      ],
+      "solucion_esperada": "el fichero no existe 1969",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4025,
+      "nota_tejido": 0.3036
+    },
+    {
+      "id": "X-035",
+      "requires": [
+        "depuracion",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d11",
+          "enunciado": "Codigo Rust: let s = String from a; let t = s; println de s. No compila. Causa?",
+          "referencia": "el valor se movio"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k11",
+          "enunciado": "Cual es el simbolo quimico del oro?",
+          "referencia": "Au"
+        }
+      ],
+      "solucion_esperada": "el valor se movio Au",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4163,
+      "nota_tejido": 0.2901
+    },
+    {
+      "id": "X-036",
+      "requires": [
+        "depuracion",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d07",
+          "enunciado": "Codigo Python: total = texto dos mas el numero 2. Da TypeError. Cual es la causa?",
+          "referencia": "sumar texto y numero"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x07",
+          "enunciado": "Inventa un nombre para una estrella",
+          "referencia": "chispa"
+        }
+      ],
+      "solucion_esperada": "sumar texto y numero chispa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5503,
+      "nota_tejido": 0.4257
+    },
+    {
+      "id": "X-038",
+      "requires": [
+        "depuracion",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d09",
+          "enunciado": "Codigo Python: for i in range(len(l)): print(l[i + 1]). Falla en la ultima vuelta. Causa?",
+          "referencia": "indice fuera de rango"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x09",
+          "enunciado": "Escribe la primera linea de un cuento de miedo",
+          "referencia": "la puerta se abrio sola"
+        }
+      ],
+      "solucion_esperada": "indice fuera de rango la puerta se abrio sola",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4545,
+      "nota_tejido": 0.3946
+    },
+    {
+      "id": "X-039",
+      "requires": [
+        "depuracion",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d10",
+          "enunciado": "Codigo Python: open del fichero datos.txt sin mas. Da FileNotFoundError. Causa?",
+          "referencia": "el fichero no existe"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x10",
+          "enunciado": "Inventa un nombre para una nave espacial",
+          "referencia": "errante"
+        }
+      ],
+      "solucion_esperada": "el fichero no existe errante",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5001,
+      "nota_tejido": 0.2816
+    },
+    {
+      "id": "X-040",
+      "requires": [
+        "depuracion",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d11",
+          "enunciado": "Codigo Rust: let s = String from a; let t = s; println de s. No compila. Causa?",
+          "referencia": "el valor se movio"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x11",
+          "enunciado": "Escribe una frase sobre la lluvia",
+          "referencia": "golpea el cristal sin prisa"
+        }
+      ],
+      "solucion_esperada": "el valor se movio golpea el cristal sin prisa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4615,
+      "nota_tejido": 0.3218
+    },
+    {
+      "id": "X-041",
+      "requires": [
+        "matematicas",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m07",
+          "enunciado": "Cuanto es 3 mas 4 por 2?",
+          "referencia": "11"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x07",
+          "enunciado": "Inventa un nombre para una estrella",
+          "referencia": "chispa"
+        }
+      ],
+      "solucion_esperada": "11 chispa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3316,
+      "nota_tejido": 0.4061
+    },
+    {
+      "id": "X-042",
+      "requires": [
+        "matematicas",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m08",
+          "enunciado": "Cual es el perimetro de un cuadrado de lado 5?",
+          "referencia": "20"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x08",
+          "enunciado": "Inventa un eslogan para una panaderia",
+          "referencia": "pan de cada dia"
+        }
+      ],
+      "solucion_esperada": "20 pan de cada dia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5678,
+      "nota_tejido": 0.5449
+    },
+    {
+      "id": "X-045",
+      "requires": [
+        "matematicas",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m11",
+          "enunciado": "Cuanto es 17 mas 25?",
+          "referencia": "42"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x11",
+          "enunciado": "Escribe una frase sobre la lluvia",
+          "referencia": "golpea el cristal sin prisa"
+        }
+      ],
+      "solucion_esperada": "42 golpea el cristal sin prisa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.547,
+      "nota_tejido": 0.4638
+    },
+    {
+      "id": "X-046",
+      "requires": [
+        "razonamiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r07",
+          "enunciado": "Continua la secuencia: 1 4 9 16",
+          "referencia": "25"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x07",
+          "enunciado": "Inventa un nombre para una estrella",
+          "referencia": "chispa"
+        }
+      ],
+      "solucion_esperada": "25 chispa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4678,
+      "nota_tejido": 0.4858
+    },
+    {
+      "id": "X-050",
+      "requires": [
+        "razonamiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r11",
+          "enunciado": "Continua la secuencia: 2 3 5 7 11",
+          "referencia": "13"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x11",
+          "enunciado": "Escribe una frase sobre la lluvia",
+          "referencia": "golpea el cristal sin prisa"
+        }
+      ],
+      "solucion_esperada": "13 golpea el cristal sin prisa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5831,
+      "nota_tejido": 0.4584
+    },
+    {
+      "id": "X-051",
+      "requires": [
+        "uso_herramientas",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h07",
+          "enunciado": "Cuanto es 9 por 9 mas 19? Usa la calculadora.",
+          "referencia": "calculator 100"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x07",
+          "enunciado": "Inventa un nombre para una estrella",
+          "referencia": "chispa"
+        }
+      ],
+      "solucion_esperada": "calculator 100 chispa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.412,
+      "nota_tejido": 0.3289
+    },
+    {
+      "id": "X-054",
+      "requires": [
+        "uso_herramientas",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h10",
+          "enunciado": "Cuanto es 81 menos 19? Usa la calculadora.",
+          "referencia": "calculator 62"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x10",
+          "enunciado": "Inventa un nombre para una nave espacial",
+          "referencia": "errante"
+        }
+      ],
+      "solucion_esperada": "calculator 62 errante",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4507,
+      "nota_tejido": 0.2932
+    },
+    {
+      "id": "X-055",
+      "requires": [
+        "uso_herramientas",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h11",
+          "enunciado": "Define entropia. Usa el diccionario.",
+          "referencia": "dictionary medida del desorden"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x11",
+          "enunciado": "Escribe una frase sobre la lluvia",
+          "referencia": "golpea el cristal sin prisa"
+        }
+      ],
+      "solucion_esperada": "dictionary medida del desorden golpea el cristal sin prisa",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4636,
+      "nota_tejido": 0.4035
+    },
+    {
+      "id": "X-056",
+      "requires": [
+        "matematicas",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m07",
+          "enunciado": "Cuanto es 3 mas 4 por 2?",
+          "referencia": "11"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d07",
+          "enunciado": "Codigo Python: total = texto dos mas el numero 2. Da TypeError. Cual es la causa?",
+          "referencia": "sumar texto y numero"
+        }
+      ],
+      "solucion_esperada": "11 sumar texto y numero",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5841,
+      "nota_tejido": 0.508
+    },
+    {
+      "id": "X-058",
+      "requires": [
+        "matematicas",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m09",
+          "enunciado": "Cual es el area de un rectangulo de 4 por 7?",
+          "referencia": "28"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d09",
+          "enunciado": "Codigo Python: for i in range(len(l)): print(l[i + 1]). Falla en la ultima vuelta. Causa?",
+          "referencia": "indice fuera de rango"
+        }
+      ],
+      "solucion_esperada": "28 indice fuera de rango",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4428,
+      "nota_tejido": 0.3994
+    },
+    {
+      "id": "X-059",
+      "requires": [
+        "matematicas",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m10",
+          "enunciado": "Cuanto es 2 elevado a 10?",
+          "referencia": "1024"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d10",
+          "enunciado": "Codigo Python: open del fichero datos.txt sin mas. Da FileNotFoundError. Causa?",
+          "referencia": "el fichero no existe"
+        }
+      ],
+      "solucion_esperada": "1024 el fichero no existe",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5431,
+      "nota_tejido": 0.4072
+    },
+    {
+      "id": "X-060",
+      "requires": [
+        "matematicas",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(matematicas)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m11",
+          "enunciado": "Cuanto es 17 mas 25?",
+          "referencia": "42"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d11",
+          "enunciado": "Codigo Rust: let s = String from a; let t = s; println de s. No compila. Causa?",
+          "referencia": "el valor se movio"
+        }
+      ],
+      "solucion_esperada": "42 el valor se movio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4434,
+      "nota_tejido": 0.308
+    },
+    {
+      "id": "X-063",
+      "requires": [
+        "razonamiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r09",
+          "enunciado": "Continua la secuencia: 10 20 30",
+          "referencia": "40"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d09",
+          "enunciado": "Codigo Python: for i in range(len(l)): print(l[i + 1]). Falla en la ultima vuelta. Causa?",
+          "referencia": "indice fuera de rango"
+        }
+      ],
+      "solucion_esperada": "40 indice fuera de rango",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5026,
+      "nota_tejido": 0.3916
+    },
+    {
+      "id": "X-064",
+      "requires": [
+        "razonamiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r10",
+          "enunciado": "Ningun pez es mamifero. La ballena es mamifero. Que se deduce?",
+          "referencia": "La ballena no es un pez"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d10",
+          "enunciado": "Codigo Python: open del fichero datos.txt sin mas. Da FileNotFoundError. Causa?",
+          "referencia": "el fichero no existe"
+        }
+      ],
+      "solucion_esperada": "La ballena no es un pez el fichero no existe",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5663,
+      "nota_tejido": 0.3546
+    },
+    {
+      "id": "X-065",
+      "requires": [
+        "razonamiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(razonamiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r11",
+          "enunciado": "Continua la secuencia: 2 3 5 7 11",
+          "referencia": "13"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d11",
+          "enunciado": "Codigo Rust: let s = String from a; let t = s; println de s. No compila. Causa?",
+          "referencia": "el valor se movio"
+        }
+      ],
+      "solucion_esperada": "13 el valor se movio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.412,
+      "nota_tejido": 0.4157
+    },
+    {
+      "id": "X-068",
+      "requires": [
+        "uso_herramientas",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h09",
+          "enunciado": "Cuanto es 7 por 8? Usa la calculadora.",
+          "referencia": "calculator 56"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d09",
+          "enunciado": "Codigo Python: for i in range(len(l)): print(l[i + 1]). Falla en la ultima vuelta. Causa?",
+          "referencia": "indice fuera de rango"
+        }
+      ],
+      "solucion_esperada": "calculator 56 indice fuera de rango",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5109,
+      "nota_tejido": 0.4868
+    },
+    {
+      "id": "X-069",
+      "requires": [
+        "uso_herramientas",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h10",
+          "enunciado": "Cuanto es 81 menos 19? Usa la calculadora.",
+          "referencia": "calculator 62"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d10",
+          "enunciado": "Codigo Python: open del fichero datos.txt sin mas. Da FileNotFoundError. Causa?",
+          "referencia": "el fichero no existe"
+        }
+      ],
+      "solucion_esperada": "calculator 62 el fichero no existe",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5308,
+      "nota_tejido": 0.2248
+    },
+    {
+      "id": "X-070",
+      "requires": [
+        "uso_herramientas",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(uso_herramientas)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h11",
+          "enunciado": "Define entropia. Usa el diccionario.",
+          "referencia": "dictionary medida del desorden"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d11",
+          "enunciado": "Codigo Rust: let s = String from a; let t = s; println de s. No compila. Causa?",
+          "referencia": "el valor se movio"
+        }
+      ],
+      "solucion_esperada": "dictionary medida del desorden el valor se movio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4452,
+      "nota_tejido": 0.3291
+    }
+  ]
+}

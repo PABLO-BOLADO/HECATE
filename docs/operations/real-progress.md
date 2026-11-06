@@ -1,4 +1,4 @@
-# Capacidad demostrada: 75,52 % — y la ronda 77 la **baja** 0,45 puntos
+# Capacidad demostrada: 74,52 % — la ronda 78 baja 1,00 punto y **mide mejor**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -8,23 +8,29 @@
 > cinco releases seguidos cuando una hipótesis se falsaba: de 37,56 a 36,56 por aprender que el
 > routing no funcionaba ([`progress-history.md`](progress-history.md),
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
-> un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
+> un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones y **veintidós ítems**.
+> Desde la ronda 78, uno de ellos es el banco compuesto.
 
-**CAPACIDAD: 75.52**
+**CAPACIDAD: 74.52**
 
-> **En la ronda 77 la cifra BAJA 0,45 puntos, y es lo correcto.** El `ttft` medido es **222,8 ms**
-> frente al umbral de **210** que fijó el [ADR 0083](../adr/0083-ttft-threshold-renegotiated.md), así
-> que el ítem `ttft_p50` (peso 0,05) deja de valer 1,000. El rango **dentro** de la tanda es del
-> **4,79 %**, así que no es ruido; la variación **entre** tandas del mismo binario es del **21,2 %**
-> (ADR 0083), así que tampoco es una regresión demostrable. **Las dos lecturas se publican** y la
-> cifra que manda es la de hoy.
+> **En la ronda 78 la cifra BAJA 1,00 punto y la caída se parte en dos, porque una mitad es una
+> decisión y la otra una medición:**
 >
-> **Y hay una razón estructural, escrita en el baseline de la ronda antes de medir:** el banco
-> compuesto **no está en la fórmula de capacidad**. El ítem `tareas_resueltas` lee el banco de 140.
-> Por eso todo el trabajo científico de la ronda 77 —banco 40 → 61, banco de validación, causa de la
-> banda 0,70, matriz A/B/C/D y paper— **vale 0,00 puntos por construcción**, no por haber salido mal.
-> Ese trabajo es real y está en el [ADR 0090](../adr/0090-release-v77.md); lo que no hace es mover
-> esta barra.
+> | componente | valor | naturaleza |
+> | --- | ---: | --- |
+> | **delta de definición** (R67) | **−0,89** | [ADR 0092](../adr/0092-capacity-includes-composite.md), decidido **antes** de medir |
+> | **delta de sistema** (`ttft`) | **−0,11** | **no atribuible**: 16,15 ms contra un instrumento que resuelve **30,4 ms** |
+>
+> **El delta de definición existe porque hasta la ronda 77 el banco compuesto no estaba en la
+> fórmula**, así que el trabajo científico de aquella ronda valía **0,00 puntos por construcción**. La
+> ronda 78 lo mete con **peso 0,04** —y con la regla de que un efecto que no se reproduce **vale
+> menos**: el ítem se pondera por la fracción de bancos que confirman, **1 de 2**, y aporta
+> **0,0574**. De 0,04 puntos posibles, el banco compuesto aporta **0,0023**.
+>
+> **Aplicar R67 baja la cifra, y es lo correcto.** Si el reparto nuevo la hubiera subido, habría que
+> sospechar del reparto. Lo que ha hecho la ronda es **medir mejor**, y medir mejor a veces baja el
+> número. La predicción se publicó en `prompt78-baseline.md` §4.2 antes de tocar el código y acertó al
+> dígito.
 
 > ⚠ **De los 2,81 puntos de esta ronda, 1,40 son del sistema y 1,40 son una renegociación.** El
 > [ADR 0083](../adr/0083-ttft-threshold-renegotiated.md) sube el umbral de `ttft` de 150 a 210 ms
@@ -52,14 +58,29 @@
 
 | dimensión | peso | estado | aporta | con umbrales de la `v4.0.4` |
 | --- | ---: | ---: | ---: | ---: |
-| Cobertura | 0,12 | 0,4217 | 0,0506 | igual |
+| Cobertura | 0,12 | **0,3483** | **0,0418** | igual |
 | Robustez | 0,12 | 0,9150 | 0,1098 | igual |
-| **Disponibilidad** | **0,12** | **0,6688** | **0,0803** | **0,3725 → 0,0447** |
+| **Disponibilidad** | **0,12** | **0,7225** | **0,0867** | **0,3725 → 0,0447** |
 | Eficiencia | 0,12 | 0,6217 | 0,0746 | igual |
-| **Velocidad** | **0,20** | **0,9000** | **0,1800** | **0,5750 → 0,1150** |
-| **Fiabilidad escalable** | **0,20** | **0,6685** | **0,1337** | igual |
+| **Velocidad** | **0,20** | **0,8940** | **0,1788** | **0,5750 → 0,1150** |
+| **Fiabilidad escalable** | **0,20** | **0,6685** | 0,1337 | igual |
 | Diagnóstico | 0,12 | 1,0000 | 0,1200 | igual |
-| | | | **0,7552** | **0,7043** |
+| | | | **0,7452** | **0,6762** |
+
+**Cobertura baja de 0,4217 a 0,3483 en la ronda 78, y no porque empeore el sistema:** el 0,12 de la
+dimensión se reparte ahora en **tres** ítems y `tareas_resueltas` baja de peso 0,06 a 0,02 para darle
+0,04 al banco compuesto ([ADR 0092](../adr/0092-capacity-includes-composite.md)). El ítem nuevo vale
+**0,0574** —7 de 61 ponderado por 1 de 2 bancos que confirman— y aporta **0,0023 puntos**.
+
+**Velocidad baja de 0,9000 a 0,8940** porque el `ttft` pasa de 222,8 a **226,15 ms** con la mediana de
+diez corridas, y ese movimiento (−0,11 puntos de capacidad) está **por debajo de la resolución del
+instrumento**: los 30,4 ms de `Δ` mínima frente a los 16,15 ms de diferencia (ADR 0097).
+
+**Y Disponibilidad no se movió en esta ronda; la fila estaba obsoleta.** El documento arrastraba
+`0,6688` / `0,0803` desde antes de que el `wifi.rs` llevara `interfaces_de_primera` a **1,000** en la
+ronda 76 —que fue **+1,40 puntos de sistema** y sí están contados en la capacidad total—. Con el valor
+vigente de la interfaz la fila es **0,7225 / 0,0867**, y se corrige aquí. **Lo que no cambia es la
+cifra que importa: `nodos_fisicos` sigue en 1 de 3.**
 
 Dos filas se mueven y por dos motivos distintos: **Disponibilidad** sube porque hay un transporte
 nuevo de verdad (`interfaces_de_primera` 0,400 → 0,600), y **Velocidad** porque el ADR 0066
@@ -81,6 +102,16 @@ renegoció `e2e_100` y `e2e_500`. Solo la primera es una mejora del sistema.
 | prompt 76, transporte wifi (T11) | 74,56 % | **+1,40 de sistema: `interfaces_de_primera` 0,800 → 1,000** |
 | prompt 76, ADR 0083 (ttft 150 → 210) | 75,97 % | **+1,40 de definición, no de sistema** |
 | prompt 77, `ttft` medido en 222,8 ms | **75,52 %** | **−0,45: el `ttft` incumple su umbral de 210** |
+| **prompt 78, R67: el banco compuesto en la fórmula** | **74,52 %** | **−0,89 de DEFINICIÓN: el 0,04 sale de `tareas_resueltas`; el efecto no se reproduce en un banco de dos** |
+
+**Y la lectura que manda para R38 no es la de la ronda, es la del release.** Con la vara de
+`v4.1.0` —**mismos umbrales**— el sistema pasa de **64,74 %** a **67,62 %**: **+2,88 ≥ +2,00**, y ese
+número **ya absorbe el −0,89 de R67**. Por eso el release es **`v4.2.0`** y no un parche
+([ADR 0100](../adr/0100-release-v78.md) §1.1).
+
+**Las dos cifras son ciertas a la vez:** la ronda baja 1,00 punto porque **entra en la fórmula algo
+que antes valía cero por construcción**, y el ciclo del release sube 2,88 porque el sistema, medido
+de la misma manera que hace tres releases, es mejor que entonces.
 
 **La subida de sistema de esta ronda es +1,40**, y la R38 pide +2,00: **no se cumple sin contar la
 renegociación**. Por eso el release es **`v4.1.1`**. La cifra de 75,97 % se publica porque es la que

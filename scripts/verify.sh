@@ -105,18 +105,23 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=53
-# Los tres totales de los modos parciales se recuentan con la misma regla que el total: siete
-# pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 48-5=43, 48-7=41 y
-# 48-5-7=36. Estuvieron en 17, 15 y 9 —tres de menos en los tres casos— por pasos anadidos sin
-# renumerar los modos parciales; el guardian del final lo detecto («se anunciaron 17 pasos y se
-# ejecutaron 20»). Se corrigio el numero, no el guardian. Al anadir un paso hay que mover los
-# CUATRO numeros a la vez.
+STEP_TOTAL=58
+# Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
+# que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
+# que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
+# exactamente lo que tiene que hacer.
+#
+# Ronda 78: los cinco pasos nuevos (R67 a R71) son incondicionales y las cuatro constantes pasan
+# de 53/48/36/46 a 58/53/41/51 — +5 en las cuatro.
+#
+# El comentario anterior decia «48-5=43, 48-7=41 y 48-5-7=36», que no cuadraba con las constantes
+# que habia (48 y 46): venia de una ronda anterior y se quedo ahi. Se corrige el texto para que no
+# vuelva a leerse como si cuadrara.
 #
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=48
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=53
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -125,9 +130,9 @@ STEP_TOTAL=53
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=36
+  STEP_TOTAL=41
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=46
+  STEP_TOTAL=51
 fi
 STEP=0
 STEP_START=0
@@ -916,6 +921,36 @@ if ! "$PY" scripts/check-rules.py --solo-banda070-causa; then
   die "banda-070-causa-v77.md no declara las tres hipotesis con su resultado"
 fi
 pass "banco, pool y coordinacion: tres hipotesis con resultado"
+
+section "capacidad · el banco compuesto entra en la formula (R67)"
+if ! "$PY" scripts/check-rules.py --solo-capacidad-compuesta; then
+  die "el banco compuesto no pesa >= 0,04 en compute-capacity.py o la suma de PESOS no es 1,00"
+fi
+pass "peso 0,04, suma 1,0000 y delta de definicion publicado"
+
+section "tejido · el banco de validacion es independiente (R68)"
+if ! "$PY" scripts/check-rules.py --solo-validacion-independiente; then
+  die "falta un banco, comparte tareas con el principal, o el informe no publica los dos p"
+fi
+pass "dos bancos, cero tareas compartidas y las dos cifras con su p"
+
+section "tejido · la composicion es por paso (R69)"
+if ! "$PY" scripts/check-rules.py --solo-composicion; then
+  die "faltan formulaciones en el arnes o el A/B no declara el criterio +0,03"
+fi
+pass "P1 a P4 implementadas, A/B publicado y la adoptada con criterio"
+
+section "latencia · el instrumento tiene resolucion (R70)"
+if ! "$PY" scripts/check-rules.py --solo-instrumento; then
+  die "menos de 10 repeticiones, cifra sin rango, o el umbral de ttft ya no es 210"
+fi
+pass "piso de ruido con rango y techo de resolucion declarado"
+
+section "roles · un especialista entra con criterio (R71)"
+if ! "$PY" scripts/check-rules.py --solo-especialistas; then
+  die "un especialista sin las tres condiciones medidas en A/B intercalado"
+fi
+pass "score, p y tokens: las tres, o el analisis del pool publicado"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

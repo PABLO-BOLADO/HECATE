@@ -101,6 +101,31 @@ Hoy no se puede decir. La distancia exacta:
 Requisito de salida de la `v5.0`: **especialización > 0 con el juez activo**, es decir, capturar
 parte de esos 0,0509 y demostrarlo con el mismo arnés que hoy dice +0,00 %.
 
+### 4.1 · El objetivo v3: lo que se mide desde la ronda 78
+
+Desde la ronda 78 la frase de arriba se sustituye por una **más pequeña y más falsable**
+([ADR 0091](adr/0091-objective-v3.md)):
+
+> **`T = n_tejido / total`** sobre un banco compuesto: tareas de dos pasos en las que **el tejido
+> acierta y la mejor célula sola falla**.
+
+La diferencia no es de redacción. La frase anterior medía una **ausencia de pérdida** («no empeora al
+escalar»); las rondas 74 y 77 falsaron esa formulación con cifras —`I(3) − I(2) = 0,0034`, y el
+efecto de la banda 0,60 apareció en un banco y **no se reprodujo** en otro (`7/61 p = 0,0078` frente
+a `1/49 p = 0,50`)—. Una ausencia que no se sostiene no es un producto. La frase nueva mide una
+**presencia** y se puede falsar con un número.
+
+Tres condiciones, las tres obligatorias, para que `T` cuente como capacidad:
+
+1. `p < 0,05` en el banco ampliado;
+2. `p < 0,05` en un **banco independiente** construido antes de ver el resultado
+   ([ADR 0093](adr/0093-independent-validation-bank.md));
+3. el **control negativo barajado no alcanza** el valor real.
+
+Si falla la 2, `T` **se pondera por la fracción de bancos que confirman** y eso resta capacidad
+([ADR 0092](adr/0092-capacity-includes-composite.md)). Un efecto que no se reproduce **vale menos**,
+y desde la ronda 78 la fórmula lo dice.
+
 **Por qué es difícil, dicho sin rodeos.** El techo no es el código: es el dato. El perfil de cada
 célula son cuatro constantes medidas con cinco sondas cada una. Con un perfil de esa resolución, la
 política no puede distinguir mejor que una constante, y con requisitos de calidad de oráculo se
@@ -112,6 +137,11 @@ premiaba la longitud y un loro ganaba 140 de 140 tareas ([ADR 0033](adr/0033-jud
 Ese juez ya no corre: en el camino de la petición está el juez por embeddings, que movió la nota
 **+10,68 puntos** y bajó los tokens un **51,3 %** (`metrica_24`). Sin ese cambio, cualquier medida de
 especialización habría sido una medida de verbosidad.
+
+**Y lo segundo que hay que arreglar, medido en la ronda 78:** el instrumento de latencia. Su piso de
+ruido entre diez corridas idénticas es del **13,45 %** —**30,4 ms** de resolución—, así que ninguna
+palanca de velocidad por debajo de eso es medible ([ADR 0097](adr/0097-latency-resolution-ceiling.md)).
+Antes de prometer velocidad hay que saber si el cronómetro la distingue de cero.
 
 ## 5. Lo que la visión larga NO exige
 

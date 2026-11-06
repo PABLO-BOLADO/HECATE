@@ -103,6 +103,27 @@ INTERFACES_EXIGIDAS = tuple(INTERFAZ_FICHERO)
 #: Nodos físicos que la visión a corto plazo declara.
 NODOS_OBJETIVO = 3
 
+#: Bancos compuestos que cuentan para `tareas_compuestas_resueltas` (R67, ADR 0092).
+#:
+#: El **primero** es el que da el valor base (`n_tejido / total`). El resto solo decide la
+#: ponderacion: R67 exige que, si el efecto se confirma en un banco y no en otro, el valor se
+#: multiplique por la fraccion de bancos que confirman. Con dos bancos y uno que confirma, el item
+#: vale la mitad. Es la forma de que un efecto que **no se reproduce** no puntue como si lo hiciera.
+#:
+#: **Se leen los artefactos de P1, no los de P2,** y el motivo importa: P1 es la formulacion que el
+#: producto ejecuta. P2 se midio en la ronda 78, **no se adopto** (composition-ab-v78.json) y su
+#: banco es mas grande porque su regla de puntuacion es mas blanda —76 tareas frente a 61—. Leer P2
+#: meteria en la formula un resultado de una formulacion que no esta en el camino de la peticion, y
+#: ademas con un denominador que no es el del producto. Seria la misma trampa que la ronda 78
+#: desmonta en su informe de composicion: confundir «el banco crecio» con «la formula mejoro».
+BANCOS_COMPUESTOS = (
+    "collective-intelligence-v78-p1.json",
+    "collective-intelligence-v78-val-p1.json",
+)
+
+#: `p` por debajo del cual se considera que un banco **confirma** el efecto (R68).
+P_CONFIRMA = 0.05
+
 #: Pesos declarados UNA vez. No se ajustan al resultado; la sensibilidad se publica en el diseño.
 #:
 #: Reparto de esta ronda (prompt 73, T5): siete dimensiones.
@@ -120,9 +141,18 @@ NODOS_OBJETIVO = 3
 #: medidor sin freno no mide.
 #: El reparto 5 x 12 % + 20 % + 20 % suma 100 % y deja el freno donde estaba.
 PESOS: dict[str, float] = {
-    # Cobertura · 0,12
+    # Cobertura · 0,12 · repartida en TRES items desde R67 (prompt 78, ADR 0092).
+    #
+    # Antes: calidad_del_banco 0,06 + tareas_resueltas 0,06. El banco compuesto no aparecia en
+    # ningun item, asi que el trabajo cientifico de la ronda 77 valia 0,00 puntos POR
+    # CONSTRUCCION. R67 lo mete aqui y el 0,04 se toma de `tareas_resueltas` y de ningun otro
+    # sitio: los dos miden lo mismo (cuantas tareas se resuelven) sobre bancos distintos, asi que
+    # el reparto no cambia el peso de ninguna otra dimension ni favorece a un item que este alto.
+    # Reescalar todo por 0,96 habria bajado la cifra ~3 puntos sin que nada empeorase; quitarle
+    # peso a un item que vale 1,000 habria creado el incentivo de deshacer el cambio.
     "calidad_del_banco": 0.06,
-    "tareas_resueltas": 0.06,
+    "tareas_resueltas": 0.02,
+    "tareas_compuestas_resueltas": 0.04,
     # Robustez · 0,12
     "tests_en_verde": 0.05,
     "supervivencia_al_fallo": 0.05,
@@ -162,6 +192,7 @@ PESOS: dict[str, float] = {
 DIMENSIONES: dict[str, str] = {
     "calidad_del_banco": "Cobertura",
     "tareas_resueltas": "Cobertura",
+    "tareas_compuestas_resueltas": "Cobertura",
     "tests_en_verde": "Robustez",
     "supervivencia_al_fallo": "Robustez",
     "estabilidad_de_la_politica": "Robustez",
@@ -238,6 +269,59 @@ def estado_por_meta_inversa(real: float, meta: float) -> float:
     if meta <= 0:
         return 1.0
     return acotar(real / meta)
+
+
+def valor_del_banco_compuesto() -> tuple[float, str]:
+    """Valor de `tareas_compuestas_resueltas`: lo que resuelve el tejido y ninguna celula (R67).
+
+    # Como se calcula, y por que asi
+
+    Tres piezas, en este orden:
+
+    1. **El valor base** es `tejido_resuelve / total` del primer banco declarado en
+       `BANCOS_COMPUESTOS`. Ese banco es el ampliado, el que se construyo para buscar el efecto.
+    2. **La confirmacion** se cuenta con `p_binomial < P_CONFIRMA` en **cada** banco leido.
+    3. **La ponderacion** multiplica el valor base por `confirmaciones / len(BANCOS_COMPUESTOS)`.
+       El denominador es **siempre 2**, aunque solo exista un banco: un efecto medido en un solo
+       banco **no es un efecto reproducido**, y R68 exige los dos. Con un banco que confirma, el
+       item vale la mitad; con dos, el valor entero; con ninguno, cero.
+
+    # El caso en que los ficheros de la ronda todavia no existen
+
+    Si no hay ningun `collective-intelligence-v78*.json`, se usan los de la ronda 77. **No es un
+    stub**: es la misma medicion sobre los ultimos datos medidos, y la fuente que se publica en la
+    tabla **nombra el fichero que se leyo**, asi que quien lea la cifra ve de donde sale. El dia
+    que el script de la ronda escriba los suyos, esto los usa sin tocar nada.
+    """
+    candidatos = list(BANCOS_COMPUESTOS)
+    if not any((EJEMPLOS / nombre).exists() for nombre in candidatos):
+        candidatos = [
+            "collective-intelligence-v77.json",
+            "collective-intelligence-v77-val.json",
+        ]
+
+    leidos: list[tuple[str, dict]] = []
+    for nombre in candidatos:
+        ruta = EJEMPLOS / nombre
+        if ruta.exists():
+            leidos.append((nombre, leer_json(ruta)))
+    if not leidos:
+        return fuente_ausente(candidatos[0])
+
+    nombre_base, banco_base = leidos[0]
+    total = int(banco_base["tareas"])
+    if total <= 0:
+        return 0.0, f"examples/{nombre_base} -> tareas = {total}: banco vacio, estado 0"
+
+    base = int(banco_base["tejido_resuelve"]) / total
+    confirman = sum(1 for _, banco in leidos if float(banco["p_binomial"]) < P_CONFIRMA)
+    fraccion = confirman / len(BANCOS_COMPUESTOS)
+    valor = acotar(base * fraccion)
+    return valor, (
+        f"examples/{nombre_base} -> tejido_resuelve / tareas = "
+        f"{banco_base['tejido_resuelve']}/{total} x {confirman}/{len(BANCOS_COMPUESTOS)} bancos "
+        f"que confirman (p < {P_CONFIRMA})"
+    )
 
 
 def fuente_ausente(nombre: str) -> tuple[float, str]:
@@ -408,7 +492,7 @@ def recuento_de_tickets() -> dict:
 
 
 def calcular() -> list[Item]:
-    """Mide los veintiun items desde sus fuentes y los devuelve con su peso."""
+    """Mide los veintidos items desde sus fuentes y los devuelve con su peso."""
     activa = politica_activa()
     rescored = leer_json(EJEMPLOS / "emergence-rescored.json")
     metrica = orientada_a_0_7(rescored)
@@ -430,6 +514,7 @@ def calcular() -> list[Item]:
             metrica["resueltas_mejor_celda"] / metrica["total"],
             "examples/emergence-rescored.json -> metricas['0.7'].resueltas_mejor_celda / total",
         ),
+        "tareas_compuestas_resueltas": valor_del_banco_compuesto(),
         "tests_en_verde": (
             1.0,
             "bash scripts/verify.sh (si falla, el paso 26 ni se ejecuta)",

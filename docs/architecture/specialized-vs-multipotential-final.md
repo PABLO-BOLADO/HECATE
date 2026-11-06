@@ -57,7 +57,12 @@ todo y **redundancia 0**, que es justo lo que la distingue de las otras tres (qu
 **Que D dé 0 es la prueba de que el instrumento distingue «hay tejido» de «no hay tejido».** Si D
 empatara con C, la matriz estaría midiendo otra cosa.
 
-## 3 · La dimensión que no se midió como se debía, y se declara
+## 3 · La dimensión que no se midió como se debía, y ya está medida
+
+> **Actualización de la ronda 78.** Lo que sigue en este párrafo era cierto al cerrar la ronda 77.
+> La fiabilidad a fallo **ya está medida** y está en §3.1: se retira una célula del pool y se cuenta
+> cuántas de las 140 tareas siguen teniendo quién las resuelva. El ticket `V77-4` se cierra con esa
+> cifra, no con una promesa.
 
 La **fiabilidad a fallo** se ha medido como «tareas resueltas / tareas totales», que es **cobertura
 disfrazada**. La medición correcta —retirar una célula y ver cuántas tareas sobreviven— **no se
@@ -67,6 +72,49 @@ tres dimensiones en esta ronda.
 **Se publica como lo que es:** una aproximación, no una medición de fiabilidad. Y por eso la
 decisión de §4 **no se apoya en esa columna**: se apoya en score y cobertura, que sí están medidos, y
 son 2 de 3 — el mínimo que R64 exige.
+
+### 3.1 · La fiabilidad a fallo, medida (ronda 78)
+
+- **Reproducir:** `python scripts/measure-failover-cells.py`
+- **Artefacto:** [`examples/failover-cells-v78.json`](../../examples/failover-cells-v78.json)
+
+Se retira una célula del pool y se cuenta cuántas de las **140** tareas siguen teniendo al menos una
+célula que las resuelva con nota ≥ 0,70.
+
+| célula retirada | cobertura tras el fallo | tareas que se pierden | % del banco |
+| --- | ---: | ---: | ---: |
+| `qwen2.5-0.5b` | 0,3000 | **0** | 0,00 % |
+| `qwen2.5-coder-0.5b` | 0,3000 | **0** | 0,00 % |
+| `smollm2-360m` | 0,3000 | **0** | 0,00 % |
+| `smollm2-135m` | 0,2929 | 1 | 0,71 % |
+| `llama-3.2-3b` | 0,2857 | 2 | 1,43 % |
+| **`qwen2.5-3b`** | **0,1071** | **27** | **19,29 %** |
+
+| | valor |
+| --- | ---: |
+| cobertura del pool completo | **42 de 140 = 30,00 %** |
+| **mediana de cobertura tras fallo** | **0,2964** |
+| peor cobertura tras fallo | **0,1071** |
+
+**Tres cosas, y la tercera es un riesgo del sistema:**
+
+1. **Tres células no aportan cobertura**: se pueden retirar sin perder ni una tarea. Aportan
+   capacidad, no redundancia.
+2. **La mediana (0,2964) es casi la cobertura completa (0,3000)**, así que el pool *parece* muy
+   redundante.
+3. **Y no lo es donde importa.** Retirar `qwen2.5-3b` hunde la cobertura al **10,71 %**: **27 tareas
+   dependen solo de él**. Es el mismo especialista que hace falta para que la configuración A valga
+   algo, así que el tejido depende de **una sola célula tanto para especializar como para cubrir**.
+
+**La redundancia del especialista es 0.** Esa es la cifra que la matriz tenía aproximada y ahora
+está medida.
+
+**Validación cruzada con lo ya publicado:** [`real-progress.md`](../../operations/real-progress.md)
+§2 dice «**5 de 6 células quitables sin perder > 5 %**» (`metrica_23`). Con el umbral del 5 % que usa
+esa métrica, la medición de arriba **coincide**: cinco células pierden 2 tareas o menos (≤ 1,43 %) y
+solo `qwen2.5-3b` pierde 27 (19,29 %). Con el umbral **más estricto** de «no perder ni una», son
+**3 de 6**. Las dos cifras son ciertas con su umbral declarado y se publican las dos; la primera
+responde a «¿se puede retirar sin que importe?» y la segunda a «¿hay redundancia exacta?».
 
 ## 4 · La decisión
 

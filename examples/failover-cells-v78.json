@@ -1,0 +1,61 @@
+{
+  "regla": "R64 · ADR 0086 · tercera dimension medida, no aproximada",
+  "tareas": 140,
+  "celdas": [
+    "llama-3.2-3b",
+    "qwen2.5-0.5b",
+    "qwen2.5-3b",
+    "qwen2.5-coder-0.5b",
+    "smollm2-135m",
+    "smollm2-360m"
+  ],
+  "umbral_resuelve": 0.7,
+  "pool_completo_resueltas": 42,
+  "pool_completo_cobertura": 0.3,
+  "peor_cobertura_tras_fallo": 0.1071,
+  "mediana_cobertura_tras_fallo": 0.2964,
+  "celulas_que_no_pierden_ninguna": [
+    "qwen2.5-0.5b",
+    "qwen2.5-coder-0.5b",
+    "smollm2-360m"
+  ],
+  "por_celula": [
+    {
+      "retirada": "qwen2.5-0.5b",
+      "cobertura_tras_fallo": 0.3,
+      "tareas_que_pierde": 0,
+      "dependencia_exclusiva_pct": 0.0
+    },
+    {
+      "retirada": "qwen2.5-coder-0.5b",
+      "cobertura_tras_fallo": 0.3,
+      "tareas_que_pierde": 0,
+      "dependencia_exclusiva_pct": 0.0
+    },
+    {
+      "retirada": "smollm2-360m",
+      "cobertura_tras_fallo": 0.3,
+      "tareas_que_pierde": 0,
+      "dependencia_exclusiva_pct": 0.0
+    },
+    {
+      "retirada": "smollm2-135m",
+      "cobertura_tras_fallo": 0.2929,
+      "tareas_que_pierde": 1,
+      "dependencia_exclusiva_pct": 0.71
+    },
+    {
+      "retirada": "llama-3.2-3b",
+      "cobertura_tras_fallo": 0.2857,
+      "tareas_que_pierde": 2,
+      "dependencia_exclusiva_pct": 1.43
+    },
+    {
+      "retirada": "qwen2.5-3b",
+      "cobertura_tras_fallo": 0.1071,
+      "tareas_que_pierde": 27,
+      "dependencia_exclusiva_pct": 19.29
+    }
+  ],
+  "nota": "Una celula que no pierde ninguna tarea no aporta redundancia: aporta capacidad. La redundancia del pool es la mediana de cobertura tras fallo, no el maximo."
+}

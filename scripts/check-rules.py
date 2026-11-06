@@ -1230,6 +1230,34 @@ def regla_61_roles() -> bool:
 # columnas, cuantas secciones, cuantas hipotesis), no la presencia de un termino, porque un adjetivo
 # no es una medicion.
 
+# --- Ronda 78 (R67 a R71) ------------------------------------------------------------------
+#
+# Cinco reglas nuevas, y las cinco comprueban **estructura o aritmetica**, nunca la presencia de un
+# adjetivo. La leccion de la ronda 77: un check que busca una palabra suelta da verde con un
+# documento que la menciona de pasada.
+
+ACTUALIZACION_CAPACIDAD = ("docs", "operations", "capacity-delta-v78.md")
+INFORME_COLECTIVA_V78 = ("docs", "benchmarks", "collective-intelligence-v78.md")
+COMPOSICION_V78 = ("docs", "benchmarks", "composicion-por-paso-v78.md")
+INSTRUMENTO_V78 = ("docs", "benchmarks", "instrumento-latencia-v78.md")
+ESPECIALISTAS_V78 = ("docs", "benchmarks", "especialistas-v78.md")
+
+#: Los dos bancos compuestos con los que mide la ronda 78. **No se construye un banco nuevo**, y es
+#: deliberado: la ronda cambia la REGLA DE PUNTUACION, no los datos. Eso es una proteccion mas
+#: fuerte que construir un banco nuevo, porque un banco fijado en la ronda 77 no se puede afinar
+#: contra el resultado de la 78.
+BANCOS_COMPUESTOS_V78 = ("composite-bank-v77.json", "composite-bank-v77-val.json")
+
+#: Formulaciones de composicion que el arnes tiene que implementar (ADR 0094). Las cuatro existen o
+#: el A/B no compara nada.
+FORMULACIONES_COMPOSICION = ("p1", "p2", "p3", "p4")
+
+#: Condiciones que un especialista tiene que cumplir para entrar (ADR 0096).
+CONDICIONES_ESPECIALISTA = ("score", "p", "tokens")
+
+#: Umbral de `ttft_p50` que **no se toca** (ADR 0095). Se nombra aqui para que bajarlo rompa.
+UMBRAL_TTFT_FIJO = 210.0
+
 INFORME_COLECTIVA_V77 = ("docs", "benchmarks", "collective-intelligence-v77.md")
 MATRIZ_ESPECIALIZACION = ("docs", "architecture", "specialized-vs-multipotential-final.md")
 PAPER = ("paper", "hecate-v4.2.0-draft.md")
@@ -1465,6 +1493,303 @@ def regla_66_banda070_causa() -> bool:
     return True
 
 
+def regla_67_capacidad_compuesta() -> bool:  # noqa: PLR0911
+    """R67: el banco compuesto entra en la capacidad con peso >= 0,04 y la suma sigue en 1,00.
+
+    Tres comprobaciones, y la tercera es la que evita el autoengano: si el 0,04 se suma sin quitar
+    nada, la suma de `PESOS` pasa de 1,00 y la capacidad se infla un 4 % sola. La aritmetica se lee
+    del fichero, no de una copia.
+    """
+    fuente = _texto("scripts/compute-capacity.py")
+    if not fuente:
+        return _falla(
+            "regla 67",
+            "no puedo leer compute-capacity.py",
+            ["scripts/compute-capacity.py"],
+        )
+
+    emparejado = re.search(r'"tareas_compuestas_resueltas":\s*([0-9.]+)', fuente)
+    if not emparejado:
+        return _falla(
+            "regla 67",
+            "compute-capacity.py no declara el item `tareas_compuestas_resueltas`",
+            ["sin ese item el banco compuesto vale 0,00 puntos por construccion"],
+        )
+    peso = float(emparejado.group(1))
+    if peso < 0.04:
+        return _falla(
+            "regla 67",
+            f"el item pesa {peso:.3f} y R67 exige >= 0,04",
+            ["subirlo es decision del ADR 0092, no de la comodidad"],
+        )
+
+    bloque = re.search(r"PESOS:\s*dict\[str, float\]\s*=\s*\{(.*?)\n\}", fuente, re.DOTALL)
+    if not bloque:
+        return _falla(
+            "regla 67",
+            "no encuentro el diccionario PESOS",
+            ["scripts/compute-capacity.py"],
+        )
+    pesos = [float(x) for x in re.findall(r":\s*([0-9]+\.[0-9]+)\s*,", bloque.group(1))]
+    suma = round(sum(pesos), 6)
+    if abs(suma - 1.0) > 1e-6:
+        return _falla(
+            "regla 67",
+            f"la suma de PESOS es {suma:.4f} y tiene que ser 1,0000",
+            [f"{len(pesos)} items; anadir peso sin quitarlo infla la capacidad"],
+        )
+
+    if "collective-intelligence-v78" not in fuente and "BANCOS_COMPUESTOS" not in fuente:
+        return _falla(
+            "regla 67",
+            "el item nuevo no lee ningun banco compuesto",
+            ["la fuente tiene que nombrar el banco o la constante que lo declara"],
+        )
+
+    ruta = RAIZ.joinpath(*ACTUALIZACION_CAPACIDAD)
+    if not ruta.is_file():
+        return _falla(
+            "regla 67",
+            "falta la actualizacion de capacidad de la ronda",
+            ["/".join(ACTUALIZACION_CAPACIDAD)],
+        )
+    texto = _plano(ruta.read_text(encoding="utf-8"))
+    if "definicion" not in texto or "sistema" not in texto:
+        return _falla(
+            "regla 67",
+            "la actualizacion no separa el delta de definicion del delta de sistema",
+            ["aplicar R67 baja la cifra; publicarlo como sistema seria mentir sobre el sistema"],
+        )
+
+    print(
+        f"  . capacidad compuesta: peso {peso:.2f}, suma {suma:.4f}, delta de definicion publicado"
+    )
+    return True
+
+
+def regla_68_validacion_independiente() -> bool:  # noqa: PLR0911
+    """R68: dos bancos con cero tareas de origen compartidas y el informe con los dos `p`.
+
+    # Que se comprueba, y que se dejo de comprobar
+
+    La primera version miraba `task_id`. **Los bancos no tienen ese campo**: tienen `id`, y las
+    etiquetas `id` **colisionan** entre bancos (33 de ellas) porque se numeran por posicion, no por
+    contenido. Acusar de dependencia por un id repetido habria sido un falso positivo de manual.
+
+    La independencia real esta en **`tarea_de_origen`**: las tareas de una sola celula que se
+    componen. Medido: el ampliado usa 39 y la validacion 35, y **no comparten ninguna**. Eso es lo
+    que hay que exigir, porque es lo que hace que un efecto encontrado en uno no se pueda deber a la
+    misma tarea vista dos veces.
+    """
+    bancos: list[dict] = []
+    for nombre in BANCOS_COMPUESTOS_V78:
+        datos = _json_de_ejemplos(nombre)
+        if not datos:
+            return _falla(
+                "regla 68",
+                f"falta el banco {nombre}",
+                ["sin dos bancos no hay reproduccion que comprobar"],
+            )
+        bancos.append(datos)
+
+    fuentes = [
+        {str(p["tarea_de_origen"]) for t in banco.get("tareas", []) for p in t["pasos"]}
+        for banco in bancos
+    ]
+    if not fuentes[0] or not fuentes[1]:
+        return _falla(
+            "regla 68",
+            "algun banco no declara tareas de origen",
+            ["pasos[].tarea_de_origen"],
+        )
+    comunes = sorted(fuentes[0] & fuentes[1])
+    if comunes:
+        return _falla(
+            "regla 68",
+            f"{len(comunes)} tareas de origen estan en los dos bancos",
+            comunes[:8],
+        )
+
+    ruta = RAIZ.joinpath(*INFORME_COLECTIVA_V78)
+    if not ruta.is_file():
+        return _falla(
+            "regla 68",
+            "falta el informe de inteligencia colectiva de la ronda",
+            ["/".join(INFORME_COLECTIVA_V78)],
+        )
+    crudo = ruta.read_text(encoding="utf-8")
+    plano = _plano(crudo)
+    if plano.count("p = ") + plano.count("p=") < 2:
+        return _falla(
+            "regla 68",
+            "el informe no publica los dos valores de p",
+            ["uno por banco; publicar solo el que confirma es elegir el umbral que conviene"],
+        )
+    if "fragil" not in plano:
+        return _falla(
+            "regla 68",
+            "el informe no declara la fragilidad del efecto",
+            ["si un banco no reproduce, la palabra «fragil» va en el titulo"],
+        )
+
+    print(
+        "  . validacion independiente: "
+        f"{len(fuentes[0])} y {len(fuentes[1])} tareas de origen, 0 compartidas"
+    )
+    return True
+
+
+def regla_69_composicion() -> bool:  # noqa: PLR0911
+    """R69: las cuatro formulaciones en el arnes, el A/B y la adoptada con criterio."""
+    fuente = _texto("scripts/measure-collective-intelligence.py")
+    if not fuente:
+        return _falla(
+            "regla 69",
+            "no puedo leer el arnes de medicion",
+            ["scripts/measure-collective-intelligence.py"],
+        )
+    en_minusculas = fuente.lower()
+    faltan = [f for f in FORMULACIONES_COMPOSICION if f"componer_{f}" not in en_minusculas]
+    if faltan:
+        return _falla(
+            "regla 69",
+            f"faltan {len(faltan)} de las cuatro formulaciones en el arnes",
+            [f"componer_{f}" for f in faltan],
+        )
+
+    ruta = RAIZ.joinpath(*COMPOSICION_V78)
+    if not ruta.is_file():
+        return _falla("regla 69", "falta el informe de composicion", ["/".join(COMPOSICION_V78)])
+    crudo = ruta.read_text(encoding="utf-8")
+    plano = _plano(crudo)
+    columnas = _columnas_de_tabla(crudo)
+    if columnas < 4:
+        return _falla(
+            "regla 69",
+            f"la tabla del A/B tiene {columnas} columnas y hacen falta 4",
+            ["formulacion, score, resueltas y veredicto: sin las cuatro no hay comparacion"],
+        )
+    if "0,03" not in crudo and "0.03" not in crudo:
+        return _falla(
+            "regla 69",
+            "el informe no declara el criterio de victoria +0,03",
+            ["el criterio se escribe antes de medir (ADR 0094 §3)"],
+        )
+    if "adopta" not in plano:
+        return _falla(
+            "regla 69",
+            "el informe no dice que formulacion se adopta",
+            ["y si no se adopta ninguna, lo dice con esas palabras"],
+        )
+
+    print(f"  . composicion: 4 formulaciones, tabla de {columnas} columnas, criterio publicado")
+    return True
+
+
+def regla_70_instrumento() -> bool:  # noqa: PLR0911
+    """R70: la latencia se publica con su rango, o con el techo de resolucion declarado.
+
+    Y el umbral de `ttft_p50` sigue siendo 210: bajarlo para que el item vuelva a 1,000 es la forma
+    mas rapida de que la capacidad suba sin que el sistema mejore.
+    """
+    fuente = _texto("scripts/compute-capacity.py")
+    if f'ttft_ms", {UMBRAL_TTFT_FIJO}' not in fuente:
+        return _falla(
+            "regla 70",
+            f"el umbral de ttft_p50 ya no es {UMBRAL_TTFT_FIJO}",
+            ["ADR 0095: un test que falla se arregla, no se marca"],
+        )
+
+    latencia = _json_de_ejemplos("api-latency.json")
+    if not latencia:
+        return _falla("regla 70", "falta examples/api-latency.json", ["sin latencia medida"])
+    repeticiones = latencia.get("repeticiones") or latencia.get("corridas")
+    if repeticiones is None:
+        repetibilidad = latencia.get("repetibilidad", {})
+        repeticiones = repetibilidad.get("repeticiones") or repetibilidad.get("corridas")
+    if not isinstance(repeticiones, int) or repeticiones < 10:
+        return _falla(
+            "regla 70",
+            f"api-latency.json declara {repeticiones!r} repeticiones y R70 exige >= 10",
+            ["con menos no se puede establecer el piso de ruido entre corridas"],
+        )
+
+    ruta = RAIZ.joinpath(*INSTRUMENTO_V78)
+    if not ruta.is_file():
+        return _falla(
+            "regla 70",
+            "falta el informe del instrumento de latencia",
+            ["/".join(INSTRUMENTO_V78)],
+        )
+    crudo = ruta.read_text(encoding="utf-8")
+    plano = _plano(crudo)
+    if "%" not in crudo:
+        return _falla(
+            "regla 70",
+            "el informe no publica el piso de ruido en porcentaje",
+            ["una latencia sin su rango es una cifra sin instrumento"],
+        )
+    if "rango" not in plano:
+        return _falla(
+            "regla 70",
+            "el informe no publica el rango junto a la cifra",
+            ["mediana ± rango"],
+        )
+    if "techo" not in plano and "resolucion" not in plano:
+        return _falla(
+            "regla 70",
+            "el informe no declara el techo de resolucion del instrumento",
+            ["si el piso sigue > 5 %, la Delta minima detectable se escribe"],
+        )
+
+    print(f"  . instrumento: {repeticiones} repeticiones, rango y techo de resolucion publicados")
+    return True
+
+
+def regla_71_especialistas() -> bool:
+    """R71: cada especialista anadido tiene las tres condiciones; si no se anadio, el analisis.
+
+    Las tres —score, `p`, tokens— son las de ADR 0096. Un especialista con score y sin tokens
+    medidos puede estar costando el triple, y eso no es una capacidad, es una factura.
+    """
+    ruta = RAIZ.joinpath(*ESPECIALISTAS_V78)
+    if not ruta.is_file():
+        return _falla(
+            "regla 71",
+            "falta el analisis de especialistas",
+            ["/".join(ESPECIALISTAS_V78)],
+        )
+    crudo = ruta.read_text(encoding="utf-8")
+    plano = _plano(crudo)
+
+    if "no se anade" in plano or "no se anadio" in plano or "ninguna" in plano:
+        if "pool" not in plano:
+            return _falla(
+                "regla 71",
+                "dice que no anade ninguna celula pero no publica el analisis del pool",
+                ["no anadir es un resultado, pero hay que ensenar por que"],
+            )
+        print("  . especialistas: no se anadio ninguna, con el analisis del pool publicado")
+        return True
+
+    faltan = [c for c in CONDICIONES_ESPECIALISTA if c not in plano]
+    if faltan:
+        return _falla(
+            "regla 71",
+            f"faltan {len(faltan)} de las tres condiciones en el analisis",
+            faltan,
+        )
+    if "intercalado" not in plano:
+        return _falla(
+            "regla 71",
+            "el A/B no se declara intercalado",
+            ["R3: las dos variantes en la misma sesion o no hay medicion"],
+        )
+
+    print("  . especialistas: las tres condiciones medidas en A/B intercalado")
+    return True
+
+
 COMPROBACIONES_OBJETIVO = (("regla 0 · el objetivo a fuego", regla_0_objetivo),)
 COMPROBACIONES_COLECTIVA = (("regla 57 · banco compuesto", regla_57_banco_compuesto),)
 COMPROBACIONES_REMEDICION = (
@@ -1480,6 +1805,15 @@ COMPROBACIONES_BANDAS = (("regla 63 · dos bandas declaradas", regla_63_bandas),
 COMPROBACIONES_MATRIZ = (("regla 64 · matriz A/B/C/D", regla_64_matriz),)
 COMPROBACIONES_PAPER = (("regla 65 · paper con las ocho secciones", regla_65_paper),)
 COMPROBACIONES_BANDA070 = (("regla 66 · banda 0,70 por causa", regla_66_banda070_causa),)
+COMPROBACIONES_CAPACIDAD_COMPUESTA = (
+    ("regla 67 · el banco compuesto en la capacidad", regla_67_capacidad_compuesta),
+)
+COMPROBACIONES_VALIDACION = (
+    ("regla 68 · validacion independiente", regla_68_validacion_independiente),
+)
+COMPROBACIONES_COMPOSICION = (("regla 69 · composicion por paso", regla_69_composicion),)
+COMPROBACIONES_INSTRUMENTO = (("regla 70 · instrumento de latencia", regla_70_instrumento),)
+COMPROBACIONES_ESPECIALISTAS = (("regla 71 · especialistas con criterio", regla_71_especialistas),)
 
 
 def main() -> int:
@@ -1567,6 +1901,26 @@ def main() -> int:
         "--solo-banda070-causa": (
             COMPROBACIONES_BANDA070,
             "banda 0,70 por causa · ADR 0088 (R66)",
+        ),
+        "--solo-capacidad-compuesta": (
+            COMPROBACIONES_CAPACIDAD_COMPUESTA,
+            "el banco compuesto en la capacidad · ADR 0092 (R67)",
+        ),
+        "--solo-validacion-independiente": (
+            COMPROBACIONES_VALIDACION,
+            "validacion independiente · ADR 0093 (R68)",
+        ),
+        "--solo-composicion": (
+            COMPROBACIONES_COMPOSICION,
+            "composicion por paso · ADR 0094 (R69)",
+        ),
+        "--solo-instrumento": (
+            COMPROBACIONES_INSTRUMENTO,
+            "instrumento de latencia · ADR 0095 (R70)",
+        ),
+        "--solo-especialistas": (
+            COMPROBACIONES_ESPECIALISTAS,
+            "especialistas con criterio · ADR 0096 (R71)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

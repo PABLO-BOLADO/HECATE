@@ -1,0 +1,2303 @@
+{
+  "generado_por": "scripts/measure-collective-intelligence.py",
+  "regla": "R57 · banco compuesto; R61 · roles declarados",
+  "total": 76,
+  "descartadas": 8,
+  "criterio": "compuesta = requires >= 2 dimensiones, >= 2 pasos dependientes y NINGUNA celula sola llega a 0.6 (medido, no supuesto)",
+  "roles": {
+    "qwen2.5-0.5b": "reserve",
+    "qwen2.5-coder-0.5b": "multipotential",
+    "smollm2-360m": "reserve",
+    "qwen2.5-3b": "specialist",
+    "smollm2-135m": "reserve",
+    "llama-3.2-3b": "multipotential"
+  },
+  "nichos": {
+    "qwen2.5-3b": [
+      "matematicas",
+      "razonamiento"
+    ]
+  },
+  "tareas": [
+    {
+      "id": "X-002",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c02",
+          "enunciado": "Como se declara una constante en Rust",
+          "referencia": "const NOMBRE: tipo = valor;"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k02",
+          "enunciado": "Cual es el planeta mas grande del sistema solar?",
+          "referencia": "Jupiter"
+        }
+      ],
+      "solucion_esperada": "const NOMBRE: tipo = valor; Jupiter",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4553,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-003",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c03",
+          "enunciado": "Como se define una funcion en Python",
+          "referencia": "def nombre(parametros): return valor"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k03",
+          "enunciado": "En que ano se firmo el Tratado de Roma?",
+          "referencia": "1957"
+        }
+      ],
+      "solucion_esperada": "def nombre(parametros): return valor 1957",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4354,
+      "nota_tejido": 0.4354
+    },
+    {
+      "id": "X-004",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c04",
+          "enunciado": "Como se abre un fichero en Python para leer",
+          "referencia": "with open(ruta) as f:"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k04",
+          "enunciado": "Cual es el rio mas largo de Africa?",
+          "referencia": "Nilo"
+        }
+      ],
+      "solucion_esperada": "with open(ruta) as f: Nilo",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3645,
+      "nota_tejido": 0.3185
+    },
+    {
+      "id": "X-005",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c05",
+          "enunciado": "Como se declara un vector en Rust",
+          "referencia": "let v: Vec i32 = Vec new();"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k05",
+          "enunciado": "Quien escribio El Quijote?",
+          "referencia": "Miguel de Cervantes"
+        }
+      ],
+      "solucion_esperada": "let v: Vec i32 = Vec new(); Miguel de Cervantes",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5669,
+      "nota_tejido": 0.5534
+    },
+    {
+      "id": "X-006",
+      "requires": [
+        "codigo",
+        "conocimiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(conocimiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c06",
+          "enunciado": "Como se escribe un bucle while en Python",
+          "referencia": "while condicion:"
+        },
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k06",
+          "enunciado": "Cual es la capital de Japon?",
+          "referencia": "Tokio"
+        }
+      ],
+      "solucion_esperada": "while condicion: Tokio",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5548,
+      "nota_tejido": 0.5548
+    },
+    {
+      "id": "X-007",
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c01",
+          "enunciado": "Escribe un bucle for en Python del 0 al 9",
+          "referencia": "for i in range(10):"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d01",
+          "enunciado": "Codigo Python: def f(x): return x + 1. Se llama f() y da TypeError. Cual es la causa?",
+          "referencia": "falta el argumento"
+        }
+      ],
+      "solucion_esperada": "for i in range(10): falta el argumento",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4671,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-008",
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c02",
+          "enunciado": "Como se declara una constante en Rust",
+          "referencia": "const NOMBRE: tipo = valor;"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d02",
+          "enunciado": "Codigo Python: lista = [] y luego lista[0]. Da IndexError. Cual es la causa?",
+          "referencia": "la lista esta vacia"
+        }
+      ],
+      "solucion_esperada": "const NOMBRE: tipo = valor; la lista esta vacia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4553,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-009",
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c03",
+          "enunciado": "Como se define una funcion en Python",
+          "referencia": "def nombre(parametros): return valor"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d03",
+          "enunciado": "Codigo Python: d = {} y luego d de la clave a. Da KeyError. Cual es la causa?",
+          "referencia": "la clave no existe"
+        }
+      ],
+      "solucion_esperada": "def nombre(parametros): return valor la clave no existe",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5024,
+      "nota_tejido": 0.6455
+    },
+    {
+      "id": "X-010",
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c04",
+          "enunciado": "Como se abre un fichero en Python para leer",
+          "referencia": "with open(ruta) as f:"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d04",
+          "enunciado": "Codigo Python: while x < 10: print(x). El bucle no termina. Cual es la causa?",
+          "referencia": "x nunca cambia"
+        }
+      ],
+      "solucion_esperada": "with open(ruta) as f: x nunca cambia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3918,
+      "nota_tejido": 0.3185
+    },
+    {
+      "id": "X-011",
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c05",
+          "enunciado": "Como se declara un vector en Rust",
+          "referencia": "let v: Vec i32 = Vec new();"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d05",
+          "enunciado": "Codigo Python: def f(): x = 1. La funcion devuelve None. Cual es la causa?",
+          "referencia": "falta el return"
+        }
+      ],
+      "solucion_esperada": "let v: Vec i32 = Vec new(); falta el return",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4161,
+      "nota_tejido": 0.4161
+    },
+    {
+      "id": "X-012",
+      "requires": [
+        "codigo",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c06",
+          "enunciado": "Como se escribe un bucle while en Python",
+          "referencia": "while condicion:"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d06",
+          "enunciado": "Codigo Python: resultado = 1 / 0. Da ZeroDivisionError. Cual es la causa?",
+          "referencia": "division por cero"
+        }
+      ],
+      "solucion_esperada": "while condicion: division por cero",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3262,
+      "nota_tejido": 0.1766
+    },
+    {
+      "id": "X-013",
+      "requires": [
+        "codigo",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c01",
+          "enunciado": "Escribe un bucle for en Python del 0 al 9",
+          "referencia": "for i in range(10):"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m01",
+          "enunciado": "Cuanto es 2 + 2?",
+          "referencia": "4"
+        }
+      ],
+      "solucion_esperada": "for i in range(10): 4",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5387,
+      "nota_tejido": 0.4265
+    },
+    {
+      "id": "X-014",
+      "requires": [
+        "codigo",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c02",
+          "enunciado": "Como se declara una constante en Rust",
+          "referencia": "const NOMBRE: tipo = valor;"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m02",
+          "enunciado": "Cuanto es 7 por 6?",
+          "referencia": "42"
+        }
+      ],
+      "solucion_esperada": "const NOMBRE: tipo = valor; 42",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4518,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-015",
+      "requires": [
+        "codigo",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c03",
+          "enunciado": "Como se define una funcion en Python",
+          "referencia": "def nombre(parametros): return valor"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m03",
+          "enunciado": "Cuanto es la raiz cuadrada de 144?",
+          "referencia": "12"
+        }
+      ],
+      "solucion_esperada": "def nombre(parametros): return valor 12",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3794,
+      "nota_tejido": 0.6455
+    },
+    {
+      "id": "X-016",
+      "requires": [
+        "codigo",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c04",
+          "enunciado": "Como se abre un fichero en Python para leer",
+          "referencia": "with open(ruta) as f:"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m04",
+          "enunciado": "Cuanto es 100 menos 37?",
+          "referencia": "63"
+        }
+      ],
+      "solucion_esperada": "with open(ruta) as f: 63",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3918,
+      "nota_tejido": 0.3185
+    },
+    {
+      "id": "X-017",
+      "requires": [
+        "codigo",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c05",
+          "enunciado": "Como se declara un vector en Rust",
+          "referencia": "let v: Vec i32 = Vec new();"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m05",
+          "enunciado": "Cuanto es 15 dividido entre 3?",
+          "referencia": "5"
+        }
+      ],
+      "solucion_esperada": "let v: Vec i32 = Vec new(); 5",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5669,
+      "nota_tejido": 0.5534
+    },
+    {
+      "id": "X-018",
+      "requires": [
+        "codigo",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c06",
+          "enunciado": "Como se escribe un bucle while en Python",
+          "referencia": "while condicion:"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m06",
+          "enunciado": "Cuanto es el 20 por ciento de 250?",
+          "referencia": "50"
+        }
+      ],
+      "solucion_esperada": "while condicion: 50",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.422,
+      "nota_tejido": 0.5548
+    },
+    {
+      "id": "X-020",
+      "requires": [
+        "codigo",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c02",
+          "enunciado": "Como se declara una constante en Rust",
+          "referencia": "const NOMBRE: tipo = valor;"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r02",
+          "enunciado": "Continua la secuencia: 2 4 6 8",
+          "referencia": "10"
+        }
+      ],
+      "solucion_esperada": "const NOMBRE: tipo = valor; 10",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4518,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-021",
+      "requires": [
+        "codigo",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c03",
+          "enunciado": "Como se define una funcion en Python",
+          "referencia": "def nombre(parametros): return valor"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r03",
+          "enunciado": "Continua la secuencia: 1 1 2 3 5",
+          "referencia": "8"
+        }
+      ],
+      "solucion_esperada": "def nombre(parametros): return valor 8",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3596,
+      "nota_tejido": 0.6455
+    },
+    {
+      "id": "X-022",
+      "requires": [
+        "codigo",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c04",
+          "enunciado": "Como se abre un fichero en Python para leer",
+          "referencia": "with open(ruta) as f:"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r04",
+          "enunciado": "Continua la secuencia: 3 6 12 24",
+          "referencia": "48"
+        }
+      ],
+      "solucion_esperada": "with open(ruta) as f: 48",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3645,
+      "nota_tejido": 0.3185
+    },
+    {
+      "id": "X-023",
+      "requires": [
+        "codigo",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c05",
+          "enunciado": "Como se declara un vector en Rust",
+          "referencia": "let v: Vec i32 = Vec new();"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r05",
+          "enunciado": "Si A es mayor que B y B es mayor que C, es A mayor que C?",
+          "referencia": "Si"
+        }
+      ],
+      "solucion_esperada": "let v: Vec i32 = Vec new(); Si",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5202,
+      "nota_tejido": 0.5202
+    },
+    {
+      "id": "X-024",
+      "requires": [
+        "codigo",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c06",
+          "enunciado": "Como se escribe un bucle while en Python",
+          "referencia": "while condicion:"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r06",
+          "enunciado": "Si 5 maquinas hacen 5 piezas en 5 minutos, cuanto tardan 100 maquinas en 100 piezas?",
+          "referencia": "5"
+        }
+      ],
+      "solucion_esperada": "while condicion: 5",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3889,
+      "nota_tejido": 0.159
+    },
+    {
+      "id": "X-026",
+      "requires": [
+        "codigo",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c02",
+          "enunciado": "Como se declara una constante en Rust",
+          "referencia": "const NOMBRE: tipo = valor;"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h02",
+          "enunciado": "Cuanto es 144 dividido 12? Usa la calculadora.",
+          "referencia": "calculator 12"
+        }
+      ],
+      "solucion_esperada": "const NOMBRE: tipo = valor; calculator 12",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4518,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-027",
+      "requires": [
+        "codigo",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c03",
+          "enunciado": "Como se define una funcion en Python",
+          "referencia": "def nombre(parametros): return valor"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h03",
+          "enunciado": "Cuanto es 15 por 15? Usa la calculadora.",
+          "referencia": "calculator 225"
+        }
+      ],
+      "solucion_esperada": "def nombre(parametros): return valor calculator 225",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5584,
+      "nota_tejido": 0.6455
+    },
+    {
+      "id": "X-028",
+      "requires": [
+        "codigo",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c04",
+          "enunciado": "Como se abre un fichero en Python para leer",
+          "referencia": "with open(ruta) as f:"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h04",
+          "enunciado": "Cuanto es 2 elevado a 10? Usa la calculadora.",
+          "referencia": "calculator 1024"
+        }
+      ],
+      "solucion_esperada": "with open(ruta) as f: calculator 1024",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3861,
+      "nota_tejido": 0.3185
+    },
+    {
+      "id": "X-029",
+      "requires": [
+        "codigo",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c05",
+          "enunciado": "Como se declara un vector en Rust",
+          "referencia": "let v: Vec i32 = Vec new();"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h05",
+          "enunciado": "Cuanto es 37 mas 48? Usa la calculadora.",
+          "referencia": "calculator 85"
+        }
+      ],
+      "solucion_esperada": "let v: Vec i32 = Vec new(); calculator 85",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5669,
+      "nota_tejido": 0.5534
+    },
+    {
+      "id": "X-030",
+      "requires": [
+        "codigo",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(codigo)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "codigo",
+          "tarea_de_origen": "c06",
+          "enunciado": "Como se escribe un bucle while en Python",
+          "referencia": "while condicion:"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h06",
+          "enunciado": "Cuanto es 100 menos 37? Usa la calculadora.",
+          "referencia": "calculator 63"
+        }
+      ],
+      "solucion_esperada": "while condicion: calculator 63",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5548,
+      "nota_tejido": 0.5548
+    },
+    {
+      "id": "X-031",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k01",
+          "enunciado": "Cual es la capital de Francia?",
+          "referencia": "Paris"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x01",
+          "enunciado": "Escribe un poema de dos lineas sobre el mar",
+          "referencia": "ola que rompe en la arena blanca"
+        }
+      ],
+      "solucion_esperada": "Paris ola que rompe en la arena blanca",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4833,
+      "nota_tejido": 0.4463
+    },
+    {
+      "id": "X-032",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k02",
+          "enunciado": "Cual es el planeta mas grande del sistema solar?",
+          "referencia": "Jupiter"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x02",
+          "enunciado": "Inventa un nombre para un gato negro",
+          "referencia": "noche"
+        }
+      ],
+      "solucion_esperada": "Jupiter noche",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.2415,
+      "nota_tejido": 0.2263
+    },
+    {
+      "id": "X-033",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k03",
+          "enunciado": "En que ano se firmo el Tratado de Roma?",
+          "referencia": "1957"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x03",
+          "enunciado": "Escribe una frase de una sola linea sobre el invierno",
+          "referencia": "frio que cala los huesos"
+        }
+      ],
+      "solucion_esperada": "1957 frio que cala los huesos",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4354,
+      "nota_tejido": 0.4354
+    },
+    {
+      "id": "X-034",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k04",
+          "enunciado": "Cual es el rio mas largo de Africa?",
+          "referencia": "Nilo"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x04",
+          "enunciado": "Describe un cielo de tormenta en una linea",
+          "referencia": "nubes negras cargadas de lluvia"
+        }
+      ],
+      "solucion_esperada": "Nilo nubes negras cargadas de lluvia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4326,
+      "nota_tejido": 0.5017
+    },
+    {
+      "id": "X-036",
+      "requires": [
+        "conocimiento",
+        "creatividad"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(creatividad)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k06",
+          "enunciado": "Cual es la capital de Japon?",
+          "referencia": "Tokio"
+        },
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x06",
+          "enunciado": "Inventa un titulo para una novela de viajes",
+          "referencia": "el mapa sin destino"
+        }
+      ],
+      "solucion_esperada": "Tokio el mapa sin destino",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4564,
+      "nota_tejido": 0.4351
+    },
+    {
+      "id": "X-037",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k01",
+          "enunciado": "Cual es la capital de Francia?",
+          "referencia": "Paris"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d01",
+          "enunciado": "Codigo Python: def f(x): return x + 1. Se llama f() y da TypeError. Cual es la causa?",
+          "referencia": "falta el argumento"
+        }
+      ],
+      "solucion_esperada": "Paris falta el argumento",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4671,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-038",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k02",
+          "enunciado": "Cual es el planeta mas grande del sistema solar?",
+          "referencia": "Jupiter"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d02",
+          "enunciado": "Codigo Python: lista = [] y luego lista[0]. Da IndexError. Cual es la causa?",
+          "referencia": "la lista esta vacia"
+        }
+      ],
+      "solucion_esperada": "Jupiter la lista esta vacia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5593,
+      "nota_tejido": 0.5135
+    },
+    {
+      "id": "X-039",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k03",
+          "enunciado": "En que ano se firmo el Tratado de Roma?",
+          "referencia": "1957"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d03",
+          "enunciado": "Codigo Python: d = {} y luego d de la clave a. Da KeyError. Cual es la causa?",
+          "referencia": "la clave no existe"
+        }
+      ],
+      "solucion_esperada": "1957 la clave no existe",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3615,
+      "nota_tejido": 0.4354
+    },
+    {
+      "id": "X-040",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k04",
+          "enunciado": "Cual es el rio mas largo de Africa?",
+          "referencia": "Nilo"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d04",
+          "enunciado": "Codigo Python: while x < 10: print(x). El bucle no termina. Cual es la causa?",
+          "referencia": "x nunca cambia"
+        }
+      ],
+      "solucion_esperada": "Nilo x nunca cambia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4407,
+      "nota_tejido": 0.4499
+    },
+    {
+      "id": "X-041",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k05",
+          "enunciado": "Quien escribio El Quijote?",
+          "referencia": "Miguel de Cervantes"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d05",
+          "enunciado": "Codigo Python: def f(): x = 1. La funcion devuelve None. Cual es la causa?",
+          "referencia": "falta el return"
+        }
+      ],
+      "solucion_esperada": "Miguel de Cervantes falta el return",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4161,
+      "nota_tejido": 0.4161
+    },
+    {
+      "id": "X-042",
+      "requires": [
+        "conocimiento",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(conocimiento)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "conocimiento",
+          "tarea_de_origen": "k06",
+          "enunciado": "Cual es la capital de Japon?",
+          "referencia": "Tokio"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d06",
+          "enunciado": "Codigo Python: resultado = 1 / 0. Da ZeroDivisionError. Cual es la causa?",
+          "referencia": "division por cero"
+        }
+      ],
+      "solucion_esperada": "Tokio division por cero",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3262,
+      "nota_tejido": 0.1766
+    },
+    {
+      "id": "X-043",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x01",
+          "enunciado": "Escribe un poema de dos lineas sobre el mar",
+          "referencia": "ola que rompe en la arena blanca"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d01",
+          "enunciado": "Codigo Python: def f(x): return x + 1. Se llama f() y da TypeError. Cual es la causa?",
+          "referencia": "falta el argumento"
+        }
+      ],
+      "solucion_esperada": "ola que rompe en la arena blanca falta el argumento",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4566,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-044",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x02",
+          "enunciado": "Inventa un nombre para un gato negro",
+          "referencia": "noche"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d02",
+          "enunciado": "Codigo Python: lista = [] y luego lista[0]. Da IndexError. Cual es la causa?",
+          "referencia": "la lista esta vacia"
+        }
+      ],
+      "solucion_esperada": "noche la lista esta vacia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.2415,
+      "nota_tejido": 0.2263
+    },
+    {
+      "id": "X-045",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x03",
+          "enunciado": "Escribe una frase de una sola linea sobre el invierno",
+          "referencia": "frio que cala los huesos"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d03",
+          "enunciado": "Codigo Python: d = {} y luego d de la clave a. Da KeyError. Cual es la causa?",
+          "referencia": "la clave no existe"
+        }
+      ],
+      "solucion_esperada": "frio que cala los huesos la clave no existe",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3637,
+      "nota_tejido": 0.614
+    },
+    {
+      "id": "X-046",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x04",
+          "enunciado": "Describe un cielo de tormenta en una linea",
+          "referencia": "nubes negras cargadas de lluvia"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d04",
+          "enunciado": "Codigo Python: while x < 10: print(x). El bucle no termina. Cual es la causa?",
+          "referencia": "x nunca cambia"
+        }
+      ],
+      "solucion_esperada": "nubes negras cargadas de lluvia x nunca cambia",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4665,
+      "nota_tejido": 0.4499
+    },
+    {
+      "id": "X-047",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x05",
+          "enunciado": "Inventa una despedida breve para una carta",
+          "referencia": "hasta pronto con carino"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d05",
+          "enunciado": "Codigo Python: def f(): x = 1. La funcion devuelve None. Cual es la causa?",
+          "referencia": "falta el return"
+        }
+      ],
+      "solucion_esperada": "hasta pronto con carino falta el return",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.2965,
+      "nota_tejido": 0.4161
+    },
+    {
+      "id": "X-048",
+      "requires": [
+        "creatividad",
+        "depuracion"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(depuracion)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x06",
+          "enunciado": "Inventa un titulo para una novela de viajes",
+          "referencia": "el mapa sin destino"
+        },
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d06",
+          "enunciado": "Codigo Python: resultado = 1 / 0. Da ZeroDivisionError. Cual es la causa?",
+          "referencia": "division por cero"
+        }
+      ],
+      "solucion_esperada": "el mapa sin destino division por cero",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3132,
+      "nota_tejido": 0.1766
+    },
+    {
+      "id": "X-049",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x01",
+          "enunciado": "Escribe un poema de dos lineas sobre el mar",
+          "referencia": "ola que rompe en la arena blanca"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m01",
+          "enunciado": "Cuanto es 2 + 2?",
+          "referencia": "4"
+        }
+      ],
+      "solucion_esperada": "ola que rompe en la arena blanca 4",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4833,
+      "nota_tejido": 0.4265
+    },
+    {
+      "id": "X-050",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x02",
+          "enunciado": "Inventa un nombre para un gato negro",
+          "referencia": "noche"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m02",
+          "enunciado": "Cuanto es 7 por 6?",
+          "referencia": "42"
+        }
+      ],
+      "solucion_esperada": "noche 42",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.2026,
+      "nota_tejido": 0.2263
+    },
+    {
+      "id": "X-051",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x03",
+          "enunciado": "Escribe una frase de una sola linea sobre el invierno",
+          "referencia": "frio que cala los huesos"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m03",
+          "enunciado": "Cuanto es la raiz cuadrada de 144?",
+          "referencia": "12"
+        }
+      ],
+      "solucion_esperada": "frio que cala los huesos 12",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4972,
+      "nota_tejido": 0.614
+    },
+    {
+      "id": "X-052",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x04",
+          "enunciado": "Describe un cielo de tormenta en una linea",
+          "referencia": "nubes negras cargadas de lluvia"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m04",
+          "enunciado": "Cuanto es 100 menos 37?",
+          "referencia": "63"
+        }
+      ],
+      "solucion_esperada": "nubes negras cargadas de lluvia 63",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5017,
+      "nota_tejido": 0.5017
+    },
+    {
+      "id": "X-054",
+      "requires": [
+        "creatividad",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x06",
+          "enunciado": "Inventa un titulo para una novela de viajes",
+          "referencia": "el mapa sin destino"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m06",
+          "enunciado": "Cuanto es el 20 por ciento de 250?",
+          "referencia": "50"
+        }
+      ],
+      "solucion_esperada": "el mapa sin destino 50",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3924,
+      "nota_tejido": 0.4351
+    },
+    {
+      "id": "X-055",
+      "requires": [
+        "creatividad",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x01",
+          "enunciado": "Escribe un poema de dos lineas sobre el mar",
+          "referencia": "ola que rompe en la arena blanca"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r01",
+          "enunciado": "Todos los hombres son mortales. Socrates es hombre. Que se deduce?",
+          "referencia": "Socrates es mortal"
+        }
+      ],
+      "solucion_esperada": "ola que rompe en la arena blanca Socrates es mortal",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4833,
+      "nota_tejido": 0.4463
+    },
+    {
+      "id": "X-056",
+      "requires": [
+        "creatividad",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x02",
+          "enunciado": "Inventa un nombre para un gato negro",
+          "referencia": "noche"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r02",
+          "enunciado": "Continua la secuencia: 2 4 6 8",
+          "referencia": "10"
+        }
+      ],
+      "solucion_esperada": "noche 10",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.2415,
+      "nota_tejido": 0.2263
+    },
+    {
+      "id": "X-057",
+      "requires": [
+        "creatividad",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x03",
+          "enunciado": "Escribe una frase de una sola linea sobre el invierno",
+          "referencia": "frio que cala los huesos"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r03",
+          "enunciado": "Continua la secuencia: 1 1 2 3 5",
+          "referencia": "8"
+        }
+      ],
+      "solucion_esperada": "frio que cala los huesos 8",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4972,
+      "nota_tejido": 0.614
+    },
+    {
+      "id": "X-058",
+      "requires": [
+        "creatividad",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x04",
+          "enunciado": "Describe un cielo de tormenta en una linea",
+          "referencia": "nubes negras cargadas de lluvia"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r04",
+          "enunciado": "Continua la secuencia: 3 6 12 24",
+          "referencia": "48"
+        }
+      ],
+      "solucion_esperada": "nubes negras cargadas de lluvia 48",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4326,
+      "nota_tejido": 0.5017
+    },
+    {
+      "id": "X-059",
+      "requires": [
+        "creatividad",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x05",
+          "enunciado": "Inventa una despedida breve para una carta",
+          "referencia": "hasta pronto con carino"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r05",
+          "enunciado": "Si A es mayor que B y B es mayor que C, es A mayor que C?",
+          "referencia": "Si"
+        }
+      ],
+      "solucion_esperada": "hasta pronto con carino Si",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5202,
+      "nota_tejido": 0.5202
+    },
+    {
+      "id": "X-060",
+      "requires": [
+        "creatividad",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x06",
+          "enunciado": "Inventa un titulo para una novela de viajes",
+          "referencia": "el mapa sin destino"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r06",
+          "enunciado": "Si 5 maquinas hacen 5 piezas en 5 minutos, cuanto tardan 100 maquinas en 100 piezas?",
+          "referencia": "5"
+        }
+      ],
+      "solucion_esperada": "el mapa sin destino 5",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3889,
+      "nota_tejido": 0.159
+    },
+    {
+      "id": "X-061",
+      "requires": [
+        "creatividad",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x01",
+          "enunciado": "Escribe un poema de dos lineas sobre el mar",
+          "referencia": "ola que rompe en la arena blanca"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h01",
+          "enunciado": "Cuanto es 17 por 23 mas 8? Usa la calculadora.",
+          "referencia": "calculator 399"
+        }
+      ],
+      "solucion_esperada": "ola que rompe en la arena blanca calculator 399",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4566,
+      "nota_tejido": 0.4463
+    },
+    {
+      "id": "X-062",
+      "requires": [
+        "creatividad",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x02",
+          "enunciado": "Inventa un nombre para un gato negro",
+          "referencia": "noche"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h02",
+          "enunciado": "Cuanto es 144 dividido 12? Usa la calculadora.",
+          "referencia": "calculator 12"
+        }
+      ],
+      "solucion_esperada": "noche calculator 12",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.2415,
+      "nota_tejido": 0.2263
+    },
+    {
+      "id": "X-063",
+      "requires": [
+        "creatividad",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x03",
+          "enunciado": "Escribe una frase de una sola linea sobre el invierno",
+          "referencia": "frio que cala los huesos"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h03",
+          "enunciado": "Cuanto es 15 por 15? Usa la calculadora.",
+          "referencia": "calculator 225"
+        }
+      ],
+      "solucion_esperada": "frio que cala los huesos calculator 225",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5584,
+      "nota_tejido": 0.614
+    },
+    {
+      "id": "X-064",
+      "requires": [
+        "creatividad",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x04",
+          "enunciado": "Describe un cielo de tormenta en una linea",
+          "referencia": "nubes negras cargadas de lluvia"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h04",
+          "enunciado": "Cuanto es 2 elevado a 10? Usa la calculadora.",
+          "referencia": "calculator 1024"
+        }
+      ],
+      "solucion_esperada": "nubes negras cargadas de lluvia calculator 1024",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4337,
+      "nota_tejido": 0.5017
+    },
+    {
+      "id": "X-066",
+      "requires": [
+        "creatividad",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(creatividad)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "creatividad",
+          "tarea_de_origen": "x06",
+          "enunciado": "Inventa un titulo para una novela de viajes",
+          "referencia": "el mapa sin destino"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h06",
+          "enunciado": "Cuanto es 100 menos 37? Usa la calculadora.",
+          "referencia": "calculator 63"
+        }
+      ],
+      "solucion_esperada": "el mapa sin destino calculator 63",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4351,
+      "nota_tejido": 0.4351
+    },
+    {
+      "id": "X-067",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d01",
+          "enunciado": "Codigo Python: def f(x): return x + 1. Se llama f() y da TypeError. Cual es la causa?",
+          "referencia": "falta el argumento"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m01",
+          "enunciado": "Cuanto es 2 + 2?",
+          "referencia": "4"
+        }
+      ],
+      "solucion_esperada": "falta el argumento 4",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4265,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-069",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d03",
+          "enunciado": "Codigo Python: d = {} y luego d de la clave a. Da KeyError. Cual es la causa?",
+          "referencia": "la clave no existe"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m03",
+          "enunciado": "Cuanto es la raiz cuadrada de 144?",
+          "referencia": "12"
+        }
+      ],
+      "solucion_esperada": "la clave no existe 12",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3794,
+      "nota_tejido": 0.6548
+    },
+    {
+      "id": "X-070",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d04",
+          "enunciado": "Codigo Python: while x < 10: print(x). El bucle no termina. Cual es la causa?",
+          "referencia": "x nunca cambia"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m04",
+          "enunciado": "Cuanto es 100 menos 37?",
+          "referencia": "63"
+        }
+      ],
+      "solucion_esperada": "x nunca cambia 63",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.475,
+      "nota_tejido": 0.4499
+    },
+    {
+      "id": "X-071",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d05",
+          "enunciado": "Codigo Python: def f(): x = 1. La funcion devuelve None. Cual es la causa?",
+          "referencia": "falta el return"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m05",
+          "enunciado": "Cuanto es 15 dividido entre 3?",
+          "referencia": "5"
+        }
+      ],
+      "solucion_esperada": "falta el return 5",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4161,
+      "nota_tejido": 0.4161
+    },
+    {
+      "id": "X-072",
+      "requires": [
+        "depuracion",
+        "matematicas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(matematicas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d06",
+          "enunciado": "Codigo Python: resultado = 1 / 0. Da ZeroDivisionError. Cual es la causa?",
+          "referencia": "division por cero"
+        },
+        {
+          "dimension": "matematicas",
+          "tarea_de_origen": "m06",
+          "enunciado": "Cuanto es el 20 por ciento de 250?",
+          "referencia": "50"
+        }
+      ],
+      "solucion_esperada": "division por cero 50",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3262,
+      "nota_tejido": 0.1766
+    },
+    {
+      "id": "X-073",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d01",
+          "enunciado": "Codigo Python: def f(x): return x + 1. Se llama f() y da TypeError. Cual es la causa?",
+          "referencia": "falta el argumento"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r01",
+          "enunciado": "Todos los hombres son mortales. Socrates es hombre. Que se deduce?",
+          "referencia": "Socrates es mortal"
+        }
+      ],
+      "solucion_esperada": "falta el argumento Socrates es mortal",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4671,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-075",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d03",
+          "enunciado": "Codigo Python: d = {} y luego d de la clave a. Da KeyError. Cual es la causa?",
+          "referencia": "la clave no existe"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r03",
+          "enunciado": "Continua la secuencia: 1 1 2 3 5",
+          "referencia": "8"
+        }
+      ],
+      "solucion_esperada": "la clave no existe 8",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3596,
+      "nota_tejido": 0.6548
+    },
+    {
+      "id": "X-076",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d04",
+          "enunciado": "Codigo Python: while x < 10: print(x). El bucle no termina. Cual es la causa?",
+          "referencia": "x nunca cambia"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r04",
+          "enunciado": "Continua la secuencia: 3 6 12 24",
+          "referencia": "48"
+        }
+      ],
+      "solucion_esperada": "x nunca cambia 48",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4407,
+      "nota_tejido": 0.4499
+    },
+    {
+      "id": "X-077",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d05",
+          "enunciado": "Codigo Python: def f(): x = 1. La funcion devuelve None. Cual es la causa?",
+          "referencia": "falta el return"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r05",
+          "enunciado": "Si A es mayor que B y B es mayor que C, es A mayor que C?",
+          "referencia": "Si"
+        }
+      ],
+      "solucion_esperada": "falta el return Si",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4161,
+      "nota_tejido": 0.4161
+    },
+    {
+      "id": "X-078",
+      "requires": [
+        "depuracion",
+        "razonamiento"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(razonamiento)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d06",
+          "enunciado": "Codigo Python: resultado = 1 / 0. Da ZeroDivisionError. Cual es la causa?",
+          "referencia": "division por cero"
+        },
+        {
+          "dimension": "razonamiento",
+          "tarea_de_origen": "r06",
+          "enunciado": "Si 5 maquinas hacen 5 piezas en 5 minutos, cuanto tardan 100 maquinas en 100 piezas?",
+          "referencia": "5"
+        }
+      ],
+      "solucion_esperada": "division por cero 5",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3858,
+      "nota_tejido": 0.159
+    },
+    {
+      "id": "X-079",
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d01",
+          "enunciado": "Codigo Python: def f(x): return x + 1. Se llama f() y da TypeError. Cual es la causa?",
+          "referencia": "falta el argumento"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h01",
+          "enunciado": "Cuanto es 17 por 23 mas 8? Usa la calculadora.",
+          "referencia": "calculator 399"
+        }
+      ],
+      "solucion_esperada": "falta el argumento calculator 399",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4671,
+      "nota_tejido": 0.4114
+    },
+    {
+      "id": "X-080",
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d02",
+          "enunciado": "Codigo Python: lista = [] y luego lista[0]. Da IndexError. Cual es la causa?",
+          "referencia": "la lista esta vacia"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h02",
+          "enunciado": "Cuanto es 144 dividido 12? Usa la calculadora.",
+          "referencia": "calculator 12"
+        }
+      ],
+      "solucion_esperada": "la lista esta vacia calculator 12",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.5434,
+      "nota_tejido": 0.5135
+    },
+    {
+      "id": "X-081",
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d03",
+          "enunciado": "Codigo Python: d = {} y luego d de la clave a. Da KeyError. Cual es la causa?",
+          "referencia": "la clave no existe"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h03",
+          "enunciado": "Cuanto es 15 por 15? Usa la calculadora.",
+          "referencia": "calculator 225"
+        }
+      ],
+      "solucion_esperada": "la clave no existe calculator 225",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4087,
+      "nota_tejido": 0.6548
+    },
+    {
+      "id": "X-082",
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d04",
+          "enunciado": "Codigo Python: while x < 10: print(x). El bucle no termina. Cual es la causa?",
+          "referencia": "x nunca cambia"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h04",
+          "enunciado": "Cuanto es 2 elevado a 10? Usa la calculadora.",
+          "referencia": "calculator 1024"
+        }
+      ],
+      "solucion_esperada": "x nunca cambia calculator 1024",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4499,
+      "nota_tejido": 0.4499
+    },
+    {
+      "id": "X-083",
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d05",
+          "enunciado": "Codigo Python: def f(): x = 1. La funcion devuelve None. Cual es la causa?",
+          "referencia": "falta el return"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h05",
+          "enunciado": "Cuanto es 37 mas 48? Usa la calculadora.",
+          "referencia": "calculator 85"
+        }
+      ],
+      "solucion_esperada": "falta el return calculator 85",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.4161,
+      "nota_tejido": 0.4161
+    },
+    {
+      "id": "X-084",
+      "requires": [
+        "depuracion",
+        "uso_herramientas"
+      ],
+      "requires_roles": [
+        "Specialist(depuracion)",
+        "Specialist(uso_herramientas)"
+      ],
+      "pasos": [
+        {
+          "dimension": "depuracion",
+          "tarea_de_origen": "d06",
+          "enunciado": "Codigo Python: resultado = 1 / 0. Da ZeroDivisionError. Cual es la causa?",
+          "referencia": "division por cero"
+        },
+        {
+          "dimension": "uso_herramientas",
+          "tarea_de_origen": "h06",
+          "enunciado": "Cuanto es 100 menos 37? Usa la calculadora.",
+          "referencia": "calculator 63"
+        }
+      ],
+      "solucion_esperada": "division por cero calculator 63",
+      "celula_sola_puede": false,
+      "medido_con": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2",
+      "mejor_celula_sola": 0.3858,
+      "nota_tejido": 0.1766
+    }
+  ]
+}
