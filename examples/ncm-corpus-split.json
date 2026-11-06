@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 328,
-    "validacion": 37,
+    "train": 349,
+    "validacion": 38,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "9af38d72f2aa698c41a065295eb9dd10b0b72f04975ce39abe3bcfb9e177d503",
+      "sha256": "9e358dc4d49334afb196a34877e598735e7a0c553c35c67b9bc1bf3d66096a65",
       "cubo": 21
     },
     {
@@ -370,7 +370,7 @@
     },
     {
       "ruta": "docs/adr/0082-release-v76.md",
-      "sha256": "4650100bd182f31abdc5c933a6aa005e815ef90ba27d0efefe4a8d225113b876",
+      "sha256": "1b12d393e3e90c1740dc7a5e25023ec3385d83ce01b5ad1df1043bc44a3afabd",
       "cubo": 56
     },
     {
@@ -379,8 +379,33 @@
       "cubo": 76
     },
     {
+      "ruta": "docs/adr/0085-two-bands.md",
+      "sha256": "358ffe309f616bd7ed10884c9f20bbd4a28edaa06b7c5d87086157177afdd2ec",
+      "cubo": 56
+    },
+    {
+      "ruta": "docs/adr/0086-specialization-matrix.md",
+      "sha256": "fbb4eca0d32fa4302b2b46ea4c7bf74dcd0c5b75857c7654b6d47950c195604d",
+      "cubo": 75
+    },
+    {
+      "ruta": "docs/adr/0087-paper.md",
+      "sha256": "965d1008f1114184fae820c251a8ab1ed72daa12276a5b8f95a770dd87593f86",
+      "cubo": 59
+    },
+    {
+      "ruta": "docs/adr/0088-band-070-cause.md",
+      "sha256": "7a5f46229e2e2ab53202414eaea6b6a93ef7421f4434e37b0c18a6c1dc6cee32",
+      "cubo": 72
+    },
+    {
+      "ruta": "docs/adr/0090-release-v77.md",
+      "sha256": "dd2c95179c9d7ba1b99956aee338febb9ff5f9dc0ced20f08ebe818efebe240b",
+      "cubo": 45
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "85b7cbe5561cec33f633447eb9626647c808301de22a63feaa4f1fa8a67069a1",
+      "sha256": "653d8e05dfe0712e3b5989025a9bda1560e3f5335e4371de6fc7b6f817617d48",
       "cubo": 0
     },
     {
@@ -422,6 +447,11 @@
       "ruta": "docs/architecture/pipeline.md",
       "sha256": "6114b567df51c891f8b73fe48b56e5c9e79e5c7274729fefe539a76680b49265",
       "cubo": 6
+    },
+    {
+      "ruta": "docs/architecture/specialized-vs-multipotential-final.md",
+      "sha256": "989a5a80c87286a65984fda317bf7a7c71beb1ccb1919e2b7062c963d4e576d5",
+      "cubo": 98
     },
     {
       "ruta": "docs/architecture/tissue-topology.md",
@@ -509,6 +539,11 @@
       "cubo": 28
     },
     {
+      "ruta": "docs/benchmarks/ab-v77.md",
+      "sha256": "88fb35b78f373106c8d0b9750a741311b0cf2a08988b7cb4e82666e54fcf4929",
+      "cubo": 8
+    },
+    {
       "ruta": "docs/benchmarks/ab-validated-v381.md",
       "sha256": "0d984ea74400996b058434dd26e6f91a870f649ee6c03893eed03a92fba98754",
       "cubo": 1
@@ -522,6 +557,11 @@
       "ruta": "docs/benchmarks/backend-federation.md",
       "sha256": "ea34608b8a381f5581890dad69cf6a2a1ef12a033bf30b06fd69d03d5c0ef1b2",
       "cubo": 17
+    },
+    {
+      "ruta": "docs/benchmarks/banda-070-causa-v77.md",
+      "sha256": "616f44c9e32e23973870f300c6714fdeee2b32f4ab84d4767f8dfb47e08c9715",
+      "cubo": 7
     },
     {
       "ruta": "docs/benchmarks/baseline-random.md",
@@ -554,9 +594,24 @@
       "cubo": 31
     },
     {
+      "ruta": "docs/benchmarks/collective-intelligence-analysis-v77.md",
+      "sha256": "03eb0cf69def93cb359ae717724452c1a54834568ea9b1eff2869cd50db45135",
+      "cubo": 96
+    },
+    {
       "ruta": "docs/benchmarks/collective-intelligence-v76.md",
       "sha256": "e18dc58404da0ebe0d18f645f1019dfc44d5d29eb6522d4d970dd34304d4366b",
       "cubo": 42
+    },
+    {
+      "ruta": "docs/benchmarks/collective-intelligence-v77.md",
+      "sha256": "b1fa4c2b2368b087a08cc1783c4fec833115f0beb3a7f978e0b118f52467bb15",
+      "cubo": 72
+    },
+    {
+      "ruta": "docs/benchmarks/collective-intelligence-validation-v77.md",
+      "sha256": "bf450d4c8d475055abb9914950b64d3af4ed468b0bf5bae4e500449c3bfa66ba",
+      "cubo": 68
     },
     {
       "ruta": "docs/benchmarks/confidence-auc.md",
@@ -994,6 +1049,11 @@
       "cubo": 36
     },
     {
+      "ruta": "docs/benchmarks/stability-v77.md",
+      "sha256": "5197a13775799d245e6bc957e7b8871b7b1b46bcd0fadf3536dfab024f16bbeb",
+      "cubo": 20
+    },
+    {
       "ruta": "docs/benchmarks/stress-1000.md",
       "sha256": "b4f17632952973a5c47b528ea800c4f94369141db4ffd10d84babd13b6cc5978",
       "cubo": 16
@@ -1042,6 +1102,11 @@
       "ruta": "docs/benchmarks/transport.md",
       "sha256": "7dee5a722aedff83b584a22dc698e8ef62b842ce0d22f924f617bef5fbd5051d",
       "cubo": 1
+    },
+    {
+      "ruta": "docs/benchmarks/ttft-breakdown-v77.md",
+      "sha256": "3e77f8473ca3f62817b2150f47d8541cde1008aefffaa2859f94cb3ce16c9f34",
+      "cubo": 50
     },
     {
       "ruta": "docs/benchmarks/two-machines-simulated.md",
@@ -1149,6 +1214,11 @@
       "cubo": 47
     },
     {
+      "ruta": "docs/operations/capacity-delta-v77.md",
+      "sha256": "7aa49acaa09a7203d762d3ad50354df5132874ae4a813944e58ee5d7d14ef558",
+      "cubo": 69
+    },
+    {
       "ruta": "docs/operations/capacity-report-v74.md",
       "sha256": "e5cd5e495f849fcfd9d37bfc8ac550fc3cc086747a04b6774d4834e2f78fbf93",
       "cubo": 62
@@ -1204,6 +1274,11 @@
       "cubo": 59
     },
     {
+      "ruta": "docs/operations/fase-1-closures-v77.md",
+      "sha256": "730dc4c87706b8c9f7233257edddeae513571ee4f5a6600f563bdccffb2256bb",
+      "cubo": 69
+    },
+    {
       "ruta": "docs/operations/fase-1-closures.md",
       "sha256": "99ad2dcdb4c512fb71487774f0540a81447091fc1aaa24ced7711ee8d22cefbe",
       "cubo": 19
@@ -1217,6 +1292,11 @@
       "ruta": "docs/operations/fase-2-closures-v76.md",
       "sha256": "5a564bdece0a2af10d5a3b09186e9070e4e446a669745627dc244b3db2499493",
       "cubo": 29
+    },
+    {
+      "ruta": "docs/operations/fase-2-closures-v77.md",
+      "sha256": "b27cde5d28b7226dc535d9ea7dbf90265611a5041f7e23f1fb3f948741c57d4e",
+      "cubo": 72
     },
     {
       "ruta": "docs/operations/fase-2-closures.md",
@@ -1239,6 +1319,11 @@
       "cubo": 35
     },
     {
+      "ruta": "docs/operations/fase-3-closures-v77.md",
+      "sha256": "42630bac09cdd85f20c1a77dda2e60560905dd4c15ffdb5783bd298930626188",
+      "cubo": 43
+    },
+    {
       "ruta": "docs/operations/fase-3-closures.md",
       "sha256": "6b380c6238a12749efaee7881605c8ac84172ac84dcf741ca0203b9100a43aa7",
       "cubo": 51
@@ -1255,8 +1340,13 @@
     },
     {
       "ruta": "docs/operations/fase-5-closures-v76.md",
-      "sha256": "cb2cd3e3876f6485a58c254e74f047a76d219f3dd25debfa30c301f33864601f",
+      "sha256": "0078040a3e0fc650f749323ec9678aa95c70605195a8f38e9a0acc3aaf43e027",
       "cubo": 69
+    },
+    {
+      "ruta": "docs/operations/fase-5-closures-v77.md",
+      "sha256": "511ae29889e1b461184ac9e47f05395428ec1600c1eb8685827dcc0cbfbffb0c",
+      "cubo": 13
     },
     {
       "ruta": "docs/operations/fase-6-closures-v75.md",
@@ -1275,7 +1365,7 @@
     },
     {
       "ruta": "docs/operations/hardware-estimate.md",
-      "sha256": "d85db9373cbd9a5bd3e2053dd48e1f25b3785982893304a122812b69bff6e38f",
+      "sha256": "29a40e5802b56dc39880b2cad9e49ff55ccda0f38374ae227868b04ccb6dce28",
       "cubo": 74
     },
     {
@@ -1384,8 +1474,13 @@
       "cubo": 11
     },
     {
+      "ruta": "docs/operations/prompt77-baseline.md",
+      "sha256": "deba3a855cfedba837c79639ef1441def24efb99cb6b977be4d4ec9e3a6ef7f6",
+      "cubo": 63
+    },
+    {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "7324805384606f629ab01cd50fed8f3da6486f127f6904c4f7da296d26e6a6a6",
+      "sha256": "ef46905405cff503d41e29add571bdccf084979c728ef02b14874e16a185ecc0",
       "cubo": 65
     },
     {
@@ -1434,6 +1529,11 @@
       "cubo": 63
     },
     {
+      "ruta": "docs/operations/ticket-audit-v77.md",
+      "sha256": "134e8e803cae67ad252139227fe74fa47a75feb7dd4ae1dd4cf63e948bace76a",
+      "cubo": 71
+    },
+    {
       "ruta": "docs/operations/ticket-audit.md",
       "sha256": "360c44ffa862619fa583110d90d12e698388f4b8b48687b3445c7cf6502a8c38",
       "cubo": 7
@@ -1442,6 +1542,11 @@
       "ruta": "docs/operations/torch-threads.md",
       "sha256": "4a57434cf6e714d75db4936728449a8ac7d05102481fa85ee09ba82b5980724c",
       "cubo": 44
+    },
+    {
+      "ruta": "docs/operations/ttft-palancas-v77.md",
+      "sha256": "06cce39b4721d0ae6ffb6794ff047c16a2f5cf6748befb308b45f2b02388b6f0",
+      "cubo": 25
     },
     {
       "ruta": "docs/operations/two-machines-final.md",
@@ -1640,7 +1745,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "8eeca034d4c43836a37d82d260d687b07ba4f69f72827b994848983e7d8b9a9c",
+      "sha256": "890138d20174d12af952ff6e28a2217762d9e09afacb895201ef2b8b85118dbb",
       "cubo": 28
     },
     {
@@ -1674,6 +1779,11 @@
       "ruta": "docs/adr/0071-thesis-interstice-sum.md",
       "sha256": "cf7797e43e2c865e3c1875b092d64968bd4c65c9866cb1c2e5cd2d10ac6c242f",
       "cubo": 86
+    },
+    {
+      "ruta": "docs/adr/0084-objective-at-fire-v2.md",
+      "sha256": "6303639db459d0258f3e67d945b8d7baab957d51ba457279761668d7ab61bf61",
+      "cubo": 80
     },
     {
       "ruta": "docs/architecture/cell-health.md",
@@ -1822,7 +1932,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "8ad46b94009b8b19cafa39a4b82f9cd39482d3532e0abc821d1d15913f250d4c",
+      "sha256": "2063109d0d1f8f8d284728e037a4b2dc8b1684ddebe97116baa99ff57af4ce60",
       "cubo": 89
     },
     {

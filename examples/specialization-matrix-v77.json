@@ -1,0 +1,44 @@
+{
+  "generado_por": "scripts/measure-specialization-matrix.py",
+  "regla": "R64 · matriz A/B/C/D en cuatro dimensiones (ADR 0086)",
+  "banco": "examples/composite-bank-v77.json",
+  "tareas": 61,
+  "celula_mas_usada": "qwen2.5-3b",
+  "matriz": {
+    "A_specialist": {
+      "score": 0.0,
+      "cobertura": 0,
+      "redundancia": 1,
+      "fiabilidad": 0.0,
+      "n": 61
+    },
+    "B_multipotencial": {
+      "score": 0.419,
+      "cobertura": 0,
+      "redundancia": 1,
+      "fiabilidad": 0.0,
+      "n": 61
+    },
+    "C_hibrido": {
+      "score": 0.459,
+      "cobertura": 7,
+      "redundancia": 1,
+      "fiabilidad": 0.1148,
+      "n": 61
+    },
+    "D_reserve": {
+      "score": 0.0,
+      "cobertura": 0,
+      "redundancia": 0,
+      "fiabilidad": 0.0,
+      "n": 61
+    }
+  },
+  "dimensiones_del_criterio": [
+    "score",
+    "cobertura",
+    "fiabilidad"
+  ],
+  "gana_en": 3,
+  "criterio_cumplido": true
+}

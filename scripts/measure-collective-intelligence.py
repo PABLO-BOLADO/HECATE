@@ -29,6 +29,7 @@ Cero inferencia nueva. Cero respuesta inventada. El banco se puede reconstruir c
 
 from __future__ import annotations
 
+import argparse
 import itertools
 import json
 import random
@@ -60,6 +61,14 @@ SCORE_VEREDICTO: Final[float] = 0.60
 
 #: Tareas construidas por par de categorias. Se fija **antes** de medir y no se sube si salen pocas:
 #: el ADR 0079 prohibe ampliar el banco hasta que de el resultado buscado.
+#:
+#: # Por que ahora es un parametro y no una constante
+
+#: La ronda 77 pide **medir la robustez de la banda 0,60 en un banco mas grande**. Eso no puede
+#: hacerse sobrescribiendo el banco de 40 de la ronda 76 —seria re-medir lo mismo, que la R14
+#: prohibe— ni subiendo esta constante despues de ver el resultado. La forma honesta es un
+#: **parametro declarado antes de ejecutar**, con salidas distintas por sufijo, y el valor de la
+#: ronda 76 (4) como defecto para que el comando sin argumentos siga reproduciendo aquel artefacto.
 TAREAS_POR_PAR: Final[int] = 4
 
 #: Semilla y numero de barajados del control negativo. Fijos para que el control sea reproducible.
@@ -123,12 +132,29 @@ def nichos_del_perfil(perfil: dict, holm: dict[str, bool]) -> dict[str, list[str
     return salida
 
 
-def construir(banco: list[dict], ganadores: dict[str, str]) -> list[dict]:
+def construir(
+    banco: list[dict],
+    ganadores: dict[str, str],
+    por_par: int | None = None,
+    desde: int = 0,
+    *,
+    invertir: bool = False,
+) -> list[dict]:
     """Empareja tareas de categorias cuyos ganadores sean **celulas distintas**.
 
     Esa condicion es la que hace la tarea compuesta en el sentido fuerte: si los dos pasos los gana
     la misma celula no hay nada que componer, y una celula sola la resuelve por construccion.
+
+    # `desde` e `invertir`, para el banco de validacion (T11)
+
+    El banco de validacion tiene que ser **otro banco**, no el mismo con otro nombre. Con las
+    respuestas ya medidas hay tres formas de conseguirlo sin inferencia nueva: usar **otras tareas
+    de origen** (saltando las `desde` primeras de cada categoria, que son las que gasta el banco
+    principal) y **dar la vuelta al par** (b, a en vez de a, b), lo que cambia el orden de los
+    enunciados y la concatenacion esperada. Lo que NO cambia es el pool de respuestas, y eso se
+    declara en el informe: no es un banco con modelos nuevos, es un banco con tareas nuevas.
     """
+    cuantas = TAREAS_POR_PAR if por_par is None else por_par
     por_categoria: dict[str, list[dict]] = {}
     for tarea in banco:
         por_categoria.setdefault(str(tarea["categoria"]), []).append(tarea)
@@ -138,11 +164,17 @@ def construir(banco: list[dict], ganadores: dict[str, str]) -> list[dict]:
         for a, b in itertools.combinations(sorted(por_categoria), 2)
         if ganadores.get(a) != ganadores.get(b)
     ]
+    if invertir:
+        pares = [(b, a) for a, b in pares]
     construidas: list[dict] = []
     for categoria_a, categoria_b in pares:
-        elegidas = list(zip(por_categoria[categoria_a], por_categoria[categoria_b], strict=False))[
-            :TAREAS_POR_PAR
-        ]
+        elegidas = list(
+            zip(
+                por_categoria[categoria_a][desde:],
+                por_categoria[categoria_b][desde:],
+                strict=False,
+            )
+        )[:cuantas]
         for tarea_a, tarea_b in elegidas:
             construidas.append(
                 {
@@ -175,9 +207,25 @@ def construir(banco: list[dict], ganadores: dict[str, str]) -> list[dict]:
 
 
 def componer(
-    tarea: dict, respuestas: dict[str, dict[str, str]], elegidas: list[str | None]
+    tarea: dict,
+    respuestas: dict[str, dict[str, str]],
+    elegidas: list[str | None],
+    truncar: int | None = None,
 ) -> str | None:
-    """Concatena la respuesta de `elegidas[i]` al paso `i`. `None` si falta alguna."""
+    """Concatena la respuesta de `elegidas[i]` al paso `i`. `None` si falta alguna.
+
+    # `truncar`, y por que existe (P1 de la ronda 77)
+
+    La causa medida de que la banda 0,70 este casi en cero es que **concatenar dos respuestas
+    verbosas diluye la senal**: las respuestas miden 8,72x mas que las referencias (mediana 72
+    caracteres frente a 15), asi que el texto compuesto se parece menos a la referencia que cada
+    respuesta por separado. Truncar lleva cada trozo al registro de la referencia **antes** de
+    concatenar, y esa es la comprobacion mas barata de que la causa era el relleno.
+
+    Se trunca **por palabras completas** y no por caracteres a pelo: cortar a mitad de palabra mete
+    una palabra rota en el texto, que el juez penaliza por una razon que no tiene nada que ver con
+    la politica de composicion.
+    """
     partes: list[str] = []
     for paso, celda in zip(tarea["pasos"], elegidas, strict=True):
         if celda is None:
@@ -185,6 +233,10 @@ def componer(
         suya = respuestas.get(paso["tarea_de_origen"], {}).get(celda)
         if suya is None:
             return None
+        if truncar:
+            suya = suya[:truncar]
+            if " " in suya:
+                suya = suya.rsplit(" ", 1)[0]
         partes.append(suya)
     return " ".join(partes)
 
@@ -193,6 +245,7 @@ def puntuar(
     tareas: list[dict],
     respuestas: dict[str, dict[str, str]],
     peticiones: list[tuple[str, list[str | None]]],
+    truncar: int | None = None,
 ) -> dict[str, dict[str, float]]:
     """Puntua cada `(tarea, eleccion)` y devuelve `tarea -> {etiqueta -> nota}`.
 
@@ -210,6 +263,7 @@ def puntuar(
             [e[1] for e in zip(eleccion, eleccion, strict=True)]
             if isinstance(eleccion[0], tuple)
             else eleccion,
+            truncar,
         )
         if texto is None:
             continue
@@ -235,6 +289,21 @@ def binomial_una_cola(exitos: int, n: int) -> float:
     return min(1.0, sum(comb(n, k) for k in range(exitos, n + 1)) / (2**n))
 
 
+def _salidas(sufijo: str) -> tuple[str, str, str]:
+    """Los tres nombres de fichero para un sufijo dado.
+
+    Sin sufijo devuelve exactamente los de la ronda 76, para que `python
+    scripts/measure-collective-intelligence.py` sin argumentos siga reproduciendo aquel artefacto.
+    """
+    if not sufijo:
+        return SALIDA_BANCO, SALIDA_MEDICION, SALIDA_CONTROL
+    return (
+        f"examples/composite-bank-{sufijo}.json",
+        f"examples/collective-intelligence-{sufijo}.json",
+        f"examples/negative-control-collective-{sufijo}.json",
+    )
+
+
 def main() -> int:  # noqa: PLR0912, PLR0915
     """Construye, mide y escribe los tres artefactos.
 
@@ -242,6 +311,39 @@ def main() -> int:  # noqa: PLR0912, PLR0915
     veredicto, control), no logica anidada: partirlo en siete funciones con estado compartido
     escondería el orden, que es justo lo que hay que poder leer de arriba abajo.
     """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--por-par",
+        type=int,
+        default=TAREAS_POR_PAR,
+        help="tareas por par de categorias; se declara ANTES de medir (defecto %(default)s)",
+    )
+    parser.add_argument(
+        "--sufijo",
+        default="",
+        help="sufijo de los tres ficheros de salida; vacio = los de la ronda 76",
+    )
+    parser.add_argument(
+        "--desde",
+        type=int,
+        default=0,
+        help="salta las N primeras tareas de cada categoria (banco de validacion)",
+    )
+    parser.add_argument(
+        "--invertir-pares",
+        action="store_true",
+        help="empareja (b, a) en vez de (a, b): cambia el orden de los enunciados",
+    )
+    parser.add_argument(
+        "--truncar",
+        type=int,
+        default=None,
+        help="P1: recorta cada respuesta a N caracteres antes de concatenar (vacio = sin recorte)",
+    )
+    args = parser.parse_args()
+    truncar: int | None = int(args.truncar) if args.truncar else None
+    salida_banco, salida_medicion, salida_control = _salidas(str(args.sufijo))
+
     banco = leer(BANCO)["tareas"]  # type: ignore[index]
     volcado = leer(VOLCADO)
     perfil = leer(PERFIL)
@@ -260,7 +362,13 @@ def main() -> int:  # noqa: PLR0912, PLR0915
         detalle = ", ".join(nichos.get(celda, [])) or "—"
         print(f"  {celda:22s} {roles[celda]:15s} nichos: {detalle}")
 
-    construidas = construir(banco, ganadores)  # type: ignore[arg-type]
+    construidas = construir(
+        banco,
+        ganadores,  # type: ignore[arg-type]
+        int(args.por_par),
+        int(args.desde),
+        invertir=bool(args.invertir_pares),
+    )
     print(f"\n== banco: {len(construidas)} tareas compuestas construidas ==")
 
     # Una sola pasada del juez: cada celula sola y el tejido, para todas las tareas.
@@ -277,18 +385,18 @@ def main() -> int:  # noqa: PLR0912, PLR0915
     claves: list[tuple[str, str]] = []
     for tarea in construidas:
         for celda in celdas:
-            texto = componer(tarea, respuestas, [celda, celda])
+            texto = componer(tarea, respuestas, [celda, celda], truncar)
             if texto is None:
                 continue
             pares.append((texto, str(tarea["solucion_esperada"])))
             claves.append((str(tarea["id"]), f"celula:{celda}"))
         texto_tejido = componer(
-            tarea, respuestas, [ganadores.get(p["dimension"]) for p in tarea["pasos"]]
+            tarea, respuestas, [ganadores.get(p["dimension"]) for p in tarea["pasos"]], truncar
         )
         if texto_tejido is not None:
             pares.append((texto_tejido, str(tarea["solucion_esperada"])))
             claves.append((str(tarea["id"]), "tejido"))
-        texto_multi = componer(tarea, respuestas, [multipotencial, multipotencial])
+        texto_multi = componer(tarea, respuestas, [multipotencial, multipotencial], truncar)
         if texto_multi is not None:
             pares.append((texto_multi, str(tarea["solucion_esperada"])))
             claves.append((str(tarea["id"]), "multipotencial"))
@@ -317,7 +425,7 @@ def main() -> int:  # noqa: PLR0912, PLR0915
 
     print(f"  compuestas reales {len(compuestas)} · descartadas {descartadas}")
 
-    (RAIZ / SALIDA_BANCO).write_text(
+    (RAIZ / salida_banco).write_text(
         json.dumps(
             {
                 "generado_por": "scripts/measure-collective-intelligence.py",
@@ -364,7 +472,7 @@ def main() -> int:  # noqa: PLR0912, PLR0915
             "hibrido": [ganadores.get(p["dimension"]) for p in tarea["pasos"]],
         }
         for nombre, celdas_elegidas in elecciones.items():
-            texto = componer(tarea, respuestas, celdas_elegidas)
+            texto = componer(tarea, respuestas, celdas_elegidas, truncar)
             if texto is None:
                 # Sin nadie que sirva el paso, la configuracion no resuelve: cuenta como 0 y no se
                 # omite. Omitirla inflaria la media de la configuracion que falla.
@@ -422,7 +530,7 @@ def main() -> int:  # noqa: PLR0912, PLR0915
         gana = 0
         for indice, tarea in enumerate(compuestas):
             elegidas = [ganadores.get(barajadas[indice * 2 + i]) for i in range(2)]
-            texto = componer(tarea, respuestas, elegidas)
+            texto = componer(tarea, respuestas, elegidas, truncar)
             if texto is None:
                 continue
             nota_tejido = float(juez.score_lote([(texto, str(tarea["solucion_esperada"]))])[0])
@@ -446,7 +554,7 @@ def main() -> int:  # noqa: PLR0912, PLR0915
     registro = {
         "generado_por": "scripts/measure-collective-intelligence.py",
         "regla": "R59 · veredicto si o no; R61 · roles heterogeneos",
-        "banco": SALIDA_BANCO,
+        "banco": salida_banco,
         "tareas": len(compuestas),
         "descartadas": descartadas,
         "umbral_resuelta": RESUELVE,
@@ -475,10 +583,10 @@ def main() -> int:  # noqa: PLR0912, PLR0915
             for t in compuestas
         },
     }
-    (RAIZ / SALIDA_MEDICION).write_text(
+    (RAIZ / salida_medicion).write_text(
         json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
-    (RAIZ / SALIDA_CONTROL).write_text(
+    (RAIZ / salida_control).write_text(
         json.dumps(negativo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
 

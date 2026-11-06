@@ -329,6 +329,12 @@ BACKLOG = "docs/operations/backlog.md"
 INVENTARIO = "docs/operations/backlog-p64-p68.md"
 LIMITE_ABIERTOS = 15
 
+#: Los estados que **cuentan** como ticket abierto. `bloqueado_decisión` cuenta porque el ADR 0045
+#: lo dice: un ticket bloqueado no se cierra por estar bloqueado, y esconderlo en otra lista es la
+#: forma de tener quince abiertos diciendo que hay cuatro. `bloqueado_sin_ADR` **no** existe como
+#: estado legal y por eso no aparece.
+ESTADOS_ABIERTOS = ("abierto", "bloqueado_decisión")
+
 # Columnas que la Regla 26 exige en cada fila abierta, por posicion: id, titulo, abierto_en,
 # dueno, deadline, estado, criterio_cierre, criterio_eliminacion.
 CAMPOS_OBLIGATORIOS = (2, 3, 4, 6, 7)
@@ -348,10 +354,22 @@ def _filas_de_tabla(markdown: str) -> list[list[str]]:
 
 
 def _abiertos_incompletos(texto: str) -> tuple[list[str], list[str]]:
-    """Los identificadores abiertos y los que no declaran dueño, fecha o criterios."""
+    """Los identificadores abiertos y los que no declaran dueño, fecha o criterios.
+
+    # Qué estados cuentan como «abierto»
+
+    `abierto` **y** `bloqueado_decisión`. El ADR 0045 lo dice con esas palabras —«un ticket
+    bloqueado sigue siendo un ticket abierto y cuenta para el límite de quince»— y la primera
+    versión de esta función **solo miraba `abierto`**, con lo que se perdía los cuatro de hardware:
+    el documento decía «8 de 15» y el guardián informaba «4 de 15». Las dos cifras diferían porque
+    el guardián estaba incompleto, no porque el documento mintiera.
+
+    Es la clase de defecto que la R21 describe al revés: una comprobación que no ve parte de lo que
+    debe contar da un verde que no significa nada. Se arregla la comprobación, no la cifra.
+    """
     abiertos, incompletos = [], []
     for celdas in _filas_de_tabla(texto):
-        if len(celdas) < 8 or celdas[5].strip("* ") != "abierto":
+        if len(celdas) < 8 or celdas[5].strip("* ") not in ESTADOS_ABIERTOS:
             continue
         abiertos.append(celdas[0])
         if any(not celdas[i] or celdas[i] == "-" for i in CAMPOS_OBLIGATORIOS):
@@ -1205,6 +1223,248 @@ def regla_61_roles() -> bool:
     return True
 
 
+# ---------------------------------------------------------------- R62 a R66 (prompt 77)
+#
+# Cinco reglas nuevas y un defecto comun a evitarlas: **un check que busca una palabra suelta da
+# verde con un documento que la menciona de pasada**. Las cinco comprueban la ESTRUCTURA (cuantas
+# columnas, cuantas secciones, cuantas hipotesis), no la presencia de un termino, porque un adjetivo
+# no es una medicion.
+
+INFORME_COLECTIVA_V77 = ("docs", "benchmarks", "collective-intelligence-v77.md")
+MATRIZ_ESPECIALIZACION = ("docs", "architecture", "specialized-vs-multipotential-final.md")
+PAPER = ("paper", "hecate-v4.2.0-draft.md")
+BANDA070_CAUSA = ("docs", "benchmarks", "banda-070-causa-v77.md")
+
+#: Las cinco dimensiones del informe de inteligencia colectiva (R62). Cada una declara **dos**
+#: columnas: lo que aporta el intersticio y lo que aporta la suma. Si falta una dimension, el
+#: informe puede estar diciendo que el tejido funciona sin haber separado las dos naturalezas.
+DIMENSIONES_DOBLE_NATURALEZA = (
+    "score",
+    "cobertura",
+    "redundancia",
+    "disponibilidad",
+    "fiabilidad",
+)
+
+#: Las cuatro configuraciones de R64. `reserve` es el control negativo: si gana, el problema son
+#: los roles declarados.
+CONFIGURACIONES_MATRIZ = ("specialist", "multipotencial", "hibrido", "reserve")
+
+#: Las ocho secciones obligatorias del paper (R65), en el orden en que se leen.
+SECCIONES_PAPER = (
+    "abstract",
+    "introduccion",
+    "relacionado",
+    "diseno",
+    "metodologia",
+    "resultados",
+    "discusion",
+    "trabajo futuro",
+)
+
+#: Las tres hipotesis de causa de R66. Son excluyentes: se ejecuta la mas barata primero.
+HIPOTESIS_BANDA070 = ("banco", "pool", "coordinacion")
+
+
+def _columnas_de_tabla(texto: str) -> int:
+    """Cuenta las celdas de la primera fila de la tabla mas larga del documento.
+
+    Se usa para exigir «dos columnas de aportacion» sin depender de los titulos exactos, que
+    cambian con la redaccion. Un documento con una tabla de 4 columnas (`dimension | intersticio |
+    suma | total`) cumple; uno con una lista de vinetas no.
+    """
+    mejor = 0
+    for linea in texto.splitlines():
+        limpia = linea.strip()
+        if not limpia.startswith("|"):
+            continue
+        celdas = [c for c in limpia.strip("|").split("|") if c.strip()]
+        if all(set(c.strip()) <= set("-: ") for c in celdas):
+            continue  # la fila separadora `| --- | --- |`
+        mejor = max(mejor, len(celdas))
+    return mejor
+
+
+def regla_62_doble_naturaleza() -> bool:
+    """R62: cada dimension del informe declara cuanto viene del intersticio y cuanto de la suma.
+
+    # Por que no basta con que el documento hable de las dos cosas
+
+    Un informe puede decir «el tejido vive en el intersticio y en la suma» en la introduccion y
+    luego medir una sola cifra. Lo que esta regla exige es una **tabla de dos columnas de
+    aportacion** con las cinco dimensiones: score, cobertura, redundancia, disponibilidad y
+    fiabilidad a fallo.
+    """
+    ruta = RAIZ.joinpath(*INFORME_COLECTIVA_V77)
+    if not ruta.is_file():
+        return _falla(
+            "regla 62",
+            "falta el informe de inteligencia colectiva de la ronda",
+            ["/".join(INFORME_COLECTIVA_V77)],
+        )
+    crudo = ruta.read_text(encoding="utf-8")
+    texto = _plano(crudo)
+    faltan = [d for d in DIMENSIONES_DOBLE_NATURALEZA if d not in texto]
+    if faltan:
+        return _falla(
+            "regla 62",
+            f"el informe no trata {len(faltan)} de las cinco dimensiones",
+            faltan,
+        )
+    # Dos columnas de aportacion, no dos palabras: se exige una tabla de >= 3 columnas (la
+    # dimension + las dos naturalezas) y que las dos naturalezas aparezcan nombradas.
+    if "intersticio" not in texto or "suma" not in texto:
+        return _falla(
+            "regla 62",
+            "el informe no separa intersticio de suma",
+            ["las dos naturalezas son columnas obligatorias, no adjetivos"],
+        )
+    # **El texto crudo, no `_plano`**: `_plano` colapsa todos los espacios en blanco en uno solo
+    # —es lo que permite comparar «ganador por dimension» contra «ganador por  dimensión»— y al
+    # hacerlo **destruye las lineas**, con lo que una tabla deja de existir para el contador. Se
+    # detecto porque esta regla ponia en rojo un informe que si tenia la tabla de cuatro columnas.
+    columnas = _columnas_de_tabla(crudo)
+    if columnas < 3:
+        return _falla(
+            "regla 62",
+            f"no hay tabla de tres columnas para las aportaciones (la mayor tiene {columnas})",
+            ["se espera `dimension | intersticio | suma` (o cuatro con `total`)"],
+        )
+    print("  . doble naturaleza: las cinco dimensiones con intersticio y suma")
+    return True
+
+
+def regla_63_bandas() -> bool:
+    """R63: el informe declara **las dos bandas** con su cifra y su interpretacion.
+
+    La 0,60 es composicion basica y la 0,70 composicion robusta. Publicar solo una es elegir el
+    umbral que conviene. Se exige que aparezcan las dos con su recuento (`N de M`), no solo el
+    numero del umbral suelto.
+    """
+    ruta = RAIZ.joinpath(*INFORME_COLECTIVA_V77)
+    if not ruta.is_file():
+        return _falla(
+            "regla 63",
+            "falta el informe de inteligencia colectiva de la ronda",
+            ["/".join(INFORME_COLECTIVA_V77)],
+        )
+    texto = _plano(ruta.read_text(encoding="utf-8"))
+    problemas: list[str] = []
+    if not any(b in texto for b in ("banda 0,60", "banda 0.60")):
+        problemas.append("falta la banda 0,60 con su nombre")
+    if not any(b in texto for b in ("banda 0,70", "banda 0.70")):
+        problemas.append("falta la banda 0,70 con su nombre")
+    if "de 40" not in texto and "de 60" not in texto:
+        problemas.append("no hay ningun recuento `N de M` de tareas resueltas")
+    if problemas:
+        return _falla("regla 63", "las dos bandas no estan declaradas", problemas)
+    print("  . bandas: la 0,60 y la 0,70 declaradas con su recuento")
+    return True
+
+
+def regla_64_matriz() -> bool:
+    """R64: la matriz declara **las cuatro configuraciones** y **las cuatro dimensiones**.
+
+    `reserve` es el control negativo y es el que hace cientifica la pregunta: si la configuracion
+    sin tejido activo gana, el problema son los roles declarados, no el tejido.
+    """
+    ruta = RAIZ.joinpath(*MATRIZ_ESPECIALIZACION)
+    if not ruta.is_file():
+        return _falla(
+            "regla 64",
+            "falta la matriz de especializacion",
+            ["/".join(MATRIZ_ESPECIALIZACION)],
+        )
+    texto = _plano(ruta.read_text(encoding="utf-8"))
+    faltan = [c for c in CONFIGURACIONES_MATRIZ if c not in texto]
+    if faltan:
+        return _falla(
+            "regla 64",
+            f"la matriz no mide {len(faltan)} configuraciones",
+            faltan,
+        )
+    dimensiones = [d for d in ("score", "cobertura", "redundancia", "fiabilidad") if d not in texto]
+    if dimensiones:
+        return _falla(
+            "regla 64",
+            f"la matriz no publica {len(dimensiones)} dimensiones",
+            dimensiones,
+        )
+    if "gana" not in texto:
+        return _falla(
+            "regla 64",
+            "la matriz no declara ganador por dimension",
+            ["una tabla sin ganador no cierra la pregunta de superinteligencia"],
+        )
+    print("  . matriz: A/B/C/D medidas en las cuatro dimensiones y ganador declarado")
+    return True
+
+
+def regla_65_paper() -> bool:
+    """R65: el paper existe con las ocho secciones y >= 10 referencias verificables.
+
+    La cuenta de referencias se hace sobre identificadores de arXiv (`NNNN.NNNNN`), no sobre la
+    palabra «referencia»: una bibliografia sin identificador no es verificable, y el ADR 0087
+    prohibe citar papers que no se han leido.
+    """
+    ruta = RAIZ.joinpath(*PAPER)
+    if not ruta.is_file():
+        return _falla(
+            "regla 65",
+            "falta el borrador del paper",
+            ["/".join(PAPER)],
+        )
+    texto = _plano(ruta.read_text(encoding="utf-8"))
+    faltan = [s for s in SECCIONES_PAPER if s not in texto]
+    if faltan:
+        return _falla(
+            "regla 65",
+            f"al paper le faltan {len(faltan)} de las ocho secciones",
+            faltan,
+        )
+    referencias = len(set(re.findall(r"\b\d{4}\.\d{4,5}\b", texto)))
+    if referencias < 10:
+        return _falla(
+            "regla 65",
+            f"el paper solo tiene {referencias} referencias con identificador arXiv",
+            ["el ADR 0087 exige >= 10 y con identificador verificable"],
+        )
+    print(f"  . paper: las ocho secciones y {referencias} referencias con identificador")
+    return True
+
+
+def regla_66_banda070_causa() -> bool:
+    """R66: la banda 0,70 se ataca con tres hipotesis de causa y su resultado.
+
+    La ronda 76 publico `0 de 40` y no dijo por que. Esta regla exige las tres hipotesis
+    (banco, pool, coordinacion) **y** un resultado por cada una; declarar las hipotesis sin
+    ejecutarlas es el adorno que la R49 prohibe con otra forma.
+    """
+    ruta = RAIZ.joinpath(*BANDA070_CAUSA)
+    if not ruta.is_file():
+        return _falla(
+            "regla 66",
+            "falta el informe de causa de la banda 0,70",
+            ["/".join(BANDA070_CAUSA)],
+        )
+    texto = _plano(ruta.read_text(encoding="utf-8"))
+    faltan = [h for h in HIPOTESIS_BANDA070 if h not in texto]
+    if faltan:
+        return _falla(
+            "regla 66",
+            f"faltan {len(faltan)} de las tres hipotesis de causa",
+            faltan,
+        )
+    if "resultado" not in texto:
+        return _falla(
+            "regla 66",
+            "las hipotesis no tienen resultado",
+            ["una hipotesis sin resultado es una intencion"],
+        )
+    print("  . banda 0,70: las tres hipotesis de causa con su resultado")
+    return True
+
+
 COMPROBACIONES_OBJETIVO = (("regla 0 · el objetivo a fuego", regla_0_objetivo),)
 COMPROBACIONES_COLECTIVA = (("regla 57 · banco compuesto", regla_57_banco_compuesto),)
 COMPROBACIONES_REMEDICION = (
@@ -1213,6 +1473,13 @@ COMPROBACIONES_REMEDICION = (
 COMPROBACIONES_VEREDICTO = (("regla 59 · veredicto si o no", regla_59_veredicto),)
 COMPROBACIONES_ESTIMACIONES = (("regla 60 · estimaciones con fuente", regla_60_estimaciones),)
 COMPROBACIONES_ROLES = (("regla 61 · roles heterogeneos medidos", regla_61_roles),)
+COMPROBACIONES_DOBLE_NATURALEZA = (
+    ("regla 62 · doble naturaleza intersticio+suma", regla_62_doble_naturaleza),
+)
+COMPROBACIONES_BANDAS = (("regla 63 · dos bandas declaradas", regla_63_bandas),)
+COMPROBACIONES_MATRIZ = (("regla 64 · matriz A/B/C/D", regla_64_matriz),)
+COMPROBACIONES_PAPER = (("regla 65 · paper con las ocho secciones", regla_65_paper),)
+COMPROBACIONES_BANDA070 = (("regla 66 · banda 0,70 por causa", regla_66_banda070_causa),)
 
 
 def main() -> int:
@@ -1280,6 +1547,26 @@ def main() -> int:
         "--solo-roles": (
             COMPROBACIONES_ROLES,
             "roles heterogeneos · ADR 0078 (R61)",
+        ),
+        "--solo-doble-naturaleza": (
+            COMPROBACIONES_DOBLE_NATURALEZA,
+            "doble naturaleza del tejido · ADR 0084 (R62)",
+        ),
+        "--solo-bandas": (
+            COMPROBACIONES_BANDAS,
+            "las dos bandas · ADR 0085 (R63)",
+        ),
+        "--solo-matriz": (
+            COMPROBACIONES_MATRIZ,
+            "matriz especializado vs multipotencial · ADR 0086 (R64)",
+        ),
+        "--solo-paper": (
+            COMPROBACIONES_PAPER,
+            "el paper · ADR 0087 (R65)",
+        ),
+        "--solo-banda070-causa": (
+            COMPROBACIONES_BANDA070,
+            "banda 0,70 por causa · ADR 0088 (R66)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

@@ -1,13 +1,13 @@
 {
   "generado_por": "scripts/measure-api-latency.py",
-  "fecha": "2026-11-05",
+  "fecha": "2026-11-06",
   "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
   "motor": "llama-server 0.7.0-dev (build 1, commit 19cce69)",
   "banderas_extra": [],
   "calentamiento": "descartado antes de medir (2 tareas + 8 tokens)",
   "medido": true,
   "umbrales": {
-    "ttft_ms": 210.0,
+    "ttft_ms": 150.0,
     "e2e_100_ms": 10000.0,
     "e2e_500_ms": 56000.0,
     "overhead_ms": 50.0,
@@ -15,20 +15,20 @@
     "streaming_first_ms": 200.0
   },
   "numeros": {
-    "ttft_ms": 208.4,
-    "e2e_100_ms": 9326.1,
-    "e2e_500_ms": 48026.8,
-    "overhead_ms": 40.47,
-    "throughput_t_s": 10.4,
-    "streaming_first_ms": 208.4
+    "ttft_ms": 222.8,
+    "e2e_100_ms": 9963.4,
+    "e2e_500_ms": 51725.0,
+    "overhead_ms": 33.23,
+    "throughput_t_s": 9.7,
+    "streaming_first_ms": 222.8
   },
-  "peticion_minima_ms": 100.1,
+  "peticion_minima_ms": 112.4,
   "capas_ms": {
-    "t_tokenizacion": 15.43,
-    "t_red": 9.99,
+    "t_tokenizacion": 16.07,
+    "t_red": 0.8,
     "t_scheduling": 0.0,
-    "t_inferencia": 298.0,
-    "t_postproceso": 15.05
+    "t_inferencia": 344.5,
+    "t_postproceso": 16.36
   },
   "capas_medidas": {
     "t_tokenizacion": "GET /tokenize, mediana de 7",
@@ -37,12 +37,12 @@
     "t_inferencia": "prompt_ms + predicted_ms declarados por el servidor",
     "t_postproceso": "POST /detokenize, mediana de 7"
   },
-  "overhead_hecate_ms": 40.47,
+  "overhead_hecate_ms": 33.23,
   "caso_real": {
     "tokens_medio": 3.0,
-    "ms_por_token": 106.16,
-    "p50_ms": 418.2,
-    "p95_ms": 1506.3
+    "ms_por_token": 118.65,
+    "p50_ms": 468.4,
+    "p95_ms": 1631.1
   },
   "muestras": {
     "overhead": 5,
@@ -59,43 +59,43 @@
     "corridas": 3,
     "valores": {
       "ttft_ms": [
-        204.7,
-        211.2,
-        208.4
+        231.8,
+        222.8,
+        220.7
       ],
       "e2e_100_ms": [
-        9316.3,
-        9400.6,
-        9326.1
+        10531.8,
+        9673.6,
+        9963.4
       ],
       "e2e_500_ms": [
-        47424.6,
-        48426.8,
-        48026.8
+        51725.0,
+        50105.6,
+        53796.8
       ],
       "overhead_ms": [
-        32.02,
-        40.93,
-        31.98
+        18.39,
+        47.42,
+        33.39
       ],
       "throughput_t_s": [
-        10.5,
-        10.3,
-        10.4
+        9.7,
+        10.0,
+        9.3
       ],
       "streaming_first_ms": [
-        204.7,
-        211.2,
-        208.4
+        231.8,
+        222.8,
+        220.7
       ]
     },
     "rango_pct": {
-      "ttft_ms": 3.08,
-      "e2e_100_ms": 0.9,
-      "e2e_500_ms": 2.07,
-      "overhead_ms": 21.87,
-      "throughput_t_s": 1.9,
-      "streaming_first_ms": 3.08
+      "ttft_ms": 4.79,
+      "e2e_100_ms": 8.15,
+      "e2e_500_ms": 6.86,
+      "overhead_ms": 61.22,
+      "throughput_t_s": 7.0,
+      "streaming_first_ms": 4.79
     },
     "publicado": "mediana de las corridas, no la mejor ni la ultima"
   },

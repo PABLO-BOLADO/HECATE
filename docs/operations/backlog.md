@@ -25,7 +25,18 @@ ADR, cada uno con su cifra ([`fase-1-closures-v41.md`](fase-1-closures-v41.md)).
 | `P68-16` | `ring` en aarch64 — ruta de compilación en placa | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | compilación en placa con `uname -a` | ADR 0054: la ruta de compilación cruzada ya está hecha |
 | `P68-20` | medir vía C | 2026-11-02 | `docs/operations/deploy-radxa-jetson.md` | cuando A o B (ADR 0061) | bloqueado_decisión | ídem que `P67-25` | ídem |
 
-**Los cuatro son el mismo bloqueo, y decirlo es el trabajo.** Ninguno se cierra con código: los cuatro
+**Cuatro abiertos nuevos de la ronda 77**, todos con dueño y fecha, y todos de software: son
+las preguntas que la ronda 77 no pudo cerrar y que **no se aplazan en silencio** (R27). Con
+ellos el backlog queda en **8 de 15**.
+
+| id | título | abierto_en | dueño | deadline | estado | criterio_cierre | criterio_eliminacion |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `V77-1` | **banco de formato homogéneo**: 20 tareas con los dos pasos del **mismo** estilo de respuesta | 2026-11-06 | `docs/benchmarks/collective-intelligence-analysis-v77.md` §3 | ronda 78 | abierto | si el tejido sigue ganando con pasos homogéneos, la composición es real; si no, la ganancia era de formato | se elimina con ADR si el banco no cambia la conclusión |
+| `V77-2` | **P2 · seleccionar por paso** en vez de concatenar, con la misma evidencia | 2026-11-06 | `docs/benchmarks/banda-070-causa-v77.md` §5 | ronda 78 | abierto | holgura mediana **> 0** en ≥ 20 de las 61 tareas | se falsa con la cifra si la holgura no sube |
+| `V77-3` | **más especialistas en el pool**: hoy hay uno y A vale 0,0000 | 2026-11-06 | `docs/architecture/specialized-vs-multipotential-final.md` §5 | ronda 78 | abierto | la comparación A/C informa (A deja de ser 0) | se elimina con ADR si no hay modelos candidatos |
+| `V77-4` | **fiabilidad a fallo real**: retirar una célula y contar las tareas que sobreviven | 2026-11-06 | `docs/operations/fase-3-closures-v77.md` §4 | ronda 78 | abierto | la tercera dimensión de R64 medida, no aproximada | — |
+
+**Los cuatro de hardware**, Ninguno de los cuatro de hardware se cierra con código: los cuatro
 exigen una placa física que no existe, y el [ADR 0061](../adr/0061-hardware-deferred.md) las aparca
 hasta que se cumpla la condición A (capacidad ≥ 80 %, motor 14/14, 4 transportes modelados, cascada al
 mínimo medido) o B (decisión del usuario). **Un ticket bloqueado sigue siendo un ticket abierto** y

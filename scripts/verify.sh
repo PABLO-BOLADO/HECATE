@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=48
+STEP_TOTAL=53
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total: siete
 # pasos viven bajo SKIP_PYTHON y cinco bajo SKIP_RUST, asi que quedan 48-5=43, 48-7=41 y
 # 48-5-7=36. Estuvieron en 17, 15 y 9 —tres de menos en los tres casos— por pasos anadidos sin
@@ -116,7 +116,7 @@ STEP_TOTAL=48
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=43
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=48
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -127,7 +127,7 @@ STEP_TOTAL=48
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
   STEP_TOTAL=36
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=41
+  STEP_TOTAL=46
 fi
 STEP=0
 STEP_START=0
@@ -879,6 +879,43 @@ if ! "$PY" scripts/check-rules.py --solo-estimaciones; then
   die "alguna estimacion no declara la fuente o la fuente no es un script"
 fi
 pass "cada estimacion declara un script como fuente"
+
+# Los cinco pasos de la ronda 77 van JUNTOS y ANTES del guardian: son el contrato cientifico de la
+# ronda (R62 a R66), y un paso escrito despues del guardian no se ejecutaria nunca. Cada uno tiene su
+# `--solo-*` para que un rojo diga cual de las cinco reglas es.
+#
+# Por que son cinco pasos y no uno: agrupar las cinco reglas en una sola invocacion ahorra cuatro
+# lineas de salida y pierde el diagnostico. Cuando algo se pone en rojo, el operador necesita saber
+# que regla, sin leer el detalle.
+section "tejido · cada dimension separa intersticio de suma (R62)"
+if ! "$PY" scripts/check-rules.py --solo-doble-naturaleza; then
+  die "collective-intelligence-v77.md no declara las dos naturalezas por dimension"
+fi
+pass "las cinco dimensiones con su aportacion de intersticio y de suma"
+
+section "tejido · las dos bandas, la 0,60 y la 0,70 (R63)"
+if ! "$PY" scripts/check-rules.py --solo-bandas; then
+  die "el informe no declara las dos bandas con su recuento; publicar una sola es elegir el umbral"
+fi
+pass "banda 0,60 y banda 0,70 con su cifra y su interpretacion"
+
+section "roles · la matriz A/B/C/D completa (R64)"
+if ! "$PY" scripts/check-rules.py --solo-matriz; then
+  die "specialized-vs-multipotential-final.md no tiene las cuatro configuraciones en cuatro dimensiones"
+fi
+pass "A, B, C y el control D medidos, con ganador por dimension"
+
+section "paper · las ocho secciones con referencias verificables (R65)"
+if ! "$PY" scripts/check-rules.py --solo-paper; then
+  die "el borrador del paper no cumple el ADR 0087: ocho secciones y >= 10 referencias"
+fi
+pass "borrador completo, con el resultado negativo publicado"
+
+section "tejido · la banda 0,70 se ataca por causa (R66)"
+if ! "$PY" scripts/check-rules.py --solo-banda070-causa; then
+  die "banda-070-causa-v77.md no declara las tres hipotesis con su resultado"
+fi
+pass "banco, pool y coordinacion: tres hipotesis con resultado"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

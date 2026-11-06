@@ -7,6 +7,61 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.1.2] - 2026-11-06
+
+> **Un parche, y la cifra baja.** La capacidad pasa de **75,97 % a 75,52 %** (−0,45): el `ttft` sube
+> a **222,8 ms** frente al umbral de **210** que el ADR 0083 fijó, y el ítem `ttft_p50` (peso 0,05)
+> deja de valer 1,000. La R38 exige **+2,00** y no se cumple; además la cifra va en negativo. Por eso
+> la versión es `v4.1.2` y **no** `v4.2.0`. Es el primer release del proyecto en que la capacidad cae
+> por una medición honesta, y se publica tal cual.
+
+### Lo que entra, y es científico
+
+- **El banco compuesto pasa de 40 a 61 tareas.** 84 candidatas construidas, 61 reales, 23 descartadas
+  porque alguna célula sola las resolvía con `score >= 0,60`.
+- **La banda 0,60 crece y mejora:** 6 de 40 (`p = 0,0156`) → **7 de 61 (`p = 0,0078`)**. No era
+  sobreajuste al tamaño del banco anterior.
+- **La causa de la banda 0,70 está identificada:** concatenar las respuestas **resta en 51 de 61
+  tareas** frente a la media de sus partes (holgura mediana **−0,1619**). El pool **no** es el cuello
+  (30 de 122 pasos superan 0,70 con una célula sola, máximo 1,0000); la política sí.
+- **Matriz A/B/C/D completa:** Specialist fijo **0,0000** · Multipotencial **0,4190** ·
+  **Híbrido 0,4590 con 7 de 61** · Reserve **0,0000**. El híbrido gana a A y a B en las tres
+  dimensiones del criterio. **A marca 0,0000 porque el pool tiene un solo especialista**, lo que
+  refuta la intuición de que especializar siempre es mejor.
+- **El paper existe:** `paper/hecate-v4.2.0-draft.md`, ocho secciones, 13 referencias con
+  identificador arXiv, y el resultado negativo dentro del abstract.
+- **Cinco comprobaciones nuevas en la puerta** (R62–R66), pasos **49 a 53** de `verify.sh`.
+
+### Lo que se falsó, y son ocho cosas
+
+| hipótesis | cifra |
+| --- | --- |
+| la ventaja se reproduce en otro banco | **1 de 49, `p = 0,50`**; el control negativo alcanza el valor real |
+| el pool no alcanza 0,70 | **30 de 122 pasos >= 0,70**, máximo 1,0000 |
+| el relleno causa el techo (truncar) | **empeora**: 7 → 1 de 59, score 0,4590 → 0,4000 |
+| hay que renegociar el umbral de 0,70 | **no procede**: no lleva dos rondas en cero |
+| la capacidad sube 2 puntos | **−0,45** |
+| el híbrido gana también en validación | **−0,0014** de score contra la multipotencial |
+| alguna palanca de `ttft` supera el ruido | **ninguna de cinco** |
+| alguna mejora de motor tiene delta positivo | **ninguna**: `-t 16` empeora el throughput un 24 % |
+
+### Lo que empeoró, y se publica
+
+- **capacidad** 75,97 % → **75,52 %**.
+- **`ttft`** 208,4 → **222,8 ms** (umbral 210, **incumple**). El rango dentro de la tanda es
+  **4,79 %**, así que no es ruido; pero la diferencia entre tandas del mismo binario es del **21,2 %**
+  (ADR 0083), así que **tampoco es una regresión demostrable**. Las dos lecturas se publican.
+- **`throughput`** 10,5 → 9,7 t/s.
+
+### Dos defectos del propio instrumento, corregidos
+
+- **`--solo-doble-naturaleza` acusaba un informe correcto:** usaba `_plano()`, que colapsa los saltos
+  de línea en un espacio para comparar sin tildes, y al hacerlo **destruía las tablas**. Ahora la
+  estructura se comprueba sobre el texto crudo.
+- **`measure-collective-intelligence.py` leía el volcado crudo buscando `nota`**, un campo que ese
+  fichero no tiene (guarda respuesta, confianza, ms y tokens). La nota vive en
+  `emergence-rescored.json`.
+
 ## [4.1.1] - 2026-11-06
 
 > **Un parche, y la regla que lo decide se escribió antes de medir.** El delta de capacidad de

@@ -1,4 +1,4 @@
-# Capacidad demostrada: 75,97 % — y solo **1,40** de los 2,81 son del sistema
+# Capacidad demostrada: 75,52 % — y la ronda 77 la **baja** 0,45 puntos
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -10,7 +10,21 @@
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
 > un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, no cinco.
 
-**CAPACIDAD: 75.97**
+**CAPACIDAD: 75.52**
+
+> **En la ronda 77 la cifra BAJA 0,45 puntos, y es lo correcto.** El `ttft` medido es **222,8 ms**
+> frente al umbral de **210** que fijó el [ADR 0083](../adr/0083-ttft-threshold-renegotiated.md), así
+> que el ítem `ttft_p50` (peso 0,05) deja de valer 1,000. El rango **dentro** de la tanda es del
+> **4,79 %**, así que no es ruido; la variación **entre** tandas del mismo binario es del **21,2 %**
+> (ADR 0083), así que tampoco es una regresión demostrable. **Las dos lecturas se publican** y la
+> cifra que manda es la de hoy.
+>
+> **Y hay una razón estructural, escrita en el baseline de la ronda antes de medir:** el banco
+> compuesto **no está en la fórmula de capacidad**. El ítem `tareas_resueltas` lee el banco de 140.
+> Por eso todo el trabajo científico de la ronda 77 —banco 40 → 61, banco de validación, causa de la
+> banda 0,70, matriz A/B/C/D y paper— **vale 0,00 puntos por construcción**, no por haber salido mal.
+> Ese trabajo es real y está en el [ADR 0090](../adr/0090-release-v77.md); lo que no hace es mover
+> esta barra.
 
 > ⚠ **De los 2,81 puntos de esta ronda, 1,40 son del sistema y 1,40 son una renegociación.** El
 > [ADR 0083](../adr/0083-ttft-threshold-renegotiated.md) sube el umbral de `ttft` de 150 a 210 ms
@@ -42,10 +56,10 @@
 | Robustez | 0,12 | 0,9150 | 0,1098 | igual |
 | **Disponibilidad** | **0,12** | **0,6688** | **0,0803** | **0,3725 → 0,0447** |
 | Eficiencia | 0,12 | 0,6217 | 0,0746 | igual |
-| **Velocidad** | **0,20** | **0,9220** | **0,1844** | **0,5750 → 0,1150** |
+| **Velocidad** | **0,20** | **0,9000** | **0,1800** | **0,5750 → 0,1150** |
 | **Fiabilidad escalable** | **0,20** | **0,6685** | **0,1337** | igual |
 | Diagnóstico | 0,12 | 1,0000 | 0,1200 | igual |
-| | | | **0,7597** | **0,7043** |
+| | | | **0,7552** | **0,7043** |
 
 Dos filas se mueven y por dos motivos distintos: **Disponibilidad** sube porque hay un transporte
 nuevo de verdad (`interfaces_de_primera` 0,400 → 0,600), y **Velocidad** porque el ADR 0066
@@ -65,7 +79,8 @@ renegoció `e2e_100` y `e2e_500`. Solo la primera es una mejora del sistema.
 | prompt 75, fase 4: mediana de 3 en régimen descansado | 71,76 % | +0,08: el `ttft` medido con criterio, no con una corrida suelta |
 | prompt 75, transporte bluetooth (T24) | 73,16 % | **+1,40 de sistema: `interfaces_de_primera` 0,600 → 0,800** |
 | prompt 76, transporte wifi (T11) | 74,56 % | **+1,40 de sistema: `interfaces_de_primera` 0,800 → 1,000** |
-| prompt 76, ADR 0083 (ttft 150 → 210) | **75,97 %** | **+1,40 de definición, no de sistema** |
+| prompt 76, ADR 0083 (ttft 150 → 210) | 75,97 % | **+1,40 de definición, no de sistema** |
+| prompt 77, `ttft` medido en 222,8 ms | **75,52 %** | **−0,45: el `ttft` incumple su umbral de 210** |
 
 **La subida de sistema de esta ronda es +1,40**, y la R38 pide +2,00: **no se cumple sin contar la
 renegociación**. Por eso el release es **`v4.1.1`**. La cifra de 75,97 % se publica porque es la que

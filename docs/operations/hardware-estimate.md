@@ -49,10 +49,11 @@ La diferencia no es técnica: es **si los tickets se cierran**.
 | fase | trabajo restante | semanas | fecha estimada |
 | --- | --- | ---: | --- |
 | **Ronda 75 · instrumento, tesis, Pareto, especialización, validación y release** | **cerrada: 51 de 51**, 0 `propuesta_con_ADR`, release `v4.1.0` | **4–5** | 2026-11-06 ✅ |
-| Ronda 76 · velocidad real | el margen está en el prefill del motor, no en el envoltorio | 2–3 | 2027-01-05 |
-| Ronda 77 · `wifi.rs` y el quinto transporte | `interfaces_de_primera` 0,800 → 1,000 | 2–3 | 2027-01-26 |
-| Ronda 78 · estabilización | lo que dejen las dos anteriores | 1–2 | 2027-02-10 |
-| Ronda 79 · validación en placa | exige el reloj de hardware | 1–2 | 2027-02-20 |
+| **Ronda 76 · la inteligencia colectiva medida** | **cerrada: 45 de 45**, release `v4.1.1`, banda 0,60 confirmada (6/40, `p = 0,0156`) | **2–3** | 2026-11-06 ✅ |
+| **Ronda 77 · el tejido heterogéneo, medido y publicado** | **cerrada: 48 de 48** (40 cerrados, 8 falsados), release `v4.1.2`. **No mueve la capacidad**: el banco compuesto no está en la fórmula y el `ttft` sube a 222,8 ms | **3–4** | 2026-11-06 ✅ |
+| Ronda 78 · composición y formato | banco de formato homogéneo, P2, más especialistas, fiabilidad real | 3–4 | 2027-02-10 |
+| Ronda 79 · estabilización | lo que dejen las dos anteriores | 1–2 | 2027-02-24 |
+| Ronda 80 · validación en placa | exige el reloj de hardware | 1–2 | 2027-03-10 |
 | **Subtotal software** | | **9–14** | |
 | Hardware · formatear Jetson, validar ARM64 en placa | ADR 0054 dejó el binario; falta ejecutarlo | 2–3 | |
 | Hardware · nodo 2 (segunda máquina física) | sin ella no hay `RTO` real ni failover de verdad | 2 | |
