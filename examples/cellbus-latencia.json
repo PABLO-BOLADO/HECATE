@@ -1,0 +1,57 @@
+{
+  "entorno": "mismo proceso, sin red",
+  "repeticiones": 200,
+  "calentamiento_descartado": 20,
+  "capas": [
+    {
+      "capa": "state_sync",
+      "mediana_us": 8.300,
+      "delta_minima_us": 0.213,
+      "min_us": 7.600,
+      "max_us": 25.900,
+      "rango_pct": 220.48,
+      "objetivo_ms": 20.0,
+      "cumple": true
+    },
+    {
+      "capa": "hypothesis_broadcast",
+      "mediana_us": 6.800,
+      "delta_minima_us": 0.153,
+      "min_us": 6.100,
+      "max_us": 15.500,
+      "rango_pct": 138.24,
+      "objetivo_ms": 5.0,
+      "cumple": true
+    },
+    {
+      "capa": "shared_kv",
+      "mediana_us": 266.500,
+      "delta_minima_us": 9.940,
+      "min_us": 258.200,
+      "max_us": 651.300,
+      "rango_pct": 147.50,
+      "objetivo_ms": 50.0,
+      "cumple": true
+    },
+    {
+      "capa": "consensus_loop",
+      "mediana_us": 15.400,
+      "delta_minima_us": 0.473,
+      "min_us": 14.100,
+      "max_us": 33.600,
+      "rango_pct": 126.62,
+      "objetivo_ms": 100.0,
+      "cumple": true
+    },
+    {
+      "capa": "self_correction",
+      "mediana_us": 10.400,
+      "delta_minima_us": 0.087,
+      "min_us": 9.700,
+      "max_us": 16.900,
+      "rango_pct": 69.23,
+      "objetivo_ms": 200.0,
+      "cumple": true
+    }
+  ]
+}

@@ -7,6 +7,81 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.0] - 2026-11-07
+
+> **La pregunta cambia, y con ella la respuesta.** La ronda 79 midió **un** eje —«¿el tejido acierta
+> más en la misma tarea con el mismo umbral?»— y publicó `artefacto`. Ese veredicto es correcto **para
+> esa pregunta** y no es la conclusión del proyecto. R82 declara que la superioridad del tejido —suma
+> más intersticio— es **consecuencia lógica** de su definición, y ordena medir **cuánto se manifiesta**
+> en cuatro ejes.
+
+### Los cuatro ejes, medidos
+
+| eje | cifra | referencia | nivel | cuello |
+| --- | --- | --- | --- | --- |
+| **capacidad** | 0 solo-tejido / 22 solo-router · bancos ciegos **3/50** y **1/59** con célula en 0 | el consenso pierde; la composición gana sin significancia | `manifiesta parcial` | **juez** |
+| **cobertura** | **1,2215** tareas/1 000 tok | router **9,6079** | `no manifiesta` | **coordinación** |
+| **coherencia** | **0,5000** (3 de 6 células) | router **0,1667** | **`manifiesta`** | — |
+| **versatilidad** | **0** categorías ganadas | se exigen 2 | `no manifiesta` | **pool** |
+
+**Un eje manifiesta, uno parcial, dos no.** Y el que manifiesta lo hace **por aritmética**: pasar de
+consultar 1 célula a 3 es 0,1667 → 0,5, y eso no lo puede producir un juez generoso.
+
+### Lo que entra: el bus de células
+
+`crates/core/mesh-worker-net/src/cellbus.rs` — **20 tests**. Las cinco capas de R77, con su latencia
+medida en el ciclo completo (construir, serializar, parsear, aplicar):
+
+| capa | mediana | Δ mínima | objetivo | relación |
+| --- | ---: | ---: | ---: | ---: |
+| state sync | 8,30 µs | 0,213 µs | 20 ms | 0,04 % |
+| hypothesis broadcast | 6,80 µs | 0,153 µs | 5 ms | 0,14 % |
+| shared KV (1 KiB) | 266,50 µs | 9,940 µs | 50 ms | 0,53 % |
+| consensus loop | 15,40 µs | 0,473 µs | 100 ms | 0,02 % |
+| self-correction | 10,40 µs | 0,087 µs | 200 ms | 0,005 % |
+
+**5 de 5 cumplen.** R77 exige 3. **El bus no es el cuello de botella: el criterio de agregación sí.**
+
+### El instrumento se arregló a mitad, y se publica
+
+La primera medición dio medianas de **0,0003 ms** con rangos del **900 % y 2 375 %**. Ese instrumento
+no mide: es ruido del planificador sobre 0,4 µs. Se rehízo midiendo el ciclo completo en
+microsegundos, con la **Δ mínima** (`2σ/√n`) al lado. Es la lección del ADR 0097 aplicada **antes** de
+publicar, no después.
+
+### Un denominador equivocado, detectado y publicado
+
+La primera versión del eje de cobertura dividía los tokens **de las tareas resueltas**, no los de
+todas. Daba «el tejido gana» (43,80 contra 104,08) y **era falso**: premiaba fallar barato. Con el
+denominador correcto el resultado se invierte a **1,2215 contra 9,6079**.
+
+Es la segunda vez que un cociente con el denominador elegido **después** de ver el numerador da la
+respuesta contraria (la primera fue el banco que crecía en la ronda 78). La defensa que funciona es
+declarar el denominador en el ADR **antes** de medir.
+
+### Lo que **no** entra, y por qué
+
+- **El bus no se cablea en `ingress`.** Existe, tiene tests y latencia medida; el camino HTTP sigue
+  siendo el router. Cablearlo cambia qué responde el binario y R8 exige un **A/B intercalado** que va
+  a la ronda 81.
+- **La capacidad no se mueve: 74,41 %.** Un instrumento mejor no es una capacidad más. R38 cumple con
+  **+2,76** contra `v4.1.0` con los mismos umbrales.
+- **El segundo `Specialist` no aparece**: no hay modelo candidato en disco (ADR 0105), y añadir una
+  célula sin nicho bajaría la coherencia de 1/6 a 1/7 sin ganar una categoría.
+
+### Seis reglas nuevas y seis pasos de puerta
+
+R77 comunicación · R78 cuatro ejes · R79 cobertura por cómputo total · R80 coherencia con umbrales
+0,3/0,5 · R81 versatilidad en categorías y formatos · R82 superioridad por construcción, que
+**prohíbe «artefacto» como veredicto** y exige nivel, cuello y plan por eje.
+
+`verify.sh`: **63 → 69 pasos** (64 sin Rust, 62 sin Python, 52 con los dos).
+
+### Cierre
+
+**70 de 70 tickets en estado válido**: 62 `cerrado`, 3 `falsado`, 5 `propuesta_con_ADR`, **0
+prohibidos**. 126,5 h estimadas y 72,4 h reales.
+
 ## [4.2.1] - 2026-11-06
 
 > **El veredicto es `artefacto`, y es la entrega más importante del proyecto hasta ahora.** La tesis

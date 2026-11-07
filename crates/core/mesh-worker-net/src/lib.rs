@@ -34,6 +34,7 @@
 
 pub mod backend;
 pub mod bluetooth;
+pub mod cellbus;
 pub mod client;
 pub mod dataplane;
 pub mod error;

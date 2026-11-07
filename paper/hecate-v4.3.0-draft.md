@@ -72,7 +72,42 @@ resueltas. Y en el banco independiente, `0,3875 → 0,3167` y `1 → 0`.
 **Tres mediciones independientes del efecto, tres ceros o unos.** El título de esta sección no es un
 matiz: es el resultado.
 
-### 1.2 · Y una advertencia sobre el instrumento
+### 1.3 · La pregunta que faltaba: la superioridad es por construcción y se mide su manifestación
+
+Publicar el resultado anterior como conclusión del proyecto sería un error de categoría. **El tejido
+no «puede ser» más inteligente que su mejor célula: lo es, por dos razones lógicas.**
+
+1. **Por suma.** El tejido **contiene** todas las células del pool, y el pool es variable por
+   naturaleza —distintas IAs, tamaños, hardwares y especialidades—. Ninguna célula puede tener más
+   información, más cobertura ni más dominios que el conjunto que la contiene. Es la definición de
+   subconjunto.
+2. **Por intersticio.** La coordinación produce capacidades que **no están en ninguna célula**:
+   composición multi-paso, consenso con calibración, corrección mutua, exploración paralela. Ninguna
+   célula las tiene sola, igual que ninguna neurona tiene la memoria.
+
+**Superioridad = suma + intersticio.** No es una hipótesis a verificar: es una consecuencia de la
+definición. **Lo que se investiga empíricamente es cuánto de esa superioridad se manifiesta hoy.**
+
+Medimos **cuatro ejes**, no uno, y cada uno recibe un nivel —`manifiesta`, `manifiesta parcial`,
+`no manifiesta`— más el **cuello de ingeniería** que lo explica cuando no manifiesta:
+
+| eje | métrica | cifra | nivel | cuello |
+| --- | --- | --- | --- | --- |
+| **capacidad** | tareas que el tejido resuelve y el router no | 0 vs 22 · bancos ciegos 3/50 y 1/59 con célula en 0 | `manifiesta parcial` | **juez** |
+| **cobertura** | tareas resueltas por 1 000 tokens de cómputo total | 1,2215 vs **9,6079** | `no manifiesta` | **coordinación** |
+| **coherencia** | cómputo utilizado / disponible | **0,5000** vs 0,1667 | **`manifiesta`** | — |
+| **versatilidad** | categorías donde el tejido cubre ≥50 % y la célula no | **0** de 2 exigidas | `no manifiesta` | **pool** |
+
+**Un eje manifiesta, uno parcial, dos no.** Y la contribución de esta sección no es el reparto: es que
+**la coherencia pase de 0,167 a 0,5** es aritmética del sistema, no una nota de un juez, y demuestra
+que por primera vez hay tejido que medir.
+
+Construimos, además, las **cinco capas de comunicación** que convierten el *job queue* en tejido
+—`state sync`, `hypothesis broadcast`, `shared KV`, `consensus loop`, `self-correction`—, con latencia
+medida: **8,30 µs, 6,80 µs, 266,50 µs, 15,40 µs y 10,40 µs**, entre **0,005 % y 0,53 %** de su
+objetivo. El bus no es el cuello de botella; el criterio de agregación sí.
+
+### 1.4 · Y una advertencia sobre el instrumento
 
 Ninguna cifra de latencia de este trabajo se publica sin su piso de ruido. Diez corridas idénticas
 del mismo binario dan un rango del **13,45 %**, así que la **diferencia mínima detectable es de
@@ -553,6 +588,50 @@ apuntan al mismo veredicto.**
 Lo que este veredicto **no** dice: que la tasa del efecto sea cero. Con `N = 50` y `r = 0,08` la
 potencia era 0,31; ver 3 de 50 es compatible con una tasa del 11,5 % (`P(X ≤ 3) = 0,159`). Lo que
 descarta es que el instrumento distinga señal de barajado, y sin eso ninguna tasa es medible.
+
+### 7.9 · El veredicto de §7.8 no es la conclusión del proyecto, y por qué
+
+Hay un error de categoría en leer §7.8 como «el organismo no funciona». Lo que §7.8 establece es que
+**una** afirmación —«el tejido acierta más en la misma tarea con el mismo umbral»— no se reproduce con
+este juez y este banco. Eso es un resultado, y es sólido.
+
+Pero el proyecto no afirma eso. Afirma que el tejido **suma** y **coordina**, y la primera mitad de
+esa afirmación no es una hipótesis: el tejido contiene a las células, y un conjunto no puede tener
+menos información que sus elementos. Es la misma razón por la que un comité de expertos diversos no
+puede saber menos que el más informado de ellos **si el comité los consulta**.
+
+Ese «si los consulta» es la clave, y era exactamente el hueco: el tejido medido en §7.8 **no
+consultaba a más de una célula**. Era un conmutador. Medir la ausencia de coordinación en un sistema
+sin coordinación no refuta la premisa: **la deja sin comprobar**.
+
+De ahí la reformulación de §1.3, que es la contribución de esta versión del artículo:
+
+> No se mide **si** el tejido es superior —es consecuencia lógica de su definición— sino **cuánto** de
+> esa superioridad se manifiesta hoy, en cuatro ejes, y **qué pieza de ingeniería** limita cada eje que
+> no manifiesta.
+
+Y el resultado, sin adornos: **manifiesta la coherencia** (0,167 → 0,5, aritmética del sistema),
+**manifiesta parcialmente la capacidad** (el tejido resuelve lo que la célula no, sin significancia y
+con un juez que no distingue), y **no manifiestan** la cobertura ni la versatilidad, con cuello
+`coordinación` y `pool` respectivamente.
+
+**Un sistema que usa su pool y elige peor que un router es un sistema con tejido y sin criterio.**
+Ese es un problema de ingeniería con nombre, no una refutación — y es un problema distinto del que
+§7.8 resolvió.
+
+### 7.10 · La lección metodológica que se repite
+
+Dos veces en este trabajo una métrica con el **denominador equivocado** dio la respuesta contraria a
+la verdad, y las dos veces se detectó midiendo:
+
+1. La ronda 78: el recuento de tareas subía cuando la regla de puntuación se ablandaba, porque el
+   banco descartaba las tareas que una célula sola resuelve.
+2. La ronda 80: dividir por el cómputo de las tareas **resueltas** premiaba fallar barato, y daba
+   «el tejido gana» (43,80 contra 104,08) donde el denominador correcto da «el router gana 7,87×».
+
+**La forma del defecto es la misma: un cociente cuyo denominador se elige después de ver el
+numerador.** La defensa que funciona es declarar el denominador **antes** de medir, en el ADR, como se
+hizo en §3 del ADR 0109.
 
 ---
 

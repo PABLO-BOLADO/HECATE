@@ -123,6 +123,12 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 61 | La **genealogía** de cada banco publica fuente, fecha, conocimiento previo y hash (Regla 74). | `python scripts/check-rules.py --solo-genealogia` lista la fila que falta. |
 | 62 | El **veredicto** de la ronda es `real`, `frágil` o `artefacto`, sin cuarto escenario (Regla 75). | `python scripts/check-rules.py --solo-veredicto-79` dice qué falta. |
 | 63 | El **pool declara su número de `Specialist`** y, si no llega a dos, la matriz A/B/C/D **no se mide** y el motivo se publica (Regla 76). | `python scripts/check-rules.py --solo-pool-specialist` cuenta los especialistas. |
+| 64 | Las **cinco capas de comunicación** existen en el código, tienen latencia medida y al menos tres caben en su objetivo (Regla 77). | `python scripts/check-rules.py --solo-comunicacion` nombra la capa o la cifra que falta. |
+| 65 | La inteligencia del tejido se mide en **cuatro ejes** y cada uno tiene cifra (Regla 78). | `python scripts/check-rules.py --solo-inteligencia-holistica` dice qué eje falta. |
+| 66 | La **cobertura** se mide por unidad de **cómputo total** y declara el requisito de cinco muestras (Regla 79). | `python scripts/check-rules.py --solo-cobertura` detecta el denominador elegido a posteriori. |
+| 67 | La **coherencia** se mide como `utilizado / disponible` y publica los umbrales 0,3 y 0,5 (Regla 80). | `python scripts/check-rules.py --solo-coherencia` nombra lo que falta. |
+| 68 | La **versatilidad** se mide en categorías **y** formatos, con el umbral del 50 % declarado (Regla 81). | `python scripts/check-rules.py --solo-versatilidad` dice qué dimensión falta. |
+| 69 | La **superioridad por construcción** se declara en el ADR 0111 y el informe da **nivel, cuello y plan por eje**, sin «artefacto» como veredicto (Regla 82). | `python scripts/check-rules.py --solo-superioridad` rechaza el veredicto prohibido. |
 
 Los pasos 49–58 existen por una razón distinta de la de 43–48: **el proyecto podía publicar cifras
 que no se sostenían**. Los 48 primeros miden el sistema; estos diez miden **si lo que se dice del

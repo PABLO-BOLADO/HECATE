@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=63
+STEP_TOTAL=69
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -113,7 +113,7 @@ STEP_TOTAL=63
 #
 # Ronda 78: los cinco pasos nuevos (R67 a R71) son incondicionales y las cuatro constantes pasan
 # de 53/48/36/46 a 58/53/41/51. Ronda 79: otros cinco (R72 a R76) tambien incondicionales, y
-# pasan de 58/53/41/51 a 63/58/46/56.
+# pasan de 58/53/41/51 a 63/58/46/56. Ronda 80: otros seis (R77 a R82), y pasan a 69/64/52/62.
 #
 # de 53/48/36/46 a 58/53/41/51 — +5 en las cuatro.
 #
@@ -124,7 +124,7 @@ STEP_TOTAL=63
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=58
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=64
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -133,9 +133,9 @@ STEP_TOTAL=63
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=46
+  STEP_TOTAL=52
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=56
+  STEP_TOTAL=62
 fi
 STEP=0
 STEP_START=0
@@ -984,6 +984,42 @@ if ! "$PY" scripts/check-rules.py --solo-pool-specialist; then
   die "hay menos de 2 Specialist y no se declara que la matriz no se mide"
 fi
 pass "conteo de especialistas y, si no llega a 2, el motivo publicado"
+
+section "tejido · las cinco capas de comunicacion existen y se miden (R77)"
+if ! "$PY" scripts/check-rules.py --solo-comunicacion; then
+  die "falta el bus, faltan capas, o menos de 3 de 5 caben en su objetivo"
+fi
+pass "cinco capas con su latencia medida y el entorno declarado"
+
+section "tejido · se miden los cuatro ejes y no uno (R78)"
+if ! "$PY" scripts/check-rules.py --solo-inteligencia-holistica; then
+  die "el informe no mide los cuatro ejes o falta la cifra de alguno"
+fi
+pass "capacidad, cobertura, coherencia y versatilidad con cifra"
+
+section "tejido · la cobertura se mide por unidad de computo (R79)"
+if ! "$PY" scripts/check-rules.py --solo-cobertura; then
+  die "la cobertura se divide por el computo de las resueltas, o no exige cinco muestras"
+fi
+pass "cobertura por computo total y el requisito de cinco muestras"
+
+section "tejido · la coherencia se mide y tiene umbrales (R80)"
+if ! "$PY" scripts/check-rules.py --solo-coherencia; then
+  die "falta la coherencia, su formula o los umbrales 0,3 y 0,5"
+fi
+pass "utilizado/disponible con los dos umbrales publicados"
+
+section "tejido · la versatilidad se mide en categorias y formatos (R81)"
+if ! "$PY" scripts/check-rules.py --solo-versatilidad; then
+  die "la versatilidad no declara las dos dimensiones o el umbral del 50 por ciento"
+fi
+pass "categorias y formatos con el umbral de categoria cubierta"
+
+section "tesis · la superioridad es por construccion y se mide su manifestacion (R82)"
+if ! "$PY" scripts/check-rules.py --solo-superioridad; then
+  die "falta el ADR 0111, un nivel por eje, el cuello identificado o el plan"
+fi
+pass "suma + intersticio, nivel por eje, cuello y plan de la ronda siguiente"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

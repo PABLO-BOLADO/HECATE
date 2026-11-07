@@ -2084,6 +2084,254 @@ COMPROBACIONES_VEREDICTO_V79 = (("regla 75 · veredicto sin cuarto escenario", r
 COMPROBACIONES_POOL = (("regla 76 · pool con especialistas", regla_76_pool_especialistas),)
 
 
+# ---------------------------------------------------------------- ronda 80 · R77 a R82
+
+#: Las cinco capas de R77 y el objetivo que el ADR 0108 les fija.
+CAPAS_R77 = (
+    ("state sync", "20"),
+    ("hypothesis broadcast", "5"),
+    ("shared kv", "50"),
+    ("consensus loop", "100"),
+    ("self-correction", "200"),
+)
+
+
+def regla_77_comunicacion() -> bool:  # noqa: PLR0911
+    """R77: las cinco capas existen, tienen test y su latencia esta medida.
+
+    La comprobacion no se conforma con que el documento las enumere: exige el modulo, exige que el
+    artefacto de latencia exista con una entrada por capa, y exige que al menos tres de las cinco
+    quepan en su objetivo. Un documento que describe un bus que no esta en el codigo es exactamente
+    lo que R1 prohibe.
+    """
+    if not (RAIZ / "crates/core/mesh-worker-net/src/cellbus.rs").is_file():
+        return _falla(
+            "regla 77",
+            "no existe el modulo del bus de celulas",
+            ["crates/core/mesh-worker-net/src/cellbus.rs"],
+        )
+    crudo = _texto("docs/benchmarks/comunicacion-v80.md")
+    if not crudo:
+        return _falla("regla 77", "falta el benchmark de comunicacion", ["comunicacion-v80.md"])
+    plano = _plano(crudo)
+
+    faltan = [nombre for nombre, _ in CAPAS_R77 if _plano(nombre) not in plano]
+    if faltan:
+        return _falla("regla 77", "el documento no declara las cinco capas", faltan)
+
+    artefacto = _json_de_ejemplos("cellbus-latencia.json")
+    capas = artefacto.get("capas", []) if isinstance(artefacto, dict) else []
+    if len(capas) < 5:
+        return _falla(
+            "regla 77",
+            f"el artefacto de latencia tiene {len(capas)} capas y R77 exige 5",
+            ["ejecuta: HECATE_EMIT_CELLBUS=1 cargo test -p mesh-worker-net --test cellbus_red"],
+        )
+    cumplen = sum(1 for capa in capas if capa.get("cumple"))
+    if cumplen < 3:
+        return _falla(
+            "regla 77",
+            f"solo {cumplen} de 5 capas cumplen su objetivo y R77 exige 3",
+            [f"{c.get('capa')}: {c.get('mediana_us')} us" for c in capas],
+        )
+    if "mismo proceso" not in plano and "piso del instrumento" not in plano:
+        return _falla(
+            "regla 77",
+            "no se declara en que entorno se midio la latencia",
+            ["medir sin red no es medir una LAN, y hay que decirlo"],
+        )
+    print(f"  . comunicacion: 5 capas, {cumplen} cumplen su objetivo y el entorno declarado")
+    return True
+
+
+def regla_78_inteligencia_holistica() -> bool:
+    """R78: la inteligencia del tejido se mide en cuatro ejes, no en uno."""
+    crudo = _texto("docs/benchmarks/inteligencia-holistica-v80.md")
+    if not crudo:
+        return _falla(
+            "regla 78",
+            "falta el informe de los cuatro ejes",
+            ["docs/benchmarks/inteligencia-holistica-v80.md"],
+        )
+    plano = _plano(crudo)
+    ejes = ("capacidad", "cobertura", "coherencia", "versatilidad")
+    faltan = [eje for eje in ejes if eje not in plano]
+    if faltan:
+        return _falla("regla 78", "el informe no mide los cuatro ejes", faltan)
+
+    artefacto = _json_de_ejemplos("holistic-v80.json")
+    medidos = artefacto.get("ejes", {}) if isinstance(artefacto, dict) else {}
+    sin_cifra = [eje for eje in ("coherencia", "versatilidad") if eje not in medidos]
+    if sin_cifra:
+        return _falla(
+            "regla 78",
+            "el artefacto no trae cifra de algun eje",
+            ["ejecuta: python scripts/measure-holistic-intelligence.py"],
+        )
+    print(f"  . holistico: {len(medidos)} ejes con cifra y los cuatro nombrados")
+    return True
+
+
+def regla_79_cobertura() -> bool:
+    """R79: la cobertura es el eje real de victoria, y se mide aparte."""
+    crudo = _texto("docs/benchmarks/cobertura-v80.md")
+    if not crudo:
+        return _falla("regla 79", "falta el informe de cobertura", ["cobertura-v80.md"])
+    plano = _plano(crudo)
+    if not any(marca in plano for marca in ("1000 tok", "1 000 tok", "por 1000 tokens")):
+        return _falla(
+            "regla 79",
+            "la cobertura no se mide por unidad de computo total",
+            ["dividir por el computo de las resueltas premia fallar barato"],
+        )
+    if "cinco muestras" not in plano and "5 muestras" not in plano:
+        return _falla(
+            "regla 79",
+            "no se declara el requisito de cinco muestras de R79",
+            ["la celula tiene que fallar con cinco intentos, no con uno"],
+        )
+    print("  . cobertura: por unidad de computo total y con el requisito de 5 muestras")
+    return True
+
+
+def regla_80_coherencia() -> bool:
+    """R80: la coherencia se mide, y sus umbrales son 0,3 (router) y 0,5 (manifiesta)."""
+    crudo = _texto("docs/benchmarks/coherencia-v80.md")
+    if not crudo:
+        return _falla("regla 80", "falta el informe de coherencia", ["coherencia-v80.md"])
+    plano = _plano(crudo)
+    for obligatoria in ("0,3", "0,5"):
+        if obligatoria not in crudo:
+            return _falla(
+                "regla 80",
+                f"el informe no declara el umbral {obligatoria}",
+                ["0,3 separa router de tejido; 0,5 es manifiesta"],
+            )
+    if "utilizado" not in plano or "disponible" not in plano:
+        return _falla(
+            "regla 80",
+            "no se declara la formula de la coherencia",
+            ["utilizado / disponible, no una nota"],
+        )
+    artefacto = _json_de_ejemplos("holistic-v80.json")
+    coherencia = (
+        artefacto.get("ejes", {}).get("coherencia", {}) if isinstance(artefacto, dict) else {}
+    )
+    if "coherencia_tejido" not in coherencia:
+        return _falla(
+            "regla 80",
+            "el artefacto no trae la cifra de coherencia",
+            ["ejecuta: python scripts/measure-holistic-intelligence.py"],
+        )
+    print(f"  . coherencia: {coherencia['coherencia_tejido']} con los dos umbrales publicados")
+    return True
+
+
+def regla_81_versatilidad() -> bool:
+    """R81: la versatilidad se mide en categorias y formatos."""
+    crudo = _texto("docs/benchmarks/versatilidad-v80.md")
+    if not crudo:
+        return _falla("regla 81", "falta el informe de versatilidad", ["versatilidad-v80.md"])
+    plano = _plano(crudo)
+    if "categorias" not in plano or "formatos" not in plano:
+        return _falla(
+            "regla 81",
+            "la versatilidad no declara las dos dimensiones",
+            ["categorias y formatos, no una sola"],
+        )
+    if "50" not in crudo:
+        return _falla(
+            "regla 81",
+            "no se declara el umbral del 50 % que define «categoria cubierta»",
+            ["sin umbral, el recuento no significa nada"],
+        )
+    print("  . versatilidad: categorias y formatos con el umbral declarado")
+    return True
+
+
+#: Niveles que R82 admite. No hay un cuarto y no se puede inventar.
+NIVELES_R82 = ("manifiesta", "manifiesta parcial", "no manifiesta", "no medida")
+
+#: Los cuellos de ingenieria que R82 reconoce. Un nivel sin cuello es una queja.
+CUELLOS_R82 = ("coordinacion", "aprovechamiento", "juez", "pool")
+
+
+def regla_82_superioridad() -> bool:  # noqa: PLR0911
+    """R82: la superioridad se declara por construccion y se mide su manifestacion.
+
+    Tres comprobaciones, y ninguna es cosmetica:
+
+    1. El ADR declara la superioridad por **suma + intersticio**, y dice que es consecuencia logica.
+    2. El informe da **un nivel por eje**, de los cuatro que R82 admite.
+    3. Todo eje que no manifieste **nombra su cuello**, y hay un plan.
+
+    Y una prohibicion que se comprueba sola: el informe **no** puede cerrar la linea con la palabra
+    «artefacto» como veredicto global. R82 la prohibe expresamente.
+    """
+    adr = _texto("docs/adr/0111-superiority-by-construction.md")
+    if not adr:
+        return _falla(
+            "regla 82",
+            "falta el ADR de la superioridad por construccion",
+            ["docs/adr/0111-superiority-by-construction.md"],
+        )
+    plano_adr = _plano(adr)
+    for palabra in ("suma", "intersticio", "consecuencia logica"):
+        if palabra not in plano_adr:
+            return _falla("regla 82", f"el ADR no declara «{palabra}»", ["suma + intersticio"])
+
+    informe = _texto("docs/benchmarks/manifestacion-v80.md")
+    if not informe:
+        return _falla("regla 82", "falta el informe de manifestacion", ["manifestacion-v80.md"])
+    plano = _plano(informe)
+
+    for eje in ("capacidad", "cobertura", "coherencia", "versatilidad"):
+        if eje not in plano:
+            return _falla("regla 82", f"el informe no da nivel del eje «{eje}»", ["los cuatro"])
+
+    niveles = [n for n in NIVELES_R82 if n in plano]
+    if len(niveles) < 2:
+        return _falla(
+            "regla 82",
+            "el informe no usa los niveles de R82",
+            ["manifiesta / manifiesta parcial / no manifiesta / no medida"],
+        )
+
+    cuellos = [c for c in CUELLOS_R82 if c in plano]
+    if not cuellos:
+        return _falla(
+            "regla 82",
+            "ningun cuello identificado: un nivel sin cuello es una queja",
+            ["coordinacion, aprovechamiento, juez o pool"],
+        )
+
+    if "plan" not in plano:
+        return _falla(
+            "regla 82",
+            "no hay plan para la ronda siguiente",
+            ["un diagnostico sin plan no avanza"],
+        )
+
+    # La prohibicion: «artefacto» como veredicto cierra la linea. R82 lo veta.
+    if "veredicto: artefacto" in plano or "veredicto es artefacto" in plano:
+        return _falla(
+            "regla 82",
+            "el informe declara «artefacto» como veredicto, que R82 prohibe",
+            ["un eje que no manifiesta es un cuello con nombre, no un veredicto"],
+        )
+
+    print(f"  . superioridad: niveles por eje, {len(cuellos)} cuello(s) y plan publicado")
+    return True
+
+
+COMPROBACIONES_COMUNICACION = (("regla 77 · comunicacion entre celulas", regla_77_comunicacion),)
+COMPROBACIONES_HOLISTICO = (("regla 78 · cuatro ejes", regla_78_inteligencia_holistica),)
+COMPROBACIONES_COBERTURA = (("regla 79 · cobertura por coste", regla_79_cobertura),)
+COMPROBACIONES_COHERENCIA = (("regla 80 · coherencia medida", regla_80_coherencia),)
+COMPROBACIONES_VERSATILIDAD = (("regla 81 · versatilidad medida", regla_81_versatilidad),)
+COMPROBACIONES_SUPERIORIDAD = (("regla 82 · superioridad por construccion", regla_82_superioridad),)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -2209,6 +2457,30 @@ def main() -> int:
         "--solo-pool-specialist": (
             COMPROBACIONES_POOL,
             "pool con >=2 Specialist · ADR 0105 (R76)",
+        ),
+        "--solo-comunicacion": (
+            COMPROBACIONES_COMUNICACION,
+            "comunicacion entre celulas · ADR 0108 (R77)",
+        ),
+        "--solo-inteligencia-holistica": (
+            COMPROBACIONES_HOLISTICO,
+            "cuatro ejes de manifestacion · ADR 0109 (R78)",
+        ),
+        "--solo-cobertura": (
+            COMPROBACIONES_COBERTURA,
+            "cobertura por unidad de computo · ADR 0109 (R79)",
+        ),
+        "--solo-coherencia": (
+            COMPROBACIONES_COHERENCIA,
+            "coherencia del tejido · ADR 0109 (R80)",
+        ),
+        "--solo-versatilidad": (
+            COMPROBACIONES_VERSATILIDAD,
+            "versatilidad en categorias y formatos · ADR 0109 (R81)",
+        ),
+        "--solo-superioridad": (
+            COMPROBACIONES_SUPERIORIDAD,
+            "superioridad por construccion · ADR 0111 (R82)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

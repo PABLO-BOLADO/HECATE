@@ -1,0 +1,114 @@
+{
+  "generado_por": "scripts/measure-holistic-intelligence.py",
+  "reglas": "R78, R79, R80, R81, R82",
+  "banco": "examples/judge-tasks.json",
+  "tareas": 140,
+  "celulas": [
+    "llama-3.2-3b",
+    "qwen2.5-0.5b",
+    "qwen2.5-3b",
+    "qwen2.5-coder-0.5b",
+    "smollm2-135m",
+    "smollm2-360m"
+  ],
+  "consultadas_por_el_tejido": 3,
+  "umbral_resuelta": 0.7,
+  "ejes": {
+    "capacidad": {
+      "eje": "capacidad",
+      "solo_tejido": 0,
+      "solo_router": 22,
+      "discordantes": 22,
+      "p": 4.77e-07,
+      "tareas_ganadas": [],
+      "nivel": "manifiesta parcial",
+      "cuello": "juez: el coseno no distingue acuerdo de correccion con referencias de 13 caracteres"
+    },
+    "cobertura_coste": {
+      "eje": "cobertura_coste",
+      "resueltas_tejido": 15,
+      "resueltas_router": 37,
+      "tokens_tejido": 12280,
+      "tokens_router": 3851,
+      "resueltas_por_1000_tokens_tejido": 1.2215,
+      "resueltas_por_1000_tokens_router": 9.6079,
+      "nivel": "no manifiesta",
+      "cuello": "coordinacion: consultar 3 celulas cuesta 3x y no resuelve mas que 1"
+    },
+    "coherencia": {
+      "eje": "coherencia",
+      "celulas_disponibles": 6,
+      "celulas_consultadas_tejido": 3,
+      "coherencia_tejido": 0.5,
+      "coherencia_router": 0.1667,
+      "umbral_router": 0.3,
+      "umbral_manifiesta": 0.5,
+      "nivel": "manifiesta",
+      "cuello": ""
+    },
+    "versatilidad": {
+      "eje": "versatilidad",
+      "categorias_ganadas": 0,
+      "categorias": [],
+      "detalle": {
+        "codigo": {
+          "tejido": 0.4,
+          "mejor_celula": 0.55
+        },
+        "conocimiento": {
+          "tejido": 0.7,
+          "mejor_celula": 0.65
+        },
+        "creatividad": {
+          "tejido": 0.25,
+          "mejor_celula": 0.3
+        },
+        "depuracion": {
+          "tejido": 0.25,
+          "mejor_celula": 0.25
+        },
+        "matematicas": {
+          "tejido": 0.3,
+          "mejor_celula": 0.8
+        },
+        "razonamiento": {
+          "tejido": 0.5,
+          "mejor_celula": 0.7
+        },
+        "uso_herramientas": {
+          "tejido": 0.5,
+          "mejor_celula": 0.65
+        }
+      },
+      "nivel": "no manifiesta",
+      "cuello": "pool: un solo Specialist y el consenso no gana en ninguna categoria"
+    }
+  },
+  "bancos_ciegos": {
+    "ciego-1": {
+      "medido": true,
+      "tareas": 50,
+      "tejido_resuelve": 3,
+      "mejor_celula_resuelve": 0,
+      "p": 0.125,
+      "control_negativo_max": 3,
+      "categorias_ganadas": 2,
+      "coherencia": 0.3333,
+      "celulas_por_composicion": 2,
+      "celulas_disponibles": 6
+    },
+    "ciego-2": {
+      "medido": true,
+      "tareas": 59,
+      "tejido_resuelve": 1,
+      "mejor_celula_resuelve": 0,
+      "p": 0.5,
+      "control_negativo_max": 1,
+      "categorias_ganadas": 0,
+      "coherencia": 0.3333,
+      "celulas_por_composicion": 2,
+      "celulas_disponibles": 6
+    }
+  },
+  "nota": "la capacidad se mide con UNA muestra por celula; R79 pide cinco. El recuento es por tanto una cota superior del eje y se declara."
+}
