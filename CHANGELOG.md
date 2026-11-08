@@ -7,6 +7,45 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.3] - 2026-11-09
+
+> **La ronda 85 mide la única palanca que actúa donde no hay acuerdo, y la mide de verdad.** La
+> síntesis de fragmentos gana **+6 tareas de 140** sobre la ablación (`p = 0,0352`, potencia
+> `0,989`), y el efecto vive en **los dos bancos ciegos** (+3 y +3). Lo que **no** hace es mover la
+> capacidad: `cobertura_coste` no se recablea en la misma ronda en que se mide la palanca, porque
+> medir y calificar a la vez es el defecto que R38 existe para impedir. **Δ = 0,00** frente a
+> `v4.3.2`, así que el release es `4.3.3` y no `4.4.0`.
+
+### Añadido
+
+- **Síntesis de fragmentos con la conclusión al final.** `agregacion.fusion_conclusion` ordena los
+  fragmentos por apoyo y deja el **más corroborado al final**, que es donde la ruta de corrección
+  lee la conclusión. `sintesis_por_tipo` lo aplica **sólo** donde la referencia tiene varias piezas
+  y delega en `seleccion` donde la referencia es un valor. La lista `TIPOS_INDIVISIBLES` vive en el
+  módulo, no en el medidor, para que no se ajuste a la medición
+  ([ADR 0136](docs/adr/0136-synthesis-by-type.md), R105).
+- **`scripts/measure-fragmentos-v85.py`** con **cuatro controles**: ablación, restricción,
+  permutación y estabilidad por banco. Escribe `examples/fragmentos-v85.json`.
+- **Tres comprobaciones nuevas** en `check-rules.py` y tres pasos en `verify.sh` (**85 → 88**):
+  `--solo-sintesis-tipo` (R105), `--solo-ablacion` (R106), `--solo-dos-bancos` (R107).
+- **ADR 0137** con las **tres cifras** del delta de capacidad (−1,26 contra `v4.1.0`, +6,90 de
+  definición, −4,03 contra `v4.3.0`), cada una con su pregunta y su regla.
+
+### Corregido
+
+- **Un fragmento concatenado en el orden de aparición empeora 82 de 140 tareas.** La causa medida no
+  es la concatenación: es que el juez compara la **última** cifra. Exigir apoyo 2 para que un
+  fragmento entre empeora **aún más** (119 de 140): el filtro no es lo que compone, el **orden** lo es.
+- **La coherencia no sube y se declara.** `sintesis_por_tipo` da **0,3262** frente a **0,3333** de la
+  selección. Contar como supervivientes todas las células que aportan un fragmento de apoyo 1 habría
+  dado **1,0 regalada** — el error de la ronda 80.
+
+### Sin cambios, y se dice
+
+- **`cobertura_coste` sigue en 0,4205** y la **capacidad en 70,38**. La proyección con el eje
+  recableado es +0,12 puntos, y se verifica en la ronda 86 (T21), no aquí.
+- **`versatilidad` sigue en 0,0000**: el segundo `Specialist` está bloqueado por hardware (R85).
+
 ## [4.3.2] - 2026-11-08
 
 > **La cifra que el `4.3.1` publicó como «coherencia peor que el azar» era un artefacto del

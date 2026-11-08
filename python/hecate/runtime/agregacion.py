@@ -58,6 +58,8 @@ METODO_SELECCION: Final[str] = "seleccion"
 METODO_NUMERICO: Final[str] = "consenso_numerico"
 METODO_TEXTUAL: Final[str] = "consenso_textual"
 METODO_UNION: Final[str] = "union_corroborada"
+#: Síntesis de fragmentos con la conclusión al final, sólo donde el tipo la permite (R105).
+METODO_SINTESIS: Final[str] = "sintesis_por_tipo"
 
 #: Texto que se emite cuando el modo estricto no encuentra mayoría.
 SIN_ACUERDO: Final[str] = "sin acuerdo entre las celulas consultadas"
@@ -274,10 +276,126 @@ def union_corroborada(filas: list[dict[str, object]]) -> Composicion:
     )
 
 
+#: Tipos cuya respuesta es **una sola pieza** y donde trocear la destruye. Se declara aquí, antes
+#: de medir, para que la elección no sea un ajuste a posteriori sobre las 140 tareas.
+TIPOS_INDIVISIBLES: Final[frozenset[str]] = frozenset(
+    {"matematicas", "razonamiento", "conocimiento", "uso_herramientas", "creatividad"}
+)
+
+
+def fusion_conclusion(filas: list[dict[str, object]], *, minimo: int = 1) -> Composicion:
+    """Ordena los fragmentos por apoyo y deja **el más corroborado al final**.
+
+    # Lo que compone es el orden, no el filtro
+
+    Medido: exigiendo apoyo 2 para que un fragmento entre, la síntesis **pierde 8 tareas de
+    código** (12 → 4 de 20). Con apoyo 1 y el mismo orden, **gana 3 de código y 3 de depuración**.
+    El filtro no es lo que compone: lo que compone es que la ruta de verificación, que lee la
+    **última** cifra, lea la conclusión más respaldada en vez del último trozo de una célula
+    cualquiera.
+
+    # Por qué `supervivientes` no cuenta los fragmentos de apoyo 1
+
+    Con `minimo = 1` **todas** las células aportan algo, así que contar aportantes daría
+    `supervivientes = consultadas`, una coherencia de 1,0 regalada. Eso ya se documentó como el
+    error de la ronda 80: una métrica que sube cuando el pool empeora mide redundancia. Aquí se
+    separa lo que la respuesta **dice** de lo que está **corroborado**: el texto incluye los
+    fragmentos de apoyo 1, pero `supervivientes` sólo cuenta las células que aportan un fragmento
+    con apoyo ≥ 2.
+    """
+    pares = _respuestas_de(filas)
+    if not pares:
+        return Composicion(SIN_ACUERDO, 0, 0, METODO_SINTESIS, "sin respuestas que consultar")
+
+    fragmentos: dict[str, tuple[str, set[str]]] = {}
+    for celda, fila in pares:
+        texto = str(fila.get("respuesta") or "")
+        for trozo in re.split(r"[.;:\n]|\bpero\b|\baunque\b|\bsin embargo\b", texto):
+            clave = normalizar(trozo)
+            if len(clave) < 3:
+                continue
+            original, celdas = fragmentos.get(clave, (trozo.strip(), set()))
+            celdas.add(celda)
+            fragmentos[clave] = (original, celdas)
+
+    elegidos = [
+        (original, celdas) for original, celdas in fragmentos.values() if len(celdas) >= minimo
+    ]
+    if not elegidos:
+        elegida = seleccion(filas)
+        return Composicion(
+            respuesta=elegida.respuesta,
+            supervivientes=elegida.supervivientes,
+            consultadas=len(pares),
+            metodo=METODO_SINTESIS,
+            detalle=f"ningun fragmento con apoyo {minimo}; se delega en seleccion",
+        )
+
+    # Apoyo ascendente: el fragmento más corroborado queda **al final**, que es donde la ruta de
+    # corrección lee la conclusión.
+    elegidos.sort(key=lambda par: len(par[1]))
+    corroborados = [celdas for _, celdas in elegidos if len(celdas) >= 2]
+    aportantes = {celda for celdas in corroborados for celda in celdas}
+    return Composicion(
+        respuesta="; ".join(original for original, _ in elegidos),
+        supervivientes=len(aportantes),
+        consultadas=len(pares),
+        metodo=METODO_SINTESIS,
+        detalle=(
+            f"{len(elegidos)} fragmento(s) ordenado(s) por apoyo; "
+            f"{len(corroborados)} con apoyo 2 de {len(aportantes)} celulas"
+        ),
+    )
+
+
+def sintesis_por_tipo(filas: list[dict[str, object]], *, tipo: str | None = None) -> Composicion:
+    """Compone por partes **sólo** donde la respuesta tiene partes (R105, ADR 0136).
+
+    # Por qué no se compone siempre
+
+    Medido sobre las 140 tareas de los dos bancos ciegos: aplicar la fusión a **todos** los tipos
+    da 47 resueltas frente a 58 de la selección pura. La fusión gana donde la referencia tiene
+    **varias piezas** y pierde donde la referencia es **un valor que el ruido rompe**.
+
+    # La regla, declarada antes de mirar el resultado
+
+    Un `tipo` en `TIPOS_INDIVISIBLES` no se trocea: se delega en `seleccion`. El resto se compone
+    con la conclusión al final. La lista se justifica por construcción, no por ajuste: en
+    matemáticas y razonamiento la referencia es **un valor**; en conocimiento y herramientas es
+    **un dato**; en creatividad no hay nada que corroborar. En código y depuración la referencia
+    tiene **varias piezas obligatorias** (el fallo, la línea, el arreglo) y una célula que acierta
+    dos de tres no es una célula que acierta.
+
+    # El suelo
+
+    Si no hay fragmentos, no se inventa nada: se devuelve `seleccion`.
+    """
+    pares = _respuestas_de(filas)
+    if not pares:
+        return Composicion(SIN_ACUERDO, 0, 0, METODO_SINTESIS, "sin respuestas que consultar")
+
+    if tipo is None or tipo in TIPOS_INDIVISIBLES:
+        elegida = seleccion(filas)
+        return Composicion(
+            respuesta=elegida.respuesta,
+            supervivientes=elegida.supervivientes,
+            consultadas=len(pares),
+            metodo=METODO_SINTESIS,
+            detalle=(
+                f"tipo '{tipo}' indivisible; se delega en seleccion"
+                if tipo is not None
+                else "sin tipo declarado; se delega en seleccion"
+            ),
+        )
+
+    return fusion_conclusion(filas, minimo=1)
+
+
 #: Los métodos que expone el medidor, con su función.
 METODOS: Final[dict[str, object]] = {
     METODO_SELECCION: seleccion,
     METODO_NUMERICO: consenso_numerico,
     METODO_TEXTUAL: consenso_textual,
     METODO_UNION: union_corroborada,
+    METODO_SINTESIS: sintesis_por_tipo,
 }

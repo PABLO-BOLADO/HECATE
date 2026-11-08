@@ -1,0 +1,164 @@
+{
+    "generado_por": "scripts/measure-fragmentos-v85.py",
+    "reglas": [
+        "R75",
+        "R105",
+        "R106",
+        "R107"
+    ],
+    "fecha": "2026-11-09",
+    "bancos": [
+        "ciego-1-v82.json",
+        "ciego-2-v82.json"
+    ],
+    "tareas": 140,
+    "consultadas_por_tarea": 3,
+    "umbral_resuelta": 0.7,
+    "tipos_indivisibles_declarados": [
+        "conocimiento",
+        "creatividad",
+        "matematicas",
+        "razonamiento",
+        "uso_herramientas"
+    ],
+    "variantes": {
+        "sintesis_por_tipo": {
+            "resueltas": 64,
+            "tokens": 13059,
+            "cobertura": 4.9008,
+            "coherencia": 0.3262,
+            "gana": 7,
+            "pierde": 1,
+            "por_banco": {
+                "ciego-1-v82.json": {
+                    "n": 80,
+                    "sel": 41,
+                    "sin": 44
+                },
+                "ciego-2-v82.json": {
+                    "n": 60,
+                    "sel": 17,
+                    "sin": 20
+                }
+            }
+        },
+        "ablacion": {
+            "resueltas": 58,
+            "tokens": 13059,
+            "cobertura": 4.4414,
+            "coherencia": 0.3333,
+            "gana": 0,
+            "pierde": 0,
+            "por_banco": {
+                "ciego-1-v82.json": {
+                    "n": 80,
+                    "sel": 41,
+                    "sin": 41
+                },
+                "ciego-2-v82.json": {
+                    "n": 60,
+                    "sel": 17,
+                    "sin": 17
+                }
+            }
+        },
+        "restriccion": {
+            "resueltas": 51,
+            "tokens": 13059,
+            "cobertura": 3.9054,
+            "coherencia": 0.2119,
+            "gana": 9,
+            "pierde": 16,
+            "por_banco": {
+                "ciego-1-v82.json": {
+                    "n": 80,
+                    "sel": 41,
+                    "sin": 37
+                },
+                "ciego-2-v82.json": {
+                    "n": 60,
+                    "sel": 17,
+                    "sin": 14
+                }
+            }
+        },
+        "permutacion": {
+            "resueltas": 54,
+            "tokens": 13059,
+            "cobertura": 4.1351,
+            "coherencia": 0.2476,
+            "gana": 0,
+            "pierde": 4,
+            "por_banco": {
+                "ciego-1-v82.json": {
+                    "n": 80,
+                    "sel": 41,
+                    "sin": 37
+                },
+                "ciego-2-v82.json": {
+                    "n": 60,
+                    "sel": 17,
+                    "sin": 17
+                }
+            }
+        }
+    },
+    "por_tipo": {
+        "matematicas": {
+            "n": 20,
+            "seleccion": 19,
+            "sintesis": 19,
+            "delta": 0,
+            "gana": 0,
+            "pierde": 0
+        },
+        "codigo": {
+            "n": 20,
+            "seleccion": 12,
+            "sintesis": 15,
+            "delta": 3,
+            "gana": 3,
+            "pierde": 0
+        },
+        "creatividad": {
+            "n": 20,
+            "seleccion": 1,
+            "sintesis": 1,
+            "delta": 0,
+            "gana": 0,
+            "pierde": 0
+        },
+        "uso_herramientas": {
+            "n": 20,
+            "seleccion": 9,
+            "sintesis": 9,
+            "delta": 0,
+            "gana": 0,
+            "pierde": 0
+        },
+        "conocimiento": {
+            "n": 20,
+            "seleccion": 4,
+            "sintesis": 4,
+            "delta": 0,
+            "gana": 0,
+            "pierde": 0
+        },
+        "razonamiento": {
+            "n": 20,
+            "seleccion": 8,
+            "sintesis": 8,
+            "delta": 0,
+            "gana": 0,
+            "pierde": 0
+        },
+        "depuracion": {
+            "n": 20,
+            "seleccion": 5,
+            "sintesis": 8,
+            "delta": 3,
+            "gana": 4,
+            "pierde": 1
+        }
+    }
+}

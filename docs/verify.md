@@ -145,6 +145,9 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 83 | El **juez verifica el hecho** cuando es verificable y declara el fallback semántico (Regla 96). | `python scripts/check-rules.py --solo-juez-correccion` exige las cuatro vías y el porcentaje frente al 30 %. |
 | 84 | El **bug raíz se diagnostica antes** de tocar el pool o el juez (Regla 97). | `python scripts/check-rules.py --solo-diagnostico-antes` exige causa raíz con cifra y los bugs falsados declarados. |
 | 85 | La **cifra retractada se sustituye y la errata queda publicada** (Regla 98). | `python scripts/check-rules.py --solo-errata` falla si el informe afectado sigue citando la cifra vieja como vigente. |
+| 86 | La **síntesis de fragmentos compone por tipo**, y la lista de tipos indivisibles vive en el módulo, no en el medidor (Regla 105). | `python scripts/check-rules.py --solo-sintesis-tipo` falla si el módulo y el artefacto declaran tipos distintos o si un tipo indivisible se mueve. |
+| 87 | La **ablación decide**: quitar la síntesis tiene que quitar el efecto, y fusionar sin enrutar no puede empatar con la declarada (Regla 106). | `python scripts/check-rules.py --solo-ablacion` compara las tres variantes del artefacto. |
+| 88 | El **efecto vive en los dos bancos**, no en uno solo (Regla 107). | `python scripts/check-rules.py --solo-dos-bancos` falla si el delta es negativo o nulo en alguno de los bancos ciegos. |
 
 Los pasos 49–58 existen por una razón distinta de la de 43–48: **el proyecto podía publicar cifras
 que no se sostenían**. Los 48 primeros miden el sistema; estos diez miden **si lo que se dice del

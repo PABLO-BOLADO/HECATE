@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=85
+STEP_TOTAL=88
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -132,7 +132,7 @@ STEP_TOTAL=85
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=79
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=82
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -141,9 +141,9 @@ STEP_TOTAL=85
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=66
+  STEP_TOTAL=69
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=77
+  STEP_TOTAL=80
 fi
 STEP=0
 STEP_START=0
@@ -1134,6 +1134,24 @@ if ! "$PY" scripts/check-rules.py --solo-errata; then
   die "la errata no cita el codigo, o el informe afectado sigue citando la cifra vieja como vigente"
 fi
 pass "cifra retractada, codigo citado y el informe afectado apunta a la errata"
+
+section "sintesis por tipo · compone solo donde la respuesta tiene partes (R105)"
+if ! "$PY" scripts/check-rules.py --solo-sintesis-tipo; then
+  die "el modulo y el artefacto no declaran los mismos tipos, o un indivisible se ha movido"
+fi
+pass "la lista de tipos indivisibles vive en el modulo y los indivisibles no se mueven"
+
+section "ablacion · quitar la sintesis tiene que quitar el efecto (R106)"
+if ! "$PY" scripts/check-rules.py --solo-ablacion; then
+  die "la sintesis no supera la ablacion, o la fusion sin enrutar empata con la declarada"
+fi
+pass "la declarada supera a la ablacion y la restriccion no la alcanza"
+
+section "dos bancos · el efecto no vive en uno solo (R107)"
+if ! "$PY" scripts/check-rules.py --solo-dos-bancos; then
+  die "el efecto es negativo o nulo en alguno de los dos bancos ciegos"
+fi
+pass "delta positivo en los dos bancos ciegos"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

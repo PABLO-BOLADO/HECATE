@@ -3472,6 +3472,175 @@ COMPROBACIONES_DIAGNOSTICO_R97 = (
 COMPROBACIONES_ERRATA_R98 = (("regla 98 · errata publicada", regla_98_errata_publicada),)
 
 
+def regla_105_sintesis_por_tipo() -> bool:  # noqa: PLR0911
+    """R105: la síntesis de fragmentos compone **por tipo**, y el tipo se declara antes de medir.
+
+    # Lo que la ronda 82 dejó mal
+
+    Componer estaba en el módulo y no se usaba. `consenso_numerico` empataba con `seleccion` en
+    resueltas y perdía en coherencia. La ronda 85 mide la única palanca que actúa donde no hay
+    acuerdo: **sintetizar los trozos** en vez de votar la respuesta entera.
+
+    # Lo que esta regla comprueba, y por qué así
+
+    1. El método existe en `METODOS` y la lista `TIPOS_INDIVISIBLES` está declarada en el módulo,
+       no en el medidor. Si viviera en el medidor, se ajustaría a la medición.
+    2. El artefacto declara los mismos tipos indivisibles que el módulo: si divergen, la medición
+       no mide lo que el código hace.
+    3. Los tipos indivisibles incluyen los que la construcción obliga: matemáticas y razonamiento
+       tienen una referencia de **un valor**, y trocearla la rompe.
+    4. La síntesis **no puede** empeorar los tipos indivisibles: si un tipo de la lista cambiara
+       su resultado, el enrutado no estaría actuando.
+    """
+    from hecate.runtime import agregacion as ag  # noqa: PLC0415
+
+    if ag.METODO_SINTESIS not in ag.METODOS:
+        return _falla("regla 105", "el metodo de sintesis no esta en METODOS", [ag.METODO_SINTESIS])
+    if not ag.TIPOS_INDIVISIBLES:
+        return _falla("regla 105", "la lista de tipos indivisibles esta vacia", [])
+
+    datos = _json_de_ejemplos("fragmentos-v85.json")
+    if not datos:
+        return _falla(
+            "regla 105", "falta la medicion de sintesis", ["examples/fragmentos-v85.json"]
+        )
+
+    declarados = sorted(str(t) for t in datos.get("tipos_indivisibles_declarados") or [])
+    if declarados != sorted(ag.TIPOS_INDIVISIBLES):
+        return _falla(
+            "regla 105",
+            "el artefacto y el modulo declaran tipos indivisibles distintos",
+            [f"artefacto={declarados}", f"modulo={sorted(ag.TIPOS_INDIVISIBLES)}"],
+        )
+
+    for obligado in ("matematicas", "razonamiento"):
+        if obligado not in ag.TIPOS_INDIVISIBLES:
+            return _falla(
+                "regla 105",
+                f"'{obligado}' deberia ser indivisible: su referencia es un valor",
+                [obligado],
+            )
+
+    por_tipo = datos.get("por_tipo") or {}
+    for tipo in ag.TIPOS_INDIVISIBLES:
+        fila = por_tipo.get(tipo) or {}
+        if int(fila.get("delta") or 0) != 0:
+            return _falla(
+                "regla 105",
+                f"el tipo indivisible '{tipo}' se movio: el enrutado no actua",
+                [f"delta={fila.get('delta')}"],
+            )
+    print(
+        "  . sintesis: el modulo y el artefacto declaran los mismos tipos,"
+        " y los indivisibles no se mueven"
+    )
+    return True
+
+
+def regla_106_ablacion_decide() -> bool:
+    """R106: quitar la causa tiene que quitar el efecto.
+
+    # Por qué la ablación y no otra cosa
+
+    En la ronda 83 se probaron dos controles que **no** discriminaban: barajar el orden de las
+    filas y sustituir las respuestas de otra tarea. Ninguno estima nada, porque el apoyo de un
+    fragmento es una propiedad del **par de células**. El control que sí discrimina es la
+    ablación: quitar la síntesis y ver si el efecto se va con ella.
+
+    # Las dos condiciones
+
+    1. **La declarada supera a la ablación.** Si empata, no hay efecto que enseñar.
+    2. **La restricción no la supera.** Si aplicar la fusión a *todos* los tipos empata con la
+       declarada, la lista `TIPOS_INDIVISIBLES` es decoración y el enrutado no aporta nada.
+    """
+    datos = _json_de_ejemplos("fragmentos-v85.json")
+    if not datos:
+        return _falla(
+            "regla 106", "falta la medicion de sintesis", ["examples/fragmentos-v85.json"]
+        )
+    variantes = datos.get("variantes") or {}
+
+    def resueltas(nombre: str) -> int | None:
+        v = variantes.get(nombre) or {}
+        r = v.get("resueltas")
+        return int(r) if r is not None else None
+
+    declarada = resueltas("sintesis_por_tipo")
+    ablacion = resueltas("ablacion")
+    restriccion = resueltas("restriccion")
+    if declarada is None or ablacion is None or restriccion is None:
+        return _falla(
+            "regla 106",
+            "faltan variantes: sin ablacion no hay control",
+            ["sintesis_por_tipo", "ablacion", "restriccion"],
+        )
+    if declarada <= ablacion:
+        return _falla(
+            "regla 106",
+            "la sintesis no supera la ablacion: no hay efecto",
+            [f"declarada={declarada}", f"ablacion={ablacion}"],
+        )
+    if restriccion >= declarada:
+        return _falla(
+            "regla 106",
+            "la fusion sin enrutar empata o gana: la lista de tipos no aporta",
+            [f"restriccion={restriccion}", f"declarada={declarada}"],
+        )
+    print(
+        f"  . ablacion: {declarada} frente a {ablacion} sin sintesis,"
+        f" y {restriccion} fusionando todo sin enrutar"
+    )
+    return True
+
+
+def regla_107_efecto_en_dos_bancos() -> bool:
+    """R107: el efecto tiene que vivir en los dos bancos, no en uno.
+
+    # El defecto que esta regla cierra
+
+    Un banco ciego de 80 tareas puede dar una diferencia de 3 tareas por azar. Si el efecto vive
+    en un banco solo, no es un efecto: es una casualidad que el otro banco no reproduce. La
+    comprobación es que **el signo coincide** en los dos y que ninguno es negativo.
+    """
+    datos = _json_de_ejemplos("fragmentos-v85.json")
+    if not datos:
+        return _falla(
+            "regla 107", "falta la medicion de sintesis", ["examples/fragmentos-v85.json"]
+        )
+    variantes = datos.get("variantes") or {}
+    declarada = (variantes.get("sintesis_por_tipo") or {}) if isinstance(variantes, dict) else {}
+    por_banco = declarada.get("por_banco") or {}
+    if len(por_banco) < 2:
+        return _falla(
+            "regla 107",
+            "la medicion no declara dos bancos",
+            [f"bancos={sorted(por_banco)}"],
+        )
+    for nombre, fila in por_banco.items():
+        delta = int(fila.get("sin") or 0) - int(fila.get("sel") or 0)
+        if delta < 0:
+            return _falla(
+                "regla 107",
+                f"el efecto es negativo en '{nombre}': no vive en los dos bancos",
+                [f"delta={delta}"],
+            )
+        if delta == 0:
+            return _falla(
+                "regla 107",
+                f"el efecto no aparece en '{nombre}': se mide en un banco solo",
+                [f"n={fila.get('n')}"],
+            )
+    print(f"  . dos bancos: {sorted(por_banco)} con delta positivo en ambos")
+    return True
+
+
+COMPROBACIONES_SINTESIS_R105 = (("regla 105 · sintesis por tipo", regla_105_sintesis_por_tipo),)
+COMPROBACIONES_ABLACION_R106 = (("regla 106 · la ablacion decide", regla_106_ablacion_decide),)
+COMPROBACIONES_DOS_BANCOS_R107 = (
+    ("regla 107 · efecto en los dos bancos", regla_107_efecto_en_dos_bancos),
+)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -3685,6 +3854,18 @@ def main() -> int:
         "--solo-errata": (
             COMPROBACIONES_ERRATA_R98,
             "errata de la coherencia · R98",
+        ),
+        "--solo-sintesis-tipo": (
+            COMPROBACIONES_SINTESIS_R105,
+            "sintesis por tipo · ADR 0136 (R105)",
+        ),
+        "--solo-ablacion": (
+            COMPROBACIONES_ABLACION_R106,
+            "la ablacion decide · R106",
+        ),
+        "--solo-dos-bancos": (
+            COMPROBACIONES_DOS_BANCOS_R107,
+            "el efecto vive en los dos bancos · R107",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)
