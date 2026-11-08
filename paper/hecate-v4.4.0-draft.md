@@ -1,12 +1,21 @@
-# HECATE · El bus dentro del camino, y la primera medición ciega
+# HECATE · El bus dentro del camino, la primera medición ciega y la errata de su coherencia
 
-**Borrador de trabajo · 2026-11-08 · release emitido: `v4.3.1`, no `v4.4.0`**
+**Borrador de trabajo · 2026-11-08 · release emitido: `v4.3.2`**
 
 > **Nota sobre el nombre del fichero.** La ruta que fija el ticket T56 es
-> `paper/hecate-v4.4.0-draft.md`, y se respeta. El **release que se emite es `v4.3.1`**: R38 exige
-> **+2,00** de capacidad y la ronda da **−4,03**. Este paper describe la línea v4.4.0 y su primer
-> entregable, que por el criterio de release es un `.1`
+> `paper/hecate-v4.4.0-draft.md`, y se respeta. El **release que se emite es `v4.3.2`**: R38 exige
+> **+2,00** de capacidad y la serie da **−4,03**. Este paper describe la línea v4.4.0 y su segundo
+> entregable, que por el criterio de release es un `.2`
 > ([ADR 0123](../docs/adr/0123-release-v82.md)).
+>
+> **ERRATA PUBLICADA · la cifra de coherencia del `v4.3.1` está retractada.** El valor `0,3750` frente
+> a `0,5208` que este paper publicó como «el tejido usa su cómputo peor que el azar» **era un artefacto
+> del instrumento**: `usadas / consultadas` cuenta las respuestas *idénticas a la elegida* y, como la
+> elegida es siempre una de las consultadas, tiene **suelo `1/3`** y sube cuando el pool es más
+> redundante. Su control no barajaba ese estadístico: lo sustituía por `randint(0, 3)`, de media 1,5.
+> La retractación completa está en
+> [`errata-coherencia-v83.md`](../docs/benchmarks/errata-coherencia-v83.md) y la definición vigente en
+> [`ADR 0125`](../docs/adr/0125-coherence-vs-random.md).
 
 ## Abstract
 
@@ -17,18 +26,24 @@ resultado incómodo: el eje de capacidad daba **0 tareas ganadas frente a 22 per
 (`p = 4,77e-07`). Cablear el bus, sustituir el juez y ampliar el pool lo movió a **4 ganadas y 12
 perdidas** (`p = 0,0768`): el tejido dejaba de perder de forma demostrable, sin ganar.
 
-**Este trabajo añade el paso que faltaba: la medición ciega.** Dos bancos disjuntos, sellados con
-`sha256` **antes** de medir, y un control negativo por eje. El resultado se invierte en parte y se
-vuelve menos favorable: capacidad **0,4444** (4 ganadas / 5 perdidas, `p = 1,0`) en el banco grande y
-**0,5714** (8 / 6, `p = 0,7905`) en el pequeño — `manifiesta parcial`; cobertura **0,4205** y **0,5207**
-— `no manifiesta`; versatilidad **0 de 2** — `no manifiesta`; y **coherencia 0,3750, que es peor que
-su propio barajado (0,5208)**, un eje que manifiesta **en negativo**.
+**Este trabajo añade dos cosas.** La primera es la **medición ciega**: dos bancos disjuntos, sellados
+con `sha256` **antes** de medir, y un control negativo por eje. El resultado se invierte en parte y se
+vuelve menos favorable: capacidad **0,4444** (4/5, `p = 1,0`) y **0,5714** (8/6, `p = 0,7905`) —
+`manifiesta parcial`; cobertura **0,4205** y **0,5207** — `no manifiesta`; versatilidad **0 de 2** —
+`no manifiesta`.
+
+**La segunda es la retractación de una de sus propias cifras.** El eje de coherencia se publicó como
+**0,3750 contra 0,5208 del azar**, con el tejido «usando su cómputo peor que el azar». **Era un
+artefacto del instrumento**, y este trabajo lo demuestra con la aritmética: el cociente tenía **suelo
+`1/3` por construcción** y su control comparaba dos distribuciones distintas. La métrica vigente cuenta
+**contribuciones supervivientes sobre consultadas**, con suelo cero, y sobre los mismos bancos da
+**0,3333** para la agregación actual y **0,5500** para consenso numérico — **con los mismos aciertos y
+los mismos tokens**.
 
 Además, los cuatro ejes entran por primera vez en la fórmula de capacidad, con 0,15 de peso sobre 25
-ítems que suman 1,00 exacto. **La capacidad baja de 74,41 % a 70,38 %.** Un instrumento más honesto
-baja la cifra cuando el sistema no cumple, y el release se emite como `v4.3.1` por ese motivo. El
-paper documenta **tres controles negativos fallidos** antes del cuarto, y por qué un eje que vale cero
-no puede tener un control que consista en bajar.
+ítems que suman 1,00 exacto. **La capacidad baja de 74,41 % a 70,38 %** y el release se emite como un
+`.2`. El paper documenta **tres controles negativos fallidos** antes del cuarto, y **tres de los cuatro
+defectos que la ronda declaraba, falsados con su medición**.
 
 ## 1 · Introducción
 
@@ -218,18 +233,48 @@ real`, `fragil`, `artefacto`—. La coherencia necesitó una cuarta: **`efecto r
 
 | eje | banco 1 (80) | banco 2 (60) | control | nivel | cuello |
 | --- | ---: | ---: | --- | --- | --- |
-| capacidad | **0,4444** (4/9) | **0,5714** (8/14) | `efecto real` | `manifiesta parcial` | juez + agregación |
+| capacidad | **0,4444** (4/9) | **0,5714** (8/14) | `efecto real` | `manifiesta parcial` | agregación |
 | cobertura/coste | **0,4205** | **0,5207** | `efecto real` | `no manifiesta` | coordinación |
-| coherencia | **0,3750** (90/240) | **0,3889** (70/180) | **`efecto real (negativo)`** | `manifiesta` | — |
-| versatilidad | **0,0000** (0/2) | **0,0000** (0/2) | `fragil` | `no manifiesta` | pool |
+| coherencia | ~~0,3750~~ **RETRACTADO** | — | ver §5.4 bis | — | — |
+| versatilidad | **0,0000** (0/2) | **0,0000** (0/2) | `fragil` | `no manifiesta` | agregación |
 
-**Los dos bancos coinciden en las cuatro señales.** No hay uno que salve al otro, y ese es el argumento
-a favor de la réplica: si el resultado dependiera del banco, la cifra no sería transportable.
+**Los dos bancos coinciden en las tres señales vigentes.** No hay uno que salve al otro, y ese es el
+argumento a favor de la réplica: si el resultado dependiera del banco, la cifra no sería transportable.
 
 **El criterio del nivel se declara antes de mirar la cifra**: dos bancos por encima del empate es
 `manifiesta`; uno por encima y media por encima de 0,5 es `manifiesta parcial`; el resto, `no
-manifiesta`. Con los datos de esta ronda, capacidad da media **0,5079** y cobertura **0,4706**. La
-diferencia entre los dos ejes no se elige: sale de la aritmética.
+manifiesta`.
+
+### 5.4 bis · La coherencia: la cifra retractada y la que la sustituye
+
+**La cuarta fila de la tabla anterior está retractada.** La cifra `0,3750` frente a `0,5208` no medía
+aprovechamiento: `usadas / consultadas` cuenta las respuestas **idénticas a la elegida**, y como la
+elegida es siempre una de las consultadas el cociente tiene **suelo `1/3`**. Su control no barajaba ese
+estadístico: lo sustituía por `randint(0, 3)`, de media 1,5. **La comparación no era entre el tejido y
+el azar: era entre dos definiciones.**
+
+Con la métrica vigente —`supervivientes / consultadas`, suelo cero— sobre los mismos dos bancos ciegos
+y sin llamar a ningún modelo:
+
+| método | banco 1 | % de tareas que componen | banco 2 | % |
+| --- | ---: | ---: | ---: | ---: |
+| `seleccion` (lo que hace la arquitectura) | **0,3333** | 0,0 % | **0,3333** | 0,0 % |
+| `consenso_numerico` | **0,5500** | 38,8 % | 0,4167 | 21,7 % |
+| `consenso_textual` | 0,3833 | 13,8 % | 0,4056 | 20,0 % |
+| `union_corroborada` | 0,4833 | 33,8 % | **0,4389** | 30,0 % |
+
+**Componer es gratis y no basta.** `seleccion` da `1/3` exacto porque sobrevive una de tres, siempre.
+`consenso_numerico` sube a **0,5500** **con los mismos 41 aciertos y los mismos 7 461 tokens**: es la
+primera mejora del proyecto que no paga nada. Pero **la cobertura no se mueve** (5,4952 frente a
+5,4952), porque componer **corrobora el error igual que el acierto**.
+
+**El control que discrimina es la ablación**, no el barajado: quitar la composición devuelve el eje a
+**0,3333** en los dos bancos. Barajar el orden o las tareas **no lo mueve**, y el motivo es estructural:
+la coincidencia entre células es una propiedad **del par**, no de la tarea ni del orden.
+
+**R93 no se cumple**: exige `2/3` en la mitad de las tareas y hay 38,8 % y 30,0 %. Nivel
+**`manifiesta parcial`**, con el cuello en el **pool** —seis células que discrepan en la mayoría de las
+tareas— y la síntesis declarada como la siguiente palanca, con su coste.
 
 ### 5.5 · Las siete categorías, una por una
 
@@ -243,9 +288,11 @@ diferencia entre los dos ejes no se elige: sale de la aritmética.
 | `razonamiento` | 0,6187 | **0,6721** | pierde |
 | `depuracion` | 0,5622 | **0,6785** | pierde |
 
-**Siete de siete.** No es que el tejido empate en algunas y pierda en otras: pierde en todas. Y no es
-un problema de medición: es que el pool tiene **una** célula con nicho, así que el tejido no contiene
-nada que no contenga ya la mejor célula. La ventaja por **suma** no tiene de dónde salir.
+**Siete de siete.** No es que el tejido empate en algunas y pierda en otras: pierde en todas. Y las
+brechas son **pequeñas y uniformes** —entre 0,047 y 0,116—, que es la firma de una **agregación que
+resta valor de la misma manera en todas las categorías**, no la de un pool sin especialistas, que daría
+brechas grandes y desiguales. La corrección de la atribución está en
+[`pool-v83.md`](../docs/benchmarks/pool-v83.md): el cuello de la versatilidad **no es el pool**.
 
 ### 5.6 · Los cuatro ejes en la fórmula de capacidad
 

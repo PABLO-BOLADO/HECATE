@@ -7,6 +7,53 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.2] - 2026-11-08
+
+> **La cifra que el `4.3.1` publicó como «coherencia peor que el azar» era un artefacto del
+> instrumento.** Se retracta la lectura, no la cifra ni la premisa del tejido. La errata completa,
+> con la cita del código y la aritmética, está en
+> [`docs/benchmarks/errata-coherencia-v83.md`](docs/benchmarks/errata-coherencia-v83.md).
+
+### Corregido
+
+- **Coherencia · `usadas / consultadas` → `supervivientes / consultadas`.** El cociente anterior
+  contaba las respuestas **idénticas a la elegida**, y como la elegida es siempre una de las
+  consultadas tenía **suelo `1/3` por construcción** y **subía cuando el pool era más redundante**.
+  Su control negativo no barajaba ese estadístico: lo sustituía por `randint(0, 3)`, de media 1,5.
+  La comparación publicada no era entre el tejido y el azar, sino **entre dos definiciones**
+  ([ADR 0125](docs/adr/0125-coherence-vs-random.md), R93).
+- **La agregación ya compone.** `elegir_del_tejido` **elige** una respuesta de las tres consultadas y
+  descarta las otras dos; medido, `supervivientes = 1` en todas las políticas. El nuevo módulo
+  `python/hecate/runtime/agregacion.py` añade consenso numérico, consenso textual y unión corroborada,
+  **sin llamar a ningún modelo**: la coherencia pasa de **0,3333 a 0,5500** en el banco ciego 1 con
+  **los mismos aciertos y los mismos tokens** (R95).
+- **La errata sustituye la cifra en el informe afectado**, que ahora apunta a ella en vez de citar
+  `0,3750` frente a `0,5208` como vigente (R98).
+
+### Añadido
+
+- **ADR 0125 a 0129** — R93 (coherencia con supervivientes), R94 (`Specialist` con modelo distinto),
+  R95 (agregación que compone), R96 (juez de corrección), R97 (diagnóstico antes de atacar).
+- **Cinco comprobaciones nuevas** en `check-rules.py` y seis pasos en `verify.sh` (**79 → 85**):
+  `--solo-coherencia-supervivientes`, `--solo-specialist-distinto`, `--solo-agregacion-compone`,
+  `--solo-juez-correccion`, `--solo-diagnostico-antes` y `--solo-errata`.
+- **`docs/operations/diagnostico-coherencia-v83.md`** con la causa raíz declarada y **tres de los
+  cuatro bugs del enunciado falsados con su medición**.
+
+### Lo que se falsó, y por qué se dice
+
+| bug declarado | veredicto |
+| --- | --- |
+| la política de selección prioriza el coste bajo | **falsado**: no hay función de coste en la ruta medida |
+| los dos `Specialist` son el mismo modelo | **falsado**: `llama-3.2-3b` y `qwen2.5-3b`, con nichos distintos |
+| el juez mide acuerdo y no corrección | **falsado**: **100 %** de verificación factual, **0 %** de coseno en 140 tareas |
+| la agregación elige y no compone | **confirmado**: 1 contribución superviviente de 3 consultadas |
+
+**La cobertura no sube.** `consenso_numerico` da 5,4952 frente a 5,4952 de la selección en el banco 1
+—idéntico— y el tejido sigue en **0,42× y 0,52× la cobertura del router**. Componer corrobora el error
+igual que el acierto: subir la cobertura exige **síntesis**, que cuesta una generación por tarea y
+queda declarada como `propuesta_con_ADR` con su coste y su condición de desbloqueo.
+
 ## [4.3.1] - 2026-11-07
 
 > **La cifra baja porque el instrumento es mas honesto.** La ronda 82 mete los cuatro ejes de

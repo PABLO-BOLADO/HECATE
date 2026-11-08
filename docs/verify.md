@@ -139,6 +139,12 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 77 | El **delta de capacidad declara contra qué release compara** y, si no cumple, qué versión `.1` emite (Regla 90). | `python scripts/check-rules.py --solo-r38-reformulada` rechaza un `cumple` bajo el umbral y un `no cumple` sin `.1`. |
 | 78 | **Dos bancos ciegos**, sellados con `sha256` antes de medir, **disjuntos**, y la medición cita el sello (Regla 91). | `python scripts/check-rules.py --solo-bancos-ciegos` falla si comparten tarea o si el sello no cuadra. |
 | 79 | Un **control negativo por eje**, con su desenlace publicado y su cifra barajada, y un documento por eje (Regla 92). | `python scripts/check-rules.py --solo-control-negativo` rechaza el eje `sin control` y el `artefacto` que sigue en la fórmula. |
+| 80 | La **coherencia cuenta contribuciones supervivientes** y su suelo es cero: `seleccion` da `1/3` exacto y la ablación lo demuestra (Regla 93). | `python scripts/check-rules.py --solo-coherencia-supervivientes` exige `supervivientes / consultadas` y un control de ablación que discrimine. |
+| 81 | Cada **`Specialist` aporta modelo y nicho únicos**, con la nota del nicho medida (Regla 94). | `python scripts/check-rules.py --solo-specialist-distinto` falla si dos `Specialist` comparten modelo. |
+| 82 | La **agregación compone o se declara selección**, con supervivientes, cobertura y tokens publicados (Regla 95). | `python scripts/check-rules.py --solo-agregacion-compone` exige el módulo y las tres cifras en el informe. |
+| 83 | El **juez verifica el hecho** cuando es verificable y declara el fallback semántico (Regla 96). | `python scripts/check-rules.py --solo-juez-correccion` exige las cuatro vías y el porcentaje frente al 30 %. |
+| 84 | El **bug raíz se diagnostica antes** de tocar el pool o el juez (Regla 97). | `python scripts/check-rules.py --solo-diagnostico-antes` exige causa raíz con cifra y los bugs falsados declarados. |
+| 85 | La **cifra retractada se sustituye y la errata queda publicada** (Regla 98). | `python scripts/check-rules.py --solo-errata` falla si el informe afectado sigue citando la cifra vieja como vigente. |
 
 Los pasos 49–58 existen por una razón distinta de la de 43–48: **el proyecto podía publicar cifras
 que no se sostenían**. Los 48 primeros miden el sistema; estos diez miden **si lo que se dice del

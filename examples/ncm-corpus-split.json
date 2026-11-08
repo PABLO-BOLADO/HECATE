@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 508,
-    "validacion": 56,
+    "train": 521,
+    "validacion": 57,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "8899d806960920258ef2fd017a919b85988fc0b296af139035b366c9a204ff4b",
+      "sha256": "44095d66ec7e8e66ce71defcb04fd45c27d28cfb3553ca0b875c15e67698b468",
       "cubo": 21
     },
     {
@@ -549,8 +549,38 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/adr/0125-coherence-vs-random.md",
+      "sha256": "9113808d40882303057b32c507e1cc927ce9611b3c66d5170c627e7f89321755",
+      "cubo": 95
+    },
+    {
+      "ruta": "docs/adr/0126-specialist-distinto.md",
+      "sha256": "f039f42a9d2b8fc98ba2d254a7213a456226cd481491842a920557c04fa8ad8e",
+      "cubo": 59
+    },
+    {
+      "ruta": "docs/adr/0127-aggregation-composes.md",
+      "sha256": "57b972ccc611f7b2acf4cd10da4198d98c2689c24a2416bdd87ea9a8874fc597",
+      "cubo": 99
+    },
+    {
+      "ruta": "docs/adr/0128-judge-correction-vs-agreement.md",
+      "sha256": "0dbe6bd660a993884c109f119567c5117806fdaa6fdd06131d1b28089300ea10",
+      "cubo": 31
+    },
+    {
+      "ruta": "docs/adr/0129-diagnose-before-attacking.md",
+      "sha256": "4163bcfda247cc23f37f20d0c7d813130281c81401d7fb196d37c5ab45b94ead",
+      "cubo": 63
+    },
+    {
+      "ruta": "docs/adr/0130-release-v83.md",
+      "sha256": "8bd9609fa71220bb05d233536d492c094010448bb23e261516dd8eff35751ee2",
+      "cubo": 75
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "f378a0887b3d1cce1275c2d0d3aa363242a35eb2d46af86afeb4c62120910f61",
+      "sha256": "095c1e4172a8a85cf8f3489c8d816232cab6564983270e42bfbc70e738ac5ea5",
       "cubo": 0
     },
     {
@@ -899,6 +929,11 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/benchmarks/coherencia-v83.md",
+      "sha256": "261886f5f925beb70b6cbc4205633bc333c63ab3e8584ac710b35d4f6aee48b8",
+      "cubo": 14
+    },
+    {
       "ruta": "docs/benchmarks/collective-intelligence-analysis-v77.md",
       "sha256": "03eb0cf69def93cb359ae717724452c1a54834568ea9b1eff2869cd50db45135",
       "cubo": 96
@@ -1077,6 +1112,11 @@
       "ruta": "docs/benchmarks/emergence.md",
       "sha256": "363d0d8435b94700aac9ec481510f440b83ce333b6d81c5c521ff049f3df8986",
       "cubo": 23
+    },
+    {
+      "ruta": "docs/benchmarks/errata-coherencia-v83.md",
+      "sha256": "2cb4711d681d8e0b40ee33c4b62fc2739cbc81dccf33ffd8ae0b883d95dd5413",
+      "cubo": 36
     },
     {
       "ruta": "docs/benchmarks/especialistas-v78.md",
@@ -1259,6 +1299,11 @@
       "cubo": 39
     },
     {
+      "ruta": "docs/benchmarks/juez-correccion-v83.md",
+      "sha256": "efa01fdc3564ad418153718187d490dcc490069f244ca23cb10975dc67c94da3",
+      "cubo": 51
+    },
+    {
       "ruta": "docs/benchmarks/k-comparison-reference.md",
       "sha256": "9af4b87d81e66f4e468d9b41093e20052ddf3fce40cf8d69c9758f49bb0f61bb",
       "cubo": 6
@@ -1295,7 +1340,7 @@
     },
     {
       "ruta": "docs/benchmarks/manifestacion-v82.md",
-      "sha256": "12aeed7bedd99ea34e73230a5296fe5f5958861607afe6669d7200ed1a95d632",
+      "sha256": "b7a1a9a7389986e9cf59d227b320e814fa25c3e34ffbc21e179f1b971fb20045",
       "cubo": 79
     },
     {
@@ -1467,6 +1512,11 @@
       "ruta": "docs/benchmarks/pool-v81.md",
       "sha256": "5f6797a7344cdb9e9fe53b9242293bdaa13ce7b95e843f382739696edc1cdde0",
       "cubo": 73
+    },
+    {
+      "ruta": "docs/benchmarks/pool-v83.md",
+      "sha256": "1282e98d7a5db17259336478675968e7ecbd35271282b7f529810976213a64b5",
+      "cubo": 12
     },
     {
       "ruta": "docs/benchmarks/profile-correction-v75.md",
@@ -1839,6 +1889,11 @@
       "cubo": 64
     },
     {
+      "ruta": "docs/operations/diagnostico-coherencia-v83.md",
+      "sha256": "d826f5d14e5b2927aa6b3102ba2eac666f3127e975dce08bc8e06a7847d28848",
+      "cubo": 71
+    },
+    {
       "ruta": "docs/operations/diagnostico-jobqueue-v80.md",
       "sha256": "83f36b27cc34dcceb9dc0bbad277272f4cf54702f384744e3d76b41dde0f5948",
       "cubo": 54
@@ -1882,6 +1937,11 @@
       "ruta": "docs/operations/fase-0-closures-v82.md",
       "sha256": "d5a10ed56b85489af83b18d0a9a94fd172b7130ca255b1a9a25b34fb2ab4ebd5",
       "cubo": 41
+    },
+    {
+      "ruta": "docs/operations/fase-0-closures-v83.md",
+      "sha256": "f4590aa4ced53d635beeaafaf09993fe2f7a78079d378cee854b3dbf58094f2a",
+      "cubo": 12
     },
     {
       "ruta": "docs/operations/fase-0-v41.md",
@@ -2235,8 +2295,13 @@
     },
     {
       "ruta": "docs/operations/prompt82-final.md",
-      "sha256": "4cfd31f97bc6c89f96a5caaa09cf0f4f6324ad9cfc05e4217cd929a5fc35e5ae",
+      "sha256": "28e03d92512228de432f24a741fe2ea7919a8badb1b0cc82042b19b467ea353a",
       "cubo": 5
+    },
+    {
+      "ruta": "docs/operations/prompt83-final.md",
+      "sha256": "2fcbaf3b352409e61516e8a6d5bb375df9a3a232834dd722a4ba5d8b0b3170bd",
+      "cubo": 74
     },
     {
       "ruta": "docs/operations/real-progress.md",
@@ -2540,7 +2605,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "6ace9e8194f4cb83b6be2ae4b8d4ee54319298c78ce32779e97b44d171768e38",
+      "sha256": "e58710254ebc67c737b909e976c52444898e79cb84cc3dba301796d580c7bda3",
       "cubo": 28
     },
     {
@@ -2619,6 +2684,11 @@
       "ruta": "docs/benchmarks/ab-v76.md",
       "sha256": "6abe981c94759b4f9c67861568595b5e97868ed1233749fbdd4e2028475f69de",
       "cubo": 88
+    },
+    {
+      "ruta": "docs/benchmarks/agregacion-v83.md",
+      "sha256": "3a13cbf11e7c6557122fd6df907a8ad347768f261cf4c685e0523c278bae3f23",
+      "cubo": 80
     },
     {
       "ruta": "docs/benchmarks/analisis-49-v79.md",
@@ -2817,7 +2887,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "e2dc533d9a8c1f2f2583dfbee04c86626220c624a877328570c37f51f343e692",
+      "sha256": "6709adf0df0482257ccc8eca2ad50561ad196c330d75a52f778aa970958446cd",
       "cubo": 89
     },
     {
@@ -2827,7 +2897,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "e503d43637f9df11dfdcd418d41323ff3cb1346119a11354d15d589402b29274",
+      "sha256": "a06ccaa9e5d36d9a8410396db6d6e7352f37cc35113a16202658af53b7fe1d22",
       "cubo": 81
     }
   ],

@@ -1,0 +1,1448 @@
+{
+ "generado_por": "scripts/measure-coherencia-v83.py",
+ "adr": "docs/adr/0125-coherence-vs-random.md",
+ "reglas": [
+  "R75",
+  "R92",
+  "R93",
+  "R98"
+ ],
+ "formula": "supervivientes / consultadas",
+ "umbral_coherencia": 0.666667,
+ "umbral_tareas_que_componen": 0.5,
+ "consultadas_por_tarea": 3,
+ "bancos": {
+  "ciego-1-v82.json": {
+   "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+   "tareas": 80,
+   "metodos": {
+    "seleccion": {
+     "metodo": "seleccion",
+     "tareas": 80,
+     "resueltas": 41,
+     "tokens": 7461,
+     "cobertura": 5.4952,
+     "consultadas": 240,
+     "supervivientes": 80,
+     "coherencia": 0.333333,
+     "supervivientes_por_tarea": 1.0,
+     "tareas_que_componen": 0,
+     "fraccion_que_compone": 0.0,
+     "nivel": "manifiesta parcial"
+    },
+    "consenso_numerico": {
+     "metodo": "consenso_numerico",
+     "tareas": 80,
+     "resueltas": 41,
+     "tokens": 7461,
+     "cobertura": 5.4952,
+     "consultadas": 240,
+     "supervivientes": 132,
+     "coherencia": 0.55,
+     "supervivientes_por_tarea": 1.65,
+     "tareas_que_componen": 31,
+     "fraccion_que_compone": 0.3875,
+     "nivel": "manifiesta parcial"
+    },
+    "consenso_textual": {
+     "metodo": "consenso_textual",
+     "tareas": 80,
+     "resueltas": 41,
+     "tokens": 7461,
+     "cobertura": 5.4952,
+     "consultadas": 240,
+     "supervivientes": 92,
+     "coherencia": 0.383333,
+     "supervivientes_por_tarea": 1.15,
+     "tareas_que_componen": 11,
+     "fraccion_que_compone": 0.1375,
+     "nivel": "manifiesta parcial"
+    },
+    "union_corroborada": {
+     "metodo": "union_corroborada",
+     "tareas": 80,
+     "resueltas": 33,
+     "tokens": 7461,
+     "cobertura": 4.423,
+     "consultadas": 240,
+     "supervivientes": 116,
+     "coherencia": 0.483333,
+     "supervivientes_por_tarea": 1.45,
+     "tareas_que_componen": 27,
+     "fraccion_que_compone": 0.3375,
+     "nivel": "manifiesta parcial"
+    }
+   },
+   "control_negativo": {
+    "metodo": "consenso_numerico",
+    "senal_real": 0.55,
+    "senal_con_ablacion": 0.333333,
+    "barajado": "ablacion: se sustituye la composicion por seleccion",
+    "desenlace": "efecto real",
+    "lectura": "es el unico de los tres que discrimina: quitar la composicion devuelve el eje a su suelo estructural de 1/3"
+   },
+   "controles_que_no_discriminan": {
+    "otra_tarea": {
+     "senal": 0.55,
+     "desenlace": "artefacto",
+     "motivo": "la coincidencia entre celulas es una propiedad del par, no de la tarea: dos celulas que coinciden en una tarea coinciden en otra"
+    },
+    "orden_barajado": {
+     "senal": 0.55,
+     "desenlace": "artefacto",
+     "motivo": "un voto de contenido es invariante al orden de las respuestas"
+    }
+   },
+   "mejor_metodo": "consenso_numerico",
+   "nivel": "manifiesta parcial",
+   "detalle_por_tarea": [
+    {
+     "tarea": "m01",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m02",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m03",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m04",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m05",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m06",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m07",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m08",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m09",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m10",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m11",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m12",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m13",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m14",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m15",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m16",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m17",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m18",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m19",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "m20",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c01",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c02",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c03",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c04",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c05",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c06",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c07",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c08",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c09",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c10",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c11",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c12",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c13",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c14",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c15",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c16",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c17",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c18",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c19",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "c20",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x01",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x02",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x03",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x04",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x05",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x06",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x07",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x08",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x09",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x10",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x11",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x12",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x13",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x14",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x15",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x16",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x17",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x18",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x19",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "x20",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h01",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h02",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h03",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h04",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h05",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h06",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h07",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h08",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h09",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h10",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h11",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h12",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h13",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h14",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h15",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h16",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h17",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h18",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h19",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "h20",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    }
+   ]
+  },
+  "ciego-2-v82.json": {
+   "sello": "40b883d4cb853c79977b6eef595a3c2ff2ef28505709f2507eccfd3dbce7346a",
+   "tareas": 60,
+   "metodos": {
+    "seleccion": {
+     "metodo": "seleccion",
+     "tareas": 60,
+     "resueltas": 17,
+     "tokens": 5598,
+     "cobertura": 3.0368,
+     "consultadas": 180,
+     "supervivientes": 60,
+     "coherencia": 0.333333,
+     "supervivientes_por_tarea": 1.0,
+     "tareas_que_componen": 0,
+     "fraccion_que_compone": 0.0,
+     "nivel": "manifiesta parcial"
+    },
+    "consenso_numerico": {
+     "metodo": "consenso_numerico",
+     "tareas": 60,
+     "resueltas": 17,
+     "tokens": 5598,
+     "cobertura": 3.0368,
+     "consultadas": 180,
+     "supervivientes": 75,
+     "coherencia": 0.416667,
+     "supervivientes_por_tarea": 1.25,
+     "tareas_que_componen": 13,
+     "fraccion_que_compone": 0.2167,
+     "nivel": "manifiesta parcial"
+    },
+    "consenso_textual": {
+     "metodo": "consenso_textual",
+     "tareas": 60,
+     "resueltas": 17,
+     "tokens": 5598,
+     "cobertura": 3.0368,
+     "consultadas": 180,
+     "supervivientes": 73,
+     "coherencia": 0.405556,
+     "supervivientes_por_tarea": 1.2167,
+     "tareas_que_componen": 12,
+     "fraccion_que_compone": 0.2,
+     "nivel": "manifiesta parcial"
+    },
+    "union_corroborada": {
+     "metodo": "union_corroborada",
+     "tareas": 60,
+     "resueltas": 15,
+     "tokens": 5598,
+     "cobertura": 2.6795,
+     "consultadas": 180,
+     "supervivientes": 79,
+     "coherencia": 0.438889,
+     "supervivientes_por_tarea": 1.3167,
+     "tareas_que_componen": 18,
+     "fraccion_que_compone": 0.3,
+     "nivel": "manifiesta parcial"
+    }
+   },
+   "control_negativo": {
+    "metodo": "union_corroborada",
+    "senal_real": 0.438889,
+    "senal_con_ablacion": 0.333333,
+    "barajado": "ablacion: se sustituye la composicion por seleccion",
+    "desenlace": "efecto real",
+    "lectura": "es el unico de los tres que discrimina: quitar la composicion devuelve el eje a su suelo estructural de 1/3"
+   },
+   "controles_que_no_discriminan": {
+    "otra_tarea": {
+     "senal": 0.438889,
+     "desenlace": "artefacto",
+     "motivo": "la coincidencia entre celulas es una propiedad del par, no de la tarea: dos celulas que coinciden en una tarea coinciden en otra"
+    },
+    "orden_barajado": {
+     "senal": 0.438889,
+     "desenlace": "artefacto",
+     "motivo": "un voto de contenido es invariante al orden de las respuestas"
+    }
+   },
+   "mejor_metodo": "union_corroborada",
+   "nivel": "manifiesta parcial",
+   "detalle_por_tarea": [
+    {
+     "tarea": "k01",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k02",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k03",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k04",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k05",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k06",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k07",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k08",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k09",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k10",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k11",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k12",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k13",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k14",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k15",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k16",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k17",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k18",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k19",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "k20",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r01",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r02",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r03",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r04",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r05",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r06",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r07",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r08",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r09",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r10",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r11",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r12",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r13",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r14",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r15",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r16",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r17",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r18",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r19",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "r20",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d01",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d02",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d03",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d04",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d05",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d06",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d07",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d08",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d09",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d10",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d11",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d12",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d13",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d14",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d15",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": true,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d16",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d17",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d18",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d19",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    },
+    {
+     "tarea": "d20",
+     "consultadas": 3,
+     "supervivientes": 1,
+     "coherencia": 0.333333,
+     "compone": false,
+     "resuelta": false,
+     "metodo": "seleccion"
+    }
+   ]
+  }
+ }
+}

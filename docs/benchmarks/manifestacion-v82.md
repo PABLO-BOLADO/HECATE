@@ -1,5 +1,12 @@
 # Los cuatro ejes, con dos bancos ciegos y control negativo · ronda 82
 
+> **⚠ ERRATA PUBLICADA · la fila de `coherencia` de esta tabla no es válida.** La cifra `0,3750`
+> frente a `0,5208` que se lee más abajo **era un artefacto del instrumento**: `usadas / consultadas`
+> tiene suelo `1/3` por construcción y su control no barajaba ese estadístico. La retractación, con la
+> cita del código y la aritmética, está en
+> [`errata-coherencia-v83.md`](errata-coherencia-v83.md) y la definición vigente es
+> [`ADR 0125`](../adr/0125-coherence-vs-random.md) (R93). **Las otras tres filas siguen vigentes.**
+>
 > **T43.** La tabla que pide R91 y R92 junta: `eje | banco 1 | banco 2 | control negativo | nivel |
 > cuello`. Las cifras salen de `examples/ejes-ciegos-v82.json` y `examples/control-negativo-v82.json`,
 > producidos por `scripts/measure-ejes-v82.py` sobre las respuestas ya volcadas, **sin llamar a ningún

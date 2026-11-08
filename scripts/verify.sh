@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=79
+STEP_TOTAL=85
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -116,6 +116,7 @@ STEP_TOTAL=79
 # pasan de 58/53/41/51 a 63/58/46/56. Ronda 80: otros seis (R77 a R82), y pasan a 69/64/62/52.
 # Ronda 81: otros cinco (R83 a R87), y pasan a 74/68/66/55.
 # Ronda 82: otros cinco (R88 a R92), y pasan a **79/73/71/60**.
+# Ronda 83: otros seis (R93 a R98), y pasan a **85/79/77/66**.
 #
 # Los cinco pasos de la ronda 81 son los cinco checks de reglas. Las cinco mediciones nuevas
 # —overhead del bus, juez de tres componentes, pool, capacidad y manifestacion— **no** son pasos
@@ -131,7 +132,7 @@ STEP_TOTAL=79
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=73
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=79
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -140,9 +141,9 @@ STEP_TOTAL=79
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=60
+  STEP_TOTAL=66
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=71
+  STEP_TOTAL=77
 fi
 STEP=0
 STEP_START=0
@@ -348,7 +349,17 @@ pass "tipado correcto (modo estricto)"
 
 # ------------------------------------------------------------- 5. tests + cobertura
 section "pytest · suite del plano de datos (mínimo ${COVERAGE_MIN} %)"
-"$PY" -m pytest --cov=hecate --cov-report=term-missing --cov-report=xml --cov-fail-under="$COVERAGE_MIN"
+# `HECATE_JOBS` reparte los ficheros entre procesos con `--dist loadfile`. **No salta ni un
+# test y no toca ningun umbral**: el mismo `--cov-fail-under`, los mismos 829 tests. Lo unico
+# que cambia es cuantos nucleos se usan. Se deja apagado por omision porque la medicion de
+# latencia de otros pasos necesita la maquina libre, y se enciende donde solo importa el
+# veredicto.
+JOBS=()
+if [[ -n "${HECATE_JOBS:-}" ]]; then
+  JOBS=(-n "$HECATE_JOBS" --dist loadfile)
+  printf '  jobs: %s procesos (--dist loadfile)\n' "$HECATE_JOBS"
+fi
+"$PY" -m pytest "${JOBS[@]}" --cov=hecate --cov-report=term-missing --cov-report=xml --cov-fail-under="$COVERAGE_MIN"
 pass "tests en verde y cobertura suficiente"
 
 # ------------------------------------------------------------- 6. contrato Protobuf
@@ -1087,6 +1098,42 @@ if ! "$PY" scripts/check-rules.py --solo-control-negativo; then
   die "un eje no tiene control negativo, o su desenlace es artefacto, o no publica la senal barajada"
 fi
 pass "cuatro ejes con su barajado y su desenlace declarado"
+
+section "coherencia · cuenta supervivientes y su suelo es cero (R93)"
+if ! "$PY" scripts/check-rules.py --solo-coherencia-supervivientes; then
+  die "la coherencia no cuenta supervivientes, la seleccion no da 1/3 o la ablacion no discrimina"
+fi
+pass "supervivientes / consultadas · suelo 0 · la seleccion da 1/3 y la ablacion lo demuestra"
+
+section "pool · cada Specialist aporta modelo y nicho unicos (R94)"
+if ! "$PY" scripts/check-rules.py --solo-specialist-distinto; then
+  die "dos Specialist comparten modelo o nicho, o alguno no tiene la nota del nicho medida"
+fi
+pass "especialistas con modelo distinto, nicho distinto y nota medida"
+
+section "agregacion · compone o se declara seleccion, con la cifra al lado (R95)"
+if ! "$PY" scripts/check-rules.py --solo-agregacion-compone; then
+  die "falta el modulo de agregacion, o el informe no publica supervivientes, cobertura y tokens"
+fi
+pass "supervivientes, cobertura y tokens publicados; lo no medido va como propuesta"
+
+section "juez · verifica el hecho y declara cuando no puede (R96)"
+if ! "$PY" scripts/check-rules.py --solo-juez-correccion; then
+  die "el juez no clasifica por via, no declara el fallback semantico o no publica el porcentaje"
+fi
+pass "cuatro vias, fallback declarado y porcentaje verificado frente al 30 por ciento"
+
+section "bug raiz · se diagnostica antes de tocar pool o juez (R97)"
+if ! "$PY" scripts/check-rules.py --solo-diagnostico-antes; then
+  die "no hay diagnostico con causa raiz y bugs falsados, o falta su ADR"
+fi
+pass "causa raiz con cifra y bugs falsados declarados antes de tocar nada"
+
+section "errata · la cifra retractada se sustituye y queda publicada (R98)"
+if ! "$PY" scripts/check-rules.py --solo-errata; then
+  die "la errata no cita el codigo, o el informe afectado sigue citando la cifra vieja como vigente"
+fi
+pass "cifra retractada, codigo citado y el informe afectado apunta a la errata"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

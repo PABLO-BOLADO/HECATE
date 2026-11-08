@@ -3224,6 +3224,254 @@ COMPROBACIONES_CONTROL_NEGATIVO = (
 )
 
 
+# ---------------------------------------------------------------- ronda 83 · R93 a R98
+
+
+def regla_93_coherencia_supervivientes() -> bool:
+    """R93: la coherencia cuenta contribuciones supervivientes y su suelo es cero.
+
+    La ronda 82 publico `usadas / consultadas` con `usadas` = respuestas identicas a la elegida.
+    Como la elegida es siempre una de las consultadas, ese cociente no puede bajar de 1/3 y SUBE
+    cuando el pool es mas redundante. Esta regla exige cuatro cosas del artefacto:
+
+    1. La formula es `supervivientes / consultadas`.
+    2. El suelo es cero y el rango pasa por 1/3 (seleccion) y 2/3 (composicion parcial).
+    3. Cada banco trae el **control de ablacion**, que es el unico de los tres que discrimina, y
+       los otros dos se publican declarados como no discriminatorios.
+    4. El nivel se calcula con la exigencia de 2/3 en la mitad de las tareas, sin retocarla.
+    """
+    artefacto = _json_de_ejemplos("coherencia-v83.json")
+    if not isinstance(artefacto, dict) or "bancos" not in artefacto:
+        return _falla(
+            "regla 93",
+            "falta el artefacto de coherencia medido",
+            ["ejecuta: python scripts/measure-coherencia-v83.py"],
+        )
+    if "supervivientes" not in str(artefacto.get("formula", "")):
+        return _falla(
+            "regla 93",
+            "la formula no cuenta contribuciones supervivientes",
+            [f"formula declarada: {artefacto.get('formula')}"],
+        )
+
+    problemas = []
+    for nombre, banco in artefacto["bancos"].items():
+        metodos = banco.get("metodos") or {}
+        if "seleccion" not in metodos:
+            problemas.append(f"{nombre}: falta la linea base de seleccion")
+            continue
+        seleccion = float(metodos["seleccion"]["coherencia"])
+        if abs(seleccion - round(1 / 3, 6)) > 1e-4:
+            problemas.append(
+                f"{nombre}: la seleccion da {seleccion} y su suelo estructural es {round(1 / 3, 6)}"
+            )
+        control = banco.get("control_negativo") or {}
+        if "ablacion" not in str(control.get("barajado", "")):
+            problemas.append(f"{nombre}: el control no es la ablacion")
+        if control.get("desenlace") == "artefacto":
+            problemas.append(f"{nombre}: la ablacion no discrimina")
+        if banco.get("nivel") not in ("manifiesta", "manifiesta parcial", "no manifiesta"):
+            problemas.append(f"{nombre}: nivel fuera de R82")
+
+    if problemas:
+        return _falla("regla 93", "la coherencia no esta medida contra su suelo", problemas)
+
+    primero = next(iter(artefacto["bancos"].values()))
+    base = float(primero["metodos"]["seleccion"]["coherencia"])
+    mejor = max(float(m["coherencia"]) for m in primero["metodos"].values())
+    print(
+        f"  . coherencia: seleccion {base:.4f} (suelo 1/3) -> mejor metodo {mejor:.4f} "
+        f"· ablacion discrimina · nivel {primero['nivel']}"
+    )
+    return True
+
+
+def regla_94_specialist_distinto() -> bool:
+    """R94: un Specialist es un par (modelo, nicho) unico, no una etiqueta.
+
+    Dos Specialist con el mismo modelo no son un pool especializado: son una celula con dos
+    etiquetas. La regla exige modelos distintos, nichos distintos y la nota del nicho medida.
+    """
+    pool = _json_de_ejemplos("pool-v81.json")
+    if not isinstance(pool, dict):
+        return _falla("regla 94", "falta el artefacto del pool", ["examples/pool-v81.json"])
+    especialistas = pool.get("especialistas") or []
+    if len(especialistas) < 2:
+        return _falla(
+            "regla 94",
+            f"el pool tiene {len(especialistas)} Specialist y R85/R94 exigen 2",
+            ["docs/adr/0126-specialist-distinto.md"],
+        )
+    modelos, nichos, problemas = [], [], []
+    for esp in especialistas:
+        celda = str(esp.get("celula") or "")
+        nicho = str(esp.get("nicho") or "")
+        if not celda or not nicho:
+            problemas.append("Specialist sin celula o sin nicho")
+            continue
+        if not float(esp.get("nota") or 0) > 0:
+            problemas.append(f"{celda}: sin nota de nicho medida")
+        modelos.append(celda)
+        nichos.append(nicho)
+    if len(set(modelos)) != len(modelos):
+        problemas.append(f"modelos repetidos: {modelos}")
+    if len(set(nichos)) != len(nichos):
+        problemas.append(f"nichos repetidos: {nichos}")
+    if problemas:
+        return _falla("regla 94", "un Specialist no aporta modelo y nicho unicos", problemas)
+    print(
+        f"  . pool: {len(especialistas)} Specialist con modelos distintos "
+        f"({', '.join(modelos)}) y nichos distintos ({', '.join(nichos)})"
+    )
+    return True
+
+
+def regla_95_agregacion_compone() -> bool:
+    """R95: la agregacion compone o se declara que elige, con la cifra al lado.
+
+    Elegir una respuesta no es agregar. La regla exige que el modulo de agregacion exista, que el
+    informe publique cuantas contribuciones sobreviven, y que si el metodo elige se diga con esas
+    palabras en vez de llamarlo composicion.
+    """
+    modulo = RAIZ / "python" / "hecate" / "runtime" / "agregacion.py"
+    if not modulo.is_file():
+        return _falla(
+            "regla 95",
+            "no existe el modulo de agregacion",
+            ["python/hecate/runtime/agregacion.py"],
+        )
+    crudo = _texto("docs/benchmarks/agregacion-v83.md")
+    if not crudo:
+        return _falla(
+            "regla 95",
+            "falta el informe de agregacion",
+            ["docs/benchmarks/agregacion-v83.md"],
+        )
+    plano = _plano(crudo)
+    faltan = [m for m in ("supervivientes", "cobertura", "tokens") if m not in plano]
+    if faltan:
+        return _falla("regla 95", "el informe no publica la cifra que decide", faltan)
+    if "propuesta_con_adr" not in plano:
+        return _falla(
+            "regla 95",
+            "no se declara como propuesta lo que no se ha medido",
+            ["la sintesis cuesta una generacion y no esta medida"],
+        )
+    print(
+        "  . agregacion: supervivientes, cobertura y tokens publicados, "
+        "y la sintesis como propuesta"
+    )
+    return True
+
+
+def regla_96_juez_correccion() -> bool:
+    """R96: el juez verifica el hecho cuando es verificable, y declara cuando no.
+
+    La correccion por similitud de embeddings es acuerdo, no correccion. La regla exige que el
+    informe clasifique por via, publique el porcentaje verificado frente al 30 % y declare el
+    fallback semantico.
+    """
+    crudo = _texto("docs/benchmarks/juez-correccion-v83.md")
+    if not crudo:
+        return _falla(
+            "regla 96",
+            "falta el informe de correccion del juez",
+            ["docs/benchmarks/juez-correccion-v83.md"],
+        )
+    plano = _plano(crudo)
+    faltan = [v for v in ("exacta", "contencion", "coseno", "sin_referencia") if v not in plano]
+    if faltan:
+        return _falla("regla 96", "el informe no clasifica por via del juez", faltan)
+    if "embeddingjudge" not in plano:
+        return _falla(
+            "regla 96",
+            "no se declara el fallback semantico",
+            ["el acuerdo por similitud se declara como fallback, no como correccion"],
+        )
+    if not any(marca in plano for marca in ("30 %", "30%", "0,30", "0.30")):
+        return _falla("regla 96", "no se publica el porcentaje verificado frente al 30 %", [])
+    print("  . juez: cuatro vias clasificadas, fallback declarado y porcentaje publicado")
+    return True
+
+
+def regla_97_diagnostico_antes() -> bool:
+    """R97: el bug raiz se diagnostica con una medicion antes de tocar el pool o el juez.
+
+    El prompt de esta ronda declaro una causa raiz que no existia en la ruta medida: una funcion de
+    coste que no estaba alli. Esta regla exige que el diagnostico exista, que declare los bugs
+    falsados y que el pool y el juez no se hayan movido antes de que exista.
+    """
+    crudo = _texto("docs/operations/diagnostico-coherencia-v83.md")
+    if not crudo:
+        return _falla(
+            "regla 97",
+            "falta el diagnostico de coherencia",
+            ["docs/operations/diagnostico-coherencia-v83.md"],
+        )
+    plano = _plano(crudo)
+    if "0125" not in plano:
+        return _falla("regla 97", "el diagnostico no cita el ADR de coherencia", ["ADR 0125"])
+    if "falsado" not in plano:
+        return _falla(
+            "regla 97",
+            "el diagnostico no declara ningun bug falsado",
+            ["un bug que no se ha medido es una hipotesis, no un bug"],
+        )
+    if "causa raiz" not in plano:
+        return _falla("regla 97", "el diagnostico no declara la causa raiz", [])
+    print("  . diagnostico: causa raiz con cifra y bugs falsados declarados")
+    return True
+
+
+def regla_98_errata_publicada() -> bool:
+    """R98: la cifra retractada se sustituye y la errata queda publicada.
+
+    `v4.3.1` publico «coherencia peor que el azar» y era un artefacto. La regla exige que la errata
+    exista, que cite el codigo que lo demuestra, que nombre la cifra retractada y que el documento
+    afectado apunte a ella en vez de seguir citando el numero viejo como vigente.
+    """
+    crudo = _texto("docs/benchmarks/errata-coherencia-v83.md")
+    if not crudo:
+        return _falla(
+            "regla 98",
+            "falta la errata de la coherencia",
+            ["docs/benchmarks/errata-coherencia-v83.md"],
+        )
+    plano = _plano(crudo)
+    faltan = [m for m in ("0,3750", "0,5208", "randint", "artefacto") if m not in plano]
+    if faltan:
+        return _falla("regla 98", "la errata no cita el codigo ni las cifras retractadas", faltan)
+    if "0125" not in plano:
+        return _falla("regla 98", "la errata no apunta a la definicion vigente", ["ADR 0125"])
+    afectado = _texto("docs/benchmarks/manifestacion-v82.md")
+    if not afectado:
+        return _falla("regla 98", "no existe el informe afectado", ["manifestacion-v82.md"])
+    if "errata-coherencia-v83" not in afectado:
+        return _falla(
+            "regla 98",
+            "el informe afectado no apunta a la errata y sigue citando la cifra como vigente",
+            ["docs/benchmarks/manifestacion-v82.md"],
+        )
+    print("  . errata: cifra retractada citada, codigo citado y el informe afectado apunta a ella")
+    return True
+
+
+COMPROBACIONES_COHERENCIA_R93 = (
+    ("regla 93 · coherencia con supervivientes", regla_93_coherencia_supervivientes),
+)
+COMPROBACIONES_SPECIALIST_R94 = (
+    ("regla 94 · Specialist con modelo distinto", regla_94_specialist_distinto),
+)
+COMPROBACIONES_AGREGACION_R95 = (
+    ("regla 95 · agregacion que compone", regla_95_agregacion_compone),
+)
+COMPROBACIONES_JUEZ_R96 = (("regla 96 · juez de correccion", regla_96_juez_correccion),)
+COMPROBACIONES_DIAGNOSTICO_R97 = (
+    ("regla 97 · diagnostico antes de atacar", regla_97_diagnostico_antes),
+)
+COMPROBACIONES_ERRATA_R98 = (("regla 98 · errata publicada", regla_98_errata_publicada),)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -3413,6 +3661,30 @@ def main() -> int:
         "--solo-control-negativo": (
             COMPROBACIONES_CONTROL_NEGATIVO,
             "control negativo por eje · ADR 0122 (R92)",
+        ),
+        "--solo-coherencia-supervivientes": (
+            COMPROBACIONES_COHERENCIA_R93,
+            "coherencia con supervivientes · ADR 0125 (R93)",
+        ),
+        "--solo-specialist-distinto": (
+            COMPROBACIONES_SPECIALIST_R94,
+            "Specialist con modelo distinto · ADR 0126 (R94)",
+        ),
+        "--solo-agregacion-compone": (
+            COMPROBACIONES_AGREGACION_R95,
+            "agregacion que compone · ADR 0127 (R95)",
+        ),
+        "--solo-juez-correccion": (
+            COMPROBACIONES_JUEZ_R96,
+            "juez de correccion · ADR 0128 (R96)",
+        ),
+        "--solo-diagnostico-antes": (
+            COMPROBACIONES_DIAGNOSTICO_R97,
+            "diagnostico antes de atacar · ADR 0129 (R97)",
+        ),
+        "--solo-errata": (
+            COMPROBACIONES_ERRATA_R98,
+            "errata de la coherencia · R98",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)
