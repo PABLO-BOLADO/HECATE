@@ -4535,7 +4535,12 @@ def regla_127_cadencia_push() -> bool:
         return _falla(
             "regla 127", "falta el documento de cadencia", ["docs/operations/cadencia-v88.md"]
         )
-    fases = sum(1 for linea in docs.splitlines() if linea.strip().startswith("| **"))
+    # Se cuentan las filas que empiezan por `| **Fase`, no por `| **`: la primera version contaba
+    # cualquier celda en negrita, y el documento daba **8** fases donde hay 6 porque `| **total** |`
+    # y `| **coste de proceso** |` tambien empiezan asi. El check pasaba (8 >= 6) y anunciaba una
+    # cifra que no era la del documento -- justo lo que R123 persigue. Medido antes del arreglo:
+    # 8 filas. Despues: 6.
+    fases = sum(1 for linea in docs.splitlines() if linea.strip().startswith("| **Fase"))
     if fases < 6:
         return _falla(
             "regla 127", "el documento de cadencia no tiene las seis fases", [f"{fases} filas"]
@@ -4547,7 +4552,7 @@ def regla_127_cadencia_push() -> bool:
             "verify.sh no prohibe HECATE_FAST en el push",
             ["falta la comprobacion de HECATE_FAST + VERIFY_HOOK"],
         )
-    print(f"  . cadencia: preflight con 5 comandos, {fases} fases con hora de push")
+    print(f"  . cadencia: preflight con sus comandos, {fases} fases con hora de push")
     return True
 
 

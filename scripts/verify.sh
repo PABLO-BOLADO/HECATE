@@ -1276,49 +1276,74 @@ fi
 pass "lee el flag, coherencia retirada con estado 0 y capacidad por debajo de 70.47"
 
 # ---------------------------------------------------------------------------------------------
-# Ronda 88 · R122 a R127. Seis pasos, todos incondicionales, y los cuatro contadores viajan juntos
-# (105 / 99 / 97 / 86).
+# Ronda 88 · R122 a R127. Seis pasos, todos incondicionales, y los cuatro contadores viajan juntos.
 #
 # Los seis usan el diseno de dos ramas: si el artefacto existe se valida, y si no existe se exige
 # que el hueco este declarado **con su comando**. Asi el check sabe fallar hoy y se vuelve estricto
 # solo en cuanto el artefacto aparece.
+#
+# `regla_con_hueco` existe porque el diseno de dos ramas tenia un agujero en el **mensaje**: el paso
+# imprimia «presupuesto declarado con generaciones, celulas, estimado y real» cuando lo que habia
+# era un hueco declarado, y el operador leia una afirmacion que nadie comprobo. Es exactamente el
+# defecto que R123 persigue --un control que existe y no gobierna-- pero en la salida. La rama se
+# lee de lo que el check ya imprime (`. <regla>: hueco declarado -> ...`) en vez de suponerla.
+regla_con_hueco() {
+  local flag="$1" verde="$2" hueco="$3" salida rc
+  salida="$("$PY" scripts/check-rules.py "--solo-$flag" 2>&1)" && rc=0 || rc=$?
+  printf '%s\n' "$salida"
+  if (( rc != 0 )); then
+    return 1
+  fi
+  if grep -q "hueco declarado" <<<"$salida"; then
+    warn "$hueco"
+  else
+    pass "$verde"
+  fi
+  return 0
+}
 # ---------------------------------------------------------------------------------------------
 
 section "la puerta corre en un worktree · el commit, no el arbol movil (R122)"
-if ! "$PY" scripts/check-rules.py --solo-puerta-worktree; then
+if ! regla_con_hueco puerta-worktree \
+  "gate-worktree.sh con worktree, reset --hard, PYTHON y autoprueba" \
+  "R122 declarada con su comando: el script falta o no demuestra el aislamiento"; then
   die "el gate-worktree no usa worktree + reset --hard + PYTHON, o no tiene autoprueba"
 fi
-pass "gate-worktree.sh con worktree, reset --hard, PYTHON y autoprueba"
 
 section "un concepto, una cifra · el artefacto superado se marca y no se lee (R123)"
-if ! "$PY" scripts/check-rules.py --solo-concepto-unico; then
+if ! regla_con_hueco concepto-unico \
+  "cobertura con un solo artefacto vigente y el superado marcado con destino existente" \
+  "R123 declarada con su comando: la unificacion de la cifra sigue pendiente"; then
   die "dos artefactos del mismo eje con estados distintos y ninguno declara superado_por"
 fi
-pass "cobertura con un solo artefacto vigente y el superado marcado con destino existente"
 
 section "presupuesto de generacion · declarado con numeros y por debajo de 500 (R124)"
-if ! "$PY" scripts/check-rules.py --solo-presupuesto-generacion; then
+if ! regla_con_hueco presupuesto-generacion \
+  "presupuesto declarado con generaciones, celulas, estimado y real" \
+  "R124 declarada con su comando: NO hay presupuesto con numeros todavia"; then
   die "el presupuesto no tiene sus columnas, o se abre la ronda con mas de 500 generaciones"
 fi
-pass "presupuesto declarado con generaciones, celulas, estimado y real"
 
 section "etiqueta humana · la hoja ciega no lleva la nota del juez (R125)"
-if ! "$PY" scripts/check-rules.py --solo-etiqueta-humana; then
+if ! regla_con_hueco etiqueta-humana \
+  "hoja ciega con 21 respuestas, semilla declarada y sin nota del juez" \
+  "R125 declarada con su comando: la hoja ciega NO esta construida"; then
   die "la hoja ciega falta, no tiene 21 respuestas, o lleva la columna que la anula"
 fi
-pass "hoja ciega con 21 respuestas, semilla declarada y sin nota del juez"
 
 section "resolucion de los ejes · no se afirma nada por debajo del paso minimo (R126)"
-if ! "$PY" scripts/check-rules.py --solo-resolucion-eje; then
+if ! regla_con_hueco resolucion-eje \
+  "resolucion declarada por eje y la suma comparada con el umbral de R38" \
+  "R126 declarada con su comando: los artefactos de eje NO declaran su resolucion"; then
   die "un eje no declara su resolucion, o el documento no dice que la suma no paga R38"
 fi
-pass "resolucion declarada por eje y la suma comparada con el umbral de R38"
 
 section "cadencia de push · preflight por commit y push por fase (R127)"
-if ! "$PY" scripts/check-rules.py --solo-cadencia-push; then
+if ! regla_con_hueco cadencia-push \
+  "preflight con sus comandos, seis fases documentadas y HECATE_FAST prohibido en el push" \
+  "R127 declarada con su comando: falta el preflight o el documento de cadencia"; then
   die "falta el preflight, o el documento de cadencia, o la prohibicion de HECATE_FAST en el push"
 fi
-pass "preflight con sus comandos, seis fases documentadas y HECATE_FAST prohibido en el push"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no
