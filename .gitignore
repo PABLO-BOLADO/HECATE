@@ -101,3 +101,10 @@ desktop.ini
 # fuera de el eran una tercera ubicacion que nadie sincronizaba.
 # No se versionan porque ya contienen historia de git, no codigo del proyecto.
 .archive/
+
+# --- Candado de publicacion (R127 + R122) ---
+# `scripts/push-lock.sh` toma el candado con `mkdir`, asi que existe mientras dura el push.
+# Si se versiona, el propio candado pone el arbol sucio y el hook de R122 --que exige el arbol
+# limpio para saber que verifica el commit-- se niega a publicar por culpa de su propio guarda.
+# Medido: paso el 8 de noviembre, con el push ya en marcha.
+.push-lock/
