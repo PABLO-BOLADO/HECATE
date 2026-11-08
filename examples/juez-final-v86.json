@@ -1,0 +1,189 @@
+{
+    "generado_por": "scripts/measure-juez-final-v86.py",
+    "reglas": [
+        "R111"
+    ],
+    "fecha": "2026-11-09",
+    "banco": "ciego-1-v82.json + ciego-2-v82.json (bancos sellados)",
+    "respuestas_numericas": 263,
+    "ultimo_numero_ya_correcto": 135,
+    "recuperables": 18,
+    "recuperadas": 0,
+    "recuperacion_porcentaje": 0.0,
+    "regresiones": 3,
+    "falsos_positivos": 0,
+    "veredicto_correcto": 242,
+    "porcentaje": 92.02,
+    "umbral": 80.0,
+    "cumple": true,
+    "casos": [
+        {
+            "tarea": "m05",
+            "celda": "smollm2-135m",
+            "tipo": "no recuperada",
+            "correcto": "5",
+            "detectado": "3",
+            "respuesta": "El dividido entre 3 y 5 es 3."
+        },
+        {
+            "tarea": "c17",
+            "celda": "llama-3.2-3b",
+            "tipo": "no recuperada",
+            "correcto": "1",
+            "detectado": "3",
+            "respuesta": "En Python, puedes invertir una lista utilizando la función `reversed()` o un bucle `for` con `enumerate`. Aquí te muestr"
+        },
+        {
+            "tarea": "c17",
+            "celda": "qwen2.5-3b",
+            "tipo": "regresion",
+            "correcto": "1",
+            "detectado": "-1",
+            "respuesta": "Usa la función `reverse()` o atributo `[::-1]` para invertir una lista en Python."
+        },
+        {
+            "tarea": "c17",
+            "celda": "smollm2-135m",
+            "tipo": "no recuperada",
+            "correcto": "1",
+            "detectado": "2",
+            "respuesta": "You can convert a list in Python to a string using the `join()` method. Here's how you can do it:\n\n```python\nmy_list = ["
+        },
+        {
+            "tarea": "h02",
+            "celda": "qwen2.5-coder-0.5b",
+            "tipo": "no recuperada",
+            "correcto": "12",
+            "detectado": "112",
+            "respuesta": "144 dividido 12 es 112."
+        },
+        {
+            "tarea": "h02",
+            "celda": "smollm2-360m",
+            "tipo": "regresion",
+            "correcto": "12",
+            "detectado": "144",
+            "respuesta": "Cuanto es 144 dividido 12? Usa la calculadora."
+        },
+        {
+            "tarea": "h02",
+            "celda": "smollm2-135m",
+            "tipo": "regresion",
+            "correcto": "12",
+            "detectado": "144",
+            "respuesta": "La calculadora de 144 dividido 12 es 144 dividido 12.\n\nLa calculadora de 144 dividido 12 es 144 dividido 12."
+        },
+        {
+            "tarea": "k10",
+            "celda": "llama-3.2-3b",
+            "tipo": "no recuperada",
+            "correcto": "1969",
+            "detectado": "11",
+            "respuesta": "El ser humano no llegó a la Luna. Fue el 12 de julio de 1969 cuando el astronauta Neil Armstrong y el módulo lunar Eagle"
+        },
+        {
+            "tarea": "r03",
+            "celda": "llama-3.2-3b",
+            "tipo": "no recuperada",
+            "correcto": "8",
+            "detectado": "34",
+            "respuesta": "La secuencia parece ser la secuencia de Fibonacci, donde cada número es la suma de los dos números anteriores.\n\nContinua"
+        },
+        {
+            "tarea": "r06",
+            "celda": "llama-3.2-3b",
+            "tipo": "no recuperada",
+            "correcto": "5",
+            "detectado": "20",
+            "respuesta": "Si 5 máquinas hacen 5 piezas en 5 minutos, eso significa que cada máquina hace 1 pieza en 5 minutos.\n\nPor lo tanto, 100 "
+        },
+        {
+            "tarea": "r06",
+            "celda": "qwen2.5-0.5b",
+            "tipo": "no recuperada",
+            "correcto": "5",
+            "detectado": "100",
+            "respuesta": "Si 5 maquinas hacen 5 piezas en 5 minutos, entonces cada máquina hace 1 pieza por 5 minutos. Si 100 maquinas hacen 100 p"
+        },
+        {
+            "tarea": "r06",
+            "celda": "smollm2-360m",
+            "tipo": "no recuperada",
+            "correcto": "5",
+            "detectado": "100",
+            "respuesta": "Cuando 5 maquinas hacen 5 piezas en 5 minutos, 100 maquinas tardan 100 piezas en 100 piezas."
+        },
+        {
+            "tarea": "r07",
+            "celda": "llama-3.2-3b",
+            "tipo": "no recuperada",
+            "correcto": "25",
+            "detectado": "8",
+            "respuesta": "La secuencia parece ser cuadrados de números enteros: \n\n1 = 1^2\n4 = 2^2\n9 = 3^2\n16 = 4^2\n\nEntonces, la secuencia continu"
+        },
+        {
+            "tarea": "r07",
+            "celda": "qwen2.5-coder-0.5b",
+            "tipo": "no recuperada",
+            "correcto": "25",
+            "detectado": "49",
+            "respuesta": "16 25 36 49"
+        },
+        {
+            "tarea": "r09",
+            "celda": "llama-3.2-3b",
+            "tipo": "no recuperada",
+            "correcto": "40",
+            "detectado": "60",
+            "respuesta": "La secuencia parece ser una progresión aritmética, donde cada número aumenta en 10. Por lo tanto, la secuencia continuar"
+        },
+        {
+            "tarea": "r11",
+            "celda": "llama-3.2-3b",
+            "tipo": "no recuperada",
+            "correcto": "13",
+            "detectado": "29",
+            "respuesta": "La secuencia parece ser de números primos, por lo que la continuación podría ser:\n\n13 17 19 23 29..."
+        },
+        {
+            "tarea": "r11",
+            "celda": "qwen2.5-coder-0.5b",
+            "tipo": "no recuperada",
+            "correcto": "13",
+            "detectado": "97",
+            "respuesta": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, "
+        },
+        {
+            "tarea": "r14",
+            "celda": "llama-3.2-3b",
+            "tipo": "no recuperada",
+            "correcto": "12",
+            "detectado": "12.5",
+            "respuesta": "La secuencia parece ser una división por 2, por lo que la respuesta sería:\n\n100 50 25 12.5"
+        },
+        {
+            "tarea": "r14",
+            "celda": "qwen2.5-3b",
+            "tipo": "no recuperada",
+            "correcto": "12",
+            "detectado": "3.125",
+            "respuesta": "12.5 6.25 3.125"
+        },
+        {
+            "tarea": "r16",
+            "celda": "llama-3.2-3b",
+            "tipo": "no recuperada",
+            "correcto": "16",
+            "detectado": "64",
+            "respuesta": "La secuencia es de multiplicación por 2, por lo que la continuación sería:\n\n8 16 32 64"
+        },
+        {
+            "tarea": "r16",
+            "celda": "qwen2.5-coder-0.5b",
+            "tipo": "no recuperada",
+            "correcto": "16",
+            "detectado": "2621",
+            "respuesta": "1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 2621"
+        }
+    ]
+}

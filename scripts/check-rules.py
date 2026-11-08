@@ -3641,6 +3641,269 @@ COMPROBACIONES_DOS_BANCOS_R107 = (
 )
 
 
+def regla_111_juez_lee_respuesta_final() -> bool:  # noqa: PLR0911
+    """R111: el juez detecta la conclusión, no el último número del texto.
+
+    # Lo que la regla impide
+
+    Un juez que lee la **posición** convierte la síntesis de fragmentos en un ejercicio de
+    alineación: basta con colocar el fragmento bueno donde el juez mira. Eso ya se midió en la
+    ronda 85 y es lo que esta regla cierra.
+
+    # Qué se comprueba
+
+    1. Las dos piezas existen: `respuesta_final` y `referencia_es_numero`.
+    2. La rama numérica **no** entra en referencias que son código.
+    3. El artefacto mide la detección y supera el **80 %**.
+    4. El artefacto declara las **regresiones** y los **falsos positivos**: una cifra de cobertura
+       sin ellos se puede inflar aceptando cualquier número.
+    """
+    from hecate.runtime.task_judge_components import correccion as co  # noqa: PLC0415
+
+    for nombre in ("respuesta_final", "referencia_es_numero"):
+        if not hasattr(co, nombre):
+            return _falla("regla 111", f"falta {nombre} en el juez", [nombre])
+
+    if co.referencia_es_numero("for i in range(10):"):
+        return _falla(
+            "regla 111",
+            "la rama numerica entra en una referencia de codigo",
+            ["for i in range(10): no es un numero"],
+        )
+    if not co.referencia_es_numero("calculator 12"):
+        return _falla(
+            "regla 111",
+            "la rama numerica no entra en una referencia con etiqueta",
+            ["calculator 12 si es un numero con etiqueta"],
+        )
+    if co.respuesta_final("el resultado es 4 * 5 = 20") != "20":
+        return _falla(
+            "regla 111",
+            "la deteccion no lee el numero afirmado",
+            [f"detecto {co.respuesta_final('el resultado es 4 * 5 = 20')!r}"],
+        )
+
+    datos = _json_de_ejemplos("juez-final-v86.json")
+    if not datos:
+        return _falla("regla 111", "falta la medicion del juez", ["juez-final-v86.json"])
+    for campo in ("porcentaje", "regresiones", "falsos_positivos", "umbral"):
+        if campo not in datos:
+            return _falla("regla 111", f"la medicion no declara '{campo}'", [campo])
+    if float(datos["porcentaje"]) < float(datos["umbral"]):
+        return _falla(
+            "regla 111",
+            "la deteccion no alcanza el umbral",
+            [f"{datos['porcentaje']} < {datos['umbral']}"],
+        )
+    print(
+        f"  . juez: {datos['porcentaje']} % de deteccion, {datos['regresiones']} regresiones,"
+        f" {datos['falsos_positivos']} falsos positivos"
+    )
+    return True
+
+
+def regla_112_composicion_por_pasos() -> bool:
+    """R112: la composición por pasos se mide por categoría, y el veredicto se publica.
+
+    La regla **no** exige que gane: exige que se haya medido por categoría y que el documento diga
+    cuáles ganan. Un cero en cinco categorías con la tabla delante es un resultado; un cero sin
+    tabla es una impresión.
+    """
+    crudo = _texto("docs/benchmarks/composicion-por-pasos-v86.md")
+    if not crudo:
+        return _falla(
+            "regla 112",
+            "falta la medicion de composicion por pasos",
+            ["docs/benchmarks/composicion-por-pasos-v86.md"],
+        )
+    plano = _plano(crudo)
+    faltan = [
+        m
+        for m in ("matematicas", "razonamiento", "conocimiento", "uso_herramientas", "creatividad")
+        if m not in plano
+    ]
+    if faltan:
+        return _falla("regla 112", "la tabla no cubre las cinco categorias", faltan)
+    if "0139" not in plano:
+        return _falla("regla 112", "el documento no cita su ADR", ["ADR 0139"])
+    if "falsado" not in plano and "gana" not in plano:
+        return _falla(
+            "regla 112",
+            "el documento no declara veredicto por categoria",
+            ["falsado o gana, por categoria"],
+        )
+    print("  . composicion por pasos: cinco categorias medidas y veredicto declarado")
+    return True
+
+
+def regla_113_proyeccion_verificada() -> bool:  # noqa: PLR0911
+    """R113: la proyección de capacidad de la ronda 85 se verifica, y el desvío se explica.
+
+    # Por qué el desvío tiene que estar escrito
+
+    Una proyección que no se cumple y no dice por qué es indistinguible de una cifra inventada. El
+    documento tiene que nombrar la causa, y la causa tiene que ser una medición, no una excusa.
+    """
+    datos = _json_de_ejemplos("eje-cobertura-v86.json")
+    if not datos:
+        return _falla("regla 113", "falta el eje recableado", ["eje-cobertura-v86.json"])
+
+    proyeccion = datos.get("proyeccion_v85") or {}
+    if "declarada" not in proyeccion or "medida" not in proyeccion:
+        return _falla(
+            "regla 113",
+            "el eje no declara la proyeccion y lo medido",
+            ["proyeccion_v85.declarada", "proyeccion_v85.medida"],
+        )
+
+    valores = datos.get("valores") or {}
+    if float(valores.get("tejido", 0)) <= float(valores.get("tejido_con_seleccion", 0)):
+        return _falla(
+            "regla 113",
+            "el eje recableado no supera al de seleccion: no hay nada que verificar",
+            [f"tejido={valores.get('tejido')}"],
+        )
+    if float(valores.get("router", 0)) != 13.0678:
+        return _falla(
+            "regla 113",
+            "el denominador del router cambio: la cifra no diria que movio el numerador",
+            [f"router={valores.get('router')}"],
+        )
+
+    crudo = _texto("docs/operations/capacity-projection-v86.md")
+    if not crudo:
+        return _falla(
+            "regla 113",
+            "falta el documento de la proyeccion",
+            ["docs/operations/capacity-projection-v86.md"],
+        )
+    plano = _plano(crudo)
+    if not bool(proyeccion.get("cumple", False)) and "causa" not in plano:
+        return _falla(
+            "regla 113",
+            "la proyeccion no se cumple y el documento no declara la causa",
+            ["la causa del desvio"],
+        )
+    print(
+        f"  . proyeccion: declarada {proyeccion['declarada']}, medida {proyeccion['medida']},"
+        f" cumple={proyeccion.get('cumple')}"
+    )
+    return True
+
+
+def regla_114_banco_creatividad() -> bool:  # noqa: PLR0911
+    """R114: el banco de creatividad tiene 20 tareas componibles, selladas antes de medir."""
+    datos = _json_de_ejemplos("banco-creatividad-v86.json")
+    if not datos:
+        return _falla("regla 114", "falta el banco de creatividad", ["banco-creatividad-v86.json"])
+    items = datos.get("items") or []
+    if len(items) < 20:
+        return _falla("regla 114", "el banco tiene menos de 20 tareas", [f"{len(items)} tareas"])
+    if not datos.get("hash") or len(str(datos["hash"])) != 64:
+        return _falla("regla 114", "el banco no esta sellado con sha256", ["campo hash"])
+    if not datos.get("sellado_antes_de_medir"):
+        return _falla("regla 114", "el banco no declara el sello previo a la medicion", [])
+
+    for t in items:
+        if len(t.get("keywords") or []) < 3:
+            return _falla(
+                "regla 114",
+                f"la tarea {t.get('id')} tiene menos de 3 piezas obligatorias",
+                [str(t.get("id"))],
+            )
+        if int(t.get("perspectivas") or 0) < 2:
+            return _falla(
+                "regla 114",
+                f"la tarea {t.get('id')} no pide dos perspectivas",
+                [str(t.get("id"))],
+            )
+        if t.get("requires_roles") != ["Multipotential", "Multipotential"]:
+            return _falla(
+                "regla 114",
+                f"la tarea {t.get('id')} no declara dos Multipotential",
+                [str(t.get("roles"))],
+            )
+    print(f"  . banco de creatividad: {len(items)} tareas componibles, selladas")
+    return True
+
+
+def regla_115_ganancia_por_categoria() -> bool:  # noqa: PLR0911
+    """R115: la ganancia se publica en total **y** por categoría, y el criterio no se mueve.
+
+    # Lo que la regla impide
+
+    Publicar sólo el total permite que una síntesis que gana 6 y pierde 6 parezca un progreso de 6.
+    La cifra por categoría es la que dice dónde está el progreso y dónde no.
+
+    # Y lo que la regla **no** hace
+
+    No exige que el criterio se cumpla: exige que se publique si se cumple o no. Un criterio que se
+    ajusta al resultado deja de vigilar nada.
+    """
+    datos = _json_de_ejemplos("fragmentos-v86.json")
+    if not datos:
+        return _falla("regla 115", "falta la medicion de sintesis", ["fragmentos-v86.json"])
+    por_cat = datos.get("por_categoria") or {}
+    if len(por_cat) < 7:
+        return _falla(
+            "regla 115",
+            "la medicion no desglosa las siete categorias",
+            [f"{len(por_cat)} categorias"],
+        )
+    if "categorias_ganadas" not in datos or "ganancia_positiva_acumulada" not in datos:
+        return _falla(
+            "regla 115",
+            "la medicion no publica la ganancia por categoria ganada",
+            ["categorias_ganadas", "ganancia_positiva_acumulada"],
+        )
+
+    ganadas = [c for c, d in por_cat.items() if int(d.get("delta") or 0) > 0]
+    declaradas = sorted(str(c) for c in datos["categorias_ganadas"])
+    if sorted(ganadas) != declaradas:
+        return _falla(
+            "regla 115",
+            "las categorias ganadas declaradas no son las que dicen los deltas",
+            [f"calculadas={sorted(ganadas)}", f"declaradas={declaradas}"],
+        )
+
+    crudo = _texto("docs/benchmarks/ganancia-por-categoria-v86.md")
+    if not crudo:
+        return _falla(
+            "regla 115",
+            "falta el documento de ganancia por categoria",
+            ["docs/benchmarks/ganancia-por-categoria-v86.md"],
+        )
+    plano = _plano(crudo)
+    if "no cumple" not in plano and "cumple" not in plano:
+        return _falla(
+            "regla 115",
+            "el documento no dice si el criterio se cumple",
+            ["cumple / no cumple"],
+        )
+    print(
+        f"  . ganancia: {len(ganadas)} categorias ganadas de 7,"
+        f" +{datos['ganancia_positiva_acumulada']} acumulado"
+    )
+    return True
+
+
+COMPROBACIONES_JUEZ_FINAL_R111 = (
+    ("regla 111 · el juez lee la respuesta final", regla_111_juez_lee_respuesta_final),
+)
+COMPROBACIONES_PASOS_R112 = (
+    ("regla 112 · composicion por pasos", regla_112_composicion_por_pasos),
+)
+COMPROBACIONES_PROYECCION_R113 = (
+    ("regla 113 · proyeccion verificada", regla_113_proyeccion_verificada),
+)
+COMPROBACIONES_BANCO_CREATIVIDAD_R114 = (
+    ("regla 114 · banco de creatividad", regla_114_banco_creatividad),
+)
+COMPROBACIONES_GANANCIA_R115 = (
+    ("regla 115 · ganancia por categoria", regla_115_ganancia_por_categoria),
+)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -3866,6 +4129,26 @@ def main() -> int:
         "--solo-dos-bancos": (
             COMPROBACIONES_DOS_BANCOS_R107,
             "el efecto vive en los dos bancos · R107",
+        ),
+        "--solo-juez-final": (
+            COMPROBACIONES_JUEZ_FINAL_R111,
+            "el juez lee la respuesta final · ADR 0138 (R111)",
+        ),
+        "--solo-pasos": (
+            COMPROBACIONES_PASOS_R112,
+            "composicion por pasos · ADR 0139 (R112)",
+        ),
+        "--solo-proyeccion-v86": (
+            COMPROBACIONES_PROYECCION_R113,
+            "proyeccion verificada · ADR 0140 (R113)",
+        ),
+        "--solo-banco-creatividad": (
+            COMPROBACIONES_BANCO_CREATIVIDAD_R114,
+            "banco de creatividad · ADR 0141 (R114)",
+        ),
+        "--solo-ganancia-categoria": (
+            COMPROBACIONES_GANANCIA_R115,
+            "ganancia por categoria · ADR 0142 (R115)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

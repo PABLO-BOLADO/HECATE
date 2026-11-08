@@ -1,0 +1,45 @@
+{
+    "generado_por": "scripts/build-eje-cobertura-v86.py",
+    "eje": "cobertura_coste",
+    "origen": "examples/fragmentos-v86.json",
+    "reglas": [
+        "R78",
+        "R88",
+        "R91",
+        "R92",
+        "R113"
+    ],
+    "banco": "examples/ciego-1-v82.json",
+    "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+    "banco_ciego": true,
+    "sellado": true,
+    "tareas": 80,
+    "estado": 0.441031,
+    "peso": 0.04,
+    "formula": "min(1, resueltas_por_1000_tokens_tejido / del router)",
+    "valores": {
+        "estado": 0.441031,
+        "tejido": 5.7633,
+        "router": 13.0678,
+        "tejido_con_seleccion": 5.4952,
+        "resueltas_seleccion": 41,
+        "resueltas_sintesis": 43,
+        "tokens": 7461
+    },
+    "proyeccion_v85": {
+        "declarada": 0.12,
+        "medida": 0.0821,
+        "cumple": false,
+        "lectura": "la proyeccion de +0,12 contaba 44 resueltas; con el juez corregido (R111) son 43, un acierto menos, asi que el item sube menos"
+    },
+    "control_negativo": {
+        "senal_real": 0.420517,
+        "senal_con_barajado": 0.0,
+        "caida": 0.420517,
+        "barajado": "tarea",
+        "desenlace": "efecto real"
+    },
+    "desenlace": "efecto real",
+    "entra_en_la_formula": true,
+    "lectura_del_banco": "medido sobre un banco ciego sellado antes de medir. El numerador usa sintesis_por_tipo y el denominador es el mismo que en v82: la sintesis no llama a ningun modelo, asi que no gasta tokens. Lo unico que se movio es cuantas tareas resuelve."
+}

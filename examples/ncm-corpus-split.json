@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 526,
-    "validacion": 57,
+    "train": 540,
+    "validacion": 59,
     "test": 16
   },
   "train": [
@@ -589,8 +589,38 @@
       "cubo": 74
     },
     {
+      "ruta": "docs/adr/0138-judge-reads-whole-answer.md",
+      "sha256": "413e0055119311a5ffab01b16a6db365976bd7e26f5f45520a0c2f9f7e0b9763",
+      "cubo": 23
+    },
+    {
+      "ruta": "docs/adr/0139-composition-by-steps.md",
+      "sha256": "15efeac819559bab44be105f27f2b8d54d29e47a6b8a00648464084887ab6792",
+      "cubo": 90
+    },
+    {
+      "ruta": "docs/adr/0140-projection-verified.md",
+      "sha256": "b22d02602b26ef2235e43dd36592cae77b0ab50667cf78a62f6a7f8e4e2b6d55",
+      "cubo": 48
+    },
+    {
+      "ruta": "docs/adr/0141-creativity-bank.md",
+      "sha256": "eb8977ad9c5aa5c3bce1820d71c28a787f3d2c425e223039c1f6ea24498bff2f",
+      "cubo": 30
+    },
+    {
+      "ruta": "docs/adr/0142-category-gain.md",
+      "sha256": "22f795ad18fe825e7c60335850def7e5a78dc02de5e0373f6e4c7b78b896c28f",
+      "cubo": 10
+    },
+    {
+      "ruta": "docs/adr/0143-release-v83-4.md",
+      "sha256": "ba62c70ab0bf23fafe5e21fe082adc922397f6f6f178ac59a8d29f4cf7c4c56c",
+      "cubo": 90
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "d820e6da3434d0af94a7c06081e3c53028a1449c147816747831f5ce2b1bffcd",
+      "sha256": "fe8914a643f210d56347991fa11860ed18dfbbe690799edea55a8431127bc1a8",
       "cubo": 0
     },
     {
@@ -802,6 +832,11 @@
       "ruta": "docs/benchmarks/banco-ciego-v79.md",
       "sha256": "233bff0a64332da0df98d69ce51953054a3a3f7d91cd5cab78cd34f65257683d",
       "cubo": 49
+    },
+    {
+      "ruta": "docs/benchmarks/banco-creatividad-v86.md",
+      "sha256": "7ad7f307de5575685666a27cb0bbf832dbea3ea6e76919447d0618b99e1b5dbd",
+      "cubo": 79
     },
     {
       "ruta": "docs/benchmarks/banco-v79-potencia.md",
@@ -1189,6 +1224,11 @@
       "cubo": 2
     },
     {
+      "ruta": "docs/benchmarks/fragmentos-juez-corregido-v86.md",
+      "sha256": "2ffaf72f3556418393b86a7bda6d0d5439a940bca55908def8beb0509269eee4",
+      "cubo": 60
+    },
+    {
       "ruta": "docs/benchmarks/fragmentos-v85.md",
       "sha256": "b2c53de9bbfbb60d49bb669825a828f36cadd160ffed0ee9dc39e5ed26b9ab0f",
       "cubo": 68
@@ -1197,6 +1237,11 @@
       "ruta": "docs/benchmarks/free-threading.md",
       "sha256": "259f065f90474a6aaa7a08836904a1d3c731faaaabd2f280139ea4d60c4372b4",
       "cubo": 13
+    },
+    {
+      "ruta": "docs/benchmarks/ganancia-por-categoria-v86.md",
+      "sha256": "6f03dae0eb29429004fd787a2a8d8136459a97f4905399853de59027eb735279",
+      "cubo": 76
     },
     {
       "ruta": "docs/benchmarks/genealogia-bancos.md",
@@ -1319,6 +1364,11 @@
       "cubo": 51
     },
     {
+      "ruta": "docs/benchmarks/juez-respuesta-final-v86.md",
+      "sha256": "31233408264d275b325a0c9f3f0b601429ea85eded01bbdd70c266122bbdc4ab",
+      "cubo": 55
+    },
+    {
       "ruta": "docs/benchmarks/k-comparison-reference.md",
       "sha256": "9af4b87d81e66f4e468d9b41093e20052ddf3fce40cf8d69c9758f49bb0f61bb",
       "cubo": 6
@@ -1357,6 +1407,11 @@
       "ruta": "docs/benchmarks/manifestacion-v82.md",
       "sha256": "b7a1a9a7389986e9cf59d227b320e814fa25c3e34ffbc21e179f1b971fb20045",
       "cubo": 79
+    },
+    {
+      "ruta": "docs/benchmarks/manifestacion-v86.md",
+      "sha256": "832e7cae6fe6f2da9a68288539be6090af7ea931a45aaf44b2c0634674512439",
+      "cubo": 90
     },
     {
       "ruta": "docs/benchmarks/matriz-v80.md",
@@ -1869,6 +1924,11 @@
       "cubo": 24
     },
     {
+      "ruta": "docs/operations/capacity-projection-v86.md",
+      "sha256": "08e13ff6f321e4d1a572c090888bb5ba93a3b163503cead59ce416a3cca19369",
+      "cubo": 6
+    },
+    {
       "ruta": "docs/operations/capacity-report-v74.md",
       "sha256": "e5cd5e495f849fcfd9d37bfc8ac550fc3cc086747a04b6774d4834e2f78fbf93",
       "cubo": 62
@@ -1912,6 +1972,11 @@
       "ruta": "docs/operations/diagnostico-jobqueue-v80.md",
       "sha256": "83f36b27cc34dcceb9dc0bbad277272f4cf54702f384744e3d76b41dde0f5948",
       "cubo": 54
+    },
+    {
+      "ruta": "docs/operations/diagnostico-juez-v86.md",
+      "sha256": "7f86ccbd656b27930aa05725a817c8202ee3abb319d99f86a2217334ca6fb517",
+      "cubo": 72
     },
     {
       "ruta": "docs/operations/diagnostico-versatilidad-v82.md",
@@ -2329,6 +2394,11 @@
       "cubo": 26
     },
     {
+      "ruta": "docs/operations/prompt86-final.md",
+      "sha256": "06273a64d75fc94f5af284a9c8b2f3ad0b1f5ffb9b75031b2b685385e897f089",
+      "cubo": 53
+    },
+    {
       "ruta": "docs/operations/real-progress.md",
       "sha256": "7ce72e8760ffc2fef19b68bc8d85f4a2265711c54452ae23c4840cb3c96095dc",
       "cubo": 65
@@ -2721,6 +2791,11 @@
       "cubo": 87
     },
     {
+      "ruta": "docs/benchmarks/composicion-por-pasos-v86.md",
+      "sha256": "fe20df5efd278765ae4729672634a11f6e0bce813dc3d961e04a2989614e8fb7",
+      "cubo": 85
+    },
+    {
       "ruta": "docs/benchmarks/composite-bank-qc-v76.md",
       "sha256": "ca93aa21b73d3ac4a18a86473c36a44ff1f51e6392f33193c9ed15e3d903bcb4",
       "cubo": 86
@@ -2896,6 +2971,11 @@
       "cubo": 88
     },
     {
+      "ruta": "docs/operations/prompt86-baseline.md",
+      "sha256": "0f8a0afca83426644d7be6e25c3454d3121ff86fb36a0acf7dc80c455147d1c8",
+      "cubo": 83
+    },
+    {
       "ruta": "docs/operations/volume-verdict-v39-rc1.md",
       "sha256": "7c2dfe541d6191469bb99078117e55c3c8192df74cce3b9f729912147683fe9c",
       "cubo": 84
@@ -2922,7 +3002,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "f0e30fe5ae75daef9ecabb2dea88c573ccc10d6dfbe4438053173fbad82434f5",
+      "sha256": "f646bc7252d7f7c3705225d4e3b75a6e42ceb1deb425dfc38718954f86186734",
       "cubo": 81
     }
   ],

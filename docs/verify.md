@@ -148,6 +148,11 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 86 | La **síntesis de fragmentos compone por tipo**, y la lista de tipos indivisibles vive en el módulo, no en el medidor (Regla 105). | `python scripts/check-rules.py --solo-sintesis-tipo` falla si el módulo y el artefacto declaran tipos distintos o si un tipo indivisible se mueve. |
 | 87 | La **ablación decide**: quitar la síntesis tiene que quitar el efecto, y fusionar sin enrutar no puede empatar con la declarada (Regla 106). | `python scripts/check-rules.py --solo-ablacion` compara las tres variantes del artefacto. |
 | 88 | El **efecto vive en los dos bancos**, no en uno solo (Regla 107). | `python scripts/check-rules.py --solo-dos-bancos` falla si el delta es negativo o nulo en alguno de los bancos ciegos. |
+| 89 | El **juez lee la respuesta final** por afirmación y no por posición, y la medición publica regresiones y falsos positivos (Regla 111). | `python scripts/check-rules.py --solo-juez-final` exige las dos piezas, que la rama numérica no entre en referencias de código y ≥80 % de detección. |
+| 90 | La **composición por pasos** se mide en las cinco categorías y cada una declara su veredicto (Regla 112). | `python scripts/check-rules.py --solo-pasos` falla si la tabla no cubre las cinco o no cita su ADR. |
+| 91 | La **proyección de capacidad se verifica** y el desvío declara su causa (Regla 113). | `python scripts/check-rules.py --solo-proyeccion-v86` exige el numerador recableado y el denominador del router intacto. |
+| 92 | El **banco de creatividad tiene 20 tareas componibles** selladas antes de medir (Regla 114). | `python scripts/check-rules.py --solo-banco-creatividad` falla si falta el hash, sobran o faltan tareas, o alguna no declara dos `Multipotential`. |
+| 93 | La **ganancia se publica en total y por categoría**, y lo declarado cuadra con los deltas (Regla 115). | `python scripts/check-rules.py --solo-ganancia-categoria` compara las categorías ganadas declaradas con las que dicen los deltas. |
 
 Los pasos 49–58 existen por una razón distinta de la de 43–48: **el proyecto podía publicar cifras
 que no se sostenían**. Los 48 primeros miden el sistema; estos diez miden **si lo que se dice del

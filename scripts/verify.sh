@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=88
+STEP_TOTAL=93
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -132,7 +132,7 @@ STEP_TOTAL=88
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=82
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=87
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -141,9 +141,9 @@ STEP_TOTAL=88
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=69
+  STEP_TOTAL=74
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=80
+  STEP_TOTAL=85
 fi
 STEP=0
 STEP_START=0
@@ -1152,6 +1152,36 @@ if ! "$PY" scripts/check-rules.py --solo-dos-bancos; then
   die "el efecto es negativo o nulo en alguno de los dos bancos ciegos"
 fi
 pass "delta positivo en los dos bancos ciegos"
+
+section "juez · lee la respuesta final, no el ultimo numero (R111)"
+if ! "$PY" scripts/check-rules.py --solo-juez-final; then
+  die "el juez no detecta la conclusion, o la medicion no declara regresiones y falsos positivos"
+fi
+pass "deteccion por encima del 80 por ciento, con regresiones y falsos positivos publicados"
+
+section "composicion por pasos · cinco categorias medidas con veredicto (R112)"
+if ! "$PY" scripts/check-rules.py --solo-pasos; then
+  die "la tabla no cubre las cinco categorias o no declara veredicto por categoria"
+fi
+pass "las cinco categorias medidas y su veredicto declarado"
+
+section "proyeccion · la cifra de la ronda 85 se verifica contra su causa (R113)"
+if ! "$PY" scripts/check-rules.py --solo-proyeccion-v86; then
+  die "el eje no esta recableado, el denominador se movio, o el desvio no declara causa"
+fi
+pass "numerador recableado, denominador intacto y desvio explicado"
+
+section "banco de creatividad · veinte tareas componibles y selladas (R114)"
+if ! "$PY" scripts/check-rules.py --solo-banco-creatividad; then
+  die "faltan tareas, falta el sello, o una tarea no declara dos Multipotential"
+fi
+pass "veinte tareas con tres piezas obligatorias y sello previo a la medicion"
+
+section "ganancia por categoria · el total solo no distingue ganar de intercambiar (R115)"
+if ! "$PY" scripts/check-rules.py --solo-ganancia-categoria; then
+  die "la ganancia no se desglosa por categoria, o las ganadas declaradas no cuadran con los deltas"
+fi
+pass "ganancia total y por categoria, con el criterio declarado cumplido o no"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

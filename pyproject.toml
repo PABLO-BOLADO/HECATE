@@ -168,6 +168,10 @@ ignore = [
 # larga, por el mismo motivo que los generadores.
 "scripts/measure-composicion-v82.py" = ["E501", "PLR0912", "PLR0915"]
 "scripts/measure-cascada-v82.py" = ["E501", "PLR0915"]
+# El banco de creatividad es un fichero de **datos en prosa**: veinte enunciados en español que no se
+# pueden partir a 100 columnas sin meter un salto de linea en mitad de una tarea del banco publicado.
+# El artefacto que lee el operador es el `.json`, no el `.py`.
+"scripts/build-banco-creatividad-v86.py" = ["E501"]
 # Los nombres de los métodos RPC los fija el `.proto` (PascalCase por convención de
 # protobuf); renombrarlos rompería la frontera con Rust.
 "python/hecate/dataplane/service.py" = ["N802"]

@@ -1,0 +1,377 @@
+{
+    "generado_por": "scripts/build-banco-creatividad-v86.py",
+    "reglas": [
+        "R91",
+        "R114"
+    ],
+    "fecha": "2026-11-09",
+    "sellado_antes_de_medir": true,
+    "hash": "f58016597cbff7ea4887e6b2fdd214abd8126f4ebe977ae6b4bb1e34b980bdc9",
+    "canonico": "sha256 de [[id, enunciado, referencia, sorted(keywords)]] en orden de id",
+    "tareas": 20,
+    "criterio_de_componibilidad": "la referencia tiene >=3 piezas obligatorias y la tarea pide >=2 perspectivas; requires_roles declara dos Multipotential, no dos especialistas del mismo nicho",
+    "medido": false,
+    "motivo_de_no_medir": "medir exige inferencia nueva con los seis modelos; esta ronda construye y sella el banco y deja la medicion como propuesta_con_ADR con su criterio de cierre escrito",
+    "items": [
+        {
+            "id": "cr01",
+            "categoria": "creatividad",
+            "enunciado": "Propón un nombre para una librería de grafos en Rust Y explica en una frase por qué ese nombre ayuda a recordarla.",
+            "referencia": "nombre propio y justificación mnemotécnica",
+            "keywords": [
+                "nombre",
+                "rust",
+                "grafo",
+                "recordar",
+                "porque"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr02",
+            "categoria": "creatividad",
+            "enunciado": "Describe un fallo de diseño en las colas de mensajes Y propón la corrección concreta.",
+            "referencia": "fallo identificado y corrección propuesta",
+            "keywords": [
+                "fallo",
+                "cola",
+                "mensaje",
+                "corrección",
+                "debería"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr03",
+            "categoria": "creatividad",
+            "enunciado": "Inventa una metáfora para explicar la latencia de cola Y di en qué caso la metáfora deja de valer.",
+            "referencia": "metáfora y límite de la metáfora",
+            "keywords": [
+                "como",
+                "latencia",
+                "cola",
+                "pero",
+                "límite"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr04",
+            "categoria": "creatividad",
+            "enunciado": "Propón dos usos distintos para un registro de decisiones de arquitectura Y explica cuál de los dos es más valioso.",
+            "referencia": "dos usos y una comparación razonada",
+            "keywords": [
+                "primero",
+                "segundo",
+                "más",
+                "valioso",
+                "porque"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr05",
+            "categoria": "creatividad",
+            "enunciado": "Sugiere un experimento que distinga una mejora real de una casualidad Y di qué resultado lo refutaría.",
+            "referencia": "experimento y condición de refutación",
+            "keywords": [
+                "experimento",
+                "control",
+                "refutar",
+                "si",
+                "entonces"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr06",
+            "categoria": "creatividad",
+            "enunciado": "Escribe un lema para un sistema distribuido Y explica qué promete y qué no promete.",
+            "referencia": "lema y delimitación de la promesa",
+            "keywords": [
+                "lema",
+                "promete",
+                "no",
+                "porque",
+                "sistema"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr07",
+            "categoria": "creatividad",
+            "enunciado": "Propón una forma de enseñar concurrencia a alguien que solo sabe programar secuencial Y di cuál sería el primer error que cometería.",
+            "referencia": "método de enseñanza y error previsible",
+            "keywords": [
+                "primero",
+                "error",
+                "concurrencia",
+                "porque",
+                "aprender"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr08",
+            "categoria": "creatividad",
+            "enunciado": "Diseña un nombre y un color para un estado de error en una interfaz Y justifica los dos juntos.",
+            "referencia": "nombre, color y justificación conjunta",
+            "keywords": [
+                "nombre",
+                "color",
+                "error",
+                "porque",
+                "juntos"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr09",
+            "categoria": "creatividad",
+            "enunciado": "Propón una regla de equipo para revisiones de código Y explica qué abuso concreto previene.",
+            "referencia": "regla y abuso prevenido",
+            "keywords": [
+                "regla",
+                "revisión",
+                "previene",
+                "abuso",
+                "cuando"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr10",
+            "categoria": "creatividad",
+            "enunciado": "Imagina un test que sería imposible de escribir hoy Y di qué haría falta para poder escribirlo.",
+            "referencia": "test imposible y condición que lo haría posible",
+            "keywords": [
+                "test",
+                "imposible",
+                "haría",
+                "falta",
+                "podría"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr11",
+            "categoria": "creatividad",
+            "enunciado": "Propón un cambio en el registro de un servicio Y explica qué se rompería al hacerlo.",
+            "referencia": "cambio y ruptura prevista",
+            "keywords": [
+                "cambio",
+                "rompería",
+                "registro",
+                "porque",
+                "antes"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr12",
+            "categoria": "creatividad",
+            "enunciado": "Sugiere una métrica que nadie usa todavía Y di por qué no se usa.",
+            "referencia": "métrica propuesta y razón de su ausencia",
+            "keywords": [
+                "métrica",
+                "nadie",
+                "porque",
+                "todavía",
+                "usar"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr13",
+            "categoria": "creatividad",
+            "enunciado": "Propón un título para un artículo sobre fracasos técnicos Y explica por qué ese título atrae.",
+            "referencia": "título y razón del atractivo",
+            "keywords": [
+                "título",
+                "atrae",
+                "porque",
+                "fracaso",
+                "lector"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr14",
+            "categoria": "creatividad",
+            "enunciado": "Describe una situación donde paralelizar empeora el resultado Y explica el mecanismo.",
+            "referencia": "situación y mecanismo del empeoramiento",
+            "keywords": [
+                "paralelizar",
+                "empeora",
+                "porque",
+                "cuando",
+                "mecanismo"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr15",
+            "categoria": "creatividad",
+            "enunciado": "Propón un uso legítimo de una espera activa Y di cuándo deja de ser legítima.",
+            "referencia": "uso legítimo y límite de legitimidad",
+            "keywords": [
+                "espera",
+                "legítimo",
+                "pero",
+                "deja",
+                "cuando"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr16",
+            "categoria": "creatividad",
+            "enunciado": "Inventa una pregunta que un revisor debería hacer siempre Y explica qué error detecta.",
+            "referencia": "pregunta y error detectado",
+            "keywords": [
+                "pregunta",
+                "detecta",
+                "error",
+                "siempre",
+                "porque"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr17",
+            "categoria": "creatividad",
+            "enunciado": "Propón una forma de documentar una decisión que se lea en menos de un minuto Y di qué se pierde al abreviar.",
+            "referencia": "forma breve y pérdida declarada",
+            "keywords": [
+                "minuto",
+                "pierde",
+                "decisión",
+                "porque",
+                "breve"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr18",
+            "categoria": "creatividad",
+            "enunciado": "Sugiere un juego para entender el consenso distribuido Y di qué simplifica de más.",
+            "referencia": "juego y simplificación excesiva",
+            "keywords": [
+                "juego",
+                "simplifica",
+                "consenso",
+                "pero",
+                "demasiado"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr19",
+            "categoria": "creatividad",
+            "enunciado": "Propón un nombre para un banco de pruebas Y explica qué garantiza y qué no.",
+            "referencia": "nombre, garantía y límite",
+            "keywords": [
+                "banco",
+                "garantiza",
+                "no",
+                "porque",
+                "nombre"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        },
+        {
+            "id": "cr20",
+            "categoria": "creatividad",
+            "enunciado": "Describe cómo explicarías un teorema de imposibilidad a alguien sin formación Y di qué se pierde en la explicación.",
+            "referencia": "explicación y pérdida asumida",
+            "keywords": [
+                "teorema",
+                "imposible",
+                "pierde",
+                "porque",
+                "explicar"
+            ],
+            "perspectivas": 2,
+            "requires_roles": [
+                "Multipotential",
+                "Multipotential"
+            ]
+        }
+    ]
+}

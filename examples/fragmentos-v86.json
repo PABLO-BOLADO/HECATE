@@ -1,0 +1,158 @@
+{
+    "generado_por": "scripts/measure-fragmentos-v86.py",
+    "reglas": [
+        "R75",
+        "R105",
+        "R106",
+        "R107",
+        "R111",
+        "R115"
+    ],
+    "fecha": "2026-11-09",
+    "juez": "corregido (R111): respuesta_final por marcador, numero afirmado y contexto",
+    "bancos": [
+        "ciego-1-v82.json",
+        "ciego-2-v82.json"
+    ],
+    "tareas": 140,
+    "consultadas_por_tarea": 3,
+    "umbral_resuelta": 0.7,
+    "tipos_indivisibles_declarados": [
+        "conocimiento",
+        "creatividad",
+        "matematicas",
+        "razonamiento",
+        "uso_herramientas"
+    ],
+    "variantes": {
+        "sintesis_por_tipo": {
+            "resueltas": 63,
+            "tokens": 13059,
+            "cobertura": 4.8243,
+            "coherencia": 0.3262,
+            "gana": 6,
+            "pierde": 1,
+            "por_banco": {
+                "ciego-1-v82.json": {
+                    "n": 80,
+                    "sel": 41,
+                    "sin": 43
+                },
+                "ciego-2-v82.json": {
+                    "n": 60,
+                    "sel": 17,
+                    "sin": 20
+                }
+            }
+        },
+        "ablacion": {
+            "resueltas": 58,
+            "tokens": 13059,
+            "cobertura": 4.4414,
+            "coherencia": 0.3333,
+            "gana": 0,
+            "pierde": 0,
+            "por_banco": {
+                "ciego-1-v82.json": {
+                    "n": 80,
+                    "sel": 41,
+                    "sin": 41
+                },
+                "ciego-2-v82.json": {
+                    "n": 60,
+                    "sel": 17,
+                    "sin": 17
+                }
+            }
+        },
+        "restriccion": {
+            "resueltas": 51,
+            "tokens": 13059,
+            "cobertura": 3.9054,
+            "coherencia": 0.2119,
+            "gana": 8,
+            "pierde": 15,
+            "por_banco": {
+                "ciego-1-v82.json": {
+                    "n": 80,
+                    "sel": 41,
+                    "sin": 37
+                },
+                "ciego-2-v82.json": {
+                    "n": 60,
+                    "sel": 17,
+                    "sin": 14
+                }
+            }
+        },
+        "permutacion": {
+            "resueltas": 54,
+            "tokens": 13059,
+            "cobertura": 4.1351,
+            "coherencia": 0.2476,
+            "gana": 0,
+            "pierde": 4,
+            "por_banco": {
+                "ciego-1-v82.json": {
+                    "n": 80,
+                    "sel": 41,
+                    "sin": 37
+                },
+                "ciego-2-v82.json": {
+                    "n": 60,
+                    "sel": 17,
+                    "sin": 17
+                }
+            }
+        }
+    },
+    "por_categoria": {
+        "matematicas": {
+            "n": 20,
+            "ablacion": 19,
+            "sintesis": 19,
+            "delta": 0
+        },
+        "codigo": {
+            "n": 20,
+            "ablacion": 12,
+            "sintesis": 14,
+            "delta": 2
+        },
+        "creatividad": {
+            "n": 20,
+            "ablacion": 1,
+            "sintesis": 1,
+            "delta": 0
+        },
+        "uso_herramientas": {
+            "n": 20,
+            "ablacion": 9,
+            "sintesis": 9,
+            "delta": 0
+        },
+        "conocimiento": {
+            "n": 20,
+            "ablacion": 4,
+            "sintesis": 4,
+            "delta": 0
+        },
+        "razonamiento": {
+            "n": 20,
+            "ablacion": 8,
+            "sintesis": 8,
+            "delta": 0
+        },
+        "depuracion": {
+            "n": 20,
+            "ablacion": 5,
+            "sintesis": 8,
+            "delta": 3
+        }
+    },
+    "categorias_ganadas": [
+        "codigo",
+        "depuracion"
+    ],
+    "ganancia_positiva_acumulada": 5
+}

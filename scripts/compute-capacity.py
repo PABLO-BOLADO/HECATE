@@ -439,9 +439,13 @@ EJES_DE_MANIFESTACION: dict[str, str] = {
 
 #: Artefacto por eje. **Uno por eje**, no un consolidado: R89 exige la ruta pedida, y separarlos
 #: permite que un eje este medido y otro no sin que la formula invente el que falta.
+#:
+#: `cobertura_coste` apunta a la version v86 porque el numerador ya cuenta con `sintesis_por_tipo`
+#: en vez de con `seleccion` (R113). El `v82` se conserva en el arbol: es el que sostiene la cifra
+#: publicada de `v4.3.3` y borrarlo dejaria el release anterior sin fuente.
 ARTEFACTOS_DE_EJE: dict[str, str] = {
     "capacidad_solo_tejido": "eje-capacidad-v82.json",
-    "cobertura_coste": "eje-cobertura-v82.json",
+    "cobertura_coste": "eje-cobertura-v86.json",
     "coherencia": "eje-coherencia-v82.json",
     "versatilidad": "eje-versatilidad-v82.json",
 }

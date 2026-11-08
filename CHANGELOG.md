@@ -7,6 +7,52 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.4] - 2026-11-09
+
+> **Los tres defectos que `4.3.3` dejó declarados están ahora medidos, y dos de las tres mediciones
+> dicen que la premisa era generosa.** El juez leía el último número: cierto, pero en referencias
+> que de verdad son un número **no recupera ninguna** de las 18 respuestas con el dato fuera de
+> posición. El defecto real era otro —la rama numérica entraba en referencias de **código**— y es el
+> que arregló el cambio. Cinco categorías daban cero: **ninguno de los seis métodos** las mueve,
+> porque el banco no trae los pasos. Y la proyección de +0,12 era optimista: se midió **+0,0821**, y
+> el desvío **es exactamente** el acierto que el juez corregido retira.
+
+### Añadido
+
+- **`respuesta_final()` y `referencia_es_numero()`** en el juez de corrección (R111). La conclusión se
+  lee por **marcador**, luego por **número afirmado** (`es`, `da`, `=`) y luego descartando los
+  **mencionados** (`línea 42`, fechas). La rama numérica sólo entra si la referencia es un número con
+  hasta dos palabras de etiqueta: `calculator 12` sí, `for i in range 10` no.
+- **`plano_con_signos()`**: los patrones se buscan **conservando la puntuación**. Sin eso, `=` y `*`
+  desaparecen y `4 * 5 = 20` se lee como `es 4` — medido, empeoraba 5 tareas de matemáticas.
+- **`scripts/measure-juez-final-v86.py`**, **`measure-fragmentos-v86.py`**,
+  **`build-eje-cobertura-v86.py`**, **`build-banco-creatividad-v86.py`**.
+- **`examples/{juez-final,fragmentos,eje-cobertura,banco-creatividad}-v86.json`**.
+- **Cinco comprobaciones** en `check-rules.py` y cinco pasos en `verify.sh` (**88 → 93**):
+  `--solo-juez-final`, `--solo-pasos`, `--solo-proyeccion-v86`, `--solo-banco-creatividad`,
+  `--solo-ganancia-categoria`.
+- **ADR 0138 a 0143** y siete documentos de medición.
+
+### Corregido
+
+- **Un falso positivo del instrumento retirado.** `c05/qwen2.5-0.5b` puntuaba **1,00** porque el
+  último número de su texto (32) coincidía con el `32` de `i32` en la referencia. Ahora se puntúa por
+  palabras clave: **0,60**. El juez corregido es **más estricto**: el banco pasa de 98 a 97.
+- **La contención ya no se aplica a referencias numéricas.** Como prueba de subcadena, `12` aparece
+  dentro de `12.5`: daba 1,0 a `12.5 6.25 3.125` frente a una referencia `12`.
+- **Dos bugs propios en el detector**, corregidos al ejecutar los tests: `normalizar()` partía `1,5`
+  en dos números, y el fallback anulaba la degradación de números mencionados.
+
+### Sin cambios, y se dice
+
+- **La capacidad sube 0,09 puntos** (70,38 → 70,47). **R38 exige +2,00: no se cumple.** `v4.3.4`.
+- **La síntesis pierde un acierto** con el juez corregido (+6 → **+5**), y sigue viva en los dos
+  bancos (+2 y +3). Un acierto de seis era artefacto del último número.
+- **La ganancia sigue en 2 categorías** (`depuracion` +3, `codigo` +2). R115 pedía ≥3 y **no se
+  cumple**; el umbral no se mueve.
+- **`creatividad` no se mide**: el banco está construido y sellado, y la medición exige 120
+  generaciones que la ronda no corre.
+
 ## [4.3.3] - 2026-11-09
 
 > **La ronda 85 mide la única palanca que actúa donde no hay acuerdo, y la mide de verdad.** La
