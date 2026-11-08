@@ -82,6 +82,40 @@ def tabla(pasos: list[dict[str, object]]) -> str:
     return "\n".join(lineas)
 
 
+def leer_log(ruta: Path) -> str:
+    """Lee el log **línea a línea**, decidiendo la codificación de cada una.
+
+    # Por que no vale decidir por fichero
+
+    El log de la puerta es mixto y lo es por construcción: `verify.sh` imprime UTF-8 (`·`, `✔`) y
+    `pytest` vuelca por el mismo tubo texto con la página de códigos de Windows. Medido:
+
+    - decodificar el fichero entero como UTF-8 **falla** por una línea de pytest, y al caer a cp1252
+      el `·` sale `Â·` y el `✔` sale `âœ"` — con lo que el veredicto de cada paso deja de
+      reconocerse y la tabla sale **sin columna de veredicto**, en silencio.
+    - decodificar con `errors="replace"` no falla nunca y sustituye por `�`, que es peor: un
+      artefacto corrupto sin un solo error visible.
+
+    Por línea no hay ambigüedad: una línea o es UTF-8 válida o no lo es, y ninguna de las dos
+    decodificaciones necesita reemplazos. Es la misma lección que la huella del sello: si el
+    instrumento puede equivocarse en silencio, la cifra no vale.
+    """
+    crudo = ruta.read_bytes()
+    if crudo.startswith(b"\xef\xbb\xbf"):
+        crudo = crudo[3:]
+    lineas: list[str] = []
+    for cruda in crudo.split(b"\n"):
+        for codificacion in ("utf-8", "cp1252"):
+            try:
+                lineas.append(cruda.decode(codificacion))
+            except UnicodeDecodeError:
+                continue
+            break
+        else:
+            lineas.append(cruda.decode("utf-8", errors="replace"))
+    return "\n".join(lineas)
+
+
 def main(argv: list[str]) -> int:
     """Punto de entrada: lee el log y escribe la tabla o el JSON."""
     if len(argv) < 2:
@@ -91,7 +125,7 @@ def main(argv: list[str]) -> int:
     if not ruta.is_file():
         print(f"no existe el log: {ruta}", file=sys.stderr)
         return 1
-    pasos = parsear(ruta.read_text(encoding="utf-8", errors="replace"))
+    pasos = parsear(leer_log(ruta))
     medidos = [p["ms"] for p in pasos if isinstance(p["ms"], int)]
     resumen = {
         "pasos": len(pasos),

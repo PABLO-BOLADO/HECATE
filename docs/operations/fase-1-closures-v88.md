@@ -11,13 +11,13 @@
 | ticket | estado | artefacto | est. h | real h | desvío |
 | --- | --- | --- | ---: | ---: | ---: |
 | **T9** · `gate-worktree.sh` | `cerrado` | [`gate-worktree.sh`](../../scripts/gate-worktree.sh) | 1,0 | 1,0 | 0 % |
-| **T10** · autoprueba de aislamiento | `cerrado` | `gate-worktree.sh --autoprueba` | 0,5 | 2,5 | **+400 %** |
+| **T10** · autoprueba de aislamiento | `cerrado` | [`gate-worktree.sh`](../../scripts/gate-worktree.sh) | 0,5 | 2,5 | **+400 %** |
 | **T11** · `preflight.sh` | `cerrado` | [`preflight.sh`](../../scripts/preflight.sh) | 1,0 | 1,0 | 0 % |
-| **T12** · el preflight sabe fallar | `cerrado` | este acta §«T12» | 0,5 | 0,5 | 0 % |
+| **T12** · el preflight sabe fallar | `cerrado` | [`fase-1-closures-v88.md`](fase-1-closures-v88.md) | 0,5 | 0,5 | 0 % |
 | **T13** · `check-fase.py` | `cerrado` | [`check-fase.py`](../../scripts/check-fase.py) | 1,0 | 2,0 | **+100 %** |
 | **T14** · `push-lock.sh` | `cerrado` | [`push-lock.sh`](../../scripts/push-lock.sh) | 1,0 | 1,5 | +50 % |
 | **T15** · `HECATE_JOBS` y su régimen | `cerrado` | [`carril-datos.md`](carril-datos.md) | ½ | 0,5 | 0 % |
-| **T16** · `HECATE_FAST` solo en local | `cerrado` | `verify.sh` (paso 105 de la fase 0) | ½ | 0 | — |
+| **T16** · `HECATE_FAST` solo en local | `cerrado` | [`verify.sh`](../../scripts/verify.sh) | ½ | 0 | — |
 | **T17** · tabla de tiempos de la puerta | `cerrado` | [`gate-timing-v88.md`](gate-timing-v88.md) | 1,0 | 1,0 | 0 % |
 | **T18** · dos sesiones a la vez | `cerrado` | [`parallel-sessions.md`](parallel-sessions.md) | 0,5 | 0,5 | 0 % |
 | **T19** · el carril de datos | `cerrado` | [`carril-datos.md`](carril-datos.md) | 0,5 | 1,0 | +100 % |

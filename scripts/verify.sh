@@ -389,7 +389,7 @@ pass "tipado correcto (modo estricto)"
 # ------------------------------------------------------------- 5. tests + cobertura
 section "pytest · suite del plano de datos (mínimo ${COVERAGE_MIN} %)"
 # `HECATE_JOBS` reparte los ficheros entre procesos con `--dist loadfile`. **No salta ni un
-# test y no toca ningun umbral**: el mismo `--cov-fail-under`, los mismos 829 tests. Lo unico
+# test y no toca ningun umbral**: el mismo `--cov-fail-under`, los mismos 878 tests. Lo unico
 # que cambia es cuantos nucleos se usan. Se deja apagado por omision porque la medicion de
 # latencia de otros pasos necesita la maquina libre, y se enciende donde solo importa el
 # veredicto.
@@ -403,21 +403,37 @@ fi
 # `878 passed`, y los cuatro saltados son los del tokenizador guiado (R83). El mismo verde cubria
 # cuatro tests menos. Un `pytest.skip` que nadie cuenta es un test que se puede desconectar sin
 # que la puerta lo note, que es exactamente lo que R9 prohibe.
+# La salida se **guarda** y luego se vuelca, en vez de usar `> >(tee ...)`: la sustitución de
+# procesos de bash no es fiable en Git Bash de Windows, y cuando falla no falla ruidosamente --
+# el log de la puerta se queda sin el bloque de pytest y las cifras de abajo se leen de un fichero
+# vacio. Guardar y volcar es una linea mas y no depende del shell.
 PYTEST_LOG="$(mktemp)"
 set +e
 "$PY" -m pytest "${JOBS[@]}" --cov=hecate --cov-report=term-missing --cov-report=xml \
-  --cov-fail-under="$COVERAGE_MIN" -rs > >(tee "$PYTEST_LOG") 2>&1
+  --cov-fail-under="$COVERAGE_MIN" -rs >"$PYTEST_LOG" 2>&1
 PYTEST_RC=$?
 set -e
-wait
+cat "$PYTEST_LOG"
 SALTADOS="$(sed -n 's/.*, *\([0-9]\+\) skipped.*/\1/p' "$PYTEST_LOG" | tail -1)"
 SALTADOS="${SALTADOS:-0}"
 EJECUTADOS="$(sed -n 's/^[= ]*\([0-9]\+\) passed.*/\1/p' "$PYTEST_LOG" | tail -1)"
 EJECUTADOS="${EJECUTADOS:-0}"
 printf '  ejecutados: %s · saltados: %s\n' "$EJECUTADOS" "$SALTADOS"
-rm -f "$PYTEST_LOG"
 if (( PYTEST_RC != 0 )); then
+  printf '  salida completa: %s\n' "$PYTEST_LOG" >&2
   die "la suite del plano de datos no pasa (codigo $PYTEST_RC)"
+fi
+# Un contador que no sabe leer su propia salida y devuelve 0 es peor que no tener contador: el
+# `0 saltados` de abajo pasaria siempre y las dos cifras publicadas serian inventadas. Si no se
+# pudo leer el recuento, esto es un fallo del **instrumento** y se dice asi, no se rellena.
+MINIMO_ESPERADO="${HECATE_MIN_TESTS:-800}"
+if (( EJECUTADOS < MINIMO_ESPERADO )); then
+  printf '\n%s  ✘ no se pudo leer el recuento de tests de la salida de pytest%s\n' \
+    "$C_RED" "$C_RESET" >&2
+  printf '    leidos: %s pasados (se esperaban al menos %s)\n' "$EJECUTADOS" "$MINIMO_ESPERADO" >&2
+  printf '    la salida esta en: %s\n' "$PYTEST_LOG" >&2
+  printf '    un cero aqui no es «no habia tests»: es que el instrumento no mide.\n' >&2
+  die "el recuento de tests no es legible"
 fi
 # Un test saltado en la puerta de publicacion es un test que no protege nada. Se permite el salto
 # **declarado** (`HECATE_SALTADOS_OK`), porque una maquina sin bash puede saltarse `test_tag_guard`
