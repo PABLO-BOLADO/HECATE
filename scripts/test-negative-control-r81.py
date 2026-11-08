@@ -29,6 +29,7 @@ Uso:  python scripts/test-negative-control-r81.py
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -37,7 +38,28 @@ from collections.abc import Callable
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-PYTHON = RAIZ / ".venv" / "Scripts" / "python.exe"
+
+
+def _interprete() -> Path:
+    """El Python con el que relanzar `check-rules.py`.
+
+    `RAIZ/.venv` no existe dentro de un worktree (R122 no hereda la junction), asi que fijarlo
+    hacia que el control negativo muriera con `WinError 2` en vez de comprobar la regla.
+    """
+    declarado = os.environ.get("PYTHON")
+    if declarado:
+        candidato = Path(declarado)
+        if not candidato.is_absolute():
+            candidato = RAIZ / candidato
+        if candidato.is_file():
+            return candidato
+    heredado = RAIZ / ".venv" / "Scripts" / "python.exe"
+    if heredado.is_file():
+        return heredado
+    return Path(sys.executable)
+
+
+PYTHON = _interprete()
 
 
 def corre(solo: str) -> int:

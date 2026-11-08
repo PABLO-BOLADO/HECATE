@@ -23,11 +23,21 @@
 #   bash scripts/push-lock.sh                      # toma el candado y ejecuta `git push`
 #   bash scripts/push-lock.sh -- <refspecs...>     # idem, con argumentos para git push
 #   bash scripts/push-lock.sh --libre              # solo comprueba si el candado esta libre
+#   bash scripts/push-lock.sh --simular [seg]      # toma el candado y duerme `seg` en vez de empujar
+#
+# `--simular` existe porque la serializacion es lo unico que hay que probar y `git push` sale a la
+# red: una prueba del candado que depende de GitHub no se puede correr cuando hace falta.
 set -Eeuo pipefail
 
 RAIZ="$(git rev-parse --show-toplevel)"
 CANDADO="${HECATE_PUSH_LOCK:-$RAIZ/.push-lock}"
 ESPERA_MAX="${HECATE_PUSH_WAIT:-1800}"   # 30 min: mas que la puerta de una fase
+
+SIMULAR=""
+if [[ "${1:-}" == "--simular" ]]; then
+  SIMULAR="${2:-3}"
+  set -- --simular
+fi
 
 if [[ "${1:-}" == "--libre" ]]; then
   if [[ -d "$CANDADO" ]]; then
@@ -42,9 +52,26 @@ fi
 
 tomar() {
   local inicio=$SECONDS
+  local faltas=0
   while ! mkdir "$CANDADO" 2>/dev/null; do
-    local duenio
-    duenio="$(cat "$CANDADO/pid" 2>/dev/null || echo '?')"
+    local duenio=""
+    duenio="$(cat "$CANDADO/pid" 2>/dev/null || true)"
+    # El duenio escribe su pid JUSTO DESPUES de crear el directorio, asi que existe una ventana en
+    # la que el candado esta tomado y `pid` todavia no: tratarla como huerfano borraba el candado
+    # de un push VIVO, y los dos publicaban a la vez -- exactamente lo que el candado impide. Un
+    # `pid` ausente no es prueba de nada; diez segundos de `pid` ausente si.
+    if [[ -z "$duenio" ]]; then
+      faltas=$((faltas + 1))
+      if (( faltas > 10 )); then
+        printf 'candado sin duenio tras %ss: se retira\n' "$faltas" >&2
+        rm -rf "$CANDADO"
+        faltas=0
+        continue
+      fi
+      sleep 1
+      continue
+    fi
+    faltas=0
     if ! kill -0 "$duenio" 2>/dev/null; then
       printf 'candado huerfano (pid %s ya no existe): se retira\n' "$duenio" >&2
       rm -rf "$CANDADO"
@@ -55,7 +82,10 @@ tomar() {
       return 1
     fi
     printf 'otro push en curso (pid %s): esperando...\n' "$duenio" >&2
-    sleep 5
+    # Sondeo de 2 s y no de 5: el sondeo es espera a fondo perdido, y con la puerta de una fase
+    # (25-45 min) el candado se pide en rafaga, no una vez. Medido: con 5 s, una espera de 6 s
+    # costaba 10 s de reloj (se midio en la prueba de T14).
+    sleep 2
   done
   echo $$ > "$CANDADO/pid"
 }
@@ -65,4 +95,12 @@ trap soltar EXIT INT TERM
 
 tomar || exit 1
 printf 'candado tomado (pid %s)\n' "$$"
+
+if [[ -n "$SIMULAR" ]]; then
+  printf 'simulacion: ocupando el candado %ss sin empujar\n' "$SIMULAR"
+  sleep "$SIMULAR"
+  printf 'simulacion: soltando\n'
+  exit 0
+fi
+
 git push "$@"

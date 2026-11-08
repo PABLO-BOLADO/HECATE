@@ -31,6 +31,7 @@ Uso:
 from __future__ import annotations
 
 import json
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -71,25 +72,103 @@ def leer_acta(ruta: Path) -> list[dict[str, str]]:
     return filas
 
 
-def _rutas_del_campo(campo: str) -> list[str]:
+def _candidatos(campo: str, acta: Path) -> list[list[str]]:
     """Extrae las rutas de un campo que puede llevar markdown y varias separadas por `+` o comas.
 
-    `[`x`](../adr/0153-y.md)` -> `docs/adr/0153-y.md`; `a.py + b.py` -> las dos.
+    Devuelve, por cada artefacto citado, la **lista de sitios donde puede estar**. Una sola ruta no
+    vale: el acta escribe `[`prompt88-baseline.md`](prompt88-baseline.md)` --relativa a
+    `docs/operations/`-- pero tambien `check-rules.py + verify.sh`, que viven en `scripts/`. La
+    primera version probaba solo contra la raiz del repositorio, asi que **el acta de la fase 0,
+    entera en verde, salia en rojo con los 8 tickets**: el defecto no estaba en los tickets, estaba
+    en el resolvedor. Un comprobador que se equivoca siempre en la misma direccion no comprueba.
+
+    Se admiten varias ubicaciones conocidas y no una busqueda libre por el arbol: un `verify.sh`
+    encontrado en `target/` no es el `verify.sh` del proyecto.
     """
-    rutas: list[str] = []
+    # `as_posix()` y no `str()`: en Windows `relative_to` devuelve `docs\operations`, y
+    # `posixpath.normpath` no parte por la barra invertida, asi que la tomaba por un unico
+    # componente y `docs\operations/../adr/x.md` colapsaba a `adr/x.md` -- que no existe. Es el
+    # tercer defecto del mismo resolvedor; los tres daban rojo falso.
+    relativo = acta.parent.relative_to(RAIZ).as_posix()
+    candidatos: list[list[str]] = []
     for bruto in re.split(r"[+,]", campo):
         trozo = bruto.strip()
         enlace = re.search(r"\]\(([^)]+)\)", trozo)
         if enlace:
-            destino = enlace.group(1).lstrip("./")
-            # Los enlaces del acta son relativos a `docs/operations/`.
+            destino = enlace.group(1)
             if destino.startswith("../"):
-                rutas.append("docs/" + destino[3:])
+                # `../adr/0153-x.md` desde `docs/operations/` -> `docs/adr/0153-x.md`.
+                # Con `posixpath.normpath` y no con un `.replace("/../", "/")`: el reemplazo
+                # dejaba `docs/operations/adr/...`, que no existe, y la fase entera salia en rojo
+                # por un defecto del resolvedor otra vez.
+                candidatos.append([posixpath.normpath(posixpath.join(relativo, destino))])
+            elif "/" in destino:
+                candidatos.append([destino.lstrip("./")])
             else:
-                rutas.append(destino)
-        elif "/" in trozo or trozo.endswith((".md", ".py", ".sh", ".json")):
-            rutas.append(trozo)
-    return rutas
+                candidatos.append(
+                    [f"{relativo}/{destino}", f"scripts/{destino}", destino],
+                )
+        elif "/" in trozo:
+            candidatos.append([trozo.lstrip("./")])
+        elif trozo.endswith((".md", ".py", ".sh", ".json", ".rs", ".toml")):
+            candidatos.append(
+                [
+                    f"{relativo}/{trozo}",
+                    f"scripts/{trozo}",
+                    f"docs/adr/{trozo}",
+                    f"examples/{trozo}",
+                    trozo,
+                ],
+            )
+    return candidatos
+
+
+def _existe(candidatos: list[str]) -> str | None:
+    """Devuelve la primera ruta que existe, o `None` si no existe ninguna."""
+    for ruta in candidatos:
+        normal = Path(ruta)
+        if (RAIZ / normal).is_file():
+            return normal.as_posix()
+    return None
+
+
+def _comprobar_fila(
+    fila: dict[str, str], acta: Path
+) -> tuple[str | None, dict[str, object] | None]:
+    """Comprueba un ticket. Devuelve `(problema, verificacion)`; los dos son excluyentes.
+
+    Se saca de `main` porque la comprobacion tiene cuatro desenlaces --estado invalido, sin
+    artefacto, artefacto que falta, artefacto encontrado-- y dejarlos en linea empujaba a `main`
+    por encima del limite de ramas de ruff. El limite no es un capricho: cuando `main` pasa de doce
+    ramas, la que se olvida es siempre la que devuelve rojo.
+    """
+    estado = fila["estado"]
+    if estado not in ESTADOS:
+        return f"{fila['ticket']}: estado «{estado}» no es de R51 ({sorted(ESTADOS)})", None
+
+    candidatos = _candidatos(fila["artefacto"], acta)
+    if not candidatos:
+        return f"{fila['ticket']}: no cita ningun artefacto", None
+
+    # Se informa de la ruta **encontrada**, no de la candidata: si el acta dice
+    # `prompt88-baseline.md` y esta en `docs/operations/`, el mensaje verde tiene que decir
+    # `docs/operations/prompt88-baseline.md` o el operador no sabe que se comprobo.
+    resueltas: list[str] = []
+    faltan: list[str] = []
+    for grupo in candidatos:
+        encontrada = _existe(grupo)
+        if encontrada is None:
+            faltan.append(grupo[0])
+        else:
+            resueltas.append(encontrada)
+
+    if faltan and estado == "cerrado":
+        return f"{fila['ticket']}: cerrado pero faltan {faltan}", None
+    if faltan:
+        # Un falsado o una propuesta pueden citar algo que aun no existe (el ADR se escribe
+        # despues); se informa pero no es rojo.
+        return f"{fila['ticket']}: {estado} cita {faltan}, que no existe (aviso)", None
+    return None, {"ticket": fila["ticket"], "rutas": resueltas}
 
 
 def main() -> int:
@@ -112,38 +191,35 @@ def main() -> int:
         return 1
 
     problemas: list[str] = []
+    verificados: list[dict[str, object]] = []
     resumen: dict[str, int] = {}
     for fila in filas:
-        estado = fila["estado"]
-        resumen[estado] = resumen.get(estado, 0) + 1
-        if estado not in ESTADOS:
-            problemas.append(
-                f"{fila['ticket']}: estado «{estado}» no es de R51 ({sorted(ESTADOS)})"
-            )
-            continue
-        rutas = _rutas_del_campo(fila["artefacto"])
-        if not rutas:
-            problemas.append(f"{fila['ticket']}: no cita ningun artefacto")
-            continue
-        faltan = [r for r in rutas if not (RAIZ / r).is_file()]
-        if faltan and estado == "cerrado":
-            problemas.append(f"{fila['ticket']}: cerrado pero faltan {faltan}")
-        elif faltan:
-            # Un falsado o una propuesta pueden citar algo que aun no existe (el ADR se escribe
-            # despues); se informa pero no es rojo.
-            problemas.append(f"{fila['ticket']}: {estado} cita {faltan}, que no existe (aviso)")
+        resumen[fila["estado"]] = resumen.get(fila["estado"], 0) + 1
+        problema, verificado = _comprobar_fila(fila, acta)
+        if problema is not None:
+            problemas.append(problema)
+        if verificado is not None:
+            verificados.append(verificado)
 
     duros = [p for p in problemas if "(aviso)" not in p]
     if como_json:
         print(
             json.dumps(
-                {"fase": fase, "tickets": len(filas), "resumen": resumen, "problemas": problemas},
+                {
+                    "fase": fase,
+                    "tickets": len(filas),
+                    "resumen": resumen,
+                    "verificados": verificados,
+                    "problemas": problemas,
+                },
                 ensure_ascii=False,
                 indent=2,
             )
         )
     else:
         print(f"fase {fase}: {len(filas)} tickets · {resumen}")
+        for verificado in verificados:
+            print(f"  ok {verificado['ticket']}: {', '.join(verificado['rutas'])}")
         for problema in problemas:
             print(f"  {'x' if '(aviso)' not in problema else '-'} {problema}")
 

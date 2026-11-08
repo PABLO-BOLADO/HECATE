@@ -10,6 +10,7 @@ Uso:  python scripts/test-negative-control-r50.py
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,30 @@ from collections.abc import Callable
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-PYTHON = RAIZ / ".venv" / "Scripts" / "python.exe"
+
+
+def _interprete() -> Path:
+    """El Python que hay que usar para relanzar `check-rules.py`.
+
+    No se puede fijar a `RAIZ/.venv/Scripts/python.exe`: un worktree (R122) no hereda la junction
+    `.venv`, asi que dentro del worktree esa ruta no existe y el control negativo moria con
+    `WinError 2` en vez de comprobar la regla. Se respeta `PYTHON` --que es lo que el worktree
+    exporta-- y se cae a `sys.executable`, que es el interprete que ya esta corriendo esto.
+    """
+    declarado = os.environ.get("PYTHON")
+    if declarado:
+        candidato = Path(declarado)
+        if not candidato.is_absolute():
+            candidato = RAIZ / candidato
+        if candidato.is_file():
+            return candidato
+    heredado = RAIZ / ".venv" / "Scripts" / "python.exe"
+    if heredado.is_file():
+        return heredado
+    return Path(sys.executable)
+
+
+PYTHON = _interprete()
 
 
 def corre(solo: str) -> int:
