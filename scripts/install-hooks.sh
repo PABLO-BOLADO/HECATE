@@ -113,6 +113,29 @@ if [[ ! -x "$ROOT_DIR/scripts/verify.sh" ]]; then
   exit 1
 fi
 
+# --- 1b. lo que se verifica tiene que ser lo que se publica (R122) --------------------
+# `verify.sh` corre sobre `$ROOT_DIR`, que es el **árbol de trabajo**. Mientras ese árbol
+# tenga cambios sin commitear, la puerta verifica contenido que no viaja en el push, y el
+# verde certifica otra cosa. `scripts/gate-worktree.sh` ya demuestra el aislamiento por
+# arriba, pero un push lanzado a mano --sin pasar por el worktree-- llegaba hasta aquí.
+#
+# Se cierra con la comprobación más barata que lo hace imposible: si el árbol no está
+# limpio, el árbol **no es** el commit y el hook se niega. No se arregla moviendo la
+# verificación a un worktree desde el hook porque `gate-worktree.sh --push` empuja desde
+# aquí y el hook volvería a crearlo: sería recursivo. Y no se debilita nada: R5 ya exige
+# el árbol limpio antes de codificar; esto lo convierte en condición de publicación.
+if [[ -n "$(git status --porcelain 2>/dev/null)" ]]; then
+  printf '\n✘ el árbol de trabajo tiene cambios sin commitear (R122)\n' >&2
+  printf '  la puerta verificaría el árbol, no el commit que se publica.\n' >&2
+  printf '  cambios:\n' >&2
+  git status --porcelain >&2
+  printf '  commitea o descarta antes de publicar:\n' >&2
+  printf '    bash scripts/preflight.sh && git commit -F /c/tmp/msg.txt -- <rutas>\n' >&2
+  exit 1
+fi
+printf 'árbol limpio en %s: la puerta verifica el commit que se publica\n' \
+  "$(git rev-parse --short HEAD 2>/dev/null || printf 'sin-git')"
+
 # --- 2. qué planos ha tocado este push ------------------------------------------------
 # Verificar los dos planos en cada push significa recompilar Rust para publicar un cambio
 # de una coma en un `.md`. Eso es pagar por una garantía que ya se pagó: si el push no
