@@ -20,10 +20,16 @@
 # otro esta publicando lo mismo.
 #
 # Uso:
-#   bash scripts/push-lock.sh                      # toma el candado y ejecuta `git push`
-#   bash scripts/push-lock.sh -- <refspecs...>     # idem, con argumentos para git push
-#   bash scripts/push-lock.sh --libre              # solo comprueba si el candado esta libre
-#   bash scripts/push-lock.sh --simular [seg]      # toma el candado y duerme `seg` en vez de empujar
+#   bash scripts/push-lock.sh                          # toma el candado y ejecuta `git push`
+#   bash scripts/push-lock.sh -- <comando...>          # toma el candado y ejecuta ESE comando
+#   bash scripts/push-lock.sh --libre                  # solo comprueba si el candado esta libre
+#   bash scripts/push-lock.sh --simular [seg]          # toma el candado y duerme `seg`
+#
+# Lo normal es `-- bash scripts/gate-worktree.sh --push`, que ya hace el `git push` dentro.
+# La primera version pasaba los argumentos a `git push` y por eso
+# `-- bash scripts/gate-worktree.sh --push` acababa en
+# `git push bash scripts/gate-worktree.sh --push` -> «option `push-option' requires a value».
+# Un candado que impide publicar no protege nada: el error era del candado, no del push.
 #
 # `--simular` existe porque la serializacion es lo unico que hay que probar y `git push` sale a la
 # red: una prueba del candado que depende de GitHub no se puede correr cuando hace falta.
@@ -37,6 +43,14 @@ SIMULAR=""
 if [[ "${1:-}" == "--simular" ]]; then
   SIMULAR="${2:-3}"
   set -- --simular
+fi
+
+# `--` significa «ejecuta lo que viene». Sin `--` se empuja con `git push` y sus argumentos.
+if [[ "${1:-}" == "--" ]]; then
+  shift
+  ORDEN=("$@")
+else
+  ORDEN=(git push "$@")
 fi
 
 if [[ "${1:-}" == "--libre" ]]; then
@@ -103,4 +117,5 @@ if [[ -n "$SIMULAR" ]]; then
   exit 0
 fi
 
-git push "$@"
+printf 'ejecutando bajo el candado: %s\n' "${ORDEN[*]}"
+"${ORDEN[@]}"
