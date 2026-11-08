@@ -7,6 +7,126 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.1] - 2026-11-07
+
+> **La cifra baja porque el instrumento es mas honesto.** La ronda 82 mete los cuatro ejes de
+> manifestacion en la formula de capacidad con **0,15 de peso**, medidos sobre **dos bancos ciegos
+> disjuntos y sellados antes de medir**. El efecto es **negativo** y se publica: **74,41 % -> 70,38 %
+> (-4,03)**. R38 exige +2,00 y hay -4,03, asi que el release es `v4.3.1` y no `v4.4.0`
+> ([ADR 0120](docs/adr/0120-r38-reformulated.md)).
+
+### Lo que ha cambiado
+
+| | `v4.3.0` | `v4.3.1` |
+| --- | ---: | ---: |
+| items en la formula de capacidad | 22 | **25** |
+| los cuatro ejes de manifestacion | **fuera** | **0,15 de peso** |
+| bancos de medida | no ciegos | **dos, disjuntos, sellados con sha256** |
+| control negativo por eje | no | **cuatro, con su desenlace** |
+| capacidad | 74,41 % | **70,38 %** |
+
+### El desglose de los cuatro ejes
+
+| eje | peso | estado | control negativo |
+| --- | ---: | ---: | --- |
+| capacidad | 0,06 | **0,4444** (4/9) | `efecto real` |
+| cobertura/coste | 0,04 | **0,4205** | `efecto real` |
+| coherencia | 0,03 | **0,3750** | **`efecto real (negativo)`**: 0,3750 contra 0,5208 de azar |
+| versatilidad | 0,02 | **0,0000** (0/2) | `fragil` |
+
+### Anadido
+
+- **`scripts/build-blind-banks-v82.py`** — dos bancos disjuntos (80 y 60 tareas) con `sha256` fijado
+  **antes** de medir. El script se niega a correr si el sello no cuadra.
+- **`scripts/measure-ejes-v82.py`** — mide los cuatro ejes sobre las 840 respuestas ya volcadas, sin
+  llamar a ningun modelo, y aplica **un control negativo por eje**.
+- **`scripts/build-ejes-v82.py`** — un artefacto por eje con su `formula`, sus `valores`, su `sello` y
+  el desenlace de su control. Es el unico sitio donde se normaliza.
+- **`docs/adr/0118` a `0123`** — R88 (cuatro ejes en la formula), R89 (ruta pedida frente a
+  artefacto), R90 (R38 contra el release donde cambio), R91 (dos bancos ciegos), R92 (control
+  negativo por eje) y 0123 (decision de release).
+- **23 documentos de la ronda 81** que se habian consolidado sin ADR.
+
+### Corregido
+
+- **`tareas_resueltas` se elimina de la formula**, no se deja en 0,00. Un item con peso cero sigue
+  ocupando una fila del desglose y da la impresion de que mide algo.
+- **El reparto de pesos sumaba 0,17** en el primer intento y dejaba la suma en 0,98. Lo delato la
+  columna `peso` al pie del desglose. Ahora suma **1,00 exacta** y un check lo exige.
+- **La coherencia cambia de denominador**: era `consultadas / disponible` = 3/6, una **constante de
+  diseno** que su control negativo no podia mover. Pasa a `usadas / consultadas`.
+
+### Known issues
+
+- **Los 60 tickets de la ronda estan cerrados o falsados**, 0 prohibidos y 0 aplazados.
+- **Los bancos de la fase 3 son ciegos a medias**: sellados antes de medir (respecto a la
+  seleccion) pero las respuestas ya existian (no respecto a la generacion). Declarado en el
+  [ADR 0121 §7](docs/adr/0121-blind-banks-v82.md). Los de la fase 2 si son ciegos respecto a la
+  generacion: `respuestas_generadas: false` en el artefacto sellado.
+- **R38 no se cumple**: -4,03 contra el umbral de +2,00.
+- **Los dos ataques al cuello de capacidad fallaron**: composicion por nicho dio `artefacto`
+  (`solo_router = 0`) y la cascada dio `fragil` (-55 % tokens, -2 aciertos). Los dos estan en
+  [`docs/benchmarks/eje-capacidad-v82-final.md`](docs/benchmarks/eje-capacidad-v82-final.md).
+
+### La ronda 81, que llego sin release
+
+> **Esta seccion estaba encabezada `## [4.4.0] - 2026-11-07` y se corrige aqui.** Nunca se
+> publico: R38 exige +2,00 contra el release donde cambio el instrumento y no se cumplia, asi
+> que el ADR 0117 se corrige con el [ADR 0120](docs/adr/0120-r38-reformulated.md) y la version
+> emitida es **`v4.3.1`**, que contiene la ronda 81 y la 82. El trabajo se conserva entero;
+> el numero de version que no existio, no.
+
+> **El bus está dentro, y la cifra dice cuánto.** La ronda 80 entregó las cinco capas de comunicación,
+> las midió y **dejó `ingress.rs` sin importarlas**: el eje de capacidad salió **0 solo-tejido / 22
+> solo-router** con `p = 4,77e-07`, porque el tejido pagaba el coste de la coordinación sin usarla.
+> Esta ronda cablea el bus, arregla el juez y mide la premisa por primera vez con el sistema que la
+> premisa describe.
+
+#### Lo que ha cambiado, y lo que no
+
+| | `v4.3.0` | `v4.3.1` |
+| --- | ---: | ---: |
+| capas en el camino HTTP | **0 de 5** | **3 de 5** por petición |
+| juez | 1 componente | **3 componentes** (40/40/20) |
+| `Specialist` | 1 | **2** con nichos distintos |
+| capacidad | 0 / **22**, `p = 4,77e-07` | **4 / 12**, `p = 0,0768` |
+| cobertura contra el router | **7,87× a su favor** | **1,04×** |
+
+**El tejido no ha ganado: ha dejado de perder de forma demostrable.** El `p` pasa de 4,77e-07 en
+contra a 0,0768 sin significación. **La capacidad global no se mueve: 74,41 %.** Un instrumento mejor
+no es una capacidad más, y R38 se cumple igual contra `v4.1.0` (+2,76).
+
+#### Añadido
+
+- **`crates/core/hecate-node/src/cableado.rs`** — el bus dentro del camino: `BusDelTejido` con las
+  cinco capas, contadores por capa y `missing_layer` en `/health`. 15 tests unitarios.
+- **`crates/core/hecate-node/tests/bus_cableado.rs`** — 4 tests de extremo a extremo que arrancan el
+  nodo, comprueban el bus en **cero** antes de la petición y en **positivo** después.
+- **`python/hecate/runtime/task_judge.py`** y `task_judge_components/` — corrección (verificación
+  exacta, contención, keywords), razonamiento (estructura, cierre, consistencia) y calibración (ECE
+  por tramos). Pesos 40/40/20 declarados antes de medir.
+- **`scripts/measure-bus-overhead.py`** — A/B intercalado con `HECATE_BUS=0`, con Δ mínima detectable.
+- **`scripts/measure-judge-v81.py`**, **`measure-specialist-v81.py`**, **`measure-capacity-v81.py`**,
+  **`measure-manifestacion-v81.py`** — las cuatro mediciones de la ronda.
+- **`scripts/test-negative-control-r81.py`** — 5/5 reglas nuevas saben fallar.
+- **ADRs 0112–0117** y los informes de `docs/benchmarks/`.
+
+#### Corregido
+
+- **`state_sync` contaba solo los estados aceptados.** En un nodo sin pares no entra ninguno, así que
+  la capa aparecía en cero y no se distinguía «no corre» de «no hay células». Lo encontró el test de
+  extremo a extremo en su primera ejecución.
+- **Una fuga de datos en la medición de capacidad.** La primera versión elegía la respuesta con la
+  nota del juez sobre la tarea que estaba midiendo: `6 / 0`, nivel `manifiesta`, **falso**. Corregida
+  a *Self-Consistency* puro.
+- **La prueba binomial miraba la cola equivocada** (daba `p = 1,0` donde el valor es `0,0768`).
+  Validada contra la cifra ya publicada de la ronda 80.
+
+#### Cambiado
+
+- **`verify.sh`: 69 → 74 pasos** (68 sin Rust, 66 sin Python, 55 con los dos).
+- **R83–R87** en `scripts/check-rules.py` con sus cinco `--solo-*`.
+
 ## [4.3.0] - 2026-11-07
 
 > **La pregunta cambia, y con ella la respuesta.** La ronda 79 midió **un** eje —«¿el tejido acierta

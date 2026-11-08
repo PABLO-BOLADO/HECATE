@@ -1,0 +1,749 @@
+{
+  "banco": "banco-ciego-2-v82.json",
+  "descripcion": "fase 2 · banco 2 · ciencia y naturaleza",
+  "fecha_del_sello": "2026-11-08",
+  "sellado_antes_de_generar": true,
+  "respuestas_generadas": false,
+  "sello": "d78b959a648a484597943ac0f86505faabd71068dd439c30e9b79bd78cad17fb",
+  "algoritmo": "sha256 del JSON canonico (claves ordenadas, sin espacios, UTF-8)",
+  "tareas": 80,
+  "temas": [
+    "astronomia observacional",
+    "geologia",
+    "meteorologia",
+    "botanica",
+    "zoologia",
+    "quimica cotidiana",
+    "optica",
+    "acustica",
+    "ecologia",
+    "oceanografia"
+  ],
+  "ceguera": {
+    "respecto_a_la_seleccion": true,
+    "respecto_a_la_generacion": true,
+    "por_que": "los temas se escribieron y el sello se calculo antes de que exista ninguna respuesta; el campo `respuestas_generadas` vale false en el artefacto sellado"
+  },
+  "detalle": [
+    {
+      "id": "P2B2-001",
+      "banco": 2,
+      "tema": "astronomia observacional",
+      "enunciado": "Explica en tres frases por que astronomia observacional importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "astronomia observacional",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-002",
+      "banco": 2,
+      "tema": "astronomia observacional",
+      "enunciado": "Describe un error comun sobre astronomia observacional y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "astronomia observacional",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-003",
+      "banco": 2,
+      "tema": "astronomia observacional",
+      "enunciado": "Enumera tres pasos concretos para empezar con astronomia observacional en casa.",
+      "dificultad": "media",
+      "categoria": "astronomia observacional",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-004",
+      "banco": 2,
+      "tema": "astronomia observacional",
+      "enunciado": "Compara dos enfoques habituales en astronomia observacional y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "astronomia observacional",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-005",
+      "banco": 2,
+      "tema": "astronomia observacional",
+      "enunciado": "Que herramienta minima hace falta para astronomia observacional y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "astronomia observacional",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-006",
+      "banco": 2,
+      "tema": "astronomia observacional",
+      "enunciado": "Explica un concepto de astronomia observacional a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "astronomia observacional",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-007",
+      "banco": 2,
+      "tema": "astronomia observacional",
+      "enunciado": "Describe un caso real donde astronomia observacional evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "astronomia observacional",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-008",
+      "banco": 2,
+      "tema": "astronomia observacional",
+      "enunciado": "Resume en cinco lineas como se aprende astronomia observacional desde cero.",
+      "dificultad": "dificil",
+      "categoria": "astronomia observacional",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-009",
+      "banco": 2,
+      "tema": "geologia",
+      "enunciado": "Explica en tres frases por que geologia importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "geologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-010",
+      "banco": 2,
+      "tema": "geologia",
+      "enunciado": "Describe un error comun sobre geologia y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "geologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-011",
+      "banco": 2,
+      "tema": "geologia",
+      "enunciado": "Enumera tres pasos concretos para empezar con geologia en casa.",
+      "dificultad": "media",
+      "categoria": "geologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-012",
+      "banco": 2,
+      "tema": "geologia",
+      "enunciado": "Compara dos enfoques habituales en geologia y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "geologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-013",
+      "banco": 2,
+      "tema": "geologia",
+      "enunciado": "Que herramienta minima hace falta para geologia y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "geologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-014",
+      "banco": 2,
+      "tema": "geologia",
+      "enunciado": "Explica un concepto de geologia a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "geologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-015",
+      "banco": 2,
+      "tema": "geologia",
+      "enunciado": "Describe un caso real donde geologia evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "geologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-016",
+      "banco": 2,
+      "tema": "geologia",
+      "enunciado": "Resume en cinco lineas como se aprende geologia desde cero.",
+      "dificultad": "dificil",
+      "categoria": "geologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-017",
+      "banco": 2,
+      "tema": "meteorologia",
+      "enunciado": "Explica en tres frases por que meteorologia importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "meteorologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-018",
+      "banco": 2,
+      "tema": "meteorologia",
+      "enunciado": "Describe un error comun sobre meteorologia y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "meteorologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-019",
+      "banco": 2,
+      "tema": "meteorologia",
+      "enunciado": "Enumera tres pasos concretos para empezar con meteorologia en casa.",
+      "dificultad": "media",
+      "categoria": "meteorologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-020",
+      "banco": 2,
+      "tema": "meteorologia",
+      "enunciado": "Compara dos enfoques habituales en meteorologia y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "meteorologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-021",
+      "banco": 2,
+      "tema": "meteorologia",
+      "enunciado": "Que herramienta minima hace falta para meteorologia y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "meteorologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-022",
+      "banco": 2,
+      "tema": "meteorologia",
+      "enunciado": "Explica un concepto de meteorologia a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "meteorologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-023",
+      "banco": 2,
+      "tema": "meteorologia",
+      "enunciado": "Describe un caso real donde meteorologia evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "meteorologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-024",
+      "banco": 2,
+      "tema": "meteorologia",
+      "enunciado": "Resume en cinco lineas como se aprende meteorologia desde cero.",
+      "dificultad": "dificil",
+      "categoria": "meteorologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-025",
+      "banco": 2,
+      "tema": "botanica",
+      "enunciado": "Explica en tres frases por que botanica importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "botanica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-026",
+      "banco": 2,
+      "tema": "botanica",
+      "enunciado": "Describe un error comun sobre botanica y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "botanica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-027",
+      "banco": 2,
+      "tema": "botanica",
+      "enunciado": "Enumera tres pasos concretos para empezar con botanica en casa.",
+      "dificultad": "media",
+      "categoria": "botanica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-028",
+      "banco": 2,
+      "tema": "botanica",
+      "enunciado": "Compara dos enfoques habituales en botanica y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "botanica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-029",
+      "banco": 2,
+      "tema": "botanica",
+      "enunciado": "Que herramienta minima hace falta para botanica y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "botanica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-030",
+      "banco": 2,
+      "tema": "botanica",
+      "enunciado": "Explica un concepto de botanica a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "botanica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-031",
+      "banco": 2,
+      "tema": "botanica",
+      "enunciado": "Describe un caso real donde botanica evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "botanica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-032",
+      "banco": 2,
+      "tema": "botanica",
+      "enunciado": "Resume en cinco lineas como se aprende botanica desde cero.",
+      "dificultad": "dificil",
+      "categoria": "botanica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-033",
+      "banco": 2,
+      "tema": "zoologia",
+      "enunciado": "Explica en tres frases por que zoologia importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "zoologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-034",
+      "banco": 2,
+      "tema": "zoologia",
+      "enunciado": "Describe un error comun sobre zoologia y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "zoologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-035",
+      "banco": 2,
+      "tema": "zoologia",
+      "enunciado": "Enumera tres pasos concretos para empezar con zoologia en casa.",
+      "dificultad": "media",
+      "categoria": "zoologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-036",
+      "banco": 2,
+      "tema": "zoologia",
+      "enunciado": "Compara dos enfoques habituales en zoologia y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "zoologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-037",
+      "banco": 2,
+      "tema": "zoologia",
+      "enunciado": "Que herramienta minima hace falta para zoologia y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "zoologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-038",
+      "banco": 2,
+      "tema": "zoologia",
+      "enunciado": "Explica un concepto de zoologia a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "zoologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-039",
+      "banco": 2,
+      "tema": "zoologia",
+      "enunciado": "Describe un caso real donde zoologia evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "zoologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-040",
+      "banco": 2,
+      "tema": "zoologia",
+      "enunciado": "Resume en cinco lineas como se aprende zoologia desde cero.",
+      "dificultad": "dificil",
+      "categoria": "zoologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-041",
+      "banco": 2,
+      "tema": "quimica cotidiana",
+      "enunciado": "Explica en tres frases por que quimica cotidiana importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "quimica cotidiana",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-042",
+      "banco": 2,
+      "tema": "quimica cotidiana",
+      "enunciado": "Describe un error comun sobre quimica cotidiana y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "quimica cotidiana",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-043",
+      "banco": 2,
+      "tema": "quimica cotidiana",
+      "enunciado": "Enumera tres pasos concretos para empezar con quimica cotidiana en casa.",
+      "dificultad": "media",
+      "categoria": "quimica cotidiana",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-044",
+      "banco": 2,
+      "tema": "quimica cotidiana",
+      "enunciado": "Compara dos enfoques habituales en quimica cotidiana y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "quimica cotidiana",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-045",
+      "banco": 2,
+      "tema": "quimica cotidiana",
+      "enunciado": "Que herramienta minima hace falta para quimica cotidiana y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "quimica cotidiana",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-046",
+      "banco": 2,
+      "tema": "quimica cotidiana",
+      "enunciado": "Explica un concepto de quimica cotidiana a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "quimica cotidiana",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-047",
+      "banco": 2,
+      "tema": "quimica cotidiana",
+      "enunciado": "Describe un caso real donde quimica cotidiana evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "quimica cotidiana",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-048",
+      "banco": 2,
+      "tema": "quimica cotidiana",
+      "enunciado": "Resume en cinco lineas como se aprende quimica cotidiana desde cero.",
+      "dificultad": "dificil",
+      "categoria": "quimica cotidiana",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-049",
+      "banco": 2,
+      "tema": "optica",
+      "enunciado": "Explica en tres frases por que optica importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "optica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-050",
+      "banco": 2,
+      "tema": "optica",
+      "enunciado": "Describe un error comun sobre optica y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "optica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-051",
+      "banco": 2,
+      "tema": "optica",
+      "enunciado": "Enumera tres pasos concretos para empezar con optica en casa.",
+      "dificultad": "media",
+      "categoria": "optica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-052",
+      "banco": 2,
+      "tema": "optica",
+      "enunciado": "Compara dos enfoques habituales en optica y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "optica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-053",
+      "banco": 2,
+      "tema": "optica",
+      "enunciado": "Que herramienta minima hace falta para optica y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "optica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-054",
+      "banco": 2,
+      "tema": "optica",
+      "enunciado": "Explica un concepto de optica a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "optica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-055",
+      "banco": 2,
+      "tema": "optica",
+      "enunciado": "Describe un caso real donde optica evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "optica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-056",
+      "banco": 2,
+      "tema": "optica",
+      "enunciado": "Resume en cinco lineas como se aprende optica desde cero.",
+      "dificultad": "dificil",
+      "categoria": "optica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-057",
+      "banco": 2,
+      "tema": "acustica",
+      "enunciado": "Explica en tres frases por que acustica importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "acustica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-058",
+      "banco": 2,
+      "tema": "acustica",
+      "enunciado": "Describe un error comun sobre acustica y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "acustica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-059",
+      "banco": 2,
+      "tema": "acustica",
+      "enunciado": "Enumera tres pasos concretos para empezar con acustica en casa.",
+      "dificultad": "media",
+      "categoria": "acustica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-060",
+      "banco": 2,
+      "tema": "acustica",
+      "enunciado": "Compara dos enfoques habituales en acustica y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "acustica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-061",
+      "banco": 2,
+      "tema": "acustica",
+      "enunciado": "Que herramienta minima hace falta para acustica y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "acustica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-062",
+      "banco": 2,
+      "tema": "acustica",
+      "enunciado": "Explica un concepto de acustica a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "acustica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-063",
+      "banco": 2,
+      "tema": "acustica",
+      "enunciado": "Describe un caso real donde acustica evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "acustica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-064",
+      "banco": 2,
+      "tema": "acustica",
+      "enunciado": "Resume en cinco lineas como se aprende acustica desde cero.",
+      "dificultad": "dificil",
+      "categoria": "acustica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-065",
+      "banco": 2,
+      "tema": "ecologia",
+      "enunciado": "Explica en tres frases por que ecologia importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "ecologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-066",
+      "banco": 2,
+      "tema": "ecologia",
+      "enunciado": "Describe un error comun sobre ecologia y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "ecologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-067",
+      "banco": 2,
+      "tema": "ecologia",
+      "enunciado": "Enumera tres pasos concretos para empezar con ecologia en casa.",
+      "dificultad": "media",
+      "categoria": "ecologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-068",
+      "banco": 2,
+      "tema": "ecologia",
+      "enunciado": "Compara dos enfoques habituales en ecologia y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "ecologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-069",
+      "banco": 2,
+      "tema": "ecologia",
+      "enunciado": "Que herramienta minima hace falta para ecologia y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "ecologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-070",
+      "banco": 2,
+      "tema": "ecologia",
+      "enunciado": "Explica un concepto de ecologia a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "ecologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-071",
+      "banco": 2,
+      "tema": "ecologia",
+      "enunciado": "Describe un caso real donde ecologia evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "ecologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-072",
+      "banco": 2,
+      "tema": "ecologia",
+      "enunciado": "Resume en cinco lineas como se aprende ecologia desde cero.",
+      "dificultad": "dificil",
+      "categoria": "ecologia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-073",
+      "banco": 2,
+      "tema": "oceanografia",
+      "enunciado": "Explica en tres frases por que oceanografia importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "oceanografia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-074",
+      "banco": 2,
+      "tema": "oceanografia",
+      "enunciado": "Describe un error comun sobre oceanografia y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "oceanografia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-075",
+      "banco": 2,
+      "tema": "oceanografia",
+      "enunciado": "Enumera tres pasos concretos para empezar con oceanografia en casa.",
+      "dificultad": "media",
+      "categoria": "oceanografia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-076",
+      "banco": 2,
+      "tema": "oceanografia",
+      "enunciado": "Compara dos enfoques habituales en oceanografia y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "oceanografia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-077",
+      "banco": 2,
+      "tema": "oceanografia",
+      "enunciado": "Que herramienta minima hace falta para oceanografia y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "oceanografia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-078",
+      "banco": 2,
+      "tema": "oceanografia",
+      "enunciado": "Explica un concepto de oceanografia a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "oceanografia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-079",
+      "banco": 2,
+      "tema": "oceanografia",
+      "enunciado": "Describe un caso real donde oceanografia evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "oceanografia",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B2-080",
+      "banco": 2,
+      "tema": "oceanografia",
+      "enunciado": "Resume en cinco lineas como se aprende oceanografia desde cero.",
+      "dificultad": "dificil",
+      "categoria": "oceanografia",
+      "requires_roles": []
+    }
+  ]
+}

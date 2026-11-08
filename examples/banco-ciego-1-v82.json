@@ -1,0 +1,749 @@
+{
+  "banco": "banco-ciego-1-v82.json",
+  "descripcion": "fase 2 · banco 1 · oficios y vida practica",
+  "fecha_del_sello": "2026-11-08",
+  "sellado_antes_de_generar": true,
+  "respuestas_generadas": false,
+  "sello": "a366b6f8e5f47991b8b9f06d689991dbfdaa98b9d361d3b740f109fd9bab749d",
+  "algoritmo": "sha256 del JSON canonico (claves ordenadas, sin espacios, UTF-8)",
+  "tareas": 80,
+  "temas": [
+    "fontaneria",
+    "electricidad domestica",
+    "cocina diaria",
+    "jardineria",
+    "costura",
+    "carpinteria",
+    "mecanica basica de coche",
+    "primeros auxilios",
+    "ahorro domestico",
+    "mudanzas"
+  ],
+  "ceguera": {
+    "respecto_a_la_seleccion": true,
+    "respecto_a_la_generacion": true,
+    "por_que": "los temas se escribieron y el sello se calculo antes de que exista ninguna respuesta; el campo `respuestas_generadas` vale false en el artefacto sellado"
+  },
+  "detalle": [
+    {
+      "id": "P2B1-001",
+      "banco": 1,
+      "tema": "fontaneria",
+      "enunciado": "Explica en tres frases por que fontaneria importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "fontaneria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-002",
+      "banco": 1,
+      "tema": "fontaneria",
+      "enunciado": "Describe un error comun sobre fontaneria y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "fontaneria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-003",
+      "banco": 1,
+      "tema": "fontaneria",
+      "enunciado": "Enumera tres pasos concretos para empezar con fontaneria en casa.",
+      "dificultad": "media",
+      "categoria": "fontaneria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-004",
+      "banco": 1,
+      "tema": "fontaneria",
+      "enunciado": "Compara dos enfoques habituales en fontaneria y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "fontaneria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-005",
+      "banco": 1,
+      "tema": "fontaneria",
+      "enunciado": "Que herramienta minima hace falta para fontaneria y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "fontaneria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-006",
+      "banco": 1,
+      "tema": "fontaneria",
+      "enunciado": "Explica un concepto de fontaneria a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "fontaneria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-007",
+      "banco": 1,
+      "tema": "fontaneria",
+      "enunciado": "Describe un caso real donde fontaneria evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "fontaneria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-008",
+      "banco": 1,
+      "tema": "fontaneria",
+      "enunciado": "Resume en cinco lineas como se aprende fontaneria desde cero.",
+      "dificultad": "dificil",
+      "categoria": "fontaneria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-009",
+      "banco": 1,
+      "tema": "electricidad domestica",
+      "enunciado": "Explica en tres frases por que electricidad domestica importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "electricidad domestica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-010",
+      "banco": 1,
+      "tema": "electricidad domestica",
+      "enunciado": "Describe un error comun sobre electricidad domestica y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "electricidad domestica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-011",
+      "banco": 1,
+      "tema": "electricidad domestica",
+      "enunciado": "Enumera tres pasos concretos para empezar con electricidad domestica en casa.",
+      "dificultad": "media",
+      "categoria": "electricidad domestica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-012",
+      "banco": 1,
+      "tema": "electricidad domestica",
+      "enunciado": "Compara dos enfoques habituales en electricidad domestica y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "electricidad domestica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-013",
+      "banco": 1,
+      "tema": "electricidad domestica",
+      "enunciado": "Que herramienta minima hace falta para electricidad domestica y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "electricidad domestica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-014",
+      "banco": 1,
+      "tema": "electricidad domestica",
+      "enunciado": "Explica un concepto de electricidad domestica a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "electricidad domestica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-015",
+      "banco": 1,
+      "tema": "electricidad domestica",
+      "enunciado": "Describe un caso real donde electricidad domestica evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "electricidad domestica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-016",
+      "banco": 1,
+      "tema": "electricidad domestica",
+      "enunciado": "Resume en cinco lineas como se aprende electricidad domestica desde cero.",
+      "dificultad": "dificil",
+      "categoria": "electricidad domestica",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-017",
+      "banco": 1,
+      "tema": "cocina diaria",
+      "enunciado": "Explica en tres frases por que cocina diaria importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "cocina diaria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-018",
+      "banco": 1,
+      "tema": "cocina diaria",
+      "enunciado": "Describe un error comun sobre cocina diaria y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "cocina diaria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-019",
+      "banco": 1,
+      "tema": "cocina diaria",
+      "enunciado": "Enumera tres pasos concretos para empezar con cocina diaria en casa.",
+      "dificultad": "media",
+      "categoria": "cocina diaria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-020",
+      "banco": 1,
+      "tema": "cocina diaria",
+      "enunciado": "Compara dos enfoques habituales en cocina diaria y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "cocina diaria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-021",
+      "banco": 1,
+      "tema": "cocina diaria",
+      "enunciado": "Que herramienta minima hace falta para cocina diaria y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "cocina diaria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-022",
+      "banco": 1,
+      "tema": "cocina diaria",
+      "enunciado": "Explica un concepto de cocina diaria a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "cocina diaria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-023",
+      "banco": 1,
+      "tema": "cocina diaria",
+      "enunciado": "Describe un caso real donde cocina diaria evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "cocina diaria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-024",
+      "banco": 1,
+      "tema": "cocina diaria",
+      "enunciado": "Resume en cinco lineas como se aprende cocina diaria desde cero.",
+      "dificultad": "dificil",
+      "categoria": "cocina diaria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-025",
+      "banco": 1,
+      "tema": "jardineria",
+      "enunciado": "Explica en tres frases por que jardineria importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "jardineria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-026",
+      "banco": 1,
+      "tema": "jardineria",
+      "enunciado": "Describe un error comun sobre jardineria y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "jardineria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-027",
+      "banco": 1,
+      "tema": "jardineria",
+      "enunciado": "Enumera tres pasos concretos para empezar con jardineria en casa.",
+      "dificultad": "media",
+      "categoria": "jardineria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-028",
+      "banco": 1,
+      "tema": "jardineria",
+      "enunciado": "Compara dos enfoques habituales en jardineria y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "jardineria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-029",
+      "banco": 1,
+      "tema": "jardineria",
+      "enunciado": "Que herramienta minima hace falta para jardineria y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "jardineria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-030",
+      "banco": 1,
+      "tema": "jardineria",
+      "enunciado": "Explica un concepto de jardineria a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "jardineria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-031",
+      "banco": 1,
+      "tema": "jardineria",
+      "enunciado": "Describe un caso real donde jardineria evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "jardineria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-032",
+      "banco": 1,
+      "tema": "jardineria",
+      "enunciado": "Resume en cinco lineas como se aprende jardineria desde cero.",
+      "dificultad": "dificil",
+      "categoria": "jardineria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-033",
+      "banco": 1,
+      "tema": "costura",
+      "enunciado": "Explica en tres frases por que costura importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "costura",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-034",
+      "banco": 1,
+      "tema": "costura",
+      "enunciado": "Describe un error comun sobre costura y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "costura",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-035",
+      "banco": 1,
+      "tema": "costura",
+      "enunciado": "Enumera tres pasos concretos para empezar con costura en casa.",
+      "dificultad": "media",
+      "categoria": "costura",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-036",
+      "banco": 1,
+      "tema": "costura",
+      "enunciado": "Compara dos enfoques habituales en costura y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "costura",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-037",
+      "banco": 1,
+      "tema": "costura",
+      "enunciado": "Que herramienta minima hace falta para costura y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "costura",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-038",
+      "banco": 1,
+      "tema": "costura",
+      "enunciado": "Explica un concepto de costura a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "costura",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-039",
+      "banco": 1,
+      "tema": "costura",
+      "enunciado": "Describe un caso real donde costura evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "costura",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-040",
+      "banco": 1,
+      "tema": "costura",
+      "enunciado": "Resume en cinco lineas como se aprende costura desde cero.",
+      "dificultad": "dificil",
+      "categoria": "costura",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-041",
+      "banco": 1,
+      "tema": "carpinteria",
+      "enunciado": "Explica en tres frases por que carpinteria importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "carpinteria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-042",
+      "banco": 1,
+      "tema": "carpinteria",
+      "enunciado": "Describe un error comun sobre carpinteria y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "carpinteria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-043",
+      "banco": 1,
+      "tema": "carpinteria",
+      "enunciado": "Enumera tres pasos concretos para empezar con carpinteria en casa.",
+      "dificultad": "media",
+      "categoria": "carpinteria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-044",
+      "banco": 1,
+      "tema": "carpinteria",
+      "enunciado": "Compara dos enfoques habituales en carpinteria y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "carpinteria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-045",
+      "banco": 1,
+      "tema": "carpinteria",
+      "enunciado": "Que herramienta minima hace falta para carpinteria y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "carpinteria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-046",
+      "banco": 1,
+      "tema": "carpinteria",
+      "enunciado": "Explica un concepto de carpinteria a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "carpinteria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-047",
+      "banco": 1,
+      "tema": "carpinteria",
+      "enunciado": "Describe un caso real donde carpinteria evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "carpinteria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-048",
+      "banco": 1,
+      "tema": "carpinteria",
+      "enunciado": "Resume en cinco lineas como se aprende carpinteria desde cero.",
+      "dificultad": "dificil",
+      "categoria": "carpinteria",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-049",
+      "banco": 1,
+      "tema": "mecanica basica de coche",
+      "enunciado": "Explica en tres frases por que mecanica basica de coche importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "mecanica basica de coche",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-050",
+      "banco": 1,
+      "tema": "mecanica basica de coche",
+      "enunciado": "Describe un error comun sobre mecanica basica de coche y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "mecanica basica de coche",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-051",
+      "banco": 1,
+      "tema": "mecanica basica de coche",
+      "enunciado": "Enumera tres pasos concretos para empezar con mecanica basica de coche en casa.",
+      "dificultad": "media",
+      "categoria": "mecanica basica de coche",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-052",
+      "banco": 1,
+      "tema": "mecanica basica de coche",
+      "enunciado": "Compara dos enfoques habituales en mecanica basica de coche y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "mecanica basica de coche",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-053",
+      "banco": 1,
+      "tema": "mecanica basica de coche",
+      "enunciado": "Que herramienta minima hace falta para mecanica basica de coche y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "mecanica basica de coche",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-054",
+      "banco": 1,
+      "tema": "mecanica basica de coche",
+      "enunciado": "Explica un concepto de mecanica basica de coche a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "mecanica basica de coche",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-055",
+      "banco": 1,
+      "tema": "mecanica basica de coche",
+      "enunciado": "Describe un caso real donde mecanica basica de coche evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "mecanica basica de coche",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-056",
+      "banco": 1,
+      "tema": "mecanica basica de coche",
+      "enunciado": "Resume en cinco lineas como se aprende mecanica basica de coche desde cero.",
+      "dificultad": "dificil",
+      "categoria": "mecanica basica de coche",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-057",
+      "banco": 1,
+      "tema": "primeros auxilios",
+      "enunciado": "Explica en tres frases por que primeros auxilios importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "primeros auxilios",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-058",
+      "banco": 1,
+      "tema": "primeros auxilios",
+      "enunciado": "Describe un error comun sobre primeros auxilios y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "primeros auxilios",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-059",
+      "banco": 1,
+      "tema": "primeros auxilios",
+      "enunciado": "Enumera tres pasos concretos para empezar con primeros auxilios en casa.",
+      "dificultad": "media",
+      "categoria": "primeros auxilios",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-060",
+      "banco": 1,
+      "tema": "primeros auxilios",
+      "enunciado": "Compara dos enfoques habituales en primeros auxilios y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "primeros auxilios",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-061",
+      "banco": 1,
+      "tema": "primeros auxilios",
+      "enunciado": "Que herramienta minima hace falta para primeros auxilios y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "primeros auxilios",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-062",
+      "banco": 1,
+      "tema": "primeros auxilios",
+      "enunciado": "Explica un concepto de primeros auxilios a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "primeros auxilios",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-063",
+      "banco": 1,
+      "tema": "primeros auxilios",
+      "enunciado": "Describe un caso real donde primeros auxilios evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "primeros auxilios",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-064",
+      "banco": 1,
+      "tema": "primeros auxilios",
+      "enunciado": "Resume en cinco lineas como se aprende primeros auxilios desde cero.",
+      "dificultad": "dificil",
+      "categoria": "primeros auxilios",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-065",
+      "banco": 1,
+      "tema": "ahorro domestico",
+      "enunciado": "Explica en tres frases por que ahorro domestico importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "ahorro domestico",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-066",
+      "banco": 1,
+      "tema": "ahorro domestico",
+      "enunciado": "Describe un error comun sobre ahorro domestico y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "ahorro domestico",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-067",
+      "banco": 1,
+      "tema": "ahorro domestico",
+      "enunciado": "Enumera tres pasos concretos para empezar con ahorro domestico en casa.",
+      "dificultad": "media",
+      "categoria": "ahorro domestico",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-068",
+      "banco": 1,
+      "tema": "ahorro domestico",
+      "enunciado": "Compara dos enfoques habituales en ahorro domestico y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "ahorro domestico",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-069",
+      "banco": 1,
+      "tema": "ahorro domestico",
+      "enunciado": "Que herramienta minima hace falta para ahorro domestico y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "ahorro domestico",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-070",
+      "banco": 1,
+      "tema": "ahorro domestico",
+      "enunciado": "Explica un concepto de ahorro domestico a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "ahorro domestico",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-071",
+      "banco": 1,
+      "tema": "ahorro domestico",
+      "enunciado": "Describe un caso real donde ahorro domestico evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "ahorro domestico",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-072",
+      "banco": 1,
+      "tema": "ahorro domestico",
+      "enunciado": "Resume en cinco lineas como se aprende ahorro domestico desde cero.",
+      "dificultad": "dificil",
+      "categoria": "ahorro domestico",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-073",
+      "banco": 1,
+      "tema": "mudanzas",
+      "enunciado": "Explica en tres frases por que mudanzas importa en la vida diaria.",
+      "dificultad": "facil",
+      "categoria": "mudanzas",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-074",
+      "banco": 1,
+      "tema": "mudanzas",
+      "enunciado": "Describe un error comun sobre mudanzas y como evitarlo.",
+      "dificultad": "facil",
+      "categoria": "mudanzas",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-075",
+      "banco": 1,
+      "tema": "mudanzas",
+      "enunciado": "Enumera tres pasos concretos para empezar con mudanzas en casa.",
+      "dificultad": "media",
+      "categoria": "mudanzas",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-076",
+      "banco": 1,
+      "tema": "mudanzas",
+      "enunciado": "Compara dos enfoques habituales en mudanzas y di cual es mejor y por que.",
+      "dificultad": "media",
+      "categoria": "mudanzas",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-077",
+      "banco": 1,
+      "tema": "mudanzas",
+      "enunciado": "Que herramienta minima hace falta para mudanzas y para que sirve cada una.",
+      "dificultad": "media",
+      "categoria": "mudanzas",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-078",
+      "banco": 1,
+      "tema": "mudanzas",
+      "enunciado": "Explica un concepto de mudanzas a alguien que no sabe nada del tema.",
+      "dificultad": "dificil",
+      "categoria": "mudanzas",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-079",
+      "banco": 1,
+      "tema": "mudanzas",
+      "enunciado": "Describe un caso real donde mudanzas evita un problema caro.",
+      "dificultad": "dificil",
+      "categoria": "mudanzas",
+      "requires_roles": []
+    },
+    {
+      "id": "P2B1-080",
+      "banco": 1,
+      "tema": "mudanzas",
+      "enunciado": "Resume en cinco lineas como se aprende mudanzas desde cero.",
+      "dificultad": "dificil",
+      "categoria": "mudanzas",
+      "requires_roles": []
+    }
+  ]
+}

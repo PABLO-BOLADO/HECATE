@@ -148,6 +148,22 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ARG001", "ARG002", "S101", "PLR0915", "PLR2004"]
 "scripts/*" = ["ARG"]
+# Los generadores de documentos de la ronda 82 escriben **prosa markdown en español dentro de
+# literales**. Partir esas líneas a 100 columnas metería un salto de línea en mitad de una frase del
+# documento publicado, que es peor que una línea larga en el script: el artefacto que lee el operador
+# es el `.md`, no el `.py`. El límite de 100 sigue vigente para todo lo demás, incluidos los
+# detectores de estas mismas rutas.
+"scripts/build-eje-docs-v82.py" = ["E501"]
+"scripts/build-diagnostico-ejes-v82.py" = ["E501"]
+"scripts/build-celula-sola-doc-v82.py" = ["E501"]
+"scripts/build-round-closure-v82.py" = ["E501"]
+"scripts/add-ruta-pedida-v82.py" = ["E501"]
+"scripts/check-independencia-phase2-v82.py" = ["E501"]
+"scripts/build-blind-banks-phase2-v82.py" = ["E501"]
+# Los dos scripts de medicion de la fase 4 construyen su salida y su documentacion con la misma prosa
+# larga, por el mismo motivo que los generadores.
+"scripts/measure-composicion-v82.py" = ["E501", "PLR0912", "PLR0915"]
+"scripts/measure-cascada-v82.py" = ["E501", "PLR0915"]
 # Los nombres de los métodos RPC los fija el `.proto` (PascalCase por convención de
 # protobuf); renombrarlos rompería la frontera con Rust.
 "python/hecate/dataplane/service.py" = ["N802"]

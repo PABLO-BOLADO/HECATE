@@ -157,8 +157,19 @@ PESOS: dict[str, float] = {
     # el reparto no cambia el peso de ninguna otra dimension ni favorece a un item que este alto.
     # Reescalar todo por 0,96 habria bajado la cifra ~3 puntos sin que nada empeorase; quitarle
     # peso a un item que vale 1,000 habria creado el incentivo de deshacer el cambio.
-    "calidad_del_banco": 0.06,
-    "tareas_resueltas": 0.02,
+    #
+    # Ronda 82 (R88, ADR 0118): `tareas_resueltas` **se elimina**. No se deja en 0,00 porque un
+    # item con peso cero no es un item: sigue ocupando una fila, sigue imprimiendose en el desglose
+    # y da la impresion de que mide algo, cuando ya lo mide `cobertura_coste` dividiendo por el
+    # computo total. Un peso cero es la forma mas silenciosa de conservar un item que sobra.
+    #
+    # `tareas_compuestas_resueltas` NO se toca: R67 (ADR 0092) le fija un suelo de 0,04. La primera
+    # version de esta ronda lo bajo a 0,02 para financiar los ejes y la puerta lo tumbo en el paso
+    # 54. El suelo existe porque el banco compuesto es trabajo cientifico pagado, y un umbral se
+    # respeta o se cambia con su ADR: no se ablanda para que la aritmetica cuadre. Los 0,02 salen
+    # de `acierto_del_banco`, que es justo el item que `capacidad_solo_tejido` mide mejor (banco
+    # ciego, celula cerrada) y por tanto el unico al que se le puede quitar sin perder informacion.
+    "calidad_del_banco": 0.04,
     "tareas_compuestas_resueltas": 0.04,
     # Robustez · 0,12
     "tests_en_verde": 0.05,
@@ -167,12 +178,31 @@ PESOS: dict[str, float] = {
     # Disponibilidad · 0,12
     "interfaces_de_primera": 0.07,
     "nodos_fisicos": 0.05,
-    # Eficiencia · 0,12
-    "tokens_por_tarea": 0.06,
+    # Eficiencia · 0,09 (era 0,12: R88 toma 0,03 de `tokens_por_tarea`)
+    "tokens_por_tarea": 0.03,
     "latencia_p50": 0.06,
     # Diagnostico · 0,12
     "falsaciones_con_artefacto": 0.06,
     "cero_huerfanos": 0.06,
+    # Manifestacion · 0,15 · NUEVA en la ronda 82 (R88, ADR 0118).
+    #
+    # Es la dimension que faltaba: la ronda 81 entrego el bus cableado, el juez de tres
+    # componentes y dos Specialist, y la capacidad se quedo en 74,41 % porque **ninguno de los
+    # cuatro ejes estaba en la formula**. El trabajo se hizo y la metrica no lo vio.
+    #
+    # Los 0,15 se toman SOLO de items que miden lo mismo o peor, nunca de los que estan bajos:
+    #   acierto_del_banco 0,08 -> 0,02  (juez de una componente: ADR 0113 lo declara insuficiente;
+    #                                     y ya lo mide `capacidad_solo_tejido` sobre banco ciego)
+    #   calidad_del_banco 0,06 -> 0,04  (el mismo acierto, agregado)
+    #   tareas_resueltas  0,02 -> eliminado (`cobertura_coste` lo contiene, dividido por tokens)
+    #   tokens_por_tarea  0,06 -> 0,03  (coste sin dividir por lo resuelto: premia no trabajar)
+    #   cobertura_cat     0,04 -> 0,02  (categorias cubiertas vs ganadas)
+    # Suma liberada: 0,06+0,02+0,02+0,03+0,02 = **0,15 exactos**, y el total sigue 1,00.
+    # El efecto es NEGATIVO y se publica: ver ADR 0118 §4.
+    "capacidad_solo_tejido": 0.06,
+    "cobertura_coste": 0.04,
+    "coherencia": 0.03,
+    "versatilidad": 0.02,
     # Velocidad · 0,20
     "ttft_p50": 0.05,
     "e2e_100": 0.04,
@@ -180,10 +210,11 @@ PESOS: dict[str, float] = {
     "overhead_hecate": 0.05,
     "throughput": 0.02,
     "streaming_first": 0.02,
-    # Fiabilidad escalable · 0,20 (ADR 0067; era «Inteligencia» hasta el prompt 74)
-    "acierto_del_banco": 0.08,
+    # Fiabilidad escalable · 0,18 (ADR 0067; era «Inteligencia» hasta el prompt 74)
+    # R88 tomo 0,02 de `acierto_del_banco`: es el item que el eje de capacidad mide mejor.
+    "acierto_del_banco": 0.02,
     "calibracion": 0.04,
-    "cobertura_de_categorias": 0.04,
+    "cobertura_de_categorias": 0.02,
     "robustez_en_dificil": 0.04,
 }
 
@@ -198,7 +229,6 @@ PESOS: dict[str, float] = {
 #: cambiar la medicion seria justo el fraude que la Regla 46 persigue, con otra ropa.
 DIMENSIONES: dict[str, str] = {
     "calidad_del_banco": "Cobertura",
-    "tareas_resueltas": "Cobertura",
     "tareas_compuestas_resueltas": "Cobertura",
     "tests_en_verde": "Robustez",
     "supervivencia_al_fallo": "Robustez",
@@ -219,6 +249,11 @@ DIMENSIONES: dict[str, str] = {
     "calibracion": "Fiabilidad escalable",
     "cobertura_de_categorias": "Fiabilidad escalable",
     "robustez_en_dificil": "Fiabilidad escalable",
+    # Manifestacion · la dimension que R88 anade (ADR 0118). Los cuatro ejes de R78.
+    "capacidad_solo_tejido": "Manifestacion",
+    "cobertura_coste": "Manifestacion",
+    "coherencia": "Manifestacion",
+    "versatilidad": "Manifestacion",
 }
 
 #: Orden en que se publican las dimensiones.
@@ -229,6 +264,7 @@ ORDEN_DIMENSIONES = (
     "Eficiencia",
     "Velocidad",
     "Fiabilidad escalable",
+    "Manifestacion",
     "Diagnostico",
 )
 
@@ -392,6 +428,68 @@ def medida_de_velocidad() -> dict[str, tuple[float, str]]:
     return estados
 
 
+#: Los cuatro ejes de manifestacion (R78) y el campo del artefacto de donde sale su estado.
+#: El nombre del campo es el que cada script de medicion escribe; si cambia alli, aqui se ve.
+EJES_DE_MANIFESTACION: dict[str, str] = {
+    "capacidad_solo_tejido": "estado",
+    "cobertura_coste": "estado",
+    "coherencia": "estado",
+    "versatilidad": "estado",
+}
+
+#: Artefacto por eje. **Uno por eje**, no un consolidado: R89 exige la ruta pedida, y separarlos
+#: permite que un eje este medido y otro no sin que la formula invente el que falta.
+ARTEFACTOS_DE_EJE: dict[str, str] = {
+    "capacidad_solo_tejido": "eje-capacidad-v82.json",
+    "cobertura_coste": "eje-cobertura-v82.json",
+    "coherencia": "eje-coherencia-v82.json",
+    "versatilidad": "eje-versatilidad-v82.json",
+}
+
+
+def medida_de_manifestacion() -> dict[str, tuple[float, str]]:
+    """Los cuatro ejes de manifestacion, leidos de un artefacto por eje (R88, ADR 0118).
+
+    # Por que un artefacto por eje y no uno solo
+
+    Un unico `manifestacion-v82.json` con los cuatro obliga a que los cuatro esten medidos o a
+    inventar el que falta. Separados, un eje puede estar `no medido` sin arrastrar a los otros, y
+    la formula publica **cual** falta en lugar de rellenar el hueco.
+
+    # Que se lee de cada artefacto
+
+    El campo `estado`, que es un numero en `[0, 1]` y **lo calcula el script de medicion**, no esta
+    funcion. Asi el criterio de normalizacion vive junto a la medicion que lo produce y no se
+    puede cambiar desde aqui sin cambiar la medicion.
+
+    # Cuando falta el artefacto
+
+    `fuente_ausente` deja el estado en 0 y **lo dice con esas palabras**. El peso no aporta, que es
+    lo que ADR 0118 §6 exige: no medir un eje no puede subir la cifra.
+
+    Returns:
+        Estado y fuente por cada uno de los cuatro ejes.
+    """
+    resultado: dict[str, tuple[float, str]] = {}
+    for clave, fichero in ARTEFACTOS_DE_EJE.items():
+        ruta = EJEMPLOS / fichero
+        if not ruta.is_file():
+            resultado[clave] = fuente_ausente(fichero)
+            continue
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        campo = EJES_DE_MANIFESTACION[clave]
+        if "estado" not in datos:
+            resultado[clave] = fuente_ausente(f"{fichero} sin campo 'estado'")
+            continue
+        fuente = f"examples/{fichero}"
+        if datos.get("banco"):
+            fuente += f" -> banco {datos['banco']}"
+        if datos.get("sellado"):
+            fuente += " (sellado)"
+        resultado[clave] = (acotar(float(datos[campo])), fuente)
+    return resultado
+
+
 def medida_de_inteligencia() -> dict[str, tuple[float, str]]:
     """Los cuatro componentes de la Regla 40, en el punto de mayor `N` medido.
 
@@ -499,10 +597,8 @@ def recuento_de_tickets() -> dict:
 
 
 def calcular() -> list[Item]:
-    """Mide los veintidos items desde sus fuentes y los devuelve con su peso."""
+    """Mide los veinticinco items desde sus fuentes y los devuelve con su peso."""
     activa = politica_activa()
-    rescored = leer_json(EJEMPLOS / "emergence-rescored.json")
-    metrica = orientada_a_0_7(rescored)
     failover = leer_json(EJEMPLOS / "route-d-failover.json")
     estabilidad = leer_json(EJEMPLOS / "stability-v41.json")
     tickets = recuento_de_tickets()
@@ -516,10 +612,6 @@ def calcular() -> list[Item]:
         "calidad_del_banco": (
             float(activa["nota"]),
             "examples/policies-ab-v39.json -> constante_qwen2.5-3b.nota",
-        ),
-        "tareas_resueltas": (
-            metrica["resueltas_mejor_celda"] / metrica["total"],
-            "examples/emergence-rescored.json -> metricas['0.7'].resueltas_mejor_celda / total",
         ),
         "tareas_compuestas_resueltas": valor_del_banco_compuesto(),
         "tests_en_verde": (
@@ -564,6 +656,9 @@ def calcular() -> list[Item]:
     # declaran es 0, no un cero disfrazado: ver `fuente_ausente`.
     estados.update(medida_de_velocidad())
     estados.update(medida_de_inteligencia())
+    # Los cuatro ejes de manifestacion (R88, ADR 0118). Sin esto, el trabajo de la ronda 81 no
+    # aparece en la formula y la cifra se queda igual aunque el sistema mejore.
+    estados.update(medida_de_manifestacion())
 
     return [
         Item(clave=clave, peso=PESOS[clave], estado=acotar(estado), fuente=fuente)

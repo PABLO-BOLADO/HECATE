@@ -1,0 +1,35 @@
+{
+  "generado_por": "scripts/build-ejes-v82.py",
+  "eje": "cobertura_coste",
+  "origen": "examples/ejes-ciegos-v82.json",
+  "reglas": [
+    "R78",
+    "R88",
+    "R91",
+    "R92"
+  ],
+  "banco": "examples/ciego-1-v82.json",
+  "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+  "banco_ciego": true,
+  "sellado": true,
+  "tareas": 80,
+  "estado": 0.420517,
+  "peso": 0.04,
+  "formula": "min(1, resueltas_por_1000_tokens_tejido / del router)",
+  "valores": {
+    "estado": 0.420517,
+    "tejido": 5.4952,
+    "router": 13.0678,
+    "exigidas": 2
+  },
+  "control_negativo": {
+    "senal_real": 0.420517,
+    "senal_con_barajado": 0.0,
+    "caida": 0.420517,
+    "barajado": "tarea",
+    "desenlace": "efecto real"
+  },
+  "desenlace": "efecto real",
+  "entra_en_la_formula": true,
+  "lectura_del_banco": "medido sobre un banco ciego: las tareas se sellaron con sha256 antes de medir y la medicion cita el sello. Es la condicion de R91 para poder declarar manifiesta."
+}

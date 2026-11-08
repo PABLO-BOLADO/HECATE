@@ -1,0 +1,88 @@
+{
+  "generado_por": "scripts/measure-specialist-v81.py",
+  "reglas": "R71, R85",
+  "candidato": {
+    "celula": "qwen2.5-coder-1.5b",
+    "gguf": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "bytes": 1117320768
+  },
+  "banco": "examples/judge-tasks.json",
+  "tareas_medidas": 50,
+  "pool_previo": [
+    "qwen2.5-0.5b",
+    "qwen2.5-coder-0.5b",
+    "smollm2-360m",
+    "qwen2.5-3b",
+    "smollm2-135m",
+    "llama-3.2-3b"
+  ],
+  "mejor_previo": {
+    "celula": "llama-3.2-3b",
+    "nota": 0.727
+  },
+  "candidato_nota": 0.6419,
+  "delta": -0.0852,
+  "tokens_candidato": 6307,
+  "tokens_medio_previo": 2068.5,
+  "ratio_tokens": 3.0491,
+  "p_valor": 0.777297,
+  "r71": {
+    "delta_minimo": 0.02,
+    "cumple_delta": false,
+    "cumple_p": false,
+    "cumple_tokens": false,
+    "entra": false
+  },
+  "nichos": {
+    "matematicas": {
+      "mejor": "llama-3.2-3b",
+      "nota": 0.7877,
+      "candidato": 0.645,
+      "gana_el_candidato": false
+    },
+    "codigo": {
+      "mejor": "llama-3.2-3b",
+      "nota": 0.7324,
+      "candidato": 0.6763,
+      "gana_el_candidato": false
+    },
+    "conocimiento": {
+      "mejor": "qwen2.5-3b",
+      "nota": 0.63,
+      "candidato": 0.5667,
+      "gana_el_candidato": false
+    }
+  },
+  "nichos_ganados": [],
+  "especialistas": [
+    {
+      "celula": "llama-3.2-3b",
+      "nicho": "matematicas",
+      "nichos": [
+        "codigo",
+        "matematicas"
+      ],
+      "nota": 0.727,
+      "fuente": "medido en este banco con el juez de tres componentes"
+    },
+    {
+      "celula": "qwen2.5-3b",
+      "nicho": "conocimiento",
+      "nichos": [
+        "conocimiento"
+      ],
+      "nota": 0.6404,
+      "fuente": "medido en este banco con el juez de tres componentes"
+    }
+  ],
+  "notas_por_celda": {
+    "qwen2.5-0.5b": 0.6159,
+    "qwen2.5-coder-0.5b": 0.5505,
+    "smollm2-360m": 0.516,
+    "qwen2.5-3b": 0.6404,
+    "smollm2-135m": 0.3523,
+    "llama-3.2-3b": 0.727,
+    "qwen2.5-coder-1.5b": 0.6419
+  },
+  "lectura": "el candidato NO cumple R71 y no entra. Pero el pool **si** tiene 2 Specialist con nichos distintos, y eso lo revela el juez de tres componentes: con el juez de una sola componente el perfil los ocultaba."
+}

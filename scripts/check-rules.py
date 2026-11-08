@@ -24,8 +24,10 @@ sin anadir no se revisa, y eso se declara en vez de disimularse.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import runpy
 import subprocess
 import sys
 import unicodedata
@@ -326,7 +328,12 @@ def marcas_en_el_codigo() -> bool:
 
 
 BACKLOG = "docs/operations/backlog.md"
-INVENTARIO = "docs/operations/backlog-p64-p68.md"
+#: La tabla Markdown de los 151 tickets del prompt 64 al 68, que es donde la regla 27 busca los
+#: `eliminado`. Se llama por su nombre completo porque hay **otro** inventario en este fichero —el
+#: JSON de `docs/operations/ticket-inventory.json`— y llamar `INVENTARIO` a los dos hacia que la
+#: segunda definicion sombreara a la primera: la regla 27 leia un JSON como si fuera una tabla,
+#: encontraba cero filas y **pasaba sin comprobar ninguna de las 31 que hay**.
+BACKLOG_P64_P68 = "docs/operations/backlog-p64-p68.md"
 LIMITE_ABIERTOS = 15
 
 #: Los estados que **cuentan** como ticket abierto. `bloqueado_decisión` cuenta porque el ADR 0045
@@ -411,7 +418,7 @@ def reglas_25_27_backlog_gestionado() -> bool:
         )
     if incompletos:
         return _falla("regla 26", "filas abiertas sin dueno, fecha o criterios", incompletos)
-    sin_adr, inexistente = _eliminados_sin_adr(_texto(INVENTARIO))
+    sin_adr, inexistente = _eliminados_sin_adr(_texto(BACKLOG_P64_P68))
     if sin_adr:
         return _falla("regla 27", "tickets eliminados que no citan su ADR", sin_adr)
     if inexistente:
@@ -1292,7 +1299,7 @@ UMBRAL_TTFT_FIJO = 210.0
 
 INFORME_COLECTIVA_V77 = ("docs", "benchmarks", "collective-intelligence-v77.md")
 MATRIZ_ESPECIALIZACION = ("docs", "architecture", "specialized-vs-multipotential-final.md")
-PAPER = ("paper", "hecate-v4.3.0-draft.md")
+PAPER = ("paper", "hecate-v4.4.0-draft.md")
 BANDA070_CAUSA = ("docs", "benchmarks", "banda-070-causa-v77.md")
 
 #: Las cinco dimensiones del informe de inteligencia colectiva (R62). Cada una declara **dos**
@@ -2086,13 +2093,16 @@ COMPROBACIONES_POOL = (("regla 76 · pool con especialistas", regla_76_pool_espe
 
 # ---------------------------------------------------------------- ronda 80 · R77 a R82
 
-#: Las cinco capas de R77 y el objetivo que el ADR 0108 les fija.
+#: Las cinco capas de R77: nombre en el documento, nombre en el artefacto y objetivo en ms fijado
+#: por el ADR 0108. Los tres datos viajan juntos porque son la misma capa; separarlos en dos listas
+#: fue justo el fallo que dejo la regla 77 sin arrancar: la ronda 81 declaro una segunda `CAPAS_R77`
+#: con otra forma, la segunda sombreo a la primera, y la comprobacion murio con un `ValueError`.
 CAPAS_R77 = (
-    ("state sync", "20"),
-    ("hypothesis broadcast", "5"),
-    ("shared kv", "50"),
-    ("consensus loop", "100"),
-    ("self-correction", "200"),
+    ("state sync", "state_sync", 20.0),
+    ("hypothesis broadcast", "hypothesis_broadcast", 5.0),
+    ("shared kv", "shared_kv", 50.0),
+    ("consensus loop", "consensus_loop", 100.0),
+    ("self-correction", "self_correction", 200.0),
 )
 
 
@@ -2115,7 +2125,7 @@ def regla_77_comunicacion() -> bool:  # noqa: PLR0911
         return _falla("regla 77", "falta el benchmark de comunicacion", ["comunicacion-v80.md"])
     plano = _plano(crudo)
 
-    faltan = [nombre for nombre, _ in CAPAS_R77 if _plano(nombre) not in plano]
+    faltan = [en_el_texto for en_el_texto, _, _ in CAPAS_R77 if _plano(en_el_texto) not in plano]
     if faltan:
         return _falla("regla 77", "el documento no declara las cinco capas", faltan)
 
@@ -2127,6 +2137,30 @@ def regla_77_comunicacion() -> bool:  # noqa: PLR0911
             f"el artefacto de latencia tiene {len(capas)} capas y R77 exige 5",
             ["ejecuta: HECATE_EMIT_CELLBUS=1 cargo test -p mesh-worker-net --test cellbus_red"],
         )
+
+    por_nombre = {capa.get("capa"): capa for capa in capas}
+    sin_entrada = [
+        en_el_artefacto for _, en_el_artefacto, _ in CAPAS_R77 if en_el_artefacto not in por_nombre
+    ]
+    if sin_entrada:
+        return _falla(
+            "regla 77",
+            "el artefacto no trae una entrada por capa",
+            sin_entrada,
+        )
+
+    desviadas = [
+        f"{nombre}: {por_nombre[nombre].get('objetivo_ms')} ms frente a {objetivo} ms del ADR"
+        for _, nombre, objetivo in CAPAS_R77
+        if float(por_nombre[nombre].get("objetivo_ms") or 0) != objetivo
+    ]
+    if desviadas:
+        return _falla(
+            "regla 77",
+            "el artefacto mide contra un objetivo que el ADR 0108 no fija",
+            desviadas,
+        )
+
     cumplen = sum(1 for capa in capas if capa.get("cumple"))
     if cumplen < 3:
         return _falla(
@@ -2140,7 +2174,10 @@ def regla_77_comunicacion() -> bool:  # noqa: PLR0911
             "no se declara en que entorno se midio la latencia",
             ["medir sin red no es medir una LAN, y hay que decirlo"],
         )
-    print(f"  . comunicacion: 5 capas, {cumplen} cumplen su objetivo y el entorno declarado")
+    print(
+        f"  . comunicacion: 5 capas, {cumplen} cumplen su objetivo, nombres y objetivos cuadran "
+        "y el entorno declarado"
+    )
     return True
 
 
@@ -2332,6 +2369,861 @@ COMPROBACIONES_VERSATILIDAD = (("regla 81 · versatilidad medida", regla_81_vers
 COMPROBACIONES_SUPERIORIDAD = (("regla 82 · superioridad por construccion", regla_82_superioridad),)
 
 
+# ---------------------------------------------------------------- ronda 81 · R83 a R87
+
+#: El fichero donde vive el bus cableado. Si el grep da cero, R83 esta roto por definicion.
+INGRESS = "crates/core/hecate-node/src/ingress.rs"
+
+
+def regla_83_bus_cableado() -> bool:  # noqa: PLR0911
+    """R83: el bus esta en el camino de la peticion, no al lado.
+
+    La ronda 80 entrego las cinco capas, las midio y las dejo fuera de `ingress.rs`. El eje de
+    capacidad salio 0 solo-tejido / 22 solo-router porque el tejido pagaba el coste de la
+    coordinacion sin usarla. Esta regla impide repetirlo, y lo comprueba en tres capas:
+
+    1. `ingress.rs` **nombra** el bus (el grep que pide el ADR 0112).
+    2. La capa **sincrona del camino** llama a las tres capas de estado: hay `sincronizar_bus`.
+    3. El test de integracion **existe** y arranca el nodo de verdad. Un grep demostraria que la
+       palabra esta escrita; el test demuestra que el camino la recorre.
+
+    Y una cuarta que es la que mas importa: el artefacto de overhead tiene que traer **las dos
+    variantes del A/B** y el numero de capas ejecutadas en cada una. Sin eso no hay prueba de que el
+    interruptor apague algo, y un interruptor que no apaga nada hace que el A/B mida ruido.
+    """
+    ingress = _texto(INGRESS)
+    if not ingress:
+        return _falla("regla 83", "no existe el ingress", [INGRESS])
+    plano_ingress = _plano(ingress)
+
+    marcas = ("cableado::BusDelTejido", "sincronizar_bus", "anunciar_hipotesis")
+    encontradas = [m for m in marcas if _plano(m) in plano_ingress]
+    if len(encontradas) < len(marcas):
+        faltan = [m for m in marcas if m not in encontradas]
+        return _falla(
+            "regla 83",
+            "el ingress no cablea el bus: falta " + ", ".join(faltan),
+            ["ADR 0112: ninguna capa cuenta si no esta en el camino de la peticion"],
+        )
+
+    test = RAIZ / "crates" / "core" / "hecate-node" / "tests" / "bus_cableado.rs"
+    if not test.is_file():
+        return _falla(
+            "regla 83",
+            "no hay test de integracion que recorra el camino",
+            ["crates/core/hecate-node/tests/bus_cableado.rs"],
+        )
+    plano_test = _plano(test.read_text(encoding="utf-8"))
+    if "v1/completions" not in plano_test:
+        return _falla(
+            "regla 83",
+            "el test del bus no manda una peticion HTTP real",
+            ["una peticion de verdad, no una llamada a la funcion"],
+        )
+
+    overhead = _json_de_ejemplos("bus-overhead-v81.json")
+    if not isinstance(overhead, dict) or "con_bus" not in overhead or "sin_bus" not in overhead:
+        return _falla(
+            "regla 83",
+            "falta el A/B intercalado del bus",
+            ["examples/bus-overhead-v81.json con con_bus y sin_bus"],
+        )
+    con = overhead["con_bus"].get("bus_informe", {})
+    sin = overhead["sin_bus"].get("bus_informe", {})
+    if int(con.get("layers_run") or 0) == 0:
+        return _falla(
+            "regla 83",
+            "con el bus encendido no se ejecuto ninguna capa",
+            ["el interruptor esta al reves o el camino no lo llama"],
+        )
+    if int(sin.get("layers_run") or 0) != 0:
+        return _falla(
+            "regla 83",
+            "con HECATE_BUS=0 se ejecutaron capas: el A/B no compara nada",
+            [f"sin bus dio {sin.get('layers_run')} capas"],
+        )
+
+    print(
+        f"  . bus cableado: {len(encontradas)} marcas en el ingress, "
+        f"{con.get('layers_run')}/5 capas con bus y {sin.get('layers_run')}/5 sin bus"
+    )
+    return True
+
+
+def regla_84_juez_multi() -> bool:  # noqa: PLR0911
+    """R84: el juez distingue acuerdo de correccion, con tres componentes y pesos declarados.
+
+    Un juez de una sola componente mide parecido, y parecido no es correccion. La ronda 80 midio el
+    eje de capacidad con ese instrumento y no pudo separar «el sistema no gana» de «el juez no ve la
+    diferencia».
+
+    Se comprueba: los tres componentes existen como modulos, el combinador los usa con los pesos
+    40/40/20 declarados, y el artefacto publica la puntuacion **por componente** —sin el desglose no
+    se puede auditar cual de los tres decidio—.
+    """
+    base = RAIZ / "python" / "hecate" / "runtime" / "task_judge_components"
+    if not base.is_dir():
+        return _falla(
+            "regla 84",
+            "no existe el paquete del juez multi-componente",
+            ["python/hecate/runtime/task_judge_components/"],
+        )
+    componentes = ("correccion", "razonamiento", "calibracion")
+    faltan = [c for c in componentes if not (base / f"{c}.py").is_file()]
+    if faltan:
+        return _falla("regla 84", "faltan componentes del juez", faltan)
+
+    combinador = RAIZ / "python" / "hecate" / "runtime" / "task_judge.py"
+    if not combinador.is_file():
+        return _falla("regla 84", "falta el combinador del juez", ["task_judge.py"])
+    plano = _plano(combinador.read_text(encoding="utf-8"))
+    for peso in ("0.4", "0.2"):
+        if peso not in plano:
+            return _falla(
+                "regla 84",
+                f"el combinador no declara el peso {peso}",
+                ["ADR 0113: 40 % correccion, 40 % razonamiento, 20 % calibracion"],
+            )
+    if "ece" not in plano:
+        return _falla(
+            "regla 84",
+            "el combinador no mide calibracion (ECE)",
+            ["sin ECE la calibracion es una etiqueta"],
+        )
+
+    artefacto = _json_de_ejemplos("judge-v81.json")
+    if not isinstance(artefacto, dict):
+        return _falla("regla 84", "falta el artefacto del juez", ["examples/judge-v81.json"])
+    filas = artefacto.get("tareas") or artefacto.get("filas") or []
+    if not filas:
+        return _falla("regla 84", "el artefacto del juez no trae tareas", ["judge-v81.json"])
+    primera = filas[0] if isinstance(filas[0], dict) else {}
+    for clave in ("correccion", "razonamiento", "calibracion"):
+        if clave not in primera:
+            return _falla(
+                "regla 84",
+                f"el artefacto no publica la componente «{clave}»",
+                ["sin desglose no se puede auditar cual decidio"],
+            )
+
+    print(f"  . juez multi-componente: 3/3 componentes y desglose en {len(filas)} tareas")
+    return True
+
+
+def regla_85_pool_v81() -> bool:  # noqa: PLR0911
+    """R85: el pool tiene dos Specialist activos, con nichos distintos y medidos.
+
+    R76 ya lo pedia y la ronda 80 lo dejo en `propuesta_con_ADR` porque los seis GGUF estaban ya en
+    el arnes. R85 convierte la excusa en obligacion: o hay dos, o hay un ADR con la ruta concreta.
+
+    Se comprueba que el informe **nombra al menos dos** y que los dos tienen **nicho distinto**. Dos
+    `Specialist` en `matematicas` no son dos: son uno con dos nombres.
+    """
+    ruta = RAIZ / "docs" / "benchmarks" / "pool-v81.md"
+    if not ruta.is_file():
+        return _falla("regla 85", "falta el informe del pool", ["docs/benchmarks/pool-v81.md"])
+    plano = _plano(ruta.read_text(encoding="utf-8"))
+
+    artefacto = _json_de_ejemplos("pool-v81.json")
+    if not isinstance(artefacto, dict):
+        return _falla("regla 85", "falta el artefacto del pool", ["examples/pool-v81.json"])
+    especialistas = artefacto.get("especialistas") or []
+    if len(especialistas) < 2:
+        bloqueado = artefacto.get("bloqueado") or {}
+        if bloqueado.get("adr"):
+            print(
+                "  . pool: "
+                f"{len(especialistas)} Specialist y el bloqueo declarado con ADR "
+                f"({bloqueado['adr']})"
+            )
+            return True
+        return _falla(
+            "regla 85",
+            f"el pool tiene {len(especialistas)} Specialist y R85 exige 2",
+            ["o se anade uno medido, o se declara el bloqueo con su ADR y su ruta de descarga"],
+        )
+
+    nichos = set()
+    for especialista in especialistas:
+        nicho = str(especialista.get("nicho") or "").strip()
+        if not nicho:
+            return _falla(
+                "regla 85",
+                f"el Specialist «{especialista.get('celula')}» no declara nicho",
+                ["un Specialist sin nicho es un nombre, no un rol"],
+            )
+        nichos.add(nicho)
+    if len(nichos) < 2:
+        return _falla(
+            "regla 85",
+            f"los {len(especialistas)} Specialist comparten {len(nichos)} nicho(s)",
+            ["dos Specialist en el mismo nicho son uno con dos nombres"],
+        )
+    if "nicho" not in plano:
+        return _falla(
+            "regla 85",
+            "el informe no publica los nichos",
+            ["docs/benchmarks/pool-v81.md"],
+        )
+
+    print(f"  . pool: {len(especialistas)} Specialist con {len(nichos)} nichos distintos")
+    return True
+
+
+def regla_86_capacidad_v81() -> bool:  # noqa: PLR0911
+    """R86: el eje de capacidad se mide con la arquitectura completa, y lo declara.
+
+    La cifra de 0/22 de la ronda 80 no es la medicion de la premisa: se tomo con el bus fuera del
+    camino, con un juez de una componente y con un solo `Specialist`. R86 exige que la medicion
+    nueva **diga con que arquitectura se tomo**, y que el desenlace se lea como nivel, no como
+    veredicto.
+
+    Tres condiciones:
+    1. El ADR 0115 existe y declara por que la cifra anterior no cerraba la pregunta.
+    2. El artefacto trae `bus_cableado`, `juez_componentes` y `specialist` —la arquitectura— junto a
+       las dos cifras del eje.
+    3. El nivel es uno de los tres de R82, y si no manifiesta, hay cuello.
+    """
+    if not _texto("docs/adr/0115-capacity-with-full-architecture.md"):
+        return _falla(
+            "regla 86",
+            "falta el ADR que declara con que arquitectura se mide la capacidad",
+            ["docs/adr/0115-capacity-with-full-architecture.md"],
+        )
+
+    artefacto = _json_de_ejemplos("eje-capacidad-v81.json")
+    if not isinstance(artefacto, dict):
+        return _falla(
+            "regla 86", "falta el artefacto del eje de capacidad", ["eje-capacidad-v81.json"]
+        )
+    for clave in ("solo_tejido", "solo_router", "arquitectura", "nivel"):
+        if clave not in artefacto:
+            return _falla(
+                "regla 86",
+                f"el artefacto no trae «{clave}»",
+                ["una cifra sin su arquitectura es la cifra de otro sistema"],
+            )
+    arquitectura = artefacto["arquitectura"]
+    for clave in ("bus_cableado", "juez_componentes", "specialist"):
+        if clave not in arquitectura:
+            return _falla(
+                "regla 86",
+                f"el artefacto no declara «{clave}» de la arquitectura",
+                ["R86: la medicion se hace con el sistema completo o no es la medicion"],
+            )
+    if int(arquitectura["juez_componentes"]) < 3:
+        return _falla(
+            "regla 86",
+            f"se midio con {arquitectura['juez_componentes']} componente(s) de juez",
+            ["con menos de tres no se distingue acuerdo de correccion (R84)"],
+        )
+
+    nivel = str(artefacto["nivel"])
+    if nivel not in NIVELES_R82:
+        return _falla(
+            "regla 86",
+            f"nivel «{nivel}» no es uno de los de R82",
+            ["manifiesta / manifiesta parcial / no manifiesta / no medida"],
+        )
+    if nivel != "manifiesta" and not str(artefacto.get("cuello") or "").strip():
+        return _falla(
+            "regla 86",
+            "el eje no manifiesta y no nombra el cuello",
+            ["un nivel sin cuello es una queja, no un diagnostico"],
+        )
+
+    print(
+        f"  . capacidad: {artefacto['solo_tejido']} / {artefacto['solo_router']} · "
+        f"nivel {nivel} · cuello {artefacto.get('cuello') or '—'}"
+    )
+    return True
+
+
+def regla_87_manifestacion_v81() -> bool:  # noqa: PLR0911
+    """R87: el veredicto es «cuanto», no «si», y las cuatro cifras viajan juntas.
+
+    R82 prohibio `artefacto`; R87 cierra la puerta que quedaba: un resumen que diga «no manifiesta»
+    sin eje y sin cuello es una omision, no un resumen.
+
+    Se comprueba que el informe de manifestacion trae **las cuatro filas completas** —cifra, nivel y
+    cuello— y que no resume el conjunto en un veredicto unico.
+    """
+    ruta = RAIZ / "docs" / "benchmarks" / "manifestacion-v81.md"
+    if not ruta.is_file():
+        return _falla(
+            "regla 87",
+            "falta el informe de manifestacion",
+            ["docs/benchmarks/manifestacion-v81.md"],
+        )
+    plano = _plano(ruta.read_text(encoding="utf-8"))
+
+    for eje in ("capacidad", "cobertura", "coherencia", "versatilidad"):
+        if eje not in plano:
+            return _falla("regla 87", f"el informe no trae el eje «{eje}»", ["los cuatro"])
+
+    if "cuello" not in plano:
+        return _falla(
+            "regla 87",
+            "el informe no tiene columna de cuello",
+            ["un eje que no manifiesta sin cuello no se puede accionar"],
+        )
+
+    prohibidas = ("veredicto: artefacto", "veredicto es artefacto", "el tejido no funciona")
+    for frase in prohibidas:
+        if frase in plano:
+            return _falla(
+                "regla 87",
+                f"el informe usa la frase prohibida «{frase}»",
+                ["R87: hay cuatro cifras, no un veredicto"],
+            )
+
+    artefacto = _json_de_ejemplos("manifestacion-v81.json")
+    if not isinstance(artefacto, dict):
+        return _falla("regla 87", "falta el artefacto de manifestacion", ["manifestacion-v81.json"])
+    ejes = artefacto.get("ejes") or {}
+    if len(ejes) < 4:
+        return _falla(
+            "regla 87",
+            f"el artefacto trae {len(ejes)} eje(s) y R87 exige 4",
+            sorted(ejes),
+        )
+    for nombre, datos in ejes.items():
+        if not isinstance(datos, dict):
+            return _falla("regla 87", f"el eje «{nombre}» no es un objeto", ["manifestacion-v81"])
+        if "nivel" not in datos:
+            return _falla("regla 87", f"el eje «{nombre}» no declara nivel", ["los tres de R82"])
+        if datos["nivel"] != "manifiesta" and not str(datos.get("cuello") or "").strip():
+            return _falla(
+                "regla 87",
+                f"el eje «{nombre}» no manifiesta y no nombra cuello",
+                ["el cuello es lo unico accionable de un eje que no manifiesta"],
+            )
+
+    print(f"  . manifestacion: {len(ejes)} ejes con cifra, nivel y cuello")
+    return True
+
+
+# ---------------------------------------------------------------- ronda 82 · R88 a R92
+
+
+def regla_88_capacidad_4_ejes() -> bool:  # noqa: PLR0911
+    """R88: los cuatro ejes de manifestacion pesan en la formula, y los pesos suman 1,00.
+
+    # Lo que comprueba, y por que son tres cosas
+
+    (a) Los cuatro items existen en `compute-capacity.py` y pesan **0,15 en total**. Si alguien los
+        anade con un peso simbolico, la cifra no cambia y el trabajo de la ronda sigue sin verse.
+    (b) **La suma de todos los pesos es 1,00**. Es el chequeo que delato el error de 0,17: una
+        formula cuyos pesos suman 0,98 no es una capacidad, es una suma parcial disfrazada.
+    (c) Cada artefacto de eje **declara su `formula` y trae los `valores`** para reproducir su
+        `estado`. Un estado que no se puede recalcular desde sus datos es un numero puesto a mano.
+
+    No comprueba que los ejes sean altos: comprueba que se miden y que cuentan. Subir la cifra no es
+    el objetivo de la regla; que la cifra no pueda subir sin medir, si.
+    """
+    ruta = RAIZ / "scripts" / "compute-capacity.py"
+    if not ruta.is_file():
+        return _falla("regla 88", "falta la formula de capacidad", ["scripts/compute-capacity.py"])
+    texto = ruta.read_text(encoding="utf-8")
+
+    ejes = {
+        "capacidad_solo_tejido": 0.06,
+        "cobertura_coste": 0.04,
+        "coherencia": 0.03,
+        "versatilidad": 0.02,
+    }
+    faltan = [clave for clave in ejes if f'"{clave}":' not in texto]
+    if faltan:
+        return _falla(
+            "regla 88",
+            f"faltan {len(faltan)} eje(s) en la formula",
+            faltan,
+        )
+
+    # (b) La suma de pesos, leida del propio modulo y no de una copia.
+    espacio = runpy.run_path(str(ruta))
+    pesos = espacio.get("PESOS") or {}
+    if not pesos:
+        return _falla("regla 88", "la formula no expone `PESOS`", ["compute-capacity.py"])
+    suma = sum(pesos.values())
+    if abs(suma - 1.0) > 0.005:
+        return _falla(
+            "regla 88",
+            f"los pesos suman {suma:.4f} y no 1,00",
+            [f"{clave}: {valor}" for clave, valor in sorted(pesos.items())],
+        )
+
+    peso_ejes = sum(pesos.get(clave, 0.0) for clave in ejes)
+    if abs(peso_ejes - 0.15) > 0.005:
+        return _falla(
+            "regla 88",
+            f"los cuatro ejes pesan {peso_ejes:.4f} y R88 exige 0,15",
+            sorted(ejes),
+        )
+
+    # (c) Cada artefacto se puede recalcular desde sus propios datos.
+    artefactos = {
+        "eje-capacidad-v82.json": "solo_tejido",
+        "eje-cobertura-v82.json": "router",
+        "eje-coherencia-v82.json": "usadas",
+        "eje-versatilidad-v82.json": "exigidas",
+    }
+    for nombre, clave_obligatoria in artefactos.items():
+        datos = _json_de_ejemplos(nombre)
+        if not datos:
+            return _falla("regla 88", f"falta el artefacto de eje `{nombre}`", [nombre])
+        if "estado" not in datos:
+            return _falla("regla 88", f"`{nombre}` no trae `estado`", [nombre])
+        if not str(datos.get("formula") or "").strip():
+            return _falla(
+                "regla 88",
+                f"`{nombre}` no declara la `formula` de su estado",
+                ["un estado sin formula no se puede reproducir"],
+            )
+        if clave_obligatoria not in (datos.get("valores") or {}):
+            return _falla(
+                "regla 88",
+                f"`{nombre}` no trae `{clave_obligatoria}` en `valores`",
+                sorted(datos.get("valores") or {}),
+            )
+        estado = float(datos["estado"])
+        if not 0.0 <= estado <= 1.0:
+            return _falla("regla 88", f"`{nombre}` tiene estado {estado} fuera de [0, 1]", [nombre])
+
+    print(
+        f"  . capacidad: 4 ejes con 0,15 de peso · los {len(pesos)} pesos suman {suma:.2f} · "
+        "cada artefacto declara su formula"
+    )
+    return True
+
+
+def regla_89_ruta_del_artefacto() -> bool:
+    """R89: la ruta pedida por el ticket y el artefacto entregado son cosas distintas.
+
+    # El hueco que cierra
+
+    La ronda 81 cerro 68 tickets y dejo **23 documentos sin escribir** cuyo contenido vivia
+    dentro de otro documento. El cierre decia `cerrado` porque el ticket citaba *un* artefacto, y
+    el verificador miraba si el fichero citado existia — no si era **el que el ticket pedia**.
+
+    Aqui se exige que el cierre distinga los dos campos, que un ticket consolidado declare con que
+    ADR se consolido y que ese ADR **nombre el contenido**. Renombrar un fichero no es consolidar:
+    si el contenido no esta, el ticket vuelve a estar abierto.
+    """
+    ruta = RAIZ / "examples" / "round-closure-v82.json"
+    if not ruta.is_file():
+        return _falla(
+            "regla 89",
+            "falta el cierre de la ronda 82",
+            ["examples/round-closure-v82.json"],
+        )
+    cierre = json.loads(ruta.read_text(encoding="utf-8"))
+    tickets = cierre.get("tickets") or cierre.get("cierre") or []
+    if not tickets:
+        return _falla("regla 89", "el cierre no trae tickets", ["round-closure-v82.json"])
+
+    sin_ruta: list[str] = []
+    consolidados_sin_adr: list[str] = []
+    for ticket in tickets:
+        ident = str(ticket.get("id") or ticket.get("ticket") or "?")
+        if "ruta_pedida" not in ticket:
+            sin_ruta.append(ident)
+            continue
+        if ticket.get("estado") != "consolidado":
+            continue
+        adr = str(ticket.get("adr_de_consolidacion") or "").strip()
+        if not adr:
+            consolidados_sin_adr.append(ident)
+            continue
+        ruta_adr = RAIZ / adr.replace("\\", "/")
+        if not ruta_adr.is_file():
+            consolidados_sin_adr.append(f"{ident} -> {adr} no existe")
+            continue
+        pedida = str(ticket.get("ruta_pedida") or "")
+        nombre = Path(pedida).stem
+        if nombre and nombre not in ruta_adr.read_text(encoding="utf-8"):
+            consolidados_sin_adr.append(f"{ident} -> el ADR no nombra `{nombre}`")
+
+    if sin_ruta:
+        return _falla(
+            "regla 89",
+            f"{len(sin_ruta)} ticket(s) sin `ruta_pedida`",
+            sin_ruta,
+        )
+    if consolidados_sin_adr:
+        return _falla(
+            "regla 89",
+            f"{len(consolidados_sin_adr)} consolidacion(es) sin ADR que nombre el contenido",
+            consolidados_sin_adr,
+        )
+
+    consolidados = sum(1 for t in tickets if t.get("estado") == "consolidado")
+    print(
+        f"  . artefactos: {len(tickets)} tickets con `ruta_pedida` · "
+        f"{consolidados} consolidado(s), todos con ADR que nombra el contenido"
+    )
+    return True
+
+
+def regla_90_r38_reformulada() -> bool:  # noqa: PLR0911
+    """R90: la capacidad se compara con el release donde cambio, y sin cambio se emite `.1`.
+
+    # La trampa que cierra
+
+    R38 pide **+2,00 puntos** contra el release anterior. Si el instrumento cambia, los dos numeros
+    no son comparables, y compararlos deja dos salidas falsas: decir que se cumple (comparando
+    cifras de varas distintas) o decir que no se cumple cuando en realidad no se ha medido nada.
+
+    Aqui se exige que el delta declare **contra que release** se compara y **si el instrumento
+    cambio**. Si cambio, la comparacion valida es contra el ultimo release con el **mismo**
+    instrumento. Y si tres rondas seguidas no mueven la cifra, la regla obliga a **declarar el
+    incumplimiento y emitir `.1`** en lugar de seguir estirando el `vX.Y.0`.
+    """
+    ruta = RAIZ / "examples" / "capacity-delta-v82.json"
+    if not ruta.is_file():
+        return _falla(
+            "regla 90",
+            "falta el delta de capacidad de la ronda 82",
+            ["examples/capacity-delta-v82.json"],
+        )
+    delta = json.loads(ruta.read_text(encoding="utf-8"))
+
+    for campo in ("contra", "instrumento_cambio", "delta", "umbral", "veredicto"):
+        if campo not in delta:
+            return _falla("regla 90", f"el delta no declara `{campo}`", ["capacity-delta-v82.json"])
+
+    if delta["instrumento_cambio"] and not delta.get("instrumento_anterior"):
+        return _falla(
+            "regla 90",
+            "el instrumento cambio y el delta no dice cual era el anterior",
+            ["sin eso, el delta compara varas distintas y no significa nada"],
+        )
+
+    veredicto = str(delta["veredicto"])
+    if veredicto not in {"cumple", "no cumple", "no medido"}:
+        return _falla(
+            "regla 90",
+            f"veredicto `{veredicto}` no es uno de cumple / no cumple / no medido",
+            ["un veredicto libre es una forma de no decidir"],
+        )
+
+    if veredicto == "cumple" and float(delta["delta"]) < float(delta["umbral"]):
+        return _falla(
+            "regla 90",
+            f"declara `cumple` con delta {delta['delta']} bajo el umbral {delta['umbral']}",
+            ["R38 no se afloja"],
+        )
+
+    if veredicto == "no cumple":
+        version = str(delta.get("version_emitida") or "")
+        if not version:
+            return _falla(
+                "regla 90",
+                "declara `no cumple` y no dice que version emite",
+                ["el incumplimiento se emite con `.1`, no se aparca"],
+            )
+        if not version.rsplit(".", maxsplit=1)[-1].startswith("1"):
+            return _falla(
+                "regla 90",
+                f"declara `no cumple` y emite `{version}`, que no es un `.1`",
+                ["una cifra que no sube no justifica un minor"],
+            )
+
+    print(
+        f"  . R38: contra {delta['contra']} · delta {delta['delta']} vs umbral "
+        f"{delta['umbral']} · {veredicto}"
+    )
+    return True
+
+
+def regla_91_bancos_ciegos() -> bool:  # noqa: PLR0911
+    """R91: dos bancos ciegos, de fuentes distintas, sellados **antes** de medir.
+
+    # Por que dos y de fuentes distintas
+
+    Los siete bancos anteriores eran **superconjuntos unos de otros** (`40 ⊆ 61 ⊆ 76`), asi que
+    confirmar en el segundo era confirmar lo ya confirmado en el primero. Dos bancos que comparten
+    origen no son dos replicas: son la misma con otro nombre.
+
+    # Por que el sello va antes
+
+    Un `sha256` calculado despues de medir no prueba nada: se puede recalcular sobre el banco
+    retocado. El sello se escribe **antes**, con el banco cerrado, y el script de medicion **se
+    niega a correr** si el sello no cuadra. Aqui se comprueba que los dos bancos tienen sello, que
+    los sellos son distintos, que las fuentes declaradas son distintas y que el resultado de la
+    medicion **cita el sello** que uso.
+    """
+    bancos: dict[str, dict] = {}
+    for nombre in ("ciego-1-v82.json", "ciego-2-v82.json"):
+        datos = _json_de_ejemplos(nombre)
+        if not datos:
+            return _falla("regla 91", f"falta el banco `{nombre}`", [nombre])
+        for campo in ("sello", "fuente", "tareas"):
+            if not datos.get(campo):
+                return _falla("regla 91", f"`{nombre}` no declara `{campo}`", [nombre])
+        if len(str(datos.get("sello") or "")) != 64:
+            return _falla(
+                "regla 91",
+                f"`{nombre}` tiene un sello que no es sha256 (64 hex)",
+                [str(datos.get("sello"))[:16] + "...", "un sello corto no sella nada"],
+            )
+        bancos[nombre] = datos
+
+    uno, dos = bancos["ciego-1-v82.json"], bancos["ciego-2-v82.json"]
+    if uno["sello"] == dos["sello"]:
+        return _falla(
+            "regla 91",
+            "los dos bancos tienen el mismo sello: son el mismo banco",
+            ["dos replicas del mismo banco no son dos replicas"],
+        )
+    if uno["fuente"] == dos["fuente"]:
+        return _falla(
+            "regla 91",
+            f"los dos bancos salen de la misma fuente `{uno['fuente']}`",
+            ["es el defecto de los siete bancos anteriores: superconjuntos"],
+        )
+
+    # El punto que de verdad importa: **disjuntos**. Los siete bancos anteriores eran
+    # superconjuntos unos de otros (`40 subset 61 subset 76`), asi que confirmar en el segundo era
+    # confirmar lo ya confirmado. Una particion disjunta lo impide por construccion.
+    ids_uno = set(uno.get("ids") or [])
+    ids_dos = set(dos.get("ids") or [])
+    if not ids_uno or not ids_dos:
+        return _falla(
+            "regla 91",
+            "un banco no publica sus ids, y sin ids no se puede comprobar la disjuncion",
+            ["ciego-1-v82.json", "ciego-2-v82.json"],
+        )
+    solape = ids_uno & ids_dos
+    if solape:
+        return _falla(
+            "regla 91",
+            f"los bancos comparten {len(solape)} tarea(s)",
+            sorted(solape),
+        )
+
+    # La medicion tiene que citar el sello del banco **del que sale**: los cuatro ejes se miden
+    # sobre el banco 1 y lo declaran. Citar el sello del banco 2 seria medir otro banco.
+    for nombre in (
+        "eje-capacidad-v82.json",
+        "eje-cobertura-v82.json",
+        "eje-coherencia-v82.json",
+        "eje-versatilidad-v82.json",
+    ):
+        datos = _json_de_ejemplos(nombre)
+        if not datos:
+            continue
+        if datos.get("sello") and datos["sello"] != uno["sello"]:
+            return _falla(
+                "regla 91",
+                f"`{nombre}` mide un banco con sello distinto al declarado",
+                [f"declarado {uno['sello'][:16]}...", f"medido   {str(datos['sello'])[:16]}..."],
+            )
+
+    print(
+        f"  . bancos ciegos: 2 sellados ({uno['sello'][:12]}..., {dos['sello'][:12]}...) · "
+        f"fuentes distintas · {int(uno['tareas'])} y {int(dos['tareas'])} tareas"
+    )
+    return _bancos_ciegos_de_la_generacion()
+
+
+def _bancos_ciegos_de_la_generacion() -> bool:  # noqa: PLR0911
+    """R91 y T29: hay dos bancos sellados **antes** de que exista ninguna respuesta.
+
+    # Por que hace falta un segundo par de bancos
+
+    `ciego-1-v82.json` y `ciego-2-v82.json` son **disjuntos** pero **no ciegos respecto a la
+    generacion**: se repartieron sobre `judge-tasks.json` cuando las 840 respuestas ya existian. El
+    ADR 0121 lo declara como ceguera **parcial**.
+
+    # Como se demuestra que el sello va antes
+
+    Con un campo del propio artefacto sellado: `respuestas_generadas: false`. Si alguien regenera el
+    banco despues de medir, ese campo cambia o el sello deja de cuadrar, y las dos cosas se notan.
+    Ademas se recalcula el `sha256` de las tareas y se compara con el publicado: un sello que solo
+    se escribe en un documento no sella nada.
+    """
+    nombres = ("banco-ciego-1-v82.json", "banco-ciego-2-v82.json")
+    temas: dict[str, set[str]] = {}
+    ids: dict[str, set[str]] = {}
+    for nombre in nombres:
+        datos = _json_de_ejemplos(nombre)
+        if not datos:
+            return _falla("regla 91 · T29", f"falta el banco `{nombre}`", [nombre])
+        if datos.get("respuestas_generadas") is not False:
+            return _falla(
+                "regla 91 · T29",
+                f"`{nombre}` no declara `respuestas_generadas: false`",
+                ["sin ese campo no consta que el sello preceda a la generacion"],
+            )
+        if datos.get("sellado_antes_de_generar") is not True:
+            return _falla(
+                "regla 91 · T29",
+                f"`{nombre}` no declara `sellado_antes_de_generar: true`",
+                [nombre],
+            )
+        if not datos.get("fecha_del_sello"):
+            return _falla("regla 91 · T29", f"`{nombre}` no fecha el sello", [nombre])
+        detalle = datos.get("detalle") or []
+        if not detalle:
+            return _falla("regla 91 · T29", f"`{nombre}` no lleva sus tareas", [nombre])
+        canonico = json.dumps(detalle, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        recalculado = hashlib.sha256(canonico.encode("utf-8")).hexdigest()
+        if recalculado != datos.get("sello"):
+            return _falla(
+                "regla 91 · T29",
+                f"`{nombre}` tiene un sello que no se reproduce desde sus tareas",
+                ["el banco se edito despues de sellar"],
+            )
+        temas[nombre] = set(datos.get("temas") or [])
+        ids[nombre] = {str(t["id"]) for t in detalle}
+
+    uno, dos = nombres
+    if ids[uno] & ids[dos]:
+        return _falla("regla 91 · T29", "los dos bancos de la fase 2 comparten tareas", [])
+    if temas[uno] & temas[dos]:
+        return _falla(
+            "regla 91 · T29",
+            f"los dos bancos comparten {len(temas[uno] & temas[dos])} tema(s)",
+            sorted(temas[uno] & temas[dos]),
+        )
+    print(
+        f"  . bancos ciegos de la generacion: 2 sellados antes de generar · "
+        f"{len(ids[uno])} y {len(ids[dos])} tareas · 0 ids y 0 temas compartidos"
+    )
+    return True
+
+
+def regla_92_control_negativo_por_eje() -> bool:  # noqa: PLR0911
+    """R92: cada eje medido lleva su control negativo, y el control puede tumbar el eje.
+
+    # Que es un control negativo aqui
+
+    Barajar lo que el eje supone que importa. Si tras barajar la señal **se mantiene igual**, lo que
+    se estaba midiendo no era esa señal: era el azar, el tamaño del banco o una fuga. El control no
+    es un adorno metodologico; es la unica prueba de que el eje mide algo.
+
+    # Los cuatro desenlaces, que no son dos
+
+    `efecto real` (la señal cae al barajar), `fragil` (cae poco o con poca potencia), `artefacto`
+    (no cae: lo medido no era la señal) y `sin control` (no se hizo). Este ultimo **no cuenta como
+    aprobado**: un eje sin control no se puede declarar.
+    """
+    ruta = RAIZ / "examples" / "control-negativo-v82.json"
+    if not ruta.is_file():
+        return _falla(
+            "regla 92",
+            "falta el control negativo de la ronda 82",
+            ["examples/control-negativo-v82.json"],
+        )
+    control = json.loads(ruta.read_text(encoding="utf-8"))
+    ejes = control.get("ejes") or {}
+    exigidos = ("capacidad", "cobertura_coste", "coherencia", "versatilidad")
+    faltan = [eje for eje in exigidos if eje not in ejes]
+    if faltan:
+        return _falla("regla 92", f"{len(faltan)} eje(s) sin control negativo", faltan)
+
+    validos = {
+        "efecto real",
+        "efecto real (negativo)",
+        "fragil",
+        "artefacto",
+        "sin control",
+    }
+    sin_control: list[str] = []
+    artefactos: list[str] = []
+    for eje, datos in ejes.items():
+        if not isinstance(datos, dict):
+            return _falla("regla 92", f"el control del eje `{eje}` no es un objeto", [eje])
+        desenlace = str(datos.get("desenlace") or "")
+        if desenlace not in validos:
+            return _falla(
+                "regla 92",
+                f"el eje `{eje}` tiene desenlace `{desenlace}`, que no es uno de los cuatro",
+                sorted(validos),
+            )
+        if desenlace == "sin control":
+            sin_control.append(eje)
+        elif desenlace == "artefacto":
+            artefactos.append(eje)
+        if desenlace != "sin control" and "senal_con_barajado" not in datos:
+            return _falla(
+                "regla 92",
+                f"el eje `{eje}` declara `{desenlace}` sin publicar la señal barajada",
+                ["un desenlace sin su cifra es una opinion"],
+            )
+
+    if sin_control:
+        return _falla(
+            "regla 92",
+            f"{len(sin_control)} eje(s) sin control: no se pueden declarar medidos",
+            sin_control,
+        )
+
+    # Cada eje tiene su documento, como pide el ADR 0122 §5. Un control que solo existe en un JSON
+    # no se lee: el documento es donde se explica que supuesto se destruyo y por que ese.
+    documentos = {
+        "capacidad": "control-negativo-capacidad-v82.md",
+        "cobertura_coste": "control-negativo-cobertura-v82.md",
+        "coherencia": "control-negativo-coherencia-v82.md",
+        "versatilidad": "control-negativo-versatilidad-v82.md",
+    }
+    faltan_docs = [
+        f"docs/benchmarks/{fichero}"
+        for fichero in documentos.values()
+        if not (RAIZ / "docs" / "benchmarks" / fichero).is_file()
+    ]
+    if faltan_docs:
+        return _falla(
+            "regla 92",
+            f"{len(faltan_docs)} documento(s) de control negativo sin escribir",
+            faltan_docs,
+        )
+
+    # Un `artefacto` **no tumba la ronda**: retira ese eje de la formula y lo declara. Lo que no se
+    # admite es que entre en la formula un eje cuyo barajado mantiene la senal sin decirlo, ni que
+    # un eje salga `sin control`, que es la ausencia de prueba disfrazada de resultado.
+    for eje in artefactos:
+        fichero = {
+            "capacidad": "eje-capacidad-v82.json",
+            "cobertura_coste": "eje-cobertura-v82.json",
+            "coherencia": "eje-coherencia-v82.json",
+            "versatilidad": "eje-versatilidad-v82.json",
+        }[eje]
+        artefacto = _json_de_ejemplos(fichero)
+        if artefacto and artefacto.get("entra_en_la_formula"):
+            return _falla(
+                "regla 92",
+                f"el eje `{eje}` es artefacto y sigue dentro de la formula",
+                ["un eje que no cae al barajar no puede aportar capacidad"],
+            )
+
+    print(
+        f"  . control negativo: {len(ejes)} ejes con su barajado · "
+        f"{sum(1 for d in ejes.values() if str(d.get('desenlace', '')).startswith('efecto real'))} "
+        f"efecto real · "
+        f"{sum(1 for d in ejes.values() if d.get('desenlace') == 'fragil')} fragil · "
+        f"{len(artefactos)} fuera de la formula"
+    )
+    return True
+
+
+COMPROBACIONES_BUS_CABLEADO = (("regla 83 · bus cableado en el camino", regla_83_bus_cableado),)
+COMPROBACIONES_JUEZ_MULTI = (("regla 84 · juez multi-componente", regla_84_juez_multi),)
+COMPROBACIONES_POOL_V81 = (("regla 85 · dos Specialist activos", regla_85_pool_v81),)
+COMPROBACIONES_CAPACIDAD_V81 = (("regla 86 · capacidad con arquitectura", regla_86_capacidad_v81),)
+COMPROBACIONES_MANIFESTACION_V81 = (("regla 87 · veredicto es cuanto", regla_87_manifestacion_v81),)
+COMPROBACIONES_CAPACIDAD_V82 = (("regla 88 · ejes en la formula", regla_88_capacidad_4_ejes),)
+COMPROBACIONES_RUTA_ARTEFACTO = (
+    ("regla 89 · ruta pedida vs artefacto", regla_89_ruta_del_artefacto),
+)
+COMPROBACIONES_R38_V82 = (("regla 90 · R38 reformulada", regla_90_r38_reformulada),)
+COMPROBACIONES_BANCOS_CIEGOS = (("regla 91 · dos bancos ciegos sellados", regla_91_bancos_ciegos),)
+COMPROBACIONES_CONTROL_NEGATIVO = (
+    ("regla 92 · control negativo por eje", regla_92_control_negativo_por_eje),
+)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -2481,6 +3373,46 @@ def main() -> int:
         "--solo-superioridad": (
             COMPROBACIONES_SUPERIORIDAD,
             "superioridad por construccion · ADR 0111 (R82)",
+        ),
+        "--solo-bus-cableado": (
+            COMPROBACIONES_BUS_CABLEADO,
+            "bus cableado en el camino HTTP · ADR 0112 (R83)",
+        ),
+        "--solo-juez-multi": (
+            COMPROBACIONES_JUEZ_MULTI,
+            "juez multi-componente · ADR 0113 (R84)",
+        ),
+        "--solo-pool-v81": (
+            COMPROBACIONES_POOL_V81,
+            "dos Specialist activos · ADR 0114 (R85)",
+        ),
+        "--solo-capacidad-v81": (
+            COMPROBACIONES_CAPACIDAD_V81,
+            "capacidad con arquitectura completa · ADR 0115 (R86)",
+        ),
+        "--solo-manifestacion-v81": (
+            COMPROBACIONES_MANIFESTACION_V81,
+            "veredicto es cuanto · ADR 0116 (R87)",
+        ),
+        "--solo-capacidad-4ejes": (
+            COMPROBACIONES_CAPACIDAD_V82,
+            "cuatro ejes en la formula · ADR 0118 (R88)",
+        ),
+        "--solo-ruta-artefacto": (
+            COMPROBACIONES_RUTA_ARTEFACTO,
+            "ruta pedida vs artefacto · ADR 0119 (R89)",
+        ),
+        "--solo-r38-reformulada": (
+            COMPROBACIONES_R38_V82,
+            "R38 contra el release donde cambio · ADR 0120 (R90)",
+        ),
+        "--solo-bancos-ciegos": (
+            COMPROBACIONES_BANCOS_CIEGOS,
+            "dos bancos ciegos sellados · ADR 0121 (R91)",
+        ),
+        "--solo-control-negativo": (
+            COMPROBACIONES_CONTROL_NEGATIVO,
+            "control negativo por eje · ADR 0122 (R92)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

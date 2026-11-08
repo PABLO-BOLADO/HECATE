@@ -1,0 +1,3552 @@
+{
+ "regla": "R57 · célula_sola_puede",
+ "umbral": 0.6,
+ "banco_de_celulas": [
+  "qwen2.5-0.5b",
+  "qwen2.5-coder-0.5b",
+  "smollm2-360m"
+ ],
+ "celulas_medidas": 3,
+ "por_que_tres": "el criterio solo necesita que ALGUNA celula resuelva; seis modelos por 80 tareas no caben en el presupuesto de horas de la fase sin aportar informacion nueva al criterio",
+ "llamadas": 480,
+ "bancos": {
+  "banco-ciego-1-v82.json": {
+   "sello": "a366b6f8e5f47991b8b9f06d689991dbfdaa98b9d361d3b740f109fd9bab749d",
+   "tareas": {
+    "P2B1-001": {
+     "qwen2.5-0.5b": {
+      "respuesta": "La fontanería es una actividad crucial en la vida diaria debido a sus beneficios significativos. Aquí te explico tres motivos por los que la fontanería es esencial:\n\n1. Mantenimiento de la salud: La fontanería es una actividad que requiere regularidad y atención.",
+      "confianza": 0.5066,
+      "ms": 5344.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Fontaneria importa en la vida diaria porque ayuda a reducir el consumo de combustible fósil, lo que puede reducir la cantidad de combustible que se utiliza para producir energía renovable.\n\n2. Fontaneria importa en la vida diaria porque ayuda a reducir el",
+      "confianza": 0.5843,
+      "ms": 5256.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Fontaneria es una actitud que se puede tener en la vida, y es importante tener una perspectiva.\n\n2. La perspectiva es la capacidad de decir y decirlo, y es importante tener una perspectiva.\n\n3. La perspect",
+      "confianza": 0.4011,
+      "ms": 4375.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5843,
+     "celula_sola_puede": false
+    },
+    "P2B1-002": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en la fontanería es la falta de un cinturón de seguridad adecuado. Este cinturón es crucial para proteger a los trabajadores durante el proceso de lavado de agua y el lavado de la fosa. Sin un cinturón de seguridad adecu",
+      "confianza": 0.4763,
+      "ms": 5167.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre fontanería puede ser causado por varios factores, incluyendo:\n\n1. **Incompatibilidad de materiales**: Los materiales de fontanería pueden no ser compatibles con las herramientas de fabricación. Por ejemplo, un material de metal puede no ser compatible con un material",
+      "confianza": 0.4901,
+      "ms": 5241.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error comun sobre fontaneria es un error que se producirá cuando se haga un error en la compilación de un programa. Esto puede ser un error de compilación, de lenguaje, o de compilación y lenguaje.",
+      "confianza": 0.4681,
+      "ms": 4235.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4901,
+     "celula_sola_puede": false
+    },
+    "P2B1-003": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con la fontanería en casa:\n\n1. **Identifica el lugar de la fontanería:**\n   - Comienza por verificar si la fontanería está ubicada en tu hogar. Puedes hacer esto en tu casa principal",
+      "confianza": 0.5686,
+      "ms": 5078.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender las características de la fontanería**: Primero, debes entender las características básicas de la fontanería, como su tamaño, tipo de material, la ubicación, la duración y el tipo de servicio que ofrece. Esto es fundamental para determinar qué pasos necesitas",
+      "confianza": 0.4341,
+      "ms": 5274.9,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Encontrar la cantidad de libros que deseas comprar en un árbol.\n2. Comenzar a comprar libros en un árbol.\n3. Comenzar a comprar libros en un árbol.",
+      "confianza": 0.4893,
+      "ms": 3710.5,
+      "tokens": 57
+     },
+     "mejor_celula": 0.5686,
+     "celula_sola_puede": false
+    },
+    "P2B1-004": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En la fontanería, hay dos tipos principales de sistemas: los sistemas de ventilación natural y los sistemas de ventilación mecánica.\n\n1. Ventilación Natural: Este es el sistema más común y tradicional en la fontanería. Se basa en la presión de aire natural, que es",
+      "confianza": 0.493,
+      "ms": 5124.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Enfoques habituales en fontanería:\n\n1. **Estructura de la obra**: Los enfoques habituales incluyen la estructura de la obra, la ubicación, la calidad de la construcción, la eficiencia, la seguridad, la eficiencia energética, la eficiencia",
+      "confianza": 0.444,
+      "ms": 5204.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En fontaneria, hay varias enfoques habituales que podemos comparar. En primera línea, hay un enfoque de \"Sin Fronteras\" que es un enfoque de \"Sin Fronteras\" que no tiene fronteras",
+      "confianza": 0.3959,
+      "ms": 4130.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.493,
+     "celula_sola_puede": false
+    },
+    "P2B1-005": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para una fontanería, la herramienta más básica y necesaria es una taza de agua. Esta es la herramienta que se utiliza para liberar el agua del agua de la caja de la fontanería y para mantener el agua caliente.\n\nPara una fontanería que se utiliza para la limpie",
+      "confianza": 0.3664,
+      "ms": 5100.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para fontanería, la herramienta que se necesita es la herramienta de planificación de obras.",
+      "confianza": 0.4182,
+      "ms": 1874.8,
+      "tokens": 22
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que hace falta para fontaneria y para que sirve cada una es la fonta.",
+      "confianza": 0.5813,
+      "ms": 2089.3,
+      "tokens": 29
+     },
+     "mejor_celula": 0.5813,
+     "celula_sola_puede": false
+    },
+    "P2B1-006": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de fontaneria a alguien que no sabe nada del tema. \n\nUn fontanero es un dispositivo que se utiliza para liberar y almacenar agua en un sistema de agua potable. Es un dispositivo que se utiliza para liberar y almacen",
+      "confianza": 0.4999,
+      "ms": 5033.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre un concepto de fontaneria que no se entienda.",
+      "confianza": 0.5194,
+      "ms": 2094.4,
+      "tokens": 25
+     },
+     "smollm2-360m": {
+      "respuesta": "Un concepto de fontaneria es una forma de crear un diseño que se utiliza para crear un diseño de un diseño de diseño de diseño de diseño de diseño de diseño de diseño de diseño de diseño de diseño de diseño de diseño",
+      "confianza": 0.5297,
+      "ms": 4472.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5297,
+     "celula_sola_puede": false
+    },
+    "P2B1-007": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde una fontanería evita un problema caro puede ser el caso de una empresa que está experimentando un problema de inestabilidad en su infraestructura de energía eléctrica. \n\nEn este caso, la empresa podría estar experimentando un problema de inestabilidad en su sistema de energía",
+      "confianza": 0.4814,
+      "ms": 4930.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de realizar casos reales. Sin embargo, puedo proporcionarte una descripción de un caso real donde fontaneria evita un problema caro.\n\nUn caso real donde fontaneria evita un problema caro puede ser el caso de una empresa que",
+      "confianza": 0.6728,
+      "ms": 5178.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde fontaneria evita un problema caro es el caso de un equipo de hércules que se encuentra en un lugar de la costa de un equipo de hércules que se encuentra en un lugar de la costa",
+      "confianza": 0.5147,
+      "ms": 4120.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6728,
+     "celula_sola_puede": true
+    },
+    "P2B1-008": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Basándome en la información que tengo, aquí tienes una breve resume en cinco lineas para aprender la fontanería desde cero:\n\n1. **Introducción**: La fontanería es una técnica de lavado de ropa que se utiliza en la cocina.\n\n2. **Objetivo**: El objetivo",
+      "confianza": 0.4548,
+      "ms": 5199.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Hola! Estoy aquí para ayudarte a aprender fontanería desde cero. ¿En qué puedo ayudarte hoy?",
+      "confianza": 0.6656,
+      "ms": 2134.1,
+      "tokens": 27
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende fontaneria desde cero.",
+      "confianza": 0.8697,
+      "ms": 1593.6,
+      "tokens": 23
+     },
+     "mejor_celula": 0.8697,
+     "celula_sola_puede": true
+    },
+    "P2B1-009": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Electricidad domestica es fundamental en la vida diaria por varias razones:\n\n1. Consumo eléctrico: La vida diaria depende de la electricidad para funcionar. La electricidad es la base para la vida diaria, desde la luz y el agua hasta la energía para el transporte y la",
+      "confianza": 0.4408,
+      "ms": 5147.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Electricidad domestica importa en la vida diaria porque es una fuente de energía que proporciona energía a los hogares y personas que necesitanla. Sin ella, no se puede alimentar ni dormir, lo que puede afectar la calidad de vida y la salud de los individuos.",
+      "confianza": 0.4236,
+      "ms": 5073.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Electricidad domestica es una oportunidad para reducir el costo de la vida.\n2. La electricidad es una oportunidad para reducir el consumo de energía en el hogar.\n3. Electricidad domestica es una oportunidad para redu",
+      "confianza": 0.5197,
+      "ms": 4148.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5197,
+     "celula_sola_puede": false
+    },
+    "P2B1-010": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en la electricidad domestica puede ser la falta de un circuito de corriente eléctrica. Este error puede ser causado por varios factores, incluyendo:\n\n1. Problemas con la corriente eléctrica: La corriente eléctrica puede ser baja o",
+      "confianza": 0.5281,
+      "ms": 5112.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error común en electricidad domestica es el uso de combustibles fósiles, como gas natural, que pueden causar daños significativos a la salud y la salud física de los usuarios. Aquí te presento algunos puntos clave sobre este error y cómo evitarlo:\n\n1. **Consumo de combust",
+      "confianza": 0.4831,
+      "ms": 4941.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en el uso de electricidad domestica es el consumo de energía más altura que se desea. Esto puede ser un error en la carga de energía, el consumo de energía en el hogar, o el consumo de energ",
+      "confianza": 0.4294,
+      "ms": 4073.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5281,
+     "celula_sola_puede": false
+    },
+    "P2B1-011": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con la electricidad en casa:\n\n1. **Identifica la ubicación de la electricidad**: Incluye la casa, el edificio, la planta, el dormitorio, el baño, el pasillo y cualquier otro espacio que pueda tener",
+      "confianza": 0.4521,
+      "ms": 5198.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprueba tu electricidad**: Primero, asegúrate de que tu electricidad está activa. Esto puede ser verificada en tu tarjeta de crédito o en tu dispositivo inteligente.\n\n2. **Comprueba tu conexión a internet**: Una vez que tu electricidad está activa",
+      "confianza": 0.507,
+      "ms": 4951.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Envolver la electricidad en el hogar:\n   - Envolver la electricidad en el hogar es un proceso de inicio y incluso siempre es un proceso de inicio.\n   - Envolver la electricidad en el hogar es",
+      "confianza": 0.4384,
+      "ms": 3985.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.507,
+     "celula_sola_puede": false
+    },
+    "P2B1-012": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Compara dos enfoques habituales en electricidad domestica y comunique cual es la mejor opción y por qué:\n\n1. Enfoque de la electricidad en la casa:\n   - Enfoque basado en la electricidad en la casa es el más común en la mayoría de los países. Esta",
+      "confianza": 0.4247,
+      "ms": 5064.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Enfoques habituales en electricidad domestica:\n\n1. **Costo de energía**: Los precios de energía domestica pueden variar dependiendo de la ubicación, el tipo de instalación, la cantidad de personas y el tipo de servicio. Los precios pueden ser bajos en algunas regiones, pero pueden",
+      "confianza": 0.4532,
+      "ms": 5247.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los enfoques habituales en electricidad domestica son:\n\n1. **Tesla en el Estado de Sonora**: La Tesla está en el Estado de Sonora, un estado en el norte de Mexico. Esta ciudad tiene un",
+      "confianza": 0.4367,
+      "ms": 3998.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4532,
+     "celula_sola_puede": false
+    },
+    "P2B1-013": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para una electricidad domestica, la herramienta mínima necesaria es una caja de alimentación. Esta herramienta es la principal parte de la electricidad y es responsable de la distribución y la carga de la energía eléctrica. Aquí te dejo algunos puntos clave sobre la caja de aliment",
+      "confianza": 0.4604,
+      "ms": 5166.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para electricidad domestica, la herramienta mínima que necesitas es un motor eléctrico.",
+      "confianza": 0.5173,
+      "ms": 1820.0,
+      "tokens": 22
+     },
+     "smollm2-360m": {
+      "respuesta": "El herramienta minima que hace falta para electricidad domestica es la tecla de la tecla de la tecla de la tecla de la tecla de la tecla de la tecla de la tecla de la tecla de la",
+      "confianza": 0.6474,
+      "ms": 4115.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6474,
+     "celula_sola_puede": true
+    },
+    "P2B1-014": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de electricidad domestica a alguien que no sabe nada del tema. \n\nElectricidad domestica es la energía que se genera y consume en la casa, en el hogar, en el edificio, en el restaurante o en cualquier otro lugar",
+      "confianza": 0.5176,
+      "ms": 5052.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos electrónicos domesticos que no conoces.",
+      "confianza": 0.5524,
+      "ms": 1965.0,
+      "tokens": 24
+     },
+     "smollm2-360m": {
+      "respuesta": "El concepto de electricidad domestica es un tipo de electricidad que se utiliza para manejar el cuidado y el cuidado de los habitantes de un hogar o un hogar de habitantes. Esto es importante para que los habitantes de un hogar teng",
+      "confianza": 0.4381,
+      "ms": 4046.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5524,
+     "celula_sola_puede": false
+    },
+    "P2B1-015": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde la electricidad domestica evita un problema caro puede ser el caso de la instalación de un sistema de reacción de calor (RCC) en un hogar. Este sistema es una solución eficiente y costosa para reducir el consumo de energía en un hogar.\n\nEl RCC",
+      "confianza": 0.4687,
+      "ms": 5042.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de realizar casos reales o realizar investigaciones. Sin embargo, puedo proporcionarte una descripción de un caso real donde electricidad domestica evita un problema caro.\n\nUn caso real donde electricidad domestica evita un problema caro puede ser",
+      "confianza": 0.6676,
+      "ms": 4950.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde electricidad domestica evita un problema caro es el caso de la casa de Juan, un hombre de 30 años. Juan estaba en una casa de 1000 habitaciones y estaba en el hogar de un",
+      "confianza": 0.4844,
+      "ms": 4191.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6676,
+     "celula_sola_puede": true
+    },
+    "P2B1-016": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understanding Basic Concepts**: Learn about the basics of electricity, including voltage, current, and resistance.\n\n2. **Basic Tools**: Learn how to use basic tools like a voltmeter, ammeter, and a multimeter.\n\n3. **Basic Calculations**: Learn how to perform basic calculations like voltage,",
+      "confianza": 0.5384,
+      "ms": 5030.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Electricidad domestica desde cero: Un proceso que requiere una serie de pasos, desde la instalación de electricos y la instalación de la electricidad eléctrica. Los pasos incluyen la instalación de los dispositivos eléctricos, la instalación de la electricidad",
+      "confianza": 0.4026,
+      "ms": 4990.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende electricidad domestica desde cero.",
+      "confianza": 0.8349,
+      "ms": 1582.3,
+      "tokens": 24
+     },
+     "mejor_celula": 0.8349,
+     "celula_sola_puede": true
+    },
+    "P2B1-017": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Cocinar diaria es fundamental en la vida diaria porque:\n\n1. Mantén la salud: La cocina es una actividad física intensiva que ayuda a mantener la salud física y mental. Es una forma de combinar ejercicio y alimentación para mantener un equilibrio entre las dos.\n\n2. Mejora la",
+      "confianza": 0.4455,
+      "ms": 5062.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Facilita la organización y la organización de la vida diaria.\n2. Facilita la organización y la organización de la vida diaria.\n3. Facilita la organización y la organización de la vida diaria.",
+      "confianza": 0.6899,
+      "ms": 3991.5,
+      "tokens": 49
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Cocina importa en la vida diaria para que el hombre sea más atractivo y más beneficioso.\n2. El cocinar es una actitud que puede ser muy beneficiosa para el hombre, si el hombre es muy",
+      "confianza": 0.3586,
+      "ms": 4184.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6899,
+     "celula_sola_puede": true
+    },
+    "P2B1-018": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en la cocina diaria es la falta de preparación de ingredientes frescos y de calidad. Esto puede suceder por varias razones, como la falta de tiempo, la falta de tiempo para preparar y cocinar, o la falta de conocimiento sobre cómo preparar ingredientes frescos",
+      "confianza": 0.5356,
+      "ms": 4956.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error común en cocina diaria es el uso de ingredientes inadecuados o incompatibles con los ingredientes necesarios para la cocina. Esto puede llevar a problemas de salud, enfermedades, y incluso dañar la cocina.\n\nPara evitar este error, es importante seguir estos pasos:\n\n1",
+      "confianza": 0.4734,
+      "ms": 5102.9,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error comun en cocina diaria es un error que se producirá cuando se hacen algunos cambios en la código de la cocina. Esto puede ser como un error de código de programación o de código",
+      "confianza": 0.4514,
+      "ms": 4012.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5356,
+     "celula_sola_puede": false
+    },
+    "P2B1-019": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con cocina diaria en casa:\n\n1. **Planificación de la cocina diaria:**\n   - **Identifica los ingredientes necesarios:** Es importante tener en cuenta qué ingredientes necesitas para preparar tu comida diaria. Esto puede",
+      "confianza": 0.5415,
+      "ms": 4967.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender las instrucciones**: Primero, debes entender las instrucciones básicas de cocina diaria. Esto incluye cómo hacer las cosas, cómo preparar alimentos, cómo hacer las cosas con utensilios, cómo hacer las cosas con bebidas, etc.\n\n2. **Plan",
+      "confianza": 0.459,
+      "ms": 5089.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Compartir: Encontrar las oportunidades de comunicarse con otra persona en casa o en otro lugar.\n\n2. Compartir: Compartir con otra persona en casa o en otro lugar.\n\n3. Compartir",
+      "confianza": 0.4838,
+      "ms": 4004.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5415,
+     "celula_sola_puede": false
+    },
+    "P2B1-020": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En la cocina diaria, hay dos enfoques comunes: la preparación de alimentos y la preparación de platos. Ambos son fundamentales para la preparación de alimentos y la preparación de platos, respectivamente.\n\n1. Preparación de alimentos:\n   - Preparación de alimentos",
+      "confianza": 0.572,
+      "ms": 5095.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En cocina diaria, hay varios enfoques habituales que pueden ser útiles para mejorar la calidad de la comida. Aquí te presento algunos de los principales:\n\n1. **Preparación**: La preparación es fundamental para la calidad de la comida. Asegúrate de que todos los ingredientes",
+      "confianza": 0.5563,
+      "ms": 5032.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En cuanto a dos enfoques habituales en cocina diaria, mejoríamos los de la otra. La primera es la \"Creamy Garlic and Chili Soup\" que está en la lista de las mejores enfoques. Esta es una oport",
+      "confianza": 0.3374,
+      "ms": 4038.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.572,
+     "celula_sola_puede": false
+    },
+    "P2B1-021": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para una cocina diaria, la herramienta más básica y necesaria es una taza de cocina. Esta es la herramienta más básica y es suficiente para hacer una taza de café, una taza de té, una taza de agua, una taza de agua caliente, una taza de agua",
+      "confianza": 0.4365,
+      "ms": 5031.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para cocina diaria, necesitas una herramienta minima que pueda:\n\n1. **Preparación de alimentos**: La cocina requiere preparar alimentos de manera precisa y segura. Utiliza utensilos de cocina adecuados y adecuados para cada tipo de alimentos.\n\n2. **Control de temperatura",
+      "confianza": 0.4036,
+      "ms": 4960.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que me recomiendo para cocina diaria es la cucharada de papel. Es una cucharada de papel que puede ser usada para cocinar, cocinar, cocinar, y para hacer cosechas. Es una",
+      "confianza": 0.4188,
+      "ms": 4028.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4365,
+     "celula_sola_puede": false
+    },
+    "P2B1-022": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, puedo explicar un concepto de cocina diaria a alguien que no sabe nada del tema. \n\nLa cocina diaria es una parte fundamental de la cocina, es decir, la comida que se prepara y se comienza a comer en el hogar. Es una parte importante de la cocina porque:",
+      "confianza": 0.5061,
+      "ms": 5039.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo conocimientos personales ni experiencias personales. Sin embargo, puedo proporcionarte un concepto de cocina diaria que podría ser útil para alguien que no sabe nada del tema:\n\n\"La cocina diaria es un proceso de preparación y distribución de alimentos a",
+      "confianza": 0.6018,
+      "ms": 4770.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Cocina diaria es una cosa que es importante tener en cuenta, ya que es una forma de manejar las diferencias y el desarrollo de la vida. En este momento, ya no sabes nada sobre la cocina,",
+      "confianza": 0.4006,
+      "ms": 4224.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6018,
+     "celula_sola_puede": true
+    },
+    "P2B1-023": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Cocinar diaria evita un problema caro puede ser un enfoque innovador y efectivo en muchas situaciones. Aquí hay un ejemplo de cómo se puede hacer:\n\n1. **Preparación de la comida**: En lugar de preparar una comida diaria en casa, se puede preparar",
+      "confianza": 0.4317,
+      "ms": 5191.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de realizar casos reales o realizar acciones humanas. Sin embargo, puedo proporcionarte una idea de un caso real donde cocina diaria evita un problema caro.\n\nSupongamos que una empresa de cocina diaria tiene una empresa de cocina de cocina",
+      "confianza": 0.5256,
+      "ms": 5008.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde cocina diaria evita un problema caro es el caso de un niño que no está en el hogar, pero está en un hogar en un país donde los precios son muy altos. El niño tiene una",
+      "confianza": 0.4431,
+      "ms": 4129.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5256,
+     "celula_sola_puede": false
+    },
+    "P2B1-024": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. Comienza con la preparación de ingredientes básicos, como pan, sal, aceite, y queso.\n2. Aprende a hacer la salsa de tomate y el queso de queso blanco.\n3. Comienza a hacer la salsa de tomate y el queso de qu",
+      "confianza": 0.3873,
+      "ms": 5108.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Hola! Estoy aquí para ayudarte a aprender cocina diaria desde cero. ¿Cómo puedo ayudarte hoy?",
+      "confianza": 0.6821,
+      "ms": 2085.2,
+      "tokens": 26
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende cocina diaria desde cero.",
+      "confianza": 0.8611,
+      "ms": 1587.4,
+      "tokens": 24
+     },
+     "mejor_celula": 0.8611,
+     "celula_sola_puede": true
+    },
+    "P2B1-025": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Jardinería es una actividad que importa en la vida diaria por varias razones:\n\n1. Desarrollo de habilidades: Jardinería requiere habilidades de creación, organización, planificación y gestión. Estas habilidades son cruciales para el desarrollo de habilidades globales y",
+      "confianza": 0.5509,
+      "ms": 5294.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Jardinería importa en la vida diaria porque ayuda a reducir la cantidad de agua que se consume en la vida diaria.\n2. Jardinería importa en la vida diaria porque ayuda a reducir la cantidad de carbono que se consume en la vida diaria.\n3",
+      "confianza": 0.6302,
+      "ms": 4795.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Jardineria es una cosa importante para la vida diaria.\n2. Jardineria es una cosa importante para la vida diaria.\n3. Jardineria es una cosa importante para la vida diaria.",
+      "confianza": 0.6512,
+      "ms": 3878.8,
+      "tokens": 60
+     },
+     "mejor_celula": 0.6512,
+     "celula_sola_puede": true
+    },
+    "P2B1-026": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en jardinería es la falta de un buen equipaje. Este error puede ser causado por varias razones, incluyendo:\n\n1. No tener suficientes elementos de seguridad: Si no tienes suficientes elementos de seguridad como un cinturón de seguridad, un cint",
+      "confianza": 0.4245,
+      "ms": 5105.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre jardinería es que los niños pueden tener dificultades para encontrar y usar los objetos de jardinería. Esto puede ser debido a una falta de conocimiento sobre la estructura y la ubicación de los objetos de jardinería, o a una falta de habilidades de",
+      "confianza": 0.4536,
+      "ms": 5227.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error comun sobre jardineria es un error que se producirá cuando se haga un error en algún lado de la aplicación. Esto puede ser un error en la compilación, la desarrollación, o la configuración de la",
+      "confianza": 0.4882,
+      "ms": 4150.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4882,
+     "celula_sola_puede": false
+    },
+    "P2B1-027": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con jardinería en casa:\n\n1. **Conoce tu espacio**: Antes de comenzar con la jardinería, es importante conocer tu espacio. Esto incluye la ubicación, la cantidad de espacio disponible y la naturaleza",
+      "confianza": 0.5825,
+      "ms": 5151.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Planificación**: Antes de comenzar, es importante planificar tu jardinería. Esto incluye definir tus objetivos, las áreas que necesitas, y cómo organizarlos. Esto puede incluir la creación de un plan de diseño, la selección de materiales, y",
+      "confianza": 0.4793,
+      "ms": 5183.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Encontrar la tienda de jardineria en tu casa.\n2. Encontrar la tienda de jardineria con la cantidad de plantas que deseas.\n3. Encontrar la tienda de jardineria con la cantidad de pied",
+      "confianza": 0.4931,
+      "ms": 4153.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5825,
+     "celula_sola_puede": false
+    },
+    "P2B1-028": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En la jardinería, hay dos tipos de estrategias comunes: la \"estrategia de la planta\" y la \"estrategia de la planta y árboles\".\n\n1. Estrategia de la planta: Esta estrategia se basa en la creación de un ent",
+      "confianza": 0.5094,
+      "ms": 4874.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En jardinería, hay varios enfoques habituales que pueden ser útiles para mejorar la eficiencia y la eficiencia de los productos. Aquí te presento algunos de los principales:\n\n1. **Eco-Friendly Practices**: La jardinería es una de las áreas más ef",
+      "confianza": 0.4798,
+      "ms": 5110.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En lo que estamos hablando, hay varias enfoques habituales en jardineria. En uno, hay un enfoque de \"la planta en el sol\" que está muy importante para el uso de la planta en el sol. Esto es un en",
+      "confianza": 0.3371,
+      "ms": 4090.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5094,
+     "celula_sola_puede": false
+    },
+    "P2B1-029": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para jardinería, la herramienta más básica y necesaria es una pala. La pala es una herramienta de madera que se utiliza para mover y apilar hojas y plantas. Es importante tener una pala para mover hojas y plantas de manera eficiente y segura,",
+      "confianza": 0.4005,
+      "ms": 5070.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para jardinería, la herramienta mínima que necesitas es un plato de cocina.",
+      "confianza": 0.4572,
+      "ms": 1909.2,
+      "tokens": 22
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima para jardineria es la planta de lima. La planta de lima es una planta de lima que se utiliza para limpiar el agua y para limpiar el cuerpo de los plantas. La planta de lima",
+      "confianza": 0.4634,
+      "ms": 4101.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4634,
+     "celula_sola_puede": false
+    },
+    "P2B1-030": {
+     "qwen2.5-0.5b": {
+      "respuesta": "¡Claro! Entender un concepto de jardinería puede ser un desafío, pero no es imposible. Aquí te dejo un breve esquema de cómo podrías explicar un concepto de jardinería a alguien que no sabe nada:\n\n1. **Introdu",
+      "confianza": 0.6143,
+      "ms": 4943.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos de jardinería que no conoces.",
+      "confianza": 0.5892,
+      "ms": 2064.9,
+      "tokens": 24
+     },
+     "smollm2-360m": {
+      "respuesta": "Un jardineria es una criptografía que espera a un usuario que no sabe nada del tema. Esto es un concepto de jardineria que espera a un usuario que no sabe nada del tema, pero no",
+      "confianza": 0.4702,
+      "ms": 4117.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6143,
+     "celula_sola_puede": true
+    },
+    "P2B1-031": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde jardinería evita un problema caro puede ser el caso de la construcción de un edificio. En este caso, la jardinería puede ser vista como un componente crucial en la construcción de un edificio, ya que:\n\n1. **Seguridad y seguridad**: La jard",
+      "confianza": 0.484,
+      "ms": 4942.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de realizar casos reales. Sin embargo, puedo proporcionarte una descripción de un caso real donde jardinería evita un problema caro.\n\nSupongamos que una empresa de jardinería está buscando un espacio para una nueva planta",
+      "confianza": 0.5801,
+      "ms": 5393.9,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde jardineria evita un problema caro es el caso de un equipo de agricultores que estaba cultivando un planto de alta calidad en un árbol de 1000000000000000",
+      "confianza": 0.4308,
+      "ms": 4147.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5801,
+     "celula_sola_puede": false
+    },
+    "P2B1-032": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Learn the basics of gardening**: Understand the basics of plants, soil, and the environment.\n\n2. **Research local plants**: Learn about the plants native to your area and their characteristics.\n\n3. **Choose the right plants**: Select plants that are suitable for your climate and soil conditions.\n\n4. **Plan",
+      "confianza": 0.5174,
+      "ms": 5031.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Hola! Estoy aquí para ayudarte a aprender jardinería desde cero. ¿En qué puedo ayudarte hoy?",
+      "confianza": 0.7068,
+      "ms": 2328.3,
+      "tokens": 28
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende jardineria desde cero.",
+      "confianza": 0.8778,
+      "ms": 1600.8,
+      "tokens": 24
+     },
+     "mejor_celula": 0.8778,
+     "celula_sola_puede": true
+    },
+    "P2B1-033": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Costura es una actividad que importa en la vida diaria por varias razones:\n\n1. Es un trabajo de trabajo: Costura es un tipo de trabajo laboral que requiere habilidades de creatividad, ingeniería y habilidades de trabajo en equipo. Esto significa que es un trabajo que se realiza",
+      "confianza": 0.4592,
+      "ms": 5043.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Costura importa en la vida diaria porque ayuda a mantener la salud y la salud física de los individuos. Esto incluye la conservación de la temperatura, la hidratación, la hidratación de los músculos, la hidratación de los nervios, la",
+      "confianza": 0.4943,
+      "ms": 5046.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Costura importa en la vida diaria porque es un aspecto importante para la salud y la vida.",
+      "confianza": 0.49,
+      "ms": 1869.2,
+      "tokens": 28
+     },
+     "mejor_celula": 0.4943,
+     "celula_sola_puede": false
+    },
+    "P2B1-034": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en la costura y como evitarlo puede ser la falta de conocimiento sobre las técnicas y procedimientos necesarios para realizar una costura precisa y eficiente. Aquí te dejo algunos pasos que puedes seguir para evitar este error:\n\n1. **Revisar las instrucciones**:",
+      "confianza": 0.5261,
+      "ms": 4873.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error común en la costura es la falta de control y la falta de seguimiento de los costos. Esto puede resultar en un costo excesivo, que puede afectar la eficiencia de la producción y la calidad de la materia.\n\nPara evitar este error, es importante tener una estrategia",
+      "confianza": 0.475,
+      "ms": 5087.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error comun sobre costura es un error que se producirá cuando se haga un error en la código de un programa. Esto puede ser un error de código, de la lógica, o de la estructura de un program",
+      "confianza": 0.4438,
+      "ms": 4112.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5261,
+     "celula_sola_puede": false
+    },
+    "P2B1-035": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con la costura en casa:\n\n1. **Preparación de la materia prima**: Primero, asegúrate de tener todos los materiales necesarios. Esto incluye cinta, cinta de corte, cinta de corte",
+      "confianza": 0.539,
+      "ms": 5132.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Planificación**: Antes de comenzar, es importante planificar tu casa. Esto incluye definir tus objetivos, las áreas que necesitas, y cómo organizar tu espacio. Esto puede ayudarte a determinar qué materiales necesitas, cómo organizarlos, y cómo mantenerlos en",
+      "confianza": 0.4502,
+      "ms": 4988.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Establecer la costura en la casa: Establecer la costura en la casa es un proceso de crear un diseño de costura que se pueda utilizar en la casa. Esto incluye crear un diseño de color, un",
+      "confianza": 0.4255,
+      "ms": 4062.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.539,
+     "celula_sola_puede": false
+    },
+    "P2B1-036": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En términos de costura, hay dos enfoques comunes: la costura manual y la costura digital.\n\n1. Costura Manual:\n   - Es el método tradicional de costura que se utiliza en muchas industrias, especialmente en la fabricación de prendas y artículos de moda.",
+      "confianza": 0.489,
+      "ms": 4942.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Enfoques habituales en costura y di:\n\n1. Costura: Los enfoques habituales en costura incluyen la selección de materiales, la fabricación, la fabricación de la estructura, la fabricación de los materiales de construcción, la fabricación de los materiales de",
+      "confianza": 0.4983,
+      "ms": 4851.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los enfoques habituales en costura son:\n\n1. **Casa de la Vida**: Esto es un enfoque habitual que se utiliza en todo el mundo. Esto es un enfoque habitual que se utiliza en todo el mund",
+      "confianza": 0.4271,
+      "ms": 4103.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4983,
+     "celula_sola_puede": false
+    },
+    "P2B1-037": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para costura, la herramienta mínima necesaria es una máquina de costura. Esta herramienta permite crear y ajustar costuras de manera precisa y eficiente, adaptando las costuras a diferentes tipos de materiales y diseños. \n\nPara costuras de diferentes tipos de materiales, la herramienta",
+      "confianza": 0.4235,
+      "ms": 5085.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para costura, la herramienta que se necesita es un costurador.",
+      "confianza": 0.3716,
+      "ms": 1461.1,
+      "tokens": 17
+     },
+     "smollm2-360m": {
+      "respuesta": "Esta es una oración que me recomiene asegurar que me reciba una ayuda. Esto es para ayudarte a crear una herramienta minima que pueda ser utilizada para costura y para que sea utilizada cada una.",
+      "confianza": 0.395,
+      "ms": 4204.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4235,
+     "celula_sola_puede": false
+    },
+    "P2B1-038": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de costura a alguien que no sabe nada del tema. \n\nCostura es un campo que se refiere a la fabricación de prendas y otros objetos de moda. Es un proceso que involucra la creación de piezas de tela",
+      "confianza": 0.5336,
+      "ms": 4986.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar un concepto de costura a alguien que no sabe nada del tema.",
+      "confianza": 0.6917,
+      "ms": 2192.8,
+      "tokens": 25
+     },
+     "smollm2-360m": {
+      "respuesta": "Costura es una forma de costar o costaría, pero no es el mismo que costaría. Esto significa que un costurado es un personaje que no tiene nada que costar, pero que tiene mucho que costar. Esto signific",
+      "confianza": 0.3926,
+      "ms": 4239.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6917,
+     "celula_sola_puede": true
+    },
+    "P2B1-039": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde la costura evita un problema caro puede ser el caso de la costura de la piel en la piel de la piel. En este caso, la costura de la piel en la piel puede ser un problema caro debido a la necesidad de una costura que se adapte a",
+      "confianza": 0.4479,
+      "ms": 5468.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de crear casos reales o realizar investigaciones. Sin embargo, puedo proporcionarte una idea de un caso real donde costura evita un problema caro.\n\nSupongamos que una empresa de fabricación de productos de alta calidad está experimentando un problema",
+      "confianza": 0.5407,
+      "ms": 5023.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde costura evita un problema caro es el caso de un equipo de hércules que estaba en un campo de la industria de la industria de la industria de la industria de la industria de la industria de la industria de la",
+      "confianza": 0.5154,
+      "ms": 4350.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5407,
+     "celula_sola_puede": false
+    },
+    "P2B1-040": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understand the Basics**: Learn the basics of sewing, including the tools and materials needed.\n\n2. **Study Patterns**: Learn about different types of patterns and how to create them.\n\n3. **Practice Sewing**: Practice sewing different types of fabrics and patterns.\n\n4. **Study Techniques**: Learn about different",
+      "confianza": 0.5155,
+      "ms": 4876.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Hola! Estoy aquí para ayudarte a aprender costura desde cero. ¿Cómo puedo ayudarte hoy?",
+      "confianza": 0.6608,
+      "ms": 1941.5,
+      "tokens": 25
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende costura desde cero.",
+      "confianza": 0.8678,
+      "ms": 1545.4,
+      "tokens": 22
+     },
+     "mejor_celula": 0.8678,
+     "celula_sola_puede": true
+    },
+    "P2B1-041": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Carpintería es una actividad fundamental en la vida diaria, ya que:\n\n1. Es una parte integral de la vida cotidiana, ya que se utiliza para construir y reparar objetos de construcción.\n\n2. Es una actividad que se realiza en casa, lo que significa que se puede hacer en cualquier",
+      "confianza": 0.4258,
+      "ms": 5035.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Carpintería importa en la vida diaria porque ayuda a reducir la cantidad de trabajo y la energía necesaria para hacer trabajos. Esto puede ayudar a reducir la cantidad de tiempo que se necesita para hacer trabajos, lo que puede ayudar a reducir la cantidad de trabajo que",
+      "confianza": 0.484,
+      "ms": 5114.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Cuando se desean: Cuando se desean aprender a caracterizar y aprender a manejar.\n\n2. Cuando se desean: Cuando se desean aprender a manejar y aprender a caracterizar.\n\n3.",
+      "confianza": 0.4936,
+      "ms": 4234.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4936,
+     "celula_sola_puede": false
+    },
+    "P2B1-042": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en carpintería es la falta de un corte de acero. Este error puede ser causado por varias razones, incluyendo:\n\n1. Problemas con la herramienta: Si la herramienta que utilizas para corte de acero es de baja calidad o no está funcionando",
+      "confianza": 0.4523,
+      "ms": 5081.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error común en carpintería es la falta de atención a los detalles de los materiales y la calidad de los productos. Esto puede resultar en errores de calidad, como productos que no son de calidad, materiales que no son de calidad, o productos que no son de calidad. Para evitar este error,",
+      "confianza": 0.4102,
+      "ms": 4834.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error comun en carpinteria es un error que se producirá porque el usuario no se entiende con la información que se ha proporcionado. Esto puede ser un error en la configuración de la herramienta, una oportun",
+      "confianza": 0.4237,
+      "ms": 4388.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4523,
+     "celula_sola_puede": false
+    },
+    "P2B1-043": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con carpintería en casa:\n\n1. **Conoce tu espacio**: Antes de comenzar con la carpintería, es importante conocer tu espacio. Esto incluye la ubicación de tu casa, las dimensiones del espacio, las áreas",
+      "confianza": 0.5717,
+      "ms": 5071.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender las necesidades**: Antes de comenzar, es importante entender las necesidades de tu casa. Esto incluye la cantidad de materiales que necesitas, la ubicación de tu casa, y cualquier otra información específica que puedas proporcionar.\n\n2. **Planificar tu proyecto**:",
+      "confianza": 0.4845,
+      "ms": 4797.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Establecer un lugar de entrenamiento: Se inicia en un lugar de entrenamiento, como un parque o un estacionamiento, para que pueda recibir algo de la manera más naturaleza.\n\n2",
+      "confianza": 0.3911,
+      "ms": 4315.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5717,
+     "celula_sola_puede": false
+    },
+    "P2B1-044": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En la carpintería, hay dos tipos de enfoques comunes: el enfoque de diseño y el enfoque de construcción.\n\n1. Enfoque de diseño: Este enfoque se centra en la estructura y la funcionalidad de la carpintería. Se enfoca en",
+      "confianza": 0.5528,
+      "ms": 5132.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En carpintería, hay varios enfoques habituales que pueden ser útiles para mejorar la eficiencia y la calidad de la carpintería. Aquí te presento algunos de los principales:\n\n1. **Evaluación de la calidad del material**: La calidad del material es crucial para la efici",
+      "confianza": 0.5253,
+      "ms": 5039.9,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En carpinteria, hay varias enfoques habituales, como el \"Carpintero en Fuego\" y el \"Carpintero en Fuego\". El \"Carpintero en Fuego\" es un enfoque habitual que se utiliza en el lugar",
+      "confianza": 0.4521,
+      "ms": 4574.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5528,
+     "celula_sola_puede": false
+    },
+    "P2B1-045": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para carpintería, la herramienta más básica y necesaria es una cinta de carpintero. Esta herramienta es esencial para asegurar la estabilidad y la esterilidad de la estructura de la carpintería. \n\nLa cinta de carpintero es una herramienta de carp",
+      "confianza": 0.4601,
+      "ms": 5112.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para carpintería, la herramienta mínima que necesitas es un placa de carpintería.",
+      "confianza": 0.497,
+      "ms": 2004.5,
+      "tokens": 23
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que hace falta para carpinteria es la mano. La mano es una herramienta que es muy buena y es muy eficiente para manejar las manos y manejar las manos de la mano. La",
+      "confianza": 0.4273,
+      "ms": 4344.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.497,
+     "celula_sola_puede": false
+    },
+    "P2B1-046": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, puedo explicar un concepto de carpintería a alguien que no sabe nada del tema. Aquí tienes un ejemplo:\n\nLa carpintería es un tipo de construcción que se utiliza para construir estructuras de construcción, como edificios, edificios de infraestructura, y otros tipos",
+      "confianza": 0.5374,
+      "ms": 5083.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de entender o conocer nada sobre conceptos de carpintería. Sin embargo, puedo proporcionarte una descripción general de cómo podría ser un concepto de carpintería a alguien que no sabe nada del tema:\n\n1. Concepto de carpinter",
+      "confianza": 0.5512,
+      "ms": 5077.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Carpintería es una tecnología que utiliza un lenguaje de programación para crear y diseñar equipos de servicios y equipos de servicios que ofrecen servicios de manejo de recursos y recursos humanos.",
+      "confianza": 0.3781,
+      "ms": 3921.7,
+      "tokens": 59
+     },
+     "mejor_celula": 0.5512,
+     "celula_sola_puede": false
+    },
+    "P2B1-047": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde una carpintería evita un problema caro puede ser el caso de una casa en un parque natural. En este caso, la carpintería debe ser diseñada y construida con cuidado para minimizar el impacto ambiental y el costo del mantenimiento.\n\n1. Diseño",
+      "confianza": 0.5203,
+      "ms": 5085.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de realizar casos reales o realizar acciones humanas. Sin embargo, puedo proporcionar una descripción de un caso real donde carpintería evita un problema caro.\n\nSupongamos que una carpintería está trabajando en un proyecto de construcción",
+      "confianza": 0.6262,
+      "ms": 4815.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde carpinteria evita un problema caro es el caso de un equipo de carpinteros que estaba en una ciudad en el país de los Andes, Argentina. El equipo estaba en una ciudad con una mayor cantidad de ciud",
+      "confianza": 0.4598,
+      "ms": 4055.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6262,
+     "celula_sola_puede": true
+    },
+    "P2B1-048": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understand the Basics**: Learn the basics of carpentry, including tools, materials, and safety precautions.\n\n2. **Study the Plan**: Study the plan of the project, including the layout, measurements, and materials needed.\n\n3. **Measure and Plan**: Measure the dimensions of the project and plan the",
+      "confianza": 0.5181,
+      "ms": 4990.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Carpintería es una habilidad fundamental para los diseñadores y fabricantes, que permite crear y adaptar estructuras y objetos a las necesidades específicas de cada producto. Aquí tienes cinco líneas de resumen sobre cómo aprende carpintería desde cero:\n\n1. **Comprender la",
+      "confianza": 0.4669,
+      "ms": 4979.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende carpinteria desde cero.",
+      "confianza": 0.8602,
+      "ms": 1618.6,
+      "tokens": 23
+     },
+     "mejor_celula": 0.8602,
+     "celula_sola_puede": true
+    },
+    "P2B1-049": {
+     "qwen2.5-0.5b": {
+      "respuesta": "La mecánica básica de coche es fundamental para entender cómo funcionan los vehículos y cómo se manejan. Es importante para entender la mecánica de coche porque:\n\n1. Funciona como el motor de la vida diaria: La mecánica básica de coche es la base de todo vehículo",
+      "confianza": 0.4944,
+      "ms": 5052.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Coche importa en la vida diaria porque es una herramienta fundamental para la vida cotidiana. Es una herramienta que permite a los niños y adultos acceder a la información y la información que necesitan para su vida cotidiana. Además, es una herramienta que permite a los niños",
+      "confianza": 0.4772,
+      "ms": 4969.8,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. La vida es una serie de pasos y pasos en la vida.\n2. La vida es una serie de pasos y pasos en la vida.\n3. La vida es una serie de pasos y pasos en la vida.",
+      "confianza": 0.6306,
+      "ms": 4424.8,
+      "tokens": 63
+     },
+     "mejor_celula": 0.6306,
+     "celula_sola_puede": true
+    },
+    "P2B1-050": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en mecánica básica de coche es la falta de atención al detalle y la falta de preparación adecuada. Aquí te dejo algunos consejos para evitar este error:\n\n1. Preparación de la pieza: Asegúrate de que todas las piezas necesarias estén",
+      "confianza": 0.5284,
+      "ms": 5077.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error común en la mecánica básica de un coche es la falta de control de velocidad. Esto puede suceder debido a varias razones, como:\n\n1. **Control de velocidad mal implementado**: Los coches no tienen control de velocidad adecuado. Esto puede suceder debido a errores",
+      "confianza": 0.4788,
+      "ms": 4945.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en la coche es un error que se producirá porque el controlador de la coche no está en funcionamiento. Esto puede ser porque el controlador no está en funcionamiento, porque el controlador no est",
+      "confianza": 0.4963,
+      "ms": 4282.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5284,
+     "celula_sola_puede": false
+    },
+    "P2B1-051": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con la mecánica básica de coche en casa:\n\n1. **Preparación del vehículo**: \n   - **Línea de combustible**: Verifica que el combustible está en buen estado y que el motor está funcionando correctamente",
+      "confianza": 0.5259,
+      "ms": 5059.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender los pasos**: Primero, debes entender los pasos básicos de una máquina basica de coche en casa. Esto incluye:\n   - **Preparación del vehículo**: Comprender cómo preparar el vehículo para su uso.\n   - **Configuración de",
+      "confianza": 0.4909,
+      "ms": 4958.9,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Seleccionar el color de la cara y el color de la camiseta.\n2. Seleccionar el color de la camiseta y el color de la cara.\n3. Seleccionar el color de la camiseta y el color de",
+      "confianza": 0.5915,
+      "ms": 4242.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5915,
+     "celula_sola_puede": false
+    },
+    "P2B1-052": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En la mecánica básica de coche, hay dos enfoques comunes: la mecánica de la fuerza y la mecánica de la masa.\n\n1. Mecánica de la Fuerza: Este enfoque se basa en la fuerza y la masa como los elementos",
+      "confianza": 0.5334,
+      "ms": 4971.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En mecánica básica de coche, los enfoques habituales incluyen:\n\n1. **Estructura de la moto**: La estructura básica de un coche incluye un motor, un motor de combustión, un motor de freno, un motor de control, un motor de freno de",
+      "confianza": 0.4585,
+      "ms": 4960.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En mecanica basica, hay varias enfoques habituales que podemos comparar. En uno de los principales enfoques, hay un enfoque de \"Mechanica Basica\" que se basa en la tecla y la boton. Esto es un",
+      "confianza": 0.3962,
+      "ms": 4268.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5334,
+     "celula_sola_puede": false
+    },
+    "P2B1-053": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para una mecánica básica de coche, la herramienta más básica y necesaria es la rueda. La rueda es el elemento fundamental que permite a los coches moverse y girar. Aquí te dejo algunas características y funciones clave de la rueda:\n\n1. Función",
+      "confianza": 0.5199,
+      "ms": 5251.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para crear una mecánica básica de coche, necesitarías una herramienta que pueda:\n\n1. **Modelar la mecánica**: Utilizar software como Autodesk Maya, Blender, or SolidWorks para crear la estructura y la mecánica del coche.\n\n2. **Modelar los componentes",
+      "confianza": 0.4789,
+      "ms": 4857.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima para mecanica basica de coche es el \"Mecanica Basica\" o \"Mecanica Basica de Coche\". Esta herramienta es una mecanica basica que puede ser usada para tomar un coche",
+      "confianza": 0.4488,
+      "ms": 4373.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5199,
+     "celula_sola_puede": false
+    },
+    "P2B1-054": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto básico de mecánica de coche a alguien que no entiende nada del tema. \n\nMecánica de coche es un campo de ingeniería que se refiere a la dinámica y el movimiento de los componentes",
+      "confianza": 0.6243,
+      "ms": 4843.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos de mecanica basica de coche que no conoces nada del tema.",
+      "confianza": 0.6127,
+      "ms": 2422.4,
+      "tokens": 31
+     },
+     "smollm2-360m": {
+      "respuesta": "El concepto de mecanica basica de coche es un estudio fundamental que nos ayuda a comprender cómo funciona un coche y cómo funciona la carrera. En este concepto, hay un mecano que funciona como un motor, que",
+      "confianza": 0.425,
+      "ms": 4519.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6243,
+     "celula_sola_puede": true
+    },
+    "P2B1-055": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde mecanica basica de coche evita un problema caro es el caso de la \"carga de tracción\" en un coche.\n\nEn un coche, la carga de tracción es la parte de la tracción que se conecta al motor y permite que el motor se",
+      "confianza": 0.4889,
+      "ms": 5545.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de crear casos reales o simbolos. Sin embargo, puedo proporcionar una descripción de un caso real donde mecanica basica de coche evita un problema caro.\n\nSupongamos que tienes una empresa que tiene una empresa de",
+      "confianza": 0.6022,
+      "ms": 4989.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde mecanica basica de coche evita un problema caro es el caso de un coche de 100000000000000000000000000000000",
+      "confianza": 0.6049,
+      "ms": 4384.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6049,
+     "celula_sola_puede": true
+    },
+    "P2B1-056": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Basándome en la mecánica básica de coches, aquí te presento un resumen de cinco lineas que te ayudarán a aprender la mecánica de coches:\n\n1. **Conceptos básicos de la mecánica:**\n   - **Movimiento:** Movimiento de un objeto",
+      "confianza": 0.527,
+      "ms": 5114.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Claro! Aquí tienes una resumen en cinco líneas:\n\n1. **Introducción**: Explora la historia básica de los coches y sus características básicas.\n2. **Modelo de Coche**: Desarrolla un modelo básico de coche, incluyendo características como velocidad,",
+      "confianza": 0.5069,
+      "ms": 4910.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende mecanica basica de coche desde cero.",
+      "confianza": 0.869,
+      "ms": 1962.5,
+      "tokens": 28
+     },
+     "mejor_celula": 0.869,
+     "celula_sola_puede": true
+    },
+    "P2B1-057": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Primero, los primeros auxilios son esenciales para la salud física y mental. Estos son los primeros pasos que te permiten enfrentar los desafíos y las dificultades que te rodean. Por ejemplo, si te encuentras con un problema en tu trabajo, los",
+      "confianza": 0.4511,
+      "ms": 4839.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Primero auxilios importa en la vida diaria:\n   - Aprender y aprender\n   - Aprender y aprender\n   - Aprender y aprender\n   - Aprender y aprender\n   - Aprender y aprender\n   - Aprender y aprender",
+      "confianza": 0.6754,
+      "ms": 5022.8,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Primeros auxilios importa en la vida diaria porque son más importantes en la vida.\n\n2. Primeros auxilios importa en la vida diaria porque son más importantes en la vida.\n\n3. Primeros auxilios import",
+      "confianza": 0.6469,
+      "ms": 4313.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6754,
+     "celula_sola_puede": true
+    },
+    "P2B1-058": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en primeros auxilios es la falta de comunicación entre el primer auxilio y el paciente. Esto puede suceder por varias razones, como la falta de atención, la falta de comunicación clara o la falta de un protocolo de comunicación adecuado.\n\nPara evitar este error, es",
+      "confianza": 0.5083,
+      "ms": 4991.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre primeros auxilios es un error que ocurre cuando un usuario intenta acceder a una página web que no tiene permisos para acceder a ella. Esto puede suceder por varias razones, como:\n\n1. **Permisos de usuario incorrectos**: El usuario no tiene",
+      "confianza": 0.5464,
+      "ms": 4876.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en la comunidad es un error que se producirá porque no se ha crecido ningún usuario. Esto puede ser porque el usuario no ha crecido ningún usuario, o porque el us",
+      "confianza": 0.4616,
+      "ms": 4319.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5464,
+     "celula_sola_puede": false
+    },
+    "P2B1-059": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con primeros auxilios en casa:\n\n1. **Identifica los auxilios necesarios**: Antes de empezar con auxilios, es crucial identificar los auxilios que necesitas. Esto puede incluir dispositivos de",
+      "confianza": 0.6568,
+      "ms": 4909.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender las necesidades**: Primero, necesitas entender las necesidades de tu casa. Esto puede incluir cosas como la ubicación, la disponibilidad de servicios, la necesidad de un ambiente tranquilo, etc.\n\n2. **Planificar tu día**: Una vez que tienes una idea",
+      "confianza": 0.439,
+      "ms": 4905.8,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Encontrar la casa: Establecer una comprensión de la casa y ver que está disponible.\n\n2. Encontrar la tienda: Encontraría la tienda en la que estás planificando.\n\n3. Encontrar la hor",
+      "confianza": 0.4103,
+      "ms": 4366.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6568,
+     "celula_sola_puede": true
+    },
+    "P2B1-060": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En primer lugar, es importante destacar que cada persona y cada situación requieren un enfoque específico de primeros auxilios. Sin embargo, en general, aquí te presento dos enfoques habituales que se utilizan en primeros auxilios:\n\n1. Enfoque de \"Paso",
+      "confianza": 0.5104,
+      "ms": 4833.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de comparar enfoques habituales en primeros auxilios ni de encontrar un mejor enfoque. Sin embargo, puedo proporcionarte información general sobre los enfoques habituales en primeros auxilios y cómo pueden ser mejor.\n\nLos",
+      "confianza": 0.619,
+      "ms": 4898.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los enfoques habituales son:\n\n1. **Las enfoques de la comida**: Esto es un enfoque habitual que se hace en el entorno de la comida. Las enfoques de la comida son muy variedas y p",
+      "confianza": 0.3328,
+      "ms": 4795.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.619,
+     "celula_sola_puede": true
+    },
+    "P2B1-061": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para primeros auxilios, la herramienta más básica es una cámara digital. Esta herramienta es esencial para capturar imágenes y videos, lo que es crucial para identificar y localizar personas, objetos, y situaciones en el entorno. \n\nPara primeros auxilios, la cámara digital también",
+      "confianza": 0.4413,
+      "ms": 5183.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para primeros auxilios, puedes usar la herramienta de análisis de datos (EDA) de R.",
+      "confianza": 0.425,
+      "ms": 1834.8,
+      "tokens": 23
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que hace falta para primeros auxilios es la otra de las mejores. Esto es la otra otra otra, que es una otra otra, que es una otra otra. Esto es la otra otra o",
+      "confianza": 0.4455,
+      "ms": 4556.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4455,
+     "celula_sola_puede": false
+    },
+    "P2B1-062": {
+     "qwen2.5-0.5b": {
+      "respuesta": "¡Claro! Entiendo que no entiende nada del tema. Por favor, dime qué concepto te gustaría que explique primero.",
+      "confianza": 0.4679,
+      "ms": 2607.9,
+      "tokens": 31
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de entender o conocer temas. Sin embargo, puedo proporcionarte un ejemplo de cómo puedes explicar un concepto de primeros auxilios a alguien que no sabe nada del tema:\n\n\"¿Cómo puedo ayudarte con el primeros auxilios",
+      "confianza": 0.5441,
+      "ms": 4905.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un primero auxilio es un lado de la vida que no tiene ningún entorno o habla de ningún lado de la vida. Esto es un lado de la vida que no tiene ningún entorno o habla de n",
+      "confianza": 0.4626,
+      "ms": 4508.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5441,
+     "celula_sola_puede": false
+    },
+    "P2B1-063": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde primeros auxilios evita un problema caro es el caso de la seguridad alimentaria en el hogar. En este caso, los primeros auxilios se utilizan para prevenir la contaminación y el malentendido en la alimentación.\n\n1. **Seguridad aliment",
+      "confianza": 0.5005,
+      "ms": 5095.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de crear casos reales o realizar pruebas. Sin embargo, puedo proporcionarte una idea de cómo un primer auxilio puede evitar un problema caro.\n\nSupongamos que tienes una empresa que está trabajando en un proyecto de desarrollo de software.",
+      "confianza": 0.5519,
+      "ms": 4968.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde primeros auxilios evala un problema caro es el caso de la cosecha de un hogar. La cosecha de un hogar es un problema que se puede evitar por medio de una solución adecuada y",
+      "confianza": 0.5133,
+      "ms": 4471.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5519,
+     "celula_sola_puede": false
+    },
+    "P2B1-064": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understand the Basics**: Start by understanding the basics of the language, grammar, and vocabulary.\n\n2. **Practice Reading**: Read regularly to improve your reading comprehension and vocabulary.\n\n3. **Listen and Repeat**: Listen to the radio and repeat the words and phrases you hear.\n\n4. **Watch TV and",
+      "confianza": 0.5394,
+      "ms": 4926.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Hola! Estoy aquí para ayudarte a aprender primeros auxilios desde cero. ¿Cómo puedo ayudarte hoy?",
+      "confianza": 0.6972,
+      "ms": 2213.5,
+      "tokens": 28
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende primeros auxilios desde cero.",
+      "confianza": 0.8637,
+      "ms": 1737.4,
+      "tokens": 25
+     },
+     "mejor_celula": 0.8637,
+     "celula_sola_puede": true
+    },
+    "P2B1-065": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Ahorro domestico es crucial en la vida diaria porque:\n\n1. Reduce el costo de vivienda: Ahorro significa que puedes ahorrar dinero en la compra de vivienda, lo que puede reducir el costo de vivienda y, por lo tanto, la cantidad de dinero que necesitas invertir",
+      "confianza": 0.5176,
+      "ms": 5139.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Ahorro domestico importa en la vida diaria porque:\n   - Ahorro domestico es una forma de reducir la cantidad de dinero que necesitas para comprar o reparar cosas.\n   - Es una forma de reducir la cantidad de dinero que necesitas para comprar o reparar cosas",
+      "confianza": 0.5467,
+      "ms": 4929.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Ahorro domestico es importante para que la vida sea más fácil y más rápida.\n\n2. Ahorro domestico es importante para que la vida sea más rápida y más fácil.\n\n3.",
+      "confianza": 0.5832,
+      "ms": 4293.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5832,
+     "celula_sola_puede": false
+    },
+    "P2B1-066": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común sobre ahorro domestico es la falta de planificación y estrategia para el presupuesto. Aquí te explico cómo evitar este error:\n\n1. Planificación previa: Antes de comenzar a ahorro, es crucial planificar y priorizar tus necesidades. Esto incl",
+      "confianza": 0.5417,
+      "ms": 5085.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error común sobre ahorro domestico es que los gastos de vida son demasiado altos y pueden causar problemas financieros. Aquí te presento algunas formas de evitarlo:\n\n1. **Planificación**: Planifica tus gastos de vida de manera precisa. Esto incluye facturar tus ingres",
+      "confianza": 0.4344,
+      "ms": 4890.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común sobre ahorro domestico es el crecimiento de la cosecha y la cosecha de la casa. Esto puede ser una cosa de 100% o de 0%. La cosecha de la casa pued",
+      "confianza": 0.4516,
+      "ms": 4325.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5417,
+     "celula_sola_puede": false
+    },
+    "P2B1-067": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con ahorro domestico en casa:\n\n1. **Identifica los costos de la casa**: Inicialmente, es crucial identificar todos los costos que se suman a la compra de la casa. Esto puede incluir el al",
+      "confianza": 0.5556,
+      "ms": 5116.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Identificar tus necesidades**: Determine qué tipos de dinero necesitas para tu vida cotidiana. Esto puede incluir dinero para comprar cosas, vivir, comprar algo para tu hogar, etc.\n\n2. **Planear tu ahorro**: Decide cuánto dinero deseas ahorrar.",
+      "confianza": 0.4171,
+      "ms": 4879.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Establecer la tarea de ahorro en casa: Establecer la tarea de ahorro en casa es un proceso de crear una tarea que se realice en una casa. Esto es importante para que la tarea sea realizada en",
+      "confianza": 0.3922,
+      "ms": 4317.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5556,
+     "celula_sola_puede": false
+    },
+    "P2B1-068": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En el mundo de la economía, la economía doméstica es un tema que ha sido objeto de mucha investigación y debate. Aunque no hay una única \"solución\" perfecta, hay varios enfoques habituales que se utilizan para ahorro en la cocina y en el hogar. Aqu",
+      "confianza": 0.434,
+      "ms": 5228.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En ahorro domestico, hay varios enfoques habituales que pueden ser útiles para controlar el riesgo de inseguridad y mantener el rendimiento de la vida. Aquí te presento algunos de los principales enfoques:\n\n1. **Inversion de Capital**: La inversión de capital es",
+      "confianza": 0.483,
+      "ms": 4899.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los enfoques habituales en ahorro domestico son:\n\n1. **Casa en el hogar**: Esto es un enfoque habitual que se utiliza en casas en el hogar. Esto es un enfoque habitual que se utiliza en",
+      "confianza": 0.4374,
+      "ms": 4401.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.483,
+     "celula_sola_puede": false
+    },
+    "P2B1-069": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para ahorro domestico, la herramienta más básica es la caja de cera. Aquí te explico por qué:\n\n1. Ahorro de energía: La caja de cera es la herramienta más eficiente para ahorro de energía. La cera absorbe calor y se",
+      "confianza": 0.4903,
+      "ms": 5239.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para ahorro domestico, puedes considerar las siguientes herramientas:\n\n1. **Plazo de Ahorro**: Utiliza un plazo de ahorro que se ajusta a tu rendimiento y tu objetivo. Esto puede ser un plazo de 30 días, 60 días, 90",
+      "confianza": 0.4751,
+      "ms": 4927.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que me puede ayudar a ahorrar y funcionaría para cada una. Esto es una herramienta que me ayuda a hacer mejor la cosecha y mejorar la calidad de la cosecha.",
+      "confianza": 0.4486,
+      "ms": 4488.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4903,
+     "celula_sola_puede": false
+    },
+    "P2B1-070": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un concepto de ahorro domestico es el \"año de la casa\". Este es un concepto que se refiere a la duración de un año en el que se realiza un ahorro en la casa. Es un concepto que puede ser muy útil para aquellos que no tienen experiencia en",
+      "confianza": 0.4195,
+      "ms": 5366.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un concepto de ahorro domestico a alguien que no sabe nada del tema es una forma de financiar una cantidad de dinero a través de una cuenta bancaria. Aquí hay un ejemplo de cómo podría ser un concepto de ahorro domestico:\n\n1. Concepto de ahorro domestico",
+      "confianza": 0.559,
+      "ms": 4956.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Una oportunidad para ahorrar y mantener una buena vida. Una oportunidad para ahorrar es el gasto de la vida, lo que significa el costo de la vida. Esto puede ser un gasto de dinero, o",
+      "confianza": 0.3999,
+      "ms": 4549.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.559,
+     "celula_sola_puede": false
+    },
+    "P2B1-071": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde un ahorro domestico puede evitar un problema caro es el caso de la reducción de la energía consumida en la casa. \n\nEn muchas partes del mundo, la energía es una de las costas más caras de la vida. La mayoría de la gente no puede evitar que la",
+      "confianza": 0.4434,
+      "ms": 5115.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un caso real donde ahorro domestico evita un problema caro es el caso de la famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa famosa",
+      "confianza": 0.7717,
+      "ms": 4842.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde ahorro domestico evita un problema caro es el caso de un hombre que está en una casa de un hombre que está en una casa de un hombre que está en una casa de un hombre que está en una",
+      "confianza": 0.5672,
+      "ms": 4505.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.7717,
+     "celula_sola_puede": true
+    },
+    "P2B1-072": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understand the Basics**: Learn about the basics of household budgeting, including income, expenses, and savings.\n\n2. **Create a Budget**: Create a budget that includes all your income and expenses, including savings and debt payments.\n\n3. **Track Your Spending**: Track your spending to identify areas where you",
+      "confianza": 0.5403,
+      "ms": 4860.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Aquí tienes una resume en cinco líneas que te enseña a ahorrar domestico desde cero:\n\n1. **Comienza con la inversión**: Investiga en productos de consumo, como alimentos frescos, bebidas naturales, y productos de limpieza. Investiga en servicios de transporte, como transporte",
+      "confianza": 0.3795,
+      "ms": 4880.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende ahorro domestico desde cero.",
+      "confianza": 0.8535,
+      "ms": 1714.6,
+      "tokens": 25
+     },
+     "mejor_celula": 0.8535,
+     "celula_sola_puede": true
+    },
+    "P2B1-073": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Mudanzas son una parte fundamental de la vida diaria, ya que:\n\n1. Permite cambiar de lugar: Cuando cambias de casa, puedes visitar a amigos, familiares, o visitar a un amigo o vecino en otro lugar. Esto puede ser muy gratificante y relajante",
+      "confianza": 0.444,
+      "ms": 5048.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Muda la vida diaria: Una mudanza importa en la vida diaria porque puede cambiar la forma de vida, la forma de vida, la forma de vida, y la forma de vida. Esto puede llevar a una mayor flexibilidad, una mayor responsabilidad, una mayor responsabilidad, y una",
+      "confianza": 0.4813,
+      "ms": 4922.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. La vida es una vida de caminos y desafíos.\n2. La vida es una vida de caminos y desafíos.\n3. La vida es una vida de caminos y desafíos.",
+      "confianza": 0.628,
+      "ms": 4122.8,
+      "tokens": 60
+     },
+     "mejor_celula": 0.628,
+     "celula_sola_puede": true
+    },
+    "P2B1-074": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en la gestión de cambios en sistemas operativos es la falta de un plan de seguridad adecuado. Este error puede ser causado por varias razones, incluyendo:\n\n1. **Insuficiencia de recursos**: La falta de tiempo, recursos humanos y tecnológicos para realizar los",
+      "confianza": 0.4491,
+      "ms": 5005.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre mudanzas es cuando una persona o una empresa cambia su estado o comportamiento, lo que puede afectar su reputación, su eficiencia, y su capacidad para responder a las solicitudes de clientes. Aquí hay algunos puntos clave sobre cómo evitar un error comun sobre mudanzas",
+      "confianza": 0.4617,
+      "ms": 4791.8,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en un músico es un error que se producirá cuando se mueve la línea de comandos en un músico. Esto se puede tener en cuenta cuando se mueve la línea de comand",
+      "confianza": 0.4544,
+      "ms": 4398.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4617,
+     "celula_sola_puede": false
+    },
+    "P2B1-075": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con mudanzas en casa:\n\n1. **Identifica las necesidades y las posibilidades**: Antes de empezar con la mudanza, es crucial identificar las necesidades y las posibilidades de tu hogar. Esto puede",
+      "confianza": 0.633,
+      "ms": 5250.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Identificar los pasos**: Primero, identifica los pasos que necesitas cambiar en casa. Esto puede incluir cosas como cambiar la dirección de correo electrónico, cambiar la ubicación de tu casa, cambiar la dirección de teléfono, etc.\n\n2. **Planificar las mudanzas**: Plan",
+      "confianza": 0.458,
+      "ms": 4819.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Establecer la posición de la casa en el lugar más cercano.\n2. Asegurar que la casa esté en el lugar más cercano.\n3. Asegurar que la casa esté en el lugar m",
+      "confianza": 0.5394,
+      "ms": 4239.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.633,
+     "celula_sola_puede": true
+    },
+    "P2B1-076": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Compara dos enfoques habituales en mudanzas:\n\n1. Mudanzas en casa: Este es el método más común y tradicional. En este enfoque, los clientes se encargan de moverse de casa a casa, con un personal de mudanza que se encarga de asegurar",
+      "confianza": 0.3933,
+      "ms": 5200.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Enfoques habituales en mudanzas:\n\n1. **Mudanza de la vida**: Este es el enfoque más común y es el más común en mudanzas. Se trata de cambiar la vida de una persona a otra, lo que puede incluir una nueva vida, una nueva vida, una",
+      "confianza": 0.3354,
+      "ms": 4881.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En cuanto a dos enfoques habituales en mudanzas, mejoraríamos siempre en la mudanza de la otra. La primera enfoque es la mudanza de la otra, pero es una mudanza que es más importante. La otra",
+      "confianza": 0.3804,
+      "ms": 4320.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.3933,
+     "celula_sola_puede": false
+    },
+    "P2B1-077": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para mudanzas, la herramienta mínima que necesitas es una computadora y un espacio físico para almacenar tus objetos. Aquí te dejo algunas características clave:\n\n1. Computadora: Es la herramienta principal que necesitas para realizar las mudanzas. La computadora debe tener suficiente espacio",
+      "confianza": 0.4593,
+      "ms": 5127.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para hacer cambios y para que funcione cada una, necesitarías una herramienta que pueda:\n\n1. **Editor de texto**: Para escribir y editar texto.\n2. **Editor de código**: Para escribir y editar código.\n3. **Editor de archivos**: Para crear, editar, y eliminar archivos.",
+      "confianza": 0.5242,
+      "ms": 4852.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que me puede ayudar a los usuarios es la capacidad de crear un menú con una lista de opciones. Esto puede ser una lista de opciones de entrada, de entrada con opc",
+      "confianza": 0.4064,
+      "ms": 4405.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5242,
+     "celula_sola_puede": false
+    },
+    "P2B1-078": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un concepto de mudanzas a alguien que no sabe nada del tema es el de \"mudanza\". \n\nMudanza es un concepto que se refiere a la transición de un lugar a otro, o de un estado a otro. En el contexto de la vida, una \"mudanza",
+      "confianza": 0.5219,
+      "ms": 5218.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos de mudanzas a alguien que no sabe nada del tema.",
+      "confianza": 0.6327,
+      "ms": 2127.5,
+      "tokens": 27
+     },
+     "smollm2-360m": {
+      "respuesta": "Un concepto de mudanzas que no sabe nada del tema es el \"Mudanzas de desarrollo\". Esto significa que alguien no sabe cómo hacer una mudanza de desarrollo, pero puede haberlo en cu",
+      "confianza": 0.4813,
+      "ms": 4337.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6327,
+     "celula_sola_puede": true
+    },
+    "P2B1-079": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde mudanzas evitan un problema caro es el caso de la \"mudanza de un amigo\" en la que un amigo se va a otro país para un viaje, pero no tiene tiempo para hacer una mudanza adecuada. \n\nEn este caso, el problema caro es que",
+      "confianza": 0.3883,
+      "ms": 5064.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de crear casos reales o realizar cambios en el mundo real. Sin embargo, puedo proporcionarte una idea de cómo una mudanza evita un problema caro:\n\n1. Identificar el problema caro: Primero, debes identificar el problema",
+      "confianza": 0.5706,
+      "ms": 4943.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde mudanzas evita un problema caro es el caso de un equipo de hércules que estaba en el campo de la industria de la industria de la industria de la industria de la industria de la industria de la industria de",
+      "confianza": 0.5042,
+      "ms": 4239.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5706,
+     "celula_sola_puede": false
+    },
+    "P2B1-080": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understand the Basics**: Start by understanding the basics of the language, grammar, and vocabulary.\n\n2. **Practice Regularly**: Regular practice is key to improving your language skills. Try to use the language as much as possible, even if it's just for fun.\n\n3. **Read and Listen**:",
+      "confianza": 0.5666,
+      "ms": 5227.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Hola! Estoy aquí para ayudarte a aprender cambios desde cero. ¿Cómo puedo ayudarte hoy?",
+      "confianza": 0.6246,
+      "ms": 1884.0,
+      "tokens": 24
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende mudanzas desde cero.",
+      "confianza": 0.853,
+      "ms": 1561.2,
+      "tokens": 23
+     },
+     "mejor_celula": 0.853,
+     "celula_sola_puede": true
+    }
+   },
+   "tareas_totales": 80,
+   "celula_sola_puede": 29,
+   "descartadas": 29,
+   "quedan": 51
+  },
+  "banco-ciego-2-v82.json": {
+   "sello": "d78b959a648a484597943ac0f86505faabd71068dd439c30e9b79bd78cad17fb",
+   "tareas": {
+    "P2B2-001": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Astronomía observacional es crucial en la vida diaria por varias razones:\n\n1. Observación de la Tierra: A través de observaciones astronómicas, se puede ver la evolución de la Tierra y cómo se está cambiando el clima, la temperatura y la presencia de vida",
+      "confianza": 0.5272,
+      "ms": 5361.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Explica la importancia de astronomia observacional en la vida diaria:**\n   - **Astronomía observacional** es una habilidad fundamental para la vida diaria. Es una habilidad que permite observar y analizar la naturaleza y el estado de los planetas, las est",
+      "confianza": 0.4521,
+      "ms": 5274.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Astronomical observations are crucial for daily life.\n2. They help us understand the world around us.\n3. They provide valuable information for decision-making.",
+      "confianza": 0.5759,
+      "ms": 2696.2,
+      "tokens": 36
+     },
+     "mejor_celula": 0.5759,
+     "celula_sola_puede": false
+    },
+    "P2B2-002": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en astronomía observacional es la falta de observación o la falta de observación correcta. Esto puede suceder por varias razones, como la falta de equipamiento adecuado, la falta de observación adecuada o la falta de observación de la misma manera en que se observ",
+      "confianza": 0.4816,
+      "ms": 5118.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error común en astronomía observacional es el error de la observación de la Tierra. Este error puede ser causado por varios factores, incluyendo:\n\n1. **Error de la Tierra**: La Tierra es una de las planetas más grandes del sistema solar, y su posición puede vari",
+      "confianza": 0.4734,
+      "ms": 5047.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en este lado es el error de observación, que es un error que se producirá cuando se está observando una situación o evento en un lugar o en un lugar de otro lugar. Esto puede ser un error en la",
+      "confianza": 0.4193,
+      "ms": 4484.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4816,
+     "celula_sola_puede": false
+    },
+    "P2B2-003": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con astronomía observacional en casa:\n\n1. **Preparación de Equipamiento**: \n   - **Dispositivos**: Necesitarás un observatorio de telescopio, un observatorio de telescopio de teles",
+      "confianza": 0.5311,
+      "ms": 5083.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender los conceptos fundamentales de astronomía observacional**:\n   - **Estructura de la Tierra**: La Tierra es un sistema de órbitas, con una órbita constante y una órbita constante.\n   - **Estructura",
+      "confianza": 0.4405,
+      "ms": 5150.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Establecer la conexión con la red social media en la casa.\n2. Encontrar la biblioteca de estudios en astrofísica y la biblioteca de la cultura.\n3. Encontrar la biblioteca de la cultura y",
+      "confianza": 0.3982,
+      "ms": 4471.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5311,
+     "celula_sola_puede": false
+    },
+    "P2B2-004": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En astronomía observacional, hay dos enfoques comunes: la observación directa y la observación indirecta.\n\n1. Observación Directa: Esta es la técnica más antigua y más común en astronomía observacional. Se basa en la observación de objetos en el espacio, como la",
+      "confianza": 0.5269,
+      "ms": 4871.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En astronomia observacional, existen dos enfoques principales:\n\n1. Observación: Este es el proceso de observar la existencia de objetos en el espacio. Los observadores pueden observar objetos en diferentes condiciones, incluyendo la luz, la luz solar, la luz del sol, la luz del",
+      "confianza": 0.4443,
+      "ms": 5124.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los enfoques habituales en astronomia observacional son:\n\n1. Hubble Space Telescope (HST): Establecido por NASA en 1978, este es un instrumento de estilo de Hubble que ha funcionado durante 30 a",
+      "confianza": 0.5003,
+      "ms": 4346.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5269,
+     "celula_sola_puede": false
+    },
+    "P2B2-005": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para astronomía observacional, la herramienta mínima que necesita es una cámara de observación de alta calidad. Esta cámara debe tener un sensor de alta sensibilidad y un procesador de datos de alta velocidad y eficiencia. Además, es importante tener una cámara de imagen de alta resolución y una cámara de",
+      "confianza": 0.4192,
+      "ms": 4865.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para astronomía observacional, la herramienta mínima que necesitas es la **observación de la Tierra**. Esta herramienta permite obtener datos sobre la Tierra, incluyendo la temperatura, la presión, la luz, la velocidad del sol, la velocidad del viento, la temperatura del aire",
+      "confianza": 0.4611,
+      "ms": 5167.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que hace falta para astronomia observacional es la capacidad de la máquina de la cámara. La cámara es una herramienta que puede captar y almacenar información de la luz y la",
+      "confianza": 0.4244,
+      "ms": 4319.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4611,
+     "celula_sola_puede": false
+    },
+    "P2B2-006": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de astronomía observacional a alguien que no sabe nada del tema. \n\nA astronomía observacional, también conocida como observación de la Tierra, se refiere a la observación de la Tierra y sus respectivas partes, como",
+      "confianza": 0.5698,
+      "ms": 4795.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos astronomicos observacionales que no conoces.",
+      "confianza": 0.5713,
+      "ms": 1935.7,
+      "tokens": 23
+     },
+     "smollm2-360m": {
+      "respuesta": "Un concepto de astronomia observacional es una teoría que nos ayuda a explicar la estructura y las cosechas de las estrellas y los planetas que nosotros observamos en el aire. Esta teoría es fundamentalmente uno de los",
+      "confianza": 0.4489,
+      "ms": 4014.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5713,
+     "celula_sola_puede": false
+    },
+    "P2B2-007": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde astronomía observacional evita un problema caro es el caso de la observación de la galaxia M87. Este caso se debe a un problema caro llamado la \"galaxia M87: la galaxia más grande y más brillante del universo\".",
+      "confianza": 0.4669,
+      "ms": 5031.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un caso real donde astronomia observacional evita un problema caro es el caso de la Luna. La Luna es una de las planetas más grandes del sistema solar y es conocida por su capacidad de observar la Tierra y otros planetas.\n\nLa Luna es una de las planetas más grandes del sistema",
+      "confianza": 0.5348,
+      "ms": 5083.8,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde astronomia observacional evita un problema caro es el caso de la Aragón-Sevillana-Catalunya (ASSC) de la exsiccidad de la planta. La exsiccidad es un problema que se produce cuando",
+      "confianza": 0.3981,
+      "ms": 4149.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5348,
+     "celula_sola_puede": false
+    },
+    "P2B2-008": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Aprender astronomía observacional desde cero puede ser un desafío, pero aquí tienes cinco pasos clave:\n\n1. **Comienza con la base**: Familiariza tu mente con los conceptos básicos de astronomía, como la gravitación y la mecánica de la luz.\n\n2",
+      "confianza": 0.5101,
+      "ms": 5087.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Hola! Soy Qwen, un modelo de inteligencia artificial creado por Alibaba Cloud. Estoy aquí para ayudarte a aprender astronomía observacional desde cero. ¿En qué puedo ayudarte hoy?",
+      "confianza": 0.6698,
+      "ms": 3521.7,
+      "tokens": 43
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende Astronomia Observacional desde cero.",
+      "confianza": 0.77,
+      "ms": 1688.0,
+      "tokens": 24
+     },
+     "mejor_celula": 0.77,
+     "celula_sola_puede": true
+    },
+    "P2B2-009": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Geología es fundamental en la vida diaria por varias razones:\n\n1. Desarrollo de la Tierra: Geología nos proporciona una comprensión detallada de cómo la Tierra se formó y se desplaza. Esto nos permite planificar y ejecutar proyectos de construcción, como la",
+      "confianza": 0.5345,
+      "ms": 5055.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Geología es la base de la vida diaria, proporcionando información sobre la naturaleza y los fenómenos que afectan la vida diaria.\n2. Geología es una herramienta fundamental para la medicina, permitiendo la identificación de enfermedades y la tratamiento de ellas.\n3.",
+      "confianza": 0.4836,
+      "ms": 5067.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Geologia importa en la vida diaria porque:\n\n1. La geologia ofrece información sobre la naturaleza y la biología de la tierra. Esto permite que la gente comprenda cómo se forma el planeta y cómo se ha",
+      "confianza": 0.4666,
+      "ms": 4090.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5345,
+     "celula_sola_puede": false
+    },
+    "P2B2-010": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en geología es la falta de conocimiento sobre la geología, lo que puede llevar a errores en el análisis y la interpretación de datos. Aquí te presento algunas medidas que puedes tomar para evitar estos errores:\n\n1. Estudiar la geología: Es importante que tengas un conoc",
+      "confianza": 0.5065,
+      "ms": 4987.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre geología es un error que ocurre cuando una persona o un sistema de información utiliza una función o método incorrecta para realizar una tarea específica. Por ejemplo, si una persona intenta calcular el área de un área, pero el método utilizado es incorrecto, podría causar un error de calculo",
+      "confianza": 0.4495,
+      "ms": 5029.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en la geología es un error que se producirá cuando se desea analizar un lugar o un elemento en una gran cantidad de elementos. Esto puede ser un error en la cámara, en el lugar, o en",
+      "confianza": 0.4052,
+      "ms": 4087.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5065,
+     "celula_sola_puede": false
+    },
+    "P2B2-011": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con geología en casa:\n\n1. **Investigación de la geología en casa:**\n   - **Identificación de la geología:** Comienza con la observación y la descripción de la geología en casa. Esto puede incl",
+      "confianza": 0.537,
+      "ms": 5101.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender las características de la Tierra**: Primero, debes entender las características principales de la Tierra, como su tamaño, la superficie, la temperatura, la presión y la luz. Esto te permitirá entender cómo funciona la geología en casa.\n\n2. **Identificar las",
+      "confianza": 0.4363,
+      "ms": 4965.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Encontrar la información sobre la geología en tu casa.\n2. Encontrar las pautas y las acciones que se realizan en la geología.\n3. Encontrar las pautas y las acciones que se realiz",
+      "confianza": 0.5133,
+      "ms": 4137.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.537,
+     "celula_sola_puede": false
+    },
+    "P2B2-012": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En geología, hay dos enfoques habituales: el método de la geología y el método de la geología.\n\nEl método de la geología es el método más tradicional y utilizado en geología moderna. Este método se basa en la observación y la observación, y se utiliza para",
+      "confianza": 0.45,
+      "ms": 5066.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En geología, los enfoques habituales incluyen:\n\n1. Geología geológica: Este es el campo de estudio que se centra en la geología de la naturaleza, incluyendo la geología del planeta, la geología del aire, la geología del agua, la geología",
+      "confianza": 0.507,
+      "ms": 5021.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los dos enfoques habituales en geologia son la geología de la ocupación y la geología de la ocupación. La geología de la ocupación es una de las mejores enfoques en geologia, ya que es una",
+      "confianza": 0.5107,
+      "ms": 4233.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5107,
+     "celula_sola_puede": false
+    },
+    "P2B2-013": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para geología, la herramienta mínima que necesita es una computadora con suficiente capacidad para procesar grandes cantidades de datos y realizar análisis complejos. Aquí hay algunas características clave:\n\n1. Capacidad de procesamiento de datos: La computadora debe tener suficiente capacidad para almacenar y procesar",
+      "confianza": 0.5275,
+      "ms": 4915.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para geología, la herramienta que se necesita es la geología de datos.",
+      "confianza": 0.37,
+      "ms": 1515.4,
+      "tokens": 18
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que hace falta para geologia es el \"Paso de la Tierra\" en la criptografía. Esto es una herramienta que permite que la información sobre la geología se almacene en una solución de",
+      "confianza": 0.367,
+      "ms": 4294.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5275,
+     "celula_sola_puede": false
+    },
+    "P2B2-014": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto geológico a alguien que no entiende nada del tema. \n\nGeología es un campo de estudio que se enfoca en la comprensión y el estudio de la geografía y la geología. Es un campo que se centra en",
+      "confianza": 0.5691,
+      "ms": 4912.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos geológicos que no conoces.",
+      "confianza": 0.5882,
+      "ms": 1776.8,
+      "tokens": 22
+     },
+     "smollm2-360m": {
+      "respuesta": "Geologia es una lógrima que nos ayuda a explicar cómo los elementos de un lugar se crecen y se mantienen en este lugar. En este contexto, un elemento es un elemento que se mantienen en un lugar,",
+      "confianza": 0.4418,
+      "ms": 4160.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5882,
+     "celula_sola_puede": false
+    },
+    "P2B2-015": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Geología puede evitar un problema caro en varias situaciones, pero el ejemplo más famoso es la construcción de la Torre de la Tormenta en la isla de Sicilia en Italia. \n\nLa Torre de la Tormenta es un edificio monumental de madera construido en el siglo",
+      "confianza": 0.4239,
+      "ms": 5188.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de crear casos reales o realizar investigaciones. Sin embargo, puedo proporcionarte una idea de un caso real donde geología evita un problema caro.\n\nUn caso real donde geología evita un problema caro es el caso de la geografía",
+      "confianza": 0.5892,
+      "ms": 5099.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde geologia evita un problema caro es el caso de la \"Cascada de la Tierra\" en la Patagonia, Argentina. La geologia es una naturaleza fundamental que ha crecido en la Patagonia desde la primera época del",
+      "confianza": 0.4301,
+      "ms": 4206.0,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5892,
+     "celula_sola_puede": false
+    },
+    "P2B2-016": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understand the Basics**: Start by understanding the fundamental concepts of geology, such as rock types, minerals, and geological processes.\n\n2. **Learn Geology Terminology**: Learn the key terms and concepts related to geology, such as geology, geology, geology, geology, ge",
+      "confianza": 0.5548,
+      "ms": 5038.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Bienvenido a la geología, aprendiendo desde cero. \n\n1. ¿Qué es la geología? Es la ciencia que estudia cómo las cosas viven y cómo se relacionan con el mundo. \n\n2. ¿Qué es la geología del agua? Es la ciencia que estudia",
+      "confianza": 0.4839,
+      "ms": 4773.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende geologia desde cero.",
+      "confianza": 0.8481,
+      "ms": 1443.1,
+      "tokens": 22
+     },
+     "mejor_celula": 0.8481,
+     "celula_sola_puede": true
+    },
+    "P2B2-017": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Meteorología es una disciplina científica que se enfoca en el estudio y prevención de eventos meteorológicos, como tormentas, vientos, lluvias y precipitaciones. En la vida diaria, meteorología importa en varias maneras:\n\n1. Preparación para eventos: Meteorología",
+      "confianza": 0.5531,
+      "ms": 5087.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Meteorología importa en la vida diaria porque ayuda a predecir y planificar eventos naturales y climáticos.\n2. Meteorología importa en la vida diaria porque proporciona información sobre la temperatura, la presión, la temperatura ambiente y la temperatura del aire.\n3. Meteorología",
+      "confianza": 0.5568,
+      "ms": 4911.9,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Meteorology is important for daily life.\n2. It helps us understand the weather and its effects.\n3. It can help us make informed decisions about our daily activities.",
+      "confianza": 0.6135,
+      "ms": 2541.2,
+      "tokens": 39
+     },
+     "mejor_celula": 0.6135,
+     "celula_sola_puede": true
+    },
+    "P2B2-018": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en meteorología es la falta de observación o seguimiento adecuado de eventos meteorológicos. Este error puede ser causado por varios factores, incluyendo:\n\n1. **Desconocimiento de la geografía**: Los meteorólogos necesitan conocer la geografía de un",
+      "confianza": 0.4846,
+      "ms": 4785.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre meteorología es una situación en la que una persona o un entorno está experimentando un problema con la información o la información que proporciona. Esto puede ser debido a una falta de información, una falta de conexión, un error en la aplicación, o cualquier otro problema que pueda afectar la información",
+      "confianza": 0.4107,
+      "ms": 4916.8,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en meteorologia es un error que se producirá cuando se haga un error en la cálculo de los datos de las variables meteorológicas. Esto puede ser un error en la cálculo de los datos de",
+      "confianza": 0.4926,
+      "ms": 4285.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4926,
+     "celula_sola_puede": false
+    },
+    "P2B2-019": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con meteorología en casa:\n\n1. **Investiga tu ubicación**: Inicialmente, es importante conocer tu ubicación geográfica. Esto te permitirá tener una idea de la temperatura, la humedad, la presión y la pres",
+      "confianza": 0.5874,
+      "ms": 4958.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Identificar el lugar**: Primero, identifica el lugar donde estás trabajando. Esto puede ser una casa, un edificio, un lugar específico en el aire, etc.\n\n2. **Comprender los datos**: Una vez identificado, comprueba los datos disponibles. Esto puede incluir",
+      "confianza": 0.4792,
+      "ms": 5019.9,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Encontrar la información sobre la meteorologia en tu país o países.\n2. Encontrar la información sobre la meteorologia en tu país o países.\n3. Encontrar la información sobre la meteorologia en tu país o",
+      "confianza": 0.5869,
+      "ms": 4065.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5874,
+     "celula_sola_puede": false
+    },
+    "P2B2-020": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En meteorología, hay dos enfoques comunes: el enfoque de la \"sensibilidad\" y el enfoque de la \"sensibilidad y sensibilidad\". Ambos enfoques son fundamentales para entender y predecir eventos meteorológicos, pero tienen sus propias ventajas",
+      "confianza": 0.4847,
+      "ms": 4906.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En meteorología, hay varios enfoques habituales que pueden ser útiles para determinar qué es mejor. Aquí te presento algunos de los principales:\n\n1. **Estructura de la Tierra**: La estructura de la Tierra es crucial para entender cómo se distribuye el calor y cómo se",
+      "confianza": 0.5089,
+      "ms": 4924.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los enfoques habituales en meteorologia son:\n\n1. **Meteorological Enfoques**: Estos son enfoques que se utilizan para analizar y evaluar las cuales son las meteorologias en un país o un país en",
+      "confianza": 0.4195,
+      "ms": 4200.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5089,
+     "celula_sola_puede": false
+    },
+    "P2B2-021": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para meteorología, la herramienta más básica y eficiente es la computadora. Sin una computadora, la meteorología sería una tarea imposible. La computadora permite la recopilación y análisis de datos meteorológicos, como la temperatura, la humedad, la presión y la precipit",
+      "confianza": 0.4982,
+      "ms": 5051.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para meteorología, la herramienta que se necesita es la aplicación de software de meteorología.",
+      "confianza": 0.3874,
+      "ms": 1554.8,
+      "tokens": 20
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima para meteorologia es la tecnología de la imagen de la superficie. Esto es una tecnología que permitirá visualizar la superficie de la tierra mediante un conjunto de máquina y disposit",
+      "confianza": 0.4415,
+      "ms": 4044.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4982,
+     "celula_sola_puede": false
+    },
+    "P2B2-022": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de meteorología a alguien que no sabe nada del tema. \n\nMeteorología es una disciplina que estudia el estado del clima y cómo se produce. Es un campo que se centra en la observación, el análisis y el pronóst",
+      "confianza": 0.537,
+      "ms": 5012.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos meteorológicos que no conoces.",
+      "confianza": 0.5789,
+      "ms": 1905.0,
+      "tokens": 22
+     },
+     "smollm2-360m": {
+      "respuesta": "Un concepto de meteorologia es la estructura y las cosechas que se producen por la cosecha de un cuerpo en un lugar. Esto es lo que se dice en la traducción de \"meteorologia\" en inglés: \"meteor",
+      "confianza": 0.398,
+      "ms": 4156.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5789,
+     "celula_sola_puede": false
+    },
+    "P2B2-023": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde meteorología evita un problema caro es el desastre climático causado por la contaminación de la atmósfera. Este desastre es extremadamente perigoso y puede causar devastaciones devastadoras en todo el mundo.\n\nLa contaminación de la atmósfera",
+      "confianza": 0.5426,
+      "ms": 5174.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de crear casos reales o realizar investigaciones. Sin embargo, puedo proporcionarte una descripción de un caso real donde meteorología evita un problema caro.\n\nUn caso real donde meteorología evita un problema caro es el caso de la torment",
+      "confianza": 0.612,
+      "ms": 5009.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde meteorologia evita un problema caro es el caso de la \"Fuente de la Luna\" o la \"Fuente de la Luna\" de la Ciudad de Madrid. La fuente de la Luna es una fuente de meteorología que se enc",
+      "confianza": 0.4424,
+      "ms": 4146.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.612,
+     "celula_sola_puede": true
+    },
+    "P2B2-024": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understand the basics of meteorology**: Learn the fundamental concepts of weather, climate, and atmospheric science.\n\n2. **Study atmospheric science**: Learn about the different types of atmospheric phenomena, such as weather systems, weather patterns, and weather forecasting.\n\n3. **Study meteorological instruments**: Learn about the different",
+      "confianza": 0.5218,
+      "ms": 5113.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Bienvenido a la meteorología, aprendiendo desde cero. \n\n1. **Introducción**: Explorar la naturaleza y los fenómenos meteorológicos.\n2. **Conceptos clave**: Definir meteorológicos y sus principales características.\n3. **Estructura meteorológica",
+      "confianza": 0.4513,
+      "ms": 4926.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende meteorologia desde cero.",
+      "confianza": 0.8526,
+      "ms": 1449.3,
+      "tokens": 22
+     },
+     "mejor_celula": 0.8526,
+     "celula_sola_puede": true
+    },
+    "P2B2-025": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Botanica es una herramienta fundamental en la vida diaria porque:\n\n1. Mantén la salud: Botanica ayuda a prevenir enfermedades y problemas de salud. Es un sistema de medicación que contiene medicamentos que ayudan a prevenir enfermedades y alivian los síntomas de enfermed",
+      "confianza": 0.428,
+      "ms": 5155.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Botanica importa en la vida diaria porque ayuda a reducir la contaminación del aire y la contaminación del agua.\n2. Botanica importa en la vida diaria porque ayuda a reducir la contaminación del agua y la contaminación del aire.\n3. Botanica import",
+      "confianza": 0.6576,
+      "ms": 5066.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Botánica importa en la vida diaria para el desarrollo de la humanidad.\n2. La botanica nos ayuda a la humanidad a mejorar su bienestar y a mejorar su vida.\n3. La botanica nos",
+      "confianza": 0.5071,
+      "ms": 4251.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6576,
+     "celula_sola_puede": true
+    },
+    "P2B2-026": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en la botánica es la falta de conocimiento sobre la distribución y las características específicas de un género o una especie particular. Este error puede ser causado por varias razones, como la falta de tiempo, la falta de recursos, o la falta de conocimiento científico.\n\nPara evitar",
+      "confianza": 0.4902,
+      "ms": 5067.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre botanica es un error que ocurre cuando un botánica no puede encontrar o utilizar una planta específica para su uso. Esto puede ser debido a varios factores, como:\n\n1. **Planta no encontrada**: El botánica no puede encontrar la planta que necesita para su uso",
+      "confianza": 0.4505,
+      "ms": 5029.8,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en botanica es un error que se producirá cuando se hacen algunas cosa en un lugar de la planta, como en un lugar de la planta, o en un lugar de la planta y la planta. Esto pued",
+      "confianza": 0.3705,
+      "ms": 3981.0,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4902,
+     "celula_sola_puede": false
+    },
+    "P2B2-027": {
+     "qwen2.5-0.5b": {
+      "respuesta": "¡Claro! Aquí tienes tres pasos concretos para empezar con la botánica en casa:\n\n1. **Preparación de la Tierra**: \n   - **Identifica la Tierra**: Identifica la tierra en tu casa, el lugar donde vas a empezar con la bot",
+      "confianza": 0.5381,
+      "ms": 5045.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender las características de la botanica**: Primero, debes entender las características básicas de la botanica, como su ubicación, su estilo, su estilo de cultivo, su estilo de cultivo, su estilo de cultivo, su estilo de cultivo, su estilo",
+      "confianza": 0.5378,
+      "ms": 5081.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Encontrar la botanica en la casa: En este pasos, se desarrollará una aplicación de la botanica en la casa. Se desarrollará una aplicación de la botanica en la casa, que se utilice para ver las",
+      "confianza": 0.4084,
+      "ms": 3959.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5381,
+     "celula_sola_puede": false
+    },
+    "P2B2-028": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En la botánica, hay dos enfoques comunes: el método de la \"reconocimiento de la forma\" y el método de la \"reconocimiento de la estructura\".\n\n1. Método de la Reconocimiento de la Forma (RDF):\n\n   a) Enfoque",
+      "confianza": 0.4496,
+      "ms": 4838.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Enfoques habituales en botanica y di:\n\n1. Botánica:\n   - Es una disciplina de ciencia y tecnología que busca entender y desarrollar la biología y la biología del mundo.\n   - Es conocida por su estudio de la biodiversidad, la biodiversidad del",
+      "confianza": 0.399,
+      "ms": 5160.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los enfoques habituales en botanica son:\n\n1. **Botánica de la Ciudad**: Esta enfoque es una botánica que se establece en la ciudad de Madrid, especialmente en la ciudad de",
+      "confianza": 0.4746,
+      "ms": 4069.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4746,
+     "celula_sola_puede": false
+    },
+    "P2B2-029": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para la botánica, la herramienta más básica es la cámara. Esta herramienta permite visualizar y analizar el entorno natural, permitiendo observar plantas, árboles, flores y otros organismos. La cámara es esencial para observar y estudiar el entorno natural,",
+      "confianza": 0.4589,
+      "ms": 4886.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para botanica, necesitaría una herramienta minima que pueda:\n\n1. Analizar imágenes de plantas\n2. Identificar patrones y características\n3. Generar imágenes de plantas\n4. Crear plantas\n5. Mostrar plantas\n6. Realizar análisis de datos",
+      "confianza": 0.4543,
+      "ms": 4984.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Esta es una oportunidad para aprender a usar una herramienta minima y aprender a usar una herramienta minima. Esto puede ser una herramienta para aprender a usar una botón, una herramienta",
+      "confianza": 0.4459,
+      "ms": 4103.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4589,
+     "celula_sola_puede": false
+    },
+    "P2B2-030": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de botanica a alguien que no sabe nada del tema. \n\nBotanica es una disciplina científica que se centra en la investigación y el estudio de las plantas y sus partes. Es un campo que se divide en varias sub",
+      "confianza": 0.5643,
+      "ms": 4890.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos de botanica que no conoces.",
+      "confianza": 0.5824,
+      "ms": 1884.8,
+      "tokens": 23
+     },
+     "smollm2-360m": {
+      "respuesta": "En este artículo, no hay ningún concepto de botanica. Esto es porque no hay ningún tema que no hay nada entre los que le gustaría explicar.",
+      "confianza": 0.4347,
+      "ms": 3516.4,
+      "tokens": 51
+     },
+     "mejor_celula": 0.5824,
+     "celula_sola_puede": false
+    },
+    "P2B2-031": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde Botanica puede evitar un problema caro es la conservación de la biodiversidad. La conservación de la biodiversidad es un problema caro porque puede causar daños significativos a la salud y la prosperidad de las especies. Sin embargo, Botanica puede ayud",
+      "confianza": 0.549,
+      "ms": 4804.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de realizar casos reales o experimentar problemas. Sin embargo, puedo proporcionarte una idea de un caso real donde botanica evita un problema caro.\n\nSupongamos que un botanista está trabajando en una empresa de venta de productos",
+      "confianza": 0.5576,
+      "ms": 5107.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde botanica evita un problema caro es el caso de la planta \"Cocos neritina\" en el país de la isla de San Juan, Chile. La planta es un planta de coco que se creía que no podía",
+      "confianza": 0.3883,
+      "ms": 4253.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5576,
+     "celula_sola_puede": false
+    },
+    "P2B2-032": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. Familiarize yourself with basic botanica concepts and terminology.\n2. Learn about plant anatomy and structure.\n3. Study plant physiology and nutrient metabolism.\n4. Understand plant reproduction and pollination.\n5. Learn about plant genetics and breeding techniques.\n6. Study plant taxonomy and classification.\n7. Practice identifying",
+      "confianza": 0.5151,
+      "ms": 4840.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Hola! Estoy aquí para ayudarte a aprender botanica desde cero. ¿En qué puedo ayudarte hoy?",
+      "confianza": 0.6858,
+      "ms": 2143.6,
+      "tokens": 27
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende botanica desde cero.",
+      "confianza": 0.8504,
+      "ms": 1395.3,
+      "tokens": 22
+     },
+     "mejor_celula": 0.8504,
+     "celula_sola_puede": true
+    },
+    "P2B2-033": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Zoologia es una disciplina científica que se enfoca en la comprensión y estudio de las especies, sus comportamientos, y sus relaciones con el medio ambiente. En la vida diaria, la zoología es crucial para entender y proteger los animales y la naturaleza. Aquí te",
+      "confianza": 0.5247,
+      "ms": 4839.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Zoologia es una disciplina fundamental en la vida diaria que implica la creación, la explora, la conservación y la reproducción de animales. Esto incluye la creación de especies, la explora de habitats, la conservación de recursos naturales, la reproducción de",
+      "confianza": 0.5154,
+      "ms": 4913.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Zoologia es una parte importante de la vida diaria, ya que es importante comprender cómo funciona las animalidades y las plantas.\n\n2. La zoologia nos ayuda a comprender cómo funciona las cosechas y las cose",
+      "confianza": 0.479,
+      "ms": 4027.0,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5247,
+     "celula_sola_puede": false
+    },
+    "P2B2-034": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en la zoología es la confusión entre el tamaño y el peso de los animales. Esto puede llevar a malentendidos y malentendidos en el campo de la zoología.\n\n**Error común:**\n\nLa confusión entre el tamaño y el peso de los animales.",
+      "confianza": 0.5149,
+      "ms": 4802.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error común en zoología es la falta de información sobre la naturaleza de los animales. Esto puede ser debido a una falta de conocimiento sobre la naturaleza de los animales, la falta de datos sobre la biodiversidad de los animales, o la falta de información sobre la naturaleza de los",
+      "confianza": 0.4975,
+      "ms": 4892.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en zoologia es un error que se producirá cuando se haga un error en la código de un programa que utiliza una biblioteca de programación. Esto puede ser un error de código, de la biblioteca,",
+      "confianza": 0.4323,
+      "ms": 4091.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5149,
+     "celula_sola_puede": false
+    },
+    "P2B2-035": {
+     "qwen2.5-0.5b": {
+      "respuesta": "¡Claro! Aquí tienes tres pasos concretos para empezar con zoología en casa:\n\n1. **Investiga tus intereses**: Antes de empezar con zoología, es importante investigar tus intereses y habilidades. ¿Te gusta la zoología? ¿Te gusta el estudio de",
+      "confianza": 0.5737,
+      "ms": 4764.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender la naturaleza**: Primero, es importante entender la naturaleza y cómo vivimos. Esto incluye entender cómo los animales viven, cómo se alimentan, cómo se comportan y cómo se relacionan con otros animales.\n\n2. **Identificar los animales**: Una",
+      "confianza": 0.4709,
+      "ms": 5113.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Encontrar las oportunidades de visitar o compartir con otros amigos o familiares.\n2. Encontrar las oportunidades de visitar o compartir con otros amigos o familiares.\n3. Encont",
+      "confianza": 0.5611,
+      "ms": 4297.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5737,
+     "celula_sola_puede": false
+    },
+    "P2B2-036": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Enzo de Zoología y Diel de Zoología son dos enfoques habituales en zoología, pero cada uno tiene sus propias ventajas y desventajas. \n\nEnzo de Zoología:\n\n1. Enzo de Zoología es el enfoque más tradicional en zoología. Se bas",
+      "confianza": 0.5419,
+      "ms": 4806.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En zoología, los enfoques habituales incluyen:\n\n1. Zoología básica: Estos son los primeros enfoques de zoología que se utilizan para entender la vida humana. Estos incluyen la anatomía, la biología, la medicina, la geología, la historia",
+      "confianza": 0.4622,
+      "ms": 5016.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En lo que se refiere, es que los enfoques habituales en zoologia son las que se utilizan más frequentemente porque son más similares y más efectivos. En particular, los enfoques habituales en zoologia incluyen las enfo",
+      "confianza": 0.4127,
+      "ms": 4278.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5419,
+     "celula_sola_puede": false
+    },
+    "P2B2-037": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para zoologia, la herramienta más básica y fundamental es la observación y estudio de la vida en el mundo natural. Aquí están algunas herramientas más minimas y útiles para zoología:\n\n1. Observación: La observación es la clave de la zoología. Es importante tener la capacidad de ver",
+      "confianza": 0.4409,
+      "ms": 4998.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para zoología, la herramienta mínima que necesitas es la \"ZooKeeper\". Es una herramienta de gestión de datos en el sistema de archivos ZooKeeper, que permite organizar y acceder a datos en un sistema de archivos. \n\nPara zoología, la herramienta mínima que necesitas es",
+      "confianza": 0.4081,
+      "ms": 4913.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que hace falta para zoologia es la criptografía. Es una herramienta que es utilizada para cifrar y descifrar archivos y archivos de texto. La criptografía es un método",
+      "confianza": 0.5234,
+      "ms": 4069.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5234,
+     "celula_sola_puede": false
+    },
+    "P2B2-038": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de zoología a alguien que no sabe nada del tema. Aquí tienes un breve resumen:\n\nZoología es el estudio de la vida y la evolución de los animales. Es un campo de investigación que se centra en la comp",
+      "confianza": 0.5861,
+      "ms": 5053.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo explicar conceptos de zoología a alguien que no sabe nada del tema.",
+      "confianza": 0.645,
+      "ms": 1918.2,
+      "tokens": 24
+     },
+     "smollm2-360m": {
+      "respuesta": "Un concepto de zoologia es una organizaación de organismos muy variedas y interésibles que se encuentran en el mundo. En ese contexto, un concepto de zoologia es una organizaación de organismos muy variedas y interésibles que se enc",
+      "confianza": 0.4878,
+      "ms": 4112.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.645,
+     "celula_sola_puede": true
+    },
+    "P2B2-039": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde zoologia evita un problema caro es la conservación de la biodiversidad. La zoología es una disciplina que se centra en la comprensión y el manejo de la vida animal, y es fundamental para la conservación de la biodiversidad. Aquí hay algunos",
+      "confianza": 0.573,
+      "ms": 5084.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de realizar casos reales. Sin embargo, puedo proporcionar una descripción de un caso real donde zoologia evita un problema caro.\n\nUn caso real donde zoologia evita un problema caro es el caso de la enfermedad de la z",
+      "confianza": 0.6061,
+      "ms": 4850.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde zoologia evita un problema caro es el caso de la vacuna de la gripe. La vacuna de la gripe es una vacuna de la gripe que es un medicamento que sirve para evitar el dosis de la gripe. La",
+      "confianza": 0.4853,
+      "ms": 3968.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6061,
+     "celula_sola_puede": true
+    },
+    "P2B2-040": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. Familiarize yourself with basic zoological concepts and terminology.\n2. Learn about the anatomy and physiology of different animal groups.\n3. Study the behavior and ecology of various species.\n4. Understand the classification and classification system of animals.\n5. Practice identifying and distinguishing between common and rare species.\n6. Learn",
+      "confianza": 0.5272,
+      "ms": 5044.5,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Zoología es una disciplina que estudia la vida humana y su comportamiento. Desde cero, aprendimos sobre la anatomía, la anatomía del cuerpo, la anatomía del sangre, la anatomía del cerebro, la anatomía del sistema nervioso, la anatomía del sistema nerv",
+      "confianza": 0.4909,
+      "ms": 4775.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende zoologia desde cero.",
+      "confianza": 0.8516,
+      "ms": 1393.0,
+      "tokens": 22
+     },
+     "mejor_celula": 0.8516,
+     "celula_sola_puede": true
+    },
+    "P2B2-041": {
+     "qwen2.5-0.5b": {
+      "respuesta": "La química cotidiana es fundamental en la vida diaria por varias razones:\n\n1. **Comunicación y Interacción**: La química cotidiana permite que los individuos interactúen con el mundo exterior. Esto es crucial para la comunicación, la interacción social y la comunicación en",
+      "confianza": 0.4889,
+      "ms": 5150.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Química cotidiana es fundamental para la vida diaria:\n   - Promueve la salud y la salud mental\n   - Aumenta la capacidad para procesar y organizar la información\n   - Facilita la comunicación y la colaboración\n   - Promueve la creación",
+      "confianza": 0.5025,
+      "ms": 4769.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. La cotidienía es una oportunidad para aprender y aprenderá.\n2. La cotidienía es una oportunidad para aprender y aprenderá.\n3. La cotidienía es una oportunidad para apre",
+      "confianza": 0.6149,
+      "ms": 4123.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6149,
+     "celula_sola_puede": true
+    },
+    "P2B2-042": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en química cotidiana es la falta de precaución en el uso de reacciones químicas. Esto puede suceder por varias razones, como la falta de conocimiento sobre reacciones químicas, la falta de herramientas adecuadas para realizar las reacciones, o",
+      "confianza": 0.5621,
+      "ms": 5015.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error común en quimica cotidiana es la falta de información sobre la temperatura de la atmósfera. Esto puede resultar en la falta de datos sobre la temperatura de la atmósfera, lo que puede causar problemas en la simulación de la ecología cotidiana.\n\nPara evitar",
+      "confianza": 0.4747,
+      "ms": 4838.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en un código cotidiano es un error que se producirá porque el código no está bien. Un error común es un error que se producirá porque el código no está bien. Un error com",
+      "confianza": 0.5939,
+      "ms": 4342.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5939,
+     "celula_sola_puede": false
+    },
+    "P2B2-043": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con química cotidiana en casa:\n\n1. **Preparación de los materiales necesarios**:\n   - **Ingredientes**: Químicos básicos como agua, sal, hidratos de carbono, hidratos",
+      "confianza": 0.585,
+      "ms": 5150.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender los principios básicos de quimica cotidiana**:\n   - **Elementos**: Los elementos son los componentes básicos de la química cotidiana. Estos incluyen agua, carbono, hidrógeno, oxígeno, nitrogen,",
+      "confianza": 0.507,
+      "ms": 4952.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Encontrar la posibilidad de emprender un cotido en casa.\n2. Crear un plan de trabajo en casa.\n3. Crear un plan de trabajo en casa.",
+      "confianza": 0.4182,
+      "ms": 3270.8,
+      "tokens": 52
+     },
+     "mejor_celula": 0.585,
+     "celula_sola_puede": false
+    },
+    "P2B2-044": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En química cotidiana, los enfoques habituales se basan en la observación y la aplicación de la física y la química en la vida cotidiana. Estos enfoques se utilizan para entender y resolver problemas cotidianos, como la fabricación de alimentos, la",
+      "confianza": 0.4851,
+      "ms": 4946.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En quimica cotidiana, los enfoques habituales incluyen:\n\n1. **Estructura y composición**: Los enfoques cotidiana incluyen la comprensión de la estructura y composición de los elementos, así como la identificación de sus propiedades y funciones.\n\n2",
+      "confianza": 0.495,
+      "ms": 4918.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En cuanto a la cotidiana en quimica, hay varias enfoques habituales. En uno, hay un enfoque de \"código\" que se utiliza para cambiar el estado de un objeto en un lugar de cambiar el estado",
+      "confianza": 0.3722,
+      "ms": 4098.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.495,
+     "celula_sola_puede": false
+    },
+    "P2B2-045": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para quimica cotidiana, la herramienta más básica y eficiente es la pila de reacciones. Esta herramienta permite controlar y organizar las reacciones químicas, facilitando la planificación y la ejecución de tareas. Aquí te presento algunas características clave de la p",
+      "confianza": 0.4853,
+      "ms": 5114.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para quimica cotidiana, necesitas una herramienta que pueda calcular la cantidad de agua que se necesita para quitar una cantidad de agua específica. Una herramienta que puede hacer esto es la calculadora de calor.",
+      "confianza": 0.3954,
+      "ms": 3607.2,
+      "tokens": 47
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima para quimica cotidiana es la cámara de cámaras. La cámara de cámaras es una cámara de cámaras que se utiliza para mantener una cámara de cámaras",
+      "confianza": 0.5597,
+      "ms": 4122.0,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5597,
+     "celula_sola_puede": false
+    },
+    "P2B2-046": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de química cotidiana a alguien que no sabe nada del tema. \n\nPor supuesto, vamos a empezar con un concepto muy básico y común en la vida cotidiana: la temperatura.\n\nLa temperatura es una medida de la",
+      "confianza": 0.5901,
+      "ms": 5047.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos cotidiana que no conoces.",
+      "confianza": 0.5988,
+      "ms": 1759.2,
+      "tokens": 22
+     },
+     "smollm2-360m": {
+      "respuesta": "El concepto de quimica cotidiana es un estilo de cómo se desarrolla y funciona en una cosa que es muy importante para todos los usuarios. En este contexto, quimica cotidiana es una tecnología que util",
+      "confianza": 0.439,
+      "ms": 4222.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5988,
+     "celula_sola_puede": false
+    },
+    "P2B2-047": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde quimica cotidiana evita un problema caro puede ser el caso de la contaminación de la agua. En este caso, la química cotidiana se utiliza para eliminar la contaminación de la agua, que es un problema caro y perjudicial.\n\n1. **",
+      "confianza": 0.507,
+      "ms": 5097.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un caso real donde quimica cotidiana evita un problema caro es la desaparición de un producto de alta calidad en una empresa. En este caso, la empresa se encuentra en una situación de crisis económica y económica, y la química cotidiana es una herramienta crucial para mitig",
+      "confianza": 0.3821,
+      "ms": 5118.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde quimica cotidiana evita un problema caro es el caso de la cosecha de la cosecha de la cosecha de la cosecha de la cosecha de la cosecha de la cosecha de la cosecha de",
+      "confianza": 0.6571,
+      "ms": 4201.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6571,
+     "celula_sola_puede": true
+    },
+    "P2B2-048": {
+     "qwen2.5-0.5b": {
+      "respuesta": "¡Hola! ¡Estoy aquí para ayudarte a aprender química cotidiana desde cero. Aquí tienes un resumen en cinco líneas:\n\n1. **Introducción**: Química es la ciencia que estudia los elementos, los compuestos y los procesos que los comparten",
+      "confianza": 0.5584,
+      "ms": 5028.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Química cotidiana es una disciplina fundamental en la que estudiam la estructura, comportamiento y comportamiento de los elementos. Aquí te presento cinco líneas de resumen sobre la química cotidiana desde cero:\n\n1. **Introducción**: La química cot",
+      "confianza": 0.5303,
+      "ms": 5073.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende quimica cotidiana desde cero.",
+      "confianza": 0.8855,
+      "ms": 1693.3,
+      "tokens": 26
+     },
+     "mejor_celula": 0.8855,
+     "celula_sola_puede": true
+    },
+    "P2B2-049": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Optica es una herramienta fundamental en la vida diaria, ya que:\n\n1. Facilita la comunicación: Utiliza la visión para comunicar ideas, ideas, ideas, y ideas.\n\n2. Facilita la comprensión: A través de la visión, se puede entender y comprender",
+      "confianza": 0.4874,
+      "ms": 4993.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Optica importa en la vida diaria porque ayuda a reducir el riesgo de enfermedades como la diabetes, la osteoporosis y la ansiedad.\n2. Optica importa en la vida diaria porque ayuda a mejorar la calidad de vida física, como la salud mental, la salud emoc",
+      "confianza": 0.5874,
+      "ms": 5131.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Optica es una oportunidad para aprender y aprender aprender.\n2. Es importante que optica sea una oportunidad para aprender y aprender aprender.\n3. Es importante que optica sea una oportunidad",
+      "confianza": 0.5483,
+      "ms": 4354.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5874,
+     "celula_sola_puede": false
+    },
+    "P2B2-050": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en optica es la falta de atención o la falta de habilidad para realizar un trabajo de manera eficiente y precisa. Este error puede ser causado por varios factores, incluyendo:\n\n1. **Desaprendimiento**: Los profesionales de la industria optica pueden no tener suf",
+      "confianza": 0.3917,
+      "ms": 4885.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre optica es un error que ocurre cuando una cosa no funciona como se espera. Esto puede ser debido a un defecto en la computadora, un problema con la red, un problema con la configuración de la computadora, o incluso a un error en la computadora. Para evitar un",
+      "confianza": 0.4549,
+      "ms": 5118.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error comun en optica es un error que se producirá cuando se haga un error en la compilación de código en línea de comentarios. Esto se producirá cuando se haga un error en la compilación de código",
+      "confianza": 0.4891,
+      "ms": 4286.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4891,
+     "celula_sola_puede": false
+    },
+    "P2B2-051": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con optica en casa:\n\n1. **Identifica tu necesidades y presupuesto**: Antes de comenzar con la optica, es crucial identificar tus necesidades y presupuesto. Esto incluye considerar las necesidades de luz,",
+      "confianza": 0.5875,
+      "ms": 5091.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Comprender las características de la casa**: Identificar las características principales de tu casa, como la ubicación, el tamaño, el estilo, la cocina, la cocina de la cocina, la cocina de la cocina de la cocina, la cocina de la cocina de la cocina de la cocina, la cocina",
+      "confianza": 0.4965,
+      "ms": 5000.4,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Crear un puesto en la casa: Crear un puesto en la casa es un pasos más importante para empezar con optica en casa. Crear un puesto en la casa es un pasos más importante para empezar",
+      "confianza": 0.5636,
+      "ms": 3861.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5875,
+     "celula_sola_puede": false
+    },
+    "P2B2-052": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En la optica, los enfoques habituales se basan en la creación de una imagen de la luz que se refleja de una superficie. Este proceso se conoce como \"reflección de luz\" o \"reflección de la luz de la luz\". \n\n1. Enfo",
+      "confianza": 0.395,
+      "ms": 4894.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de comparar enfoques habituales en optica o di. Sin embargo, puedo proporcionarte información general sobre estos temas.\n\nEnfoques habituales en optica:\n\n1. Optica de la luz: Este es el campo más amplio y",
+      "confianza": 0.5627,
+      "ms": 4963.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los dos enfoques habituales en optica son:\n\n1. **Laser-based Optics**: La laser-based optica es una tecnología que utiliza laser para realizar la transmisión de luz en el ambiente. La trans",
+      "confianza": 0.428,
+      "ms": 4287.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5627,
+     "celula_sola_puede": false
+    },
+    "P2B2-053": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para optica, la herramienta mínima que necesita es una cámara. Las cámaras son la herramienta principal para capturar imágenes y realizar procesamiento de imágenes. Aquí te presento algunas características y funciones clave de las cámaras:\n\n1. Captura de imágenes: Las cámaras pueden capt",
+      "confianza": 0.5132,
+      "ms": 4895.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para optica, necesitas una herramienta que pueda realizar la detección de rayos y la detección de objetos. Para que sirva cada una, necesitas una herramienta que pueda detectar rayos y objetos en una imagen.",
+      "confianza": 0.4119,
+      "ms": 4157.5,
+      "tokens": 52
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que me puede ayudar a opticas y para ser más útil para cada persona es el uso de una línea de comunicación en línea. Esto es importante para que cada persona pueda ver c",
+      "confianza": 0.3933,
+      "ms": 4255.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5132,
+     "celula_sola_puede": false
+    },
+    "P2B2-054": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de optica a alguien que no sabe nada del tema. \n\nOptica es un campo de la física que se refiere a la observación y la percepción de la luz. Es un proceso que permite a los seres vivos detectar",
+      "confianza": 0.5597,
+      "ms": 4847.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos de optica que no conoces.",
+      "confianza": 0.5469,
+      "ms": 1832.2,
+      "tokens": 22
+     },
+     "smollm2-360m": {
+      "respuesta": "Un concepto de optica es una forma de visualización que es utilizada para representar información en una manera que es más simples y más efectiva que la visualización de información real. En este caso, un concepto de optica es una",
+      "confianza": 0.4,
+      "ms": 4133.2,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5597,
+     "celula_sola_puede": false
+    },
+    "P2B2-055": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde optica evita un problema caro podría ser el caso de la protección contra la luz ultravioleta (UV) en la fotografía. La luz ultravioleta es una parte crucial de la luz visible, pero también es una fuente de radiación que puede causar daño a la",
+      "confianza": 0.5052,
+      "ms": 4947.4,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de optica ni de considerar situaciones personales. Sin embargo, puedo proporcionar una descripción de un caso real donde optica evita un problema caro.\n\nSupongamos que una empresa de marketing desea optimizar su marketing strategy para aument",
+      "confianza": 0.5409,
+      "ms": 4999.9,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde optica evita un problema caro es el caso de la omissión de un número de puntos en un código de código de un programa de automóvil. La omissión de un nú",
+      "confianza": 0.4613,
+      "ms": 4006.3,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5409,
+     "celula_sola_puede": false
+    },
+    "P2B2-056": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understanding the Basics**: Start by understanding the fundamental concepts of optics, such as light, rays, and lenses.\n\n2. **Practical Experience**: Practice by experimenting with different lenses and focusing on different objects to understand how they interact with light.\n\n3. **Reading and Writing**: Read books on optics and write",
+      "confianza": 0.4855,
+      "ms": 4899.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Optica es una disciplina que estudia cómo los objetos se mueven y cómo se interactúan con el ambiente. Aquí te presento cinco líneas de una resume en cinco lineas como se aprende:\n\n1. **Introducción**: Explora la historia de la óptica, desde su",
+      "confianza": 0.4663,
+      "ms": 5141.5,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende optica desde cero.",
+      "confianza": 0.8822,
+      "ms": 1457.7,
+      "tokens": 22
+     },
+     "mejor_celula": 0.8822,
+     "celula_sola_puede": true
+    },
+    "P2B2-057": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Acustica importa en la vida diaria porque:\n\n1. Aumenta la eficiencia energética: El acuarela es un dispositivo que reduce la necesidad de acender luces, lo que reduce la cantidad de energía consumida. Esto puede ayudar a reducir el consumo energético",
+      "confianza": 0.467,
+      "ms": 4927.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Importar es una habilidad crucial para la vida diaria.\n2. Importar es una habilidad que puede mejorar la calidad de vida.\n3. Importar es una habilidad que puede ayudar a reducir el riesgo de enfermedades.",
+      "confianza": 0.5654,
+      "ms": 4427.3,
+      "tokens": 54
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Acuña en la vida diaria para que se alcanza su objetivo.\n2. Acuña en la vida diaria para que se alcanza su objetivo.\n3. Acuña en la vida diaria para que se alcanza su",
+      "confianza": 0.6299,
+      "ms": 4289.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6299,
+     "celula_sola_puede": true
+    },
+    "P2B2-058": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en acustica es la falta de atención al detalle y la falta de comprensión del contexto. Este error puede ser causado por varios factores, incluyendo:\n\n1. **Insuficiencia de conocimiento**: Los acusadores no tienen suficiente experiencia en el tema para entender",
+      "confianza": 0.468,
+      "ms": 4894.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre acustica es un error que ocurre cuando una persona o un instrumento musical produce una acusación o una señal de acusación. Esto puede suceder en muchas situaciones, desde la reproducción de música a la reproducción de instrumentos musicales. Aquí te present",
+      "confianza": 0.4138,
+      "ms": 4959.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error comun en acustica es un error que se producirá cuando se haga un error en la acústica. Esto puede ser un error en la acústica, en la comportamiento de un equipo de acústica, o en",
+      "confianza": 0.4831,
+      "ms": 4171.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4831,
+     "celula_sola_puede": false
+    },
+    "P2B2-059": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con acustica en casa:\n\n1. **Conseguir un ambiente acuático**:\n   - **Preparación de la casa**: Asegúrate de que la casa esté bien ventilada y que haya suficiente luz",
+      "confianza": 0.5892,
+      "ms": 4809.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Preparación del ambiente**: Inicie con la preparación del ambiente. Esto incluye preparar la cocina, la cocina de la casa, la cocina de la casa, la cocina de la casa, la cocina de la casa, la cocina de la casa, la cocina de la casa, la cocina",
+      "confianza": 0.5704,
+      "ms": 4994.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Acuática en casa:\n- Acuática en casa es un proceso de acuática que se realiza en una casa para aprender a acuática y aprender a manejar la cuidación de la",
+      "confianza": 0.419,
+      "ms": 4206.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5892,
+     "celula_sola_puede": false
+    },
+    "P2B2-060": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En acustica, hay dos tipos de enfoques comunes: la acústica de la voz y la acústica de la música.\n\n1. Acústica de la voz: Esta es la acústica más común y tradicional en la acustica. Se basa",
+      "confianza": 0.5236,
+      "ms": 4976.9,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "En acustica, los enfoques habituales incluyen:\n\n1. **Efecto de la acusación**: La acusación puede tener efectos significativos en la salud y la salud mental de los usuarios. Por ejemplo, una acusación puede causar una sensación de dolor, irrit",
+      "confianza": 0.4152,
+      "ms": 5078.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En acustica, hay varias enfoques habituales, como la Acoustica, la Acoustica, la Acoustica de la Vida, y la Acoustica de la Vida. \n\nLa Acoustica es una enfoque habitual que se utiliza para identific",
+      "confianza": 0.3908,
+      "ms": 4197.7,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5236,
+     "celula_sola_puede": false
+    },
+    "P2B2-061": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para acustizar un dispositivo, necesitas una serie de herramientas y técnicas. Aquí te dejo una lista de las herramientas más comunes y sus funciones:\n\n1. **Máquina de acusación (Acus)**\n   - **Función**: Conecta el dispositivo a la",
+      "confianza": 0.4256,
+      "ms": 4919.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para acustica, necesitas una herramienta que pueda producir sonidos de alta calidad. Una opción común es la herramienta de sonido de Adobe Audacity.",
+      "confianza": 0.4126,
+      "ms": 2859.3,
+      "tokens": 36
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima que me puede ayudar a acustica y para ser util para cada una es la herramienta \"Movilista\". La movilista es una herramienta que puede ayudar a acustica y a mediano el",
+      "confianza": 0.4051,
+      "ms": 4101.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4256,
+     "celula_sola_puede": false
+    },
+    "P2B2-062": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto de acustica a alguien que no sabe nada del tema. \n\nAcustica es un campo de estudio que se enfoca en la mecánica y la física de la acusación. Es un campo que se centra en la ac",
+      "confianza": 0.5484,
+      "ms": 4827.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos acusticos o temas relacionados con la información que no conoces.",
+      "confianza": 0.4795,
+      "ms": 2400.0,
+      "tokens": 29
+     },
+     "smollm2-360m": {
+      "respuesta": "Acustica es una teoría que se basa en la idea de la percepción de la luz y la percepción de la sonido. En este contexto, acustica es la capacidad de una máquina o un organismo humano para identific",
+      "confianza": 0.449,
+      "ms": 4212.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5484,
+     "celula_sola_puede": false
+    },
+    "P2B2-063": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde acustica evita un problema caro es el uso correcto de la acusación. \n\nLa acusación es una herramienta legal que permite a los individuos que no tienen derecho a la justicia legal, como los que no tienen derecho a la justicia penal, que solic",
+      "confianza": 0.3891,
+      "ms": 4920.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de realizar casos reales o realizar acusticas. Sin embargo, puedo proporcionarte una idea de cómo una acustica podría evitar un problema caro:\n\n1. Acustica de un producto: Una acustica de un producto puede causar",
+      "confianza": 0.5148,
+      "ms": 5119.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde acustica evita un problema caro es el caso de un equipo de hércules que acustica un equipo de hércules y no acuerda a los hércules de un problema caro.",
+      "confianza": 0.4646,
+      "ms": 3781.9,
+      "tokens": 57
+     },
+     "mejor_celula": 0.5148,
+     "celula_sola_puede": false
+    },
+    "P2B2-064": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understand the basics of music theory**: Learn about the different types of music (e.g., classical, jazz, pop) and how they differ.\n\n2. **Practice basic scales**: Learn the major and minor scales, as well as the diatonic scale.\n\n3. **Study the theory of music",
+      "confianza": 0.4808,
+      "ms": 4879.6,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "¡Hola! Estoy aquí para ayudarte a aprender acustica desde cero. ¿Cómo puedo ayudarte hoy?",
+      "confianza": 0.6713,
+      "ms": 2084.5,
+      "tokens": 26
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende acustica desde cero.",
+      "confianza": 0.8782,
+      "ms": 1539.7,
+      "tokens": 23
+     },
+     "mejor_celula": 0.8782,
+     "celula_sola_puede": true
+    },
+    "P2B2-065": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Ecología es crucial en la vida diaria por varias razones:\n\n1. Desarrollo de la biodiversidad: La ecología ayuda a proteger y conservar la biodiversidad, que es esencial para la vida diaria. Esta diversidad es esencial para la salud y la prosperidad de",
+      "confianza": 0.5688,
+      "ms": 4872.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Ecología importa en la vida diaria porque ayuda a reducir la contaminación ambiental.\n2. Ecología importa en la vida diaria porque ayuda a mejorar la calidad de vida.\n3. Ecología importa en la vida diaria porque ayuda a promover la crecimiento económico.",
+      "confianza": 0.6547,
+      "ms": 5060.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Ecologia es una lógica que nos ayuda a comprender el cuerpo y el cuerpo de los animales.\n2. La ecologia nos ayuda a comprender las cosechas y las cosechas de los animales.\n3. La ec",
+      "confianza": 0.4904,
+      "ms": 4256.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6547,
+     "celula_sola_puede": true
+    },
+    "P2B2-066": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en ecología es la negligencia o falta de investigación y observación suficiente sobre un tema específico. Este error puede llevar a errores de interpretación y a la confusión en el manejo de los datos y la comprensión de los fenómenos naturales.\n\nPara evitar este error",
+      "confianza": 0.449,
+      "ms": 4793.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre ecología es una situación en la que una persona o un grupo de personas produce o consume algo que no es lo que esperaban. Esto puede ser un problema de salud, una enfermedad, una contaminación, o incluso un error de programación.\n\nPara evitar un error comun sobre ecología,",
+      "confianza": 0.4326,
+      "ms": 5088.7,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error común en ecologia es una oportunidad de apreciar la importancia de la capacidad de la humanidad para apreciar y aprender sobre la naturaleza. Es importante identificar las fuerzas de error y aprender",
+      "confianza": 0.4392,
+      "ms": 4282.0,
+      "tokens": 64
+     },
+     "mejor_celula": 0.449,
+     "celula_sola_puede": false
+    },
+    "P2B2-067": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con ecología en casa:\n\n1. **Identifica tus objetivos de ecología:**\n   - Identifica qué tipo de ecología te interesan (ecología ambiental, ecología urbana, etc.).\n   - Determina qué",
+      "confianza": 0.5999,
+      "ms": 4770.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. **Identificar los hábitats**: Primero, identifica los hábitats en tu casa. Esto puede incluir cosas como plantas, animales, objetos, y lugares donde se vive. Esto te ayudará a entender cómo tu casa funciona y cómo puedes adaptarla a tus necesidades.",
+      "confianza": 0.4006,
+      "ms": 5039.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Establecer la tarea en la casa: Establecer la tarea en la casa es un pasos de entrevista con la responsable de la tarea. Establecer la tarea en la casa es un pasos de entrevista con la responsable de la",
+      "confianza": 0.4666,
+      "ms": 4167.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5999,
+     "celula_sola_puede": false
+    },
+    "P2B2-068": {
+     "qwen2.5-0.5b": {
+      "respuesta": "En el campo de la ecología, hay varios enfoques habituales que se utilizan para entender y analizar la vida en el mundo. Aquí te presento algunos de los más comunes:\n\n1. Estrategias de investigación: \n   - Observación: Se utiliza para observar y recordar",
+      "confianza": 0.5215,
+      "ms": 4818.2,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Enfoques habituales en ecología y di:\n\n1. Ecología: Es el estudio de la naturaleza y la vida de los organismos. Es fundamental para entender cómo los organismos funcionan y cómo se relacionan con el mundo.\n\n2. Di: Es el estudio de la naturaleza y la vida",
+      "confianza": 0.475,
+      "ms": 4999.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En este caso, los enfoques habituales en ecologia son:\n\n1. **Ecologia en la forma de la biodiversidad**: Esto es el enfoque de la biodiversidad, que se refiere a la biodiversidad en una forma simbolica. Est",
+      "confianza": 0.3484,
+      "ms": 4342.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5215,
+     "celula_sola_puede": false
+    },
+    "P2B2-069": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para ecología, la herramienta mínima que necesita es una computadora con software de ecología y un equipo de investigación. Aquí te dejo algunas características clave:\n\n1. Computadora: Necesitas una computadora con suficiente memoria y procesador para ejecutar el software de ecología y el software",
+      "confianza": 0.4621,
+      "ms": 4788.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para ecología, la herramienta que se necesita es la \"Ecologia de la Tierra\". Esta herramienta es fundamental para entender y analizar la biodiversidad y la ecología de la Tierra. Además, la herramienta también puede ayudar a identificar y controlar las especies y las comun",
+      "confianza": 0.3908,
+      "ms": 5001.9,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Esta es una oración que me recomiene asegurar que me reciba una ayuda. Esto es para ayudarte a crear una herramienta minima que pueda ser utilizada para ecologia y para que sea eficiente. Pued",
+      "confianza": 0.3828,
+      "ms": 4217.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4621,
+     "celula_sola_puede": false
+    },
+    "P2B2-070": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes un concepto de ecología simple y claro:\n\nEcología es la ética de la vida en el planeta. Es el estudio de cómo las especies de vida se relacionan y se adaptan a su entorno natural. Es una disciplina que se centra en la comprens",
+      "confianza": 0.5016,
+      "ms": 4866.0,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Lo siento, pero no puedo proporcionar información sobre conceptos ecológicos sin saber nada del tema.",
+      "confianza": 0.5146,
+      "ms": 1947.4,
+      "tokens": 23
+     },
+     "smollm2-360m": {
+      "respuesta": "Un concepto de ecologia es una estructura de vida y cambios en el ámbito del mundo que se desarrolla por parte de las organismos más cómodas y más cómodas que nosotros. Esto incluye la",
+      "confianza": 0.4059,
+      "ms": 3824.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5146,
+     "celula_sola_puede": false
+    },
+    "P2B2-071": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde ecología evita un problema caro puede ser el caso de la conservación de la biodiversidad. La biodiversidad es una parte fundamental de la vida en el planeta, y su conservación es crucial para la salud y la prosperidad de la vida en general.\n\nEn el caso",
+      "confianza": 0.5643,
+      "ms": 4739.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de crear casos reales o realizar investigaciones. Sin embargo, puedo proporcionarte una idea de cómo una ecología podría evitar un problema caro.\n\nUna ecología podría evitar un problema caro si se utiliza una metodología de conservación eficiente y",
+      "confianza": 0.5136,
+      "ms": 5029.3,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde ecologia evita un problema caro es el caso de la guerra de la guerra de la guerra de la guerra de la guerra de la guerra de la guerra de la guerra de la guerra",
+      "confianza": 0.7067,
+      "ms": 4254.4,
+      "tokens": 64
+     },
+     "mejor_celula": 0.7067,
+     "celula_sola_puede": true
+    },
+    "P2B2-072": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understanding the Basics**: Start by learning the fundamental concepts of ecology, such as biodiversity, ecosystems, and conservation.\n\n2. **Observation and Data Collection**: Learn how to observe and collect data about the environment, including species, habitats, and environmental factors.\n\n3. **Research and Analysis**: Learn how to",
+      "confianza": 0.5482,
+      "ms": 4818.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Bienvenido a mi resume en cinco líneas. Estoy aquí para ayudarte a entender cómo ecología funciona desde cero. ¿En qué puedo ayudarte hoy?",
+      "confianza": 0.5332,
+      "ms": 2855.5,
+      "tokens": 36
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende ecologia desde cero.",
+      "confianza": 0.8619,
+      "ms": 1526.6,
+      "tokens": 22
+     },
+     "mejor_celula": 0.8619,
+     "celula_sola_puede": true
+    },
+    "P2B2-073": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Oceanografia es una disciplina científica que se enfoca en el estudio y el manejo de los océanos. En la vida diaria, la oceanografia importa en varias maneras:\n\n1. Desarrollo de la Tierra: Los océanos son cruciales para el desarrollo de la Ti",
+      "confianza": 0.5351,
+      "ms": 4867.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "1. Oceanografia importa en la vida diaria porque ayuda a identificar y clasificar las diferentes partes del planeta, lo que permite la navegación y la exploración de diferentes tipos de recursos.\n2. Oceanografia importa en la vida diaria porque ayuda a identificar y clasificar las diferentes partes",
+      "confianza": 0.4796,
+      "ms": 5073.1,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Oceanography is a branch of science that studies the ocean and its environment.\n\n2. It helps us understand how the ocean affects our daily lives, such as the weather, water quality, and marine life.\n\n3. Oceanography also helps us understand how the ocean is connected to the Earth's climate system",
+      "confianza": 0.571,
+      "ms": 4164.1,
+      "tokens": 64
+     },
+     "mejor_celula": 0.571,
+     "celula_sola_puede": false
+    },
+    "P2B2-074": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un error común en la oceanografía es la falta de conocimiento sobre la distribución y comportamiento de los oceanos. Esto puede llevar a errores en la interpretación de datos y la aplicación de modelos oceanográficos. Aquí te presento algunas medidas que puedes tomar para evitar estos errores:\n\n1. **Invest",
+      "confianza": 0.4374,
+      "ms": 5002.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Un error comun sobre oceanografia es un error que ocurre cuando una observación de oceanografía es incorrecta o incompleta. Aquí hay algunos puntos clave sobre cómo evitar un error comun sobre oceanografia:\n\n1. **Comprender la información**: Primero, es importante entender la información proporcionada. Esto",
+      "confianza": 0.5164,
+      "ms": 5066.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un error comun en oceanografía es un error que se producirá porque el usuario no se entiende sucesivamente la información que se ha dado. Esto puede ser un error en la entrada de información, en la entrada de dat",
+      "confianza": 0.3947,
+      "ms": 4174.8,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5164,
+     "celula_sola_puede": false
+    },
+    "P2B2-075": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, aquí tienes tres pasos concretos para empezar con oceanografia en casa:\n\n1. **Investigación y Preparación**: \n   - **Identifica el lugar**: Decide en qué zona de tu casa se centrará la investigación. Esto puede ser una zona de la ciudad, un par",
+      "confianza": 0.4726,
+      "ms": 5049.1,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Aquí tienes tres pasos para empezar con oceanografia en casa:\n\n1. **Comprender los conceptos básicos**: \n   - ¿Qué es una oceanografía? ¿Qué es un mapa? ¿Qué es una superficie? ¿Qué es una profundidad?\n   - ¿Qué es una profund",
+      "confianza": 0.527,
+      "ms": 5070.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "1. Encontrar la página de la oceanografía en la web de la comunidad de la oceanografía.\n2. Encontrar la página de la oceanografía en la web de la comunidad de la oceanografía.",
+      "confianza": 0.5659,
+      "ms": 3843.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.5659,
+     "celula_sola_puede": false
+    },
+    "P2B2-076": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Enfoques habituales en oceanografia incluyen:\n\n1. Observación de la superficie: Este es el método más común para observar la atmósfera. Se utiliza para observar la temperatura, la humedad, la presión y la cantidad de vida marina.\n\n2. Observación de la",
+      "confianza": 0.479,
+      "ms": 5083.3,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Enfoques habituales en oceanografia:\n\n1. **Análisis de datos**: Los primeros enfoques habituales incluyen la exploración de datos de profundidad, la detección de patrones de profundidad, la detección de patrones de sal, la detección de pat",
+      "confianza": 0.4467,
+      "ms": 5174.6,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "En oceanografía, hay varias enfoques habituales, como el \"oceano\" y el \"mar\". Aquí están los principales enfoques:\n\n1. **Oceano**: Esto es el \"oceano\" en español, que significa \"o",
+      "confianza": 0.4618,
+      "ms": 4123.6,
+      "tokens": 64
+     },
+     "mejor_celula": 0.479,
+     "celula_sola_puede": false
+    },
+    "P2B2-077": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Para oceanografia, la herramienta más básica y fundamental es la GPS (Global Positioning System). La GPS proporciona una ubicación precisa y real-time, lo que es crucial para la investigación y el análisis de la atmósfera, la atmósfera terrestre y la atmósfera mar",
+      "confianza": 0.4793,
+      "ms": 4986.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Para oceanografia, la herramienta que se necesita es la geografía.",
+      "confianza": 0.4056,
+      "ms": 1369.0,
+      "tokens": 16
+     },
+     "smollm2-360m": {
+      "respuesta": "La herramienta minima para oceanografía es el \"Aquí está\" (Aquí está). Esto es una herramienta que se utiliza para buscar y buscará en el lugar de la prueba. Esto es importante para oceanograf",
+      "confianza": 0.3716,
+      "ms": 3908.9,
+      "tokens": 64
+     },
+     "mejor_celula": 0.4793,
+     "celula_sola_puede": false
+    },
+    "P2B2-078": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Claro, estaré encantado de explicar un concepto importante de oceanografia a alguien que no sabe nada del tema. Aquí tienes un breve resumen:\n\nOceanografia es una disciplina que estudia la atmósfera, el clima, la hidroterapia y la hidrolog",
+      "confianza": 0.573,
+      "ms": 5002.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Aquí tienes un concepto de oceanografia que no sabe nada del tema:\n\n\"Oceanografía es una disciplina que se enfoca en la geografía y la geología del mar. Es una disciplina que se enfoca en la geografía y la geología del mar. Es una disciplina que se enf",
+      "confianza": 0.5579,
+      "ms": 5205.8,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Oceanografía es una línea de investigación y desarrollo de la naturaleza, que nos ayuda a explicar cómo las cosechas, las formas de transporte y la forma en que se desarrollan las cosechas en el",
+      "confianza": 0.4056,
+      "ms": 3819.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.573,
+     "celula_sola_puede": false
+    },
+    "P2B2-079": {
+     "qwen2.5-0.5b": {
+      "respuesta": "Un caso real donde Oceanografia evita un problema caro podría ser el desacoplo de un océano. Este es un problema caro porque puede causar desacoplamiento de la costa, inundación de la isla y desastres ambientales significativos. \n\nEl desacoplo",
+      "confianza": 0.4242,
+      "ms": 4958.8,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Como asistente de inteligencia artificial, no tengo la capacidad de realizar casos reales o experimentar situaciones personales. Sin embargo, puedo proporcionar una descripción de un caso real donde oceanografia evita un problema caro.\n\nUn caso real donde oceanografia evita un problema caro es el caso",
+      "confianza": 0.6518,
+      "ms": 5097.2,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Un caso real donde oceanografía evala un problema caro es el caso de la exsiccidad de la pesca en el mar. La pesca es una población de criadas que se desea captar y reciclarla para alcan",
+      "confianza": 0.4188,
+      "ms": 3972.5,
+      "tokens": 64
+     },
+     "mejor_celula": 0.6518,
+     "celula_sola_puede": true
+    },
+    "P2B2-080": {
+     "qwen2.5-0.5b": {
+      "respuesta": "1. **Understand the Basics**: Start by learning the fundamental concepts of oceanography, such as oceanic geography, oceanic circulation, and oceanic processes.\n\n2. **Study the Ocean**: Learn about the different types of ocean basins, such as the Atlantic, Pacific, Indian, and Antarctic basins.",
+      "confianza": 0.536,
+      "ms": 5093.7,
+      "tokens": 64
+     },
+     "qwen2.5-coder-0.5b": {
+      "respuesta": "Aquí tienes una resume en cinco líneas que te enseña oceanografía desde cero:\n\n1. **Introducción**: Explora la historia y los principios fundamentales de la oceanografía.\n\n2. **Conceptos clave**: Desarrolla un conocimiento básico sobre las características principales de la oceanografía",
+      "confianza": 0.5069,
+      "ms": 4989.0,
+      "tokens": 64
+     },
+     "smollm2-360m": {
+      "respuesta": "Resume en cinco lineas como se aprende oceanografia desde cero.",
+      "confianza": 0.8419,
+      "ms": 1551.4,
+      "tokens": 24
+     },
+     "mejor_celula": 0.8419,
+     "celula_sola_puede": true
+    }
+   },
+   "tareas_totales": 80,
+   "celula_sola_puede": 21,
+   "descartadas": 21,
+   "quedan": 59
+  }
+ }
+}

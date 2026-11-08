@@ -27,8 +27,8 @@
    cuello**: juez, coordinación y pool.
 4. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
    ejecuta y no hay una segunda máquina física.
-5. La única puerta es **`bash scripts/verify.sh`**, **69 pasos**, local (64 con `SKIP_RUST=1`, 62 con
-   `SKIP_PYTHON=1`, 52 con las dos). No hay CI en la nube y no se acepta: un runner de dos núcleos no
+5. La única puerta es **`bash scripts/verify.sh`**, **79 pasos**, local (73 con `SKIP_RUST=1`, 71 con
+   `SKIP_PYTHON=1`, 60 con las dos). No hay CI en la nube y no se acepta: un runner de dos núcleos no
    puede medir un factor de latencia. **Los cuatro números viajan juntos**: añadir un paso sin
    renumerar los cuatro es una cifra inventada en la salida que lee el operador.
 
@@ -61,7 +61,7 @@
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la foto real, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 69 pasos y qué comprueba cada uno |
+| [`docs/verify.md`](../docs/verify.md) | los 79 pasos y qué comprueba cada uno |
 | [`docs/operations/capacity-delta-v80.md`](../docs/operations/capacity-delta-v80.md) | por qué la cifra no se mueve aunque la ronda entregue (R11, R38) |
 | [`docs/benchmarks/manifestacion-v80.md`](../docs/benchmarks/manifestacion-v80.md) | los cuatro ejes con su nivel, su cuello y su plan (R82) |
 
@@ -91,6 +91,11 @@ R80 · **La coherencia se mide**: `utilizado / disponible`, con 0,3 (router) y 0
 R81 · **La versatilidad se mide** en categorías **y** formatos, con el 50 % como umbral.
 R82 · **La superioridad es por construcción** (suma + intersticio). Se mide **cuánto se manifiesta**;
 prohibido el veredicto `artefacto`. Un eje que no manifiesta es un cuello con nombre y un plan.
+R83 · **El bus cableado en `ingress` o no cuenta.** Un módulo que ningún camino llama no es una capa.
+R84 · **El juez distingue acuerdo de corrección**: corrección 40 %, razonamiento 40 %, calibración 20 %.
+R85 · **Dos `Specialist` con nichos distintos**, medidos con R71, o el bloqueo declarado con su ADR.
+R86 · **La capacidad se mide con la arquitectura completa** y la cifra viaja con ella.
+R87 · **El veredicto es «cuánto», no «sí»**: cuatro cifras con nivel y cuello en el resumen.
 
 Cada una tiene su comprobación en `scripts/check-rules.py`, que es el paso 23 de `verify.sh`.
 
@@ -145,7 +150,7 @@ bash scripts/count-tests.sh            # recalcula examples/metrics.json
 python scripts/sync_metrics.py         # propaga las cifras a la documentación
 python scripts/build-corpus-split.py   # split del corpus del NCM
 git add -A
-bash scripts/verify.sh                 # 69 pasos, aborta al primero que falle
+bash scripts/verify.sh                 # 79 pasos, aborta al primero que falle
 ```
 
 Al terminar los 70 tickets de la ronda 80, el cierre se reconstruye y se comprueba con

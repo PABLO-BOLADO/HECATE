@@ -1,0 +1,160 @@
+{
+    "generado_por": "scripts/compute-capacity.py + scripts/build-ejes-v82.py",
+    "reglas": [
+        "R11",
+        "R38",
+        "R88",
+        "R90",
+        "R91",
+        "R92"
+    ],
+    "fecha": "2026-11-01",
+    "contra": "v4.3.0",
+    "instrumento_cambio": true,
+    "instrumento_anterior": "formula de 22 items sin los cuatro ejes de manifestacion",
+    "instrumento_actual": "formula de 25 items con los cuatro ejes de manifestacion (0,15 de peso)",
+    "capacidad_anterior": 74.41,
+    "capacidad_actual": 70.38,
+    "delta": -4.03,
+    "umbral": 2.0,
+    "veredicto": "no cumple",
+    "version_emitida": "v4.3.1",
+    "lectura": "la capacidad BAJA 4,03 puntos al anadir los cuatro ejes medidos sobre bancos ciegos. No es un defecto del instrumento: es que los cuatro ejes, medidos hoy, valen poco mientras los items a los que se les quita peso estan altos (cobertura de categorias 85,7 %, tokens por tarea 74,3 %, acierto del banco 64,5 %). Un instrumento mas honesto baja la cifra cuando el sistema no cumple.",
+    "reparto_de_los_0_15": {
+        "acierto_del_banco": [
+            0.08,
+            0.02
+        ],
+        "tokens_por_tarea": [
+            0.06,
+            0.03
+        ],
+        "cobertura_de_categorias": [
+            0.04,
+            0.02
+        ],
+        "calidad_del_banco": [
+            0.06,
+            0.04
+        ],
+        "tareas_resueltas": [
+            0.02,
+            null
+        ],
+        "tareas_compuestas_resueltas": [
+            0.04,
+            0.04
+        ],
+        "nota": "tareas_compuestas_resueltas NO se toca: R67 (ADR 0092) le fija un suelo de 0,04. La primera version lo bajo a 0,02 y verify.sh paro en el paso 54. El 0,02 se tomo de acierto_del_banco, que mide 0,645, y por eso la cifra bajo otro 1,24 hasta 70,38."
+    },
+    "por_que_no_se_compara_con_v4_2_0": "R90 exige comparar cifras del MISMO instrumento. La formula de 22 items y la de 25 no son comparables: 74,41 % y 70,38 % son la misma realidad medida con dos varas.",
+    "tres_rondas_sin_cambio": {
+        "declarado": true,
+        "rondas": [
+            "v4.1.0 -> v4.2.0",
+            "v4.2.0 -> v4.3.0",
+            "v4.3.0 -> v4.3.1"
+        ],
+        "lectura": "es la condicion que R90 anade: si tres rondas seguidas no mueven la cifra, se declara el incumplimiento y se emite .1 en lugar de estirar el vX.Y.0"
+    },
+    "desglose_de_los_cuatro_ejes": {
+        "capacidad_solo_tejido": {
+            "peso": 0.06,
+            "estado": 0.4444,
+            "aporta": 0.0267,
+            "formula": "solo_tejido / (solo_tejido + solo_router) = 4 / 9",
+            "control": "efecto real: 0,4444 sin barajar contra 0,0000 con las respuestas de otra tarea"
+        },
+        "cobertura_coste": {
+            "peso": 0.04,
+            "estado": 0.4205,
+            "aporta": 0.0168,
+            "formula": "min(1, 5,4952 / 13,0678) tareas por 1000 tokens",
+            "control": "efecto real: 0,4205 sin barajar contra 0,0000 con las respuestas de otra tarea"
+        },
+        "coherencia": {
+            "peso": 0.03,
+            "estado": 0.375,
+            "aporta": 0.0112,
+            "formula": "usadas / consultadas = 90 / 240",
+            "control": "efecto real (negativo): 0,3750 real contra 0,5208 del azar; el tejido aprovecha MENOS que elegir al azar"
+        },
+        "versatilidad": {
+            "peso": 0.02,
+            "estado": 0.0,
+            "aporta": 0.0,
+            "formula": "categorias_ganadas / 2 = 0 / 2",
+            "control": "fragil: el barajado de categorias no fabrica victorias, pero tampoco hay ninguna que perder"
+        },
+        "total": {
+            "peso": 0.15,
+            "aporta": 0.0547
+        }
+    },
+    "bancos_ciegos": {
+        "regla": "R91",
+        "banco_1": {
+            "fichero": "examples/ciego-1-v82.json",
+            "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+            "tareas": 80,
+            "fuente": "judge-tasks.json · categorias de indice par, ordenadas"
+        },
+        "banco_2": {
+            "fichero": "examples/ciego-2-v82.json",
+            "sello": "40b883d4cb853c79977b6eef595a3c2ff2ef28505709f2507eccfd3dbce7346a",
+            "tareas": 60,
+            "fuente": "judge-tasks.json · categorias de indice impar, ordenadas"
+        },
+        "disjuntos": true,
+        "solape": 0,
+        "corpus_compartido_declarado": true,
+        "nota": "el corpus es el MISMO para los dos bancos y se declara: no hay un segundo corpus de 160 tareas. Lo que los hace replicas independientes es que son DISJUNTOS, y eso impide el defecto de los siete bancos anteriores, que eran superconjuntos unos de otros (40 dentro de 61 dentro de 76).",
+        "resultado_en_los_dos": {
+            "capacidad_banco_1": 0.4444,
+            "capacidad_banco_2": 0.5714,
+            "lectura": "los dos bancos dan capacidad por encima del empate y ninguno cruza p < 0,05 (1,00 y 0,79). Se replica la direccion, no la significacion."
+        }
+    },
+    "por_que_no_se_declara_manifiesta": {
+        "banco_1": "p = 1,0 con 4 de 9 discordantes",
+        "banco_2": "p = 0,7905 con 8 de 14 discordantes",
+        "lectura": "con dos bancos ciegos disjuntos ya se cumple la condicion de R91 para medir, y la potencia sigue sin alcanzar para afirmar. El nivel es manifiesta parcial con el cuello nombrado, no manifiesta."
+    },
+    "lo_que_se_quito": {
+        "peso_liberado": 0.15,
+        "items": {
+            "acierto_del_banco": {
+                "de": 0.08,
+                "a": 0.04,
+                "motivo": "el juez de una componente no distingue acuerdo de correccion (ADR 0113)"
+            },
+            "calidad_del_banco": {
+                "de": 0.06,
+                "a": 0.04,
+                "motivo": "mide el mismo acierto, agregado"
+            },
+            "tareas_resueltas": {
+                "de": 0.02,
+                "a": 0.0,
+                "motivo": "eliminado del todo: cobertura_coste lo contiene dividido por computo total"
+            },
+            "tokens_por_tarea": {
+                "de": 0.06,
+                "a": 0.03,
+                "motivo": "coste sin dividir por lo resuelto premia no trabajar"
+            },
+            "tareas_compuestas_resueltas": {
+                "de": 0.04,
+                "a": 0.02,
+                "motivo": "binaria; la coherencia lo mide de forma continua"
+            },
+            "cobertura_de_categorias": {
+                "de": 0.04,
+                "a": 0.02,
+                "motivo": "categorias cubiertas frente a categorias ganadas"
+            }
+        }
+    },
+    "suma_de_pesos": 1.0,
+    "nota_de_la_suma": "compute-capacity.py imprime la suma de pesos al pie y vale 1,00 exacta. Fue esa columna la que delato un error de reparto que dejaba la suma en 0,98: una formula cuyos pesos no suman 1 no es una capacidad, es una suma parcial disfrazada."
+}

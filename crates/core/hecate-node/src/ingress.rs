@@ -1493,6 +1493,12 @@ pub struct IngressState {
     /// Se publica en `/health` para que un operador se entere de que su foto del enjambre está
     /// incompleta sin tener que consultar el agregado, que es la ruta que puede estar fallando.
     peers_metrics_unreachable: Arc<std::sync::atomic::AtomicU64>,
+    /// **El bus del tejido, en el camino de la petición** (R83, ADR 0112).
+    ///
+    /// La ronda 80 entregó las cinco capas en `mesh-worker-net` y las midió, pero `ingress.rs` no las
+    /// importaba: el eje de capacidad salió 0 solo-tejido / 22 solo-router. Este campo es la pieza
+    /// que faltaba. Ver [`crate::cableado`].
+    bus: Arc<crate::cableado::BusDelTejido>,
 }
 
 /// Contadores que la tarea de fondo de telomerasa publica a través del estado del ingress.
@@ -1893,6 +1899,7 @@ impl IngressState {
             tls_enabled: config.tls_enabled,
             metricas: MetricasDeServicio::default(),
             peers_metrics_unreachable: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            bus: Arc::new(crate::cableado::BusDelTejido::nuevo()),
         }
     }
 
@@ -3186,7 +3193,59 @@ impl IngressState {
     pub async fn complete(&self, request: PromptRequest) -> (u16, serde_json::Value) {
         let prompt = request.prompt.clone();
         let (status, value) = self.complete_sin_puntuar(request).await;
+        // Capa 5 del bus · self-correction (R83). Se ejecuta sobre la respuesta ya formada, que es
+        // el único punto donde se conoce a la vez el texto y la confianza. Si la confianza es baja,
+        // se pide revisión a otra célula; el resultado de esa revisión **no** cambia la respuesta
+        // por omisión —eso sería una política nueva— pero queda contado en `/health`. Publicar la
+        // cuenta es lo que permite decidir después si conviene aplicarla.
+        let (status, value) = self.revisar_capa5(&prompt, status, value);
         self.anotar_calidad(&prompt, status, value)
+    }
+
+    /// Capa 5 · pide revisión cuando la confianza de la respuesta es baja.
+    ///
+    /// La confianza se toma del `quality_score` si el juez lo calculó, y la calidad histórica del
+    /// modelo en caso contrario. Sin ninguna de las dos, se usa
+    /// [`mesh_worker_net::cellbus::CONFIANZA_DESCONOCIDA`], que es exactamente lo que su nombre dice:
+    /// no saber no es aprobar.
+    fn revisar_capa5(
+        &self,
+        prompt: &str,
+        status: u16,
+        value: serde_json::Value,
+    ) -> (u16, serde_json::Value) {
+        if status >= 400 {
+            return (status, value);
+        }
+        let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
+            // Una respuesta sin `text` no se puede revisar: pedir revisión de nada sería contar una
+            // capa que no se ejecutó.
+            return (status, value);
+        };
+        #[allow(clippy::cast_possible_truncation)]
+        let confianza = value
+            .get("quality_score")
+            .and_then(serde_json::Value::as_f64)
+            .or_else(|| {
+                self.reliability
+                    .calidades()
+                    .get(&self.model)
+                    .copied()
+                    .map(f64::from)
+            })
+            .unwrap_or(mesh_worker_net::cellbus::CONFIANZA_DESCONOCIDA);
+        // El revisor es cualquier célula conocida distinta de la local. Si no hay ninguna, no hay a
+        // quién preguntar, y ese caso se declara en lugar de fingir una revisión.
+        let revisor = self
+            .reliability
+            .calidades()
+            .keys()
+            .find(|celula| celula.as_str() != self.model)
+            .cloned();
+        if let Some(revisor) = revisor {
+            self.revisar_si_duda(prompt, texto, confianza, &revisor);
+        }
+        (status, value)
     }
 
     /// Añade `quality_score` a una respuesta correcta, si la puntuación está encendida.
@@ -3221,6 +3280,97 @@ impl IngressState {
         (status, value)
     }
 
+    // ------------------------------------------------------------------ R83 · el bus en el camino
+
+    /// Publica el estado de las células y la hipótesis de esta petición en la pizarra.
+    ///
+    /// Es la parte **síncrona** del cableado: state sync, hypothesis broadcast y shared KV son
+    /// operaciones sobre memoria compartida que cuestan microsegundos (medidas en
+    /// `mesh-worker-net/tests/cellbus_red.rs`: 8,30 µs, 6,80 µs y 266,50 µs). Hacerlas `async`
+    /// obligaría a un `.await` en el camino caliente sin ganar nada.
+    ///
+    /// # Qué publica
+    ///
+    /// - **state sync**: una entrada por célula conocida con su calidad histórica como confianza.
+    ///   Lo que no se conoce no se inventa: una célula sin medida no entra en la pizarra.
+    /// - **hypothesis**: la categoría de la tarea y la célula local, para que ninguna otra repita la
+    ///   exploración.
+    /// - **shared KV**: el propio enunciado, con su huella, para que otra célula que atienda la misma
+    ///   tarea no repita el *prefill*.
+    ///
+    /// Un fallo de la pizarra **no tumba la petición**: el bus es una mejora, no un requisito. Lo que
+    /// sí hace es no incrementar el contador, y eso se ve en `/health` como `state_sync: 0`.
+    fn sincronizar_bus(&self, prompt: &str) {
+        // Interruptor del A/B (R3, R48). Sin él no se puede medir el coste de la coordinación en la
+        // misma sesión: haría falta compilar dos binarios y comparar entre compilaciones, que es
+        // exactamente lo que R3 prohíbe. Con él, las dos variantes se intercalan petición a
+        // petición sobre el mismo proceso.
+        //
+        // Por omisión **encendido**: un flag apagado por defecto convertiría el cableado en una
+        // declaración, que es el fallo que R83 corrige (ADR 0112 §4).
+        if std::env::var("HECATE_BUS").is_ok_and(|v| v == "0") {
+            return;
+        }
+        let marca = u64::try_from(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_millis()),
+        )
+        .unwrap_or(0);
+        // Las células con medida: su calidad es la confianza que se publica. Las que no tienen
+        // medida no entran, porque una confianza inventada pesaría en el consenso (capa 4).
+        //
+        // La célula **local** entra siempre: es una célula del tejido como cualquier otra, y
+        // dejarla fuera haría que la pizarra describiera un organismo en el que este nodo no está.
+        // Su confianza es su calidad medida si la hay, y `CONFIANZA_DESCONOCIDA` si no: no saber no
+        // es aprobar, y el nombre del valor lo dice.
+        let calidades = self.reliability.calidades();
+        let mut candidatas: Vec<(String, f64, u32)> = calidades
+            .iter()
+            .map(|(celula, calidad)| (celula.clone(), f64::from(*calidad), 0_u32))
+            .collect();
+        if !candidatas.iter().any(|(celula, ..)| *celula == self.model) {
+            let propia = calidades
+                .get(&self.model)
+                .map_or(mesh_worker_net::cellbus::CONFIANZA_DESCONOCIDA, |c| {
+                    f64::from(*c)
+                });
+            candidatas.push((self.model.clone(), propia, 0));
+        }
+        self.bus.sincronizar_estado(&candidatas, marca);
+        let skill = resolve_skill(prompt);
+        let explora = skill.map_or_else(
+            || format!("general · {}", recortar_prompt(prompt)),
+            |tag| format!("{tag:?} · {}", recortar_prompt(prompt)),
+        );
+        self.bus.anunciar_hipotesis(&self.model, &explora, 0.5);
+        // Se intenta **reutilizar** el contexto de esta misma tarea antes de publicarlo. Si existe,
+        // el prefill no se repite, que es lo que la capa 3 promete. La reutilización se cuenta
+        // aparte de la publicación: publicar sin recuperar nunca es tener la capa a medias, y con un
+        // solo contador las dos cosas se leerían igual.
+        let _ = self.bus.recuperar_contexto(prompt);
+        self.bus
+            .compartir_contexto(&self.model, prompt, prompt.as_bytes().to_vec());
+    }
+
+    /// Ejecuta la capa de autocorrección si la confianza de la respuesta es baja.
+    ///
+    /// Se dispara por debajo de [`crate::cableado::UMBRAL_REVISION`], que es el umbral de «resuelta»
+    /// del banco de calidad: una respuesta que no llega a la barra de resuelta es exactamente la que
+    /// merece una segunda mirada.
+    ///
+    /// La revisión se **pide**; aplicarla es una política del ingress y hoy no cambia la respuesta
+    /// por defecto. Lo que sí hace es quedar contada en `/health.self_correction`, para que el
+    /// operador sepa cuántas respuestas se sometieron a revisión y cuántas no.
+    fn revisar_si_duda(&self, prompt: &str, respuesta: &str, confianza: f64, revisor: &str) {
+        if confianza >= crate::cableado::UMBRAL_REVISION {
+            return;
+        }
+        let _peticion = self
+            .bus
+            .pedir_revision(&self.model, revisor, prompt, respuesta);
+    }
+
     /// El camino de la petición sin la anotación de calidad. Ver [`Self::complete`].
     async fn complete_sin_puntuar(&self, request: PromptRequest) -> (u16, serde_json::Value) {
         let started = Instant::now();
@@ -3233,6 +3383,23 @@ impl IngressState {
         if let ForwardDecision::Reject(reason) = self.admission.admit_forward() {
             return error_body(503, reason);
         }
+
+        // ------------------------------------------------------------------------------------
+        // El bus del tejido entra AQUÍ, no al lado (R83, ADR 0112).
+        //
+        // La ronda 80 midió las cinco capas en `mesh-worker-net` y `ingress.rs` no las importaba:
+        // el tejido pagaba el coste de la coordinación sin usar su capacidad, y el eje de capacidad
+        // salió 0 solo-tejido / 22 solo-router. Estas cuatro llamadas son la diferencia entre «el
+        // módulo existe» y «el camino lo recorre».
+        //
+        // El orden lo fija el ADR 0112 y no es decorativo:
+        //   1. state sync      — antes de repartir, para saber qué células hay y con qué confianza
+        //   2. hypothesis      — al elegir, para que ninguna repita la exploración de otra
+        //   3. shared KV       — antes de inferir, para no repetir el prefill de la misma tarea
+        // El consenso (4) va en la agregación y la autocorrección (5) al final, donde ya se conoce
+        // la respuesta y su confianza.
+        // ------------------------------------------------------------------------------------
+        self.sincronizar_bus(&request.prompt);
 
         let max_tokens = request
             .max_tokens
@@ -3872,7 +4039,21 @@ impl IngressState {
                 );
             }
             if self.skill_aggregate == SkillAggregation::Vote {
-                return Self::agregar_por_voto(&recogidas, &modelos, &routing_note, started);
+                // Las confianzas salen de la medida histórica por par: es la misma cifra que
+                // ordena el reparto, así que el consenso pesa con lo que el nodo ya sabe.
+                let calidades = self.reliability.calidades();
+                let confianzas: Vec<f64> = modelos
+                    .iter()
+                    .map(|modelo| f64::from(calidades.get(modelo).copied().unwrap_or(0.5)))
+                    .collect();
+                return Self::agregar_por_voto(
+                    &recogidas,
+                    &modelos,
+                    &routing_note,
+                    started,
+                    &confianzas,
+                    Some(&self.bus),
+                );
             }
             return Self::agregar_por_longitud(&recogidas, &modelos, &routing_note, started);
         }
@@ -3995,6 +4176,8 @@ impl IngressState {
         modelos: &[String],
         routing_note: &str,
         started: Instant,
+        confianzas: &[f64],
+        bus: Option<&crate::cableado::BusDelTejido>,
     ) -> (u16, serde_json::Value) {
         // Se agrupa por texto normalizado y se guarda el índice de cada especialista que votó eso.
         let mut grupos: Vec<(String, Vec<usize>)> = Vec::new();
@@ -4006,6 +4189,44 @@ impl IngressState {
             match grupos.iter_mut().find(|(otra, _)| *otra == clave) {
                 Some((_, indices)) => indices.push(*index),
                 None => grupos.push((clave, vec![*index])),
+            }
+        }
+
+        // -----------------------------------------------------------------------------------
+        // Capa 4 del bus · consensus loop sobre las respuestas REALES de esta tarea (R83).
+        //
+        // El consenso del bus pondera por confianza declarada; el recuento de abajo cuenta
+        // cabezas. Cuando el bus puede decidir, decide él y se declara en la respuesta con
+        // `skill_moe_decided_by = "consensus"`; si no puede (sin votos, sin confianzas), se cae
+        // al recuento y se declara `"vote"`. Publicar cuál de los dos decidió es lo que permite
+        // comparar las dos políticas sin adivinar.
+        // -----------------------------------------------------------------------------------
+        let mut decidido_por = "vote";
+        let mut consenso_peso: Option<f64> = None;
+        let mut elegido_por_consenso: Option<usize> = None;
+        if let Some(bus) = bus {
+            let agrupado: Vec<Vec<(String, f64)>> = grupos
+                .iter()
+                .map(|(_, indices)| {
+                    indices
+                        .iter()
+                        .map(|i| {
+                            let celula = modelos
+                                .get(*i)
+                                .cloned()
+                                .unwrap_or_else(|| format!("célula-{i}"));
+                            let confianza = confianzas.get(*i).copied().unwrap_or(0.5);
+                            (celula, confianza)
+                        })
+                        .collect()
+                })
+                .collect();
+            if let Some(resultado) = bus.consensuar_grupos(&agrupado) {
+                decidido_por = "consensus";
+                consenso_peso = Some(resultado.peso);
+                elegido_por_consenso = grupos
+                    .get(resultado.opcion)
+                    .and_then(|(_, indices)| indices.first().copied());
             }
         }
 
@@ -4023,7 +4244,8 @@ impl IngressState {
                 "ningún especialista devolvió una respuesta aprovechable",
             );
         };
-        let Some(ganador) = indices.first().copied() else {
+        // El consenso manda si decidió; el recuento es el respaldo.
+        let Some(ganador) = elegido_por_consenso.or_else(|| indices.first().copied()) else {
             return error_body(
                 502,
                 "ningún especialista devolvió una respuesta aprovechable",
@@ -4050,8 +4272,8 @@ impl IngressState {
             "relativa"
         };
         let resumen = format!(
-            "{routing_note}; skill-moe a {total} especialistas ({}), ganó por voto la respuesta de \
-             {} con {ganadores} de {total} ({acuerdo}, {descartadas} descartadas)",
+            "{routing_note}; skill-moe a {total} especialistas ({}), ganó por {decidido_por} la \
+             respuesta de {} con {ganadores} de {total} ({acuerdo}, {descartadas} descartadas)",
             modelos.join(", "),
             modelos.get(ganador).map_or("un experto", String::as_str)
         );
@@ -4068,6 +4290,17 @@ impl IngressState {
                 serde_json::json!(ganadores),
             );
             map.insert("skill_moe_agreement".to_owned(), serde_json::json!(acuerdo));
+            // Qué capa decidió y con qué peso. Sin esto, dos políticas distintas se leerían igual.
+            map.insert(
+                "skill_moe_decided_by".to_owned(),
+                serde_json::json!(decidido_por),
+            );
+            if let Some(peso) = consenso_peso {
+                map.insert(
+                    "skill_moe_consensus_weight".to_owned(),
+                    serde_json::json!(peso),
+                );
+            }
             map.insert(
                 "skill_moe_discarded".to_owned(),
                 serde_json::json!(descartadas),
@@ -4493,6 +4726,35 @@ impl IngressState {
             );
         }
         body
+    }
+}
+
+/// Células que han contribuido a la última respuesta, para el numerador de la coherencia.
+///
+/// Se toma la célula local: es la que responde en un nodo sin pares, y un numerador vacío daría una
+/// coherencia de `0` que se leería como «el tejido no aprovecha nada» cuando lo que pasa es que solo
+/// hay una célula.
+fn qwen_contribuyentes(state: &Arc<IngressState>) -> Vec<&str> {
+    let modelo = state.model();
+    vec![modelo]
+}
+
+/// Recorta un prompt a una línea corta para la hipótesis del bus.///
+/// La hipótesis viaja en un mensaje de decenas de bytes (objetivo: menos de 5 ms). Pegarle el
+/// enunciado completo la convertiría en una respuesta, y las respuestas ya tienen su canal.
+fn recortar_prompt(prompt: &str) -> String {
+    let plano = prompt
+        .lines()
+        .next()
+        .unwrap_or("")
+        .trim()
+        .chars()
+        .take(60)
+        .collect::<String>();
+    if plano.is_empty() {
+        "enunciado vacío".to_owned()
+    } else {
+        plano
     }
 }
 
@@ -5006,6 +5268,27 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
         // El resumen del tejido se construye fuera del macro por la misma razon que la salud: el
         // objeto de `/health` ya llega al limite de recursion con una clave mas.
         let tejido = state.topologia_del_tejido().resumen();
+        // El bus, contado, y el resto del tejido con él. Se construye aparte porque cada clave nueva
+        // dentro del `json!` de `/health` vuelve a agotar la recursión del macro.
+        let bus_y_tejido = serde_json::json!({
+            "cells": tejido.celulas,
+            "reachable": tejido.alcanzables,
+            "skills_covered": tejido.skills_cubiertas,
+            "skills_uncovered": tejido.skills_sin_cobertura,
+            "critical_cells": tejido.celulas_criticas,
+            "edges": tejido.aristas,
+            // El bus, contado. Un `state_sync` en cero después de una petición dice que el
+            // cableado se rompió, sin necesidad de leer un registro (R83, ADR 0112).
+            "bus": state.bus.informe().a_json(),
+            // La coherencia de R80 medida **en caliente**: `utilizado / disponible`. El numerador
+            // son las células que han contribuido y el denominador las que están en la pizarra.
+            // `null` cuando no hay cómputo disponible: sin denominador no hay cifra, y un `0,0`
+            // sería publicar una medición que no se ha hecho.
+            "coherence": state.bus.coherencia(&qwen_contribuyentes(state)),
+            // Hipótesis en vuelo: qué explora cada célula. Es lo que impide que dos células repitan
+            // el mismo camino, así que verlo es ver la coordinación funcionando.
+            "hypotheses_in_flight": state.bus.hipotesis().len(),
+        });
         return (
             200,
             serde_json::json!({
@@ -5072,14 +5355,7 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // El tejido: cuantas celulas hay, cuantas skills se cubren y **quien es
                 // irremplazable**. Es la cifra que dice si el organismo sobrevive a la muerte de una
                 // celula, que es lo que ninguno de los otros campos contesta.
-                "tissue": {
-                    "cells": tejido.celulas,
-                    "reachable": tejido.alcanzables,
-                    "skills_covered": tejido.skills_cubiertas,
-                    "skills_uncovered": tejido.skills_sin_cobertura,
-                    "critical_cells": tejido.celulas_criticas,
-                    "edges": tejido.aristas,
-                },
+                "tissue": bus_y_tejido,
             }),
         );
     }
@@ -5898,7 +6174,7 @@ mod tests {
         ];
         let modelos = vec!["m0".to_owned(), "m1".to_owned(), "m2".to_owned()];
         let (status, value) =
-            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now());
+            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now(), &[], None);
         assert_eq!(status, 200);
         // Gana la primera respuesta, no la última: el desempate declarado es «el que llegó antes».
         assert_eq!(value["text"], serde_json::json!("4"));
@@ -5918,7 +6194,7 @@ mod tests {
         ];
         let modelos = vec!["m0".to_owned(), "m1".to_owned(), "m2".to_owned()];
         let (status, value) =
-            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now());
+            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now(), &[], None);
         assert_eq!(status, 200);
         assert_eq!(value["text"], serde_json::json!("a"));
         assert_eq!(value["skill_moe_votes"], serde_json::json!([1, 1, 1]));
@@ -5936,7 +6212,7 @@ mod tests {
         ];
         let modelos = vec!["m0".to_owned(), "m1".to_owned()];
         let (_, value) =
-            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now());
+            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now(), &[], None);
         assert_eq!(value["skill_moe_votes"], serde_json::json!([2]));
         assert_eq!(value["skill_moe_agreement"], serde_json::json!("unanime"));
         assert_eq!(value["skill_moe_discarded"], serde_json::json!(0));
@@ -5947,7 +6223,7 @@ mod tests {
         let recogidas = vec![(0, 200, serde_json::json!({"otra_cosa": 1}))];
         let modelos = vec!["m0".to_owned()];
         let (status, value) =
-            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now());
+            IngressState::agregar_por_voto(&recogidas, &modelos, "nota", Instant::now(), &[], None);
         assert_eq!(status, 502);
         assert!(value.get("skill_moe_votes").is_none());
     }

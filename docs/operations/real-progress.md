@@ -1,4 +1,4 @@
-# Capacidad demostrada: 74,41 % — la ronda 79 baja 0,11 puntos y **la bajada se publica**
+# Capacidad demostrada: 70,38 % — los cuatro ejes, medidos sobre bancos ciegos, y **la bajada se publica**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -8,10 +8,40 @@
 > cinco releases seguidos cuando una hipótesis se falsaba: de 37,56 a 36,56 por aprender que el
 > routing no funcionaba ([`progress-history.md`](progress-history.md),
 > [`progress-diagnosis.md`](progress-diagnosis.md)). Ésta mide **qué puede hacer el sistema hoy, con
-> un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones y **veintidós ítems**.
-> Desde la ronda 78, uno de ellos es el banco compuesto.
+> un comando que lo demuestre**. Desde el prompt 73 mide **siete** dimensiones, desde la ronda 82
+> **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
+> el banco compuesto.
 
-**CAPACIDAD: 74.41**
+**CAPACIDAD: 70.38**
+
+> **La ronda 82 BAJA la cifra 4,03 puntos, de 74,41 a 70,38, y la bajada se publica**
+> ([ADR 0118](../adr/0118-capacity-4-axes.md), R88).
+>
+> No es un retroceso del sistema: es que **los cuatro ejes de manifestación entran en la fórmula con
+> 0,15 de peso** y, medidos hoy, valen poco —capacidad **4 de 16** tareas discriminantes,
+> versatilidad **0 de 2** categorías— mientras los ítems a los que se les quita peso están **altos**
+> (cobertura de categorías 85,7 %, tokens por tarea 74,3 %, acierto del banco 64,5 %).
+>
+> | componente | valor | naturaleza |
+> | --- | ---: | --- |
+> | los 4 ejes de manifestación | **+0,0547** | medidos sobre bancos ciegos disjuntos |
+> | ítems recortados (0,15 de peso) | **−0,0951** | medían lo mismo o peor |
+> | **neto** | **−0,0404** | **−4,03 puntos** |
+>
+> **El reparto se declaró en el ADR antes de calcular el efecto**, y el efecto es negativo. La
+> tentación era repartir los 0,15 desde los ítems **bajos** (`tareas_compuestas_resueltas` vale
+> 0,029) para que el neto saliera positivo: eso habría sido elegir el instrumento después de ver el
+> resultado, la trampa que ya invirtió una conclusión dos veces en este proyecto.
+>
+> **La primera versión cayó en esa tentación y la puerta la tumbó**: bajó
+> `tareas_compuestas_resueltas` de 0,04 a 0,02 y `verify.sh` paró en el paso 54, porque R67
+> (ADR 0092) le fija un suelo de 0,04. El 0,02 se tomó de `acierto_del_banco`, que mide 0,645, y la
+> cifra bajó otro **1,24** hasta 70,38. **Un umbral se respeta o se cambia con su ADR; no se
+> ablanda para que una suma cierre.**
+>
+> Consecuencia directa: **R38 no se cumple contra `v4.3.0`** y el release es **`v4.3.1`**, no
+> `v4.4.0` ([ADR 0120](../adr/0120-r38-reformulated.md)). Los documentos anteriores que dicen 74,41 %
+> son **fechados y congelados** y no se reescriben: son la cifra de la vara de 22 ítems.
 
 > **En la ronda 78 la cifra BAJA 1,00 punto y la caída se parte en dos, porque una mitad es una
 > decisión y la otra una medición:**
@@ -112,6 +142,7 @@ renegoció `e2e_100` y `e2e_500`. Solo la primera es una mejora del sistema.
 | prompt 77, `ttft` medido en 222,8 ms | **75,52 %** | **−0,45: el `ttft` incumple su umbral de 210** |
 | **prompt 78, R67: el banco compuesto en la fórmula** | **74,52 %** | **−0,89 de DEFINICIÓN: el 0,04 sale de `tareas_resueltas`; el efecto no se reproduce en un banco de dos** |
 | **prompt 79, los dos bancos ciegos en la fórmula** | **74,41 %** | **−0,11: el ítem compuesto pasa de 1 de 2 confirmaciones a 1 de 4; ninguna de las dos confirma** |
+| **prompt 82, los cuatro ejes en la fórmula, medidos sobre bancos ciegos** | **70,38 %** | **−4,03 de DEFINICIÓN: 0,15 de peso tomados de ítems que medían lo mismo o peor; los ejes, medidos hoy, valen poco y se publica. Incluye −1,24 por respetar el suelo de 0,04 de R67** |
 
 **Y la lectura que manda para R38 no es la de la ronda, es la del release.** Con la vara de
 `v4.1.0` —**mismos umbrales**— el sistema pasa de **64,74 %** a **67,50 %**: **+2,76 ≥ +2,00**, y ese
@@ -131,20 +162,30 @@ produce el script con los umbrales vigentes; **lo que no se publica es que sea t
 
 | ítem | peso | estado | si llegara a 1,00 |
 | --- | ---: | ---: | ---: |
-| `ttft_p50` | 0,05 | 0,720 | **+1,40 puntos** |
-| `throughput` | 0,02 | 0,260 | +1,48 puntos |
-| `tareas_resueltas` | 0,06 | 0,279 | **+4,33 puntos** |
-| `interfaces_de_primera` | 0,07 | **1,000** | **0,00 — ya está al máximo** |
+| `versatilidad` | 0,02 | **0,000** | **+2,00 puntos** |
+| `tareas_compuestas_resueltas` | 0,04 | 0,029 | **+3,88 puntos** |
+| `throughput` | 0,02 | 0,235 | +1,53 puntos |
 | `nodos_fisicos` (a 3) | 0,05 | 0,333 | +3,33 puntos |
+| `coherencia` | 0,03 | 0,375 | +1,87 puntos |
+| `cobertura_coste` | 0,04 | 0,421 | +2,32 puntos |
+| `capacidad_solo_tejido` | 0,06 | 0,444 | +3,33 puntos |
 | `latencia_p50` | 0,06 | 0,500 | +3,00 puntos |
+| `robustez_en_dificil` | 0,04 | 0,525 | +1,90 puntos |
+| `calidad_del_banco` | 0,04 | 0,565 | +1,74 puntos |
+| `ttft_p50` | 0,05 | 0,720 | +1,40 puntos |
+| `interfaces_de_primera` | 0,07 | **1,000** | **0,00 — ya está al máximo** |
 
-**La R38 ya no es la pregunta.** Con 75,97 % el gate está pasado **solo contando la renegociación**, y
-por eso el número de versión no sube de minor. Lo que manda ahora es el ítem más caro de la lista y el
-único que no se arregla con código de transporte ni con un ADR de umbral:
-**`tareas_resueltas` en 0,279, porque el organismo no resuelve ninguna de las 140 tareas** —ni ninguna
-de las 40 compuestas con el umbral de 0,70—. Ese es el techo, y está medido en
+**La R38 ya no es la pregunta de esta ronda**, porque la respuesta es que **no cumple** (−4,03 contra
++2,00) y el release emitido es `v4.3.1`, no `v4.4.0`. Lo que manda ahora es la lista de arriba, y el
+ítem más caro **no se arregla con código**:
+`tareas_compuestas_resueltas` en 0,029 —el organismo no resuelve ninguna de las 140 tareas— sigue
+siendo el suelo, y **`versatilidad` en 0,000 con 0 de 2 categorías** es la única fila que puede
+duplicarse sin tocar el motor: basta un segundo `Specialist` con nicho distinto (R85).
+
+El techo de `tareas_compuestas_resueltas` está medido en
 [`thesis-v75.md`](../benchmarks/thesis-v75.md) y en
-[`collective-intelligence-v76.md`](../benchmarks/collective-intelligence-v76.md) §3.
+[`collective-intelligence-v76.md`](../benchmarks/collective-intelligence-v76.md) §3: ni una de las 40
+compuestas supera el umbral de 0,70.
 
 **Las subidas y las bajadas, cada una con su porqué:**
 

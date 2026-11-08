@@ -1,0 +1,1028 @@
+{
+  "generado_por": "scripts/build-blind-banks-v82.py",
+  "regla": "R91",
+  "adr": "docs/adr/0121-blind-banks-v82.md",
+  "fuente": "judge-tasks.json · categorias de indice par, ordenadas",
+  "criterio": "indice par de la categoria dentro del orden alfabetico de categorias",
+  "corpus": "examples/judge-tasks.json",
+  "nota_del_corpus": "el corpus es el MISMO para los dos bancos y se declara: no hay un segundo corpus de tareas. Lo que los hace replicas independientes es que son DISJUNTOS —ninguna tarea esta en los dos—, y eso impide el defecto de los siete bancos anteriores, que eran superconjuntos unos de otros.",
+  "tareas": 80,
+  "celulas": 6,
+  "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+  "sello_de": "sha256 del JSON canonico de las tareas (claves ordenadas, sin espacios)",
+  "ids": [
+    "m01",
+    "m02",
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m16",
+    "m17",
+    "m18",
+    "m19",
+    "m20",
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "c08",
+    "c09",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c19",
+    "c20",
+    "x01",
+    "x02",
+    "x03",
+    "x04",
+    "x05",
+    "x06",
+    "x07",
+    "x08",
+    "x09",
+    "x10",
+    "x11",
+    "x12",
+    "x13",
+    "x14",
+    "x15",
+    "x16",
+    "x17",
+    "x18",
+    "x19",
+    "x20",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12",
+    "h13",
+    "h14",
+    "h15",
+    "h16",
+    "h17",
+    "h18",
+    "h19",
+    "h20"
+  ],
+  "detalle": [
+    {
+      "id": "m01",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 2 + 2?",
+      "referencia": "4",
+      "keywords": [
+        "4"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m02",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 7 por 6?",
+      "referencia": "42",
+      "keywords": [
+        "42"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m03",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es la raiz cuadrada de 144?",
+      "referencia": "12",
+      "keywords": [
+        "12"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m04",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 100 menos 37?",
+      "referencia": "63",
+      "keywords": [
+        "63"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m05",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 15 dividido entre 3?",
+      "referencia": "5",
+      "keywords": [
+        "5"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m06",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es el 20 por ciento de 250?",
+      "referencia": "50",
+      "keywords": [
+        "50"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m07",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 3 mas 4 por 2?",
+      "referencia": "11",
+      "keywords": [
+        "11"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m08",
+      "categoria": "matematicas",
+      "prompt": "Cual es el perimetro de un cuadrado de lado 5?",
+      "referencia": "20",
+      "keywords": [
+        "20"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m09",
+      "categoria": "matematicas",
+      "prompt": "Cual es el area de un rectangulo de 4 por 7?",
+      "referencia": "28",
+      "keywords": [
+        "28"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m10",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 2 elevado a 10?",
+      "referencia": "1024",
+      "keywords": [
+        "1024"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m11",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 17 mas 25?",
+      "referencia": "42",
+      "keywords": [
+        "42"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m12",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 9 por 9?",
+      "referencia": "81",
+      "keywords": [
+        "81"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m13",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 1000 menos 1?",
+      "referencia": "999",
+      "keywords": [
+        "999"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m14",
+      "categoria": "matematicas",
+      "prompt": "Cual es la mitad de 84?",
+      "referencia": "42",
+      "keywords": [
+        "42"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m15",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es el 10 por ciento de 90?",
+      "referencia": "9",
+      "keywords": [
+        "9"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m16",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 45 dividido entre 9?",
+      "referencia": "5",
+      "keywords": [
+        "5"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m17",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 13 mas 29?",
+      "referencia": "42",
+      "keywords": [
+        "42"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m18",
+      "categoria": "matematicas",
+      "prompt": "Cual es el area de un triangulo de base 6 y altura 4?",
+      "referencia": "12",
+      "keywords": [
+        "12"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m19",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 7 mas 8 mas 9?",
+      "referencia": "24",
+      "keywords": [
+        "24"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "m20",
+      "categoria": "matematicas",
+      "prompt": "Cuanto es 200 dividido entre 8?",
+      "referencia": "25",
+      "keywords": [
+        "25"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c01",
+      "categoria": "codigo",
+      "prompt": "Escribe un bucle for en Python del 0 al 9",
+      "referencia": "for i in range(10):",
+      "keywords": [
+        "for",
+        "i",
+        "in",
+        "range",
+        "10"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c02",
+      "categoria": "codigo",
+      "prompt": "Como se declara una constante en Rust",
+      "referencia": "const NOMBRE: tipo = valor;",
+      "keywords": [
+        "const",
+        "nombre",
+        "tipo",
+        "valor"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c03",
+      "categoria": "codigo",
+      "prompt": "Como se define una funcion en Python",
+      "referencia": "def nombre(parametros): return valor",
+      "keywords": [
+        "def",
+        "nombre",
+        "parametros",
+        "return",
+        "valor"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c04",
+      "categoria": "codigo",
+      "prompt": "Como se abre un fichero en Python para leer",
+      "referencia": "with open(ruta) as f:",
+      "keywords": [
+        "with",
+        "open",
+        "ruta",
+        "as",
+        "f"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c05",
+      "categoria": "codigo",
+      "prompt": "Como se declara un vector en Rust",
+      "referencia": "let v: Vec i32 = Vec new();",
+      "keywords": [
+        "let",
+        "v",
+        "vec",
+        "i32",
+        "new"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c06",
+      "categoria": "codigo",
+      "prompt": "Como se escribe un bucle while en Python",
+      "referencia": "while condicion:",
+      "keywords": [
+        "while",
+        "condicion"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c07",
+      "categoria": "codigo",
+      "prompt": "Como se imprime por pantalla en Python",
+      "referencia": "print(valor)",
+      "keywords": [
+        "print",
+        "valor"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c08",
+      "categoria": "codigo",
+      "prompt": "Como se escribe una lista por comprension en Python",
+      "referencia": "x for x in valores",
+      "keywords": [
+        "x",
+        "for",
+        "in",
+        "valores"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c09",
+      "categoria": "codigo",
+      "prompt": "Como se escribe un match en Rust",
+      "referencia": "match valor { _ => () }",
+      "keywords": [
+        "match",
+        "valor"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c10",
+      "categoria": "codigo",
+      "prompt": "Como se declara una struct en Rust",
+      "referencia": "struct Nombre { campo: tipo }",
+      "keywords": [
+        "struct",
+        "nombre",
+        "campo",
+        "tipo"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c11",
+      "categoria": "codigo",
+      "prompt": "Como se declara un diccionario vacio en Python",
+      "referencia": "d = {}",
+      "keywords": [
+        "d"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c12",
+      "categoria": "codigo",
+      "prompt": "Como se anota el tipo de retorno de una funcion en Rust",
+      "referencia": "fn nombre(arg: tipo) -> tipo",
+      "keywords": [
+        "fn",
+        "nombre",
+        "arg",
+        "tipo"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c13",
+      "categoria": "codigo",
+      "prompt": "Como se captura una excepcion en Python",
+      "referencia": "try: pass except Exception:",
+      "keywords": [
+        "try",
+        "pass",
+        "except",
+        "exception"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c14",
+      "categoria": "codigo",
+      "prompt": "Como se declara un tipo opcional en Rust",
+      "referencia": "Option T",
+      "keywords": [
+        "option",
+        "t"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c15",
+      "categoria": "codigo",
+      "prompt": "Como se obtiene la longitud de una lista en Python",
+      "referencia": "len(lista)",
+      "keywords": [
+        "len",
+        "lista"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c16",
+      "categoria": "codigo",
+      "prompt": "Como se suma una lista de numeros en Python",
+      "referencia": "sum(lista)",
+      "keywords": [
+        "sum",
+        "lista"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c17",
+      "categoria": "codigo",
+      "prompt": "Como se invierte una lista en Python",
+      "referencia": "lista 1",
+      "keywords": [
+        "lista",
+        "1"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c18",
+      "categoria": "codigo",
+      "prompt": "Como se ordena una lista en Python",
+      "referencia": "sorted(lista)",
+      "keywords": [
+        "sorted",
+        "lista"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c19",
+      "categoria": "codigo",
+      "prompt": "Como se escribe un if else en Python",
+      "referencia": "if condicion: else:",
+      "keywords": [
+        "if",
+        "condicion",
+        "else"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "c20",
+      "categoria": "codigo",
+      "prompt": "Como se escribe un comentario en Python",
+      "referencia": "# comentario",
+      "keywords": [
+        "comentario"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x01",
+      "categoria": "creatividad",
+      "prompt": "Escribe un poema de dos lineas sobre el mar",
+      "referencia": "ola que rompe en la arena blanca",
+      "keywords": [
+        "ola",
+        "que",
+        "rompe",
+        "en",
+        "la",
+        "arena",
+        "blanca"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x02",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para un gato negro",
+      "referencia": "noche",
+      "keywords": [
+        "noche"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x03",
+      "categoria": "creatividad",
+      "prompt": "Escribe una frase de una sola linea sobre el invierno",
+      "referencia": "frio que cala los huesos",
+      "keywords": [
+        "frio",
+        "que",
+        "cala",
+        "los",
+        "huesos"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x04",
+      "categoria": "creatividad",
+      "prompt": "Describe un cielo de tormenta en una linea",
+      "referencia": "nubes negras cargadas de lluvia",
+      "keywords": [
+        "nubes",
+        "negras",
+        "cargadas",
+        "de",
+        "lluvia"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x05",
+      "categoria": "creatividad",
+      "prompt": "Inventa una despedida breve para una carta",
+      "referencia": "hasta pronto con carino",
+      "keywords": [
+        "hasta",
+        "pronto",
+        "con",
+        "carino"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x06",
+      "categoria": "creatividad",
+      "prompt": "Inventa un titulo para una novela de viajes",
+      "referencia": "el mapa sin destino",
+      "keywords": [
+        "el",
+        "mapa",
+        "sin",
+        "destino"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x07",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para una estrella",
+      "referencia": "chispa",
+      "keywords": [
+        "chispa"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x08",
+      "categoria": "creatividad",
+      "prompt": "Inventa un eslogan para una panaderia",
+      "referencia": "pan de cada dia",
+      "keywords": [
+        "pan",
+        "de",
+        "cada",
+        "dia"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x09",
+      "categoria": "creatividad",
+      "prompt": "Escribe la primera linea de un cuento de miedo",
+      "referencia": "la puerta se abrio sola",
+      "keywords": [
+        "la",
+        "puerta",
+        "se",
+        "abrio",
+        "sola"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x10",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para una nave espacial",
+      "referencia": "errante",
+      "keywords": [
+        "errante"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x11",
+      "categoria": "creatividad",
+      "prompt": "Escribe una frase sobre la lluvia",
+      "referencia": "golpea el cristal sin prisa",
+      "keywords": [
+        "golpea",
+        "el",
+        "cristal",
+        "sin",
+        "prisa"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x12",
+      "categoria": "creatividad",
+      "prompt": "Inventa un titulo para un cuadro abstracto",
+      "referencia": "silencio en rojo",
+      "keywords": [
+        "silencio",
+        "en",
+        "rojo"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x13",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para un perro pequeno",
+      "referencia": "trufa",
+      "keywords": [
+        "trufa"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x14",
+      "categoria": "creatividad",
+      "prompt": "Escribe un saludo para un correo formal",
+      "referencia": "estimado colega",
+      "keywords": [
+        "estimado",
+        "colega"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x15",
+      "categoria": "creatividad",
+      "prompt": "Escribe una frase sobre la amistad",
+      "referencia": "un hombro que no pregunta",
+      "keywords": [
+        "un",
+        "hombro",
+        "que",
+        "no",
+        "pregunta"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x16",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para una cafeteria",
+      "referencia": "la esquina",
+      "keywords": [
+        "la",
+        "esquina"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x17",
+      "categoria": "creatividad",
+      "prompt": "Inventa un titulo para un podcast de historia",
+      "referencia": "lo que quedo",
+      "keywords": [
+        "lo",
+        "que",
+        "quedo"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x18",
+      "categoria": "creatividad",
+      "prompt": "Escribe dos lineas sobre el otono",
+      "referencia": "hojas que caen sin ruido",
+      "keywords": [
+        "hojas",
+        "que",
+        "caen",
+        "sin",
+        "ruido"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x19",
+      "categoria": "creatividad",
+      "prompt": "Inventa un nombre para una montana",
+      "referencia": "aguja",
+      "keywords": [
+        "aguja"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "x20",
+      "categoria": "creatividad",
+      "prompt": "Escribe una frase sobre el silencio",
+      "referencia": "el ruido que no existe",
+      "keywords": [
+        "el",
+        "ruido",
+        "que",
+        "no",
+        "existe"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "h01",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 17 por 23 mas 8? Usa la calculadora.",
+      "referencia": "calculator 399",
+      "keywords": [
+        "calculator",
+        "399"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h02",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 144 dividido 12? Usa la calculadora.",
+      "referencia": "calculator 12",
+      "keywords": [
+        "calculator",
+        "12"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h03",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 15 por 15? Usa la calculadora.",
+      "referencia": "calculator 225",
+      "keywords": [
+        "calculator",
+        "225"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h04",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 2 elevado a 10? Usa la calculadora.",
+      "referencia": "calculator 1024",
+      "keywords": [
+        "calculator",
+        "1024"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h05",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 37 mas 48? Usa la calculadora.",
+      "referencia": "calculator 85",
+      "keywords": [
+        "calculator",
+        "85"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h06",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 100 menos 37? Usa la calculadora.",
+      "referencia": "calculator 63",
+      "keywords": [
+        "calculator",
+        "63"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h07",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 9 por 9 mas 19? Usa la calculadora.",
+      "referencia": "calculator 100",
+      "keywords": [
+        "calculator",
+        "100"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h08",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 250 dividido 5? Usa la calculadora.",
+      "referencia": "calculator 50",
+      "keywords": [
+        "calculator",
+        "50"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h09",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 7 por 8? Usa la calculadora.",
+      "referencia": "calculator 56",
+      "keywords": [
+        "calculator",
+        "56"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h10",
+      "categoria": "uso_herramientas",
+      "prompt": "Cuanto es 81 menos 19? Usa la calculadora.",
+      "referencia": "calculator 62",
+      "keywords": [
+        "calculator",
+        "62"
+      ],
+      "herramienta": "calculator"
+    },
+    {
+      "id": "h11",
+      "categoria": "uso_herramientas",
+      "prompt": "Define entropia. Usa el diccionario.",
+      "referencia": "dictionary medida del desorden",
+      "keywords": [
+        "dictionary",
+        "medida",
+        "del",
+        "desorden"
+      ],
+      "herramienta": "dictionary"
+    },
+    {
+      "id": "h12",
+      "categoria": "uso_herramientas",
+      "prompt": "Define algoritmo. Usa el diccionario.",
+      "referencia": "dictionary conjunto de pasos",
+      "keywords": [
+        "dictionary",
+        "conjunto",
+        "de",
+        "pasos"
+      ],
+      "herramienta": "dictionary"
+    },
+    {
+      "id": "h13",
+      "categoria": "uso_herramientas",
+      "prompt": "Define bug. Usa el diccionario.",
+      "referencia": "dictionary error en el programa",
+      "keywords": [
+        "dictionary",
+        "error",
+        "en",
+        "el",
+        "programa"
+      ],
+      "herramienta": "dictionary"
+    },
+    {
+      "id": "h14",
+      "categoria": "uso_herramientas",
+      "prompt": "Define compilador. Usa el diccionario.",
+      "referencia": "dictionary traduce codigo a maquina",
+      "keywords": [
+        "dictionary",
+        "traduce",
+        "codigo",
+        "a",
+        "maquina"
+      ],
+      "herramienta": "dictionary"
+    },
+    {
+      "id": "h15",
+      "categoria": "uso_herramientas",
+      "prompt": "Define latencia. Usa el diccionario.",
+      "referencia": "dictionary tiempo de respuesta",
+      "keywords": [
+        "dictionary",
+        "tiempo",
+        "de",
+        "respuesta"
+      ],
+      "herramienta": "dictionary"
+    },
+    {
+      "id": "h16",
+      "categoria": "uso_herramientas",
+      "prompt": "Define cache. Usa el diccionario.",
+      "referencia": "dictionary memoria rapida",
+      "keywords": [
+        "dictionary",
+        "memoria",
+        "rapida"
+      ],
+      "herramienta": "dictionary"
+    },
+    {
+      "id": "h17",
+      "categoria": "uso_herramientas",
+      "prompt": "Define protocolo. Usa el diccionario.",
+      "referencia": "dictionary reglas de comunicacion",
+      "keywords": [
+        "dictionary",
+        "reglas",
+        "de",
+        "comunicacion"
+      ],
+      "herramienta": "dictionary"
+    },
+    {
+      "id": "h18",
+      "categoria": "uso_herramientas",
+      "prompt": "Define hash. Usa el diccionario.",
+      "referencia": "dictionary huella de los datos",
+      "keywords": [
+        "dictionary",
+        "huella",
+        "de",
+        "los",
+        "datos"
+      ],
+      "herramienta": "dictionary"
+    },
+    {
+      "id": "h19",
+      "categoria": "uso_herramientas",
+      "prompt": "Define bit. Usa el diccionario.",
+      "referencia": "dictionary digito binario",
+      "keywords": [
+        "dictionary",
+        "digito",
+        "binario"
+      ],
+      "herramienta": "dictionary"
+    },
+    {
+      "id": "h20",
+      "categoria": "uso_herramientas",
+      "prompt": "Define kernel. Usa el diccionario.",
+      "referencia": "dictionary nucleo del sistema",
+      "keywords": [
+        "dictionary",
+        "nucleo",
+        "del",
+        "sistema"
+      ],
+      "herramienta": "dictionary"
+    }
+  ]
+}

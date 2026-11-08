@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=69
+STEP_TOTAL=79
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -113,7 +113,14 @@ STEP_TOTAL=69
 #
 # Ronda 78: los cinco pasos nuevos (R67 a R71) son incondicionales y las cuatro constantes pasan
 # de 53/48/36/46 a 58/53/41/51. Ronda 79: otros cinco (R72 a R76) tambien incondicionales, y
-# pasan de 58/53/41/51 a 63/58/46/56. Ronda 80: otros seis (R77 a R82), y pasan a 69/64/52/62.
+# pasan de 58/53/41/51 a 63/58/46/56. Ronda 80: otros seis (R77 a R82), y pasan a 69/64/62/52.
+# Ronda 81: otros cinco (R83 a R87), y pasan a 74/68/66/55.
+# Ronda 82: otros cinco (R88 a R92), y pasan a **79/73/71/60**.
+#
+# Los cinco pasos de la ronda 81 son los cinco checks de reglas. Las cinco mediciones nuevas
+# —overhead del bus, juez de tres componentes, pool, capacidad y manifestacion— **no** son pasos
+# propios: cada una la lee su check, y un paso que ejecuta un script sin comparar nada seria un
+# verde que no comprueba (R1).
 #
 # de 53/48/36/46 a 58/53/41/51 — +5 en las cuatro.
 #
@@ -124,7 +131,7 @@ STEP_TOTAL=69
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=64
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=73
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -133,9 +140,9 @@ STEP_TOTAL=69
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=52
+  STEP_TOTAL=60
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=62
+  STEP_TOTAL=71
 fi
 STEP=0
 STEP_START=0
@@ -1020,6 +1027,66 @@ if ! "$PY" scripts/check-rules.py --solo-superioridad; then
   die "falta el ADR 0111, un nivel por eje, el cuello identificado o el plan"
 fi
 pass "suma + intersticio, nivel por eje, cuello y plan de la ronda siguiente"
+
+section "tejido · el bus corre en el camino de la peticion (R83)"
+if ! "$PY" scripts/check-rules.py --solo-bus-cableado; then
+  die "el ingress no cablea el bus, falta el test de extremo a extremo o el A/B no compara nada"
+fi
+pass "cellbus dentro de ingress.rs, test HTTP real y A/B con HECATE_BUS=0"
+
+section "juez · distingue acuerdo de correccion (R84)"
+if ! "$PY" scripts/check-rules.py --solo-juez-multi; then
+  die "faltan componentes del juez, los pesos 40/40/20 o el desglose por tarea"
+fi
+pass "tres componentes con pesos declarados y desglose publicado"
+
+section "pool · dos Specialist con nichos distintos (R85)"
+if ! "$PY" scripts/check-rules.py --solo-pool-v81; then
+  die "el pool no tiene dos Specialist de nicho distinto ni el bloqueo declarado con ADR"
+fi
+pass "dos Specialist, dos nichos, medidos con R71"
+
+section "capacidad · medida con la arquitectura completa (R86)"
+if ! "$PY" scripts/check-rules.py --solo-capacidad-v81; then
+  die "el eje no declara la arquitectura con la que se midio, o el nivel no es de R82"
+fi
+pass "bus cableado, juez de tres componentes y dos Specialist junto a la cifra"
+
+section "veredicto · es cuanto, no si (R87)"
+if ! "$PY" scripts/check-rules.py --solo-manifestacion-v81; then
+  die "el informe no trae los cuatro ejes con cifra, nivel y cuello, o usa un veredicto prohibido"
+fi
+pass "cuatro ejes con cifra, nivel y cuello; ningun veredicto global"
+
+section "capacidad · los cuatro ejes pesan en la formula (R88)"
+if ! "$PY" scripts/check-rules.py --solo-capacidad-4ejes; then
+  die "los cuatro ejes no pesan 0,15, la suma de pesos no es 1,00 o un artefacto no declara su formula"
+fi
+pass "4 ejes con 0,15 · 25 pesos que suman 1,00 · cada artefacto reproducible desde sus valores"
+
+section "artefacto · la ruta pedida y lo entregado son dos campos (R89)"
+if ! "$PY" scripts/check-rules.py --solo-ruta-artefacto; then
+  die "un ticket no declara su ruta pedida, o una consolidacion no tiene ADR que nombre el contenido"
+fi
+pass "cada ticket con su ruta pedida; ninguna consolidacion sin ADR"
+
+section "R38 · la capacidad se compara contra el release donde cambio (R90)"
+if ! "$PY" scripts/check-rules.py --solo-r38-reformulada; then
+  die "el delta no declara contra que release compara, o declara cumplir bajo el umbral, o no emite .1"
+fi
+pass "delta con su release de referencia, su veredicto y la version que emite"
+
+section "bancos ciegos · dos, de fuentes distintas, sellados antes de medir (R91)"
+if ! "$PY" scripts/check-rules.py --solo-bancos-ciegos; then
+  die "faltan los dos bancos ciegos, comparten fuente, o la medicion no cita el sello"
+fi
+pass "dos bancos con sello sha256 y fuentes distintas"
+
+section "control negativo · uno por eje, y puede tumbar el eje (R92)"
+if ! "$PY" scripts/check-rules.py --solo-control-negativo; then
+  die "un eje no tiene control negativo, o su desenlace es artefacto, o no publica la senal barajada"
+fi
+pass "cuatro ejes con su barajado y su desenlace declarado"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

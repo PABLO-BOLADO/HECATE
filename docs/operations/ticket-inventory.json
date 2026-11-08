@@ -8,7 +8,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/14-deep-research-2027-Q1.md` (commit `510bddf`)",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md",
+      "ruta_pedida": "docs/research/14-deep-research-2027-Q1.md"
     },
     {
       "id": "P64-02",
@@ -18,7 +19,8 @@
       "trabajo": "-",
       "evidencia": "§KV cache de `14-deep-research-2027-Q1.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md",
+      "ruta_pedida": "docs/research/14-deep-research-2027-Q1.md"
     },
     {
       "id": "P64-03",
@@ -28,7 +30,8 @@
       "trabajo": "-",
       "evidencia": "§decodificación especulativa de `14-deep-research-2027-Q1.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md",
+      "ruta_pedida": "docs/research/14-deep-research-2027-Q1.md"
     },
     {
       "id": "P64-04",
@@ -38,7 +41,8 @@
       "trabajo": "-",
       "evidencia": "§heterogéneo de `14-deep-research-2027-Q1.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md",
+      "ruta_pedida": "docs/research/14-deep-research-2027-Q1.md"
     },
     {
       "id": "P64-05",
@@ -48,7 +52,8 @@
       "trabajo": "-",
       "evidencia": "§evaluación y jueces de `14-deep-research-2027-Q1.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md"
+      "verificador": "test -e docs/research/14-deep-research-2027-Q1.md",
+      "ruta_pedida": "docs/research/14-deep-research-2027-Q1.md"
     },
     {
       "id": "P64-06",
@@ -58,7 +63,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/15-priority-matrix-2027-Q1.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/15-priority-matrix-2027-Q1.md"
+      "verificador": "test -e docs/research/15-priority-matrix-2027-Q1.md",
+      "ruta_pedida": "docs/research/15-priority-matrix-2027-Q1.md"
     },
     {
       "id": "P64-07",
@@ -68,7 +74,8 @@
       "trabajo": "-",
       "evidencia": "`conformal_cascade.rs`, `--cascade-conformal`, `metrica_28`",
       "estado": "cerrado",
-      "verificador": "git grep -l metrica_28 -- crates >/dev/null"
+      "verificador": "git grep -l metrica_28 -- crates >/dev/null",
+      "ruta_pedida": "crates"
     },
     {
       "id": "P64-08",
@@ -78,7 +85,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias de `conformal_alignment` — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P64-09",
@@ -88,7 +96,8 @@
       "trabajo": "-",
       "evidencia": "`--routing-policy thompson`, `docs/benchmarks/odar-ts-v39.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/odar-ts-v39.md"
+      "verificador": "test -e docs/benchmarks/odar-ts-v39.md",
+      "ruta_pedida": "docs/benchmarks/odar-ts-v39.md"
     },
     {
       "id": "P64-10",
@@ -98,7 +107,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias de una política Pareto — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P64-11",
@@ -108,7 +118,8 @@
       "trabajo": "-",
       "evidencia": "`perplejidad_ncm` medida: **AUC 0,4991** = azar",
       "estado": "falsado",
-      "verificador": "test -e examples/ncm-surprise.json"
+      "verificador": "test -e examples/ncm-surprise.json",
+      "ruta_pedida": "examples/ncm-surprise.json"
     },
     {
       "id": "P64-12",
@@ -118,7 +129,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias de early exit — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P64-13",
@@ -128,7 +140,8 @@
       "trabajo": "-",
       "evidencia": "`metrica_27_tesis` (constante/ODAR/utility/oráculo)",
       "estado": "cerrado",
-      "verificador": "git grep -l metrica_27_tesis -- crates >/dev/null"
+      "verificador": "git grep -l metrica_27_tesis -- crates >/dev/null",
+      "ruta_pedida": "crates"
     },
     {
       "id": "P64-14",
@@ -138,7 +151,8 @@
       "trabajo": "-",
       "evidencia": "GAAC: 0 coincidencias en código — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P64-15",
@@ -148,7 +162,8 @@
       "trabajo": "-",
       "evidencia": "KVTC: 0 coincidencias en código — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P64-16",
@@ -158,7 +173,8 @@
       "trabajo": "-",
       "evidencia": "EASD: 0 coincidencias en código — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P64-17",
@@ -168,7 +184,8 @@
       "trabajo": "-",
       "evidencia": "`speculative.rs` existe, pero sin borrador NCM — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P64-18",
@@ -178,7 +195,8 @@
       "trabajo": "-",
       "evidencia": "ThinKV: 0 coincidencias en código — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P64-19",
@@ -188,7 +206,8 @@
       "trabajo": "-",
       "evidencia": "depende de T14–T18, que no existen — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P64-20",
@@ -198,7 +217,8 @@
       "trabajo": "-",
       "evidencia": "HeteroMosaic: 0 coincidencias — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P64-21",
@@ -208,7 +228,8 @@
       "trabajo": "-",
       "evidencia": "DySCo: 0 coincidencias — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P64-22",
@@ -218,7 +239,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/arm64-cross-compile-v41.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md"
+      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md",
+      "ruta_pedida": "docs/operations/arm64-cross-compile-v41.md"
     },
     {
       "id": "P64-23",
@@ -228,7 +250,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0051",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0051-hardware-is-not-simulated.md"
     },
     {
       "id": "P64-24",
@@ -238,7 +261,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/deploy-radxa-jetson.md`, `two-machines-final.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md",
+      "ruta_pedida": "docs/operations/deploy-radxa-jetson.md"
     },
     {
       "id": "P64-25",
@@ -248,7 +272,8 @@
       "trabajo": "-",
       "evidencia": "`mesh-net-emulator` no es hardware (Regla 15) — ADR 0051",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0051-hardware-is-not-simulated.md"
     },
     {
       "id": "P64-26",
@@ -258,7 +283,8 @@
       "trabajo": "-",
       "evidencia": "4 enviadas, **1 activa** (P61); 9 validadas no existían",
       "estado": "falsado",
-      "verificador": "ls docs/adr/0042-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0042-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0042-thesis-v39.md"
     },
     {
       "id": "P64-27",
@@ -268,7 +294,8 @@
       "trabajo": "-",
       "evidencia": "`metrica_21` y `metrica_27`: A/B intercalado en la misma sesión",
       "estado": "cerrado",
-      "verificador": "git grep -l metrica_21 -- crates >/dev/null"
+      "verificador": "git grep -l metrica_21 -- crates >/dev/null",
+      "ruta_pedida": "crates"
     },
     {
       "id": "P64-28",
@@ -278,7 +305,8 @@
       "trabajo": "-",
       "evidencia": "`docs/benchmarks/stress-1000.md` (commit `b3ba94e`)",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/stress-1000.md"
+      "verificador": "test -e docs/benchmarks/stress-1000.md",
+      "ruta_pedida": "docs/benchmarks/stress-1000.md"
     },
     {
       "id": "P64-29",
@@ -288,7 +316,8 @@
       "trabajo": "-",
       "evidencia": "`four_metrics.rs` + ADR 0027",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0027-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0027-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0027-category-error-and-restoration.md"
     },
     {
       "id": "P64-30",
@@ -298,7 +327,8 @@
       "trabajo": "-",
       "evidencia": "absorbido: la decisión vive en ADR 0042 y 0043; el número 0041 no se usó",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0042-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0042-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0042-thesis-v39.md"
     },
     {
       "id": "P64-31",
@@ -308,7 +338,9 @@
       "trabajo": "-",
       "evidencia": "`c3e0198` (37,56 %) y `docs/vision.md` (`b1a5d88`)",
       "estado": "cerrado",
-      "verificador": "git cat-file -e c3e0198^{commit}"
+      "verificador": "git cat-file -e c3e0198^{commit}",
+      "ruta_pedida": "",
+      "ruta_pedida_motivo": "la evidencia es un commit, no un fichero"
     },
     {
       "id": "P64-32",
@@ -318,7 +350,9 @@
       "trabajo": "-",
       "evidencia": "`v3.10.0` no se emitió: salió `v3.9.0-rc1` → `v3.9.0`",
       "estado": "falsado",
-      "verificador": "git rev-parse -q --verify refs/tags/v3.9.0"
+      "verificador": "git rev-parse -q --verify refs/tags/v3.9.0",
+      "ruta_pedida": "",
+      "ruta_pedida_motivo": "la evidencia es una etiqueta, no un fichero"
     },
     {
       "id": "P65-01",
@@ -328,7 +362,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/prompt65-baseline.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/prompt65-baseline.md"
+      "verificador": "test -e docs/operations/prompt65-baseline.md",
+      "ruta_pedida": "docs/operations/prompt65-baseline.md"
     },
     {
       "id": "P65-02",
@@ -338,7 +373,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P65-03",
@@ -348,7 +384,8 @@
       "trabajo": "-",
       "evidencia": "26 tests, `--routing-policy`, `odar-ts-v39.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/odar-ts-v39.md"
+      "verificador": "test -e docs/benchmarks/odar-ts-v39.md",
+      "ruta_pedida": "docs/benchmarks/odar-ts-v39.md"
     },
     {
       "id": "P65-04",
@@ -358,7 +395,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P65-05",
@@ -368,7 +406,8 @@
       "trabajo": "-",
       "evidencia": "perplejidad como feature: **AUC 0,4991**",
       "estado": "falsado",
-      "verificador": "test -e examples/ncm-surprise.json"
+      "verificador": "test -e examples/ncm-surprise.json",
+      "ruta_pedida": "examples/ncm-surprise.json"
     },
     {
       "id": "P65-06",
@@ -378,7 +417,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P65-07",
@@ -388,7 +428,8 @@
       "trabajo": "-",
       "evidencia": "`metrica_27_tesis`",
       "estado": "cerrado",
-      "verificador": "git grep -l metrica_27_tesis -- crates >/dev/null"
+      "verificador": "git grep -l metrica_27_tesis -- crates >/dev/null",
+      "ruta_pedida": "crates"
     },
     {
       "id": "P65-08",
@@ -398,7 +439,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/17-kv-cache-2024-2025.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/17-kv-cache-2024-2025.md"
+      "verificador": "test -e docs/research/17-kv-cache-2024-2025.md",
+      "ruta_pedida": "docs/research/17-kv-cache-2024-2025.md"
     },
     {
       "id": "P65-09",
@@ -408,7 +450,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/16-deep-research-2024-2025.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/16-deep-research-2024-2025.md"
+      "verificador": "test -e docs/research/16-deep-research-2024-2025.md",
+      "ruta_pedida": "docs/research/16-deep-research-2024-2025.md"
     },
     {
       "id": "P65-10",
@@ -418,7 +461,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/18-heterogeneous-2024-2025.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/18-heterogeneous-2024-2025.md"
+      "verificador": "test -e docs/research/18-heterogeneous-2024-2025.md",
+      "ruta_pedida": "docs/research/18-heterogeneous-2024-2025.md"
     },
     {
       "id": "P65-11",
@@ -428,7 +472,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/19-cascades-2023-2025.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/19-cascades-2023-2025.md"
+      "verificador": "test -e docs/research/19-cascades-2023-2025.md",
+      "ruta_pedida": "docs/research/19-cascades-2023-2025.md"
     },
     {
       "id": "P65-12",
@@ -438,7 +483,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/20-papers-master-index.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/20-papers-master-index.md"
+      "verificador": "test -e docs/research/20-papers-master-index.md",
+      "ruta_pedida": "docs/research/20-papers-master-index.md"
     },
     {
       "id": "P65-13",
@@ -448,7 +494,8 @@
       "trabajo": "-",
       "evidencia": "híbrido #1: `hybrid-1-v39.md`, **falsado sin trade-off**",
       "estado": "falsado",
-      "verificador": "test -e docs/benchmarks/hybrid-1-v39.md"
+      "verificador": "test -e docs/benchmarks/hybrid-1-v39.md",
+      "ruta_pedida": "docs/benchmarks/hybrid-1-v39.md"
     },
     {
       "id": "P65-14",
@@ -458,7 +505,8 @@
       "trabajo": "-",
       "evidencia": "híbrido #2: `hybrid-2-v39.md`, **0,6009 a fracción 0,50**",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/hybrid-2-v39.md"
+      "verificador": "test -e docs/benchmarks/hybrid-2-v39.md",
+      "ruta_pedida": "docs/benchmarks/hybrid-2-v39.md"
     },
     {
       "id": "P65-15",
@@ -468,7 +516,8 @@
       "trabajo": "-",
       "evidencia": "el tercer paper nunca se eligió — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P65-16",
@@ -478,7 +527,9 @@
       "trabajo": "-",
       "evidencia": "`v3.9.0-rc1` (`fab6014`)",
       "estado": "cerrado",
-      "verificador": "git cat-file -e fab6014^{commit}"
+      "verificador": "git cat-file -e fab6014^{commit}",
+      "ruta_pedida": "",
+      "ruta_pedida_motivo": "la evidencia es un commit, no un fichero"
     },
     {
       "id": "P66-01",
@@ -488,7 +539,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/prompt66-baseline.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/prompt66-baseline.md"
+      "verificador": "test -e docs/operations/prompt66-baseline.md",
+      "ruta_pedida": "docs/operations/prompt66-baseline.md"
     },
     {
       "id": "P66-02",
@@ -498,7 +550,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/prompt66-p65-gaps.md` — auditoría ticket a ticket",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/prompt66-p65-gaps.md"
+      "verificador": "test -e docs/operations/prompt66-p65-gaps.md",
+      "ruta_pedida": "docs/operations/prompt66-p65-gaps.md"
     },
     {
       "id": "P66-03",
@@ -508,7 +561,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/17-kv-cache-2024-2025.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/17-kv-cache-2024-2025.md"
+      "verificador": "test -e docs/research/17-kv-cache-2024-2025.md",
+      "ruta_pedida": "docs/research/17-kv-cache-2024-2025.md"
     },
     {
       "id": "P66-04",
@@ -518,7 +572,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/18-heterogeneous-2024-2025.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/18-heterogeneous-2024-2025.md"
+      "verificador": "test -e docs/research/18-heterogeneous-2024-2025.md",
+      "ruta_pedida": "docs/research/18-heterogeneous-2024-2025.md"
     },
     {
       "id": "P66-05",
@@ -528,7 +583,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/19-cascades-2023-2025.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/19-cascades-2023-2025.md"
+      "verificador": "test -e docs/research/19-cascades-2023-2025.md",
+      "ruta_pedida": "docs/research/19-cascades-2023-2025.md"
     },
     {
       "id": "P66-06",
@@ -538,7 +594,8 @@
       "trabajo": "-",
       "evidencia": "`hybrid-1-v39.md`: la banda contiene 5 de 6; `qwen2.5-3b` gana en μ **y** tokens",
       "estado": "falsado",
-      "verificador": "test -e docs/benchmarks/hybrid-1-v39.md"
+      "verificador": "test -e docs/benchmarks/hybrid-1-v39.md",
+      "ruta_pedida": "docs/benchmarks/hybrid-1-v39.md"
     },
     {
       "id": "P66-07",
@@ -548,7 +605,8 @@
       "trabajo": "-",
       "evidencia": "`hybrid-2-v39.md`: matizado, paga tokens por construcción",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/hybrid-2-v39.md"
+      "verificador": "test -e docs/benchmarks/hybrid-2-v39.md",
+      "ruta_pedida": "docs/benchmarks/hybrid-2-v39.md"
     },
     {
       "id": "P66-08",
@@ -558,7 +616,8 @@
       "trabajo": "-",
       "evidencia": "`thesis-v39.md` + `metrica_27_tesis`: la tesis **se falsa**",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/thesis-v39.md"
+      "verificador": "test -e docs/benchmarks/thesis-v39.md",
+      "ruta_pedida": "docs/benchmarks/thesis-v39.md"
     },
     {
       "id": "P66-09",
@@ -568,7 +627,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0042 y progreso 37,56 → **37,06**",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0042-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0042-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0042-thesis-v39.md"
     },
     {
       "id": "P66-10",
@@ -578,7 +638,9 @@
       "trabajo": "-",
       "evidencia": "`v3.9.0-rc2` (`bca1aab`) → `v3.9.0` (`942973d`)",
       "estado": "cerrado",
-      "verificador": "git cat-file -e bca1aab^{commit}"
+      "verificador": "git cat-file -e bca1aab^{commit}",
+      "ruta_pedida": "",
+      "ruta_pedida_motivo": "la evidencia es un commit, no un fichero"
     },
     {
       "id": "P67-01",
@@ -588,7 +650,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/prompt67-baseline.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/prompt67-baseline.md"
+      "verificador": "test -e docs/operations/prompt67-baseline.md",
+      "ruta_pedida": "docs/operations/prompt67-baseline.md"
     },
     {
       "id": "P67-02",
@@ -598,7 +661,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0043 — la línea de routing se cierra",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0043-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0043-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0043-routing-line-closed.md"
     },
     {
       "id": "P67-03",
@@ -608,7 +672,8 @@
       "trabajo": "-",
       "evidencia": "`docs/architecture/v4-strategy.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/architecture/v4-strategy.md"
+      "verificador": "test -e docs/architecture/v4-strategy.md",
+      "ruta_pedida": "docs/architecture/v4-strategy.md"
     },
     {
       "id": "P67-04",
@@ -618,7 +683,8 @@
       "trabajo": "-",
       "evidencia": "`docs/research/20-papers-master-index.md` (§aplicados/aplicables/cerrados)",
       "estado": "cerrado",
-      "verificador": "test -e docs/research/20-papers-master-index.md"
+      "verificador": "test -e docs/research/20-papers-master-index.md",
+      "ruta_pedida": "docs/research/20-papers-master-index.md"
     },
     {
       "id": "P67-05",
@@ -628,7 +694,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/prompt67-t5-metrica.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/prompt67-t5-metrica.md"
+      "verificador": "test -e docs/operations/prompt67-t5-metrica.md",
+      "ruta_pedida": "docs/operations/prompt67-t5-metrica.md"
     },
     {
       "id": "P67-06",
@@ -638,7 +705,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/prompt67-plan.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/prompt67-plan.md"
+      "verificador": "test -e docs/operations/prompt67-plan.md",
+      "ruta_pedida": "docs/operations/prompt67-plan.md"
     },
     {
       "id": "P67-07",
@@ -648,7 +716,8 @@
       "trabajo": "—",
       "evidencia": "0 coincidencias de `CascadaPerezosa` — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P67-08",
@@ -658,7 +727,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias de cache de verificaciones — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P67-09",
@@ -668,7 +738,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias de batching de verificaciones — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P67-10",
@@ -678,7 +749,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias de verificación por muestreo — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P67-11",
@@ -688,7 +760,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P67-12",
@@ -698,7 +771,8 @@
       "trabajo": "-",
       "evidencia": "EASD: 0 coincidencias — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P67-13",
@@ -708,7 +782,8 @@
       "trabajo": "-",
       "evidencia": "`metrica_29`: frontera **monótona**, mínimo 21,5 tokens",
       "estado": "cerrado",
-      "verificador": "git grep -l metrica_29 -- crates >/dev/null"
+      "verificador": "git grep -l metrica_29 -- crates >/dev/null",
+      "ruta_pedida": "crates"
     },
     {
       "id": "P67-14",
@@ -718,7 +793,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0051",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0051-hardware-is-not-simulated.md"
     },
     {
       "id": "P67-15",
@@ -728,7 +804,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0053",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0053-route-b-falsified.md"
     },
     {
       "id": "P67-16",
@@ -738,7 +815,8 @@
       "trabajo": "-",
       "evidencia": "`docs/benchmarks/route-b-real-v41.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/route-b-real-v41.md"
+      "verificador": "test -e docs/benchmarks/route-b-real-v41.md",
+      "ruta_pedida": "docs/benchmarks/route-b-real-v41.md"
     },
     {
       "id": "P67-17",
@@ -748,7 +826,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0053",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0053-route-b-falsified.md"
     },
     {
       "id": "P67-18",
@@ -758,7 +837,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0053",
       "estado": "falsado",
-      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0053-route-b-falsified.md"
     },
     {
       "id": "P67-19",
@@ -768,7 +848,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/via-b-cost-benefit-v41.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/via-b-cost-benefit-v41.md"
+      "verificador": "test -e docs/operations/via-b-cost-benefit-v41.md",
+      "ruta_pedida": "docs/operations/via-b-cost-benefit-v41.md"
     },
     {
       "id": "P67-20",
@@ -778,7 +859,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/arm64-cross-compile-v41.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md"
+      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md",
+      "ruta_pedida": "docs/operations/arm64-cross-compile-v41.md"
     },
     {
       "id": "P67-21",
@@ -788,7 +870,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/deploy-radxa-jetson.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md",
+      "ruta_pedida": "docs/operations/deploy-radxa-jetson.md"
     },
     {
       "id": "P67-22",
@@ -798,7 +881,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/deploy-radxa-jetson.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md",
+      "ruta_pedida": "docs/operations/deploy-radxa-jetson.md"
     },
     {
       "id": "P67-23",
@@ -808,7 +892,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/hardware-acquisition-v40.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/hardware-acquisition-v40.md"
+      "verificador": "test -e docs/operations/hardware-acquisition-v40.md",
+      "ruta_pedida": "docs/operations/hardware-acquisition-v40.md"
     },
     {
       "id": "P67-24",
@@ -818,7 +903,8 @@
       "trabajo": "-",
       "evidencia": "C3 en `docs/operations/backlog.md`",
       "estado": "abierto_con_dueno",
-      "verificador": "test -e docs/operations/backlog.md"
+      "verificador": "test -e docs/operations/backlog.md",
+      "ruta_pedida": "docs/operations/backlog.md"
     },
     {
       "id": "P67-25",
@@ -828,7 +914,8 @@
       "trabajo": "-",
       "evidencia": "C4 en `docs/operations/backlog.md`",
       "estado": "abierto_con_dueno",
-      "verificador": "test -e docs/operations/backlog.md"
+      "verificador": "test -e docs/operations/backlog.md",
+      "ruta_pedida": "docs/operations/backlog.md"
     },
     {
       "id": "P67-26",
@@ -838,7 +925,8 @@
       "trabajo": "-",
       "evidencia": "paper de KV cache nunca aplicado — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P67-27",
@@ -848,7 +936,8 @@
       "trabajo": "-",
       "evidencia": "paper de heterogéneo nunca aplicado — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P67-28",
@@ -858,7 +947,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P67-29",
@@ -868,7 +958,8 @@
       "trabajo": "-",
       "evidencia": "`metrica_21`/`metrica_27` intercaladas",
       "estado": "cerrado",
-      "verificador": "git grep -l metrica_21 -- crates >/dev/null"
+      "verificador": "git grep -l metrica_21 -- crates >/dev/null",
+      "ruta_pedida": "crates"
     },
     {
       "id": "P67-30",
@@ -878,7 +969,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/route-verdict-v40.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/route-verdict-v40.md"
+      "verificador": "test -e docs/operations/route-verdict-v40.md",
+      "ruta_pedida": "docs/operations/route-verdict-v40.md"
     },
     {
       "id": "P67-31",
@@ -888,7 +980,9 @@
       "trabajo": "-",
       "evidencia": "`v3.9.0` (`942973d`)",
       "estado": "cerrado",
-      "verificador": "git cat-file -e 942973d^{commit}"
+      "verificador": "git cat-file -e 942973d^{commit}",
+      "ruta_pedida": "",
+      "ruta_pedida_motivo": "la evidencia es un commit, no un fichero"
     },
     {
       "id": "P68-01",
@@ -898,7 +992,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/prompt68-baseline.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/prompt68-baseline.md"
+      "verificador": "test -e docs/operations/prompt68-baseline.md",
+      "ruta_pedida": "docs/operations/prompt68-baseline.md"
     },
     {
       "id": "P68-02",
@@ -908,7 +1003,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0044",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0044-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0044-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0044-route-unblock-plans.md"
     },
     {
       "id": "P68-03",
@@ -918,7 +1014,8 @@
       "trabajo": "-",
       "evidencia": "`docs/benchmarks/route-b-v40.md`, `route-b-local.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/route-b-v40.md"
+      "verificador": "test -e docs/benchmarks/route-b-v40.md",
+      "ruta_pedida": "docs/benchmarks/route-b-v40.md"
     },
     {
       "id": "P68-04",
@@ -928,7 +1025,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/hardware-blocked-v40.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/hardware-blocked-v40.md"
+      "verificador": "test -e docs/operations/hardware-blocked-v40.md",
+      "ruta_pedida": "docs/operations/hardware-blocked-v40.md"
     },
     {
       "id": "P68-05",
@@ -938,7 +1036,8 @@
       "trabajo": "-",
       "evidencia": "`docs/benchmarks/route-a-v40.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/route-a-v40.md"
+      "verificador": "test -e docs/benchmarks/route-a-v40.md",
+      "ruta_pedida": "docs/benchmarks/route-a-v40.md"
     },
     {
       "id": "P68-06",
@@ -948,7 +1047,8 @@
       "trabajo": "-",
       "evidencia": "`prompt68-baseline.md` §esfuerzo",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/prompt68-baseline.md"
+      "verificador": "test -e docs/operations/prompt68-baseline.md",
+      "ruta_pedida": "docs/operations/prompt68-baseline.md"
     },
     {
       "id": "P68-07",
@@ -958,7 +1058,9 @@
       "trabajo": "-",
       "evidencia": "`69dca2f`: dos `hecate-node serve`, **11 comprobaciones, 0 fallos**",
       "estado": "cerrado",
-      "verificador": "git cat-file -e 69dca2f^{commit}"
+      "verificador": "git cat-file -e 69dca2f^{commit}",
+      "ruta_pedida": "",
+      "ruta_pedida_motivo": "la evidencia es un commit, no un fichero"
     },
     {
       "id": "P68-08",
@@ -968,7 +1070,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0053",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0053-route-b-falsified.md"
     },
     {
       "id": "P68-09",
@@ -978,7 +1081,8 @@
       "trabajo": "-",
       "evidencia": "`docs/benchmarks/route-b-real-v41.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/route-b-real-v41.md"
+      "verificador": "test -e docs/benchmarks/route-b-real-v41.md",
+      "ruta_pedida": "docs/benchmarks/route-b-real-v41.md"
     },
     {
       "id": "P68-10",
@@ -988,7 +1092,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0053",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0053-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0053-route-b-falsified.md"
     },
     {
       "id": "P68-11",
@@ -998,7 +1103,8 @@
       "trabajo": "-",
       "evidencia": "**parcial** (Regla 22): +0,5 ms p50 / +19,9 ms p95, sin inferencia",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/route-b-local.md"
+      "verificador": "test -e docs/benchmarks/route-b-local.md",
+      "ruta_pedida": "docs/benchmarks/route-b-local.md"
     },
     {
       "id": "P68-12",
@@ -1008,7 +1114,8 @@
       "trabajo": "-",
       "evidencia": "`hardware-acquisition-v40.md`: no se compra con mock",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/hardware-acquisition-v40.md"
+      "verificador": "test -e docs/operations/hardware-acquisition-v40.md",
+      "ruta_pedida": "docs/operations/hardware-acquisition-v40.md"
     },
     {
       "id": "P68-13",
@@ -1018,7 +1125,8 @@
       "trabajo": "-",
       "evidencia": "`mesh-net-emulator` no sustituye hardware (Regla 15) — ADR 0051",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0051-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0051-hardware-is-not-simulated.md"
     },
     {
       "id": "P68-14",
@@ -1028,7 +1136,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/arm64-cross-compile-v41.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md"
+      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md",
+      "ruta_pedida": "docs/operations/arm64-cross-compile-v41.md"
     },
     {
       "id": "P68-15",
@@ -1038,7 +1147,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0054",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0054-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0054-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0054-route-c-nature-changed.md"
     },
     {
       "id": "P68-16",
@@ -1048,7 +1158,8 @@
       "trabajo": "-",
       "evidencia": "C3 en `docs/operations/backlog.md`",
       "estado": "abierto_con_dueno",
-      "verificador": "test -e docs/operations/backlog.md"
+      "verificador": "test -e docs/operations/backlog.md",
+      "ruta_pedida": "docs/operations/backlog.md"
     },
     {
       "id": "P68-17",
@@ -1058,7 +1169,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0054",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0054-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0054-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0054-route-c-nature-changed.md"
     },
     {
       "id": "P68-18",
@@ -1068,7 +1180,8 @@
       "trabajo": "-",
       "evidencia": "`deploy-radxa-jetson.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md",
+      "ruta_pedida": "docs/operations/deploy-radxa-jetson.md"
     },
     {
       "id": "P68-19",
@@ -1078,7 +1191,8 @@
       "trabajo": "-",
       "evidencia": "`deploy-radxa-jetson.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/deploy-radxa-jetson.md"
+      "verificador": "test -e docs/operations/deploy-radxa-jetson.md",
+      "ruta_pedida": "docs/operations/deploy-radxa-jetson.md"
     },
     {
       "id": "P68-20",
@@ -1088,7 +1202,8 @@
       "trabajo": "-",
       "evidencia": "C4 en `docs/operations/backlog.md`",
       "estado": "abierto_con_dueno",
-      "verificador": "test -e docs/operations/backlog.md"
+      "verificador": "test -e docs/operations/backlog.md",
+      "ruta_pedida": "docs/operations/backlog.md"
     },
     {
       "id": "P68-21",
@@ -1098,7 +1213,8 @@
       "trabajo": "-",
       "evidencia": "el criterio compara un incremento con un total: cumple hasta en 21,5",
       "estado": "falsado",
-      "verificador": "test -e docs/operations/prompt68-baseline.md"
+      "verificador": "test -e docs/operations/prompt68-baseline.md",
+      "ruta_pedida": "docs/operations/prompt68-baseline.md"
     },
     {
       "id": "P68-22",
@@ -1108,7 +1224,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias de `CascadaDiff` — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P68-23",
@@ -1118,7 +1235,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias de `CascadaCache` — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P68-24",
@@ -1128,7 +1246,8 @@
       "trabajo": "-",
       "evidencia": "0 coincidencias de `CascadaLazy` — ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P68-25",
@@ -1138,7 +1257,8 @@
       "trabajo": "-",
       "evidencia": "**AUC 0,7563** (IC95 0,6605–0,8449) < 0,80 — ADR 0047",
       "estado": "falsado",
-      "verificador": "ls docs/adr/0047-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0047-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0047-route-a-hidden-states.md"
     },
     {
       "id": "P68-26",
@@ -1148,7 +1268,8 @@
       "trabajo": "-",
       "evidencia": "`metrica_29`: vía A cerrada por frontera monótona",
       "estado": "cerrado",
-      "verificador": "git grep -l metrica_29 -- crates >/dev/null"
+      "verificador": "git grep -l metrica_29 -- crates >/dev/null",
+      "ruta_pedida": "crates"
     },
     {
       "id": "P68-27",
@@ -1158,7 +1279,8 @@
       "trabajo": "-",
       "evidencia": "paper de KV cache — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P68-28",
@@ -1168,7 +1290,8 @@
       "trabajo": "-",
       "evidencia": "paper de heterogéneo — ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P68-29",
@@ -1178,7 +1301,9 @@
       "trabajo": "-",
       "evidencia": "A/B intercalado ya vigente",
       "estado": "cerrado",
-      "verificador": "git grep -q 'fn metrica_21' -- crates/core/hecate-node/tests/four_metrics.rs"
+      "verificador": "git grep -q 'fn metrica_21' -- crates/core/hecate-node/tests/four_metrics.rs",
+      "ruta_pedida": "",
+      "ruta_pedida_motivo": "verificador no encaja en ninguno de los seis patrones"
     },
     {
       "id": "P68-30",
@@ -1188,7 +1313,8 @@
       "trabajo": "-",
       "evidencia": "`route-verdict-v40.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/route-verdict-v40.md"
+      "verificador": "test -e docs/operations/route-verdict-v40.md",
+      "ruta_pedida": "docs/operations/route-verdict-v40.md"
     },
     {
       "id": "P68-31",
@@ -1198,7 +1324,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0045 — la política de backlog (Reglas 25–28)",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0045-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0045-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0045-backlog-is-finite.md"
     },
     {
       "id": "P68-32",
@@ -1208,7 +1335,9 @@
       "trabajo": "-",
       "evidencia": "`v3.9.1` (`4286a45`)",
       "estado": "cerrado",
-      "verificador": "git cat-file -e 4286a45^{commit}"
+      "verificador": "git cat-file -e 4286a45^{commit}",
+      "ruta_pedida": "",
+      "ruta_pedida_motivo": "la evidencia es un commit, no un fichero"
     },
     {
       "id": "P69-T01",
@@ -1218,7 +1347,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/backlog-p64-p68.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/backlog-p64-p68.md"
+      "verificador": "test -e docs/operations/backlog-p64-p68.md",
+      "ruta_pedida": "docs/operations/backlog-p64-p68.md"
     },
     {
       "id": "P69-T02",
@@ -1228,7 +1358,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/backlog-classified.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/backlog-classified.md"
+      "verificador": "test -e docs/operations/backlog-classified.md",
+      "ruta_pedida": "docs/operations/backlog-classified.md"
     },
     {
       "id": "P69-T03",
@@ -1238,7 +1369,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/backlog.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/backlog.md"
+      "verificador": "test -e docs/operations/backlog.md",
+      "ruta_pedida": "docs/operations/backlog.md"
     },
     {
       "id": "P69-T04",
@@ -1248,7 +1380,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P69-T05",
@@ -1258,7 +1391,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P69-T06",
@@ -1268,7 +1402,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P69-T07",
@@ -1278,7 +1413,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P69-T08",
@@ -1288,7 +1424,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0049",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P69-T09",
@@ -1298,7 +1435,8 @@
       "trabajo": "-",
       "evidencia": "`docs/benchmarks/thompson-vs-odar.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/thompson-vs-odar.md"
+      "verificador": "test -e docs/benchmarks/thompson-vs-odar.md",
+      "ruta_pedida": "docs/benchmarks/thompson-vs-odar.md"
     },
     {
       "id": "P69-T10",
@@ -1308,7 +1446,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0048",
       "estado": "eliminado_con_ADR",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P69-T11",
@@ -1318,7 +1457,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/fase-1-closures.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/fase-1-closures.md"
+      "verificador": "test -e docs/operations/fase-1-closures.md",
+      "ruta_pedida": "docs/operations/fase-1-closures.md"
     },
     {
       "id": "P69-T12",
@@ -1328,7 +1468,8 @@
       "trabajo": "-",
       "evidencia": "`docs/benchmarks/metrica-29-final.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/metrica-29-final.md"
+      "verificador": "test -e docs/benchmarks/metrica-29-final.md",
+      "ruta_pedida": "docs/benchmarks/metrica-29-final.md"
     },
     {
       "id": "P69-T13",
@@ -1338,7 +1479,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0047 + `examples/hidden-signal.json`",
       "estado": "falsado",
-      "verificador": "ls docs/adr/0047-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0047-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0047-route-a-hidden-states.md"
     },
     {
       "id": "P69-T14",
@@ -1348,7 +1490,8 @@
       "trabajo": "-",
       "evidencia": "`docs/benchmarks/thompson-vs-odar.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/thompson-vs-odar.md"
+      "verificador": "test -e docs/benchmarks/thompson-vs-odar.md",
+      "ruta_pedida": "docs/benchmarks/thompson-vs-odar.md"
     },
     {
       "id": "P69-T15",
@@ -1358,7 +1501,8 @@
       "trabajo": "-",
       "evidencia": "`docs/benchmarks/route-b-local.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/benchmarks/route-b-local.md"
+      "verificador": "test -e docs/benchmarks/route-b-local.md",
+      "ruta_pedida": "docs/benchmarks/route-b-local.md"
     },
     {
       "id": "P69-T16",
@@ -1368,7 +1512,8 @@
       "trabajo": "-",
       "evidencia": "`crates/core/hecate-node/tests/pipeline.rs`",
       "estado": "cerrado",
-      "verificador": "test -e crates/core/hecate-node/tests/pipeline.rs"
+      "verificador": "test -e crates/core/hecate-node/tests/pipeline.rs",
+      "ruta_pedida": "crates/core/hecate-node/tests/pipeline.rs"
     },
     {
       "id": "P69-T17",
@@ -1378,7 +1523,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/fase-2-closures.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/fase-2-closures.md"
+      "verificador": "test -e docs/operations/fase-2-closures.md",
+      "ruta_pedida": "docs/operations/fase-2-closures.md"
     },
     {
       "id": "P69-T18",
@@ -1388,7 +1534,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0048",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P69-T19",
@@ -1398,7 +1545,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0050",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0050-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0050-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0050-route-b-scope.md"
     },
     {
       "id": "P69-T20",
@@ -1408,7 +1556,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0046",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0046-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0046-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0046-route-c-ring-and-arm64.md"
     },
     {
       "id": "P69-T21",
@@ -1418,7 +1567,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/arm64-cross-compile-v41.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md"
+      "verificador": "test -e docs/operations/arm64-cross-compile-v41.md",
+      "ruta_pedida": "docs/operations/arm64-cross-compile-v41.md"
     },
     {
       "id": "P69-T22",
@@ -1428,7 +1578,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0048",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0048-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0048-papers-applied-and-closed.md"
     },
     {
       "id": "P69-T23",
@@ -1438,7 +1589,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0050",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0050-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0050-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0050-route-b-scope.md"
     },
     {
       "id": "P69-T24",
@@ -1448,7 +1600,8 @@
       "trabajo": "-",
       "evidencia": "ADR 0049",
       "estado": "cerrado",
-      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1"
+      "verificador": "ls docs/adr/0049-*.md >/dev/null 2>&1",
+      "ruta_pedida": "docs/adr/0049-capacities-that-never-existed.md"
     },
     {
       "id": "P69-T25",
@@ -1458,7 +1611,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/fase-3-closures.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/fase-3-closures.md"
+      "verificador": "test -e docs/operations/fase-3-closures.md",
+      "ruta_pedida": "docs/operations/fase-3-closures.md"
     },
     {
       "id": "P69-T26",
@@ -1468,7 +1622,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/backlog.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/backlog.md"
+      "verificador": "test -e docs/operations/backlog.md",
+      "ruta_pedida": "docs/operations/backlog.md"
     },
     {
       "id": "P69-T27",
@@ -1478,7 +1633,8 @@
       "trabajo": "-",
       "evidencia": "`scripts/check-rules.py`",
       "estado": "cerrado",
-      "verificador": "test -e scripts/check-rules.py"
+      "verificador": "test -e scripts/check-rules.py",
+      "ruta_pedida": "scripts/check-rules.py"
     },
     {
       "id": "P69-T28",
@@ -1488,7 +1644,8 @@
       "trabajo": "-",
       "evidencia": "`docs/adr/0052-release-v40.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/adr/0052-release-v40.md"
+      "verificador": "test -e docs/adr/0052-release-v40.md",
+      "ruta_pedida": "docs/adr/0052-release-v40.md"
     },
     {
       "id": "P69-T29",
@@ -1498,7 +1655,8 @@
       "trabajo": "-",
       "evidencia": "`docs/operations/real-progress.md`",
       "estado": "cerrado",
-      "verificador": "test -e docs/operations/real-progress.md"
+      "verificador": "test -e docs/operations/real-progress.md",
+      "ruta_pedida": "docs/operations/real-progress.md"
     },
     {
       "id": "P69-T30",
@@ -1508,7 +1666,16 @@
       "trabajo": "-",
       "evidencia": "`CHANGELOG.md`",
       "estado": "cerrado",
-      "verificador": "test -e CHANGELOG.md"
+      "verificador": "test -e CHANGELOG.md",
+      "ruta_pedida": "CHANGELOG.md"
     }
-  ]
+  ],
+  "ruta_pedida_declarada": {
+    "filas": 151,
+    "con_ruta": 143,
+    "evidencia_es_commit_o_etiqueta": 7,
+    "sin_ruta_extraible": 1,
+    "ruta_inexistente": 0,
+    "fuente": "extraida del campo `verificador` con seis patrones; nunca escrita a mano"
+  }
 }

@@ -13,6 +13,7 @@
 // puntuar esas veinte preguntas, así que no puede ser el juez del camino de la petición. Vive en
 // `mesh_quality`, fuera de este binario, para que `tests/rust/` pueda usarlo (fila 25); el binario
 // no lo importa en ninguna parte salvo en sus propios tests.
+mod cableado;
 mod ingress;
 mod tap;
 mod tls;

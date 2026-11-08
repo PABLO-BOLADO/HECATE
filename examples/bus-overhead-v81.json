@@ -1,0 +1,52 @@
+{
+  "generado_por": "scripts/measure-bus-overhead.py",
+  "reglas": "R3, R48, R70, R83",
+  "binario": "C:\\Users\\josep\\Projects\\hecate-target\\debug\\hecate-node.exe",
+  "calentamiento": 3,
+  "n_por_variante": 25,
+  "con_bus": {
+    "p50_ms": 15.049,
+    "p95_ms": 23.627,
+    "media_ms": 12.405,
+    "n": 50,
+    "bus_informe": {
+      "cells_on_board": 1,
+      "consensus_loop": 0,
+      "hypothesis_broadcast": 28,
+      "layers_run": 3,
+      "missing_layer": "consensus_loop",
+      "self_correction": 0,
+      "shared_kv": 28,
+      "shared_kv_reused": 0,
+      "state_sync": 28
+    }
+  },
+  "sin_bus": {
+    "p50_ms": 15.65,
+    "p95_ms": 25.757,
+    "media_ms": 12.843,
+    "n": 50,
+    "bus_informe": {
+      "cells_on_board": 0,
+      "consensus_loop": 0,
+      "hypothesis_broadcast": 0,
+      "layers_run": 0,
+      "missing_layer": "state_sync",
+      "self_correction": 0,
+      "shared_kv": 0,
+      "shared_kv_reused": 0,
+      "state_sync": 0
+    }
+  },
+  "overhead_ms": -0.601,
+  "delta_minima_ms": 1.623,
+  "detectable": false,
+  "lectura": "el overhead esta POR DEBAJO de la delta minima: no se distingue de ruido",
+  "intercalado": true,
+  "orden": [
+    "con_bus",
+    "sin_bus",
+    "con_bus",
+    "sin_bus"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+ "generado_por": "scripts/measure-composicion-v82.py",
+ "reglas": [
+  "R3",
+  "R48"
+ ],
+ "consultadas": 3,
+ "umbral_resuelta": 0.7,
+ "pool": "examples/pool-v81.json",
+ "celulas_consultadas": [
+  "llama-3.2-3b",
+  "qwen2.5-coder-1.5b",
+  "qwen2.5-3b"
+ ],
+ "especialista_por_categoria": {
+  "codigo": "llama-3.2-3b",
+  "matematicas": "llama-3.2-3b",
+  "conocimiento": "qwen2.5-3b"
+ },
+ "bancos": {
+  "ciego-1-v82.json": {
+   "A_voto_plano": {
+    "solo_tejido": 4,
+    "solo_router": 5,
+    "discordantes": 9,
+    "capacidad": 0.444444,
+    "sospecha_oraculo": false
+   },
+   "B_nicho": {
+    "solo_tejido": 1,
+    "solo_router": 0,
+    "discordantes": 1,
+    "capacidad": 1.0,
+    "sospecha_oraculo": true
+   },
+   "tareas_con_especialista": 40,
+   "tareas_sin_especialista": 40,
+   "cambia_la_eleccion": 24,
+   "delta": 0.555556,
+   "delta_valido": 0.0
+  },
+  "ciego-2-v82.json": {
+   "A_voto_plano": {
+    "solo_tejido": 8,
+    "solo_router": 6,
+    "discordantes": 14,
+    "capacidad": 0.571429,
+    "sospecha_oraculo": false
+   },
+   "B_nicho": {
+    "solo_tejido": 8,
+    "solo_router": 6,
+    "discordantes": 14,
+    "capacidad": 0.571429,
+    "sospecha_oraculo": false
+   },
+   "tareas_con_especialista": 20,
+   "tareas_sin_especialista": 40,
+   "cambia_la_eleccion": 5,
+   "delta": 0.0,
+   "delta_valido": 0.0
+  }
+ },
+ "categorias_sin_especialista": [
+  "creatividad",
+  "depuracion",
+  "razonamiento",
+  "uso_herramientas"
+ ],
+ "bancos_que_suben": 0,
+ "bancos_totales": 2,
+ "banco_con_firma_de_oraculo": 1,
+ "desenlace": "artefacto",
+ "motivo_del_desenlace": "la regla B da `solo_router = 0`: el especialista de la categoria es la misma celula que el router elige, asi que componer por nicho es copiar al router. La cifra no mide capacidad."
+}

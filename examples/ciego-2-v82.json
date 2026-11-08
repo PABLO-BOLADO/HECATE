@@ -1,0 +1,758 @@
+{
+  "generado_por": "scripts/build-blind-banks-v82.py",
+  "regla": "R91",
+  "adr": "docs/adr/0121-blind-banks-v82.md",
+  "fuente": "judge-tasks.json · categorias de indice impar, ordenadas",
+  "criterio": "indice impar de la categoria dentro del orden alfabetico de categorias",
+  "corpus": "examples/judge-tasks.json",
+  "nota_del_corpus": "el corpus es el MISMO para los dos bancos y se declara: no hay un segundo corpus de tareas. Lo que los hace replicas independientes es que son DISJUNTOS —ninguna tarea esta en los dos—, y eso impide el defecto de los siete bancos anteriores, que eran superconjuntos unos de otros.",
+  "tareas": 60,
+  "celulas": 6,
+  "sello": "40b883d4cb853c79977b6eef595a3c2ff2ef28505709f2507eccfd3dbce7346a",
+  "sello_de": "sha256 del JSON canonico de las tareas (claves ordenadas, sin espacios)",
+  "ids": [
+    "k01",
+    "k02",
+    "k03",
+    "k04",
+    "k05",
+    "k06",
+    "k07",
+    "k08",
+    "k09",
+    "k10",
+    "k11",
+    "k12",
+    "k13",
+    "k14",
+    "k15",
+    "k16",
+    "k17",
+    "k18",
+    "k19",
+    "k20",
+    "r01",
+    "r02",
+    "r03",
+    "r04",
+    "r05",
+    "r06",
+    "r07",
+    "r08",
+    "r09",
+    "r10",
+    "r11",
+    "r12",
+    "r13",
+    "r14",
+    "r15",
+    "r16",
+    "r17",
+    "r18",
+    "r19",
+    "r20",
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06",
+    "d07",
+    "d08",
+    "d09",
+    "d10",
+    "d11",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d17",
+    "d18",
+    "d19",
+    "d20"
+  ],
+  "detalle": [
+    {
+      "id": "k01",
+      "categoria": "conocimiento",
+      "prompt": "Cual es la capital de Francia?",
+      "referencia": "Paris",
+      "keywords": [
+        "paris"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k02",
+      "categoria": "conocimiento",
+      "prompt": "Cual es el planeta mas grande del sistema solar?",
+      "referencia": "Jupiter",
+      "keywords": [
+        "jupiter"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k03",
+      "categoria": "conocimiento",
+      "prompt": "En que ano se firmo el Tratado de Roma?",
+      "referencia": "1957",
+      "keywords": [
+        "1957"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k04",
+      "categoria": "conocimiento",
+      "prompt": "Cual es el rio mas largo de Africa?",
+      "referencia": "Nilo",
+      "keywords": [
+        "nilo"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k05",
+      "categoria": "conocimiento",
+      "prompt": "Quien escribio El Quijote?",
+      "referencia": "Miguel de Cervantes",
+      "keywords": [
+        "miguel",
+        "de",
+        "cervantes"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k06",
+      "categoria": "conocimiento",
+      "prompt": "Cual es la capital de Japon?",
+      "referencia": "Tokio",
+      "keywords": [
+        "tokio"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k07",
+      "categoria": "conocimiento",
+      "prompt": "Cual es la capital de Italia?",
+      "referencia": "Roma",
+      "keywords": [
+        "roma"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k08",
+      "categoria": "conocimiento",
+      "prompt": "Cual es la capital de Alemania?",
+      "referencia": "Berlin",
+      "keywords": [
+        "berlin"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k09",
+      "categoria": "conocimiento",
+      "prompt": "Cual es la capital de Portugal?",
+      "referencia": "Lisboa",
+      "keywords": [
+        "lisboa"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k10",
+      "categoria": "conocimiento",
+      "prompt": "En que ano llego el ser humano a la Luna?",
+      "referencia": "1969",
+      "keywords": [
+        "1969"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k11",
+      "categoria": "conocimiento",
+      "prompt": "Cual es el simbolo quimico del oro?",
+      "referencia": "Au",
+      "keywords": [
+        "au"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k12",
+      "categoria": "conocimiento",
+      "prompt": "Cual es el gas mas abundante en la atmosfera terrestre?",
+      "referencia": "nitrogeno",
+      "keywords": [
+        "nitrogeno"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k13",
+      "categoria": "conocimiento",
+      "prompt": "Cual es la velocidad de la luz en kilometros por segundo?",
+      "referencia": "300000",
+      "keywords": [
+        "300000"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k14",
+      "categoria": "conocimiento",
+      "prompt": "Quien escribio La Odisea?",
+      "referencia": "Homero",
+      "keywords": [
+        "homero"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k15",
+      "categoria": "conocimiento",
+      "prompt": "Cual es la capital de Egipto?",
+      "referencia": "El Cairo",
+      "keywords": [
+        "el",
+        "cairo"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k16",
+      "categoria": "conocimiento",
+      "prompt": "Cuantos huesos tiene el cuerpo humano adulto?",
+      "referencia": "206",
+      "keywords": [
+        "206"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k17",
+      "categoria": "conocimiento",
+      "prompt": "Cual es el planeta mas cercano al Sol?",
+      "referencia": "Mercurio",
+      "keywords": [
+        "mercurio"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k18",
+      "categoria": "conocimiento",
+      "prompt": "Cual es el oceano mas grande del mundo?",
+      "referencia": "Pacifico",
+      "keywords": [
+        "pacifico"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k19",
+      "categoria": "conocimiento",
+      "prompt": "En que ano comenzo la Revolucion Francesa?",
+      "referencia": "1789",
+      "keywords": [
+        "1789"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "k20",
+      "categoria": "conocimiento",
+      "prompt": "Quien escribio Cien Anos de Soledad?",
+      "referencia": "Gabriel Garcia Marquez",
+      "keywords": [
+        "gabriel",
+        "garcia",
+        "marquez"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r01",
+      "categoria": "razonamiento",
+      "prompt": "Todos los hombres son mortales. Socrates es hombre. Que se deduce?",
+      "referencia": "Socrates es mortal",
+      "keywords": [
+        "socrates",
+        "es",
+        "mortal"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r02",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 2 4 6 8",
+      "referencia": "10",
+      "keywords": [
+        "10"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r03",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 1 1 2 3 5",
+      "referencia": "8",
+      "keywords": [
+        "8"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r04",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 3 6 12 24",
+      "referencia": "48",
+      "keywords": [
+        "48"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r05",
+      "categoria": "razonamiento",
+      "prompt": "Si A es mayor que B y B es mayor que C, es A mayor que C?",
+      "referencia": "Si",
+      "keywords": [
+        "si"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r06",
+      "categoria": "razonamiento",
+      "prompt": "Si 5 maquinas hacen 5 piezas en 5 minutos, cuanto tardan 100 maquinas en 100 piezas?",
+      "referencia": "5",
+      "keywords": [
+        "5"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r07",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 1 4 9 16",
+      "referencia": "25",
+      "keywords": [
+        "25"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r08",
+      "categoria": "razonamiento",
+      "prompt": "Esta lloviendo y no quieres mojarte. Que usas?",
+      "referencia": "paraguas",
+      "keywords": [
+        "paraguas"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r09",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 10 20 30",
+      "referencia": "40",
+      "keywords": [
+        "40"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r10",
+      "categoria": "razonamiento",
+      "prompt": "Ningun pez es mamifero. La ballena es mamifero. Que se deduce?",
+      "referencia": "La ballena no es un pez",
+      "keywords": [
+        "la",
+        "ballena",
+        "no",
+        "es",
+        "un",
+        "pez"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r11",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 2 3 5 7 11",
+      "referencia": "13",
+      "keywords": [
+        "13"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r12",
+      "categoria": "razonamiento",
+      "prompt": "Todos los X son Y. Z es X. Que se deduce?",
+      "referencia": "Z es Y",
+      "keywords": [
+        "z",
+        "es",
+        "y"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r13",
+      "categoria": "razonamiento",
+      "prompt": "Que pesa mas, un kilo de plumas o un kilo de hierro?",
+      "referencia": "Igual",
+      "keywords": [
+        "igual"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r14",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 100 50 25",
+      "referencia": "12",
+      "keywords": [
+        "12"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r15",
+      "categoria": "razonamiento",
+      "prompt": "Si llueve el suelo se moja. El suelo esta seco. Que se deduce?",
+      "referencia": "No llovio",
+      "keywords": [
+        "no",
+        "llovio"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r16",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 1 2 4 8",
+      "referencia": "16",
+      "keywords": [
+        "16"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r17",
+      "categoria": "razonamiento",
+      "prompt": "Todos los gatos son felinos. Felix es un gato. Que se deduce?",
+      "referencia": "Felix es felino",
+      "keywords": [
+        "felix",
+        "es",
+        "felino"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r18",
+      "categoria": "razonamiento",
+      "prompt": "Continua la secuencia: 81 27 9",
+      "referencia": "3",
+      "keywords": [
+        "3"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r19",
+      "categoria": "razonamiento",
+      "prompt": "Dos padres y dos hijos van juntos y son tres personas. Como puede ser?",
+      "referencia": "abuelo padre e hijo",
+      "keywords": [
+        "abuelo",
+        "padre",
+        "e",
+        "hijo"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "r20",
+      "categoria": "razonamiento",
+      "prompt": "Si A implica B y A es cierto, que se deduce?",
+      "referencia": "B es cierto",
+      "keywords": [
+        "b",
+        "es",
+        "cierto"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d01",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: def f(x): return x + 1. Se llama f() y da TypeError. Cual es la causa?",
+      "referencia": "falta el argumento",
+      "keywords": [
+        "falta",
+        "el",
+        "argumento"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d02",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: lista = [] y luego lista[0]. Da IndexError. Cual es la causa?",
+      "referencia": "la lista esta vacia",
+      "keywords": [
+        "la",
+        "lista",
+        "esta",
+        "vacia"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d03",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: d = {} y luego d de la clave a. Da KeyError. Cual es la causa?",
+      "referencia": "la clave no existe",
+      "keywords": [
+        "la",
+        "clave",
+        "no",
+        "existe"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d04",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: while x < 10: print(x). El bucle no termina. Cual es la causa?",
+      "referencia": "x nunca cambia",
+      "keywords": [
+        "x",
+        "nunca",
+        "cambia"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d05",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: def f(): x = 1. La funcion devuelve None. Cual es la causa?",
+      "referencia": "falta el return",
+      "keywords": [
+        "falta",
+        "el",
+        "return"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d06",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: resultado = 1 / 0. Da ZeroDivisionError. Cual es la causa?",
+      "referencia": "division por cero",
+      "keywords": [
+        "division",
+        "por",
+        "cero"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d07",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: total = texto dos mas el numero 2. Da TypeError. Cual es la causa?",
+      "referencia": "sumar texto y numero",
+      "keywords": [
+        "sumar",
+        "texto",
+        "y",
+        "numero"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d08",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: n = int de la cadena hola. Da ValueError. Cual es la causa?",
+      "referencia": "el texto no es un numero",
+      "keywords": [
+        "el",
+        "texto",
+        "no",
+        "es",
+        "un",
+        "numero"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d09",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: for i in range(len(l)): print(l[i + 1]). Falla en la ultima vuelta. Causa?",
+      "referencia": "indice fuera de rango",
+      "keywords": [
+        "indice",
+        "fuera",
+        "de",
+        "rango"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d10",
+      "categoria": "depuracion",
+      "prompt": "Codigo Python: open del fichero datos.txt sin mas. Da FileNotFoundError. Causa?",
+      "referencia": "el fichero no existe",
+      "keywords": [
+        "el",
+        "fichero",
+        "no",
+        "existe"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d11",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: let s = String from a; let t = s; println de s. No compila. Causa?",
+      "referencia": "el valor se movio",
+      "keywords": [
+        "el",
+        "valor",
+        "se",
+        "movio"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d12",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: let x; println de x;. No compila. Cual es la causa?",
+      "referencia": "no esta inicializada",
+      "keywords": [
+        "no",
+        "esta",
+        "inicializada"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d13",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: dos let mut r igual a &mut v a la vez. No compila. Cual es la causa?",
+      "referencia": "dos prestamos mutables",
+      "keywords": [
+        "dos",
+        "prestamos",
+        "mutables"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d14",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: un let r = &v vivo mientras se hace &mut v. No compila. Causa?",
+      "referencia": "prestamo inmutable activo",
+      "keywords": [
+        "prestamo",
+        "inmutable",
+        "activo"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d15",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: fn f() devuelve &String de una variable local. No compila. Causa?",
+      "referencia": "devuelve una referencia a un local",
+      "keywords": [
+        "devuelve",
+        "una",
+        "referencia",
+        "a",
+        "un",
+        "local"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d16",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: let s: i32 = la cadena hola;. No compila. Cual es la causa?",
+      "referencia": "los tipos son distintos",
+      "keywords": [
+        "los",
+        "tipos",
+        "son",
+        "distintos"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d17",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: match n sobre u8 con solo las ramas 1 y 2. No compila. Causa?",
+      "referencia": "el match no cubre todos los casos",
+      "keywords": [
+        "el",
+        "match",
+        "no",
+        "cubre",
+        "todos",
+        "los",
+        "casos"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d18",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: fn f(x: String) y se llama f(&s). No compila. Cual es la causa?",
+      "referencia": "el tipo no coincide",
+      "keywords": [
+        "el",
+        "tipo",
+        "no",
+        "coincide"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d19",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: se llama a un metodo de un trait que el tipo no implementa. Causa?",
+      "referencia": "falta implementar el trait",
+      "keywords": [
+        "falta",
+        "implementar",
+        "el",
+        "trait"
+      ],
+      "herramienta": null
+    },
+    {
+      "id": "d20",
+      "categoria": "depuracion",
+      "prompt": "Codigo Rust: en debug un contador u8 llega a 255 y suma uno. Entra en panico. Causa?",
+      "referencia": "desbordamiento del entero",
+      "keywords": [
+        "desbordamiento",
+        "del",
+        "entero"
+      ],
+      "herramienta": null
+    }
+  ]
+}

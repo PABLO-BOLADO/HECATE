@@ -1,0 +1,112 @@
+{
+  "generado_por": "scripts/measure-manifestacion-v81.py",
+  "reglas": "R78, R79, R80, R81, R87",
+  "banco": "examples/judge-tasks.json",
+  "respuestas": "examples/emergence-raw-v2.json",
+  "tareas": 140,
+  "celulas": [
+    "llama-3.2-3b",
+    "qwen2.5-0.5b",
+    "qwen2.5-3b",
+    "qwen2.5-coder-0.5b",
+    "smollm2-135m",
+    "smollm2-360m"
+  ],
+  "consultadas_por_el_tejido": 3,
+  "umbral_resuelta": 0.7,
+  "umbrales_coherencia": {
+    "router": 0.3,
+    "manifiesta": 0.5
+  },
+  "ejes": {
+    "capacidad": {
+      "solo_tejido": 4,
+      "solo_router": 12,
+      "ambas": 47,
+      "discordantes": 16,
+      "p": 0.076812744,
+      "arquitectura": {
+        "bus_cableado": true,
+        "capas_en_el_camino": 3,
+        "juez_componentes": 3,
+        "specialist": 2,
+        "pool": [
+          "llama-3.2-3b",
+          "qwen2.5-3b"
+        ]
+      },
+      "nivel": "manifiesta parcial",
+      "cuello": "agregacion: el tejido consulta tres celulas y elige por acuerdo, pero no compone; el consenso no gana donde el router acierta"
+    },
+    "cobertura_coste": {
+      "resueltas_tejido": 51,
+      "resueltas_router": 59,
+      "tokens_tejido": 4865,
+      "tokens_router": 5414,
+      "resueltas_por_1000_tokens_tejido": 10.483,
+      "resueltas_por_1000_tokens_router": 10.8977,
+      "denominador": "tokens de TODAS las tareas, no de las resueltas (R79)",
+      "nivel": "manifiesta parcial",
+      "cuello": "coste del consenso: consultar tres celulas cuesta cerca de tres veces y el tejido resuelve casi lo mismo"
+    },
+    "coherencia": {
+      "coherencia_tejido": 0.5,
+      "coherencia_router": 0.1667,
+      "los_tres_denominadores": {
+        "consultadas_sobre_disponible": {
+          "tejido": 0.5,
+          "router": 0.1667,
+          "nota": "lo que la ronda 80 publico como 0,5000: cuantas celulas se tocan"
+        },
+        "usadas_sobre_disponible": {
+          "tejido": 0.1667,
+          "router": 0.1667,
+          "nota": "la lectura literal del ADR 0109; da lo mismo para los dos y por eso el eje no los separa por si solo"
+        },
+        "usadas_sobre_consultadas": {
+          "tejido": 0.3333,
+          "router": 1.0,
+          "nota": "el aprovechamiento: cuanto de lo que se consulta acaba en la respuesta. Es la cifra que mide el cuello de agregacion"
+        }
+      },
+      "nivel": "manifiesta parcial",
+      "cuello": "reparto: el tejido toca 3 celulas de 6 (0,5) pero solo aprovecha 1 de esas 3 (0,3333); la coherencia literal del ADR da 0,1667 para los dos, o sea que el eje no los separa por si solo"
+    },
+    "versatilidad": {
+      "categorias_ganadas": 0,
+      "categorias": [],
+      "detalle": {
+        "matematicas": {
+          "tejido": 0.6916,
+          "mejor_celula": 0.7788
+        },
+        "codigo": {
+          "tejido": 0.6364,
+          "mejor_celula": 0.7346
+        },
+        "conocimiento": {
+          "tejido": 0.605,
+          "mejor_celula": 0.628
+        },
+        "creatividad": {
+          "tejido": 0.3508,
+          "mejor_celula": 0.3579
+        },
+        "razonamiento": {
+          "tejido": 0.5314,
+          "mejor_celula": 0.565
+        },
+        "depuracion": {
+          "tejido": 0.6298,
+          "mejor_celula": 0.6109
+        },
+        "uso_herramientas": {
+          "tejido": 0.5881,
+          "mejor_celula": 0.6488
+        }
+      },
+      "nivel": "no manifiesta",
+      "cuello": "pool: los dos Specialist ganan nichos distintos pero el tejido no supera el 50 % en ninguna categoria donde la mejor celula no llegue"
+    }
+  }
+}

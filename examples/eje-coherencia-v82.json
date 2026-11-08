@@ -1,0 +1,36 @@
+{
+  "generado_por": "scripts/build-ejes-v82.py",
+  "eje": "coherencia",
+  "origen": "examples/ejes-ciegos-v82.json",
+  "reglas": [
+    "R78",
+    "R88",
+    "R91",
+    "R92"
+  ],
+  "banco": "examples/ciego-1-v82.json",
+  "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+  "banco_ciego": true,
+  "sellado": true,
+  "tareas": 80,
+  "estado": 0.375,
+  "peso": 0.03,
+  "formula": "usadas / consultadas (aprovechamiento; NO la constante 3/6)",
+  "valores": {
+    "estado": 0.375,
+    "usadas": 90,
+    "consultadas": 240,
+    "consultadas_sobre_disponible": 0.5,
+    "exigidas": 2
+  },
+  "control_negativo": {
+    "senal_real": 0.375,
+    "senal_con_barajado": 0.520833,
+    "caida": -0.145833,
+    "barajado": "uso",
+    "desenlace": "efecto real (negativo)"
+  },
+  "desenlace": "efecto real (negativo)",
+  "entra_en_la_formula": false,
+  "lectura_del_banco": "medido sobre un banco ciego: las tareas se sellaron con sha256 antes de medir y la medicion cita el sello. Es la condicion de R91 para poder declarar manifiesta."
+}

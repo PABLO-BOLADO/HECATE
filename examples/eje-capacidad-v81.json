@@ -1,0 +1,46 @@
+{
+  "generado_por": "scripts/measure-capacity-v81.py",
+  "reglas": "R78, R86",
+  "banco": "examples/judge-tasks.json",
+  "respuestas": "examples/emergence-raw-v2.json",
+  "tareas": 140,
+  "celulas": [
+    "llama-3.2-3b",
+    "qwen2.5-0.5b",
+    "qwen2.5-3b",
+    "qwen2.5-coder-0.5b",
+    "smollm2-135m",
+    "smollm2-360m"
+  ],
+  "consultadas_por_el_tejido": 3,
+  "umbral_resuelta": 0.7,
+  "solo_tejido": 4,
+  "solo_router": 12,
+  "ambas": 47,
+  "discordantes": 16,
+  "p": 0.076812744,
+  "tareas_ganadas": [
+    "k10",
+    "r18",
+    "d10",
+    "d11"
+  ],
+  "arquitectura": {
+    "bus_cableado": true,
+    "capas_en_el_camino": 3,
+    "juez_componentes": 3,
+    "specialist": 2,
+    "pool": [
+      "llama-3.2-3b",
+      "qwen2.5-3b"
+    ]
+  },
+  "nivel": "manifiesta parcial",
+  "cuello": "agregacion: el tejido consulta tres celulas y elige por acuerdo, pero no compone; el consenso no gana donde el router acierta",
+  "comparacion_con_v80": {
+    "solo_tejido_v80": 0,
+    "solo_router_v80": 22,
+    "nota": "la cifra de la ronda 80 se tomo con el bus fuera del camino, un juez de una componente y un Specialist; esta con las tres piezas dentro. No es la misma maquina, y R14 cubre el cambio."
+  },
+  "lectura": "nivel manifiesta parcial; el cuello es agregacion: el tejido consulta tres celulas y elige por acuerdo, pero no compone; el consenso no gana donde el router acierta"
+}

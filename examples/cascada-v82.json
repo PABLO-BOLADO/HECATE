@@ -1,0 +1,54 @@
+{
+ "generado_por": "scripts/measure-cascada-v82.py",
+ "reglas": [
+  "R3",
+  "R44",
+  "R48"
+ ],
+ "consultadas": 3,
+ "umbral_resuelta": 0.7,
+ "umbral_confianza_cascada": 0.5,
+ "bancos": {
+  "ciego-1-v82.json": {
+   "A_voto_plano": {
+    "aciertos": 41,
+    "tokens": 7461,
+    "cobertura": 5.4952
+   },
+   "B_cascada": {
+    "aciertos": 42,
+    "tokens": 3233,
+    "cobertura": 12.991
+   },
+   "tareas": 80,
+   "cascada_se_queda_con_una": 79,
+   "cascada_consulta_las_tres": 1,
+   "cambia_la_eleccion": 44,
+   "delta_aciertos": 1,
+   "delta_tokens": -4228,
+   "delta_cobertura": 7.4958
+  },
+  "ciego-2-v82.json": {
+   "A_voto_plano": {
+    "aciertos": 17,
+    "tokens": 5598,
+    "cobertura": 3.0368
+   },
+   "B_cascada": {
+    "aciertos": 15,
+    "tokens": 2572,
+    "cobertura": 5.832
+   },
+   "tareas": 60,
+   "cascada_se_queda_con_una": 60,
+   "cascada_consulta_las_tres": 0,
+   "cambia_la_eleccion": 39,
+   "delta_aciertos": -2,
+   "delta_tokens": -3026,
+   "delta_cobertura": 2.7952
+  }
+ },
+ "bancos_con_ahorro_sin_perdida": 1,
+ "bancos_totales": 2,
+ "desenlace": "fragil"
+}
