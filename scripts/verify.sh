@@ -413,15 +413,33 @@ set +e
   --cov-fail-under="$COVERAGE_MIN" -rs >"$PYTEST_LOG" 2>&1
 PYTEST_RC=$?
 set -e
-cat "$PYTEST_LOG"
-SALTADOS="$(sed -n 's/.*, *\([0-9]\+\) skipped.*/\1/p' "$PYTEST_LOG" | tail -1)"
+# El volcado va protegido con `|| true` y con reintentos. Medido en el push de la fase 1: pytest
+# terminó con `2 failed, 876 passed` y el log del operador **no mostró ni una línea** -- ni la
+# salida, ni el `ejecutados:`. El `cat` falló (el fichero seguía tomado por el proceso que acababa
+# de morir, en Windows), `set -e` abortó dentro del paso, y el trap imprimió «VERIFICACIÓN
+# FALLIDA (código 1, paso 4/105)» sin decir por qué. Un instrumento que se calla al fallar obliga a
+# repetir 27 minutos para saber lo que ya sabía.
+for _intento in 1 2 3 4 5; do
+  if cat "$PYTEST_LOG" 2>/dev/null; then break; fi
+  sleep 1
+done || true
+SALTADOS="$(sed -n 's/.*, *\([0-9]\+\) skipped.*/\1/p' "$PYTEST_LOG" 2>/dev/null | tail -1)"
 SALTADOS="${SALTADOS:-0}"
-EJECUTADOS="$(sed -n 's/^[= ]*\([0-9]\+\) passed.*/\1/p' "$PYTEST_LOG" | tail -1)"
+EJECUTADOS="$(sed -n 's/^[= ]*\([0-9]\+\) passed.*/\1/p' "$PYTEST_LOG" 2>/dev/null | tail -1)"
 EJECUTADOS="${EJECUTADOS:-0}"
 printf '  ejecutados: %s · saltados: %s\n' "$EJECUTADOS" "$SALTADOS"
 if (( PYTEST_RC != 0 )); then
-  printf '  salida completa: %s\n' "$PYTEST_LOG" >&2
-  die "la suite del plano de datos no pasa (codigo $PYTEST_RC)"
+  # El motivo se imprime aquí y no se deja al `cat` de arriba: si el volcado falló, esto es lo
+  # único que el operador va a ver, y tiene que bastar para no repetir la corrida.
+  printf '\n%s  ✘ la suite del plano de datos no pasa (codigo %s)%s\n' \
+    "$C_RED" "$PYTEST_RC" "$C_RESET" >&2
+  printf '    ejecutados: %s · saltados: %s\n' "$EJECUTADOS" "$SALTADOS" >&2
+  printf '    tests que fallan:\n' >&2
+  grep -aE "^(FAILED|ERROR)|^_{5,} test" "$PYTEST_LOG" 2>/dev/null | sed 's/^/      /' >&2 ||
+    printf '      no se pudo leer %s\n' "$PYTEST_LOG" >&2
+  printf '    salida completa: %s\n' "$PYTEST_LOG" >&2
+  printf '    para reproducirlo:  %s -m pytest tests/python -x -q\n' "$PY" >&2
+  die "la suite del plano de datos no pasa"
 fi
 # Un contador que no sabe leer su propia salida y devuelve 0 es peor que no tener contador: el
 # `0 saltados` de abajo pasaria siempre y las dos cifras publicadas serian inventadas. Si no se
