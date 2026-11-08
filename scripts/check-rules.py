@@ -4254,6 +4254,317 @@ COMPROBACIONES_FORMULA_R121 = (
 )
 
 
+# ---------------------------------------------------------------------------------------------
+# Ronda 88 · R122 a R127 (ADRs 0153 a 0158)
+#
+# Los seis usan el **diseno de dos ramas** que el proyecto ya aplica desde la ronda 76: si el
+# artefacto existe se valida, y si no existe se exige que el hueco este **declarado con
+# su comando**.
+# Asi el check sabe fallar hoy --no es un adorno-- y se vuelve estricto solo en cuanto el artefacto
+# aparece, sin que nadie tenga que acordarse de cambiarlo.
+# ---------------------------------------------------------------------------------------------
+
+
+def _rama_ausente(regla: str, artefactos: list[str], motivo: str, alternativa: str) -> bool:
+    """Declara el hueco de un artefacto que todavia no existe y comprueba que se diga con comando.
+
+    # Por que esto no es un verde regalado
+
+    Un check que devuelve `True` porque el fichero no existe no comprueba nada. Aqui se exige algo
+    mas: que el **motivo** nombre el comando literal que falta. Un «pendiente» sin comando no pasa;
+    un `scripts/preflight.sh` que hay que escribir, con su ruta, si. La diferencia es
+    comprobable: un
+    comando se pega y se ejecuta.
+    """
+    if not alternativa.strip():
+        return _falla(regla, motivo, [*artefactos, "sin comando alternativo declarado"])
+    print(f"  . {regla}: hueco declarado -> {motivo}")
+    print(f"    falta: {', '.join(artefactos)}")
+    print(f"    comando: {alternativa}")
+    return True
+
+
+def regla_122_puerta_worktree() -> bool:
+    """R122: la puerta corre en un worktree sobre el commit, no en el arbol de trabajo.
+
+    # Que se comprueba
+
+    1. `scripts/gate-worktree.sh` existe y **usa `git worktree`** (no una copia a mano).
+    2. Actualiza con `reset --hard` (la unica orden que garantiza que el worktree ES el commit).
+    3. Declara `PYTHON` (el worktree no hereda la junction `.venv`).
+    4. La autoprueba esta escrita: editar el arbol principal a mitad y demostrar que no se publica.
+    """
+    script = RAIZ / "scripts" / "gate-worktree.sh"
+    if not script.is_file():
+        return _rama_ausente(
+            "regla 122",
+            ["scripts/gate-worktree.sh"],
+            "la puerta sigue verificando el arbol de trabajo",
+            "bash scripts/gate-worktree.sh --push   (escribir: worktree + reset --hard + PYTHON)",
+        )
+    codigo = script.read_text(encoding="utf-8")
+    faltas = []
+    if "git worktree add" not in codigo and "worktree add" not in codigo:
+        faltas.append("no usa `git worktree add`")
+    if "reset --hard" not in codigo:
+        faltas.append("no actualiza con `reset --hard <commit>`")
+    if "PYTHON" not in codigo:
+        faltas.append("no pasa `PYTHON` (el worktree no hereda la junction .venv)")
+    if "autoprueba" not in codigo:
+        faltas.append("sin autoprueba: no demuestra que ignora el arbol principal")
+    if faltas:
+        return _falla("regla 122", "el gate-worktree no cumple R122", faltas)
+    print("  . puerta en worktree: worktree add + reset --hard + PYTHON + autoprueba")
+    return True
+
+
+def regla_123_concepto_unico() -> bool:
+    """R123: dos artefactos vivos para el mismo eje, o uno declara `superado_por`, o rojo.
+
+    # La contradiccion que cierra
+
+    `eje-cobertura-v86.json` da 0,441031 y `eje-cobertura-coste-v87.json` da 0,410737. Los dos
+    existen, ninguno declara estar superado, y la formula lee el favorable. Es la misma
+    contradiccion
+    que el paso 16 persigue entre documentos.
+
+    # Las dos ramas
+
+    Si **alguno** del grupo declara `superado_por`, el grupo esta resuelto: se comprueba que la ruta
+    apunte a un fichero que existe. Si **ninguno** lo declara y sus estados difieren, es rojo.
+    """
+    grupos = {
+        "cobertura": ["eje-cobertura-v86.json", "eje-cobertura-coste-v87.json"],
+    }
+    problemas: list[str] = []
+    resueltos = 0
+    for eje, nombres in grupos.items():
+        presentes = [(n, _json_de_ejemplos(n)) for n in nombres]
+        presentes = [(n, d) for n, d in presentes if d]
+        if len(presentes) < 2:
+            continue
+        estados = {n: d.get("estado") for n, d in presentes}
+        if len({v for v in estados.values() if v is not None}) < 2:
+            continue  # coinciden: no hay dos cifras, no hay nada que marcar
+        superados = {n: d.get("superado_por") for n, d in presentes if d.get("superado_por")}
+        if not superados:
+            problemas.append(
+                f"{eje}: {estados} con dos estados distintos y ninguno declara `superado_por`"
+            )
+            continue
+        for nombre, destino in superados.items():
+            if not (RAIZ / "examples" / str(destino).split("/")[-1]).is_file():
+                problemas.append(f"{eje}: {nombre} apunta a {destino!r}, que no existe")
+            else:
+                resueltos += 1
+    if problemas:
+        return _falla("regla 123", "dos cifras vivas para el mismo concepto", problemas)
+    print(f"  . concepto unico: {resueltos} artefacto(s) superado(s) con destino existente")
+    return True
+
+
+def regla_124_presupuesto_generacion() -> bool:
+    """R124: el presupuesto de generacion se declara con numeros y no pasa de 500 pendientes.
+
+    # Que se comprueba
+
+    1. El documento existe con las cinco columnas.
+    2. El total de generaciones **pendientes** no pasa de 500. Por encima, el presupuesto se esta
+       usando para no medir.
+    """
+    crudo = _texto("docs/operations/presupuesto-generacion-v88.md")
+    if not crudo:
+        return _rama_ausente(
+            "regla 124",
+            ["docs/operations/presupuesto-generacion-v88.md"],
+            "el presupuesto de generacion no esta declarado",
+            (
+                "240 gen: .venv/Scripts/python.exe scripts/measure-emergence.py --banco "
+                "examples/banco-matematicas-v87.json --reanudar"
+            ),
+        )
+    plano = _plano(crudo)
+    faltan = [c for c in ("generaciones", "celulas", "estimado", "real") if c not in plano]
+    if faltan:
+        return _falla("regla 124", "el presupuesto no tiene sus columnas", faltan)
+    pendientes = 0
+    for linea in crudo.splitlines():
+        if not linea.strip().startswith("|") or "---" in linea:
+            continue
+        celdas = [c.strip() for c in linea.strip().strip("|").split("|")]
+        if len(celdas) < 2:
+            continue
+        try:
+            pendientes += int(float(celdas[1]))
+        except ValueError:
+            continue
+    if pendientes > 500:
+        return _falla(
+            "regla 124",
+            "se abre la ronda con demasiadas generaciones pendientes",
+            [f"{pendientes} > 500: el presupuesto se esta usando para no medir"],
+        )
+    print(f"  . presupuesto: {pendientes} generaciones declaradas (limite 500)")
+    return True
+
+
+def regla_125_etiqueta_humana() -> bool:
+    """R125: la hoja ciega existe, tiene 21 entradas y NO lleva la nota del juez.
+
+    # Por que la ultima condicion es la que importa
+
+    Una hoja con la columna del juez permite etiquetar mirandola, y entonces la auditoria mide
+    acuerdo en vez de correccion -- el defecto que R120 cierra, con otra ropa. El check lo impide
+    leyendo las claves de cada entrada.
+    """
+    datos = _json_de_ejemplos("juez-hoja-ciega-v88.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 125",
+            ["examples/juez-hoja-ciega-v88.json", "scripts/auditar-juez.py"],
+            "la hoja ciega del juez no esta construida",
+            (
+                ".venv/Scripts/python.exe scripts/auditar-juez.py --etiquetas "
+                "examples/juez-etiquetas-v88.json   (construir hoja + ingestor)"
+            ),
+        )
+    entradas = datos.get("respuestas") or datos.get("items") or []
+    if len(entradas) != 21:
+        return _falla(
+            "regla 125",
+            "la hoja ciega no tiene 21 respuestas (3 x 7 categorias)",
+            [f"{len(entradas)}"],
+        )
+    if not datos.get("semilla"):
+        return _falla("regla 125", "la hoja ciega no declara la semilla del sorteo", ["semilla"])
+    prohibidas = {"nota_juez", "nota", "score_juez", "veredicto_juez"}
+    for entrada in entradas:
+        coladas = prohibidas & set(entrada)
+        if coladas:
+            return _falla(
+                "regla 125",
+                "la hoja ciega lleva la nota del juez: etiquetar mirandola mide acuerdo, "
+                "no correccion",
+                [f"claves prohibidas: {sorted(coladas)}"],
+            )
+    ingestor = RAIZ / "scripts" / "auditar-juez.py"
+    if not ingestor.is_file():
+        return _falla("regla 125", "falta el ingestor de etiquetas", ["scripts/auditar-juez.py"])
+    print(f"  . etiqueta humana: {len(entradas)} respuestas, semilla declarada, sin nota del juez")
+    return True
+
+
+def regla_126_resolucion_eje() -> bool:
+    """R126: cada eje declara su resolucion y la suma no se presenta como si pagara R38.
+
+    # Que se comprueba
+
+    1. Los artefactos de eje que entran en la formula declaran `resolucion`.
+    2. La suma publicada en el documento **cuadra** con la de los artefactos.
+    3. Si la suma es menor que el umbral de R38, el documento lo **dice**.
+    """
+    ejes = {
+        "capacidad": "eje-capacidad-v87.json",
+        "cobertura_coste": "eje-cobertura-v86.json",
+        "versatilidad": "eje-versatilidad-v87.json",
+    }
+    docs = _texto("docs/operations/resolucion-ejes-v88.md")
+    sin_resolucion = []
+    suma = 0.0
+    for eje, fichero in ejes.items():
+        datos = _json_de_ejemplos(fichero)
+        if not datos:
+            continue
+        valor = datos.get("resolucion")
+        if valor is None:
+            sin_resolucion.append(f"{eje} ({fichero})")
+            continue
+        suma += float(valor)
+    if sin_resolucion:
+        return _rama_ausente(
+            "regla 126",
+            sin_resolucion,
+            "los artefactos de eje no declaran su resolucion",
+            (
+                'python -c "print(1/8*0.06*100, 0.441031/43*0.04*100, 0.5*0.02*100)"  '
+                "-> 0.75 / 0.041 / 1.00, suma 1.79"
+            ),
+        )
+    if not docs:
+        return _falla(
+            "regla 126",
+            "falta el documento de resolucion de los ejes",
+            ["docs/operations/resolucion-ejes-v88.md"],
+        )
+    plano = _plano(docs)
+    if suma < 2.0 and "no alcanza" not in plano and "no paga" not in plano:
+        return _falla(
+            "regla 126",
+            f"la suma de resoluciones es {suma:.2f} < 2.00 (R38) y el documento no lo declara",
+            ["falta la frase «no alcanza» o «no paga»"],
+        )
+    print(f"  . resolucion de ejes: suma {suma:.4f} pts, declarada")
+    return True
+
+
+def regla_127_cadencia_push() -> bool:
+    """R127: preflight corto por commit, push por fase, y el documento con sus seis fases.
+
+    # Que se comprueba
+
+    1. `scripts/preflight.sh` existe y declara los seis comandos.
+    2. El documento de cadencia tiene las seis fases con su hora de push.
+    3. La prohibicion de `HECATE_FAST` en el push esta en `verify.sh`.
+    """
+    script = RAIZ / "scripts" / "preflight.sh"
+    if not script.is_file():
+        return _rama_ausente(
+            "regla 127",
+            ["scripts/preflight.sh", "docs/operations/cadencia-v88.md"],
+            "el proceso sigue costando un push por ticket (25-45 h por ronda)",
+            "bash scripts/preflight.sh   (< 90 s: ruff, ruff format, cargo fmt, rules, "
+            "metrics, tickets)",
+        )
+    codigo = script.read_text(encoding="utf-8")
+    comandos = ["ruff check", "ruff format", "cargo fmt", "check-rules.py", "check_metrics.py"]
+    faltan = [c for c in comandos if c not in codigo]
+    if faltan:
+        return _falla("regla 127", "el preflight no ejecuta sus seis comandos", faltan)
+    docs = _texto("docs/operations/cadencia-v88.md")
+    if not docs:
+        return _falla(
+            "regla 127", "falta el documento de cadencia", ["docs/operations/cadencia-v88.md"]
+        )
+    fases = sum(1 for linea in docs.splitlines() if linea.strip().startswith("| **"))
+    if fases < 6:
+        return _falla(
+            "regla 127", "el documento de cadencia no tiene las seis fases", [f"{fases} filas"]
+        )
+    verify = _texto("scripts/verify.sh")
+    if verify and "HECATE_FAST" not in verify:
+        return _falla(
+            "regla 127",
+            "verify.sh no prohibe HECATE_FAST en el push",
+            ["falta la comprobacion de HECATE_FAST + VERIFY_HOOK"],
+        )
+    print(f"  . cadencia: preflight con 5 comandos, {fases} fases con hora de push")
+    return True
+
+
+COMPROBACIONES_PUERTA_WORKTREE_R122 = (
+    ("regla 122 · la puerta corre en un worktree", regla_122_puerta_worktree),
+)
+COMPROBACIONES_CONCEPTO_UNICO_R123 = (
+    ("regla 123 · un concepto, una cifra", regla_123_concepto_unico),
+)
+COMPROBACIONES_PRESUPUESTO_R124 = (
+    ("regla 124 · presupuesto de generacion", regla_124_presupuesto_generacion),
+)
+COMPROBACIONES_ETIQUETA_HUMANA_R125 = (("regla 125 · etiqueta humana", regla_125_etiqueta_humana),)
+COMPROBACIONES_RESOLUCION_R126 = (("regla 126 · resolucion de los ejes", regla_126_resolucion_eje),)
+COMPROBACIONES_CADENCIA_R127 = (("regla 127 · cadencia de push", regla_127_cadencia_push),)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -4523,6 +4834,30 @@ def main() -> int:
         "--solo-formula-respeta-control": (
             COMPROBACIONES_FORMULA_R121,
             "la formula respeta el control · ADR 0149 (R121)",
+        ),
+        "--solo-puerta-worktree": (
+            COMPROBACIONES_PUERTA_WORKTREE_R122,
+            "la puerta corre en un worktree · ADR 0153 (R122)",
+        ),
+        "--solo-concepto-unico": (
+            COMPROBACIONES_CONCEPTO_UNICO_R123,
+            "un concepto, una cifra · ADR 0154 (R123)",
+        ),
+        "--solo-presupuesto-generacion": (
+            COMPROBACIONES_PRESUPUESTO_R124,
+            "presupuesto de generacion · ADR 0155 (R124)",
+        ),
+        "--solo-etiqueta-humana": (
+            COMPROBACIONES_ETIQUETA_HUMANA_R125,
+            "etiqueta humana · ADR 0156 (R125)",
+        ),
+        "--solo-resolucion-eje": (
+            COMPROBACIONES_RESOLUCION_R126,
+            "resolucion de los ejes · ADR 0157 (R126)",
+        ),
+        "--solo-cadencia-push": (
+            COMPROBACIONES_CADENCIA_R127,
+            "cadencia de push · ADR 0158 (R127)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

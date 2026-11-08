@@ -1,43 +1,49 @@
 # Instrucciones para agentes · HECATE
 
-> Este fichero **no existía**: el ticket 5 del prompt 63 pedía «actualizar» la memoria del
-> repositorio y la ruta `.github/copilot-instructions.md` no estaba. Se crea, y se dice aquí para
-> que nadie crea que se perdió contenido.
->
 > Vive dentro del repositorio por el mismo motivo que el [ADR 0040](../docs/adr/0040-non-negotiable-rules.md):
 > una instrucción que solo existe en un prompt externo no la ve un agente nuevo.
 
 ## Estado en cinco líneas
 
-1. Versión **`4.3.0`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
+1. Versión **`4.3.5`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
    PyTorch el de datos, Protobuf el contrato.
-2. **Progreso real `36,56 %`**, con el 79 % del peso en ítems que tienen un comando detrás
-   ([`docs/operations/real-progress.md`](../docs/operations/real-progress.md)). La capacidad
-   demostrada de la fórmula es **74,41 %** y **no se mueve en la ronda 80**: un instrumento mejor no
-   es una capacidad más. R38 se cumple —**+2,76 ≥ +2,00** contra `v4.1.0` con los mismos umbrales—
-   porque R38 mide el **release** ([`capacity-delta-v80.md`](../docs/operations/capacity-delta-v80.md)).
-3. La pregunta de la tesis cambió, y con ella la respuesta. R82 declara que la superioridad del
-   tejido —**suma más intersticio**— es **consecuencia lógica** de su definición, y ordena medir
-   **cuánto se manifiesta** en cuatro ejes
-   ([ADR 0111](../docs/adr/0111-superiority-by-construction.md)). Resultado medido: **coherencia
-   `manifiesta`** (0,1667 → **0,5**), **capacidad `manifiesta parcial`** (0 vs 22; bancos ciegos
-   **3/50** y **1/59** con célula en 0, `p = 0,125` y `0,500`, control negativo empatando),
-   **cobertura `no manifiesta`** (1,2215 vs 9,6079 tareas/1 000 tok) y **versatilidad `no
-   manifiesta`** (0 categorías de 2). **Un eje manifiesta, uno parcial, dos no, cada uno con su
-   cuello**: juez, coordinación y pool.
-4. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
+2. **Capacidad `68,92 %`**, base de R38 y objetivo de un minor **`70,92`**. La ronda 87 **bajó** la
+   cifra 1,55 puntos a propósito: el instrumento dejó de mentir
+   ([ADR 0149](../docs/adr/0149-formula-respects-control.md)).
+3. **La superioridad del tejido es un teorema, no una hipótesis** (R82): suma + intersticio. Se mide
+   **cuánto se manifiesta** en cuatro ejes, cada uno con su **resolución declarada** (R126).
+   Hoy: capacidad 0,3750 (**no medible**: 3 de 8, `p = 0,7266`) · cobertura 0,4410 · coherencia
+   **retirada por su control** · versatilidad 0,0000.
+4. **Σ resoluciones = 1,79 < 2,00 = R38.** Un paso mínimo en cada eje **no paga un minor**. Hacen
+   falta dos pasos, o un ítem que no sea un eje ([ADR 0157](../docs/adr/0157-axis-resolution.md)).
+5. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
    ejecuta y no hay una segunda máquina física.
-5. La única puerta es **`bash scripts/verify.sh`**, **79 pasos**, local (73 con `SKIP_RUST=1`, 71 con
-   `SKIP_PYTHON=1`, 60 con las dos). No hay CI en la nube y no se acepta: un runner de dos núcleos no
-   puede medir un factor de latencia. **Los cuatro números viajan juntos**: añadir un paso sin
-   renumerar los cuatro es una cifra inventada en la salida que lee el operador.
+
+## La puerta, y cómo se paga
+
+**`bash scripts/verify.sh`**, **105 pasos**, local (99 con `SKIP_RUST=1`, 97 con `SKIP_PYTHON=1`,
+86 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es una
+cifra inventada en la salida que lee el operador.
+
+Desde la ronda 88 el proceso cambia de **cadencia**, no de contenido (R127,
+[ADR 0158](../docs/adr/0158-push-cadence.md)):
+
+| | antes | ahora |
+| --- | --- | --- |
+| commit | uno por ticket | **uno por ticket** |
+| `preflight.sh` antes de commitear | no existía | **< 90 s** |
+| push | uno por ticket (**25–45 h por ronda**) | **uno por fase** (6) |
+| árbol que verifica la puerta | el de trabajo, **móvil** | **el commit, inmóvil** (R122) |
+
+`HECATE_FAST=1` es legítimo en local y **`verify.sh` aborta si va con `VERIFY_HOOK=1`**: el paso que
+se salta es siempre el que hacía falta.
 
 ## Las lecciones que más caro han costado
 
 - **Un instrumento sin resolución declarada no mide.** Diez corridas idénticas dan `ttft`
   **226,15 ms** con un rango del **13,45 %**: la **Δ mínima detectable son 30,4 ms**
-  ([ADR 0097](../docs/adr/0097-latency-resolution-ceiling.md)). Antes de prometer una mejora de
-  velocidad, comprobar que el cronómetro la distingue de cero.
+  ([ADR 0097](../docs/adr/0097-latency-resolution-ceiling.md)). La ronda 88 aplicó la misma lección
+  a los ejes: el de capacidad movió 0,42 puntos y no puede distinguirlos de cero con `n = 8`.
 - **Un número que sube al cambiar de banco no es un número que sube.** El banco compuesto descarta
   las tareas que una célula sola resuelve; una regla de puntuación más blanda **deja pasar más
   tareas** y el recuento sube sin que el sistema mejore. La comparación se hace **sobre la
@@ -52,25 +58,34 @@
   Pasó dos veces: el banco que crecía (ronda 78) y la cobertura dividida por el cómputo de las tareas
   **resueltas** (ronda 80), que daba «el tejido gana» (43,80 vs 104,08) donde el denominador correcto
   da «el router gana 7,87×». La defensa: **declarar el denominador en el ADR antes de medir**.
-
+- **Un control que existe y no gobierna no es un control.** La ronda 87 encontró tres la misma
+  semana: un campo `entra_en_la_formula` que se publicaba y no se leía, una tolerancia de gate **once
+  veces mayor** que la deriva que debía cazar, y un campo `condición` de ADR escrito por lo que la
+  propuesta *iba a* producir. Los tres dejaban la cifra **alta**.
+- **Un sello que no se puede recalcular no sella.** El del banco de creatividad necesitaba
+  `separators=(",", ":")`; con los separadores por defecto el `sha256` no reproducía el valor
+  publicado, así que cualquiera pudo haberlo escrito a mano.
+- **«Este puerto está cerrado» no se escribe, se construye.** Un número fijo dentro del rango
+  efímero (49152–65535) puede estar ocupado por otro test del mismo binario
+  ([ADR 0152](../docs/adr/0152-ephemeral-port-flake.md)).
 
 ## Qué leer antes de tocar nada
 
 | documento | por qué |
 | --- | --- |
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
-| [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la foto real, con fuente por fila |
+| [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la cifra canónica, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 79 pasos y qué comprueba cada uno |
-| [`docs/operations/capacity-delta-v80.md`](../docs/operations/capacity-delta-v80.md) | por qué la cifra no se mueve aunque la ronda entregue (R11, R38) |
-| [`docs/benchmarks/manifestacion-v80.md`](../docs/benchmarks/manifestacion-v80.md) | los cuatro ejes con su nivel, su cuello y su plan (R82) |
+| [`docs/verify.md`](../docs/verify.md) | los 105 pasos y qué comprueba cada uno |
+| [`docs/operations/resolucion-ejes-v88.md`](../docs/operations/resolucion-ejes-v88.md) | **cuánto mueve un paso de cada eje** y por qué Σ = 1,79 < 2,00 |
+| [`docs/benchmarks/manifestacion-v88.md`](../docs/benchmarks/manifestacion-v88.md) | los cuatro ejes con nivel, cuello y resolución |
 
 ## Las reglas, una línea cada una
 
 R1 · **Cero stubs.** Nada de `todo!()`, `unimplemented!()` ni un verde que no compare con nada.
 R2 · **Cero CI en la nube.** `scripts/verify.sh` es la única puerta.
 R3 · **A/B intercalado.** Las dos variantes en la misma sesión; nunca una sesión por variante.
-R4 · **Commit atómico y push inmediato.** Un ticket, un commit, un push; nada acumulado.
+R4 · **Commit atómico por ticket.** R127 cambia la cadencia del push, no la atomicidad del commit.
 R5 · **Árbol limpio antes de codificar.** `git status --porcelain` vacío antes de tocar.
 R6 · **La NCM no se toca como compresor.** Está cerrada; sus usos nuevos son modelo de entropía.
 R7 · **El organismo es el producto, no el orquestador.** Ningún router nuevo.
@@ -79,56 +94,42 @@ métrica; si no, se cierra falsándolo con una medición.
 R9 · **Un test flaky se arregla, no se marca.** Mediana o umbral relativo; nunca `skip`.
 R10 · **Hardware bloqueado se documenta, no se simula.** Lo simulado se declara como simulado.
 R11 · **El porcentaje real se recalcula con evidencia.** Si una métrica baja, se publica la bajada.
-R72 · **La construcción ciega se demuestra, no se declara.** El sello va sellado antes de medir.
-R73 · **La potencia se calcula antes de concluir.** La potencia es `P(X ≥ 5)`, no `1 − (1 − p₀)ᴺ`.
-R74 · **La independencia se comprueba por plantilla, no solo por texto exacto.**
-R75 · **O `efecto real`, o `fragil`, o `artefacto`.** No hay cuarto veredicto.
-R76 · **La matriz A/B/C/D exige dos Specialist.** Con uno vale cero por construcción.
-R77 · **La comunicación entre células es la pieza central.** Sin las 5 capas, el tejido es un job queue.
-R78 · **La inteligencia del tejido se mide en cuatro ejes**, no en uno.
-R79 · **La cobertura se mide por unidad de cómputo total**, no por el de las resueltas.
-R80 · **La coherencia se mide**: `utilizado / disponible`, con 0,3 (router) y 0,5 (manifiesta).
-R81 · **La versatilidad se mide** en categorías **y** formatos, con el 50 % como umbral.
-R82 · **La superioridad es por construcción** (suma + intersticio). Se mide **cuánto se manifiesta**;
-prohibido el veredicto `artefacto`. Un eje que no manifiesta es un cuello con nombre y un plan.
-R83 · **El bus cableado en `ingress` o no cuenta.** Un módulo que ningún camino llama no es una capa.
-R84 · **El juez distingue acuerdo de corrección**: corrección 40 %, razonamiento 40 %, calibración 20 %.
-R85 · **Dos `Specialist` con nichos distintos**, medidos con R71, o el bloqueo declarado con su ADR.
-R86 · **La capacidad se mide con la arquitectura completa** y la cifra viaja con ella.
-R87 · **El veredicto es «cuánto», no «sí»**: cuatro cifras con nivel y cuello en el resumen.
-
-Cada una tiene su comprobación en `scripts/check-rules.py`, que es el paso 23 de `verify.sh`.
-
-## Lo que la ronda 80 cambió en la pregunta
-
-La superioridad del tejido **no se mide**: es un teorema por construcción —**suma** (contiene todo el
-pool) más **intersticio** (lo que produce la coordinación y ninguna célula tiene). Lo que se mide es
-**cuánto de esa superioridad se manifiesta hoy** ([ADR 0111](../docs/adr/0111-superiority-by-construction.md)).
-Cuatro ejes, cada uno con cifra y con cuello:
-
-| eje | cifra de la ronda 80 | nivel | cuello |
-| --- | --- | --- | --- |
-| capacidad | 0 solo-tejido / 22 solo-router · bancos ciegos 3/50 y 1/59 | `manifiesta parcial` | el **juez** no distingue acuerdo de corrección |
-| cobertura/coste | 1,2215 tareas/1 000 tok contra 9,6079 | `no manifiesta` | la **coordinación** consulta 3 y no resuelve más que 1 |
-| coherencia | 0,5000 contra 0,1667 | `manifiesta` | — |
-| versatilidad | 0 categorías ganadas de 2 exigidas | `no manifiesta` | el **pool** tiene un solo `Specialist` |
-
-**Un eje que no manifiesta no se abandona: se nombra su cuello y se escribe un plan.** Lo que R82
-**prohíbe** es cerrar la línea con veredicto `artefacto` —eso era válido en la ronda 79, cuando la
-tesis era una afirmación empírica; ya no lo es cuando es una consecuencia lógica.
-
-## Las cuatro reglas del backlog (ADR 0045 y 0055)
-
-R25 · **Como máximo quince abiertos**, con dueño (archivo), fecha y criterio de cierre (paso 24).
+R12 · **Hipótesis falsable antes de codificar**, con las predicciones escritas en el baseline.
+R14 · **Una falsación no se re-mide** sin reabrir el ADR. Si cambia el instrumento, es un sistema
+distinto y se declara.
+R25 · **Como máximo quince abiertos**, con dueño, fecha y criterio de cierre.
 R26 · **Un ticket sin dueño no existe.**
 R27 · **Lo que se abandona se documenta con ADR**, no desaparece.
 R28 · **El release se emite con el backlog gestionado**, no con una vía cumplida.
-R29 · **Cero huérfanos**: cada ticket del inventario tiene una orden de shell que lo respalda y
-`scripts/audit-tickets.py` la ejecuta; si falla, el ticket es huérfano (paso 25).
+R29 · **Cero huérfanos**: cada ticket tiene una orden de shell que lo respalda.
+R38 · **Capacidad ≥ +2,00 o no hay minor.** Base hoy **68,92**; objetivo **70,92**.
+R51 · **Todo ticket se cierra** `cerrado`, `falsado` con tabla o `propuesta_con_ADR` con sus 5 campos.
+R72 · **La construcción ciega se demuestra, no se declara.** El sello va sellado antes de medir.
+R73 · **La potencia se calcula antes de concluir.** `P(X ≥ 5)`, no `1 − (1 − p₀)ᴺ`.
+R75 · **O `efecto real`, o `fragil`, o `artefacto`.** No hay cuarto veredicto.
+R78 · **La inteligencia del tejido se mide en cuatro ejes**, no en uno.
+R82 · **La superioridad es por construcción.** Se mide cuánto se manifiesta; prohibido el veredicto
+`artefacto` global.
+R83 · **El bus cableado en `ingress` o no cuenta.**
+R106 · **Solo la ablación valida composición.** Barajar orden o tarea **no** la valida.
+R109 · **`git push` es la puerta.** No se lanza `verify.sh` a mano **y además** se empuja.
+R110 · **`EXIT=0` solo cuenta con el último paso en verde.** El log tiene que acabar en `[N/N]`.
+R116 · **Bancos componibles**: ≥3 piezas, ninguna sola resuelve la tarea, sellados antes de medir.
+R117 · **Las piezas salen del banco**, nunca de una heurística sobre el enunciado.
+R121 · **Un eje suma solo si su control lo permite.** Si `entra_en_la_formula: false`, aporta 0 y el
+peso **no se redistribuye**.
+R122 · **La puerta corre en un worktree** sobre el commit, no en el árbol de trabajo.
+R123 · **Un concepto, una cifra.** El artefacto superado se marca `superado_por` y deja de leerse.
+R124 · **El presupuesto de generación se declara y se ejecuta**, o es `propuesta_con_ADR` con el
+comando literal. Prohibido abrir ronda con **>500** generaciones pendientes.
+R125 · **La etiqueta humana no la pone el sistema.** Se entrega la hoja ciega y el ingestor; la
+etiqueta la pone una persona o el hueco sigue.
+R126 · **Cada eje declara su resolución** y no se afirma nada por debajo.
+R127 · **Preflight por commit, push por fase.** `HECATE_FAST` prohibido en el push.
 
-El inventario son **151** tickets (121 de los prompts 64–68 + 30 del 69), no los 158 del enunciado.
+Cada una tiene su comprobación en `scripts/check-rules.py`, que es el paso 23 de `verify.sh`.
 
-## La lección del prompt 62
+## La lección del prompt 62, que sigue vigente
 
 **El bar está en el código, no en los documentos.** El prompt 61 envió cuatro capacidades y los
 documentos dijeron «4/4 enviadas»; solo una estaba en el camino de la petición y la barra no se
@@ -146,31 +147,44 @@ con «no aplica».
 ## Cómo se comprueba el trabajo
 
 ```bash
-bash scripts/count-tests.sh            # recalcula examples/metrics.json
-python scripts/sync_metrics.py         # propaga las cifras a la documentación
-python scripts/build-corpus-split.py   # split del corpus del NCM
-git add -A
-bash scripts/verify.sh                 # 79 pasos, aborta al primero que falle
+bash scripts/preflight.sh                 # < 90 s, antes de cada commit (R127)
+git commit -F /c/tmp/msg.txt -- <rutas>   # atómico, pathspec explícito, nunca git add -A
+bash scripts/check-fase.py <fase>         # cada ticket de la fase tiene su artefacto
+bash scripts/gate-worktree.sh --push      # un push por fase, desde el worktree (R122)
 ```
 
-Al terminar los 70 tickets de la ronda 80, el cierre se reconstruye y se comprueba con
-`.venv/Scripts/python.exe scripts/build-round-closure-v80.py`, que es quien escribe
-`examples/round-closure-v80.json` y falla si un ticket cerrado no tiene artefacto en el árbol.
+Y la cascada de cifras **después del último `.md`**, en este orden exacto:
+
+```bash
+git add -A
+bash scripts/count-tests.sh            # recalcula examples/metrics.json
+python scripts/build-corpus-split.py   # split del corpus del NCM
+python scripts/sync_metrics.py         # propaga las cifras a la documentación
+python scripts/check_metrics.py
+```
 
 Detalles que cuestan una hora si se descubren a la mitad:
 
 - **`CARGO_TARGET_DIR`** apunta fuera del repositorio. Sin él, el árbol se llena de artefactos.
+- **Un worktree no hereda las junctions `.venv` ni `target`**: hay que pasar `PYTHON=<venv real>`.
 - **El fin de línea no es contenido.** `.gitattributes` fuerza LF en el blob; el disco puede tener
   CRLF. Toda huella se calcula normalizando a LF o la puerta acusará a documentos que nadie tocó.
-- **`verify.sh` se niega a terminar en verde si el conteo de pasos no cuadra.** Un paso añadido sin
-  renumerar es una cifra inventada en la salida que lee el operador.
+- **`verify.sh` se niega a terminar en verde si el conteo de pasos no cuadra.**
 - **PowerShell rompe los heredocs** cuando una línea empieza por espacios. Para scripts largos, se
   escribe un fichero temporal con Python.
+- **`.git` es un fichero puntero de 42 bytes**: `.git/msg.txt` se escribe en el árbol de trabajo.
+  Usar `/c/tmp/`.
+- **`jq` no está instalado**: los equivalentes se escriben con `.venv/Scripts/python.exe -c`.
 
 ## Lo que no se hace
 
-- No se añaden capacidades nuevas mientras el hardware esté al 0 %: primero los bloqueos.
-- No se publica una cifra sin el documento que la mide.
-- No se reescribe un documento fechado y congelado en un manifiesto.
-- No se etiqueta una release sin volver a pasar `verify.sh`. La `v3.9.0-rc1` se etiquetó sin
+- **No se rellena un hueco con un número.** Un `medido: false` es un estado legal; repetirlo tres
+  rondas con la misma excusa no lo es (R124).
+- **No se mueve un umbral.** R38 en +2,00 · ganancia por categoría ≥3 con ≥+6 · correcta en 0,70.
+- **No se reescribe un documento fechado.** Se añade la versión nueva al lado y se marca la vieja
+  `superado_por`.
+- **No se debilita la puerta para ir más rápido.** R127 cambia la cadencia; los pasos suben de 99 a
+  105.
+- **No se le pide al sistema una etiqueta que solo puede poner una persona** (R125).
+- **No se etiqueta una release sin volver a pasar `verify.sh`.** La `v3.9.0-rc1` se etiquetó sin
   hacerlo y dejó cuatro tests rojos en `main`.

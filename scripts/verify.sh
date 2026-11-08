@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=99
+STEP_TOTAL=105
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -118,6 +118,12 @@ STEP_TOTAL=99
 # Ronda 82: otros cinco (R88 a R92), y pasan a **79/73/71/60**.
 # Ronda 83: otros seis (R93 a R98), y pasan a **85/79/77/66**.
 # Ronda 87: otros seis (R116 a R121), y pasan a **99/93/91/80**.
+# Ronda 88: otros seis (R122 a R127), y pasan a **105/100/98/93**.
+#
+# Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
+# 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
+# parcial --99-5=94, no 93, y 99-5-8=86, no 80-- y nadie lo noto porque solo se probaba el modo
+# completo. Es exactamente el defecto que el guardian del final existe para cazar, y lo cazo.
 #
 # Los cinco pasos de la ronda 81 son los cinco checks de reglas. Las cinco mediciones nuevas
 # —overhead del bus, juez de tres componentes, pool, capacidad y manifestacion— **no** son pasos
@@ -133,7 +139,7 @@ STEP_TOTAL=99
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=93
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=100
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -142,10 +148,27 @@ STEP_TOTAL=99
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=80
+  STEP_TOTAL=93
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=91
+  STEP_TOTAL=98
 fi
+
+# ------------------------------------------------------------ R127 · HECATE_FAST no vale en el push
+# `HECATE_FAST=1` salta los tests de >=120 s. Es legitimo en local --el suelo del gate es
+# `test_tokenizador_guiado.py` con 754 s, y esperar eso para comprobar un `ruff` es absurdo-- y es
+# **inadmisible** en el push: el paso saltado es siempre el que hacia falta.
+#
+# La combinacion `HECATE_FAST=1` + `VERIFY_HOOK=1` es la que hay que prohibir, no cada una por
+# separado: el hook pone `VERIFY_HOOK=1`, asi que si las dos estan puestas alguien intento empujar
+# con el atajo. Se aborta con el motivo escrito en vez de saltarse tests en silencio.
+if [[ "${HECATE_FAST:-0}" == "1" && "${VERIFY_HOOK:-0}" == "1" ]]; then
+  printf '\n%sHECATE_FAST=1 no vale en el push%s: el hook ejecuta la puerta completa.\n' \
+    "$C_RED" "$C_RESET" >&2
+  printf 'En local:  HECATE_FAST=1 bash scripts/verify.sh\n' >&2
+  printf 'En el push: sin atajos. El paso que se salta es el que hacia falta (R110, R127).\n\n' >&2
+  exit 1
+fi
+
 STEP=0
 STEP_START=0
 
@@ -1236,6 +1259,51 @@ if ! "$PY" scripts/check-rules.py --solo-formula-respeta-control; then
   die "la formula no lee entra_en_la_formula, o la cifra no bajo: el eje retirado sigue pagando"
 fi
 pass "lee el flag, coherencia retirada con estado 0 y capacidad por debajo de 70.47"
+
+# ---------------------------------------------------------------------------------------------
+# Ronda 88 · R122 a R127. Seis pasos, todos incondicionales, y los cuatro contadores viajan juntos
+# (105 / 99 / 97 / 86).
+#
+# Los seis usan el diseno de dos ramas: si el artefacto existe se valida, y si no existe se exige
+# que el hueco este declarado **con su comando**. Asi el check sabe fallar hoy y se vuelve estricto
+# solo en cuanto el artefacto aparece.
+# ---------------------------------------------------------------------------------------------
+
+section "la puerta corre en un worktree · el commit, no el arbol movil (R122)"
+if ! "$PY" scripts/check-rules.py --solo-puerta-worktree; then
+  die "el gate-worktree no usa worktree + reset --hard + PYTHON, o no tiene autoprueba"
+fi
+pass "gate-worktree.sh con worktree, reset --hard, PYTHON y autoprueba"
+
+section "un concepto, una cifra · el artefacto superado se marca y no se lee (R123)"
+if ! "$PY" scripts/check-rules.py --solo-concepto-unico; then
+  die "dos artefactos del mismo eje con estados distintos y ninguno declara superado_por"
+fi
+pass "cobertura con un solo artefacto vigente y el superado marcado con destino existente"
+
+section "presupuesto de generacion · declarado con numeros y por debajo de 500 (R124)"
+if ! "$PY" scripts/check-rules.py --solo-presupuesto-generacion; then
+  die "el presupuesto no tiene sus columnas, o se abre la ronda con mas de 500 generaciones"
+fi
+pass "presupuesto declarado con generaciones, celulas, estimado y real"
+
+section "etiqueta humana · la hoja ciega no lleva la nota del juez (R125)"
+if ! "$PY" scripts/check-rules.py --solo-etiqueta-humana; then
+  die "la hoja ciega falta, no tiene 21 respuestas, o lleva la columna que la anula"
+fi
+pass "hoja ciega con 21 respuestas, semilla declarada y sin nota del juez"
+
+section "resolucion de los ejes · no se afirma nada por debajo del paso minimo (R126)"
+if ! "$PY" scripts/check-rules.py --solo-resolucion-eje; then
+  die "un eje no declara su resolucion, o el documento no dice que la suma no paga R38"
+fi
+pass "resolucion declarada por eje y la suma comparada con el umbral de R38"
+
+section "cadencia de push · preflight por commit y push por fase (R127)"
+if ! "$PY" scripts/check-rules.py --solo-cadencia-push; then
+  die "falta el preflight, o el documento de cadencia, o la prohibicion de HECATE_FAST en el push"
+fi
+pass "preflight con sus comandos, seis fases documentadas y HECATE_FAST prohibido en el push"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

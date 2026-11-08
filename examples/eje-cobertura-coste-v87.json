@@ -31,5 +31,7 @@
   },
   "desenlace": "efecto real",
   "entra_en_la_formula": true,
-  "lectura_del_banco": "medido sobre un banco ciego: las tareas se sellaron con sha256 antes de medir y la medicion cita el sello. Es la condicion de R91 para poder declarar manifiesta."
+  "lectura_del_banco": "medido sobre un banco ciego: las tareas se sellaron con sha256 antes de medir y la medicion cita el sello. Es la condicion de R91 para poder declarar manifiesta.",
+  "superado_por": "eje-cobertura-v86.json",
+  "superado_motivo": "R113 (ADR 0140) recableo el numerador de este eje a `sintesis_por_tipo`; el artefacto que mide con `seleccion` queda superado por eje-cobertura-v86.json y no lo lee la formula (R123)"
 }

@@ -153,6 +153,32 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 91 | La **proyección de capacidad se verifica** y el desvío declara su causa (Regla 113). | `python scripts/check-rules.py --solo-proyeccion-v86` exige el numerador recableado y el denominador del router intacto. |
 | 92 | El **banco de creatividad tiene 20 tareas componibles** selladas antes de medir (Regla 114). | `python scripts/check-rules.py --solo-banco-creatividad` falla si falta el hash, sobran o faltan tareas, o alguna no declara dos `Multipotential`. |
 | 93 | La **ganancia se publica en total y por categoría**, y lo declarado cuadra con los deltas (Regla 115). | `python scripts/check-rules.py --solo-ganancia-categoria` compara las categorías ganadas declaradas con las que dicen los deltas. |
+| 94 | Los **bancos nuevos son componibles**: ≥3 piezas por tarea, pasos contiguos, y ninguna pieza sola da la referencia (Regla 116). | `python scripts/check-rules.py --solo-banco-componible` re-ejecuta el auditor; un `componible: true` sin re-auditar es una promesa. |
+| 95 | La **composición lee las piezas del banco**, no de una heurística sobre el enunciado (Regla 117). | `python scripts/check-rules.py --solo-composicion-bancos` exige `fuente_de_piezas: "banco"` y las cuatro claves por pieza. |
+| 96 | El **eje de capacidad se re-mide** con el juez corregido y los parámetros congelados (Regla 118). | `python scripts/check-rules.py --solo-capacidad-remide` exige semilla, caída mínima y que el artefacto `v82` siga en el árbol. |
+| 97 | El **banco de creatividad se puede medir** y su sello **se recalcula** (Regla 119). | `python scripts/check-rules.py --solo-creatividad-medida` reproduce el `sha256`; un sello que no se recalcula no sella. |
+| 98 | El **juez se audita contra un tercero** y declara el límite de su acierto numérico (Regla 120). | `python scripts/check-rules.py --solo-juez-fp` exige el motivo del hueco y el límite del 92,02 %. |
+| 99 | La **fórmula respeta el veredicto del control negativo**: un eje retirado aporta 0 (Regla 121). | `python scripts/check-rules.py --solo-formula-respeta-control` lee el flag, mira que el estado sea 0 y que la cifra haya bajado. |
+| 100 | La **puerta corre en un worktree** sobre el commit, no sobre el árbol de trabajo (Regla 122). | `python scripts/check-rules.py --solo-puerta-worktree` exige `worktree add`, `reset --hard`, `PYTHON` y la autoprueba. |
+| 101 | **Un concepto, una cifra**: el artefacto de eje superado se marca y deja de leerse (Regla 123). | `python scripts/check-rules.py --solo-concepto-unico` falla si dos artefactos difieren y ninguno declara `superado_por`. |
+| 102 | El **presupuesto de generación** se declara con números y no pasa de 500 pendientes (Regla 124). | `python scripts/check-rules.py --solo-presupuesto-generacion` exige las cinco columnas y el total. |
+| 103 | La **etiqueta del juez es humana** y la hoja ciega no lleva la nota (Regla 125). | `python scripts/check-rules.py --solo-etiqueta-humana` exige 21 respuestas, semilla y cero columnas del juez. |
+| 104 | Cada eje **declara su resolución** y no se afirma nada por debajo (Regla 126). | `python scripts/check-rules.py --solo-resolucion-eje` compara la suma publicada con la de los artefactos. |
+| 105 | **Preflight por commit y push por fase**, con `HECATE_FAST` prohibido en el push (Regla 127). | `python scripts/check-rules.py --solo-cadencia-push` exige el preflight, las seis fases y la prohibición. |
+
+Y los pasos 100–105 existen por una razón que no es técnica: **un proceso que impide trabajar se
+abandona**. Los 99 anteriores medían el sistema y la verdad de lo que se dice de él; estos seis miden
+**si el instrumento de medida y el proceso que lo ejecuta se sostienen**:
+
+- **100** y **105** atacan el coste: 25–45 h de espera por ronda es lo que hace que las fases caras se
+  hagan con prisa. La puerta pasa a verificar un árbol **inmóvil** y a ejecutarse **seis** veces en
+  vez de sesenta.
+- **101** impide que la fórmula elija el número que le conviene cuando hay dos del mismo concepto.
+- **102** cierra dos rondas seguidas cerrando con `medido: false` por «no cabe en la ronda».
+- **103** separa lo que el sistema puede construir (el instrumento) de lo que solo puede poner una
+  persona (la etiqueta).
+- **104** declara **cuánto** mueve un paso mínimo de cada eje, para que ninguna ronda futura afirme un
+  movimiento que su instrumento no distingue.
 
 Los pasos 49–58 existen por una razón distinta de la de 43–48: **el proyecto podía publicar cifras
 que no se sostenían**. Los 48 primeros miden el sistema; estos diez miden **si lo que se dice del
