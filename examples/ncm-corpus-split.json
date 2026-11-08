@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 563,
+    "train": 567,
     "validacion": 61,
     "test": 16
   },
@@ -1959,6 +1959,11 @@
       "cubo": 57
     },
     {
+      "ruta": "docs/operations/cadencia-v88.md",
+      "sha256": "64e330f99e325adb098582727a812fc525cfa488406b209607248d886b6007fa",
+      "cubo": 42
+    },
+    {
       "ruta": "docs/operations/capacity-delta-v75.md",
       "sha256": "71db68987ea4ec17560ea6f63890e9a0e21af4708cbb0e90079554c0284e51ba",
       "cubo": 38
@@ -2022,6 +2027,11 @@
       "ruta": "docs/operations/capacity-v87.md",
       "sha256": "e30de6eeb5a57a616330b0443d20f1814ecdf338ef0e92f9b3eccf7dff5b38c3",
       "cubo": 30
+    },
+    {
+      "ruta": "docs/operations/carril-datos.md",
+      "sha256": "86f663018d9920ca1d2a1b750014d1e694826b857cbe58593a8ce7aa52938be6",
+      "cubo": 97
     },
     {
       "ruta": "docs/operations/cuello-capacidad-v82.md",
@@ -2162,6 +2172,11 @@
       "ruta": "docs/operations/fase-1-closures-v82.md",
       "sha256": "1665b2c71ee8621e4bc78a7e05c3baf9a0f9c3de92f460b3bd623db15cb18690",
       "cubo": 38
+    },
+    {
+      "ruta": "docs/operations/fase-1-closures-v88.md",
+      "sha256": "ec3c2302fc804ee83dd3bfaf0835d49e0ae1223dae1a6dbba16369b3eba7a4d2",
+      "cubo": 26
     },
     {
       "ruta": "docs/operations/fase-1-closures.md",
@@ -2357,6 +2372,11 @@
       "ruta": "docs/operations/onedrive-shield.md",
       "sha256": "540dc42293685f9c3f7c09a074618163462e3827f1b8eec3f59f7e984a33b21e",
       "cubo": 46
+    },
+    {
+      "ruta": "docs/operations/parallel-sessions.md",
+      "sha256": "ddc23251b879b9dbf5e58e1aee63c71ccc041731fa8d1459afcb648f3bbbdfe0",
+      "cubo": 5
     },
     {
       "ruta": "docs/operations/progress-history.md",

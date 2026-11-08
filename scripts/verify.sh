@@ -398,8 +398,42 @@ if [[ -n "${HECATE_JOBS:-}" ]]; then
   JOBS=(-n "$HECATE_JOBS" --dist loadfile)
   printf '  jobs: %s procesos (--dist loadfile)\n' "$HECATE_JOBS"
 fi
-"$PY" -m pytest "${JOBS[@]}" --cov=hecate --cov-report=term-missing --cov-report=xml --cov-fail-under="$COVERAGE_MIN"
-pass "tests en verde y cobertura suficiente"
+# La salida se captura para poder leer cuantos tests se han **saltado**. No es cosmetico: la
+# puerta del worktree anuncio «tests en verde» con `874 passed, 4 skipped` donde el arbol corre
+# `878 passed`, y los cuatro saltados son los del tokenizador guiado (R83). El mismo verde cubria
+# cuatro tests menos. Un `pytest.skip` que nadie cuenta es un test que se puede desconectar sin
+# que la puerta lo note, que es exactamente lo que R9 prohibe.
+PYTEST_LOG="$(mktemp)"
+set +e
+"$PY" -m pytest "${JOBS[@]}" --cov=hecate --cov-report=term-missing --cov-report=xml \
+  --cov-fail-under="$COVERAGE_MIN" -rs > >(tee "$PYTEST_LOG") 2>&1
+PYTEST_RC=$?
+set -e
+wait
+SALTADOS="$(sed -n 's/.*, *\([0-9]\+\) skipped.*/\1/p' "$PYTEST_LOG" | tail -1)"
+SALTADOS="${SALTADOS:-0}"
+EJECUTADOS="$(sed -n 's/^[= ]*\([0-9]\+\) passed.*/\1/p' "$PYTEST_LOG" | tail -1)"
+EJECUTADOS="${EJECUTADOS:-0}"
+printf '  ejecutados: %s · saltados: %s\n' "$EJECUTADOS" "$SALTADOS"
+rm -f "$PYTEST_LOG"
+if (( PYTEST_RC != 0 )); then
+  die "la suite del plano de datos no pasa (codigo $PYTEST_RC)"
+fi
+# Un test saltado en la puerta de publicacion es un test que no protege nada. Se permite el salto
+# **declarado** (`HECATE_SALTADOS_OK`), porque una maquina sin bash puede saltarse `test_tag_guard`
+# legitimamente; lo que no se permite es que el salto aparezca sin que nadie lo haya escrito.
+PERMITIDOS="${HECATE_SALTADOS_OK:-0}"
+if (( SALTADOS > PERMITIDOS )); then
+  printf '\n%s  ✘ %s tests saltados y solo %s declarados como aceptables%s\n' \
+    "$C_RED" "$SALTADOS" "$PERMITIDOS" "$C_RESET" >&2
+  printf '    un test que se salta no comprueba nada, y el verde es identico al que si comprueba.\n' >&2
+  printf '    mira el motivo con:  %s -m pytest tests/python -rs\n' "$PY" >&2
+  printf '    si el salto es legitimo en esta maquina, declaralo:  HECATE_SALTADOS_OK=%s\n' \
+    "$SALTADOS" >&2
+  printf '    (el caso tipico: falta un artefacto que git no versiona; el worktree los enlaza solo)\n' >&2
+  die "hay tests saltados sin declarar"
+fi
+pass "tests en verde y cobertura suficiente · $EJECUTADOS ejecutados, $SALTADOS saltados"
 
 # ------------------------------------------------------------- 6. contrato Protobuf
 section "contrato Protobuf · stubs de Python alineados con proto/"

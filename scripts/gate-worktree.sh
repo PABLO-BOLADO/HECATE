@@ -53,6 +53,7 @@ limpiar_centinela() { rm -f "$RAIZ/$CENTINELA"; }
 
 asegurar_worktree() {
   local commit="$1"
+  quitar_datos
   if [[ -d "$WORKTREE/.git" || -f "$WORKTREE/.git" ]]; then
     printf 'worktree: reutilizando %s\n' "$WORKTREE"
     git -C "$WORKTREE" reset --hard "$commit" >/dev/null
@@ -62,6 +63,73 @@ asegurar_worktree() {
     mkdir -p "$(dirname "$WORKTREE")"
     git worktree add --detach "$WORKTREE" "$commit" >/dev/null
   fi
+  asegurar_datos
+}
+
+#: Directorios que el arbol principal tiene, que git **no** versiona, y que los tests necesitan.
+#:
+#: # Por que esta lista existe
+#:
+#: Un worktree solo recibe lo que esta en el commit. `/data/` esta en `.gitignore` porque son
+#: checkpoints (`ncm-transformer-v1-d64.pt`, 2,8 MB), y `test_tokenizador_guiado.py` hace
+#: `pytest.skip` cuando no lo encuentra. Medido antes de este arreglo:
+#:
+#:     874 passed, 4 skipped in 117.98s
+#:
+#: frente a los **878** del arbol de trabajo. La puerta anunciaba el mismo verde verificando cuatro
+#: tests menos, y los cuatro son del tokenizador guiado -- lo que R83 protege. Un gate que verifica
+#: menos que antes y no lo dice es peor que no tener gate: hereda la confianza del viejo.
+#:
+#: Se enlaza y no se copia: una copia se queda vieja en cuanto el checkpoint se regenera, y el
+#: sintoma seria un verde sobre un modelo que ya no existe.
+ENLAZADOS=("data")
+
+quitar_datos() {
+  # Se quitan ANTES de `reset --hard` + `clean -fdx` y se recrean despues. No es orden estetico:
+  # `clean -fdx` borra lo ignorado, y la union apunta al `data/` **real** del arbol principal. Si
+  # git decidiera seguirla, el `clean` se llevaria por delante los checkpoints de 2,8 MB. Quitar y
+  # recrear cuesta dos syscalls y elimina la duda.
+  local nombre destino
+  for nombre in "${ENLAZADOS[@]}"; do
+    destino="$WORKTREE/$nombre"
+    # `[[ -L ]]` detecta el symlink; una union de directorios de Windows se comporta como
+    # directorio normal para bash, asi que solo se borra si esta vacia o si es un enlace: nunca se
+    # hace `rm -rf` sobre algo que pueda ser el arbol principal.
+    if [[ -L "$destino" ]]; then
+      rm -f "$destino"
+    elif [[ -d "$destino" && -z "$(ls -A "$destino" 2>/dev/null)" ]]; then
+      rmdir "$destino" 2>/dev/null || true
+    elif [[ -d "$destino" ]]; then
+      # Union de Windows: se quita con `rmdir` de cmd, que borra el enlace y no el contenido.
+      cmd //c rmdir "$(cygpath -w "$destino" 2>/dev/null || printf '%s' "$destino")" >/dev/null 2>&1 ||
+        true
+    fi
+  done
+}
+
+asegurar_datos() {
+  local nombre origen destino
+  for nombre in "${ENLAZADOS[@]}"; do
+    origen="$RAIZ/$nombre"
+    destino="$WORKTREE/$nombre"
+    [[ -e "$origen" ]] || continue
+    [[ -e "$destino" ]] && continue
+    mkdir -p "$(dirname "$destino")"
+    # `mklink /J` es una union de directorios: no pide privilegios de administrador, que es el
+    # motivo de no usar `mklink /D`, y desaparece con `git worktree remove` sin arrastrar el
+    # contenido del arbol principal.
+    if command -v cmd >/dev/null 2>&1 &&
+      cmd //c mklink //J "$(cygpath -w "$destino" 2>/dev/null || printf '%s' "$destino")" \
+        "$(cygpath -w "$origen" 2>/dev/null || printf '%s' "$origen")" >/dev/null 2>&1; then
+      printf 'worktree: enlazado %s -> %s (union de directorios)\n' "$nombre" "$origen"
+    elif ln -s "$origen" "$destino" 2>/dev/null; then
+      printf 'worktree: enlazado %s -> %s (symlink)\n' "$nombre" "$origen"
+    else
+      printf 'ERROR: no se pudo enlazar %s en el worktree y los tests lo necesitan\n' "$nombre" >&2
+      printf '       sin el, la puerta se SALTA tests y anuncia el mismo verde\n' >&2
+      return 1
+    fi
+  done
 }
 
 verificar_en_worktree() {

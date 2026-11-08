@@ -16,6 +16,12 @@ Uso:
     bash scripts/verify.sh > /tmp/gate.log 2>&1        # con VERIFY_HOOK=1
     python scripts/tabulate-gate.py /tmp/gate.log      # tabla markdown
     python scripts/tabulate-gate.py /tmp/gate.log --json
+    python scripts/tabulate-gate.py /tmp/gate.log --out docs/operations/gate-timing-v88.md
+
+`--out` escribe **el fichero desde Python**, en UTF-8, y no por redireccion de la shell: la consola
+de Windows usa su pagina de codigos y el `>` de bash escribe en ella, asi que un `>` producia un
+fichero con `0xb7` donde iba `·` y el JSON no se podia releer. Un artefacto que no se puede releer
+no se puede recalcular, y entonces la cifra la pudo escribir cualquiera.
 """
 
 from __future__ import annotations
@@ -95,16 +101,27 @@ def main(argv: list[str]) -> int:
         "max_ms": max(cast_int(medidos)) if medidos else 0,
     }
     if "--json" in argv[2:]:
-        print(json.dumps({"resumen": resumen, "pasos": pasos}, ensure_ascii=False, indent=2))
-        return 0
-    print(tabla(pasos))
-    print()
-    print(
-        f"{resumen['medidos']} de {resumen['pasos']} pasos medidos · "
-        f"suma {resumen['suma_ms'] / 1000:.1f} s · "
-        f"el más caro {resumen['max_ms'] / 1000:.1f} s · "
-        f"total declarado {resumen['total_declarado']}"
-    )
+        texto = json.dumps({"resumen": resumen, "pasos": pasos}, ensure_ascii=False, indent=2)
+    else:
+        texto = tabla(pasos)
+        texto += (
+            f"\n\n{resumen['medidos']} de {resumen['pasos']} pasos medidos · "
+            f"suma {resumen['suma_ms'] / 1000:.1f} s · "
+            f"el más caro {resumen['max_ms'] / 1000:.1f} s · "
+            f"total declarado {resumen['total_declarado']}\n"
+        )
+    destino = None
+    if "--out" in argv[2:]:
+        indice = argv.index("--out", 2)
+        if indice + 1 >= len(argv):
+            print("--out necesita una ruta", file=sys.stderr)
+            return 2
+        destino = Path(argv[indice + 1])
+    if destino is not None:
+        destino.write_text(texto, encoding="utf-8", newline="\n")
+        print(f"escrito {destino} ({len(texto)} B)")
+    else:
+        sys.stdout.write(texto)
     return 0
 
 
