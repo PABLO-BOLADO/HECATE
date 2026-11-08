@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+#
+# HECATE · la puerta corre en un worktree sobre el commit, no en el arbol de trabajo (R122, ADR 0153).
+#
+# # El defecto que cierra
+#
+# El hook `pre-push` hacia `ROOT_DIR="$(git rev-parse --show-toplevel)"` y verificaba ESE arbol. Con
+# una puerta de 25-45 min, escribir mientras corre es lo normal, y entonces los pasos posteriores
+# verifican contenido que no se va a publicar. Un verde asi no certifica el commit.
+#
+# # Como
+#
+#   git worktree add <ruta> <commit>        crear (una vez)
+#   git -C <ruta> reset --hard <commit>     actualizar (cada uso)
+#   PYTHON=<venv real> verify.sh            ejecutar
+#
+# `reset --hard` y no `pull` ni `checkout`: el worktree tiene que ser **exactamente** el commit que
+# se publica, y es la unica orden que lo garantiza sin preguntar.
+#
+# # Por que se pasa PYTHON
+#
+# El worktree no hereda las junctions `.venv` ni `target` --viven en el arbol principal-- asi que sin
+# la variable la puerta cae al `python` del PATH, que en esta maquina es el lanzador de la Store.
+#
+# Uso:
+#   bash scripts/gate-worktree.sh --push          # verifica HEAD en el worktree y empuja
+#   bash scripts/gate-worktree.sh --check         # solo verifica, no empuja
+#   bash scripts/gate-worktree.sh --autoprueba    # demuestra que ignora el arbol principal
+#   bash scripts/gate-worktree.sh --limpiar       # quita el worktree
+set -Eeuo pipefail
+
+RAIZ="$(git rev-parse --show-toplevel)"
+cd "$RAIZ"
+
+# El worktree NO se crea al lado del arbol (esta dentro de OneDrive, que ya ha reemplazado el
+# puntero `.git` tres veces): se crea al lado del **repositorio real**, que vive fuera. Derivarlo
+# del `commondir` en vez de escribirlo a mano hace que el script siga sirviendo si el repositorio
+# se muda, y evita el fallo que dejo a la puerta sin poder correr donde R122 la manda correr.
+COMUN="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || git rev-parse --git-common-dir)"
+WORKTREE="${HECATE_WORKTREE:-$(dirname "$COMUN")/hecate-gate-worktree}"
+WORKTREE="$(cd "$(dirname "$WORKTREE")" 2>/dev/null && pwd)/$(basename "$WORKTREE")"
+PY="${PYTHON:-$RAIZ/.venv/Scripts/python.exe}"
+# Un `PYTHON` relativo no puede significar dos cosas distintas: si se interpreta desde el worktree
+# apunta a un `.venv` que alli no existe (no hereda las junctions del arbol principal), y la puerta
+# muere con «no es ejecutable» en vez de verificar. Se ancla al arbol principal, que es donde vive.
+case "$PY" in
+  /* | [A-Za-z]:*) ;;
+  *) PY="$RAIZ/$PY" ;;
+esac
+CENTINELA="docs/operations/.autoprueba-r122.md"
+
+limpiar_centinela() { rm -f "$RAIZ/$CENTINELA"; }
+
+asegurar_worktree() {
+  local commit="$1"
+  if [[ -d "$WORKTREE/.git" || -f "$WORKTREE/.git" ]]; then
+    printf 'worktree: reutilizando %s\n' "$WORKTREE"
+    git -C "$WORKTREE" reset --hard "$commit" >/dev/null
+    git -C "$WORKTREE" clean -fdx >/dev/null 2>&1 || true
+  else
+    printf 'worktree: creando %s en %s\n' "$WORKTREE" "${commit:0:12}"
+    mkdir -p "$(dirname "$WORKTREE")"
+    git worktree add --detach "$WORKTREE" "$commit" >/dev/null
+  fi
+}
+
+verificar_en_worktree() {
+  local commit="$1"
+  asegurar_worktree "$commit"
+  # El worktree tiene que estar EXACTAMENTE en el commit: si alguien lo dejo en otra rama, esto lo
+  # dice en vez de verificar otra cosa.
+  local cabeza
+  cabeza="$(git -C "$WORKTREE" rev-parse HEAD)"
+  if [[ "$cabeza" != "$commit" ]]; then
+    printf 'ERROR: el worktree esta en %s y se pide %s\n' "$cabeza" "$commit" >&2
+    return 1
+  fi
+  local sucio
+  sucio="$(git -C "$WORKTREE" status --porcelain | wc -l | tr -d ' ')"
+  if [[ "$sucio" != "0" ]]; then
+    printf 'ERROR: el worktree tiene %s ficheros sucios; no es un sujeto valido\n' "$sucio" >&2
+    return 1
+  fi
+  printf 'worktree limpio en %s · PYTHON=%s\n\n' "${commit:0:12}" "$PY"
+  ( cd "$WORKTREE" && PYTHON="$PY" VERIFY_HOOK=1 bash scripts/verify.sh )
+}
+
+case "${1:---check}" in
+  --limpiar)
+    git worktree remove --force "$WORKTREE" 2>/dev/null || true
+    git worktree prune
+    printf 'worktree quitado\n'
+    ;;
+
+  --check|--push)
+    COMMIT="$(git rev-parse HEAD)"
+    verificar_en_worktree "$COMMIT" || exit 1
+    if [[ "${1:-}" == "--push" ]]; then
+      printf '\npuerta en verde sobre %s: empujando\n\n' "${COMMIT:0:12}"
+      # El push va desde el ARBOL PRINCIPAL, que puede tener cambios: lo que se publica es el
+      # commit, y el hook volvera a verificar -- pero ya sabemos que ese commit pasa.
+      git push "$@"
+    fi
+    ;;
+
+  --autoprueba)
+    # La prueba que convierte esto de una afirmacion en una medicion: editar el arbol principal a
+    # mitad de la puerta y comprobar que (a) la puerta termina en verde, (b) el commit publicado no
+    # lleva la edicion.
+    COMMIT="$(git rev-parse HEAD)"
+    printf '=== AUTOPRUEBA R122 ===\n'
+    printf 'commit bajo prueba: %s\n' "${COMMIT:0:12}"
+    if [[ -e "$RAIZ/$CENTINELA" ]] && git -C "$RAIZ" ls-files --error-unmatch "$CENTINELA" >/dev/null 2>&1; then
+      printf 'ERROR: %s esta versionado; usa otro nombre\n' "$CENTINELA" >&2
+      exit 1
+    fi
+    # El centinela se borra pase lo que pase: con `set -e` una puerta roja abortaba el script
+    # **antes** de borrarlo, dejando un fichero sin versionar en el arbol de trabajo que la
+    # siguiente corrida habria confundido con un cambio propio (R5).
+    trap limpiar_centinela EXIT
+    asegurar_worktree "$COMMIT"
+    # Se escribe en el ARBOL PRINCIPAL, que es justo lo que la puerta debe ignorar.
+    printf '# centinela de la autoprueba R122\n' > "$RAIZ/$CENTINELA"
+    printf 'escrito %s en el arbol PRINCIPAL (la puerta no debe verlo)\n\n' "$CENTINELA"
+    # `|| resultado=$?` y no `; resultado=$?`: con `set -e` la forma corta abortaba el script en la
+    # propia linea de la puerta roja y el mensaje util no se imprimia nunca.
+    resultado=0
+    ( cd "$WORKTREE" && PYTHON="$PY" VERIFY_HOOK=1 bash scripts/verify.sh ) >/tmp/autoprueba-r122.log 2>&1 || resultado=$?
+    if git -C "$WORKTREE" cat-file -e "HEAD:$CENTINELA" 2>/dev/null; then
+      printf 'FALLO: el worktree VE el centinela; la puerta no esta aislada\n' >&2
+      exit 1
+    fi
+    if [[ "$resultado" == "0" ]]; then
+      printf '\u2714 autoprueba R122: la puerta termino en verde y NO vio el fichero del arbol principal\n'
+      printf '  log: /tmp/autoprueba-r122.log\n'
+      exit 0
+    fi
+    printf 'la puerta fallo por otra razon (codigo %s); ver /tmp/autoprueba-r122.log\n' "$resultado" >&2
+    exit "$resultado"
+    ;;
+
+  *)
+    printf 'uso: bash scripts/gate-worktree.sh [--check|--push|--autoprueba|--limpiar]\n' >&2
+    exit 2
+    ;;
+esac

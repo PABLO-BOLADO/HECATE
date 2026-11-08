@@ -317,7 +317,22 @@ preflight_git_pointer() {
 
   # El destino tiene que existir y **ser un repositorio**: un `gitdir:` que apunta a la nada deja a
   # git con un error distinto y más confuso («not a git repository: <ruta>»).
-  if [[ ! -d "$gitdir" || ! -f "$gitdir/HEAD" || ! -d "$gitdir/objects" ]]; then
+  #
+  # Un worktree enlazado (R122) apunta a `<repo>/worktrees/<nombre>`, que **no** tiene `objects`:
+  # tiene `commondir` y los objetos viven en el repositorio principal. Exigir `objects` aquí hacía
+  # que la puerta se negara a correr justo en el sitio donde R122 manda correrla — y el mensaje
+  # culpaba al puntero de OneDrive, que estaba perfecto. Se resuelve `commondir` antes de juzgar.
+  local objetos="$gitdir/objects"
+  if [[ ! -d "$objetos" && -f "$gitdir/commondir" ]]; then
+    local comun
+    comun="$(head -n 1 -- "$gitdir/commondir" 2>/dev/null | tr -d '\r' || true)"
+    [[ -n "$comun" ]] || comun="../.."
+    case "$comun" in
+      /* | [A-Za-z]:*) objetos="$comun/objects" ;;
+      *) objetos="$gitdir/$comun/objects" ;;
+    esac
+  fi
+  if [[ ! -d "$gitdir" || ! -f "$gitdir/HEAD" || ! -d "$objetos" ]]; then
     printf '\n%s  ✘ el puntero .git apunta a un repositorio que no está%s\n' "$C_RED" "$C_RESET" >&2
     printf '    destino: %s\n' "$gitdir" >&2
     printf '    comprueba que el repositorio real existe y sigue en su sitio.\n' >&2
