@@ -1,0 +1,27 @@
+{
+    "generado_por": "mano · ronda 87 (T49)",
+    "reglas": [
+        "R120",
+        "R84",
+        "R51"
+    ],
+    "adr": "docs/adr/0148-juez-auditoria.md",
+    "medido": false,
+    "motivo_de_no_medir": "el etiquetado a ciegas de 21 respuestas exige una persona que decida `correcta` / `parcial` / `incorrecta` antes de ver la nota del juez. Un agente no puede ocupar el lugar del humano sin anular la condicion que hace valiosa la auditoria: seria el juez comprobandose otra vez. Queda como propuesta_con_ADR.",
+    "propuesta_con_ADR": {
+        "que_se_propone": "21 respuestas etiquetadas a mano (3 por categoria x 7 categorias), elegidas por sorteo con semilla declarada, con la nota del juez oculta hasta cerrar la etiqueta",
+        "por_que_no_se_hace_ahora": "la etiqueta humana es la que da valor al contraste; si la pone el mismo sistema que juzga, mide acuerdo y no correccion, que es el defecto que R120 existe para cerrar",
+        "que_haria_falta": "un turno con una persona: la tabla de las 21 respuestas candidatas, sin la columna de la nota del juez, y la semilla del sorteo",
+        "criterio_de_cierre": "matriz de confusion 3x3, acuerdo observado y kappa. Si kappa < 0,4 el juez no se usa para decidir capacidad y la ronda lo declara como cuello con nombre",
+        "que_se_entrega_hoy": "el procedimiento escrito con sus tres condiciones (a ciegas, correccion y no coincidencia, sorteo con semilla) y el hueco declarado"
+    },
+    "lo_que_ya_se_sabe": {
+        "acierto_numerico_v86": "242 de 263 respuestas numericas con veredicto correcto (92,02 %), 0 falsos positivos",
+        "limite_de_esa_cifra": "el 92,02 % se mide CONTRA la referencia aritmetica con el propio juez: comprueba que su respuesta final coincide con la referencia, que es la definicion de su trabajo. No dice si distingue un razonamiento correcto de uno incorrecto",
+        "partes_de_R84": {
+            "correccion_40": "sin medicion externa todavia (esta propuesta)",
+            "razonamiento_40": "sin medicion externa todavia",
+            "calibracion_20": "sin medicion externa todavia"
+        }
+    }
+}

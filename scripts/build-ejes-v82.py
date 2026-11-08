@@ -28,6 +28,7 @@ Uso:
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -59,14 +60,32 @@ FORMULAS: dict[str, str] = {
 
 
 def main() -> int:
-    """Escribe los cuatro artefactos con su estado, su formula, su sello y su control."""
-    if not ORIGEN.is_file():
-        print(f"FALTA {ORIGEN.relative_to(RAIZ).as_posix()}")
-        print("  corre antes: .venv/Scripts/python.exe scripts/measure-ejes-v82.py")
+    """Escribe los cuatro artefactos con su estado, su formula, su sello y su control.
+
+    # Por que `--salida`
+
+    La ronda 87 re-mide con el juez corregido (R118). Los artefactos `eje-*-v82.json` son la fuente
+    de la cifra publicada de `v4.3.4` y **no se reescriben**: un artefacto fechado es la prueba de
+    lo que se midio ese dia. `--salida v87` lee `ejes-ciegos-v87.json` y escribe `eje-*-v87.json` al
+    lado, con el juez declarado dentro. Los dos conviven.
+    """
+    solo_salida = next(
+        (a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--salida=")),
+        "v82",
+    )
+    origen = EJEMPLOS / f"ejes-ciegos-{solo_salida}.json"
+    control_ruta = EJEMPLOS / f"control-negativo-{solo_salida}.json"
+    ficheros = {clave: f"eje-{clave.replace('_', '-')}-{solo_salida}.json" for clave in PESOS}
+    if not origen.is_file():
+        print(f"FALTA {origen.relative_to(RAIZ).as_posix()}")
+        print(
+            "  corre antes: .venv/Scripts/python.exe "
+            f"scripts/measure-ejes-v82.py --salida={solo_salida}"
+        )
         return 1
 
-    datos = json.loads(ORIGEN.read_text(encoding="utf-8"))
-    control = json.loads(CONTROL.read_text(encoding="utf-8"))
+    datos = json.loads(origen.read_text(encoding="utf-8"))
+    control = json.loads(control_ruta.read_text(encoding="utf-8"))
 
     # El banco de referencia se declara: una cifra sin su banco no se puede auditar.
     banco = datos["bancos"]["ciego-1-v82.json"]
@@ -76,7 +95,7 @@ def main() -> int:
     print(f"{'artefacto':<30} {'peso':>6} {'estado':>8} {'control':>12}")
     print("-" * 62)
     total = 0.0
-    for clave, fichero in FICHEROS.items():
+    for clave, fichero in ficheros.items():
         detalle = dict(ejes[clave])
         detalle["exigidas"] = 2
         desenlace = control["ejes"].get(clave, {}).get("desenlace", "sin control")
@@ -84,7 +103,7 @@ def main() -> int:
         artefacto = {
             "generado_por": "scripts/build-ejes-v82.py",
             "eje": clave,
-            "origen": "examples/ejes-ciegos-v82.json",
+            "origen": f"examples/ejes-ciegos-{solo_salida}.json",
             "reglas": ["R78", "R88", "R91", "R92"],
             "banco": "examples/ciego-1-v82.json",
             "sello": banco["sello"],

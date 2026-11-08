@@ -1,0 +1,171 @@
+{
+  "generado_por": "scripts/measure-ejes-v82.py",
+  "bancos": {
+    "ciego-1-v82.json": {
+      "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+      "tareas": 80,
+      "fuente": "judge-tasks.json · categorias de indice par, ordenadas",
+      "cifras": {
+        "solo_tejido": 3,
+        "solo_router": 5,
+        "ambas": 38,
+        "discordantes": 8,
+        "tareas": 80,
+        "resueltas_tejido": 41,
+        "resueltas_router": 43,
+        "tokens_tejido": 7461,
+        "tokens_router": 3214,
+        "cobertura_tejido": 5.495241924674977,
+        "cobertura_router": 13.378967019290604,
+        "consultadas": 240,
+        "usadas": 90,
+        "categorias_ganadas": []
+      },
+      "por_categoria": {
+        "matematicas": {
+          "tejido": 0.7903086066666667,
+          "mejor_celula": 0.8451712233333334,
+          "n": 20
+        },
+        "codigo": {
+          "tejido": 0.7234804566666668,
+          "mejor_celula": 0.7986393166666667,
+          "n": 20
+        },
+        "creatividad": {
+          "tejido": 0.3382108085714287,
+          "mejor_celula": 0.41259325190476187,
+          "n": 20
+        },
+        "uso_herramientas": {
+          "tejido": 0.6538025000000001,
+          "mejor_celula": 0.7004302599999999,
+          "n": 20
+        }
+      },
+      "ejes": {
+        "capacidad": {
+          "estado": 0.375,
+          "p": 0.7265625,
+          "solo_tejido": 3,
+          "solo_router": 5,
+          "discordantes": 8
+        },
+        "cobertura_coste": {
+          "estado": 0.410737,
+          "tejido": 5.4952,
+          "router": 13.379
+        },
+        "coherencia": {
+          "estado": 0.375,
+          "usadas": 90,
+          "consultadas": 240,
+          "consultadas_sobre_disponible": 0.5
+        },
+        "versatilidad": {
+          "estado": 0.0,
+          "ganadas": []
+        }
+      }
+    },
+    "ciego-2-v82.json": {
+      "sello": "40b883d4cb853c79977b6eef595a3c2ff2ef28505709f2507eccfd3dbce7346a",
+      "tareas": 60,
+      "fuente": "judge-tasks.json · categorias de indice impar, ordenadas",
+      "cifras": {
+        "solo_tejido": 8,
+        "solo_router": 6,
+        "ambas": 9,
+        "discordantes": 14,
+        "tareas": 60,
+        "resueltas_tejido": 17,
+        "resueltas_router": 15,
+        "tokens_tejido": 5598,
+        "tokens_router": 2572,
+        "cobertura_tejido": 3.036798856734548,
+        "cobertura_router": 5.83203732503888,
+        "consultadas": 180,
+        "usadas": 70,
+        "categorias_ganadas": []
+      },
+      "por_categoria": {
+        "conocimiento": {
+          "tejido": 0.62245846,
+          "mejor_celula": 0.6858166133333334,
+          "n": 20
+        },
+        "razonamiento": {
+          "tejido": 0.6186666800000002,
+          "mejor_celula": 0.6720896033333335,
+          "n": 20
+        },
+        "depuracion": {
+          "tejido": 0.5622401185714285,
+          "mejor_celula": 0.6784658919047619,
+          "n": 20
+        }
+      },
+      "ejes": {
+        "capacidad": {
+          "estado": 0.571429,
+          "p": 0.790527344,
+          "solo_tejido": 8,
+          "solo_router": 6,
+          "discordantes": 14
+        },
+        "cobertura_coste": {
+          "estado": 0.52071,
+          "tejido": 3.0368,
+          "router": 5.832
+        },
+        "coherencia": {
+          "estado": 0.388889,
+          "usadas": 70,
+          "consultadas": 180,
+          "consultadas_sobre_disponible": 0.5
+        },
+        "versatilidad": {
+          "estado": 0.0,
+          "ganadas": []
+        }
+      }
+    }
+  },
+  "control_negativo": {
+    "regla": "R92",
+    "adr": "docs/adr/0122-negative-control-v82.md",
+    "banco": "ciego-1-v82.json",
+    "semilla": 82,
+    "caida_minima": 0.05,
+    "ejes": {
+      "capacidad": {
+        "senal_real": 0.375,
+        "senal_con_barajado": 0.0,
+        "caida": 0.375,
+        "barajado": "tarea",
+        "desenlace": "efecto real"
+      },
+      "cobertura_coste": {
+        "senal_real": 0.410737,
+        "senal_con_barajado": 0.0,
+        "caida": 0.410737,
+        "barajado": "tarea",
+        "desenlace": "efecto real"
+      },
+      "coherencia": {
+        "senal_real": 0.375,
+        "senal_con_barajado": 0.520833,
+        "caida": -0.145833,
+        "barajado": "uso",
+        "desenlace": "efecto real (negativo)"
+      },
+      "versatilidad": {
+        "senal_real": 0.0,
+        "senal_con_barajado": 0.0,
+        "caida": 0.0,
+        "barajado": "categoria",
+        "desenlace": "fragil"
+      }
+    }
+  }
+}

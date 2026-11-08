@@ -1,4 +1,4 @@
-# Capacidad demostrada: 70,38 % — los cuatro ejes, medidos sobre bancos ciegos, y **la bajada se publica**
+# Capacidad demostrada: 68,92 % — los cuatro ejes, medidos sobre bancos ciegos, y **las dos bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,9 +12,45 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 70.38**
+**CAPACIDAD: 68.92**
 
-> **La ronda 82 BAJA la cifra 4,03 puntos, de 74,41 a 70,38, y la bajada se publica**
+> **La ronda 87 BAJA la cifra 1,55 puntos, de 70,47 a 68,92, en dos actos y los dos se publican.**
+> ([ADR 0149](../adr/0149-formula-respects-control.md) y [ADR 0146](../adr/0146-capacity-remide.md),
+> R121 y R118).
+>
+> **Acto 1 · la fórmula deja de pagar por un eje que su propio control ha retirado (−1,13).**
+> El eje de `coherencia` mide **0,375** y su control negativo sale `efecto real (negativo)` — la
+> señal del tejido es **peor que el azar** (0,5208). Su artefacto lleva escrito
+> `entra_en_la_formula: false` desde la ronda 82, y hasta la ronda 87 la fórmula **leía solo
+> `estado`** y le pagaba **1,125 puntos** igual. El campo era documentación, no un control.
+>
+> **Acto 2 · el eje de capacidad se re-mide con el juez corregido (−0,42).** El eje valía **0,4444**
+> (4 de 9 tareas discordantes) medido con el juez **anterior**. Con el juez que lee la respuesta
+> final vale **0,3750** (3 de 8). El juez corregido es **más estricto**, y eso es el instrumento
+> mejorando, no el sistema empeorando.
+>
+> | acto | aporte antes | aporte después | Δ |
+> | --- | ---: | ---: | ---: |
+> | R121 · `coherencia` retirada por su control | **1,1250** | **0,0000** | **−1,125** |
+> | R118 · `capacidad_solo_tejido` re-medida (0,4444 → 0,3750) | **2,6667** | **2,2500** | **−0,417** |
+> | **neto** | | | **−1,542** |
+>
+> **El peso retirado no se redistribuye entre los otros tres ejes.** Repartirlo subiría la cifra por
+> haber quitado un sumando, que es el error de la ronda 82 con otro nombre. Un eje cuyo control dice
+> que no mide no aporta, y el hueco se queda hueco. La cifra **baja** y eso es la prueba de que la
+> métrica puede fallar; sin esa propiedad, todo lo que sube es sospechoso.
+>
+> **Las dos bajadas son de instrumento, no de sistema.** Ningún ticket de esta ronda ha empeorado el
+> binario: lo que ha cambiado es **qué se cuenta y con qué se mide**. Es el mismo gesto que la ronda
+> 82 (−4,03) y por el mismo motivo.
+>
+> La base de R38 pasa a ser **68,92** y el umbral sigue en **+2,00**: no se ablanda porque la base
+> baje. Con esta cifra el release de la ronda es **`v4.3.5`**, no `v4.4.0`.
+>
+> **La ronda 87 NO busca capacidad.** Busca que el instrumento deje de mentir y que el banco tenga
+> piezas. Que eso baje la cifra es la prueba de que el instrumento funcionaba mal.
+>
+> **La ronda 82 BAJÓ la cifra 4,03 puntos, de 74,41 a 70,38, y la bajada se publicó**
 > ([ADR 0118](../adr/0118-capacity-4-axes.md), R88).
 >
 > No es un retroceso del sistema: es que **los cuatro ejes de manifestación entran en la fórmula con
@@ -166,9 +202,9 @@ produce el script con los umbrales vigentes; **lo que no se publica es que sea t
 | `tareas_compuestas_resueltas` | 0,04 | 0,029 | **+3,88 puntos** |
 | `throughput` | 0,02 | 0,235 | +1,53 puntos |
 | `nodos_fisicos` (a 3) | 0,05 | 0,333 | +3,33 puntos |
-| `coherencia` | 0,03 | 0,375 | +1,87 puntos |
+| `coherencia` | 0,03 | 0,375 | **retirado por su control (R121)**: 0,00 |
 | `cobertura_coste` | 0,04 | 0,421 | +2,32 puntos |
-| `capacidad_solo_tejido` | 0,06 | 0,444 | +3,33 puntos |
+| `capacidad_solo_tejido` | 0,06 | 0,375 | +3,75 puntos |
 | `latencia_p50` | 0,06 | 0,500 | +3,00 puntos |
 | `robustez_en_dificil` | 0,04 | 0,525 | +1,90 puntos |
 | `calidad_del_banco` | 0,04 | 0,565 | +1,74 puntos |

@@ -319,7 +319,10 @@ fn un_anuncio_de_gossip_hace_que_el_router_conozca_al_par() {
     );
     assert_eq!(antes.status, 404, "cuerpo: {}", antes.body);
 
-    let anuncio = anuncio_json("127.0.0.1", 65000, "ncm-remoto");
+    // El puerto del par lo reserva **este** test, no una constante. Un número fijo aquí es un
+    // fallo intermitente esperando su turno: ver el comentario de `puerto_que_cierra_sin_hablar`.
+    let muerto = puerto_que_cierra_sin_hablar();
+    let anuncio = anuncio_json("127.0.0.1", muerto, "ncm-remoto");
     let respuesta = post_json(nodo.ingress_port, "/v1/gossip", &anuncio);
     assert_eq!(respuesta.status, 200, "cuerpo: {}", respuesta.body);
     let acuse: serde_json::Value =
@@ -328,9 +331,9 @@ fn un_anuncio_de_gossip_hace_que_el_router_conozca_al_par() {
     assert_eq!(acuse["registered"][0]["node_id"], "nodo-remoto");
     assert_eq!(acuse["registered"][0]["skills"], 1);
 
-    // Después, el router ya lo tiene: la petición sale hacia el par. Falla con 502 porque el
-    // puerto 65000 no existe, pero **ya no es 404**: el experto existe para el enrutado, que es
-    // exactamente lo que este test demuestra.
+    // Después, el router ya lo tiene: la petición sale hacia el par. Falla con 502 porque el par
+    // acepta la conexión y la cierra sin hablar HTTP, pero **ya no es 404**: el experto existe
+    // para el enrutado, que es exactamente lo que este test demuestra.
     let despues = post_json(
         nodo.ingress_port,
         "/v1/completions",
@@ -342,6 +345,47 @@ fn un_anuncio_de_gossip_hace_que_el_router_conozca_al_par() {
         despues.body
     );
     assert_eq!(despues.status, 502, "cuerpo: {}", despues.body);
+}
+
+/// Un puerto donde **alguien escucha y cierra sin escribir un byte**, y que nadie más puede tener.
+///
+/// # El fallo intermitente que esto cierra
+///
+/// Estos tests anunciaban el par al puerto **65000** a pelo, dando por hecho que estaba cerrado.
+/// Y está dentro del rango efímero de Windows (**49152–65535**), así que cualquier otro test del
+/// mismo binario que haga `TcpListener::bind(("127.0.0.1", 0))` —y hay una docena, todos los
+/// pares falsos— puede recibir exactamente ese número. Cuando coincidía, el reenvío «a un puerto
+/// cerrado» acertaba el par falso de otro test y devolvía **200** con su cuerpo:
+///
+/// ```text
+/// left: 200  right: 502
+/// cuerpo: {"backend":"falso",…,"served_by":"par","text":"Hola",…}
+/// ```
+///
+/// El test no fallaba por el código de reenvío: fallaba porque otro test tenía su puerto.
+///
+/// # Por qué así y no reservando y soltando
+///
+/// `puerto_sin_nadie()` (más abajo) reserva un puerto y lo suelta, que sirve para «aquí no hay
+/// nadie» pero deja la misma ventana: entre el `drop` y el reenvío, otro `bind(0)` puede llevarse
+/// el número. Aquí el hilo **retiene el listener** durante toda la vida del test, así que el
+/// puerto no se libera y ningún otro test puede recibirlo. Se acepta y se cierra sin escribir: el
+/// cliente ve EOF antes de las cabeceras, el reenvío falla siempre y falla rápido, sin esperar el
+/// `forward_timeout` de 60 s.
+fn puerto_que_cierra_sin_hablar() -> u16 {
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("bind del par mudo");
+    let puerto = listener
+        .local_addr()
+        .expect("dirección del par mudo")
+        .port();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            // Se acepta y se suelta el stream. El `listener` vive en este hilo, así que el puerto
+            // sigue ocupado hasta que el proceso de test termina.
+            drop(stream);
+        }
+    });
+    puerto
 }
 
 #[test]

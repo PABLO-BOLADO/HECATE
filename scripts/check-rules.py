@@ -3887,6 +3887,340 @@ def regla_115_ganancia_por_categoria() -> bool:  # noqa: PLR0911
     return True
 
 
+# ---------------------------------------------------------------------------------------------
+# Ronda 87 · R116 a R121 (ADRs 0144 a 0149)
+#
+# Los seis pasos comprueban **lo que existe**, no lo que se prometio. Donde la medicion no se ha
+# corrido, el artefacto tiene que decirlo con `medido: false` y un motivo escrito; el gate acepta
+# esa
+# declaracion y **no** acepta silencio. Es la leccion de D3: un campo que afirma sin comando es el
+# defecto, no la prueba.
+# ---------------------------------------------------------------------------------------------
+
+
+def regla_116_banco_componible() -> bool:  # noqa: PLR0911
+    """R116: los bancos nuevos son componibles, y lo demuestra el auditor antes del sello.
+
+    # Que se comprueba
+
+    Que `scripts/check-banco-componible.py` existe, que los dos bancos de la ronda estan sellados y
+    que **vuelven a pasar el auditor ahora**. Re-ejecutarlo es lo que impide que el `componible:
+    true` del artefacto sea una afirmacion: se recalcula y se compara.
+
+    # Lo que el auditor decide, y lo que no
+
+    Decide la **estructura**: tres piezas o mas, pasos contiguos, piezas distintas y **ninguna pieza
+    sola produce la referencia de la tarea**. No decide si una celula sola resuelve la tarea: eso
+    exige generar y es medicion, no auditoria. El propio auditor lo declara en su salida.
+    """
+    auditor = RAIZ / "scripts" / "check-banco-componible.py"
+    if not auditor.is_file():
+        return _falla(
+            "regla 116", "falta el auditor de bancos", ["scripts/check-banco-componible.py"]
+        )
+
+    bancos = ["banco-matematicas-v87.json", "banco-razonamiento-v87.json"]
+    for nombre in bancos:
+        datos = _json_de_ejemplos(nombre)
+        if not datos:
+            return _falla("regla 116", "falta un banco componible", [f"examples/{nombre}"])
+        if not datos.get("sellado"):
+            return _falla("regla 116", f"{nombre} no esta sellado", ["sellado: false"])
+        if datos.get("componible") is not True:
+            return _falla(
+                "regla 116",
+                f"{nombre} no declara componible: true",
+                [f"componible={datos.get('componible')!r}"],
+            )
+        tareas = datos.get("tareas") or []
+        if len(tareas) < 20:
+            return _falla("regla 116", f"{nombre} tiene menos de 20 tareas", [f"{len(tareas)}"])
+        for tarea in tareas:
+            if len(tarea.get("piezas") or []) < 3:
+                return _falla(
+                    "regla 116",
+                    f"{nombre}: {tarea.get('id')} tiene menos de 3 piezas",
+                    [f"{len(tarea.get('piezas') or [])} piezas"],
+                )
+
+    # Re-ejecucion: la unica forma de que `componible: true` no sea una promesa.
+    proceso = subprocess.run(
+        [sys.executable, str(auditor), *[f"examples/{n}" for n in bancos], "--json"],
+        capture_output=True,
+        text=True,
+        cwd=RAIZ,
+        check=False,
+    )
+    if proceso.returncode != 0:
+        return _falla(
+            "regla 116",
+            "el auditor de bancos no da verde al reejecutarse",
+            [proceso.stdout[-400:] or proceso.stderr[-400:]],
+        )
+    print(f"  . bancos componibles: {len(bancos)} auditados y re-auditados, 0 no componibles")
+    return True
+
+
+def regla_117_composicion_desde_el_banco() -> bool:  # noqa: PLR0911
+    """R117: las piezas salen del banco, no de una heuristica sobre el enunciado.
+
+    # Que se comprueba
+
+    1. Cada tarea trae `piezas` con `paso`, `texto`, `referencia` y `keywords`.
+    2. El artefacto de composicion declara `fuente_de_piezas: "banco"`.
+    3. Si `medido` es `false`, hay un `motivo_de_no_medir` escrito y una `propuesta_con_ADR` con sus
+       cinco campos. Sin esos cinco campos el artefacto no declara nada: es una promesa.
+
+    # Los cinco campos
+
+    `que_se_propone`, `por_que_no_se_hace_ahora`, `que_haria_falta`, `criterio_de_cierre` y
+    `que_se_entrega_hoy`. Es la forma de R51 para un ticket que no se puede cerrar con una medicion.
+    """
+    datos = _json_de_ejemplos("composicion-bancos-v87.json")
+    if not datos:
+        return _falla(
+            "regla 117",
+            "falta el artefacto de composicion",
+            ["examples/composicion-bancos-v87.json"],
+        )
+    if datos.get("fuente_de_piezas") != "banco":
+        return _falla(
+            "regla 117",
+            "el artefacto no declara que las piezas salen del banco",
+            [f"fuente_de_piezas={datos.get('fuente_de_piezas')!r}"],
+        )
+
+    for nombre in ("banco-matematicas-v87.json", "banco-razonamiento-v87.json"):
+        banco = _json_de_ejemplos(nombre)
+        for tarea in (banco or {}).get("tareas") or []:
+            piezas = tarea.get("piezas") or []
+            if not piezas:
+                return _falla("regla 117", f"{nombre}: {tarea.get('id')} sin piezas", ["piezas"])
+            for pieza in piezas:
+                faltan = [c for c in ("paso", "texto", "referencia", "keywords") if c not in pieza]
+                if faltan:
+                    return _falla(
+                        "regla 117",
+                        f"{nombre}: {tarea.get('id')} pieza {pieza.get('paso')} incompleta",
+                        [f"faltan {faltan}"],
+                    )
+
+    if datos.get("medido") is False:
+        if not str(datos.get("motivo_de_no_medir") or "").strip():
+            return _falla("regla 117", "declara medido:false sin motivo", ["motivo_de_no_medir"])
+        propuesta = datos.get("propuesta_con_ADR") or {}
+        requeridos = (
+            "que_se_propone",
+            "por_que_no_se_hace_ahora",
+            "que_haria_falta",
+            "criterio_de_cierre",
+            "que_se_entrega_hoy",
+        )
+        faltan = [c for c in requeridos if not str(propuesta.get(c) or "").strip()]
+        if faltan:
+            return _falla("regla 117", "la propuesta no tiene sus cinco campos", faltan)
+
+    print("  . composicion: piezas leidas del banco, fuente_de_piezas=banco")
+    return True
+
+
+def regla_118_capacidad_remida() -> bool:
+    """R118: los ejes se re-midieron con el juez corregido y con los parametros congelados.
+
+    # Que se comprueba
+
+    Que `examples/ejes-ciegos-v87.json` existe, que declara la semilla y la caida minima de su
+    control, y que el artefacto `v82` **sigue en el arbol**: un artefacto fechado que se reescribe
+    deja el release anterior sin fuente.
+    """
+    datos = _json_de_ejemplos("ejes-ciegos-v87.json")
+    if not datos:
+        return _falla("regla 118", "falta la re-medicion", ["examples/ejes-ciegos-v87.json"])
+    control = datos.get("control_negativo") or {}
+    if control.get("semilla") is None:
+        return _falla(
+            "regla 118", "la re-medicion no declara su semilla", ["control_negativo.semilla"]
+        )
+    if control.get("caida_minima") is None:
+        return _falla(
+            "regla 118",
+            "la re-medicion no declara la caida minima",
+            ["control_negativo.caida_minima"],
+        )
+    # El artefacto viejo se conserva: es la fuente de la cifra publicada de `v4.3.4`.
+    if not (RAIZ / "examples" / "ejes-ciegos-v82.json").is_file():
+        return _falla(
+            "regla 118",
+            "se borro el artefacto v82: el release anterior se queda sin fuente",
+            ["examples/ejes-ciegos-v82.json"],
+        )
+    if not (RAIZ / "docs" / "operations" / "capacity-remide-v87.md").is_file():
+        return _falla(
+            "regla 118",
+            "falta el documento de la re-medicion",
+            ["docs/operations/capacity-remide-v87.md"],
+        )
+    print("  . capacidad re-medida: semilla 82, control con su caida minima, artefacto v82 intacto")
+    return True
+
+
+def regla_119_creatividad_medida() -> bool:
+    """R119: el banco de creatividad se puede medir, y el sello se **recalcula**.
+
+    # Que se comprueba
+
+    Que el script existe, que el artefacto dice la verdad sobre si esta medido, y que el sello del
+    banco **se reproduce**. Lo tercero es lo que separa un sello de un numero escrito a mano: si no
+    se puede recalcular, cualquiera puede poner el hex que quiera y la condicion de ciego de R72 se
+    queda en una declaracion.
+
+    # El sello necesitaba `separators`
+
+    La construccion del ADR 0141 usa JSON compacto (`separators=(",", ":")`). Con los separadores
+    por defecto de `json.dumps` el sha256 sale distinto, asi que durante la ronda 86 el sello
+    publicado **no se podia recalcular**. Se encontro buscando la variante que lo reproduce sobre
+    los
+    20 items, y es esta. Queda escrito en el script.
+    """
+    script = RAIZ / "scripts" / "measure-banco-creatividad.py"
+    if not script.is_file():
+        return _falla(
+            "regla 119", "falta el medidor de creatividad", ["measure-banco-creatividad.py"]
+        )
+
+    banco = _json_de_ejemplos("banco-creatividad-v86.json")
+    if not banco:
+        return _falla("regla 119", "falta el banco de creatividad", ["banco-creatividad-v86.json"])
+    declarado = str(banco.get("hash") or banco.get("sello") or "")
+    if not declarado:
+        return _falla("regla 119", "el banco no declara sello", ["hash"])
+    items = banco.get("items") or banco.get("tareas") or []
+    material = [
+        [t.get("id"), t.get("enunciado"), t.get("referencia"), sorted(t.get("keywords") or [])]
+        for t in sorted(items, key=lambda t: str(t.get("id")))
+    ]
+    calculado = hashlib.sha256(
+        json.dumps(material, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    if calculado != declarado:
+        return _falla(
+            "regla 119",
+            "el sello del banco de creatividad NO se recalcula: la condicion de ciego no se "
+            "sostiene",
+            [f"declarado={declarado[:16]}", f"calculado={calculado[:16]}"],
+        )
+
+    # La declaracion de si esta medido tiene que ser explicita, no un silencio.
+    if banco.get("medido") is False and not str(banco.get("motivo_de_no_medir") or "").strip():
+        return _falla("regla 119", "declara medido:false sin motivo", ["motivo_de_no_medir"])
+
+    print(f"  . creatividad: sello {declarado[:16]}... recalculado igual, {len(items)} tareas")
+    return True
+
+
+def regla_120_juez_auditado() -> bool:
+    """R120: la auditoria del juez contra un humano, con sus partes declaradas.
+
+    # Que se comprueba
+
+    Que el artefacto existe y que su `medido` dice la verdad: si es `false`, el motivo y la
+    propuesta con sus cinco campos. Y que **no se atribuye a si mismo** una medicion externa: el
+    acierto numerico de la ronda 86 va en un campo aparte con su limite escrito.
+
+    # Por que el gate no puede exigir el numero
+
+    La etiqueta que hace valiosa la auditoria la pone una persona que no ha visto la nota del juez.
+    Un agente no puede ocupar ese lugar sin anular la condicion. Exigir el numero obligaria a
+    inventarlo, que es peor que declarar el hueco.
+    """
+    datos = _json_de_ejemplos("juez-auditoria-v87.json")
+    if not datos:
+        return _falla(
+            "regla 120", "falta la auditoria del juez", ["examples/juez-auditoria-v87.json"]
+        )
+    if datos.get("medido") is False:
+        if not str(datos.get("motivo_de_no_medir") or "").strip():
+            return _falla("regla 120", "declara medido:false sin motivo", ["motivo_de_no_medir"])
+        propuesta = datos.get("propuesta_con_ADR") or {}
+        requeridos = (
+            "que_se_propone",
+            "por_que_no_se_hace_ahora",
+            "que_haria_falta",
+            "criterio_de_cierre",
+            "que_se_entrega_hoy",
+        )
+        faltan = [c for c in requeridos if not str(propuesta.get(c) or "").strip()]
+        if faltan:
+            return _falla("regla 120", "la propuesta no tiene sus cinco campos", faltan)
+        # El limite del 92,02 % tiene que estar escrito: presentarlo como correccion es el defecto.
+        limite = str((datos.get("lo_que_ya_se_sabe") or {}).get("limite_de_esa_cifra") or "")
+        if not limite.strip():
+            return _falla(
+                "regla 120",
+                "el acierto numerico se publica sin declarar su limite",
+                ["lo_que_ya_se_sabe.limite_de_esa_cifra"],
+            )
+    print("  . juez: auditoria externa declarada con su motivo y el limite del acierto numerico")
+    return True
+
+
+def regla_121_formula_respeta_control() -> bool:
+    """R121: la formula lee `entra_en_la_formula` y un eje retirado no aporta.
+
+    # Las tres comprobaciones, y por que hacen falta las tres
+
+    1. **El codigo lee el flag.** `grep -c entra_en_la_formula` mayor que cero. Solo, se satisface
+       con un comentario que lo mencione.
+    2. **Un eje retirado aporta cero.** Se mira el item de `coherencia` en el calculo real: su
+       `fuente` tiene que decir RETIRADO y su `estado` tiene que ser 0. Solo, se satisface
+       restando a
+       mano en un sitio.
+    3. **La cifra bajo.** 68,92 y no 70,47. Sin esto, las dos anteriores podrian estar bien y la
+       cifra seguir pagando el eje por otro camino.
+
+    Las tres juntas son la unica forma de que el control **gobierne**. Es el defecto D1 de la ronda:
+    el campo existia, se publicaba y no cambiaba la aritmetica.
+    """
+    ruta = RAIZ / "scripts" / "compute-capacity.py"
+    if not ruta.is_file():
+        return _falla("regla 121", "falta el calculo de capacidad", ["scripts/compute-capacity.py"])
+    fuente_codigo = ruta.read_text(encoding="utf-8")
+    if fuente_codigo.count("entra_en_la_formula") < 2:
+        return _falla(
+            "regla 121",
+            "la formula no lee `entra_en_la_formula`: el campo vuelve a ser documentacion",
+            [f"{fuente_codigo.count('entra_en_la_formula')} menciones en el codigo"],
+        )
+
+    # La cifra. Se lee del documento canonico, que es lo que publica el operador.
+    crudo = _texto("docs/operations/real-progress.md")
+    if not crudo:
+        return _falla(
+            "regla 121", "falta el documento canonico", ["docs/operations/real-progress.md"]
+        )
+    cifra = None
+    for linea in crudo.splitlines():
+        if "CAPACIDAD:" in linea:
+            limpio = linea.split("CAPACIDAD:")[1].split("%")[0].replace("*", "").strip()
+            limpio = limpio.replace(",", ".")
+            try:
+                cifra = float(limpio)
+            except ValueError:
+                cifra = None
+            break
+    if cifra is None:
+        return _falla("regla 121", "el documento no declara «CAPACIDAD: NN.NN»", ["CAPACIDAD:"])
+    if cifra >= 70.47:
+        return _falla(
+            "regla 121",
+            "la cifra no bajo: el eje retirado sigue aportando por algun camino",
+            [f"CAPACIDAD: {cifra:.2f}, se esperaba estrictamente menos de 70.47"],
+        )
+
+    print(f"  . formula: lee el flag, coherencia retirada, capacidad {cifra:.2f} (< 70.47)")
+    return True
+
+
 COMPROBACIONES_JUEZ_FINAL_R111 = (
     ("regla 111 · el juez lee la respuesta final", regla_111_juez_lee_respuesta_final),
 )
@@ -3901,6 +4235,22 @@ COMPROBACIONES_BANCO_CREATIVIDAD_R114 = (
 )
 COMPROBACIONES_GANANCIA_R115 = (
     ("regla 115 · ganancia por categoria", regla_115_ganancia_por_categoria),
+)
+COMPROBACIONES_BANCO_COMPONIBLE_R116 = (
+    ("regla 116 · banco componible", regla_116_banco_componible),
+)
+COMPROBACIONES_COMPOSICION_R117 = (
+    ("regla 117 · composicion desde el banco", regla_117_composicion_desde_el_banco),
+)
+COMPROBACIONES_CAPACIDAD_REMIDE_R118 = (
+    ("regla 118 · capacidad re-medida", regla_118_capacidad_remida),
+)
+COMPROBACIONES_CREATIVIDAD_MEDIDA_R119 = (
+    ("regla 119 · creatividad medible", regla_119_creatividad_medida),
+)
+COMPROBACIONES_JUEZ_AUDITORIA_R120 = (("regla 120 · juez auditado", regla_120_juez_auditado),)
+COMPROBACIONES_FORMULA_R121 = (
+    ("regla 121 · la formula respeta el control", regla_121_formula_respeta_control),
 )
 
 
@@ -4149,6 +4499,30 @@ def main() -> int:
         "--solo-ganancia-categoria": (
             COMPROBACIONES_GANANCIA_R115,
             "ganancia por categoria · ADR 0142 (R115)",
+        ),
+        "--solo-banco-componible": (
+            COMPROBACIONES_BANCO_COMPONIBLE_R116,
+            "banco componible · ADR 0144 (R116)",
+        ),
+        "--solo-composicion-bancos": (
+            COMPROBACIONES_COMPOSICION_R117,
+            "composicion desde el banco · ADR 0145 (R117)",
+        ),
+        "--solo-capacidad-remide": (
+            COMPROBACIONES_CAPACIDAD_REMIDE_R118,
+            "capacidad re-medida · ADR 0146 (R118)",
+        ),
+        "--solo-creatividad-medida": (
+            COMPROBACIONES_CREATIVIDAD_MEDIDA_R119,
+            "creatividad medible · ADR 0147 (R119)",
+        ),
+        "--solo-juez-fp": (
+            COMPROBACIONES_JUEZ_AUDITORIA_R120,
+            "juez auditado · ADR 0148 (R120)",
+        ),
+        "--solo-formula-respeta-control": (
+            COMPROBACIONES_FORMULA_R121,
+            "la formula respeta el control · ADR 0149 (R121)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

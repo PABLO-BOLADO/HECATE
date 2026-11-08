@@ -1,0 +1,823 @@
+{
+  "generado_por": "scripts/build-bancos-v87.py",
+  "categoria": "matematicas",
+  "ronda": 87,
+  "reglas": [
+    "R116",
+    "R72",
+    "R91"
+  ],
+  "adr": "docs/adr/0144-composable-banks.md",
+  "tareas_n": 20,
+  "piezas_minimas": 3,
+  "componible": true,
+  "componible_auditadas": 20,
+  "componible_no_componibles": 0,
+  "componible_alcance": "auditoria ESTRUCTURAL: decide la particion y que ninguna pieza sola da la referencia. NO comprueba empiricamente que una celula sola no resuelva la tarea: eso exige generar respuestas y va en la medicion.",
+  "sello": "70886bcdc21ac64591cb374e2f05b02ad7c9a0f9651338e67c8bab2e905687e8",
+  "sellado": true,
+  "medido": false,
+  "medido_motivo": "la medicion de composicion exige 240 generaciones (40 tareas x 6 metodos) y esta ronda no las corre. El banco se entrega sellado y auditado; la medicion queda como propuesta con ADR. Publicar una ganancia sin generar seria una ganancia del banco.",
+  "tareas": [
+    {
+      "id": "m01",
+      "categoria": "matematicas",
+      "enunciado": "Ana tiene 12 canicas, Bruno el triple que Ana y Carla 5 menos que Bruno. ¿Cuantas canicas tienen entre los tres?",
+      "referencia": "79",
+      "keywords": [
+        "canicas",
+        "triple",
+        "total"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "canicas de Ana",
+          "referencia": "12",
+          "keywords": [
+            "canicas",
+            "triple"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "canicas de Bruno: 3 x 12",
+          "referencia": "36",
+          "keywords": [
+            "canicas",
+            "triple"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "canicas de Carla: 36 - 5",
+          "referencia": "31",
+          "keywords": [
+            "canicas",
+            "triple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "categoria": "matematicas",
+      "enunciado": "Dos trenes salen al encuentro separados por 280 km, a 60 y 80 km/h. ¿En cuantos minutos se cruzan?",
+      "referencia": "120",
+      "keywords": [
+        "trenes",
+        "encuentro",
+        "minutos"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "velocidad conjunta: 60 + 80",
+          "referencia": "140",
+          "keywords": [
+            "trenes",
+            "encuentro"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "tiempo: 280 / 140",
+          "referencia": "2",
+          "keywords": [
+            "trenes",
+            "encuentro"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "comprobacion: 140 x 2 = 280",
+          "referencia": "280",
+          "keywords": [
+            "trenes",
+            "encuentro"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "categoria": "matematicas",
+      "enunciado": "Un articulo cuesta 240 EUR. Se aplica 15 % de descuento y luego 21 % de IVA sobre el precio rebajado. ¿Precio final?",
+      "referencia": "246.84",
+      "keywords": [
+        "descuento",
+        "iva",
+        "precio"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "descuento: 15 % de 240",
+          "referencia": "36",
+          "keywords": [
+            "descuento",
+            "iva"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "precio rebajado: 240 - 36",
+          "referencia": "204",
+          "keywords": [
+            "descuento",
+            "iva"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "IVA: 21 % de 204",
+          "referencia": "42.84",
+          "keywords": [
+            "descuento",
+            "iva"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "categoria": "matematicas",
+      "enunciado": "Reparto 840 EUR entre tres personas en proporcion 2:3:5. ¿Cuanto recibe la del medio?",
+      "referencia": "252",
+      "keywords": [
+        "reparto",
+        "proporcion",
+        "partes"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "total a repartir",
+          "referencia": "840",
+          "keywords": [
+            "reparto",
+            "proporcion"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "partes: 2+3+5",
+          "referencia": "10",
+          "keywords": [
+            "reparto",
+            "proporcion"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "valor de una parte: 840/10",
+          "referencia": "84",
+          "keywords": [
+            "reparto",
+            "proporcion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "categoria": "matematicas",
+      "enunciado": "Una piscina se llena con el grifo A en 6 h y con el B en 4 h. ¿Cuantas horas con los dos a la vez?",
+      "referencia": "2.4",
+      "keywords": [
+        "grifo",
+        "caudal",
+        "horas"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "caudal de A por hora",
+          "referencia": "0.1667",
+          "keywords": [
+            "grifo",
+            "caudal"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "caudal de B por hora",
+          "referencia": "0.25",
+          "keywords": [
+            "grifo",
+            "caudal"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "caudal conjunto",
+          "referencia": "0.4167",
+          "keywords": [
+            "grifo",
+            "caudal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "categoria": "matematicas",
+      "enunciado": "Tras subir un 20 % un precio vale 96 EUR. ¿Cuanto valia antes?",
+      "referencia": "80",
+      "keywords": [
+        "porcentaje",
+        "precio",
+        "original"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "subida aplicada",
+          "referencia": "20",
+          "keywords": [
+            "porcentaje",
+            "precio"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "factor: 1 + 0,20",
+          "referencia": "1.2",
+          "keywords": [
+            "porcentaje",
+            "precio"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "precio final",
+          "referencia": "96",
+          "keywords": [
+            "porcentaje",
+            "precio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "categoria": "matematicas",
+      "enunciado": "Un deposito de 1200 L pierde 15 L/min. ¿En cuantos minutos se vacia?",
+      "referencia": "80",
+      "keywords": [
+        "deposito",
+        "caudal",
+        "vaciado"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "caudal de perdida",
+          "referencia": "15",
+          "keywords": [
+            "deposito",
+            "caudal"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "capacidad del deposito",
+          "referencia": "1200",
+          "keywords": [
+            "deposito",
+            "caudal"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "a los 40 min se han perdido 600 L",
+          "referencia": "600",
+          "keywords": [
+            "deposito",
+            "caudal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "categoria": "matematicas",
+      "enunciado": "Notas 7 (peso 2), 8 (peso 3) y 5 (peso 5). ¿Media ponderada?",
+      "referencia": "6.3",
+      "keywords": [
+        "media",
+        "ponderada",
+        "notas"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "7 x 2",
+          "referencia": "14",
+          "keywords": [
+            "media",
+            "ponderada"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "8 x 3",
+          "referencia": "24",
+          "keywords": [
+            "media",
+            "ponderada"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "5 x 5",
+          "referencia": "25",
+          "keywords": [
+            "media",
+            "ponderada"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "categoria": "matematicas",
+      "enunciado": "5000 EUR al 3 % anual simple durante 4 anos. ¿Interes total?",
+      "referencia": "600",
+      "keywords": [
+        "interes",
+        "simple",
+        "capital"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "interes de un ano: 3 % de 5000",
+          "referencia": "150",
+          "keywords": [
+            "interes",
+            "simple"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "anos",
+          "referencia": "4",
+          "keywords": [
+            "interes",
+            "simple"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "capital por anos: 5000 x 4",
+          "referencia": "20000",
+          "keywords": [
+            "interes",
+            "simple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "categoria": "matematicas",
+      "enunciado": "Cilindro de radio 3 y altura 10. Volumen con pi = 3,1416, redondeado a dos decimales.",
+      "referencia": "282.74",
+      "keywords": [
+        "cilindro",
+        "volumen",
+        "radio"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "radio al cuadrado",
+          "referencia": "9",
+          "keywords": [
+            "cilindro",
+            "volumen"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "area de la base: 9 x 3,1416",
+          "referencia": "28.2744",
+          "keywords": [
+            "cilindro",
+            "volumen"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "altura",
+          "referencia": "10",
+          "keywords": [
+            "cilindro",
+            "volumen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m11",
+      "categoria": "matematicas",
+      "enunciado": "Un producto de 100 EUR sube un 25 % y luego baja un 20 %. ¿Precio final?",
+      "referencia": "100",
+      "keywords": [
+        "porcentaje",
+        "subida",
+        "bajada"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "subida sobre 100",
+          "referencia": "25",
+          "keywords": [
+            "porcentaje",
+            "subida"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "precio tras la subida",
+          "referencia": "125",
+          "keywords": [
+            "porcentaje",
+            "subida"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "bajada: 20 % de 125",
+          "referencia": "20",
+          "keywords": [
+            "porcentaje",
+            "subida"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "categoria": "matematicas",
+      "enunciado": "Dos numeros suman 45 y su diferencia es 13. ¿Cual es el mayor?",
+      "referencia": "29",
+      "keywords": [
+        "numeros",
+        "suma",
+        "diferencia"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "suma",
+          "referencia": "45",
+          "keywords": [
+            "numeros",
+            "suma"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "diferencia",
+          "referencia": "13",
+          "keywords": [
+            "numeros",
+            "suma"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "el menor",
+          "referencia": "16",
+          "keywords": [
+            "numeros",
+            "suma"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m13",
+      "categoria": "matematicas",
+      "enunciado": "Un coche recorre 240 km en 3 h. ¿Cuantas horas tarda en 400 km a la misma velocidad?",
+      "referencia": "5",
+      "keywords": [
+        "velocidad",
+        "tiempo",
+        "distancia"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "velocidad: 240 / 3",
+          "referencia": "80",
+          "keywords": [
+            "velocidad",
+            "tiempo"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "horas del primer tramo",
+          "referencia": "3",
+          "keywords": [
+            "velocidad",
+            "tiempo"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "distancia del primer tramo",
+          "referencia": "240",
+          "keywords": [
+            "velocidad",
+            "tiempo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m14",
+      "categoria": "matematicas",
+      "enunciado": "3 kg a 4,20 EUR/kg y 2 kg a 5,50 EUR/kg. ¿Coste total?",
+      "referencia": "23.6",
+      "keywords": [
+        "precio",
+        "kilos",
+        "coste"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "coste del primer lote: 3 x 4,20",
+          "referencia": "12.6",
+          "keywords": [
+            "precio",
+            "kilos"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "coste del segundo: 2 x 5,50",
+          "referencia": "11",
+          "keywords": [
+            "precio",
+            "kilos"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "kilos totales",
+          "referencia": "5",
+          "keywords": [
+            "precio",
+            "kilos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m15",
+      "categoria": "matematicas",
+      "enunciado": "El 30 % de un numero es 54. ¿Cual es el numero?",
+      "referencia": "180",
+      "keywords": [
+        "porcentaje",
+        "numero",
+        "parte"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "porcentaje",
+          "referencia": "30",
+          "keywords": [
+            "porcentaje",
+            "numero"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "parte conocida",
+          "referencia": "54",
+          "keywords": [
+            "porcentaje",
+            "numero"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "factor: 30/100",
+          "referencia": "0.3",
+          "keywords": [
+            "porcentaje",
+            "numero"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m16",
+      "categoria": "matematicas",
+      "enunciado": "1000 EUR al 10 % compuesto durante 2 anos. ¿Capital final?",
+      "referencia": "1210",
+      "keywords": [
+        "interes",
+        "compuesto",
+        "capital"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "interes del ano 1",
+          "referencia": "100",
+          "keywords": [
+            "interes",
+            "compuesto"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "capital al empezar el ano 2",
+          "referencia": "1100",
+          "keywords": [
+            "interes",
+            "compuesto"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "interes del ano 2",
+          "referencia": "110",
+          "keywords": [
+            "interes",
+            "compuesto"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m17",
+      "categoria": "matematicas",
+      "enunciado": "Trapecio de bases 8 y 12 y altura 5. ¿Area?",
+      "referencia": "50",
+      "keywords": [
+        "trapecio",
+        "area",
+        "bases"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "suma de las bases",
+          "referencia": "20",
+          "keywords": [
+            "trapecio",
+            "area"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "altura",
+          "referencia": "5",
+          "keywords": [
+            "trapecio",
+            "area"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "media de las bases",
+          "referencia": "10",
+          "keywords": [
+            "trapecio",
+            "area"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m18",
+      "categoria": "matematicas",
+      "enunciado": "Un grifo llena 3/8 de un deposito en 45 min. ¿Cuantos minutos tarda en llenarlo entero?",
+      "referencia": "120",
+      "keywords": [
+        "grifo",
+        "fraccion",
+        "deposito"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "minutos empleados",
+          "referencia": "45",
+          "keywords": [
+            "grifo",
+            "fraccion"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "numerador de la fraccion",
+          "referencia": "3",
+          "keywords": [
+            "grifo",
+            "fraccion"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "denominador de la fraccion",
+          "referencia": "8",
+          "keywords": [
+            "grifo",
+            "fraccion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m19",
+      "categoria": "matematicas",
+      "enunciado": "Descuento del 35 % sobre 180 EUR. ¿Cuanto se paga?",
+      "referencia": "117",
+      "keywords": [
+        "descuento",
+        "precio",
+        "pago"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "importe descontado: 35 % de 180",
+          "referencia": "63",
+          "keywords": [
+            "descuento",
+            "precio"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "porcentaje",
+          "referencia": "35",
+          "keywords": [
+            "descuento",
+            "precio"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "precio de partida",
+          "referencia": "180",
+          "keywords": [
+            "descuento",
+            "precio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m20",
+      "categoria": "matematicas",
+      "enunciado": "Un viaje de 150 km a 75 km/h y 200 km a 100 km/h. ¿Velocidad media del viaje completo?",
+      "referencia": "87.5",
+      "keywords": [
+        "velocidad",
+        "media",
+        "viaje"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "kilometros totales",
+          "referencia": "350",
+          "keywords": [
+            "velocidad",
+            "media"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "horas totales",
+          "referencia": "4",
+          "keywords": [
+            "velocidad",
+            "media"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "horas del primer tramo",
+          "referencia": "2",
+          "keywords": [
+            "velocidad",
+            "media"
+          ]
+        }
+      ]
+    }
+  ]
+}

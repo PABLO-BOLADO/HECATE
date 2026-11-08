@@ -1,0 +1,37 @@
+{
+  "regla": "R92",
+  "adr": "docs/adr/0122-negative-control-v82.md",
+  "banco": "ciego-1-v82.json",
+  "semilla": 82,
+  "caida_minima": 0.05,
+  "ejes": {
+    "capacidad": {
+      "senal_real": 0.375,
+      "senal_con_barajado": 0.0,
+      "caida": 0.375,
+      "barajado": "tarea",
+      "desenlace": "efecto real"
+    },
+    "cobertura_coste": {
+      "senal_real": 0.410737,
+      "senal_con_barajado": 0.0,
+      "caida": 0.410737,
+      "barajado": "tarea",
+      "desenlace": "efecto real"
+    },
+    "coherencia": {
+      "senal_real": 0.375,
+      "senal_con_barajado": 0.520833,
+      "caida": -0.145833,
+      "barajado": "uso",
+      "desenlace": "efecto real (negativo)"
+    },
+    "versatilidad": {
+      "senal_real": 0.0,
+      "senal_con_barajado": 0.0,
+      "caida": 0.0,
+      "barajado": "categoria",
+      "desenlace": "fragil"
+    }
+  }
+}

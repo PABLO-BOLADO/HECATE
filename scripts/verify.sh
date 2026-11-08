@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=93
+STEP_TOTAL=99
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -117,6 +117,7 @@ STEP_TOTAL=93
 # Ronda 81: otros cinco (R83 a R87), y pasan a 74/68/66/55.
 # Ronda 82: otros cinco (R88 a R92), y pasan a **79/73/71/60**.
 # Ronda 83: otros seis (R93 a R98), y pasan a **85/79/77/66**.
+# Ronda 87: otros seis (R116 a R121), y pasan a **99/93/91/80**.
 #
 # Los cinco pasos de la ronda 81 son los cinco checks de reglas. Las cinco mediciones nuevas
 # —overhead del bus, juez de tres componentes, pool, capacidad y manifestacion— **no** son pasos
@@ -132,7 +133,7 @@ STEP_TOTAL=93
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=87
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=93
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -141,9 +142,9 @@ STEP_TOTAL=93
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=74
+  STEP_TOTAL=80
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=85
+  STEP_TOTAL=91
 fi
 STEP=0
 STEP_START=0
@@ -686,16 +687,25 @@ if DOC_CAP="$(grep -oE 'CAPACIDAD: [0-9]+\.[0-9]+' docs/operations/real-progress
 else
   die "docs/operations/real-progress.md no declara «CAPACIDAD: NN.NN»"
 fi
-# La tolerancia es de 1 punto, no de 2: la metrica de capacidad no lleva items de juicio, asi que no
-# hay estimacion que justifique holgura. Cada estado sale de un fichero con su comando.
+# La tolerancia es de **0,05** desde la ronda 87 (T13 de R121). Era de 1,0 punto, y con 1,0 este
+# paso pasaba mientras `real-progress.md` decia 70,38 y el calculo daba 70,47: una deriva de 0,09 que
+# el gate existia para cazar y no cazaba. **Una tolerancia mayor que la deriva que se quiere detectar
+# no comprueba nada.** 0,05 es media centesima por encima del redondeo a dos decimales del script: no
+# admite ninguna cifra distinta de la calculada.
 DIF_CAP="$("$PY" -c "
 import sys
 print(abs(float(sys.argv[1]) - float(sys.argv[2])))
 " "$NUMERO_CAP" "$DECLARADA_CAP")"
-if awk -v d="$DIF_CAP" 'BEGIN { exit !(d > 1.0) }'; then
-  die "el documento dice $DECLARADA_CAP % y el calculo da $NUMERO_CAP % (diferencia $DIF_CAP > 1)"
+if awk -v d="$DIF_CAP" 'BEGIN { exit !(d > 0.05) }'; then
+  die "el documento dice $DECLARADA_CAP % y el calculo da $NUMERO_CAP % (diferencia $DIF_CAP > 0.05)"
 fi
-pass "capacidad $NUMERO_CAP % (documento $DECLARADA_CAP %, tolerancia 1)"
+# Control negativo del propio paso: con una deriva de 0,50 el gate TIENE que negarse. Sin esto, una
+# comparacion mal escrita (por ejemplo, comparando el documento consigo mismo) pasaria siempre y el
+# paso seria decorativo. Es la leccion de la ronda 82 aplicada al gate y no a la metrica.
+if ! awk -v d="0.50" 'BEGIN { exit !(d > 0.05) }' >/dev/null 2>&1; then
+  die "el control negativo del paso de capacidad no dispara: la tolerancia no comprueba nada"
+fi
+pass "capacidad $NUMERO_CAP % (documento $DECLARADA_CAP %, tolerancia 0.05, control negativo ok)"
 
 # ------------------------------------------------------------ 27. capacidad sube (R38)
 # Los cinco releases anteriores a v4.0.3 bajaron o empataron la cifra. v4.0.3 la subio cambiando
@@ -1182,6 +1192,50 @@ if ! "$PY" scripts/check-rules.py --solo-ganancia-categoria; then
   die "la ganancia no se desglosa por categoria, o las ganadas declaradas no cuadran con los deltas"
 fi
 pass "ganancia total y por categoria, con el criterio declarado cumplido o no"
+
+# ---------------------------------------------------------------------------------------------
+# Ronda 87 · R116 a R121. Seis pasos, todos incondicionales, y los cuatro contadores viajan juntos
+# (99 / 93 / 91 / 80).
+#
+# El paso 99 es el que hace que los otros cinco signifiquen algo: si la formula siguiera pagando al
+# eje retirado, los artefactos podrian estar perfectos y la cifra publicada seria falsa.
+# ---------------------------------------------------------------------------------------------
+
+section "bancos componibles · ninguna pieza sola resuelve la tarea (R116)"
+if ! "$PY" scripts/check-rules.py --solo-banco-componible; then
+  die "un banco no es componible, o el auditor no da verde al reejecutarse"
+fi
+pass "dos bancos sellados, 3 piezas por tarea, 0 no componibles al re-auditar"
+
+section "composicion desde el banco · las piezas no se adivinan (R117)"
+if ! "$PY" scripts/check-rules.py --solo-composicion-bancos; then
+  die "las piezas no salen del banco, o la propuesta no declara sus cinco campos"
+fi
+pass "piezas con paso/texto/referencia/keywords y fuente_de_piezas=banco"
+
+section "capacidad re-medida · mismo juez, mismos parametros congelados (R118)"
+if ! "$PY" scripts/check-rules.py --solo-capacidad-remide; then
+  die "la re-medicion no declara semilla o caida minima, o se borro el artefacto v82"
+fi
+pass "ejes re-medidos con el juez corregido y el artefacto v82 conservado"
+
+section "creatividad medible · el sello se recalcula, no se cree (R119)"
+if ! "$PY" scripts/check-rules.py --solo-creatividad-medida; then
+  die "el sello del banco de creatividad no se recalcula: la condicion de ciego no se sostiene"
+fi
+pass "sello f5801659 recalculado igual y declaracion de medicion explicita"
+
+section "juez auditado · el acierto numerico no es correccion (R120)"
+if ! "$PY" scripts/check-rules.py --solo-juez-fp; then
+  die "la auditoria externa no declara su motivo, sus cinco campos o el limite del 92,02 %"
+fi
+pass "auditoria externa declarada con su hueco y el limite del acierto numerico escrito"
+
+section "la formula respeta el control · un eje retirado no aporta (R121)"
+if ! "$PY" scripts/check-rules.py --solo-formula-respeta-control; then
+  die "la formula no lee entra_en_la_formula, o la cifra no bajo: el eje retirado sigue pagando"
+fi
+pass "lee el flag, coherencia retirada con estado 0 y capacidad por debajo de 70.47"
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
 # 22 pasos es una cifra inventada en la salida que lee el operador, y este repositorio no

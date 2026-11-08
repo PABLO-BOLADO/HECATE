@@ -7,6 +7,66 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.5] - 2026-11-09
+
+> **La ronda no busca capacidad: busca que el instrumento deje de mentir y que el banco tenga piezas.**
+> La cifra **baja** de 70,47 a **68,92** en dos actos y los dos se publican. El eje de `coherencia`
+> llevaba aportando **1,125 puntos** con su propio control negativo en `efecto real (negativo)` —la
+> señal es peor que el azar— porque la fórmula leía `estado` y nunca `entra_en_la_formula`. Y el eje
+> de capacidad valía 0,4444 medido con el juez que leía el último número; con el juez que lee la
+> respuesta final vale **0,3750**. Ningún ticket ha empeorado el binario: lo que cambió es **qué se
+> cuenta y con qué se mide**.
+
+### Cambiado
+
+- **`compute-capacity.py` lee `entra_en_la_formula`** (R121). Un eje cuyo control lo retira aporta
+  **0** y su fuente lo dice con esas palabras. El peso **no se redistribuye**: repartirlo subiría la
+  cifra por haber quitado un sumando. Un flag ausente cuenta como `true` y lo declara; el desenlace
+  manda sobre el flag si los dos discrepan.
+- **Tolerancia del paso 26: 1,0 → 0,05**, con control negativo del propio paso. Con 1,0 el gate
+  pasaba mientras `real-progress.md` decía 70,38 y el cálculo daba 70,47.
+- **Tres ejes se recablean a `eje-*-v87.json`**, re-medidos con el juez corregido. `cobertura_coste`
+  **no** se recablea: su artefacto `v86` es el único que lleva el recableado del numerador a
+  `sintesis_por_tipo` (R113), y el genérico lo desharía en silencio.
+- **`measure-ejes-v82.py` y `build-ejes-v82.py` aceptan `--salida`**, para re-medir sin reescribir un
+  artefacto fechado.
+
+### Añadido
+
+- **Dos bancos componibles** (R116): `banco-matematicas-v87.json` y `banco-razonamiento-v87.json`,
+  20 tareas cada uno, 3 piezas por tarea con su partición escrita a mano, **0 no componibles** al
+  auditar. Sellados antes de medir.
+- **`scripts/check-banco-componible.py`** (R116): audita la estructura y declara **lo que no**
+  comprueba —que una célula sola no resuelva la tarea es medición, no auditoría—.
+- **`scripts/measure-banco-creatividad.py`** (R119): adaptador fino sobre `measure-emergence.py` que
+  verifica el sello antes de medir.
+- **Seis pasos nuevos** en el gate, 94 a 99 (R116 a R121). Contadores **99 / 93 / 91 / 80**.
+- **Cuatro tests nuevos** de R121 en `tests/python/test_capacity.py`, entre ellos el que comprueba
+  que el mismo `estado: 1.0` **sí** suma con el flag a `true`: sin él, el test del flag se satisface
+  devolviendo siempre cero.
+
+### Corregido
+
+- **Un test inestable que no era del test.** `un_anuncio_de_gossip_hace_que_el_router_conozca_al_par`
+  esperaba `502` y recibió **`200`** con el JSON de un par falso **ajeno**. El puerto `65000` está
+  dentro del rango efímero de Windows (**49152–65535**), así que otro test que hace `bind(0)` puede
+  recibirlo: el reenvío "a un puerto cerrado" acertaba el par de otro test. Arreglado **sin marcar
+  nada** (R9): un helper retiene el puerto y cierra sin hablar HTTP. Determinista, 0,23 s y **cinco
+  corridas seguidas en verde** (ADR 0152).
+- **El sello del banco de creatividad ahora se recalcula.** La construcción del ADR 0141 usa JSON
+  compacto (`separators=(",", ":")`); con los separadores por defecto de `json.dumps` el sha256 no
+  reproducía `f5801659…`, así que el sello publicado no era comprobable. Es el mismo defecto que el
+  ADR 0150 con otra ropa: una afirmación sin el comando que la comprueba.
+- **ADR 0150**: errata del ADR 0141, cuya condición decía «el script existe y el banco está sellado —
+  las dos cosas ciertas hoy». El banco sí; el script no existía.
+
+### Declarado, no medido
+
+Cuatro huecos llevan `medido: false` con su motivo y una `propuesta_con_ADR` de cinco campos, en vez
+de un número inventado: la auditoría externa del juez (21 etiquetas humanas a ciegas), la medición de
+composición (240 generaciones) y la de creatividad (120). El cuarto, la versatilidad, sigue bloqueado
+por hardware.
+
 ## [4.3.4] - 2026-11-09
 
 > **Los tres defectos que `4.3.3` dejó declarados están ahora medidos, y dos de las tres mediciones

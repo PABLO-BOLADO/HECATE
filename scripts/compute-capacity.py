@@ -440,19 +440,83 @@ EJES_DE_MANIFESTACION: dict[str, str] = {
 #: Artefacto por eje. **Uno por eje**, no un consolidado: R89 exige la ruta pedida, y separarlos
 #: permite que un eje este medido y otro no sin que la formula invente el que falta.
 #:
-#: `cobertura_coste` apunta a la version v86 porque el numerador ya cuenta con `sintesis_por_tipo`
-#: en vez de con `seleccion` (R113). El `v82` se conserva en el arbol: es el que sostiene la cifra
-#: publicada de `v4.3.3` y borrarlo dejaria el release anterior sin fuente.
+#: # Por que tres apuntan a `v87` y uno a `v86`
+#:
+#: La ronda 87 re-midio los ejes con el juez corregido (R118) y escribio `eje-*-v87.json`. Tres de
+#: los cuatro se recablean a esa medicion: su unico insumo es el juez, asi que la cifra nueva es la
+#: correcta y la vieja estaba medida con otro instrumento.
+#:
+#: **`cobertura_coste` no se recablea**, y no es un olvido: `eje-cobertura-v86.json` es el unico que
+#: lleva el **recableado del numerador a `sintesis_por_tipo`** (R113, ADR 0140). El artefacto que
+#: produce `build-ejes-v82.py --salida=v87` para ese eje usa la formula generica
+#: `min(1, resueltas/1000tok del tejido / del router)` sobre `seleccion`, que es justo lo que R113
+#: sustituyo. Recablearlo a `v87` **desharia R113 en silencio** y la cifra subiria por haber
+#: empeorado la medicion. Ese artefacto ya se midio con el juez corregido:
+#: `build-eje-cobertura-v86.py`
+#: instancia `TaskJudge()` y se ejecuto despues del arreglo de la ronda 86.
+#:
+#: Los artefactos `v82` se conservan en el arbol: son la fuente de la cifra publicada de `v4.3.3`
+#: y `v4.3.4`, y borrarlos dejaria los releases anteriores sin fuente.
 ARTEFACTOS_DE_EJE: dict[str, str] = {
-    "capacidad_solo_tejido": "eje-capacidad-v82.json",
+    "capacidad_solo_tejido": "eje-capacidad-v87.json",
     "cobertura_coste": "eje-cobertura-v86.json",
-    "coherencia": "eje-coherencia-v82.json",
-    "versatilidad": "eje-versatilidad-v82.json",
+    "coherencia": "eje-coherencia-v87.json",
+    "versatilidad": "eje-versatilidad-v87.json",
 }
 
 
+#: Desenlaces de R75 que **retiran** un eje de la formula (R121, ADR 0149).
+#:
+#: `artefacto` significa que la senal desaparece cuando se cambia el control. `efecto real
+#: (negativo)` significa que la senal existe y va **en contra**: el eje mide peor que el azar, asi
+#: que sumarlo seria pagar por una capacidad demostrada inexistente. `sin control` significa que
+#: nadie lo ha comprobado, y lo no comprobado no suma.
+#:
+#: `fragil` **no** esta aqui a proposito: un efecto debil en la direccion correcta es informacion, y
+#: `build-ejes-v82.py:100` lo cuenta. La prosa de R121 lo lista entre los retirables y esa
+#: discrepancia se resuelve leyendo el flag, que es la fuente unica (ADR 0149 §3).
+DESENLACES_QUE_RETIRAN: frozenset[str] = frozenset(
+    {"artefacto", "efecto real (negativo)", "sin control"}
+)
+
+
+def fuente_retirada_por_control(fichero: str, datos: dict) -> tuple[float, str]:
+    """Estado 0 para un eje que su propio control negativo ha retirado (R121, ADR 0149).
+
+    # Por que el estado es 0 y no se quita el item
+
+    Un eje retirado que desaparece de la tabla deja de verse, y lo que no se ve no se audita. El
+    item sigue con estado 0 y el motivo al lado: quien lee la tabla ve **que** eje no cuenta y
+    **por que**. El peso tampoco se redistribuye entre los otros tres: repartirlo subiria la cifra
+    por haber quitado un sumando, que es el error de la ronda 82 con otro nombre.
+
+    # Por que el desenlace manda sobre el flag
+
+    El flag lo escribe `build-ejes-v82.py`, y si algun dia un artefacto llega con `artefacto` de
+    desenlace y el flag a `true`, el control gana: un eje que ha demostrado que no mide no suma por
+    un campo mal escrito. El caso contrario (flag `false` y desenlace positivo) tambien retira,
+    porque el flag es la decision explicita de quien midio.
+
+    Args:
+        fichero: nombre del artefacto, para la fuente.
+        datos: contenido del artefacto del eje.
+
+    Returns:
+        El par `(0.0, fuente)` con el motivo escrito.
+    """
+    desenlace = datos.get("desenlace")
+    estado = datos.get("estado")
+    motivo = (
+        f"examples/{fichero} -> RETIRADO por su control: desenlace '{desenlace}' "
+        f"(estado medido {estado}, aporta 0 por R121)"
+    )
+    if datos.get("entra_en_la_formula") is not False and desenlace in DESENLACES_QUE_RETIRAN:
+        motivo += " [flag ausente o contradictorio: manda el desenlace]"
+    return 0.0, motivo
+
+
 def medida_de_manifestacion() -> dict[str, tuple[float, str]]:
-    """Los cuatro ejes de manifestacion, leidos de un artefacto por eje (R88, ADR 0118).
+    """Los cuatro ejes de manifestacion, leidos de un artefacto por eje (R88, ADR 0118, R121).
 
     # Por que un artefacto por eje y no uno solo
 
@@ -465,6 +529,22 @@ def medida_de_manifestacion() -> dict[str, tuple[float, str]]:
     El campo `estado`, que es un numero en `[0, 1]` y **lo calcula el script de medicion**, no esta
     funcion. Asi el criterio de normalizacion vive junto a la medicion que lo produce y no se
     puede cambiar desde aqui sin cambiar la medicion.
+
+    # El control negativo decide si el eje suma (R121, ADR 0149)
+
+    Hasta la ronda 86 esta funcion leia `estado` y nada mas. El artefacto de cada eje trae
+    `entra_en_la_formula`, escrito por `build-ejes-v82.py` a partir de su desenlace de R75, y la
+    formula **no lo consultaba**: el campo era documentacion, no un control. El resultado era que
+    `coherencia`, cuyo control sale `efecto real (negativo)` —senal peor que el azar—, aportaba
+    1,125 puntos igual.
+
+    Ahora el flag gobierna. Tres casos:
+
+    - `entra_en_la_formula` es `false` -> estado 0 y el motivo escrito.
+    - El desenlace esta en `DESENLACES_QUE_RETIRAN` aunque el flag diga `true` -> estado 0 igual:
+      manda el control, no el campo.
+    - El flag no existe (artefacto antiguo) -> cuenta como `true` y la fuente lo dice, para que una
+      ausencia no se confunda con una decision.
 
     # Cuando falta el artefacto
 
@@ -485,11 +565,21 @@ def medida_de_manifestacion() -> dict[str, tuple[float, str]]:
         if "estado" not in datos:
             resultado[clave] = fuente_ausente(f"{fichero} sin campo 'estado'")
             continue
+
+        # R121: el control negativo manda sobre el estado medido.
+        retirado_por_flag = datos.get("entra_en_la_formula") is False
+        retirado_por_desenlace = str(datos.get("desenlace") or "") in DESENLACES_QUE_RETIRAN
+        if retirado_por_flag or retirado_por_desenlace:
+            resultado[clave] = fuente_retirada_por_control(fichero, datos)
+            continue
+
         fuente = f"examples/{fichero}"
         if datos.get("banco"):
             fuente += f" -> banco {datos['banco']}"
         if datos.get("sellado"):
             fuente += " (sellado)"
+        if "entra_en_la_formula" not in datos:
+            fuente += " [sin flag: cuenta como true]"
         resultado[clave] = (acotar(float(datos[campo])), fuente)
     return resultado
 

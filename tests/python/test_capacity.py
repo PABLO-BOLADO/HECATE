@@ -26,7 +26,13 @@ RAIZ = Path(__file__).resolve().parents[2]
 SCRIPT = RAIZ / "scripts" / "compute-capacity.py"
 
 #: Tolerancia entre la cifra del documento y la que calcula el script.
-TOLERANCIA = 1.0
+#:
+#: Bajo de 1,0 a **0,05** en la ronda 87 (T13). Con 1,0 el gate pasaba con
+#: `real-progress.md` diciendo 70,38 y el calculo dando 70,47 — una deriva de 0,09 que el propio
+#: gate estaba disenado para cazar y no cazaba. La tolerancia tiene que ser menor que la deriva que
+#: se quiere detectar, o no comprueba nada. 0,05 es media centesima por encima del redondeo a dos
+#: decimales que hace el script: no admite ninguna cifra distinta.
+TOLERANCIA = 0.05
 
 
 def _modulo() -> ModuleType:
@@ -366,3 +372,132 @@ def test_el_reparto_de_pesos_no_es_el_que_produce_la_cifra() -> None:
 def _con_estado(item: object, estado: float) -> object:
     """Copia un ítem con otro estado, para los controles negativos."""
     return type(item)(clave=item.clave, peso=item.peso, estado=estado, fuente=item.fuente)
+
+
+# ---------------------------------------------------------------------------------------------
+# R121 / ADR 0149 · el control negativo de un eje decide si ese eje suma
+#
+# Los tres tests comparten la misma construccion: un artefacto minimo escrito en `tmp_path`, con
+# `EJEMPLOS` apuntado ahi por `monkeypatch`. No se tocan los artefactos reales, asi que los tests
+# no dependen de que la ronda este medida ni de que coherencia siga retirada.
+# ---------------------------------------------------------------------------------------------
+
+#: Los nombres no se escriben aqui: se leen de `ARTEFACTOS_DE_EJE` del propio modulo. Cuando la
+#: ronda 87 movio tres ejes de `v82` a `v87`, estos tests se rompieron por llevar los nombres
+#: escritos a mano — un test que se rompe porque la version del artefacto cambio no esta probando
+#: la logica, esta probando un nombre de fichero. Derivandolos, el test sigue midiendo el mecanismo.
+
+
+def _nombres_de_ejes(modulo: ModuleType) -> dict[str, str]:
+    """Fichero de artefacto por clave de eje, tal como los busca la formula."""
+    return dict(modulo.ARTEFACTOS_DE_EJE)
+
+
+def _escribir_ejes(tmp_path: Path, **coherencia: object) -> None:
+    """Escribe los cuatro artefactos; el de coherencia es el que varia en los tres tests.
+
+    Los otros tres van a estado 0 para que la unica aportacion posible sea la de coherencia: si el
+    total sube, sube por ella y por nada mas.
+    """
+    for clave, fichero in _nombres_de_ejes(_modulo()).items():
+        datos: dict[str, object] = {
+            "estado": 0.0,
+            "desenlace": "efecto real",
+            "entra_en_la_formula": True,
+        }
+        if clave == "coherencia":
+            datos.update(coherencia)
+        (tmp_path / fichero).write_text(json.dumps(datos), encoding="utf-8")
+
+
+def _fila_de_coherencia(modulo: ModuleType) -> str:
+    """Nombre del artefacto que la formula usa para coherencia, en el estado actual del modulo."""
+    return _nombres_de_ejes(modulo)["coherencia"]
+
+
+def _suma_de_coherencia(modulo: ModuleType) -> float:
+    """Estado con el que coherencia entra en la formula, leido de `medida_de_manifestacion`."""
+    return modulo.medida_de_manifestacion()["coherencia"][0]
+
+
+def test_un_eje_retirado_por_su_control_no_suma_aunque_valga_uno(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test (a) de R121: `entra_en_la_formula: false` con `estado: 1.0` aporta CERO.
+
+    Es el defecto D1 de la ronda 87 en una linea. Antes de esta ronda la funcion leia `estado` y
+    nada mas, asi que este artefacto aportaba el peso entero de coherencia (3 puntos) mientras su
+    propio control decia que no debia aportar nada.
+    """
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "EJEMPLOS", tmp_path)
+    _escribir_ejes(
+        tmp_path,
+        estado=1.0,
+        desenlace="efecto real (negativo)",
+        entra_en_la_formula=False,
+    )
+    assert _suma_de_coherencia(modulo) == 0.0
+
+
+def test_un_eje_con_control_a_favor_si_suma(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test (b) de R121: el mismo `estado: 1.0` con el flag a `true` **sí** suma.
+
+    Sin este test, el anterior se satisface devolviendo siempre 0. Los dos juntos comprueban que
+    lo que gobierna es el flag y no una constante.
+    """
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "EJEMPLOS", tmp_path)
+    _escribir_ejes(
+        tmp_path,
+        estado=1.0,
+        desenlace="efecto real",
+        entra_en_la_formula=True,
+    )
+    assert _suma_de_coherencia(modulo) == pytest.approx(1.0)
+
+
+def test_un_artefacto_sin_flag_cuenta_como_true_y_lo_dice(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test (c) de R121: sin flag, el eje cuenta — y la fuente lo declara.
+
+    Un artefacto escrito antes de la ronda 87 no trae el campo. Se acepta como `true` para no
+    romper la serie historica, pero **no se calla**: la fuente lo dice con esas palabras, porque una
+    ausencia no es una decision y confundirlas dejaria el control sin efecto retroactivo.
+    """
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "EJEMPLOS", tmp_path)
+    _escribir_ejes(tmp_path, estado=0.5, desenlace="efecto real")
+    # `_escribir_ejes` escribe el flag; se borra para simular el artefacto antiguo.
+    ruta = tmp_path / _fila_de_coherencia(_modulo())
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    datos.pop("entra_en_la_formula")
+    ruta.write_text(json.dumps(datos), encoding="utf-8")
+
+    estado, fuente = modulo.medida_de_manifestacion()["coherencia"]
+    assert estado == pytest.approx(0.5)
+    assert "sin flag" in fuente
+
+
+def test_un_desenlace_negativo_retira_aunque_el_flag_diga_true(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """R121 §"el desenlace manda sobre el flag": un control en contra no se anula con un campo.
+
+    Si alguien escribe `entra_en_la_formula: true` en un artefacto cuyo desenlace es `artefacto`, el
+    eje no suma igual. El caso contrario dejaria el control a merced de un booleano mal puesto.
+    """
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "EJEMPLOS", tmp_path)
+    _escribir_ejes(
+        tmp_path,
+        estado=0.9,
+        desenlace="efecto real (negativo)",
+        entra_en_la_formula=True,
+    )
+    estado, fuente = modulo.medida_de_manifestacion()["coherencia"]
+    assert estado == 0.0
+    assert "contradictorio" in fuente

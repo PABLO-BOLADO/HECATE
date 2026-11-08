@@ -1,0 +1,40 @@
+{
+    "generado_por": "mano · ronda 87 (T38)",
+    "reglas": [
+        "R117",
+        "R51",
+        "R72"
+    ],
+    "adr": "docs/adr/0145-no-heuristic-decomposer.md",
+    "medido": false,
+    "fuente_de_piezas": "banco",
+    "motivo_de_no_medir": "la medicion de composicion sobre los bancos componibles exige 240 generaciones (40 tareas x 6 metodos) y esta ronda no las corre. El banco se entrega sellado y auditado; la medicion queda como propuesta_con_ADR.",
+    "propuesta_con_ADR": {
+        "que_se_propone": "medir los seis metodos (seleccion, concatenacion en orden, concatenacion por soporte, sintesis_por_tipo, composicion_por_pasos y permutacion) sobre los dos bancos componibles, con las piezas leidas del banco y no de una heuristica",
+        "por_que_no_se_hace_ahora": "240 generaciones de inferencia con seis celdas; la ronda 87 se declaro sin presupuesto de generacion porque su objetivo es que el instrumento deje de mentir, no mover capacidad",
+        "que_haria_falta": "un turno con el motor disponible: scripts/measure-emergence.py --banco examples/banco-matematicas-v87.json --reanudar y lo mismo con razonamiento",
+        "criterio_de_cierre": "una tabla por categoria con delta y p sobre la interseccion, mas las tres ablaciones (quitar una pieza, quitar una celda, permutar el orden). Si permutar no degrada, lo que gana es la longitud y la composicion se falsa",
+        "que_se_entrega_hoy": "los dos bancos sellados (sello 70886bcd... y f7323aca...), 0 no componibles de 20 en cada uno, con 3 piezas por tarea y la particion ordenada"
+    },
+    "ablaciones_obligatorias": [
+        "quitar una pieza: si la respuesta no empeora, la pieza no se usaba",
+        "quitar una celda: si no empeora, la composicion no necesitaba el pool",
+        "permutar el orden: si NO degrada, lo que gana es la longitud, no la composicion"
+    ],
+    "bancos": {
+        "matematicas": {
+            "fichero": "examples/banco-matematicas-v87.json",
+            "tareas": 20,
+            "sello": "70886bcdc21ac645",
+            "componible": true,
+            "no_componibles": 0
+        },
+        "razonamiento": {
+            "fichero": "examples/banco-razonamiento-v87.json",
+            "tareas": 20,
+            "sello": "f7323aca28503ea8",
+            "componible": true,
+            "no_componibles": 0
+        }
+    }
+}

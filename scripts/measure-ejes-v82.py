@@ -349,7 +349,19 @@ def desenlace(real: float, barajado: float, eje: str) -> str:  # noqa: PLR0911
 
 
 def main() -> int:
-    """Mide los dos bancos, aplica los cuatro controles y escribe los artefactos."""
+    """Mide los dos bancos, aplica los cuatro controles y escribe los artefactos.
+
+    # Por que `--salida`
+
+    La ronda 87 (R118) re-mide los mismos bancos con el juez corregido y **no puede** reescribir
+    `ejes-ciegos-v82.json`: ese artefacto es la fuente de la cifra publicada de `v4.3.4` y un
+    artefacto fechado no se reescribe. `--salida v87` escribe `ejes-ciegos-v87.json` al lado, sin
+    tocar el `v82`, y los dos conviven con el juez que los produjo declarado en cada uno.
+    """
+    solo_salida = next(
+        (a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--salida=")),
+        "v82",
+    )
     tareas, respuestas = cargar()
     entorno = {"juez": TaskJudge(), "tareas": tareas, "respuestas": respuestas}
 
@@ -423,14 +435,17 @@ def main() -> int:
         "caida_minima": CAIDA_MINIMA,
         "ejes": controles,
     }
-    (EJEMPLOS / "control-negativo-v82.json").write_text(
+    (EJEMPLOS / f"control-negativo-{solo_salida}.json").write_text(
         json.dumps(resultado["control_negativo"], ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    (EJEMPLOS / "ejes-ciegos-v82.json").write_text(
+    (EJEMPLOS / f"ejes-ciegos-{solo_salida}.json").write_text(
         json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    print("\nescritos examples/control-negativo-v82.json y examples/ejes-ciegos-v82.json")
+    print(
+        f"\nescritos examples/control-negativo-{solo_salida}.json "
+        f"y examples/ejes-ciegos-{solo_salida}.json"
+    )
     return 0
 
 
