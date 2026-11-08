@@ -27,6 +27,16 @@
 #   bash scripts/gate-worktree.sh --check         # solo verifica, no empuja
 #   bash scripts/gate-worktree.sh --autoprueba    # demuestra que ignora el arbol principal
 #   bash scripts/gate-worktree.sh --limpiar       # quita el worktree
+#
+# # El coste de `--push`, medido
+#
+# `--push` verifica en el worktree y despues empuja, y el hook `pre-push` **vuelve a verificar**
+# porque R109 pide que la puerta sea el push. Son dos corridas completas: 2 x 27-45 min.
+#
+# Para una sola corrida esta `git push` a secas. Desde que el hook exige `git status --porcelain`
+# vacio (R122), el arbol limpio *es* el commit, asi que verificar el arbol es verificar lo que se
+# publica -- que es exactamente lo que `--check` demuestra por el otro camino. `--push` se queda
+# para cuando se quiere el aislamiento demostrado antes de tocar la red, pagando las dos.
 set -Eeuo pipefail
 
 RAIZ="$(git rev-parse --show-toplevel)"
@@ -160,13 +170,22 @@ case "${1:---check}" in
     printf 'worktree quitado\n'
     ;;
 
-  --check|--push)
+  --check | --push)
+    ACCION="$1"
+    shift
     COMMIT="$(git rev-parse HEAD)"
     verificar_en_worktree "$COMMIT" || exit 1
-    if [[ "${1:-}" == "--push" ]]; then
+    if [[ "$ACCION" == "--push" ]]; then
       printf '\npuerta en verde sobre %s: empujando\n\n' "${COMMIT:0:12}"
-      # El push va desde el ARBOL PRINCIPAL, que puede tener cambios: lo que se publica es el
-      # commit, y el hook volvera a verificar -- pero ya sabemos que ese commit pasa.
+      # `shift` arriba no es cosmetico: sin el, `$@` seguia llevando `--push` y esta linea
+      # ejecutaba `git push --push`, que git interpreta como la abreviatura de `--push-option` y
+      # contesta «option `push-option' requires a value». La puerta terminaba en VERDE y el push
+      # moria despues, con lo que el precio era una corrida entera por un guion de mas. Es el mismo
+      # defecto que tenia `push-lock.sh`, en el otro script que empuja.
+      #
+      # El push va desde el ARBOL PRINCIPAL: lo que se publica es el commit, y el hook vuelve a
+      # verificar -- pero ahora sobre un arbol que tiene que estar limpio (R122), asi que verifica
+      # lo mismo que se acaba de verificar aqui.
       git push "$@"
     fi
     ;;
