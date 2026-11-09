@@ -9,8 +9,8 @@
   "python_tests": 915,
   "verify_steps": 113,
   "verify_steps_without_rust": 108,
-  "docs_count": 678,
-  "adr_count": 161,
+  "docs_count": 682,
+  "adr_count": 162,
   "control_plane_crates": 10,
   "quality_bench_tasks": 140
 }

@@ -13,7 +13,7 @@ respuestas reales con **cero generaciones nuevas** (R124).
 ## Los artefactos, uno por uno
 
 | ticket | estado | artefacto | qué es | est. h | real h | desvío |
-|---|---|---|---|---:|---:|---:|
+| --- | --- | --- | --- | ---: | ---: | ---: |
 | **T22** · el protocolo del verificador | `cerrado` | [`verificador-protocolo-v89.md`](verificador-protocolo-v89.md) | las tres condiciones, el alcance y las prohibiciones | 0,75 | 0,5 | −33 % |
 | **T23** · verificador de matemáticas | `cerrado` | [`verificador_matematicas.py`](../../python/hecate/runtime/verificador_matematicas.py) | cuenta, rango y reparto, sin `eval` | 1,50 | 1,5 | 0 % |
 | **T24** · verificador de razonamiento | `cerrado` | [`verificador_razonamiento.py`](../../python/hecate/runtime/verificador_razonamiento.py) | conclusión, contradicción, circularidad | 1,50 | 1,5 | 0 % |
@@ -37,7 +37,7 @@ respuestas reales con **cero generaciones nuevas** (R124).
 ## Las cifras de la fase
 
 | medición | valor |
-|---|---|
+| --- | --- |
 | tareas medidas | **100** × 3 células, respuestas reales |
 | `seleccion` / `consenso_numerico` / `verificacion_cruzada` | **37 / 35 / 37** |
 | `resueltas_totales` | **37** |
@@ -78,7 +78,7 @@ Todos son del instrumento y todos dejaban la cifra **alta** o **a cero** por el 
 
 Y un séptimo, de criterio:
 
-7. **El veredicto se calculaba con la ablación equivocada.** Usaba «alguna ablación degrada», y la de
+1. **El veredicto se calculaba con la ablación equivocada.** Usaba «alguna ablación degrada», y la de
    una sola célula siempre degrada poco (37 → 35) porque mide el **pool**. Eso declaraba `efecto_real`
    a un método que no hace nada. Ahora decide **solo** la ablación que quita el verificador, y el
    resultado es el honesto: **`fragil`**.
@@ -86,7 +86,7 @@ Y un séptimo, de criterio:
 ## Lo que se falsó, con su tabla
 
 | predicción | criterio | medido | veredicto |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **P1** verificación ≥ consenso + 0,05 en matemáticas | Δ < +0,02 → no hay efecto | **18 vs 18 → Δ 0** | **falsada** |
 | **P2** versatilidad 0,0000 → 0,5000 | sigue en 0 → hace falta mejor pool | **0,2 (1 de 5)** | **no cumplida** |
 

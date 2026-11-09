@@ -12,7 +12,7 @@ confirma sin que la corrijan**. No se promedia nada y no se elige por nota.
 ## 2 · Las tres condiciones, y por qué las tres son obligatorias
 
 | condición | qué impide | qué pasaría sin ella |
-|---|---|---|
+| --- | --- | --- |
 | `verifica_interno(A)` | que se acepte una respuesta que se contradice a sí misma | se aceptaría una cuenta que no cierra |
 | `corroboraciones >= 1` | que esto sea una selección con un filtro | sería `seleccion` con otro nombre |
 | la candidata **no queda en minoría** | que gane la de mayor confianza aunque la corrijan | la confianza declarada se convierte en verdad |
@@ -29,7 +29,7 @@ corroboraciones >= 1   y   corroboraciones >= contradicciones
 ```
 
 | reparto | ¿compone? | por qué |
-|---|---|---|
+| --- | --- | --- |
 | 1 corrobora, 0 contradicen | **sí** | contraste real |
 | 2 corroboran, 1 contradice | **sí** | la mayoría corrige a la discrepante |
 | 1 corrobora, 1 contradice | **no** | un empate no es una corrección |
@@ -38,7 +38,7 @@ corroboraciones >= 1   y   corroboraciones >= contradicciones
 ## 3 · Las tres cosas que el verificador no puede hacer
 
 | prohibido | por qué | cómo se comprueba |
-|---|---|---|
+| --- | --- | --- |
 | leer `referencia` de la tarea | sería un **oráculo**: acertaría en el banco y no trasladaría nada | test que lee el **texto** de `verificador*.py` y exige 0 coincidencias, con la palabra construida por concatenación para que no se acuse a sí mismo |
 | leer `keywords` de la tarea | idem | idem, un caso por palabra |
 | devolver la respuesta de una célula y llamarlo intersticio | viola R95 | `celulas_usadas` se publica **por tarea** y vale **1** cuando no hubo contraste |
@@ -101,7 +101,7 @@ publicar como criterio.
 `examples/verificacion-v89.json`, una fila por tarea, con `celulas_usadas` **entero**:
 
 | campo | qué es |
-|---|---|
+| --- | --- |
 | `celulas_usadas` | cuántas células **sostienen** la respuesta aceptada. Vale **1** si no compone |
 | `celulas_contrastadas` | cuántas se **miraron**. No suma, y va aparte para que la diferencia se vea |
 | `corroboraciones` / `contradicciones` | el reparto del contraste |
@@ -116,7 +116,7 @@ numerador, que es el error de la ronda 80.
 ## 7 · La tabla de cierre, con sus dos columnas
 
 | columna | qué cuenta |
-|---|---|
+| --- | --- |
 | `resueltas_totales` | lo que el método resuelve, con una célula o con varias |
 | **`resueltas_con_2_o_mas_celulas`** | lo que resuelve **contrastando**: lo único que cuenta para R95 |
 
@@ -128,7 +128,7 @@ resultado es tejido y cuánto es router.
 Sobre las **respuestas reales** de `examples/emergence-raw.json` (100 tareas × 3 células):
 
 | política | resueltas |
-|---|---:|
+| --- | ---: |
 | `seleccion` | **37** |
 | `verificacion_cruzada` | **37** |
 | `consenso_numerico` | 35 |

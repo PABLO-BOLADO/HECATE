@@ -174,6 +174,13 @@ ignore = [
 # mete saltos en mitad de una frase. El limite de 100 sigue vigente para el codigo.
 "scripts/measure-verificacion-v89.py" = ["E501", "PLR0915"]
 "scripts/ablaciones-verificacion-v89.py" = ["E501", "PLR0915"]
+# Los tres medidores del pool declaran en su docstring de donde salen las respuestas, con que
+# protocolo se midio la celula nueva y que se compara. Esa prosa va dentro del fichero a proposito:
+# el artefacto que lee el operador es el `.json` y el `.md`, y partir estas lineas a 100 columnas
+# mete saltos en mitad de una frase. El limite sigue vigente para el codigo.
+"scripts/measure-pool-v89.py" = ["E501", "PLR0915"]
+"scripts/measure-celula-1.5b-v89.py" = ["E501"]
+"scripts/decide-pool-1.5b-v89.py" = ["E501"]
 # El banco de creatividad es un fichero de **datos en prosa**: veinte enunciados en español que no se
 # pueden partir a 100 columnas sin meter un salto de linea en mitad de una tarea del banco publicado.
 # El artefacto que lee el operador es el `.json`, no el `.py`.

@@ -21,13 +21,13 @@ Sobre **respuestas reales** de `examples/emergence-raw.json` (100 tareas × 3 c�
 generaciones nuevas.**
 
 | política | resueltas | células que sostienen |
-|---|---:|---|
+| --- | ---: | --- |
 | `seleccion` | **37** | 1 |
 | `consenso_numerico` | 35 | n |
 | **`verificacion_cruzada`** | **37** | 1 en 97 tareas, 3 en 3 |
 
 | ablación | resueltas | degradación |
-|---|---:|---:|
+| --- | ---: | ---: |
 | **`sin_verificador`** | **37** | **0** |
 | `una_sola_celula` | 35 | +2 (mide el pool) |
 | `permutando` (control) | 37 | 0 |
@@ -67,7 +67,7 @@ mitad de «suma» del teorema— y atribuirla al intersticio sería cobrar dos v
 ## Las predicciones, contrastadas
 
 | # | predicción | medido | veredicto |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **P1** | verificación ≥ consenso + 0,05 en matemáticas | **18 vs 18 → Δ 0** (< +0,02) | **falsada** |
 | **P2** | versatilidad 0,0000 → 0,5000 | **0,2 = 1 de 5** | **no cumplida** |
 | **P3** | `tareas_compuestas_resueltas` ≥ 0,10 | fase 4 | pendiente |

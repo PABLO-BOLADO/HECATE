@@ -1,0 +1,35 @@
+{
+ "generado_por": "scripts/measure-pool-v89.py",
+ "regla": "T47 · una celula entra con la cifra delante; componer no es acertar",
+ "celda": "qwen2.5-coder-1.5b",
+ "generaciones": 140,
+ "errores": 0,
+ "sola": {
+  "tareas": 140,
+  "aciertos": 53,
+  "tokens": 4122,
+  "ms_medio": 23622.5
+ },
+ "pool_de_dos": {
+  "tareas": 140,
+  "seleccion": 63,
+  "consenso": 63,
+  "verificacion": 63,
+  "componen": 8,
+  "tokens": 8615
+ },
+ "pool_de_dos_mas_la_nueva": {
+  "tareas": 140,
+  "seleccion": 63,
+  "consenso": 62,
+  "verificacion": 60,
+  "componen": 20,
+  "tokens": 12737
+ },
+ "delta_aciertos": -3,
+ "delta_tokens": 4122,
+ "delta_componen": 12,
+ "criterio": "entra si sube los aciertos del pool de 2; `componen` no cuenta",
+ "decision": "queda fuera",
+ "lectura": "La celula nueva acierta mas que tres de las seis y **empeora** el pool: el pool de 2 resuelve 63 y con ella 60. Sube `componen` de 8 a 20, que es exactamente la trampa que esta ronda documenta: componer no es acertar. Queda fuera con la cifra delante, no con una frase."
+}

@@ -1,0 +1,215 @@
+{
+ "generado_por": "scripts/measure-pool-v89.py",
+ "regla": "R71 · contribucion marginal con su coste; R64/R76 · la matriz solo con 2 Specialist",
+ "fuente": "examples/emergence-raw-v2.json (140 tareas x 6 celulas, respuestas reales)",
+ "generaciones_nuevas": 0,
+ "celdas": [
+  "qwen2.5-0.5b",
+  "qwen2.5-coder-0.5b",
+  "smollm2-360m",
+  "qwen2.5-3b",
+  "smollm2-135m",
+  "llama-3.2-3b"
+ ],
+ "pool_completo": {
+  "tareas": 140,
+  "seleccion": 60,
+  "consenso": 46,
+  "verificacion": 53,
+  "componen": 36,
+  "tokens": 33854
+ },
+ "contribucion_marginal": {
+  "qwen2.5-0.5b": {
+   "sola": {
+    "tareas": 140,
+    "aciertos": 35,
+    "tokens": 4444,
+    "ms": 426137
+   },
+   "sin_ella": {
+    "tareas": 140,
+    "seleccion": 62,
+    "consenso": 48,
+    "verificacion": 57,
+    "componen": 30,
+    "tokens": 29410
+   },
+   "delta_consenso": -2,
+   "delta_verificacion": -4,
+   "tokens_que_aporta": 4444,
+   "lectura": "arrastra"
+  },
+  "qwen2.5-coder-0.5b": {
+   "sola": {
+    "tareas": 140,
+    "aciertos": 31,
+    "tokens": 4294,
+    "ms": 502442
+   },
+   "sin_ella": {
+    "tareas": 140,
+    "seleccion": 60,
+    "consenso": 48,
+    "verificacion": 53,
+    "componen": 32,
+    "tokens": 29560
+   },
+   "delta_consenso": -2,
+   "delta_verificacion": 0,
+   "tokens_que_aporta": 4294,
+   "lectura": "arrastra"
+  },
+  "smollm2-360m": {
+   "sola": {
+    "tareas": 140,
+    "aciertos": 24,
+    "tokens": 5883,
+    "ms": 682184
+   },
+   "sin_ella": {
+    "tareas": 140,
+    "seleccion": 60,
+    "consenso": 48,
+    "verificacion": 58,
+    "componen": 30,
+    "tokens": 27971
+   },
+   "delta_consenso": -2,
+   "delta_verificacion": -5,
+   "tokens_que_aporta": 5883,
+   "lectura": "arrastra"
+  },
+  "qwen2.5-3b": {
+   "sola": {
+    "tareas": 140,
+    "aciertos": 58,
+    "tokens": 2829,
+    "ms": 793279
+   },
+   "sin_ella": {
+    "tareas": 140,
+    "seleccion": 48,
+    "consenso": 44,
+    "verificacion": 46,
+    "componen": 35,
+    "tokens": 31025
+   },
+   "delta_consenso": 2,
+   "delta_verificacion": 7,
+   "tokens_que_aporta": 2829,
+   "lectura": "aportan"
+  },
+  "smollm2-135m": {
+   "sola": {
+    "tareas": 140,
+    "aciertos": 8,
+    "tokens": 10618,
+    "ms": 1169865
+   },
+   "sin_ella": {
+    "tareas": 140,
+    "seleccion": 61,
+    "consenso": 48,
+    "verificacion": 58,
+    "componen": 31,
+    "tokens": 23236
+   },
+   "delta_consenso": -2,
+   "delta_verificacion": -5,
+   "tokens_que_aporta": 10618,
+   "lectura": "arrastra"
+  },
+  "llama-3.2-3b": {
+   "sola": {
+    "tareas": 140,
+    "aciertos": 59,
+    "tokens": 5786,
+    "ms": 1637470
+   },
+   "sin_ella": {
+    "tareas": 140,
+    "seleccion": 56,
+    "consenso": 43,
+    "verificacion": 49,
+    "componen": 32,
+    "tokens": 28068
+   },
+   "delta_consenso": 3,
+   "delta_verificacion": 4,
+   "tokens_que_aporta": 5786,
+   "lectura": "aportan"
+  }
+ },
+ "arrastran": [
+  "qwen2.5-0.5b",
+  "qwen2.5-coder-0.5b",
+  "smollm2-360m",
+  "smollm2-135m"
+ ],
+ "aportan": [
+  "qwen2.5-3b",
+  "llama-3.2-3b"
+ ],
+ "neutras": [],
+ "ranking_por_aciertos_solos": [
+  "llama-3.2-3b",
+  "qwen2.5-3b",
+  "qwen2.5-0.5b",
+  "qwen2.5-coder-0.5b",
+  "smollm2-360m",
+  "smollm2-135m"
+ ],
+ "curva_del_pool": {
+  "top_1": {
+   "tareas": 140,
+   "seleccion": 59,
+   "consenso": 59,
+   "verificacion": 59,
+   "componen": 0,
+   "tokens": 5786
+  },
+  "top_2": {
+   "tareas": 140,
+   "seleccion": 63,
+   "consenso": 63,
+   "verificacion": 63,
+   "componen": 8,
+   "tokens": 8615
+  },
+  "top_3": {
+   "tareas": 140,
+   "seleccion": 61,
+   "consenso": 58,
+   "verificacion": 57,
+   "componen": 29,
+   "tokens": 13059
+  },
+  "top_4": {
+   "tareas": 140,
+   "seleccion": 61,
+   "consenso": 52,
+   "verificacion": 57,
+   "componen": 32,
+   "tokens": 17353
+  },
+  "top_5": {
+   "tareas": 140,
+   "seleccion": 61,
+   "consenso": 48,
+   "verificacion": 58,
+   "componen": 31,
+   "tokens": 23236
+  },
+  "top_6": {
+   "tareas": 140,
+   "seleccion": 60,
+   "consenso": 46,
+   "verificacion": 53,
+   "componen": 36,
+   "tokens": 33854
+  }
+ },
+ "techo_del_pool_actual": 63,
+ "lectura": "`delta_consenso` es lo que **baja** el consenso de las demas al quitar esta celula. Negativo significa que quitarla lo **sube**: esa celula arrastra. Se publica con los tokens que aporta porque una celula que aporta y cuesta el doble es otra decision."
+}

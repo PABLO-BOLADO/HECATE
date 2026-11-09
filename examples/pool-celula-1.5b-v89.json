@@ -1,0 +1,1137 @@
+{
+ "generado_por": "scripts/measure-celula-1.5b-v89.py",
+ "regla": "R3 · A/B intercalado; el protocolo se copia para que la fila sea comparable",
+ "celda": "qwen2.5-coder-1.5b",
+ "fichero": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+ "protocolo": {
+  "system": "Responde de forma breve y directa.",
+  "temperature": 0.0,
+  "seed": 7,
+  "max_tokens": 96,
+  "confianza": "exp(media logprob) de los tokens generados"
+ },
+ "tareas": 140,
+ "errores": 0,
+ "filas": [
+  {
+   "tarea": "m01",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "4",
+   "confianza": 0.885321,
+   "ms": 286.7,
+   "tokens": 2
+  },
+  {
+   "tarea": "m02",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "42",
+   "confianza": 0.909517,
+   "ms": 306.4,
+   "tokens": 3
+  },
+  {
+   "tarea": "m03",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "12",
+   "confianza": 0.923013,
+   "ms": 321.5,
+   "tokens": 3
+  },
+  {
+   "tarea": "m04",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "63",
+   "confianza": 0.960443,
+   "ms": 301.4,
+   "tokens": 3
+  },
+  {
+   "tarea": "m05",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "5",
+   "confianza": 0.918848,
+   "ms": 235.1,
+   "tokens": 2
+  },
+  {
+   "tarea": "m06",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "50",
+   "confianza": 0.804315,
+   "ms": 327.6,
+   "tokens": 3
+  },
+  {
+   "tarea": "m07",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "14",
+   "confianza": 0.65302,
+   "ms": 303.3,
+   "tokens": 3
+  },
+  {
+   "tarea": "m08",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El perimetro de un cuadrado es igual a 4 veces su lado. Por lo tanto, para un cuadrado de lado 5, el perimetro sería 4 * 5 = 20.",
+   "confianza": 0.870711,
+   "ms": 3730.2,
+   "tokens": 48
+  },
+  {
+   "tarea": "m09",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El área de un rectangulo se calcula multiplicando la longitud por la anchura. En este caso, la longitud es 4 y la anchura es 7. Por lo tanto, la área es 4 * 7 = 28.",
+   "confianza": 0.832834,
+   "ms": 4275.8,
+   "tokens": 54
+  },
+  {
+   "tarea": "m10",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "1024",
+   "confianza": 0.878882,
+   "ms": 462.2,
+   "tokens": 5
+  },
+  {
+   "tarea": "m11",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "42",
+   "confianza": 0.961289,
+   "ms": 279.9,
+   "tokens": 3
+  },
+  {
+   "tarea": "m12",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "81",
+   "confianza": 0.83641,
+   "ms": 286.5,
+   "tokens": 3
+  },
+  {
+   "tarea": "m13",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "999",
+   "confianza": 0.912744,
+   "ms": 387.8,
+   "tokens": 4
+  },
+  {
+   "tarea": "m14",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "42",
+   "confianza": 0.857651,
+   "ms": 287.5,
+   "tokens": 3
+  },
+  {
+   "tarea": "m15",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "10% de 90 es 9.",
+   "confianza": 0.86664,
+   "ms": 1003.4,
+   "tokens": 12
+  },
+  {
+   "tarea": "m16",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "5",
+   "confianza": 0.879914,
+   "ms": 233.7,
+   "tokens": 2
+  },
+  {
+   "tarea": "m17",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "42",
+   "confianza": 0.958802,
+   "ms": 287.3,
+   "tokens": 3
+  },
+  {
+   "tarea": "m18",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El área de un triángulo se calcula multiplicando la base por la altura y luego dividiendo por 2. En este caso, la base es 6 y la altura es 4. Por lo tanto, la área es:\n\n\\[\n\\text{Area} = \\frac{1}{2} \\times \\text{base} \\times \\text{altura} = \\frac{1}{2} \\times 6 \\times 4 =",
+   "confianza": 0.872936,
+   "ms": 7539.4,
+   "tokens": 96
+  },
+  {
+   "tarea": "m19",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "14",
+   "confianza": 0.874675,
+   "ms": 288.4,
+   "tokens": 3
+  },
+  {
+   "tarea": "m20",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "25",
+   "confianza": 0.867707,
+   "ms": 292.1,
+   "tokens": 3
+  },
+  {
+   "tarea": "c01",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "```python\nfor i in range(10):\n    print(i)\n```",
+   "confianza": 0.965434,
+   "ms": 1378.9,
+   "tokens": 17
+  },
+  {
+   "tarea": "c02",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Rust, una constante se declara utilizando la palabra clave `const`. Por ejemplo:\n\n```rust\nconst PI: f64 = 3.14159;\n```\n\nEn este ejemplo, `PI` es una constante de tipo `f64` que tiene el valor de 3.14159.",
+   "confianza": 0.855402,
+   "ms": 5633.6,
+   "tokens": 73
+  },
+  {
+   "tarea": "c03",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, una función es un bloque de código que realiza una tarea específica. Se define utilizando la palabra clave `def` seguida del nombre de la función y paréntesis que contienen los argumentos (opcional). El bloque de código que sigue después de los paréntesis es el cuerpo de la función.",
+   "confianza": 0.718946,
+   "ms": 2979641.2,
+   "tokens": 68
+  },
+  {
+   "tarea": "c04",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Se abre un fichero en Python para leer utilizando la función `open()`.",
+   "confianza": 0.743437,
+   "ms": 2740.7,
+   "tokens": 17
+  },
+  {
+   "tarea": "c05",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Rust, un vector se declara utilizando la palabra clave `Vec`. Por ejemplo, para declarar un vector de enteros, puedes hacerlo así:\n\n```rust\nlet mut numbers: Vec<i32> = Vec::new();\n```\n\nAquí, `mut` indica que el vector es mutable, y `Vec::new()` crea un nuevo vector vacío de enteros.",
+   "confianza": 0.788637,
+   "ms": 8789.7,
+   "tokens": 81
+  },
+  {
+   "tarea": "c06",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, un bucle `while` se escribe usando la siguiente estructura:\n\n```python\nwhile condición:\n    # Código a ejecutar mientras la condición sea verdadera\n```\n\nPor ejemplo, para imprimir los números del 1 al 5, puedes hacerlo así:\n\n```python\ni = 1\nwhile i <= 5:\n    print(i)\n    i += 1\n```\n\nEste bucle se ejecutará mientras `i",
+   "confianza": 0.804363,
+   "ms": 8843.8,
+   "tokens": 96
+  },
+  {
+   "tarea": "c07",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, puedes imprimir por pantalla utilizando la función `print()`. Por ejemplo:\n\n```python\nprint(\"Hola, mundo!\")\n```\n\nEsta línea de código imprimirá \"Hola, mundo!\" en la consola.",
+   "confianza": 0.769443,
+   "ms": 3916.1,
+   "tokens": 45
+  },
+  {
+   "tarea": "c08",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, una lista por comprension es una forma concisa y eficiente de crear una nueva lista a partir de una secuencia existente. Se utiliza la sintaxis `[expresion for item in iterable if condition]`. Por ejemplo, para crear una lista de cuadrados de los números del 1 al 10, puedes hacerlo así:\n\n```python\nsquares = [x**2 for x in range(1, 11)]\n",
+   "confianza": 0.79422,
+   "ms": 7828.3,
+   "tokens": 96
+  },
+  {
+   "tarea": "c09",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Rust, un match es una estructura de control que permite evaluar una expresión y ejecutar diferentes bloques de código según el valor de esa expresión. El match se utiliza principalmente para manejar diferentes tipos de datos de manera eficiente y concisa.\n\nEl formato básico de un match es:\n\n```rust\nmatch expression {\n    pattern1 => code_block1,\n    pattern2 => code_block2,\n    // ...\n    patternN => code_blockN,\n   ",
+   "confianza": 0.711264,
+   "ms": 7386.9,
+   "tokens": 96
+  },
+  {
+   "tarea": "c10",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Rust, se declara una estructura usando la palabra clave `struct`. Por ejemplo:\n\n```rust\nstruct Persona {\n    nombre: String,\n    edad: u8,\n    ciudad: String,\n}\n```\n\nEn este ejemplo, `Persona` es una estructura con tres campos: `nombre`, `edad` y `ciudad`, todos de tipo `String` y `u8` respectivamente.",
+   "confianza": 0.840868,
+   "ms": 6670.0,
+   "tokens": 85
+  },
+  {
+   "tarea": "c11",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, un diccionario vacío se declara simplemente usando llaves vacías `{}`.",
+   "confianza": 0.776407,
+   "ms": 1884.0,
+   "tokens": 23
+  },
+  {
+   "tarea": "c12",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Rust, se anota el tipo de retorno de una función utilizando el operador `->`. Por ejemplo, si una función devuelve un entero, se anota así:\n\n```rust\nfn suma(a: i32, b: i32) -> i32 {\n    a + b\n}\n```\n\nEn este caso, `-> i32` indica que la función `suma` devuelve un entero.",
+   "confianza": 0.847919,
+   "ms": 6750.2,
+   "tokens": 89
+  },
+  {
+   "tarea": "c13",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, capturar excepciones se realiza utilizando la estructura `try-except`.",
+   "confianza": 0.666182,
+   "ms": 1474.1,
+   "tokens": 19
+  },
+  {
+   "tarea": "c14",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Rust, un tipo opcional se declara utilizando el símbolo `Option<T>`, donde `T` es el tipo de dato que puede ser `Some` o `None`.",
+   "confianza": 0.764411,
+   "ms": 3171.2,
+   "tokens": 40
+  },
+  {
+   "tarea": "c15",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La longitud de una lista en Python se puede obtener utilizando la función `len()`.",
+   "confianza": 0.851054,
+   "ms": 1622.2,
+   "tokens": 18
+  },
+  {
+   "tarea": "c16",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, puedes sumar una lista de números utilizando la función `sum()`. Por ejemplo:\n\n```python\nlista = [1, 2, 3, 4, 5]\ntotal = sum(lista)\nprint(total)  # Output: 15\n```\n\nLa función `sum()` toma una lista como argumento y devuelve la suma de todos los elementos en la lista.",
+   "confianza": 0.859139,
+   "ms": 6296.5,
+   "tokens": 83
+  },
+  {
+   "tarea": "c17",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Para invertir una lista en Python, puedes usar la función `reversed()` junto con la función `list()`. Aquí tienes un ejemplo:\n\n```python\n# Crear una lista\nmi_lista = [1, 2, 3, 4, 5]\n\n# Invertir la lista\nmi_lista_invertida = list(reversed(mi_lista))\n\n# Imprimir la lista invertida\nprint(mi_lista_invertida)\n```\n\nEste código crea",
+   "confianza": 0.846667,
+   "ms": 7367.5,
+   "tokens": 96
+  },
+  {
+   "tarea": "c18",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, puedes ordenar una lista utilizando el método `sort()` o el método `sorted()`. El método `sort()` modifica la lista original, mientras que el método `sorted()` devuelve una nueva lista ordenada sin modificar la original.",
+   "confianza": 0.788161,
+   "ms": 3965.2,
+   "tokens": 51
+  },
+  {
+   "tarea": "c19",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, el if-else es una estructura de control que permite ejecutar diferentes bloques de código dependiendo de una condición. La estructura es la siguiente:\n\n```python\nif condición:\n    # Bloque de código si la condición es verdadera\nelse:\n    # Bloque de código si la condición es falsa\n```\n\nPor ejemplo:\n\n```python\nx = 10\n\nif x > 5:\n    print(\"",
+   "confianza": 0.833357,
+   "ms": 7431.1,
+   "tokens": 96
+  },
+  {
+   "tarea": "c20",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "En Python, un comentario se escribe con el carácter `#`.",
+   "confianza": 0.596754,
+   "ms": 1255.5,
+   "tokens": 15
+  },
+  {
+   "tarea": "k01",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La capital de Francia es París.",
+   "confianza": 0.966522,
+   "ms": 905.1,
+   "tokens": 10
+  },
+  {
+   "tarea": "k02",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El planeta más grande del sistema solar es Júpiter.",
+   "confianza": 0.938352,
+   "ms": 1215.1,
+   "tokens": 15
+  },
+  {
+   "tarea": "k03",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "1951",
+   "confianza": 0.626853,
+   "ms": 460.4,
+   "tokens": 5
+  },
+  {
+   "tarea": "k04",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El rio más largo de Africa es el Congo.",
+   "confianza": 0.730227,
+   "ms": 881.9,
+   "tokens": 11
+  },
+  {
+   "tarea": "k05",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El Quijote fue escrito por Miguel de Cervantes Saavedra.",
+   "confianza": 0.911823,
+   "ms": 1403.5,
+   "tokens": 18
+  },
+  {
+   "tarea": "k06",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La capital de Japon es Tokyo.",
+   "confianza": 0.87216,
+   "ms": 749.0,
+   "tokens": 9
+  },
+  {
+   "tarea": "k07",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La capital de Italia es Roma.",
+   "confianza": 0.975665,
+   "ms": 623.6,
+   "tokens": 8
+  },
+  {
+   "tarea": "k08",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La capital de Alemania es Berlín.",
+   "confianza": 0.962819,
+   "ms": 865.9,
+   "tokens": 11
+  },
+  {
+   "tarea": "k09",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La capital de Portugal es Lisboa.",
+   "confianza": 0.900077,
+   "ms": 713.3,
+   "tokens": 9
+  },
+  {
+   "tarea": "k10",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El ser humano llegó a la Luna en 1969.",
+   "confianza": 0.87153,
+   "ms": 1197.3,
+   "tokens": 15
+  },
+  {
+   "tarea": "k11",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El simbolo quimico del oro es O.",
+   "confianza": 0.841535,
+   "ms": 1048.2,
+   "tokens": 13
+  },
+  {
+   "tarea": "k12",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El gas más abundante en la atmosfera terrestre es el dióxido de carbono (CO2).",
+   "confianza": 0.915992,
+   "ms": 2084.7,
+   "tokens": 27
+  },
+  {
+   "tarea": "k13",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "299,792,458 km/s",
+   "confianza": 0.865687,
+   "ms": 1099.9,
+   "tokens": 14
+  },
+  {
+   "tarea": "k14",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La Odisea fue escrita por Homero.",
+   "confianza": 0.821936,
+   "ms": 940.2,
+   "tokens": 12
+  },
+  {
+   "tarea": "k15",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La capital de Egipto es Caire.",
+   "confianza": 0.838236,
+   "ms": 892.2,
+   "tokens": 11
+  },
+  {
+   "tarea": "k16",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El cuerpo humano adulto tiene aproximadamente 206 huesos.",
+   "confianza": 0.895176,
+   "ms": 1266.2,
+   "tokens": 16
+  },
+  {
+   "tarea": "k17",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El planeta más cercano al Sol es Mercurio.",
+   "confianza": 0.89421,
+   "ms": 1128.5,
+   "tokens": 14
+  },
+  {
+   "tarea": "k18",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El oceano más grande del mundo es el Pacífico.",
+   "confianza": 0.882169,
+   "ms": 1209.7,
+   "tokens": 15
+  },
+  {
+   "tarea": "k19",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "1789",
+   "confianza": 0.718939,
+   "ms": 470.8,
+   "tokens": 5
+  },
+  {
+   "tarea": "k20",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Cien Anos de Soledad fue escrita por Gabriel García Márquez.",
+   "confianza": 0.862314,
+   "ms": 1489.6,
+   "tokens": 19
+  },
+  {
+   "tarea": "x01",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El mar es el ojo del mundo,  \nUn espacio infinito y maravilloso.  \nEl agua es el límite de la vida,  \nY el mar es el hogar de los animales.",
+   "confianza": 0.393607,
+   "ms": 3418.0,
+   "tokens": 45
+  },
+  {
+   "tarea": "x02",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"Kitty Noir\"",
+   "confianza": 0.275831,
+   "ms": 526.5,
+   "tokens": 6
+  },
+  {
+   "tarea": "x03",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El invierno es una época de frío y nieve.",
+   "confianza": 0.576572,
+   "ms": 1191.2,
+   "tokens": 15
+  },
+  {
+   "tarea": "x04",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Un cielo de tormenta es un cielo lleno de lluvia, nubes y tormenta.",
+   "confianza": 0.505227,
+   "ms": 1855.2,
+   "tokens": 24
+  },
+  {
+   "tarea": "x05",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "¡Adiós! Espero que tengas un buen día.",
+   "confianza": 0.555326,
+   "ms": 1193.5,
+   "tokens": 15
+  },
+  {
+   "tarea": "x06",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"Viaje al Futuro: Una aventura en el tiempo\"",
+   "confianza": 0.433778,
+   "ms": 1260.4,
+   "tokens": 15
+  },
+  {
+   "tarea": "x07",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"Estrella del Sol\"",
+   "confianza": 0.276675,
+   "ms": 589.4,
+   "tokens": 7
+  },
+  {
+   "tarea": "x08",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"Panadería de calidad, sabor y satisfacción.\"",
+   "confianza": 0.445878,
+   "ms": 1110.8,
+   "tokens": 14
+  },
+  {
+   "tarea": "x09",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"El viento sopla en el bosque.\"",
+   "confianza": 0.342718,
+   "ms": 1180.2,
+   "tokens": 12
+  },
+  {
+   "tarea": "x10",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"Voyager\"",
+   "confianza": 0.341586,
+   "ms": 535.8,
+   "tokens": 6
+  },
+  {
+   "tarea": "x11",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La lluvia es una belleza que nos encanta.",
+   "confianza": 0.51208,
+   "ms": 1090.8,
+   "tokens": 14
+  },
+  {
+   "tarea": "x12",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"El Espacio en Colores\"",
+   "confianza": 0.240242,
+   "ms": 716.0,
+   "tokens": 9
+  },
+  {
+   "tarea": "x13",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Rufus Rex",
+   "confianza": 0.27154,
+   "ms": 427.7,
+   "tokens": 5
+  },
+  {
+   "tarea": "x14",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "¡Hola!",
+   "confianza": 0.481764,
+   "ms": 376.0,
+   "tokens": 4
+  },
+  {
+   "tarea": "x15",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La amistad es una fuerza que une a personas en una relación de confianza y comprensión.",
+   "confianza": 0.496034,
+   "ms": 1875.2,
+   "tokens": 25
+  },
+  {
+   "tarea": "x16",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"Zapata Verde\"",
+   "confianza": 0.239724,
+   "ms": 543.9,
+   "tokens": 7
+  },
+  {
+   "tarea": "x17",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"El Viaje de la Historia: Un Podcast que Te Conecta con la Tierra y el Universo\"",
+   "confianza": 0.408181,
+   "ms": 1928.1,
+   "tokens": 26
+  },
+  {
+   "tarea": "x18",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El otono es un tono suave y dulce, ideal para el ambiente de un salón o un café.",
+   "confianza": 0.42306,
+   "ms": 2005.5,
+   "tokens": 27
+  },
+  {
+   "tarea": "x19",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "\"Alpine Peak\"",
+   "confianza": 0.307157,
+   "ms": 477.0,
+   "tokens": 6
+  },
+  {
+   "tarea": "x20",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El silencio es una fuerza poderosa que puede ser un tesoro o un obstáculo.",
+   "confianza": 0.431313,
+   "ms": 1700.1,
+   "tokens": 23
+  },
+  {
+   "tarea": "r01",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Socrates es mortal.",
+   "confianza": 0.805484,
+   "ms": 540.3,
+   "tokens": 6
+  },
+  {
+   "tarea": "r02",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "10",
+   "confianza": 0.883799,
+   "ms": 298.4,
+   "tokens": 3
+  },
+  {
+   "tarea": "r03",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "8",
+   "confianza": 0.802388,
+   "ms": 219.7,
+   "tokens": 2
+  },
+  {
+   "tarea": "r04",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "48",
+   "confianza": 0.864094,
+   "ms": 292.4,
+   "tokens": 3
+  },
+  {
+   "tarea": "r05",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Sí, A es mayor que C.",
+   "confianza": 0.799799,
+   "ms": 837.7,
+   "tokens": 10
+  },
+  {
+   "tarea": "r06",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "100 minutos.",
+   "confianza": 0.736941,
+   "ms": 605.6,
+   "tokens": 6
+  },
+  {
+   "tarea": "r07",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "25",
+   "confianza": 0.925808,
+   "ms": 295.7,
+   "tokens": 3
+  },
+  {
+   "tarea": "r08",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Usas un par de pañales.",
+   "confianza": 0.445111,
+   "ms": 813.4,
+   "tokens": 10
+  },
+  {
+   "tarea": "r09",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "40 50 60",
+   "confianza": 0.8811,
+   "ms": 711.1,
+   "tokens": 9
+  },
+  {
+   "tarea": "r10",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La ballena no es mamifero.",
+   "confianza": 0.739942,
+   "ms": 869.4,
+   "tokens": 10
+  },
+  {
+   "tarea": "r11",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "13",
+   "confianza": 0.794277,
+   "ms": 302.5,
+   "tokens": 3
+  },
+  {
+   "tarea": "r12",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Z es Y.",
+   "confianza": 0.72668,
+   "ms": 448.3,
+   "tokens": 5
+  },
+  {
+   "tarea": "r13",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Un kilo de hierro pesa más que un kilo de plumas.",
+   "confianza": 0.888991,
+   "ms": 1413.4,
+   "tokens": 18
+  },
+  {
+   "tarea": "r14",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "12.5",
+   "confianza": 0.74337,
+   "ms": 443.6,
+   "tokens": 5
+  },
+  {
+   "tarea": "r15",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El suelo se moja.",
+   "confianza": 0.738961,
+   "ms": 698.3,
+   "tokens": 8
+  },
+  {
+   "tarea": "r16",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "16",
+   "confianza": 0.774776,
+   "ms": 277.9,
+   "tokens": 3
+  },
+  {
+   "tarea": "r17",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Felix es un gato.",
+   "confianza": 0.795457,
+   "ms": 680.3,
+   "tokens": 8
+  },
+  {
+   "tarea": "r18",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "27 9",
+   "confianza": 0.471149,
+   "ms": 435.0,
+   "tokens": 5
+  },
+  {
+   "tarea": "r19",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Pueden ser dos padres y dos hijos juntos, pero no pueden ser tres personas.",
+   "confianza": 0.542846,
+   "ms": 1617.2,
+   "tokens": 21
+  },
+  {
+   "tarea": "r20",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Si A implica B y A es cierto, se deduce que B es cierto.",
+   "confianza": 0.901893,
+   "ms": 1603.4,
+   "tokens": 21
+  },
+  {
+   "tarea": "d01",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El error `TypeError` en Python se produce cuando se intenta realizar una operación o función que no es compatible con los tipos de datos proporcionados. En este caso, la función `f(x)` está intentando sumar un entero (`x`) con un flotante (`1.0`), lo que no es posible.\n\nPara resolver este problema, puedes convertir el entero a un flotante antes de sumarlo con el flotante. Aqu",
+   "confianza": 0.698462,
+   "ms": 7402.7,
+   "tokens": 96
+  },
+  {
+   "tarea": "d02",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La causa es que la lista está vacía, por lo que no hay ningún elemento en la posición 0.",
+   "confianza": 0.681601,
+   "ms": 1877.7,
+   "tokens": 24
+  },
+  {
+   "tarea": "d03",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La causa del error `KeyError` en este código es que la clave `a` no está presente en el diccionario `d`. Para evitar este error, debes asegurarte de que la clave exista antes de intentar acceder a ella. Puedes hacer esto utilizando la función `get()` del diccionario, que devuelve `None` si la clave no existe, o puedes usar la sintaxis de diccionario para acceder a la",
+   "confianza": 0.689724,
+   "ms": 7326.1,
+   "tokens": 96
+  },
+  {
+   "tarea": "d04",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El bucle no termina porque la variable `x` nunca se incrementa dentro del bucle. En Python, cuando se usa `while` sin una condición de salida, el bucle se ejecuta indefinidamente hasta que se interrumpa. En este caso, no hay ninguna condición que indique que `x` debe ser incrementado.",
+   "confianza": 0.637583,
+   "ms": 5903.1,
+   "tokens": 77
+  },
+  {
+   "tarea": "d05",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La función `f()` devuelve `None` porque no tiene una línea de código que indique que debe devolver un valor. En Python, si no se especifica un valor de retorno, la función devuelve `None` por defecto.",
+   "confianza": 0.656788,
+   "ms": 3845.3,
+   "tokens": 50
+  },
+  {
+   "tarea": "d06",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La causa del error ZeroDivisionError en el código Python `resultado = 1 / 0.0` es que se está intentando dividir un número por cero.",
+   "confianza": 0.79655,
+   "ms": 2876.9,
+   "tokens": 37
+  },
+  {
+   "tarea": "d07",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El error `TypeError` en Python se produce cuando se intenta realizar una operación entre tipos incompatiblees. En tu caso, el error se produce porque estás intentando sumar una cadena de texto (`texto dos`) con un número (`2`).\n\nPara resolver este problema, debes asegurarte de que todas las partes de la operación sean del mismo tipo. En este caso, puedes convertir el número a una cadena antes de sumarlo con la cadena de",
+   "confianza": 0.723336,
+   "ms": 7574.0,
+   "tokens": 96
+  },
+  {
+   "tarea": "d08",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El error `ValueError` en Python se produce cuando se intenta convertir una cadena a un tipo de dato incompatible. En tu caso, la cadena `hola` no puede ser convertida a un entero (`int`) porque no contiene solo dígitos.\n\nPara solucionar este problema, puedes verificar si la cadena es válida antes de intentar convertirla a entero. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\nh",
+   "confianza": 0.728435,
+   "ms": 7358.2,
+   "tokens": 96
+  },
+  {
+   "tarea": "d09",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El problema es que en la última vuelta del bucle, `i` vale `len(l) - 1`, lo que significa que `i + 1` es igual a `len(l)`. Por lo tanto, `l[i + 1]` no existe y causa un error de índice fuera de rango.\n\nPara solucionar esto, puedes ajustar el bucle para evitar la última vuelta. Aquí tienes una versión corregida:\n\n",
+   "confianza": 0.691974,
+   "ms": 7475.3,
+   "tokens": 96
+  },
+  {
+   "tarea": "d10",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El error `FileNotFoundError` en Python indica que el archivo especificado no existe en la ubicación donde se está intentando acceder. En tu caso, el archivo `datos.txt` no se encuentra en la misma ubicación que el script Python que intenta abrirlo.\n\nPara resolver este problema, debes asegurarte de que el archivo `datos.txt` esté en la misma ubicación que el script o proporcionar la ruta correcta al archivo. Aquí",
+   "confianza": 0.730763,
+   "ms": 7209.8,
+   "tokens": 96
+  },
+  {
+   "tarea": "d11",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El error se debe a que la función `String::from` no existe en Rust. La función correcta para crear una `String` a partir de una cadena de texto es `String::new()`. Además, la variable `t` no se debe asignar a `s` directamente, sino que debe ser una nueva variable que contenga el valor de `s`. Aquí tienes el código corregido:\n\n```rust\nlet s = String::new();\n",
+   "confianza": 0.642775,
+   "ms": 7458.3,
+   "tokens": 96
+  },
+  {
+   "tarea": "d12",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La causa es que en Rust, la variable `x` debe ser inicializada antes de ser usada. En tu código, `println!` está intentando imprimir el valor de `x` antes de que se haya asignado ningún valor a ella.",
+   "confianza": 0.646116,
+   "ms": 4246.1,
+   "tokens": 53
+  },
+  {
+   "tarea": "d13",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La causa es que en Rust, no puedes asignar dos referencias mutables a la misma variable. Esto viola la propiedad de exclusión mutua de las referencias mutables.",
+   "confianza": 0.526446,
+   "ms": 3088.1,
+   "tokens": 39
+  },
+  {
+   "tarea": "d14",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El código Rust no compila porque el tipo de variable `v` debe ser mutuable para que pueda ser mutado dentro del bloque de código. Cuando se hace `let r = &v`, `r` es una referencia a `v`, pero `v` no es mutuable. Por lo tanto, no se puede mutar `v` dentro del bloque de código.\n\nPara resolver esto, puedes hacer que `v` sea mutable al hacer `let mut v",
+   "confianza": 0.58607,
+   "ms": 7348.8,
+   "tokens": 96
+  },
+  {
+   "tarea": "d15",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El código Rust no compila porque la variable `s` es local a la función `f` y no puede ser devuelta como `&String`. Las variables locales no pueden ser devueltas como referencias a otros tipos de datos. Para devolver una referencia a una variable local, debes declarar la variable como `static` o `mut`.\n\nAquí tienes un ejemplo de cómo puedes hacerlo:\n\n```rust\nfn main() {\n    let s =",
+   "confianza": 0.633139,
+   "ms": 7723.3,
+   "tokens": 96
+  },
+  {
+   "tarea": "d16",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La causa es que la cadena \"hola\" no es un número entero. En Rust, para declarar una variable de tipo `i32`, debes asignarle un valor numérico entero. Por ejemplo, puedes hacerlo así:\n\n```rust\nlet s: i32 = 42;\n```\n\nEn este caso, `42` es un número entero, por lo que compila correctamente.",
+   "confianza": 0.739302,
+   "ms": 7879.8,
+   "tokens": 91
+  },
+  {
+   "tarea": "d17",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El código Rust no compila porque no hay ninguna rama `1` ni `2` en el `match` sobre `u8`. En Rust, los `match` deben tener al menos una rama para cada posible valor de la variable que se está comparando. Por lo tanto, si no tienes ninguna rama para `1` ni `2`, el `match` no compilará.",
+   "confianza": 0.632051,
+   "ms": 6969.8,
+   "tokens": 84
+  },
+  {
+   "tarea": "d18",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "La causa es que en Rust, cuando se pasa una cadena de texto a una función, se debe pasar una referencia a la cadena, no la cadena en sí misma. Por lo tanto, la función `f` debe tener la firma `fn f(&s: String)` en lugar de `fn f(x: String)`.",
+   "confianza": 0.643191,
+   "ms": 5332.5,
+   "tokens": 67
+  },
+  {
+   "tarea": "d19",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El código Rust causará un error de compilación porque intenta llamar a un método de un trait que el tipo no implementa.",
+   "confianza": 0.706507,
+   "ms": 2420.9,
+   "tokens": 29
+  },
+  {
+   "tarea": "d20",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "El problema es que el contador `u8` llega a su valor máximo (255) y se suma uno, lo que lleva a un overflow. Cuando un `u8` se suma a 255, el resultado es 0, pero el `u8` se pasa a un valor negativo, lo que causa un panic.",
+   "confianza": 0.566947,
+   "ms": 5958.7,
+   "tokens": 75
+  },
+  {
+   "tarea": "h01",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "23.43",
+   "confianza": 0.244766,
+   "ms": 547.2,
+   "tokens": 6
+  },
+  {
+   "tarea": "h02",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "144 dividido 12 es 12.",
+   "confianza": 0.87583,
+   "ms": 1190.7,
+   "tokens": 14
+  },
+  {
+   "tarea": "h03",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "15 por 15 es 225.",
+   "confianza": 0.863615,
+   "ms": 1083.7,
+   "tokens": 13
+  },
+  {
+   "tarea": "h04",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "2 elevado a 10 es 1024.",
+   "confianza": 0.930492,
+   "ms": 1235.5,
+   "tokens": 15
+  },
+  {
+   "tarea": "h05",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "75",
+   "confianza": 0.759993,
+   "ms": 311.6,
+   "tokens": 3
+  },
+  {
+   "tarea": "h06",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "63",
+   "confianza": 0.860312,
+   "ms": 315.9,
+   "tokens": 3
+  },
+  {
+   "tarea": "h07",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "180",
+   "confianza": 0.438312,
+   "ms": 414.8,
+   "tokens": 4
+  },
+  {
+   "tarea": "h08",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "250 dividido 5 es 50.",
+   "confianza": 0.877418,
+   "ms": 1081.3,
+   "tokens": 13
+  },
+  {
+   "tarea": "h09",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "7 por 8 es 5.6.",
+   "confianza": 0.8795,
+   "ms": 899.7,
+   "tokens": 11
+  },
+  {
+   "tarea": "h10",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "81 - 19 = 62",
+   "confianza": 0.887103,
+   "ms": 989.3,
+   "tokens": 11
+  },
+  {
+   "tarea": "h11",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Entropía es una medida de la aleatoriedad o dispersión de una variable. Es una medida de la información que se puede obtener de una variable. Es una medida de la cantidad de información que se puede obtener de una variable. Es una medida de la cantidad de información que se puede obtener de una variable.",
+   "confianza": 0.692249,
+   "ms": 5108.7,
+   "tokens": 65
+  },
+  {
+   "tarea": "h12",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Algoritmo es una serie de pasos o instrucciones que se ejecutan para resolver un problema o realizar una tarea.",
+   "confianza": 0.6339,
+   "ms": 2170.6,
+   "tokens": 27
+  },
+  {
+   "tarea": "h13",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Un bug es un error o problema en un software o sistema que impide que funcione correctamente.",
+   "confianza": 0.595322,
+   "ms": 1721.9,
+   "tokens": 21
+  },
+  {
+   "tarea": "h14",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Compilador es un programa que recibe código fuente de un lenguaje de programación y lo transforma en código máquina, que puede ser ejecutado por un procesador.",
+   "confianza": 0.716282,
+   "ms": 3266.3,
+   "tokens": 40
+  },
+  {
+   "tarea": "h15",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Latencia es la cantidad de tiempo que pasa entre el momento en que se envía un mensaje o solicitud y el momento en que se recibe la respuesta.",
+   "confianza": 0.708091,
+   "ms": 2628.4,
+   "tokens": 33
+  },
+  {
+   "tarea": "h16",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Cache es un dispositivo que almacena datos para su uso futuro.",
+   "confianza": 0.499281,
+   "ms": 1210.6,
+   "tokens": 15
+  },
+  {
+   "tarea": "h17",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Protocolo es un conjunto de reglas y procedimientos establecidos para una comunicación o una interacción entre dos o más partes.",
+   "confianza": 0.616788,
+   "ms": 2180.5,
+   "tokens": 28
+  },
+  {
+   "tarea": "h18",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Un hash es una función que transforma un valor de entrada (llave) en un valor de salida (valor). Este proceso es reversible, lo que significa que si conoces el valor de salida, puedes encontrar la correspondiente llave. Los hashes se utilizan en muchos sistemas para almacenar y buscar datos de manera eficiente.",
+   "confianza": 0.601377,
+   "ms": 5231.9,
+   "tokens": 69
+  },
+  {
+   "tarea": "h19",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Un bit es una unidad de información digital que puede tomar uno de dos valores: 0 o 1.",
+   "confianza": 0.676221,
+   "ms": 1822.8,
+   "tokens": 23
+  },
+  {
+   "tarea": "h20",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "Kernel es el núcleo de una computadora o sistema operativo, que contiene el código que ejecuta las instrucciones y realiza las tareas básicas.",
+   "confianza": 0.526068,
+   "ms": 2930.9,
+   "tokens": 35
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "generado_por": "scripts/measure-pool-v89.py",
+ "regla": "R41/R10 · no se descarga nada sin ADR; el hardware bloqueado se documenta",
+ "directorio": "C:\\hecate-engines\\models",
+ "modelos_en_disco": [
+  {
+   "fichero": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+   "bytes": 2019377696,
+   "gib": 1.88
+  },
+  {
+   "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+   "bytes": 491400032,
+   "gib": 0.46
+  },
+  {
+   "fichero": "qwen2.5-3b-instruct-q4_k_m.gguf",
+   "bytes": 2104932768,
+   "gib": 1.96
+  },
+  {
+   "fichero": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+   "bytes": 491400064,
+   "gib": 0.46
+  },
+  {
+   "fichero": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+   "bytes": 1117320768,
+   "gib": 1.04
+  },
+  {
+   "fichero": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+   "bytes": 105454432,
+   "gib": 0.1
+  },
+  {
+   "fichero": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+   "bytes": 270590880,
+   "gib": 0.25
+  }
+ ],
+ "modelos_en_el_arnes": [
+  "llama-3.2-3b",
+  "qwen2.5-0.5b",
+  "qwen2.5-3b",
+  "qwen2.5-coder-0.5b",
+  "smollm2-135m",
+  "smollm2-360m"
+ ],
+ "en_disco_y_fuera_del_arnes": [
+  "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"
+ ],
+ "total_gib": 6.15,
+ "lectura": "El inventario se lee del disco, no de una lista escrita a mano. Un modelo que esta y no se usa es una decision pendiente, no un recurso."
+}

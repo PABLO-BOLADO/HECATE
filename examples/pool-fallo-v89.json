@@ -1,0 +1,32 @@
+{
+ "generado_por": "scripts/measure-pool-v89.py",
+ "regla": "R50/R41 · quitar una celula y medir cuantas tareas sobreviven",
+ "completo": {
+  "tareas": 140,
+  "seleccion": 60,
+  "consenso": 46,
+  "verificacion": 53,
+  "componen": 36,
+  "tokens": 33854
+ },
+ "sin_la_mejor": {
+  "celda": "llama-3.2-3b",
+  "tareas": 140,
+  "seleccion": 56,
+  "consenso": 43,
+  "verificacion": 49,
+  "componen": 32,
+  "tokens": 28068
+ },
+ "sin_la_peor": {
+  "celda": "smollm2-135m",
+  "tareas": 140,
+  "seleccion": 61,
+  "consenso": 48,
+  "verificacion": 58,
+  "componen": 31,
+  "tokens": 23236
+ },
+ "sobrevive_al_fallo_de_la_mejor": 0.924528,
+ "lectura": "Un tejido cuyo resultado depende de una celula no es un tejido: es esa celula con testigos. La fraccion que sobrevive es la medida de cuanto del resultado es colectivo."
+}

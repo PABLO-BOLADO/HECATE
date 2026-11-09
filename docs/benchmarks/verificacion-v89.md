@@ -18,7 +18,7 @@ exige **0**.
 ## 2 · Las tres políticas sobre las mismas tareas
 
 | política | resueltas | qué hace |
-|---|---:|---|
+| --- | ---: | --- |
 | `seleccion` | **37** | la de mayor confianza declarada. Usa **1** célula |
 | `consenso_numerico` | 35 | vota la última cifra. Puede usar n |
 | **`verificacion_cruzada`** | **37** | descarta la que no se sostiene |
@@ -29,7 +29,7 @@ la línea base que no usa el tejido.
 ## 3 · Las dos columnas obligatorias (R95)
 
 | columna | valor |
-|---|---:|
+| --- | ---: |
 | `resueltas_totales` | **37** |
 | **`resueltas_con_2_o_mas_celulas`** | **3** |
 | diferencia (lo que es router y no tejido) | **34** |
@@ -45,7 +45,7 @@ una célula» y **no** como «en 97 tareas no hubo tejido».
 ## 4 · Por categoría
 
 | categoría | tareas | resueltas | componen | resueltas componiendo |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | matemáticas | 20 | **18** | 3 | **3** |
 | conocimiento | 20 | 11 | 0 | 0 |
 | razonamiento | 20 | 5 | 0 | 0 |
@@ -60,7 +60,7 @@ interna posible** en esas categorías (ver §6).
 ## 5 · Las ablaciones (R106) y el control
 
 | ablación | quita | resueltas | degradación | ¿decide? |
-|---|---|---:|---:|---|
+| --- | --- | ---: | ---: | --- |
 | **`sin_verificador`** | el contraste: queda `seleccion` | **37** | **0** | **sí** |
 | `una_sola_celula` | las demás células: queda la mejor sola | 35 | +2 | no: mide el **pool** |
 | `permutando` | **nada**: cambia el orden (semilla 89) | 37 | 0 | no: es **control** |
@@ -78,7 +78,7 @@ Un verificador laxo aceptaría todo y su tabla de dos columnas se vería igual: 
 y `resueltas_con_2_o_mas_celulas` bajo. El control es **qué acepta**:
 
 | veredicto interno | tareas | de ellas, correctas |
-|---|---:|---:|
+| --- | ---: | ---: |
 | acepta, y compone | 3 | **3** |
 | acepta, sin contraste | — | — |
 | **rechaza por cuenta falsa** | 1 | 0 (el rechazo era correcto) |
@@ -108,7 +108,7 @@ declara fila a fila con `motivo_interno`.
 que el eje puede moverse por primera vez:
 
 | reparto del contraste | tareas |
-|---|---:|
+| --- | ---: |
 | 1 célula contrastada (sin contraste) | 97 |
 | 2 células | 1 |
 | 3 células | 2 |
@@ -121,7 +121,7 @@ eje sigue **retirado de la fórmula** por R121.
 ## 9 · Las dos mitades (R91)
 
 | mitad | tareas | con verificador | selección | Δ |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | A (pares) | 50 | 20 | 20 | **0** |
 | B (impares) | 50 | 17 | 17 | **0** |
 
@@ -131,7 +131,7 @@ que se reproduce es el que existe en las dos; un empate que se reproduce es un e
 ## 10 · Las predicciones, contrastadas
 
 | # | predicción | criterio de falsación | medido | veredicto |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **P1** | verificación ≥ consenso + 0,05 en matemáticas | Δ < +0,02 → no hay efecto | **18 vs 18 → Δ 0** | **falsada** |
 | **P2** | tejido ≥ mejor célula en ≥1 categoría → versatilidad 0,5 | sigue en 0 → hace falta mejor pool | **0,2 (1 de 5)** | **no cumplida** |
 | **P3** | `tareas_compuestas_resueltas` 0,029 → ≥ 0,10 | < 0,05 → no basta | pendiente de fase 4 | — |

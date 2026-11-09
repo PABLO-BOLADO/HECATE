@@ -21,7 +21,7 @@ ahora la tabla que faltaba, medida sobre respuestas reales.
 Medida sobre `examples/emergence-raw.json` (100 tareas × 3 células, cero generaciones nuevas):
 
 | categoría | tareas | `seleccion` | `consenso_numerico` | `verificacion_cruzada` |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | matemáticas | 20 | **18** | **18** | **18** |
 | conocimiento | 20 | 11 | 11 | 11 |
 | razonamiento | 20 | 5 | 5 | 5 |
