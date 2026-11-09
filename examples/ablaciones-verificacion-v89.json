@@ -1,0 +1,740 @@
+{
+ "generado_por": "scripts/ablaciones-verificacion-v89.py",
+ "regla": "R106 · solo la ablacion valida composicion; barajar orden o tarea NO la valida",
+ "fuente": "examples/emergence-raw.json",
+ "tareas": 100,
+ "con_verificador": 37,
+ "composiciones": 3,
+ "ablaciones": {
+  "sin_verificador": {
+   "resueltas": 37,
+   "degradacion": 0,
+   "que_quita": "el contraste entre celulas: queda `seleccion`",
+   "es_ablacion": true
+  },
+  "una_sola_celula": {
+   "resueltas": 35,
+   "degradacion": 2,
+   "por_celda": {
+    "qwen2.5-0.5b": 35,
+    "qwen2.5-coder-0.5b": 31,
+    "smollm2-360m": 24
+   },
+   "que_quita": "las demas celulas: queda la mejor sola",
+   "es_ablacion": true
+  },
+  "permutando": {
+   "resueltas": 37,
+   "degradacion": 0,
+   "semilla": 89,
+   "que_quita": "nada: se cambia el orden de las filas",
+   "es_ablacion": false,
+   "nota": "Control, no validacion (R106). Si la cifra no se mueve, el metodo es insensible al orden; eso no dice nada sobre si compone."
+  }
+ },
+ "veredicto": "fragil",
+ "criterio_del_veredicto": "R106: solo la ablacion que quita **el verificador** puede declarar efecto. `una_sola_celula` mide el pool y `permutando` no quita nada; ninguna de las dos levanta el veredicto.",
+ "lectura": "Si ninguna ablacion degrada, el verificador **no hace nada** en este banco y se publica asi (R106, R75). Un metodo que empata con la seleccion no es un tejido que se manifiesta: es un tejido que existe.",
+ "por_tarea": [
+  {
+   "tarea": "c01",
+   "categoria": "codigo",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "c02",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c03",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c04",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c05",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c06",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c07",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c08",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c09",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c10",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c11",
+   "categoria": "codigo",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "c12",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c13",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c14",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c15",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c16",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c17",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c18",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c19",
+   "categoria": "codigo",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "c20",
+   "categoria": "codigo",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k01",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k02",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k03",
+   "categoria": "conocimiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "k04",
+   "categoria": "conocimiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "k05",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k06",
+   "categoria": "conocimiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "k07",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k08",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k09",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k10",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k11",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k12",
+   "categoria": "conocimiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "k13",
+   "categoria": "conocimiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "k14",
+   "categoria": "conocimiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "k15",
+   "categoria": "conocimiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "k16",
+   "categoria": "conocimiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "k17",
+   "categoria": "conocimiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "k18",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k19",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "k20",
+   "categoria": "conocimiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m01",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": true,
+   "seleccion": true
+  },
+  {
+   "tarea": "m02",
+   "categoria": "matematicas",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "m03",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m04",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m05",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m06",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m07",
+   "categoria": "matematicas",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "m08",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m09",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m10",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m11",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m12",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m13",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m14",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m15",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m16",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m17",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": true,
+   "seleccion": true
+  },
+  {
+   "tarea": "m18",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "m19",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": true,
+   "seleccion": true
+  },
+  {
+   "tarea": "m20",
+   "categoria": "matematicas",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "r01",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r02",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r03",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r04",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r05",
+   "categoria": "razonamiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "r06",
+   "categoria": "razonamiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "r07",
+   "categoria": "razonamiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "r08",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r09",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r10",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r11",
+   "categoria": "razonamiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "r12",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r13",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r14",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r15",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r16",
+   "categoria": "razonamiento",
+   "resuelta": true,
+   "compone": false,
+   "seleccion": true
+  },
+  {
+   "tarea": "r17",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r18",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r19",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "r20",
+   "categoria": "razonamiento",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x01",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x02",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x03",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x04",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x05",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x06",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x07",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x08",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x09",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x10",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x11",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x12",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x13",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x14",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x15",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x16",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x17",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x18",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x19",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  },
+  {
+   "tarea": "x20",
+   "categoria": "creatividad",
+   "resuelta": false,
+   "compone": false,
+   "seleccion": false
+  }
+ ]
+}

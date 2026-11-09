@@ -60,6 +60,10 @@ METODO_TEXTUAL: Final[str] = "consenso_textual"
 METODO_UNION: Final[str] = "union_corroborada"
 #: Síntesis de fragmentos con la conclusión al final, sólo donde el tipo la permite (R105).
 METODO_SINTESIS: Final[str] = "sintesis_por_tipo"
+#: Corrección mutua: descarta la candidata que las demás corrigen (R95, ADR 0167).
+METODO_VERIFICACION: Final[str] = "verificacion_cruzada"
+#: Lo que devuelve la verificación cuando ninguna candidata supera las condiciones. **No compone.**
+METODO_FALLBACK: Final[str] = "seleccion_fallback"
 
 #: Texto que se emite cuando el modo estricto no encuentra mayoría.
 SIN_ACUERDO: Final[str] = "sin acuerdo entre las celulas consultadas"
@@ -391,6 +395,51 @@ def sintesis_por_tipo(filas: list[dict[str, object]], *, tipo: str | None = None
     return fusion_conclusion(filas, minimo=1)
 
 
+def verificacion_cruzada(filas: list[dict[str, object]]) -> Composicion:
+    """Descarta la candidata que las demas corrigen, en vez de promediarlas (R95, ADR 0167).
+
+    # Por que esta estrategia no es una septima forma de votar
+
+    Las seis anteriores **promedian** o **eligen sobre todas**. Esta **descarta**: una respuesta no
+    se acepta por tener mas votos, sino por **no quedar en minoria** y por **sostener su propio
+    valor**. Es la unica que puede devolver menos de lo que recibio, y por eso es la unica que
+    mueve el eje de coherencia (`supervivientes / consultadas`, R93): hasta ahora ningun metodo
+    descartaba.
+
+    # La diferencia con `seleccion`, que es la que hay que vigilar
+
+    `seleccion` tambien devuelve **una** respuesta. La diferencia no esta en el numero de respuestas
+    que emite —siempre es una— sino en cuantas celulas **participaron en aceptarla**. `seleccion`
+    usa 1: la confianza declarada de una celula sobre si misma. Esta usa `celulas_usadas`, que es
+    cuantas se contrastaron, y **vale 1 cuando no hubo contraste**: sin una segunda celula que
+    confirme, esto es seleccion con un filtro y el artefacto lo publica como tal.
+
+    # Por que delega y no reimplementa
+
+    La regla de aceptacion vive en `verificador.py`, junto a su control negativo (`celulas_usadas
+    == 1` nunca compone). Duplicarla aqui daria dos definiciones de «compone» que podrian separarse,
+    y R123 prohibe dos cifras para un concepto.
+    """
+    from hecate.runtime.verificador import seleccion_verificada_cruzada  # noqa: PLC0415
+
+    pares = _respuestas_de(filas)
+    if not pares:
+        return Composicion(SIN_ACUERDO, 0, 0, METODO_VERIFICACION, "sin respuestas que consultar")
+
+    resultado = seleccion_verificada_cruzada(filas)
+    return Composicion(
+        respuesta=resultado.respuesta,
+        supervivientes=resultado.celulas_usadas if resultado.compone else 1,
+        consultadas=len(pares),
+        metodo=METODO_VERIFICACION if resultado.compone else METODO_FALLBACK,
+        detalle=(
+            f"{resultado.corroboraciones} corroboran, "
+            f"{resultado.contradicciones} contradicen, "
+            f"{resultado.celulas_usadas} celulas contrastadas"
+        ),
+    )
+
+
 #: Los métodos que expone el medidor, con su función.
 METODOS: Final[dict[str, object]] = {
     METODO_SELECCION: seleccion,
@@ -398,4 +447,5 @@ METODOS: Final[dict[str, object]] = {
     METODO_TEXTUAL: consenso_textual,
     METODO_UNION: union_corroborada,
     METODO_SINTESIS: sintesis_por_tipo,
+    METODO_VERIFICACION: verificacion_cruzada,
 }

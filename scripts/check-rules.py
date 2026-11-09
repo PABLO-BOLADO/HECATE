@@ -90,11 +90,13 @@ def _git_grep(patron: str, *rutas: str) -> list[str]:
         cwd=RAIZ,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
     )
     if proceso.returncode not in (0, 1):
         print(f"  aviso: git grep fallo con codigo {proceso.returncode}: {proceso.stderr.strip()}")
-    return [linea for linea in proceso.stdout.splitlines() if linea.strip()]
+    return [linea for linea in (proceso.stdout or "").splitlines() if linea.strip()]
 
 
 def _texto(relativa: str) -> str:

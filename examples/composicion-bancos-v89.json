@@ -1,0 +1,43 @@
+{
+ "generado_por": "scripts/ablaciones-verificacion-v89.py",
+ "regla": "R95 · el consenso se aplica **por categoria**, no sobre el banco entero (ADR 0169)",
+ "por_categoria": {
+  "codigo": {
+   "tareas": 20,
+   "resueltas": 3,
+   "componen": 0,
+   "resueltas_componiendo": 0
+  },
+  "conocimiento": {
+   "tareas": 20,
+   "resueltas": 11,
+   "componen": 0,
+   "resueltas_componiendo": 0
+  },
+  "matematicas": {
+   "tareas": 20,
+   "resueltas": 18,
+   "componen": 3,
+   "resueltas_componiendo": 3
+  },
+  "razonamiento": {
+   "tareas": 20,
+   "resueltas": 5,
+   "componen": 0,
+   "resueltas_componiendo": 0
+  },
+  "creatividad": {
+   "tareas": 20,
+   "resueltas": 0,
+   "componen": 0,
+   "resueltas_componiendo": 0
+  }
+ },
+ "total": {
+  "tareas": 100,
+  "resueltas": 37,
+  "componen": 3,
+  "resueltas_componiendo": 3
+ },
+ "lectura": "Componer no es acertar: de las tareas que componen, solo una parte resuelve. Las dos cifras se publican juntas porque una sin la otra se puede leer como una victoria."
+}

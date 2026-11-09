@@ -3,7 +3,7 @@
  "base": "v4.3.6 (67ba233)",
  "tickets_declarados": 74,
  "nota_de_conteo": "El titulo del prompt 89 dice «8 fases» y el reparto del §7 suma SEIS: 12 + 9 + 19 + 11 + 11 + 12 = 74. Manda el reparto, porque suma exacto y enumera los tickets uno por uno. Se declara la discrepancia; no se inventan dos fases para cuadrar un titulo.",
- "siguiente_fase": 1,
+ "siguiente_fase": 3,
  "fases": [
   {
    "id": 0,
@@ -26,7 +26,7 @@
    "artefacto": "docs/operations/fase-0-closures-v89.md",
    "verificado_con": "python scripts/check-fase.py 0 && python scripts/check-constancia.py",
    "verificado_el": "2026-11-09",
-   "sha": "",
+   "sha": "c6277b9",
    "est_h": 8.0,
    "real_h": 6.5
   },
@@ -44,13 +44,13 @@
     "T20",
     "T21"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v89.md",
    "verificado_con": "python scripts/check-fase.py 1 && python scripts/check-constancia.py --orden",
    "verificado_el": "2026-11-09",
-   "sha": "",
+   "sha": "442000c",
    "est_h": 7.0,
-   "real_h": null
+   "real_h": 5.5
   },
   {
    "id": 2,
@@ -76,13 +76,13 @@
     "T39",
     "T40"
    ],
-   "estado": "abierto",
-   "artefacto": "",
-   "verificado_con": "",
-   "verificado_el": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-2-closures-v89.md",
+   "verificado_con": "python scripts/check-fase.py 2 && python scripts/check-constancia.py --orden",
+   "verificado_el": "2026-11-09",
    "sha": "",
    "est_h": 16.0,
-   "real_h": 0
+   "real_h": 11.5
   },
   {
    "id": 3,
@@ -258,7 +258,7 @@
   {
    "id": "T13",
    "fase": 1,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/rampa-ticks-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -266,7 +266,7 @@
   {
    "id": "T14",
    "fase": 1,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "scripts/rampa-ticks.py",
    "estimado_h": 0.75,
    "real_h": 0
@@ -274,7 +274,7 @@
   {
    "id": "T15",
    "fase": 1,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0165-condition-derivation.md",
    "estimado_h": 0.5,
    "real_h": 0
@@ -282,7 +282,7 @@
   {
    "id": "T16",
    "fase": 1,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/bancos-compuestos-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -290,7 +290,7 @@
   {
    "id": "T17",
    "fase": 1,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/rampa-ticks-v89.md",
    "estimado_h": 1.0,
    "real_h": 0
@@ -298,7 +298,7 @@
   {
    "id": "T18",
    "fase": 1,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/rampa-ticks-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -306,7 +306,7 @@
   {
    "id": "T19",
    "fase": 1,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/rutas-r38-v89.md",
    "estimado_h": 1.0,
    "real_h": 0
@@ -314,7 +314,7 @@
   {
    "id": "T20",
    "fase": 1,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0168-ruta-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -322,7 +322,7 @@
   {
    "id": "T21",
    "fase": 1,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -330,7 +330,7 @@
   {
    "id": "T22",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/verificador-protocolo-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -338,7 +338,7 @@
   {
    "id": "T23",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "python/hecate/runtime/verificador_matematicas.py",
    "estimado_h": 1.5,
    "real_h": 0
@@ -346,7 +346,7 @@
   {
    "id": "T24",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "python/hecate/runtime/verificador_razonamiento.py",
    "estimado_h": 1.5,
    "real_h": 0
@@ -354,7 +354,7 @@
   {
    "id": "T25",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "python/hecate/runtime/agregacion.py",
    "estimado_h": 1.5,
    "real_h": 0
@@ -362,7 +362,7 @@
   {
    "id": "T26",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "tests/python/test_verificador_v89.py",
    "estimado_h": 1.25,
    "real_h": 0
@@ -370,7 +370,7 @@
   {
    "id": "T27",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "tests/python/test_verificador_v89.py",
    "estimado_h": 0.5,
    "real_h": 0
@@ -378,7 +378,7 @@
   {
    "id": "T28",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "tests/python/test_verificador_v89.py",
    "estimado_h": 0.5,
    "real_h": 0
@@ -386,7 +386,7 @@
   {
    "id": "T29",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/verificacion-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -394,7 +394,7 @@
   {
    "id": "T30",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/composicion-bancos-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -402,7 +402,7 @@
   {
    "id": "T31",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0169-consenso-por-categoria.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -410,7 +410,7 @@
   {
    "id": "T32",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/composicion-bancos-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -418,7 +418,7 @@
   {
    "id": "T33",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/eje-versatilidad-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -426,7 +426,7 @@
   {
    "id": "T34",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/ablaciones-verificacion-v89.json",
    "estimado_h": 1.25,
    "real_h": 0
@@ -434,7 +434,7 @@
   {
    "id": "T35",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/mitades-verificacion-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -442,7 +442,7 @@
   {
    "id": "T36",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/verificacion-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -450,7 +450,7 @@
   {
    "id": "T37",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/verificacion-v89.md",
    "estimado_h": 1.0,
    "real_h": 0
@@ -458,7 +458,7 @@
   {
    "id": "T38",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/verificacion-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -466,7 +466,7 @@
   {
    "id": "T39",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0170-verificacion-adoptada.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -474,7 +474,7 @@
   {
    "id": "T40",
    "fase": 2,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v89.md",
    "estimado_h": 0.75,
    "real_h": 0

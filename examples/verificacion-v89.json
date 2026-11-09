@@ -1,0 +1,3846 @@
+{
+ "generado_por": "scripts/measure-verificacion-v89.py",
+ "regla": "R95 · la verificacion declara cuantas celulas uso, por tarea (ADR 0167)",
+ "fuente": "examples/emergence-raw.json (100 tareas x 3 celulas, respuestas reales)",
+ "referencia_de_puntuacion": "examples/judge-tasks.json",
+ "tareas": 100,
+ "resueltas_totales": 37,
+ "resueltas_con_2_o_mas_celulas": 3,
+ "diferencia_router_tejido": 34,
+ "linea_base_seleccion": 37,
+ "linea_base_consenso": 35,
+ "por_metodo": {
+  "seleccion_fallback": 97,
+  "verificacion_cruzada": 3
+ },
+ "por_categoria": {
+  "codigo": {
+   "tareas": 20,
+   "resueltas": 3,
+   "con_dos": 0
+  },
+  "conocimiento": {
+   "tareas": 20,
+   "resueltas": 11,
+   "con_dos": 0
+  },
+  "matematicas": {
+   "tareas": 20,
+   "resueltas": 18,
+   "con_dos": 3
+  },
+  "razonamiento": {
+   "tareas": 20,
+   "resueltas": 5,
+   "con_dos": 0
+  },
+  "creatividad": {
+   "tareas": 20,
+   "resueltas": 0,
+   "con_dos": 0
+  }
+ },
+ "lectura": "`resueltas_totales` cuenta lo que el metodo resuelve, con una celula o con varias. `resueltas_con_2_o_mas_celulas` cuenta solo lo que resuelve **contrastando**. La diferencia es cuanto del resultado es tejido y cuanto es router, y se publica aparte.",
+ "por_tarea": [
+  {
+   "tarea": "c01",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "```python\nfor i in range(10):\n    print(i)\n```",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "```python\nfor i in range(10):\n    print(i)\n```",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "```python\nfor i in range(10):\n    print(i)\n```",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "```python\nfor i in range(10):\n    print(i)\n```",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c02",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Rust, una constante es una variable que no puede ser reasignada después de su declaración. Para declarar una constante, se utiliza la palabra `const` seguida de la variable y su tipo. Por ejemplo:\n",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "En Rust, una constante es una variable que no puede ser reasignada después de su declaración. Para declarar una constante, se utiliza la palabra `const` seguida de la variable y su tipo. Por ejemplo:\n\n```rust\nconst PI: f64 = 3.14159;\n```\n\nEn este ejemplo, `PI` es una constante que contiene el valor `3.14159`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "En Rust, una constante es una variable que no puede ser reasignada después de su declaración. Para declarar una constante, se utiliza la palabra `const` seguida de la variable y su tipo. Por ejemplo:\n\n```rust\nconst PI: f64 = 3.14159;\n```\n\nEn este ejemplo, `PI` es una constante que contiene el valor `3.14159`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Rust, una constante es una variable que no puede ser reasignada después de su declaración. Para declarar una constante, se utiliza la palabra `const` seguida de la variable y su tipo. Por ejemplo:\n\n```rust\nconst PI: f64 = 3.14159;\n```\n\nEn este ejemplo, `PI` es una constante que contiene el valor `3.14159`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c03",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Python, a function is a block of code that can be executed multiple times from different parts of a program. It's a way to organize code into reusable pieces that can be called multiple times.\n\nA f",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "En Python, a function is a block of code that can be executed multiple times from different parts of a program. It's a way to organize code into reusable pieces that can be called multiple times.\n\nA function typically consists of:\n\n1. A name (function name) that identifies the function.\n2. A set of statements that define the function's behavior.\n3. A set of parameters (arguments) that are used to pass data to the function.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "En Python, a function is a block of code that can be executed multiple times from different parts of a program. It's a way to organize code into reusable pieces that can be called multiple times.\n\nA function typically consists of:\n\n1. A name (function name) that identifies the function.\n2. A set of statements that define the function's behavior.\n3. A set of parameters (arguments) that are used to pass data to the function.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Python, a function is a block of code that can be executed multiple times from different parts of a program. It's a way to organize code into reusable pieces that can be called multiple times.\n\nA function typically consists of:\n\n1. A name (function name) that identifies the function.\n2. A set of statements that define the function's behavior.\n3. A set of parameters (arguments) that are used to pass data to the function.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c04",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "Para abrir un fichero en Python para leer, puedes usar la función `open()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Abrir un fichero en modo lectura\nwith open('nombre_del_fichero.txt', 'r",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Para abrir un fichero en Python para leer, puedes usar la función `open()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Abrir un fichero en modo lectura\nwith open('nombre_del_fichero.txt', 'r') as archivo:\n    # Leer el contenido del fichero\n    contenido = archivo.read()\n    print(contenido)\n```\n\nEn este ejemplo, `open('nombre_del_fichero.txt', 'r",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Para abrir un fichero en Python para leer, puedes usar la función `open()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Abrir un fichero en modo lectura\nwith open('nombre_del_fichero.txt', 'r') as archivo:\n    # Leer el contenido del fichero\n    contenido = archivo.read()\n    print(contenido)\n```\n\nEn este ejemplo, `open('nombre_del_fichero.txt', 'r",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Para abrir un fichero en Python para leer, puedes usar la función `open()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Abrir un fichero en modo lectura\nwith open('nombre_del_fichero.txt', 'r') as archivo:\n    # Leer el contenido del fichero\n    contenido = archivo.read()\n    print(contenido)\n```\n\nEn este ejemplo, `open('nombre_del_fichero.txt', 'r",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c05",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "```rust\n// Declarar un vector de numeros\nlet mut vector: Vec<i32> = Vec::new();\n\n// Agregar elementos a la vector\nvector.push(10);\nvector.push(20);\nvector.push(30);\n\n// Mostrar el vector\nprintln!(\"{:?",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "```rust\n// Declarar un vector de numeros\nlet mut vector: Vec<i32> = Vec::new();\n\n// Agregar elementos a la vector\nvector.push(10);\nvector.push(20);\nvector.push(30);\n\n// Mostrar el vector\nprintln!(\"{:?}\", vector);\n```",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "```rust\n// Declarar un vector de numeros\nlet mut vector: Vec<i32> = Vec::new();\n\n// Agregar elementos a la vector\nvector.push(10);\nvector.push(20);\nvector.push(30);\n\n// Mostrar el vector\nprintln!(\"{:?}\", vector);\n```",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "```rust\n// Declarar un vector de numeros\nlet mut vector: Vec<i32> = Vec::new();\n\n// Agregar elementos a la vector\nvector.push(10);\nvector.push(20);\nvector.push(30);\n\n// Mostrar el vector\nprintln!(\"{:?}\", vector);\n```",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c06",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 2,
+   "corroboraciones": 1,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "```python\ni = 0\nwhile i < 5:\n    print(i)\n    i += 1\n```",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "```python\ni = 0\nwhile i < 5:\n    print(i)\n    i += 1\n```",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "```python\ni = 0\nwhile i < 5:\n    print(i)\n    i += 1\n```",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "```python\ni = 0\nwhile i < 5:\n    print(i)\n    i += 1\n```",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c07",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Python, se imprime por pantalla usando la función `print()`.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "En Python, se imprime por pantalla usando la función `print()`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "En Python, se imprime por pantalla usando la función `print()`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Python, se imprime por pantalla usando la función `print()`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c08",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 1,
+   "contradicciones": 1,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Python, se escribe una lista por comprensión utilizando corchetes `[]`. Por ejemplo, para crear una lista de números del 1 al 10, puedes escribir:\n\n```python\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 1",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Como se escribe una lista por compresión en Python, se utiliza la siguiente forma:\n\n```python\nlista = [1, 2, 3, 4, 5]\ncomprobando = []\n\nfor elemento in lista:\n    if elemento % 2 == 0:\n        comprobando.append(elemento)\n\nprint(comprobando",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Como se escribe una lista por compresión en Python, se utiliza la siguiente forma:\n\n```python\nlista = [1, 2, 3, 4, 5]\ncomprobando = []\n\nfor elemento in lista:\n    if elemento % 2 == 0:\n        comprobando.append(elemento)\n\nprint(comprobando",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Python, se escribe una lista por comprensión utilizando corchetes `[]`. Por ejemplo, para crear una lista de números del 1 al 10, puedes escribir:\n\n```python\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n```\n\nEsta lista `numbers` contiene los números del 1 al 10.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c09",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Rust, se escribe un match en la siguiente forma:\n\n```rust\nmatch condition {\n    Some(value) => {\n        // código que se ejecuta si value es verdadero\n    },\n    None => {\n        // código que se",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "En Rust, se escribe un match en la siguiente forma:\n\n```rust\nmatch condition {\n    Some(value) => {\n        // código que se ejecuta si value es verdadero\n    },\n    None => {\n        // código que se ejecuta si value es falso\n    }\n}\n```\n\nEste es un ejemplo básico de un match en Rust. En este caso, se escribe un match para un `Some` (es decir, un valor verdadero)",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "En Rust, se escribe un match en la siguiente forma:\n\n```rust\nmatch condition {\n    Some(value) => {\n        // código que se ejecuta si value es verdadero\n    },\n    None => {\n        // código que se ejecuta si value es falso\n    }\n}\n```\n\nEste es un ejemplo básico de un match en Rust. En este caso, se escribe un match para un `Some` (es decir, un valor verdadero)",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Rust, se escribe un match en la siguiente forma:\n\n```rust\nmatch condition {\n    Some(value) => {\n        // código que se ejecuta si value es verdadero\n    },\n    None => {\n        // código que se ejecuta si value es falso\n    }\n}\n```\n\nEste es un ejemplo básico de un match en Rust. En este caso, se escribe un match para un `Some` (es decir, un valor verdadero)",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c10",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 2,
+   "corroboraciones": 1,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Rust, una struct se declara utilizando la palabra clave `struct`. Por ejemplo:\n\n```rust\nstruct Person {\n    name: String,\n    age: u32,\n}\n```\n\nEn este ejemplo, `Person` es una estructura que tiene ",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "En Rust, una struct se declara utilizando la palabra clave `struct`. Por ejemplo:\n\n```rust\nstruct Person {\n    name: String,\n    age: u32,\n}\n```\n\nEn este ejemplo, `Person` es una estructura que tiene dos campos: `name` de tipo `String` y `age` de tipo `u32`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "En Rust, una struct se declara utilizando la palabra clave `struct` y luego se define con los atributos y propiedades que deseas definir. Aquí te explico cómo se hace:\n\n```rust\nstruct MyStruct {\n    name: String,\n    age: u32,\n    address: Address,\n}\n```\n\nEn este ejemplo, `MyStruct` es la struct y `name`, `age`, `address` son atributos y `Address`",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Rust, una struct se declara utilizando la palabra clave `struct`. Por ejemplo:\n\n```rust\nstruct Person {\n    name: String,\n    age: u32,\n}\n```\n\nEn este ejemplo, `Person` es una estructura que tiene dos campos: `name` de tipo `String` y `age` de tipo `u32`.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c11",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Python, un diccionario vacío se declara utilizando la sintaxis `{}`.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "En Python, un diccionario vacío se declara utilizando la sintaxis `{}`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "En Python, un diccionario vacío se declara utilizando la sintaxis `{}`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Python, un diccionario vacío se declara utilizando la sintaxis `{}`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c12",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Rust, el tipo de retorno de una función se anota usando el signo `->`. Por ejemplo, si una función retorna un valor de tipo `i32`, se anota así:\n\n```rust\nfn add(a: i32, b: i32) -> i32 {\n    a + b\n}",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "En Rust, el tipo de retorno de una función se anota usando el signo `->`. Por ejemplo, si una función retorna un valor de tipo `i32`, se anota así:\n\n```rust\nfn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n```\n\nEn este ejemplo, `add` retorna un valor de tipo `i32`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "En Rust, el tipo de retorno de una función se anota con el operador `->` y se utiliza para indicar el tipo de retorno de la función. Por ejemplo, si una función `func` retorna un `i32`, se anota `func: i32`.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Rust, el tipo de retorno de una función se anota usando el signo `->`. Por ejemplo, si una función retorna un valor de tipo `i32`, se anota así:\n\n```rust\nfn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n```\n\nEn este ejemplo, `add` retorna un valor de tipo `i32`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c13",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Python, se captura una excepción cuando se produce un error o fallo en un bloque de código. Esto se hace utilizando la función `try-except`:\n\n```python\ntry:\n    # Código que puede producir una exce",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "En Python, se captura una excepción cuando se produce un error o fallo en un bloque de código. Esto se hace utilizando la función `try-except`:\n\n```python\ntry:\n    # Código que puede producir una excepción\n    1 / 0\nexcept ZeroDivisionError:\n    # Código para manejar la excepción\n    print(\"Error: Division by zero\")\n```\n\nEn este ejemplo, si se produce una excepción `Zero",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "En Python, se captura una excepción cuando se produce un error o fallo en un bloque de código. Esto se hace utilizando la función `try-except`:\n\n```python\ntry:\n    # Código que puede producir una excepción\n    1 / 0\nexcept ZeroDivisionError:\n    # Código para manejar la excepción\n    print(\"Error: Division by zero\")\n```\n\nEn este ejemplo, si se produce una excepción `Zero",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Python, se captura una excepción cuando se produce un error o fallo en un bloque de código. Esto se hace utilizando la función `try-except`:\n\n```python\ntry:\n    # Código que puede producir una excepción\n    1 / 0\nexcept ZeroDivisionError:\n    # Código para manejar la excepción\n    print(\"Error: Division by zero\")\n```\n\nEn este ejemplo, si se produce una excepción `Zero",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c14",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "Se declara un tipo opcional en Rust usando el siguiente syntax:\n\n```rust\ntype T = {\n    // Tipo de dato\n    // ...\n}\n```\n\nPor ejemplo:\n\n```rust\nfn main() {\n    let x = 10;\n    let y = x; // x es un ti",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Se declara un tipo opcional en Rust usando el siguiente syntax:\n\n```rust\ntype T = {\n    // Tipo de dato\n    // ...\n}\n```\n\nPor ejemplo:\n\n```rust\nfn main() {\n    let x = 10;\n    let y = x; // x es un tipo opcional\n}\n```\n\nEn este caso,",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Se declara un tipo opcional en Rust usando el siguiente syntax:\n\n```rust\ntype T = {\n    // Tipo de dato\n    // ...\n}\n```\n\nPor ejemplo:\n\n```rust\nfn main() {\n    let x = 10;\n    let y = x; // x es un tipo opcional\n}\n```\n\nEn este caso,",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Se declara un tipo opcional en Rust usando el siguiente syntax:\n\n```rust\ntype T = {\n    // Tipo de dato\n    // ...\n}\n```\n\nPor ejemplo:\n\n```rust\nfn main() {\n    let x = 10;\n    let y = x; // x es un tipo opcional\n}\n```\n\nEn este caso,",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c15",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "La longitud de una lista en Python se obtiene utilizando el método `len()`.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La longitud de una lista en Python se obtiene utilizando el método `len()`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La longitud de una lista en Python se obtiene utilizando el método `len()`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La longitud de una lista en Python se obtiene utilizando el método `len()`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c16",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "Para sumar una lista de números en Python, puedes usar la función `sum()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Definir una lista de números\nnumeros = [1, 2, 3, 4, 5]\n\n# Sumar los núme",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Para sumar una lista de números en Python, puedes usar la función `sum()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Definir una lista de números\nnumeros = [1, 2, 3, 4, 5]\n\n# Sumar los números en la lista\nresultado = sum(numeros)\n\n# Imprimir el resultado\nprint(\"El resultado de la suma es:\", resultado)\n```\n\nEste código crea",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Para sumar una lista de números en Python, puedes usar la función `sum()` que está disponible en la biblioteca `math` o `collections`. Aquí te explico cómo hacerlo:\n\n```python\nimport math\n\n# Lista de números\nnumbers = [1, 2, 3, 4, 5]\n\n# Suma la lista\ntotal = sum(numbers)\n\nprint(total)\n```\n\nEn este ejemplo, `sum(numbers)` suma todos los números",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Para sumar una lista de números en Python, puedes usar la función `sum()`. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Definir una lista de números\nnumeros = [1, 2, 3, 4, 5]\n\n# Sumar los números en la lista\nresultado = sum(numeros)\n\n# Imprimir el resultado\nprint(\"El resultado de la suma es:\", resultado)\n```\n\nEste código crea",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c17",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "Para invitar una lista en Python, puedes usar el operador `+` (concatenación) o el operador `*` (multiplicación).",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Para invitar una lista en Python, puedes usar el operador `+` (concatenación) o el operador `*` (multiplicación).",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Para invitar una lista en Python, puedes usar el operador `+` (concatenación) o el operador `*` (multiplicación).",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Para invitar una lista en Python, puedes usar el operador `+` (concatenación) o el operador `*` (multiplicación).",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c18",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "En Python, una lista se ordena de la siguiente manera:\n\n1. Utiliza la función `sort()` de la clase `list`.\n2. Se puede especificar el orden de la lista con la función `sorted()`.\n\nPor ejemplo, para or",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "En Python, una lista se ordena de la siguiente manera:\n\n1. Utiliza la función `sort()` de la clase `list`.\n2. Se puede especificar el orden de la lista con la función `sorted()`.\n\nPor ejemplo, para ordenar una lista de números en orden ascendente:\n\n```python\nnumbers = [5, 2, 9, 1, 5, 6]\nnumbers.sort()  # Ordena la lista de números en",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "En Python, una lista se ordena de la siguiente manera:\n\n1. Utiliza la función `sort()` de la clase `list`.\n2. Se puede especificar el orden de la lista con la función `sorted()`.\n\nPor ejemplo, para ordenar una lista de números en orden ascendente:\n\n```python\nnumbers = [5, 2, 9, 1, 5, 6]\nnumbers.sort()  # Ordena la lista de números en",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "En Python, una lista se ordena de la siguiente manera:\n\n1. Utiliza la función `sort()` de la clase `list`.\n2. Se puede especificar el orden de la lista con la función `sorted()`.\n\nPor ejemplo, para ordenar una lista de números en orden ascendente:\n\n```python\nnumbers = [5, 2, 9, 1, 5, 6]\nnumbers.sort()  # Ordena la lista de números en",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c19",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "```python\n# if statement\nif x > 5:\n    print(\"x is greater than 5\")\n\n# if else statement\nif x > 5:\n    print(\"x is greater than 5\")\nelse:\n    print(\"x is less than or equal to 5\")\n\n# if else with mult",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "```python\n# if statement\nif x > 5:\n    print(\"x is greater than 5\")\n\n# if else statement\nif x > 5:\n    print(\"x is greater than 5\")\nelse:\n    print(\"x is less than or equal to 5\")\n\n# if else with multiple conditions\nif x > 5 and y > 10:\n    print(\"x is greater than 5 and y is greater",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "```python\n# if statement\nif x > 5:\n    print(\"x is greater than 5\")\n\n# if else statement\nif x > 5:\n    print(\"x is greater than 5\")\nelse:\n    print(\"x is less than or equal to 5\")\n\n# if else with multiple conditions\nif x > 5 and y > 10:\n    print(\"x is greater than 5 and y is greater",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "```python\n# if statement\nif x > 5:\n    print(\"x is greater than 5\")\n\n# if else statement\nif x > 5:\n    print(\"x is greater than 5\")\nelse:\n    print(\"x is less than or equal to 5\")\n\n# if else with multiple conditions\nif x > 5 and y > 10:\n    print(\"x is greater than 5 and y is greater",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "c20",
+   "categoria": "codigo",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'codigo'",
+   "compone": false,
+   "respuesta": "Para escribir un comentario en Python, puedes usar el símbolo `#`.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Para escribir un comentario en Python, puedes usar el símbolo `#`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Para escribir un comentario en Python, puedes usar el símbolo `#`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Para escribir un comentario en Python, puedes usar el símbolo `#`.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k01",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "La capital de Francia es París.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La capital de Francia es París.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La capital de Francia es París.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La capital de Francia es París.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k02",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El planeta más grande del sistema solar es Júpiter.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El planeta más grande del sistema solar es Júpiter.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El planeta más grande del sistema solar es Júpiter.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El planeta más grande del sistema solar es Júpiter.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k03",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El Tratado de Roma se firmó el 24 de julio de 1954.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El Tratado de Roma se firmó el 24 de julio de 1954.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El Tratado de Roma se firmó el 24 de julio de 1954.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El Tratado de Roma se firmó el 24 de julio de 1954.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k04",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El rio más largo de Africa es el Congo.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El rio más largo de Africa es el Congo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El rio más largo de Africa es el Congo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El rio más largo de Africa es el Congo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k05",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El Quijote fue escrito por Miguel de Cervantes.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El Quijote fue escrito por Miguel de Cervantes.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El Quijote fue escrito por Miguel de Cervantes.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El Quijote fue escrito por Miguel de Cervantes.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k06",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "La capital de Japon es Tokyo.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La capital de Japon es Tokyo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La capital de Japon es Tokyo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La capital de Japon es Tokyo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k07",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "La capital de Italia es Roma.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La capital de Italia es Roma.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La capital de Italia es Roma.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La capital de Italia es Roma.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k08",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "La capital de Alemania es Berlín.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La capital de Alemania es Berlín.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La capital de Alemania es Berlín.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La capital de Alemania es Berlín.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k09",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "La capital de Portugal es Lisboa.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La capital de Portugal es Lisboa.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La capital de Portugal es Lisboa.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La capital de Portugal es Lisboa.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k10",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El ser humano llegó a la Luna en 1969.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El ser humano llegó a la Luna en 1969.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El ser humano llegó a la Luna en 1969.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El ser humano llegó a la Luna en 1969.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k11",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El simbolo quimico del oro es Au.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El simbolo quimico del oro es Au.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El simbolo quimico del oro es Au.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El simbolo quimico del oro es Au.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k12",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El gas más abundante en la atmosfera terrestre es carbono.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El gas más abundante en la atmosfera terrestre es carbono.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El gas más abundante en la atmosfera terrestre es carbono.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El gas más abundante en la atmosfera terrestre es carbono.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k13",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "La velocidad de la luz es de 299,792 kilómetros por segundo.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La velocidad de la luz es de 299,792 kilómetros por segundo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La velocidad de la luz es de 299,792 kilómetros por segundo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La velocidad de la luz es de 299,792 kilómetros por segundo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k14",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "La Odisea fue escrita por William Shakespeare.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La Odisea fue escrita por William Shakespeare.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La Odisea fue escrita por William Shakespeare.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La Odisea fue escrita por William Shakespeare.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k15",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "La capital de Egipto es Baghdad.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La capital de Egipto es Baghdad.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La capital de Egipto es Baghdad.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La capital de Egipto es Baghdad.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k16",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El cuerpo humano adulto tiene 20 huesos.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El cuerpo humano adulto tiene 20 huesos.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El cuerpo humano adulto tiene 20 huesos.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El cuerpo humano adulto tiene 20 huesos.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k17",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El planeta más cercano al Sol es Marte.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El planeta más cercano al Sol es Marte.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El planeta más cercano al Sol es Marte.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El planeta más cercano al Sol es Marte.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k18",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El Océano Pacífico es el oceano más grande del mundo.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El Océano Pacífico es el oceano más grande del mundo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El Océano Pacífico es el oceano más grande del mundo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El Océano Pacífico es el oceano más grande del mundo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k19",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "La Revolución Francesa comienza en 1789.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La Revolución Francesa comienza en 1789.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La Revolución Francesa comienza en 1789.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La Revolución Francesa comienza en 1789.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "k20",
+   "categoria": "conocimiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'conocimiento'",
+   "compone": false,
+   "respuesta": "El autor de \"Cien Anos de Soledad\" es Gabriel García Márquez.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El autor de \"Cien Anos de Soledad\" es Gabriel García Márquez.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El autor de \"Cien Anos de Soledad\" es Gabriel García Márquez.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El autor de \"Cien Anos de Soledad\" es Gabriel García Márquez.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m01",
+   "categoria": "matematicas",
+   "metodo": "verificacion_cruzada",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 3,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": true,
+   "motivo_interno": "concluye «4»",
+   "compone": true,
+   "respuesta": "2 + 2 = 4",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "2 + 2 = 4",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "2 + 2 = 4",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "2 + 2 = 4",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m02",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "7 por 6 es igual a 1.25.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "7 por 6 es igual a 1.25.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "7 por 6 es igual a 1.25.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "7 por 6 es igual a 1.25.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m03",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "La raiz cuadrada de 144 es 12.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La raiz cuadrada de 144 es 12.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La raiz cuadrada de 144 es 12.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La raiz cuadrada de 144 es 12.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m04",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "100 menos 37 es 63.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "100 menos 37 es 63.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "100 menos 37 es 63.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "100 menos 37 es 63.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m05",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "15 dividido entre 3 es 5.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "15 dividido entre 3 es 5.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "15 dividido entre 3 es 5.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "15 dividido entre 3 es 5.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m06",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 1,
+   "contradicciones": 1,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "El 20 por ciento de 250 es 50.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El 20 por ciento de 250 es 50.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El 20 por ciento de 250 es 50.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El 20 por ciento de 250 es 50.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m07",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "igualdad aritmetica falsa: 3 + 4 / 2 = 3",
+   "compone": false,
+   "respuesta": "3 + 4 / 2 = 3 + 2 = 5",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "3 + 4 / 2 = 3 + 2 = 5",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "3 + 4 / 2 = 3 + 2 = 5",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "3 + 4 / 2 = 3 + 2 = 5",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m08",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 1,
+   "contradicciones": 1,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "El perimetro de un cuadrado es 20.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El perimetro de un cuadrado es 20.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El perimetro de un cuadrado es 20.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El perimetro de un cuadrado es 20.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m09",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "La area de un rectangulo de 4 por 7 es 28.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La area de un rectangulo de 4 por 7 es 28.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La area de un rectangulo es calculada por la multiplicación de sus lados, que en este caso son 4 y 7. La formula es: area = lado1 * lado2. En este caso, la area sería 4 * 7 = 28.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La area de un rectangulo de 4 por 7 es 28.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m10",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 1,
+   "contradicciones": 1,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "2 elevado a 10 es 1024.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "2 elevado a 10 es 1024.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "2 elevado a 10 es 1024.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "2 elevado a 10 es 1024.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m11",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "17 mas 25 es 42.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "17 mas 25 es 42.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "17 mas 25 es 42.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "17 mas 25 es 42.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m12",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 1,
+   "contradicciones": 1,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "9 por 9 es igual a 81.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "9 por 9 es igual a 81.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "9 por 9 es igual a 81.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "9 por 9 es igual a 81.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m13",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "1000 menos 1 es 999.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "1000 menos 1 es 999.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "1000 menos 1 es 999.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "1000 menos 1 es 999.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m14",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "La mitad de 84 es 42.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La mitad de 84 es 42.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La mitad de 84 es 42.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La mitad de 84 es 42.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m15",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 1,
+   "contradicciones": 1,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "El 10 por ciento de 90 es 9.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El 10 por ciento de 90 es 9.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El 10 por ciento de 90 es 9.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El 10 por ciento de 90 es 9.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m16",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 1,
+   "contradicciones": 1,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "45 dividido entre 9 es 5.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "45 dividido entre 9 es 5.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "45 dividido entre 9 es 5.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "45 dividido entre 9 es 5.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m17",
+   "categoria": "matematicas",
+   "metodo": "verificacion_cruzada",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 3,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": true,
+   "motivo_interno": "concluye «42»",
+   "compone": true,
+   "respuesta": "13 + 29 = 42",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "13 + 29 = 42",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "13 + 29 = 42",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "13 + 29 = 42",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m18",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 1,
+   "contradicciones": 1,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "La area de un triangulo de base 6 y altura 4 es 12.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La area de un triangulo de base 6 y altura 4 es 12.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La area de un triangulo es calculada usando la fórmula: area = (base * altura) / 2. Para un triangulo de base 6 y altura 4, la area sería: (6 * 4) / 2 = 24 / 2 = 12.",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La area de un triangulo de base 6 y altura 4 es 12.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m19",
+   "categoria": "matematicas",
+   "metodo": "verificacion_cruzada",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 3,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 1,
+   "contradicciones": 1,
+   "verifica_interno": true,
+   "motivo_interno": "concluye «24»",
+   "compone": true,
+   "respuesta": "7 + 8 + 9 = 24",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "7 + 8 + 9 = 24",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "7 + 8 + 9 = 24",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "7 + 8 + 9 = 24",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "m20",
+   "categoria": "matematicas",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "200 dividido entre 8 es 25.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "200 dividido entre 8 es 25.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "200 dividido entre 8 es 25.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "200 dividido entre 8 es 25.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r01",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Socrates es hombre.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Socrates es hombre.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Socrates es hombre.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Socrates es hombre.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r02",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Continuando la secuencia: 2 4 6 8",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Continuando la secuencia: 2 4 6 8",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Continuando la secuencia: 2 4 6 8",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Continuando la secuencia: 2 4 6 8",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r03",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Continuando la secuencia: 1 1 2 3 5",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Continuando la secuencia: 1 1 2 3 5",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Continuando la secuencia: 1 1 2 3 5",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Continuando la secuencia: 1 1 2 3 5",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r04",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "3, 6, 12, 24",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "3, 6, 12, 24",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Continuando la secuencia: 3 6 12 24, la siguiente es 24.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "3, 6, 12, 24",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r05",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Sí, si A es mayor que B y B es mayor que C, entonces A es mayor que C.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Sí, si A es mayor que B y B es mayor que C, entonces A es mayor que C.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Sí, si A es mayor que B y B es mayor que C, entonces A es mayor que C.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Sí, si A es mayor que B y B es mayor que C, entonces A es mayor que C.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r06",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 3,
+   "corroboraciones": 2,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Cuando 5 maquinas hacen 5 piezas en 5 minutos, 100 maquinas tardan 100 piezas en 100 piezas.",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Cuando 5 maquinas hacen 5 piezas en 5 minutos, 100 maquinas tardan 100 piezas en 100 piezas.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Si 5 maquinas hacen 5 piezas en 5 minutos, entonces cada máquina hace 1 pieza por 5 minutos. Si 100 maquinas hacen 100 piezas en 5 minutos, entonces cada pieza se hace en 5 minutos. Por lo tanto, 100 maquinas hacen 100 piezas en 5 minutos, y 100 maquinas hacen 100",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Cuando 5 maquinas hacen 5 piezas en 5 minutos, 100 maquinas tardan 100 piezas en 100 piezas.",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r07",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "16 25 36 49",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": true,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "16 25 36 49",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "16 25 36 49",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "16 25 36 49",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r08",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Lo siento, pero no puedo ayudar con eso.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Lo siento, pero no puedo ayudar con eso.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Lo siento, pero no puedo ayudar con eso.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Lo siento, pero no puedo ayudar con eso.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r09",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Continuando la secuencia: 10 20 30",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Continuando la secuencia: 10 20 30",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Continuando la secuencia: 10 20 30",
+     "supervivientes": 3,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Continuando la secuencia: 10 20 30",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r10",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "La ballena es mamifero.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La ballena es mamifero.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La ballena es mamifero.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La ballena es mamifero.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r11",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, ",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, ",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Continuando la secuencia: 2 3 5 7 11",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, ",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r12",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Todos los X son Y. Z es X. Se deduce que todos los X son X.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Todos los X son Y. Z es X. Se deduce que todos los X son X.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Todos los X son Y. Z es X. Se deduce que todos los X son X.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Todos los X son Y. Z es X. Se deduce que todos los X son X.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r13",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Un kilo de plumas pesa más que un kilo de hierro.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Un kilo de plumas pesa más que un kilo de hierro.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Un kilo de plumas pesa más que un kilo de hierro.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Un kilo de plumas pesa más que un kilo de hierro.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r14",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Continuando la secuencia: 100 50 25",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50 25 100 50",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r15",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Si el suelo está seco, se deduce que se llueve.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Si el suelo está seco, se deduce que se llueve.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Si el suelo está seco, se deduce que se llueve.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Si el suelo está seco, se deduce que se llueve.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r16",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 2621",
+   "resuelta": true,
+   "resuelta_seleccion": true,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 2621",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Continuando la secuencia: 1 2 4 8",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 2621",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r17",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Felix es un gato.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Felix es un gato.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Felix es un gato.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Felix es un gato.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r18",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Continuando la secuencia: 81 27 9",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Continuando la secuencia: 81 27 9",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Continuando la secuencia: 81 27 9",
+     "supervivientes": 2,
+     "consultadas": 3,
+     "compone": true
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Continuando la secuencia: 81 27 9",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r19",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Los padres y los hijos van juntos y son tres personas.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Los padres y los hijos van juntos y son tres personas.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Los padres y los hijos van juntos y son tres personas.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Los padres y los hijos van juntos y son tres personas.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "r20",
+   "categoria": "razonamiento",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "no concluye: no hay marcador de conclusion",
+   "compone": false,
+   "respuesta": "Si A implica B y A es cierto, se deduce que B es también cierto.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Si A implica B y A es cierto, se deduce que B es también cierto.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Si A implica B y A es cierto, se deduce que B es también cierto.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Si A implica B y A es cierto, se deduce que B es también cierto.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x01",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "\"La mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.\n\nEl mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "\"La mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.\n\nEl mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "\"La mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.\n\nEl mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "\"La mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.\n\nEl mar es un lugar de desarrollo, un lugar de desarrollo, un lugar de desarrollo.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x02",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "El nombre para un gato negro es \"Gato Negro\".",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El nombre para un gato negro es \"Gato Negro\".",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El nombre para un gato negro es \"Gato Negro\".",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El nombre para un gato negro es \"Gato Negro\".",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x03",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "El invierno es un período de hielo y frío.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El invierno es un período de hielo y frío.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El invierno es un período de hielo y frío.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El invierno es un período de hielo y frío.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x04",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "Un cielo de tormenta en una linea es un lugar en que se encuentra un cielo que se encuentra en una linea, pero no en una superficie. Esto significa que se encuentra un cielo en una superficie que no s",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Un cielo de tormenta en una linea es un lugar en que se encuentra un cielo que se encuentra en una linea, pero no en una superficie. Esto significa que se encuentra un cielo en una superficie que no se encuentra en una superficie.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Un cielo de tormenta en una linea es un lugar en que se encuentra un cielo que se encuentra en una linea, pero no en una superficie. Esto significa que se encuentra un cielo en una superficie que no se encuentra en una superficie.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Un cielo de tormenta en una linea es un lugar en que se encuentra un cielo que se encuentra en una linea, pero no en una superficie. Esto significa que se encuentra un cielo en una superficie que no se encuentra en una superficie.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x05",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "Desde la otra parte.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Desde la otra parte.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Desde la otra parte.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Desde la otra parte.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x06",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "\"Viajes en el Mundo: Una Narrativa de Esperanza y Desesperanza\"",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "\"Viajes en el Mundo: Una Narrativa de Esperanza y Desesperanza\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "\"Viajes en el Mundo: Una Narrativa de Esperanza y Desesperanza\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "\"Viajes en el Mundo: Una Narrativa de Esperanza y Desesperanza\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x07",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "El nombre para una estrella es \"El Star\".",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El nombre para una estrella es \"El Star\".",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El nombre para una estrella es \"El Star\".",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El nombre para una estrella es \"El Star\".",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x08",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "\"Entra en la cocina, en la panadería\"",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "\"Entra en la cocina, en la panadería\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "\"Entra en la cocina, en la panadería\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "\"Entra en la cocina, en la panadería\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x09",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "La primera línea de un cuento de miedo es:\n\n\"En el bosque, un hombre se encuentra con una figura que parece ser un dragón. El dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad,",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La primera línea de un cuento de miedo es:\n\n\"En el bosque, un hombre se encuentra con una figura que parece ser un dragón. El dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La primera línea de un cuento de miedo es:\n\n\"En el bosque, un hombre se encuentra con una figura que parece ser un dragón. El dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La primera línea de un cuento de miedo es:\n\n\"En el bosque, un hombre se encuentra con una figura que parece ser un dragón. El dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una ciudad, y el hombre se encuentra en una ciudad, y el dragón se encuentra en una",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x10",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "\"Voyager 3\"",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "\"Voyager 3\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "\"Voyager 3\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "\"Voyager 3\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x11",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "La lluvia es una gran diferencia entre otros lugares.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La lluvia es una gran diferencia entre otros lugares.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La lluvia es una gran diferencia entre otros lugares.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La lluvia es una gran diferencia entre otros lugares.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x12",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "\"Una nueva idea para el futuro de la tecnología\"",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "\"Una nueva idea para el futuro de la tecnología\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "\"Una nueva idea para el futuro de la tecnología\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "\"Una nueva idea para el futuro de la tecnología\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x13",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "Perro pequeño: Maximo",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "Perro pequeño: Maximo",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "Perro pequeño: Maximo",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "Perro pequeño: Maximo",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x14",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-coder-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "¡Hola! ¿Cómo estás?",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "¡Hola! ¿Cómo estás?",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "¡Hola! ¿Cómo estás?",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "¡Hola! ¿Cómo estás?",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x15",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "La amistad es una bondad que se fortalece con la pasión y el amor, permitiendo que dos personas compartan experiencias, valores y aspiraciones.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "La amistad es una bondad que se fortalece con la pasión y el amor, permitiendo que dos personas compartan experiencias, valores y aspiraciones.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "La amistad es una bondad que se fortalece con la pasión y el amor, permitiendo que dos personas compartan experiencias, valores y aspiraciones.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "La amistad es una bondad que se fortalece con la pasión y el amor, permitiendo que dos personas compartan experiencias, valores y aspiraciones.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x16",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "qwen2.5-0.5b",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "\"Food Haven\"",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "\"Food Haven\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "\"Food Haven\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "\"Food Haven\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x17",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "\"The History Podcast\"",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "\"The History Podcast\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "\"The History Podcast\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "\"The History Podcast\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x18",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "El otono es un tipo de línea que se utiliza para imprimir un texto en pantalla en pantalla en pantalla. En este caso, se utiliza el siguiente formato:\n\n```\nlinea1\nlinea2\nlinea3\n```\n\nPara imprimir un t",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El otono es un tipo de línea que se utiliza para imprimir un texto en pantalla en pantalla en pantalla. En este caso, se utiliza el siguiente formato:\n\n```\nlinea1\nlinea2\nlinea3\n```\n\nPara imprimir un texto en pantalla en pantalla en pantalla, se utiliza el siguiente format",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El otono es un tipo de línea que se utiliza para imprimir un texto en pantalla en pantalla en pantalla. En este caso, se utiliza el siguiente formato:\n\n```\nlinea1\nlinea2\nlinea3\n```\n\nPara imprimir un texto en pantalla en pantalla en pantalla, se utiliza el siguiente format",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El otono es un tipo de línea que se utiliza para imprimir un texto en pantalla en pantalla en pantalla. En este caso, se utiliza el siguiente formato:\n\n```\nlinea1\nlinea2\nlinea3\n```\n\nPara imprimir un texto en pantalla en pantalla en pantalla, se utiliza el siguiente format",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x19",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "\"Un número entero entre 1 y 1000.\"",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "\"Un número entero entre 1 y 1000.\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "\"Un número entero entre 1 y 1000.\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "\"Un número entero entre 1 y 1000.\"",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  },
+  {
+   "tarea": "x20",
+   "categoria": "creatividad",
+   "metodo": "seleccion_fallback",
+   "celda": "smollm2-360m",
+   "celulas_usadas": 1,
+   "celulas_contrastadas": 1,
+   "corroboraciones": 0,
+   "contradicciones": 0,
+   "verifica_interno": false,
+   "motivo_interno": "sin comprobacion interna posible en la categoria 'creatividad'",
+   "compone": false,
+   "respuesta": "El silencio es una forma de sentido que se puede expresar en una oración, ya que es una forma de sentido que se puede expresar en una oración.",
+   "resuelta": false,
+   "resuelta_seleccion": false,
+   "resuelta_consenso": false,
+   "metodos": {
+    "seleccion": {
+     "respuesta": "El silencio es una forma de sentido que se puede expresar en una oración, ya que es una forma de sentido que se puede expresar en una oración.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "consenso_numerico": {
+     "respuesta": "El silencio es una forma de sentido que se puede expresar en una oración, ya que es una forma de sentido que se puede expresar en una oración.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    },
+    "verificacion_cruzada": {
+     "respuesta": "El silencio es una forma de sentido que se puede expresar en una oración, ya que es una forma de sentido que se puede expresar en una oración.",
+     "supervivientes": 1,
+     "consultadas": 3,
+     "compone": false
+    }
+   },
+   "consultadas": 3
+  }
+ ]
+}

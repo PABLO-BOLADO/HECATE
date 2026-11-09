@@ -1,0 +1,16 @@
+{
+ "generado_por": "scripts/ablaciones-verificacion-v89.py",
+ "regla": "R91 · un resultado que solo aparece en una mitad no esta medido, esta encontrado",
+ "criterio": "indice par contra impar sobre las tareas ordenadas: determinista y publicable",
+ "mitad_a": {
+  "tareas": 50,
+  "con_verificador": 20,
+  "seleccion": 20
+ },
+ "mitad_b": {
+  "tareas": 50,
+  "con_verificador": 17,
+  "seleccion": 17
+ },
+ "se_reproduce": true
+}

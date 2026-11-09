@@ -1,0 +1,24 @@
+{
+ "generado_por": "scripts/ablaciones-verificacion-v89.py",
+ "regla": "R78 · la inteligencia del tejido se mide en cuatro ejes, no en uno",
+ "eje": "versatilidad",
+ "definicion": "fraccion de categorias en las que el metodo resuelve **componiendo**. No cuenta resolver: cuenta resolver con mas de una celula sosteniendo la respuesta.",
+ "categorias": [
+  "codigo",
+  "conocimiento",
+  "creatividad",
+  "matematicas",
+  "razonamiento"
+ ],
+ "categorias_con_alguna_resuelta": [
+  "codigo",
+  "conocimiento",
+  "matematicas",
+  "razonamiento"
+ ],
+ "categorias_con_tejido": [
+  "matematicas"
+ ],
+ "valor": 0.2,
+ "hueco_declarado": "Las categorias donde el metodo no resuelve nada **no se rellenan**: quedan en 0 y el valor del eje lo paga. Es el mismo criterio que la ronda 88 aplico a coherencia."
+}
