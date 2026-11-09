@@ -1,0 +1,57 @@
+{
+  "generado_por": "scripts/contraste-p3-v90.py",
+  "reglas": "R11, R123, R124, R138",
+  "generaciones_nuevas": 0,
+  "fuente": "examples/emergence-raw-v2.json (840 respuestas ya volcadas)",
+  "pool_de_dos": [
+    "qwen2.5-3b",
+    "llama-3.2-3b"
+  ],
+  "tokens_del_pool_de_dos_declarados": 8615,
+  "meta_tokens": 15.0,
+  "peso_del_item": 0.03,
+  "umbral_de_acierto": 0.6,
+  "unidad_del_item": "tokens de la RESPUESTA ENTREGADA por una celula. La unidad se comprueba antes de medir: ver docs/operations/unidad-de-tokens-v90.md",
+  "politicas": {
+    "hoy_constante": {
+      "tokens_por_tarea": 20.207142857142856,
+      "nota_media": 0.5265388766666668,
+      "estado_tokens": 0.742312,
+      "puntos_de_tokens": 0.0,
+      "puntos_de_calidad": 0.0,
+      "neto": 0.0
+    },
+    "pool2_ganadora": {
+      "tokens_por_tarea": 37.621428571428574,
+      "nota_media": 0.6453855407414967,
+      "estado_tokens": 0.398709,
+      "puntos_de_tokens": -1.0308,
+      "puntos_de_calidad": 0.4754,
+      "neto": -0.5554
+    },
+    "pool2_barata_si_empatan": {
+      "tokens_por_tarea": 30.478571428571428,
+      "nota_media": 0.6189652985340137,
+      "estado_tokens": 0.492149,
+      "puntos_de_tokens": -0.7505,
+      "puntos_de_calidad": 0.3697,
+      "neto": -0.3808
+    }
+  },
+  "consumo_de_contexto": {
+    "consumido_con_dos_celulas": 61.5357,
+    "factor_sobre_una_celula": 3.0452,
+    "nota": "esto es el GASTO de decidir, no la unidad del item; se publica aparte y no se compara con `tokens_por_tarea` (R123)"
+  },
+  "contraste_p3": {
+    "prediccion": "tokens_por_tarea >= 0,90 (<= 16,67 tokens por tarea)",
+    "medido_estado": 0.492149,
+    "criterio_de_falsacion": 0.8,
+    "veredicto": "falsada",
+    "delta_tokens": 10.2714
+  },
+  "contexto_del_pool_completo": {
+    "tokens_consumidos": 33854,
+    "por_tarea": 241.8143
+  }
+}

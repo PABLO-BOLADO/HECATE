@@ -4380,15 +4380,32 @@ def regla_124_presupuesto_generacion() -> bool:
 
     # Que se comprueba
 
-    1. El documento existe con las cinco columnas.
+    1. El documento de **esta ronda** existe con las cinco columnas.
     2. El total de generaciones **pendientes** no pasa de 500. Por encima, el presupuesto se esta
        usando para no medir.
+
+    # Por que no basta con sumar la columna
+
+    La primera version sumaba la segunda columna de todas las filas. Eso funciona por casualidad en
+    el documento de la ronda 88 --cuya fila `| **total** | **360** |` no parsea porque el numero va
+    en negrita, y la suma de sus tres filas de 120 da justo 360-- y **falla en cuanto el presupuesto
+    se escribe como se debe**: `2 configuraciones x 5 repeticiones x 43 generaciones` no es una suma
+    de ejes, es un producto. Sumar los factores daria 60 en vez de 430 y sumar los ejes de la tabla
+    daria 1 770, que no significa nada.
+
+    Es literalmente lo que el enunciado prohibe: *no se suma el maximo de cada item como si fuera
+    simultaneo*. El total se **lee** de una fila que lo declare; la suma queda como respaldo para
+    los documentos que no lo traen.
     """
-    crudo = _texto("docs/operations/presupuesto-generacion-v88.md")
+    ruta = _doc_de_la_ronda(
+        "docs/operations/presupuesto-generacion-v{r}.md",
+        "docs/operations/presupuesto-generacion-v88.md",
+    )
+    crudo = _texto(ruta)
     if not crudo:
         return _rama_ausente(
             "regla 124",
-            ["docs/operations/presupuesto-generacion-v88.md"],
+            [ruta],
             "el presupuesto de generacion no esta declarado",
             (
                 "240 gen: .venv/Scripts/python.exe scripts/measure-emergence.py --banco "
@@ -4399,24 +4416,37 @@ def regla_124_presupuesto_generacion() -> bool:
     faltan = [c for c in ("generaciones", "celulas", "estimado", "real") if c not in plano]
     if faltan:
         return _falla("regla 124", "el presupuesto no tiene sus columnas", faltan)
-    pendientes = 0
+
+    declarado: int | None = None
+    suma = 0
     for linea in crudo.splitlines():
         if not linea.strip().startswith("|") or "---" in linea:
             continue
-        celdas = [c.strip() for c in linea.strip().strip("|").split("|")]
+        celdas = [c.strip().replace("*", "") for c in linea.strip().strip("|").split("|")]
         if len(celdas) < 2:
             continue
+        if "total" in celdas[0].lower():
+            for celda in celdas[1:]:
+                try:
+                    declarado = int(float(celda.replace(" ", "")))
+                    break
+                except ValueError:
+                    continue
+            continue
         try:
-            pendientes += int(float(celdas[1]))
+            suma += int(float(celdas[1].replace(" ", "")))
         except ValueError:
             continue
+
+    pendientes = declarado if declarado is not None else suma
+    origen = "declaradas" if declarado is not None else "sumadas de sus filas"
     if pendientes > 500:
         return _falla(
             "regla 124",
             "se abre la ronda con demasiadas generaciones pendientes",
             [f"{pendientes} > 500: el presupuesto se esta usando para no medir"],
         )
-    print(f"  . presupuesto: {pendientes} generaciones declaradas (limite 500)")
+    print(f"  . presupuesto: {pendientes} generaciones {origen} (limite 500)")
     return True
 
 
@@ -4529,10 +4559,13 @@ def regla_127_cadencia_push() -> bool:
     3. La prohibicion de `HECATE_FAST` en el push esta en `verify.sh`.
     """
     script = RAIZ / "scripts" / "preflight.sh"
+    cadencia = _doc_de_la_ronda(
+        "docs/operations/cadencia-v{r}.md", "docs/operations/cadencia-v88.md"
+    )
     if not script.is_file():
         return _rama_ausente(
             "regla 127",
-            ["scripts/preflight.sh", "docs/operations/cadencia-v88.md"],
+            ["scripts/preflight.sh", cadencia],
             "el proceso sigue costando un push por ticket (25-45 h por ronda)",
             "bash scripts/preflight.sh   (< 90 s: ruff, ruff format, cargo fmt, rules, "
             "metrics, tickets)",
@@ -4542,11 +4575,9 @@ def regla_127_cadencia_push() -> bool:
     faltan = [c for c in comandos if c not in codigo]
     if faltan:
         return _falla("regla 127", "el preflight no ejecuta sus seis comandos", faltan)
-    docs = _texto("docs/operations/cadencia-v88.md")
+    docs = _texto(cadencia)
     if not docs:
-        return _falla(
-            "regla 127", "falta el documento de cadencia", ["docs/operations/cadencia-v88.md"]
-        )
+        return _falla("regla 127", "falta el documento de cadencia", [cadencia])
     # Se cuentan las filas que empiezan por `| **Fase`, no por `| **`: la primera version contaba
     # cualquier celda en negrita, y el documento daba **8** fases donde hay 6 porque `| **total** |`
     # y `| **coste de proceso** |` tambien empiezan asi. El check pasaba (8 >= 6) y anunciaba una
@@ -4601,9 +4632,49 @@ ESTADOS_PROHIBIDOS = ("en_progreso", "pendiente", "casi_hecho", "parcial", "bloq
 TECHO_TICKETS = 90
 
 
+def _ronda_vigente() -> int:
+    """El numero de la ronda mas reciente que tiene ledger en `rounds/`.
+
+    # Por que se deriva y no se escribe
+
+    Hasta la ronda 89 los controles de esta seccion estaban anclados a un fichero concreto
+    (`LEDGER = "rounds/v89/ledger.json"`, `presupuesto-generacion-v88.md`, `cadencia-v89.md`). Al
+    abrir la ronda 90 el ledger nuevo no se leia: **la puerta validaba el libro de la ronda
+    anterior**, que estaba cerrado y verde, y daba luz verde sobre trabajo que no comprobaba. Es la
+    misma forma que R136 y R137 --un control que existe y no gobierna-- pero sobre el propio libro.
+
+    Derivar el numero de lo que hay en disco evita repetir el anclaje cada ronda, y no puede mentir:
+    si no hay ningun ledger, devuelve 0 y cada regla cae en su rama de «artefacto ausente».
+    """
+    rondas = [
+        int(ruta.parent.name.removeprefix("v"))
+        for ruta in (RAIZ / "rounds").glob("v*/ledger.json")
+        if ruta.parent.name.removeprefix("v").isdigit()
+    ]
+    return max(rondas, default=0)
+
+
+def _doc_de_la_ronda(plantilla: str, por_omision: str) -> str:
+    """La ruta del artefacto de esta ronda, o la historica si esta ronda aun no lo tiene.
+
+    `plantilla` lleva `{r}` donde va el numero. El retroceso es deliberado: una ronda pasada tiene
+    que seguir siendo verificable con su propio documento, y una ronda en curso no puede romper la
+    puerta por no haber escrito todavia el artefacto que la puerta le va a pedir.
+
+    Lo que **no** hace es callarse: `_rama_ausente` sigue avisando cuando falta, y el aviso nombra
+    la ruta de la ronda vigente, que es la que el operador tiene que crear.
+    """
+    ronda = _ronda_vigente()
+    if ronda:
+        candidato = plantilla.format(r=ronda)
+        if (RAIZ / candidato).is_file():
+            return candidato
+    return por_omision
+
+
 def _ledger() -> dict:
-    """El ledger de la ronda 89, o `{}` si no existe."""
-    ruta = RAIZ / LEDGER
+    """El ledger de la ronda vigente, o `{}` si no existe."""
+    ruta = RAIZ / _doc_de_la_ronda("rounds/v{r}/ledger.json", LEDGER)
     if not ruta.is_file():
         return {}
     try:
@@ -4626,10 +4697,18 @@ def regla_128_commit_por_fase() -> bool:  # noqa: PLR0911
 
     Que la espera haya sido corta. Eso es una medicion (P6 del baseline) y vive en su artefacto.
     """
-    doc = _texto("docs/operations/cadencia-v89.md")
+    doc = _texto(
+        _doc_de_la_ronda("docs/operations/cadencia-v{r}.md", "docs/operations/cadencia-v89.md")
+    )
     if not doc:
         return _falla(
-            "regla 128", "falta el documento de cadencia", ["docs/operations/cadencia-v89.md"]
+            "regla 128",
+            "falta el documento de cadencia",
+            [
+                _doc_de_la_ronda(
+                    "docs/operations/cadencia-v{r}.md", "docs/operations/cadencia-v89.md"
+                )
+            ],
         )
     datos = _ledger()
     if not datos:

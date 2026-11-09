@@ -1494,11 +1494,11 @@ if ! regla_con_hueco verificacion-celulas \
   die "el artefacto no declara cuantas celulas uso por tarea, o el verificador lee la referencia"
 fi
 
-section "tablero por margen x antiguedad · los tres primeros puestos son el mismo fichero (R135)"
+section "tablero por margen x antiguedad · el orden se recalcula y la cabecera tiene fuente vieja (R135)"
 if ! regla_con_hueco tablero-ordenado \
-  "producto margen x antiguedad y los tres primeros puestos sobre policies-ab-v39" \
+  "producto decreciente, cabecera con antiguedad >= 3 y 2 de 3 con la fuente retirada" \
   "R135 declarada con su comando: python scripts/build-tablero-v90.py"; then
-  die "el tablero no se ordena por el producto, o los tres primeros puestos no son el mismo fichero"
+  die "el tablero no se ordena por el producto, o su cabecera no esta apoyada en fuentes viejas"
 fi
 
 section "fuente vigente · ningun item se alimenta de un instrumento retirado (R136)"

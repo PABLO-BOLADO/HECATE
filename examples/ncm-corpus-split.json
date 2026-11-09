@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 626,
-    "validacion": 67,
+    "train": 639,
+    "validacion": 68,
     "test": 16
   },
   "train": [
@@ -760,7 +760,7 @@
     },
     {
       "ruta": "docs/adr/0175-board-ordering.md",
-      "sha256": "509a6efba918b38942a79958c5d49ed286932e36374e6d3eb5f79e3f020db5c9",
+      "sha256": "0fadb41a25112e5d206d0de733933ac36cf35170c98d722cb25306b308679d39",
       "cubo": 60
     },
     {
@@ -774,8 +774,13 @@
       "cubo": 52
     },
     {
+      "ruta": "docs/adr/0180-per-round-controls.md",
+      "sha256": "8a8948d7a42588ef40edb3cd4c2e92d268404feb9a3a986e419b78807cbb4742",
+      "cubo": 43
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "41a32ca4f0d23e42bdddff01759bc7995cebcaffefe756e75d3352a4bc026d0f",
+      "sha256": "be9f0784cda8fd41ecdd3be4a266dd3774a08c0ef215b453a1bc5c9d4f1affe5",
       "cubo": 0
     },
     {
@@ -2034,6 +2039,11 @@
       "cubo": 24
     },
     {
+      "ruta": "docs/operations/ab-jueces-v90.md",
+      "sha256": "cb866018e6f989b0ee674350b525daea0a2e787272ffdb0e9496cb9ce3d8062d",
+      "cubo": 93
+    },
+    {
       "ruta": "docs/operations/arm64-build.md",
       "sha256": "6c7916c57b10d53fce52517569b67f2e3a92cbb431b700ad60f37b257b8eaa09",
       "cubo": 38
@@ -2102,6 +2112,11 @@
       "ruta": "docs/operations/cadencia-v89.md",
       "sha256": "00d0077d6d32878192f6bd8f3b3e1212110dcd217088c089e9e2603eea85a37c",
       "cubo": 9
+    },
+    {
+      "ruta": "docs/operations/cadencia-v90.md",
+      "sha256": "997702c7db90a9ee86742e114e5c5a232f415d2787d39b90e1b7d8ac314e4fa3",
+      "cubo": 42
     },
     {
       "ruta": "docs/operations/capacity-delta-v75.md",
@@ -2177,6 +2192,16 @@
       "ruta": "docs/operations/confirmacion-fuente-retirada-v90.md",
       "sha256": "4300d9f166e62560fb1a06ca74c0e69fea4b3f7c2d146eadc91e965b8685c829",
       "cubo": 74
+    },
+    {
+      "ruta": "docs/operations/contraste-p1-v90.md",
+      "sha256": "2c166e2b304559bea8e180d0b617e3085c098acccc03cda580f214fb6f8f534f",
+      "cubo": 38
+    },
+    {
+      "ruta": "docs/operations/contraste-p3-v90.md",
+      "sha256": "8688fd91d4b9db1b546e722baa93181848e11d7ac83c53a01216d938621c94a5",
+      "cubo": 77
     },
     {
       "ruta": "docs/operations/cuello-capacidad-v82.md",
@@ -2345,7 +2370,7 @@
     },
     {
       "ruta": "docs/operations/fase-1-closures-v90.md",
-      "sha256": "91153ff73adffd5edb2c836fa0826d1cf2dda3a4a9f136035254d0eab55bd2bb",
+      "sha256": "477450c6ab6567e5ecac905acedc81ef9a89689b6ea970d4f39b95f0bb903a16",
       "cubo": 13
     },
     {
@@ -2397,6 +2422,11 @@
       "ruta": "docs/operations/fase-2-closures-v89.md",
       "sha256": "c429dd1f4dcd6669b7bcba4a9ccb6a617805596e958d295bbaba24bfe800a352",
       "cubo": 24
+    },
+    {
+      "ruta": "docs/operations/fase-2-closures-v90.md",
+      "sha256": "1e7014f4f0ff75feddbf57404889d32054dc8b19d5d05795c9df19bec538770f",
+      "cubo": 98
     },
     {
       "ruta": "docs/operations/fase-2-closures.md",
@@ -2564,6 +2594,11 @@
       "cubo": 74
     },
     {
+      "ruta": "docs/operations/instrumento-calidad-v90.md",
+      "sha256": "f539e4f88d38525f70bc1b4bea5233b781d6a5898be7914b50f997cc34fe8558",
+      "cubo": 33
+    },
+    {
       "ruta": "docs/operations/instrumento-reparado-v87.md",
       "sha256": "9099ae2a5c721ffa992db0275bb1a9d8ff8c3db8f963c0f7314ca41ccfcec611",
       "cubo": 15
@@ -2604,9 +2639,24 @@
       "cubo": 44
     },
     {
+      "ruta": "docs/operations/nota-que-baja-v90.md",
+      "sha256": "c944344f6adc74ed8fd37878102a389b6a5588d20422071e67033d296bd3c025",
+      "cubo": 62
+    },
+    {
+      "ruta": "docs/operations/notas-v90.md",
+      "sha256": "6ef0778446e44901c80df5ecf7bbf31f40ba9a2f261c4e40d0a1b4e17e1bbac6",
+      "cubo": 74
+    },
+    {
       "ruta": "docs/operations/onedrive-shield.md",
       "sha256": "540dc42293685f9c3f7c09a074618163462e3827f1b8eec3f59f7e984a33b21e",
       "cubo": 46
+    },
+    {
+      "ruta": "docs/operations/orden-celulas-v90.md",
+      "sha256": "b6ff417910a35176a7b9651f1574c15175b307019c940179a7e688669da7bd6d",
+      "cubo": 3
     },
     {
       "ruta": "docs/operations/orden-instrumentos-v90.md",
@@ -2619,9 +2669,19 @@
       "cubo": 5
     },
     {
+      "ruta": "docs/operations/politica-activa-v90.md",
+      "sha256": "5288da0d2b62f15a3b1b5d3120c682e6294b3ba952fa1cf1582b98eea4c67d07",
+      "cubo": 66
+    },
+    {
       "ruta": "docs/operations/presupuesto-generacion-v88.md",
       "sha256": "5730321b05090f6650778a88cfd0d5860c0368e83ca0ddac6b49da5c2c688d13",
       "cubo": 7
+    },
+    {
+      "ruta": "docs/operations/presupuesto-generacion-v90.md",
+      "sha256": "4f09653ebc514d2b41c27bc733b9fab7af8720b7995c8b047e720eaace6b6821",
+      "cubo": 63
     },
     {
       "ruta": "docs/operations/progress-history.md",
@@ -2934,6 +2994,11 @@
       "cubo": 2
     },
     {
+      "ruta": "docs/operations/unidad-de-tokens-v90.md",
+      "sha256": "bfea5675192331a73e3bea8d56cd5422ce4217e7d68126accc235229323e0e21",
+      "cubo": 66
+    },
+    {
       "ruta": "docs/operations/verificador-protocolo-v89.md",
       "sha256": "4b36f1dfd952ca256f47d238817c41226dd787c8d745fe6e21e428f7e245f4ac",
       "cubo": 26
@@ -3130,7 +3195,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "812ae23d9f39ee6c52b570aa10db580614d0c15d985fe9fd250f28b92f3f5335",
+      "sha256": "9d35a3b9a97c3facb4df1eb2432aade76247a1ca96de1e720b3aa30b4633e8f7",
       "cubo": 28
     },
     {
@@ -3209,6 +3274,11 @@
       "ruta": "docs/adr/0178-hardware-decision.md",
       "sha256": "2e136843eecd1dab33a83ecac09db1ff7a6423a5f6f87a4d6f612d1c41fb51b9",
       "cubo": 84
+    },
+    {
+      "ruta": "docs/adr/0179-control-corregido-por-su-artefacto.md",
+      "sha256": "1eb7d13e38f00b65126aa7553e8538c664f26cf8cd06b0c5c7e950a81041b428",
+      "cubo": 88
     },
     {
       "ruta": "docs/architecture/cell-health.md",
@@ -3472,7 +3542,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "a94118cd805bb3e14b20c3515e586658748c9c8dda26e7a498983e1a6da8d154",
+      "sha256": "c3c39514f7e7566ff062c63fea958a0f3c73ee04692c52a84a63262d299aacb4",
       "cubo": 81
     }
   ],

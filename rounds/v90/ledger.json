@@ -3,7 +3,7 @@
  "base": "v4.3.7 (be4845b)",
  "tickets_declarados": 78,
  "nota_de_conteo": "El reparto del §6 del prompt 90 suma 10 + 8 + 10 + 10 + 12 + 8 + 10 + 10 = 78 y enumera los tickets uno por uno; R132 declara 78 y este libro lo comprueba sumando.",
- "siguiente_fase": 2,
+ "siguiente_fase": 3,
  "fases": [
   {
    "id": 0,
@@ -44,7 +44,8 @@
    "artefacto": "docs/operations/fase-1-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 5.25,
-   "real_h": 1.5
+   "real_h": 1.5,
+   "sha": "3f96fca"
   },
   {
    "id": 2,
@@ -61,11 +62,11 @@
     "T27",
     "T28"
    ],
-   "estado": "no_iniciado",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-2-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 6.75,
-   "real_h": null
+   "real_h": 2.0
   },
   {
    "id": 3,
@@ -303,77 +304,77 @@
   {
    "id": "T19",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/instrumento-calidad-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T20",
    "fase": 2,
-   "estado": "no_iniciado",
-   "artefacto": "scripts/measure-calidad-v90.py",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/measure-calidad-v90.py",
    "estimado_h": 1.0
   },
   {
    "id": "T21",
    "fase": 2,
-   "estado": "no_iniciado",
-   "artefacto": "examples/notas-v90.json",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/notas-v90.json",
    "estimado_h": 1.0
   },
   {
    "id": "T22",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/politica-activa-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T23",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contraste-p1-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T24",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/ab-jueces-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T25",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/orden-celulas-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T26",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/nota-que-baja-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T27",
    "fase": 2,
-   "estado": "no_iniciado",
-   "artefacto": "examples/calidad-v90.json",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/calidad-v90.json",
    "estimado_h": 0.5
   },
   {
    "id": "T28",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v90.md",
    "estimado_h": 0.75
   },
   {
    "id": "T29",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/presupuesto-generacion-v90.md",
    "estimado_h": 0.5
   },
@@ -408,21 +409,21 @@
   {
    "id": "T34",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/unidad-de-tokens-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T35",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/tokens-pool2-v90.json",
    "estimado_h": 1.0
   },
   {
    "id": "T36",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contraste-p3-v90.md",
    "estimado_h": 0.5
   },

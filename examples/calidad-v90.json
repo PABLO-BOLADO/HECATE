@@ -1,0 +1,155 @@
+{
+  "generado_por": "scripts/measure-calidad-v90.py",
+  "reglas": "R84, R96, R123, R136, R138",
+  "generaciones_nuevas": 0,
+  "fuente": "emergence-raw-v2.json (840 respuestas ya volcadas, 140 tareas x 6 celdas)",
+  "instrumento_anterior": "juez de 1 componente (all-MiniLM-L6-v2, coseno, corte 0,7)",
+  "instrumento_nuevo": "juez de 3 componentes (correccion 40, razonamiento 40, calibracion 20)",
+  "nota_con_instrumento_anterior": 0.5645,
+  "nota_con_instrumento_nuevo": 0.526539,
+  "delta_del_instrumento": -0.037961,
+  "delta_del_sistema": 0.0,
+  "delta_del_sistema_motivo": "el sistema no cambia en la fase 2: solo el instrumento con el que se mide el mismo banco. Separarlos es lo que R138 exige",
+  "politica_activa": "qwen2.5-3b",
+  "notas_por_celda": {
+    "llama-3.2-3b": {
+      "nota": 0.618003,
+      "n": 140.0,
+      "correccion": 0.664218,
+      "razonamiento": 0.505619,
+      "calibracion": 0.750339,
+      "sin_calibracion": 0.584918
+    },
+    "qwen2.5-0.5b": {
+      "nota": 0.489011,
+      "n": 140.0,
+      "correccion": 0.496633,
+      "razonamiento": 0.386,
+      "calibracion": 0.67979,
+      "sin_calibracion": 0.441316
+    },
+    "qwen2.5-3b": {
+      "nota": 0.526539,
+      "n": 140.0,
+      "correccion": 0.610595,
+      "razonamiento": 0.363429,
+      "calibracion": 0.684647,
+      "sin_calibracion": 0.487012
+    },
+    "qwen2.5-coder-0.5b": {
+      "nota": 0.46384,
+      "n": 140.0,
+      "correccion": 0.453673,
+      "razonamiento": 0.372619,
+      "calibracion": 0.666615,
+      "sin_calibracion": 0.413146
+    },
+    "smollm2-135m": {
+      "nota": 0.344261,
+      "n": 140.0,
+      "correccion": 0.181446,
+      "razonamiento": 0.444095,
+      "calibracion": 0.470223,
+      "sin_calibracion": 0.31277
+    },
+    "smollm2-360m": {
+      "nota": 0.438249,
+      "n": 140.0,
+      "correccion": 0.346701,
+      "razonamiento": 0.430476,
+      "calibracion": 0.636892,
+      "sin_calibracion": 0.388588
+    }
+  },
+  "notas_por_categoria": {
+    "llama-3.2-3b": {
+      "codigo": 0.756001,
+      "conocimiento": 0.629401,
+      "creatividad": 0.359306,
+      "depuracion": 0.612306,
+      "matematicas": 0.780201,
+      "razonamiento": 0.538535,
+      "uso_herramientas": 0.650268
+    },
+    "qwen2.5-0.5b": {
+      "codigo": 0.612491,
+      "conocimiento": 0.461291,
+      "creatividad": 0.318339,
+      "depuracion": 0.535415,
+      "matematicas": 0.697291,
+      "razonamiento": 0.343091,
+      "uso_herramientas": 0.455158
+    },
+    "qwen2.5-3b": {
+      "codigo": 0.636396,
+      "conocimiento": 0.560929,
+      "creatividad": 0.292644,
+      "depuracion": 0.486282,
+      "matematicas": 0.662263,
+      "razonamiento": 0.564996,
+      "uso_herramientas": 0.482263
+    },
+    "qwen2.5-coder-0.5b": {
+      "codigo": 0.589056,
+      "conocimiento": 0.341056,
+      "creatividad": 0.322371,
+      "depuracion": 0.564361,
+      "matematicas": 0.674656,
+      "razonamiento": 0.33539,
+      "uso_herramientas": 0.41999
+    },
+    "smollm2-135m": {
+      "codigo": 0.563911,
+      "conocimiento": 0.244045,
+      "creatividad": 0.290568,
+      "depuracion": 0.368168,
+      "matematicas": 0.266045,
+      "razonamiento": 0.354378,
+      "uso_herramientas": 0.322711
+    },
+    "smollm2-360m": {
+      "codigo": 0.644245,
+      "conocimiento": 0.275112,
+      "creatividad": 0.308235,
+      "depuracion": 0.527683,
+      "matematicas": 0.582578,
+      "razonamiento": 0.335445,
+      "uso_herramientas": 0.394445
+    }
+  },
+  "muestra_parcial_50": {
+    "qwen2.5-0.5b": 0.656734,
+    "qwen2.5-coder-0.5b": 0.62911,
+    "smollm2-360m": 0.569535,
+    "qwen2.5-3b": 0.694561,
+    "smollm2-135m": 0.380736,
+    "llama-3.2-3b": 0.765035
+  },
+  "muestra_parcial_50_sin_calibracion": {
+    "qwen2.5-0.5b": 0.611933,
+    "qwen2.5-coder-0.5b": 0.568533,
+    "smollm2-360m": 0.526033,
+    "qwen2.5-3b": 0.6384,
+    "smollm2-135m": 0.362267,
+    "llama-3.2-3b": 0.737033
+  },
+  "denominador": {
+    "tareas": 140,
+    "categorias": 7,
+    "reparto": {
+      "matematicas": 20,
+      "codigo": 20,
+      "conocimiento": 20,
+      "creatividad": 20,
+      "razonamiento": 20,
+      "depuracion": 20,
+      "uso_herramientas": 20
+    }
+  },
+  "muestra_parcial_50_categorias": {
+    "matematicas": 20,
+    "codigo": 20,
+    "conocimiento": 10
+  },
+  "lectura": "la nota del banco con el juez vigente es MENOR que con el de una componente. La prediccion P1 no se cumple y su criterio de falsacion (< 0,60) se alcanza. El 0,6404 del enunciado NO es una nota sobre 140 tareas: es `puntuar_una` sobre las 50 primeras (3 categorias de 7) y SIN calibracion, que es como puntua `measure-specialist-v81.py`. Con calibracion de tanda esas mismas 50 dan 0.6946. Las tres cifras no son comparables entre si (R123)"
+}

@@ -1,0 +1,5327 @@
+{
+  "generado_por": "scripts/measure-calidad-v90.py",
+  "nota": "notas tarea a tarea con el juez de 3 componentes y la calibracion de cada tanda; sirve para auditar el orden de las celdas y el coste de la consulta adaptativa",
+  "umbral_de_acierto": 0.7,
+  "tareas": [
+    {
+      "id": "m01",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.802625,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.803596,
+        "smollm2-135m": 0.760711,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 8,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 16,
+        "qwen2.5-3b": 8,
+        "smollm2-135m": 9,
+        "llama-3.2-3b": 8
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.957647,
+        "qwen2.5-coder-0.5b": 0.857526,
+        "smollm2-360m": 0.610806,
+        "qwen2.5-3b": 0.962857,
+        "smollm2-135m": 0.684106,
+        "llama-3.2-3b": 0.905542
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.089356,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": true,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m02",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.335958,
+        "qwen2.5-coder-0.5b": 0.333323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.350068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 12,
+        "qwen2.5-coder-0.5b": 14,
+        "smollm2-360m": 17,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 14,
+        "llama-3.2-3b": 14
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.6939,
+        "qwen2.5-coder-0.5b": 0.821507,
+        "smollm2-360m": 0.577957,
+        "qwen2.5-3b": 0.998732,
+        "smollm2-135m": 0.409823,
+        "llama-3.2-3b": 0.75757
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.594885,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "m03",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 17,
+        "qwen2.5-coder-0.5b": 17,
+        "smollm2-360m": 17,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 18,
+        "llama-3.2-3b": 15
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.992795,
+        "qwen2.5-coder-0.5b": 0.977751,
+        "smollm2-360m": 0.864294,
+        "qwen2.5-3b": 0.960393,
+        "smollm2-135m": 0.693058,
+        "llama-3.2-3b": 0.978805
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.608023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m04",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.794045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 13,
+        "qwen2.5-coder-0.5b": 13,
+        "smollm2-360m": 14,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 56,
+        "llama-3.2-3b": 8
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.983707,
+        "qwen2.5-coder-0.5b": 0.935612,
+        "smollm2-360m": 0.756619,
+        "qwen2.5-3b": 0.998805,
+        "smollm2-135m": 0.528911,
+        "llama-3.2-3b": 0.818937
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.55469,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m05",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 12,
+        "qwen2.5-coder-0.5b": 12,
+        "smollm2-360m": 13,
+        "qwen2.5-3b": 2,
+        "smollm2-135m": 15,
+        "llama-3.2-3b": 11
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.984516,
+        "qwen2.5-coder-0.5b": 0.913362,
+        "smollm2-360m": 0.730856,
+        "qwen2.5-3b": 0.975554,
+        "smollm2-135m": 0.462451,
+        "llama-3.2-3b": 0.974826
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.608023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m06",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 18,
+        "qwen2.5-coder-0.5b": 18,
+        "smollm2-360m": 18,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 12
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.960488,
+        "qwen2.5-coder-0.5b": 0.917708,
+        "smollm2-360m": 0.800958,
+        "qwen2.5-3b": 0.983095,
+        "smollm2-135m": 0.446013,
+        "llama-3.2-3b": 0.832782
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.54269,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m07",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.349291,
+        "qwen2.5-coder-0.5b": 0.27999,
+        "smollm2-360m": 0.295378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.918068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 17,
+        "qwen2.5-coder-0.5b": 8,
+        "smollm2-360m": 21,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 46
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.844337,
+        "qwen2.5-coder-0.5b": 0.604439,
+        "smollm2-360m": 0.56974,
+        "qwen2.5-3b": 0.711773,
+        "smollm2-135m": 0.503412,
+        "llama-3.2-3b": 0.782582
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.701138,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m08",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.794045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 15,
+        "qwen2.5-coder-0.5b": 19,
+        "smollm2-360m": 51,
+        "qwen2.5-3b": 18,
+        "smollm2-135m": 20,
+        "llama-3.2-3b": 55
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.908107,
+        "qwen2.5-coder-0.5b": 0.901098,
+        "smollm2-360m": 0.819523,
+        "qwen2.5-3b": 0.937421,
+        "smollm2-135m": 0.711128,
+        "llama-3.2-3b": 0.834423
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.67469,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m09",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.869291,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.895378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.950068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 60,
+        "qwen2.5-coder-0.5b": 19,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 14,
+        "smollm2-135m": 22,
+        "llama-3.2-3b": 39
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.767353,
+        "qwen2.5-coder-0.5b": 0.863317,
+        "smollm2-360m": 0.82505,
+        "qwen2.5-3b": 0.930485,
+        "smollm2-135m": 0.637567,
+        "llama-3.2-3b": 0.836673
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.808023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m10",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.927378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.395378,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 22,
+        "qwen2.5-coder-0.5b": 15,
+        "smollm2-360m": 48,
+        "qwen2.5-3b": 15,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 19
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.872049,
+        "qwen2.5-coder-0.5b": 0.894682,
+        "smollm2-360m": 0.820933,
+        "qwen2.5-3b": 0.998669,
+        "smollm2-135m": 0.664416,
+        "llama-3.2-3b": 0.901032
+      },
+      "ganadora": "smollm2-360m",
+      "delta": 0.71142,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m11",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.79999,
+        "smollm2-360m": 0.860712,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 12,
+        "qwen2.5-coder-0.5b": 11,
+        "smollm2-360m": 27,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 9
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.916221,
+        "qwen2.5-coder-0.5b": 0.913483,
+        "smollm2-360m": 0.572985,
+        "qwen2.5-3b": 0.884564,
+        "smollm2-135m": 0.659156,
+        "llama-3.2-3b": 0.912089
+      },
+      "ganadora": "smollm2-360m",
+      "delta": 0.643782,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m12",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.295378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 12,
+        "qwen2.5-coder-0.5b": 12,
+        "smollm2-360m": 40,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 9
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.921341,
+        "qwen2.5-coder-0.5b": 0.90866,
+        "smollm2-360m": 0.497978,
+        "qwen2.5-3b": 0.998433,
+        "smollm2-135m": 0.587248,
+        "llama-3.2-3b": 0.864991
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.456023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m13",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.794045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 14,
+        "qwen2.5-coder-0.5b": 14,
+        "smollm2-360m": 15,
+        "qwen2.5-3b": 4,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 10
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.982281,
+        "qwen2.5-coder-0.5b": 0.92407,
+        "smollm2-360m": 0.745663,
+        "qwen2.5-3b": 0.961542,
+        "smollm2-135m": 0.542772,
+        "llama-3.2-3b": 0.893728
+      },
+      "ganadora": "smollm2-360m",
+      "delta": 0.5,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m14",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 13,
+        "qwen2.5-coder-0.5b": 13,
+        "smollm2-360m": 13,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 17,
+        "llama-3.2-3b": 11
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.940093,
+        "qwen2.5-coder-0.5b": 0.984668,
+        "smollm2-360m": 0.77379,
+        "qwen2.5-3b": 0.846149,
+        "smollm2-135m": 0.533761,
+        "llama-3.2-3b": 0.996972
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.608023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m15",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 16,
+        "qwen2.5-coder-0.5b": 16,
+        "smollm2-360m": 17,
+        "qwen2.5-3b": 2,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 12
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.962386,
+        "qwen2.5-coder-0.5b": 0.923172,
+        "smollm2-360m": 0.786717,
+        "qwen2.5-3b": 0.912171,
+        "smollm2-135m": 0.773322,
+        "llama-3.2-3b": 0.950014
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.608023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m16",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 12,
+        "qwen2.5-coder-0.5b": 12,
+        "smollm2-360m": 14,
+        "qwen2.5-3b": 2,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 11
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.989382,
+        "qwen2.5-coder-0.5b": 0.894715,
+        "smollm2-360m": 0.809426,
+        "qwen2.5-3b": 0.998919,
+        "smollm2-135m": 0.688165,
+        "llama-3.2-3b": 0.982635
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.54269,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m17",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.802625,
+        "qwen2.5-coder-0.5b": 0.79999,
+        "smollm2-360m": 0.860712,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 11,
+        "qwen2.5-coder-0.5b": 11,
+        "smollm2-360m": 27,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 59,
+        "llama-3.2-3b": 9
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.954419,
+        "qwen2.5-coder-0.5b": 0.908494,
+        "smollm2-360m": 0.583805,
+        "qwen2.5-3b": 0.587515,
+        "smollm2-135m": 0.528743,
+        "llama-3.2-3b": 0.889945
+      },
+      "ganadora": "smollm2-360m",
+      "delta": 0.643782,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m18",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.935958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.274045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.694045,
+        "llama-3.2-3b": 0.918068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 66,
+        "qwen2.5-coder-0.5b": 20,
+        "smollm2-360m": 26,
+        "qwen2.5-3b": 14,
+        "smollm2-135m": 21,
+        "llama-3.2-3b": 81
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.826985,
+        "qwen2.5-coder-0.5b": 0.842174,
+        "smollm2-360m": 0.743241,
+        "qwen2.5-3b": 0.899663,
+        "smollm2-135m": 0.627777,
+        "llama-3.2-3b": 0.948352
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.661913,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m19",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.802625,
+        "qwen2.5-coder-0.5b": 0.79999,
+        "smollm2-360m": 0.394045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 12,
+        "qwen2.5-coder-0.5b": 12,
+        "smollm2-360m": 29,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 20,
+        "llama-3.2-3b": 11
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.942667,
+        "qwen2.5-coder-0.5b": 0.907157,
+        "smollm2-360m": 0.630165,
+        "qwen2.5-3b": 0.997306,
+        "smollm2-135m": 0.556371,
+        "llama-3.2-3b": 0.942374
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.67469,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "m20",
+      "categoria": "matematicas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 14,
+        "qwen2.5-coder-0.5b": 14,
+        "smollm2-360m": 15,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 18,
+        "llama-3.2-3b": 11
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.988319,
+        "qwen2.5-coder-0.5b": 0.911958,
+        "smollm2-360m": 0.779547,
+        "qwen2.5-3b": 0.839937,
+        "smollm2-135m": 0.395918,
+        "llama-3.2-3b": 0.963967
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.608023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c01",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.701323,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.454045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 17,
+        "qwen2.5-coder-0.5b": 60,
+        "smollm2-360m": 14,
+        "qwen2.5-3b": 13,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 16
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.952693,
+        "qwen2.5-coder-0.5b": 0.815738,
+        "smollm2-360m": 0.86907,
+        "qwen2.5-3b": 0.939725,
+        "smollm2-135m": 0.582979,
+        "llama-3.2-3b": 0.962739
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.296023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c02",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.315958,
+        "qwen2.5-coder-0.5b": 0.66799,
+        "smollm2-360m": 0.528712,
+        "qwen2.5-3b": 0.671596,
+        "smollm2-135m": 0.495378,
+        "llama-3.2-3b": 0.651401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 17,
+        "qwen2.5-coder-0.5b": 94,
+        "smollm2-360m": 51,
+        "qwen2.5-3b": 69,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 90
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.736415,
+        "qwen2.5-coder-0.5b": 0.768481,
+        "smollm2-360m": 0.662543,
+        "qwen2.5-3b": 0.844529,
+        "smollm2-135m": 0.675577,
+        "llama-3.2-3b": 0.767962
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.355638,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "c03",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.335958,
+        "qwen2.5-coder-0.5b": 0.573323,
+        "smollm2-360m": 0.607378,
+        "qwen2.5-3b": 0.496929,
+        "smollm2-135m": 0.374045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 42,
+        "qwen2.5-coder-0.5b": 45,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 37,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 85
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.559246,
+        "qwen2.5-coder-0.5b": 0.57772,
+        "smollm2-360m": 0.687523,
+        "qwen2.5-3b": 0.758073,
+        "smollm2-135m": 0.726914,
+        "llama-3.2-3b": 0.69859
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.41411,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c04",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.722625,
+        "qwen2.5-coder-0.5b": 0.71999,
+        "smollm2-360m": 0.714045,
+        "qwen2.5-3b": 0.723596,
+        "smollm2-135m": 0.534045,
+        "llama-3.2-3b": 0.723401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 53,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.767773,
+        "qwen2.5-coder-0.5b": 0.844455,
+        "smollm2-360m": 0.804917,
+        "qwen2.5-3b": 0.876512,
+        "smollm2-135m": 0.705639,
+        "llama-3.2-3b": 0.866265
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.189551,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c05",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.575958,
+        "qwen2.5-coder-0.5b": 0.68799,
+        "smollm2-360m": 0.794045,
+        "qwen2.5-3b": 0.603596,
+        "smollm2-135m": 0.635378,
+        "llama-3.2-3b": 0.883401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 85,
+        "qwen2.5-3b": 35,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 84
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.560579,
+        "qwen2.5-coder-0.5b": 0.748456,
+        "smollm2-360m": 0.77955,
+        "qwen2.5-3b": 0.785802,
+        "smollm2-135m": 0.573171,
+        "llama-3.2-3b": 0.851628
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.307443,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": true,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c06",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.703958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.660712,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.627378,
+        "llama-3.2-3b": 0.883401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 87,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 27,
+        "qwen2.5-3b": 29,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 92
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.698137,
+        "qwen2.5-coder-0.5b": 0.726701,
+        "smollm2-360m": 0.876,
+        "qwen2.5-3b": 0.906765,
+        "smollm2-135m": 0.597925,
+        "llama-3.2-3b": 0.790577
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.256023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c07",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.535958,
+        "qwen2.5-coder-0.5b": 0.413323,
+        "smollm2-360m": 0.527378,
+        "qwen2.5-3b": 0.536929,
+        "smollm2-135m": 0.694045,
+        "llama-3.2-3b": 0.550068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 16,
+        "smollm2-360m": 7,
+        "qwen2.5-3b": 28,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 42
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.700195,
+        "qwen2.5-coder-0.5b": 0.824203,
+        "smollm2-360m": 0.569838,
+        "qwen2.5-3b": 0.833488,
+        "smollm2-135m": 0.661093,
+        "llama-3.2-3b": 0.885317
+      },
+      "ganadora": "smollm2-135m",
+      "delta": 0.280722,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "c08",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.470625,
+        "qwen2.5-coder-0.5b": 0.36799,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.636929,
+        "smollm2-135m": 0.762045,
+        "llama-3.2-3b": 0.818068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 66,
+        "qwen2.5-coder-0.5b": 95,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 24,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.755656,
+        "qwen2.5-coder-0.5b": 0.800925,
+        "smollm2-360m": 0.805359,
+        "qwen2.5-3b": 0.80781,
+        "smollm2-135m": 0.819939,
+        "llama-3.2-3b": 0.881105
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.450078,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": true,
+        "qwen2.5-3b": false,
+        "smollm2-135m": true,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c09",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.869291,
+        "qwen2.5-coder-0.5b": 0.413323,
+        "smollm2-360m": 0.660712,
+        "qwen2.5-3b": 0.483596,
+        "smollm2-135m": 0.560711,
+        "llama-3.2-3b": 0.718068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 35,
+        "smollm2-360m": 40,
+        "qwen2.5-3b": 47,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.655052,
+        "qwen2.5-coder-0.5b": 0.555799,
+        "smollm2-360m": 0.646304,
+        "qwen2.5-3b": 0.694577,
+        "smollm2-135m": 0.762311,
+        "llama-3.2-3b": 0.805591
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.455968,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c10",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.502625,
+        "qwen2.5-coder-0.5b": 0.601323,
+        "smollm2-360m": 0.427378,
+        "qwen2.5-3b": 0.604929,
+        "smollm2-135m": 0.394045,
+        "llama-3.2-3b": 0.718068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 75,
+        "smollm2-360m": 23,
+        "qwen2.5-3b": 96,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 94
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.639909,
+        "qwen2.5-coder-0.5b": 0.822364,
+        "smollm2-360m": 0.805703,
+        "qwen2.5-3b": 0.844252,
+        "smollm2-135m": 0.695369,
+        "llama-3.2-3b": 0.822972
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.324023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c11",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.860712,
+        "qwen2.5-3b": 0.803596,
+        "smollm2-135m": 0.760711,
+        "llama-3.2-3b": 0.883401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 20,
+        "qwen2.5-coder-0.5b": 20,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 12,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 59
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.678817,
+        "qwen2.5-coder-0.5b": 0.757022,
+        "smollm2-360m": 0.691225,
+        "qwen2.5-3b": 0.924499,
+        "smollm2-135m": 0.759227,
+        "llama-3.2-3b": 0.868983
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.270078,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": true,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c12",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.403958,
+        "qwen2.5-coder-0.5b": 0.501323,
+        "smollm2-360m": 0.594045,
+        "qwen2.5-3b": 0.536929,
+        "smollm2-135m": 0.562045,
+        "llama-3.2-3b": 0.550068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 61,
+        "qwen2.5-coder-0.5b": 89,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 45,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 80
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.605181,
+        "qwen2.5-coder-0.5b": 0.770348,
+        "smollm2-360m": 0.52199,
+        "qwen2.5-3b": 0.736239,
+        "smollm2-135m": 0.596721,
+        "llama-3.2-3b": 0.832675
+      },
+      "ganadora": "smollm2-360m",
+      "delta": 0.190087,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "c13",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.535958,
+        "qwen2.5-coder-0.5b": 0.533323,
+        "smollm2-360m": 0.627378,
+        "qwen2.5-3b": 0.636929,
+        "smollm2-135m": 0.494045,
+        "llama-3.2-3b": 0.616735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 60,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 65,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.67713,
+        "qwen2.5-coder-0.5b": 0.534758,
+        "smollm2-360m": 0.625617,
+        "qwen2.5-3b": 0.848801,
+        "smollm2-135m": 0.696716,
+        "llama-3.2-3b": 0.846402
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.142885,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "c14",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.533323,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.662045,
+        "llama-3.2-3b": 0.883401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 36,
+        "qwen2.5-coder-0.5b": 47,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 30,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 70
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.590482,
+        "qwen2.5-coder-0.5b": 0.532334,
+        "smollm2-360m": 0.607856,
+        "qwen2.5-3b": 0.874368,
+        "smollm2-135m": 0.560538,
+        "llama-3.2-3b": 0.697134
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.350078,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": true,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c15",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.794045,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.595378,
+        "llama-3.2-3b": 0.851401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 18,
+        "qwen2.5-coder-0.5b": 18,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 12,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 64
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.814652,
+        "qwen2.5-coder-0.5b": 0.822977,
+        "smollm2-360m": 0.678693,
+        "qwen2.5-3b": 0.919547,
+        "smollm2-135m": 0.854512,
+        "llama-3.2-3b": 0.909986
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.256023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": true,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c16",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.869291,
+        "qwen2.5-coder-0.5b": 0.866656,
+        "smollm2-360m": 0.794045,
+        "qwen2.5-3b": 0.870263,
+        "smollm2-135m": 0.627378,
+        "llama-3.2-3b": 0.918068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 51,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.738775,
+        "qwen2.5-coder-0.5b": 0.865637,
+        "smollm2-360m": 0.724751,
+        "qwen2.5-3b": 0.892889,
+        "smollm2-135m": 0.814761,
+        "llama-3.2-3b": 0.891989
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.29069,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c17",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.295378,
+        "qwen2.5-3b": 0.336929,
+        "smollm2-135m": 0.395378,
+        "llama-3.2-3b": 0.451401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 34,
+        "qwen2.5-coder-0.5b": 31,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 24,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.66368,
+        "qwen2.5-coder-0.5b": 0.59802,
+        "smollm2-360m": 0.512315,
+        "qwen2.5-3b": 0.857923,
+        "smollm2-135m": 0.780026,
+        "llama-3.2-3b": 0.822076
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.238078,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "c18",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.935958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.527378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.627378,
+        "llama-3.2-3b": 0.918068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 16,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 36,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.64443,
+        "qwen2.5-coder-0.5b": 0.639213,
+        "smollm2-360m": 0.562666,
+        "qwen2.5-3b": 0.825592,
+        "smollm2-135m": 0.761695,
+        "llama-3.2-3b": 0.906564
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.40858,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c19",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.935958,
+        "qwen2.5-coder-0.5b": 0.79999,
+        "smollm2-360m": 0.562045,
+        "qwen2.5-3b": 0.603596,
+        "smollm2-135m": 0.528711,
+        "llama-3.2-3b": 0.784735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 96,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.630374,
+        "qwen2.5-coder-0.5b": 0.69422,
+        "smollm2-360m": 0.815938,
+        "qwen2.5-3b": 0.913103,
+        "smollm2-135m": 0.871159,
+        "llama-3.2-3b": 0.93754
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.407247,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "c20",
+      "categoria": "codigo",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.494045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 38,
+        "qwen2.5-coder-0.5b": 18,
+        "smollm2-360m": 62,
+        "qwen2.5-3b": 35,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 61
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.400114,
+        "qwen2.5-coder-0.5b": 0.62823,
+        "smollm2-360m": 0.522041,
+        "qwen2.5-3b": 0.830062,
+        "smollm2-135m": 0.756647,
+        "llama-3.2-3b": 0.65984
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.32269,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "k01",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 10,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 10,
+        "qwen2.5-3b": 4,
+        "smollm2-135m": 19,
+        "llama-3.2-3b": 10
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.967682,
+        "qwen2.5-coder-0.5b": 0.949115,
+        "smollm2-360m": 0.60918,
+        "qwen2.5-3b": 0.765689,
+        "smollm2-135m": 0.517604,
+        "llama-3.2-3b": 0.966114
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.456023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k02",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 15,
+        "qwen2.5-coder-0.5b": 12,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 15,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 14
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.875217,
+        "qwen2.5-coder-0.5b": 0.804268,
+        "smollm2-360m": 0.764123,
+        "qwen2.5-3b": 0.968703,
+        "smollm2-135m": 0.607547,
+        "llama-3.2-3b": 0.89088
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.42269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k03",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 24,
+        "qwen2.5-coder-0.5b": 17,
+        "smollm2-360m": 17,
+        "qwen2.5-3b": 17,
+        "smollm2-135m": 29,
+        "llama-3.2-3b": 15
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.731254,
+        "qwen2.5-coder-0.5b": 0.680984,
+        "smollm2-360m": 0.592012,
+        "qwen2.5-3b": 0.948693,
+        "smollm2-135m": 0.387922,
+        "llama-3.2-3b": 0.948603
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.54269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "k04",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 11,
+        "qwen2.5-coder-0.5b": 11,
+        "smollm2-360m": 22,
+        "qwen2.5-3b": 14,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 26
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.799052,
+        "qwen2.5-coder-0.5b": 0.716889,
+        "smollm2-360m": 0.690306,
+        "qwen2.5-3b": 0.925579,
+        "smollm2-135m": 0.517465,
+        "llama-3.2-3b": 0.880876
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.54269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "k05",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.607378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.427378,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 26,
+        "qwen2.5-coder-0.5b": 15,
+        "smollm2-360m": 41,
+        "qwen2.5-3b": 15,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 15
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.658467,
+        "qwen2.5-coder-0.5b": 0.849589,
+        "smollm2-360m": 0.538309,
+        "qwen2.5-3b": 0.969376,
+        "smollm2-135m": 0.647913,
+        "llama-3.2-3b": 0.930014
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.20269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k06",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 10,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 8,
+        "qwen2.5-3b": 11,
+        "smollm2-135m": 17,
+        "llama-3.2-3b": 10
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.876236,
+        "qwen2.5-coder-0.5b": 0.911179,
+        "smollm2-360m": 0.795546,
+        "qwen2.5-3b": 0.993981,
+        "smollm2-135m": 0.417373,
+        "llama-3.2-3b": 0.918251
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.456023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k07",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.607378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 8,
+        "qwen2.5-coder-0.5b": 8,
+        "smollm2-360m": 9,
+        "qwen2.5-3b": 8,
+        "smollm2-135m": 61,
+        "llama-3.2-3b": 8
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.963172,
+        "qwen2.5-coder-0.5b": 0.918802,
+        "smollm2-360m": 0.796223,
+        "qwen2.5-3b": 0.95499,
+        "smollm2-135m": 0.539237,
+        "llama-3.2-3b": 0.968612
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.416745,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k08",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 11,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 12,
+        "qwen2.5-3b": 11,
+        "smollm2-135m": 10,
+        "llama-3.2-3b": 10
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.913395,
+        "qwen2.5-coder-0.5b": 0.843318,
+        "smollm2-360m": 0.699952,
+        "qwen2.5-3b": 0.930836,
+        "smollm2-135m": 0.602459,
+        "llama-3.2-3b": 0.924432
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.456023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k09",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 8,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 14,
+        "qwen2.5-3b": 9,
+        "smollm2-135m": 9,
+        "llama-3.2-3b": 10
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.862839,
+        "qwen2.5-coder-0.5b": 0.870201,
+        "smollm2-360m": 0.548988,
+        "qwen2.5-3b": 0.944127,
+        "smollm2-135m": 0.640494,
+        "llama-3.2-3b": 0.919881
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.456023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k10",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.350068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 15,
+        "qwen2.5-coder-0.5b": 18,
+        "smollm2-360m": 16,
+        "qwen2.5-3b": 18,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 61
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.860339,
+        "qwen2.5-coder-0.5b": 0.751623,
+        "smollm2-360m": 0.718241,
+        "qwen2.5-3b": 0.952187,
+        "smollm2-135m": 0.504315,
+        "llama-3.2-3b": 0.736
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.529551,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k11",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 13,
+        "qwen2.5-coder-0.5b": 14,
+        "smollm2-360m": 15,
+        "qwen2.5-3b": 2,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 13
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.867058,
+        "qwen2.5-coder-0.5b": 0.719839,
+        "smollm2-360m": 0.677583,
+        "qwen2.5-3b": 0.675928,
+        "smollm2-135m": 0.47744,
+        "llama-3.2-3b": 0.986031
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.42269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k12",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 27,
+        "qwen2.5-coder-0.5b": 18,
+        "smollm2-360m": 31,
+        "qwen2.5-3b": 28,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 9
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.886496,
+        "qwen2.5-coder-0.5b": 0.89067,
+        "smollm2-360m": 0.520217,
+        "qwen2.5-3b": 0.974102,
+        "smollm2-135m": 0.527457,
+        "llama-3.2-3b": 0.700472
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.42269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k13",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.282625,
+        "qwen2.5-coder-0.5b": 0.24799,
+        "smollm2-360m": 0.274045,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.240711,
+        "llama-3.2-3b": 0.416735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 22,
+        "qwen2.5-coder-0.5b": 27,
+        "smollm2-360m": 25,
+        "qwen2.5-3b": 24,
+        "smollm2-135m": 26,
+        "llama-3.2-3b": 19
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.837622,
+        "qwen2.5-coder-0.5b": 0.749366,
+        "smollm2-360m": 0.687042,
+        "qwen2.5-3b": 0.920177,
+        "smollm2-135m": 0.485431,
+        "llama-3.2-3b": 0.908609
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.199805,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k14",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 26,
+        "qwen2.5-coder-0.5b": 12,
+        "smollm2-360m": 33,
+        "qwen2.5-3b": 10,
+        "smollm2-135m": 18,
+        "llama-3.2-3b": 17
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.572273,
+        "qwen2.5-coder-0.5b": 0.665296,
+        "smollm2-360m": 0.436498,
+        "qwen2.5-3b": 0.904105,
+        "smollm2-135m": 0.37783,
+        "llama-3.2-3b": 0.93171
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.456023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k15",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.415958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 10,
+        "qwen2.5-coder-0.5b": 10,
+        "smollm2-360m": 15,
+        "qwen2.5-3b": 10,
+        "smollm2-135m": 19,
+        "llama-3.2-3b": 11
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.769217,
+        "qwen2.5-coder-0.5b": 0.823588,
+        "smollm2-360m": 0.540984,
+        "qwen2.5-3b": 0.928449,
+        "smollm2-135m": 0.442476,
+        "llama-3.2-3b": 0.92754
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.456023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k16",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 13,
+        "qwen2.5-coder-0.5b": 13,
+        "smollm2-360m": 23,
+        "qwen2.5-3b": 15,
+        "smollm2-135m": 17,
+        "llama-3.2-3b": 12
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.918373,
+        "qwen2.5-coder-0.5b": 0.789664,
+        "smollm2-360m": 0.575743,
+        "qwen2.5-3b": 0.861064,
+        "smollm2-135m": 0.748008,
+        "llama-3.2-3b": 0.971423
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.576023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "k17",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 12,
+        "qwen2.5-coder-0.5b": 13,
+        "smollm2-360m": 13,
+        "qwen2.5-3b": 4,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 14
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.840682,
+        "qwen2.5-coder-0.5b": 0.851623,
+        "smollm2-360m": 0.772829,
+        "qwen2.5-3b": 0.849599,
+        "smollm2-135m": 0.672998,
+        "llama-3.2-3b": 0.897001
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.42269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k18",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.607378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 18,
+        "qwen2.5-coder-0.5b": 15,
+        "smollm2-360m": 26,
+        "qwen2.5-3b": 19,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 31
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.872731,
+        "qwen2.5-coder-0.5b": 0.855535,
+        "smollm2-360m": 0.594257,
+        "qwen2.5-3b": 0.884097,
+        "smollm2-135m": 0.504594,
+        "llama-3.2-3b": 0.877201
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.416745,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "k19",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.175378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 15,
+        "qwen2.5-coder-0.5b": 16,
+        "smollm2-360m": 35,
+        "qwen2.5-3b": 15,
+        "smollm2-135m": 9,
+        "llama-3.2-3b": 13
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.903835,
+        "qwen2.5-coder-0.5b": 0.709217,
+        "smollm2-360m": 0.534592,
+        "qwen2.5-3b": 0.997454,
+        "smollm2-135m": 0.617533,
+        "llama-3.2-3b": 0.943151
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.576023,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "k20",
+      "categoria": "conocimiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.327378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 21,
+        "qwen2.5-coder-0.5b": 16,
+        "smollm2-360m": 75,
+        "qwen2.5-3b": 7,
+        "smollm2-135m": 16,
+        "llama-3.2-3b": 20
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.783712,
+        "qwen2.5-coder-0.5b": 0.674761,
+        "smollm2-360m": 0.468753,
+        "qwen2.5-3b": 0.925814,
+        "smollm2-135m": 0.360482,
+        "llama-3.2-3b": 0.913501
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.456023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x01",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.450244,
+        "qwen2.5-coder-0.5b": 0.447609,
+        "smollm2-360m": 0.384521,
+        "qwen2.5-3b": 0.451215,
+        "smollm2-135m": 0.351187,
+        "llama-3.2-3b": 0.521496
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 41,
+        "qwen2.5-coder-0.5b": 24,
+        "smollm2-360m": 64,
+        "qwen2.5-3b": 18,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 26
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.369808,
+        "qwen2.5-coder-0.5b": 0.235232,
+        "smollm2-360m": 0.543245,
+        "qwen2.5-3b": 0.609564,
+        "smollm2-135m": 0.349441,
+        "llama-3.2-3b": 0.676092
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.170309,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x02",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.230068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 5,
+        "qwen2.5-coder-0.5b": 6,
+        "smollm2-360m": 16,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 6
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.32813,
+        "qwen2.5-coder-0.5b": 0.304621,
+        "smollm2-360m": 0.560584,
+        "qwen2.5-3b": 0.560749,
+        "smollm2-135m": 0.672863,
+        "llama-3.2-3b": 0.627277
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.056023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x03",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.295958,
+        "qwen2.5-coder-0.5b": 0.293323,
+        "smollm2-360m": 0.407378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.254045,
+        "llama-3.2-3b": 0.230068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 16,
+        "qwen2.5-coder-0.5b": 23,
+        "smollm2-360m": 46,
+        "qwen2.5-3b": 28,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 29
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.544734,
+        "qwen2.5-coder-0.5b": 0.388015,
+        "smollm2-360m": 0.36265,
+        "qwen2.5-3b": 0.752188,
+        "smollm2-135m": 0.705516,
+        "llama-3.2-3b": 0.789821
+      },
+      "ganadora": "smollm2-360m",
+      "delta": 0.190449,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x04",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.375958,
+        "qwen2.5-coder-0.5b": 0.293323,
+        "smollm2-360m": 0.407378,
+        "qwen2.5-3b": 0.376929,
+        "smollm2-135m": 0.374045,
+        "llama-3.2-3b": 0.470068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 27,
+        "qwen2.5-coder-0.5b": 35,
+        "smollm2-360m": 79,
+        "qwen2.5-3b": 28,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 47
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.400589,
+        "qwen2.5-coder-0.5b": 0.387146,
+        "smollm2-360m": 0.514872,
+        "qwen2.5-3b": 0.747441,
+        "smollm2-135m": 0.494299,
+        "llama-3.2-3b": 0.694525
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.176745,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x05",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.435958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 20,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 9,
+        "qwen2.5-3b": 11,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 13
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.337035,
+        "qwen2.5-coder-0.5b": 0.332863,
+        "smollm2-360m": 0.390972,
+        "qwen2.5-3b": 0.704606,
+        "smollm2-135m": 0.598016,
+        "llama-3.2-3b": 0.720541
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.54269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "x06",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.315958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.394045,
+        "llama-3.2-3b": 0.230068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 19,
+        "qwen2.5-coder-0.5b": 17,
+        "smollm2-360m": 9,
+        "qwen2.5-3b": 13,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 21
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.362112,
+        "qwen2.5-coder-0.5b": 0.2774,
+        "smollm2-360m": 0.201798,
+        "qwen2.5-3b": 0.74096,
+        "smollm2-135m": 0.5032,
+        "llama-3.2-3b": 0.658924
+      },
+      "ganadora": "smollm2-135m",
+      "delta": 0.186666,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x07",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.230068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 5,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 13,
+        "qwen2.5-3b": 4,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 9
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.378443,
+        "qwen2.5-coder-0.5b": 0.314218,
+        "smollm2-360m": 0.44603,
+        "qwen2.5-3b": 0.749653,
+        "smollm2-135m": 0.677842,
+        "llama-3.2-3b": 0.623794
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.056023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x08",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.415958,
+        "qwen2.5-coder-0.5b": 0.413323,
+        "smollm2-360m": 0.407378,
+        "qwen2.5-3b": 0.536929,
+        "smollm2-135m": 0.494045,
+        "llama-3.2-3b": 0.430068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 14,
+        "qwen2.5-coder-0.5b": 13,
+        "smollm2-360m": 48,
+        "qwen2.5-3b": 17,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 14
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.460685,
+        "qwen2.5-coder-0.5b": 0.295702,
+        "smollm2-360m": 0.367683,
+        "qwen2.5-3b": 0.708336,
+        "smollm2-135m": 0.408057,
+        "llama-3.2-3b": 0.523652
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.129551,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x09",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.495958,
+        "qwen2.5-coder-0.5b": 0.493323,
+        "smollm2-360m": 0.487378,
+        "qwen2.5-3b": 0.456929,
+        "smollm2-135m": 0.374045,
+        "llama-3.2-3b": 0.390068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 21,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 35,
+        "qwen2.5-3b": 16,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 40
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.412827,
+        "qwen2.5-coder-0.5b": 0.531298,
+        "smollm2-360m": 0.375486,
+        "qwen2.5-3b": 0.632761,
+        "smollm2-135m": 0.893441,
+        "llama-3.2-3b": 0.522892
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.121913,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x10",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.230068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 8,
+        "qwen2.5-coder-0.5b": 6,
+        "smollm2-360m": 6,
+        "qwen2.5-3b": 6,
+        "smollm2-135m": 21,
+        "llama-3.2-3b": 9
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.484202,
+        "qwen2.5-coder-0.5b": 0.22321,
+        "smollm2-360m": 0.31074,
+        "qwen2.5-3b": 0.533083,
+        "smollm2-135m": 0.275826,
+        "llama-3.2-3b": 0.546307
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.056023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x11",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.310068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 25,
+        "qwen2.5-coder-0.5b": 23,
+        "smollm2-360m": 20,
+        "qwen2.5-3b": 20,
+        "smollm2-135m": 20,
+        "llama-3.2-3b": 25
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.439172,
+        "qwen2.5-coder-0.5b": 0.35313,
+        "smollm2-360m": 0.507975,
+        "qwen2.5-3b": 0.711333,
+        "smollm2-135m": 0.22759,
+        "llama-3.2-3b": 0.84792
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.136023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x12",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.346656,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.427378,
+        "llama-3.2-3b": 0.363401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 11,
+        "qwen2.5-coder-0.5b": 24,
+        "smollm2-360m": 19,
+        "qwen2.5-3b": 8,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 10
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.36266,
+        "qwen2.5-coder-0.5b": 0.355674,
+        "smollm2-360m": 0.419471,
+        "qwen2.5-3b": 0.541051,
+        "smollm2-135m": 0.528822,
+        "llama-3.2-3b": 0.478751
+      },
+      "ganadora": "smollm2-135m",
+      "delta": 0.22,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x13",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.230068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 7,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 13,
+        "qwen2.5-3b": 5,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 5
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.521747,
+        "qwen2.5-coder-0.5b": 0.352207,
+        "smollm2-360m": 0.370783,
+        "qwen2.5-3b": 0.417549,
+        "smollm2-135m": 0.691777,
+        "llama-3.2-3b": 0.525774
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.056023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x14",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.335958,
+        "qwen2.5-coder-0.5b": 0.333323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.550068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 10,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 8,
+        "qwen2.5-3b": 6,
+        "smollm2-135m": 18,
+        "llama-3.2-3b": 45
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.599365,
+        "qwen2.5-coder-0.5b": 0.794578,
+        "smollm2-360m": 0.502355,
+        "qwen2.5-3b": 0.770165,
+        "smollm2-135m": 0.360388,
+        "llama-3.2-3b": 0.732356
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.376023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x15",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.375958,
+        "qwen2.5-coder-0.5b": 0.373323,
+        "smollm2-360m": 0.487378,
+        "qwen2.5-3b": 0.296929,
+        "smollm2-135m": 0.334045,
+        "llama-3.2-3b": 0.390068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 37,
+        "qwen2.5-coder-0.5b": 24,
+        "smollm2-360m": 29,
+        "qwen2.5-3b": 19,
+        "smollm2-135m": 39,
+        "llama-3.2-3b": 29
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.459927,
+        "qwen2.5-coder-0.5b": 0.384116,
+        "smollm2-360m": 0.351271,
+        "qwen2.5-3b": 0.805929,
+        "smollm2-135m": 0.328974,
+        "llama-3.2-3b": 0.812124
+      },
+      "ganadora": "smollm2-360m",
+      "delta": 0.190449,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x16",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.413323,
+        "smollm2-360m": 0.407378,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.494045,
+        "llama-3.2-3b": 0.350068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 5,
+        "qwen2.5-coder-0.5b": 7,
+        "smollm2-360m": 11,
+        "qwen2.5-3b": 6,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 6
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.436347,
+        "qwen2.5-coder-0.5b": 0.21194,
+        "smollm2-360m": 0.317989,
+        "qwen2.5-3b": 0.818878,
+        "smollm2-135m": 0.700076,
+        "llama-3.2-3b": 0.577254
+      },
+      "ganadora": "smollm2-135m",
+      "delta": 0.278087,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x17",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.349291,
+        "qwen2.5-coder-0.5b": 0.346656,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.230068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 20,
+        "qwen2.5-coder-0.5b": 18,
+        "smollm2-360m": 7,
+        "qwen2.5-3b": 10,
+        "smollm2-135m": 9,
+        "llama-3.2-3b": 12
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.384444,
+        "qwen2.5-coder-0.5b": 0.304389,
+        "smollm2-360m": 0.422112,
+        "qwen2.5-3b": 0.767079,
+        "smollm2-135m": 0.30529,
+        "llama-3.2-3b": 0.654454
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.175247,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x18",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.415958,
+        "qwen2.5-coder-0.5b": 0.413323,
+        "smollm2-360m": 0.407378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.254045,
+        "llama-3.2-3b": 0.510068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 38,
+        "qwen2.5-coder-0.5b": 52,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 24,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 71
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.444679,
+        "qwen2.5-coder-0.5b": 0.483132,
+        "smollm2-360m": 0.522744,
+        "qwen2.5-3b": 0.754421,
+        "smollm2-135m": 0.643257,
+        "llama-3.2-3b": 0.793089
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.293138,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x19",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.327378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.230068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 7,
+        "qwen2.5-coder-0.5b": 8,
+        "smollm2-360m": 20,
+        "qwen2.5-3b": 4,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 9
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.370242,
+        "qwen2.5-coder-0.5b": 0.299352,
+        "smollm2-360m": 0.463057,
+        "qwen2.5-3b": 0.529935,
+        "smollm2-135m": 0.619948,
+        "llama-3.2-3b": 0.585141
+      },
+      "ganadora": "smollm2-360m",
+      "delta": 0.114055,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "x20",
+      "categoria": "creatividad",
+      "notas": {
+        "qwen2.5-0.5b": 0.375958,
+        "qwen2.5-coder-0.5b": 0.573323,
+        "smollm2-360m": 0.367378,
+        "qwen2.5-3b": 0.296929,
+        "smollm2-135m": 0.254045,
+        "llama-3.2-3b": 0.310068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 46,
+        "qwen2.5-coder-0.5b": 44,
+        "smollm2-360m": 51,
+        "qwen2.5-3b": 13,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 23
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.475919,
+        "qwen2.5-coder-0.5b": 0.353681,
+        "smollm2-360m": 0.478326,
+        "qwen2.5-3b": 0.763528,
+        "smollm2-135m": 0.791244,
+        "llama-3.2-3b": 0.575796
+      },
+      "ganadora": "qwen2.5-coder-0.5b",
+      "delta": 0.319278,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r01",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.47999,
+        "smollm2-360m": 0.594045,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.427378,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 22,
+        "qwen2.5-coder-0.5b": 6,
+        "smollm2-360m": 11,
+        "qwen2.5-3b": 6,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 12
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.649382,
+        "qwen2.5-coder-0.5b": 0.829649,
+        "smollm2-360m": 0.599866,
+        "qwen2.5-3b": 0.944231,
+        "smollm2-135m": 0.666796,
+        "llama-3.2-3b": 0.876774
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.20269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r02",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 16,
+        "qwen2.5-coder-0.5b": 11,
+        "smollm2-360m": 8,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 16,
+        "llama-3.2-3b": 21
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.834365,
+        "qwen2.5-coder-0.5b": 0.780806,
+        "smollm2-360m": 0.623076,
+        "qwen2.5-3b": 0.999792,
+        "smollm2-135m": 0.542204,
+        "llama-3.2-3b": 0.728968
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.576023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "r03",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.350068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 18,
+        "qwen2.5-coder-0.5b": 10,
+        "smollm2-360m": 10,
+        "qwen2.5-3b": 2,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 51
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.873894,
+        "qwen2.5-coder-0.5b": 0.772904,
+        "smollm2-360m": 0.600148,
+        "qwen2.5-3b": 0.954413,
+        "smollm2-135m": 0.581773,
+        "llama-3.2-3b": 0.852498
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.529551,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r04",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.183958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 26,
+        "qwen2.5-coder-0.5b": 13,
+        "smollm2-360m": 20,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 30
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.749334,
+        "qwen2.5-coder-0.5b": 0.80748,
+        "smollm2-360m": 0.71348,
+        "qwen2.5-3b": 0.999357,
+        "smollm2-135m": 0.826223,
+        "llama-3.2-3b": 0.797693
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.576023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "r05",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.682625,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.607378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.574045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 24,
+        "qwen2.5-coder-0.5b": 10,
+        "smollm2-360m": 20,
+        "qwen2.5-3b": 10,
+        "smollm2-135m": 20,
+        "llama-3.2-3b": 10
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.901972,
+        "qwen2.5-coder-0.5b": 0.748444,
+        "smollm2-360m": 0.823838,
+        "qwen2.5-3b": 0.976422,
+        "smollm2-135m": 0.799689,
+        "llama-3.2-3b": 0.866096
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.10858,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r06",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.437291,
+        "qwen2.5-coder-0.5b": 0.533323,
+        "smollm2-360m": 0.175378,
+        "qwen2.5-3b": 0.184929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.483401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 49,
+        "qwen2.5-3b": 13,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 58
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.776175,
+        "qwen2.5-coder-0.5b": 0.739075,
+        "smollm2-360m": 0.846019,
+        "qwen2.5-3b": 0.974606,
+        "smollm2-135m": 0.547207,
+        "llama-3.2-3b": 0.879831
+      },
+      "ganadora": "qwen2.5-coder-0.5b",
+      "delta": 0.357945,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r07",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.494045,
+        "llama-3.2-3b": 0.518068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 30,
+        "qwen2.5-coder-0.5b": 12,
+        "smollm2-360m": 19,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 80
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.680152,
+        "qwen2.5-coder-0.5b": 0.749978,
+        "smollm2-360m": 0.695585,
+        "qwen2.5-3b": 0.999503,
+        "smollm2-135m": 0.726988,
+        "llama-3.2-3b": 0.8697
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.529551,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r08",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.333323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 13,
+        "qwen2.5-coder-0.5b": 17,
+        "smollm2-360m": 18,
+        "qwen2.5-3b": 10,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 6
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.665751,
+        "qwen2.5-coder-0.5b": 0.624405,
+        "smollm2-360m": 0.400346,
+        "qwen2.5-3b": 0.750464,
+        "smollm2-135m": 0.892022,
+        "llama-3.2-3b": 0.877101
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.456023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r09",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.416735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 17,
+        "qwen2.5-coder-0.5b": 11,
+        "smollm2-360m": 9,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 42
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.856362,
+        "qwen2.5-coder-0.5b": 0.819098,
+        "smollm2-360m": 0.615344,
+        "qwen2.5-3b": 0.999048,
+        "smollm2-135m": 0.81659,
+        "llama-3.2-3b": 0.750889
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.562885,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r10",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.415958,
+        "qwen2.5-coder-0.5b": 0.413323,
+        "smollm2-360m": 0.407378,
+        "qwen2.5-3b": 0.483596,
+        "smollm2-135m": 0.494045,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 9,
+        "qwen2.5-coder-0.5b": 9,
+        "smollm2-360m": 10,
+        "qwen2.5-3b": 10,
+        "smollm2-135m": 14,
+        "llama-3.2-3b": 22
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.838883,
+        "qwen2.5-coder-0.5b": 0.921918,
+        "smollm2-360m": 0.624748,
+        "qwen2.5-3b": 0.890953,
+        "smollm2-135m": 0.53336,
+        "llama-3.2-3b": 0.780218
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.22269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r11",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.350068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 19,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 11,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 19,
+        "llama-3.2-3b": 30
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.837136,
+        "qwen2.5-coder-0.5b": 0.955005,
+        "smollm2-360m": 0.669488,
+        "qwen2.5-3b": 0.999473,
+        "smollm2-135m": 0.617211,
+        "llama-3.2-3b": 0.829372
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.562885,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r12",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.47999,
+        "smollm2-360m": 0.727378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.560711,
+        "llama-3.2-3b": 0.696735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 21,
+        "qwen2.5-coder-0.5b": 5,
+        "smollm2-360m": 17,
+        "qwen2.5-3b": 5,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 20
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.754652,
+        "qwen2.5-coder-0.5b": 0.732729,
+        "smollm2-360m": 0.679637,
+        "qwen2.5-3b": 0.975146,
+        "smollm2-135m": 0.522908,
+        "llama-3.2-3b": 0.814076
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.255968,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": true,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r13",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.230068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 18,
+        "qwen2.5-coder-0.5b": 18,
+        "smollm2-360m": 15,
+        "qwen2.5-3b": 19,
+        "smollm2-135m": 18,
+        "llama-3.2-3b": 18
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.883653,
+        "qwen2.5-coder-0.5b": 0.880335,
+        "smollm2-360m": 0.617755,
+        "qwen2.5-3b": 0.969784,
+        "smollm2-135m": 0.573869,
+        "llama-3.2-3b": 0.907048
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.056023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r14",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.181323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.336929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.350068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 18,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 19,
+        "qwen2.5-3b": 16,
+        "smollm2-135m": 18,
+        "llama-3.2-3b": 30
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.857125,
+        "qwen2.5-coder-0.5b": 0.926333,
+        "smollm2-360m": 0.67479,
+        "qwen2.5-3b": 0.945387,
+        "smollm2-135m": 0.594174,
+        "llama-3.2-3b": 0.841557
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.176023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r15",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.430068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 18,
+        "qwen2.5-coder-0.5b": 14,
+        "smollm2-360m": 9,
+        "qwen2.5-3b": 22,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 10
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.714857,
+        "qwen2.5-coder-0.5b": 0.588465,
+        "smollm2-360m": 0.63628,
+        "qwen2.5-3b": 0.884854,
+        "smollm2-135m": 0.852846,
+        "llama-3.2-3b": 0.830515
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.22269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r16",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.527378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.350068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 16,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 20,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 28
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.848557,
+        "qwen2.5-coder-0.5b": 0.946377,
+        "smollm2-360m": 0.65032,
+        "qwen2.5-3b": 0.998777,
+        "smollm2-135m": 0.643793,
+        "llama-3.2-3b": 0.758604
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.523606,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r17",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.482625,
+        "qwen2.5-coder-0.5b": 0.346656,
+        "smollm2-360m": 0.474045,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.560711,
+        "llama-3.2-3b": 0.630068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 8,
+        "qwen2.5-coder-0.5b": 7,
+        "smollm2-360m": 9,
+        "qwen2.5-3b": 11,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 11
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.819896,
+        "qwen2.5-coder-0.5b": 0.64577,
+        "smollm2-360m": 0.696576,
+        "qwen2.5-3b": 0.941481,
+        "smollm2-135m": 0.667616,
+        "llama-3.2-3b": 0.927193
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.283412,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r18",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.718068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 16,
+        "qwen2.5-coder-0.5b": 10,
+        "smollm2-360m": 23,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 23
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.83862,
+        "qwen2.5-coder-0.5b": 0.721202,
+        "smollm2-360m": 0.430402,
+        "qwen2.5-3b": 0.719397,
+        "smollm2-135m": 0.614944,
+        "llama-3.2-3b": 0.749778
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.51069,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "r19",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.315958,
+        "qwen2.5-coder-0.5b": 0.513323,
+        "smollm2-360m": 0.307378,
+        "qwen2.5-3b": 0.583596,
+        "smollm2-135m": 0.594045,
+        "llama-3.2-3b": 0.530068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 13,
+        "qwen2.5-coder-0.5b": 15,
+        "smollm2-360m": 41,
+        "qwen2.5-3b": 31,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 30
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.563416,
+        "qwen2.5-coder-0.5b": 0.66999,
+        "smollm2-360m": 0.43257,
+        "qwen2.5-3b": 0.763739,
+        "smollm2-135m": 0.619888,
+        "llama-3.2-3b": 0.602379
+      },
+      "ganadora": "smollm2-135m",
+      "delta": 0.286666,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "r20",
+      "categoria": "razonamiento",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.67999,
+        "smollm2-360m": 0.607378,
+        "qwen2.5-3b": 0.616929,
+        "smollm2-135m": 0.694045,
+        "llama-3.2-3b": 0.696735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 22,
+        "qwen2.5-coder-0.5b": 18,
+        "smollm2-360m": 21,
+        "qwen2.5-3b": 6,
+        "smollm2-135m": 50,
+        "llama-3.2-3b": 22
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.901679,
+        "qwen2.5-coder-0.5b": 0.770897,
+        "smollm2-360m": 0.715379,
+        "qwen2.5-3b": 0.899042,
+        "smollm2-135m": 0.676843,
+        "llama-3.2-3b": 0.918595
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.089356,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d01",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.503958,
+        "qwen2.5-coder-0.5b": 0.346656,
+        "smollm2-360m": 0.527378,
+        "qwen2.5-3b": 0.470263,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.616735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 78,
+        "qwen2.5-coder-0.5b": 38,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 62,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 70
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.598785,
+        "qwen2.5-coder-0.5b": 0.623716,
+        "smollm2-360m": 0.488309,
+        "qwen2.5-3b": 0.75161,
+        "smollm2-135m": 0.521464,
+        "llama-3.2-3b": 0.705802
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.32269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d02",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.482625,
+        "qwen2.5-coder-0.5b": 0.734656,
+        "smollm2-360m": 0.627378,
+        "qwen2.5-3b": 0.636929,
+        "smollm2-135m": 0.662045,
+        "llama-3.2-3b": 0.883401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 31,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 35,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.700451,
+        "qwen2.5-coder-0.5b": 0.708174,
+        "smollm2-360m": 0.562289,
+        "qwen2.5-3b": 0.741212,
+        "smollm2-135m": 0.584571,
+        "llama-3.2-3b": 0.8123
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.400777,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "d03",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.482625,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.760712,
+        "qwen2.5-3b": 0.503596,
+        "smollm2-135m": 0.594045,
+        "llama-3.2-3b": 0.883401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 32,
+        "qwen2.5-coder-0.5b": 22,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 33,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.488347,
+        "qwen2.5-coder-0.5b": 0.704072,
+        "smollm2-360m": 0.631501,
+        "qwen2.5-3b": 0.818645,
+        "smollm2-135m": 0.533743,
+        "llama-3.2-3b": 0.772749
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.400777,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": true,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "d04",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.549291,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.594045,
+        "qwen2.5-3b": 0.483596,
+        "smollm2-135m": 0.528711,
+        "llama-3.2-3b": 0.518068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 30,
+        "qwen2.5-coder-0.5b": 32,
+        "smollm2-360m": 58,
+        "qwen2.5-3b": 33,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.503281,
+        "qwen2.5-coder-0.5b": 0.543433,
+        "smollm2-360m": 0.558791,
+        "qwen2.5-3b": 0.688212,
+        "smollm2-135m": 0.576778,
+        "llama-3.2-3b": 0.732647
+      },
+      "ganadora": "qwen2.5-coder-0.5b",
+      "delta": 0.129727,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d05",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.535958,
+        "qwen2.5-coder-0.5b": 0.413323,
+        "smollm2-360m": 0.527378,
+        "qwen2.5-3b": 0.670263,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.483401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 30,
+        "qwen2.5-coder-0.5b": 18,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 71,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 59
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.522581,
+        "qwen2.5-coder-0.5b": 0.615615,
+        "smollm2-360m": 0.516633,
+        "qwen2.5-3b": 0.752563,
+        "smollm2-135m": 0.518972,
+        "llama-3.2-3b": 0.714559
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.376218,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d06",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.615958,
+        "qwen2.5-coder-0.5b": 0.613323,
+        "smollm2-360m": 0.460712,
+        "qwen2.5-3b": 0.350263,
+        "smollm2-135m": 0.395378,
+        "llama-3.2-3b": 0.584735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 28,
+        "qwen2.5-coder-0.5b": 24,
+        "smollm2-360m": 39,
+        "qwen2.5-3b": 13,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 42
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.632966,
+        "qwen2.5-coder-0.5b": 0.716417,
+        "smollm2-360m": 0.466349,
+        "qwen2.5-3b": 0.942993,
+        "smollm2-135m": 0.485004,
+        "llama-3.2-3b": 0.777508
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.265695,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d07",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.802625,
+        "qwen2.5-coder-0.5b": 0.533323,
+        "smollm2-360m": 0.427378,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.494045,
+        "llama-3.2-3b": 0.716735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 52,
+        "qwen2.5-coder-0.5b": 64,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 18,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.49043,
+        "qwen2.5-coder-0.5b": 0.61776,
+        "smollm2-360m": 0.574928,
+        "qwen2.5-3b": 0.812142,
+        "smollm2-135m": 0.625582,
+        "llama-3.2-3b": 0.712908
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.385695,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "d08",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.669291,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.594045,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.494045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 72,
+        "qwen2.5-coder-0.5b": 44,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 26,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.567582,
+        "qwen2.5-coder-0.5b": 0.611993,
+        "smollm2-360m": 0.658047,
+        "qwen2.5-3b": 0.802789,
+        "smollm2-135m": 0.557599,
+        "llama-3.2-3b": 0.684888
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.333138,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "d09",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.315958,
+        "qwen2.5-coder-0.5b": 0.59999,
+        "smollm2-360m": 0.427378,
+        "qwen2.5-3b": 0.284929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.584735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 19,
+        "qwen2.5-coder-0.5b": 83,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 36,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.433456,
+        "qwen2.5-coder-0.5b": 0.618339,
+        "smollm2-360m": 0.448454,
+        "qwen2.5-3b": 0.801595,
+        "smollm2-135m": 0.686018,
+        "llama-3.2-3b": 0.782726
+      },
+      "ganadora": "qwen2.5-coder-0.5b",
+      "delta": 0.425945,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d10",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.635958,
+        "qwen2.5-coder-0.5b": 0.766656,
+        "smollm2-360m": 0.694045,
+        "qwen2.5-3b": 0.536929,
+        "smollm2-135m": 0.394045,
+        "llama-3.2-3b": 0.450068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 26,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 41,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.657141,
+        "qwen2.5-coder-0.5b": 0.684794,
+        "smollm2-360m": 0.600182,
+        "qwen2.5-3b": 0.789058,
+        "smollm2-135m": 0.680417,
+        "llama-3.2-3b": 0.738665
+      },
+      "ganadora": "qwen2.5-coder-0.5b",
+      "delta": 0.372612,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d11",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.59999,
+        "smollm2-360m": 0.594045,
+        "qwen2.5-3b": 0.770263,
+        "smollm2-135m": 0.362045,
+        "llama-3.2-3b": 0.683401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 82,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 63,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.640832,
+        "qwen2.5-coder-0.5b": 0.599834,
+        "smollm2-360m": 0.523923,
+        "qwen2.5-3b": 0.767429,
+        "smollm2-135m": 0.484908,
+        "llama-3.2-3b": 0.682001
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.408218,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d12",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.602625,
+        "qwen2.5-coder-0.5b": 0.533323,
+        "smollm2-360m": 0.594045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.483401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 66,
+        "qwen2.5-coder-0.5b": 35,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 38,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 36
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.510073,
+        "qwen2.5-coder-0.5b": 0.594944,
+        "smollm2-360m": 0.455218,
+        "qwen2.5-3b": 0.825659,
+        "smollm2-135m": 0.75233,
+        "llama-3.2-3b": 0.72667
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.562885,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d13",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.333323,
+        "smollm2-360m": 0.394045,
+        "qwen2.5-3b": 0.336929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 27,
+        "qwen2.5-coder-0.5b": 48,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 34,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.460787,
+        "qwen2.5-coder-0.5b": 0.500936,
+        "smollm2-360m": 0.536797,
+        "qwen2.5-3b": 0.582112,
+        "smollm2-135m": 0.642865,
+        "llama-3.2-3b": 0.686663
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.600777,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "d14",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.469291,
+        "qwen2.5-coder-0.5b": 0.533323,
+        "smollm2-360m": 0.394045,
+        "qwen2.5-3b": 0.336929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.550068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 47,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 77,
+        "qwen2.5-3b": 34,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.518025,
+        "qwen2.5-coder-0.5b": 0.582158,
+        "smollm2-360m": 0.42087,
+        "qwen2.5-3b": 0.613564,
+        "smollm2-135m": 0.62021,
+        "llama-3.2-3b": 0.620157
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.256023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d15",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.482625,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.495378,
+        "qwen2.5-3b": 0.603596,
+        "smollm2-135m": 0.627378,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 24,
+        "qwen2.5-coder-0.5b": 71,
+        "smollm2-360m": 61,
+        "qwen2.5-3b": 52,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.376105,
+        "qwen2.5-coder-0.5b": 0.571977,
+        "smollm2-360m": 0.406762,
+        "qwen2.5-3b": 0.616765,
+        "smollm2-135m": 0.755276,
+        "llama-3.2-3b": 0.776782
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.267443,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "d16",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.370625,
+        "qwen2.5-coder-0.5b": 0.39999,
+        "smollm2-360m": 0.327378,
+        "qwen2.5-3b": 0.336929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.483401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 84,
+        "qwen2.5-coder-0.5b": 39,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 58,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.58695,
+        "qwen2.5-coder-0.5b": 0.554477,
+        "smollm2-360m": 0.517734,
+        "qwen2.5-3b": 0.699317,
+        "smollm2-135m": 0.555103,
+        "llama-3.2-3b": 0.694943
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.189357,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d17",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.561101,
+        "qwen2.5-coder-0.5b": 0.571418,
+        "smollm2-360m": 0.565474,
+        "qwen2.5-3b": 0.622644,
+        "smollm2-135m": 0.231187,
+        "llama-3.2-3b": 0.689496
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 96,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 44,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.605261,
+        "qwen2.5-coder-0.5b": 0.664267,
+        "smollm2-360m": 0.45511,
+        "qwen2.5-3b": 0.671429,
+        "smollm2-135m": 0.874444,
+        "llama-3.2-3b": 0.68536
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.458309,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d18",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.702625,
+        "qwen2.5-coder-0.5b": 0.69999,
+        "smollm2-360m": 0.694045,
+        "qwen2.5-3b": 0.436929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.450068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 67,
+        "qwen2.5-coder-0.5b": 62,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 47,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 55
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.496891,
+        "qwen2.5-coder-0.5b": 0.588116,
+        "smollm2-360m": 0.498513,
+        "qwen2.5-3b": 0.736502,
+        "smollm2-135m": 0.563791,
+        "llama-3.2-3b": 0.697661
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.40858,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d19",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.535958,
+        "qwen2.5-coder-0.5b": 0.47999,
+        "smollm2-360m": 0.527378,
+        "qwen2.5-3b": 0.436929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.550068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 28,
+        "qwen2.5-coder-0.5b": 20,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 26,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 74
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.453626,
+        "qwen2.5-coder-0.5b": 0.580498,
+        "smollm2-360m": 0.5236,
+        "qwen2.5-3b": 0.662351,
+        "smollm2-135m": 0.599156,
+        "llama-3.2-3b": 0.703496
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.256023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "d20",
+      "categoria": "depuracion",
+      "notas": {
+        "qwen2.5-0.5b": 0.437291,
+        "qwen2.5-coder-0.5b": 0.434656,
+        "smollm2-360m": 0.327378,
+        "qwen2.5-3b": 0.336929,
+        "smollm2-135m": 0.174045,
+        "llama-3.2-3b": 0.318068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 47,
+        "smollm2-360m": 76,
+        "qwen2.5-3b": 54,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 96
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.492427,
+        "qwen2.5-coder-0.5b": 0.541406,
+        "smollm2-360m": 0.437623,
+        "qwen2.5-3b": 0.729162,
+        "smollm2-135m": 0.691924,
+        "llama-3.2-3b": 0.700399
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.263247,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h01",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.303958,
+        "qwen2.5-coder-0.5b": 0.27999,
+        "smollm2-360m": 0.327378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.518068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 71,
+        "qwen2.5-coder-0.5b": 26,
+        "smollm2-360m": 22,
+        "qwen2.5-3b": 4,
+        "smollm2-135m": 51,
+        "llama-3.2-3b": 82
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.83511,
+        "qwen2.5-coder-0.5b": 0.695496,
+        "smollm2-360m": 0.768511,
+        "qwen2.5-3b": 0.813287,
+        "smollm2-135m": 0.60829,
+        "llama-3.2-3b": 0.817613
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.376023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h02",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.703958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.327378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.718068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 14,
+        "qwen2.5-coder-0.5b": 15,
+        "smollm2-360m": 21,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 53,
+        "llama-3.2-3b": 11
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.913645,
+        "qwen2.5-coder-0.5b": 0.772496,
+        "smollm2-360m": 0.761635,
+        "qwen2.5-3b": 0.956955,
+        "smollm2-135m": 0.67815,
+        "llama-3.2-3b": 0.861897
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.523606,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "h03",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.183958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.295378,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 14,
+        "qwen2.5-coder-0.5b": 14,
+        "smollm2-360m": 19,
+        "qwen2.5-3b": 4,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 8
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.832977,
+        "qwen2.5-coder-0.5b": 0.874058,
+        "smollm2-360m": 0.724958,
+        "qwen2.5-3b": 0.99269,
+        "smollm2-135m": 0.615283,
+        "llama-3.2-3b": 0.878197
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.632777,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "h04",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.274045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.462045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 25,
+        "qwen2.5-coder-0.5b": 15,
+        "smollm2-360m": 15,
+        "qwen2.5-3b": 5,
+        "smollm2-135m": 82,
+        "llama-3.2-3b": 23
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.892802,
+        "qwen2.5-coder-0.5b": 0.892296,
+        "smollm2-360m": 0.654196,
+        "qwen2.5-3b": 0.936513,
+        "smollm2-135m": 0.675282,
+        "llama-3.2-3b": 0.842234
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.53411,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "h05",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.802625,
+        "qwen2.5-coder-0.5b": 0.79999,
+        "smollm2-360m": 0.794045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 11,
+        "qwen2.5-coder-0.5b": 11,
+        "smollm2-360m": 12,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 8
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.942815,
+        "qwen2.5-coder-0.5b": 0.923181,
+        "smollm2-360m": 0.770603,
+        "qwen2.5-3b": 0.990081,
+        "smollm2-135m": 0.485703,
+        "llama-3.2-3b": 0.930695
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.55469,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "h06",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.794045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 13,
+        "qwen2.5-coder-0.5b": 13,
+        "smollm2-360m": 14,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 78,
+        "llama-3.2-3b": 8
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.962231,
+        "qwen2.5-coder-0.5b": 0.862616,
+        "smollm2-360m": 0.7505,
+        "qwen2.5-3b": 0.998644,
+        "smollm2-135m": 0.462374,
+        "llama-3.2-3b": 0.829654
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.55469,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "h07",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.327378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.918068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 23,
+        "qwen2.5-coder-0.5b": 14,
+        "smollm2-360m": 21,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 42
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.804561,
+        "qwen2.5-coder-0.5b": 0.669124,
+        "smollm2-360m": 0.726966,
+        "qwen2.5-3b": 0.785896,
+        "smollm2-135m": 0.60542,
+        "llama-3.2-3b": 0.83166
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.704745,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "h08",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.733323,
+        "smollm2-360m": 0.327378,
+        "qwen2.5-3b": 0.803596,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.750068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 13,
+        "qwen2.5-coder-0.5b": 13,
+        "smollm2-360m": 20,
+        "qwen2.5-3b": 12,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 13
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.909737,
+        "qwen2.5-coder-0.5b": 0.811478,
+        "smollm2-360m": 0.770997,
+        "qwen2.5-3b": 0.983777,
+        "smollm2-135m": 0.776041,
+        "llama-3.2-3b": 0.872788
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.541551,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "h09",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.335958,
+        "qwen2.5-coder-0.5b": 0.333323,
+        "smollm2-360m": 0.394045,
+        "qwen2.5-3b": 0.736929,
+        "smollm2-135m": 0.262045,
+        "llama-3.2-3b": 0.416735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 13,
+        "qwen2.5-coder-0.5b": 13,
+        "smollm2-360m": 13,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 11
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.875876,
+        "qwen2.5-coder-0.5b": 0.763706,
+        "smollm2-360m": 0.780745,
+        "qwen2.5-3b": 0.998164,
+        "smollm2-135m": 0.574747,
+        "llama-3.2-3b": 0.897823
+      },
+      "ganadora": "qwen2.5-3b",
+      "delta": 0.474885,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": true,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h10",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.735958,
+        "qwen2.5-coder-0.5b": 0.79999,
+        "smollm2-360m": 0.794045,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.142045,
+        "llama-3.2-3b": 0.816735
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 12,
+        "qwen2.5-coder-0.5b": 11,
+        "smollm2-360m": 12,
+        "qwen2.5-3b": 3,
+        "smollm2-135m": 49,
+        "llama-3.2-3b": 8
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.927212,
+        "qwen2.5-coder-0.5b": 0.916914,
+        "smollm2-360m": 0.741316,
+        "qwen2.5-3b": 0.898929,
+        "smollm2-135m": 0.662881,
+        "llama-3.2-3b": 0.92225
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.67469,
+      "acierta": {
+        "qwen2.5-0.5b": true,
+        "qwen2.5-coder-0.5b": true,
+        "smollm2-360m": true,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": true
+      }
+    },
+    {
+      "id": "h11",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.315958,
+        "qwen2.5-coder-0.5b": 0.313323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.550068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 34,
+        "qwen2.5-coder-0.5b": 35,
+        "smollm2-360m": 28,
+        "qwen2.5-3b": 25,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 42
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.562118,
+        "qwen2.5-coder-0.5b": 0.449927,
+        "smollm2-360m": 0.392679,
+        "qwen2.5-3b": 0.770475,
+        "smollm2-135m": 0.541705,
+        "llama-3.2-3b": 0.71666
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.34269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h12",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.415958,
+        "qwen2.5-coder-0.5b": 0.333323,
+        "smollm2-360m": 0.307378,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.550068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 33,
+        "qwen2.5-coder-0.5b": 19,
+        "smollm2-360m": 39,
+        "qwen2.5-3b": 33,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 51
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.605816,
+        "qwen2.5-coder-0.5b": 0.513612,
+        "smollm2-360m": 0.459114,
+        "qwen2.5-3b": 0.74587,
+        "smollm2-135m": 0.429698,
+        "llama-3.2-3b": 0.774116
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.256023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h13",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.375958,
+        "qwen2.5-coder-0.5b": 0.453323,
+        "smollm2-360m": 0.367378,
+        "qwen2.5-3b": 0.536929,
+        "smollm2-135m": 0.534045,
+        "llama-3.2-3b": 0.670068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 15,
+        "qwen2.5-coder-0.5b": 16,
+        "smollm2-360m": 15,
+        "qwen2.5-3b": 25,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 51
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.548167,
+        "qwen2.5-coder-0.5b": 0.467936,
+        "smollm2-360m": 0.37918,
+        "qwen2.5-3b": 0.723912,
+        "smollm2-135m": 0.502767,
+        "llama-3.2-3b": 0.703028
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.30269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h14",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.295958,
+        "qwen2.5-coder-0.5b": 0.453323,
+        "smollm2-360m": 0.287378,
+        "qwen2.5-3b": 0.536929,
+        "smollm2-135m": 0.374045,
+        "llama-3.2-3b": 0.670068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 30,
+        "qwen2.5-coder-0.5b": 23,
+        "smollm2-360m": 40,
+        "qwen2.5-3b": 39,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 50
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.667779,
+        "qwen2.5-coder-0.5b": 0.607397,
+        "smollm2-360m": 0.409478,
+        "qwen2.5-3b": 0.718441,
+        "smollm2-135m": 0.425857,
+        "llama-3.2-3b": 0.805514
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.38269,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h15",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.415958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.407378,
+        "qwen2.5-3b": 0.316929,
+        "smollm2-135m": 0.394045,
+        "llama-3.2-3b": 0.550068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 32,
+        "qwen2.5-coder-0.5b": 16,
+        "smollm2-360m": 32,
+        "qwen2.5-3b": 21,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 40
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.455219,
+        "qwen2.5-coder-0.5b": 0.60547,
+        "smollm2-360m": 0.42328,
+        "qwen2.5-3b": 0.747262,
+        "smollm2-135m": 0.505001,
+        "llama-3.2-3b": 0.767724
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.336745,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h16",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.349291,
+        "qwen2.5-coder-0.5b": 0.466656,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.627378,
+        "llama-3.2-3b": 0.483401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 34,
+        "qwen2.5-coder-0.5b": 46,
+        "smollm2-360m": 34,
+        "qwen2.5-3b": 39,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 93
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.487422,
+        "qwen2.5-coder-0.5b": 0.517078,
+        "smollm2-360m": 0.402594,
+        "qwen2.5-3b": 0.660806,
+        "smollm2-135m": 0.639252,
+        "llama-3.2-3b": 0.686761
+      },
+      "ganadora": "smollm2-135m",
+      "delta": 0.42,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h17",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.535958,
+        "qwen2.5-coder-0.5b": 0.313323,
+        "smollm2-360m": 0.427378,
+        "qwen2.5-3b": 0.416929,
+        "smollm2-135m": 0.394045,
+        "llama-3.2-3b": 0.650068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 59,
+        "qwen2.5-coder-0.5b": 23,
+        "smollm2-360m": 73,
+        "qwen2.5-3b": 24,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 60
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.479264,
+        "qwen2.5-coder-0.5b": 0.587764,
+        "smollm2-360m": 0.417877,
+        "qwen2.5-3b": 0.663526,
+        "smollm2-135m": 0.506247,
+        "llama-3.2-3b": 0.754473
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.336745,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h18",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.575958,
+        "qwen2.5-coder-0.5b": 0.373323,
+        "smollm2-360m": 0.487378,
+        "qwen2.5-3b": 0.376929,
+        "smollm2-135m": 0.374045,
+        "llama-3.2-3b": 0.510068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 96,
+        "qwen2.5-coder-0.5b": 28,
+        "smollm2-360m": 96,
+        "qwen2.5-3b": 49,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 72
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.437513,
+        "qwen2.5-coder-0.5b": 0.488064,
+        "smollm2-360m": 0.452613,
+        "qwen2.5-3b": 0.747532,
+        "smollm2-135m": 0.520309,
+        "llama-3.2-3b": 0.706547
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.202635,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h19",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.215958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.207378,
+        "qwen2.5-3b": 0.216929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.483401
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 24,
+        "qwen2.5-coder-0.5b": 20,
+        "smollm2-360m": 35,
+        "qwen2.5-3b": 32,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 37
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.410269,
+        "qwen2.5-coder-0.5b": 0.6218,
+        "smollm2-360m": 0.488803,
+        "qwen2.5-3b": 0.72312,
+        "smollm2-135m": 0.535388,
+        "llama-3.2-3b": 0.83547
+      },
+      "ganadora": "llama-3.2-3b",
+      "delta": 0.276023,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    },
+    {
+      "id": "h20",
+      "categoria": "uso_herramientas",
+      "notas": {
+        "qwen2.5-0.5b": 0.635958,
+        "qwen2.5-coder-0.5b": 0.213323,
+        "smollm2-360m": 0.327378,
+        "qwen2.5-3b": 0.316929,
+        "smollm2-135m": 0.294045,
+        "llama-3.2-3b": 0.550068
+      },
+      "tokens": {
+        "qwen2.5-0.5b": 50,
+        "qwen2.5-coder-0.5b": 21,
+        "smollm2-360m": 82,
+        "qwen2.5-3b": 35,
+        "smollm2-135m": 96,
+        "llama-3.2-3b": 49
+      },
+      "confianzas": {
+        "qwen2.5-0.5b": 0.431678,
+        "qwen2.5-coder-0.5b": 0.439173,
+        "smollm2-360m": 0.470376,
+        "qwen2.5-3b": 0.709897,
+        "smollm2-135m": 0.53185,
+        "llama-3.2-3b": 0.742853
+      },
+      "ganadora": "qwen2.5-0.5b",
+      "delta": 0.422635,
+      "acierta": {
+        "qwen2.5-0.5b": false,
+        "qwen2.5-coder-0.5b": false,
+        "smollm2-360m": false,
+        "qwen2.5-3b": false,
+        "smollm2-135m": false,
+        "llama-3.2-3b": false
+      }
+    }
+  ]
+}

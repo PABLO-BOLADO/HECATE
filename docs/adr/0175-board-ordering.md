@@ -1,9 +1,16 @@
 # ADR 0175 · El tablero se ordena por margen × antigüedad de la fuente (R135, R137)
 
-- **Estado**: aceptado
+- **Estado**: aceptado · **modificado por [ADR 0179](0179-control-corregido-por-su-artefacto.md)**
 - **Fecha**: 2026-11-09
 - **Ronda**: 90
 - **Reglas**: R123, R126, R135, R136, R137
+
+> **Nota posterior (no reescribe el cuerpo, que está fechado).** La tesis de este ADR —ordenar por el
+> producto y no por el margen— **sigue vigente**. Lo que resultó falso es una frase del §«El defecto»:
+> los tres primeros puestos **no** son el mismo fichero, son **dos**. La tercera antigüedad de la
+> tabla (`tareas_compuestas_resueltas`, 2) se midió mal: el ítem lee el artefacto de la ronda **78**,
+> así que son 12. Al construirse el tablero con las antigüedades reales, el paso 114 se puso en rojo
+> contra su propio artefacto y el criterio de R135 se corrigió en el ADR 0179.
 
 ## El defecto
 
