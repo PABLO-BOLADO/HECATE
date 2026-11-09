@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 579,
+    "train": 592,
     "validacion": 62,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "1c7eaad6468c9e32fba6ecc7e1f69689e7b16bfe90a971877edefaf0165de60d",
+      "sha256": "1aada57072c13758b1a47984f6d20e570f36d14eea95f2d1f2a654b2da34fbf4",
       "cubo": 21
     },
     {
@@ -689,8 +689,48 @@
       "cubo": 71
     },
     {
+      "ruta": "docs/adr/0160-commit-per-phase.md",
+      "sha256": "d989857f52ce384387a286e7444df767698ef864f23517908e96d8c26692a48f",
+      "cubo": 18
+    },
+    {
+      "ruta": "docs/adr/0161-round-ledger.md",
+      "sha256": "4c8fd7312684b4ca192c09912e3b36cd6b18746416d38816fa5c0a4b1de42992",
+      "cubo": 74
+    },
+    {
+      "ruta": "docs/adr/0162-session-handoff.md",
+      "sha256": "0d57bba66863419bb008624665b605eb7c5c007df735c09d895ce86e9c0b5596",
+      "cubo": 8
+    },
+    {
+      "ruta": "docs/adr/0163-block-order.md",
+      "sha256": "d1f5f9b2aafb859ca412c352bb75a044eb52189325a514f9905f1094641b06c3",
+      "cubo": 15
+    },
+    {
+      "ruta": "docs/adr/0164-ticket-ceiling.md",
+      "sha256": "87693aeddf5f8758a651cc42e304b7bbde999f276dafe82f0a37c065f4769b82",
+      "cubo": 36
+    },
+    {
+      "ruta": "docs/adr/0165-condition-derivation.md",
+      "sha256": "2c757524a7b18b01d43d720a04474c9f79bf2a40c667235b33ae5cc354b11c22",
+      "cubo": 10
+    },
+    {
+      "ruta": "docs/adr/0166-bottleneck-with-table.md",
+      "sha256": "be507aaaa963a67a63460706ec83cf983616cc86d45e5e8cac66ef0e018a9d36",
+      "cubo": 6
+    },
+    {
+      "ruta": "docs/adr/0167-verification-crosses-cells.md",
+      "sha256": "030b595e1c1a6fd7d534089d7f18ab49bbd2af44c408a99e8dbca3ac8a2928bd",
+      "cubo": 24
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "5484f1d3b17341b52052f54c4a2b678018bc30186eb5548f88a16513f66503a4",
+      "sha256": "e024df2b83023368df1faec5294b908b1d6a8392fee296448bc83de2caa7bda9",
       "cubo": 0
     },
     {
@@ -1994,6 +2034,11 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/operations/cadencia-v89.md",
+      "sha256": "06bfaf9183eb721695de26d5c2bcf764be7edb0694c9219caca627ac4bfff371",
+      "cubo": 9
+    },
+    {
       "ruta": "docs/operations/capacity-delta-v75.md",
       "sha256": "71db68987ea4ec17560ea6f63890e9a0e21af4708cbb0e90079554c0284e51ba",
       "cubo": 38
@@ -2067,6 +2112,11 @@
       "ruta": "docs/operations/cuello-capacidad-v82.md",
       "sha256": "0fb522bbbbbf34ac21fc8550af0de7991a44e5cff5f798cf495f42a385e0ec92",
       "cubo": 33
+    },
+    {
+      "ruta": "docs/operations/cuello-v89.md",
+      "sha256": "2f63e63a0d16b1a86b7a1aad1bfa5304b37aec847ec8b2c1206213682a34d1d3",
+      "cubo": 55
     },
     {
       "ruta": "docs/operations/deploy-radxa-jetson.md",
@@ -2157,6 +2207,11 @@
       "ruta": "docs/operations/fase-0-closures-v88.md",
       "sha256": "1c3cbf5711d6282e653c4748a931e5a579883893f0cfbbfeca96146794a454e0",
       "cubo": 1
+    },
+    {
+      "ruta": "docs/operations/fase-0-closures-v89.md",
+      "sha256": "8309f94d1904083ae092bae6c5e7318805f3ff9978323149b678888794ae462d",
+      "cubo": 20
     },
     {
       "ruta": "docs/operations/fase-0-v41.md",
@@ -2589,6 +2644,11 @@
       "cubo": 55
     },
     {
+      "ruta": "docs/operations/prompt89-baseline.md",
+      "sha256": "db1c989e933a4e7dc5f3a4c9a2d37c7eec3af193c3d9db1bb00c06c5aef002a3",
+      "cubo": 31
+    },
+    {
       "ruta": "docs/operations/real-progress.md",
       "sha256": "811523d0430f36d8217212589bc6829a996207e839a5da7cb6e69f8cfd927764",
       "cubo": 65
@@ -2687,6 +2747,11 @@
       "ruta": "docs/operations/trampas-v81.md",
       "sha256": "f451b65d24f6ed9a9027daa998653c11c0bce2b5fe6f9f5ec0c8f37c8f7eb6c6",
       "cubo": 63
+    },
+    {
+      "ruta": "docs/operations/traspaso-v89.md",
+      "sha256": "1f0c3fbf0067fe71975f3db3fdb23c17db422989c3a17995ae1b9e7f29a67564",
+      "cubo": 24
     },
     {
       "ruta": "docs/operations/ttft-palancas-v77.md",
@@ -2895,7 +2960,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "ab95e7336f4e358985c94b0bfee452ddfef6dd55366bd979270cda51982834cb",
+      "sha256": "3928053fec0b93618bfc4dea8b09b2cdee46ed6ae0b024d1d3d09381ecf6eff8",
       "cubo": 28
     },
     {
@@ -3212,7 +3277,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "b77fdf8ef917181699f8726cb1fc71bf71f1f276f4401f757a501318d1482c35",
+      "sha256": "0bbf2bb18e26b2e4e1f1e130bcd96b0acd601e1bc743544229c7c66a17c39cbe",
       "cubo": 81
     }
   ],

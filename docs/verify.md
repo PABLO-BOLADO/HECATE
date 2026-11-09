@@ -165,10 +165,18 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 103 | La **etiqueta del juez es humana** y la hoja ciega no lleva la nota (Regla 125). | `python scripts/check-rules.py --solo-etiqueta-humana` exige 21 respuestas, semilla y cero columnas del juez. |
 | 104 | Cada eje **declara su resolución** y no se afirma nada por debajo (Regla 126). | `python scripts/check-rules.py --solo-resolucion-eje` compara la suma publicada con la de los artefactos. |
 | 105 | **Preflight por commit y push por fase**, con `HECATE_FAST` prohibido en el push (Regla 127). | `python scripts/check-rules.py --solo-cadencia-push` exige el preflight, las seis fases y la prohibición. |
+| 106 | **Un commit por fase**, con su `sha` y su preflight medido (Regla 128). | `python scripts/check-rules.py --solo-commit-fase` exige una fila por fase en `cadencia-v89.md` y `sha` en las cerradas. |
+| 107 | El **libro de obra** comprueba el disco y no se cree a sí mismo (Regla 129). | `python scripts/check-rules.py --solo-constancia` lee `rounds/v89/ledger.json` y exige que cada artefacto cerrado **exista**. |
+| 108 | El **traspaso se prueba**: 0 fases repetidas, 0 saltadas, 0 reabiertos (Regla 130). | `python scripts/check-rules.py --solo-traspaso` exige las tres cifras en cero y **un solo** comando. |
+| 109 | **Orden monótono**: ninguna fase se salta y ninguna cierra con trabajo abierto (Regla 131). | `python scripts/check-rules.py --solo-orden-fases` rechaza los cinco estados prohibidos. |
+| 110 | El **techo de tickets** se declara y cuadra en las tres cuentas (Regla 132). | `python scripts/check-rules.py --solo-techo-tickets` compara declarados, suma de fases y lista. |
+| 111 | La **condición de un ítem se deriva ejecutando su fórmula** (Regla 133). | `python scripts/check-rules.py --solo-condicion-derivada` reejecuta `rampa-ticks.py` y exige 44/61 y 33/61. |
+| 112 | El **cuello se nombra con su tabla**, y la tabla manda (Regla 134). | `python scripts/check-rules.py --solo-cuello-con-tabla` exige el coste 0,1473 y 0,0912 y cuatro candidatos. |
+| 113 | La **verificación cruza células**: una sola célula no es intersticio (R95 aplicada). | `python scripts/check-rules.py --solo-verificacion-celulas` exige `celulas_usadas` por tarea y cero lecturas de la referencia. |
 
-Y los pasos 100–105 existen por una razón que no es técnica: **un proceso que impide trabajar se
-abandona**. Los 99 anteriores medían el sistema y la verdad de lo que se dice de él; estos seis miden
-**si el instrumento de medida y el proceso que lo ejecuta se sostienen**:
+Y los pasos 100–113 existen por una razón que no es técnica: **un proceso que impide trabajar se
+abandona**. Los 99 anteriores medían el sistema y la verdad de lo que se dice de él; estos catorce
+miden **si el instrumento de medida y el proceso que lo ejecuta se sostienen**:
 
 - **100** y **105** atacan el coste: 25–45 h de espera por ronda es lo que hace que las fases caras se
   hagan con prisa. La puerta pasa a verificar un árbol **inmóvil** y a ejecutarse **seis** veces en
@@ -320,8 +328,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **100**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **98**. Con los dos a `1`, quedan **93**. |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **108**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **106**. Con los dos a `1`, quedan **101**. |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

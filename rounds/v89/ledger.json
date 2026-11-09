@@ -1,0 +1,755 @@
+{
+ "ronda": 89,
+ "base": "v4.3.6 (67ba233)",
+ "tickets_declarados": 74,
+ "nota_de_conteo": "El titulo del prompt 89 dice «8 fases» y el reparto del §7 suma SEIS: 12 + 9 + 19 + 11 + 11 + 12 = 74. Manda el reparto, porque suma exacto y enumera los tickets uno por uno. Se declara la discrepancia; no se inventan dos fases para cuadrar un titulo.",
+ "siguiente_fase": 1,
+ "fases": [
+  {
+   "id": 0,
+   "titulo": "Baseline, reglas y libro de obra",
+   "tickets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12"
+   ],
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v89.md",
+   "verificado_con": "python scripts/check-fase.py 0 && python scripts/check-constancia.py",
+   "verificado_el": "2026-11-09",
+   "sha": "",
+   "est_h": 8.0,
+   "real_h": 6.5
+  },
+  {
+   "id": 1,
+   "titulo": "La condicion derivada con su formula",
+   "tickets": [
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20",
+    "T21"
+   ],
+   "estado": "abierto",
+   "artefacto": "",
+   "verificado_con": "",
+   "verificado_el": "",
+   "sha": "",
+   "est_h": 7.0,
+   "real_h": 0
+  },
+  {
+   "id": 2,
+   "titulo": "Correccion mutua en vez de votacion",
+   "tickets": [
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26",
+    "T27",
+    "T28",
+    "T29",
+    "T30",
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T37",
+    "T38",
+    "T39",
+    "T40"
+   ],
+   "estado": "abierto",
+   "artefacto": "",
+   "verificado_con": "",
+   "verificado_el": "",
+   "sha": "",
+   "est_h": 16.0,
+   "real_h": 0
+  },
+  {
+   "id": 3,
+   "titulo": "El pool, medido por celula",
+   "tickets": [
+    "T41",
+    "T42",
+    "T43",
+    "T44",
+    "T45",
+    "T46",
+    "T47",
+    "T48",
+    "T49",
+    "T50",
+    "T51"
+   ],
+   "estado": "abierto",
+   "artefacto": "",
+   "verificado_con": "",
+   "verificado_el": "",
+   "sha": "",
+   "est_h": 8.0,
+   "real_h": 0
+  },
+  {
+   "id": 4,
+   "titulo": "Que el efecto se reproduzca en los cuatro bancos",
+   "tickets": [
+    "T52",
+    "T53",
+    "T54",
+    "T55",
+    "T56",
+    "T57",
+    "T58",
+    "T59",
+    "T60",
+    "T61",
+    "T62"
+   ],
+   "estado": "abierto",
+   "artefacto": "",
+   "verificado_con": "",
+   "verificado_el": "",
+   "sha": "",
+   "est_h": 8.0,
+   "real_h": 0
+  },
+  {
+   "id": 5,
+   "titulo": "Re-medicion, cierre y release",
+   "tickets": [
+    "T63",
+    "T64",
+    "T65",
+    "T66",
+    "T67",
+    "T68",
+    "T69",
+    "T70",
+    "T71",
+    "T72",
+    "T73",
+    "T74"
+   ],
+   "estado": "abierto",
+   "artefacto": "",
+   "verificado_con": "",
+   "verificado_el": "",
+   "sha": "",
+   "est_h": 9.0,
+   "real_h": 0
+  }
+ ],
+ "tickets": [
+  {
+   "id": "T1",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/operations/prompt89-baseline.md",
+   "estimado_h": 0.75,
+   "real_h": 0.862
+  },
+  {
+   "id": "T2",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0160-commit-per-phase.md",
+   "estimado_h": 0.5,
+   "real_h": 0.575
+  },
+  {
+   "id": "T3",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0161-round-ledger.md",
+   "estimado_h": 0.5,
+   "real_h": 0.575
+  },
+  {
+   "id": "T4",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0162-session-handoff.md",
+   "estimado_h": 0.5,
+   "real_h": 0.575
+  },
+  {
+   "id": "T5",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0163-block-order.md",
+   "estimado_h": 0.5,
+   "real_h": 0.575
+  },
+  {
+   "id": "T6",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0164-ticket-ceiling.md",
+   "estimado_h": 0.5,
+   "real_h": 0.575
+  },
+  {
+   "id": "T7",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0165-condition-derivation.md",
+   "estimado_h": 0.75,
+   "real_h": 0.862
+  },
+  {
+   "id": "T8",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0166-bottleneck-with-table.md",
+   "estimado_h": 0.5,
+   "real_h": 0.575
+  },
+  {
+   "id": "T9",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0167-verification-crosses-cells.md",
+   "estimado_h": 0.5,
+   "real_h": 0.575
+  },
+  {
+   "id": "T10",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "scripts/check-rules.py",
+   "estimado_h": 1.5,
+   "real_h": 1.725
+  },
+  {
+   "id": "T11",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "rounds/v89/ledger.json",
+   "estimado_h": 1.25,
+   "real_h": 1.438
+  },
+  {
+   "id": "T12",
+   "fase": 0,
+   "estado": "cerrado",
+   "artefacto": "docs/operations/traspaso-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T13",
+   "fase": 1,
+   "estado": "abierto",
+   "artefacto": "docs/operations/rampa-ticks-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T14",
+   "fase": 1,
+   "estado": "abierto",
+   "artefacto": "scripts/rampa-ticks.py",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T15",
+   "fase": 1,
+   "estado": "abierto",
+   "artefacto": "docs/adr/0165-condition-derivation.md",
+   "estimado_h": 0.5,
+   "real_h": 0
+  },
+  {
+   "id": "T16",
+   "fase": 1,
+   "estado": "abierto",
+   "artefacto": "examples/bancos-compuestos-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T17",
+   "fase": 1,
+   "estado": "abierto",
+   "artefacto": "docs/operations/rampa-ticks-v89.md",
+   "estimado_h": 1.0,
+   "real_h": 0
+  },
+  {
+   "id": "T18",
+   "fase": 1,
+   "estado": "abierto",
+   "artefacto": "examples/rampa-ticks-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T19",
+   "fase": 1,
+   "estado": "abierto",
+   "artefacto": "docs/operations/rutas-r38-v89.md",
+   "estimado_h": 1.0,
+   "real_h": 0
+  },
+  {
+   "id": "T20",
+   "fase": 1,
+   "estado": "abierto",
+   "artefacto": "docs/adr/0168-ruta-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T21",
+   "fase": 1,
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T22",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "docs/operations/verificador-protocolo-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T23",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "python/hecate/runtime/verificador_matematicas.py",
+   "estimado_h": 1.5,
+   "real_h": 0
+  },
+  {
+   "id": "T24",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "python/hecate/runtime/verificador_razonamiento.py",
+   "estimado_h": 1.5,
+   "real_h": 0
+  },
+  {
+   "id": "T25",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "python/hecate/runtime/agregacion.py",
+   "estimado_h": 1.5,
+   "real_h": 0
+  },
+  {
+   "id": "T26",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "tests/python/test_verificador_v89.py",
+   "estimado_h": 1.25,
+   "real_h": 0
+  },
+  {
+   "id": "T27",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "tests/python/test_verificador_v89.py",
+   "estimado_h": 0.5,
+   "real_h": 0
+  },
+  {
+   "id": "T28",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "tests/python/test_verificador_v89.py",
+   "estimado_h": 0.5,
+   "real_h": 0
+  },
+  {
+   "id": "T29",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "examples/verificacion-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T30",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "examples/composicion-bancos-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T31",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "docs/adr/0169-consenso-por-categoria.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T32",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "examples/composicion-bancos-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T33",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "examples/eje-versatilidad-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T34",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "examples/ablaciones-verificacion-v89.json",
+   "estimado_h": 1.25,
+   "real_h": 0
+  },
+  {
+   "id": "T35",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "examples/mitades-verificacion-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T36",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/verificacion-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T37",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/verificacion-v89.md",
+   "estimado_h": 1.0,
+   "real_h": 0
+  },
+  {
+   "id": "T38",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/verificacion-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T39",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "docs/adr/0170-verificacion-adoptada.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T40",
+   "fase": 2,
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T41",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "examples/pool-marginal-v89.json",
+   "estimado_h": 1.0,
+   "real_h": 0
+  },
+  {
+   "id": "T42",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/pool-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T43",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/pool-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T44",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/pool-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T45",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/pool-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T46",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "docs/operations/model-inventory-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T47",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "docs/operations/model-inventory-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T48",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "docs/adr/0171-celula-3b.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T49",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/pool-v89.md",
+   "estimado_h": 1.0,
+   "real_h": 0
+  },
+  {
+   "id": "T50",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "examples/pool-fallo-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T51",
+   "fase": 3,
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T52",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/banco-compuesto-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T53",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "examples/banco-compuesto-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T54",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "examples/banco-compuesto-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T55",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "examples/banco-compuesto-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T56",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "examples/banco-compuesto-v89.json",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T57",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/banco-compuesto-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T58",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/banco-compuesto-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T59",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "docs/adr/0172-banco-compuesto-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T60",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "docs/operations/rampa-ticks-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T61",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/banco-compuesto-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T62",
+   "fase": 4,
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T63",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/manifestacion-v89.md",
+   "estimado_h": 1.0,
+   "real_h": 0
+  },
+  {
+   "id": "T64",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/manifestacion-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T65",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/ganancia-por-categoria-v89.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T66",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "examples/metrics.json",
+   "estimado_h": 0.5,
+   "real_h": 0
+  },
+  {
+   "id": "T67",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "docs/operations/ticket-audit.md",
+   "estimado_h": 0.5,
+   "real_h": 0
+  },
+  {
+   "id": "T68",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "docs/operations/auditoria-juez-v89.md",
+   "estimado_h": 0.5,
+   "real_h": 0
+  },
+  {
+   "id": "T69",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "examples/capacity-delta-v89.json",
+   "estimado_h": 0.5,
+   "real_h": 0
+  },
+  {
+   "id": "T70",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "docs/adr/0173-release-decision.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T71",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "docs/operations/prompt89-final.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  },
+  {
+   "id": "T72",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "docs/operations/prompt89-final.md",
+   "estimado_h": 0.5,
+   "real_h": 0
+  },
+  {
+   "id": "T73",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "CHANGELOG.md",
+   "estimado_h": 0.5,
+   "real_h": 0
+  },
+  {
+   "id": "T74",
+   "fase": 5,
+   "estado": "abierto",
+   "artefacto": "docs/operations/prompt89-final.md",
+   "estimado_h": 0.75,
+   "real_h": 0
+  }
+ ]
+}

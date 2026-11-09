@@ -41,8 +41,10 @@ RAIZ = Path(__file__).resolve().parent.parent
 #: Estados que R51 admite. Cualquier otro en la tabla es un ticket sin cerrar.
 ESTADOS = {"cerrado", "falsado", "propuesta_con_adr"}
 
-#: `docs/operations/fase-N-closures-v88.md` -> el acta de la fase.
-ACTA = "docs/operations/fase-{n}-closures-v88.md"
+#: `docs/operations/fase-N-closures-vNN.md` -> el acta de la fase. Se prueban de la ronda mas nueva
+#: a la mas vieja: una ronda nueva no puede romper la comprobacion de las anteriores, y una fase que
+#: existe en dos rondas se lee de la ultima, que es la vigente.
+ACTAS = tuple(f"docs/operations/fase-{{n}}-closures-v{v}.md" for v in (89, 88))
 
 
 def _plano(texto: str) -> str:
@@ -186,9 +188,17 @@ def main() -> int:
         print("uso: python scripts/check-fase.py <fase>   (por ejemplo: 0, 1, 2)")
         return 2
     fase = numeros[0]
-    acta = RAIZ / ACTA.format(n=fase)
-    if not acta.is_file():
-        print(f"FALTA {ACTA.format(n=fase)}: sin acta no hay nada que comprobar")
+    acta = next(
+        (
+            RAIZ / plantilla.format(n=fase)
+            for plantilla in ACTAS
+            if (RAIZ / plantilla.format(n=fase)).is_file()
+        ),
+        None,
+    )
+    if acta is None:
+        buscadas = ", ".join(p.format(n=fase) for p in ACTAS)
+        print(f"FALTA un acta para la fase {fase}: sin acta no hay nada que comprobar ({buscadas})")
         return 1
 
     filas = leer_acta(acta)

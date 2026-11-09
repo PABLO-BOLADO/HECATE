@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=105
+STEP_TOTAL=113
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -119,6 +119,7 @@ STEP_TOTAL=105
 # Ronda 83: otros seis (R93 a R98), y pasan a **85/79/77/66**.
 # Ronda 87: otros seis (R116 a R121), y pasan a **99/93/91/80**.
 # Ronda 88: otros seis (R122 a R127), y pasan a **105/100/98/93**.
+# Ronda 89: otros ocho (R128 a R134 y R95 aplicada), y pasan a **113/108/106/101**.
 #
 # Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
 # 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
@@ -139,7 +140,7 @@ STEP_TOTAL=105
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=100
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=108
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -148,9 +149,9 @@ STEP_TOTAL=105
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=93
+  STEP_TOTAL=101
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=98
+  STEP_TOTAL=106
 fi
 
 # ------------------------------------------------------------ R127 · HECATE_FAST no vale en el push
@@ -1411,6 +1412,62 @@ if ! regla_con_hueco cadencia-push \
   "preflight con sus comandos, seis fases documentadas y HECATE_FAST prohibido en el push" \
   "R127 declarada con su comando: falta el preflight o el documento de cadencia"; then
   die "falta el preflight, o el documento de cadencia, o la prohibicion de HECATE_FAST en el push"
+fi
+
+section "un commit por fase · el libro de obra dice donde esta la ronda (R128)"
+if ! regla_con_hueco commit-fase \
+  "seis fases con su sha y su preflight, y HECATE_FAST prohibido en el push" \
+  "R128 declarada con su comando: falta docs/operations/cadencia-v89.md o el ledger"; then
+  die "el documento de cadencia no tiene una fila por fase, o una fase cerrada no declara su sha"
+fi
+
+section "libro de obra · el ledger comprueba el disco, no se cree a si mismo (R129)"
+if ! regla_con_hueco constancia \
+  "ledger con las seis fases, artefactos en disco y horas reales no copiadas" \
+  "R129 declarada con su comando: falta rounds/v89/ledger.json, estado-ronda.py o check-constancia.py"; then
+  die "el ledger no esta completo, o miente sobre el disco, o copia est_h en real_h"
+fi
+
+section "traspaso probado · cortar, abrir y reanudar en el mismo ticket (R130)"
+if ! regla_con_hueco traspaso \
+  "0 fases repetidas, 0 saltadas, 0 tickets reabiertos y UN comando" \
+  "R130 declarada con su comando: falta docs/operations/traspaso-v89.md"; then
+  die "la prueba de traspaso no publica las tres cifras en cero, o no declara el comando unico"
+fi
+
+section "orden de fases · ninguna se salta y ninguna cierra con trabajo abierto (R131)"
+if ! regla_con_hueco orden-fases \
+  "orden monotono y cero tickets con un estado prohibido" \
+  "R131 declarada con su comando: falta el ledger o check-constancia.py --orden"; then
+  die "el orden de fases no es monotono, o hay tickets con un estado prohibido"
+fi
+
+section "techo de tickets · declarado antes de empezar y con las tres cuentas (R132)"
+if ! regla_con_hueco techo-tickets \
+  "tickets_declarados == suma de las fases == lista de tickets, y por debajo de 90" \
+  "R132 declarada con su comando: falta tickets_declarados en el ledger"; then
+  die "las tres cuentas de tickets no coinciden, o el techo pasa de 90"
+fi
+
+section "condicion derivada · la rampa se ejecuta, no se teclea (R133)"
+if ! regla_con_hueco condicion-derivada \
+  "cuatro filas, 1 y 2 inalcanzables, 44/61 con 3 bancos y 33/61 con 4" \
+  "R133 declarada con su comando: falta scripts/rampa-ticks.py o examples/rampa-ticks-v89.json"; then
+  die "la condicion del item no se deriva ejecutando su formula, o el ADR no publica la errata"
+fi
+
+section "cuello con tabla · si la tabla contradice el nombre, gana la tabla (R134)"
+if ! regla_con_hueco cuello-con-tabla \
+  "coste 0,1473 y 0,0912 publicados, cuatro candidatos y el nombre corregido" \
+  "R134 declarada con su comando: falta docs/operations/cuello-v89.md"; then
+  die "el cuello no se nombre con su tabla, o no publica su coste en puntos"
+fi
+
+section "la verificacion cruza celulas · una sola celula no es intersticio (R95)"
+if ! regla_con_hueco verificacion-celulas \
+  "celulas_usadas por tarea, cero lecturas de la referencia y las dos columnas" \
+  "R95 declarada con su comando: python scripts/measure-verificacion-v89.py"; then
+  die "el artefacto no declara cuantas celulas uso por tarea, o el verificador lee la referencia"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

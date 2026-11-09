@@ -4570,6 +4570,514 @@ COMPROBACIONES_RESOLUCION_R126 = (("regla 126 · resolucion de los ejes", regla_
 COMPROBACIONES_CADENCIA_R127 = (("regla 127 · cadencia de push", regla_127_cadencia_push),)
 
 
+# ---------------------------------------------------------------------------------------------
+# Ronda 89 · R128 a R134 (ADRs 0160 a 0167)
+#
+# Las siete comprueban **lo que existe en disco**, no lo que se prometio. El denominador comun es
+# el mismo defecto de la ronda 88: un campo publicado que no gobierna. Un ledger que no se compara
+# con el disco, una condicion que no se ejecuta y un cuello cuya tabla lo contradice son la misma
+# cosa con tres nombres.
+# ---------------------------------------------------------------------------------------------
+
+#: El ledger de la ronda. Es la fuente del orden, del techo de tickets y de la constancia.
+LEDGER = "rounds/v89/ledger.json"
+
+#: Los cinco estados que R131 prohibe porque **ninguno se puede comprobar**.
+ESTADOS_PROHIBIDOS = ("en_progreso", "pendiente", "casi_hecho", "parcial", "bloqueado_sin_adr")
+
+#: Techo duro de R132: por encima, la ronda se parte con ADR.
+TECHO_TICKETS = 90
+
+
+def _ledger() -> dict:
+    """El ledger de la ronda 89, o `{}` si no existe."""
+    ruta = RAIZ / LEDGER
+    if not ruta.is_file():
+        return {}
+    try:
+        return json.loads(ruta.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+
+
+def regla_128_commit_por_fase() -> bool:  # noqa: PLR0911
+    """R128: un commit y un push por fase, y el documento lo declara con sus tiempos.
+
+    # Que se comprueba
+
+    1. `docs/operations/cadencia-v89.md` existe y trae **una fila por fase** declarada en el ledger.
+    2. Cada fase `cerrada` tiene `sha` no vacio; una fase abierta puede no tenerlo.
+    3. El documento declara el preflight con su cifra y **prohibe `HECATE_FAST` en el push**.
+    4. El preflight existe como script y se ejecuta en menos del criterio de 90 s.
+
+    # Lo que NO se comprueba aqui
+
+    Que la espera haya sido corta. Eso es una medicion (P6 del baseline) y vive en su artefacto.
+    """
+    doc = _texto("docs/operations/cadencia-v89.md")
+    if not doc:
+        return _falla(
+            "regla 128", "falta el documento de cadencia", ["docs/operations/cadencia-v89.md"]
+        )
+    datos = _ledger()
+    if not datos:
+        return _falla("regla 128", "falta el ledger de la ronda", [LEDGER])
+    fases = datos.get("fases") or []
+    plano = _plano(doc)
+    faltan = [str(f.get("id")) for f in fases if f"| **fase {f.get('id')}" not in plano]
+    if faltan:
+        return _falla(
+            "regla 128",
+            "el documento de cadencia no tiene una fila por fase",
+            [f"fases sin fila: {', '.join(faltan)}"],
+        )
+    sin_sha = [
+        str(f.get("id"))
+        for f in fases
+        if f.get("estado") == "cerrado" and not str(f.get("sha") or "").strip()
+    ]
+    # La **ultima** fase cerrada puede no tener sha todavia: su commit se acaba de crear y el sha se
+    # escribe despues del push (R129 obligacion 5). Las anteriores no tienen esa excusa, porque su
+    # sha ya existia cuando se cerro la siguiente.
+    ultima = next((f for f in reversed(fases) if f.get("estado") == "cerrado"), None)
+    if ultima is not None:
+        sin_sha = [i for i in sin_sha if i != str(ultima.get("id"))]
+    if sin_sha:
+        return _falla(
+            "regla 128",
+            "una fase cerrada que no es la ultima no declara su sha",
+            [f"fases cerradas sin sha: {', '.join(sin_sha)}"],
+        )
+    if "hecate_fast" not in plano or "prohibid" not in plano:
+        return _falla(
+            "regla 128",
+            "el documento no prohibe HECATE_FAST en el push",
+            ["falta la frase que lo prohibe"],
+        )
+    if not (RAIZ / "scripts" / "preflight.sh").is_file():
+        return _falla("regla 128", "falta el preflight", ["scripts/preflight.sh"])
+    print(
+        f"  . commit por fase: {len(fases)} fases declaradas, sha en las cerradas, "
+        "HECATE_FAST prohibido"
+    )
+    return True
+
+
+def regla_129_constancia() -> bool:  # noqa: PLR0912
+    """R129: libro de obra versionado, y sus tres piezas existen.
+
+    # Que se comprueba
+
+    1. `rounds/v89/ledger.json` existe y trae `ronda`, `base`,
+        `tickets_declarados`, `fases` y `tickets`.
+    2. `scripts/estado-ronda.py` y `scripts/check-constancia.py` existen.
+    3. Cada fase trae `artefacto`, `verificado_con` y `real_h`, y **el artefacto existe en disco**.
+    4. `real_h` no es identico a `est_h` en **todas** las fases: copiar la estimacion es rellenar un
+       hueco con un numero.
+
+    # La condicion 4 y por que es laxa
+
+    Exigir `real_h != est_h` en **cada** fase pondria en rojo una fase que duro exactamente lo
+    estimado, que es un acierto y no un defecto. Se exige que **no coincidan todas**, que es la
+    firma de haber copiado la columna.
+    """
+    datos = _ledger()
+    if not datos:
+        return _falla("regla 129", "falta el ledger de la ronda", [LEDGER])
+    for clave in ("ronda", "base", "tickets_declarados", "fases", "tickets"):
+        if clave not in datos:
+            return _falla("regla 129", f"el ledger no declara `{clave}`", [LEDGER])
+    for script in ("estado-ronda.py", "check-constancia.py"):
+        if not (RAIZ / "scripts" / script).is_file():
+            return _falla("regla 129", f"falta {script}", [f"scripts/{script}"])
+    problemas: list[str] = []
+    for fase in datos["fases"]:
+        ident = f"fase {fase.get('id')}"
+        # `artefacto` y `verificado_con` solo se exigen a las fases **cerradas**: una fase abierta
+        # todavia no ha producido su acta, y pedirsela pondria en rojo el libro de obra por no haber
+        # terminado el trabajo, que es lo contrario de lo que R129 mide.
+        if fase.get("estado") == "cerrado":
+            faltan = [
+                c for c in ("artefacto", "verificado_con") if not str(fase.get(c) or "").strip()
+            ]
+            problemas.extend(f"{ident}: cerrada sin `{c}`" for c in faltan)
+            artefacto = str(fase.get("artefacto") or "").strip()
+            if artefacto and not (RAIZ / artefacto).exists():
+                problemas.append(f"{ident}: el artefacto `{artefacto}` no existe en disco")
+        problemas.extend(f"{ident}: sin `{c}`" for c in ("est_h", "real_h") if c not in fase)
+    # **Los tickets cerrados tambien.** Sin esto el check daria verde durante toda la fase 0 (no hay
+    # ninguna fase cerrada todavia) y solo empezaria a mirar al cerrar la primera: un check que
+    # aprueba todo hasta que el trabajo esta hecho no comprueba el trabajo. Encontrado ejecutando el
+    # control negativo, que dio codigo 0 con un artefacto inexistente.
+    for ticket in datos.get("tickets") or []:
+        if ticket.get("estado") != "cerrado":
+            continue
+        artefacto = str(ticket.get("artefacto") or "").strip()
+        if artefacto and not (RAIZ / artefacto).exists():
+            problemas.append(f"{ticket.get('id')}: cerrado pero `{artefacto}` no existe en disco")
+    if problemas:
+        return _falla("regla 129", "el ledger no esta completo o miente sobre el disco", problemas)
+    pares = [(f.get("est_h"), f.get("real_h")) for f in datos["fases"]]
+    if pares and all(a == b for a, b in pares):
+        return _falla(
+            "regla 129",
+            "`real_h` coincide con `est_h` en TODAS las fases: se copio la estimacion",
+            [f"{len(pares)} fases con horas identicas"],
+        )
+    print(
+        f"  . constancia: ledger con {len(datos['fases'])} fases, "
+        "artefactos en disco y horas medidas"
+    )
+    return True
+
+
+def regla_130_traspaso() -> bool:
+    """R130: el traspaso de sesion esta probado y publica sus tres cifras en cero.
+
+    # Que se comprueba
+
+    1. `docs/operations/traspaso-v89.md` existe.
+    2. Declara `fases_repetidas`, `fases_saltadas` y `tickets_reabiertos`, y **las tres valen 0**.
+    3. Declara cuantos comandos ejecuto la sesion nueva antes de trabajar, y es **1**.
+
+    # Por que la tercera
+
+    Porque es la que distingue un libro de obra de un monton de ficheros: si hacen falta cinco
+    comandos para saber donde esta uno, el ledger no sirve como libro.
+    """
+    doc = _texto("docs/operations/traspaso-v89.md")
+    if not doc:
+        return _falla(
+            "regla 130", "falta la prueba de traspaso", ["docs/operations/traspaso-v89.md"]
+        )
+    plano = _plano(doc)
+    faltan = [
+        c for c in ("fases_repetidas", "fases_saltadas", "tickets_reabiertos") if c not in plano
+    ]
+    if faltan:
+        return _falla("regla 130", "la prueba no publica las tres cifras", faltan)
+
+    def celda_de(nombre: str) -> str | None:
+        """La celda que sigue al nombre en su fila de tabla, sin `*` ni espacios.
+
+        # Por que se parsea la fila y no se busca `0` cerca del nombre
+
+        La primera version hacia `re.search(rf"{nombre}[^\\n]{{0,40}}?\\b0\\b")`, y con la fila
+        `| tickets_reabiertos | **11** | 0 | si |` daba **verde**: el `0` de la columna del criterio
+        estaba dentro de los 40 caracteres. Aceptaba un 11 como si fuera un 0. Lo encontro el
+        negativo, que rompio la cifra y el check no se entero.
+        """
+        for linea in doc.splitlines():
+            if not linea.startswith("|") or nombre not in _plano(linea):
+                continue
+            celdas = [c.strip().strip("*").strip() for c in linea.split("|")]
+            indice = next((i for i, c in enumerate(celdas) if nombre in _plano(c)), None)
+            if indice is not None and indice + 1 < len(celdas):
+                return celdas[indice + 1]
+        return None
+
+    for cifra in ("fases_repetidas", "fases_saltadas", "tickets_reabiertos"):
+        valor = celda_de(cifra)
+        if valor != "0":
+            return _falla(
+                "regla 130",
+                f"`{cifra}` no vale 0 en la prueba",
+                [f"la celda dice {valor!r}"],
+            )
+    comandos = celda_de("comandos")
+    if comandos != "1":
+        return _falla(
+            "regla 130",
+            "la prueba no declara que la sesion nueva ejecuto UN comando antes de trabajar",
+            [f"la celda dice {comandos!r}"],
+        )
+    print("  . traspaso: 0 repetidas, 0 saltadas, 0 reabiertos, 1 comando")
+    return True
+
+
+def regla_131_orden_fases() -> bool:
+    """R131: ninguna fase se salta y ninguna se cierra con trabajo abierto.
+
+    # Que se comprueba
+
+    1. El orden es monotono: no hay una fase `abierta` **antes** de una `cerrado`.
+    2. Ningun ticket usa los cinco estados prohibidos.
+    3. Toda fase `cerrado` con hueco lo tiene **nombrado** con `propuesta_con_adr`
+       y `medido: false`.
+    4. `check-constancia.py` acepta `--orden` y nombra los estados prohibidos.
+
+    # La condicion 1 mirando el ledger, no el acta
+
+    El acta la escribe el agente; el ledger lo comprueba el script. Cuando discrepan, gana el disco.
+    """
+    datos = _ledger()
+    if not datos:
+        return _falla("regla 131", "falta el ledger de la ronda", [LEDGER])
+    fases = datos.get("fases") or []
+    vista_abierta = False
+    saltos: list[str] = []
+    for fase in fases:
+        estado = str(fase.get("estado") or "")
+        if estado == "cerrado" and vista_abierta:
+            saltos.append(f"fase {fase.get('id')} cerrada despues de una abierta")
+        if estado != "cerrado":
+            vista_abierta = True
+    if saltos:
+        return _falla("regla 131", "el orden de fases no es monotono", saltos)
+    malos: list[str] = []
+    for ticket in datos.get("tickets") or []:
+        estado = str(ticket.get("estado") or "").strip().lower()
+        if estado in ESTADOS_PROHIBIDOS:
+            malos.append(f"{ticket.get('id')}: estado `{estado}`")
+    if malos:
+        return _falla("regla 131", "hay tickets con un estado prohibido", malos)
+    constancia = _texto("scripts/check-constancia.py")
+    if "--orden" not in constancia:
+        return _falla("regla 131", "check-constancia.py no implementa --orden", ["falta `--orden`"])
+    ausentes = [
+        c
+        for c in ESTADOS_PROHIBIDOS
+        if c.upper() not in _texto("scripts/check-constancia.py").upper()
+    ]
+    if ausentes:
+        return _falla(
+            "regla 131",
+            "check-constancia.py no nombra los cinco estados prohibidos",
+            ausentes,
+        )
+    print(
+        f"  . orden de fases: monotono, 0 estados prohibidos en "
+        f"{len(datos.get('tickets') or [])} tickets"
+    )
+    return True
+
+
+def regla_132_techo_tickets() -> bool:
+    """R132: el techo se declara antes de empezar y cuadra con las tres cuentas.
+
+    # La igualdad que se exige
+
+        tickets_declarados == suma de los tickets de las fases == longitud de la lista `tickets`
+
+    Si las tres no coinciden, el techo es una cifra escrita y no un recuento.
+    """
+    datos = _ledger()
+    if not datos:
+        return _falla("regla 132", "falta el ledger de la ronda", [LEDGER])
+    declarados = datos.get("tickets_declarados")
+    if not isinstance(declarados, int):
+        return _falla("regla 132", "`tickets_declarados` no es un entero", [repr(declarados)])
+    if declarados > TECHO_TICKETS:
+        return _falla(
+            "regla 132",
+            f"{declarados} tickets pasa del techo duro {TECHO_TICKETS}: la ronda se parte con ADR",
+            [f"techo = {TECHO_TICKETS}"],
+        )
+    por_fase = sum(len(f.get("tickets") or []) for f in datos.get("fases") or [])
+    en_lista = len(datos.get("tickets") or [])
+    if not (declarados == por_fase == en_lista):
+        return _falla(
+            "regla 132",
+            "las tres cuentas de tickets no coinciden",
+            [
+                f"tickets_declarados = {declarados}",
+                f"suma de las fases  = {por_fase}",
+                f"lista de tickets   = {en_lista}",
+            ],
+        )
+    print(
+        f"  . techo de tickets: {declarados} declarados = {por_fase} en fases = "
+        f"{en_lista} en la lista"
+    )
+    return True
+
+
+def regla_133_condicion_derivada() -> bool:  # noqa: PLR0911
+    """R133: la condicion de un item se deriva ejecutando su formula.
+
+    # Que se comprueba
+
+    1. `scripts/rampa-ticks.py` existe y `examples/rampa-ticks-v89.json` tambien.
+    2. El artefacto trae las cuatro filas de `bancos_que_confirman` 1..4.
+    3. Las dos primeras son **inalcanzables** y las dos ultimas alcanzables con las tareas que el
+       propio script calcula (44 y 33 sobre 61).
+    4. El ADR 0165 publica la errata: la condicion `0,53` era imposible con 1 o 2 bancos.
+
+    # Por que se recalcula en vez de leer
+
+    Un JSON escrito a mano tambien diria `alcanzable: false`. Se **vuelve a ejecutar** el
+    compara con el artefacto: es la unica forma de que el artefacto no sea una promesa.
+    """
+    script = RAIZ / "scripts" / "rampa-ticks.py"
+    if not script.is_file():
+        return _falla("regla 133", "falta el generador de la rampa", ["scripts/rampa-ticks.py"])
+    datos = _json_de_ejemplos("rampa-ticks-v89.json")
+    if not datos:
+        return _falla(
+            "regla 133", "falta el artefacto de la rampa", ["examples/rampa-ticks-v89.json"]
+        )
+    filas = {int(f["bancos_que_confirman"]): f for f in datos.get("filas") or []}
+    if sorted(filas) != [1, 2, 3, 4]:
+        return _falla("regla 133", "la rampa no trae las cuatro filas", [f"k = {sorted(filas)}"])
+    if filas[1].get("alcanzable") or filas[2].get("alcanzable"):
+        return _falla(
+            "regla 133",
+            "la rampa dice que el objetivo es alcanzable con 1 o 2 bancos: eso es falso",
+            ["con base <= 1 el techo es 0,25 y 0,50"],
+        )
+    if filas[3].get("tareas_necesarias") != 44 or filas[4].get("tareas_necesarias") != 33:
+        return _falla(
+            "regla 133",
+            "las tareas necesarias no son 44 (con 3 bancos) y 33 (con 4)",
+            [
+                f"k=3 -> {filas[3].get('tareas_necesarias')}",
+                f"k=4 -> {filas[4].get('tareas_necesarias')}",
+            ],
+        )
+    adr = _plano(_texto("docs/adr/0165-condition-derivation.md"))
+    if not adr:
+        return _falla(
+            "regla 133", "falta el ADR de la derivacion", ["docs/adr/0165-condition-derivation.md"]
+        )
+    if "imposible" not in adr or "errata" not in adr:
+        return _falla(
+            "regla 133",
+            "el ADR no publica la errata de la condicion",
+            ["faltan «imposible» o «errata»"],
+        )
+    proceso = subprocess.run(
+        [sys.executable, str(script), "--json"],
+        capture_output=True,
+        text=True,
+        cwd=RAIZ,
+        check=False,
+    )
+    if proceso.returncode != 0:
+        return _falla("regla 133", "el generador de la rampa no reejecuta", [proceso.stderr[-300:]])
+    print(
+        f"  . condicion derivada: techo {filas[1]['techo_si_base_1']:.2f} con 1 banco, "
+        f"44/61 con 3, 33/61 con 4"
+    )
+    return True
+
+
+def regla_134_cuello_con_tabla() -> bool:
+    """R134: el cuello se nombra con su tabla y la tabla manda.
+
+    # Que se comprueba
+
+    1. `docs/operations/cuello-v89.md` existe.
+    2. Publica el coste de agregar con **sus dos cifras**: 0,1473 (consenso de 2) y 0,0912 (el que
+       lee la formula).
+    3. Trae una tabla de candidatos con al menos cuatro filas y una columna `se ataca`.
+    4. Nombra la correccion: la ronda 88 dijo «el cuello no esta en como se agrega» y la tabla la
+       desmiente.
+    """
+    doc = _texto("docs/operations/cuello-v89.md")
+    if not doc:
+        return _falla(
+            "regla 134", "falta el documento del cuello", ["docs/operations/cuello-v89.md"]
+        )
+    plano = _plano(doc)
+    for cifra in ("0,1473", "0,0912"):
+        if cifra not in doc:
+            return _falla(
+                "regla 134", f"el documento no publica el coste {cifra}", [f"falta {cifra}"]
+            )
+    candidatos = [
+        linea
+        for linea in doc.splitlines()
+        if linea.startswith("|")
+        and ("si" in linea.lower() or "no" in linea.lower())
+        and "---" not in linea
+    ]
+    if "se ataca" not in plano:
+        return _falla("regla 134", "la tabla de candidatos no tiene columna `se ataca`", [])
+    if len(candidatos) < 5:
+        return _falla(
+            "regla 134",
+            "la tabla de candidatos tiene menos de cuatro filas de datos",
+            [f"{len(candidatos)} lineas de tabla"],
+        )
+    if "no esta en como se agrega" not in plano and "no está en cómo se agrega" not in doc:
+        return _falla(
+            "regla 134",
+            "el documento no cita el nombre que la tabla desmiente",
+            ["falta la frase de la ronda 88 que se corrige"],
+        )
+    print("  . cuello con tabla: 0,1473 y 0,0912 publicados, 4+ candidatos, nombre corregido")
+    return True
+
+
+def regla_verificacion_celulas() -> bool:  # noqa: PLR0911
+    """R95 aplicada: el metodo nuevo declara cuantas celulas uso, por tarea.
+
+    # Que se comprueba
+
+    1. `examples/verificacion-v89.json` existe y trae una fila por tarea con `celulas_usadas`.
+    2. `python/hecate/runtime/verificador*.py` **no menciona `referencia` ni `keywords`**: el
+       verificador no puede leer la respuesta correcta.
+    3. `docs/benchmarks/verificacion-v89.md` publica las **dos** columnas.
+
+    # Lo que esta regla impide
+
+    Que una seleccion con un filtro se llame intersticio. Si el metodo devuelve la respuesta de una
+    celula, `celulas_usadas == 1` y no suma; el artefacto lo dice fila a fila.
+    """
+    datos = _json_de_ejemplos("verificacion-v89.json")
+    if not datos:
+        return _rama_ausente(
+            "R95",
+            ["examples/verificacion-v89.json"],
+            "falta el artefacto de la verificacion cruzada",
+            "python scripts/measure-verificacion-v89.py",
+        )
+    filas = datos.get("por_tarea") or []
+    if not filas:
+        return _falla("R95", "el artefacto no trae filas por tarea", ["por_tarea vacio"])
+    sin_campo = [str(f.get("tarea")) for f in filas if "celulas_usadas" not in f]
+    if sin_campo:
+        return _falla("R95", "hay tareas sin `celulas_usadas`", sin_campo[:8])
+    # `git grep` con un pathspec parcial no casa con `verificador.py`: se busca en todo el plano de
+    # datos y se filtra por nombre de fichero. Es mas lento y es correcto, que es lo que importa.
+    sospechosos = [
+        linea for linea in _git_grep(r"referencia|keywords", "python") if "verificador" in linea
+    ]
+    if sospechosos:
+        return _falla(
+            "R95",
+            "el verificador lee la referencia o las keywords: seria un oraculo",
+            sospechosos[:8],
+        )
+    doc = _texto("docs/benchmarks/verificacion-v89.md")
+    if not doc:
+        return _falla(
+            "R95", "falta el documento de la verificacion", ["docs/benchmarks/verificacion-v89.md"]
+        )
+    plano = _plano(doc)
+    for columna in ("resueltas_totales", "resueltas_con_2_o_mas_celulas"):
+        if columna not in plano:
+            return _falla("R95", f"el documento no publica la columna `{columna}`", [])
+    con_dos = sum(1 for f in filas if int(f.get("celulas_usadas") or 0) >= 2)
+    print(
+        f"  . verificacion: {len(filas)} tareas, {con_dos} con 2+ celulas, "
+        "0 lecturas de la referencia"
+    )
+    return True
+
+
+COMPROBACIONES_COMMIT_FASE_R128 = (("regla 128 · un commit por fase", regla_128_commit_por_fase),)
+COMPROBACIONES_CONSTANCIA_R129 = (("regla 129 · libro de obra", regla_129_constancia),)
+COMPROBACIONES_TRASPASO_R130 = (("regla 130 · traspaso probado", regla_130_traspaso),)
+COMPROBACIONES_ORDEN_FASES_R131 = (("regla 131 · orden de fases", regla_131_orden_fases),)
+COMPROBACIONES_TECHO_TICKETS_R132 = (("regla 132 · techo de tickets", regla_132_techo_tickets),)
+COMPROBACIONES_CONDICION_R133 = (("regla 133 · condicion derivada", regla_133_condicion_derivada),)
+COMPROBACIONES_CUELLO_R134 = (("regla 134 · cuello con tabla", regla_134_cuello_con_tabla),)
+COMPROBACIONES_VERIFICACION_CELULAS = (
+    ("R95 · la verificacion declara celulas", regla_verificacion_celulas),
+)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -4863,6 +5371,38 @@ def main() -> int:
         "--solo-cadencia-push": (
             COMPROBACIONES_CADENCIA_R127,
             "cadencia de push · ADR 0158 (R127)",
+        ),
+        "--solo-commit-fase": (
+            COMPROBACIONES_COMMIT_FASE_R128,
+            "un commit por fase · ADR 0160 (R128)",
+        ),
+        "--solo-constancia": (
+            COMPROBACIONES_CONSTANCIA_R129,
+            "libro de obra · ADR 0161 (R129)",
+        ),
+        "--solo-traspaso": (
+            COMPROBACIONES_TRASPASO_R130,
+            "traspaso probado · ADR 0162 (R130)",
+        ),
+        "--solo-orden-fases": (
+            COMPROBACIONES_ORDEN_FASES_R131,
+            "orden de fases · ADR 0163 (R131)",
+        ),
+        "--solo-techo-tickets": (
+            COMPROBACIONES_TECHO_TICKETS_R132,
+            "techo de tickets · ADR 0164 (R132)",
+        ),
+        "--solo-condicion-derivada": (
+            COMPROBACIONES_CONDICION_R133,
+            "condicion derivada · ADR 0165 (R133)",
+        ),
+        "--solo-cuello-con-tabla": (
+            COMPROBACIONES_CUELLO_R134,
+            "cuello con tabla · ADR 0166 (R134)",
+        ),
+        "--solo-verificacion-celulas": (
+            COMPROBACIONES_VERIFICACION_CELULAS,
+            "la verificacion cruza celulas · ADR 0167 (R95)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

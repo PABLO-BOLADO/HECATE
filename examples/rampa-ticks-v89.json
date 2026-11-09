@@ -1,0 +1,55 @@
+{
+ "banco_base": "examples/collective-intelligence-v78-p1.json",
+ "tejido_resuelve": 7,
+ "tareas": 61,
+ "base_actual": 0.114754,
+ "banco_compuestos_declarados": 4,
+ "peso_del_item": 0.04,
+ "objetivo": 0.53,
+ "filas": [
+  {
+   "bancos_que_confirman": 1,
+   "fraccion": 0.25,
+   "valor_con_base_actual": 0.028689,
+   "techo_si_base_1": 0.25,
+   "puntos_con_base_actual": 0.1148,
+   "puntos_en_el_techo": 1.0,
+   "base_necesaria_para_objetivo": null,
+   "tareas_necesarias": null,
+   "alcanzable": false
+  },
+  {
+   "bancos_que_confirman": 2,
+   "fraccion": 0.5,
+   "valor_con_base_actual": 0.057377,
+   "techo_si_base_1": 0.5,
+   "puntos_con_base_actual": 0.2295,
+   "puntos_en_el_techo": 2.0,
+   "base_necesaria_para_objetivo": null,
+   "tareas_necesarias": null,
+   "alcanzable": false
+  },
+  {
+   "bancos_que_confirman": 3,
+   "fraccion": 0.75,
+   "valor_con_base_actual": 0.086066,
+   "techo_si_base_1": 0.75,
+   "puntos_con_base_actual": 0.3443,
+   "puntos_en_el_techo": 3.0,
+   "base_necesaria_para_objetivo": 0.706667,
+   "tareas_necesarias": 44,
+   "alcanzable": true
+  },
+  {
+   "bancos_que_confirman": 4,
+   "fraccion": 1.0,
+   "valor_con_base_actual": 0.114754,
+   "techo_si_base_1": 1.0,
+   "puntos_con_base_actual": 0.459,
+   "puntos_en_el_techo": 4.0,
+   "base_necesaria_para_objetivo": 0.53,
+   "tareas_necesarias": 33,
+   "alcanzable": true
+  }
+ ]
+}
