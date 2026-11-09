@@ -104,7 +104,7 @@
    "artefacto": "docs/operations/fase-3-closures-v89.md",
    "verificado_con": "python scripts/check-fase.py 3 && python scripts/check-constancia.py --orden",
    "verificado_el": "2026-11-09",
-   "sha": "",
+   "sha": "d7ad410",
    "est_h": 8.0,
    "real_h": 6.0
   },
@@ -128,7 +128,7 @@
    "artefacto": "docs/operations/fase-4-closures-v89.md",
    "verificado_con": "python scripts/check-fase.py 4 && python scripts/check-constancia.py --orden",
    "verificado_el": "2026-11-09",
-   "sha": "",
+   "sha": "77b3e22",
    "est_h": 8.0,
    "real_h": 4.5
   },
@@ -153,7 +153,7 @@
    "artefacto": "docs/operations/fase-5-closures-v89.md",
    "verificado_con": "python scripts/check-fase.py 5 && python scripts/check-constancia.py --orden",
    "verificado_el": "2026-11-09",
-   "sha": "",
+   "sha": "584dc8d",
    "est_h": 9.0,
    "real_h": 5.5
   }
