@@ -92,7 +92,7 @@ siempre se equivoca. La tabla real, leída de `--json`:
 | `coherencia` | +3,00 | **no · congelado por R121** |
 | `cobertura_coste` | +2,24 | sí, 43 pasos |
 | `versatilidad` | +2,00 | sí, ganando las 2 categorías |
-| resto (11 ítems) | +9,87 | sí |
+| resto (18 ítems) | +9,87 | sí |
 | **total** | **+31,08** | **alcanzable: +24,75** |
 
 **El ítem nombrado es `tareas_compuestas_resueltas`** (+3,89, hoy `0,029`), y su condición está

@@ -101,7 +101,7 @@ estado 0,0000.
 | `calidad_del_banco` | 0,04 | 0,565 | +1,74 | sí, exige mejor pool |
 | `throughput` | 0,02 | 0,235 | +1,53 | sí |
 | `calibracion` | 0,04 | 0,670 | +1,32 | sí |
-| *(resto de ítems)* | | | +2,38 | sí |
+| *(resto: 14 ítems)* | | | **+3,38** | sí |
 | **margen total publicado** | | | **31,08** | |
 | **in alcanzable (bloqueado + congelado)** | | | **−6,33** | |
 | **alcanzable** | | | **24,75** | |

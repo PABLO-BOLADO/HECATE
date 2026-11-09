@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "67286abda26da966205fb34618a74ece48f58f703b42754a4ef3ad9c657b9b86",
+      "sha256": "1c7eaad6468c9e32fba6ecc7e1f69689e7b16bfe90a971877edefaf0165de60d",
       "cubo": 21
     },
     {
@@ -2355,7 +2355,7 @@
     },
     {
       "ruta": "docs/operations/fase-5-closures-v88.md",
-      "sha256": "54f49bcbc6eb610e557b60cb4e7057789d4918761b1049a85eaa9147d9658b9d",
+      "sha256": "e1d6a1522fef984df20d6268db4509eb3da7fe10b65a3ec30190532ae95b404b",
       "cubo": 42
     },
     {
@@ -2590,7 +2590,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "fef853cfc6224d6fd91cca5bc072ccf1a627e3458d2ccb5332c2a7936869cff4",
+      "sha256": "811523d0430f36d8217212589bc6829a996207e839a5da7cb6e69f8cfd927764",
       "cubo": 65
     },
     {
@@ -2600,7 +2600,7 @@
     },
     {
       "ruta": "docs/operations/resolucion-ejes-v88.md",
-      "sha256": "cb9f8aecdf2f4889928fd6dfc2b379cee38ed33a12ed81a3a27c60d7d5839710",
+      "sha256": "62ba4dcbf0fa16952e0848ba27379012a692fe19a5fb1a4bb09b83b7ef6a296d",
       "cubo": 54
     },
     {
@@ -2895,7 +2895,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "428b8561ea773bcc52e9568a8d61c89966c76ef0a8e4e3bcf80202a4d368aa81",
+      "sha256": "ab95e7336f4e358985c94b0bfee452ddfef6dd55366bd979270cda51982834cb",
       "cubo": 28
     },
     {
@@ -3202,7 +3202,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "648caf6dc82f8010d538b9c78d80f2ca7cafcd6f22cb8266b8d22475b90d5ba9",
+      "sha256": "495fb5db306b379170c7cc3560fe3f18774f7b3f60e3762b0cf371dc215b3852",
       "cubo": 89
     },
     {
@@ -3212,7 +3212,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "ddd140524c403c9cfdfb4d48eb8cd2ae4f3f08ead93455f0d3c3b146f78d7178",
+      "sha256": "b77fdf8ef917181699f8726cb1fc71bf71f1f276f4401f757a501318d1482c35",
       "cubo": 81
     }
   ],

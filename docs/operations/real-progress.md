@@ -14,6 +14,25 @@
 
 **CAPACIDAD: 68.92**
 
+> **La ronda 88 NO mueve la cifra: 68,92 → 68,92, Δ = 0,00.** El release es **`v4.3.6`**, no
+> `v4.4.0` ([ADR 0159](../adr/0159-release-decision.md)), y las tres excusas posibles se descartan
+> allí una por una. `scripts/check-capacity-delta.py --json` lo dice sin interpretación:
+> `{"delta_sistema": -2.72, "minimo": 2.0, "cumple": false}`.
+>
+> **Lo que la ronda 88 sí trae es la resolución de cada eje**
+> ([`resolucion-ejes-v88.md`](resolucion-ejes-v88.md), R126): capacidad **0,75** puntos por paso ·
+> cobertura **0,041** · versatilidad **1,00**. La suma es
+>
+> $$\sum = 0{,}7500 + 0{,}0410 + 1{,}0000 = \mathbf{1{,}7910} < \mathbf{2{,}00} = R38$$
+>
+> **Un paso mínimo en cada eje no paga un minor.** El eje de capacidad mide `3` de `8` con
+> `p = 0,7266`: **no puede distinguir su propio movimiento de cero**, y se publica como `no medible`
+> en [`manifestacion-v88.md`](../benchmarks/manifestacion-v88.md).
+>
+> **El ítem por el que se pretende llegar a 70,92 está nombrado**: `tareas_compuestas_resueltas`,
+> margen **+3,89**, hoy `0,029`, condición `0,029 → 0,53`. No está bloqueado por hardware ni por
+> ninguna regla; no se movió porque la composición no resolvió el banco (P2 falsada, `6/20` y `2/20`).
+>
 > **La ronda 87 BAJA la cifra 1,55 puntos, de 70,47 a 68,92, en dos actos y los dos se publican.**
 > ([ADR 0149](../adr/0149-formula-respects-control.md) y [ADR 0146](../adr/0146-capacity-remide.md),
 > R121 y R118).

@@ -5,24 +5,27 @@
 
 ## Estado en cinco líneas
 
-1. Versión **`4.3.5`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
+1. Versión **`4.3.6`** en `Cargo.toml`; 10 crates, Rust + Tokio el plano de control, Python +
    PyTorch el de datos, Protobuf el contrato.
-2. **Capacidad `68,92 %`**, base de R38 y objetivo de un minor **`70,92`**. La ronda 87 **bajó** la
-   cifra 1,55 puntos a propósito: el instrumento dejó de mentir
-   ([ADR 0149](../docs/adr/0149-formula-respects-control.md)).
+2. **Capacidad `68,92 %`**, base de R38 y objetivo de un minor **`70,92`**. La ronda 88 **no la
+   movió** (Δ 0,00) y por eso emitió **`v4.3.6`**, no `v4.4.0`
+   ([ADR 0159](../docs/adr/0159-release-decision.md)). La ronda 87 la había **bajado** 1,55 puntos a
+   propósito: el instrumento dejó de mentir ([ADR 0149](../docs/adr/0149-formula-respects-control.md)).
 3. **La superioridad del tejido es un teorema, no una hipótesis** (R82): suma + intersticio. Se mide
    **cuánto se manifiesta** en cuatro ejes, cada uno con su **resolución declarada** (R126).
    Hoy: capacidad 0,3750 (**no medible**: 3 de 8, `p = 0,7266`) · cobertura 0,4410 · coherencia
    **retirada por su control** · versatilidad 0,0000.
 4. **Σ resoluciones = 1,79 < 2,00 = R38.** Un paso mínimo en cada eje **no paga un minor**. Hacen
    falta dos pasos, o un ítem que no sea un eje ([ADR 0157](../docs/adr/0157-axis-resolution.md)).
+   El ítem nombrado para llegar a 70,92 es **`tareas_compuestas_resueltas`** (margen +3,89, hoy
+   0,029, condición `0,029 → 0,53`), y **no** está bloqueado por hardware.
 5. El **hardware está bloqueado al 0 %**: ARM64 nunca se ha compilado, el laboratorio Docker no se
    ejecuta y no hay una segunda máquina física.
 
 ## La puerta, y cómo se paga
 
-**`bash scripts/verify.sh`**, **105 pasos**, local (99 con `SKIP_RUST=1`, 97 con `SKIP_PYTHON=1`,
-86 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es una
+**`bash scripts/verify.sh`**, **105 pasos**, local (100 con `SKIP_RUST=1`, 98 con `SKIP_PYTHON=1`,
+93 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es una
 cifra inventada en la salida que lee el operador.
 
 Desde la ronda 88 el proceso cambia de **cadencia**, no de contenido (R127,
