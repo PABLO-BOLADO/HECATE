@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=113
+STEP_TOTAL=120
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -120,6 +120,7 @@ STEP_TOTAL=113
 # Ronda 87: otros seis (R116 a R121), y pasan a **99/93/91/80**.
 # Ronda 88: otros seis (R122 a R127), y pasan a **105/100/98/93**.
 # Ronda 89: otros ocho (R128 a R134 y R95 aplicada), y pasan a **113/108/106/101**.
+# Ronda 90: otros siete (R135 a R141), y pasan a **120/115/113/107**.
 #
 # Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
 # 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
@@ -140,7 +141,7 @@ STEP_TOTAL=113
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=108
+[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=115
 # Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
 # Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
 # saltarse un plano entero cuando el push no lo ha tocado.
@@ -149,9 +150,9 @@ STEP_TOTAL=113
 # que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
 # push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
 if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=101
+  STEP_TOTAL=107
 elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=106
+  STEP_TOTAL=113
 fi
 
 # ------------------------------------------------------------ R127 · HECATE_FAST no vale en el push
@@ -1491,6 +1492,55 @@ if ! regla_con_hueco verificacion-celulas \
   "celulas_usadas por tarea, cero lecturas de la referencia y las dos columnas" \
   "R95 declarada con su comando: python scripts/measure-verificacion-v89.py"; then
   die "el artefacto no declara cuantas celulas uso por tarea, o el verificador lee la referencia"
+fi
+
+section "tablero por margen x antiguedad · los tres primeros puestos son el mismo fichero (R135)"
+if ! regla_con_hueco tablero-ordenado \
+  "producto margen x antiguedad y los tres primeros puestos sobre policies-ab-v39" \
+  "R135 declarada con su comando: python scripts/build-tablero-v90.py"; then
+  die "el tablero no se ordena por el producto, o los tres primeros puestos no son el mismo fichero"
+fi
+
+section "fuente vigente · ningun item se alimenta de un instrumento retirado (R136)"
+if ! regla_con_hueco fuente-vigente \
+  "siete items con retirada declarada y todos nombrados en un ADR" \
+  "R136 declarada con su comando: python scripts/measure-calidad-v90.py"; then
+  die "hay items con fuente retirada que ningun ADR nombra, o ninguno declara su retirada"
+fi
+
+section "antiguedad de la fuente · declarada y calculada, no escrita a mano (R137)"
+if ! regla_con_hueco antiguedad-fuente \
+  "25 items con ronda de medicion e instrumento, y la antiguedad calculada" \
+  "R137 declarada con su comando: python scripts/build-tablero-v90.py"; then
+  die "hay items sin ronda de medicion o sin instrumento, o la antiguedad esta escrita a mano"
+fi
+
+section "instrumento declarado · re-medir con otro instrumento no es re-medir (R138)"
+if ! regla_con_hueco instrumento-declarado \
+  "instrumento_anterior e instrumento_nuevo viajan juntos en cada artefacto" \
+  "R138 declarada con su comando: python scripts/measure-calidad-v90.py"; then
+  die "un artefacto declara un solo instrumento: no se puede separar delta de instrumento y de sistema"
+fi
+
+section "latencia con rango · cinco corridas, mediana y delta minima detectable (R139)"
+if ! regla_con_hueco latencia-rango \
+  "cinco corridas, mediana, rango y delta minima publicadas" \
+  "R139 declarada con su comando: python scripts/measure-latencia-v90.py"; then
+  die "la latencia se sigue publicando con una sola corrida o sin delta minima detectable"
+fi
+
+section "consulta adaptativa · el tamano lo decide el tejido, no una constante (R140)"
+if ! regla_con_hueco consulta-adaptativa \
+  "tabla por k, ablacion de la adaptatividad y la funcion en runtime" \
+  "R140 declarada con su comando: python scripts/measure-consulta-adaptativa-v90.py"; then
+  die "la consulta no la decide una funcion, o no hay ablacion que la pueda falsar"
+fi
+
+section "decision de hardware · con cifra y con recomendacion explicita (R141)"
+if ! regla_con_hueco hardware-decision \
+  "cuatro tablas y una recomendacion: comprar, no comprar o esperar" \
+  "R141 declarada con su comando: python scripts/build-hardware-decision-v90.py"; then
+  die "el documento de hardware no tiene las cuatro tablas o no recomienda nada"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

@@ -24,8 +24,8 @@
 
 ## La puerta, y cómo se paga
 
-**`bash scripts/verify.sh`**, **113 pasos**, local (108 con `SKIP_RUST=1`, 106 con `SKIP_PYTHON=1`,
-101 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es una
+**`bash scripts/verify.sh`**, **120 pasos**, local (115 con `SKIP_RUST=1`, 113 con `SKIP_PYTHON=1`,
+107 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es una
 cifra inventada en la salida que lee el operador.
 
 Desde la ronda 88 el proceso cambia de **cadencia**, no de contenido (R127,
@@ -79,7 +79,7 @@ se salta es siempre el que hacía falta.
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la cifra canónica, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 113 pasos y qué comprueba cada uno |
+| [`docs/verify.md`](../docs/verify.md) | los 120 pasos y qué comprueba cada uno |
 | [`docs/operations/resolucion-ejes-v88.md`](../docs/operations/resolucion-ejes-v88.md) | **cuánto mueve un paso de cada eje** y por qué Σ = 1,79 < 2,00 |
 | [`docs/benchmarks/manifestacion-v88.md`](../docs/benchmarks/manifestacion-v88.md) | los cuatro ejes con nivel, cuello y resolución |
 

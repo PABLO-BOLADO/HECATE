@@ -355,6 +355,7 @@ def test_el_reparto_de_pesos_no_es_el_que_produce_la_cifra() -> None:
             peso=item.peso * ((1.0 / n) / peso_por_dimension[modulo.DIMENSIONES[item.clave]]),
             estado=item.estado,
             fuente=item.fuente,
+            procedencia=item.procedencia,
         )
         for item in items
     ]
@@ -370,8 +371,20 @@ def test_el_reparto_de_pesos_no_es_el_que_produce_la_cifra() -> None:
 
 
 def _con_estado(item: object, estado: float) -> object:
-    """Copia un ítem con otro estado, para los controles negativos."""
-    return type(item)(clave=item.clave, peso=item.peso, estado=estado, fuente=item.fuente)
+    """Copia un ítem con otro estado, para los controles negativos.
+
+    `procedencia` se copia tal cual y no se inventa: la procedencia es parte de la **identidad** de
+    la medición. Al hacerla obligatoria en la ronda 90 (R137) esta funcion se quedo sin ella y los
+    cuatro controles negativos de la metrica se pusieron en rojo con `TypeError`. Eso es el test
+    haciendo su trabajo: avisa de que un ítem ya no se puede construir sin decir de donde sale.
+    """
+    return type(item)(
+        clave=item.clave,
+        peso=item.peso,
+        estado=estado,
+        fuente=item.fuente,
+        procedencia=item.procedencia,
+    )
 
 
 # ---------------------------------------------------------------------------------------------

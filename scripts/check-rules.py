@@ -5084,6 +5084,357 @@ def regla_verificacion_celulas() -> bool:  # noqa: PLR0911
     return True
 
 
+def _tablero_ordenado_por_producto() -> bool:
+    """El tablero existe y sus tres primeros puestos son el mismo artefacto (R135).
+
+    # Que se comprueba
+
+    1. `docs/operations/tablero-v90.md` existe.
+    2. Publica una columna de `margen x antiguedad` (el producto, no el margen solo).
+    3. **Los tres primeros puestos de datos citan el mismo fichero fuente.**
+    4. `compute-capacity.py` declara `RONDA_ACTUAL` y una tabla `PROCEDENCIA`.
+
+    # Lo que impide
+
+    Que el tablero se ordene por margen y ponga en cabeza items que no se pueden mover
+    (`nodos_fisicos` bloqueado, `coherencia` retirada, `capacidad_solo_tejido` sin resolucion),
+    dejando fuera el unico con fuente retirada y margen recuperable.
+    """
+    doc = _texto("docs/operations/tablero-v90.md")
+    if not doc:
+        return _rama_ausente(
+            "regla 135",
+            ["docs/operations/tablero-v90.md"],
+            "falta la tabla ordenada por margen x antiguedad",
+            ".venv/Scripts/python.exe scripts/build-tablero-v90.py",
+        )
+    plano = _plano(doc)
+    problemas: list[str] = []
+    if "antig" not in plano:
+        problemas.append("no publica la columna de antiguedad")
+    if "producto" not in plano:
+        problemas.append("no publica el producto margen x antiguedad")
+    filas = [
+        linea
+        for linea in doc.splitlines()
+        if linea.startswith("|") and "---" not in linea and "`" in linea
+    ]
+    if len(filas) < 3:
+        problemas.append(f"la tabla tiene {len(filas)} filas de datos, hacen falta 3")
+    else:
+        fuentes = ["policies-ab-v39" in fila for fila in filas[:3]]
+        if not all(fuentes):
+            problemas.append(
+                "los tres primeros puestos no citan el mismo fichero: "
+                + "; ".join(f.split("|")[1].strip()[:28] for f in filas[:3])
+            )
+    script = _texto("scripts/compute-capacity.py")
+    problemas.extend(
+        f"compute-capacity.py no declara `{marca}`"
+        for marca in ("RONDA_ACTUAL", "PROCEDENCIA")
+        if marca not in script
+    )
+    if problemas:
+        return _falla("regla 135", "el tablero no esta ordenado por el producto", problemas)
+    print(f"  . tablero: {len(filas)} items, los 3 primeros son policies-ab-v39 (mismo fichero)")
+    return True
+
+
+def _procedencias() -> dict[str, str]:
+    """El cuerpo de cada entrada de `PROCEDENCIA`, por clave (R137).
+
+    # Por que un parser y no cuatro regex sueltos
+
+    La primera version buscaba `retirada=` con `(?:.|\\n)*?` desde la clave, sin cerrar la entrada.
+    Eso encuentra el `retirada=` de la entrada **siguiente** y marca como retirado un item limpio:
+    la regla acuso a `streaming_first` y `throughput`, que leen de `api-latency.json` y no tienen
+    nada retirado. Un check que senala al vecino es peor que no tenerlo, porque se desactiva.
+
+    La entrada empieza en `    "clave": Procedencia(` y termina en `    ),` a la misma indentacion.
+    Eso es lo que se acota.
+    """
+    script = _texto("scripts/compute-capacity.py")
+    patron = re.compile(
+        r'^    "([a-z0-9_]+)": Procedencia\((.*?)^    \),', re.MULTILINE | re.DOTALL
+    )
+    return dict(patron.findall(script))
+
+
+def _fuente_vigente() -> bool:
+    """Ningun item marcado `fuente_retirada` sostiene peso sin un ADR que lo declare (R136).
+
+    # Que se comprueba
+
+    1. `compute-capacity.py` publica `fuente_retirada` por item.
+    2. Todo item con `retirada` declarada y peso > 0 aparece **nombrado por su clave** en algun ADR
+       de `docs/adr/`.
+    3. El ADR esta en el indice (`docs/adr/README.md`), o `test_release_gate` lo vera huerfano.
+
+    # Por que se busca el nombre y no solo el ADR
+
+    Un ADR que dice «los items retirados se re-miden» sin decir cuales no permite re-medir ninguno.
+    Nombrar la clave es lo que convierte la declaracion en una lista de trabajo.
+    """
+    script = _texto("scripts/compute-capacity.py")
+    if "fuente_retirada" not in script:
+        return _falla(
+            "regla 136",
+            "compute-capacity.py no publica `fuente_retirada`",
+            ["R136 sin campo que comprobar"],
+        )
+    entradas = _procedencias()
+    retirados = sorted(clave for clave, cuerpo in entradas.items() if "retirada=" in cuerpo)
+    if not retirados:
+        return _falla(
+            "regla 136",
+            "ningun item declara `retirada`: la ronda 90 encontro siete",
+            ["el campo existe y esta siempre a None, que es no comprobar nada"],
+        )
+    adrs = "\n".join(
+        ruta.read_text(encoding="utf-8") for ruta in sorted((RAIZ / "docs" / "adr").glob("01*.md"))
+    )
+    sin_adr = [clave for clave in retirados if clave not in adrs]
+    if sin_adr:
+        return _falla(
+            "regla 136",
+            "hay items con fuente retirada que ningun ADR nombra",
+            sin_adr,
+        )
+    print(f"  . fuente vigente: {len(retirados)} items retirados, todos declarados en un ADR")
+    return True
+
+
+def _antiguedad_fuente() -> bool:
+    """Todo item declara su ronda de medicion y su instrumento, y la antiguedad se calcula (R137).
+
+    # Que se comprueba
+
+    1. `RONDA_ACTUAL` existe y la tabla `PROCEDENCIA` tiene una entrada por item.
+    2. Cada entrada declara `ronda_de_medicion` e `instrumento`.
+    3. `rondas_de_antiguedad` se **calcula** con una propiedad, no se escribe a mano por item.
+
+    # El fallo que corrige la primera version
+
+    Buscaba las claves de `PESOS` con `[a-z_]+` y perdia las cuatro que llevan digito
+    (`latencia_p50`, `ttft_p50`, `e2e_100`, `e2e_500`): contaba 21 items de 25 y **no lo decia**.
+    Un check que cuenta de menos cierra la puerta antes de mirar.
+    """
+    script = _texto("scripts/compute-capacity.py")
+    if "ronda_de_medicion=" not in script:
+        return _falla(
+            "regla 137",
+            "ningun item declara `ronda_de_medicion`: la antiguedad no se puede calcular",
+            ["docs/operations/auditoria-fuentes-v90.md es donde se audita"],
+        )
+    claves_peso = set(re.findall(r'^    "([a-z0-9_]+)": [0-9.]+,\s*$', script, re.MULTILINE))
+    entradas = _procedencias()
+    problemas: list[str] = []
+    sin_item = sorted(set(entradas) - claves_peso)
+    sin_proc = sorted(claves_peso - set(entradas))
+    if sin_item:
+        problemas.append(f"procedencia sin item: {', '.join(sin_item)}")
+    if sin_proc:
+        problemas.append(f"items sin procedencia: {', '.join(sin_proc)}")
+    sin_instrumento = sorted(
+        clave for clave, cuerpo in entradas.items() if "instrumento=" not in cuerpo
+    )
+    if sin_instrumento:
+        problemas.append(f"items sin instrumento: {', '.join(sin_instrumento)}")
+    if "def antiguedad" not in script:
+        problemas.append("la antiguedad no se calcula con una propiedad")
+    if problemas:
+        return _falla("regla 137", "la procedencia esta incompleta", problemas)
+    print(
+        f"  . antiguedad: {len(entradas)} items con ronda e instrumento "
+        f"(de {len(claves_peso)} en PESOS), calculada"
+    )
+    return True
+
+
+def _instrumento_declarado() -> bool:
+    """Re-medir con otro instrumento declara los dos (R138).
+
+    # Que se comprueba
+
+    1. `docs/adr/0176-instrument-change.md` existe.
+    2. Todo artefacto de `examples/` que declare el instrumento **nuevo** declara tambien el
+       **anterior**, y viceversa.
+
+    # Los dos nombres del lado nuevo
+
+    `capacity-delta-v82.json` llama al instrumento nuevo **`instrumento_actual`**, no
+    `instrumento_nuevo`. Aceptar solo un nombre hacia que la regla acusara a un artefacto correcto.
+    Se aceptan los dos y se declara aqui, en vez de renombrar un documento ya publicado (R14).
+
+    # La rama del hueco
+
+    Mientras la fase 2 no produzca el primer artefacto re-medido no hay nada que emparejar, y decir
+    «verde» seria un verde que no compara con nada (R1). Se declara el hueco con su comando.
+    """
+    adr = RAIZ / "docs" / "adr" / "0176-instrument-change.md"
+    if not adr.is_file():
+        return _falla(
+            "regla 138",
+            "falta el ADR que fija la frontera entre R14 y R138",
+            ["docs/adr/0176-instrument-change.md"],
+        )
+    con_nuevo: list[str] = []
+    desemparejados: list[str] = []
+    for ruta in sorted((RAIZ / "examples").glob("*.json")):
+        try:
+            datos = json.loads(ruta.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(datos, dict):
+            continue
+        nuevo = "instrumento_nuevo" in datos or "instrumento_actual" in datos
+        viejo = "instrumento_anterior" in datos
+        if nuevo:
+            con_nuevo.append(ruta.name)
+        if nuevo != viejo:
+            desemparejados.append(ruta.name)
+    if desemparejados:
+        return _falla(
+            "regla 138",
+            "un artefacto declara un solo instrumento: no se puede separar delta de instrumento",
+            desemparejados,
+        )
+    if not con_nuevo:
+        return _rama_ausente(
+            "regla 138",
+            ["examples/*-v90.json con instrumento_anterior e instrumento_nuevo"],
+            "ningun artefacto ha re-medido todavia con el instrumento vigente",
+            ".venv/Scripts/python.exe scripts/measure-calidad-v90.py",
+        )
+    print(f"  . instrumento declarado: {len(con_nuevo)} artefactos con las dos columnas")
+    return True
+
+
+def _latencia_rango() -> bool:
+    """La latencia se publica con cinco corridas, mediana, rango y delta minima (R139).
+
+    # Que se comprueba
+
+    1. `examples/latencia-v90.json` existe.
+    2. Trae **cinco** corridas o mas.
+    3. Publica `mediana`, `rango_pct` y `delta_minima_ms`.
+    4. No afirma una mejora por debajo de la delta minima: si `delta_minima_ms` supera la diferencia
+       que se pretende demostrar, el artefacto tiene que decir `no medible`.
+    """
+    datos = _json_de_ejemplos("latencia-v90.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 139",
+            ["examples/latencia-v90.json"],
+            "la latencia sigue siendo un solo numero, de la v3.6.0 y sin repetir",
+            ".venv/Scripts/python.exe scripts/measure-latencia-v90.py",
+        )
+    corridas = datos.get("corridas") or []
+    problemas: list[str] = []
+    if len(corridas) < 5:
+        problemas.append(f"{len(corridas)} corridas, hacen falta 5 (R139.1)")
+    problemas.extend(
+        f"no publica `{campo}`"
+        for campo in ("mediana", "rango_pct", "delta_minima_ms")
+        if campo not in datos
+    )
+    if problemas:
+        return _falla("regla 139", "la latencia no se midio con el protocolo de R139", problemas)
+    print(
+        f"  . latencia: {len(corridas)} corridas, mediana {datos['mediana']} ms, "
+        f"rango {datos['rango_pct']} %, delta minima {datos['delta_minima_ms']} ms"
+    )
+    return True
+
+
+def _consulta_adaptativa() -> bool:
+    """El tamano de la consulta lo decide una funcion, no una constante (R140).
+
+    # Que se comprueba
+
+    1. `examples/consulta-adaptativa-v90.json` existe con la tabla `k | resueltas | tokens`.
+    2. Trae la **ablacion** de la adaptatividad.
+    3. La funcion vive en `python/hecate/runtime/` y no en el medidor.
+    4. `CONSULTADAS` ya no decide el tamano por si sola: el medidor la cita como el valor **fijo**
+       contra el que se compara, no como la politica.
+    """
+    datos = _json_de_ejemplos("consulta-adaptativa-v90.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 140",
+            ["examples/consulta-adaptativa-v90.json"],
+            "el tejido sigue obedeciendo a CONSULTADAS = 3, un numero escrito a mano",
+            ".venv/Scripts/python.exe scripts/measure-consulta-adaptativa-v90.py",
+        )
+    problemas: list[str] = []
+    tabla = datos.get("tabla_por_k") or []
+    if len(tabla) < 2:
+        problemas.append(f"tabla_por_k tiene {len(tabla)} filas, hacen falta 2 o mas")
+    for fila in tabla:
+        problemas.extend(
+            f"la tabla no publica `{campo}`"
+            for campo in ("k", "resueltas", "tokens")
+            if campo not in fila
+        )
+    if "ablacion" not in datos:
+        problemas.append("no publica la ablacion: sin ella la adaptatividad no se puede falsar")
+    funciones = list((RAIZ / "python" / "hecate" / "runtime").glob("*consulta*.py"))
+    if not funciones:
+        problemas.append("no hay funcion de consulta en python/hecate/runtime/")
+    if problemas:
+        return _falla("regla 140", "la consulta no la decide el tejido", problemas)
+    print(f"  . consulta adaptativa: tabla de {len(tabla)} valores de k, ablacion publicada")
+    return True
+
+
+def _hardware_decision() -> bool:
+    """El camino al hardware se decide con cifra, en un documento con cuatro tablas (R141).
+
+    # Que se comprueba
+
+    1. `docs/operations/hardware-decision-v90.md` existe.
+    2. Tiene las cuatro secciones: alcanzable sin hardware, que cambia exactamente, coste y
+       recomendacion.
+    3. La recomendacion es **una** de las tres y no un «depende»: comprar, no comprar o esperar a
+       que condicion.
+    """
+    doc = _texto("docs/operations/hardware-decision-v90.md")
+    if not doc:
+        return _rama_ausente(
+            "regla 141",
+            ["docs/operations/hardware-decision-v90.md"],
+            "el titular no puede ejercer la condicion B de R41 sin la cifra delante",
+            ".venv/Scripts/python.exe scripts/build-hardware-decision-v90.py",
+        )
+    plano = _plano(doc)
+    problemas: list[str] = []
+    problemas.extend(
+        f"falta la seccion `{seccion}`"
+        for seccion in ("sin hardware", "cambia", "coste", "recomendacion")
+        if seccion not in plano
+    )
+    if not any(verbo in plano for verbo in ("comprar", "no comprar", "esperar")):
+        problemas.append("no hay recomendacion explicita (comprar / no comprar / esperar)")
+    tablas = sum(1 for linea in doc.splitlines() if linea.startswith("|---"))
+    if tablas < 4:
+        problemas.append(f"{tablas} tablas, R141 pide cuatro")
+    if problemas:
+        return _falla("regla 141", "la decision de hardware no tiene cifra", problemas)
+    print(f"  . hardware: 4 tablas y recomendacion explicita en {len(doc.splitlines())} lineas")
+    return True
+
+
+COMPROBACIONES_TABLERO_R135 = (
+    ("regla 135 · tablero por producto", _tablero_ordenado_por_producto),
+)
+COMPROBACIONES_FUENTE_VIGENTE_R136 = (("regla 136 · fuente vigente", _fuente_vigente),)
+COMPROBACIONES_ANTIGUEDAD_R137 = (("regla 137 · antiguedad de la fuente", _antiguedad_fuente),)
+COMPROBACIONES_INSTRUMENTO_R138 = (("regla 138 · instrumento declarado", _instrumento_declarado),)
+COMPROBACIONES_LATENCIA_RANGO_R139 = (("regla 139 · latencia con rango", _latencia_rango),)
+COMPROBACIONES_CONSULTA_R140 = (("regla 140 · consulta adaptativa", _consulta_adaptativa),)
+COMPROBACIONES_HARDWARE_R141 = (("regla 141 · decision de hardware", _hardware_decision),)
+
+
 COMPROBACIONES_COMMIT_FASE_R128 = (("regla 128 · un commit por fase", regla_128_commit_por_fase),)
 COMPROBACIONES_CONSTANCIA_R129 = (("regla 129 · libro de obra", regla_129_constancia),)
 COMPROBACIONES_TRASPASO_R130 = (("regla 130 · traspaso probado", regla_130_traspaso),)
@@ -5421,6 +5772,34 @@ def main() -> int:
         "--solo-verificacion-celulas": (
             COMPROBACIONES_VERIFICACION_CELULAS,
             "la verificacion cruza celulas · ADR 0167 (R95)",
+        ),
+        "--solo-tablero-ordenado": (
+            COMPROBACIONES_TABLERO_R135,
+            "tablero por margen x antiguedad · ADR 0175 (R135)",
+        ),
+        "--solo-fuente-vigente": (
+            COMPROBACIONES_FUENTE_VIGENTE_R136,
+            "ninguna fuente con instrumento retirado · ADR 0174 (R136)",
+        ),
+        "--solo-antiguedad-fuente": (
+            COMPROBACIONES_ANTIGUEDAD_R137,
+            "antiguedad de la fuente declarada · ADR 0175 (R137)",
+        ),
+        "--solo-instrumento-declarado": (
+            COMPROBACIONES_INSTRUMENTO_R138,
+            "re-medir con otro instrumento se declara · ADR 0176 (R138)",
+        ),
+        "--solo-latencia-rango": (
+            COMPROBACIONES_LATENCIA_RANGO_R139,
+            "latencia con 5 corridas y rango · ADR 0177 (R139)",
+        ),
+        "--solo-consulta-adaptativa": (
+            COMPROBACIONES_CONSULTA_R140,
+            "consulta adaptativa · ADR 0177 (R140)",
+        ),
+        "--solo-hardware-decision": (
+            COMPROBACIONES_HARDWARE_R141,
+            "decision de hardware con cifra · ADR 0178 (R141)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

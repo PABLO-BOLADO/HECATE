@@ -44,12 +44,15 @@ ESTADOS = {"cerrado", "falsado", "propuesta_con_adr"}
 #: `docs/operations/fase-N-closures-vNN.md` -> el acta de la fase. Se prueban de la ronda mas nueva
 #: a la mas vieja: una ronda nueva no puede romper la comprobacion de las anteriores, y una fase que
 #: existe en dos rondas se lee de la ultima, que es la vigente.
-ACTAS = tuple(f"docs/operations/fase-{{n}}-closures-v{v}.md" for v in (89, 88))
+#: Plantillas de nombre del acta, **de la ronda mas nueva a la mas vieja**. La ronda nueva se anade
+#: a la cabeza o el script no la encuentra y se niega a validar la fase: paso en la ronda 90, donde
+#: esta tupla seguia diciendo `(89, 88)` y el acta `-v90` existia sin que nadie la mirara.
+ACTAS = tuple(f"docs/operations/fase-{{n}}-closures-v{v}.md" for v in (90, 89, 88))
 
 #: La ronda que este script tiene que vigilar. Si el acta que encuentra **no es de esta ronda**, se
 #: niega: el fallback a la ronda anterior existe para no romper las fases ya cerradas, no para
 #: validar una fase nueva contra el libro de otro ano. Ver el comentario largo en `main`.
-RONDA_VIGENTE = "v89"
+RONDA_VIGENTE = "v90"
 
 
 def _plano(texto: str) -> str:

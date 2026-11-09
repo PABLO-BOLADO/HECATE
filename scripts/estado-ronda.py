@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-LEDGER = RAIZ / "rounds" / "v89" / "ledger.json"
+LEDGER = RAIZ / "rounds" / "v90" / "ledger.json"
 
 
 def cargar() -> dict:

@@ -37,7 +37,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-LEDGER = RAIZ / "rounds" / "v89" / "ledger.json"
+LEDGER = RAIZ / "rounds" / "v90" / "ledger.json"
 
 #: Los cinco estados que R131 prohibe. En mayusculas a proposito: `check-rules.py` los busca asi en
 #: este fichero para comprobar que la lista no se ha vaciado sin decirlo.

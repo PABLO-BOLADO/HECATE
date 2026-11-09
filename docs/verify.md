@@ -173,8 +173,15 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 111 | La **condición de un ítem se deriva ejecutando su fórmula** (Regla 133). | `python scripts/check-rules.py --solo-condicion-derivada` reejecuta `rampa-ticks.py` y exige 44/61 y 33/61. |
 | 112 | El **cuello se nombra con su tabla**, y la tabla manda (Regla 134). | `python scripts/check-rules.py --solo-cuello-con-tabla` exige el coste 0,1473 y 0,0912 y cuatro candidatos. |
 | 113 | La **verificación cruza células**: una sola célula no es intersticio (R95 aplicada). | `python scripts/check-rules.py --solo-verificacion-celulas` exige `celulas_usadas` por tarea y cero lecturas de la referencia. |
+| 114 | El **tablero se ordena por `margen × antigüedad`**, no por margen (Regla 135). | `python scripts/check-rules.py --solo-tablero-ordenado` exige el producto y que los tres primeros puestos citen el mismo fichero. |
+| 115 | **Ningún ítem se alimenta de un instrumento retirado**: los siete marcados están nombrados en un ADR (Regla 136). | `python scripts/check-rules.py --solo-fuente-vigente` falla si un ítem con `retirada` no aparece en ningún ADR. |
+| 116 | La **antigüedad de la fuente se declara y se calcula**, no se escribe a mano (Regla 137). | `python scripts/check-rules.py --solo-antiguedad-fuente` exige ronda de medición e instrumento en los 25 ítems. |
+| 117 | **Re-medir con otro instrumento no es re-medir una falsación**: los dos instrumentos viajan juntos (Regla 138). | `python scripts/check-rules.py --solo-instrumento-declarado` falla si un artefacto declara uno solo. |
+| 118 | La **latencia se mide con 5 corridas** y publica mediana, rango y Δ mínima detectable (Regla 139). | `python scripts/check-rules.py --solo-latencia-rango` exige las cinco y la Δ mínima. |
+| 119 | La **consulta la decide el tejido**, no `CONSULTADAS = 3`, y la ablación lo prueba (Regla 140). | `python scripts/check-rules.py --solo-consulta-adaptativa` exige tabla por `k`, ablación y la función en `runtime/`. |
+| 120 | El **camino al hardware se decide con cifra**: cuatro tablas y una recomendación explícita (Regla 141). | `python scripts/check-rules.py --solo-hardware-decision` exige las cuatro secciones y el verbo de la recomendación. |
 
-Y los pasos 100–113 existen por una razón que no es técnica: **un proceso que impide trabajar se
+Y los pasos 100–120 existen por una razón que no es técnica: **un proceso que impide trabajar se
 abandona**. Los 99 anteriores medían el sistema y la verdad de lo que se dice de él; estos catorce
 miden **si el instrumento de medida y el proceso que lo ejecuta se sostienen**:
 
@@ -328,8 +335,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **108**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **106**. Con los dos a `1`, quedan **101**. |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **115**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **113**. Con los dos a `1`, quedan **107**. |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

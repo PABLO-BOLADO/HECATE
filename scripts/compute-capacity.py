@@ -269,6 +269,187 @@ ORDEN_DIMENSIONES = (
 )
 
 
+#: Ronda que se esta midiendo. `rondas_de_antiguedad` se calcula contra ella (R137), **no** se
+#: escribe a mano en cada item: una antiguedad escrita por una persona caduca en silencio, que es
+#: exactamente el defecto que la ronda 90 encontro (tres items leyendo de la `v3.6.0` sin que nada
+#: lo dijera).
+RONDA_ACTUAL = 90
+
+#: Rondas a partir de las cuales un artefacto se considera `stale` (R137.3) y entra con prioridad
+#: maxima en el tablero de R135.
+ANTIGUEDAD_STALE = 3
+
+
+@dataclass(frozen=True)
+class Procedencia:
+    """De donde sale un item y con que se midio (R135, R136, R137).
+
+    `retirada` no es un booleano: lleva **el motivo escrito**, porque un `retirada: true` que no
+    dice cual es el instrumento vigente no permite re-medir nada. Un item marcado se re-mide antes
+    de usarlo para cualquier decision de release (R136.2).
+    """
+
+    ronda_de_medicion: int
+    instrumento: str
+    retirada: str | None = None
+
+    @property
+    def antiguedad(self) -> int:
+        """Rondas transcurridas desde la medicion. Calculada, nunca declarada."""
+        return max(0, RONDA_ACTUAL - self.ronda_de_medicion)
+
+    @property
+    def stale(self) -> bool:
+        """Si la fuente tiene mas antiguedad de la que R137 tolera."""
+        return self.antiguedad > ANTIGUEDAD_STALE
+
+
+#: Motivo comun de los cuatro items que leen del juez de embeddings.
+_RETIRADA_JUEZ = (
+    "mismo juez retirado que calidad_del_banco (R84/R96); el artefacto lo declara "
+    "en su campo `juez`"
+)
+
+#: Procedencia de los veinticinco items. **Es la declaracion, no la medicion:** la fase 1 de la
+#: ronda 90 la audita item por item contra el artefacto (`auditoria-fuentes-v90.md`).
+#:
+#: Las rondas se derivaron del **ultimo commit** de cada artefacto y del tag que lo contiene, no de
+#: la memoria: `git log -1 --format=%h -- examples/<f>` + `git describe --tags --abbrev=0 <c>`, y
+#: el mapa version -> ronda sale de los ADR de release (v4.1.2 = 77, v4.0.3 = 72, v4.0.2 = 71).
+#: `policies-ab-v39.json` se commiteo en `a9cbd43`, que es el estado final de la ronda 57, y sus
+#: tiempos son de la generacion de la `v3.6.0` = ronda 51: por eso dos items dicen 51 y uno 57.
+#:
+#: Los siete items con `retirada` son el hallazgo de la ronda. El enunciado contaba tres (los de
+#: `policies-ab-v39.json`, 0,13 de peso); al auditar aparecio un **segundo** artefacto con el mismo
+#: juez —`intelligence-scaling.json`, otros cuatro items— y el peso medido es **0,25**, no 0,13.
+PROCEDENCIA: dict[str, Procedencia] = {
+    "calidad_del_banco": Procedencia(
+        ronda_de_medicion=57,
+        instrumento="juez de 1 componente (all-MiniLM-L6-v2, coseno, corte 0,7)",
+        retirada=(
+            "R84/R96: el juez vigente tiene tres componentes (correccion 40, razonamiento 40, "
+            "calibracion 20) y este mide coseno, que es acuerdo y no correccion. NO por el loro: "
+            "las 140 de 140 del ADR 0033 son de MockEvaluator; este juez dio 0 de 140 y se adopto "
+            "en la ronda 57 por ser el mejor de los cuatro (ADR 0034). La retirada llega en la 82"
+        ),
+    ),
+    "tareas_compuestas_resueltas": Procedencia(
+        ronda_de_medicion=78,
+        instrumento="juez de 3 componentes sobre banco compuesto (tejido_resuelve x bancos)",
+    ),
+    "tests_en_verde": Procedencia(
+        ronda_de_medicion=90,
+        instrumento="scripts/verify.sh, la puerta de esta misma ronda",
+    ),
+    "supervivencia_al_fallo": Procedencia(
+        ronda_de_medicion=72,
+        instrumento="scripts/measure-failover.py (route-d-failover.json)",
+    ),
+    "estabilidad_de_la_politica": Procedencia(
+        ronda_de_medicion=71,
+        instrumento="cargo test four_metrics metrica_30_estabilidad_del_bandido",
+    ),
+    "interfaces_de_primera": Procedencia(
+        ronda_de_medicion=90,
+        instrumento="arbol de fuentes: impl TransportStream por interfaz",
+    ),
+    "nodos_fisicos": Procedencia(
+        ronda_de_medicion=90,
+        instrumento="uname -a real documentado por placa (R15)",
+    ),
+    "tokens_por_tarea": Procedencia(
+        ronda_de_medicion=51,
+        instrumento="generacion original de la v3.6.0, NO repetida",
+        retirada=(
+            "el propio artefacto dice «NO repetida»: otro pool, otra politica y otro juez. "
+            "El ADR 0097 anade que una sola corrida publica el estado termico, no el coste"
+        ),
+    ),
+    "latencia_p50": Procedencia(
+        ronda_de_medicion=51,
+        instrumento="generacion original de la v3.6.0, NO repetida",
+        retirada=(
+            "misma fuente que tokens_por_tarea: tiempos de la v3.6.0 sin repetir, con un rango "
+            "medido del 21,2 % en once corridas identicas (ADR 0097). R139 exige 5 y rango"
+        ),
+    ),
+    "falsaciones_con_artefacto": Procedencia(
+        ronda_de_medicion=90,
+        instrumento="scripts/audit-tickets.py",
+    ),
+    "cero_huerfanos": Procedencia(
+        ronda_de_medicion=90,
+        instrumento="scripts/audit-tickets.py",
+    ),
+    "ttft_p50": Procedencia(
+        ronda_de_medicion=77,
+        instrumento="scripts/measure-api-latency.py (mediana de 3, api-latency.json)",
+    ),
+    "e2e_100": Procedencia(
+        ronda_de_medicion=77,
+        instrumento="scripts/measure-api-latency.py (api-latency.json)",
+    ),
+    "e2e_500": Procedencia(
+        ronda_de_medicion=77,
+        instrumento="scripts/measure-api-latency.py (api-latency.json)",
+    ),
+    "overhead_hecate": Procedencia(
+        ronda_de_medicion=77,
+        instrumento="scripts/measure-api-latency.py (api-latency.json)",
+    ),
+    "streaming_first": Procedencia(
+        ronda_de_medicion=77,
+        instrumento="scripts/measure-api-latency.py (api-latency.json)",
+    ),
+    "throughput": Procedencia(
+        ronda_de_medicion=77,
+        instrumento="scripts/measure-api-latency.py (api-latency.json)",
+    ),
+    "acierto_del_banco": Procedencia(
+        ronda_de_medicion=72,
+        instrumento="juez de 1 componente (all-MiniLM-L6-v2) sobre intelligence-scaling.json",
+        retirada=_RETIRADA_JUEZ,
+    ),
+    "calibracion": Procedencia(
+        ronda_de_medicion=72,
+        instrumento="juez de 1 componente (all-MiniLM-L6-v2) sobre intelligence-scaling.json",
+        retirada=_RETIRADA_JUEZ,
+    ),
+    "cobertura_de_categorias": Procedencia(
+        ronda_de_medicion=72,
+        instrumento="juez de 1 componente (all-MiniLM-L6-v2) sobre intelligence-scaling.json",
+        retirada=_RETIRADA_JUEZ,
+    ),
+    "robustez_en_dificil": Procedencia(
+        ronda_de_medicion=72,
+        instrumento="juez de 1 componente (all-MiniLM-L6-v2) sobre intelligence-scaling.json",
+        retirada=_RETIRADA_JUEZ,
+    ),
+    "capacidad_solo_tejido": Procedencia(
+        ronda_de_medicion=87,
+        instrumento="medicion del eje sobre banco ciego sellado (eje-capacidad-v87.json)",
+    ),
+    "cobertura_coste": Procedencia(
+        ronda_de_medicion=86,
+        instrumento=(
+            "medicion del eje con el numerador recableado a sintesis_por_tipo (R113). El v87 "
+            "existe y esta `superado_por` el v86 a proposito: solo el v86 lleva el recableado"
+        ),
+    ),
+    "coherencia": Procedencia(
+        ronda_de_medicion=87,
+        instrumento="medicion del eje sobre banco ciego sellado (eje-coherencia-v87.json)",
+    ),
+    "versatilidad": Procedencia(
+        ronda_de_medicion=87,
+        instrumento=(
+            "medicion del eje sobre banco ciego sellado (eje-versatilidad-v87.json). El v89 mide "
+            "0,2000 con otro instrumento y NO esta cableado: es cambio de regimen y va con ADR"
+        ),
+    ),
+}
+
+
 @dataclass(frozen=True)
 class Item:
     """Una fila de la tabla: que se mide, cuanto pesa, cuanto vale y de donde sale."""
@@ -277,11 +458,33 @@ class Item:
     peso: float
     estado: float
     fuente: str
+    procedencia: Procedencia
 
     @property
     def aportacion(self) -> float:
         """Cuanto suma este item al total, ya ponderado."""
         return self.peso * self.estado
+
+    @property
+    def margen(self) -> float:
+        """Puntos de capacidad que quedan por ganar en este item (R135)."""
+        return self.peso * (1.0 - self.estado) * 100.0
+
+    @property
+    def producto_para_el_tablero(self) -> float:
+        """`margen x antiguedad`, la clave de orden de R135."""
+        return self.margen * self.procedencia.antiguedad
+
+
+def procedencia_de(clave: str) -> Procedencia:
+    """La procedencia declarada de un item, con un mensaje util si falta.
+
+    Un item sin procedencia es un item cuya fuente no se puede auditar, y R137 lo prohibe. Se sale
+    con codigo 1 en vez de suponer una ronda: suponerla seria declarar una antiguedad inventada.
+    """
+    if clave not in PROCEDENCIA:
+        sys.exit(f"x el item `{clave}` no declara su procedencia en PROCEDENCIA (R137)")
+    return PROCEDENCIA[clave]
 
 
 def leer_json(ruta: Path) -> dict:
@@ -755,7 +958,13 @@ def calcular() -> list[Item]:
     estados.update(medida_de_manifestacion())
 
     return [
-        Item(clave=clave, peso=PESOS[clave], estado=acotar(estado), fuente=fuente)
+        Item(
+            clave=clave,
+            peso=PESOS[clave],
+            estado=acotar(estado),
+            fuente=fuente,
+            procedencia=procedencia_de(clave),
+        )
         for clave, (estado, fuente) in estados.items()
     ]
 
@@ -865,12 +1074,17 @@ def publicar_json(items: list[Item], total: float) -> None:
     procedencia por eje. Sin lo primero, el JSON no sirve para recalcular; sin lo segundo, no sirve
     para auditar el concepto.
 
+    Desde la ronda 90 lleva además **la procedencia de cada ítem** (R135, R136, R137): `margen`,
+    `rondas_de_antiguedad`, `instrumento_de_la_fuente`, `fuente_retirada` y `stale`. Sin esos cinco
+    campos el tablero se ordenaba por margen y ponía en cabeza los ítems que no se podían mover.
+
     Args:
         items: Los ítems con su peso y su estado.
         total: La capacidad en tanto por ciento.
     """
     salida = {
         "capacidad": round(total, 2),
+        "ronda_actual": RONDA_ACTUAL,
         "items": [
             {
                 "clave": item.clave,
@@ -878,7 +1092,16 @@ def publicar_json(items: list[Item], total: float) -> None:
                 "peso": item.peso,
                 "estado": round(item.estado, 6),
                 "aporta": round(item.aportacion, 6),
+                "margen": round(item.margen, 4),
                 "fuente": item.fuente,
+                # R135 / R136 / R137: la procedencia, que antes vivia solo en la cabeza de quien
+                # habia leido la cabecera del artefacto.
+                "rondas_de_antiguedad": item.procedencia.antiguedad,
+                "instrumento_de_la_fuente": item.procedencia.instrumento,
+                "fuente_retirada": item.procedencia.retirada is not None,
+                "fuente_retirada_motivo": item.procedencia.retirada,
+                "stale": item.procedencia.stale,
+                "margen_por_antiguedad": round(item.producto_para_el_tablero, 2),
             }
             for item in items
         ],
