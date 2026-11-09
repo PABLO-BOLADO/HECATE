@@ -1,0 +1,994 @@
+{
+  "tareas": 20,
+  "celdas": [
+    {
+      "id": "qwen2.5-0.5b",
+      "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "qwen2.5-coder-0.5b",
+      "fichero": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-360m",
+      "fichero": "SmolLM2-360M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen2.5-3b",
+      "fichero": "qwen2.5-3b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-135m",
+      "fichero": "SmolLM2-135M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "llama-3.2-3b",
+      "fichero": "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+    }
+  ],
+  "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+  "veredicto": "pendiente",
+  "filas": [
+    {
+      "tarea": "r01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El siguiente número en la serie es 40.",
+      "confianza": 0.722008,
+      "ms": 722.8,
+      "tokens": 12
+    },
+    {
+      "tarea": "r02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El siguiente número en la serie es 81.",
+      "confianza": 0.746304,
+      "ms": 641.7,
+      "tokens": 12
+    },
+    {
+      "tarea": "r03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El tren sale a las 9:15 y dura 2 h 50 min. Por lo tanto, llega a las 11:15.",
+      "confianza": 0.836389,
+      "ms": 1875.0,
+      "tokens": 37
+    },
+    {
+      "tarea": "r04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "30 numeros de 1 a 100 son múltiplos de 3, y 70 numeros de 1 a 100 son múltiplos de 5.",
+      "confianza": 0.817605,
+      "ms": 2125.0,
+      "tokens": 43
+    },
+    {
+      "tarea": "r05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Si 3 maquinas hacen 3 piezas en 3 minutos, entonces cada máquina hace 1 pieza en 3 minutos. Si 9 maquinas hacen 9 piezas en 9 minutos, entonces cada pieza se hace en 3 minutos.",
+      "confianza": 0.745198,
+      "ms": 2846.8,
+      "tokens": 57
+    },
+    {
+      "tarea": "r06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El caracol sube 3 m de día y resbala 2 m de noche, por lo que sale 3 m - 2 m = 1 m de cada día. Si el pozo tiene 10 m, el caracol sale 10 m / 1 m = 10 días.",
+      "confianza": 0.75376,
+      "ms": 3475.7,
+      "tokens": 70
+    },
+    {
+      "tarea": "r07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Si 5 obreros hacen una obra en 12 días, entonces 15 obreros hacerían en 12/5 = 2.4 dias.",
+      "confianza": 0.773038,
+      "ms": 1822.4,
+      "tokens": 36
+    },
+    {
+      "tarea": "r08",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Hay 8 apretones de manos entre 8 personas si todas se saludan una vez.",
+      "confianza": 0.823962,
+      "ms": 1065.6,
+      "tokens": 21
+    },
+    {
+      "tarea": "r09",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un reloj se adelanta 3 minutos cada hora, por lo que en un día se adelanta 360 minutos.",
+      "confianza": 0.788012,
+      "ms": 1506.5,
+      "tokens": 29
+    },
+    {
+      "tarea": "r10",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Probabilidad de sacar una bola roja: 4/10 = 20%",
+      "confianza": 0.796985,
+      "ms": 1163.9,
+      "tokens": 21
+    },
+    {
+      "tarea": "r11",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "En una cuadricula de 3 x 3, hay 9 cuadrados.",
+      "confianza": 0.89863,
+      "ms": 1108.3,
+      "tokens": 20
+    },
+    {
+      "tarea": "r12",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Si hoy es martes, dentro de 100 días, será el viernes.",
+      "confianza": 0.677957,
+      "ms": 1059.3,
+      "tokens": 20
+    },
+    {
+      "tarea": "r13",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El padre doblería 30 años.",
+      "confianza": 0.533179,
+      "ms": 662.3,
+      "tokens": 11
+    },
+    {
+      "tarea": "r14",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "30",
+      "confianza": 0.268705,
+      "ms": 240.0,
+      "tokens": 3
+    },
+    {
+      "tarea": "r15",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La mas pesada pesa 30 kg.",
+      "confianza": 0.781744,
+      "ms": 691.6,
+      "tokens": 12
+    },
+    {
+      "tarea": "r16",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un octogono tiene 8 diagonales.",
+      "confianza": 0.93456,
+      "ms": 575.1,
+      "tokens": 11
+    },
+    {
+      "tarea": "r17",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La capacidad del deposito inicial es 5 litros.",
+      "confianza": 0.573055,
+      "ms": 746.3,
+      "tokens": 13
+    },
+    {
+      "tarea": "r18",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "5 años son bisiestos.",
+      "confianza": 0.512344,
+      "ms": 492.7,
+      "tokens": 9
+    },
+    {
+      "tarea": "r19",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El mayor de los tres números consecutivos que suman 72 es 72.",
+      "confianza": 0.814163,
+      "ms": 1073.4,
+      "tokens": 21
+    },
+    {
+      "tarea": "r20",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Suponiendo que el pantalon cuesta x EUR, entonces la camisa cuesta x + 20% de x, que es 1.20x EUR. \n\nEn este caso, el total de 220 EUR es igual a la suma de x y 1.20x, que es 220. \n\nEntonces, 1.20x = 220, y x = 220 /",
+      "confianza": 0.692686,
+      "ms": 4729.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "r01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El siguiente número en la secuencia es 30.",
+      "confianza": 0.679328,
+      "ms": 752.8,
+      "tokens": 13
+    },
+    {
+      "tarea": "r02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El siguiente número en la secuencia es 81.",
+      "confianza": 0.716374,
+      "ms": 706.6,
+      "tokens": 13
+    },
+    {
+      "tarea": "r03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El tren llega a las 9:45.",
+      "confianza": 0.693806,
+      "ms": 752.6,
+      "tokens": 13
+    },
+    {
+      "tarea": "r04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "25",
+      "confianza": 0.303936,
+      "ms": 245.5,
+      "tokens": 3
+    },
+    {
+      "tarea": "r05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para resolver este problema, necesitamos entender la relación entre las piezas y las maquinas. Si 3 maquinas hacen 3 piezas en 3 minutos, entonces cada maquina hace 1 pieza en 3 minutos.\n\nPara calcular cuánto tardan 9 maquinas en 9 piezas, necesitamos dividir el número de piezas por el número de maquinas:\n\n\\[ \\text{Tardanza} = \\",
+      "confianza": 0.727284,
+      "ms": 4715.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "r06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para calcular cuántos días sale, necesitaríamos dividir la altura del pozo por la altura que sube y resbala en un día. Aquí te dejo la explicación:\n\n1. Altura del pozo: 10 m\n2. Altura que sube en un día: 3 m\n3. Altura que resbala en un día: 2 m\n\nPara calcular cuántos días sale, dividimos",
+      "confianza": 0.696188,
+      "ms": 4775.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "r07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para calcular cuántos días tardan 15 obreros, podemos usar la fórmula:\n\n\\[ \\text{Días tardados} = \\frac{\\text{Número de obreros}}{\\text{Días por obrero}} \\]\n\nEn este caso, 5 obreros hacen una obra en 12 días. Por lo tanto, si 15 obreros hacen la obra en 12 días, entonces:\n\n\\[ \\text{D",
+      "confianza": 0.781289,
+      "ms": 13002.4,
+      "tokens": 96,
+      "reintentada": true
+    },
+    {
+      "tarea": "r08",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "8 personas tienen 8 apretones de manos.",
+      "confianza": 0.621217,
+      "ms": 2539.3,
+      "tokens": 12
+    },
+    {
+      "tarea": "r09",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un reloj se adelanta 3 minutos cada hora. Por lo tanto, en un día, se adelanta:\n\n3 minutos/hora × 24 horas/día = 72 minutos/día",
+      "confianza": 0.771615,
+      "ms": 3342.8,
+      "tokens": 44
+    },
+    {
+      "tarea": "r10",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La probabilidad de sacar una bola roja en una urna con 4 bolas rojas y 6 azules es de 4/10 = 0.4. Para convertir esta probabilidad a porcentaje, multiplicamos por 100.",
+      "confianza": 0.762145,
+      "ms": 19358080.0,
+      "tokens": 58
+    },
+    {
+      "tarea": "r11",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "En una cuadricula de 3 x 3, hay 9 cuadrados.",
+      "confianza": 0.936223,
+      "ms": 7237.5,
+      "tokens": 20
+    },
+    {
+      "tarea": "r12",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El día de la semana dentro de 100 días será martes.",
+      "confianza": 0.748608,
+      "ms": 1174.7,
+      "tokens": 17
+    },
+    {
+      "tarea": "r13",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para determinar cuántos años lo doblara, necesitaríamos sumar los años de ambos padres:\n\n40 años + 10 años = 50 años\n\nPor lo tanto, lo doblara en 50 años.",
+      "confianza": 0.713257,
+      "ms": 1699059.8,
+      "tokens": 54
+    },
+    {
+      "tarea": "r14",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "200 - 1 = 199",
+      "confianza": 0.563119,
+      "ms": 1518.0,
+      "tokens": 12
+    },
+    {
+      "tarea": "r15",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La caja pesa 12 kg más que la otra y entre ellas suman 30 kg. Por lo tanto, la caja más pesada pesa:\n\n12 kg + 12 kg = 24 kg",
+      "confianza": 0.772371,
+      "ms": 3254.3,
+      "tokens": 50
+    },
+    {
+      "tarea": "r16",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un octogono tiene 8 diagonales.",
+      "confianza": 0.955036,
+      "ms": 680.9,
+      "tokens": 11
+    },
+    {
+      "tarea": "r17",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para calcular la capacidad del deposito, necesitamos seguir estos pasos:\n\n1. **Determinar la capacidad original del deposito:**\n   El deposito está a \\(\\frac{2}{5}\\) de su capacidad. Esto significa que el deposito tiene una capacidad de:\n   \\[\n   \\text{Capacidad original} = \\frac{2}{5} \\times \\text{Capacidad}\n   \\]\n\n2. **Anadir 6",
+      "confianza": 0.746212,
+      "ms": 6066.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "r18",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "5 años tiene 365 días.",
+      "confianza": 0.736177,
+      "ms": 597.4,
+      "tokens": 10
+    },
+    {
+      "tarea": "r19",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para encontrar el mayor número consecutivo sumando 72, podemos establecer una ecuación lineal:\n\n\\[ x + (x + 1) + (x + 2) = 72 \\]\n\nExpandemos la ecuación:\n\n\\[ 3x + 3 = 72 \\]\n\nSustituyendo 3 por 3 en la ecuación:\n\n\\[ 3x + 3 = 72 \\]\n",
+      "confianza": 0.751839,
+      "ms": 5237.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "r20",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para calcular el precio del pantalon, necesitamos entender la relación entre la camisa y el pantalon. La camisa cuesta un 20% más que el pantalon, y entre ellas suman 220 EUR.\n\n1. Definimos las variables:\n   - Let \\( P \\) ser el precio del pantalon.\n   - Let \\( C \\) ser el precio de la camisa.\n\n2. La relación entre las dos es:\n",
+      "confianza": 0.73629,
+      "ms": 5070.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "r01",
+      "celda": "smollm2-360m",
+      "respuesta": "El primer numero en la lista es 2.",
+      "confianza": 0.538662,
+      "ms": 784.5,
+      "tokens": 13
+    },
+    {
+      "tarea": "r02",
+      "celda": "smollm2-360m",
+      "respuesta": "El siguiente número: 81.",
+      "confianza": 0.602748,
+      "ms": 825.7,
+      "tokens": 15
+    },
+    {
+      "tarea": "r03",
+      "celda": "smollm2-360m",
+      "respuesta": "El viaje de la tren es una hora más larga, ya que el viaje dura 2 h 50 min.",
+      "confianza": 0.481471,
+      "ms": 1760.1,
+      "tokens": 32
+    },
+    {
+      "tarea": "r04",
+      "celda": "smollm2-360m",
+      "respuesta": "Los numeros de 1 a 100 que son multiplos de 3 o de 5 son 33 y 65, porque 33 es multiplo de 3 y 65 es multiplo de 5.",
+      "confianza": 0.696917,
+      "ms": 2777.0,
+      "tokens": 54
+    },
+    {
+      "tarea": "r05",
+      "celda": "smollm2-360m",
+      "respuesta": "En este caso, 3 maquinas hacen 3 piezas en 3 minutos. Esto significa que cada maquina también también hacen 3 piezas en 3 minutos.",
+      "confianza": 0.703981,
+      "ms": 3133.4,
+      "tokens": 59
+    },
+    {
+      "tarea": "r06",
+      "celda": "smollm2-360m",
+      "respuesta": "En cuanto tiempo puedes salir de un pozo de 10 m, puedes salir de 30000000000000000000000000000000000000000000000000000000000000000000",
+      "confianza": 0.732007,
+      "ms": 4984.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "r07",
+      "celda": "smollm2-360m",
+      "respuesta": "En este caso, 15 obreros tardan 15 dias.",
+      "confianza": 0.589744,
+      "ms": 1153.0,
+      "tokens": 21
+    },
+    {
+      "tarea": "r08",
+      "celda": "smollm2-360m",
+      "respuesta": "En este caso, no hay diferencia entre las apretones de manos de 8 personas. La salud de cada persona es igual, y cada persona saluda cada otra.",
+      "confianza": 0.505019,
+      "ms": 2513.7,
+      "tokens": 47
+    },
+    {
+      "tarea": "r09",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuando un reloj se adelanta 3 minutos cada hora, en un dia, se adelanta 30 minutos.",
+      "confianza": 0.700201,
+      "ms": 1852.3,
+      "tokens": 34
+    },
+    {
+      "tarea": "r10",
+      "celda": "smollm2-360m",
+      "respuesta": "En una urna hay 4 bolas rojas y 6 azules. Si se pueden sacar 4 bolas rojas y 6 bolas azules, la probabilidad de sacar roja será 4/10 = 40%.",
+      "confianza": 0.663304,
+      "ms": 3182.5,
+      "tokens": 61
+    },
+    {
+      "tarea": "r11",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuando se dice que cuadrados hay en una cuadricula de 3 x 3, se dice que hay 9 cuadrados en total.",
+      "confianza": 0.562522,
+      "ms": 1900.2,
+      "tokens": 36
+    },
+    {
+      "tarea": "r12",
+      "celda": "smollm2-360m",
+      "respuesta": "Día de la semana.",
+      "confianza": 0.446315,
+      "ms": 498.5,
+      "tokens": 8
+    },
+    {
+      "tarea": "r13",
+      "celda": "smollm2-360m",
+      "respuesta": "Lo doblara en cuanto lo hace en 10 anos.",
+      "confianza": 0.417122,
+      "ms": 1023.7,
+      "tokens": 18
+    },
+    {
+      "tarea": "r14",
+      "celda": "smollm2-360m",
+      "respuesta": "En este caso, no hay numeros entre 1 y 200 que contienen el digito 7.",
+      "confianza": 0.752978,
+      "ms": 1683.3,
+      "tokens": 30
+    },
+    {
+      "tarea": "r15",
+      "celda": "smollm2-360m",
+      "respuesta": "La mas pesada pesa 12 kg mas que la otro.",
+      "confianza": 0.623598,
+      "ms": 1032.9,
+      "tokens": 17
+    },
+    {
+      "tarea": "r16",
+      "celda": "smollm2-360m",
+      "respuesta": "Un octogono tiene 8 diagonales.",
+      "confianza": 0.718923,
+      "ms": 668.9,
+      "tokens": 12
+    },
+    {
+      "tarea": "r17",
+      "celda": "smollm2-360m",
+      "respuesta": "El capacidad en litros es 4/5 - 2/5 = 4/5 - 2/5 = 2/5.",
+      "confianza": 0.594253,
+      "ms": 1855.2,
+      "tokens": 33
+    },
+    {
+      "tarea": "r18",
+      "celda": "smollm2-360m",
+      "respuesta": "En 5 anos, uno de ellos es bisiesto.",
+      "confianza": 0.716162,
+      "ms": 1005.8,
+      "tokens": 17
+    },
+    {
+      "tarea": "r19",
+      "celda": "smollm2-360m",
+      "respuesta": "El mayor es 72.",
+      "confianza": 0.687399,
+      "ms": 486.3,
+      "tokens": 8
+    },
+    {
+      "tarea": "r20",
+      "celda": "smollm2-360m",
+      "respuesta": "El pantalon es una camisa de 20 % menos de 200 EUR.",
+      "confianza": 0.472272,
+      "ms": 1254.2,
+      "tokens": 22
+    },
+    {
+      "tarea": "r01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "42",
+      "confianza": 0.997897,
+      "ms": 783.9,
+      "tokens": 3
+    },
+    {
+      "tarea": "r02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "81",
+      "confianza": 0.997357,
+      "ms": 540.2,
+      "tokens": 3
+    },
+    {
+      "tarea": "r03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El tren llega a las 11:55.",
+      "confianza": 0.975549,
+      "ms": 1913.0,
+      "tokens": 14
+    },
+    {
+      "tarea": "r04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Hay 16 números múltiplos de 3 o 5 entre 1 y 100.",
+      "confianza": 0.856343,
+      "ms": 3311.6,
+      "tokens": 25
+    },
+    {
+      "tarea": "r05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "9 piezas en 9 minutos.",
+      "confianza": 0.855244,
+      "ms": 1431.0,
+      "tokens": 9
+    },
+    {
+      "tarea": "r06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El caracol sube 1 m en 2 días (3 m de subida - 2 m de resbalón). Después de 8 días, sube 8 m. El 9º día lo sube completamente y sale del pozo. Respuesta: 9 días.",
+      "confianza": 0.828386,
+      "ms": 8342.6,
+      "tokens": 63
+    },
+    {
+      "tarea": "r07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "12/15 = 4/5\nEntonces 15 obreros tardan 4 días.",
+      "confianza": 0.853799,
+      "ms": 3335.7,
+      "tokens": 25
+    },
+    {
+      "tarea": "r08",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Hay 28 apretones de manos.",
+      "confianza": 0.938294,
+      "ms": 1543.0,
+      "tokens": 11
+    },
+    {
+      "tarea": "r09",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Un reloj que se adelanta 3 minutos cada hora se adelanta 120 minutos en un día (24 horas).",
+      "confianza": 0.904522,
+      "ms": 3803.0,
+      "tokens": 30
+    },
+    {
+      "tarea": "r10",
+      "celda": "qwen2.5-3b",
+      "respuesta": "40%",
+      "confianza": 0.626664,
+      "ms": 751.7,
+      "tokens": 4
+    },
+    {
+      "tarea": "r11",
+      "celda": "qwen2.5-3b",
+      "respuesta": "9 cuadrados",
+      "confianza": 0.775908,
+      "ms": 775.3,
+      "tokens": 5
+    },
+    {
+      "tarea": "r12",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Será un martes.",
+      "confianza": 0.845997,
+      "ms": 1187.0,
+      "tokens": 7
+    },
+    {
+      "tarea": "r13",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Dentro de 10 años el padre será 50 e el hijo 20, entonces el padre doblará la edad del hijo.",
+      "confianza": 0.891544,
+      "ms": 4150.6,
+      "tokens": 33
+    },
+    {
+      "tarea": "r14",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Hay 120 números entre 1 y 200 que no contienen el digito 7.",
+      "confianza": 0.88818,
+      "ms": 3272.6,
+      "tokens": 25
+    },
+    {
+      "tarea": "r15",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La caja más pesada pesa 21 kg.",
+      "confianza": 0.991101,
+      "ms": 2015.8,
+      "tokens": 14
+    },
+    {
+      "tarea": "r16",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Un octógono tiene 20 diagonales.",
+      "confianza": 0.991959,
+      "ms": 1613.1,
+      "tokens": 12
+    },
+    {
+      "tarea": "r17",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La capacidad es de 250 litros.",
+      "confianza": 0.868181,
+      "ms": 1781.1,
+      "tokens": 12
+    },
+    {
+      "tarea": "r18",
+      "celda": "qwen2.5-3b",
+      "respuesta": "En 5 años, si uno de ellos es bisiesto, hay 366 días.",
+      "confianza": 0.920933,
+      "ms": 2664.8,
+      "tokens": 22
+    },
+    {
+      "tarea": "r19",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El mayor de estos números consecutivos es 25.",
+      "confianza": 0.931342,
+      "ms": 1759.6,
+      "tokens": 14
+    },
+    {
+      "tarea": "r20",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El pantalon cuesta 80 EUR.",
+      "confianza": 0.896308,
+      "ms": 1604.5,
+      "tokens": 11
+    },
+    {
+      "tarea": "r01",
+      "celda": "smollm2-135m",
+      "respuesta": "La primera vez que se hace una sala de salud, es un número de 12.\n\nEn otras veces, no hay ninguno de los 12.\n\nEn otras veces, no hay ninguno de los 12.\n\nEn otras veces, no hay ninguno de los 12.\n\nEn otras veces, no",
+      "confianza": 0.51359,
+      "ms": 3876.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "r02",
+      "celda": "smollm2-135m",
+      "respuesta": "La primera vez que se hace una salida, es uno de los numeros de los numeros de la sala. La primera vez que se hace una salida, es uno de los numeros de la sala. La primera vez que se hace una salida, es uno de los numeros de la sala. La primera vez que se hace una salida, es uno de",
+      "confianza": 0.578828,
+      "ms": 3699.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "r03",
+      "celda": "smollm2-135m",
+      "respuesta": "La hora que llega es 2:50 horas.",
+      "confianza": 0.462352,
+      "ms": 710.4,
+      "tokens": 17
+    },
+    {
+      "tarea": "r04",
+      "celda": "smollm2-135m",
+      "respuesta": "La primera opción es multiplos de 3, y la segunda es multiplos de 5. La primera opción es multiplos de 3, y la segunda opción es multiplos de 5.\n\nEn este caso, la primera opción es multiplos de 3, y la segunda opción es multiplos de 5. La primera opción es multiplos de",
+      "confianza": 0.689351,
+      "ms": 3681.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "r05",
+      "celda": "smollm2-135m",
+      "respuesta": "La hora de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de la entrada de",
+      "confianza": 0.816913,
+      "ms": 3777.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "r06",
+      "celda": "smollm2-135m",
+      "respuesta": "La caracol sube 3 m de dia y resbala 2 m de noche en un pozo de 10 m.\n\nLa caracol sube 3 m de dia y resbala 2 m de noche en un pozo de 10 m.\n\nLa caracol sube 3 m de dia y resbala 2 m de noche en un pozo de 10 m",
+      "confianza": 0.839064,
+      "ms": 3831.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "r07",
+      "celda": "smollm2-135m",
+      "respuesta": "La obra en 12 dias ha sido encontrada por 12 dias.\n\nLa obra en 12 dias ha sido encontrada por 12 dias.",
+      "confianza": 0.527971,
+      "ms": 1671.6,
+      "tokens": 43
+    },
+    {
+      "tarea": "r08",
+      "celda": "smollm2-135m",
+      "respuesta": "La salud de personas puede ser muy variede, pero en general, la salud de personas puede ser muy variede. La salud de personas puede ser muy variede en la forma de la salud de personas, la salud de personas puede ser muy variede en la forma de la salud de personas. La salud de personas puede",
+      "confianza": 0.547786,
+      "ms": 3731.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "r09",
+      "celda": "smollm2-135m",
+      "respuesta": "La hora de 3 minutos en un dia es un reloj de forma breve y directa. Esto es una forma de horario que se puede utilizar para verificar la hora de la semana.",
+      "confianza": 0.339165,
+      "ms": 2147.3,
+      "tokens": 55
+    },
+    {
+      "tarea": "r10",
+      "celda": "smollm2-135m",
+      "respuesta": "En este caso, la urna hay 4 bolas rojas y 6 azules. La 4 bolas rojas son 4 + 6 = 10 bolas. La 6 azules son 6 + 6 = 12 azules. La 4 bolas rojas son 4 + 6 = 10 bolas. La 6 azules son 6 + 6 = 12",
+      "confianza": 0.718557,
+      "ms": 3848.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "r11",
+      "celda": "smollm2-135m",
+      "respuesta": "La cuadricula de 3 x 3 es 9 cuadrados.",
+      "confianza": 0.677772,
+      "ms": 842.0,
+      "tokens": 19
+    },
+    {
+      "tarea": "r12",
+      "celda": "smollm2-135m",
+      "respuesta": "La semana de 100 dias es el 10 de agosto.",
+      "confianza": 0.498803,
+      "ms": 855.1,
+      "tokens": 20
+    },
+    {
+      "tarea": "r13",
+      "celda": "smollm2-135m",
+      "respuesta": "En este caso, un padre tiene 40 anos y su hijo 10. Esto significa que el padre tiene 40 anos de hijo y el hijo tiene 10 anos de hijo. Esto significa que el padre tiene 40 anos de hijo y el hijo tiene 10 anos de hijo.",
+      "confianza": 0.691159,
+      "ms": 3930.0,
+      "tokens": 91
+    },
+    {
+      "tarea": "r14",
+      "celda": "smollm2-135m",
+      "respuesta": "En este caso, el numero 7 no contienen los numeros 1 y 200. En este caso, la primera vez que se encuentra un numero 7, se encuentra 700. En este caso, el numero 7 no contienen los numeros 1 y 200. En este caso, la primera vez",
+      "confianza": 0.560894,
+      "ms": 3740.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "r15",
+      "celda": "smollm2-135m",
+      "respuesta": "La mas pesada es 30 kg. Esto es la mas pesada que se puede ser en una caja pesa 12 kg mas. Esto es la mas pesada que se puede ser en una caja pesa 12 kg mas.",
+      "confianza": 0.476264,
+      "ms": 2376.9,
+      "tokens": 61
+    },
+    {
+      "tarea": "r16",
+      "celda": "smollm2-135m",
+      "respuesta": "Un octogono es un octografico, que es un octografico con un octografico.",
+      "confianza": 0.343077,
+      "ms": 1069.2,
+      "tokens": 26
+    },
+    {
+      "tarea": "r17",
+      "celda": "smollm2-135m",
+      "respuesta": "La capacidad en litros es 60 L. Esto es más de 60 L de un fin de la capacidad de un deposito. Esto es más de 60 L de un fin de la capacidad de un deposito. Esto es más de 60 L de un fin de la capacidad de un deposito. Esto es más de 60 L de un fin de la capacidad de",
+      "confianza": 0.522447,
+      "ms": 3803.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "r18",
+      "celda": "smollm2-135m",
+      "respuesta": "La intersección de la intercambio de la calidad de la vida es muy importante para los niños de 5 anos. Esto es la que se puede hacer si uno de ellos es bisiesto.\n\nEn este caso, la intersección de la calidad de la vida es muy importante para los niños de 5 anos. Esto",
+      "confianza": 0.419286,
+      "ms": 3730.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "r19",
+      "celda": "smollm2-135m",
+      "respuesta": "El mayor es 72.",
+      "confianza": 0.522067,
+      "ms": 362.1,
+      "tokens": 8
+    },
+    {
+      "tarea": "r20",
+      "celda": "smollm2-135m",
+      "respuesta": "La camisa cuesta un 20% mas que un pantalon. Esto es uno de los estudios que se pueden ver en la población de la ciudad. Esto es uno de los estudios que se pueden ver en la ciudad.\n\nEn este caso, la camisa cuesta un 20% mas que un pantalon. Esto es uno de los",
+      "confianza": 0.49757,
+      "ms": 3903.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "r01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "El patrón parece ser una secuencia aritmética en la que cada número se suma 4, 6, 8, 10, etc. \n\nSi seguimos este patrón, el siguiente número sería: 42.\n\nLa respuesta correcta es 42.",
+      "confianza": 0.732965,
+      "ms": 6314.4,
+      "tokens": 60
+    },
+    {
+      "tarea": "r02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La secuencia es una progresión geométrica con una razón común de 3. \n\nPara encontrar el siguiente número, multiplicamos el último número por 3:\n\n27 * 3 = 81\n\nEntonces, el siguiente número en la secuencia es 81.",
+      "confianza": 0.792109,
+      "ms": 5894.5,
+      "tokens": 61
+    },
+    {
+      "tarea": "r03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular la hora de llegada, debemos sumar el tiempo de viaje al tiempo de salida.\n\n9:15 + 2 horas 50 minutos = 12:05\n\nEntonces, el tren llega a las 12:05.",
+      "confianza": 0.820334,
+      "ms": 5255.1,
+      "tokens": 53
+    },
+    {
+      "tarea": "r04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar la respuesta, podemos utilizar la fórmula de Euler para el número de divisores de un número:\n\nNúmero de divisores = (a + 1)(b + 1)...(n + 1)\n\ndonde a, b, ..., n son los exponentes de los factores primos del número.\n\nEn este caso, necesitamos encontrar el número de múltiplos de 3 y 5 entre 1 y 100.\n\n",
+      "confianza": 0.77326,
+      "ms": 9290.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "r05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Si 3 máquinas hacen 3 piezas en 3 minutos, eso significa que cada máquina hace 1 pieza en 3 minutos.\n\nEntonces, si hay 9 máquinas, tardarán 3 minutos en hacer 9 piezas, ya que cada máquina hace 1 pieza en 3 minutos.",
+      "confianza": 0.850535,
+      "ms": 7137.3,
+      "tokens": 72
+    },
+    {
+      "tarea": "r06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular cuántos días tarda el caracol en salir del pozo, debemos sumar el recorrido diario (3 m) al recorrido nocturno (2 m) y dividir el recorrido total (10 m) por el recorrido diario (3 m).\n\nRecorrido diario: 3 m\nRecorrido nocturno: 2 m\nRecorrido total: 3 m +",
+      "confianza": 0.781124,
+      "ms": 9600.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "r07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para resolver este problema, podemos establecer una proporción entre el número de obreros y el número de días.\n\n5 obreros en 12 días = 1 unidad de trabajo\n\n15 obreros en x días = 1 unidad de trabajo\n\nPodemos establecer la proporción:\n\n5 obreros / 12 días = 15 obreros / x días\n\nResolviendo para x, obtenemos:\n\nx = (15 x 12) / ",
+      "confianza": 0.838061,
+      "ms": 9448.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "r08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Entre 8 personas, si todas se saludan una vez, habrá 8 apretones de manos.",
+      "confianza": 0.78683,
+      "ms": 2456.9,
+      "tokens": 24
+    },
+    {
+      "tarea": "r09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un reloj se adelanta 3 minutos cada hora. Hay 24 horas en un día, por lo que se adelanta:\n\n3 minutos/hora * 24 horas = 72 minutos\n\nEn un día, el reloj se adelanta 72 minutos.",
+      "confianza": 0.884695,
+      "ms": 5711.8,
+      "tokens": 57
+    },
+    {
+      "tarea": "r10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular la probabilidad de sacar una bola roja, dividimos el número de bolas rojas por el número total de bolas y multiplicamos por 100.\n\nProbabilidad = (4/10) x 100 = 40%\n\nLa respuesta final es 40%.",
+      "confianza": 0.86724,
+      "ms": 6115.4,
+      "tokens": 59
+    },
+    {
+      "tarea": "r11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En una cuadricula de 3 x 3, hay 9 cuadrados.",
+      "confianza": 0.876096,
+      "ms": 2106.7,
+      "tokens": 20
+    },
+    {
+      "tarea": "r12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para determinar el día de la semana dentro de 100 días, podemos utilizar el número de días en un año y los días de la semana.\n\nUn año tiene 365 días (no contamos el año bisiesto en este caso). Dividiendo 365 por 7 (el número de días en una semana), obtenemos:\n\n365 ÷ 7 = 52,14 (aproximadamente)\n\nEntonces, dentro de 100 días, habr",
+      "confianza": 0.718546,
+      "ms": 9487.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "r13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para saber cuántos años necesitará el padre para doblar la edad de su hijo, debemos restar la edad del hijo de la edad del padre y luego dividir el resultado entre 2.\n\n40 (edad del padre) - 10 (edad del hijo) = 30\n\n30 / 2 = 15\n\nEntonces, dentro de 15 años, el padre tendrá la misma edad que su hijo.",
+      "confianza": 0.849766,
+      "ms": 8790.1,
+      "tokens": 91
+    },
+    {
+      "tarea": "r14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar la respuesta, podemos contar los números entre 1 y 200 que sí contienen el dígito 7 y restarlos del total de números entre 1 y 200.\n\nHay 20 números entre 1 y 200 que contienen el dígito 7 (7, 17, 27, ..., 197).\n\nEl número total de números entre 1 y 200 es 200.\n\nPor lo tanto, el número de números entre",
+      "confianza": 0.855819,
+      "ms": 9178.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "r15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Si una caja pesa 12 kg más que otra, podemos llamar a la caja más ligera \"x\" kg. Entonces, la caja más pesada pesa \"x + 12\" kg.\n\nLa suma de ambas cajas es 30 kg, por lo que podemos escribir la ecuación:\n\nx + (x + 12) = 30\n\nCombina términos semejantes:\n\n2x + ",
+      "confianza": 0.864419,
+      "ms": 9509.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "r16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un octágono tiene 8 diagonales.",
+      "confianza": 0.832572,
+      "ms": 1196.7,
+      "tokens": 11
+    },
+    {
+      "tarea": "r17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para resolver este problema, podemos establecer una ecuación. \n\nSea x la capacidad del depósito en litros.\n\nEl depósito está a 2/5 de su capacidad, por lo que tiene 2/5*x litros.\n\nSe anaden 60 L y el depósito queda a 4/5 de su capacidad, por lo que tiene 4/5*x litros.\n\nPodemos establecer la ecuación:\n\n2/5*x +",
+      "confianza": 0.801513,
+      "ms": 9577.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "r18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "En un año normal hay 365 días, pero en un año bisiesto hay 366 días.\n\nEn 5 años, hay 5 años normales y 1 año bisiesto.\n\n5 años normales: 5 x 365 = 1825 días\n1 año bisiesto: 1 x 366 = 366 días\nTotal: 1825 + 366 = 2191 días",
+      "confianza": 0.8549,
+      "ms": 8663.4,
+      "tokens": 86
+    },
+    {
+      "tarea": "r19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar el mayor número, podemos comenzar sumando 3 números consecutivos y ver cuál da 72.\n\n1. 1 + 2 + 3 = 6 (demasiado bajo)\n2. 2 + 3 + 4 = 9 (demasiado bajo)\n3. 3 + 4 + 5 = 12 (demasiado bajo)\n4. 4 + 5 + 6 = 15 (",
+      "confianza": 0.854685,
+      "ms": 9456.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "r20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Sea x el precio del pantalon. Entonces, el precio de la camisa es 1,2x (20% más que el pantalon).\n\nEl precio total es 220 EUR, entonces:\n\nx + 1,2x = 220\n\nCombina términos semejantes:\n\n2,2x = 220\n\nDivide ambos lados por 2,2:\n\nx = 100\n\nEntonces, el pantalon cuesta ",
+      "confianza": 0.87553,
+      "ms": 9534.1,
+      "tokens": 96
+    }
+  ]
+}

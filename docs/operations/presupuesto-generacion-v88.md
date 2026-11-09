@@ -35,16 +35,18 @@ reales se escriben abajo en cuanto se corra.
 
 | ticket | generaciones | células | estimado_min | real_min |
 | --- | ---: | ---: | ---: | ---: |
-| T23 · `matematicas` | 120 | 6 | 11 | 0 |
-| T24 · `razonamiento` | 120 | 6 | 11 | 0 |
+| T23 · `matematicas` | 120 | 6 | 11 | **7,1** |
+| T24 · `razonamiento` | 120 | 6 | 11 | **6,2** |
 | T37 · creatividad (fase 3) | 120 | 6 | 11 | 0 |
-| **total** | **360** | 6 | **33** | **0** |
+| **total** | **360** | 6 | **33** | **13,3** |
 
 `360 < 500`: el límite de R124 no se roza. Si una ronda futura abre con más de 500 pendientes, es
 que el presupuesto se está usando para no medir.
 
-**`real_min` empieza en 0 y no se rellena hasta que se corre.** Un presupuesto que nace con los
-minutos ya puestos es una estimación disfrazada de medición.
+**Los dos `real_min` de la fase 2 están medidos, no estimados**, y son la suma de los `ms` de las
+240 filas (no el reloj de la shell). Salieron **más baratos** que la estimación porque la sonda se
+corrió con la caché de modelos fría. `T37` sigue a 0 hasta que se corra: un presupuesto que nace
+con los minutos puestos es una estimación disfrazada de medición.
 
 ## Los comandos, literales
 

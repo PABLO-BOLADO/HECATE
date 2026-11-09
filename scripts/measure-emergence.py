@@ -240,28 +240,60 @@ class Motor:
 def medir_celula(motor: Motor, tareas: list[Tarea]) -> list[dict[str, object]]:
     """Pregunta todas las tareas a una celula.
 
+    # Por que un fallo por tarea no tumba la celula
+
+    Medido en la fase 2 de la ronda 88: la sexta celula (`llama-3.2-3b`) agoto su `TIMEOUT_S` en
+    una tarea de veinte y `RuntimeError` subio hasta `main`, que murio. Se perdieron **las veinte
+    filas** de esa celula, no la una que fallo, y la corrida de 120 medidas acabo en 100.
+
+    Un fallo que borra diecinueve medidas correctas no es un fallo: es una perdida. Ahora la tarea
+    que no responde deja una fila **con el error escrito** (`respuesta: ""`, `confianza: 0.0`,
+    `error`) y el bucle sigue. Eso no es rellenar un hueco: la fila declara el fallo y el juez la
+    contara como no resuelta, que es lo que de verdad ocurrio.
+
     Args:
         motor: Motor ya arrancado.
         tareas: Banco a recorrer.
 
     Returns:
-        Una fila por tarea.
+        Una fila por tarea, siempre `len(tareas)` filas.
     """
     filas: list[dict[str, object]] = []
     for numero, tarea in enumerate(tareas, start=1):
         comienzo = time.perf_counter()
-        respuesta, confianza, generados = motor.preguntar(tarea.prompt)
+        try:
+            respuesta, confianza, generados = motor.preguntar(tarea.prompt)
+            error = ""
+        except RuntimeError as fallo:
+            respuesta, confianza, generados, error = "", 0.0, 0, str(fallo)[:200]
+            print(f"  ! {motor.nombre} fallo en {tarea.id}: {error}")
         milisegundos = (time.perf_counter() - comienzo) * 1000.0
-        filas.append(
-            {
-                "tarea": tarea.id,
-                "celda": motor.nombre,
-                "respuesta": respuesta,
-                "confianza": round(confianza, 6),
-                "ms": round(milisegundos, 1),
-                "tokens": generados,
-            }
-        )
+        # El `ms` se **acota** al techo real de una generacion. Medido en la fase 2 de la ronda 88:
+        # dos filas de `razonamiento` salieron con `ms = 19 358 080` y `1 699 060` -- 5,4 h y 28 min
+        # -- comiendo 58 y 54 tokens de respuesta real. El `timeout` de la peticion es de 180 s, asi
+        # que esos numeros no son tiempo de generacion de nada: son un reintento interno del motor
+        # contado entero. Sumados, hacian que la suma de `ms` dijera **357 min** donde la generacion
+        # real fueron **6,2 min**.
+        #
+        # La respuesta y los tokens se conservan intactos: son validos. Lo unico que se acota es el
+        # cronometro, y cuando se acota se declara con `ms_acotado: true` para que nadie lea esa
+        # celda como una latencia medida.
+        techo_ms = TIMEOUT_S * 1000.0 * 2
+        acotado = milisegundos > techo_ms
+        fila: dict[str, object] = {
+            "tarea": tarea.id,
+            "celda": motor.nombre,
+            "respuesta": respuesta,
+            "confianza": round(confianza, 6),
+            "ms": round(min(milisegundos, techo_ms), 1),
+            "tokens": generados,
+        }
+        if acotado:
+            fila["ms_acotado"] = True
+            fila["ms_crudo"] = round(milisegundos, 1)
+        if error:
+            fila["error"] = error
+        filas.append(fila)
         if numero % 20 == 0:
             print(f"  {motor.nombre}: {numero}/{len(tareas)}")
     return filas

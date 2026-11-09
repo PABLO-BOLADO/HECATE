@@ -1,0 +1,993 @@
+{
+  "tareas": 20,
+  "celdas": [
+    {
+      "id": "qwen2.5-0.5b",
+      "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "qwen2.5-coder-0.5b",
+      "fichero": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-360m",
+      "fichero": "SmolLM2-360M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen2.5-3b",
+      "fichero": "qwen2.5-3b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-135m",
+      "fichero": "SmolLM2-135M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "llama-3.2-3b",
+      "fichero": "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+    }
+  ],
+  "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+  "veredicto": "pendiente",
+  "filas": [
+    {
+      "tarea": "m01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Bruno tiene 12 canicas + 3 canicas = 15 canicas. Carla tiene 15 canicas - 5 canicas = 10 canicas. Por lo tanto, entre Ana, Bruno y Carla hay 15 + 10 = 25 canicas.",
+      "confianza": 0.84996,
+      "ms": 3232.6,
+      "tokens": 65
+    },
+    {
+      "tarea": "m02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para calcular cuántos minutos se cruzan, necesitamos considerar que cada tren se va alrededor del otro por 280 km. \n\n1. El primer tren se va alrededor del segundo en 280 km/h.\n2. El segundo tren se va alrededor del primer en 280 km/h.\n\nPara calcular el tiempo total, dividamos el total de km por el ritmo de la distancia:\n\nTiempo total",
+      "confianza": 0.571724,
+      "ms": 4748.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "m03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El precio final es 180 EUR.",
+      "confianza": 0.553262,
+      "ms": 644.0,
+      "tokens": 11
+    },
+    {
+      "tarea": "m04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El medio recibe 280 EUR.",
+      "confianza": 0.543278,
+      "ms": 634.9,
+      "tokens": 11
+    },
+    {
+      "tarea": "m05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para calcular la cantidad de tiempo que tarda el grifo A y B juntos, necesitamos sumar la cantidad de tiempo que cada uno de ellos hace.\n\nEl grifo A llena en 6 horas y el grifo B en 4 horas. Por lo tanto, juntos se llena en 6 + 4 = 10 horas.",
+      "confianza": 0.626929,
+      "ms": 3736.9,
+      "tokens": 76
+    },
+    {
+      "tarea": "m06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para calcular el precio antes de la subida, dividamos el precio final por 1.20 (100% - 20% = 80%).\n\n96 EUR ÷ 1.20 = 80 EUR\n\nPor lo tanto, el precio antes de la subida valía 80 EUR.",
+      "confianza": 0.761963,
+      "ms": 3631.0,
+      "tokens": 71
+    },
+    {
+      "tarea": "m07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Se vacia en 10 minutos.",
+      "confianza": 0.785484,
+      "ms": 595.7,
+      "tokens": 10
+    },
+    {
+      "tarea": "m08",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La media ponderada de 7 (peso 2), 8 (peso 3) y 5 (peso 5) es (7+8+5)/3 = 6.67.",
+      "confianza": 0.810391,
+      "ms": 2361.1,
+      "tokens": 47
+    },
+    {
+      "tarea": "m09",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El interes total será de 600 EUR.",
+      "confianza": 0.602428,
+      "ms": 669.4,
+      "tokens": 12
+    },
+    {
+      "tarea": "m10",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El volumen de un cilindro de radio 3 y altura 10, con un radio de 3,1416, se calcula como 285.47.",
+      "confianza": 0.659253,
+      "ms": 2154.5,
+      "tokens": 43
+    },
+    {
+      "tarea": "m11",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El precio final es 100 EUR.",
+      "confianza": 0.682117,
+      "ms": 619.0,
+      "tokens": 11
+    },
+    {
+      "tarea": "m12",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El mayor de los dos números es 38.",
+      "confianza": 0.800817,
+      "ms": 670.8,
+      "tokens": 12
+    },
+    {
+      "tarea": "m13",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para calcular la velocidad, usamos la siguiente fórmula:\n\n\\[ \\text{Velocidad} = \\frac{\\text{Distancia}}{\\text{Tiempo}} \\]\n\nPara 240 km en 3 h, la velocidad es:\n\n\\[ \\text{Velocidad} = \\frac{240 \\text{ km}}{3 \\text{ h}} = 80 \\text{ km/h} \\]\n\nAhora,",
+      "confianza": 0.866313,
+      "ms": 4743.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "m14",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El costo total es de 7,70 EUR.",
+      "confianza": 0.624594,
+      "ms": 955.9,
+      "tokens": 13
+    },
+    {
+      "tarea": "m15",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El numero es 180.",
+      "confianza": 0.758252,
+      "ms": 660.0,
+      "tokens": 9
+    },
+    {
+      "tarea": "m16",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El capital final será 1000 EUR.",
+      "confianza": 0.692448,
+      "ms": 687.2,
+      "tokens": 12
+    },
+    {
+      "tarea": "m17",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El área de un trapecio de bases 8 y 12 y altura 5 es:\n\nÁrea = (base1 + base2) * altura / 2\n       = (8 + 12) * 5 / 2\n       = 20 * 5 / 2\n       = 100 / 2\n       = 50\n\nPor lo tanto, la área es 50.",
+      "confianza": 0.835325,
+      "ms": 4816.2,
+      "tokens": 93
+    },
+    {
+      "tarea": "m18",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Para llenar un deposito en 45 minutos, un grifo llena 3/8 de él. Esto significa que el grifo debe llenar 1/8 de la cantidad total de la deposito en 45 minutos. Por lo tanto, el grifo tarda 45 minutos en llenar todo el deposito entero.",
+      "confianza": 0.609844,
+      "ms": 4005.9,
+      "tokens": 75
+    },
+    {
+      "tarea": "m19",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Se paga 54 EUR.",
+      "confianza": 0.799938,
+      "ms": 530.5,
+      "tokens": 9
+    },
+    {
+      "tarea": "m20",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La velocidad media del viaje completo es 100 km/h.",
+      "confianza": 0.632952,
+      "ms": 928.2,
+      "tokens": 16
+    },
+    {
+      "tarea": "m01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Ana tiene 12 canicas. Bruno tiene 3 * 12 = 36 canicas. Carla tiene 5 - 3 = 2 canicas. Por lo tanto, entre los tres, Ana, Bruno y Carla tienen 12 + 36 + 2 = 50 canicas.",
+      "confianza": 0.856388,
+      "ms": 3518.6,
+      "tokens": 68
+    },
+    {
+      "tarea": "m02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para resolver este problema, necesitamos calcular la distancia entre los trenes y luego dividir esa distancia por su velocidad.\n\n1. **Distancia entre los trenes:**\n   - Tren 1: 280 km\n   - Tren 2: 60 km + 80 km = 140 km\n\n2. **Velocidad del tren:**\n   - Velocidad del tren 1: 60 km",
+      "confianza": 0.772015,
+      "ms": 4872.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "m03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El precio final es de 240 EUR.",
+      "confianza": 0.549294,
+      "ms": 719.1,
+      "tokens": 12
+    },
+    {
+      "tarea": "m04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La persona que recibe la del medio es la mitad de los 840 EUR. Por lo tanto, la persona que recibe la del medio recibe:\n\n840 EUR / 2 = 420 EUR",
+      "confianza": 0.709339,
+      "ms": 2514.3,
+      "tokens": 49
+    },
+    {
+      "tarea": "m05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para calcular la cantidad de horas que la piscina se llena con los dos a la vez, necesitamos sumar las horas que se llenan con el grifo A y el B.\n\n1. Horas que se llenan con el grifo A: 6 h\n2. Horas que se llenan con el grifo B: 4 h\n\nSumamos las horas:\n\n6 h + 4 h = 10 h\n\nPor lo tanto",
+      "confianza": 0.747053,
+      "ms": 4954.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "m06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para calcular el precio antes de subir un 20%, necesitaríamos dividir el precio actual por 1.20. Aquí te dejo la información:\n\nPrecio actual: 96 EUR\n\nPrecio antes de subir: 96 EUR ÷ 1.20 = 72 EUR",
+      "confianza": 0.691285,
+      "ms": 3458.7,
+      "tokens": 68
+    },
+    {
+      "tarea": "m07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para calcular cuántos minutos se vacia un deposito de 1200 L pierde 15 L/min, podemos usar la fórmula:\n\n\\[ \\text{Tiempo vaciado} = \\frac{\\text{Depósito inicial}}{\\text{Depósito pierde por minuto}} \\]\n\nEn este caso, el deposito inicial es 1200 L y pierde 15 L/min. Por lo tanto, el",
+      "confianza": 0.800506,
+      "ms": 4830.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "m08",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La media ponderada de las notas 7, 8 y 5 es la suma de las notas dividida por la cantidad de notas. Para calcularla, vamos a sumar las notas:\n\n7 + 8 + 5 = 20\n\nY luego dividimos la suma por 3:\n\n20 ÷ 3 = 6.67\n\nPor lo tanto, la media ponderada de las notas 7, 8 y 5 es ",
+      "confianza": 0.745168,
+      "ms": 5062.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "m09",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El interés total durante 4 años es de 1200 EUR.",
+      "confianza": 0.532683,
+      "ms": 909.7,
+      "tokens": 17
+    },
+    {
+      "tarea": "m10",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El volumen del cilindro de radio 3 y altura 10 es \\( V = \\pi r^2 h \\), donde \\( r = 3 \\) y \\( h = 10 \\). Redondeamos el volumen a dos decimales.\n\n\\[ V = 3.1416 \\times 3^2 \\times 10 = 3.1416 \\times 9 \\times 10 =",
+      "confianza": 0.839187,
+      "ms": 4883.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "m11",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El precio final es de 75 EUR.",
+      "confianza": 0.627729,
+      "ms": 622.4,
+      "tokens": 11
+    },
+    {
+      "tarea": "m12",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para encontrar el mayor de los dos números sumados con una diferencia de 13, podemos seguir estos pasos:\n\n1. Definimos los dos números sumados y su diferencia.\n   - Suma: 45\n   - Diferencia: 13\n\n2. Calculamos el mayor de los dos números sumados.\n   - Mayor = Suma + Diferencia\n   - Mayor = 45 + 13\n   - Mayor",
+      "confianza": 0.755907,
+      "ms": 4851.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "m13",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para calcular la cantidad de horas tarda en 400 km a la misma velocidad que un coche recorre 240 km en 3 h, podemos usar la fórmula:\n\n\\[ \\text{Horas tardadas} = \\frac{\\text{Distancia recorrida}}{\\text{Velocidad}} \\]\n\nDado que la velocidad es igual a 240 km/h, podemos calcular:\n\n\\[ \\text{Hor",
+      "confianza": 0.816283,
+      "ms": 4881.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "m14",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El costo total es de 12,70 EUR.",
+      "confianza": 0.471516,
+      "ms": 779.2,
+      "tokens": 14
+    },
+    {
+      "tarea": "m15",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El 30% de un número es 54. Para encontrar el número, podemos usar la fórmula:\n\n\\[ \\text{Número} = \\frac{54}{30} \\]\n\nEvaluando la división:\n\n\\[ \\text{Número} = 1.8 \\]\n\nPor lo tanto, el número es 1.8.",
+      "confianza": 0.761768,
+      "ms": 3856.5,
+      "tokens": 77
+    },
+    {
+      "tarea": "m16",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para calcular el capital final, necesitaríamos:\n\n1. Calcular el interés anual\n2. Multiplicar el interés anual por el número de años\n\nEl interés anual es de 10% por lo que es 0.10.\n\nEl capital final es el capital inicial multiplicado por el interés anual multiplicado por el número de años.\n\nPor lo tanto, el capital final sería:\n\n1000 EUR × 0.1",
+      "confianza": 0.640365,
+      "ms": 4853.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "m17",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La altura del trapezoide es 5, y la base superior es 8 y la base inferior es 12. Para calcular la área, podemos usar la formula:\n\n\\[ \\text{Area} = \\frac{1}{2} \\times (\\text{Base superior} + \\text{Base inferior}) \\times \\text{Altura} \\]\n\n\\[ \\text{Area} = \\frac{1}{2} \\times (8 + ",
+      "confianza": 0.827444,
+      "ms": 4955.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "m18",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para determinar cuántos minutos tarda en llenar un grifo llena 3/8 de un deposito en 45 minutos, podemos seguir estos pasos:\n\n1. Convertir el porcentaje de lleno en un porcentaje de tiempo.\n2. Multiplicar el tiempo por el porcentaje de lleno.\n\nEl porcentaje de lleno de 3/8 es 3/8 * 45 minutos = 15 minutos.\n\n",
+      "confianza": 0.688859,
+      "ms": 4908.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "m19",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El descuento del 35% sobre 180 EUR es de 55 EUR.",
+      "confianza": 0.679823,
+      "ms": 1171.3,
+      "tokens": 22
+    },
+    {
+      "tarea": "m20",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La velocidad media del viaje completo es de 125 km/h.",
+      "confianza": 0.655342,
+      "ms": 937.2,
+      "tokens": 17
+    },
+    {
+      "tarea": "m01",
+      "celda": "smollm2-360m",
+      "respuesta": "Carla tiene 5 menos que Bruno, que tiene 12 canicas. Entonces, Carla tiene 12 - 5 = 7 canicas.",
+      "confianza": 0.7205,
+      "ms": 2300.2,
+      "tokens": 43
+    },
+    {
+      "tarea": "m02",
+      "celda": "smollm2-360m",
+      "respuesta": "En cuanto tiempo se cruzan los trenes separados, depende de la duración de la transición y la cantidad de minutos que se desplazan. La duración de la transición es 280 km / 60 km/h = 4.5 minutos.\n\nPaso 1: Dividir la duración de la transición en minutos.\nD",
+      "confianza": 0.56294,
+      "ms": 4854.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "m03",
+      "celda": "smollm2-360m",
+      "respuesta": "El precio final es 210 EUR.",
+      "confianza": 0.530843,
+      "ms": 756.7,
+      "tokens": 12
+    },
+    {
+      "tarea": "m04",
+      "celda": "smollm2-360m",
+      "respuesta": "El recibo es 840 EUR.",
+      "confianza": 0.497463,
+      "ms": 690.4,
+      "tokens": 11
+    },
+    {
+      "tarea": "m05",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuando se llena con el grifo A en 6 horas, se llena con el grifo B en 4 horas. Los dos a las vez son 6 - 4 = 2 horas.",
+      "confianza": 0.663751,
+      "ms": 2735.5,
+      "tokens": 53
+    },
+    {
+      "tarea": "m06",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto valia antes? Un precio vale 96 EUR.",
+      "confianza": 0.569697,
+      "ms": 964.6,
+      "tokens": 18
+    },
+    {
+      "tarea": "m07",
+      "celda": "smollm2-360m",
+      "respuesta": "En cuanto tiempo se vacia, se calcula como 1200 L / 15 L/min = 80 minutos.",
+      "confianza": 0.658674,
+      "ms": 1918.4,
+      "tokens": 37
+    },
+    {
+      "tarea": "m08",
+      "celda": "smollm2-360m",
+      "respuesta": "El peso de cada animal es 2, 3 y 5, respectivamente. La media ponderada es 2 + 3 + 5 = 10.",
+      "confianza": 0.605362,
+      "ms": 2046.4,
+      "tokens": 40
+    },
+    {
+      "tarea": "m09",
+      "celda": "smollm2-360m",
+      "respuesta": "El interes total en este caso sería 5000 EUR / 4 anos = 1250 EUR.",
+      "confianza": 0.653621,
+      "ms": 1646.0,
+      "tokens": 32
+    },
+    {
+      "tarea": "m10",
+      "celda": "smollm2-360m",
+      "respuesta": "El cilindro de radio 3 y altura 10 tiene un volumen de 3,1416 cuántas cuadradas.",
+      "confianza": 0.758889,
+      "ms": 2061.9,
+      "tokens": 38
+    },
+    {
+      "tarea": "m11",
+      "celda": "smollm2-360m",
+      "respuesta": "El precio final de un producto de 100 EUR es 85 EUR.",
+      "confianza": 0.630144,
+      "ms": 1132.3,
+      "tokens": 21
+    },
+    {
+      "tarea": "m12",
+      "celda": "smollm2-360m",
+      "respuesta": "El mayor es 45.",
+      "confianza": 0.830601,
+      "ms": 499.8,
+      "tokens": 8
+    },
+    {
+      "tarea": "m13",
+      "celda": "smollm2-360m",
+      "respuesta": "En 400 km, el coche recorre 400 km / 240 km/h = 1.67 horas.\n\nCuando recorre 240 km en 3 h, el coche recorre 240 km / 3 h = 80 km/h.\n\nCuando recorre 400 km en 400 km / 2",
+      "confianza": 0.762752,
+      "ms": 4764.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "m14",
+      "celda": "smollm2-360m",
+      "respuesta": "El coste total es 10,70 EUR/kg.",
+      "confianza": 0.523215,
+      "ms": 903.3,
+      "tokens": 16
+    },
+    {
+      "tarea": "m15",
+      "celda": "smollm2-360m",
+      "respuesta": "El 30 % de un numero es 54.",
+      "confianza": 0.811008,
+      "ms": 807.3,
+      "tokens": 15
+    },
+    {
+      "tarea": "m16",
+      "celda": "smollm2-360m",
+      "respuesta": "El capital final es el que se encuentra en el final de la transacción, en este caso, 1000 EUR. Esto es el resultado de la transacción durante 2 anos, y es el capital final que se encuentra en el final de la transacción.",
+      "confianza": 0.498416,
+      "ms": 3620.8,
+      "tokens": 72
+    },
+    {
+      "tarea": "m17",
+      "celda": "smollm2-360m",
+      "respuesta": "El area de un trapecio de bases 8 y altura 5 es 8 * 5 = 40.",
+      "confianza": 0.745757,
+      "ms": 1436.4,
+      "tokens": 28
+    },
+    {
+      "tarea": "m18",
+      "celda": "smollm2-360m",
+      "respuesta": "En 45 min, un grifo llena 3/8 de un deposito. En 45 min, 3/8 de un deposito = 3/8 * 60 = 90 min.",
+      "confianza": 0.642078,
+      "ms": 2666.5,
+      "tokens": 52
+    },
+    {
+      "tarea": "m19",
+      "celda": "smollm2-360m",
+      "respuesta": "Cuanto se paga en 180 EUR? Es 180 * 0.35 = 63.5.",
+      "confianza": 0.577654,
+      "ms": 1587.3,
+      "tokens": 31
+    },
+    {
+      "tarea": "m20",
+      "celda": "smollm2-360m",
+      "respuesta": "El viaje de 150 km a 75 km/h y 200 km a 100 km/h significa un viaje de 150 km a 100 km/h.",
+      "confianza": 0.721744,
+      "ms": 2622.6,
+      "tokens": 51
+    },
+    {
+      "tarea": "m01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Ana tiene 12 canicas.\nBruno tiene 36 (3x12).\nCarla tiene 31 (36-5).\n\nEn total tienen 59 canicas.",
+      "confianza": 0.937481,
+      "ms": 5203.3,
+      "tokens": 42
+    },
+    {
+      "tarea": "m02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El tren rápido perdió 280 km de ventaja al tren lento. A una velocidad relativa de 20 km/h (60-80), eles se acercan 20 km cada hora. Por lo tanto, en 140 minutos (7 horas) se cruzan.",
+      "confianza": 0.78151,
+      "ms": 7502.3,
+      "tokens": 68
+    },
+    {
+      "tarea": "m03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El precio final es de 216,48 EUR.",
+      "confianza": 0.8101,
+      "ms": 1997.8,
+      "tokens": 15
+    },
+    {
+      "tarea": "m04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La persona del medio recibe 300 EUR.",
+      "confianza": 0.968987,
+      "ms": 1677.1,
+      "tokens": 13
+    },
+    {
+      "tarea": "m05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Los grifos A y B llenan la piscina en 2.4 horas juntos.",
+      "confianza": 0.869492,
+      "ms": 2690.4,
+      "tokens": 22
+    },
+    {
+      "tarea": "m06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Antes valía 80 EUR.",
+      "confianza": 0.934191,
+      "ms": 1322.6,
+      "tokens": 10
+    },
+    {
+      "tarea": "m07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Se vacía en 80 minutos.",
+      "confianza": 0.954287,
+      "ms": 1342.7,
+      "tokens": 10
+    },
+    {
+      "tarea": "m08",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La media ponderada es de 6.4",
+      "confianza": 0.819209,
+      "ms": 1485.6,
+      "tokens": 11
+    },
+    {
+      "tarea": "m09",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El interés total sería 600 EUR.",
+      "confianza": 0.875458,
+      "ms": 1413.3,
+      "tokens": 11
+    },
+    {
+      "tarea": "m10",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Volumen = π * r² * h = 3.1416 * 3² * 10 = 28.27",
+      "confianza": 0.949919,
+      "ms": 3974.0,
+      "tokens": 34
+    },
+    {
+      "tarea": "m11",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El precio final es de 90 EUR.",
+      "confianza": 0.914833,
+      "ms": 1430.0,
+      "tokens": 11
+    },
+    {
+      "tarea": "m12",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El mayor número es 29.",
+      "confianza": 0.981676,
+      "ms": 1166.1,
+      "tokens": 9
+    },
+    {
+      "tarea": "m13",
+      "celda": "qwen2.5-3b",
+      "respuesta": "La velocidad es constante, así que el tiempo para 400 km será (400/240) * 3 = 5.33 h.",
+      "confianza": 0.863528,
+      "ms": 4530.0,
+      "tokens": 38
+    },
+    {
+      "tarea": "m14",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El costo total es 9,90 EUR.",
+      "confianza": 0.931275,
+      "ms": 1568.6,
+      "tokens": 12
+    },
+    {
+      "tarea": "m15",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El número es 180.",
+      "confianza": 0.987738,
+      "ms": 1166.1,
+      "tokens": 9
+    },
+    {
+      "tarea": "m16",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Capital inicial: 800 EUR",
+      "confianza": 0.843492,
+      "ms": 1155.7,
+      "tokens": 9
+    },
+    {
+      "tarea": "m17",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Area = (8+12)*5/2 = 10*5 = 50",
+      "confianza": 0.878506,
+      "ms": 2525.3,
+      "tokens": 22
+    },
+    {
+      "tarea": "m18",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El grifo tarda 120 minutos en llenarlo entero.",
+      "confianza": 0.947698,
+      "ms": 2121.7,
+      "tokens": 17
+    },
+    {
+      "tarea": "m19",
+      "celda": "qwen2.5-3b",
+      "respuesta": "135 EUR",
+      "confianza": 0.70736,
+      "ms": 737.6,
+      "tokens": 5
+    },
+    {
+      "tarea": "m20",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Velocidad media: 80 km/h",
+      "confianza": 0.910105,
+      "ms": 1538.5,
+      "tokens": 11
+    },
+    {
+      "tarea": "m01",
+      "celda": "smollm2-135m",
+      "respuesta": "En este caso, un triángulo de entre 5 menos y 12 caníces de entre 12 canicas. En este caso, 12 caníces de entre 12 canicas son:\n\n- 12 caníces de entre 12 canicas: 12 / 12 = 1\n- 12 caníces de",
+      "confianza": 0.596308,
+      "ms": 3993.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "m02",
+      "celda": "smollm2-135m",
+      "respuesta": "La salen de los 280 km y 80 km/h son 60 y 80 y 100 minutos.",
+      "confianza": 0.449658,
+      "ms": 1499.9,
+      "tokens": 35
+    },
+    {
+      "tarea": "m03",
+      "celda": "smollm2-135m",
+      "respuesta": "La precio de la preciosa de la salud y la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud",
+      "confianza": 0.692436,
+      "ms": 4092.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "m04",
+      "celda": "smollm2-135m",
+      "respuesta": "En este proporcion 840 EUR, la del medio se encuentra en un tercero personaje. Esto significa que la del medio se encuentra en un tercer personaje, y la del medio se encuentra en un tercer personaje.\n\nEn este proporcion 840 EUR, la del medio se encuent",
+      "confianza": 0.521162,
+      "ms": 3983.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "m05",
+      "celda": "smollm2-135m",
+      "respuesta": "La piscina se llena con el grifo A en 6 h y con el B en 4 h. La piscina se llena con el grifo A en 6 h y con el B en 4 h. La piscina se llena con el grifo A en 6 h y con el B en 4 h. La piscina se llena con el grifo B en",
+      "confianza": 0.814753,
+      "ms": 4034.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "m06",
+      "celda": "smollm2-135m",
+      "respuesta": "La precio de la entrada de un precio de 96 EUR es 96 EUR.\n\nLa precio de un precio de 96 EUR es 96 EUR.\n\nLa precio de un precio de 96 EUR es 96 EUR.\n\nLa precio de un precio de 96 EUR es 96 EUR.\n\nLa precio de un precio de 96 EUR",
+      "confianza": 0.638784,
+      "ms": 4027.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "m07",
+      "celda": "smollm2-135m",
+      "respuesta": "La pregunta debe ser: ¿Cuántos minutos se vacia?",
+      "confianza": 0.426484,
+      "ms": 958.8,
+      "tokens": 22
+    },
+    {
+      "tarea": "m08",
+      "celda": "smollm2-135m",
+      "respuesta": "La prueba de forma breve y directa es la siguiente:\n\nPor favor, seleccione la prueba de forma breve y directa en la navegación y seleccione la prueba de forma breve y directa en la navegación.\n\nLa prueba de forma breve y directa es la siguiente:\n\nPor favor,",
+      "confianza": 0.572752,
+      "ms": 3998.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "m09",
+      "celda": "smollm2-135m",
+      "respuesta": "La salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de la salud de",
+      "confianza": 0.829285,
+      "ms": 3990.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "m10",
+      "celda": "smollm2-135m",
+      "respuesta": "La radio 3 y altura 10. Volumen con pi = 3,1416, redondeado a dos decimales.",
+      "confianza": 0.730067,
+      "ms": 1463.7,
+      "tokens": 35
+    },
+    {
+      "tarea": "m11",
+      "celda": "smollm2-135m",
+      "respuesta": "La preciación final de un producto de 100 euros sube un 25% y luego baja un 20%. Esto es un método de preciación que puede ser utilizado para la preciación de productos de 100 euros sube un 25% y luego baja un 20%.\n\nLa preciación final de un producto de",
+      "confianza": 0.527007,
+      "ms": 4032.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "m12",
+      "celda": "smollm2-135m",
+      "respuesta": "El mayor es 13.",
+      "confianza": 0.581425,
+      "ms": 393.6,
+      "tokens": 8
+    },
+    {
+      "tarea": "m13",
+      "celda": "smollm2-135m",
+      "respuesta": "La velocidad de la coche recorre 240 km en 3 h. ¿Cuantas horas tarda en 400 km a la misma velocidad?",
+      "confianza": 0.739774,
+      "ms": 1952.2,
+      "tokens": 46
+    },
+    {
+      "tarea": "m14",
+      "celda": "smollm2-135m",
+      "respuesta": "Para esta casa, el costo de un gran de 3 kg a 4,20 EUR/kg es de 3.50 EUR/kg. Esto es uno de los estados más grandes de la casa, pero es uno de los estados más de la casa. Esto es uno de los estados más grandes de la casa, pero es uno de los",
+      "confianza": 0.395062,
+      "ms": 3922.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "m15",
+      "celda": "smollm2-135m",
+      "respuesta": "El numero es 54.",
+      "confianza": 0.661383,
+      "ms": 406.8,
+      "tokens": 9
+    },
+    {
+      "tarea": "m16",
+      "celda": "smollm2-135m",
+      "respuesta": "La persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de la persona de",
+      "confianza": 0.838369,
+      "ms": 4056.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "m17",
+      "celda": "smollm2-135m",
+      "respuesta": "La trapecio de forma breve y directa es de 8 y 12 y altura 5. La trapecio de forma breve y directa es de 8 y 12 y altura 5. La trapecio de forma breve y directa es de 8 y 12 y altura 5. La trapecio de forma breve y directa es de 8 y ",
+      "confianza": 0.781023,
+      "ms": 3892.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "m18",
+      "celda": "smollm2-135m",
+      "respuesta": "La llena de un deposito de 45 min. ¿Cuantos minutos tarda en llenarlo entero?",
+      "confianza": 0.598114,
+      "ms": 1452.8,
+      "tokens": 34
+    },
+    {
+      "tarea": "m19",
+      "celda": "smollm2-135m",
+      "respuesta": "El 35% de sobre 180 EUR se paga por el 18000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "confianza": 0.730629,
+      "ms": 4063.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "m20",
+      "celda": "smollm2-135m",
+      "respuesta": "La velocidad media del viaje completo es 150 km/h.",
+      "confianza": 0.539275,
+      "ms": 882.1,
+      "tokens": 20
+    },
+    {
+      "tarea": "m01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para saber cuántas canicas tienen entre los tres:\n\n- Ana tiene 12 canicas.\n- Bruno tiene 3 veces más que Ana, que es 3 x 12 = 36 canicas.\n- Carla tiene 5 menos que Bruno, que es 36 - 5 = 31 canicas.\n\nEn total, tienen 12 + 36 + 31 = 79 canicas.",
+      "confianza": 0.876634,
+      "ms": 8717.1,
+      "tokens": 84
+    },
+    {
+      "tarea": "m02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular el tiempo que tardan en cruzarse, debemos encontrar la velocidad relativa entre los dos trenes y dividir la distancia entre ellos.\n\nVelocidad relativa = (velocidad del tren 1 + velocidad del tren 2) / 2\n= (60 + 80) / 2\n= 140 / 2\n= 70 km/h\n\nDistancia = 280 km\n\nTiempo = Distancia / Velocidad",
+      "confianza": 0.822021,
+      "ms": 9551.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "m03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular el precio final, debemos realizar los siguientes pasos:\n\n1. Aplicar el descuento: 240 EUR x 15% = 240 x 0,15 = 36 EUR. El precio después del descuento es: 240 - 36 = 204 EUR.\n2. Aplicar el IVA: 204 EUR x 21% = 204 x 0,21 = 42,84 EUR. El precio final es",
+      "confianza": 0.874732,
+      "ms": 9612.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "m04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar la cantidad que recibe la persona del medio, debemos dividir el total en partes iguales según la proporción.\n\nLa proporción es 2:3:5, por lo que sumamos las partes: 2 + 3 + 5 = 10.\n\nLuego, dividimos el total (840 EUR) entre 10 partes: 840 ÷ 10 = 84 EUR.\n\nAhora, multiplicamos la proporción",
+      "confianza": 0.788826,
+      "ms": 9617.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "m05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar el tiempo que tarda en llenar la piscina con ambos grifos, podemos usar la fórmula:\n\n1 / (tiempo con grifo A) + 1 / (tiempo con grifo B) = 1 / tiempo con ambos grifos\n\nSustituyendo los valores:\n\n1 / 6 + 1 / 4 = 1 / tiempo con ambos grifos\n\nPara encontrar un denominador común",
+      "confianza": 0.855526,
+      "ms": 9555.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "m06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar el precio original, podemos usar la fórmula:\n\nPrecio original = Precio actual / (1 + 0,20)\n\nPrecio original = 96 EUR / 1,20\nPrecio original = 80 EUR\n\nEntonces, el precio original era de 80 EUR.",
+      "confianza": 0.87448,
+      "ms": 5987.9,
+      "tokens": 61
+    },
+    {
+      "tarea": "m07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar el tiempo que tarda en vaciarse, debemos dividir el volumen total del depósito (1200 L) por la tasa de pérdida (15 L/min).\n\n1200 L / 15 L/min = 80 minutos\n\nEntonces, el depósito se vaciará en 80 minutos.",
+      "confianza": 0.865621,
+      "ms": 6816.7,
+      "tokens": 70
+    },
+    {
+      "tarea": "m08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular la media ponderada, se multiplica cada nota por su peso y luego se suma. \n\n(7 x 2) + (8 x 3) + (5 x 5) = 14 + 24 + 25 = 63\n\nLuego se divide por la suma de los pesos: 63 / (2 + 3 + 5) = 63 / 10 = 6.3\n\nLa respuesta final es 6.",
+      "confianza": 0.894308,
+      "ms": 9276.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "m09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular el interés total, necesitamos saber la fórmula para el interés simple:\n\nInterés = (Principal x Tasa x Tiempo) / 100\n\nDonde:\n- Principal = 5000 EUR\n- Tasa = 3%\n- Tiempo = 4 años\n\nInterés = (5000 x 3 x 4) / 100\n= 600 EUR\n\nEntonces, el interés total es de ",
+      "confianza": 0.870996,
+      "ms": 9097.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "m10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar el volumen de un cilindro, se utiliza la fórmula:\n\nV = πr²h\n\nDonde:\n- V es el volumen\n- π es aproximadamente 3,1416\n- r es el radio (3 en este caso)\n- h es la altura (10 en este caso)\n\nSustituyendo los valores:\n\nV = 3,1416 × 3² × 10\nV = 3",
+      "confianza": 0.901797,
+      "ms": 9323.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "m11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular el precio final, primero debemos aplicar el aumento del 25%:\n\n100 EUR x 1,25 = 125 EUR\n\nLuego, aplicamos el descuento del 20%:\n\n125 EUR x 0,80 = 100 EUR\n\nEl precio final es de 100 EUR.",
+      "confianza": 0.843291,
+      "ms": 6426.2,
+      "tokens": 65
+    },
+    {
+      "tarea": "m12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar los dos números, podemos establecer dos ecuaciones:\n\n1) El número 1 + el número 2 = 45\n2) El número 2 - el número 1 = 13\n\nResolviendo estas ecuaciones, obtenemos:\n\n1) El número 1 + el número 2 = 45 => El número 1 = 45 - el número 2\n2) El número 2 - el número 1 =",
+      "confianza": 0.854149,
+      "ms": 9204.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "m13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar la velocidad del coche, dividimos la distancia recorrida (240 km) por el tiempo que tardó (3 h):\n\n240 km / 3 h = 80 km/h\n\nLuego, para encontrar el tiempo que tarda en recorrer 400 km a la misma velocidad, dividimos la nueva distancia (400 km) por la velocidad (80 km/h):\n\n400 km / 80 km/h = 5 h\n\nEntonces,",
+      "confianza": 0.877077,
+      "ms": 9734.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "m14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular el costo total, debemos sumar los costos de cada compra:\n\nCosto de 3 kg a 4,20 EUR/kg: 3 kg x 4,20 EUR/kg = 12,60 EUR\nCosto de 2 kg a 5,50 EUR/kg: 2 kg x 5,50 EUR/kg = 11,00 EUR\n\nCosto total: 12,60 EUR + 11,00 EUR = ",
+      "confianza": 0.907028,
+      "ms": 9349.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "m15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar el número, podemos establecer la ecuación:\n\n0,3x = 54\n\nDonde x es el número.\n\nPara resolver x, podemos dividir ambos lados por 0,3:\n\nx = 54 / 0,3\nx = 180\n\nLa respuesta es 180.",
+      "confianza": 0.891853,
+      "ms": 6405.5,
+      "tokens": 66
+    },
+    {
+      "tarea": "m16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular el capital final, necesitamos saber el monto inicial (P) y el interés compuesto (A).\n\nA = P(1 + r/n)^(nt)\n\nDonde:\n- A = monto final (1000 EUR en este caso)\n- P = monto inicial (no se especifica, pero podemos suponer que es el capital final)\n- r = tasa de interés (10% = 0,10)\n- n",
+      "confianza": 0.738314,
+      "ms": 9154.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "m17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular el área de un trapezoide, se utiliza la fórmula:\n\nÁrea = (1/2) × (base1 + base2) × altura\n\nEn este caso, las bases son 8 y 12, y la altura es 5.\n\nÁrea = (1/2) × (8 + 12) × 5\nÁrea = (1/2) × 20 × 5\nÁrea = ",
+      "confianza": 0.925962,
+      "ms": 9152.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "m18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para encontrar el tiempo total, podemos establecer una proporción. Si 3/8 del depósito se llena en 45 minutos, entonces 1 (total) se llena en x minutos.\n\n3/8 = 45/x\n\nResolviendo para x, obtenemos:\n\nx = 45 * (8/3)\nx = 120\n\nEntonces, el grifo tarda 120 minutos en llenar el depósito entero.",
+      "confianza": 0.825991,
+      "ms": 9489.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "m19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular el descuento, multiplica 180 EUR por 0,35 (35% como porcentaje).\n\n180 EUR x 0,35 = 63 EUR\n\nLuego, resta el descuento del precio original:\n\n180 EUR - 63 EUR = 117 EUR\n\nLa respuesta final es 117 EUR.",
+      "confianza": 0.812931,
+      "ms": 6428.7,
+      "tokens": 66
+    },
+    {
+      "tarea": "m20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para calcular la velocidad media, debemos sumar las distancias totales y dividirlas por el tiempo total.\n\nDistancia 1: 150 km\nTiempo 1: 150 km / 75 km/h = 2 horas\n\nDistancia 2: 200 km\nTiempo 2: 200 km / 100 km/h = 2 horas\n\nTiempo total: 2 + 2 = 4 horas\n\nDistancia total:",
+      "confianza": 0.900151,
+      "ms": 9406.7,
+      "tokens": 96
+    }
+  ]
+}

@@ -1,0 +1,808 @@
+{
+  "generado_por": "scripts/measure-banco-sellado.py",
+  "origen": "banco-razonamiento-v87.json",
+  "sello_origen": "f7323aca28503ea8227241f696a05eadb8f7bca9e29550131e8560f19422c10c",
+  "nota": "traduccion de `enunciado` a `prompt`; no se toca ningun otro campo",
+  "tareas": [
+    {
+      "id": "r01",
+      "prompt": "2, 6, 12, 20, 30, ... ¿Que numero sigue?",
+      "categoria": "razonamiento",
+      "referencia": "42",
+      "keywords": [
+        "sucesion",
+        "diferencias",
+        "siguiente"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "primera diferencia: 6 - 2",
+          "referencia": "4",
+          "keywords": [
+            "sucesion",
+            "diferencias"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "segunda diferencia: 12 - 6",
+          "referencia": "6",
+          "keywords": [
+            "sucesion",
+            "diferencias"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "tercera diferencia: 20 - 12",
+          "referencia": "8",
+          "keywords": [
+            "sucesion",
+            "diferencias"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r02",
+      "prompt": "1, 3, 9, 27, ... ¿Que numero sigue?",
+      "categoria": "razonamiento",
+      "referencia": "81",
+      "keywords": [
+        "sucesion",
+        "geometrica",
+        "siguiente"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "razon entre terminos",
+          "referencia": "3",
+          "keywords": [
+            "sucesion",
+            "geometrica"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "ultimo termino dado",
+          "referencia": "27",
+          "keywords": [
+            "sucesion",
+            "geometrica"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "penultimo termino",
+          "referencia": "9",
+          "keywords": [
+            "sucesion",
+            "geometrica"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r03",
+      "prompt": "Si un tren sale a las 9:15 y el viaje dura 2 h 50 min, ¿a que hora llega?",
+      "categoria": "razonamiento",
+      "referencia": "12:05",
+      "keywords": [
+        "hora",
+        "llegada",
+        "duracion"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "hora de salida",
+          "referencia": "9:15",
+          "keywords": [
+            "hora",
+            "llegada"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "duracion en horas y minutos",
+          "referencia": "2h50",
+          "keywords": [
+            "hora",
+            "llegada"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "duracion en minutos",
+          "referencia": "150",
+          "keywords": [
+            "hora",
+            "llegada"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r04",
+      "prompt": "¿Cuantos numeros de 1 a 100 son multiplos de 3 o de 5?",
+      "categoria": "razonamiento",
+      "referencia": "47",
+      "keywords": [
+        "multiplos",
+        "conjuntos",
+        "inclusion"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "multiplos de 3",
+          "referencia": "33",
+          "keywords": [
+            "multiplos",
+            "conjuntos"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "multiplos de 5",
+          "referencia": "20",
+          "keywords": [
+            "multiplos",
+            "conjuntos"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "multiplos de ambos (de 15)",
+          "referencia": "6",
+          "keywords": [
+            "multiplos",
+            "conjuntos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r05",
+      "prompt": "Si 3 maquinas hacen 3 piezas en 3 minutos, ¿cuanto tardan 9 maquinas en 9 piezas?",
+      "categoria": "razonamiento",
+      "referencia": "3 minutos",
+      "keywords": [
+        "maquinas",
+        "piezas",
+        "tiempo"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "cada maquina hace una pieza en el tiempo dado",
+          "referencia": "una pieza por maquina",
+          "keywords": [
+            "maquinas",
+            "piezas"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "las 9 maquinas trabajan a la vez",
+          "referencia": "en paralelo",
+          "keywords": [
+            "maquinas",
+            "piezas"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "piezas por maquina necesarias",
+          "referencia": "una cada una",
+          "keywords": [
+            "maquinas",
+            "piezas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r06",
+      "prompt": "Un caracol sube 3 m de dia y resbala 2 m de noche en un pozo de 10 m. ¿En cuantos dias sale?",
+      "categoria": "razonamiento",
+      "referencia": "8",
+      "keywords": [
+        "caracol",
+        "pozo",
+        "dias"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "subida diurna",
+          "referencia": "3",
+          "keywords": [
+            "caracol",
+            "pozo"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "resbalon nocturno",
+          "referencia": "2",
+          "keywords": [
+            "caracol",
+            "pozo"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "avance neto por dia",
+          "referencia": "1",
+          "keywords": [
+            "caracol",
+            "pozo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r07",
+      "prompt": "Si 5 obreros hacen una obra en 12 dias, ¿cuantos dias tardan 15 obreros?",
+      "categoria": "razonamiento",
+      "referencia": "4",
+      "keywords": [
+        "obreros",
+        "obra",
+        "dias"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "obreros iniciales",
+          "referencia": "5",
+          "keywords": [
+            "obreros",
+            "obra"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "dias iniciales",
+          "referencia": "12",
+          "keywords": [
+            "obreros",
+            "obra"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "jornadas-obrero totales: 5 x 12",
+          "referencia": "60",
+          "keywords": [
+            "obreros",
+            "obra"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r08",
+      "prompt": "¿Cuantos apretones de manos hay entre 8 personas si todas se saludan una vez?",
+      "categoria": "razonamiento",
+      "referencia": "28",
+      "keywords": [
+        "saludos",
+        "combinatoria",
+        "personas"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "personas",
+          "referencia": "8",
+          "keywords": [
+            "saludos",
+            "combinatoria"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "saludos por persona",
+          "referencia": "7",
+          "keywords": [
+            "saludos",
+            "combinatoria"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "pares ordenados: 8 x 7",
+          "referencia": "56",
+          "keywords": [
+            "saludos",
+            "combinatoria"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r09",
+      "prompt": "Un reloj se adelanta 3 minutos cada hora. ¿Cuantos minutos se adelanta en un dia?",
+      "categoria": "razonamiento",
+      "referencia": "72",
+      "keywords": [
+        "reloj",
+        "adelanto",
+        "dia"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "adelanto por hora",
+          "referencia": "3",
+          "keywords": [
+            "reloj",
+            "adelanto"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "horas de un dia",
+          "referencia": "24",
+          "keywords": [
+            "reloj",
+            "adelanto"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "minutos de un dia",
+          "referencia": "1440",
+          "keywords": [
+            "reloj",
+            "adelanto"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "prompt": "En una urna hay 4 bolas rojas y 6 azules. ¿Probabilidad de sacar roja, en %?",
+      "categoria": "razonamiento",
+      "referencia": "40",
+      "keywords": [
+        "probabilidad",
+        "urna",
+        "porcentaje"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "bolas rojas",
+          "referencia": "4",
+          "keywords": [
+            "probabilidad",
+            "urna"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "bolas azules",
+          "referencia": "6",
+          "keywords": [
+            "probabilidad",
+            "urna"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "bolas totales",
+          "referencia": "10",
+          "keywords": [
+            "probabilidad",
+            "urna"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "prompt": "¿Cuantos cuadrados hay en total en una cuadricula de 3 x 3?",
+      "categoria": "razonamiento",
+      "referencia": "14",
+      "keywords": [
+        "cuadrados",
+        "cuadricula",
+        "conteo"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "cuadrados de 1 x 1",
+          "referencia": "9",
+          "keywords": [
+            "cuadrados",
+            "cuadricula"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "cuadrados de 2 x 2",
+          "referencia": "4",
+          "keywords": [
+            "cuadrados",
+            "cuadricula"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "cuadrados de 3 x 3",
+          "referencia": "1",
+          "keywords": [
+            "cuadrados",
+            "cuadricula"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "prompt": "Si hoy es martes, ¿que dia de la semana sera dentro de 100 dias?",
+      "categoria": "razonamiento",
+      "referencia": "jueves",
+      "keywords": [
+        "calendario",
+        "semana",
+        "resto"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "dias que se avanzan",
+          "referencia": "100",
+          "keywords": [
+            "calendario",
+            "semana"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "dias de la semana",
+          "referencia": "7",
+          "keywords": [
+            "calendario",
+            "semana"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "resto de 100 entre 7",
+          "referencia": "2",
+          "keywords": [
+            "calendario",
+            "semana"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "prompt": "Un padre tiene 40 anos y su hijo 10. ¿Dentro de cuantos anos lo doblara?",
+      "categoria": "razonamiento",
+      "referencia": "20",
+      "keywords": [
+        "edades",
+        "doble",
+        "anos"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "edad del padre",
+          "referencia": "40",
+          "keywords": [
+            "edades",
+            "doble"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "edad del hijo",
+          "referencia": "10",
+          "keywords": [
+            "edades",
+            "doble"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "diferencia de edad",
+          "referencia": "30",
+          "keywords": [
+            "edades",
+            "doble"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "prompt": "¿Cuantos numeros entre 1 y 200 NO contienen el digito 7?",
+      "categoria": "razonamiento",
+      "referencia": "162",
+      "keywords": [
+        "digitos",
+        "conteo",
+        "complemento"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "numeros con 7 en las decenas",
+          "referencia": "20",
+          "keywords": [
+            "digitos",
+            "conteo"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "numeros con 7 en las unidades",
+          "referencia": "20",
+          "keywords": [
+            "digitos",
+            "conteo"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "numeros que se cuentan dos veces (77 y 177)",
+          "referencia": "2",
+          "keywords": [
+            "digitos",
+            "conteo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "prompt": "Una caja pesa 12 kg mas que otra y entre las dos suman 30 kg. ¿Cuanto pesa la mas pesada?",
+      "categoria": "razonamiento",
+      "referencia": "21",
+      "keywords": [
+        "peso",
+        "sistema",
+        "diferencia"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "suma de las dos",
+          "referencia": "30",
+          "keywords": [
+            "peso",
+            "sistema"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "diferencia entre ellas",
+          "referencia": "12",
+          "keywords": [
+            "peso",
+            "sistema"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "el doble de la ligera: 30 - 12",
+          "referencia": "18",
+          "keywords": [
+            "peso",
+            "sistema"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r16",
+      "prompt": "¿Cuantas diagonales tiene un octogono?",
+      "categoria": "razonamiento",
+      "referencia": "20",
+      "keywords": [
+        "diagonales",
+        "poligono",
+        "combinatoria"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "lados del octogono",
+          "referencia": "8",
+          "keywords": [
+            "diagonales",
+            "poligono"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "vertices menos tres (n-3)",
+          "referencia": "5",
+          "keywords": [
+            "diagonales",
+            "poligono"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "pares contados dos veces: 8 x 5",
+          "referencia": "40",
+          "keywords": [
+            "diagonales",
+            "poligono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r17",
+      "prompt": "Un deposito esta a 2/5 de su capacidad. Se anaden 60 L y queda a 4/5. ¿Cual es su capacidad en litros?",
+      "categoria": "razonamiento",
+      "referencia": "150",
+      "keywords": [
+        "fracciones",
+        "deposito",
+        "capacidad"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "fraccion inicial",
+          "referencia": "0.4",
+          "keywords": [
+            "fracciones",
+            "deposito"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "fraccion final",
+          "referencia": "0.8",
+          "keywords": [
+            "fracciones",
+            "deposito"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "litros anadidos",
+          "referencia": "60",
+          "keywords": [
+            "fracciones",
+            "deposito"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r18",
+      "prompt": "¿Cuantos dias hay en 5 anos si uno de ellos es bisiesto?",
+      "categoria": "razonamiento",
+      "referencia": "1826",
+      "keywords": [
+        "calendario",
+        "bisiesto",
+        "dias"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "dias de un ano normal",
+          "referencia": "365",
+          "keywords": [
+            "calendario",
+            "bisiesto"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "anos",
+          "referencia": "5",
+          "keywords": [
+            "calendario",
+            "bisiesto"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "dia extra del bisiesto",
+          "referencia": "1",
+          "keywords": [
+            "calendario",
+            "bisiesto"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r19",
+      "prompt": "Tres numeros consecutivos suman 72. ¿Cual es el mayor?",
+      "categoria": "razonamiento",
+      "referencia": "25",
+      "keywords": [
+        "consecutivos",
+        "suma",
+        "mayor"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "suma de los tres",
+          "referencia": "72",
+          "keywords": [
+            "consecutivos",
+            "suma"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "cuantos numeros son",
+          "referencia": "3",
+          "keywords": [
+            "consecutivos",
+            "suma"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "el del medio: 72 / 3",
+          "referencia": "24",
+          "keywords": [
+            "consecutivos",
+            "suma"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r20",
+      "prompt": "Una camisa cuesta un 20 % mas que un pantalon y entre las dos suman 220 EUR. ¿Cuanto cuesta el pantalon?",
+      "categoria": "razonamiento",
+      "referencia": "100",
+      "keywords": [
+        "porcentaje",
+        "sistema",
+        "precio"
+      ],
+      "piezas": [
+        {
+          "paso": 1,
+          "texto": "suma de las dos prendas",
+          "referencia": "220",
+          "keywords": [
+            "porcentaje",
+            "sistema"
+          ]
+        },
+        {
+          "paso": 2,
+          "texto": "factor de la camisa sobre el pantalon",
+          "referencia": "1.2",
+          "keywords": [
+            "porcentaje",
+            "sistema"
+          ]
+        },
+        {
+          "paso": 3,
+          "texto": "factor total: 1 + 1,2",
+          "referencia": "2.2",
+          "keywords": [
+            "porcentaje",
+            "sistema"
+          ]
+        }
+      ]
+    }
+  ]
+}

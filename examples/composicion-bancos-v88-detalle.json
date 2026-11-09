@@ -1,0 +1,1632 @@
+{
+  "seleccion": {
+    "matematicas": [
+      {
+        "tarea": "m01",
+        "categoria": "matematicas",
+        "nota": 0.3875,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m02",
+        "categoria": "matematicas",
+        "nota": 0.5644,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m03",
+        "categoria": "matematicas",
+        "nota": 0.5749,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m04",
+        "categoria": "matematicas",
+        "nota": 0.2738,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m05",
+        "categoria": "matematicas",
+        "nota": 0.3739,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m06",
+        "categoria": "matematicas",
+        "nota": 0.7868,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m07",
+        "categoria": "matematicas",
+        "nota": 0.7909,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m08",
+        "categoria": "matematicas",
+        "nota": 0.9469,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m09",
+        "categoria": "matematicas",
+        "nota": 0.7751,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m10",
+        "categoria": "matematicas",
+        "nota": 0.59,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m11",
+        "categoria": "matematicas",
+        "nota": 0.263,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m12",
+        "categoria": "matematicas",
+        "nota": 0.7963,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m13",
+        "categoria": "matematicas",
+        "nota": 0.9754,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m14",
+        "categoria": "matematicas",
+        "nota": 0.2663,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m15",
+        "categoria": "matematicas",
+        "nota": 0.7975,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m16",
+        "categoria": "matematicas",
+        "nota": 0.2487,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m17",
+        "categoria": "matematicas",
+        "nota": 0.5532,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m18",
+        "categoria": "matematicas",
+        "nota": 0.7895,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m19",
+        "categoria": "matematicas",
+        "nota": 0.9306,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "m20",
+        "categoria": "matematicas",
+        "nota": 0.262,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      }
+    ],
+    "razonamiento": [
+      {
+        "tarea": "r01",
+        "categoria": "razonamiento",
+        "nota": 0.7996,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r02",
+        "categoria": "razonamiento",
+        "nota": 0.7995,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r03",
+        "categoria": "razonamiento",
+        "nota": 0.2751,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r04",
+        "categoria": "razonamiento",
+        "nota": 0.2513,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r05",
+        "categoria": "razonamiento",
+        "nota": 0.219,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r06",
+        "categoria": "razonamiento",
+        "nota": 0.2158,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r07",
+        "categoria": "razonamiento",
+        "nota": 0.4721,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r08",
+        "categoria": "razonamiento",
+        "nota": 0.7877,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r09",
+        "categoria": "razonamiento",
+        "nota": 0.2609,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r10",
+        "categoria": "razonamiento",
+        "nota": 0.8748,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r11",
+        "categoria": "razonamiento",
+        "nota": 0.2672,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r12",
+        "categoria": "razonamiento",
+        "nota": 0.2492,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r13",
+        "categoria": "razonamiento",
+        "nota": 0.845,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r14",
+        "categoria": "razonamiento",
+        "nota": 0.2576,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r15",
+        "categoria": "razonamiento",
+        "nota": 0.7982,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r16",
+        "categoria": "razonamiento",
+        "nota": 0.7984,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r17",
+        "categoria": "razonamiento",
+        "nota": 0.2536,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r18",
+        "categoria": "razonamiento",
+        "nota": 0.2642,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r19",
+        "categoria": "razonamiento",
+        "nota": 0.7863,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      },
+      {
+        "tarea": "r20",
+        "categoria": "razonamiento",
+        "nota": 0.2593,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "seleccion"
+      }
+    ]
+  },
+  "consenso_numerico": {
+    "matematicas": [
+      {
+        "tarea": "m01",
+        "categoria": "matematicas",
+        "nota": 0.3875,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m02",
+        "categoria": "matematicas",
+        "nota": 0.5644,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m03",
+        "categoria": "matematicas",
+        "nota": 0.5749,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m04",
+        "categoria": "matematicas",
+        "nota": 0.2738,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m05",
+        "categoria": "matematicas",
+        "nota": 0.3739,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m06",
+        "categoria": "matematicas",
+        "nota": 0.7868,
+        "resuelta": true,
+        "supervivientes": 3,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m07",
+        "categoria": "matematicas",
+        "nota": 0.7909,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m08",
+        "categoria": "matematicas",
+        "nota": 0.9469,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m09",
+        "categoria": "matematicas",
+        "nota": 0.7751,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m10",
+        "categoria": "matematicas",
+        "nota": 0.59,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m11",
+        "categoria": "matematicas",
+        "nota": 0.951,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m12",
+        "categoria": "matematicas",
+        "nota": 0.7963,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m13",
+        "categoria": "matematicas",
+        "nota": 0.9754,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m14",
+        "categoria": "matematicas",
+        "nota": 0.2663,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m15",
+        "categoria": "matematicas",
+        "nota": 0.7975,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m16",
+        "categoria": "matematicas",
+        "nota": 0.2487,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m17",
+        "categoria": "matematicas",
+        "nota": 0.9852,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m18",
+        "categoria": "matematicas",
+        "nota": 0.7895,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m19",
+        "categoria": "matematicas",
+        "nota": 0.9306,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "m20",
+        "categoria": "matematicas",
+        "nota": 0.262,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      }
+    ],
+    "razonamiento": [
+      {
+        "tarea": "r01",
+        "categoria": "razonamiento",
+        "nota": 0.7996,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r02",
+        "categoria": "razonamiento",
+        "nota": 0.7995,
+        "resuelta": true,
+        "supervivientes": 3,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r03",
+        "categoria": "razonamiento",
+        "nota": 0.2751,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r04",
+        "categoria": "razonamiento",
+        "nota": 0.2513,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r05",
+        "categoria": "razonamiento",
+        "nota": 0.219,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r06",
+        "categoria": "razonamiento",
+        "nota": 0.2158,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r07",
+        "categoria": "razonamiento",
+        "nota": 0.5388,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r08",
+        "categoria": "razonamiento",
+        "nota": 0.2357,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r09",
+        "categoria": "razonamiento",
+        "nota": 0.2609,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r10",
+        "categoria": "razonamiento",
+        "nota": 0.8748,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r11",
+        "categoria": "razonamiento",
+        "nota": 0.2672,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r12",
+        "categoria": "razonamiento",
+        "nota": 0.3825,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r13",
+        "categoria": "razonamiento",
+        "nota": 0.845,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r14",
+        "categoria": "razonamiento",
+        "nota": 0.2576,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r15",
+        "categoria": "razonamiento",
+        "nota": 0.7982,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r16",
+        "categoria": "razonamiento",
+        "nota": 0.2784,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r17",
+        "categoria": "razonamiento",
+        "nota": 0.2536,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r18",
+        "categoria": "razonamiento",
+        "nota": 0.2642,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r19",
+        "categoria": "razonamiento",
+        "nota": 0.7863,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      },
+      {
+        "tarea": "r20",
+        "categoria": "razonamiento",
+        "nota": 0.2593,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "consenso_numerico"
+      }
+    ]
+  },
+  "sintesis_por_tipo": {
+    "matematicas": [
+      {
+        "tarea": "m01",
+        "categoria": "matematicas",
+        "nota": 0.3875,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m02",
+        "categoria": "matematicas",
+        "nota": 0.5644,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m03",
+        "categoria": "matematicas",
+        "nota": 0.5749,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m04",
+        "categoria": "matematicas",
+        "nota": 0.2738,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m05",
+        "categoria": "matematicas",
+        "nota": 0.3739,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m06",
+        "categoria": "matematicas",
+        "nota": 0.7868,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m07",
+        "categoria": "matematicas",
+        "nota": 0.7909,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m08",
+        "categoria": "matematicas",
+        "nota": 0.9469,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m09",
+        "categoria": "matematicas",
+        "nota": 0.7751,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m10",
+        "categoria": "matematicas",
+        "nota": 0.59,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m11",
+        "categoria": "matematicas",
+        "nota": 0.263,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m12",
+        "categoria": "matematicas",
+        "nota": 0.7963,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m13",
+        "categoria": "matematicas",
+        "nota": 0.9754,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m14",
+        "categoria": "matematicas",
+        "nota": 0.2663,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m15",
+        "categoria": "matematicas",
+        "nota": 0.7975,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m16",
+        "categoria": "matematicas",
+        "nota": 0.2487,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m17",
+        "categoria": "matematicas",
+        "nota": 0.5532,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m18",
+        "categoria": "matematicas",
+        "nota": 0.7895,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m19",
+        "categoria": "matematicas",
+        "nota": 0.9306,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "m20",
+        "categoria": "matematicas",
+        "nota": 0.262,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      }
+    ],
+    "razonamiento": [
+      {
+        "tarea": "r01",
+        "categoria": "razonamiento",
+        "nota": 0.7996,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r02",
+        "categoria": "razonamiento",
+        "nota": 0.7995,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r03",
+        "categoria": "razonamiento",
+        "nota": 0.2751,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r04",
+        "categoria": "razonamiento",
+        "nota": 0.2513,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r05",
+        "categoria": "razonamiento",
+        "nota": 0.219,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r06",
+        "categoria": "razonamiento",
+        "nota": 0.2158,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r07",
+        "categoria": "razonamiento",
+        "nota": 0.4721,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r08",
+        "categoria": "razonamiento",
+        "nota": 0.7877,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r09",
+        "categoria": "razonamiento",
+        "nota": 0.2609,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r10",
+        "categoria": "razonamiento",
+        "nota": 0.8748,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r11",
+        "categoria": "razonamiento",
+        "nota": 0.2672,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r12",
+        "categoria": "razonamiento",
+        "nota": 0.2492,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r13",
+        "categoria": "razonamiento",
+        "nota": 0.845,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r14",
+        "categoria": "razonamiento",
+        "nota": 0.2576,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r15",
+        "categoria": "razonamiento",
+        "nota": 0.7982,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r16",
+        "categoria": "razonamiento",
+        "nota": 0.7984,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r17",
+        "categoria": "razonamiento",
+        "nota": 0.2536,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r18",
+        "categoria": "razonamiento",
+        "nota": 0.2642,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r19",
+        "categoria": "razonamiento",
+        "nota": 0.7863,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      },
+      {
+        "tarea": "r20",
+        "categoria": "razonamiento",
+        "nota": 0.2593,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "sintesis_por_tipo"
+      }
+    ]
+  },
+  "composicion_por_pasos": {
+    "matematicas": [
+      {
+        "tarea": "m01",
+        "categoria": "matematicas",
+        "nota": 0.5875,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m02",
+        "categoria": "matematicas",
+        "nota": 0.5324,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m03",
+        "categoria": "matematicas",
+        "nota": 0.5429,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m04",
+        "categoria": "matematicas",
+        "nota": 0.5938,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m05",
+        "categoria": "matematicas",
+        "nota": 0.3739,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m06",
+        "categoria": "matematicas",
+        "nota": 0.5202,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m07",
+        "categoria": "matematicas",
+        "nota": 0.5242,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m08",
+        "categoria": "matematicas",
+        "nota": 0.9469,
+        "resuelta": true,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m09",
+        "categoria": "matematicas",
+        "nota": 0.4418,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m10",
+        "categoria": "matematicas",
+        "nota": 0.59,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m11",
+        "categoria": "matematicas",
+        "nota": 0.583,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m12",
+        "categoria": "matematicas",
+        "nota": 0.9297,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m13",
+        "categoria": "matematicas",
+        "nota": 0.9754,
+        "resuelta": true,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m14",
+        "categoria": "matematicas",
+        "nota": 0.2663,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m15",
+        "categoria": "matematicas",
+        "nota": 0.9975,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m16",
+        "categoria": "matematicas",
+        "nota": 0.2487,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m17",
+        "categoria": "matematicas",
+        "nota": 0.5532,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m18",
+        "categoria": "matematicas",
+        "nota": 0.9895,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m19",
+        "categoria": "matematicas",
+        "nota": 0.9306,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m20",
+        "categoria": "matematicas",
+        "nota": 0.5154,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      }
+    ],
+    "razonamiento": [
+      {
+        "tarea": "r01",
+        "categoria": "razonamiento",
+        "nota": 0.5996,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r02",
+        "categoria": "razonamiento",
+        "nota": 0.5328,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r03",
+        "categoria": "razonamiento",
+        "nota": 0.2751,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r04",
+        "categoria": "razonamiento",
+        "nota": 0.2513,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r05",
+        "categoria": "razonamiento",
+        "nota": 0.219,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r06",
+        "categoria": "razonamiento",
+        "nota": 0.5358,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r07",
+        "categoria": "razonamiento",
+        "nota": 0.5388,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r08",
+        "categoria": "razonamiento",
+        "nota": 0.4543,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r09",
+        "categoria": "razonamiento",
+        "nota": 0.4822,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r10",
+        "categoria": "razonamiento",
+        "nota": 0.9414,
+        "resuelta": true,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r11",
+        "categoria": "razonamiento",
+        "nota": 0.4219,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r12",
+        "categoria": "razonamiento",
+        "nota": 0.6359,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r13",
+        "categoria": "razonamiento",
+        "nota": 0.5783,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r14",
+        "categoria": "razonamiento",
+        "nota": 0.479,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r15",
+        "categoria": "razonamiento",
+        "nota": 0.5316,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r16",
+        "categoria": "razonamiento",
+        "nota": 0.4651,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r17",
+        "categoria": "razonamiento",
+        "nota": 0.4403,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r18",
+        "categoria": "razonamiento",
+        "nota": 0.5842,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r19",
+        "categoria": "razonamiento",
+        "nota": 0.9196,
+        "resuelta": true,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r20",
+        "categoria": "razonamiento",
+        "nota": 0.5793,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      }
+    ]
+  },
+  "composicion_sin_conclusion": {
+    "matematicas": [
+      {
+        "tarea": "m01",
+        "categoria": "matematicas",
+        "nota": 0.4675,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m02",
+        "categoria": "matematicas",
+        "nota": 0.4124,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m03",
+        "categoria": "matematicas",
+        "nota": 0.5749,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m04",
+        "categoria": "matematicas",
+        "nota": 0.4738,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m05",
+        "categoria": "matematicas",
+        "nota": 0.3739,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m06",
+        "categoria": "matematicas",
+        "nota": 0.4002,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m07",
+        "categoria": "matematicas",
+        "nota": 0.4042,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m08",
+        "categoria": "matematicas",
+        "nota": 0.4589,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m09",
+        "categoria": "matematicas",
+        "nota": 0.3218,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m10",
+        "categoria": "matematicas",
+        "nota": 0.4033,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m11",
+        "categoria": "matematicas",
+        "nota": 0.431,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m12",
+        "categoria": "matematicas",
+        "nota": 0.4097,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m13",
+        "categoria": "matematicas",
+        "nota": 0.4234,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m14",
+        "categoria": "matematicas",
+        "nota": 0.2663,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m15",
+        "categoria": "matematicas",
+        "nota": 0.5975,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m16",
+        "categoria": "matematicas",
+        "nota": 0.2487,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m17",
+        "categoria": "matematicas",
+        "nota": 0.4652,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m18",
+        "categoria": "matematicas",
+        "nota": 0.4695,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m19",
+        "categoria": "matematicas",
+        "nota": 0.4106,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "m20",
+        "categoria": "matematicas",
+        "nota": 0.3954,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      }
+    ],
+    "razonamiento": [
+      {
+        "tarea": "r01",
+        "categoria": "razonamiento",
+        "nota": 0.4796,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r02",
+        "categoria": "razonamiento",
+        "nota": 0.4128,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r03",
+        "categoria": "razonamiento",
+        "nota": 0.2751,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r04",
+        "categoria": "razonamiento",
+        "nota": 0.2513,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r05",
+        "categoria": "razonamiento",
+        "nota": 0.219,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r06",
+        "categoria": "razonamiento",
+        "nota": 0.4478,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r07",
+        "categoria": "razonamiento",
+        "nota": 0.3841,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r08",
+        "categoria": "razonamiento",
+        "nota": 0.3343,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r09",
+        "categoria": "razonamiento",
+        "nota": 0.3942,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r10",
+        "categoria": "razonamiento",
+        "nota": 0.4534,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r11",
+        "categoria": "razonamiento",
+        "nota": 0.3339,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r12",
+        "categoria": "razonamiento",
+        "nota": 0.5159,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r13",
+        "categoria": "razonamiento",
+        "nota": 0.4583,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r14",
+        "categoria": "razonamiento",
+        "nota": 0.359,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r15",
+        "categoria": "razonamiento",
+        "nota": 0.4116,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r16",
+        "categoria": "razonamiento",
+        "nota": 0.3451,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r17",
+        "categoria": "razonamiento",
+        "nota": 0.3203,
+        "resuelta": false,
+        "supervivientes": 1,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r18",
+        "categoria": "razonamiento",
+        "nota": 0.4642,
+        "resuelta": false,
+        "supervivientes": 3,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r19",
+        "categoria": "razonamiento",
+        "nota": 0.3996,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      },
+      {
+        "tarea": "r20",
+        "categoria": "razonamiento",
+        "nota": 0.5473,
+        "resuelta": false,
+        "supervivientes": 2,
+        "metodo": "composicion_por_pasos"
+      }
+    ]
+  }
+}
