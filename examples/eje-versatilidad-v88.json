@@ -1,106 +1,112 @@
 {
-  "generado_por": "scripts/measure-composicion-v88.py + measure-banco-sellado.py",
-  "eje": "versatilidad",
-  "ronda": 88,
-  "reglas": ["R78", "R81", "R91", "R92", "R126"],
-  "origen": "examples/generaciones-matematicas-v88.json + examples/generaciones-razonamiento-v88.json",
-  "bancos": [
-    {
-      "nombre": "matematicas",
-      "banco": "examples/banco-matematicas-v87.json",
-      "sello": "70886bcdc21ac64591cb374e2f05b02ad7c9a0f9651338e67c8bab2e905687e8",
-      "tareas": 20,
-      "celulas": 6,
-      "generaciones": 120
-    },
-    {
-      "nombre": "razonamiento",
-      "banco": "examples/banco-razonamiento-v87.json",
-      "sello": "f7323aca28503ea8227241f696a05eadb8f7bca9e29550131e8560f19422c10c",
-      "tareas": 20,
-      "celulas": 6,
-      "generaciones": 120
-    }
-  ],
-  "banco_ciego": true,
-  "sellado": true,
-  "medido": true,
-  "estado": 0.0,
-  "peso": 0.02,
-  "formula": "categorias_ganadas / 2 exigidas",
-  "criterio_ganada": "nota_media(tejido) > nota_media(mejor_celula) en la categoria (measure-ejes-v82.py:213)",
-  "valores": {
-    "estado": 0.0,
-    "ganadas": [],
-    "exigidas": 2,
-    "por_categoria": {
-      "matematicas": {
-        "mejor_celula": "llama-3.2-3b",
-        "nota_mejor_celula": 0.7446,
-        "nota_tejido_consenso": 0.6533,
-        "delta": -0.0912,
-        "gana": false
-      },
-      "razonamiento": {
-        "mejor_celula": "llama-3.2-3b",
-        "nota_mejor_celula": 0.5696,
-        "nota_tejido_consenso": 0.4431,
-        "delta": -0.1265,
-        "gana": false
-      }
-    },
-    "notas_por_celula": {
-      "matematicas": {
-        "llama-3.2-3b": 0.7446,
-        "qwen2.5-3b": 0.5033,
-        "qwen2.5-0.5b": 0.4496,
-        "qwen2.5-coder-0.5b": 0.4079,
-        "smollm2-360m": 0.3514,
-        "smollm2-135m": 0.2764
-      },
-      "razonamiento": {
-        "llama-3.2-3b": 0.5696,
-        "qwen2.5-3b": 0.4836,
-        "qwen2.5-coder-0.5b": 0.4072,
-        "qwen2.5-0.5b": 0.3246,
-        "smollm2-360m": 0.3063,
-        "smollm2-135m": 0.2702
-      }
-    }
-  },
-  "cuello": {
-    "nombre": "calidad del pool: votar entre celulas que se equivocan no supera a la que acierta",
-    "medido": true,
-    "evidencia": [
-      "la mejor celula (llama-3.2-3b, 0.7446 en matematicas) supera al tejido en las DOS categorias",
-      "el consenso con las 2 mejores da 0.5973 en matematicas: bajar el tamano del grupo tampoco lo arregla",
-      "el consenso con las 6 da 0.6385: subirlo tampoco",
-      "cuatro de las seis celulas estan por debajo de 0.50 en matematicas: la mayoria del pool se equivoca"
+    "generado_por": "scripts/measure-composicion-v88.py + measure-banco-sellado.py",
+    "eje": "versatilidad",
+    "ronda": 88,
+    "reglas": [
+        "R78",
+        "R81",
+        "R91",
+        "R92",
+        "R126"
     ],
-    "no_es": "hardware. La atribucion de la ronda 87 («el pool / hardware») era falsa a medias: el pool existe, lo que falta es que la mayoria acierte",
-    "plan": "ronda 89: el cuello es la calidad del pool, no la composicion. Anadir una segunda celula de la familia de la mejor (3B) antes de volver a medir el eje"
-  },
-  "resolucion": {
-    "delta_estado": 0.5,
+    "origen": "examples/generaciones-matematicas-v88.json + examples/generaciones-razonamiento-v88.json",
+    "bancos": [
+        {
+            "nombre": "matematicas",
+            "banco": "examples/banco-matematicas-v87.json",
+            "sello": "70886bcdc21ac64591cb374e2f05b02ad7c9a0f9651338e67c8bab2e905687e8",
+            "tareas": 20,
+            "celulas": 6,
+            "generaciones": 120
+        },
+        {
+            "nombre": "razonamiento",
+            "banco": "examples/banco-razonamiento-v87.json",
+            "sello": "f7323aca28503ea8227241f696a05eadb8f7bca9e29550131e8560f19422c10c",
+            "tareas": 20,
+            "celulas": 6,
+            "generaciones": 120
+        }
+    ],
+    "banco_ciego": true,
+    "sellado": true,
+    "medido": true,
+    "estado": 0.0,
     "peso": 0.02,
-    "puntos_por_paso": 1.0,
-    "pasos_significativos": 2,
-    "nota": "un paso = 1 de 2 categorias ganadas = 1,00 punto de capacidad. Es el eje mas rentable del tablero y no se movio"
-  },
-  "control_negativo": {
-    "senal_real": 0.0,
-    "senal_con_barajado": 0.0,
-    "caida": 0.0,
-    "barajado": "categoria",
-    "desenlace": "fragil"
-  },
-  "desenlace": "no manifiesta",
-  "entra_en_la_formula": true,
-  "prediccion": {
-    "id": "P3",
-    "declarada": "la versatilidad sube de 0,0000 a 0,5000",
-    "resultado": "0,0000",
-    "veredicto": "falsada"
-  },
-  "lectura_del_banco": "medido sobre bancos sellados: los 40 items se sellaron con sha256 antes de medir y el recalculo cuadra en los dos. Es la condicion de R91 para poder declarar."
+    "formula": "categorias_ganadas / 2 exigidas",
+    "criterio_ganada": "nota_media(tejido) > nota_media(mejor_celula) en la categoria (measure-ejes-v82.py:213)",
+    "valores": {
+        "estado": 0.0,
+        "ganadas": [],
+        "exigidas": 2,
+        "por_categoria": {
+            "matematicas": {
+                "mejor_celula": "llama-3.2-3b",
+                "nota_mejor_celula": 0.7446,
+                "nota_tejido_consenso": 0.6533,
+                "delta": -0.0912,
+                "gana": false
+            },
+            "razonamiento": {
+                "mejor_celula": "llama-3.2-3b",
+                "nota_mejor_celula": 0.5696,
+                "nota_tejido_consenso": 0.4431,
+                "delta": -0.1265,
+                "gana": false
+            }
+        },
+        "notas_por_celula": {
+            "matematicas": {
+                "llama-3.2-3b": 0.7446,
+                "qwen2.5-3b": 0.5033,
+                "qwen2.5-0.5b": 0.4496,
+                "qwen2.5-coder-0.5b": 0.4079,
+                "smollm2-360m": 0.3514,
+                "smollm2-135m": 0.2764
+            },
+            "razonamiento": {
+                "llama-3.2-3b": 0.5696,
+                "qwen2.5-3b": 0.4836,
+                "qwen2.5-coder-0.5b": 0.4072,
+                "qwen2.5-0.5b": 0.3246,
+                "smollm2-360m": 0.3063,
+                "smollm2-135m": 0.2702
+            }
+        }
+    },
+    "cuello": {
+        "nombre": "calidad del pool: votar entre celulas que se equivocan no supera a la que acierta",
+        "medido": true,
+        "evidencia": [
+            "la mejor celula (llama-3.2-3b, 0.7446 en matematicas) supera al tejido en las DOS categorias",
+            "el consenso con las 2 mejores da 0.5973 en matematicas: bajar el tamano del grupo tampoco lo arregla",
+            "el consenso con las 6 da 0.6385: subirlo tampoco",
+            "cuatro de las seis celulas estan por debajo de 0.50 en matematicas: la mayoria del pool se equivoca"
+        ],
+        "no_es": "hardware. La atribucion de la ronda 87 («el pool / hardware») era falsa a medias: el pool existe, lo que falta es que la mayoria acierte",
+        "plan": "ronda 89: el cuello es la calidad del pool, no la composicion. Anadir una segunda celula de la familia de la mejor (3B) antes de volver a medir el eje"
+    },
+    "resolucion": {
+        "delta_estado": 0.5,
+        "peso": 0.02,
+        "puntos_por_paso": 1.0,
+        "pasos_significativos": 2,
+        "nota": "un paso = 1 de 2 categorias ganadas = 1,00 punto de capacidad. Es el eje mas rentable del tablero y no se movio"
+    },
+    "control_negativo": {
+        "senal_real": 0.0,
+        "senal_con_barajado": 0.0,
+        "caida": 0.0,
+        "barajado": "categoria",
+        "desenlace": "fragil"
+    },
+    "desenlace": "no manifiesta",
+    "entra_en_la_formula": true,
+    "prediccion": {
+        "id": "P3",
+        "declarada": "la versatilidad sube de 0,0000 a 0,5000",
+        "resultado": "0,0000",
+        "veredicto": "falsada"
+    },
+    "lectura_del_banco": "medido sobre bancos sellados: los 40 items se sellaron con sha256 antes de medir y el recalculo cuadra en los dos. Es la condicion de R91 para poder declarar."
 }

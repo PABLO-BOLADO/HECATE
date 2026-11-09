@@ -1,0 +1,224 @@
+{
+  "generado_por": "scripts/measure-creatividad-v88.py",
+  "ronda": 88,
+  "reglas": [
+    "R114",
+    "R119",
+    "R124",
+    "R126"
+  ],
+  "banco": "banco-creatividad-v86.json",
+  "sello_banco": "f58016597cbff7ea4887e6b2fdd214abd8126f4ebe977ae6b4bb1e34b980bdc9",
+  "volcado": "creatividad-raw-v87.json",
+  "generaciones": 120,
+  "tareas": 20,
+  "umbral": 0.7,
+  "consultadas": 3,
+  "celula_sola": {
+    "qwen2.5-3b": {
+      "media": 0.5892,
+      "aciertos": 3,
+      "n": 20,
+      "tareas_ganadas": [
+        "cr04",
+        "cr13",
+        "cr19"
+      ]
+    },
+    "smollm2-135m": {
+      "media": 0.4004,
+      "aciertos": 0,
+      "n": 20,
+      "tareas_ganadas": []
+    },
+    "llama-3.2-3b": {
+      "media": 0.6434,
+      "aciertos": 7,
+      "n": 20,
+      "tareas_ganadas": [
+        "cr01",
+        "cr09",
+        "cr10",
+        "cr12",
+        "cr13",
+        "cr17",
+        "cr19"
+      ]
+    },
+    "qwen2.5-coder-0.5b": {
+      "media": 0.5074,
+      "aciertos": 2,
+      "n": 20,
+      "tareas_ganadas": [
+        "cr01",
+        "cr02"
+      ]
+    },
+    "qwen2.5-0.5b": {
+      "media": 0.539,
+      "aciertos": 2,
+      "n": 20,
+      "tareas_ganadas": [
+        "cr11",
+        "cr18"
+      ]
+    },
+    "smollm2-360m": {
+      "media": 0.4205,
+      "aciertos": 0,
+      "n": 20,
+      "tareas_ganadas": []
+    }
+  },
+  "tejido": {
+    "seleccion": {
+      "media": 0.6148,
+      "aciertos": 8,
+      "n": 20
+    },
+    "consenso_numerico": {
+      "media": 0.6148,
+      "aciertos": 8,
+      "n": 20
+    },
+    "consenso_textual": {
+      "media": 0.6148,
+      "aciertos": 8,
+      "n": 20
+    },
+    "union_corroborada": {
+      "media": 0.5968,
+      "aciertos": 7,
+      "n": 20
+    }
+  },
+  "prediccion_p4": {
+    "declarada": "el tejido llega a >=0,70 en >=3 de 20 tareas",
+    "medido_aciertos": 8,
+    "de": 20,
+    "veredicto": "cumple"
+  },
+  "por_tarea": [
+    {
+      "tarea": "cr01",
+      "mejor_celula": 0.8389,
+      "tejido": 0.681,
+      "delta": -0.1579
+    },
+    {
+      "tarea": "cr02",
+      "mejor_celula": 0.7756,
+      "tejido": 0.7756,
+      "delta": -0.0
+    },
+    {
+      "tarea": "cr03",
+      "mejor_celula": 0.6431,
+      "tejido": 0.2613,
+      "delta": -0.3818
+    },
+    {
+      "tarea": "cr04",
+      "mejor_celula": 0.8513,
+      "tejido": 0.3514,
+      "delta": -0.4999
+    },
+    {
+      "tarea": "cr05",
+      "mejor_celula": 0.6058,
+      "tejido": 0.5594,
+      "delta": -0.0464
+    },
+    {
+      "tarea": "cr06",
+      "mejor_celula": 0.5821,
+      "tejido": 0.5821,
+      "delta": 0.0
+    },
+    {
+      "tarea": "cr07",
+      "mejor_celula": 0.573,
+      "tejido": 0.573,
+      "delta": 0.0
+    },
+    {
+      "tarea": "cr08",
+      "mejor_celula": 0.5841,
+      "tejido": 0.3485,
+      "delta": -0.2356
+    },
+    {
+      "tarea": "cr09",
+      "mejor_celula": 0.7933,
+      "tejido": 0.7933,
+      "delta": -0.0
+    },
+    {
+      "tarea": "cr10",
+      "mejor_celula": 0.7273,
+      "tejido": 0.7273,
+      "delta": -0.0
+    },
+    {
+      "tarea": "cr11",
+      "mejor_celula": 0.7043,
+      "tejido": 0.7043,
+      "delta": 0.0
+    },
+    {
+      "tarea": "cr12",
+      "mejor_celula": 0.7303,
+      "tejido": 0.7303,
+      "delta": -0.0
+    },
+    {
+      "tarea": "cr13",
+      "mejor_celula": 0.8136,
+      "tejido": 0.8136,
+      "delta": -0.0
+    },
+    {
+      "tarea": "cr14",
+      "mejor_celula": 0.6522,
+      "tejido": 0.4264,
+      "delta": -0.2258
+    },
+    {
+      "tarea": "cr15",
+      "mejor_celula": 0.6615,
+      "tejido": 0.6615,
+      "delta": 0.0
+    },
+    {
+      "tarea": "cr16",
+      "mejor_celula": 0.6231,
+      "tejido": 0.5828,
+      "delta": -0.0403
+    },
+    {
+      "tarea": "cr17",
+      "mejor_celula": 0.7124,
+      "tejido": 0.7124,
+      "delta": 0.0
+    },
+    {
+      "tarea": "cr18",
+      "mejor_celula": 0.7258,
+      "tejido": 0.6304,
+      "delta": -0.0954
+    },
+    {
+      "tarea": "cr19",
+      "mejor_celula": 0.8231,
+      "tejido": 0.7361,
+      "delta": -0.087
+    },
+    {
+      "tarea": "cr20",
+      "mejor_celula": 0.657,
+      "tejido": 0.6443,
+      "delta": -0.0127
+    }
+  ],
+  "tejido_gana_a_mejor_celula": 0
+}

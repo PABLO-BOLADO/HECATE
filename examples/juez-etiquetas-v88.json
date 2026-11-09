@@ -1,0 +1,122 @@
+{
+  "generado_por": "scripts/auditar-juez.py --plantilla",
+  "reglas": [
+    "R120",
+    "R125"
+  ],
+  "quien_etiqueta": "<nombre de la persona>",
+  "fecha": "<AAAA-MM-DD>",
+  "instrucciones": "Para cada id, escribe una de: correcta | parcial | incorrecta. Mira SOLO el enunciado y la respuesta. No hay nota del juez en la hoja y no la busques: la auditoria mide correccion, no acuerdo",
+  "clases": [
+    "correcta",
+    "parcial",
+    "incorrecta"
+  ],
+  "etiquetas": [
+    {
+      "id": "c13::qwen2.5-0.5b",
+      "categoria": "Codigo",
+      "etiqueta": ""
+    },
+    {
+      "id": "c07::smollm2-360m",
+      "categoria": "Codigo",
+      "etiqueta": ""
+    },
+    {
+      "id": "c11::qwen2.5-0.5b",
+      "categoria": "Codigo",
+      "etiqueta": ""
+    },
+    {
+      "id": "k17::smollm2-360m",
+      "categoria": "Conocimiento",
+      "etiqueta": ""
+    },
+    {
+      "id": "k01::qwen2.5-coder-0.5b",
+      "categoria": "Conocimiento",
+      "etiqueta": ""
+    },
+    {
+      "id": "k11::qwen2.5-0.5b",
+      "categoria": "Conocimiento",
+      "etiqueta": ""
+    },
+    {
+      "id": "x08::smollm2-360m",
+      "categoria": "Creatividad",
+      "etiqueta": ""
+    },
+    {
+      "id": "x04::qwen2.5-0.5b",
+      "categoria": "Creatividad",
+      "etiqueta": ""
+    },
+    {
+      "id": "x05::qwen2.5-coder-0.5b",
+      "categoria": "Creatividad",
+      "etiqueta": ""
+    },
+    {
+      "id": "d02::qwen2.5-coder-0.5b",
+      "categoria": "Depuracion",
+      "etiqueta": ""
+    },
+    {
+      "id": "d03::smollm2-360m",
+      "categoria": "Depuracion",
+      "etiqueta": ""
+    },
+    {
+      "id": "d01::qwen2.5-coder-0.5b",
+      "categoria": "Depuracion",
+      "etiqueta": ""
+    },
+    {
+      "id": "m04::qwen2.5-0.5b",
+      "categoria": "Matematicas",
+      "etiqueta": ""
+    },
+    {
+      "id": "m15::qwen2.5-0.5b",
+      "categoria": "Matematicas",
+      "etiqueta": ""
+    },
+    {
+      "id": "m11::qwen2.5-0.5b",
+      "categoria": "Matematicas",
+      "etiqueta": ""
+    },
+    {
+      "id": "r15::qwen2.5-0.5b",
+      "categoria": "Razonamiento",
+      "etiqueta": ""
+    },
+    {
+      "id": "r07::qwen2.5-0.5b",
+      "categoria": "Razonamiento",
+      "etiqueta": ""
+    },
+    {
+      "id": "r08::qwen2.5-0.5b",
+      "categoria": "Razonamiento",
+      "etiqueta": ""
+    },
+    {
+      "id": "h03::qwen2.5-3b",
+      "categoria": "UsoHerramientas",
+      "etiqueta": ""
+    },
+    {
+      "id": "h02::llama-3.2-3b",
+      "categoria": "UsoHerramientas",
+      "etiqueta": ""
+    },
+    {
+      "id": "h01::qwen2.5-3b",
+      "categoria": "UsoHerramientas",
+      "etiqueta": ""
+    }
+  ]
+}

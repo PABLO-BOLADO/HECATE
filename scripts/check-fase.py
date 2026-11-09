@@ -173,6 +173,12 @@ def _comprobar_fila(
 
 def main() -> int:
     """Comprueba la fase indicada y sale con 1 si un ticket cerrado no tiene su artefacto."""
+    # La salida lleva simbolos como `·` y `κ`, y un ticket puede citarlos. En una consola Windows
+    # con cp1252, `print` de esos caracteres lanza `UnicodeEncodeError` y el script muere **antes**
+    # de decir que ticket falla -- el defecto del instrumento otra vez: un comprobador que se cae
+    # cuando el contenido tiene acentos no comprueba nada en este repositorio.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     argumentos = sys.argv[1:]
     como_json = "--json" in argumentos
     numeros = [a for a in argumentos if a.isdigit()]

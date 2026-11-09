@@ -124,6 +124,11 @@ def traducir(banco: dict) -> Path:
         {
             "id": t["id"],
             "prompt": t.get("prompt") or t.get("enunciado"),
+            # `categoria` es obligatoria para `measure-emergence.py`: sin ella, `cargar_tareas`
+            # lanza `KeyError` y la corrida de 120 muere antes de la primera generacion. El banco
+            # de creatividad la trae por item (`creatividad`), pero se cae a la del banco y a
+            # `general` para que un item sin ella no tumbe la medicion entera.
+            "categoria": t.get("categoria") or banco.get("categoria") or "general",
             "referencia": t.get("referencia"),
             "keywords": t.get("keywords") or [],
         }

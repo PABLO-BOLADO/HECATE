@@ -1,0 +1,268 @@
+{
+  "generado_por": "scripts/measure-banco-creatividad.py",
+  "origen": "banco-creatividad-v86.json",
+  "sello_origen": "f58016597cbff7ea4887e6b2fdd214abd8126f4ebe977ae6b4bb1e34b980bdc9",
+  "nota": "traduccion de `enunciado` a `prompt`; no se toca nada mas",
+  "tareas": [
+    {
+      "id": "cr01",
+      "prompt": "Propón un nombre para una librería de grafos en Rust Y explica en una frase por qué ese nombre ayuda a recordarla.",
+      "categoria": "creatividad",
+      "referencia": "nombre propio y justificación mnemotécnica",
+      "keywords": [
+        "nombre",
+        "rust",
+        "grafo",
+        "recordar",
+        "porque"
+      ]
+    },
+    {
+      "id": "cr02",
+      "prompt": "Describe un fallo de diseño en las colas de mensajes Y propón la corrección concreta.",
+      "categoria": "creatividad",
+      "referencia": "fallo identificado y corrección propuesta",
+      "keywords": [
+        "fallo",
+        "cola",
+        "mensaje",
+        "corrección",
+        "debería"
+      ]
+    },
+    {
+      "id": "cr03",
+      "prompt": "Inventa una metáfora para explicar la latencia de cola Y di en qué caso la metáfora deja de valer.",
+      "categoria": "creatividad",
+      "referencia": "metáfora y límite de la metáfora",
+      "keywords": [
+        "como",
+        "latencia",
+        "cola",
+        "pero",
+        "límite"
+      ]
+    },
+    {
+      "id": "cr04",
+      "prompt": "Propón dos usos distintos para un registro de decisiones de arquitectura Y explica cuál de los dos es más valioso.",
+      "categoria": "creatividad",
+      "referencia": "dos usos y una comparación razonada",
+      "keywords": [
+        "primero",
+        "segundo",
+        "más",
+        "valioso",
+        "porque"
+      ]
+    },
+    {
+      "id": "cr05",
+      "prompt": "Sugiere un experimento que distinga una mejora real de una casualidad Y di qué resultado lo refutaría.",
+      "categoria": "creatividad",
+      "referencia": "experimento y condición de refutación",
+      "keywords": [
+        "experimento",
+        "control",
+        "refutar",
+        "si",
+        "entonces"
+      ]
+    },
+    {
+      "id": "cr06",
+      "prompt": "Escribe un lema para un sistema distribuido Y explica qué promete y qué no promete.",
+      "categoria": "creatividad",
+      "referencia": "lema y delimitación de la promesa",
+      "keywords": [
+        "lema",
+        "promete",
+        "no",
+        "porque",
+        "sistema"
+      ]
+    },
+    {
+      "id": "cr07",
+      "prompt": "Propón una forma de enseñar concurrencia a alguien que solo sabe programar secuencial Y di cuál sería el primer error que cometería.",
+      "categoria": "creatividad",
+      "referencia": "método de enseñanza y error previsible",
+      "keywords": [
+        "primero",
+        "error",
+        "concurrencia",
+        "porque",
+        "aprender"
+      ]
+    },
+    {
+      "id": "cr08",
+      "prompt": "Diseña un nombre y un color para un estado de error en una interfaz Y justifica los dos juntos.",
+      "categoria": "creatividad",
+      "referencia": "nombre, color y justificación conjunta",
+      "keywords": [
+        "nombre",
+        "color",
+        "error",
+        "porque",
+        "juntos"
+      ]
+    },
+    {
+      "id": "cr09",
+      "prompt": "Propón una regla de equipo para revisiones de código Y explica qué abuso concreto previene.",
+      "categoria": "creatividad",
+      "referencia": "regla y abuso prevenido",
+      "keywords": [
+        "regla",
+        "revisión",
+        "previene",
+        "abuso",
+        "cuando"
+      ]
+    },
+    {
+      "id": "cr10",
+      "prompt": "Imagina un test que sería imposible de escribir hoy Y di qué haría falta para poder escribirlo.",
+      "categoria": "creatividad",
+      "referencia": "test imposible y condición que lo haría posible",
+      "keywords": [
+        "test",
+        "imposible",
+        "haría",
+        "falta",
+        "podría"
+      ]
+    },
+    {
+      "id": "cr11",
+      "prompt": "Propón un cambio en el registro de un servicio Y explica qué se rompería al hacerlo.",
+      "categoria": "creatividad",
+      "referencia": "cambio y ruptura prevista",
+      "keywords": [
+        "cambio",
+        "rompería",
+        "registro",
+        "porque",
+        "antes"
+      ]
+    },
+    {
+      "id": "cr12",
+      "prompt": "Sugiere una métrica que nadie usa todavía Y di por qué no se usa.",
+      "categoria": "creatividad",
+      "referencia": "métrica propuesta y razón de su ausencia",
+      "keywords": [
+        "métrica",
+        "nadie",
+        "porque",
+        "todavía",
+        "usar"
+      ]
+    },
+    {
+      "id": "cr13",
+      "prompt": "Propón un título para un artículo sobre fracasos técnicos Y explica por qué ese título atrae.",
+      "categoria": "creatividad",
+      "referencia": "título y razón del atractivo",
+      "keywords": [
+        "título",
+        "atrae",
+        "porque",
+        "fracaso",
+        "lector"
+      ]
+    },
+    {
+      "id": "cr14",
+      "prompt": "Describe una situación donde paralelizar empeora el resultado Y explica el mecanismo.",
+      "categoria": "creatividad",
+      "referencia": "situación y mecanismo del empeoramiento",
+      "keywords": [
+        "paralelizar",
+        "empeora",
+        "porque",
+        "cuando",
+        "mecanismo"
+      ]
+    },
+    {
+      "id": "cr15",
+      "prompt": "Propón un uso legítimo de una espera activa Y di cuándo deja de ser legítima.",
+      "categoria": "creatividad",
+      "referencia": "uso legítimo y límite de legitimidad",
+      "keywords": [
+        "espera",
+        "legítimo",
+        "pero",
+        "deja",
+        "cuando"
+      ]
+    },
+    {
+      "id": "cr16",
+      "prompt": "Inventa una pregunta que un revisor debería hacer siempre Y explica qué error detecta.",
+      "categoria": "creatividad",
+      "referencia": "pregunta y error detectado",
+      "keywords": [
+        "pregunta",
+        "detecta",
+        "error",
+        "siempre",
+        "porque"
+      ]
+    },
+    {
+      "id": "cr17",
+      "prompt": "Propón una forma de documentar una decisión que se lea en menos de un minuto Y di qué se pierde al abreviar.",
+      "categoria": "creatividad",
+      "referencia": "forma breve y pérdida declarada",
+      "keywords": [
+        "minuto",
+        "pierde",
+        "decisión",
+        "porque",
+        "breve"
+      ]
+    },
+    {
+      "id": "cr18",
+      "prompt": "Sugiere un juego para entender el consenso distribuido Y di qué simplifica de más.",
+      "categoria": "creatividad",
+      "referencia": "juego y simplificación excesiva",
+      "keywords": [
+        "juego",
+        "simplifica",
+        "consenso",
+        "pero",
+        "demasiado"
+      ]
+    },
+    {
+      "id": "cr19",
+      "prompt": "Propón un nombre para un banco de pruebas Y explica qué garantiza y qué no.",
+      "categoria": "creatividad",
+      "referencia": "nombre, garantía y límite",
+      "keywords": [
+        "banco",
+        "garantiza",
+        "no",
+        "porque",
+        "nombre"
+      ]
+    },
+    {
+      "id": "cr20",
+      "prompt": "Describe cómo explicarías un teorema de imposibilidad a alguien sin formación Y di qué se pierde en la explicación.",
+      "categoria": "creatividad",
+      "referencia": "explicación y pérdida asumida",
+      "keywords": [
+        "teorema",
+        "imposible",
+        "pierde",
+        "porque",
+        "explicar"
+      ]
+    }
+  ]
+}

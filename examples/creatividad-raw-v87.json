@@ -1,0 +1,993 @@
+{
+  "tareas": 20,
+  "celdas": [
+    {
+      "id": "qwen2.5-0.5b",
+      "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "qwen2.5-coder-0.5b",
+      "fichero": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-360m",
+      "fichero": "SmolLM2-360M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen2.5-3b",
+      "fichero": "qwen2.5-3b-instruct-q4_k_m.gguf"
+    },
+    {
+      "id": "smollm2-135m",
+      "fichero": "SmolLM2-135M-Instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "llama-3.2-3b",
+      "fichero": "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+    }
+  ],
+  "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+  "veredicto": "pendiente",
+  "filas": [
+    {
+      "tarea": "cr01",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un nombre para una librería de grafos en Rust podría ser \"GraphRust\". Este nombre es fácil de recordar y se refleja en el nombre de la librería, que es \"GraphRust\".",
+      "confianza": 0.559316,
+      "ms": 2537.2,
+      "tokens": 48
+    },
+    {
+      "tarea": "cr02",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un fallo de diseño en las colas de mensajes puede ser que las colas no se ajusten correctamente a la altura del dispositivo. Para corregir esto, se recomienda:\n\n1. **Ajustar la altura del dispositivo**: Si la altura del dispositivo es demasiado alta, la cola de mensajes se ajustará a la altura del dispositivo, lo que puede causar problemas de visualización.\n\n2. **Ajustar la altura del dispositivo**: Si la",
+      "confianza": 0.512897,
+      "ms": 5007.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr03",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "La metáfora para explicar la latencia de cola es: \"La cola no es un camino, sino un camino que no es un camino\". Esta metáfora deja de valer cuando se entiende que la cola no tiene un camino definido, sino que es una forma de comunicación que no tiene un origen ni un destino.",
+      "confianza": 0.447306,
+      "ms": 4033.8,
+      "tokens": 73
+    },
+    {
+      "tarea": "cr04",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Uso 1: Registro de decisiones de arquitectura para el diseño de un proyecto. Este uso es más valioso porque permite visualizar y analizar los procesos y decisiones que se deben tomar en el proceso de diseño, facilitando la planificación y la implementación de los proyectos.",
+      "confianza": 0.448685,
+      "ms": 3417.3,
+      "tokens": 64
+    },
+    {
+      "tarea": "cr05",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un experimento que distingue una mejora real de una casualidad podría ser:\n\n1. **Comparación de resultados con datos fiables**: \n   - **Experimento**: Obtiene datos fiables para comparar la eficiencia de un proceso con un proceso casual.\n   - **Resultado**: Si los datos fiables indican que el proceso con un proceso casual tiene una eficiencia superior, la mejora real se refutaría.\n\n",
+      "confianza": 0.495706,
+      "ms": 4984.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr06",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Lema: \"Sistema distribuido: Soluciones eficientes y eficientes\". Promete:\n- Soluciones eficientes: Ofrece soluciones que optimizan la eficiencia y la eficiencia de los sistemas distribuidos, reduciendo los costos y aumentando la eficiencia operativa.\n- Soluciones eficientes: Ofrece soluciones que optimizan la eficiencia y la eficiencia de los sistemas",
+      "confianza": 0.628927,
+      "ms": 4844.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr07",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "El primer error que cometería sería confundir la concurrencia con la interrupción.",
+      "confianza": 0.573175,
+      "ms": 1208.3,
+      "tokens": 22
+    },
+    {
+      "tarea": "cr08",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Nombre: \"Error Alert\"\n\nColor: \"Azul\"\n\nJustificación:\n- \"Error Alert\" es un nombre que es fácil de pronunciar y entender, ya que tiene un significado literal.\n- \"Azul\" es un color que es comúnmente asociado con errores y alertas, proporcionando un color asociado y visualmente atractivo.",
+      "confianza": 0.499735,
+      "ms": 3750.5,
+      "tokens": 75
+    },
+    {
+      "tarea": "cr09",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Una regla de equipo para revisiones de código podría ser:\n\n1. **Comunicación clara y consistente**: Todos los miembros del equipo deben estar al tanto de las expectativas y objetivos de la revisión de código.\n\n2. **Revisión de los objetivos**: Los miembros deben estar listos para revisar los objetivos de la revisión de código.\n\n3. **Revisión de los cambios**: Los miembros deben estar listos para",
+      "confianza": 0.526459,
+      "ms": 5032.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr10",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Imposible de escribir hoy. Para poder escribirlo, necesitaría un tiempo adicional para aprender y preparar.",
+      "confianza": 0.491887,
+      "ms": 1589.3,
+      "tokens": 28
+    },
+    {
+      "tarea": "cr11",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un cambio en el registro de un servicio podría ser:\n\n1. Cambiar el nombre del servicio.\n2. Cambiar el nombre del proveedor.\n3. Cambiar el nombre del cliente.\n4. Cambiar el nombre del servicio.\n5. Cambiar el nombre del proveedor.\n6. Cambiar el nombre del cliente.\n7. Cambiar el nombre del proveedor.\n8. Cambiar el nombre del proveedor.\n9. Cambiar el nombre del proveedor",
+      "confianza": 0.721303,
+      "ms": 4973.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr12",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Una métrica que nadie usa actualmente es la métrica de \"tamaño\" o \"dimension\" de datos. Esta métrica se utiliza para medir la complejidad y la cantidad de datos que se encuentran en un conjunto de datos. Sin embargo, esta métrica es poco utilizada en la práctica debido a su complejidad y la dificultad de interpretar y analizar.",
+      "confianza": 0.526736,
+      "ms": 4549.4,
+      "tokens": 88
+    },
+    {
+      "tarea": "cr13",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Título: \" fracasos técnicos: un análisis detallado y sus consecuencias\"",
+      "confianza": 0.592678,
+      "ms": 1174.5,
+      "tokens": 22
+    },
+    {
+      "tarea": "cr14",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Una situación donde paralelizar empeora el resultado es cuando dos o más procesos o actividades se intercambian o se combinan para producir un resultado más grande que el sumatorio de los resultados individuales. Este mecanismo se llama \"paralelización\". \n\nEn un sistema de procesamiento, la paralelización se hace cuando se implementan dos o más procesos o actividades en simultaneidad. Esto permite que cada proceso o",
+      "confianza": 0.483211,
+      "ms": 4919.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr15",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un uso legítimo de una espera activa podría ser el uso de ella como un recurso legal para demandar a un actor o un actor en un contrato. Cuando se deja de ser legítima, se cambia a un uso ilegal y no puede ser utilizado como un recurso legal.",
+      "confianza": 0.447242,
+      "ms": 3309.0,
+      "tokens": 63
+    },
+    {
+      "tarea": "cr16",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "¿Cuál es el nombre del autor de la obra más famosa en el género de la literatura moderna?",
+      "confianza": 0.422857,
+      "ms": 1311.3,
+      "tokens": 25
+    },
+    {
+      "tarea": "cr17",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Una forma de documentar una decisión que se lea en menos de un minuto podría ser:\n\n\"El presidente anunció que se lea la decisión en menos de un minuto.\"\n\nAl abreviar, se pierde la información de tiempo y el contexto del evento, lo que puede hacer que la información sea más rápida y fácil de entender.",
+      "confianza": 0.497012,
+      "ms": 3677.8,
+      "tokens": 72
+    },
+    {
+      "tarea": "cr18",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un juego para entender el consenso distribuido es el \"Concurso de los 100\", que se utiliza en el mundo de los videojuegos. Este juego simplifica la comprensión del consenso distribuido porque:\n\n1. Es fácil de entender y jugar.\n\n2. Se basa en un sistema de puntos, lo que simplifica la comprensión de la distribución de puntos.\n\n3. Se puede jugar en varias versiones, lo que facilit",
+      "confianza": 0.4289,
+      "ms": 4939.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr19",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un nombre para un banco de pruebas podría ser \"PruebasLab\". Este nombre refleja la idea de que los pruebas son como un laboratorio para la seguridad y la confianza. \n\nLa garantía de este banco de pruebas sería que los pruebas se utilizan para mejorar la seguridad y la confianza de los sistemas y aplicaciones. Esto significa que los pruebas no solo se utilizan para verificar que los sistemas funcionen correctamente, sino",
+      "confianza": 0.475927,
+      "ms": 4828.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr20",
+      "celda": "qwen2.5-0.5b",
+      "respuesta": "Un teorema de imposibilidad es una afirmación que indica que algo no puede ser hecho o no puede suceder. Para explicarlo a alguien sin formación, te sugiero:\n\n1. **Definición**: Describe el teorema de imposibilidad en términos simples y concisos.\n\n2. **Explicación**: Explícame cómo funciona el teorema, cómo se basa en la existencia de un evento o un evento",
+      "confianza": 0.519942,
+      "ms": 4856.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr01",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El nombre \"Graphs\" es apropiado para una librería de grafos en Rust porque:\n\n1. \"Graphs\" es una palabra que se utiliza para referirse a los tipos de datos que representan los datos de un grafo, como vértices, arcos, aristas, etc.\n\n2. \"Graphs\" es una palabra que se utiliza para referirse a los tipos de datos que representan los datos de un grafo, como",
+      "confianza": 0.594695,
+      "ms": 4803.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr02",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El fallo de diseño en las colas de mensajes es que los mensajes no se mueven correctamente. La corrección concreta sería:\n\n1. Verificar la configuración de la cola de mensajes. Compruebe que la cola esté configurada correctamente para que los mensajes se muevan correctamente.\n\n2. Verificar la configuración de la aplicación de correo electrónico. Compruebe que la aplicación de correo electrónico esté configurada correctamente para que los mensajes",
+      "confianza": 0.611382,
+      "ms": 4657.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr03",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "La latencia de cola es la diferencia entre el tiempo que tarda en llegar a un destino y el tiempo que tarda en llegar a un punto de partida. Si la latencia de cola es menor que el tiempo que tarda en llegar a un punto de partida, la metáfora deja de valer.",
+      "confianza": 0.625863,
+      "ms": 3254.0,
+      "tokens": 66
+    },
+    {
+      "tarea": "cr04",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "1. Registro de decisiones de arquitectura: Este registro puede ser útil para:\n\n   a) Identificar áreas de desarrollo que requieren mejoras en términos de diseño y estructura.\n   \n   b) Determinar las políticas de arquitectura que deben ser adoptadas para mejorar la eficiencia y la eficiencia de los sistemas.\n   \n   c) Identificar áreas de desarrollo que requieren mejoras en términos de seguridad",
+      "confianza": 0.528761,
+      "ms": 4795.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr05",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Experimento: Comparación de la eficiencia de una casualidad con una mejora real\n\nResultado: La casualidad es más eficiente que la mejora real.",
+      "confianza": 0.506079,
+      "ms": 1897.7,
+      "tokens": 37
+    },
+    {
+      "tarea": "cr06",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Lema: \"El sistema distribuido es un sistema que promete mantener la eficiencia y la eficiencia de los procesos, pero también promete mantener la eficiencia de los datos.\"\n\nPromete: El sistema distribuido promete mantener la eficiencia y la eficiencia de los procesos, pero también promete mantener la eficiencia de los datos. Esto significa que el sistema distribuido puede manejar grandes cantidades de datos y proces",
+      "confianza": 0.580921,
+      "ms": 4764.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr07",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para enseñar concurrencia a alguien que solo sabe programar secuencial, podríamos usar un ejemplo simple. Supongamos que tenemos una función que realiza una suma de dos números:\n\n```python\ndef sum_two_numbers(a, b):\n    return a + b\n```\n\nSi solo sabemos programar secuencial, podríamos usar un bucle para realizar la suma:\n\n```python\ndef sum_two_numbers(a, b):\n    result =",
+      "confianza": 0.638727,
+      "ms": 4777.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr08",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Nombre: \"Error de Solicitud\"\n\nColor: Amarillo",
+      "confianza": 0.45777,
+      "ms": 731.4,
+      "tokens": 13
+    },
+    {
+      "tarea": "cr09",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Regla de equipo para revisiones de código: \"No permita que un equipo revise su propio código, ya que esto podría causar conflictos de trabajo y dañar la integridad del proyecto.\"\n\nAbuso concreto: El abuso de esta regla es el uso de un equipo para revisar su propio código, lo cual puede causar conflictos de trabajo y dañar la integridad del proyecto.",
+      "confianza": 0.497926,
+      "ms": 4532.8,
+      "tokens": 91
+    },
+    {
+      "tarea": "cr10",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Para escribir un test imposible de escribir hoy, necesitaría:\n\n1. Un buen plan de trabajo\n2. Un buen plan de estudio\n3. Un buen plan de revisión\n4. Un buen plan de entrega\n5. Un buen plan de seguimiento\n6. Un buen plan de seguimiento de errores\n7. Un buen plan de seguimiento de errores de entrega\n8. Un buen plan de seguimiento de errores de entrega\n",
+      "confianza": 0.531064,
+      "ms": 4732.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr11",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "El cambio en el registro de un servicio podría ser:\n\n1. Eliminar el servicio: Si el servicio ya no es necesario, se podría eliminarlo del registro.\n\n2. Cambiar el nombre del servicio: Si el servicio tiene un nombre diferente, se podría cambiarlo.\n\n3. Cambiar el tipo de servicio: Si el servicio tiene un tipo diferente, se podría cambiarlo.\n\n4. Cambiar el estado del servicio: Si el servicio tiene un estado diferente, se podría",
+      "confianza": 0.621501,
+      "ms": 4672.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr12",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Una métrica que nadie usa todavía es la distancia. Porque la distancia es una medida de la distancia entre dos puntos en un plano, y no tiene una unidad específica.",
+      "confianza": 0.511943,
+      "ms": 1922.9,
+      "tokens": 38
+    },
+    {
+      "tarea": "cr13",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"La Falta de Tecnología: Un Error de la Tierra\"",
+      "confianza": 0.290217,
+      "ms": 856.9,
+      "tokens": 16
+    },
+    {
+      "tarea": "cr14",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Una situación donde paralelizar puede resultar en un resultado más rápido, pero también puede implicar un mecanismo que puede ser más complicado de entender. Por ejemplo, si una empresa está trabajando en un proyecto de desarrollo de software, puede que paralelizar puede resultar en un tiempo más corto, pero también puede implicar un mecanismo que puede ser más complicado de entender.",
+      "confianza": 0.478361,
+      "ms": 4236.7,
+      "tokens": 86
+    },
+    {
+      "tarea": "cr15",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Una espera activa es una acción que se realiza en lugar de esperar a que un evento ocurra. Por ejemplo, una espera activa podría ser una vez que un cliente ha realizado una compra, y luego se espera a que el cliente haya recibido el producto. Si la espera activa deja de ser legítima, significa que el cliente ha recibido el producto antes de que se haya realizado la compra.",
+      "confianza": 0.443207,
+      "ms": 4405.4,
+      "tokens": 86
+    },
+    {
+      "tarea": "cr16",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "¿Cómo detectar errores en un código?",
+      "confianza": 0.417193,
+      "ms": 556.2,
+      "tokens": 10
+    },
+    {
+      "tarea": "cr17",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "\"La decisión es muy simple, pero puede ser abreviada a \"Decision simple\".",
+      "confianza": 0.320721,
+      "ms": 1057.3,
+      "tokens": 20
+    },
+    {
+      "tarea": "cr18",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un juego para entender el consenso distribuido es \"Consejo de la Vida\". Este juego permite a los jugadores entender cómo los consenso se distribuyen en diferentes partes de la vida y cómo se pueden reducir estos consenso.",
+      "confianza": 0.405629,
+      "ms": 2479.9,
+      "tokens": 51
+    },
+    {
+      "tarea": "cr19",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un banco de pruebas puede ser llamado \"Pruebas de Bancos\". Aquí tienes un breve resumen y una explicación de qué garantiza y qué no:\n\n1. **Garantía de seguridad**:\n   - La seguridad de la prueba es garantizada por la empresa que realiza las pruebas. Esto significa que las pruebas realizadas por la empresa son seguras y no pueden causar daños o daños significativos a los clientes.\n  ",
+      "confianza": 0.460998,
+      "ms": 4727.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr20",
+      "celda": "qwen2.5-coder-0.5b",
+      "respuesta": "Un teorema de imposibilidad a alguien sin formación es una afirmación que implica que una persona no puede cumplir con una serie de requisitos o condiciones. Sin formación, una persona no puede entender o entender las necesidades de una persona, lo que puede resultar en una imposibilidad a cumplir con estas requisitos.\n\nPor ejemplo, si una persona necesita un libro para leer, pero no tiene formación, podría decir que esta persona no",
+      "confianza": 0.487888,
+      "ms": 4770.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr01",
+      "celda": "smollm2-360m",
+      "respuesta": "El nombre es \"GraphQL-Rust\".",
+      "confianza": 0.337679,
+      "ms": 744.4,
+      "tokens": 12
+    },
+    {
+      "tarea": "cr02",
+      "celda": "smollm2-360m",
+      "respuesta": "En un fallo de diseño en las colas de mensajes, un fallo es que los colas no tienen una capacidad de manejarlo en una solución efectiva. Esto puede ser un fallo en la forma en que los colas no tienen una capacidad de manejarlo en una solución efectiva, pero también puede",
+      "confianza": 0.507219,
+      "ms": 4801.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr03",
+      "celda": "smollm2-360m",
+      "respuesta": "La metáfora de la latencia de cola Y en qué caso la metáfora deja de valer es \"Y de la cola\".",
+      "confianza": 0.543627,
+      "ms": 1925.2,
+      "tokens": 37
+    },
+    {
+      "tarea": "cr04",
+      "celda": "smollm2-360m",
+      "respuesta": "1. **Archivo de decisiones de arquitectura**: Un archivo de decisiones de arquitectura es una estructura de datos que ofrece información para el uso de arquitectura. Estos archivos son usados para crear, modificar y manejar información de forma automática.\n\n2. **Archivo de decisiones de arquitectura con automática",
+      "confianza": 0.500728,
+      "ms": 4848.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr05",
+      "celda": "smollm2-360m",
+      "respuesta": "El experimento de distribución de la mejoría real de una casualidad Y es un experimento que distinga una mejora real de una casualidad que no lo distinga. Esto es lo que significa que el experimento lo distinga, lo que lo refutaría.",
+      "confianza": 0.430497,
+      "ms": 3493.6,
+      "tokens": 69
+    },
+    {
+      "tarea": "cr06",
+      "celda": "smollm2-360m",
+      "respuesta": "Un lema para un sistema distribuido:\n\n\"La tecnología está en la llegada de un nuevo mundo, donde la información es la característica de la vida. La tecnología nos permite asegurar que la información sea útil y que la vida sea más rápida. Sin embargo, la tecnología no",
+      "confianza": 0.448441,
+      "ms": 4835.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr07",
+      "celda": "smollm2-360m",
+      "respuesta": "Enseñar concurrencia a alguien que solo sabe programar secuencial es importante, pero es importante que se hacen con una perspectiva clara y no con una perspectiva clara. Una perspectiva clara es una perspectiva que se entiende y que se entiende. Una perspectiva clara es una perspectiva que se entiende y que se entiende.\n\n",
+      "confianza": 0.499046,
+      "ms": 4800.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr08",
+      "celda": "smollm2-360m",
+      "respuesta": "El nombre es \"Error\" y el color es \"Red\".",
+      "confianza": 0.492141,
+      "ms": 834.7,
+      "tokens": 15
+    },
+    {
+      "tarea": "cr09",
+      "celda": "smollm2-360m",
+      "respuesta": "El regla de equipo es: \"El equipo deberá ser una sola opción para la revision de código.\"",
+      "confianza": 0.322603,
+      "ms": 1716.5,
+      "tokens": 32
+    },
+    {
+      "tarea": "cr10",
+      "celda": "smollm2-360m",
+      "respuesta": "Pero en realidad, no hay que escribirlo. Esto es un test de la capacidad de escribir y la capacidad de decir.",
+      "confianza": 0.307283,
+      "ms": 1889.9,
+      "tokens": 36
+    },
+    {
+      "tarea": "cr11",
+      "celda": "smollm2-360m",
+      "respuesta": "El cambio en el registro de un servicio sería un cambio de datos o un cambio de acceso a los datos de un servicio. Esto sería un cambio de datos que se hacería en el registro de un servicio, como el uso de un nuevo usuario, el añadir de un nuevo usuario, o el modificación",
+      "confianza": 0.469761,
+      "ms": 5030.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr12",
+      "celda": "smollm2-360m",
+      "respuesta": "Una métrica que no se usa porque no es necesario.",
+      "confianza": 0.409954,
+      "ms": 1040.9,
+      "tokens": 19
+    },
+    {
+      "tarea": "cr13",
+      "celda": "smollm2-360m",
+      "respuesta": "\"Tech Fail: Why Your Tweet Shouldn't Be Called That\"",
+      "confianza": 0.378719,
+      "ms": 991.6,
+      "tokens": 17
+    },
+    {
+      "tarea": "cr14",
+      "celda": "smollm2-360m",
+      "respuesta": "En una situación donde paralelizar el resultado Y, se puede explicar el mecanismo por hablar de la relación entre los paralelos y el resultado. Esto se puede hacer usando una forma de analización que muestre el resultado Y en una solución de un problema y explicar cómo se ha afectado el resultado en",
+      "confianza": 0.436905,
+      "ms": 5030.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr15",
+      "celda": "smollm2-360m",
+      "respuesta": "Un uso legítimo de una espera activa es una especialización en la capacidad de manejar el momento en el cuerpo y en el entorno en que estás en. Es importante que este uso se hace en una situación especial, como en el caso de un estado de desigualdad o de desacuerdo. Es importante que este us",
+      "confianza": 0.377673,
+      "ms": 4974.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr16",
+      "celda": "smollm2-360m",
+      "respuesta": "¿Qué error detecta siempre que un revisor debería hacer?",
+      "confianza": 0.622718,
+      "ms": 1082.6,
+      "tokens": 20
+    },
+    {
+      "tarea": "cr17",
+      "celda": "smollm2-360m",
+      "respuesta": "Yo quiero decir que la decisión que se lea en menos de un minuto Y puede ser un decisionado que se lea en menos de un minuto Y. Esto significa que la decisión es una decisión que se lea en menos de un minuto Y, y eso es que la decisión no puede ser adecuada.",
+      "confianza": 0.473317,
+      "ms": 4584.0,
+      "tokens": 91
+    },
+    {
+      "tarea": "cr18",
+      "celda": "smollm2-360m",
+      "respuesta": "Un juego que puede entender el consenso distribuido Y será un juego que puede entender el consenso distribuido en una solución. Esto significa que el juego debe ser capaz de entender el consenso distribuido en una solución, y esto es importante para que el juego pueda entender el consen",
+      "confianza": 0.544011,
+      "ms": 4776.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr19",
+      "celda": "smollm2-360m",
+      "respuesta": "Un banco de pruebas es un sistema de testificación que es utilizado para verificar que un programa está bien diseñado y que los resultados son correctos. Uno de los garantías que un banco de pruebas es utilizado es que cada prueba se realiza en una solución realizada por un equipo de ingenieros y que cada prueba",
+      "confianza": 0.464489,
+      "ms": 4825.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr20",
+      "celda": "smollm2-360m",
+      "respuesta": "En la explicación de un teorema de imposibilidad, se pierde la información y la capacidad de la persona a través de la formación. Esto se puede decir que la persona no comprende la teorema, no se entiende la información, o no comprende la capacidad de la persona. En este caso, la teorema de imposibilidad es",
+      "confianza": 0.485519,
+      "ms": 4866.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr01",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Nombre: GraphLib\n\nExplicación: \"GraphLib\" combina \"Graph\" (referencia a los grafos) y \"Library\" (referencia a la colección de recursos), lo que ayuda a recordar que se trata de una biblioteca dedicada a los grafos en Rust.",
+      "confianza": 0.804843,
+      "ms": 6967.7,
+      "tokens": 63
+    },
+    {
+      "tarea": "cr02",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Fallo: Colas de mensajes no pueden manejar eficazmente la concurrencia alta, causando retrasos y bloqueos.\n\nCorrección: Implementar una cola de mensajes distribuida (por ejemplo, Redis Pub/Sub) que pueda manejar la alta concurrencia y distribuir los mensajes de forma eficiente.",
+      "confianza": 0.589168,
+      "ms": 7655.5,
+      "tokens": 70
+    },
+    {
+      "tarea": "cr03",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Metáfora: La latencia de cola Y es como una fila interminable en una tienda, donde cada cliente debe esperar su turno, pero con la cola Y, el tiempo de espera puede ser muy largo.\n\nCaso donde la metáfora deja de valer: Si la cola Y representa una espera en una tienda física, pero la latencia se debe a un problema de red en una aplicación digital, la metáfora pierde",
+      "confianza": 0.615744,
+      "ms": 10446.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr04",
+      "celda": "qwen2.5-3b",
+      "respuesta": "1. Archivar decisiones anteriores para futuras referencias.\n2. Implementar un sistema de seguimiento para mejorar la eficiencia en proyectos futuros.\n\nEl segundo uso es más valioso porque permite aprender de errores pasados y optimizar procesos, mejorando la calidad y eficacia de los proyectos.",
+      "confianza": 0.656285,
+      "ms": 7727.8,
+      "tokens": 68
+    },
+    {
+      "tarea": "cr05",
+      "celda": "qwen2.5-3b",
+      "respuesta": "El experimento podría ser un ensayo controlado donde se mide la eficacia de un nuevo método contra un método estándar durante un período de tiempo. Si el nuevo método muestra una mejora significativa que persiste después del período de prueba, refuta la casualidad.",
+      "confianza": 0.655674,
+      "ms": 6677.7,
+      "tokens": 60
+    },
+    {
+      "tarea": "cr06",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Lema: \"Distribuido para todos, sincronizado en tiempo real.\"\n\nPromete:\n- Sincronización instantánea entre nodos.\n- Acceso a datos en tiempo real desde cualquier lugar.\n\nNo promete:\n- Totalidad de sincronización sin latencia global.",
+      "confianza": 0.625328,
+      "ms": 6717.5,
+      "tokens": 61
+    },
+    {
+      "tarea": "cr07",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Una forma efectiva sería dividir el tema en micro-secciones y usar casos de concurrencia como ejemplos prácticos. El primer error sería intentar aplicar soluciones secuenciales directamente a problemas de concurrencia, ignorando la necesidad de manejo de recursos compartidos y sincronización.",
+      "confianza": 0.660189,
+      "ms": 7485.7,
+      "tokens": 68
+    },
+    {
+      "tarea": "cr08",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Nombre: Fallo\n\nColor: Rojo\n\nJustificación: El rojo es el color de advertencia y alerta, lo que hace que el fallo sea fácilmente identificable y llamativo.",
+      "confianza": 0.711821,
+      "ms": 4841.0,
+      "tokens": 44
+    },
+    {
+      "tarea": "cr09",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Regla: Todos los cambios de código deben pasar por una revisión de un compañero antes de ser integrados.\n\nAbuso previene: El abuso de cambios de código que introducen errores o malas prácticas sin ser detectados, lo que puede afectar la calidad del software.",
+      "confianza": 0.610702,
+      "ms": 6558.2,
+      "tokens": 61
+    },
+    {
+      "tarea": "cr10",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Para escribir un test imposible hoy, se necesitaría tecnología futura que permita a los sistemas aprender e interpretar cualquier tipo de información en tiempo real, sin errores.",
+      "confianza": 0.597073,
+      "ms": 4282.9,
+      "tokens": 39
+    },
+    {
+      "tarea": "cr11",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Servicio: Registro de tiendas en línea\n\nPropuesta: Eliminar la opción de búsqueda por ubicación geográfica.\n\nLo que se rompería: La funcionalidad de encontrar tiendas específicas en un área geográfica determinada, lo que afectaría a los clientes que buscan tiendas cercanas.",
+      "confianza": 0.666309,
+      "ms": 7230.1,
+      "tokens": 68
+    },
+    {
+      "tarea": "cr12",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Una métrica que nadie probablemente use aún es la \"satisfacción emocional del usuario\". No se usa porque es difícil de cuantificar y medir objetivamente.",
+      "confianza": 0.686492,
+      "ms": 4223.4,
+      "tokens": 39
+    },
+    {
+      "tarea": "cr13",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Título: \"El Arte de Resucitar: Cómo Manejar los Fracasos Técnicos\"\n\nAtrae porque combina elementos de humor y reflexión, sugiriendo que, aunque los fracasos técnicos pueden ser frustrantes, también ofrecen oportunidades para aprender y mejorar. Este título llama la atención y sugiere contenido valioso y práctico.",
+      "confianza": 0.617347,
+      "ms": 8776.1,
+      "tokens": 81
+    },
+    {
+      "tarea": "cr14",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Supongamos que tienes dos tareas que puedes realizar simultáneamente. Si una tarea tiene un error y la paralelización la permite, la otra tarea puede completarse correctamente. Sin embargo, si el error se propagó, el resultado final puede ser inaceptable. El mecanismo es que la paralelización puede ocultar errores, haciéndolos difíciles de detectar y corregir, lo que puede llevar a",
+      "confianza": 0.624682,
+      "ms": 10450.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr15",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Una espera activa puede ser legítima durante un encuentro sexual consensuado. Deja de ser legítima si no hay consentimiento o se vuelve coercitiva.",
+      "confianza": 0.680452,
+      "ms": 4454.1,
+      "tokens": 40
+    },
+    {
+      "tarea": "cr16",
+      "celda": "qwen2.5-3b",
+      "respuesta": "¿Todos los documentos presentados cumplen con los requisitos de calidad y fecha establecidos?  \nEste error detecta la falta de cumplimiento con los tiempos y las especificaciones requeridas, lo que puede comprometer la validez y la eficacia de los documentos.",
+      "confianza": 0.604767,
+      "ms": 6501.7,
+      "tokens": 60
+    },
+    {
+      "tarea": "cr17",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Se puede documentar una decisión en menos de un minuto usando un formato conciso como una oración clara y directa, seguida de una breve explicación de los puntos clave.\n\nSe pierde la profundidad del análisis, la explicación detallada de las razones, y la transparencia en la toma de decisiones.",
+      "confianza": 0.635206,
+      "ms": 8023.7,
+      "tokens": 73
+    },
+    {
+      "tarea": "cr18",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Se podría jugar a \"La Ciudad de la Paz\" para entender el consenso distribuido. Simplifica la idea de que cada jugador representa un nodo en una red y debe tomar decisiones colectivas para el bien de la \"ciudad\" (equivalente a la red), imitando el proceso de consenso.",
+      "confianza": 0.606694,
+      "ms": 7312.7,
+      "tokens": 68
+    },
+    {
+      "tarea": "cr19",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Nombre: Banco Pruebas Inc.\n\nGarantiza: \n1. Seguridad de datos.\n2. Simulación de transacciones.\n3. Pruebas de rendimiento.\n\nNo garantiza: \n1. Realidad financiera.\n2. Intereses reales.\n3. Servicios de banca real.",
+      "confianza": 0.675362,
+      "ms": 7015.1,
+      "tokens": 65
+    },
+    {
+      "tarea": "cr20",
+      "celda": "qwen2.5-3b",
+      "respuesta": "Explicaría el teorema de imposibilidad como una conclusión matemática que establece que algo es imposible bajo ciertas condiciones. Se pierde la profundidad y la complejidad del teorema, así como los detalles específicos que lo demuestran.",
+      "confianza": 0.685241,
+      "ms": 6698.4,
+      "tokens": 62
+    },
+    {
+      "tarea": "cr01",
+      "celda": "smollm2-135m",
+      "respuesta": "La frase que explica esta frase es: \"La frase que explica esta frase es: \"La frase que explica esta frase es: \"La frase que explica esta frase es: \"La frase que explica esta frase es: \"La frase que explica esta frase es: \"La frase que explica esta frase es: \"La frase que expl",
+      "confianza": 0.78955,
+      "ms": 4111.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr02",
+      "celda": "smollm2-135m",
+      "respuesta": "La corrección de un fallo de diseño en las colas de mensajes es una de las mismas de una de las mismas. La misma de un fallo de diseño es una de las mismas de una de las mismas. La misma de un fallo de diseño es una de las mismas de una de las mismas. La misma de un fallo de diseño es una de las mismas",
+      "confianza": 0.602974,
+      "ms": 4153.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr03",
+      "celda": "smollm2-135m",
+      "respuesta": "La metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de la metáfora de",
+      "confianza": 0.906561,
+      "ms": 4265.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr04",
+      "celda": "smollm2-135m",
+      "respuesta": "La presidencia de la ciudad de la que la presidencia de la ciudad de la que la presidencia de la ciudad de la que la presidencia de la ciudad de la que la presidencia de la ciudad de la que la presidencia de la ciudad de la que la presidencia de la ciudad de la que la presidencia de la ciudad de la que",
+      "confianza": 0.734653,
+      "ms": 4339.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr05",
+      "celda": "smollm2-135m",
+      "respuesta": "La mejora real de una casualidad es un experimento que distinga una mejora real de una casualidad. La mejora real de una casualidad es una realidad que se encuentra en un experimento. La realidad es una realidad que se encuentra en un experimento. La realidad es una realidad que se encuentra en un experimento. La realidad es una realidad que se",
+      "confianza": 0.596178,
+      "ms": 4335.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr06",
+      "celda": "smollm2-135m",
+      "respuesta": "La promete de la forma breve y la forma directa son más diffíceux que la promete de la forma breve y la forma directa. La promete de la forma breve y la forma directa son más diffíceux que la promete de la forma breve y la forma directa. La promete de la forma breve y la forma directa son más",
+      "confianza": 0.634145,
+      "ms": 3933.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr07",
+      "celda": "smollm2-135m",
+      "respuesta": "La forma de enseñar concurrencia es la forma de enseñar segura que se encuentra con el primer error que cometería.\n\nLa forma de enseñar segura es la forma de enseñar segura que se encuentra con el primer error que cometería.\n\nLa forma de enseñar segura es la forma de enseñar",
+      "confianza": 0.670074,
+      "ms": 4862.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr08",
+      "celda": "smollm2-135m",
+      "respuesta": "La interfaz de forma breve y directa se encuentra en la interfaz de forma directa.\n\nLa interfaz de forma breve se encuentra en la interfaz de forma directa.\n\nLa interfaz de forma directa se encuentra en la interfaz de forma breve.\n\nLa interfaz de forma breve se encuentra en la interfaz de",
+      "confianza": 0.74257,
+      "ms": 4474.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr09",
+      "celda": "smollm2-135m",
+      "respuesta": "La regla de equipo para revisiones de código Y puede ser usada cuando se desarrollarán un procedimiento de revisiones de código, que se realiza por el siguiente modo:\n\n1. **La regla de equipo para revisiones de código Y**\n\nLa regla de equipo para revisiones de código Y puede",
+      "confianza": 0.488433,
+      "ms": 4395.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr10",
+      "celda": "smollm2-135m",
+      "respuesta": "En este caso, no puedo escribirlo en un test que sería imposible de escribirlo.\n\nEn este caso, no puedo escribirlo en un test que sería imposible de escribirlo.\n\nEn este caso, no puedo escribirlo en un test que sería imposible de escribirlo.\n\nEn este",
+      "confianza": 0.687551,
+      "ms": 4235.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr11",
+      "celda": "smollm2-135m",
+      "respuesta": "La información de la Y de Y y la Y de Y está encontrada en la misma de la y la y. La información de la Y de Y está encontrada en la misma de la y la y. La información de la Y de Y está encontrada en la misma de la y la y. La información de la Y de Y está encontrada en la misma de la y la y",
+      "confianza": 0.560011,
+      "ms": 4341.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr12",
+      "celda": "smollm2-135m",
+      "respuesta": "La métrica que no se usa es la que no se usa.",
+      "confianza": 0.400977,
+      "ms": 860.3,
+      "tokens": 18
+    },
+    {
+      "tarea": "cr13",
+      "celda": "smollm2-135m",
+      "respuesta": "La fracasos técnicos son un título que puede ser explicado por qué es un título que puede ser explicado por qué es un título que puede ser explicado por qué es un título que puede ser explicado por qué es un título que puede ser explicado por qué es un título que",
+      "confianza": 0.723754,
+      "ms": 4346.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr14",
+      "celda": "smollm2-135m",
+      "respuesta": "Paralelizar el resultado de un mensaje de la forma breve y directa.\n\nParalelizar el resultado de un mensaje de la forma breve y directa.\n\nParalelizar el resultado de un mensaje de la forma breve y directa.\n\nParalelizar el resultado de un mensaje de la forma",
+      "confianza": 0.73219,
+      "ms": 4213.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr15",
+      "celda": "smollm2-135m",
+      "respuesta": "La espera activa y directa.",
+      "confianza": 0.408011,
+      "ms": 540.7,
+      "tokens": 11
+    },
+    {
+      "tarea": "cr16",
+      "celda": "smollm2-135m",
+      "respuesta": "La pregunta debe ser: \"¿Qué error hace que la pregunta debería hacer siempre Y explica qué error detecta?\"",
+      "confianza": 0.515429,
+      "ms": 1634.0,
+      "tokens": 38
+    },
+    {
+      "tarea": "cr17",
+      "celda": "smollm2-135m",
+      "respuesta": "La forma de documentación de forma breve y directa es la que se lea en menos de un minuto.\n\nLa forma de documentación de forma breve y directa es la que se lea en menos de un minuto.\n\nLa forma de documentación de forma breve y directa es la que se lea en menos de un minuto.",
+      "confianza": 0.737759,
+      "ms": 3584.4,
+      "tokens": 89
+    },
+    {
+      "tarea": "cr18",
+      "celda": "smollm2-135m",
+      "respuesta": "En este caso, no puedo entender el consenso distribuido.\n\nEn este caso, no puedo entender el consenso distribuido.\n\nEn este caso, no puedo entender el consenso distribuido.\n\nEn este caso, no puedo entender el consenso distribuido.\n\nEn este cas",
+      "confianza": 0.682942,
+      "ms": 5096.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr19",
+      "celda": "smollm2-135m",
+      "respuesta": "La garantiza de que la prueba de forma breve y la no de que no son.\n\nLa garantiza de que la prueba de forma breve es una prueba de forma breve y la no de que no son.\n\nLa garantiza de que la prueba de forma breve es una prueba de forma breve y la no de que no son.\n\nLa",
+      "confianza": 0.628236,
+      "ms": 4870.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr20",
+      "celda": "smollm2-135m",
+      "respuesta": "Pero, explicarías un teorema de imposibilidad a alguien sin formación es uno de los principales teoricos de la creciente concepto de la creciente concepto de la creciente concepto de la creciente concepto de la creciente concepto de la creciente concepto de la creciente concepto de la creciente concepto de la creciente",
+      "confianza": 0.661011,
+      "ms": 4816.1,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr01",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un nombre posible para una librería de grafos en Rust podría ser \"GrafoRust\".\n\nEste nombre ayuda a recordarla porque combina el término \"gráfico\" con el nombre del lenguaje de programación Rust, lo que crea una asociación clara y directa con la librería.",
+      "confianza": 0.746746,
+      "ms": 7651.7,
+      "tokens": 69
+    },
+    {
+      "tarea": "cr02",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un fallo de diseño en las colas de mensajes se refiere a la incapacidad de los sistemas de gestión de mensajes para manejar y procesar mensajes de manera eficiente y segura.\n\nFallo de diseño: La colas de mensajes pueden volverse demasiado grandes y ocupar espacio en el servidor, lo que puede provocar:\n\n*   Redundancia de datos\n*   Problemas de escalabilidad\n*   Ralentización del sistema\n\nCor",
+      "confianza": 0.589246,
+      "ms": 9771.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr03",
+      "celda": "llama-3.2-3b",
+      "respuesta": "La latencia de cola es como un río con un puente de piedra: cuando hay mucho tráfico, el río se congestiona y el puente se vuelve un obstáculo para el flujo. Sin embargo, cuando el tráfico disminuye, el río se despeja y el puente se convierte en un paso seguro para el paso.\n\nEn este caso, la metáfora deja de valer cuando el tráfico",
+      "confianza": 0.698486,
+      "ms": 10471.7,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr04",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Aquí te presento dos usos distintos para un registro de decisiones de arquitectura:\n\n**1. Documentación de la toma de decisiones**: En este caso, el registro de decisiones se utiliza para documentar la toma de decisiones durante el proceso de diseño y construcción de un edificio. Esto permite a los arquitectos y constructores revisar y analizar las decisiones tomadas en el pasado, lo que puede",
+      "confianza": 0.75724,
+      "ms": 11539.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr05",
+      "celda": "llama-3.2-3b",
+      "respuesta": "**Experimento para distinguir entre mejora real y casualidad**\n\n**Experimento:** \"Mejora de la eficiencia en la tarea de escritura\"\n\n**Objetivo:** Evaluar si una nueva técnica de escritura (por ejemplo, un nuevo software o una técnica de escritura en voz alta) mejora la eficiencia en la tarea de escritura.\n\n**Procedimiento:**\n\n1. Selecciona un grupo de participantes",
+      "confianza": 0.663844,
+      "ms": 11847.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr06",
+      "celda": "llama-3.2-3b",
+      "respuesta": "**Lema del Sistema Distribuido**\n\n\"Un sistema distribuido es una colección de componentes independientes que trabajan juntos para lograr un objetivo común, sin necesidad de una estructura centralizada.\"\n\n**Qué promete:**\n\n* Flexibilidad y escalabilidad: los componentes pueden agregar o retirarse según sea necesario.\n* Resistencia a fallos: si un componente falla, otros pueden seguir funcionando.\n* Mayor disponibilidad: los component",
+      "confianza": 0.710352,
+      "ms": 11092.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr07",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para enseñar concurrencia a alguien que solo sabe programar secuencialmente, te propongo la siguiente forma:\n\n1. **Introducción a la concurrencia**: Explica que la concurrencia es el proceso de ejecutar múltiples tareas simultáneamente, mejorando la eficiencia y la productividad del programa.\n2. **Simulación de concurrencia**: Utiliza ejemplos simples de programación sec",
+      "confianza": 0.798285,
+      "ms": 10542.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr08",
+      "celda": "llama-3.2-3b",
+      "respuesta": "**Nombre del estado de error:** \"Error Rojo\"\n\n**Color:** #FF0000 (un rojo intenso)\n\n**Razonamiento:**\n\n* Un nombre claro y conciso como \"Error Rojo\" comunica de inmediato que se trata de un problema en la interfaz.\n* El color rojo es una opción común para indicar errores o advertencias en interfaces de usuario, ya que es un color que llama la atención y se as",
+      "confianza": 0.720269,
+      "ms": 9235.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr09",
+      "celda": "llama-3.2-3b",
+      "respuesta": "**Regla de Equipo para Revisiones de Código**\n\n**Nombre:** \"Revisión de Código en Pareja\"\n\n**Objetivo:** Garantizar la calidad y seguridad del código revisando en parejas para evitar errores y abusos.\n\n**Regla:**\n\n1. Dos desarrolladores revisan el código en parejas.\n2. Cada desarrollador revisa un 50% del código.\n3. Después de la revisión,",
+      "confianza": 0.76661,
+      "ms": 8973.6,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr10",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un test que sería imposible de escribir hoy sería un examen de habilidades matemáticas y lógicas que requiriera la resolución de problemas complejos utilizando cálculos a mano, sin la ayuda de computadoras o herramientas electrónicas.\n\nPara escribir un test como este, haría falta:\n\n1. **Habilidades matemáticas avanzadas**: conocimientos profundos de álgebra, geometría, trig",
+      "confianza": 0.703319,
+      "ms": 9166.5,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr11",
+      "celda": "llama-3.2-3b",
+      "respuesta": "**Propuesta de cambio en el registro de un servicio**\n\n**Servicio:** Registro de clientes\n**Cambio propuesto:** Cambiar de formato de registro de clientes de papel a digital.\n\n**Explicación:**\n\nAl cambiar de formato de registro de clientes de papel a digital, se rompería el siguiente:\n\n*   **Accesibilidad**: Los registros físicos serían difíciles de acceder y revisar, lo que podría afectar la eficiencia",
+      "confianza": 0.699201,
+      "ms": 9271.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr12",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Una métrica que nadie usa todavía podría ser la \"Índice de Coherencia Cognitiva\" (ICC). \n\nEl ICC mide la relación entre la estructura de las palabras y la coherencia del texto. Se basa en la idea de que las palabras que se relacionan entre sí de manera lógica y coherente tienen una mayor probabilidad de estar presentes en un texto.\n\nNo se usa porque requiere",
+      "confianza": 0.718413,
+      "ms": 9084.4,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr13",
+      "celda": "llama-3.2-3b",
+      "respuesta": "**\"Los Desafíos Ocultos: Cómo los Fracasos Técnicos Pueden Derrochar tu Proyecto\"**\n\nEste título atrae porque:\n\n* Utiliza un lenguaje atractivo y descriptivo, como \"Desafíos Ocultos\", que llama la atención y hace que el lector se sienta curioso.\n* Destaca la idea de que los fracasos técnicos pueden ser",
+      "confianza": 0.734906,
+      "ms": 9112.2,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr14",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Una situación donde paralelizar empeora el resultado es cuando se intenta dividir un número en partes iguales, pero el número no es divisible por la cantidad de partes.\n\nPor ejemplo, si se tiene 17 y se quiere dividirlo en 5 partes iguales, el resultado sería:\n\n17 ÷ 5 = 3,4\n\nEn este caso, el resultado no es un número entero, lo que significa que no se puede divid",
+      "confianza": 0.727725,
+      "ms": 8909.3,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr15",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un uso legítimo de una espera activa es cuando se utiliza para:\n\n*   Realizar una tarea compleja que requiere tiempo y concentración, como resolver un problema o escribir un informe.\n*   Esperar a que se complete una tarea o proceso que no se puede controlar, como esperar a que se cargue una página web o esperar a que se complete una operación en la computadora.\n\nSin embargo, una espera activa deja",
+      "confianza": 0.707326,
+      "ms": 8912.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr16",
+      "celda": "llama-3.2-3b",
+      "respuesta": "**Pregunta sugerida:**\n\n\"¿Cuál es el propósito principal de la variable X en la ecuación matemática?\"\n\n**Error detectado:**\n\nEste error detecta problemas de lógica y coherencia en la programación. Si la variable X no tiene un propósito claro, puede indicar que la ecuación no está bien definida o que hay una falta de pensamiento crítico en el diseño del algoritmo.",
+      "confianza": 0.714202,
+      "ms": 9710.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr17",
+      "celda": "llama-3.2-3b",
+      "respuesta": "**Documentación de una decisión en menos de un minuto**\n\nPropuesta:\n\n1. **Resumen**: 2-3 oraciones que resume la decisión y sus motivaciones.\n2. **Antecedentes**: 1-2 oraciones que explican el contexto y la situación previa.\n3. **Consecuencias**: 1-2 oraciones que describen las posibles consecuencias de la decisión.\n4. **Acciones",
+      "confianza": 0.76184,
+      "ms": 9161.0,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr18",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Un juego para entender el consenso distribuido es \"La Isla Desierta\".\n\n**Objetivo:** Los jugadores se encuentran en una isla desierta y deben tomar decisiones colectivas para sobrevivir.\n\n**Cómo jugar:**\n\n1. Selecciona a un número par de jugadores.\n2. Cada jugador tiene una \"votación\" (un objeto que puede ser un papel, un botón o cualquier otro elemento",
+      "confianza": 0.68532,
+      "ms": 9162.8,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr19",
+      "celda": "llama-3.2-3b",
+      "respuesta": "**Nombre del banco de pruebas:** \"Testium\"\n\n**Descripción:**\n\nTestium es un banco de pruebas que garantiza la estabilidad y confiabilidad de las aplicaciones y sistemas informáticos. Ofrece una plataforma segura y escalable para probar y depurar aplicaciones de manera rápida y eficiente.\n\n**Garantías:**\n\n1. **Seguridad**: Testium garantiza la seguridad de las pruebas, protegiendo",
+      "confianza": 0.747346,
+      "ms": 9138.9,
+      "tokens": 96
+    },
+    {
+      "tarea": "cr20",
+      "celda": "llama-3.2-3b",
+      "respuesta": "Para explicar un teorema de imposibilidad a alguien sin formación, podrías utilizar un enfoque sencillo y visual:\n\n1. **Introducción**: Explica que un teorema de imposibilidad es una afirmación matemática que establece que algo no puede ocurrir.\n2. **Ejemplo simple**: Utiliza un ejemplo cotidiano que se ajuste al teorema, como \"No es posible que",
+      "confianza": 0.754633,
+      "ms": 9030.3,
+      "tokens": 96
+    }
+  ]
+}
