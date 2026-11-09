@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 592,
+    "train": 596,
     "validacion": 62,
     "test": 16
   },
@@ -729,8 +729,13 @@
       "cubo": 24
     },
     {
+      "ruta": "docs/adr/0168-ruta-v89.md",
+      "sha256": "83d135bd7867b402e8af83c387d7fcd1e5796f1ac25d98cdc19c6095fef56355",
+      "cubo": 64
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "e024df2b83023368df1faec5294b908b1d6a8392fee296448bc83de2caa7bda9",
+      "sha256": "e3fd910aa6b0afce841b503d338748bc782f27b3e3d529d0a2dc25688c6a34f6",
       "cubo": 0
     },
     {
@@ -2264,6 +2269,11 @@
       "cubo": 26
     },
     {
+      "ruta": "docs/operations/fase-1-closures-v89.md",
+      "sha256": "715d26efb7c26ecf2f499204fb56fb5f93038f176e5da6501c4ce708b96dd011",
+      "cubo": 20
+    },
+    {
       "ruta": "docs/operations/fase-1-closures.md",
       "sha256": "99ad2dcdb4c512fb71487774f0540a81447091fc1aaa24ced7711ee8d22cefbe",
       "cubo": 19
@@ -2649,6 +2659,11 @@
       "cubo": 31
     },
     {
+      "ruta": "docs/operations/rampa-ticks-v89.md",
+      "sha256": "02a50860dcb72664a96375b29293e37c9bc64114cecdd8979121a1db43a7f07a",
+      "cubo": 59
+    },
+    {
       "ruta": "docs/operations/real-progress.md",
       "sha256": "811523d0430f36d8217212589bc6829a996207e839a5da7cb6e69f8cfd927764",
       "cubo": 65
@@ -2677,6 +2692,11 @@
       "ruta": "docs/operations/route-verdict-v41.md",
       "sha256": "0bf84853d545335bebd00ecf658b81f412c1c797f02e4398ef0368e70f051a05",
       "cubo": 55
+    },
+    {
+      "ruta": "docs/operations/rutas-r38-v89.md",
+      "sha256": "042cf1776208e339641abc3a5d1d3b504d5ef9cbd1084b8550f52f34c68e4fd0",
+      "cubo": 12
     },
     {
       "ruta": "docs/operations/shell-detection.md",

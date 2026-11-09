@@ -1,0 +1,58 @@
+{
+ "generado_por": "scripts/estado-tejido-v89.py",
+ "ronda": 89,
+ "ticket": "T16",
+ "reglas": [
+  "R68",
+  "R74",
+  "R11"
+ ],
+ "p_confirma": 0.05,
+ "bancos_declarados": 4,
+ "confirman": 1,
+ "filas": [
+  {
+   "banco": "examples/collective-intelligence-v78-p1.json",
+   "tareas": 61,
+   "tejido_resuelve": 7,
+   "mejor_celula_resuelve": 0,
+   "fraccion_resuelta": 0.114754,
+   "p_binomial": 0.007812,
+   "confirma": true,
+   "genealogia": "Ronda 78. Banco ampliado construido para buscar el efecto; P1 es la formulacion que el producto ejecuta. Es el que da la base del item."
+  },
+  {
+   "banco": "examples/collective-intelligence-v78-val-p1.json",
+   "tareas": 49,
+   "tejido_resuelve": 1,
+   "mejor_celula_resuelve": 0,
+   "fraccion_resuelta": 0.020408,
+   "p_binomial": 0.5,
+   "confirma": false,
+   "genealogia": "Ronda 78. Banco de validacion independiente (R68): tareas distintas del ampliado."
+  },
+  {
+   "banco": "examples/collective-intelligence-v79-ciego-1-p1.json",
+   "tareas": 50,
+   "tejido_resuelve": 3,
+   "mejor_celula_resuelve": 0,
+   "fraccion_resuelta": 0.06,
+   "p_binomial": 0.125,
+   "confirma": false,
+   "genealogia": "Ronda 79. Primer banco CIEGO, sellado con sha256 antes de medir (R72, R91)."
+  },
+  {
+   "banco": "examples/collective-intelligence-v79-ciego-2-p1.json",
+   "tareas": 59,
+   "tejido_resuelve": 1,
+   "mejor_celula_resuelve": 0,
+   "fraccion_resuelta": 0.016949,
+   "p_binomial": 0.5,
+   "confirma": false,
+   "genealogia": "Ronda 79. Segundo banco CIEGO, disjunto del anterior."
+  }
+ ],
+ "valor_del_item": 0.028689,
+ "formula": "(tejido_resuelve / tareas) del primer banco x (confirman / 4)",
+ "lectura": "Solo confirma el banco ampliado de la ronda 78 (p = 0,0078). Los dos bancos ciegos de la ronda 79 y el de validacion dan p >= 0,125, asi que el efecto NO se reproduce fuera del banco que se construyo buscandolo. Eso es lo que hace que el item valga 0,0287 y no 0,1148: se paga 1 de 4 confirmaciones."
+}

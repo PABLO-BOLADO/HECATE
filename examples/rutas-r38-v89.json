@@ -1,0 +1,100 @@
+{
+ "generado_por": "scripts/rutas-r38-v89.py",
+ "ronda": 89,
+ "ticket": "T19",
+ "reglas": [
+  "R38",
+  "R126",
+  "R133"
+ ],
+ "umbral": 2.0,
+ "pesos": {
+  "tareas_compuestas_resueltas": 0.04,
+  "versatilidad": 0.02,
+  "capacidad_solo_tejido": 0.06,
+  "cobertura_coste": 0.04,
+  "latencia_p50": 0.06
+ },
+ "rutas": [
+  {
+   "ruta": "A",
+   "nombre": "el item del banco compuesto",
+   "detalle": "3 de 4 bancos confirmando y 44/61 tareas (6,29x la base de hoy)",
+   "movimientos": [
+    {
+     "item": "tareas_compuestas_resueltas",
+     "de": 0.028689,
+     "a": 0.540984,
+     "puntos": 2.0492
+    }
+   ],
+   "alcanzable": true,
+   "condicion": "exige que el efecto se reproduzca en 3 bancos: es la fase 4",
+   "suma": 2.0492,
+   "llega_a_r38": true
+  },
+  {
+   "ruta": "B",
+   "nombre": "versatilidad plena",
+   "detalle": "batir la mejor celula (0,7446) en las dos categorias",
+   "movimientos": [
+    {
+     "item": "versatilidad",
+     "de": 0.0,
+     "a": 1.0,
+     "puntos": 2.0
+    }
+   ],
+   "alcanzable": true,
+   "condicion": "exige que la correccion mutua bata al consenso: es la fase 2 y el P2",
+   "suma": 2.0,
+   "llega_a_r38": true
+  },
+  {
+   "ruta": "C",
+   "nombre": "mixta",
+   "detalle": "un paso de resolucion en cada uno de los tres ejes que cuentan",
+   "movimientos": [
+    {
+     "item": "versatilidad",
+     "de": 0.0,
+     "a": 0.5,
+     "puntos": 1.0
+    },
+    {
+     "item": "capacidad_solo_tejido",
+     "de": 0.375,
+     "a": 0.5,
+     "puntos": 0.75
+    },
+    {
+     "item": "cobertura_coste",
+     "de": 0.441031,
+     "a": 0.451288,
+     "puntos": 0.041
+    }
+   ],
+   "alcanzable": false,
+   "condicion": "suma 1,79 y no llega sola: le faltan 0,21 de otro item",
+   "suma": 1.791,
+   "llega_a_r38": false
+  },
+  {
+   "ruta": "D",
+   "nombre": "latencia",
+   "detalle": "latencia_p50 de 0.50 a 0.834",
+   "movimientos": [
+    {
+     "item": "latencia_p50",
+     "de": 0.500157,
+     "a": 0.8335,
+     "puntos": 2.0
+    }
+   ],
+   "alcanzable": false,
+   "condicion": "la Delta minima detectable es 30,4 ms (ADR 0097): no medible",
+   "suma": 2.0,
+   "llega_a_r38": true
+  }
+ ]
+}

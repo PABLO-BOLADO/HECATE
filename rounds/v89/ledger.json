@@ -45,12 +45,12 @@
     "T21"
    ],
    "estado": "abierto",
-   "artefacto": "",
-   "verificado_con": "",
-   "verificado_el": "",
+   "artefacto": "docs/operations/fase-1-closures-v89.md",
+   "verificado_con": "python scripts/check-fase.py 1 && python scripts/check-constancia.py --orden",
+   "verificado_el": "2026-11-09",
    "sha": "",
    "est_h": 7.0,
-   "real_h": 0
+   "real_h": null
   },
   {
    "id": 2,
