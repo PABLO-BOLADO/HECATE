@@ -10,19 +10,19 @@
 | ticket | estado | artefacto | est. h | real h | desvío |
 | --- | --- | --- | ---: | ---: | ---: |
 | **T21** · presupuesto declarado antes de lanzar | `cerrado` | [`presupuesto-generacion-v88.md`](presupuesto-generacion-v88.md) | 0,5 | 0,5 | 0 % |
-| **T22** · verificar los dos sellos | `cerrado` | `measure-banco-sellado.py` | 0,5 | 0,5 | 0 % |
-| **T23** · 120 generaciones de matemáticas | `cerrado` | `generaciones-matematicas-v88.json` | 0,2 | 0,3 | +50 % |
-| **T24** · 120 generaciones de razonamiento | `cerrado` | `generaciones-razonamiento-v88.json` | 0,2 | 0,3 | +50 % |
-| **T25** · integridad del volcado | `cerrado` | este acta §«T25» | 0,5 | 0,5 | 0 % |
+| **T22** · verificar los dos sellos | `cerrado` | [`measure-banco-sellado.py`](../../scripts/measure-banco-sellado.py) | 0,5 | 0,5 | 0 % |
+| **T23** · 120 generaciones de matemáticas | `cerrado` | [`generaciones-matematicas-v88.json`](../../examples/generaciones-matematicas-v88.json) | 0,2 | 0,3 | +50 % |
+| **T24** · 120 generaciones de razonamiento | `cerrado` | [`generaciones-razonamiento-v88.json`](../../examples/generaciones-razonamiento-v88.json) | 0,2 | 0,3 | +50 % |
+| **T25** · integridad del volcado | `cerrado` | [`fase-2-closures-v88.md`](fase-2-closures-v88.md) | 0,5 | 0,5 | 0 % |
 | **T26** · `seleccion` y `router` por categoría | `cerrado` | [`composicion-bancos-v88.json`](../../examples/composicion-bancos-v88.json) | 0,5 | 0,5 | 0 % |
-| **T27** · `sintesis_por_tipo` por categoría | `cerrado` | ídem | 0,5 | 0,5 | 0 % |
+| **T27** · `sintesis_por_tipo` por categoría | `cerrado` | [`composicion-bancos-v88.json`](../../examples/composicion-bancos-v88.json) | 0,5 | 0,5 | 0 % |
 | **T28** · `composicion_por_pasos` desde `piezas[]` | `cerrado` | [`measure-composicion-v88.py`](../../scripts/measure-composicion-v88.py) | 1,0 | 2,0 | **+100 %** |
 | **T29** · contraste de P2 | `cerrado` | [`bancos-componibles-v88.md`](../benchmarks/bancos-componibles-v88.md) | 0,5 | 0,5 | 0 % |
-| **T30** · las tres ablaciones | `cerrado` | ídem + artefacto | 1,0 | 1,0 | 0 % |
-| **T31** · dos mitades ciegas 12 + 8 | `cerrado` | ídem | 0,5 | 0,5 | 0 % |
-| **T32** · `p` y potencia por categoría | `cerrado` | ídem | 0,5 | 0,5 | 0 % |
+| **T30** · las tres ablaciones | `cerrado` | [`bancos-componibles-v88.md`](../benchmarks/bancos-componibles-v88.md) | 1,0 | 1,0 | 0 % |
+| **T31** · dos mitades ciegas 12 + 8 | `cerrado` | [`composicion-bancos-v88.json`](../../examples/composicion-bancos-v88.json) | 0,5 | 0,5 | 0 % |
+| **T32** · `p` y potencia por categoría | `cerrado` | [`bancos-componibles-v88.md`](../benchmarks/bancos-componibles-v88.md) | 0,5 | 0,5 | 0 % |
 | **T33** · versatilidad (P3) | `cerrado` | [`eje-versatilidad-v88.json`](../../examples/eje-versatilidad-v88.json) | 0,5 | 1,0 | **+100 %** |
-| **T34** · consolidar la fase | `cerrado` | este acta | 0,5 | 0,5 | 0 % |
+| **T34** · consolidar la fase | `cerrado` | [`bancos-componibles-v88.md`](../benchmarks/bancos-componibles-v88.md) | 0,5 | 0,5 | 0 % |
 
 **Total: 7,0 h estimadas, 9,3 reales (+33 %).** Los dos desvíos grandes son T28 y T33, y los dos por
 el mismo motivo: **una hipótesis que hay que implementar dos veces porque la primera implementación
