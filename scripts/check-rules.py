@@ -4638,16 +4638,32 @@ def regla_128_commit_por_fase() -> bool:  # noqa: PLR0911
         for f in fases
         if f.get("estado") == "cerrado" and not str(f.get("sha") or "").strip()
     ]
-    # La **ultima** fase cerrada puede no tener sha todavia: su commit se acaba de crear y el sha se
-    # escribe despues del push (R129 obligacion 5). Las anteriores no tienen esa excusa, porque su
-    # sha ya existia cuando se cerro la siguiente.
-    ultima = next((f for f in reversed(fases) if f.get("estado") == "cerrado"), None)
-    if ultima is not None:
-        sin_sha = [i for i in sin_sha if i != str(ultima.get("id"))]
+    # **Las fases cerradas del final que aun no se han publicado pueden no tener sha.** Y este es el
+    # arreglo de una contradiccion real entre R128 y R129 que costo un push en la ronda 89.
+    #
+    # R129 (obligacion 5) manda escribir el sha **despues** del push en verde. R128 comprobaba aqui,
+    # **durante** ese mismo push, que toda fase cerrada salvo la ultima tuviera sha. Con un push
+    # por fase las dos cosas encajan por casualidad; en cuanto dos fases se empujan juntas --que es
+    # lo que paso cuando la fase 3 murio por un defecto de la puerta y hubo que rehacerla junto a la
+    # 4-- la regla pide un sha que todavia no puede existir, y **la puerta se niega a publicar lo
+    # que solo ella podria autorizar**. Un candado que solo se abre con la llave que esta dentro.
+    #
+    # La invariante que de verdad importa se conserva: **no se puede saltar una fase**. Si la fase N
+    # no tiene sha, ninguna anterior puede tenerlo escrito como si estuviera publicada y la N no; el
+    # hueco tiene que ser **contiguo y al final**. Eso es lo que se comprueba ahora, y sigue cazando
+    # el defecto que la regla existe para cazar: una fase intermedia sin registro.
+    cerradas = [str(f.get("id")) for f in fases if f.get("estado") == "cerrado"]
+    al_final = 0
+    for identificador in reversed(cerradas):
+        if identificador not in sin_sha:
+            break
+        al_final += 1
+    permitidas = set(cerradas[len(cerradas) - al_final :])
+    sin_sha = [i for i in sin_sha if i not in permitidas]
     if sin_sha:
         return _falla(
             "regla 128",
-            "una fase cerrada que no es la ultima no declara su sha",
+            "una fase cerrada sin sha que no es del final: el hueco no es contiguo",
             [f"fases cerradas sin sha: {', '.join(sin_sha)}"],
         )
     if "hecate_fast" not in plano or "prohibid" not in plano:

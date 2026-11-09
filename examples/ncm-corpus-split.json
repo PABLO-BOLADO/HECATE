@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 607,
-    "validacion": 63,
+    "train": 611,
+    "validacion": 65,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "9c23c87521a8d999842b96561b8da8aabf7b1ad87516e4a8f50e84e4a14f1adf",
+      "sha256": "b0474189bb0fc55cdbca87bde5fc5a168f7ca5c319418a5f15a4aff40f59ab43",
       "cubo": 21
     },
     {
@@ -749,8 +749,13 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/adr/0173-release-decision.md",
+      "sha256": "59e827f7a9063fb0476ae7f6a61cdf0a1775c06d02fa5ca052af7deed6e03e87",
+      "cubo": 75
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "e9fcec5c19d6c1c7d388948fbe397ca807d1b450f4fcc276783ad575ade2678f",
+      "sha256": "181fecb4bac149f3fe4aa1ed212f61a5f6b9587fd6f5748867cc3bff154dd611",
       "cubo": 0
     },
     {
@@ -2034,6 +2039,11 @@
       "cubo": 14
     },
     {
+      "ruta": "docs/operations/auditoria-juez-v89.md",
+      "sha256": "cea70625756a2c2572ad866c25d609beed6e2387e35606ea4bee0ef30898f92d",
+      "cubo": 65
+    },
+    {
       "ruta": "docs/operations/auditoria-pool-v80.md",
       "sha256": "d5c8353d26b8840bcc93f77b9a6913811bb1a8513118f35a78db8706e5a3d9b7",
       "cubo": 47
@@ -2070,7 +2080,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v89.md",
-      "sha256": "06bfaf9183eb721695de26d5c2bcf764be7edb0694c9219caca627ac4bfff371",
+      "sha256": "72272841cb99a3d1822afcdbc896c89917c0bb15f19cf543d5ce58f83d5f77d9",
       "cubo": 9
     },
     {
@@ -2469,6 +2479,11 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/operations/fase-5-closures-v89.md",
+      "sha256": "05af121835a0baec1ef80a1e08f8aad453c19d4905afc0ee1054162468dd0923",
+      "cubo": 31
+    },
+    {
       "ruta": "docs/operations/fase-6-closures-v75.md",
       "sha256": "fed726a69f738fb002d14f6eaccc64e8bf6580ad78f213d1d5e578b6c8fd876d",
       "cubo": 62
@@ -2707,6 +2722,11 @@
       "ruta": "docs/operations/prompt89-baseline.md",
       "sha256": "db1c989e933a4e7dc5f3a4c9a2d37c7eec3af193c3d9db1bb00c06c5aef002a3",
       "cubo": 31
+    },
+    {
+      "ruta": "docs/operations/prompt89-final.md",
+      "sha256": "a97575e260539fcaee83bb717bd1588d510b3d0726d1c1dc27630a2179a51c1f",
+      "cubo": 76
     },
     {
       "ruta": "docs/operations/rampa-ticks-v89.md",
@@ -3035,7 +3055,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "20e59c79704eefa092007f1e639a79cce5dc57415fe9024501f02a0bdbd7494b",
+      "sha256": "bc068f2c36f0d172b1b44d881a7f0e6b63ce55ac8e286273025e06b794e2188c",
       "cubo": 28
     },
     {
@@ -3196,6 +3216,11 @@
       "cubo": 84
     },
     {
+      "ruta": "docs/benchmarks/ganancia-por-categoria-v89.md",
+      "sha256": "6ffb770fb7c47aa3157206dbafe891d75ab08903adf73fa02742a081bf2e2724",
+      "cubo": 83
+    },
+    {
       "ruta": "docs/benchmarks/host-guarantee.md",
       "sha256": "58374a467843e698a2c4ce40f2a9208072904ffb8f86152e2e487ec60d04fb7d",
       "cubo": 80
@@ -3219,6 +3244,11 @@
       "ruta": "docs/benchmarks/latencias-cableadas-v81.md",
       "sha256": "663a7297489f5c4a1f59e1e9df4c4b2030bb02e94d0dc08ff7e54da578dbb684",
       "cubo": 89
+    },
+    {
+      "ruta": "docs/benchmarks/manifestacion-v89.md",
+      "sha256": "a7a927e1ee31e6dfee8ac567e3ff45fb719294680723162b4225ef03a47216f2",
+      "cubo": 87
     },
     {
       "ruta": "docs/benchmarks/ncm-head-v2-training.md",
@@ -3347,7 +3377,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "495fb5db306b379170c7cc3560fe3f18774f7b3f60e3762b0cf371dc215b3852",
+      "sha256": "9bad26a353a6fc451bb8824aa27db38ad271f7eb50b75df6b7d800048a7c5f40",
       "cubo": 89
     },
     {

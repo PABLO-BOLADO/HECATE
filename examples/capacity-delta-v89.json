@@ -1,0 +1,221 @@
+{
+ "generado_por": "scripts/check-capacity-delta.py",
+ "regla": "R38 + R90 + R103 · la cifra canonica y su delta",
+ "ronda": 89,
+ "base": "v4.3.6 (67ba233)",
+ "delta": {
+  "capacidad_vigente": 68.92,
+  "capacidad_con_umbrales_base": 62.02,
+  "linea_base": 64.74,
+  "linea_base_de": "v4.1.0 (docs/operations/real-progress.md en 6ca7ba0)",
+  "delta_sistema": -2.72,
+  "delta_definicion": 6.9,
+  "minimo": 2.0,
+  "cumple": false
+ },
+ "capacidad": {
+  "capacidad": 68.92,
+  "items": [
+   {
+    "clave": "calidad_del_banco",
+    "dimension": "Cobertura",
+    "peso": 0.04,
+    "estado": 0.5645,
+    "aporta": 0.02258,
+    "fuente": "examples/policies-ab-v39.json -> constante_qwen2.5-3b.nota"
+   },
+   {
+    "clave": "tareas_compuestas_resueltas",
+    "dimension": "Cobertura",
+    "peso": 0.04,
+    "estado": 0.028689,
+    "aporta": 0.001148,
+    "fuente": "examples/collective-intelligence-v78-p1.json -> tejido_resuelve / tareas = 7/61 x 1/4 bancos que confirman (p < 0.05)"
+   },
+   {
+    "clave": "tests_en_verde",
+    "dimension": "Robustez",
+    "peso": 0.05,
+    "estado": 1.0,
+    "aporta": 0.05,
+    "fuente": "bash scripts/verify.sh (si falla, el paso 26 ni se ejecuta)"
+   },
+   {
+    "clave": "supervivencia_al_fallo",
+    "dimension": "Robustez",
+    "peso": 0.05,
+    "estado": 0.833333,
+    "aporta": 0.041667,
+    "fuente": "examples/route-d-failover.json -> peticiones_perdidas / tareas"
+   },
+   {
+    "clave": "estabilidad_de_la_politica",
+    "dimension": "Robustez",
+    "peso": 0.02,
+    "estado": 0.90375,
+    "aporta": 0.018075,
+    "fuente": "examples/stability-v41.json -> desviacion"
+   },
+   {
+    "clave": "interfaces_de_primera",
+    "dimension": "Disponibilidad",
+    "peso": 0.07,
+    "estado": 1.0,
+    "aporta": 0.07,
+    "fuente": "crates/core/mesh-worker-net/src/ -> interfaces con modulo propio"
+   },
+   {
+    "clave": "nodos_fisicos",
+    "dimension": "Disponibilidad",
+    "peso": 0.05,
+    "estado": 0.333333,
+    "aporta": 0.016667,
+    "fuente": "docs/operations/jetson-formateado.md + laptop-formateado.md (uname -a real)"
+   },
+   {
+    "clave": "tokens_por_tarea",
+    "dimension": "Eficiencia",
+    "peso": 0.03,
+    "estado": 0.742574,
+    "aporta": 0.022277,
+    "fuente": "examples/policies-ab-v39.json -> tokens"
+   },
+   {
+    "clave": "latencia_p50",
+    "dimension": "Eficiencia",
+    "peso": 0.06,
+    "estado": 0.500157,
+    "aporta": 0.030009,
+    "fuente": "examples/policies-ab-v39.json -> p50_ms"
+   },
+   {
+    "clave": "falsaciones_con_artefacto",
+    "dimension": "Diagnostico",
+    "peso": 0.06,
+    "estado": 1.0,
+    "aporta": 0.06,
+    "fuente": "scripts/audit-tickets.py -> falsado"
+   },
+   {
+    "clave": "cero_huerfanos",
+    "dimension": "Diagnostico",
+    "peso": 0.06,
+    "estado": 1.0,
+    "aporta": 0.06,
+    "fuente": "scripts/audit-tickets.py -> huerfano"
+   },
+   {
+    "clave": "ttft_p50",
+    "dimension": "Velocidad",
+    "peso": 0.05,
+    "estado": 0.928587,
+    "aporta": 0.046429,
+    "fuente": "examples/api-latency.json -> numeros.ttft_ms (226 ms)"
+   },
+   {
+    "clave": "e2e_100",
+    "dimension": "Velocidad",
+    "peso": 0.04,
+    "estado": 1.0,
+    "aporta": 0.04,
+    "fuente": "examples/api-latency.json -> numeros.e2e_100_ms (10439 ms)"
+   },
+   {
+    "clave": "e2e_500",
+    "dimension": "Velocidad",
+    "peso": 0.02,
+    "estado": 1.0,
+    "aporta": 0.02,
+    "fuente": "examples/api-latency.json -> numeros.e2e_500_ms (53215 ms)"
+   },
+   {
+    "clave": "overhead_hecate",
+    "dimension": "Velocidad",
+    "peso": 0.05,
+    "estado": 1.0,
+    "aporta": 0.05,
+    "fuente": "examples/api-latency.json -> numeros.overhead_hecate_ms (36 ms)"
+   },
+   {
+    "clave": "streaming_first",
+    "dimension": "Velocidad",
+    "peso": 0.02,
+    "estado": 0.884369,
+    "aporta": 0.017687,
+    "fuente": "examples/api-latency.json -> numeros.streaming_first_ms (226 ms)"
+   },
+   {
+    "clave": "throughput",
+    "dimension": "Velocidad",
+    "peso": 0.02,
+    "estado": 0.235,
+    "aporta": 0.0047,
+    "fuente": "examples/api-latency.json -> numeros.throughput_t_s (9.4 t/s)"
+   },
+   {
+    "clave": "acierto_del_banco",
+    "dimension": "Fiabilidad escalable",
+    "peso": 0.02,
+    "estado": 0.6449,
+    "aporta": 0.012898,
+    "fuente": "examples/intelligence-scaling.json -> N=3 (qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m+SmolLM2-135M-Instruct-Q4_K_M).acierto"
+   },
+   {
+    "clave": "calibracion",
+    "dimension": "Fiabilidad escalable",
+    "peso": 0.04,
+    "estado": 0.6701,
+    "aporta": 0.026804,
+    "fuente": "examples/intelligence-scaling.json -> N=3 (qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m+SmolLM2-135M-Instruct-Q4_K_M).calibracion"
+   },
+   {
+    "clave": "cobertura_de_categorias",
+    "dimension": "Fiabilidad escalable",
+    "peso": 0.02,
+    "estado": 0.8571,
+    "aporta": 0.017142,
+    "fuente": "examples/intelligence-scaling.json -> N=3 (qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m+SmolLM2-135M-Instruct-Q4_K_M).cobertura"
+   },
+   {
+    "clave": "robustez_en_dificil",
+    "dimension": "Fiabilidad escalable",
+    "peso": 0.04,
+    "estado": 0.5255,
+    "aporta": 0.02102,
+    "fuente": "examples/intelligence-scaling.json -> N=3 (qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m+SmolLM2-135M-Instruct-Q4_K_M).robustez"
+   },
+   {
+    "clave": "capacidad_solo_tejido",
+    "dimension": "Manifestacion",
+    "peso": 0.06,
+    "estado": 0.375,
+    "aporta": 0.0225,
+    "fuente": "examples/eje-capacidad-v87.json -> banco examples/ciego-1-v82.json (sellado)"
+   },
+   {
+    "clave": "cobertura_coste",
+    "dimension": "Manifestacion",
+    "peso": 0.04,
+    "estado": 0.441031,
+    "aporta": 0.017641,
+    "fuente": "examples/eje-cobertura-v86.json -> banco examples/ciego-1-v82.json (sellado)"
+   },
+   {
+    "clave": "coherencia",
+    "dimension": "Manifestacion",
+    "peso": 0.03,
+    "estado": 0.0,
+    "aporta": 0.0,
+    "fuente": "examples/eje-coherencia-v87.json -> RETIRADO por su control: desenlace 'efecto real (negativo)' (estado medido 0.375, aporta 0 por R121)"
+   },
+   {
+    "clave": "versatilidad",
+    "dimension": "Manifestacion",
+    "peso": 0.02,
+    "estado": 0.0,
+    "aporta": 0.0,
+    "fuente": "examples/eje-versatilidad-v87.json -> banco examples/ciego-1-v82.json (sellado)"
+   }
+  ]
+ }
+}

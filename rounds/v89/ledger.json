@@ -3,7 +3,7 @@
  "base": "v4.3.6 (67ba233)",
  "tickets_declarados": 74,
  "nota_de_conteo": "El titulo del prompt 89 dice «8 fases» y el reparto del §7 suma SEIS: 12 + 9 + 19 + 11 + 11 + 12 = 74. Manda el reparto, porque suma exacto y enumera los tickets uno por uno. Se declara la discrepancia; no se inventan dos fases para cuadrar un titulo.",
- "siguiente_fase": 5,
+ "siguiente_fase": null,
  "fases": [
   {
    "id": 0,
@@ -149,13 +149,13 @@
     "T73",
     "T74"
    ],
-   "estado": "abierto",
-   "artefacto": "",
-   "verificado_con": "",
-   "verificado_el": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-5-closures-v89.md",
+   "verificado_con": "python scripts/check-fase.py 5 && python scripts/check-constancia.py --orden",
+   "verificado_el": "2026-11-09",
    "sha": "",
    "est_h": 9.0,
-   "real_h": 0
+   "real_h": 5.5
   }
  ],
  "tickets": [
@@ -658,7 +658,7 @@
   {
    "id": "T63",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/manifestacion-v89.md",
    "estimado_h": 1.0,
    "real_h": 0
@@ -666,7 +666,7 @@
   {
    "id": "T64",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/manifestacion-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -674,7 +674,7 @@
   {
    "id": "T65",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/ganancia-por-categoria-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -682,7 +682,7 @@
   {
    "id": "T66",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/metrics.json",
    "estimado_h": 0.5,
    "real_h": 0
@@ -690,7 +690,7 @@
   {
    "id": "T67",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/ticket-audit.md",
    "estimado_h": 0.5,
    "real_h": 0
@@ -698,7 +698,7 @@
   {
    "id": "T68",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/auditoria-juez-v89.md",
    "estimado_h": 0.5,
    "real_h": 0
@@ -706,7 +706,7 @@
   {
    "id": "T69",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/capacity-delta-v89.json",
    "estimado_h": 0.5,
    "real_h": 0
@@ -714,7 +714,7 @@
   {
    "id": "T70",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0173-release-decision.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -722,7 +722,7 @@
   {
    "id": "T71",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/prompt89-final.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -730,7 +730,7 @@
   {
    "id": "T72",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/prompt89-final.md",
    "estimado_h": 0.5,
    "real_h": 0
@@ -738,7 +738,7 @@
   {
    "id": "T73",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "CHANGELOG.md",
    "estimado_h": 0.5,
    "real_h": 0
@@ -746,7 +746,7 @@
   {
    "id": "T74",
    "fase": 5,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/prompt89-final.md",
    "estimado_h": 0.75,
    "real_h": 0

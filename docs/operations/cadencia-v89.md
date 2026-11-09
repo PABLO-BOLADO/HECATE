@@ -17,21 +17,36 @@ completo **≈ 27 min**. La espera de la ronda 89 se mide y se publica contra el
 
 ## Las seis fases
 
-| fase | tickets | trabajo | est. h | sha | preflight (ms) |
-| --- | ---: | --- | ---: | --- | ---: |
-| **Fase 0** | 12 | baseline, 8 ADR, gate 112, ledger y traspaso probado | 8 | *(se escribe tras el push)* | 9 907 |
-| **Fase 1** | 9 | la condición derivada y la errata | 7 | — | — |
-| **Fase 2** | 19 | corrección mutua: verificador, contraste, ablaciones | 16 | — | — |
-| **Fase 3** | 11 | el pool medido por célula | 8 | — | — |
-| **Fase 4** | 11 | la reproducción en los 4 bancos | 8 | — | — |
-| **Fase 5** | 12 | re-medición, cierre y release | 9 | — | — |
-| **total** | **74** | | **56** | | |
+| fase | tickets | trabajo | est. h | real h | sha | preflight (ms) |
+| --- | ---: | --- | ---: | ---: | --- | ---: |
+| **Fase 0** | 12 | baseline, 7 ADR, gate 113, ledger y traspaso probado | 8 | 6,5 | `c6277b9` | 9 907 |
+| **Fase 1** | 9 | la condición derivada y la errata | 7 | 5,5 | `442000c` | 4 955 |
+| **Fase 2** | 19 | corrección mutua: verificador, contraste, ablaciones | 16 | 11,5 | `16823e8` | 5 472 |
+| **Fase 3** | 11 | el pool medido por célula: más células es peor a partir de dos | 8 | 6,0 | `d7ad410` | 10 508 |
+| **Fase 4** | 11 | los cuatro bancos con verificación, cero generaciones | 8 | 4,5 | `77b3e22` | 9 327 |
+| **Fase 5** | 12 | re-medición, cierre y release `v4.3.7` | 9 | 5,5 | `f54cce5` | 10 538 |
+| **total** | **74** | **6 commits · 6 pushes** | **56** | **39,5 (−29 %)** | | |
 
 **El `sha` de una fase se escribe DESPUÉS de su push** (R129 obligación 5): un sha escrito antes es
-una promesa, no un registro. Consecuencia mecánica y declarada: **la última fase cerrada puede no
-tener sha todavía**, y es la única a la que se le admite. Las anteriores no tienen esa excusa porque
-su sha ya existía cuando se cerró la siguiente. `check-constancia.py` y `check-rules.py
---solo-commit-fase` implementan exactamente esa excepción, y solo esa.
+una promesa, no un registro.
+
+**Consecuencia mecánica, y aquí se encontró un defecto real.** `check-rules.py` exigía sha en toda
+fase cerrada **salvo la última**, y lo comprobaba **durante** ese mismo push. Con un push por fase las
+dos cosas encajan por casualidad; en cuanto dos fases se empujan juntas —que es lo que pasó cuando la
+fase 3 murió por un defecto de la puerta y hubo que publicarla junto a la 4— la regla pedía un sha que
+todavía no podía existir, y **la puerta se negaba a publicar lo que solo ella podía autorizar**. Un
+candado que solo se abre con la llave que está dentro.
+
+Lo que se comprueba ahora es la invariante que de verdad importa: **no se puede saltar una fase.** El
+hueco de shas tiene que ser **contiguo y al final**; una fase intermedia sin registro sigue siendo
+rojo. Probado en las tres direcciones en `scripts/autoprueba-regla128.py`:
+
+| caso | resultado |
+|---|---|
+| hueco al final (0 y 1 con sha, 2 sin él) | **acepta** |
+| hueco en medio (0 con sha, 1 sin él, 2 con sha) | **rechaza**, nombrando la fase 1 |
+| todas con sha | **acepta** |
+
 
 ## El preflight, con sus comandos y sus tiempos
 

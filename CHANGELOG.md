@@ -7,6 +7,73 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.7] - 2026-11-09
+
+> **La ronda implementa la quinta capacidad del intersticio y descubre que no basta.** La capacidad se
+> queda en **68,92** y se dice en la primera línea: **Δ 0,00**, y R38 pide `+2,00`, así que esto es un
+> parche y no un minor. Se implementó **corrección mutua** —la única de las cinco capacidades que no
+> existía—, se midió sobre volcados reales con **cero generaciones nuevas** en tres de las seis fases,
+> y el resultado se publica **aunque es negativo**: `fragil` por la ablación que decide (37 → 37),
+> `resueltas_con_2_o_mas_celulas` **3 de 37**, y P4 falsada (**1 de 4** bancos, **0 de 4** con el test
+> propio del método).
+
+### Añadido
+
+- **`python/hecate/runtime/verificador.py`** — corrección mutua. No promedia: **descarta** la
+  candidata que las demás corrigen. Tres condiciones obligatorias, y la tercera se **midió** y cambió
+  el diseño: exigir unanimidad hacía que con tres células ninguna pudiera pasar nunca y la única
+  salida fuera el fallback.
+- **`verificador_matematicas.py`** — cuenta, rango y reparto, con evaluación por descenso recursivo
+  (sin `eval`).
+- **`verificador_razonamiento.py`** — conclusión, universal contra negativo y circularidad, comparando
+  por **raíz** de palabra.
+- **`verificacion_cruzada`**, séptima estrategia de `agregacion.py`.
+- **37 tests** en `tests/python/test_verificador_v89.py`, con el control del oráculo (0 lecturas de la
+  referencia) y el de R95 (`celulas_usadas == 1` nunca compone), probados **a la inversa**.
+- `docs/operations/verificador-protocolo-v89.md`, `docs/benchmarks/verificacion-v89.md`,
+  `docs/benchmarks/pool-v89.md`, `docs/benchmarks/banco-compuesto-v89.md`,
+  `docs/benchmarks/manifestacion-v89.md`, `docs/benchmarks/ganancia-por-categoria-v89.md`.
+- ADR **0168–0173**.
+
+### Medido
+
+- **Verificación contra consenso y selección**, sobre 100 tareas reales: **37 / 35 / 37**. La
+  verificación empata con la selección y gana 2 al consenso.
+- **Ablaciones (R106)**: quitar el verificador deja **37 donde había 37** → `fragil`. La ablación de
+  una sola célula baja a 35 y **no se usa para declarar efecto**: mide el pool, no el método.
+- **El pool, célula a célula** (140 tareas × 6 células): el pool de **2** resuelve **63** y el de
+  **6**, **60**. Cuatro células arrastran; `smollm2-135m` da **8/140** con **10 618 tokens**.
+- **`qwen2.5-coder-1.5b`**, que estaba en disco sin entrar en el arnés, se midió con **140
+  generaciones**: 53/140 sola, pero **Δ −3** en el pool de 2 → **queda fuera con la cifra**.
+- **Los cuatro bancos compuestos** (219 tareas, **0 generaciones nuevas**): la verificación bate al
+  consenso en los cuatro (15 vs 10) y **confirma en 0 de 4** con su test de signos.
+- **El ítem** sube de `0,028689` a **`0,032787`**; sigue confirmando **1 de 4** y la condición de
+  `0,53` sigue siendo imposible con una o dos confirmaciones (ADR 0165, confirmado en ADR 0172).
+
+### Corregido
+
+- **`verify.sh` paso 4 se callaba al fallar.** `set +e` **no desactiva `trap ERR`**: en cuanto `pytest`
+  devolvía 1 —que es lo que el paso quiere *leer*— el trap hacía `exit 1` antes del diagnóstico. Costó
+  **tres** corridas de 16-27 minutos (fases 0, 1 y 3). Arreglado con `trap - ERR` y vuelto a poner
+  después; **probado a la inversa** en `scripts/autoprueba-trap-err.py`.
+- **`check-rules.py` moría con la salida de `git grep` en UTF-8**: decodificaba con cp1252 y lanzaba
+  `UnicodeDecodeError` en vez de contestar. Ahora fuerza `encoding="utf-8", errors="replace"`.
+- **El comparador de aciertos solo entendía referencias numéricas**: 60 de 100 tareas son de texto y
+  salían **cero resueltas en las tres políticas**. El empate perfecto era del comparador.
+- **El patrón de reparto no leía cifras en letras**: «cinco cajas de treinta» pasaba el control por no
+  poder leerla.
+- **`se_contradice` no partía por conjunciones** y comparaba palabras exactas: dos cuantificadores en
+  la misma oración se descartaban por construcción, y «nodos» contra «nodo» no se veía.
+
+### No cambia
+
+- **R38 sigue en `+2,00`.** No se mueve ningún umbral: ganancia por categoría ≥3 con ≥+6 (**1 de 3**),
+  correcta 0,70, κ ≥ 0,40, R71 intacta.
+- **La coherencia sigue fuera de la fórmula** (R121): su artefacto nuevo cambia de **denominador** y no
+  se compara con el retirado.
+- **Las 21 etiquetas humanas siguen vacías** (R125). Es un hueco declarado con dueño y criterio, no un
+  cero.
+
 ## [4.3.6] - 2026-11-16
 
 > **La ronda no sube la cifra: hace que el proceso no pueda mentir y mide lo que llevaba tres rondas

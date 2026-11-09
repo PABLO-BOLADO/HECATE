@@ -46,6 +46,11 @@ ESTADOS = {"cerrado", "falsado", "propuesta_con_adr"}
 #: existe en dos rondas se lee de la ultima, que es la vigente.
 ACTAS = tuple(f"docs/operations/fase-{{n}}-closures-v{v}.md" for v in (89, 88))
 
+#: La ronda que este script tiene que vigilar. Si el acta que encuentra **no es de esta ronda**, se
+#: niega: el fallback a la ronda anterior existe para no romper las fases ya cerradas, no para
+#: validar una fase nueva contra el libro de otro ano. Ver el comentario largo en `main`.
+RONDA_VIGENTE = "v89"
+
 
 def _plano(texto: str) -> str:
     """Minusculas y sin acentos, para comparar estados escritos a mano."""
@@ -173,6 +178,42 @@ def _comprobar_fila(
     return None, {"ticket": fila["ticket"], "rutas": resueltas}
 
 
+def _acta_de(fase: str) -> tuple[Path | None, str]:
+    """El acta de la fase y, si no vale, el motivo. Extraido de `main` para no sumar ramas alli.
+
+    Devuelve `(acta, "")` cuando el acta existe **y es de la ronda vigente**, y `(None, motivo)` en
+    cualquier otro caso.
+    """
+    acta = next(
+        (
+            RAIZ / plantilla.format(n=fase)
+            for plantilla in ACTAS
+            if (RAIZ / plantilla.format(n=fase)).is_file()
+        ),
+        None,
+    )
+    if acta is None:
+        buscadas = ", ".join(p.format(n=fase) for p in ACTAS)
+        return None, f"FALTA un acta para la fase {fase}: sin acta no hay nada ({buscadas})"
+    # **El acta tiene que ser de la ronda vigente.** La busqueda cae a la ronda anterior por
+    # comodidad (para no romper las fases ya cerradas), y eso dejo pasar un verde falso en la
+    # ronda 89: la fase 5 no tenia acta `-v89` propia, el script encontro la `-v88`, y las filas
+    # `T51-T60` de la ronda 88 **casualmente existen tambien como tickets** de la ronda 89 en otras
+    # fases. El resultado fue «fase 5: 10 tickets, cada ticket tiene su artefacto» sobre el acta de
+    # otra ronda. Un comprobador que acepta el libro de otro ano no comprueba este.
+    #
+    # Se detecta por el nombre del fichero, que lleva la ronda, y no se adivina por el contenido:
+    # dos actas distintas pueden tener contenido identico y entonces nada lo delataria.
+    if RONDA_VIGENTE not in acta.name:
+        buscadas = ", ".join(p.format(n=fase) for p in ACTAS)
+        return None, (
+            f"FALTA el acta de la ronda {RONDA_VIGENTE} para la fase {fase}. "
+            f"La que hay es de otra ronda ({acta.name}) y **no vale**: sus tickets son de otro "
+            f"libro de obra. Buscadas: {buscadas}"
+        )
+    return acta, ""
+
+
 def main() -> int:
     """Comprueba la fase indicada y sale con 1 si un ticket cerrado no tiene su artefacto."""
     # La salida lleva simbolos como `·` y `κ`, y un ticket puede citarlos. En una consola Windows
@@ -188,17 +229,9 @@ def main() -> int:
         print("uso: python scripts/check-fase.py <fase>   (por ejemplo: 0, 1, 2)")
         return 2
     fase = numeros[0]
-    acta = next(
-        (
-            RAIZ / plantilla.format(n=fase)
-            for plantilla in ACTAS
-            if (RAIZ / plantilla.format(n=fase)).is_file()
-        ),
-        None,
-    )
+    acta, motivo = _acta_de(fase)
     if acta is None:
-        buscadas = ", ".join(p.format(n=fase) for p in ACTAS)
-        print(f"FALTA un acta para la fase {fase}: sin acta no hay nada que comprobar ({buscadas})")
+        print(motivo)
         return 1
 
     filas = leer_acta(acta)
