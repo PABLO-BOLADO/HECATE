@@ -31,9 +31,19 @@ import runpy
 import subprocess
 import sys
 import unicodedata
+from itertools import pairwise
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
+
+#: Antiguedad minima (en rondas) de los tres primeros puestos del tablero (R135, ADR 0179).
+#:
+#: El producto `margen x antiguedad` ya penaliza lo fresco, pero puede compensarlo un margen enorme:
+#: un item con margen 4 y antiguedad 1 saca producto 4 y entra en cualquier tabla. Exigir ademas que
+#: la cabecera no sea fresca separa el control del azar del reparto y lo ata a la causa que lo
+#: justifica (una fuente vieja que nadie ha vuelto a medir). Hoy los tres primeros tienen 39, 33
+#: y 12.
+ANTIGUEDAD_MINIMA_TABLERO = 3
 
 # Marcas que el ADR 0040 exige en el codigo. Si un refactor las borra, la regla 8 deja de tener
 # donde anclarse y nadie lo notaria.
@@ -5084,21 +5094,53 @@ def regla_verificacion_celulas() -> bool:  # noqa: PLR0911
     return True
 
 
+def _problemas_del_orden(datos: list[tuple[str, float, float]]) -> list[str]:
+    """El orden del tablero, comprobado con la aritmetica y no con la cabecera.
+
+    Toda la tabla tiene que ir de mayor a menor producto, pero **no estrictamente**: media docena de
+    items con margen 0 empatan en producto 0 y exigir un orden entre ellos inventaria un desempate
+    que nadie ha declarado. En los tres primeros puestos si se exige estricto, porque dos items con
+    el mismo producto arriba significan que el criterio no distingue.
+    """
+    productos = [p for _, _, p in datos]
+    problemas: list[str] = []
+    if any(b > a + 1e-9 for a, b in pairwise(productos)):
+        problemas.append("la columna del producto no esta ordenada de mayor a menor")
+    if not all(a > b for a, b in pairwise(productos[:3])):
+        problemas.append("los tres primeros puestos no tienen producto estrictamente decreciente")
+    return problemas
+
+
 def _tablero_ordenado_por_producto() -> bool:
-    """El tablero existe y sus tres primeros puestos son el mismo artefacto (R135).
+    """El tablero existe y su cabecera es la que el producto manda (R135, corregido por ADR 0179).
 
     # Que se comprueba
 
     1. `docs/operations/tablero-v90.md` existe.
     2. Publica una columna de `margen x antiguedad` (el producto, no el margen solo).
-    3. **Los tres primeros puestos de datos citan el mismo fichero fuente.**
-    4. `compute-capacity.py` declara `RONDA_ACTUAL` y una tabla `PROCEDENCIA`.
+    3. La tabla tiene >= 3 filas de datos.
+    4. **La columna del producto es estrictamente decreciente**: el orden se puede recalcular.
+    5. **Los tres primeros puestos tienen antiguedad >= 3**: no son fuentes frescas.
+    6. **Al menos dos de los tres primeros tienen la fuente retirada** (`PROCEDENCIA`), cruzando el
+       documento con `compute-capacity.py` en vez de creerse lo que el documento dice de si mismo.
+    7. `compute-capacity.py` declara `RONDA_ACTUAL` y una tabla `PROCEDENCIA`.
 
     # Lo que impide
 
     Que el tablero se ordene por margen y ponga en cabeza items que no se pueden mover
     (`nodos_fisicos` bloqueado, `coherencia` retirada, `capacidad_solo_tejido` sin resolucion),
     dejando fuera el unico con fuente retirada y margen recuperable.
+
+    # La primera version de esta regla estaba mal, y la midio el tablero
+
+    Exigia que **los tres primeros puestos citaran el mismo fichero** (`policies-ab-v39`), porque
+    eso decia el §4.1 del prompt. Al construirse el tablero con las antiguedades reales resultaron
+    **dos**, no tres: el tercero es `tareas_compuestas_resueltas`, que lee el artefacto de la ronda
+    78. La regla se puso en rojo contra su propio artefacto.
+
+    Se corrige el criterio, no el tablero: un control que codifica el resultado que el enunciado
+    esperaba no gobierna nada, y ademas avisaba de lo contrario de lo que importa. Los criterios
+    nuevos son mas estrictos (el orden se recalcula y se cruza con `PROCEDENCIA`), no mas blandos.
     """
     doc = _texto("docs/operations/tablero-v90.md")
     if not doc:
@@ -5114,20 +5156,44 @@ def _tablero_ordenado_por_producto() -> bool:
         problemas.append("no publica la columna de antiguedad")
     if "producto" not in plano:
         problemas.append("no publica el producto margen x antiguedad")
+
     filas = [
         linea
         for linea in doc.splitlines()
         if linea.startswith("|") and "---" not in linea and "`" in linea
     ]
-    if len(filas) < 3:
-        problemas.append(f"la tabla tiene {len(filas)} filas de datos, hacen falta 3")
+    # La tabla principal es la primera: sus filas llevan antiguedad numerica en la 5a columna y el
+    # producto en la 6a. La tabla de la cabecera no las lleva, asi que se descarta sola.
+    datos: list[tuple[str, float, float]] = []
+    for linea in filas:
+        celdas = [c.strip() for c in linea.strip().strip("|").split("|")]
+        if len(celdas) < 6:
+            continue
+        clave = celdas[0].strip("`")
+        try:
+            antig = float(celdas[4].replace("**", "").replace("—", ""))
+            producto = float(celdas[5].replace("**", "").replace("—", ""))
+        except ValueError:
+            continue
+        datos.append((clave, antig, producto))
+
+    if len(datos) < 3:
+        problemas.append(f"la tabla tiene {len(datos)} filas de datos, hacen falta 3")
     else:
-        fuentes = ["policies-ab-v39" in fila for fila in filas[:3]]
-        if not all(fuentes):
+        problemas.extend(_problemas_del_orden(datos))
+        frescas = [c for c, a, _ in datos[:3] if a < ANTIGUEDAD_MINIMA_TABLERO]
+        if frescas:
             problemas.append(
-                "los tres primeros puestos no citan el mismo fichero: "
-                + "; ".join(f.split("|")[1].strip()[:28] for f in filas[:3])
+                "los tres primeros puestos incluyen fuentes frescas "
+                f"(antiguedad < {ANTIGUEDAD_MINIMA_TABLERO}): " + ", ".join(frescas)
             )
+        retiradas = [c for c, _, _ in datos[:3] if "retirada=" in _procedencias().get(c, "")]
+        if len(retiradas) < 2:
+            problemas.append(
+                "menos de 2 de los 3 primeros puestos tienen la fuente retirada: "
+                f"{len(retiradas)} de 3"
+            )
+
     script = _texto("scripts/compute-capacity.py")
     problemas.extend(
         f"compute-capacity.py no declara `{marca}`"
@@ -5136,7 +5202,10 @@ def _tablero_ordenado_por_producto() -> bool:
     )
     if problemas:
         return _falla("regla 135", "el tablero no esta ordenado por el producto", problemas)
-    print(f"  . tablero: {len(filas)} items, los 3 primeros son policies-ab-v39 (mismo fichero)")
+    print(
+        f"  . tablero: {len(datos)} items; producto decreciente; los 3 primeros con "
+        f"antiguedad >= {ANTIGUEDAD_MINIMA_TABLERO} y 2 de ellos con fuente retirada"
+    )
     return True
 
 

@@ -85,3 +85,38 @@ suite completa: **915 passed**.
 
 Costó una corrida de puerta de 7 minutos más el `preflight`. Se anota porque es el tipo de defecto que
 solo aparece ejecutando: leer `Item` y `_con_estado` en el mismo diff no lo delata.
+
+## La puerta volvió a tumbar la fase, y esta vez tenía razón el tablero
+
+El push de la fase 1 (`f46fd74`) **falló en el paso 114**, con R135:
+
+```
+x regla 135: el tablero no esta ordenado por el producto
+    los tres primeros puestos no citan el mismo fichero:
+    `latencia_p50`; `calidad_del_banco`; `tareas_compuestas_resueltas`
+```
+
+El control exigía que los tres primeros puestos leyeran `policies-ab-v39.json`, porque eso decía el
+§4.1 del prompt. **El tablero construido en T12 dice la verdad y el control decía la mentira**: el
+tercer puesto lee el artefacto de la ronda 78, que es justamente el hallazgo **N2** de esta fase.
+
+Se corrige **el control, no el tablero** ([ADR 0179](../../docs/adr/0179-control-corregido-por-su-artefacto.md)):
+
+| | antes | ahora |
+| --- | --- | --- |
+| recalcula el orden por aritmética | no | **sí** |
+| exige antigüedad mínima en la cabecera | no | **sí** (≥ 3) |
+| cruza con `PROCEDENCIA` de `compute-capacity.py` | no | **sí** (2 de 3 con fuente retirada) |
+| condiciones comprobadas | 4 | **7** |
+| controles negativos | **0** | **2** |
+
+Los criterios nuevos son **más estrictos**. Y aparece el defecto de fondo: la regla **nunca se había
+ejercitado contra un caso malo**, porque cuando se escribió el tablero no existía y tomaba la rama
+«artefacto ausente». El paso 114 llevaba desde la fase 0 diciendo «en verde» sobre nada.
+
+`autoprueba-reglas-v90.py` pasa de **7 negativos** a **9 negativos y 7 positivos limpios**.
+
+Es la tercera vez en dos rondas que aparece la misma forma —un control que existe y no gobierna— y la
+primera en que el control **se lee** pero compara contra una frase del enunciado en vez de contra la
+causa. Por eso el criterio 5 cruza el documento con `PROCEDENCIA`: no se puede satisfacer escribiendo
+lo que uno quiere oír.

@@ -78,6 +78,34 @@ CASOS: list[tuple[str, str, str, str]] = [
         "tablero con una sola fila de datos",
     ),
     (
+        "R135b",
+        (
+            "cr._texto = lambda ruta: ("
+            "'| item | peso | estado | margen | antig. | producto | fuente |\\n'"
+            "'| --- | --- | --- | --- | --- | --- | --- |\\n'"
+            "'| `a` | 1 | 1 | 1 | 20 | 10.0 | x |\\n'"
+            "'| `b` | 1 | 1 | 1 | 20 | 40.0 | x |\\n'"
+            "'| `c` | 1 | 1 | 1 | 20 | 5.0 | x |\\n'"
+            ")"
+        ),
+        "_tablero_ordenado_por_producto",
+        "tablero desordenado: la fila con producto 40 esta por debajo de la de 10",
+    ),
+    (
+        "R135c",
+        (
+            "cr._texto = lambda ruta: ("
+            "'| item | peso | estado | margen | antig. | producto | fuente |\\n'"
+            "'| --- | --- | --- | --- | --- | --- | --- |\\n'"
+            "'| `a` | 1 | 1 | 1 | 0 | 90.0 | x |\\n'"
+            "'| `b` | 1 | 1 | 1 | 1 | 40.0 | x |\\n'"
+            "'| `c` | 1 | 1 | 1 | 20 | 5.0 | x |\\n'"
+            ")"
+        ),
+        "_tablero_ordenado_por_producto",
+        "la cabecera son fuentes frescas (antiguedad 0 y 1)",
+    ),
+    (
         "R136",
         "cr._procedencias = lambda: {}",
         "_fuente_vigente",
@@ -111,12 +139,15 @@ CASOS: list[tuple[str, str, str, str]] = [
 
 
 def main() -> int:
-    """Ejecuta los siete controles negativos y el positivo de cada uno."""
+    """Ejecuta los controles negativos y el positivo de cada uno."""
     fallos = 0
+    negativos = 0
+    positivos = 0
     print("controles negativos (se espera 1 = la regla sabe fallar)")
 
     for nombre, preludio, funcion, roto in CASOS:
         codigo, salida = _cargar(preludio, funcion)
+        negativos += 1
         marca = "OK" if codigo == 1 else "MAL"
         print(f"  {marca} {nombre}: {roto} -> codigo={codigo} (se espera 1)")
         if codigo != 1:
@@ -130,6 +161,7 @@ def main() -> int:
         f"cr.RAIZ = __import__('pathlib').Path(r'{raiz}')", "_instrumento_declarado"
     )
     marca = "OK" if codigo == 1 else "MAL"
+    negativos += 1
     print(f"  {marca} R138: artefacto con instrumento nuevo y sin el anterior -> codigo={codigo}")
     if codigo != 1:
         fallos += 1
@@ -147,6 +179,7 @@ def main() -> int:
         ("R141", "_hardware_decision"),
     ):
         codigo, salida = _cargar("", funcion)
+        positivos += 1
         marca = "OK" if codigo == 0 else "MAL"
         print(f"  {marca} {nombre} -> codigo={codigo} (se espera 0)")
         if codigo != 0:
@@ -157,7 +190,7 @@ def main() -> int:
     if fallos:
         print(f"autoprueba en ROJO: {fallos} casos mal")
         return 1
-    print("autoprueba en verde: 7 negativos detectados y 7 positivos limpios")
+    print(f"autoprueba en verde: {negativos} negativos detectados y {positivos} positivos limpios")
     return 0
 
 
