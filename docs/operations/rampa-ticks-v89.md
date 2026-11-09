@@ -130,3 +130,30 @@ al ítem no es «subir el estado»: es **conseguir confirmaciones y subir la bas
 | el estado de los cuatro bancos | `python scripts/estado-tejido-v89.py` → `examples/bancos-compuestos-v89.json` |
 | la fórmula del ítem | `scripts/compute-capacity.py::valor_del_banco_compuesto()` |
 | el peso `0,04` | `scripts/compute-capacity.py`, `PESOS` |
+
+---
+
+## El valor medido del ítem (fase 4, T60)
+
+La rampa de arriba se generó con la base de la ronda 88. La fase 4 la volvió a medir sobre los cuatro
+bancos compuestos, con la verificación cruzada en lugar del consenso:
+
+| campo | valor |
+|---|---:|
+| base (`resuelve / tareas` en el primer banco) | **8/61 = 0,131148** |
+| bancos que confirman | **1 de 4** |
+| **valor del ítem hoy** | **0,032787** (antes 0,028689) |
+
+| bancos que confirman | valor del ítem | ¿llega a 0,53? |
+|---:|---:|---|
+| **1** (hoy) | **0,032787** | **no** — exigiría una base de 2,12 |
+| 2 | 0,065574 | **no** — exigiría una base de 1,06 |
+| 3 | 0,098361 | no, con esta base |
+| 4 | 0,131148 | no, con esta base |
+
+**La errata del ADR 0165 sigue vigente y este dato no la corrige hacia arriba:** con una o dos
+confirmaciones, **ninguna base menor que 2,12** llega a 0,53. La condición del ADR 0159 sigue siendo
+imposible por esa vía, y la fase 4 lo confirma con la medición en la mano (ADR 0172).
+
+**El valor sube de 0,028689 a 0,032787** porque la verificación resuelve una tarea más en el banco
+base. Es real y es pequeño: en puntos de capacidad, prácticamente nulo.

@@ -3,7 +3,7 @@
  "base": "v4.3.6 (67ba233)",
  "tickets_declarados": 74,
  "nota_de_conteo": "El titulo del prompt 89 dice «8 fases» y el reparto del §7 suma SEIS: 12 + 9 + 19 + 11 + 11 + 12 = 74. Manda el reparto, porque suma exacto y enumera los tickets uno por uno. Se declara la discrepancia; no se inventan dos fases para cuadrar un titulo.",
- "siguiente_fase": 4,
+ "siguiente_fase": 5,
  "fases": [
   {
    "id": 0,
@@ -124,13 +124,13 @@
     "T61",
     "T62"
    ],
-   "estado": "abierto",
-   "artefacto": "",
-   "verificado_con": "",
-   "verificado_el": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-4-closures-v89.md",
+   "verificado_con": "python scripts/check-fase.py 4 && python scripts/check-constancia.py --orden",
+   "verificado_el": "2026-11-09",
    "sha": "",
    "est_h": 8.0,
-   "real_h": 0
+   "real_h": 4.5
   },
   {
    "id": 5,
@@ -570,7 +570,7 @@
   {
    "id": "T52",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/banco-compuesto-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -578,7 +578,7 @@
   {
    "id": "T53",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/banco-compuesto-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -586,7 +586,7 @@
   {
    "id": "T54",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/banco-compuesto-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -594,7 +594,7 @@
   {
    "id": "T55",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/banco-compuesto-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -602,7 +602,7 @@
   {
    "id": "T56",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/banco-compuesto-v89.json",
    "estimado_h": 0.75,
    "real_h": 0
@@ -610,7 +610,7 @@
   {
    "id": "T57",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/banco-compuesto-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -618,7 +618,7 @@
   {
    "id": "T58",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/banco-compuesto-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -626,7 +626,7 @@
   {
    "id": "T59",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0172-banco-compuesto-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -634,7 +634,7 @@
   {
    "id": "T60",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/rampa-ticks-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -642,7 +642,7 @@
   {
    "id": "T61",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/banco-compuesto-v89.md",
    "estimado_h": 0.75,
    "real_h": 0
@@ -650,7 +650,7 @@
   {
    "id": "T62",
    "fase": 4,
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v89.md",
    "estimado_h": 0.75,
    "real_h": 0

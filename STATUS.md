@@ -23,7 +23,7 @@
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **113**, all green | `scripts/verify.sh` |
-| Documents | **682** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **685** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
 | Published version | **4.3.6** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **4.4.0** | derived from the above; `docs/roadmap.md` has to agree |

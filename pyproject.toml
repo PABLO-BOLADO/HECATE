@@ -181,6 +181,7 @@ ignore = [
 "scripts/measure-pool-v89.py" = ["E501", "PLR0915"]
 "scripts/measure-celula-1.5b-v89.py" = ["E501"]
 "scripts/decide-pool-1.5b-v89.py" = ["E501"]
+"scripts/measure-banco-compuesto-v89.py" = ["E501", "PLR0915"]
 # El banco de creatividad es un fichero de **datos en prosa**: veinte enunciados en español que no se
 # pueden partir a 100 columnas sin meter un salto de linea en mitad de una tarea del banco publicado.
 # El artefacto que lee el operador es el `.json`, no el `.py`.

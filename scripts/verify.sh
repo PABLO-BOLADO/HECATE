@@ -418,11 +418,25 @@ fi
 # verdad no se puede leer, lo dice el bloque de `MINIMO_ESPERADO` de mas abajo, que es donde tiene
 # que decirse. El veredicto sigue siendo `PYTEST_RC`: proteger la lectura no perdona ningun test.
 PYTEST_LOG="$(mktemp)"
+# `trap - ERR` **y** `set +e`. Los dos, y este es el defecto que costo tres puertas.
+#
+# `set +e` solo desactiva «aborta al fallar»; **no desactiva el trap ERR**. En bash el trap ERR se
+# dispara con cualquier comando que devuelva distinto de cero, este `-e` puesto o no. Asi que el
+# `set +e` de aqui abajo no servia para nada: en cuanto `pytest` devolvia 1 --que es exactamente lo
+# que este paso quiere **leer**-- el trap hacia `exit 1` y el operador recibia «VERIFICACIÓN
+# FALLIDA (código 1, paso 4/113)» sin la salida de pytest, sin el `ejecutados:` y sin el nombre de
+# ningun test. Paso tres veces: fase 0, fase 1 y fase 3 de la ronda 89, y las tres veces hubo que
+# repetir 16-27 minutos de suite para averiguar lo que el paso ya sabia.
+#
+# Se quita el trap, se mide, y se vuelve a poner. `on_error` se registra mas arriba en este mismo
+# fichero, asi que restaurarlo es una linea y no depende de nada externo.
+trap - ERR
 set +e
 "$PY" -m pytest "${JOBS[@]}" --cov=hecate --cov-report=term-missing --cov-report=xml \
   --cov-fail-under="$COVERAGE_MIN" -rs >"$PYTEST_LOG" 2>&1
 PYTEST_RC=$?
 set -e
+trap on_error ERR
 # El volcado va protegido con `|| true` y con reintentos. Medido en el push de la fase 1: pytest
 # terminó con `2 failed, 876 passed` y el log del operador **no mostró ni una línea** -- ni la
 # salida, ni el `ejecutados:`. El `cat` falló (el fichero seguía tomado por el proceso que acababa
