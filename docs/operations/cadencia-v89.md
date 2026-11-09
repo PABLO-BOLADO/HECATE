@@ -42,11 +42,10 @@ hueco de shas tiene que ser **contiguo y al final**; una fase intermedia sin reg
 rojo. Probado en las tres direcciones en `scripts/autoprueba-regla128.py`:
 
 | caso | resultado |
-|---|---|
+| --- | --- |
 | hueco al final (0 y 1 con sha, 2 sin él) | **acepta** |
 | hueco en medio (0 con sha, 1 sin él, 2 con sha) | **rechaza**, nombrando la fase 1 |
 | todas con sha | **acepta** |
-
 
 ## El preflight, con sus comandos y sus tiempos
 
