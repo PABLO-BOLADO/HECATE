@@ -796,10 +796,110 @@ def publicar(items: list[Item], total: float) -> None:
     print(f"\nCAPACIDAD: {total:.2f}")
 
 
+def ejes_con_definicion() -> list[dict[str, object]]:
+    """Publica, por eje, **cuál es su artefacto, qué define su magnitud y qué artefactos supera**.
+
+    # Por qué esto no es documentación
+
+    R123 exige que cada magnitud que entra en la capacidad tenga **una** definición y **un**
+    artefacto. Antes de esta función, esa garantía vivía repartida entre tres sitios que no se
+    hablaban: la tabla `ARTEFACTOS_DE_EJE` (qué se lee), el campo `superado_por` del artefacto
+    viejo (qué se descarta) y la prosa de los ADR (qué significa). Nada comprobaba que los tres
+    dijeran lo mismo.
+
+    Ahora la cifra **publica** su propia procedencia, y `check-rules.py --solo-concepto-unico`
+    compara esta salida con los ficheros. Un concepto con dos artefactos vivos se ve en la salida,
+    no en una revisión manual.
+
+    Returns:
+        Una entrada por eje con `clave`, `artefacto`, `definicion`, `peso`, `estado` y
+        `superados` (los artefactos que este eje deja atrás, con su motivo).
+    """
+    ejes: list[dict[str, object]] = []
+    for clave, fichero in ARTEFACTOS_DE_EJE.items():
+        ruta = EJEMPLOS / fichero
+        entrada: dict[str, object] = {
+            "clave": clave,
+            "artefacto": f"examples/{fichero}",
+            "peso": PESOS.get(clave, 0.0),
+            "definicion": None,
+            "estado": 0.0,
+            "entra_en_la_formula": False,
+            "superados": [],
+        }
+        if not ruta.is_file():
+            entrada["definicion"] = f"fuente ausente: examples/{fichero}"
+            ejes.append(entrada)
+            continue
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        # `formula` es el campo que el script de medicion escribe con la definicion literal de la
+        # magnitud. Si falta, se dice: una definicion que no esta escrita no se puede auditar.
+        entrada["definicion"] = datos.get("formula") or "(el artefacto no declara `formula`)"
+        entrada["estado"] = float(datos.get("estado") or 0.0)
+        entrada["entra_en_la_formula"] = bool(datos.get("entra_en_la_formula", True))
+        # El eje puede a su vez haber superado a otros: se recorren los `eje-*.json` de `examples/`
+        # buscando los que declaren este fichero como su sucesor.
+        for otro in sorted(EJEMPLOS.glob("eje-*.json")):
+            if otro.name == fichero:
+                continue
+            try:
+                datos_otro = json.loads(otro.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if str(datos_otro.get("superado_por") or "") == fichero:
+                entrada["superados"].append(  # type: ignore[union-attr]
+                    {
+                        "artefacto": f"examples/{otro.name}",
+                        "motivo": datos_otro.get("superado_motivo") or "(sin motivo escrito)",
+                        "estado_que_dejo": datos_otro.get("estado"),
+                    }
+                )
+        ejes.append(entrada)
+    return ejes
+
+
+def publicar_json(items: list[Item], total: float) -> None:
+    """El desglose completo en JSON, legible por máquina (R123, T51).
+
+    Incluye **las dos cosas**: los 25 ítems con su aportación (lo que ya publicaba la tabla) y la
+    procedencia por eje. Sin lo primero, el JSON no sirve para recalcular; sin lo segundo, no sirve
+    para auditar el concepto.
+
+    Args:
+        items: Los ítems con su peso y su estado.
+        total: La capacidad en tanto por ciento.
+    """
+    salida = {
+        "capacidad": round(total, 2),
+        "items": [
+            {
+                "clave": item.clave,
+                "dimension": DIMENSIONES.get(item.clave, "?"),
+                "peso": item.peso,
+                "estado": round(item.estado, 6),
+                "aporta": round(item.aportacion, 6),
+                "fuente": item.fuente,
+            }
+            for item in items
+        ],
+        "ejes": ejes_con_definicion(),
+    }
+    print(json.dumps(salida, ensure_ascii=False, indent=2))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Punto de entrada."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quiet", action="store_true", help="solo la linea CAPACIDAD")
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help=(
+            "el desglose completo en JSON: los 25 items con su aportacion y, por eje, "
+            "{artefacto, definicion, superados[]} (R123). Es lo que permite auditar de donde sale "
+            "cada punto sin leer tres ficheros a mano"
+        ),
+    )
     parser.add_argument(
         "--umbrales-base",
         action="store_true",
@@ -818,6 +918,9 @@ def main(argv: list[str] | None = None) -> int:
     total = capacidad(items)
     if args.quiet:
         print(f"CAPACIDAD: {total:.2f}")
+        return 0
+    if args.json:
+        publicar_json(items, total)
         return 0
     publicar(items, total)
     return 0

@@ -7,6 +7,65 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.6] - 2026-11-16
+
+> **La ronda no sube la cifra: hace que el proceso no pueda mentir y mide lo que llevaba tres rondas
+> prometiendo.** La capacidad se queda en **68,92** y se dice en la primera línea. Se ejecutan **360
+> generaciones** (240 de composición + 120 de creatividad) que las dos rondas anteriores habían
+> diferido con la misma excusa, y el resultado se publica **aunque es negativo**: P2 falsada (`0`
+> victorias, `9` derrotas), P3 falsada (versatilidad `0,0000`) y R115 sin llegar (`0` de 3
+> categorías). La única predicción cumplida, P4, se publica con su letra pequeña.
+
+### Añadido
+
+- **Seis reglas nuevas** (R122–R127), pasos **100 a 105** del gate: la puerta corre en un **worktree
+  sobre el commit** (R122), un concepto tiene **una** cifra (R123), el presupuesto de generación se
+  declara **y se ejecuta** (R124), la etiqueta humana **no la pone el sistema** (R125), cada eje
+  declara su **resolución** (R126) y el push va **por fase con preflight por commit** (R127).
+- **`scripts/preflight.sh`**: seis comandos en **7,7–10,5 s** frente al límite de 90 s, con los
+  milisegundos de cada uno y el rojo en **8 976 ms** cuando `ruff` está roto.
+- **`scripts/gate-worktree.sh`**: `--check`, `--push`, `--autoprueba`, `--limpiar`. Deriva el worktree
+  de `git rev-parse --git-common-dir` y crea la junction `data/` porque un worktree enlazado **no
+  hereda nada**.
+- **`scripts/push-lock.sh`**: candado atómico con `mkdir`, `--simular` y retirada del huérfano solo
+  tras 10 s sin proceso vivo.
+- **`scripts/check-fase.py`**: cada ticket `cerrado` de una fase tiene su artefacto, comprobado con
+  `test -e` sobre la ruta real.
+- **`scripts/measure-banco-sellado.py`**: adaptador único para todos los bancos sellados; prueba **las
+  dos** construcciones de sello (ADR 0144 y ADR 0141) y publica cuál reproduce.
+- **`scripts/auditar-juez.py`**: matriz 3×3, acuerdo observado, `pₑ` y **κ**; se niega a calcular con
+  etiquetas ausentes.
+- **`docs/operations/resolucion-ejes-v88.md`** y **`docs/benchmarks/manifestacion-v88.md`**: la
+  resolución de cada eje y la resta que ordena la ronda, **Σ = 1,79 < 2,00 = R38**.
+
+### Cambiado
+
+- **`verify.sh` resuelve `commondir`**: un worktree enlazado no tiene `$gitdir/objects` y la puerta se
+  negaba a correr exactamente donde R122 la manda.
+- **`verify.sh` ya no imprime `pass` en la rama «hueco declarado»**: `regla_con_hueco()` distingue un
+  hueco declarado de una comprobación superada.
+- **Contador de ejecutados y saltados** que falla si el worktree salta tests que el árbol principal
+  no salta. Antes el worktree corría `874 passed, 4 skipped` frente a `878` y decía verde.
+- **`regla_127` cuenta `| **Fase`** y no `| **`: veía **8 fases donde hay 6**.
+- **`measure-emergence.py`** captura `RuntimeError` por tarea (un timeout perdía 20 filas) y acota
+  `ms` a `TIMEOUT_S*1000*2` con `ms_acotado: true` (una fila publicó 19 358 080 ms).
+
+### Corregido
+
+- **Catorce defectos del proceso nuevo**, todos encontrados **ejecutándolo**. Los tres primeros
+  habrían dejado la puerta verde sin verificar nada: la puerta no corría en el worktree, el acta
+  entera en verde de la Fase 0 salía roja con sus 8 tickets, y el candado de push borraba un candado
+  **vivo**. El gate **se callaba al fallar** (`cat` del log abortaba con `set -e`) y costaba 27
+  minutos repetidos leer una línea.
+
+### Notas
+
+- **No se emite `v4.4.0`**: R38 exige `+2,00` y hay `0,00`. Emitir un minor «porque el proceso
+  mejoró» es la trampa de la ronda 87 con otra ropa.
+- **Los huecos siguen declarados**: 21 etiquetas humanas del juez (`examples/juez-etiquetas-v88.json`,
+  R125), la calibración del juez, el segundo banco de creatividad y la segunda célula de la familia
+  3B.
+
 ## [4.3.5] - 2026-11-09
 
 > **La ronda no busca capacidad: busca que el instrumento deje de mentir y que el banco tenga piezas.**

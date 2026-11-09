@@ -1,0 +1,66 @@
+{
+    "generado_por": "scripts/compute-capacity.py --json + auditoria manual de las dos definiciones",
+    "eje": "cobertura",
+    "ronda": 88,
+    "reglas": [
+        "R113",
+        "R123",
+        "R126"
+    ],
+    "proposito": "publicar las DOS definiciones del mismo eje con su diferencia, en vez de que la formula lea la favorable sin decirlo",
+    "problema_que_cierra": "D3 del baseline: 0,441031 frente a 0,410737 para el mismo eje, con la formula leyendo la primera",
+    "definiciones": [
+        {
+            "id": "A",
+            "artefacto": "examples/eje-cobertura-v86.json",
+            "numerador": "sintesis_por_tipo",
+            "formula": "min(1, (resueltas/1000 tokens) del tejido / (idem) del router)",
+            "valores": {
+                "tejido": 5.7633,
+                "router": 13.0678,
+                "resueltas_seleccion": 41,
+                "resueltas_sintesis": 43,
+                "tokens": 7461
+            },
+            "estado": 0.441031,
+            "es_la_del_articulo": true,
+            "por_que": "R113 (ADR 0140) recableo el numerador a `sintesis_por_tipo`, que es la palanca documentada en R104. La cifra del articulo es esta"
+        },
+        {
+            "id": "B",
+            "artefacto": "examples/eje-cobertura-coste-v87.json",
+            "numerador": "seleccion",
+            "formula": "min(1, (resueltas/1000 tokens) del tejido / (idem) del router)",
+            "valores": {
+                "tejido": 5.4952,
+                "router": 13.379,
+                "exigidas": 2
+            },
+            "estado": 0.410737,
+            "es_la_del_articulo": false,
+            "por_que": "mide con `seleccion`, que es la linea base y NO la palanca. Se conserva porque es la cifra que la ronda 87 publico, y borrarla dejaria ese release sin fuente"
+        }
+    ],
+    "diferencia": {
+        "en_estado": 0.030294,
+        "en_puntos_de_capacidad": 0.121,
+        "calculado": "0,030294 x 0,04 x 100 = 0,1212",
+        "cual_lee_la_formula": "A (examples/eje-cobertura-v86.json)",
+        "se_publica_la_diferencia": true,
+        "por_que_se_publica": "elegir el denominador o el numerador despues de ver el resultado da la respuesta contraria; la defensa es publicar las dos y decir cual se usa"
+    },
+    "decision": {
+        "artefacto_vigente": "examples/eje-cobertura-v86.json",
+        "artefacto_superado": "examples/eje-cobertura-coste-v87.json",
+        "marca": "superado_por: eje-cobertura-v86.json",
+        "coherencia_con_R123": "un concepto, un artefacto vivo; el otro se marca y deja de leerse"
+    },
+    "resolucion": {
+        "delta_estado": 0.010256,
+        "peso": 0.04,
+        "puntos_por_paso": 0.041,
+        "pasos_significativos": 43,
+        "nota": "1 paso = 1 tarea resuelta de las 43 del banco compuesto. Hacen falta 43 pasos para mover 1,79 puntos, y R38 pide 2,00"
+    },
+    "lectura": "la diferencia de 0,121 puntos no cambia ningun veredicto: la capacidad sigue en 68,92 con las dos, porque 0,121 < la resolucion de 0,75 del eje de capacidad. Se publica porque una diferencia por debajo de la resolucion sigue siendo una diferencia que alguien podria usar para afirmar un movimiento"
+}

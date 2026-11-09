@@ -1,0 +1,52 @@
+{
+    "generado_por": "lectura de examples/composicion-bancos-v88.json",
+    "ronda": 88,
+    "regla": "R115",
+    "criterio_declarado_antes_de_medir": {
+        "categorias_con_ganancia": 3,
+        "ganancia_minima_por_categoria": 6,
+        "texto": "al menos 3 categorias con +6 o mas de ganancia sobre la linea base",
+        "se_mueve": false,
+        "cuando_se_declaro": "antes de la primera generacion de la fase 2"
+    },
+    "que_se_pudo_medir": {
+        "categorias_disponibles": 2,
+        "categorias": {
+            "matematicas": {
+                "banco": "examples/banco-matematicas-v87.json",
+                "n": 20,
+                "linea_base": "seleccion",
+                "resueltas_linea_base": 9,
+                "resueltas_tejido": 6,
+                "delta": -3,
+                "cumple_el_minimo_de_6": false
+            },
+            "razonamiento": {
+                "banco": "examples/banco-razonamiento-v87.json",
+                "n": 20,
+                "linea_base": "seleccion",
+                "resueltas_linea_base": 8,
+                "resueltas_tejido": 2,
+                "delta": -6,
+                "cumple_el_minimo_de_6": false
+            }
+        }
+    },
+    "categorias_ganadas": [],
+    "ganancia_positiva_acumulada": 0,
+    "perdida_acumulada": -9,
+    "veredicto": "no cumple",
+    "por_que_no_cumple": [
+        "las 2 categorias medidas pierden: -3 en matematicas y -6 en razonamiento",
+        "el criterio exige 3 categorias y los bancos de la ronda tienen 1 y 2 categorias: aunque el tejido hubiera ganado en las dos, el criterio seguiria sin cumplirse por falta de una tercera categoria medida",
+        "la unica medicion con 7 categorias es la hoja ciega del juez, y sus etiquetas son humanas (R125): el sistema no puede ponerlas"
+    ],
+    "lo_que_esto_significa": "el criterio de R115 no se cumple en la ronda 88. No se mueve el criterio, no se rellena la tercera categoria y no se pide al sistema una etiqueta que solo puede poner una persona",
+    "lo_que_habria_hecho_falta": {
+        "categorias_medidas": "al menos 3, idealmente las 7 del banco de capacidad",
+        "ganancia": "+6 en cada una de las 3",
+        "instrumento": "una hoja ciega con etiqueta humana por categoria, o un banco compuesto que declare categorias distintas a las 2 actuales",
+        "coste": "~21 generaciones por categoria si se reutiliza el volcado; el banco compuesto necesita construirse antes de medir (R72)"
+    },
+    "coherencia_con_la_ronda": "P2 quedo falsada con 0 victorias y 9 derrotas en las dos categorias; este documento publica la misma derrota desglosada, que es lo que R115 pide"
+}
