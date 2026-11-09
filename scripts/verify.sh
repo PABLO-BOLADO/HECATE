@@ -408,6 +408,15 @@ fi
 # procesos de bash no es fiable en Git Bash de Windows, y cuando falla no falla ruidosamente --
 # el log de la puerta se queda sin el bloque de pytest y las cifras de abajo se leen de un fichero
 # vacio. Guardar y volcar es una linea mas y no depende del shell.
+#
+# El volcado y la lectura del recuento van **todos** con `|| true`. No es pereza: la primera vez
+# que se anadio el reintento del `cat` quedaron sin proteger los dos `sed` de abajo, y el push de
+# la fase 0 de la ronda 89 murio en este paso **sin imprimir una sola linea** -- `sed` devolvio 2
+# sobre un log que el hijo moribundo aun tenia tomado, `set -e` aborto dentro del paso y el trap
+# solo pudo decir «VERIFICACIÓN FALLIDA (paso 4/113)». 27 minutos de puerta para averiguar lo que
+# el paso ya sabia. Con los `sed` protegidos el paso siempre llega al diagnostico; si el log de
+# verdad no se puede leer, lo dice el bloque de `MINIMO_ESPERADO` de mas abajo, que es donde tiene
+# que decirse. El veredicto sigue siendo `PYTEST_RC`: proteger la lectura no perdona ningun test.
 PYTEST_LOG="$(mktemp)"
 set +e
 "$PY" -m pytest "${JOBS[@]}" --cov=hecate --cov-report=term-missing --cov-report=xml \
@@ -424,9 +433,9 @@ for _intento in 1 2 3 4 5; do
   if cat "$PYTEST_LOG" 2>/dev/null; then break; fi
   sleep 1
 done || true
-SALTADOS="$(sed -n 's/.*, *\([0-9]\+\) skipped.*/\1/p' "$PYTEST_LOG" 2>/dev/null | tail -1)"
+SALTADOS="$(sed -n 's/.*, *\([0-9]\+\) skipped.*/\1/p' "$PYTEST_LOG" 2>/dev/null | tail -1 || true)"
 SALTADOS="${SALTADOS:-0}"
-EJECUTADOS="$(sed -n 's/^[= ]*\([0-9]\+\) passed.*/\1/p' "$PYTEST_LOG" 2>/dev/null | tail -1)"
+EJECUTADOS="$(sed -n 's/^[= ]*\([0-9]\+\) passed.*/\1/p' "$PYTEST_LOG" 2>/dev/null | tail -1 || true)"
 EJECUTADOS="${EJECUTADOS:-0}"
 printf '  ejecutados: %s · saltados: %s\n' "$EJECUTADOS" "$SALTADOS"
 if (( PYTEST_RC != 0 )); then
