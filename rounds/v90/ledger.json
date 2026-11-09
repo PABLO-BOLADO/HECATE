@@ -3,7 +3,7 @@
  "base": "v4.3.7 (be4845b)",
  "tickets_declarados": 78,
  "nota_de_conteo": "El reparto del §6 del prompt 90 suma 10 + 8 + 10 + 10 + 12 + 8 + 10 + 10 = 78 y enumera los tickets uno por uno; R132 declara 78 y este libro lo comprueba sumando.",
- "siguiente_fase": 1,
+ "siguiente_fase": 2,
  "fases": [
   {
    "id": 0,
@@ -24,7 +24,8 @@
    "artefacto": "docs/operations/fase-0-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 7.25,
-   "real_h": 2.5
+   "real_h": 2.5,
+   "sha": "6bed948"
   },
   {
    "id": 1,
@@ -39,11 +40,11 @@
     "T17",
     "T18"
    ],
-   "estado": "abierto",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-1-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 5.25,
-   "real_h": null
+   "real_h": 1.5
   },
   {
    "id": 2,
@@ -246,56 +247,56 @@
   {
    "id": "T11",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/auditoria-fuentes-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T12",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/tablero-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T13",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fuente-retirada-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T14",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/jueces-comparados-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T15",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/orden-instrumentos-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T16",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/confirmacion-fuente-retirada-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T17",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fuentes-frescas-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T18",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v90.md",
    "estimado_h": 0.75
   },

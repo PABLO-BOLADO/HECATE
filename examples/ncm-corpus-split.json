@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 618,
-    "validacion": 66,
+    "train": 626,
+    "validacion": 67,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "b0474189bb0fc55cdbca87bde5fc5a168f7ca5c319418a5f15a4aff40f59ab43",
+      "sha256": "a2dbe1792b140c9c62ab54ba9b3653a14049d50aad5d89bdc4a2b2e90a76d8dc",
       "cubo": 21
     },
     {
@@ -755,7 +755,7 @@
     },
     {
       "ruta": "docs/adr/0174-no-retired-instrument.md",
-      "sha256": "e789976e30bce1d6ce11cc92ac93ed0ade568021b51093a929a0949999c76f1e",
+      "sha256": "5d38fb3dd4b3cc8dd201734fddbddb531b44473232d5fb033f75297f08ba0808",
       "cubo": 36
     },
     {
@@ -2174,6 +2174,11 @@
       "cubo": 97
     },
     {
+      "ruta": "docs/operations/confirmacion-fuente-retirada-v90.md",
+      "sha256": "4300d9f166e62560fb1a06ca74c0e69fea4b3f7c2d146eadc91e965b8685c829",
+      "cubo": 74
+    },
+    {
       "ruta": "docs/operations/cuello-capacidad-v82.md",
       "sha256": "0fb522bbbbbf34ac21fc8550af0de7991a44e5cff5f798cf495f42a385e0ec92",
       "cubo": 33
@@ -2280,7 +2285,7 @@
     },
     {
       "ruta": "docs/operations/fase-0-closures-v90.md",
-      "sha256": "08913fc17033d9da0d89740366f67108b3dcae3e6a210e5fbab3997df461dacb",
+      "sha256": "0428177d6f2a0791eef9de2b8ce5055979c06b2bee3ad3bfeacc886896345ec7",
       "cubo": 31
     },
     {
@@ -2337,6 +2342,11 @@
       "ruta": "docs/operations/fase-1-closures-v89.md",
       "sha256": "715d26efb7c26ecf2f499204fb56fb5f93038f176e5da6501c4ce708b96dd011",
       "cubo": 20
+    },
+    {
+      "ruta": "docs/operations/fase-1-closures-v90.md",
+      "sha256": "91153ff73adffd5edb2c836fa0826d1cf2dda3a4a9f136035254d0eab55bd2bb",
+      "cubo": 13
     },
     {
       "ruta": "docs/operations/fase-1-closures.md",
@@ -2524,6 +2534,16 @@
       "cubo": 76
     },
     {
+      "ruta": "docs/operations/fuente-retirada-v90.md",
+      "sha256": "ffc16b5672c28fcf17c1631840f80829e1e0bd7d77d1ccb4439a96ecb45b7fd1",
+      "cubo": 27
+    },
+    {
+      "ruta": "docs/operations/fuentes-frescas-v90.md",
+      "sha256": "aa959b0ae4bc8d1963148fad9c80333b4872c6adfadd3688976385e8abf38766",
+      "cubo": 60
+    },
+    {
       "ruta": "docs/operations/gate-timing-v88.md",
       "sha256": "642dad5a6c66633b1349d308359c1b105d254c6c9345a5161101814927abd644",
       "cubo": 72
@@ -2549,9 +2569,19 @@
       "cubo": 15
     },
     {
+      "ruta": "docs/operations/instrumento-y-r38-v90.md",
+      "sha256": "1a310e0e0094411243f9be9445d0f1494d370c867fc2a2f359b93b5b44bf7eb9",
+      "cubo": 3
+    },
+    {
       "ruta": "docs/operations/jetson-formateado.md",
       "sha256": "ecbe01780381c488e8959cd79dae7ac13c318b425012df4c38de07a0821fd8b9",
       "cubo": 23
+    },
+    {
+      "ruta": "docs/operations/jueces-comparados-v90.md",
+      "sha256": "0d00acf50399e2bc298da420495d6bad5abd8a2a36e7f96b836e823b6f036f79",
+      "cubo": 99
     },
     {
       "ruta": "docs/operations/kv-access.md",
@@ -2577,6 +2607,11 @@
       "ruta": "docs/operations/onedrive-shield.md",
       "sha256": "540dc42293685f9c3f7c09a074618163462e3827f1b8eec3f59f7e984a33b21e",
       "cubo": 46
+    },
+    {
+      "ruta": "docs/operations/orden-instrumentos-v90.md",
+      "sha256": "055e88b7466aaae16450223094a03c75e1836d1337218186c9ef1d77ffc43daf",
+      "cubo": 24
     },
     {
       "ruta": "docs/operations/parallel-sessions.md",
@@ -2755,7 +2790,7 @@
     },
     {
       "ruta": "docs/operations/prompt90-baseline.md",
-      "sha256": "5ce47f2d8b583168dd91c8dff523d1200087d122067b87276ea67d7787e9a02a",
+      "sha256": "4f522e7c79f439186449757c5877cd95df561bed145da1820aa69602aae0d513",
       "cubo": 79
     },
     {
@@ -2812,6 +2847,11 @@
       "ruta": "docs/operations/sync-workflow.md",
       "sha256": "c898db277dd8dfb7ef7e5951430b88582679ee502844bbb7ae81a2493ee6bfb0",
       "cubo": 45
+    },
+    {
+      "ruta": "docs/operations/tablero-v90.md",
+      "sha256": "ccd29057a514cffefcf01e5ff37b38e779b13162412c1f76f3335756b954a3fa",
+      "cubo": 91
     },
     {
       "ruta": "docs/operations/threshold-ceilings.md",
@@ -3090,7 +3130,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "bc068f2c36f0d172b1b44d881a7f0e6b63ce55ac8e286273025e06b794e2188c",
+      "sha256": "812ae23d9f39ee6c52b570aa10db580614d0c15d985fe9fd250f28b92f3f5335",
       "cubo": 28
     },
     {
@@ -3354,6 +3394,11 @@
       "ruta": "docs/operations/auditoria-banco-v80.md",
       "sha256": "8d2aaa7107ad71ed83dc91e872fe278bca7cddf08f3e516e9cdbd503b232e57e",
       "cubo": 87
+    },
+    {
+      "ruta": "docs/operations/auditoria-fuentes-v90.md",
+      "sha256": "7c008eb40ed38d417a098399538a010a84d7527b25fc52be9917a1e1231cd639",
+      "cubo": 89
     },
     {
       "ruta": "docs/operations/capacity-v82.md",
