@@ -66,7 +66,8 @@
    "artefacto": "docs/operations/fase-2-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 6.75,
-   "real_h": 2.0
+   "real_h": 2.0,
+   "sha": "9f5d476"
   },
   {
    "id": 3,
@@ -87,7 +88,8 @@
    "artefacto": "docs/operations/fase-3-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 7.75,
-   "real_h": 3.0
+   "real_h": 3.0,
+   "sha": "d266bc6"
   },
   {
    "id": 4,
@@ -312,14 +314,14 @@
    "id": "T20",
    "fase": 2,
    "estado": "cerrado",
-   "artefacto": "docs/operations/measure-calidad-v90.py",
+   "artefacto": "scripts/measure-calidad-v90.py",
    "estimado_h": 1.0
   },
   {
    "id": "T21",
    "fase": 2,
    "estado": "cerrado",
-   "artefacto": "docs/operations/notas-v90.json",
+   "artefacto": "examples/notas-v90.json",
    "estimado_h": 1.0
   },
   {
@@ -361,7 +363,7 @@
    "id": "T27",
    "fase": 2,
    "estado": "cerrado",
-   "artefacto": "docs/operations/calidad-v90.json",
+   "artefacto": "examples/calidad-v90.json",
    "estimado_h": 0.5
   },
   {
