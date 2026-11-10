@@ -29,21 +29,52 @@ Uso:
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-LEDGER = RAIZ / "rounds" / "v90" / "ledger.json"
+
+
+def ledger_de_la_ronda() -> Path:
+    """El libro de obra de la ronda **mas alta que exista**, no el de una ronda escrita a mano.
+
+    # El defecto que esto cierra
+
+    Hasta la ronda 91 esta constante era `rounds/v90/ledger.json`. Al empezar la ronda 91 el
+    script seguia leyendo el libro de la 90 y contestaba `RONDA 90 · RONDA COMPLETA`, es decir
+    mandaba a escribir el cierre de una ronda ya cerrada. Es el mismo defecto que el cuarto numero
+    de la puerta: una cifra que se escribe una vez y deja de seguir al arbol. Se deriva del disco y
+    se puede forzar con `--ronda N` o con `HECATE_LEDGER=<ruta>` (lo ultimo existe para poder
+    ensayar un ledger sin tocarlo).
+    """
+    forzado = os.environ.get("HECATE_LEDGER", "").strip()
+    if forzado:
+        return Path(forzado)
+    for i, arg in enumerate(sys.argv[1:]):
+        if arg == "--ronda" and i + 2 <= len(sys.argv[1:]):
+            return RAIZ / "rounds" / f"v{sys.argv[2 + i]}" / "ledger.json"
+        if arg.startswith("--ronda="):
+            return RAIZ / "rounds" / f"v{arg.split('=', 1)[1]}" / "ledger.json"
+    candidatos = [
+        (int(p.parent.name[1:]), p)
+        for p in (RAIZ / "rounds").glob("v*/ledger.json")
+        if p.parent.name[1:].isdigit()
+    ]
+    if not candidatos:
+        raise SystemExit("no hay ningun rounds/v<N>/ledger.json: la ronda no ha empezado")
+    return max(candidatos)[1]
 
 
 def cargar() -> dict:
     """El ledger, o un error legible si no existe o no es JSON."""
-    if not LEDGER.is_file():
-        raise SystemExit(f"falta {LEDGER.relative_to(RAIZ)}: la ronda no ha empezado")
+    ledger = ledger_de_la_ronda()
+    if not ledger.is_file():
+        raise SystemExit(f"falta {ledger}: la ronda no ha empezado")
     try:
-        return json.loads(LEDGER.read_text(encoding="utf-8"))
+        return json.loads(ledger.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
-        raise SystemExit(f"{LEDGER.relative_to(RAIZ)} no es JSON valido: {exc}") from exc
+        raise SystemExit(f"{ledger} no es JSON valido: {exc}") from exc
 
 
 def pendientes(fase: dict) -> list[str]:
@@ -65,8 +96,8 @@ def pendientes(fase: dict) -> list[str]:
     return faltan
 
 
-def siguiente_ticket(fase: dict) -> str | None:
-    """El primer ticket **no cerrado** de la fase.
+def siguiente_ticket(fase: dict) -> dict | None:
+    """El primer ticket **no cerrado** de la fase, entero (id, artefacto y comando).
 
     # El defecto que esto cierra, encontrado ejecutando el propio script
 
@@ -74,11 +105,15 @@ def siguiente_ticket(fase: dict) -> str | None:
     estuviera cerrado. Con T1–T11 cerrados decia «siguiente ticket: T1», que manda a repetir once
     tickets de trabajo ya hecho. Es exactamente la cifra que R130 mide (`tickets_reabiertos`), y la
     estaba fabricando el propio libro de obra.
+
+    Devuelve el ticket y no el id porque el comando literal viaja con el: R129 pide «cual es el
+    comando siguiente», y un `bash scripts/preflight.sh` generico no reanuda nada. El comando se
+    imprime **si el libro lo trae**; si no lo trae se dice, en vez de inventarlo.
     """
     datos = cargar()
     for ticket in datos.get("tickets") or []:
         if ticket.get("fase") == fase.get("id") and ticket.get("estado") != "cerrado":
-            return str(ticket.get("id"))
+            return ticket
     return None
 
 
@@ -139,11 +174,18 @@ def main() -> int:
 
     primero = siguiente_ticket(siguiente)
     print(f"fase: {siguiente.get('titulo')}")
-    if primero is not None:
-        print(f"siguiente ticket: {primero}")
-    else:
+    if primero is None:
         print("siguiente ticket: ninguno (todos cerrados)")
-    print("siguiente comando: bash scripts/preflight.sh")
+        print("siguiente comando: bash scripts/preflight.sh")
+        return 0
+    print(f"siguiente ticket: {primero.get('id')} · {primero.get('titulo') or '(sin titulo)'}")
+    if primero.get("artefacto"):
+        print(f"artefacto del ticket: {primero['artefacto']}")
+    comando = str(primero.get("comando") or "").strip()
+    if comando:
+        print(f"siguiente comando: {comando}")
+    else:
+        print("siguiente comando: (el libro no declara comando literal para este ticket)")
     return 0
 
 

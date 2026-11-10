@@ -1,0 +1,907 @@
+{
+  "ronda": 91,
+  "base": "v4.3.8 (4ae90a7)",
+  "tickets_declarados": 78,
+  "nota_de_conteo": "El §6 del prompt 91 declara el reparto 10 + 9 + 12 + 12 + 10 + 9 + 8 + 8 = 78, y sus cabeceras de fase dicen «FASE 2 · T20–T31 — 12 tickets» y «FASE 7 · T72–T78 — 8 tickets». Las dos cosas no pueden ser ciertas a la vez: la numeracion es CONTINUA de T1 a T78 y T72–T78 son SIETE tickets, no ocho, mientras que la fase 2 enumera T20, T21, ..., T32, que son TRECE. El reparto que este libro escribe es el que sale de contar los tickets enumerados uno por uno —10 + 9 + 13 + 12 + 10 + 9 + 8 + 7— y su suma tambien es 78, asi que R132 se cumple igual. Se publica la cuenta, no la cabecera: un reparto escrito a mano que no cuadra con la lista de debajo es el mismo defecto que dejo el cuarto numero de la puerta en 107 cuando eran 108.",
+  "reparto_declarado_en_el_prompt": [
+    10,
+    9,
+    12,
+    12,
+    10,
+    9,
+    8,
+    8
+  ],
+  "reparto_contado_en_el_libro": [
+    10,
+    9,
+    13,
+    12,
+    10,
+    9,
+    8,
+    7
+  ],
+  "siguiente_fase": 1,
+  "fases": [
+    {
+      "id": 0,
+      "titulo": "Baseline, reglas y libro de obra",
+      "tickets": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10"
+      ],
+      "estado": "cerrado",
+      "artefacto": "docs/operations/fase-0-closures-v91.md",
+      "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
+      "est_h": 7.0,
+      "real_h": null,
+      "sha": ""
+    },
+    {
+      "id": 1,
+      "titulo": "El instrumento de latencia",
+      "tickets": [
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T19"
+      ],
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-1-closures-v91.md",
+      "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
+      "est_h": 8.0,
+      "real_h": null,
+      "sha": ""
+    },
+    {
+      "id": 2,
+      "titulo": "Cuanto escriben y cuanto necesitan",
+      "tickets": [
+        "T20",
+        "T21",
+        "T22",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T29",
+        "T30",
+        "T31",
+        "T32"
+      ],
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-2-closures-v91.md",
+      "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
+      "est_h": 10.0,
+      "real_h": null,
+      "sha": ""
+    },
+    {
+      "id": 3,
+      "titulo": "La palanca, aplicada y medida",
+      "tickets": [
+        "T33",
+        "T34",
+        "T35",
+        "T36",
+        "T37",
+        "T38",
+        "T39",
+        "T40",
+        "T41",
+        "T42",
+        "T43",
+        "T44"
+      ],
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-3-closures-v91.md",
+      "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
+      "est_h": 11.0,
+      "real_h": null,
+      "sha": ""
+    },
+    {
+      "id": 4,
+      "titulo": "Las dos reglas que no gobiernan",
+      "tickets": [
+        "T45",
+        "T46",
+        "T47",
+        "T48",
+        "T49",
+        "T50",
+        "T51",
+        "T52",
+        "T53",
+        "T54"
+      ],
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-4-closures-v91.md",
+      "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
+      "est_h": 8.0,
+      "real_h": null,
+      "sha": ""
+    },
+    {
+      "id": 5,
+      "titulo": "Re-medicion de los cuatro ejes",
+      "tickets": [
+        "T55",
+        "T56",
+        "T57",
+        "T58",
+        "T59",
+        "T60",
+        "T61",
+        "T62",
+        "T63"
+      ],
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-5-closures-v91.md",
+      "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
+      "est_h": 7.0,
+      "real_h": null,
+      "sha": ""
+    },
+    {
+      "id": 6,
+      "titulo": "El techo y el hardware, recalculados",
+      "tickets": [
+        "T64",
+        "T65",
+        "T66",
+        "T67",
+        "T68",
+        "T69",
+        "T70",
+        "T71"
+      ],
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-6-closures-v91.md",
+      "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
+      "est_h": 7.0,
+      "real_h": null,
+      "sha": ""
+    },
+    {
+      "id": 7,
+      "titulo": "Cierre y release",
+      "tickets": [
+        "T72",
+        "T73",
+        "T74",
+        "T75",
+        "T76",
+        "T77",
+        "T78"
+      ],
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-7-closures-v91.md",
+      "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
+      "est_h": 6.0,
+      "real_h": null,
+      "sha": ""
+    }
+  ],
+  "tickets": [
+    {
+      "id": "T1",
+      "fase": 0,
+      "titulo": "Baseline físico y las doce cifras, con las siete predicciones escritas",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/prompt91-baseline.md",
+      "comando": "git log --oneline -3 && git status --porcelain && git describe --tags                      # v4.3.8 && git rev-parse HEAD                       # ed4930e… && git rev-parse 'v4.3.8^{commit}' && git ls-remote origin refs/heads/main && .venv/Scripts/python.exe scripts/compute-capacity.py --quiet && .venv/Scripts/python.exe scripts/compute-capacity.py --json && .venv/Scripts/python.exe scripts/check-c",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T2",
+      "fase": 0,
+      "titulo": "ADR 0183 — R142 el instrumento mide lo que el producto ejecuta",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0183-instrument-matches-product.md",
+      "comando": "",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T3",
+      "fase": 0,
+      "titulo": "ADR 0184 — R143 la verbosidad es una palanca con control",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0184-verbosity-lever.md",
+      "comando": "",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T4",
+      "fase": 0,
+      "titulo": "ADR 0185 — R144 el eje invertido sale de la fórmula",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0185-inverted-axis.md",
+      "comando": "",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T5",
+      "fase": 0,
+      "titulo": "ADR 0186 — R145 una regla que no gobierna se ejecuta o se retira",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0186-rules-must-govern.md",
+      "comando": "",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T6",
+      "fase": 0,
+      "titulo": "ADR 0187 — R146 y R147, la curva calidad/tokens y el techo recalculado",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0187-curve-and-ceiling.md",
+      "comando": "",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T7",
+      "fase": 0,
+      "titulo": "ADR 0188 — R148 el hardware se re-decide con la cifra de la ronda",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0188-hardware-recheck.md",
+      "comando": "",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T8",
+      "fase": 0,
+      "titulo": "`check-rules.py` con R142–R148 y `verify.sh` 120 → 127",
+      "estado": "cerrado",
+      "artefacto": "scripts/verify.sh",
+      "comando": "",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T9",
+      "fase": 0,
+      "titulo": "`rounds/v91/ledger.json` + `scripts/estado-ronda.py`",
+      "estado": "cerrado",
+      "artefacto": "rounds/v91/ledger.json",
+      "comando": "",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T10",
+      "fase": 0,
+      "titulo": "La prueba de traspaso (R130)",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/traspaso-v91.md",
+      "comando": "",
+      "estimado_h": 0.7
+    },
+    {
+      "id": "T11",
+      "fase": 1,
+      "titulo": "La configuración del producto, escrita",
+      "estado": "abierto",
+      "artefacto": "docs/operations/configuracion-del-producto-v91.md",
+      "comando": "",
+      "estimado_h": 0.89
+    },
+    {
+      "id": "T12",
+      "fase": 1,
+      "titulo": "El cociente, calculado",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.89
+    },
+    {
+      "id": "T13",
+      "fase": 1,
+      "titulo": "Re-medir con el protocolo de R139 y la configuración del producto",
+      "estado": "abierto",
+      "artefacto": "examples/latencia-v91.json",
+      "comando": "",
+      "estimado_h": 0.89
+    },
+    {
+      "id": "T14",
+      "fase": 1,
+      "titulo": "El p50 honesto y su descomposición",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.89
+    },
+    {
+      "id": "T15",
+      "fase": 1,
+      "titulo": "Contraste de P3",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.89
+    },
+    {
+      "id": "T16",
+      "fase": 1,
+      "titulo": "El A/B del instrumento (R3)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.89
+    },
+    {
+      "id": "T17",
+      "fase": 1,
+      "titulo": "¿Cuánto es instrumento y cuánto sistema?",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.89
+    },
+    {
+      "id": "T18",
+      "fase": 1,
+      "titulo": "El ítem, antes y después",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.89
+    },
+    {
+      "id": "T19",
+      "fase": 1,
+      "titulo": "Consolidar Fase 1",
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-1-closures-v91.md",
+      "comando": "",
+      "estimado_h": 0.89
+    },
+    {
+      "id": "T20",
+      "fase": 2,
+      "titulo": "El presupuesto declarado (R124)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T21",
+      "fase": 2,
+      "titulo": "La longitud de la referencia",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T22",
+      "fase": 2,
+      "titulo": "La longitud de las respuestas, por célula",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T23",
+      "fase": 2,
+      "titulo": "¿Dónde está la cifra?",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T24",
+      "fase": 2,
+      "titulo": "El coste de la verbosidad, por categoría",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T25",
+      "fase": 2,
+      "titulo": "La correlación nota/tokens, con su cifra",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T26",
+      "fase": 2,
+      "titulo": "El formato corto, diseñado",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T27",
+      "fase": 2,
+      "titulo": "Las 140 generaciones con el formato corto",
+      "estado": "abierto",
+      "artefacto": "examples/verbosidad-corto-v91.json",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T28",
+      "fase": 2,
+      "titulo": "Contraste de P1",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T29",
+      "fase": 2,
+      "titulo": "La nota con el formato corto",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T30",
+      "fase": 2,
+      "titulo": "La tercera variante: corto CON razonamiento",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T31",
+      "fase": 2,
+      "titulo": "`examples/verbosidad-v91.json`",
+      "estado": "abierto",
+      "artefacto": "examples/verbosidad-v91.json",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T32",
+      "fase": 2,
+      "titulo": "Consolidar Fase 2",
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-2-closures-v91.md",
+      "comando": "",
+      "estimado_h": 0.77
+    },
+    {
+      "id": "T33",
+      "fase": 3,
+      "titulo": "La ablación que decide (R106)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T34",
+      "fase": 3,
+      "titulo": "Los tokens del formato corto en la misma unidad del ítem",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T35",
+      "fase": 3,
+      "titulo": "La latencia del formato corto, con R139",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T36",
+      "fase": 3,
+      "titulo": "La aritmética cerrada",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T37",
+      "fase": 3,
+      "titulo": "Las cuatro políticas de entrega (R146)",
+      "estado": "abierto",
+      "artefacto": "examples/curva-calidad-tokens-v91.json",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T38",
+      "fase": 3,
+      "titulo": "El óptimo, marcado en la curva",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T39",
+      "fase": 3,
+      "titulo": "La calidad con el formato ganador",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T40",
+      "fase": 3,
+      "titulo": "Los dos bancos ciegos (R91)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T41",
+      "fase": 3,
+      "titulo": "La robustez del formato",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T42",
+      "fase": 3,
+      "titulo": "El cumplimiento del formato",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T43",
+      "fase": 3,
+      "titulo": "La decisión",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T44",
+      "fase": 3,
+      "titulo": "Consolidar Fase 3",
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-3-closures-v91.md",
+      "comando": "",
+      "estimado_h": 0.92
+    },
+    {
+      "id": "T45",
+      "fase": 4,
+      "titulo": "La curva completa de `cobertura_coste` (R144)",
+      "estado": "abierto",
+      "artefacto": "examples/curva-eje-v91.json",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T46",
+      "fase": 4,
+      "titulo": "¿Es invertida?",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T47",
+      "fase": 4,
+      "titulo": "La consecuencia para la cifra",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T48",
+      "fase": 4,
+      "titulo": "El ADR de corrección de `cobertura_coste` (V90-3)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T49",
+      "fase": 4,
+      "titulo": "R136 ejecutada (R145)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T50",
+      "fase": 4,
+      "titulo": "La decisión de `V90-1`",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T51",
+      "fase": 4,
+      "titulo": "El recuento de reglas que gobiernan (R145)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T52",
+      "fase": 4,
+      "titulo": "La capacidad con las correcciones",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T53",
+      "fase": 4,
+      "titulo": "`docs/operations/reglas-que-gobiernan-v91.md`",
+      "estado": "abierto",
+      "artefacto": "docs/operations/reglas-que-gobiernan-v91.md",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T54",
+      "fase": 4,
+      "titulo": "Consolidar Fase 4",
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-4-closures-v91.md",
+      "comando": "",
+      "estimado_h": 0.8
+    },
+    {
+      "id": "T55",
+      "fase": 5,
+      "titulo": "Los cuatro ejes con el instrumento nuevo",
+      "estado": "abierto",
+      "artefacto": "docs/benchmarks/manifestacion-v91.md",
+      "comando": "",
+      "estimado_h": 0.78
+    },
+    {
+      "id": "T56",
+      "fase": 5,
+      "titulo": "El control negativo por eje, re-hecho (R92)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.78
+    },
+    {
+      "id": "T57",
+      "fase": 5,
+      "titulo": "La coherencia, con el denominador viejo y el nuevo",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.78
+    },
+    {
+      "id": "T58",
+      "fase": 5,
+      "titulo": "`capacidad_solo_tejido` con las respuestas cortas",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.78
+    },
+    {
+      "id": "T59",
+      "fase": 5,
+      "titulo": "`tareas_compuestas_resueltas` con las respuestas cortas",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.78
+    },
+    {
+      "id": "T60",
+      "fase": 5,
+      "titulo": "Ganancia por categoría (R115)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.78
+    },
+    {
+      "id": "T61",
+      "fase": 5,
+      "titulo": "`audit-tickets.py` → 0 huérfanos",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.78
+    },
+    {
+      "id": "T62",
+      "fase": 5,
+      "titulo": "Las 21 etiquetas humanas (R125)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.78
+    },
+    {
+      "id": "T63",
+      "fase": 5,
+      "titulo": "Consolidar Fase 5",
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-5-closures-v91.md",
+      "comando": "",
+      "estimado_h": 0.78
+    },
+    {
+      "id": "T64",
+      "fase": 6,
+      "titulo": "`compute-capacity.py --json` con los 25 ítems y su Δ",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.88
+    },
+    {
+      "id": "T65",
+      "fase": 6,
+      "titulo": "El techo recalculado (R147)",
+      "estado": "abierto",
+      "artefacto": "docs/operations/techo-v91.md",
+      "comando": "",
+      "estimado_h": 0.88
+    },
+    {
+      "id": "T66",
+      "fase": 6,
+      "titulo": "El ADR 0181, marcado `superado_por`",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.88
+    },
+    {
+      "id": "T67",
+      "fase": 6,
+      "titulo": "Las cuatro partes de la condición A (R148)",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.88
+    },
+    {
+      "id": "T68",
+      "fase": 6,
+      "titulo": "La recomendación de hardware, re-emitida",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.88
+    },
+    {
+      "id": "T69",
+      "fase": 6,
+      "titulo": "Los puntos por dólar, recalculados",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.88
+    },
+    {
+      "id": "T70",
+      "fase": 6,
+      "titulo": "`docs/operations/hardware-decision-v91.md`",
+      "estado": "abierto",
+      "artefacto": "docs/operations/hardware-decision-v91.md",
+      "comando": "",
+      "estimado_h": 0.88
+    },
+    {
+      "id": "T71",
+      "fase": 6,
+      "titulo": "Consolidar Fase 6",
+      "estado": "abierto",
+      "artefacto": "docs/operations/fase-6-closures-v91.md",
+      "comando": "",
+      "estimado_h": 0.88
+    },
+    {
+      "id": "T72",
+      "fase": 7,
+      "titulo": "Contraste de P6",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.86
+    },
+    {
+      "id": "T73",
+      "fase": 7,
+      "titulo": "`check-capacity-delta.py --json`",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.86
+    },
+    {
+      "id": "T74",
+      "fase": 7,
+      "titulo": "ADR 0189 — decisión de release",
+      "estado": "abierto",
+      "artefacto": "docs/adr/0189-release-decision.md",
+      "comando": "",
+      "estimado_h": 0.86
+    },
+    {
+      "id": "T75",
+      "fase": 7,
+      "titulo": "`docs/operations/prompt91-final.md`",
+      "estado": "abierto",
+      "artefacto": "docs/operations/prompt91-final.md",
+      "comando": "",
+      "estimado_h": 0.86
+    },
+    {
+      "id": "T76",
+      "fase": 7,
+      "titulo": "La cascada del corpus",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.86
+    },
+    {
+      "id": "T77",
+      "fase": 7,
+      "titulo": "La versión y el tag",
+      "estado": "abierto",
+      "artefacto": "",
+      "comando": "",
+      "estimado_h": 0.86
+    },
+    {
+      "id": "T78",
+      "fase": 7,
+      "titulo": "La puerta sobre el commit del tag",
+      "estado": "abierto",
+      "artefacto": "docs/operations/prompt91-final.md",
+      "comando": "",
+      "estimado_h": 0.86
+    }
+  ]
+}

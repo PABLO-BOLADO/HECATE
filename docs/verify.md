@@ -180,6 +180,13 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 118 | La **latencia se mide con 5 corridas** y publica mediana, rango y Δ mínima detectable (Regla 139). | `python scripts/check-rules.py --solo-latencia-rango` exige las cinco y la Δ mínima. |
 | 119 | La **consulta la decide el tejido**, no `CONSULTADAS = 3`, y la ablación lo prueba (Regla 140). | `python scripts/check-rules.py --solo-consulta-adaptativa` exige tabla por `k`, ablación y la función en `runtime/`. |
 | 120 | El **camino al hardware se decide con cifra**: cuatro tablas y una recomendación explícita (Regla 141). | `python scripts/check-rules.py --solo-hardware-decision` exige las cuatro secciones y el verbo de la recomendación. |
+| 121 | La **medición hace el trabajo del producto**: dos recuentos de tokens y el cociente en banda (Regla 142). | `python scripts/check-rules.py --solo-instrumento-del-producto` falla si el cociente sale de `[0,9 · 1,1]` y el artefacto no se declara `no_comparable`. |
+| 122 | La **verbosidad es una palanca con nota**: tokens y nota antes y después, y tres variantes (Regla 143). | `python scripts/check-rules.py --solo-verbosidad-con-nota` exige las cuatro cifras, la variante con razonamiento y el neto con sus tres sumandos. |
+| 123 | Un **eje que premia acertar menos está invertido** y sale de la fórmula (Regla 144). | `python scripts/check-rules.py --solo-eje-no-invertido` recalcula la monotonía de la curva y la compara con el flag del artefacto. |
+| 124 | Una **regla que no gobierna se ejecuta o se retira** (Regla 145). | `python scripts/check-rules.py --solo-reglas-gobiernan` exige el recuento `creadas / gobiernan / no` con las siete de la ronda. |
+| 125 | El **óptimo se elige en la curva**, no entre dos candidatos (Regla 146). | `python scripts/check-rules.py --solo-curva-calidad-tokens` exige cuatro puntos y el óptimo, o la declaración de que está fuera del rango. |
+| 126 | El **techo se recalcula** en la ronda que mueve un margen (Regla 147). | `python scripts/check-rules.py --solo-techo-recalculado` exige tabla de márgenes, delta y `superado_por` si cambió. |
+| 127 | El **hardware se re-decide con la cifra de hoy** (Regla 148). | `python scripts/check-rules.py --solo-hardware-recalculado` exige las cuatro condiciones de A y una recomendación de las tres. |
 
 Y los pasos 100–120 existen por una razón que no es técnica: **un proceso que impide trabajar se
 abandona**. Los 99 anteriores medían el sistema y la verdad de lo que se dice de él; estos catorce
@@ -335,8 +342,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **115**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **113**. Con los dos a `1`, quedan **108** (120 − 5 − 7, derivado desde la ronda 90). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **122**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **120**. Con los dos a `1`, quedan **115** (127 − 5 − 7, derivado desde la ronda 90). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

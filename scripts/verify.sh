@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=120
+STEP_TOTAL=127
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -123,6 +123,9 @@ STEP_TOTAL=120
 # Ronda 90: otros siete (R135 a R141), y pasan a **120/115/113/108**. El cuarto se **deriva** desde
 # esta ronda (120 - 5 - 7): escrito a mano decia 107 y el hook ejecuto 108, tumbando el push de la
 # fase 6. Ver el bloque de `STEPS_DE_RUST` / `STEPS_DE_PYTHON` mas abajo.
+# Ronda 91: otros siete (R142 a R148), y pasan a **127/122/120/115**. El §6 del prompt 91 decia que
+# el cuarto pasaba a 114; la resta da 115, y por eso se deriva: es el mismo defecto, en el mismo
+# numero, dos rondas despues.
 #
 # Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
 # 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
@@ -1555,6 +1558,63 @@ if ! regla_con_hueco hardware-decision \
   "cuatro tablas y una recomendacion: comprar, no comprar o esperar" \
   "R141 declarada con su comando: python scripts/build-hardware-decision-v90.py"; then
   die "el documento de hardware no tiene las cuatro tablas o no recomienda nada"
+fi
+
+# ---------------------------------------------------------------------------------------------
+# Ronda 91 · R142 a R148. Siete pasos incondicionales, y los CUATRO numeros viajan juntos.
+#
+# **El cuarto se DERIVA (127 - 5 - 7 = 115), no se escribe.** El §6 del prompt 91 dice que pasa a
+# 114, y la resta da 115: es exactamente el defecto que tumbo el push de la fase 6 de la ronda 90
+# (anunciaba 107 y ejecutaba 108). Aqui no puede repetirse porque `STEPS_DE_RUST` y
+# `STEPS_DE_PYTHON` estan declarados arriba y `count-tests.sh` lee esos dos, no un literal.
+# ---------------------------------------------------------------------------------------------
+section "instrumento del producto · la medicion hace el trabajo del producto (R142)"
+if ! regla_con_hueco instrumento-del-producto \
+  "dos recuentos de tokens, cociente en banda y p50 con su descomposicion" \
+  "R142 declarada con su comando: python scripts/measure-latencia-v91.py"; then
+  die "la latencia se mide con otro trabajo que el producto, o no declara el cociente"
+fi
+
+section "verbosidad con nota · las cuatro cifras y el neto en puntos (R143)"
+if ! regla_con_hueco verbosidad-con-nota \
+  "tokens y nota antes y despues, tres variantes, y el neto con tres sumandos" \
+  "R143 declarada con su comando: python scripts/measure-verbosidad-v91.py"; then
+  die "la intervencion sobre tokens no publica la nota, o le falta la variante con razonamiento"
+fi
+
+section "eje no invertido · si premia acertar menos, sale de la formula (R144)"
+if ! regla_con_hueco eje-no-invertido \
+  "la curva por k completa, el flag `invertido` y el peso sin redistribuir" \
+  "R144 declarada con su comando: python scripts/measure-curva-eje-v91.py"; then
+  die "el eje se alimenta de una curva decreciente mientras las resueltas suben"
+fi
+
+section "reglas que gobiernan · se ejecutan contra el arbol o se retiran (R145)"
+if ! regla_con_hueco reglas-gobiernan \
+  "el recuento creadas / gobiernan / no, con las siete de la ronda nombradas" \
+  "R145 declarada con su comando: python scripts/build-reglas-gobiernan-v91.py"; then
+  die "no se sabe cuantas reglas gobiernan, o alguna de las nuevas no esta contada"
+fi
+
+section "curva calidad/tokens · el optimo se elige en la curva, no entre dos (R146)"
+if ! regla_con_hueco curva-calidad-tokens \
+  "cuatro puntos o mas con tokens, nota y puntos netos, y el optimo marcado" \
+  "R146 declarada con su comando: python scripts/measure-curva-calidad-tokens-v91.py"; then
+  die "el trade se sigue decidiendo con dos puntos y llamandolo optimo"
+fi
+
+section "techo recalculado · la ronda que mueve un margen rehace la tabla (R147)"
+if ! regla_con_hueco techo-recalculado \
+  "tabla de margenes de hoy, delta del techo y `superado_por` si cambio" \
+  "R147 declarada con su comando: python scripts/build-techo-v91.py"; then
+  die "el techo de la ronda anterior se sigue citando como si fuera el de hoy"
+fi
+
+section "hardware recalculado · la recomendacion se re-emite con la cifra de hoy (R148)"
+if ! regla_con_hueco hardware-recalculado \
+  "las cuatro condiciones de A con su valor y una recomendacion de las tres" \
+  "R148 declarada con su comando: python scripts/build-hardware-decision-v91.py"; then
+  die "la recomendacion de hardware cita una capacidad que ya no es la de hoy"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

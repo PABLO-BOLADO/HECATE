@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 671,
-    "validacion": 71,
+    "train": 676,
+    "validacion": 75,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "a7b9c557a0760f76d5a3b6fc9a430de950d9a6346c9c195ba9b4950f07cda043",
+      "sha256": "6bcffc050d61ab6e6834cff028b573b71a1d0f6d795bbde283befaea02d25fb5",
       "cubo": 21
     },
     {
@@ -784,8 +784,18 @@
       "cubo": 46
     },
     {
+      "ruta": "docs/adr/0183-instrument-matches-product.md",
+      "sha256": "10b0114c3d3060761a119413688f6efb2da1dca45934a419f16d2b07f23ec773",
+      "cubo": 10
+    },
+    {
+      "ruta": "docs/adr/0188-hardware-recheck.md",
+      "sha256": "f14b8f9bd295e8d22af7ced3cefddda1afeeaf9c881297fdd3f7e54ae2b745fd",
+      "cubo": 17
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "9873c24195fb7d6911dd67f464ee6070823bd454b3a12dbf4085489b80825973",
+      "sha256": "7e34b67720a3db1a11b1f831382bd73959ce77826cf2b866ee363d7aa130823b",
       "cubo": 0
     },
     {
@@ -2394,6 +2404,11 @@
       "cubo": 31
     },
     {
+      "ruta": "docs/operations/fase-0-closures-v91.md",
+      "sha256": "bc9d92120dc2c80263f92210eb831a465f3b39a88e4c594e15abaaf58a47a199",
+      "cubo": 97
+    },
+    {
       "ruta": "docs/operations/fase-0-v41.md",
       "sha256": "6279fe88f4e1e5a70c63fd725b98d45716dc8757bf0d79af2e8c2cb6d8e8cdc6",
       "cubo": 79
@@ -2989,6 +3004,11 @@
       "cubo": 68
     },
     {
+      "ruta": "docs/operations/prompt91-baseline.md",
+      "sha256": "87afa550bd77f9da499d6e674ad47962ec5519a10da75630dc2bdeecefdd510c",
+      "cubo": 14
+    },
+    {
       "ruta": "docs/operations/r38-v90.md",
       "sha256": "cc31833850d3e4af4155b836d49c649edbb823bd3d512d8e112f3e9ee91f1f38",
       "cubo": 41
@@ -3137,6 +3157,11 @@
       "ruta": "docs/operations/traspaso-v90.md",
       "sha256": "4fdca844070bdf7c6da55921c95fd0972c9dd09c7ed2e543b29ec283358bd417",
       "cubo": 34
+    },
+    {
+      "ruta": "docs/operations/traspaso-v91.md",
+      "sha256": "52fb1c0bc37aff4db586df18c59d694919c7abbd964ac38f953b743f54b4900b",
+      "cubo": 49
     },
     {
       "ruta": "docs/operations/ttft-palancas-v77.md",
@@ -3355,7 +3380,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "71be5aba9932ec419663c016ab3880e3d0760e4e90e47df3cbf876bb8e8751ba",
+      "sha256": "8d61b9cb62e52366714ad5050dd399a7cc3f64b63ec54cf200375dd465ee43ed",
       "cubo": 28
     },
     {
@@ -3444,6 +3469,26 @@
       "ruta": "docs/adr/0181-techo-estructural.md",
       "sha256": "d0c67c76b72484dd5594d5b8c6d92fc54175eaf1ba795ead884391208312ff98",
       "cubo": 84
+    },
+    {
+      "ruta": "docs/adr/0184-verbosity-lever.md",
+      "sha256": "2a192038768dbe9a66fd0cee65906ca1d47fe20ea54254f6fcc81503c7321b66",
+      "cubo": 88
+    },
+    {
+      "ruta": "docs/adr/0185-inverted-axis.md",
+      "sha256": "efd66a9e4a959dd9d11da8a7266e18d65045c5aad75853f67d338a90421ca417",
+      "cubo": 88
+    },
+    {
+      "ruta": "docs/adr/0186-rules-must-govern.md",
+      "sha256": "71b6e12f784aa4cc291dbf1021b2fb3b85d865b035a46425f1256277c92d1015",
+      "cubo": 82
+    },
+    {
+      "ruta": "docs/adr/0187-curve-and-ceiling.md",
+      "sha256": "beb3f16697a58ad4ced2aaef11889f2ee1a665502b36b06db27e2ec38ce655bd",
+      "cubo": 82
     },
     {
       "ruta": "docs/architecture/cell-health.md",
@@ -3707,7 +3752,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "ceac76f5401b172402fe17382d0d0d4201bebe86f1a8db178a8bd07cfa5bcc5f",
+      "sha256": "2d21029c17799b09f6c26b6d67032ca45f3c9d5c17af2cfeda65a93bbae77c92",
       "cubo": 89
     },
     {
@@ -3717,7 +3762,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "80c2fda71911956f6c744a5b9500f46e20beed183f51e1fac0bc1cb4246d50f5",
+      "sha256": "cb1e4bd019df05ff49afb88101673bb52d3be16fb462d17e406af40f39b2ed1f",
       "cubo": 81
     }
   ],

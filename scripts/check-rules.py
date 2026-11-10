@@ -4847,7 +4847,7 @@ def regla_130_traspaso() -> bool:
 
     # Que se comprueba
 
-    1. `docs/operations/traspaso-v89.md` existe.
+    1. El `docs/operations/traspaso-v<N>.md` de la ronda **mas alta**, no el de una ronda fijada.
     2. Declara `fases_repetidas`, `fases_saltadas` y `tickets_reabiertos`, y **las tres valen 0**.
     3. Declara cuantos comandos ejecuto la sesion nueva antes de trabajar, y es **1**.
 
@@ -4855,12 +4855,31 @@ def regla_130_traspaso() -> bool:
 
     Porque es la que distingue un libro de obra de un monton de ficheros: si hacen falta cinco
     comandos para saber donde esta uno, el ledger no sirve como libro.
+
+    # Ronda 91 · esta comprobacion llevaba dos rondas sin gobernar
+
+    El fichero estaba escrito a mano: `docs/operations/traspaso-v89.md`. En la ronda 90 existia
+    `traspaso-v90.md` y **el check seguia leyendo el de la 89**, asi que daba verde con una prueba
+    de hace dos rondas y habria dado verde aunque la ronda en curso no hiciera traspaso ninguno. Es
+    el caso que R145 castiga —una regla que existe y no gobierna— y lo encontro T10 al ir a
+    escribir su propio documento. Se deriva del disco: la ronda mas alta con `traspaso-v<N>.md`.
     """
-    doc = _texto("docs/operations/traspaso-v89.md")
-    if not doc:
+    candidatos = sorted(
+        (
+            (int(p.stem.split("-v")[1]), p)
+            for p in (RAIZ / "docs" / "operations").glob("traspaso-v*.md")
+            if p.stem.split("-v")[1].isdigit()
+        ),
+        reverse=True,
+    )
+    if not candidatos:
         return _falla(
-            "regla 130", "falta la prueba de traspaso", ["docs/operations/traspaso-v89.md"]
+            "regla 130", "falta la prueba de traspaso", ["docs/operations/traspaso-v*.md"]
         )
+    ronda_doc, ruta_doc = candidatos[0]
+    doc = ruta_doc.read_text(encoding="utf-8", errors="replace")
+    if not doc.strip():
+        return _falla("regla 130", "falta la prueba de traspaso", [str(ruta_doc.relative_to(RAIZ))])
     plano = _plano(doc)
     faltan = [
         c for c in ("fases_repetidas", "fases_saltadas", "tickets_reabiertos") if c not in plano
@@ -4902,7 +4921,10 @@ def regla_130_traspaso() -> bool:
             "la prueba no declara que la sesion nueva ejecuto UN comando antes de trabajar",
             [f"la celda dice {comandos!r}"],
         )
-    print("  . traspaso: 0 repetidas, 0 saltadas, 0 reabiertos, 1 comando")
+    print(
+        f"  . traspaso (v{ronda_doc}): 0 repetidas, 0 saltadas, 0 reabiertos, 1 comando"
+        f" · {ruta_doc.relative_to(RAIZ)}"
+    )
     return True
 
 
@@ -5618,6 +5640,346 @@ def _hardware_decision() -> bool:
     return True
 
 
+def _instrumento_del_producto() -> bool:
+    """La medicion de latencia hace el mismo trabajo que el producto (R142).
+
+    # Que se comprueba
+
+    1. `examples/latencia-v91.json` existe y declara **los dos** recuentos de tokens.
+    2. El cociente esta dentro de la banda `[0,9, 1,1]` de R142, o el artefacto se declara
+       `no_comparable` y entonces el item conserva su valor anterior.
+    3. El `p50` viaja con su descomposicion (`tokens * ms_por_token` y el termino fijo aparte).
+    4. El recuento del producto **no es una cifra escrita a mano**: se contrasta con la fuente
+       que el artefacto cita.
+    """
+    datos = _json_de_ejemplos("latencia-v91.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 142",
+            ["examples/latencia-v91.json"],
+            "latencia_p50 sigue alimentandose de una medicion con 4,54x el trabajo del producto",
+            ".venv/Scripts/python.exe scripts/measure-latencia-v91.py",
+        )
+    problemas: list[str] = [
+        f"no declara `{campo}`"
+        for campo in (
+            "tokens_por_tarea_medidos",
+            "tokens_por_tarea_del_producto",
+            "cociente",
+            "p50_ms",
+        )
+        if campo not in datos
+    ]
+    if problemas:
+        return _falla("regla 142", "la medicion no declara su trabajo", problemas)
+
+    medidos = float(datos["tokens_por_tarea_medidos"])
+    producto = float(datos["tokens_por_tarea_del_producto"])
+    if producto <= 0:
+        problemas.append("el recuento del producto es cero o negativo")
+    else:
+        cociente = datos["cociente"]
+        real = medidos / producto
+        if abs(float(cociente) - real) > 0.01:
+            problemas.append(
+                f"el cociente declarado ({cociente}) no es medidos/producto ({real:.4f})"
+            )
+        no_comparable = bool(datos.get("no_comparable"))
+        if not (0.9 <= real <= 1.1) and not no_comparable:
+            problemas.append(
+                f"cociente {real:.4f} fuera de [0,9, 1,1]"
+                " y el artefacto no se declara `no_comparable`"
+            )
+        if no_comparable and datos.get("conserva_valor_anterior") is None:
+            problemas.append("declara `no_comparable` sin decir que valor conserva el item")
+    if "descomposicion" not in datos:
+        problemas.append("el p50 no viaja con su descomposicion (tokens x ms_por_token + fijo)")
+    if problemas:
+        return _falla("regla 142", "la medicion mide otro trabajo que el producto", problemas)
+    print(
+        f"  . instrumento del producto: {medidos:.2f} / {producto:.2f} tokens, cociente {real:.3f}"
+    )
+    return True
+
+
+def _verbosidad_con_nota() -> bool:
+    """La intervencion sobre tokens publica las cuatro cifras y su neto (R143).
+
+    # Que se comprueba
+
+    1. `examples/verbosidad-v91.json` existe con `tokens_antes`, `tokens_despues`, `nota_antes` y
+       `nota_despues`. Sin la nota, acortar no es una mejora y no puede presentarse como tal.
+    2. Trae las **tres** variantes: larga, corta, y corta **con** razonamiento. Sin la tercera no se
+       distingue «acortar no sirve» de «acortar apaga el razonamiento».
+    3. El `puntos_netos` se calcula con **tres** sumandos (latencia 0,06 + tokens 0,03 + nota).
+    4. Si el neto es negativo, el artefacto declara que **no se adopta**.
+    """
+    datos = _json_de_ejemplos("verbosidad-v91.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 143",
+            ["examples/verbosidad-v91.json"],
+            "nadie ha medido si acortar la respuesta mejora o empeora el neto",
+            ".venv/Scripts/python.exe scripts/measure-verbosidad-v91.py",
+        )
+    problemas: list[str] = [
+        f"no declara `{campo}`"
+        for campo in (
+            "tokens_antes",
+            "tokens_despues",
+            "nota_antes",
+            "nota_despues",
+            "puntos_netos",
+        )
+        if campo not in datos
+    ]
+    variantes = datos.get("variantes") or []
+    etiquetas = {str(v.get("nombre", "")).lower() for v in variantes if isinstance(v, dict)}
+    if len(variantes) < 3:
+        problemas.append(f"{len(variantes)} variantes, R143 pide 3")
+    if not any("razon" in e for e in etiquetas):
+        problemas.append(
+            "falta la variante corta CON razonamiento: sin ella no se separa corto de sin pensar"
+        )
+    sumandos = datos.get("sumandos_del_neto") or {}
+    problemas.extend(
+        f"el neto no publica el sumando `{clave}`"
+        for clave in ("latencia", "tokens", "nota")
+        if clave not in sumandos
+    )
+    if problemas:
+        return _falla("regla 143", "la intervencion sobre tokens no se puede juzgar", problemas)
+    neto = float(datos["puntos_netos"])
+    if neto < 0 and datos.get("se_adopta") is not False:
+        problemas.append(
+            f"neto negativo ({neto:+.3f}) y el artefacto no declara `se_adopta: false`"
+        )
+        return _falla("regla 143", "un neto negativo no puede adoptarse", problemas)
+    print(
+        f"  . verbosidad: {datos['tokens_antes']} -> {datos['tokens_despues']} tokens, "
+        f"nota {datos['nota_antes']} -> {datos['nota_despues']}, neto {neto:+.3f} pts"
+    )
+    return True
+
+
+def _eje_no_invertido() -> bool:
+    """Ningun eje entra en la formula si su curva lo desmiente (R144).
+
+    # Que se comprueba
+
+    1. `examples/curva-eje-v91.json` existe con una fila por `k`.
+    2. Cada fila publica `k`, `resueltas`, `coste` y `estado`.
+    3. Si `estado` baja mientras `resueltas` sube, el eje lleva `invertido: true`.
+    4. Un eje `invertido` **no** puede tener `entra_en_la_formula: true` (R121: el peso no se
+       redistribuye, pero el eje tampoco cobra).
+    """
+    datos = _json_de_ejemplos("curva-eje-v91.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 144",
+            ["examples/curva-eje-v91.json"],
+            "cobertura_coste sigue premiando consultar menos"
+            " (0,8605 con k=1 contra 0,1743 con k=6)",
+            ".venv/Scripts/python.exe scripts/measure-curva-eje-v91.py",
+        )
+    problemas: list[str] = []
+    filas = datos.get("curva") or []
+    if len(filas) < 3:
+        problemas.append(f"la curva tiene {len(filas)} filas, R144 pide la curva completa")
+    for fila in filas:
+        problemas.extend(
+            f"la fila de k={fila.get('k', '?')} no publica `{campo}`"
+            for campo in ("k", "resueltas", "coste", "estado")
+            if campo not in fila
+        )
+    if problemas:
+        return _falla("regla 144", "la curva del eje esta incompleta", problemas)
+
+    filas = sorted(filas, key=lambda f: f["k"])
+    estados = [float(f["estado"]) for f in filas]
+    resueltas = [float(f["resueltas"]) for f in filas]
+    decreciente = all(estados[i] > estados[i + 1] for i in range(len(estados) - 1))
+    sube = resueltas[-1] > resueltas[0]
+    calculado = decreciente and sube
+    declarado = bool(datos.get("invertido"))
+    if calculado != declarado:
+        problemas.append(
+            f"el artefacto declara `invertido: {declarado}` y la curva da {calculado} "
+            f"(estado {estados[0]:.4f} -> {estados[-1]:.4f}, "
+            f"resueltas {resueltas[0]:.0f} -> {resueltas[-1]:.0f})"
+        )
+    if declarado and datos.get("entra_en_la_formula"):
+        problemas.append("un eje invertido no puede entrar en la formula (R121)")
+    if problemas:
+        return _falla("regla 144", "el eje premia acertar menos", problemas)
+    print(
+        f"  . eje no invertido: {len(filas)} valores de k, invertido={declarado}, "
+        f"entra_en_la_formula={datos.get('entra_en_la_formula')}"
+    )
+    return True
+
+
+def _reglas_gobiernan() -> bool:
+    """Las reglas que la ronda crea se ejecutan contra el arbol, no se declaran (R145).
+
+    # Que se comprueba
+
+    1. `docs/operations/reglas-que-gobiernan-v91.md` existe y publica el recuento
+       `creadas | gobiernan | no`.
+    2. Las siete reglas de esta ronda (R142 a R148) aparecen por su nombre en el documento.
+    3. Cada regla que **no** gobierna esta nombrada con el motivo, no agregada en un numero.
+    """
+    doc = _texto("docs/operations/reglas-que-gobiernan-v91.md")
+    if not doc:
+        return _rama_ausente(
+            "regla 145",
+            ["docs/operations/reglas-que-gobiernan-v91.md"],
+            "no se sabe cuantas de las reglas nuevas gobiernan de verdad el arbol",
+            ".venv/Scripts/python.exe scripts/build-reglas-gobiernan-v91.py",
+        )
+    plano = _plano(doc)
+    problemas = [
+        f"el recuento no nombra `{palabra}`"
+        for palabra in ("creadas", "gobiernan")
+        if palabra not in plano
+    ]
+    problemas.extend(
+        f"no nombra la regla {numero}"
+        for numero in ("142", "143", "144", "145", "146", "147", "148")
+        if f"r{numero}" not in plano and f" {numero} " not in plano
+    )
+    if problemas:
+        return _falla("regla 145", "el recuento de reglas no esta publicado", problemas)
+    print(f"  . reglas que gobiernan: recuento publicado en {len(doc.splitlines())} lineas")
+    return True
+
+
+def _curva_calidad_tokens() -> bool:
+    """El trade calidad/tokens se decide en la curva, no entre dos candidatos (R146).
+
+    # Que se comprueba
+
+    1. `examples/curva-calidad-tokens-v91.json` existe con **cuatro** puntos o mas.
+    2. Cada punto publica `tokens`, `nota` y `puntos_netos`.
+    3. Declara `optimo` **o** declara `optimo_fuera_del_rango: true`. Un optimo en el borde callado
+       se lee como una recomendacion.
+    """
+    datos = _json_de_ejemplos("curva-calidad-tokens-v91.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 146",
+            ["examples/curva-calidad-tokens-v91.json"],
+            "el trade calidad/tokens sigue decidiendose con dos puntos y llamandolo optimo",
+            ".venv/Scripts/python.exe scripts/measure-curva-calidad-tokens-v91.py",
+        )
+    problemas: list[str] = []
+    puntos = datos.get("puntos") or []
+    if len(puntos) < 4:
+        problemas.append(f"{len(puntos)} puntos, R146 pide 4 o mas")
+    for punto in puntos:
+        problemas.extend(
+            f"un punto no publica `{campo}`"
+            for campo in ("tokens", "nota", "puntos_netos")
+            if campo not in punto
+        )
+    if datos.get("optimo") is None and not datos.get("optimo_fuera_del_rango"):
+        problemas.append("no declara `optimo` ni `optimo_fuera_del_rango`")
+    if problemas:
+        return _falla("regla 146", "el trade no se decide en la curva", problemas)
+    print(
+        f"  . curva calidad/tokens: {len(puntos)} puntos, optimo={datos.get('optimo')}, "
+        f"fuera_del_rango={bool(datos.get('optimo_fuera_del_rango'))}"
+    )
+    return True
+
+
+def _techo_recalculado() -> bool:
+    """El techo se recalcula en la ronda que mueve un margen (R147).
+
+    # Que se comprueba
+
+    1. `docs/operations/techo-v91.md` existe con la tabla de margenes de **hoy**.
+    2. Publica el `delta_del_techo`, con su direccion.
+    3. Si el techo cambio, el ADR de techo anterior lleva `superado_por` y no se ha reescrito.
+    """
+    doc = _texto("docs/operations/techo-v91.md")
+    if not doc:
+        return _rama_ausente(
+            "regla 147",
+            ["docs/operations/techo-v91.md"],
+            "el techo del ADR 0181 es el de la ronda 90 y nadie lo ha recalculado",
+            ".venv/Scripts/python.exe scripts/build-techo-v91.py",
+        )
+    plano = _plano(doc)
+    problemas: list[str] = []
+    # Una tabla de verdad, no la palabra «margenes» dentro de una frase: la primera version de este
+    # check se ponia roja con «Sin margenes ni nada» porque `margen` casa **dentro** de «margenes»,
+    # y un documento que solo dijera «los margenes han cambiado» habria pasado sin publicar ni uno.
+    tablas = sum(1 for linea in doc.splitlines() if linea.startswith("|---"))
+    if tablas < 1:
+        problemas.append(
+            f"{tablas} tablas: el techo se publica como tabla de margenes, no como prosa"
+        )
+    problemas.extend(
+        f"el documento no publica `{campo}`" for campo in ("margen", "delta") if campo not in plano
+    )
+    # Y la cifra: algun numero decimal en la tabla, o el documento no esta midiendo nada.
+    if not any(
+        caracter.isdigit()
+        for linea in doc.splitlines()
+        if linea.startswith("|")
+        for caracter in linea
+    ):
+        problemas.append("la tabla no lleva ningun numero")
+    if "superado_por" not in plano and "no cambia" not in plano:
+        problemas.append(
+            "no dice si el techo cambio, ni marca `superado_por` ni declara que no cambia"
+        )
+    if problemas:
+        return _falla("regla 147", "el techo no se ha recalculado", problemas)
+    print(f"  . techo recalculado: {tablas} tabla(s) de margenes en {len(doc.splitlines())} lineas")
+    return True
+
+
+def _hardware_recalculado() -> bool:
+    """La recomendacion de hardware se re-emite con la cifra de la ronda (R148).
+
+    # Que se comprueba
+
+    1. `docs/operations/hardware-decision-v91.md` existe.
+    2. Publica las **cuatro** partes de la condicion A con su valor y si cumple.
+    3. La recomendacion es **una** de tres: comprar, no comprar o esperar.
+    4. Dice **que parte** de la condicion falta, no solo que falta.
+    """
+    doc = _texto("docs/operations/hardware-decision-v91.md")
+    if not doc:
+        return _rama_ausente(
+            "regla 148",
+            ["docs/operations/hardware-decision-v91.md"],
+            "la recomendacion de hardware sigue citando la capacidad de la ronda 90 (62,94 %)",
+            ".venv/Scripts/python.exe scripts/build-hardware-decision-v91.py",
+        )
+    plano = _plano(doc)
+    problemas: list[str] = []
+    if not any(verbo in plano for verbo in ("comprar", "no comprar", "esperar")):
+        problemas.append("no hay recomendacion explicita (comprar / no comprar / esperar)")
+    if plano.count("capacidad") < 1 or "80" not in plano:
+        problemas.append("no publica la condicion de capacidad con su umbral (80 %)")
+    if "motor" not in plano:
+        problemas.append("no publica la condicion del motor (14 de 14)")
+    if "cascada" not in plano:
+        problemas.append("no publica la condicion de la cascada")
+    if "transporte" not in plano and "interfaces" not in plano:
+        problemas.append("no publica la condicion de los transportes")
+    if problemas:
+        return _falla("regla 148", "la decision de hardware no se ha recalculado", problemas)
+    print(
+        f"  . hardware recalculado: cuatro condiciones y recomendacion"
+        f" en {len(doc.splitlines())} lineas"
+    )
+    return True
+
+
 COMPROBACIONES_TABLERO_R135 = (
     ("regla 135 · tablero por producto", _tablero_ordenado_por_producto),
 )
@@ -5627,6 +5989,15 @@ COMPROBACIONES_INSTRUMENTO_R138 = (("regla 138 · instrumento declarado", _instr
 COMPROBACIONES_LATENCIA_RANGO_R139 = (("regla 139 · latencia con rango", _latencia_rango),)
 COMPROBACIONES_CONSULTA_R140 = (("regla 140 · consulta adaptativa", _consulta_adaptativa),)
 COMPROBACIONES_HARDWARE_R141 = (("regla 141 · decision de hardware", _hardware_decision),)
+COMPROBACIONES_INSTRUMENTO_PRODUCTO_R142 = (
+    ("regla 142 · instrumento del producto", _instrumento_del_producto),
+)
+COMPROBACIONES_VERBOSIDAD_R143 = (("regla 143 · verbosidad con nota", _verbosidad_con_nota),)
+COMPROBACIONES_EJE_INVERTIDO_R144 = (("regla 144 · eje no invertido", _eje_no_invertido),)
+COMPROBACIONES_REGLAS_GOBIERNAN_R145 = (("regla 145 · reglas que gobiernan", _reglas_gobiernan),)
+COMPROBACIONES_CURVA_CALIDAD_R146 = (("regla 146 · curva calidad/tokens", _curva_calidad_tokens),)
+COMPROBACIONES_TECHO_R147 = (("regla 147 · techo recalculado", _techo_recalculado),)
+COMPROBACIONES_HARDWARE_R148 = (("regla 148 · hardware recalculado", _hardware_recalculado),)
 
 
 COMPROBACIONES_COMMIT_FASE_R128 = (("regla 128 · un commit por fase", regla_128_commit_por_fase),)
@@ -5994,6 +6365,34 @@ def main() -> int:
         "--solo-hardware-decision": (
             COMPROBACIONES_HARDWARE_R141,
             "decision de hardware con cifra · ADR 0178 (R141)",
+        ),
+        "--solo-instrumento-del-producto": (
+            COMPROBACIONES_INSTRUMENTO_PRODUCTO_R142,
+            "instrumento del producto · ADR 0183 (R142)",
+        ),
+        "--solo-verbosidad-con-nota": (
+            COMPROBACIONES_VERBOSIDAD_R143,
+            "verbosidad con nota · ADR 0184 (R143)",
+        ),
+        "--solo-eje-no-invertido": (
+            COMPROBACIONES_EJE_INVERTIDO_R144,
+            "eje no invertido · ADR 0185 (R144)",
+        ),
+        "--solo-reglas-gobiernan": (
+            COMPROBACIONES_REGLAS_GOBIERNAN_R145,
+            "reglas que gobiernan · ADR 0186 (R145)",
+        ),
+        "--solo-curva-calidad-tokens": (
+            COMPROBACIONES_CURVA_CALIDAD_R146,
+            "curva calidad/tokens · ADR 0187 (R146)",
+        ),
+        "--solo-techo-recalculado": (
+            COMPROBACIONES_TECHO_R147,
+            "techo recalculado · ADR 0187 (R147)",
+        ),
+        "--solo-hardware-recalculado": (
+            COMPROBACIONES_HARDWARE_R148,
+            "hardware recalculado · ADR 0188 (R148)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

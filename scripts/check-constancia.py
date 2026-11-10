@@ -37,7 +37,30 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-LEDGER = RAIZ / "rounds" / "v90" / "ledger.json"
+
+
+def _ledger_de_la_ronda() -> Path:
+    """El libro de la ronda **mas alta**, no el de una ronda escrita a mano.
+
+    # El defecto que esto cierra (ronda 91)
+
+    Aqui decia `rounds/v90/ledger.json`, y al empezar la ronda 91 el script contestaba
+    «constancia en verde: 8 fases, 78 tickets, cerradas [0..7], siguiente None» sobre el libro de la
+    ronda **anterior**: daba verde sin haber mirado el libro en curso. Es el mismo defecto que
+    `estado-ronda.py` y que el cuarto numero de la puerta —una ronda escrita a mano que deja de
+    seguir al arbol—, y por eso se deriva en los tres sitios.
+    """
+    candidatos = [
+        (int(p.parent.name[1:]), p)
+        for p in (RAIZ / "rounds").glob("v*/ledger.json")
+        if p.parent.name[1:].isdigit()
+    ]
+    if not candidatos:
+        raise SystemExit("no hay ningun rounds/v<N>/ledger.json: la ronda no ha empezado")
+    return max(candidatos)[1]
+
+
+LEDGER = _ledger_de_la_ronda()
 
 #: Los cinco estados que R131 prohibe. En mayusculas a proposito: `check-rules.py` los busca asi en
 #: este fichero para comprobar que la lista no se ha vaciado sin decirlo.
