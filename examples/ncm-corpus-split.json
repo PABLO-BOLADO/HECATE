@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 656,
-    "validacion": 69,
+    "train": 663,
+    "validacion": 70,
     "test": 16
   },
   "train": [
@@ -1609,6 +1609,11 @@
       "cubo": 40
     },
     {
+      "ruta": "docs/benchmarks/manifestacion-v90.md",
+      "sha256": "39c6a2772b59401913234537f36897966cbe7cad73f5a574518f6133338b4e0b",
+      "cubo": 18
+    },
+    {
       "ruta": "docs/benchmarks/matriz-v80.md",
       "sha256": "de30c9368f522ca2113362ed92aae37a9f3fcdf2c9d77eb0ea44ecb2e4abecd4",
       "cubo": 49
@@ -2100,7 +2105,7 @@
     },
     {
       "ruta": "docs/operations/backlog.md",
-      "sha256": "3a2b621bd22eb6ebda64cad7f6de93823a490be35e79ab619b4349959d111f4f",
+      "sha256": "d8f8f3523ef165d4e95703a78ed94520e924cad65f69d37fa0fee16fd0aa03de",
       "cubo": 36
     },
     {
@@ -2132,6 +2137,16 @@
       "ruta": "docs/operations/calidad-del-banco-v90.md",
       "sha256": "58499e102c5ad08879dd0e578ee2710d84bfd20d016521ad488ef19c9c93f03e",
       "cubo": 74
+    },
+    {
+      "ruta": "docs/operations/capacidad-fuentes-v90.md",
+      "sha256": "f3ba940a93f3553d6c8bc990d71bed007645301eb3740606b26fc53030f78221",
+      "cubo": 50
+    },
+    {
+      "ruta": "docs/operations/capacidad-item-por-item-v90.md",
+      "sha256": "c2ffb1506a6b0c11b6e0516ea34b3f57d883b0357448be6ec26f55a3334ce3c3",
+      "cubo": 65
     },
     {
       "ruta": "docs/operations/capacidad-solo-tejido-v90.md",
@@ -2239,9 +2254,19 @@
       "cubo": 26
     },
     {
+      "ruta": "docs/operations/contraste-p6-v90.md",
+      "sha256": "4125636a91d2dd8617e54f738f52788ed8165c28630248c7bd598ce8d22b86d1",
+      "cubo": 37
+    },
+    {
       "ruta": "docs/operations/contribucion-marginal-v90.md",
       "sha256": "b6099dae458ddab45dfb7b7794c8d9f8caec346078108675fca7352df13e74c9",
       "cubo": 47
+    },
+    {
+      "ruta": "docs/operations/control-negativo-v90.md",
+      "sha256": "c2cdb3483ef44c58b28d237ba4c21908183ac140c29ceb55b59294e9f39b4fbe",
+      "cubo": 79
     },
     {
       "ruta": "docs/operations/cuello-capacidad-v82.md",
@@ -2307,6 +2332,11 @@
       "ruta": "docs/operations/e1-gap.md",
       "sha256": "92a356b3eab5bae0473f87248cc13ca668e24e0e540cfc6e4e1be8041e5544ee",
       "cubo": 51
+    },
+    {
+      "ruta": "docs/operations/etiquetas-humanas-v90.md",
+      "sha256": "851d3ace9aa4c97135f0a0fdde1aa3304ad3741403aea98567165e746ccf40c2",
+      "cubo": 95
     },
     {
       "ruta": "docs/operations/failover-current-state.md",
@@ -2619,6 +2649,11 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/operations/fase-6-closures-v90.md",
+      "sha256": "be51be3d8cfc6e65ddaeae9798eb891181a1a57695c905ab869fb0d28414e249",
+      "cubo": 42
+    },
+    {
       "ruta": "docs/operations/fase-7-closures-v80.md",
       "sha256": "14dec9eb3d2199e29dc10ee95d3c23c426a7d612a40314718cf59e432f9b3ddb",
       "cubo": 76
@@ -2925,7 +2960,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "811523d0430f36d8217212589bc6829a996207e839a5da7cb6e69f8cfd927764",
+      "sha256": "d206c0f813b3a4eaae7c09678baef8cefbfbbd5b8a1b964a7a2080642f153b53",
       "cubo": 65
     },
     {
@@ -3040,7 +3075,7 @@
     },
     {
       "ruta": "docs/operations/ticket-audit.md",
-      "sha256": "360c44ffa862619fa583110d90d12e698388f4b8b48687b3445c7cf6502a8c38",
+      "sha256": "27dcc2fba5fea8e29ae6c650b681275293af9ce9ee939bcba45188e6565ca139",
       "cubo": 7
     },
     {
@@ -3573,6 +3608,11 @@
     {
       "ruta": "docs/operations/fase-4-closures-v82.md",
       "sha256": "e8976270460aca7e0726c3693d44ac42b7c13226eb3de8b5a3d6afc097e24211",
+      "cubo": 87
+    },
+    {
+      "ruta": "docs/operations/ganancia-por-categoria-v90.md",
+      "sha256": "e54da89a58a0f5bb83945b6ea0b9c2fd47a7508bc0ddfeb465998feda16f8f54",
       "cubo": 87
     },
     {

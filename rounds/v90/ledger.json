@@ -3,7 +3,7 @@
  "base": "v4.3.7 (be4845b)",
  "tickets_declarados": 78,
  "nota_de_conteo": "El reparto del §6 del prompt 90 suma 10 + 8 + 10 + 10 + 12 + 8 + 10 + 10 = 78 y enumera los tickets uno por uno; R132 declara 78 y este libro lo comprueba sumando.",
- "siguiente_fase": 6,
+ "siguiente_fase": 7,
  "fases": [
   {
    "id": 0,
@@ -148,11 +148,11 @@
     "T67",
     "T68"
    ],
-   "estado": "no_iniciado",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-6-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 7.75,
-   "real_h": null
+   "real_h": 2.0
   },
   {
    "id": 7,
@@ -586,70 +586,70 @@
   {
    "id": "T59",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/capacidad-fuentes-v90.md",
    "estimado_h": 0.75
   },
   {
    "id": "T60",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/capacidad-item-por-item-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T61",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contraste-p6-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T62",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/manifestacion-v90.md",
    "estimado_h": 1.5
   },
   {
    "id": "T63",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/control-negativo-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T64",
    "fase": 6,
-   "estado": "no_iniciado",
-   "artefacto": "docs/benchmarks/ganancia-por-categoria-v90.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/ganancia-por-categoria-v90.md",
    "estimado_h": 0.75
   },
   {
    "id": "T65",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/backlog.md",
    "estimado_h": 0.5
   },
   {
    "id": "T66",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/etiquetas-humanas-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T67",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/metrics.json",
    "estimado_h": 0.5
   },
   {
    "id": "T68",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v90.md",
    "estimado_h": 0.75
   },

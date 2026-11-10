@@ -120,7 +120,9 @@ STEP_TOTAL=120
 # Ronda 87: otros seis (R116 a R121), y pasan a **99/93/91/80**.
 # Ronda 88: otros seis (R122 a R127), y pasan a **105/100/98/93**.
 # Ronda 89: otros ocho (R128 a R134 y R95 aplicada), y pasan a **113/108/106/101**.
-# Ronda 90: otros siete (R135 a R141), y pasan a **120/115/113/107**.
+# Ronda 90: otros siete (R135 a R141), y pasan a **120/115/113/108**. El cuarto se **deriva** desde
+# esta ronda (120 - 5 - 7): escrito a mano decia 107 y el hook ejecuto 108, tumbando el push de la
+# fase 6. Ver el bloque de `STEPS_DE_RUST` / `STEPS_DE_PYTHON` mas abajo.
 #
 # Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
 # 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
@@ -141,18 +143,30 @@ STEP_TOTAL=120
 # Los pasos 27-30 (delta de capacidad, latencia, inteligencia y casuisticas) **no** viven bajo
 # SKIP_PYTHON: miden documentos, igual que la puerta de metricas, y un commit que solo toca
 # documentos es justo el que hay que vigilar.
-[[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=115
-# Plano de datos: los siete pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
-# Protobuf y los dos fixtures de paridad). Simétrico a SKIP_RUST, para que el hook pueda
-# saltarse un plano entero cuando el push no lo ha tocado.
 #
-# La puerta de métricas NO entra en SKIP_PYTHON aunque se ejecute con Python: lo que verifica es
-# que la documentación dice la verdad, no que el plano de datos funcione. Saltársela cuando el
-# push no toca Python dejaría sin vigilancia justo los commits que sólo cambian documentos.
-if [[ "$SKIP_RUST" == "1" && "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=107
-elif [[ "$SKIP_PYTHON" == "1" ]]; then
-  STEP_TOTAL=113
+# Plano de datos: los **siete** pasos 2-8 (ruff lint, ruff format, mypy, pytest, contrato
+# Protobuf y los dos fixtures de paridad). Simetrico a SKIP_RUST, para que el hook pueda saltarse
+# un plano entero cuando el push no lo ha tocado.
+#
+# La puerta de metricas NO entra en SKIP_PYTHON aunque se ejecute con Python: lo que verifica es
+# que la documentacion dice la verdad, no que el plano de datos funcione. Saltarsela cuando el
+# push no toca Python dejaria sin vigilancia justo los commits que solo cambian documentos.
+#
+# **Ronda 90 · el cuarto numero se DERIVA, ya no se escribe.** Estaba escrito a mano como `107` y
+# el push de la fase 6 lo tumbo: el hook corrio con los dos SKIP y el guardian del final aborto con
+# «se anunciaron 107 pasos y se ejecutaron 108». La cuenta a mano era 120 - 5 - 7 = **108**, y
+# ninguno de los otros tres la contradecia (115 - 7 = 108, 113 - 5 = 108). Un numero que se escribe
+# a mano al lado de los otros tres es un numero que se queda atras en cuanto uno de los tres se
+# mueve, y aqui se queda atras en la direccion que **no** se nota: anuncia menos de los que corre.
+# Ahora las dos parciales se restan de `STEP_TOTAL` con las dos constantes delante, y el modo
+# completo sigue siendo el que fija el total.
+STEPS_DE_RUST=5
+STEPS_DE_PYTHON=7
+if [[ "$SKIP_RUST" == "1" ]]; then
+  STEP_TOTAL=$((STEP_TOTAL - STEPS_DE_RUST))
+fi
+if [[ "$SKIP_PYTHON" == "1" ]]; then
+  STEP_TOTAL=$((STEP_TOTAL - STEPS_DE_PYTHON))
 fi
 
 # ------------------------------------------------------------ R127 · HECATE_FAST no vale en el push

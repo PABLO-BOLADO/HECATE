@@ -11,7 +11,7 @@
 | **un commit y un push por fase (ronda 90)** | **8** | **8** | **8 × 25–45 min = 3,3–6 h** |
 
 El gate completo de la ronda 89 costó **≈ 27 min** y la ronda 90 arranca con **120 pasos** (115 con
-`SKIP_RUST=1`, 113 con `SKIP_PYTHON=1`, 107 con las dos). El preflight de esta ronda se midió en
+`SKIP_RUST=1`, 113 con `SKIP_PYTHON=1`, **108** con las dos). El preflight de esta ronda se midió en
 **6,4 s** y en **4,2 s**: el criterio de P6 (≤ 8 h de espera total) se cumple con holgura.
 
 **La ronda 90 empuja 8 veces, no 78.** Es la diferencia entre caber en una sesión y no caber.

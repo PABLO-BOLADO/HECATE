@@ -336,7 +336,7 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
 | `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **115**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **113**. Con los dos a `1`, quedan **107**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **113**. Con los dos a `1`, quedan **108** (120 − 5 − 7, derivado desde la ronda 90). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

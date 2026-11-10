@@ -1668,6 +1668,50 @@
       "estado": "cerrado",
       "verificador": "test -e CHANGELOG.md",
       "ruta_pedida": "CHANGELOG.md"
+    },
+    {
+      "id": "V90-1",
+      "prompt": 90,
+      "titulo": "calidad_del_banco lee un instrumento retirado (0,5645 frente a 0,5265 medido)",
+      "estado_observado": "abierto",
+      "trabajo": "-0,154 puntos",
+      "evidencia": "V90-1 en docs/operations/backlog.md",
+      "estado": "abierto_con_dueno",
+      "verificador": "test -e docs/operations/capacidad-item-por-item-v90.md",
+      "ruta_pedida": "docs/operations/capacidad-item-por-item-v90.md"
+    },
+    {
+      "id": "V90-2",
+      "prompt": 90,
+      "titulo": "capacidad_solo_tejido sin re-derivar tras R113 (+0,750 con ablacion)",
+      "estado_observado": "abierto",
+      "trabajo": "+0,750 puntos",
+      "evidencia": "V90-2 en docs/operations/backlog.md",
+      "estado": "abierto_con_dueno",
+      "verificador": "test -e docs/operations/capacidad-solo-tejido-v90.md",
+      "ruta_pedida": "docs/operations/capacidad-solo-tejido-v90.md"
+    },
+    {
+      "id": "V90-3",
+      "prompt": 90,
+      "titulo": "cobertura_coste premia consultar menos: curva monotona decreciente en k",
+      "estado_observado": "abierto",
+      "trabajo": "a determinar",
+      "evidencia": "V90-3 en docs/operations/backlog.md",
+      "estado": "abierto_con_dueno",
+      "verificador": "test -e docs/operations/banco-cobertura-v90.md",
+      "ruta_pedida": "docs/operations/banco-cobertura-v90.md"
+    },
+    {
+      "id": "V90-4",
+      "prompt": 90,
+      "titulo": "tareas_compuestas_resueltas exige re-correr el banco compuesto",
+      "estado_observado": "abierto",
+      "trabajo": "+3,88 puntos",
+      "evidencia": "V90-4 en docs/operations/backlog.md",
+      "estado": "abierto_con_dueno",
+      "verificador": "test -e docs/operations/fase-6-closures-v90.md",
+      "ruta_pedida": "docs/operations/fase-6-closures-v90.md"
     }
   ],
   "ruta_pedida_declarada": {

@@ -15,9 +15,9 @@
 | `cerrado` | 92 | existe el artefacto y el verificador pasa |
 | `falsado` | 10 | existe la medición y no se cumple |
 | `eliminado_con_ADR` | 45 | el ADR lo declara |
-| `abierto_con_dueno` | 4 | fila en `backlog.md` |
+| `abierto_con_dueno` | 8 | fila en `backlog.md` |
 | **`huerfano`** | **0** | **declarado y sin respaldo** |
-| **total** | **151** | |
+| **total** | **155** | |
 
 ## 2 · La tabla completa
 
@@ -174,3 +174,7 @@
 | `P69-T28` | 69 | ADR 0054 — Decisión del release | cerrado | `test -e docs/adr/0052-release-v40.md` | ok |
 | `P69-T29` | 69 | Actualizar `real-progress.md` y `vision.md` | cerrado | `test -e docs/operations/real-progress.md` | ok |
 | `P69-T30` | 69 | Release `v4.0.0` | cerrado | `test -e CHANGELOG.md` | ok |
+| `V90-1` | 90 | calidad_del_banco lee un instrumento retirado (0,5645 frente | abierto_con_dueno | `test -e docs/operations/capacidad-item-por-item-v90.md` | ok |
+| `V90-2` | 90 | capacidad_solo_tejido sin re-derivar tras R113 (+0,750 con a | abierto_con_dueno | `test -e docs/operations/capacidad-solo-tejido-v90.md` | ok |
+| `V90-3` | 90 | cobertura_coste premia consultar menos: curva monotona decre | abierto_con_dueno | `test -e docs/operations/banco-cobertura-v90.md` | ok |
+| `V90-4` | 90 | tareas_compuestas_resueltas exige re-correr el banco compues | abierto_con_dueno | `test -e docs/operations/fase-6-closures-v90.md` | ok |

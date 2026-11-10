@@ -25,7 +25,7 @@
 ## La puerta, y cómo se paga
 
 **`bash scripts/verify.sh`**, **120 pasos**, local (115 con `SKIP_RUST=1`, 113 con `SKIP_PYTHON=1`,
-107 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es una
+108 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es una
 cifra inventada en la salida que lee el operador.
 
 Desde la ronda 88 el proceso cambia de **cadencia**, no de contenido (R127,

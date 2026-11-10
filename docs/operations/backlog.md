@@ -101,6 +101,22 @@ eliminados con ADR ([`fase-1-closures-v41.md`](fase-1-closures-v41.md)):
 Los dos que quedan dependen de **comprar una placa**, que es lo único que ninguna sesión de software
 puede hacer. La holgura es de trece tickets por debajo del límite.
 
+**Cuatro abiertos nuevos de la ronda 90**, todos de software y todos con la cifra delante. No se
+aplazan en silencio (R27) y uno de ellos es el que más pesa: el ítem de cobertura tiene un sesgo
+medido. Con ellos el backlog queda en **8 de 15**.
+
+| id | título | abierto_en | dueño | deadline | estado | criterio_cierre | criterio_eliminacion |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `V90-1` | **`calidad_del_banco` lee un instrumento retirado**: la fórmula lee 0,5645 (juez de 1 componente) y la ronda 90 midió 0,5265 con el vigente | 2026-11-10 | `docs/operations/capacidad-item-por-item-v90.md` §3 | ronda 91 | abierto | el ítem lee `examples/calidad-v90.json` y el ADR declara la frontera R14/R138. **Cuesta −0,154 puntos** y se publica la bajada | se elimina con ADR si se decide que la base de R38 no se mueve hasta un minor |
+| `V90-2` | **`capacidad_solo_tejido` no se re-derivó tras R113**: con `sintesis_por_tipo` daría 0,500 en vez de 0,375 (+0,750 pts) | 2026-11-10 | `docs/operations/capacidad-solo-tejido-v90.md` §4 | ronda 91 | abierto | una **ablación** (R106) que valide el cambio de método de composición, y un `p` que no sea 1,0 | se falsa si la ablación no reproduce la ganancia; el estado se queda en 0,375 |
+| `V90-3` | **`cobertura_coste` premia consultar menos**: su curva es monótona decreciente en `k` (0,8605 en `k = 1` frente a 0,1743 en `k = 6`) | 2026-11-10 | `docs/operations/banco-cobertura-v90.md` §4 | ronda 91 | abierto | un ADR que reabra la fórmula de 0118 y haga que el eje no puntúe mejor la configuración que resuelve peor | se elimina con ADR si se demuestra que la división por coste es la magnitud correcta y el sesgo es aceptable |
+| `V90-4` | **`tareas_compuestas_resueltas` exige volver a correr el banco compuesto**: 7/61 × 1/4 = 0,0287, y 3 de 4 bancos no confirman | 2026-11-10 | `docs/operations/fase-6-closures-v90.md` §5 | ronda 91 | abierto | los cuatro bancos compuestos re-medidos con el juez vigente y su `p_binomial` publicado | se falsa con la cifra si los bancos nuevos siguen dando `p > 0,05`; el ítem se queda en 0,0287 |
+
+**El orden no es arbitrario.** `V90-1` y `V90-2` son los dos únicos que moverían la cifra con trabajo
+de software sin generaciones nuevas, y los dos **en direcciones opuestas**: uno baja 0,154 y el otro
+sube 0,750 si su evidencia lo permite. Ese es el estado real de la ronda 90: no hay una palanca
+grande, hay dos pequeñas que se compensan en parte.
+
 ## 2 · Cómo se usa
 
 - **Abrir** un ticket exige cerrar otro en el mismo commit. El límite no es un objetivo: es una
