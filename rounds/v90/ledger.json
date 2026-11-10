@@ -112,7 +112,8 @@
       "artefacto": "docs/operations/fase-4-closures-v90.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 10.25,
-      "real_h": 4.0
+      "real_h": 4.0,
+      "sha": "7e2daf5"
     },
     {
       "id": 5,
@@ -131,7 +132,8 @@
       "artefacto": "docs/operations/fase-5-closures-v90.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 6.5,
-      "real_h": 2.5
+      "real_h": 2.5,
+      "sha": "e5ae337"
     },
     {
       "id": 6,
@@ -152,7 +154,8 @@
       "artefacto": "docs/operations/fase-6-closures-v90.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 7.75,
-      "real_h": 2.0
+      "real_h": 2.0,
+      "sha": "94d6268"
     },
     {
       "id": 7,
@@ -173,7 +176,8 @@
       "artefacto": "docs/operations/fase-7-closures-v90.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 8.25,
-      "real_h": 2.5
+      "real_h": 2.5,
+      "sha": "4ae90a7"
     }
   ],
   "tickets": [
