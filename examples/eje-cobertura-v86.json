@@ -41,5 +41,7 @@
     },
     "desenlace": "efecto real",
     "entra_en_la_formula": true,
-    "lectura_del_banco": "medido sobre un banco ciego sellado antes de medir. El numerador usa sintesis_por_tipo y el denominador es el mismo que en v82: la sintesis no llama a ningun modelo, asi que no gasta tokens. Lo unico que se movio es cuantas tareas resuelve."
+    "lectura_del_banco": "medido sobre un banco ciego sellado antes de medir. El numerador usa sintesis_por_tipo y el denominador es el mismo que en v82: la sintesis no llama a ningun modelo, asi que no gasta tokens. Lo unico que se movio es cuantas tareas resuelve.",
+    "superado_por": "eje-cobertura-v90.json",
+    "superado_motivo": "medido con tres celulas cuando el sistema consulta dos, y con un router de 13,0678 que no reproduce: re-medido sobre el volcado da 13,3790, valor que ejes-ciegos-v87.json ya llevaba. Lo lee la formula hasta la ronda 89; desde la 90 lee eje-cobertura-v90.json (R123)"
 }

@@ -4346,7 +4346,11 @@ def regla_123_concepto_unico() -> bool:
     apunte a un fichero que existe. Si **ninguno** lo declara y sus estados difieren, es rojo.
     """
     grupos = {
-        "cobertura": ["eje-cobertura-v86.json", "eje-cobertura-coste-v87.json"],
+        "cobertura": [
+            "eje-cobertura-v86.json",
+            "eje-cobertura-coste-v87.json",
+            "eje-cobertura-v90.json",
+        ],
     }
     problemas: list[str] = []
     resueltos = 0

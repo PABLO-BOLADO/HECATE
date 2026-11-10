@@ -3,7 +3,7 @@
  "base": "v4.3.7 (be4845b)",
  "tickets_declarados": 78,
  "nota_de_conteo": "El reparto del §6 del prompt 90 suma 10 + 8 + 10 + 10 + 12 + 8 + 10 + 10 = 78 y enumera los tickets uno por uno; R132 declara 78 y este libro lo comprueba sumando.",
- "siguiente_fase": 5,
+ "siguiente_fase": 6,
  "fases": [
   {
    "id": 0,
@@ -127,11 +127,11 @@
     "T57",
     "T58"
    ],
-   "estado": "no_iniciado",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-5-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 6.5,
-   "real_h": null
+   "real_h": 2.5
   },
   {
    "id": 6,
@@ -530,56 +530,56 @@
   {
    "id": "T51",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/banco-cobertura-v90.md",
    "estimado_h": 0.75
   },
   {
    "id": "T52",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/numerador-cobertura-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T53",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/router-remido-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T54",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contraste-p5-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T55",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/calidad-del-banco-v90.md",
    "estimado_h": 0.75
   },
   {
    "id": "T56",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/capacidad-solo-tejido-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T57",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/eje-cobertura-v90.json",
    "estimado_h": 0.75
   },
   {
    "id": "T58",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v90.md",
    "estimado_h": 0.75
   },

@@ -430,10 +430,11 @@ PROCEDENCIA: dict[str, Procedencia] = {
         instrumento="medicion del eje sobre banco ciego sellado (eje-capacidad-v87.json)",
     ),
     "cobertura_coste": Procedencia(
-        ronda_de_medicion=86,
+        ronda_de_medicion=90,
         instrumento=(
-            "medicion del eje con el numerador recableado a sintesis_por_tipo (R113). El v87 "
-            "existe y esta `superado_por` el v86 a proposito: solo el v86 lleva el recableado"
+            "el de R113 recableado a sintesis_por_tipo (mismo juez, mismo banco, mismo sello), "
+            "medido con DOS celulas en vez de tres y con el router re-medido: 13,3790 en vez del "
+            "13,0678 de la ronda 82, que no reproducia"
         ),
     ),
     "coherencia": Procedencia(
@@ -660,9 +661,24 @@ EJES_DE_MANIFESTACION: dict[str, str] = {
 #:
 #: Los artefactos `v82` se conservan en el arbol: son la fuente de la cifra publicada de `v4.3.3`
 #: y `v4.3.4`, y borrarlos dejaria los releases anteriores sin fuente.
+#: **`cobertura_coste` se recablea en la ronda 90**, y por dos motivos separados que se declaran
+#: juntos porque van en el mismo artefacto:
+#:
+#: 1. **El tamano de la consulta.** El sistema pasó a consultar **dos** celulas (fase 4 de la
+#:    ronda 90, con su ablacion). El eje estaba medido con tres. `eje-cobertura-v90.json` lo mide a
+#:    los dos tamanos y adopta el que el sistema usa.
+#: 2. **El denominador no reproducia.** `eje-cobertura-v86.json` publicaba `router: 13,0678`, que
+#:    viene de la ronda 82; re-medido sobre el volcado da **13,3790**, y ese valor ya estaba escrito
+#:    en `ejes-ciegos-v87.json` desde la ronda 87. Se usa el que reproduce, y **baja** la cifra.
+#:
+#: El numerador, el juez, el banco y el sello **no cambian**: siguen siendo los de R113, para que el
+#: delta se pueda atribuir a una sola cosa (R138).
+#:
+#: `eje-cobertura-v86.json` se conserva en el arbol marcado `superado_por` este, porque sigue siendo
+#: la fuente de la cifra publicada de las versiones anteriores.
 ARTEFACTOS_DE_EJE: dict[str, str] = {
     "capacidad_solo_tejido": "eje-capacidad-v87.json",
-    "cobertura_coste": "eje-cobertura-v86.json",
+    "cobertura_coste": "eje-cobertura-v90.json",
     "coherencia": "eje-coherencia-v87.json",
     "versatilidad": "eje-versatilidad-v87.json",
 }

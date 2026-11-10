@@ -1,0 +1,142 @@
+{
+ "generado_por": "T53 y T56 de la ronda 90",
+ "reglas": [
+  "R78",
+  "R88",
+  "R91",
+  "R92",
+  "R138"
+ ],
+ "banco": "examples/ciego-1-v82.json",
+ "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+ "banco_ciego": true,
+ "sellado": true,
+ "generaciones_nuevas": 0,
+ "instrumento": "puntuar_una con la calibracion de la confianza, el mismo de la ronda 86/87. No se cambia (R138): la unica variable es el tamano de la consulta",
+ "router_remido": {
+  "publicado_v82": 13.0678,
+  "medido_v90": 13.379,
+  "resueltas": 43,
+  "tokens": 3214,
+  "reproduce": false,
+  "lectura": "el denominador de referencia es una sola celula y por eso NO depende del tamano de la consulta del tejido. Se re-mide para comprobar que el valor publicado no se ha movido; si se hubiera movido, la comparacion de la fase 5 no seria comparable"
+ },
+ "formula": "solo_tejido / (solo_tejido + solo_router) sobre las tareas donde difieren",
+ "curva_por_tamano": [
+  {
+   "consultadas": 1,
+   "solo_tejido": 0,
+   "solo_router": 6,
+   "discordantes": 6,
+   "ambas": 37,
+   "ninguna": 37,
+   "resueltas_tejido": 37,
+   "resueltas_router": 43,
+   "tokens": 3214,
+   "estado": 0.0,
+   "p": 0.03125
+  },
+  {
+   "consultadas": 2,
+   "solo_tejido": 3,
+   "solo_router": 3,
+   "discordantes": 6,
+   "ambas": 40,
+   "ninguna": 34,
+   "resueltas_tejido": 43,
+   "resueltas_router": 43,
+   "tokens": 4787,
+   "estado": 0.5,
+   "p": 1.0
+  },
+  {
+   "consultadas": 3,
+   "solo_tejido": 3,
+   "solo_router": 3,
+   "discordantes": 6,
+   "ambas": 40,
+   "ninguna": 34,
+   "resueltas_tejido": 43,
+   "resueltas_router": 43,
+   "tokens": 7461,
+   "estado": 0.5,
+   "p": 1.0
+  },
+  {
+   "consultadas": 6,
+   "solo_tejido": 4,
+   "solo_router": 2,
+   "discordantes": 6,
+   "ambas": 41,
+   "ninguna": 33,
+   "resueltas_tejido": 45,
+   "resueltas_router": 43,
+   "tokens": 19301,
+   "estado": 0.666667,
+   "p": 0.6875
+  }
+ ],
+ "control_negativo_por_tamano": {
+  "1": {
+   "senal_real": 0.0,
+   "senal_con_barajado": 0.0,
+   "caida": 0.0,
+   "barajado": "tarea",
+   "desplazamiento": 27,
+   "desenlace": "artefacto"
+  },
+  "2": {
+   "senal_real": 0.5,
+   "senal_con_barajado": 0.0,
+   "caida": 0.5,
+   "barajado": "tarea",
+   "desplazamiento": 27,
+   "desenlace": "efecto real"
+  },
+  "3": {
+   "senal_real": 0.5,
+   "senal_con_barajado": 0.0,
+   "caida": 0.5,
+   "barajado": "tarea",
+   "desplazamiento": 27,
+   "desenlace": "efecto real"
+  },
+  "6": {
+   "senal_real": 0.666667,
+   "senal_con_barajado": 0.0,
+   "caida": 0.666667,
+   "barajado": "tarea",
+   "desplazamiento": 27,
+   "desenlace": "efecto real"
+  }
+ },
+ "control_negativo": {
+  "senal_real": 0.5,
+  "senal_con_barajado": 0.0,
+  "caida": 0.5,
+  "barajado": "tarea",
+  "desplazamiento": 27,
+  "desenlace": "efecto real"
+ },
+ "estado": 0.5,
+ "peso": 0.06,
+ "valores": {
+  "estado": 0.5,
+  "p": 1.0,
+  "solo_tejido": 3,
+  "solo_router": 3,
+  "discordantes": 6,
+  "exigidas": 2
+ },
+ "resolucion_del_eje": "una tarea. Con 8 discordantes la diferencia minima expresable es 1/8 = 0,125, y el eje se mueve en multiplos de ese paso: cualquier delta menor NO se afirma (R126)",
+ "delta_contra_v87": {
+  "estado_previo": 0.375,
+  "estado_medido": 0.5,
+  "delta": 0.125,
+  "delta_capacidad": 0.75
+ },
+ "desenlace": "efecto real",
+ "entra_en_la_formula": false,
+ "es_artefacto_de_eje": false,
+ "por_que_no_entra": "es un ESTUDIO, no el artefacto del eje: la formula sigue leyendo eje-capacidad-v87.json con 0,375. Lo que este fichero mide es lo que pasaria si el tejido se compusiera con sintesis_por_tipo en vez de seleccion, que es lo que R113 ya hizo para cobertura_coste. No se cobra porque el delta es exactamente un paso de la resolucion (1/8), porque la evidencia EMPEORA al subir la cifra (p de 0,7266 a 1,0) y porque es un cambio de metodo de composicion que R106 exige validar con una ablacion que no se ha corrido"
+}

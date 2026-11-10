@@ -189,6 +189,11 @@ ignore = [
 # mitad de una frase. El limite de 100 sigue vigente para el codigo.
 "scripts/measure-consulta-adaptativa-v90.py" = ["E501", "PLR0915"]
 "scripts/build-pool-v90.py" = ["E501", "PLR0915"]
+# Los dos medidores de los ejes de la fase 5 miden a CUATRO tamanos de consulta y publican la curva
+# entera en el propio script, con prosa en espanol dentro de literales, por el mismo motivo que los
+# anteriores: el artefacto que lee el operador es el `.json` y el `.md`.
+"scripts/build-eje-cobertura-v90.py" = ["E501", "PLR0915"]
+"scripts/build-eje-capacidad-v90.py" = ["E501", "PLR0915"]
 # El banco de creatividad es un fichero de **datos en prosa**: veinte enunciados en español que no se
 # pueden partir a 100 columnas sin meter un salto de linea en mitad de una tarea del banco publicado.
 # El artefacto que lee el operador es el `.json`, no el `.py`.

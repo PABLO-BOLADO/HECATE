@@ -1,4 +1,4 @@
-# Capacidad demostrada: 68,92 % — los cuatro ejes, medidos sobre bancos ciegos, y **las dos bajadas se publican**
+# Capacidad demostrada: 69,85 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,7 +12,42 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 68.92**
+**CAPACIDAD: 69.85**
+
+> **La ronda 90 SUBE la cifra 0,93 puntos, de 68,92 a 69,85, y NO alcanza R38.** El release es
+> **`v4.3.8`**, un patch, no `v4.4.0` ([ADR 0182](../adr/0182-release-decision.md)); el techo
+> estructural en software queda declarado en [ADR 0181](../adr/0181-techo-estructural.md) y **el
+> umbral de R38 no se mueve**: sigue en **+2,00** desde 68,92.
+>
+> **El +0,93 es el neto de subir 3,95 y bajar 3,02 a propósito.** Las fases 1–3 costaron 3,02 puntos
+> porque tres ítems estaban medidos con instrumentos que los inflaban: al medirlos bien bajaron
+> (`calidad_del_banco` 0,5645 → 0,5265 · `latencia_p50` 0,5002 → 0,1472 · `tokens_por_tarea`
+> 0,743 → 0,4921). Es el precio de tener una cifra defendible y se pagó a propósito (R11).
+>
+> **Lo que sube es una sola cosa y está medido por qué.** `cobertura_coste` pasa de **0,441031** a
+> **0,671403** (+0,9215 puntos) al recablearlo con **dos** células y con el denominador que
+> reproduce: el `router` publicado era `13,0678`, de la ronda 82, y re-medido da **13,3790**. Con el
+> que reproduce la cifra **baja** 0,016, y por eso es defendible
+> ([`router-remido-v90.md`](router-remido-v90.md)).
+>
+> **Y el 100 % de esa subida es coste**: las resueltas del banco **no cambian** (43 → 43) y los tokens
+> bajan 2 674. El ítem divide por el coste a propósito —se llama `cobertura_coste`—, pero no es una
+> mejora de aciertos y no se presenta como tal
+> ([`contraste-p5-v90.md`](contraste-p5-v90.md)).
+>
+> **Los otros dos ítems grandes no se mueven**, y cada uno con su razón medida: `capacidad_solo_tejido`
+> sigue en **0,375** porque el pool de 2 no lo mueve (`k = 2` y `k = 3` dan 0,500 los dos) y su mejora
+> por método tiene **`p = 1,0`**; `calidad_del_banco` sigue leyendo **0,5645** con un instrumento
+> **retirado** aunque la ronda 90 lo midió en **0,5265** — cobrarlo cuesta **−0,154** y queda como
+> `V90-1` ([`capacidad-item-por-item-v90.md`](capacidad-item-por-item-v90.md)).
+>
+> **La suma de resoluciones sigue por debajo de R38**: capacidad 0,750 · cobertura 0,041 ·
+> versatilidad 1,000 = **Σ 1,79 < 2,00**. Un paso mínimo en cada eje no paga un minor
+> ([`manifestacion-v90.md`](../benchmarks/manifestacion-v90.md)).
+>
+> **El bloqueo de hardware tiene precio**: `nodos_fisicos` vale **0,333** (1 de 3) y con dos placas
+> documentadas llegaría a **1,000**: **+3,33 puntos** por **~$360**, la única combinación conocida que
+> supera el objetivo ([`hardware-recomendacion-v90.md`](hardware-recomendacion-v90.md)).
 
 > **La ronda 88 NO mueve la cifra: 68,92 → 68,92, Δ = 0,00.** El release es **`v4.3.6`**, no
 > `v4.4.0` ([ADR 0159](../adr/0159-release-decision.md)), y las tres excusas posibles se descartan

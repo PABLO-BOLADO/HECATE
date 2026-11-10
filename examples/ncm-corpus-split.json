@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 649,
+    "train": 656,
     "validacion": 69,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "a2dbe1792b140c9c62ab54ba9b3653a14049d50aad5d89bdc4a2b2e90a76d8dc",
+      "sha256": "682e32a4b1104ddc96b57da8f90da62fc1987ff41fb0925c11a7447d2d1b9fdd",
       "cubo": 21
     },
     {
@@ -2104,6 +2104,11 @@
       "cubo": 36
     },
     {
+      "ruta": "docs/operations/banco-cobertura-v90.md",
+      "sha256": "2cf6732b8a95375800ef60c26f195b55eb7feae7a6a04018ab451e3c616e97e1",
+      "cubo": 40
+    },
+    {
       "ruta": "docs/operations/bar-oficial.md",
       "sha256": "fcab5bf318f5989de0cb31cd0b94dee40089aa6b2211389476b6ef18afd4d2c4",
       "cubo": 57
@@ -2122,6 +2127,16 @@
       "ruta": "docs/operations/cadencia-v90.md",
       "sha256": "997702c7db90a9ee86742e114e5c5a232f415d2787d39b90e1b7d8ac314e4fa3",
       "cubo": 42
+    },
+    {
+      "ruta": "docs/operations/calidad-del-banco-v90.md",
+      "sha256": "58499e102c5ad08879dd0e578ee2710d84bfd20d016521ad488ef19c9c93f03e",
+      "cubo": 74
+    },
+    {
+      "ruta": "docs/operations/capacidad-solo-tejido-v90.md",
+      "sha256": "81ae6b071a89b4167c0f955257070743a1e688c1dbf184b8f4722b25d305b66e",
+      "cubo": 65
     },
     {
       "ruta": "docs/operations/capacity-delta-v75.md",
@@ -2217,6 +2232,11 @@
       "ruta": "docs/operations/contraste-p4-v90.md",
       "sha256": "63c4fb2d03cef98a4d338f7a39b07b3e77d3620dec757ffb97c9ce5bac491395",
       "cubo": 73
+    },
+    {
+      "ruta": "docs/operations/contraste-p5-v90.md",
+      "sha256": "7e7c974e40db4fea07ca523d28fe72498781dad04c4b08f62817e72311bfef85",
+      "cubo": 26
     },
     {
       "ruta": "docs/operations/contribucion-marginal-v90.md",
@@ -2584,6 +2604,11 @@
       "cubo": 31
     },
     {
+      "ruta": "docs/operations/fase-5-closures-v90.md",
+      "sha256": "2c3b1688449139ebc5638e028993670f8c4f7545b50b46c6f49f79a435d59ed7",
+      "cubo": 39
+    },
+    {
       "ruta": "docs/operations/fase-6-closures-v75.md",
       "sha256": "fed726a69f738fb002d14f6eaccc64e8bf6580ad78f213d1d5e578b6c8fd876d",
       "cubo": 62
@@ -2682,6 +2707,11 @@
       "ruta": "docs/operations/notas-v90.md",
       "sha256": "6ef0778446e44901c80df5ecf7bbf31f40ba9a2f261c4e40d0a1b4e17e1bbac6",
       "cubo": 74
+    },
+    {
+      "ruta": "docs/operations/numerador-cobertura-v90.md",
+      "sha256": "515afb5d42e405bac040781ea30bddfe8aa799ac176650a29329e73f70692385",
+      "cubo": 55
     },
     {
       "ruta": "docs/operations/onedrive-shield.md",
@@ -2927,6 +2957,11 @@
       "ruta": "docs/operations/route-verdict-v41.md",
       "sha256": "0bf84853d545335bebd00ecf658b81f412c1c797f02e4398ef0368e70f051a05",
       "cubo": 55
+    },
+    {
+      "ruta": "docs/operations/router-remido-v90.md",
+      "sha256": "a4cc086020828b2411ebbd1ffba328bc38e1ea58d8228d7e4bff266dd4f749cc",
+      "cubo": 39
     },
     {
       "ruta": "docs/operations/rutas-r38-v89.md",
@@ -3245,7 +3280,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "9d35a3b9a97c3facb4df1eb2432aade76247a1ca96de1e720b3aa30b4633e8f7",
+      "sha256": "71be5aba9932ec419663c016ab3880e3d0760e4e90e47df3cbf876bb8e8751ba",
       "cubo": 28
     },
     {
