@@ -182,6 +182,13 @@ ignore = [
 "scripts/measure-celula-1.5b-v89.py" = ["E501"]
 "scripts/decide-pool-1.5b-v89.py" = ["E501"]
 "scripts/measure-banco-compuesto-v89.py" = ["E501", "PLR0915"]
+# Los dos medidores de la fase 4 de la ronda 90 (el tamano de la consulta y el pool con roles)
+# declaran en su docstring de donde salen las respuestas y que se compara, y construyen su salida con
+# prosa en espanol dentro de literales. Por el mismo motivo que los medidores del pool: el artefacto
+# que lee el operador es el `.json` y el `.md`, y partir estas lineas a 100 columnas mete saltos en
+# mitad de una frase. El limite de 100 sigue vigente para el codigo.
+"scripts/measure-consulta-adaptativa-v90.py" = ["E501", "PLR0915"]
+"scripts/build-pool-v90.py" = ["E501", "PLR0915"]
 # El banco de creatividad es un fichero de **datos en prosa**: veinte enunciados en español que no se
 # pueden partir a 100 columnas sin meter un salto de linea en mitad de una tarea del banco publicado.
 # El artefacto que lee el operador es el `.json`, no el `.py`.

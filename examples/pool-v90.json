@@ -1,0 +1,163 @@
+{
+ "generado_por": "T46 de la ronda 90 (sobre pool-marginal-v89.json y emergence-raw-v2.json)",
+ "reglas": [
+  "R82",
+  "R71",
+  "R95",
+  "R124"
+ ],
+ "generaciones_nuevas": 0,
+ "por_que_seis_celulas": "R82 prohibe recortar el sistema para subir la cifra. Seis celulas con rol, dos activas: retirar las cuatro que arrastran no es una mejora, es una resta",
+ "orden_de_consulta": [
+  "llama-3.2-3b",
+  "qwen2.5-3b",
+  "qwen2.5-0.5b",
+  "qwen2.5-coder-0.5b",
+  "smollm2-360m",
+  "smollm2-135m"
+ ],
+ "roles": {
+  "llama-3.2-3b": {
+   "rol": "activa",
+   "por_que": "primera del orden y la que mas acierta sola (59/140); aporta +3 de consenso y +4 de verificacion al quitarla"
+  },
+  "qwen2.5-3b": {
+   "rol": "activa",
+   "por_que": "aporta +2 de consenso y +7 de verificacion, el mayor contraste del pool; es la celda cuya caida mas cuesta (T47)"
+  },
+  "qwen2.5-0.5b": {
+   "rol": "reserva_primera",
+   "por_que": "entra cuando cae una activa: arrastra 2 de consenso, pero es la menos mala de las reservas"
+  },
+  "qwen2.5-coder-0.5b": {
+   "rol": "reserva_de_contraste",
+   "por_que": "entra cuando caen las dos: su delta de verificacion es 0, sostiene el contraste sin moverlo"
+  },
+  "smollm2-360m": {
+   "rol": "reserva_de_contraste",
+   "por_que": "segunda reserva de contraste; arrastra, pero con dos activas fuera el pool queda en una celula"
+  },
+  "smollm2-135m": {
+   "rol": "retirada",
+   "por_que": "acierta 8 de 140 y aporta 10 618 tokens (el 31 % del gasto del pool de seis); no entra como reserva. No se borra del inventario: se le quita el rol de consulta"
+  }
+ },
+ "composicion": {
+  "activas": [
+   "llama-3.2-3b",
+   "qwen2.5-3b"
+  ],
+  "reservas": [
+   "qwen2.5-0.5b",
+   "qwen2.5-coder-0.5b",
+   "smollm2-360m"
+  ],
+  "retiradas": [
+   "smollm2-135m"
+  ],
+  "total_en_el_inventario": 6
+ },
+ "margen": {
+  "llama-3.2-3b": {
+   "delta_consenso": 3,
+   "delta_verificacion": 4,
+   "tokens_que_aporta": 5786,
+   "lectura": "aportan",
+   "fuente": "examples/pool-marginal-v89.json (citado, no re-medido: R14)"
+  },
+  "qwen2.5-3b": {
+   "delta_consenso": 2,
+   "delta_verificacion": 7,
+   "tokens_que_aporta": 2829,
+   "lectura": "aportan",
+   "fuente": "examples/pool-marginal-v89.json (citado, no re-medido: R14)"
+  },
+  "qwen2.5-0.5b": {
+   "delta_consenso": -2,
+   "delta_verificacion": -4,
+   "tokens_que_aporta": 4444,
+   "lectura": "arrastra",
+   "fuente": "examples/pool-marginal-v89.json (citado, no re-medido: R14)"
+  },
+  "qwen2.5-coder-0.5b": {
+   "delta_consenso": -2,
+   "delta_verificacion": 0,
+   "tokens_que_aporta": 4294,
+   "lectura": "arrastra",
+   "fuente": "examples/pool-marginal-v89.json (citado, no re-medido: R14)"
+  },
+  "smollm2-360m": {
+   "delta_consenso": -2,
+   "delta_verificacion": -5,
+   "tokens_que_aporta": 5883,
+   "lectura": "arrastra",
+   "fuente": "examples/pool-marginal-v89.json (citado, no re-medido: R14)"
+  },
+  "smollm2-135m": {
+   "delta_consenso": -2,
+   "delta_verificacion": -5,
+   "tokens_que_aporta": 10618,
+   "lectura": "arrastra",
+   "fuente": "examples/pool-marginal-v89.json (citado, no re-medido: R14)"
+  }
+ },
+ "robustez": {
+  "pool_sano": {
+   "celdas": [
+    "llama-3.2-3b",
+    "qwen2.5-3b"
+   ],
+   "tareas": 140,
+   "resueltas": 63,
+   "tokens": 8615
+  },
+  "caidas": [
+   {
+    "cae": "llama-3.2-3b",
+    "entra": "qwen2.5-0.5b",
+    "pool": [
+     "qwen2.5-3b",
+     "qwen2.5-0.5b"
+    ],
+    "resueltas": 58,
+    "tokens": 7273,
+    "delta_resueltas": -5,
+    "delta_tokens": -1342
+   },
+   {
+    "cae": "qwen2.5-3b",
+    "entra": "qwen2.5-0.5b",
+    "pool": [
+     "llama-3.2-3b",
+     "qwen2.5-0.5b"
+    ],
+    "resueltas": 50,
+    "tokens": 10230,
+    "delta_resueltas": -13,
+    "delta_tokens": 1615
+   }
+  ],
+  "sin_activas": {
+   "celdas": [
+    "qwen2.5-0.5b",
+    "qwen2.5-coder-0.5b"
+   ],
+   "tareas": 140,
+   "resueltas": 39,
+   "tokens": 8738
+  },
+  "una_sola_la_mejor": {
+   "celdas": [
+    "llama-3.2-3b"
+   ],
+   "tareas": 140,
+   "resueltas": 59,
+   "tokens": 5786
+  },
+  "lectura": "perder `qwen2.5-3b` cuesta 13 tareas y gasta 1 615 tokens MAS: es la celula que contrasta, no la que acierta. Con ella caida el pool de dos (50) rinde menos que una sola celula (59), y por eso hay reservas"
+ },
+ "resolucion": {
+  "resueltas": "1 tarea",
+  "tokens": "1 token"
+ }
+}

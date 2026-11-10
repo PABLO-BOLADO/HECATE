@@ -1,0 +1,980 @@
+{
+ "generado_por": "scripts/measure-consulta-adaptativa-v90.py",
+ "regla": "R140 · el tamano de la consulta lo decide una funcion, no una constante",
+ "fuente": "examples/emergence-raw-v2.json (140 tareas x 6 celulas)",
+ "generaciones_nuevas": 0,
+ "orden_de_consulta": [
+  "llama-3.2-3b",
+  "qwen2.5-3b",
+  "qwen2.5-0.5b",
+  "qwen2.5-coder-0.5b",
+  "smollm2-360m",
+  "smollm2-135m"
+ ],
+ "metodo_de_composicion": "verificacion_cruzada (ADR 0167), el mismo de la ronda 89",
+ "unidad": {
+  "resueltas": "tareas cuya respuesta compuesta pasa el comparador de la ronda 89",
+  "tokens": "tokens generados por las celdas consultadas, no los entregados"
+ },
+ "resolucion": {
+  "resueltas": "1 tarea",
+  "tokens": "1 token (recuento exacto)",
+  "umbral": "0.01"
+ },
+ "tabla_por_k": [
+  {
+   "k": 1,
+   "tareas": 140,
+   "resueltas": 59,
+   "seleccion": 59,
+   "consenso": 59,
+   "componen": 0,
+   "tokens": 5786,
+   "tokens_por_resuelta": 98.1,
+   "distribucion_de_k": {
+    "1": 140
+   }
+  },
+  {
+   "k": 2,
+   "tareas": 140,
+   "resueltas": 63,
+   "seleccion": 63,
+   "consenso": 59,
+   "componen": 8,
+   "tokens": 8615,
+   "tokens_por_resuelta": 136.7,
+   "distribucion_de_k": {
+    "2": 140
+   }
+  },
+  {
+   "k": 3,
+   "tareas": 140,
+   "resueltas": 57,
+   "seleccion": 61,
+   "consenso": 56,
+   "componen": 29,
+   "tokens": 13059,
+   "tokens_por_resuelta": 229.1,
+   "distribucion_de_k": {
+    "3": 140
+   }
+  },
+  {
+   "k": 4,
+   "tareas": 140,
+   "resueltas": 57,
+   "seleccion": 61,
+   "consenso": 53,
+   "componen": 32,
+   "tokens": 17353,
+   "tokens_por_resuelta": 304.4,
+   "distribucion_de_k": {
+    "4": 140
+   }
+  },
+  {
+   "k": 5,
+   "tareas": 140,
+   "resueltas": 58,
+   "seleccion": 61,
+   "consenso": 49,
+   "componen": 31,
+   "tokens": 23236,
+   "tokens_por_resuelta": 400.6,
+   "distribucion_de_k": {
+    "5": 140
+   }
+  },
+  {
+   "k": 6,
+   "tareas": 140,
+   "resueltas": 53,
+   "seleccion": 60,
+   "consenso": 47,
+   "componen": 36,
+   "tokens": 33854,
+   "tokens_por_resuelta": 638.8,
+   "distribucion_de_k": {
+    "6": 140
+   }
+  }
+ ],
+ "senal": {
+  "nombre": "confianza declarada por la primera celula",
+  "modulo": "python/hecate/runtime/consulta_adaptativa.py",
+  "umbral": 0.87,
+  "elegido_por": "interseccion de los umbrales maximos de los dos bancos",
+  "identificado": true,
+  "barrido_a": [
+   {
+    "umbral": 0.5,
+    "resueltas": 24,
+    "tokens": 2904
+   },
+   {
+    "umbral": 0.51,
+    "resueltas": 24,
+    "tokens": 2904
+   },
+   {
+    "umbral": 0.52,
+    "resueltas": 24,
+    "tokens": 2904
+   },
+   {
+    "umbral": 0.53,
+    "resueltas": 24,
+    "tokens": 2926
+   },
+   {
+    "umbral": 0.54,
+    "resueltas": 24,
+    "tokens": 2926
+   },
+   {
+    "umbral": 0.55,
+    "resueltas": 24,
+    "tokens": 2932
+   },
+   {
+    "umbral": 0.56,
+    "resueltas": 24,
+    "tokens": 2932
+   },
+   {
+    "umbral": 0.57,
+    "resueltas": 24,
+    "tokens": 2932
+   },
+   {
+    "umbral": 0.58,
+    "resueltas": 24,
+    "tokens": 2945
+   },
+   {
+    "umbral": 0.59,
+    "resueltas": 24,
+    "tokens": 2945
+   },
+   {
+    "umbral": 0.6,
+    "resueltas": 24,
+    "tokens": 2945
+   },
+   {
+    "umbral": 0.61,
+    "resueltas": 24,
+    "tokens": 2945
+   },
+   {
+    "umbral": 0.62,
+    "resueltas": 24,
+    "tokens": 2945
+   },
+   {
+    "umbral": 0.63,
+    "resueltas": 24,
+    "tokens": 2949
+   },
+   {
+    "umbral": 0.64,
+    "resueltas": 24,
+    "tokens": 2949
+   },
+   {
+    "umbral": 0.65,
+    "resueltas": 24,
+    "tokens": 2949
+   },
+   {
+    "umbral": 0.66,
+    "resueltas": 24,
+    "tokens": 2962
+   },
+   {
+    "umbral": 0.67,
+    "resueltas": 24,
+    "tokens": 2962
+   },
+   {
+    "umbral": 0.68,
+    "resueltas": 24,
+    "tokens": 2962
+   },
+   {
+    "umbral": 0.69,
+    "resueltas": 24,
+    "tokens": 2996
+   },
+   {
+    "umbral": 0.7,
+    "resueltas": 24,
+    "tokens": 3080
+   },
+   {
+    "umbral": 0.71,
+    "resueltas": 24,
+    "tokens": 3222
+   },
+   {
+    "umbral": 0.72,
+    "resueltas": 24,
+    "tokens": 3311
+   },
+   {
+    "umbral": 0.73,
+    "resueltas": 24,
+    "tokens": 3314
+   },
+   {
+    "umbral": 0.74,
+    "resueltas": 24,
+    "tokens": 3394
+   },
+   {
+    "umbral": 0.75,
+    "resueltas": 24,
+    "tokens": 3432
+   },
+   {
+    "umbral": 0.76,
+    "resueltas": 25,
+    "tokens": 3462
+   },
+   {
+    "umbral": 0.77,
+    "resueltas": 25,
+    "tokens": 3531
+   },
+   {
+    "umbral": 0.78,
+    "resueltas": 25,
+    "tokens": 3649
+   },
+   {
+    "umbral": 0.79,
+    "resueltas": 25,
+    "tokens": 3685
+   },
+   {
+    "umbral": 0.8,
+    "resueltas": 25,
+    "tokens": 3688
+   },
+   {
+    "umbral": 0.81,
+    "resueltas": 25,
+    "tokens": 3774
+   },
+   {
+    "umbral": 0.82,
+    "resueltas": 25,
+    "tokens": 3774
+   },
+   {
+    "umbral": 0.83,
+    "resueltas": 25,
+    "tokens": 3897
+   },
+   {
+    "umbral": 0.84,
+    "resueltas": 25,
+    "tokens": 3980
+   },
+   {
+    "umbral": 0.85,
+    "resueltas": 25,
+    "tokens": 3996
+   },
+   {
+    "umbral": 0.86,
+    "resueltas": 25,
+    "tokens": 3998
+   },
+   {
+    "umbral": 0.87,
+    "resueltas": 26,
+    "tokens": 4060
+   },
+   {
+    "umbral": 0.88,
+    "resueltas": 26,
+    "tokens": 4070
+   },
+   {
+    "umbral": 0.89,
+    "resueltas": 26,
+    "tokens": 4094
+   },
+   {
+    "umbral": 0.9,
+    "resueltas": 26,
+    "tokens": 4113
+   },
+   {
+    "umbral": 0.91,
+    "resueltas": 26,
+    "tokens": 4185
+   },
+   {
+    "umbral": 0.92,
+    "resueltas": 26,
+    "tokens": 4212
+   },
+   {
+    "umbral": 0.93,
+    "resueltas": 26,
+    "tokens": 4226
+   },
+   {
+    "umbral": 0.94,
+    "resueltas": 26,
+    "tokens": 4251
+   },
+   {
+    "umbral": 0.95,
+    "resueltas": 26,
+    "tokens": 4268
+   },
+   {
+    "umbral": 0.96,
+    "resueltas": 26,
+    "tokens": 4270
+   },
+   {
+    "umbral": 0.97,
+    "resueltas": 26,
+    "tokens": 4274
+   },
+   {
+    "umbral": 0.98,
+    "resueltas": 26,
+    "tokens": 4292
+   },
+   {
+    "umbral": 0.99,
+    "resueltas": 26,
+    "tokens": 4294
+   },
+   {
+    "umbral": 1.0,
+    "resueltas": 26,
+    "tokens": 4294
+   }
+  ],
+  "barrido_b": [
+   {
+    "umbral": 0.5,
+    "resueltas": 35,
+    "tokens": 2890
+   },
+   {
+    "umbral": 0.51,
+    "resueltas": 35,
+    "tokens": 2890
+   },
+   {
+    "umbral": 0.52,
+    "resueltas": 35,
+    "tokens": 2890
+   },
+   {
+    "umbral": 0.53,
+    "resueltas": 35,
+    "tokens": 2906
+   },
+   {
+    "umbral": 0.54,
+    "resueltas": 35,
+    "tokens": 2906
+   },
+   {
+    "umbral": 0.55,
+    "resueltas": 35,
+    "tokens": 2906
+   },
+   {
+    "umbral": 0.56,
+    "resueltas": 35,
+    "tokens": 2906
+   },
+   {
+    "umbral": 0.57,
+    "resueltas": 35,
+    "tokens": 2906
+   },
+   {
+    "umbral": 0.58,
+    "resueltas": 35,
+    "tokens": 2912
+   },
+   {
+    "umbral": 0.59,
+    "resueltas": 35,
+    "tokens": 2916
+   },
+   {
+    "umbral": 0.6,
+    "resueltas": 35,
+    "tokens": 2916
+   },
+   {
+    "umbral": 0.61,
+    "resueltas": 35,
+    "tokens": 2947
+   },
+   {
+    "umbral": 0.62,
+    "resueltas": 35,
+    "tokens": 2947
+   },
+   {
+    "umbral": 0.63,
+    "resueltas": 35,
+    "tokens": 2984
+   },
+   {
+    "umbral": 0.64,
+    "resueltas": 35,
+    "tokens": 2984
+   },
+   {
+    "umbral": 0.65,
+    "resueltas": 35,
+    "tokens": 2984
+   },
+   {
+    "umbral": 0.66,
+    "resueltas": 35,
+    "tokens": 3029
+   },
+   {
+    "umbral": 0.67,
+    "resueltas": 35,
+    "tokens": 3029
+   },
+   {
+    "umbral": 0.68,
+    "resueltas": 35,
+    "tokens": 3047
+   },
+   {
+    "umbral": 0.69,
+    "resueltas": 35,
+    "tokens": 3219
+   },
+   {
+    "umbral": 0.7,
+    "resueltas": 36,
+    "tokens": 3335
+   },
+   {
+    "umbral": 0.71,
+    "resueltas": 35,
+    "tokens": 3437
+   },
+   {
+    "umbral": 0.72,
+    "resueltas": 35,
+    "tokens": 3462
+   },
+   {
+    "umbral": 0.73,
+    "resueltas": 36,
+    "tokens": 3511
+   },
+   {
+    "umbral": 0.74,
+    "resueltas": 36,
+    "tokens": 3529
+   },
+   {
+    "umbral": 0.75,
+    "resueltas": 36,
+    "tokens": 3529
+   },
+   {
+    "umbral": 0.76,
+    "resueltas": 36,
+    "tokens": 3532
+   },
+   {
+    "umbral": 0.77,
+    "resueltas": 36,
+    "tokens": 3553
+   },
+   {
+    "umbral": 0.78,
+    "resueltas": 36,
+    "tokens": 3566
+   },
+   {
+    "umbral": 0.79,
+    "resueltas": 36,
+    "tokens": 3607
+   },
+   {
+    "umbral": 0.8,
+    "resueltas": 36,
+    "tokens": 3660
+   },
+   {
+    "umbral": 0.81,
+    "resueltas": 36,
+    "tokens": 3660
+   },
+   {
+    "umbral": 0.82,
+    "resueltas": 37,
+    "tokens": 3726
+   },
+   {
+    "umbral": 0.83,
+    "resueltas": 37,
+    "tokens": 3729
+   },
+   {
+    "umbral": 0.84,
+    "resueltas": 37,
+    "tokens": 3783
+   },
+   {
+    "umbral": 0.85,
+    "resueltas": 38,
+    "tokens": 3873
+   },
+   {
+    "umbral": 0.86,
+    "resueltas": 38,
+    "tokens": 3908
+   },
+   {
+    "umbral": 0.87,
+    "resueltas": 38,
+    "tokens": 3930
+   },
+   {
+    "umbral": 0.88,
+    "resueltas": 37,
+    "tokens": 3984
+   },
+   {
+    "umbral": 0.89,
+    "resueltas": 37,
+    "tokens": 4029
+   },
+   {
+    "umbral": 0.9,
+    "resueltas": 37,
+    "tokens": 4087
+   },
+   {
+    "umbral": 0.91,
+    "resueltas": 37,
+    "tokens": 4129
+   },
+   {
+    "umbral": 0.92,
+    "resueltas": 37,
+    "tokens": 4138
+   },
+   {
+    "umbral": 0.93,
+    "resueltas": 36,
+    "tokens": 4159
+   },
+   {
+    "umbral": 0.94,
+    "resueltas": 37,
+    "tokens": 4258
+   },
+   {
+    "umbral": 0.95,
+    "resueltas": 37,
+    "tokens": 4290
+   },
+   {
+    "umbral": 0.96,
+    "resueltas": 37,
+    "tokens": 4290
+   },
+   {
+    "umbral": 0.97,
+    "resueltas": 37,
+    "tokens": 4314
+   },
+   {
+    "umbral": 0.98,
+    "resueltas": 37,
+    "tokens": 4316
+   },
+   {
+    "umbral": 0.99,
+    "resueltas": 37,
+    "tokens": 4318
+   },
+   {
+    "umbral": 1.0,
+    "resueltas": 37,
+    "tokens": 4321
+   }
+  ],
+  "barrido_total": [
+   {
+    "umbral": 0.5,
+    "resueltas": 59,
+    "tokens": 5794
+   },
+   {
+    "umbral": 0.51,
+    "resueltas": 59,
+    "tokens": 5794
+   },
+   {
+    "umbral": 0.52,
+    "resueltas": 59,
+    "tokens": 5794
+   },
+   {
+    "umbral": 0.53,
+    "resueltas": 59,
+    "tokens": 5832
+   },
+   {
+    "umbral": 0.54,
+    "resueltas": 59,
+    "tokens": 5832
+   },
+   {
+    "umbral": 0.55,
+    "resueltas": 59,
+    "tokens": 5838
+   },
+   {
+    "umbral": 0.56,
+    "resueltas": 59,
+    "tokens": 5838
+   },
+   {
+    "umbral": 0.57,
+    "resueltas": 59,
+    "tokens": 5838
+   },
+   {
+    "umbral": 0.58,
+    "resueltas": 59,
+    "tokens": 5857
+   },
+   {
+    "umbral": 0.59,
+    "resueltas": 59,
+    "tokens": 5861
+   },
+   {
+    "umbral": 0.6,
+    "resueltas": 59,
+    "tokens": 5861
+   },
+   {
+    "umbral": 0.61,
+    "resueltas": 59,
+    "tokens": 5892
+   },
+   {
+    "umbral": 0.62,
+    "resueltas": 59,
+    "tokens": 5892
+   },
+   {
+    "umbral": 0.63,
+    "resueltas": 59,
+    "tokens": 5933
+   },
+   {
+    "umbral": 0.64,
+    "resueltas": 59,
+    "tokens": 5933
+   },
+   {
+    "umbral": 0.65,
+    "resueltas": 59,
+    "tokens": 5933
+   },
+   {
+    "umbral": 0.66,
+    "resueltas": 59,
+    "tokens": 5991
+   },
+   {
+    "umbral": 0.67,
+    "resueltas": 59,
+    "tokens": 5991
+   },
+   {
+    "umbral": 0.68,
+    "resueltas": 59,
+    "tokens": 6009
+   },
+   {
+    "umbral": 0.69,
+    "resueltas": 59,
+    "tokens": 6215
+   },
+   {
+    "umbral": 0.7,
+    "resueltas": 60,
+    "tokens": 6415
+   },
+   {
+    "umbral": 0.71,
+    "resueltas": 59,
+    "tokens": 6659
+   },
+   {
+    "umbral": 0.72,
+    "resueltas": 59,
+    "tokens": 6773
+   },
+   {
+    "umbral": 0.73,
+    "resueltas": 60,
+    "tokens": 6825
+   },
+   {
+    "umbral": 0.74,
+    "resueltas": 60,
+    "tokens": 6923
+   },
+   {
+    "umbral": 0.75,
+    "resueltas": 60,
+    "tokens": 6961
+   },
+   {
+    "umbral": 0.76,
+    "resueltas": 61,
+    "tokens": 6994
+   },
+   {
+    "umbral": 0.77,
+    "resueltas": 61,
+    "tokens": 7084
+   },
+   {
+    "umbral": 0.78,
+    "resueltas": 61,
+    "tokens": 7215
+   },
+   {
+    "umbral": 0.79,
+    "resueltas": 61,
+    "tokens": 7292
+   },
+   {
+    "umbral": 0.8,
+    "resueltas": 61,
+    "tokens": 7348
+   },
+   {
+    "umbral": 0.81,
+    "resueltas": 61,
+    "tokens": 7434
+   },
+   {
+    "umbral": 0.82,
+    "resueltas": 62,
+    "tokens": 7500
+   },
+   {
+    "umbral": 0.83,
+    "resueltas": 62,
+    "tokens": 7626
+   },
+   {
+    "umbral": 0.84,
+    "resueltas": 62,
+    "tokens": 7763
+   },
+   {
+    "umbral": 0.85,
+    "resueltas": 63,
+    "tokens": 7869
+   },
+   {
+    "umbral": 0.86,
+    "resueltas": 63,
+    "tokens": 7906
+   },
+   {
+    "umbral": 0.87,
+    "resueltas": 64,
+    "tokens": 7990
+   },
+   {
+    "umbral": 0.88,
+    "resueltas": 63,
+    "tokens": 8054
+   },
+   {
+    "umbral": 0.89,
+    "resueltas": 63,
+    "tokens": 8123
+   },
+   {
+    "umbral": 0.9,
+    "resueltas": 63,
+    "tokens": 8200
+   },
+   {
+    "umbral": 0.91,
+    "resueltas": 63,
+    "tokens": 8314
+   },
+   {
+    "umbral": 0.92,
+    "resueltas": 63,
+    "tokens": 8350
+   },
+   {
+    "umbral": 0.93,
+    "resueltas": 62,
+    "tokens": 8385
+   },
+   {
+    "umbral": 0.94,
+    "resueltas": 63,
+    "tokens": 8509
+   },
+   {
+    "umbral": 0.95,
+    "resueltas": 63,
+    "tokens": 8558
+   },
+   {
+    "umbral": 0.96,
+    "resueltas": 63,
+    "tokens": 8560
+   },
+   {
+    "umbral": 0.97,
+    "resueltas": 63,
+    "tokens": 8588
+   },
+   {
+    "umbral": 0.98,
+    "resueltas": 63,
+    "tokens": 8608
+   },
+   {
+    "umbral": 0.99,
+    "resueltas": 63,
+    "tokens": 8612
+   },
+   {
+    "umbral": 1.0,
+    "resueltas": 63,
+    "tokens": 8615
+   }
+  ],
+  "descartada": "el acuerdo entre las dos primeras celulas: se ponen de acuerdo en 8 de 140, asi que la senal vale «discrepan» en el 94 % y no reparte nada"
+ },
+ "politica_adaptativa": {
+  "tareas": 140,
+  "resueltas": 64,
+  "seleccion": 64,
+  "consenso": 62,
+  "componen": 3,
+  "tokens": 7990,
+  "tokens_por_resuelta": 124.8,
+  "distribucion_de_k": {
+   "1": 49,
+   "2": 91
+  }
+ },
+ "ablacion": {
+  "que_se_revierte": "la funcion `tamano_de_consulta` sustituida por un tamano fijo, con el mismo orden de consulta y el mismo metodo de composicion",
+  "contra_k3_fijo": {
+   "contra": "k = 3 fijo (el liston de R140)",
+   "resueltas_fijo": 57,
+   "resueltas_adaptativa": 64,
+   "delta_resueltas": 7,
+   "tokens_fijo": 13059,
+   "tokens_adaptativa": 7990,
+   "delta_tokens": -5069,
+   "delta_tokens_pct": -38.8,
+   "medible_en_resueltas": true
+  },
+  "contra_k2_fijo": {
+   "contra": "k = 2 fijo (el techo de la funcion)",
+   "resueltas_fijo": 63,
+   "resueltas_adaptativa": 64,
+   "delta_resueltas": 1,
+   "tokens_fijo": 8615,
+   "tokens_adaptativa": 7990,
+   "delta_tokens": -625,
+   "delta_tokens_pct": -7.3,
+   "medible_en_resueltas": true
+  },
+  "veredicto": "efecto real en coste, no afirmable en resueltas",
+  "veredicto_contra": "k = 2 fijo",
+  "motivo_del_veredicto": "+1 tarea es la resolucion declarada: en resueltas no se afirma nada; en tokens, -7.3 %",
+  "lectura": "contra k = 3 fijo la politica resuelve +7 tareas y gasta -38.8 % de tokens. Contra k = 2 fijo, que es el liston que de verdad manda, resuelve +1 y gasta -7.3 %. La diferencia entre los dos listones es el tamano del pool, no la adaptatividad: quien atribuya todo el merito a la funcion se queda con el merito del pool."
+ },
+ "atribucion": {
+  "peldano_1_pool_completo_a_pool_de_dos": {
+   "de_k": 6,
+   "a_k": 2,
+   "delta_resueltas": 10,
+   "delta_tokens": -25239
+  },
+  "peldano_2_pool_de_dos_a_adaptativa": {
+   "de_k": 2,
+   "a": "funcion",
+   "delta_resueltas": 1,
+   "delta_tokens": -625
+  }
+ },
+ "bancos": {
+  "sellos": {
+   "A": "e68df7e988a7607bc6971ccebe662eb232656eb0b4e84792cd81dd695b47facb",
+   "B": "d1799e3ec5acdaa08ed28d1e4d87ab664f6e79d2b22a8919e7885a19d6d0b6bb",
+   "regla": "sha256(identificador) par -> banco B; impar -> banco A",
+   "tareas_a": 65,
+   "tareas_b": 75
+  },
+  "donde_se_eligio": "el umbral se elige en A y en B a la vez, por interseccion de maximos",
+  "A": {
+   "tareas": 65,
+   "resueltas_k2_fijo": 26,
+   "tokens_k2_fijo": 4294,
+   "resueltas_adaptativa": 26,
+   "tokens_adaptativa": 4060,
+   "delta_resueltas": 0,
+   "delta_tokens": -234,
+   "delta_tokens_pct": -5.4
+  },
+  "B": {
+   "tareas": 75,
+   "resueltas_k2_fijo": 37,
+   "tokens_k2_fijo": 4321,
+   "resueltas_adaptativa": 38,
+   "tokens_adaptativa": 3930,
+   "delta_resueltas": 1,
+   "delta_tokens": -391,
+   "delta_tokens_pct": -9.0
+  }
+ },
+ "contraste_p4": {
+  "prediccion": "la consulta adaptativa bate a k = 3 fijo en resueltas con <= tokens",
+  "criterio_de_falsacion": "no bate -> R140 se falsa y el pool se queda",
+  "resueltas_adaptativa": 64,
+  "resueltas_k3": 57,
+  "tokens_adaptativa": 7990,
+  "tokens_k3": 13059,
+  "se_cumple": true,
+  "lo_que_no_prueba": "k = 2 fijo tambien bate a k = 3 fijo en las dos direcciones, asi que P4 la cumple cualquier politica que consulte dos celulas. Con ese liston P4 no distingue la adaptatividad de una constante mejor elegida. El liston que si la distingue es k = 2 fijo: ahi el resultado es +1 resueltas y -7.3 % de tokens."
+ },
+ "fijo_de_referencia": 3
+}

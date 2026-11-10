@@ -3,7 +3,7 @@
  "base": "v4.3.7 (be4845b)",
  "tickets_declarados": 78,
  "nota_de_conteo": "El reparto del §6 del prompt 90 suma 10 + 8 + 10 + 10 + 12 + 8 + 10 + 10 = 78 y enumera los tickets uno por uno; R132 declara 78 y este libro lo comprueba sumando.",
- "siguiente_fase": 4,
+ "siguiente_fase": 5,
  "fases": [
   {
    "id": 0,
@@ -108,11 +108,11 @@
     "T49",
     "T50"
    ],
-   "estado": "no_iniciado",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-4-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 10.25,
-   "real_h": null
+   "real_h": 4.0
   },
   {
    "id": 5,
@@ -446,84 +446,84 @@
   {
    "id": "T39",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/tabla-k-v90.md",
    "estimado_h": 0.75
   },
   {
    "id": "T40",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contribucion-marginal-v90.md",
    "estimado_h": 0.75
   },
   {
    "id": "T41",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/senal-consulta-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T42",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "python/hecate/runtime/consulta_adaptativa.py",
    "estimado_h": 1.5
   },
   {
    "id": "T43",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/tabla-k-adaptativa-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T44",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/ablacion-adaptatividad-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T45",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contraste-p4-v90.md",
    "estimado_h": 0.5
   },
   {
    "id": "T46",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/pool-v90.json",
    "estimado_h": 0.5
   },
   {
    "id": "T47",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/robustez-pool2-v90.md",
    "estimado_h": 1.0
   },
   {
    "id": "T48",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/dos-bancos-v90.md",
    "estimado_h": 0.75
   },
   {
    "id": "T49",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/consulta-adaptativa-v90.json",
    "estimado_h": 0.75
   },
   {
    "id": "T50",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v90.md",
    "estimado_h": 0.75
   },
@@ -723,5 +723,6 @@
    "artefacto": "docs/operations/fase-7-closures-v90.md",
    "estimado_h": 0.75
   }
- ]
+ ],
+ "nota_de_fase_4": "Cero generaciones (R124): los doce tickets leen emergence-raw-v2.json. El resultado de la fase es una atribucion: +10 resueltas y -25 239 tokens por el tamano del pool, +1 y -625 por la funcion. La capacidad no se mueve: tokens_por_tarea lee los tokens ENTREGADOS, no los consumidos"
 }
