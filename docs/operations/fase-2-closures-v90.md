@@ -107,3 +107,40 @@ Queda anotado como la decisión que la fase 5 tiene delante, con su cifra a favo
 `scripts/measure-calidad-v90.py` es un paso declarado de la fase y se ejecuta en el preflight de la
 fase 2. **No añade paso a `verify.sh`**: su artefacto lo lee `--solo-fuente-vigente`, y un paso que
 ejecuta un script sin comparar nada sería un verde que no comprueba (R1).
+
+## Los dos defectos que la puerta encontró, y ninguno estaba en el código nuevo
+
+La puerta rechazó esta fase **dos veces**, por dos motivos distintos y los dos legítimos.
+
+### 1 · El paso 4: dos tests del corpus en rojo
+
+```
+2 failed, 913 passed in 815.02s
+  test_el_manifiesto_versionado_coincide_con_el_arbol
+  test_el_entrenador_lee_el_manifiesto_fijo
+```
+
+El commit de la fase 1 (`f46fd74`) llevaba `examples/ncm-corpus-split.json` regenerado para 708
+documentos. El commit siguiente —la corrección de R135— **añadió un `.md`** (el ADR 0179) y no volvió
+a lanzar la cascada. Resultado: 709 documentos en el árbol y un split que decía 708.
+
+El propio test lo dice: *«si esto falla, alguien añadió documentos sin regenerar el split»*. Tenía
+razón, y el defecto no era del código: era de **orden de operaciones**. La cascada de cifras se lanza
+*después del último `.md`*, y eso incluye los `.md` que se añaden en un commit de corrección. Cuesta
+una corrida de 13,5 min de `pytest` descubrirlo.
+
+### 2 · El paso 114: R135 en rojo (`f46fd74`)
+
+Documentado en el [ADR 0179](../../docs/adr/0179-control-corregido-por-su-artefacto.md) y en el acta
+de la fase 1. Se corrigió el control, no el tablero.
+
+### Lo que los dos tienen en común
+
+**Ninguno de los dos defectos estaba en el trabajo de la fase.** El código de medición era correcto a la
+primera; lo que falló fue la contabilidad: un control que codificaba el enunciado (R135) y un artefacto
+derivado que no se regeneró (el split). Es exactamente lo que la ronda 87 llamó *«un control que existe
+y no gobierna»*, aplicado al andamio en vez de a la métrica.
+
+Y el tercero, encontrado al arreglar el segundo: `check-rules.py` resolvía el ledger con la ruta de la
+ronda **89**. Durante toda la ronda 90 los pasos 127 a 132 validaron el libro de la ronda anterior.
+Está en el [ADR 0180](../../docs/adr/0180-per-round-controls.md).
