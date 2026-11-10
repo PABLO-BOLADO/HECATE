@@ -44,8 +44,8 @@
       "artefacto": "docs/operations/fase-0-closures-v91.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 7.0,
-      "real_h": null,
-      "sha": ""
+      "real_h": 0.75,
+      "sha": "849b4ef"
     },
     {
       "id": 1,
