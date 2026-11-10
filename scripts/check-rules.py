@@ -5466,8 +5466,20 @@ def _latencia_rango() -> bool:
     1. `examples/latencia-v90.json` existe.
     2. Trae **cinco** corridas o mas.
     3. Publica `mediana`, `rango_pct` y `delta_minima_ms`.
-    4. No afirma una mejora por debajo de la delta minima: si `delta_minima_ms` supera la diferencia
-       que se pretende demostrar, el artefacto tiene que decir `no medible`.
+    4. **La direccion declarada es coherente con la delta minima**: si `medible` es `false`, la
+       diferencia tiene que caber dentro de la delta; si es `true`, tiene que superarla. Y
+       `direccion` tiene que decir `mejora`, `empeora` o `no medible`, nunca nada mas.
+
+    # El punto 4 faltaba, y su ausencia dejo pasar un defecto real
+
+    El docstring de esta regla prometia comprobar que no se afirma una mejora por debajo de la delta
+    minima, pero **el codigo no lo hacia**: solo miraba que los campos existieran. El artefacto
+    salio
+    con `medible: false` y una diferencia de **-6 858 ms**, es decir declarando `no medible` un
+    empeoramiento de 3,4x, y la regla paso en verde.
+
+    Es la tercera vez en dos rondas que aparece la misma forma: un control que se lee y no gobierna.
+    Ahora se comprueba la aritmetica, no la presencia de la clave.
     """
     datos = _json_de_ejemplos("latencia-v90.json")
     if not datos:
@@ -5483,14 +5495,44 @@ def _latencia_rango() -> bool:
         problemas.append(f"{len(corridas)} corridas, hacen falta 5 (R139.1)")
     problemas.extend(
         f"no publica `{campo}`"
-        for campo in ("mediana", "rango_pct", "delta_minima_ms")
+        for campo in ("mediana", "rango_pct", "delta_minima_ms", "direccion")
         if campo not in datos
     )
+
+    # Punto 4: la direccion y la delta minima tienen que contar la misma historia.
+    if "direccion" in datos and "medible" in datos:
+        direccion = str(datos["direccion"])
+        if direccion not in ("mejora", "empeora", "no medible"):
+            problemas.append(f"`direccion` no es un valor declarado: {direccion!r}")
+        else:
+            delta = float(datos.get("delta_minima_ms") or 0.0)
+            diferencia = float(datos.get("diferencia_ms") or 0.0)
+            medible = bool(datos["medible"])
+            if medible and abs(diferencia) < delta:
+                problemas.append(
+                    f"declara medible una diferencia de {diferencia:+.1f} ms con delta minima "
+                    f"{delta:.1f} ms: el instrumento no la distingue"
+                )
+            if not medible and abs(diferencia) >= delta:
+                problemas.append(
+                    f"declara `no medible` una diferencia de {diferencia:+.1f} ms con delta minima "
+                    f"{delta:.1f} ms: la esta escondiendo"
+                )
+            esperado = "no medible" if not medible else ("mejora" if diferencia > 0 else "empeora")
+            if direccion != esperado:
+                problemas.append(
+                    f"`direccion` dice {direccion!r} y la aritmetica dice {esperado!r} "
+                    f"({diferencia:+.1f} ms frente a delta {delta:.1f} ms)"
+                )
+    else:
+        problemas.append("no publica `medible`: la direccion no se puede comprobar")
+
     if problemas:
         return _falla("regla 139", "la latencia no se midio con el protocolo de R139", problemas)
     print(
         f"  . latencia: {len(corridas)} corridas, mediana {datos['mediana']} ms, "
-        f"rango {datos['rango_pct']} %, delta minima {datos['delta_minima_ms']} ms"
+        f"rango {datos['rango_pct']} %, delta minima {datos['delta_minima_ms']} ms, "
+        f"{datos['direccion']} ({float(datos.get('diferencia_ms') or 0):+.1f} ms)"
     )
     return True
 

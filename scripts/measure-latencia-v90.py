@@ -152,13 +152,26 @@ def generar(puerto: int, prompt: str) -> dict[str, object]:
 
 
 def una_pasada(puerto: int, tareas: list[str]) -> dict[str, float]:
-    """Una pasada completa: las N tareas, y su p50."""
-    tiempos = [float(generar(puerto, t)["ms"]) for t in tareas]
+    """Una pasada completa: las N tareas, su p50 y **cuantos tokens se generaron**.
+
+    Los tokens no son un adorno. La latencia de una generacion depende del numero de tokens que
+    produce, asi que un `p50` sin declarar cuantos tokens se generaron **no es una magnitud
+    comparable** (R123): es el tiempo de un trabajo de tamano desconocido. El volcado de la
+    `v3.6.0` produjo **23,7 tokens por tarea**; aqui `max_tokens = 96` y el modelo llena el tope en
+    las tareas abiertas, asi que sin esta columna se compararia cuatro veces mas trabajo con una.
+    """
+    medidas = [generar(puerto, t) for t in tareas]
+    tiempos = [float(m["ms"]) for m in medidas]
+    tokens = [float(m["tokens"]) for m in medidas]
+    generados = sum(tokens)
     return {
         "p50": statistics.median(tiempos),
         "min": min(tiempos),
         "max": max(tiempos),
         "n": len(tiempos),
+        "tokens_medios": statistics.fmean(tokens),
+        "tokens_totales": generados,
+        "ms_por_token": statistics.median(tiempos) / statistics.fmean(tokens) if generados else 0.0,
     }
 
 
@@ -178,16 +191,30 @@ def _decidir_si_es_medible(
 ) -> None:
     """Aplica R139.4: por debajo de la delta minima detectable se publica `no medible`.
 
-    No se escribe una mejora que el instrumento no puede distinguir del ruido termico. Y el item
-    **no se mueve**: se queda con el valor anterior, que es el honesto.
+    # El defecto que arregla esta funcion, medido
+
+    La primera version decia `medible = diferencia >= delta`. Con una medicion de 9 717 ms frente a
+    los 2 859,1 declarados, la diferencia era **-6 858 ms**, mucho mayor que la delta minima
+    (461,8 ms) **en valor absoluto** pero negativa. La comparacion daba `False`, el artefacto
+    escribia `no medible` y **dejaba el `p50` en 2 859,1**: ocultaba un empeoramiento de 3,4x.
+
+    R139.4 dice *«no se afirma una MEJORA por debajo de la delta minima»*. Su motivo es no
+    atribuir al sistema una diferencia que el ruido termico puede producir. Ese motivo no aplica a
+    un empeoramiento grande: no afirmarlo no es prudencia, es **esconder la bajada**, y R11 obliga
+    a publicarla.
+
+    La regla correcta: se compara **el valor absoluto** contra la delta minima, y solo entonces la
+    diferencia es medible. El signo se publica aparte, y el item se mueve en la direccion que toca.
     """
     delta = float(actual["delta_minima_ms"])
-    artefacto["medible"] = diferencia >= delta
-    if diferencia >= delta:
+    artefacto["medible"] = abs(diferencia) >= delta
+    if artefacto["medible"]:
+        artefacto["direccion"] = "mejora" if diferencia > 0 else "empeora"
         return
     artefacto["p50_ms"] = artefacto["antes_ms"]
+    artefacto["direccion"] = "no medible"
     artefacto["motivo"] = (
-        f"la diferencia de {diferencia:.1f} ms esta por debajo de la delta minima detectable "
+        f"la diferencia de {diferencia:+.1f} ms esta dentro de la delta minima detectable "
         f"({delta:.1f} ms): se publica `no medible` y el item no se mueve"
     )
 
@@ -223,6 +250,120 @@ def _escribir_por_configuracion(artefacto: dict[str, object]) -> None:
         ruta = EJEMPLOS / f"latencia-{sufijo}-v90.json"
         ruta.write_text(json.dumps(suelto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"escrito {ruta.relative_to(RAIZ)}")
+
+
+def _referencia_del_volcado(prompts: list[str]) -> dict[str, object]:
+    """El `p50` del volcado, calculado **sobre las mismas tareas** que se acaban de medir.
+
+    # Por que no se compara contra el 2 859,1 publicado
+
+    Ese `2 859,1` es la mediana de **las 140 tareas**. Se mide sobre las 40 primeras, asi que la
+    referencia tiene que ser la mediana de **esas 40**, no la de las 140. Es la misma trampa de
+    denominador que R123 persigue, y aqui vale 111 ms.
+
+    # Y por que ademas se publica `ms_por_token`
+
+    El volcado produjo **23,7 tokens por tarea**; aqui `max_tokens = 96` y el modelo llena el tope.
+    Comparar 10 000 ms con 2 970 ms sin decir que uno genero cuatro veces mas tokens es comparar
+    trabajos de tamano distinto. Las dos unidades se publican juntas y la conclusion se apoya en la
+    que no depende del tope.
+    """
+    catalogo = json.loads((EJEMPLOS / "judge-tasks.json").read_text(encoding="utf-8"))["tareas"]
+    crudo = json.loads((EJEMPLOS / "emergence-raw-v2.json").read_text(encoding="utf-8"))
+    filas = {str(f["tarea"]): f for f in crudo["filas"] if f["celda"] == "pool6_actual"}
+    if not filas:
+        filas = {str(f["tarea"]): f for f in crudo["filas"] if f["celda"] == "qwen2.5-3b"}
+
+    ids = [str(t["id"]) for t in catalogo[: len(prompts)]]
+    tiempos = [float(filas[i]["ms"]) for i in ids if i in filas]
+    tokens = [float(filas[i]["tokens"]) for i in ids if i in filas]
+    if not tiempos:
+        return {"disponible": False}
+    mediana = statistics.median(tiempos)
+    media_tokens = statistics.fmean(tokens)
+    return {
+        "disponible": True,
+        "fuente": "examples/emergence-raw-v2.json (generacion original de la v3.6.0)",
+        "tareas": len(tiempos),
+        "p50_ms": round(mediana, 1),
+        "tokens_medios_por_tarea": round(media_tokens, 2),
+        "ms_por_token": round(mediana / media_tokens, 2) if media_tokens else 0.0,
+        "nota": (
+            "la mediana se calcula sobre las MISMAS tareas que se acaban de medir, no sobre las "
+            "140 del artefacto publicado"
+        ),
+    }
+
+
+def _construir_artefacto(
+    medidas: dict[str, list[float]],
+    detalles: dict[str, list[dict[str, float]]],
+    prompts: list[str],
+) -> dict[str, object]:
+    """El artefacto completo: por configuracion, el item, y la referencia del volcado.
+
+    Se saca de `main` porque `main` pasaba de cincuenta sentencias y el limite de ruff es una senal
+    de que hay dos trabajos mezclados: medir (bucles, procesos, puertos) y publicar (aritmetica y
+    texto). Este es el segundo.
+    """
+    artefacto: dict[str, object] = {
+        "generado_por": "scripts/measure-latencia-v90.py",
+        "reglas": "R3, R47, R70, R123, R139",
+        "protocolo": {
+            "repeticiones": REPETICIONES,
+            "calentamiento": CALENTAMIENTO,
+            "tareas_por_pasada": TAREAS,
+            "semilla": SEMILLA,
+            "intercalado": "una pasada de cada configuracion por turno (R3)",
+        },
+        "configuraciones": {},
+        "lectura": (
+            "se publica la MEDIANA de las cinco pasadas y el rango; no la mejor ni la ultima "
+            "(ADR 0097). Si la diferencia esta DENTRO de la delta minima detectable, se escribe "
+            "`no medible` y el item no se mueve. Si la supera, el item se mueve en la direccion "
+            "medida, sea mejora o empeoramiento (R11)"
+        ),
+    }
+    for nombre, cfg in CONFIGURACIONES.items():
+        valores = medidas[nombre]
+        mediana = statistics.median(valores)
+        rango_pct = (max(valores) - min(valores)) / mediana * 100.0 if mediana else 0.0
+        tokens_medios = statistics.median(d["tokens_medios"] for d in detalles[nombre])
+        artefacto["configuraciones"][nombre] = {
+            "descripcion": cfg["descripcion"],
+            "modelo": cfg["modelo"],
+            "corridas": [round(v, 1) for v in valores],
+            "mediana": round(mediana, 1),
+            "rango_pct": round(rango_pct, 2),
+            "delta_minima_ms": round(delta_minima(valores), 1),
+            "p50_de_cada_pasada": [round(d["p50"], 1) for d in detalles[nombre]],
+            # Los tokens y el coste por token: sin esto el `p50` no es una magnitud (R123).
+            "tokens_medios_por_tarea": round(tokens_medios, 2),
+            "ms_por_token": round(mediana / tokens_medios, 2) if tokens_medios else 0.0,
+        }
+
+    # El p50 que usa el item (META_P50_MS = 1430) es el de la configuracion que corre hoy.
+    actual = artefacto["configuraciones"]["pool6_actual"]
+    artefacto["p50_ms"] = actual["mediana"]
+    # `mediana` ademas de `p50_ms`: R139 comprueba la forma del artefacto por el nombre generico, y
+    # `p50_ms` es el nombre del item. Publicar solo uno obliga al comprobador a saber cual de los
+    # dos
+    # es, y esa es la clase de acoplamiento que despues se rompe sin que nadie lo note.
+    artefacto["mediana"] = actual["mediana"]
+    artefacto["medido_ms"] = actual["mediana"]
+    artefacto["rango_pct"] = actual["rango_pct"]
+    artefacto["delta_minima_ms"] = actual["delta_minima_ms"]
+    artefacto["corridas"] = actual["corridas"]
+
+    antes = 2859.1
+    diferencia = antes - actual["mediana"]
+    artefacto["antes_ms"] = antes
+    artefacto["diferencia_ms"] = round(diferencia, 1)
+    _decidir_si_es_medible(artefacto, actual, diferencia)
+
+    # La comparacion honesta: contra el volcado, sobre LAS MISMAS tareas y en las dos unidades.
+    artefacto["referencia_del_volcado"] = _referencia_del_volcado(prompts)
+    return artefacto
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -270,49 +411,7 @@ def main(argv: list[str] | None = None) -> int:
                 proceso.kill()
                 proceso.wait(timeout=15)
 
-    artefacto = {
-        "generado_por": "scripts/measure-latencia-v90.py",
-        "reglas": "R3, R47, R70, R123, R139",
-        "protocolo": {
-            "repeticiones": REPETICIONES,
-            "calentamiento": CALENTAMIENTO,
-            "tareas_por_pasada": TAREAS,
-            "semilla": SEMILLA,
-            "intercalado": "una pasada de cada configuracion por turno (R3)",
-        },
-        "configuraciones": {},
-        "lectura": (
-            "se publica la MEDIANA de las cinco pasadas y el rango; no la mejor ni la ultima "
-            "(ADR 0097). Si la diferencia entre configuraciones esta por debajo de la delta minima "
-            "detectable, se escribe `no medible` y no se afirma mejora"
-        ),
-    }
-    for nombre, cfg in CONFIGURACIONES.items():
-        valores = medidas[nombre]
-        mediana = statistics.median(valores)
-        rango_pct = (max(valores) - min(valores)) / mediana * 100.0 if mediana else 0.0
-        artefacto["configuraciones"][nombre] = {
-            "descripcion": cfg["descripcion"],
-            "modelo": cfg["modelo"],
-            "corridas": [round(v, 1) for v in valores],
-            "mediana": round(mediana, 1),
-            "rango_pct": round(rango_pct, 2),
-            "delta_minima_ms": round(delta_minima(valores), 1),
-            "p50_de_cada_pasada": [round(d["p50"], 1) for d in detalles[nombre]],
-        }
-
-    # El p50 que usa el item (META_P50_MS = 1430) se calcula sobre la configuracion que corre hoy.
-    actual = artefacto["configuraciones"]["pool6_actual"]
-    artefacto["p50_ms"] = actual["mediana"]
-    artefacto["rango_pct"] = actual["rango_pct"]
-    artefacto["delta_minima_ms"] = actual["delta_minima_ms"]
-    artefacto["corridas"] = actual["corridas"]
-
-    antes = 2859.1
-    diferencia = antes - actual["mediana"]
-    artefacto["antes_ms"] = antes
-    artefacto["diferencia_ms"] = round(diferencia, 1)
-    _decidir_si_es_medible(artefacto, actual, diferencia)
+    artefacto = _construir_artefacto(medidas, detalles, prompts)
 
     destino = EJEMPLOS / "latencia-v90.json"
     destino.write_text(json.dumps(artefacto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -322,8 +421,16 @@ def main(argv: list[str] | None = None) -> int:
     print(f"escrito {destino.relative_to(RAIZ)}")
     print(
         f"  p50 {artefacto['p50_ms']} ms · rango {artefacto['rango_pct']} % · "
-        f"delta minima {artefacto['delta_minima_ms']} ms · medible: {artefacto['medible']}"
+        f"delta minima {artefacto['delta_minima_ms']} ms · "
+        f"{artefacto['direccion']} ({artefacto['diferencia_ms']:+.1f} ms)"
     )
+    ref = artefacto.get("referencia_del_volcado") or {}
+    if ref.get("disponible"):
+        print(
+            f"  contra el volcado sobre las mismas {ref['tareas']} tareas: "
+            f"{ref['p50_ms']} ms a {ref['tokens_medios_por_tarea']} tok/tarea "
+            f"= {ref['ms_por_token']} ms/token"
+        )
     return 0
 
 

@@ -124,6 +124,30 @@ CASOS: list[tuple[str, str, str, str]] = [
         "dos corridas y sin delta minima",
     ),
     (
+        "R139b",
+        # El caso que la regla prometia cazar y no cazaba: un empeoramiento de 6 858 ms declarado
+        # `no medible` con una delta minima de 461,8. Es el defecto real de la fase 3.
+        (
+            "cr._json_de_ejemplos = lambda *_a, **_k: {"
+            "'corridas': [9545.2, 9419.6, 9881.4, 9717.2, 9784.8], "
+            "'mediana': 9717.2, 'rango_pct': 4.75, 'delta_minima_ms': 461.8, "
+            "'diferencia_ms': -6858.1, 'medible': False, 'direccion': 'no medible'}"
+        ),
+        "_latencia_rango",
+        "declara `no medible` un empeoramiento de 6 858 ms (delta minima 461,8)",
+    ),
+    (
+        "R139c",
+        (
+            "cr._json_de_ejemplos = lambda *_a, **_k: {"
+            "'corridas': [1.0, 1.1, 0.9, 1.0, 1.05], "
+            "'mediana': 100.0, 'rango_pct': 4.75, 'delta_minima_ms': 10.0, "
+            "'diferencia_ms': 850.0, 'medible': True, 'direccion': 'empeora'}"
+        ),
+        "_latencia_rango",
+        "direccion incoherente: `empeora` con diferencia positiva",
+    ),
+    (
         "R140",
         "cr._json_de_ejemplos = lambda *_a, **_k: {'tabla_por_k': []}",
         "_consulta_adaptativa",

@@ -14,11 +14,42 @@ escribe **antes** de la primera llamada al modelo.
 
 | concepto | generaciones | celulas | estimado_min | real_min |
 | --- | ---: | ---: | ---: | ---: |
-| medida · 2 configuraciones × 5 repeticiones × 40 tareas | 400 | 2 | 20 | — |
-| calentamiento · 2 configuraciones × 5 repeticiones × 3 generaciones | 30 | 2 | 3 | — |
-| **total de la fase 3** | **430** | 2 | **23** | — |
+| medida · 2 configuraciones × 5 repeticiones × 40 tareas | 400 | 2 | 20 | 68 |
+| calentamiento · 2 configuraciones × 5 repeticiones × 3 generaciones | 30 | 2 | 3 | 5 |
+| **total de la fase 3** | **430** | 2 | **23** | **74** |
 
 **430 generaciones.** Bajo el techo de 500 de R124.
+
+El real son **74 minutos de reloj**: del arranque del primer servidor (08:43:01) al último artefacto
+escrito (09:57). De ellos, la medición pura son ~68 y el resto es la carga de los diez modelos (2,6 s
+cada uno) y un atasco de nueve minutos en la quinta pasada que la mediana absorbió.
+
+## El estimado estaba mal por un factor de 3, y se corrige con la cifra (R60)
+
+El estimado de 23 min se calculó con **10,7 tok/s** de un artefacto de la ronda 88. Medido antes de
+lanzar, en esta máquina y con este modelo:
+
+| qué | valor medido |
+| --- | ---: |
+| carga del modelo | **2,6 s** |
+| una generación con `max_tokens = 96` | **8 650 – 9 310 ms** |
+| coste por token | **90 – 97 ms/token** |
+
+**9 s por generación, no 0,6.** Los 10,7 tok/s del artefacto eran de otra máquina o de otra
+configuración de hilos; el número estaba en un fichero y **no describía este hardware**.
+
+| | estimado | real | error |
+| --- | ---: | ---: | --- |
+| minutos | 23 | ~67 | **×2,9** |
+| generaciones | 430 | 430 | ✔ (el conteo sí era correcto) |
+
+El conteo de generaciones —lo que R124 regula— era exacto. Lo que estaba mal era el **tiempo**, y por
+eso R124 pide generaciones y no minutos: un presupuesto de tiempo medido con el tok/s de otro equipo
+no acota nada.
+
+**Lo que costó**: se descubrió matando una corrida que parecía colgada a los 20 min. No estaba
+colgada: iba a 9 s por generación. El log tardó en dar la primera línea porque `stdout` estaba
+tamponado, así que «sin salida» y «colgado» parecían lo mismo. Arreglado con `PYTHONUNBUFFERED=1`.
 
 ### Por qué el total no se obtiene sumando los ejes
 

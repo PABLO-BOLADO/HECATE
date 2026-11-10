@@ -3,7 +3,7 @@
  "base": "v4.3.7 (be4845b)",
  "tickets_declarados": 78,
  "nota_de_conteo": "El reparto del §6 del prompt 90 suma 10 + 8 + 10 + 10 + 12 + 8 + 10 + 10 = 78 y enumera los tickets uno por uno; R132 declara 78 y este libro lo comprueba sumando.",
- "siguiente_fase": 3,
+ "siguiente_fase": 4,
  "fases": [
   {
    "id": 0,
@@ -83,11 +83,11 @@
     "T37",
     "T38"
    ],
-   "estado": "no_iniciado",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v90.md",
    "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
    "est_h": 7.75,
-   "real_h": null
+   "real_h": 3.0
   },
   {
    "id": 4,
@@ -381,28 +381,28 @@
   {
    "id": "T30",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/measure-latencia-v90.py",
    "estimado_h": 1.5
   },
   {
    "id": "T31",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/latencia-pool6-v90.json",
    "estimado_h": 1.0
   },
   {
    "id": "T32",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/latencia-pool2-v90.json",
    "estimado_h": 1.0
   },
   {
    "id": "T33",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contraste-p2-v90.md",
    "estimado_h": 0.5
   },
@@ -430,14 +430,14 @@
   {
    "id": "T37",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/latencia-v90.json",
    "estimado_h": 0.5
   },
   {
    "id": "T38",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v90.md",
    "estimado_h": 0.75
   },

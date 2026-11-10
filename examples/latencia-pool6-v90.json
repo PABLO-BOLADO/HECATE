@@ -1,0 +1,32 @@
+{
+  "generado_por": "scripts/measure-latencia-v90.py",
+  "reglas": "R3, R47, R123, R139",
+  "configuracion": "pool6_actual",
+  "descripcion": "la politica que corre hoy (constante qwen2.5-3b)",
+  "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "protocolo": {
+    "repeticiones": 5,
+    "calentamiento": 3,
+    "tareas_por_pasada": 40,
+    "semilla": 7,
+    "intercalado": "una pasada de cada configuracion por turno (R3)"
+  },
+  "corridas": [
+    9545.2,
+    9419.6,
+    9881.4,
+    9717.2,
+    9784.8
+  ],
+  "mediana": 9717.2,
+  "rango_pct": 4.75,
+  "delta_minima_ms": 461.8,
+  "p50_de_cada_pasada": [
+    9545.2,
+    9419.6,
+    9881.4,
+    9717.2,
+    9784.8
+  ],
+  "como_leerlo": "se publica la MEDIANA de las cinco pasadas; el rango es lo que el instrumento no puede distinguir (ADR 0097)"
+}

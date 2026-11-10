@@ -1,0 +1,86 @@
+{
+  "generado_por": "scripts/measure-latencia-v90.py",
+  "reconstruido_de": "C:/tmp/latencia-v90.log (las 10 pasadas medidas el 2026-11-10)",
+  "reglas": "R3, R47, R70, R123, R139",
+  "protocolo": {
+    "repeticiones": 5,
+    "calentamiento": 3,
+    "tareas_por_pasada": 40,
+    "semilla": 7,
+    "intercalado": "una pasada de cada configuracion por turno (R3)"
+  },
+  "configuraciones": {
+    "pool6_actual": {
+      "descripcion": "la politica que corre hoy (constante qwen2.5-3b)",
+      "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+      "corridas": [
+        9545.2,
+        9419.6,
+        9881.4,
+        9717.2,
+        9784.8
+      ],
+      "mediana": 9717.2,
+      "rango_pct": 4.75,
+      "delta_minima_ms": 461.8,
+      "p50_de_cada_pasada": [
+        9545.2,
+        9419.6,
+        9881.4,
+        9717.2,
+        9784.8
+      ],
+      "tokens_medios_por_tarea": 91.72,
+      "ms_por_token": 105.94
+    },
+    "pool2_llama": {
+      "descripcion": "la mejor celula con el juez vigente (fase 2)",
+      "modelo": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "corridas": [
+        8553.3,
+        8657.3,
+        8659.8,
+        8282.6,
+        8631.2
+      ],
+      "mediana": 8631.2,
+      "rango_pct": 4.37,
+      "delta_minima_ms": 377.2,
+      "p50_de_cada_pasada": [
+        8553.3,
+        8657.3,
+        8659.8,
+        8282.6,
+        8631.2
+      ],
+      "tokens_medios_por_tarea": 73.55,
+      "ms_por_token": 117.35
+    }
+  },
+  "referencia_del_volcado": {
+    "disponible": true,
+    "fuente": "examples/emergence-raw-v2.json (generacion original de la v3.6.0)",
+    "tareas": 40,
+    "p50_ms": 2970.4,
+    "tokens_medios_por_tarea": 23.73,
+    "ms_por_token": 125.2,
+    "nota": "la mediana se calcula sobre las MISMAS tareas que se acaban de medir, no sobre las 140 del artefacto publicado"
+  },
+  "lectura": "se publica la MEDIANA de las cinco pasadas y el rango. Si la diferencia esta DENTRO de la delta minima detectable se escribe `no medible`; si la supera, el item se mueve en la direccion medida, sea mejora o empeoramiento (R11)",
+  "p50_ms": 9717.2,
+  "mediana": 9717.2,
+  "medido_ms": 9717.2,
+  "rango_pct": 4.75,
+  "delta_minima_ms": 461.8,
+  "corridas": [
+    9545.2,
+    9419.6,
+    9881.4,
+    9717.2,
+    9784.8
+  ],
+  "antes_ms": 2859.1,
+  "diferencia_ms": -6858.1,
+  "medible": true,
+  "direccion": "empeora"
+}

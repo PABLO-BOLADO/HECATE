@@ -1,0 +1,32 @@
+{
+  "generado_por": "scripts/measure-latencia-v90.py",
+  "reglas": "R3, R47, R123, R139",
+  "configuracion": "pool2_llama",
+  "descripcion": "la mejor celula con el juez vigente (fase 2)",
+  "modelo": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+  "protocolo": {
+    "repeticiones": 5,
+    "calentamiento": 3,
+    "tareas_por_pasada": 40,
+    "semilla": 7,
+    "intercalado": "una pasada de cada configuracion por turno (R3)"
+  },
+  "corridas": [
+    8553.3,
+    8657.3,
+    8659.8,
+    8282.6,
+    8631.2
+  ],
+  "mediana": 8631.2,
+  "rango_pct": 4.37,
+  "delta_minima_ms": 377.2,
+  "p50_de_cada_pasada": [
+    8553.3,
+    8657.3,
+    8659.8,
+    8282.6,
+    8631.2
+  ],
+  "como_leerlo": "se publica la MEDIANA de las cinco pasadas; el rango es lo que el instrumento no puede distinguir (ADR 0097)"
+}
