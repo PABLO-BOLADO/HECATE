@@ -72,16 +72,18 @@ célula no cambia quién gana en ninguna de las 80 tareas de ese banco.
 
 ## El balance de la ronda, tras cinco fases
 
-| fase | Δ capacidad |
-| --- | ---: |
-| 1–3 | −3,02 |
-| 4 | 0,00 |
-| 5 | **+0,92** |
-| **balance** | **−2,10** sobre 68,92 |
+| fase | Δ aplicado | Δ medido y no aplicado |
+| --- | ---: | ---: |
+| 1–3 | 0,00 | −3,02 |
+| 4 | 0,00 | — |
+| 5 | **+0,92** | — |
+| **balance** | **+0,92** sobre 68,92 | −3,02 |
 
-Queda **−2,10**. Para llegar a R38 (+2,00) haría falta **+4,10** en las fases 6–7. El único ítem con
-ese margen es `tareas_compuestas_resueltas` (**+3,89** de margen, condición 0,029 → 0,53), y por sí
-solo no llega.
+Queda **+0,92**, no −2,10. Las fases 1–3 **midieron** que tres ítems valen 3,02 puntos menos de lo que
+la fórmula dice y **no los cobraron**; cobrarlos es `V90-1`. Para llegar a R38 (+2,00) con la cifra que
+lee el operador haría falta **+1,08** en las fases 6–7. El único ítem con ese margen es
+`tareas_compuestas_resueltas` (**+3,88** de margen, condición 0,029 → 0,53), y por sí solo no llega
+—además de que su coste son **generaciones**, fuera del presupuesto declarado.
 
 **Si las fases 6–7 no lo consiguen, se escribe el ADR de techo estructural (R46) y R38 no se mueve.**
 

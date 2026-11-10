@@ -46,22 +46,24 @@ Que se quede corta de forma moderada no lo desactiva: lo hace menos urgente, no 
 
 ## 5 · De dónde salieron los +0,93 y de dónde no
 
-| fase | lo que intentó | Δ |
-| --- | --- | ---: |
-| 1–3 | re-medir con los instrumentos correctos | **−3,02** |
-| 4 | el pool de 2 y la consulta adaptativa | **0,00** |
-| 5 | re-derivar los ítems que dependen del pool | **+0,92** |
-| | suma de las fases | **−2,10** |
-| | **base 68,92 → medida 69,85** | **+0,93** |
+| fase | lo que intentó | Δ aplicado | Δ medido y no aplicado |
+| --- | --- | ---: | ---: |
+| 1–3 | re-medir con los instrumentos correctos | **0,00** | −3,02 |
+| 4 | el pool de 2 y la consulta adaptativa | **0,00** | — |
+| 5 | recablear `cobertura_coste` con denominador que reproduce | **+0,92** | — |
+| 6 | auditar fuentes, contrastar P6, publicar los ejes | **0,00** | — |
+| | **base 68,92 → medida 69,85** | **+0,93** | |
 
-Las dos columnas **no cuadran, y no tienen que cuadrar**. La suma por fases mide **cuánto movió cada
-fase desde el cálculo del día anterior**, y ese cálculo cambiaba de valor al recablear ítems: al
-adoptar `eje-cobertura-v90.json` (fase 5), `tests_en_verde` y `supervivencia_al_fallo` (fase 0), el
-punto de partida de la fórmula no era el mismo. La resta contra la cifra publicada mide **cuánto se
-movió la cifra que lee el operador**, que es lo que R38 juzga.
+Las columnas cuadran ahora porque están separadas. La primera versión de esta tabla sumaba el −3,02 a
+la cifra como si se hubiera cobrado y daba −2,10, que no cuadra con la cifra publicada; la explicación
+que se escribió entonces —que el punto de partida de la fórmula había cambiado al recablear
+`tests_en_verde` y `supervivencia_al_fallo` en la fase 0— era falsa: la fase 0 solo añadió metadatos de
+`Procedencia` y esos dos ítems valían 1,000 y 0,833 antes y después.
 
-**La cifra que cuenta es +0,93.** Sumar las fases y presentar −2,10 como resultado de la ronda sería
-mezclar una atribución con una diferencia, que es lo que el §10 del prompt prohíbe.
+**La cifra que cuenta es +0,93, y viene entera de `cobertura_coste` (+0,9215).** Presentar −2,10 como
+resultado de la ronda sería mezclar una atribución con una diferencia, que es lo que el §10 del prompt
+prohíbe — y presentar −3,02 como una bajada ya pagada sería algo peor: cobrar una corrección que no se
+ha hecho.
 
 ## 6 · Lo que la ronda sí consiguió, aunque no sea la cifra
 

@@ -7,6 +7,126 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.8] - 2026-11-10
+
+> **La ronda 90 sube 0,93 por un solo concepto y mide 3,02 que no cobra.** No es una contradicción: es lo que cuesta
+> tener una cifra defendible. La capacidad pasa de **68,92** a **69,85** y **no alcanza R38**, que
+> pide `+2,00`: esto es un **parche**, no un minor, y el umbral **no se mueve**
+> ([ADR 0181](docs/adr/0181-techo-estructural.md), [ADR 0182](docs/adr/0182-release-decision.md)).
+>
+> **Lo que sube es una sola cosa, y su 100 % es coste.** `cobertura_coste` pasa de **0,441031** a
+> **0,671403** al recablearlo con **dos** células y con el denominador que **reproduce**: el `router`
+> publicado era `13,0678`, de la ronda 82, y re-medido da **13,3790**. Con el que reproduce la cifra
+> **baja** 0,016, y por eso es defendible. Las resueltas del banco **no cambian** (43 → 43) y los
+> tokens bajan 2 674: el tejido no resuelve más, resuelve igual gastando menos.
+>
+> **Y lo que se midió con instrumento correcto no se cobra.** Tres ítems estaban medidos con
+> instrumentos que los inflaban y al medirlos bien dieron menos: `calidad_del_banco` 0,5645 → **0,5265**,
+> `latencia_p50` 0,5002 → **0,1472**, `tokens_por_tarea` 0,743 → **0,4921**. P1, P2 y P3 quedan
+> **falsadas** y las tres bajadas se publican (R11). **Adoptarlas costaría −3,02 puntos y no se
+> adoptan**: `examples/policies-ab-v39.json` no se ha tocado, así que la fórmula sigue leyendo los
+> valores viejos. El precio queda escrito en `V90-1`, con su cifra, en vez de cobrado sin ablación.
+> Por eso el **+0,93 de la ronda es uno solo** —`cobertura_coste`, +0,9215— y no un balance de subidas
+> y bajadas: **7 de los 25 ítems (peso 0,25) siguen leyendo un instrumento retirado**, y eso se
+> declara en vez de maquillarse.
+
+### Añadido
+
+- **`python/hecate/runtime/consulta_adaptativa.py`** — el tamaño de la consulta lo decide una función
+  (`tamano_de_consulta`), no la constante `CONSULTADAS = 3`. Umbral **0,87**, techo **2**.
+  El umbral no se eligió por ser el máximo del total: se eligió por ser **el único que es máximo en
+  los dos bancos ciegos a la vez** (A: 0,87–1,00; B: 0,85–0,87), partidos por paridad del
+  `sha256` del identificador y **sellados antes de medir**.
+- **`scripts/measure-consulta-adaptativa-v90.py`** — tabla por `k`, barrido del umbral, **ablación**
+  y atribución por peldaños. Cero generaciones: lee el volcado de 840 respuestas.
+  Antes de construir la tabla **reproduce el pool de seis** (60 / 53 / 33 854) y se para si no cuadra.
+- **`scripts/build-pool-v90.py`** — el pool con roles: dos `activa`, tres `reserva`, una `retirada`.
+  R82 prohíbe recortar el sistema para subir la cifra: retirar cuatro células no es una mejora, es
+  una resta.
+- **`scripts/build-eje-cobertura-v90.py`** y **`build-eje-capacidad-v90.py`** — los ejes medidos a
+  **cuatro** tamaños de consulta, con **control negativo propio a cada tamaño**: el de la ronda 86 se
+  midió con `k = 3` y copiarlo sería un control que existe y no gobierna.
+- **`examples/eje-cobertura-v90.json`** — estado **0,671403**, curva completa y `el_denominador` con
+  los dos valores y el efecto de haber usado el que no reproducía.
+- **`examples/pool-v90.json`**, **`examples/consulta-adaptativa-v90.json`**,
+  **`examples/capacidad-remedida-v90.json`** (estudio, `entra_en_la_formula: false`).
+- **Cuatro abiertos nuevos en el backlog** (`V90-1`–`V90-4`), cada uno con su cifra, su dueño y su
+  criterio de cierre. El backlog queda en **8 de 15**, 0 huérfanos.
+
+### Reglas nuevas de la puerta (R135–R141)
+
+La puerta pasa de **113 a 120 pasos**, y los cuatro números viajan juntos (**120 / 115 / 113 / 108**). El cuarto se **deriva** (120 − 5 − 7): escrito a mano decía 107 y el hook ejecutó 108, tumbando el push de la fase 6.
+
+- **R135** · el tablero se ordena por margen × antigüedad, y la cabecera tiene fuente vieja.
+- **R136** · ningún ítem se alimenta de un instrumento retirado sin un ADR que lo declare.
+- **R137** · la antigüedad de cada fuente se **calcula**, no se escribe a mano.
+- **R138** · re-medir con otro instrumento declara los dos (`delta_del_instrumento` y
+  `delta_del_sistema`).
+- **R139** · la latencia se publica con **cinco** corridas, mediana, rango y **Δ mínima detectable**.
+- **R140** · el tamaño de la consulta lo decide una función, y hay una ablación que la puede falsar.
+- **R141** · la decisión de hardware lleva cifra y una recomendación explícita.
+
+### Corregido
+
+- **`_decidir_si_es_medible` escondía una bajada de 6 858 ms.** La condición `diferencia >= delta`
+  declaraba `no medible` un empeoramiento de 6 858 ms y dejaba el `p50` en 2 859. R139.4 prohíbe
+  afirmar una **mejora** por debajo del ruido; aplicado a una caída grande **esconde la bajada**, que
+  es lo que R11 prohíbe. Ahora usa `abs()` y publica `direccion`.
+- **R139 prometía cuatro comprobaciones y ejecutaba tres**: la cuarta (la aritmética) no corría, y por
+  eso el defecto anterior pasó en verde. La autoprueba pasa de **9 a 11** negativos detectados.
+- **`check-rules.py` estaba anclado a la ronda 89**: `LEDGER`, `presupuesto-generacion-v88.md` y
+  `cadencia-v89.md`. Durante toda la ronda 90 la puerta validaba el libro del año anterior. Ahora
+  deriva la ronda vigente del propio libro de obra.
+- **R124 sumaba ejes no aditivos**: `2 × 5 × 43` daba 1 770 donde el documento dice 430. Ahora lee una
+  fila `total` declarada.
+- **R136 acusaba a los vecinos** por una regex codiciosa; **R137 contaba 21 de 25 ítems**;
+  **R138 acusaba un artefacto que usa otro nombre de campo**; **R135 codificaba la afirmación del
+  prompt** en vez de la causa (ADR 0179). Las cuatro las encontró la puerta, no el diff.
+- **El libro de obra apuntaba a `docs/operations/`** tres artefactos que viven en `scripts/` y
+  `examples/`. Lo cazó R129 en el paso 107 del push, que es exactamente para lo que existe.
+
+### Medido, y no cobrado
+
+- **`capacidad_solo_tejido` sigue en 0,375.** Con `sintesis_por_tipo` daría **0,500** (+0,750), pero el
+  delta es **exactamente un paso** de la resolución (1/8), `p` sube de 0,7266 a **1,0** y falta la
+  ablación que R106 exige. Un número que sube mientras su evidencia desaparece no es una mejora.
+- **`calidad_del_banco` mide con un instrumento retirado.** La fórmula lee **0,5645** (juez de 1
+  componente) y la ronda midió **0,5265**. Cobrarlo cuesta **−0,154** y cambiar la base a mitad rompe
+  la comparabilidad: queda como `V90-1`.
+- **`cobertura_coste` premia consultar menos.** Su curva es **monótona decreciente** en `k` (0,8605 en
+  `k = 1` frente a 0,1743 en `k = 6`). Corregirlo exige reabrir el ADR 0118: queda como `V90-3`.
+- **El tejido pierde las cuatro categorías por nota** (−4,66 a −7,52 puntos, 20 tareas cada una). No
+  contradice que el pool de 2 resuelva **más** tareas: nota media y recuento de resueltas son dos
+  conceptos, y cada ítem lee el suyo.
+
+### Decidido
+
+- **Esperar, no comprar todavía.** La condición A del
+  [ADR 0061](docs/adr/0061-hardware-deferred.md) exige **cuatro** cosas a la vez y hay **dos**:
+  `interfaces_de_primera` **1,000** (pedía 0,60) y cascada **20,8 tok / 0,6002** (pedía ≤ 25,0 con
+  nota ≥ 0,60) sí; **capacidad 62,94 %** con los umbrales de `v4.1.0` frente a **80 %** no —y está
+  **1,80 puntos más lejos** que cuando se escribió el ADR— y **motor 8 de 14** tampoco. El overhead
+  medido en esta ronda (**35,94 ms** sobre una inferencia de **324 ms**, el 11 %) es un dato bueno y
+  **no es una de esas cuatro condiciones**: presentarlo como «la condición que lo aplazaba» era el
+  defecto, y está corregido en el ADR 0061 §«Consecuencias» de este mismo apartado.
+  La cuenta queda hecha para la **condición B**, que decide el titular: **~$360 → +3,33 puntos**
+  (`nodos_fisicos` 0,333 → 1,000), y deja `C3`/`C4` cerrados.
+- **R38 no se mueve.** Sigue en **+2,00** desde 68,92. Seis atajos se consideran y se descartan uno por
+  uno en `docs/operations/r38-v90.md`, y el más tentador —bajar el umbral— es el más destructivo.
+
+### Lo que sigue sin medirse, y es legal
+
+`medido: false` es un estado legal; repetirlo con la misma excusa no lo es (R124).
+
+| hueco | estado | quién lo cierra |
+| --- | --- | --- |
+| 21 etiquetas humanas | `0 de 21` | una persona (R125) |
+| calibración del juez (20 % de R84) | sin referencia humana | una persona |
+| segunda célula de 3B | no medida | ADR 0171 |
+| matriz A/B/C/D degenerada | 1 `Specialist` | R76 |
+| arm64 real | nunca compilado | las dos placas |
+| vía C | no medida | dos máquinas |
+
 ## [4.3.7] - 2026-11-09
 
 > **La ronda implementa la quinta capacidad del intersticio y descubre que no basta.** La capacidad se

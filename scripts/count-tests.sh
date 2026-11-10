@@ -258,16 +258,26 @@ VERIFY_STEPS="$(grep -cE '^[[:space:]]*section "' scripts/verify.sh || true)"
 [[ "$VERIFY_STEPS" =~ ^[0-9]+$ && "$VERIFY_STEPS" -gt 0 ]] ||
     die "scripts/verify.sh no tiene invocaciones de \`section\`"
 
-# Los pasos que quedan con SKIP_RUST=1 los declara el propio verify.sh en su línea de
-# STEP_TOTAL. Se lee de ahí en vez de restar un número fijo de pasos de Rust: si mañana se
-# añade otro paso que dependa del toolchain, la resta se quedaría corta en silencio.
-VERIFY_STEPS_NO_RUST="$(
-    grep -oE 'SKIP_RUST" == "1" \]\] && STEP_TOTAL=[0-9]+' scripts/verify.sh |
-        grep -oE '[0-9]+$' ||
-        true
-)"
-[[ "$VERIFY_STEPS_NO_RUST" =~ ^[0-9]+$ ]] ||
-    die "scripts/verify.sh no declara STEP_TOTAL para SKIP_RUST=1"
+# Los pasos que quedan con SKIP_RUST=1 los deriva el propio verify.sh: `STEP_TOTAL` menos
+# `STEPS_DE_RUST`. Se leen las dos constantes y se hace la resta aqui.
+#
+# **Ronda 90 · esta linea buscaba un literal y dejo de encontrarlo.** Antes era
+# `grep -oE 'SKIP_RUST" == "1" \]\] && STEP_TOTAL=[0-9]+'`, y al convertir el total parcial en una
+# resta (para que no se quedara atras, que es lo que tumbo el push de la fase 6) el grep se quedo sin
+# nada y **tumbo la cascada de metricas entera** con «verify.sh no declara STEP_TOTAL para SKIP_RUST=1».
+# Un extractor que depende de la FORMA de la linea se rompe en cuanto la linea mejora; se lee el dato,
+# no la forma. Y de paso se comprueba que el total declarado es el que de verdad hay: si alguien anade
+# un paso y no lo cuenta, salta aqui en vez de en el `[N/N]` de la salida.
+STEPS_TOTAL_DECLARADO="$(grep -oE '^STEP_TOTAL=[0-9]+' scripts/verify.sh | grep -oE '[0-9]+$' || true)"
+[[ "$STEPS_TOTAL_DECLARADO" =~ ^[0-9]+$ ]] ||
+    die "scripts/verify.sh no declara STEP_TOTAL=<numero> en una linea propia"
+if [[ "$STEPS_TOTAL_DECLARADO" -ne "$VERIFY_STEPS" ]]; then
+    die "verify.sh declara STEP_TOTAL=$STEPS_TOTAL_DECLARADO y tiene $VERIFY_STEPS invocaciones de section"
+fi
+STEPS_DE_RUST="$(grep -oE '^STEPS_DE_RUST=[0-9]+' scripts/verify.sh | grep -oE '[0-9]+$' || true)"
+[[ "$STEPS_DE_RUST" =~ ^[0-9]+$ ]] ||
+    die "scripts/verify.sh no declara STEPS_DE_RUST=<numero> en una linea propia"
+VERIFY_STEPS_NO_RUST=$((STEPS_TOTAL_DECLARADO - STEPS_DE_RUST))
 if [[ "$VERIFY_STEPS_NO_RUST" -ge "$VERIFY_STEPS" ]]; then
     die "SKIP_RUST=1 no puede dejar más pasos ($VERIFY_STEPS_NO_RUST) que la verificación completa ($VERIFY_STEPS)"
 fi

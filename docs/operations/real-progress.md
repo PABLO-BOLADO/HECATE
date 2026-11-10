@@ -19,10 +19,13 @@
 > estructural en software queda declarado en [ADR 0181](../adr/0181-techo-estructural.md) y **el
 > umbral de R38 no se mueve**: sigue en **+2,00** desde 68,92.
 >
-> **El +0,93 es el neto de subir 3,95 y bajar 3,02 a propósito.** Las fases 1–3 costaron 3,02 puntos
-> porque tres ítems estaban medidos con instrumentos que los inflaban: al medirlos bien bajaron
+> **El +0,93 viene ENTERO de un ítem, y 3,02 puntos se midieron sin cobrarse.** Las fases 1–3
+> midieron tres ítems con el instrumento correcto y dieron menos de lo que la fórmula decía
 > (`calidad_del_banco` 0,5645 → 0,5265 · `latencia_p50` 0,5002 → 0,1472 · `tokens_por_tarea`
-> 0,743 → 0,4921). Es el precio de tener una cifra defendible y se pagó a propósito (R11).
+> 0,743 → 0,4921). **No se cobraron**: `examples/policies-ab-v39.json` no se ha tocado en toda la
+> ronda, así que la fórmula sigue leyendo los valores viejos y los tres aparecen abajo con su valor
+> antiguo. Adoptarlos cuesta **−3,02** y es `V90-1`, con su precio escrito. Se publican los valores
+> reales (R11) y se declara la deuda en vez de contar una bajada que nadie pagó.
 >
 > **Lo que sube es una sola cosa y está medido por qué.** `cobertura_coste` pasa de **0,441031** a
 > **0,671403** (+0,9215 puntos) al recablearlo con **dos** células y con el denominador que

@@ -144,12 +144,19 @@ Costó una corrida: se mató una medición que parecía colgada a los 20 min y n
 | **P2** | `p50 ≤ 2 400 ms` | 9 717,2 | **−2,118** |
 | **P3** | tokens a estado ≥ 0,90 | 0,4921 | **−0,752** |
 
-**Las tres predicciones que el enunciado daba por buenas cuestan, juntas, −3,02 puntos.** La ruta A
-del prompt se apoyaba en que re-medir subiría la cifra; re-medir con el instrumento correcto la baja,
-porque el instrumento anterior estaba **inflando** tres ítems a la vez.
+**Las tres predicciones que el enunciado daba por buenas valen, juntas, −3,02 puntos** si se adoptan
+los valores re-medidos. La ruta A del prompt se apoyaba en que re-medir subiría la cifra; re-medir con
+el instrumento correcto da menos, porque el instrumento anterior estaba **inflando** tres ítems a la vez.
+
+**Y aquí se miden, no se cobran.** La fórmula sigue leyendo `examples/policies-ab-v39.json`, que no se
+ha tocado: `latencia_p50` sigue en **0,500**, `tokens_por_tarea` en **0,743** y `calidad_del_banco` en
+**0,565** dentro de la cuenta. **La cifra no baja en esta fase**; lo que se gana es saber cuánto vale la
+corrección, y ese precio queda escrito en `V90-1`. Cobrarla exige declarar el cambio de instrumento sin
+reabrir el ADR 0097 (R14) y rompe la comparabilidad a mitad de ronda.
 
 **Es el resultado más importante de la ronda y va en contra de su premisa.** Que se haya podido medir y
-publicar es lo que la ronda 90 aporta: la cifra baja porque por fin se mide lo que dice medir.
+publicar es lo que la ronda 90 aporta: ahora se sabe cuánto miente la cifra y se dice, aunque no se
+cobre todavía.
 
 ## La puerta
 

@@ -69,9 +69,10 @@ no es un defecto: si leyera lo consumido, un sistema que consulta cien células 
 su respuesta empeorara (ADR 0118). La separación la dejó escrita la fase 3 en
 `unidad-de-tokens-v90.md`.
 
-**Consecuencia declarada:** la ronda sigue en **68,92** tras esta fase. Las fases 1–3 dejaron
-**−3,02**; la 4 añade **0,00**. Las fases 5–7 son las que tienen que mover la cifra, y si no lo
-consiguen se escribe el ADR de techo estructural (R46) **sin mover R38**.
+**Consecuencia declarada:** la ronda sigue en **68,92** tras esta fase. Las fases 1–3 **midieron**
+**−3,02** y **no lo cobraron** —la fórmula sigue leyendo el instrumento retirado, que es `V90-1`—; la 4
+añade **0,00**. Las fases 5–7 son las que tienen que mover la cifra, y si no lo consiguen se escribe el
+ADR de techo estructural (R46) **sin mover R38**.
 
 ## 6 · Lo que la fase NO consigue
 

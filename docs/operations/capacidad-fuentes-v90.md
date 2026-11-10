@@ -59,10 +59,16 @@ declarado, tiene ADR, y el coste de corregirlo está medido (§4).
 | `tokens_por_tarea` | 0,743 | 0,4921 (pool de 2, fase 3) | −0,075 |
 | `latencia_p50` | 0,500 | 0,1472 (fase 3, R139) | **−2,118** |
 
-Los tres juntos costarían **−2,35 puntos**. `latencia_p50` y `tokens_por_tarea` **ya se cobraron** en
-la fase 3 (es el −3,02 de las fases 1–3); el que queda sin cobrar es `calidad_del_banco`, cuyo coste
-es **−0,154** y cuya razón para no cobrarlo está en `capacidad-item-por-item-v90.md` §3: cambiar la
-base a mitad de ronda rompe la comparabilidad.
+Los tres juntos costarían **−2,35 puntos**, y **ninguno de los tres se ha cobrado**. La fórmula sigue
+leyendo `examples/policies-ab-v39.json`, que no se ha tocado en toda la ronda: `latencia_p50` sigue en
+**0,500**, `tokens_por_tarea` en **0,743** y `calidad_del_banco` en **0,565**. Decir que los dos
+primeros «ya se cobraron en la fase 3» era falso, y una lectura del código lo desmiente en una línea
+(`python scripts/compute-capacity.py` imprime esos tres valores).
+
+Lo que se decidió en la fase 3 fue **no cobrarlos**, no cobrarlos: adoptar `latencia_p50` y
+`tokens_por_tarea` exige declarar el cambio de instrumento sin reabrir el ADR 0097 (R14), y adoptar
+`calidad_del_banco` cuesta **−0,154** y rompe la comparabilidad a mitad de ronda
+(`capacidad-item-por-item-v90.md` §3). Los tres quedan como **`V90-1`**, con su precio escrito.
 
 **No es un hueco rellenado: es una deuda con su número.**
 

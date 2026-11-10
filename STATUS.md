@@ -23,9 +23,9 @@
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **120**, all green | `scripts/verify.sh` |
-| Documents | **748** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **757** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
-| Published version | **4.3.7** | `[workspace.package] version` in `Cargo.toml` |
+| Published version | **4.3.8** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **4.4.0** | derived from the above; `docs/roadmap.md` has to agree |
 
 The difference between 883 and 877 is not rounding: it is the 6 tests in
