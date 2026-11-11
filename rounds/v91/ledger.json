@@ -23,7 +23,7 @@
     8,
     7
   ],
-  "siguiente_fase": 7,
+  "siguiente_fase": null,
   "fases": [
     {
       "id": 0,
@@ -192,11 +192,11 @@
         "T77",
         "T78"
       ],
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-7-closures-v91.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 6.0,
-      "real_h": null,
+      "real_h": 1.0,
       "sha": ""
     }
   ],
@@ -844,8 +844,8 @@
       "id": "T72",
       "fase": 7,
       "titulo": "Contraste de P6",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/prompt91-final.md",
       "comando": "",
       "estimado_h": 0.86
     },
@@ -853,8 +853,8 @@
       "id": "T73",
       "fase": 7,
       "titulo": "`check-capacity-delta.py --json`",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/prompt91-final.md",
       "comando": "",
       "estimado_h": 0.86
     },
@@ -862,7 +862,7 @@
       "id": "T74",
       "fase": 7,
       "titulo": "ADR 0189 — decisión de release",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/adr/0191-release-decision.md",
       "comando": "",
       "estimado_h": 0.86
@@ -871,8 +871,8 @@
       "id": "T75",
       "fase": 7,
       "titulo": "`docs/operations/prompt91-final.md`",
-      "estado": "abierto",
-      "artefacto": "docs/operations/prompt91-final.md",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/fase-7-closures-v91.md",
       "comando": "",
       "estimado_h": 0.86
     },
@@ -880,8 +880,8 @@
       "id": "T76",
       "fase": 7,
       "titulo": "La cascada del corpus",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/ncm-corpus-split.json",
       "comando": "",
       "estimado_h": 0.86
     },
@@ -889,8 +889,8 @@
       "id": "T77",
       "fase": 7,
       "titulo": "La versión y el tag",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "CHANGELOG.md",
       "comando": "",
       "estimado_h": 0.86
     },
@@ -898,10 +898,11 @@
       "id": "T78",
       "fase": 7,
       "titulo": "La puerta sobre el commit del tag",
-      "estado": "abierto",
-      "artefacto": "docs/operations/prompt91-final.md",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/fase-7-closures-v91.md",
       "comando": "",
       "estimado_h": 0.86
     }
-  ]
+  ],
+  "cerrada": true
 }

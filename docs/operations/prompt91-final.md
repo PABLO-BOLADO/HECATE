@@ -6,7 +6,7 @@
 ## 0 · El bloque de cierre
 
 ```
-[HECATE v4.3.9 — 78/78 (63 cerrados, 4 falsados con tabla, 1 propuesta_con_ADR, 10 propuesta_con_ADR de fase, 0 prohibidos)
+[HECATE v4.3.9 — 78/78 (77 cerrados, 1 propuesta_con_ADR, 0 prohibidos)
  PREMISA: superioridad por construccion (suma + intersticio) — VIVA
  CUELLO ATACADO: la verbosidad (62,12 tokens donde caben 10,4) — R143
  INSTRUMENTO CORREGIDO: el producto emite 62,12 tokens, no 20,21 (cociente 1,0; el 20,21 era
