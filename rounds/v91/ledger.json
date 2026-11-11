@@ -23,7 +23,7 @@
     8,
     7
   ],
-  "siguiente_fase": 2,
+  "siguiente_fase": 3,
   "fases": [
     {
       "id": 0,
@@ -86,11 +86,11 @@
         "T31",
         "T32"
       ],
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-2-closures-v91.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 10.0,
-      "real_h": null,
+      "real_h": 1.5,
       "sha": ""
     },
     {
@@ -376,8 +376,8 @@
       "id": "T20",
       "fase": 2,
       "titulo": "El presupuesto declarado (R124)",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/presupuesto-generacion-v91.md",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -385,8 +385,8 @@
       "id": "T21",
       "fase": 2,
       "titulo": "La longitud de la referencia",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/verbosidad-analisis-v91.json",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -394,8 +394,8 @@
       "id": "T22",
       "fase": 2,
       "titulo": "La longitud de las respuestas, por célula",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/verbosidad-analisis-v91.json",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -403,8 +403,8 @@
       "id": "T23",
       "fase": 2,
       "titulo": "¿Dónde está la cifra?",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/verbosidad-analisis-v91.json",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -412,8 +412,8 @@
       "id": "T24",
       "fase": 2,
       "titulo": "El coste de la verbosidad, por categoría",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/verbosidad-analisis-v91.json",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -421,8 +421,8 @@
       "id": "T25",
       "fase": 2,
       "titulo": "La correlación nota/tokens, con su cifra",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/juez-verbosidad-v91.json",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -430,8 +430,8 @@
       "id": "T26",
       "fase": 2,
       "titulo": "El formato corto, diseñado",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/formato-corto-v91.md",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -439,7 +439,7 @@
       "id": "T27",
       "fase": 2,
       "titulo": "Las 140 generaciones con el formato corto",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "examples/verbosidad-corto-v91.json",
       "comando": "",
       "estimado_h": 0.77
@@ -448,8 +448,8 @@
       "id": "T28",
       "fase": 2,
       "titulo": "Contraste de P1",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/formato-corto-v91.md",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -457,8 +457,8 @@
       "id": "T29",
       "fase": 2,
       "titulo": "La nota con el formato corto",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/verbosidad-v91.json",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -466,8 +466,8 @@
       "id": "T30",
       "fase": 2,
       "titulo": "La tercera variante: corto CON razonamiento",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/formato-corto-v91.md",
       "comando": "",
       "estimado_h": 0.77
     },
@@ -475,7 +475,7 @@
       "id": "T31",
       "fase": 2,
       "titulo": "`examples/verbosidad-v91.json`",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "examples/verbosidad-v91.json",
       "comando": "",
       "estimado_h": 0.77
@@ -484,7 +484,7 @@
       "id": "T32",
       "fase": 2,
       "titulo": "Consolidar Fase 2",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-2-closures-v91.md",
       "comando": "",
       "estimado_h": 0.77

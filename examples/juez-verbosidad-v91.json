@@ -1,0 +1,63 @@
+{
+  "generado_por": "scripts/juzga-verbosidad-v91.py",
+  "reglas": "R84, R111, R138, R143",
+  "juez": "TaskJudge de tres componentes (el vigente, R138)",
+  "n": 840,
+  "nota_media": 0.438,
+  "tokens_medios": 40.3,
+  "correlaciones": {
+    "nota_vs_tokens": {
+      "pearson": 0.1082,
+      "t": 3.15,
+      "p": 0.001625,
+      "significativo": true
+    },
+    "correccion_vs_tokens": {
+      "pearson": -0.1305,
+      "t": -3.81,
+      "p": 0.000139,
+      "significativo": true
+    },
+    "razonamiento_vs_tokens": {
+      "pearson": 0.5118,
+      "t": 17.24,
+      "p": 0.0,
+      "significativo": true
+    }
+  },
+  "por_celula": {
+    "llama-3.2-3b": {
+      "n": 140,
+      "tokens_medios": 41.33,
+      "nota_media": 0.5849
+    },
+    "qwen2.5-0.5b": {
+      "n": 140,
+      "tokens_medios": 31.74,
+      "nota_media": 0.4413
+    },
+    "qwen2.5-3b": {
+      "n": 140,
+      "tokens_medios": 20.21,
+      "nota_media": 0.487
+    },
+    "qwen2.5-coder-0.5b": {
+      "n": 140,
+      "tokens_medios": 30.67,
+      "nota_media": 0.4131
+    },
+    "smollm2-135m": {
+      "n": 140,
+      "tokens_medios": 75.84,
+      "nota_media": 0.3128
+    },
+    "smollm2-360m": {
+      "n": 140,
+      "tokens_medios": 42.02,
+      "nota_media": 0.3886
+    }
+  },
+  "veredicto": "la nota SI premia la longitud",
+  "separacion_de_causas": "y el premio viene del componente de RAZONAMIENTO, no de la correccion: la correccion no sube con los tokens",
+  "aviso": "el volcado NO es el producto (lleva un system de brevedad que el producto no manda). Lo que se mide aqui es la ESTRUCTURA del juez, no la del sistema"
+}

@@ -1,0 +1,3112 @@
+{
+  "generado_por": "scripts/measure-verbosidad-v91.py",
+  "reglas": "R3, R47, R106, R123, R124, R143",
+  "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "max_tokens": 64,
+  "semilla": 7,
+  "calentamiento": 3,
+  "completo": true,
+  "variantes": {
+    "larga": {
+      "descripcion": "el producto: sin mensaje de sistema",
+      "mensaje_de_sistema": null,
+      "filas": [
+        {
+          "tarea": "m01",
+          "respuesta": "2 + 2 es igual a 4.",
+          "tokens": 11,
+          "ms": 1031.2
+        },
+        {
+          "tarea": "m02",
+          "respuesta": "7 por 6 es igual a 42.",
+          "tokens": 12,
+          "ms": 1321.2
+        },
+        {
+          "tarea": "m03",
+          "respuesta": "La raíz cuadrada de 144 es 12.",
+          "tokens": 18,
+          "ms": 1981.3
+        },
+        {
+          "tarea": "m04",
+          "respuesta": "100 menos 37 é igual a 63.",
+          "tokens": 15,
+          "ms": 1560.8
+        },
+        {
+          "tarea": "m05",
+          "respuesta": "15 dividido entre 3 é igual a 5.",
+          "tokens": 14,
+          "ms": 1395.0
+        },
+        {
+          "tarea": "m06",
+          "respuesta": "El 20 por ciento de 250 se calcula de la siguiente manera:\n\n\\( 20\\% \\) de \\( 250 \\) = \\( 0.20 \\times 250 \\) = \\( 50 \\)\n\nPor lo tanto, el",
+          "tokens": 64,
+          "ms": 6112.4
+        },
+        {
+          "tarea": "m07",
+          "respuesta": "Primero, resolvemos la multiplicación: 4 por 2, lo que da 8.\n\nLuego, sumamos 3 a 8, lo que da 11.\n\nPor lo tanto, 3 más 4 por 2 es igual a 11.",
+          "tokens": 60,
+          "ms": 5715.0
+        },
+        {
+          "tarea": "m08",
+          "respuesta": "El perímetro de un cuadrado se calcula sumando todos sus lados. Como todos los lados de un cuadrado son iguales, si uno de los lados mide 5 unidades, el perímetro será:\n\n\\[ 5 + 5 + 5 + 5 = 4",
+          "tokens": 64,
+          "ms": 6295.3
+        },
+        {
+          "tarea": "m09",
+          "respuesta": "El área de un rectángulo se calcula multiplicando la longitud por la altura. En este caso, el rectángulo tiene una longitud de 7 unidades y una altura de 4 unidades.\n\nPor lo tanto, el área es:\n\n\\[ \\text{Área} = \\text{longitud} \\",
+          "tokens": 64,
+          "ms": 6137.9
+        },
+        {
+          "tarea": "m10",
+          "respuesta": "2 elevado a 10 es igual a 1024.",
+          "tokens": 17,
+          "ms": 1694.9
+        },
+        {
+          "tarea": "m11",
+          "respuesta": "17 + 25 é 42.",
+          "tokens": 12,
+          "ms": 1234.6
+        },
+        {
+          "tarea": "m12",
+          "respuesta": "9 por 9 es igual a 81.",
+          "tokens": 12,
+          "ms": 1274.6
+        },
+        {
+          "tarea": "m13",
+          "respuesta": "1000 menos 1 es igual a 999.",
+          "tokens": 16,
+          "ms": 1583.4
+        },
+        {
+          "tarea": "m14",
+          "respuesta": "La mitad de 84 es 42.",
+          "tokens": 13,
+          "ms": 1356.5
+        },
+        {
+          "tarea": "m15",
+          "respuesta": "El 10 por ciento de 90 se calcula multiplicando 90 por 0.1 (ya que el 10 por ciento equivale a 0.1 en números decimales).\n\n90 * 0.1 = 9\n\nPor lo tanto, el",
+          "tokens": 64,
+          "ms": 6162.3
+        },
+        {
+          "tarea": "m16",
+          "respuesta": "45 dividido entre 9 é igual a 5.",
+          "tokens": 14,
+          "ms": 1526.8
+        },
+        {
+          "tarea": "m17",
+          "respuesta": "13 + 29 é 42.",
+          "tokens": 12,
+          "ms": 1247.6
+        },
+        {
+          "tarea": "m18",
+          "respuesta": "El área de un triángulo se calcula utilizando la fórmula:\n\n\\[ \\text{Área} = \\frac{1}{2} \\times \\text{base} \\times \\text{altura} \\]\n\nDado que la base es 6 y la altura es 4, podemos",
+          "tokens": 64,
+          "ms": 6002.5
+        },
+        {
+          "tarea": "m19",
+          "respuesta": "7 + 8 + 9 = 24",
+          "tokens": 12,
+          "ms": 1254.8
+        },
+        {
+          "tarea": "m20",
+          "respuesta": "200 dividido entre 8 é igual a 25.",
+          "tokens": 16,
+          "ms": 1640.0
+        },
+        {
+          "tarea": "c01",
+          "respuesta": "Claro, aquí tienes un bucle `for` en Python que itera desde 0 hasta 9:\n\n```python\nfor i in range(10):\n    print(i)\n```\n\nEste código imprimirá los números del 0 al 9 en la consola.",
+          "tokens": 58,
+          "ms": 5444.7
+        },
+        {
+          "tarea": "c02",
+          "respuesta": "En Rust, las constantes se declaran utilizando la palabra clave `const`. Rust permite declarar constantes tanto en el código fuente como en el código de bibliotecas. Las constantes pueden ser de tipos primitivos, structs, enums, o funciones. Aquí te muestro algunos ejemp",
+          "tokens": 64,
+          "ms": 6149.2
+        },
+        {
+          "tarea": "c03",
+          "respuesta": "En Python, una función é una sección de código que se puede ejecutar repetidamente. Se define utilizando la palabra clave `def`. Aquí te muestro un ejemplo básico de cómo se define una función en Python:\n\n```python\ndef nombre_de_la_funcion(parametros):\n    # Código que se",
+          "tokens": 64,
+          "ms": 5894.0
+        },
+        {
+          "tarea": "c04",
+          "respuesta": "Para abrir un archivo en Python para lectura, puedes usar la función `open()` y luego leer el archivo con la función `read()`. Aquí tienes un ejemplo básico:\n\n```python\n# Nombre del archivo que deseas abrir\nfilename = 'miarchivo.txt'\n\n# Abrir el archivo en modo lectura",
+          "tokens": 64,
+          "ms": 6072.6
+        },
+        {
+          "tarea": "c05",
+          "respuesta": "En Rust, un vector (también conocido como arreglo en Rust) se declara utilizando el tipo `Vec<T>`, donde `T` es el tipo de los elementos del vector. Rust proporciona un tipo de dato `Vec` que es un arreglo dinámico, lo que significa que puede cre",
+          "tokens": 64,
+          "ms": 5933.7
+        },
+        {
+          "tarea": "c06",
+          "respuesta": "En Python, un bucle `while` se escribe de la siguiente manera:\n\n```python\nwhile condición:\n    # Código que se ejecutará mientras la condición sea verdadera\n    # ...\n```\n\nAquí hay un ejemplo de cómo usar un bucle `while` en Python:\n\n```python",
+          "tokens": 64,
+          "ms": 5907.1
+        },
+        {
+          "tarea": "c07",
+          "respuesta": "En Python, puedes imprimir por pantalla usando la función `print()`. Aquí tienes algunos ejemplos de cómo hacerlo:\n\n1. Imprimir un texto simple:\n```python\nprint(\"Hola, mundo!\")\n```\n\n2. Imprimir múltiples valores separados por espacios:\n```python\nprint(\"",
+          "tokens": 64,
+          "ms": 5999.6
+        },
+        {
+          "tarea": "c08",
+          "respuesta": "Una lista por comprensión en Python es una forma concisa de crear listas. Se basa en una sintaxis compacta que permite crear listas a partir de una secuencia o una colección de datos. Aquí tienes un ejemplo básico de cómo se escribe una lista por comprensión en Python",
+          "tokens": 64,
+          "ms": 6005.4
+        },
+        {
+          "tarea": "c09",
+          "respuesta": "En Rust, un \"match\" se utiliza para realizar una serie de operaciones basadas en el valor de una variable. Es una estructura de control que permite realizar diferentes acciones en función de la condición de una expresión.\n\nAquí tienes un ejemplo básico de cómo se escribe un match en Rust:\n\n```",
+          "tokens": 64,
+          "ms": 6019.6
+        },
+        {
+          "tarea": "c10",
+          "respuesta": "En Rust, una struct é uma estrutura de dados que pode conter múltiplos campos. Para declarar uma struct, você usa o comando `struct` seguido pelo nome da struct e um parêntesis que contém os campos da struct. Aqui está um exemplo simples:\n\n```rust",
+          "tokens": 64,
+          "ms": 6223.0
+        },
+        {
+          "tarea": "c11",
+          "respuesta": "Para declarar un diccionario vacío en Python, simplemente utiliza la siguiente sintaxis:\n\n```python\nmi_diccionario = {}\n```\n\nO también puedes hacerlo de la siguiente manera, que es equivalente:\n\n```python\nmi_diccionario = dict()\n```\n\nAmbas formas crearán un",
+          "tokens": 64,
+          "ms": 6027.1
+        },
+        {
+          "tarea": "c12",
+          "respuesta": "En Rust, el tipo de retorno de una función se anota directamente después del tipo de la función y precedido por umlaut `->`. El tipo de retorno indica el tipo de valor que la función devuelve.\n\nAquí hay algunos ejemplos para ilustrar cómo anotar el tipo de retorno",
+          "tokens": 64,
+          "ms": 5955.0
+        },
+        {
+          "tarea": "c13",
+          "respuesta": "En Python, puedes capturar excepciones utilizando bloques `try` y `except`. Este es un patrón fundamental para manejar errores y evitar que tu programa se bloquee si una excepción se lanza.\n\nAquí tienes un ejemplo básico:\n\n```python\ntry:\n    # Código que puede lanzar",
+          "tokens": 64,
+          "ms": 6222.6
+        },
+        {
+          "tarea": "c14",
+          "respuesta": "En Rust, puedes declarar un tipo como opcional utilizando el tipo `Option`. Este tipo permite que un valor pueda ser `Some` (con un valor) o `None` (sin valor). Aquí te muestro cómo se declara un tipo opcional en Rust:\n\n```rust\nuse std::",
+          "tokens": 64,
+          "ms": 6081.3
+        },
+        {
+          "tarea": "c15",
+          "respuesta": "En Python, puedes obtener la longitud de una lista utilizando la función `len()`. Esta función devuelve el número de elementos en la lista.\n\nAquí tienes un ejemplo de cómo usarla:\n\n```python\nmi_lista = [1, 2, 3, 4, 5]\nlongitud_lista = len",
+          "tokens": 64,
+          "ms": 6205.6
+        },
+        {
+          "tarea": "c16",
+          "respuesta": "Para sumar una lista de números en Python, puedes utilizar la función `sum()` de Python, que toma una lista como argumento e devuelve la suma de todos los elementos de la lista. Aquí tienes un ejemplo de cómo hacerlo:\n\n```python\n# Lista de números\nnumeros = [1,",
+          "tokens": 64,
+          "ms": 6123.1
+        },
+        {
+          "tarea": "c17",
+          "respuesta": "Para invertir una lista en Python, puedes usar diferentes métodos. Aquí te presento tres formas comunes:\n\n1. Usando slicing:\n\n```python\noriginal_list = [1, 2, 3, 4, 5]\ninverted_list = original_list[::-1]\nprint(inverted_list",
+          "tokens": 64,
+          "ms": 5984.6
+        },
+        {
+          "tarea": "c18",
+          "respuesta": "Para ordenar una lista en Python, você pode usar várias funções e métodos. Aqui estão algumas das maneiras mais comuns de ordenar uma lista:\n\n1. **Usando a função `sorted()`**:\n   - A função `sorted()` retorna uma nova lista ordenada, mantendo a lista",
+          "tokens": 64,
+          "ms": 6171.6
+        },
+        {
+          "tarea": "c19",
+          "respuesta": "En Python, el bloque `if-else` se escribe de la siguiente manera:\n\n```python\nif condición:\n    # código a ejecutar si la condición es verdadera\nelse:\n    # código a ejecutar si la condición es falsa\n```\n\nAquí hay un ejemplo para il",
+          "tokens": 64,
+          "ms": 6126.7
+        },
+        {
+          "tarea": "c20",
+          "respuesta": "En Python, no hay una forma directa de escribir un \"comentario\" como tal, ya que Python no interpreta los comentarios. Los comentarios en Python se escriben para ayudar a los desarrolladores a entender el código y no se ejecutan. Los comentarios en Python se escriben utilizando el símb",
+          "tokens": 64,
+          "ms": 6190.7
+        },
+        {
+          "tarea": "k01",
+          "respuesta": "La capital de Francia es París.",
+          "tokens": 10,
+          "ms": 1235.8
+        },
+        {
+          "tarea": "k02",
+          "respuesta": "El planeta más grande del sistema solar es Júpiter.",
+          "tokens": 15,
+          "ms": 1587.4
+        },
+        {
+          "tarea": "k03",
+          "respuesta": "El Tratado de Roma, que estableció la Comunidad Económica Europea (CEE), se firmó en el año 1957. Es más específico y se firmó el 17 de marzo de 1957, en la ciudad de Roma, Italia.",
+          "tokens": 62,
+          "ms": 5823.2
+        },
+        {
+          "tarea": "k04",
+          "respuesta": "El río más largo de África es el Nilo, que tiene una longitud aproximada de 6,650 kilómetros (4,130 millas). El Nilo fluye principalmente a través de África, con sus principales afluentes en el norte de África, específ",
+          "tokens": 64,
+          "ms": 5873.4
+        },
+        {
+          "tarea": "k05",
+          "respuesta": "El Quijote fue escrito por Miguel de Cervantes Saavedra. Es considerado uno de los libros más importantes y influyentes de la literatura española y mundial.",
+          "tokens": 40,
+          "ms": 3890.9
+        },
+        {
+          "tarea": "k06",
+          "respuesta": "La capital de Japón es Tokio (Tokio en japonés).\n\nTokio es la ciudad más grande y poblada de Japón, y también es el centro político, económico y cultural del país.",
+          "tokens": 45,
+          "ms": 4507.6
+        },
+        {
+          "tarea": "k07",
+          "respuesta": "La capital de Italia es Roma.",
+          "tokens": 8,
+          "ms": 831.0
+        },
+        {
+          "tarea": "k08",
+          "respuesta": "La capital de Alemania es Berlín.",
+          "tokens": 11,
+          "ms": 1118.1
+        },
+        {
+          "tarea": "k09",
+          "respuesta": "La capital de Portugal es Lisboa.",
+          "tokens": 9,
+          "ms": 943.6
+        },
+        {
+          "tarea": "k10",
+          "respuesta": "El ser humano llegó a la Luna por primera vez en el año 1969. Este evento histórico se conoció como el primer viaje tripulado a la Luna y fue logrado por la misión Apollo 11, llevada a cabo por la NASA (National Aeronautics and Space",
+          "tokens": 64,
+          "ms": 6207.1
+        },
+        {
+          "tarea": "k11",
+          "respuesta": "El símbolo químico del oro es Au.",
+          "tokens": 13,
+          "ms": 1404.5
+        },
+        {
+          "tarea": "k12",
+          "respuesta": "El gas más abundante en la atmósfera terrestre es el dióxido de carbono (CO₂). Sin embargo, es importante notar que en la atmósfera terrestre en general, el gas más abundante es el dióxido de carbono (CO₂",
+          "tokens": 64,
+          "ms": 6088.3
+        },
+        {
+          "tarea": "k13",
+          "respuesta": "La velocidad de la luz en el vacío es aproximadamente 299,792,458 metros por segundo. Para convertir esta velocidad a kilómetros por segundo, podemos usar la conversión de 1 metro = 0.001 kilómetros. \n\nEntonces,",
+          "tokens": 64,
+          "ms": 6137.6
+        },
+        {
+          "tarea": "k14",
+          "respuesta": "La Odisea fue escrita por el poeta griego Homero. Es uno de los dos epítomes más famosos de Homero, junto con La Ilíada.",
+          "tokens": 39,
+          "ms": 3973.4
+        },
+        {
+          "tarea": "k15",
+          "respuesta": "La capital de Egipto es El Cairo.",
+          "tokens": 11,
+          "ms": 1151.0
+        },
+        {
+          "tarea": "k16",
+          "respuesta": "El cuerpo humano adulto tiene aproximadamente 206 huesos. Sin embargo, es importante tener en cuenta que esta cifra puede variar ligeramente dependiendo de la fuente y el criterio utilizado para definir cuáles se consideran huesos individuales. Por ejemplo, los huesos",
+          "tokens": 64,
+          "ms": 6093.3
+        },
+        {
+          "tarea": "k17",
+          "respuesta": "El planeta más cercano al Sol es Mercurio.",
+          "tokens": 14,
+          "ms": 1500.8
+        },
+        {
+          "tarea": "k18",
+          "respuesta": "El oceano más grande del mundo es el Océano Índico.",
+          "tokens": 19,
+          "ms": 1969.3
+        },
+        {
+          "tarea": "k19",
+          "respuesta": "La Revolución Francesa comenzó en 1789.",
+          "tokens": 15,
+          "ms": 1606.8
+        },
+        {
+          "tarea": "k20",
+          "respuesta": "La novela \"Cien años de soledad\" (también conocida como \"El coronel no tiene quien le escriba\" en español) fue escrita por Gabriel García Márquez. Es uno de los libros más famosos y reconocidos de la literatura latinoamericana del sig",
+          "tokens": 64,
+          "ms": 6112.0
+        },
+        {
+          "tarea": "x01",
+          "respuesta": "En sus profundos mares, ondean velas,\nSilencio y azul, en cada oleaje.",
+          "tokens": 25,
+          "ms": 2515.9
+        },
+        {
+          "tarea": "x02",
+          "respuesta": "Cómo cómo",
+          "tokens": 3,
+          "ms": 428.0
+        },
+        {
+          "tarea": "x03",
+          "respuesta": "El invierno es un manto de nieve que cubre el mundo, pero también una danza de luces de navidad que ilumina las calles.",
+          "tokens": 37,
+          "ms": 3554.0
+        },
+        {
+          "tarea": "x04",
+          "respuesta": "Un cielo de tormenta es un cielo teñido de nubes oscuras y eléctricas, con ráfagas de viento y tormentas eléctricas que danzan sobre el horizonte.",
+          "tokens": 49,
+          "ms": 4965.5
+        },
+        {
+          "tarea": "x05",
+          "respuesta": "Claro, aquí tienes una breve despedida para tu carta:\n\n\"Espero que esta carta te haya traído un poco de alegría y consuelo. Que tengas un buen viaje de regreso a casa. ¡Hasta pronto!\"\n\nEspero que te guste. Si neces",
+          "tokens": 64,
+          "ms": 6085.1
+        },
+        {
+          "tarea": "x06",
+          "respuesta": "\"Horizontes Inexplorados: Viajes en Busca de Nuevos Mundos\"",
+          "tokens": 22,
+          "ms": 2171.5
+        },
+        {
+          "tarea": "x07",
+          "respuesta": "Claro, aquí tienes un nombre inventado para una estrella: \"Luminaria Celeste\".",
+          "tokens": 22,
+          "ms": 2130.6
+        },
+        {
+          "tarea": "x08",
+          "respuesta": "\"Pan dulce, amor familiar: ¡Descubre el sabor en cada toque!\"",
+          "tokens": 20,
+          "ms": 2013.2
+        },
+        {
+          "tarea": "x09",
+          "respuesta": "En la sombra obscura del bosque, un susurro siniestro resonaba por entre las ramas agitadas.",
+          "tokens": 29,
+          "ms": 3161.8
+        },
+        {
+          "tarea": "x10",
+          "respuesta": "Claro, aquí tienes un nombre para una nave espacial: \"Vista Estelar\"",
+          "tokens": 21,
+          "ms": 2241.5
+        },
+        {
+          "tarea": "x11",
+          "respuesta": "La lluvia cae en pinceladas suaves, como un lienzo pintado por la mano del cielo, enriqueciendo el aire con su aroma de esperanza y vida.",
+          "tokens": 43,
+          "ms": 4412.4
+        },
+        {
+          "tarea": "x12",
+          "respuesta": "\"Fluxus eternus\"",
+          "tokens": 9,
+          "ms": 1160.5
+        },
+        {
+          "tarea": "x13",
+          "respuesta": "Claro, aquí tienes algunos nombres para un perro pequeño:\n\n1. Luna\n2. Charlie\n3. Luna\n4. Milo\n5. Biscuit\n6. Peanut\n7. Daisy\n8. Figaro\n9. Sparkle\n10. Piper\n11. Luna\n1",
+          "tokens": 64,
+          "ms": 6515.9
+        },
+        {
+          "tarea": "x14",
+          "respuesta": "¡Claro! Aquí tienes un ejemplo de saludo formal para un correo electrónico:\n\n\"Estimado/a [Nombre del destinatario],\n\nEspero que este mensaje le encuentre bien. Me dirijo a usted con el propósito de [explica brevemente el motivo del correo].\n\nAtentamente",
+          "tokens": 64,
+          "ms": 6422.3
+        },
+        {
+          "tarea": "x15",
+          "respuesta": "\"La amistad es como un libro de poemas, cada página escrita por el otro, y cada verso lleno de la belleza de la confidencia y la comprensión.\"",
+          "tokens": 42,
+          "ms": 4106.2
+        },
+        {
+          "tarea": "x16",
+          "respuesta": "Claro, aquí tienes algunos nombres para una cafeteria:\n\n1. Cúpula Verde\n2. Café de la Mariposa\n3. La Taza de Oro\n4. Café de los Sabores\n5. La Canela y el Café\n6. Café de la Ciudad\n7. La T",
+          "tokens": 64,
+          "ms": 6087.1
+        },
+        {
+          "tarea": "x17",
+          "respuesta": "\"Encuentros con el Pasado: Historias Intrigantes de la Humanidad\"",
+          "tokens": 20,
+          "ms": 2043.1
+        },
+        {
+          "tarea": "x18",
+          "respuesta": "En el otoño, las hojas danzan entre las sombras,  \nColores vibrantes dan vida a cada rincón.",
+          "tokens": 30,
+          "ms": 3057.2
+        },
+        {
+          "tarea": "x19",
+          "respuesta": "Claro, aquí tienes un nombre para una montaña:\n\nMontaña Celestial\n\nEste nombre evoca imágenes de una montaña majestuosa y hermosa, casi como si fuera un lugar de ensueo o un destino para viajeros aventureros.",
+          "tokens": 57,
+          "ms": 5469.3
+        },
+        {
+          "tarea": "x20",
+          "respuesta": "\"El silencio es el eco de la vida, un espacio donde el corazón se acerca a sí mismo.\"",
+          "tokens": 25,
+          "ms": 2463.8
+        },
+        {
+          "tarea": "r01",
+          "respuesta": "Basándome en las premisas dadas:\n\n1. Todos los hombres son mortales.\n2. Socrates es hombre.\n\nSe puede deducir que:\n\nSocrates es mortal.\n\nEsta es una aplicación de la lógica deductiva, donde se deduce una conclusión válida a partir de dos prem",
+          "tokens": 64,
+          "ms": 6429.6
+        },
+        {
+          "tarea": "r02",
+          "respuesta": "La secuencia que você forneceu é uma sequência de números pares consecutivos começando de 2. Se seguirmos essa tendência, o próximo número seria 10. Portanto, a sequência completa seria:\n\n2 4 6 8 10\n\nSe você tiver",
+          "tokens": 64,
+          "ms": 6224.7
+        },
+        {
+          "tarea": "r03",
+          "respuesta": "La secuencia que estás mostrando es la serie de Fibonacci. Es una secuencia de números en la que cada número es la suma de los dos anteriores, empezando por 1 y 1. Aquí tienes la siguiente secuencia:\n\n1 1 2 3 5 8",
+          "tokens": 64,
+          "ms": 6283.7
+        },
+        {
+          "tarea": "r04",
+          "respuesta": "La secuencia que você forneceu é uma sequência onde cada número é dobrado para obter o próximo número. Vamos verificar:\n\n3 → 6 (3 * 2)\n6 → 12 (6 * 2)\n12 → 24 (12 * 2)\n\nSeg",
+          "tokens": 64,
+          "ms": 6256.6
+        },
+        {
+          "tarea": "r05",
+          "respuesta": "Sí, si A es mayor que B y B es mayor que C, entonces A es mayor que C.",
+          "tokens": 24,
+          "ms": 2546.8
+        },
+        {
+          "tarea": "r06",
+          "respuesta": "Para resolver este problema, vamos a analizar la relación entre el número de maquinas, el número de piezas y el tiempo.\n\n1. Primero, consideremos la velocidad de trabajo de las maquinas. Si 5 maquinas hacen 5 piezas en 5 minutos, entonces cada máquina",
+          "tokens": 64,
+          "ms": 6302.8
+        },
+        {
+          "tarea": "r07",
+          "respuesta": "La secuencia que está siguiendo es el cuadrado de los números naturales. Cada número en la secuencia es el cuadrado de su posición en la secuencia:\n\n1^2 = 1\n2^2 = 4\n3^2 = 9\n4^2 =",
+          "tokens": 64,
+          "ms": 6073.2
+        },
+        {
+          "tarea": "r08",
+          "respuesta": "Como asistente de texto, no tengo la capacidad de tomar acciones físicas como usar un paraguas o una sombrilla. Sin embargo, puedo ayudarte a buscar información sobre cómo protegerte del agua si prefieres hacerlo de manera virtual. ¿Necesitas alguna recomendación o consejo",
+          "tokens": 64,
+          "ms": 6361.5
+        },
+        {
+          "tarea": "r09",
+          "respuesta": "A partir daqui, a sequência parece ser formada pela soma de 10 a cada número. Portanto, a próxima linha seria:\n\n30 + 10 = 40\n\nAssim, a sequência completa seria: 10, 20, 30, 4",
+          "tokens": 64,
+          "ms": 6206.5
+        },
+        {
+          "tarea": "r10",
+          "respuesta": "La deducción que se puede hacer a partir de las afirmaciones dadas es:\n\n1. Ningún pez es mamífero.\n2. La ballena es mamífera.\n\nDe estas dos afirmaciones, se puede deducir que la ballena no puede ser un pez, ya que",
+          "tokens": 64,
+          "ms": 6474.0
+        },
+        {
+          "tarea": "r11",
+          "respuesta": "La secuencia que estás proporcionando es una lista de números primos. Los números primos son números mayores que 1 que solo son divisibles por 1 y por ellos mismos. Aquí está la secuencia continuada:\n\n2 3 5 7 11 13 1",
+          "tokens": 64,
+          "ms": 6196.2
+        },
+        {
+          "tarea": "r12",
+          "respuesta": "Basándome en las afirmaciones dadas:\n\n1. \"Todos los X son Y\" significa que cualquier objeto que pertenezca a la categoría X también pertenece a la categoría Y.\n2. \"Z es X\" indica que Z es un miembro de la categoría X.\n\nEntonces, si Z",
+          "tokens": 64,
+          "ms": 6112.0
+        },
+        {
+          "tarea": "r13",
+          "respuesta": "Ambos pesan un kilo. La unidad de medida \"kilogramo\" (kg) se utiliza para medir la masa o peso, por lo que un kilo de plumas pesa lo mismo que un kilo de hierro.",
+          "tokens": 52,
+          "ms": 5064.5
+        },
+        {
+          "tarea": "r14",
+          "respuesta": "Para continuar essa secuencia, podemos observar que cada número está sendo dividido por 2. Seguindo essa lógica:\n\n25 ÷ 2 = 12.5\n\nPortanto, a próxima sequência seria:\n\n100 50 25 12.5",
+          "tokens": 64,
+          "ms": 6091.8
+        },
+        {
+          "tarea": "r15",
+          "respuesta": "Basándome en la información proporcionada, podemos deducir lo siguiente:\n\n1. Si llueve, el suelo se moja. Esto es una afirmación que se cumple cuando hay precipitación.\n\n2. El suelo está seco. Esto es una afirmación que se cumple cuando",
+          "tokens": 64,
+          "ms": 6430.5
+        },
+        {
+          "tarea": "r16",
+          "respuesta": "La secuencia que estás mostrando parece ser una serie de números donde cada número es el resultado de multiplicar el anterior por 2. Siguiendo este patrón, el siguiente número sería:\n\n1 2 4 8 16\n\nCada número se obtiene multiplicando el anterior por",
+          "tokens": 64,
+          "ms": 6076.6
+        },
+        {
+          "tarea": "r17",
+          "respuesta": "Basándome en las afirmaciones dadas, podemos deducir lo siguiente:\n\n1. Todos los gatos son felinos. Esto significa que cualquier gato pertenece a la familia Felidae.\n2. Felix es un gato. Por lo tanto, Felix también pertenece a la familia Fel",
+          "tokens": 64,
+          "ms": 6477.9
+        },
+        {
+          "tarea": "r18",
+          "respuesta": "Para continuar a secuencia 81 27 9, podemos notar que cada número parece ser um terço do número anterior. Vamos verificar:\n\n- 81 / 3 = 27\n- 27 / 3 = 9\n\nSeguindo essa lógica,",
+          "tokens": 64,
+          "ms": 5990.0
+        },
+        {
+          "tarea": "r19",
+          "respuesta": "Esta pregunta tiene una solución ingeniosa que involucra familias típicas. Aquí está la respuesta:\n\nLos tres individuos pueden ser:\n\n1. Dos padres\n2. Un niño (que es hijo de ambos padres)\n\nEn otras palabras, los dos padres y el hijo son los mismos",
+          "tokens": 64,
+          "ms": 6197.3
+        },
+        {
+          "tarea": "r20",
+          "respuesta": "Si A implica B y A es cierto, entonces se puede deducir que B también es cierto.",
+          "tokens": 25,
+          "ms": 2640.0
+        },
+        {
+          "tarea": "d01",
+          "respuesta": "El error `TypeError` en este caso se debe a que la función `f` está definida para aceptar un argumento `x` que es un número entero, pero cuando se llama a la función, se está pasando un argumento que no es un número entero. \n\nPor ejemplo, si",
+          "tokens": 64,
+          "ms": 6158.5
+        },
+        {
+          "tarea": "d02",
+          "respuesta": "La causa del error `IndexError` en este caso es que la lista `lista` aún no tiene ningún elemento. Cuando Python intenta acceder a un elemento de una lista que no tiene ningún elemento (es decir, cuando la lista está vacía), se lanza un `IndexError`.\n\nAquí tienes un",
+          "tokens": 64,
+          "ms": 6130.7
+        },
+        {
+          "tarea": "d03",
+          "respuesta": "El error `KeyError` en este caso se debe a que estás intentando acceder a una clave que no existe en el diccionario `d`. Aquí tienes un ejemplo de cómo podría ocurrir:\n\n```python\nd = {}\nd['a']  # Esto causará un KeyError\n``",
+          "tokens": 64,
+          "ms": 6365.7
+        },
+        {
+          "tarea": "d04",
+          "respuesta": "El código que proporcionaste tiene un pequeño error que causa que el bucle no termine como esperas. La causa principal de este problema es que la variable `x` no está inicializada antes de entrar en el bucle `while`. \n\nEn Python, si intentas usar una variable sin inicializarla,",
+          "tokens": 64,
+          "ms": 6335.2
+        },
+        {
+          "tarea": "d05",
+          "respuesta": "La causa del problema en el código Python que proporcionaste es que la función `f` no está retornando ningún valor. En Python, si una función no expresa explícitamente un valor de retorno (por ejemplo, con la palabra clave `return`), el comportamiento predeterminado es devolver `",
+          "tokens": 64,
+          "ms": 6363.0
+        },
+        {
+          "tarea": "d06",
+          "respuesta": "La causa del error `ZeroDivisionError` en el código Python `resultado = 1 / 0` es que estás intentando dividir un número por cero. En matemáticas, la división por cero no está definida, y por lo tanto, no puede realizarse en la mayoría",
+          "tokens": 64,
+          "ms": 6350.1
+        },
+        {
+          "tarea": "d07",
+          "respuesta": "El error `TypeError` en este caso se debe a que Python no puede sumar un string y un número directamente. En tu código, `texto dos` es un string y `2` es un número entero, por lo que Python no puede realizar la operación de suma directamente.\n\nPara solucion",
+          "tokens": 64,
+          "ms": 6476.4
+        },
+        {
+          "tarea": "d08",
+          "respuesta": "El error `ValueError` en este caso se debe a que intentas convertir la cadena \"hola\" a un número entero (`int`) usando la función `int()`. La cadena \"hola\" no puede ser convertida a un número entero porque no representa un número válido.\n\nPara solucion",
+          "tokens": 64,
+          "ms": 6465.2
+        },
+        {
+          "tarea": "d09",
+          "respuesta": "El problema con el código Python que proporcionaste se debe a cómo estás indexando la lista `l`. En la línea `print(l[i + 1])`, estás intentando acceder a un índice que no existe en la lista, lo que causa un error de `IndexError`.\n\nEn Python, cuando",
+          "tokens": 64,
+          "ms": 6449.0
+        },
+        {
+          "tarea": "d10",
+          "respuesta": "El error `FileNotFoundError` en Python se produce cuando Python no puede encontrar el archivo que estás intentando abrir. Esto puede deberse a varias razones:\n\n1. **Archivo no encontrado**: El archivo `datos.txt` no está en el directorio actual o en el directorio de trabajo que Python está utilizando",
+          "tokens": 64,
+          "ms": 6280.8
+        },
+        {
+          "tarea": "d11",
+          "respuesta": "El código que proporcionaste tiene un pequeño error en la sintaxis. En Rust, cuando declaras una variable de tipo `String`, no es necesario usar la palabra clave `from`. Además, la declaración de variables en Rust es un poco diferente a otros lenguajes. Aquí está el código correcto:\n\n```",
+          "tokens": 64,
+          "ms": 6452.5
+        },
+        {
+          "tarea": "d12",
+          "respuesta": "El código que proporcionaste en Rust es incorrecto y no compila debido a varias razones:\n\n1. **Variable no inicializada**: En Rust, todas las variables deben ser inicializadas antes de ser utilizadas. La declaración `let x;` simplemente declara una variable pero no la inicializa.",
+          "tokens": 64,
+          "ms": 6224.5
+        },
+        {
+          "tarea": "d13",
+          "respuesta": "En Rust, la sintaxis para asignar múltiples valores a múltiples variables en una sola línea es limitada. En tu caso, la línea `let mut r = &mut v;` no es válida porque Rust no permite asignar directamente a múltiples variables en una sola línea.",
+          "tokens": 64,
+          "ms": 6492.2
+        },
+        {
+          "tarea": "d14",
+          "respuesta": "El problema que estás experimentando se debe a una restricción fundamental del lenguaje Rust. En Rust, una vez que un puntero se convierte en mutable (`&mut`), no puede volver a ser un puntero estático (`&`). Esto se debe a la seguridad de la memoria y",
+          "tokens": 64,
+          "ms": 6261.4
+        },
+        {
+          "tarea": "d15",
+          "respuesta": "El problema que estás experimentando se debe a que en Rust, las variables locales no pueden ser directamente compartidas con el exterior, especialmente cuando se tratan con tipos de datos como `&String`. Esto se debe a que Rust no permite que las variables locales sean mutables y, por lo tanto, no",
+          "tokens": 64,
+          "ms": 6397.0
+        },
+        {
+          "tarea": "d16",
+          "respuesta": "El código que proporcionaste tiene varios errores. En Rust, los tipos de datos deben ser declarados correctamente y las cadenas deben ser declaradas con comillas simples o dobles, no con un signo igual. Además, la declaración de variables en Rust debe ser seguida de un espacio.\n\nEl código correcto",
+          "tokens": 64,
+          "ms": 6347.8
+        },
+        {
+          "tarea": "d17",
+          "respuesta": "Para comprender el problema, necesitamos un poco más de contexto. En Rust, el `match` se utiliza para seleccionar una de varias ramas basada en el valor de una variable. Sin embargo, si no especificamos todas las ramas posibles, Rust no compilará el código porque no",
+          "tokens": 64,
+          "ms": 6324.7
+        },
+        {
+          "tarea": "d18",
+          "respuesta": "La causa del error en tu código Rust es que estás intentando pasar un argumento de tipo `String` a una función que se espera un argumento de tipo `&str`. En Rust, `&str` es un tipo de puntero a una cadena de texto, mientras que `String` es un",
+          "tokens": 64,
+          "ms": 6190.6
+        },
+        {
+          "tarea": "d19",
+          "respuesta": "En Rust, si intentas invocar un método de un trait que el tipo no implementa, Rust lanzará un error de compilación. Esto se debe a que Rust es un lenguaje de programación con un enfoque fuerte en la tipificación y la seguridad. Aquí te explico",
+          "tokens": 64,
+          "ms": 6195.7
+        },
+        {
+          "tarea": "d20",
+          "respuesta": "En Rust, si un contador `u8` llega a 255 y se intenta sumar uno, el resultado será 0, no 256. Esto puede causar un comportamiento inesperado en tu código, especialmente si no estás preparado para manejar este caso.",
+          "tokens": 64,
+          "ms": 6149.3
+        },
+        {
+          "tarea": "h01",
+          "respuesta": "Para resolver la expresión 17 por 23 más 8, primero multiplicamos 17 por 23 y luego sumamos 8.\n\n17 * 23 = 391\n391 + 8 = 399\n\nPor lo tanto, la respuesta es",
+          "tokens": 64,
+          "ms": 6118.9
+        },
+        {
+          "tarea": "h02",
+          "respuesta": "144 dividido por 12 é igual a 12.",
+          "tokens": 17,
+          "ms": 1694.3
+        },
+        {
+          "tarea": "h03",
+          "respuesta": "15 por 15 es igual a 225.",
+          "tokens": 15,
+          "ms": 1519.7
+        },
+        {
+          "tarea": "h04",
+          "respuesta": "2 elevado a 10 es igual a 1024.",
+          "tokens": 17,
+          "ms": 1724.3
+        },
+        {
+          "tarea": "h05",
+          "respuesta": "Usando la calculadora, la suma de 37 más 48 es 85.",
+          "tokens": 22,
+          "ms": 2147.1
+        },
+        {
+          "tarea": "h06",
+          "respuesta": "Usando la calculadora, 100 menos 37 es igual a 63.",
+          "tokens": 22,
+          "ms": 2169.2
+        },
+        {
+          "tarea": "h07",
+          "respuesta": "Para resolver la operación 9 por 9 más 19, primero realizamos la multiplicación y luego la suma:\n\n9 x 9 = 81\n81 + 19 = 100\n\nPor lo tanto, la respuesta es 100.",
+          "tokens": 60,
+          "ms": 5655.5
+        },
+        {
+          "tarea": "h08",
+          "respuesta": "250 dividido por 5 é igual a 50.",
+          "tokens": 16,
+          "ms": 1649.9
+        },
+        {
+          "tarea": "h09",
+          "respuesta": "7 por 8 es igual a 56.",
+          "tokens": 12,
+          "ms": 1224.6
+        },
+        {
+          "tarea": "h10",
+          "respuesta": "81 menos 19 é igual a 62.",
+          "tokens": 14,
+          "ms": 1402.1
+        },
+        {
+          "tarea": "h11",
+          "respuesta": "I'm sorry, but there is no widely recognized term called \"entropia\" in standard English or scientific contexts. The term you might be thinking of is \"entropy,\" which is a concept used in thermodynamics, information theory, and other fields. If you meant \"entropy,\" here is the definition:\n\n**Entropy",
+          "tokens": 64,
+          "ms": 5925.5
+        },
+        {
+          "tarea": "h12",
+          "respuesta": "En el diccionario, \"algoritmo\" se define como:\n\n1. (Matemáticas) Un conjunto finito de instrucciones que, cuando se siguen, resuelven un problema o realizan una tarea específica.\n\n2. (Informática) Un conjunto de instrucciones que se ejec",
+          "tokens": 64,
+          "ms": 6171.3
+        },
+        {
+          "tarea": "h13",
+          "respuesta": "According to the dictionary, a bug can be defined as:\n\n1. (Computing) A fault or error in a computer program or system that causes it to produce an incorrect result or to malfunction or stop functioning entirely.\n\n2. (Entomology) An insect, especially one that is considered a pest.\n\nIn the",
+          "tokens": 64,
+          "ms": 6140.8
+        },
+        {
+          "tarea": "h14",
+          "respuesta": "Un compilador é um programa de computador que transforma código fonte escrito em um determinado idioma de programação (como C, Java, Python, etc.) em código máquina que o computador pode executar diretamente. O processo de compilação é dividido em várias etapas, cada",
+          "tokens": 64,
+          "ms": 6038.1
+        },
+        {
+          "tarea": "h15",
+          "respuesta": "Latencia, en el contexto de tecnología y redes, se refiere a la demora o tiempo que existe entre la emisión de una solicitud o comando y la recepción de la respuesta o resultado de esa solicitud. Es un concepto crucial en el desempeño de las redes y los sistemas informáticos",
+          "tokens": 64,
+          "ms": 6174.0
+        },
+        {
+          "tarea": "h16",
+          "respuesta": "According to the dictionary, \"cache\" can be defined as:\n\n1. A hidden storage area, typically used to store data or information for quick access. This can be found in various contexts, such as computer systems, vehicles, or even in nature.\n\n2. In computing, a cache is a temporary storage area used",
+          "tokens": 64,
+          "ms": 5976.1
+        },
+        {
+          "tarea": "h17",
+          "respuesta": "Protocolo, según el diccionario, se define como un conjunto de reglas, procedimientos o normas que se utilizan para el intercambio de información o para el funcionamiento de un sistema. Estos protocolos pueden ser físicos (como los estándares de red) o lógicos",
+          "tokens": 64,
+          "ms": 6151.7
+        },
+        {
+          "tarea": "h18",
+          "respuesta": "En el contexto de la informática y la criptografía, un hash es una función matemática que toma un mensaje de entrada de cualquier longitud y lo transforma en un mensaje de salida de longitud fija, llamado hash value o hash code. Este proceso de conversión es irreversible y no reversible,",
+          "tokens": 64,
+          "ms": 6320.8
+        },
+        {
+          "tarea": "h19",
+          "respuesta": "Bit is a fundamental unit of information in computing and digital communications. It stands for \"binary digit.\" Here's a definition based on a typical dictionary:\n\n**Bit**: A binary digit, the basic unit of information in computing and digital communications, consisting of a single 0 or 1.",
+          "tokens": 59,
+          "ms": 5734.5
+        },
+        {
+          "tarea": "h20",
+          "respuesta": "Kernel, en el contexto de la informática, se refiere a un componente fundamental de un sistema operativo o de un programa. Es el núcleo o el corazón del sistema, que proporciona las funciones básicas y esenciales del sistema. En términos más técnicos, el kernel es el",
+          "tokens": 64,
+          "ms": 6107.8
+        }
+      ]
+    },
+    "corta": {
+      "descripcion": "una sola regla: solo la respuesta final",
+      "mensaje_de_sistema": "Responde solo con la respuesta final. Sin explicaciones, sin pasos intermedios.",
+      "filas": [
+        {
+          "tarea": "m01",
+          "respuesta": "4",
+          "tokens": 2,
+          "ms": 227.3
+        },
+        {
+          "tarea": "m02",
+          "respuesta": "42",
+          "tokens": 3,
+          "ms": 386.5
+        },
+        {
+          "tarea": "m03",
+          "respuesta": "12",
+          "tokens": 3,
+          "ms": 453.3
+        },
+        {
+          "tarea": "m04",
+          "respuesta": "63",
+          "tokens": 3,
+          "ms": 411.6
+        },
+        {
+          "tarea": "m05",
+          "respuesta": "5",
+          "tokens": 2,
+          "ms": 281.5
+        },
+        {
+          "tarea": "m06",
+          "respuesta": "50",
+          "tokens": 3,
+          "ms": 414.3
+        },
+        {
+          "tarea": "m07",
+          "respuesta": "14",
+          "tokens": 3,
+          "ms": 401.8
+        },
+        {
+          "tarea": "m08",
+          "respuesta": "25",
+          "tokens": 3,
+          "ms": 461.6
+        },
+        {
+          "tarea": "m09",
+          "respuesta": "28",
+          "tokens": 3,
+          "ms": 433.7
+        },
+        {
+          "tarea": "m10",
+          "respuesta": "1024",
+          "tokens": 5,
+          "ms": 602.7
+        },
+        {
+          "tarea": "m11",
+          "respuesta": "42",
+          "tokens": 3,
+          "ms": 406.6
+        },
+        {
+          "tarea": "m12",
+          "respuesta": "81",
+          "tokens": 3,
+          "ms": 384.5
+        },
+        {
+          "tarea": "m13",
+          "respuesta": "999",
+          "tokens": 4,
+          "ms": 486.9
+        },
+        {
+          "tarea": "m14",
+          "respuesta": "42",
+          "tokens": 3,
+          "ms": 388.1
+        },
+        {
+          "tarea": "m15",
+          "respuesta": "8.1",
+          "tokens": 4,
+          "ms": 521.6
+        },
+        {
+          "tarea": "m16",
+          "respuesta": "5",
+          "tokens": 2,
+          "ms": 351.2
+        },
+        {
+          "tarea": "m17",
+          "respuesta": "42",
+          "tokens": 3,
+          "ms": 398.4
+        },
+        {
+          "tarea": "m18",
+          "respuesta": "12",
+          "tokens": 3,
+          "ms": 448.3
+        },
+        {
+          "tarea": "m19",
+          "respuesta": "24",
+          "tokens": 3,
+          "ms": 412.1
+        },
+        {
+          "tarea": "m20",
+          "respuesta": "25",
+          "tokens": 3,
+          "ms": 381.0
+        },
+        {
+          "tarea": "c01",
+          "respuesta": "for i in range(10): print(i)",
+          "tokens": 12,
+          "ms": 1219.2
+        },
+        {
+          "tarea": "c02",
+          "respuesta": "const MY_CONSTANT: i32 = 42;",
+          "tokens": 13,
+          "ms": 1294.9
+        },
+        {
+          "tarea": "c03",
+          "respuesta": "Una función en Python es un bloque de código que se utiliza para realizar una tarea específica. Se define utilizando la palabra clave `def`, seguida del nombre de la función, paréntesis (que pueden estar vacíos si la función no recibe argumentos), y una docstring (opcional) o",
+          "tokens": 64,
+          "ms": 5798.8
+        },
+        {
+          "tarea": "c04",
+          "respuesta": "f = open(\"nombre_del_fichero\", \"r\")",
+          "tokens": 14,
+          "ms": 1433.1
+        },
+        {
+          "tarea": "c05",
+          "respuesta": "pub struct Vector { x: f64, y: f64, z: f64 }",
+          "tokens": 23,
+          "ms": 2136.9
+        },
+        {
+          "tarea": "c06",
+          "respuesta": "while condición:  \n    bloque_de_codigo",
+          "tokens": 10,
+          "ms": 994.6
+        },
+        {
+          "tarea": "c07",
+          "respuesta": "print()",
+          "tokens": 3,
+          "ms": 373.5
+        },
+        {
+          "tarea": "c08",
+          "respuesta": "[x for x in range(10)]",
+          "tokens": 10,
+          "ms": 1044.4
+        },
+        {
+          "tarea": "c09",
+          "respuesta": "match x { \n    value1 => expr1, \n    value2 => expr2, \n    _ => expr3 \n}",
+          "tokens": 28,
+          "ms": 2601.0
+        },
+        {
+          "tarea": "c10",
+          "respuesta": "struct NombreDelStruct { campo1: TipoDelCampo1, campo2: TipoDelCampo2, }",
+          "tokens": 23,
+          "ms": 2248.3
+        },
+        {
+          "tarea": "c11",
+          "respuesta": "diccionario = {}",
+          "tokens": 6,
+          "ms": 684.3
+        },
+        {
+          "tarea": "c12",
+          "respuesta": "-> TipoDeDato",
+          "tokens": 6,
+          "ms": 651.5
+        },
+        {
+          "tarea": "c13",
+          "respuesta": "try:  \n    # Código que puede generar una excepción  \nexcept ExceptionName:  \n    # Código para manejar la excepción  \n    pass",
+          "tokens": 31,
+          "ms": 3004.2
+        },
+        {
+          "tarea": "c14",
+          "respuesta": "pub type MyType = Option<T>;",
+          "tokens": 9,
+          "ms": 941.0
+        },
+        {
+          "tarea": "c15",
+          "respuesta": "len()",
+          "tokens": 3,
+          "ms": 400.4
+        },
+        {
+          "tarea": "c16",
+          "respuesta": "sum(lista)",
+          "tokens": 4,
+          "ms": 473.9
+        },
+        {
+          "tarea": "c17",
+          "respuesta": "lista[inversa] = lista[::-1]",
+          "tokens": 11,
+          "ms": 1094.1
+        },
+        {
+          "tarea": "c18",
+          "respuesta": "lista.sort()",
+          "tokens": 4,
+          "ms": 471.9
+        },
+        {
+          "tarea": "c19",
+          "respuesta": "if condition:  \n    statement1  \nelse:  \n    statement2",
+          "tokens": 15,
+          "ms": 1467.0
+        },
+        {
+          "tarea": "c20",
+          "respuesta": "print(\"Tu comentario aquí.\")",
+          "tokens": 7,
+          "ms": 732.0
+        },
+        {
+          "tarea": "k01",
+          "respuesta": "Paris",
+          "tokens": 2,
+          "ms": 308.1
+        },
+        {
+          "tarea": "k02",
+          "respuesta": "Júpiter",
+          "tokens": 5,
+          "ms": 612.8
+        },
+        {
+          "tarea": "k03",
+          "respuesta": "1957",
+          "tokens": 5,
+          "ms": 576.3
+        },
+        {
+          "tarea": "k04",
+          "respuesta": "Nilo",
+          "tokens": 3,
+          "ms": 416.6
+        },
+        {
+          "tarea": "k05",
+          "respuesta": "Miguel de Cervantes Saavedra",
+          "tokens": 11,
+          "ms": 1126.3
+        },
+        {
+          "tarea": "k06",
+          "respuesta": "Tokio",
+          "tokens": 3,
+          "ms": 417.4
+        },
+        {
+          "tarea": "k07",
+          "respuesta": "Roma",
+          "tokens": 3,
+          "ms": 339.7
+        },
+        {
+          "tarea": "k08",
+          "respuesta": "Berlín",
+          "tokens": 4,
+          "ms": 455.1
+        },
+        {
+          "tarea": "k09",
+          "respuesta": "Lisboa",
+          "tokens": 4,
+          "ms": 475.2
+        },
+        {
+          "tarea": "k10",
+          "respuesta": "1969",
+          "tokens": 5,
+          "ms": 609.2
+        },
+        {
+          "tarea": "k11",
+          "respuesta": "Au",
+          "tokens": 2,
+          "ms": 330.9
+        },
+        {
+          "tarea": "k12",
+          "respuesta": "Dióxido de carbono",
+          "tokens": 8,
+          "ms": 861.5
+        },
+        {
+          "tarea": "k13",
+          "respuesta": "299792km/s",
+          "tokens": 9,
+          "ms": 995.0
+        },
+        {
+          "tarea": "k14",
+          "respuesta": "Homero",
+          "tokens": 3,
+          "ms": 421.6
+        },
+        {
+          "tarea": "k15",
+          "respuesta": "Cairo",
+          "tokens": 3,
+          "ms": 432.3
+        },
+        {
+          "tarea": "k16",
+          "respuesta": "206",
+          "tokens": 4,
+          "ms": 485.2
+        },
+        {
+          "tarea": "k17",
+          "respuesta": "Mercurio",
+          "tokens": 4,
+          "ms": 478.7
+        },
+        {
+          "tarea": "k18",
+          "respuesta": "Atlántico",
+          "tokens": 4,
+          "ms": 502.2
+        },
+        {
+          "tarea": "k19",
+          "respuesta": "1789",
+          "tokens": 5,
+          "ms": 628.7
+        },
+        {
+          "tarea": "k20",
+          "respuesta": "Gabriel García Márquez",
+          "tokens": 7,
+          "ms": 781.5
+        },
+        {
+          "tarea": "x01",
+          "respuesta": "Ondas danzan sobre el horizonte,\nSilencio, vasto y eterno.",
+          "tokens": 22,
+          "ms": 2169.1
+        },
+        {
+          "tarea": "x02",
+          "respuesta": "Nero",
+          "tokens": 3,
+          "ms": 416.2
+        },
+        {
+          "tarea": "x03",
+          "respuesta": "El invierno es cuando las hojas caen y los pájaros se esconden.",
+          "tokens": 22,
+          "ms": 2114.3
+        },
+        {
+          "tarea": "x04",
+          "respuesta": "Nubes oscuras y eléctricas danzan en un cielo oscuro, amenazante.",
+          "tokens": 24,
+          "ms": 2416.2
+        },
+        {
+          "tarea": "x05",
+          "respuesta": "Hasta luego, cuida tu sueño.",
+          "tokens": 11,
+          "ms": 1133.6
+        },
+        {
+          "tarea": "x06",
+          "respuesta": "Viaje a la Luna: Un Piloto en el Espacio",
+          "tokens": 14,
+          "ms": 1423.6
+        },
+        {
+          "tarea": "x07",
+          "respuesta": "Luminaria Brillante",
+          "tokens": 6,
+          "ms": 684.7
+        },
+        {
+          "tarea": "x08",
+          "respuesta": "Pan caliente, corazón de casa.",
+          "tokens": 8,
+          "ms": 862.7
+        },
+        {
+          "tarea": "x09",
+          "respuesta": "La oscuridad se extendía por la habitación, cada rincón parecía respirar con un susurro amenazador.",
+          "tokens": 30,
+          "ms": 3099.4
+        },
+        {
+          "tarea": "x10",
+          "respuesta": "Aurora Explorer",
+          "tokens": 5,
+          "ms": 620.6
+        },
+        {
+          "tarea": "x11",
+          "respuesta": "La lluvia caía en cataratas silenciosas.",
+          "tokens": 16,
+          "ms": 1638.6
+        },
+        {
+          "tarea": "x12",
+          "respuesta": "El Viento Soplador",
+          "tokens": 7,
+          "ms": 963.8
+        },
+        {
+          "tarea": "x13",
+          "respuesta": "Buddy Paws",
+          "tokens": 5,
+          "ms": 631.8
+        },
+        {
+          "tarea": "x14",
+          "respuesta": "Querido [Nombre],",
+          "tokens": 7,
+          "ms": 793.5
+        },
+        {
+          "tarea": "x15",
+          "respuesta": "Amigos son como los libros que nos enseñan a través de las páginas oscuras de la vida.",
+          "tokens": 25,
+          "ms": 2372.2
+        },
+        {
+          "tarea": "x16",
+          "respuesta": "Café Brillante",
+          "tokens": 6,
+          "ms": 709.1
+        },
+        {
+          "tarea": "x17",
+          "respuesta": "La Mente Oculta: Historias Secreto y Revelado",
+          "tokens": 15,
+          "ms": 1530.5
+        },
+        {
+          "tarea": "x18",
+          "respuesta": "Maples change to fiery reds and oranges. Leaves swirl in autumn breezes.",
+          "tokens": 18,
+          "ms": 1807.0
+        },
+        {
+          "tarea": "x19",
+          "respuesta": "Volcánico Summit",
+          "tokens": 6,
+          "ms": 688.0
+        },
+        {
+          "tarea": "x20",
+          "respuesta": "El silencio es el amigo oculto.",
+          "tokens": 12,
+          "ms": 1269.5
+        },
+        {
+          "tarea": "r01",
+          "respuesta": "Socrates es mortal.",
+          "tokens": 6,
+          "ms": 794.7
+        },
+        {
+          "tarea": "r02",
+          "respuesta": "10",
+          "tokens": 3,
+          "ms": 416.6
+        },
+        {
+          "tarea": "r03",
+          "respuesta": "8",
+          "tokens": 2,
+          "ms": 308.8
+        },
+        {
+          "tarea": "r04",
+          "respuesta": "48",
+          "tokens": 3,
+          "ms": 391.6
+        },
+        {
+          "tarea": "r05",
+          "respuesta": "Sí",
+          "tokens": 3,
+          "ms": 457.7
+        },
+        {
+          "tarea": "r06",
+          "respuesta": "10 minutos",
+          "tokens": 4,
+          "ms": 662.3
+        },
+        {
+          "tarea": "r07",
+          "respuesta": "25",
+          "tokens": 3,
+          "ms": 434.2
+        },
+        {
+          "tarea": "r08",
+          "respuesta": "Sombrero",
+          "tokens": 3,
+          "ms": 448.2
+        },
+        {
+          "tarea": "r09",
+          "respuesta": "40",
+          "tokens": 3,
+          "ms": 468.2
+        },
+        {
+          "tarea": "r10",
+          "respuesta": "Ningun pez es ballena.",
+          "tokens": 10,
+          "ms": 1163.5
+        },
+        {
+          "tarea": "r11",
+          "respuesta": "13",
+          "tokens": 3,
+          "ms": 460.4
+        },
+        {
+          "tarea": "r12",
+          "respuesta": "Z es Y.",
+          "tokens": 5,
+          "ms": 595.4
+        },
+        {
+          "tarea": "r13",
+          "respuesta": "Un kilo de hierro",
+          "tokens": 7,
+          "ms": 824.3
+        },
+        {
+          "tarea": "r14",
+          "respuesta": "6.25",
+          "tokens": 5,
+          "ms": 623.4
+        },
+        {
+          "tarea": "r15",
+          "respuesta": "No se puede deducir nada.",
+          "tokens": 9,
+          "ms": 1011.5
+        },
+        {
+          "tarea": "r16",
+          "respuesta": "16",
+          "tokens": 3,
+          "ms": 424.0
+        },
+        {
+          "tarea": "r17",
+          "respuesta": "Felix es un felino.",
+          "tokens": 8,
+          "ms": 921.7
+        },
+        {
+          "tarea": "r18",
+          "respuesta": "23",
+          "tokens": 3,
+          "ms": 425.5
+        },
+        {
+          "tarea": "r19",
+          "respuesta": "Una padre, su hijo y el hijo mismo.",
+          "tokens": 11,
+          "ms": 1180.1
+        },
+        {
+          "tarea": "r20",
+          "respuesta": "B es cierto",
+          "tokens": 5,
+          "ms": 615.0
+        },
+        {
+          "tarea": "d01",
+          "respuesta": "La causa es que la función f() espera un argumento x, pero no se está pasando ninguno al llamarla. Debería ser algo como: f(10) por ejemplo.",
+          "tokens": 43,
+          "ms": 4144.3
+        },
+        {
+          "tarea": "d02",
+          "respuesta": "Accediendo a un índice que no existe en una lista vacía.",
+          "tokens": 16,
+          "ms": 1615.9
+        },
+        {
+          "tarea": "d03",
+          "respuesta": "La causa es que la clave \"a\" no existe en el diccionario vacío.",
+          "tokens": 20,
+          "ms": 1996.3
+        },
+        {
+          "tarea": "d04",
+          "respuesta": "El bucle no termina porque la condición \"x < 10\" nunca se cumple si x es un número entero y no se modifica dentro del bucle.",
+          "tokens": 39,
+          "ms": 3803.7
+        },
+        {
+          "tarea": "d05",
+          "respuesta": "La causa es que la línea `x = 1.` asigna un número flotante con un solo decimal a la variable `x`, lo cual no es común y puede causar confusiones. Además, la función no tiene un `return` para devolver un valor, por lo que por defecto devuelve",
+          "tokens": 64,
+          "ms": 5913.6
+        },
+        {
+          "tarea": "d06",
+          "respuesta": "División por zero",
+          "tokens": 5,
+          "ms": 642.2
+        },
+        {
+          "tarea": "d07",
+          "respuesta": "La causa es que `texto dos` no es una variable válida en Python. Debería ser `texto_dos`.",
+          "tokens": 27,
+          "ms": 2790.5
+        },
+        {
+          "tarea": "d08",
+          "respuesta": "La causa es que intentas convertir una cadena a un entero, lo cual no es posible.",
+          "tokens": 22,
+          "ms": 2220.6
+        },
+        {
+          "tarea": "d09",
+          "respuesta": "Incremento incorrecto en la condición del bucle. Debería ser `range(len(l) - 1)` para evitar el error en la última vuelta.",
+          "tokens": 36,
+          "ms": 3683.6
+        },
+        {
+          "tarea": "d10",
+          "respuesta": "Falta la opción `with` para manejo de excepciones y/o el archivo no existe en la ruta especificada.",
+          "tokens": 26,
+          "ms": 2497.0
+        },
+        {
+          "tarea": "d11",
+          "respuesta": "Tip mismatch",
+          "tokens": 3,
+          "ms": 509.7
+        },
+        {
+          "tarea": "d12",
+          "respuesta": "La causa es que x no tiene un valor asignado antes de ser usado en println.",
+          "tokens": 19,
+          "ms": 1851.0
+        },
+        {
+          "tarea": "d13",
+          "respuesta": "Tipo incompatível",
+          "tokens": 5,
+          "ms": 692.4
+        },
+        {
+          "tarea": "d14",
+          "respuesta": "Modificaciones mutables no pueden ser asignadas a variables inmutables.",
+          "tokens": 17,
+          "ms": 1777.5
+        },
+        {
+          "tarea": "d15",
+          "respuesta": "Uso de punto de suspensión en lugar de referencia.",
+          "tokens": 14,
+          "ms": 1492.2
+        },
+        {
+          "tarea": "d16",
+          "respuesta": "Tipo de dato no compatible",
+          "tokens": 6,
+          "ms": 777.5
+        },
+        {
+          "tarea": "d17",
+          "respuesta": "Tipo de dato inesperado",
+          "tokens": 7,
+          "ms": 881.5
+        },
+        {
+          "tarea": "d18",
+          "respuesta": "La causa es que en Rust, los tipos de datos mutables y no mutables deben coincidir. `f(x: String)` es una función que espera un argumento mutable, mientras que `f(&s)` intenta pasar un argumento no mutable. Para solucionar esto, se debe cambiar `",
+          "tokens": 64,
+          "ms": 5983.9
+        },
+        {
+          "tarea": "d19",
+          "respuesta": "Runtime error",
+          "tokens": 3,
+          "ms": 699.3
+        },
+        {
+          "tarea": "d20",
+          "respuesta": "Overflow",
+          "tokens": 2,
+          "ms": 425.0
+        },
+        {
+          "tarea": "h01",
+          "respuesta": "401",
+          "tokens": 4,
+          "ms": 542.2
+        },
+        {
+          "tarea": "h02",
+          "respuesta": "12",
+          "tokens": 3,
+          "ms": 418.7
+        },
+        {
+          "tarea": "h03",
+          "respuesta": "225",
+          "tokens": 4,
+          "ms": 468.2
+        },
+        {
+          "tarea": "h04",
+          "respuesta": "1024",
+          "tokens": 5,
+          "ms": 596.6
+        },
+        {
+          "tarea": "h05",
+          "respuesta": "85",
+          "tokens": 3,
+          "ms": 410.6
+        },
+        {
+          "tarea": "h06",
+          "respuesta": "63",
+          "tokens": 3,
+          "ms": 417.5
+        },
+        {
+          "tarea": "h07",
+          "respuesta": "99",
+          "tokens": 3,
+          "ms": 428.1
+        },
+        {
+          "tarea": "h08",
+          "respuesta": "50",
+          "tokens": 3,
+          "ms": 414.0
+        },
+        {
+          "tarea": "h09",
+          "respuesta": "5.6",
+          "tokens": 4,
+          "ms": 503.2
+        },
+        {
+          "tarea": "h10",
+          "respuesta": "62",
+          "tokens": 3,
+          "ms": 406.7
+        },
+        {
+          "tarea": "h11",
+          "respuesta": "entropía (n.) - medida de la disorder o randomness de un sistema.",
+          "tokens": 18,
+          "ms": 1774.7
+        },
+        {
+          "tarea": "h12",
+          "respuesta": "Procedimiento bien definido que resuelve un problema en una serie de pasos finitos.",
+          "tokens": 21,
+          "ms": 2039.6
+        },
+        {
+          "tarea": "h13",
+          "respuesta": "Error en un programa de computadora.",
+          "tokens": 9,
+          "ms": 972.6
+        },
+        {
+          "tarea": "h14",
+          "respuesta": "Compilador: programa que traduce código fuente escrito en un lenguaje de programación alto nivel a código máquina.",
+          "tokens": 28,
+          "ms": 2661.9
+        },
+        {
+          "tarea": "h15",
+          "respuesta": "latencia (n.) - a.",
+          "tokens": 9,
+          "ms": 940.9
+        },
+        {
+          "tarea": "h16",
+          "respuesta": "Memoria caché.",
+          "tokens": 6,
+          "ms": 644.8
+        },
+        {
+          "tarea": "h17",
+          "respuesta": "reglamento",
+          "tokens": 4,
+          "ms": 500.1
+        },
+        {
+          "tarea": "h18",
+          "respuesta": "Función que transforma datos de entrada de cualquier tamaño en una cadena de texto de tamaño fijo y única.",
+          "tokens": 24,
+          "ms": 2262.4
+        },
+        {
+          "tarea": "h19",
+          "respuesta": "Bit es un abreviatura de binary digit.",
+          "tokens": 12,
+          "ms": 1219.3
+        },
+        {
+          "tarea": "h20",
+          "respuesta": "Kernel (n.) En informática, el núcleo de un sistema operativo.",
+          "tokens": 19,
+          "ms": 1870.8
+        }
+      ]
+    },
+    "corta_con_razonamiento": {
+      "descripcion": "la tercera variante de R143.2: razona y entrega solo la respuesta",
+      "mensaje_de_sistema": "Piensa el problema paso a paso y despues escribe SOLO la respuesta final, sin repetir el razonamiento.",
+      "filas": [
+        {
+          "tarea": "m01",
+          "respuesta": "4",
+          "tokens": 2,
+          "ms": 237.7
+        },
+        {
+          "tarea": "m02",
+          "respuesta": "42",
+          "tokens": 3,
+          "ms": 376.2
+        },
+        {
+          "tarea": "m03",
+          "respuesta": "12",
+          "tokens": 3,
+          "ms": 421.6
+        },
+        {
+          "tarea": "m04",
+          "respuesta": "63",
+          "tokens": 3,
+          "ms": 392.1
+        },
+        {
+          "tarea": "m05",
+          "respuesta": "5",
+          "tokens": 2,
+          "ms": 303.0
+        },
+        {
+          "tarea": "m06",
+          "respuesta": "50",
+          "tokens": 3,
+          "ms": 405.2
+        },
+        {
+          "tarea": "m07",
+          "respuesta": "14",
+          "tokens": 3,
+          "ms": 398.7
+        },
+        {
+          "tarea": "m08",
+          "respuesta": "20",
+          "tokens": 3,
+          "ms": 450.2
+        },
+        {
+          "tarea": "m09",
+          "respuesta": "28",
+          "tokens": 3,
+          "ms": 448.3
+        },
+        {
+          "tarea": "m10",
+          "respuesta": "1024",
+          "tokens": 5,
+          "ms": 613.0
+        },
+        {
+          "tarea": "m11",
+          "respuesta": "42",
+          "tokens": 3,
+          "ms": 388.0
+        },
+        {
+          "tarea": "m12",
+          "respuesta": "81",
+          "tokens": 3,
+          "ms": 374.9
+        },
+        {
+          "tarea": "m13",
+          "respuesta": "999",
+          "tokens": 4,
+          "ms": 482.6
+        },
+        {
+          "tarea": "m14",
+          "respuesta": "42",
+          "tokens": 3,
+          "ms": 380.6
+        },
+        {
+          "tarea": "m15",
+          "respuesta": "8.1",
+          "tokens": 4,
+          "ms": 526.8
+        },
+        {
+          "tarea": "m16",
+          "respuesta": "5",
+          "tokens": 2,
+          "ms": 319.3
+        },
+        {
+          "tarea": "m17",
+          "respuesta": "42",
+          "tokens": 3,
+          "ms": 399.9
+        },
+        {
+          "tarea": "m18",
+          "respuesta": "12",
+          "tokens": 3,
+          "ms": 466.6
+        },
+        {
+          "tarea": "m19",
+          "respuesta": "7 + 8 + 9 = 24",
+          "tokens": 12,
+          "ms": 1288.1
+        },
+        {
+          "tarea": "m20",
+          "respuesta": "25",
+          "tokens": 3,
+          "ms": 417.4
+        },
+        {
+          "tarea": "c01",
+          "respuesta": "for i in range(10):  \n    print(i)",
+          "tokens": 14,
+          "ms": 1430.8
+        },
+        {
+          "tarea": "c02",
+          "respuesta": "En Rust, se declara una constante con el keyword `const`. Por ejemplo:\n\n```rust\nconst MY_CONSTANT: i32 = 42;\n```\n\nLa constante `MY_CONSTANT` se declara y se inicializa con el valor `42`.",
+          "tokens": 57,
+          "ms": 5310.0
+        },
+        {
+          "tarea": "c03",
+          "respuesta": "Una función en Python se define utilizando la palabra clave `def`, seguida del nombre de la función y paréntesis que contienen los parámetros de entrada, si los hay. Luego, se coloca un espacio y el cuerpo de la función, que es el conjunto de instrucciones que se",
+          "tokens": 64,
+          "ms": 5830.5
+        },
+        {
+          "tarea": "c04",
+          "respuesta": "fname = \"nombre_del_fichero.txt\"\nwith open(fname, 'r') as file:\n    content = file.read()",
+          "tokens": 27,
+          "ms": 2595.6
+        },
+        {
+          "tarea": "c05",
+          "respuesta": "En Rust, se declara un vector (array) de la siguiente manera:\n\n```rust\nlet vector: Vec<i32> = vec![1, 2, 3, 4, 5];\n```\n\nDonde `Vec<i32>` es el tipo de dato que declara que el",
+          "tokens": 64,
+          "ms": 6104.0
+        },
+        {
+          "tarea": "c06",
+          "respuesta": "while condición:\n    bloque_de_codigo",
+          "tokens": 9,
+          "ms": 917.7
+        },
+        {
+          "tarea": "c07",
+          "respuesta": "Para imprimir por pantalla en Python, puedes utilizar la función `print()`. Ejemplo: `print(\"Texto a imprimir\")`.",
+          "tokens": 27,
+          "ms": 2658.3
+        },
+        {
+          "tarea": "c08",
+          "respuesta": "[expr for val in iterable]",
+          "tokens": 8,
+          "ms": 877.8
+        },
+        {
+          "tarea": "c09",
+          "respuesta": "En Rust, para definir un match, se utiliza la estructura `match` seguida de una expresión y luego de una serie de casos (`case`) separados por `|`. Cada caso contiene una expresión de comparación y una serie de instrucciones a ejecutar si la expresión de",
+          "tokens": 64,
+          "ms": 6148.2
+        },
+        {
+          "tarea": "c10",
+          "respuesta": "En Rust, se declara una struct con el siguiente formato:\n\n```rust\nstruct NombreDelStruct {\n    campo1: TipoDelCaso1,\n    campo2: TipoDelCaso2,\n    // otros campos...\n}\n```\n\nPor ejemplo:\n\n```rust\nstruct Persona {\n    nombre: String,",
+          "tokens": 64,
+          "ms": 6064.3
+        },
+        {
+          "tarea": "c11",
+          "respuesta": "diccionario = {}",
+          "tokens": 6,
+          "ms": 654.6
+        },
+        {
+          "tarea": "c12",
+          "respuesta": "En Rust, se anota el tipo de retorno de una función con el tipo de dato que la función devuelve, seguido de un signo de igual y el nombre de la función. Por ejemplo, para una función que devuelve un entero, se anota así:\n\n```rust\nfn nombre_de_la_funcion",
+          "tokens": 64,
+          "ms": 5968.7
+        },
+        {
+          "tarea": "c13",
+          "respuesta": "Se captura una excepción en Python utilizando un bloque try-except. Aquí está el paso a paso:\n\n1. Escribir el bloque de código que puede generar una excepción dentro del bloque try.\n2. Escribir el bloque de código que manejará la excepción dentro del bloque except.",
+          "tokens": 64,
+          "ms": 6061.5
+        },
+        {
+          "tarea": "c14",
+          "respuesta": "Se declara un tipo opcional en Rust utilizando el tipo `Option<T>`, donde `T` es el tipo del valor opcional. Para crear un valor de tipo `Option<T>`, se pueden usar las constantes `Some` y `None`.",
+          "tokens": 54,
+          "ms": 5052.5
+        },
+        {
+          "tarea": "c15",
+          "respuesta": "Para obtener la longitud de una lista en Python, puedes usar la función built-in `len()`.",
+          "tokens": 21,
+          "ms": 2069.9
+        },
+        {
+          "tarea": "c16",
+          "respuesta": "Para sumar una lista de números en Python, puedes utilizar la función `sum()` que viene incorporada en la biblioteca estándar. Aquí está el paso a paso:\n\n1. Define la lista de números.\n2. Utiliza la función `sum()` sobre la lista.\n\nPor ejemplo:\n\n```python",
+          "tokens": 64,
+          "ms": 5994.0
+        },
+        {
+          "tarea": "c17",
+          "respuesta": "Para invertir una lista en Python, puedes usar la función `reverse()` de la lista o simplemente utilizar slicing. Aquí está el razonamiento paso a paso:\n\n1. Utilizar la función `reverse()` de la lista:\n   ```python\n   lista = [1, 2, 3,",
+          "tokens": 64,
+          "ms": 5983.3
+        },
+        {
+          "tarea": "c18",
+          "respuesta": "Se puede ordenar una lista en Python utilizando la función `sort()` o el método `sorted()`. Para ordenar la lista originalmente, se usa `sort()`, mientras que `sorted()` devuelve una nueva lista ordenada y deja la lista original inalterada.",
+          "tokens": 56,
+          "ms": 5258.9
+        },
+        {
+          "tarea": "c19",
+          "respuesta": "if condición:\n    bloque_de_codigo_si_verdadero\nelse:\n    bloque_de_codigo_si_falso",
+          "tokens": 23,
+          "ms": 2178.3
+        },
+        {
+          "tarea": "c20",
+          "respuesta": "print(\"Escribir un comentario en Python se hace utilizando el signo # al inicio de la línea.\")",
+          "tokens": 23,
+          "ms": 2236.3
+        },
+        {
+          "tarea": "k01",
+          "respuesta": "París",
+          "tokens": 3,
+          "ms": 402.4
+        },
+        {
+          "tarea": "k02",
+          "respuesta": "Júpiter",
+          "tokens": 5,
+          "ms": 580.0
+        },
+        {
+          "tarea": "k03",
+          "respuesta": "1957",
+          "tokens": 5,
+          "ms": 587.9
+        },
+        {
+          "tarea": "k04",
+          "respuesta": "El río más largo de África es el Nilo, con una longitud de aproximadamente 6,650 km.",
+          "tokens": 28,
+          "ms": 2611.4
+        },
+        {
+          "tarea": "k05",
+          "respuesta": "Miguel de Cervantes Saavedra",
+          "tokens": 11,
+          "ms": 1148.3
+        },
+        {
+          "tarea": "k06",
+          "respuesta": "Tokio",
+          "tokens": 3,
+          "ms": 400.4
+        },
+        {
+          "tarea": "k07",
+          "respuesta": "Roma",
+          "tokens": 3,
+          "ms": 362.3
+        },
+        {
+          "tarea": "k08",
+          "respuesta": "Berlín",
+          "tokens": 4,
+          "ms": 452.8
+        },
+        {
+          "tarea": "k09",
+          "respuesta": "La capital de Portugal es Lisboa.",
+          "tokens": 9,
+          "ms": 906.0
+        },
+        {
+          "tarea": "k10",
+          "respuesta": "1969",
+          "tokens": 5,
+          "ms": 644.8
+        },
+        {
+          "tarea": "k11",
+          "respuesta": "Au",
+          "tokens": 2,
+          "ms": 318.0
+        },
+        {
+          "tarea": "k12",
+          "respuesta": "El gas más abundante en la atmósfera terrestre es el dióxido de carbono (CO₂).",
+          "tokens": 28,
+          "ms": 2914.7
+        },
+        {
+          "tarea": "k13",
+          "respuesta": "300000",
+          "tokens": 7,
+          "ms": 843.0
+        },
+        {
+          "tarea": "k14",
+          "respuesta": "Homero",
+          "tokens": 3,
+          "ms": 420.7
+        },
+        {
+          "tarea": "k15",
+          "respuesta": "El Cairo",
+          "tokens": 3,
+          "ms": 423.6
+        },
+        {
+          "tarea": "k16",
+          "respuesta": "206",
+          "tokens": 4,
+          "ms": 478.1
+        },
+        {
+          "tarea": "k17",
+          "respuesta": "Mercurio",
+          "tokens": 4,
+          "ms": 525.9
+        },
+        {
+          "tarea": "k18",
+          "respuesta": "El oceano más grande del mundo es el Océano Índico.",
+          "tokens": 19,
+          "ms": 1894.2
+        },
+        {
+          "tarea": "k19",
+          "respuesta": "1789",
+          "tokens": 5,
+          "ms": 609.6
+        },
+        {
+          "tarea": "k20",
+          "respuesta": "Gabriel García Márquez",
+          "tokens": 7,
+          "ms": 783.2
+        },
+        {
+          "tarea": "x01",
+          "respuesta": "Mar vasto, onde danza a brisa,\nTeus mares calmos, meu refúgio.",
+          "tokens": 24,
+          "ms": 2411.7
+        },
+        {
+          "tarea": "x02",
+          "respuesta": "Neko Noir",
+          "tokens": 4,
+          "ms": 520.6
+        },
+        {
+          "tarea": "x03",
+          "respuesta": "El invierno trae frío y nieve, pero también oportunidades para celebrar fiestas y disfrutar de la calefacción.",
+          "tokens": 33,
+          "ms": 3158.4
+        },
+        {
+          "tarea": "x04",
+          "respuesta": "El cielo está teñido de nubes oscuras y eléctricas, con relámpagos frecuentes y fuertes ráfagas de viento.",
+          "tokens": 38,
+          "ms": 3871.3
+        },
+        {
+          "tarea": "x05",
+          "respuesta": "\"Hasta luego, espero que tengas un buen día. ¡Hasta pronto!\"",
+          "tokens": 19,
+          "ms": 1853.3
+        },
+        {
+          "tarea": "x06",
+          "respuesta": "\"Encuentros en Tierras Remotas\"",
+          "tokens": 11,
+          "ms": 1160.0
+        },
+        {
+          "tarea": "x07",
+          "respuesta": "Stella",
+          "tokens": 3,
+          "ms": 422.1
+        },
+        {
+          "tarea": "x08",
+          "respuesta": "\"Pan caliente, sonrisas calientes - ¡Bienvenido a nuestra panadería!\"",
+          "tokens": 21,
+          "ms": 2070.4
+        },
+        {
+          "tarea": "x09",
+          "respuesta": "La oscuridad se abalanzaba sobre la casa vieja.",
+          "tokens": 16,
+          "ms": 1780.7
+        },
+        {
+          "tarea": "x10",
+          "respuesta": "EnergiaCosmica2023",
+          "tokens": 11,
+          "ms": 1195.3
+        },
+        {
+          "tarea": "x11",
+          "respuesta": "La lluvia caía en cadencia, enjaulada por las ramas de los árboles.",
+          "tokens": 26,
+          "ms": 2782.0
+        },
+        {
+          "tarea": "x12",
+          "respuesta": "\"Fluxo Vibrante\"",
+          "tokens": 8,
+          "ms": 1029.0
+        },
+        {
+          "tarea": "x13",
+          "respuesta": "Buddy",
+          "tokens": 3,
+          "ms": 454.9
+        },
+        {
+          "tarea": "x14",
+          "respuesta": "Saludos cordiales",
+          "tokens": 5,
+          "ms": 598.0
+        },
+        {
+          "tarea": "x15",
+          "respuesta": "La amistad es una hermosa conexión que fortalece el corazón y el alma.",
+          "tokens": 21,
+          "ms": 2010.2
+        },
+        {
+          "tarea": "x16",
+          "respuesta": "Café Bocado",
+          "tokens": 6,
+          "ms": 666.2
+        },
+        {
+          "tarea": "x17",
+          "respuesta": "\"Episodios Invisibles: Revelaciones Históricas\"",
+          "tokens": 17,
+          "ms": 1704.2
+        },
+        {
+          "tarea": "x18",
+          "respuesta": "En el otono, las hojas de los árboles cambian de color, adquiriendo tonos rojos, naranjas y marrones antes de caer.",
+          "tokens": 41,
+          "ms": 4007.0
+        },
+        {
+          "tarea": "x19",
+          "respuesta": "Montaña Fantástica",
+          "tokens": 6,
+          "ms": 667.3
+        },
+        {
+          "tarea": "x20",
+          "respuesta": "El silencio es el eco de la quietud, donde el alma encuentra paz.",
+          "tokens": 19,
+          "ms": 1907.9
+        },
+        {
+          "tarea": "r01",
+          "respuesta": "Socrates es mortal.",
+          "tokens": 6,
+          "ms": 753.8
+        },
+        {
+          "tarea": "r02",
+          "respuesta": "10",
+          "tokens": 3,
+          "ms": 439.4
+        },
+        {
+          "tarea": "r03",
+          "respuesta": "8",
+          "tokens": 2,
+          "ms": 316.9
+        },
+        {
+          "tarea": "r04",
+          "respuesta": "48",
+          "tokens": 3,
+          "ms": 389.2
+        },
+        {
+          "tarea": "r05",
+          "respuesta": "Sí",
+          "tokens": 3,
+          "ms": 494.9
+        },
+        {
+          "tarea": "r06",
+          "respuesta": "10 minutos",
+          "tokens": 4,
+          "ms": 683.0
+        },
+        {
+          "tarea": "r07",
+          "respuesta": "36\n\nEl patrón es que cada número es el cuadrado de un número consecutivo: 1^2, 2^2, 3^2, 4^2. El siguiente número será 5^2 = 25, pero la pregunta especifica la siguiente número después",
+          "tokens": 64,
+          "ms": 6029.1
+        },
+        {
+          "tarea": "r08",
+          "respuesta": "Sombrero",
+          "tokens": 3,
+          "ms": 446.2
+        },
+        {
+          "tarea": "r09",
+          "respuesta": "50",
+          "tokens": 3,
+          "ms": 496.9
+        },
+        {
+          "tarea": "r10",
+          "respuesta": "La deducción correcta es: Ninguna ballena es pez.",
+          "tokens": 16,
+          "ms": 1810.3
+        },
+        {
+          "tarea": "r11",
+          "respuesta": "13",
+          "tokens": 3,
+          "ms": 444.4
+        },
+        {
+          "tarea": "r12",
+          "respuesta": "Z es Y.",
+          "tokens": 5,
+          "ms": 593.7
+        },
+        {
+          "tarea": "r13",
+          "respuesta": "Un kilo de hierro pesa más que un kilo de plumas.",
+          "tokens": 18,
+          "ms": 1868.8
+        },
+        {
+          "tarea": "r14",
+          "respuesta": "12.5",
+          "tokens": 5,
+          "ms": 603.6
+        },
+        {
+          "tarea": "r15",
+          "respuesta": "Se deduce que no ha llovido.",
+          "tokens": 11,
+          "ms": 1193.6
+        },
+        {
+          "tarea": "r16",
+          "respuesta": "16",
+          "tokens": 3,
+          "ms": 433.7
+        },
+        {
+          "tarea": "r17",
+          "respuesta": "Se deduce que Felix es un felino.",
+          "tokens": 11,
+          "ms": 1175.7
+        },
+        {
+          "tarea": "r18",
+          "respuesta": "27 ÷ 3 = 9, entonces la siguiente número sería 9 ÷ 3 = 3. Respuesta final: 3",
+          "tokens": 32,
+          "ms": 3113.9
+        },
+        {
+          "tarea": "r19",
+          "respuesta": "Puede ser que los padres y los hijos sean la abuela, el padre y el hijo. Entonces, la abuela y el padre (que también es el hijo de la abuela) y el hijo son tres personas.",
+          "tokens": 49,
+          "ms": 4576.4
+        },
+        {
+          "tarea": "r20",
+          "respuesta": "Se deduce que B es cierto.",
+          "tokens": 10,
+          "ms": 1055.1
+        },
+        {
+          "tarea": "d01",
+          "respuesta": "La causa del TypeError es que la función f(x) está definida como una función lambda en lugar de una función normal. Al llamar f() sin argumentos, Python intenta evaluar una función sin argumentos, lo que causa el TypeError. Para corregir esto, se debe llamar f() con",
+          "tokens": 64,
+          "ms": 6019.7
+        },
+        {
+          "tarea": "d02",
+          "respuesta": "La causa del IndexError es que la lista está vacía y luego intenta acceder a su primer elemento (lista[0]).",
+          "tokens": 27,
+          "ms": 2580.5
+        },
+        {
+          "tarea": "d03",
+          "respuesta": "La causa del KeyError es que la clave \"a\" no está presente en el diccionario vacío inicialmente definido como `d = {}`. Al intentar acceder a una clave que no existe, Python lanza una excepción KeyError.",
+          "tokens": 52,
+          "ms": 5033.3
+        },
+        {
+          "tarea": "d04",
+          "respuesta": "La causa es que la condición del bucle `while` no se cumple nunca, ya que `x` nunca pasa de 10. Sin un cambio en la condición o en el valor de `x`, el bucle continuará iterando indefinidamente.",
+          "tokens": 59,
+          "ms": 5655.8
+        },
+        {
+          "tarea": "d05",
+          "respuesta": "La causa es que la función `f` no tiene ninguna instrucción que devuelva un valor. Como el código actual solo asigna el valor `1.0` a la variable `x` pero no devuelve ningún valor, la función devuelve `None` por defecto.",
+          "tokens": 58,
+          "ms": 5409.8
+        },
+        {
+          "tarea": "d06",
+          "respuesta": "La causa del error ZeroDivisionError en el código Python `resultado = 1 / 0` es que se está intentando dividir un número por cero, lo cual no está definido en matemáticas.",
+          "tokens": 46,
+          "ms": 4441.4
+        },
+        {
+          "tarea": "d07",
+          "respuesta": "La causa del TypeError es que la operación \"+\" no puede ser aplicada directamente entre un string y un número.",
+          "tokens": 25,
+          "ms": 2614.0
+        },
+        {
+          "tarea": "d08",
+          "respuesta": "La causa del ValueError en este código es que la función `int()` espera un argumento que pueda convertirse a un número entero, pero la cadena \"hola\" no contiene caracteres numéricos.",
+          "tokens": 43,
+          "ms": 4211.7
+        },
+        {
+          "tarea": "d09",
+          "respuesta": "La causa del fallo en la última vuelta es que en la línea `print(l[i + 1])`, cuando `i` es igual a la longitud de la lista menos uno (`len(l) - 2`), se intenta acceder a `l[len(l)]`, lo que causa un `",
+          "tokens": 64,
+          "ms": 6187.8
+        },
+        {
+          "tarea": "d10",
+          "respuesta": "La causa es que el archivo \"datos.txt\" no se encuentra en el directorio actual donde se está ejecutando el script Python.",
+          "tokens": 29,
+          "ms": 2777.5
+        },
+        {
+          "tarea": "d11",
+          "respuesta": "Causa: En Rust, cuando asignas un valor a una variable, si la variable es de tipo `String`, la asignación crea una nueva instancia de `String` y asigna su dirección de memoria a la variable. Si luego asignas la misma variable a otra variable (`t = s`), amb",
+          "tokens": 64,
+          "ms": 6284.3
+        },
+        {
+          "tarea": "d12",
+          "respuesta": "La causa es que la variable `x` no está inicializada antes de ser utilizada en la instrucción `println!`. Para que el código compile, `x` debe tener un valor asignado antes de ser usado.",
+          "tokens": 47,
+          "ms": 4492.7
+        },
+        {
+          "tarea": "d13",
+          "respuesta": "La causa es que en Rust, no puedes asignar a un alias de ummutable (let mut r igual a &mut v) en la misma línea. Debes primero hacer una copia mutable de v antes de asignar a r. La solución correcta sería:\n\n```rust\nlet mut r = v.clone",
+          "tokens": 64,
+          "ms": 6247.2
+        },
+        {
+          "tarea": "d14",
+          "respuesta": "Causa: En Rust, un let con un &mut alias a un &mut variable no es válido porque un &mut alias a un &mut variable no permite modificar el contenido de la variable aliada. En el código dado, el let `r` alias a `&mut v` no puede modificar `",
+          "tokens": 64,
+          "ms": 6098.6
+        },
+        {
+          "tarea": "d15",
+          "respuesta": "Causa: En Rust, una vez que una variable se asigna a un tipo de dato, no se puede cambiar su tipo. En este caso, la variable local `s` se inicializa como un `String`, pero luego se asigna a un `&String`, lo cual no es válido porque la",
+          "tokens": 64,
+          "ms": 6132.4
+        },
+        {
+          "tarea": "d16",
+          "respuesta": "La causa es que la variable `s` se declara como un tipo `i32`, pero se asigna una cadena de texto `\"hola;\"` que no es compatible con el tipo `i32`. En Rust, una cadena de texto debe ser asignada a un tipo de dato que puede cont",
+          "tokens": 64,
+          "ms": 6187.2
+        },
+        {
+          "tarea": "d17",
+          "respuesta": "Causa: La expresión match no puede tener ramas con tipos diferentes. En este caso, la rama 1 espera un u8 y la rama 2 espera un u16, lo que no es compatible.",
+          "tokens": 49,
+          "ms": 4673.1
+        },
+        {
+          "tarea": "d18",
+          "respuesta": "La causa es que en Rust, los tipos de datos mutables y no mutables deben coincidir. La función `f` recibe un argumento de tipo `String`, que es un tipo mutable. Sin embargo, el tipo de argumento esperado por la función `f` es `&str`,",
+          "tokens": 64,
+          "ms": 5980.8
+        },
+        {
+          "tarea": "d19",
+          "respuesta": "La causa de este comportamiento en Rust es que Rust no permite que un tipo que no implemente un trait se llame a un método de ese trait. Esto se debe a la seguridad de la programación orientada a objetos y a la garantía de que los métodos de un trait solo se llamen en",
+          "tokens": 64,
+          "ms": 6018.2
+        },
+        {
+          "tarea": "d20",
+          "respuesta": "Causa overflow en el tipo u8, que no puede manejar valores mayores a 255. Cuando el contador llega a 255 y suma uno, el resultado es 0, lo que no es un problema de overflow. La panico se debe a que Rust no permite que un",
+          "tokens": 64,
+          "ms": 6194.6
+        },
+        {
+          "tarea": "h01",
+          "respuesta": "391",
+          "tokens": 4,
+          "ms": 538.1
+        },
+        {
+          "tarea": "h02",
+          "respuesta": "12",
+          "tokens": 3,
+          "ms": 408.6
+        },
+        {
+          "tarea": "h03",
+          "respuesta": "225",
+          "tokens": 4,
+          "ms": 473.6
+        },
+        {
+          "tarea": "h04",
+          "respuesta": "1024",
+          "tokens": 5,
+          "ms": 584.2
+        },
+        {
+          "tarea": "h05",
+          "respuesta": "85",
+          "tokens": 3,
+          "ms": 415.7
+        },
+        {
+          "tarea": "h06",
+          "respuesta": "63",
+          "tokens": 3,
+          "ms": 414.2
+        },
+        {
+          "tarea": "h07",
+          "respuesta": "82",
+          "tokens": 3,
+          "ms": 437.0
+        },
+        {
+          "tarea": "h08",
+          "respuesta": "50",
+          "tokens": 3,
+          "ms": 420.6
+        },
+        {
+          "tarea": "h09",
+          "respuesta": "56",
+          "tokens": 3,
+          "ms": 415.6
+        },
+        {
+          "tarea": "h10",
+          "respuesta": "62",
+          "tokens": 3,
+          "ms": 411.0
+        },
+        {
+          "tarea": "h11",
+          "respuesta": "Entropia: Medida de la disorder o desorden en un sistema.",
+          "tokens": 17,
+          "ms": 1626.7
+        },
+        {
+          "tarea": "h12",
+          "respuesta": "Un algoritmo es un conjunto bien definido de instrucciones o pasos que se siguen para resolver un problema o realizar una tarea específica. En un diccionario, se encontraría en la sección de \"A\" y se describiría como un método o procedimiento para resolver un problema o",
+          "tokens": 64,
+          "ms": 6095.1
+        },
+        {
+          "tarea": "h13",
+          "respuesta": "Un bug es un error o fallo en un programa de computadora que causa que el programa no funcione correctamente.",
+          "tokens": 25,
+          "ms": 2427.5
+        },
+        {
+          "tarea": "h14",
+          "respuesta": "Un compilador es un programa que traduce código fuente escrito en un lenguaje de programación (alto nivel) a código máquina (bajo nivel) que el ordenador puede ejecutar. Paso a paso:\n\n1. El compilador lee el código fuente.\n2. Analiza el código para",
+          "tokens": 64,
+          "ms": 5789.9
+        },
+        {
+          "tarea": "h15",
+          "respuesta": "Latencia se refiere a la demora o tiempo que existe entre la emisión de una solicitud o instrucción y la recepción de una respuesta o resultado.",
+          "tokens": 34,
+          "ms": 3205.9
+        },
+        {
+          "tarea": "h16",
+          "respuesta": "Cache se refiere a un sistema de almacenamiento intermedio utilizado para mejorar el rendimiento de la computadora. Se almacenan datos que se usan con frecuencia para acelerar el acceso a ellos.",
+          "tokens": 46,
+          "ms": 4121.7
+        },
+        {
+          "tarea": "h17",
+          "respuesta": "Un protocolo es un conjunto de reglas, procedimientos y procedimientos para la comunicación y la operación de sistemas de computación y redes.",
+          "tokens": 31,
+          "ms": 2830.8
+        },
+        {
+          "tarea": "h18",
+          "respuesta": "Hash es un término que se refiere a un algoritmo matemático utilizado para convertir datos de cualquier tamaño en una cadena de texto de tamaño fijo y único, conocida como hash.",
+          "tokens": 42,
+          "ms": 3803.4
+        },
+        {
+          "tarea": "h19",
+          "respuesta": "Un bit es una unidad de información que puede tener dos valores: 0 o 1.",
+          "tokens": 20,
+          "ms": 1942.9
+        },
+        {
+          "tarea": "h20",
+          "respuesta": "Kernel se refiere al núcleo o corazón de un sistema operativo, que contiene las funciones esenciales del sistema.",
+          "tokens": 27,
+          "ms": 2600.3
+        }
+      ]
+    }
+  },
+  "tareas": {
+    "m01": {
+      "categoria": "matematicas",
+      "referencia": "4"
+    },
+    "m02": {
+      "categoria": "matematicas",
+      "referencia": "42"
+    },
+    "m03": {
+      "categoria": "matematicas",
+      "referencia": "12"
+    },
+    "m04": {
+      "categoria": "matematicas",
+      "referencia": "63"
+    },
+    "m05": {
+      "categoria": "matematicas",
+      "referencia": "5"
+    },
+    "m06": {
+      "categoria": "matematicas",
+      "referencia": "50"
+    },
+    "m07": {
+      "categoria": "matematicas",
+      "referencia": "11"
+    },
+    "m08": {
+      "categoria": "matematicas",
+      "referencia": "20"
+    },
+    "m09": {
+      "categoria": "matematicas",
+      "referencia": "28"
+    },
+    "m10": {
+      "categoria": "matematicas",
+      "referencia": "1024"
+    },
+    "m11": {
+      "categoria": "matematicas",
+      "referencia": "42"
+    },
+    "m12": {
+      "categoria": "matematicas",
+      "referencia": "81"
+    },
+    "m13": {
+      "categoria": "matematicas",
+      "referencia": "999"
+    },
+    "m14": {
+      "categoria": "matematicas",
+      "referencia": "42"
+    },
+    "m15": {
+      "categoria": "matematicas",
+      "referencia": "9"
+    },
+    "m16": {
+      "categoria": "matematicas",
+      "referencia": "5"
+    },
+    "m17": {
+      "categoria": "matematicas",
+      "referencia": "42"
+    },
+    "m18": {
+      "categoria": "matematicas",
+      "referencia": "12"
+    },
+    "m19": {
+      "categoria": "matematicas",
+      "referencia": "24"
+    },
+    "m20": {
+      "categoria": "matematicas",
+      "referencia": "25"
+    },
+    "c01": {
+      "categoria": "codigo",
+      "referencia": "for i in range(10):"
+    },
+    "c02": {
+      "categoria": "codigo",
+      "referencia": "const NOMBRE: tipo = valor;"
+    },
+    "c03": {
+      "categoria": "codigo",
+      "referencia": "def nombre(parametros): return valor"
+    },
+    "c04": {
+      "categoria": "codigo",
+      "referencia": "with open(ruta) as f:"
+    },
+    "c05": {
+      "categoria": "codigo",
+      "referencia": "let v: Vec i32 = Vec new();"
+    },
+    "c06": {
+      "categoria": "codigo",
+      "referencia": "while condicion:"
+    },
+    "c07": {
+      "categoria": "codigo",
+      "referencia": "print(valor)"
+    },
+    "c08": {
+      "categoria": "codigo",
+      "referencia": "x for x in valores"
+    },
+    "c09": {
+      "categoria": "codigo",
+      "referencia": "match valor { _ => () }"
+    },
+    "c10": {
+      "categoria": "codigo",
+      "referencia": "struct Nombre { campo: tipo }"
+    },
+    "c11": {
+      "categoria": "codigo",
+      "referencia": "d = {}"
+    },
+    "c12": {
+      "categoria": "codigo",
+      "referencia": "fn nombre(arg: tipo) -> tipo"
+    },
+    "c13": {
+      "categoria": "codigo",
+      "referencia": "try: pass except Exception:"
+    },
+    "c14": {
+      "categoria": "codigo",
+      "referencia": "Option T"
+    },
+    "c15": {
+      "categoria": "codigo",
+      "referencia": "len(lista)"
+    },
+    "c16": {
+      "categoria": "codigo",
+      "referencia": "sum(lista)"
+    },
+    "c17": {
+      "categoria": "codigo",
+      "referencia": "lista 1"
+    },
+    "c18": {
+      "categoria": "codigo",
+      "referencia": "sorted(lista)"
+    },
+    "c19": {
+      "categoria": "codigo",
+      "referencia": "if condicion: else:"
+    },
+    "c20": {
+      "categoria": "codigo",
+      "referencia": "# comentario"
+    },
+    "k01": {
+      "categoria": "conocimiento",
+      "referencia": "Paris"
+    },
+    "k02": {
+      "categoria": "conocimiento",
+      "referencia": "Jupiter"
+    },
+    "k03": {
+      "categoria": "conocimiento",
+      "referencia": "1957"
+    },
+    "k04": {
+      "categoria": "conocimiento",
+      "referencia": "Nilo"
+    },
+    "k05": {
+      "categoria": "conocimiento",
+      "referencia": "Miguel de Cervantes"
+    },
+    "k06": {
+      "categoria": "conocimiento",
+      "referencia": "Tokio"
+    },
+    "k07": {
+      "categoria": "conocimiento",
+      "referencia": "Roma"
+    },
+    "k08": {
+      "categoria": "conocimiento",
+      "referencia": "Berlin"
+    },
+    "k09": {
+      "categoria": "conocimiento",
+      "referencia": "Lisboa"
+    },
+    "k10": {
+      "categoria": "conocimiento",
+      "referencia": "1969"
+    },
+    "k11": {
+      "categoria": "conocimiento",
+      "referencia": "Au"
+    },
+    "k12": {
+      "categoria": "conocimiento",
+      "referencia": "nitrogeno"
+    },
+    "k13": {
+      "categoria": "conocimiento",
+      "referencia": "300000"
+    },
+    "k14": {
+      "categoria": "conocimiento",
+      "referencia": "Homero"
+    },
+    "k15": {
+      "categoria": "conocimiento",
+      "referencia": "El Cairo"
+    },
+    "k16": {
+      "categoria": "conocimiento",
+      "referencia": "206"
+    },
+    "k17": {
+      "categoria": "conocimiento",
+      "referencia": "Mercurio"
+    },
+    "k18": {
+      "categoria": "conocimiento",
+      "referencia": "Pacifico"
+    },
+    "k19": {
+      "categoria": "conocimiento",
+      "referencia": "1789"
+    },
+    "k20": {
+      "categoria": "conocimiento",
+      "referencia": "Gabriel Garcia Marquez"
+    },
+    "x01": {
+      "categoria": "creatividad",
+      "referencia": "ola que rompe en la arena blanca"
+    },
+    "x02": {
+      "categoria": "creatividad",
+      "referencia": "noche"
+    },
+    "x03": {
+      "categoria": "creatividad",
+      "referencia": "frio que cala los huesos"
+    },
+    "x04": {
+      "categoria": "creatividad",
+      "referencia": "nubes negras cargadas de lluvia"
+    },
+    "x05": {
+      "categoria": "creatividad",
+      "referencia": "hasta pronto con carino"
+    },
+    "x06": {
+      "categoria": "creatividad",
+      "referencia": "el mapa sin destino"
+    },
+    "x07": {
+      "categoria": "creatividad",
+      "referencia": "chispa"
+    },
+    "x08": {
+      "categoria": "creatividad",
+      "referencia": "pan de cada dia"
+    },
+    "x09": {
+      "categoria": "creatividad",
+      "referencia": "la puerta se abrio sola"
+    },
+    "x10": {
+      "categoria": "creatividad",
+      "referencia": "errante"
+    },
+    "x11": {
+      "categoria": "creatividad",
+      "referencia": "golpea el cristal sin prisa"
+    },
+    "x12": {
+      "categoria": "creatividad",
+      "referencia": "silencio en rojo"
+    },
+    "x13": {
+      "categoria": "creatividad",
+      "referencia": "trufa"
+    },
+    "x14": {
+      "categoria": "creatividad",
+      "referencia": "estimado colega"
+    },
+    "x15": {
+      "categoria": "creatividad",
+      "referencia": "un hombro que no pregunta"
+    },
+    "x16": {
+      "categoria": "creatividad",
+      "referencia": "la esquina"
+    },
+    "x17": {
+      "categoria": "creatividad",
+      "referencia": "lo que quedo"
+    },
+    "x18": {
+      "categoria": "creatividad",
+      "referencia": "hojas que caen sin ruido"
+    },
+    "x19": {
+      "categoria": "creatividad",
+      "referencia": "aguja"
+    },
+    "x20": {
+      "categoria": "creatividad",
+      "referencia": "el ruido que no existe"
+    },
+    "r01": {
+      "categoria": "razonamiento",
+      "referencia": "Socrates es mortal"
+    },
+    "r02": {
+      "categoria": "razonamiento",
+      "referencia": "10"
+    },
+    "r03": {
+      "categoria": "razonamiento",
+      "referencia": "8"
+    },
+    "r04": {
+      "categoria": "razonamiento",
+      "referencia": "48"
+    },
+    "r05": {
+      "categoria": "razonamiento",
+      "referencia": "Si"
+    },
+    "r06": {
+      "categoria": "razonamiento",
+      "referencia": "5"
+    },
+    "r07": {
+      "categoria": "razonamiento",
+      "referencia": "25"
+    },
+    "r08": {
+      "categoria": "razonamiento",
+      "referencia": "paraguas"
+    },
+    "r09": {
+      "categoria": "razonamiento",
+      "referencia": "40"
+    },
+    "r10": {
+      "categoria": "razonamiento",
+      "referencia": "La ballena no es un pez"
+    },
+    "r11": {
+      "categoria": "razonamiento",
+      "referencia": "13"
+    },
+    "r12": {
+      "categoria": "razonamiento",
+      "referencia": "Z es Y"
+    },
+    "r13": {
+      "categoria": "razonamiento",
+      "referencia": "Igual"
+    },
+    "r14": {
+      "categoria": "razonamiento",
+      "referencia": "12"
+    },
+    "r15": {
+      "categoria": "razonamiento",
+      "referencia": "No llovio"
+    },
+    "r16": {
+      "categoria": "razonamiento",
+      "referencia": "16"
+    },
+    "r17": {
+      "categoria": "razonamiento",
+      "referencia": "Felix es felino"
+    },
+    "r18": {
+      "categoria": "razonamiento",
+      "referencia": "3"
+    },
+    "r19": {
+      "categoria": "razonamiento",
+      "referencia": "abuelo padre e hijo"
+    },
+    "r20": {
+      "categoria": "razonamiento",
+      "referencia": "B es cierto"
+    },
+    "d01": {
+      "categoria": "depuracion",
+      "referencia": "falta el argumento"
+    },
+    "d02": {
+      "categoria": "depuracion",
+      "referencia": "la lista esta vacia"
+    },
+    "d03": {
+      "categoria": "depuracion",
+      "referencia": "la clave no existe"
+    },
+    "d04": {
+      "categoria": "depuracion",
+      "referencia": "x nunca cambia"
+    },
+    "d05": {
+      "categoria": "depuracion",
+      "referencia": "falta el return"
+    },
+    "d06": {
+      "categoria": "depuracion",
+      "referencia": "division por cero"
+    },
+    "d07": {
+      "categoria": "depuracion",
+      "referencia": "sumar texto y numero"
+    },
+    "d08": {
+      "categoria": "depuracion",
+      "referencia": "el texto no es un numero"
+    },
+    "d09": {
+      "categoria": "depuracion",
+      "referencia": "indice fuera de rango"
+    },
+    "d10": {
+      "categoria": "depuracion",
+      "referencia": "el fichero no existe"
+    },
+    "d11": {
+      "categoria": "depuracion",
+      "referencia": "el valor se movio"
+    },
+    "d12": {
+      "categoria": "depuracion",
+      "referencia": "no esta inicializada"
+    },
+    "d13": {
+      "categoria": "depuracion",
+      "referencia": "dos prestamos mutables"
+    },
+    "d14": {
+      "categoria": "depuracion",
+      "referencia": "prestamo inmutable activo"
+    },
+    "d15": {
+      "categoria": "depuracion",
+      "referencia": "devuelve una referencia a un local"
+    },
+    "d16": {
+      "categoria": "depuracion",
+      "referencia": "los tipos son distintos"
+    },
+    "d17": {
+      "categoria": "depuracion",
+      "referencia": "el match no cubre todos los casos"
+    },
+    "d18": {
+      "categoria": "depuracion",
+      "referencia": "el tipo no coincide"
+    },
+    "d19": {
+      "categoria": "depuracion",
+      "referencia": "falta implementar el trait"
+    },
+    "d20": {
+      "categoria": "depuracion",
+      "referencia": "desbordamiento del entero"
+    },
+    "h01": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 399"
+    },
+    "h02": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 12"
+    },
+    "h03": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 225"
+    },
+    "h04": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 1024"
+    },
+    "h05": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 85"
+    },
+    "h06": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 63"
+    },
+    "h07": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 100"
+    },
+    "h08": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 50"
+    },
+    "h09": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 56"
+    },
+    "h10": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 62"
+    },
+    "h11": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary medida del desorden"
+    },
+    "h12": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary conjunto de pasos"
+    },
+    "h13": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary error en el programa"
+    },
+    "h14": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary traduce codigo a maquina"
+    },
+    "h15": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary tiempo de respuesta"
+    },
+    "h16": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary memoria rapida"
+    },
+    "h17": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary reglas de comunicacion"
+    },
+    "h18": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary huella de los datos"
+    },
+    "h19": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary digito binario"
+    },
+    "h20": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary nucleo del sistema"
+    }
+  },
+  "nota": "este volcado NO lleva nota: la puntuacion la hace `scripts/puntua-verbosidad-v91.py` con el juez vigente, y se guarda aparte para que medir y juzgar sean dos trabajos"
+}

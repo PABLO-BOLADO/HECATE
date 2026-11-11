@@ -1,0 +1,432 @@
+{
+  "generado_por": "scripts/analiza-verbosidad-v91.py",
+  "reglas": "R84, R123, R138, R143",
+  "fuente": "examples/emergence-raw-v2.json (v3.6.0, con system de brevedad)",
+  "aviso": "el volcado NO es el producto: sus respuestas salieron con un mensaje de sistema de brevedad que el producto no manda. Se usa como estructura y como referencia de donde esta la cifra, no como medida del producto",
+  "t21_longitud_de_la_referencia": {
+    "tareas": 140,
+    "caracteres": {
+      "media": 13.48,
+      "mediana": 13.0,
+      "p90": 28.0,
+      "min": 1,
+      "max": 36
+    },
+    "tokens_estimados": {
+      "media": 3.37,
+      "mediana": 3.25,
+      "p90": 7.0
+    },
+    "como_se_estima": "caracteres / 4.0: el banco guarda texto, no ids de token. Es una aproximacion declarada, no una medicion del tokenizador"
+  },
+  "t22_longitud_por_celula": {
+    "por_celula": {
+      "llama-3.2-3b": {
+        "n": 140,
+        "media": 41.33,
+        "p50": 29.0,
+        "p90": 96.0
+      },
+      "qwen2.5-0.5b": {
+        "n": 140,
+        "media": 31.74,
+        "p50": 20.5,
+        "p90": 84.3
+      },
+      "qwen2.5-3b": {
+        "n": 140,
+        "media": 20.21,
+        "p50": 14.0,
+        "p90": 47.0
+      },
+      "qwen2.5-coder-0.5b": {
+        "n": 140,
+        "media": 30.67,
+        "p50": 17.5,
+        "p90": 96.0
+      },
+      "smollm2-135m": {
+        "n": 140,
+        "media": 75.84,
+        "p50": 96.0,
+        "p90": 96.0
+      },
+      "smollm2-360m": {
+        "n": 140,
+        "media": 42.02,
+        "p50": 26.0,
+        "p90": 96.0
+      }
+    },
+    "por_categoria": {
+      "codigo": {
+        "n": 120,
+        "media": 69.35,
+        "p50": 91.0,
+        "p90": 96.0
+      },
+      "conocimiento": {
+        "n": 120,
+        "media": 22.78,
+        "p50": 15.0,
+        "p90": 43.0
+      },
+      "creatividad": {
+        "n": 120,
+        "media": 30.77,
+        "p50": 19.5,
+        "p90": 96.0
+      },
+      "depuracion": {
+        "n": 120,
+        "media": 69.26,
+        "p50": 77.5,
+        "p90": 96.0
+      },
+      "matematicas": {
+        "n": 120,
+        "media": 22.99,
+        "p50": 14.0,
+        "p90": 59.1
+      },
+      "razonamiento": {
+        "n": 120,
+        "media": 29.23,
+        "p50": 18.0,
+        "p90": 96.0
+      },
+      "uso_herramientas": {
+        "n": 120,
+        "media": 37.73,
+        "p50": 25.5,
+        "p90": 96.0
+      }
+    },
+    "por_celula_y_categoria": {
+      "llama-3.2-3b|codigo": {
+        "n": 20,
+        "media": 80.25,
+        "p50": 91.0,
+        "p90": 96.0
+      },
+      "llama-3.2-3b|conocimiento": {
+        "n": 20,
+        "media": 16.9,
+        "p50": 13.5,
+        "p90": 26.5
+      },
+      "llama-3.2-3b|creatividad": {
+        "n": 20,
+        "media": 22.45,
+        "p50": 17.5,
+        "p90": 45.2
+      },
+      "llama-3.2-3b|depuracion": {
+        "n": 20,
+        "media": 84.0,
+        "p50": 96.0,
+        "p90": 96.0
+      },
+      "llama-3.2-3b|matematicas": {
+        "n": 20,
+        "media": 20.05,
+        "p50": 11.0,
+        "p90": 46.9
+      },
+      "llama-3.2-3b|razonamiento": {
+        "n": 20,
+        "media": 27.7,
+        "p50": 22.5,
+        "p90": 51.7
+      },
+      "llama-3.2-3b|uso_herramientas": {
+        "n": 20,
+        "media": 37.95,
+        "p50": 41.0,
+        "p90": 73.0
+      },
+      "qwen2.5-0.5b|codigo": {
+        "n": 20,
+        "media": 65.0,
+        "p50": 76.5,
+        "p90": 96.0
+      },
+      "qwen2.5-0.5b|conocimiento": {
+        "n": 20,
+        "media": 15.75,
+        "p50": 14.0,
+        "p90": 26.0
+      },
+      "qwen2.5-0.5b|creatividad": {
+        "n": 20,
+        "media": 19.1,
+        "p50": 17.5,
+        "p90": 38.3
+      },
+      "qwen2.5-0.5b|depuracion": {
+        "n": 20,
+        "media": 50.75,
+        "p50": 39.5,
+        "p90": 85.2
+      },
+      "qwen2.5-0.5b|matematicas": {
+        "n": 20,
+        "media": 18.8,
+        "p50": 13.5,
+        "p90": 25.8
+      },
+      "qwen2.5-0.5b|razonamiento": {
+        "n": 20,
+        "media": 22.0,
+        "p50": 18.0,
+        "p90": 26.4
+      },
+      "qwen2.5-0.5b|uso_herramientas": {
+        "n": 20,
+        "media": 30.8,
+        "p50": 24.5,
+        "p90": 60.2
+      },
+      "qwen2.5-3b|codigo": {
+        "n": 20,
+        "media": 41.85,
+        "p50": 35.5,
+        "p90": 71.7
+      },
+      "qwen2.5-3b|conocimiento": {
+        "n": 20,
+        "media": 12.8,
+        "p50": 12.5,
+        "p90": 19.5
+      },
+      "qwen2.5-3b|creatividad": {
+        "n": 20,
+        "media": 12.95,
+        "p50": 12.0,
+        "p90": 24.4
+      },
+      "qwen2.5-3b|depuracion": {
+        "n": 20,
+        "media": 40.9,
+        "p50": 37.0,
+        "p90": 62.1
+      },
+      "qwen2.5-3b|matematicas": {
+        "n": 20,
+        "media": 5.6,
+        "p50": 3.0,
+        "p90": 14.1
+      },
+      "qwen2.5-3b|razonamiento": {
+        "n": 20,
+        "media": 9.1,
+        "p50": 6.0,
+        "p90": 19.3
+      },
+      "qwen2.5-3b|uso_herramientas": {
+        "n": 20,
+        "media": 18.25,
+        "p50": 16.5,
+        "p90": 39.0
+      },
+      "qwen2.5-coder-0.5b|codigo": {
+        "n": 20,
+        "media": 59.95,
+        "p50": 60.0,
+        "p90": 96.0
+      },
+      "qwen2.5-coder-0.5b|conocimiento": {
+        "n": 20,
+        "media": 13.55,
+        "p50": 13.0,
+        "p90": 18.0
+      },
+      "qwen2.5-coder-0.5b|creatividad": {
+        "n": 20,
+        "media": 22.8,
+        "p50": 17.5,
+        "p90": 44.8
+      },
+      "qwen2.5-coder-0.5b|depuracion": {
+        "n": 20,
+        "media": 56.35,
+        "p50": 47.5,
+        "p90": 96.0
+      },
+      "qwen2.5-coder-0.5b|matematicas": {
+        "n": 20,
+        "media": 13.95,
+        "p50": 13.5,
+        "p90": 19.0
+      },
+      "qwen2.5-coder-0.5b|razonamiento": {
+        "n": 20,
+        "media": 28.5,
+        "p50": 12.5,
+        "p90": 96.0
+      },
+      "qwen2.5-coder-0.5b|uso_herramientas": {
+        "n": 20,
+        "media": 19.6,
+        "p50": 16.0,
+        "p90": 28.7
+      },
+      "smollm2-135m|codigo": {
+        "n": 20,
+        "media": 96.0,
+        "p50": 96.0,
+        "p90": 96.0
+      },
+      "smollm2-135m|conocimiento": {
+        "n": 20,
+        "media": 50.9,
+        "p50": 27.5,
+        "p90": 96.0
+      },
+      "smollm2-135m|creatividad": {
+        "n": 20,
+        "media": 77.35,
+        "p50": 96.0,
+        "p90": 96.0
+      },
+      "smollm2-135m|depuracion": {
+        "n": 20,
+        "media": 96.0,
+        "p50": 96.0,
+        "p90": 96.0
+      },
+      "smollm2-135m|matematicas": {
+        "n": 20,
+        "media": 52.85,
+        "p50": 39.0,
+        "p90": 96.0
+      },
+      "smollm2-135m|razonamiento": {
+        "n": 20,
+        "media": 70.15,
+        "p50": 96.0,
+        "p90": 96.0
+      },
+      "smollm2-135m|uso_herramientas": {
+        "n": 20,
+        "media": 87.65,
+        "p50": 96.0,
+        "p90": 96.0
+      },
+      "smollm2-360m|codigo": {
+        "n": 20,
+        "media": 73.05,
+        "p50": 96.0,
+        "p90": 96.0
+      },
+      "smollm2-360m|conocimiento": {
+        "n": 20,
+        "media": 26.8,
+        "p50": 19.5,
+        "p90": 44.4
+      },
+      "smollm2-360m|creatividad": {
+        "n": 20,
+        "media": 29.95,
+        "p50": 19.5,
+        "p90": 65.5
+      },
+      "smollm2-360m|depuracion": {
+        "n": 20,
+        "media": 87.55,
+        "p50": 96.0,
+        "p90": 96.0
+      },
+      "smollm2-360m|matematicas": {
+        "n": 20,
+        "media": 26.7,
+        "p50": 17.5,
+        "p90": 48.3
+      },
+      "smollm2-360m|razonamiento": {
+        "n": 20,
+        "media": 17.95,
+        "p50": 17.5,
+        "p90": 24.8
+      },
+      "smollm2-360m|uso_herramientas": {
+        "n": 20,
+        "media": 32.15,
+        "p50": 21.5,
+        "p90": 73.9
+      }
+    }
+  },
+  "t23_donde_esta_la_cifra": {
+    "ventana_de_tokens": 15,
+    "respuestas_medidas": 840,
+    "al_principio": 177,
+    "al_final": 16,
+    "en_medio": 3,
+    "no_aparece": 644,
+    "fraccion_al_final": 0.019,
+    "fraccion_al_principio": 0.2107,
+    "criterio_del_prompt": "si la cifra esta al final en mas del 80 %, la verbosidad no es decoracion: es la estructura que el juez lee"
+  },
+  "t24_coste_por_categoria": {
+    "codigo": {
+      "n": 120,
+      "tokens_medios": 69.35,
+      "referencia_estimada": 4.6,
+      "sobrante_medio": 64.75,
+      "sobrante_mediano": 85.0
+    },
+    "conocimiento": {
+      "n": 120,
+      "tokens_medios": 22.78,
+      "referencia_estimada": 1.75,
+      "sobrante_medio": 21.03,
+      "sobrante_mediano": 13.12
+    },
+    "creatividad": {
+      "n": 120,
+      "tokens_medios": 30.77,
+      "referencia_estimada": 4.33,
+      "sobrante_medio": 26.44,
+      "sobrante_mediano": 14.25
+    },
+    "depuracion": {
+      "n": 120,
+      "tokens_medios": 69.26,
+      "referencia_estimada": 5.38,
+      "sobrante_medio": 63.88,
+      "sobrante_mediano": 72.12
+    },
+    "matematicas": {
+      "n": 120,
+      "tokens_medios": 22.99,
+      "referencia_estimada": 0.49,
+      "sobrante_medio": 22.5,
+      "sobrante_mediano": 13.5
+    },
+    "razonamiento": {
+      "n": 120,
+      "tokens_medios": 29.23,
+      "referencia_estimada": 1.66,
+      "sobrante_medio": 27.57,
+      "sobrante_mediano": 16.62
+    },
+    "uso_herramientas": {
+      "n": 120,
+      "tokens_medios": 37.73,
+      "referencia_estimada": 5.39,
+      "sobrante_medio": 32.35,
+      "sobrante_mediano": 20.5
+    }
+  },
+  "t25_correlacion_nota_tokens": {
+    "n": 840,
+    "pearson": 0.0288,
+    "t": 0.84,
+    "p_valor": 0.403546,
+    "significativo_al_5": false,
+    "nota_usada": "cobertura de la referencia (fraccion de palabras presentes)",
+    "tokens_medios": 40.3,
+    "cobertura_media": 0.2348
+  }
+}

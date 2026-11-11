@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 681,
-    "validacion": 76,
+    "train": 684,
+    "validacion": 77,
     "test": 16
   },
   "train": [
@@ -2539,6 +2539,11 @@
       "cubo": 98
     },
     {
+      "ruta": "docs/operations/fase-2-closures-v91.md",
+      "sha256": "2fc4653fa295385240ebdfcdc4ed52abef95a74284e436d6b2e18c7852906c9d",
+      "cubo": 17
+    },
+    {
       "ruta": "docs/operations/fase-2-closures.md",
       "sha256": "dd9c5258cbe404cfcdb9f28a70f4730805ab285260bf2af88613748aea6478f0",
       "cubo": 8
@@ -2699,6 +2704,11 @@
       "cubo": 98
     },
     {
+      "ruta": "docs/operations/formato-corto-v91.md",
+      "sha256": "67bbd403b0eb0a76c1df5cc393482a702fa0bf14f6eee938cf75309938fcf681",
+      "cubo": 94
+    },
+    {
       "ruta": "docs/operations/fuente-retirada-v90.md",
       "sha256": "ffc16b5672c28fcf17c1631840f80829e1e0bd7d77d1ccb4439a96ecb45b7fd1",
       "cubo": 27
@@ -2852,6 +2862,11 @@
       "ruta": "docs/operations/presupuesto-generacion-v90.md",
       "sha256": "5b765d575c4e52b7875e7a503c035f87111392138338e221da78c2edbe617d08",
       "cubo": 63
+    },
+    {
+      "ruta": "docs/operations/presupuesto-generacion-v91.md",
+      "sha256": "23d7c653e29549db6edeb4b189bb6c5a454c35996f933090abc4ed11c6e800e2",
+      "cubo": 71
     },
     {
       "ruta": "docs/operations/progress-history.md",
@@ -3764,6 +3779,11 @@
       "ruta": "docs/operations/tabla-k-v90.md",
       "sha256": "0d63ea19ee20e158b7b20ec9c6785d2537209ac5fdbb8395d97318f4f9c58941",
       "cubo": 81
+    },
+    {
+      "ruta": "docs/operations/verbosidad-analisis-v91.md",
+      "sha256": "70ce48f840cfd2a8a96d19379a87b962ec9e1bb668d1ecb22dd24f01aefc6fe1",
+      "cubo": 89
     },
     {
       "ruta": "docs/operations/volume-verdict-v39-rc1.md",
