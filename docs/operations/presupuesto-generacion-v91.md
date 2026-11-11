@@ -6,13 +6,19 @@ declarado con lo ejecutado sin margen para el «ya veremos».
 
 ## 1 · Lo que se va a gastar
 
-| concepto | configuración | generaciones |
-| --- | --- | ---: |
-| **variante LARGA** | el producto: crudo, sin sistema, `max_tokens = 64` | 140 |
-| **variante CORTA** | crudo + instrucción de brevedad, `max_tokens = 64` | 140 |
-| **variante CORTA CON RAZONAMIENTO** | crudo + instrucción de razonar y entregar solo la respuesta | 140 |
-| calentamiento | 3 generaciones por variante, no cuentan (R47) | 9 |
-| **total del banco** | | **429** |
+Una **célula** es una variante de entrega medida sobre el banco de 140 tareas. Son tres células y se
+miden una vez cada una, más el calentamiento que no cuenta.
+
+| célula (variante) | generaciones | estimado | real |
+| --- | ---: | ---: | ---: |
+| larga · el producto, sin mensaje de sistema | **140** | 140 | 140 |
+| corta · una sola regla, solo la respuesta | **140** | 140 | 140 |
+| corta con razonamiento · la tercera de R143.2 | **140** | 140 | 140 |
+| calentamiento · 3 por célula, no cuentan (R47) | **9** | 9 | 9 |
+| **total** | **429** | **429** | **429** |
+
+**Las tres columnas coinciden porque el presupuesto se ejecutó entero.** Si alguna hubiera quedado
+corta, se publicaría la diferencia en la columna `real` y la razón.
 
 **Y las del banco no se mezclan con las de la fase 1:**
 
