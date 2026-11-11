@@ -66,6 +66,39 @@ ahorro, pero la cifra publicada tiene que ser la neta.
 - **No elige el mecanismo.** Lo elige T16 con su coste escrito; este ADR fija la obligación y el
   criterio de comprobación.
 
+## Enmienda de la fase 1, **después de medir** (misma ronda 92, mismo día)
+
+Este ADR se escribió en la fase 0 con la divergencia caracterizada **solo por su efecto en tokens**
+(20,21 frente a 62,12). La fase 1 midió los tres caminos y el efecto no era el que este ADR suponía. Se
+deja escrito aquí, fechado, en lugar de corregir el texto de arriba: un ADR que se reescribe después de
+medir borra la prueba de qué se creía antes.
+
+**Lo medido** (`docs/operations/contrato-generacion-v92.md` §4), con el mismo modelo y la misma tarea:
+
+| camino | instrucción | tokens | ms | qué devuelve |
+|---|---|---:|---:|---|
+| `/completion` con `prompt` plano — **el producto** | ninguna | 96 (tope) | 4 971 | continuación en bucle |
+| `/completion` con la instrucción prepuesta | prepuesta | 96 (tope) | 5 166 | repite la última frase 16 veces |
+| `/v1/chat/completions` con `system` + `user` — **el banco** | mensaje de sistema | **6** | 633 | la respuesta correcta |
+
+**El defecto no es que falte una instrucción: es que el producto no usa plantilla de chat.** `llama_cpp.rs:77`
+manda `{"prompt", "n_predict", "temperature", "stream"}` a `/completion`, que es un endpoint de
+*continuación*: al modelo nunca se le ha pedido que responda. Los 62,12 tokens son el **97 % de un tope de
+64** — no es verbosidad, es el tope lleno de texto degenerado.
+
+**Lo que cambia en la obligación, no en la regla:**
+
+1. **El contrato único incluye la plantilla de chat**, no solo la instrucción de sistema. Cablear solo la
+   instrucción (T19 leído al pie de la letra) está medido que **empeora**: el brazo de la instrucción
+   prepuesta llena el tope repitiendo una frase.
+2. **El ahorro de tokens de entrada es negativo**, medido: la instrucción ocupa 9 tokens, pero sustituye
+   un system por defecto de 16 que la plantilla de Qwen inyecta cuando no se le da ninguno. **Ahorra 7.**
+3. **El coste real es otro y se declara:** pasar a `/v1/chat/completions` añade ~43 tokens de plantilla
+   por petición frente a un prompt plano, y eso se resta del ahorro en la fase 4.
+
+**R149 no cambia una coma.** Sigue obligando a un sitio único, a la ausencia declarada y a la igualdad
+comprobada en la puerta. Lo que cambia es **qué** se declara en ese sitio.
+
 ## Consecuencias
 
 - `examples/contrato-generacion-v92.json` con la instrucción literal, su `sha256`

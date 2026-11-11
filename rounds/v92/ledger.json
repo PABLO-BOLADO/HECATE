@@ -27,7 +27,7 @@
   8,
   8
  ],
- "siguiente_fase": 1,
+ "siguiente_fase": 2,
  "fases": [
   {
    "id": 0,
@@ -63,11 +63,11 @@
     "T16",
     "T17"
    ],
-   "estado": "no_iniciada",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-1-closures-v92.md",
    "verificado_con": "python scripts/check-fase.py 1 && python scripts/check-constancia.py",
    "est_h": 6.0,
-   "real_h": null,
+   "real_h": 1.5,
    "sha": ""
   },
   {
@@ -320,7 +320,7 @@
    "id": "T10",
    "fase": 1,
    "titulo": "Los tres contratos, uno por uno",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contrato-generacion-v92.md",
    "comando": "",
    "estimado_h": 1.5
@@ -329,7 +329,7 @@
    "id": "T11",
    "fase": 1,
    "titulo": "La instruccion del arnes, citada literal con su sha256",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contrato-generacion-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -338,7 +338,7 @@
    "id": "T12",
    "fase": 1,
    "titulo": "El camino del prompt en el binario",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contrato-generacion-v92.md",
    "comando": "",
    "estimado_h": 1.0
@@ -347,7 +347,7 @@
    "id": "T13",
    "fase": 1,
    "titulo": "La plantilla de chat del motor",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contrato-generacion-v92.md",
    "comando": "",
    "estimado_h": 1.0
@@ -356,7 +356,7 @@
    "id": "T14",
    "fase": 1,
    "titulo": "Que cambia con la instruccion, medido en el arnes (se cita)",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contrato-generacion-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -365,7 +365,7 @@
    "id": "T15",
    "fase": 1,
    "titulo": "El coste de la instruccion en tokens de entrada",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contrato-generacion-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -374,7 +374,7 @@
    "id": "T16",
    "fase": 1,
    "titulo": "La decision del sitio unico",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/contrato-generacion-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -383,7 +383,7 @@
    "id": "T17",
    "fase": 1,
    "titulo": "Consolidar fase 1",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
