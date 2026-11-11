@@ -1,0 +1,46 @@
+{
+ "ronda": 92,
+ "regla": "R150 — una palanca medida y no cableada es deuda con precio publicado",
+ "por_que_existe": "La ronda 91 midio +4,115 netos en una palanca y no la cobro, correctamente, porque R8 exige que el binario la ejecute. Pero no habia ningun sitio donde esa deuda estuviera listada con su precio y su linea de codigo pendiente: habia que leer dos ADR para encontrarla. R150 obliga a que el margen mas barato del proyecto este en un fichero con su estado.",
+ "como_se_lee": "`puntos` es lo que la palanca aportaria a la capacidad si se cableara, con su signo. `margen_bruto` es el techo si los items afectados llegaran a estado 1,0000: no es lo que se cobra. Un `test_que_lo_demuestra` vacio con `puntos > 0.50` pone la palanca por delante de cualquier item en el tablero (R135).",
+ "palancas": [
+  {
+   "id": "verbosidad_instruccion_sistema",
+   "que": "El producto no manda instruccion de sistema y escribe 62,12 tokens por tarea donde el banco, que si la manda, escribe 20,21. Cablear la instruccion en `ingress.rs` baja la longitud de la respuesta y con ella la latencia y el coste.",
+   "estado": "medida_no_cableada",
+   "puntos": 4.115,
+   "margen_bruto": 7.4705,
+   "desde_ronda": 91,
+   "unidades_de_puntos": "puntos de capacidad de la formula de 25 items",
+   "artefacto_que_la_mide": "examples/verbosidad-v91.json",
+   "medicion_de_origen": "ronda 91, fase 3: 140 tareas, cuatro variantes de formato",
+   "archivo_donde_falta_el_cableado": "crates/core/hecate-node/src/ingress.rs",
+   "test_que_lo_demuestra": "",
+   "items_que_mueve": ["latencia_p50", "tokens_por_tarea", "throughput"],
+   "desglose": {
+    "latencia_p50": 5.1949,
+    "tokens_por_tarea": 2.2756,
+    "throughput": 1.53,
+    "coste_en_calidad_del_banco": -0.42,
+    "neto_publicado_por_la_ronda_91": 4.115
+   },
+   "por_que_no_se_cobro": "R8: el ticket cuenta si cambia la respuesta del binario y mueve una metrica. Las 140 respuestas de la ronda 91 se generaron con measure-emergence.py, que YA manda la instruccion: es el arnes, no el producto. Cobrarlas seria el defecto del prompt 62 con una instruccion en lugar de un modulo.",
+   "que_la_cablea": "fase 2 de la ronda 92 (T18-T26)",
+   "condicion_de_cierre": "el test de extremo a extremo `crates/core/hecate-node/tests/instruccion_generacion.rs` en verde y fuera de #[ignore] (R151)"
+  }
+ ],
+ "no_son_palancas": [
+  {
+   "id": "V90-4_banco_compuesto",
+   "por_que": "no esta medida: 244 generaciones declaradas y no ejecutadas. Es una deuda de presupuesto (R124), no una palanca medida, y por eso no lleva `puntos`."
+  },
+  {
+   "id": "V91-1_calidad_del_banco",
+   "por_que": "es una fuente retirada que se sigue leyendo, no una palanca. Se re-mide en la fase 7 (T61) con el contrato nuevo."
+  },
+  {
+   "id": "throughput_fuente_ronda_77",
+   "por_que": "es la antiguedad de una fuente (R137), no una palanca. Se re-mide en la fase 5 (T46) con el protocolo de R153."
+  }
+ ]
+}

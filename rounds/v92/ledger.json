@@ -1,0 +1,996 @@
+{
+ "ronda": 92,
+ "base": "v4.3.9 (bf546a7)",
+ "tickets_declarados": 84,
+ "nota_de_conteo": "El §6 del prompt 92 declara 9 + 8 + 9 + 8 + 9 + 8 + 9 + 8 + 8 + 8 = 84 y sus cabeceras de fase coinciden una por una con los rangos T1-T9, T10-T17, T18-T26, T27-T34, T35-T43, T44-T51, T52-T60, T61-T68, T69-T76, T77-T84. El generador cuenta y aborta si el reparto o el total no cuadran, para que el entero declarado no sea una cifra escrita a mano.",
+ "reparto_declarado_en_el_prompt": [
+  9,
+  8,
+  9,
+  8,
+  9,
+  8,
+  9,
+  8,
+  8,
+  8
+ ],
+ "reparto_contado_en_el_libro": [
+  9,
+  8,
+  9,
+  8,
+  9,
+  8,
+  9,
+  8,
+  8,
+  8
+ ],
+ "siguiente_fase": 1,
+ "fases": [
+  {
+   "id": 0,
+   "titulo": "Baseline, el contrato y las reglas",
+   "tickets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9"
+   ],
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v92.md",
+   "verificado_con": "python scripts/check-fase.py 0 && python scripts/check-constancia.py",
+   "est_h": 7.0,
+   "real_h": 2.0,
+   "sha": ""
+  },
+  {
+   "id": 1,
+   "titulo": "El contrato de generacion, caracterizado",
+   "tickets": [
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17"
+   ],
+   "estado": "no_iniciada",
+   "artefacto": "",
+   "verificado_con": "python scripts/check-fase.py 1 && python scripts/check-constancia.py",
+   "est_h": 6.0,
+   "real_h": null,
+   "sha": ""
+  },
+  {
+   "id": 2,
+   "titulo": "Cablear la instruccion en el binario",
+   "tickets": [
+    "T18",
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26"
+   ],
+   "estado": "no_iniciada",
+   "artefacto": "",
+   "verificado_con": "python scripts/check-fase.py 2 && python scripts/check-constancia.py",
+   "est_h": 10.0,
+   "real_h": null,
+   "sha": ""
+  },
+  {
+   "id": 3,
+   "titulo": "El extremo a extremo con tareas reales",
+   "tickets": [
+    "T27",
+    "T28",
+    "T29",
+    "T30",
+    "T31",
+    "T32",
+    "T33",
+    "T34"
+   ],
+   "estado": "no_iniciada",
+   "artefacto": "",
+   "verificado_con": "python scripts/check-fase.py 3 && python scripts/check-constancia.py",
+   "est_h": 8.0,
+   "real_h": null,
+   "sha": ""
+  },
+  {
+   "id": 4,
+   "titulo": "Latencia y tokens con el binario",
+   "tickets": [
+    "T35",
+    "T36",
+    "T37",
+    "T38",
+    "T39",
+    "T40",
+    "T41",
+    "T42",
+    "T43"
+   ],
+   "estado": "no_iniciada",
+   "artefacto": "",
+   "verificado_con": "python scripts/check-fase.py 4 && python scripts/check-constancia.py",
+   "est_h": 9.0,
+   "real_h": null,
+   "sha": ""
+  },
+  {
+   "id": 5,
+   "titulo": "El throughput, con el protocolo de la latencia",
+   "tickets": [
+    "T44",
+    "T45",
+    "T46",
+    "T47",
+    "T48",
+    "T49",
+    "T50",
+    "T51"
+   ],
+   "estado": "no_iniciada",
+   "artefacto": "",
+   "verificado_con": "python scripts/check-fase.py 5 && python scripts/check-constancia.py",
+   "est_h": 7.0,
+   "real_h": null,
+   "sha": ""
+  },
+  {
+   "id": 6,
+   "titulo": "La curva calidad/brevedad, desde el binario",
+   "tickets": [
+    "T52",
+    "T53",
+    "T54",
+    "T55",
+    "T56",
+    "T57",
+    "T58",
+    "T59",
+    "T60"
+   ],
+   "estado": "no_iniciada",
+   "artefacto": "",
+   "verificado_con": "python scripts/check-fase.py 6 && python scripts/check-constancia.py",
+   "est_h": 9.0,
+   "real_h": null,
+   "sha": ""
+  },
+  {
+   "id": 7,
+   "titulo": "Los items del contrato, re-medidos juntos",
+   "tickets": [
+    "T61",
+    "T62",
+    "T63",
+    "T64",
+    "T65",
+    "T66",
+    "T67",
+    "T68"
+   ],
+   "estado": "no_iniciada",
+   "artefacto": "",
+   "verificado_con": "python scripts/check-fase.py 7 && python scripts/check-constancia.py",
+   "est_h": 8.0,
+   "real_h": null,
+   "sha": ""
+  },
+  {
+   "id": 8,
+   "titulo": "Los ejes, la capacidad y el tablero",
+   "tickets": [
+    "T69",
+    "T70",
+    "T71",
+    "T72",
+    "T73",
+    "T74",
+    "T75",
+    "T76"
+   ],
+   "estado": "no_iniciada",
+   "artefacto": "",
+   "verificado_con": "python scripts/check-fase.py 8 && python scripts/check-constancia.py",
+   "est_h": 7.0,
+   "real_h": null,
+   "sha": ""
+  },
+  {
+   "id": 9,
+   "titulo": "Techo, hardware y release",
+   "tickets": [
+    "T77",
+    "T78",
+    "T79",
+    "T80",
+    "T81",
+    "T82",
+    "T83",
+    "T84"
+   ],
+   "estado": "no_iniciada",
+   "artefacto": "",
+   "verificado_con": "python scripts/check-fase.py 9 && python scripts/check-constancia.py",
+   "est_h": 7.0,
+   "real_h": null,
+   "sha": ""
+  }
+ ],
+ "tickets": [
+  {
+   "id": "T1",
+   "fase": 0,
+   "titulo": "Baseline fisico y las doce cifras, con las siete predicciones",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/prompt92-baseline.md",
+   "comando": "git log --oneline -3 && git status --porcelain && git describe --tags && git rev-parse HEAD && git rev-parse 'v4.3.9^{commit}' && git ls-remote origin refs/heads/main && .venv/Scripts/python.exe scripts/compute-capacity.py --quiet",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T2",
+   "fase": 0,
+   "titulo": "La divergencia, demostrada con dos comandos",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/prompt92-baseline.md",
+   "comando": "grep -n \"Responde de forma breve\" scripts/measure-emergence.py && grep -rn \"Responde de forma breve\" crates/core/hecate-node/src/ || echo \"CONFIRMADO: el binario no la manda\"",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T3",
+   "fase": 0,
+   "titulo": "ADR 0192 · el contrato de generacion es uno solo (R149)",
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0192-one-generation-contract.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T4",
+   "fase": 0,
+   "titulo": "ADR 0193 · una palanca medida y no cableada es deuda (R150)",
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0193-non-wired-lever-debt.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T5",
+   "fase": 0,
+   "titulo": "ADR 0194 · la adopcion se demuestra con un test (R151)",
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0194-adoption-end-to-end.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T6",
+   "fase": 0,
+   "titulo": "ADR 0195 · contrato coherente y throughput con latencia (R152, R153)",
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0195-contract-coherence.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T7",
+   "fase": 0,
+   "titulo": "check-rules.py con R149-R153 y verify.sh 127 -> 132",
+   "estado": "cerrado",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T8",
+   "fase": 0,
+   "titulo": "ledger + palancas-v92.json",
+   "estado": "cerrado",
+   "artefacto": "rounds/v92/ledger.json",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T9",
+   "fase": 0,
+   "titulo": "La prueba de traspaso (R130)",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T10",
+   "fase": 1,
+   "titulo": "Los tres contratos, uno por uno",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/contrato-generacion-v92.md",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T11",
+   "fase": 1,
+   "titulo": "La instruccion del arnes, citada literal con su sha256",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/contrato-generacion-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T12",
+   "fase": 1,
+   "titulo": "El camino del prompt en el binario",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/contrato-generacion-v92.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T13",
+   "fase": 1,
+   "titulo": "La plantilla de chat del motor",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/contrato-generacion-v92.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T14",
+   "fase": 1,
+   "titulo": "Que cambia con la instruccion, medido en el arnes (se cita)",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/contrato-generacion-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T15",
+   "fase": 1,
+   "titulo": "El coste de la instruccion en tokens de entrada",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/contrato-generacion-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T16",
+   "fase": 1,
+   "titulo": "La decision del sitio unico",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/contrato-generacion-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T17",
+   "fase": 1,
+   "titulo": "Consolidar fase 1",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-1-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T18",
+   "fase": 2,
+   "titulo": "La constante en el sitio elegido",
+   "estado": "no_iniciado",
+   "artefacto": "crates/core/hecate-node/src/ingress.rs",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T19",
+   "fase": 2,
+   "titulo": "La insercion en el camino de la peticion",
+   "estado": "no_iniciado",
+   "artefacto": "crates/core/hecate-node/src/ingress.rs",
+   "comando": "",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T20",
+   "fase": 2,
+   "titulo": "La bandera de configuracion",
+   "estado": "no_iniciado",
+   "artefacto": "crates/core/hecate-node/src/main.rs",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T21",
+   "fase": 2,
+   "titulo": "El valor por defecto",
+   "estado": "no_iniciado",
+   "artefacto": "crates/core/hecate-node/src/main.rs",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T22",
+   "fase": 2,
+   "titulo": "/health lo publica",
+   "estado": "no_iniciado",
+   "artefacto": "crates/core/hecate-node/src/ingress.rs",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T23",
+   "fase": 2,
+   "titulo": "El test unitario de la composicion",
+   "estado": "no_iniciado",
+   "artefacto": "crates/core/hecate-node/src/ingress.rs",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T24",
+   "fase": 2,
+   "titulo": "El test de integracion de R151",
+   "estado": "no_iniciado",
+   "artefacto": "crates/core/hecate-node/tests/instruccion_generacion.rs",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T25",
+   "fase": 2,
+   "titulo": "El test negativo",
+   "estado": "no_iniciado",
+   "artefacto": "crates/core/hecate-node/tests/instruccion_generacion.rs",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T26",
+   "fase": 2,
+   "titulo": "Consolidar fase 2",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-2-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T27",
+   "fase": 3,
+   "titulo": "El presupuesto declarado (40 generaciones)",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/presupuesto-generacion-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T28",
+   "fase": 3,
+   "titulo": "El arnes contra el binario",
+   "estado": "no_iniciado",
+   "artefacto": "scripts/measure-binario-v92.py",
+   "comando": "",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T29",
+   "fase": 3,
+   "titulo": "Las 20 tareas con instruccion",
+   "estado": "no_iniciado",
+   "artefacto": "examples/binario-v92.json",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T30",
+   "fase": 3,
+   "titulo": "Las 20 tareas sin instruccion",
+   "estado": "no_iniciado",
+   "artefacto": "examples/binario-v92.json",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T31",
+   "fase": 3,
+   "titulo": "Contraste de P1",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-3-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T32",
+   "fase": 3,
+   "titulo": "Contraste de P2",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-3-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T33",
+   "fase": 3,
+   "titulo": "La nota de las dos configuraciones",
+   "estado": "no_iniciado",
+   "artefacto": "examples/binario-v92.json",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T34",
+   "fase": 3,
+   "titulo": "Consolidar fase 3",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-3-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T35",
+   "fase": 4,
+   "titulo": "El protocolo (R139)",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/protocolo-latencia-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T36",
+   "fase": 4,
+   "titulo": "La latencia con instruccion",
+   "estado": "no_iniciado",
+   "artefacto": "examples/latencia-v92.json",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T37",
+   "fase": 4,
+   "titulo": "La latencia sin instruccion",
+   "estado": "no_iniciado",
+   "artefacto": "examples/latencia-v92.json",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T38",
+   "fase": 4,
+   "titulo": "Los tokens con instruccion",
+   "estado": "no_iniciado",
+   "artefacto": "examples/latencia-v92.json",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T39",
+   "fase": 4,
+   "titulo": "Los tokens sin instruccion",
+   "estado": "no_iniciado",
+   "artefacto": "examples/latencia-v92.json",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T40",
+   "fase": 4,
+   "titulo": "Contraste de P3",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-4-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T41",
+   "fase": 4,
+   "titulo": "La ley de latencia, reajustada",
+   "estado": "no_iniciado",
+   "artefacto": "examples/latencia-v92.json",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T42",
+   "fase": 4,
+   "titulo": "examples/latencia-v92.json completo",
+   "estado": "no_iniciado",
+   "artefacto": "examples/latencia-v92.json",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T43",
+   "fase": 4,
+   "titulo": "Consolidar fase 4",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-4-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T44",
+   "fase": 5,
+   "titulo": "El estado de la fuente actual",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-5-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T45",
+   "fase": 5,
+   "titulo": "La identidad aritmetica, comprobada",
+   "estado": "no_iniciado",
+   "artefacto": "examples/throughput-v92.json",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T46",
+   "fase": 5,
+   "titulo": "El throughput con instruccion",
+   "estado": "no_iniciado",
+   "artefacto": "examples/throughput-v92.json",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T47",
+   "fase": 5,
+   "titulo": "El throughput sin instruccion",
+   "estado": "no_iniciado",
+   "artefacto": "examples/throughput-v92.json",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T48",
+   "fase": 5,
+   "titulo": "Contraste de P4",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-5-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T49",
+   "fase": 5,
+   "titulo": "El escalado medido",
+   "estado": "no_iniciado",
+   "artefacto": "examples/throughput-v92.json",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T50",
+   "fase": 5,
+   "titulo": "examples/throughput-v92.json completo",
+   "estado": "no_iniciado",
+   "artefacto": "examples/throughput-v92.json",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T51",
+   "fase": 5,
+   "titulo": "Consolidar fase 5",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-5-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T52",
+   "fase": 6,
+   "titulo": "Las cuatro variantes, definidas",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/curva-binario-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T53",
+   "fase": 6,
+   "titulo": "Presupuesto: 80 generaciones",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/presupuesto-generacion-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T54",
+   "fase": 6,
+   "titulo": "Las cuatro variantes sobre las mismas 20 tareas",
+   "estado": "no_iniciado",
+   "artefacto": "examples/curva-calidad-tokens-v92.json",
+   "comando": "",
+   "estimado_h": 2.5
+  },
+  {
+   "id": "T55",
+   "fase": 6,
+   "titulo": "La nota de las cuatro",
+   "estado": "no_iniciado",
+   "artefacto": "examples/curva-calidad-tokens-v92.json",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T56",
+   "fase": 6,
+   "titulo": "Contraste de P5",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/curva-binario-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T57",
+   "fase": 6,
+   "titulo": "La curva completa en puntos netos (R146)",
+   "estado": "no_iniciado",
+   "artefacto": "examples/curva-calidad-tokens-v92.json",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T58",
+   "fase": 6,
+   "titulo": "El optimo, marcado",
+   "estado": "no_iniciado",
+   "artefacto": "examples/curva-calidad-tokens-v92.json",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T59",
+   "fase": 6,
+   "titulo": "Las tareas que pierden acierto",
+   "estado": "no_iniciado",
+   "artefacto": "examples/curva-calidad-tokens-v92.json",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T60",
+   "fase": 6,
+   "titulo": "Consolidar fase 6",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-6-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T61",
+   "fase": 7,
+   "titulo": "calidad_del_banco con el contrato nuevo",
+   "estado": "no_iniciado",
+   "artefacto": "examples/calidad-banco-v92.json",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T62",
+   "fase": 7,
+   "titulo": "capacidad_solo_tejido con respuestas cortas",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/items-contrato-v92.md",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T63",
+   "fase": 7,
+   "titulo": "tareas_compuestas_resueltas",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/items-contrato-v92.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T64",
+   "fase": 7,
+   "titulo": "acierto_del_banco y cobertura_de_categorias",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/items-contrato-v92.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T65",
+   "fase": 7,
+   "titulo": "La coherencia entre los seis",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/items-contrato-v92.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T66",
+   "fase": 7,
+   "titulo": "compute-capacity.py publica contrato_de_generacion",
+   "estado": "no_iniciado",
+   "artefacto": "scripts/compute-capacity.py",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T67",
+   "fase": 7,
+   "titulo": "La capacidad con los seis re-medidos",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/items-contrato-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T68",
+   "fase": 7,
+   "titulo": "Consolidar fase 7",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-7-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T69",
+   "fase": 8,
+   "titulo": "Los cuatro ejes con el contrato nuevo",
+   "estado": "no_iniciado",
+   "artefacto": "docs/benchmarks/manifestacion-v92.md",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T70",
+   "fase": 8,
+   "titulo": "El control negativo por eje, re-hecho (R92)",
+   "estado": "no_iniciado",
+   "artefacto": "docs/benchmarks/manifestacion-v92.md",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T71",
+   "fase": 8,
+   "titulo": "Vuelve cobertura_coste?",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-8-closures-v92.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T72",
+   "fase": 8,
+   "titulo": "Contraste de P6",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-8-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T73",
+   "fase": 8,
+   "titulo": "El tablero, reordenado (R135 + R150)",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/tablero-v92.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T74",
+   "fase": 8,
+   "titulo": "palancas-v92.json, actualizado",
+   "estado": "no_iniciado",
+   "artefacto": "examples/palancas-v92.json",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T75",
+   "fase": 8,
+   "titulo": "audit-tickets.py -> 0 huerfanos",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/ticket-audit.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T76",
+   "fase": 8,
+   "titulo": "Consolidar fase 8",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-8-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T77",
+   "fase": 9,
+   "titulo": "El techo, recalculado (R147)",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/techo-v92.md",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T78",
+   "fase": 9,
+   "titulo": "Las cuatro partes de la condicion A (R148)",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/hardware-decision-v92.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T79",
+   "fase": 9,
+   "titulo": "La recomendacion de hardware, re-emitida",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/hardware-decision-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T80",
+   "fase": 9,
+   "titulo": "Los puntos por dolar, recalculados",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/hardware-decision-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T81",
+   "fase": 9,
+   "titulo": "check-capacity-delta.py --json",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/fase-9-closures-v92.md",
+   "comando": "",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T82",
+   "fase": 9,
+   "titulo": "ADR 0196 · decision de release",
+   "estado": "no_iniciado",
+   "artefacto": "docs/adr/0196-release-decision.md",
+   "comando": "",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T83",
+   "fase": 9,
+   "titulo": "docs/operations/prompt92-final.md",
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/prompt92-final.md",
+   "comando": "",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T84",
+   "fase": 9,
+   "titulo": "La cascada del corpus, la version y el tag",
+   "estado": "no_iniciado",
+   "artefacto": "Cargo.toml",
+   "comando": "",
+   "estimado_h": 0.5
+  }
+ ],
+ "cerrada": false
+}

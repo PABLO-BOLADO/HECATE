@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=127
+STEP_TOTAL=132
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -126,6 +126,9 @@ STEP_TOTAL=127
 # Ronda 91: otros siete (R142 a R148), y pasan a **127/122/120/115**. El §6 del prompt 91 decia que
 # el cuarto pasaba a 114; la resta da 115, y por eso se deriva: es el mismo defecto, en el mismo
 # numero, dos rondas despues.
+# Ronda 92: otros cinco (R149 a R153), y pasan a **132/127/125/120**. El §6 del prompt 92 vuelve a
+# escribir el cuarto a mano y dice 119; la resta da 120. Tercera ronda con el mismo error en el
+# mismo numero: por eso aqui no se escribe, se deriva.
 #
 # Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
 # 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
@@ -1615,6 +1618,49 @@ if ! regla_con_hueco hardware-recalculado \
   "las cuatro condiciones de A con su valor y una recomendacion de las tres" \
   "R148 declarada con su comando: python scripts/build-hardware-decision-v91.py"; then
   die "la recomendacion de hardware cita una capacidad que ya no es la de hoy"
+fi
+
+# ---------------------------------------------------------------------------------------------
+# Ronda 92 · R149 a R153. Cinco pasos, el contrato de generacion y la palanca cableada.
+#
+# Los cinco usan el diseno de dos ramas: mientras el artefacto no existe se declara el hueco **con su
+# comando**, y en cuanto aparece la regla se vuelve estricta sola. Cada uno se ha probado a la
+# inversa con un artefacto deliberadamente malo (R1): R150 ademas con `desde_ronda` atrasado.
+# ---------------------------------------------------------------------------------------------
+
+section "contrato unico · el banco y el binario mandan la misma instruccion (R149)"
+if ! regla_con_hueco contrato-unico \
+  "instruccion declarada con su sha256, igual a la del arnes, y el binario la contiene" \
+  "R149 declarada con su comando: python scripts/build-contrato-generacion-v92.py"; then
+  die "el contrato de generacion sigue partido: dos consumidores, dos instrucciones"
+fi
+
+section "palanca cableada · una palanca medida y no cableada lleva su precio (R150)"
+if ! regla_con_hueco palanca-cableada \
+  "palancas con puntos, archivo del cableado y tope de una ronda sin cablear" \
+  "R150 declarada con su comando: python scripts/build-palancas-v92.py"; then
+  die "hay una palanca con margen sin cablear y sin precio publicado, o lleva dos rondas"
+fi
+
+section "adopcion demostrada · R8 se comprueba con un test de extremo a extremo (R151)"
+if ! regla_con_hueco adopcion-demostrada \
+  ">=3 tests que arrancan el binario, uno negativo, y ninguno con #[ignore]" \
+  "R151 declarada con su comando: cargo test -p hecate_node --test instruccion_generacion"; then
+  die "la palanca se cobraria sin un test que demuestre que el binario la ejecuta"
+fi
+
+section "contrato coherente · los items se re-miden juntos o no se cobra ninguno (R152)"
+if ! regla_con_hueco contrato-coherente \
+  "contrato por item y, si hay mas de uno, los dos sub-totales que suman la capacidad" \
+  "R152 declarada con su comando: python scripts/build-capacity-contratos-v92.py"; then
+  die "la capacidad mezcla dos contratos de generacion en la misma suma"
+fi
+
+section "throughput con latencia · el mismo arnes y la identidad a +-15 % (R153)"
+if ! regla_con_hueco throughput-con-latencia \
+  "5 corridas con rango, el mismo arnes que la latencia, e identidad dentro del 15 %" \
+  "R153 declarada con su comando: python scripts/measure-throughput-v92.py"; then
+  die "el throughput se mide con otro protocolo que la latencia"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

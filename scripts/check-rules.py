@@ -5980,6 +5980,293 @@ def _hardware_recalculado() -> bool:
     return True
 
 
+def _ronda_vigente() -> int:
+    """La ronda mas alta con libro de obra, derivada del disco (R137).
+
+    # El defecto que esto cierra
+
+    `compute-capacity.py` declara `RONDA_ACTUAL = 90` escrito a mano y la ronda 91 ya se publico: la
+    antiguedad de **todas** las fuentes salia 1-2 rondas corta. Es el mismo defecto que el cuarto
+    numero de la puerta y que el `rounds/v90/ledger.json` de `estado-ronda.py`: una cifra que se
+    escribe una vez deja de seguir al arbol. Aqui se deriva, y no se puede quedar atras.
+    """
+    rondas = [
+        int(p.parent.name[1:])
+        for p in (RAIZ / "rounds").glob("v*/ledger.json")
+        if p.parent.name[1:].isdigit()
+    ]
+    return max(rondas) if rondas else 0
+
+
+def _instruccion_del_arnes() -> str:
+    """La instruccion de sistema **literal** que manda el arnes de medicion (R149)."""
+    texto = _texto("scripts/measure-emergence.py")
+    encontrado = re.search(r'"role":\s*"system",\s*"content":\s*"([^"]+)"', texto)
+    return encontrado.group(1) if encontrado else ""
+
+
+def _binario_manda_la_instruccion(instruccion: str) -> bool:
+    """Si algun fuente Rust de `hecate-node/src` contiene la instruccion (R149)."""
+    if not instruccion:
+        return False
+    for ruta in (RAIZ / "crates" / "core" / "hecate-node" / "src").rglob("*.rs"):
+        if instruccion in ruta.read_text(encoding="utf-8", errors="replace"):
+            return True
+    return False
+
+
+def _contrato_unico() -> bool:
+    """El contrato de generacion es uno solo (R149).
+
+    # Que se comprueba
+
+    1. `examples/contrato-generacion-v92.json` existe y declara la instruccion (o `null` explicito).
+    2. La instruccion declarada **es** la del arnes, comparada cadena a cadena.
+    3. El `sha256` publicado se recalcula y coincide.
+    4. Declara los **dos** consumidores.
+    5. El binario la contiene: si no, sigue siendo el contrato partido y la regla se pone roja.
+    """
+    contrato = _json_de_ejemplos("contrato-generacion-v92.json")
+    if not contrato:
+        return _rama_ausente(
+            "regla 149",
+            ["examples/contrato-generacion-v92.json"],
+            "el banco manda instruccion y el binario no: 62,12 frente a 20,21 tokens (3,07x)",
+            ".venv/Scripts/python.exe scripts/build-contrato-generacion-v92.py",
+        )
+    problemas: list[str] = []
+    if "instruccion" not in contrato:
+        problemas.append("no declara `instruccion` (ni el texto ni `null` explicito)")
+    declarada = str(contrato.get("instruccion") or "")
+    del_arnes = _instruccion_del_arnes()
+    if declarada and del_arnes and declarada != del_arnes:
+        problemas.append(f"el contrato dice «{declarada}» y el arnes manda «{del_arnes}»")
+    if not del_arnes:
+        problemas.append("no se encontro la instruccion en scripts/measure-emergence.py")
+    if declarada:
+        huella = hashlib.sha256(declarada.encode()).hexdigest()
+        if str(contrato.get("sha256") or "") != huella:
+            problemas.append("el `sha256` publicado no es el de la instruccion declarada")
+        if not _binario_manda_la_instruccion(declarada):
+            problemas.append(
+                "el binario NO contiene la instruccion: el contrato sigue partido en dos (R83)"
+            )
+    consumidores = contrato.get("consumidores") or []
+    if len(consumidores) < 2:
+        problemas.append(f"{len(consumidores)} consumidores: R149 exige el arnes y el binario")
+    if problemas:
+        return _falla("regla 149", "el contrato de generacion no es uno solo", problemas)
+    print(f"  . contrato unico: «{declarada}» en {len(consumidores)} consumidores")
+    return True
+
+
+def _problemas_de_una_palanca(palanca: dict, vigente: int) -> list[str]:
+    """Los problemas de una sola palanca (R150.2 y R150.3), o lista vacia.
+
+    # Por que esto es una funcion y no un bucle dentro de la regla
+
+    La primera version lo tenia todo en `_palanca_cableada` y `ruff` la tumbo por `PLR0912` (13
+    ramas). Silenciarlo con un `noqa` habria escondido la senal: la regla hacia cuatro preguntas
+    distintas. Separarlas deja la regla en «recorre y acumula», y la pregunta por palanca aparte.
+    """
+    ident = str(palanca.get("id") or "(sin id)")
+    estado = str(palanca.get("estado") or "")
+    if estado not in ("medida_no_cableada", "cableada", "falsada"):
+        return [f"{ident}: estado «{estado}» fuera del enum del ADR 0193"]
+    if estado == "falsada":
+        return []
+    test = str(palanca.get("test_que_lo_demuestra") or "").strip()
+    if estado == "cableada":
+        if not test:
+            return [f"{ident}: se declara cableada sin test que lo demuestre (R151)"]
+        if not (RAIZ / test).exists():
+            return [f"{ident}: el test declarado no existe: {test}"]
+        return []
+    problemas: list[str] = []
+    archivo = str(palanca.get("archivo_donde_falta_el_cableado") or "").strip()
+    if not archivo:
+        problemas.append(f"{ident}: no dice donde falta el cableado")
+    puntos = float(palanca.get("puntos") or 0.0)
+    if puntos > 0.50 and not test:
+        desde = palanca.get("desde_ronda")
+        if desde is None:
+            problemas.append(f"{ident}: no declara `desde_ronda`, la deuda no se puede contar")
+        elif vigente - int(desde) > 1:
+            problemas.append(
+                f"{ident}: {puntos} puntos llevan {vigente - int(desde)} rondas sin cablear "
+                f"(falta en {archivo or '?'}); el tope es una ronda"
+            )
+    return problemas
+
+
+def _palanca_cableada() -> bool:
+    """Una palanca medida y no cableada es deuda con precio publicado (R150).
+
+    # Que se comprueba
+
+    1. `examples/palancas-v92.json` existe y cada palanca lleva los campos del ADR 0193.
+    2. Una palanca con `puntos > 0,50` y `test_que_lo_demuestra` vacio publica el archivo donde
+       falta el cableado.
+    3. **No lleva mas de una ronda** en `medida_no_cableada`: la ronda se deriva del libro de obra,
+       no de una constante escrita a mano.
+    4. Una palanca en `cableada` tiene su test en disco: el estado no se declara, se comprueba.
+    """
+    datos = _json_de_ejemplos("palancas-v92.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 150",
+            ["examples/palancas-v92.json"],
+            "la palanca del formato corto vale 7,47 de margen y no esta listada en ningun sitio",
+            ".venv/Scripts/python.exe scripts/build-palancas-v92.py",
+        )
+    vigente = _ronda_vigente()
+    problemas: list[str] = []
+    palancas = datos.get("palancas") or []
+    if not palancas:
+        problemas.append("el fichero no declara ninguna palanca")
+    for palanca in palancas:
+        problemas.extend(_problemas_de_una_palanca(palanca, vigente))
+    if problemas:
+        return _falla("regla 150", "hay una palanca medida y no cableada sin precio", problemas)
+    print(f"  . palancas: {len(palancas)} declaradas, ronda vigente {vigente}")
+    return True
+
+
+def _adopcion_demostrada() -> bool:
+    """La adopcion se demuestra con un test de extremo a extremo del binario (R151).
+
+    # Que se comprueba
+
+    1. `crates/core/hecate-node/tests/instruccion_generacion.rs` existe.
+    2. Tiene **>= 3** tests y al menos uno negativo (`sin_instruccion`).
+    3. Ninguno esta bajo `#[ignore]`: un test que la puerta no ejecuta no demuestra nada.
+    """
+    ruta = RAIZ / "crates" / "core" / "hecate-node" / "tests" / "instruccion_generacion.rs"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 151",
+            ["crates/core/hecate-node/tests/instruccion_generacion.rs"],
+            "R8 exige que cambie la respuesta del binario y ningun test lo arranca todavia",
+            "cargo test -p hecate_node --test instruccion_generacion",
+        )
+    texto = ruta.read_text(encoding="utf-8", errors="replace")
+    problemas: list[str] = []
+    tests = len(re.findall(r"#\[(?:tokio::)?test\]", texto))
+    if tests < 3:
+        problemas.append(f"{tests} tests: R151 pide al menos 3")
+    if "sin_instruccion" not in texto:
+        problemas.append(
+            "no hay test negativo: uno solo positivo no distingue «la manda» de «la manda siempre»"
+        )
+    if "#[ignore]" in texto:
+        problemas.append("hay `#[ignore]`: un test que la puerta no corre no demuestra la adopcion")
+    if problemas:
+        return _falla("regla 151", "la adopcion no esta demostrada de extremo a extremo", problemas)
+    print(f"  . adopcion: {tests} tests de extremo a extremo, con negativo y sin ignore")
+    return True
+
+
+def _contrato_coherente() -> bool:
+    """Los items de un mismo contrato se re-miden juntos o no se cobra ninguno (R152).
+
+    # Que se comprueba
+
+    1. `examples/capacity-contratos-v92.json` existe: el reparto por contrato, no una promesa.
+    2. Si declara mas de un contrato, publica los **sub-totales** y su suma da la capacidad.
+    3. Ningun item se queda sin `contrato_de_generacion`.
+    """
+    datos = _json_de_ejemplos("capacity-contratos-v92.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 152",
+            ["examples/capacity-contratos-v92.json"],
+            "compute-capacity.py no publica el contrato por item: la cifra no distingue contratos",
+            ".venv/Scripts/python.exe scripts/build-capacity-contratos-v92.py",
+        )
+    problemas: list[str] = []
+    items = datos.get("items") or []
+    if not items:
+        problemas.append("el artefacto no declara ningun item")
+    sin_contrato = [
+        str(i.get("clave") or "?") for i in items if not i.get("contrato_de_generacion")
+    ]
+    if sin_contrato:
+        problemas.append(f"items sin contrato declarado: {', '.join(sin_contrato)}")
+    distintos = bool(datos.get("contratos_distintos"))
+    subtotales = datos.get("subtotales") or []
+    if distintos and len(subtotales) < 2:
+        problemas.append(
+            "hay mas de un contrato y no se publican los dos sub-totales: la suma mezcla sistemas"
+        )
+    if distintos and subtotales:
+        suma = sum(float(s.get("capacidad") or 0.0) for s in subtotales)
+        total = float(datos.get("capacidad") or 0.0)
+        if abs(suma - total) > 0.05:
+            problemas.append(f"los sub-totales suman {suma} y la capacidad publicada es {total}")
+    if problemas:
+        return _falla("regla 152", "la capacidad mezcla contratos de generacion", problemas)
+    print(f"  . contrato coherente: {len(items)} items, distintos={distintos}")
+    return True
+
+
+def _throughput_con_latencia() -> bool:
+    """El `throughput` se mide con el protocolo de la latencia (R153).
+
+    # Que se comprueba
+
+    1. `examples/throughput-v92.json` existe.
+    2. Declara **5 corridas** con su rango, no una sola.
+    3. Su `arnes` es el mismo que el de `examples/latencia-v92.json`.
+    4. La identidad `throughput ~ 1/(tokens x ms + overhead)` cuadra a **+-15 %**, o se declara la
+       discrepancia y no se cobra.
+    """
+    datos = _json_de_ejemplos("throughput-v92.json")
+    if not datos:
+        return _rama_ausente(
+            "regla 153",
+            ["examples/throughput-v92.json"],
+            "throughput lee api-latency.json de la ronda 77 y decide si R38 se cumple",
+            ".venv/Scripts/python.exe scripts/measure-throughput-v92.py",
+        )
+    problemas: list[str] = []
+    corridas = datos.get("corridas") or []
+    if len(corridas) < 5:
+        problemas.append(f"{len(corridas)} corridas: R153 pide 5 como R139")
+    if datos.get("rango") is None:
+        problemas.append("no publica el rango de las corridas")
+    arnes = str(datos.get("arnes") or "")
+    latencia = _json_de_ejemplos("latencia-v92.json")
+    if not latencia:
+        problemas.append(
+            "no existe `examples/latencia-v92.json`: el throughput no tiene con que cuadrar"
+        )
+    elif arnes:
+        otro = str(latencia.get("arnes") or "")
+        if otro not in ("", arnes):
+            problemas.append(
+                f"el throughput usa «{arnes}» y la latencia «{otro}»: no es el mismo arnes"
+            )
+    if datos.get("identidad_dentro_de_15") is not True:
+        problemas.append(
+            "la identidad con la ley de latencia no cuadra a +-15 %: el item no se cobra"
+        )
+    if problemas:
+        return _falla(
+            "regla 153", "el throughput no se midio con el protocolo de la latencia", problemas
+        )
+    print(f"  . throughput con latencia: {len(corridas)} corridas, mismo arnes, identidad ok")
+    return True
+
+
+COMPROBACIONES_CONTRATO_UNICO_R149 = (("regla 149 · contrato unico", _contrato_unico),)
+COMPROBACIONES_PALANCA_CABLEADA_R150 = (("regla 150 · palanca cableada", _palanca_cableada),)
+COMPROBACIONES_ADOPCION_R151 = (("regla 151 · adopcion demostrada", _adopcion_demostrada),)
+COMPROBACIONES_CONTRATO_COHERENTE_R152 = (("regla 152 · contrato coherente", _contrato_coherente),)
+COMPROBACIONES_THROUGHPUT_R153 = (
+    ("regla 153 · throughput con latencia", _throughput_con_latencia),
+)
+
+
 COMPROBACIONES_TABLERO_R135 = (
     ("regla 135 · tablero por producto", _tablero_ordenado_por_producto),
 )
@@ -6393,6 +6680,26 @@ def main() -> int:
         "--solo-hardware-recalculado": (
             COMPROBACIONES_HARDWARE_R148,
             "hardware recalculado · ADR 0188 (R148)",
+        ),
+        "--solo-contrato-unico": (
+            COMPROBACIONES_CONTRATO_UNICO_R149,
+            "el contrato de generacion es uno solo · ADR 0192 (R149)",
+        ),
+        "--solo-palanca-cableada": (
+            COMPROBACIONES_PALANCA_CABLEADA_R150,
+            "palanca medida y no cableada · ADR 0193 (R150)",
+        ),
+        "--solo-adopcion-demostrada": (
+            COMPROBACIONES_ADOPCION_R151,
+            "adopcion demostrada de extremo a extremo · ADR 0194 (R151)",
+        ),
+        "--solo-contrato-coherente": (
+            COMPROBACIONES_CONTRATO_COHERENTE_R152,
+            "contrato coherente entre items · ADR 0195 (R152)",
+        ),
+        "--solo-throughput-con-latencia": (
+            COMPROBACIONES_THROUGHPUT_R153,
+            "throughput con el protocolo de la latencia · ADR 0195 (R153)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)
