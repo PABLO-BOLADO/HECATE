@@ -23,7 +23,7 @@
     8,
     7
   ],
-  "siguiente_fase": 6,
+  "siguiente_fase": 7,
   "fases": [
     {
       "id": 0,
@@ -158,7 +158,7 @@
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 7.0,
       "real_h": 1.5,
-      "sha": ""
+      "sha": "2bd6b21"
     },
     {
       "id": 6,
@@ -173,11 +173,11 @@
         "T70",
         "T71"
       ],
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-6-closures-v91.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 7.0,
-      "real_h": null,
+      "real_h": 1.0,
       "sha": ""
     },
     {
@@ -772,16 +772,16 @@
       "id": "T64",
       "fase": 6,
       "titulo": "`compute-capacity.py --json` con los 25 ítems y su Δ",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/techo-v91.md",
+      "comando": ".venv/Scripts/python.exe scripts/compute-capacity.py --json",
       "estimado_h": 0.88
     },
     {
       "id": "T65",
       "fase": 6,
       "titulo": "El techo recalculado (R147)",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/techo-v91.md",
       "comando": "",
       "estimado_h": 0.88
@@ -790,8 +790,8 @@
       "id": "T66",
       "fase": 6,
       "titulo": "El ADR 0181, marcado `superado_por`",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0181-techo-estructural.md",
       "comando": "",
       "estimado_h": 0.88
     },
@@ -799,17 +799,17 @@
       "id": "T67",
       "fase": 6,
       "titulo": "Las cuatro partes de la condición A (R148)",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/hardware-decision-v91.md",
+      "comando": ".venv/Scripts/python.exe scripts/check-capacity-delta.py --json",
       "estimado_h": 0.88
     },
     {
       "id": "T68",
       "fase": 6,
       "titulo": "La recomendación de hardware, re-emitida",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/hardware-decision-v91.md",
       "comando": "",
       "estimado_h": 0.88
     },
@@ -817,8 +817,8 @@
       "id": "T69",
       "fase": 6,
       "titulo": "Los puntos por dólar, recalculados",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/hardware-decision-v91.md",
       "comando": "",
       "estimado_h": 0.88
     },
@@ -826,7 +826,7 @@
       "id": "T70",
       "fase": 6,
       "titulo": "`docs/operations/hardware-decision-v91.md`",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/hardware-decision-v91.md",
       "comando": "",
       "estimado_h": 0.88
@@ -835,9 +835,9 @@
       "id": "T71",
       "fase": 6,
       "titulo": "Consolidar Fase 6",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-6-closures-v91.md",
-      "comando": "",
+      "comando": "bash scripts/preflight.sh",
       "estimado_h": 0.88
     },
     {

@@ -1,7 +1,13 @@
 # ADR 0181 · El techo estructural: la rampa de software se agota antes que R38
 
+> **`superado_por` [`docs/operations/techo-v91.md`](../operations/techo-v91.md) (ronda 91, R147).**
+> La tabla de márgenes de este ADR es la de la ronda 90. La ronda 91 la recalcula y **el techo sube
+> +7,72 mientras la capacidad baja −6,39**: el techo crece porque el suelo baja, no porque el sistema
+> pueda más. Este documento **no se reescribe** (R123); sigue siendo la fuente de lo que la ronda 90
+> declaró.
+
 - **Fecha:** 2026-11-10
-- **Estado:** Aceptado
+- **Estado:** Aceptado · **`superado_por` `techo-v91.md`**
 - **Ronda:** 90
 - **Relacionado:** [0040](0040-non-negotiable-rules.md) (R38, R46), [0118](0118-capacity-4-axes.md),
   [0159](0159-release-decision.md), [0174](0174-no-retired-instrument.md), [0182](0182-release-decision.md)

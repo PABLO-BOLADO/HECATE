@@ -1,5 +1,9 @@
 # La decisión de hardware, con cifra y con recomendación (v90 · T69)
 
+> **`superado_por` [`hardware-decision-v91.md`](hardware-decision-v91.md) (ronda 91, R148).** La
+> condición 1 pasó de 62,94 % a **56,55 %** y la recomendación se re-emite. Este documento **no se
+> reescribe** (R123).
+
 > **Artefacto de T69** y el documento que **R141** exige: cuatro secciones y **cuatro tablas**, y una
 > recomendación explícita que sea **una** de tres —comprar, no comprar o esperar— y no un «depende».
 
