@@ -7,6 +7,80 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.9] - 2026-11-11
+
+> **El instrumento dejo de mentir y la cifra bajo 6,39.** La capacidad pasa de **69,85** a **63,46**.
+> No es un retroceso del sistema: es lo que cuesta que el numero signifique algo. **No hay minor**:
+> R38 pide `+2,00` sobre 68,92 y el delta es **-5,46**; el umbral **no se mueve**
+> ([ADR 0191](docs/adr/0191-release-decision.md)).
+
+> **Las tres correcciones son la misma clase.** `cobertura_coste` sale de la formula porque su curva
+> es estrictamente decreciente en `k` mientras las resueltas suben —estado **0,860460** con `k = 1` y
+> 37 resueltas, **0,174266** con `k = 6` y 45—: **premiaba consultar menos** (-2,6856,
+> [ADR 0189](docs/adr/0189-cobertura-coste-correction.md)). Y `latencia_p50` y `tokens_por_tarea`
+> se cobran con la medicion nueva, porque leian un artefacto de la `v3.9.0` que el proyecto habia
+> declarado retirado: el producto tarda **10 657,3 ms** y escribe **62,12 tokens**, no los 2 859 ms y
+> 20,20 que suponia la formula (-3,6992, [ADR 0190](docs/adr/0190-retired-instruments-charged.md)).
+
+> **La premisa de la ronda era falsa y se dice.** El enunciado suponia que el producto emitia 20,21
+> tokens y que el instrumento media 4,54x mas trabajo. Medido: **el producto emite 62,12 tokens**; el
+> 20,21 venia de `measure-emergence.py:204`, que **si** manda la instruccion de brevedad. No era un
+> instrumento midiendo otro trabajo: era el producto escribiendo de mas porque nadie le pedia brevedad.
+
+> **La palanca existe, esta medida y NO se cobra.** Pedir brevedad lleva la respuesta de **47,26** a
+> **10,25** tokens (-83,5 %), baja la latencia medida de **2 957,2** a **779,2 ms** (delta 2 178 ms =
+> **21x** la delta minima, R139) y cuesta **-2,03** de nota: neto **+4,115** puntos. El **98 %** de las
+> respuestas obedece la instruccion. **No se cobra porque `ingress.rs` todavia no la envia** (R8): el
+> binario sigue escribiendo 62,12 tokens.
+
+> **Cuatro predicciones de siete se falsan**, cada una con su tabla (R108): P2 (la nota cae a 0,4592,
+> no a >= 0,5065), P3 (el item da 0,1342, no >= 0,55), P5 (la honestidad cuesta **-6,38**, no
+> -1,07 +/- 0,30) y P6 (la capacidad **-5,46**, no +2,00). P1, P4 y P7 cumplen.
+
+> **Y cuatro defectos de instrumento encontrados**, los cuatro de la misma clase —un control cuya
+> condicion de fallo es inalcanzable—: el cociente circular `ms_por_token`, el juez leyendo `keywords`
+> de un volcado que no los lleva (invertia el signo de la correccion), la ley de latencia sin ordenada
+> en el origen, y una fila `k = 7` que repetia la de `k = 6` y **casi dejaba el eje invertido dentro**
+> de la formula.
+
+### Corregido
+
+- **`cobertura_coste` fuera de la formula** (R144): su curva completa demuestra la inversion. El peso
+  no se redistribuye (R121). **-2,6856**.
+- **`latencia_p50` y `tokens_por_tarea` con la medicion del producto** (R136): 10 657,3 ms y 62,12
+  tokens. **-3,6992**.
+- **El juez de verbosidad lee el banco canonico**: `puntua-verbosidad-v91.py` tomaba los `keywords`
+  de un volcado que no los guarda, y `ref.get("keywords") or []` convertia el campo ausente en lista
+  vacia **sin fallar**. Con el banco completo la correccion del formato largo al corto **baja**
+  (-0,0596) en vez de subir (+0,0179).
+- **La ley de latencia**, medida en vez de estimada: `p50 = 521,2 + 84,58 x tokens`, con dos puntos
+  medidos en el mismo proceso.
+
+### Anadido
+
+- **R142 a R148** (siete reglas nuevas), como pasos **121 a 127** de `scripts/verify.sh`. Las siete se
+  probaron **a la inversa**: 7 de 7 en rojo. `verify.sh` pasa de **120 a 127** pasos (122 sin Rust,
+  120 sin Python, **115** con los dos).
+- `examples/latencia-v91.json`, `examples/verbosidad-v91.json`, `examples/curva-calidad-tokens-v91.json`,
+  `examples/curva-eje-v91.json`, `examples/ejes-cortos-v91.json`, `examples/capacidad-correcciones-v91.json`.
+- `docs/operations/techo-v91.md` y `docs/operations/hardware-decision-v91.md`, que sustituyen a los de
+  la ronda 90 con `superado_por`.
+
+### Cambiado
+
+- **El techo se recalcula** (R147): **+7,72, hacia arriba**, porque el suelo bajo. Un techo que crece
+  porque la cifra de partida empeora no es una oportunidad: es deuda.
+- **El hardware se re-decide** (R148): **esperar**, y a **23,45** puntos de la condicion 1 (capacidad
+  56,55 frente a 80) en vez de a 17,06. La ronda **alejo** el hardware, y lo hizo a proposito.
+
+### Sin cambios, y se declara
+
+- **R38 sigue en `+2,00`.** Un umbral que se mueve para que un release quepa no es un umbral.
+- **`capacidad_solo_tejido` sigue en 0,3750**: con respuestas cortas da **1,0000** con `p = 0,125`, que
+  sigue sin ser medible (R126).
+- **Las 21 etiquetas humanas siguen en 0 de 21** (R125): la etiqueta la pone una persona o el hueco
+  sigue.
+
 ## [4.3.8] - 2026-11-10
 
 > **La ronda 90 sube 0,93 por un solo concepto y mide 3,02 que no cobra.** No es una contradicción: es lo que cuesta
