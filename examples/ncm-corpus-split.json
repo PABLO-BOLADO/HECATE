@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 676,
+    "train": 681,
     "validacion": 76,
     "test": 16
   },
@@ -2239,6 +2239,11 @@
       "cubo": 97
     },
     {
+      "ruta": "docs/operations/configuracion-del-producto-v91.md",
+      "sha256": "520c1ab9101f25dcf6bf2d4cec55b10630c6fbc4a07cdd3c81729259ca46ea96",
+      "cubo": 37
+    },
+    {
       "ruta": "docs/operations/confirmacion-fuente-retirada-v90.md",
       "sha256": "4300d9f166e62560fb1a06ca74c0e69fea4b3f7c2d146eadc91e965b8685c829",
       "cubo": 74
@@ -2257,6 +2262,11 @@
       "ruta": "docs/operations/contraste-p3-v90.md",
       "sha256": "8688fd91d4b9db1b546e722baa93181848e11d7ac83c53a01216d938621c94a5",
       "cubo": 77
+    },
+    {
+      "ruta": "docs/operations/contraste-p3-v91.md",
+      "sha256": "81f80deeed01aad492bfa789442a1ba7ce9dd0b8b89b802622af79ab7b97b398",
+      "cubo": 68
     },
     {
       "ruta": "docs/operations/contraste-p4-v90.md",
@@ -2467,6 +2477,11 @@
       "ruta": "docs/operations/fase-1-closures-v90.md",
       "sha256": "477450c6ab6567e5ecac905acedc81ef9a89689b6ea970d4f39b95f0bb903a16",
       "cubo": 13
+    },
+    {
+      "ruta": "docs/operations/fase-1-closures-v91.md",
+      "sha256": "1681bc78f0c8a3a85c24e97001fc83ee57d44252c37a121435882db518d77c62",
+      "cubo": 24
     },
     {
       "ruta": "docs/operations/fase-1-closures.md",
@@ -2769,6 +2784,11 @@
       "cubo": 48
     },
     {
+      "ruta": "docs/operations/medicion-latencia-v91.md",
+      "sha256": "73b9127abc22685065b562b136427e4fc5ea93ce773d11db78006c74540fb685",
+      "cubo": 59
+    },
+    {
       "ruta": "docs/operations/model-inventory-v41.md",
       "sha256": "d2327b5564cb6e301952d64212ddc7fe7984334cbada07bfb956749c630ccadb",
       "cubo": 93
@@ -2807,6 +2827,11 @@
       "ruta": "docs/operations/orden-instrumentos-v90.md",
       "sha256": "055e88b7466aaae16450223094a03c75e1836d1337218186c9ef1d77ffc43daf",
       "cubo": 24
+    },
+    {
+      "ruta": "docs/operations/p50-honesto-v91.md",
+      "sha256": "b06722d6f78d9db6ea3a0b7b5a19846a1e8c667eb2386d41f7d7dc63429f3932",
+      "cubo": 17
     },
     {
       "ruta": "docs/operations/parallel-sessions.md",

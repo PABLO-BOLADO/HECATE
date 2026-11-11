@@ -1,0 +1,33 @@
+{
+  "generado_por": "scripts/build-cociente-v91.py",
+  "reglas": "R123, R142",
+  "instrumento_de_la_ronda_90": {
+    "tokens_medios_por_tarea": 91.72,
+    "max_tokens": 96,
+    "fuente": "examples/latencia-v90.json"
+  },
+  "volcado_del_producto": {
+    "tokens_medios_por_tarea": 20.21,
+    "max_tokens": 96,
+    "fuente": "examples/emergence-raw-v2.json (qwen2.5-3b)",
+    "detalle": {
+      "tareas": 140,
+      "media": 20.21,
+      "p50": 14.0,
+      "p90": 47.0,
+      "max": 96.0,
+      "tocan_el_tope_de_96": 2
+    }
+  },
+  "cociente": 4.538,
+  "banda": [
+    0.9,
+    1.1
+  ],
+  "en_banda": false,
+  "efecto_maximo_del_tope": 1.5,
+  "explicado_por_el_tope": 1.5,
+  "sin_explicar_por_el_tope": 3.038,
+  "fraccion_sin_explicar": 0.6695,
+  "nota": "el cociente esta fuera de banda y el tope no lo explica: 96/64 = 1,5 es su efecto maximo posible. La diferencia de mecanismo (plantilla + instruccion de brevedad) se mide en examples/latencia-v91.json"
+}

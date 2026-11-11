@@ -23,7 +23,7 @@
     8,
     7
   ],
-  "siguiente_fase": 1,
+  "siguiente_fase": 2,
   "fases": [
     {
       "id": 0,
@@ -61,11 +61,11 @@
         "T18",
         "T19"
       ],
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-1-closures-v91.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 8.0,
-      "real_h": null,
+      "real_h": 3.0,
       "sha": ""
     },
     {
@@ -295,7 +295,7 @@
       "id": "T11",
       "fase": 1,
       "titulo": "La configuración del producto, escrita",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/configuracion-del-producto-v91.md",
       "comando": "",
       "estimado_h": 0.89
@@ -304,8 +304,8 @@
       "id": "T12",
       "fase": 1,
       "titulo": "El cociente, calculado",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/cociente-instrumento-v91.json",
       "comando": "",
       "estimado_h": 0.89
     },
@@ -313,7 +313,7 @@
       "id": "T13",
       "fase": 1,
       "titulo": "Re-medir con el protocolo de R139 y la configuración del producto",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "examples/latencia-v91.json",
       "comando": "",
       "estimado_h": 0.89
@@ -322,8 +322,8 @@
       "id": "T14",
       "fase": 1,
       "titulo": "El p50 honesto y su descomposición",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/p50-honesto-v91.md",
       "comando": "",
       "estimado_h": 0.89
     },
@@ -331,8 +331,8 @@
       "id": "T15",
       "fase": 1,
       "titulo": "Contraste de P3",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/contraste-p3-v91.md",
       "comando": "",
       "estimado_h": 0.89
     },
@@ -340,8 +340,8 @@
       "id": "T16",
       "fase": 1,
       "titulo": "El A/B del instrumento (R3)",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/medicion-latencia-v91.md",
       "comando": "",
       "estimado_h": 0.89
     },
@@ -349,8 +349,8 @@
       "id": "T17",
       "fase": 1,
       "titulo": "¿Cuánto es instrumento y cuánto sistema?",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/contraste-p3-v91.md",
       "comando": "",
       "estimado_h": 0.89
     },
@@ -358,8 +358,8 @@
       "id": "T18",
       "fase": 1,
       "titulo": "El ítem, antes y después",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/contraste-p3-v91.md",
       "comando": "",
       "estimado_h": 0.89
     },
@@ -367,7 +367,7 @@
       "id": "T19",
       "fase": 1,
       "titulo": "Consolidar Fase 1",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-1-closures-v91.md",
       "comando": "",
       "estimado_h": 0.89

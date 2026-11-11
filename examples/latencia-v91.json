@@ -1,0 +1,123 @@
+{
+  "generado_por": "scripts/measure-latencia-v91.py",
+  "reglas": "R3, R14, R47, R123, R139, R142",
+  "completo": true,
+  "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "protocolo": {
+    "repeticiones_del_brazo_de_latencia": 5,
+    "calentamiento": 3,
+    "tareas_por_pasada": 40,
+    "semilla": 7,
+    "intercalado": "una pasada de cada brazo por turno (R3)",
+    "por_que_los_otros_brazos_una_vez": "con temperature 0 y semilla fija el recuento de tokens es determinista; solo el tiempo varia, y solo el brazo que publica latencia necesita las 5 de R139"
+  },
+  "configuraciones": {
+    "A_producto": {
+      "descripcion": "la configuracion del producto: crudo, sin sistema, max_tokens 64",
+      "endpoint": "/completion",
+      "max_tokens": 64,
+      "mensaje_de_sistema": null,
+      "repeticiones": 5,
+      "p50_de_cada_pasada": [
+        6714.2,
+        6020.3,
+        10657.3,
+        10736.8,
+        10678.7
+      ],
+      "mediana": 10657.3,
+      "rango_pct": 44.26,
+      "delta_minima_ms": 4716.5,
+      "tokens_medios_por_tarea": 62.12,
+      "ms_por_token": 171.55
+    },
+    "B_plantilla": {
+      "descripcion": "plantilla de chat, sin instruccion, max_tokens 64",
+      "endpoint": "/v1/chat/completions",
+      "max_tokens": 64,
+      "mensaje_de_sistema": null,
+      "repeticiones": 1,
+      "p50_de_cada_pasada": [
+        6275.8
+      ],
+      "mediana": 6275.8,
+      "rango_pct": 0.0,
+      "delta_minima_ms": 0.0,
+      "tokens_medios_por_tarea": 46.3,
+      "ms_por_token": 135.55
+    },
+    "C_instruccion": {
+      "descripcion": "plantilla de chat + instruccion de brevedad, max_tokens 64",
+      "endpoint": "/v1/chat/completions",
+      "max_tokens": 64,
+      "mensaje_de_sistema": "Responde de forma breve y directa.",
+      "repeticiones": 1,
+      "p50_de_cada_pasada": [
+        1487.9
+      ],
+      "mediana": 1487.9,
+      "rango_pct": 0.0,
+      "delta_minima_ms": 0.0,
+      "tokens_medios_por_tarea": 21.98,
+      "ms_por_token": 67.71
+    },
+    "D_volcado": {
+      "descripcion": "lo que hizo measure-emergence.py: chat + brevedad + 96",
+      "endpoint": "/v1/chat/completions",
+      "max_tokens": 96,
+      "mensaje_de_sistema": "Responde de forma breve y directa.",
+      "repeticiones": 1,
+      "p50_de_cada_pasada": [
+        1595.5
+      ],
+      "mediana": 1595.5,
+      "rango_pct": 0.0,
+      "delta_minima_ms": 0.0,
+      "tokens_medios_por_tarea": 23.73,
+      "ms_por_token": 67.25
+    }
+  },
+  "tokens_por_tarea_medidos": 62.12,
+  "tokens_por_tarea_del_producto": 62.12,
+  "cociente": 1.0,
+  "por_que_el_cociente_es_1": "la medicion usa la configuracion del producto (crudo, sin sistema, 64 tokens), asi que el cociente medidos/producto es 1 por construccion",
+  "p50_ms": 10657.3,
+  "mediana": 10657.3,
+  "rango_pct": 44.26,
+  "delta_minima_ms": 4716.5,
+  "corridas": [
+    6714.2,
+    6020.3,
+    10657.3,
+    10736.8,
+    10678.7
+  ],
+  "descomposicion": {
+    "tokens_por_tarea": 62.12,
+    "ms_por_token": 171.55,
+    "tokens_por_ms_por_token": 10656.7,
+    "p50_medido_ms": 10657.3,
+    "termino_fijo_ms": 0.6,
+    "nota": "el termino fijo es lo que el p50 tiene por encima del producto `tokens x ms_por_token`: prefill, arranque de peticion y primer token"
+  },
+  "descomposicion_del_cociente": {
+    "producto_A": 62.12,
+    "plantilla_sin_instruccion_B": 46.3,
+    "plantilla_con_instruccion_C": 21.98,
+    "volcado_reproducido_D": 23.73,
+    "efecto_de_la_plantilla_A_a_B": -15.82,
+    "efecto_de_la_instruccion_B_a_C": -24.32,
+    "efecto_del_tope_C_a_D": 1.75,
+    "lectura": "si `efecto_de_la_instruccion_B_a_C` se lleva la mayor parte, el cociente no lo explica el tope de la ronda 90 sino la instruccion de entrega, que el producto no manda"
+  },
+  "referencia_v90": {
+    "disponible": true,
+    "fuente": "examples/latencia-v90.json",
+    "p50_ms": 9717.2,
+    "tokens_medios_por_tarea": 91.72,
+    "ms_por_token": 105.94,
+    "max_tokens_del_instrumento": 96,
+    "no_se_re_mide": "R14: una falsacion no se re-mide; el instrumento viejo se cita"
+  },
+  "lectura": "el brazo A es el producto y es el que alimenta `latencia_p50` y `tokens_por_tarea`. Los brazos B, C y D no son el producto: existen para descomponer el cociente de la ronda 90 en tope e instruccion, y no alimentan ningun item"
+}
