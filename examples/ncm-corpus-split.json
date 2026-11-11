@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 702,
+    "train": 703,
     "validacion": 78,
     "test": 16
   },
@@ -2189,6 +2189,11 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/operations/cadencia-v92.md",
+      "sha256": "2d3a2bc8bc8784fd03e32a571aa2ab8fbfeed3a440c35ca11d4dea9998e86c36",
+      "cubo": 38
+    },
+    {
       "ruta": "docs/operations/calidad-del-banco-v90.md",
       "sha256": "58499e102c5ad08879dd0e578ee2710d84bfd20d016521ad488ef19c9c93f03e",
       "cubo": 74
@@ -2460,7 +2465,7 @@
     },
     {
       "ruta": "docs/operations/fase-0-closures-v92.md",
-      "sha256": "d603ecf6742208dff720065c05dea41c34c151aad3d95279dfbe7c69ca2c1964",
+      "sha256": "f201c6857977f6cbfe5a55c5be788b9e5e465884c4fdf289f95a2a63205bee60",
       "cubo": 71
     },
     {
