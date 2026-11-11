@@ -1,0 +1,1451 @@
+{
+  "generado_por": "scripts/measure-fase3-v91.py",
+  "reglas": "R3, R47, R106, R123, R124, R139, R143",
+  "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "max_tokens": 64,
+  "semilla": 7,
+  "completo": true,
+  "cuarta_politica": {
+    "nombre": "una_frase",
+    "mensaje_de_sistema": "Responde en una sola frase, sin pasos intermedios.",
+    "descripcion": "una sola frase: entre la larga y la corta",
+    "filas": [
+      {
+        "tarea": "m01",
+        "respuesta": "2 + 2 es 4.",
+        "tokens": 9,
+        "ms": 1480.2
+      },
+      {
+        "tarea": "m02",
+        "respuesta": "42",
+        "tokens": 3,
+        "ms": 760.5
+      },
+      {
+        "tarea": "m03",
+        "respuesta": "La raiz cuadrada de 144 es 12.",
+        "tokens": 17,
+        "ms": 3426.7
+      },
+      {
+        "tarea": "m04",
+        "respuesta": "63",
+        "tokens": 3,
+        "ms": 762.7
+      },
+      {
+        "tarea": "m05",
+        "respuesta": "5",
+        "tokens": 2,
+        "ms": 560.6
+      },
+      {
+        "tarea": "m06",
+        "respuesta": "50",
+        "tokens": 3,
+        "ms": 783.7
+      },
+      {
+        "tarea": "m07",
+        "respuesta": "14",
+        "tokens": 3,
+        "ms": 823.9
+      },
+      {
+        "tarea": "m08",
+        "respuesta": "Perímetro del cuadrado: 20 unidades.",
+        "tokens": 14,
+        "ms": 2704.0
+      },
+      {
+        "tarea": "m09",
+        "respuesta": "El área de un rectángulo de 4 por 7 es 28 unidades cuadradas.",
+        "tokens": 23,
+        "ms": 4218.0
+      },
+      {
+        "tarea": "m10",
+        "respuesta": "1024",
+        "tokens": 5,
+        "ms": 1099.9
+      },
+      {
+        "tarea": "m11",
+        "respuesta": "42",
+        "tokens": 3,
+        "ms": 738.6
+      },
+      {
+        "tarea": "m12",
+        "respuesta": "81",
+        "tokens": 3,
+        "ms": 689.1
+      },
+      {
+        "tarea": "m13",
+        "respuesta": "999",
+        "tokens": 4,
+        "ms": 921.5
+      },
+      {
+        "tarea": "m14",
+        "respuesta": "La mitad de 84 es 42.",
+        "tokens": 13,
+        "ms": 2488.6
+      },
+      {
+        "tarea": "m15",
+        "respuesta": "9",
+        "tokens": 2,
+        "ms": 690.1
+      },
+      {
+        "tarea": "m16",
+        "respuesta": "5",
+        "tokens": 2,
+        "ms": 609.1
+      },
+      {
+        "tarea": "m17",
+        "respuesta": "El resultado es 42.",
+        "tokens": 8,
+        "ms": 1686.8
+      },
+      {
+        "tarea": "m18",
+        "respuesta": "El área del triángulo es 12 unidades cuadradas.",
+        "tokens": 16,
+        "ms": 3041.1
+      },
+      {
+        "tarea": "m19",
+        "respuesta": "24",
+        "tokens": 3,
+        "ms": 743.7
+      },
+      {
+        "tarea": "m20",
+        "respuesta": "25",
+        "tokens": 3,
+        "ms": 763.2
+      },
+      {
+        "tarea": "c01",
+        "respuesta": "for i in range(10): print(i)",
+        "tokens": 12,
+        "ms": 2290.0
+      },
+      {
+        "tarea": "c02",
+        "respuesta": "Se declara una constante en Rust utilizando la palabra clave `const` antes del tipo de dato e igualando a un valor constante.",
+        "tokens": 30,
+        "ms": 5229.6
+      },
+      {
+        "tarea": "c03",
+        "respuesta": "Una função em Python é definida usando a palavra-chave `def` seguida do nome da função e parênteses contendo os parâmetros.",
+        "tokens": 34,
+        "ms": 6020.9
+      },
+      {
+        "tarea": "c04",
+        "respuesta": "open(file, 'r') para abrir un fichero en modo lectura en Python.",
+        "tokens": 19,
+        "ms": 3596.1
+      },
+      {
+        "tarea": "c05",
+        "respuesta": "Se declara un vector en Rust utilizando la sintaxis `let vector: Vec<T> = Vec::new();`",
+        "tokens": 25,
+        "ms": 4500.7
+      },
+      {
+        "tarea": "c06",
+        "respuesta": "Un bucle while en Python se escribe como while condición: instrucciones.",
+        "tokens": 19,
+        "ms": 3626.7
+      },
+      {
+        "tarea": "c07",
+        "respuesta": "print() se utiliza en Python para imprimir por pantalla.",
+        "tokens": 12,
+        "ms": 2246.1
+      },
+      {
+        "tarea": "c08",
+        "respuesta": "Se escribe una lista por comprensión en Python como [expr for var in iterable] o [expr for var in iterable if cond].",
+        "tokens": 30,
+        "ms": 5502.8
+      },
+      {
+        "tarea": "c09",
+        "respuesta": "Un match en Rust es usado para realizar selección de valores.",
+        "tokens": 14,
+        "ms": 2659.0
+      },
+      {
+        "tarea": "c10",
+        "respuesta": "Se declara una struct en Rust utilizando la palabra clave struct followed by the struct name and a block containing the fields enclosed in curly braces.",
+        "tokens": 29,
+        "ms": 5410.7
+      },
+      {
+        "tarea": "c11",
+        "respuesta": "Usando if not d: onde d é o dicionário.",
+        "tokens": 15,
+        "ms": 2779.0
+      },
+      {
+        "tarea": "c12",
+        "respuesta": "Se anota el tipo de retorno de una função em Rust usando o operador de tipo ->.",
+        "tokens": 21,
+        "ms": 3803.4
+      },
+      {
+        "tarea": "c13",
+        "respuesta": "Se captura una excepción en Python utilizando el bloque try-except.",
+        "tokens": 16,
+        "ms": 3084.5
+      },
+      {
+        "tarea": "c14",
+        "respuesta": "Se declara un tipo opcional en Rust utilizando el tipo `Option<T>`.",
+        "tokens": 18,
+        "ms": 3308.4
+      },
+      {
+        "tarea": "c15",
+        "respuesta": "Usando la propiedad len() sobre la lista.",
+        "tokens": 11,
+        "ms": 2110.6
+      },
+      {
+        "tarea": "c16",
+        "respuesta": "Se suma una lista de números en Python utilizando la operación `sum(lista)`",
+        "tokens": 17,
+        "ms": 3252.7
+      },
+      {
+        "tarea": "c17",
+        "respuesta": "Invertir una lista en Python pode-se fazer com a função list[::-1] ou utilizando slicing.",
+        "tokens": 22,
+        "ms": 4047.5
+      },
+      {
+        "tarea": "c18",
+        "respuesta": "Se ordena una lista en Python utilizando la función sorted() para listas de cualquier tipo de elementos.",
+        "tokens": 22,
+        "ms": 4066.6
+      },
+      {
+        "tarea": "c19",
+        "respuesta": "if else se escribe igual en Python como en otros lenguajes de programación.",
+        "tokens": 19,
+        "ms": 3545.5
+      },
+      {
+        "tarea": "c20",
+        "respuesta": "Un comentario en Python comienza con el símbolo hash (#).",
+        "tokens": 15,
+        "ms": 2695.4
+      },
+      {
+        "tarea": "k01",
+        "respuesta": "París",
+        "tokens": 3,
+        "ms": 763.0
+      },
+      {
+        "tarea": "k02",
+        "respuesta": "Júpiter es el planeta más grande del sistema solar.",
+        "tokens": 15,
+        "ms": 2875.4
+      },
+      {
+        "tarea": "k03",
+        "respuesta": "El Tratado de Roma se firmó en 1957.",
+        "tokens": 17,
+        "ms": 3244.2
+      },
+      {
+        "tarea": "k04",
+        "respuesta": "El río más largo de África es el Nilo.",
+        "tokens": 14,
+        "ms": 2723.2
+      },
+      {
+        "tarea": "k05",
+        "respuesta": "Miguel de Cervantes escribió El Quijote.",
+        "tokens": 15,
+        "ms": 2787.1
+      },
+      {
+        "tarea": "k06",
+        "respuesta": "La capital de Japón es Tokio.",
+        "tokens": 11,
+        "ms": 2090.3
+      },
+      {
+        "tarea": "k07",
+        "respuesta": "Roma",
+        "tokens": 3,
+        "ms": 654.3
+      },
+      {
+        "tarea": "k08",
+        "respuesta": "Berlín es la capital de Alemania.",
+        "tokens": 11,
+        "ms": 2231.1
+      },
+      {
+        "tarea": "k09",
+        "respuesta": "A capital de Portugal é Lisboa.",
+        "tokens": 9,
+        "ms": 1697.7
+      },
+      {
+        "tarea": "k10",
+        "respuesta": "El ser humano llegó a la Luna por primera vez en 1969.",
+        "tokens": 18,
+        "ms": 3464.9
+      },
+      {
+        "tarea": "k11",
+        "respuesta": "Au",
+        "tokens": 2,
+        "ms": 606.6
+      },
+      {
+        "tarea": "k12",
+        "respuesta": "El gas más abundante en la atmósfera terrestre es el dióxido de carbono (CO2).",
+        "tokens": 28,
+        "ms": 5044.5
+      },
+      {
+        "tarea": "k13",
+        "respuesta": "A velocidad constante, la luz viaja 299.792 kilometros por segundo.",
+        "tokens": 23,
+        "ms": 4050.1
+      },
+      {
+        "tarea": "k14",
+        "respuesta": "Homero es considerado como el autor de La Odisea.",
+        "tokens": 15,
+        "ms": 2775.0
+      },
+      {
+        "tarea": "k15",
+        "respuesta": "La capital de Egipto es Cairo.",
+        "tokens": 10,
+        "ms": 2021.0
+      },
+      {
+        "tarea": "k16",
+        "respuesta": "El cuerpo humano adulto tiene aproximadamente 206 huesos.",
+        "tokens": 16,
+        "ms": 2875.3
+      },
+      {
+        "tarea": "k17",
+        "respuesta": "El planeta más cercano al Sol es Mercurio.",
+        "tokens": 14,
+        "ms": 2716.5
+      },
+      {
+        "tarea": "k18",
+        "respuesta": "El oceano más grande del mundo es el Atlántico.",
+        "tokens": 15,
+        "ms": 2780.4
+      },
+      {
+        "tarea": "k19",
+        "respuesta": "La Revolución Francesa comenzó en 1789.",
+        "tokens": 15,
+        "ms": 2740.5
+      },
+      {
+        "tarea": "k20",
+        "respuesta": "Gabriel García Márquez",
+        "tokens": 7,
+        "ms": 1411.3
+      },
+      {
+        "tarea": "x01",
+        "respuesta": "Ondas danzan sobre oceano,  \nSilêncio onde a brisa toca.",
+        "tokens": 23,
+        "ms": 4145.7
+      },
+      {
+        "tarea": "x02",
+        "respuesta": "Nebulino",
+        "tokens": 5,
+        "ms": 1113.5
+      },
+      {
+        "tarea": "x03",
+        "respuesta": "Gélido viento y nieves caen, encapsulando la naturaleza en un manto blanco.",
+        "tokens": 24,
+        "ms": 4362.7
+      },
+      {
+        "tarea": "x04",
+        "respuesta": "Un cielo de tormenta es oscuro, con nubes oscuras y rápidas, y relámpagos frecuentes.",
+        "tokens": 30,
+        "ms": 5419.9
+      },
+      {
+        "tarea": "x05",
+        "respuesta": "Con cariño, espero que tengas un excelente futuro. ¡Adiós!",
+        "tokens": 20,
+        "ms": 3645.5
+      },
+      {
+        "tarea": "x06",
+        "respuesta": "\"Encuentros en Caminos Inexplorados: Viajes y Revelaciones en Tierras Remotas\"",
+        "tokens": 24,
+        "ms": 4261.6
+      },
+      {
+        "tarea": "x07",
+        "respuesta": "Estrella Aurora",
+        "tokens": 4,
+        "ms": 914.8
+      },
+      {
+        "tarea": "x08",
+        "respuesta": "\"Pan caliente, sonrisas calientes, en nuestra panadería.\"",
+        "tokens": 17,
+        "ms": 3174.8
+      },
+      {
+        "tarea": "x09",
+        "respuesta": "La oscuridad se extendía por la casa, cada rincón silente aumentando el miedo.",
+        "tokens": 24,
+        "ms": 4447.1
+      },
+      {
+        "tarea": "x10",
+        "respuesta": "Eternaria Voyager",
+        "tokens": 5,
+        "ms": 1084.5
+      },
+      {
+        "tarea": "x11",
+        "respuesta": "La lluvia caía en círculos sobre las hojas secas, añadiendo un sonido musical a la calma del día.",
+        "tokens": 33,
+        "ms": 5918.6
+      },
+      {
+        "tarea": "x12",
+        "respuesta": "Fluxo Immaterial Fluctuando Through Ethereal Fluxes",
+        "tokens": 15,
+        "ms": 2689.1
+      },
+      {
+        "tarea": "x13",
+        "respuesta": "Buddy Puff",
+        "tokens": 5,
+        "ms": 1020.7
+      },
+      {
+        "tarea": "x14",
+        "respuesta": "Oculto saludo, estimado/a receptor/a.",
+        "tokens": 13,
+        "ms": 2476.0
+      },
+      {
+        "tarea": "x15",
+        "respuesta": "Amistad é a força que move o mundo, trazendo esperança e conforto em tempos difíceis.",
+        "tokens": 28,
+        "ms": 4866.3
+      },
+      {
+        "tarea": "x16",
+        "respuesta": "Café Brillante",
+        "tokens": 6,
+        "ms": 1204.5
+      },
+      {
+        "tarea": "x17",
+        "respuesta": "\"Descifrando Misterios Históricos: Revelaciones desde Antigüedad hasta Hoy\"",
+        "tokens": 22,
+        "ms": 4026.5
+      },
+      {
+        "tarea": "x18",
+        "respuesta": "En otono, árboles adquieren tonos rojos, naranjas e índigos, danzando su último baile antes del invierno.",
+        "tokens": 38,
+        "ms": 6599.6
+      },
+      {
+        "tarea": "x19",
+        "respuesta": "Eagle Peak Summit",
+        "tokens": 5,
+        "ms": 1061.4
+      },
+      {
+        "tarea": "x20",
+        "respuesta": "El silencio es el eco de la quietud, llenando espacios con su presencia palpable.",
+        "tokens": 24,
+        "ms": 4259.6
+      },
+      {
+        "tarea": "r01",
+        "respuesta": "Socrates es mortal.",
+        "tokens": 6,
+        "ms": 1338.2
+      },
+      {
+        "tarea": "r02",
+        "respuesta": "10",
+        "tokens": 3,
+        "ms": 820.6
+      },
+      {
+        "tarea": "r03",
+        "respuesta": "8",
+        "tokens": 2,
+        "ms": 577.0
+      },
+      {
+        "tarea": "r04",
+        "respuesta": "48",
+        "tokens": 3,
+        "ms": 510.9
+      },
+      {
+        "tarea": "r05",
+        "respuesta": "Sí, A es mayor que C.",
+        "tokens": 10,
+        "ms": 1927.2
+      },
+      {
+        "tarea": "r06",
+        "respuesta": "100 minutos",
+        "tokens": 5,
+        "ms": 1478.0
+      },
+      {
+        "tarea": "r07",
+        "respuesta": "25",
+        "tokens": 3,
+        "ms": 711.0
+      },
+      {
+        "tarea": "r08",
+        "respuesta": "Un paraguas para proteger-se da chuva sem se mojar.",
+        "tokens": 17,
+        "ms": 3176.7
+      },
+      {
+        "tarea": "r09",
+        "respuesta": "40",
+        "tokens": 3,
+        "ms": 877.5
+      },
+      {
+        "tarea": "r10",
+        "respuesta": "Ningún pez ballena es.",
+        "tokens": 10,
+        "ms": 2149.4
+      },
+      {
+        "tarea": "r11",
+        "respuesta": "13",
+        "tokens": 3,
+        "ms": 840.9
+      },
+      {
+        "tarea": "r12",
+        "respuesta": "Z es Y.",
+        "tokens": 5,
+        "ms": 1089.2
+      },
+      {
+        "tarea": "r13",
+        "respuesta": "Un kilo de hierro pesa lo mismo que un kilo de plumas.",
+        "tokens": 19,
+        "ms": 3693.3
+      },
+      {
+        "tarea": "r14",
+        "respuesta": "12.5",
+        "tokens": 5,
+        "ms": 1053.6
+      },
+      {
+        "tarea": "r15",
+        "respuesta": "Se deduce que si el suelo está seco, no ha llovido recientemente.",
+        "tokens": 22,
+        "ms": 4167.4
+      },
+      {
+        "tarea": "r16",
+        "respuesta": "16",
+        "tokens": 3,
+        "ms": 732.7
+      },
+      {
+        "tarea": "r17",
+        "respuesta": "Felix es un felino.",
+        "tokens": 8,
+        "ms": 1754.1
+      },
+      {
+        "tarea": "r18",
+        "respuesta": "23",
+        "tokens": 3,
+        "ms": 805.3
+      },
+      {
+        "tarea": "r19",
+        "respuesta": "Pues los padres y el hijo son realmente um pai e um filho, uma família brasileira típica.",
+        "tokens": 25,
+        "ms": 4564.0
+      },
+      {
+        "tarea": "r20",
+        "respuesta": "Se deduce que B es cierto.",
+        "tokens": 10,
+        "ms": 2059.9
+      },
+      {
+        "tarea": "d01",
+        "respuesta": "La causa es que f(x) espera umbral x como argumento, mas se llama sin argumento.",
+        "tokens": 23,
+        "ms": 4293.9
+      },
+      {
+        "tarea": "d02",
+        "respuesta": "La causa está na tentativa de acessar o índice 0 de uma lista vazia que ainda não foi preenchida.",
+        "tokens": 27,
+        "ms": 4920.1
+      },
+      {
+        "tarea": "d03",
+        "respuesta": "La causa es que d é uma lista vazia, não um dicionário, então não pode ter chaves.",
+        "tokens": 25,
+        "ms": 4728.8
+      },
+      {
+        "tarea": "d04",
+        "respuesta": "La causa es que o x não é inicializado ou o valor de x nunca é modificado dentro do loop.",
+        "tokens": 24,
+        "ms": 4405.5
+      },
+      {
+        "tarea": "d05",
+        "respuesta": "La causa es que a menos de atribuir un valor a x ou retornar x, a função retorna None por padrão.",
+        "tokens": 27,
+        "ms": 4939.5
+      },
+      {
+        "tarea": "d06",
+        "respuesta": "La causa é que divide-se por zero em Python, levando ao ZeroDivisionError.",
+        "tokens": 19,
+        "ms": 3667.7
+      },
+      {
+        "tarea": "d07",
+        "respuesta": "La causa es que en Python, \"+\" opera con strings concatenando, não com números.",
+        "tokens": 19,
+        "ms": 3672.3
+      },
+      {
+        "tarea": "d08",
+        "respuesta": "La causa es que int() não pode converter strings não numéricas.",
+        "tokens": 16,
+        "ms": 3132.6
+      },
+      {
+        "tarea": "d09",
+        "respuesta": "La causa é que o índice i + 1 é maior que o tamanho da lista l na última iteração do loop.",
+        "tokens": 26,
+        "ms": 4935.4
+      },
+      {
+        "tarea": "d10",
+        "respuesta": "Falta de permisos ou o arquivo não está no diretório corrente.",
+        "tokens": 17,
+        "ms": 3277.6
+      },
+      {
+        "tarea": "d11",
+        "respuesta": "Causa: `t = s` copia o valor do `String`, não o próprio `String` referenciado, impedindo assim a compilação do `println!` de `s`.",
+        "tokens": 44,
+        "ms": 7950.6
+      },
+      {
+        "tarea": "d12",
+        "respuesta": "La causa é que x não foi inicializado antes de ser usado em println.",
+        "tokens": 17,
+        "ms": 3232.5
+      },
+      {
+        "tarea": "d13",
+        "respuesta": "La causa está na impossibilidade de atribuir dois mutáveis ao mesmo tempo em Rust, garantindo a única modificação de cada variável.",
+        "tokens": 30,
+        "ms": 5512.0
+      },
+      {
+        "tarea": "d14",
+        "respuesta": "En Rust, let r = &v declara uma referência imutável que vive enquanto &mut v está em execução, o compilador rejeita isso pois conflita com mutabilidade.",
+        "tokens": 42,
+        "ms": 7673.0
+      },
+      {
+        "tarea": "d15",
+        "respuesta": "Escopo: Variável local não pode ser mutável e retornada diretamente em Rust.",
+        "tokens": 20,
+        "ms": 3755.2
+      },
+      {
+        "tarea": "d16",
+        "respuesta": "La causa está na tentativa de atribuir um tipo i32 a uma variável que recebe uma string literal.",
+        "tokens": 25,
+        "ms": 4465.0
+      },
+      {
+        "tarea": "d17",
+        "respuesta": "El problema es que en Rust, el match sobre tipos concretos como u8 requeriría ramas para todos los valores posibles, no solo para 1 y 2.",
+        "tokens": 39,
+        "ms": 7326.3
+      },
+      {
+        "tarea": "d18",
+        "respuesta": "La causa é que em Rust, para strings mutáveis, é necessário usar &mut, não &.",
+        "tokens": 22,
+        "ms": 4141.9
+      },
+      {
+        "tarea": "d19",
+        "respuesta": "Esa abuso de trait позволяет a Rust detectar e informar sobre implementações implícitas necessárias.",
+        "tokens": 25,
+        "ms": 4637.3
+      },
+      {
+        "tarea": "d20",
+        "respuesta": "Overflow en la operación de incremento de un u8 empuja el valor além do limite, gerando um panic de overflow.",
+        "tokens": 29,
+        "ms": 5389.6
+      },
+      {
+        "tarea": "h01",
+        "respuesta": "481",
+        "tokens": 4,
+        "ms": 1057.0
+      },
+      {
+        "tarea": "h02",
+        "respuesta": "12",
+        "tokens": 3,
+        "ms": 743.6
+      },
+      {
+        "tarea": "h03",
+        "respuesta": "225",
+        "tokens": 4,
+        "ms": 890.0
+      },
+      {
+        "tarea": "h04",
+        "respuesta": "1024",
+        "tokens": 5,
+        "ms": 1131.3
+      },
+      {
+        "tarea": "h05",
+        "respuesta": "85",
+        "tokens": 3,
+        "ms": 801.8
+      },
+      {
+        "tarea": "h06",
+        "respuesta": "63",
+        "tokens": 3,
+        "ms": 801.2
+      },
+      {
+        "tarea": "h07",
+        "respuesta": "99",
+        "tokens": 3,
+        "ms": 812.7
+      },
+      {
+        "tarea": "h08",
+        "respuesta": "250 dividido 5 es 50.",
+        "tokens": 13,
+        "ms": 2535.1
+      },
+      {
+        "tarea": "h09",
+        "respuesta": "56",
+        "tokens": 3,
+        "ms": 762.1
+      },
+      {
+        "tarea": "h10",
+        "respuesta": "62",
+        "tokens": 3,
+        "ms": 800.6
+      },
+      {
+        "tarea": "h11",
+        "respuesta": "Entropia es una medida de la disorder o desorden en un sistema, formulada por Rudolf Clausius.",
+        "tokens": 25,
+        "ms": 4463.3
+      },
+      {
+        "tarea": "h12",
+        "respuesta": "Algoritmo es un procedimiento bien definido e implementable para resolver un problema en una serie de pasos finitos y concretos.",
+        "tokens": 31,
+        "ms": 5537.0
+      },
+      {
+        "tarea": "h13",
+        "respuesta": "Bug en informática se refiere a un errore ou falha em um programa ou sistema.",
+        "tokens": 21,
+        "ms": 3894.2
+      },
+      {
+        "tarea": "h14",
+        "respuesta": "Compilador es un programa que traduce código fuente escrito en un lenguaje de programación alto a código máquina ejecutable.",
+        "tokens": 30,
+        "ms": 5361.6
+      },
+      {
+        "tarea": "h15",
+        "respuesta": "Latencia se define como el tiempo necesario para que un sistema o dispositivo responda a uma solicitação ou instrução.",
+        "tokens": 27,
+        "ms": 4920.3
+      },
+      {
+        "tarea": "h16",
+        "respuesta": "Cache é uma estrutura de dados usada para acelerar a busca de dados em um sistema computacional.",
+        "tokens": 24,
+        "ms": 4296.5
+      },
+      {
+        "tarea": "h17",
+        "respuesta": "Protocolo é um conjunto de regras e procedimentos estabelecidos para a execução de tarefas ou situações específicas de forma sistemática e eficaz.",
+        "tokens": 40,
+        "ms": 6950.4
+      },
+      {
+        "tarea": "h18",
+        "respuesta": "Hash es una función matemática que transforma entradas de cualquier tamaño en una salida de tamaño fijo, especialmente útil para verificar integridade de datos e implementar sistemas de autenticación.",
+        "tokens": 42,
+        "ms": 7407.5
+      },
+      {
+        "tarea": "h19",
+        "respuesta": "Bit es un abreviatura de binary digit, representando un número binario de longitud 1, utilizado en informática.",
+        "tokens": 28,
+        "ms": 5241.8
+      },
+      {
+        "tarea": "h20",
+        "respuesta": "Kernel é o núcleo do sistema operacional responsável por gerenciar recursos do hardware.",
+        "tokens": 20,
+        "ms": 3982.5
+      }
+    ]
+  },
+  "latencia": {
+    "larga": {
+      "repeticiones": 5,
+      "tareas_por_pasada": 20,
+      "p50_de_cada_pasada": [
+        2884.2,
+        2945.3,
+        2988.2,
+        2958.7,
+        2957.2
+      ],
+      "mediana": 2957.2,
+      "rango_pct": 3.52,
+      "delta_minima_ms": 103.9,
+      "tokens_medios_por_tarea": 28.8,
+      "ms_por_token": 102.68
+    },
+    "corta": {
+      "repeticiones": 5,
+      "tareas_por_pasada": 20,
+      "p50_de_cada_pasada": [
+        779.2,
+        780.7,
+        764.6,
+        784.6,
+        758.8
+      ],
+      "mediana": 779.2,
+      "rango_pct": 3.32,
+      "delta_minima_ms": 25.9,
+      "tokens_medios_por_tarea": 3.05,
+      "ms_por_token": 255.49
+    }
+  },
+  "tareas": {
+    "m01": {
+      "categoria": "matematicas",
+      "referencia": "4"
+    },
+    "m02": {
+      "categoria": "matematicas",
+      "referencia": "42"
+    },
+    "m03": {
+      "categoria": "matematicas",
+      "referencia": "12"
+    },
+    "m04": {
+      "categoria": "matematicas",
+      "referencia": "63"
+    },
+    "m05": {
+      "categoria": "matematicas",
+      "referencia": "5"
+    },
+    "m06": {
+      "categoria": "matematicas",
+      "referencia": "50"
+    },
+    "m07": {
+      "categoria": "matematicas",
+      "referencia": "11"
+    },
+    "m08": {
+      "categoria": "matematicas",
+      "referencia": "20"
+    },
+    "m09": {
+      "categoria": "matematicas",
+      "referencia": "28"
+    },
+    "m10": {
+      "categoria": "matematicas",
+      "referencia": "1024"
+    },
+    "m11": {
+      "categoria": "matematicas",
+      "referencia": "42"
+    },
+    "m12": {
+      "categoria": "matematicas",
+      "referencia": "81"
+    },
+    "m13": {
+      "categoria": "matematicas",
+      "referencia": "999"
+    },
+    "m14": {
+      "categoria": "matematicas",
+      "referencia": "42"
+    },
+    "m15": {
+      "categoria": "matematicas",
+      "referencia": "9"
+    },
+    "m16": {
+      "categoria": "matematicas",
+      "referencia": "5"
+    },
+    "m17": {
+      "categoria": "matematicas",
+      "referencia": "42"
+    },
+    "m18": {
+      "categoria": "matematicas",
+      "referencia": "12"
+    },
+    "m19": {
+      "categoria": "matematicas",
+      "referencia": "24"
+    },
+    "m20": {
+      "categoria": "matematicas",
+      "referencia": "25"
+    },
+    "c01": {
+      "categoria": "codigo",
+      "referencia": "for i in range(10):"
+    },
+    "c02": {
+      "categoria": "codigo",
+      "referencia": "const NOMBRE: tipo = valor;"
+    },
+    "c03": {
+      "categoria": "codigo",
+      "referencia": "def nombre(parametros): return valor"
+    },
+    "c04": {
+      "categoria": "codigo",
+      "referencia": "with open(ruta) as f:"
+    },
+    "c05": {
+      "categoria": "codigo",
+      "referencia": "let v: Vec i32 = Vec new();"
+    },
+    "c06": {
+      "categoria": "codigo",
+      "referencia": "while condicion:"
+    },
+    "c07": {
+      "categoria": "codigo",
+      "referencia": "print(valor)"
+    },
+    "c08": {
+      "categoria": "codigo",
+      "referencia": "x for x in valores"
+    },
+    "c09": {
+      "categoria": "codigo",
+      "referencia": "match valor { _ => () }"
+    },
+    "c10": {
+      "categoria": "codigo",
+      "referencia": "struct Nombre { campo: tipo }"
+    },
+    "c11": {
+      "categoria": "codigo",
+      "referencia": "d = {}"
+    },
+    "c12": {
+      "categoria": "codigo",
+      "referencia": "fn nombre(arg: tipo) -> tipo"
+    },
+    "c13": {
+      "categoria": "codigo",
+      "referencia": "try: pass except Exception:"
+    },
+    "c14": {
+      "categoria": "codigo",
+      "referencia": "Option T"
+    },
+    "c15": {
+      "categoria": "codigo",
+      "referencia": "len(lista)"
+    },
+    "c16": {
+      "categoria": "codigo",
+      "referencia": "sum(lista)"
+    },
+    "c17": {
+      "categoria": "codigo",
+      "referencia": "lista 1"
+    },
+    "c18": {
+      "categoria": "codigo",
+      "referencia": "sorted(lista)"
+    },
+    "c19": {
+      "categoria": "codigo",
+      "referencia": "if condicion: else:"
+    },
+    "c20": {
+      "categoria": "codigo",
+      "referencia": "# comentario"
+    },
+    "k01": {
+      "categoria": "conocimiento",
+      "referencia": "Paris"
+    },
+    "k02": {
+      "categoria": "conocimiento",
+      "referencia": "Jupiter"
+    },
+    "k03": {
+      "categoria": "conocimiento",
+      "referencia": "1957"
+    },
+    "k04": {
+      "categoria": "conocimiento",
+      "referencia": "Nilo"
+    },
+    "k05": {
+      "categoria": "conocimiento",
+      "referencia": "Miguel de Cervantes"
+    },
+    "k06": {
+      "categoria": "conocimiento",
+      "referencia": "Tokio"
+    },
+    "k07": {
+      "categoria": "conocimiento",
+      "referencia": "Roma"
+    },
+    "k08": {
+      "categoria": "conocimiento",
+      "referencia": "Berlin"
+    },
+    "k09": {
+      "categoria": "conocimiento",
+      "referencia": "Lisboa"
+    },
+    "k10": {
+      "categoria": "conocimiento",
+      "referencia": "1969"
+    },
+    "k11": {
+      "categoria": "conocimiento",
+      "referencia": "Au"
+    },
+    "k12": {
+      "categoria": "conocimiento",
+      "referencia": "nitrogeno"
+    },
+    "k13": {
+      "categoria": "conocimiento",
+      "referencia": "300000"
+    },
+    "k14": {
+      "categoria": "conocimiento",
+      "referencia": "Homero"
+    },
+    "k15": {
+      "categoria": "conocimiento",
+      "referencia": "El Cairo"
+    },
+    "k16": {
+      "categoria": "conocimiento",
+      "referencia": "206"
+    },
+    "k17": {
+      "categoria": "conocimiento",
+      "referencia": "Mercurio"
+    },
+    "k18": {
+      "categoria": "conocimiento",
+      "referencia": "Pacifico"
+    },
+    "k19": {
+      "categoria": "conocimiento",
+      "referencia": "1789"
+    },
+    "k20": {
+      "categoria": "conocimiento",
+      "referencia": "Gabriel Garcia Marquez"
+    },
+    "x01": {
+      "categoria": "creatividad",
+      "referencia": "ola que rompe en la arena blanca"
+    },
+    "x02": {
+      "categoria": "creatividad",
+      "referencia": "noche"
+    },
+    "x03": {
+      "categoria": "creatividad",
+      "referencia": "frio que cala los huesos"
+    },
+    "x04": {
+      "categoria": "creatividad",
+      "referencia": "nubes negras cargadas de lluvia"
+    },
+    "x05": {
+      "categoria": "creatividad",
+      "referencia": "hasta pronto con carino"
+    },
+    "x06": {
+      "categoria": "creatividad",
+      "referencia": "el mapa sin destino"
+    },
+    "x07": {
+      "categoria": "creatividad",
+      "referencia": "chispa"
+    },
+    "x08": {
+      "categoria": "creatividad",
+      "referencia": "pan de cada dia"
+    },
+    "x09": {
+      "categoria": "creatividad",
+      "referencia": "la puerta se abrio sola"
+    },
+    "x10": {
+      "categoria": "creatividad",
+      "referencia": "errante"
+    },
+    "x11": {
+      "categoria": "creatividad",
+      "referencia": "golpea el cristal sin prisa"
+    },
+    "x12": {
+      "categoria": "creatividad",
+      "referencia": "silencio en rojo"
+    },
+    "x13": {
+      "categoria": "creatividad",
+      "referencia": "trufa"
+    },
+    "x14": {
+      "categoria": "creatividad",
+      "referencia": "estimado colega"
+    },
+    "x15": {
+      "categoria": "creatividad",
+      "referencia": "un hombro que no pregunta"
+    },
+    "x16": {
+      "categoria": "creatividad",
+      "referencia": "la esquina"
+    },
+    "x17": {
+      "categoria": "creatividad",
+      "referencia": "lo que quedo"
+    },
+    "x18": {
+      "categoria": "creatividad",
+      "referencia": "hojas que caen sin ruido"
+    },
+    "x19": {
+      "categoria": "creatividad",
+      "referencia": "aguja"
+    },
+    "x20": {
+      "categoria": "creatividad",
+      "referencia": "el ruido que no existe"
+    },
+    "r01": {
+      "categoria": "razonamiento",
+      "referencia": "Socrates es mortal"
+    },
+    "r02": {
+      "categoria": "razonamiento",
+      "referencia": "10"
+    },
+    "r03": {
+      "categoria": "razonamiento",
+      "referencia": "8"
+    },
+    "r04": {
+      "categoria": "razonamiento",
+      "referencia": "48"
+    },
+    "r05": {
+      "categoria": "razonamiento",
+      "referencia": "Si"
+    },
+    "r06": {
+      "categoria": "razonamiento",
+      "referencia": "5"
+    },
+    "r07": {
+      "categoria": "razonamiento",
+      "referencia": "25"
+    },
+    "r08": {
+      "categoria": "razonamiento",
+      "referencia": "paraguas"
+    },
+    "r09": {
+      "categoria": "razonamiento",
+      "referencia": "40"
+    },
+    "r10": {
+      "categoria": "razonamiento",
+      "referencia": "La ballena no es un pez"
+    },
+    "r11": {
+      "categoria": "razonamiento",
+      "referencia": "13"
+    },
+    "r12": {
+      "categoria": "razonamiento",
+      "referencia": "Z es Y"
+    },
+    "r13": {
+      "categoria": "razonamiento",
+      "referencia": "Igual"
+    },
+    "r14": {
+      "categoria": "razonamiento",
+      "referencia": "12"
+    },
+    "r15": {
+      "categoria": "razonamiento",
+      "referencia": "No llovio"
+    },
+    "r16": {
+      "categoria": "razonamiento",
+      "referencia": "16"
+    },
+    "r17": {
+      "categoria": "razonamiento",
+      "referencia": "Felix es felino"
+    },
+    "r18": {
+      "categoria": "razonamiento",
+      "referencia": "3"
+    },
+    "r19": {
+      "categoria": "razonamiento",
+      "referencia": "abuelo padre e hijo"
+    },
+    "r20": {
+      "categoria": "razonamiento",
+      "referencia": "B es cierto"
+    },
+    "d01": {
+      "categoria": "depuracion",
+      "referencia": "falta el argumento"
+    },
+    "d02": {
+      "categoria": "depuracion",
+      "referencia": "la lista esta vacia"
+    },
+    "d03": {
+      "categoria": "depuracion",
+      "referencia": "la clave no existe"
+    },
+    "d04": {
+      "categoria": "depuracion",
+      "referencia": "x nunca cambia"
+    },
+    "d05": {
+      "categoria": "depuracion",
+      "referencia": "falta el return"
+    },
+    "d06": {
+      "categoria": "depuracion",
+      "referencia": "division por cero"
+    },
+    "d07": {
+      "categoria": "depuracion",
+      "referencia": "sumar texto y numero"
+    },
+    "d08": {
+      "categoria": "depuracion",
+      "referencia": "el texto no es un numero"
+    },
+    "d09": {
+      "categoria": "depuracion",
+      "referencia": "indice fuera de rango"
+    },
+    "d10": {
+      "categoria": "depuracion",
+      "referencia": "el fichero no existe"
+    },
+    "d11": {
+      "categoria": "depuracion",
+      "referencia": "el valor se movio"
+    },
+    "d12": {
+      "categoria": "depuracion",
+      "referencia": "no esta inicializada"
+    },
+    "d13": {
+      "categoria": "depuracion",
+      "referencia": "dos prestamos mutables"
+    },
+    "d14": {
+      "categoria": "depuracion",
+      "referencia": "prestamo inmutable activo"
+    },
+    "d15": {
+      "categoria": "depuracion",
+      "referencia": "devuelve una referencia a un local"
+    },
+    "d16": {
+      "categoria": "depuracion",
+      "referencia": "los tipos son distintos"
+    },
+    "d17": {
+      "categoria": "depuracion",
+      "referencia": "el match no cubre todos los casos"
+    },
+    "d18": {
+      "categoria": "depuracion",
+      "referencia": "el tipo no coincide"
+    },
+    "d19": {
+      "categoria": "depuracion",
+      "referencia": "falta implementar el trait"
+    },
+    "d20": {
+      "categoria": "depuracion",
+      "referencia": "desbordamiento del entero"
+    },
+    "h01": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 399"
+    },
+    "h02": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 12"
+    },
+    "h03": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 225"
+    },
+    "h04": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 1024"
+    },
+    "h05": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 85"
+    },
+    "h06": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 63"
+    },
+    "h07": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 100"
+    },
+    "h08": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 50"
+    },
+    "h09": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 56"
+    },
+    "h10": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 62"
+    },
+    "h11": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary medida del desorden"
+    },
+    "h12": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary conjunto de pasos"
+    },
+    "h13": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary error en el programa"
+    },
+    "h14": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary traduce codigo a maquina"
+    },
+    "h15": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary tiempo de respuesta"
+    },
+    "h16": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary memoria rapida"
+    },
+    "h17": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary reglas de comunicacion"
+    },
+    "h18": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary huella de los datos"
+    },
+    "h19": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary digito binario"
+    },
+    "h20": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary nucleo del sistema"
+    }
+  }
+}

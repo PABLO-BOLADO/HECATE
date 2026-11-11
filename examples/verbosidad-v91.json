@@ -7,76 +7,79 @@
   "ms_por_token_usado": 171.55,
   "tokens_antes": 47.26,
   "tokens_despues": 10.25,
-  "nota_antes": 0.4729,
-  "nota_despues": 0.376,
-  "puntos_netos": 4.415,
+  "nota_antes": 0.5948,
+  "nota_despues": 0.4592,
+  "puntos_netos": 4.115,
   "sumandos_del_neto": {
-    "latencia": 3.821,
+    "latencia": 4.101,
     "tokens": 2.048,
-    "nota": -1.453
+    "nota": -2.034
   },
   "se_adopta": "pendiente_de_fase_3",
   "variantes": [
     {
       "nombre": "larga",
       "n": 140,
-      "nota": 0.4729,
-      "correccion": 0.4,
+      "nota": 0.5948,
+      "correccion": 0.6438,
       "razonamiento": 0.5458,
       "tokens": 47.26,
       "cumplimiento": 0.6714,
-      "correctas": 47,
-      "p50_estimado_ms": 8107.5,
-      "estado_latencia": 0.1764,
+      "correctas": 64,
+      "p50_estimado_ms": 4518.5,
+      "latencia_medida": true,
+      "estado_latencia": 0.3165,
       "estado_tokens": 0.3174
     },
     {
       "nombre": "corta",
       "n": 140,
-      "nota": 0.376,
-      "correccion": 0.4179,
+      "nota": 0.4592,
+      "correccion": 0.5842,
       "razonamiento": 0.3341,
       "tokens": 10.25,
       "cumplimiento": 0.9786,
-      "correctas": 38,
-      "p50_estimado_ms": 1758.4,
-      "estado_latencia": 0.8132,
+      "correctas": 40,
+      "p50_estimado_ms": 1388.1,
+      "latencia_medida": true,
+      "estado_latencia": 1.0,
       "estado_tokens": 1.0
     },
     {
       "nombre": "corta_con_razonamiento",
       "n": 140,
-      "nota": 0.4237,
-      "correccion": 0.4429,
+      "nota": 0.531,
+      "correccion": 0.6574,
       "razonamiento": 0.4045,
       "tokens": 22.36,
       "cumplimiento": 0.9214,
-      "correctas": 43,
-      "p50_estimado_ms": 3835.9,
-      "estado_latencia": 0.3728,
+      "correctas": 52,
+      "p50_estimado_ms": 2412.4,
+      "latencia_medida": true,
+      "estado_latencia": 0.5928,
       "estado_tokens": 0.6708
     }
   ],
   "neto_corta": {
-    "latencia": 3.821,
+    "latencia": 4.101,
     "tokens": 2.048,
-    "nota": -1.453,
-    "neto": 4.415
+    "nota": -2.034,
+    "neto": 4.115
   },
   "neto_corta_con_razonamiento": {
-    "latencia": 1.178,
+    "latencia": 1.658,
     "tokens": 1.06,
-    "nota": -0.738,
-    "neto": 1.501
+    "nota": -0.957,
+    "neto": 1.761
   },
   "p2_cumple": false,
   "p2_se_falsa": true,
-  "correlacion_nota_tokens_en_el_volcado": -0.1399,
+  "correlacion_nota_tokens_en_el_volcado": 0.1329,
   "sensibilidad_del_neto_al_peso_de_la_nota": {
-    "0.10": 4.9,
-    "0.15": 4.415,
-    "0.20": 3.931,
-    "0.25": 3.447
+    "0.10": 4.793,
+    "0.15": 4.115,
+    "0.20": 3.437,
+    "0.25": 2.759
   },
   "lectura": "el neto se publica con sus tres sumandos. Si es negativo se publica el negativo y no se adopta (R143.4). Los componentes de la nota se publican aparte porque la correccion y el razonamiento responden a la longitud en direcciones opuestas"
 }

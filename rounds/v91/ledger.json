@@ -23,7 +23,7 @@
     8,
     7
   ],
-  "siguiente_fase": 3,
+  "siguiente_fase": 4,
   "fases": [
     {
       "id": 0,
@@ -110,11 +110,11 @@
         "T43",
         "T44"
       ],
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-3-closures-v91.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 11.0,
-      "real_h": null,
+      "real_h": 1.5,
       "sha": ""
     },
     {
@@ -493,17 +493,17 @@
       "id": "T33",
       "fase": 3,
       "titulo": "La ablación que decide (R106)",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "examples/verbosidad-corto-v91.json",
+      "comando": ".venv/Scripts/python.exe scripts/measure-verbosidad-v91.py",
       "estimado_h": 0.92
     },
     {
       "id": "T34",
       "fase": 3,
       "titulo": "Los tokens del formato corto en la misma unidad del ítem",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/curva-calidad-tokens-v91.json",
       "comando": "",
       "estimado_h": 0.92
     },
@@ -511,17 +511,17 @@
       "id": "T35",
       "fase": 3,
       "titulo": "La latencia del formato corto, con R139",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "examples/fase3-medicion-v91.json",
+      "comando": ".venv/Scripts/python.exe scripts/measure-fase3-v91.py",
       "estimado_h": 0.92
     },
     {
       "id": "T36",
       "fase": 3,
       "titulo": "La aritmética cerrada",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/curva-calidad-tokens-v91.json",
       "comando": "",
       "estimado_h": 0.92
     },
@@ -529,17 +529,17 @@
       "id": "T37",
       "fase": 3,
       "titulo": "Las cuatro políticas de entrega (R146)",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "examples/curva-calidad-tokens-v91.json",
-      "comando": "",
+      "comando": ".venv/Scripts/python.exe scripts/analiza-fase3-v91.py",
       "estimado_h": 0.92
     },
     {
       "id": "T38",
       "fase": 3,
       "titulo": "El óptimo, marcado en la curva",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/curva-calidad-tokens-v91.json",
       "comando": "",
       "estimado_h": 0.92
     },
@@ -547,17 +547,17 @@
       "id": "T39",
       "fase": 3,
       "titulo": "La calidad con el formato ganador",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "examples/curva-calidad-tokens-v91.json",
+      "comando": ".venv/Scripts/python.exe scripts/analiza-fase3-v91.py",
       "estimado_h": 0.92
     },
     {
       "id": "T40",
       "fase": 3,
       "titulo": "Los dos bancos ciegos (R91)",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/curva-calidad-tokens-v91.json",
       "comando": "",
       "estimado_h": 0.92
     },
@@ -565,8 +565,8 @@
       "id": "T41",
       "fase": 3,
       "titulo": "La robustez del formato",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/curva-calidad-tokens-v91.json",
       "comando": "",
       "estimado_h": 0.92
     },
@@ -574,8 +574,8 @@
       "id": "T42",
       "fase": 3,
       "titulo": "El cumplimiento del formato",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/verbosidad-v91.json",
       "comando": "",
       "estimado_h": 0.92
     },
@@ -583,18 +583,18 @@
       "id": "T43",
       "fase": 3,
       "titulo": "La decisión",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/fase-3-closures-v91.md",
+      "comando": ".venv/Scripts/python.exe scripts/analiza-fase3-v91.py",
       "estimado_h": 0.92
     },
     {
       "id": "T44",
       "fase": 3,
       "titulo": "Consolidar Fase 3",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-3-closures-v91.md",
-      "comando": "",
+      "comando": "bash scripts/preflight.sh",
       "estimado_h": 0.92
     },
     {

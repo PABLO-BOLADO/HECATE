@@ -133,3 +133,47 @@ corridas en la fase 1 no se repite aquí).
 El plan seco tiene que imprimir **429** generaciones y las tres variantes con su instrucción literal.
 Si imprime otro número, este documento y el script discrepan y **manda el script**: se corrige el
 documento.
+
+## 10 · Fase 3 · la cuarta política y la latencia del formato corto
+
+Dos trabajos en **un solo proceso**, porque el modelo se carga una vez y la carga es el coste fijo
+que la fase 1 midió en 521 ms de ordenada en el origen.
+
+La cuarta política (`una_frase`) no es un capricho: R146 pide **cuatro** puntos en la curva y la
+fase 2 dejó tres. Tampoco puede salir de otro banco ni de otro juez (R123), así que se mide sobre
+las mismas 140 tareas, con la misma semilla y `temperature = 0`.
+
+La latencia se mide con **20 tareas y no 40**: el p50 es una mediana y con 20 puntos ya es estable;
+la fase 1 declaró un rango del 44,26 %, así que doblar las tareas no cambiaría ninguna conclusión y
+sí doblaría el gasto. Se declara aquí, antes de medir.
+
+| célula | generaciones | estimado | real |
+| --- | ---: | ---: | ---: |
+| `una_frase` · una sola frase, entre la larga y la corta | **140** | 140 | 140 |
+| latencia · 5 pasadas × 20 tareas × 2 variantes (larga y corta) | **200** | 200 | 200 |
+| calentamiento · 3 por variante de latencia | **6** | 6 | 6 |
+| calentamiento · 3 de la cuarta política | **3** | 3 | 3 |
+| **total** | **349** | **349** | **698** |
+
+**El real duplica al estimado y se publica la subida.** El medidor se lanzó dos veces: el primer
+proceso terminó con `EXIT REAL=0` a las 15:21 y un segundo lanzamiento —el que debía seguirlo— lo
+repitió entero. Las 349 generaciones se pagaron dos veces. El artefacto es el de la segunda corrida y
+**no se descarta nada**: las dos corridas dieron el mismo número en la cuarta política (15,56 tokens)
+y en los tokens de latencia (28,80 y 3,05), que es lo que se espera de `temperature = 0`. La
+duplicación es un defecto de operación, no una medida repetida para elegir.
+
+| fase | generaciones | del banco de 140 |
+| --- | ---: | ---: |
+| fase 1 (latencia, 4 brazos × 40 tareas) | 344 | **0** |
+| fase 2 (verbosidad, 3 variantes × 140) | 429 | **429** |
+| **fase 3 (este presupuesto)** | **349** | **349** |
+| **acumulado de la ronda** | **1 122** | **778** |
+
+## 11 · Verificación
+
+```bash
+.venv/Scripts/python.exe scripts/measure-fase3-v91.py --seco
+```
+
+Tiene que imprimir **349** generaciones con las dos células y su calentamiento. Si imprime otro
+número, este documento y el script discrepan y **manda el script**.

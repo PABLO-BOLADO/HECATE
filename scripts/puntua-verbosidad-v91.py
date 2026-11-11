@@ -53,9 +53,33 @@ PESO_TOKENS = 0.03
 #: de respuesta; se declara aqui y se publica en el artefacto.
 PESO_NOTA = 0.15
 
-#: El coste por token medido en la fase 1 (ms/token del producto). Se usa para estimar el p50 de
-#: cada variante **con la tasa del producto**, no con la de la ronda 90 (un cociente con 91 tokens).
+#: El coste por token con el que se estimaba el p50 en la fase 2: `p50 / tokens` del producto
+#: entero. **No es una tasa**: lleva dentro el coste fijo y por eso sobre-predice las respuestas
+#: cortas. Se conserva como respaldo para cuando falte la ley medida, y se declara asi en el
+#: artefacto, en vez de borrarla y dejar el numero sin procedencia.
 MS_POR_TOKEN_MEDIDO = 171.55
+
+#: La ley medida en la fase 3 (T35, R139): dos puntos en el mismo proceso y las mismas tareas.
+LEY_MEDIDA = Path(__file__).resolve().parents[1] / "examples" / "fase3-medicion-v91.json"
+
+
+def _ley_de_latencia() -> tuple[float, float] | None:
+    """`(ordenada_ms, pendiente_ms_por_token)` medida, o `None` si aun no existe."""
+    if not LEY_MEDIDA.is_file():
+        return None
+    datos = json.loads(LEY_MEDIDA.read_text(encoding="utf-8"))
+    latencia = datos.get("latencia") or {}
+    if "larga" not in latencia or "corta" not in latencia:
+        return None
+    x1 = float(latencia["larga"]["tokens_medios_por_tarea"])
+    y1 = float(latencia["larga"]["mediana"])
+    x2 = float(latencia["corta"]["tokens_medios_por_tarea"])
+    y2 = float(latencia["corta"]["mediana"])
+    if x1 == x2:
+        return None
+    pendiente = (y1 - y2) / (x1 - x2)
+    return round(y1 - pendiente * x1, 1), round(pendiente, 2)
+
 
 #: Patrones que indican que la respuesta **no** cumple el formato corto: pasos numerados, o varias
 #: frases cuando se pidio una.
@@ -190,7 +214,15 @@ def main() -> int:
     if not volcado.get("completo"):
         print("x el volcado esta incompleto: no se puntua", file=sys.stderr)
         return 1
-    tareas = {str(k): v for k, v in volcado["tareas"].items()}
+    # El banco se lee de `judge-tasks.json`, **no** del volcado. El volcado guarda la respuesta y
+    # los metadatos que hacen falta para leerla, pero no los `keywords`; leerlos de ahi los dejaba
+    # vacios y el juez puntuaba sin ellos. Ese defecto publico la correccion de la fase 2 al reves:
+    # sin `keywords` la correccion «subia» al acortar (+0,0179); con ellos **baja** (-0,0596). La
+    # cifra buena es la del banco canonico, que es el que usa el juez de verdad (T25).
+    tareas = {
+        str(t["id"]): t
+        for t in json.loads((EJEMPLOS / "judge-tasks.json").read_text(encoding="utf-8"))["tareas"]
+    }
     juez = TaskJudge()
 
     por_variante = {
@@ -210,11 +242,17 @@ def main() -> int:
             f"{r['razonamiento']:7.4f} {r['cumplimiento']:7.2f}"
         )
 
-    # El p50 de cada variante, con la tasa medida del producto (fase 1).
+    # El p50 de cada variante. La fase 2 lo estimaba con `tokens x 171,55`, un cociente sin ordenada
+    # en el origen que la fase 3 ha desmentido midiendo dos puntos en el mismo proceso. Si la ley
+    # medida existe, se usa; si no, se cae al cociente y se declara.
+    ley = _ley_de_latencia()
     for r in por_variante.values():
-        r["p50_estimado_ms"] = round(float(r["tokens"]) * MS_POR_TOKEN_MEDIDO, 1)  # type: ignore[arg-type]
+        tokens = float(r["tokens"])  # type: ignore[arg-type]
+        p50 = ley[0] + ley[1] * tokens if ley else tokens * MS_POR_TOKEN_MEDIDO
+        r["p50_estimado_ms"] = round(p50, 1)
+        r["latencia_medida"] = ley is not None
         r["estado_latencia"] = round(_estado(float(r["p50_estimado_ms"]), META_P50_MS), 4)  # type: ignore[arg-type]
-        r["estado_tokens"] = round(_estado(float(r["tokens"]), META_TOKENS), 4)  # type: ignore[arg-type]
+        r["estado_tokens"] = round(_estado(tokens, META_TOKENS), 4)
 
     def _neto(base: dict[str, object], otra: dict[str, object]) -> dict[str, float]:
         """Los tres sumandos del neto, en puntos de capacidad."""

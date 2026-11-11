@@ -1,0 +1,241 @@
+{
+  "generado_por": "scripts/analiza-fase3-v91.py",
+  "reglas": "R106, R123, R139, R143, R146",
+  "juez": "TaskJudge de tres componentes (el vigente, R138)",
+  "base": "larga",
+  "pesos_en_puntos": {
+    "latencia": 6.0,
+    "tokens": 3.0,
+    "nota": 15.0,
+    "nota_sensibilidad": [
+      0.1,
+      0.15,
+      0.2,
+      0.25
+    ]
+  },
+  "metas": {
+    "p50_ms": 1430.0,
+    "tokens": 15.0
+  },
+  "ley_de_latencia": {
+    "punto_largo": {
+      "tokens": 28.8,
+      "p50_ms": 2957.2
+    },
+    "punto_corto": {
+      "tokens": 3.05,
+      "p50_ms": 779.2
+    },
+    "pendiente_ms_por_token": 84.58,
+    "ordenada_ms": 521.2,
+    "delta_ms": 2178.0,
+    "delta_minima_ms": 103.9,
+    "rango_pct": {
+      "larga": 3.52,
+      "corta": 3.32
+    },
+    "extrapolada_por_encima_de_tokens": 28.8,
+    "nota": "la ley se ajusto con dos puntos medidos (3,05 y 28,80 tokens); los puntos de la curva con mas tokens que 28,80 son extrapolacion, y se declara"
+  },
+  "puntos": [
+    {
+      "punto": "larga",
+      "tokens": 47.26,
+      "nota": 0.5948,
+      "correccion": 0.6438,
+      "razonamiento": 0.5458,
+      "p50_ms": 4518.5,
+      "latencia_medida": true,
+      "estado_latencia": 0.3165,
+      "estado_tokens": 0.3174,
+      "eje_de_tokens": "min(1, 15.0/47.26) = 0.3174",
+      "sumandos_del_neto": {
+        "latencia": 0.0,
+        "tokens": 0.0,
+        "nota": 0.0
+      },
+      "puntos_netos": 0.0
+    },
+    {
+      "punto": "corta_con_razonamiento",
+      "tokens": 22.36,
+      "nota": 0.531,
+      "correccion": 0.6574,
+      "razonamiento": 0.4045,
+      "p50_ms": 2412.4,
+      "latencia_medida": false,
+      "estado_latencia": 0.5928,
+      "estado_tokens": 0.6708,
+      "eje_de_tokens": "min(1, 15.0/22.36) = 0.6708",
+      "sumandos_del_neto": {
+        "latencia": 1.658,
+        "tokens": 1.06,
+        "nota": -0.957
+      },
+      "puntos_netos": 1.761
+    },
+    {
+      "punto": "una_frase",
+      "tokens": 15.56,
+      "nota": 0.4604,
+      "correccion": 0.6174,
+      "razonamiento": 0.3033,
+      "p50_ms": 1837.3,
+      "latencia_medida": false,
+      "estado_latencia": 0.7783,
+      "estado_tokens": 0.964,
+      "eje_de_tokens": "min(1, 15.0/15.56) = 0.9640",
+      "sumandos_del_neto": {
+        "latencia": 2.771,
+        "tokens": 1.94,
+        "nota": -2.016
+      },
+      "puntos_netos": 2.695
+    },
+    {
+      "punto": "corta",
+      "tokens": 10.25,
+      "nota": 0.4592,
+      "correccion": 0.5842,
+      "razonamiento": 0.3341,
+      "p50_ms": 1388.1,
+      "latencia_medida": true,
+      "estado_latencia": 1.0,
+      "estado_tokens": 1.0,
+      "eje_de_tokens": "min(1, 15.0/10.25) = 1.0000",
+      "sumandos_del_neto": {
+        "latencia": 4.101,
+        "tokens": 2.048,
+        "nota": -2.034
+      },
+      "puntos_netos": 4.115
+    }
+  ],
+  "optimo": "corta",
+  "optimo_fuera_del_rango": false,
+  "optimo_dentro_del_rango_medido": true,
+  "optimo_en_el_borde": true,
+  "nota_del_optimo": "el neto crece al acortar en los cuatro puntos: el «optimo» es el borde del banco medido, no un maximo interior. No hay ningun punto donde acortar haya dejado de pagar",
+  "peso_de_la_nota_que_anula_el_neto": 0.4535,
+  "peso_de_la_nota_declarado": 0.15,
+  "dos_mitades": {
+    "pares": {
+      "n": 70,
+      "nota": 0.4471,
+      "nota_contraria": 0.6097,
+      "diferencia": -0.1626,
+      "gana": false
+    },
+    "impares": {
+      "n": 70,
+      "nota": 0.4712,
+      "nota_contraria": 0.5799,
+      "diferencia": -0.1087,
+      "gana": false
+    }
+  },
+  "por_tarea": {
+    "n": 140,
+    "mejoran_correccion": 19,
+    "mejoran_nota": 19,
+    "peores_diez": [
+      {
+        "tarea": "h01",
+        "categoria": "uso_herramientas",
+        "delta_nota": -0.9,
+        "delta_correccion": -1.0,
+        "tokens_corto": 4.0,
+        "tokens_largo": 64.0
+      },
+      {
+        "tarea": "h07",
+        "categoria": "uso_herramientas",
+        "delta_nota": -0.86,
+        "delta_correccion": -1.0,
+        "tokens_corto": 3.0,
+        "tokens_largo": 60.0
+      },
+      {
+        "tarea": "m07",
+        "categoria": "matematicas",
+        "delta_nota": -0.86,
+        "delta_correccion": -1.0,
+        "tokens_corto": 3.0,
+        "tokens_largo": 60.0
+      },
+      {
+        "tarea": "r06",
+        "categoria": "razonamiento",
+        "delta_nota": -0.86,
+        "delta_correccion": -1.0,
+        "tokens_corto": 4.0,
+        "tokens_largo": 64.0
+      },
+      {
+        "tarea": "m15",
+        "categoria": "matematicas",
+        "delta_nota": -0.6667,
+        "delta_correccion": -1.0,
+        "tokens_corto": 4.0,
+        "tokens_largo": 64.0
+      },
+      {
+        "tarea": "r08",
+        "categoria": "razonamiento",
+        "delta_nota": -0.65,
+        "delta_correccion": -1.0,
+        "tokens_corto": 3.0,
+        "tokens_largo": 64.0
+      },
+      {
+        "tarea": "c07",
+        "categoria": "codigo",
+        "delta_nota": -0.5667,
+        "delta_correccion": -0.5,
+        "tokens_corto": 3.0,
+        "tokens_largo": 64.0
+      },
+      {
+        "tarea": "c15",
+        "categoria": "codigo",
+        "delta_nota": -0.5667,
+        "delta_correccion": -0.5,
+        "tokens_corto": 3.0,
+        "tokens_largo": 64.0
+      },
+      {
+        "tarea": "h09",
+        "categoria": "uso_herramientas",
+        "delta_nota": -0.5,
+        "delta_correccion": -1.0,
+        "tokens_corto": 4.0,
+        "tokens_largo": 12.0
+      },
+      {
+        "tarea": "d06",
+        "categoria": "depuracion",
+        "delta_nota": -0.4833,
+        "delta_correccion": -0.3333,
+        "tokens_corto": 5.0,
+        "tokens_largo": 64.0
+      }
+    ]
+  },
+  "decision": {
+    "adopta": "corta",
+    "componentes": {
+      "correccion": {
+        "larga": 0.6438,
+        "ganadora": 0.5842,
+        "delta": -0.0596
+      },
+      "razonamiento": {
+        "larga": 0.5458,
+        "ganadora": 0.3341,
+        "delta": -0.2117
+      },
+      "calibracion": "repartida: no hay confianzas en el volcado"
+    }
+  }
+}
