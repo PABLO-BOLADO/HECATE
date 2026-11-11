@@ -137,7 +137,7 @@
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 8.0,
       "real_h": 1.5,
-      "sha": ""
+      "sha": "73466c4"
     },
     {
       "id": 5,
