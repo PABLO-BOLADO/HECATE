@@ -1,4 +1,4 @@
-# Capacidad demostrada: 69,85 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 63,46 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,174 +12,36 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 69.85**
+**CAPACIDAD: 63.46**
 
-> **La ronda 90 SUBE la cifra 0,93 puntos, de 68,92 a 69,85, y NO alcanza R38.** El release es
-> **`v4.3.8`**, un patch, no `v4.4.0` ([ADR 0182](../adr/0182-release-decision.md)); el techo
-> estructural en software queda declarado en [ADR 0181](../adr/0181-techo-estructural.md) y **el
-> umbral de R38 no se mueve**: sigue en **+2,00** desde 68,92.
+> **La ronda 91 BAJA la cifra 6,39 puntos, de 69,85 a 63,46, y la bajada se publica (R11).** No es un
+> retroceso del sistema: es el precio de que el número signifique algo. La ronda encontró dos cosas
+> que el árbol daba por buenas y las dos restaban.
 >
-> **El +0,93 viene ENTERO de un ítem, y 3,02 puntos se midieron sin cobrarse.** Las fases 1–3
-> midieron tres ítems con el instrumento correcto y dieron menos de lo que la fórmula decía
-> (`calidad_del_banco` 0,5645 → 0,5265 · `latencia_p50` 0,5002 → 0,1472 · `tokens_por_tarea`
-> 0,743 → 0,4921). **No se cobraron**: `examples/policies-ab-v39.json` no se ha tocado en toda la
-> ronda, así que la fórmula sigue leyendo los valores viejos y los tres aparecen abajo con su valor
-> antiguo. Adoptarlos cuesta **−3,02** y es `V90-1`, con su precio escrito. Se publican los valores
-> reales (R11) y se declara la deuda en vez de contar una bajada que nadie pagó.
+> **`V90-3` · un eje premiaba acertar menos.** `cobertura_coste` tenía una curva estrictamente
+> decreciente en `k` mientras las resueltas **subían**: estado **0,860460** con `k = 1` y 37
+> resueltas, **0,174266** con `k = 6` y 45. La métrica mejoraba **consultando menos**. R144 y
+> [ADR 0185](../adr/0185-inverted-axis.md) lo retiran, [ADR 0189](../adr/0189-cobertura-coste-correction.md)
+> lo ejecuta: **−2,6856**. El peso **no se redistribuye** (R121). De los +0,93 que la ronda 90 se
+> anotó con este ítem, **+0,9215** salían de este cociente.
 >
-> **Lo que sube es una sola cosa y está medido por qué.** `cobertura_coste` pasa de **0,441031** a
-> **0,671403** (+0,9215 puntos) al recablearlo con **dos** células y con el denominador que
-> reproduce: el `router` publicado era `13,0678`, de la ronda 82, y re-medido da **13,3790**. Con el
-> que reproduce la cifra **baja** 0,016, y por eso es defendible
-> ([`router-remido-v90.md`](router-remido-v90.md)).
+> **`V90-1` · dos ítems se alimentaban de un instrumento retirado.** `tokens_por_tarea` y
+> `latencia_p50` se calculaban desde `policies-ab-v39.json`, de la `v3.9.0`. La ronda 91 los volvió a
+> medir sobre el producto real: **62,12 tokens por tarea** (no los 20,20 que suponía el estado
+> 0,742574) y **10 657,3 ms de mediana** (no los 2 859 que suponía el 0,500157). Cobrarlos cuesta
+> **−1,5033** y **−2,1959**. [ADR 0190](../adr/0190-retired-instruments-charged.md) los cobra porque
+> la medición nueva existe y tiene su resolución declarada. **Los otros cinco ítems de juez retirado
+> no se tocan**: re-medirlos es trabajo de otra ronda y cobrarlos con una cifra estimada sería peor
+> que no cobrarlos.
 >
-> **Y el 100 % de esa subida es coste**: las resueltas del banco **no cambian** (43 → 43) y los tokens
-> bajan 2 674. El ítem divide por el coste a propósito —se llama `cobertura_coste`—, pero no es una
-> mejora de aciertos y no se presenta como tal
-> ([`contraste-p5-v90.md`](contraste-p5-v90.md)).
+> **Lo que NO se cobra es la palanca del formato corto, y es deliberado.** La fase 3 midió que pedir
+> brevedad lleva la respuesta de **47,26 a 10,25 tokens** (−83,5 %) y vale **+6,15** puntos de
+> eficiencia, con **−2,03** de nota. T43 decide adoptarla, pero `ingress.rs` **todavía no envía la
+> instrucción**, así que el binario sigue escribiendo 62,12 tokens y no se cobra (R8). La proyección
+> está publicada y marcada como proyección.
 >
-> **Los otros dos ítems grandes no se mueven**, y cada uno con su razón medida: `capacidad_solo_tejido`
-> sigue en **0,375** porque el pool de 2 no lo mueve (`k = 2` y `k = 3` dan 0,500 los dos) y su mejora
-> por método tiene **`p = 1,0`**; `calidad_del_banco` sigue leyendo **0,5645** con un instrumento
-> **retirado** aunque la ronda 90 lo midió en **0,5265** — cobrarlo cuesta **−0,154** y queda como
-> `V90-1` ([`capacidad-item-por-item-v90.md`](capacidad-item-por-item-v90.md)).
->
-> **La suma de resoluciones sigue por debajo de R38**: capacidad 0,750 · cobertura 0,041 ·
-> versatilidad 1,000 = **Σ 1,79 < 2,00**. Un paso mínimo en cada eje no paga un minor
-> ([`manifestacion-v90.md`](../benchmarks/manifestacion-v90.md)).
->
-> **El bloqueo de hardware tiene precio**: `nodos_fisicos` vale **0,333** (1 de 3) y con dos placas
-> documentadas llegaría a **1,000**: **+3,33 puntos** por **~$360**, la única combinación conocida que
-> supera el objetivo ([`hardware-recomendacion-v90.md`](hardware-recomendacion-v90.md)).
-
-> **La ronda 88 NO mueve la cifra: 68,92 → 68,92, Δ = 0,00.** El release es **`v4.3.6`**, no
-> `v4.4.0` ([ADR 0159](../adr/0159-release-decision.md)), y las tres excusas posibles se descartan
-> allí una por una. `scripts/check-capacity-delta.py --json` lo dice sin interpretación:
-> `{"delta_sistema": -2.72, "minimo": 2.0, "cumple": false}`.
->
-> **Lo que la ronda 88 sí trae es la resolución de cada eje**
-> ([`resolucion-ejes-v88.md`](resolucion-ejes-v88.md), R126): capacidad **0,75** puntos por paso ·
-> cobertura **0,041** · versatilidad **1,00**. La suma es
->
-> $$\sum = 0{,}7500 + 0{,}0410 + 1{,}0000 = \mathbf{1{,}7910} < \mathbf{2{,}00} = R38$$
->
-> **Un paso mínimo en cada eje no paga un minor.** El eje de capacidad mide `3` de `8` con
-> `p = 0,7266`: **no puede distinguir su propio movimiento de cero**, y se publica como `no medible`
-> en [`manifestacion-v88.md`](../benchmarks/manifestacion-v88.md).
->
-> **El ítem por el que se pretende llegar a 70,92 está nombrado**: `tareas_compuestas_resueltas`,
-> margen **+3,89**, hoy `0,029`, condición `0,029 → 0,53`. No está bloqueado por hardware ni por
-> ninguna regla; no se movió porque la composición no resolvió el banco (P2 falsada, `6/20` y `2/20`).
->
-> **La ronda 87 BAJA la cifra 1,55 puntos, de 70,47 a 68,92, en dos actos y los dos se publican.**
-> ([ADR 0149](../adr/0149-formula-respects-control.md) y [ADR 0146](../adr/0146-capacity-remide.md),
-> R121 y R118).
->
-> **Acto 1 · la fórmula deja de pagar por un eje que su propio control ha retirado (−1,13).**
-> El eje de `coherencia` mide **0,375** y su control negativo sale `efecto real (negativo)` — la
-> señal del tejido es **peor que el azar** (0,5208). Su artefacto lleva escrito
-> `entra_en_la_formula: false` desde la ronda 82, y hasta la ronda 87 la fórmula **leía solo
-> `estado`** y le pagaba **1,125 puntos** igual. El campo era documentación, no un control.
->
-> **Acto 2 · el eje de capacidad se re-mide con el juez corregido (−0,42).** El eje valía **0,4444**
-> (4 de 9 tareas discordantes) medido con el juez **anterior**. Con el juez que lee la respuesta
-> final vale **0,3750** (3 de 8). El juez corregido es **más estricto**, y eso es el instrumento
-> mejorando, no el sistema empeorando.
->
-> | acto | aporte antes | aporte después | Δ |
-> | --- | ---: | ---: | ---: |
-> | R121 · `coherencia` retirada por su control | **1,1250** | **0,0000** | **−1,125** |
-> | R118 · `capacidad_solo_tejido` re-medida (0,4444 → 0,3750) | **2,6667** | **2,2500** | **−0,417** |
-> | **neto** | | | **−1,542** |
->
-> **El peso retirado no se redistribuye entre los otros tres ejes.** Repartirlo subiría la cifra por
-> haber quitado un sumando, que es el error de la ronda 82 con otro nombre. Un eje cuyo control dice
-> que no mide no aporta, y el hueco se queda hueco. La cifra **baja** y eso es la prueba de que la
-> métrica puede fallar; sin esa propiedad, todo lo que sube es sospechoso.
->
-> **Las dos bajadas son de instrumento, no de sistema.** Ningún ticket de esta ronda ha empeorado el
-> binario: lo que ha cambiado es **qué se cuenta y con qué se mide**. Es el mismo gesto que la ronda
-> 82 (−4,03) y por el mismo motivo.
->
-> La base de R38 pasa a ser **68,92** y el umbral sigue en **+2,00**: no se ablanda porque la base
-> baje. Con esta cifra el release de la ronda es **`v4.3.5`**, no `v4.4.0`.
->
-> **La ronda 87 NO busca capacidad.** Busca que el instrumento deje de mentir y que el banco tenga
-> piezas. Que eso baje la cifra es la prueba de que el instrumento funcionaba mal.
->
-> **La ronda 82 BAJÓ la cifra 4,03 puntos, de 74,41 a 70,38, y la bajada se publicó**
-> ([ADR 0118](../adr/0118-capacity-4-axes.md), R88).
->
-> No es un retroceso del sistema: es que **los cuatro ejes de manifestación entran en la fórmula con
-> 0,15 de peso** y, medidos hoy, valen poco —capacidad **4 de 16** tareas discriminantes,
-> versatilidad **0 de 2** categorías— mientras los ítems a los que se les quita peso están **altos**
-> (cobertura de categorías 85,7 %, tokens por tarea 74,3 %, acierto del banco 64,5 %).
->
-> | componente | valor | naturaleza |
-> | --- | ---: | --- |
-> | los 4 ejes de manifestación | **+0,0547** | medidos sobre bancos ciegos disjuntos |
-> | ítems recortados (0,15 de peso) | **−0,0951** | medían lo mismo o peor |
-> | **neto** | **−0,0404** | **−4,03 puntos** |
->
-> **El reparto se declaró en el ADR antes de calcular el efecto**, y el efecto es negativo. La
-> tentación era repartir los 0,15 desde los ítems **bajos** (`tareas_compuestas_resueltas` vale
-> 0,029) para que el neto saliera positivo: eso habría sido elegir el instrumento después de ver el
-> resultado, la trampa que ya invirtió una conclusión dos veces en este proyecto.
->
-> **La primera versión cayó en esa tentación y la puerta la tumbó**: bajó
-> `tareas_compuestas_resueltas` de 0,04 a 0,02 y `verify.sh` paró en el paso 54, porque R67
-> (ADR 0092) le fija un suelo de 0,04. El 0,02 se tomó de `acierto_del_banco`, que mide 0,645, y la
-> cifra bajó otro **1,24** hasta 70,38. **Un umbral se respeta o se cambia con su ADR; no se
-> ablanda para que una suma cierre.**
->
-> Consecuencia directa: **R38 no se cumple contra `v4.3.0`** y el release es **`v4.3.1`**, no
-> `v4.4.0` ([ADR 0120](../adr/0120-r38-reformulated.md)). Los documentos anteriores que dicen 74,41 %
-> son **fechados y congelados** y no se reescriben: son la cifra de la vara de 22 ítems.
-
-> **En la ronda 78 la cifra BAJA 1,00 punto y la caída se parte en dos, porque una mitad es una
-> decisión y la otra una medición:**
->
-> | componente | valor | naturaleza |
-> | --- | ---: | --- |
-> | **delta de definición** (R67) | **−0,89** | [ADR 0092](../adr/0092-capacity-includes-composite.md), decidido **antes** de medir |
-> | **delta de sistema** (`ttft`) | **−0,11** | **no atribuible**: 16,15 ms contra un instrumento que resuelve **30,4 ms** |
->
-> **El delta de definición existe porque hasta la ronda 77 el banco compuesto no estaba en la
-> fórmula**, así que el trabajo científico de aquella ronda valía **0,00 puntos por construcción**. La
-> ronda 78 lo mete con **peso 0,04** —y con la regla de que un efecto que no se reproduce **vale
-> menos**: el ítem se pondera por la fracción de bancos que confirman, **1 de 2**, y aporta
-> **0,0574**. De 0,04 puntos posibles, el banco compuesto aporta **0,0023**. **En la ronda 79 el
-> denominador sube a cuatro y el ítem cae a 0,0287 / 0,0011**, porque los dos bancos ciegos **no
-> confirman**; ahí está el −0,11 que separa 74,52 de 74,41.
->
-> **Aplicar R67 baja la cifra, y es lo correcto.** Si el reparto nuevo la hubiera subido, habría que
-> sospechar del reparto. Lo que ha hecho la ronda es **medir mejor**, y medir mejor a veces baja el
-> número. La predicción se publicó en `prompt78-baseline.md` §4.2 antes de tocar el código y acertó al
-> dígito.
-
-> ⚠ **De los 2,81 puntos de esta ronda, 1,40 son del sistema y 1,40 son una renegociación.** El
-> [ADR 0083](../adr/0083-ttft-threshold-renegotiated.md) sube el umbral de `ttft` de 150 a 210 ms
-> porque con el envoltorio propio a **cero** quedarían **~168 ms**: el umbral viejo estaba 18 ms por
-> debajo del suelo alcanzable. Esa renegociación **no cuenta como capacidad de sistema** —la regla la
-> fijó el [ADR 0066](../adr/0066-thresholds-renegotiated.md)— y por eso el release es **`v4.1.1`** y no
-> `v4.2.0`.
->
-> **Lo que sí es del sistema:** `interfaces_de_primera` de **0,800 a 1,000** con `wifi.rs`, 13 tests, una
-> quinta interfaz de primera. **+1,40 puntos, con la predicción escrita antes de escribir el código y
-> cumplida al dígito** ([`interfaces-v76.md`](../benchmarks/interfaces-v76.md)).
-
-> ⚠ **Los 5,53 puntos de la renegociación no cuentan; los 1,49 de sistema sí.** El
-> [ADR 0066](../adr/0066-thresholds-renegotiated.md) subió la cifra de 64,74 a 70,28 **sin que el
-> binario respondiera distinto**. Lo otro es código nuevo, y la medición **con los umbrales de la
-> `v4.0.4`** lo confirma: **64,74 → 66,23 %**.
->
-> **Esta ronda arregló el instrumento de latencia y el número se movió por eso.** El `ttft` se
-> publicaba con **una sola corrida**; once corridas idénticas de la base dan de 188,8 a 239,6 ms
-> (**21,2 % de rango**), así que la cifra dependía del estado térmico de la máquina. Ahora se publica
-> la **mediana de tres en régimen descansado**, con su rango al lado
-> ([fase 4](fase-4-closures-v75.md) §2). Tramos intermedios de esta misma ronda: 71,54 con la
-> mediana de una tanda caliente y 71,41 con otra. **Se publican las tres, y vale la que tiene
-> criterio declarado.**
+> **R38 no se alcanza y no se mueve el umbral.** Sigue en **+2,00** desde la base. La ronda 91 no
+> puede emitir un minor con esta cifra; el ADR de release decide con ella.
 
 | dimensión | peso | estado | aporta | con umbrales de la `v4.0.4` |
 | --- | ---: | ---: | ---: | ---: |

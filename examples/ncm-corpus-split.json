@@ -3075,7 +3075,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "9d59b40f4a1c8d38c3a7a24280c935e12434ea55b17c7d8a9488309c1aa0dade",
+      "sha256": "b35be30656778a59436f28ff4aba56f03689cb6f1e6742bfba8ee7d7f22fc1b5",
       "cubo": 65
     },
     {
@@ -3440,7 +3440,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "8d61b9cb62e52366714ad5050dd399a7cc3f64b63ec54cf200375dd465ee43ed",
+      "sha256": "bf47890697944a112e65679090d81b69c7c73916d5273f9ccb4d170ef3efe1d2",
       "cubo": 28
     },
     {
