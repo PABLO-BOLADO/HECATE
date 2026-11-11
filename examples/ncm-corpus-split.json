@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 685,
-    "validacion": 77,
+    "train": 688,
+    "validacion": 78,
     "test": 16
   },
   "train": [
@@ -794,8 +794,18 @@
       "cubo": 17
     },
     {
+      "ruta": "docs/adr/0189-cobertura-coste-correction.md",
+      "sha256": "d00a456b7d6c24e3a64f24312bde1d9765622d2f0ca6891c40c6add7f042e72a",
+      "cubo": 7
+    },
+    {
+      "ruta": "docs/adr/0190-retired-instruments-charged.md",
+      "sha256": "0d24180e8da682c4b1623927a303096dccc0e8ba5561b3630fed4c8e9f8ee51e",
+      "cubo": 33
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "7e34b67720a3db1a11b1f831382bd73959ce77826cf2b866ee363d7aa130823b",
+      "sha256": "b795c3cde80b2103191b8a828672257ef4cb95fbcb404d60347a2bd534874173",
       "cubo": 0
     },
     {
@@ -2600,7 +2610,7 @@
     },
     {
       "ruta": "docs/operations/fase-3-closures-v91.md",
-      "sha256": "7937752c26077b8415deab12353a1823c279aa4ce74afffc5d0eef35d9d19d64",
+      "sha256": "ab475bc341191cc1495dbb38f180dcb52fd07dd8eb8d17213d50d6051eeb5dda",
       "cubo": 51
     },
     {
@@ -3067,6 +3077,11 @@
       "ruta": "docs/operations/real-progress.md",
       "sha256": "9d59b40f4a1c8d38c3a7a24280c935e12434ea55b17c7d8a9488309c1aa0dade",
       "cubo": 65
+    },
+    {
+      "ruta": "docs/operations/reglas-que-gobiernan-v91.md",
+      "sha256": "616a0408570e1c6997847654f8b838409b2ffb565bd94e6008d795433c834a83",
+      "cubo": 18
     },
     {
       "ruta": "docs/operations/release-decision-v39.md",
@@ -3749,6 +3764,11 @@
       "ruta": "docs/operations/fase-4-closures-v82.md",
       "sha256": "e8976270460aca7e0726c3693d44ac42b7c13226eb3de8b5a3d6afc097e24211",
       "cubo": 87
+    },
+    {
+      "ruta": "docs/operations/fase-4-closures-v91.md",
+      "sha256": "ea87679f2eef4f6364c62c3bcaeab5d3c931a21ae60b28f923557118ce1162ff",
+      "cubo": 86
     },
     {
       "ruta": "docs/operations/ganancia-por-categoria-v90.md",

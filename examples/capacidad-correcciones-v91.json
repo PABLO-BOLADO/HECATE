@@ -1,0 +1,82 @@
+{
+  "generado_por": "scripts/build-capacidad-correcciones-v91.py",
+  "reglas": "R11, R121, R136, R144, R145",
+  "capacidad_publicada_en_la_ronda_90": 69.85,
+  "capacidad_reconstruida_desde_los_items": 69.84,
+  "nota_de_la_reconstruccion": "la reconstruccion da 0,01 menos que la cifra publicada porque los estados de los items viajan redondeados en los artefactos antiguos; el delta se calcula sobre la reconstruida para que los tres sumandos sumen, y se publican las dos",
+  "capacidad_de_hoy": 63.46,
+  "delta_total": -6.38,
+  "correcciones": [
+    {
+      "id": "V90-3",
+      "que": "`cobertura_coste` sale de la formula: su curva demuestra la inversion",
+      "artefacto": "examples/curva-eje-v91.json",
+      "regla": "R144 + ADR 0185",
+      "adr": "docs/adr/0189-cobertura-coste-correction.md",
+      "sumando": -2.6856,
+      "por_que": "el estado baja de 0,860460 (k=1) a 0,174266 (k=6) mientras las resueltas suben de 37 a 45: premia consultar menos. El peso no se redistribuye (R121)",
+      "capacidad_despues": 67.15
+    },
+    {
+      "id": "V90-1",
+      "que": "`tokens_por_tarea` y `latencia_p50` se cobran con la medicion nueva",
+      "artefacto": "examples/latencia-v91.json",
+      "regla": "R136 + ADR 0190",
+      "adr": "docs/adr/0190-retired-instruments-charged.md",
+      "sumandos": {
+        "tokens": -1.5033,
+        "latencia": -2.1959
+      },
+      "sumando": -3.6992,
+      "por_que": "el producto escribe 62.12 tokens por tarea (estado 0.2415, no 0,742574, que suponia 20.20) y tarda 10657.3 ms de mediana (estado 0.1342, no 0,500157, que suponia 2859 ms). La fuente vieja era `policies-ab-v39.json`, de la v3.9.0",
+      "lo_que_no_se_cobra": "los otros cinco items de juez retirado siguen como estaban: re-medirlos es trabajo de otra ronda y cobrarlos con una cifra estimada seria peor",
+      "capacidad_despues": 63.46
+    }
+  ],
+  "lo_que_no_se_cobra_y_por_que": {
+    "adopcion_del_formato_corto": "T43 decide adoptarlo, pero el binario sigue sin mandar la instruccion: hasta que `ingress.rs` la envie, la palanca NO esta activada y no se cobra (R8: el ticket cuenta cuando cambia la respuesta del binario)",
+    "cuanto_valdria_si_se_activara": 7.4705
+  },
+  "eje_retirado": {
+    "estado_medido": 0.671403,
+    "invertido": true,
+    "entra_en_la_formula": false,
+    "curva": [
+      {
+        "k": 1,
+        "resueltas": 37,
+        "estado": 0.86046
+      },
+      {
+        "k": 2,
+        "resueltas": 43,
+        "estado": 0.671403
+      },
+      {
+        "k": 3,
+        "resueltas": 43,
+        "estado": 0.430772
+      },
+      {
+        "k": 4,
+        "resueltas": 43,
+        "estado": 0.328395
+      },
+      {
+        "k": 5,
+        "resueltas": 43,
+        "estado": 0.246775
+      },
+      {
+        "k": 6,
+        "resueltas": 45,
+        "estado": 0.174266
+      }
+    ]
+  },
+  "reproducir": [
+    ".venv/Scripts/python.exe scripts/measure-curva-eje-v91.py",
+    ".venv/Scripts/python.exe scripts/compute-capacity.py",
+    ".venv/Scripts/python.exe scripts/build-capacidad-correcciones-v91.py"
+  ]
+}

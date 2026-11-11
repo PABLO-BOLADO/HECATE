@@ -1,0 +1,159 @@
+{
+  "generado_por": "scripts/measure-curva-eje-v91.py + retiro de la fase 4",
+  "eje": "cobertura_coste",
+  "reglas": "R121, R123, R144",
+  "banco": "examples/ciego-1-v82.json",
+  "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+  "banco_ciego": true,
+  "sellado": true,
+  "tareas": 80,
+  "estado": 0.671403,
+  "peso": 0.04,
+  "formula": "min(1, resueltas_por_1000_tokens_tejido / del router)",
+  "instrumento": "puntuar_una con la calibracion de la confianza: el MISMO de la ronda 86. No se cambia para que la unica variable medida sea el tamano de la consulta (R138)",
+  "lo_que_cambia_y_lo_que_no": {
+    "cambia": "cuantas celulas se consultan: de 3 a 2",
+    "no_cambia": "el juez, el banco, el sello, el numerador por sintesis_por_tipo y el router que hace de denominador de referencia"
+  },
+  "valores": {
+    "estado": 0.671403,
+    "tejido": 8.9827,
+    "router": 13.379,
+    "resueltas_sintesis": 43,
+    "resueltas_seleccion": 42,
+    "tokens": 4787,
+    "tokens_por_tarea": 59.84,
+    "coherencia": 0.5
+  },
+  "el_denominador": {
+    "publicado_en_v86": 13.0678,
+    "re_medido_en_v90": 13.379,
+    "resueltas": 43,
+    "tokens": 3214,
+    "reproduce": false,
+    "se_usa": 13.379,
+    "por_que": "el 13,0678 de eje-cobertura-v86.json no reproduce: sale de eje-cobertura-v82.json. Re-medido sobre el volcado da 13,379, que es lo que ejes-ciegos-v87.json ya llevaba. Se usa el que reproduce, y SUBE menos: el denominador mayor da un estado menor. Elegir el denominador que reproduce no es elegirlo despues de ver el numerador",
+    "delta_si_se_hubiera_usado_el_publicado": 0.015989
+  },
+  "curva_por_tamano": [
+    {
+      "consultadas": 1,
+      "tareas": 80,
+      "resueltas_seleccion": 43,
+      "resueltas_sintesis": 37,
+      "tokens": 3214,
+      "tokens_por_tarea": 40.17,
+      "tejido": 11.5121,
+      "coherencia": 0.75,
+      "estado": 0.86046,
+      "estado_con_el_router_publicado": 0.880952
+    },
+    {
+      "consultadas": 2,
+      "tareas": 80,
+      "resueltas_seleccion": 42,
+      "resueltas_sintesis": 43,
+      "tokens": 4787,
+      "tokens_por_tarea": 59.84,
+      "tejido": 8.9827,
+      "coherencia": 0.5,
+      "estado": 0.671403,
+      "estado_con_el_router_publicado": 0.687392
+    },
+    {
+      "consultadas": 3,
+      "tareas": 80,
+      "resueltas_seleccion": 41,
+      "resueltas_sintesis": 43,
+      "tokens": 7461,
+      "tokens_por_tarea": 93.26,
+      "tejido": 5.7633,
+      "coherencia": 0.395833,
+      "estado": 0.430772,
+      "estado_con_el_router_publicado": 0.441031
+    },
+    {
+      "consultadas": 6,
+      "tareas": 80,
+      "resueltas_seleccion": 41,
+      "resueltas_sintesis": 45,
+      "tokens": 19301,
+      "tokens_por_tarea": 241.26,
+      "tejido": 2.3315,
+      "coherencia": 0.30625,
+      "estado": 0.174266,
+      "estado_con_el_router_publicado": 0.178416
+    }
+  ],
+  "de_donde_viene_la_subida": {
+    "resueltas_delta": 0,
+    "tokens_delta": -2674,
+    "tokens_delta_pct": -35.8,
+    "lectura": "las resueltas NO cambian (+0) y los tokens bajan 2674. El 100 % de la subida del eje es coste: el tejido no resuelve ni una tarea mas, resuelve las mismas gastando menos. Es la magnitud que el item mide, y se publica diciendolo"
+  },
+  "control_negativo": {
+    "senal_real": 0.671403,
+    "senal_con_barajado": 0.0,
+    "caida": 0.671403,
+    "barajado": "tarea",
+    "desplazamiento": 27,
+    "desenlace": "efecto real"
+  },
+  "control_negativo_por_tamano": {
+    "1": {
+      "senal_real": 0.86046,
+      "senal_con_barajado": 0.0,
+      "caida": 0.86046,
+      "barajado": "tarea",
+      "desplazamiento": 27,
+      "desenlace": "efecto real"
+    },
+    "2": {
+      "senal_real": 0.671403,
+      "senal_con_barajado": 0.0,
+      "caida": 0.671403,
+      "barajado": "tarea",
+      "desplazamiento": 27,
+      "desenlace": "efecto real"
+    },
+    "3": {
+      "senal_real": 0.430772,
+      "senal_con_barajado": 0.0,
+      "caida": 0.430772,
+      "barajado": "tarea",
+      "desplazamiento": 27,
+      "desenlace": "efecto real"
+    },
+    "6": {
+      "senal_real": 0.174266,
+      "senal_con_barajado": 0.003872,
+      "caida": 0.170394,
+      "barajado": "tarea",
+      "desplazamiento": 27,
+      "desenlace": "efecto real"
+    }
+  },
+  "por_que_el_control_se_re_mide": "el de eje-cobertura-v86.json se midio con k = 3. Copiarlo aqui seria un control que existe y no gobierna, que es el defecto que esta ronda documenta tres veces",
+  "contraste_p5": {
+    "prediccion": "cobertura_coste >= 0.55 re-derivado con el pool de 2",
+    "criterio_de_falsacion": "delta < 0.02 -> el pool no cambia la cobertura",
+    "estado_previo": 0.441031,
+    "estado_medido": 0.671403,
+    "delta": 0.230372,
+    "se_cumple": true,
+    "delta_supera_el_criterio": true
+  },
+  "proyeccion_v85": {
+    "declarada": 0.12,
+    "medida": 0.0821,
+    "cumple": false,
+    "lectura": "la proyeccion de +0,12 contaba 44 resueltas; con el juez corregido (R111) son 43, un acierto menos, asi que el item sube menos"
+  },
+  "desenlace": "efecto real",
+  "entra_en_la_formula": false,
+  "denominador_declarado_antes_de_medir": "resueltas / (tokens/1000), con el router de una sola celula como referencia. Declarado en el ADR de la ronda antes de medir: es la defensa contra el cociente elegido despues de ver el numerador",
+  "invertido": true,
+  "curva_eje": "examples/curva-eje-v91.json",
+  "por_que_no_entra": "el estado baja de 0,860460 a 0,174266 mientras las resueltas suben de 37 a 45: el eje premia consultar menos. R144 y ADR 0185 lo retiran y R121 impide redistribuir el peso",
+  "lo_que_no_cambia_respecto_de_v90": "el estado medido (0,671403), el banco, el sello, el juez y el punto de operacion k=2"
+}

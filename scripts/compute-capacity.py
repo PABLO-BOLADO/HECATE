@@ -678,7 +678,7 @@ EJES_DE_MANIFESTACION: dict[str, str] = {
 #: la fuente de la cifra publicada de las versiones anteriores.
 ARTEFACTOS_DE_EJE: dict[str, str] = {
     "capacidad_solo_tejido": "eje-capacidad-v87.json",
-    "cobertura_coste": "eje-cobertura-v90.json",
+    "cobertura_coste": "eje-cobertura-v91.json",
     "coherencia": "eje-coherencia-v87.json",
     "versatilidad": "eje-versatilidad-v87.json",
 }
@@ -732,6 +732,54 @@ def fuente_retirada_por_control(fichero: str, datos: dict) -> tuple[float, str]:
     if datos.get("entra_en_la_formula") is not False and desenlace in DESENLACES_QUE_RETIRAN:
         motivo += " [flag ausente o contradictorio: manda el desenlace]"
     return 0.0, motivo
+
+
+def medida_v91_del_producto() -> dict[str, tuple[float, str]]:
+    """Los dos items que la ronda 91 volvio a medir sobre el producto, cobrados (V90-1, ADR 0190).
+
+    # Por que existen estos dos valores
+
+    `tokens_por_tarea` y `latencia_p50` se calculaban desde `examples/policies-ab-v39.json`, un
+    instrumento de la `v3.9.0` que el proyecto dio por retirado y que ADR 0174 mantuvo **declarado**
+    con su precio. La ronda 90 lo declino (`V90-1`) y la ronda 91 lo volvio a medir con un
+    instrumento nuevo y su resolucion declarada (`examples/latencia-v91.json`, brazos A a D). Con la
+    medicion nueva delante, seguir usando la vieja no es prudencia: es publicar una cifra que se
+    que no es la del producto.
+
+    # Lo que **no** hace
+
+    No toca los otros cinco items de juez retirado (`acierto_del_banco`, `calibracion`,
+    `cobertura_de_categorias`, `robustez_en_dificil`, `calidad_del_banco`): re-medirlos con el juez
+    nuevo es trabajo de otra ronda y cobrarlos con una cifra estimada seria peor que no cobrarlos.
+    Cada uno sigue como estaba, con su procedencia declarada.
+
+    Returns:
+        Estado y fuente de los dos items, o vacio si la medicion no esta en el arbol.
+    """
+    ruta = EJEMPLOS / "latencia-v91.json"
+    if not ruta.is_file():
+        return {}
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    if not datos.get("completo"):
+        return {}
+    tokens = float(datos["tokens_por_tarea_medidos"])
+    p50 = float(datos["p50_ms"])
+    return {
+        "tokens_por_tarea": (
+            estado_por_meta(tokens, META_TOKENS),
+            (
+                f"examples/latencia-v91.json -> brazo A (producto) {tokens:.2f} tok/tarea, "
+                "cobrado por V90-1 (ADR 0190)"
+            ),
+        ),
+        "latencia_p50": (
+            estado_por_meta(p50, META_P50_MS),
+            (
+                f"examples/latencia-v91.json -> brazo A (producto) p50 {p50:.1f} ms, "
+                f"resolucion {datos['delta_minima_ms']:.1f} ms, cobrado por V90-1 (ADR 0190)"
+            ),
+        ),
+    }
 
 
 def medida_de_manifestacion() -> dict[str, tuple[float, str]]:
@@ -972,6 +1020,13 @@ def calcular() -> list[Item]:
     # Los cuatro ejes de manifestacion (R88, ADR 0118). Sin esto, el trabajo de la ronda 81 no
     # aparece en la formula y la cifra se queda igual aunque el sistema mejore.
     estados.update(medida_de_manifestacion())
+    # V90-1, decidido en la fase 4 de la ronda 91 (ADR 0190): los dos items que la ronda 91
+    # **volvio a medir sobre el producto** se cobran con la medicion nueva, no con
+    # `policies-ab-v39.json`. La ronda 90 lo declino con el precio escrito; mantenerlo mas tiempo
+    # dejaria el 9 % de la formula alimentado por un instrumento que el propio proyecto retiro, y la
+    # ronda entera va de que el instrumento no mienta. El precio se publica: ver
+    # `examples/capacidad-correcciones-v91.json`.
+    estados.update(medida_v91_del_producto())
 
     return [
         Item(

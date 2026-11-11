@@ -23,7 +23,7 @@
     8,
     7
   ],
-  "siguiente_fase": 4,
+  "siguiente_fase": 5,
   "fases": [
     {
       "id": 0,
@@ -132,11 +132,11 @@
         "T53",
         "T54"
       ],
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-4-closures-v91.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 8.0,
-      "real_h": null,
+      "real_h": 1.5,
       "sha": ""
     },
     {
@@ -601,17 +601,17 @@
       "id": "T45",
       "fase": 4,
       "titulo": "La curva completa de `cobertura_coste` (R144)",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "examples/curva-eje-v91.json",
-      "comando": "",
+      "comando": ".venv/Scripts/python.exe scripts/measure-curva-eje-v91.py",
       "estimado_h": 0.8
     },
     {
       "id": "T46",
       "fase": 4,
       "titulo": "¿Es invertida?",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "examples/curva-eje-v91.json",
       "comando": "",
       "estimado_h": 0.8
     },
@@ -619,17 +619,17 @@
       "id": "T47",
       "fase": 4,
       "titulo": "La consecuencia para la cifra",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "examples/capacidad-correcciones-v91.json",
+      "comando": ".venv/Scripts/python.exe scripts/build-capacidad-correcciones-v91.py",
       "estimado_h": 0.8
     },
     {
       "id": "T48",
       "fase": 4,
       "titulo": "El ADR de corrección de `cobertura_coste` (V90-3)",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0189-cobertura-coste-correction.md",
       "comando": "",
       "estimado_h": 0.8
     },
@@ -637,8 +637,8 @@
       "id": "T49",
       "fase": 4,
       "titulo": "R136 ejecutada (R145)",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/fase-4-closures-v91.md",
       "comando": "",
       "estimado_h": 0.8
     },
@@ -646,8 +646,8 @@
       "id": "T50",
       "fase": 4,
       "titulo": "La decisión de `V90-1`",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0190-retired-instruments-charged.md",
       "comando": "",
       "estimado_h": 0.8
     },
@@ -655,25 +655,25 @@
       "id": "T51",
       "fase": 4,
       "titulo": "El recuento de reglas que gobiernan (R145)",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/reglas-que-gobiernan-v91.md",
+      "comando": ".venv/Scripts/python.exe scripts/check-rules.py --solo-reglas-gobiernan",
       "estimado_h": 0.8
     },
     {
       "id": "T52",
       "fase": 4,
       "titulo": "La capacidad con las correcciones",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "examples/capacidad-correcciones-v91.json",
+      "comando": ".venv/Scripts/python.exe scripts/compute-capacity.py",
       "estimado_h": 0.8
     },
     {
       "id": "T53",
       "fase": 4,
       "titulo": "`docs/operations/reglas-que-gobiernan-v91.md`",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/reglas-que-gobiernan-v91.md",
       "comando": "",
       "estimado_h": 0.8
@@ -682,9 +682,9 @@
       "id": "T54",
       "fase": 4,
       "titulo": "Consolidar Fase 4",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-4-closures-v91.md",
-      "comando": "",
+      "comando": "bash scripts/preflight.sh",
       "estimado_h": 0.8
     },
     {
@@ -863,7 +863,7 @@
       "fase": 7,
       "titulo": "ADR 0189 — decisión de release",
       "estado": "abierto",
-      "artefacto": "docs/adr/0189-release-decision.md",
+      "artefacto": "docs/adr/0191-release-decision.md",
       "comando": "",
       "estimado_h": 0.86
     },

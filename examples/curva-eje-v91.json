@@ -1,0 +1,85 @@
+{
+  "generado_por": "scripts/measure-curva-eje-v91.py",
+  "reglas": "R121, R138, R144",
+  "eje": "cobertura_coste",
+  "banco": "examples/ciego-1-v82.json",
+  "pool": "examples/pool-v81.json",
+  "tamano_declarado_del_pool": 7,
+  "tamano_efectivo": 6,
+  "nota_del_tamano": "el pool declara mas celdas que respuestas hay; la curva se mide hasta el ultimo k que gasta al menos un token mas, porque un k sin celda nueva repite la fila anterior",
+  "sellado": true,
+  "semilla": 90,
+  "umbral_de_resuelta": 0.7,
+  "router": {
+    "resueltas": 43,
+    "tokens": 3214,
+    "valor": 13.379
+  },
+  "formula": "min(1, (resueltas_sintesis / (tokens/1000)) / router)",
+  "lo_que_cambia": "cuantas celdas del pool se consultan: k de 1 al tamano del pool",
+  "lo_que_no_cambia": "el juez, el banco, el sello, la composicion por tipo y el router de referencia",
+  "comprobacion": {
+    "estado_decreciente_en_k": true,
+    "resueltas_suben_con_k": true,
+    "regla_de_R144": "estado baja mientras resueltas suben -> invertido"
+  },
+  "curva": [
+    {
+      "k": 1,
+      "resueltas": 37,
+      "resueltas_por_seleccion": 43,
+      "coste": 3214,
+      "tokens_por_tarea": 40.17,
+      "tejido": 11.5121,
+      "estado": 0.86046
+    },
+    {
+      "k": 2,
+      "resueltas": 43,
+      "resueltas_por_seleccion": 42,
+      "coste": 4787,
+      "tokens_por_tarea": 59.84,
+      "tejido": 8.9827,
+      "estado": 0.671403
+    },
+    {
+      "k": 3,
+      "resueltas": 43,
+      "resueltas_por_seleccion": 41,
+      "coste": 7461,
+      "tokens_por_tarea": 93.26,
+      "tejido": 5.7633,
+      "estado": 0.430772
+    },
+    {
+      "k": 4,
+      "resueltas": 43,
+      "resueltas_por_seleccion": 41,
+      "coste": 9787,
+      "tokens_por_tarea": 122.34,
+      "tejido": 4.3936,
+      "estado": 0.328395
+    },
+    {
+      "k": 5,
+      "resueltas": 43,
+      "resueltas_por_seleccion": 41,
+      "coste": 13024,
+      "tokens_por_tarea": 162.8,
+      "tejido": 3.3016,
+      "estado": 0.246775
+    },
+    {
+      "k": 6,
+      "resueltas": 45,
+      "resueltas_por_seleccion": 41,
+      "coste": 19301,
+      "tokens_por_tarea": 241.26,
+      "tejido": 2.3315,
+      "estado": 0.174266
+    }
+  ],
+  "invertido": true,
+  "entra_en_la_formula": false,
+  "nota": "el cociente divide por el coste a proposito; lo que lo invalida como eje de manifestacion no es dividir por el coste, es que el estado mejore al resolver menos"
+}
