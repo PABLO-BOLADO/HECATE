@@ -45,10 +45,10 @@
    ],
    "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v92.md",
-   "verificado_con": "python scripts/check-fase.py 0 && python scripts/check-constancia.py",
+   "verificado_con": "python scripts/check-fase.py 0 && python scripts/check-constancia.py && gate [132/132]",
    "est_h": 7.0,
    "real_h": 2.0,
-   "sha": ""
+   "sha": "d065aaa"
   },
   {
    "id": 1,

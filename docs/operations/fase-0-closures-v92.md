@@ -10,7 +10,7 @@
 ## 1 · Los nueve tickets
 
 | ticket | estado | artefacto | qué |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **T1** | cerrado | `docs/operations/prompt92-baseline.md` | baseline físico, las doce cifras y las siete predicciones |
 | **T2** | cerrado | `docs/operations/prompt92-baseline.md` | la divergencia, demostrada con dos comandos (§4) |
 | **T3** | cerrado | `docs/adr/0192-one-generation-contract.md` | ADR 0192 · R149, el contrato de generación es uno solo |
@@ -24,7 +24,7 @@
 ## 2 · La puerta: 132 pasos, y el cuarto número lo escribió mal el prompt otra vez
 
 | constante | antes | ahora | cómo se obtiene |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `STEP_TOTAL` | 127 | **132** | escrito, una sola vez |
 | sin Rust | 122 | **127** | `132 − STEPS_DE_RUST(5)` |
 | sin Python | 120 | **125** | `132 − STEPS_DE_PYTHON(7)` |
@@ -51,7 +51,7 @@ Cada una usa el **diseño de dos ramas**: mientras el artefacto no existe declar
 comando literal**, y en cuanto aparece se vuelve estricta sola.
 
 | paso | regla | hoy | probada a la inversa con |
-|---|---|---:|---|
+| --- | --- | ---: | --- |
 | 128 | R149 `--solo-contrato-unico` | hueco declarado | `contrato-generacion-v92.json` con instrucción distinta y `sha256` falso → **rojo** |
 | 129 | R150 `--solo-palanca-cableada` | **verde, leyendo el artefacto** | `desde_ronda: 90` (2 rondas sin cablear) → **rojo** |
 | 130 | R151 `--solo-adopcion-demostrada` | hueco declarado | un `.rs` con 2 tests y `#[ignore]` → **rojo** |
@@ -123,7 +123,7 @@ que la sesión siguiente empiece donde toca.
 ## 6 · Cifras que la fase mueve, y las que no
 
 | cifra | antes | ahora | por qué |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `verify_steps` | 127 | **132** | cinco reglas nuevas |
 | `docs_count` | 789 | **795** | 4 ADR + el baseline + este acta (6 ficheros) |
 | `adr_count` | 182 | **186** | 0192 a 0195 |
@@ -135,7 +135,7 @@ cobrar un documento.
 ## 7 · Lo que la fase deja abierto, con dueño
 
 | deuda | fase | condición de cierre |
-|---|---|---|
+| --- | --- | --- |
 | la instrucción en el binario | 2 (T18–T26) | `instruccion_generacion.rs` verde y sin `#[ignore]` |
 | `contrato-generacion-v92.json` | 1 (T10–T16) | las dos cadenas iguales y su `sha256` recalculado |
 | `RONDA_ACTUAL` derivada | 7 (T66) | `compute-capacity.py` publica `contrato_de_generacion` |
@@ -151,6 +151,16 @@ python scripts/check-fase.py 0
 bash scripts/preflight.sh             # verde en 8,0 s
 .venv/Scripts/python.exe scripts/check-rules.py   # las 12 en verde
 ```
+
+**Publicada en `d065aaa`** con la puerta completa en **`[132/132]` + TODO EN VERDE + «push autorizado»**,
+leído en la salida del propio push (R110). `origin/main == HEAD == d065aaa`, árbol limpio.
+
+**La fase necesitó dos commits, y fue la puerta quien lo exigió.** El primero (`cc1437c`) corrió los
+**105 primeros pasos en verde** y murió en el **106**: *«el documento de cadencia no tiene una fila por
+fase — fases sin fila: 6, 7, 8, 9»*. **R128 exige `cadencia-v<N>.md` y ese fichero no está en la lista
+de artefactos del prompt.** La ronda 91 murió en el **mismo paso y por el mismo motivo**: es la segunda
+ronda seguida. `un push por fase no significa un commit por fase` — lo que R128 prohibe es un push por
+ticket — así que la corrección viaja en el mismo push.
 
 **Ningún umbral se ha movido.** R38 sigue en +2,00, la ganancia por categoría en ≥3 con ≥+6, la
 correcta en 0,70 y R71 intacta.
