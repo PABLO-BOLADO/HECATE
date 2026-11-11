@@ -101,16 +101,31 @@ eliminados con ADR ([`fase-1-closures-v41.md`](fase-1-closures-v41.md)):
 Los dos que quedan dependen de **comprar una placa**, que es lo único que ninguna sesión de software
 puede hacer. La holgura es de trece tickets por debajo del límite.
 
-**Cuatro abiertos nuevos de la ronda 90**, todos de software y todos con la cifra delante. No se
-aplazan en silencio (R27) y uno de ellos es el que más pesa: el ítem de cobertura tiene un sesgo
-medido. Con ellos el backlog queda en **8 de 15**.
+**Los cuatro de la ronda 90, resueltos en la 91.** Dos cerrados cobrando, uno falsado con su
+cifra, uno re-declarado, y de uno de ellos se abre un ticket más estrecho porque la ronda 91 sólo
+pudo cobrar la parte que volvió a medir.
 
-| id | título | abierto_en | dueño | deadline | estado | criterio_cierre | criterio_eliminacion |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `V90-1` | **`calidad_del_banco` lee un instrumento retirado**: la fórmula lee 0,5645 (juez de 1 componente) y la ronda 90 midió 0,5265 con el vigente | 2026-11-10 | `docs/operations/capacidad-item-por-item-v90.md` §3 | ronda 91 | abierto | el ítem lee `examples/calidad-v90.json` y el ADR declara la frontera R14/R138. **Cuesta −0,154 puntos** y se publica la bajada | se elimina con ADR si se decide que la base de R38 no se mueve hasta un minor |
-| `V90-2` | **`capacidad_solo_tejido` no se re-derivó tras R113**: con `sintesis_por_tipo` daría 0,500 en vez de 0,375 (+0,750 pts) | 2026-11-10 | `docs/operations/capacidad-solo-tejido-v90.md` §4 | ronda 91 | abierto | una **ablación** (R106) que valide el cambio de método de composición, y un `p` que no sea 1,0 | se falsa si la ablación no reproduce la ganancia; el estado se queda en 0,375 |
-| `V90-3` | **`cobertura_coste` premia consultar menos**: su curva es monótona decreciente en `k` (0,8605 en `k = 1` frente a 0,1743 en `k = 6`) | 2026-11-10 | `docs/operations/banco-cobertura-v90.md` §4 | ronda 91 | abierto | un ADR que reabra la fórmula de 0118 y haga que el eje no puntúe mejor la configuración que resuelve peor | se elimina con ADR si se demuestra que la división por coste es la magnitud correcta y el sesgo es aceptable |
-| `V90-4` | **`tareas_compuestas_resueltas` exige volver a correr el banco compuesto**: 7/61 × 1/4 = 0,0287, y 3 de 4 bancos no confirman | 2026-11-10 | `docs/operations/fase-6-closures-v90.md` §5 | ronda 91 | abierto | los cuatro bancos compuestos re-medidos con el juez vigente y su `p_binomial` publicado | se falsa con la cifra si los bancos nuevos siguen dando `p > 0,05`; el ítem se queda en 0,0287 |
+| id | título | abierto_en | dueño | deadline | estado | resultado en la ronda 91 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `V90-1` | **`calidad_del_banco` lee un instrumento retirado**: la fórmula lee 0,5645 y la ronda 90 midió 0,5265 | 2026-11-10 | `docs/operations/capacidad-item-por-item-v90.md` §3 | ronda 91 | **cerrado (parcial)** | se cobraron `latencia_p50` y `tokens_por_tarea` con **medición nueva** (10 657,3 ms y 62,12 tok): **−3,6992**. `calidad_del_banco` **no se cobró** y pasa a `V91-1` ([ADR 0190](../adr/0190-retired-instruments-charged.md)) |
+| `V90-2` | **`capacidad_solo_tejido` no se re-derivó tras R113** | 2026-11-10 | `docs/operations/capacidad-solo-tejido-v90.md` §4 | ronda 91 | **falsado** | con respuestas cortas sobre el banco ciego da **1,000000 con `p = 0,125`**: mejor razón que 0,3750, misma conclusión — **no medible** (R126). No se cobra nada ([`manifestacion-v91.md`](../benchmarks/manifestacion-v91.md) §4) |
+| `V90-3` | **`cobertura_coste` premia consultar menos** | 2026-11-10 | `docs/operations/banco-cobertura-v90.md` §4 | ronda 91 | **cerrado** | la curva completa confirma la inversión; el eje **sale de la fórmula**: **−2,6856** ([ADR 0189](../adr/0189-cobertura-coste-correction.md)) |
+| `V90-4` | **`tareas_compuestas_resueltas` exige re-correr el banco compuesto** | 2026-11-10 | `docs/operations/fase-6-closures-v90.md` §5 | ronda 92 | **re-declarado** | no se mide en la 91: son **244 generaciones** sobre 61 tareas × 4 configuraciones. Declarado en el presupuesto con su comando literal (R124) |
+
+### Los abiertos que quedan
+
+| id | título | abierto_en | dueño | deadline | estado | criterio_cierre |
+| --- | --- | --- | --- | --- | --- | --- |
+| `V91-1` | **`calidad_del_banco` sigue leyendo el juez de 1 componente**: la fórmula lee 0,5645 y el vigente da 0,5265. **Cuesta entre −0,154 y −0,016** según qué artefacto se adopte | 2026-11-11 | `docs/operations/capacidad-item-por-item-v90.md` §3 | ronda 92 | abierto | re-medir el banco con el juez vigente **y declarar la frontera R14/R138** antes de cobrar; publicar la bajada |
+| `HV-1` | nodos físicos 1 de 3 | 2026-09-14 | `docs/operations/hardware-decision-v91.md` | titular | abierto | comprar o no; la ronda da la cifra |
+| `HV-2` | motor 14/14 sin hardware | 2026-09-14 | `docs/operations/hardware-decision-v91.md` | titular | abierto | ídem |
+| `HV-3` | cinco transportes | 2026-09-14 | `docs/operations/hardware-decision-v91.md` | titular | abierto | ídem |
+| `HV-4` | cascada de capacidad | 2026-09-14 | `docs/operations/techo-v91.md` | titular | abierto | ídem |
+| `V90-4` | banco compuesto con respuestas cortas | 2026-11-11 | `docs/operations/fase-5-closures-v91.md` §5 | ronda 92 | abierto | las 244 generaciones ejecutadas y su `p_binomial` publicado |
+
+**Seis abiertos de quince.** La ronda 91 **cierra tres** de los cuatro que heredó y **abre uno**
+(`V91-1`), más estrecho que el que cierra: el cobro de `calidad_del_banco` exige una medición que
+esta ronda no hizo, y dejarlo dentro de `V90-1` habría escondido la mitad no pagada.
 
 **El orden no es arbitrario.** `V90-1` y `V90-2` son los dos únicos que moverían la cifra con trabajo
 de software sin generaciones nuevas, y los dos **en direcciones opuestas**: uno baja 0,154 y el otro

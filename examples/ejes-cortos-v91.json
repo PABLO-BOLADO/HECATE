@@ -1,0 +1,1675 @@
+{
+  "generado_por": "scripts/measure-ejes-cortos-v91.py",
+  "reglas": "R47, R92, R123, R124, R140, R144",
+  "banco": "examples/ciego-1-v82.json",
+  "tareas": 80,
+  "formato": "corto",
+  "mensaje_de_sistema": "Responde solo con la respuesta final. Sin explicaciones, sin pasos intermedios.",
+  "max_tokens": 64,
+  "semilla": 7,
+  "calentamiento": 3,
+  "celulas": [
+    "llama-3.2-3b",
+    "qwen2.5-coder-1.5b"
+  ],
+  "completo": true,
+  "respuestas": {
+    "llama-3.2-3b": {
+      "m01": {
+        "respuesta": "4",
+        "tokens": 2,
+        "ms": 232.3,
+        "confianza": 0.882729
+      },
+      "m02": {
+        "respuesta": "7/6 = 1.1667",
+        "tokens": 10,
+        "ms": 1120.7,
+        "confianza": 0.901213
+      },
+      "m03": {
+        "respuesta": "12",
+        "tokens": 2,
+        "ms": 355.8,
+        "confianza": 0.954787
+      },
+      "m04": {
+        "respuesta": "63.",
+        "tokens": 3,
+        "ms": 485.1,
+        "confianza": 0.833562
+      },
+      "m05": {
+        "respuesta": "5",
+        "tokens": 2,
+        "ms": 335.2,
+        "confianza": 0.970434
+      },
+      "m06": {
+        "respuesta": "50",
+        "tokens": 2,
+        "ms": 365.4,
+        "confianza": 0.792439
+      },
+      "m07": {
+        "respuesta": "18",
+        "tokens": 2,
+        "ms": 348.1,
+        "confianza": 0.475653
+      },
+      "m08": {
+        "respuesta": "El perímetro de un cuadrado es igual a 4 veces el lado. Por lo tanto, el perímetro de un cuadrado de lado 5 es 4*5 = 20.",
+        "tokens": 43,
+        "ms": 4305.0,
+        "confianza": 0.855797
+      },
+      "m09": {
+        "respuesta": "28",
+        "tokens": 2,
+        "ms": 347.4,
+        "confianza": 0.683775
+      },
+      "m10": {
+        "respuesta": "1024",
+        "tokens": 3,
+        "ms": 385.3,
+        "confianza": 0.885017
+      },
+      "m11": {
+        "respuesta": "42.",
+        "tokens": 3,
+        "ms": 362.4,
+        "confianza": 0.753608
+      },
+      "m12": {
+        "respuesta": "81",
+        "tokens": 2,
+        "ms": 285.3,
+        "confianza": 0.822863
+      },
+      "m13": {
+        "respuesta": "999.",
+        "tokens": 3,
+        "ms": 398.2,
+        "confianza": 0.79843
+      },
+      "m14": {
+        "respuesta": "42",
+        "tokens": 2,
+        "ms": 326.7,
+        "confianza": 0.804634
+      },
+      "m15": {
+        "respuesta": "9",
+        "tokens": 2,
+        "ms": 384.7,
+        "confianza": 0.966696
+      },
+      "m16": {
+        "respuesta": "5",
+        "tokens": 2,
+        "ms": 323.6,
+        "confianza": 0.903787
+      },
+      "m17": {
+        "respuesta": "42.",
+        "tokens": 3,
+        "ms": 432.8,
+        "confianza": 0.885784
+      },
+      "m18": {
+        "respuesta": "16",
+        "tokens": 2,
+        "ms": 413.5,
+        "confianza": 0.4156
+      },
+      "m19": {
+        "respuesta": "25",
+        "tokens": 2,
+        "ms": 332.7,
+        "confianza": 0.662102
+      },
+      "m20": {
+        "respuesta": "25",
+        "tokens": 2,
+        "ms": 312.0,
+        "confianza": 0.901042
+      },
+      "c01": {
+        "respuesta": "```python\nfor i in range(10):\n    print(i)\n```",
+        "tokens": 16,
+        "ms": 1678.7,
+        "confianza": 0.971539
+      },
+      "c02": {
+        "respuesta": "`const`",
+        "tokens": 4,
+        "ms": 503.1,
+        "confianza": 0.688371
+      },
+      "c03": {
+        "respuesta": "Una función en Python se define mediante la palabra clave `def` seguida de un nombre para la función, un paréntesis vacío y una lista de argumentos entre comillas o paréntesis.",
+        "tokens": 45,
+        "ms": 4223.7,
+        "confianza": 0.76439
+      },
+      "c04": {
+        "respuesta": "`with open('nombre_archivo.txt', 'r') as archivo:`",
+        "tokens": 16,
+        "ms": 1710.0,
+        "confianza": 0.792209
+      },
+      "c05": {
+        "respuesta": "`let vector = vec![1, 2, 3];`",
+        "tokens": 16,
+        "ms": 1635.3,
+        "confianza": 0.866058
+      },
+      "c06": {
+        "respuesta": "`while True:`",
+        "tokens": 5,
+        "ms": 556.6,
+        "confianza": 0.844616
+      },
+      "c07": {
+        "respuesta": "```python\nprint(\"Hola, mundo!\")\n```",
+        "tokens": 11,
+        "ms": 1096.3,
+        "confianza": 0.786826
+      },
+      "c08": {
+        "respuesta": "```python\n# Lista por comprensión\nlista_comprension = [expresion for variable in iterable if condicion]\n\n# Ejemplo\nnumeros = [1, 2, 3, 4, 5]\npares = [numero for numero in numeros if numero % 2 ==",
+        "tokens": 64,
+        "ms": 5846.5,
+        "confianza": 0.79865
+      },
+      "c09": {
+        "respuesta": "`match`",
+        "tokens": 4,
+        "ms": 432.6,
+        "confianza": 0.69323
+      },
+      "c10": {
+        "respuesta": "`struct NombreStruct { atributo1: TipoAtributo1, atributo2: TipoAtributo2, ... };`",
+        "tokens": 29,
+        "ms": 2660.4,
+        "confianza": 0.781332
+      },
+      "c11": {
+        "respuesta": "`dict()`",
+        "tokens": 4,
+        "ms": 506.4,
+        "confianza": 0.711556
+      },
+      "c12": {
+        "respuesta": "`fn nombre_de_la_funcion( parametros: tipo_de_parametro) -> tipo_de_retorno { ... }`",
+        "tokens": 25,
+        "ms": 2405.6,
+        "confianza": 0.700476
+      },
+      "c13": {
+        "respuesta": "Se puede capturar una excepción en Python utilizando la palabra clave `try` y `except`. \n\n```python\ntry:\n    # Código que puede generar una excepción\n    x = 1 / 0\nexcept ZeroDivisionError:\n    # Código que se ejecuta si se genera una exce",
+        "tokens": 64,
+        "ms": 5867.5,
+        "confianza": 0.820355
+      },
+      "c14": {
+        "respuesta": "`Option<T>`",
+        "tokens": 5,
+        "ms": 573.0,
+        "confianza": 0.536042
+      },
+      "c15": {
+        "respuesta": "La longitud de una lista en Python se obtiene utilizando la función `len()`.",
+        "tokens": 18,
+        "ms": 1723.8,
+        "confianza": 0.826462
+      },
+      "c16": {
+        "respuesta": "`lista_numeros = [1, 2, 3, 4, 5]; suma = sum(lista_numeros)`",
+        "tokens": 28,
+        "ms": 2581.0,
+        "confianza": 0.820826
+      },
+      "c17": {
+        "respuesta": "La lista invertida se puede obtener utilizando la función `reverse()` o mediante un bucle. \n\n```python\nlista = [1, 2, 3, 4, 5]\nlista_invertida = lista[::-1]\nprint(lista_invertida)  # Salida: [5,",
+        "tokens": 64,
+        "ms": 5769.6,
+        "confianza": 0.795822
+      },
+      "c18": {
+        "respuesta": "```python\n# Ordenar una lista en Python\n\n# Lista de ejemplo\nmi_lista = [4, 2, 9, 6, 5, 1]\n\n# Ordenar la lista en orden ascendente\nmi_lista_ordenada = sorted(mi_lista)\nprint(mi_lista_ordenada)",
+        "tokens": 64,
+        "ms": 5948.5,
+        "confianza": 0.795664
+      },
+      "c19": {
+        "respuesta": "`if-else` en Python:\n\n```python\ncondición = expresión\nif condición:\n    # código a ejecutar si la condición es verdadera\nelse:\n    # código a ejecutar si la condición es falsa\n```",
+        "tokens": 53,
+        "ms": 4919.6,
+        "confianza": 0.851239
+      },
+      "c20": {
+        "respuesta": "`# Comentario en Python`",
+        "tokens": 8,
+        "ms": 791.1,
+        "confianza": 0.786425
+      },
+      "x01": {
+        "respuesta": "El mar se extiende sin fin,\nCon sus olas y su misterio interior.",
+        "tokens": 21,
+        "ms": 2064.7,
+        "confianza": 0.662261
+      },
+      "x02": {
+        "respuesta": "Ravyn",
+        "tokens": 4,
+        "ms": 517.4,
+        "confianza": 0.35709
+      },
+      "x03": {
+        "respuesta": "El invierno es una estación fría y oscura que trae consigo nieve y heladas en muchas partes del mundo.",
+        "tokens": 30,
+        "ms": 2855.7,
+        "confianza": 0.672559
+      },
+      "x04": {
+        "respuesta": "Un cielo de tormenta es un cielo oscuro y denso con nubes bajas y espesas, que pueden cubrir completamente el sol y dejar caer lluvia intensa y viento fuerte.",
+        "tokens": 48,
+        "ms": 4734.3,
+        "confianza": 0.642078
+      },
+      "x05": {
+        "respuesta": "Atentamente,",
+        "tokens": 5,
+        "ms": 591.6,
+        "confianza": 0.643114
+      },
+      "x06": {
+        "respuesta": "\"Rutas Inesperadas: Un Viaje al Corazón de la Tierra\"",
+        "tokens": 20,
+        "ms": 1935.4,
+        "confianza": 0.658118
+      },
+      "x07": {
+        "respuesta": "Estrella Aethonixa",
+        "tokens": 7,
+        "ms": 726.0,
+        "confianza": 0.607557
+      },
+      "x08": {
+        "respuesta": "\"Rasgos de amor en cada bocado\".",
+        "tokens": 12,
+        "ms": 1197.9,
+        "confianza": 0.592061
+      },
+      "x09": {
+        "respuesta": "La luna estaba escondida detrás de una nube oscura, y en su lugar, una luz tenue iluminaba la calle vacía donde yo había estado caminando.",
+        "tokens": 41,
+        "ms": 3901.1,
+        "confianza": 0.552285
+      },
+      "x10": {
+        "respuesta": "Aurora Estelar",
+        "tokens": 7,
+        "ms": 774.8,
+        "confianza": 0.689268
+      },
+      "x11": {
+        "respuesta": "La lluvia cae suavemente sobre la ciudad, llenando el aire de un perfume fresco y revitalizante.",
+        "tokens": 28,
+        "ms": 2646.1,
+        "confianza": 0.780264
+      },
+      "x12": {
+        "respuesta": "\"Despliegue de Energía Eterna\"",
+        "tokens": 13,
+        "ms": 1306.2,
+        "confianza": 0.515487
+      },
+      "x13": {
+        "respuesta": "Flibber.",
+        "tokens": 5,
+        "ms": 639.9,
+        "confianza": 0.381088
+      },
+      "x14": {
+        "respuesta": "Estimado/a [Nombre del destinatario],\n\nMe dirijo a usted con el más cordial saludo para [asunto del correo].",
+        "tokens": 31,
+        "ms": 2996.5,
+        "confianza": 0.75051
+      },
+      "x15": {
+        "respuesta": "La amistad es un vínculo que trasciende las diferencias y se fortalece con el tiempo.",
+        "tokens": 27,
+        "ms": 2471.2,
+        "confianza": 0.780479
+      },
+      "x16": {
+        "respuesta": "\"La Cafetería del Rincón\"",
+        "tokens": 12,
+        "ms": 1201.3,
+        "confianza": 0.592399
+      },
+      "x17": {
+        "respuesta": "\"Tiempos olvidados: descubriendo la historia detrás de la leyenda\"",
+        "tokens": 22,
+        "ms": 2028.0,
+        "confianza": 0.694594
+      },
+      "x18": {
+        "respuesta": "El otoño es una temporada de transición entre el verano y el invierno, caracterizada por un clima más fresco y un cambio en la vegetación. Durante este período, las hojas de los árboles cambian de color y caen al suelo, creando un",
+        "tokens": 64,
+        "ms": 5699.3,
+        "confianza": 0.829367
+      },
+      "x19": {
+        "respuesta": "Monte Aethereia",
+        "tokens": 7,
+        "ms": 716.4,
+        "confianza": 0.624253
+      },
+      "x20": {
+        "respuesta": "El silencio es una presencia que puede ser más intensa que el ruido, y a veces es el único sonido que puede ser escuchado en un mundo lleno de distracciones.",
+        "tokens": 43,
+        "ms": 3899.3,
+        "confianza": 0.636281
+      },
+      "h01": {
+        "respuesta": "17 * 23 = 391\n391 + 8 = 399",
+        "tokens": 16,
+        "ms": 1650.4,
+        "confianza": 0.81854
+      },
+      "h02": {
+        "respuesta": "12",
+        "tokens": 2,
+        "ms": 297.8,
+        "confianza": 0.979488
+      },
+      "h03": {
+        "respuesta": "225",
+        "tokens": 2,
+        "ms": 325.7,
+        "confianza": 0.779572
+      },
+      "h04": {
+        "respuesta": "2 elevado a 10 es igual a 1024.",
+        "tokens": 14,
+        "ms": 1386.8,
+        "confianza": 0.89221
+      },
+      "h05": {
+        "respuesta": "85",
+        "tokens": 2,
+        "ms": 309.4,
+        "confianza": 0.782096
+      },
+      "h06": {
+        "respuesta": "63",
+        "tokens": 2,
+        "ms": 323.7,
+        "confianza": 0.716814
+      },
+      "h07": {
+        "respuesta": "90",
+        "tokens": 2,
+        "ms": 323.8,
+        "confianza": 0.521038
+      },
+      "h08": {
+        "respuesta": "50",
+        "tokens": 2,
+        "ms": 292.4,
+        "confianza": 0.944458
+      },
+      "h09": {
+        "respuesta": "0.875",
+        "tokens": 4,
+        "ms": 484.0,
+        "confianza": 0.884583
+      },
+      "h10": {
+        "respuesta": "62",
+        "tokens": 2,
+        "ms": 321.2,
+        "confianza": 0.809395
+      },
+      "h11": {
+        "respuesta": "Según el diccionario, la entropia es \"medida de la desorden o la imprevisibilidad de un sistema\".",
+        "tokens": 30,
+        "ms": 2771.9,
+        "confianza": 0.810427
+      },
+      "h12": {
+        "respuesta": "Según el diccionario, un algoritmo es \"una serie de pasos precisos y lógicos para resolver un problema o realizar una tarea\".",
+        "tokens": 34,
+        "ms": 3114.8,
+        "confianza": 0.798703
+      },
+      "h13": {
+        "respuesta": "Según el diccionario, un bug es:\n\n1. Insecto pequeño y aéreo, comúnmente de color negro o marrón, que se alimenta de polen y se encuentra en jardines y huertos.\n2. En informática, un bug es un error o",
+        "tokens": 64,
+        "ms": 5974.8,
+        "confianza": 0.745003
+      },
+      "h14": {
+        "respuesta": "Según el diccionario, un compilador es \"un programa de computadora que traduce un código fuente de un lenguaje de programación en código máquina que puede ser ejecutado directamente por el procesador\".",
+        "tokens": 50,
+        "ms": 4671.2,
+        "confianza": 0.849181
+      },
+      "h15": {
+        "respuesta": "Según el diccionario, la latencia se refiere a:\n\n1. El tiempo que tarda un sistema en responder a una solicitud o petición.\n2. La demora o retraso en la transmisión de una señal o información.\n3. En psicología, la latencia",
+        "tokens": 64,
+        "ms": 6280.7,
+        "confianza": 0.752169
+      },
+      "h16": {
+        "respuesta": "Según el diccionario, el cache se refiere a una copia temporal de datos o imágenes almacenados en la memoria RAM de un dispositivo, generalmente para mejorar la velocidad de acceso a estos datos.",
+        "tokens": 44,
+        "ms": 4260.7,
+        "confianza": 0.707239
+      },
+      "h17": {
+        "respuesta": "Según el diccionario, un protocolo es \"conjunto de reglas y normas que rigen el comportamiento de dos o más entidades en una comunicación o interacción\".",
+        "tokens": 41,
+        "ms": 3854.0,
+        "confianza": 0.817055
+      },
+      "h18": {
+        "respuesta": "Según el diccionario, un hash (también conocido como código de hash o función de hash) es \"un código numérico que se utiliza para identificar rápidamente un elemento en una colección, especialmente en un conjunto de datos grandes\".",
+        "tokens": 57,
+        "ms": 5396.1,
+        "confianza": 0.703832
+      },
+      "h19": {
+        "respuesta": "Según el diccionario, un bit (siglas de \"binary digit\") es una unidad de información que puede tener un valor de 0 o 1.",
+        "tokens": 35,
+        "ms": 3271.7,
+        "confianza": 0.877089
+      },
+      "h20": {
+        "respuesta": "Según el diccionario, el kernel se refiere a:\n\n1. En informática, el núcleo de un sistema operativo, que es la parte más básica y fundamental del sistema que gestiona las solicitudes del usuario y proporciona servicios básicos.\n2. En biología, el",
+        "tokens": 64,
+        "ms": 5728.9,
+        "confianza": 0.80729
+      }
+    },
+    "qwen2.5-coder-1.5b": {
+      "m01": {
+        "respuesta": "4",
+        "tokens": 2,
+        "ms": 144.5,
+        "confianza": 0.988933
+      },
+      "m02": {
+        "respuesta": "42",
+        "tokens": 3,
+        "ms": 233.1,
+        "confianza": 0.981498
+      },
+      "m03": {
+        "respuesta": "12",
+        "tokens": 3,
+        "ms": 258.1,
+        "confianza": 0.996219
+      },
+      "m04": {
+        "respuesta": "63",
+        "tokens": 3,
+        "ms": 267.1,
+        "confianza": 0.993951
+      },
+      "m05": {
+        "respuesta": "5",
+        "tokens": 2,
+        "ms": 213.4,
+        "confianza": 0.993783
+      },
+      "m06": {
+        "respuesta": "50",
+        "tokens": 3,
+        "ms": 290.0,
+        "confianza": 0.977389
+      },
+      "m07": {
+        "respuesta": "14",
+        "tokens": 3,
+        "ms": 274.1,
+        "confianza": 0.631662
+      },
+      "m08": {
+        "respuesta": "20",
+        "tokens": 3,
+        "ms": 302.9,
+        "confianza": 0.882316
+      },
+      "m09": {
+        "respuesta": "28",
+        "tokens": 3,
+        "ms": 280.9,
+        "confianza": 0.906959
+      },
+      "m10": {
+        "respuesta": "1024",
+        "tokens": 5,
+        "ms": 413.8,
+        "confianza": 0.989622
+      },
+      "m11": {
+        "respuesta": "42",
+        "tokens": 3,
+        "ms": 255.1,
+        "confianza": 0.994423
+      },
+      "m12": {
+        "respuesta": "81",
+        "tokens": 3,
+        "ms": 259.3,
+        "confianza": 0.988414
+      },
+      "m13": {
+        "respuesta": "999",
+        "tokens": 4,
+        "ms": 319.5,
+        "confianza": 0.970612
+      },
+      "m14": {
+        "respuesta": "42",
+        "tokens": 3,
+        "ms": 276.1,
+        "confianza": 0.994958
+      },
+      "m15": {
+        "respuesta": "9",
+        "tokens": 2,
+        "ms": 240.8,
+        "confianza": 0.923245
+      },
+      "m16": {
+        "respuesta": "5",
+        "tokens": 2,
+        "ms": 210.0,
+        "confianza": 0.991957
+      },
+      "m17": {
+        "respuesta": "42",
+        "tokens": 3,
+        "ms": 268.9,
+        "confianza": 0.993492
+      },
+      "m18": {
+        "respuesta": "18",
+        "tokens": 3,
+        "ms": 314.3,
+        "confianza": 0.413937
+      },
+      "m19": {
+        "respuesta": "24",
+        "tokens": 3,
+        "ms": 282.8,
+        "confianza": 0.876627
+      },
+      "m20": {
+        "respuesta": "25",
+        "tokens": 3,
+        "ms": 284.1,
+        "confianza": 0.985597
+      },
+      "c01": {
+        "respuesta": "for i in range(10):",
+        "tokens": 9,
+        "ms": 699.2,
+        "confianza": 0.937946
+      },
+      "c02": {
+        "respuesta": "const",
+        "tokens": 2,
+        "ms": 213.2,
+        "confianza": 0.513857
+      },
+      "c03": {
+        "respuesta": "Una función en Python es un bloque de código que realiza una tarea específica y puede recibir parámetros y devolver un resultado.",
+        "tokens": 27,
+        "ms": 1832.1,
+        "confianza": 0.678842
+      },
+      "c04": {
+        "respuesta": "open('nombre_del_fichero.txt', 'r')",
+        "tokens": 13,
+        "ms": 950.1,
+        "confianza": 0.74183
+      },
+      "c05": {
+        "respuesta": "En Rust, un vector se declara utilizando la sintaxis `Vec<T>`, donde `T` es el tipo de dato que se almacenará en el vector. Por ejemplo, para declarar un vector de enteros, se haría así:\n\n```rust\nlet mut vec = Vec::<i32>::",
+        "tokens": 64,
+        "ms": 4257.1,
+        "confianza": 0.76625
+      },
+      "c06": {
+        "respuesta": "while True:",
+        "tokens": 4,
+        "ms": 345.1,
+        "confianza": 0.727002
+      },
+      "c07": {
+        "respuesta": "Por pantalla.",
+        "tokens": 4,
+        "ms": 337.3,
+        "confianza": 0.52773
+      },
+      "c08": {
+        "respuesta": "[expresión for elemento in iterable if condición]",
+        "tokens": 13,
+        "ms": 931.5,
+        "confianza": 0.730561
+      },
+      "c09": {
+        "respuesta": "match",
+        "tokens": 2,
+        "ms": 194.9,
+        "confianza": 0.69248
+      },
+      "c10": {
+        "respuesta": "struct NombreDeStruct { campo1: TipoDeCampo1, campo2: TipoDeCampo2, ... };",
+        "tokens": 24,
+        "ms": 1620.3,
+        "confianza": 0.704685
+      },
+      "c11": {
+        "respuesta": "{}",
+        "tokens": 2,
+        "ms": 219.8,
+        "confianza": 0.762577
+      },
+      "c12": {
+        "respuesta": "En Rust, el tipo de retorno de una función se anota utilizando el tipo de dato que se devuelve. Por ejemplo, si una función devuelve un entero, se anota como `fn nombre_funcion() -> i32`.",
+        "tokens": 49,
+        "ms": 3344.6,
+        "confianza": 0.736695
+      },
+      "c13": {
+        "respuesta": "Utiliza la cláusula `try-except` para capturar excepciones en Python.",
+        "tokens": 21,
+        "ms": 1444.4,
+        "confianza": 0.700251
+      },
+      "c14": {
+        "respuesta": "En Rust, un tipo opcional se declara utilizando el operador `Option<T>`, donde `T` es el tipo de datos que puede ser o no. Por ejemplo, para declarar un tipo opcional de entero, se utiliza `Option<i32>`.",
+        "tokens": 58,
+        "ms": 3866.7,
+        "confianza": 0.694259
+      },
+      "c15": {
+        "respuesta": "len()",
+        "tokens": 3,
+        "ms": 265.3,
+        "confianza": 0.612779
+      },
+      "c16": {
+        "respuesta": "La suma de una lista de números en Python se puede realizar utilizando la función `sum()`.",
+        "tokens": 20,
+        "ms": 1364.9,
+        "confianza": 0.801704
+      },
+      "c17": {
+        "respuesta": "La lista en Python se invierte utilizando la función `reverse()`.",
+        "tokens": 15,
+        "ms": 1037.9,
+        "confianza": 0.680987
+      },
+      "c18": {
+        "respuesta": "La lista en Python se ordena utilizando el método `sort()`.",
+        "tokens": 15,
+        "ms": 1035.8,
+        "confianza": 0.69108
+      },
+      "c19": {
+        "respuesta": "if else",
+        "tokens": 3,
+        "ms": 258.1,
+        "confianza": 0.653623
+      },
+      "c20": {
+        "respuesta": "#",
+        "tokens": 2,
+        "ms": 184.2,
+        "confianza": 0.54675
+      },
+      "x01": {
+        "respuesta": "El mar es el ojo del mundo,  \nUn espacio infinito y maravilloso.",
+        "tokens": 21,
+        "ms": 1595.0,
+        "confianza": 0.361685
+      },
+      "x02": {
+        "respuesta": "Miau Mio",
+        "tokens": 6,
+        "ms": 496.8,
+        "confianza": 0.215967
+      },
+      "x03": {
+        "respuesta": "El invierno es una época de frío y nieve.",
+        "tokens": 15,
+        "ms": 1103.3,
+        "confianza": 0.564208
+      },
+      "x04": {
+        "respuesta": "Un cielo de tormenta es un cielo que está lleno de lluvia, nubes y tormenta.",
+        "tokens": 26,
+        "ms": 1771.5,
+        "confianza": 0.471319
+      },
+      "x05": {
+        "respuesta": "¡Adiós!",
+        "tokens": 6,
+        "ms": 468.8,
+        "confianza": 0.593205
+      },
+      "x06": {
+        "respuesta": "\"Viaje al Futuro: Una aventura en el tiempo\"",
+        "tokens": 15,
+        "ms": 1056.2,
+        "confianza": 0.40847
+      },
+      "x07": {
+        "respuesta": "Aurora Nebulosa",
+        "tokens": 7,
+        "ms": 544.3,
+        "confianza": 0.313511
+      },
+      "x08": {
+        "respuesta": "\"Panadería de calidad, sabor y satisfacción.\"",
+        "tokens": 14,
+        "ms": 1038.6,
+        "confianza": 0.433521
+      },
+      "x09": {
+        "respuesta": "\"El cielo estaba lleno de estrellas, y el sol brillaba fuerte.\"",
+        "tokens": 20,
+        "ms": 1397.2,
+        "confianza": 0.385915
+      },
+      "x10": {
+        "respuesta": "\"Voyager\"",
+        "tokens": 6,
+        "ms": 463.7,
+        "confianza": 0.274541
+      },
+      "x11": {
+        "respuesta": "La lluvia es una belleza que nos encanta.",
+        "tokens": 14,
+        "ms": 1003.9,
+        "confianza": 0.463942
+      },
+      "x12": {
+        "respuesta": "\"El Espacio en Colores\"",
+        "tokens": 9,
+        "ms": 676.7,
+        "confianza": 0.221759
+      },
+      "x13": {
+        "respuesta": "Rufus",
+        "tokens": 4,
+        "ms": 340.7,
+        "confianza": 0.272408
+      },
+      "x14": {
+        "respuesta": "¡Hola!",
+        "tokens": 4,
+        "ms": 340.2,
+        "confianza": 0.510355
+      },
+      "x15": {
+        "respuesta": "La amistad es una fuerza que une a dos personas en una relación de confianza y comprensión.",
+        "tokens": 26,
+        "ms": 1753.2,
+        "confianza": 0.50721
+      },
+      "x16": {
+        "respuesta": "\"Harmony Cafe\"",
+        "tokens": 6,
+        "ms": 460.5,
+        "confianza": 0.248351
+      },
+      "x17": {
+        "respuesta": "\"El Viaje de la Historia: Un Podcast para Descubrir y Explorar la Tierra\"",
+        "tokens": 24,
+        "ms": 1753.9,
+        "confianza": 0.400698
+      },
+      "x18": {
+        "respuesta": "El otono es un tono suave y dulce, característico de la música y la música de la vida.",
+        "tokens": 27,
+        "ms": 1839.8,
+        "confianza": 0.440506
+      },
+      "x19": {
+        "respuesta": "Montaña del Sol",
+        "tokens": 5,
+        "ms": 400.1,
+        "confianza": 0.262978
+      },
+      "x20": {
+        "respuesta": "El silencio es el alma de la vida.",
+        "tokens": 12,
+        "ms": 875.2,
+        "confianza": 0.551074
+      },
+      "h01": {
+        "respuesta": "31.43",
+        "tokens": 6,
+        "ms": 538.3,
+        "confianza": 0.264869
+      },
+      "h02": {
+        "respuesta": "12",
+        "tokens": 3,
+        "ms": 288.6,
+        "confianza": 0.950924
+      },
+      "h03": {
+        "respuesta": "225",
+        "tokens": 4,
+        "ms": 338.5,
+        "confianza": 0.961152
+      },
+      "h04": {
+        "respuesta": "1024",
+        "tokens": 5,
+        "ms": 422.2,
+        "confianza": 0.97459
+      },
+      "h05": {
+        "respuesta": "85",
+        "tokens": 3,
+        "ms": 268.6,
+        "confianza": 0.975261
+      },
+      "h06": {
+        "respuesta": "63",
+        "tokens": 3,
+        "ms": 282.6,
+        "confianza": 0.984085
+      },
+      "h07": {
+        "respuesta": "180",
+        "tokens": 4,
+        "ms": 344.9,
+        "confianza": 0.408875
+      },
+      "h08": {
+        "respuesta": "50",
+        "tokens": 3,
+        "ms": 287.0,
+        "confianza": 0.957876
+      },
+      "h09": {
+        "respuesta": "56",
+        "tokens": 3,
+        "ms": 264.2,
+        "confianza": 0.9391
+      },
+      "h10": {
+        "respuesta": "62",
+        "tokens": 3,
+        "ms": 285.0,
+        "confianza": 0.960185
+      },
+      "h11": {
+        "respuesta": "Entropía es una medida de la dispersión o aleatoriedad de una variable. Es una medida de la información que se puede obtener de una variable. Es una medida de la aleatoriedad de una variable. Es una medida de la información que se puede obtener de una variable.",
+        "tokens": 59,
+        "ms": 4078.4,
+        "confianza": 0.680368
+      },
+      "h12": {
+        "respuesta": "Algoritmo: Una serie de instrucciones o pasos que se ejecutan para resolver un problema o realizar una tarea.",
+        "tokens": 27,
+        "ms": 1877.2,
+        "confianza": 0.606252
+      },
+      "h13": {
+        "respuesta": "Bug.",
+        "tokens": 3,
+        "ms": 279.9,
+        "confianza": 0.481283
+      },
+      "h14": {
+        "respuesta": "Compilador es un programa que recibe código fuente de un lenguaje de programación y lo transforma en código máquina, que puede ser ejecutado por un procesador.",
+        "tokens": 40,
+        "ms": 2647.1,
+        "confianza": 0.722862
+      },
+      "h15": {
+        "respuesta": "Latencia es la cantidad de tiempo que se demora en recibir una respuesta de un dispositivo o servicio.",
+        "tokens": 22,
+        "ms": 1468.2,
+        "confianza": 0.609599
+      },
+      "h16": {
+        "respuesta": "Cache es un dispositivo de almacenamiento en la memoria de un ordenador que almacena información temporalmente para mejorar la velocidad de acceso a datos.",
+        "tokens": 31,
+        "ms": 2077.1,
+        "confianza": 0.523007
+      },
+      "h17": {
+        "respuesta": "Protocolo.",
+        "tokens": 4,
+        "ms": 328.1,
+        "confianza": 0.738878
+      },
+      "h18": {
+        "respuesta": "Un hash es una función que transforma un valor de entrada (llamado clave) en un valor de salida (llamado hash). Este proceso es reversible, lo que significa que si conoces el hash, puedes encontrar la clave correspondiente. Los hashes se utilizan en muchos sistemas para almacenar y buscar",
+        "tokens": 64,
+        "ms": 4240.4,
+        "confianza": 0.620788
+      },
+      "h19": {
+        "respuesta": "Un bit es un elemento fundamental de la información digital que representa un valor de dos posibles: 0 o 1.",
+        "tokens": 26,
+        "ms": 1782.2,
+        "confianza": 0.593644
+      },
+      "h20": {
+        "respuesta": "Kernel es un componente fundamental de un sistema operativo que proporciona una interfaz entre el usuario y el núcleo del sistema.",
+        "tokens": 28,
+        "ms": 1919.0,
+        "confianza": 0.563217
+      }
+    }
+  },
+  "metadatos_de_tarea": {
+    "m01": {
+      "categoria": "matematicas",
+      "referencia": "4",
+      "keywords": [
+        "4"
+      ]
+    },
+    "m02": {
+      "categoria": "matematicas",
+      "referencia": "42",
+      "keywords": [
+        "42"
+      ]
+    },
+    "m03": {
+      "categoria": "matematicas",
+      "referencia": "12",
+      "keywords": [
+        "12"
+      ]
+    },
+    "m04": {
+      "categoria": "matematicas",
+      "referencia": "63",
+      "keywords": [
+        "63"
+      ]
+    },
+    "m05": {
+      "categoria": "matematicas",
+      "referencia": "5",
+      "keywords": [
+        "5"
+      ]
+    },
+    "m06": {
+      "categoria": "matematicas",
+      "referencia": "50",
+      "keywords": [
+        "50"
+      ]
+    },
+    "m07": {
+      "categoria": "matematicas",
+      "referencia": "11",
+      "keywords": [
+        "11"
+      ]
+    },
+    "m08": {
+      "categoria": "matematicas",
+      "referencia": "20",
+      "keywords": [
+        "20"
+      ]
+    },
+    "m09": {
+      "categoria": "matematicas",
+      "referencia": "28",
+      "keywords": [
+        "28"
+      ]
+    },
+    "m10": {
+      "categoria": "matematicas",
+      "referencia": "1024",
+      "keywords": [
+        "1024"
+      ]
+    },
+    "m11": {
+      "categoria": "matematicas",
+      "referencia": "42",
+      "keywords": [
+        "42"
+      ]
+    },
+    "m12": {
+      "categoria": "matematicas",
+      "referencia": "81",
+      "keywords": [
+        "81"
+      ]
+    },
+    "m13": {
+      "categoria": "matematicas",
+      "referencia": "999",
+      "keywords": [
+        "999"
+      ]
+    },
+    "m14": {
+      "categoria": "matematicas",
+      "referencia": "42",
+      "keywords": [
+        "42"
+      ]
+    },
+    "m15": {
+      "categoria": "matematicas",
+      "referencia": "9",
+      "keywords": [
+        "9"
+      ]
+    },
+    "m16": {
+      "categoria": "matematicas",
+      "referencia": "5",
+      "keywords": [
+        "5"
+      ]
+    },
+    "m17": {
+      "categoria": "matematicas",
+      "referencia": "42",
+      "keywords": [
+        "42"
+      ]
+    },
+    "m18": {
+      "categoria": "matematicas",
+      "referencia": "12",
+      "keywords": [
+        "12"
+      ]
+    },
+    "m19": {
+      "categoria": "matematicas",
+      "referencia": "24",
+      "keywords": [
+        "24"
+      ]
+    },
+    "m20": {
+      "categoria": "matematicas",
+      "referencia": "25",
+      "keywords": [
+        "25"
+      ]
+    },
+    "c01": {
+      "categoria": "codigo",
+      "referencia": "for i in range(10):",
+      "keywords": [
+        "for",
+        "i",
+        "in",
+        "range",
+        "10"
+      ]
+    },
+    "c02": {
+      "categoria": "codigo",
+      "referencia": "const NOMBRE: tipo = valor;",
+      "keywords": [
+        "const",
+        "nombre",
+        "tipo",
+        "valor"
+      ]
+    },
+    "c03": {
+      "categoria": "codigo",
+      "referencia": "def nombre(parametros): return valor",
+      "keywords": [
+        "def",
+        "nombre",
+        "parametros",
+        "return",
+        "valor"
+      ]
+    },
+    "c04": {
+      "categoria": "codigo",
+      "referencia": "with open(ruta) as f:",
+      "keywords": [
+        "with",
+        "open",
+        "ruta",
+        "as",
+        "f"
+      ]
+    },
+    "c05": {
+      "categoria": "codigo",
+      "referencia": "let v: Vec i32 = Vec new();",
+      "keywords": [
+        "let",
+        "v",
+        "vec",
+        "i32",
+        "new"
+      ]
+    },
+    "c06": {
+      "categoria": "codigo",
+      "referencia": "while condicion:",
+      "keywords": [
+        "while",
+        "condicion"
+      ]
+    },
+    "c07": {
+      "categoria": "codigo",
+      "referencia": "print(valor)",
+      "keywords": [
+        "print",
+        "valor"
+      ]
+    },
+    "c08": {
+      "categoria": "codigo",
+      "referencia": "x for x in valores",
+      "keywords": [
+        "x",
+        "for",
+        "in",
+        "valores"
+      ]
+    },
+    "c09": {
+      "categoria": "codigo",
+      "referencia": "match valor { _ => () }",
+      "keywords": [
+        "match",
+        "valor"
+      ]
+    },
+    "c10": {
+      "categoria": "codigo",
+      "referencia": "struct Nombre { campo: tipo }",
+      "keywords": [
+        "struct",
+        "nombre",
+        "campo",
+        "tipo"
+      ]
+    },
+    "c11": {
+      "categoria": "codigo",
+      "referencia": "d = {}",
+      "keywords": [
+        "d"
+      ]
+    },
+    "c12": {
+      "categoria": "codigo",
+      "referencia": "fn nombre(arg: tipo) -> tipo",
+      "keywords": [
+        "fn",
+        "nombre",
+        "arg",
+        "tipo"
+      ]
+    },
+    "c13": {
+      "categoria": "codigo",
+      "referencia": "try: pass except Exception:",
+      "keywords": [
+        "try",
+        "pass",
+        "except",
+        "exception"
+      ]
+    },
+    "c14": {
+      "categoria": "codigo",
+      "referencia": "Option T",
+      "keywords": [
+        "option",
+        "t"
+      ]
+    },
+    "c15": {
+      "categoria": "codigo",
+      "referencia": "len(lista)",
+      "keywords": [
+        "len",
+        "lista"
+      ]
+    },
+    "c16": {
+      "categoria": "codigo",
+      "referencia": "sum(lista)",
+      "keywords": [
+        "sum",
+        "lista"
+      ]
+    },
+    "c17": {
+      "categoria": "codigo",
+      "referencia": "lista 1",
+      "keywords": [
+        "lista",
+        "1"
+      ]
+    },
+    "c18": {
+      "categoria": "codigo",
+      "referencia": "sorted(lista)",
+      "keywords": [
+        "sorted",
+        "lista"
+      ]
+    },
+    "c19": {
+      "categoria": "codigo",
+      "referencia": "if condicion: else:",
+      "keywords": [
+        "if",
+        "condicion",
+        "else"
+      ]
+    },
+    "c20": {
+      "categoria": "codigo",
+      "referencia": "# comentario",
+      "keywords": [
+        "comentario"
+      ]
+    },
+    "x01": {
+      "categoria": "creatividad",
+      "referencia": "ola que rompe en la arena blanca",
+      "keywords": [
+        "ola",
+        "que",
+        "rompe",
+        "en",
+        "la",
+        "arena",
+        "blanca"
+      ]
+    },
+    "x02": {
+      "categoria": "creatividad",
+      "referencia": "noche",
+      "keywords": [
+        "noche"
+      ]
+    },
+    "x03": {
+      "categoria": "creatividad",
+      "referencia": "frio que cala los huesos",
+      "keywords": [
+        "frio",
+        "que",
+        "cala",
+        "los",
+        "huesos"
+      ]
+    },
+    "x04": {
+      "categoria": "creatividad",
+      "referencia": "nubes negras cargadas de lluvia",
+      "keywords": [
+        "nubes",
+        "negras",
+        "cargadas",
+        "de",
+        "lluvia"
+      ]
+    },
+    "x05": {
+      "categoria": "creatividad",
+      "referencia": "hasta pronto con carino",
+      "keywords": [
+        "hasta",
+        "pronto",
+        "con",
+        "carino"
+      ]
+    },
+    "x06": {
+      "categoria": "creatividad",
+      "referencia": "el mapa sin destino",
+      "keywords": [
+        "el",
+        "mapa",
+        "sin",
+        "destino"
+      ]
+    },
+    "x07": {
+      "categoria": "creatividad",
+      "referencia": "chispa",
+      "keywords": [
+        "chispa"
+      ]
+    },
+    "x08": {
+      "categoria": "creatividad",
+      "referencia": "pan de cada dia",
+      "keywords": [
+        "pan",
+        "de",
+        "cada",
+        "dia"
+      ]
+    },
+    "x09": {
+      "categoria": "creatividad",
+      "referencia": "la puerta se abrio sola",
+      "keywords": [
+        "la",
+        "puerta",
+        "se",
+        "abrio",
+        "sola"
+      ]
+    },
+    "x10": {
+      "categoria": "creatividad",
+      "referencia": "errante",
+      "keywords": [
+        "errante"
+      ]
+    },
+    "x11": {
+      "categoria": "creatividad",
+      "referencia": "golpea el cristal sin prisa",
+      "keywords": [
+        "golpea",
+        "el",
+        "cristal",
+        "sin",
+        "prisa"
+      ]
+    },
+    "x12": {
+      "categoria": "creatividad",
+      "referencia": "silencio en rojo",
+      "keywords": [
+        "silencio",
+        "en",
+        "rojo"
+      ]
+    },
+    "x13": {
+      "categoria": "creatividad",
+      "referencia": "trufa",
+      "keywords": [
+        "trufa"
+      ]
+    },
+    "x14": {
+      "categoria": "creatividad",
+      "referencia": "estimado colega",
+      "keywords": [
+        "estimado",
+        "colega"
+      ]
+    },
+    "x15": {
+      "categoria": "creatividad",
+      "referencia": "un hombro que no pregunta",
+      "keywords": [
+        "un",
+        "hombro",
+        "que",
+        "no",
+        "pregunta"
+      ]
+    },
+    "x16": {
+      "categoria": "creatividad",
+      "referencia": "la esquina",
+      "keywords": [
+        "la",
+        "esquina"
+      ]
+    },
+    "x17": {
+      "categoria": "creatividad",
+      "referencia": "lo que quedo",
+      "keywords": [
+        "lo",
+        "que",
+        "quedo"
+      ]
+    },
+    "x18": {
+      "categoria": "creatividad",
+      "referencia": "hojas que caen sin ruido",
+      "keywords": [
+        "hojas",
+        "que",
+        "caen",
+        "sin",
+        "ruido"
+      ]
+    },
+    "x19": {
+      "categoria": "creatividad",
+      "referencia": "aguja",
+      "keywords": [
+        "aguja"
+      ]
+    },
+    "x20": {
+      "categoria": "creatividad",
+      "referencia": "el ruido que no existe",
+      "keywords": [
+        "el",
+        "ruido",
+        "que",
+        "no",
+        "existe"
+      ]
+    },
+    "h01": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 399",
+      "keywords": [
+        "calculator",
+        "399"
+      ]
+    },
+    "h02": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 12",
+      "keywords": [
+        "calculator",
+        "12"
+      ]
+    },
+    "h03": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 225",
+      "keywords": [
+        "calculator",
+        "225"
+      ]
+    },
+    "h04": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 1024",
+      "keywords": [
+        "calculator",
+        "1024"
+      ]
+    },
+    "h05": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 85",
+      "keywords": [
+        "calculator",
+        "85"
+      ]
+    },
+    "h06": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 63",
+      "keywords": [
+        "calculator",
+        "63"
+      ]
+    },
+    "h07": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 100",
+      "keywords": [
+        "calculator",
+        "100"
+      ]
+    },
+    "h08": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 50",
+      "keywords": [
+        "calculator",
+        "50"
+      ]
+    },
+    "h09": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 56",
+      "keywords": [
+        "calculator",
+        "56"
+      ]
+    },
+    "h10": {
+      "categoria": "uso_herramientas",
+      "referencia": "calculator 62",
+      "keywords": [
+        "calculator",
+        "62"
+      ]
+    },
+    "h11": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary medida del desorden",
+      "keywords": [
+        "dictionary",
+        "medida",
+        "del",
+        "desorden"
+      ]
+    },
+    "h12": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary conjunto de pasos",
+      "keywords": [
+        "dictionary",
+        "conjunto",
+        "de",
+        "pasos"
+      ]
+    },
+    "h13": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary error en el programa",
+      "keywords": [
+        "dictionary",
+        "error",
+        "en",
+        "el",
+        "programa"
+      ]
+    },
+    "h14": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary traduce codigo a maquina",
+      "keywords": [
+        "dictionary",
+        "traduce",
+        "codigo",
+        "a",
+        "maquina"
+      ]
+    },
+    "h15": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary tiempo de respuesta",
+      "keywords": [
+        "dictionary",
+        "tiempo",
+        "de",
+        "respuesta"
+      ]
+    },
+    "h16": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary memoria rapida",
+      "keywords": [
+        "dictionary",
+        "memoria",
+        "rapida"
+      ]
+    },
+    "h17": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary reglas de comunicacion",
+      "keywords": [
+        "dictionary",
+        "reglas",
+        "de",
+        "comunicacion"
+      ]
+    },
+    "h18": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary huella de los datos",
+      "keywords": [
+        "dictionary",
+        "huella",
+        "de",
+        "los",
+        "datos"
+      ]
+    },
+    "h19": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary digito binario",
+      "keywords": [
+        "dictionary",
+        "digito",
+        "binario"
+      ]
+    },
+    "h20": {
+      "categoria": "uso_herramientas",
+      "referencia": "dictionary nucleo del sistema",
+      "keywords": [
+        "dictionary",
+        "nucleo",
+        "del",
+        "sistema"
+      ]
+    }
+  }
+}

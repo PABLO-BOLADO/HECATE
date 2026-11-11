@@ -1,0 +1,84 @@
+{
+  "generado_por": "scripts/analiza-ejes-cortos-v91.py",
+  "reglas": "R92, R115, R118, R123, R126, R144",
+  "volcado": "examples/ejes-cortos-v91.json",
+  "banco": "examples/ciego-1-v82.json",
+  "formato": "corto",
+  "consultadas": 2,
+  "umbral_de_resuelta": 0.7,
+  "juez": "TaskJudge de tres componentes (el vigente, R138)",
+  "capacidad_solo_tejido": {
+    "solo_tejido": 4,
+    "solo_router": 0,
+    "ambas": 32,
+    "ninguna": 44,
+    "discordantes": 4,
+    "resueltas_tejido": 36,
+    "resueltas_router": 32,
+    "tokens": 2632,
+    "tokens_router": 1615,
+    "tokens_por_tarea": 32.9,
+    "estado": 1.0,
+    "p_dos_colas": 0.125,
+    "control_negativo": 0.3,
+    "desenlace": "efecto real",
+    "medible": false,
+    "por_que": "p = 0.1250 sobre 4 discordantes"
+  },
+  "cobertura_coste": {
+    "tejido": 13.6778,
+    "router": {
+      "resueltas": 32,
+      "tokens": 1615,
+      "valor": 19.8142
+    },
+    "estado": 0.690303,
+    "nota": "mismo cociente que la ronda 90, con respuestas cortas y k = 2. La inversion en k se midio en la fase 4 (curva-eje-v91.json) y no depende del formato"
+  },
+  "coherencia": {
+    "denominador_viejo": 3,
+    "denominador_nuevo": 2,
+    "se_mezclan": false,
+    "nota": "el denominador cambia de 3 a 2 con el tamano de la consulta; R123 prohibe comparar las dos cifras, asi que solo se publica la del denominador vigente"
+  },
+  "ganancia_por_categoria": {
+    "criterio": ">=3 categorias con >=6.0 puntos (R115)",
+    "categorias_que_ganan": 0,
+    "cumple": false,
+    "detalle": {
+      "codigo": {
+        "n": 20,
+        "tejido": 0.6009,
+        "router": 0.6245,
+        "ganancia": -0.0236,
+        "puntos": -2.36
+      },
+      "creatividad": {
+        "n": 20,
+        "tejido": 0.3258,
+        "router": 0.3258,
+        "ganancia": 0.0,
+        "puntos": 0.0
+      },
+      "matematicas": {
+        "n": 20,
+        "tejido": 0.7332,
+        "router": 0.6735,
+        "ganancia": 0.0597,
+        "puntos": 5.97
+      },
+      "uso_herramientas": {
+        "n": 20,
+        "tejido": 0.6341,
+        "router": 0.6046,
+        "ganancia": 0.0294,
+        "puntos": 2.94
+      }
+    }
+  },
+  "t59": {
+    "medido": false,
+    "motivo": "banco compuesto de 61 tareas x 4 configuraciones: 244 gen declaradas",
+    "comando": ".venv/Scripts/python.exe scripts/measure-ejes-cortos-v91.py --compuestas"
+  }
+}

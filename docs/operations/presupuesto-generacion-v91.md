@@ -177,3 +177,65 @@ duplicación es un defecto de operación, no una medida repetida para elegir.
 
 Tiene que imprimir **349** generaciones con las dos células y su calentamiento. Si imprime otro
 número, este documento y el script discrepan y **manda el script**.
+
+## 12 · Fase 5 · los ejes con respuestas cortas
+
+La fase 5 re-mide los cuatro ejes. **Tres de los cuatro no cuestan una generación**: `cobertura_coste`,
+`coherencia` y `versatilidad` se calculan sobre respuestas que ya están en `emergence-raw-v2.json`, y
+el eje de capacidad también, porque `build-eje-capacidad-v90.py` lee ese mismo volcado.
+
+Lo único que sí cuesta son las **respuestas cortas sobre el banco ciego**, que no existen: las 420
+respuestas cortas de la fase 2 viven en el banco de 140 tareas del juez, y los ejes se miden en
+`ciego-1-v82.json` (80 tareas). **Cambiar de banco para reutilizar un volcado es exactamente lo que el
+prompt prohíbe** («un número que sube al cambiar de banco no es un número que sube»), así que se mide
+en el banco correcto o no se mide.
+
+### Qué se genera y por qué solo dos células
+
+R140 dice que el tamaño de la consulta lo decide el tejido, no una constante, y el tejido consulta
+**dos** células desde la fase 4 de la ronda 90 (`eje-cobertura-v90.json: k = 2`). Se generan las dos
+mejores del pool —`llama-3.2-3b` (0,7270) y `qwen2.5-coder-1.5b` (0,6419)—, que son las que el pool
+pondría primeras. Generar las siete para consultar dos sería gastar 5× para tirar el 71 %.
+
+| célula | generaciones | estimado | real |
+| --- | ---: | ---: | ---: |
+| `llama-3.2-3b` · formato corto × 80 tareas ciegas | **80** | 80 | 80 |
+| `qwen2.5-coder-1.5b` · formato corto × 80 tareas ciegas | **80** | 80 | 80 |
+| calentamiento · 3 por célula (R47) | **6** | 6 | 6 |
+| **total** | **166** | **166** | **166** |
+
+- **El router no se re-mide**: es la primera célula del orden, y sus 80 respuestas ya están dentro de
+  las 80 de `llama-3.2-3b`. Contarlas dos veces sería contar el mismo trabajo.
+- **El control negativo no cuesta nada**: desplaza las respuestas, no las genera (R92).
+
+### Lo que **no** se mide, y se declara
+
+**`tareas_compuestas_resueltas` con respuestas cortas (T59) no se mide en esta ronda.** Su banco es
+`collective-intelligence-v78-p1.json` —61 tareas con roles, nichos y multipotencial—, y re-medirlo con
+el formato corto exige generar **61 tareas × 4 configuraciones = 244** generaciones más el
+calentamiento, sobre una estructura que este script no toca. Queda como `propuesta_con_ADR` (`V90-4`
+re-declarada) con su comando literal, que es lo que R124 permite cuando no se ejecuta:
+
+```bash
+.venv/Scripts/python.exe scripts/measure-ejes-cortos-v91.py --compuestas
+```
+
+**No se abre la ronda con más de 500 pendientes**: 166 ejecutadas + 244 declaradas = 410.
+
+| fase | generaciones | del banco de 140 |
+| --- | ---: | ---: |
+| fase 1 (latencia, 4 brazos × 40 tareas) | 344 | **0** |
+| fase 2 (verbosidad, 3 variantes × 140) | 429 | **429** |
+| fase 3 (cuarta política + latencia) | 349 × 2 corridas | **349** |
+| **fase 5 (este presupuesto)** | **166** | **0** (banco ciego de 80) |
+| **declarado sin ejecutar (V90-4)** | **244** | — |
+| **acumulado ejecutado de la ronda** | **1 288** | **778** |
+
+## 13 · Verificación
+
+```bash
+.venv/Scripts/python.exe scripts/measure-ejes-cortos-v91.py --seco
+```
+
+Tiene que imprimir **166** generaciones, las dos células y el comando literal de lo que queda
+declarado. Si imprime otro número, manda el script.

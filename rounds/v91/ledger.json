@@ -23,7 +23,7 @@
     8,
     7
   ],
-  "siguiente_fase": 5,
+  "siguiente_fase": 6,
   "fases": [
     {
       "id": 0,
@@ -153,11 +153,11 @@
         "T62",
         "T63"
       ],
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-5-closures-v91.md",
       "verificado_con": "python scripts/check-fase.py && python scripts/check-constancia.py",
       "est_h": 7.0,
-      "real_h": null,
+      "real_h": 1.5,
       "sha": ""
     },
     {
@@ -691,26 +691,26 @@
       "id": "T55",
       "fase": 5,
       "titulo": "Los cuatro ejes con el instrumento nuevo",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/benchmarks/manifestacion-v91.md",
-      "comando": "",
+      "comando": ".venv/Scripts/python.exe scripts/analiza-ejes-cortos-v91.py",
       "estimado_h": 0.78
     },
     {
       "id": "T56",
       "fase": 5,
       "titulo": "El control negativo por eje, re-hecho (R92)",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "docs/benchmarks/manifestacion-v91.md",
+      "comando": ".venv/Scripts/python.exe scripts/analiza-ejes-cortos-v91.py",
       "estimado_h": 0.78
     },
     {
       "id": "T57",
       "fase": 5,
       "titulo": "La coherencia, con el denominador viejo y el nuevo",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/benchmarks/manifestacion-v91.md",
       "comando": "",
       "estimado_h": 0.78
     },
@@ -718,44 +718,44 @@
       "id": "T58",
       "fase": 5,
       "titulo": "`capacidad_solo_tejido` con las respuestas cortas",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "examples/ejes-cortos-analisis-v91.json",
+      "comando": ".venv/Scripts/python.exe scripts/measure-ejes-cortos-v91.py",
       "estimado_h": 0.78
     },
     {
       "id": "T59",
       "fase": 5,
       "titulo": "`tareas_compuestas_resueltas` con las respuestas cortas",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "propuesta_con_ADR",
+      "artefacto": "docs/operations/fase-5-closures-v91.md",
+      "comando": ".venv/Scripts/python.exe scripts/measure-ejes-cortos-v91.py --compuestas",
       "estimado_h": 0.78
     },
     {
       "id": "T60",
       "fase": 5,
       "titulo": "Ganancia por categoría (R115)",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "examples/ejes-cortos-analisis-v91.json",
+      "comando": ".venv/Scripts/python.exe scripts/analiza-ejes-cortos-v91.py",
       "estimado_h": 0.78
     },
     {
       "id": "T61",
       "fase": 5,
       "titulo": "`audit-tickets.py` → 0 huérfanos",
-      "estado": "abierto",
-      "artefacto": "",
-      "comando": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/backlog.md",
+      "comando": ".venv/Scripts/python.exe scripts/audit-tickets.py",
       "estimado_h": 0.78
     },
     {
       "id": "T62",
       "fase": 5,
       "titulo": "Las 21 etiquetas humanas (R125)",
-      "estado": "abierto",
-      "artefacto": "",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/fase-5-closures-v91.md",
       "comando": "",
       "estimado_h": 0.78
     },
@@ -763,9 +763,9 @@
       "id": "T63",
       "fase": 5,
       "titulo": "Consolidar Fase 5",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-5-closures-v91.md",
-      "comando": "",
+      "comando": "bash scripts/preflight.sh",
       "estimado_h": 0.78
     },
     {
