@@ -28,6 +28,10 @@ mesh_orchestrator.workspace = true
 mesh_profiler.workspace = true
 mesh_quality.workspace = true
 serde.workspace = true
+# `sha2` para recalcular la huella del texto de sistema que el binario manda al modelo (R149).
+# La huella no es decorativa: `/health` la publica y el test la compara, asi que un fichero
+# editado a mano se nota en la puerta en vez de cambiar la cifra de dueño sin que nadie lo vea.
+sha2.workspace = true
 # TLS del ingress: `--tls-cert` y `--tls-key`. `rustls` ya viaja con quinn; `tokio-rustls` sólo
 # aporta el envoltorio asíncrono sobre un `TcpStream`, y `rustls-pemfile` lee el PEM.
 rustls.workspace = true

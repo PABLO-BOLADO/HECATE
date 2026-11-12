@@ -300,6 +300,37 @@ pub const DEFAULT_MAX_TOKENS: u32 = 64;
 /// Techo de tokens nuevos que el ingress acepta pedir.
 pub const MAX_TOKENS_CAP: u32 = 512;
 
+/// El texto de sistema con el que el **producto** pregunta al modelo (R149).
+///
+/// # Por qué está en un fichero y no aquí escrito
+///
+/// Hasta la ronda 92 esta frase vivía en cuatro scripts de medición y **no existía en el binario**.
+/// El banco preguntaba con una instrucción que el producto no mandaba: se publicaba la cifra de un
+/// sistema que no era el que se entrega. El `include_str!` con el fichero del repositorio es lo que
+/// hace imposible que las dos copias divergan sin que nadie lo note, porque **solo hay una copia**.
+///
+/// # Por qué no lleva salto final
+///
+/// El `sha256` publicado es el de estos 34 bytes exactos. Un `\n` al final —lo que añade cualquier
+/// formateador de texto— cambia la huella y el valor publicado deja de reproducirse. El fichero se
+/// escribe sin salto y el test de abajo lo comprueba, porque un sello que no se puede recalcular no
+/// sella nada.
+///
+/// # Por qué la ruta es relativa y tan larga
+///
+/// `include_str!` resuelve desde el directorio del fichero que lo invoca, y este fichero está a
+/// cuatro niveles de la raíz. La alternativa —una ruta absoluta o una variable de entorno— dejaría
+/// el contrato fuera del árbol, y lo que no está en el árbol no lo audita la puerta.
+pub const INSTRUCCION_SISTEMA: &str = include_str!("../../../../examples/instruccion-sistema.txt");
+
+/// La huella del texto de arriba, para poder publicarla y para que un cambio se note.
+///
+/// Se publica en `/health` y se compara en [`tests::la_instruccion_reproduce_su_huella`]. Si alguien
+/// edita el fichero sin actualizar esto, el test se pone rojo en vez de que la cifra cambie de dueño
+/// en silencio.
+pub const INSTRUCCION_SISTEMA_SHA256: &str =
+    "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2";
+
 /// Saltos de reenvío permitidos antes de atender obligatoriamente en local.
 pub const MAX_FORWARD_HOPS: u32 = 1;
 
@@ -1347,6 +1378,13 @@ pub struct IngressState {
     admission: Arc<dyn ForwardAdmission>,
     max_tokens_cap: u32,
     forward_timeout: Duration,
+    /// El texto de sistema con el que se pregunta al modelo. `None` = camino antiguo (R149).
+    ///
+    /// Se resuelve **una vez al arrancar** y no se consulta el entorno en cada petición: la
+    /// respuesta del binario tiene que ser la misma para dos peticiones idénticas, y leer el entorno
+    /// en el camino de la petición dejaría que el sistema cambiara a mitad de vuelo. Lo que decide
+    /// es la bandera; `/health` publica cuál está activa.
+    instruccion_sistema: Option<String>,
     router: LocalFirstExpertRouter,
     /// Skill declarada por modelo. Vacío = todos los expertos son de propósito general.
     ///
@@ -1727,6 +1765,20 @@ pub struct IngressConfig {
     /// Vive en la configuración para que `/health` pueda decirlo. Un operador que no sabe si el
     /// puerto está cifrado es un operador que va a depurar el problema equivocado.
     pub tls_enabled: bool,
+    /// Texto de sistema con el que se pregunta al modelo (R149).
+    ///
+    /// # Por qué el valor por defecto es la constante y no `None`
+    ///
+    /// El producto **tiene** que mandar una instrucción: sin ella el modelo no está respondiendo,
+    /// está continuando texto, y todo lo que se publique sobre su calidad y su latencia habla de
+    /// otra cosa. El defecto tiene que ser el camino bueno, porque el defecto es lo que corre quien
+    /// no pasa ninguna bandera — y esa es la mayoría de las ejecuciones, incluidas las que
+    /// produjeron las cifras publicadas.
+    ///
+    /// `None` no es «sin criterio»: es el camino antiguo, y sólo se llega ahí con
+    /// `--sin-instruccion`, que existe para el A/B de R3 y para poder reproducir las mediciones de
+    /// las rondas anteriores. Un binario sin instrucción no aparece por accidente.
+    pub instruccion_sistema: Option<String>,
 }
 
 impl std::fmt::Debug for IngressConfig {
@@ -1804,6 +1856,7 @@ impl IngressConfig {
             peer_failure_threshold: PEER_FAILURE_THRESHOLD_DEFAULT,
             tap: None,
             tls_enabled: false,
+            instruccion_sistema: Some(INSTRUCCION_SISTEMA.to_owned()),
         }
     }
 }
@@ -1836,6 +1889,7 @@ impl IngressState {
             admission,
             max_tokens_cap: config.max_tokens_cap,
             forward_timeout: config.forward_timeout,
+            instruccion_sistema: config.instruccion_sistema,
             router: LocalFirstExpertRouter::default(),
             skills: RwLock::new(config.skills),
             peer_skills: RwLock::new(config.peer_skills),
@@ -3699,7 +3753,13 @@ impl IngressState {
         let Some(backend) = self.backend.as_ref() else {
             return error_body(503, "el nodo no tiene motor de inferencia configurado");
         };
-        let request = CompletionRequest::greedy(prompt, max_tokens);
+        // El texto de sistema entra **aquí**, en el único constructor de la petición que hay en el
+        // camino de servicio: los cuatro caminos de envío (local, remoto simple, lectura replicada
+        // y agregación Skill-MoE) acaban en esta función, así que insertarlo aquí cubre los cuatro.
+        // Insertarlo al parsear la petición HTTP habría duplicado el mensaje en cada salto de
+        // reenvío, y un nodo a dos saltos habría mandado la instrucción dos veces.
+        let request = CompletionRequest::greedy(prompt, max_tokens)
+            .con_sistema(self.instruccion_sistema.as_deref());
         match backend.complete(request).await {
             Ok(response) => {
                 let body = PromptResponse {
@@ -5238,6 +5298,50 @@ where
     resultados
 }
 
+/// La generación con la forma que publica `/health` (R149, T22).
+///
+/// # Qué contesta, y por qué son tres campos y no uno
+///
+/// El camino de generación es lo que decide si el binario **pregunta** al modelo o simplemente
+/// continúa texto. Las dos cosas devuelven `200 OK` con una cadena dentro, así que la respuesta HTTP
+/// no las distingue; sin publicarlo, un operador no puede saber cuál de las dos está midiendo.
+///
+/// * `mode` — `chat_template` o `continuation`. Es la respuesta a la pregunta que se hace un
+///   operador delante de un nodo.
+/// * `system` — el texto exacto. No un resumen: el mismo que viaja en la petición, porque un
+///   `/health` que publica otra cosa que lo que se manda es un instrumento que miente.
+/// * `sha256` — la huella de ese texto, calculada **aquí** sobre lo que se va a mandar.
+///
+/// `sha256` vale `null` cuando no hay texto de sistema. La huella de la cadena vacía existe
+/// (`e3b0c442…`) pero no describe ningún contrato: publicarla daría a entender que hay un mensaje
+/// vacío viajando, que es peor que decir que no hay ninguno.
+fn generacion_para_json(instruccion: Option<&str>) -> serde_json::Value {
+    use sha2::{Digest, Sha256};
+
+    match instruccion {
+        None => serde_json::json!({
+            "mode": "continuation",
+            "system": serde_json::Value::Null,
+            "sha256": serde_json::Value::Null,
+            "why": "camino anterior a la ronda 92: el prompt va a /completion, que continua texto",
+        }),
+        Some(texto) => {
+            let huella = format!("{:x}", Sha256::digest(texto.as_bytes()));
+            // Si el texto es el del contrato, la huella publicada coincide con la constante; si es
+            // uno que puso un operador con `--instruccion-sistema`, no. Se dice cuál de las dos,
+            // porque «hay una instruccion» y «hay la instruccion del contrato» no son lo mismo y la
+            // diferencia importa para comparar dos ejecuciones.
+            let es_la_del_contrato = huella == INSTRUCCION_SISTEMA_SHA256;
+            serde_json::json!({
+                "mode": "chat_template",
+                "system": texto,
+                "sha256": huella,
+                "es_la_del_contrato": es_la_del_contrato,
+            })
+        }
+    }
+}
+
 /// La salud de la célula con la forma que publica `/health`.
 ///
 /// Vive fuera de [`dispatch`] por dos razones: el macro `json!` de ese objeto ya llega al límite de
@@ -5289,6 +5393,20 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
             // el mismo camino, así que verlo es ver la coordinación funcionando.
             "hypotheses_in_flight": state.bus.hipotesis().len(),
         });
+        // La generacion, que es el contrato de R149 visto desde fuera.
+        //
+        // Tres cosas y las tres hacen falta:
+        //
+        // * `mode`      — por que camino se pregunta: `chat_template` (el modelo responde) o
+        //                 `continuation` (el modelo sigue escribiendo, camino anterior a la 92).
+        // * `system`    — el texto exacto que va como mensaje de sistema, o `null`.
+        // * `sha256`    — la huella de ese texto. `null` cuando no hay texto, porque la huella de
+        //                 la cadena vacia no describe ningun contrato y publicarla seria peor que
+        //                 no publicar nada.
+        //
+        // Un operador que ve `mode: continuation` en un nodo que deberia estar midiendo calidad
+        // sabe, sin leer un solo registro, que la cifra que va a sacar no habla del producto.
+        let generacion = generacion_para_json(state.instruccion_sistema.as_deref());
         return (
             200,
             serde_json::json!({
@@ -5356,6 +5474,14 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // irremplazable**. Es la cifra que dice si el organismo sobrevive a la muerte de una
                 // celula, que es lo que ninguno de los otros campos contesta.
                 "tissue": bus_y_tejido,
+                // La generacion, publicada (R149, T22).
+                //
+                // Sin esto, un operador no puede saber si el binario que tiene delante pregunta al
+                // modelo con la instruccion del contrato o continua texto, y las dos cosas
+                // devuelven un `200 OK` con texto dentro. El campo se construye **fuera** del
+                // `json!` por la misma razon que la salud y el tejido: el objeto de `/health` ya
+                // esta al limite de recursion del macro.
+                "generation": generacion,
             }),
         );
     }
@@ -5748,6 +5874,103 @@ mod tests {
         Arc::new(IngressState::new(
             config, None, registro, controller, admission,
         ))
+    }
+
+    #[test]
+    fn la_instruccion_reproduce_su_huella() {
+        // R149 con dientes, y R72: un sello que no se puede recalcular no sella.
+        //
+        // El binario incluye el fichero con `include_str!` y publica una huella declarada a mano.
+        // Si alguien edita el fichero —una letra, un salto final que añade el formateador— las dos
+        // cosas dejan de coincidir. Este test es lo único que separa «el contrato es uno» de «el
+        // contrato era uno el día que se escribió».
+        use sha2::{Digest, Sha256};
+
+        let calculada = format!("{:x}", Sha256::digest(INSTRUCCION_SISTEMA.as_bytes()));
+        assert_eq!(
+            calculada, INSTRUCCION_SISTEMA_SHA256,
+            "el texto de sistema del binario no reproduce la huella publicada: o se edito el \
+             fichero o se edito la huella, y en los dos casos la cifra deja de hablar del mismo \
+             sistema"
+        );
+
+        // Sin salto final: un `\n` de más cambia la huella y es lo que hace cualquier formateador.
+        assert!(
+            !INSTRUCCION_SISTEMA.ends_with('\n'),
+            "el fichero canonico acaba en salto de linea: la huella publicada ya no lo describe"
+        );
+        assert!(
+            !INSTRUCCION_SISTEMA.trim().is_empty(),
+            "la instruccion no puede estar vacia: un mensaje de sistema vacio no pide nada"
+        );
+    }
+
+    #[test]
+    fn la_generacion_publica_el_camino_y_la_huella_de_lo_que_se_manda() {
+        // T23: la composición del campo que ve el operador.
+        //
+        // Lo que hay que demostrar no es que el JSON tenga tres claves, sino que la huella que
+        // publica `/health` es la del texto que viaja. Si se calculara sobre otra cosa —la
+        // constante, el contrato, lo que fuera— el campo existiría y no diría nada.
+        let con_instruccion = generacion_para_json(Some(INSTRUCCION_SISTEMA));
+        assert_eq!(con_instruccion["mode"], "chat_template");
+        assert_eq!(con_instruccion["system"], INSTRUCCION_SISTEMA);
+        assert_eq!(con_instruccion["sha256"], INSTRUCCION_SISTEMA_SHA256);
+        assert_eq!(
+            con_instruccion["es_la_del_contrato"], true,
+            "el texto por defecto tiene que declararse como el del contrato"
+        );
+
+        // Un texto que puso el operador: se publica, pero **no** se dice que sea el del contrato.
+        // Si `es_la_del_contrato` saliera `true` aquí, dos ejecuciones distintas se verían iguales.
+        let ajeno = generacion_para_json(Some("Contesta solo con el numero."));
+        assert_eq!(ajeno["mode"], "chat_template");
+        assert_eq!(ajeno["system"], "Contesta solo con el numero.");
+        assert_eq!(ajeno["es_la_del_contrato"], false);
+        assert_ne!(ajeno["sha256"], INSTRUCCION_SISTEMA_SHA256);
+
+        // Sin instrucción: ni texto ni huella. La huella de la cadena vacía existe y no se publica,
+        // porque diría que hay un mensaje vacío cuando lo que hay es ninguno.
+        let sin = generacion_para_json(None);
+        assert_eq!(sin["mode"], "continuation");
+        assert!(
+            sin["system"].is_null(),
+            "sin instruccion no hay texto que publicar"
+        );
+        assert!(
+            sin["sha256"].is_null(),
+            "sin instruccion no hay huella: la de la cadena vacia no describe ningun contrato"
+        );
+    }
+
+    #[test]
+    fn el_camino_por_defecto_pregunta_al_modelo_y_el_antiguo_no() {
+        // T23: la composición de la petición, sin red y sin motor.
+        //
+        // El defecto del producto tiene que ser el camino bueno (T21). Si `IngressConfig::new`
+        // dejara `None`, el binario que corre quien no pasa banderas volvería a continuar texto, y
+        // esa es justo la ejecución que produjo las cifras publicadas.
+        let config = IngressConfig::new("nodo-a", "ncm-chat");
+        assert_eq!(
+            config.instruccion_sistema.as_deref(),
+            Some(INSTRUCCION_SISTEMA),
+            "el defecto tiene que mandar la instruccion del contrato"
+        );
+
+        // Y la petición que se construye con ella pide plantilla de chat.
+        let peticion = CompletionRequest::greedy("¿Que hora es?", 32)
+            .con_sistema(config.instruccion_sistema.as_deref());
+        assert!(peticion.pide_plantilla_de_chat());
+        assert_eq!(peticion.system.as_deref(), Some(INSTRUCCION_SISTEMA));
+
+        // El camino antiguo: el mismo enunciado, sin mensaje de sistema, pide continuación.
+        let antigua = CompletionRequest::greedy("¿Que hora es?", 32);
+        assert!(!antigua.pide_plantilla_de_chat());
+        assert!(antigua.system.is_none());
+
+        // Y `con_sistema(None)` es exactamente el camino antiguo, no un tercer estado.
+        let apagada = CompletionRequest::greedy("¿Que hora es?", 32).con_sistema(None);
+        assert_eq!(apagada, antigua);
     }
 
     #[test]

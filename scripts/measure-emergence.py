@@ -38,6 +38,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -57,6 +58,20 @@ SALIDA: Final[Path] = RAIZ / "examples/emergence-raw.json"
 PUERTO_BASE: Final[int] = 8160
 TIMEOUT_S: Final[float] = 180.0
 MAX_TOKENS: Final[int] = 96
+
+#: El texto de sistema **del banco**, en un solo sitio (R149).
+#:
+#: Hasta la ronda 92 esta frase estaba escrita a mano en cuatro scripts y **no existia en el
+#: binario**, asi que el banco preguntaba con una instruccion que el producto no mandaba: se
+#: estaba midiendo un sistema que no era el que se publica. El 62,12 de tokens de la ronda 91
+#: era el **97 % de un tope de 64**, no verbosidad del modelo, porque a `/completion` nadie le
+#: habia pedido que respondiera.
+#:
+#: El fichero se lee **sin normalizar**: su `sha256` es la huella publicada
+#: (`ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2`) y el binario lo incluye
+#: con `include_str!`. Un `.strip()` de mas aqui y alli son dos contratos distintos; el mismo
+#: texto, byte a byte, es el unico que no puede divergir (R152).
+INSTRUCCION: Final[Path] = RAIZ / "examples/instruccion-sistema.txt"
 
 # Las tres celulas. El orden importa: es el orden en el que se miden.
 CELULAS: Final[tuple[tuple[str, str], ...]] = (
@@ -90,6 +105,41 @@ class Tarea:
     id: str
     prompt: str
     categoria: str
+
+
+#: La huella del texto de sistema publicado. Se comprueba **en cada ejecucion** y no una vez al
+#: anadir el fichero: si alguien lo toca —un formateador que anade un salto final, una edicion a
+#: mano— la medicion dejaria de hablar del mismo sistema y el volcado lo diria en la primera linea
+#: en vez de tres horas despues. R72: un sello que no se puede recalcular no sella.
+HUELLA_INSTRUCCION: Final[str] = "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2"
+
+
+def leer_instruccion(ruta: Path | None = None) -> str:
+    """Devuelve el texto de sistema del banco, sin normalizar, con su huella comprobada.
+
+    Args:
+        ruta: Fichero a leer. Por omision, el canonico del repositorio.
+
+    Returns:
+        El texto exacto, byte a byte, sin quitarle nada. No lleva salto final a proposito: un solo
+        `\\n` cambia la huella y entonces el binario y el arnes dirian cosas distintas.
+
+    Raises:
+        RuntimeError: Si el fichero no existe o no reproduce la huella publicada.
+    """
+    origen = INSTRUCCION if ruta is None else ruta
+    if not origen.is_file():
+        mensaje = f"no existe el texto de sistema del banco: {origen}"
+        raise RuntimeError(mensaje)
+    crudo = origen.read_bytes()
+    huella = hashlib.sha256(crudo).hexdigest()
+    if huella != HUELLA_INSTRUCCION:
+        mensaje = (
+            f"el texto de sistema de {origen} no reproduce la huella publicada: "
+            f"{huella} != {HUELLA_INSTRUCCION}. La medicion hablaria de otro sistema."
+        )
+        raise RuntimeError(mensaje)
+    return crudo.decode("utf-8")
 
 
 def cargar_tareas(banco: Path | None = None) -> list[Tarea]:
@@ -201,7 +251,7 @@ class Motor:
         cuerpo = json.dumps(
             {
                 "messages": [
-                    {"role": "system", "content": "Responde de forma breve y directa."},
+                    {"role": "system", "content": leer_instruccion()},
                     {"role": "user", "content": prompt},
                 ],
                 "max_tokens": MAX_TOKENS,

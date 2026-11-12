@@ -1,0 +1,26 @@
+{
+  "_que_es": "El contrato de generacion de la ronda 92: el texto de sistema que el banco manda y que el binario tiene que mandar. R149.",
+  "_por_que": "Hasta la ronda 91 esta frase vivia en cuatro scripts y no existia en el binario. El banco preguntaba con una instruccion que el producto no mandaba, asi que la cifra publicada era la de un sistema que no se entrega.",
+  "_sitio_unico": "examples/instruccion-sistema.txt",
+  "_sin_salto_final": "El sha256 es el de 34 bytes exactos. Un salto final cambia la huella y el valor publicado deja de reproducirse (R72).",
+  "instruccion": "Responde de forma breve y directa.",
+  "sha256": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
+  "bytes": 34,
+  "ronda_de_declaracion": 92,
+  "consumidores": [
+    {
+      "nombre": "arnes",
+      "ruta": "scripts/measure-emergence.py",
+      "como": "leer_instruccion() lee el fichero sin normalizar y comprueba la huella en cada ejecucion"
+    },
+    {
+      "nombre": "binario",
+      "ruta": "crates/core/hecate-node/src/ingress.rs",
+      "como": "include_str! del fichero canonico, publicado en /health y comparado en un test"
+    }
+  ],
+  "lo_que_no_se_hace": {
+    "prepender_al_prompt": "medido en la fase 1 (brazo B): con /completion llena el tope repitiendo una frase. La medicion manda sobre el enunciado",
+    "copia_en_cada_script": "cuatro copias divergen; R149 pide un solo sitio"
+  }
+}

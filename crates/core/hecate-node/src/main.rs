@@ -181,6 +181,11 @@ OPCIONES DE `serve`:
                           `skill:v` declara la especialidad de ese par (gana a `--skill`) y
                           `latencia:ms` su latencia declarada, para flotas heterogéneas.
   --ingress-max-tokens <n> Techo de tokens nuevos que el ingress acepta (512)
+  --instruccion-sistema <t> Texto de sistema que se manda al modelo antes del enunciado. Por
+                          defecto el del contrato (examples/instruccion-sistema.txt). Sin el, el
+                          modelo continua texto en vez de responder
+  --sin-instruccion       No manda mensaje de sistema: reproduce el camino anterior a la ronda 92.
+                          Es la otra rama del A/B de R3, con el mismo binario
   --gossip-ingest         Acepta POST /v1/gossip sin autenticación (desactivado por defecto)
   --gossip-token <t>      Exige `Authorization: Bearer <t>` en POST /v1/gossip
 --require-signed-gossip Exige firma ed25519 en POST /v1/gossip (semilla en HECATE_GOSSIP_SEED)
@@ -941,6 +946,32 @@ async fn serve(args: &[String]) -> CliResult {
             // configuración del ingress (para `/health`) y el `info!` del arranque.
             let mut tls_enabled = false;
             ingress_config.max_tokens_cap = max_tokens;
+            // El texto de sistema (R149, T20 y T21).
+            //
+            // Tres estados y ninguno es ambiguo:
+            //
+            // * sin bandera            -> la constante del contrato, que es lo que se publica;
+            // * `--instruccion-sistema` -> el texto que diga el operador, palabra por palabra;
+            // * `--sin-instruccion`     -> `None`, el camino anterior a la ronda 92.
+            //
+            // Las dos banderas juntas son un error y no una precedencia: quien las escribe a la vez
+            // ha entendido mal una de las dos, y elegir por él sería publicar un contrato que
+            // nadie pidió. Es el mismo criterio que `--gossip-token` con el gossip apagado.
+            let instruccion = match (
+                value(args, "--instruccion-sistema"),
+                flag(args, "--sin-instruccion"),
+            ) {
+                (Some(_), true) => {
+                    return Err("--instruccion-sistema y --sin-instruccion se contradicen".into());
+                }
+                (Some(texto), false) => Some(texto.to_owned()),
+                (None, true) => None,
+                (None, false) => Some(ingress::INSTRUCCION_SISTEMA.to_owned()),
+            };
+            if instruccion.as_deref().is_some_and(str::is_empty) {
+                return Err("--instruccion-sistema no admite un texto vacío".into());
+            }
+            ingress_config.instruccion_sistema = instruccion;
             ingress_config.skills = parse_skills(args)?;
             // Las skills por par vienen de `--ingress-seed …,skill:valor` y ganan a las del
             // modelo en `build_registry`. Sin esto, dos pares del mismo modelo compartirían

@@ -6029,18 +6029,48 @@ def _ronda_vigente() -> int:
 
 
 def _instruccion_del_arnes() -> str:
-    """La instruccion de sistema **literal** que manda el arnes de medicion (R149)."""
+    """El texto de sistema **literal** que manda el arnes, leido del fichero canonico (R149).
+
+    # Por que ya no se busca con una expresion regular en el script
+
+    Hasta la fase 1 de la ronda 92 esta funcion sacaba el texto de un `"role":"system"` escrito a
+    mano dentro de `measure-emergence.py`. Desde T18 ese literal **ya no existe**: el script lee el
+    fichero canonico con `leer_instruccion()`. Si el check siguiera buscando el literal, pasaria de
+    verde a «no se encontro la instruccion en el arnes» **por haber hecho el arreglo correcto**, que
+    es el peor modo de fallo posible en un instrumento: castiga la enmienda.
+
+    El texto se lee del disco **sin normalizar**. La huella publicada es la de los bytes exactos y
+    cualquier `.strip()` de mas aqui y de menos alli son dos contratos distintos.
+    """
+    ruta = RAIZ / "examples" / "instruccion-sistema.txt"
+    if not ruta.is_file():
+        return ""
+    return ruta.read_bytes().decode("utf-8", errors="replace")
+
+
+def _el_arnes_lo_lee() -> bool:
+    """Si el arnes lee el fichero canonico en vez de llevar el texto escrito a mano (R149)."""
     texto = _texto("scripts/measure-emergence.py")
-    encontrado = re.search(r'"role":\s*"system",\s*"content":\s*"([^"]+)"', texto)
-    return encontrado.group(1) if encontrado else ""
+    return "instruccion-sistema.txt" in texto and "leer_instruccion" in texto
 
 
 def _binario_manda_la_instruccion(instruccion: str) -> bool:
-    """Si algun fuente Rust de `hecate-node/src` contiene la instruccion (R149)."""
+    """Si el binario incluye el fichero canonico con `include_str!` (R149).
+
+    # Por que se exige `include_str!` y no la cadena suelta
+
+    Buscar el texto en el fuente admitiria una **copia** escrita a mano, y una copia es exactamente
+    lo que R149 prohíbe: el contrato se parte en dos el dia que alguien corrige una letra en una
+    sola de las copias. El `include_str!` apuntando al fichero del repositorio hace que no pueda
+    haber dos textos, porque no hay dos ficheros.
+    """
     if not instruccion:
         return False
+    patron = re.compile(
+        r'include_str!\(\s*"(?:\.\./)+examples/instruccion-sistema\.txt"\s*\)',
+    )
     for ruta in (RAIZ / "crates" / "core" / "hecate-node" / "src").rglob("*.rs"):
-        if instruccion in ruta.read_text(encoding="utf-8", errors="replace"):
+        if patron.search(ruta.read_text(encoding="utf-8", errors="replace")):
             return True
     return False
 
@@ -6072,14 +6102,19 @@ def _contrato_unico() -> bool:
     if declarada and del_arnes and declarada != del_arnes:
         problemas.append(f"el contrato dice «{declarada}» y el arnes manda «{del_arnes}»")
     if not del_arnes:
-        problemas.append("no se encontro la instruccion en scripts/measure-emergence.py")
+        problemas.append("no existe el fichero canonico examples/instruccion-sistema.txt")
     if declarada:
         huella = hashlib.sha256(declarada.encode()).hexdigest()
         if str(contrato.get("sha256") or "") != huella:
             problemas.append("el `sha256` publicado no es el de la instruccion declarada")
         if not _binario_manda_la_instruccion(declarada):
             problemas.append(
-                "el binario NO contiene la instruccion: el contrato sigue partido en dos (R83)"
+                "el binario NO incluye el fichero canonico con `include_str!`: el contrato sigue "
+                "partido en dos (R83)"
+            )
+        if not _el_arnes_lo_lee():
+            problemas.append(
+                "el arnes no lee el fichero canonico: sigue con el texto escrito a mano (R149)"
             )
     consumidores = contrato.get("consumidores") or []
     if len(consumidores) < 2:

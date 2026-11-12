@@ -392,7 +392,7 @@
    "id": "T18",
    "fase": 2,
    "titulo": "La constante en el sitio elegido",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "crates/core/hecate-node/src/ingress.rs",
    "comando": "",
    "estimado_h": 1.5
@@ -401,7 +401,7 @@
    "id": "T19",
    "fase": 2,
    "titulo": "La insercion en el camino de la peticion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "crates/core/hecate-node/src/ingress.rs",
    "comando": "",
    "estimado_h": 2.0
@@ -410,7 +410,7 @@
    "id": "T20",
    "fase": 2,
    "titulo": "La bandera de configuracion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "crates/core/hecate-node/src/main.rs",
    "comando": "",
    "estimado_h": 1.5
@@ -419,7 +419,7 @@
    "id": "T21",
    "fase": 2,
    "titulo": "El valor por defecto",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "crates/core/hecate-node/src/main.rs",
    "comando": "",
    "estimado_h": 0.5
@@ -428,7 +428,7 @@
    "id": "T22",
    "fase": 2,
    "titulo": "/health lo publica",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "crates/core/hecate-node/src/ingress.rs",
    "comando": "",
    "estimado_h": 1.0
@@ -437,7 +437,7 @@
    "id": "T23",
    "fase": 2,
    "titulo": "El test unitario de la composicion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "crates/core/hecate-node/src/ingress.rs",
    "comando": "",
    "estimado_h": 1.0
@@ -446,7 +446,7 @@
    "id": "T24",
    "fase": 2,
    "titulo": "El test de integracion de R151",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "crates/core/hecate-node/tests/instruccion_generacion.rs",
    "comando": "",
    "estimado_h": 1.5
@@ -455,7 +455,7 @@
    "id": "T25",
    "fase": 2,
    "titulo": "El test negativo",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "crates/core/hecate-node/tests/instruccion_generacion.rs",
    "comando": "",
    "estimado_h": 0.5

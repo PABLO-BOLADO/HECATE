@@ -88,6 +88,22 @@ impl BackendKind {
 pub struct CompletionRequest {
     /// Texto de entrada.
     pub prompt: String,
+    /// Mensaje de sistema con el que se le pide al modelo **que responda** (R149).
+    ///
+    /// `None` deja la petición en el camino antiguo: se manda el `prompt` a `/completion`, que es
+    /// un endpoint de **continuación de texto**, y el modelo sigue escribiendo lo que parezca. Eso
+    /// es lo que hacía el producto hasta la ronda 92 y por eso el modelo llenaba el tope de tokens
+    /// sin contestar a nada.
+    ///
+    /// `Some` cambia el dialecto: el cuerpo se construye como una **plantilla de chat** con un
+    /// mensaje de sistema y otro de usuario. La diferencia no es cosmética — está medida: la misma
+    /// tarea, con el mismo modelo, devolvía una continuación en bucle por el primer camino y la
+    /// respuesta correcta en 6 tokens por el segundo.
+    ///
+    /// Que sea opcional es lo que permite el A/B de R3 con **el mismo binario**: la bandera decide,
+    /// no la compilación.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub system: Option<String>,
     /// Tokens nuevos que se piden como máximo.
     pub max_tokens: u32,
     /// Temperatura de muestreo; `0.0` = greedy.
@@ -97,15 +113,29 @@ pub struct CompletionRequest {
 }
 
 impl CompletionRequest {
-    /// Petición greedily con un límite de tokens.
+    /// Petición greedily con un límite de tokens, **sin** mensaje de sistema.
     #[must_use]
     pub fn greedy(prompt: impl Into<String>, max_tokens: u32) -> Self {
         Self {
             prompt: prompt.into(),
+            system: None,
             max_tokens,
             temperature: 0.0,
             seed: None,
         }
+    }
+
+    /// La misma petición pidiendo al modelo que responda, con este mensaje de sistema.
+    #[must_use]
+    pub fn con_sistema(mut self, sistema: Option<&str>) -> Self {
+        self.system = sistema.map(str::to_owned);
+        self
+    }
+
+    /// Si la petición va por plantilla de chat o por continuación de texto.
+    #[must_use]
+    pub const fn pide_plantilla_de_chat(&self) -> bool {
+        self.system.is_some()
     }
 }
 

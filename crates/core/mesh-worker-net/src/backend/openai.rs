@@ -87,9 +87,17 @@ impl OpenAiCompatible {
 
     fn payload(&self, request: &CompletionRequest) -> serde_json::Value {
         let mut body = if self.chat {
+            // El mensaje de sistema viaja **delante** del de usuario cuando lo hay (R149). Sin él
+            // el modelo recibe una frase suelta y la continúa; con él recibe una conversación y
+            // contesta. Es el mismo texto que publica `/health` y el que mide el arnés: uno solo.
+            let mut mensajes = Vec::with_capacity(2);
+            if let Some(sistema) = request.system.as_deref() {
+                mensajes.push(serde_json::json!({ "role": "system", "content": sistema }));
+            }
+            mensajes.push(serde_json::json!({ "role": "user", "content": request.prompt }));
             serde_json::json!({
                 "model": self.model,
-                "messages": [{ "role": "user", "content": request.prompt }],
+                "messages": mensajes,
                 "max_tokens": request.max_tokens,
                 "temperature": request.temperature,
             })

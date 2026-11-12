@@ -42,6 +42,68 @@ impl LlamaCpp {
     pub fn route(&self) -> &str {
         &self.endpoint.path
     }
+
+    /// La ruta de chat del mismo servidor, derivada de la de continuación.
+    ///
+    /// `llama-server` sirve las dos cosas en el mismo puerto: `/completion` continúa texto y
+    /// `/v1/chat/completions` aplica la **plantilla de chat del modelo**. El endpoint del adaptador
+    /// apunta a la primera, así que aquí se cambia sólo el camino y se conserva host y puerto.
+    fn endpoint_de_chat(&self) -> Endpoint {
+        let mut endpoint = self.endpoint.clone();
+        endpoint.path = String::from("/v1/chat/completions");
+        endpoint
+    }
+
+    /// Pide la respuesta con la plantilla de chat del modelo (R149).
+    ///
+    /// # Por qué esto no es «prepender la instrucción al `prompt`»
+    ///
+    /// Medido en la ronda 92: anteponer el texto al `prompt` y mandarlo a `/completion` **empeora**
+    /// el resultado — el modelo gasta el tope de tokens repitiendo la última frase de la
+    /// instrucción. Lo que hace que conteste es que la petición llegue como una **conversación**: la
+    /// plantilla del modelo inserta los turnos y el modelo sabe que le toca responder. La medición
+    /// manda sobre el enunciado del ticket, que sugería lo otro.
+    async fn complete_con_plantilla(
+        &self,
+        request: &CompletionRequest,
+    ) -> Result<CompletionResponse, BackendError> {
+        let sistema = request.system.as_deref().unwrap_or_default();
+        let mut body = serde_json::json!({
+            "messages": [
+                { "role": "system", "content": sistema },
+                { "role": "user", "content": request.prompt },
+            ],
+            "max_tokens": request.max_tokens,
+            "temperature": request.temperature,
+            "stream": false,
+        });
+        if let Some(seed) = request.seed {
+            body["seed"] = serde_json::json!(seed);
+        }
+        let response = post_json(&self.endpoint_de_chat(), &body.to_string(), self.timeout).await?;
+        if !response.is_success() {
+            return Err(BackendError::Engine {
+                status: response.status,
+                body: response.body,
+            });
+        }
+        let parsed: ChatResponse = serde_json::from_str(&response.body).map_err(|error| {
+            BackendError::Protocol(format!("respuesta de chat de llama.cpp: {error}"))
+        })?;
+        let text = parsed
+            .choices
+            .first()
+            .map(|eleccion| eleccion.message.content.clone())
+            .unwrap_or_default();
+        let tokens = parsed.usage.as_ref().and_then(|uso| uso.completion_tokens);
+        // `llama-server` no publica `timings` en el dialecto de chat; el reloj lo pone quien llama.
+        Ok(CompletionResponse {
+            text,
+            tokens,
+            latency_ms: None,
+            backend: BackendKind::LlamaCpp,
+        })
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -60,6 +122,36 @@ struct LlamaTimings {
     predicted_ms: Option<f64>,
 }
 
+/// Respuesta del dialecto de chat de `llama-server` (`/v1/chat/completions`).
+///
+/// Los campos son opcionales todos: el servidor devuelve `usage` sólo si se le pide, y una
+/// respuesta sin `usage` no es un error — es una respuesta sin recuento de tokens, que es distinto.
+/// Tratar la falta de `usage` como fallo obligaría a pedir siempre lo que a veces no hace falta.
+#[derive(Debug, Deserialize)]
+struct ChatResponse {
+    #[serde(default)]
+    choices: Vec<ChatChoice>,
+    #[serde(default)]
+    usage: Option<ChatUsage>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ChatChoice {
+    message: ChatMessage,
+}
+
+#[derive(Debug, Deserialize)]
+struct ChatMessage {
+    #[serde(default)]
+    content: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct ChatUsage {
+    #[serde(default)]
+    completion_tokens: Option<u32>,
+}
+
 #[async_trait]
 impl InferenceBackend for LlamaCpp {
     fn kind(&self) -> BackendKind {
@@ -74,6 +166,9 @@ impl InferenceBackend for LlamaCpp {
         &self,
         request: CompletionRequest,
     ) -> Result<CompletionResponse, BackendError> {
+        if request.pide_plantilla_de_chat() {
+            return self.complete_con_plantilla(&request).await;
+        }
         let mut body = serde_json::json!({
             "prompt": request.prompt,
             "n_predict": request.max_tokens,
