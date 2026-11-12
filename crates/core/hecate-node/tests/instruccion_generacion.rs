@@ -315,6 +315,8 @@ fn pide(port: u16, enunciado: &str) -> (u16, String) {
 fn pide_hasta_200(port: u16, enunciado: &str) -> String {
     let limite = Instant::now() + Duration::from_secs(20);
     let mut intento = 0_usize;
+    // El bucle es `loop` con salida explicita y no `while`: `clippy::pedantic` con `-D warnings`
+    // prefiere `loop` cuando la condicion se calcula dentro, y aqui el limite depende del reloj.
     loop {
         intento += 1;
         let (estado, cuerpo) = pide(port, enunciado);
@@ -324,12 +326,13 @@ fn pide_hasta_200(port: u16, enunciado: &str) -> String {
             }
             return cuerpo;
         }
-        if estado < 500 || Instant::now() > limite {
-            panic!(
-                "el nodo no atendio la peticion: estado {estado} tras {intento} intento(s); \
-                 cuerpo: {cuerpo}"
-            );
-        }
+        // Reintentar solo tiene sentido con 5xx: un 4xx es una peticion mal formada y repetirla
+        // daria el mismo 4xx veinte segundos despues.
+        assert!(
+            estado >= 500 && Instant::now() <= limite,
+            "el nodo no atendio la peticion: estado {estado} tras {intento} intento(s); \
+             cuerpo: {cuerpo}"
+        );
         std::thread::sleep(Duration::from_millis(100));
     }
 }
