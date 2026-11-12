@@ -1,0 +1,76 @@
+{
+ "generado_por": "scripts/analiza-latencia-v92.py",
+ "ronda": 92,
+ "fase": 4,
+ "generaciones_nuevas": 0,
+ "reusa": "examples\\binario-v92.json",
+ "regla": "R126 + R139 + R152 · se declara la resolucion antes de afirmar nada",
+ "protocolo": {
+  "repeticiones_por_tarea": 1,
+  "tareas_por_configuracion": 20,
+  "muestras_por_configuracion": 20,
+  "sesion": "una sola, motor vivo, las dos configuraciones seguidas (R3)",
+  "percentil": "interpolacion lineal sobre la lista ordenada",
+  "nota": "R139 pide cinco repeticiones cuando la resolucion no alcanza. Aqui se publica la resolucion calculada: si la delta minima detectable es mayor que la diferencia medida, la diferencia no se afirma"
+ },
+ "por_configuracion": {
+  "con_instruccion": {
+   "latencia": {
+    "n": 20,
+    "min_ms": 168.561,
+    "max_ms": 5579.365,
+    "p50_ms": 771.079,
+    "p90_ms": 5271.619,
+    "media_ms": 1810.093,
+    "desviacion_ms": 1973.053,
+    "rango_relativo_pct": 701.719,
+    "delta_minima_detectable_ms": 5410.804
+   },
+   "tokens": {
+    "p50": 11.5,
+    "media": 31.3,
+    "min": 2.0,
+    "max": 96.0
+   },
+   "ley": {
+    "pendiente_ms_por_token": 55.7081,
+    "ordenada_ms": 66.429,
+    "r2": 0.9988
+   }
+  },
+  "sin_instruccion": {
+   "latencia": {
+    "n": 20,
+    "min_ms": 4925.605,
+    "max_ms": 5967.476,
+    "p50_ms": 5478.883,
+    "p90_ms": 5920.041,
+    "media_ms": 5494.884,
+    "desviacion_ms": 273.551,
+    "rango_relativo_pct": 19.016,
+    "delta_minima_detectable_ms": 1041.871
+   },
+   "tokens": {
+    "p50": 96.0,
+    "media": 95.6,
+    "min": 88.0,
+    "max": 96.0
+   },
+   "ley": {
+    "pendiente_ms_por_token": 74.9052,
+    "ordenada_ms": -1666.049,
+    "r2": 0.2399
+   }
+  }
+ },
+ "P3": {
+  "prediccion": "latencia_p50 sube de 0.1342 a >= 0.59",
+  "antes_publicado": 0.1342,
+  "latencia_p50_con_ms": 771.079,
+  "latencia_p50_sin_ms": 5478.883,
+  "cociente_medido": 7.1055,
+  "veredicto": "no_contrastable_en_unidades_de_la_formula",
+  "por_que": "P3 esta escrita en las unidades normalizadas de la formula, que salen de dividir por el suelo del motor. Lo que esta fase puede medir sin ese suelo es el cociente sin/con = 7.105, y el cociente es la misma palanca leida al reves: mas cociente es mas ganancia. La conversion a las unidades de la formula es la fase 7, donde se re-miden los seis items juntos (R152)",
+  "resolucion_del_instrumento_ms": 5410.804
+ }
+}

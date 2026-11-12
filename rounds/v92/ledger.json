@@ -125,11 +125,11 @@
     "T42",
     "T43"
    ],
-   "estado": "no_iniciada",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v92.md",
    "verificado_con": "python scripts/check-fase.py 4 && python scripts/check-constancia.py",
    "est_h": 9.0,
-   "real_h": null,
+   "real_h": 1.0,
    "sha": ""
   },
   {
@@ -545,7 +545,7 @@
    "id": "T35",
    "fase": 4,
    "titulo": "El protocolo (R139)",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/protocolo-latencia-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -554,7 +554,7 @@
    "id": "T36",
    "fase": 4,
    "titulo": "La latencia con instruccion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/latencia-v92.json",
    "comando": "",
    "estimado_h": 1.5
@@ -563,7 +563,7 @@
    "id": "T37",
    "fase": 4,
    "titulo": "La latencia sin instruccion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/latencia-v92.json",
    "comando": "",
    "estimado_h": 1.5
@@ -572,7 +572,7 @@
    "id": "T38",
    "fase": 4,
    "titulo": "Los tokens con instruccion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/latencia-v92.json",
    "comando": "",
    "estimado_h": 0.5
@@ -581,7 +581,7 @@
    "id": "T39",
    "fase": 4,
    "titulo": "Los tokens sin instruccion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/latencia-v92.json",
    "comando": "",
    "estimado_h": 0.5
@@ -590,7 +590,7 @@
    "id": "T40",
    "fase": 4,
    "titulo": "Contraste de P3",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -599,7 +599,7 @@
    "id": "T41",
    "fase": 4,
    "titulo": "La ley de latencia, reajustada",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/latencia-v92.json",
    "comando": "",
    "estimado_h": 1.0
@@ -608,7 +608,7 @@
    "id": "T42",
    "fase": 4,
    "titulo": "examples/latencia-v92.json completo",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/latencia-v92.json",
    "comando": "",
    "estimado_h": 1.0
@@ -617,7 +617,7 @@
    "id": "T43",
    "fase": 4,
    "titulo": "Consolidar fase 4",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
