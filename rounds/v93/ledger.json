@@ -28,7 +28,7 @@
   7
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
- "siguiente_fase": 1,
+ "siguiente_fase": 3,
  "fases": [
   {
    "id": 0,
@@ -64,12 +64,12 @@
     "T16",
     "T17"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 1 && python scripts/check-constancia.py",
    "est_h": 6.5,
-   "real_h": null,
-   "sha": null
+   "real_h": 2.0,
+   "sha": "cf9156d"
   },
   {
    "id": 2,
@@ -85,12 +85,12 @@
     "T25",
     "T26"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 2 && python scripts/check-constancia.py",
    "est_h": 6.5,
-   "real_h": null,
-   "sha": null
+   "real_h": 1.5,
+   "sha": "bae90f9"
   },
   {
    "id": 3,
@@ -321,153 +321,153 @@
    "id": "T10",
    "fase": 1,
    "titulo": "El contrato de la ronda 92: que declara y que deja fuera",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 1",
+   "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.5
   },
   {
    "id": "T11",
    "fase": 1,
    "titulo": "El tope de max_tokens de la ronda 92, leido del binario",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 1",
+   "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.5
   },
   {
    "id": "T12",
    "fase": 1,
    "titulo": "finish_reason no esta en el volcado: el corte es invisible",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 1",
+   "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
   {
    "id": "T13",
    "fase": 1,
    "titulo": "build-contrato-v93.py con los tres parametros y su sha256_conjunto",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 1",
+   "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.5
   },
   {
    "id": "T14",
    "fase": 1,
    "titulo": "La plantilla como tercer parametro, no como detalle del arnes",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 1",
+   "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
   {
    "id": "T15",
    "fase": 1,
    "titulo": "El tope nuevo y su justificacion en tokens por tarea",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 1",
+   "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
   {
    "id": "T16",
    "fase": 1,
    "titulo": "El arnes publica finish_reason en cada respuesta",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 1",
+   "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
   },
   {
    "id": "T17",
    "fase": 1,
    "titulo": "examples/contrato-generacion-v93.json con su huella",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 1",
+   "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
   {
    "id": "T18",
    "fase": 2,
    "titulo": "La constante pasa a META_THROUGHPUT_TOKENS_S",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 2",
+   "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.5
   },
   {
    "id": "T19",
    "fase": 2,
    "titulo": "El estado del item con la misma unidad arriba y abajo",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 2",
+   "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.75
   },
   {
    "id": "T20",
    "fase": 2,
    "titulo": "El factor 31,25 recalculado desde el artefacto, no citado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 2",
+   "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
   },
   {
    "id": "T21",
    "fase": 2,
    "titulo": "La correccion del enunciado: 17,2259 es una corrida, 17,2919 el agregado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 2",
+   "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.5
   },
   {
    "id": "T22",
    "fase": 2,
    "titulo": "Campo unidad en los 25 items de compute-capacity.py --json",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 2",
+   "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.25
   },
   {
    "id": "T23",
    "fase": 2,
    "titulo": "examples/throughput-v93.json con la conversion completa",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 2",
+   "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.75
   },
   {
    "id": "T24",
    "fase": 2,
    "titulo": "P1 contrastada contra la banda 0,4323 +- 0,02",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 2",
+   "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.5
   },
   {
    "id": "T25",
    "fase": 2,
    "titulo": "La capacidad con la unidad corregida, medida",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 2",
+   "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.75
   },
   {
    "id": "T26",
    "fase": 2,
    "titulo": "ADR 0200 cerrado con la cifra y la subida publicadas",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 2",
+   "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.5
   },
   {
