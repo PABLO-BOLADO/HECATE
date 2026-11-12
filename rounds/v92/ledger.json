@@ -150,7 +150,7 @@
    "verificado_con": "python scripts/check-fase.py 5 && python scripts/check-constancia.py",
    "est_h": 7.0,
    "real_h": 1.0,
-   "sha": ""
+   "sha": "af7ff9a"
   },
   {
    "id": 6,
