@@ -29,7 +29,7 @@ escribe: se deriva.
 | fase | tickets | trabajo | est. h | real h | sha | preflight (ms) |
 | --- | ---: | --- | ---: | ---: | --- | ---: |
 | **Fase 0** | 9 | baseline, 4 ADR, 5 reglas nuevas, gate 132, ledger y traspaso | 7,0 | 2,0 | `d065aaa` | 7 121 |
-| **Fase 1** | 8 | los tres contratos de generación, caracterizados | 6,0 | — | — | — |
+| **Fase 1** | 8 | los tres contratos de generación, caracterizados | 6,0 | 1,5 | `5f1514d` | 2 940 |
 | **Fase 2** | 9 | el cableado de la instrucción en Rust y sus tests | 10,0 | — | — | — |
 | **Fase 3** | 8 | extremo a extremo con 40 generaciones | 8,0 | — | — | — |
 | **Fase 4** | 9 | latencia y tokens desde el binario | 9,0 | — | — | — |

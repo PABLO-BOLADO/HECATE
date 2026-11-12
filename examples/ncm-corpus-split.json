@@ -2195,7 +2195,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v92.md",
-      "sha256": "3441d5aea21f1ecd72b7d7fda2f3b91bdb6e19b5cf95b10d32d08657ff324e61",
+      "sha256": "d59b2c1366a9ac986ad7f1fc776f7aed25965717f62845fdd3f5f9636f76377d",
       "cubo": 38
     },
     {
@@ -3525,7 +3525,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "897937c0fa10a94e7e99f6805f9391587196c0b7ef40f4f14cc2eadbaedde796",
+      "sha256": "841e517a270347f7edb79cecf6f7e63f874f676336f127fb984c266acd094088",
       "cubo": 28
     },
     {
