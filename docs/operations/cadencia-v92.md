@@ -77,6 +77,9 @@ pasó en esta misma ronda con cuatro documentos de la ronda 91 cuyos separadores
 forma estándar `| --- |`, que **R141** y **R147** no cuentan porque buscan `startswith("|---")`. La
 puerta tarda 25–45 min en decirlo; el preflight, 7 s en no verlo.
 
+> **Actualización (ADR 0196).** Los dos contadores se arreglaron: `_es_separador_de_tabla` acepta las
+> dos formas y mantiene el umbral. El formateador externo ya no puede tumbar el push.
+
 ## El candado del push, y su falso positivo
 
 `push-lock.sh` toma `.push-lock/` con su `pid` y comprueba si el dueño vive con `kill -0`. **Bajo MSYS,

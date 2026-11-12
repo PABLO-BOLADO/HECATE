@@ -969,7 +969,7 @@
    "fase": 9,
    "titulo": "ADR 0196 · decision de release",
    "estado": "no_iniciado",
-   "artefacto": "docs/adr/0196-release-decision.md",
+   "artefacto": "docs/adr/0197-release-decision.md",
    "comando": "",
    "estimado_h": 1.5
   },

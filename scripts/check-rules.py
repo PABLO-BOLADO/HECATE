@@ -5603,6 +5603,36 @@ def _consulta_adaptativa() -> bool:
     return True
 
 
+def _es_separador_de_tabla(linea: str) -> bool:
+    """Si la linea es el separador de una tabla markdown, **en cualquiera de sus dos formas**.
+
+    # El defecto que esto cierra, medido dos veces en la ronda 92
+
+    Los contadores de R141 y R147 hacian `linea.startswith("|---")`, que solo reconoce la forma
+    **no estandar** `|---| ---: |`. La forma estandar de markdown es `| --- | ---: |`, con espacios,
+    y cualquier formateador de tablas la normaliza a ella. Resultado medido: cuatro documentos de la
+    ronda 91 y tres de la ronda 92 pasaron de contar 4 tablas a contar **0** sin que cambiara una
+    sola palabra de contenido, y el push murio con «0 tablas, R141 pide cuatro».
+
+    Un contador que mide **el estilo del separador** y no la existencia de la tabla no comprueba lo
+    que su regla dice. Esto no relaja el umbral (siguen siendo cuatro tablas): hace que la cuenta
+    sea la cuenta de tablas de verdad.
+
+    Criterio: una linea cuyos unicos caracteres no blancos son `|`, `-` y `:`, que lleva al menos un
+    `-` y al menos un `|`. Eso acepta las dos formas y **sigue rechazando** prosa, encabezados y
+    listas.
+    """
+    limpia = linea.strip()
+    if "|" not in limpia or "-" not in limpia:
+        return False
+    return all(caracter in "|-: " for caracter in limpia)
+
+
+def _tablas(doc: str) -> int:
+    """Cuantas tablas markdown tiene un documento, contando sus separadores."""
+    return sum(1 for linea in doc.splitlines() if _es_separador_de_tabla(linea))
+
+
 def _hardware_decision() -> bool:
     """El camino al hardware se decide con cifra, en un documento con cuatro tablas (R141).
 
@@ -5631,7 +5661,7 @@ def _hardware_decision() -> bool:
     )
     if not any(verbo in plano for verbo in ("comprar", "no comprar", "esperar")):
         problemas.append("no hay recomendacion explicita (comprar / no comprar / esperar)")
-    tablas = sum(1 for linea in doc.splitlines() if linea.startswith("|---"))
+    tablas = _tablas(doc)
     if tablas < 4:
         problemas.append(f"{tablas} tablas, R141 pide cuatro")
     if problemas:
@@ -5915,7 +5945,7 @@ def _techo_recalculado() -> bool:
     # Una tabla de verdad, no la palabra «margenes» dentro de una frase: la primera version de este
     # check se ponia roja con «Sin margenes ni nada» porque `margen` casa **dentro** de «margenes»,
     # y un documento que solo dijera «los margenes han cambiado» habria pasado sin publicar ni uno.
-    tablas = sum(1 for linea in doc.splitlines() if linea.startswith("|---"))
+    tablas = _tablas(doc)
     if tablas < 1:
         problemas.append(
             f"{tablas} tablas: el techo se publica como tabla de margenes, no como prosa"

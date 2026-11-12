@@ -11,7 +11,7 @@
 ## 1 · Estado del repositorio, verificado
 
 | comprobación | esperado por el prompt | medido | ¿coincide? |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `git describe --tags` | `v4.3.9` | `v4.3.9` | **sí** |
 | `git rev-parse HEAD` | `bf546a7…` | `bf546a7c36188029aacafe761f7a7b7b2d81f254` | **sí** |
 | `git rev-parse 'v4.3.9^{commit}'` | igual que `HEAD` | `bf546a7c36188029aacafe761f7a7b7b2d81f254` | **sí** |
@@ -28,7 +28,7 @@ con su medida, porque un árbol sucio al arrancar es un hecho de la ronda y no u
 Se leen del JSON, no se copian del enunciado. Las seis del §2.1 del prompt **coinciden todas**:
 
 | cifra | prompt | `metrics.json` |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `rust_tests` | 1413 (1407 + 6 ignorados) | **1413** = `rust_tests_run_default` 1407 + `rust_tests_ignored` 6 |
 | `python_tests` | 927 | **927** |
 | `verify_steps` | 127 · 122 sin Rust | **127** · **`verify_steps_without_rust` 122** |
@@ -48,7 +48,7 @@ Y las dos que no están en el enunciado pero gobiernan la ronda: `control_plane_
 ```
 
 | cifra | valor |
-|---|---:|
+| --- | ---: |
 | capacidad vigente | **63,46** |
 | con los umbrales de `v4.1.0` (R90) | **56,55** |
 | base de R38 | **68,92** |
@@ -75,7 +75,7 @@ CONFIRMADO: el binario no la manda
 La instrucción literal, con su huella:
 
 | campo | valor |
-|---|---|
+| --- | --- |
 | instrucción | `Responde de forma breve y directa.` |
 | longitud | **34** caracteres |
 | `sha256` (sin salto final) | `ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2` |
@@ -85,7 +85,7 @@ La instrucción literal, con su huella:
 Y el coste de esa divergencia, en tokens por tarea:
 
 | | tokens/tarea | fuente |
-|---|---:|---|
+| --- | ---: | --- |
 | el banco (con la instrucción) | **20,21** | `measure-emergence.py`, generación del banco de 140 |
 | el producto (sin ella) | **62,12** | `examples/latencia-v91.json`, brazo A |
 | cociente | **3,07×** | 62,12 / 20,21 |
@@ -102,7 +102,7 @@ código, no en los documentos*— con una instrucción en lugar de un módulo.
 Leídos de `compute-capacity.py --json`, no de memoria:
 
 | ítem | peso | estado | aporta | **margen** |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | `latencia_p50` | 0,06 | 0,134180 | 0,008051 | **5,1949** |
 | `tokens_por_tarea` | 0,03 | 0,241468 | 0,007244 | **2,2756** |
 | `throughput` | 0,02 | 0,235000 | 0,004700 | **1,5300** |
@@ -128,7 +128,7 @@ Y el neto con el coste en calidad, que es lo que de verdad se cobra: `9,0005 −
 Estas siete se escriben **antes** de tocar el binario. Ninguna se reescribe después.
 
 | # | predicción | criterio de falsación |
-|---|---|---|
+| --- | --- | --- |
 | **P1** | el binario con la instrucción baja de **62,12 a ≤ 20** tokens/tarea | > 30 → la instrucción no gobierna el motor y la palanca no existe |
 | **P2** | el cumplimiento del formato en el binario es **≥ 85 %** | < 70 % → el motor ignora la instrucción y R149 no se puede cumplir |
 | **P3** | `latencia_p50` sube de 0,1342 a **≥ 0,59** | < 0,30 → la latencia no sigue a los tokens y R153 se falsa |
@@ -158,7 +158,7 @@ un separador): **0 y 0**.
 Pero eso ponía dos pasos de la puerta en rojo:
 
 | regla | documento | qué decía |
-|---|---|---|
+| --- | --- | --- |
 | **R141** (`verify.sh:1557`) | `hardware-decision-v90.md` | `0 tablas, R141 pide cuatro` |
 | **R147** (`verify.sh:1607`) | `techo-v91.md` | `0 tablas: el techo se publica como tabla de margenes` |
 
@@ -167,6 +167,11 @@ Pero eso ponía dos pasos de la puerta en rojo:
 ```python
 tablas = sum(1 for linea in doc.splitlines() if linea.startswith("|---"))
 ```
+
+> **Actualización (2026-11-12, ADR 0196).** El contador **se ha arreglado**: ahora cuenta tablas en
+> cualquiera de las dos formas del separador (`_es_separador_de_tabla` en `scripts/check-rules.py`).
+> El umbral no se movió: siguen siendo cuatro. Lo de arriba se conserva porque es el registro de qué
+> pasó al abrir la ronda, y **volvió a pasar** al empujar la fase 1.
 
 Eso cuenta la forma **no estándar** `|---|` y **no ve** `| --- |`, que es la estándar. El instrumento
 mide **el estilo del separador, no la existencia de la tabla**: un documento correcto escrito en
@@ -197,7 +202,7 @@ una antigüedad declarada que caduca en silencio: el mismo defecto que la ronda 
 de los tres ítems de la palanca **los dos campos se contradicen**:
 
 | campo | `latencia_p50` y `tokens_por_tarea` |
-|---|---|
+| --- | --- |
 | `fuente` | `examples/latencia-v91.json -> brazo A (producto) …, cobrado por V90-1 (ADR 0190)` |
 | `instrumento_de_la_fuente` | `generacion original de la v3.6.0, NO repetida` |
 | `rondas_de_antiguedad` | **39** |
@@ -230,7 +235,7 @@ Se publica la errata y **no se reescribe el prompt**: es un documento fechado.
 ## 8 · Lo que esta ronda cobra y lo que no
 
 | bloque | margen | se paga con | ¿esta ronda? |
-|---|---:|---|---|
+| --- | ---: | --- | --- |
 | `latencia_p50` + `tokens_por_tarea` | **7,4705** | la instrucción de sistema en `ingress.rs` | **sí** (fases 2–4) |
 | `throughput` | **1,5300** | R153: medirlo con el protocolo de la latencia | **sí** (fase 5) |
 | coste en `calidad_del_banco` | **−0,42** | la nota de las respuestas cortas | **sí** (fase 6) |

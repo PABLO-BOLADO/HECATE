@@ -70,6 +70,9 @@ constante. Eso arregla, para esta regla, el defecto que el baseline encontró en
 Cuatro documentos de la ronda 91 con **11 separadores de tabla** normalizados a `| --- |` y **cero
 líneas de contenido**. Puso **R141** y **R147** en rojo, porque ambas cuentan tablas con
 `linea.startswith("|---")`: mide el **estilo** del separador, no la existencia de la tabla.
+
+> **Actualización (ADR 0196, misma ronda).** El contador se arregló después: cuenta tablas en las dos
+> formas del separador, con el umbral intacto. Se deja el registro de lo que se encontró al abrir.
 **Revertidos** (cero contenido perdido, `HEAD` sin moverse). La fragilidad queda declarada: cualquier
 formateador de markdown deja la puerta roja sin tocar una palabra, y `preflight.sh` no lo ve porque
 solo corre las 12 reglas básicas — el fallo aparece en el push.
