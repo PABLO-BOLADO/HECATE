@@ -2,7 +2,7 @@
  "generado_por": "scripts/build-capacity-contratos-v92.py",
  "ronda": 92,
  "regla": "R152 · los items de un mismo contrato se re-miden juntos o no se cobra ninguno",
- "capacidad": 63.46,
+ "capacidad": 68.23,
  "contratos_distintos": true,
  "contratos_de_generacion": [
   "v91-continuacion",
@@ -13,7 +13,7 @@
   {
    "clave": "calidad_del_banco",
    "peso": 0.04,
-   "aporta": 0.02258,
+   "aporta": 0.020196,
    "contrato_de_generacion": "v92-chat"
   },
   {
@@ -55,13 +55,13 @@
   {
    "clave": "tokens_por_tarea",
    "peso": 0.03,
-   "aporta": 0.007244,
+   "aporta": 0.015734,
    "contrato_de_generacion": "v92-chat"
   },
   {
    "clave": "latencia_p50",
    "peso": 0.06,
-   "aporta": 0.008051,
+   "aporta": 0.06,
    "contrato_de_generacion": "v92-chat"
   },
   {
@@ -109,13 +109,13 @@
   {
    "clave": "throughput",
    "peso": 0.02,
-   "aporta": 0.0047,
+   "aporta": 0.000277,
    "contrato_de_generacion": "v92-chat"
   },
   {
    "clave": "acierto_del_banco",
    "peso": 0.02,
-   "aporta": 0.012898,
+   "aporta": 0.007,
    "contrato_de_generacion": "v92-chat"
   },
   {
@@ -175,7 +175,7 @@
   {
    "contrato": "v92-chat",
    "items": 6,
-   "capacidad": 7.2615
+   "capacidad": 12.0349
   }
  ],
  "nota_no_aplica": "`no_aplica` no es un tercer contrato: es la ausencia de contrato de generacion. Los items que no se miden generando no pueden mezclar dos sistemas, y contarlos como contrato distinto impediria publicar la cifra para siempre"

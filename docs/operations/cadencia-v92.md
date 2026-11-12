@@ -36,7 +36,7 @@ escribe: se deriva.
 | **Fase 5** | 8 | el `throughput` con el protocolo de la latencia | 7,0 | 1,0 | — | — |
 | **Fase 6** | 9 | la curva desde el binario, 83 generaciones | 9,0 | 0,6 | — | 516 |
 | **Fase 7** | 8 | los seis items del contrato, re-medidos juntos | 8,0 | 0,5 | — | 409 |
-| **Fase 8** | 8 | los ejes, la capacidad y el tablero | 7,0 | — | — | — |
+| **Fase 8** | 8 | los ejes, la capacidad y el tablero | 7,0 | 0,4 | — | 170 |
 | **Fase 9** | 8 | el techo, el hardware y el release | 7,0 | — | — | — |
 | **total** | **84** | **10 commits · 10 pushes** | **78,0** | en curso | | |
 

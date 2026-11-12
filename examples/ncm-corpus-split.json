@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 715,
-    "validacion": 79,
+    "train": 717,
+    "validacion": 80,
     "test": 16
   },
   "train": [
@@ -2195,7 +2195,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v92.md",
-      "sha256": "5abfcfe7e71805174e52adb2dfed5330093af4818dfabd45d3e4d2f1025f060a",
+      "sha256": "2c2412cce19073e1fc5fc320f0ed3750118ab26bc77f9a221beddf44b46737fe",
       "cubo": 38
     },
     {
@@ -2819,6 +2819,11 @@
       "cubo": 12
     },
     {
+      "ruta": "docs/operations/fase-8-closures-v92.md",
+      "sha256": "7eb914625f67b714f4781fd563137c6b115148a635be7b661c72260a48e34f4d",
+      "cubo": 41
+    },
+    {
       "ruta": "docs/operations/formato-corto-v91.md",
       "sha256": "67bbd403b0eb0a76c1df5cc393482a702fa0bf14f6eee938cf75309938fcf681",
       "cubo": 94
@@ -3282,6 +3287,11 @@
       "ruta": "docs/operations/tablero-v90.md",
       "sha256": "ccd29057a514cffefcf01e5ff37b38e779b13162412c1f76f3335756b954a3fa",
       "cubo": 91
+    },
+    {
+      "ruta": "docs/operations/tablero-v92.md",
+      "sha256": "a63c0ad74b56cb8b9fb4770f7b643efeadf283f71d08f9920cefcb7ca40f28b1",
+      "cubo": 33
     },
     {
       "ruta": "docs/operations/techo-v91.md",
@@ -3804,6 +3814,11 @@
       "ruta": "docs/benchmarks/manifestacion-v89.md",
       "sha256": "a7a927e1ee31e6dfee8ac567e3ff45fb719294680723162b4225ef03a47216f2",
       "cubo": 87
+    },
+    {
+      "ruta": "docs/benchmarks/manifestacion-v92.md",
+      "sha256": "ca1c3d60ad962bef61e1ed8d585f8d73a8d65ae412ccfe6151db9a31f5be4049",
+      "cubo": 84
     },
     {
       "ruta": "docs/benchmarks/ncm-head-v2-training.md",

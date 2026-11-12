@@ -20,5 +20,8 @@
   "matematicas"
  ],
  "valor": 0.2,
- "hueco_declarado": "Las categorias donde el metodo no resuelve nada **no se rellenan**: quedan en 0 y el valor del eje lo paga. Es el mismo criterio que la ronda 88 aplico a coherencia."
+ "hueco_declarado": "Las categorias donde el metodo no resuelve nada **no se rellenan**: quedan en 0 y el valor del eje lo paga. Es el mismo criterio que la ronda 88 aplico a coherencia.",
+ "no_adoptado": true,
+ "no_adoptado_motivo": "cambio de banco: la ronda 89 paso de 0,0000 (v87, banco ciego-1) a 0,2000 con otro banco. Un numero que sube al cambiar de banco no es un numero que sube. El precio de adoptarlo es +0,40 y no cambia ninguna decision de release",
+ "precio_de_adoptarlo": 0.4
 }

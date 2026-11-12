@@ -27,7 +27,7 @@
   8,
   8
  ],
- "siguiente_fase": 8,
+ "siguiente_fase": 9,
  "fases": [
   {
    "id": 0,
@@ -206,11 +206,11 @@
     "T75",
     "T76"
    ],
-   "estado": "no_iniciada",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-8-closures-v92.md",
    "verificado_con": "python scripts/check-fase.py 8 && python scripts/check-constancia.py",
    "est_h": 7.0,
-   "real_h": null,
+   "real_h": 0.4,
    "sha": ""
   },
   {
@@ -851,7 +851,7 @@
    "id": "T69",
    "fase": 8,
    "titulo": "Los cuatro ejes con el contrato nuevo",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/manifestacion-v92.md",
    "comando": "",
    "estimado_h": 1.5
@@ -860,7 +860,7 @@
    "id": "T70",
    "fase": 8,
    "titulo": "El control negativo por eje, re-hecho (R92)",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/benchmarks/manifestacion-v92.md",
    "comando": "",
    "estimado_h": 1.5
@@ -869,7 +869,7 @@
    "id": "T71",
    "fase": 8,
    "titulo": "Vuelve cobertura_coste?",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v92.md",
    "comando": "",
    "estimado_h": 1.0
@@ -878,7 +878,7 @@
    "id": "T72",
    "fase": 8,
    "titulo": "Contraste de P6",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -887,7 +887,7 @@
    "id": "T73",
    "fase": 8,
    "titulo": "El tablero, reordenado (R135 + R150)",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/tablero-v92.md",
    "comando": "",
    "estimado_h": 1.0
@@ -896,7 +896,7 @@
    "id": "T74",
    "fase": 8,
    "titulo": "palancas-v92.json, actualizado",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/palancas-v92.json",
    "comando": "",
    "estimado_h": 0.5
@@ -905,7 +905,7 @@
    "id": "T75",
    "fase": 8,
    "titulo": "audit-tickets.py -> 0 huerfanos",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/ticket-audit.md",
    "comando": "",
    "estimado_h": 0.5
@@ -914,7 +914,7 @@
    "id": "T76",
    "fase": 8,
    "titulo": "Consolidar fase 8",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
