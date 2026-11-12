@@ -18,7 +18,7 @@ recibiendo la orden de responder: estaba siguiendo escribiendo. La prueba, con e
 misma tarea:
 
 | # | camino | instrucción | tokens | ms | devuelve |
-|---|---|---|---:|---:|---|
+| --- | --- | --- | ---: | ---: | --- |
 | A | `/completion` con `prompt` plano — **el producto** | ninguna | **96** (tope) | 4 971 | continuación **en bucle** |
 | B | `/completion` con la instrucción **delante** | prepuesta | **96** (tope) | 5 166 | repite la última frase ×16 |
 | C | `/v1/chat/completions` con `system`+`user` — **el banco** | mensaje de sistema | **6** | **633** | la respuesta correcta |
@@ -30,7 +30,7 @@ que sugería el enunciado de T19. La medición manda sobre el enunciado.
 ## 2 · Qué se construyó
 
 | ticket | estado | artefacto | qué cambia en el binario |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **T18** | cerrado | `crates/core/hecate-node/src/ingress.rs` | `INSTRUCCION_SISTEMA` por `include_str!` del fichero canónico y su `sha256` declarado |
 | **T19** | cerrado | `crates/core/hecate-node/src/ingress.rs` | `complete_locally` pide plantilla de chat pasando el mensaje de sistema |
 | **T20** | cerrado | `crates/core/hecate-node/src/main.rs` | `--instruccion-sistema <texto>` y `--sin-instruccion`; juntas son un error |
@@ -71,7 +71,7 @@ Un test que no puede fallar no demuestra activación (R8). Se rompió el código
 cuatro pusieron el test en rojo:
 
 | rotura | resultado |
-|---|---|
+| --- | --- |
 | `complete_locally` no pasa la instrucción | rojo |
 | el adaptador de llama.cpp va siempre a `/completion` | rojo |
 | `/health` publica la constante en vez de lo que se manda | rojo |
@@ -80,7 +80,7 @@ cuatro pusieron el test en rojo:
 Y el `check-rules.py` también muerde. Tres roturas de R149 y dos de R150:
 
 | rotura | resultado |
-|---|---|
+| --- | --- |
 | un carácter de más en el fichero canónico | rojo |
 | el `include_str!` desaparece del binario | rojo |
 | el arnés vuelve al texto escrito a mano | rojo |
@@ -103,7 +103,7 @@ prompt 62 con una instrucción en lugar de un módulo.
 La fase 1 midió el coste en **entrada** y salió negativo:
 
 | configuración | `prompt_tokens` |
-|---|---:|
+| --- | ---: |
 | sin mensaje de sistema | 59 |
 | mensaje de sistema vacío | 43 |
 | mensaje de sistema de 1 carácter | 44 |

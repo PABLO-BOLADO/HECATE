@@ -17,7 +17,11 @@
    "medicion_de_origen": "ronda 91, fase 3: 140 tareas, cuatro variantes de formato",
    "archivo_donde_estaba_el_cableado": "crates/core/hecate-node/src/ingress.rs",
    "test_que_lo_demuestra": "crates/core/hecate-node/tests/instruccion_generacion.rs",
-   "items_que_mueve": ["latencia_p50", "tokens_por_tarea", "throughput"],
+   "items_que_mueve": [
+    "latencia_p50",
+    "tokens_por_tarea",
+    "throughput"
+   ],
    "desglose": {
     "latencia_p50": 5.1949,
     "tokens_por_tarea": 2.2756,
@@ -28,8 +32,23 @@
    "por_que_no_se_cobro_en_la_91": "R8: el ticket cuenta si cambia la respuesta del binario y mueve una metrica. Las 140 respuestas de la ronda 91 se generaron con measure-emergence.py, que YA manda la instruccion: es el arnes, no el producto. Cobrarlas seria el defecto del prompt 62 con una instruccion en lugar de un modulo.",
    "que_la_cabo": "fase 2 de la ronda 92 (T18-T26)",
    "como_se_cabo": "El binario pasó de mandar `prompt` a `/completion` (continuación de texto) a mandar `messages` con mensaje de sistema a `/v1/chat/completions` (plantilla de chat). No fue «prepender la instrucción al prompt», que está medido que empeora: la fase 1 midió que anteponer texto al prompt llena el tope repitiendo una frase. Lo que hace que el modelo conteste es la plantilla.",
-   "por_que_no_se_cobra_todavia": "El cableado existe y está demostrado de extremo a extremo, pero los 4,115 puntos NO están cobrados: se cobran cuando las fases 3 a 7 re-midan los tres ítems afectados con el contrato nuevo (R152). Cobrar aquí sería volver a publicar el número de la 91, que se midió con el arnés. `puntos_cobrados` está a 0 a propósito.",
-   "condicion_de_cierre": "el test de extremo a extremo `crates/core/hecate-node/tests/instruccion_generacion.rs` en verde y fuera de #[ignore] (R151) — cumplida en la fase 2"
+   "por_que_no_se_cobra_todavia": "El cableado existe y esta demostrado de extremo a extremo, pero los 4,115 puntos NO se cobran. La fase 3 midio el binario con 40 generaciones y la mejora es real pero no alcanza el umbral prometido: P1 (media de tokens <= 20) dio 31,3 y P2 (cumplimiento >= 85 %) dio 55 %. Las dos predicciones falsadas en su umbral, las dos cumplidas en su direccion (95,6 -> 31,3 tokens, 0/20 -> 11/20 cumplen). Cobrar 4,115 con la media en 31,3 seria publicar un numero que sube porque el instrumento cambio de opinion.",
+   "condicion_de_cierre": "el test de extremo a extremo `crates/core/hecate-node/tests/instruccion_generacion.rs` en verde y fuera de #[ignore] (R151) — cumplida en la fase 2",
+   "resultado_medido_en_la_fase_3": {
+    "artefacto": "examples/binario-v92.json",
+    "generaciones": 40,
+    "tokens_media_con": 31.3,
+    "tokens_media_sin": 95.6,
+    "cociente_tokens": 3.0543,
+    "latencia_media_con_ms": 1810.1,
+    "latencia_media_sin_ms": 5494.9,
+    "cociente_latencia": 3.036,
+    "cumplimiento_con_pct": 55.0,
+    "cumplimiento_sin_pct": 0.0,
+    "P1": "falsada",
+    "P2": "falsada",
+    "por_que_no_rescata_la_mediana": "La mediana de tokens con instruccion es 11,5 y la media 31,3. El 62,12 publicado era una media y una prediccion sobre una media se contrasta con una media. Cambiar a la mediana despues de ver el numero es elegir el estadistico despues del resultado."
+   }
   }
  ],
  "no_son_palancas": [

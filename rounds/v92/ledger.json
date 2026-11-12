@@ -84,12 +84,12 @@
     "T25",
     "T26"
    ],
-   "estado": "no_iniciada",
+   "estado": "cerrado",
    "artefacto": "",
    "verificado_con": "python scripts/check-fase.py 2 && python scripts/check-constancia.py",
    "est_h": 10.0,
    "real_h": null,
-   "sha": ""
+   "sha": "21ccb0c"
   },
   {
    "id": 3,
@@ -104,11 +104,11 @@
     "T33",
     "T34"
    ],
-   "estado": "no_iniciada",
+   "estado": "cerrado",
    "artefacto": "",
    "verificado_con": "python scripts/check-fase.py 3 && python scripts/check-constancia.py",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 1.5,
    "sha": ""
   },
   {
@@ -473,7 +473,7 @@
    "id": "T27",
    "fase": 3,
    "titulo": "El presupuesto declarado (40 generaciones)",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/presupuesto-generacion-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -482,7 +482,7 @@
    "id": "T28",
    "fase": 3,
    "titulo": "El arnes contra el binario",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/measure-binario-v92.py",
    "comando": "",
    "estimado_h": 2.0
@@ -491,7 +491,7 @@
    "id": "T29",
    "fase": 3,
    "titulo": "Las 20 tareas con instruccion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/binario-v92.json",
    "comando": "",
    "estimado_h": 1.0
@@ -500,7 +500,7 @@
    "id": "T30",
    "fase": 3,
    "titulo": "Las 20 tareas sin instruccion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/binario-v92.json",
    "comando": "",
    "estimado_h": 1.0
@@ -509,7 +509,7 @@
    "id": "T31",
    "fase": 3,
    "titulo": "Contraste de P1",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -518,7 +518,7 @@
    "id": "T32",
    "fase": 3,
    "titulo": "Contraste de P2",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -527,7 +527,7 @@
    "id": "T33",
    "fase": 3,
    "titulo": "La nota de las dos configuraciones",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/binario-v92.json",
    "comando": "",
    "estimado_h": 1.0
@@ -536,7 +536,7 @@
    "id": "T34",
    "fase": 3,
    "titulo": "Consolidar fase 3",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5

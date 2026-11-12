@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 706,
+    "train": 708,
     "validacion": 79,
     "test": 16
   },
@@ -2195,7 +2195,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v92.md",
-      "sha256": "3cd405ca250e2000e6b60ba78303cc7a222f767c2872377e2f047d4bad3fef2d",
+      "sha256": "dc7c180b7b6a367dea992a45617a73812e0d2cf30b92ad052af1d3b5cddec0fc",
       "cubo": 38
     },
     {
@@ -2605,7 +2605,7 @@
     },
     {
       "ruta": "docs/operations/fase-2-closures-v92.md",
-      "sha256": "7c5b22925919413897956e3998156793c69ac648254083289bd5adeec87509f2",
+      "sha256": "8411dd37b6447c07f67fa92e3b1befc6b70d6f3b5092ac5e4e67b7b8882346c7",
       "cubo": 37
     },
     {
@@ -2667,6 +2667,11 @@
       "ruta": "docs/operations/fase-3-closures-v91.md",
       "sha256": "ab475bc341191cc1495dbb38f180dcb52fd07dd8eb8d17213d50d6051eeb5dda",
       "cubo": 51
+    },
+    {
+      "ruta": "docs/operations/fase-3-closures-v92.md",
+      "sha256": "729ceb74aa4f18656847fe426476d63bb460e48056997f97db8c86b9367a4b9b",
+      "cubo": 49
     },
     {
       "ruta": "docs/operations/fase-3-closures.md",
@@ -2957,6 +2962,11 @@
       "ruta": "docs/operations/presupuesto-generacion-v91.md",
       "sha256": "e452a03db6365e0e24bb5aaf395960cad4c9eadfce52a5ac1d66bb3716382d86",
       "cubo": 71
+    },
+    {
+      "ruta": "docs/operations/presupuesto-generacion-v92.md",
+      "sha256": "c5ce318ebf63ac53f1714773c3d2d2d2a6a7d3d3c040bd623d30ff5cdf9b95c0",
+      "cubo": 60
     },
     {
       "ruta": "docs/operations/progress-history.md",

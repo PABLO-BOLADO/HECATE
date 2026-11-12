@@ -1,0 +1,152 @@
+{
+ "generado_por": "scripts/analiza-binario-v92.py",
+ "ronda": 92,
+ "fase": 3,
+ "volcado": "examples\\binario-v92.json",
+ "generaciones": 40,
+ "por_configuracion": {
+  "con_instruccion": {
+   "tareas": 20,
+   "tokens_media": 31.3,
+   "tokens_mediana": 11.5,
+   "tokens_min": 2.0,
+   "tokens_max": 96.0,
+   "tareas_bajo_20_tokens": 11,
+   "tareas_en_el_tope": 3,
+   "latencia_ms_media": 1810.093,
+   "palabras_media": 19.8,
+   "cumplen": 11,
+   "cumplimiento_pct": 55.0,
+   "motivos": {
+    "c08": [
+     "61 palabras > 12"
+    ],
+    "x01": [
+     "28 palabras > 12"
+    ],
+    "h18": [
+     "19 palabras > 12"
+    ],
+    "c09": [
+     "64 palabras > 12"
+    ],
+    "x18": [
+     "20 palabras > 12"
+    ],
+    "d04": [
+     "55 palabras > 12"
+    ],
+    "d01": [
+     "64 palabras > 12"
+    ],
+    "c18": [
+     "35 palabras > 12"
+    ],
+    "d06": [
+     "24 palabras > 12"
+    ]
+   }
+  },
+  "sin_instruccion": {
+   "tareas": 20,
+   "tokens_media": 95.6,
+   "tokens_mediana": 96.0,
+   "tokens_min": 88.0,
+   "tokens_max": 96.0,
+   "tareas_bajo_20_tokens": 0,
+   "tareas_en_el_tope": 19,
+   "latencia_ms_media": 5494.884,
+   "palabras_media": 52.45,
+   "cumplen": 0,
+   "cumplimiento_pct": 0.0,
+   "motivos": {
+    "c08": [
+     "67 palabras > 12"
+    ],
+    "k11": [
+     "65 palabras > 12"
+    ],
+    "x01": [
+     "64 palabras > 12",
+     "repite «El poema debe tener una estructu» x3"
+    ],
+    "h18": [
+     "30 palabras > 12"
+    ],
+    "c09": [
+     "67 palabras > 12"
+    ],
+    "r10": [
+     "46 palabras > 12",
+     "repite «La ballena es mamifero.» x6"
+    ],
+    "x18": [
+     "59 palabras > 12",
+     "repite «Por favor, no incluyas el otono » x6"
+    ],
+    "d04": [
+     "57 palabras > 12"
+    ],
+    "k09": [
+     "71 palabras > 12"
+    ],
+    "d01": [
+     "66 palabras > 12"
+    ],
+    "m10": [
+     "57 palabras > 12"
+    ],
+    "r04": [
+     "18 palabras > 12"
+    ],
+    "c18": [
+     "60 palabras > 12"
+    ],
+    "m01": [
+     "37 palabras > 12"
+    ],
+    "m02": [
+     "49 palabras > 12"
+    ],
+    "h05": [
+     "46 palabras > 12",
+     "repite «Responde en números enteros.» x5"
+    ],
+    "k19": [
+     "62 palabras > 12"
+    ],
+    "d06": [
+     "63 palabras > 12"
+    ],
+    "r16": [
+     "18 palabras > 12"
+    ],
+    "h03": [
+     "47 palabras > 12",
+     "repite «Responde en números decimales.» x4"
+    ]
+   }
+  }
+ },
+ "P1": {
+  "prediccion": "tokens/tarea baja de 62.12 a <= 20.0",
+  "antes_publicado": 62.12,
+  "medido_con_instruccion": 31.3,
+  "medido_sin_instruccion": 95.6,
+  "veredicto": "falsada",
+  "por_que": "el umbral de falsacion es > 30.0: por encima de ahi la instruccion no gobierna el motor y la palanca no existe"
+ },
+ "P2": {
+  "prediccion": "cumplimiento del formato >= 85.0 %",
+  "medido_con_instruccion_pct": 55.0,
+  "medido_sin_instruccion_pct": 0.0,
+  "veredicto": "falsada",
+  "por_que": "el umbral de falsacion es < 70.0 %: por debajo el motor ignora la instruccion y R149 no se puede cumplir"
+ },
+ "criterio_de_cumplimiento": {
+  "no_vacia": true,
+  "max_palabras": 12,
+  "max_repeticiones_de_una_frase": 2,
+  "no_repite_el_enunciado": true
+ }
+}
