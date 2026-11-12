@@ -28,7 +28,7 @@
   7
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
- "siguiente_fase": 0,
+ "siguiente_fase": 1,
  "fases": [
   {
    "id": 0,
@@ -44,12 +44,12 @@
     "T8",
     "T9"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 0 && python scripts/check-constancia.py",
    "est_h": 9.0,
-   "real_h": null,
-   "sha": null
+   "real_h": 3.5,
+   "sha": "6af7386"
   },
   {
    "id": 1,
@@ -240,81 +240,81 @@
    "id": "T1",
    "fase": 0,
    "titulo": "Baseline fisico, las doce cifras y las tres hipotesis",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 0",
+   "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
   },
   {
    "id": "T2",
    "fase": 0,
    "titulo": "Las siete predicciones escritas antes de medir",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 0",
+   "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.5
   },
   {
    "id": "T3",
    "fase": 0,
    "titulo": "ADR 0198 · la errata del ADR 0197 y el precio de haberla publicado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 0",
+   "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
   },
   {
    "id": "T4",
    "fase": 0,
    "titulo": "ADR 0199 · el contrato tiene tres parametros y los tres se verifican",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 0",
+   "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
   },
   {
    "id": "T5",
    "fase": 0,
    "titulo": "ADR 0200 · la meta declara su unidad",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 0",
+   "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.75
   },
   {
    "id": "T6",
    "fase": 0,
    "titulo": "ADR 0201 y 0202 · el brazo truncado y el presupuesto repartido",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 0",
+   "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
   },
   {
    "id": "T7",
    "fase": 0,
    "titulo": "R154 a R158 en check-rules, verify.sh 137 y docs/verify.md",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 0",
+   "comando": "python scripts/check-fase.py 0",
    "estimado_h": 2.0
   },
   {
    "id": "T8",
    "fase": 0,
    "titulo": "Ledger de la ronda, presupuesto repartido y palancas",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 0",
+   "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.75
   },
   {
    "id": "T9",
    "fase": 0,
    "titulo": "Traspaso probado: cortar, abrir y reanudar",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 0",
+   "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
   },
   {
