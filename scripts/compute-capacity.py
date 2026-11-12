@@ -73,7 +73,22 @@ META_VELOCIDAD: dict[str, tuple[str, float]] = {
 }
 
 #: Throughput es el unico item de velocidad donde mas es mejor, asi que no usa `estado_por_meta`.
-META_THROUGHPUT_T_S = 40.0
+# ---------------------------------------------------------------------------------------------
+# R155 / ADR 0200 · la meta del `throughput` declara su unidad.
+#
+# Se llamaba `META_THROUGHPUT_T_S` y **no decia de que**. Eso dejo pasar el defecto durante cinco
+# rondas: el item se alimento de dos artefactos que miden magnitudes distintas y los dos dividian
+# entre el mismo 40.
+#
+#   * `examples/api-latency.json` publica `throughput_t_s = 9,4`, que **si** son tokens/s
+#     (500 / 53,215 s = 9,396). Ese uso era correcto.
+#   * `examples/calidad-banco-v92-analisis.json` publica `throughput_tareas_por_s = 0,5534`, que son
+#     **tareas**/s. Ese uso daba 0,5534 / 40 = 0,0138 cuando el estado era 0,4323: el item puntuaba
+#     el 0,07 % de un sistema que estaba al 43 % de su meta.
+#
+# Con el nombre viejo las dos lecturas cabian, y por eso nadie lo vio. El factor que falta es 31,25
+# tokens por tarea, y lo publica el propio artefacto del throughput.
+META_THROUGHPUT_TOKENS_S = 40.0
 
 #: Los cuatro componentes de la inteligencia (Regla 40, ADR 0063).
 COMPONENTES_INTELIGENCIA: dict[str, str] = {
@@ -512,10 +527,86 @@ def estado_por_meta(real: float, meta: float) -> float:
 
 
 def estado_por_meta_inversa(real: float, meta: float) -> float:
-    """Estado de una tasa donde mas es mejor (`throughput`): 1 al alcanzar la meta."""
+    """Estado de una tasa donde mas es mejor (`throughput`): 1 al alcanzar la meta.
+
+    Las dos magnitudes tienen que estar en la **misma** unidad. Quien la llame con tareas/s y una
+    meta en tokens/s obtiene un numero que no es una razon de avance (R155).
+    """
     if meta <= 0:
         return 1.0
     return acotar(real / meta)
+
+
+#: La unidad del **estado** de cada ítem (R155, ADR 0200). Un ítem sin unidad declarada es un ítem
+#: que se puede leer con dos magnitudes distintas sin que nadie lo note, que es exactamente lo que
+#: pasó con `throughput` durante cinco rondas. `ninguna` es un valor legal y se declara: el ítem
+#: cuenta cosas o es un cociente adimensional.
+UNIDADES_DE_ESTADO: dict[str, str] = {
+    "calidad_del_banco": "nota 0-1",
+    "tareas_compuestas_resueltas": "proporcion 0-1",
+    "tests_en_verde": "proporcion 0-1",
+    "supervivencia_al_fallo": "proporcion 0-1",
+    "estabilidad_de_la_politica": "proporcion 0-1",
+    "interfaces_de_primera": "proporcion 0-1",
+    "nodos_fisicos": "nodos",
+    "tokens_por_tarea": "tokens por tarea",
+    "latencia_p50": "ms",
+    "falsaciones_con_artefacto": "proporcion 0-1",
+    "cero_huerfanos": "proporcion 0-1",
+    "ttft_p50": "ms",
+    "e2e_100": "ms",
+    "e2e_500": "ms",
+    "overhead_hecate": "ms",
+    "throughput": "tokens por segundo",
+    "acierto_del_banco": "proporcion 0-1",
+    "cobertura_de_categorias": "proporcion 0-1",
+    "capacidad_solo_tejido": "proporcion 0-1",
+    "cobertura_coste": "proporcion 0-1",
+    "coherencia": "proporcion 0-1",
+    "versatilidad": "proporcion 0-1",
+    # Los tres que faltaban al cerrar la lista: el mapa incompleto no falla, devuelve
+    # «desconocida», y el paso 134 de la puerta es quien lo caza. Se anaden aqui porque descubrirlos
+    # escribiendo el mapa es mas barato que descubrirlos en el push.
+    "streaming_first": "proporcion 0-1",
+    "calibracion": "proporcion 0-1",
+    "robustez_en_dificil": "proporcion 0-1",
+}
+
+
+def throughput_en_tokens_por_segundo(tareas_por_s: float, tokens_por_tarea: float) -> float:
+    """Convierte tareas/s en tokens/s con el factor que el artefacto ya publica (R155).
+
+    # Por que se lee el agregado y no se multiplica a ciegas
+
+    `examples/throughput-v92.json` publica
+    `por_configuracion.con_instruccion.throughput_agregado_t_s` (17,2919), que es
+    1000 x suma(tokens) / suma(latencia_ms) sobre las **20** muestras. Ese es el numero bueno:
+    agregado, en tokens/s y con su protocolo.
+
+    `17,2259` es **una corrida** de las cinco. Elegirla despues de ver las cinco seria el defecto de
+    la ronda 80 —el denominador elegido despues del numerador— en su forma mas pequena. Se usa el
+    agregado cuando el artefacto lo declara, y la conversion con el factor tokens/tarea cuando no.
+
+    Args:
+        tareas_por_s: La tasa medida en tareas por segundo.
+        tokens_por_tarea: El factor de conversion, medido en el mismo banco.
+
+    Returns:
+        La tasa en tokens por segundo.
+    """
+    ruta = EJEMPLOS / "throughput-v92.json"
+    if ruta.is_file():
+        try:
+            datos = json.loads(ruta.read_text(encoding="utf-8"))
+            agregado = datos["por_configuracion"]["con_instruccion"]["throughput_agregado_t_s"]
+            return float(agregado)
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+            # Un artefacto sin el campo no es un cero: se cae a la conversion, que es lo que R155
+            # pide como minimo (misma unidad arriba y abajo).
+            pass
+    if tokens_por_tarea <= 0:
+        return 0.0
+    return tareas_por_s * tokens_por_tarea
 
 
 def valor_del_banco_compuesto() -> tuple[float, str]:
@@ -625,9 +716,11 @@ def medida_de_velocidad() -> dict[str, tuple[float, str]]:
             continue
         estados[clave] = (estado_por_meta(real, umbral), f"{fuente}.{campo} ({real:.0f} ms)")
     real_t = float(numeros["throughput_t_s"])
+    # `api-latency.json` publica tokens/segundo (500 / 53,215 s = 9,396), asi que aqui el cociente
+    # siempre tuvo la misma unidad arriba y abajo; se deja el calculo igual y se declara la unidad.
     estados["throughput"] = (
-        estado_por_meta_inversa(real_t, META_THROUGHPUT_T_S),
-        f"{fuente}.throughput_t_s ({real_t:.1f} t/s)",
+        estado_por_meta_inversa(real_t, META_THROUGHPUT_TOKENS_S),
+        f"{fuente}.throughput_t_s ({real_t:.1f} tokens/s)",
     )
     return estados
 
@@ -823,6 +916,10 @@ def medida_v92_del_producto() -> dict[str, tuple[float, str]]:
     tokens = float(con["tokens"]["media"])
     p50 = float(con["latencia"]["p50_ms"])
     thr = float(con["throughput_tareas_por_s"])
+    # R155 / ADR 0200 · aqui estaba el defecto. `thr` son **tareas**/s y la meta son **tokens**/s,
+    # asi que el cociente no era una razon de avance. El numerador correcto lo publica el propio
+    # artefacto del throughput, en tokens/s y agregado sobre las 20 muestras; se lee, no se deduce.
+    thr_tokens = throughput_en_tokens_por_segundo(thr, tokens)
     origen = "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico"
     contrario = (
         f"; sin instruccion: nota {sin['nota']}, acierto {sin['acierto']}, "
@@ -853,8 +950,11 @@ def medida_v92_del_producto() -> dict[str, tuple[float, str]]:
             f"{origen}, p50 {p50:.1f} ms con el contrato (R152){contrario}",
         ),
         "throughput": (
-            estado_por_meta_inversa(thr, META_THROUGHPUT_T_S),
-            f"{origen}, {thr:.4f} tareas/s con el contrato (R153){contrario}",
+            estado_por_meta_inversa(thr_tokens, META_THROUGHPUT_TOKENS_S),
+            (
+                f"{origen}, {thr_tokens:.4f} tokens/s con el contrato (R153); "
+                f"medido {thr:.4f} tareas/s x {tokens:.2f} tok/tarea{contrario}"
+            ),
         ),
     }
 
@@ -1244,6 +1344,11 @@ def publicar_json(items: list[Item], total: float) -> None:
             {
                 "clave": item.clave,
                 "dimension": DIMENSIONES.get(item.clave, "?"),
+                # R155 / ADR 0200: la unidad del ESTADO. Sin esto un item se puede leer con dos
+                # magnitudes distintas y nadie lo ve; es lo que paso con `throughput` durante cinco
+                # rondas. `ninguna` es un valor legal y se declara: el item cuenta cosas o es un
+                # cociente sin dimensiones.
+                "unidad": UNIDADES_DE_ESTADO.get(item.clave, "desconocida"),
                 "peso": item.peso,
                 "estado": round(item.estado, 6),
                 "aporta": round(item.aportacion, 6),

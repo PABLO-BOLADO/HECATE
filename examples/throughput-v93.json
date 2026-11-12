@@ -1,0 +1,35 @@
+{
+ "_que_es": "La conversion de unidades del item `throughput`. R155 y ADR 0200. El item dividia tareas/s entre una meta en tokens/s: un cociente entre magnitudes distintas.",
+ "ronda": 93,
+ "unidad_del_item": "tokens por segundo",
+ "unidad_de_la_meta": "tokens por segundo",
+ "meta_tokens_s": 40.0,
+ "factor_tokens_por_tarea": 31.3,
+ "_de_donde_sale_el_factor": "626 tokens / 20 muestras = 31.3 tokens/tarea, de por_configuracion.con_instruccion del artefacto del throughput",
+ "item_medido": {
+  "tareas_por_s": 0.5534,
+  "tokens_totales": 626,
+  "muestras": 20,
+  "tokens_por_tarea": 28.6
+ },
+ "lectura_correcta": {
+  "tokens_por_s": 17.2919,
+  "estado": 0.432297,
+  "fuente": "throughput_agregado_t_s (las 20 muestras, no una corrida)"
+ },
+ "lectura_con_una_corrida": {
+  "tokens_por_s": 17.2259,
+  "estado": 0.430647,
+  "_por_que_no_se_usa": "es la corrida 1 de 5. Elegirla despues de ver las cinco es el defecto de la ronda 80 en su forma mas pequena: el denominador elegido despues del numerador."
+ },
+ "lectura_anterior_con_unidades_mezcladas": {
+  "tareas_por_s": 0.5534,
+  "meta_usada": 40.0,
+  "estado": 0.013835,
+  "_de_que_es": "tareas/s dividido entre tokens/s: no es una razon de avance"
+ },
+ "delta_en_puntos": 0.8369,
+ "peso_del_item": 0.02,
+ "capacidad_tras_la_correccion": "69.07",
+ "_lo_que_la_subida_es_y_no_es": "La ganancia no viene de que el sistema haya mejorado: viene de que el instrumento dejo de dividir peras entre manzanas. Es la misma clase de correccion que la ronda 87 hizo con los ejes, y por eso se publica entera con su causa al lado."
+}

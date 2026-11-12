@@ -12,9 +12,25 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 68.23**
+**CAPACIDAD: 69.07**
 
-> **La ronda 92 SUBE la cifra 4,77 puntos, de 63,46 a 68,23, y aun así NO cumple R38** (la base es
+> **La ronda 93 SUBE la cifra 0,84 puntos, de 68,23 a 69,07, y no por una mejora del sistema: por una
+> unidad.** El ítem `throughput` dividía **0,5534 tareas/s** entre una meta de **40 tokens/s**. Un
+> cociente entre magnitudes distintas no es una razón de avance, y llevaba cinco rondas dentro de la
+> fórmula puntuando el 0,07 % de un sistema que estaba al 43 % de su meta.
+>
+> El factor que faltaba son los **tokens por tarea** (31,3), y lo publicaba el propio artefacto del
+> throughput en un campo que el ítem no abría: **626 tokens / 20 muestras**. Con la misma unidad arriba
+> y abajo, el estado pasa de **0,013835** a **0,432297** (`17,2919 tokens/s ÷ 40`). Δ = +0,8369 puntos.
+>
+> Es la misma clase de corrección que la ronda 87 hizo con los ejes: **el instrumento dejó de mentir**.
+> Se publica la subida entera con su causa al lado, y no se reparte en cuatro mejoras que no existen.
+>
+> **La cifra sigue por debajo de la base de R38** (68,92, faltan +0,69 menos que antes) y del objetivo
+> 70,92. R38 son **+2,00** sobre 68,92 y esta corrección no los da: da lo que el instrumento estaba
+> escondiendo.
+
+> **La ronda 92 SUBIÓ la cifra 4,77 puntos, de 63,46 a 68,23, y aun así NO cumplió R38** (la base es
 > 68,92 y el objetivo 70,92). Lo que sube es real y lo que falta también: el presupuesto de la ronda
 > calculaba **+8,58** para esta palanca y valió **+4,77**, porque dos de los seis ítems **bajaron**.
 >

@@ -6429,7 +6429,16 @@ def _meta_con_unidad() -> bool:
     3. `examples/throughput-v93.json` declara la unidad de cada campo de la conversion.
     """
     texto = _texto("scripts/compute-capacity.py")
-    if "META_THROUGHPUT_TOKENS_S" not in texto:
+    # Se busca el identificador **en codigo**, no en prosa. La primera version hacia
+    # `"META_THROUGHPUT_T_S" in texto` y se puso en rojo al documentar el defecto en un comentario
+    # que lo nombraba: una regla que castiga explicar el error ensena a no explicarlo. Se quitan las
+    # lineas de comentario y el texto entre backticks antes de buscar.
+    codigo = "\n".join(
+        re.sub(r"`[^`]*`", "", linea)
+        for linea in texto.splitlines()
+        if not linea.lstrip().startswith("#")
+    )
+    if "META_THROUGHPUT_TOKENS_S" not in codigo:
         return _rama_ausente(
             "regla 155",
             ["scripts/compute-capacity.py: META_THROUGHPUT_T_S"],
@@ -6440,7 +6449,7 @@ def _meta_con_unidad() -> bool:
             ".venv/Scripts/python.exe scripts/build-unidad-throughput-v93.py",
         )
     problemas: list[str] = []
-    if "META_THROUGHPUT_T_S" in texto:
+    if "META_THROUGHPUT_T_S" in codigo:
         problemas.append("sigue existiendo `META_THROUGHPUT_T_S`, que no dice de que es")
     salida = _json_de_capacidad()
     if salida:
