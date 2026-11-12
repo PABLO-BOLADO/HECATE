@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 721,
+    "train": 733,
     "validacion": 81,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "0c64816d4c4d568557148adb6348636d66430e16d943383c7ab2d0c8887c5c87",
+      "sha256": "45d00d079695e31d86412d6e65341e443e3d4fecbefcd64d41857ea80f046f88",
       "cubo": 21
     },
     {
@@ -839,8 +839,33 @@
       "cubo": 16
     },
     {
+      "ruta": "docs/adr/0198-errata-0197.md",
+      "sha256": "4e28c89d939fb4c6216f12fc2d4437b572fa521b3baa77a2e698d2c1b3ffa3dc",
+      "cubo": 16
+    },
+    {
+      "ruta": "docs/adr/0199-contract-three-params.md",
+      "sha256": "31a60f6c9252a22e89ef3b9080f38be6fc1cff8ab6a50292eebdaff91d49d403",
+      "cubo": 99
+    },
+    {
+      "ruta": "docs/adr/0200-meta-units.md",
+      "sha256": "47bfdca31ace742f744072ad1797ded42f0c14cf6d52e0d606ebb59e5b4ab4e9",
+      "cubo": 4
+    },
+    {
+      "ruta": "docs/adr/0201-truncated-arm.md",
+      "sha256": "1d83e6a537fe78f54716bd3f8eb787071d57ecff0f32fae9e7d7fb6824c3b52a",
+      "cubo": 75
+    },
+    {
+      "ruta": "docs/adr/0202-budget-priority.md",
+      "sha256": "c824dd8b9c532a31ee9b79bad004b0754e9144963febf3633e28ce969df9135b",
+      "cubo": 5
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "d3b9358c1d4149a507051c8f76be0d8eb2b879d1ca6969affcbd88db32ec1c5b",
+      "sha256": "2da2315d4c1128d299504592c3baa868d253d789b61d0795a4aca63d52d08b31",
       "cubo": 0
     },
     {
@@ -2484,6 +2509,11 @@
       "cubo": 71
     },
     {
+      "ruta": "docs/operations/fase-0-closures-v93.md",
+      "sha256": "2c651cb9a1fc009fad44fa1018b0db2d4d6163a3845fb35bcc69e98a07b40e69",
+      "cubo": 43
+    },
+    {
       "ruta": "docs/operations/fase-0-v41.md",
       "sha256": "6279fe88f4e1e5a70c63fd725b98d45716dc8757bf0d79af2e8c2cb6d8e8cdc6",
       "cubo": 79
@@ -2554,6 +2584,11 @@
       "cubo": 28
     },
     {
+      "ruta": "docs/operations/fase-1-closures-v93.md",
+      "sha256": "42bfc343a03bb95565989e363f7cbf4ebc633c1995f2b82d456f626618c9c006",
+      "cubo": 68
+    },
+    {
       "ruta": "docs/operations/fase-1-closures.md",
       "sha256": "99ad2dcdb4c512fb71487774f0540a81447091fc1aaa24ced7711ee8d22cefbe",
       "cubo": 19
@@ -2617,6 +2652,11 @@
       "ruta": "docs/operations/fase-2-closures-v92.md",
       "sha256": "8411dd37b6447c07f67fa92e3b1befc6b70d6f3b5092ac5e4e67b7b8882346c7",
       "cubo": 37
+    },
+    {
+      "ruta": "docs/operations/fase-2-closures-v93.md",
+      "sha256": "47dc70d07fca334a5194fde8d78155ec82a5d5c07fb49337d74f858c9bf103b0",
+      "cubo": 10
     },
     {
       "ruta": "docs/operations/fase-2-closures.md",
@@ -3014,6 +3054,11 @@
       "cubo": 60
     },
     {
+      "ruta": "docs/operations/presupuesto-v93.md",
+      "sha256": "f1f04acf085c2b12153330a8a0046ae0bee0b347e0baf9370f0acb50e66cece4",
+      "cubo": 98
+    },
+    {
       "ruta": "docs/operations/progress-history.md",
       "sha256": "c1fff10c81494ef6eb33e06ddb502c4889cae661bdaa44c9f1cddc20f8632d37",
       "cubo": 1
@@ -3209,6 +3254,11 @@
       "cubo": 5
     },
     {
+      "ruta": "docs/operations/prompt93-baseline.md",
+      "sha256": "8bff3730467fbaeb7e7cb2e0d7119ada315beecf942b97c3bc26c1bfa74e66b0",
+      "cubo": 36
+    },
+    {
       "ruta": "docs/operations/protocolo-latencia-v92.md",
       "sha256": "8e74e5e385c2bd8eac87a2542e484f81f4e27ca80563334250018ea47c1196f4",
       "cubo": 12
@@ -3225,7 +3275,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "66f9e0ed8467220a540390d946b27cdd2a4383106d98298e6cba7a59d4b17833",
+      "sha256": "fda078040bb6c6693fec73f042e2c6d2504d03f0fce7e8d13203c93134ad3832",
       "cubo": 65
     },
     {
@@ -3387,6 +3437,16 @@
       "ruta": "docs/operations/traspaso-v91.md",
       "sha256": "52fb1c0bc37aff4db586df18c59d694919c7abbd964ac38f953b743f54b4900b",
       "cubo": 49
+    },
+    {
+      "ruta": "docs/operations/traspaso-v93.md",
+      "sha256": "0b3a180243373c81ffe375681f16664d34b84e5ca1c502222d559b966373d182",
+      "cubo": 45
+    },
+    {
+      "ruta": "docs/operations/truncamiento-v93.md",
+      "sha256": "6c09433eb8c4b9bc521576af5c259306effa7b90bbde44410bcb8c9a4a5d03e9",
+      "cubo": 93
     },
     {
       "ruta": "docs/operations/ttft-palancas-v77.md",
@@ -3605,7 +3665,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "20e7e3cbb2fbc94ec1026056cb04938bea949cfdacf235e9fa1ee9db0d9e1d91",
+      "sha256": "b94a18ca0f6b5c38c56d537f1ad2b5d41fd24ec98afa69ddd2486e08352619a0",
       "cubo": 28
     },
     {
@@ -4017,7 +4077,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "cb1e4bd019df05ff49afb88101673bb52d3be16fb462d17e406af40f39b2ed1f",
+      "sha256": "3d63d9e79dc7f4359c689a4452e7aecfd9ddb6f05b64d34002bf81e8bd6da902",
       "cubo": 81
     }
   ],
