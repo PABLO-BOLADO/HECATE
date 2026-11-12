@@ -1,0 +1,223 @@
+{
+ "generado_por": "scripts/analiza-throughput-v92.py",
+ "ronda": 92,
+ "fase": 5,
+ "generaciones_nuevas": 0,
+ "reusa": "examples\\binario-v92.json",
+ "regla": "R153 · el mismo arnes y protocolo que la latencia, identidad a +-15 %",
+ "arnes": "scripts/measure-binario-v92.py",
+ "arnes_de_la_latencia": "scripts/analiza-latencia-v92.py",
+ "protocolo": {
+  "corridas": 5,
+  "tareas_por_corrida": 4,
+  "que_son_las_corridas": "cinco grupos DISJUNTOS de cuatro tareas, repartidos por posicion en el volcado (que ya viene en orden de hash). NO son cinco repeticiones de la misma tarea: eso es la deuda declarada en la fase 4 y costaria 40 generaciones mas",
+  "consecuencia": "el rango entre corridas mide la variacion ENTRE TAREAS, no la repetibilidad del instrumento. Es un techo de la dispersion, no la dispersion",
+  "formula": "throughput = 1000 x suma(tokens) / suma(latencia_ms)"
+ },
+ "rango": {
+  "t_s_min": 16.0045,
+  "t_s_max": 17.9728,
+  "amplitud_pct": 10.952
+ },
+ "corridas": [
+  {
+   "corrida": 1,
+   "tareas": [
+    "c08",
+    "k11",
+    "x01",
+    "h18"
+   ],
+   "muestras": 4,
+   "tokens_totales": 178,
+   "tiempo_total_ms": 10333.3,
+   "throughput_t_s": 17.2259,
+   "configuracion": "con_instruccion"
+  },
+  {
+   "corrida": 2,
+   "tareas": [
+    "c09",
+    "r10",
+    "x18",
+    "d04"
+   ],
+   "muestras": 4,
+   "tokens_totales": 227,
+   "tiempo_total_ms": 12722.1,
+   "throughput_t_s": 17.843,
+   "configuracion": "con_instruccion"
+  },
+  {
+   "corrida": 3,
+   "tareas": [
+    "k09",
+    "d01",
+    "m10",
+    "r04"
+   ],
+   "muestras": 4,
+   "tokens_totales": 113,
+   "tiempo_total_ms": 6574.9,
+   "throughput_t_s": 17.1865,
+   "configuracion": "con_instruccion"
+  },
+  {
+   "corrida": 4,
+   "tareas": [
+    "c18",
+    "m01",
+    "m02",
+    "h05"
+   ],
+   "muestras": 4,
+   "tokens_totales": 59,
+   "tiempo_total_ms": 3509.9,
+   "throughput_t_s": 16.8094,
+   "configuracion": "con_instruccion"
+  },
+  {
+   "corrida": 5,
+   "tareas": [
+    "k19",
+    "d06",
+    "r16",
+    "h03"
+   ],
+   "muestras": 4,
+   "tokens_totales": 49,
+   "tiempo_total_ms": 3061.6,
+   "throughput_t_s": 16.0045,
+   "configuracion": "con_instruccion"
+  },
+  {
+   "corrida": 1,
+   "tareas": [
+    "c08",
+    "k11",
+    "x01",
+    "h18"
+   ],
+   "muestras": 4,
+   "tokens_totales": 384,
+   "tiempo_total_ms": 21365.6,
+   "throughput_t_s": 17.9728,
+   "configuracion": "sin_instruccion"
+  },
+  {
+   "corrida": 2,
+   "tareas": [
+    "c09",
+    "r10",
+    "x18",
+    "d04"
+   ],
+   "muestras": 4,
+   "tokens_totales": 384,
+   "tiempo_total_ms": 21398.4,
+   "throughput_t_s": 17.9453,
+   "configuracion": "sin_instruccion"
+  },
+  {
+   "corrida": 3,
+   "tareas": [
+    "k09",
+    "d01",
+    "m10",
+    "r04"
+   ],
+   "muestras": 4,
+   "tokens_totales": 384,
+   "tiempo_total_ms": 21894.2,
+   "throughput_t_s": 17.5389,
+   "configuracion": "sin_instruccion"
+  },
+  {
+   "corrida": 4,
+   "tareas": [
+    "c18",
+    "m01",
+    "m02",
+    "h05"
+   ],
+   "muestras": 4,
+   "tokens_totales": 376,
+   "tiempo_total_ms": 21808.6,
+   "throughput_t_s": 17.2409,
+   "configuracion": "sin_instruccion"
+  },
+  {
+   "corrida": 5,
+   "tareas": [
+    "k19",
+    "d06",
+    "r16",
+    "h03"
+   ],
+   "muestras": 4,
+   "tokens_totales": 384,
+   "tiempo_total_ms": 23430.9,
+   "throughput_t_s": 16.3886,
+   "configuracion": "sin_instruccion"
+  }
+ ],
+ "por_configuracion": {
+  "con_instruccion": {
+   "muestras": 20,
+   "tokens_totales": 626,
+   "tiempo_total_ms": 36201.9,
+   "throughput_agregado_t_s": 17.2919,
+   "throughput_p50_de_las_corridas": 17.1865,
+   "throughput_min_de_las_corridas": 16.0045,
+   "throughput_max_de_las_corridas": 17.843,
+   "throughput_por_tarea_p50": 15.7914
+  },
+  "sin_instruccion": {
+   "muestras": 20,
+   "tokens_totales": 1912,
+   "tiempo_total_ms": 109897.7,
+   "throughput_agregado_t_s": 17.398,
+   "throughput_p50_de_las_corridas": 17.5389,
+   "throughput_min_de_las_corridas": 16.3886,
+   "throughput_max_de_las_corridas": 17.9728,
+   "throughput_por_tarea_p50": 17.5218
+  }
+ },
+ "identidad": [
+  {
+   "configuracion": "con_instruccion",
+   "throughput_medido_t_s": 17.2919,
+   "pendiente_ms_por_token": 55.7081,
+   "r2_de_la_ley": 0.9988,
+   "throughput_predicho_t_s": 17.9507,
+   "desvio_pct": -3.67,
+   "cuadra": true,
+   "por_que_no_cuadra": null
+  },
+  {
+   "configuracion": "sin_instruccion",
+   "throughput_medido_t_s": 17.398,
+   "pendiente_ms_por_token": 74.9052,
+   "r2_de_la_ley": 0.2399,
+   "throughput_predicho_t_s": 13.3502,
+   "desvio_pct": 30.32,
+   "cuadra": false,
+   "por_que_no_cuadra": "la ley de esta configuracion tiene R2 0.2399: con 19 de 20 muestras pegadas al tope no hay rango en `x` y la pendiente no predice un throughput. No es que el throughput este mal medido: es que la ley no vale y su pendiente no sirve de contraste"
+  }
+ ],
+ "identidad_dentro_de_15": true,
+ "identidad_se_exige_sobre": [
+  "con_instruccion"
+ ],
+ "P4": {
+  "prediccion": "throughput sube de 0.235 a >= 0.47 (el doble)",
+  "antes_publicado": 0.235,
+  "throughput_con_t_s": 17.2919,
+  "throughput_sin_t_s": 17.398,
+  "cociente_medido": 0.9939,
+  "veredicto_en_unidades_de_la_formula": "no_contrastable",
+  "veredicto_en_tokens_por_segundo": "falsada_en_la_direccion",
+  "por_que": "P4 esta escrita en las unidades normalizadas de la formula y esta fase mide tokens por segundo, asi que la cifra de P4 no se produce sin el suelo del motor. Lo que si se mide es la DIRECCION, y ahi la prediccion se falsa: el cociente con/sin es 0.994, es decir que el throughput **no sube**. La instruccion baja los tokens y baja la latencia en la misma proporcion: el modelo genera a la misma velocidad, solo genera menos. El throughput —tokens por segundo— no depende de cuantos tokens se pidan, sino de a que ritmo los produce el motor",
+  "consecuencia_sobre_la_palanca": "el desglose de la ronda 91 atribuia 1.53 puntos al item `throughput`. Esa parte queda **falsada**: el throughput no se mueve. Los items que si se mueven son `latencia_p50` y `tokens_por_tarea`, que caen 3,04x y 3,05x"
+ }
+}

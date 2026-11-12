@@ -19,8 +19,7 @@
    "test_que_lo_demuestra": "crates/core/hecate-node/tests/instruccion_generacion.rs",
    "items_que_mueve": [
     "latencia_p50",
-    "tokens_por_tarea",
-    "throughput"
+    "tokens_por_tarea"
    ],
    "desglose": {
     "latencia_p50": 5.1949,
@@ -48,7 +47,24 @@
     "P1": "falsada",
     "P2": "falsada",
     "por_que_no_rescata_la_mediana": "La mediana de tokens con instruccion es 11,5 y la media 31,3. El 62,12 publicado era una media y una prediccion sobre una media se contrasta con una media. Cambiar a la mediana despues de ver el numero es elegir el estadistico despues del resultado."
-   }
+   },
+   "resultado_medido_en_la_fase_5": {
+    "artefacto": "examples/throughput-v92.json",
+    "generaciones": 0,
+    "throughput_con_t_s": 17.292,
+    "throughput_sin_t_s": 17.398,
+    "cociente": 0.994,
+    "identidad_dentro_de_15": true,
+    "P4_unidades_de_la_formula": "no_contrastable",
+    "P4_tokens_por_segundo": "falsada_en_la_direccion",
+    "que_significa": "La instruccion baja los tokens 3,05x y la latencia 3,04x en la misma proporcion, asi que el throughput -tokens por segundo- NO se mueve: cociente 0,994. El modelo no corre mas: termina antes. Los 1,53 puntos que el desglose de la ronda 91 atribuia a este item quedan falsados."
+   },
+   "items_que_mueve_declarado_por_la_ronda_91": [
+    "latencia_p50",
+    "tokens_por_tarea",
+    "throughput"
+   ],
+   "nota_sobre_throughput": "El item \throughput se retira de los que esta palanca mueve: medido en la fase 5, el cociente con/sin es 0,994. Se conserva la lista original en items_que_mueve_declarado_por_la_ronda_91 para que se vea que el cambio es una correccion y no un olvido."
   }
  ],
  "no_son_palancas": [

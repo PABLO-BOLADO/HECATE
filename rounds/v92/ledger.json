@@ -145,11 +145,11 @@
     "T50",
     "T51"
    ],
-   "estado": "no_iniciada",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-5-closures-v92.md",
    "verificado_con": "python scripts/check-fase.py 5 && python scripts/check-constancia.py",
    "est_h": 7.0,
-   "real_h": null,
+   "real_h": 1.0,
    "sha": ""
   },
   {
@@ -626,7 +626,7 @@
    "id": "T44",
    "fase": 5,
    "titulo": "El estado de la fuente actual",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -635,7 +635,7 @@
    "id": "T45",
    "fase": 5,
    "titulo": "La identidad aritmetica, comprobada",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/throughput-v92.json",
    "comando": "",
    "estimado_h": 1.0
@@ -644,7 +644,7 @@
    "id": "T46",
    "fase": 5,
    "titulo": "El throughput con instruccion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/throughput-v92.json",
    "comando": "",
    "estimado_h": 1.5
@@ -653,7 +653,7 @@
    "id": "T47",
    "fase": 5,
    "titulo": "El throughput sin instruccion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/throughput-v92.json",
    "comando": "",
    "estimado_h": 1.5
@@ -662,7 +662,7 @@
    "id": "T48",
    "fase": 5,
    "titulo": "Contraste de P4",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -671,7 +671,7 @@
    "id": "T49",
    "fase": 5,
    "titulo": "El escalado medido",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/throughput-v92.json",
    "comando": "",
    "estimado_h": 1.0
@@ -680,7 +680,7 @@
    "id": "T50",
    "fase": 5,
    "titulo": "examples/throughput-v92.json completo",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/throughput-v92.json",
    "comando": "",
    "estimado_h": 0.5
@@ -689,7 +689,7 @@
    "id": "T51",
    "fase": 5,
    "titulo": "Consolidar fase 5",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5

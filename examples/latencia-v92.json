@@ -2,6 +2,7 @@
  "generado_por": "scripts/analiza-latencia-v92.py",
  "ronda": 92,
  "fase": 4,
+ "arnes": "scripts/measure-binario-v92.py",
  "generaciones_nuevas": 0,
  "reusa": "examples\\binario-v92.json",
  "regla": "R126 + R139 + R152 · se declara la resolucion antes de afirmar nada",

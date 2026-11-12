@@ -201,6 +201,10 @@ def main() -> int:
         "generado_por": "scripts/analiza-latencia-v92.py",
         "ronda": 92,
         "fase": 4,
+        # El **arnes** es quien produjo las muestras, no quien las analiza. Se declara con el nombre
+        # que usa `throughput-v92.json` para que R153 pueda compararlos: si aqui faltara, el check
+        # pasaria por campo ausente y no por igualdad, que es un verde que no compara (R1).
+        "arnes": "scripts/measure-binario-v92.py",
         "generaciones_nuevas": 0,
         "reusa": str(VOLCADO.relative_to(RAIZ)),
         "regla": "R126 + R139 + R152 · se declara la resolucion antes de afirmar nada",
