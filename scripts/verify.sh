@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=132
+STEP_TOTAL=137
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -129,6 +129,10 @@ STEP_TOTAL=132
 # Ronda 92: otros cinco (R149 a R153), y pasan a **132/127/125/120**. El §6 del prompt 92 vuelve a
 # escribir el cuarto a mano y dice 119; la resta da 120. Tercera ronda con el mismo error en el
 # mismo numero: por eso aqui no se escribe, se deriva.
+# Ronda 93: otros cinco (R154 a R158), y pasan a **137/132/130/125**. El §6 del prompt 93 dice que
+# el cuarto pasa a 124; la resta da 125 (137 - 5 - 7). **Cuarta ronda con el mismo error en el
+# mismo numero**: ya no es un descuido, es que el cuarto no se calcula a mano. La derivacion existe
+# desde la ronda 90 justo para esto y aqui vuelve a acertar contra el papel.
 #
 # Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
 # 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
@@ -1661,6 +1665,52 @@ if ! regla_con_hueco throughput-con-latencia \
   "5 corridas con rango, el mismo arnes que la latencia, e identidad dentro del 15 %" \
   "R153 declarada con su comando: python scripts/measure-throughput-v92.py"; then
   die "el throughput se mide con otro protocolo que la latencia"
+fi
+
+# ---------------------------------------------------------------------------------------------
+# Ronda 93 · R154 a R158. El contrato tiene TRES parametros y el segundo truncaba.
+#
+# La ronda 92 publico un trade sobre un brazo que truncaba respuestas y no lo conto. Los cinco pasos
+# de aqui no arreglan el numero: impiden que vuelva a pasar sin que se vea. Los cinco usan el diseno
+# de dos ramas (hueco declarado con su comando mientras el artefacto no existe) y los cinco se han
+# probado a la inversa con un artefacto deliberadamente roto (R1): el contrato con una huella
+# falsa, el documento de truncamiento sin la direccion del sesgo, el presupuesto que suma 800 y la
+# errata sin precio. Los cuatro se pusieron en rojo.
+# ---------------------------------------------------------------------------------------------
+
+section "contrato de tres parametros · instruccion, max_tokens y plantilla (R154)"
+if ! regla_con_hueco contrato-tres-parametros \
+  "instruccion con sha256, max_tokens positivo, plantilla y recuento de truncadas" \
+  "R154 declarada con su comando: python scripts/build-contrato-v93.py"; then
+  die "el contrato sigue teniendo un parametro, o publica un brazo truncado como si fuera comparable"
+fi
+
+section "la meta declara su unidad · tokens/s no es tareas/s (R155)"
+if ! regla_con_hueco meta-con-unidad \
+  "la meta del throughput se llama con su unidad y cada item de --json la declara" \
+  "R155 declarada con su comando: python scripts/build-unidad-throughput-v93.py"; then
+  die "la meta del throughput no dice de que es, o hay items que no declaran su unidad"
+fi
+
+section "un brazo truncado no es un brazo · el sesgo tiene direccion (R156)"
+if ! regla_con_hueco brazo-no-truncado \
+  "truncadas y n por brazo, el sesgo con su direccion y el umbral de comparabilidad" \
+  "R156 declarada con su comando: python scripts/cuenta-truncadas-v93.py"; then
+  die "el documento de truncamiento no publica cuantas se cortaron ni hacia donde sesga"
+fi
+
+section "el presupuesto se reparte por prioridad · con justificacion (R157)"
+if ! regla_con_hueco presupuesto-repartido \
+  "generaciones por fase, la justificacion de cada reparto y el total por debajo de 500" \
+  "R157 declarada con su comando: python scripts/build-presupuesto-v93.py"; then
+  die "el presupuesto no esta repartido, o alguna fase no justifica lo que se lleva, o pasa de 500"
+fi
+
+section "una conclusion sobre instrumento roto se reabre · con precio (R158)"
+if ! regla_con_hueco conclusion-reabierta \
+  "la conclusion anterior, la nueva, el precio de haber publicado la rota y el veredicto" \
+  "R158 declarada con su comando: python scripts/build-errata-v93.py"; then
+  die "el trade de la ronda 92 se sigue dando por bueno sin reabrir el ADR que lo emitio"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

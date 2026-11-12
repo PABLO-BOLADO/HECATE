@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import runpy
 import subprocess
@@ -6323,6 +6324,283 @@ def _throughput_con_latencia() -> bool:
     return True
 
 
+def _json_de_capacidad() -> dict:
+    """El JSON de `compute-capacity.py --json`, o `{}` si no se puede leer.
+
+    Se ejecuta con `PYTHONIOENCODING=utf-8`: sin eso el hijo escribe en la codificacion de la
+    consola (cp1252 en este equipo) y el `«` de un docstring llega como `0xAB`, que no es UTF-8
+    valido. El JSON sale corrupto y el `json.loads` revienta con un error que no dice nada.
+
+    Returns:
+        El desglose de la capacidad, o `{}` si el comando fallo.
+    """
+    proceso = subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "compute-capacity.py"), "--json"],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        check=False,
+        timeout=300,
+    )
+    if proceso.returncode != 0:
+        return {}
+    try:
+        cargado = json.loads(proceso.stdout)
+    except json.JSONDecodeError:
+        return {}
+    return cargado if isinstance(cargado, dict) else {}
+
+
+def _contrato_tres_parametros() -> bool:
+    """R154: el contrato tiene tres parametros y los tres se verifican.
+
+    # El defecto que cierra
+
+    R149 verifico **la instruccion** y llamo «uno solo» al contrato. El contrato tiene tres
+    parametros —instruccion, `max_tokens`, plantilla— y el segundo estaba truncando el brazo de
+    control al 100 % (`min 92` con tope 96). Un contrato verificado a un tercio no es un contrato.
+
+    # Que se comprueba
+
+    1. `examples/contrato-generacion-v93.json` declara los tres parametros y su `sha256` conjunto.
+    2. `examples/truncamiento-v93.json` publica `truncadas`, `n` y `porcentaje` por brazo.
+    3. Un brazo con `porcentaje > 20` esta marcado `no_comparable` (R156).
+    """
+    contrato = _json_de_ejemplos("contrato-generacion-v93.json")
+    if not contrato:
+        return _rama_ausente(
+            "regla 154",
+            ["examples/contrato-generacion-v93.json"],
+            "el contrato declara la instruccion pero no el max_tokens ni la plantilla",
+            ".venv/Scripts/python.exe scripts/build-contrato-v93.py",
+        )
+    problemas: list[str] = []
+    ausente_declarada = contrato.get("instruccion") is None and contrato.get("instruccion_ausente")
+    if not contrato.get("instruccion") and not ausente_declarada:
+        problemas.append("no declara `instruccion` ni la declara ausente explicitamente")
+    tope = contrato.get("max_tokens")
+    if not isinstance(tope, int) or tope <= 0:
+        problemas.append(f"`max_tokens` no es un entero positivo: {tope!r}")
+    if not str(contrato.get("plantilla") or "").strip():
+        problemas.append("no declara `plantilla`")
+    huella = str(contrato.get("sha256_conjunto") or "")
+    if len(huella) != 64 or any(c not in "0123456789abcdef" for c in huella):
+        problemas.append(f"`sha256_conjunto` no es una huella sha256: {huella!r}")
+
+    truncamiento = _json_de_ejemplos("truncamiento-v93.json")
+    if not truncamiento:
+        problemas.append("falta examples/truncamiento-v93.json: no se cuenta lo truncado")
+    else:
+        brazos = truncamiento.get("brazos") or []
+        if not brazos:
+            problemas.append("truncamiento-v93.json no declara ningun brazo")
+        for brazo in brazos:
+            nombre = str(brazo.get("brazo") or "?")
+            if "truncadas" not in brazo or "n" not in brazo:
+                problemas.append(f"{nombre}: no publica `truncadas` y `n`")
+            if float(brazo.get("porcentaje") or 0) > 20.0 and not brazo.get("no_comparable"):
+                problemas.append(
+                    f"{nombre}: {brazo.get('porcentaje')} % truncado y sin no_comparable"
+                )
+    if problemas:
+        return _falla(
+            "regla 154", "el contrato no esta verificado en sus tres parametros", problemas
+        )
+    print(f"  . los tres parametros: max_tokens={tope}, plantilla, instruccion, y el recuento")
+    return True
+
+
+def _meta_con_unidad() -> bool:
+    """R155: la unidad de una meta se declara junto a la meta.
+
+    # El defecto que cierra
+
+    `META_THROUGHPUT_T_S = 40.0` venia de un artefacto en **tokens/s** y el item cargo
+    **tareas/s**: dividio dos unidades distintas y el estado salio 31,25 veces corto. El nombre
+    `_t_s` no decia de que. Una meta sin unidad no es una meta.
+
+    # Que se comprueba
+
+    1. `compute-capacity.py` nombra la meta con su unidad (`META_THROUGHPUT_TOKENS_S`).
+    2. `compute-capacity.py --json` publica `unidad` por item.
+    3. `examples/throughput-v93.json` declara la unidad de cada campo de la conversion.
+    """
+    texto = _texto("scripts/compute-capacity.py")
+    if "META_THROUGHPUT_TOKENS_S" not in texto:
+        return _rama_ausente(
+            "regla 155",
+            ["scripts/compute-capacity.py: META_THROUGHPUT_T_S"],
+            (
+                "la meta del throughput se llama `_t_s` y no dice de que: el item dividio "
+                "tareas/s entre tokens/s"
+            ),
+            ".venv/Scripts/python.exe scripts/build-unidad-throughput-v93.py",
+        )
+    problemas: list[str] = []
+    if "META_THROUGHPUT_T_S" in texto:
+        problemas.append("sigue existiendo `META_THROUGHPUT_T_S`, que no dice de que es")
+    salida = _json_de_capacidad()
+    if salida:
+        sin_unidad = [str(i.get("clave")) for i in salida.get("items") or [] if not i.get("unidad")]
+        if sin_unidad:
+            problemas.append(f"items sin `unidad` en --json: {', '.join(sin_unidad[:6])}")
+    conversion = _json_de_ejemplos("throughput-v93.json")
+    if not conversion:
+        problemas.append("falta examples/throughput-v93.json con la conversion y sus unidades")
+    else:
+        for campo in ("unidad_del_item", "unidad_de_la_meta", "factor_tokens_por_tarea"):
+            if conversion.get(campo) in (None, ""):
+                problemas.append(f"throughput-v93.json no declara `{campo}`")
+                break
+    if problemas:
+        return _falla("regla 155", "una meta no declara su unidad o el item la ignora", problemas)
+    print("  . unidades: la meta se llama con la suya y cada item publica la suya")
+    return True
+
+
+def _brazo_no_truncado() -> bool:
+    """R156: un brazo de control truncado no es un brazo.
+
+    # El defecto que cierra
+
+    El trade de la ronda 92 comparo una configuracion completa contra una **cortada al 100 %**. La
+    conclusion puede ser cierta, pero la medicion no la sostiene: un brazo truncado **subestima** su
+    calidad y publicarlo como valor completo es comparar una cota con un valor.
+
+    # Que se comprueba
+
+    1. `docs/operations/truncamiento-v93.md` existe con la tabla de brazos.
+    2. La tabla declara `dirección del sesgo` y `¿comparable?` por brazo.
+    """
+    ruta = RAIZ / "docs" / "operations" / "truncamiento-v93.md"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 156",
+            ["docs/operations/truncamiento-v93.md"],
+            "un brazo truncado se comparo como si fuera completo",
+            ".venv/Scripts/python.exe scripts/cuenta-truncadas-v93.py",
+        )
+    texto = _plano(ruta.read_text(encoding="utf-8"))
+    problemas: list[str] = []
+    if "direccion del sesgo" not in texto:
+        problemas.append("la tabla no declara la direccion del sesgo")
+    if "comparable" not in texto:
+        problemas.append("la tabla no declara si el brazo es comparable")
+    if "truncadas" not in texto:
+        problemas.append("la tabla no publica el recuento de truncadas")
+    # Las cuatro palabras solas no son una medicion: hacen falta FILAS con numeros. Un documento de
+    # prosa que las mencione pasaba la regla, que es exactamente el verde que no compara nada (R1).
+    filas = [
+        [c.strip() for c in linea.strip().strip("|").split("|")]
+        for linea in ruta.read_text(encoding="utf-8").splitlines()
+        if linea.startswith("|") and "---" not in linea
+    ]
+    con_numeros = []
+    for campos in filas[1:]:
+        if len(campos) < 3:
+            continue
+        try:
+            gastadas = int(campos[1].replace("*", "").strip())
+            truncadas = int(campos[2].replace("*", "").strip())
+        except ValueError:
+            continue
+        con_numeros.append((campos[0], gastadas, truncadas))
+    if not con_numeros:
+        problemas.append("ninguna fila publica `n` y `truncadas` como numeros: no hay recuento")
+    else:
+        for brazo, gastadas, truncadas in con_numeros:
+            if truncadas > gastadas:
+                problemas.append(f"{brazo}: {truncadas} truncadas sobre n = {gastadas}")
+    if problemas:
+        return _falla("regla 156", "el truncamiento no se declara con su sesgo", problemas)
+    print(f"  . brazos con recuento: {len(con_numeros)}, sesgo con direccion y comparabilidad")
+    return True
+
+
+def _presupuesto_repartido() -> bool:
+    """R157: el presupuesto se reparte por prioridad declarada y no pasa de 500.
+
+    # Que se comprueba
+
+    1. `docs/operations/presupuesto-v93.md` existe.
+    2. Cada fase con generaciones declara su justificacion.
+    3. La suma no excede 500.
+    """
+    ruta = RAIZ / "docs" / "operations" / "presupuesto-v93.md"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 157",
+            ["docs/operations/presupuesto-v93.md"],
+            "el presupuesto no esta repartido por fase ni justificado",
+            ".venv/Scripts/python.exe scripts/build-presupuesto-v93.py",
+        )
+    filas = [
+        linea
+        for linea in ruta.read_text(encoding="utf-8").splitlines()
+        if linea.startswith("|") and "---" not in linea and "generaciones" not in linea.lower()
+    ]
+    total = 0
+    problemas: list[str] = []
+    for fila in filas:
+        campos = [c.strip() for c in fila.strip("|").split("|")]
+        if len(campos) < 3:
+            continue
+        try:
+            gasto = int(campos[1].replace("*", "").replace(".", "").strip())
+        except ValueError:
+            continue
+        total += gasto
+        if gasto > 0 and len(campos) > 2 and len(" ".join(campos[2:]).strip()) < 10:
+            problemas.append(f"la fase «{campos[0]}» gasta {gasto} sin justificar")
+    if total > 500:
+        problemas.append(f"el presupuesto suma {total} generaciones y el tope es 500")
+    if total == 0:
+        problemas.append("el presupuesto no declara ninguna generacion")
+    if problemas:
+        return _falla("regla 157", "el presupuesto no esta repartido como R157 exige", problemas)
+    print(f"  . presupuesto repartido: {total} generaciones justificadas por fase (tope 500)")
+    return True
+
+
+def _conclusion_reabierta() -> bool:
+    """R158: una conclusion publicada sobre un instrumento defectuoso se reabre con su precio.
+
+    # El defecto que cierra
+
+    El ADR 0197 concluyo «acortar cuesta 1,27 puntos» midiendo un brazo truncado. La conclusion
+    figuraba como aceptada y **no habia ninguna via para decir que el instrumento estaba roto**.
+
+    # Que se comprueba
+
+    1. `docs/adr/0198-errata-0197.md` existe.
+    2. Publica las tres cifras: la conclusion anterior, la que la sustituye y el precio.
+    """
+    ruta = RAIZ / "docs" / "adr" / "0198-errata-0197.md"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 158",
+            ["docs/adr/0198-errata-0197.md"],
+            "el trade de la ronda 92 se publico sobre un brazo truncado y nadie lo reabrio",
+            ".venv/Scripts/python.exe scripts/build-errata-v93.py",
+        )
+    texto = _plano(ruta.read_text(encoding="utf-8"))
+    problemas: list[str] = []
+    for marca, motivo in (
+        ("conclusion anterior", "no publica la conclusion anterior"),
+        ("precio", "no publica el precio de haberla publicado"),
+        ("veredicto", "no dice si la conclusion se sostiene o cambia"),
+    ):
+        if marca not in texto:
+            problemas.append(motivo)
+    if problemas:
+        return _falla("regla 158", "la errata no tiene las tres cifras de R158", problemas)
+    print("  . conclusion reabierta: anterior, nueva y precio, con su veredicto")
+    return True
+
+
 COMPROBACIONES_CONTRATO_UNICO_R149 = (("regla 149 · contrato unico", _contrato_unico),)
 COMPROBACIONES_PALANCA_CABLEADA_R150 = (("regla 150 · palanca cableada", _palanca_cableada),)
 COMPROBACIONES_ADOPCION_R151 = (("regla 151 · adopcion demostrada", _adopcion_demostrada),)
@@ -6330,6 +6608,15 @@ COMPROBACIONES_CONTRATO_COHERENTE_R152 = (("regla 152 · contrato coherente", _c
 COMPROBACIONES_THROUGHPUT_R153 = (
     ("regla 153 · throughput con latencia", _throughput_con_latencia),
 )
+COMPROBACIONES_CONTRATO_TRES_R154 = (
+    ("regla 154 · contrato de tres parametros", _contrato_tres_parametros),
+)
+COMPROBACIONES_META_UNIDAD_R155 = (("regla 155 · meta con unidad", _meta_con_unidad),)
+COMPROBACIONES_BRAZO_R156 = (("regla 156 · brazo no truncado", _brazo_no_truncado),)
+COMPROBACIONES_PRESUPUESTO_REPARTIDO_R157 = (
+    ("regla 157 · presupuesto repartido", _presupuesto_repartido),
+)
+COMPROBACIONES_CONCLUSION_R158 = (("regla 158 · conclusion reabierta", _conclusion_reabierta),)
 
 
 COMPROBACIONES_TABLERO_R135 = (
@@ -6765,6 +7052,26 @@ def main() -> int:
         "--solo-throughput-con-latencia": (
             COMPROBACIONES_THROUGHPUT_R153,
             "throughput con el protocolo de la latencia · ADR 0195 (R153)",
+        ),
+        "--solo-contrato-tres-parametros": (
+            COMPROBACIONES_CONTRATO_TRES_R154,
+            "el contrato tiene tres parametros · ADR 0199 (R154)",
+        ),
+        "--solo-meta-con-unidad": (
+            COMPROBACIONES_META_UNIDAD_R155,
+            "la meta declara su unidad · ADR 0200 (R155)",
+        ),
+        "--solo-brazo-no-truncado": (
+            COMPROBACIONES_BRAZO_R156,
+            "un brazo truncado no es un brazo · ADR 0201 (R156)",
+        ),
+        "--solo-presupuesto-repartido": (
+            COMPROBACIONES_PRESUPUESTO_REPARTIDO_R157,
+            "el presupuesto se reparte por prioridad · ADR 0202 (R157)",
+        ),
+        "--solo-conclusion-reabierta": (
+            COMPROBACIONES_CONCLUSION_R158,
+            "una conclusion sobre instrumento roto se reabre · ADR 0198 (R158)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

@@ -187,6 +187,24 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 125 | El **óptimo se elige en la curva**, no entre dos candidatos (Regla 146). | `python scripts/check-rules.py --solo-curva-calidad-tokens` exige cuatro puntos y el óptimo, o la declaración de que está fuera del rango. |
 | 126 | El **techo se recalcula** en la ronda que mueve un margen (Regla 147). | `python scripts/check-rules.py --solo-techo-recalculado` exige tabla de márgenes, delta y `superado_por` si cambió. |
 | 127 | El **hardware se re-decide con la cifra de hoy** (Regla 148). | `python scripts/check-rules.py --solo-hardware-recalculado` exige las cuatro condiciones de A y una recomendación de las tres. |
+| 128 | El **contrato de generación es único**: banco y binario reciben la misma instrucción (Regla 149). | `python scripts/check-rules.py --solo-contrato-unico` compara la huella del contrato con la del arnés y con el binario. |
+| 129 | Una **palanca medida y no cableada lleva su precio** (Regla 150). | `python scripts/check-rules.py --solo-palanca-cableada` exige puntos, archivo del cableado y tope de una ronda sin cablear. |
+| 130 | La **adopción se demuestra** con un test de extremo a extremo (Regla 151). | `python scripts/check-rules.py --solo-adopcion-demostrada` exige ≥3 tests que arrancan el binario, uno negativo y ninguno con `#[ignore]`. |
+| 131 | Los **ítems se re-miden juntos** o no se cobra ninguno (Regla 152). | `python scripts/check-rules.py --solo-contrato-coherente` exige el contrato por ítem y los dos sub-totales que suman la capacidad. |
+| 132 | El **throughput se mide con el mismo arnés** que la latencia (Regla 153). | `python scripts/check-rules.py --solo-throughput-con-latencia` exige 5 corridas, el mismo protocolo y la identidad dentro del 15 %. |
+| 133 | El **contrato tiene tres parámetros** y los tres se verifican (Regla 154). | `python scripts/check-rules.py --solo-contrato-tres-parametros` exige instrucción, `max_tokens` positivo, plantilla y el recuento de truncadas. |
+| 134 | La **meta declara su unidad**: tokens/s no es tareas/s (Regla 155). | `python scripts/check-rules.py --solo-meta-con-unidad` exige que la meta del throughput lleve su unidad y que cada ítem de `--json` la declare. |
+| 135 | Un **brazo truncado no es un brazo**, y el sesgo tiene dirección (Regla 156). | `python scripts/check-rules.py --solo-brazo-no-truncado` exige truncadas y `n` por brazo, la dirección del sesgo y el umbral de comparabilidad. |
+| 136 | El **presupuesto se reparte por prioridad**, con justificación (Regla 157). | `python scripts/check-rules.py --solo-presupuesto-repartido` exige generaciones por fase, la justificación de cada reparto y el total por debajo de 500. |
+| 137 | Una **conclusión sobre instrumento roto se reabre**, con precio (Regla 158). | `python scripts/check-rules.py --solo-conclusion-reabierta` exige la conclusión anterior, la nueva, el precio y el veredicto. |
+
+Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
+la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las
+respuestas al llegar al tope de `max_tokens`. Un brazo truncado no compite en las mismas
+condiciones: el coste es menor por una razón que no es la que se atribuye (el modelo dejó de
+escribir, no escribió menos), y la nota cae por el corte, no por la instrucción. El contrato tenía
+tres parámetros y solo se verificaba uno. Los cinco pasos no re-miden el número: impiden que se
+vuelva a publicar sin que se vea el corte, la unidad y el sesgo.
 
 Y los pasos 100–120 existen por una razón que no es técnica: **un proceso que impide trabajar se
 abandona**. Los 99 anteriores medían el sistema y la verdad de lo que se dice de él; estos catorce
