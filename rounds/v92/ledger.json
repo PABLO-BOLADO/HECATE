@@ -27,7 +27,7 @@
   8,
   8
  ],
- "siguiente_fase": 9,
+ "siguiente_fase": null,
  "fases": [
   {
    "id": 0,
@@ -171,7 +171,7 @@
    "verificado_con": "python scripts/check-fase.py 6 && python scripts/check-constancia.py",
    "est_h": 9.0,
    "real_h": 0.6,
-   "sha": ""
+   "sha": "7ef4af1"
   },
   {
    "id": 7,
@@ -191,7 +191,7 @@
    "verificado_con": "python scripts/check-fase.py 7 && python scripts/check-constancia.py",
    "est_h": 8.0,
    "real_h": 0.5,
-   "sha": ""
+   "sha": "dfda721"
   },
   {
    "id": 8,
@@ -211,7 +211,7 @@
    "verificado_con": "python scripts/check-fase.py 8 && python scripts/check-constancia.py",
    "est_h": 7.0,
    "real_h": 0.4,
-   "sha": ""
+   "sha": "c39f5bf"
   },
   {
    "id": 9,
@@ -226,11 +226,11 @@
     "T83",
     "T84"
    ],
-   "estado": "no_iniciada",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-9-closures-v92.md",
    "verificado_con": "python scripts/check-fase.py 9 && python scripts/check-constancia.py",
    "est_h": 7.0,
-   "real_h": null,
+   "real_h": 0.5,
    "sha": ""
   }
  ],
@@ -464,7 +464,7 @@
    "id": "T26",
    "fase": 2,
    "titulo": "Consolidar fase 2",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -923,7 +923,7 @@
    "id": "T77",
    "fase": 9,
    "titulo": "El techo, recalculado (R147)",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/techo-v92.md",
    "comando": "",
    "estimado_h": 1.5
@@ -932,7 +932,7 @@
    "id": "T78",
    "fase": 9,
    "titulo": "Las cuatro partes de la condicion A (R148)",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/hardware-decision-v92.md",
    "comando": "",
    "estimado_h": 1.0
@@ -941,7 +941,7 @@
    "id": "T79",
    "fase": 9,
    "titulo": "La recomendacion de hardware, re-emitida",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/hardware-decision-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -950,7 +950,7 @@
    "id": "T80",
    "fase": 9,
    "titulo": "Los puntos por dolar, recalculados",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/hardware-decision-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -959,7 +959,7 @@
    "id": "T81",
    "fase": 9,
    "titulo": "check-capacity-delta.py --json",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-9-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -968,7 +968,7 @@
    "id": "T82",
    "fase": 9,
    "titulo": "ADR 0196 · decision de release",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0197-release-decision.md",
    "comando": "",
    "estimado_h": 1.5
@@ -977,7 +977,7 @@
    "id": "T83",
    "fase": 9,
    "titulo": "docs/operations/prompt92-final.md",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/prompt92-final.md",
    "comando": "",
    "estimado_h": 1.0
@@ -986,11 +986,11 @@
    "id": "T84",
    "fase": 9,
    "titulo": "La cascada del corpus, la version y el tag",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "Cargo.toml",
    "comando": "",
    "estimado_h": 0.5
   }
  ],
- "cerrada": false
+ "cerrada": true
 }

@@ -7,6 +7,60 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.10] - 2026-11-12
+
+### La divergencia del contrato de generacion, cerrada — y lo que costo
+
+El banco de medicion mandaba `«Responde de forma breve y directa.»` y el binario no mandaba nada:
+**62,12 tokens frente a 20,21**, un factor de 3,07. Durante cinco rondas, todo item que depende de la
+longitud describio un sistema que el operador no podia ejecutar.
+
+- **Cableada en el producto** (R149): `examples/instruccion-sistema.txt` es el sitio unico, el binario
+  lo lee con `include_str!`, `--instruccion-sistema` y `--sin-instruccion` permiten las dos
+  configuraciones con el mismo binario, y `/health` publica el texto y su `sha256`.
+- **Demostrada** (R151): `crates/core/hecate-node/tests/instruccion_generacion.rs`, 5 tests que
+  arrancan el binario, capturan el cuerpo de la peticion al motor y comprueban tambien el negativo.
+- **Re-medidos juntos** (R152): 283 generaciones sobre las 140 tareas del banco canonico.
+
+### Capacidad: 63,46 -> **68,23** (+4,77). R38 NO se cumple (-0,69 frente a la base 68,92)
+
+| item | antes | ahora | delta |
+| --- | ---: | ---: | ---: |
+| `latencia_p50` | 0,13418 | 1,00000 | **+5,195** |
+| `tokens_por_tarea` | 0,241468 | 0,52448 | **+0,849** |
+| `calidad_del_banco` | 0,564500 | 0,504900 | **-0,238** |
+| `acierto_del_banco` | 0,644900 | 0,350000 | **-0,590** |
+| `throughput` | 0,235000 | 0,013835 | **-0,442** |
+
+**Acortar cuesta calidad**: -0,0596 de nota y -0,0643 de acierto sobre 140 tareas. Con 20 la caida era
+0,0041 y no se veia: un banco de 20 no tiene potencia para ver 0,06 (R126).
+
+**El `throughput` no se reproduce**: `api-latency.json` publicaba 9,4 t/s desde la ronda 13; medido
+aqui, 0,5534 t/s. Un factor de 17. R153 impide desde esta ronda que el item se lea de otra maquina.
+
+### Cinco reglas nuevas, todas bloqueantes
+
+R149 (contrato unico) - R150 (palanca no cableada con precio) - R151 (adopcion con test de extremo a
+extremo) - R152 (los items de un contrato se re-miden juntos) - R153 (el throughput con el protocolo
+de la latencia). La puerta pasa de 127 a **132** pasos.
+
+### Siete predicciones: dos cumplidas y cinco falsadas
+
+P3 (latencia 1,0000) y P7 (traspaso 0/0) se cumplen. P1 (tokens <= 20), P2 (cumplimiento >= 85 %),
+P4 (throughput >= 0,47), P5 (calidad 0,46 +/- 0,05) y P6 (capacidad >= 70,92) se falsan, y cada una
+dice que parte del modelo mental era falsa.
+
+### Lo que no se movio
+
+`capacidad_solo_tejido` (0,375, `p = 0,7266`, no medible) y `tareas_compuestas_resueltas` (0,0287, 244
+generaciones) conservan su valor y su contrato viejo, declarado en `examples/capacity-contratos-v92.json`.
+Los cuatro ejes no los mueve el contrato. `cobertura_coste` y `coherencia` siguen fuera de la formula.
+
+### Hardware: no se compra
+
+Condicion A en **3 de 4**; la que falta es la capacidad (68,23 < 80). 19,43 puntos de margen
+alcanzable sin gastar un euro frente a 3,33 por una segunda maquina.
+
 ## [4.3.9] - 2026-11-11
 
 > **El instrumento dejo de mentir y la cifra bajo 6,39.** La capacidad pasa de **69,85** a **63,46**.
