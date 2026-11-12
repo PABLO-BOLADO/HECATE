@@ -1,0 +1,47 @@
+{
+ "_que_es": "Recuento de respuestas truncadas por brazo, con su n. R156 y ADR 0201.",
+ "_por_que": "La ronda 92 publico un trade entre dos brazos sin contar cuantas respuestas se habian cortado. Un brazo truncado no es un brazo barato: es otro experimento.",
+ "ronda_medida": 92,
+ "estado": "heredada",
+ "_procedencia": "examples/calidad-banco-v92.json, campo `tokens` de cada generacion",
+ "_senal": "`tokens >= max_tokens` es el corte. Es exacto para «llego al tope» y conservador para el caso raro de una respuesta que acaba justo ahi: cuenta de mas, nunca de menos.",
+ "_lo_que_el_binario_no_dice": "`finish_reason` no aparece en ingress.rs: el binario no publica por que paro, asi que el corte solo se puede inferir del recuento.",
+ "_umbral_de_comparabilidad": 20.0,
+ "_sesgo_escrito_antes_de_medir": {
+  "tokens_por_tarea": "baja",
+  "nota_del_banco": "baja",
+  "latencia_p50": "baja",
+  "throughput": "sube"
+ },
+ "brazos": [
+  {
+   "brazo": "con_instruccion",
+   "n": 140,
+   "truncadas": 13,
+   "porcentaje": 9.29,
+   "max_tokens": 96,
+   "tokens_media": 28.6,
+   "tokens_p95": 96,
+   "no_comparable": false,
+   "motivo": null,
+   "sesgo": {}
+  },
+  {
+   "brazo": "sin_instruccion",
+   "n": 140,
+   "truncadas": 139,
+   "porcentaje": 99.29,
+   "max_tokens": 96,
+   "tokens_media": 95.97,
+   "tokens_p95": 96,
+   "no_comparable": true,
+   "motivo": "99.29 % de las respuestas llego al tope de 96: el brazo no compite en las mismas condiciones",
+   "sesgo": {
+    "tokens_por_tarea": "baja",
+    "nota_del_banco": "baja",
+    "latencia_p50": "baja",
+    "throughput": "sube"
+   }
+  }
+ ]
+}

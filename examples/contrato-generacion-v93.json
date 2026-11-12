@@ -1,0 +1,51 @@
+{
+ "_que_es": "El contrato de generacion de la ronda 93: TRES parametros, no uno. R154 y ADR 0199.",
+ "_por_que": "La ronda 92 declaro la instruccion con huella y dejo fuera `max_tokens` y la plantilla. El segundo es el que trunca: un tope bajo no devuelve error, devuelve una respuesta a medias, y el arnes la puntua como respuesta.",
+ "_sitio_unico": "examples/instruccion-sistema.txt",
+ "instruccion": "Responde de forma breve y directa.",
+ "instruccion_ausente": false,
+ "sha256_instruccion": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
+ "bytes_instruccion": 34,
+ "max_tokens": 256,
+ "max_tokens_anterior": 96,
+ "plantilla": "completion-crudo",
+ "plantilla_detalle": "El arnes manda `prompt` crudo a /v1/completions, sin plantilla de chat: la instruccion la aplica el binario, no el cliente. Dos plantillas distintas son dos sistemas distintos aunque compartan instruccion, y por eso la plantilla es un parametro.",
+ "sha256_conjunto": "cee0a9b10a94584a8ef4e10d926b12ec6e847c292b3a8e58fe098e28ae8d41cc",
+ "_conjunto_canonico": {
+  "instruccion": "Responde de forma breve y directa.",
+  "max_tokens": 256,
+  "plantilla": "completion-crudo"
+ },
+ "_como_se_deriva_el_tope": "El brazo «sin_instruccion» trunco el 99.29 % de sus respuestas con un tope de 96 (senal binaria: tokens >= max_tokens). El tope nuevo es 256 = 2,67x. No se elige por comodidad: la fase 3 lo puede desmentir midiendo, y si sigue truncando se sube otra vez con el recuento delante.",
+ "_lo_que_el_binario_no_dice": "`finish_reason` no aparece ni una vez en ingress.rs: el binario NO publica por que paro. El truncamiento se infiere de `tokens >= max_tokens`, que es exacto para «llego al tope» y conservador para el caso raro de una respuesta que acaba justo ahi.",
+ "truncamiento_de_la_ronda_92": {
+  "con_instruccion": {
+   "n": 140,
+   "truncadas": 13,
+   "porcentaje": 9.29,
+   "tope": 96,
+   "comparable": true
+  },
+  "sin_instruccion": {
+   "n": 140,
+   "truncadas": 139,
+   "porcentaje": 99.29,
+   "tope": 96,
+   "comparable": false
+  }
+ },
+ "_umbral_de_comparabilidad": 20.0,
+ "ronda_de_declaracion": 93,
+ "consumidores": [
+  {
+   "nombre": "arnes",
+   "ruta": "scripts/measure-banco-v93.py",
+   "como": "lee los tres parametros del contrato y publica tokens de cada respuesta"
+  },
+  {
+   "nombre": "binario",
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "como": "include_str! de la instruccion y `max_tokens` acotado a MAX_TOKENS_CAP"
+  }
+ ]
+}
