@@ -17,6 +17,17 @@
    "palabras_media": 19.8,
    "cumplen": 11,
    "cumplimiento_pct": 55.0,
+   "nota_del_juez": {
+    "juez": "TaskJudge de tres componentes (el vigente, R138)",
+    "banco": "examples\\judge-tasks.json",
+    "n": 20,
+    "nota": 0.599,
+    "correccion": 0.7294,
+    "razonamiento": 0.4687,
+    "correctas": 12,
+    "umbral_de_correcta": 0.7,
+    "generaciones_nuevas": 0
+   },
    "motivos": {
     "c08": [
      "61 palabras > 12"
@@ -59,6 +70,17 @@
    "palabras_media": 52.45,
    "cumplen": 0,
    "cumplimiento_pct": 0.0,
+   "nota_del_juez": {
+    "juez": "TaskJudge de tres componentes (el vigente, R138)",
+    "banco": "examples\\judge-tasks.json",
+    "n": 20,
+    "nota": 0.5699,
+    "correccion": 0.5185,
+    "razonamiento": 0.6213,
+    "correctas": 10,
+    "umbral_de_correcta": 0.7,
+    "generaciones_nuevas": 0
+   },
    "motivos": {
     "c08": [
      "67 palabras > 12"

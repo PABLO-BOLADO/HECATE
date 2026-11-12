@@ -42,6 +42,14 @@ RAIZ: Final[pathlib.Path] = pathlib.Path(__file__).resolve().parents[1]
 VOLCADO: Final[pathlib.Path] = RAIZ / "examples/binario-v92.json"
 SALIDA: Final[pathlib.Path] = RAIZ / "examples/binario-analisis-v92.json"
 
+#: El banco canonico del juez: 140 tareas con `referencia` y `keywords`. Es el que usa el juez de
+#: verdad; leer los `keywords` de otro sitio los deja vacios y la correccion sale al reves.
+BANCO_JUEZ: Final[pathlib.Path] = RAIZ / "examples/judge-tasks.json"
+
+sys.path.insert(0, str(RAIZ / "python"))
+
+from hecate.runtime.task_judge import TaskJudge  # noqa: E402
+
 #: P1: lo que se predijo y donde se falsa.
 P1_OBJETIVO: Final[float] = 20.0
 P1_FALSADO_DESDE: Final[float] = 30.0
@@ -129,6 +137,49 @@ def mediana(valores: list[float]) -> float:
     return (ordenados[medio - 1] + ordenados[medio]) / 2.0
 
 
+def nota_de_la_configuracion(
+    registros: list[dict[str, object]], tareas: dict[str, dict[str, object]]
+) -> dict[str, object]:
+    """La nota del juez de tres componentes para una configuracion (T33).
+
+    Se anadio despues de cerrar la fase 3, y se dice: el ticket T33 pedia la nota de las dos
+    configuraciones con el juez vigente (R138) y la fase 3 lo cerro contra un volcado que no la
+    tenia. Se calcula aqui, sobre las mismas 40 respuestas, con **cero generaciones nuevas**: el
+    volcado guarda el texto y el banco canonico guarda la referencia y los `keywords`.
+
+    Returns:
+        La nota media, sus dos componentes y el numero de respuestas correctas.
+    """
+    juez = TaskJudge()
+    notas: list[float] = []
+    correcciones: list[float] = []
+    razonamientos: list[float] = []
+    for registro in registros:
+        tarea = tareas.get(str(registro["tarea"]))
+        if tarea is None:
+            continue
+        veredicto = juez.puntuar_una(
+            tarea=str(registro["tarea"]),
+            respuesta=str(registro["texto"]),
+            referencia=str(tarea["referencia"]),
+            keywords=list(tarea["keywords"]),  # type: ignore[call-overload]
+        )
+        notas.append(veredicto.nota)
+        correcciones.append(veredicto.correccion)
+        razonamientos.append(veredicto.razonamiento)
+    return {
+        "juez": "TaskJudge de tres componentes (el vigente, R138)",
+        "banco": str(BANCO_JUEZ.relative_to(RAIZ)),
+        "n": len(notas),
+        "nota": round(media(notas), 4),
+        "correccion": round(media(correcciones), 4),
+        "razonamiento": round(media(razonamientos), 4),
+        "correctas": sum(1 for n in notas if n >= juez.umbral),
+        "umbral_de_correcta": juez.umbral,
+        "generaciones_nuevas": 0,
+    }
+
+
 def main() -> int:
     """Contrasta P1 y P2 y escribe el analisis."""
     if not VOLCADO.is_file():
@@ -143,6 +194,8 @@ def main() -> int:
     por_configuracion: dict[str, list[dict[str, object]]] = {}
     for registro in generaciones:
         por_configuracion.setdefault(str(registro["configuracion"]), []).append(registro)
+
+    tareas = {str(t["id"]): t for t in json.loads(BANCO_JUEZ.read_text(encoding="utf-8"))["tareas"]}
 
     resumen: dict[str, object] = {}
     for configuracion, registros in por_configuracion.items():
@@ -162,6 +215,7 @@ def main() -> int:
             "palabras_media": round(media([float(r["palabras"]) for r in registros]), 3),
             "cumplen": cumplen,
             "cumplimiento_pct": round(100.0 * cumplen / len(registros), 2),
+            "nota_del_juez": nota_de_la_configuracion(registros, tareas),
             "motivos": {
                 str(r["tarea"]): motivos
                 for r, (ok, motivos) in zip(registros, veredictos, strict=True)
@@ -242,6 +296,9 @@ def main() -> int:
             f"\n  palabras media  {resumen_cfg['palabras_media']}"
             f"\n  cumplen         {resumen_cfg['cumplen']}/{resumen_cfg['tareas']} "
             f"= {resumen_cfg['cumplimiento_pct']} %"
+            f"\n  nota del juez   {resumen_cfg['nota_del_juez']['nota']} "
+            f"(corr {resumen_cfg['nota_del_juez']['correccion']}, "
+            f"raz {resumen_cfg['nota_del_juez']['razonamiento']})"
         )
         if resumen_cfg["motivos"]:
             print("  no cumplen:")

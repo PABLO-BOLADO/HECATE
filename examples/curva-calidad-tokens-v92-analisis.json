@@ -1,0 +1,238 @@
+{
+ "generado_por": "scripts/analiza-curva-v92.py",
+ "ronda": 92,
+ "fase": 6,
+ "regla": "R138 + R143 + R146 + R152 · el juez es el mismo, la unidad se declara",
+ "juez": "TaskJudge de tres componentes (el vigente, R138), banco canonico judge-tasks.json",
+ "base": "larga",
+ "volcado": "examples\\curva-calidad-tokens-v92.json",
+ "unidades": {
+  "formula": {
+   "peso_latencia": 0.06,
+   "peso_tokens": 0.03,
+   "peso_calidad": 0.04,
+   "meta_p50_ms": 1430.0,
+   "meta_tokens": 15.0,
+   "nota": "los pesos de compute-capacity.py; es la cifra que mueve la capacidad"
+  },
+  "sensibilidad_de_la_nota": [
+   0.04,
+   0.1,
+   0.15,
+   0.2
+  ],
+  "nota": "la ronda 91 publico su neto con la nota a 0,15, que es un instrumento de decision y no el peso de la formula. Los dos numeros no son la misma cifra y no se comparan"
+ },
+ "ley_de_latencia": {
+  "pendiente_ms_por_token": 55.7081,
+  "ordenada_ms": 66.429,
+  "r2": 0.9988,
+  "fuente": "examples/latencia-v92.json (fase 4)",
+  "nota": "se publica al lado del p50 medido para que se vea si cuadran"
+ },
+ "curva": [
+  {
+   "punto": "una_frase",
+   "tokens": 13.9,
+   "nota": 0.5437,
+   "correccion": 0.723,
+   "razonamiento": 0.3643,
+   "p50_ms": 1047.4,
+   "p50_por_la_ley_ms": 840.8,
+   "estado_latencia": 1.0,
+   "estado_tokens": 1.0,
+   "sumandos_del_neto": {
+    "latencia": 5.278,
+    "tokens": 2.531,
+    "nota": -0.105,
+    "neto": 7.705
+   },
+   "puntos_netos": 7.705
+  },
+  {
+   "punto": "corta",
+   "tokens": 30.65,
+   "nota": 0.5658,
+   "correccion": 0.688,
+   "razonamiento": 0.4437,
+   "p50_ms": 1783.4,
+   "p50_por_la_ley_ms": 1773.9,
+   "estado_latencia": 0.8018,
+   "estado_tokens": 0.4894,
+   "sumandos_del_neto": {
+    "latencia": 4.089,
+    "tokens": 0.999,
+    "nota": -0.016,
+    "neto": 5.072
+   },
+   "puntos_netos": 5.072
+  },
+  {
+   "punto": "corta_con_razonamiento",
+   "tokens": 38.25,
+   "nota": 0.6187,
+   "correccion": 0.7663,
+   "razonamiento": 0.471,
+   "p50_ms": 2355.9,
+   "p50_por_la_ley_ms": 2197.3,
+   "estado_latencia": 0.607,
+   "estado_tokens": 0.3922,
+   "sumandos_del_neto": {
+    "latencia": 2.92,
+    "tokens": 0.708,
+    "nota": 0.195,
+    "neto": 3.823
+   },
+   "puntos_netos": 3.823
+  },
+  {
+   "punto": "larga",
+   "tokens": 96.0,
+   "nota": 0.5699,
+   "correccion": 0.5185,
+   "razonamiento": 0.6213,
+   "p50_ms": 11889.7,
+   "p50_por_la_ley_ms": 5414.4,
+   "estado_latencia": 0.1203,
+   "estado_tokens": 0.1562,
+   "sumandos_del_neto": {
+    "latencia": 0.0,
+    "tokens": 0.0,
+    "nota": 0.0,
+    "neto": 0.0
+   },
+   "puntos_netos": 0.0
+  }
+ ],
+ "optimo": {
+  "punto": "una_frase",
+  "puntos_netos": 7.705,
+  "dentro_del_rango_medido": true
+ },
+ "P5": {
+  "prediccion": "calidad_del_banco con el contrato nuevo en 0.46 +/- 0.05",
+  "medido_en_la_variante": "corta",
+  "medido": 0.5658,
+  "banda": [
+   0.41,
+   0.51
+  ],
+  "dentro_de_la_banda": false,
+  "veredicto": "falsada",
+  "por_que": "la banda se escribio en el prompt antes de medir. Si la nota cae fuera, la curva de la ronda 91 no se reproduce en el binario y el formato no se adopta por esa via"
+ },
+ "tareas_que_pierden": {
+  "tareas": 20,
+  "pierden": 11,
+  "proporcion": 0.55,
+  "no_es_universal": true,
+  "detalle": [
+   {
+    "tarea": "h05",
+    "nota_base": 0.96,
+    "nota_corta": 0.1,
+    "delta": -0.86,
+    "tokens_base": 96.0,
+    "tokens_corta": 3.0
+   },
+   {
+    "tarea": "k11",
+    "nota_base": 0.5,
+    "nota_corta": 0.1,
+    "delta": -0.4,
+    "tokens_base": 96.0,
+    "tokens_corta": 13.0
+   },
+   {
+    "tarea": "r10",
+    "nota_base": 0.6667,
+    "nota_corta": 0.4333,
+    "delta": -0.2334,
+    "tokens_base": 96.0,
+    "tokens_corta": 10.0
+   },
+   {
+    "tarea": "x01",
+    "nota_base": 0.3929,
+    "nota_corta": 0.1714,
+    "delta": -0.2215,
+    "tokens_base": 96.0,
+    "tokens_corta": 17.0
+   },
+   {
+    "tarea": "m02",
+    "nota_base": 0.96,
+    "nota_corta": 0.75,
+    "delta": -0.21,
+    "tokens_base": 96.0,
+    "tokens_corta": 3.0
+   },
+   {
+    "tarea": "x18",
+    "nota_base": 0.25,
+    "nota_corta": 0.1,
+    "delta": -0.15,
+    "tokens_base": 96.0,
+    "tokens_corta": 27.0
+   },
+   {
+    "tarea": "k09",
+    "nota_base": 0.75,
+    "nota_corta": 0.6,
+    "delta": -0.15,
+    "tokens_base": 96.0,
+    "tokens_corta": 9.0
+   },
+   {
+    "tarea": "m10",
+    "nota_base": 0.8767,
+    "nota_corta": 0.75,
+    "delta": -0.1267,
+    "tokens_base": 96.0,
+    "tokens_corta": 5.0
+   },
+   {
+    "tarea": "d06",
+    "nota_base": 0.8767,
+    "nota_corta": 0.7933,
+    "delta": -0.0834,
+    "tokens_base": 96.0,
+    "tokens_corta": 37.0
+   },
+   {
+    "tarea": "c18",
+    "nota_base": 0.8333,
+    "nota_corta": 0.75,
+    "delta": -0.0833,
+    "tokens_base": 96.0,
+    "tokens_corta": 51.0
+   },
+   {
+    "tarea": "c08",
+    "nota_base": 0.7083,
+    "nota_corta": 0.6683,
+    "delta": -0.04,
+    "tokens_base": 96.0,
+    "tokens_corta": 96.0
+   }
+  ]
+ },
+ "reproducibilidad_con_la_fase_3": {
+  "corta": {
+   "media_fase_3": 31.3,
+   "media_fase_6": 30.65,
+   "delta_relativo_pct": -2.08
+  },
+  "larga": {
+   "media_fase_3": 95.6,
+   "media_fase_6": 96.0,
+   "delta_relativo_pct": 0.42
+  }
+ },
+ "sensibilidad_del_neto": {
+  "0.04": 5.072,
+  "0.1": 5.048,
+  "0.15": 5.027,
+  "0.2": 5.007
+ }
+}

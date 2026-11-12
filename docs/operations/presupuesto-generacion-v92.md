@@ -10,12 +10,19 @@
 | T29 · el binario con instrucción (fase 3) | 20 | 1 | 4 | **2,5** |
 | T30 · el binario sin instrucción (fase 3) | 20 | 1 | 4 | **2,6** |
 | T36–T39 · latencia y tokens (fase 4) | 0 | 1 | 0 | **0** |
-| T46 · throughput con el protocolo de latencia (fase 5) | 0 | 1 | 0 | — |
-| T51 · la curva de calidad desde el binario (fase 6) | 80 | 1 | 14 | — |
+| T46 · throughput con el protocolo de latencia (fase 5) | 0 | 1 | 0 | **0** |
+| T54 · la curva de calidad desde el binario (fase 6) | 83 | 1 | 16 | — |
 | T61 · los seis ítems del contrato (fase 7) | 0 | 1 | 0 | — |
-| **total** | **120** | | **22** | |
+| **total** | **123** | | **24** | |
 
-**120 ≤ 500.** La ronda no se abre con deuda de presupuesto.
+**123 ≤ 500.** La ronda no se abre con deuda de presupuesto.
+
+### Las 83 de la fase 6 son 80 medidas y 3 de calentamiento
+
+La fase 6 mide **cuatro variantes × 20 tareas = 80**. Las otras tres son el calentamiento que R47
+exige: se gastan, se imprimen y se **descartan**, así que no cuentan como medición pero sí como
+generación. Escribir 80 y hacer 83 sería la clase de cifra que no cuadra al sumar; se declaran las
+que se van a gastar.
 
 ### Las dos filas de la fase 4 y la 5 dicen cero a propósito
 
@@ -51,8 +58,9 @@ Porque lo que la fase 3 tiene que decidir **no es una nota**: es si el binario d
 bucle. Eso se ve con veinte tareas y se ve en la primera. Medir las 140 costaría siete veces más y
 no cambiaría el veredicto de P1 (`≤ 20` tokens) ni el de P2 (`≥ 85 %` de cumplimiento).
 
-La nota del banco —que sí necesita muestra grande— es P5, y se mide en la **fase 6** con 80
-generaciones. Mezclar las dos cosas en una sola corrida es el error que la ronda 91 pagó: midió 140
+La nota del banco —que sí necesita muestra grande— es P5, y se mide en la **fase 6** con 83
+(80 medidas más el calentamiento). Mezclar las dos cosas en una sola corrida es el error que la
+ronda 91 pagó: midió 140
 tareas para decidir una palanca y no midió ninguna contra el producto.
 
 ## 4 · Las dos configuraciones, y por qué las dos
@@ -91,7 +99,7 @@ arnés, el defecto es del camino y no del tope.
 
 ## 7 · Lo que este presupuesto **no** paga
 
-- La nota del banco (P5): fase 6, 80 generaciones.
+- La nota del banco (P5): fase 6, 83 generaciones (80 medidas + 3 de calentamiento).
 - El `throughput` (P4): fase 5, reusa las 40 de esta fase medidas con el protocolo de latencia.
 - La curva de tokens contra calidad: fase 6.
 - Cualquier medición de los ejes: fase 8.

@@ -27,7 +27,7 @@
   8,
   8
  ],
- "siguiente_fase": 2,
+ "siguiente_fase": 7,
  "fases": [
   {
    "id": 0,
@@ -166,11 +166,11 @@
     "T59",
     "T60"
    ],
-   "estado": "no_iniciada",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-6-closures-v92.md",
    "verificado_con": "python scripts/check-fase.py 6 && python scripts/check-constancia.py",
    "est_h": 9.0,
-   "real_h": null,
+   "real_h": 0.6,
    "sha": ""
   },
   {
@@ -698,7 +698,7 @@
    "id": "T52",
    "fase": 6,
    "titulo": "Las cuatro variantes, definidas",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/curva-binario-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -707,7 +707,7 @@
    "id": "T53",
    "fase": 6,
    "titulo": "Presupuesto: 80 generaciones",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/presupuesto-generacion-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -716,7 +716,7 @@
    "id": "T54",
    "fase": 6,
    "titulo": "Las cuatro variantes sobre las mismas 20 tareas",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/curva-calidad-tokens-v92.json",
    "comando": "",
    "estimado_h": 2.5
@@ -725,7 +725,7 @@
    "id": "T55",
    "fase": 6,
    "titulo": "La nota de las cuatro",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/curva-calidad-tokens-v92.json",
    "comando": "",
    "estimado_h": 1.5
@@ -734,7 +734,7 @@
    "id": "T56",
    "fase": 6,
    "titulo": "Contraste de P5",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/curva-binario-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -743,7 +743,7 @@
    "id": "T57",
    "fase": 6,
    "titulo": "La curva completa en puntos netos (R146)",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/curva-calidad-tokens-v92.json",
    "comando": "",
    "estimado_h": 1.0
@@ -752,7 +752,7 @@
    "id": "T58",
    "fase": 6,
    "titulo": "El optimo, marcado",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/curva-calidad-tokens-v92.json",
    "comando": "",
    "estimado_h": 0.5
@@ -761,7 +761,7 @@
    "id": "T59",
    "fase": 6,
    "titulo": "Las tareas que pierden acierto",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/curva-calidad-tokens-v92.json",
    "comando": "",
    "estimado_h": 1.5
@@ -770,7 +770,7 @@
    "id": "T60",
    "fase": 6,
    "titulo": "Consolidar fase 6",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5
