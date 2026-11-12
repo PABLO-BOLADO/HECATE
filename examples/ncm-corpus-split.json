@@ -2195,7 +2195,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v92.md",
-      "sha256": "784d73eb13097a7533da7f45093890971b9547bfb625ac41378f476f35ceeac5",
+      "sha256": "956ab45f6a63d678d489dca1f52785bae3c9390a8c4cf531a6ef00e8469291f0",
       "cubo": 38
     },
     {
@@ -2765,7 +2765,7 @@
     },
     {
       "ruta": "docs/operations/fase-5-closures-v92.md",
-      "sha256": "86312c6d6f2baad63d4c42bf7f0dd8f3935018c8eb9de8f1877272ca7ece81f5",
+      "sha256": "5814a43493795bf51a8131e72b45eca8c66fc0346693f6c3d7d7da938017a622",
       "cubo": 1
     },
     {

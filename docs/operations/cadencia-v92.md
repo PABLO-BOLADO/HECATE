@@ -32,8 +32,8 @@ escribe: se deriva.
 | **Fase 1** | 8 | los tres contratos de generación, caracterizados | 6,0 | 1,5 | `5f1514d` | 2 940 |
 | **Fase 2** | 9 | el cableado de la instrucción en Rust y sus tests | 10,0 | 3,5 | `21ccb0c` | 2 971 |
 | **Fase 3** | 8 | extremo a extremo con 40 generaciones | 8,0 | 1,5 | `7bd5f5e` | 2 971 |
-| **Fase 4** | 9 | latencia y tokens desde el binario | 9,0 | 1,0 | — | — |
-| **Fase 5** | 8 | el `throughput` con el protocolo de la latencia | 7,0 | — | — | — |
+| **Fase 4** | 9 | latencia y tokens desde el binario | 9,0 | 1,0 | `3bf1b68` | 2 971 |
+| **Fase 5** | 8 | el `throughput` con el protocolo de la latencia | 7,0 | 1,0 | — | — |
 | **Fase 6** | 9 | la curva desde el binario, 80 generaciones | 9,0 | — | — | — |
 | **Fase 7** | 8 | los seis ítems del contrato, re-medidos juntos | 8,0 | — | — | — |
 | **Fase 8** | 8 | los ejes, la capacidad y el tablero | 7,0 | — | — | — |

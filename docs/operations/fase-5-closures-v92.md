@@ -17,7 +17,7 @@ pasa por campo ausente**: pasa por igualdad, que es lo único que compara.
 ## 2 · El resultado
 
 | | con instrucción | sin instrucción |
-|---|---:|---:|
+| --- | ---: | ---: |
 | tokens totales | 626 | 1 912 |
 | tiempo total | 36 202 ms | 109 898 ms |
 | **throughput agregado** | **17,292 t/s** | **17,398 t/s** |
@@ -63,7 +63,7 @@ contados dos veces.
 ## 5 · La identidad, comprobada donde se puede
 
 | configuración | medido | predicho por la ley | desvío | R² de la ley |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | con instrucción | 17,292 t/s | 17,951 t/s | **−3,67 %** | 0,9988 |
 | sin instrucción | 17,398 t/s | 13,350 t/s | +30,32 % | 0,2399 |
 
@@ -120,7 +120,7 @@ Python · **40** generaciones gastadas de las 120 declaradas.
 ## 9 · Los tickets
 
 | ticket | estado | artefacto | qué deja |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **T44** | cerrado | docs/operations/fase-5-closures-v92.md | el estado de la fuente: api-latency.json de la ronda 77, otro protocolo (§1) |
 | **T45** | cerrado | examples/throughput-v92.json | la identidad aritmética, comprobada donde es una ley (§5) |
 | **T46** | cerrado | examples/throughput-v92.json | el throughput con instrucción: 17,292 t/s (§2) |
