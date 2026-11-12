@@ -1,0 +1,182 @@
+{
+ "generado_por": "scripts/build-capacity-contratos-v92.py",
+ "ronda": 92,
+ "regla": "R152 · los items de un mismo contrato se re-miden juntos o no se cobra ninguno",
+ "capacidad": 63.46,
+ "contratos_distintos": true,
+ "contratos_de_generacion": [
+  "v91-continuacion",
+  "v92-chat"
+ ],
+ "instruccion_del_contrato_nuevo": "Responde de forma breve y directa.",
+ "items": [
+  {
+   "clave": "calidad_del_banco",
+   "peso": 0.04,
+   "aporta": 0.02258,
+   "contrato_de_generacion": "v92-chat"
+  },
+  {
+   "clave": "tareas_compuestas_resueltas",
+   "peso": 0.04,
+   "aporta": 0.001148,
+   "contrato_de_generacion": "v91-continuacion"
+  },
+  {
+   "clave": "tests_en_verde",
+   "peso": 0.05,
+   "aporta": 0.05,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "supervivencia_al_fallo",
+   "peso": 0.05,
+   "aporta": 0.041667,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "estabilidad_de_la_politica",
+   "peso": 0.02,
+   "aporta": 0.018075,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "interfaces_de_primera",
+   "peso": 0.07,
+   "aporta": 0.07,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "nodos_fisicos",
+   "peso": 0.05,
+   "aporta": 0.016667,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "tokens_por_tarea",
+   "peso": 0.03,
+   "aporta": 0.007244,
+   "contrato_de_generacion": "v92-chat"
+  },
+  {
+   "clave": "latencia_p50",
+   "peso": 0.06,
+   "aporta": 0.008051,
+   "contrato_de_generacion": "v92-chat"
+  },
+  {
+   "clave": "falsaciones_con_artefacto",
+   "peso": 0.06,
+   "aporta": 0.06,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "cero_huerfanos",
+   "peso": 0.06,
+   "aporta": 0.06,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "ttft_p50",
+   "peso": 0.05,
+   "aporta": 0.046429,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "e2e_100",
+   "peso": 0.04,
+   "aporta": 0.04,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "e2e_500",
+   "peso": 0.02,
+   "aporta": 0.02,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "overhead_hecate",
+   "peso": 0.05,
+   "aporta": 0.05,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "streaming_first",
+   "peso": 0.02,
+   "aporta": 0.017687,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "throughput",
+   "peso": 0.02,
+   "aporta": 0.0047,
+   "contrato_de_generacion": "v92-chat"
+  },
+  {
+   "clave": "acierto_del_banco",
+   "peso": 0.02,
+   "aporta": 0.012898,
+   "contrato_de_generacion": "v92-chat"
+  },
+  {
+   "clave": "calibracion",
+   "peso": 0.04,
+   "aporta": 0.026804,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "cobertura_de_categorias",
+   "peso": 0.02,
+   "aporta": 0.017142,
+   "contrato_de_generacion": "v92-chat"
+  },
+  {
+   "clave": "robustez_en_dificil",
+   "peso": 0.04,
+   "aporta": 0.02102,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "capacidad_solo_tejido",
+   "peso": 0.06,
+   "aporta": 0.0225,
+   "contrato_de_generacion": "v91-continuacion"
+  },
+  {
+   "clave": "cobertura_coste",
+   "peso": 0.04,
+   "aporta": 0.0,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "coherencia",
+   "peso": 0.03,
+   "aporta": 0.0,
+   "contrato_de_generacion": "no_aplica"
+  },
+  {
+   "clave": "versatilidad",
+   "peso": 0.02,
+   "aporta": 0.0,
+   "contrato_de_generacion": "no_aplica"
+  }
+ ],
+ "subtotales": [
+  {
+   "contrato": "no_aplica",
+   "items": 17,
+   "capacidad": 53.8349
+  },
+  {
+   "contrato": "v91-continuacion",
+   "items": 2,
+   "capacidad": 2.3648
+  },
+  {
+   "contrato": "v92-chat",
+   "items": 6,
+   "capacidad": 7.2615
+  }
+ ],
+ "nota_no_aplica": "`no_aplica` no es un tercer contrato: es la ausencia de contrato de generacion. Los items que no se miden generando no pueden mezclar dos sistemas, y contarlos como contrato distinto impediria publicar la cifra para siempre"
+}

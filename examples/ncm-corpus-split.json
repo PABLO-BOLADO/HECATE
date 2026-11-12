@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 713,
+    "train": 715,
     "validacion": 79,
     "test": 16
   },
@@ -2195,7 +2195,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v92.md",
-      "sha256": "667fe3c7c0c63cd23538b11bc0c65cad6705b20a839d2478628a697996e08184",
+      "sha256": "5abfcfe7e71805174e52adb2dfed5330093af4818dfabd45d3e4d2f1025f060a",
       "cubo": 38
     },
     {
@@ -2814,6 +2814,11 @@
       "cubo": 59
     },
     {
+      "ruta": "docs/operations/fase-7-closures-v92.md",
+      "sha256": "2eaf265d7f669d2ec89af653a82a8f852c36a07f22c328ea2eefbeb31490b2d4",
+      "cubo": 12
+    },
+    {
       "ruta": "docs/operations/formato-corto-v91.md",
       "sha256": "67bbd403b0eb0a76c1df5cc393482a702fa0bf14f6eee938cf75309938fcf681",
       "cubo": 94
@@ -2887,6 +2892,11 @@
       "ruta": "docs/operations/instrumento-y-r38-v90.md",
       "sha256": "1a310e0e0094411243f9be9445d0f1494d370c867fc2a2f359b93b5b44bf7eb9",
       "cubo": 3
+    },
+    {
+      "ruta": "docs/operations/items-contrato-v92.md",
+      "sha256": "07ef89f1aa904080bce70a60f078b341351c9d715d3af51c78e267c39cb8ebe9",
+      "cubo": 68
     },
     {
       "ruta": "docs/operations/jetson-formateado.md",
@@ -2985,7 +2995,7 @@
     },
     {
       "ruta": "docs/operations/presupuesto-generacion-v92.md",
-      "sha256": "b9627e550e8918f793b4643002c95c19220cb878a9513d7a4cc2db41467cd3d2",
+      "sha256": "8abf78f18544d13b84a58d30f5e719979bb216240b03152e062f6b19e51c78fd",
       "cubo": 60
     },
     {
@@ -3195,7 +3205,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "b35be30656778a59436f28ff4aba56f03689cb6f1e6742bfba8ee7d7f22fc1b5",
+      "sha256": "66f9e0ed8467220a540390d946b27cdd2a4383106d98298e6cba7a59d4b17833",
       "cubo": 65
     },
     {

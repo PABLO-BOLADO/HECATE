@@ -27,7 +27,7 @@
   8,
   8
  ],
- "siguiente_fase": 7,
+ "siguiente_fase": 8,
  "fases": [
   {
    "id": 0,
@@ -186,11 +186,11 @@
     "T67",
     "T68"
    ],
-   "estado": "no_iniciada",
-   "artefacto": "",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-7-closures-v92.md",
    "verificado_con": "python scripts/check-fase.py 7 && python scripts/check-constancia.py",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 0.5,
    "sha": ""
   },
   {
@@ -779,7 +779,7 @@
    "id": "T61",
    "fase": 7,
    "titulo": "calidad_del_banco con el contrato nuevo",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/calidad-banco-v92.json",
    "comando": "",
    "estimado_h": 1.5
@@ -788,7 +788,7 @@
    "id": "T62",
    "fase": 7,
    "titulo": "capacidad_solo_tejido con respuestas cortas",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/items-contrato-v92.md",
    "comando": "",
    "estimado_h": 1.5
@@ -797,7 +797,7 @@
    "id": "T63",
    "fase": 7,
    "titulo": "tareas_compuestas_resueltas",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/items-contrato-v92.md",
    "comando": "",
    "estimado_h": 1.0
@@ -806,7 +806,7 @@
    "id": "T64",
    "fase": 7,
    "titulo": "acierto_del_banco y cobertura_de_categorias",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/items-contrato-v92.md",
    "comando": "",
    "estimado_h": 1.0
@@ -815,7 +815,7 @@
    "id": "T65",
    "fase": 7,
    "titulo": "La coherencia entre los seis",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/items-contrato-v92.md",
    "comando": "",
    "estimado_h": 1.0
@@ -824,7 +824,7 @@
    "id": "T66",
    "fase": 7,
    "titulo": "compute-capacity.py publica contrato_de_generacion",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/compute-capacity.py",
    "comando": "",
    "estimado_h": 1.0
@@ -833,7 +833,7 @@
    "id": "T67",
    "fase": 7,
    "titulo": "La capacidad con los seis re-medidos",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/items-contrato-v92.md",
    "comando": "",
    "estimado_h": 0.5
@@ -842,7 +842,7 @@
    "id": "T68",
    "fase": 7,
    "titulo": "Consolidar fase 7",
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v92.md",
    "comando": "",
    "estimado_h": 0.5

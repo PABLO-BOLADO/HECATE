@@ -8,8 +8,8 @@
    "id": "verbosidad_instruccion_sistema",
    "que": "El producto no manda instruccion de sistema y escribe 62,12 tokens por tarea donde el banco, que si la manda, escribe 20,21. Cablear la instruccion en `ingress.rs` baja la longitud de la respuesta y con ella la latencia y el coste.",
    "estado": "cableada",
-   "puntos": 4.115,
-   "puntos_cobrados": 0.0,
+   "puntos": 4.774,
+   "puntos_cobrados": 4.774,
    "margen_bruto": 7.4705,
    "desde_ronda": 91,
    "unidades_de_puntos": "puntos de capacidad de la formula de 25 items",
@@ -64,7 +64,24 @@
     "tokens_por_tarea",
     "throughput"
    ],
-   "nota_sobre_throughput": "El item \throughput se retira de los que esta palanca mueve: medido en la fase 5, el cociente con/sin es 0,994. Se conserva la lista original en items_que_mueve_declarado_por_la_ronda_91 para que se vea que el cambio es una correccion y no un olvido."
+   "nota_sobre_throughput": "El item \throughput se retira de los que esta palanca mueve: medido en la fase 5, el cociente con/sin es 0,994. Se conserva la lista original en items_que_mueve_declarado_por_la_ronda_91 para que se vea que el cambio es una correccion y no un olvido.",
+   "resultado_medido_en_la_fase_7": {
+    "capacidad_antes": 63.46,
+    "capacidad_despues": 68.23,
+    "delta": 4.774,
+    "desglose": {
+     "latencia_p50": 5.195,
+     "tokens_por_tarea": 0.849,
+     "cobertura_de_categorias": 0.0,
+     "calidad_del_banco": -0.238,
+     "acierto_del_banco": -0.59,
+     "throughput": -0.442
+    },
+    "por_que_no_son_los_8_58_previstos": "el presupuesto supuso que la nota del banco no caeria y que el throughput subiria. Sobre 140 tareas la nota cae 0,0596 y el throughput medido (0,5534 t/s) no se parece al 9,4 t/s de la ronda 13: los cuatro restan 1,27 puntos",
+    "artefacto": "examples/calidad-banco-v92-analisis.json",
+    "test_que_lo_demuestra": "crates/core/hecate-node/tests/instruccion_generacion.rs",
+    "generaciones": 283
+   }
   }
  ],
  "no_son_palancas": [
@@ -80,5 +97,6 @@
    "id": "throughput_fuente_ronda_77",
    "por_que": "es la antiguedad de una fuente (R137), no una palanca. Se re-mide en la fase 5 (T46) con el protocolo de R153."
   }
- ]
+ ],
+ "nota_de_cierre": "La palanca se cobra en la fase 7 con las 140 tareas del banco canonico, con el contrato y sin el, en la misma sesion (R152). El test de extremo a extremo de la fase 2 demuestra que la instruccion viaja; la fase 7 demuestra que mueve la cifra. Lo cobrado es lo medido, no lo presupuestado."
 }

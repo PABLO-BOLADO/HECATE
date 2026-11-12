@@ -11,11 +11,23 @@
 | T30 · el binario sin instrucción (fase 3) | 20 | 1 | 4 | **2,6** |
 | T36–T39 · latencia y tokens (fase 4) | 0 | 1 | 0 | **0** |
 | T46 · throughput con el protocolo de latencia (fase 5) | 0 | 1 | 0 | **0** |
-| T54 · la curva de calidad desde el binario (fase 6) | 83 | 1 | 16 | — |
-| T61 · los seis ítems del contrato (fase 7) | 0 | 1 | 0 | — |
-| **total** | **123** | | **24** | |
+| T54 · la curva de calidad desde el binario (fase 6) | 83 | 1 | 16 | **9** |
+| T61–T64 · los seis ítems del contrato (fase 7) | 283 | 1 | 45 | — |
+| **total** | **406** | | **61** | |
 
-**123 ≤ 500.** La ronda no se abre con deuda de presupuesto.
+**406 ≤ 500.** La ronda no se abre con deuda de presupuesto.
+
+### Las 283 de la fase 7, y por qué no son 0
+
+El presupuesto de esta ronda declaró **0** para la fase 7 con la idea de que reusaría las 40 de la
+fase 3. **No alcanza, y se corrige antes de medir**: `calidad_del_banco` y `acierto_del_banco` viven
+en las **140 tareas** del banco canónico, no en 20. Medir 20 y llamarlo `calidad_del_banco` sería
+publicar una cifra con otra muestra y el mismo nombre, que es el defecto que R123 persigue.
+
+Son **140 tareas × 2 configuraciones = 280**, más **3 de calentamiento**. R152 exige que los seis
+ítems del mismo contrato se re-midan **juntos**: una sola corrida da `calidad_del_banco`,
+`acierto_del_banco`, `cobertura_de_categorias`, `latencia_p50`, `tokens_por_tarea` y `throughput`.
+Medir cada uno por su lado sería seis sesiones y seis derivas térmicas distintas.
 
 ### Las 83 de la fase 6 son 80 medidas y 3 de calentamiento
 
@@ -100,9 +112,10 @@ arnés, el defecto es del camino y no del tope.
 ## 7 · Lo que este presupuesto **no** paga
 
 - La nota del banco (P5): fase 6, 83 generaciones (80 medidas + 3 de calentamiento).
-- El `throughput` (P4): fase 5, reusa las 40 de esta fase medidas con el protocolo de latencia.
-- La curva de tokens contra calidad: fase 6.
+- El banco entero con el contrato nuevo: fase 7, 283 generaciones (280 medidas + 3).
 - Cualquier medición de los ejes: fase 8.
+- `tareas_compuestas_resueltas`: **244 generaciones sobre el banco compuesto**, fuera de este
+  presupuesto y de la ronda (`V90-4`). Se declara y no se paga.
 
 Ninguna de esas se adelanta aquí «aprovechando que el motor está arrancado». Un motor arrancado no
 es un presupuesto: es una tentación, y la ronda 91 tiene anotado lo que cuesta confundirlos.

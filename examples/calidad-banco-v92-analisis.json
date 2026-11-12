@@ -1,0 +1,225 @@
+{
+ "generado_por": "scripts/analiza-banco-v92.py",
+ "ronda": 92,
+ "fase": 7,
+ "regla": "R138 + R152 + R8 · los seis items del mismo contrato, medidos juntos",
+ "juez": "TaskJudge de tres componentes (el vigente, R138), banco canonico judge-tasks.json",
+ "volcado": "examples\\calidad-banco-v92.json",
+ "modelo": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+ "contrato_de_generacion": {
+  "instruccion": "Responde de forma breve y directa.",
+  "sha256": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
+  "max_tokens": 96,
+  "plantilla": "chat (mensaje de sistema + enunciado) en `con_instruccion`"
+ },
+ "brazos": {
+  "con_instruccion": {
+   "n": 140,
+   "nota": 0.5049,
+   "correccion": 0.6103,
+   "razonamiento": 0.3995,
+   "correctas": 49,
+   "acierto": 0.35,
+   "umbral_de_correcta": 0.7,
+   "categorias_cubiertas": 6,
+   "categorias_totales": 7,
+   "cobertura": 0.8571,
+   "por_categoria": {
+    "codigo": {
+     "n": 20,
+     "nota": 0.6323,
+     "correctas": 9,
+     "acierto": 0.45
+    },
+    "conocimiento": {
+     "n": 20,
+     "nota": 0.455,
+     "correctas": 3,
+     "acierto": 0.15
+    },
+    "creatividad": {
+     "n": 20,
+     "nota": 0.2472,
+     "correctas": 0,
+     "acierto": 0.0
+    },
+    "depuracion": {
+     "n": 20,
+     "nota": 0.626,
+     "correctas": 8,
+     "acierto": 0.4
+    },
+    "matematicas": {
+     "n": 20,
+     "nota": 0.6872,
+     "correctas": 17,
+     "acierto": 0.85
+    },
+    "razonamiento": {
+     "n": 20,
+     "nota": 0.4546,
+     "correctas": 6,
+     "acierto": 0.3
+    },
+    "uso_herramientas": {
+     "n": 20,
+     "nota": 0.4317,
+     "correctas": 6,
+     "acierto": 0.3
+    }
+   },
+   "tokens": {
+    "media": 28.6,
+    "p50": 15.0,
+    "min": 2.0,
+    "max": 96.0
+   },
+   "latencia": {
+    "p50_ms": 987.9,
+    "p90_ms": 5525.7,
+    "media_ms": 1806.9,
+    "suma_ms": 252970.1
+   },
+   "throughput_tareas_por_s": 0.5534
+  },
+  "sin_instruccion": {
+   "n": 140,
+   "nota": 0.5646,
+   "correccion": 0.531,
+   "razonamiento": 0.5981,
+   "correctas": 58,
+   "acierto": 0.4143,
+   "umbral_de_correcta": 0.7,
+   "categorias_cubiertas": 6,
+   "categorias_totales": 7,
+   "cobertura": 0.8571,
+   "por_categoria": {
+    "codigo": {
+     "n": 20,
+     "nota": 0.7023,
+     "correctas": 12,
+     "acierto": 0.6
+    },
+    "conocimiento": {
+     "n": 20,
+     "nota": 0.5898,
+     "correctas": 12,
+     "acierto": 0.6
+    },
+    "creatividad": {
+     "n": 20,
+     "nota": 0.3676,
+     "correctas": 0,
+     "acierto": 0.0
+    },
+    "depuracion": {
+     "n": 20,
+     "nota": 0.602,
+     "correctas": 8,
+     "acierto": 0.4
+    },
+    "matematicas": {
+     "n": 20,
+     "nota": 0.6748,
+     "correctas": 11,
+     "acierto": 0.55
+    },
+    "razonamiento": {
+     "n": 20,
+     "nota": 0.4506,
+     "correctas": 7,
+     "acierto": 0.35
+    },
+    "uso_herramientas": {
+     "n": 20,
+     "nota": 0.5651,
+     "correctas": 8,
+     "acierto": 0.4
+    }
+   },
+   "tokens": {
+    "media": 95.97,
+    "p50": 96.0,
+    "min": 92.0,
+    "max": 96.0
+   },
+   "latencia": {
+    "p50_ms": 5755.4,
+    "p90_ms": 6083.4,
+    "media_ms": 5801.9,
+    "suma_ms": 812265.8
+   },
+   "throughput_tareas_por_s": 0.1724
+  }
+ },
+ "delta_por_item": {
+  "items": {
+   "calidad_del_banco": {
+    "antes": 0.5645,
+    "ahora": 0.5049,
+    "peso": 0.04,
+    "delta_puntos": -0.238
+   },
+   "acierto_del_banco": {
+    "antes": 0.6449,
+    "ahora": 0.35,
+    "peso": 0.02,
+    "delta_puntos": -0.59
+   },
+   "cobertura_de_categorias": {
+    "antes": 0.8571,
+    "ahora": 0.8571,
+    "peso": 0.02,
+    "delta_puntos": 0.0
+   },
+   "latencia_p50": {
+    "antes_estado": 0.13418,
+    "ahora_estado": 1.0,
+    "p50_ms": 987.9,
+    "peso": 0.06,
+    "delta_puntos": 5.195
+   },
+   "tokens_por_tarea": {
+    "antes_estado": 0.241468,
+    "ahora_estado": 0.5245,
+    "tokens_media": 28.6,
+    "peso": 0.03,
+    "delta_puntos": 0.849
+   },
+   "throughput": {
+    "antes_estado": 0.235,
+    "ahora_estado": 0.0138,
+    "tareas_por_s": 0.5534,
+    "meta_t_s": 40.0,
+    "peso": 0.02,
+    "delta_puntos": -0.442
+   }
+  },
+  "suma_de_deltas": 4.774,
+  "nota": "la suma no es la capacidad final: la capacidad se recalcula con compute-capacity.py, que aplica cada formula completa. Aqui se publica el delta por item para que se vea de donde viene"
+ },
+ "ley_de_latencia": {
+  "fase_4": {
+   "pendiente_ms_por_token": 55.7081,
+   "ordenada_ms": 66.429,
+   "r2": 0.9988,
+   "muestras": 20
+  },
+  "reajustada_con_140": {
+   "pendiente_ms_por_token": 60.6103,
+   "ordenada_ms": 73.47,
+   "r2": 0.9984,
+   "residuo_tipico_ms": 73.66
+  },
+  "delta_de_la_pendiente_pct": 8.8,
+  "tareas_dentro_del_15_pct": 138,
+  "tareas": 140,
+  "se_sostiene": true,
+  "nota": "el contraste se hace pareja a pareja. Comparar el p50 de latencia con la media de tokens da 0,595 y parece una refutacion: es un error de unidades, porque el p50 es la tarea mediana y la media la suben las que llegan al tope"
+ },
+ "no_medidos_aqui": {
+  "capacidad_solo_tejido": "mide el tejido contra una celula sola sobre el banco compuesto; una sola celula no puede medirlo y su `p = 0,125` sigue siendo no medible (R126)",
+  "tareas_compuestas_resueltas": "244 generaciones sobre el banco compuesto, fuera del presupuesto de la ronda (V90-4); conserva su valor y su contrato viejo, declarado"
+ },
+ "no_comparable_con_la_ronda_91": "aqui 140 tareas del banco canonico con qwen2.5-coder-1.5b; la ronda 91 uso las 840 respuestas de emergence-raw-v2.json con qwen2.5-3b. Un numero que sube al cambiar de banco no es un numero que sube"
+}

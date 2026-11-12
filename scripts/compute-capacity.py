@@ -782,6 +782,83 @@ def medida_v91_del_producto() -> dict[str, tuple[float, str]]:
     }
 
 
+def medida_v92_del_producto() -> dict[str, tuple[float, str]]:
+    """Los seis items del contrato, medidos juntos en el binario (ronda 92, R152).
+
+    # Por que existen estos seis valores
+
+    Los seis dependen de **la longitud de la respuesta**, y la ronda 92 cableo la instruccion de
+    sistema en el producto (R149). Medir dos y dejar cuatro con el valor viejo es mezclar dos
+    sistemas en la misma suma, que es el defecto que R123 persigue aplicado al contrato de
+    generacion. `examples/calidad-banco-v92-analisis.json` trae las 140 tareas del banco canonico
+    medidas por el binario con el contrato y sin el, en la misma sesion.
+
+    # Lo que la cifra dice, y no se maquilla
+
+    El contrato **acorta** (28,60 tok frente a 95,97) y por tanto **mejora latencia y tokens**, pero
+    **baja la nota del banco** (0,5049 frente a 0,5646) y **el acierto** (0,35 frente a 0,4143). Los
+    tres items de calidad pierden puntos y los dos de eficiencia ganan mas. El neto se publica tal
+    cual, y el `throughput` tambien cae: el `9,4 t/s` de la ronda 13 **no se reproduce** en este
+    equipo (aqui 0,55 t/s con el contrato).
+
+    # Lo que **no** toca
+
+    `capacidad_solo_tejido` y `tareas_compuestas_resueltas` miden el tejido contra una celula sola
+    sobre el banco compuesto: una celula sola no puede medirlos. Conservan su valor y su contrato
+    viejo, y `examples/capacity-contratos-v92.json` publica los sub-totales por contrato para que la
+    suma no mezcle dos sistemas a escondidas (R152).
+
+    Returns:
+        Estado y fuente de los seis items, o vacio si la medicion no esta en el arbol.
+    """
+    ruta = EJEMPLOS / "calidad-banco-v92-analisis.json"
+    if not ruta.is_file():
+        return {}
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    con = datos["brazos"]["con_instruccion"]
+    sin = datos["brazos"]["sin_instruccion"]
+    nota = float(con["nota"])
+    acierto = float(con["acierto"])
+    cobertura = float(con["cobertura"])
+    tokens = float(con["tokens"]["media"])
+    p50 = float(con["latencia"]["p50_ms"])
+    thr = float(con["throughput_tareas_por_s"])
+    origen = "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico"
+    contrario = (
+        f"; sin instruccion: nota {sin['nota']}, acierto {sin['acierto']}, "
+        f"{sin['tokens']['media']} tok, p50 {sin['latencia']['p50_ms']} ms"
+    )
+    return {
+        "calidad_del_banco": (
+            nota,
+            f"{origen}, nota {nota} con el contrato (R152){contrario}",
+        ),
+        "acierto_del_banco": (
+            acierto,
+            f"{origen}, acierto {acierto} con el contrato (R152){contrario}",
+        ),
+        "cobertura_de_categorias": (
+            cobertura,
+            (
+                f"{origen}, {int(con['categorias_cubiertas'])} de "
+                f"{con['categorias_totales']} categorias con al menos una correcta{contrario}"
+            ),
+        ),
+        "tokens_por_tarea": (
+            estado_por_meta(tokens, META_TOKENS),
+            f"{origen}, {tokens:.2f} tok/tarea con el contrato (R152){contrario}",
+        ),
+        "latencia_p50": (
+            estado_por_meta(p50, META_P50_MS),
+            f"{origen}, p50 {p50:.1f} ms con el contrato (R152){contrario}",
+        ),
+        "throughput": (
+            estado_por_meta_inversa(thr, META_THROUGHPUT_T_S),
+            f"{origen}, {thr:.4f} tareas/s con el contrato (R153){contrario}",
+        ),
+    }
+
+
 def medida_de_manifestacion() -> dict[str, tuple[float, str]]:
     """Los cuatro ejes de manifestacion, leidos de un artefacto por eje (R88, ADR 0118, R121).
 
@@ -1027,6 +1104,13 @@ def calcular() -> list[Item]:
     # ronda entera va de que el instrumento no mienta. El precio se publica: ver
     # `examples/capacidad-correcciones-v91.json`.
     estados.update(medida_v91_del_producto())
+    # Ronda 92 (R149, R152): los seis items que dependen de la longitud de la respuesta se
+    # re-midieron **juntos** en el binario, con el contrato cableado y sin el, sobre las 140 tareas
+    # del banco canonico. Cobrar dos y dejar cuatro con el valor viejo mezclaria dos contratos de
+    # generacion en la misma suma. Los dos items del banco compuesto **no** entran aqui: una celula
+    # sola no puede medirlos, y su contrato viejo queda declarado en
+    # `examples/capacity-contratos-v92.json`.
+    estados.update(medida_v92_del_producto())
 
     return [
         Item(

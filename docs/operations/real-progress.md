@@ -1,4 +1,4 @@
-# Capacidad demostrada: 63,46 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 68,23 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,10 +12,37 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 63.46**
+**CAPACIDAD: 68.23**
 
-> **La ronda 91 BAJA la cifra 6,39 puntos, de 69,85 a 63,46, y la bajada se publica (R11).** No es un
-> retroceso del sistema: es el precio de que el número signifique algo. La ronda encontró dos cosas
+> **La ronda 92 SUBE la cifra 4,77 puntos, de 63,46 a 68,23, y aun así NO cumple R38** (la base es
+> 68,92 y el objetivo 70,92). Lo que sube es real y lo que falta también: el presupuesto de la ronda
+> calculaba **+8,58** para esta palanca y valió **+4,77**, porque dos de los seis ítems **bajaron**.
+>
+> **La divergencia está cerrada.** El banco mandaba `«Responde de forma breve y directa.»` y el
+> binario no mandaba nada: **62,12 tokens frente a 20,21**, un factor de 3,07. Desde la ronda 92 el
+> producto manda la instrucción, la publica por `/health` con su `sha256`, y hay un test de extremo a
+> extremo que arranca el binario y comprueba que viaja. **Todo lo que se midió antes describía un
+> sistema que el operador no podía ejecutar.**
+>
+> **Y al medirlo de verdad, dos ítems bajaron.** Sobre las 140 tareas del banco canónico, con el
+> contrato: nota **0,5049** y acierto **0,35**. Sin instrucción: **0,5646** y **0,4143**. Es decir,
+> acortar **cuesta** 0,06 de nota y 0,06 de acierto, y el `throughput` medido aquí (**0,5534 t/s**)
+> no se parece al **9,4 t/s** que publicaba `api-latency.json` desde la ronda 13. Los tres ítems de
+> calidad y el de `throughput` pierden **−1,27** puntos; los dos de eficiencia ganan **+6,04**.
+> `calidad_del_banco` **no** se queda en el 0,5645 de la fuente retirada, y el número se publica tal
+> cual (R11, R87).
+>
+> **Lo que no se mueve, y se dice.** `capacidad_solo_tejido` y `tareas_compuestas_resueltas` miden el
+> tejido contra una célula sola sobre el banco compuesto: una célula sola no puede medirlos. Conservan
+> su valor y su contrato viejo, y `examples/capacity-contratos-v92.json` publica los sub-totales por
+> contrato de generación para que la suma no mezcle dos sistemas a escondidas (R152).
+>
+> **El detalle, ítem por ítem:** `latencia_p50` **+5,195** (10 657,3 → 987,9 ms) · `tokens_por_tarea`
+> **+0,849** (62,12 → 28,60) · `cobertura_de_categorias` **0,000** · `calidad_del_banco` **−0,238** ·
+> `acierto_del_banco` **−0,590** · `throughput` **−0,442**. Suma: **+4,774**.
+>
+> **La ronda 91 bajó la cifra 6,39 puntos, de 69,85 a 63,46, y la bajada se publicó (R11).** No fue un
+> retroceso del sistema: fue el precio de que el número significara algo. La ronda encontró dos cosas
 > que el árbol daba por buenas y las dos restaban.
 >
 > **`V90-3` · un eje premiaba acertar menos.** `cobertura_coste` tenía una curva estrictamente
