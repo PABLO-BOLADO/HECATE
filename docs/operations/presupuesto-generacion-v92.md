@@ -5,16 +5,31 @@
 
 ## 1 · Lo declarado
 
-| fase | qué mide | generaciones | estado |
-| --- | --- | ---: | --- |
-| 3 | el binario contra 20 tareas, con y sin instrucción | **40** | declarado |
-| 4 | latencia y tokens desde el binario | **0** | reusa las 40 de la fase 3 |
-| 5 | el `throughput` con el protocolo de la latencia | **0** | reusa las 40 de la fase 3 |
-| 6 | la curva de calidad desde el binario | **80** | declarado |
-| 7 | los seis ítems del contrato, re-medidos juntos | **0** | reusa la fase 6 |
-| **total** | | **120** | |
+| ticket | generaciones | células | estimado_min | real_min |
+| --- | ---: | ---: | ---: | ---: |
+| T29 · el binario con instrucción (fase 3) | 20 | 1 | 4 | **2,5** |
+| T30 · el binario sin instrucción (fase 3) | 20 | 1 | 4 | **2,6** |
+| T36–T39 · latencia y tokens (fase 4) | 0 | 1 | 0 | **0** |
+| T46 · throughput con el protocolo de latencia (fase 5) | 0 | 1 | 0 | — |
+| T51 · la curva de calidad desde el binario (fase 6) | 80 | 1 | 14 | — |
+| T61 · los seis ítems del contrato (fase 7) | 0 | 1 | 0 | — |
+| **total** | **120** | | **22** | |
 
 **120 ≤ 500.** La ronda no se abre con deuda de presupuesto.
+
+### Las dos filas de la fase 4 y la 5 dicen cero a propósito
+
+La fase 4 **reusa** las 40 muestras de la fase 3: se midieron con el mismo binario, el mismo motor
+y la misma sesión, y cada una trae su `tokens` y su `latencia_ms`. Volver a medir lo mismo en otra
+hora añadiría la deriva térmica como variable a cambio de nada. **Reusar no es ahorrar: es no añadir
+una variable.** La fase 5 hace lo mismo con las mismas 40.
+
+### Lo que sí se apunta por fila
+
+`generaciones` es lo que se gasta, `células` cuántos motores a la vez (siempre 1: dos motores
+compartiendo núcleos hacen que las latencias dejen de significar lo que dicen), `estimado_min` lo
+que se creía que costaría y `real_min` lo que costó. La última columna se rellena **después**, y una
+fila con `—` es una medición que aún no se ha hecho: no se rellena con lo que se espera.
 
 ## 2 · El comando literal, y por qué este
 
