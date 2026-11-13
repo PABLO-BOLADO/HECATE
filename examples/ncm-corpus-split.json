@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 750,
+    "train": 754,
     "validacion": 81,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "45d00d079695e31d86412d6e65341e443e3d4fecbefcd64d41857ea80f046f88",
+      "sha256": "70479680677c3868f073c977e7b160603c78a6c4f1a2fd600f56cfa939fd0efa",
       "cubo": 21
     },
     {
@@ -870,7 +870,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "2da2315d4c1128d299504592c3baa868d253d789b61d0795a4aca63d52d08b31",
+      "sha256": "be9de68aefe350a2ebf4591bba7c6ca8fdd2e4ff95608b1692fe3bde058042a8",
       "cubo": 0
     },
     {
@@ -2534,6 +2534,11 @@
       "cubo": 43
     },
     {
+      "ruta": "docs/operations/fase-0-closures-v94.md",
+      "sha256": "dfbe7b6d7df9465a1e06b9d582a510ea1ed6d30fe5961a4b4096c7c7844bc178",
+      "cubo": 17
+    },
+    {
       "ruta": "docs/operations/fase-0-v41.md",
       "sha256": "6279fe88f4e1e5a70c63fd725b98d45716dc8757bf0d79af2e8c2cb6d8e8cdc6",
       "cubo": 79
@@ -2607,6 +2612,11 @@
       "ruta": "docs/operations/fase-1-closures-v93.md",
       "sha256": "42bfc343a03bb95565989e363f7cbf4ebc633c1995f2b82d456f626618c9c006",
       "cubo": 68
+    },
+    {
+      "ruta": "docs/operations/fase-1-closures-v94.md",
+      "sha256": "1eee8f65e3338cb72fdf4939660028791124744bb792565841914fb94df78f4e",
+      "cubo": 41
     },
     {
       "ruta": "docs/operations/fase-1-closures.md",
@@ -3329,6 +3339,11 @@
       "cubo": 8
     },
     {
+      "ruta": "docs/operations/prompt94-baseline.md",
+      "sha256": "b2940614fd6c6d12a71f26014c6f825eea04012021c48c5bed9e3bf83ab5bce1",
+      "cubo": 58
+    },
+    {
       "ruta": "docs/operations/protocolo-latencia-v92.md",
       "sha256": "8e74e5e385c2bd8eac87a2542e484f81f4e27ca80563334250018ea47c1196f4",
       "cubo": 12
@@ -3347,6 +3362,11 @@
       "ruta": "docs/operations/real-progress.md",
       "sha256": "fda078040bb6c6693fec73f042e2c6d2504d03f0fce7e8d13203c93134ad3832",
       "cubo": 65
+    },
+    {
+      "ruta": "docs/operations/reglas-p94.md",
+      "sha256": "1d5207bed1d0fa9418c78ffc9949045fbecfb1431e734fdf739b28d79e49e5da",
+      "cubo": 18
     },
     {
       "ruta": "docs/operations/reglas-que-gobiernan-v91.md",
@@ -3750,7 +3770,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "b94a18ca0f6b5c38c56d537f1ad2b5d41fd24ec98afa69ddd2486e08352619a0",
+      "sha256": "d53421813cebacac2bef33408ff680ffc1b2dcaebfe3833c999e9f4ffa229a8f",
       "cubo": 28
     },
     {
@@ -4152,7 +4172,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "90f05b0b4f13171000d3e539678b6d8f33877c414432fe970378b8575445b61c",
+      "sha256": "2f84616c3a52ad0173c0f1b88c6b94db6ca6007b27cb729343021b0fa1bcb301",
       "cubo": 89
     },
     {

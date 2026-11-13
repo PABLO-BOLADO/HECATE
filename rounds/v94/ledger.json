@@ -29,7 +29,7 @@
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
  "nota_hallazgo_ledger": "El §5 del prompt 94 documenta `estado-ronda.py --iniciar 94 --fases 9 --tickets 84` y `--hecho T17`. Ese script es de SOLO LECTURA y no acepta ningun argumento: su docstring lo dice («No escribe. No cierra fases. No decide»). El libro se crea con este generador y se mueve con `cierra-fase-v94.py`, igual que en la ronda 93. Un comando documentado que no existe es la misma clase que H2, y se anota aqui para que no se repita.",
- "siguiente_fase": 0,
+ "siguiente_fase": 1,
  "fases": [
   {
    "id": 0,
@@ -42,12 +42,12 @@
     "T5",
     "T6"
    ],
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v94.md",
    "verificado_con": "python scripts/check-fase.py 0",
    "est_h": 6.0,
-   "real_h": null,
-   "sha": null
+   "real_h": 0.5,
+   "sha": "c937557"
   },
   {
    "id": 1,
@@ -241,7 +241,7 @@
    "id": "T1",
    "fase": 0,
    "titulo": "Comprobar que el arbol es el que este prompt describe",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v94.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
@@ -250,7 +250,7 @@
    "id": "T2",
    "fase": 0,
    "titulo": "Inicializar el ledger",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v94.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
@@ -259,7 +259,7 @@
    "id": "T3",
    "fase": 0,
    "titulo": "Enumerar las 158 reglas y contrastarlas con este prompt",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v94.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
@@ -268,7 +268,7 @@
    "id": "T4",
    "fase": 0,
    "titulo": "Baseline con las siete predicciones, sellado",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v94.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
@@ -277,7 +277,7 @@
    "id": "T5",
    "fase": 0,
    "titulo": "preflight.sh en verde y cronometrado",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v94.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
@@ -286,7 +286,7 @@
    "id": "T6",
    "fase": 0,
    "titulo": "Comprobar que el preflight sabe fallar",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v94.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 1.0
