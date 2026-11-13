@@ -117,7 +117,8 @@
    "verificado_con": "python scripts/check-fase.py 3",
    "est_h": 10.0,
    "generaciones": 140,
-   "sha": ""
+   "sha": "",
+   "real_h": null
   },
   {
    "id": 4,
@@ -141,7 +142,8 @@
    "verificado_con": "python scripts/check-fase.py 4",
    "est_h": 12.0,
    "generaciones": 120,
-   "sha": ""
+   "sha": "",
+   "real_h": null
   },
   {
    "id": 5,
@@ -163,7 +165,8 @@
    "verificado_con": "python scripts/check-fase.py 5",
    "est_h": 12.0,
    "generaciones": 140,
-   "sha": ""
+   "sha": "",
+   "real_h": null
   },
   {
    "id": 6,
@@ -185,7 +188,8 @@
    "verificado_con": "python scripts/check-fase.py 6",
    "est_h": 8.0,
    "generaciones": 0,
-   "sha": ""
+   "sha": "",
+   "real_h": null
   },
   {
    "id": 7,
@@ -207,7 +211,8 @@
    "verificado_con": "python scripts/check-fase.py 7",
    "est_h": 6.0,
    "generaciones": 0,
-   "sha": ""
+   "sha": "",
+   "real_h": null
   },
   {
    "id": 8,
@@ -223,7 +228,8 @@
    "verificado_con": "python scripts/check-fase.py 8",
    "est_h": 5.0,
    "generaciones": 0,
-   "sha": ""
+   "sha": "",
+   "real_h": null
   },
   {
    "id": 9,
@@ -241,7 +247,8 @@
    "verificado_con": "python scripts/check-fase.py 9",
    "est_h": 6.0,
    "generaciones": 0,
-   "sha": ""
+   "sha": "",
+   "real_h": null
   }
  ],
  "tickets": [

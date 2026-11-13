@@ -245,6 +245,9 @@ def main() -> int:
                 "artefacto": f"docs/operations/fase-{fase}-closures-v95.md",
                 "verificado_con": f"python scripts/check-fase.py {fase}",
                 "est_h": est_h,
+                # R129 exige que la **clave** exista en todas las fases; `None` declara «aun no
+                # medida», que es distinto de un cero y de copiar la estimacion.
+                "real_h": None,
                 "generaciones": gen,
                 "sha": "",
             }
