@@ -1,0 +1,73 @@
+{
+ "_que_es": "La curva calidad/tokens de la ronda 93, con lo que hay medido. R146 y T36.",
+ "_por_que": "R146 prohibe llamar optimo a dos puntos. Esta ronda no tiene presupuesto para los cuatro que hacen falta, asi que se publica lo que hay y se declara el hueco con su precio.",
+ "puntos": [
+  {
+   "variante": "con_instruccion",
+   "instrumento": "tope 512",
+   "conjunto_de_tareas": "35 tareas comunes",
+   "n": 35,
+   "tokens_media": 46.11,
+   "nota": 0.6758,
+   "acierto": 0.6571,
+   "latencia_p50_ms": 1030.7,
+   "truncadas": 0,
+   "es_cota_inferior": false,
+   "neto_en_puntos": {
+    "calidad_del_banco": 0.0,
+    "acierto_del_banco": 0.0,
+    "tokens_por_tarea": 0.0,
+    "latencia_p50": 0.0,
+    "total": 0.0
+   }
+  },
+  {
+   "variante": "sin_instruccion",
+   "instrumento": "tope 512",
+   "conjunto_de_tareas": "35 tareas comunes",
+   "n": 35,
+   "tokens_media": 392.11,
+   "nota": 0.774,
+   "acierto": 0.7143,
+   "latencia_p50_ms": 30639.4,
+   "truncadas": 22,
+   "es_cota_inferior": true,
+   "neto_en_puntos": {
+    "calidad_del_banco": 0.3928,
+    "acierto_del_banco": 0.1144,
+    "tokens_por_tarea": -0.8612,
+    "latencia_p50": -5.72,
+    "total": -6.074
+   }
+  }
+ ],
+ "puntos_comparables": 2,
+ "puntos_que_R146_exige": 4,
+ "hay_curva": false,
+ "veredicto": "propuesta_con_ADR",
+ "_como_se_lee_si_no_hay_curva": "Con dos puntos no hay optimo: hay una direccion. El neto en puntos de formula de los dos puntos SI decide el contrato (T41) porque no depende de donde caiga el optimo, pero no se puede afirmar que ningun punto intermedio sea mejor.",
+ "lo_que_falta_para_la_curva": {
+  "puntos_que_faltan": 2,
+  "comando_literal": ".venv/Scripts/python.exe scripts/measure-banco-v93.py --tareas 140 --brazos con_instruccion --instruccion-media",
+  "precio_en_generaciones": 280,
+  "_de_donde_sale_el_precio": "dos variantes de brevedad intermedias x 140 tareas. La primera se mide y la segunda se estima, como pide R157.2",
+  "por_que_no_se_mide_ahora": "el presupuesto de la fase 4 es 0 generaciones (R157); gastarlas aqui obligaria a recortar las 244 de la fase 5, que cierran un hueco abierto (V90-4) y no uno nuevo"
+ },
+ "metas_y_pesos": {
+  "META_TOKENS": 15.0,
+  "META_P50_MS": 1430.0,
+  "peso_calidad_del_banco": 0.04,
+  "peso_acierto_del_banco": 0.02,
+  "peso_tokens_por_tarea": 0.03,
+  "peso_latencia_p50": 0.06,
+  "_referencia_del_neto": "con_instruccion"
+ },
+ "_artefactos_que_no_se_mezclan": {
+  "calidad-banco-v92-analisis.json": "tope 96 y 140 tareas: otro instrumento y otro conjunto. Sus puntos no entran en esta curva (R138, R152)",
+  "calidad-banco-v93-analisis.json": "el brazo sin instruccion se midio sobre 140 tareas y el otro sobre 35: sus medias describen conjuntos distintos y restarlas es el defecto de la ronda 89"
+ },
+ "n_del_analisis": {
+  "con_instruccion": 35,
+  "sin_instruccion": 140
+ }
+}

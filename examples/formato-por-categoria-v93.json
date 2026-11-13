@@ -1,0 +1,47 @@
+{
+ "_que_es": "El diagnostico por categoria sobre las tareas comunes de la ronda 93. R107 y T38.",
+ "_por_que": "El diagnostico de la ronda 92 compara un brazo limpio con uno truncado al 99,29 %, asi que sus cifras por categoria no sirven para decidir el formato (R156).",
+ "n_tareas_comunes": 35,
+ "categorias_cubiertas": [
+  "codigo",
+  "matematicas"
+ ],
+ "categorias_sin_medir_con_instruccion": [],
+ "categorias": [
+  {
+   "categoria": "codigo",
+   "referencia_es_un_valor": true,
+   "n": 15,
+   "nota_con_instruccion": 0.6273,
+   "nota_sin_instruccion": 0.7873,
+   "delta_sin_menos_con": 0.16,
+   "tokens_con": 88.67,
+   "tokens_sin": 443.6,
+   "p_valor": 0.9408,
+   "hay_potencia": false
+  },
+  {
+   "categoria": "matematicas",
+   "referencia_es_un_valor": true,
+   "n": 20,
+   "nota_con_instruccion": 0.7122,
+   "nota_sin_instruccion": 0.764,
+   "delta_sin_menos_con": 0.0518,
+   "tokens_con": 14.2,
+   "tokens_sin": 353.5,
+   "p_valor": 0.0002,
+   "hay_potencia": true
+  }
+ ],
+ "categorias_con_potencia": 1,
+ "suelo_de_potencia_declarado": 20,
+ "veredicto": "propuesta_con_ADR",
+ "_como_se_lee": "Con cinco tareas por categoria no se distingue un acierto del 40 % de uno del 60 %. La tabla se publica y la direccion NO se lee como resultado. El `p_valor` es contra la moneda (¿acierta mas que el azar?), NO entre brazos: para eso hace falta mas n y el artefacto no lo tiene.",
+ "_lo_que_impide_el_diagnostico": "las 35 tareas medidas con instruccion solo cubren 2 de las 2 categorias del banco; faltan ninguna. Sin esas categorias no se puede decidir si el formato corto ayuda donde la referencia es un valor y estorba donde hay que razonar.",
+ "lo_que_falta": {
+  "tareas_por_categoria_que_harian_falta": 20,
+  "generaciones_estimadas": 140,
+  "comando_literal": ".venv/Scripts/python.exe scripts/measure-banco-v93.py --tareas 140 --brazos con_instruccion",
+  "por_que_no_se_mide_ahora": "el presupuesto de la fase 4 es 0 (R157) y las 244 de la fase 5 cierran un hueco abierto (V90-4) antes que uno nuevo (R157.3)"
+ }
+}

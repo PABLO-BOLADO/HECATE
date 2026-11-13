@@ -1,0 +1,50 @@
+{
+ "_que_es": "La decision del contrato definitivo de la ronda 93. R154 y T41.",
+ "contrato": {
+  "instruccion": "la del sitio unico, con su huella",
+  "max_tokens": 512,
+  "plantilla": "completion-crudo",
+  "sha256_conjunto": "8e8674e0419f2673f97617b64829b590406187d94c6baecc7d742438aa8e444f",
+  "formato_por_categoria": false
+ },
+ "por_que_el_tope_es_512": "es MAX_TOKENS_CAP: el techo que el binario puede entregar. Por encima acota la peticion y no la atiende (R142). La fase 3 midio 256 y el brazo sin instruccion seguia truncando el 65,38 %: subir a 512 fue con la medicion delante",
+ "por_que_la_instruccion_se_queda": {
+  "neto_en_puntos_de_quitarla": -6.074,
+  "lectura": "quitar la instruccion gana 0,0982 de nota y 0,0572 de acierto, y cuesta 346 tokens por tarea y 30x de latencia. El neto en puntos de formula es negativo: la instruccion no cuesta calidad, ahorra tiempo"
+ },
+ "por_que_el_formato_por_categoria_no_entra": "su diagnostico cubre 2 de las 7 categorias del banco, asi que quedo en propuesta_con_ADR (formato-por-categoria-v93.json)",
+ "efecto_aislado_del_tope": {
+  "_que_mide": "mismo brazo (con_instruccion), mismas 35 tareas, solo cambia el tope. Aisla el segundo parametro del contrato.",
+  "tareas_comunes": 35,
+  "antes": {
+   "tope": 96,
+   "n": 35,
+   "nota": 0.6535,
+   "acierto": 0.6571,
+   "tokens_media": 29.26,
+   "latencia_p50_ms": 1002.0,
+   "truncadas": 3,
+   "porcentaje_truncado": 8.57
+  },
+  "despues": {
+   "tope": 512,
+   "n": 35,
+   "nota": 0.6758,
+   "acierto": 0.6571,
+   "tokens_media": 46.11,
+   "latencia_p50_ms": 1030.7,
+   "truncadas": 0,
+   "porcentaje_truncado": 0.0
+  },
+  "delta_nota": 0.0223,
+  "delta_tokens": 16.85,
+  "_como_se_lee": "si el delta de nota es pequeno, el tope de 96 ya bastaba para este brazo y lo que cambiaba era solo el otro. Si es grande, el tope estaba costando calidad tambien aqui y la ronda 92 entera era una cota inferior"
+ },
+ "los_seis_items_del_contrato": {
+  "veredicto": "propuesta_con_ADR",
+  "por_que": "R152 pide re-medir los seis items del contrato JUNTOS sobre las 140 tareas. Esta ronda solo tiene 35 con el contrato nuevo: cablearlos ahora cambiaria el instrumento de 140 a 35 tareas (R138) y moveria la capacidad por falta de muestra, no por el sistema",
+  "generaciones_que_faltan": 105,
+  "comando_literal": ".venv/Scripts/python.exe scripts/measure-banco-v93.py --tareas 140 --brazos con_instruccion"
+ },
+ "estado": "decidido"
+}
