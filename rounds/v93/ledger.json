@@ -28,7 +28,7 @@
   7
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
- "siguiente_fase": 4,
+ "siguiente_fase": 5,
  "fases": [
   {
    "id": 0,
@@ -126,12 +126,12 @@
     "T42",
     "T43"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 4 && python scripts/check-constancia.py",
    "est_h": 6.75,
-   "real_h": null,
-   "sha": null
+   "real_h": 2.5,
+   "sha": "739f5c8"
   },
   {
    "id": 5,
@@ -555,72 +555,72 @@
    "id": "T36",
    "fase": 4,
    "titulo": "El trade re-emitido sobre la interseccion o sobre el banco entero",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 4",
+   "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.25
   },
   {
    "id": "T37",
    "fase": 4,
    "titulo": "Nota y tokens del trade, con su tasa de corte al lado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 4",
+   "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.75
   },
   {
    "id": "T38",
    "fase": 4,
    "titulo": "El formato por categoria: que plantilla pide cada una",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 4",
+   "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
   },
   {
    "id": "T39",
    "fase": 4,
    "titulo": "El contrato definitivo, sellado y con los tres parametros",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 4",
+   "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
   },
   {
    "id": "T40",
    "fase": 4,
    "titulo": "ADR 0198 con el veredicto medido, no con el que se esperaba",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 4",
+   "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.75
   },
   {
    "id": "T41",
    "fase": 4,
    "titulo": "El delta de capacidad del trade, recalculado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 4",
+   "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.75
   },
   {
    "id": "T42",
    "fase": 4,
    "titulo": "La comparacion sobre la interseccion y no entre bancos distintos",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 4",
+   "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.75
   },
   {
    "id": "T43",
    "fase": 4,
    "titulo": "El acta de la fase con las cuatro cifras",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 4",
+   "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.5
   },
   {
