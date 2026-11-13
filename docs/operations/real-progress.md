@@ -1,4 +1,4 @@
-# Capacidad demostrada: 68,23 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 69,07 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:

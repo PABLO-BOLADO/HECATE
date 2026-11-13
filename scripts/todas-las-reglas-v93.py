@@ -19,8 +19,21 @@ VERIFY = RAIZ / "scripts" / "verify.sh"
 
 def main() -> int:
     texto = VERIFY.read_text(encoding="utf-8")
-    banderas = sorted(set(re.findall(r"--solo-([a-z0-9-]+)", texto)))
-    print(f"reglas invocadas por la puerta: {len(banderas)}")
+    # Las banderas se invocan de **dos** formas en `verify.sh`, y la primera version de este
+    # script solo veia una: las literales `--solo-<flag>` y las que pasan por
+    # `regla_con_hueco <flag>`, que construye `--solo-$flag` **en tiempo de ejecucion** y por
+    # tanto no deja rastro literal en el fichero. El recuento decia «70 reglas invocadas por la
+    # puerta» y en realidad la puerta invoca **109**: las 39 que van por `regla_con_hueco`
+    # —entre ellas R149 a R158, que son las de la propia ronda 93— **no se ejecutaban aqui**.
+    # Es el mismo defecto que la ronda 94 persigue en la formula: un comprobador que se
+    # declara completo y cubre el 64 %.
+    literales = set(re.findall(r"--solo-([a-z0-9-]+)", texto))
+    por_funcion = set(re.findall(r"regla_con_hueco\s+([a-z0-9-]+)", texto))
+    banderas = sorted(literales | por_funcion)
+    print(
+        f"reglas invocadas por la puerta: {len(banderas)}"
+        f"  ({len(literales)} literales + {len(por_funcion)} por regla_con_hueco)"
+    )
 
     rojas: list[tuple[str, str]] = []
     for bandera in banderas:

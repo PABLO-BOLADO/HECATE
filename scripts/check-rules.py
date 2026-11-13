@@ -6610,6 +6610,91 @@ def _conclusion_reabierta() -> bool:
     return True
 
 
+def _cifra_unica() -> bool:
+    """R161: el documento canonico tiene UNA cifra y el gate la comprueba en todas sus apariciones.
+
+    # El defecto que cierra
+
+    `docs/operations/real-progress.md` publico durante una ronda **dos capacidades distintas**: la
+    linea 1 decia `68,23 %` y la linea 15 decia `**CAPACIDAD: 69.07**`. `check_metrics.py` comparaba
+    solo la segunda, asi que la linea que lee primero el operador —el titulo— llevaba 0,84 puntos de
+    retraso y **nadie la miraba**. Un control que existe y no gobierna, sobre el documento canonico.
+
+    # Que se comprueba
+
+    1. `**CAPACIDAD: NN.NN**` aparece **exactamente una vez** en el fichero.
+    2. Toda linea del **encabezado** (antes del primer `## `) que declare la capacidad —el H1 y
+       cualquier otra— coincide con ella, con la tolerancia de 0,05 que ya usa el gate.
+
+    El historico del cuerpo **no** se compara: `«de 37,56 a 36,56»` describe la metrica anterior y
+    es correcto que no coincida. Compararlo seria el error contrario: convertir un dato historico en
+    una discrepancia.
+    """
+    ruta = RAIZ / "docs" / "operations" / "real-progress.md"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 161",
+            ["docs/operations/real-progress.md"],
+            "no hay documento canonico que comprobar",
+            ".venv/Scripts/python.exe scripts/compute-capacity.py",
+        )
+    lineas = ruta.read_text(encoding="utf-8").splitlines()
+
+    canonica: float | None = None
+    apariciones_canonicas = 0
+    for linea in lineas:
+        encontrada = re.search(r"\*\*CAPACIDAD:\s*([0-9]+[.,][0-9]+)\*\*", linea)
+        if encontrada:
+            apariciones_canonicas += 1
+            canonica = float(encontrada.group(1).replace(",", "."))
+
+    if canonica is None:
+        return _falla(
+            "regla 161",
+            "el documento canonico no declara ninguna cifra",
+            ["falta la linea `**CAPACIDAD: NN.NN**`"],
+        )
+
+    problemas: list[str] = []
+    if apariciones_canonicas != 1:
+        problemas.append(
+            f"`**CAPACIDAD:**` aparece {apariciones_canonicas} veces y tiene que ser una"
+        )
+
+    # La **cabecera** es lo anterior al primer `## ` o `### `. Ahi vive lo que lee el operador.
+    # Dentro de ella solo cuentan las lineas que **declaran la capacidad de hoy**: el titulo
+    # `Capacidad demostrada:` y el campo `**CAPACIDAD:`. Una cita historica del tipo «la ronda 79
+    # baja de 74,52 % a 74,41 %» **no** declara la capacidad actual, y compararla seria el error
+    # contrario: convertir un dato historico en una discrepancia.
+    #
+    # Son **dos patrones y no uno con alternativa**: la primera version escribio
+    # `(?:capacidad demostrada|CAPACIDAD)` con `IGNORECASE`, y como `IGNORECASE` no distingue
+    # mayusculas, la segunda alternativa casaba con cualquier `capacidad` suelta del texto. Acuso
+    # la linea 106 —una cita de la ronda 79— antes de acusar la que estaba mal. El `**CAPACIDAD:`
+    # va **sin** ignorar mayusculas porque su forma es literal.
+    titulo = re.compile(
+        r"capacidad\s+demostrada[^\n]{0,80}?([0-9]+[.,][0-9]+)\s*%",
+        re.IGNORECASE,
+    )
+    campo = re.compile(r"\*\*CAPACIDAD:\s*([0-9]+[.,][0-9]+)")
+    for numero, linea in enumerate(lineas, start=1):
+        if linea.startswith(("## ", "### ")):
+            break
+        for cifra in titulo.findall(linea) + campo.findall(linea):
+            valor = float(cifra.replace(",", "."))
+            if abs(valor - canonica) > 0.05:
+                problemas.append(
+                    f"la linea {numero} publica {cifra} % y la cifra canonica es {canonica:.2f}"
+                )
+
+    if problemas:
+        return _falla("regla 161", "el documento canonico publica mas de una capacidad", problemas)
+    print(
+        f"  . una sola cifra en el canonico: {canonica:.2f} en todas sus apariciones del encabezado"
+    )
+    return True
+
+
 COMPROBACIONES_CONTRATO_UNICO_R149 = (("regla 149 · contrato unico", _contrato_unico),)
 COMPROBACIONES_PALANCA_CABLEADA_R150 = (("regla 150 · palanca cableada", _palanca_cableada),)
 COMPROBACIONES_ADOPCION_R151 = (("regla 151 · adopcion demostrada", _adopcion_demostrada),)
@@ -6626,6 +6711,7 @@ COMPROBACIONES_PRESUPUESTO_REPARTIDO_R157 = (
     ("regla 157 · presupuesto repartido", _presupuesto_repartido),
 )
 COMPROBACIONES_CONCLUSION_R158 = (("regla 158 · conclusion reabierta", _conclusion_reabierta),)
+COMPROBACIONES_CIFRA_UNICA_R161 = (("regla 161 · una sola cifra en el canonico", _cifra_unica),)
 
 
 COMPROBACIONES_TABLERO_R135 = (
@@ -7081,6 +7167,10 @@ def main() -> int:
         "--solo-conclusion-reabierta": (
             COMPROBACIONES_CONCLUSION_R158,
             "una conclusion sobre instrumento roto se reabre · ADR 0198 (R158)",
+        ),
+        "--solo-cifra-unica": (
+            COMPROBACIONES_CIFRA_UNICA_R161,
+            "una sola cifra en el documento canonico · ADR 0206 (R161)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)
