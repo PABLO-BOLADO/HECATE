@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=139
+STEP_TOTAL=140
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1718,6 +1718,13 @@ if ! regla_con_hueco cifra-unica \
   "la cifra canonica y el titulo del documento coinciden, sin una segunda capacidad publicada" \
   "R161 declarada con su comando: python scripts/compute-capacity.py"; then
   die "el documento canonico publica dos capacidades distintas y la que lee el operador es la falsa"
+fi
+
+section "la formula lee el artefacto de la ronda vigente · no el de una anterior (R159)"
+if ! regla_con_hueco contrato-de-la-ronda \
+  "los seis items del contrato leen el analisis de la ronda vigente, de un solo fichero" \
+  "R159 declarada con su comando: python scripts/compute-capacity.py --json"; then
+  die "la formula cobra un contrato de generacion que el producto ya no ejecuta"
 fi
 
 section "una funcion de conversion depende de sus argumentos · con test (R160)"

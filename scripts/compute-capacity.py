@@ -883,146 +883,178 @@ def fuente_retirada_por_control(fichero: str, datos: dict) -> tuple[float, str]:
     return 0.0, motivo
 
 
-def medida_v91_del_producto() -> dict[str, tuple[float, str]]:
-    """Los dos items que la ronda 91 volvio a medir sobre el producto, cobrados (V90-1, ADR 0190).
+def medida_de_latencia_superada() -> dict[str, tuple[float, str]]:
+    """Vacia, y con el motivo escrito: lo que medía lo sobrescribe la medicion del contrato.
 
-    # Por que existen estos dos valores
+    # Lo que hacia, y por que ya no hace nada
 
-    `tokens_por_tarea` y `latencia_p50` se calculaban desde `examples/policies-ab-v39.json`, un
-    instrumento de la `v3.9.0` que el proyecto dio por retirado y que ADR 0174 mantuvo **declarado**
-    con su precio. La ronda 90 lo declino (`V90-1`) y la ronda 91 lo volvio a medir con un
-    instrumento nuevo y su resolucion declarada (`examples/latencia-v91.json`, brazos A a D). Con la
-    medicion nueva delante, seguir usando la vieja no es prudencia: es publicar una cifra que se
-    que no es la del producto.
+    La ronda 91 volvio a medir `tokens_por_tarea` y `latencia_p50` desde
+    `examples/latencia-v91.json` (V90-1, ADR 0190) y los cobraba. La ronda 92 re-midio **los seis
+    items del contrato juntos** sobre las 140 tareas, y esos seis incluyen los dos. La medicion del
+    contrato se aplica **despues**,
+    asi que sobrescribia los dos valores de la ronda 91: **se calculaban y se tiraban**.
 
-    # Lo que **no** hace
-
-    No toca los otros cinco items de juez retirado (`acierto_del_banco`, `calibracion`,
-    `cobertura_de_categorias`, `robustez_en_dificil`, `calidad_del_banco`): re-medirlos con el juez
-    nuevo es trabajo de otra ronda y cobrarlos con una cifra estimada seria peor que no cobrarlos.
-    Cada uno sigue como estaba, con su procedencia declarada.
+    Se deja la llamada para que el orden del cableado quede a la vista, y devuelve vacio para que no
+    pueda volver a sobrescribir nada por accidente. Es la misma familia de defecto que un artefacto
+    que existe y no se lee, y que una funcion cuyos argumentos no cambian la salida: trabajo que se
+    ejecuta y no gobierna.
 
     Returns:
-        Estado y fuente de los dos items, o vacio si la medicion no esta en el arbol.
+        Siempre vacio. Los dos items los cobra `medida_del_contrato_vigente()`.
     """
-    ruta = EJEMPLOS / "latencia-v91.json"
+    return {}
+
+
+def _analisis_del_contrato() -> tuple[Path, dict] | None:
+    """El analisis del banco **de la ronda vigente**, o `None` si no existe (R159).
+
+    Un analisis de otra ronda es una fuente caducada: describe un contrato que el producto ya no
+    ejecuta. La ronda 93 midio con tope 512 y la formula siguio leyendo el analisis del tope 96
+    durante una ronda entera porque el nombre del fichero llevaba la version dentro y nadie la miro.
+    """
+    ruta = EJEMPLOS / f"calidad-banco-v{RONDA_ACTUAL}-analisis.json"
     if not ruta.is_file():
-        return {}
-    datos = json.loads(ruta.read_text(encoding="utf-8"))
-    if not datos.get("completo"):
-        return {}
-    tokens = float(datos["tokens_por_tarea_medidos"])
-    p50 = float(datos["p50_ms"])
+        return None
+    try:
+        return ruta, json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _vista_del_brazo(con: dict, datos: dict) -> dict[str, float]:
+    """Normaliza la forma del brazo: la anidada del v92 y la plana del v94 son el mismo dato.
+
+    # Por que hay dos formas
+
+    El artefacto v92 publica `tokens: {media}` y `latencia: {p50_ms}`; el v93 y el v94 publican
+    `tokens_media` y `latencia_p50_ms`, que es mas plano y mas facil de leer. **El mismo numero con
+    dos nombres no es dos numeros**, y obligar a cambiar el lector cada ronda es como se llega a
+    tener dos lectores y una cifra que no cuadra.
+
+    Se leen las dos formas aqui, en un solo sitio, y el resto de la funcion no sabe cual era.
+    """
+    tokens = con.get("tokens_media")
+    if tokens is None:
+        tokens = (con.get("tokens") or {}).get("media")
+    p50 = con.get("latencia_p50_ms")
+    if p50 is None:
+        p50 = (con.get("latencia") or {}).get("p50_ms")
+    cobertura = con.get("cobertura")
+    if cobertura is None:
+        cobertura = (datos.get("cobertura_de_categorias") or {}).get("valor")
+    cubiertas = con.get("categorias_cubiertas")
+    if cubiertas is None:
+        cubiertas = (datos.get("cobertura_de_categorias") or {}).get("categorias_cubiertas")
+    totales = con.get("categorias_totales")
+    if totales is None:
+        totales = (datos.get("cobertura_de_categorias") or {}).get("categorias_totales")
+    thr = con.get("throughput_tareas_por_s")
+    # El analisis de la ronda publica el throughput medido con el protocolo de la latencia (R153).
+    # Ese numero esta medido sobre las 140 tareas del banco con el contrato vigente y **manda**
+    # sobre cualquier conversion: convertir los datos viejos no puede ganar a medir los nuevos.
+    medido_thr = (datos.get("throughput") or {}).get("agregado_tokens_por_s")
     return {
-        "tokens_por_tarea": (
-            estado_por_meta(tokens, META_TOKENS),
-            (
-                f"examples/latencia-v91.json -> brazo A (producto) {tokens:.2f} tok/tarea, "
-                "cobrado por V90-1 (ADR 0190)"
-            ),
-        ),
-        "latencia_p50": (
-            estado_por_meta(p50, META_P50_MS),
-            (
-                f"examples/latencia-v91.json -> brazo A (producto) p50 {p50:.1f} ms, "
-                f"resolucion {datos['delta_minima_ms']:.1f} ms, cobrado por V90-1 (ADR 0190)"
-            ),
-        ),
+        "nota": float(con["nota"]),
+        "acierto": float(con["acierto"]),
+        "cobertura": float(cobertura),
+        "cubiertas": float(cubiertas),
+        "totales": float(totales),
+        "tokens": float(tokens),
+        "p50": float(p50),
+        "tareas_por_s": float(thr) if thr is not None else 0.0,
+        "tokens_por_s_medido": float(medido_thr) if medido_thr is not None else None,
     }
 
 
-def medida_v92_del_producto() -> dict[str, tuple[float, str]]:
-    """Los seis items del contrato, medidos juntos en el binario (ronda 92, R152).
+def medida_del_contrato_vigente() -> dict[str, tuple[float, str]]:
+    """Los seis items del contrato, medidos juntos en el binario con el contrato **vigente** (R152).
 
-    # Por que existen estos seis valores
+    # El defecto que esta funcion cierra (R159, ADR 0206)
 
-    Los seis dependen de **la longitud de la respuesta**, y la ronda 92 cableo la instruccion de
-    sistema en el producto (R149). Medir dos y dejar cuatro con el valor viejo es mezclar dos
-    sistemas en la misma suma, que es el defecto que R123 persigue aplicado al contrato de
-    generacion. `examples/calidad-banco-v92-analisis.json` trae las 140 tareas del banco canonico
-    medidas por el binario con el contrato y sin el, en la misma sesion.
+    Hasta la ronda 94 se llamaba `medida_v92_del_producto()` y abria
+    `examples/calidad-banco-v92-analisis.json`, escrito a mano en el nombre. La ronda 93 cambio el
+    contrato del producto (tope 96 -> 512, plantilla chat -> completion-crudo), midio las 140
+    tareas, escribio su artefacto... y la formula siguio cobrando el sistema de la ronda 92. **Un
+    artefacto que existe y no se lee no ha medido nada.**
 
-    # Lo que la cifra dice, y no se maquilla
+    Ahora la ronda se lee de `RONDA_ACTUAL` y el analisis se busca con esa version. Si el artefacto
+    de la ronda no existe, la funcion devuelve vacio y los ítems **no se cobran**: se quedan con la
+    fuente de reserva y su procedencia declarada (R123, R136). Un cero publicado es un estado legal;
+    un numero viejo disfrazado de actual no lo es.
 
-    El contrato **acorta** (28,60 tok frente a 95,97) y por tanto **mejora latencia y tokens**, pero
-    **baja la nota del banco** (0,5049 frente a 0,5646) y **el acierto** (0,35 frente a 0,4143). Los
-    tres items de calidad pierden puntos y los dos de eficiencia ganan mas. El neto se publica tal
-    cual, y el `throughput` tambien cae: el `9,4 t/s` de la ronda 13 **no se reproduce** en este
-    equipo (aqui 0,55 t/s con el contrato).
+    # La forma del artefacto no tiene version (R159)
 
-    # Lo que **no** toca
-
-    `capacidad_solo_tejido` y `tareas_compuestas_resueltas` miden el tejido contra una celula sola
-    sobre el banco compuesto: una celula sola no puede medirlos. Conservan su valor y su contrato
-    viejo, y `examples/capacity-contratos-v92.json` publica los sub-totales por contrato para que la
-    suma no mezcle dos sistemas a escondidas (R152).
+    El v92 anida `tokens.media` y `latencia.p50_ms`; el v94 publica `tokens_media` y
+    `latencia_p50_ms`. `_vista_del_brazo` lee las dos. El lector no tiene que cambiar cada ronda:
+    si tuviera que cambiar, habria dos lectores y una cifra que no cuadra.
 
     Returns:
-        Estado y fuente de los seis items, o vacio si la medicion no esta en el arbol.
+        Estado y fuente de los seis items, o vacio si la medicion de la ronda no esta en el arbol.
     """
-    ruta = EJEMPLOS / "calidad-banco-v92-analisis.json"
-    if not ruta.is_file():
+    hallado = _analisis_del_contrato()
+    if hallado is None:
         return {}
-    datos = json.loads(ruta.read_text(encoding="utf-8"))
-    con = datos["brazos"]["con_instruccion"]
-    sin = datos["brazos"]["sin_instruccion"]
-    nota = float(con["nota"])
-    acierto = float(con["acierto"])
-    cobertura = float(con["cobertura"])
-    tokens = float(con["tokens"]["media"])
-    p50 = float(con["latencia"]["p50_ms"])
-    thr = float(con["throughput_tareas_por_s"])
-    # R155 / ADR 0200 · aqui estaba el defecto. `thr` son **tareas**/s y la meta son **tokens**/s,
-    # asi que el cociente no era una razon de avance.
-    #
-    # R160 / ADR 0205 · y aqui estaba el segundo: la funcion que decia convertir leia un agregado
-    # de la ronda 92 sin mirar sus argumentos. Ahora la lectura del artefacto es explicita y solo
-    # se acepta si es de **la ronda vigente**; si el unico artefacto es viejo, se convierte con los
-    # argumentos y la fuente lo dice (R136, R159).
+    ruta, datos = hallado
+    con = _vista_del_brazo(datos["brazos"]["con_instruccion"], datos)
+    sin_crudo = datos["brazos"]["sin_instruccion"]
+    sin = _vista_del_brazo(sin_crudo, datos)
+
+    # R155 / ADR 0200 · `thr` son **tareas**/s y la meta son **tokens**/s.
+    # R160 / ADR 0205 · la funcion que decia convertir no miraba sus argumentos; ahora la lectura
+    # del agregado es explicita y solo se acepta el artefacto de throughput de la ronda vigente.
+    # El orden importa y se declara: **medicion de la ronda primero**. Un artefacto de throughput o
+    # una conversion describen el banco viejo; el analisis de la ronda describe el que se ejecuta.
     medido = _artefacto_de_throughput()
-    if medido is not None:
+    if con["tokens_por_s_medido"] is not None:
+        thr_tokens = con["tokens_por_s_medido"]
+        fuente_thr = f"{ruta.name} -> {thr_tokens:.4f} tokens/s medidos con R153 sobre 140 tareas"
+    elif medido is not None:
         ruta_thr, datos_thr = medido
         thr_tokens = float(
             datos_thr["por_configuracion"]["con_instruccion"]["throughput_agregado_t_s"]
         )
         fuente_thr = f"examples/{ruta_thr.name} (ronda vigente, R153)"
+    elif con["tareas_por_s"] > 0:
+        thr_tokens = throughput_en_tokens_por_segundo(con["tareas_por_s"], con["tokens"])
+        fuente_thr = f"{ruta.name} -> {con['tareas_por_s']:.4f} tareas/s x {con['tokens']:.2f}"
     else:
-        thr_tokens = throughput_en_tokens_por_segundo(thr, tokens)
+        thr_tokens = throughput_en_tokens_por_segundo(0.0, con["tokens"])
         fuente_thr = fuente_del_throughput()
-    origen = "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico"
+
+    origen = f"examples/{ruta.name} -> 140 tareas del banco canonico (contrato v{RONDA_ACTUAL})"
     contrario = (
         f"; sin instruccion: nota {sin['nota']}, acierto {sin['acierto']}, "
-        f"{sin['tokens']['media']} tok, p50 {sin['latencia']['p50_ms']} ms"
+        f"{sin['tokens']} tok, p50 {sin['p50']} ms"
     )
     return {
         "calidad_del_banco": (
-            nota,
-            f"{origen}, nota {nota} con el contrato (R152){contrario}",
+            con["nota"],
+            f"{origen}, nota {con['nota']} con el contrato (R152){contrario}",
         ),
         "acierto_del_banco": (
-            acierto,
-            f"{origen}, acierto {acierto} con el contrato (R152){contrario}",
+            con["acierto"],
+            f"{origen}, acierto {con['acierto']} con el contrato (R152){contrario}",
         ),
         "cobertura_de_categorias": (
-            cobertura,
+            con["cobertura"],
             (
-                f"{origen}, {int(con['categorias_cubiertas'])} de "
-                f"{con['categorias_totales']} categorias con al menos una correcta{contrario}"
+                f"{origen}, {int(con['cubiertas'])} de {int(con['totales'])} categorias con al "
+                f"menos una correcta{contrario}"
             ),
         ),
         "tokens_por_tarea": (
-            estado_por_meta(tokens, META_TOKENS),
-            f"{origen}, {tokens:.2f} tok/tarea con el contrato (R152){contrario}",
+            estado_por_meta(con["tokens"], META_TOKENS),
+            f"{origen}, {con['tokens']:.2f} tok/tarea con el contrato (R152){contrario}",
         ),
         "latencia_p50": (
-            estado_por_meta(p50, META_P50_MS),
-            f"{origen}, p50 {p50:.1f} ms con el contrato (R152){contrario}",
+            estado_por_meta(con["p50"], META_P50_MS),
+            f"{origen}, p50 {con['p50']:.1f} ms con el contrato (R152){contrario}",
         ),
         "throughput": (
             estado_por_meta_inversa(thr_tokens, META_THROUGHPUT_TOKENS_S),
             (
-                f"{origen}, {thr_tokens:.4f} tokens/s con el contrato (R153) desde {fuente_thr}; "
-                f"medido {thr:.4f} tareas/s x {tokens:.2f} tok/tarea{contrario}"
+                f"{origen}, {thr_tokens:.4f} tokens/s con el contrato (R153) desde {fuente_thr}"
+                f"{contrario}"
             ),
         ),
     }
@@ -1272,14 +1304,14 @@ def calcular() -> list[Item]:
     # dejaria el 9 % de la formula alimentado por un instrumento que el propio proyecto retiro, y la
     # ronda entera va de que el instrumento no mienta. El precio se publica: ver
     # `examples/capacidad-correcciones-v91.json`.
-    estados.update(medida_v91_del_producto())
+    estados.update(medida_de_latencia_superada())
     # Ronda 92 (R149, R152): los seis items que dependen de la longitud de la respuesta se
     # re-midieron **juntos** en el binario, con el contrato cableado y sin el, sobre las 140 tareas
     # del banco canonico. Cobrar dos y dejar cuatro con el valor viejo mezclaria dos contratos de
     # generacion en la misma suma. Los dos items del banco compuesto **no** entran aqui: una celula
     # sola no puede medirlos, y su contrato viejo queda declarado en
     # `examples/capacity-contratos-v92.json`.
-    estados.update(medida_v92_del_producto())
+    estados.update(medida_del_contrato_vigente())
 
     return [
         Item(

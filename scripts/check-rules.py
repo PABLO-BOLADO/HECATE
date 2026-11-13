@@ -6660,6 +6660,88 @@ def _funcion_depende_de_sus_argumentos() -> bool:
     return True
 
 
+def _fuente_vigente_de_la_ronda() -> bool:
+    """R159: un artefacto que existe y no se lee no ha medido nada.
+
+    # El defecto que cierra
+
+    La ronda 93 cambio el contrato de generacion del producto (tope 96 -> 512, plantilla chat ->
+    completion-crudo), midio las 140 tareas, escribio `calidad-banco-v93-analisis.json`... y la
+    formula siguio leyendo `calidad-banco-v92-analisis.json`. Todo item que depende de la longitud
+    describia un sistema que el operador no podia ejecutar, **durante una ronda entera**.
+
+    Es la leccion del prompt 62 —«un modulo que existe y uno que activa es una linea en
+    `ingress.rs`»— aplicada a la medicion. El artefacto existia; no entraba en la formula.
+
+    # Que se comprueba
+
+    1. `compute-capacity.py --json` publica, para cada item del contrato, una `fuente` que nombra un
+       fichero con el sufijo de version de `RONDA_ACTUAL`.
+    2. Los seis items del contrato leen del **mismo** fichero: cinco de uno y uno de otro mezclaria
+       dos sistemas (R152).
+    3. No hay funciones de medicion con una version en el nombre: la version sale de `RONDA_ACTUAL`.
+    """
+    proceso = subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "compute-capacity.py"), "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        cwd=RAIZ,
+        check=False,
+    )
+    if proceso.returncode != 0:
+        return _falla(
+            "regla 159", "compute-capacity.py --json no corre", [proceso.stderr[:200].strip()]
+        )
+    datos = json.loads(proceso.stdout)
+    ronda = int(datos.get("ronda") or 0)
+    if not ronda:
+        # La ronda se lee del propio script: es la unica fuente que no se puede olvidar.
+        texto_script = (RAIZ / "scripts" / "compute-capacity.py").read_text(encoding="utf-8")
+        encontrado = re.search(r"^RONDA_ACTUAL\s*=\s*(\d+)", texto_script, re.MULTILINE)
+        ronda = int(encontrado.group(1)) if encontrado else 0
+    vigente = f"v{ronda}"
+    del_contrato = (
+        "calidad_del_banco",
+        "acierto_del_banco",
+        "cobertura_de_categorias",
+        "tokens_por_tarea",
+        "latencia_p50",
+        "throughput",
+    )
+    por_clave = {str(i["clave"]): i for i in datos["items"]}
+    problemas: list[str] = []
+    ficheros: set[str] = set()
+    for clave in del_contrato:
+        item = por_clave.get(clave)
+        if item is None:
+            problemas.append(f"`{clave}` no esta en la formula")
+            continue
+        fuente = str(item.get("fuente") or "")
+        encontrado = re.search(r"-(v\d+)-", fuente)
+        if encontrado is None:
+            continue
+        if encontrado.group(1) != vigente:
+            problemas.append(f"`{clave}` lee {encontrado.group(1)} y la ronda es {vigente}")
+        fichero = re.search(r"examples[/\\]([\w.-]+\.json)", fuente)
+        if fichero:
+            ficheros.add(fichero.group(1))
+    if len(ficheros) > 1:
+        problemas.append(
+            f"los seis items del contrato leen {len(ficheros)} ficheros: {sorted(ficheros)}"
+        )
+    script = (RAIZ / "scripts" / "compute-capacity.py").read_text(encoding="utf-8")
+    con_version = re.findall(r"^def (medida_v\d+_\w+)", script, re.MULTILINE)
+    if con_version:
+        problemas.append(f"funciones de medicion con version en el nombre: {con_version}")
+    if problemas:
+        return _falla("regla 159", "la formula lee un artefacto de otra ronda", problemas)
+    print(f"  . fuente vigente: 6 items del contrato leen {sorted(ficheros)} · ronda {vigente}")
+    return True
+
+
 def _cifra_unica() -> bool:
     """R161: el documento canonico tiene UNA cifra y el gate la comprueba en todas sus apariciones.
 
@@ -6762,6 +6844,9 @@ COMPROBACIONES_PRESUPUESTO_REPARTIDO_R157 = (
 )
 COMPROBACIONES_CONCLUSION_R158 = (("regla 158 · conclusion reabierta", _conclusion_reabierta),)
 COMPROBACIONES_CIFRA_UNICA_R161 = (("regla 161 · una sola cifra en el canonico", _cifra_unica),)
+COMPROBACIONES_FUENTE_VIGENTE_R159 = (
+    ("regla 159 · la formula lee la ronda vigente", _fuente_vigente_de_la_ronda),
+)
 COMPROBACIONES_FUNCION_CON_ARGS_R160 = (
     ("regla 160 · la funcion depende de sus argumentos", _funcion_depende_de_sus_argumentos),
 )
@@ -7224,6 +7309,10 @@ def main() -> int:
         "--solo-cifra-unica": (
             COMPROBACIONES_CIFRA_UNICA_R161,
             "una sola cifra en el documento canonico · ADR 0206 (R161)",
+        ),
+        "--solo-contrato-de-la-ronda": (
+            COMPROBACIONES_FUENTE_VIGENTE_R159,
+            "la formula lee el artefacto de la ronda vigente · ADR 0206 (R159)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

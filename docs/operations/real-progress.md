@@ -1,4 +1,4 @@
-# Capacidad demostrada: 69,00 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 68,61 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,9 +12,53 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 69.00**
+**CAPACIDAD: 68.61**
 
-> **La ronda 94 BAJA la cifra 0,07 puntos, de 69,07 a 69,00, y la bajada es la prueba de que el
+> **La fase 5 de la ronda 94 BAJA la cifra otros 0,39 puntos, de 69,00 a 68,61, y la bajada vuelve a
+> ser del instrumento, no del sistema.** El ítem `calidad_del_banco` se calculaba con una **tabla
+> escrita a mano** que nombraba `calidad-banco-v92` para seis de sus componentes. El producto llevaba
+> dos rondas ejecutando un contrato de generación **distinto**: la instrucción
+> `«Responde de forma breve y directa.»` y un banco de 140 tareas medido en la ronda 94. La fórmula
+> seguía cobrando el banco viejo.
+>
+> **Los seis ítems del contrato leían un artefacto de la ronda 92.** Se recablean al análisis de la
+> ronda vigente —`examples/calidad-banco-v94-analisis.json`— y el efecto se mide: **−0,3834 puntos**.
+> El desglose, con su signo:
+>
+> | ítem | antes | ahora | aporta |
+> | --- | --- | --- | --- |
+> | `calidad_del_banco` | 0,5645 | **0,5082** | +0,0132 |
+> | `acierto_del_banco` | 0,4143 | **0,3500** | 0,0000 |
+> | `cobertura_de_categorias` | 0,8571 | **0,8571** | 0,0000 |
+> | `tokens_por_tarea` | 0,5016 | **0,3803** | −0,4325 |
+> | `latencia_p50` | 1,0000 | **1,0000** | 0,0000 |
+> | `throughput` | 0,3794 | **0,4136** | +0,0359 |
+> | **suma** | | | **−0,3834** |
+>
+> **La predicción P3 decía +1,84 y el signo es el contrario.** El presupuesto esperaba que el
+> throughput honesto —16,5449 tok/s sobre 140 tareas, medido cinco veces— subiera los ítems de
+> eficiencia. Sube, sí: +0,0359. Lo que hunde la suma son los **tokens por tarea**, que pasan de
+> 0,5016 a 0,3803 porque el banco de la ronda **no** es el de la 92 y sus tareas gastan **39,44**
+> tokens donde el viejo declaraba **28,60** con un denominador que ya no es el mismo. P3 se cierra
+> **falsada** ([`fase-4-closures-v94.md`](fase-4-closures-v94.md)).
+>
+> **Las dos bajadas de la ronda suman −0,46 y ninguna es una mejora del sistema:** −0,0718 de la
+> función de throughput que no miraba sus argumentos ([ADR 0205](../adr/0205-funcion-sin-argumentos.md))
+> y −0,3834 del contrato que la fórmula cobraba y el producto ya no ejecutaba. **69,07 − 0,0718 −
+> 0,3834 = 68,6148**, que es la suma de las aportaciones al sexto decimal (0,686149). Una ronda que
+> arregla dos instrumentos y publica **una subida** no ha arreglado nada: ha cambiado la regla de
+> medida a su favor (R11, R14).
+>
+> **Lo que esto deja a la vista es el hueco, no el progreso.** Faltan **+2,31** para el objetivo
+> 70,92 de R38 y **+2,00** para el minor, y ahora se sabe dónde: `tokens_por_tarea` aporta **0,0114**
+> de los 0,06 que podría, y `calidad_del_banco` aporta **0,0203** de 0,04. La palanca nombrada para
+> la ronda 95 sigue siendo `tareas_compuestas_resueltas` —hoy 0,0287, margen hasta 0,53— y **no está
+> bloqueada por hardware**. No se cobra nada aquí: se publica.
+>
+> Comando: `python scripts/compute-capacity.py --json`.
+
+
+> **La fase 3 de la ronda 94 BAJÓ la cifra 0,07 puntos, de 69,07 a 69,00, y la bajada es la prueba de que el
 > arreglo era real.** El ítem `throughput` se calculaba con una función que **recibía dos argumentos y
 > no miraba ninguno**: `throughput_en_tokens_por_segundo(0,5534; 28,60)` devolvía `17,2919` —un campo
 > del artefacto de la ronda 92— y `throughput_en_tokens_por_segundo(0,9; 40,0)` devolvía **el mismo
