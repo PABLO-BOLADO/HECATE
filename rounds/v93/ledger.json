@@ -28,7 +28,7 @@
   7
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
- "siguiente_fase": 6,
+ "siguiente_fase": 7,
  "fases": [
   {
    "id": 0,
@@ -168,12 +168,12 @@
     "T60",
     "T61"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 6 && python scripts/check-constancia.py",
    "est_h": 7.0,
-   "real_h": null,
-   "sha": null
+   "real_h": 1.5,
+   "sha": "6f93938"
   },
   {
    "id": 7,
@@ -717,72 +717,72 @@
    "id": "T54",
    "fase": 6,
    "titulo": "tareas_compuestas_resueltas con la cifra de hoy",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 6",
+   "comando": "python scripts/check-fase.py 6",
    "estimado_h": 1.0
   },
   {
    "id": "T55",
    "fase": 6,
    "titulo": "El margen del item, recalculado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 6",
+   "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.75
   },
   {
    "id": "T56",
    "fase": 6,
    "titulo": "V90-4 cerrada con tabla o falsada con tabla",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 6",
+   "comando": "python scripts/check-fase.py 6",
    "estimado_h": 1.0
   },
   {
    "id": "T57",
    "fase": 6,
    "titulo": "La condicion del item 0,029 -> 0,53, con su valor y su distancia",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 6",
+   "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.75
   },
   {
    "id": "T58",
    "fase": 6,
    "titulo": "El delta de capacidad del item compuesto",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 6",
+   "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.75
   },
   {
    "id": "T59",
    "fase": 6,
    "titulo": "La ablacion de composicion (R106), no el barajado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 6",
+   "comando": "python scripts/check-fase.py 6",
    "estimado_h": 1.25
   },
   {
    "id": "T60",
    "fase": 6,
    "titulo": "El acta y el cierre de la deuda con su sha",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 6",
+   "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.5
   },
   {
    "id": "T61",
    "fase": 6,
    "titulo": "ADR del item compuesto y de su cuello",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 6",
+   "comando": "python scripts/check-fase.py 6",
    "estimado_h": 1.0
   },
   {
