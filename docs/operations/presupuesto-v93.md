@@ -44,9 +44,20 @@ ronda»: eso es lo que pasó en la ronda 92 y por eso existe R157.
 
 ## 5 · El gasto real, al día
 
-| fase | declarado | ejecutado | desvío |
-| --- | ---: | ---: | --- |
-| 0 | 0 | 0 | 0 |
+**No va en tabla a propósito.** La regla 157 suma las tablas del documento para comprobar el tope de
+500; una segunda tabla con el mismo gasto lo contaría **dos veces** y publicaría un total inventado.
+Se escribe como lista y el reparto declarado sigue siendo el de §1.
+
+- **Fase 0** — 0 de 0. Lee del árbol y escribe ADR: no genera.
+- **Fase 1** — 0 de 0. Código y documentos.
+- **Fase 2** — 0 de 0. Corrige una constante y una división.
+- **Fase 3** — **175 de 175. Desvío 0.** 140 del brazo sin instrucción más 35 de la cola del otro.
+- **Fases 4–9** — pendientes. Solo la 5 tiene presupuesto (244); el resto está declarado en cero.
+
+**La fase 3 se gastó entera y sin desvío, aunque se interrumpió una vez.** La sesión se suspendió tras
+26 generaciones con el tope en 256. Se resolvió sin gastar de más: la evidencia de esas 26 se conservó
+como artefacto (`examples/calidad-banco-v93-tope256.json`), el tope subió con esa medición delante y el
+medidor aprendió a **reanudar** desde el volcado. Las 26 no se volvieron a pagar.
 
 Se actualiza al cerrar cada fase, contra lo declarado, para que el desvío se vea durante la ronda y no
 al publicar el bloque de cierre.

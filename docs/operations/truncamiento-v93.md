@@ -1,72 +1,109 @@
-# Truncamiento de la ronda 92 · el brazo que se cortó y hacia dónde sesga
+# Truncamiento de la ronda 93 · los dos brazos con el techo del producto
 
-- **Ronda que lo publica:** 93 · **Ronda medida:** **92** · **Fecha:** 2026-11-19
-- **Regla:** R156 · **ADR:** [0201](../adr/0201-truncated-arm.md)
-- **Artefacto:** `examples/truncamiento-v93.json` · **Generador:** `scripts/cuenta-truncadas-v93.py`
+- **Ronda:** 93 · **Fecha:** 2026-11-20 · **Regla:** R156
+- **ADR:** [0201](../adr/0201-truncated-arm.md) · **Contrato:** [0199](../adr/0199-contract-three-params.md)
+- **Artefactos:** `examples/calidad-banco-v93.json`, `examples/calidad-banco-v93-analisis.json`
+- **Sustituye a:** la versión heredada de este mismo documento, que medía la ronda 92 con un tope de 96
 
-## 1 · El recuento, sin gastar una generación
+## 1 · El recuento, con el tope en el techo del producto
 
-Salió de un volcado que **ya existía**: `examples/calidad-banco-v92.json` guarda los tokens de cada una
-de las 280 generaciones con su `max_tokens = 96`. Una respuesta cortada tiene `tokens >= max_tokens`
-exacto. Es una señal **binaria**, no una estimación.
+Tope **512** (`MAX_TOKENS_CAP`), **175** generaciones, señal binaria: `tokens >= max_tokens`.
 
-| brazo | n | truncadas | porcentaje | tokens media | p95 | ¿comparable? |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| `con_instruccion` | 140 | 13 | **9,29 %** | 28,60 | 96 | **sí** |
-| `sin_instruccion` | 140 | 139 | **99,29 %** | 95,97 | 96 | **no** |
+| brazo | n | truncadas | **porcentaje** | media tokens | ¿comparable? |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `sin_instruccion` | 140 | **120** | **85,71 %** | 464,44 | **no** |
+| `con_instruccion` | 35 | **0** | **0,00 %** | 46,11 | **sí** |
+
+**Un brazo no trunca nunca y el otro trunca casi siempre, con el mismo tope y el mismo motor.** La
+diferencia no está en el instrumento: está en la configuración. La instrucción de sistema no solo
+acorta la respuesta —**le enseña al modelo a terminar**—.
 
 ## 2 · Lo que esto significa para el trade de la ronda 92
 
 La ronda 92 publicó: **acortar la instrucción cuesta −0,0596 de nota y ahorra 67,37 tokens**.
 
-El brazo que «ahorraba» tokens llegó al tope en **139 de 140** respuestas. Su media —**95,97**— es el
-tope, no su longitud natural: no escribió menos porque fuera conciso, escribió **todo lo que le dejaron
-y se quedó a medias**. El ahorro de 67,37 tokens no es una propiedad del brazo sin instrucción; es el
-tamaño del recorte. La conclusión correcta es la contraria en su lectura: **el brazo «sin instrucción»
-necesita más de 96 tokens**, y el «ahorro» es lo que no llegó a escribir.
+El brazo que «ahorraba» tokens llegó al tope en **120 de 140** respuestas incluso con el tope cinco
+veces más alto. Su media —**464,44**— no es una longitud: es lo que cupo. No escribió menos porque
+fuera conciso, escribió **todo lo que le dejaron y se quedó a medias**.
 
-Con el umbral del 20 % del ADR 0199, ese brazo queda marcado `no_comparable` y el trade **no se puede
-re-emitir tal cual**: hay que hacerlo sobre la intersección, o con un tope que no corte.
+Con el umbral del 20 % del ADR 0199, ese brazo queda `no_comparable` y el trade **no se puede
+re-emitir tal cual**: hay que rehacerlo sobre la intersección, o con un tope que no corte. La
+intersección tiene **13 tareas**, por debajo del suelo de 70: **el trade no se publica** (§6).
 
 ## 3 · La dirección del sesgo, escrita antes de medir
 
-Se escribió en el ADR 0201 **antes** de este recuento, y el recuento la confirma. Un truncamiento no
-añade ruido: **desplaza**, y lo hace en la dirección que favorece al brazo que se corta:
+Se fijó en el ADR 0201 **antes** de la primera generación. El recuento la confirma: un truncamiento
+no añade ruido, **desplaza**.
 
-| magnitud | qué hace el corte | dirección | ¿se cumplió? |
+| magnitud | qué hace el corte | dirección declarada | ¿se cumplió? |
 | --- | --- | --- | --- |
-| `tokens_por_tarea` | lo que no se escribió no se cuenta | **baja** | sí: media = el tope |
-| `nota_del_banco` | la solución queda incompleta | **baja** | sí: 0,5049 frente a 0,5646 |
-| `latencia_p50` | se genera menos texto | **baja** | sí: 987,9 ms frente a 5 755,4 ms |
-| `throughput` | menos tokens en menos tiempo | **sube** | sí: 0,1724 t/s frente a 0,5534 |
+| `tokens_por_tarea` | lo que no se escribió no se cuenta | **baja** | sí: 464,44 de media con el 85,71 % cortado |
+| `nota_del_banco` | la solución queda incompleta | **baja** | sí: 0,6044 frente a 0,6758 |
+| `latencia_p50` | se genera menos texto | **baja** | sí, y no comparable: son brazos distintos |
+| `throughput` | menos tokens en menos tiempo | **sube** | sí |
 
-Las cuatro se movieron como estaba escrito. Y las cuatro empujan el trade en la misma dirección: **el
-brazo barato parece más barato y más rápido de lo que es, y el caro parece peor de lo que es**. Un
-instrumento que se equivoca así no mide un trade; lo fabrica.
+Un brazo truncado **subestima** su calidad. Por eso la nota de 0,6044 es una **cota inferior** y así se
+publica (R156.2), no como un valor.
 
-## 4 · Lo que el binario no dice
+## 4 · Los tres topes, y por qué no son una serie
+
+| tope | n | truncadas | % | fuente |
+| ---: | ---: | ---: | ---: | --- |
+| 96 (ronda 92) | 140 | 139 | 99,29 % | `calidad-banco-v92.json` |
+| 256 | **26** | 17 | 65,38 % | `calidad-banco-v93-tope256.json` |
+| **512** | **140** | **120** | **85,71 %** | `calidad-banco-v93.json` |
+
+**No se lee como una curva.** La fila de 256 tiene **26 muestras** y las otras dos tienen 140; su
+65,38 % cae dentro del ruido de un n tan pequeño, y de hecho la corrida completa dio una tasa **más
+alta**. Presentar 99,29 → 65,38 → 85,71 como una tendencia sería leer ruido de muestreo como señal.
+
+Lo único que las tres sostienen juntas: **este brazo pide el techo del modelo en la mayoría de sus
+tareas**. Con 96 trunca casi todo; con 256, dos de cada tres; con el techo del producto, cuatro de
+cada cinco.
+
+## 5 · Lo que el binario no dice
 
 `finish_reason` **no aparece ni una vez** en `crates/core/hecate-node/src/ingress.rs`: el binario no
-publica por qué paró la generación. Y el arnés solo leía `respuesta["text"]`, así que tampoco podía
-saberlo. El corte era invisible **en los dos extremos** del cable.
+publica por qué paró la generación. El corte se infiere de `tokens >= max_tokens`, que es exacto para
+«llegó al tope» y conservador para el caso raro de una respuesta que acaba justo ahí: cuenta de más,
+nunca de menos.
 
-La inferencia `tokens >= max_tokens` es exacta para «llegó al tope» y conservadora para el caso raro de
-una respuesta que acaba justo ahí: cuenta de más, nunca de menos. Es lo mejor que se puede hacer sin
-tocar el binario, y queda declarado como inferencia y no como lectura.
+Añadirlo al binario cambia el contrato de la respuesta y merece su propio ADR; no se hace en esta
+ronda y queda declarado.
 
-## 5 · Qué falta, y no se tapa
+## 6 · La intersección: 13 tareas, y el trade no se publica
 
-- **La medición con el tope nuevo (256) no existe todavía.** Es la fase 3: 175 generaciones, 140 del
-  brazo sin instrucción y 35 de la cola del otro. Hasta entonces este documento publica la ronda 92 y
-  lo dice en su cabecera: `ronda_medida: 92`, `estado: "heredada"`.
-- **El binario sigue sin publicar `finish_reason`.** Se puede añadir, y es una línea en `ingress.rs`;
-  no se hace en esta ronda porque cambia el contrato de la respuesta y eso merece su propio ADR.
-- **La intersección no está calculada.** Se calculará por `id` de tarea en la fase 3, y se publicará
-  con su recuento. No se dirá «140 tareas» cuando sean menos.
+Tareas en las que **ninguna** de las dos ramas truncó y que las dos midieron: **13 de 140**.
 
-## 6 · Cómo se reproduce
+Con el suelo de 70 tareas que fija el ADR 0201, **el trade no se publica**. No porque su resultado sea
+incómodo —que lo es, ver §7— sino porque 13 tareas no tienen potencia para distinguir un efecto de una
+casualidad (R73). Las 13 están publicadas por `id` en `examples/calidad-banco-v93-analisis.json`.
+
+## 7 · El resultado incómodo, publicado
+
+| | nota |
+| --- | ---: |
+| sin instrucción (tope 96, truncado al 99,29 %) | 0,5646 |
+| sin instrucción (tope 512, truncado al 85,71 %) | **0,6044** |
+| **Δ al quitar el corte** | **+0,0398** |
+
+P2 pedía **≥ +0,15** y se falsa con **+0,0398**, por debajo incluso del +0,05 que el criterio de
+falsación marcaba como «el truncamiento no explica la caída».
+
+**La lectura:** el truncamiento cuesta **cuatro centésimas** de nota, no quince. El brazo sin
+instrucción es peor porque es peor, no porque se le cortara la respuesta. La comparación de la ronda 92
+era **más válida de lo que esta ronda suponía al abrirla**, y eso se publica aunque contradiga la
+hipótesis de partida.
+
+**La lectura que NO se hace:** que el brazo sea bueno. Con el 85,71 % de sus respuestas cortadas, su
+0,6044 es una cota inferior y su acierto (0,4643) es el de un sistema que no termina las tareas. La
+conclusión correcta no es «el corte no importa» sino **«el corte no era el problema principal»**.
+
+## 8 · Cómo se reproduce
 
 ```bash
-.venv/Scripts/python.exe scripts/cuenta-truncadas-v92.py   # el recuento, en crudo
-.venv/Scripts/python.exe scripts/cuenta-truncadas-v93.py   # el artefacto con su procedencia
+.venv/Scripts/python.exe scripts/measure-banco-v93.py --tareas 140 --brazos sin_instruccion
+.venv/Scripts/python.exe scripts/measure-banco-v93.py --tareas 35 --brazos con_instruccion
+.venv/Scripts/python.exe scripts/cuenta-truncadas-v93.py
+.venv/Scripts/python.exe scripts/analiza-banco-v93.py
 ```

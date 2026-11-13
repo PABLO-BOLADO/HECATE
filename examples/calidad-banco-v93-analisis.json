@@ -1,0 +1,101 @@
+{
+ "generado_por": "scripts/analiza-banco-v93.py",
+ "ronda": 93,
+ "contrato": {
+  "sha256_conjunto": "8e8674e0419f2673f97617b64829b590406187d94c6baecc7d742438aa8e444f",
+  "max_tokens": 512,
+  "plantilla": "completion-crudo"
+ },
+ "tope": 512,
+ "brazos": {
+  "con_instruccion": {
+   "n": 35,
+   "nota": 0.6758,
+   "acierto": 0.6571,
+   "correctas": 23,
+   "correccion": 0.8514,
+   "razonamiento": 0.5002,
+   "tokens_media": 46.11,
+   "latencia_p50_ms": 1030.7,
+   "truncadas": 0,
+   "porcentaje_truncado": 0.0,
+   "comparable": true
+  },
+  "sin_instruccion": {
+   "n": 140,
+   "nota": 0.6044,
+   "acierto": 0.4643,
+   "correctas": 65,
+   "correccion": 0.5512,
+   "razonamiento": 0.6577,
+   "tokens_media": 464.44,
+   "latencia_p50_ms": 31827.7,
+   "truncadas": 120,
+   "porcentaje_truncado": 85.71,
+   "comparable": false
+  }
+ },
+ "interseccion": {
+  "tareas": [
+   "c06",
+   "c09",
+   "c11",
+   "c15",
+   "m02",
+   "m05",
+   "m06",
+   "m12",
+   "m15",
+   "m16",
+   "m18",
+   "m19",
+   "m20"
+  ],
+  "n": 13,
+  "nota_por_brazo": {
+   "con_instruccion": {
+    "n": 13,
+    "nota": 0.7254,
+    "acierto": 0.7692,
+    "tokens_media": 57.15
+   },
+   "sin_instruccion": {
+    "n": 13,
+    "nota": 0.8733,
+    "acierto": 0.8462,
+    "tokens_media": 189.23
+   }
+  },
+  "_que_es": "tareas en las que NINGUNA rama trunco y las dos midieron. Fuera de aqui, comparar es comparar un corte con una respuesta (R156)."
+ },
+ "trade": {
+  "brazos_medidos": 2,
+  "umbral_de_comparabilidad_pct": 20.0,
+  "todos_los_brazos_comparables": false,
+  "tareas_en_la_interseccion": 13,
+  "suelo_de_la_interseccion": 70,
+  "se_publica_el_trade": false,
+  "por_que": "hay brazos truncados; la interseccion tiene 13 tareas, por debajo del suelo de 70 (R73: no hay potencia)"
+ },
+ "predicciones": {
+  "P2": {
+   "enunciado": "con un tope que no corte, el brazo sin instruccion sube su nota >= +0,15",
+   "antes": 0.5646,
+   "ahora": 0.6044,
+   "delta": 0.0398,
+   "veredicto": "falsada",
+   "_como_leerlo": "Si el brazo sigue truncado, su nota es una COTA INFERIOR (R156): el delta mide cuanto sube la cota, no cuanto subiria la nota con un tope que no corte."
+  },
+  "P3": {
+   "enunciado": "el porcentaje truncado del brazo CON instruccion es <= 25 %",
+   "ahora": 0.0,
+   "veredicto": "cumplida",
+   "criterio_de_falsacion": "> 40 % -> las dos notas del trade eran cotas inferiores",
+   "_si_falta_el_brazo": "Un brazo que no se ha medido no falsa nada: la prediccion queda sin contrastar. Declararla `falsada` por ausencia seria contar la falta de datos como un resultado, y en la direccion que menos incomoda."
+  }
+ },
+ "suficiencia_del_tope": {
+  "porcentaje_truncado_sin_instruccion": 85.71,
+  "veredicto": "el tope NO basta: el brazo sin instruccion sigue truncando por encima del 20 % incluso en el techo del producto (R154.3)"
+ }
+}

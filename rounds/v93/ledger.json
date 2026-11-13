@@ -28,7 +28,7 @@
   7
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
- "siguiente_fase": 3,
+ "siguiente_fase": 4,
  "fases": [
   {
    "id": 0,
@@ -106,12 +106,12 @@
     "T34",
     "T35"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 3 && python scripts/check-constancia.py",
    "est_h": 10.25,
-   "real_h": null,
-   "sha": null
+   "real_h": 9.0,
+   "sha": "pending"
   },
   {
    "id": 4,
@@ -474,81 +474,81 @@
    "id": "T27",
    "fase": 3,
    "titulo": "Medidor con el contrato nuevo y un tope que no corta",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 3",
+   "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.5
   },
   {
    "id": "T28",
    "fase": 3,
    "titulo": "Las 140 tareas del brazo sin instruccion",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 3",
+   "comando": "python scripts/check-fase.py 3",
    "estimado_h": 2.5
   },
   {
    "id": "T29",
    "fase": 3,
    "titulo": "Las 35 de la cola del brazo con instruccion",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 3",
+   "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
   },
   {
    "id": "T30",
    "fase": 3,
    "titulo": "cuenta-truncadas-v93.py: finish_reason contado, no estimado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 3",
+   "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.25
   },
   {
    "id": "T31",
    "fase": 3,
    "titulo": "examples/truncamiento-v93.json con truncadas y n por brazo",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 3",
+   "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.75
   },
   {
    "id": "T32",
    "fase": 3,
    "titulo": "P3 contrastada: el porcentaje truncado del brazo con instruccion",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 3",
+   "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.5
   },
   {
    "id": "T33",
    "fase": 3,
    "titulo": "P2 contrastada: la nota del brazo sin instruccion sin corte",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 3",
+   "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.75
   },
   {
    "id": "T34",
    "fase": 3,
    "titulo": "La interseccion sin truncamiento, si el umbral del 20 % la exige",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 3",
+   "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
   },
   {
    "id": "T35",
    "fase": 3,
    "titulo": "docs/operations/truncamiento-v93.md con la direccion del sesgo",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 3",
+   "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
   },
   {

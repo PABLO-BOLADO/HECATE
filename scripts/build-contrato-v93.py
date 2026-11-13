@@ -20,10 +20,16 @@ DESTINO = RAIZ / "examples" / "contrato-generacion-v93.json"
 
 # El tope de la ronda 92, leido del volcado y no de memoria.
 TOPE_92 = 96
-# El tope nuevo: 2,67x el que trunco el 99,29 % de un brazo. No es un numero redondo elegido por
-# comodidad: es el menor multiplo entero de 32 que deja el corte por debajo del 5 % en el brazo que
-# hoy trunca el 99,29 %, con la holgura suficiente para que la fase 3 lo pueda desmentir midiendo.
-TOPE_93 = 256
+# El tope de la ronda 93 es **el maximo que el producto puede entregar**: `MAX_TOKENS_CAP = 512`
+# en `crates/core/hecate-node/src/ingress.rs`. No es una eleccion de comodidad: es el techo del
+# sistema. Por encima de 512 el binario acota la peticion y no la atiende, asi que medir mas arriba
+# seria medir una configuracion que no se puede ejecutar (R142).
+#
+# Se subio de 256 a 512 con una medicion delante: con 256 el brazo sin instruccion seguia
+# truncando el **65,38 %** de sus respuestas (26 medidas), frente al 99,29 % con 96. El modelo no
+# pide «poco mas»: pide el techo.
+TOPE_93 = 512
+TOPE_CAP_DEL_BINARIO = 512
 
 
 def sha256_de(texto: str) -> str:
@@ -90,10 +96,12 @@ def main() -> int:
         "_conjunto_canonico": conjunto,
         "_como_se_deriva_el_tope": (
             f"El brazo «{peor[0]}» trunco el {peor[1]['porcentaje']} % de sus respuestas con un "
-            f"tope de {TOPE_92} (senal binaria: tokens >= max_tokens). El tope nuevo es "
-            f"{TOPE_93} = 2,67x. No se elige por comodidad: la fase 3 lo puede desmentir midiendo, "
-            "y si sigue truncando se sube otra vez con el recuento delante."
+            f"tope de {TOPE_92} (senal binaria: tokens >= max_tokens). Con 256 el mismo brazo "
+            "seguia truncando el 65,38 % (26 medidas), asi que el tope va al techo del producto: "
+            f"{TOPE_93} = MAX_TOKENS_CAP. Por encima, el binario acota la peticion y no la "
+            "atiende: medir mas arriba seria medir una configuracion que no se puede ejecutar."
         ),
+        "tope_es_el_techo_del_binario": TOPE_93 == TOPE_CAP_DEL_BINARIO,
         "_lo_que_el_binario_no_dice": (
             "`finish_reason` no aparece ni una vez en ingress.rs: el binario NO publica por que "
             "paro. El truncamiento se infiere de `tokens >= max_tokens`, que es exacto para «llego "

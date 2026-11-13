@@ -6,17 +6,18 @@
  "instruccion_ausente": false,
  "sha256_instruccion": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
  "bytes_instruccion": 34,
- "max_tokens": 256,
+ "max_tokens": 512,
  "max_tokens_anterior": 96,
  "plantilla": "completion-crudo",
  "plantilla_detalle": "El arnes manda `prompt` crudo a /v1/completions, sin plantilla de chat: la instruccion la aplica el binario, no el cliente. Dos plantillas distintas son dos sistemas distintos aunque compartan instruccion, y por eso la plantilla es un parametro.",
- "sha256_conjunto": "cee0a9b10a94584a8ef4e10d926b12ec6e847c292b3a8e58fe098e28ae8d41cc",
+ "sha256_conjunto": "8e8674e0419f2673f97617b64829b590406187d94c6baecc7d742438aa8e444f",
  "_conjunto_canonico": {
   "instruccion": "Responde de forma breve y directa.",
-  "max_tokens": 256,
+  "max_tokens": 512,
   "plantilla": "completion-crudo"
  },
- "_como_se_deriva_el_tope": "El brazo «sin_instruccion» trunco el 99.29 % de sus respuestas con un tope de 96 (senal binaria: tokens >= max_tokens). El tope nuevo es 256 = 2,67x. No se elige por comodidad: la fase 3 lo puede desmentir midiendo, y si sigue truncando se sube otra vez con el recuento delante.",
+ "_como_se_deriva_el_tope": "El brazo «sin_instruccion» trunco el 99.29 % de sus respuestas con un tope de 96 (senal binaria: tokens >= max_tokens). Con 256 el mismo brazo seguia truncando el 65,38 % (26 medidas), asi que el tope va al techo del producto: 512 = MAX_TOKENS_CAP. Por encima, el binario acota la peticion y no la atiende: medir mas arriba seria medir una configuracion que no se puede ejecutar.",
+ "tope_es_el_techo_del_binario": true,
  "_lo_que_el_binario_no_dice": "`finish_reason` no aparece ni una vez en ingress.rs: el binario NO publica por que paro. El truncamiento se infiere de `tokens >= max_tokens`, que es exacto para «llego al tope» y conservador para el caso raro de una respuesta que acaba justo ahi.",
  "truncamiento_de_la_ronda_92": {
   "con_instruccion": {

@@ -227,6 +227,35 @@ def vuelca(
     )
 
 
+def reanuda(contrato: dict[str, object]) -> list[dict[str, object]]:
+    """Carga las generaciones ya medidas si el volcado es del MISMO contrato.
+
+    # Por que existe
+
+    La primera corrida de esta fase midio 26 generaciones y la sesion se suspendio. El volcado se
+    escribe tras cada generacion (para no perder lo hecho), pero al relanzar se empezaba de cero: lo
+    escrito servia de diario, no de punto de reanudacion. Con 140 respuestas de hasta 30 s cada una,
+    perder 26 es perder media hora de inferencia.
+
+    Solo se reanuda si el `sha256_conjunto` coincide. Un volcado de otro contrato es otro sistema y
+    mezclarlo seria peor que empezar de nuevo (R14, R152).
+    """
+    if not VOLCADO.is_file():
+        return []
+    try:
+        datos = json.loads(VOLCADO.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return []
+    previo = (datos.get("contrato") or {}).get("sha256_conjunto")
+    if previo != contrato.get("sha256_conjunto"):
+        print(f"  ! volcado de otro contrato ({previo}): se empieza de cero")
+        return []
+    generaciones = datos.get("generaciones") or []
+    if generaciones:
+        print(f"  . reanudando: {len(generaciones)} generaciones ya medidas con este contrato")
+    return generaciones
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Banco de la ronda 93 con el contrato de tres parametros"
@@ -234,6 +263,7 @@ def main() -> int:
     parser.add_argument("--tareas", type=int, default=140)
     parser.add_argument("--brazos", default="sin_instruccion")
     parser.add_argument("--seco", action="store_true", help="3 tareas y sin volcar el banco")
+    parser.add_argument("--sin-reanudar", action="store_true", help="ignora el volcado previo")
     args = parser.parse_args()
 
     contrato = leer_contrato()
@@ -247,6 +277,11 @@ def main() -> int:
     print(f"contrato: tope {tope}, plantilla {plantilla}")
     print(f"sha256_conjunto: {contrato.get('sha256_conjunto')}")
     print(f"tareas: {len(tareas)} · brazos: {brazos}")
+
+    generaciones: list[dict[str, object]] = []
+    if not args.sin_reanudar and not args.seco:
+        generaciones = reanuda(contrato)
+    hechas = {(str(g.get("configuracion")), str(g.get("tarea"))) for g in generaciones}
 
     motor = Proceso(
         [
@@ -262,7 +297,6 @@ def main() -> int:
         ]
     )
     motor.arrancar()
-    generaciones: list[dict[str, object]] = []
     try:
         esperar(f"http://127.0.0.1:{PUERTO_MOTOR}/health", limite_s=180.0)
         puerto_nodo = 8186
@@ -270,13 +304,17 @@ def main() -> int:
             nodo = arranca_nodo(brazo, puerto_nodo)
             try:
                 for indice, tarea in enumerate(tareas, start=1):
+                    if (brazo, str(tarea["id"])) in hechas:
+                        continue
                     registro = mide_una(puerto_nodo, tarea, brazo, tope, plantilla)
                     generaciones.append(registro)
+                    hechas.add((brazo, str(tarea["id"])))
                     if indice % 10 == 0 or args.seco:
                         print(
                             f"  {brazo} {indice:3d}/{len(tareas)} "
                             f"tokens={registro['tokens']} truncada={registro['truncada']} "
-                            f"{registro['latencia_ms']} ms"
+                            f"{registro['latencia_ms']} ms",
+                            flush=True,
                         )
                     vuelca(generaciones, contrato, completo=False)
             finally:
@@ -285,7 +323,9 @@ def main() -> int:
     finally:
         motor.parar()
 
-    vuelca(generaciones, contrato, completo=not args.seco)
+    # `completo` se calcula, no se declara: es que esten TODAS las parejas (brazo, tarea) pedidas.
+    esperadas = {(b, str(t["id"])) for b in brazos for t in tareas}
+    vuelca(generaciones, contrato, completo=not args.seco and esperadas <= hechas)
     print(f"\n{len(generaciones)} generaciones en {VOLCADO.relative_to(RAIZ)}")
     datos = json.loads(VOLCADO.read_text(encoding="utf-8"))
     for brazo, cuenta in datos["brazos"].items():
