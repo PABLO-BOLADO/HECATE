@@ -1,5 +1,11 @@
 # Manifestación del tejido · los cuatro ejes con su resolución
 
+> **`superado_por: manifestacion-v93.md`** (R123). Este documento **no se reescribe** —es un registro
+> fechado de la ronda 88 y sigue siendo válido para lo que mide— pero para la pregunta «cuánto se
+> manifiesta el tejido hoy» la fuente viva es
+> [`manifestacion-v93.md`](manifestacion-v93.md), que añade el control negativo re-hecho eje por eje y
+> los 0,40 de versatilidad que este documento todavía cuenta como presentes.
+>
 > Ronda 88, T55. **R78** (cuatro ejes), **R82** (la superioridad es por construcción), **R126**
 > (cada eje declara su resolución).
 >

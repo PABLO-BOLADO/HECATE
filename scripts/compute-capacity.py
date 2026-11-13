@@ -288,7 +288,18 @@ ORDEN_DIMENSIONES = (
 #: escribe a mano en cada item: una antiguedad escrita por una persona caduca en silencio, que es
 #: exactamente el defecto que la ronda 90 encontro (tres items leyendo de la `v3.6.0` sin que nada
 #: lo dijera).
-RONDA_ACTUAL = 90
+#:
+#: **Corregida en la ronda 93.** Estaba en `90` con la ronda en curso siendo la 93: tres rondas de
+#: retraso, y en la direccion que **oculta** fuentes viejas. Un item medido en la 87 declaraba
+#: `antiguedad = 3` (por debajo del umbral de `stale`, que es 3) cuando llevaba 6, asi que el
+#: tablero de R135 lo ordenaba como reciente. `antiguedad` y `stale` **no entran en la suma de la
+#: capacidad** (solo en `margen_por_antiguedad` del JSON), asi que la cifra no se mueve: lo que se
+#: corrige es la antiguedad publicada, no el resultado.
+#:
+#: La constante sigue escrita a mano porque derivarla del arbol exigiria que `rounds/v<N>/` exista
+#: para cada ronda, y las anteriores a la 93 no lo tienen. Se declara como deuda en el tablero: el
+#: dia que todas las rondas tengan libro, se deriva y la constante desaparece.
+RONDA_ACTUAL = 93
 
 #: Rondas a partir de las cuales un artefacto se considera `stale` (R137.3) y entra con prioridad
 #: maxima en el tablero de R135.
@@ -1260,6 +1271,30 @@ def publicar(items: list[Item], total: float) -> None:
     print(f"\nCAPACIDAD: {total:.2f}")
 
 
+def contrato_de_generacion() -> dict[str, object] | None:
+    """El contrato con el que se generaron las respuestas de los items de banco (R154, ADR 0199).
+
+    Se lee de `examples/contrato-generacion-v93.json`, que es la **unica** fuente: si la cifra
+    reprodujera aqui los tres parametros habria dos contratos y el dia que uno cambie la capacidad
+    diria con que se midio y seria falso.
+
+    Returns:
+        Los tres parametros con su huella, o `None` si el fichero no existe. **Ausencia de dato no
+        es un contrato vacio**: un `{}` se leeria como «contrato sin parametros» y es otra cosa.
+    """
+    ruta = EJEMPLOS / "contrato-generacion-v93.json"
+    if not ruta.is_file():
+        return None
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    return {
+        "fichero": ruta.name,
+        "instruccion": datos.get("instruccion"),
+        "max_tokens": datos.get("max_tokens"),
+        "plantilla": datos.get("plantilla"),
+        "sha256_conjunto": datos.get("sha256_conjunto"),
+    }
+
+
 def ejes_con_definicion() -> list[dict[str, object]]:
     """Publica, por eje, **cuál es su artefacto, qué define su magnitud y qué artefactos supera**.
 
@@ -1366,6 +1401,11 @@ def publicar_json(items: list[Item], total: float) -> None:
             for item in items
         ],
         "ejes": ejes_con_definicion(),
+        # R154 / ADR 0199: el contrato con el que se midieron los seis items del banco. Sin el,
+        # la cifra no dice CON QUE se obtuvo: dos corridas con topes distintos son dos sistemas y
+        # el JSON no permitia distinguirlas. Se lee del fichero del contrato (una sola fuente) y si
+        # no existe se declara `None`: ausencia de dato no es un contrato vacio.
+        "contrato_de_generacion": contrato_de_generacion(),
     }
     print(json.dumps(salida, ensure_ascii=False, indent=2))
 
