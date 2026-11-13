@@ -1,0 +1,52 @@
+{
+ "_que_es": "El contrato de generacion de la ronda 94. TRES parametros, los mismos que el v93.",
+ "_por_que_es_el_mismo": "la ronda 94 no cambia el contrato: lo vuelve a medir sobre las 140 tareas canonicas. Un contrato distinto seria otro sistema, y entonces la comparacion con el v93 no mediria lo que se quiere medir (R142)",
+ "_sitio_unico": "examples/instruccion-sistema.txt",
+ "instruccion": "Responde de forma breve y directa.",
+ "instruccion_ausente": false,
+ "sha256_instruccion": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
+ "bytes_instruccion": 34,
+ "max_tokens": 512,
+ "max_tokens_anterior": 96,
+ "plantilla": "completion-crudo",
+ "plantilla_detalle": "El arnes manda `prompt` crudo a /v1/completions, sin plantilla de chat: la instruccion la aplica el binario, no el cliente. Dos plantillas distintas son dos sistemas distintos aunque compartan instruccion, y por eso la plantilla es un parametro.",
+ "sha256_conjunto": "8e8674e0419f2673f97617b64829b590406187d94c6baecc7d742438aa8e444f",
+ "_conjunto_canonico": {
+  "instruccion": "Responde de forma breve y directa.",
+  "max_tokens": 512,
+  "plantilla": "completion-crudo"
+ },
+ "_receta_del_sello": {
+  "como": "json.dumps(_conjunto_canonico, ensure_ascii=False) -> sha256 del UTF-8",
+  "separadores": "los de por defecto de json.dumps (', ' y ': '), NO los compactos",
+  "comando": ".venv/Scripts/python.exe -c \"import hashlib,json;d=json.load(open('examples/contrato-generacion-v94.json'));print(hashlib.sha256(json.dumps(d['_conjunto_canonico'],ensure_ascii=False).encode()).hexdigest())\"",
+  "_por_que_se_publica": "el v93 no la publicaba y su sello NO se reproduce con separadores compactos. Se probaron 20 recetas y solo cuatro lo reproducen, todas con los separadores por defecto. Un sello sin receta obliga a adivinar y convierte un sello bueno en uno que parece roto: es la leccion del banco de creatividad (ronda 87) en la otra direccion",
+  "recalculado_en_esta_ronda": true
+ },
+ "tope_es_el_techo_del_binario": true,
+ "_identico_al_v93": {
+  "si": true,
+  "sha256_conjunto_comun": "8e8674e0419f2673f97617b64829b590406187d94c6baecc7d742438aa8e444f",
+  "consecuencia": "si las 140 tareas dan una nota distinta de la del v93 sobre las 35, la diferencia es del BANCO, no del contrato: el contrato no cambio"
+ },
+ "_lo_que_el_binario_no_dice": "`finish_reason` no aparece ni una vez en ingress.rs: el binario NO publica por que paro. El truncamiento se infiere de `tokens >= max_tokens`, que es exacto para «llego al tope» y conservador para el caso raro de una respuesta que acaba justo ahi.",
+ "_umbral_de_comparabilidad": 20.0,
+ "ronda_de_declaracion": 94,
+ "_modelo": {
+  "nombre": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+  "declarado": true,
+  "_por_que_se_declara_ahora": "el artefacto v93 NO declaraba el modelo y el v92 si, asi que R142 no permitia afirmar que las dos mediciones fueran del mismo sistema"
+ },
+ "consumidores": [
+  {
+   "nombre": "arnes",
+   "ruta": "scripts/measure-banco-v93.py",
+   "como": "lee los tres parametros del contrato y publica tokens de cada respuesta"
+  },
+  {
+   "nombre": "binario",
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "como": "include_str! de la instruccion y `max_tokens` acotado a MAX_TOKENS_CAP"
+  }
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "generado_por": "scripts/analiza-banco-v94.py",
+ "ronda": 94,
+ "modelo": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+ "_modelo_declarado": true,
+ "contrato": {
+  "sha256_conjunto": "8e8674e0419f2673f97617b64829b590406187d94c6baecc7d742438aa8e444f",
+  "max_tokens": 512,
+  "plantilla": "completion-crudo",
+  "instruccion": "Responde de forma breve y directa.",
+  "sha256_instruccion": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2"
+ },
+ "tope": 512,
+ "banco": {
+  "fichero": "examples/judge-tasks.json",
+  "tareas": 140,
+  "categorias": [
+   "codigo",
+   "conocimiento",
+   "creatividad",
+   "depuracion",
+   "matematicas",
+   "razonamiento",
+   "uso_herramientas"
+  ]
+ },
+ "brazos": {
+  "con_instruccion": {
+   "n": 140,
+   "nota": 0.5082,
+   "acierto": 0.35,
+   "correctas": 49,
+   "correccion": 0.6056,
+   "razonamiento": 0.4108,
+   "tokens_media": 39.44,
+   "latencia_p50_ms": 940.4,
+   "truncadas": 0,
+   "porcentaje_truncado": 0.0,
+   "comparable": true
+  },
+  "sin_instruccion": {
+   "n": 140,
+   "nota": 0.6044,
+   "acierto": 0.4643,
+   "correctas": 65,
+   "correccion": 0.5512,
+   "razonamiento": 0.6577,
+   "tokens_media": 464.44,
+   "latencia_p50_ms": 31827.7,
+   "truncadas": 120,
+   "porcentaje_truncado": 85.71,
+   "comparable": false
+  }
+ },
+ "por_categoria": {
+  "codigo": {
+   "n": 20,
+   "nota": 0.6465,
+   "acierto": 0.4,
+   "correctas": 8,
+   "tokens_media": 91.35,
+   "latencia_p50_ms": 4270.1
+  },
+  "conocimiento": {
+   "n": 20,
+   "nota": 0.4475,
+   "acierto": 0.15,
+   "correctas": 3,
+   "tokens_media": 12.85,
+   "latencia_p50_ms": 801.7
+  },
+  "creatividad": {
+   "n": 20,
+   "nota": 0.219,
+   "acierto": 0.0,
+   "correctas": 0,
+   "tokens_media": 15.25,
+   "latencia_p50_ms": 899.0
+  },
+  "depuracion": {
+   "n": 20,
+   "nota": 0.6415,
+   "acierto": 0.4,
+   "correctas": 8,
+   "tokens_media": 112.0,
+   "latencia_p50_ms": 5294.2
+  },
+  "matematicas": {
+   "n": 20,
+   "nota": 0.7122,
+   "acierto": 0.9,
+   "correctas": 18,
+   "tokens_media": 14.2,
+   "latencia_p50_ms": 250.6
+  },
+  "razonamiento": {
+   "n": 20,
+   "nota": 0.4546,
+   "acierto": 0.3,
+   "correctas": 6,
+   "tokens_media": 7.95,
+   "latencia_p50_ms": 470.7
+  },
+  "uso_herramientas": {
+   "n": 20,
+   "nota": 0.4359,
+   "acierto": 0.3,
+   "correctas": 6,
+   "tokens_media": 22.45,
+   "latencia_p50_ms": 941.3
+  }
+ },
+ "interseccion": {
+  "tareas": [
+   "c06",
+   "c09",
+   "c11",
+   "c15",
+   "c17",
+   "k03",
+   "k11",
+   "k13",
+   "k19",
+   "m02",
+   "m05",
+   "m06",
+   "m12",
+   "m15",
+   "m16",
+   "m18",
+   "m19",
+   "m20",
+   "r12",
+   "r20"
+  ],
+  "n": 20,
+  "todos_los_brazos_comparables": false,
+  "suelo_declarado": 70,
+  "se_publica_el_trade": false,
+  "por_que": "interseccion de 20 tareas, por debajo del suelo de 70 (R73: no hay potencia)"
+ },
+ "throughput": {
+  "protocolo": "5 corridas sobre las muestras del brazo, agregado por suma(tokens)/sum(s)",
+  "corridas": [
+   16.0846,
+   16.816,
+   15.7095,
+   16.719,
+   16.6252
+  ],
+  "agregado_tokens_por_s": 16.5449,
+  "meta_tokens_por_s": 40.0,
+  "estado_contra_la_meta": 0.413622,
+  "n_muestras": 140,
+  "_denominador_declarado_antes_de_medir": "sum(latencia_ms)/1000 de las mismas muestras"
+ },
+ "cobertura_de_categorias": {
+  "valor": 0.8571,
+  "categorias_cubiertas": 6,
+  "categorias_totales": 7,
+  "definicion": "categorias con al menos una respuesta correcta / categorias totales",
+  "cuales": [
+   "codigo",
+   "conocimiento",
+   "depuracion",
+   "matematicas",
+   "razonamiento",
+   "uso_herramientas"
+  ]
+ },
+ "predicciones": {
+  "P1": {
+   "enunciado": "la nota de las 140 tareas canonicas con el contrato v93 es >= 0,62",
+   "criterio_de_falsacion": "< 0,55 -> el 0,6758 de n=35 era un artefacto del subconjunto",
+   "medido": 0.5082,
+   "n": 140,
+   "referencia_n35": 0.6758,
+   "veredicto": "falsada"
+  },
+  "P2": {
+   "enunciado": "cobertura_de_categorias sobre 140 tareas sigue en >= 6 de 7",
+   "criterio_de_falsacion": "< 6 de 7 -> el contrato cuesta una categoria y el recableado baja la cifra",
+   "antes_v92": 0.8571,
+   "medido": 0.8571,
+   "categorias_cubiertas": 6,
+   "categorias_totales": 7,
+   "cuales_cubren": [
+    "codigo",
+    "conocimiento",
+    "depuracion",
+    "matematicas",
+    "razonamiento",
+    "uso_herramientas"
+   ],
+   "veredicto": "cumplida"
+  }
+ }
+}

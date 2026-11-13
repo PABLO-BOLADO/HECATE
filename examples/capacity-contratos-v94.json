@@ -1,0 +1,226 @@
+{
+ "generado_por": "scripts/build-capacity-contratos-v94.py",
+ "ronda": 94,
+ "regla": "R152 · los items de un mismo contrato se re-miden juntos o no se cobra ninguno",
+ "capacidad": 69.0,
+ "contratos_distintos": true,
+ "contratos_que_generan": [
+  "calidad-banco-v92",
+  "v78-plano",
+  "v82-plano",
+  "v87-plano"
+ ],
+ "items_que_leen_v94": 0,
+ "subtotales": [
+  {
+   "contrato": "calidad-banco-v92",
+   "items": 6,
+   "capacidad": 12.7986,
+   "mide_generando": true
+  },
+  {
+   "contrato": "no_aplica",
+   "items": 16,
+   "capacidad": 53.8349,
+   "mide_generando": false
+  },
+  {
+   "contrato": "v78-plano",
+   "items": 1,
+   "capacidad": 0.1148,
+   "mide_generando": true
+  },
+  {
+   "contrato": "v82-plano",
+   "items": 1,
+   "capacidad": 0.0,
+   "mide_generando": true
+  },
+  {
+   "contrato": "v87-plano",
+   "items": 1,
+   "capacidad": 2.25,
+   "mide_generando": true
+  }
+ ],
+ "suma_de_subtotales": 68.9983,
+ "suma_cuadra": true,
+ "_como_se_asigna": "el contrato de cada item se DERIVA de su campo `fuente`, no de una tabla a mano: una tabla copiada se queda vieja y el reparto sigue sumando, asi que nadie la ve fallar",
+ "items": [
+  {
+   "clave": "calidad_del_banco",
+   "peso": 0.04,
+   "aporta": 0.020196,
+   "contrato_de_generacion": "calidad-banco-v92",
+   "fuente": "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico, nota 0.5049 con el contrato (R152); sin instruccion: nota 0.5646, acierto 0.4143, 95."
+  },
+  {
+   "clave": "tareas_compuestas_resueltas",
+   "peso": 0.04,
+   "aporta": 0.001148,
+   "contrato_de_generacion": "v78-plano",
+   "fuente": "examples/collective-intelligence-v78-p1.json -> tejido_resuelve / tareas = 7/61 x 1/4 bancos que confirman (p < 0.05)"
+  },
+  {
+   "clave": "tests_en_verde",
+   "peso": 0.05,
+   "aporta": 0.05,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "bash scripts/verify.sh (si falla, el paso 26 ni se ejecuta)"
+  },
+  {
+   "clave": "supervivencia_al_fallo",
+   "peso": 0.05,
+   "aporta": 0.041667,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/route-d-failover.json -> peticiones_perdidas / tareas"
+  },
+  {
+   "clave": "estabilidad_de_la_politica",
+   "peso": 0.02,
+   "aporta": 0.018075,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/stability-v41.json -> desviacion"
+  },
+  {
+   "clave": "interfaces_de_primera",
+   "peso": 0.07,
+   "aporta": 0.07,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "crates/core/mesh-worker-net/src/ -> interfaces con modulo propio"
+  },
+  {
+   "clave": "nodos_fisicos",
+   "peso": 0.05,
+   "aporta": 0.016667,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "docs/operations/jetson-formateado.md + laptop-formateado.md (uname -a real)"
+  },
+  {
+   "clave": "tokens_por_tarea",
+   "peso": 0.03,
+   "aporta": 0.015734,
+   "contrato_de_generacion": "calidad-banco-v92",
+   "fuente": "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico, 28.60 tok/tarea con el contrato (R152); sin instruccion: nota 0.5646, acierto 0.4143,"
+  },
+  {
+   "clave": "latencia_p50",
+   "peso": 0.06,
+   "aporta": 0.06,
+   "contrato_de_generacion": "calidad-banco-v92",
+   "fuente": "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico, p50 987.9 ms con el contrato (R152); sin instruccion: nota 0.5646, acierto 0.4143, 95"
+  },
+  {
+   "clave": "falsaciones_con_artefacto",
+   "peso": 0.06,
+   "aporta": 0.06,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "scripts/audit-tickets.py -> falsado"
+  },
+  {
+   "clave": "cero_huerfanos",
+   "peso": 0.06,
+   "aporta": 0.06,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "scripts/audit-tickets.py -> huerfano"
+  },
+  {
+   "clave": "ttft_p50",
+   "peso": 0.05,
+   "aporta": 0.046429,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/api-latency.json -> numeros.ttft_ms (226 ms)"
+  },
+  {
+   "clave": "e2e_100",
+   "peso": 0.04,
+   "aporta": 0.04,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/api-latency.json -> numeros.e2e_100_ms (10439 ms)"
+  },
+  {
+   "clave": "e2e_500",
+   "peso": 0.02,
+   "aporta": 0.02,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/api-latency.json -> numeros.e2e_500_ms (53215 ms)"
+  },
+  {
+   "clave": "overhead_hecate",
+   "peso": 0.05,
+   "aporta": 0.05,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/api-latency.json -> numeros.overhead_hecate_ms (36 ms)"
+  },
+  {
+   "clave": "streaming_first",
+   "peso": 0.02,
+   "aporta": 0.017687,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/api-latency.json -> numeros.streaming_first_ms (226 ms)"
+  },
+  {
+   "clave": "throughput",
+   "peso": 0.02,
+   "aporta": 0.007914,
+   "contrato_de_generacion": "calidad-banco-v92",
+   "fuente": "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico, 15.8272 tokens/s con el contrato (R153) desde examples/throughput-v94.json (ronda vig"
+  },
+  {
+   "clave": "acierto_del_banco",
+   "peso": 0.02,
+   "aporta": 0.007,
+   "contrato_de_generacion": "calidad-banco-v92",
+   "fuente": "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico, acierto 0.35 con el contrato (R152); sin instruccion: nota 0.5646, acierto 0.4143, 95"
+  },
+  {
+   "clave": "calibracion",
+   "peso": 0.04,
+   "aporta": 0.026804,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/intelligence-scaling.json -> N=3 (qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m+SmolLM2-135M-Instruct-Q4_K_M).calibracion"
+  },
+  {
+   "clave": "cobertura_de_categorias",
+   "peso": 0.02,
+   "aporta": 0.017142,
+   "contrato_de_generacion": "calidad-banco-v92",
+   "fuente": "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico, 6 de 7 categorias con al menos una correcta; sin instruccion: nota 0.5646, acierto 0."
+  },
+  {
+   "clave": "robustez_en_dificil",
+   "peso": 0.04,
+   "aporta": 0.02102,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/intelligence-scaling.json -> N=3 (qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m+SmolLM2-135M-Instruct-Q4_K_M).robustez"
+  },
+  {
+   "clave": "capacidad_solo_tejido",
+   "peso": 0.06,
+   "aporta": 0.0225,
+   "contrato_de_generacion": "v87-plano",
+   "fuente": "examples/eje-capacidad-v87.json -> banco examples/ciego-1-v82.json (sellado)"
+  },
+  {
+   "clave": "cobertura_coste",
+   "peso": 0.04,
+   "aporta": 0.0,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/eje-cobertura-v91.json -> RETIRADO por su control: desenlace 'efecto real' (estado medido 0.671403, aporta 0 por R121)"
+  },
+  {
+   "clave": "coherencia",
+   "peso": 0.03,
+   "aporta": 0.0,
+   "contrato_de_generacion": "no_aplica",
+   "fuente": "examples/eje-coherencia-v87.json -> RETIRADO por su control: desenlace 'efecto real (negativo)' (estado medido 0.375, aporta 0 por R121)"
+  },
+  {
+   "clave": "versatilidad",
+   "peso": 0.02,
+   "aporta": 0.0,
+   "contrato_de_generacion": "v82-plano",
+   "fuente": "examples/eje-versatilidad-v87.json -> banco examples/ciego-1-v82.json (sellado)"
+  }
+ ]
+}
