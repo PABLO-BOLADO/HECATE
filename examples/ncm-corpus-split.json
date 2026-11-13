@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 763,
+    "train": 766,
     "validacion": 83,
     "test": 16
   },
@@ -872,6 +872,11 @@
       "ruta": "docs/adr/0205-funcion-sin-argumentos.md",
       "sha256": "d50e571ad185619a4674382bfd638ea234dfb6ea6468b7283d92ecfea3ac6c93",
       "cubo": 18
+    },
+    {
+      "ruta": "docs/adr/0206-condicion-con-rampa.md",
+      "sha256": "b390dc67fe516d43070a69860d10ccebcd66c557f788c11a37d6111d8b0d4010",
+      "cubo": 70
     },
     {
       "ruta": "docs/adr/README.md",
@@ -2974,6 +2979,11 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/operations/fase-8-closures-v94.md",
+      "sha256": "2b578a98e720e85965488828c6a05af9bb6b9075a2d1866dacfd104e5b57a1d1",
+      "cubo": 14
+    },
+    {
       "ruta": "docs/operations/fase-9-closures-v93.md",
       "sha256": "4f48d283e3aac7bac4e5edcc75b96b313b777f83b6556e6c9cbd3ac8acf0f9ee",
       "cubo": 94
@@ -3400,7 +3410,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "9ae50c8ef9dcc0c1657e76e6d853b244ef29aa520e2fd1727d96f60775ca6485",
+      "sha256": "5c2673423a98a212680acc55e15186966bd0d8c7067a24e18fb3280bb0ed4bd8",
       "cubo": 65
     },
     {
@@ -3427,6 +3437,11 @@
       "ruta": "docs/operations/resolucion-ejes-v88.md",
       "sha256": "62ba4dcbf0fa16952e0848ba27379012a692fe19a5fb1a4bb09b83b7ef6a296d",
       "cubo": 54
+    },
+    {
+      "ruta": "docs/operations/resolucion-ejes-v94.md",
+      "sha256": "775cec11aed895bad92274b1e0595d10cf4731ee4fd901fca40443a38fd08fdc",
+      "cubo": 16
     },
     {
       "ruta": "docs/operations/road-to-hardware.md",

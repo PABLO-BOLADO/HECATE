@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=140
+STEP_TOTAL=141
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1725,6 +1725,13 @@ if ! regla_con_hueco contrato-de-la-ronda \
   "los seis items del contrato leen el analisis de la ronda vigente, de un solo fichero" \
   "R159 declarada con su comando: python scripts/compute-capacity.py --json"; then
   die "la formula cobra un contrato de generacion que el producto ya no ejecuta"
+fi
+
+section "la condicion de un item sale de su rampa, no del margen que hace falta (R162)"
+if ! regla_con_hueco condicion-rampa \
+  "la `a` de la condicion es la fila de 4 de 4 de una rampa ejecutada, y el techo en puntos se publica" \
+  "R162 declarada con su comando: python scripts/rampa-compuestas-v94.py"; then
+  die "hay una condicion escrita con el margen y no con la rampa: la `a` que haria falta para el minor no es una medicion"
 fi
 
 section "una funcion de conversion depende de sus argumentos · con test (R160)"

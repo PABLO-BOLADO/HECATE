@@ -1,0 +1,126 @@
+{
+  "generado_por": "scripts/resolucion-ejes-v94.py",
+  "regla": "R126 · cada eje declara su resolucion y no se afirma nada por debajo",
+  "generaciones": 0,
+  "alfa": 0.05,
+  "prueba": "binomial exacta de dos colas con p = 0,5",
+  "tabla_de_resolucion": [
+    {
+      "n": 8,
+      "minimo_para_alfa": 8,
+      "de": 8,
+      "p_en_el_minimo": 0.007812,
+      "alcanzable": true
+    },
+    {
+      "n": 14,
+      "minimo_para_alfa": 12,
+      "de": 14,
+      "p_en_el_minimo": 0.012939,
+      "alcanzable": true
+    },
+    {
+      "n": 28,
+      "minimo_para_alfa": 20,
+      "de": 28,
+      "p_en_el_minimo": 0.035698,
+      "alcanzable": true
+    },
+    {
+      "n": 61,
+      "minimo_para_alfa": 39,
+      "de": 61,
+      "p_en_el_minimo": 0.039617,
+      "alcanzable": true
+    },
+    {
+      "n": 140,
+      "minimo_para_alfa": 83,
+      "de": 140,
+      "p_en_el_minimo": 0.034236,
+      "alcanzable": true
+    }
+  ],
+  "el_prompt_contrastado": [
+    {
+      "aciertos": 6,
+      "n": 8,
+      "p": 0.2891,
+      "cumple_alfa": false
+    },
+    {
+      "aciertos": 10,
+      "n": 14,
+      "p": 0.1796,
+      "cumple_alfa": false
+    },
+    {
+      "aciertos": 20,
+      "n": 28,
+      "p": 0.0357,
+      "cumple_alfa": true
+    }
+  ],
+  "ejes": [
+    {
+      "eje": "capacidad",
+      "item": "capacidad_solo_tejido",
+      "nivel": 0.375,
+      "discordantes": "3 de 8",
+      "p": 0.7266,
+      "medible": false,
+      "resolucion": "0,1250 (1 de 8): con n=8 solo 8 de 8 da p < 0,05",
+      "cuello": "el banco: 8 tareas emparejadas, y con 8 la prueba no puede distinguir",
+      "paso_que_paga_minor": "no con este n: harian falta 61 o 140 tareas",
+      "paso_en_puntos": 0.375
+    },
+    {
+      "eje": "cobertura",
+      "item": "cobertura_coste",
+      "nivel": 0.441,
+      "discordantes": "medido con control",
+      "p": null,
+      "medible": false,
+      "resolucion": "retirada por su control (R121): aporta 0 y el peso no se redistribuye",
+      "cuello": "el control negativo: su curva premia acertar menos",
+      "paso_que_paga_minor": "no: hay que reabrir el ADR y rehacer el control",
+      "paso_en_puntos": 0.0
+    },
+    {
+      "eje": "coherencia",
+      "item": "coherencia",
+      "nivel": 0.0,
+      "discordantes": "medido con control",
+      "p": null,
+      "medible": false,
+      "resolucion": "retirada por su control: desenlace «efecto real (negativo)»",
+      "cuello": "el control negativo del eje",
+      "paso_que_paga_minor": "no: reabrir el ADR del eje",
+      "paso_en_puntos": 0.0
+    },
+    {
+      "eje": "versatilidad",
+      "item": "versatilidad",
+      "nivel": 0.0,
+      "discordantes": "0 de 5 categorias ganadas",
+      "p": null,
+      "medible": true,
+      "resolucion": "0,2000 (1 de 5): cada categoria ganada es un paso discreto",
+      "cuello": "la calidad del pool, no la coordinacion",
+      "paso_que_paga_minor": "no: 1 de 5 vale 0,02 x 0,2 = 0,004 puntos",
+      "paso_en_puntos": 0.4
+    }
+  ],
+  "suma_de_los_pasos_minimos": 0.775,
+  "r38_pide": 2.0,
+  "lectura": "un paso minimo en cada eje suma 0.775 puntos y R38 pide 2,00: un paso en cada eje NO paga un minor, hagan falta dos pasos o un item que no sea un eje",
+  "decision_del_banco_del_eje": {
+    "hoy": "8 tareas emparejadas (un banco ciego)",
+    "con_140": "los dos bancos ciegos, 140 tareas",
+    "precio_en_generaciones": 140,
+    "pagar_hoy": false,
+    "por_que": "el presupuesto de la ronda 94 (438) esta gastado en las fases 4 y 7; 140 generaciones para el eje son una ronda entera y no caben (R124, R157). Se declara como palanca con su precio, no se hace a medias",
+    "estado": "propuesta_con_ADR",
+    "comando_literal": ".venv/Scripts/python.exe scripts/measure-eje-v95.py --bancos ciego-1,ciego-2 --tareas 140"
+  }
+}

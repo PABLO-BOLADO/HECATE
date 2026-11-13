@@ -1,4 +1,4 @@
-# Capacidad demostrada: 68,61 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 68,52 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,9 +12,59 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 68.61**
+**CAPACIDAD: 68.52**
 
-> **La fase 5 de la ronda 94 BAJA la cifra otros 0,39 puntos, de 69,00 a 68,61, y la bajada vuelve a
+> **La fase 8 BAJA la cifra otros 0,09 puntos, de 68,61 a 68,52, y la bajada es la más incómoda de
+> las tres: el ítem que llevaba tres rondas nombrado como «la palanca del minor» no tenía
+> instrumento.** `tareas_compuestas_resueltas` se cobraba con `acierta()`, que compara **la última
+> cifra** de la respuesta con la de la referencia.
+>
+> **El tejido parafrasea.** En la tarea `X-002` la respuesta compuesta es
+> *«En Rust, se declara una constante con la palabra clave `const` … `const MY_CONSTANT: i32 = 42;`.
+> Júpiter es el planeta más grande del sistema solar.»* — resuelve la tarea, y los **tres**
+> comparadores léxicos dicen que no:
+>
+> | comparador | qué mide | X-002 | sobre 61 tareas |
+> | --- | --- | :---: | ---: |
+> | `A_publicado` | la última cifra coincide | no | **8** |
+> | `B_contencion` | la referencia aparece literal | no | **0** |
+> | `C_compuesto` | piezas literales + final correcto | no | **0** |
+>
+> **Un comparador léxico no puede leer una respuesta parafraseada**, y 25 de 61 tareas del volcado
+> de la ronda 89 no tienen **ni una sola pieza literal** presente. Con el instrumento que sí puede
+> —la nota semántica que el banco ya trae, medida con `EmbeddingJudge`— el tejido resuelve
+> **1 de 61**, no 7. **El ítem estaba sobrevalorado 7 veces.**
+>
+> | | antes | ahora |
+> | --- | ---: | ---: |
+> | base | `7/61` = 0,114754 | **`1/61` = 0,016393** |
+> | valor (1 de 4 bancos) | 0,028689 | **0,004098** |
+> | aporta | 0,1148 puntos | **0,0164 puntos** |
+> | techo (4 de 4, base 1) | 0,0656 puntos | **0,0656 puntos** |
+>
+> **Y su techo no paga un minor ni siendo perfecto.** Aunque el tejido resolviera las 61 tareas y
+> los cuatro bancos confirmaran, el ítem aporta **0,0656 puntos** de los **+2,00** que R38 pide.
+> La condición `0,029 → 0,53` que el [ADR 0159](../adr/0159-release-decision.md) escribió era, además
+> de aritméticamente imposible ([ADR 0165](../adr/0165-condition-derivation.md)), **la condición
+> equivocada del ítem equivocado**: la `a` salía del margen que hacía falta para el minor, no de una
+> rampa. La condición derivada es **`0,004098 → 0,016393`** con 4 de 4
+> ([ADR 0206](../adr/0206-condicion-con-rampa.md), R162).
+>
+> **La resta de la ronda, entera:** `69,07 − 0,0718` (la función de throughput) `− 0,3834` (el
+> contrato) `− 0,0984` (este ítem) `= 68,5064`. **Ninguna de las tres es una mejora del sistema:**
+> las tres son instrumentos que dejaron de mentir, y las tres dejan la cifra **más baja y más
+> verdadera**.
+>
+> **El ítem nombrado como sustituto es `calidad_del_banco`** —mayor margen con instrumento válido,
+> 1,9672 puntos, con las 140 tareas y el juez de tres componentes—, y su condición derivada es
+> `0,5082 → 1,0000`. **Tampoco basta sola:** el mayor techo individual del tablero son 1,9672 y R38
+> pide 2,00. **Hacen falta dos**, que es lo que el [ADR 0157](../adr/0157-axis-resolution.md) ya
+> había derivado por el otro camino.
+>
+> Comando: `python scripts/compute-capacity.py --json`.
+
+
+> **La fase 5 de la ronda 94 BAJÓ la cifra otros 0,39 puntos, de 69,00 a 68,61, y la bajada vuelve a
 > ser del instrumento, no del sistema.** El ítem `calidad_del_banco` se calculaba con una **tabla
 > escrita a mano** que nombraba `calidad-banco-v92` para seis de sus componentes. El producto llevaba
 > dos rondas ejecutando un contrato de generación **distinto**: la instrucción

@@ -6837,6 +6837,53 @@ COMPROBACIONES_THROUGHPUT_R153 = (
 COMPROBACIONES_CONTRATO_TRES_R154 = (
     ("regla 154 · contrato de tres parametros", _contrato_tres_parametros),
 )
+
+
+def _condicion_con_rampa() -> bool:
+    """R162: la `a` de la condicion de un item es el valor de la fila de 4 de 4 de su rampa.
+
+    El ADR 0159 escribio `0,029 -> 0,53` y la `a` no salia de ninguna rampa: salia del margen que
+    haria falta para el minor. La rampa de verdad da `0,016393` como techo, siete veces menos. Esta
+    comprobacion lee el artefacto de la rampa y exige que la condicion publicada **sea** su ultima
+    fila.
+
+    Comprueba tres cosas, y las tres son la misma: que la rampa existe, que la `a` publicada es la
+    fila de 4 de 4, y que el techo en puntos esta escrito (porque un techo que no paga un minor hay
+    que decirlo, no esconderlo).
+    """
+    rampa = RAIZ / "examples" / "rampa-compuestas-v94.json"
+    if not rampa.is_file():
+        return _falla(
+            "regla 162", "no hay rampa medida", [f"falta {rampa.name}: sin rampa no hay condicion"]
+        )
+    datos = json.loads(rampa.read_text(encoding="utf-8"))
+    filas = datos.get("rampa") or []
+    if len(filas) != 4:
+        return _falla("regla 162", "la rampa no tiene cuatro filas", [f"tiene {len(filas)}"])
+    ultima = filas[-1]
+    condicion = datos.get("condicion") or {}
+    problemas: list[str] = []
+    if int(ultima.get("confirman", 0)) != 4:
+        problemas.append(f"la ultima fila confirma {ultima.get('confirman')} de 4, no 4 de 4")
+    if abs(float(condicion.get("a", -1)) - float(ultima.get("valor", -2))) > 1e-9:
+        problemas.append(
+            f"la `a` de la condicion es {condicion.get('a')} y la fila de 4 de 4 vale "
+            f"{ultima.get('valor')}: la condicion se escribio con el margen, no con la rampa"
+        )
+    if abs(float(condicion.get("de", -1)) - float(filas[0].get("valor", -2))) > 1e-9:
+        problemas.append(f"la `de` de la condicion no es el valor de hoy ({filas[0].get('valor')})")
+    techo = datos.get("techo_absoluto") or {}
+    if not techo.get("puntos"):
+        problemas.append("no se publica el techo en puntos: un techo que no paga un minor se dice")
+    if problemas:
+        return _falla("regla 162", "la condicion no sale de la rampa", problemas)
+    print(
+        f"  . condicion con rampa: {condicion.get('de')} -> {condicion.get('a')} con 4 de 4 "
+        f"· techo {techo.get('puntos')} puntos"
+    )
+    return True
+
+
 COMPROBACIONES_META_UNIDAD_R155 = (("regla 155 · meta con unidad", _meta_con_unidad),)
 COMPROBACIONES_BRAZO_R156 = (("regla 156 · brazo no truncado", _brazo_no_truncado),)
 COMPROBACIONES_PRESUPUESTO_REPARTIDO_R157 = (
@@ -6844,6 +6891,9 @@ COMPROBACIONES_PRESUPUESTO_REPARTIDO_R157 = (
 )
 COMPROBACIONES_CONCLUSION_R158 = (("regla 158 · conclusion reabierta", _conclusion_reabierta),)
 COMPROBACIONES_CIFRA_UNICA_R161 = (("regla 161 · una sola cifra en el canonico", _cifra_unica),)
+COMPROBACIONES_CONDICION_RAMPA_R162 = (
+    ("regla 162 · condicion con rampa medida", _condicion_con_rampa),
+)
 COMPROBACIONES_FUENTE_VIGENTE_R159 = (
     ("regla 159 · la formula lee la ronda vigente", _fuente_vigente_de_la_ronda),
 )
@@ -7305,6 +7355,10 @@ def main() -> int:
         "--solo-conclusion-reabierta": (
             COMPROBACIONES_CONCLUSION_R158,
             "una conclusion sobre instrumento roto se reabre · ADR 0198 (R158)",
+        ),
+        "--solo-condicion-rampa": (
+            COMPROBACIONES_CONDICION_RAMPA_R162,
+            "R162 · la condicion de un item se escribe con la rampa medida, no con el margen",
         ),
         "--solo-cifra-unica": (
             COMPROBACIONES_CIFRA_UNICA_R161,

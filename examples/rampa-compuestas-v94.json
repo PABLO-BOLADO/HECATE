@@ -1,0 +1,70 @@
+{
+  "generado_por": "scripts/rampa-compuestas-v94.py",
+  "regla": "R162 · la condicion de un item se escribe con la rampa medida, no con el margen",
+  "generaciones": 0,
+  "item": "tareas_compuestas_resueltas",
+  "peso": 0.04,
+  "formula": "valor = base x (confirman / 4)",
+  "instrumento": "EmbeddingJudge · sentence-transformers/all-MiniLM-L6-v2 (ya estaba en el banco)",
+  "comparador": "comparador-semantico-v94.json",
+  "base": 0.016393,
+  "resueltas": 1,
+  "tareas": 61,
+  "confirman_hoy": 1,
+  "valor_hoy": 0.004098,
+  "condicion": {
+    "de": 0.004098,
+    "a": 0.016393,
+    "con": "4 de 4 bancos confirmando",
+    "base_necesaria": 1.0,
+    "tareas_necesarias": 61,
+    "_origen_de_la_a": "la `a` es el valor de la fila de 4 de 4 de esta rampa, calculado ejecutando la formula. NO es el valor que haria falta para el minor (R162)"
+  },
+  "rampa": [
+    {
+      "confirman": 1,
+      "de": 4,
+      "factor": 0.25,
+      "valor": 0.004098,
+      "aporta_puntos": 0.0164,
+      "delta_puntos_vs_hoy": 0.0
+    },
+    {
+      "confirman": 2,
+      "de": 4,
+      "factor": 0.5,
+      "valor": 0.008197,
+      "aporta_puntos": 0.0328,
+      "delta_puntos_vs_hoy": 0.0164
+    },
+    {
+      "confirman": 3,
+      "de": 4,
+      "factor": 0.75,
+      "valor": 0.012295,
+      "aporta_puntos": 0.0492,
+      "delta_puntos_vs_hoy": 0.0328
+    },
+    {
+      "confirman": 4,
+      "de": 4,
+      "factor": 1.0,
+      "valor": 0.016393,
+      "aporta_puntos": 0.0656,
+      "delta_puntos_vs_hoy": 0.0492
+    }
+  ],
+  "techo_absoluto": {
+    "valor": 0.016393,
+    "puntos": 0.0656,
+    "_que_significa": "aunque el tejido resolviera TODAS las tareas y los cuatro bancos confirmaran, el item aporta 0,0656 puntos: no puede pagar un minor de +2,00 ni siendo perfecto"
+  },
+  "la_condicion_anterior": {
+    "de": 0.028689,
+    "a": 0.53,
+    "de_donde_salio": "del margen que haria falta para el minor, no de la rampa (ADR 0165)",
+    "alcanzable": false,
+    "por_que_no": "0,53 exigiria base > 1 y la base es tejido_resuelve/tareas <= 1; su techo real con 1 banco es 0,25 y con 2 es 0,50"
+  },
+  "lectura": "con el comparador semantico el tejido resuelve 1 de 61. El item vale 0.004098 y su techo absoluto son 0.0656 puntos. Deja de ser la palanca del minor: no puede pagarlo ni resolviendo las 61 tareas."
+}

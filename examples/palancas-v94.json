@@ -1,0 +1,76 @@
+{
+ "ronda": 94,
+ "regla": "R150 — una palanca medida y no cableada es deuda con precio publicado. R151 — sin las tres piezas no es una palanca, es una idea.",
+ "_por_que_existe": "La ronda 94 midio cuatro palancas y no cableo ninguna. Tres de ellas dieron NEGATIVO y una no se puede pagar este trimestre. Un negativo medido es informacion, no deuda; pero el formato por categoria quedo medido y sin cablear, y eso si es deuda con precio.",
+ "_como_se_lee": "Cada palanca lleva `puntos` (neto medido en capacidad), `archivo_donde_falta_el_cableado` (la ruta exacta) y `test_que_lo_demuestra`. Una palanca sin las tres es una idea, y va a `no_son_palancas`.",
+ "palancas": [
+  {
+   "id": "V94-1_formato_razonado_breve_codigo",
+   "que": "el formato `razonado_breve` sube la nota de `codigo` +0,1563 y el acierto +0,45, pero cuesta +153 tokens y 3,5x latencia",
+   "medido_en": "examples/formato-por-categoria-v94.json",
+   "estado": "medida_y_no_cableada",
+   "puntos": -0.002111,
+   "por_que_no_se_cablea": "el neto es NEGATIVO: gana 0,002178 por nota y acierto y pierde 0,004292 por tokens y throughput. Cablearlo bajaria la capacidad, y R38 exige que suba",
+   "archivo_donde_falta_el_cableado": "crates/core/hecate-node/src/ingress.rs (la instruccion es un `include_str!` unico: cablearla por categoria exige un parametro nuevo en el contrato y en la peticion)",
+   "test_que_lo_demuestra": "tests/python/test_formato_por_categoria.py (por escribir: el neto negativo tiene que estar sujeto, o la proxima ronda lo cablea sin mirarlo)",
+   "condicion_para_cablearla": "que el neto sea positivo; hoy el cuello es `tokens_por_tarea` (0,3803 contra una meta de 15 tokens por tarea)",
+   "precio_si_se_cablea_sin_mirar": -0.002111
+  },
+  {
+   "id": "V94-2_eje_capacidad_sobre_140_tareas",
+   "que": "medir `capacidad_solo_tejido` sobre los dos bancos ciegos en vez de uno: la resolucion pasa de 1 de 8 a 1 de 140",
+   "medido_en": "examples/resolucion-ejes-v94.json",
+   "estado": "medida_y_no_cableada",
+   "puntos": null,
+   "por_que_no_se_cablea": "cuesta 140 generaciones y el presupuesto de la ronda (438) esta gastado en las fases 4 y 7; ademas es un cambio de instrumento (R14), no una mejora",
+   "archivo_donde_falta_el_cableado": "scripts/measure-eje-v95.py (no existe: hay que escribirlo) y la fuente del item `capacidad_solo_tejido` en scripts/compute-capacity.py",
+   "test_que_lo_demuestra": "tests/python/test_resolucion_ejes.py (por escribir: el eje no puede publicar un nivel por debajo de su resolucion)",
+   "condicion_para_cablearla": "presupuesto de 140 generaciones en una ronda, y ADR de cambio de instrumento",
+   "precio_si_se_cablea_sin_mirar": null,
+   "precio_en_generaciones": 140
+  },
+  {
+   "id": "V94-3_hoja_ciega_creatividad",
+   "que": "las 20 tareas de `creatividad` no se pueden cubrir con el juez actual: su techo es 0,6000 y el umbral 0,70, asi que ni la referencia literal acierta",
+   "medido_en": "examples/cobertura-v94.json",
+   "estado": "propuesta_con_ADR",
+   "puntos": null,
+   "por_que_no_se_cablea": "la etiqueta la pone una persona (R125). Entregar la hoja y esperar no sube una cifra, y rellenar el hueco con un numero es lo que R124 prohibe",
+   "archivo_donde_falta_el_cableado": "scripts/emite-hoja-ciega-v95.py (no existe) y scripts/ingiere-hoja-ciega-v95.py (no existe)",
+   "test_que_lo_demuestra": "tests/python/test_hoja_ciega.py (por escribir: el ingestor no puede aceptar una etiqueta que no venga de la hoja)",
+   "condicion_para_cablearla": "que una persona rellene las 20 filas; entonces `cobertura_de_categorias` pasa de 0,8571 a 1,0000 y el item gana +0,2858 puntos",
+   "precio_si_se_cablea_sin_mirar": null,
+   "comando_literal": ".venv/Scripts/python.exe scripts/emite-hoja-ciega-v95.py --categoria creatividad"
+  },
+  {
+   "id": "V94-4_calidad_del_banco",
+   "que": "la nota media de las 140 tareas es 0,5082 y su techo es 1,0: el item tiene 1,9672 puntos de margen, el mayor del tablero con instrumento valido",
+   "medido_en": "examples/calidad-banco-v94-analisis.json",
+   "estado": "medida_y_no_cableada",
+   "puntos": 1.9672,
+   "por_que_no_se_cablea": "no hay palanca medida que la suba: el formato razonado-breve sube la nota global a 0,5305 y CUESTA 0,0021 puntos netos. Es el item nombrado para el minor (ADR 0206) y no basta solo",
+   "archivo_donde_falta_el_cableado": "crates/core/hecate-node/src/ingress.rs (cualquier cambio de instruccion o de plantilla) o la eleccion de modelo en el contrato",
+   "test_que_lo_demuestra": "tests/python/test_compute_capacity_throughput.py (existe) mas un test de la nota sobre las 140 tareas",
+   "condicion_para_cablearla": "una palanca que suba la nota media sin subir los tokens: hoy las dos van juntas y el neto sale negativo",
+   "precio_si_se_cablea_sin_mirar": -0.002111
+  }
+ ],
+ "no_son_palancas": [
+  {
+   "id": "tareas_compuestas_resueltas",
+   "por_que": "deja de ser palanca en esta ronda: su techo absoluto son 0,0656 puntos aunque el tejido resuelva las 61 tareas con 4 de 4 bancos confirmando. No puede pagar un minor ni siendo perfecta (ADR 0206)",
+   "cifra": "techo 0,0656 puntos"
+  },
+  {
+   "id": "capacidad_solo_tejido_como_palanca_del_minor",
+   "por_que": "tiene 3,75 de margen y esta dentro de la formula, pero NO ES MEDIBLE: 3 de 8 discordantes dan p = 0,7266. Una palanca que no se puede medir no se puede cobrar (R126)",
+   "cifra": "p = 0,7266 · resolucion 1 de 8"
+  },
+  {
+   "id": "cobertura_coste_y_coherencia",
+   "por_que": "retiradas por su control (R121): aportan 0 y el peso NO se redistribuye. Sus 7,00 puntos de peso no son margen disponible, y sumarlos al tablero seria contar dos veces lo mismo",
+   "cifra": "7,00 puntos de peso inmovilizados"
+  }
+ ],
+ "nota_de_cierre": "Cuatro palancas medidas, ninguna cableada, y tres de ellas con el signo en contra. El neto de la ronda es -0,55 puntos y NINGUNO es una mejora del sistema: los tres son instrumentos que dejaron de mentir. Una ronda que arregla tres instrumentos y publica una subida no ha arreglado nada."
+}

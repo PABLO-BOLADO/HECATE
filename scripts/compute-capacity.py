@@ -707,6 +707,27 @@ def valor_del_banco_compuesto() -> tuple[float, str]:
     if total <= 0:
         return 0.0, f"examples/{nombre_base} -> tareas = {total}: banco vacio, estado 0"
 
+    # El campo `tejido_resuelve` del banco lo produjo `acierta()`, que compara la ULTIMA CIFRA y no
+    # puede leer una respuesta parafraseada (fase 8 de la ronda 94, ADR 0206). Si existe el
+    # comparador semantico, manda el: es el mismo banco medido con un instrumento que distingue la
+    # composicion. El numero baja de 7 a 1 y la bajada se publica (R11, R123).
+    semantico = EJEMPLOS / "comparador-semantico-v94.json"
+    if semantico.exists():
+        medido = leer_json(semantico)
+        resueltas = int(medido["resueltas"])
+        if int(medido["tareas_del_item"]) != total:
+            return fuente_ausente("comparador-semantico-v94.json")
+        base = resueltas / total
+        confirman = sum(1 for _, banco in leidos if float(banco["p_binomial"]) < P_CONFIRMA)
+        fraccion = confirman / len(BANCOS_COMPUESTOS)
+        valor = acotar(base * fraccion)
+        return valor, (
+            f"examples/comparador-semantico-v94.json -> resueltas / tareas = "
+            f"{resueltas}/{total} x {confirman}/{len(BANCOS_COMPUESTOS)} bancos que confirman "
+            f"(p < {P_CONFIRMA}); el `tejido_resuelve` del banco ({banco_base['tejido_resuelve']}) "
+            f"lo midio un comparador lexico y queda superado (ADR 0206)"
+        )
+
     base = int(banco_base["tejido_resuelve"]) / total
     confirman = sum(1 for _, banco in leidos if float(banco["p_binomial"]) < P_CONFIRMA)
     fraccion = confirman / len(BANCOS_COMPUESTOS)
