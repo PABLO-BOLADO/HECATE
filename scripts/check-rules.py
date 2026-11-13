@@ -6937,6 +6937,75 @@ def _item_con_cola() -> bool:
     return True
 
 
+def _formula_efectiva() -> bool:
+    """R165: la nota publica la formula efectiva, con el componente ausente y su peso repartido.
+
+    `TaskJudge._combinar` reparte el 20 % de la calibracion cuando llega `None`, y las dos ultimas
+    rondas lo hicieron sin decirlo: quien lea `correccion 0,6056, razonamiento 0,4108, nota 0,5082`
+    con los pesos de R84 **no cuadra la cuenta**. Esta comprobacion exige que el artefacto publique
+    la formula, que los pesos efectivos sumen 1,00 y que **la cuenta se pueda rehacer** con las
+    cifras que el propio artefacto trae.
+
+    Ambito, declarado para que la regla no se convierta en retroactiva: se exige al artefacto
+    vigente de la ronda (`formula-efectiva-v95.json`) y a los que de el se declaren. Los artefactos
+    de rondas anteriores se marcan `superado_por` cuando toque (R123), no se reescriben.
+    """
+    ruta = RAIZ / "examples" / "formula-efectiva-v95.json"
+    if not ruta.is_file():
+        return _falla(
+            "regla 165",
+            "no hay artefacto de formula efectiva",
+            [f"falta {ruta.name}: la nota viaja sin la formula que la produce (R165)"],
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    problemas: list[str] = []
+
+    pesos = datos.get("pesos_efectivos") or {}
+    if not pesos:
+        problemas.append("no publica `pesos_efectivos`")
+    else:
+        suma = sum(float(v) for v in pesos.values())
+        if abs(suma - 1.0) > 1e-6:
+            problemas.append(f"los pesos efectivos suman {suma}, no 1,00")
+
+    if not str(datos.get("formula_efectiva", "")).strip():
+        problemas.append("no publica `formula_efectiva` como cadena")
+
+    ausentes = datos.get("componentes_ausentes") or []
+    if not ausentes:
+        problemas.append("no declara el componente ausente ni su motivo")
+
+    repartido = datos.get("peso_repartido") or {}
+    if not repartido.get("factor"):
+        problemas.append("no declara el factor del reparto")
+
+    precio = datos.get("precio_de_la_ausencia") or {}
+    if "rango_de_la_nota" not in precio:
+        problemas.append("no publica el precio de la ausencia")
+
+    cuenta = datos.get("comprobacion_de_la_cuenta") or {}
+    medido = datos.get("medido") or {}
+    if pesos and medido:
+        recalculada = sum(float(pesos[c]) * float(medido[c]) for c in pesos if c in medido)
+        if abs(recalculada - float(cuenta.get("nota_recalculada", -1))) > 1e-4:
+            problemas.append(
+                f"la nota recalculada con los pesos publicados da {recalculada:.4f} y el artefacto "
+                f"dice {cuenta.get('nota_recalculada')}"
+            )
+        if not cuenta.get("cuadra_hasta_la_cuarta_cifra"):
+            problemas.append("la cuenta no cuadra hasta la cuarta cifra")
+
+    if problemas:
+        return _falla("regla 165", "la nota no viaja con su formula efectiva", problemas)
+    print("  . regla 165: formula efectiva publicada y recalculable")
+    return True
+
+
+COMPROBACIONES_FORMULA_EFECTIVA_R165 = (
+    ("regla 165 · la formula efectiva viaja con la cifra", _formula_efectiva),
+)
+
+
 COMPROBACIONES_ITEM_CON_COLA_R163 = (
     ("regla 163 · la cola de latencia se publica", _item_con_cola),
 )
@@ -7418,6 +7487,10 @@ def main() -> int:
         "--solo-contrato-de-la-ronda": (
             COMPROBACIONES_FUENTE_VIGENTE_R159,
             "la formula lee el artefacto de la ronda vigente · ADR 0206 (R159)",
+        ),
+        "--solo-formula-efectiva": (
+            COMPROBACIONES_FORMULA_EFECTIVA_R165,
+            "la formula efectiva del juez · ADR 0210 (R165)",
         ),
         "--solo-item-con-cola": (
             COMPROBACIONES_ITEM_CON_COLA_R163,

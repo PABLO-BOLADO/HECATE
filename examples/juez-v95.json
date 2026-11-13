@@ -1,0 +1,372 @@
+{
+ "depuracion": {
+  "que_se_mide": "la contradiccion entre acierto 0,40 del modelo y 0 correctas de la referencia, desglosada por componente del juez",
+  "resumen": {
+   "n": 20,
+   "umbral": 0.7,
+   "referencia": {
+    "nota": 0.6,
+    "correccion": 1.0,
+    "razonamiento": 0.2,
+    "chars": 21.5
+   },
+   "modelo": {
+    "nota": 0.6415,
+    "correccion": 0.5994,
+    "razonamiento": 0.6837,
+    "chars": 405.85
+   },
+   "correctas_referencia": 0,
+   "correctas_modelo": 8
+  },
+  "veredicto": "el juez premia estructura: la referencia falla por razonamiento, no por correccion",
+  "correlacion": {
+   "n": 140,
+   "r_chars_razonamiento": 0.6598,
+   "r_chars_correccion": 0.1093,
+   "lectura": "el componente de razonamiento es un proxy de longitud"
+  },
+  "por_tarea": [
+   {
+    "tarea": "d01",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 18,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.3767,
+     "correccion": 0.3333,
+     "razonamiento": 0.42,
+     "chars": 584,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d02",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 19,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 88,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d03",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 18,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 1.0,
+     "correccion": 1.0,
+     "razonamiento": 1.0,
+     "chars": 832,
+     "correcta": true
+    }
+   },
+   {
+    "tarea": "d04",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 14,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.6667,
+     "correccion": 0.6667,
+     "razonamiento": 0.6667,
+     "chars": 285,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d05",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 15,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.5,
+     "correccion": 0.3333,
+     "razonamiento": 0.6667,
+     "chars": 200,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d06",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 17,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.7933,
+     "correccion": 1.0,
+     "razonamiento": 0.5867,
+     "chars": 132,
+     "correcta": true
+    }
+   },
+   {
+    "tarea": "d07",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 20,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.96,
+     "correccion": 1.0,
+     "razonamiento": 0.92,
+     "chars": 709,
+     "correcta": true
+    }
+   },
+   {
+    "tarea": "d08",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 24,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.8333,
+     "correccion": 0.6667,
+     "razonamiento": 1.0,
+     "chars": 760,
+     "correcta": true
+    }
+   },
+   {
+    "tarea": "d09",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 21,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.7933,
+     "correccion": 1.0,
+     "razonamiento": 0.5867,
+     "chars": 498,
+     "correcta": true
+    }
+   },
+   {
+    "tarea": "d10",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 20,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.875,
+     "correccion": 0.75,
+     "razonamiento": 1.0,
+     "chars": 847,
+     "correcta": true
+    }
+   },
+   {
+    "tarea": "d11",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 17,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.7917,
+     "correccion": 0.75,
+     "razonamiento": 0.8333,
+     "chars": 620,
+     "correcta": true
+    }
+   },
+   {
+    "tarea": "d12",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 20,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.5833,
+     "correccion": 0.6667,
+     "razonamiento": 0.5,
+     "chars": 199,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d13",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 22,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.5833,
+     "correccion": 0.6667,
+     "razonamiento": 0.5,
+     "chars": 160,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d14",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 25,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.5,
+     "correccion": 0.0,
+     "razonamiento": 1.0,
+     "chars": 433,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d15",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 34,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.9167,
+     "correccion": 0.8333,
+     "razonamiento": 1.0,
+     "chars": 616,
+     "correcta": true
+    }
+   },
+   {
+    "tarea": "d16",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 23,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.2933,
+     "correccion": 0.0,
+     "razonamiento": 0.5867,
+     "chars": 287,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d17",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 33,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.6624,
+     "correccion": 0.5714,
+     "razonamiento": 0.7533,
+     "chars": 285,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d18",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 19,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.4583,
+     "correccion": 0.25,
+     "razonamiento": 0.6667,
+     "chars": 241,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d19",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 26,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.4333,
+     "correccion": 0.5,
+     "razonamiento": 0.3667,
+     "chars": 119,
+     "correcta": false
+    }
+   },
+   {
+    "tarea": "d20",
+    "referencia": {
+     "nota": 0.6,
+     "correccion": 1.0,
+     "razonamiento": 0.2,
+     "chars": 25,
+     "correcta": false
+    },
+    "modelo": {
+     "nota": 0.21,
+     "correccion": 0.0,
+     "razonamiento": 0.42,
+     "chars": 222,
+     "correcta": false
+    }
+   }
+  ]
+ }
+}

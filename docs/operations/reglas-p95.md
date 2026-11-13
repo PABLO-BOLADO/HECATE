@@ -9,13 +9,13 @@
 
 | qué | cuántas |
 | --- | ---: |
-| números de regla distintos en el árbol | **126** |
-| con etiqueta `regla N · título` | **122** |
-| ejecuciones `regla_con_hueco` en `verify.sh` | **43** |
+| números de regla distintos en el árbol | **127** |
+| con etiqueta `regla N · título` | **123** |
+| ejecuciones `regla_con_hueco` en `verify.sh` | **44** |
 | enumeradas en el §3 del prompt 95 | **120** |
 | **de esas, con control en la puerta** | **108** |
 | **de esas, sin control en la puerta** | **12** |
-| **omitidas por el prompt** | **20** |
+| **omitidas por el prompt** | **21** |
 | nuevas de esta ronda (R163-R166) | **4** |
 
 **Hallazgo del T4, y no es cosmético:** de las reglas que el prompt enumera,
@@ -182,6 +182,7 @@ comprobación no se añade (sería un control que existe y no gobierna).
 | **R80** | coherencia medida | el denominador del cociente, declarado |
 | **R81** | versatilidad medida | la resolución del eje, declarada |
 | **R163** | la cola de latencia se publica | comprobación del registro |
+| **R165** | la formula efectiva viaja con la cifra | comprobación del registro |
 
 ## 4 · Las cuatro nuevas (R163-R166)
 
@@ -199,8 +200,8 @@ del prompt.
 
 ## 5 · El recuento, y el aviso
 
-El árbol tiene **126** números de regla distintos y **122**
-etiquetas; `verify.sh` ejecuta **43** comprobaciones por `regla_con_hueco` y
+El árbol tiene **127** números de regla distintos y **123**
+etiquetas; `verify.sh` ejecuta **44** comprobaciones por `regla_con_hueco` y
 las literales. **El número de comprobaciones es el que manda**, y es el que T7 rompe.
 
 **Aviso heredado de la ronda 94:** una bandera de `regla_con_hueco` **duplicada** hace

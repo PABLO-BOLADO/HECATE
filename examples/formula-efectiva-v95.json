@@ -1,0 +1,42 @@
+{
+ "ronda": 95,
+ "regla": "R165",
+ "generado_por": "scripts/formula-efectiva-v95.py",
+ "formula_efectiva": "nota = 0.5 * correccion + 0.5 * razonamiento",
+ "formula_declarada_por_R84": "nota = 0.4*correccion + 0.4*razonamiento + 0.2*calibracion",
+ "pesos_efectivos": {
+  "correccion": 0.5,
+  "razonamiento": 0.5
+ },
+ "suma_de_pesos_efectivos": 1.0,
+ "componentes_ausentes": [
+  {
+   "componente": "calibracion",
+   "motivo": "el juez no recibe una medida de calibracion en este banco",
+   "peso_declarado": 0.2
+  }
+ ],
+ "peso_repartido": {
+  "factor": 1.25,
+  "por_que": "0,4/0,8: los pesos de los dos componentes presentes se renormalizan a 1,00"
+ },
+ "medido": {
+  "correccion": 0.6056,
+  "razonamiento": 0.4108,
+  "nota": 0.5082
+ },
+ "comprobacion_de_la_cuenta": {
+  "nota_recalculada": 0.5082,
+  "nota_publicada": 0.5082,
+  "cuadra_hasta_la_cuarta_cifra": true
+ },
+ "precio_de_la_ausencia": {
+  "medido": false,
+  "rango_de_la_nota": [
+   0.4066,
+   0.6066
+  ],
+  "comentario": "sin medir la calibracion, el 20 % de R84 puede mover la nota en ese rango. No se rellena el hueco con un numero (R124): se publica el rango y el comando que lo mediria.",
+  "comando_literal": ".venv/Scripts/python.exe scripts/medir-calibracion-v96.py --banco examples/judge-tasks.json --brazos con_instruccion"
+ }
+}

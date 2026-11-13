@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=142
+STEP_TOTAL=143
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1732,6 +1732,13 @@ if ! regla_con_hueco condicion-rampa \
   "la `a` de la condicion es la fila de 4 de 4 de una rampa ejecutada, y el techo en puntos se publica" \
   "R162 declarada con su comando: python scripts/rampa-compuestas-v94.py"; then
   die "hay una condicion escrita con el margen y no con la rampa: la `a` que haria falta para el minor no es una medicion"
+fi
+
+section "la nota viaja con su formula efectiva, con el componente ausente declarado (R165)"
+if ! regla_con_hueco formula-efectiva \
+  "los pesos efectivos suman 1,00, el componente ausente se declara y la cuenta se puede rehacer" \
+  "R165 declarada con su comando: python scripts/formula-efectiva-v95.py"; then
+  die "hay una nota publicada cuya formula efectiva no se puede reconstruir con lo que el artefacto trae"
 fi
 
 section "la cola de latencia se publica al lado del p50, aunque el item no la cobre (R163)"
