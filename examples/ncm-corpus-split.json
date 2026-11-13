@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "a4ff71039d4351645bc6d42c5c5f9e143336bf33ed18f0135af7511e883fdc4b",
+      "sha256": "5df5f81f95167c736bed15ecb38193861278958cafed38a1dd25df731ca66dc9",
       "cubo": 21
     },
     {
@@ -3370,7 +3370,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "77ec8fe99beb36324923d5d25aab8e8436bf736c621aa1dbe65f001a1658103f",
+      "sha256": "e9e56058bf257debe96da0784a6fa70ab199b7d35ba954e15e4343b7b35f94ac",
       "cubo": 65
     },
     {
@@ -3780,7 +3780,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "57c8931b36952f06957674c2131259a479625a65a2f1f9a6137395dfce4983a1",
+      "sha256": "bb5e19945a7cdab118e24de1f6739b451df150de9122966dd52aa7d296513e00",
       "cubo": 28
     },
     {
