@@ -1,0 +1,847 @@
+{
+ "ronda": 95,
+ "generado_por": "scripts/neto-del-banco-v95.py",
+ "ambito": "banco_entero",
+ "ambito_declarado": "el neto se calcula sobre las 140 tareas de las 7 categorias; solo cambian las que estan medidas con el formato (R117), y las otras cinco entran con su valor de hoy",
+ "leido_de": "formatos-v95-resultados.json",
+ "base_leida_de": "calidad-banco-v94-analisis.json",
+ "pesos": {
+  "calidad_del_banco": 0.04,
+  "acierto_del_banco": 0.02,
+  "tokens_por_tarea": 0.03
+ },
+ "meta_tokens_por_tarea": 15.0,
+ "palancas": [
+  {
+   "palanca": "f1-breve-estructurado-en-las-dos",
+   "formato": "f1-breve-estructurado",
+   "categorias": [
+    "codigo",
+    "depuracion"
+   ],
+   "n_medido": 40,
+   "cableada": false,
+   "neto_del_banco": -0.257465,
+   "desglose": {
+    "calidad_del_banco": 0.161429,
+    "acierto_del_banco": 0.185714,
+    "tokens_por_tarea": -0.604608
+   },
+   "no_calculado": {
+    "latencia_p50": "saturada en 1,0000 con p50 940,4 ms contra meta 1430: solo puede bajar, asi que el neto publicado es una cota superior",
+    "throughput": "depende de la corrida del banco entero (fase 5, T48)",
+    "cobertura_de_categorias": "no cambia: las 40 tareas siguen siendo de sus categorias"
+   },
+   "nota_del_banco": {
+    "antes": 0.5082,
+    "despues": 0.5485
+   },
+   "tokens_del_banco": {
+    "antes": 39.44,
+    "despues": 83.88
+   },
+   "por_categoria": {
+    "codigo": {
+     "cambia": true,
+     "nota_antes": 0.6465,
+     "nota_despues": 0.8217,
+     "tokens_antes": 91.35,
+     "tokens_despues": 266.05
+    },
+    "conocimiento": {
+     "cambia": false,
+     "nota_antes": 0.4475,
+     "nota_despues": 0.4475,
+     "tokens_antes": 12.85,
+     "tokens_despues": 12.85,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "creatividad": {
+     "cambia": false,
+     "nota_antes": 0.219,
+     "nota_despues": 0.219,
+     "tokens_antes": 15.25,
+     "tokens_despues": 15.25,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "depuracion": {
+     "cambia": true,
+     "nota_antes": 0.6415,
+     "nota_despues": 0.7488,
+     "tokens_antes": 112.0,
+     "tokens_despues": 248.4
+    },
+    "matematicas": {
+     "cambia": false,
+     "nota_antes": 0.7122,
+     "nota_despues": 0.7122,
+     "tokens_antes": 14.2,
+     "tokens_despues": 14.2,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "razonamiento": {
+     "cambia": false,
+     "nota_antes": 0.4546,
+     "nota_despues": 0.4546,
+     "tokens_antes": 7.95,
+     "tokens_despues": 7.95,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "uso_herramientas": {
+     "cambia": false,
+     "nota_antes": 0.4359,
+     "nota_despues": 0.4359,
+     "tokens_antes": 22.45,
+     "tokens_despues": 22.45,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    }
+   },
+   "categorias_donde_gana": [
+    "codigo",
+    "depuracion"
+   ],
+   "categorias_donde_pierde": [],
+   "medido_en_la_fase_5": false,
+   "es_el_ganador_por_nota": false
+  },
+  {
+   "palanca": "f1-breve-estructurado-solo-codigo",
+   "formato": "f1-breve-estructurado",
+   "categorias": [
+    "codigo"
+   ],
+   "n_medido": 20,
+   "cableada": false,
+   "neto_del_banco": -0.227862,
+   "desglose": {
+    "calidad_del_banco": 0.100114,
+    "acierto_del_banco": 0.114286,
+    "tokens_por_tarea": -0.442262
+   },
+   "no_calculado": {
+    "latencia_p50": "saturada en 1,0000 con p50 940,4 ms contra meta 1430: solo puede bajar, asi que el neto publicado es una cota superior",
+    "throughput": "depende de la corrida del banco entero (fase 5, T48)",
+    "cobertura_de_categorias": "no cambia: las 40 tareas siguen siendo de sus categorias"
+   },
+   "nota_del_banco": {
+    "antes": 0.5082,
+    "despues": 0.5332
+   },
+   "tokens_del_banco": {
+    "antes": 39.44,
+    "despues": 64.39
+   },
+   "por_categoria": {
+    "codigo": {
+     "cambia": true,
+     "nota_antes": 0.6465,
+     "nota_despues": 0.8217,
+     "tokens_antes": 91.35,
+     "tokens_despues": 266.05
+    },
+    "conocimiento": {
+     "cambia": false,
+     "nota_antes": 0.4475,
+     "nota_despues": 0.4475,
+     "tokens_antes": 12.85,
+     "tokens_despues": 12.85,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "creatividad": {
+     "cambia": false,
+     "nota_antes": 0.219,
+     "nota_despues": 0.219,
+     "tokens_antes": 15.25,
+     "tokens_despues": 15.25,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "depuracion": {
+     "cambia": false,
+     "nota_antes": 0.6415,
+     "nota_despues": 0.6415,
+     "tokens_antes": 112.0,
+     "tokens_despues": 112.0,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "matematicas": {
+     "cambia": false,
+     "nota_antes": 0.7122,
+     "nota_despues": 0.7122,
+     "tokens_antes": 14.2,
+     "tokens_despues": 14.2,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "razonamiento": {
+     "cambia": false,
+     "nota_antes": 0.4546,
+     "nota_despues": 0.4546,
+     "tokens_antes": 7.95,
+     "tokens_despues": 7.95,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "uso_herramientas": {
+     "cambia": false,
+     "nota_antes": 0.4359,
+     "nota_despues": 0.4359,
+     "tokens_antes": 22.45,
+     "tokens_despues": 22.45,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    }
+   },
+   "categorias_donde_gana": [
+    "codigo"
+   ],
+   "categorias_donde_pierde": [],
+   "medido_en_la_fase_5": false,
+   "es_el_ganador_por_nota": false
+  },
+  {
+   "palanca": "f1-breve-estructurado-solo-depuracion",
+   "formato": "f1-breve-estructurado",
+   "categorias": [
+    "depuracion"
+   ],
+   "n_medido": 20,
+   "cableada": false,
+   "neto_del_banco": -0.244626,
+   "desglose": {
+    "calidad_del_banco": 0.061314,
+    "acierto_del_banco": 0.071429,
+    "tokens_por_tarea": -0.377369
+   },
+   "no_calculado": {
+    "latencia_p50": "saturada en 1,0000 con p50 940,4 ms contra meta 1430: solo puede bajar, asi que el neto publicado es una cota superior",
+    "throughput": "depende de la corrida del banco entero (fase 5, T48)",
+    "cobertura_de_categorias": "no cambia: las 40 tareas siguen siendo de sus categorias"
+   },
+   "nota_del_banco": {
+    "antes": 0.5082,
+    "despues": 0.5235
+   },
+   "tokens_del_banco": {
+    "antes": 39.44,
+    "despues": 58.92
+   },
+   "por_categoria": {
+    "codigo": {
+     "cambia": false,
+     "nota_antes": 0.6465,
+     "nota_despues": 0.6465,
+     "tokens_antes": 91.35,
+     "tokens_despues": 91.35,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "conocimiento": {
+     "cambia": false,
+     "nota_antes": 0.4475,
+     "nota_despues": 0.4475,
+     "tokens_antes": 12.85,
+     "tokens_despues": 12.85,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "creatividad": {
+     "cambia": false,
+     "nota_antes": 0.219,
+     "nota_despues": 0.219,
+     "tokens_antes": 15.25,
+     "tokens_despues": 15.25,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "depuracion": {
+     "cambia": true,
+     "nota_antes": 0.6415,
+     "nota_despues": 0.7488,
+     "tokens_antes": 112.0,
+     "tokens_despues": 248.4
+    },
+    "matematicas": {
+     "cambia": false,
+     "nota_antes": 0.7122,
+     "nota_despues": 0.7122,
+     "tokens_antes": 14.2,
+     "tokens_despues": 14.2,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "razonamiento": {
+     "cambia": false,
+     "nota_antes": 0.4546,
+     "nota_despues": 0.4546,
+     "tokens_antes": 7.95,
+     "tokens_despues": 7.95,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "uso_herramientas": {
+     "cambia": false,
+     "nota_antes": 0.4359,
+     "nota_despues": 0.4359,
+     "tokens_antes": 22.45,
+     "tokens_despues": 22.45,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    }
+   },
+   "categorias_donde_gana": [
+    "depuracion"
+   ],
+   "categorias_donde_pierde": [],
+   "medido_en_la_fase_5": false,
+   "es_el_ganador_por_nota": false
+  },
+  {
+   "palanca": "f2-solo-resultado-en-las-dos",
+   "formato": "f2-solo-resultado",
+   "categorias": [
+    "codigo",
+    "depuracion"
+   ],
+   "n_medido": 40,
+   "cableada": false,
+   "neto_del_banco": -0.24118,
+   "desglose": {
+    "calidad_del_banco": 0.179943,
+    "acierto_del_banco": 0.185714,
+    "tokens_por_tarea": -0.606837
+   },
+   "no_calculado": {
+    "latencia_p50": "saturada en 1,0000 con p50 940,4 ms contra meta 1430: solo puede bajar, asi que el neto publicado es una cota superior",
+    "throughput": "depende de la corrida del banco entero (fase 5, T48)",
+    "cobertura_de_categorias": "no cambia: las 40 tareas siguen siendo de sus categorias"
+   },
+   "nota_del_banco": {
+    "antes": 0.5082,
+    "despues": 0.5532
+   },
+   "tokens_del_banco": {
+    "antes": 39.44,
+    "despues": 84.23
+   },
+   "por_categoria": {
+    "codigo": {
+     "cambia": true,
+     "nota_antes": 0.6465,
+     "nota_despues": 0.8385,
+     "tokens_antes": 91.35,
+     "tokens_despues": 263.05
+    },
+    "conocimiento": {
+     "cambia": false,
+     "nota_antes": 0.4475,
+     "nota_despues": 0.4475,
+     "tokens_antes": 12.85,
+     "tokens_despues": 12.85,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "creatividad": {
+     "cambia": false,
+     "nota_antes": 0.219,
+     "nota_despues": 0.219,
+     "tokens_antes": 15.25,
+     "tokens_despues": 15.25,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "depuracion": {
+     "cambia": true,
+     "nota_antes": 0.6415,
+     "nota_despues": 0.7644,
+     "tokens_antes": 112.0,
+     "tokens_despues": 253.85
+    },
+    "matematicas": {
+     "cambia": false,
+     "nota_antes": 0.7122,
+     "nota_despues": 0.7122,
+     "tokens_antes": 14.2,
+     "tokens_despues": 14.2,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "razonamiento": {
+     "cambia": false,
+     "nota_antes": 0.4546,
+     "nota_despues": 0.4546,
+     "tokens_antes": 7.95,
+     "tokens_despues": 7.95,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "uso_herramientas": {
+     "cambia": false,
+     "nota_antes": 0.4359,
+     "nota_despues": 0.4359,
+     "tokens_antes": 22.45,
+     "tokens_despues": 22.45,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    }
+   },
+   "categorias_donde_gana": [
+    "codigo",
+    "depuracion"
+   ],
+   "categorias_donde_pierde": [],
+   "medido_en_la_fase_5": false,
+   "es_el_ganador_por_nota": false
+  },
+  {
+   "palanca": "f2-solo-resultado-solo-codigo",
+   "formato": "f2-solo-resultado",
+   "categorias": [
+    "codigo"
+   ],
+   "n_medido": 20,
+   "cableada": false,
+   "neto_del_banco": -0.185009,
+   "desglose": {
+    "calidad_del_banco": 0.109714,
+    "acierto_del_banco": 0.142857,
+    "tokens_por_tarea": -0.43758
+   },
+   "no_calculado": {
+    "latencia_p50": "saturada en 1,0000 con p50 940,4 ms contra meta 1430: solo puede bajar, asi que el neto publicado es una cota superior",
+    "throughput": "depende de la corrida del banco entero (fase 5, T48)",
+    "cobertura_de_categorias": "no cambia: las 40 tareas siguen siendo de sus categorias"
+   },
+   "nota_del_banco": {
+    "antes": 0.5082,
+    "despues": 0.5356
+   },
+   "tokens_del_banco": {
+    "antes": 39.44,
+    "despues": 63.96
+   },
+   "por_categoria": {
+    "codigo": {
+     "cambia": true,
+     "nota_antes": 0.6465,
+     "nota_despues": 0.8385,
+     "tokens_antes": 91.35,
+     "tokens_despues": 263.05
+    },
+    "conocimiento": {
+     "cambia": false,
+     "nota_antes": 0.4475,
+     "nota_despues": 0.4475,
+     "tokens_antes": 12.85,
+     "tokens_despues": 12.85,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "creatividad": {
+     "cambia": false,
+     "nota_antes": 0.219,
+     "nota_despues": 0.219,
+     "tokens_antes": 15.25,
+     "tokens_despues": 15.25,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "depuracion": {
+     "cambia": false,
+     "nota_antes": 0.6415,
+     "nota_despues": 0.6415,
+     "tokens_antes": 112.0,
+     "tokens_despues": 112.0,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "matematicas": {
+     "cambia": false,
+     "nota_antes": 0.7122,
+     "nota_despues": 0.7122,
+     "tokens_antes": 14.2,
+     "tokens_despues": 14.2,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "razonamiento": {
+     "cambia": false,
+     "nota_antes": 0.4546,
+     "nota_despues": 0.4546,
+     "tokens_antes": 7.95,
+     "tokens_despues": 7.95,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "uso_herramientas": {
+     "cambia": false,
+     "nota_antes": 0.4359,
+     "nota_despues": 0.4359,
+     "tokens_antes": 22.45,
+     "tokens_despues": 22.45,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    }
+   },
+   "categorias_donde_gana": [
+    "codigo"
+   ],
+   "categorias_donde_pierde": [],
+   "medido_en_la_fase_5": false,
+   "es_el_ganador_por_nota": false
+  },
+  {
+   "palanca": "f2-solo-resultado-solo-depuracion",
+   "formato": "f2-solo-resultado",
+   "categorias": [
+    "depuracion"
+   ],
+   "n_medido": 20,
+   "cableada": false,
+   "neto_del_banco": -0.274243,
+   "desglose": {
+    "calidad_del_banco": 0.070229,
+    "acierto_del_banco": 0.042857,
+    "tokens_por_tarea": -0.387329
+   },
+   "no_calculado": {
+    "latencia_p50": "saturada en 1,0000 con p50 940,4 ms contra meta 1430: solo puede bajar, asi que el neto publicado es una cota superior",
+    "throughput": "depende de la corrida del banco entero (fase 5, T48)",
+    "cobertura_de_categorias": "no cambia: las 40 tareas siguen siendo de sus categorias"
+   },
+   "nota_del_banco": {
+    "antes": 0.5082,
+    "despues": 0.5257
+   },
+   "tokens_del_banco": {
+    "antes": 39.44,
+    "despues": 59.7
+   },
+   "por_categoria": {
+    "codigo": {
+     "cambia": false,
+     "nota_antes": 0.6465,
+     "nota_despues": 0.6465,
+     "tokens_antes": 91.35,
+     "tokens_despues": 91.35,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "conocimiento": {
+     "cambia": false,
+     "nota_antes": 0.4475,
+     "nota_despues": 0.4475,
+     "tokens_antes": 12.85,
+     "tokens_despues": 12.85,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "creatividad": {
+     "cambia": false,
+     "nota_antes": 0.219,
+     "nota_despues": 0.219,
+     "tokens_antes": 15.25,
+     "tokens_despues": 15.25,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "depuracion": {
+     "cambia": true,
+     "nota_antes": 0.6415,
+     "nota_despues": 0.7644,
+     "tokens_antes": 112.0,
+     "tokens_despues": 253.85
+    },
+    "matematicas": {
+     "cambia": false,
+     "nota_antes": 0.7122,
+     "nota_despues": 0.7122,
+     "tokens_antes": 14.2,
+     "tokens_despues": 14.2,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "razonamiento": {
+     "cambia": false,
+     "nota_antes": 0.4546,
+     "nota_despues": 0.4546,
+     "tokens_antes": 7.95,
+     "tokens_despues": 7.95,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "uso_herramientas": {
+     "cambia": false,
+     "nota_antes": 0.4359,
+     "nota_despues": 0.4359,
+     "tokens_antes": 22.45,
+     "tokens_despues": 22.45,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    }
+   },
+   "categorias_donde_gana": [
+    "depuracion"
+   ],
+   "categorias_donde_pierde": [],
+   "medido_en_la_fase_5": false,
+   "es_el_ganador_por_nota": false
+  },
+  {
+   "palanca": "f3-codigo-sin-prosa-en-las-dos",
+   "formato": "f3-codigo-sin-prosa",
+   "categorias": [
+    "codigo",
+    "depuracion"
+   ],
+   "n_medido": 40,
+   "cableada": false,
+   "neto_del_banco": -0.158999,
+   "desglose": {
+    "calidad_del_banco": 0.197771,
+    "acierto_del_banco": 0.242857,
+    "tokens_por_tarea": -0.599628
+   },
+   "no_calculado": {
+    "latencia_p50": "saturada en 1,0000 con p50 940,4 ms contra meta 1430: solo puede bajar, asi que el neto publicado es una cota superior",
+    "throughput": "depende de la corrida del banco entero (fase 5, T48)",
+    "cobertura_de_categorias": "no cambia: las 40 tareas siguen siendo de sus categorias"
+   },
+   "nota_del_banco": {
+    "antes": 0.5082,
+    "despues": 0.5576
+   },
+   "tokens_del_banco": {
+    "antes": 39.44,
+    "despues": 83.11
+   },
+   "por_categoria": {
+    "codigo": {
+     "cambia": true,
+     "nota_antes": 0.6465,
+     "nota_despues": 0.8436,
+     "tokens_antes": 91.35,
+     "tokens_despues": 266.85
+    },
+    "conocimiento": {
+     "cambia": false,
+     "nota_antes": 0.4475,
+     "nota_despues": 0.4475,
+     "tokens_antes": 12.85,
+     "tokens_despues": 12.85,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "creatividad": {
+     "cambia": false,
+     "nota_antes": 0.219,
+     "nota_despues": 0.219,
+     "tokens_antes": 15.25,
+     "tokens_despues": 15.25,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "depuracion": {
+     "cambia": true,
+     "nota_antes": 0.6415,
+     "nota_despues": 0.7905,
+     "tokens_antes": 112.0,
+     "tokens_despues": 242.2
+    },
+    "matematicas": {
+     "cambia": false,
+     "nota_antes": 0.7122,
+     "nota_despues": 0.7122,
+     "tokens_antes": 14.2,
+     "tokens_despues": 14.2,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "razonamiento": {
+     "cambia": false,
+     "nota_antes": 0.4546,
+     "nota_despues": 0.4546,
+     "tokens_antes": 7.95,
+     "tokens_despues": 7.95,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "uso_herramientas": {
+     "cambia": false,
+     "nota_antes": 0.4359,
+     "nota_despues": 0.4359,
+     "tokens_antes": 22.45,
+     "tokens_despues": 22.45,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    }
+   },
+   "categorias_donde_gana": [
+    "codigo",
+    "depuracion"
+   ],
+   "categorias_donde_pierde": [],
+   "medido_en_la_fase_5": false,
+   "es_el_ganador_por_nota": true
+  },
+  {
+   "palanca": "f3-codigo-sin-prosa-solo-codigo",
+   "formato": "f3-codigo-sin-prosa",
+   "categorias": [
+    "codigo"
+   ],
+   "n_medido": 20,
+   "cableada": false,
+   "neto_del_banco": -0.188015,
+   "desglose": {
+    "calidad_del_banco": 0.112629,
+    "acierto_del_banco": 0.142857,
+    "tokens_por_tarea": -0.4435
+   },
+   "no_calculado": {
+    "latencia_p50": "saturada en 1,0000 con p50 940,4 ms contra meta 1430: solo puede bajar, asi que el neto publicado es una cota superior",
+    "throughput": "depende de la corrida del banco entero (fase 5, T48)",
+    "cobertura_de_categorias": "no cambia: las 40 tareas siguen siendo de sus categorias"
+   },
+   "nota_del_banco": {
+    "antes": 0.5082,
+    "despues": 0.5363
+   },
+   "tokens_del_banco": {
+    "antes": 39.44,
+    "despues": 64.51
+   },
+   "por_categoria": {
+    "codigo": {
+     "cambia": true,
+     "nota_antes": 0.6465,
+     "nota_despues": 0.8436,
+     "tokens_antes": 91.35,
+     "tokens_despues": 266.85
+    },
+    "conocimiento": {
+     "cambia": false,
+     "nota_antes": 0.4475,
+     "nota_despues": 0.4475,
+     "tokens_antes": 12.85,
+     "tokens_despues": 12.85,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "creatividad": {
+     "cambia": false,
+     "nota_antes": 0.219,
+     "nota_despues": 0.219,
+     "tokens_antes": 15.25,
+     "tokens_despues": 15.25,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "depuracion": {
+     "cambia": false,
+     "nota_antes": 0.6415,
+     "nota_despues": 0.6415,
+     "tokens_antes": 112.0,
+     "tokens_despues": 112.0,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "matematicas": {
+     "cambia": false,
+     "nota_antes": 0.7122,
+     "nota_despues": 0.7122,
+     "tokens_antes": 14.2,
+     "tokens_despues": 14.2,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "razonamiento": {
+     "cambia": false,
+     "nota_antes": 0.4546,
+     "nota_despues": 0.4546,
+     "tokens_antes": 7.95,
+     "tokens_despues": 7.95,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "uso_herramientas": {
+     "cambia": false,
+     "nota_antes": 0.4359,
+     "nota_despues": 0.4359,
+     "tokens_antes": 22.45,
+     "tokens_despues": 22.45,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    }
+   },
+   "categorias_donde_gana": [
+    "codigo"
+   ],
+   "categorias_donde_pierde": [],
+   "medido_en_la_fase_5": false,
+   "es_el_ganador_por_nota": false
+  },
+  {
+   "palanca": "f3-codigo-sin-prosa-solo-depuracion",
+   "formato": "f3-codigo-sin-prosa",
+   "categorias": [
+    "depuracion"
+   ],
+   "n_medido": 20,
+   "cableada": false,
+   "neto_del_banco": -0.18057,
+   "desglose": {
+    "calidad_del_banco": 0.085143,
+    "acierto_del_banco": 0.1,
+    "tokens_por_tarea": -0.365713
+   },
+   "no_calculado": {
+    "latencia_p50": "saturada en 1,0000 con p50 940,4 ms contra meta 1430: solo puede bajar, asi que el neto publicado es una cota superior",
+    "throughput": "depende de la corrida del banco entero (fase 5, T48)",
+    "cobertura_de_categorias": "no cambia: las 40 tareas siguen siendo de sus categorias"
+   },
+   "nota_del_banco": {
+    "antes": 0.5082,
+    "despues": 0.5295
+   },
+   "tokens_del_banco": {
+    "antes": 39.44,
+    "despues": 58.04
+   },
+   "por_categoria": {
+    "codigo": {
+     "cambia": false,
+     "nota_antes": 0.6465,
+     "nota_despues": 0.6465,
+     "tokens_antes": 91.35,
+     "tokens_despues": 91.35,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "conocimiento": {
+     "cambia": false,
+     "nota_antes": 0.4475,
+     "nota_despues": 0.4475,
+     "tokens_antes": 12.85,
+     "tokens_despues": 12.85,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "creatividad": {
+     "cambia": false,
+     "nota_antes": 0.219,
+     "nota_despues": 0.219,
+     "tokens_antes": 15.25,
+     "tokens_despues": 15.25,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "depuracion": {
+     "cambia": true,
+     "nota_antes": 0.6415,
+     "nota_despues": 0.7905,
+     "tokens_antes": 112.0,
+     "tokens_despues": 242.2
+    },
+    "matematicas": {
+     "cambia": false,
+     "nota_antes": 0.7122,
+     "nota_despues": 0.7122,
+     "tokens_antes": 14.2,
+     "tokens_despues": 14.2,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "razonamiento": {
+     "cambia": false,
+     "nota_antes": 0.4546,
+     "nota_despues": 0.4546,
+     "tokens_antes": 7.95,
+     "tokens_despues": 7.95,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    },
+    "uso_herramientas": {
+     "cambia": false,
+     "nota_antes": 0.4359,
+     "nota_despues": 0.4359,
+     "tokens_antes": 22.45,
+     "tokens_despues": 22.45,
+     "por_que_no_se_toca": "no esta medida con este formato (R117)"
+    }
+   },
+   "categorias_donde_gana": [
+    "depuracion"
+   ],
+   "categorias_donde_pierde": [],
+   "medido_en_la_fase_5": false,
+   "es_el_ganador_por_nota": false
+  }
+ ],
+ "bloqueo": {
+  "bloqueada": true,
+  "palanca": "f3-codigo-sin-prosa-en-las-dos",
+  "neto_del_banco": -0.158999,
+  "regla": "R164: un neto <= 0 bloquea el cableado, y el bloqueo lo sujeta un test",
+  "test_del_bloqueo": "tests/python/test_neto_del_banco.py"
+ },
+ "medido_en_la_fase_5": false,
+ "por_que_no_esta_medido_del_todo": "latencia_p50, throughput y los seis items juntos exigen la corrida del banco entero con el contrato nuevo (fase 5, T48; R152)"
+}

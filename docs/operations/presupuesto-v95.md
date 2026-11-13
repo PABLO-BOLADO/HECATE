@@ -7,9 +7,9 @@
 
 | fase | qué | declarado | prioridad | ejecutado |
 | --- | --- | ---: | --- | ---: |
-| **3 · T28** | el eje de capacidad sobre 140 tareas | **140** | **1** (cierra la excusa de 4 rondas) | **(ver §3)** |
-| **4 · T36** | `codigo` × 3 formatos | **60** | **2** (decide la ruta A) | — |
-| **4 · T37** | `depuracion` × 3 formatos | **60** | 2 | — |
+| **3 · T28** | el eje de capacidad sobre 140 tareas | **140** | **1** (cierra la excusa de 4 rondas) | **0** (§3: se devolvieron) |
+| **4 · T36** | `codigo` × 3 formatos | **60** | **2** (decide la ruta A) | **60** |
+| **4 · T37** | `depuracion` × 3 formatos | **60** | 2 | **60** |
 | **5 · T48** | el ganador sobre las 140 canónicas | **140** | **3** (R152, los seis ítems) | — |
 | — | margen para repeticiones y fallos de red | **40** | — | — |
 | **total declarado** | | **440** | techo 500 | — |
@@ -68,7 +68,7 @@ siguiente.
 publicó una negativa sin mirar; en la 95 se heredó una estimación sin mirar. R166 obliga a publicar
 la diferencia, y la diferencia aquí es **140**.
 
-## 4 · Estado al cerrar la fase 3
+## 4 · Estado al cerrar la fase 4
 
 | fase | declarado | ejecutado | desviación |
 | --- | ---: | ---: | ---: |
@@ -76,11 +76,19 @@ la diferencia, y la diferencia aquí es **140**.
 | 1 | 0 | 0 | 0 |
 | 2 | 0 | 0 | 0 |
 | **3** | **140** | **0** | **−140 (devueltas)** |
-| 4 | 120 | — | — |
+| **4** | **120** | **120** | **0** |
 | 5 | 140 | — | — |
-| **acumulado** | **400** | **0** | **−400** |
+| **acumulado** | **400** | **120** | **−280 disponibles** |
 
-`ejecutado / declarado` de lo abierto hasta aquí = **0 / 400**. La regla R166 exige publicar cuántas
-quedaban y por qué no se usaron: **quedaban 400 y no se usaron porque las tres fases que las pedían
-todavía no han empezado** (4 y 5) **o no las necesitaba** (3). Es un estado legal y se declara, no se
-disimula.
+`ejecutado / declarado` de lo abierto hasta aquí = **120 / 400 = 0,300**. R166 exige publicar cuántas
+quedaban y por qué no se usaron:
+
+- **Fase 3 · quedaban 140 y se devolvieron.** No por presupuesto: por **medición**. El ADR 0211
+  demostró que los dos bancos ciegos son una partición exacta del banco canónico (80 + 60 = 140) y
+  que `emergence-raw-v2.json` ya trae las 140 tareas × 6 células desde la ronda 79. La medición
+  costaba **0 generaciones**, no 140. Es el caso 3 de R166: no era presupuesto, era una decisión, y
+  se escribe como decisión con su motivo.
+- **Fase 5 · 140 disponibles y sin empezar.** Es la siguiente, y no se ha recortado.
+
+**Ninguna fase se ha cerrado por presupuesto hasta aquí.** El orden de sacrificio de §2 no se ha
+usado, y quedan **280** para la fase 5 (140) y el margen (40), con 100 de holgura sobre el techo.

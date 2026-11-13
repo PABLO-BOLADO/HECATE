@@ -7001,6 +7001,84 @@ def _formula_efectiva() -> bool:
     return True
 
 
+def _problemas_de_palanca(fila: dict) -> list[str]:
+    """Los defectos de una fila de `examples/neto-del-banco-v95.json`, uno por linea.
+
+    Vive fuera de `_neto_del_banco` porque la rama por fila tiene mas de doce ramas y el limite de
+    `PLR0912` cuenta las del guardian entero. Separarla deja el guardian legible: el ambito, la
+    prueba y los defectos de cada palanca.
+    """
+    nombre = str(fila.get("palanca", "")).strip()
+    if not nombre:
+        return ["una palanca no lleva nombre"]
+    problemas: list[str] = []
+    if not isinstance(fila.get("cableada"), bool):
+        problemas.append(f"{nombre}: no declara cableada como booleano")
+    if "categorias_donde_gana" not in fila or "categorias_donde_pierde" not in fila:
+        problemas.append(f"{nombre}: falta categorias_donde_gana o categorias_donde_pierde")
+    neto = fila.get("neto_del_banco")
+    if neto is None:
+        if not (fila.get("medido") is False and str(fila.get("por_que", "")).strip()):
+            problemas.append(
+                f"{nombre}: sin neto_del_banco y sin medido:false con su motivo escrito"
+            )
+        return problemas
+    try:
+        neto = float(neto)
+    except (TypeError, ValueError):
+        problemas.append(f"{nombre}: neto_del_banco no es un numero ({neto!r})")
+        return problemas
+    if fila.get("cableada") and neto <= 0:
+        problemas.append(f"{nombre}: cableada con neto {neto:+.6f} <= 0; R164 lo bloquea")
+    return problemas
+
+
+def _neto_del_banco() -> bool:
+    """R164: una palanca medida en un subconjunto no se cablea sin el neto del banco entero.
+
+    `razonado_breve` subio `codigo` **+0,1563** de nota y su neto sobre el banco entero fue
+    **-0,002111**. No se cableo, y esa decision fue el mejor resultado de la ronda 94. Pero no
+    habia ninguna regla que la obligara: si el agente hubiera mirado solo la categoria, la habria
+    cableado. R164 fija **el ambito** del neto (el banco entero), **el signo** que bloquea y **el
+    test que sujeta el bloqueo**.
+
+    No es R143 repetida: R143 exige las cuatro cifras de una palanca de verbosidad; R164 exige el
+    ambito del neto y el bloqueo por su signo.
+    """
+    ruta = RAIZ / "examples" / "neto-del-banco-v95.json"
+    if not ruta.is_file():
+        return _falla(
+            "regla 164",
+            "no hay artefacto del neto del banco",
+            [f"falta {ruta.name}: un neto de categoria no dice si la palanca paga (R164)"],
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    palancas = datos.get("palancas") or []
+    if not palancas:
+        return _falla("regla 164", "el artefacto no publica palancas", ["palancas vacio"])
+    problemas: list[str] = []
+    if str(datos.get("ambito", "")).strip() != "banco_entero":
+        problemas.append(
+            f"el artefacto declara ambito '{datos.get('ambito')}' y R164 exige 'banco_entero'"
+        )
+    for fila in palancas:
+        problemas.extend(_problemas_de_palanca(fila))
+    prueba = RAIZ / "tests" / "python" / "test_neto_del_banco.py"
+    if not prueba.is_file():
+        problemas.append(
+            "falta tests/python/test_neto_del_banco.py: el bloqueo de R164 tiene que estar sujeto"
+        )
+    if problemas:
+        return _falla("regla 164", "el neto del banco no gobierna el cableado", problemas)
+    print(f"  . regla 164: {len(palancas)} palancas con su neto del banco entero")
+    return True
+
+
+COMPROBACIONES_NETO_DEL_BANCO_R164 = (
+    ("regla 164 · el neto del banco gobierna el cableado", _neto_del_banco),
+)
+
+
 COMPROBACIONES_FORMULA_EFECTIVA_R165 = (
     ("regla 165 · la formula efectiva viaja con la cifra", _formula_efectiva),
 )
@@ -7495,6 +7573,10 @@ def main() -> int:
         "--solo-item-con-cola": (
             COMPROBACIONES_ITEM_CON_COLA_R163,
             "la cola de latencia se publica · ADR 0209 (R163)",
+        ),
+        "--solo-neto-del-banco": (
+            COMPROBACIONES_NETO_DEL_BANCO_R164,
+            "el neto del banco gobierna el cableado · ADR 0212 (R164)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

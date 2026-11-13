@@ -18,10 +18,10 @@ Measured on one machine, release binary. Method and provenance live in
 | Property | Value |
 | --- | --- |
 | Rust tests | **1420** defined, **1414** run by default, 6 `#[ignore]` |
-| Python tests | **937** |
-| Verification gates | **143**, all green, local only |
+| Python tests | **946** |
+| Verification gates | **144**, all green, local only |
 | Control plane | **10** crates, Rust + Tokio |
-| Architecture decisions | **201** ADRs under `docs/adr/` |
+| Architecture decisions | **202** ADRs under `docs/adr/` |
 | Data plane | Python + PyTorch, Protobuf contract |
 | Release | `v3.4.0`, MIT |
 

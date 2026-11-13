@@ -1,0 +1,227 @@
+{
+ "ronda": 95,
+ "generado_por": "scripts/analiza-fase4-v95.py",
+ "generaciones_gastadas": 120,
+ "generaciones_declaradas": 120,
+ "reutilizacion_de_la_base": {
+  "generaciones_gastadas": 0,
+  "fuente": "calidad-banco-v94.json",
+  "por_que_es_valida": "mismas 20 tareas por categoria, mismo juez, otro contrato: la comparacion es sobre la interseccion (R3, R58)",
+  "reproduce_lo_publicado": {
+   "codigo": true,
+   "depuracion": true
+  },
+  "nota_recalculada": {
+   "codigo": 0.6465,
+   "depuracion": 0.6415
+  },
+  "nota_publicada": {
+   "codigo": 0.6465,
+   "depuracion": 0.6415
+  }
+ },
+ "contrato_de_los_formatos": {
+  "tope": 512,
+  "plantilla": "completion-crudo",
+  "lo_unico_que_cambia": "la instruccion de sistema",
+  "formatos": {
+   "f1-breve-estructurado": "Responde en dos líneas: primero el paso que decide, después el resultado.",
+   "f2-solo-resultado": "Responde solo con el resultado final, sin explicación.",
+   "f3-codigo-sin-prosa": "Responde solo el código o el fragmento corregido, sin explicación ni comentarios."
+  }
+ },
+ "base_por_categoria": {
+  "codigo": {
+   "n": 20,
+   "nota": 0.6465,
+   "acierto": 0.4,
+   "correctas": 8,
+   "correccion": 0.79,
+   "razonamiento": 0.503,
+   "tokens_media": 91.35,
+   "latencia_p50_ms": 4270.1,
+   "truncadas": 0,
+   "porcentaje_truncado": 0.0,
+   "comparable": true,
+   "tokens_totales": 1827.0,
+   "nota_publicada": 0.6465,
+   "reproduce_lo_publicado": true
+  },
+  "depuracion": {
+   "n": 20,
+   "nota": 0.6415,
+   "acierto": 0.4,
+   "correctas": 8,
+   "correccion": 0.5994,
+   "razonamiento": 0.6837,
+   "tokens_media": 112.0,
+   "latencia_p50_ms": 5294.2,
+   "truncadas": 0,
+   "porcentaje_truncado": 0.0,
+   "comparable": true,
+   "tokens_totales": 2240.0,
+   "nota_publicada": 0.6415,
+   "reproduce_lo_publicado": true
+  }
+ },
+ "por_celda": [
+  {
+   "n": 20,
+   "nota": 0.8217,
+   "acierto": 0.8,
+   "correctas": 16,
+   "correccion": 0.8825,
+   "razonamiento": 0.761,
+   "tokens_media": 266.05,
+   "latencia_p50_ms": 15795.4,
+   "truncadas": 3,
+   "porcentaje_truncado": 15.0,
+   "comparable": true,
+   "tokens_totales": 5321.0,
+   "categoria": "codigo",
+   "formato": "f1-breve-estructurado"
+  },
+  {
+   "n": 20,
+   "nota": 0.8385,
+   "acierto": 0.9,
+   "correctas": 18,
+   "correccion": 0.895,
+   "razonamiento": 0.782,
+   "tokens_media": 263.05,
+   "latencia_p50_ms": 31540.4,
+   "truncadas": 2,
+   "porcentaje_truncado": 10.0,
+   "comparable": true,
+   "tokens_totales": 5261.0,
+   "categoria": "codigo",
+   "formato": "f2-solo-resultado"
+  },
+  {
+   "n": 20,
+   "nota": 0.8436,
+   "acierto": 0.9,
+   "correctas": 18,
+   "correccion": 0.8975,
+   "razonamiento": 0.7897,
+   "tokens_media": 266.85,
+   "latencia_p50_ms": 28127.5,
+   "truncadas": 3,
+   "porcentaje_truncado": 15.0,
+   "comparable": true,
+   "tokens_totales": 5337.0,
+   "categoria": "codigo",
+   "formato": "f3-codigo-sin-prosa"
+  },
+  {
+   "n": 20,
+   "nota": 0.7488,
+   "acierto": 0.65,
+   "correctas": 13,
+   "correccion": 0.6089,
+   "razonamiento": 0.8887,
+   "tokens_media": 248.4,
+   "latencia_p50_ms": 27962.0,
+   "truncadas": 1,
+   "porcentaje_truncado": 5.0,
+   "comparable": true,
+   "tokens_totales": 4968.0,
+   "categoria": "depuracion",
+   "formato": "f1-breve-estructurado"
+  },
+  {
+   "n": 20,
+   "nota": 0.7644,
+   "acierto": 0.55,
+   "correctas": 11,
+   "correccion": 0.6232,
+   "razonamiento": 0.9057,
+   "tokens_media": 253.85,
+   "latencia_p50_ms": 27451.5,
+   "truncadas": 2,
+   "porcentaje_truncado": 10.0,
+   "comparable": true,
+   "tokens_totales": 5077.0,
+   "categoria": "depuracion",
+   "formato": "f2-solo-resultado"
+  },
+  {
+   "n": 20,
+   "nota": 0.7905,
+   "acierto": 0.75,
+   "correctas": 15,
+   "correccion": 0.7131,
+   "razonamiento": 0.868,
+   "tokens_media": 242.2,
+   "latencia_p50_ms": 27608.3,
+   "truncadas": 1,
+   "porcentaje_truncado": 5.0,
+   "comparable": true,
+   "tokens_totales": 4844.0,
+   "categoria": "depuracion",
+   "formato": "f3-codigo-sin-prosa"
+  }
+ ],
+ "contraste_contra_la_base_v94": {
+  "codigo": {
+   "base_nota": 0.6465,
+   "base_correccion": 0.79,
+   "base_razonamiento": 0.503,
+   "base_tokens_media": 91.35,
+   "ganador": "f3-codigo-sin-prosa",
+   "ganador_nota": 0.8436,
+   "ganador_razonamiento": 0.7897,
+   "ganador_tokens_media": 266.85,
+   "corte_de_tokens": -1.9212,
+   "delta_nota": 0.1971,
+   "delta_razonamiento": 0.2867,
+   "delta_tokens": 175.5
+  },
+  "depuracion": {
+   "base_nota": 0.6415,
+   "base_correccion": 0.5994,
+   "base_razonamiento": 0.6837,
+   "base_tokens_media": 112.0,
+   "ganador": "f3-codigo-sin-prosa",
+   "ganador_nota": 0.7905,
+   "ganador_razonamiento": 0.868,
+   "ganador_tokens_media": 242.2,
+   "corte_de_tokens": -1.1625,
+   "delta_nota": 0.149,
+   "delta_razonamiento": 0.1843,
+   "delta_tokens": 130.2
+  }
+ },
+ "extremos": {
+  "corte_medio": -1.5419,
+  "corte_minimo": -1.9212,
+  "delta_nota_peor": 0.149,
+  "delta_razonamiento_mejor": 0.2867,
+  "delta_tokens_peor": 175.5
+ },
+ "predicciones": {
+  "P2": {
+   "enunciado": "el mejor formato corta >= 35 % de los tokens de las dos categorias",
+   "medido": -1.5419,
+   "criterio_de_falsacion": "< 0,15",
+   "veredicto": "falsada"
+  },
+  "P3": {
+   "enunciado": "ese formato cuesta <= 0,04 de nota",
+   "medido": 0.149,
+   "criterio_de_falsacion": "> 0,08",
+   "veredicto": "cumplida"
+  },
+  "P4": {
+   "enunciado": "razonamiento sube >= +0,06 con <= +15 tokens",
+   "medido_razonamiento": 0.2867,
+   "medido_tokens": 175.5,
+   "criterio_de_falsacion": "< +0,03 o > +30 tokens",
+   "veredicto": "falsada"
+  }
+ },
+ "neto_del_banco": {
+  "medido": false,
+  "por_que": "el neto del banco entero exige medir las 140 tareas con el formato ganador; es la fase 5 (T48). Aqui no se publica un neto sin medirlo (R164)"
+ }
+}

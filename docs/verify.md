@@ -56,7 +56,13 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-Cuarenta y dos pasos, en orden y con aborto al primer fallo:
+**Ciento cuarenta y cuatro pasos**, en orden y con aborto al primer fallo:
+
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **144 / 139 / 137 / 132**.
+> `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
+> cuarto es `144 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
+> «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
 | # | Qué se comprueba | Cómo se arregla |
 | --- | --- | --- |
@@ -197,6 +203,13 @@ Cuarenta y dos pasos, en orden y con aborto al primer fallo:
 | 135 | Un **brazo truncado no es un brazo**, y el sesgo tiene dirección (Regla 156). | `python scripts/check-rules.py --solo-brazo-no-truncado` exige truncadas y `n` por brazo, la dirección del sesgo y el umbral de comparabilidad. |
 | 136 | El **presupuesto se reparte por prioridad**, con justificación (Regla 157). | `python scripts/check-rules.py --solo-presupuesto-repartido` exige generaciones por fase, la justificación de cada reparto y el total por debajo de 500. |
 | 137 | Una **conclusión sobre instrumento roto se reabre**, con precio (Regla 158). | `python scripts/check-rules.py --solo-conclusion-reabierta` exige la conclusión anterior, la nueva, el precio y el veredicto. |
+| 138 | **Una sola cifra por concepto** en el documento canónico (Regla 161). | `python scripts/check-rules.py --solo-cifra-unica` exige la cifra canónica y falla si un documento fechado publica otra sin `superado_por`. |
+| 139 | La **fórmula lee el artefacto de la ronda vigente**, no el de la anterior (Regla 159). | `python scripts/check-rules.py --solo-contrato-de-la-ronda` falla si `compute-capacity.py` nombra un `-v94` con la ronda 95 vigente. |
+| 140 | La **condición de un ítem sale de su rampa medida**, no del margen que hace falta (Regla 162). | `python scripts/check-rules.py --solo-condicion-rampa` exige la fila de 4 de 4 de una rampa ejecutada y el techo en puntos. |
+| 141 | La **nota viaja con su fórmula efectiva**, con el componente ausente declarado (Regla 165). | `python scripts/check-rules.py --solo-formula-efectiva` exige pesos efectivos que suman 1,00, `componentes_ausentes` y la cuenta recalculable. |
+| 142 | La **cola de latencia se publica** al lado del p50, aunque el ítem no la cobre (Regla 163). | `python scripts/check-rules.py --solo-item-con-cola` exige `p50` y `p95` por categoría con su `n`, y etiqueta donde el p95 supera la meta. |
+| 143 | Una **palanca con neto ≤ 0 no se cablea**, y el bloqueo lo sujeta un test (Regla 164). | `python scripts/check-rules.py --solo-neto-del-banco` exige el neto sobre el **banco entero** con su signo, las categorías donde gana y donde pierde, y `tests/python/test_neto_del_banco.py`. |
+| 144 | Una **función de conversión depende de sus argumentos**, con test de dos entradas (Regla 160). | `python scripts/check-rules.py --solo-funcion-con-args` exige las tres funciones con dos entradas distintas y salidas distintas. |
 
 Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
 la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las
@@ -360,8 +373,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **122**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **120**. Con los dos a `1`, quedan **115** (127 − 5 − 7, derivado desde la ronda 90). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **139**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **137**. Con los dos a `1`, quedan **132** (144 − 5 − 7, derivado desde la ronda 90). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

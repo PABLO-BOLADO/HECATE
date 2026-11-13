@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=143
+STEP_TOTAL=144
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1746,6 +1746,13 @@ if ! regla_con_hueco item-con-cola \
   "todo artefacto de latencia publica p50 y p95 por categoria, y el p95 por encima de la meta lleva etiqueta" \
   "R163 declarada con su comando: python scripts/analiza-tokens-v95.py"; then
   die "hay un artefacto de latencia que publica la mediana y esconde la cola"
+fi
+
+section "una palanca con neto no positivo no se cablea, y el bloqueo lo sujeta un test (R164)"
+if ! regla_con_hueco neto-del-banco \
+  "toda palanca publica su neto sobre el banco entero con su signo, las categorias donde gana y donde pierde, y ninguna cableada tiene neto <= 0" \
+  "R164 declarada con su comando: python scripts/neto-del-banco-v95.py"; then
+  die "hay una palanca cableada con neto no positivo, o el neto se midio en una categoria y se publica como si fuera el banco"
 fi
 
 section "una funcion de conversion depende de sus argumentos · con test (R160)"
