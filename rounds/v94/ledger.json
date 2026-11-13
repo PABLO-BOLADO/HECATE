@@ -120,7 +120,7 @@
     "T35",
     "T36"
    ],
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "verificado_con": "python scripts/check-fase.py 4",
    "est_h": 14.0,
@@ -142,7 +142,7 @@
     "T45",
     "T46"
    ],
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "verificado_con": "python scripts/check-fase.py 5",
    "est_h": 4.0,
@@ -162,7 +162,7 @@
     "T53",
     "T54"
    ],
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-6-closures-v94.md",
    "verificado_con": "python scripts/check-fase.py 6",
    "est_h": 1.5,
@@ -184,7 +184,7 @@
     "T63",
     "T64"
    ],
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "verificado_con": "python scripts/check-fase.py 7",
    "est_h": 4.0,
@@ -208,7 +208,7 @@
     "T75",
     "T76"
    ],
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "verificado_con": "python scripts/check-fase.py 8",
    "est_h": 2.5,
@@ -228,7 +228,7 @@
     "T83",
     "T84"
    ],
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v94.md",
    "verificado_con": "python scripts/check-fase.py 9",
    "est_h": 2.0,
@@ -439,7 +439,7 @@
    "id": "T23",
    "fase": 4,
    "titulo": "Fijar y sellar el banco de 140 tareas antes de medir",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -448,7 +448,7 @@
    "id": "T24",
    "fase": 4,
    "titulo": "Fijar el contrato: los tres parametros, con su sha256 conjunto",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -457,7 +457,7 @@
    "id": "T25",
    "fase": 4,
    "titulo": "Medir las 140 tareas, brazo con_instruccion, con el contrato v94",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -466,7 +466,7 @@
    "id": "T26",
    "fase": 4,
    "titulo": "Verificar el truncamiento del brazo medido",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -475,7 +475,7 @@
    "id": "T27",
    "fase": 4,
    "titulo": "Anotar la nota, el acierto, la correccion y el razonamiento por las 140 tareas",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -484,7 +484,7 @@
    "id": "T28",
    "fase": 4,
    "titulo": "Medir cobertura_de_categorias sobre las 140 tareas",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -493,7 +493,7 @@
    "id": "T29",
    "fase": 4,
    "titulo": "Medir el brazo sin_instruccion sobre las 140 tareas",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -502,7 +502,7 @@
    "id": "T30",
    "fase": 4,
    "titulo": "Calcular la interseccion y declarar si hay potencia",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -511,7 +511,7 @@
    "id": "T31",
    "fase": 4,
    "titulo": "Publicar el throughput con el protocolo de la latencia",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -520,7 +520,7 @@
    "id": "T32",
    "fase": 4,
    "titulo": "Ejecutar la comprobacion R152 (contrato coherente)",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -529,7 +529,7 @@
    "id": "T33",
    "fase": 4,
    "titulo": "Escribir los sub-totales por contrato",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -538,7 +538,7 @@
    "id": "T34",
    "fase": 4,
    "titulo": "Contrastar P1 y P2 y escribir el veredicto",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -547,7 +547,7 @@
    "id": "T35",
    "fase": 4,
    "titulo": "Si P2 se falsa, parar la fase 5 y escribir el ADR de la perdida",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -556,7 +556,7 @@
    "id": "T36",
    "fase": 4,
    "titulo": "Coste en generaciones de la fase",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-4-closures-v94.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 1.0
@@ -565,7 +565,7 @@
    "id": "T37",
    "fase": 5,
    "titulo": "Apuntar medida_v92_del_producto() al artefacto v94",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -574,7 +574,7 @@
    "id": "T38",
    "fase": 5,
    "titulo": "Test primero, en rojo: la formula lee el artefacto de la ronda vigente",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -583,7 +583,7 @@
    "id": "T39",
    "fase": 5,
    "titulo": "Arreglar hasta que el test de vigencia pase en verde",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -592,7 +592,7 @@
    "id": "T40",
    "fase": 5,
    "titulo": "Ejecutar la comprobacion R159 en check-rules.py",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -601,7 +601,7 @@
    "id": "T41",
    "fase": 5,
    "titulo": "Calcular la capacidad con el contrato v94 y publicar la delta",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -610,7 +610,7 @@
    "id": "T42",
    "fase": 5,
    "titulo": "Identificar cuanto es correccion y cuanto es mejora",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -619,7 +619,7 @@
    "id": "T43",
    "fase": 5,
    "titulo": "Si la capacidad baja, publicar la bajada entera",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -628,7 +628,7 @@
    "id": "T44",
    "fase": 5,
    "titulo": "Actualizar real-progress.md con la cifra nueva",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -637,7 +637,7 @@
    "id": "T45",
    "fase": 5,
    "titulo": "Recalcular el techo",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -646,7 +646,7 @@
    "id": "T46",
    "fase": 5,
    "titulo": "Decision de hardware con la cifra de la ronda",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-5-closures-v94.md",
    "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.4
@@ -655,7 +655,7 @@
    "id": "T47",
    "fase": 6,
    "titulo": "Identificar que categoria no se cubre y por que",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-6-closures-v94.md",
    "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.19
@@ -664,7 +664,7 @@
    "id": "T48",
    "fase": 6,
    "titulo": "Medir si el contrato v93 cambio creatividad",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-6-closures-v94.md",
    "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.19
@@ -673,7 +673,7 @@
    "id": "T49",
    "fase": 6,
    "titulo": "Analizar tres respuestas de creatividad, una por una",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-6-closures-v94.md",
    "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.19
@@ -682,7 +682,7 @@
    "id": "T50",
    "fase": 6,
    "titulo": "Decidir con la medicion: modelo, juez o enunciado",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-6-closures-v94.md",
    "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.19
@@ -691,7 +691,7 @@
    "id": "T51",
    "fase": 6,
    "titulo": "Si es el juez, escribir el test y no tocarlo",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-6-closures-v94.md",
    "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.19
@@ -700,7 +700,7 @@
    "id": "T52",
    "fase": 6,
    "titulo": "Si es el enunciado, comprobar que la categoria es legible",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-6-closures-v94.md",
    "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.19
@@ -709,7 +709,7 @@
    "id": "T53",
    "fase": 6,
    "titulo": "Publicar el resultado, suba o baje",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-6-closures-v94.md",
    "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.19
@@ -718,7 +718,7 @@
    "id": "T54",
    "fase": 6,
    "titulo": "Cerrar el item con su cifra",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-6-closures-v94.md",
    "comando": "python scripts/check-fase.py 6",
    "estimado_h": 0.19
@@ -727,7 +727,7 @@
    "id": "T55",
    "fase": 7,
    "titulo": "Escribir el baseline del formato por categoria, antes de medir",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -736,7 +736,7 @@
    "id": "T56",
    "fase": 7,
    "titulo": "Definir el contrato de formato razonado-breve con su sha256",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -745,7 +745,7 @@
    "id": "T57",
    "fase": 7,
    "titulo": "Medir codigo con el formato razonado-breve",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -754,7 +754,7 @@
    "id": "T58",
    "fase": 7,
    "titulo": "Medir matematicas con el formato razonado-breve",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -763,7 +763,7 @@
    "id": "T59",
    "fase": 7,
    "titulo": "Medir conocimiento y creatividad con el formato nuevo",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -772,7 +772,7 @@
    "id": "T60",
    "fase": 7,
    "titulo": "Calcular el neto en los cuatro items",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -781,7 +781,7 @@
    "id": "T61",
    "fase": 7,
    "titulo": "Comprobar que el neto se calcula con la latencia medida",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -790,7 +790,7 @@
    "id": "T62",
    "fase": 7,
    "titulo": "Si P6 se cumple, cablear el formato por categoria",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -799,7 +799,7 @@
    "id": "T63",
    "fase": 7,
    "titulo": "Publicar formato-por-categoria-v94.json con las cuatro categorias",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -808,7 +808,7 @@
    "id": "T64",
    "fase": 7,
    "titulo": "Cerrar la fase con el veredicto de P6 y el neto",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-7-closures-v94.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.4
@@ -817,7 +817,7 @@
    "id": "T65",
    "fase": 8,
    "titulo": "Reescribir la condicion de tareas_compuestas_resueltas con la rampa",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -826,7 +826,7 @@
    "id": "T66",
    "fase": 8,
    "titulo": "Nombrar el item que sustituye a tareas_compuestas_resueltas",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -835,7 +835,7 @@
    "id": "T67",
    "fase": 8,
    "titulo": "Arreglar el comparador de composicion o retirar el item",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -844,7 +844,7 @@
    "id": "T68",
    "fase": 8,
    "titulo": "Medir el comparador nuevo sobre emergence-raw-v2.json",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -853,7 +853,7 @@
    "id": "T69",
    "fase": 8,
    "titulo": "Si los tres comparadores discrepan, escribir el ADR de que mide el item",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -862,7 +862,7 @@
    "id": "T70",
    "fase": 8,
    "titulo": "Ejecutar la comprobacion R162 en check-rules.py",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -871,7 +871,7 @@
    "id": "T71",
    "fase": 8,
    "titulo": "Demostrar R162 en rojo",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -880,7 +880,7 @@
    "id": "T72",
    "fase": 8,
    "titulo": "Re-medir capacidad_solo_tejido con resolucion declarada",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -889,7 +889,7 @@
    "id": "T73",
    "fase": 8,
    "titulo": "Decidir si el eje se mide sobre 140 tareas o sobre 80",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -898,7 +898,7 @@
    "id": "T74",
    "fase": 8,
    "titulo": "Publicar resolucion-ejes-v94.md",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -907,7 +907,7 @@
    "id": "T75",
    "fase": 8,
    "titulo": "Actualizar palancas-v94.json",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -916,7 +916,7 @@
    "id": "T76",
    "fase": 8,
    "titulo": "Cerrar H5 con su tabla",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-8-closures-v94.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.21
@@ -925,7 +925,7 @@
    "id": "T77",
    "fase": 9,
    "titulo": "Recalcular todas las cifras de la documentacion, en el orden exacto",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v94.md",
    "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.25
@@ -934,7 +934,7 @@
    "id": "T78",
    "fase": 9,
    "titulo": "Decision de release con la cifra final",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v94.md",
    "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.25
@@ -943,7 +943,7 @@
    "id": "T79",
    "fase": 9,
    "titulo": "ADR de release",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v94.md",
    "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.25
@@ -952,7 +952,7 @@
    "id": "T80",
    "fase": 9,
    "titulo": "Publicar las falsadas, si las hay",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v94.md",
    "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.25
@@ -961,7 +961,7 @@
    "id": "T81",
    "fase": 9,
    "titulo": "prompt94-final.md",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v94.md",
    "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.25
@@ -970,7 +970,7 @@
    "id": "T82",
    "fase": 9,
    "titulo": "check-fase.py 9 en verde",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v94.md",
    "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.25
@@ -979,7 +979,7 @@
    "id": "T83",
    "fase": 9,
    "titulo": "La puerta, desde el worktree, sobre el commit",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v94.md",
    "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.25
@@ -988,11 +988,12 @@
    "id": "T84",
    "fase": 9,
    "titulo": "Traspaso",
-   "estado": "pendiente",
+   "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v94.md",
    "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.25
   }
  ],
- "cerrada": false
+ "cerrada": false,
+ "nota_de_estados": "Los tickets y las fases no empezados usan `abierto`, no `pendiente`: R131 prohibe `pendiente` entre los cinco estados que no valen (en_progreso, pendiente, casi_hecho, parcial, bloqueado_sin_ADR). El libro de la ronda 93 nacio asi y por eso sus pushes pasaron."
 }
