@@ -1,0 +1,59 @@
+{
+ "_que_es": "Los dos brazos sobre la MISMA lista de tareas. Sin esto, restar sus notas agregadas compara conjuntos distintos.",
+ "tareas_comunes": [
+  "c01",
+  "c02",
+  "c03",
+  "c04",
+  "c05",
+  "c06",
+  "c07",
+  "c08",
+  "c09",
+  "c10",
+  "c11",
+  "c12",
+  "c13",
+  "c14",
+  "c15",
+  "m01",
+  "m02",
+  "m03",
+  "m04",
+  "m05",
+  "m06",
+  "m07",
+  "m08",
+  "m09",
+  "m10",
+  "m11",
+  "m12",
+  "m13",
+  "m14",
+  "m15",
+  "m16",
+  "m17",
+  "m18",
+  "m19",
+  "m20"
+ ],
+ "n": 35,
+ "brazos": {
+  "con_instruccion": {
+   "n": 35,
+   "nota": 0.6758,
+   "acierto": 0.6571,
+   "tokens_media": 46.11,
+   "truncadas": 0
+  },
+  "sin_instruccion": {
+   "n": 35,
+   "nota": 0.774,
+   "acierto": 0.7143,
+   "tokens_media": 392.11,
+   "truncadas": 22
+  }
+ },
+ "delta_nota_sin_menos_con": 0.0982,
+ "delta_tokens_sin_menos_con": 346.0
+}
