@@ -28,7 +28,7 @@
   7
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
- "siguiente_fase": 5,
+ "siguiente_fase": 6,
  "fases": [
   {
    "id": 0,
@@ -148,12 +148,12 @@
     "T52",
     "T53"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 5 && python scripts/check-constancia.py",
    "est_h": 13.25,
-   "real_h": null,
-   "sha": null
+   "real_h": 4.5,
+   "sha": "27d3910"
   },
   {
    "id": 6,
@@ -627,90 +627,90 @@
    "id": "T44",
    "fase": 5,
    "titulo": "El medidor compuesto con el contrato nuevo",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 1.5
   },
   {
    "id": "T45",
    "fase": 5,
    "titulo": "Banco 1, re-medido",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 2.0
   },
   {
    "id": "T46",
    "fase": 5,
    "titulo": "Banco 2, re-medido",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 2.0
   },
   {
    "id": "T47",
    "fase": 5,
    "titulo": "Banco 3, re-medido",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 2.0
   },
   {
    "id": "T48",
    "fase": 5,
    "titulo": "Banco 4, re-medido",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 2.0
   },
   {
    "id": "T49",
    "fase": 5,
    "titulo": "P4 contrastada: dos confirmaciones o mas de los cuatro bancos",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.75
   },
   {
    "id": "T50",
    "fase": 5,
    "titulo": "P5 contrastada: la base del cuello de 7/61 a 10/61 o mas",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.75
   },
   {
    "id": "T51",
    "fase": 5,
    "titulo": "El sello del banco, recalculable con sha256",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 1.0
   },
   {
    "id": "T52",
    "fase": 5,
    "titulo": "La interseccion de los cuatro bancos, publicada",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.75
   },
   {
    "id": "T53",
    "fase": 5,
    "titulo": "El acta de la fase con las 244 generaciones ejecutadas",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 5",
+   "comando": "python scripts/check-fase.py 5",
    "estimado_h": 0.5
   },
   {
