@@ -47,12 +47,31 @@ ESTADOS = {"cerrado", "falsado", "propuesta_con_adr"}
 #: Plantillas de nombre del acta, **de la ronda mas nueva a la mas vieja**. La ronda nueva se anade
 #: a la cabeza o el script no la encuentra y se niega a validar la fase: paso en la ronda 90, donde
 #: esta tupla seguia diciendo `(89, 88)` y el acta `-v90` existia sin que nadie la mirara.
-ACTAS = tuple(f"docs/operations/fase-{{n}}-closures-v{v}.md" for v in (94, 93, 92, 91, 90, 89, 88))
+#: Las rondas historicas, como suelo. Desde la ronda 95 la cabeza **se deriva** del disco, por el
+#: mismo motivo por el que el cuarto numero de la puerta se deriva desde la ronda 90: una cifra
+#: escrita a mano al lado de la que manda se queda atras justo cuando no se nota. Al abrir la 95
+#: este script seguia diciendo `v94` y contestaba «fase 0: 6 tickets» cuando la 95 tiene 8.
+_HISTORICAS = (94, 93, 92, 91, 90, 89, 88)
 
-#: La ronda que este script tiene que vigilar. Si el acta que encuentra **no es de esta ronda**, se
-#: niega: el fallback a la ronda anterior existe para no romper las fases ya cerradas, no para
-#: validar una fase nueva contra el libro de otro ano. Ver el comentario largo en `main`.
-RONDA_VIGENTE = "v94"
+
+def _rondas_publicadas() -> tuple[int, ...]:
+    """Las rondas con libro de obra en disco, de la mas nueva a la mas vieja."""
+    rondas = sorted(
+        (
+            int(p.parent.name[1:])
+            for p in (RAIZ / "rounds").glob("v*/ledger.json")
+            if p.parent.name[1:].isdigit()
+        ),
+        reverse=True,
+    )
+    return tuple(rondas) or _HISTORICAS
+
+
+#: Plantillas del acta, de la ronda mas nueva a la mas vieja.
+ACTAS = tuple(f"docs/operations/fase-{{n}}-closures-v{v}.md" for v in _rondas_publicadas())
+
+#: La ronda que este script vigila: **la mas nueva con libro de obra**, derivada del disco.
+RONDA_VIGENTE = f"v{_rondas_publicadas()[0]}"
 
 
 def _plano(texto: str) -> str:
