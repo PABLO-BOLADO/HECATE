@@ -7,6 +7,61 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.12] - 2026-11-13
+
+### Una ronda que baja la cifra porque tres instrumentos dejaban de mentir
+
+**Capacidad 69,07 → 68,52 (−0,55).** No es un empeoramiento del producto: son **tres medidas
+infladas** que llevaban rondas dentro de la fórmula. Un sistema que publica subidas mientras mide de
+más no está progresando, está aprendiendo a contar.
+
+- **−0,0718 · una función con dos argumentos no miraba ninguno.** `throughput_en_tokens_por_segundo(a, b)`
+  devolvía `17,2919` —una constante del artefacto de la ronda 92— pasara lo que pasara: `T(0,5534;
+  28,60)` y `T(0,9; 40,0)` daban **el mismo número**. La conversión honesta da **15,8272**.
+- **−0,3834 · la fórmula cobraba un contrato que el producto ya no ejecutaba.** Seis ítems
+  (**12,7986 puntos**) leían `calidad-banco-v92` mientras el producto lleva dos rondas con el contrato
+  v94. El contrato nuevo escribe **39,44 tokens por tarea** donde el viejo declaraba 28,60: **compra
+  longitud, no calidad**.
+- **−0,0948 · el ítem del minor estaba sobrevalorado 7 veces.** `tareas_compuestas_resueltas` se
+  cobraba con un comparador que compara **la última cifra**, y el tejido **parafrasea**: en la tarea
+  `X-002` la respuesta resuelve la tarea y los tres comparadores léxicos la suspenden. Con el
+  instrumento semántico que el banco ya traía, el tejido resuelve **1 de 61**, no 7.
+
+### El ítem que iba a pagar el minor no podía pagarlo ni siendo perfecto
+
+`tareas_compuestas_resueltas` llevaba tres rondas nombrado como la palanca del minor, con **+3,89**
+de margen publicado. Su condición `0,029 → 0,53` se escribió con el margen que hacía falta, no con una
+rampa. Derivada de la rampa con el instrumento válido: **`0,004098 → 0,016393`**, y su **techo
+absoluto son 0,0656 puntos** de los +2,00 que R38 pide. El sustituto es `calidad_del_banco` (margen
+**1,9672**), y tampoco basta solo.
+
+### Cuatro reglas nuevas, las cuatro con comprobación que sabe fallar
+
+- **R159 · Un artefacto que existe y no se lee no ha medido nada.** Se cazó a sí misma: su bandera ya
+  era la de R136, así que la regla nueva **no se ejecutaba** y el recuento no subía. La cazó el
+  contador de reglas (139 → 140 pasos y **110 reglas**, sin subir).
+- **R160 · Una función cuyos argumentos no cambian su salida no es un instrumento.**
+- **R161 · Una sola cifra en el documento canónico.**
+- **R162 · La condición de un ítem se escribe con la rampa medida, no con el margen.** Demostrada
+  **en rojo** con `0,53`: verde → rojo → verde.
+
+### Lo que se midió y no se cableó
+
+El formato razonado-breve sube la nota de `codigo` **+0,1563** y el acierto **0,40 → 0,85**, y **no se
+cablea**: el neto del sistema es **−0,0021 puntos**, porque un punto de nota cuesta dos de eficiencia.
+La meta de 15 tokens por tarea contra una media de 39,44 no admite respuestas largas.
+
+### `creatividad` no es difícil, es ilegible
+
+Su techo es **0,6000** y el umbral **0,70**: **ni la referencia literal acierta**. No es el modelo
+(`«Kitty Noir»` es un nombre válido para un gato negro) ni el juez (con la misma referencia
+`matematicas` acierta **20 de 20**). Es el enunciado, y la etiqueta la pone una persona (R125).
+
+### La puerta
+
+**141 pasos** (136 con `SKIP_RUST=1`, 134 con `SKIP_PYTHON=1`, 129 con las dos) y **112 reglas en
+verde**. El cuarto número se **deriva**: escrito a mano se quedó en 107 cuando eran 108.
+
 ## [4.3.11] - 2026-11-19
 
 ### El contrato de generacion, con sus tres parametros declarados y gobernando
