@@ -7,6 +7,47 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.11] - 2026-11-19
+
+### El contrato de generacion, con sus tres parametros declarados y gobernando
+
+El contrato vivia repartido: la instruccion en un fichero, el tope de tokens en una constante del
+arnes y la plantilla de completion en ningun sitio. **El segundo parametro truncaba**: con el tope por
+defecto (**64**) el **85,71 %** de las respuestas del banco salia cortada, y nadie lo habia declarado.
+
+- **Los tres parametros viven en un artefacto sellado**: `examples/contrato-definitivo-v93.json`
+  declara instruccion (con su huella), **tope 512** y plantilla `completion-crudo`, con un
+  `sha256_conjunto` que se puede recalcular (R154).
+- **El arnes obedece al contrato**: el medidor asigna `arnes.MAX_TOKENS = tope`, asi que el artefacto
+  manda sobre la constante del arnes (R155). Sin eso el contrato seria un documento.
+- **Truncamiento 85,71 % → 0,00 %** y el efecto aislado del tope, medido sobre las mismas 35 tareas:
+  nota **0,6535 → 0,6758** (+0,0223), tokens **29,26 → 46,11**.
+
+### El `throughput` recupera su unidad: 0,013835 → 0,432297
+
+El item dividia tokens entre una magnitud que no era tiempo. Se separo la unidad y el margen se cobro:
+**+0,8369** puntos, la palanca mas barata de la ronda (**0 generaciones**).
+
+### Un banco compuesto que se midio y salio negativo
+
+**234 generaciones**, **39 piezas × 6 celdas**, sellado antes de medir (R72, R156). El resultado es
+negativo y se publica: menos truncamiento (21,7 % → 11,1 %), **mas** composicion (20 → 23) y **menos**
+acierto (8 → 6). El comparador por contencion da **0 en los dos volcados**, asi que la cifra publicada
+mide menos de lo que su nombre dice, **en los dos por igual**.
+
+### La cifra, y por que el release es un parche
+
+Capacidad **68,23 → 69,07** (**+0,84** frente al release anterior, **+0,15** frente a la base de R38
+de 68,92). R38 exige **+2,00 = 70,92**, asi que **no hay minor** ([ADR 0203](docs/adr/0203-release-decision.md)).
+Es la **primera vez desde la ronda 87** que la cifra queda por encima de la base.
+
+- **Techo 30,93**, y **20,5952** alcanzable: `cobertura_coste` 4,00 (invertida), `nodos_fisicos` 3,33
+  (hardware) y `coherencia` 3,00 (retirada) suman **10,3333** que no se pueden cobrar.
+- **La condicion A del hardware sigue en 3 de 4** y **no se compra**: 108 USD por punto, y comprar dos
+  nodos llega a 72,40, que **no** alcanza el 80 % que la condicion 1 exige (R148).
+- **La condicion escrita del item nombrado no es creible**: `0,029 → 0,53` exige resolver **32,3 de 61**
+  tareas compuestas y hoy se resuelven **7**. La rampa mide **+0,3443** como maximo (ronda 94).
+
 ## [4.3.10] - 2026-11-12
 
 ### La divergencia del contrato de generacion, cerrada — y lo que costo

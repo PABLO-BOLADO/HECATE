@@ -11,7 +11,7 @@
 
 | Dato | Valor |
 | --- | --- |
-| Versión actual | **`4.3.10`** (tag `v4.3.10`) |
+| Versión actual | **`4.3.11`** (tag `v4.3.11`) |
 | Fases ejecutadas | **7 de 8** (la 6 parcial) |
 | Siguiente versión | **`4.4.0`** (el minor exige las tres condiciones del [ADR 0069](adr/0069-release-policy.md): capacidad de sistema ≥ 70 %, `E1` cerrado y `ttft` < 150 ms con la cascada ≤ 25 tok) |
 | Fuente de la versión | `[workspace.package] version` de `Cargo.toml` |

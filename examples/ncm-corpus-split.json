@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 746,
+    "train": 750,
     "validacion": 81,
     "test": 16
   },
@@ -862,6 +862,11 @@
       "ruta": "docs/adr/0202-budget-priority.md",
       "sha256": "c824dd8b9c532a31ee9b79bad004b0754e9144963febf3633e28ce969df9135b",
       "cubo": 5
+    },
+    {
+      "ruta": "docs/adr/0203-release-decision.md",
+      "sha256": "d4d604408df5271c3b77e5b18bed84f0363ced8283d77770e0f2a4e8bbe346ee",
+      "cubo": 11
     },
     {
       "ruta": "docs/adr/README.md",
@@ -2240,7 +2245,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v93.md",
-      "sha256": "583762c0758f93fda80b8bd79ea92bc59c1ffb52d801986374c371cc6f276907",
+      "sha256": "beefecae01bd6a7e87254a9252dcd998b00a1315dd4106c2e6769128f459e73a",
       "cubo": 38
     },
     {
@@ -2919,6 +2924,11 @@
       "cubo": 42
     },
     {
+      "ruta": "docs/operations/fase-9-closures-v93.md",
+      "sha256": "4f48d283e3aac7bac4e5edcc75b96b313b777f83b6556e6c9cbd3ac8acf0f9ee",
+      "cubo": 94
+    },
+    {
       "ruta": "docs/operations/formato-corto-v91.md",
       "sha256": "67bbd403b0eb0a76c1df5cc393482a702fa0bf14f6eee938cf75309938fcf681",
       "cubo": 94
@@ -3314,6 +3324,11 @@
       "cubo": 36
     },
     {
+      "ruta": "docs/operations/prompt93-final.md",
+      "sha256": "fa0021adadcd3cffef7553d969e53479b29db8d738999fe43132f7b5cc66253a",
+      "cubo": 8
+    },
+    {
       "ruta": "docs/operations/protocolo-latencia-v92.md",
       "sha256": "8e74e5e385c2bd8eac87a2542e484f81f4e27ca80563334250018ea47c1196f4",
       "cubo": 12
@@ -3432,6 +3447,11 @@
       "ruta": "docs/operations/techo-v92.md",
       "sha256": "fc22b0ac59385bd5b31e491b92e9dc2573574de2b4657b92a7dc4bb6a6c1f9a2",
       "cubo": 4
+    },
+    {
+      "ruta": "docs/operations/techo-v93.md",
+      "sha256": "37cdc0a488febad201ea53dc098b222d647b8dbc00174f028030f62495af9476",
+      "cubo": 65
     },
     {
       "ruta": "docs/operations/threshold-ceilings.md",

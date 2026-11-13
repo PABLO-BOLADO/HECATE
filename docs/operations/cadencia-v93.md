@@ -34,7 +34,7 @@ donde son 125. Por eso el cuarto no se escribe: se deriva.
 | **Fase 6** | 8 | el ítem compuesto y la deuda `V90-4` | 8,0 | 1,5 | ver libro | — |
 | **Fase 7** | 8 | capacidad, ejes y tablero | 7,0 | 1,5 | ver libro | — |
 | **Fase 8** | 8 | auditoría de conclusiones y huecos | 6,0 | 1,5 | ver libro | — |
-| **Fase 9** | 7 | techo, hardware y la decisión de release | 6,0 | — | — | — |
+| **Fase 9** | 7 | techo, hardware y la decisión de release | 6,0 | 1,5 | ver libro | — |
 
 **El guion `—` en `sha` y `real_h` no es un hueco tapado: es una fase que no ha empezado.** Se rellena
 al cerrarla, con el sha del commit que la publica y las horas medidas, y `check-constancia.py` es quien
