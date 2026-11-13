@@ -31,7 +31,7 @@
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige.",
  "nota_hallazgo_ledger": "El §5 y el T3 del prompt 95 mandan `estado-ronda.py --iniciar 95 --fases 10 --tickets 86` y `--hecho`. Ese script es de SOLO LECTURA y no acepta argumentos: su main() solo mira `--ronda` y `--json`. Es el mismo comando inexistente que la ronda 94 documento en su propio libro, y por eso esta vez el generador queda en el arbol: `scripts/inicia-ledger-v95.py`.",
  "nota_de_conteo": "`--fases 10` del prompt y las diez fases enumeradas coinciden: 0 a 9. La suma de los rangos da 8+8+8+10+12+10+10+10+4+6 = 86, que es `tickets_declarados`.",
- "siguiente_fase": 3,
+ "siguiente_fase": 4,
  "cerrada": false,
  "fases": [
   {
@@ -112,13 +112,13 @@
     "T33",
     "T34"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "verificado_con": "python scripts/check-fase.py 3",
    "est_h": 10.0,
    "generaciones": 140,
-   "sha": "",
-   "real_h": null
+   "sha": "1d6d5b7",
+   "real_h": 1.5
   },
   {
    "id": 4,
@@ -472,7 +472,7 @@
    "id": "T25",
    "fase": 3,
    "titulo": "El presupuesto de la ronda (R124/R157/R166)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
@@ -481,7 +481,7 @@
    "id": "T26",
    "fase": 3,
    "titulo": "Sellar los dos bancos ciegos antes de medir (R72)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
@@ -490,7 +490,7 @@
    "id": "T27",
    "fase": 3,
    "titulo": "Escribir scripts/measure-eje-v95.py",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
@@ -499,7 +499,7 @@
    "id": "T28",
    "fase": 3,
    "titulo": "Medir: 140 generaciones",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
@@ -508,7 +508,7 @@
    "id": "T29",
    "fase": 3,
    "titulo": "La prueba binomial, de dos colas",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
@@ -517,7 +517,7 @@
    "id": "T30",
    "fase": 3,
    "titulo": "Publicar examples/eje-capacidad-v95.json",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
@@ -526,7 +526,7 @@
    "id": "T31",
    "fase": 3,
    "titulo": "Contrastar P7",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
@@ -535,7 +535,7 @@
    "id": "T32",
    "fase": 3,
    "titulo": "Si p >= 0,05, el eje se declara no medible con su precio",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
@@ -544,7 +544,7 @@
    "id": "T33",
    "fase": 3,
    "titulo": "ADR 0211 · el cambio de instrumento del eje (R14)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
@@ -553,7 +553,7 @@
    "id": "T34",
    "fase": 3,
    "titulo": "Cerrar H2 con el presupuesto ejecutado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v95.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 1.0
