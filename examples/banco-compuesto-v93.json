@@ -1,0 +1,912 @@
+{
+  "generado_por": "scripts/analiza-compuesto-v93.py",
+  "regla": "R95 + R106 + R72 + R123 · un banco re-medido con el contrato nuevo",
+  "contrato": {
+    "_que_es": "El contrato de generacion de la ronda 93: TRES parametros, no uno. R154 y ADR 0199.",
+    "_por_que": "La ronda 92 declaro la instruccion con huella y dejo fuera `max_tokens` y la plantilla. El segundo es el que trunca: un tope bajo no devuelve error, devuelve una respuesta a medias, y el arnes la puntua como respuesta.",
+    "_sitio_unico": "examples/instruccion-sistema.txt",
+    "instruccion": "Responde de forma breve y directa.",
+    "instruccion_ausente": false,
+    "sha256_instruccion": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
+    "bytes_instruccion": 34,
+    "max_tokens": 512,
+    "max_tokens_anterior": 96,
+    "plantilla": "completion-crudo",
+    "plantilla_detalle": "El arnes manda `prompt` crudo a /v1/completions, sin plantilla de chat: la instruccion la aplica el binario, no el cliente. Dos plantillas distintas son dos sistemas distintos aunque compartan instruccion, y por eso la plantilla es un parametro.",
+    "sha256_conjunto": "8e8674e0419f2673f97617b64829b590406187d94c6baecc7d742438aa8e444f",
+    "_conjunto_canonico": {
+      "instruccion": "Responde de forma breve y directa.",
+      "max_tokens": 512,
+      "plantilla": "completion-crudo"
+    },
+    "_como_se_deriva_el_tope": "El brazo «sin_instruccion» trunco el 99.29 % de sus respuestas con un tope de 96 (senal binaria: tokens >= max_tokens). Con 256 el mismo brazo seguia truncando el 65,38 % (26 medidas), asi que el tope va al techo del producto: 512 = MAX_TOKENS_CAP. Por encima, el binario acota la peticion y no la atiende: medir mas arriba seria medir una configuracion que no se puede ejecutar.",
+    "tope_es_el_techo_del_binario": true,
+    "_lo_que_el_binario_no_dice": "`finish_reason` no aparece ni una vez en ingress.rs: el binario NO publica por que paro. El truncamiento se infiere de `tokens >= max_tokens`, que es exacto para «llego al tope» y conservador para el caso raro de una respuesta que acaba justo ahi.",
+    "truncamiento_de_la_ronda_92": {
+      "con_instruccion": {
+        "n": 140,
+        "truncadas": 13,
+        "porcentaje": 9.29,
+        "tope": 96,
+        "comparable": true
+      },
+      "sin_instruccion": {
+        "n": 140,
+        "truncadas": 139,
+        "porcentaje": 99.29,
+        "tope": 96,
+        "comparable": false
+      }
+    },
+    "_umbral_de_comparabilidad": 20.0,
+    "ronda_de_declaracion": 93,
+    "consumidores": [
+      {
+        "nombre": "arnes",
+        "ruta": "scripts/measure-banco-v93.py",
+        "como": "lee los tres parametros del contrato y publica tokens de cada respuesta"
+      },
+      {
+        "nombre": "binario",
+        "ruta": "crates/core/hecate-node/src/ingress.rs",
+        "como": "include_str! de la instruccion y `max_tokens` acotado a MAX_TOKENS_CAP"
+      }
+    ]
+  },
+  "volcado": {
+    "fichero": "compuesto-v93-b1.json",
+    "sha256_recalculable": "5e6d69f3acacb130c4e17c262a608bdb337adc65e548c5cc8443e735acb9f98f",
+    "filas": 234,
+    "filas_utiles": 234,
+    "filas_con_error": 0,
+    "piezas": 39,
+    "celdas": [
+      "llama-3.2-3b",
+      "qwen2.5-0.5b",
+      "qwen2.5-3b",
+      "qwen2.5-coder-0.5b",
+      "smollm2-135m",
+      "smollm2-360m"
+    ],
+    "generaciones": 234,
+    "truncadas": 26,
+    "porcentaje_truncado": 11.11
+  },
+  "banco": {
+    "nombre": "composite-bank-v78-p1.json",
+    "tareas_medidas": 61,
+    "tareas_del_banco": 61,
+    "seleccion": 4,
+    "consenso": 5,
+    "verificacion": 6,
+    "resueltas_con_2_o_mas_celulas": 4,
+    "componen": 23,
+    "test_de_signos_verificacion": {
+      "a_favor": 2,
+      "en_contra": 0,
+      "discordantes": 2,
+      "p_una_cola": 0.25,
+      "p_dos_colas": 0.5,
+      "confirma": false
+    },
+    "por_tarea": [
+      {
+        "tarea": "X-002",
+        "requiere": [
+          "codigo",
+          "conocimiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-003",
+        "requiere": [
+          "codigo",
+          "conocimiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-004",
+        "requiere": [
+          "codigo",
+          "conocimiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-006",
+        "requiere": [
+          "codigo",
+          "conocimiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-008",
+        "requiere": [
+          "codigo",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-010",
+        "requiere": [
+          "codigo",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 3
+      },
+      {
+        "tarea": "X-011",
+        "requiere": [
+          "codigo",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-012",
+        "requiere": [
+          "codigo",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 5
+      },
+      {
+        "tarea": "X-014",
+        "requiere": [
+          "codigo",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": true,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": true,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-016",
+        "requiere": [
+          "codigo",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 6
+      },
+      {
+        "tarea": "X-017",
+        "requiere": [
+          "codigo",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": true,
+        "resuelta_consenso": true,
+        "resuelta_verificacion": true,
+        "compone": true,
+        "celulas_usadas": 6
+      },
+      {
+        "tarea": "X-018",
+        "requiere": [
+          "codigo",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 5
+      },
+      {
+        "tarea": "X-020",
+        "requiere": [
+          "codigo",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-021",
+        "requiere": [
+          "codigo",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 3
+      },
+      {
+        "tarea": "X-022",
+        "requiere": [
+          "codigo",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-023",
+        "requiere": [
+          "codigo",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-024",
+        "requiere": [
+          "codigo",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 4
+      },
+      {
+        "tarea": "X-026",
+        "requiere": [
+          "codigo",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": true,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-028",
+        "requiere": [
+          "codigo",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-029",
+        "requiere": [
+          "codigo",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 6
+      },
+      {
+        "tarea": "X-031",
+        "requiere": [
+          "conocimiento",
+          "creatividad"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-032",
+        "requiere": [
+          "conocimiento",
+          "creatividad"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-033",
+        "requiere": [
+          "conocimiento",
+          "creatividad"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-034",
+        "requiere": [
+          "conocimiento",
+          "creatividad"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-036",
+        "requiere": [
+          "conocimiento",
+          "creatividad"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-037",
+        "requiere": [
+          "conocimiento",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-039",
+        "requiere": [
+          "conocimiento",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-040",
+        "requiere": [
+          "conocimiento",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 3
+      },
+      {
+        "tarea": "X-042",
+        "requiere": [
+          "conocimiento",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-043",
+        "requiere": [
+          "creatividad",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-045",
+        "requiere": [
+          "creatividad",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-046",
+        "requiere": [
+          "creatividad",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 3
+      },
+      {
+        "tarea": "X-047",
+        "requiere": [
+          "creatividad",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-048",
+        "requiere": [
+          "creatividad",
+          "depuracion"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-049",
+        "requiere": [
+          "creatividad",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 6
+      },
+      {
+        "tarea": "X-050",
+        "requiere": [
+          "creatividad",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-052",
+        "requiere": [
+          "creatividad",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": true,
+        "resuelta_consenso": true,
+        "resuelta_verificacion": true,
+        "compone": true,
+        "celulas_usadas": 6
+      },
+      {
+        "tarea": "X-054",
+        "requiere": [
+          "creatividad",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": true,
+        "resuelta_verificacion": true,
+        "compone": true,
+        "celulas_usadas": 5
+      },
+      {
+        "tarea": "X-056",
+        "requiere": [
+          "creatividad",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 3
+      },
+      {
+        "tarea": "X-057",
+        "requiere": [
+          "creatividad",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-058",
+        "requiere": [
+          "creatividad",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": true,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": true,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-060",
+        "requiere": [
+          "creatividad",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 4
+      },
+      {
+        "tarea": "X-061",
+        "requiere": [
+          "creatividad",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-062",
+        "requiere": [
+          "creatividad",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-063",
+        "requiere": [
+          "creatividad",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-064",
+        "requiere": [
+          "creatividad",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-066",
+        "requiere": [
+          "creatividad",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": true,
+        "resuelta_verificacion": true,
+        "compone": true,
+        "celulas_usadas": 5
+      },
+      {
+        "tarea": "X-067",
+        "requiere": [
+          "depuracion",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 6
+      },
+      {
+        "tarea": "X-070",
+        "requiere": [
+          "depuracion",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 5
+      },
+      {
+        "tarea": "X-071",
+        "requiere": [
+          "depuracion",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 6
+      },
+      {
+        "tarea": "X-072",
+        "requiere": [
+          "depuracion",
+          "matematicas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 5
+      },
+      {
+        "tarea": "X-073",
+        "requiere": [
+          "depuracion",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-075",
+        "requiere": [
+          "depuracion",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-076",
+        "requiere": [
+          "depuracion",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-077",
+        "requiere": [
+          "depuracion",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-078",
+        "requiere": [
+          "depuracion",
+          "razonamiento"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 5
+      },
+      {
+        "tarea": "X-079",
+        "requiere": [
+          "depuracion",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-081",
+        "requiere": [
+          "depuracion",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-082",
+        "requiere": [
+          "depuracion",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": false,
+        "celulas_usadas": 1
+      },
+      {
+        "tarea": "X-083",
+        "requiere": [
+          "depuracion",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 6
+      },
+      {
+        "tarea": "X-084",
+        "requiere": [
+          "depuracion",
+          "uso_herramientas"
+        ],
+        "celulas_con_respuesta": 6,
+        "resuelta_seleccion": false,
+        "resuelta_consenso": false,
+        "resuelta_verificacion": false,
+        "compone": true,
+        "celulas_usadas": 5
+      }
+    ]
+  },
+  "comparacion": {
+    "estadistico": "`acierta()` sobre las respuestas compuestas: la misma funcion, el mismo banco, la misma interseccion. Solo cambia el contrato de generacion",
+    "contrato_viejo": {
+      "tope": 96,
+      "volcado": "emergence-raw-v2.json",
+      "seleccion": 6,
+      "consenso": 6,
+      "verificacion": 8
+    },
+    "contrato_nuevo": {
+      "tope": 512,
+      "volcado": "compuesto-v93-b1.json",
+      "seleccion": 4,
+      "consenso": 5,
+      "verificacion": 6
+    },
+    "delta_verificacion": -2,
+    "delta_seleccion": -2,
+    "no_comparable": {
+      "tejido_resuelve_publicado": 7,
+      "p_binomial_publicado": 0.007812,
+      "por_que": "salen de la nota del juez de la ronda 78, no de `acierta()`. Compararlos con `verificacion` seria comparar dos estadisticos, y el numero subiria sin que nada mejorase: es la leccion de la ronda 78"
+    }
+  }
+}

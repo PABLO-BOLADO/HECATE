@@ -1,0 +1,888 @@
+{
+  "generado_por": "scripts/diagnostico-comparador-v93.py",
+  "regla": "R111 + R123 · que mide el comparador publicado, y por que el signo cambia",
+  "generaciones": 0,
+  "banco": "composite-bank-v78-p1.json",
+  "tareas_del_item": 61,
+  "comparadores": {
+    "A_publicado": "`acierta()`: si las dos traen cifras, manda la ULTIMA cifra y no cae a contencion",
+    "B_contencion": "la referencia aparece en el texto, sin mirar cifras"
+  },
+  "volcados": {
+    "tope 96 (ronda 89)": {
+      "fichero": "emergence-raw-v2.json",
+      "tareas": 61,
+      "A_publicado": 8,
+      "B_contencion": 0,
+      "B_si_A_no": 0,
+      "longitud_media": 193.59,
+      "por_tarea": [
+        {
+          "tarea": "X-002",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 263
+        },
+        {
+          "tarea": "X-003",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 187
+        },
+        {
+          "tarea": "X-004",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 227
+        },
+        {
+          "tarea": "X-006",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 86
+        },
+        {
+          "tarea": "X-008",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 354
+        },
+        {
+          "tarea": "X-010",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 697
+        },
+        {
+          "tarea": "X-011",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 527
+        },
+        {
+          "tarea": "X-012",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 174
+        },
+        {
+          "tarea": "X-014",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 214
+        },
+        {
+          "tarea": "X-016",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 191
+        },
+        {
+          "tarea": "X-017",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 322
+        },
+        {
+          "tarea": "X-018",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 303
+        },
+        {
+          "tarea": "X-020",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 214
+        },
+        {
+          "tarea": "X-021",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 152
+        },
+        {
+          "tarea": "X-022",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 191
+        },
+        {
+          "tarea": "X-023",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 136
+        },
+        {
+          "tarea": "X-024",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 149
+        },
+        {
+          "tarea": "X-026",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 214
+        },
+        {
+          "tarea": "X-028",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 193
+        },
+        {
+          "tarea": "X-029",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 309
+        },
+        {
+          "tarea": "X-031",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 98
+        },
+        {
+          "tarea": "X-032",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 56
+        },
+        {
+          "tarea": "X-033",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 126
+        },
+        {
+          "tarea": "X-034",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 117
+        },
+        {
+          "tarea": "X-036",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 66
+        },
+        {
+          "tarea": "X-037",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 261
+        },
+        {
+          "tarea": "X-039",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 134
+        },
+        {
+          "tarea": "X-040",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 158
+        },
+        {
+          "tarea": "X-042",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 74
+        },
+        {
+          "tarea": "X-043",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 296
+        },
+        {
+          "tarea": "X-045",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 184
+        },
+        {
+          "tarea": "X-046",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 198
+        },
+        {
+          "tarea": "X-047",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 275
+        },
+        {
+          "tarea": "X-048",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 81
+        },
+        {
+          "tarea": "X-049",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 76
+        },
+        {
+          "tarea": "X-050",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 7
+        },
+        {
+          "tarea": "X-052",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 81
+        },
+        {
+          "tarea": "X-054",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 74
+        },
+        {
+          "tarea": "X-056",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 337
+        },
+        {
+          "tarea": "X-057",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 88
+        },
+        {
+          "tarea": "X-058",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 81
+        },
+        {
+          "tarea": "X-060",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 328
+        },
+        {
+          "tarea": "X-061",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 273
+        },
+        {
+          "tarea": "X-062",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 7
+        },
+        {
+          "tarea": "X-063",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 90
+        },
+        {
+          "tarea": "X-064",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 83
+        },
+        {
+          "tarea": "X-066",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 67
+        },
+        {
+          "tarea": "X-067",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 222
+        },
+        {
+          "tarea": "X-070",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 369
+        },
+        {
+          "tarea": "X-071",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 256
+        },
+        {
+          "tarea": "X-072",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 119
+        },
+        {
+          "tarea": "X-073",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 232
+        },
+        {
+          "tarea": "X-075",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 99
+        },
+        {
+          "tarea": "X-076",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 122
+        },
+        {
+          "tarea": "X-077",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 260
+        },
+        {
+          "tarea": "X-078",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 459
+        },
+        {
+          "tarea": "X-079",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 216
+        },
+        {
+          "tarea": "X-081",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 101
+        },
+        {
+          "tarea": "X-082",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 124
+        },
+        {
+          "tarea": "X-083",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 243
+        },
+        {
+          "tarea": "X-084",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 168
+        }
+      ]
+    },
+    "tope 512 (ronda 93)": {
+      "fichero": "compuesto-v93-b1.json",
+      "tareas": 61,
+      "A_publicado": 6,
+      "B_contencion": 0,
+      "B_si_A_no": 0,
+      "longitud_media": 923.31,
+      "por_tarea": [
+        {
+          "tarea": "X-002",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 193
+        },
+        {
+          "tarea": "X-003",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 187
+        },
+        {
+          "tarea": "X-004",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 227
+        },
+        {
+          "tarea": "X-006",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 128
+        },
+        {
+          "tarea": "X-008",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 284
+        },
+        {
+          "tarea": "X-010",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 3016
+        },
+        {
+          "tarea": "X-011",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 2880
+        },
+        {
+          "tarea": "X-012",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 2790
+        },
+        {
+          "tarea": "X-014",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 144
+        },
+        {
+          "tarea": "X-016",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 191
+        },
+        {
+          "tarea": "X-017",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 237
+        },
+        {
+          "tarea": "X-018",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 407
+        },
+        {
+          "tarea": "X-020",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 144
+        },
+        {
+          "tarea": "X-021",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 527
+        },
+        {
+          "tarea": "X-022",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 191
+        },
+        {
+          "tarea": "X-023",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 186
+        },
+        {
+          "tarea": "X-024",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 149
+        },
+        {
+          "tarea": "X-026",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 144
+        },
+        {
+          "tarea": "X-028",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 193
+        },
+        {
+          "tarea": "X-029",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 224
+        },
+        {
+          "tarea": "X-031",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 98
+        },
+        {
+          "tarea": "X-032",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 3416
+        },
+        {
+          "tarea": "X-033",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 126
+        },
+        {
+          "tarea": "X-034",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 117
+        },
+        {
+          "tarea": "X-036",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 66
+        },
+        {
+          "tarea": "X-037",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 454
+        },
+        {
+          "tarea": "X-039",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 562
+        },
+        {
+          "tarea": "X-040",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 3152
+        },
+        {
+          "tarea": "X-042",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 74
+        },
+        {
+          "tarea": "X-043",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 3830
+        },
+        {
+          "tarea": "X-045",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 2982
+        },
+        {
+          "tarea": "X-046",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 1988
+        },
+        {
+          "tarea": "X-047",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 2931
+        },
+        {
+          "tarea": "X-048",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 3123
+        },
+        {
+          "tarea": "X-049",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 76
+        },
+        {
+          "tarea": "X-050",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 7
+        },
+        {
+          "tarea": "X-052",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 81
+        },
+        {
+          "tarea": "X-054",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 88
+        },
+        {
+          "tarea": "X-056",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 1713
+        },
+        {
+          "tarea": "X-057",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 2972
+        },
+        {
+          "tarea": "X-058",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 81
+        },
+        {
+          "tarea": "X-060",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 214
+        },
+        {
+          "tarea": "X-061",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 271
+        },
+        {
+          "tarea": "X-062",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 1796
+        },
+        {
+          "tarea": "X-063",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 2373
+        },
+        {
+          "tarea": "X-064",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 83
+        },
+        {
+          "tarea": "X-066",
+          "celulas": 6,
+          "A_publicado": true,
+          "B_contencion": false,
+          "longitud": 67
+        },
+        {
+          "tarea": "X-067",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 222
+        },
+        {
+          "tarea": "X-070",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 576
+        },
+        {
+          "tarea": "X-071",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 246
+        },
+        {
+          "tarea": "X-072",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 119
+        },
+        {
+          "tarea": "X-073",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 3241
+        },
+        {
+          "tarea": "X-075",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 3061
+        },
+        {
+          "tarea": "X-076",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 1804
+        },
+        {
+          "tarea": "X-077",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 260
+        },
+        {
+          "tarea": "X-078",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 398
+        },
+        {
+          "tarea": "X-079",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 627
+        },
+        {
+          "tarea": "X-081",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 101
+        },
+        {
+          "tarea": "X-082",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 124
+        },
+        {
+          "tarea": "X-083",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 233
+        },
+        {
+          "tarea": "X-084",
+          "celulas": 6,
+          "A_publicado": false,
+          "B_contencion": false,
+          "longitud": 127
+        }
+      ]
+    }
+  },
+  "lectura": "La solucion esperada de una tarea compuesta es texto + numero, y su ultima cifra es la de la ultima pieza. Con A, `verificacion` cuenta «la ultima pieza termino con la cifra correcta». Con B, la contencion da 0 en los dos volcados: la referencia nunca aparece literalmente. El descenso de 8 a 6 se lee con las dos columnas delante."
+}

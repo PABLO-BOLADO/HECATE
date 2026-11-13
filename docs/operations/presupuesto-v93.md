@@ -52,7 +52,10 @@ Se escribe como lista y el reparto declarado sigue siendo el de §1.
 - **Fase 1** — 0 de 0. Código y documentos.
 - **Fase 2** — 0 de 0. Corrige una constante y una división.
 - **Fase 3** — **175 de 175. Desvío 0.** 140 del brazo sin instrucción más 35 de la cola del otro.
-- **Fases 4–9** — pendientes. Solo la 5 tiene presupuesto (244); el resto está declarado en cero.
+- **Fase 4** — 0 de 0. Lee del árbol: tres artefactos y dos A/B sobre tareas comunes.
+- **Fase 5** — **234 de 244. Desvío −10.** 39 piezas × 6 celdas del banco que da la base. Las 10 de
+  margen no se gastan: el banco no tiene más piezas. Los otros tres bancos cuestan 798 y no caben.
+- **Fases 6–9** — pendientes. Declaradas en cero; recalculan desde los artefactos de la fase 5.
 
 **La fase 3 se gastó entera y sin desvío, aunque se interrumpió una vez.** La sesión se suspendió tras
 26 generaciones con el tope en 256. Se resolvió sin gastar de más: la evidencia de esas 26 se conservó
