@@ -28,7 +28,7 @@
   7
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
- "siguiente_fase": 7,
+ "siguiente_fase": 8,
  "fases": [
   {
    "id": 0,
@@ -188,12 +188,12 @@
     "T68",
     "T69"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 7 && python scripts/check-constancia.py",
    "est_h": 6.75,
-   "real_h": null,
-   "sha": null
+   "real_h": 1.5,
+   "sha": "27ff67b"
   },
   {
    "id": 8,
@@ -789,72 +789,72 @@
    "id": "T62",
    "fase": 7,
    "titulo": "La capacidad de la ronda, medida contra la base de R38",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 7",
+   "comando": "python scripts/check-fase.py 7",
    "estimado_h": 1.0
   },
   {
    "id": "T63",
    "fase": 7,
    "titulo": "Los cuatro ejes con su resolucion declarada",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 7",
+   "comando": "python scripts/check-fase.py 7",
    "estimado_h": 1.0
   },
   {
    "id": "T64",
    "fase": 7,
    "titulo": "Coherencia sigue retirada por su control, y se dice",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 7",
+   "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.5
   },
   {
    "id": "T65",
    "fase": 7,
    "titulo": "La manifestacion de los cuatro ejes",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 7",
+   "comando": "python scripts/check-fase.py 7",
    "estimado_h": 1.0
   },
   {
    "id": "T66",
    "fase": 7,
    "titulo": "El tablero por margen x antiguedad, recalculado",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 7",
+   "comando": "python scripts/check-fase.py 7",
    "estimado_h": 1.0
   },
   {
    "id": "T67",
    "fase": 7,
    "titulo": "RONDA_ACTUAL a 93 y la antiguedad de todas las fuentes",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 7",
+   "comando": "python scripts/check-fase.py 7",
    "estimado_h": 1.0
   },
   {
    "id": "T68",
    "fase": 7,
    "titulo": "El techo de R38 con la cifra de hoy, no con la de la ronda 92",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 7",
+   "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.75
   },
   {
    "id": "T69",
    "fase": 7,
    "titulo": "El acta de la fase",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 7",
+   "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.5
   },
   {
