@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 770,
-    "validacion": 83,
+    "train": 774,
+    "validacion": 84,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "718d527765c0d8998b78234293bfd429845534bebf06745d91fd9bd99eebd873",
+      "sha256": "fb006378d51cd77e7bafe7eaff7dcc7acaa990b1f695684679c67cd554f2da22",
       "cubo": 21
     },
     {
@@ -884,8 +884,13 @@
       "cubo": 27
     },
     {
+      "ruta": "docs/adr/0208-la-nota-se-paga-en-estructura.md",
+      "sha256": "45fabee43926bcdd27ee05602c5f5321c5949b39ba445a3021c5951f029a065a",
+      "cubo": 26
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "c7f3db8c0cffd2621e95803e7c3491a7866f9b22a8f23c27a30b87e09f111ef1",
+      "sha256": "3de9baff76ce7e7cc3fcc2496efaca3c2ac9b03e1b05fae9f4c474719728245c",
       "cubo": 0
     },
     {
@@ -2569,6 +2574,11 @@
       "cubo": 17
     },
     {
+      "ruta": "docs/operations/fase-0-closures-v95.md",
+      "sha256": "c3d10b3abf614c0a690740c3835f881ed3fb940393e7637ed82c2fdd699f5424",
+      "cubo": 35
+    },
+    {
       "ruta": "docs/operations/fase-0-v41.md",
       "sha256": "6279fe88f4e1e5a70c63fd725b98d45716dc8757bf0d79af2e8c2cb6d8e8cdc6",
       "cubo": 79
@@ -3409,6 +3419,11 @@
       "cubo": 47
     },
     {
+      "ruta": "docs/operations/prompt95-baseline.md",
+      "sha256": "7170b8b6b784584e9c1c5b151e85d551da4d547a4076e655d79cf07138620de0",
+      "cubo": 26
+    },
+    {
       "ruta": "docs/operations/protocolo-latencia-v92.md",
       "sha256": "8e74e5e385c2bd8eac87a2542e484f81f4e27ca80563334250018ea47c1196f4",
       "cubo": 12
@@ -3432,6 +3447,11 @@
       "ruta": "docs/operations/reglas-p94.md",
       "sha256": "1d5207bed1d0fa9418c78ffc9949045fbecfb1431e734fdf739b28d79e49e5da",
       "cubo": 18
+    },
+    {
+      "ruta": "docs/operations/reglas-p95.md",
+      "sha256": "2bd7d3773d94cce51589d228908d85ec477b5f63b82f07f1a993a52d39ba96d8",
+      "cubo": 14
     },
     {
       "ruta": "docs/operations/reglas-que-gobiernan-v91.md",
@@ -3850,7 +3870,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "0e5307d562b3fde01e02174084494b3185dd94aa16e3aa622c7fdaec84b32e94",
+      "sha256": "40d8f43651aee18a804e809b371ad5d93e3db5fd44b992067ac469d3ffd882ea",
       "cubo": 28
     },
     {
@@ -4171,6 +4191,11 @@
       "cubo": 87
     },
     {
+      "ruta": "docs/operations/desacuerdo-p95.md",
+      "sha256": "c00055828f4b5ddc148e051db360e56a46ea6da254d8e0528c1efd91cec7110d",
+      "cubo": 80
+    },
+    {
       "ruta": "docs/operations/docker-lab-v2.md",
       "sha256": "ebfea007f8f766dd3e51269e2d5ddc403f804c01db404092df1bea27705b44c9",
       "cubo": 82
@@ -4262,7 +4287,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "2f84616c3a52ad0173c0f1b88c6b94db6ca6007b27cb729343021b0fa1bcb301",
+      "sha256": "a8e818f854122e7dd37d34d762d8bca4a7cf953f48b7012321b9a3b9e0989e72",
       "cubo": 89
     },
     {

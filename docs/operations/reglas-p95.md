@@ -9,22 +9,20 @@
 
 | qué | cuántas |
 | --- | ---: |
-| números de regla distintos en el árbol | **125** |
-| con etiqueta `regla N · título` | **121** |
-| ejecuciones `regla_con_hueco` en `verify.sh` | **44** |
+| números de regla distintos en el árbol | **126** |
+| con etiqueta `regla N · título` | **122** |
+| ejecuciones `regla_con_hueco` en `verify.sh` | **43** |
 | enumeradas en el §3 del prompt 95 | **120** |
-| **de esas, con control en la puerta** | **111** |
-| **de esas, solo en prosa (sin control)** | **9** |
-| de esas, ausentes del árbol | **0** |
-| **omitidas por el prompt** | **19** |
+| **de esas, con control en la puerta** | **108** |
+| **de esas, sin control en la puerta** | **12** |
+| **omitidas por el prompt** | **20** |
 | nuevas de esta ronda (R163-R166) | **4** |
 
 **Hallazgo del T4, y no es cosmético:** de las reglas que el prompt enumera,
-**9 no se ejecutan en ningún script** —solo las citan ADRs—, lo que
+**12 no las ejecuta la puerta** y solo las citan ADRs u otros
 R145 prohíbe («una regla que no gobierna se ejecuta o se retira»). Son:
-**R12, R42, R99, R100, R101, R102, R103, R104, R108**. Quedan como deuda con dueño en el traspaso
-(fase 7), **no se arreglan en esta fase**: arreglarlas es escribir **9** comprobaciones y
-esta ronda tiene un presupuesto de generación, no de ingeniería de controles.
+**R12, R15, R36, R42, R99, R100, R101, R102, R103, R104, R108, R109**. Quedan como deuda con dueño en el
+traspaso (fase 7), **no se arreglan en esta fase**: arreglarlas es escribir **12** comprobaciones y esta ronda tiene un presupuesto de generación, no de ingeniería de controles.
 
 **El número que tiene que subir cuando se añade una regla es el de comprobaciones que
 imprime `check-rules.py`, no el de números distintos.** T7 lo comprueba rompiendo el
@@ -39,13 +37,13 @@ duplicada hizo que la regla nueva **no se ejecutara** y el recuento no subiera.
 | **R1** | cero stubs | registro | sí |
 | **R2** | cero CI en la nube | registro | sí |
 | **R3** | A/B intercalado | registro | sí |
-| **R12** | *(sin etiqueta en el registro)* | **solo_prosa** | sí |
+| **R12** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
 | **R14** | *(sin etiqueta en el registro)* | puerta | sí |
-| **R15** | *(sin etiqueta en el registro)* | otro_script | sí |
+| **R15** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
 | **R21** | *(sin etiqueta en el registro)* | puerta | sí |
-| **R36** | *(sin etiqueta en el registro)* | otro_script | sí |
+| **R36** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
 | **R41** | *(sin etiqueta en el registro)* | puerta | sí |
-| **R42** | *(sin etiqueta en el registro)* | **solo_prosa** | sí |
+| **R42** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
 | **R44** | *(sin etiqueta en el registro)* | puerta | sí |
 | **R46** | umbral imposible renegociado | registro | sí |
 | **R47** | calentamiento obligatorio | registro | sí |
@@ -91,17 +89,17 @@ duplicada hizo que la regla nueva **no se ejecutara** y el recuento no subiera.
 | **R96** | juez de correccion | registro | sí |
 | **R97** | diagnostico antes de atacar | registro | sí |
 | **R98** | errata publicada | registro | sí |
-| **R99** | *(sin etiqueta en el registro)* | **solo_prosa** | sí |
-| **R100** | *(sin etiqueta en el registro)* | **solo_prosa** | sí |
-| **R101** | *(sin etiqueta en el registro)* | **solo_prosa** | sí |
-| **R102** | *(sin etiqueta en el registro)* | **solo_prosa** | sí |
-| **R103** | *(sin etiqueta en el registro)* | **solo_prosa** | sí |
-| **R104** | *(sin etiqueta en el registro)* | **solo_prosa** | sí |
+| **R99** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
+| **R100** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
+| **R101** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
+| **R102** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
+| **R103** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
+| **R104** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
 | **R105** | sintesis por tipo | registro | sí |
 | **R106** | la ablacion decide | registro | sí |
 | **R107** | efecto en los dos bancos | registro | sí |
-| **R108** | *(sin etiqueta en el registro)* | **solo_prosa** | sí |
-| **R109** | *(sin etiqueta en el registro)* | otro_script | sí |
+| **R108** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
+| **R109** | *(sin etiqueta en el registro)* | **sin_control_mecanico** | sí |
 | **R110** | *(sin etiqueta en el registro)* | puerta | sí |
 | **R111** | el juez lee la respuesta final | registro | sí |
 | **R112** | composicion por pasos | registro | sí |
@@ -183,6 +181,7 @@ comprobación no se añade (sería un control que existe y no gobierna).
 | **R79** | cobertura por coste | el tejido contra la mejor célula, por categoría |
 | **R80** | coherencia medida | el denominador del cociente, declarado |
 | **R81** | versatilidad medida | la resolución del eje, declarada |
+| **R163** | la cola de latencia se publica | comprobación del registro |
 
 ## 4 · Las cuatro nuevas (R163-R166)
 
@@ -200,8 +199,8 @@ del prompt.
 
 ## 5 · El recuento, y el aviso
 
-El árbol tiene **125** números de regla distintos y **121**
-etiquetas; `verify.sh` ejecuta **44** comprobaciones por `regla_con_hueco` y
+El árbol tiene **126** números de regla distintos y **122**
+etiquetas; `verify.sh` ejecuta **43** comprobaciones por `regla_con_hueco` y
 las literales. **El número de comprobaciones es el que manda**, y es el que T7 rompe.
 
 **Aviso heredado de la ronda 94:** una bandera de `regla_con_hueco` **duplicada** hace

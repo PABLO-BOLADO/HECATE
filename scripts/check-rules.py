@@ -6891,6 +6891,57 @@ COMPROBACIONES_PRESUPUESTO_REPARTIDO_R157 = (
 )
 COMPROBACIONES_CONCLUSION_R158 = (("regla 158 · conclusion reabierta", _conclusion_reabierta),)
 COMPROBACIONES_CIFRA_UNICA_R161 = (("regla 161 · una sola cifra en el canonico", _cifra_unica),)
+
+
+def _item_con_cola() -> bool:
+    """R163: todo artefacto de latencia publica p50 **y** p95 por categoria, con la cola etiquetada.
+
+    El item `latencia_p50` se llama p50 y mide el percentil 50: 940,4 ms contra una meta de 1430,
+    saturado en 1,0000 y sin margen. Es correcto por su definicion. Pero `codigo` corre a **13 168
+    ms** de p95 y `depuracion` a **12 404**, entre nueve y nueve veces la meta, y eso no lo decia
+    ningun documento: quien lea «latencia 940 ms» cree que el sistema responde en un segundo.
+
+    La regla no cambia el item (mide lo que su nombre dice); exige que **la cola se publique al
+    lado**, con su etiqueta, y que el artefacto declare cual de las dos cifras cobra el item.
+    """
+    ruta = RAIZ / "examples" / "latencia-cola-v95.json"
+    if not ruta.is_file():
+        return _falla(
+            "regla 163",
+            "no hay artefacto de cola de latencia",
+            [f"falta {ruta.name}: el p50 sin el p95 esconde la cola (R163)"],
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    por_categoria = datos.get("por_categoria") or {}
+    if not por_categoria:
+        return _falla(
+            "regla 163", "el artefacto no publica las categorias", ["por_categoria vacio"]
+        )
+    problemas: list[str] = []
+    for categoria, fila in por_categoria.items():
+        if "p50" not in fila or "p95" not in fila:
+            problemas.append(f"{categoria}: falta p50 o p95")
+            continue
+        if int(fila.get("n", 0)) <= 0:
+            problemas.append(f"{categoria}: n = {fila.get('n')}")
+        if (
+            float(fila["p95"]) > float(fila.get("meta", 0))
+            and not str(fila.get("etiqueta", "")).strip()
+        ):
+            problemas.append(f"{categoria}: p95 {fila['p95']} supera la meta y no lleva etiqueta")
+    if not str(datos.get("que_mide_el_item", "")).strip():
+        problemas.append("el artefacto no declara que mide el item ni cual de las dos cifras cobra")
+    if problemas:
+        return _falla("regla 163", "la cola no se publica por categoria", problemas)
+    print(f"  . regla 163: cola publicada en {len(por_categoria)} categorias")
+    return True
+
+
+COMPROBACIONES_ITEM_CON_COLA_R163 = (
+    ("regla 163 · la cola de latencia se publica", _item_con_cola),
+)
+
+
 COMPROBACIONES_CONDICION_RAMPA_R162 = (
     ("regla 162 · condicion con rampa medida", _condicion_con_rampa),
 )
@@ -7367,6 +7418,10 @@ def main() -> int:
         "--solo-contrato-de-la-ronda": (
             COMPROBACIONES_FUENTE_VIGENTE_R159,
             "la formula lee el artefacto de la ronda vigente · ADR 0206 (R159)",
+        ),
+        "--solo-item-con-cola": (
+            COMPROBACIONES_ITEM_CON_COLA_R163,
+            "la cola de latencia se publica · ADR 0209 (R163)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

@@ -1,0 +1,65 @@
+{
+ "ronda": 95,
+ "regla": "R163",
+ "que_mide_el_item": "latencia_p50 · mide el percentil 50 y esta saturado en 1,0000",
+ "que_publica_este_artefacto": "p50 y p95 por categoria, con la cola etiquetada",
+ "meta_ms": 1430.0,
+ "por_categoria": {
+  "codigo": {
+   "n": 20,
+   "p50": 4270.1,
+   "p95": 13168.1,
+   "meta": 1430.0,
+   "ratio": 9.21,
+   "etiqueta": "no_cobrado_por_el_item"
+  },
+  "conocimiento": {
+   "n": 20,
+   "p50": 801.7,
+   "p95": 1208.9,
+   "meta": 1430.0,
+   "ratio": 0.85,
+   "etiqueta": "bajo_la_meta"
+  },
+  "creatividad": {
+   "n": 20,
+   "p50": 899.0,
+   "p95": 1642.5,
+   "meta": 1430.0,
+   "ratio": 1.15,
+   "etiqueta": "no_cobrado_por_el_item"
+  },
+  "depuracion": {
+   "n": 20,
+   "p50": 5294.2,
+   "p95": 12404.0,
+   "meta": 1430.0,
+   "ratio": 8.67,
+   "etiqueta": "no_cobrado_por_el_item"
+  },
+  "matematicas": {
+   "n": 20,
+   "p50": 250.6,
+   "p95": 3513.0,
+   "meta": 1430.0,
+   "ratio": 2.46,
+   "etiqueta": "no_cobrado_por_el_item"
+  },
+  "razonamiento": {
+   "n": 20,
+   "p50": 470.7,
+   "p95": 1312.2,
+   "meta": 1430.0,
+   "ratio": 0.92,
+   "etiqueta": "bajo_la_meta"
+  },
+  "uso_herramientas": {
+   "n": 20,
+   "p50": 941.3,
+   "p95": 3735.9,
+   "meta": 1430.0,
+   "ratio": 2.61,
+   "etiqueta": "no_cobrado_por_el_item"
+  }
+ }
+}

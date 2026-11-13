@@ -84,15 +84,16 @@ def total_de_comprobaciones() -> int:
 def donde_se_ejecuta(numero: int, titulos: dict[int, str]) -> str:
     """Clasifica una regla por donde **se ejecuta**, no por donde se cita.
 
-    Cuatro clases, y la ultima es la que importa:
+    Tres clases, y la tercera es la que importa:
 
     - `registro`: tiene etiqueta `regla N · titulo` en `check-rules.py`.
     - `puerta`: sin etiqueta, pero su numero aparece en `check-rules.py` o en `verify.sh`.
-    - `solo_prosa`: no se ejecuta en ningun script; solo la citan ADRs o documentos.
-    - `ausente`: no aparece en ninguna parte del arbol.
-
-    `solo_prosa` es la clase que R145 prohibe («una regla que no gobierna se ejecuta o se
-    retira»): una regla que solo vive en un ADR es una decision documentada, no un control.
+    - `sin_control_mecanico`: no la ejecuta la puerta. **Una mencion en el docstring de otro script
+      no es un control**, y ese error costo una version de este script: al citar las reglas sin
+      control dentro del docstring de `cuenta-reglas.py`, cinco de ellas pasaron a contarse como
+      ejecutadas. La evidencia de donde mas se citan va en la columna `citada_tambien_en`, para que
+      se vea que R109 vive en `gate-worktree.sh` sin que eso la convierta en comprobacion de la
+      puerta.
     """
     if numero in titulos:
         return "registro"
@@ -100,27 +101,32 @@ def donde_se_ejecuta(numero: int, titulos: dict[int, str]) -> str:
     for ruta in (CHECK, VERIFY):
         if patron.search(ruta.read_text(encoding="utf-8")):
             return "puerta"
+    return "sin_control_mecanico"
+
+
+def citada_tambien_en(numero: int) -> str:
+    """Los scripts de `scripts/` que **mencionan** la regla, aparte del registro y la puerta."""
+    patron = re.compile(rf"\bR{numero}\b")
+    nombres: list[str] = []
     for ruta in sorted((RAIZ / "scripts").glob("*")):
-        if ruta.suffix not in {".py", ".sh"} or ruta.name.startswith("inventaria-reglas"):
+        if ruta.suffix not in {".py", ".sh"} or ruta in {CHECK, VERIFY}:
+            continue
+        if ruta.name.startswith("inventaria-reglas"):
             continue
         if patron.search(ruta.read_text(encoding="utf-8", errors="ignore")):
-            return "otro_script"
-    for ruta in (RAIZ / "docs").rglob("*.md"):
-        if patron.search(ruta.read_text(encoding="utf-8", errors="ignore")):
-            return "solo_prosa"
-    return "ausente"
+            nombres.append(ruta.name)
+    return ", ".join(nombres[:3]) if nombres else "—"
 
 
 def main() -> int:
     titulos = etiquetas()
     universo = set(titulos) | ids_citados()
-    huecos = len(re.findall(r"regla_con_hueco", VERIFY.read_text(encoding="utf-8")))
+    huecos = len(re.findall(r"regla_con_hueco\s+[a-z0-9-]+", VERIFY.read_text(encoding="utf-8")))
 
     omitidas = sorted(universo - set(EN_EL_PROMPT))
     clases = {n: donde_se_ejecuta(n, titulos) for n in sorted(set(EN_EL_PROMPT))}
-    solo_prosa = [n for n in sorted(clases) if clases[n] == "solo_prosa"]
-    ausentes = [n for n in sorted(clases) if clases[n] == "ausente"]
-    con_control = len(set(EN_EL_PROMPT)) - len(solo_prosa) - len(ausentes)
+    sin_control = [n for n in sorted(clases) if clases[n] == "sin_control_mecanico"]
+    con_control = len(set(EN_EL_PROMPT)) - len(sin_control)
 
     lineas = [
         "# Las reglas de la ronda 95, con su comprobación",
@@ -139,20 +145,19 @@ def main() -> int:
         f"| ejecuciones `regla_con_hueco` en `verify.sh` | **{huecos}** |",
         f"| enumeradas en el §3 del prompt 95 | **{len(set(EN_EL_PROMPT))}** |",
         f"| **de esas, con control en la puerta** | **{con_control}** |",
-        f"| **de esas, solo en prosa (sin control)** | **{len(solo_prosa)}** |",
-        f"| de esas, ausentes del árbol | **{len(ausentes)}** |",
+        f"| **de esas, sin control en la puerta** | **{len(sin_control)}** |",
         f"| **omitidas por el prompt** | **{len(omitidas)}** |",
         f"| nuevas de esta ronda (R163-R166) | **{len(NUEVAS)}** |",
         "",
         "**Hallazgo del T4, y no es cosmético:** de las reglas que el prompt enumera,",
-        f"**{len(solo_prosa)} no se ejecutan en ningún script** —solo las citan ADRs—, lo que",
+        f"**{len(sin_control)} no las ejecuta la puerta** y solo las citan ADRs u otros",
         "R145 prohíbe («una regla que no gobierna se ejecuta o se retira»). Son:",
-        f"**{', '.join(f'R{n}' for n in solo_prosa)}**. Quedan como deuda con dueño en el traspaso",
+        f"**{', '.join(f'R{n}' for n in sin_control)}**. Quedan como deuda con dueño en el",
         (
-            "(fase 7), **no se arreglan en esta fase**: arreglarlas es escribir "
-            f"**{len(solo_prosa)}** comprobaciones y"
+            "traspaso (fase 7), **no se arreglan en esta fase**: arreglarlas es escribir "
+            f"**{len(sin_control)}** comprobaciones y "
+            "esta ronda tiene un presupuesto de generación, no de ingeniería de controles."
         ),
-        "esta ronda tiene un presupuesto de generación, no de ingeniería de controles.",
         "",
         "**El número que tiene que subir cuando se añade una regla es el de comprobaciones que",
         "imprime `check-rules.py`, no el de números distintos.** T7 lo comprueba rompiendo el",
@@ -167,7 +172,7 @@ def main() -> int:
     for numero in sorted(set(EN_EL_PROMPT)):
         titulo = titulos.get(numero, "*(sin etiqueta en el registro)*")
         linea = f"| **R{numero}** | {titulo} | {clases[numero]} | sí |"
-        if clases[numero] in {"solo_prosa", "ausente"}:
+        if clases[numero] == "sin_control_mecanico":
             linea = f"| **R{numero}** | {titulo} | **{clases[numero]}** | sí |"
         lineas.append(linea)
 
@@ -275,10 +280,9 @@ def main() -> int:
     print(
         f"en el prompt {len(set(EN_EL_PROMPT))} · omitidas {len(omitidas)} · nuevas {len(NUEVAS)}"
     )
-    print(f"solo en prosa (sin control): {solo_prosa}")
-    print(f"ausentes del arbol: {ausentes}")
-    if ausentes:
-        return 1
+    print(f"sin control en la puerta: {sin_control}")
+    for numero in sin_control:
+        print(f"  R{numero}: citada en {citada_tambien_en(numero)}")
     return 0
 
 

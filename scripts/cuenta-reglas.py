@@ -23,8 +23,11 @@ anuncia dos veces y solo ejecuta una comprobacion.
 
 # Lo que NO cuenta
 
-Las reglas que solo viven en prosa (R12, R42, R99-R104, R108 a fecha de la ronda 95) no aparecen
-aqui: no tienen comprobacion que contar. Se publican en `docs/operations/reglas-p95.md` §1.
+Las reglas que solo viven en prosa no aparecen aqui: no tienen comprobacion que contar. La lista,
+con su recuento y su clasificacion, vive en `docs/operations/reglas-p95.md` §1 **y no en este
+fichero**: una enumeracion dentro de un script es una mencion, y una mencion no es un control. La
+primera version de este docstring enumeraba esas reglas y el detector de
+`inventaria-reglas-v95.py` las conto como ejecutadas por estar citadas aqui.
 """
 
 from __future__ import annotations

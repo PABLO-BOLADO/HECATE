@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=141
+STEP_TOTAL=142
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1732,6 +1732,13 @@ if ! regla_con_hueco condicion-rampa \
   "la `a` de la condicion es la fila de 4 de 4 de una rampa ejecutada, y el techo en puntos se publica" \
   "R162 declarada con su comando: python scripts/rampa-compuestas-v94.py"; then
   die "hay una condicion escrita con el margen y no con la rampa: la `a` que haria falta para el minor no es una medicion"
+fi
+
+section "la cola de latencia se publica al lado del p50, aunque el item no la cobre (R163)"
+if ! regla_con_hueco item-con-cola \
+  "todo artefacto de latencia publica p50 y p95 por categoria, y el p95 por encima de la meta lleva etiqueta" \
+  "R163 declarada con su comando: python scripts/analiza-tokens-v95.py"; then
+  die "hay un artefacto de latencia que publica la mediana y esconde la cola"
 fi
 
 section "una funcion de conversion depende de sus argumentos · con test (R160)"

@@ -1,0 +1,178 @@
+{
+ "ronda": 95,
+ "generado_por": "scripts/analiza-tokens-v95.py",
+ "generaciones_gastadas": 0,
+ "fuente": "examples/calidad-banco-v94.json (280 respuestas del contrato v94)",
+ "metodo_de_los_repartos": "proporcion sobre caracteres convertida a tokens por regla de tres con el total real de cada fila. NO es un conteo de tokens: no hay tokenizador del modelo en la puerta. Se declara aproximado (R60).",
+ "definicion_de_preambulo": "caracteres antes de la primera linea que trae un digito, una marca de codigo o la primera palabra significativa de la referencia",
+ "total_de_tokens": 5521.0,
+ "cuota_de_codigo_y_depuracion": 0.7366,
+ "por_categoria": {
+  "codigo": {
+   "n": 20,
+   "tokens_totales": 1827.0,
+   "cuota_del_gasto": 0.3309,
+   "tokens_media": 91.35,
+   "nota": 0.6465,
+   "nota_por_token": 0.00708,
+   "tokens_de_codigo": 443.6,
+   "tokens_de_repeticion": 0.0,
+   "tokens_de_preambulo": 0.0,
+   "tokens_utiles": 1383.4
+  },
+  "conocimiento": {
+   "n": 20,
+   "tokens_totales": 257.0,
+   "cuota_del_gasto": 0.0465,
+   "tokens_media": 12.85,
+   "nota": 0.4475,
+   "nota_por_token": 0.03482,
+   "tokens_de_codigo": 0.0,
+   "tokens_de_repeticion": 0.0,
+   "tokens_de_preambulo": 0.0,
+   "tokens_utiles": 257.0
+  },
+  "creatividad": {
+   "n": 20,
+   "tokens_totales": 305.0,
+   "cuota_del_gasto": 0.0552,
+   "tokens_media": 15.25,
+   "nota": 0.219,
+   "nota_por_token": 0.01436,
+   "tokens_de_codigo": 0.0,
+   "tokens_de_repeticion": 0.0,
+   "tokens_de_preambulo": 0.0,
+   "tokens_utiles": 305.0
+  },
+  "depuracion": {
+   "n": 20,
+   "tokens_totales": 2240.0,
+   "cuota_del_gasto": 0.4057,
+   "tokens_media": 112.0,
+   "nota": 0.6415,
+   "nota_por_token": 0.00573,
+   "tokens_de_codigo": 508.0,
+   "tokens_de_repeticion": 0.0,
+   "tokens_de_preambulo": 0.0,
+   "tokens_utiles": 1732.0
+  },
+  "matematicas": {
+   "n": 20,
+   "tokens_totales": 284.0,
+   "cuota_del_gasto": 0.0514,
+   "tokens_media": 14.2,
+   "nota": 0.7122,
+   "nota_por_token": 0.05015,
+   "tokens_de_codigo": 189.8,
+   "tokens_de_repeticion": 0.0,
+   "tokens_de_preambulo": 0.0,
+   "tokens_utiles": 94.2
+  },
+  "razonamiento": {
+   "n": 20,
+   "tokens_totales": 159.0,
+   "cuota_del_gasto": 0.0288,
+   "tokens_media": 7.95,
+   "nota": 0.4546,
+   "nota_por_token": 0.05718,
+   "tokens_de_codigo": 0.0,
+   "tokens_de_repeticion": 0.0,
+   "tokens_de_preambulo": 0.0,
+   "tokens_utiles": 159.0
+  },
+  "uso_herramientas": {
+   "n": 20,
+   "tokens_totales": 449.0,
+   "cuota_del_gasto": 0.0813,
+   "tokens_media": 22.45,
+   "nota": 0.4359,
+   "nota_por_token": 0.01942,
+   "tokens_de_codigo": 3.2,
+   "tokens_de_repeticion": 0.0,
+   "tokens_de_preambulo": 0.0,
+   "tokens_utiles": 445.8
+  }
+ },
+ "despues_de_la_primera_frase": {
+  "una_frase": {
+   "nota": 0.4068,
+   "n": 140
+  },
+  "dos_frases": {
+   "nota": 0.467,
+   "n": 140
+  },
+  "completa": {
+   "nota": 0.5082,
+   "n": 140
+  },
+  "nota_despues_de_la_primera": 0.1014,
+  "lectura": "el resto del texto aporta nota y no es coste puro"
+ },
+ "cola_de_latencia": {
+  "codigo": {
+   "n": 20,
+   "p50": 4270.1,
+   "p95": 13168.1,
+   "meta": 1430.0,
+   "ratio": 9.21,
+   "etiqueta": "no_cobrado_por_el_item"
+  },
+  "conocimiento": {
+   "n": 20,
+   "p50": 801.7,
+   "p95": 1208.9,
+   "meta": 1430.0,
+   "ratio": 0.85,
+   "etiqueta": "bajo_la_meta"
+  },
+  "creatividad": {
+   "n": 20,
+   "p50": 899.0,
+   "p95": 1642.5,
+   "meta": 1430.0,
+   "ratio": 1.15,
+   "etiqueta": "no_cobrado_por_el_item"
+  },
+  "depuracion": {
+   "n": 20,
+   "p50": 5294.2,
+   "p95": 12404.0,
+   "meta": 1430.0,
+   "ratio": 8.67,
+   "etiqueta": "no_cobrado_por_el_item"
+  },
+  "matematicas": {
+   "n": 20,
+   "p50": 250.6,
+   "p95": 3513.0,
+   "meta": 1430.0,
+   "ratio": 2.46,
+   "etiqueta": "no_cobrado_por_el_item"
+  },
+  "razonamiento": {
+   "n": 20,
+   "p50": 470.7,
+   "p95": 1312.2,
+   "meta": 1430.0,
+   "ratio": 0.92,
+   "etiqueta": "bajo_la_meta"
+  },
+  "uso_herramientas": {
+   "n": 20,
+   "p50": 941.3,
+   "p95": 3735.9,
+   "meta": 1430.0,
+   "ratio": 2.61,
+   "etiqueta": "no_cobrado_por_el_item"
+  }
+ },
+ "predicciones": {
+  "P1": {
+   "enunciado": "codigo + depuracion suman >= 70 % de los tokens",
+   "medido": 0.7366,
+   "criterio_de_falsacion": "< 0,60",
+   "veredicto": "cumplida"
+  }
+ }
+}
