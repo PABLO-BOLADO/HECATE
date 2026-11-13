@@ -28,7 +28,7 @@
   7
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
- "siguiente_fase": 8,
+ "siguiente_fase": 9,
  "fases": [
   {
    "id": 0,
@@ -208,12 +208,12 @@
     "T76",
     "T77"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 8 && python scripts/check-constancia.py",
    "est_h": 6.5,
-   "real_h": null,
-   "sha": null
+   "real_h": 1.5,
+   "sha": "a317c68"
   },
   {
    "id": 9,
@@ -861,72 +861,72 @@
    "id": "T70",
    "fase": 8,
    "titulo": "Las conclusiones de la ronda 92, una por una",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 8",
+   "comando": "python scripts/check-fase.py 8",
    "estimado_h": 1.0
   },
   {
    "id": "T71",
    "fase": 8,
    "titulo": "Cuales se sostienen y cuales se reabren, con su criterio",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 8",
+   "comando": "python scripts/check-fase.py 8",
    "estimado_h": 1.0
   },
   {
    "id": "T72",
    "fase": 8,
    "titulo": "Los huecos declarados que siguen abiertos",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 8",
+   "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.75
   },
   {
    "id": "T73",
    "fase": 8,
    "titulo": "La deuda del ledger de la 92: la fase 9 sin sha",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 8",
+   "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.5
   },
   {
    "id": "T74",
    "fase": 8,
    "titulo": "Reglas creadas contra reglas que gobiernan",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 8",
+   "comando": "python scripts/check-fase.py 8",
    "estimado_h": 1.0
   },
   {
    "id": "T75",
    "fase": 8,
    "titulo": "El hardware: la recomendacion re-emitida con la capacidad de hoy",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 8",
+   "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.75
   },
   {
    "id": "T76",
    "fase": 8,
    "titulo": "Las siete predicciones contrastadas, sin redondear",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 8",
+   "comando": "python scripts/check-fase.py 8",
    "estimado_h": 1.0
   },
   {
    "id": "T77",
    "fase": 8,
    "titulo": "El acta de la auditoria",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 8",
+   "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.5
   },
   {
