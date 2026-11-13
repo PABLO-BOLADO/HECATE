@@ -31,7 +31,7 @@
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige.",
  "nota_hallazgo_ledger": "El §5 y el T3 del prompt 95 mandan `estado-ronda.py --iniciar 95 --fases 10 --tickets 86` y `--hecho`. Ese script es de SOLO LECTURA y no acepta argumentos: su main() solo mira `--ronda` y `--json`. Es el mismo comando inexistente que la ronda 94 documento en su propio libro, y por eso esta vez el generador queda en el arbol: `scripts/inicia-ledger-v95.py`.",
  "nota_de_conteo": "`--fases 10` del prompt y las diez fases enumeradas coinciden: 0 a 9. La suma de los rangos da 8+8+8+10+12+10+10+10+4+6 = 86, que es `tickets_declarados`.",
- "siguiente_fase": 0,
+ "siguiente_fase": 1,
  "cerrada": false,
  "fases": [
   {
@@ -47,12 +47,13 @@
     "T7",
     "T8"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v95.md",
    "verificado_con": "python scripts/check-fase.py 0",
    "est_h": 7.0,
    "generaciones": 0,
-   "sha": ""
+   "sha": "ad8ac4c",
+   "real_h": 1.2
   },
   {
    "id": 1,
@@ -246,7 +247,7 @@
    "id": "T1",
    "fase": 0,
    "titulo": "Baseline con las doce cifras y los tres hechos demostrados",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v95.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.88
@@ -255,7 +256,7 @@
    "id": "T2",
    "fase": 0,
    "titulo": "Los tres hechos, con su comando, en el baseline",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v95.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.88
@@ -264,7 +265,7 @@
    "id": "T3",
    "fase": 0,
    "titulo": "El ledger",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v95.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.88
@@ -273,7 +274,7 @@
    "id": "T4",
    "fase": 0,
    "titulo": "Enumerar las 162 reglas y contrastarlas",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v95.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.88
@@ -282,7 +283,7 @@
    "id": "T5",
    "fase": 0,
    "titulo": "Las siete predicciones, selladas",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v95.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.88
@@ -291,7 +292,7 @@
    "id": "T6",
    "fase": 0,
    "titulo": "preflight.sh en verde, cronometrado, y sabiendo fallar",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v95.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.88
@@ -300,7 +301,7 @@
    "id": "T7",
    "fase": 0,
    "titulo": "El contador de reglas (la trampa del traspaso)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v95.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.88
@@ -309,7 +310,7 @@
    "id": "T8",
    "fase": 0,
    "titulo": "ADR 0208 · la tesis de la ronda",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v95.md",
    "comando": "python scripts/check-fase.py 0",
    "estimado_h": 0.88
