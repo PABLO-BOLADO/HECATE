@@ -6610,6 +6610,56 @@ def _conclusion_reabierta() -> bool:
     return True
 
 
+def _funcion_depende_de_sus_argumentos() -> bool:
+    """R160: toda funcion de conversion lleva test con **dos entradas distintas**.
+
+    # El defecto que cierra
+
+    `throughput_en_tokens_por_segundo(tareas_por_s, tokens_por_tarea)` recibia dos argumentos y no
+    miraba ninguno: si `examples/throughput-v92.json` existia, devolvia su agregado pasara lo que
+    pasara. Medido en la ronda 94:
+
+        T(0.5534, 28.60) = 17.2919
+        T(0.9,    40.0)  = 17.2919
+
+    Una funcion cuyos argumentos no cambian su salida no es un instrumento: es una constante con
+    argumentos decorativos. Y no habia **ningun** test que lo viera, porque el test que habia
+    comprobaba el valor, no la dependencia.
+
+    # Que se comprueba
+
+    Para cada funcion de conversion declarada abajo, el fichero de test tiene que **nombrarla al
+    menos dos veces** —una por cada entrada—, de modo que quitar el test deje la regla en rojo.
+    """
+    funciones = (
+        "throughput_en_tokens_por_segundo",
+        "estado_por_meta",
+        "estado_por_meta_inversa",
+    )
+    ruta = RAIZ / "tests" / "python" / "test_compute_capacity_throughput.py"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 160",
+            ["tests/python/test_compute_capacity_throughput.py"],
+            "ninguna funcion de conversion tiene test de dos entradas",
+            ".venv/Scripts/python.exe -m pytest tests/python/test_compute_capacity_throughput.py",
+        )
+    texto = ruta.read_text(encoding="utf-8")
+    problemas: list[str] = []
+    for funcion in funciones:
+        veces = len(re.findall(rf"\b{funcion}\s*\(", texto))
+        if veces < 2:
+            problemas.append(
+                f"`{funcion}` aparece {veces} vez/veces en el test y hacen falta >= 2 entradas"
+            )
+    if problemas:
+        return _falla(
+            "regla 160", "una funcion de conversion no tiene test de dos entradas", problemas
+        )
+    print(f"  . {len(funciones)} funciones de conversion con test de dos entradas")
+    return True
+
+
 def _cifra_unica() -> bool:
     """R161: el documento canonico tiene UNA cifra y el gate la comprueba en todas sus apariciones.
 
@@ -6712,6 +6762,9 @@ COMPROBACIONES_PRESUPUESTO_REPARTIDO_R157 = (
 )
 COMPROBACIONES_CONCLUSION_R158 = (("regla 158 · conclusion reabierta", _conclusion_reabierta),)
 COMPROBACIONES_CIFRA_UNICA_R161 = (("regla 161 · una sola cifra en el canonico", _cifra_unica),)
+COMPROBACIONES_FUNCION_CON_ARGS_R160 = (
+    ("regla 160 · la funcion depende de sus argumentos", _funcion_depende_de_sus_argumentos),
+)
 
 
 COMPROBACIONES_TABLERO_R135 = (
@@ -7171,6 +7224,10 @@ def main() -> int:
         "--solo-cifra-unica": (
             COMPROBACIONES_CIFRA_UNICA_R161,
             "una sola cifra en el documento canonico · ADR 0206 (R161)",
+        ),
+        "--solo-funcion-con-args": (
+            COMPROBACIONES_FUNCION_CON_ARGS_R160,
+            "la funcion depende de sus argumentos · ADR 0205 (R160)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

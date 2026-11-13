@@ -1,0 +1,62 @@
+{
+ "generado_por": "construido en la ronda 94 (T20) a partir de calidad-banco-v92/v93",
+ "ronda": 94,
+ "regla": "R153 (el mismo protocolo que la latencia), R156 (un brazo truncado no es un brazo) y R160 (una funcion cuyos argumentos no cambian su salida no es un instrumento)",
+ "meta_tokens_por_segundo": 40.0,
+ "el_defecto_que_documenta": "la ronda 93 publico 0.432297 como «la unidad corregida», y ese numero era 17.2919 — una constante del artefacto v92 leida por una funcion que decia convertir y no miraba sus argumentos",
+ "lecturas": [
+  {
+   "nombre": "constante_v92",
+   "tokens_por_segundo": 17.2919,
+   "estado": 0.432297,
+   "procedencia": "examples/throughput-v92.json -> por_configuracion.con_instruccion.throughput_agregado_t_s",
+   "n": 20,
+   "ronda_de_la_medida": 92,
+   "modelo_declarado": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+   "usa_el_mismo_banco_que_la_formula": false,
+   "nota": "es lo que la formula cobraba antes del arreglo. Agregado correcto, pero de OTRA ronda y de OTRO tope (96), leido en la 93 sin declararlo"
+  },
+  {
+   "nombre": "conversion_v92",
+   "tokens_por_segundo": 15.8272,
+   "estado": 0.395681,
+   "procedencia": "conversion tareas/s x tok/tarea = 0.5534 x 28.60, del artefacto v92",
+   "n": 140,
+   "ronda_de_la_medida": 92,
+   "modelo_declarado": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+   "usa_el_mismo_banco_que_la_formula": true,
+   "nota": "usa el mismo banco (140 tareas) que el resto de los items del contrato, pero el modelo es el de la ronda 92 y el tope era 96"
+  },
+  {
+   "nombre": "medicion_v93",
+   "tokens_por_segundo": 44.7366,
+   "estado": 1.0,
+   "procedencia": "examples/calidad-banco-v93-analisis.json -> 46.11 tok / 1.0307 s, con tope 512 y completion-crudo",
+   "n": 35,
+   "ronda_de_la_medida": 93,
+   "modelo_declarado": null,
+   "usa_el_mismo_banco_que_la_formula": false,
+   "nota": "saturada contra la meta de 40. PERO: n=35 (subconjunto de 2 categorias de 7) y el artefacto v93 NO declara el modelo, mientras el v92 declara 'qwen2.5-coder-1.5b-instruct-q4_k_m.gguf'. R142 exige que el instrumento se parezca al producto: sin el modelo declarado no se puede afirmar que sea el mismo sistema"
+  }
+ ],
+ "lectura_vigente": "conversion_v92",
+ "criterio_de_la_eleccion": "se declara ANTES de mirar cual es la comoda: la vigente es la unica lectura que usa el MISMO banco (140 tareas) que el resto de los items del contrato. Las otras dos incumplen una condicion cada una: `constante_v92` es de una ronda y un tope anteriores y se leia sin declararlo, y `medicion_v93` tiene n=35 y no declara el modelo",
+ "por_configuracion": {
+  "con_instruccion": {
+   "throughput_agregado_t_s": 15.8272,
+   "procedencia": "conversion con los argumentos del artefacto v92: es la lectura vigente hasta que la fase 4 mida las 140 tareas canonicas con el contrato v94 y el modelo declarado"
+  }
+ },
+ "pendiente": {
+  "que": "medir las 140 tareas canonicas con el contrato v94 y el modelo declarado",
+  "donde": "fase 4 (T25, T29, T31)",
+  "que_se_espera": "si la lectura de 44,74 tok/s se confirma sobre 140 tareas, el estado pasa de 0.395681 a 1.000000 y el item gana 1.2086 puntos",
+  "por_que_no_se_cobra_ahora": "cobrar 44,74 hoy seria hacer con el throughput exactamente lo que H1 denuncia con la nota: tomar un subconjunto de 35 tareas como si fuera el banco"
+ },
+ "el_artefacto_superado": {
+  "fichero": "examples/throughput-v92.json",
+  "marca": "superado_por",
+  "por": "examples/throughput-v94.json",
+  "motivo": "publicaba un agregado correcto de la ronda 92, pero la formula lo leia en la 93 sin comprobar la ronda. Desde la ronda 94 la lectura se declara y la ronda se comprueba"
+ }
+}

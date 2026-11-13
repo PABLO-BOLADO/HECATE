@@ -1,4 +1,7 @@
 {
+ "superado_por": "examples/throughput-v94.json",
+ "superado_en_la_ronda": 94,
+ "por_que": "publicaba un agregado correcto de la ronda 92 (17,2919 tok/s), pero la formula lo leia en la ronda 93 SIN comprobar la ronda, y una funcion que decia convertir devolvia su campo sin mirar sus argumentos (R160). Desde la ronda 94 la lectura se declara en examples/throughput-v94.json y la ronda se comprueba contra RONDA_ACTUAL",
  "generado_por": "scripts/analiza-throughput-v92.py",
  "ronda": 92,
  "fase": 5,

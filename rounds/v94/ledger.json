@@ -29,7 +29,7 @@
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
  "nota_hallazgo_ledger": "El §5 del prompt 94 documenta `estado-ronda.py --iniciar 94 --fases 9 --tickets 84` y `--hecho T17`. Ese script es de SOLO LECTURA y no acepta ningun argumento: su docstring lo dice («No escribe. No cierra fases. No decide»). El libro se crea con este generador y se mueve con `cierra-fase-v94.py`, igual que en la ronda 93. Un comando documentado que no existe es la misma clase que H2, y se anota aqui para que no se repita.",
- "siguiente_fase": 2,
+ "siguiente_fase": 3,
  "fases": [
   {
    "id": 0,
@@ -74,12 +74,12 @@
     "T13",
     "T14"
    ],
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v94.md",
    "verificado_con": "python scripts/check-fase.py 2",
    "est_h": 1.0,
-   "real_h": null,
-   "sha": null
+   "real_h": 0.6,
+   "sha": "4428060"
   },
   {
    "id": 3,
@@ -331,7 +331,7 @@
    "id": "T11",
    "fase": 2,
    "titulo": "Arreglar el encabezado de real-progress.md",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v94.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.25
@@ -340,7 +340,7 @@
    "id": "T12",
    "fase": 2,
    "titulo": "Escribir la comprobacion R161 en check-rules.py",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v94.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.25
@@ -349,7 +349,7 @@
    "id": "T13",
    "fase": 2,
    "titulo": "Demostrar que la comprobacion falla",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v94.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.25
@@ -358,7 +358,7 @@
    "id": "T14",
    "fase": 2,
    "titulo": "Barrer el resto de documentos canonicos",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v94.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.25

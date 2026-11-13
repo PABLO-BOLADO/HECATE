@@ -30,7 +30,7 @@ La comprobación se escribe con una lección dentro, porque el primer intento ac
 
 | intento | qué hizo | resultado |
 | ---: | --- | --- |
-| 1 | comparaba **todo** `NN,NN %` antes del primer `## ` | **18 falsos positivos**: el documento usa `###` para el encabezado, así que «antes del primer `## `» era casi todo el cuerpo |
+| 1 | comparaba **todo** `NN,NN %` antes del primer `##` | **18 falsos positivos**: el documento usa `###` para el encabezado, así que «antes del primer `##`» era casi todo el cuerpo |
 | 2 | `(?:capacidad demostrada\|CAPACIDAD)` con `IGNORECASE` | **1 falso positivo**: `IGNORECASE` hacía que la alternativa `CAPACIDAD` casara con cualquier «capacidad», y acusó una **cita de la ronda 79** (`74,52 %`) |
 | **3** | **dos patrones separados**, y el campo `**CAPACIDAD:` sin ignorar mayúsculas | **verde**, y caza exactamente la línea 1 |
 

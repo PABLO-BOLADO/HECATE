@@ -299,7 +299,7 @@ ORDEN_DIMENSIONES = (
 #: La constante sigue escrita a mano porque derivarla del arbol exigiria que `rounds/v<N>/` exista
 #: para cada ronda, y las anteriores a la 93 no lo tienen. Se declara como deuda en el tablero: el
 #: dia que todas las rondas tengan libro, se deriva y la constante desaparece.
-RONDA_ACTUAL = 93
+RONDA_ACTUAL = 94
 
 #: Rondas a partir de las cuales un artefacto se considera `stale` (R137.3) y entra con prioridad
 #: maxima en el tablero de R135.
@@ -585,39 +585,84 @@ UNIDADES_DE_ESTADO: dict[str, str] = {
 
 
 def throughput_en_tokens_por_segundo(tareas_por_s: float, tokens_por_tarea: float) -> float:
-    """Convierte tareas/s en tokens/s con el factor que el artefacto ya publica (R155).
+    """Convierte tareas/s en tokens/s con el factor medido en el mismo banco (R155, R160).
 
-    # Por que se lee el agregado y no se multiplica a ciegas
+    # El defecto que esto cierra, y es el que la ronda 94 se encontro
 
-    `examples/throughput-v92.json` publica
-    `por_configuracion.con_instruccion.throughput_agregado_t_s` (17,2919), que es
-    1000 x suma(tokens) / suma(latencia_ms) sobre las **20** muestras. Ese es el numero bueno:
-    agregado, en tokens/s y con su protocolo.
+    Esta funcion recibia **dos argumentos y no miraba ninguno**: si `examples/throughput-v92.json`
+    existia, devolvia su `throughput_agregado_t_s` (17,2919) pasara lo que pasara. Medido:
 
-    `17,2259` es **una corrida** de las cinco. Elegirla despues de ver las cinco seria el defecto de
-    la ronda 80 —el denominador elegido despues del numerador— en su forma mas pequena. Se usa el
-    agregado cuando el artefacto lo declara, y la conversion con el factor tokens/tarea cuando no.
+        T(0.5534, 28.60) = 17.2919
+        T(0.9,    40.0)  = 17.2919
+
+    **Una funcion cuyos argumentos no cambian su salida no es un instrumento: es una constante con
+    dos argumentos decorativos.** El `0,432297` que la ronda 93 publico como «la unidad corregida»
+    no era el cociente de sus argumentos: era un numero de la ronda 92 leido por una funcion que
+    decia convertir.
+
+    # La separacion que se hace aqui
+
+    Esta funcion **convierte**, nada mas. Leer el agregado del artefacto es otra responsabilidad y
+    vive en `throughput_medido_del_producto()`, que **solo** acepta un artefacto de la ronda
+    vigente. Mezclar las dos cosas es lo que permitia que un artefacto caducado se disfrazara de
+    conversion.
 
     Args:
         tareas_por_s: La tasa medida en tareas por segundo.
         tokens_por_tarea: El factor de conversion, medido en el mismo banco.
 
     Returns:
-        La tasa en tokens por segundo.
+        La tasa en tokens por segundo, o 0.0 si el factor no es positivo.
     """
-    ruta = EJEMPLOS / "throughput-v92.json"
-    if ruta.is_file():
-        try:
-            datos = json.loads(ruta.read_text(encoding="utf-8"))
-            agregado = datos["por_configuracion"]["con_instruccion"]["throughput_agregado_t_s"]
-            return float(agregado)
-        except (KeyError, TypeError, ValueError, json.JSONDecodeError):
-            # Un artefacto sin el campo no es un cero: se cae a la conversion, que es lo que R155
-            # pide como minimo (misma unidad arriba y abajo).
-            pass
     if tokens_por_tarea <= 0:
         return 0.0
     return tareas_por_s * tokens_por_tarea
+
+
+def _artefacto_de_throughput() -> tuple[Path, dict] | None:
+    """El artefacto de throughput **de la ronda vigente**, o `None` si no hay uno vigente.
+
+    Un artefacto de una ronda anterior no se devuelve: es una fuente caducada (R123, R159). Que
+    exista `throughput-v92.json` en la ronda 94 **no** es un dato: es un fichero que ya no describe
+    el sistema que se ejecuta.
+    """
+    ruta = EJEMPLOS / f"throughput-v{RONDA_ACTUAL}.json"
+    if not ruta.is_file():
+        return None
+    try:
+        return ruta, json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def ronda_del_artefacto_de_throughput() -> int | None:
+    """La ronda que declara el artefacto de throughput mas nuevo que hay en el arbol.
+
+    Devuelve la del artefacto aunque **no** sea la vigente: saber que el unico que hay es de la
+    ronda 92 es informacion, y esconderla seria el defecto contrario al que esta ronda persigue.
+    """
+    rutas = sorted(EJEMPLOS.glob("throughput-v*.json"))
+    if not rutas:
+        return None
+    try:
+        datos = json.loads(rutas[-1].read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    ronda = datos.get("ronda")
+    return int(ronda) if isinstance(ronda, int) else None
+
+
+def fuente_del_throughput() -> str:
+    """De donde sale el numero del item `throughput`. R136: la unidad, arriba y abajo.
+
+    La ronda 93 publico `0,432297` sin decir que venia de un artefacto de la ronda 92. Esta funcion
+    existe para que el item no pueda volver a publicar un numero sin decir de donde sale.
+    """
+    if _artefacto_de_throughput() is not None:
+        return f"examples/throughput-v{RONDA_ACTUAL}.json (ronda vigente, R153)"
+    ronda = ronda_del_artefacto_de_throughput()
+    vigente = f"el artefacto es de la ronda {ronda}" if ronda is not None else "no hay artefacto"
+    return f"conversion tareas/s x tok/tarea ({vigente}; RONDA_ACTUAL = {RONDA_ACTUAL})"
 
 
 def valor_del_banco_compuesto() -> tuple[float, str]:
@@ -928,9 +973,22 @@ def medida_v92_del_producto() -> dict[str, tuple[float, str]]:
     p50 = float(con["latencia"]["p50_ms"])
     thr = float(con["throughput_tareas_por_s"])
     # R155 / ADR 0200 · aqui estaba el defecto. `thr` son **tareas**/s y la meta son **tokens**/s,
-    # asi que el cociente no era una razon de avance. El numerador correcto lo publica el propio
-    # artefacto del throughput, en tokens/s y agregado sobre las 20 muestras; se lee, no se deduce.
-    thr_tokens = throughput_en_tokens_por_segundo(thr, tokens)
+    # asi que el cociente no era una razon de avance.
+    #
+    # R160 / ADR 0205 · y aqui estaba el segundo: la funcion que decia convertir leia un agregado
+    # de la ronda 92 sin mirar sus argumentos. Ahora la lectura del artefacto es explicita y solo
+    # se acepta si es de **la ronda vigente**; si el unico artefacto es viejo, se convierte con los
+    # argumentos y la fuente lo dice (R136, R159).
+    medido = _artefacto_de_throughput()
+    if medido is not None:
+        ruta_thr, datos_thr = medido
+        thr_tokens = float(
+            datos_thr["por_configuracion"]["con_instruccion"]["throughput_agregado_t_s"]
+        )
+        fuente_thr = f"examples/{ruta_thr.name} (ronda vigente, R153)"
+    else:
+        thr_tokens = throughput_en_tokens_por_segundo(thr, tokens)
+        fuente_thr = fuente_del_throughput()
     origen = "examples/calidad-banco-v92-analisis.json -> 140 tareas del banco canonico"
     contrario = (
         f"; sin instruccion: nota {sin['nota']}, acierto {sin['acierto']}, "
@@ -963,7 +1021,7 @@ def medida_v92_del_producto() -> dict[str, tuple[float, str]]:
         "throughput": (
             estado_por_meta_inversa(thr_tokens, META_THROUGHPUT_TOKENS_S),
             (
-                f"{origen}, {thr_tokens:.4f} tokens/s con el contrato (R153); "
+                f"{origen}, {thr_tokens:.4f} tokens/s con el contrato (R153) desde {fuente_thr}; "
                 f"medido {thr:.4f} tareas/s x {tokens:.2f} tok/tarea{contrario}"
             ),
         ),
