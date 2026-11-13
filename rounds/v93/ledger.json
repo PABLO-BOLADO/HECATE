@@ -28,7 +28,7 @@
   7
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
- "siguiente_fase": 9,
+ "siguiente_fase": null,
  "fases": [
   {
    "id": 0,
@@ -227,12 +227,12 @@
     "T83",
     "T84"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-9-closures-v93.md",
    "verificado_con": "python scripts/check-fase.py 9 && python scripts/check-constancia.py",
    "est_h": 5.25,
-   "real_h": null,
-   "sha": null
+   "real_h": 1.5,
+   "sha": "b5a1883"
   }
  ],
  "tickets": [
@@ -933,65 +933,65 @@
    "id": "T78",
    "fase": 9,
    "titulo": "El techo recalculado con la cifra final",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-9-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 9",
+   "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.75
   },
   {
    "id": "T79",
    "fase": 9,
    "titulo": "La decision de hardware con la capacidad de hoy",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-9-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 9",
+   "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.75
   },
   {
    "id": "T80",
    "fase": 9,
    "titulo": "ADR 0203 · la decision de release",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-9-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 9",
+   "comando": "python scripts/check-fase.py 9",
    "estimado_h": 1.0
   },
   {
    "id": "T81",
    "fase": 9,
    "titulo": "CHANGELOG y version, con el numero que toca",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-9-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 9",
+   "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.5
   },
   {
    "id": "T82",
    "fase": 9,
    "titulo": "real-progress con la cifra final y su fuente por fila",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-9-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 9",
+   "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.75
   },
   {
    "id": "T83",
    "fase": 9,
    "titulo": "El bloque de cierre de la seccion 7",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-9-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 9",
+   "comando": "python scripts/check-fase.py 9",
    "estimado_h": 0.5
   },
   {
    "id": "T84",
    "fase": 9,
    "titulo": "El tag y la puerta en verde sobre el commit",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-9-closures-v93.md",
-   "comando": "bash scripts/check-fase.py 9",
+   "comando": "python scripts/check-fase.py 9",
    "estimado_h": 1.0
   }
  ],
- "cerrada": false
+ "cerrada": true
 }
