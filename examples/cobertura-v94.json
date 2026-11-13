@@ -1,0 +1,182 @@
+{
+  "generado_por": "scripts/analiza-creatividad-v94.py",
+  "ronda": 94,
+  "que_mide": "si la categoria que falta esta sin cubrir por dificultad o por ilegibilidad",
+  "umbral_de_correcta": 0.7,
+  "categorias_totales": 7,
+  "categorias_cubiertas": 6,
+  "cobertura": 0.8571,
+  "cuales_cubiertas": [
+    "codigo",
+    "conocimiento",
+    "depuracion",
+    "matematicas",
+    "razonamiento",
+    "uso_herramientas"
+  ],
+  "categoria_que_falta": "creatividad",
+  "por_categoria": {
+    "codigo": {
+      "n": 20,
+      "nota": 0.6465,
+      "acierto": 0.4,
+      "correctas": 8,
+      "tokens_media": 91.35,
+      "latencia_p50_ms": 4270.1
+    },
+    "conocimiento": {
+      "n": 20,
+      "nota": 0.4475,
+      "acierto": 0.15,
+      "correctas": 3,
+      "tokens_media": 12.85,
+      "latencia_p50_ms": 801.7
+    },
+    "creatividad": {
+      "n": 20,
+      "nota": 0.219,
+      "acierto": 0.0,
+      "correctas": 0,
+      "tokens_media": 15.25,
+      "latencia_p50_ms": 899.0
+    },
+    "depuracion": {
+      "n": 20,
+      "nota": 0.6415,
+      "acierto": 0.4,
+      "correctas": 8,
+      "tokens_media": 112.0,
+      "latencia_p50_ms": 5294.2
+    },
+    "matematicas": {
+      "n": 20,
+      "nota": 0.7122,
+      "acierto": 0.9,
+      "correctas": 18,
+      "tokens_media": 14.2,
+      "latencia_p50_ms": 250.6
+    },
+    "razonamiento": {
+      "n": 20,
+      "nota": 0.4546,
+      "acierto": 0.3,
+      "correctas": 6,
+      "tokens_media": 7.95,
+      "latencia_p50_ms": 470.7
+    },
+    "uso_herramientas": {
+      "n": 20,
+      "nota": 0.4359,
+      "acierto": 0.3,
+      "correctas": 6,
+      "tokens_media": 22.45,
+      "latencia_p50_ms": 941.3
+    }
+  },
+  "techo_del_instrumento": {
+    "codigo": {
+      "n": 20,
+      "techo": 0.8333,
+      "correctas_si_se_responde_la_referencia": 3,
+      "legible": true
+    },
+    "conocimiento": {
+      "n": 20,
+      "techo": 0.75,
+      "correctas_si_se_responde_la_referencia": 5,
+      "legible": true
+    },
+    "creatividad": {
+      "n": 20,
+      "techo": 0.6,
+      "correctas_si_se_responde_la_referencia": 0,
+      "legible": false
+    },
+    "depuracion": {
+      "n": 20,
+      "techo": 0.6,
+      "correctas_si_se_responde_la_referencia": 0,
+      "legible": false
+    },
+    "matematicas": {
+      "n": 20,
+      "techo": 0.75,
+      "correctas_si_se_responde_la_referencia": 20,
+      "legible": true
+    },
+    "razonamiento": {
+      "n": 20,
+      "techo": 0.75,
+      "correctas_si_se_responde_la_referencia": 10,
+      "legible": true
+    },
+    "uso_herramientas": {
+      "n": 20,
+      "techo": 0.75,
+      "correctas_si_se_responde_la_referencia": 10,
+      "legible": true
+    }
+  },
+  "tres_respuestas_una_por_una": [
+    {
+      "tarea": "x01",
+      "enunciado": "Escribe un poema de dos lineas sobre el mar",
+      "respuesta": "El mar es el ojo del mundo,  \nUn espacio infinito y maravilloso.  \nEl agua es el límite de la vida,  \nY el mar es el hogar de los animales.",
+      "referencia": "ola que rompe en la arena blanca",
+      "nota": 0.3214,
+      "correccion": 0.1429,
+      "razonamiento": 0.5
+    },
+    {
+      "tarea": "x02",
+      "enunciado": "Inventa un nombre para un gato negro",
+      "respuesta": "\"Kitty Noir\"",
+      "referencia": "noche",
+      "nota": 0.1,
+      "correccion": 0.0,
+      "razonamiento": 0.2
+    },
+    {
+      "tarea": "x03",
+      "enunciado": "Escribe una frase de una sola linea sobre el invierno",
+      "respuesta": "El invierno es una época de frío y nieve.",
+      "referencia": "frio que cala los huesos",
+      "nota": 0.2,
+      "correccion": 0.2,
+      "razonamiento": 0.2
+    }
+  ],
+  "el_contrato_de_la_ronda_92": {
+    "antes_v93": {
+      "n": 20,
+      "nota": 0.3739,
+      "acierto": 0.0,
+      "tokens_media": 512.0,
+      "techo": 0.5833
+    },
+    "ahora_v94": {
+      "n": 20,
+      "nota": 0.219,
+      "acierto": 0.0,
+      "tokens_media": 15.2
+    },
+    "delta_nota": -0.1549,
+    "delta_acierto": 0.0,
+    "delta_tokens": -496.8,
+    "lectura": "el acierto era 0 de 20 ANTES del contrato y sigue siendo 0 de 20 despues: la instruccion no rompio creatividad, la encontro rota. Lo que movio fue la nota, de 0,3739 a 0,2190, porque acorta la respuesta de 512 a 15 tokens"
+  },
+  "veredicto": {
+    "quien_lo_causa": "el enunciado",
+    "por_que_no_el_modelo": "el modelo produce lo que se le pide: «Kitty Noir» es un nombre valido para un gato negro y no comparte una sola palabra con la referencia «noche»",
+    "por_que_no_el_juez": "con la misma referencia, matematicas saca 0,750 y acierta 20 de 20, y razonamiento 0,750 y 10 de 20: los pesos del juez no son el cuello",
+    "por_que_el_enunciado": "el techo de creatividad es 0.6 y el umbral es 0.7: ninguna respuesta, ni la referencia misma, puede ser correcta",
+    "consecuencia": "cobertura_de_categorias no puede llegar a 1,0000 con este instrumento; el item se queda en 0,8571 y su margen NO es cobrable sin una etiqueta que el sistema no puede poner (R125)"
+  },
+  "palanca_para_la_ronda_95": {
+    "que": "hoja ciega de etiquetado humano para las 20 tareas de creatividad, con su ingestor",
+    "regla": "R125",
+    "por_que_no_se_cobra_aqui": "la etiqueta la pone una persona; entregar la hoja y esperar no sube una cifra, y rellenar el hueco con un numero es lo que R124 prohibe",
+    "estado": "propuesta_con_ADR",
+    "comando_literal": ".venv/Scripts/python.exe scripts/emite-hoja-ciega-v95.py --categoria creatividad"
+  }
+}
