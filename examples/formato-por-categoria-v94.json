@@ -1,0 +1,93 @@
+{
+  "generado_por": "scripts/formato-por-categoria-v94.py",
+  "ronda": 94,
+  "que_mide": "el neto de aplicar el formato razonado-breve por categoria, con la latencia MEDIDA",
+  "metas_de_la_formula": {
+    "tokens_por_tarea": 15.0,
+    "latencia_p50_ms": 1430.0,
+    "throughput_tokens_s": 40.0
+  },
+  "pesos": {
+    "calidad_del_banco": 0.04,
+    "acierto_del_banco": 0.02,
+    "cobertura_de_categorias": 0.02,
+    "tokens_por_tarea": 0.03,
+    "latencia_p50": 0.06,
+    "throughput": 0.02
+  },
+  "antes": {
+    "n": 140,
+    "nota": 0.5082,
+    "acierto": 0.35,
+    "tokens_media": 39.44,
+    "p50_ms": 940.4,
+    "throughput": 16.5449,
+    "estados": {
+      "calidad_del_banco": 0.50817,
+      "acierto_del_banco": 0.35,
+      "cobertura_de_categorias": 0.857143,
+      "tokens_por_tarea": 0.380366,
+      "latencia_p50": 1.0,
+      "throughput": 0.413622
+    },
+    "aporta": 0.124153
+  },
+  "por_categoria": {
+    "codigo": {
+      "nota": 0.5305,
+      "acierto": 0.4143,
+      "tokens_media": 61.29,
+      "p50_ms": 942.9,
+      "throughput": 16.1029,
+      "neto_puntos": -0.002111
+    },
+    "matematicas": {
+      "nota": 0.5137,
+      "acierto": 0.3571,
+      "tokens_media": 41.28,
+      "p50_ms": 962.1,
+      "throughput": 16.5472,
+      "neto_puntos": -0.000144
+    },
+    "conocimiento": {
+      "nota": 0.5088,
+      "acierto": 0.35,
+      "tokens_media": 39.75,
+      "p50_ms": 961.5,
+      "throughput": 16.5399,
+      "neto_puntos": -6.9e-05
+    }
+  },
+  "creatividad": {
+    "medida": false,
+    "generaciones": 0,
+    "por_que_no_se_mide": "su techo es 0,6000 y el umbral 0,70 (fase 6): ninguna respuesta puede ser correcta con ningun formato, asi que el acierto es 0 por construccion y el neto solo podria perder, gastando 20 generaciones en confirmar el techo del instrumento",
+    "neto_puntos": null,
+    "estado": "propuesta_con_ADR",
+    "palanca": "hoja ciega de etiquetado humano (R125)",
+    "comando_literal": ".venv/Scripts/python.exe scripts/emite-hoja-ciega-v95.py --categoria creatividad"
+  },
+  "cableado_en": [],
+  "se_cablea": false,
+  "por_que_no_se_cablea": "el neto de las tres categorias es NEGATIVO: el formato compra acierto con tokens y la meta de 15 tokens por tarea es tan dura que el intercambio sale perdiendo. Cablearlo violaria R38 (la capacidad tiene que subir) y R11",
+  "despues": {
+    "n": 140,
+    "nota": 0.5082,
+    "acierto": 0.35,
+    "tokens_media": 39.44,
+    "p50_ms": 940.4,
+    "throughput": 16.5449,
+    "estados": {
+      "calidad_del_banco": 0.50817,
+      "acierto_del_banco": 0.35,
+      "cobertura_de_categorias": 0.857143,
+      "tokens_por_tarea": 0.380366,
+      "latencia_p50": 1.0,
+      "throughput": 0.413622
+    },
+    "aporta": 0.124153
+  },
+  "neto_puntos": 0.0,
+  "capacidad_nueva": 68.61,
+  "_latencia_medida_no_estimada": "el p50 y el throughput salen de `latencia_ms` de cada generacion del volcado. No se supone que los tokens tarden lo mismo: en codigo el formato gasta 2,7x tokens y 3,5x tiempo, asi que el coste por token tambien sube y estimarlo habria mentido"
+}

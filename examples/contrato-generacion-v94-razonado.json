@@ -1,0 +1,45 @@
+{
+ "_que_es": "El contrato del formato razonado-breve. Es el de la fase 7 de la ronda 94, no el vigente.",
+ "_por_que_es_distinto": "cambia UN parametro y solo uno: la instruccion. `max_tokens` y `plantilla` siguen donde estaban, porque si cambiaran los tres un resultado distinto no diria cual lo causo (R142)",
+ "_sitio_unico": "examples/instruccion-razonado-breve.txt",
+ "instruccion": "Piensa el problema paso a paso y da la respuesta al final.",
+ "instruccion_ausente": false,
+ "sha256_instruccion": "1951012cf7692242cd1f58df857b45eac2ea111cdd226e31af31f2bd21a17628",
+ "bytes_instruccion": 58,
+ "_bytes_y_salto_de_linea": "el fichero tiene 59 bytes: 58 de instruccion y el salto de linea final. El sha256 se calcula sobre los 58, sin el salto, que es lo que viaja al binario. Declarar 58 y no 59 evita que dos contratos con el mismo texto y distinto fichero parezcan distintos",
+ "max_tokens": 512,
+ "plantilla": "completion-crudo",
+ "plantilla_detalle": "La misma que el contrato vigente: el arnes manda `prompt` crudo a /v1/completions y la instruccion la aplica el binario, no el cliente. Si la plantilla cambiara, el brazo mediria otro sistema.",
+ "sha256_conjunto": "71bd241dd895fca1c2ce2c029b8ce2b92490bc9c1465115e65b66a297efc4094",
+ "_conjunto_canonico": {
+  "instruccion": "Piensa el problema paso a paso y da la respuesta al final.",
+  "max_tokens": 512,
+  "plantilla": "completion-crudo"
+ },
+ "_receta_del_sello": {
+  "como": "json.dumps(_conjunto_canonico, ensure_ascii=False) -> sha256 del UTF-8",
+  "separadores": "los de por defecto de json.dumps (', ' y ': '), NO los compactos",
+  "comando": ".venv/Scripts/python.exe -c \"import hashlib,json;d=json.load(open('examples/contrato-generacion-v94-razonado.json'));print(hashlib.sha256(json.dumps(d['_conjunto_canonico'],ensure_ascii=False).encode()).hexdigest())\"",
+  "_receta_verificada": "la MISMA receta aplicada al contrato vigente reproduce su 8e8674e0… publicado: se comprobo antes de sellar este, para no sellar con una receta que solo funciona en el papel"
+ },
+ "contrato_de_referencia": {
+  "fichero": "examples/contrato-generacion-v94.json",
+  "sha256_conjunto": "8e8674e0419f2673f97617b64829b590406187d94c6baecc7d742438aa8e444f",
+  "que_cambia": "solo `instruccion`",
+  "consecuencia": "una diferencia entre los dos brazos se puede atribuir a la instruccion, que es lo unico que cambia"
+ },
+ "_umbral_de_comparabilidad": 20.0,
+ "ronda_de_declaracion": 94,
+ "_modelo": {
+  "nombre": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+  "declarado": true
+ },
+ "_no_sustituye_al_vigente": "este contrato NO es el que ejecuta el producto: el producto sigue con `Responde de forma breve y directa.`. Si el neto sale negativo, este fichero se queda como lo que es — una medicion que no se cobro — y el contrato vigente no se toca (R14)",
+ "consumidores": [
+  {
+   "nombre": "arnes",
+   "ruta": "scripts/measure-banco-v94.py",
+   "como": "brazo `razonado_breve`, que arranca el binario con `--instruccion-sistema examples/instruccion-razonado-breve.txt`"
+  }
+ ]
+}

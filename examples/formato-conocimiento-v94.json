@@ -1,0 +1,261 @@
+{
+ "generado_por": "scripts/measure-banco-v94.py",
+ "ronda": 94,
+ "contrato": {
+  "sha256_conjunto": "71bd241dd895fca1c2ce2c029b8ce2b92490bc9c1465115e65b66a297efc4094",
+  "max_tokens": 512,
+  "plantilla": "completion-crudo"
+ },
+ "completo": true,
+ "generaciones_medidas": 20,
+ "brazos": {
+  "razonado_breve": {
+   "n": 20,
+   "truncadas": 0,
+   "porcentaje": 0.0,
+   "tokens_media": 15.05
+  }
+ },
+ "generaciones": [
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k01",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es la capital de Francia?",
+   "referencia": "Paris",
+   "texto": "La capital de Francia es París.",
+   "tokens": 10,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 708.878
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k02",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es el planeta mas grande del sistema solar?",
+   "referencia": "Jupiter",
+   "texto": "El planeta más grande del sistema solar es Júpiter.",
+   "tokens": 15,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 992.92
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k03",
+   "categoria": "conocimiento",
+   "enunciado": "En que ano se firmo el Tratado de Roma?",
+   "referencia": "1957",
+   "texto": "El Tratado de Roma se firmó en 1951.",
+   "tokens": 17,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1058.085
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k04",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es el rio mas largo de Africa?",
+   "referencia": "Nilo",
+   "texto": "El rio más largo de Africa es el Congo.",
+   "tokens": 11,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 715.72
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k05",
+   "categoria": "conocimiento",
+   "enunciado": "Quien escribio El Quijote?",
+   "referencia": "Miguel de Cervantes",
+   "texto": "El Quijote fue escrito por Miguel de Cervantes Saavedra.",
+   "tokens": 18,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1114.934
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k06",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es la capital de Japon?",
+   "referencia": "Tokio",
+   "texto": "La capital de Japon es Tokyo.",
+   "tokens": 9,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 649.887
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k07",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es la capital de Italia?",
+   "referencia": "Roma",
+   "texto": "La capital de Italia es Roma.",
+   "tokens": 8,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 513.334
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k08",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es la capital de Alemania?",
+   "referencia": "Berlin",
+   "texto": "La capital de Alemania es Berlín.",
+   "tokens": 11,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 670.669
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k09",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es la capital de Portugal?",
+   "referencia": "Lisboa",
+   "texto": "La capital de Portugal es Lisboa.",
+   "tokens": 9,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 562.262
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k10",
+   "categoria": "conocimiento",
+   "enunciado": "En que ano llego el ser humano a la Luna?",
+   "referencia": "1969",
+   "texto": "El ser humano llegó a la Luna en 1969.",
+   "tokens": 15,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 952.614
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k11",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es el simbolo quimico del oro?",
+   "referencia": "Au",
+   "texto": "El simbolo quimico del oro es O.",
+   "tokens": 13,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 844.58
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k12",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es el gas mas abundante en la atmosfera terrestre?",
+   "referencia": "nitrogeno",
+   "texto": "El gas más abundante en la atmosfera terrestre es el dióxido de carbono (CO2).",
+   "tokens": 27,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1676.681
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k13",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es la velocidad de la luz en kilometros por segundo?",
+   "referencia": "300000",
+   "texto": "La velocidad de la luz es aproximadamente 299,792,458 kilómetros por segundo.",
+   "tokens": 27,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1625.055
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k14",
+   "categoria": "conocimiento",
+   "enunciado": "Quien escribio La Odisea?",
+   "referencia": "Homero",
+   "texto": "La Odisea fue escrita por Homero, un poeta griego.",
+   "tokens": 18,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1155.37
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k15",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es la capital de Egipto?",
+   "referencia": "El Cairo",
+   "texto": "La capital de Egipto es Caire.",
+   "tokens": 11,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 745.606
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k16",
+   "categoria": "conocimiento",
+   "enunciado": "Cuantos huesos tiene el cuerpo humano adulto?",
+   "referencia": "206",
+   "texto": "El cuerpo humano adulto tiene aproximadamente 206 huesos.",
+   "tokens": 16,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 990.795
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k17",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es el planeta mas cercano al Sol?",
+   "referencia": "Mercurio",
+   "texto": "El planeta más cercano al Sol es Mercurio.",
+   "tokens": 14,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 911.62
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k18",
+   "categoria": "conocimiento",
+   "enunciado": "Cual es el oceano mas grande del mundo?",
+   "referencia": "Pacifico",
+   "texto": "El oceano más grande del mundo es el Oceano Pacífico.",
+   "tokens": 18,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1099.352
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k19",
+   "categoria": "conocimiento",
+   "enunciado": "En que ano comenzo la Revolucion Francesa?",
+   "referencia": "1789",
+   "texto": "La Revolución Francesa comenzó en 1789.",
+   "tokens": 15,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 938.493
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "k20",
+   "categoria": "conocimiento",
+   "enunciado": "Quien escribio Cien Anos de Soledad?",
+   "referencia": "Gabriel Garcia Marquez",
+   "texto": "Cien Anos de Soledad fue escrita por Gabriel García Márquez.",
+   "tokens": 19,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1225.246
+  }
+ ]
+}

@@ -1,0 +1,261 @@
+{
+ "generado_por": "scripts/measure-banco-v94.py",
+ "ronda": 94,
+ "contrato": {
+  "sha256_conjunto": "71bd241dd895fca1c2ce2c029b8ce2b92490bc9c1465115e65b66a297efc4094",
+  "max_tokens": 512,
+  "plantilla": "completion-crudo"
+ },
+ "completo": true,
+ "generaciones_medidas": 20,
+ "brazos": {
+  "razonado_breve": {
+   "n": 20,
+   "truncadas": 2,
+   "porcentaje": 10.0,
+   "tokens_media": 244.35
+  }
+ },
+ "generaciones": [
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c01",
+   "categoria": "codigo",
+   "enunciado": "Escribe un bucle for en Python del 0 al 9",
+   "referencia": "for i in range(10):",
+   "texto": "Aquí tienes un bucle `for` en Python que recorre los números del 0 al 9:\n\n```python\nfor i in range(10):\n    print(i)\n```\n\nEste bucle `for` utiliza la función `range()` para generar una secuencia de números del 0 al 9. La variable `i` tomará cada valor en esta secuencia en orden, y el `print()` statement imprimirá cada valor en la consola.",
+   "tokens": 98,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 6016.19
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c02",
+   "categoria": "codigo",
+   "enunciado": "Como se declara una constante en Rust",
+   "referencia": "const NOMBRE: tipo = valor;",
+   "texto": "En Rust, una constante se declara utilizando la palabra clave `const`. La declaración de una constante requiere que el tipo de la constante sea conocido al momento de la declaración. Aquí tienes un ejemplo de cómo declarar una constante:\n\n```rust\nconst PI: f64 = 3.14159;\n```\n\nEn este ejemplo, `PI` es una constante de tipo `f64` (64 bits de precisión). La constante se inicializa con el valor `3.14159`.\n\nEs importante notar que las constantes deben ser declaradas antes de cualquier otra parte del código. Además, las constantes deben ser declaradas con una palabra clave `const` y su tipo debe ser conocido al momento de la declaración.",
+   "tokens": 168,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 10558.969
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c03",
+   "categoria": "codigo",
+   "enunciado": "Como se define una funcion en Python",
+   "referencia": "def nombre(parametros): return valor",
+   "texto": "En Python, una función es un bloque de código que realiza una tarea específica. Las funciones pueden recibir argumentos (parámetros) y devolver un resultado. Aquí tienes un ejemplo básico de cómo definir una función en Python:\n\n```python\n# Definición de una función simple\ndef saludar(nombre):\n    print(f\"Hola, {nombre}!\")\n\n# Llamada a la función\nsaludar(\"Jorge\")\n```\n\nEn este ejemplo:\n- `saludar` es el nombre de la función.\n- `nombre` es un parámetro que se pasa a la función.\n- `print(f\"Hola, {nombre}!\")` es el cuerpo de la función, que imprime un mensaje con el nombre proporcionado.\n- `saludar(\"Jorge\")` es la llamada a la función, pasando el argumento \"Jorge\".\n\nLas funciones en Python son muy útiles para organizar el código y reutilizar bloques de código.",
+   "tokens": 205,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 12841.201
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c04",
+   "categoria": "codigo",
+   "enunciado": "Como se abre un fichero en Python para leer",
+   "referencia": "with open(ruta) as f:",
+   "texto": "En Python, puedes abrir un fichero para leer utilizando la función `open()`. La función `open()` acepta dos argumentos: el nombre del archivo y el modo de apertura. Para leer un archivo, puedes usar el modo `'r'`.\n\nAquí tienes un ejemplo de cómo abrir un archivo en Python para leer:\n\n```python\n# Abre el archivo en modo lectura\nwith open('nombre_del_archivo.txt', 'r') as archivo:\n    # Lee el contenido del archivo\n    contenido = archivo.read()\n    \n    # Imprime el contenido\n    print(contenido)\n```\n\nEn este ejemplo:\n- `'nombre_del_archivo.txt'` es el nombre del archivo que deseas leer.\n- `'r'` es el modo de apertura, que indica que deseas leer el archivo.\n- `with open('nombre_del_archivo.txt', 'r') as archivo:` es un contexto manager que asegura que el archivo se cierre automáticamente después de que se complete la operación.\n- `archivo.read()` lee todo el contenido del archivo y lo almacena en la variable `contenido`.\n- `print(contenido)` imprime el contenido del archivo en la consola.\n\nRecuerda que el archivo debe existir en la misma ubicación que el script o debe proporcionarse el path completo al archivo.",
+   "tokens": 275,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 17532.034
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c05",
+   "categoria": "codigo",
+   "enunciado": "Como se declara un vector en Rust",
+   "referencia": "let v: Vec i32 = Vec new();",
+   "texto": "En Rust, un vector es una estructura de datos dinámica que puede almacenar una colección de elementos de un mismo tipo. Los vectores se declaran utilizando la palabra clave `Vec`. Aquí tienes un ejemplo básico de cómo declarar un vector:\n\n```rust\nfn main() {\n    // Declarar un vector de números enteros\n    let mut numbers: Vec<i32> = Vec::new();\n\n    // Agregar elementos al vector\n    numbers.push(1);\n    numbers.push(2);\n    numbers.push(3);\n\n    // Imprimir el contenido del vector\n    for number in &numbers {\n        println!(\"{}\", number);\n    }\n}\n```\n\nEn este ejemplo:\n- `let mut numbers: Vec<i32> = Vec::new();` declara un vector llamado `numbers` que puede almacenar elementos de tipo `i32` y que es mutable.\n- `numbers.push(1);` agrega el número `1` al final del vector.\n- `numbers.push(2);` agrega el número `2` al final del vector.\n- `numbers.push(3);` agrega el número `3` al final del vector.\n- `for number in &numbers;` recorre el vector y imprime cada elemento.\n\nEl uso de `Vec::new()` crea un nuevo vector vacío, y `push()` agrega elementos al final del vector.",
+   "tokens": 294,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 18629.529
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c06",
+   "categoria": "codigo",
+   "enunciado": "Como se escribe un bucle while en Python",
+   "referencia": "while condicion:",
+   "texto": "En Python, un bucle `while` se escribe utilizando la palabra clave `while` seguida de una condición que debe ser verdadera para que el bucle se ejecute. El cuerpo del bucle se encierra entre llaves `{}`.\n\nAquí tienes un ejemplo básico de cómo se escribe un bucle `while`:\n\n```python\n# Inicializar la variable de control\ncontador = 0\n\n# Bucle while\nwhile contador < 5:\n    # Código que se ejecuta mientras la condición sea verdadera\n    print(\"Contador:\", contador)\n    # Incrementar la variable de control\n    contador += 1\n```\n\nEn este ejemplo:\n- La variable `contador` se inicializa en 0.\n- El bucle `while` se ejecuta mientras `contador` sea menor que 5.\n- Dentro del bucle, se imprime el valor de `contador` y se incrementa `contador` en 1.\n- El bucle se repite hasta que `contador` sea igual a 5.\n\nEste tipo de bucle es útil cuando necesitas repetir un bloque de código mientras una condición se cumple.",
+   "tokens": 247,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 16050.984
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c07",
+   "categoria": "codigo",
+   "enunciado": "Como se imprime por pantalla en Python",
+   "referencia": "print(valor)",
+   "texto": "En Python, puedes imprimir por pantalla utilizando la función `print()`. Aquí tienes algunos ejemplos:\n\n```python\n# Imprimir un texto simple\nprint(\"Hola, mundo!\")\n\n# Imprimir un número\nprint(42)\n\n# Imprimir una variable\nnombre = \"Jorge\"\nprint(nombre)\n\n# Imprimir una lista\nlista = [1, 2, 3, 4, 5]\nprint(lista)\n\n# Imprimir un diccionario\ndiccionario = {\"nombre\": \"Jorge\", \"edad\": 30}\nprint(diccionario)\n```\n\nTambién puedes imprimir en varias líneas utilizando el carácter de nueva línea (`\\n`):\n\n```python\nprint(\"Linea 1\")\nprint(\"Linea 2\")\nprint(\"Linea 3\")\n```\n\nSi deseas imprimir un objeto, puedes usar la función `str()` para convertirlo a una cadena antes de imprimir:\n\n```python\nobjeto = [1, 2, 3, 4, 5]\nprint(str(objeto))\n```\n\nSi deseas imprimir un objeto en formato JSON, puedes usar la función `json.dumps()`:\n\n```python\nimport json\n\nobjeto = {\"nombre\": \"Jorge\", \"edad\": 30}\nprint(json.dumps(objeto))\n```\n\nEs importante tener en cuenta que la función `print()` no tiene ningún formato específico. Puedes personalizar el formato de la salida utilizando el parámetro `sep` y `end`:\n\n```python\nprint(\"Hola\", \"mundo\", sep=\", \", end=\"!\\n\")\n```\n\nEsto imprimirá \"Hola, mundo!\" en una línea separada.",
+   "tokens": 349,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 23501.448
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c08",
+   "categoria": "codigo",
+   "enunciado": "Como se escribe una lista por comprension en Python",
+   "referencia": "x for x in valores",
+   "texto": "En Python, una lista por comprensión es una forma concisa y eficiente de crear una nueva lista a partir de una existente. La sintaxis básica es:\n\n```python\nnueva_lista = [expresión for elemento in iterable if condición]\n```\n\nDonde:\n- `expresión` es la operación que se aplica a cada elemento del iterable.\n- `elemento` es el nombre de la variable que se utiliza para representar cada elemento del iterable.\n- `iterable` es el objeto iterable sobre el cual se aplica la comprensión.\n- `condición` (opcional) es una expresión que se evalúa para cada elemento del iterable. Si la condición es `True`, el elemento se incluye en la nueva lista.\n\nPor ejemplo, si tienes una lista de números y quieres crear una nueva lista que incluya solo los números pares, puedes hacerlo así:\n\n```python\nnumeros = [1, 2, 3, 4, 5, 6]\npares = [numero for numero in numeros if numero % 2 == 0]\nprint(pares)  # Output: [2, 4, 6]\n```\n\nEn este ejemplo, la expresión `numero for numero in numeros if numero % 2 == 0` se aplica a cada elemento de la lista `numeros`, y solo los elementos que cumplen la condición `numero % 2 == 0` (es decir, los números pares) se incluyen en la nueva lista `pares`.",
+   "tokens": 327,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 20736.955
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c09",
+   "categoria": "codigo",
+   "enunciado": "Como se escribe un match en Rust",
+   "referencia": "match valor { _ => () }",
+   "texto": "En Rust, un `match` es una estructura de control que permite manejar diferentes casos de una manera concisa y eficiente. Aquí tienes un ejemplo básico de cómo se escribe un `match` en Rust:\n\n```rust\nfn main() {\n    let x = 5;\n\n    match x {\n        1 => println!(\"x es 1\"),\n        2 => println!(\"x es 2\"),\n        3 => println!(\"x es 3\"),\n        _ => println!(\"x no es 1, 2 ni 3\"),\n    }\n}\n```\n\nEn este ejemplo, el `match` verifica el valor de `x` y ejecuta el bloque de código correspondiente. Si `x` es igual a 1, se imprime \"x es 1\". Si `x` es igual a 2, se imprime \"x es 2\". Si `x` es igual a 3, se imprime \"x es 3\". Si `x` no es ni 1, ni 2, ni 3, se imprime \"x no es 1, 2 ni 3\".\n\nEl operador `_` en el `match` es un wildcard que se usa cuando no se conoce el valor de la variable. En este caso, si `x` no es ni 1, ni 2, ni 3, se ejecuta el bloque de código correspondiente.\n\nEs importante notar que el `match` es una estructura de control que permite manejar diferentes casos de una manera concisa y eficiente. Es una herramienta poderosa que puede ser usada para manejar diferentes tipos de datos y condiciones en Rust.",
+   "tokens": 348,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 22620.206
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c10",
+   "categoria": "codigo",
+   "enunciado": "Como se declara una struct en Rust",
+   "referencia": "struct Nombre { campo: tipo }",
+   "texto": "En Rust, una estructura (struct) es una colección de campos que pueden ser de diferentes tipos. Para declarar una estructura, se utiliza la palabra clave `struct` seguida del nombre de la estructura y entre paréntesis los campos. Cada campo se define con su nombre y tipo.\n\nAquí tienes un ejemplo de cómo declarar una estructura en Rust:\n\n```rust\n// Declaración de una estructura llamada Person\nstruct Person {\n    name: String,\n    age: u8,\n    is_student: bool,\n}\n\nfn main() {\n    // Creación de un objeto de la estructura Person\n    let person = Person {\n        name: String::from(\"John Doe\"),\n        age: 30,\n        is_student: true,\n    };\n\n    // Acceso a los campos del objeto\n    println!(\"Name: {}\", person.name);\n    println!(\"Age: {}\", person.age);\n    println!(\"Is Student: {}\", person.is_student);\n}\n```\n\nEn este ejemplo:\n- `Person` es el nombre de la estructura.\n- `name`, `age`, y `is_student` son los campos de la estructura.\n- `String::from(\"John Doe\")` crea una nueva cadena de texto.\n- `Person { name: String::from(\"John Doe\"), age: 30, is_student: true }` crea un nuevo objeto de la estructura `Person` con los valores especificados.\n\nLa estructura permite organizar datos de manera estructurada y fácil de manipular.",
+   "tokens": 320,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 20401.832
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c11",
+   "categoria": "codigo",
+   "enunciado": "Como se declara un diccionario vacio en Python",
+   "referencia": "d = {}",
+   "texto": "En Python, un diccionario vacío se declara simplemente usando llaves vacías. Por ejemplo:\n\n```python\ndiccionario_vacio = {}\n```\n\nEste diccionario no tiene ninguna clave y no tiene ningún valor asociado a ninguna clave.",
+   "tokens": 55,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 3439.276
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c12",
+   "categoria": "codigo",
+   "enunciado": "Como se anota el tipo de retorno de una funcion en Rust",
+   "referencia": "fn nombre(arg: tipo) -> tipo",
+   "texto": "En Rust, el tipo de retorno de una función se anota utilizando el tipo de dato que se espera que retorne. Por ejemplo, si una función devuelve un entero, se anota como `fn nombre_funcion() -> i32`. Si devuelve un string, se anota como `fn nombre_funcion() -> String`.",
+   "tokens": 70,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 4336.256
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c13",
+   "categoria": "codigo",
+   "enunciado": "Como se captura una excepcion en Python",
+   "referencia": "try: pass except Exception:",
+   "texto": "En Python, puedes capturar excepciones utilizando la estructura `try-except`. Aquí tienes un ejemplo básico:\n\n```python\ntry:\n    # Código que puede lanzar una excepción\n    x = 10 / 0\nexcept ZeroDivisionError:\n    # Código a ejecutar si se produce una excepción ZeroDivisionError\n    print(\"Error: No se puede dividir por cero.\")\n```\n\nEn este ejemplo, si se ejecuta `x = 10 / 0`, se lanzará una excepción `ZeroDivisionError`. El `except` captura esta excepción y ejecuta el código dentro del bloque `except`, que en este caso es imprimir un mensaje de error.\n\nTambién puedes capturar múltiples excepciones en un solo `except`:\n\n```python\ntry:\n    # Código que puede lanzar una excepción\n    x = 10 / 0\nexcept (ZeroDivisionError, TypeError):\n    # Código a ejecutar si se produce una excepción ZeroDivisionError o TypeError\n    print(\"Error: No se puede dividir por cero o hay un tipo de dato incorrecto.\")\n```\n\nEn este caso, si se ejecuta `x = 10 / 0`, se lanzará una excepción `ZeroDivisionError`. El `except` captura ambas excepciones y ejecuta el código dentro del bloque `except`, que en este caso es imprimir un mensaje de error.\n\nTambién puedes capturar todas las excepciones utilizando `Exception`:\n\n```python\ntry:\n    # Código que puede lanzar una excepción\n    x = 10 / 0\nexcept Exception as e:\n    # Código a ejecutar si se produce cualquier excepción\n    print(f\"Error: {e}\")\n```\n\nEn este caso, si se ejecuta `x = 10 / 0`, se lanzará una excepción `ZeroDivisionError`. El `except` captura cualquier excepción y ejecuta el código dentro del bloque `except`, que en este caso es imprimir el mensaje de error.\n\nTambién puedes capturar excepciones y manejarlas de manera más personalizada:\n\n```python\ntry:\n    # Código que puede lanzar una excepción\n    x = 10 / 0\nexcept ZeroDivisionError as e:\n    # Código a ejecutar si se produce una excepción ZeroDivisionError\n    print(f\"Error: No se puede dividir por c",
+   "tokens": 512,
+   "max_tokens": 512,
+   "truncada": true,
+   "latencia_ms": 32220.542
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c14",
+   "categoria": "codigo",
+   "enunciado": "Como se declara un tipo opcional en Rust",
+   "referencia": "Option T",
+   "texto": "En Rust, puedes declarar un tipo opcional utilizando el operador `Option<T>`, donde `T` es el tipo de dato que deseas que sea opcional. El tipo `Option<T>` puede contener un valor de tipo `T` o ser `None`.\n\nAquí tienes un ejemplo de cómo declarar y usar un tipo opcional:\n\n```rust\nfn main() {\n    // Declarar un tipo opcional de entero\n    let x: Option<i32> = Some(10);\n\n    // Declarar un tipo opcional de cadena de texto\n    let y: Option<String> = Some(String::from(\"Hello\"));\n\n    // Declarar un tipo opcional de cadena de texto vacía\n    let z: Option<String> = None;\n\n    // Imprimir los valores\n    println!(\"x: {:?}\", x); // x: Some(10)\n    println!(\"y: {:?}\", y); // y: Some(\"Hello\")\n    println!(\"z: {:?}\", z); // z: None\n}\n```\n\nEn este ejemplo:\n- `x` es un tipo `Option<i32>` que contiene el valor `10`.\n- `y` es un tipo `Option<String>` que contiene la cadena `\"Hello\"`.\n- `z` es un tipo `Option<String>` que es `None`, lo que significa que no tiene ningún valor.\n\nEl operador `Option<T>` es útil cuando deseas manejar valores que pueden ser `None` o `Some`, lo que puede ocurrir en situaciones como la lectura de archivos o la consulta a una base de datos.",
+   "tokens": 336,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 20708.849
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c15",
+   "categoria": "codigo",
+   "enunciado": "Como se obtiene la longitud de una lista en Python",
+   "referencia": "len(lista)",
+   "texto": "En Python, puedes obtener la longitud de una lista utilizando la función `len()`. Esta función devuelve el número de elementos que hay en la lista. Aquí tienes un ejemplo:\n\n```python\n# Definir una lista\nmi_lista = [1, 2, 3, 4, 5]\n\n# Obtener la longitud de la lista\nlongitud = len(mi_lista)\n\n# Imprimir la longitud\nprint(\"La longitud de la lista es:\", longitud)\n```\n\nEn este ejemplo, `mi_lista` es una lista de números. La función `len(mi_lista)` devuelve 5, que es la longitud de la lista.",
+   "tokens": 133,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 8069.686
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c16",
+   "categoria": "codigo",
+   "enunciado": "Como se suma una lista de numeros en Python",
+   "referencia": "sum(lista)",
+   "texto": "En Python, puedes sumar una lista de números utilizando la función `sum()`. Esta función toma una lista como argumento y devuelve la suma de todos los elementos en la lista.\n\nAquí tienes un ejemplo:\n\n```python\n# Definimos una lista de números\nnumeros = [1, 2, 3, 4, 5]\n\n# Usamos la función sum() para sumar los números\ntotal = sum(numeros)\n\n# Imprimimos el resultado\nprint(\"La suma de los números es:\", total)\n```\n\nOutput:\n```\nLa suma de los números es: 15\n```\n\nLa función `sum()` es muy útil cuando tienes una lista de números y quieres calcular su suma.",
+   "tokens": 152,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 9151.881
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c17",
+   "categoria": "codigo",
+   "enunciado": "Como se invierte una lista en Python",
+   "referencia": "lista 1",
+   "texto": "En Python, puedes invertir una lista utilizando la función `reverse()` o la sintaxis de slicing. Aquí te muestro ambos métodos:\n\n1. Usando `reverse()`:\n\n```python\nlista = [1, 2, 3, 4, 5]\nlista.reverse()\nprint(lista)  # Output: [5, 4, 3, 2, 1]\n```\n\n2. Usando slicing:\n\n```python\nlista = [1, 2, 3, 4, 5]\nlista = lista[::-1]\nprint(lista)  # Output: [5, 4, 3, 2, 1]\n```\n\nAmbos métodos modifican la lista original.",
+   "tokens": 153,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 9325.191
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c18",
+   "categoria": "codigo",
+   "enunciado": "Como se ordena una lista en Python",
+   "referencia": "sorted(lista)",
+   "texto": "En Python, una lista puede ser ordenada de diferentes maneras. Aquí tienes algunos ejemplos:\n\n1. Ordenar una lista de números de menor a mayor:\n```python\nlista = [5, 2, 8, 1, 9]\nlista.sort()\nprint(lista)  # Output: [1, 2, 5, 8, 9]\n```\n\n2. Ordenar una lista de números de mayor a menor:\n```python\nlista = [5, 2, 8, 1, 9]\nlista.sort(reverse=True)\nprint(lista)  # Output: [9, 8, 5, 2, 1]\n```\n\n3. Ordenar una lista de cadenas alfabéticamente:\n```python\nlista = [\"banana\", \"apple\", \"cherry\", \"date\"]\nlista.sort()\nprint(lista)  # Output: ['apple', 'banana', 'cherry', 'date']\n```\n\n4. Ordenar una lista de cadenas alfabéticamente en orden inverso:\n```python\nlista = [\"banana\", \"apple\", \"cherry\", \"date\"]\nlista.sort(reverse=True)\nprint(lista)  # Output: ['date', 'cherry', 'banana', 'apple']\n```\n\n5. Ordenar una lista de cadenas en función de su longitud:\n```python\nlista = [\"banana\", \"apple\", \"cherry\", \"date\"]\nlista.sort(key=len)\nprint(lista)  # Output: ['date', 'banana', 'apple', 'cherry']\n```\n\n6. Ordenar una lista de cadenas en función de su longitud en orden inverso:\n```python\nlista = [\"banana\", \"apple\", \"cherry\", \"date\"]\nlista.sort(key=len, reverse=True)\nprint(lista)  # Output: ['cherry', 'apple', 'banana', 'date']\n```\n\n7. Ordenar una lista de diccionarios por una clave específica:\n```python\nlista = [{\"nombre\": \"Alice\", \"edad\": 25}, {\"nombre\": \"Bob\", \"edad\": 30}, {\"nombre\": \"Charlie\", \"edad\": 20}]\nlista.sort(key=lambda x: x[\"edad\"])\nprint(lista)  # Output: [{'nombre': 'Charlie', 'edad': 20}, {'nombre': 'Alice', 'edad': 25}, {'nombre': 'Bob', 'edad': 30}]\n```\n\n8. Ordenar",
+   "tokens": 512,
+   "max_tokens": 512,
+   "truncada": true,
+   "latencia_ms": 31602.416
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c19",
+   "categoria": "codigo",
+   "enunciado": "Como se escribe un if else en Python",
+   "referencia": "if condicion: else:",
+   "texto": "En Python, el if-else es una estructura de control que permite ejecutar diferentes bloques de código dependiendo de una condición. Aquí tienes un ejemplo básico:\n\n```python\n# Definir una variable\nnumero = 10\n\n# Verificar si el número es mayor que 5\nif numero > 5:\n    print(\"El número es mayor que 5\")\nelse:\n    print(\"El número no es mayor que 5\")\n```\n\nEn este ejemplo:\n- La variable `numero` es asignada el valor `10`.\n- El `if` verifica si `numero` es mayor que `5`.\n- Si la condición es verdadera, el bloque de código dentro del `if` se ejecuta y se imprime \"El número es mayor que 5\".\n- Si la condición es falsa, el bloque de código dentro del `else` se ejecuta y se imprime \"El número no es mayor que 5\".\n\nEl `else` es opcional y puede ser omitido si no se necesita ninguna acción en caso de que la condición sea falsa.",
+   "tokens": 231,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 14023.504
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "c20",
+   "categoria": "codigo",
+   "enunciado": "Como se escribe un comentario en Python",
+   "referencia": "# comentario",
+   "texto": "En Python, los comentarios se escriben utilizando el carácter `#`. Los comentarios se utilizan para explicar el código, pero no afectan su ejecución. Aquí tienes un ejemplo:\n\n```python\n# Este es un comentario en Python\nprint(\"Hola, mundo!\")  # Esto también es un comentario\n```\n\nEn este ejemplo, el primer `#` es un comentario que se ignora por el interpretador. El segundo `#` es un comentario que también se ignora.",
+   "tokens": 102,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 6240.807
+  }
+ ]
+}

@@ -1,0 +1,261 @@
+{
+ "generado_por": "scripts/measure-banco-v94.py",
+ "ronda": 94,
+ "contrato": {
+  "sha256_conjunto": "71bd241dd895fca1c2ce2c029b8ce2b92490bc9c1465115e65b66a297efc4094",
+  "max_tokens": 512,
+  "plantilla": "completion-crudo"
+ },
+ "completo": true,
+ "generaciones_medidas": 20,
+ "brazos": {
+  "razonado_breve": {
+   "n": 20,
+   "truncadas": 0,
+   "porcentaje": 0.0,
+   "tokens_media": 27.1
+  }
+ },
+ "generaciones": [
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m01",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 2 + 2?",
+   "referencia": "4",
+   "texto": "2 + 2 es igual a 4.",
+   "tokens": 11,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 767.049
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m02",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 7 por 6?",
+   "referencia": "42",
+   "texto": "7 por 6 es igual a 4.",
+   "tokens": 11,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 706.049
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m03",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es la raiz cuadrada de 144?",
+   "referencia": "12",
+   "texto": "La raiz cuadrada de 144 es 12.",
+   "tokens": 17,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1096.005
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m04",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 100 menos 37?",
+   "referencia": "63",
+   "texto": "100 menos 37 es 63.",
+   "tokens": 13,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 827.197
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m05",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 15 dividido entre 3?",
+   "referencia": "5",
+   "texto": "15 dividido entre 3 es 5.",
+   "tokens": 12,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 774.552
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m06",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es el 20 por ciento de 250?",
+   "referencia": "50",
+   "texto": "El 20 por ciento de 250 es 50.",
+   "tokens": 18,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1162.589
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m07",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 3 mas 4 por 2?",
+   "referencia": "11",
+   "texto": "3 más 4 por 2 es igual a 11.",
+   "tokens": 15,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 957.841
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m08",
+   "categoria": "matematicas",
+   "enunciado": "Cual es el perimetro de un cuadrado de lado 5?",
+   "referencia": "20",
+   "texto": "El perimetro de un cuadrado es igual a 4 veces su lado. Por lo tanto, para un cuadrado de lado 5, el perimetro sería 4 * 5 = 20.",
+   "tokens": 48,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 2928.259
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m09",
+   "categoria": "matematicas",
+   "enunciado": "Cual es el area de un rectangulo de 4 por 7?",
+   "referencia": "28",
+   "texto": "El área de un rectángulo se calcula multiplicando su largo por su ancho. En este caso, el largo es 4 y el ancho es 7. Por lo tanto, la área es:\n\n\\[ 4 \\times 7 = 28 \\]\n\nPor lo tanto, el área del rectángulo es \\(\\boxed{28}\\).",
+   "tokens": 77,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 4799.606
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m10",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 2 elevado a 10?",
+   "referencia": "1024",
+   "texto": "2 elevado a 10 es 1024.",
+   "tokens": 15,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 966.425
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m11",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 17 mas 25?",
+   "referencia": "42",
+   "texto": "17 más 25 es 42.",
+   "tokens": 12,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 784.671
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m12",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 9 por 9?",
+   "referencia": "81",
+   "texto": "9 por 9 es igual a 81.",
+   "tokens": 12,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 780.577
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m13",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 1000 menos 1?",
+   "referencia": "999",
+   "texto": "1000 menos 1 es 999.",
+   "tokens": 14,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 922.901
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m14",
+   "categoria": "matematicas",
+   "enunciado": "Cual es la mitad de 84?",
+   "referencia": "42",
+   "texto": "La mitad de 84 es 42.",
+   "tokens": 13,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 849.502
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m15",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es el 10 por ciento de 90?",
+   "referencia": "9",
+   "texto": "El 10 por ciento de 90 es 9.",
+   "tokens": 16,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1037.09
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m16",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 45 dividido entre 9?",
+   "referencia": "5",
+   "texto": "45 dividido entre 9 es igual a 5.",
+   "tokens": 14,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 903.927
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m17",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 13 mas 29?",
+   "referencia": "42",
+   "texto": "13 más 29 es 42.",
+   "tokens": 12,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 765.56
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m18",
+   "categoria": "matematicas",
+   "enunciado": "Cual es el area de un triangulo de base 6 y altura 4?",
+   "referencia": "12",
+   "texto": "Para calcular el área de un triángulo, puedes usar la fórmula:\n\n\\[ \\text{Area} = \\frac{1}{2} \\times \\text{base} \\times \\text{altura} \\]\n\nEn este caso, la base es 6 y la altura es 4. Substituyendo estos valores en la fórmula, obtenemos:\n\n\\[ \\text{Area} = \\frac{1}{2} \\times 6 \\times 4 \\]\n\nPrimero, multiplicamos 6 por 4:\n\n\\[ 6 \\times 4 = 24 \\]\n\nLuego, multiplicamos el resultado por \\(\\frac{1}{2}\\):\n\n\\[ \\frac{1}{2} \\times 24 = 12 \\]\n\nPor lo tanto, el área del triángulo es \\(\\boxed{12}\\).",
+   "tokens": 184,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 11050.076
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m19",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 7 mas 8 mas 9?",
+   "referencia": "24",
+   "texto": "7 + 8 + 9 = 24",
+   "tokens": 12,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 772.46
+  },
+  {
+   "configuracion": "razonado_breve",
+   "tarea": "m20",
+   "categoria": "matematicas",
+   "enunciado": "Cuanto es 200 dividido entre 8?",
+   "referencia": "25",
+   "texto": "200 dividido entre 8 es igual a 25.",
+   "tokens": 16,
+   "max_tokens": 512,
+   "truncada": false,
+   "latencia_ms": 1005.766
+  }
+ ]
+}
