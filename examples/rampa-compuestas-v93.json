@@ -1,0 +1,148 @@
+{
+  "generado_por": "scripts/rampa-compuestas-v93.py",
+  "regla": "R133 + R123 · la condicion de un item se deriva ejecutando su formula",
+  "generaciones": 0,
+  "item": "tareas_compuestas_resueltas",
+  "peso": 0.04,
+  "formula": "valor = base x (confirman / 4), con la base del primer banco",
+  "bancos": [
+    {
+      "banco": "collective-intelligence-v78-p1.json",
+      "tareas": 61,
+      "tejido_resuelve": 7,
+      "base": 0.11475409836065574,
+      "p_binomial": 0.007812,
+      "confirma": true
+    },
+    {
+      "banco": "collective-intelligence-v78-val-p1.json",
+      "tareas": 49,
+      "tejido_resuelve": 1,
+      "base": 0.02040816326530612,
+      "p_binomial": 0.5,
+      "confirma": false
+    },
+    {
+      "banco": "collective-intelligence-v79-ciego-1-p1.json",
+      "tareas": 50,
+      "tejido_resuelve": 3,
+      "base": 0.06,
+      "p_binomial": 0.125,
+      "confirma": false
+    },
+    {
+      "banco": "collective-intelligence-v79-ciego-2-p1.json",
+      "tareas": 59,
+      "tejido_resuelve": 1,
+      "base": 0.01694915254237288,
+      "p_binomial": 0.5,
+      "confirma": false
+    }
+  ],
+  "base_hoy": 0.114754,
+  "confirman_hoy": 1,
+  "valor_hoy": 0.028689,
+  "margen_a_uno": 3.885246,
+  "rampa": [
+    {
+      "confirman": 1,
+      "de": 4,
+      "factor": 0.25,
+      "valor": 0.028689,
+      "delta_puntos_vs_hoy": 0.0
+    },
+    {
+      "confirman": 2,
+      "de": 4,
+      "factor": 0.5,
+      "valor": 0.057377,
+      "delta_puntos_vs_hoy": 0.114754
+    },
+    {
+      "confirman": 3,
+      "de": 4,
+      "factor": 0.75,
+      "valor": 0.086066,
+      "delta_puntos_vs_hoy": 0.229508
+    },
+    {
+      "confirman": 4,
+      "de": 4,
+      "factor": 1.0,
+      "valor": 0.114754,
+      "delta_puntos_vs_hoy": 0.344262
+    }
+  ],
+  "base_necesaria": [
+    {
+      "objetivo": 0.25,
+      "confirman": 1,
+      "base_necesaria": 1.0,
+      "tareas_necesarias_de": 61,
+      "tareas_necesarias": 61.0,
+      "alcanzable": true
+    },
+    {
+      "objetivo": 0.25,
+      "confirman": 2,
+      "base_necesaria": 0.5,
+      "tareas_necesarias_de": 61,
+      "tareas_necesarias": 30.5,
+      "alcanzable": true
+    },
+    {
+      "objetivo": 0.25,
+      "confirman": 3,
+      "base_necesaria": 0.333333,
+      "tareas_necesarias_de": 61,
+      "tareas_necesarias": 20.33,
+      "alcanzable": true
+    },
+    {
+      "objetivo": 0.25,
+      "confirman": 4,
+      "base_necesaria": 0.25,
+      "tareas_necesarias_de": 61,
+      "tareas_necesarias": 15.25,
+      "alcanzable": true
+    },
+    {
+      "objetivo": 0.53,
+      "confirman": 1,
+      "base_necesaria": 2.12,
+      "tareas_necesarias_de": 61,
+      "tareas_necesarias": 129.32,
+      "alcanzable": false
+    },
+    {
+      "objetivo": 0.53,
+      "confirman": 2,
+      "base_necesaria": 1.06,
+      "tareas_necesarias_de": 61,
+      "tareas_necesarias": 64.66,
+      "alcanzable": false
+    },
+    {
+      "objetivo": 0.53,
+      "confirman": 3,
+      "base_necesaria": 0.706667,
+      "tareas_necesarias_de": 61,
+      "tareas_necesarias": 43.11,
+      "alcanzable": true
+    },
+    {
+      "objetivo": 0.53,
+      "confirman": 4,
+      "base_necesaria": 0.53,
+      "tareas_necesarias_de": 61,
+      "tareas_necesarias": 32.33,
+      "alcanzable": true
+    }
+  ],
+  "techo_absoluto": {
+    "valor": 1.0,
+    "puntos": 4.0,
+    "por_que": "el item vale `base x k/4`: con base 1,0 y los cuatro bancos confirmando vale 1,0, y eso son 0,04 x 100 = 4 puntos. El margen de 3,8852 que publica el tablero es `1 - valor_hoy`, que ya descuenta lo que el item cobra hoy"
+  },
+  "lectura": "El item paga `confirman / 4`. Con la base de hoy, mover SOLO las confirmaciones de 1 a 4 vale `base x 0.75` y no llega a 0,53 con ninguna base menor que 2,12, que es imposible porque la base es una fraccion. Llegar a 0,53 exige subir la BASE, y eso es un cambio de regimen en la composicion, no un banco nuevo."
+}

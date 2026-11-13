@@ -31,7 +31,7 @@ donde son 125. Por eso el cuarto no se escribe: se deriva.
 | **Fase 3** | 9 | el brazo truncado, re-medido (175 gen) | 12,0 | 9,0 | `52e671c` | — |
 | **Fase 4** | 8 | el trade sobre la intersección y el formato por categoría | 8,0 | 2,5 | ver libro | — |
 | **Fase 5** | 10 | los cuatro bancos compuestos (244 gen) | 14,0 | 4,5 | ver libro | — |
-| **Fase 6** | 8 | el ítem compuesto y la deuda `V90-4` | 8,0 | — | — | — |
+| **Fase 6** | 8 | el ítem compuesto y la deuda `V90-4` | 8,0 | 1,5 | ver libro | — |
 | **Fase 7** | 8 | capacidad, ejes y tablero | 7,0 | — | — | — |
 | **Fase 8** | 8 | auditoría de conclusiones y huecos | 6,0 | — | — | — |
 | **Fase 9** | 7 | techo, hardware y la decisión de release | 6,0 | — | — | — |
