@@ -29,7 +29,7 @@
  ],
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige y lo que `estado-ronda.py` imprime para reanudar (R130). El inventario de R29 es `docs/operations/ticket-inventory.json`, no este libro.",
  "nota_hallazgo_ledger": "El §5 del prompt 94 documenta `estado-ronda.py --iniciar 94 --fases 9 --tickets 84` y `--hecho T17`. Ese script es de SOLO LECTURA y no acepta ningun argumento: su docstring lo dice («No escribe. No cierra fases. No decide»). El libro se crea con este generador y se mueve con `cierra-fase-v94.py`, igual que en la ronda 93. Un comando documentado que no existe es la misma clase que H2, y se anota aqui para que no se repita.",
- "siguiente_fase": 3,
+ "siguiente_fase": 4,
  "fases": [
   {
    "id": 0,
@@ -94,12 +94,12 @@
     "T21",
     "T22"
    ],
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v94.md",
    "verificado_con": "python scripts/check-fase.py 3",
    "est_h": 3.0,
-   "real_h": null,
-   "sha": null
+   "real_h": 2.0,
+   "sha": "e73d439"
   },
   {
    "id": 4,
@@ -367,7 +367,7 @@
    "id": "T15",
    "fase": 3,
    "titulo": "Confirmar H2 con una medicion, no con lectura",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v94.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.38
@@ -376,7 +376,7 @@
    "id": "T16",
    "fase": 3,
    "titulo": "Escribir el test que lo demuestra, primero en rojo",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v94.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.38
@@ -385,7 +385,7 @@
    "id": "T17",
    "fase": 3,
    "titulo": "Arreglar throughput_en_tokens_por_segundo",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v94.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.38
@@ -394,7 +394,7 @@
    "id": "T18",
    "fase": 3,
    "titulo": "Anadir la comprobacion R160 a check-rules.py",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v94.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.38
@@ -403,7 +403,7 @@
    "id": "T19",
    "fase": 3,
    "titulo": "Demostrar R160 en rojo",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v94.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.38
@@ -412,7 +412,7 @@
    "id": "T20",
    "fase": 3,
    "titulo": "Publicar el throughput recalculado, con las dos lecturas",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v94.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.38
@@ -421,7 +421,7 @@
    "id": "T21",
    "fase": 3,
    "titulo": "ADR 0205 · la funcion que no media",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v94.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.38
@@ -430,7 +430,7 @@
    "id": "T22",
    "fase": 3,
    "titulo": "Marcar throughput-v92.json como superado_por",
-   "estado": "pendiente",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v94.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.38
