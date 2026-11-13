@@ -1,0 +1,157 @@
+{
+ "ronda": 95,
+ "generado_por": "scripts/measure-eje-v95.py",
+ "reglas": [
+  "R78",
+  "R91",
+  "R92",
+  "R126",
+  "R166"
+ ],
+ "instrumento": "tejido contra mejor celula sobre examples/emergence-raw-v2.json (840 filas = 140 tareas x 6 celulas). El mismo volcado y el mismo juez que `eje-capacidad-v87.json`; cambia la COBERTURA (80 -> 140 tareas), no el instrumento (R14).",
+ "generaciones_gastadas": 0,
+ "presupuesto_declarado_de_la_fase": 140,
+ "presupuesto_devuelto": 140,
+ "por_que_no_se_gastaron": "las 840 filas del volcado cubren los dos bancos ciegos enteros; lo que faltaba era cobertura de la muestra, no dato nuevo. Ver docs/operations/presupuesto-v95.md §3.",
+ "bancos": {
+  "ciego-1-v82.json": {
+   "tareas": 80,
+   "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045"
+  },
+  "ciego-2-v82.json": {
+   "tareas": 60,
+   "sello": "40b883d4cb853c79977b6eef595a3c2ff2ef28505709f2507eccfd3dbce7346a"
+  }
+ },
+ "n": 140,
+ "discordantes": 22,
+ "solo_tejido": 11,
+ "solo_router": 11,
+ "estado": 0.5,
+ "p": 1.0,
+ "alfa": 0.05,
+ "medible": false,
+ "resolucion": {
+  "tabla": [
+   {
+    "n": 8,
+    "hace_falta": 8,
+    "p": 0.007812,
+    "proporcion_exigida": 1.0,
+    "discordantes_esperados": 1.3
+   },
+   {
+    "n": 16,
+    "hace_falta": 13,
+    "p": 0.021271,
+    "proporcion_exigida": 0.8125,
+    "discordantes_esperados": 2.5
+   },
+   {
+    "n": 20,
+    "hace_falta": 15,
+    "p": 0.041389,
+    "proporcion_exigida": 0.75,
+    "discordantes_esperados": 3.1
+   },
+   {
+    "n": 28,
+    "hace_falta": 20,
+    "p": 0.035698,
+    "proporcion_exigida": 0.7143,
+    "discordantes_esperados": 4.4
+   },
+   {
+    "n": 40,
+    "hace_falta": 27,
+    "p": 0.038477,
+    "proporcion_exigida": 0.675,
+    "discordantes_esperados": 6.3
+   },
+   {
+    "n": 61,
+    "hace_falta": 39,
+    "p": 0.039617,
+    "proporcion_exigida": 0.6393,
+    "discordantes_esperados": 9.6
+   },
+   {
+    "n": 80,
+    "hace_falta": 50,
+    "p": 0.032993,
+    "proporcion_exigida": 0.625,
+    "discordantes_esperados": 12.6
+   },
+   {
+    "n": 140,
+    "hace_falta": 83,
+    "p": 0.034236,
+    "proporcion_exigida": 0.5929,
+    "discordantes_esperados": 22.0
+   },
+   {
+    "n": 200,
+    "hace_falta": 115,
+    "p": 0.040037,
+    "proporcion_exigida": 0.575,
+    "discordantes_esperados": 31.4
+   },
+   {
+    "n": 400,
+    "hace_falta": 221,
+    "p": 0.040231,
+    "proporcion_exigida": 0.5525,
+    "discordantes_esperados": 62.9
+   }
+  ],
+  "lectura": "con 140 tareas y 22 discordantes, la resolucion es 0.5000 y p = 1.000000"
+ },
+ "control_negativo": {
+  "senal_real": 0.5,
+  "senal_con_barajado": 0.0,
+  "caida": 0.5,
+  "barajado": "tarea",
+  "desenlace": "efecto real"
+ },
+ "coherencia": {
+  "usadas": 160,
+  "consultadas": 420
+ },
+ "por_categoria": {
+  "matematicas": {
+   "tejido": 0.7903086066666667,
+   "mejor_celula": 0.8451712233333334,
+   "n": 20
+  },
+  "codigo": {
+   "tejido": 0.7234804566666668,
+   "mejor_celula": 0.7986393166666667,
+   "n": 20
+  },
+  "creatividad": {
+   "tejido": 0.3382108085714287,
+   "mejor_celula": 0.41259325190476187,
+   "n": 20
+  },
+  "uso_herramientas": {
+   "tejido": 0.6538025000000001,
+   "mejor_celula": 0.7004302599999999,
+   "n": 20
+  },
+  "conocimiento": {
+   "tejido": 0.62245846,
+   "mejor_celula": 0.6858166133333334,
+   "n": 20
+  },
+  "razonamiento": {
+   "tejido": 0.6186666800000002,
+   "mejor_celula": 0.6720896033333335,
+   "n": 20
+  },
+  "depuracion": {
+   "tejido": 0.5622401185714285,
+   "mejor_celula": 0.6784658919047619,
+   "n": 20
+  }
+ }
+}

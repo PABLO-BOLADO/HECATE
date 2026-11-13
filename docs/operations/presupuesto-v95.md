@@ -1,0 +1,86 @@
+# Presupuesto de generación de la ronda 95
+
+> **R124** (se declara y se ejecuta), **R157** (reparto por prioridad) y **R166** (lo declarado y
+> no ejecutado se publica con su motivo, y **se devuelve**).
+
+## 1 · Lo declarado, leído del baseline
+
+| fase | qué | declarado | prioridad | ejecutado |
+| --- | --- | ---: | --- | ---: |
+| **3 · T28** | el eje de capacidad sobre 140 tareas | **140** | **1** (cierra la excusa de 4 rondas) | **(ver §3)** |
+| **4 · T36** | `codigo` × 3 formatos | **60** | **2** (decide la ruta A) | — |
+| **4 · T37** | `depuracion` × 3 formatos | **60** | 2 | — |
+| **5 · T48** | el ganador sobre las 140 canónicas | **140** | **3** (R152, los seis ítems) | — |
+| — | margen para repeticiones y fallos de red | **40** | — | — |
+| **total declarado** | | **440** | techo 500 | — |
+
+**El total es leído, no sumado:** `440` está en `docs/operations/prompt95-baseline.md` §5 y en el
+libro de obra (`presupuesto_declarado`), y este documento lo copia de ahí para que no haya dos
+cifras.
+
+## 2 · Orden de sacrificio, declarado antes (R157.3)
+
+Si el presupuesto no llega, **se recorta la fase 5**, que cierra `propuesta_con_ADR` con su comando
+literal, y **el formato no se cablea**. **No se recorta la fase 3**: es la que la ronda 94 ya aplazó
+una vez y la única cuyo aplazamiento ya está escrito (V94-2).
+
+## 3 · La fase 3 se ejecuta con **0 generaciones**, y el presupuesto se devuelve
+
+**El presupuesto de 140 para la fase 3 no se ha gastado, porque no hacía falta.** Medido antes de
+generar una sola respuesta:
+
+| comprobación | resultado |
+| --- | --- |
+| banco ciego 1 (`ciego-1-v82.json`) | **80 tareas** |
+| banco ciego 2 (`ciego-2-v82.json`) | **60 tareas** |
+| unión | **140 tareas** |
+| ¿son disjuntos? | **sí** |
+| ¿la unión **es** el banco canónico? | **sí** (`union == banco == True`) |
+| filas de `emergence-raw-v2.json` | **840 = 140 tareas × 6 células** |
+| ¿cubre los dos bancos ciegos? | **sí, entero** |
+
+**Las respuestas que el eje necesita ya estaban en disco desde la ronda 79.** El eje de capacidad
+mide tejido contra mejor célula sobre `emergence-raw-v2.json`, que tiene las seis células y las 140
+tareas; lo que faltaba no era dato, era **cobertura**: el artefacto `eje-capacidad-v87.json` se
+midió sobre **80** tareas (solo el banco ciego 1) y nunca se midió sobre las 140.
+
+**No es un cambio de instrumento (R14).** Es el **mismo** volcado, el **mismo** juez y la **misma**
+fórmula, con la muestra completa en vez de la mitad. La medición que faltaba es de aritmética, no de
+generación.
+
+**Lo que se devuelve (R166.4):** **140 generaciones** vuelven al presupuesto disponible de la ronda
+siguiente.
+
+| concepto | generaciones |
+| --- | ---: |
+| declarado para la fase 3 | 140 |
+| **ejecutado en la fase 3** | **0** |
+| **devuelto a la ronda 96** | **+140** |
+
+**Y hay una asimetría que conviene dejar escrita**, porque es la lección de la ronda 94 al revés:
+
+| ronda | qué dijo | qué era |
+| ---: | --- | --- |
+| **94** | «el presupuesto (438) está gastado» para un trabajo de 140 | **excusa**: quedaban 230 y cabía 1,64 veces |
+| **95** | «el eje cuesta 140 generaciones» | **de más**: cuesta 0, y el dato estaba desde la ronda 79 |
+
+**Las dos veces el error fue el mismo:** nadie comprobó el presupuesto contra el dato. En la 94 se
+publicó una negativa sin mirar; en la 95 se heredó una estimación sin mirar. R166 obliga a publicar
+la diferencia, y la diferencia aquí es **140**.
+
+## 4 · Estado al cerrar la fase 3
+
+| fase | declarado | ejecutado | desviación |
+| --- | ---: | ---: | ---: |
+| 0 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 0 |
+| 2 | 0 | 0 | 0 |
+| **3** | **140** | **0** | **−140 (devueltas)** |
+| 4 | 120 | — | — |
+| 5 | 140 | — | — |
+| **acumulado** | **400** | **0** | **−400** |
+
+`ejecutado / declarado` de lo abierto hasta aquí = **0 / 400**. La regla R166 exige publicar cuántas
+quedaban y por qué no se usaron: **quedaban 400 y no se usaron porque las tres fases que las pedían
+todavía no han empezado** (4 y 5) **o no las necesitaba** (3). Es un estado legal y se declara, no se
+disimula.

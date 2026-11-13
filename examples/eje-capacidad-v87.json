@@ -1,37 +1,39 @@
 {
-  "generado_por": "scripts/build-ejes-v82.py",
-  "eje": "capacidad",
-  "origen": "examples/ejes-ciegos-v87.json",
-  "reglas": [
-    "R78",
-    "R88",
-    "R91",
-    "R92"
-  ],
-  "banco": "examples/ciego-1-v82.json",
-  "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
-  "banco_ciego": true,
-  "sellado": true,
-  "tareas": 80,
+ "generado_por": "scripts/build-ejes-v82.py",
+ "eje": "capacidad",
+ "origen": "examples/ejes-ciegos-v87.json",
+ "reglas": [
+  "R78",
+  "R88",
+  "R91",
+  "R92"
+ ],
+ "banco": "examples/ciego-1-v82.json",
+ "sello": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+ "banco_ciego": true,
+ "sellado": true,
+ "tareas": 80,
+ "estado": 0.375,
+ "peso": 0.06,
+ "formula": "solo_tejido / (solo_tejido + solo_router) sobre las tareas donde difieren",
+ "valores": {
   "estado": 0.375,
-  "peso": 0.06,
-  "formula": "solo_tejido / (solo_tejido + solo_router) sobre las tareas donde difieren",
-  "valores": {
-    "estado": 0.375,
-    "p": 0.7265625,
-    "solo_tejido": 3,
-    "solo_router": 5,
-    "discordantes": 8,
-    "exigidas": 2
-  },
-  "control_negativo": {
-    "senal_real": 0.375,
-    "senal_con_barajado": 0.0,
-    "caida": 0.375,
-    "barajado": "tarea",
-    "desenlace": "efecto real"
-  },
-  "desenlace": "efecto real",
-  "entra_en_la_formula": true,
-  "lectura_del_banco": "medido sobre un banco ciego: las tareas se sellaron con sha256 antes de medir y la medicion cita el sello. Es la condicion de R91 para poder declarar manifiesta."
+  "p": 0.7265625,
+  "solo_tejido": 3,
+  "solo_router": 5,
+  "discordantes": 8,
+  "exigidas": 2
+ },
+ "control_negativo": {
+  "senal_real": 0.375,
+  "senal_con_barajado": 0.0,
+  "caida": 0.375,
+  "barajado": "tarea",
+  "desenlace": "efecto real"
+ },
+ "desenlace": "efecto real",
+ "entra_en_la_formula": true,
+ "lectura_del_banco": "medido sobre un banco ciego: las tareas se sellaron con sha256 antes de medir y la medicion cita el sello. Es la condicion de R91 para poder declarar manifiesta.",
+ "superado_por": "examples/eje-capacidad-v95.json",
+ "por_que_superado": "se midio sobre 80 tareas (solo el banco ciego 1) y hay 140 disponibles desde la ronda 79; sobre las 140 da 0,5000 con p = 1,0. Ver ADR 0211."
 }
