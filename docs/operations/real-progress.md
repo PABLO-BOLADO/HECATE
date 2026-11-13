@@ -1,4 +1,4 @@
-# Capacidad demostrada: 69,07 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 69,00 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,9 +12,29 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 69.07**
+**CAPACIDAD: 69.00**
 
-> **La ronda 93 SUBE la cifra 0,84 puntos, de 68,23 a 69,07, y no por una mejora del sistema: por una
+> **La ronda 94 BAJA la cifra 0,07 puntos, de 69,07 a 69,00, y la bajada es la prueba de que el
+> arreglo era real.** El ítem `throughput` se calculaba con una función que **recibía dos argumentos y
+> no miraba ninguno**: `throughput_en_tokens_por_segundo(0,5534; 28,60)` devolvía `17,2919` —un campo
+> del artefacto de la ronda 92— y `throughput_en_tokens_por_segundo(0,9; 40,0)` devolvía **el mismo
+> número**. Era una constante con dos argumentos decorativos.
+>
+> Con la conversión honesta son **15,8272 tok/s** (0,5534 × 28,60), no 17,2919: el estado pasa de
+> **0,432297** a **0,395681** y el ítem pierde **0,07 puntos**. La ronda 93 se había regalado una
+> décima leyendo un artefacto caducado sin comprobar la ronda.
+>
+> **Se publica la bajada entera y sin repartirla**, y se publica antes de buscar la palanca que la
+> suba. Una ronda que arregla un instrumento y publica una **subida** no ha arreglado nada: ha
+> cambiado la regla de medida a su favor ([ADR 0205](../adr/0205-funcion-sin-argumentos.md)).
+>
+> **Y lo que queda pendiente está medido, no prometido:** la medición de la ronda 93 da
+> **44,7366 tok/s** (estado 1,000000, saturado contra la meta de 40) y valdría **+1,2086** puntos,
+> pero **no se cobra**: su banco es de **35** tareas y su artefacto **no declara el modelo**, mientras
+> el v92 sí. R142 exige que el instrumento se parezca al producto. La fase 4 mide las 140 tareas
+> canónicas con el modelo declarado, y entonces se cobrará o no.
+>
+> **La ronda 93 SUBIÓ la cifra 0,84 puntos, de 68,23 a 69,07, y no por una mejora del sistema: por una
 > unidad.** El ítem `throughput` dividía **0,5534 tareas/s** entre una meta de **40 tokens/s**. Un
 > cociente entre magnitudes distintas no es una razón de avance, y llevaba cinco rondas dentro de la
 > fórmula puntuando el 0,07 % de un sistema que estaba al 43 % de su meta.
