@@ -12,7 +12,7 @@ Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract 
 **Protobuf**.
 
 **1420 Rust tests and 949 Python tests green**, with no cloud CI: verification is local
-(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.3.12**, MIT license.
+(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.3.13**, MIT license.
 
 ### Measured figures (one machine, release binary)
 
@@ -714,7 +714,7 @@ transport on Unix.
 ### What comes next
 
 The four-week plan is complete; what remains lives in [`docs/roadmap.md`](docs/roadmap.md),
-which is the **source of truth for numbering**. The current version is **4.3.12** and the next
+which is the **source of truth for numbering**. The current version is **4.3.13** and the next
 is **4.4.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
 federated adapters wired into the serving path, the hybrid node, and the quality metric that
 decides whether any of it helps — are written down, with acceptance criteria, in

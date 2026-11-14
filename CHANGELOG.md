@@ -7,6 +7,44 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.13] - 2026-11-13
+
+### El eje de capacidad se mide por fin sobre el banco entero, y el tejido empata
+
+**Capacidad 68,52 → 69,27 (+0,75)**, y **no hay minor**: R38 exige +2,00 de **sistema** y el delta de
+sistema con los umbrales de la `v4.1.0` es **−2,38** ([ADR 0216](docs/adr/0216-release-decision.md)).
+El delta de **definición** es +6,91 y **no cuenta**: renegociar umbrales no es una mejora del binario.
+
+- **+0,75 · el eje de capacidad se midió sobre las 140 tareas del banco sellado**, no sobre 8. Cuatro
+  rondas publicaron «3 de 8 discordantes, `p = 0,7266`, no medible» y llamaron al cuello «el banco».
+  Las dos cosas eran falsas y la medición costó **0 generaciones**: `emergence-raw-v2.json` ya traía
+  las 840 filas. Sobre 140 el reparto es **11 contra 11**: estado **0,5000**, `p = 1,0`. **El tejido
+  empata con la mejor célula** y pierde en **las 7 categorías**, entre −0,0466 y −0,1162
+  ([ADR 0213](docs/adr/0213-el-eje-se-cobra-con-el-banco-entero.md)).
+- **−0,219340 · el formato `f3-codigo-sin-prosa` sobre las 140.** Sube la calidad del banco +0,0523 y
+  el acierto +12,86 puntos, y multiplica los tokens por **2,51** (39,44 → 98,85). **No se cablea**
+  (R164). La cota superior de la ronda 94 (−0,158999) se quedó corta.
+- **Tres predicciones falsadas por el signo:** P2 (−154,19 %, el formato **multiplica** los tokens en
+  vez de cortarlos), P4 (+175,50 tokens cuando pedía ≤ +15) y P5 (−0,219340 y Δ 0,00). La única
+  cumplida, P3, sube la nota **+0,1490**.
+- **Dos reglas nuevas.** **R164**: una palanca con neto no positivo no se cablea, y el bloqueo lo
+  sujeta un test (paso 143). **R167**: el eje se cobra con la cobertura del **banco entero**, y el
+  control falla si la fórmula vuelve al artefacto de 8 tareas (paso 145). La puerta pasa de **143 a
+  145** pasos: **145 / 140 / 138 / 133**.
+- **Los dos ítems nombrados para el minor tienen la fuente retirada** ([ADR 0214](docs/adr/0214-las-condiciones-del-minor.md)):
+  `tokens_por_tarea` (margen 1,8590) y `calidad_del_banco` (1,9672) suman 3,8262 y **ninguno se
+  cobra** — su artefacto mide con un juez retirado. Sus condiciones se publican `propuesta_con_ADR`.
+- **Por primera vez el software supera al hardware en margen:** `tareas_compuestas_resueltas` tiene
+  **3,9836** frente a **3,3333** de `nodos_fisicos`, a **0 USD**. El hardware sigue bloqueado al 0 % y
+  la recomendación es **no comprar** (108,00 USD/punto, condición A en 3 de 4)
+  ([ADR 0215](docs/adr/0215-el-hardware-no-se-compra.md)).
+- **El techo baja por primera vez en cuatro rondas:** 31,39 → **30,73** (alcanzable 20,4002). De los
+  0,66, **0,09 son corregir un desfase** de `techo-v94.md` y 0,57 son medición completa.
+- **R150 también leía un fichero escrito a mano** (`palancas-v92.json`) y la puerta validaba las
+  palancas de la ronda 92 mientras la 95 publicaba otras cuatro. R159 aplicada a sí misma.
+- **Generaciones:** 260 de 400 ejecutadas. La fase 3 devolvió sus 140 enteras y las fases 6–9 costaron
+  0.
+
 ## [4.3.12] - 2026-11-13
 
 ### Una ronda que baja la cifra porque tres instrumentos dejaban de mentir
