@@ -1,0 +1,78 @@
+{
+ "ronda": 95,
+ "regla": "R150 — una palanca medida y no cableada es deuda con precio publicado. R151 — sin las tres piezas no es una palanca, es una idea.",
+ "_por_que_existe": "La ronda 95 midio cuatro cosas y cableo una. Tres dan NEGATIVO o no son codigo, y un negativo medido es informacion, no deuda; lo que si es deuda es lo que se puede pagar y no se paga, y lo que necesita una persona.",
+ "_como_se_lee": "Cada palanca lleva `puntos` (neto en capacidad), `estado` y el artefacto que la mide. Una palanca sin las tres piezas de R151 va a `no_son_palancas`.",
+ "palancas": [
+  {
+   "id": "V95-1_formato_f3_sobre_las_140",
+   "que": "el formato `f3-codigo-sin-prosa` sube la calidad del banco +0,0523 y el acierto +12,86 puntos, y multiplica los tokens por 2,51 (39,44 -> 98,85)",
+   "medido_en": "examples/calidad-banco-v95-analisis.json",
+   "estado": "medida_no_cableada",
+   "puntos": -0.21934,
+   "por_que_no_se_cablea": "el neto del banco entero es NEGATIVO (-0,219340): gana +0,466400 por calidad y acierto y pierde -0,685740 por tokens. Cablearlo bajaria la capacidad a 68,30",
+   "archivo_donde_falta_el_cableado": "crates/core/hecate-node/src/ingress.rs (la instruccion es un `include_str!` unico: cablearla por categoria exige un parametro nuevo en el contrato y en la peticion)",
+   "test_que_lo_demuestra": "tests/python/test_neto_del_banco.py (12 tests, el bloqueo de R164)",
+   "condicion_para_cablearla": "que el neto sea positivo; hoy el cuello es `tokens_por_tarea`",
+   "precio_si_se_cablea_sin_mirar": -0.21934,
+   "medido": true
+  },
+  {
+   "id": "V95-2_eje_capacidad_con_el_banco_entero",
+   "que": "medir `capacidad_solo_tejido` sobre las 140 tareas de los dos bancos ciegos en vez de 8: el reparto pasa de 3-5 a 11-11",
+   "medido_en": "examples/eje-capacidad-v95.json",
+   "estado": "cableada",
+   "puntos": 0.75,
+   "por_que_se_cablea": "los dos sellos son los mismos que cuando se midio sobre 8 tareas: no es cambiar de banco, es terminar de medirlo (ADR 0211 §4, R167)",
+   "archivo_donde_esta_el_cableado": "scripts/compute-capacity.py",
+   "test_que_lo_demuestra": "tests/python/test_neto_del_banco.py",
+   "paso_de_la_puerta_que_lo_sujeta": "145 · regla_con_hueco cota-inferior (R167)",
+   "lo_que_no_dice": "no dice que el tejido gane: empata 11-11 y pierde en las 7 categorias",
+   "medido": true
+  },
+  {
+   "id": "V95-3_etiquetas_humanas_de_creatividad",
+   "que": "20 respuestas de `creatividad` esperando la etiqueta de una persona (R125)",
+   "medido_en": "examples/hoja-ciega-creatividad-v95.json",
+   "estado": "medida_no_cableada",
+   "puntos": null,
+   "medido": false,
+   "por_que": "no es una palanca de codigo: es una hoja ciega sellada (`sha256` `a1ff3099…`) que necesita una persona. El sistema no la puede poner (R125)",
+   "archivo_donde_falta_el_cableado": "examples/hoja-ciega-creatividad-v95.json (campo `etiqueta`)",
+   "test_que_lo_demuestra": "scripts/ingiere-hoja-ciega-v95.py (rechaza las 20 filas sin persona)",
+   "condicion_para_cablearla": "que una persona firme las 20 filas con su nombre o iniciales",
+   "precio_si_se_cablea_sin_mirar": null,
+   "precio_de_no_cablearla": "`creatividad` es la categoria con la nota mas baja (0,2190) y su eje de cobertura sigue midiendo 0,2190 sin etiqueta humana que lo contraste"
+  },
+  {
+   "id": "V95-4_el_hueco_de_la_calibracion",
+   "que": "el componente `calibracion` del juez llega `None` y su 20 % se reparte 0,5/0,5 entre correccion y razonamiento",
+   "medido_en": "examples/formula-efectiva-v95.json",
+   "estado": "medida_no_cableada",
+   "puntos": null,
+   "medido": false,
+   "por_que": "no hay rampa ejecutada de la calibracion: cerrarlo exige medirla, y eso es una ronda, no un cableado (R124). Se publica su cota, no un numero inventado",
+   "archivo_donde_falta_el_cableado": "python/hecate/runtime/task_judge.py (se declara ausente y se reparte)",
+   "test_que_lo_demuestra": "scripts/check-rules.py --solo-formula-efectiva (paso 141)",
+   "condicion_para_cablearla": "medir la calibracion y que la formula efectiva sume 1,00 con los tres",
+   "precio_si_se_cablea_sin_mirar": null,
+   "cota_del_hueco_en_puntos": 0.8,
+   "cota_del_hueco_en_la_formula": "0,2 x 0,04 x 100 = 0,8: es el maximo que puede mover el componente ausente si su valor medido fuera 1,0 y el repartido fuera 0,0"
+  }
+ ],
+ "no_son_palancas": [
+  {
+   "que": "cobrar el minimo de las dos mediciones del eje (borrador de R167)",
+   "por_que_no": "no se midio: el ADR 0211 §4, ya aceptado, decidio cobrar el nivel. Cobrar el minimo no era una palanca: era una hipotesis equivocada sobre que es cambiar de banco, y se conserva escrita en el ADR 0213 §2",
+   "puntos": -0.75
+  },
+  {
+   "que": "adoptar el 0,2000 de versatilidad de la ronda 89",
+   "por_que_no": "sube al cambiar de banco: 0,0000 en el banco ciego-1 y 0,2000 con otro. Un numero que sube al cambiar de banco no es un numero que sube",
+   "puntos": 0.4
+  }
+ ],
+ "neto_de_las_palancas_cableadas": 0.75,
+ "neto_de_las_palancas_medidas_y_no_cableadas": -0.21934,
+ "nota_de_cierre": "Las dos palancas con `puntos` numerico y sin cablear suman -0,219340: cablearlas bajaria la capacidad. Las dos sin `puntos` no son codigo y no se pueden pagar con generaciones ni con commits."
+}

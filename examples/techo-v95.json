@@ -1,0 +1,41 @@
+{
+ "ronda": 95,
+ "generado_por": "scripts/palancas-v95.py",
+ "reglas": [
+  "R147",
+  "R148",
+  "R123"
+ ],
+ "generaciones": 0,
+ "capacidad_vigente": 69.27,
+ "techo": 30.73,
+ "margen_bruto": 30.7335,
+ "coincide_por_construccion": true,
+ "margen_no_cobrable": {
+  "cobertura_coste": 4.0,
+  "nodos_fisicos": 3.3333,
+  "coherencia": 3.0
+ },
+ "suma_no_cobrable": 10.3333,
+ "margen_alcanzable": 20.4002,
+ "falta_para_la_base_de_r38": 0.0,
+ "falta_para_el_objetivo_de_un_minor": 1.65,
+ "base_r38": 68.92,
+ "objetivo_minor": 70.92,
+ "reconciliacion_con_v94": {
+  "documento_de_la_ronda_94": "docs/operations/techo-v94.md",
+  "capacidad_que_publico": 68.61,
+  "capacidad_canonica_de_la_ronda_94_al_cerrar": 68.52,
+  "desfase": 0.09,
+  "por_que": "techo-v94.md se escribio en la fase 7 de la ronda 94, cuando la cifra era 68,61; la fase 8 la bajo a 68,52 al retirar `tareas_compuestas_resueltas` con su instrumento. El documento no se reescribe (es fechado): se marca `superado_por` este y se declara el desfase aqui",
+  "techo_que_publico": 31.39,
+  "techo_verdadero_de_la_ronda_94": 31.48,
+  "lectura": "el techo de la ronda 94 era 31,48 y no 31,39: el documento se quedo con la cifra previa a la fase 8. La deuda de 0,46 que declaraba no cambia de signo"
+ },
+ "el_techo_baja_y_es_la_primera_vez_en_cuatro_rondas": {
+  "de": 31.39,
+  "a": 30.73,
+  "delta": -0.66,
+  "por_que": "la capacidad sube +0,66 frente a la cifra que publico techo-v94.md (68,61 -> 69,27) y +0,75 frente a la canonica de la ronda 94 (68,52). El techo es el complemento, asi que baja. **Y baja por una medicion completa, no por un cableado nuevo**"
+ }
+}

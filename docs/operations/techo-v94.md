@@ -1,5 +1,15 @@
 # El techo, recalculado · ronda 94
 
+> **`superado_por: docs/operations/techo-v95.md`** (R123, [ADR 0154](../adr/0154-one-concept-one-number.md)).
+> Este documento **no se reescribe**: es fechado. Se conserva porque es la fuente de la cifra
+> publicada de la ronda 94, y **deja de leerse** para el techo vigente.
+>
+> **Su desfase, declarado al superarlo:** publica capacidad **68,61** y el cierre canónico de la
+> ronda 94 fue **68,52** — se escribió en la fase 7, antes de que la fase 8 retirara
+> `tareas_compuestas_resueltas` con su instrumento. Por tanto **el techo que publica (31,39) no era
+> el verdadero: era 31,48.** La deuda de 0,46 que declara no cambia de signo; cambia el punto de
+> partida de 0,09.
+>
 > Tickets T45 y T46 del prompt 94 (**R147**: el techo se recalcula cada ronda que mueve un margen;
 > **R148**: el hardware se decide con la cifra de esta ronda).
 

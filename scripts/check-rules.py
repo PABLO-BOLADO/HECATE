@@ -6170,14 +6170,28 @@ def _palanca_cableada() -> bool:
 
     # Que se comprueba
 
-    1. `examples/palancas-v92.json` existe y cada palanca lleva los campos del ADR 0193.
+    1. El artefacto de palancas de la ronda vigente existe y cada palanca lleva los campos del
+       ADR 0193.
     2. Una palanca con `puntos > 0,50` y `test_que_lo_demuestra` vacio publica el archivo donde
        falta el cableado.
     3. **No lleva mas de una ronda** en `medida_no_cableada`: la ronda se deriva del libro de obra,
        no de una constante escrita a mano.
     4. Una palanca en `cableada` tiene su test en disco: el estado no se declara, se comprueba.
+
+    # Por que el fichero se deriva de la ronda (R159)
+
+    Hasta la ronda 95 esta funcion abria `palancas-v92.json`, escrito a mano en el nombre. Es el
+    mismo defecto que R159 cerro en `compute-capacity.py`: **un artefacto que existe y no se lee no
+    ha medido nada**. La ronda 95 publico `palancas-v95.json` con cuatro palancas y la puerta seguia
+    validando las de la ronda 92. Ahora se busca `palancas-v<ronda>.json` de la ronda vigente y, si
+    no existe, cae al `v92` **diciendolo**, para que la ausencia se vea.
     """
-    datos = _json_de_ejemplos("palancas-v92.json")
+    vigente = _ronda_vigente()
+    nombre = f"palancas-v{vigente}.json"
+    datos = _json_de_ejemplos(nombre)
+    if not datos:
+        datos = _json_de_ejemplos("palancas-v92.json")
+        nombre = "palancas-v92.json"
     if not datos:
         return _rama_ausente(
             "regla 150",
@@ -6185,7 +6199,6 @@ def _palanca_cableada() -> bool:
             "la palanca del formato corto vale 7,47 de margen y no esta listada en ningun sitio",
             ".venv/Scripts/python.exe scripts/build-palancas-v92.py",
         )
-    vigente = _ronda_vigente()
     problemas: list[str] = []
     palancas = datos.get("palancas") or []
     if not palancas:
@@ -6194,7 +6207,7 @@ def _palanca_cableada() -> bool:
         problemas.extend(_problemas_de_una_palanca(palanca, vigente))
     if problemas:
         return _falla("regla 150", "hay una palanca medida y no cableada sin precio", problemas)
-    print(f"  . palancas: {len(palancas)} declaradas, ronda vigente {vigente}")
+    print(f"  . palancas: {len(palancas)} declaradas en {nombre}, ronda vigente {vigente}")
     return True
 
 
