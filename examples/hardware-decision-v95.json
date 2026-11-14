@@ -1,0 +1,86 @@
+{
+ "ronda": 95,
+ "generado_por": "scripts/hardware-decision-v95.py",
+ "reglas": [
+  "R148",
+  "R147",
+  "R41",
+  "R10"
+ ],
+ "generaciones": 0,
+ "capacidad_vigente": 69.27,
+ "techo": 30.73,
+ "los_tres_numeros_del_hardware": {
+  "nodos_fisicos": {
+   "estado": 0.3333,
+   "peso": 0.05,
+   "aporta_hoy": 0.0167,
+   "margen": 3.3333,
+   "descripcion": "1 de 3 nodos: hay una maquina fisica, no dos"
+  },
+  "puntos_que_daria_completarlos": 3.3333,
+  "puntos_por_dolar": 0.009259,
+  "dolares_por_punto": 108.0,
+  "coste_declarado_usd": 360.0,
+  "nodos_que_faltan": 2
+ },
+ "capacidad_con_el_hardware_comprado": 72.6033,
+ "alcanza_el_objetivo_del_minor": {
+  "objetivo": 70.92,
+  "capacidad": 72.6033,
+  "holgura": 1.6833,
+  "alcanza": true,
+  "lectura": "comprar los dos nodos llevaria la capacidad a 72.6033 y el objetivo del minor es 70.92: **si alcanza**, con 1.6833 de holgura"
+ },
+ "condicion_a_del_adr_0061": {
+  "capacidad_exigida": 80.0,
+  "capacidad_hoy": 69.27,
+  "falta_hoy": 10.73,
+  "capacidad_con_hardware": 72.6033,
+  "falta_con_hardware": 7.3967,
+  "cumple_hoy": false,
+  "cumple_con_hardware": false,
+  "las_cuatro_en_a": {
+   "1_capacidad_mayor_o_igual_80": false,
+   "2_motor_14_de_14": true,
+   "3_cinco_transportes": true,
+   "4_cascada_de_capacidad": true
+  },
+  "cuantas_cumplen": 3,
+  "de": 4,
+  "lectura": "la condicion 1 es la que falta y **es la que decide**: ni comprando los dos nodos se alcanza (faltarian 7.3967 puntos)"
+ },
+ "la_via_de_software_frente_a_la_de_hardware": {
+  "margen_de_nodos_fisicos": 3.3333,
+  "coste_de_los_nodos_usd": 360.0,
+  "margen_de_tareas_compuestas": 3.9836,
+  "coste_de_las_compuestas_en_generaciones": 0,
+  "por_que_es_la_comparacion_justa": "las dos son palancas medidas con su margen; la primera cuesta 360 USD y dos maquinas, la segunda cuesta generaciones y su rampa ya esta declarada",
+  "lo_que_no_dice": "no dice que el hardware sea inutil: dice que esta ronda no lo paga, y que mientras la condicion 1 exija 80 % el hardware se compra por R148, no por R38"
+ },
+ "recomendacion": {
+  "que": "no comprar hardware en esta ronda",
+  "por_que": [
+   {
+    "razon": "no cumple la condicion A",
+    "cifra": "72.6033 < 80.0: faltarian 7.3967 incluso despues de comprar"
+   },
+   {
+    "razon": "es la via mas cara del tablero",
+    "cifra": "108.0 USD por punto, y el margen del minor tiene 1.6833 de holgura"
+   },
+   {
+    "razon": "no desbloquea lo que dice desbloquear",
+    "cifra": "comprar 2 nodos pone `nodos_fisicos` en 3 de 3; **ARM64 sigue sin compilar** y el laboratorio Docker sigue sin ejecutarse"
+   }
+  ],
+  "quien_decide": "el titular (condicion B), no esta ronda"
+ },
+ "el_bloqueo_se_documenta": {
+  "hardware_al_cero": true,
+  "arm64_compilado": false,
+  "laboratorio_docker_ejecutado": false,
+  "segunda_maquina_fisica": false,
+  "por_que_no_se_simula": "R10: lo simulado se declara como simulado. Un nodo emulado no es un nodo, y contarlo subiria `nodos_fisicos` sin que exista la maquina"
+ }
+}

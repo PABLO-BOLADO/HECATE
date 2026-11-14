@@ -1,5 +1,9 @@
 # Decisión de hardware · ronda 92
 
+> **`superado_por: docs/operations/hardware-decision-v95.md`** (R123, R148, ADR 0154). Este documento
+> **no se reescribe**: es fechado. Deja de leerse como decisión vigente; su cifra de capacidad
+> (**68,23**) y su condición A quedan como el registro de lo que se decidió en la ronda 92.
+>
 > **T78 · T79 · T80** · R41 (condición A), R148 (la cifra de esta ronda), R10 (lo bloqueado se
 > documenta, no se simula), ADR 0061 (hardware aparcado)
 
