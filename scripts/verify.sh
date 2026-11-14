@@ -1762,11 +1762,11 @@ if ! regla_con_hueco funcion-con-args \
   die "una funcion de conversion tiene los argumentos de adorno: su salida no depende de ellos"
 fi
 
-section "un eje no medible se cobra por su cota inferior, y la cobertura no la sube (R167)"
+section "el eje se cobra con la cobertura del banco entero, no con una parte (R167)"
 if ! regla_con_hueco cota-inferior \
-  "el artefacto de ejes publica el valor cobrado, y es el minimo de las dos mediciones del mismo eje" \
+  "la formula lee el artefacto del eje que cubre las 140 tareas de los dos bancos sellados, con sus dos sellos" \
   "R167 declarada con su comando: python scripts/resolucion-ejes-v95.py"; then
-  die "se cobra la medicion del eje que mas cubre en vez de su cota inferior: medir mas no es medir mejor"
+  die "se cobra el eje de una parte del banco sellado cuando el banco entero esta en disco"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

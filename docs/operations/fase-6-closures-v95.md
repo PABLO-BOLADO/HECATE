@@ -37,7 +37,7 @@ python scripts/measure-eje-v95.py --bancos ciego-1,ciego-2 --tareas 140
 ## 2 · T58 · La cobertura, con su control
 
 | qué | valor |
-|---|---|
+| --- | --- |
 | nivel | **0,6714** |
 | `entra_en_la_formula` | **`false`** |
 | desenlace | retirada por su control (R121) |
@@ -49,7 +49,7 @@ defecto que R121 existe para cazar, y su peso **no se redistribuye** entre los o
 ## 3 · T59 · La coherencia, re-verificada
 
 | qué | valor |
-|---|---|
+| --- | --- |
 | estado publicado (v87) | 0,3750 |
 | desenlace | **`efecto real (negativo)`** |
 | control | real 0,3750 vs barajado 0,5208 · caída **−0,1458** |
@@ -65,7 +65,7 @@ con su `0,3810` crudo al lado es lo que permite ver que el problema **no es que 
 ## 4 · T60 · La versatilidad, quinta ronda con 0 de 5
 
 | qué | valor |
-|---|---|
+| --- | --- |
 | categorías con tejido | **0 de 5** |
 | nivel | **0,0000** |
 | resolución | **0,2000** (1 de 5) |
@@ -142,7 +142,7 @@ cifra de Σ (0,7750) se declara **superada** por la de esta ronda (0,6727) en el
 ## 10 · T66 · ADR 0213 y R167
 
 | qué | valor |
-|---|---|
+| --- | --- |
 | ADR | `docs/adr/0213-el-eje-se-cobra-con-el-banco-entero.md` |
 | regla nueva | **R167** · el eje se cobra con la cobertura del banco entero |
 | control | `scripts/check-rules.py --solo-cota-inferior` |
@@ -185,7 +185,7 @@ categorías (§9). **El +0,75 es haber medido bien un empate, no haber ganado na
 ## 11 · El resumen de los diez tickets
 
 | # | estado | artefacto | qué se hizo | cifra |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **T57** | cerrado | `examples/eje-capacidad-v95.json` | el eje de capacidad con 140 tareas | **0,5000 · p = 1,0** |
 | **T58** | cerrado | `examples/eje-cobertura-v91.json` | la cobertura, con su control | **0,6714 · retirada** |
 | **T59** | cerrado | `examples/eje-coherencia-v87.json` | la coherencia re-verificada | caída **−0,1458** |

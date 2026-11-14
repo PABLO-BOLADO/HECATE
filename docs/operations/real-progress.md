@@ -78,7 +78,6 @@
 >
 > Comando: `python scripts/compute-capacity.py --json`.
 
-
 > **La fase 5 de la ronda 94 BAJÓ la cifra otros 0,39 puntos, de 69,00 a 68,61, y la bajada vuelve a
 > ser del instrumento, no del sistema.** El ítem `calidad_del_banco` se calculaba con una **tabla
 > escrita a mano** que nombraba `calidad-banco-v92` para seis de sus componentes. El producto llevaba
@@ -121,7 +120,6 @@
 > bloqueada por hardware**. No se cobra nada aquí: se publica.
 >
 > Comando: `python scripts/compute-capacity.py --json`.
-
 
 > **La fase 3 de la ronda 94 BAJÓ la cifra 0,07 puntos, de 69,07 a 69,00, y la bajada es la prueba de que el
 > arreglo era real.** El ítem `throughput` se calculaba con una función que **recibía dos argumentos y

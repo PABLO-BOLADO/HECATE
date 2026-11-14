@@ -210,7 +210,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 142 | La **cola de latencia se publica** al lado del p50, aunque el ítem no la cobre (Regla 163). | `python scripts/check-rules.py --solo-item-con-cola` exige `p50` y `p95` por categoría con su `n`, y etiqueta donde el p95 supera la meta. |
 | 143 | Una **palanca con neto ≤ 0 no se cablea**, y el bloqueo lo sujeta un test (Regla 164). | `python scripts/check-rules.py --solo-neto-del-banco` exige el neto sobre el **banco entero** con su signo, las categorías donde gana y donde pierde, y `tests/python/test_neto_del_banco.py`. |
 | 144 | Una **función de conversión depende de sus argumentos**, con test de dos entradas (Regla 160). | `python scripts/check-rules.py --solo-funcion-con-args` exige las tres funciones con dos entradas distintas y salidas distintas. |
-| 145 | Un **eje no medible se cobra por su cota inferior**, y más cobertura no la sube (Regla 167). | `python scripts/check-rules.py --solo-cota-inferior` exige el valor cobrado en `examples/resolucion-ejes-v95.json` y falla si no es el mínimo de las dos mediciones del mismo eje. |
+| 145 | El **eje se cobra con la cobertura del banco entero**, no con una parte (Regla 167). | `python scripts/check-rules.py --solo-cota-inferior` exige que la fórmula lea el artefacto de las 140 tareas de los dos bancos sellados, con sus dos sellos, y falla si vuelve al de 8. |
 
 Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
 la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las
