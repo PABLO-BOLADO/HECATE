@@ -31,7 +31,7 @@
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige.",
  "nota_hallazgo_ledger": "El §5 y el T3 del prompt 95 mandan `estado-ronda.py --iniciar 95 --fases 10 --tickets 86` y `--hecho`. Ese script es de SOLO LECTURA y no acepta argumentos: su main() solo mira `--ronda` y `--json`. Es el mismo comando inexistente que la ronda 94 documento en su propio libro, y por eso esta vez el generador queda en el arbol: `scripts/inicia-ledger-v95.py`.",
  "nota_de_conteo": "`--fases 10` del prompt y las diez fases enumeradas coinciden: 0 a 9. La suma de los rangos da 8+8+8+10+12+10+10+10+4+6 = 86, que es `tickets_declarados`.",
- "siguiente_fase": 8,
+ "siguiente_fase": 9,
  "cerrada": false,
  "fases": [
   {
@@ -224,13 +224,13 @@
     "T79",
     "T80"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v95.md",
    "verificado_con": "python scripts/check-fase.py 8",
    "est_h": 5.0,
    "generaciones": 0,
-   "sha": "",
-   "real_h": null
+   "sha": "03d9d74",
+   "real_h": 2.0
   },
   {
    "id": 9,
@@ -941,7 +941,7 @@
    "id": "T77",
    "fase": 8,
    "titulo": "El techo, recalculado (R147)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v95.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 1.25
@@ -950,7 +950,7 @@
    "id": "T78",
    "fase": 8,
    "titulo": "Los puntos por dolar, recalculados (R148)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v95.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 1.25
@@ -959,7 +959,7 @@
    "id": "T79",
    "fase": 8,
    "titulo": "La condicion A, con la cifra de esta ronda (R148)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v95.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 1.25
@@ -968,7 +968,7 @@
    "id": "T80",
    "fase": 8,
    "titulo": "ADR 0215 · la ruta al hardware, con cifra",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v95.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 1.25
