@@ -1,0 +1,197 @@
+{
+  "generado_por": "scripts/traduccion-v96.py",
+  "regla": "R170 · el idioma del repo es el ingles, y la traduccion no cambia ninguna cifra",
+  "generaciones": 0,
+  "censo": {
+    "md_versionados": 911,
+    "con_caracteres_espanoles": 896,
+    "palabras": 937949,
+    "comando": "git ls-files docs | *.md  +  regex [áéíóúüñ¿¡] sobre el contenido",
+    "horas_a_2000_palabras_por_hora": 469.0,
+    "conclusion": "la fase 4 declara 12 h; el censo mide 469 h de traduccion tecnica. No cabe en la ronda y se dice con la cifra delante"
+  },
+  "por_lote": {
+    "docs raiz (vision, estado, ncm, routing)": {
+      "ficheros": 18,
+      "palabras": 37066,
+      "fechados": 0
+    },
+    "architecture": {
+      "ficheros": 23,
+      "palabras": 33145,
+      "fechados": 0
+    },
+    "operations": {
+      "ficheros": 359,
+      "palabras": 378264,
+      "fechados": 0
+    },
+    "adr": {
+      "ficheros": 210,
+      "palabras": 194976,
+      "fechados": 0
+    },
+    "benchmarks": {
+      "ficheros": 253,
+      "palabras": 220721,
+      "fechados": 0
+    },
+    "data-architecture, performance, deep-research": {
+      "ficheros": 9,
+      "palabras": 11096,
+      "fechados": 0
+    }
+  },
+  "lo_que_no_se_traduce": [
+    {
+      "que": "examples/instruccion-sistema.txt",
+      "por_que": "es el contrato de generacion: se manda al modelo. Traducirlo cambia el sha256, cambia el contrato y todo lo medido deja de ser comparable (R14, R149)",
+      "sha256": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
+      "bytes": "34"
+    },
+    {
+      "que": "claves de los JSON de examples/**",
+      "por_que": "contrato de datos: las leen compute-capacity.py y los verificadores. Traducirlas rompe todos los lectores a la vez",
+      "sha256": "c27cff9baec2cf48d0252a6a28e6ea24a5cf7dd2208e5aa77450477890a35afb",
+      "bytes": "n/a (conjunto de claves)"
+    },
+    {
+      "que": "literal de la puerta: veredicto: ",
+      "por_que": "cadena de busqueda de un check. Traducirla no lo pone rojo: lo deja ciego, que es peor",
+      "sha256": "8ac199a129da83eca81a7a56a91c39a7d49f0b40a39fa114aa3f5fa7ff64faa7",
+      "bytes": "11"
+    },
+    {
+      "que": "literal de la puerta: **CAPACIDAD: ",
+      "por_que": "cadena de busqueda de un check. Traducirla no lo pone rojo: lo deja ciego, que es peor",
+      "sha256": "3bc43f6c13c71883029fc698a312da13dd6ac183a439549fba5c90647e2afba0",
+      "bytes": "13"
+    },
+    {
+      "que": "literal de la puerta: medido: false",
+      "por_que": "cadena de busqueda de un check. Traducirla no lo pone rojo: lo deja ciego, que es peor",
+      "sha256": "bcfd0a8a3d5ba04720e6095e10707bbfedce18ca46cba8387924924f75f6a488",
+      "bytes": "13"
+    },
+    {
+      "que": "literal de la puerta: entra_en_la_formula",
+      "por_que": "cadena de busqueda de un check. Traducirla no lo pone rojo: lo deja ciego, que es peor",
+      "sha256": "ecc6fe75d3867d83337a2595772ac3cf89f389da20fd6720fa34cd65129059a3",
+      "bytes": "19"
+    },
+    {
+      "que": "literal de la puerta: superado_por",
+      "por_que": "cadena de busqueda de un check. Traducirla no lo pone rojo: lo deja ciego, que es peor",
+      "sha256": "74fee7f0fa914a45b01bc816f792326a51f1c30d578a6022258c85c0aae333c9",
+      "bytes": "12"
+    },
+    {
+      "que": "literal de la puerta: <ruta>",
+      "por_que": "cadena de busqueda de un check. Traducirla no lo pone rojo: lo deja ciego, que es peor",
+      "sha256": "61c95aa298d41b8db1b43b7d07d8091e0811e64cf92e15458ab299386a323b65",
+      "bytes": "6"
+    },
+    {
+      "que": "literal de la puerta: NNNN",
+      "por_que": "cadena de busqueda de un check. Traducirla no lo pone rojo: lo deja ciego, que es peor",
+      "sha256": "06ff7b7828c546ebf947a94cd81e3d2f89c05b5e1f70d85ed1e3da47847e33e1",
+      "bytes": "4"
+    }
+  ],
+  "documentos_fechados": {
+    "rutas": [
+      "docs/audit/",
+      "docs/incidents/",
+      "docs/research/",
+      "docs/design-log/",
+      "CHANGELOG.md"
+    ],
+    "por_que": "R123 prohibe reescribir un documento fechado; se traduce solo lo nuevo"
+  },
+  "lotes": [
+    {
+      "lote": "docs raiz (vision, estado, ncm, routing)",
+      "ficheros": 18,
+      "palabras": 37066,
+      "horas_estimadas": 18.5,
+      "estado": "parcial",
+      "traducidos": [
+        "docs/vision.md"
+      ],
+      "numeros_antes": 194,
+      "numeros_despues": 194,
+      "multiconjunto_identico": true,
+      "como_se_comprobo": "python scripts/cuenta-numeros-v96.py --compara <antes> <despues>",
+      "nota": "se traduce el documento canonico de la vision, que es el que fija que es esto y que no es; los otros 17 del lote raiz quedan en la propuesta"
+    },
+    {
+      "lote": "architecture",
+      "ficheros": 23,
+      "palabras": 33145,
+      "horas_estimadas": 16.6,
+      "estado": "propuesta_con_ADR",
+      "por_que_no_se_hace_en_esta_ronda": "el presupuesto de la fase son 12 h y este lote solo son 16.6 h de traduccion tecnica revisada; entra en la ronda siguiente con su comando",
+      "solucion": "traducir por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues (R170.3)",
+      "coste_en_horas": 16.6,
+      "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+      "ticket_de_la_ronda_siguiente": "T-lote-architecture",
+      "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 23 ficheros, 33145 palabras"
+    },
+    {
+      "lote": "operations",
+      "ficheros": 359,
+      "palabras": 378264,
+      "horas_estimadas": 189.1,
+      "estado": "propuesta_con_ADR",
+      "por_que_no_se_hace_en_esta_ronda": "el presupuesto de la fase son 12 h y este lote solo son 189.1 h de traduccion tecnica revisada; entra en la ronda siguiente con su comando",
+      "solucion": "traducir por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues (R170.3)",
+      "coste_en_horas": 189.1,
+      "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+      "ticket_de_la_ronda_siguiente": "T-lote-operations",
+      "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 359 ficheros, 378264 palabras"
+    },
+    {
+      "lote": "adr",
+      "ficheros": 210,
+      "palabras": 194976,
+      "horas_estimadas": 97.5,
+      "estado": "propuesta_con_ADR",
+      "por_que_no_se_hace_en_esta_ronda": "el presupuesto de la fase son 12 h y este lote solo son 97.5 h de traduccion tecnica revisada; entra en la ronda siguiente con su comando",
+      "solucion": "traducir por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues (R170.3)",
+      "coste_en_horas": 97.5,
+      "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+      "ticket_de_la_ronda_siguiente": "T-lote-adr",
+      "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 210 ficheros, 194976 palabras"
+    },
+    {
+      "lote": "benchmarks",
+      "ficheros": 253,
+      "palabras": 220721,
+      "horas_estimadas": 110.4,
+      "estado": "propuesta_con_ADR",
+      "por_que_no_se_hace_en_esta_ronda": "el presupuesto de la fase son 12 h y este lote solo son 110.4 h de traduccion tecnica revisada; entra en la ronda siguiente con su comando",
+      "solucion": "traducir por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues (R170.3)",
+      "coste_en_horas": 110.4,
+      "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+      "ticket_de_la_ronda_siguiente": "T-lote-benchmarks",
+      "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 253 ficheros, 220721 palabras"
+    },
+    {
+      "lote": "data-architecture, performance, deep-research",
+      "ficheros": 9,
+      "palabras": 11096,
+      "horas_estimadas": 5.5,
+      "estado": "propuesta_con_ADR",
+      "por_que_no_se_hace_en_esta_ronda": "el presupuesto de la fase son 12 h y este lote solo son 5.5 h de traduccion tecnica revisada; entra en la ronda siguiente con su comando",
+      "solucion": "traducir por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues (R170.3)",
+      "coste_en_horas": 5.5,
+      "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+      "ticket_de_la_ronda_siguiente": "T-lote-data-architecture,",
+      "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 9 ficheros, 11096 palabras"
+    }
+  ],
+  "capacidad": {
+    "delta": 0.0,
+    "por_que": "traducir no cambia ni una cifra ni lo que responde el binario. Se declara como higiene con su coste en horas, y no como avance (tabla de trazabilidad, §2.2)"
+  }
+}

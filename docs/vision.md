@@ -1,229 +1,233 @@
-# Visión
+# Vision
 
-> Documento corto y estable. Dice **qué es esto, qué no es, y hacia dónde**. No publica cifras
-> nuevas: las cita con el documento que las mide, y si una cifra no se ha medido aquí, se dice.
+> A short, stable document. It says **what this is, what it is not, and where it is going**. It
+> publishes no new figures: it cites them together with the document that measures them, and if a
+> figure has not been measured here, it says so.
 >
-> Si este documento contradice a un informe de benchmarks, gana el informe y hay que corregir este.
+> If this document contradicts a benchmark report, the report wins and this one must be corrected.
 
-Estado de partida, comprobable: `37,56 %` de progreso real, con el 79 % del peso en ítems que
-tienen un comando detrás ([`docs/operations/real-progress.md`](operations/real-progress.md)).
-Versión `3.9.1`, 10 crates, 1288 tests de Rust, 771 de Python, 22 puertas de verificación
-locales (`examples/metrics.json`).
+Starting state, checkable: `37.56 %` real progress, with 79 % of the weight on items that have a
+command behind them ([`docs/operations/real-progress.md`](operations/real-progress.md)).
+Version `3.9.1`, 10 crates, 1288 Rust tests, 771 Python tests, 22 local verification gates
+(`examples/metrics.json`).
 
 ---
 
-## 1. Qué es HECATE
+## 1. What HECATE is
 
-Un **enjambre de células autosuficientes**. Cada nodo tiene una copia completa del modelo; la
-topología crece mientras corre; cada célula puede entregar lo que aprendió como adaptador sin
-entregar sus datos.
+A **swarm of self-sufficient cells**. Every node holds a complete copy of the model; the topology
+grows while it runs; every cell can hand over what it learned as an adapter without handing over its
+data.
 
-No es una metáfora suelta: está en el [ADR 0026](adr/0026-pluricellular-ontology.md) y tiene
-consecuencias verificables. El orquestador es un **órgano** —enruta, y enrutar es trabajo real—
-pero no es el producto.
+This is not a loose metaphor: it lives in [ADR 0026](adr/0026-pluricellular-ontology.md) and it has
+verifiable consequences. The orchestrator is an **organ** —it routes, and routing is real work— but
+it is not the product.
 
-| pieza | lenguaje | qué hace |
+| piece | language | what it does |
 | --- | --- | --- |
-| plano de control | Rust + Tokio | descubrimiento, reparto, enrutado, fallback, contadores |
-| plano de datos | Python + PyTorch | inferencia, jueces, telomerasa, crecimiento |
-| contrato | Protobuf | lo que ambos lados prometen |
+| control plane | Rust + Tokio | discovery, placement, routing, fallback, counters |
+| data plane | Python + PyTorch | inference, judges, telomerase, growth |
+| contract | Protobuf | what both sides promise |
 
-**Lo que está medido hoy**, sin adornos:
+**What is measured today**, without decoration:
 
-| promesa de la ontología | resultado | veredicto |
+| promise of the ontology | result | verdict |
 | --- | --- | --- |
-| cobertura: el conjunto resuelve lo que ninguna célula | unión 78 vs mejor célula 61 → **+17** | **cumplida** |
-| redundancia: quitar una célula no rompe el tejido | **5 de 6** quitables sin perder > 5 % | **cumplida** |
-| célula débil que aporta | `smollm2-135m` gana **5** tareas de 140 | **cumplida** |
-| especialización: se elige la mejor célula por tarea | **+0,00 %** | **no cumplida** |
+| coverage: the ensemble solves what no single cell does | union 78 vs best cell 61 → **+17** | **met** |
+| redundancy: removing a cell does not break the tissue | **5 of 6** removable without losing > 5 % | **met** |
+| weak cell that contributes | `smollm2-135m` wins **5** tasks out of 140 | **met** |
+| specialisation: the best cell per task is chosen | **+0.00 %** | **not met** |
 
-Y la frase que resume el estado: **medido como nota media, el organismo empata con su mejor
-célula** —0,5645 contra 0,5645 con el juez activo—. La tesis central está demostrada en cobertura y
-en redundancia, y **no** en especialización. Eso es lo que hay.
+And the sentence that sums up the state: **measured as a mean score, the organism ties with its best
+cell** —0.5645 against 0.5645 with the active judge—. The central thesis is demonstrated in coverage
+and in redundancy, and **not** in specialisation. That is what there is.
 
-## 2. Qué no es HECATE
+## 2. What HECATE is not
 
-Esta sección existe porque cada una de estas confusiones ya ha costado una release.
+This section exists because each of these confusions has already cost a release.
 
-- **No es un «orquestador de LLMs».** Es llamar animal a un pulmón porque respira
-  ([ADR 0026](adr/0026-pluricellular-ontology.md)). El enrutado es un órgano, no el producto.
-- **No es un framework de entrenamiento distribuido.** La telomerasa fusiona adaptadores; no
-  reentrena el modelo base.
-- **No es un modelo.** No entrena nada desde cero.
-- **No es un compresor.** La NCM quedó cerrada como compresor de bytes: **2,717 bits/byte**,
-  **+22,2 %** sobre `bz2`, medido sobre los 16 documentos de
+- **It is not an «LLM orchestrator».** That is calling an animal a lung because it breathes
+  ([ADR 0026](adr/0026-pluricellular-ontology.md)). Routing is an organ, not the product.
+- **It is not a distributed training framework.** Telomerase merges adapters; it does not retrain
+  the base model.
+- **It is not a model.** It trains nothing from scratch.
+- **It is not a compressor.** The NCM was closed as a byte compressor: **2.717 bits/byte**,
+  **+22.2 %** over `bz2`, measured on the 16 documents of
   `examples/ncm-test-manifest.txt` ([`docs/benchmarks/ncm-entropy-final.md`](benchmarks/ncm-entropy-final.md)).
-  Cinco hipótesis sobre usos mayores se falsaron y están publicadas.
-- **No promete que el enjambre gane a su mejor célula.** Hoy empata. La distancia que queda no es
-  una impresión: es el margen entre la constante y el oráculo, **+0,0509**
+  Five hypotheses about larger uses were falsified and are published.
+- **It does not promise that the swarm beats its best cell.** Today it ties. The remaining distance
+  is not an impression: it is the margin between the constant and the oracle, **+0.0509**
   ([`docs/operations/real-progress.md`](operations/real-progress.md)).
-- **No es un servicio en la nube.** No hay CI en la nube; la verificación es local y son 22 pasos.
-- **No da una garantía de latencia máxima.** Hay un factor medido bajo carga (2,47× en el motor) y
-  **no** hay compromiso de máximo. Está escrito así desde el ADR 0002.
-- **No está listo para «hardware beta».** ARM64 nunca se ha compilado, el laboratorio Docker se
-  comprueba de forma estática y no se ejecuta, y no hay una segunda máquina física.
+- **It is not a cloud service.** There is no cloud CI; verification is local and it is 22 steps.
+- **It does not give a maximum-latency guarantee.** There is a measured factor under load (2.47× on
+  the engine) and there is **no** commitment to a maximum. That has been written this way since
+  ADR 0002.
+- **It is not ready for «beta hardware».** ARM64 has never been compiled, the Docker lab is checked
+  statically and not executed, and there is no second physical machine.
 
-## 3. Visión corta · `v4.0` — hardware beta
+## 3. Short vision · `v4.0` — beta hardware
 
-**La `v4.0` no añade ninguna capacidad.** Es el mismo software, corriendo en máquinas que no son
-esta. Su único trabajo es convertir «funciona en mi portátil» en «funciona».
+**`v4.0` adds no capability.** It is the same software, running on machines that are not this one.
+Its only job is to turn «it works on my laptop» into «it works».
 
-Criterio de salida, y cada punto es falsable:
+Exit criterion, and every point is falsifiable:
 
-- [ ] **ARM64 compila y los tests pasan.** Nativo o cruzado, pero ejecutado, no declarado.
-- [ ] **El laboratorio Docker se ejecuta.** Hoy el paso 17 comprueba coherencia estática; en
-      `v4.0` levanta contenedores y mide.
-- [ ] **Dos máquinas físicas, con failover real.** El hop con alternativa declarada ya sobrevive a
-      la muerte de un nodo en simulación; falta hacerlo entre dos placas.
-- [ ] **La garantía de latencia se reformula** con un factor máximo medido, o se rechaza por
-      escrito. Las dos cosas valen; prometer sin medir, no.
-- [ ] **El porcentaje se recalcula con evidencia** y se publica la subida. La Fase 2 (hardware)
-      pesa el 35 % y hoy está al **0,0 %**; es la única que puede mover la aguja de golpe.
+- [ ] **ARM64 compiles and the tests pass.** Native or cross-compiled, but executed, not declared.
+- [ ] **The Docker lab runs.** Today step 17 checks static coherence; in `v4.0` it brings up
+      containers and measures.
+- [ ] **Two physical machines, with real failover.** The hop with a declared alternative already
+      survives the death of a node in simulation; doing it across two boards is still missing.
+- [ ] **The latency guarantee is reformulated** with a measured maximum factor, or it is rejected in
+      writing. Both are worth something; promising without measuring is not.
+- [ ] **The percentage is recomputed with evidence** and the rise is published. Phase 2 (hardware)
+      carries 35 % of the weight and today sits at **0.0 %**; it is the only one that can move the
+      needle in one go.
 
-**Lo que `v4.0` no significa:** no significa que el enjambre empiece a ganar a su mejor célula. Eso
-es la `v5.0`, y depende de un dato, no de un despliegue.
+**What `v4.0` does not mean:** it does not mean the swarm starts beating its best cell. That is
+`v5.0`, and it depends on a datum, not on a deployment.
 
-## 4. Visión larga · `v5.0` — que el enjambre gane a su mejor célula
+## 4. Long vision · `v5.0` — the swarm beats its best cell
 
-**La frase que se quiere poder decir, con la vara de hoy:**
+**The sentence one wants to be able to say, with today's yardstick:**
 
-> en 140 tareas, el conjunto acierta más que la mejor célula sola, y el enrutado es la razón.
+> on 140 tasks, the ensemble is right more often than the best single cell, and routing is the
+> reason.
 
-Hoy no se puede decir. La distancia exacta:
+Today it cannot be said. The exact distance:
 
-| | valor | quién lo mide |
+| | value | who measures it |
 | --- | ---: | --- |
-| constante (siempre `qwen2.5-3b`) | 0,5645 | `metrica_26` |
-| oráculo (la mejor célula por tarea) | 0,6154 | `metrica_26` |
-| **margen disponible** | **+0,0509** | `metrica_26` |
-| capturado por la política activa | **+0,00 %** | `metrica_23` |
+| constant (always `qwen2.5-3b`) | 0.5645 | `metrica_26` |
+| oracle (the best cell per task) | 0.6154 | `metrica_26` |
+| **available margin** | **+0.0509** | `metrica_26` |
+| captured by the active policy | **+0.00 %** | `metrica_23` |
 
-Requisito de salida de la `v5.0`: **especialización > 0 con el juez activo**, es decir, capturar
-parte de esos 0,0509 y demostrarlo con el mismo arnés que hoy dice +0,00 %.
+`v5.0` exit requirement: **specialisation > 0 with the active judge**, that is, capturing part of
+those 0.0509 and proving it with the same harness that today says +0.00 %.
 
-### 4.1 · El objetivo v3: lo que se mide desde la ronda 78
+### 4.1 · Objective v3: what is measured since round 78
 
-Desde la ronda 78 la frase de arriba se sustituye por una **más pequeña y más falsable**
+Since round 78 the sentence above is replaced by a **smaller and more falsifiable** one
 ([ADR 0091](adr/0091-objective-v3.md)):
 
-> **`T = n_tejido / total`** sobre un banco compuesto: tareas de dos pasos en las que **el tejido
-> acierta y la mejor célula sola falla**.
+> **`T = n_tejido / total`** over a composite bank: two-step tasks in which **the tissue is right and
+> the best single cell is wrong**.
 
-La diferencia no es de redacción. La frase anterior medía una **ausencia de pérdida** («no empeora al
-escalar»); las rondas 74 y 77 falsaron esa formulación con cifras —`I(3) − I(2) = 0,0034`, y el
-efecto de la banda 0,60 apareció en un banco y **no se reprodujo** en otro (`7/61 p = 0,0078` frente
-a `1/49 p = 0,50`)—. Una ausencia que no se sostiene no es un producto. La frase nueva mide una
-**presencia** y se puede falsar con un número.
+The difference is not editorial. The previous sentence measured an **absence of loss** («it does not
+get worse when scaling»); rounds 74 and 77 falsified that formulation with figures —`I(3) − I(2) =
+0.0034`, and the effect of the 0.60 band appeared in one bank and **did not reproduce** in another
+(`7/61 p = 0.0078` against `1/49 p = 0.50`)—. An absence that does not hold is not a product. The new
+sentence measures a **presence** and can be falsified with a number.
 
-Tres condiciones, las tres obligatorias, para que `T` cuente como capacidad:
+Three conditions, all three mandatory, for `T` to count as capability:
 
-1. `p < 0,05` en el banco ampliado;
-2. `p < 0,05` en un **banco independiente** construido antes de ver el resultado
+1. `p < 0.05` in the enlarged bank;
+2. `p < 0.05` in an **independent bank** built before seeing the result
    ([ADR 0093](adr/0093-independent-validation-bank.md));
-3. el **control negativo barajado no alcanza** el valor real.
+3. the **shuffled negative control does not reach** the real value.
 
-Si falla la 2, `T` **se pondera por la fracción de bancos que confirman** y eso resta capacidad
-([ADR 0092](adr/0092-capacity-includes-composite.md)). Un efecto que no se reproduce **vale menos**,
-y desde la ronda 78 la fórmula lo dice.
+If 2 fails, `T` **is weighted by the fraction of banks that confirm** and that subtracts capability
+([ADR 0092](adr/0092-capacity-includes-composite.md)). An effect that does not reproduce **is worth
+less**, and since round 78 the formula says so.
 
-**Por qué es difícil, dicho sin rodeos.** El techo no es el código: es el dato. El perfil de cada
-célula son cuatro constantes medidas con cinco sondas cada una. Con un perfil de esa resolución, la
-política no puede distinguir mejor que una constante, y con requisitos de calidad de oráculo se
-queda en 37,5 % y ahí se para. Para mover esto hace falta **más información por célula**, no otro
-algoritmo de reparto.
+**Why it is hard, said plainly.** The ceiling is not the code: it is the data. Each cell's profile is
+four constants measured with five probes each. With a profile of that resolution, the policy cannot
+distinguish any better than a constant, and with oracle-quality requirements it stops at 37.5 % and
+goes no further. Moving this needs **more information per cell**, not another placement algorithm.
 
-**Y lo que hay que arreglar antes, porque si no el número miente:** el juez. El juez anterior
-premiaba la longitud y un loro ganaba 140 de 140 tareas ([ADR 0033](adr/0033-judge-length-bias.md)).
-Ese juez ya no corre: en el camino de la petición está el juez por embeddings, que movió la nota
-**+10,68 puntos** y bajó los tokens un **51,3 %** (`metrica_24`). Sin ese cambio, cualquier medida de
-especialización habría sido una medida de verbosidad.
+**And what has to be fixed first, because otherwise the number lies:** the judge. The previous judge
+rewarded length and a parrot won 140 of 140 tasks ([ADR 0033](adr/0033-judge-length-bias.md)). That
+judge no longer runs: on the request path sits the embedding judge, which moved the score
+**+10.68 points** and cut tokens by **51.3 %** (`metrica_24`). Without that change, any measure of
+specialisation would have been a measure of verbosity.
 
-**Y lo segundo que hay que arreglar, medido en la ronda 78:** el instrumento de latencia. Su piso de
-ruido entre diez corridas idénticas es del **13,45 %** —**30,4 ms** de resolución—, así que ninguna
-palanca de velocidad por debajo de eso es medible ([ADR 0097](adr/0097-latency-resolution-ceiling.md)).
-Antes de prometer velocidad hay que saber si el cronómetro la distingue de cero.
+**And the second thing that had to be fixed, measured in round 78:** the latency instrument. Its
+noise floor across ten identical runs is **13.45 %** —**30.4 ms** of resolution— so no speed lever
+below that is measurable ([ADR 0097](adr/0097-latency-resolution-ceiling.md)). Before promising
+speed one has to know whether the stopwatch tells it apart from zero.
 
-## 5. Lo que la visión larga NO exige
+## 5. What the long vision does NOT require
 
-Esta es la lista que evita que la `v5.0` se convierta en una excusa para reescribirlo todo. Cada
-punto está aquí porque alguien lo propuso y no hace falta.
+This is the list that keeps `v5.0` from becoming an excuse to rewrite everything. Every point is here
+because someone proposed it and it is not needed.
 
-| no exige | porque |
+| does not require | because |
 | --- | --- |
-| **un modelo más grande** | el margen de 0,0509 está entre las seis células actuales; un modelo nuevo cambia la vara, no la captura |
-| **GPU** | las seis células corren en CPU y el oráculo también; lo que falta es perfil, no FLOPS |
-| **nube** | el arnés es local y las 22 puertas también; mover la medida a la nube cambiaría el instrumento |
-| **QUIC** | está bloqueado desde la Fase 6 y no toca la especialización; el enrutado no espera al transporte |
-| **entrenamiento distribuido** | la telomerasa fusiona adaptadores ya entrenados; la `v5.0` mide elección, no entrenamiento |
-| **la NCM** | cerrada como compresor; reabrirla no mueve ni un punto de especialización |
-| **garantía de latencia máxima** | es una promesa de la `v4.0` y del ADR 0002, no de la `v5.0` |
-| **consenso multi-juez** | un juez mejor sí; tres jueces votando añaden superficie de fallo sin añadir información |
-| **reescribir el scheduler** | el reparto Halda ya cumple su criterio; el problema está en lo que se sabe de cada célula |
+| **a bigger model** | the 0.0509 margin is among the six current cells; a new model changes the yardstick, not the capture |
+| **GPU** | the six cells run on CPU and so does the oracle; what is missing is profile, not FLOPS |
+| **cloud** | the harness is local and so are the 22 gates; moving the measurement to the cloud would change the instrument |
+| **QUIC** | it has been blocked since Phase 6 and it does not touch specialisation; routing does not wait for the transport |
+| **distributed training** | telomerase merges already-trained adapters; `v5.0` measures choice, not training |
+| **the NCM** | closed as a compressor; reopening it moves not one point of specialisation |
+| **maximum-latency guarantee** | it is a promise of `v4.0` and of ADR 0002, not of `v5.0` |
+| **multi-judge consensus** | a better judge yes; three judges voting add failure surface without adding information |
+| **rewriting the scheduler** | Halda placement already meets its criterion; the problem is in what is known about each cell |
 
-La lista es tan importante como la visión: **la `v5.0` se consigue con mejor información sobre las
-células que ya existen**, no con una arquitectura nueva.
+The list is as important as the vision: **`v5.0` is achieved with better information about the cells
+that already exist**, not with a new architecture.
 
-## 6. Hitos
+## 6. Milestones
 
-Ordenados por lo que mueven, no por lo que lucen. El porcentaje de la última columna es el que
-`scripts/compute-progress.py` recalculará cuando el hito esté hecho.
+Ordered by what they move, not by how they look. The percentage in the last column is the one
+`scripts/compute-progress.py` will recompute once the milestone is done.
 
-| hito | versión | qué mueve | cifra que lo cierra |
+| milestone | version | what it moves | figure that closes it |
 | --- | --- | --- | --- |
-| mapa antes del kilómetro | `3.9.0-rc2` | nada: hace medible lo que ya hay | `37,56 %` comprobado por el paso 22 |
-| reglas no negociables en el código | `4.0.0` | nada: impide retroceder | 6 `doc(alias = "regla_X")` y una puerta que las busca |
-| **backlog finito y comprobado** | `4.0.0` | nada al producto: impide que la deuda crezca | **≤15 abiertos** con dueño y fecha, paso 24 ([ADR 0045](../adr/0045-backlog-is-finite.md)) |
-| **inventario ejecutable** | `4.0.1` | nada al producto: cada ticket con su evidencia | **151 verificadores, 0 huérfanos**, paso 25 ([ADR 0055](../adr/0055-no-orphan-tickets.md)) |
-| ARM64 compilado | `4.0.1` | Fase 2: desbloquea la vía C en software | binario de **7 247 808 B**, `e_machine = 0xb7` ([ADR 0054](../adr/0054-route-c-nature-changed.md)) |
-| ARM64 probado en placa | `v5.0` | Fase 2 hardware | `uname -a` de la placa ejecutando ese binario |
-| laboratorio Docker ejecutado | `v5.0` | Fase 2 hardware | paso 17 deja de ser estático |
-| dos máquinas, failover real | `v5.0` | Fase 2 hardware | un nodo muere y la petición sobrevive |
-| perfil de célula con más de 5 sondas | `v5.0` | Fase 1 routing | especialización **> 0** con el juez activo |
-| organismo > mejor célula | `v5.0` | la tesis | constante 0,5645 → conjunto > 0,5645 |
+| map before the kilometre | `3.9.0-rc2` | nothing: it makes what already exists measurable | `37.56 %` checked by step 22 |
+| non-negotiable rules in the code | `4.0.0` | nothing: it prevents going backwards | 6 `doc(alias = "regla_X")` and a gate that looks for them |
+| **finite and checked backlog** | `4.0.0` | nothing for the product: it keeps debt from growing | **≤15 open** with owner and date, step 24 ([ADR 0045](../adr/0045-backlog-is-finite.md)) |
+| **executable inventory** | `4.0.1` | nothing for the product: every ticket with its evidence | **151 checkers, 0 orphans**, step 25 ([ADR 0055](../adr/0055-no-orphan-tickets.md)) |
+| ARM64 compiled | `4.0.1` | Phase 2: unblocks route C in software | a **7 247 808 B** binary, `e_machine = 0xb7` ([ADR 0054](../adr/0054-route-c-nature-changed.md)) |
+| ARM64 tested on a board | `v5.0` | Phase 2 hardware | `uname -a` from the board running that binary |
+| Docker lab executed | `v5.0` | Phase 2 hardware | step 17 stops being static |
+| two machines, real failover | `v5.0` | Phase 2 hardware | a node dies and the request survives |
+| cell profile with more than 5 probes | `v5.0` | Phase 1 routing | specialisation **> 0** with the active judge |
+| organism > best cell | `v5.0` | the thesis | constant 0.5645 → ensemble > 0.5645 |
 
-Los cuatro hitos de hardware son de despliegue. Los de `v5.0` son de medición. **Ninguno de los seis
-es una capacidad nueva**, y eso es deliberado: el proyecto no está corto de ideas, está corto de
-evidencia sobre las que ya tiene.
+The four hardware milestones are deployment. The `v5.0` ones are measurement. **None of the six is a
+new capability**, and that is deliberate: the project is not short of ideas, it is short of evidence
+about the ones it already has.
 
-## 7. Cómo se gestiona lo que falta
+## 7. How what is missing is managed
 
-Un proyecto que se mide a sí mismo también tiene que medir **su lista de tareas**, y durante cinco
-prompts no lo hizo: se abrieron 121 tickets y se cerraron 63, y cada sesión repetía el mismo trabajo
-con otro número. La `v4.0.0` sustituye el contador de tickets por un límite, con cuatro reglas
+A project that measures itself also has to measure **its own task list**, and for five prompts it did
+not: 121 tickets were opened and 63 were closed, and every session repeated the same work with a
+different number. `v4.0.0` replaces the ticket counter with a limit, with four rules
 ([ADR 0045](../adr/0045-backlog-is-finite.md)):
 
-1. **Como máximo quince abiertos** ([`backlog.md`](operations/backlog.md)). Si se abre uno, se cierra
-   otro. No es un objetivo: es una restricción que se aplica al abrir.
-2. **Cada uno con dueño (archivo), fecha, criterio de cierre y criterio de eliminación.** Un ticket sin
-   dueño no existe.
-3. **Lo que se abandona se documenta con ADR**, con lo que se intentó y cuándo se reabriría. No
-   desaparece.
-4. **El release se emite con el backlog gestionado, no con el backlog a cero.** Atar la publicación del
-   estado del proyecto a un experimento de investigación fue lo que dejó tres prompts sin publicar y un
-   backlog creciendo.
+1. **At most fifteen open** ([`backlog.md`](operations/backlog.md)). If one is opened, another is
+   closed. It is not a goal: it is a constraint applied at opening time.
+2. **Each one with an owner (file), a date, a closing criterion and a removal criterion.** A ticket
+   without an owner does not exist.
+3. **What is abandoned is documented with an ADR**, with what was tried and when it would be
+   reopened. It does not disappear.
+4. **The release is issued with the backlog managed, not with the backlog at zero.** Tying the
+   publication of the project's state to a research experiment is what left three prompts unpublished
+   and a backlog growing.
 
-Y una puerta lo comprueba: el paso 24 de `verify.sh` falla si hay dieciséis abiertos, si una fila no
-declara dueño o fecha, o si un ticket eliminado cita un ADR que no existe. **Una regla sin comando no
-se cumple**; esa lección ya estaba aprendida para las once de código y faltaba aplicarla a la lista.
+And a gate checks it: step 24 of `verify.sh` fails if there are sixteen open, if a row declares no
+owner or no date, or if a removed ticket cites an ADR that does not exist. **A rule without a command
+is not followed**; that lesson was already learned for the eleven code rules and was still missing for
+the list.
 
-## 8. Cómo se cierra un ticket
+## 8. How a ticket is closed
 
-El paso 24 controla **cuántos** tickets hay abiertos. La `v4.0.1` añadió lo que faltaba: controlar si
-los demás **están cerrados de verdad** ([ADR 0055](../adr/0055-no-orphan-tickets.md)).
+Step 24 controls **how many** tickets are open. `v4.0.1` added what was missing: controlling whether
+the others **are truly closed** ([ADR 0055](../adr/0055-no-orphan-tickets.md)).
 
-Cada una de las 151 filas del inventario declara uno de cuatro estados y una orden de shell que lo
-respalda: `test -e <ruta>`, `ls docs/adr/NNNN-*.md`, `git cat-file -e <commit>` o una fila de
-`backlog.md`. `scripts/audit-tickets.py` **las ejecuta todas** y publica el resultado. Una fila cuyo
-verificador falla no es cerrada: es **huérfana**, y con una sola no hay release.
+Each of the 151 rows of the inventory declares one of four states and a shell command that backs it:
+`test -e <ruta>`, `ls docs/adr/NNNN-*.md`, `git cat-file -e <commit>` or a row of `backlog.md`.
+`scripts/audit-tickets.py` **executes them all** and publishes the result. A row whose checker fails is
+not closed: it is an **orphan**, and with a single one there is no release.
 
-Dos detalles que hacen que esto no sea un adorno:
+Two details that keep this from being decoration:
 
-1. **El generador se niega a inventar un verificador.** Si una fila no cita una ruta, un ADR, un commit
-   o una métrica, `build-ticket-inventory.py` **falla** en vez de escribir un `true` que pasaría
-   siempre. Siete filas cayeron en ese caso y se declararon a mano, con su razón escrita en el código.
-2. **El control negativo está probado.** Cuatro filas con verificadores imposibles —ruta, ADR, commit
-   y fila de backlog inexistentes— salen `huerfano`, y una quinta buena sale `cerrado`.
+1. **The generator refuses to invent a checker.** If a row cites no path, no ADR, no commit and no
+   metric, `build-ticket-inventory.py` **fails** instead of writing a `true` that would always pass.
+   Seven rows fell into that case and were declared by hand, with their reason written in the code.
+2. **The negative control is tested.** Four rows with impossible checkers —path, ADR, commit and
+   backlog row that do not exist— come out `huerfano`, and a fifth good one comes out `cerrado`.
 
-El prompt 70 pidió «158 tickets». Contados desde los títulos de los cinco prompts de origen son
-**151** (121 heredados más 30 del prompt 69, que tuvo treinta y no treinta y dos). El inventario publica
-151 y el enunciado se corrige, que es exactamente lo que la puerta existe para hacer.
+Prompt 70 asked for «158 tickets». Counted from the titles of the five source prompts they are
+**151** (121 inherited plus 30 from prompt 69, which had thirty and not thirty-two). The inventory
+publishes 151 and the statement is corrected, which is exactly what the gate exists to do.

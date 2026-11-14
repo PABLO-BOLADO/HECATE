@@ -58,7 +58,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 
 **Ciento cuarenta y seis pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **147 / 142 / 140 / 135**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **148 / 143 / 141 / 136**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
 > cuarto es `147 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
@@ -213,6 +213,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 145 | El **eje se cobra con la cobertura del banco entero**, no con la parte que se leyó (Regla 167). | `python scripts/check-rules.py --solo-cota-inferior` falla si se cobra un eje medido sobre menos tareas de las que tiene el banco sellado en disco. |
 | 146 | El **margen lleva su unidad y no pasa su techo** (Regla 168). | `python scripts/check-rules.py --solo-margen-con-unidad` exige `margen_puntos`, `margen_estado`, `techo_puntos` y `techo_estado` en los 25 ítems, y falla si `margen_puntos > techo_puntos`. Poner 3,9836 en `tareas_compuestas_resueltas` lo tumba. |
 | 147 | La **ablación nombra el mecanismo, y no mueve el umbral** (Regla 169). | `python scripts/check-rules.py --solo-ablacion-nombrada` exige cinco estrategias con sus siete categorías, la causa nombrada cuando el tejido no gana, y `umbral_de_resuelta = 0,70`. Dejar `causa_nombrada` vacía o bajar el umbral a 0,60 lo tumba. |
+| 148 | El repo **se publica en inglés, y traducir no cambia una cifra** (Regla 170). | `python scripts/check-rules.py --solo-idioma-ingles` exige el censo medido, cada lote con su estado, los cinco campos de R51 cuando es `propuesta_con_ADR`, y que **ningún documento declarado traducido conserve prosa en español** —tildes o giros de dos palabras, con los bloques de código excluidos—. Devolver una frase en español a `docs/vision.md`, o declarar 193 números donde había 194, lo tumba. |
 
 Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
 la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las

@@ -7388,6 +7388,212 @@ def _ablacion_nombrada() -> bool:
     return True
 
 
+def _prosa_sin_codigo(texto: str) -> str:
+    """Quita los bloques y los tramos de codigo: la regla mira prosa, no literales.
+
+    Sin esto, un documento traducido que **cita** una salida en espanol dentro de un bloque de
+    codigo se pondria rojo por citar bien. Y con esto, citar sigue siendo posible: lo que no se
+    puede es tener la prosa en espanol.
+    """
+    sin_bloques = re.sub(r"```.*?```", " ", texto, flags=re.DOTALL)
+    return re.sub(r"`[^`]*`", " ", sin_bloques)
+
+
+# Giros que el ingles **no** produce y el espanol usa en cada parrafo. Valen porque son de dos
+# palabras: un documento en ingles que los contiene los esta citando, no escribiendolos.
+FRASES_DE_ESPANOL: Final[tuple[str, ...]] = (
+    " de la ",
+    " de los ",
+    " de las ",
+    " de un ",
+    " de una ",
+    " en el ",
+    " en la ",
+    " a la ",
+    " a los ",
+    " que se ",
+    " se ha ",
+    " no se ",
+    " por la ",
+    " por el ",
+    " con el ",
+    " con la ",
+    " el que ",
+    " la que ",
+    " lo que ",
+    " es que ",
+    " al que ",
+    " sin que ",
+    " y el ",
+    " y la ",
+)
+
+
+def _problemas_del_censo(censo: dict) -> list[str]:
+    """El censo tiene que estar medido: los tres numeros y el comando que los produce."""
+    problemas = [
+        f"el censo no declara `{campo}` medido"
+        for campo in ("md_versionados", "con_caracteres_espanoles", "palabras", "comando")
+        if not censo.get(campo)
+    ]
+    if censo and int(censo.get("palabras") or 0) <= 0:
+        problemas.append("el censo declara 0 palabras: no se ha medido")
+    return problemas
+
+
+def _problemas_de_un_lote(lote: dict) -> tuple[list[str], list[str]]:
+    """Los problemas de un lote y los documentos que dice haber traducido.
+
+    Un lote `cerrado` o `parcial` tiene que declarar los numeros de antes y de despues, y tienen que
+    coincidir: una traduccion que cambia una cifra es otra medicion. Un lote `propuesta_con_ADR`
+    lleva los cinco campos de R51 y su comando literal (R124).
+    """
+    nombre = str(lote.get("lote") or "?")
+    estado = str(lote.get("estado") or "")
+    if estado not in {"cerrado", "parcial", "propuesta_con_ADR"}:
+        return [f"{nombre}: estado `{estado}` desconocido"], []
+    if estado == "propuesta_con_ADR":
+        problemas = [
+            f"{nombre}: como `propuesta_con_ADR` le falta `{campo}` (R51)"
+            for campo in (
+                "por_que_no_se_hace_en_esta_ronda",
+                "solucion",
+                "coste_en_horas",
+                "condicion_de_reapertura",
+                "ticket_de_la_ronda_siguiente",
+            )
+            if not lote.get(campo)
+        ]
+        if not lote.get("comando_literal"):
+            problemas.append(f"{nombre}: `propuesta_con_ADR` sin comando literal (R124)")
+        return problemas, []
+    antes = lote.get("numeros_antes")
+    despues = lote.get("numeros_despues")
+    problemas = []
+    if antes is None or despues is None:
+        problemas.append(f"{nombre}: no declara los numeros de antes y de despues")
+    elif int(antes) != int(despues):
+        problemas.append(
+            f"{nombre}: {antes} numeros antes y {despues} despues — una traduccion no "
+            "cambia una cifra (R170.3)"
+        )
+    if not lote.get("multiconjunto_identico"):
+        problemas.append(f"{nombre}: el multiconjunto de numeros no coincide")
+    return problemas, [str(f) for f in lote.get("traducidos") or []]
+
+
+def _problemas_de_la_prosa(ruta_traducida: str) -> list[str]:
+    """Un documento declarado traducido no puede tener prosa en espanol: se lee, no se cree.
+
+    Dos senales, y hacen falta las dos. Las **tildes** cazan la prosa normal. Los **giros** cazan la
+    que se escribe sin tildes, que es la que el arnes encontro pasando verde —«La traduccion no se
+    ha terminado de verdad» no tiene ni una tilde—. Los bloques de codigo quedan fuera: citar una
+    salida en espanol dentro de un bloque es citar bien, no traducir mal.
+    """
+    fichero = RAIZ / ruta_traducida
+    if not fichero.is_file():
+        return [f"{ruta_traducida}: el artefacto lo declara traducido y no existe"]
+    prosa = _prosa_sin_codigo(fichero.read_text(encoding="utf-8", errors="replace"))
+    problemas = []
+    hallados = sorted(set(re.findall(r"[áéíóúüÁÉÍÓÚÜ¿¡]", prosa)))
+    if hallados:
+        problemas.append(
+            f"{ruta_traducida}: declarado traducido y tiene prosa en espanol ({''.join(hallados)})"
+        )
+    normalizado = " " + " ".join(prosa.lower().split()) + " "
+    giros = [frase.strip() for frase in FRASES_DE_ESPANOL if frase in normalizado]
+    if giros:
+        detalle = ", ".join(giros)
+        problemas.append(
+            f"{ruta_traducida}: declarado traducido y conserva giros en espanol ({detalle})"
+        )
+    return problemas
+
+
+def _problemas_del_inventario(inventario: list) -> list[str]:
+    """Lo que no se traduce tiene que nombrar el contrato de generacion, con su `sha256`."""
+    contratos = [f for f in inventario if "instruccion-sistema.txt" in str(f.get("que"))]
+    if not contratos:
+        return ["el inventario no nombra el contrato de generacion"]
+    if not any(len(str(f.get("sha256") or "")) == 64 for f in contratos):
+        return ["el contrato de generacion no lleva su sha256 en el inventario"]
+    return []
+
+
+def _idioma_ingles() -> bool:
+    """R170: el repo se publica en ingles, y traducir no cambia ninguna cifra.
+
+    # El defecto que esta regla cierra
+
+    El repositorio se publica en ingles en su `README.md` y en sus nombres de fichero, y **su
+    contenido esta en espanol**: 895 de sus documentos. Nadie que llegue nuevo puede leer lo que el
+    proyecto mide. Y traducir a ciegas **rompe las comprobaciones**: `check-rules.py` busca cadenas
+    en espanol y `check_metrics.py` compara plantillas literales, asi que una traduccion sin los
+    checks actualizados no pone la puerta roja: la deja **ciega**.
+
+    # Lo que se comprueba
+
+    1. El artefacto `examples/traduccion-v96.json` existe y su **censo esta medido**, no estimado:
+       numero de documentos versionados, numero con caracteres espanoles y palabras, cada uno con el
+       comando que lo produce.
+    2. Todo lote declara su `estado`. Si esta **cerrado o parcial**, declara `numeros_antes`,
+       `numeros_despues` y `multiconjunto_identico: true`, y los dos numeros **coinciden**. Un lote
+       que cambia una cifra no es una traduccion: es otra medicion.
+    3. Si el lote es `propuesta_con_ADR`, lleva **los cinco campos** de R51 (por que, solucion,
+       coste, condicion, ticket siguiente) y su **comando literal** (R124).
+    4. **Los documentos que el artefacto declara traducidos no tienen prosa en espanol.** Se
+       comprueba leyendo el fichero, no creyendo lo que el artefacto dice de si mismo.
+    5. El inventario de **lo que no se traduce** nombra el contrato de generacion con su `sha256`,
+       porque un contrato traducido deja de ser el mismo contrato.
+
+    # Lo que NO comprueba
+
+    Que la traduccion sea buena. Eso no lo sabe una regla; lo que sabe es que no cambio una cifra y
+    que no quedo prosa en espanol donde el artefacto dice que ya no hay.
+    """
+    ruta = RAIZ / "examples" / "traduccion-v96.json"
+    documento = RAIZ / "docs" / "operations" / "traduccion-v96.md"
+    faltan = [str(f) for f in (ruta, documento) if not f.is_file()]
+    if faltan:
+        return _falla(
+            "regla 170",
+            "falta el censo o el documento canonico de la traduccion",
+            [*faltan, "python scripts/traduccion-v96.py"],
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    censo = datos.get("censo") or {}
+    lotes = datos.get("lotes") or []
+    problemas = _problemas_del_censo(censo)
+    if not lotes:
+        problemas.append("el artefacto no declara ningun lote")
+    traducidos: list[str] = []
+    for lote in lotes:
+        del_lote, suyos = _problemas_de_un_lote(lote)
+        problemas.extend(del_lote)
+        traducidos.extend(suyos)
+
+    if not traducidos:
+        problemas.append("ningun lote declara un documento traducido: la regla no verifica nada")
+    for ruta_traducida in traducidos:
+        problemas.extend(_problemas_de_la_prosa(ruta_traducida))
+
+    problemas.extend(_problemas_del_inventario(datos.get("lo_que_no_se_traduce") or []))
+
+    if problemas:
+        return _falla("regla 170", "la traduccion no conserva las cifras", problemas)
+    print(
+        f"  . regla 170: censo de {censo['con_caracteres_espanoles']} de "
+        f"{censo['md_versionados']} documentos ({censo['palabras']} palabras); "
+        f"{len(traducidos)} traducidos sin prosa en espanol; {len(lotes)} lotes declarados"
+    )
+    return True
+
+
+COMPROBACIONES_IDIOMA_INGLES_R170 = (
+    ("regla 170 · el repo en ingles y la traduccion no cambia cifras", _idioma_ingles),
+)
+
+
 COMPROBACIONES_ABLACION_NOMBRADA_R169 = (
     ("regla 169 · la ablacion nombra el mecanismo y no mueve el umbral", _ablacion_nombrada),
 )
@@ -7908,6 +8114,10 @@ def main() -> int:
         "--solo-ablacion-nombrada": (
             COMPROBACIONES_ABLACION_NOMBRADA_R169,
             "la ablacion nombra el mecanismo y no mueve el umbral · ADR 0218 (R169)",
+        ),
+        "--solo-idioma-ingles": (
+            COMPROBACIONES_IDIOMA_INGLES_R170,
+            "el repo se publica en ingles y la traduccion no cambia cifras · ADR 0219 (R170)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

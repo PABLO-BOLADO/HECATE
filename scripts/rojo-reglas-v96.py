@@ -65,13 +65,65 @@ def rompe_y_restaura(
     print(f"      {cola}")
 
 
+def rojo_de_prosa(bandera: str, etiqueta: str, frase: str) -> None:
+    """Escribe `frase` en el documento traducido y comprueba que la puerta lo caza.
+
+    Es el rojo que de verdad importa de R170: el artefacto puede declarar «traducido» todo lo que
+    quiera, y la regla no le cree. Si la comprobacion se creyera el campo, este rojo saldria VERDE.
+
+    Se prueba **con y sin tildes** porque la primera version del check solo miraba tildes y una
+    frase en espanol sin acentos pasaba verde: el rojo sin acentos es el que cerro ese hueco.
+    """
+    ruta = RAIZ / "docs" / "vision.md"
+    original = ruta.read_text(encoding="utf-8")
+    ruta.write_text(original + "\n" + frase + "\n", encoding="utf-8", newline="\n")
+    try:
+        rc, cola = corre(bandera)
+    finally:
+        ruta.write_text(original, encoding="utf-8", newline="")
+    estado = "ROJO" if rc != 0 else "VERDE  <-- el check se cree el campo del artefacto"
+    print(f"  {etiqueta:52s} {estado}")
+    print(f"      {cola}")
+
+
+def rojo_de_conteo(bandera: str, etiqueta: str) -> None:
+    """Declara un lote con una cifra menos despues de traducir, y comprueba el rojo."""
+    ruta = RAIZ / "examples" / "traduccion-v96.json"
+    original = ruta.read_text(encoding="utf-8")
+    datos = json.loads(original)
+    tocado = False
+    for lote in datos.get("lotes") or []:
+        if lote.get("numeros_antes") is not None:
+            lote["numeros_despues"] = int(lote["numeros_antes"]) - 1
+            tocado = True
+            break
+    if not tocado:
+        motivo = "el artefacto no tiene ningun lote con `numeros_antes`: no hay rojo que dar"
+        raise SystemExit(motivo)
+    ruta.write_text(
+        json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    try:
+        rc, cola = corre(bandera)
+    finally:
+        ruta.write_text(original, encoding="utf-8", newline="")
+    estado = "ROJO" if rc != 0 else "VERDE  <-- el check no compara los dos numeros"
+    print(f"  {etiqueta:52s} {estado}")
+    print(f"      {cola}")
+
+
 def main() -> int:
-    """Los tres rojos, y el verde de partida para que la diferencia se vea."""
+    """Los cinco rojos, y el verde de partida para que la diferencia se vea."""
     ablacion = RAIZ / "examples" / "ablacion-tejido-v96.json"
     margenes = RAIZ / "examples" / "margenes-v96.json"
+    banderas = (
+        "--solo-ablacion-nombrada",
+        "--solo-margen-con-unidad",
+        "--solo-idioma-ingles",
+    )
 
-    print("=== de partida, las dos reglas en verde")
-    for bandera in ("--solo-ablacion-nombrada", "--solo-margen-con-unidad"):
+    print("=== de partida, las tres reglas en verde")
+    for bandera in banderas:
         rc, cola = corre(bandera)
         print(f"  {bandera:26s} {'VERDE' if rc == 0 else 'ROJO'}  {cola}")
 
@@ -98,8 +150,22 @@ def main() -> int:
         "tareas_compuestas_resueltas.margen_puntos = 3,9836",
     )
     print()
-    print("=== restaurado: las dos reglas vuelven a verde")
-    for bandera in ("--solo-ablacion-nombrada", "--solo-margen-con-unidad"):
+    print("=== R170 · vuelve prosa en espanol a un documento declarado traducido")
+    rojo_de_prosa(
+        "--solo-idioma-ingles",
+        "docs/vision.md con una frase CON tildes",
+        "La traducción no se ha terminado de verdad.",
+    )
+    rojo_de_prosa(
+        "--solo-idioma-ingles",
+        "docs/vision.md con una frase SIN tildes",
+        "La traduccion no se ha terminado de verdad.",
+    )
+    print("=== R170 · un lote declara una cifra menos despues de traducir")
+    rojo_de_conteo("--solo-idioma-ingles", "lote 1: numeros_despues = antes - 1")
+    print()
+    print("=== restaurado: las tres reglas vuelven a verde")
+    for bandera in banderas:
         rc, cola = corre(bandera)
         print(f"  {bandera:26s} {'VERDE' if rc == 0 else 'ROJO'}  {cola}")
     return 0

@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 806,
+    "train": 809,
     "validacion": 87,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "9c9eeed44c29afec840051ae2ebac4cff4b49ad0a7a19cf0eb346be0b927ec08",
+      "sha256": "9fee1d5e74e0547ea41e94c66c86870414e4a08a5353307e7a8ccbf2366a2c72",
       "cubo": 21
     },
     {
@@ -939,8 +939,13 @@
       "cubo": 50
     },
     {
+      "ruta": "docs/adr/0219-publishing-in-english.md",
+      "sha256": "4378bd20bedb662b3e06620a8d2fd2dc8461767266f772d76c6c01486d79bb2a",
+      "cubo": 25
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "b058d6c427e7bb9ff260fb1c67f49289d8f3c9d9fd4b0907637a3a0019e11831",
+      "sha256": "49dd08a65d39beec56bacfb407c2f2fde1c22c7b43a93f38fb1595802794582d",
       "cubo": 0
     },
     {
@@ -2949,6 +2954,11 @@
       "cubo": 1
     },
     {
+      "ruta": "docs/operations/fase-4-closures-v96.md",
+      "sha256": "6c34040b48214a1ae8f2ecf258b087712ed525753997132d6513690421a9ba0a",
+      "cubo": 35
+    },
+    {
       "ruta": "docs/operations/fase-5-closures-v75.md",
       "sha256": "a2061c9c2ead061c6351a0a2d316321b4d349c3bc605d054802e41096e3ae6c2",
       "cubo": 6
@@ -3774,6 +3784,11 @@
       "cubo": 44
     },
     {
+      "ruta": "docs/operations/traduccion-v96.md",
+      "sha256": "8570d4b48ce92e618464565a80e343d4dcb1719375dbe31da1709d40d4183fbb",
+      "cubo": 98
+    },
+    {
       "ruta": "docs/operations/trampas-v81.md",
       "sha256": "f451b65d24f6ed9a9027daa998653c11c0bce2b5fe6f9f5ec0c8f37c8f7eb6c6",
       "cubo": 63
@@ -4035,7 +4050,7 @@
     },
     {
       "ruta": "docs/vision.md",
-      "sha256": "bce6f7e513420c257b88bd5be811ce310e5164975cdfbb1e521df266b126b2b5",
+      "sha256": "202acb30eeb1aeed0c80021643f2fe1a492fab01b5cae07aad1f6113d156a8c6",
       "cubo": 31
     }
   ],
@@ -4472,7 +4487,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "859dee5d587e6ad64a03a8444cefbfab8727d6e5911aa21f826065fb4a0b1323",
+      "sha256": "f5567f13183522128eabd91c152238a0fdac44ac5ba361bb7b108716edc96d13",
       "cubo": 81
     }
   ],

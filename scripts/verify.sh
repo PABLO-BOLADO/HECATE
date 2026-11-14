@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=147
+STEP_TOTAL=148
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1781,6 +1781,13 @@ if ! regla_con_hueco ablacion-nombrada \
   "las 5 estrategias traen sus 7 categorias, la causa esta nombrada y el umbral sigue en 0,70" \
   "R169 declarada con su comando: python scripts/ablacion-tejido-v96.py"; then
   die "la ablacion cierra sin nombrar la causa, sin la tabla por categoria, o moviendo el umbral"
+fi
+
+section "el repo se publica en ingles, y traducir no cambia una cifra (R170)"
+if ! regla_con_hueco idioma-ingles \
+  "el censo esta medido, todo lote declara su estado y ningun documento traducido tiene prosa en espanol" \
+  "R170 declarada con su comando: python scripts/traduccion-v96.py"; then
+  die "un lote cambia el numero de cifras, o queda prosa en espanol donde el artefacto dice que no"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
