@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=145
+STEP_TOTAL=146
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1767,6 +1767,13 @@ if ! regla_con_hueco cota-inferior \
   "la formula lee el artefacto del eje que cubre las 140 tareas de los dos bancos sellados, con sus dos sellos" \
   "R167 declarada con su comando: python scripts/resolucion-ejes-v95.py"; then
   die "se cobra el eje de una parte del banco sellado cuando el banco entero esta en disco"
+fi
+
+section "el margen se publica con su unidad, y no pasa su techo (R168)"
+if ! regla_con_hueco margen-con-unidad \
+  "los 25 items llevan margen_puntos y margen_estado, y ninguno pasa su techo_puntos" \
+  "R168 declarada con su comando: python scripts/margenes-v96.py"; then
+  die "un margen se publica sin unidad, o un margen de estado se usa como si fuera de puntos"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

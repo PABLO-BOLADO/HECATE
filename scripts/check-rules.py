@@ -7220,6 +7220,86 @@ COMPROBACIONES_COTA_INFERIOR_R167 = (
 )
 
 
+def _margen_con_unidad() -> bool:
+    """R168: un margen se publica con su unidad, y el de estado no se usa como el de puntos.
+
+    # El defecto que esta regla cierra
+
+    El traspaso de la ronda 95 publico, en su §3 y en su §6:
+
+        tareas_compuestas_resueltas · margen 3,9836 · la unica que puede dar sola los 1,65
+
+    y **3,9836 son puntos calculados con un estado objetivo de 1,000**, que ese item no alcanza:
+    su estado es `1/61` y su techo, con los cuatro bancos confirmando, es `16/61`. Su techo en
+    puntos son **0,0656** y su margen real **0,0492**, o sea **81 veces menos**.
+
+    El ADR 0206 §6 ya tenia la errata escrita —«el margen de estado es 3,99, pero el de puntos es
+    0,0656»— y la ronda siguiente cito la mitad del numero y no la advertencia. **No fue un error de
+    medicion: fue un error de lectura del propio instrumento.**
+
+    # Lo que se comprueba
+
+    1. El artefacto `examples/margenes-v96.json` existe y trae sus 25 items.
+    2. **Ningun item declara un campo llamado `margen` a secas**: o `margen_puntos`, o
+       `margen_estado`. Un margen sin unidad se lee como el numero que hace falta.
+    3. **`margen_puntos <= techo_puntos`** en todos. Con el numero publicado (3,9836) contra el
+       techo (0,0656) la desigualdad se rompe por 60 veces, y ese es el rojo que hay que saber dar.
+    4. El item con rampa declara `tiene_rampa: true` y su `techo_estado` **no es 1,0**: si lo fuera,
+       su techo en puntos no seria el de su rampa.
+
+    # Lo que NO comprueba
+
+    Si un item esta «disponible». Eso depende de R125, R121, R136 y R126 a la vez, y el artefacto
+    lo declara con su motivo; R168 solo exige que el numero lleve unidad y que no exceda su techo.
+    """
+    ruta = RAIZ / "examples" / "margenes-v96.json"
+    if not ruta.is_file():
+        return _falla("regla 168", "falta el artefacto de margenes con unidad", [str(ruta)])
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    items = datos.get("items") or []
+    problemas: list[str] = []
+    if len(items) != 25:
+        problemas.append(f"el artefacto declara {len(items)} items y la formula tiene 25")
+    for fila in items:
+        nombre = str(fila.get("item") or "?")
+        if "margen" in fila and "margen_puntos" not in fila:
+            problemas.append(f"{nombre}: publica `margen` a secas, sin unidad")
+        problemas.extend(
+            f"{nombre}: falta `{unidad}`"
+            for unidad in ("margen_puntos", "margen_estado", "techo_puntos", "techo_estado")
+            if unidad not in fila
+        )
+        if "margen_puntos" in fila and "techo_puntos" in fila:
+            margen = float(fila["margen_puntos"])
+            techo = float(fila["techo_puntos"])
+            if margen > techo + 1e-9:
+                problemas.append(
+                    f"{nombre}: margen_puntos {margen:.4f} > techo_puntos {techo:.4f}; "
+                    "un margen no puede pasar de su techo"
+                )
+        if fila.get("tiene_rampa") and float(fila.get("techo_estado") or 1.0) >= 1.0:
+            problemas.append(
+                f"{nombre}: tiene rampa y declara techo_estado 1,0; su techo es el de su rampa"
+            )
+    compuestas = next((f for f in items if f.get("item") == "tareas_compuestas_resueltas"), None)
+    if compuestas is None:
+        problemas.append("el artefacto no trae tareas_compuestas_resueltas")
+    elif float(compuestas.get("techo_puntos") or 0) >= 2.0:
+        problemas.append(
+            "tareas_compuestas_resueltas declara techo_puntos >= 2,00: su rampa mide 0,0656 y un "
+            "item que no puede pagar un minor no puede declararse capaz de pagarlo"
+        )
+    if problemas:
+        return _falla("regla 168", "un margen se publica sin su unidad", problemas)
+    print("  . regla 168: los 25 items llevan margen_puntos y margen_estado, ninguno pasa su techo")
+    return True
+
+
+COMPROBACIONES_MARGEN_CON_UNIDAD_R168 = (
+    ("regla 168 · el margen lleva su unidad y no pasa su techo", _margen_con_unidad),
+)
+
+
 COMPROBACIONES_FORMULA_EFECTIVA_R165 = (
     ("regla 165 · la formula efectiva viaja con la cifra", _formula_efectiva),
 )
@@ -7722,6 +7802,10 @@ def main() -> int:
         "--solo-cota-inferior": (
             COMPROBACIONES_COTA_INFERIOR_R167,
             "el eje se cobra con la cobertura del banco entero · ADR 0211 (R167)",
+        ),
+        "--solo-margen-con-unidad": (
+            COMPROBACIONES_MARGEN_CON_UNIDAD_R168,
+            "el margen lleva su unidad y no pasa su techo · ADR 0217 (R168)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

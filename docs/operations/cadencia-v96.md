@@ -11,14 +11,14 @@
 | **un commit por fase, un push por bloque (ronda 96)** | **9 + los de corrección** | **5** | **5 × 25–45 min = 2,1–3,8 h** |
 
 La ronda 96 arranca con **145 pasos** y los cierra en **149** (R168 en la fase 1, R169 en la fase 2,
-R170 en la fase 4, R171 en la fase 5). Lo que la puerta mide hoy:
+R170 en la fase 4, R171 en la fase 5). Lo que la puerta mide hoy, tras el paso de R168:
 
 | número | valor | de dónde sale |
 | --- | ---: | --- |
-| pasos totales | **145** | `STEP_TOTAL` en `verify.sh` |
-| sin Rust | **140** | `145 − STEPS_DE_RUST` (5) |
-| sin Python | **138** | `145 − STEPS_DE_PYTHON` (7) |
-| con las dos | **133** | **derivado**, `145 − 5 − 7` |
+| pasos totales | **146** | `STEP_TOTAL` en `verify.sh` |
+| sin Rust | **141** | `146 − STEPS_DE_RUST` (5) |
+| sin Python | **139** | `146 − STEPS_DE_PYTHON` (7) |
+| con las dos | **134** | **derivado**, `146 − 5 − 7` |
 
 Al cerrar la ronda, los cuatro viajan juntos a **149 / 144 / 142 / 137**.
 
