@@ -1,0 +1,246 @@
+{
+ "ronda": 96,
+ "generado_por": "scripts/ejes-v96.py",
+ "reglas": [
+  "R78",
+  "R82",
+  "R103",
+  "R121",
+  "R126",
+  "R169"
+ ],
+ "generaciones": 0,
+ "ejes": [
+  {
+   "eje": "capacidad",
+   "item": "capacidad_solo_tejido",
+   "n": 140,
+   "nivel": 0.5,
+   "nivel_antes": 0.375,
+   "discordantes": 22,
+   "solo_tejido": 11,
+   "solo_router": 11,
+   "p": 1.0,
+   "medible": false,
+   "resolucion_declarada": 0.045455,
+   "paso_minimo_en_el_estado": 0.045455,
+   "paso_minimo_en_puntos": 0.2727,
+   "puede_pagar_un_minor": false,
+   "por_que_no_puede": "un paso minimo (1 de 22 discordantes) paga 0,2727 puntos; aunque el tejido ganara las 22, el eje entero paga 3,0000 y **no basta solo**, porque faltan 1,65 y su techo es 3,00 — cabe, pero exige ganar TODAS, y la fase 2 no encontro ninguna estrategia que gane ni una",
+   "cuello": "la agregacion, no el banco ni la potencia estadistica",
+   "el_cuello_medido_en_la_fase_2": {
+    "estrategias_medidas": 5,
+    "estrategias_que_baten_al_router": 0,
+    "mejor_estrategia": "seleccion",
+    "mejor_estado": 0.5,
+    "causa_nombrada": "composicion",
+    "veredicto": "sin efecto: componer no bate a elegir",
+    "tabla": [
+     {
+      "estrategia": "seleccion",
+      "compone": false,
+      "solo_tejido": 11,
+      "solo_router": 11,
+      "ventaja": 0,
+      "estado": 0.5,
+      "p": 1.0,
+      "tokens": 2366
+     },
+     {
+      "estrategia": "consenso_numerico",
+      "compone": true,
+      "solo_tejido": 10,
+      "solo_router": 10,
+      "ventaja": 0,
+      "estado": 0.5,
+      "p": 1.0,
+      "tokens": 2459
+     },
+     {
+      "estrategia": "consenso_textual",
+      "compone": true,
+      "solo_tejido": 11,
+      "solo_router": 11,
+      "ventaja": 0,
+      "estado": 0.5,
+      "p": 1.0,
+      "tokens": 2381
+     },
+     {
+      "estrategia": "union_corroborada",
+      "compone": true,
+      "solo_tejido": 8,
+      "solo_router": 19,
+      "ventaja": -11,
+      "estado": 0.2963,
+      "p": 0.052239,
+      "tokens": 1879
+     },
+     {
+      "estrategia": "fusion_conclusion",
+      "compone": true,
+      "solo_tejido": 7,
+      "solo_router": 14,
+      "ventaja": -7,
+      "estado": 0.3333,
+      "p": 0.189247,
+      "tokens": 7442
+     }
+    ]
+   },
+   "lo_que_decia_la_ronda_94": "el cuello es el banco: 8 tareas emparejadas y con 8 solo 8 de 8 da p < 0,05",
+   "lo_que_decia_la_ronda_95": "el cuello no es el banco: con 140 tareas el reparto es 11 contra 11 y p = 1,0",
+   "lo_que_dice_la_ronda_96": "el cuello es la agregacion: cinco estrategias medida contra su ablacion y ninguna bate al router (0 de 5); la mejor empata en 0,5000 y las dos que componen de verdad **pierden** (-11 y -7)"
+  },
+  {
+   "eje": "cobertura",
+   "item": "cobertura_coste",
+   "nivel": 0.671403,
+   "entra_en_la_formula": false,
+   "medible": false,
+   "desenlace": "efecto real",
+   "resolucion": "retirada por su control (R121): aporta 0 y el peso no se redistribuye",
+   "resolucion_declarada": null,
+   "paso_minimo_en_el_estado": 0.0,
+   "paso_minimo_en_puntos": 0.0,
+   "puede_pagar_un_minor": false,
+   "por_que_no_puede": "el control negativo: su curva premia acertar menos"
+  },
+  {
+   "eje": "coherencia",
+   "item": "coherencia",
+   "nivel": 0.0,
+   "entra_en_la_formula": false,
+   "medible": false,
+   "desenlace": "efecto real (negativo)",
+   "resolucion": "retirada por su control: desenlace «efecto real (negativo)»",
+   "resolucion_declarada": null,
+   "paso_minimo_en_el_estado": 0.0,
+   "paso_minimo_en_puntos": 0.0,
+   "puede_pagar_un_minor": false,
+   "por_que_no_puede": "el control negativo del eje"
+  },
+  {
+   "eje": "versatilidad",
+   "item": "versatilidad",
+   "nivel": 0.0,
+   "entra_en_la_formula": true,
+   "medible": true,
+   "desenlace": null,
+   "resolucion": "0,2000 (1 de 5): cada categoria ganada es un paso discreto",
+   "resolucion_declarada": 0.2,
+   "paso_minimo_en_el_estado": 0.2,
+   "paso_minimo_en_puntos": 0.4,
+   "puede_pagar_un_minor": false,
+   "por_que_no_puede": "la calidad del pool, no la coordinacion"
+  }
+ ],
+ "pasos_minimos": {
+  "por_eje": {
+   "capacidad": {
+    "peso": 0.06,
+    "paso_en_el_estado": 0.045455,
+    "paso_en_puntos": 0.2727,
+    "retirado": false
+   },
+   "cobertura": {
+    "peso": 0.04,
+    "paso_en_el_estado": 0.0,
+    "paso_en_puntos": 0.0,
+    "retirado": true
+   },
+   "coherencia": {
+    "peso": 0.03,
+    "paso_en_el_estado": 0.0,
+    "paso_en_puntos": 0.0,
+    "retirado": true
+   },
+   "versatilidad": {
+    "peso": 0.02,
+    "paso_en_el_estado": 0.2,
+    "paso_en_puntos": 0.4,
+    "retirado": false
+   }
+  },
+  "suma": 0.6727,
+  "r38_pide": 2.0,
+  "alcanza": false,
+  "lectura": "un paso minimo en cada eje suma 0.6727 puntos y R38 pide 2.0: **no paga un minor**. Hacen falta dos pasos, o un item que no sea un eje",
+  "y_si_el_eje_de_capacidad_ganara_todas": {
+   "suma": 3.4,
+   "alcanza": true,
+   "nota": "proyectado, no medido: exige ganar las 22 discordantes y la fase 2 no gano ninguna"
+  }
+ },
+ "interseccion": {
+  "que_se_compara": "la ventaja de cada estrategia, medida sobre SUS discordantes",
+  "denominadores_distintos": true,
+  "denominadores": [
+   20,
+   21,
+   22,
+   27
+  ],
+  "rango_del_denominador": [
+   20,
+   27
+  ],
+  "por_que_no_son_los_mismos": "cada agregacion produce respuestas distintas, asi que discrepa del router en tareas distintas: el conjunto de discordantes depende de la estrategia",
+  "consecuencia": "la `ventaja` en bruto **no es comparable entre estrategias**; lo que se compara es el `estado`, que es una proporcion. Ordenar por ventaja bruta daria la respuesta contraria en cuanto el denominador se mueve, que es la leccion de la ronda 78",
+  "se_compara_por": "estado (proporcion), no por recuento bruto",
+  "filas": [
+   {
+    "estrategia": "seleccion",
+    "discordantes": 22,
+    "solo_tejido": 11,
+    "solo_router": 11,
+    "ventaja": 0,
+    "estado": 0.5
+   },
+   {
+    "estrategia": "consenso_numerico",
+    "discordantes": 20,
+    "solo_tejido": 10,
+    "solo_router": 10,
+    "ventaja": 0,
+    "estado": 0.5
+   },
+   {
+    "estrategia": "consenso_textual",
+    "discordantes": 22,
+    "solo_tejido": 11,
+    "solo_router": 11,
+    "ventaja": 0,
+    "estado": 0.5
+   },
+   {
+    "estrategia": "union_corroborada",
+    "discordantes": 27,
+    "solo_tejido": 8,
+    "solo_router": 19,
+    "ventaja": -11,
+    "estado": 0.2963
+   },
+   {
+    "estrategia": "fusion_conclusion",
+    "discordantes": 21,
+    "solo_tejido": 7,
+    "solo_router": 14,
+    "ventaja": -7,
+    "estado": 0.3333
+   }
+  ],
+  "por_que_importa": "si cada estrategia cambiara el denominador y se comparase el recuento, subir el numerador no seria mejorar el sistema: es la leccion de la ronda 78, donde un banco que crecia daba la respuesta contraria"
+ },
+ "capacidad": {
+  "capacidad_hoy": 69.27,
+  "release_anterior": 69.27,
+  "delta_release": 0.0,
+  "base_de_r38": 68.92,
+  "delta_base": 0.35,
+  "objetivo": 70.92,
+  "falta": 1.65,
+  "se_emite_minor": false
+ },
+ "lo_que_no_se_afirma": "ningun eje se movio: la capacidad abre y cierra en el mismo numero y el eje de capacidad sigue en 0,5000. Lo que esta ronda aporta es el diagnostico, no una subida"
+}

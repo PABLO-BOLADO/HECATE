@@ -14,6 +14,38 @@
 
 **CAPACIDAD: 69.27**
 
+> **La ronda 96 NO MUEVE la cifra: 69,27 → 69,27, Δ +0,00, y esa es la noticia.** La ronda se abrió
+> con un disparo que se puede leer sin adjetivos —*«que el tejido gane al router en al menos 60 de
+> 140 tareas, o que se publique con tabla que no puede»*— y lo segundo es lo que pasó: **cinco
+> estrategias de agregación medidas contra su ablación y ninguna bate al router.**
+>
+> **Lo que la ronda sí cambia es el diagnóstico, y llevaba tres rondas mal puesto.** La ronda 94 dijo
+> que el cuello del eje era **el banco** (ocho tareas emparejadas). La 95 lo midió sobre 140 y salió
+> un empate. La 96 mide cinco agregaciones y encuentra el cuello de verdad:
+
+| estrategia | compone | tejido | router | ventaja | `p` | tokens |
+| --- | :---: | ---: | ---: | ---: | ---: | ---: |
+| `seleccion` (ablación) | no | 11 | 11 | **+0** | 1,0 | 2 366 |
+| `consenso_numerico` | sí | 10 | 10 | **+0** | 1,0 | 2 459 |
+| `consenso_textual` | sí | 11 | 11 | **+0** | 1,0 | 2 381 |
+| `union_corroborada` | sí | 8 | 19 | **−11** | 0,0522 | 1 879 |
+| `fusion_conclusion` | sí | 7 | 14 | **−7** | 0,1892 | 7 442 |
+
+> **La que compone y la que selecciona empatan; las dos que componen de verdad PIERDEN.** El cuello
+> no es el banco, ni la potencia estadística, ni el juez: es **la agregación**. Eso está nombrado con
+> su tabla y su causa (R169), y **nada se cablea** porque no hay neto positivo que cablear (R164).
+>
+> **Lo que la ronda sí deja dicho, y no se puede volver a aplazar:** el software disponible con
+> instrumento válido suma **0,335** puntos (`tareas_compuestas_resueltas` 0,0492 +
+> `cobertura_de_categorias` 0,2858) y faltan **1,65** para un minor. La compra de dos nodos cruza
+> R38 (**72,6033 ≥ 70,92**) y **no** cruza la condición A del ADR 0061 (**72,6033 < 80,00**). Las dos
+> cifras se publican juntas y **la decisión se eleva al titular**
+> ([`techo-v96.md`](techo-v96.md), [ADR 0220](../adr/0220-dos-condiciones.md), R171).
+>
+> **Σ pasos mínimos = 0,6727 < 2,00 = R38.** Un paso mínimo en cada eje no paga un minor, y el eje de
+> capacidad paga 0,2727 por paso con un techo de 3,0000 que exige ganar **las 22** discordantes
+> ([`resolucion-ejes-v96.md`](resolucion-ejes-v96.md) §2).
+
 > **La ronda 95 SUBE 0,75 puntos, de 68,52 a 69,27, y sube por la razón más incómoda de todas: la
 > cifra anterior era la de una octava parte del banco.** Cuatro rondas midieron el eje de capacidad
 > sobre **8** tareas cuando el banco sellado tenía **140** desde la ronda 79. Con 8, el reparto

@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 812,
+    "train": 815,
     "validacion": 87,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "9fee1d5e74e0547ea41e94c66c86870414e4a08a5353307e7a8ccbf2366a2c72",
+      "sha256": "9aee8478a618fd801ca65012cf02a1d93dbf5de2cf7c5182d9cf033ca73076d1",
       "cubo": 21
     },
     {
@@ -949,8 +949,13 @@
       "cubo": 43
     },
     {
+      "ruta": "docs/adr/0221-el-cuello-era-la-agregacion.md",
+      "sha256": "d0290df1ca5ce7be29d361d24c11a9e632b4d1f8c80973524829ef56ef4768d3",
+      "cubo": 64
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "fa2a040657c7b2e459eb571c2e695b9023b5fa02e7a76447f9c3ad8cd44ec7b0",
+      "sha256": "85f72b11e1f2c78f156223af22584af1bde56f24e33e089fa4015c0026d329fc",
       "cubo": 0
     },
     {
@@ -3074,6 +3079,11 @@
       "cubo": 66
     },
     {
+      "ruta": "docs/operations/fase-6-closures-v96.md",
+      "sha256": "6085c1f7e64b11b73dad34e8352c4aa84f197a521cf380915c8eadec584eff92",
+      "cubo": 3
+    },
+    {
       "ruta": "docs/operations/fase-7-closures-v80.md",
       "sha256": "14dec9eb3d2199e29dc10ee95d3c23c426a7d612a40314718cf59e432f9b3ddb",
       "cubo": 76
@@ -3595,7 +3605,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "9f758de4c0e3be54d1f2b5de9d9a1cf1b1fd000eee754071248f7a0b496d5427",
+      "sha256": "c57b26ae4695f99a806370f1fccd573f1a45b4a0382b2dd4150a82566768aa4f",
       "cubo": 65
     },
     {
@@ -3642,6 +3652,11 @@
       "ruta": "docs/operations/resolucion-ejes-v95.md",
       "sha256": "29613893590562ebd59dbd2252a8b8e738987de11e1f814d28cc699c1e2b955b",
       "cubo": 21
+    },
+    {
+      "ruta": "docs/operations/resolucion-ejes-v96.md",
+      "sha256": "3537bda3e83d32ce7046f66d268d75267a9bc6818f7e10ed8e0bcdf0b94814f0",
+      "cubo": 14
     },
     {
       "ruta": "docs/operations/road-to-hardware.md",
@@ -4060,7 +4075,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "5573ae6861318d922aa0f1133494aa0d9c6bb2a6a20dc330223c6bc6fc2463a6",
+      "sha256": "1a4b36ea503af1c6d763a7fac7fe49503b6dfb2f5c6cc635365afa2b1bd54162",
       "cubo": 28
     },
     {
