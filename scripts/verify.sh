@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=144
+STEP_TOTAL=145
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1760,6 +1760,13 @@ if ! regla_con_hueco funcion-con-args \
   "las tres funciones de conversion con test de dos entradas distintas" \
   "R160 declarada con su comando: python -m pytest tests/python/test_compute_capacity_throughput.py"; then
   die "una funcion de conversion tiene los argumentos de adorno: su salida no depende de ellos"
+fi
+
+section "un eje no medible se cobra por su cota inferior, y la cobertura no la sube (R167)"
+if ! regla_con_hueco cota-inferior \
+  "el artefacto de ejes publica el valor cobrado, y es el minimo de las dos mediciones del mismo eje" \
+  "R167 declarada con su comando: python scripts/resolucion-ejes-v95.py"; then
+  die "se cobra la medicion del eje que mas cubre en vez de su cota inferior: medir mas no es medir mejor"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

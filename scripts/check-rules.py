@@ -7129,6 +7129,84 @@ COMPROBACIONES_NETO_DEL_BANCO_R164 = (
 )
 
 
+def _cota_inferior_del_eje() -> bool:
+    """R167: el eje se cobra del artefacto que cubre el **banco sellado entero**, no de una parte.
+
+    # El defecto que esta regla cierra
+
+    Cuatro rondas midieron el eje de capacidad sobre **8** tareas cuando el banco sellado tenia
+    **140** desde la ronda 79. La cifra publicada (`0,3750`) no era la del banco: era la de una
+    octava parte, y con 8 tareas el reparto 3-5 parecia «el tejido pierde» cuando sobre las 140 es
+    un **empate 11-11**.
+
+    # Lo que NO es esta regla
+
+    **No es «cobrar el minimo de las mediciones»**, y conviene decirlo porque fue mi primer intento
+    y era falso: medir mas tareas del **mismo banco sellado** no es cambiar de banco (la leccion
+    de la ronda 78), es terminar de medirlo. El nivel sube porque la medicion anterior era
+    incompleta, y cobrarlo es lo correcto
+    ([ADR 0211](../../docs/adr/0211-el-eje-mide-empate.md) §4). Cobrar el minimo habria dejado la
+    cifra en 68,52 **por una medicion que no era la del banco**.
+
+    # Lo que se comprueba, y por que en los dos sentidos
+
+    - El artefacto que la formula lee para el eje declara `n` y ese `n` es el del banco entero.
+    - El artefacto de cobertura incompleta **no** es el que se lee.
+    - Si alguien vuelve a apuntar la formula al artefacto de 8 tareas, rojo.
+    """
+    ruta = RAIZ / "scripts" / "compute-capacity.py"
+    if not ruta.is_file():
+        return _falla("regla 167", "falta compute-capacity.py", [str(ruta)])
+    texto = ruta.read_text(encoding="utf-8")
+    problemas: list[str] = []
+    # El mapa ARTEFACTOS_DE_EJE tiene que apuntar al artefacto de cobertura completa.
+    bloque = re.search(r"ARTEFACTOS_DE_EJE: dict\[str, str\] = \{(.*?)\n\}", texto, re.DOTALL)
+    if bloque is None:
+        problemas.append("no se encuentra ARTEFACTOS_DE_EJE en compute-capacity.py")
+    else:
+        pareja = re.search(r'"capacidad_solo_tejido":\s*"([^"]+)"', bloque.group(1))
+        if pareja is None:
+            problemas.append("ARTEFACTOS_DE_EJE no declara capacidad_solo_tejido")
+        elif pareja.group(1) != "eje-capacidad-v95.json":
+            problemas.append(
+                f"la formula lee '{pareja.group(1)}' para el eje de capacidad y R167 exige el "
+                "artefacto que cubre el banco sellado entero (eje-capacidad-v95.json)"
+            )
+    # El artefacto tiene que declarar la cobertura del banco entero.
+    artefacto = RAIZ / "examples" / "eje-capacidad-v95.json"
+    if not artefacto.is_file():
+        problemas.append("falta examples/eje-capacidad-v95.json (R167)")
+    else:
+        datos = json.loads(artefacto.read_text(encoding="utf-8"))
+        n = datos.get("n")
+        if n != 140:
+            problemas.append(
+                f"eje-capacidad-v95.json declara n = {n} y el banco sellado tiene 140 tareas (R167)"
+            )
+        bancos = datos.get("bancos") or {}
+        if len(bancos) != 2:
+            problemas.append(
+                f"el artefacto cita {len(bancos)} banco(s) y el banco entero son los dos ciegos "
+                "(R167)"
+            )
+        for nombre, info in bancos.items():
+            if not str(info.get("sello") or "").strip():
+                problemas.append(
+                    f"{nombre} no publica su sello: sin sello no es un banco ciego (R72)"
+                )
+    if problemas:
+        return _falla(
+            "regla 167", "el eje no se cobra con la cobertura del banco entero", problemas
+        )
+    print("  . regla 167: el eje de capacidad se cobra sobre 140 tareas de los dos bancos sellados")
+    return True
+
+
+COMPROBACIONES_COTA_INFERIOR_R167 = (
+    ("regla 167 · el eje se cobra con la cobertura del banco entero", _cota_inferior_del_eje),
+)
+
+
 COMPROBACIONES_FORMULA_EFECTIVA_R165 = (
     ("regla 165 · la formula efectiva viaja con la cifra", _formula_efectiva),
 )
@@ -7627,6 +7705,10 @@ def main() -> int:
         "--solo-neto-del-banco": (
             COMPROBACIONES_NETO_DEL_BANCO_R164,
             "el neto del banco gobierna el cableado · ADR 0212 (R164)",
+        ),
+        "--solo-cota-inferior": (
+            COMPROBACIONES_COTA_INFERIOR_R167,
+            "el eje se cobra con la cobertura del banco entero · ADR 0211 (R167)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

@@ -847,10 +847,35 @@ EJES_DE_MANIFESTACION: dict[str, str] = {
 #: `eje-cobertura-v86.json` se conserva en el arbol marcado `superado_por` este, porque sigue siendo
 #: la fuente de la cifra publicada de las versiones anteriores.
 ARTEFACTOS_DE_EJE: dict[str, str] = {
-    "capacidad_solo_tejido": "eje-capacidad-v87.json",
+    # R167 / ADR 0211: el eje de capacidad se cobra del artefacto que cubre el **banco sellado
+    # entero** (140 tareas), no del que cubría 8. El banco no cambió: `ciego-1-v82.json` y
+    # `ciego-2-v82.json` tienen los mismos dos sellos que cuando se midió sobre 8 tareas.
+    "capacidad_solo_tejido": "eje-capacidad-v95.json",
     "cobertura_coste": "eje-cobertura-v91.json",
     "coherencia": "eje-coherencia-v87.json",
     "versatilidad": "eje-versatilidad-v87.json",
+}
+
+#: Cuantas tareas cubre el banco sellado entero, y las dos piezas que lo componen (R167).
+#:
+#: # Por que esto es una regla y no un comentario
+#:
+#: Cuatro rondas midieron el eje de capacidad sobre **8** tareas cuando habia **140** disponibles y
+#: selladas desde la ronda 79. El resultado fue una cifra (`0,3750`) que **no era la del banco**:
+#: era la de una octava parte, y con 8 tareas el reparto 3-5 parecia «el tejido pierde» cuando
+#: sobre las 140 es un **empate 11-11**.
+#:
+#: **La lección no es «cobrar el mínimo»,** y conviene dejarlo escrito porque es la conclusion
+#: facil: medir mas tareas del **mismo banco sellado** no es cambiar de banco (la leccion de la
+#: ronda 78), es terminar de medirlo. El nivel sube porque la medicion anterior era incompleta, y
+#: cobrarlo es lo correcto ([ADR 0211](../../docs/adr/0211-el-eje-mide-empate.md) §4).
+#:
+#: Lo que si hay que impedir es **lo contrario**: que la formula siga leyendo el artefacto de
+#: cobertura incompleta cuando existe el completo. Eso es lo que `scripts/check-rules.py` sujeta con
+#: `--solo-cota-inferior`, y por eso el nombre de la bandera se conserva aunque la regla diga otra
+#: cosa: renombrarla obligaria a tocar el paso 145 de la puerta sin ganar nada.
+COBERTURA_COMPLETA_DEL_EJE: dict[str, int] = {
+    "capacidad_solo_tejido": 140,
 }
 
 
@@ -1144,9 +1169,21 @@ def medida_de_manifestacion() -> dict[str, tuple[float, str]]:
             fuente += f" -> banco {datos['banco']}"
         if datos.get("sellado"):
             fuente += " (sellado)"
+        if datos.get("banco_ciego"):
+            fuente += " (banco ciego sellado)"
         if "entra_en_la_formula" not in datos:
             fuente += " [sin flag: cuenta como true]"
-        resultado[clave] = (acotar(float(datos[campo])), fuente)
+        estado = acotar(float(datos[campo]))
+        # R167: el artefacto del eje tiene que cubrir el banco sellado entero. Si declara menos
+        # tareas de las que el banco tiene, la fuente lo dice y el control de reglas se pone rojo.
+        cobertura = COBERTURA_COMPLETA_DEL_EJE.get(clave)
+        if cobertura is not None:
+            n = datos.get("n")
+            if n is None:
+                fuente += f" [sin n: R167 no puede comprobar la cobertura de {cobertura}]"
+            else:
+                fuente += f" · cobertura {n} de {cobertura} tareas del banco sellado (R167)"
+        resultado[clave] = (estado, fuente)
     return resultado
 
 

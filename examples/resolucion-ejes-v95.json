@@ -1,0 +1,236 @@
+{
+ "ronda": 95,
+ "generado_por": "scripts/resolucion-ejes-v95.py",
+ "regla": "R126 · cada eje declara su resolucion y no se afirma nada por debajo",
+ "reglas": [
+  "R78",
+  "R91",
+  "R92",
+  "R121",
+  "R126",
+  "R167"
+ ],
+ "generaciones": 0,
+ "alfa": 0.05,
+ "prueba": "binomial exacta de dos colas con p = 0,5",
+ "tabla_de_resolucion": [
+  {
+   "n": 8,
+   "hace_falta": 8,
+   "p": 0.007812,
+   "de": 8
+  },
+  {
+   "n": 14,
+   "hace_falta": 12,
+   "p": 0.012939,
+   "de": 14
+  },
+  {
+   "n": 28,
+   "hace_falta": 20,
+   "p": 0.035698,
+   "de": 28
+  },
+  {
+   "n": 61,
+   "hace_falta": 39,
+   "p": 0.039617,
+   "de": 61
+  },
+  {
+   "n": 140,
+   "hace_falta": 83,
+   "p": 0.034236,
+   "de": 140
+  }
+ ],
+ "ejes": [
+  {
+   "eje": "capacidad",
+   "item": "capacidad_solo_tejido",
+   "n": 140,
+   "n_antes": null,
+   "nivel": 0.5,
+   "nivel_antes": 0.375,
+   "discordantes": 22,
+   "solo_tejido": 11,
+   "solo_router": 11,
+   "p": 1.0,
+   "medible": false,
+   "resolucion": "1 discordante de 22 = 0.045455 en el estado; para p < 0.05 con n = 140 hacen falta 83 de 140 (p = 0.034236), y hoy hay 11",
+   "paso_minimo_en_el_estado": 0.045455,
+   "resolucion_declarada": 0.045455,
+   "se_cobra": true,
+   "por_que_se_cobra": "ADR 0211 §4: la formula cobra el nivel, no la significancia. Las dos condiciones (medible:false, p:1.0) viajan escritas en el mismo artefacto",
+   "control_negativo": {
+    "senal_real": 0.5,
+    "senal_con_barajado": 0.0,
+    "caida": 0.5,
+    "barajado": "tarea",
+    "desenlace": "efecto real"
+   },
+   "lo_que_la_ronda_94_decia": "el cuello es el banco: 8 tareas emparejadas",
+   "lo_que_se_mide_ahora": "el cuello NO es el banco: con 140 tareas el reparto es 11 contra 11 y p = 1.0"
+  },
+  {
+   "eje": "cobertura",
+   "item": "cobertura_coste",
+   "nivel": 0.671403,
+   "entra_en_la_formula": false,
+   "desenlace": "efecto real",
+   "medible": false,
+   "resolucion": "retirada por su control (R121): aporta 0 y el peso no se redistribuye",
+   "cuello": "el control negativo: su curva premia acertar menos",
+   "paso_minimo_en_el_estado": 0.0,
+   "resolucion_declarada": null
+  },
+  {
+   "eje": "coherencia",
+   "item": "coherencia",
+   "nivel": 0.0,
+   "nivel_crudo_sobre_140": 0.380952,
+   "nivel_publicado_antes": 0.375,
+   "entra_en_la_formula": false,
+   "desenlace": "efecto real (negativo)",
+   "control_negativo": {
+    "senal_real": 0.375,
+    "senal_con_barajado": 0.520833,
+    "caida": -0.145833,
+    "barajado": "uso",
+    "desenlace": "efecto real (negativo)"
+   },
+   "medible": false,
+   "resolucion": "retirada por su control: desenlace «efecto real (negativo)»",
+   "cuello": "el control negativo del eje",
+   "paso_minimo_en_el_estado": 0.0,
+   "resolucion_declarada": null
+  },
+  {
+   "eje": "versatilidad",
+   "item": "versatilidad",
+   "nivel": 0.0,
+   "categorias_totales": 5,
+   "categorias_ganadas": 0,
+   "resolucion": "0,2000 (1 de 5): cada categoria ganada es un paso discreto",
+   "medible": true,
+   "cuello": "la calidad del pool, no la coordinacion",
+   "paso_minimo_en_el_estado": 0.2,
+   "resolucion_declarada": 0.2,
+   "el_0_2_de_la_ronda_89": "no adoptado: cambio de banco: la ronda 89 paso de 0,0000 (v87, banco ciego-1) a 0,2000 con otro banco. Un numero que sube al cambiar de banco no es un numero que sube. El precio de adoptarlo es +0,40 y no cambia ninguna decision de release"
+  }
+ ],
+ "pasos_minimos": {
+  "por_eje": {
+   "capacidad": {
+    "peso": 0.06,
+    "resolucion": 0.045455,
+    "paso_en_el_estado": 0.045455,
+    "paso_en_puntos": 0.27273,
+    "retirado": false
+   },
+   "cobertura": {
+    "peso": 0.04,
+    "resolucion": null,
+    "paso_en_el_estado": 0.0,
+    "paso_en_puntos": 0.0,
+    "retirado": true
+   },
+   "coherencia": {
+    "peso": 0.03,
+    "resolucion": null,
+    "paso_en_el_estado": 0.0,
+    "paso_en_puntos": 0.0,
+    "retirado": true
+   },
+   "versatilidad": {
+    "peso": 0.02,
+    "resolucion": 0.2,
+    "paso_en_el_estado": 0.2,
+    "paso_en_puntos": 0.4,
+    "retirado": false
+   }
+  },
+  "suma": 0.67273,
+  "r38_pide": 2.0,
+  "alcanza": false,
+  "lectura": "un paso minimo en cada eje suma 0.6727 puntos y R38 pide 2.00: un paso en cada eje NO paga un minor",
+  "pasos_necesarios": 2.97
+ },
+ "tejido_contra_mejor_celula": {
+  "por_categoria": {
+   "matematicas": {
+    "tejido": 0.7903,
+    "mejor_celula": 0.8452,
+    "diferencia": -0.0549,
+    "gana": false,
+    "n": 20
+   },
+   "codigo": {
+    "tejido": 0.7235,
+    "mejor_celula": 0.7986,
+    "diferencia": -0.0752,
+    "gana": false,
+    "n": 20
+   },
+   "creatividad": {
+    "tejido": 0.3382,
+    "mejor_celula": 0.4126,
+    "diferencia": -0.0744,
+    "gana": false,
+    "n": 20
+   },
+   "uso_herramientas": {
+    "tejido": 0.6538,
+    "mejor_celula": 0.7004,
+    "diferencia": -0.0466,
+    "gana": false,
+    "n": 20
+   },
+   "conocimiento": {
+    "tejido": 0.6225,
+    "mejor_celula": 0.6858,
+    "diferencia": -0.0634,
+    "gana": false,
+    "n": 20
+   },
+   "razonamiento": {
+    "tejido": 0.6187,
+    "mejor_celula": 0.6721,
+    "diferencia": -0.0534,
+    "gana": false,
+    "n": 20
+   },
+   "depuracion": {
+    "tejido": 0.5622,
+    "mejor_celula": 0.6785,
+    "diferencia": -0.1162,
+    "gana": false,
+    "n": 20
+   }
+  },
+  "ganadas": 0,
+  "de": 7,
+  "peor": "depuracion",
+  "mejor": "uso_herramientas"
+ },
+ "que_tendria_que_ser_cierto": {
+  "hoy": "el tejido gana 0 de 7 categorias",
+  "condiciones": [
+   "la mejor celula tendria que estar dentro del pool de candidatas del tejido, que hoy lo esta",
+   "la sintesis tendria que batir a su propia mejor entrada: hoy pierde en las 7, entre -0.0466 y -0.1162",
+   "el juez tendria que puntuar la sintesis por encima de la mejor entrada sin cambiar de instrumento (R14)"
+  ],
+  "veredicto": "no se cumple ninguna de las tres, y por eso la versatilidad sigue en 0 de 5",
+  "lo_que_no_es": "no es un problema de coordinacion: la coherencia usa 160 de 420 consultas"
+ },
+ "cobrado_por_la_formula": {
+  "regla": "R167 · el eje se cobra con la cobertura del banco entero (ADR 0211)",
+  "capacidad_solo_tejido": 0.5,
+  "n_cobrado": 140,
+  "n_antes": 8,
+  "delta_en_puntos": 0.75,
+  "por_que": "el banco no cambió: los dos sellos son los mismos que cuando se midió sobre 8 tareas, y lo que cambió es cuánto del banco se leyó. Medir más tareas del mismo banco sellado no es cambiar de banco (la lección de la ronda 78); es terminar de medirlo, y por eso se cobra el nivel del banco entero",
+  "lo_que_no_dice": "no dice que el tejido supere a la mejor célula: empata 11-11 y pierde en las 7 categorías. El +0,75 es haber medido bien un empate"
+ }
+}

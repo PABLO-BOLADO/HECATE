@@ -1,4 +1,4 @@
-# Capacidad demostrada: 68,52 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 69,27 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,7 +12,22 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 68.52**
+**CAPACIDAD: 69.27**
+
+> **La ronda 95 SUBE 0,75 puntos, de 68,52 a 69,27, y sube por la razón más incómoda de todas: la
+> cifra anterior era la de una octava parte del banco.** Cuatro rondas midieron el eje de capacidad
+> sobre **8** tareas cuando el banco sellado tenía **140** desde la ronda 79. Con 8, el reparto
+> `3-5` parecía «el tejido pierde»; sobre las 140 es un **empate 11-11** (`p = 1,0`).
+>
+> **No es un banco nuevo.** Los dos sellos (`a64c19bf…` y `40b883d4…`) son los mismos que cuando se
+> midió sobre 8 tareas; lo que cambió es cuánto del banco se leyó. `0,3750 → 0,5000` con peso
+> `0,06` son `(0,5000 − 0,3750) × 0,06 × 100 = +0,75` exactos, y la cifra que se cobra es la del
+> banco entero ([ADR 0211](../adr/0211-el-eje-mide-empate.md) §4, R167).
+>
+> **Lo que NO se puede leer de esta subida:** el tejido no supera a la mejor célula. Empata 11-11 y
+> pierde en las 7 categorías, entre −0,0466 y −0,1162
+> ([`resolucion-ejes-v95.md`](resolucion-ejes-v95.md) §6). **El +0,75 es haber medido bien un
+> empate, no haber ganado nada.**
 
 > **La fase 8 BAJA la cifra otros 0,09 puntos, de 68,61 a 68,52, y la bajada es la más incómoda de
 > las tres: el ítem que llevaba tres rondas nombrado como «la palanca del minor» no tenía

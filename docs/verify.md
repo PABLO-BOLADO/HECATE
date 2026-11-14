@@ -56,11 +56,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**Ciento cuarenta y cuatro pasos**, en orden y con aborto al primer fallo:
+**Ciento cuarenta y cinco pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **144 / 139 / 137 / 132**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **145 / 140 / 138 / 133**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `144 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `145 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -210,6 +210,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 142 | La **cola de latencia se publica** al lado del p50, aunque el ítem no la cobre (Regla 163). | `python scripts/check-rules.py --solo-item-con-cola` exige `p50` y `p95` por categoría con su `n`, y etiqueta donde el p95 supera la meta. |
 | 143 | Una **palanca con neto ≤ 0 no se cablea**, y el bloqueo lo sujeta un test (Regla 164). | `python scripts/check-rules.py --solo-neto-del-banco` exige el neto sobre el **banco entero** con su signo, las categorías donde gana y donde pierde, y `tests/python/test_neto_del_banco.py`. |
 | 144 | Una **función de conversión depende de sus argumentos**, con test de dos entradas (Regla 160). | `python scripts/check-rules.py --solo-funcion-con-args` exige las tres funciones con dos entradas distintas y salidas distintas. |
+| 145 | Un **eje no medible se cobra por su cota inferior**, y más cobertura no la sube (Regla 167). | `python scripts/check-rules.py --solo-cota-inferior` exige el valor cobrado en `examples/resolucion-ejes-v95.json` y falla si no es el mínimo de las dos mediciones del mismo eje. |
 
 Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
 la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las
