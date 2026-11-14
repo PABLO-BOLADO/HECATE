@@ -1,0 +1,334 @@
+{
+  "generado_por": "scripts/ablacion-tejido-v96.py",
+  "reglas": [
+    "R95",
+    "R101",
+    "R104",
+    "R106",
+    "R142",
+    "R169"
+  ],
+  "generaciones": 0,
+  "por_que_cero_generaciones": "las 840 respuestas estan en examples/emergence-raw-v2.json desde la ronda 79; lo que cambia es la ESTRATEGIA de agregacion, no la generacion (R138)",
+  "banco": {
+    "tareas": 140,
+    "celulas_consultadas": 3,
+    "umbral_de_resuelta": 0.7,
+    "fuente": "examples/emergence-raw-v2.json",
+    "sellos": [
+      "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+      "40b883d4cb853c79977b6eef595a3c2ff2ef28505709f2507eccfd3dbce7346a"
+    ]
+  },
+  "estrategias": [
+    {
+      "estrategia": "seleccion",
+      "compone": false,
+      "solo_tejido": 11,
+      "solo_router": 11,
+      "ambas": 47,
+      "discordantes": 22,
+      "ventaja": 0,
+      "estado": 0.5,
+      "p": 1.0,
+      "tokens": 2366,
+      "por_categoria": {
+        "matematicas": {
+          "n": 20,
+          "tejido": 1,
+          "router": 1
+        },
+        "codigo": {
+          "n": 20,
+          "tejido": 1,
+          "router": 4
+        },
+        "creatividad": {
+          "n": 20,
+          "tejido": 0,
+          "router": 0
+        },
+        "uso_herramientas": {
+          "n": 20,
+          "tejido": 1,
+          "router": 0
+        },
+        "conocimiento": {
+          "n": 20,
+          "tejido": 1,
+          "router": 1
+        },
+        "razonamiento": {
+          "n": 20,
+          "tejido": 5,
+          "router": 2
+        },
+        "depuracion": {
+          "n": 20,
+          "tejido": 2,
+          "router": 3
+        }
+      },
+      "categorias_donde_gana": [
+        "uso_herramientas",
+        "razonamiento"
+      ],
+      "categorias_donde_pierde": [
+        "codigo",
+        "depuracion"
+      ]
+    },
+    {
+      "estrategia": "consenso_numerico",
+      "compone": true,
+      "solo_tejido": 10,
+      "solo_router": 10,
+      "ambas": 48,
+      "discordantes": 20,
+      "ventaja": 0,
+      "estado": 0.5,
+      "p": 1.0,
+      "tokens": 2459,
+      "por_categoria": {
+        "matematicas": {
+          "n": 20,
+          "tejido": 1,
+          "router": 1
+        },
+        "codigo": {
+          "n": 20,
+          "tejido": 1,
+          "router": 3
+        },
+        "creatividad": {
+          "n": 20,
+          "tejido": 0,
+          "router": 0
+        },
+        "uso_herramientas": {
+          "n": 20,
+          "tejido": 0,
+          "router": 0
+        },
+        "conocimiento": {
+          "n": 20,
+          "tejido": 1,
+          "router": 1
+        },
+        "razonamiento": {
+          "n": 20,
+          "tejido": 5,
+          "router": 2
+        },
+        "depuracion": {
+          "n": 20,
+          "tejido": 2,
+          "router": 3
+        }
+      },
+      "categorias_donde_gana": [
+        "razonamiento"
+      ],
+      "categorias_donde_pierde": [
+        "codigo",
+        "depuracion"
+      ]
+    },
+    {
+      "estrategia": "consenso_textual",
+      "compone": true,
+      "solo_tejido": 11,
+      "solo_router": 11,
+      "ambas": 47,
+      "discordantes": 22,
+      "ventaja": 0,
+      "estado": 0.5,
+      "p": 1.0,
+      "tokens": 2381,
+      "por_categoria": {
+        "matematicas": {
+          "n": 20,
+          "tejido": 1,
+          "router": 1
+        },
+        "codigo": {
+          "n": 20,
+          "tejido": 1,
+          "router": 4
+        },
+        "creatividad": {
+          "n": 20,
+          "tejido": 0,
+          "router": 0
+        },
+        "uso_herramientas": {
+          "n": 20,
+          "tejido": 1,
+          "router": 0
+        },
+        "conocimiento": {
+          "n": 20,
+          "tejido": 1,
+          "router": 1
+        },
+        "razonamiento": {
+          "n": 20,
+          "tejido": 5,
+          "router": 2
+        },
+        "depuracion": {
+          "n": 20,
+          "tejido": 2,
+          "router": 3
+        }
+      },
+      "categorias_donde_gana": [
+        "uso_herramientas",
+        "razonamiento"
+      ],
+      "categorias_donde_pierde": [
+        "codigo",
+        "depuracion"
+      ]
+    },
+    {
+      "estrategia": "union_corroborada",
+      "compone": true,
+      "solo_tejido": 8,
+      "solo_router": 19,
+      "ambas": 39,
+      "discordantes": 27,
+      "ventaja": -11,
+      "estado": 0.2963,
+      "p": 0.052239,
+      "tokens": 1879,
+      "por_categoria": {
+        "matematicas": {
+          "n": 20,
+          "tejido": 1,
+          "router": 1
+        },
+        "codigo": {
+          "n": 20,
+          "tejido": 0,
+          "router": 10
+        },
+        "creatividad": {
+          "n": 20,
+          "tejido": 0,
+          "router": 1
+        },
+        "uso_herramientas": {
+          "n": 20,
+          "tejido": 0,
+          "router": 0
+        },
+        "conocimiento": {
+          "n": 20,
+          "tejido": 1,
+          "router": 1
+        },
+        "razonamiento": {
+          "n": 20,
+          "tejido": 5,
+          "router": 3
+        },
+        "depuracion": {
+          "n": 20,
+          "tejido": 1,
+          "router": 3
+        }
+      },
+      "categorias_donde_gana": [
+        "razonamiento"
+      ],
+      "categorias_donde_pierde": [
+        "codigo",
+        "creatividad",
+        "depuracion"
+      ]
+    },
+    {
+      "estrategia": "fusion_conclusion",
+      "compone": true,
+      "solo_tejido": 7,
+      "solo_router": 14,
+      "ambas": 44,
+      "discordantes": 21,
+      "ventaja": -7,
+      "estado": 0.3333,
+      "p": 0.189247,
+      "tokens": 7442,
+      "por_categoria": {
+        "matematicas": {
+          "n": 20,
+          "tejido": 0,
+          "router": 2
+        },
+        "codigo": {
+          "n": 20,
+          "tejido": 1,
+          "router": 2
+        },
+        "creatividad": {
+          "n": 20,
+          "tejido": 0,
+          "router": 0
+        },
+        "uso_herramientas": {
+          "n": 20,
+          "tejido": 0,
+          "router": 3
+        },
+        "conocimiento": {
+          "n": 20,
+          "tejido": 1,
+          "router": 2
+        },
+        "razonamiento": {
+          "n": 20,
+          "tejido": 1,
+          "router": 3
+        },
+        "depuracion": {
+          "n": 20,
+          "tejido": 4,
+          "router": 2
+        }
+      },
+      "categorias_donde_gana": [
+        "depuracion"
+      ],
+      "categorias_donde_pierde": [
+        "matematicas",
+        "codigo",
+        "uso_herramientas",
+        "conocimiento",
+        "razonamiento"
+      ]
+    }
+  ],
+  "ablacion": {
+    "mecanismo": "composicion",
+    "se_apaga": "seleccion",
+    "delta_ventaja": {
+      "consenso_numerico": 0,
+      "consenso_textual": 0,
+      "union_corroborada": -11,
+      "fusion_conclusion": -7
+    },
+    "las_dos_variantes_en_la_misma_sesion": true
+  },
+  "veredicto": "sin efecto: componer no bate a elegir",
+  "causa_nombrada": "composicion",
+  "la_composicion_paga": false,
+  "por_que_no_paga": "`union_corroborada` concatena fragmentos y el juez lee la ULTIMA cifra: al alargar la respuesta la conclusion queda enterrada y la nota baja. `fusion_conclusion` lo arregla a medias (deja lo mas corroborado al final) y aun asi pierde 7-14. Las dos que empatan (`consenso_*`) no componen nada distinto: eligen la respuesta de una celula, que es lo mismo que la ablacion",
+  "coste_en_tokens": {
+    "seleccion": 2366,
+    "consenso_numerico": 2459,
+    "consenso_textual": 2381,
+    "union_corroborada": 1879,
+    "fusion_conclusion": 7442
+  },
+  "lectura": "0 de las 4 estrategias que componen baten a la ablacion (seleccion). La mejor da +0 de ventaja con p = 1.0. Ninguna compone y gana: `union_corroborada` y `fusion_conclusion` PIERDEN, y las dos de consenso empatan porque en la practica devuelven lo mismo que la ablacion. **La causa es `composicion`: existe, se ejecuta, y no paga en este banco.** La ronda 85 encontro +6 con esta misma palanca en el banco compuesto, donde la referencia tiene varias piezas; sobre las 140 canonicas no se reproduce, y esa diferencia es de banco, no de producto (R58)"
+}

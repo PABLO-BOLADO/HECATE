@@ -1,0 +1,106 @@
+{
+  "generado_por": "scripts/diagnostico-empate-v96.py",
+  "reglas": [
+    "R95",
+    "R97",
+    "R101",
+    "R106",
+    "R134",
+    "R169"
+  ],
+  "generaciones": 0,
+  "fuente": "examples/emergence-raw-v2.json (840 respuestas ya en disco)",
+  "instrumento": "el de examples/eje-capacidad-v95.json, reutilizado sin cambios",
+  "control_de_reproduccion": {
+    "reproduce_el_eje_publicado": true,
+    "publicado": [
+      11,
+      11,
+      140
+    ],
+    "medido": [
+      11,
+      11,
+      140
+    ]
+  },
+  "el_eje": {
+    "n": 140,
+    "discordantes": 22,
+    "solo_tejido": 11,
+    "solo_router": 11,
+    "ambas": 47,
+    "ninguna": 71,
+    "estado": 0.5
+  },
+  "por_categoria": {
+    "matematicas": {
+      "n": 20,
+      "tejido": 1,
+      "router": 1,
+      "nadie": 0
+    },
+    "codigo": {
+      "n": 20,
+      "tejido": 1,
+      "router": 4,
+      "nadie": 4
+    },
+    "creatividad": {
+      "n": 20,
+      "tejido": 0,
+      "router": 0,
+      "nadie": 19
+    },
+    "uso_herramientas": {
+      "n": 20,
+      "tejido": 1,
+      "router": 0,
+      "nadie": 11
+    },
+    "conocimiento": {
+      "n": 20,
+      "tejido": 1,
+      "router": 1,
+      "nadie": 15
+    },
+    "razonamiento": {
+      "n": 20,
+      "tejido": 5,
+      "router": 2,
+      "nadie": 10
+    },
+    "depuracion": {
+      "n": 20,
+      "tejido": 2,
+      "router": 3,
+      "nadie": 12
+    }
+  },
+  "compone_o_elige": {
+    "respuestas_que_son_de_una_celula": 140,
+    "respuestas_que_son_sintesis": 0,
+    "cuota_literal_de_una_celula": 1.0,
+    "celula_elegida_mas_veces": {
+      "qwen2.5-3b": 76,
+      "llama-3.2-3b": 56,
+      "qwen2.5-0.5b": 8
+    }
+  },
+  "causa_nombrada": "seleccion",
+  "las_tres_causas_candidatas": {
+    "composicion": {
+      "viva": false,
+      "por_que": "descartada: el tejido casi nunca devuelve sintesis"
+    },
+    "seleccion": {
+      "viva": true,
+      "por_que": "100.00% de las respuestas del tejido son literalmente las de una celula consultada: `elegir_del_tejido` elige, no compone (R95/R101)"
+    },
+    "pool": {
+      "viva": false,
+      "por_que": "las victorias no se concentran en una categoria: 2 a favor y 2 en contra de 7"
+    }
+  },
+  "lectura": "el eje empata porque el tejido **elige** la respuesta de una celula en la practica totalidad de las tareas. Un metodo que elige no puede batir al router por composicion: como mucho lo iguala cuando elige la misma celula, que es lo que se ve. La palanca no es afinar el juez ni el pool: es que la agregacion componga de verdad, o el eje no puede moverse."
+}
