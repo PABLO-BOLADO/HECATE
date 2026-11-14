@@ -7,6 +7,48 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.14] - 2026-11-14
+
+### El tejido no gana, el cuello era la agregación, y se dice con su tabla
+
+**Capacidad 69,27 → 69,27 (+0,00)** y **no hay minor**: R38 exige +2,00 de **sistema** y el delta de
+sistema con los umbrales de la `v4.1.0` sigue en **−2,38** ([ADR 0222](docs/adr/0222-release-decision.md)).
+El delta de definición es +6,91 y no cuenta: renegociar umbrales no es una mejora del binario.
+
+La ronda abrió con un disparo que se lee sin adjetivos —*«que el tejido gane al router en al menos 60
+de 140 tareas, o que se publique con tabla que no puede»*— y **pasó lo segundo**.
+
+- **0 de 5 · ninguna estrategia de agregación bate al router.** `seleccion` +0, `consenso_numerico`
+  +0, `consenso_textual` +0, `union_corroborada` **−11**, `fusion_conclusion` **−7** (y
+  **+214,5 %** de tokens). La que compone y la que selecciona empatan; las dos que componen de verdad
+  **pierden**. **Nada se cablea**: no hay neto positivo que cablear
+  ([ADR 0221](docs/adr/0221-el-cuello-era-la-agregacion.md), R164).
+- **El cuello llevaba tres rondas mal nombrado.** La 94 dijo *el banco* (8 tareas), la 95 dijo *no el
+  banco* (140 tareas, 11-11, `p = 1,0`), y la 96 mide **el mecanismo**. Las dos primeras eran ciertas
+  sobre la muestra; sólo la tercera es una **causa**, porque es la única que una ronda puede arreglar
+  con código. **140 de 140** respuestas del tejido son literalmente la de **una sola célula**; **0
+  síntesis**.
+- **El margen del «ítem del minor» estaba en estado, no en puntos:** son **0,0492**, no 3,9836, y el
+  ítem **no puede pagar un minor ni siendo perfecto** (techo 0,0656). Cinco rondas nombrándolo como la
+  palanca. **R168**, paso 146 ([ADR 0217](docs/adr/0217-el-margen-con-unidad.md)).
+- **Las dos condiciones, en la misma tabla (R171):** la compra de los dos nodos cruza el release
+  (**72,6033 ≥ 70,92**, holgura 1,6833) y **no** cruza la condición A del ADR 0061
+  (**72,6033 < 80,00**, faltan 7,3967). **La condición que bloqueaba la compra no era la del
+  release**, y nadie las había puesto juntas. **La decisión se eleva al titular**, no la toma la ronda
+  ([ADR 0220](docs/adr/0220-dos-condiciones.md), paso 149).
+- **La traducción tiene precio medido:** **896 de 911** documentos con prosa española, **937 949**
+  palabras, **469,0 h**. La fase declaró **12**. Un factor de **39** no es un plan que se torció: es
+  un plan que nadie dimensionó. Se traduce `docs/vision.md` (194 números antes y después, multiconjunto
+  idéntico) y los otros cinco lotes cierran `propuesta_con_ADR` con su precio
+  ([ADR 0219](docs/adr/0219-publishing-in-english.md), **R170**, paso 148).
+- **Y el rojo encontró un defecto en el propio check de R170:** una frase en español **sin tildes**
+  pasaba verde, porque sólo se miraban tildes — justo el estado en que queda una traducción a medias.
+  Ahora se buscan además 24 giros de dos palabras que el inglés no produce.
+- **Σ pasos mínimos = 0,6727 < 2,00 = R38.** Un paso mínimo en cada eje no paga un minor.
+- **Generaciones:** **0 de 460 declaradas**, y se devuelven. Los datos ya estaban en disco: gastar 420
+  generaciones en re-medir lo ya medido habría sido comprar dos veces la misma respuesta.
+- **La puerta:** 149 pasos · **149 / 144 / 142 / 137**. Sube, no baja.
+
 ## [4.3.13] - 2026-11-13
 
 ### El eje de capacidad se mide por fin sobre el banco entero, y el tejido empata

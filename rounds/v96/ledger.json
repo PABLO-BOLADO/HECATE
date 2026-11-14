@@ -32,7 +32,7 @@
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige.",
  "nota_hallazgo_ledger": "El §6 y el T3 del prompt 96 mandan `estado-ronda.py --iniciar 96 --fases 10 --tickets 88`. Ese script es de SOLO LECTURA y no acepta escritura: es la tercera ronda con el mismo comando inexistente. Esta vez el generador es generico y queda en el arbol como `scripts/inicia-ledger.py`, con el plan de cada ronda como dato.",
  "nota_de_conteo": "El prompt declara 88 tickets y 10 fases, pero las fases escritas en su §7 son nueve (0 a 8) y sus rangos T1-T86 suman 86. Gana el arbol: `tickets_declarados` 86 y `fases_declaradas` 9. La discrepancia esta en docs/operations/desacuerdo-p96.md §4.",
- "siguiente_fase": 7,
+ "siguiente_fase": 8,
  "cerrada": false,
  "fases": [
   {
@@ -206,7 +206,7 @@
    "est_h": 6,
    "real_h": 2.0,
    "generaciones": 0,
-   "sha": "",
+   "sha": "3c3a485",
    "generaciones_ejecutadas": 0,
    "generaciones_devueltas": 0,
    "nota": "Ningun eje se mueve y se publica como tal. Lo que cambia es el diagnostico: el cuello era la agregacion, no el banco (ronda 94) ni la potencia (ronda 95). T67 encontro que las cinco estrategias no comparten denominador (20 a 27), asi que la ventaja en bruto no es comparable."
@@ -224,13 +224,16 @@
     "T77",
     "T78"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v96.md",
    "verificado_con": "python scripts/check-fase.py 7",
    "est_h": 7,
-   "real_h": null,
+   "real_h": 1.5,
    "generaciones": 0,
-   "sha": ""
+   "sha": "",
+   "generaciones_ejecutadas": 0,
+   "generaciones_devueltas": 0,
+   "nota": "Release v4.3.14, parche. P2, P3 y P4 falsadas y publicadas con su tabla. Generaciones: 0 de 460, devueltas."
   },
   {
    "id": 8,
