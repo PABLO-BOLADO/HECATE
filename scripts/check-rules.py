@@ -5223,7 +5223,7 @@ def _tablero_ordenado_por_producto() -> bool:
 
     # Que se comprueba
 
-    1. `docs/operations/tablero-v90.md` existe.
+    1. El tablero de la ronda vigente existe (`docs/operations/tablero-v96.md`).
     2. Publica una columna de `margen x antiguedad` (el producto, no el margen solo).
     3. La tabla tiene >= 3 filas de datos.
     4. **La columna del producto es estrictamente decreciente**: el orden se puede recalcular.
@@ -5249,13 +5249,13 @@ def _tablero_ordenado_por_producto() -> bool:
     esperaba no gobierna nada, y ademas avisaba de lo contrario de lo que importa. Los criterios
     nuevos son mas estrictos (el orden se recalcula y se cruza con `PROCEDENCIA`), no mas blandos.
     """
-    doc = _texto("docs/operations/tablero-v90.md")
+    doc = _texto("docs/operations/tablero-v96.md")
     if not doc:
         return _rama_ausente(
             "regla 135",
-            ["docs/operations/tablero-v90.md"],
+            ["docs/operations/tablero-v96.md"],
             "falta la tabla ordenada por margen x antiguedad",
-            ".venv/Scripts/python.exe scripts/build-tablero-v90.py",
+            ".venv/Scripts/python.exe scripts/build-tablero-v96.py",
         )
     plano = _plano(doc)
     problemas: list[str] = []

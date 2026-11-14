@@ -1521,21 +1521,21 @@ fi
 section "tablero por margen x antiguedad · el orden se recalcula y la cabecera tiene fuente vieja (R135)"
 if ! regla_con_hueco tablero-ordenado \
   "producto decreciente, cabecera con antiguedad >= 3 y 2 de 3 con la fuente retirada" \
-  "R135 declarada con su comando: python scripts/build-tablero-v90.py"; then
+  "R135 declarada con su comando: python scripts/build-tablero-v96.py"; then
   die "el tablero no se ordena por el producto, o su cabecera no esta apoyada en fuentes viejas"
 fi
 
 section "fuente vigente · ningun item se alimenta de un instrumento retirado (R136)"
 if ! regla_con_hueco fuente-vigente \
-  "siete items con retirada declarada y todos nombrados en un ADR" \
-  "R136 declarada con su comando: python scripts/measure-calidad-v90.py"; then
+  "todo item con retirada declarada esta nombrado en un ADR, y su recuento se publica" \
+  "R136 declarada con su comando: python scripts/compute-capacity.py --json"; then
   die "hay items con fuente retirada que ningun ADR nombra, o ninguno declara su retirada"
 fi
 
 section "antiguedad de la fuente · declarada y calculada, no escrita a mano (R137)"
 if ! regla_con_hueco antiguedad-fuente \
   "25 items con ronda de medicion e instrumento, y la antiguedad calculada" \
-  "R137 declarada con su comando: python scripts/build-tablero-v90.py"; then
+  "R137 declarada con su comando: python scripts/compute-capacity.py --json"; then
   die "hay items sin ronda de medicion o sin instrumento, o la antiguedad esta escrita a mano"
 fi
 

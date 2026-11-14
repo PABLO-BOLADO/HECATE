@@ -1,6 +1,13 @@
 # El tablero ordenado por margen × antigüedad (T12)
 
 - **Ronda**: 90 · **Fase**: 1 · **Regla**: R135
+- **superado_por**: [`tablero-v96.md`](tablero-v96.md)
+
+> **Este documento es el snapshot de la ronda 90 y no se reescribe** (R123). Lo que lo supera, y
+> el motivo, está en `tablero-v96.md`: cuando la ronda 96 corrigió la procedencia de
+> `calidad_del_banco` y `tokens_por_tarea` (ADR 0218), sus antigüedades pasaron de 33 y 39 a 0 y
+> esta tabla dejó de ser la de hoy. **La lección no es que la tabla estuviera mal: es que nadie la
+> regeneraba, y R135 la cruzaba con el `PROCEDENCIA` vivo.**
 
 **El orden de ataque es el producto, no el margen.** Tres rondas seguidas atacaron los ítems
 con más margen y no movieron la cifra, porque los tres primeros por margen eran
