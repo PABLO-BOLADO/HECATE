@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=146
+STEP_TOTAL=147
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1774,6 +1774,13 @@ if ! regla_con_hueco margen-con-unidad \
   "los 25 items llevan margen_puntos y margen_estado, y ninguno pasa su techo_puntos" \
   "R168 declarada con su comando: python scripts/margenes-v96.py"; then
   die "un margen se publica sin unidad, o un margen de estado se usa como si fuera de puntos"
+fi
+
+section "la ablacion nombra el mecanismo, y no mueve el umbral (R169)"
+if ! regla_con_hueco ablacion-nombrada \
+  "las 5 estrategias traen sus 7 categorias, la causa esta nombrada y el umbral sigue en 0,70" \
+  "R169 declarada con su comando: python scripts/ablacion-tejido-v96.py"; then
+  die "la ablacion cierra sin nombrar la causa, sin la tabla por categoria, o moviendo el umbral"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

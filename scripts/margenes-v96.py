@@ -64,6 +64,11 @@ CON_RAMPA: Final[dict[str, str]] = {
 #: Umbral por debajo del cual un item no puede pagar un minor (R38 pide +2,00).
 MINOR: Final[float] = 2.0
 
+#: Lo que falta para cruzar R38 en esta ronda: el objetivo de un minor (70,92) menos la capacidad
+#: publicada hoy (69,27). Se declara aqui para que la lectura del tablero no lo lleve escrito a
+#: mano: si la capacidad se mueve, el numero que se compara se mueve con ella.
+FALTA_PARA_R38: Final[float] = 1.65
+
 #: Lo que la formula **no** puede decidir sola, declarado a mano con su regla.
 #: `fuente_retirada` sale del JSON de `compute-capacity.py`; esto es el resto.
 NO_DISPONIBLE: Final[dict[str, str]] = {
@@ -100,6 +105,43 @@ def _techo_de_rampa(nombre: str) -> float | None:
     condicion = datos.get("condicion") or {}
     valor = condicion.get("a")
     return float(valor) if valor is not None else None
+
+
+def _lectura(filas: list[dict[str, Any]]) -> str:
+    """La frase del tablero, **derivada** de las filas y nunca escrita a mano.
+
+    La version anterior era una frase fija con dos numeros calculados dentro: decia que «el unico
+    item que supera los 1,65 es `nodos_fisicos`». Al corregir la etiqueta de dos items (R136, ADR
+    0218) pasaron a estar disponibles dos margenes de 1,97 y 1,86 y **la frase siguio diciendo lo
+    mismo**: habria viajado como lectura del artefacto una afirmacion que el propio artefacto
+    desmiente tres filas mas arriba. Es el defecto de la ronda 95 —un numero que se mueve y una
+    frase que no— con prosa en lugar de cifra.
+
+    Ahora se construye: cuantos disponibles hay, cuales superan por si solos lo que falta para R38,
+    y cuales de esos exigen una condicion.
+    """
+    disponibles = [f for f in filas if f["disponible"]]
+    solos = sorted(
+        (f for f in disponibles if float(f["margen_puntos"]) >= FALTA_PARA_R38),
+        key=lambda f: -float(f["margen_puntos"]),
+    )
+    if not solos:
+        return (
+            f"de los {len(filas)} items, {len(disponibles)} estan disponibles y ninguno supera "
+            f"solo los {FALTA_PARA_R38:.2f} puntos que faltan para R38: hay que sumar varios o "
+            "comprar hardware"
+        )
+    nombres = ", ".join(
+        f"`{f['item']}` ({float(f['margen_puntos']):.4f}"
+        + (f", {CON_CONDICION[f['item']]}" if f["item"] in CON_CONDICION else "")
+        + ")"
+        for f in solos
+    )
+    return (
+        f"de los {len(filas)} items, {len(disponibles)} estan disponibles. Superan por si solos "
+        f"los {FALTA_PARA_R38:.2f} puntos que faltan para R38: {nombres}. Que el margen exista no "
+        "es que se haya cobrado: leer un margen disponible como progreso es el error de R123"
+    )
 
 
 def _disponibilidad(item: dict[str, Any]) -> tuple[bool, str]:
@@ -207,12 +249,7 @@ def main() -> int:
                 "bancos confirmaran: R38 pide +2,00 y el item no llega ni siendo perfecto"
             ),
         },
-        "lectura": (
-            f"de los 25 items, {sum(1 for f in filas if f['disponible'])} estan disponibles y "
-            f"{sum(1 for f in filas if not f['disponible'])} no. Sumando solo `margen_puntos` de "
-            "los disponibles con instrumento valido el total no llega a los 1,65 que faltan para "
-            "R38: el unico que los supera solo es `nodos_fisicos`, y exige comprar hardware."
-        ),
+        "lectura": _lectura(filas),
     }
 
     SALIDA.write_text(

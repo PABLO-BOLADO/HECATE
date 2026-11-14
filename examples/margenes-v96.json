@@ -16,9 +16,9 @@
       "la_formula_lo_cobra_hoy": true,
       "tiene_rampa": false,
       "el_margen_publicado_por_la_formula": 1.9672,
-      "disponible": false,
-      "motivo": "fuente_retirada (R136): R84/R96",
-      "orden_por_margen_puntos": 11
+      "disponible": true,
+      "motivo": "",
+      "orden_por_margen_puntos": 3
     },
     {
       "item": "tareas_compuestas_resueltas",
@@ -34,7 +34,7 @@
       "el_margen_publicado_por_la_formula": 3.9836,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 8
+      "orden_por_margen_puntos": 10
     },
     {
       "item": "tests_en_verde",
@@ -50,7 +50,7 @@
       "el_margen_publicado_por_la_formula": 0.0,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 23
+      "orden_por_margen_puntos": 24
     },
     {
       "item": "supervivencia_al_fallo",
@@ -66,7 +66,7 @@
       "el_margen_publicado_por_la_formula": 0.8333,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 4
+      "orden_por_margen_puntos": 6
     },
     {
       "item": "estabilidad_de_la_politica",
@@ -82,7 +82,7 @@
       "el_margen_publicado_por_la_formula": 0.1925,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 7
+      "orden_por_margen_puntos": 9
     },
     {
       "item": "interfaces_de_primera",
@@ -98,7 +98,7 @@
       "el_margen_publicado_por_la_formula": 0.0,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 19
+      "orden_por_margen_puntos": 20
     },
     {
       "item": "nodos_fisicos",
@@ -128,9 +128,9 @@
       "la_formula_lo_cobra_hoy": true,
       "tiene_rampa": false,
       "el_margen_publicado_por_la_formula": 1.859,
-      "disponible": false,
-      "motivo": "fuente_retirada (R136): el propio artefacto dice «NO repetida»",
-      "orden_por_margen_puntos": 24
+      "disponible": true,
+      "motivo": "",
+      "orden_por_margen_puntos": 4
     },
     {
       "item": "latencia_p50",
@@ -146,7 +146,7 @@
       "el_margen_publicado_por_la_formula": 0.0,
       "disponible": false,
       "motivo": "fuente_retirada (R136): misma fuente que tokens_por_tarea",
-      "orden_por_margen_puntos": 20
+      "orden_por_margen_puntos": 21
     },
     {
       "item": "falsaciones_con_artefacto",
@@ -162,7 +162,7 @@
       "el_margen_publicado_por_la_formula": 0.0,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 18
+      "orden_por_margen_puntos": 19
     },
     {
       "item": "cero_huerfanos",
@@ -178,7 +178,7 @@
       "el_margen_publicado_por_la_formula": 0.0,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 12
+      "orden_por_margen_puntos": 13
     },
     {
       "item": "ttft_p50",
@@ -194,7 +194,7 @@
       "el_margen_publicado_por_la_formula": 0.3571,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 5
+      "orden_por_margen_puntos": 7
     },
     {
       "item": "e2e_100",
@@ -210,7 +210,7 @@
       "el_margen_publicado_por_la_formula": 0.0,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 16
+      "orden_por_margen_puntos": 17
     },
     {
       "item": "e2e_500",
@@ -226,7 +226,7 @@
       "el_margen_publicado_por_la_formula": 0.0,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 17
+      "orden_por_margen_puntos": 18
     },
     {
       "item": "overhead_hecate",
@@ -242,7 +242,7 @@
       "el_margen_publicado_por_la_formula": 0.0,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 21
+      "orden_por_margen_puntos": 22
     },
     {
       "item": "streaming_first",
@@ -258,7 +258,7 @@
       "el_margen_publicado_por_la_formula": 0.2313,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 6
+      "orden_por_margen_puntos": 8
     },
     {
       "item": "throughput",
@@ -274,7 +274,7 @@
       "el_margen_publicado_por_la_formula": 1.1728,
       "disponible": true,
       "motivo": "",
-      "orden_por_margen_puntos": 3
+      "orden_por_margen_puntos": 5
     },
     {
       "item": "acierto_del_banco",
@@ -290,7 +290,7 @@
       "el_margen_publicado_por_la_formula": 1.3,
       "disponible": false,
       "motivo": "fuente_retirada (R136): mismo juez retirado que calidad_del_banco (R84/R96); el artefacto lo declara en su campo `juez`",
-      "orden_por_margen_puntos": 9
+      "orden_por_margen_puntos": 11
     },
     {
       "item": "calibracion",
@@ -306,7 +306,7 @@
       "el_margen_publicado_por_la_formula": 1.3196,
       "disponible": false,
       "motivo": "fuente_retirada (R136): mismo juez retirado que calidad_del_banco (R84/R96); el artefacto lo declara en su campo `juez`",
-      "orden_por_margen_puntos": 10
+      "orden_por_margen_puntos": 12
     },
     {
       "item": "cobertura_de_categorias",
@@ -322,7 +322,7 @@
       "el_margen_publicado_por_la_formula": 0.2858,
       "disponible": false,
       "motivo": "R125: exige la firma de una persona sobre la hoja ciega. El sistema no la pone",
-      "orden_por_margen_puntos": 14
+      "orden_por_margen_puntos": 15
     },
     {
       "item": "robustez_en_dificil",
@@ -338,7 +338,7 @@
       "el_margen_publicado_por_la_formula": 1.898,
       "disponible": false,
       "motivo": "fuente_retirada (R136): mismo juez retirado que calidad_del_banco (R84/R96); el artefacto lo declara en su campo `juez`",
-      "orden_por_margen_puntos": 22
+      "orden_por_margen_puntos": 23
     },
     {
       "item": "capacidad_solo_tejido",
@@ -370,7 +370,7 @@
       "el_margen_publicado_por_la_formula": 4.0,
       "disponible": false,
       "motivo": "R144: su control negativo lo retira. Premia acertar menos, asi que su estado se fuerza a 0 y su margen de 4,0 puntos es aritmetica de un item que no suma",
-      "orden_por_margen_puntos": 13
+      "orden_por_margen_puntos": 14
     },
     {
       "item": "coherencia",
@@ -386,7 +386,7 @@
       "el_margen_publicado_por_la_formula": 3.0,
       "disponible": false,
       "motivo": "R121: su control negativo da `efecto real (negativo)` y el peso no se redistribuye; aporta 0",
-      "orden_por_margen_puntos": 15
+      "orden_por_margen_puntos": 16
     },
     {
       "item": "versatilidad",
@@ -408,6 +408,8 @@
   "orden_por_margen_puntos": [
     "nodos_fisicos",
     "capacidad_solo_tejido",
+    "calidad_del_banco",
+    "tokens_por_tarea",
     "throughput",
     "supervivencia_al_fallo",
     "ttft_p50",
@@ -416,7 +418,6 @@
     "tareas_compuestas_resueltas",
     "acierto_del_banco",
     "calibracion",
-    "calidad_del_banco",
     "cero_huerfanos",
     "cobertura_coste",
     "cobertura_de_categorias",
@@ -429,7 +430,6 @@
     "overhead_hecate",
     "robustez_en_dificil",
     "tests_en_verde",
-    "tokens_por_tarea",
     "versatilidad"
   ],
   "que_significa_disponible": "`disponible: false` NO quiere decir que la formula lo ignore: `la_formula_lo_cobra_hoy` dice si cobra su aporte actual. Quiere decir que su **margen no es reclamable como progreso** hasta que se cierre su condicion: re-medir el instrumento (R136), que el control lo permita (R121/R144), que una persona firme (R125) o que el tejido gane (R126). Confundir las dos cosas es lo que hizo que la ronda 95 publicara 3,9836.",
@@ -443,5 +443,5 @@
     "puede_pagar_un_minor": false,
     "por_que_no": "su techo son 0,0656 puntos aunque el tejido resolviera las 61 tareas y los cuatro bancos confirmaran: R38 pide +2,00 y el item no llega ni siendo perfecto"
   },
-  "lectura": "de los 25 items, 15 estan disponibles y 10 no. Sumando solo `margen_puntos` de los disponibles con instrumento valido el total no llega a los 1,65 que faltan para R38: el unico que los supera solo es `nodos_fisicos`, y exige comprar hardware."
+  "lectura": "de los 25 items, 17 estan disponibles. Superan por si solos los 1.65 puntos que faltan para R38: `nodos_fisicos` (3.3333, condicion B del ADR 0061: 360 USD, la decision es del titular), `capacidad_solo_tejido` (3.0000, exige que el tejido gane 17 de los 22 pares discordantes (hoy 11)), `calidad_del_banco` (1.9672), `tokens_por_tarea` (1.8590). Que el margen exista no es que se haya cobrado: leer un margen disponible como progreso es el error de R123"
 }

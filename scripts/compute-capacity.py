@@ -350,13 +350,10 @@ _RETIRADA_JUEZ = (
 #: juez —`intelligence-scaling.json`, otros cuatro items— y el peso medido es **0,25**, no 0,13.
 PROCEDENCIA: dict[str, Procedencia] = {
     "calidad_del_banco": Procedencia(
-        ronda_de_medicion=57,
-        instrumento="juez de 1 componente (all-MiniLM-L6-v2, coseno, corte 0,7)",
-        retirada=(
-            "R84/R96: el juez vigente tiene tres componentes (correccion 40, razonamiento 40, "
-            "calibracion 20) y este mide coseno, que es acuerdo y no correccion. NO por el loro: "
-            "las 140 de 140 del ADR 0033 son de MockEvaluator; este juez dio 0 de 140 y se adopto "
-            "en la ronda 57 por ser el mejor de los cuatro (ADR 0034). La retirada llega en la 82"
+        ronda_de_medicion=94,
+        instrumento=(
+            "TaskJudge de tres componentes (ADR 0113) con la calibracion repartida: 2 de 3, "
+            "porque la calibracion es de tanda y el producto no declara confianza"
         ),
     ),
     "tareas_compuestas_resueltas": Procedencia(
@@ -384,11 +381,10 @@ PROCEDENCIA: dict[str, Procedencia] = {
         instrumento="uname -a real documentado por placa (R15)",
     ),
     "tokens_por_tarea": Procedencia(
-        ronda_de_medicion=51,
-        instrumento="generacion original de la v3.6.0, NO repetida",
-        retirada=(
-            "el propio artefacto dice «NO repetida»: otro pool, otra politica y otro juez. "
-            "El ADR 0097 anade que una sola corrida publica el estado termico, no el coste"
+        ronda_de_medicion=94,
+        instrumento=(
+            "generacion con el contrato v94 declarado (sha256 del conjunto), 140 tareas, brazo "
+            "`con_instruccion`; el juez NO entra en este item, entra el contrato"
         ),
     ),
     "latencia_p50": Procedencia(

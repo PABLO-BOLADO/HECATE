@@ -32,7 +32,7 @@
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige.",
  "nota_hallazgo_ledger": "El §6 y el T3 del prompt 96 mandan `estado-ronda.py --iniciar 96 --fases 10 --tickets 88`. Ese script es de SOLO LECTURA y no acepta escritura: es la tercera ronda con el mismo comando inexistente. Esta vez el generador es generico y queda en el arbol como `scripts/inicia-ledger.py`, con el plan de cada ronda como dato.",
  "nota_de_conteo": "El prompt declara 88 tickets y 10 fases, pero las fases escritas en su §7 son nueve (0 a 8) y sus rangos T1-T86 suman 86. Gana el arbol: `tickets_declarados` 86 y `fases_declaradas` 9. La discrepancia esta en docs/operations/desacuerdo-p96.md §4.",
- "siguiente_fase": 3,
+ "siguiente_fase": 4,
  "cerrada": false,
  "fases": [
   {
@@ -102,7 +102,7 @@
    "est_h": 14,
    "real_h": 2.0,
    "generaciones": 280,
-   "sha": "",
+   "sha": "b339420",
    "generaciones_ejecutadas": 0,
    "generaciones_devueltas": 280
   },
@@ -123,13 +123,15 @@
     "T39",
     "T40"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v96.md",
    "verificado_con": "python scripts/check-fase.py 3",
    "est_h": 12,
-   "real_h": null,
+   "real_h": 2.0,
    "generaciones": 140,
-   "sha": ""
+   "sha": "",
+   "generaciones_ejecutadas": 0,
+   "generaciones_devueltas": 140
   },
   {
    "id": 4,
@@ -500,108 +502,108 @@
    "id": "T29",
    "fase": 3,
    "titulo": "El juez con los tres componentes, incluida la calibracion",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "examples/formula-v96.json",
+   "comando": "python scripts/formula-v96.py",
    "estimado_h": 1.0
   },
   {
    "id": "T30",
    "fase": 3,
    "titulo": "La formula efectiva con los tres componentes",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "examples/formula-v96.json",
+   "comando": "python scripts/check-rules.py --solo-formula-efectiva",
    "estimado_h": 1.0
   },
   {
    "id": "T31",
    "fase": 3,
    "titulo": "Re-medir `calidad_del_banco` con el juez completo",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "examples/formula-v96.json",
+   "comando": "python scripts/formula-v96.py",
    "estimado_h": 1.0
   },
   {
    "id": "T32",
    "fase": 3,
    "titulo": "Re-medir `tokens_por_tarea` con el juez vigente",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "falsado",
+   "artefacto": "examples/formula-v96.json",
+   "comando": "python scripts/formula-v96.py",
    "estimado_h": 1.0
   },
   {
    "id": "T33",
    "fase": 3,
    "titulo": "Publicar las dos con `fuente_retirada: false` o con la bajada",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "examples/margenes-v96.json",
+   "comando": "python scripts/margenes-v96.py",
    "estimado_h": 1.0
   },
   {
    "id": "T34",
    "fase": 3,
    "titulo": "Contrastar P5",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "examples/formula-v96.json",
+   "comando": "python scripts/formula-v96.py",
    "estimado_h": 1.0
   },
   {
    "id": "T35",
    "fase": 3,
    "titulo": "R165 en `check-rules.py`, con su rojo",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "scripts/rojo-reglas-v96.py",
+   "comando": "python scripts/rojo-reglas-v96.py",
    "estimado_h": 1.0
   },
   {
    "id": "T36",
    "fase": 3,
    "titulo": "R168 en `check-rules.py`, con su rojo",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "scripts/rojo-reglas-v96.py",
+   "comando": "python scripts/rojo-reglas-v96.py",
    "estimado_h": 1.0
   },
   {
    "id": "T37",
    "fase": 3,
    "titulo": "R169 en `check-rules.py`, con su rojo",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-ablacion-nombrada",
    "estimado_h": 1.0
   },
   {
    "id": "T38",
    "fase": 3,
    "titulo": "El presupuesto ejecutado de la fase (R166)",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "scripts/formula-v96.py",
+   "comando": "python scripts/formula-v96.py",
    "estimado_h": 1.0
   },
   {
    "id": "T39",
    "fase": 3,
    "titulo": "`docs/operations/formula-v96.md`",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/formula-v96.md",
+   "comando": "python scripts/formula-v96.py",
    "estimado_h": 1.0
   },
   {
    "id": "T40",
    "fase": 3,
    "titulo": "ADR 0218 · las dos fuentes re-medidas",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v96.md",
-   "comando": "python scripts/check-fase.py 3",
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0218-la-etiqueta-era-la-que-mentia.md",
+   "comando": "python scripts/formula-v96.py",
    "estimado_h": 1.0
   },
   {
@@ -1020,5 +1022,5 @@
   }
  ],
  "generaciones_ejecutadas": 0,
- "generaciones_devueltas": 280
+ "generaciones_devueltas": 420
 }

@@ -1,0 +1,104 @@
+{
+  "generado_por": "scripts/formula-v96.py",
+  "reglas": "R84, R96, R123, R126, R136, R138, R145, R165, R169",
+  "generaciones": 0,
+  "artefacto_del_item": "examples/calidad-banco-v94-analisis.json",
+  "el_juez": {
+    "clase": "TaskJudge",
+    "pesos": {
+      "correccion": 0.4,
+      "razonamiento": 0.4,
+      "calibracion": 0.2
+    },
+    "pesos_declarados_en_este_script": {
+      "correccion": 0.4,
+      "razonamiento": 0.4,
+      "calibracion": 0.2
+    },
+    "quien_lo_usa": {
+      "productor": "scripts\\analiza-banco-v94.py",
+      "instancia_taskjudge": true,
+      "pasa_calibracion": false,
+      "pesos_que_aplica": {
+        "correccion": 0.4,
+        "razonamiento": 0.4,
+        "calibracion": 0.2
+      },
+      "componentes_efectivos": 2
+    },
+    "la_calibracion_exige": "confianzas declaradas por tarea, y es de tanda, no de respuesta",
+    "el_volcado_del_item_trae_confianza": false
+  },
+  "items": {
+    "calidad_del_banco": {
+      "valor_en_la_formula": 0.5082,
+      "margen_puntos_en_la_formula": 1.9672,
+      "fuente_declarada": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), nota 0.5082 con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+      "instrumento_declarado": "juez de 1 componente (all-MiniLM-L6-v2, coseno, corte 0,7)",
+      "instrumento_real": "TaskJudge de tres componentes con la calibracion repartida entre los otros dos: 2 de 3 componentes efectivos",
+      "por_que_el_declarado_esta_mal": "`instrumento_de_la_fuente` sale de la tabla estatica `PROCEDENCIA` de compute-capacity.py, que describe donde NACIO el item (ronda 57), no de donde lee hoy (`fuente`, ronda 94). Nadie contrasta los dos campos",
+      "por_que_no_hay_juez_de_una_componente": "`scripts/analiza-banco-v94.py` instancia `TaskJudge()` y llama a `puntuar_una`; el juez de coseno no aparece en el camino que produce el 0,5082",
+      "fuente_retirada": false,
+      "fuente_retirada_antes": true,
+      "cambia_la_etiqueta": true,
+      "cambia_el_valor": false,
+      "la_brecha": {
+        "componente": "calibracion",
+        "peso": 0.2,
+        "por_que_falta": "la calibracion es de tanda y exige confianzas declaradas por tarea; el volcado del item no las trae, y el producto tampoco las declara en la respuesta",
+        "el_volcado_del_item_trae_confianza": false,
+        "donde_si_se_puede_medir": "examples\\calidad-v90.json",
+        "denominador": {
+          "volcado": "examples\\emergence-raw-v2.json",
+          "celda": "qwen2.5-3b",
+          "tareas": 140
+        },
+        "sin_el_componente": 0.487012,
+        "con_el_componente": 0.526539,
+        "delta": 0.039527,
+        "signo": "el item esta SUB-declarado: con las tres componentes la nota sube",
+        "no_se_cobra": "cobrarlo exige cambiar de volcado, y eso cambia la politica y el contrato de generacion (R123): el item no se mueve sin un contrato nuevo que declare confianza"
+      }
+    },
+    "tokens_por_tarea": {
+      "valor_en_la_formula": 0.380325,
+      "margen_puntos_en_la_formula": 1.859,
+      "fuente_declarada": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), 39.44 tok/tarea con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+      "instrumento_declarado": "generacion original de la v3.6.0, NO repetida",
+      "el_juez_no_entra": true,
+      "por_que": "es un recuento de tokens de la generacion, no una nota del juez. Lo que entra en el item es el CONTRATO de generacion (plantilla, tope, instruccion), y el artefacto del item declara su sha256. Re-medirlo «con el juez vigente» no es una operacion: el juez no participa",
+      "instrumento_real": "generacion con el contrato v94 declarado en el artefacto, 140 tareas, brazo `con_instruccion`",
+      "resolucion_declarada": "una sola corrida de 140: publica el coste de esa corrida, no EL coste (ADR 0097). La resolucion se declara y no se afirma nada por debajo de ella (R126)",
+      "fuente_retirada": false,
+      "fuente_retirada_antes": true,
+      "cambia_la_etiqueta": true,
+      "cambia_el_valor": false
+    }
+  },
+  "p5": {
+    "prediccion": "las dos dan `fuente_retirada: false` y al menos una conserva >= 1,0 de margen",
+    "las_dos_libres": true,
+    "conservan_al_menos_1_0": [
+      "calidad_del_banco",
+      "tokens_por_tarea"
+    ],
+    "margen_puntos": {
+      "calidad_del_banco": 1.9672,
+      "tokens_por_tarea": 1.859
+    },
+    "veredicto": "cumplida",
+    "matiz": "se cumple corrigiendo una etiqueta, no midiendo un sistema nuevo: ningun valor de la formula cambia y la capacidad no se mueve. La ronda no gana nada aqui, y se dice"
+  },
+  "capacidad": {
+    "antes": null,
+    "despues": null,
+    "delta": 0.0,
+    "por_que": "ningun estado cambia: la ronda corrige la procedencia declarada (R136) y publica la formula efectiva con el componente ausente (R165). Un campo de procedencia corregido no es un punto de capacidad, y leerlo como tal seria el error de R123"
+  },
+  "lo_que_no_hace": [
+    "no estima la calibracion del item: no hay confianzas en su volcado (R124)",
+    "no cambia el volcado del item para cobrarla: otra politica y otro contrato (R123)",
+    "no mueve ningun umbral: META_TOKENS sigue en 15,0 (R169.4)",
+    "no cobra las tres componentes en un item que se mide con dos (R165)"
+  ]
+}

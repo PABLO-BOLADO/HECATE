@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 802,
+    "train": 805,
     "validacion": 87,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "4cb3495a7e6fc4cc48e6ab3a0f35f4f31ba4783f76543540004d69080a32c68b",
+      "sha256": "9c9eeed44c29afec840051ae2ebac4cff4b49ad0a7a19cf0eb346be0b927ec08",
       "cubo": 21
     },
     {
@@ -934,8 +934,13 @@
       "cubo": 99
     },
     {
+      "ruta": "docs/adr/0218-la-etiqueta-era-la-que-mentia.md",
+      "sha256": "323ba4a0243dc476bd661505748097be45fd4301133f36bdf506f7800510ab81",
+      "cubo": 50
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "a104800bf89dfd59424fac8ea7c7974dbf0e422c0f3948504a7510fe19a19763",
+      "sha256": "b058d6c427e7bb9ff260fb1c67f49289d8f3c9d9fd4b0907637a3a0019e11831",
       "cubo": 0
     },
     {
@@ -2330,7 +2335,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v96.md",
-      "sha256": "b29e6524c8e9bb3337261833323da8b38bfacfae83f95024e1ddffa2e910ff12",
+      "sha256": "31ac33bc40d7dcbf26739e0a16040b71aa0fecca5a04cdb32f823cf13bfc8e4d",
       "cubo": 18
     },
     {
@@ -2879,6 +2884,11 @@
       "cubo": 41
     },
     {
+      "ruta": "docs/operations/fase-3-closures-v96.md",
+      "sha256": "48c05b37808fb0afbeaefd65e3fdb05fb69e2baaa1fcf33be7ad21e2e3240fbd",
+      "cubo": 51
+    },
+    {
       "ruta": "docs/operations/fase-3-closures.md",
       "sha256": "6b380c6238a12749efaee7881605c8ac84172ac84dcf741ca0203b9100a43aa7",
       "cubo": 51
@@ -3117,6 +3127,11 @@
       "ruta": "docs/operations/formato-corto-v91.md",
       "sha256": "67bbd403b0eb0a76c1df5cc393482a702fa0bf14f6eee938cf75309938fcf681",
       "cubo": 94
+    },
+    {
+      "ruta": "docs/operations/formula-v96.md",
+      "sha256": "109797e59ca426acf4e1764ca81697d8bb69cfe856b4c1b19548a2ff0fd4943b",
+      "cubo": 22
     },
     {
       "ruta": "docs/operations/fuente-retirada-v90.md",
@@ -4010,7 +4025,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "0e1c47f5a1637fd9cb3584752da3ca4090bd9c5c3020e4c9800c482f98e1ab48",
+      "sha256": "f6c43a07b51203f81dc5bb05a4150bfcbacd9c28cd4873c268778f07e4953ac3",
       "cubo": 28
     },
     {
@@ -4452,7 +4467,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "5fd0fb1a80ec7dce0e57e5c0d363a660ca260b0dd8b76cfc632e9665ff0ad9aa",
+      "sha256": "859dee5d587e6ad64a03a8444cefbfab8727d6e5911aa21f826065fb4a0b1323",
       "cubo": 81
     }
   ],

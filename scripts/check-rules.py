@@ -34,6 +34,7 @@ import sys
 import unicodedata
 from itertools import pairwise
 from pathlib import Path
+from typing import Final
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -7295,6 +7296,103 @@ def _margen_con_unidad() -> bool:
     return True
 
 
+#: El umbral de «resuelta» del juez (`hecate.runtime.task_judge.UMBRAL_CORRECTA`). Se copia aqui
+#: a proposito: un umbral que viaja con la medicion se puede ablandar sin que nadie lo note, y
+#: R169.4 existe justo para que el bar este en el codigo y no en el artefacto.
+UMBRAL_RESUELTA: Final[float] = 0.70
+
+#: Las siete categorias del banco canonico de 140 tareas. Una tabla por categoria a medias se lee
+#: como convenga: o estan las siete, o no hay tabla.
+CATEGORIAS_DEL_BANCO: Final[int] = 7
+
+
+def _ablacion_nombrada() -> bool:
+    """R169: si el tejido no supera al router, se publica la tabla por categoria y la causa.
+
+    # El defecto que esta regla cierra
+
+    La ronda 96 se abrio con un unico cambio de producto: que el tejido **gane** al router en el eje
+    de capacidad, no que empate. Se midio, y no gana. La tentacion, entonces, es cerrar el ticket
+    con «no aplica» —que es la forma cortés de no publicar el resultado— o mover el umbral de
+    «resuelta» hasta que alguna estrategia pase.
+
+    **Las dos salidas estan prohibidas.** R169.3 exige, cuando el tejido no supera al router, la
+    tabla por categoria **con su margen** y **la causa nombrada**. R169.4 prohibe mover cualquier
+    umbral para que el tejido gane.
+
+    # Lo que se comprueba
+
+    1. El artefacto existe, trae **al menos cinco** estrategias y una de ellas es la ablacion
+       declarada (`se_apaga`), medida **en la misma sesion** que el tejido (R3).
+    2. **Cada estrategia trae las siete categorias** del banco, con `n`, `tejido` y `router`. Una
+       tabla por categoria a medias es una tabla que se puede leer como convenga.
+    3. Si `la_composicion_paga` es falso, **`causa_nombrada` es obligatoria** y no puede ser
+       `no aplica`: se publica la causa o el ticket no esta cerrado (R51).
+    4. **El umbral de «resuelta» del artefacto es 0,70**, el mismo del juez. Si alguien lo baja para
+       que una estrategia gane, esta comprobacion lo caza: es la unica forma de que R169.4 gobierne
+       y no sea una frase.
+
+    # Lo que NO comprueba
+
+    Si la causa nombrada es la correcta. Eso lo decide el ADR con la ablacion delante; aqui solo se
+    exige que exista, que no sea un hueco y que el umbral no se haya movido.
+    """
+    ruta = RAIZ / "examples" / "ablacion-tejido-v96.json"
+    if not ruta.is_file():
+        return _falla("regla 169", "falta el artefacto de la ablacion", [str(ruta)])
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    problemas: list[str] = []
+    estrategias = datos.get("estrategias") or []
+    if len(estrategias) < 5:
+        problemas.append(
+            f"el artefacto declara {len(estrategias)} estrategias y la ablacion exige al menos 5"
+        )
+    ablacion = datos.get("ablacion") or {}
+    if not ablacion.get("se_apaga"):
+        problemas.append("la ablacion no declara que mecanismo se apaga")
+    if not ablacion.get("las_dos_variantes_en_la_misma_sesion"):
+        problemas.append("las dos variantes no se midieron en la misma sesion (R3)")
+    umbral = float((datos.get("banco") or {}).get("umbral_de_resuelta") or 0.0)
+    if abs(umbral - UMBRAL_RESUELTA) > 1e-9:
+        problemas.append(
+            f"el umbral de resuelta es {umbral:.4f} y el del juez {UMBRAL_RESUELTA:.2f}: "
+            "un umbral que se mueve para que el tejido gane es el bar en el codigo (R169.4)"
+        )
+    paga = bool(datos.get("la_composicion_paga"))
+    causa = str(datos.get("causa_nombrada") or "").strip()
+    for fila in estrategias:
+        nombre = str(fila.get("estrategia") or "?")
+        por_categoria = fila.get("por_categoria") or {}
+        if len(por_categoria) != CATEGORIAS_DEL_BANCO:
+            problemas.append(
+                f"{nombre}: publica {len(por_categoria)} categorias y el banco tiene "
+                f"{CATEGORIAS_DEL_BANCO}"
+            )
+        problemas.extend(
+            f"{nombre}/{categoria}: falta `{campo}`"
+            for categoria, dato in por_categoria.items()
+            for campo in ("n", "tejido", "router")
+            if campo not in dato
+        )
+    if not paga and causa.lower().replace(" ", "") in {"", "noaplica", "no_aplica", "-"}:
+        problemas.append(
+            "el tejido no supera al router y el artefacto no nombra la causa (R169.3): "
+            "«no aplica» no es un cierre"
+        )
+    if problemas:
+        return _falla("regla 169", "la ablacion no nombra el mecanismo", problemas)
+    print(
+        f"  . regla 169: {len(estrategias)} estrategias con sus 7 categorias, causa `{causa}`, "
+        f"umbral {umbral:.2f} sin mover"
+    )
+    return True
+
+
+COMPROBACIONES_ABLACION_NOMBRADA_R169 = (
+    ("regla 169 · la ablacion nombra el mecanismo y no mueve el umbral", _ablacion_nombrada),
+)
+
+
 COMPROBACIONES_MARGEN_CON_UNIDAD_R168 = (
     ("regla 168 · el margen lleva su unidad y no pasa su techo", _margen_con_unidad),
 )
@@ -7806,6 +7904,10 @@ def main() -> int:
         "--solo-margen-con-unidad": (
             COMPROBACIONES_MARGEN_CON_UNIDAD_R168,
             "el margen lleva su unidad y no pasa su techo · ADR 0217 (R168)",
+        ),
+        "--solo-ablacion-nombrada": (
+            COMPROBACIONES_ABLACION_NOMBRADA_R169,
+            "la ablacion nombra el mecanismo y no mueve el umbral · ADR 0218 (R169)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,
