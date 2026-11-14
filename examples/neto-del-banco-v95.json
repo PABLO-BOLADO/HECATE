@@ -649,8 +649,9 @@
     "depuracion"
    ],
    "categorias_donde_pierde": [],
-   "medido_en_la_fase_5": false,
-   "es_el_ganador_por_nota": true
+   "medido_en_la_fase_5": true,
+   "es_el_ganador_por_nota": true,
+   "neto_del_banco_medido_sobre_140": -0.21934
   },
   {
    "palanca": "f3-codigo-sin-prosa-solo-codigo",
@@ -843,5 +844,6 @@
   "test_del_bloqueo": "tests/python/test_neto_del_banco.py"
  },
  "medido_en_la_fase_5": false,
- "por_que_no_esta_medido_del_todo": "latencia_p50, throughput y los seis items juntos exigen la corrida del banco entero con el contrato nuevo (fase 5, T48; R152)"
+ "por_que_no_esta_medido_del_todo": "latencia_p50, throughput y los seis items juntos exigen la corrida del banco entero con el contrato nuevo (fase 5, T48; R152)",
+ "neto_medido_sobre_140": -0.21934
 }

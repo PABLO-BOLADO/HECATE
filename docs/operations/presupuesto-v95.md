@@ -90,5 +90,30 @@ quedaban y por qué no se usaron:
   se escribe como decisión con su motivo.
 - **Fase 5 · 140 disponibles y sin empezar.** Es la siguiente, y no se ha recortado.
 
+## 5 · Estado al cerrar la fase 5
+
+| fase | declarado | ejecutado | desviación |
+| --- | ---: | ---: | ---: |
+| 0 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 0 |
+| 2 | 0 | 0 | 0 |
+| **3** | **140** | **0** | **−140 (devueltas)** |
+| **4** | **120** | **120** | **0** |
+| **5** | **140** | **140** | **0** |
+| 6 | 0 | — | — |
+| 7 | 0 | — | — |
+| 8 | 0 | — | — |
+| 9 | 0 | — | — |
+| **acumulado** | **400** | **260** | **−140 disponibles** |
+
+`ejecutado / declarado` de lo abierto hasta aquí = **260 / 400 = 0,650**. Las 140 que quedan son
+las de las fases 6–9, que están declaradas en **0 generaciones**: los cuatro ejes, la deuda del
+traspaso, el techo y la release se miden sobre artefactos que ya existen, no generando. **Si alguna
+necesita generación, se declara antes de ejecutarla** (R124).
+
+La fase 5 gastó sus 140 enteras y no devolvió ninguna: la pregunta era si el formato que ganó en
+dos categorías paga sobre el banco entero, y eso exige las 140 tareas medidas con el contrato nuevo.
+La respuesta costó 140 generaciones y fue **−0,219340**: el formato no se cablea.
+
 **Ninguna fase se ha cerrado por presupuesto hasta aquí.** El orden de sacrificio de §2 no se ha
 usado, y quedan **280** para la fase 5 (140) y el margen (40), con 100 de holgura sobre el techo.

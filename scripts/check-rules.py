@@ -7033,6 +7033,54 @@ def _problemas_de_palanca(fila: dict) -> list[str]:
     return problemas
 
 
+def _ronda_actual_del_contrato() -> int | None:
+    """La ronda del analisis que la formula de capacidad cobra, leida de su fuente (R159).
+
+    Se lee del fichero y no se importa: `compute-capacity.py` es un script con `if __name__`,
+    importarlo lo ejecutaria entero y la comprobacion de reglas correria dos veces el calculo.
+    Un solo numero, una sola fuente.
+    """
+    ruta = RAIZ / "scripts" / "compute-capacity.py"
+    if not ruta.is_file():
+        return None
+    hallado = re.search(r"^RONDA_ACTUAL = (\d+)$", ruta.read_text(encoding="utf-8"), re.MULTILINE)
+    return int(hallado.group(1)) if hallado else None
+
+
+def _problemas_del_cableado(palancas: list[dict]) -> list[str]:
+    """El contrato que la formula cobra tiene que ser el que el producto ejecuta (R159 + R164).
+
+    `RONDA_ACTUAL` de `compute-capacity.py` nombra el analisis que la formula lee. Si la palanca
+    medida en la ronda 95 **no** se cablea, el producto sigue ejecutando el contrato anterior y
+    subir `RONDA_ACTUAL` a 95 haria que la formula describiera un banco que el binario no corre:
+    el defecto que R159 cerro se cometeria otra vez, ahora por la puerta del cableado. Y por el
+    otro lado, cablear sin subir la ronda deja la formula cobrando el contrato viejo.
+
+    El control es bidireccional a proposito: una regla que solo mira un sentido deja pasar el
+    error simetrico, que es el que se comete cuando la prisa aprieta.
+    """
+    ronda = _ronda_actual_del_contrato()
+    if ronda is None:
+        return []
+    problemas: list[str] = []
+    for fila in palancas:
+        if not fila.get("medido_en_la_fase_5"):
+            continue
+        nombre = str(fila.get("palanca", ""))
+        cableada = bool(fila.get("cableada"))
+        if cableada and ronda != 95:
+            problemas.append(
+                f"{nombre}: cableada y RONDA_ACTUAL = {ronda}; la formula no cobra el contrato "
+                "que el producto ejecuta (R159)"
+            )
+        if not cableada and ronda == 95:
+            problemas.append(
+                f"{nombre}: no cableada y RONDA_ACTUAL = 95; la formula cobraria un contrato que "
+                "el producto no ejecuta (R164)"
+            )
+    return problemas
+
+
 def _neto_del_banco() -> bool:
     """R164: una palanca medida en un subconjunto no se cablea sin el neto del banco entero.
 
@@ -7063,6 +7111,7 @@ def _neto_del_banco() -> bool:
         )
     for fila in palancas:
         problemas.extend(_problemas_de_palanca(fila))
+    problemas.extend(_problemas_del_cableado(palancas))
     prueba = RAIZ / "tests" / "python" / "test_neto_del_banco.py"
     if not prueba.is_file():
         problemas.append(
@@ -7071,6 +7120,7 @@ def _neto_del_banco() -> bool:
     if problemas:
         return _falla("regla 164", "el neto del banco no gobierna el cableado", problemas)
     print(f"  . regla 164: {len(palancas)} palancas con su neto del banco entero")
+    print(f"  . regla 164: RONDA_ACTUAL = {_ronda_actual_del_contrato()} y el cableado concuerdan")
     return True
 
 

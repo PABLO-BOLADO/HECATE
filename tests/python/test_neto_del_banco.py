@@ -39,8 +39,18 @@ def _modulo() -> ModuleType:
     return modulo
 
 
-def _arbol(tmp_path: Path, palanca: dict[str, object], ambito: str = "banco_entero") -> Path:
-    """Escribe un árbol mínimo con el artefacto y el test del bloqueo, y devuelve su raíz."""
+def _arbol(
+    tmp_path: Path,
+    palanca: dict[str, object],
+    ambito: str = "banco_entero",
+    ronda: int | None = None,
+) -> Path:
+    """Escribe un árbol mínimo con el artefacto y el test del bloqueo, y devuelve su raíz.
+
+    `ronda`, si se pasa, escribe también `scripts/compute-capacity.py` con ese `RONDA_ACTUAL`: el
+    acoplamiento entre el cableado y el contrato que la fórmula cobra solo se puede probar si el
+    árbol de prueba tiene las dos piezas.
+    """
     (tmp_path / "examples").mkdir()
     (tmp_path / "tests" / "python").mkdir(parents=True)
     datos = {"ambito": ambito, "palancas": [palanca]}
@@ -50,6 +60,11 @@ def _arbol(tmp_path: Path, palanca: dict[str, object], ambito: str = "banco_ente
     (tmp_path / "tests" / "python" / "test_neto_del_banco.py").write_text(
         "# el bloqueo de R164\n", encoding="utf-8"
     )
+    if ronda is not None:
+        (tmp_path / "scripts").mkdir()
+        (tmp_path / "scripts" / "compute-capacity.py").write_text(
+            f"RONDA_ACTUAL = {ronda}\n", encoding="utf-8"
+        )
     return tmp_path
 
 
@@ -136,3 +151,33 @@ def test_sin_el_test_del_bloqueo_falla(tmp_path: Path, monkeypatch: pytest.Monke
     (raiz / "tests" / "python" / "test_neto_del_banco.py").unlink()
     monkeypatch.setattr(modulo, "RAIZ", raiz)
     assert modulo._neto_del_banco() is False  # noqa: SLF001
+
+
+def test_una_palanca_no_cableada_con_la_ronda_subida_falla(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """El error que cierra T55: subir `RONDA_ACTUAL` sin cablear el contrato (R159)."""
+    modulo = _modulo()
+    raiz = _arbol(tmp_path, _palanca(medido_en_la_fase_5=True), ronda=95)
+    monkeypatch.setattr(modulo, "RAIZ", raiz)
+    assert modulo._neto_del_banco() is False  # noqa: SLF001
+
+
+def test_una_palanca_cableada_con_la_ronda_vieja_falla(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """El error simétrico: cablear y dejar la fórmula cobrando el contrato anterior."""
+    modulo = _modulo()
+    cableada = _palanca(neto_del_banco=0.4123, cableada=True, medido_en_la_fase_5=True)
+    monkeypatch.setattr(modulo, "RAIZ", _arbol(tmp_path, cableada, ronda=94))
+    assert modulo._neto_del_banco() is False  # noqa: SLF001
+
+
+def test_cableada_y_con_la_ronda_subida_pasa(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """El caso coherente: neto positivo, cableada, y la fórmula leyendo esa misma ronda."""
+    modulo = _modulo()
+    cableada = _palanca(neto_del_banco=0.4123, cableada=True, medido_en_la_fase_5=True)
+    monkeypatch.setattr(modulo, "RAIZ", _arbol(tmp_path, cableada, ronda=95))
+    assert modulo._neto_del_banco() is True  # noqa: SLF001
