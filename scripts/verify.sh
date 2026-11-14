@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=148
+STEP_TOTAL=149
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1788,6 +1788,13 @@ if ! regla_con_hueco idioma-ingles \
   "el censo esta medido, todo lote declara su estado y ningun documento traducido tiene prosa en espanol" \
   "R170 declarada con su comando: python scripts/traduccion-v96.py"; then
   die "un lote cambia el numero de cifras, o queda prosa en espanol donde el artefacto dice que no"
+fi
+
+section "la condicion del release y la de la compra se publican juntas (R171)"
+if ! regla_con_hueco dos-condiciones \
+  "las dos condiciones en la misma tabla, la de compra sin rebajar, y quien decide nombrado" \
+  "R171 declarada con su comando: python scripts/hardware-v96.py"; then
+  die "falta una de las dos condiciones, o la compra se hizo encajar bajando la condicion de compra"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

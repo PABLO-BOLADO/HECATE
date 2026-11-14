@@ -24,12 +24,11 @@
 
 ## La puerta, y cómo se paga
 
-**`bash scripts/verify.sh`**, **146 pasos**, local (141 con `SKIP_RUST=1`, 139 con `SKIP_PYTHON=1`,
-134 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es
-una cifra inventada en la salida que lee el operador. Desde la ronda 90 **el cuarto se deriva**
-(`146 − 5 − 7 = 134`), porque escrito a mano se quedó en 107 cuando eran 108 y tumbó un push; el §6
-del prompt 93 vuelve a escribirlo a mano y dice 124. La resta da 134: **quinta ronda con el mismo
-error en el mismo número**.
+**`bash scripts/verify.sh`**, **149 pasos**, local (144 con `SKIP_RUST=1`, 142 con `SKIP_PYTHON=1`,
+137 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es
+una cifra inventada en la salida que lee el operador. **El cuarto se deriva**
+(`149 − 5 − 7 = 137`) y `count-tests.sh` aborta si `STEP_TOTAL` no cuadra con las invocaciones de
+`section`, así que la resta ya no se escribe a mano en ningún sitio que la puerta lea.
 
 Desde la ronda 88 el proceso cambia de **cadencia**, no de contenido (R127,
 [ADR 0158](../docs/adr/0158-push-cadence.md)):
@@ -82,7 +81,7 @@ se salta es siempre el que hacía falta.
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la cifra canónica, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 146 pasos y qué comprueba cada uno |
+| [`docs/verify.md`](../docs/verify.md) | los 149 pasos y qué comprueba cada uno |
 | [`docs/operations/resolucion-ejes-v88.md`](../docs/operations/resolucion-ejes-v88.md) | **cuánto mueve un paso de cada eje** y por qué Σ = 1,79 < 2,00 |
 | [`docs/benchmarks/manifestacion-v88.md`](../docs/benchmarks/manifestacion-v88.md) | los cuatro ejes con nivel, cuello y resolución |
 
@@ -132,6 +131,14 @@ R125 · **La etiqueta humana no la pone el sistema.** Se entrega la hoja ciega y
 etiqueta la pone una persona o el hueco sigue.
 R126 · **Cada eje declara su resolución** y no se afirma nada por debajo.
 R127 · **Preflight por commit, push por fase.** `HECATE_FAST` prohibido en el push.
+R168 · **Un margen se publica con su unidad**: `margen_puntos` o `margen_estado`, nunca
+`margen` a secas, y el de puntos no pasa su techo. *Paso 146.*
+R169 · **Un cambio de producto se mide contra la ablación** y su veredicto nombra el mecanismo;
+sin causa nombrada el ticket no cierra. *Paso 147.*
+R170 · **El repo se publica en inglés, y traducir no cambia una cifra.** No se traducen el
+contrato de generación, las claves de los JSON ni los literales de la puerta. *Paso 148.*
+R171 · **La condición del release y la de la compra son dos** y se publican juntas; la de compra
+no se rebaja, y la decisión se eleva al titular. *Paso 149.*
 
 Cada una tiene su comprobación en `scripts/check-rules.py`, que es el paso 23 de `verify.sh`.
 

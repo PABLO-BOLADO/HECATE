@@ -36,6 +36,16 @@ ellos el backlog queda en **8 de 15**.
 | `V77-3` | **más especialistas en el pool**: hoy hay uno y A vale 0,0000 | 2026-11-06 | `docs/architecture/specialized-vs-multipotential-final.md` §5 | ronda 78 | abierto | la comparación A/C informa (A deja de ser 0) | se elimina con ADR si no hay modelos candidatos |
 | `V77-4` | **fiabilidad a fallo real**: retirar una célula y contar las tareas que sobreviven | 2026-11-06 | `examples/failover-cells-v78.json` | ronda 78 | **cerrado** | la tercera dimensión de R64 medida, no aproximada | — |
 
+**Dos abiertos nuevos de la ronda 96**, con dueño, fecha y criterio. El primero es la deuda que la
+propia ronda mide y no paga; el segundo es la única palanca de software que queda, y llevarla al
+backlog es lo que impide que se pierda entre rondas (R27, R150). Con ellos el backlog queda en
+**9 de 15**.
+
+| id | título | abierto_en | dueño | deadline | estado | criterio_cierre | criterio_eliminacion |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `V96-1` | **los cinco lotes de traducción que faltan**: 854 documentos, **419,1 h** medidas | 2026-11-14 | `docs/operations/traduccion-v96.md` §7 | ronda 97 | abierto | un lote entero traducido con el multiconjunto de números idéntico (R170.3) | no se elimina: es deuda con precio, y sin precio no se cierra |
+| `V96-2` | **una estrategia de agregación que gane 17 de 22 discordantes** con `p < 0,05` y ≤ +15 % de tokens | 2026-11-14 | `examples/ablacion-tejido-v96.json` | ronda 97 | abierto | el eje de capacidad pasa de 0,5000 y `p < 0,05` (P2 y P3 del prompt 96) | se elimina con ADR si dos rondas más no encuentran ninguna con neto positivo (R164) |
+
 **Los cuatro de hardware**, Ninguno de los cuatro de hardware se cierra con código: los cuatro
 exigen una placa física que no existe, y el [ADR 0061](../adr/0061-hardware-deferred.md) las aparca
 hasta que se cumpla la condición A (capacidad ≥ 80 %, motor 14/14, 4 transportes modelados, cascada al

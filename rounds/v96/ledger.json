@@ -32,7 +32,7 @@
  "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige.",
  "nota_hallazgo_ledger": "El §6 y el T3 del prompt 96 mandan `estado-ronda.py --iniciar 96 --fases 10 --tickets 88`. Ese script es de SOLO LECTURA y no acepta escritura: es la tercera ronda con el mismo comando inexistente. Esta vez el generador es generico y queda en el arbol como `scripts/inicia-ledger.py`, con el plan de cada ronda como dato.",
  "nota_de_conteo": "El prompt declara 88 tickets y 10 fases, pero las fases escritas en su §7 son nueve (0 a 8) y sus rangos T1-T86 suman 86. Gana el arbol: `tickets_declarados` 86 y `fases_declaradas` 9. La discrepancia esta en docs/operations/desacuerdo-p96.md §4.",
- "siguiente_fase": 5,
+ "siguiente_fase": 6,
  "cerrada": false,
  "fases": [
   {
@@ -156,10 +156,10 @@
    "est_h": 12,
    "real_h": 3.0,
    "generaciones": 0,
-   "sha": "",
+   "sha": "8177e8e",
    "generaciones_ejecutadas": 0,
    "generaciones_devueltas": 0,
-   "nota": "T44-T48 se cierran `falsado` con su precio medido y no con `cerrado`: el censo mide 468,1 h y la fase declaro 12. El lote 1 se entrega a medias porque `docs/vision.md` es el documento que fija que es este proyecto y que no, y los otros cinco caben en una ronda entera, no en un resto de fase."
+   "nota": "T44-T48 se cierran `falsado` con su precio medido y no con `cerrado`: el censo mide 469,0 h y la fase declaro 12. El lote 1 se entrega a medias porque `docs/vision.md` es el documento que fija que es este proyecto y que no, y los otros cinco caben en una ronda entera, no en un resto de fase."
   },
   {
    "id": 5,
@@ -176,13 +176,16 @@
     "T61",
     "T62"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v96.md",
    "verificado_con": "python scripts/check-fase.py 5",
    "est_h": 8,
-   "real_h": null,
+   "real_h": 2.5,
    "generaciones": 0,
-   "sha": ""
+   "sha": "",
+   "generaciones_ejecutadas": 0,
+   "generaciones_devueltas": 0,
+   "nota": "La compra cruza R38 (72,6033) y no la condicion de compra (80,00). Las dos cifras en la misma tabla, y la decision elevada al titular: la ronda no recomienda comprar ni dejar de comprar."
   },
   {
    "id": 6,

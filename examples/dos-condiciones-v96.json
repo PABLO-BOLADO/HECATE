@@ -1,0 +1,112 @@
+{
+  "ronda": 96,
+  "regla": "R171 · la condicion de compra y la del release son dos condiciones, y se publican juntas",
+  "capacidad_hoy": 69.27,
+  "tabla": [
+    {
+      "condicion": "release",
+      "de": "R38 / ADR 0159",
+      "exige": 70.92,
+      "hoy": 69.27,
+      "con_la_compra": 72.6033,
+      "falta_hoy": 1.65,
+      "cruza_hoy": false,
+      "cruza_con_la_compra": true,
+      "holgura_con_la_compra": 1.6833
+    },
+    {
+      "condicion": "compra",
+      "de": "ADR 0061 · condicion A, parte 1",
+      "exige": 80.0,
+      "hoy": 69.27,
+      "con_la_compra": 72.6033,
+      "falta_hoy": 10.73,
+      "cruza_hoy": false,
+      "cruza_con_la_compra": false,
+      "holgura_con_la_compra": -7.3967
+    }
+  ],
+  "el_numero_que_la_compra_daria": {
+    "capacidad_hoy": 69.27,
+    "margen_puntos_nodos_fisicos": 3.3333,
+    "capacidad_con_la_compra": 72.6033,
+    "cruza_el_release": true,
+    "cruza_la_condicion_de_compra": false,
+    "la_frase_exacta": "la compra cruza el release (72.6033 >= 70.92) y no cruza la condicion de compra (72.6033 < 80.0): faltarian 7.3967 puntos incluso despues de comprar"
+  },
+  "el_coste": {
+    "usd": 360.0,
+    "nodos_que_faltan": 2,
+    "puntos": 3.3333,
+    "dolares_por_punto": 108.0011,
+    "holgura_sobre_el_release": 1.6833
+  },
+  "lo_que_la_compra_no_desbloquea": [
+    {
+      "que": "ARM64",
+      "cifra": "nunca se ha compilado `aarch64-unknown-linux-gnu`; comprar dos nodos no compila un target",
+      "se_desbloquea_con": "una decision de ronda, no una compra"
+    },
+    {
+      "que": "el laboratorio Docker",
+      "cifra": "`docker compose up` con dos nodos y `test-failover.sh` en verde: sin ejecutar",
+      "se_desbloquea_con": "tiempo de agente, no dinero"
+    },
+    {
+      "que": "los 10,73 puntos hasta el 80 %",
+      "cifra": "la compra pone 72.6033 y la condicion pide 80.0",
+      "se_desbloquea_con": "software, y no hay palanca de software medida que los de"
+    },
+    {
+      "que": "`versatilidad`",
+      "cifra": "0 de 5 en cinco rondas; el hardware no la mueve",
+      "se_desbloquea_con": "una medicion que hoy no existe"
+    }
+  ],
+  "quien_decide": "el titular (condicion B del ADR 0061). Esta ronda **no recomienda comprar ni dejar de comprar**: publica las dos cifras y eleva la decision (R171.3)",
+  "proyeccion_de_software": {
+    "que_es": "**proyectado**, no medido: que daria el eje de capacidad si el tejido ganara",
+    "formula": "estado = k/22 · delta_puntos = (estado - 0,5) x 0,06 x 100",
+    "por_que_22_y_no_140": "el eje compara las 22 tareas donde el tejido y el router discrepan, no las 140 del banco; 83 de 140 es el umbral binomial de otro `n` (desacuerdo-p96.md §1)",
+    "filas": [
+      {
+        "k_de_22": 11,
+        "estado": 0.5,
+        "delta_puntos": 0.0,
+        "significativo": false
+      },
+      {
+        "k_de_22": 15,
+        "estado": 0.6818,
+        "delta_puntos": 1.0908,
+        "significativo": false
+      },
+      {
+        "k_de_22": 17,
+        "estado": 0.7727,
+        "delta_puntos": 1.6362,
+        "significativo": true
+      },
+      {
+        "k_de_22": 20,
+        "estado": 0.9091,
+        "delta_puntos": 2.4546,
+        "significativo": true
+      },
+      {
+        "k_de_22": 22,
+        "estado": 1.0,
+        "delta_puntos": 3.0,
+        "significativo": true
+      }
+    ],
+    "umbral_de_significancia": {
+      "k": 17,
+      "delta_puntos": 1.6362,
+      "p": 0.016901
+    },
+    "cruza_el_release_con_el_eje_solo": false,
+    "cruza_el_release_con_el_eje_y_la_firma": true,
+    "medido": false
+  }
+}

@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 809,
+    "train": 812,
     "validacion": 87,
     "test": 16
   },
@@ -944,8 +944,13 @@
       "cubo": 25
     },
     {
+      "ruta": "docs/adr/0220-dos-condiciones.md",
+      "sha256": "6033ccc52608b91bc63189e80985efd05544c8c01ab807c05c1521a584e9bb49",
+      "cubo": 43
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "49dd08a65d39beec56bacfb407c2f2fde1c22c7b43a93f38fb1595802794582d",
+      "sha256": "fa2a040657c7b2e459eb571c2e695b9023b5fa02e7a76447f9c3ad8cd44ec7b0",
       "cubo": 0
     },
     {
@@ -2295,7 +2300,7 @@
     },
     {
       "ruta": "docs/operations/backlog.md",
-      "sha256": "58e5715ade3f7f54ba7102d53f8cfab85933a370ab4677e5337b879f718e4531",
+      "sha256": "7c4762381109f08bc711e24af736cab1c4d22b7f057e82d5a4bd8753d74f634f",
       "cubo": 36
     },
     {
@@ -3024,6 +3029,11 @@
       "cubo": 5
     },
     {
+      "ruta": "docs/operations/fase-5-closures-v96.md",
+      "sha256": "ef482597eba59d2d9b4f27ec99ab7072fe12360c3073ce33364bd28b68c3e291",
+      "cubo": 46
+    },
+    {
       "ruta": "docs/operations/fase-6-closures-v75.md",
       "sha256": "fed726a69f738fb002d14f6eaccc64e8bf6580ad78f213d1d5e578b6c8fd876d",
       "cubo": 62
@@ -3730,8 +3740,13 @@
     },
     {
       "ruta": "docs/operations/techo-v95.md",
-      "sha256": "ac1d5fdf24346f160aca2a0052bffa552369accc3e5e12dcca641932b098b704",
+      "sha256": "667e8cf035fa273a1095b3aa5a14b679bd5367d513b31bcb6a90f58a862746ee",
       "cubo": 19
+    },
+    {
+      "ruta": "docs/operations/techo-v96.md",
+      "sha256": "3091aeac12ea61a2d4cd89eb7d16480f00044abf33ca55017cd6b4519f8abe0d",
+      "cubo": 50
     },
     {
       "ruta": "docs/operations/threshold-ceilings.md",
@@ -4045,7 +4060,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "f6c43a07b51203f81dc5bb05a4150bfcbacd9c28cd4873c268778f07e4953ac3",
+      "sha256": "5573ae6861318d922aa0f1133494aa0d9c6bb2a6a20dc330223c6bc6fc2463a6",
       "cubo": 28
     },
     {
@@ -4487,7 +4502,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "f5567f13183522128eabd91c152238a0fdac44ac5ba361bb7b108716edc96d13",
+      "sha256": "c4fd3459cadf3727e76565268d96ebb4a0d53bd4b5f4eaf2029d7e118ce5d53f",
       "cubo": 81
     }
   ],

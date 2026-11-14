@@ -10,6 +10,7 @@ import json
 import pathlib
 import subprocess
 import sys
+from collections.abc import Callable
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 PY = sys.executable
@@ -112,17 +113,54 @@ def rojo_de_conteo(bandera: str, etiqueta: str) -> None:
     print(f"      {cola}")
 
 
+def rojo_de_condicion(bandera: str, etiqueta: str, mutar: Callable[[dict], None]) -> None:
+    """Rompe `examples/dos-condiciones-v96.json` con `mutar`, comprueba el rojo y restaura."""
+    ruta = RAIZ / "examples" / "dos-condiciones-v96.json"
+    original = ruta.read_text(encoding="utf-8")
+    datos = json.loads(original)
+    mutar(datos)
+    ruta.write_text(
+        json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    try:
+        rc, cola = corre(bandera)
+    finally:
+        ruta.write_text(original, encoding="utf-8", newline="")
+    estado = "ROJO" if rc != 0 else "VERDE  <-- el check no caza el defecto"
+    print(f"  {etiqueta:52s} {estado}")
+    print(f"      {cola}")
+
+
+def _rebaja_la_compra(datos: dict) -> None:
+    """Baja el umbral de compra a 72,60 para que la compra «encaje». Es el defecto de R171.4."""
+    for fila in datos.get("tabla") or []:
+        if fila.get("condicion") == "compra":
+            fila["exige"] = 72.6
+
+
+def _quita_la_condicion_del_release(datos: dict) -> None:
+    """Deja solo la condicion de compra: una respuesta sola no contesta dos preguntas."""
+    datos["tabla"] = [f for f in datos.get("tabla") or [] if f.get("condicion") == "compra"]
+
+
+def _quita_la_frase(datos: dict) -> None:
+    """Quita la frase con las dos cifras cuando la compra cruza el release y no la compra."""
+    numero = datos.get("el_numero_que_la_compra_daria") or {}
+    numero.pop("la_frase_exacta", None)
+
+
 def main() -> int:
-    """Los cinco rojos, y el verde de partida para que la diferencia se vea."""
+    """Los siete rojos, y el verde de partida para que la diferencia se vea."""
     ablacion = RAIZ / "examples" / "ablacion-tejido-v96.json"
     margenes = RAIZ / "examples" / "margenes-v96.json"
     banderas = (
         "--solo-ablacion-nombrada",
         "--solo-margen-con-unidad",
         "--solo-idioma-ingles",
+        "--solo-dos-condiciones",
     )
 
-    print("=== de partida, las tres reglas en verde")
+    print("=== de partida, las cuatro reglas en verde")
     for bandera in banderas:
         rc, cola = corre(bandera)
         print(f"  {bandera:26s} {'VERDE' if rc == 0 else 'ROJO'}  {cola}")
@@ -164,7 +202,26 @@ def main() -> int:
     print("=== R170 · un lote declara una cifra menos despues de traducir")
     rojo_de_conteo("--solo-idioma-ingles", "lote 1: numeros_despues = antes - 1")
     print()
-    print("=== restaurado: las tres reglas vuelven a verde")
+    print("=== R171 · se rebaja la condicion de compra para que la compra encaje")
+    rojo_de_condicion(
+        "--solo-dos-condiciones",
+        "condicion de compra 80,00 -> 72,60",
+        _rebaja_la_compra,
+    )
+    print("=== R171 · se publica solo la condicion de compra")
+    rojo_de_condicion(
+        "--solo-dos-condiciones",
+        "tabla sin la fila del release",
+        _quita_la_condicion_del_release,
+    )
+    print("=== R171 · falta la frase con las dos cifras")
+    rojo_de_condicion(
+        "--solo-dos-condiciones",
+        "sin `la_frase_exacta`",
+        _quita_la_frase,
+    )
+    print()
+    print("=== restaurado: las cuatro reglas vuelven a verde")
     for bandera in banderas:
         rc, cola = corre(bandera)
         print(f"  {bandera:26s} {'VERDE' if rc == 0 else 'ROJO'}  {cola}")

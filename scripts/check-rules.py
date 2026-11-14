@@ -7305,6 +7305,15 @@ UMBRAL_RESUELTA: Final[float] = 0.70
 #: como convenga: o estan las siete, o no hay tabla.
 CATEGORIAS_DEL_BANCO: Final[int] = 7
 
+#: R38: la base es 68,92 y el objetivo 70,92 (ADR 0159). Se copian aqui, y no se leen del
+#: artefacto que se esta comprobando, por el mismo motivo que `UMBRAL_RESUELTA`: un umbral que viaja
+#: con la medicion se puede mover sin que nadie lo note, y R171.4 existe para que no se mueva.
+OBJETIVO_DEL_RELEASE: Final[float] = 70.92
+
+#: Condicion A del ADR 0061, parte 1: capacidad >= 80 % para comprar hardware. **No se rebaja para
+#: que la compra encaje** (R171.4); es el umbral movil que R38 prohibe con otro nombre.
+CONDICION_DE_COMPRA: Final[float] = 80.0
+
 
 def _ablacion_nombrada() -> bool:
     """R169: si el tejido no supera al router, se publica la tabla por categoria y la causa.
@@ -7518,6 +7527,100 @@ def _problemas_del_inventario(inventario: list) -> list[str]:
     if not any(len(str(f.get("sha256") or "")) == 64 for f in contratos):
         return ["el contrato de generacion no lleva su sha256 en el inventario"]
     return []
+
+
+def _dos_condiciones() -> bool:
+    """R171: la condicion de compra y la del release son dos, y se publican juntas.
+
+    # El defecto que esta regla cierra
+
+    La condicion A del ADR 0061 exige **80 %** de capacidad para comprar hardware, y R38 pide
+    **70,92**. El sistema llevaba cinco rondas intentando llegar al 80 % por software para poder
+    comprar algo que **bastaria con 72,60**. La condicion que bloquea la compra **no es la del
+    release**, y nadie las habia puesto en la misma tabla: por eso la compra parecia imposible
+    cuando en realidad **cruza el release y no la condicion de compra**. Son dos preguntas distintas
+    y una respuesta sola no las contesta.
+
+    # Lo que se comprueba
+
+    1. El artefacto `examples/dos-condiciones-v96.json` existe y trae **las dos** filas, `release` y
+       `compra`, cada una con su `exige`, su `hoy` y su `con_la_compra`.
+    2. La condicion de compra **sigue en 80,00** y el objetivo del release en **70,92**. Rebajar
+       cualquiera de las dos para que la compra encaje es el umbral movil que R38 prohibe con otro
+       nombre (R171.4).
+    3. `quien_decide` esta declarado y nombra al titular: la decision **no la toma la ronda**.
+    4. `lo_que_la_compra_no_desbloquea` no esta vacio. Una compra que lo desbloquea todo no necesita
+       esta regla; una que no desbloquea nada tiene que decirlo con su cifra.
+    5. Si la compra cruza el release y **no** la condicion de compra, existe la frase exacta con las
+       dos cifras (R171.3). Es el caso de hoy, y es el unico que importa.
+
+    # Lo que NO comprueba
+
+    Que comprar sea buena idea. Eso es la condicion B, y la decide el titular.
+    """
+    ruta = RAIZ / "examples" / "dos-condiciones-v96.json"
+    if not ruta.is_file():
+        return _falla(
+            "regla 171",
+            "faltan las dos condiciones en la misma tabla",
+            [str(ruta), "python scripts/hardware-v96.py"],
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    problemas: list[str] = []
+
+    filas = {str(f.get("condicion")): f for f in datos.get("tabla") or []}
+    problemas.extend(
+        f"la tabla no publica la condicion `{nombre}`"
+        for nombre in ("release", "compra")
+        if nombre not in filas
+    )
+    problemas.extend(
+        f"la condicion `{nombre}` no declara `{campo}`"
+        for nombre, fila in filas.items()
+        for campo in ("exige", "hoy", "con_la_compra")
+        if fila.get(campo) is None
+    )
+
+    # Los dos umbrales se comprueban con su valor: es lo que impide que la compra "encaje" moviendo
+    # la porteria en vez de moviendo el sistema.
+    if filas.get("compra") and float(filas["compra"].get("exige") or 0) != CONDICION_DE_COMPRA:
+        problemas.append(
+            f"la condicion de compra vale {filas['compra'].get('exige')} y son "
+            f"{CONDICION_DE_COMPRA}: no se rebaja (R171.4)"
+        )
+    if filas.get("release") and float(filas["release"].get("exige") or 0) != OBJETIVO_DEL_RELEASE:
+        problemas.append(
+            f"el objetivo del release vale {filas['release'].get('exige')} y son "
+            f"{OBJETIVO_DEL_RELEASE}: R38 no se mueve"
+        )
+
+    if not datos.get("quien_decide"):
+        problemas.append("no declara quien decide: la ronda no puede tomar la decision (R171.3)")
+    if not datos.get("lo_que_la_compra_no_desbloquea"):
+        problemas.append("no declara lo que la compra NO desbloquea, con su cifra")
+
+    numero = datos.get("el_numero_que_la_compra_daria") or {}
+    cruza_release = bool(numero.get("cruza_el_release"))
+    cruza_compra = bool(numero.get("cruza_la_condicion_de_compra"))
+    if cruza_release and not cruza_compra and not numero.get("la_frase_exacta"):
+        problemas.append(
+            "la compra cruza el release y no la condicion de compra, y falta la frase con las dos "
+            "cifras (R171.3)"
+        )
+
+    if problemas:
+        return _falla("regla 171", "las dos condiciones no se publican juntas", problemas)
+    print(
+        f"  . regla 171: release {filas['release']['exige']} (cruza "
+        f"{filas['release']['cruza_con_la_compra']}) · compra {filas['compra']['exige']} (cruza "
+        f"{filas['compra']['cruza_con_la_compra']}) · decide el titular"
+    )
+    return True
+
+
+COMPROBACIONES_DOS_CONDICIONES_R171 = (
+    ("regla 171 · la condicion del release y la de la compra, juntas", _dos_condiciones),
+)
 
 
 def _idioma_ingles() -> bool:
@@ -8118,6 +8221,10 @@ def main() -> int:
         "--solo-idioma-ingles": (
             COMPROBACIONES_IDIOMA_INGLES_R170,
             "el repo se publica en ingles y la traduccion no cambia cifras · ADR 0219 (R170)",
+        ),
+        "--solo-dos-condiciones": (
+            COMPROBACIONES_DOS_CONDICIONES_R171,
+            "la condicion del release y la de la compra, publicadas juntas · ADR 0220 (R171)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

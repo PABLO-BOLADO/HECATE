@@ -1,5 +1,9 @@
 # El techo, recalculado · ronda 95
 
+> **`superado_por: docs/operations/techo-v96.md`** (R123, ADR 0154). Este documento es fechado y no
+> se reescribe: se lee para saber qué decía la ronda 95, no para saber el techo de hoy. La ronda 96
+> **no movió la capacidad** (69,27 → 69,27), así que el techo tampoco: **30,73**, Δ **+0,00**.
+
 > Tickets T69 y T75 del prompt 95 (**R147**: el techo se recalcula cada ronda que mueve un margen;
 > **R148**: el hardware se decide con la cifra de esta ronda; **R123**: lo superado se marca y deja
 > de leerse). **0 generaciones**: todo sale del JSON de la fórmula.

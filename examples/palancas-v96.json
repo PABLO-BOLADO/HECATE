@@ -1,0 +1,60 @@
+{
+  "ronda": 96,
+  "regla": "R150 · una palanca medida y no cableada es deuda con precio publicado. R151 · sin las tres piezas (medicion, cableado, test) no es una palanca, es una idea.",
+  "_como_se_lee": "cada palanca lleva `puntos`, `estado` y el artefacto que la mide; una palanca sin las tres piezas va a `no_son_palancas`",
+  "palancas": [
+    {
+      "id": "V96-1_el_hardware",
+      "que": "comprar los dos nodos que faltan pone `nodos_fisicos` en 3 de 3",
+      "medido_en": "examples/dos-condiciones-v96.json",
+      "estado": "medida_no_cableada",
+      "puntos": 3.3333,
+      "por_que_no_se_cablea": "no es codigo: es una compra de 360 USD y una decision del titular (condicion B del ADR 0061). Esta ronda no la toma (R171.3)",
+      "archivo_donde_falta_el_cableado": "n/a (hardware fisico, no codigo)",
+      "test_que_lo_demuestra": "scripts/compute-capacity.py --solo-nodos",
+      "condicion_para_cablearla": "que el titular decida comprar y las dos maquinas existan",
+      "precio_si_se_cablea_sin_mirar": null,
+      "medido": true
+    },
+    {
+      "id": "V96-2_el_eje_de_capacidad",
+      "que": "que el tejido gane las discordantes: hoy gana 11 de 22 y empata con el router",
+      "medido_en": "examples/eje-capacidad-v95.json",
+      "estado": "medida_no_cableada",
+      "puntos": 3.0,
+      "por_que_no_se_cablea": "la fase 2 de esta ronda midio cinco estrategias y **ninguna** supero al router: `seleccion` +0, `consenso_numerico` +0, `consenso_textual` +0, `union_corroborada` -11, `fusion_conclusion` -7. Sin neto positivo no se cablea (R164), y el eje sigue en 0,5000",
+      "archivo_donde_falta_el_cableado": "python/hecate/runtime/agregacion.py",
+      "test_que_lo_demuestra": "tests/python/test_neto_del_banco.py",
+      "condicion_para_cablearla": "que una estrategia gane >= 17 de 22 discordantes con p < 0,05 y no suba los tokens mas de +15 % (P2 y P3 del prompt 96)",
+      "precio_si_se_cablea_sin_mirar": null,
+      "medido": true
+    },
+    {
+      "id": "V96-3_la_firma_de_creatividad",
+      "que": "20 respuestas de `creatividad` esperando la etiqueta de una persona (R125)",
+      "medido_en": "examples/hoja-ciega-creatividad-v95.json",
+      "estado": "medida_no_cableada",
+      "puntos": 0.2858,
+      "por_que_no_se_cablea": "no es una palanca de codigo: es una hoja ciega sellada que necesita una persona. El sistema no puede poner la etiqueta (R125)",
+      "archivo_donde_falta_el_cableado": "examples/hoja-ciega-creatividad-v95.json (campo `etiqueta`)",
+      "test_que_lo_demuestra": "scripts/ingiere-hoja-ciega-v95.py (rechaza filas sin persona)",
+      "condicion_para_cablearla": "que una persona firme las 20 filas",
+      "precio_si_se_cablea_sin_mirar": null,
+      "medido": false
+    }
+  ],
+  "no_son_palancas": [
+    {
+      "que": "la traduccion al ingles",
+      "por_que_no": "mueve 0,00 puntos y cuesta 469,0 h medidas: es higiene, no una palanca (docs/operations/traduccion-v96.md)",
+      "puntos": 0.0
+    },
+    {
+      "que": "`versatilidad`",
+      "por_que_no": "0 de 5 mediciones en cinco rondas; el hardware no la mueve",
+      "puntos": 2.0
+    }
+  ],
+  "neto_de_las_palancas_cableadas": 0.0,
+  "nota_de_cierre": "ninguna palanca se cablea en esta ronda: la capacidad se queda en 69.27 y el margen de `nodos_fisicos` sigue disponible solo por decision del titular"
+}
