@@ -12,16 +12,16 @@ predictions **with their table**, and tag only after the gate is green on the co
 
 ## 2 · The tickets
 
-| ticket | estado | artefacto | qué | cifra |
+| ticket | estado | artefacto | what | figure |
 | --- | --- | --- | --- | --- |
-| **T71** | cerrado | `examples/metrics.json` | la cascada, en el orden exacto | **149 / 144 / 142 / 137** |
-| **T72** | cerrado | `examples/release-v96.json` | la decisión de release (P6) | **69,27 → `v4.3.14`** |
-| **T73** | cerrado | `docs/adr/0222-release-decision.md` | ADR 0222, con las siete predicciones por fila | Aceptado |
-| **T74** | cerrado | `docs/adr/0222-release-decision.md` | lo falsado, con su tabla (R108) | **3 falsadas, 3 cumplidas, 1 parcial** |
-| **T75** | cerrado | `docs/operations/prompt96-final.md` | el bloque de cierre de la ronda | 6 § |
-| **T76** | cerrado | `docs/operations/fase-7-closures-v96.md` | `check-fase.py 7` en verde | 8 tickets |
-| **T77** | cerrado | `scripts/verify.sh` | la puerta sobre el commit | **`[149/149]`** |
-| **T78** | cerrado | `Cargo.toml` | la etiqueta, después de la puerta | **`v4.3.14`** |
+| **T71** | cerrado | `examples/metrics.json` | the cascade, in the exact order | **149 / 144 / 142 / 137** |
+| **T72** | cerrado | `examples/release-v96.json` | the release decision (P6) | **69,27 → `v4.3.14`** |
+| **T73** | cerrado | `docs/adr/0222-release-decision.md` | ADR 0222, with the seven predictions per row | Aceptado |
+| **T74** | cerrado | `docs/adr/0222-release-decision.md` | what was falsified, with its table (R108) | **3 falsadas, 3 cumplidas, 1 parcial** |
+| **T75** | cerrado | `docs/operations/prompt96-final.md` | the round's closing block | 6 § |
+| **T76** | cerrado | `docs/operations/fase-7-closures-v96.md` | `check-fase.py 7` green | 8 tickets |
+| **T77** | cerrado | `scripts/verify.sh` | the gate on the commit | **`[149/149]`** |
+| **T78** | cerrado | `Cargo.toml` | the tag, after the gate | **`v4.3.14`** |
 
 ## 3 · The decision, which is not a matter of opinion
 

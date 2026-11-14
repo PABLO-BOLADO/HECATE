@@ -3,17 +3,17 @@
   "regla": "R170 · el idioma del repo es el ingles, y la traduccion no cambia ninguna cifra",
   "generaciones": 0,
   "censo": {
-    "md_versionados": 911,
-    "con_caracteres_espanoles": 896,
-    "palabras": 937949,
+    "md_versionados": 920,
+    "con_caracteres_espanoles": 902,
+    "palabras": 944991,
     "comando": "git ls-files docs | *.md  +  regex [áéíóúüñ¿¡] sobre el contenido",
-    "horas_a_2000_palabras_por_hora": 469.0,
-    "conclusion": "la fase 4 declara 12 h; el censo mide 469 h de traduccion tecnica. No cabe en la ronda y se dice con la cifra delante"
+    "horas_a_2000_palabras_por_hora": 472.5,
+    "conclusion": "la fase 4 declara 12 h; el censo mide 472 h de traduccion tecnica. No cabe en la ronda y se dice con la cifra delante"
   },
   "por_lote": {
     "docs raiz (vision, estado, ncm, routing)": {
       "ficheros": 18,
-      "palabras": 37066,
+      "palabras": 37143,
       "fechados": 0
     },
     "architecture": {
@@ -22,13 +22,13 @@
       "fechados": 0
     },
     "operations": {
-      "ficheros": 359,
-      "palabras": 378264,
+      "ficheros": 365,
+      "palabras": 384247,
       "fechados": 0
     },
     "adr": {
-      "ficheros": 210,
-      "palabras": 194976,
+      "ficheros": 213,
+      "palabras": 198688,
       "fechados": 0
     },
     "benchmarks": {
@@ -112,8 +112,8 @@
     {
       "lote": "docs raiz (vision, estado, ncm, routing)",
       "ficheros": 18,
-      "palabras": 37066,
-      "horas_estimadas": 18.5,
+      "palabras": 37143,
+      "horas_estimadas": 18.6,
       "estado": "parcial",
       "traducidos": [
         "docs/vision.md"
@@ -139,29 +139,29 @@
     },
     {
       "lote": "operations",
-      "ficheros": 359,
-      "palabras": 378264,
-      "horas_estimadas": 189.1,
+      "ficheros": 365,
+      "palabras": 384247,
+      "horas_estimadas": 192.1,
       "estado": "propuesta_con_ADR",
-      "por_que_no_se_hace_en_esta_ronda": "el presupuesto de la fase son 12 h y este lote solo son 189.1 h de traduccion tecnica revisada; entra en la ronda siguiente con su comando",
+      "por_que_no_se_hace_en_esta_ronda": "el presupuesto de la fase son 12 h y este lote solo son 192.1 h de traduccion tecnica revisada; entra en la ronda siguiente con su comando",
       "solucion": "traducir por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues (R170.3)",
-      "coste_en_horas": 189.1,
+      "coste_en_horas": 192.1,
       "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
       "ticket_de_la_ronda_siguiente": "T-lote-operations",
-      "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 359 ficheros, 378264 palabras"
+      "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 365 ficheros, 384247 palabras"
     },
     {
       "lote": "adr",
-      "ficheros": 210,
-      "palabras": 194976,
-      "horas_estimadas": 97.5,
+      "ficheros": 213,
+      "palabras": 198688,
+      "horas_estimadas": 99.3,
       "estado": "propuesta_con_ADR",
-      "por_que_no_se_hace_en_esta_ronda": "el presupuesto de la fase son 12 h y este lote solo son 97.5 h de traduccion tecnica revisada; entra en la ronda siguiente con su comando",
+      "por_que_no_se_hace_en_esta_ronda": "el presupuesto de la fase son 12 h y este lote solo son 99.3 h de traduccion tecnica revisada; entra en la ronda siguiente con su comando",
       "solucion": "traducir por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues (R170.3)",
-      "coste_en_horas": 97.5,
+      "coste_en_horas": 99.3,
       "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
       "ticket_de_la_ronda_siguiente": "T-lote-adr",
-      "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 210 ficheros, 194976 palabras"
+      "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 213 ficheros, 198688 palabras"
     },
     {
       "lote": "benchmarks",

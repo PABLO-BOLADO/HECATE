@@ -5856,33 +5856,57 @@ def _reglas_gobiernan() -> bool:
 
     # Que se comprueba
 
-    1. `docs/operations/reglas-que-gobiernan-v91.md` existe y publica el recuento
-       `creadas | gobiernan | no`.
-    2. Las siete reglas de esta ronda (R142 a R148) aparecen por su nombre en el documento.
+    1. El documento de reglas **de la ronda mas nueva** existe y publica el recuento
+       `declaradas | comprobaciones | gobienan | no`.
+    2. Las reglas de esa ronda aparecen por su nombre en el documento.
     3. Cada regla que **no** gobierna esta nombrada con el motivo, no agregada en un numero.
+
+    # El defecto que se corrigio en la ronda 96
+
+    Leia `docs/operations/reglas-que-gobiernan-v91.md` **por su nombre**. La ronda 96 publico el
+    suyo —`reglas-que-gobiernan-v96.md`, con 171 reglas declaradas y 50 gobernando— y la puerta
+    siguio validando el recuento de la ronda 91: **un artefacto que existe y no se lee no ha medido
+    nada** (R159), y aqui el que no se leia era el de la ronda que lo estaba escribiendo. Se busca
+    el mas nuevo por numero de ronda, como hace `check-fase.py` con las actas.
     """
-    doc = _texto("docs/operations/reglas-que-gobiernan-v91.md")
+    candidatos = sorted(
+        RAIZ.glob("docs/operations/reglas-que-gobiernan-v*.md"),
+        key=lambda p: int(p.stem.rsplit("-v", 1)[-1]),
+    )
+    if not candidatos:
+        return _rama_ausente(
+            "regla 145",
+            ["docs/operations/reglas-que-gobiernan-v96.md"],
+            "no se sabe cuantas de las reglas nuevas gobiernan de verdad el arbol",
+            ".venv/Scripts/python.exe scripts/todas-las-reglas-v96.py",
+        )
+    ruta = candidatos[-1]
+    doc = _texto(ruta.relative_to(RAIZ).as_posix())
     if not doc:
         return _rama_ausente(
             "regla 145",
-            ["docs/operations/reglas-que-gobiernan-v91.md"],
-            "no se sabe cuantas de las reglas nuevas gobiernan de verdad el arbol",
-            ".venv/Scripts/python.exe scripts/build-reglas-gobiernan-v91.py",
+            [ruta.relative_to(RAIZ).as_posix()],
+            "el documento de reglas de la ronda mas nueva esta vacio",
+            ".venv/Scripts/python.exe scripts/todas-las-reglas-v96.py",
         )
     plano = _plano(doc)
     problemas = [
         f"el recuento no nombra `{palabra}`"
-        for palabra in ("creadas", "gobiernan")
+        for palabra in ("declaradas", "gobiernan")
         if palabra not in plano
     ]
+    # Las reglas de la ronda que escribe el documento: las cuatro nuevas se nombran una por una, no
+    # agregadas en un total. Se derivan del documento para que valga cualquier ronda.
+    nuevas = sorted({int(n) for n in re.findall(r"\*\*R(\d{3})\*\*", doc)})
     problemas.extend(
-        f"no nombra la regla {numero}"
-        for numero in ("142", "143", "144", "145", "146", "147", "148")
-        if f"r{numero}" not in plano and f" {numero} " not in plano
+        f"no nombra la regla {numero}" for numero in nuevas if f"r{numero}" not in plano
     )
     if problemas:
         return _falla("regla 145", "el recuento de reglas no esta publicado", problemas)
-    print(f"  . reglas que gobiernan: recuento publicado en {len(doc.splitlines())} lineas")
+    print(
+        f"  . reglas que gobiernan: recuento de {len(doc.splitlines())} lineas en "
+        f"{ruta.name}, con {len(nuevas)} reglas nuevas nombradas"
+    )
     return True
 
 

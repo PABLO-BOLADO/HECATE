@@ -12,16 +12,16 @@ capacity **with its two deltas** — without claiming a level that did not move.
 
 ## 2 · The tickets
 
-| ticket | estado | artefacto | qué | cifra |
+| ticket | estado | artefacto | what | figure |
 | --- | --- | --- | --- | --- |
-| **T63** | cerrado | `examples/resolucion-ejes-v96.json` | el eje de capacidad con su resolución y su cuello | **0,5000 · p 1,0 · cuello: la agregación** |
-| **T64** | cerrado | `examples/resolucion-ejes-v96.json` | los cuatro ejes en una tabla | **ninguno paga un minor** |
-| **T65** | cerrado | `examples/resolucion-ejes-v96.json` | Σ pasos mínimos, recalculada | **0,6727 < 2,00** |
-| **T66** | cerrado | `examples/resolucion-ejes-v96.json` | la capacidad y sus dos Δ (R103) | **69,27 · Δ +0,00 / +0,35** |
-| **T67** | cerrado | `examples/resolucion-ejes-v96.json` | la comparación sobre la intersección | **denominador 20–27, no común** |
-| **T68** | cerrado | `docs/operations/resolucion-ejes-v96.md` | el documento canónico | 7 §, 0 tildes |
-| **T69** | cerrado | `docs/adr/0221-el-cuello-era-la-agregacion.md` | ADR 0221 · el estado de la manifestación | Aceptado |
-| **T70** | cerrado | `docs/operations/real-progress.md` | la cifra canónica con el bloque de la ronda | **69,27, Δ +0,00** |
+| **T63** | cerrado | `examples/resolucion-ejes-v96.json` | the capacity axis with its resolution and its neck | **0,5000 · p 1,0 · neck: the aggregation** |
+| **T64** | cerrado | `examples/resolucion-ejes-v96.json` | the four axes in one table | **ninguno paga un minor** |
+| **T65** | cerrado | `examples/resolucion-ejes-v96.json` | Σ minimum steps, recomputed | **0,6727 < 2,00** |
+| **T66** | cerrado | `examples/resolucion-ejes-v96.json` | capacity and its two deltas (R103) | **69,27 · Δ +0,00 / +0,35** |
+| **T67** | cerrado | `examples/resolucion-ejes-v96.json` | the comparison on the intersection | **denominator 20–27, not shared** |
+| **T68** | cerrado | `docs/operations/resolucion-ejes-v96.md` | the canonical document | 7 §, 0 tildes |
+| **T69** | cerrado | `docs/adr/0221-el-cuello-era-la-agregacion.md` | ADR 0221 · the state of the manifestation | Aceptado |
+| **T70** | cerrado | `docs/operations/real-progress.md` | the canonical figure with the round's block | **69,27, Δ +0,00** |
 
 ## 3 · The three rounds that named the neck wrong
 

@@ -1,128 +1,128 @@
-# Ronda 96 · cierre · «el tejido gana o se dice que no puede»
+# Round 96 · closing · «the tissue wins, or it is said that it cannot»
 
-> **Prompt 96.** Base `v4.3.13` · capacidad al abrir **69,27** · objetivo R38 **70,92**.
-> **86 tickets en 9 fases** (el prompt declara 88 y 10; gana el árbol — `desacuerdo-p96.md` §4).
-> **0 generaciones ejecutadas de las 460 declaradas**, y se devuelven (R166).
+> **Prompt 96.** Base `v4.3.13` · capacity at open **69,27** · R38 objective **70,92**.
+> **86 tickets in 9 phases** (the prompt declares 88 and 10; the tree wins — `desacuerdo-p96.md` §4).
+> **0 generations executed of the 460 declared**, and they are returned (R166).
 
-## 1 · El bloque de cierre
+## 1 · The closing block
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────┐
-│ RONDA 96 · CIERRE                                                                │
+│ ROUND 96 · CLOSING                                                               │
 ├──────────────────────────────────────────────────────────────────────────────────┤
-│ versión emitida            : v4.3.14 (parche)                                    │
-│ capacidad al abrir         : 69,27                                              │
-│ capacidad al cerrar        : 69,27                                              │
-│ Δ frente al release anterior (v4.3.13) : +0,00                                  │
-│ Δ frente a la base de R38 (68,92)      : +0,35                                  │
-│ Δ de SISTEMA vs v4.1.0 (el que cuenta) : −2,38                                  │
-│ objetivo 70,92             : FALTA 1,65                                         │
-│ ¿se emite minor?           : NO (R38)                                           │
+│ version emitted            : v4.3.14 (patch)                                     │
+│ capacity at open           : 69,27                                              │
+│ capacity at close          : 69,27                                              │
+│ Δ against the previous release (v4.3.13) : +0,00                                │
+│ Δ against the base of R38 (68,92)        : +0,35                                │
+│ Δ of SYSTEM vs v4.1.0 (the one that counts) : −2,38                             │
+│ objective 70,92            : MISSING 1,65                                       │
+│ is a minor emitted?        : NO (R38)                                           │
 ├──────────────────────────────────────────────────────────────────────────────────┤
-│ H1 margen en estado, no puntos : CERRADO (real 0,0492 vs publicado 3,9836)      │
-│ H2 el tejido empata            : CERRADO (11 / 22 · causa: composicion)         │
-│ H3 el software no llega        : CERRADO (0,335 disponible vs 1,65 que falta)   │
+│ H1 margin in state, not in points : CLOSED (real 0,0492 vs published 3,9836)    │
+│ H2 the tissue ties                : CLOSED (11 / 22 · cause: composicion)       │
+│ H3 software does not arrive       : CLOSED (0,335 available vs 1,65 missing)    │
 ├──────────────────────────────────────────────────────────────────────────────────┤
-│ P1 margen real 0,0492          : ✔ 0,04918                                       │
-│ P2 el tejido gana ≥ 17/22      : ✗ falsada (11 de 22)                            │
-│ P3 tokens ≤ +15 %              : ✗ falsada (+214,5 %)                            │
-│ P4 la ablación nombra la causa : ✗ falsada (`composicion`, signo negativo)        │
-│ P5 una fuente conserva ≥ 1,0   : ✔ 1,9672 y 1,8590                               │
-│ P6 cierra < 70,92              : ✔ 69,27                                         │
-│ P7 el censo tiene cifra        : ✔ 896 de 911 docs · 6 lotes (no 40)             │
+│ P1 real margin 0,0492          : ✔ 0,04918                                       │
+│ P2 the tissue wins ≥ 17/22     : ✗ falsified (11 of 22)                          │
+│ P3 tokens ≤ +15 %              : ✗ falsified (+214,5 %)                          │
+│ P4 the ablation names the cause: ✗ falsified (`composicion`, negative sign)      │
+│ P5 one source keeps ≥ 1,0      : ✔ 1,9672 and 1,8590                             │
+│ P6 closes < 70,92              : ✔ 69,27                                         │
+│ P7 the census has a figure     : ✔ 902 of 920 docs · 6 lotes (not 40)            │
 ├──────────────────────────────────────────────────────────────────────────────────┤
-│ tejido vs router           : 11 / 22 discordantes · p 1,0 · causa `composicion`  │
-│ mecanismo cableado         : NO (neto del banco: −11 y −7)                       │
-│ calibración medida         : NO · cota 0,8 puntos                                │
-│ traducción                 : 896 docs antes / 895 después · checks 48 → 50       │
-│ las dos condiciones        : release 72,6033 (cruza sí) · compra 80,00 (cruza no)│
-│ pasos de la puerta         : 149/149 · 149 / 144 / 142 / 137                     │
-│ tests Rust / Python        : 1420 / 949                                          │
-│ generaciones               : declaradas 460 · ejecutadas 0  (R166)               │
-│ ADR nuevos                 : 0217 · 0218 · 0219 · 0220 · 0221 · 0222             │
+│ tissue vs router           : 11 / 22 discordant · p 1,0 · cause `composicion`    │
+│ mechanism wired            : NO (net of the bank: −11 and −7)                    │
+│ calibration measured       : NO · bound 0,8 points                               │
+│ translation                : 902 docs before / 902 after · checks 48 → 50        │
+│ the two conditions         : release 72,6033 (crosses yes) · purchase 80,00 (no) │
+│ gate steps                 : 149/149 · 149 / 144 / 142 / 137                     │
+│ Rust / Python tests        : 1420 / 949                                          │
+│ generations                : declared 460 · executed 0  (R166)                   │
+│ ADRs new                   : 0217 · 0218 · 0219 · 0220 · 0221 · 0222             │
 ├──────────────────────────────────────────────────────────────────────────────────┤
-│ DISPARO CUMPLIDO: sí, por la segunda vía — se publica la tabla de que no puede   │
-│ ¿acercó al objetivo? no · desviación: 0,00 puntos                                │
-│ DECISIÓN QUE LA RONDA DEJA AL TITULAR: la compra cruza R38 (72,6033) y no la    │
-│   condición A (80,00). Decisión suya (ADR 0061 B). Esta ronda no la toma.        │
-│ PRIMERA FRASE DEL PROMPT 97: «El tejido no gana; el cuello es la agregación y    │
-│   está nombrado: cinco estrategias, 0 de 5. La pregunta de la 97 es si existe    │
-│   una sexta, y cuánto cuesta averiguarlo.»                                       │
+│ TRIGGER MET: yes, by the second route — the table of «it cannot» is published    │
+│ did it move towards the objective? no · deviation: 0,00 points                   │
+│ DECISION THE ROUND LEAVES TO THE OWNER: the purchase crosses R38 (72,6033) and   │
+│   does not cross condition A (80,00). His decision (ADR 0061 B). Not taken here. │
+│ FIRST SENTENCE OF PROMPT 97: «The tissue does not win; the neck is the           │
+│   aggregation and it is named: five strategies, 0 of 5. The question for 97 is   │
+│   whether a sixth exists, and what it costs to find out.»                        │
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## 2 · Lo que la ronda cambia, y no es la cifra
+## 2 · What the round changes, and it is not the figure
 
-**La cifra no se mueve: 69,27 → 69,27.** Esa es la noticia y está en la primera línea del bloque.
-Lo que la ronda cambia son cuatro cosas, y las cuatro tienen su ADR:
+**The figure does not move: 69,27 → 69,27.** That is the news and it is on the first line of the
+block. What the round changes are four things, and all four have their ADR:
 
-| # | qué | cifra | ADR |
+| # | what | figure | ADR |
 | ---: | --- | --- | --- |
-| 1 | **el cuello era la agregación**, no el banco ni la potencia | **0 de 5** estrategias baten al router | [0221](../adr/0221-el-cuello-era-la-agregacion.md) |
-| 2 | **el margen tiene unidad**: son puntos, no estado | **0,0492**, no 3,9836 | [0217](../adr/0217-el-margen-con-unidad.md) |
-| 3 | **las dos condiciones, en una tabla** | **72,6033** cruza el release y no la compra | [0220](../adr/0220-dos-condiciones.md) |
-| 4 | **la traducción tiene precio** | **469,0 h** medidas, 1 documento hecho | [0219](../adr/0219-publishing-in-english.md) |
+| 1 | **the neck was the aggregation**, not the bank nor statistical power | **0 of 5** strategies beat the router | [0221](../adr/0221-el-cuello-era-la-agregacion.md) |
+| 2 | **the margin has a unit**: points, not state | **0,0492**, not 3,9836 | [0217](../adr/0217-el-margen-con-unidad.md) |
+| 3 | **the two conditions, in one table** | **72,6033** crosses the release and not the purchase | [0220](../adr/0220-dos-condiciones.md) |
+| 4 | **the translation has a price** | **469,0 h** measured, 1 document done | [0219](../adr/0219-publishing-in-english.md) |
 
-## 3 · Las tres hipótesis, una por una
+## 3 · The three hypotheses, one by one
 
-### H1 · El margen estaba en estado, no en puntos — **cerrada**
+### H1 · The margin was in state, not in points — **closed**
 
-`tareas_compuestas_resueltas` publicaba **3,9836** y su techo real son **0,0656 puntos**. El margen
-es **0,0492**, y la rampa ejecutada da las cuatro filas: 0,0164 → 0,0328 → 0,0492 → 0,0656.
+`tareas_compuestas_resueltas` published **3,9836** and its real ceiling is **0,0656 points**. The
+margin is **0,0492**, and the executed ramp gives the four rows: 0,0164 → 0,0328 → 0,0492 → 0,0656.
 
-**El precio del error:** cinco rondas nombrando ese ítem como «la palanca del minor». No era una
-palanca de 3,98; era una de 0,05, y el ítem **no puede pagar un minor ni siendo perfecto**.
+**The price of the error:** five rounds naming that item «the lever of the minor». It was not a lever
+worth 3,98; it was one worth 0,05, and the item **cannot pay a minor even if it is perfect**.
 
-### H2 · El tejido empata — **cerrada, y con la causa nombrada**
+### H2 · The tissue ties — **closed, and with the cause named**
 
-No es un empate sin diagnóstico. Es un empate **porque la agregación elige en vez de componer**, y
-eso se mide: **140 de 140** respuestas del tejido son literalmente **la de una sola célula**; **0
-síntesis**. Cuando se fuerza a componer de verdad (`union_corroborada`, `fusion_conclusion`), el
-tejido **pierde** (−11 y −7) y cuesta hasta **+214,5 %** de tokens.
+It is not a tie without a diagnosis. It ties **because the aggregation selects instead of composing**,
+and that is measured: **140 of 140** tissue answers are literally **one single cell's**; **0
+syntheses**. When composition is forced for real (`union_corroborada`, `fusion_conclusion`), the tissue
+**loses** (−11 and −7) and costs up to **+214,5 %** of tokens.
 
-### H3 · El software no llega y el hardware sí — **cerrada, y elevada**
+### H3 · Software does not arrive and hardware does — **closed, and elevated**
 
-| ruta | disponible | cruza |
+| route | available | crosses |
 | --- | ---: | --- |
-| software medido con instrumento válido | **0,335** | **no** (faltan 1,65) |
-| hardware (dos nodos, 360 USD) | **3,3333** → **72,6033** | **cruza R38, no la condición A** |
+| software measured with a valid instrument | **0,335** | **no** (1,65 missing) |
+| hardware (two nodes, 360 USD) | **3,3333** → **72,6033** | **crosses R38, not condition A** |
 
-**La condición que bloqueaba la compra no era la del release.** Se publican juntas y la decisión se
-eleva al titular (R171.3).
+**The condition that blocked the purchase was not the release's.** They are published together and
+the decision is elevated to the owner (R171.3).
 
-## 4 · Las tres predicciones falsadas, con su tabla (R108)
+## 4 · The three falsified predictions, with their table (R108)
 
-| estrategia | compone | tejido | router | ventaja | `p` | tokens |
+| strategy | composes | tissue | router | advantage | `p` | tokens |
 | --- | :---: | ---: | ---: | ---: | ---: | ---: |
-| `seleccion` (ablación) | no | 11 | 11 | **+0** | 1,0 | 2 366 |
-| `consenso_numerico` | sí | 10 | 10 | **+0** | 1,0 | 2 459 (+3,9 %) |
-| `consenso_textual` | sí | 11 | 11 | **+0** | 1,0 | 2 381 (+0,6 %) |
-| `union_corroborada` | sí | 8 | 19 | **−11** | 0,0522 | 1 879 (−20,6 %) |
-| `fusion_conclusion` | sí | 7 | 14 | **−7** | 0,1892 | 7 442 (**+214,5 %**) |
+| `seleccion` (ablation) | no | 11 | 11 | **+0** | 1,0 | 2 366 |
+| `consenso_numerico` | yes | 10 | 10 | **+0** | 1,0 | 2 459 (+3,9 %) |
+| `consenso_textual` | yes | 11 | 11 | **+0** | 1,0 | 2 381 (+0,6 %) |
+| `union_corroborada` | yes | 8 | 19 | **−11** | 0,0522 | 1 879 (−20,6 %) |
+| `fusion_conclusion` | yes | 7 | 14 | **−7** | 0,1892 | 7 442 (**+214,5 %**) |
 
-**Ninguna se cablea.** No hay neto positivo que cablear (R164), y la que más gana en una categoría
-pierde el banco.
+**None is wired.** There is no positive net to wire (R164), and the one that gains the most in a single
+category loses the bank.
 
-## 5 · El presupuesto, declarado y devuelto (R166)
+## 5 · The budget, declared and returned (R166)
 
-| fase | declarado | ejecutado | devuelto |
+| phase | declared | executed | returned |
 | --- | ---: | ---: | ---: |
-| 2 · el tejido contra el router | 280 | **0** | 280 |
-| 3 · las dos fuentes | 140 | **0** | 140 |
-| margen | 40 | **0** | 40 |
+| 2 · the tissue against the router | 280 | **0** | 280 |
+| 3 · the two sources | 140 | **0** | 140 |
+| margin | 40 | **0** | 40 |
 | **total** | **460** | **0** | **460** |
 
-**Cero, y no por accidente.** Los datos ya estaban en disco: `emergence-raw-v2.json` traía las 840
-filas y `calidad-banco-v94.json` las 140 tareas. Gastar 420 generaciones en re-medir lo ya medido
-habría sido comprar dos veces la misma respuesta.
+**Zero, and not by accident.** The data was already on disk: `emergence-raw-v2.json` carried the 840
+rows and `calidad-banco-v94.json` the 140 tasks. Spending 420 generations to re-measure what has
+already been measured would have been buying the same answer twice.
 
-## 6 · Lo que la ronda 97 hereda, con su cifra
+## 6 · What round 97 inherits, with its figure
 
-1. **Una sexta estrategia de agregación** que gane **17 de 22** discordantes con `p < 0,05` y
-   ≤ +15 % de tokens. Precio: **280 generaciones**. Es la única ruta de software que queda.
-2. **Los cinco lotes de traducción**: **854 documentos**, **419,1 h** medidas.
-3. **La hoja ciega de `creatividad`**: 20 filas esperando una persona (R125). 15 minutos.
-4. **La decisión del hardware**, en manos del titular: 360 USD, 108 USD/punto.
+1. **A sixth aggregation strategy** that wins **17 of 22** discordant with `p < 0,05` and ≤ +15 % of
+   tokens. Price: **280 generations**. It is the only software route left.
+2. **The five translation lotes**: **854 documents**, **419,1 h** measured.
+3. **The blind sheet of `creatividad`**: 20 rows waiting for a person (R125). 15 minutes.
+4. **The hardware decision**, in the owner's hands: 360 USD, 108 USD/point.
 
-**Ninguna de las cuatro se puede cerrar con «no aplica».** Cada una lleva dueño, fecha y criterio en
-`docs/operations/backlog.md` (**9 de 15**).
+**None of the four can be closed with «not applicable».** Each has an owner, a date and a criterion in
+`docs/operations/backlog.md` (**9 of 15**).

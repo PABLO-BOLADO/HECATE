@@ -1,5 +1,10 @@
 # Las reglas, y cuántas gobiernan · ronda 93
 
+> **`superado_por: docs/operations/reglas-que-gobiernan-v96.md`** (R123, R159). La ronda 96 encontró
+> que R145 leía **este** fichero por su nombre y no el de la ronda vigente, así que el recuento que la
+> puerta validaba era el de la ronda 93 mientras la 96 publicaba el suyo. Ahora R145 busca el más
+> nuevo; este documento se conserva y deja de leerse.
+
 > Ticket T76 del prompt 93 (**R145**: una regla que no gobierna se ejecuta o se retira).
 
 ## 1 · El recuento
