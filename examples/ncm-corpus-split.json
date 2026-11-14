@@ -930,7 +930,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "d5e875e9cbcf9fbe6af7b956c23148950d272b8fcd40ae4fd84b57e5f5474fc8",
+      "sha256": "4f6bc0f5b6d1fe9d7dbdc148701d21f5e2f24db4fa4f8c6ae00b2fb97c79ed4d",
       "cubo": 0
     },
     {
@@ -3970,7 +3970,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "b31505bf4908e0bb083be95cf8cc896b7a2266b3b88613833a350122c0611d18",
+      "sha256": "4f6fc36068be69d45bbe55f7793e5db2512bbc0eba7ce0fe40b49945f0b9e62f",
       "cubo": 28
     },
     {
