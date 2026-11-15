@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 844,
-    "validacion": 91,
+    "train": 847,
+    "validacion": 93,
     "test": 16
   },
   "train": [
@@ -985,7 +985,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "8023d39d784fa25e584ec55df525664a371ca25191fd94dbeeea6d58930e45a2",
+      "sha256": "1c6dd850a1f30136474c3575b22343745b2cbc86ff1cd584e3064fda8492e541",
       "cubo": 0
     },
     {
@@ -2559,6 +2559,11 @@
       "cubo": 52
     },
     {
+      "ruta": "docs/operations/desacuerdo-p98.md",
+      "sha256": "631dfbc23dfa78f136af56809b615ababab6ea58df6813e81897f0bd53fc4bb4",
+      "cubo": 47
+    },
+    {
       "ruta": "docs/operations/diagnostico-capacidad-v82.md",
       "sha256": "f261bcd992f9d2b59cf25c3ae1931ed113ae60d44cd9034c610844935106b50e",
       "cubo": 48
@@ -3694,6 +3699,11 @@
       "cubo": 78
     },
     {
+      "ruta": "docs/operations/prompt98-baseline.md",
+      "sha256": "3977bf42907c3cb5dabedac67642649cb3638b27fac59137a4f9a42924e58842",
+      "cubo": 35
+    },
+    {
       "ruta": "docs/operations/protocolo-latencia-v92.md",
       "sha256": "8e74e5e385c2bd8eac87a2542e484f81f4e27ca80563334250018ea47c1196f4",
       "cubo": 12
@@ -3732,6 +3742,11 @@
       "ruta": "docs/operations/reglas-p97.md",
       "sha256": "87b872bf5563dc82eba95abbffad9e14e1667514e9b0cb190bfc63fe5c59c880",
       "cubo": 45
+    },
+    {
+      "ruta": "docs/operations/reglas-p98.md",
+      "sha256": "d42ed0624a550e6e5727a9675b732ca1ce00c2849a1edf035b6ba4f5e085bf41",
+      "cubo": 72
     },
     {
       "ruta": "docs/operations/reglas-que-gobiernan-v91.md",
@@ -4336,6 +4351,11 @@
       "cubo": 82
     },
     {
+      "ruta": "docs/adr/0229-the-scope-of-a-cost.md",
+      "sha256": "a7d0c41940d96acfa86344f11606b654184ed38e7f20b4d91082d61eacd51d2e",
+      "cubo": 87
+    },
+    {
       "ruta": "docs/architecture/cell-health.md",
       "sha256": "03214d2c80f506c7af0e7622c539cf92064e7529b548663c03f721bb471502d2",
       "cubo": 88
@@ -4564,6 +4584,11 @@
       "ruta": "docs/operations/docker-lab-v2.md",
       "sha256": "ebfea007f8f766dd3e51269e2d5ddc403f804c01db404092df1bea27705b44c9",
       "cubo": 82
+    },
+    {
+      "ruta": "docs/operations/fase-0-closures-v98.md",
+      "sha256": "f69f827b95506e44681fbe543c33fd9e1e4d0e8d111de66582c01b9f9fa2d8ac",
+      "cubo": 86
     },
     {
       "ruta": "docs/operations/fase-2-closures-v94.md",

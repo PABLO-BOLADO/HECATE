@@ -1,0 +1,73 @@
+{
+ "generado_por": "scripts/predicciones-v98.py",
+ "ronda": 98,
+ "regla": "R12, R72, R73 · las siete predicciones, selladas antes de medir",
+ "fecha": "2026-11-15",
+ "base": "v4.3.15 (2a3e7ef)",
+ "por_que_antes_de_medir": "un banco que se construye sabiendo el resultado encuentra el resultado. El sello se recalcula con la serializacion declarada aqui y no admite escribir el veredicto aqui dentro: medir rompe el sello y volver a sellar despues de ver el resultado es exactamente lo que R72 prohibe",
+ "serializacion_del_sello": "json.dumps(predicciones, ensure_ascii=False, sort_keys=True, separators=(',', ':'))",
+ "sha256_de_las_predicciones": "9a125eae1ba17b5ab81db316c3e4abad2d86c7c10b1a9407030d29f0e1f6155d",
+ "donde_va_el_veredicto": "examples/predicciones-v98-resultado.json, que cita `sello_del_que_se_deriva`; este fichero no se toca despues de sellarlo",
+ "potencia_declarada_antes": {
+  "P2": "una moneda que destruye 3 de 11 lo hace el 3,2 % de las veces; el criterio es <= 2, que una moneda hace el 3,2 % -> el criterio ES la senal, no una banda comoda",
+  "P3": "una moneda convierte 9 de 11 el 3,27 % de las veces (P(X>=9 | 11, 0.5) = 0.0327); >= 9 es la banda ya medida en la ronda 97 y lo que se comprueba es que no BAJE"
+ },
+ "predicciones": [
+  {
+   "id": "P1",
+   "que": "el coste condicional es 47,80 ± 1,5 tok y Δtok = −0,1995 ± 0,02",
+   "criterio": "fuera de banda -> la fraccion de tareas que pagan no es 22/140 y H1 se retira",
+   "comando": ".venv/Scripts/python.exe -c \"print(round((118*44.27+1468)/140,3), round((15/47.797-0.380325)*3,4))\"",
+   "esperado": "47.797 -0.1995",
+   "generaciones": 0
+  },
+  {
+   "id": "P2",
+   "que": "los aciertos destruidos bajan de 3 a <= 2 (preserva_los_aciertos >= 0,8182)",
+   "criterio": "sigue en 3 -> no hay 18 de 22 y la ruta A' se cierra `falsado` con tabla",
+   "comando": ".venv/Scripts/python.exe -c \"import json;d=json.load(open('examples/preservacion-v98.json'));print(d['mejor']['destruidos'], d['mejor']['preserva_los_aciertos'])\"",
+   "esperado": "2 0.8182",
+   "generaciones": 0
+  },
+  {
+   "id": "P3",
+   "que": "las conversiones se mantienen en >= 9 de 11 al bajar los destruidos",
+   "criterio": "< 8 -> se compra preservacion con conversion y el intercambio se publica",
+   "comando": ".venv/Scripts/python.exe -c \"import json;d=json.load(open('examples/preservacion-v98.json'));print(d['mejor']['convierte_del_router'])\"",
+   "esperado": "9",
+   "generaciones": 0
+  },
+  {
+   "id": "P4",
+   "que": "el condicional cuesta <= +15 % sobre la ablacion en las 22 (<= 343 tok)",
+   "criterio": "> +100 % -> gana por escribir mas y no se cablea (R164)",
+   "comando": ".venv/Scripts/python.exe -c \"import json;d=json.load(open('examples/preservacion-v98.json'));print(round(d['mejor']['factor_de_tokens'],4))\"",
+   "esperado": "<= 1.15",
+   "generaciones": 0
+  },
+  {
+   "id": "P5",
+   "que": "en el binario, el neto del banco entero es > 0 y >= 18 de 22",
+   "criterio": "<= 0 o < 18 -> se revierte y se publica (R151, R164)",
+   "comando": ".venv/Scripts/python.exe scripts/activacion-v98.py --binario",
+   "esperado": "neto > 0 y g >= 18",
+   "generaciones": 60
+  },
+  {
+   "id": "P6",
+   "que": "la capacidad cierra < 70,92 y NO se emite v4.4.0",
+   "criterio": ">= 70,92 -> si hay minor y R38 se cumple",
+   "comando": ".venv/Scripts/python.exe scripts/compute-capacity.py --json",
+   "esperado": "< 70.92",
+   "generaciones": 0
+  },
+  {
+   "id": "P7",
+   "que": "el check de idioma falla con un documento en espanol sin una sola tilde",
+   "criterio": "pasa -> R177 no esta implementado y se dice",
+   "comando": ".venv/Scripts/python.exe scripts/rojo-reglas-v98.py --solo-idioma-vocabulario",
+   "esperado": "rojo",
+   "generaciones": 0
+  }
+ ]
+}

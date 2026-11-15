@@ -411,6 +411,201 @@ PLANES: dict[int, dict[str, object]] = {
             ),
         ],
     },
+    98: {
+        "ronda": 98,
+        "base": "v4.3.15 (2a3e7ef)",
+        "sufijo": "v98",
+        "tickets_declarados": 84,
+        "fases_declaradas": 10,
+        "presupuesto_declarado": 240,
+        "generaciones_por_fase": 200,
+        "margen_declarado": 40,
+        "reparto_declarado_en_el_prompt": [8, 8, 12, 10, 8, 8, 8, 8, 8, 6],
+        "nota_de_conteo": (
+            "El prompt declara 84 tickets y 10 fases, y su reparto `8+8+12+10+8+8+8+8+8+6` suma 84 "
+            "sobre diez fases escritas (0 a 9, rangos T1-T84). Es el primer prompt en cuatro "
+            "rondas cuyo reparto cuadra con las fases que trae: la ronda 97 declaro 86 sobre "
+            "nueve fases. Se comprueba, no se cree: `_validar()` aborta si no suma."
+        ),
+        "nota_de_horas": (
+            "El §7 declara 52 h `ya con el factor aplicado` y el §10 suma 61 h "
+            "(5+6+8+10+6+5+6+5+6+4). Ninguna de las dos sale del factor que el mismo parrafo "
+            "declara: 84 x 0,21 = 17,6 h. Gana la tabla, que si es una suma: `est_h` total 61. "
+            "Desacuerdo-p98 §4 (D1)."
+        ),
+        "nota_hallazgo_ledger": (
+            "El §6 y el T3 del prompt 98 mandan `estado-ronda.py --iniciar 98 --fases 10 "
+            "--tickets 84`. Ese script es de SOLO LECTURA: su docstring lo dice y sus unicos "
+            "argumentos son `--ronda` y `--json`. Es la QUINTA ronda con el mismo comando "
+            "inexistente (94, 95, 96, 97, 98). Se usa este generador, que toma el plan como dato."
+        ),
+        "fases": [
+            (
+                0,
+                "La base, la puerta y el contador",
+                5,
+                0,
+                [
+                    "Baseline con las trece cifras y los tres hechos demostrados",
+                    "Los tres hechos, con su comando",
+                    "El libro de obra de la ronda 98",
+                    "Enumerar las 174 reglas y contrastarlas",
+                    "Las siete predicciones, selladas antes de medir",
+                    "`preflight.sh` en verde, cronometrado y sabiendo fallar",
+                    "El contador de reglas sube en uno, demostrado",
+                    "ADR 0229 · el alcance del coste y la articulacion de la ronda",
+                ],
+            ),
+            (
+                1,
+                "H1 · el coste con su alcance",
+                6,
+                0,
+                [
+                    "Los tokens, tarea por tarea, en las dos rutas",
+                    "Las dos cuentas, ejecutadas",
+                    "El campo `alcance_de_la_aplicacion` en los artefactos (R176)",
+                    "La comprobacion `--solo-coste-con-alcance`, y su rojo",
+                    "La errata del 69,9970",
+                    "La tabla de 11 a 22 victorias, con el coste condicional",
+                    "El umbral `tok <= 51,03`, con su margen",
+                    "`margenes-v98.json` con los 25 items y su disponibilidad",
+                ],
+            ),
+            (
+                2,
+                "H2 · un acierto destruido menos",
+                8,
+                0,
+                [
+                    "Las 3 tareas destruidas, una por una, con su texto",
+                    "La hipotesis de la destruccion, declarada antes de codificar",
+                    "La regla nueva de preservacion, declarada antes de medir",
+                    "La ablacion, definida antes de medir (R106)",
+                    "Sellar el volcado y los dos bancos antes de medir (R72)",
+                    "Recomponer con la regla nueva (0 generaciones, R138)",
+                    "Medir: destruidos, conversiones y tokens",
+                    "`examples/preservacion-v98.json` con el alcance declarado (R176)",
+                    "Contrastar P2, P3 y P4, cada una con su cifra",
+                    "R175 en `check-rules.py`, con su rojo",
+                    "La ruta condicional, medida frente a la uniforme",
+                    "ADR 0230 · la preservacion que no destruye",
+                ],
+            ),
+            (
+                3,
+                "La activacion condicional en el binario",
+                10,
+                60,
+                [
+                    "El punto exacto de insercion en `ingress.rs`",
+                    "Implementar la activacion condicional",
+                    "Los tres tests de extremo a extremo (R151)",
+                    "Medir en el binario: 60 generaciones",
+                    "La concurrencia, con su delta minima declarada antes (ADR 0097)",
+                    "Publicar la interferencia con su cifra o con su `no medible`",
+                    "El neto del banco entero en el binario (R164)",
+                    "Contrastar P5",
+                    "Si P5 falla: revertir y publicar",
+                    "ADR 0231 · lo que el binario hace y lo que no",
+                ],
+            ),
+            (
+                4,
+                "H3 · el idioma por vocabulario",
+                6,
+                0,
+                [
+                    "El censo, despues del ultimo commit de la fase (R177.4)",
+                    "El check por vocabulario, con su umbral calibrado",
+                    "El rojo obligatorio: un documento en espanol SIN tildes",
+                    "R177 en `check-rules.py`, con su rojo",
+                    "Un lote traducido",
+                    "El multiconjunto de numeros, identico por fichero (R170.3)",
+                    "Los checks que buscan literales en espanol, actualizados",
+                    "ADR 0232 · el idioma se mide por lo que se escribe",
+                ],
+            ),
+            (
+                5,
+                "`creatividad` · firma o retirada",
+                5,
+                0,
+                [
+                    "La hoja ciega, emitida y sellada (R125)",
+                    "El ingestor que se niega a una etiqueta que no venga de la hoja",
+                    "Si no hay firma: retirada con ADR y SIN subir la cobertura (R178)",
+                    "R178 en `check-rules.py`, con su rojo",
+                    "La cobertura con el denominador correcto, publicada",
+                    "La nota de `creatividad` con su techo, otra vez medida",
+                    "La decision declarada y su efecto en la cifra",
+                    "ADR 0233 · retirar no es arreglar",
+                ],
+            ),
+            (
+                6,
+                "Las tres rutas y la calibracion",
+                6,
+                140,
+                [
+                    "Las dos condiciones, con la cifra de esta ronda (R171)",
+                    "El coste por punto",
+                    "El techo del software, republicado",
+                    "La calibracion del juez, medida (140 generaciones)",
+                    "La cota de la calibracion, actualizada con su medida",
+                    "Las cuatro rutas en una tabla, sin adjetivos",
+                    "ADR 0234 · la decision que se eleva por cuarta ronda",
+                    "El backlog, <= 15 con dueno, fecha y criterio",
+                ],
+            ),
+            (
+                7,
+                "Los ejes y la capacidad",
+                5,
+                0,
+                [
+                    "El eje con su resolucion, de las fases 2 y 3",
+                    "Los cuatro ejes en una tabla",
+                    "La suma de pasos minimos, con su recalculo",
+                    "La capacidad con su doble delta (R103) y el delta de sistema",
+                    "La comparacion sobre la interseccion, no sobre el total",
+                    "`docs/operations/resolucion-ejes-v98.md`",
+                    "ADR 0235 · el estado de la manifestacion, con veredicto por eje",
+                    "`real-progress.md` con la cifra nueva (R161)",
+                ],
+            ),
+            (
+                8,
+                "La cascada y el release",
+                6,
+                0,
+                [
+                    "La cascada, en el orden exacto, despues del ultimo documento",
+                    "Decision de release, con las dos delta",
+                    "ADR 0236 · decision de release, con las siete predicciones por fila",
+                    "Publicar las falsadas con su tabla (R108)",
+                    "`docs/operations/prompt98-final.md` con los enteros leidos del ledger",
+                    "`check-fase.py 9` en verde",
+                    "La puerta desde el worktree, sobre el commit",
+                    "El tag, despues de la puerta en verde",
+                ],
+            ),
+            (
+                9,
+                "La deuda y el traspaso",
+                4,
+                0,
+                [
+                    "`check-constancia.py` sobre la ronda 98",
+                    "Las cuatro del agente del traspaso 97, una por una",
+                    "`audit-tickets.py` con cero huerfanos",
+                    "`docs/operations/reglas-que-gobiernan-v98.md` (R145)",
+                    "El libro de obra en verde y las horas reales",
+                    "El traspaso, con generaciones declaradas y ejecutadas (R166)",
+                ],
+            ),
+        ],
+    },
 }
 
 
