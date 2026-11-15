@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=150
+STEP_TOTAL=151
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1802,6 +1802,13 @@ if ! regla_con_hueco ruta-con-fecha \
   "las cuatro rutas con criterio, fecha, que_pasa_si_falla y coste, y el criterio de la ronda escrito" \
   "R174 declarada con su comando: python scripts/rojo-reglas-v97.py"; then
   die "una ruta del minor no tiene fecha o criterio, o se aplaza mas de una ronda"
+fi
+
+section "una composicion no pierde los aciertos que ya estaban (R172)"
+if ! regla_con_hueco composicion-preserva \
+  "toda estrategia publica preserva_los_aciertos, destruidos y creados, el denominador esta declarado antes de medir y ninguna cableada pierde en silencio" \
+  "R172 declarada con su comando: python scripts/preservacion-v97.py"; then
+  die "una composicion destruye aciertos que sus celulas ya tenian, o cablea una regresiva sin decirlo"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

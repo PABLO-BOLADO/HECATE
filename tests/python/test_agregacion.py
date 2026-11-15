@@ -152,3 +152,99 @@ class TestPresupuesto:
     def test_las_consultadas_son_las_que_se_pasan(self) -> None:
         filas = [_fila("a", "x"), _fila("b", "y"), _fila("c", "z")]
         assert ag.sintesis_por_tipo(filas, tipo="codigo").consultadas == 3
+
+
+class TestPreservacionSinDescarte:
+    """R172: una composición no puede perder un acierto que una célula tenía.
+
+    La propiedad no es «el texto es bonito»: es que **el texto de la célula base aparece entero**
+    en la salida. Si eso se cumple, ninguna regla de descarte puede haber quitado la conclusión que
+    el juez lee, y por tanto la composición no puede resolver menos que la célula que eligió.
+    """
+
+    def test_el_metodo_esta_publicado(self) -> None:
+        assert ag.METODO_SIN_DESCARTE in ag.METODOS
+
+    def test_la_base_entra_entera_y_al_final(self) -> None:
+        """La base es la de más confianza, y su texto literal cierra la respuesta."""
+        filas = [
+            _fila("a", "unico de a. El resultado es 7.", confianza=0.3),
+            _fila("b", "unico de b. El resultado es 7.", confianza=0.9),
+        ]
+        compuesta = ag.preservacion_sin_descarte(filas)
+        base = "unico de b. El resultado es 7."
+        assert compuesta.respuesta.endswith(base)
+        assert "unico de a." in compuesta.respuesta
+
+    @pytest.mark.parametrize(
+        "filas",
+        [
+            [_fila("a", "uno. dos."), _fila("b", "tres.", confianza=0.8)],
+            [_fila("a", "igual.", confianza=0.7), _fila("b", "igual.")],
+            [
+                _fila("a", "x", confianza=0.1),
+                _fila("b", "y", confianza=0.2),
+                _fila("c", "z", confianza=0.9),
+            ],
+        ],
+    )
+    def test_la_propiedad_de_r172_se_cumple_siempre(self, filas: list[dict]) -> None:
+        """Para cualquier entrada, el texto de la base es subcadena de la salida."""
+        base = max(filas, key=lambda f: float(f["confianza"]))["respuesta"]
+        assert base in ag.preservacion_sin_descarte(filas).respuesta
+
+    def test_no_repite_lo_que_la_base_ya_dice(self) -> None:
+        filas = [
+            _fila("a", "la causa es el import. hay dos ficheros.", confianza=0.2),
+            _fila("b", "la causa es el import.", confianza=0.9),
+        ]
+        compuesta = ag.preservacion_sin_descarte(filas)
+        assert compuesta.respuesta.count("la causa es el import") == 1
+        assert "hay dos ficheros" in compuesta.respuesta
+
+    def test_no_parte_las_cifras_decimales(self) -> None:
+        """`union_corroborada` parte por `.` y destroza «3.14»; esta no trocea ahí."""
+        filas = [
+            _fila("a", "El area es 3.14 metros.", confianza=0.2),
+            _fila("b", "Confirmo el calculo.", confianza=0.9),
+        ]
+        compuesta = ag.preservacion_sin_descarte(filas)
+        assert "3.14" in compuesta.respuesta
+
+    def test_una_sola_celula_no_compone_ni_toca_nada(self) -> None:
+        compuesta = ag.preservacion_sin_descarte([_fila("a", "solo esta")])
+        assert compuesta.respuesta == "solo esta"
+        assert compuesta.supervivientes == 1
+        assert compuesta.consultadas == 1
+        assert not compuesta.compone
+
+    def test_sin_respuestas_declara_sin_acuerdo(self) -> None:
+        compuesta = ag.preservacion_sin_descarte([])
+        assert compuesta.respuesta == ag.SIN_ACUERDO
+        assert compuesta.consultadas == 0
+
+    def test_si_las_demas_no_aportan_nada_nuevo_devuelve_la_base(self) -> None:
+        filas = [_fila("a", "lo mismo.", confianza=0.2), _fila("b", "lo mismo.", confianza=0.9)]
+        compuesta = ag.preservacion_sin_descarte(filas)
+        assert compuesta.respuesta == "lo mismo."
+        assert compuesta.supervivientes == 1
+        assert "no hay frase que anadir" in compuesta.detalle
+
+    def test_el_orden_de_las_filas_no_cambia_la_base(self) -> None:
+        a = _fila("a", "de a.", confianza=0.2)
+        b = _fila("b", "de b.", confianza=0.9)
+        assert (
+            ag.preservacion_sin_descarte([a, b]).respuesta
+            == ag.preservacion_sin_descarte([b, a]).respuesta
+        )
+
+    def test_cuenta_las_celulas_que_aportan_de_verdad(self) -> None:
+        """`supervivientes` son las que aportaron contenido, no las consultadas."""
+        filas = [
+            _fila("a", "comun. solo de a.", confianza=0.1),
+            _fila("b", "comun.", confianza=0.9),
+            _fila("c", "comun.", confianza=0.5),
+        ]
+        compuesta = ag.preservacion_sin_descarte(filas)
+        assert compuesta.supervivientes == 2
+        assert compuesta.consultadas == 3

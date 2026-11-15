@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 828,
-    "validacion": 90,
+    "train": 829,
+    "validacion": 91,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "45fc51e4219df469052a0dabba5e0865aa2c1518ec384cb17349f9e0968ab6d7",
+      "sha256": "adbd7f3651176cd79101ff347f2735813009706ec74b315f936c95baf5a7c2b7",
       "cubo": 21
     },
     {
@@ -959,8 +959,13 @@
       "cubo": 75
     },
     {
+      "ruta": "docs/adr/0224-route-a-closes-falsado.md",
+      "sha256": "f1235b651f05c432ec4c416a2f5bb8df649bf1a643253f28632d4d4e9f2f2bf0",
+      "cubo": 37
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "855c72c7fc609a7e815d795851389e318a38730cf49b6b4f7de15fa0f1d6c34a",
+      "sha256": "a30dbad2f494a95e3757e3b5d415671b476b9bec0de62cc1207b40d1ead163d0",
       "cubo": 0
     },
     {
@@ -4140,7 +4145,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "d4c7906ee2c1a364ec04ccf450bdb04d77f6b4fa9aa77025f0593bde4a8e5044",
+      "sha256": "0a2b6d0c9157cc50da8f3cf23c5511cfbb4f27ad25ad18ebd4d0fa0b6a455946",
       "cubo": 28
     },
     {
@@ -4491,6 +4496,11 @@
       "cubo": 86
     },
     {
+      "ruta": "docs/operations/fase-2-closures-v97.md",
+      "sha256": "569252d07276542d43fe0a1445dd673f827400c27b4a12331493554db855499d",
+      "cubo": 82
+    },
+    {
       "ruta": "docs/operations/fase-3-closures-v88.md",
       "sha256": "e0efe5645b489bec8feef77187354ce32e98c7b551c02fdca07f76178a7114ab",
       "cubo": 88
@@ -4597,7 +4607,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "92f49eb0a5307090981075cf3461c61eab49d986361f844c90cf739fd6fa4de3",
+      "sha256": "48135cf6cc7065ffd5afcc9c09b4ff528215d271c940ee4b336fc6d3fdd85e0a",
       "cubo": 81
     }
   ],

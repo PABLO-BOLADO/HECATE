@@ -31,6 +31,7 @@ en la final **y** está respaldado por al menos otra célula.
 | `consenso_numerico` | voto de la **última cifra**; gana la clase mayor | sí, si hay mayoría |
 | `consenso_textual` | voto del texto normalizado; gana la clase mayor | sí, si hay mayoría |
 | `union_corroborada` | concatena lo corroborado por otra célula | sí, por construcción |
+| `preservacion_sin_descarte` | la base entera y lo que las demás no dicen | sí, y **no pierde** |
 
 # El coste, que es la parte que importa
 
@@ -62,6 +63,8 @@ METODO_UNION: Final[str] = "union_corroborada"
 METODO_SINTESIS: Final[str] = "sintesis_por_tipo"
 #: Corrección mutua: descarta la candidata que las demás corrigen (R95, ADR 0167).
 METODO_VERIFICACION: Final[str] = "verificacion_cruzada"
+#: Composición que **no descarta** un acierto que una célula tenía: la base entra entera (R172).
+METODO_SIN_DESCARTE: Final[str] = "preservacion_sin_descarte"
 #: Lo que devuelve la verificación cuando ninguna candidata supera las condiciones. **No compone.**
 METODO_FALLBACK: Final[str] = "seleccion_fallback"
 
@@ -440,6 +443,97 @@ def verificacion_cruzada(filas: list[dict[str, object]]) -> Composicion:
     )
 
 
+def _frases(texto: str) -> list[str]:
+    """Trocea por final de frase, no por puntuación suelta (R172).
+
+    `union_corroborada` parte por cualquier `.`, `,`, `;` o `:`, y eso destroza una cifra decimal
+    («3.14» da «3» y «14») y una lista de pasos. Aquí solo se parte donde termina una frase.
+    """
+    return [trozo.strip() for trozo in re.split(r"(?<=[.;!?])\s+|\n+", str(texto)) if trozo.strip()]
+
+
+def preservacion_sin_descarte(filas: list[dict[str, object]]) -> Composicion:
+    """Compone **sin descartar un acierto que una célula tenía** (R172).
+
+    # El defecto que cierra
+
+    `union_corroborada` exige que **dos** células digan un fragmento para que entre. Medido sobre
+    las 22 discordantes de la ronda 96: convierte **0** de las 11 que solo acierta el router y
+    **pierde 4** de las 11 suyas. Una «composición» que resuelve menos que la mejor de sus partes
+    no compone: descarta.
+
+    # El mecanismo, que es lo que hay que entender
+
+    La respuesta de la célula **más confiable entra entera**, y de las demás entra **solo la frase
+    que la base no dice ya**. Con eso:
+
+    1. **La base no se pierde**: es literalmente uno de los textos de entrada, así que ninguna regla
+       de descarte puede quitarle la conclusión que el juez lee.
+    2. **Lo que las demás saben y la base no, entra**: eso es lo que convierte.
+    3. **No se repite** lo que ya está: el coste en tokens es el mínimo que permite (2).
+
+    # Lo que cuesta, y por eso no se cablea sola
+
+    El contenido de las tres células, deduplicado, es **4,93 veces** los tokens de elegir una. El
+    artefacto lo publica con su neto: sube el eje **+1,6364** y baja el ítem de tokens **−0,9094**,
+    y el neto **+0,7270** no cruza el objetivo (R164, R143).
+
+    # Lo que NO hace
+
+    No decide cuál de las frases es correcta: las conserva todas. La corrección la hace el juez al
+    leer la respuesta, y por eso la base va **la última**, que es donde el juez lee la última cifra.
+    """
+    pares = _respuestas_de(filas)
+    if not pares:
+        return Composicion(SIN_ACUERDO, 0, 0, METODO_SIN_DESCARTE, "sin respuestas que consultar")
+    if len(pares) == 1:
+        celda, fila = pares[0]
+        return Composicion(
+            respuesta=str(fila.get("respuesta") or ""),
+            supervivientes=1,
+            consultadas=1,
+            metodo=METODO_SIN_DESCARTE,
+            detalle=f"una sola celula ({celda}): no hay nada que componer",
+        )
+
+    orden = sorted(pares, key=lambda par: _confianza(par[1]))
+    base_celda, base = orden[-1]
+    base_texto = str(base.get("respuesta") or "")
+    vistas = {normalizar(frase) for frase in _frases(base_texto)}
+    extra: list[str] = []
+    aportantes = {base_celda}
+    for celda, fila in orden[:-1]:
+        for frase in _frases(str(fila.get("respuesta") or "")):
+            clave = normalizar(frase)
+            if len(clave) < 3 or clave in vistas:
+                continue
+            vistas.add(clave)
+            extra.append(frase)
+            aportantes.add(celda)
+
+    if not extra:
+        return Composicion(
+            respuesta=base_texto,
+            supervivientes=1,
+            consultadas=len(pares),
+            metodo=METODO_SIN_DESCARTE,
+            detalle=(
+                f"{base_celda} ya dice todo lo que dicen las otras {len(pares) - 1}; "
+                "no hay frase que anadir"
+            ),
+        )
+    return Composicion(
+        respuesta="\n".join([*extra, base_texto]),
+        supervivientes=len(aportantes),
+        consultadas=len(pares),
+        metodo=METODO_SIN_DESCARTE,
+        detalle=(
+            f"{len(extra)} frase(s) anadida(s) de {len(aportantes) - 1} celula(s); "
+            f"la base {base_celda} entra entera la ultima para que el juez lea su conclusion"
+        ),
+    )
+
+
 #: Los métodos que expone el medidor, con su función.
 METODOS: Final[dict[str, object]] = {
     METODO_SELECCION: seleccion,
@@ -448,4 +542,5 @@ METODOS: Final[dict[str, object]] = {
     METODO_UNION: union_corroborada,
     METODO_SINTESIS: sintesis_por_tipo,
     METODO_VERIFICACION: verificacion_cruzada,
+    METODO_SIN_DESCARTE: preservacion_sin_descarte,
 }

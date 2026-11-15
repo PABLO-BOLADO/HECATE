@@ -7788,6 +7788,94 @@ COMPROBACIONES_RUTA_CON_FECHA_R174 = (
 )
 
 
+def _composicion_preserva() -> bool:
+    """R172: una composicion no puede perder un acierto que una celula tenia.
+
+    # El defecto que cierra (H2)
+
+    `union_corroborada` resuelve **8** tareas donde el router resuelve **19**, y el pool tiene la
+    respuesta correcta en **70** de las 140. Una «composicion» que resuelve menos que la mejor de
+    sus partes **no compone: descarta**. Y eso se arregla con codigo, no con otra estrategia mas.
+
+    # Lo que se comprueba
+
+    1. `examples/preservacion-v97.json` existe y trae su tabla de estrategias con la ablacion.
+    2. **Toda estrategia publica `preserva_los_aciertos`, `destruidos` y `creados`.** Una estrategia
+       que no dice cuantos aciertos destruye no ha medido lo que R172 pide.
+    3. **Una estrategia `cableada: true` con `preserva_los_aciertos < 1,00`** explica por que. Sin
+       la explicacion, rojo.
+    4. **Una estrategia con `destruidos > creados` que este cableada sin marco `regresiva`** es
+       rojo: destruir mas de lo que se crea y presentarlo como composicion es el defecto.
+    5. El **denominador esta declarado antes de medir**: el artefacto dice sobre cuantas tareas
+       cuenta. Un cociente cuyo denominador se elige despues de ver el numerador da la respuesta
+       contraria (ronda 78).
+
+    # Lo que NO comprueba
+
+    Que la estrategia gane. Eso es P3 y vive en el artefacto con su cifra. R172 solo exige que no
+    **pierda en silencio** lo que ya estaba ganado.
+    """
+    ruta = RAIZ / "examples" / "preservacion-v97.json"
+    if not ruta.is_file():
+        return _falla(
+            "regla 172",
+            "falta el artefacto de preservacion de aciertos",
+            [str(ruta.relative_to(RAIZ)), "python scripts/preservacion-v97.py"],
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    estrategias = datos.get("estrategias") or []
+    problemas: list[str] = []
+    if not estrategias:
+        problemas.append("el artefacto no declara ninguna estrategia")
+    if not (datos.get("denominador_declarado_antes_de_medir") or "").strip():
+        problemas.append(
+            "el artefacto no declara sobre cuantas tareas cuenta: un denominador elegido despues "
+            "de ver el numerador da la respuesta contraria (ronda 78)"
+        )
+    nombres = {str(e.get("estrategia")) for e in estrategias}
+    if "seleccion" not in nombres:
+        problemas.append("falta la ablacion (`seleccion`): sin suelo no hay contra que comparar")
+
+    for fila in estrategias:
+        nombre = str(fila.get("estrategia") or "?")
+        problemas.extend(
+            f"{nombre}: no publica `{campo}` (R172.1)"
+            for campo in ("preserva_los_aciertos", "destruidos", "creados")
+            if campo not in fila
+        )
+        if "preserva_los_aciertos" not in fila or "destruidos" not in fila:
+            continue
+        preserva = float(fila["preserva_los_aciertos"])
+        destruidos = int(fila["destruidos"])
+        creados = int(fila["creados"])
+        cableada = bool(fila.get("cableada"))
+        if cableada and preserva < 1.0 and not str(fila.get("por_que_no_se_cablea") or "").strip():
+            problemas.append(
+                f"{nombre}: esta cableada con preserva {preserva} < 1,00 y no explica que perdio "
+                "ni por que (R172.2)"
+            )
+        veredicto = str(fila.get("veredicto") or "").lower()
+        if destruidos > creados and cableada and "regresiva" not in veredicto:
+            problemas.append(
+                f"{nombre}: destruye {destruidos} y crea {creados} y esta cableada sin marcarse "
+                "`regresiva`: una composicion que destruye mas de lo que crea no se cablea (R172.3)"
+            )
+
+    if problemas:
+        return _falla("regla 172", "una composicion pierde aciertos que ya estaban", problemas)
+    cableadas = [f for f in estrategias if f.get("cableada")]
+    print(
+        f"  . regla 172: {len(estrategias)} estrategias con `preserva_los_aciertos`, `destruidos` "
+        f"y `creados`; {len(cableadas)} cableada(s) y ninguna pierde en silencio"
+    )
+    return True
+
+
+COMPROBACIONES_COMPOSICION_PRESERVA_R172 = (
+    ("regla 172 · una composicion no pierde los aciertos que ya estaban", _composicion_preserva),
+)
+
+
 def _idioma_ingles() -> bool:
     """R170: el repo se publica en ingles, y traducir no cambia ninguna cifra.
 
@@ -8394,6 +8482,10 @@ def main() -> int:
         "--solo-ruta-con-fecha": (
             COMPROBACIONES_RUTA_CON_FECHA_R174,
             "una ruta de software se cierra con fecha y criterio · ADR 0223 (R174)",
+        ),
+        "--solo-composicion-preserva": (
+            COMPROBACIONES_COMPOSICION_PRESERVA_R172,
+            "una composicion no pierde los aciertos de sus celulas · ADR 0224 (R172)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

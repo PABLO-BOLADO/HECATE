@@ -8,6 +8,7 @@ puerta lo caza, y deja el fichero **byte a byte** como estaba.
 
 from __future__ import annotations
 
+import json
 import pathlib
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from collections.abc import Callable
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 PY = sys.executable
 RUTAS = RAIZ / "docs" / "operations" / "rutas-v97.md"
+PRESERVACION = RAIZ / "examples" / "preservacion-v97.json"
 
 
 def corre(bandera: str) -> tuple[int, str]:
@@ -86,6 +88,62 @@ def _ruta_aplazada(texto: str) -> str:
     )
 
 
+def rojo_de_preservacion(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
+    """Aplica `mutar` al artefacto de preservacion, comprueba el rojo y restaura.
+
+    La restauracion va en un `finally` y en bytes: una restauracion que devuelve CRLF deja el
+    fichero «modificado» sin que cambie un solo caracter (ADR 0031).
+    """
+    original = PRESERVACION.read_bytes()
+    datos = json.loads(original)
+    mutar(datos)
+    PRESERVACION.write_text(
+        json.dumps(datos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
+    try:
+        codigo, cola = corre("--solo-composicion-preserva")
+    finally:
+        PRESERVACION.write_bytes(original)
+    correcto = codigo != 0
+    print(f"  {'ok' if correcto else 'FALLO'} {etiqueta}: rojo (rc={codigo}) y restaurado")
+    if correcto:
+        print(f"     {cola}")
+    return correcto
+
+
+def _cablear_sin_explicar(datos: dict) -> None:
+    """Cablear una estrategia que no preserva, sin decir por que: R172.2."""
+    for fila in datos["estrategias"]:
+        if fila["estrategia"] == "union_corroborada":
+            fila["cableada"] = True
+            fila["por_que_no_se_cablea"] = ""
+
+
+def _regresiva_cableada(datos: dict) -> None:
+    """Cablear una estrategia que destruye mas de lo que crea y no marcarla: R172.3."""
+    for fila in datos["estrategias"]:
+        if fila["estrategia"] == "union_corroborada":
+            fila["cableada"] = True
+            fila["por_que_no_se_cablea"] = "se cablea igual"
+            fila["veredicto"] = "convierte y preserva"
+
+
+def _sin_denominador(datos: dict) -> None:
+    """Borrar el denominador declarado: el defecto de la ronda 78."""
+    datos["denominador_declarado_antes_de_medir"] = ""
+
+
+def _sin_ablacion(datos: dict) -> None:
+    """Quitar la ablacion: sin suelo no hay contra que comparar."""
+    datos["estrategias"] = [f for f in datos["estrategias"] if f["estrategia"] != "seleccion"]
+
+
+def _sin_destruidos(datos: dict) -> None:
+    """Quitar `destruidos`: una estrategia que no dice cuanto destruye no ha medido R172."""
+    for fila in datos["estrategias"]:
+        fila.pop("destruidos", None)
+
+
 def main() -> int:
     print("=== ROJO DE R174 ===")
     casos = [
@@ -102,7 +160,24 @@ def main() -> int:
         return 1
     if not all(resultados):
         return 1
-    print(f"\n{len(casos)} rojos demostrados y restaurados; la regla vuelve a estar en verde")
+
+    print("\n=== ROJO DE R172 ===")
+    casos_r172 = [
+        ("estrategia cableada con preserva < 1,00 y sin explicacion", _cablear_sin_explicar),
+        ("regresiva cableada sin marcarse `regresiva`", _regresiva_cableada),
+        ("artefacto sin el denominador declarado", _sin_denominador),
+        ("artefacto sin la ablacion", _sin_ablacion),
+        ("estrategia sin `destruidos`", _sin_destruidos),
+    ]
+    resultados_r172 = [rojo_de_preservacion(etiqueta, mutar) for etiqueta, mutar in casos_r172]
+    codigo_r172, cola_r172 = corre("--solo-composicion-preserva")
+    print(f"\ntras restaurar: rc={codigo_r172}")
+    print(f"  {cola_r172}")
+    if codigo_r172 != 0 or not all(resultados_r172):
+        return 1
+
+    total = len(casos) + len(casos_r172)
+    print(f"\n{total} rojos demostrados y restaurados; las reglas vuelven a estar en verde")
     return 0
 
 
