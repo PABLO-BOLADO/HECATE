@@ -1,0 +1,209 @@
+{
+ "generado_por": "scripts/ejes-v97.py",
+ "ronda": 97,
+ "reglas": [
+  "R78",
+  "R82",
+  "R103",
+  "R121",
+  "R126",
+  "R133",
+  "R164"
+ ],
+ "tickets": [
+  "T59",
+  "T60",
+  "T61",
+  "T62",
+  "T63",
+  "T64"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "por_que_cero_generaciones": "los niveles son los que midieron las fases 2, 3 y 4; esto ejecuta formulas sobre ellos, que es lo que R133 pide y no lo que R124 cobra",
+ "ejes": [
+  {
+   "eje": "capacidad",
+   "item": "capacidad_solo_tejido",
+   "nivel": 0.5,
+   "discordantes": 22,
+   "solo_tejido": 11,
+   "solo_router": 11,
+   "p_de_la_ablacion": 1.0,
+   "medible": false,
+   "por_que_no_es_medible": "con 22 discordantes, `p < 0,05` exige 17 victorias y hay 11: el eje **no puede distinguir su nivel de cero** (R126)",
+   "resolucion_declarada": 0.045454545454545456,
+   "paso_minimo_en_puntos": 0.2727,
+   "puede_pagar_un_minor": false,
+   "por_que_no_puede": "un paso minimo paga 0,2727 puntos y R38 pide 2,00: hacen falta ocho. El techo del eje es 3,0000 con las 22 ganadas, asi que **cabe en teoria y no en la practica**: la mejor estrategia convierte 9 de 11 y pierde 3, y sus tokens x4.9262 se comen la ganancia en la misma formula",
+   "la_mejor_estrategia": {
+    "estrategia": "preservacion_sin_descarte",
+    "estado": 0.7727,
+    "delta_eje": 1.6364,
+    "delta_tokens": -0.9094,
+    "neto": 0.727,
+    "capacidad": 69.997,
+    "cruza": false,
+    "p": 0.016901,
+    "cableada": false,
+    "por_que_no_se_cablea": "tokens x4.93 sobre la ablacion, muy por encima del tope de +15%: gana por escribir mas, que es la ronda 95 otra vez"
+   },
+   "cuello": "la agregacion YA NO es el cuello sola: la fase 2 convierte. El cuello es el **coste en tokens** de lo que convierte (ADR 0224) y, detras, las 71 tareas que ninguna celula resuelve (ADR 0225)"
+  },
+  {
+   "eje": "cobertura",
+   "item": "cobertura_coste",
+   "nivel": 0.671403,
+   "nivel_medido": 0.0,
+   "aporta": 0.0,
+   "resolucion_declarada": 0.015614023255813953,
+   "n_tareas": 43,
+   "medible": true,
+   "paso_minimo_en_puntos": 0.0625,
+   "puede_pagar_un_minor": false,
+   "retirada": true,
+   "entra_en_la_formula": false,
+   "desenlace_de_su_control": "efecto real",
+   "fuente": "examples/eje-cobertura-v91.json",
+   "por_que_no_cuenta": "retirada: `entra_en_la_formula: false` por R144 y ADR 0185 — su estado BAJA mientras las resueltas SUBEN, porque premia consultar menos. R121 impide redistribuir su peso, asi que aporta 0 y **no se recorta a los demas**",
+   "p": null
+  },
+  {
+   "eje": "coherencia",
+   "item": "coherencia",
+   "nivel": 0.375,
+   "nivel_medido": 0.375,
+   "aporta": 0.0,
+   "resolucion_declarada": 0.125,
+   "n_tareas": 8,
+   "medible": false,
+   "paso_minimo_en_puntos": 0.0,
+   "puede_pagar_un_minor": false,
+   "retirada": true,
+   "entra_en_la_formula": false,
+   "desenlace_de_su_control": "efecto real (negativo)",
+   "fuente": "examples/eje-coherencia-v87.json",
+   "por_que_no_cuenta": "retirada: su control baraja el uso y la senal **SUBE** de 0,375 a 0,520833. Un control que mejora al barajar no permite afirmar nada, y R121 deja el peso donde esta",
+   "p": null
+  },
+  {
+   "eje": "versatilidad",
+   "item": "versatilidad",
+   "nivel": 0.0,
+   "nivel_medido": 0.0,
+   "aporta": 0.0,
+   "resolucion_declarada": 0.5,
+   "n_tareas": 2,
+   "medible": false,
+   "paso_minimo_en_puntos": 1.0,
+   "puede_pagar_un_minor": false,
+   "retirada": false,
+   "entra_en_la_formula": true,
+   "desenlace_de_su_control": "fragil",
+   "fuente": "examples/eje-versatilidad-v87.json",
+   "por_que_no_cuenta": "viva pero en cero: `ganadas = []` de 2 categorias exigidas. Su control es `fragil` —barajar la categoria da lo mismo, 0 contra 0—, asi que el eje esta a **un paso entero** del siguiente valor y ese paso vale 1,0000 puntos, el mas rentable del tablero",
+   "p": null
+  }
+ ],
+ "pasos_minimos": {
+  "cuenta": "suma de un paso minimo en cada eje que entra en la formula",
+  "por_eje": {
+   "capacidad": 0.2727,
+   "cobertura": 0.0625,
+   "coherencia": 0.0,
+   "versatilidad": 1.0
+  },
+  "los_que_cuentan": [
+   "capacidad",
+   "versatilidad"
+  ],
+  "los_retirados": [
+   "cobertura",
+   "coherencia"
+  ],
+  "total": 1.2727,
+  "objetivo": 2.0,
+  "paga_un_minor": false,
+  "lectura": "Σ resolucion (los que cuentan) = 1.2727 < 2.0 = R38. Un paso minimo en cada eje **no paga un minor**: hacen falta dos pasos, o un item que no sea un eje (ADR 0157). El peso de los ejes retirados **no se redistribuye** (R121), asi que el eje que podria pagarlo —versatilidad, 1,0000 puntos por paso— esta en cero y a un paso entero"
+ },
+ "la_capacidad": {
+  "capacidad": 69.27,
+  "delta_frente_al_release_anterior": 0.0,
+  "release_anterior": 69.27,
+  "delta_frente_a_la_base_de_r38": 0.35,
+  "base_de_r38": 68.92,
+  "objetivo": 70.92,
+  "falta_para_el_objetivo": 1.65,
+  "por_que_dos_deltas": "R103: el delta contra el release anterior dice si la ronda movio algo; el delta contra la base de R38 dice si el sistema se acerca al objetivo. Publicar solo uno deja elegir el que conviene"
+ },
+ "interseccion": {
+  "filas": [
+   {
+    "estrategia": "seleccion",
+    "convierte_del_router": 0,
+    "pierde_del_tejido": 0,
+    "estado": 0.5,
+    "ventaja_en_bruto": 0
+   },
+   {
+    "estrategia": "consenso_numerico",
+    "convierte_del_router": 1,
+    "pierde_del_tejido": 1,
+    "estado": 0.5,
+    "ventaja_en_bruto": 0
+   },
+   {
+    "estrategia": "consenso_textual",
+    "convierte_del_router": 0,
+    "pierde_del_tejido": 0,
+    "estado": 0.5,
+    "ventaja_en_bruto": 0
+   },
+   {
+    "estrategia": "union_corroborada",
+    "convierte_del_router": 0,
+    "pierde_del_tejido": 4,
+    "estado": 0.3182,
+    "ventaja_en_bruto": -4
+   },
+   {
+    "estrategia": "fusion_conclusion",
+    "convierte_del_router": 5,
+    "pierde_del_tejido": 7,
+    "estado": 0.4091,
+    "ventaja_en_bruto": -2
+   },
+   {
+    "estrategia": "preservacion_sin_descarte",
+    "convierte_del_router": 9,
+    "pierde_del_tejido": 3,
+    "estado": 0.7727,
+    "ventaja_en_bruto": 6
+   }
+  ],
+  "denominador_declarado": 22,
+  "hay_un_solo_denominador": true,
+  "lectura": "las seis estrategias se comparan por `estado` sobre el mismo denominador declarado antes de medir; la ventaja en bruto se publica al lado y **no** es el criterio, porque comparar brutos de conjuntos distintos es el error de la ronda 78"
+ },
+ "techos": {
+  "del_software": {
+   "capacidad": 71.5603,
+   "delta_puntos": 2.2903,
+   "cruza_el_objetivo": true,
+   "alcanzable": false,
+   "por_que_no": "la ronda 97 midio la septima celula sobre las 140 y resolvio **2 de las 71** con `p = 1,0000` (por azar se esperaban 23,8): ninguna celula del pool aporta tareas nuevas, y ninguna composicion puede inventar lo que ninguna sabe",
+   "y_menos_que_la_compra": -1.043
+  },
+  "del_pool": {
+   "discordantes": 22,
+   "tareas": 140,
+   "fraccion": 0.1571,
+   "celula_candidata": "qwen2.5-coder-1.5b",
+   "de_las_71": 2,
+   "p": 1.0,
+   "minimo_detectable": 31
+  },
+  "lectura": "los dos techos se publican juntos porque uno sin el otro enganya: el del software (71.5603) cruza y **no se alcanza**; el del pool son 22 tareas de 140, y la septima celula aporto 2 donde el azar predice 31"
+ },
+ "lo_que_se_publica_sin_medir": "el nivel del eje de capacidad es el de la ablacion de la fase 2, no una re-medicion: re-medir el mismo dia con el mismo banco no anade informacion"
+}

@@ -21,6 +21,9 @@ PRESERVACION = RAIZ / "examples" / "preservacion-v97.json"
 POOL = RAIZ / "examples" / "pool-v97.json"
 CONDICIONES = RAIZ / "examples" / "dos-condiciones-v97.json"
 TRADUCCION = RAIZ / "examples" / "traduccion-v97.json"
+#: El artefacto de los cuatro ejes. La regla R126 lo lee **a el** desde la ronda 97, asi que aqui
+#: es donde se rompe: tocar el `v88` no probaria nada de lo que la puerta lee hoy.
+EJES = RAIZ / "examples" / "resolucion-ejes-v97.json"
 #: El primer documento que el artefacto declara traducido. Se muta para demostrar que la regla lo
 #: **abre y lo lee**: una regla que se cree lo que el artefacto dice de si mismo no verifica nada.
 TRADUCIDO = RAIZ / "docs" / "adr" / "0217-el-margen-en-estado.md"
@@ -137,6 +140,16 @@ def rojo_de_condiciones(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
 def rojo_de_traduccion(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
     """R170: rompe el censo o un lote y comprueba que la regla lo ve."""
     return rojo_de_artefacto(TRADUCCION, "--solo-idioma-ingles", etiqueta, mutar)
+
+
+def rojo_de_ejes(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
+    """R126: rompe el artefacto de los cuatro ejes y comprueba que la regla lo ve.
+
+    Desde la ronda 97 la regla lee el artefacto **de la ronda**, no el `v88`. Sin este rojo la
+    comprobacion se creeria lo que el artefacto dice de si mismo, que es el defecto que la ronda 87
+    encontro tres veces: un campo publicado y nunca leido.
+    """
+    return rojo_de_artefacto(EJES, "--solo-resolucion-eje", etiqueta, mutar)
 
 
 def rojo_de_prosa(etiqueta: str, anadir: str) -> bool:
@@ -273,6 +286,36 @@ def _sin_el_contrato(datos: dict) -> None:
     ]
 
 
+def _sin_resolucion_declarada(datos: dict) -> None:
+    """Deja un eje que cuenta sin `resolucion_declarada`: la regla tiene que notar el hueco."""
+    for eje in datos.get("ejes") or []:
+        if not eje.get("retirada"):
+            eje["resolucion_declarada"] = None
+            return
+
+
+def _suma_escrita_a_mano(datos: dict) -> None:
+    """Escribe la suma de los pasos a mano y la descuadra de los ejes."""
+    pasos = datos.get("pasos_minimos") or {}
+    pasos["total"] = round(float(pasos.get("total") or 0.0) + 0.5, 4)
+
+
+def _capacidad_que_no_es_uno_entre_n(datos: dict) -> None:
+    """Publica una resolucion de capacidad que no es `1/n`."""
+    for eje in datos.get("ejes") or []:
+        if eje.get("eje") == "capacidad":
+            eje["resolucion_declarada"] = 0.125
+            return
+
+
+def _eje_retirado_que_cuenta(datos: dict) -> None:
+    """Devuelve al calculo un eje retirado sin tocar la suma publicada (R121)."""
+    for eje in datos.get("ejes") or []:
+        if eje.get("retirada"):
+            eje["retirada"] = False
+            return
+
+
 def _etapa(
     titulo: str,
     casos: list[tuple[str, Callable]],
@@ -353,6 +396,17 @@ def main() -> int:
             ],
             rojo_de_traduccion,
             "--solo-idioma-ingles",
+        ),
+        (
+            "ROJO DE R126 · los cuatro ejes",
+            [
+                ("un eje que cuenta sin `resolucion_declarada`", _sin_resolucion_declarada),
+                ("la suma de los pasos escrita a mano", _suma_escrita_a_mano),
+                ("una resolucion de capacidad que no es 1/n", _capacidad_que_no_es_uno_entre_n),
+                ("un eje retirado devuelto al calculo sin tocar la suma", _eje_retirado_que_cuenta),
+            ],
+            rojo_de_ejes,
+            "--solo-resolucion-eje",
         ),
     ]
     todos = [_etapa(titulo, casos, aplicar, bandera) for titulo, casos, aplicar, bandera in etapas]

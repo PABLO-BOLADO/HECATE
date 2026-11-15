@@ -1,5 +1,11 @@
 # Resolución de los ejes · por qué R38 no se paga con los cuatro
 
+> **`superado_por: docs/operations/resolucion-ejes-v97.md`** (R123, R170). Este documento sigue
+> siendo verificable con los instrumentos de su ronda —y `scripts/check-rules.py` lo usa como
+> retroceso cuando la ronda vigente aún no ha publicado el suyo—, pero **la cifra vigente es
+> Σ = 1,2727, no Σ = 1,7910**: el eje de capacidad pasó de `n = 8` a `n = 22` y dos ejes fueron
+> retirados por sus propios controles. Un concepto, una cifra: se lee el `v97`.
+>
 > Ronda 88, T53 y T54. **R126** ([ADR 0157](../adr/0157-axis-resolution.md)).
 >
 > **La cifra que ordena esta ronda: Σ = 1,7910 < 2,00 = R38.** Ningún eje puede afirmar un

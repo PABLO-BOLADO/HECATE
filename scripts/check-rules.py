@@ -27,6 +27,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import pathlib
 import re
 import runpy
 import subprocess
@@ -4280,7 +4281,9 @@ COMPROBACIONES_FORMULA_R121 = (
 # ---------------------------------------------------------------------------------------------
 
 
-def _rama_ausente(regla: str, artefactos: list[str], motivo: str, alternativa: str) -> bool:
+def _rama_ausente(
+    regla: str, artefactos: list[str], motivo: str, alternativa: str | list[str]
+) -> bool:
     """Declara el hueco de un artefacto que todavia no existe y comprueba que se diga con comando.
 
     # Por que esto no es un verde regalado
@@ -4290,12 +4293,20 @@ def _rama_ausente(regla: str, artefactos: list[str], motivo: str, alternativa: s
     un `scripts/preflight.sh` que hay que escribir, con su ruta, si. La diferencia es
     comprobable: un
     comando se pega y se ejecuta.
+
+    # Por que acepta lista
+
+    Recibia `list[str]` en la anotacion y llamaba a `.strip()` en el cuerpo: la primera vez que una
+    comprobacion disparaba esta rama con una lista, la regla no fallaba — **reventaba**, y un rojo
+    que tumba por `AttributeError` no demuestra que la regla mire nada. Se acepta lo uno y lo otro y
+    la lista se une, que es lo que la cabecera ya publicaba.
     """
-    if not alternativa.strip():
+    comando = alternativa if isinstance(alternativa, str) else " ".join(alternativa)
+    if not comando.strip():
         return _falla(regla, motivo, [*artefactos, "sin comando alternativo declarado"])
     print(f"  . {regla}: hueco declarado -> {motivo}")
     print(f"    falta: {', '.join(artefactos)}")
-    print(f"    comando: {alternativa}")
+    print(f"    comando: {comando}")
     return True
 
 
@@ -4511,7 +4522,20 @@ def regla_126_resolucion_eje() -> bool:
     1. Los artefactos de eje que entran en la formula declaran `resolucion`.
     2. La suma publicada en el documento **cuadra** con la de los artefactos.
     3. Si la suma es menor que el umbral de R38, el documento lo **dice**.
+
+    # De donde se lee
+
+    Del **artefacto de la ronda** cuando existe, y de la ronda 88 si no. Leer siempre el `v88` es
+    exactamente el defecto que la ronda 87 pago tres veces: un campo que se publica y no se lee.
+    La suma que gobierna es la de los ejes que **cuentan**: R121 impide que un eje retirado aporte
+    y prohibe redistribuir su peso, asi que sumar los retirados inflaria el total.
     """
+    nombre = pathlib.PurePosixPath(
+        _doc_de_la_ronda("examples/resolucion-ejes-v{r}.json", "examples/resolucion-ejes-v88.json")
+    ).name
+    ronda = _json_de_ejemplos(nombre)
+    if ronda and ronda.get("ejes"):
+        return _resolucion_de_la_ronda(ronda, "examples/" + nombre)
     ejes = {
         "capacidad": "eje-capacidad-v87.json",
         "cobertura_coste": "eje-cobertura-v86.json",
@@ -4553,6 +4577,66 @@ def regla_126_resolucion_eje() -> bool:
             ["falta la frase «no alcanza» o «no paga»"],
         )
     print(f"  . resolucion de ejes: suma {suma:.4f} pts, declarada")
+    return True
+
+
+def _resolucion_de_la_ronda(ronda: dict, nombre: str) -> bool:
+    """R126 sobre el artefacto de la ronda: cada eje declara resolucion y la suma cuadra.
+
+    El nombre del artefacto entra por parametro: componerlo con `{r}` aqui obligaria a una global
+    que el comprobador no tiene, y una ruta mal compuesta se lee como «falta el documento» cuando
+    lo que falta es la variable.
+    """
+    doc = "docs/operations/" + nombre.replace("examples/", "").replace(".json", ".md")
+    ejes = ronda.get("ejes") or []
+    sin_resolucion = [
+        str(e.get("eje"))
+        for e in ejes
+        if e.get("resolucion_declarada") is None and not e.get("retirada")
+    ]
+    if sin_resolucion:
+        # Un eje que **cuenta** y no declara su resolucion no es un hueco legitimo: es el defecto
+        # que R126 existe para impedir. `_rama_ausente` devolveria verde, y un verde por un campo
+        # ausente es exactamente lo que la ronda 87 pago tres veces.
+        return _falla(
+            "regla 126",
+            "ejes que cuentan sin `resolucion_declarada`: " + ", ".join(sin_resolucion),
+            [f"{nombre} -> `resolucion_declarada` por eje"],
+        )
+    cuentan = [e for e in ejes if not e.get("retirada")]
+    calculada = round(sum(float(e["paso_minimo_en_puntos"]) for e in cuentan), 4)
+    publicada = float((ronda.get("pasos_minimos") or {}).get("total") or 0.0)
+    if abs(calculada - publicada) > 1e-4:
+        return _falla(
+            "regla 126",
+            f"la suma publicada ({publicada}) no cuadra con la de los ejes ({calculada})",
+            [f"{nombre} -> `pasos_minimos.total`"],
+        )
+    documento = _texto(doc)
+    if not documento:
+        return _falla("regla 126", "falta el documento de resolucion de los ejes", [doc])
+    plano = _plano(documento)
+    if publicada < 2.0 and "does not pay" not in plano and "no paga" not in plano:
+        return _falla(
+            "regla 126",
+            f"la suma es {publicada:.4f} < 2.00 (R38) y el documento no lo declara",
+            ["falta la frase «does not pay a minor» o «no paga»"],
+        )
+    # El nivel y el numero de discordantes tienen que viajar con la resolucion: sin `n` no hay
+    # forma de comprobar que `1/n` es la resolucion que se publica (R126).
+    capacidad = next((e for e in ejes if e.get("eje") == "capacidad"), None)
+    n = int((capacidad or {}).get("discordantes") or 0)
+    paso = float((capacidad or {}).get("resolucion_declarada") or 0.0)
+    if capacidad is None or n <= 0 or abs(paso - 1.0 / n) > 1e-9:
+        return _falla(
+            "regla 126",
+            f"la resolucion del eje de capacidad ({paso}) no es 1/n con n = {n}",
+            [f"{nombre} -> `ejes[0]`"],
+        )
+    print(
+        f"  . resolucion de ejes: suma {publicada:.4f} pts de {len(cuentan)} que cuentan, "
+        f"capacidad 1/{n} = {paso:.6f}"
+    )
     return True
 
 

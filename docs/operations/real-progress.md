@@ -14,6 +14,28 @@
 
 **CAPACIDAD: 69.27**
 
+> **La ronda 97 tampoco mueve la cifra: 69,27 → 69,27, Δ +0,00, y la causa está nombrada.** La ronda
+> se abrió con la hipótesis de que *componer no puede perder lo que sus células ya aciertan*, y la fase
+> 2 midió la composición que **no** pierde: `preservacion_sin_descarte` convierte **9 de 11** y solo
+> pierde 3 → 17 de 22, **+1,6364 puntos**. Lo que la hundió fue el precio: **×4,93 tokens** restan
+> **−0,9094** en la misma fórmula, y el neto **+0,7270** deja la capacidad en **69,9970** — por debajo
+> de 70,92. **Preservar empata; convertir paga; y convertir arrastrando tres células se lo cobra a sí
+> mismo** ([`fase-2-closures-v97.md`](fase-2-closures-v97.md), [ADR 0224](../adr/0224-route-a-closes-falsado.md)).
+>
+> **Lo que nadie había calculado y la ronda publica:** si las 71 tareas que **ninguna célula** resuelve
+> se resolvieran por el lado del tejido, el eje pasaría de 11 de 22 a 82 de 93 — **71,5603**, que cruza
+> el release por +0,6403 y queda **1,0430 por debajo** de los dos nodos. **Incluso el software perfecto
+> paga menos que el hardware**, y además no se alcanza: la mejor célula resuelve **2 de 71**
+> ([`fase-4-closures-v97.md`](fase-4-closures-v97.md), [ADR 0226](../adr/0226-the-decision-with-a-date.md)).
+>
+> **Σ resoluciones = 1,2727 < 2,00 = R38.** Frente a la ronda 96 (`0,6727`) **sube**, y la subida se
+> publica: la 96 leía versatilidad como `1/5` cuando su fórmula es `ganadas / 2 exigidas`, y con `1/2`
+> un paso vale **1,0000** en vez de `0,4000`. Son los mismos cero leídos con el denominador que la
+> fórmula declara — el eje sigue en `ganadas = []` de 2 categorías. Frente a la ronda 88 (`1,7910`)
+> **baja**, porque el eje de capacidad pasó de `n = 8` a `n = 22` y dos ejes fueron retirados por sus
+> propios controles. Las dos direcciones viajan con la cifra que las produjo
+> ([`resolucion-ejes-v97.md`](resolucion-ejes-v97.md), [ADR 0227](../adr/0227-the-four-axes-each-with-its-verdict.md)).
+>
 > **La ronda 96 NO MUEVE la cifra: 69,27 → 69,27, Δ +0,00, y esa es la noticia.** La ronda se abrió
 > con un disparo que se puede leer sin adjetivos —*«que el tejido gane al router en al menos 60 de
 > 140 tareas, o que se publique con tabla que no puede»*— y lo segundo es lo que pasó: **cinco
@@ -42,9 +64,10 @@
 > cifras se publican juntas y **la decisión se eleva al titular**
 > ([`techo-v96.md`](techo-v96.md), [ADR 0220](../adr/0220-dos-condiciones.md), R171).
 >
-> **Σ pasos mínimos = 0,6727 < 2,00 = R38.** Un paso mínimo en cada eje no paga un minor, y el eje de
-> capacidad paga 0,2727 por paso con un techo de 3,0000 que exige ganar **las 22** discordantes
-> ([`resolucion-ejes-v96.md`](resolucion-ejes-v96.md) §2).
+> **Σ pasos mínimos = 1,2727 < 2,00 = R38** en la ronda 97 (`0,6727` en la 96, y la subida está
+> explicada arriba). Un paso mínimo en cada eje no paga un minor, y el eje de capacidad paga 0,2727
+> por paso con un techo de 3,0000 que exige ganar **las 22** discordantes
+> ([`resolucion-ejes-v97.md`](resolucion-ejes-v97.md) §2).
 
 > **La ronda 95 SUBE 0,75 puntos, de 68,52 a 69,27, y sube por la razón más incómoda de todas: la
 > cifra anterior era la de una octava parte del banco.** Cuatro rondas midieron el eje de capacidad
