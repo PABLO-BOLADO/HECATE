@@ -94,20 +94,29 @@ GIT_ENV_LEAKS: Final[frozenset[str]] = frozenset(
 )
 
 
-def _pasos_por_plano() -> tuple[int, int]:
-    """Los pasos que aporta cada plano, leidos de `scripts/verify.sh`.
+def _pasos_por_plano(root: Path) -> tuple[int, int]:
+    """Los pasos que aporta cada plano, leidos de `scripts/verify.sh` **de la raiz dada**.
 
     `metrics.json` declara `verify_steps` y `verify_steps_without_rust`; los otros dos numeros de
     la puerta (sin Python y sin ninguno) son **derivados**, y hasta la ronda 97 nadie los escribia
     desde una sola fuente: `docs/verify.md` y `.github/copilot-instructions.md` se quedaron en
     `151 / 146 / 144 / 139` mientras el arbol ya estaba en `152 / 147 / 145 / 140`.
 
+    La raiz entra por parametro y **no** se usa la del modulo: leer siempre el `verify.sh` del
+    repositorio real mientras se comprueba otro arbol es el defecto que R160 describe — una
+    funcion de conversion que no depende de sus argumentos devuelve lo mismo para dos entradas
+    distintas, y el arbol de prueba de `tests/python/test_metrics_gate.py` es justo la segunda
+    entrada.
+
+    Args:
+        root: Raiz del arbol que se esta comprobando.
+
     Returns:
         `(STEPS_DE_RUST, STEPS_DE_PYTHON)`. Si `verify.sh` no los declara, `(5, 7)`, que es el
         valor con el que la puerta se construyo; la comprobacion de `count-tests.sh` es la que
         impide que se queden atras.
     """
-    ruta = ROOT / "scripts" / "verify.sh"
+    ruta = root / "scripts" / "verify.sh"
     if not ruta.is_file():
         return 5, 7
     texto = ruta.read_text(encoding="utf-8")
@@ -150,11 +159,12 @@ class Rule:
     flags: int = 0
 
 
-def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
+def rules_for(metrics: dict[str, object], root: Path) -> dict[str, list[Rule]]:
     """Tabla de reglas por fichero, ya formateada con las cifras actuales.
 
     Args:
         metrics: Cifras del proyecto.
+        root: Raiz del arbol que se comprueba; se usa para leer las constantes de la puerta.
 
     Returns:
         Mapa de ruta relativa a lista de reglas. Los ficheros opcionales sólo aparecen si están
@@ -173,7 +183,7 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
     banco = metrics.get("quality_bench_tasks")
     # Los cuatro numeros de la puerta. Los dos primeros vienen de `metrics.json`; los otros dos se
     # derivan con las constantes que `verify.sh` declara, para que no haya una cuarta copia.
-    de_rust, de_python = _pasos_por_plano()
+    de_rust, de_python = _pasos_por_plano(root)
     step_count = int(steps)
     no_rust = step_count - de_rust
     no_python = step_count - de_python
@@ -362,8 +372,8 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
             ),
             Rule(
                 "la resta del cuarto, escrita",
-                "`\\d+ " + MENOS + " 5 " + MENOS + " 7`",
-                f"`{steps} {MENOS} 5 {MENOS} 7`",
+                "`\\d+ " + MENOS + f" {de_rust} " + MENOS + f" {de_python}`",
+                f"`{steps} {MENOS} {de_rust} {MENOS} {de_python}`",
             ),
             Rule(
                 "SKIP_RUST deja",
@@ -381,10 +391,11 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
                 "los dos SKIP dejan",
                 "Con los dos a `1`, quedan \\*\\*\\d+\\*\\* [(]\\d+ "
                 + MENOS
-                + " 5 "
+                + f" {de_rust} "
                 + MENOS
-                + " 7",
-                f"Con los dos a `1`, quedan **{sin_ninguno}** ({steps} {MENOS} 5 {MENOS} 7",
+                + f" {de_python}",
+                f"Con los dos a `1`, quedan **{sin_ninguno}** "
+                f"({steps} {MENOS} {de_rust} {MENOS} {de_python}",
             ),
         ],
         ".github/copilot-instructions.md": [
@@ -402,8 +413,8 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
             ),
             Rule(
                 "la resta del cuarto, en las instrucciones",
-                "`\\d+ " + MENOS + " 5 " + MENOS + " 7 = \\d+`",
-                f"`{steps} {MENOS} 5 {MENOS} 7 = {sin_ninguno}`",
+                "`\\d+ " + MENOS + f" {de_rust} " + MENOS + f" {de_python} = \\d+`",
+                f"`{steps} {MENOS} {de_rust} {MENOS} {de_python} = {sin_ninguno}`",
             ),
             Rule(
                 "el recuento del documento de la puerta",
@@ -562,7 +573,7 @@ def check_files(root: Path, metrics: dict[str, object]) -> bool:
     """
     healthy = True
     files = tracked_files(root)
-    for relative, rules in rules_for(metrics).items():
+    for relative, rules in rules_for(metrics, root).items():
         path = root / relative
         # Los ficheros opcionales se miran **antes** de exigir existencia: si el fantasma no está
         # —ni en disco ni en el índice— no hay nada que comprobar y no es un fallo. Exigirle

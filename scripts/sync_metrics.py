@@ -150,7 +150,7 @@ def main(root: Path | None = None) -> int:
     files = tracked_files(root)
     touched = 0
     unmatched: list[str] = []
-    for relative, rules in rules_for(metrics).items():
+    for relative, rules in rules_for(metrics, root).items():
         if relative in OPTIONAL_FILES and (files is None or relative not in files):
             print(f"  - {relative}: fuera del índice de git, se deja como está")
             continue

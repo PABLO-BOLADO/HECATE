@@ -41,7 +41,7 @@ STATUS = """# Estado
 | Ignored Rust tests | **3** | `#[ignore]` |
 | Python tests | **50**, 0 failures | `pytest` |
 | Verification steps | **3**, all green | `scripts/verify.sh` |
-| Documents | **7** `.md` files under `docs/` | `git ls-files` |
+| Documents | **8** `.md` files under `docs/` | `git ls-files` |
 | Control-plane crates | **1** | `crates/core/*/Cargo.toml` |
 | Published version | **1.2.3** | `Cargo.toml` |
 | Next planned version | **1.3.0** | derivada |
@@ -68,11 +68,49 @@ is **1.3.0**.
 """
 
 VERIFY_SH = """#!/usr/bin/env bash
+STEP_TOTAL=3
+STEPS_DE_RUST=1
+STEPS_DE_PYTHON=1
 section "uno"
 section "dos"
 section "tres"
 [[ "$SKIP_RUST" == "1" ]] && STEP_TOTAL=2
 """
+
+#: `docs/verify.md`. Desde la ronda 97 los cuatro números de la puerta están **gobernados**: hasta
+#: entonces se escribían a mano en ocho sitios y llevaban tres rondas atrás del árbol. El árbol de
+#: prueba los declara aquí para que las reglas se **ejerzan** en vez de saltarse.
+#:
+#: Con tres pasos y unos restos de 1 y 1, los derivados son 2 / 2 / 1: los dos restos se leen de
+#: `STEPS_DE_RUST` y `STEPS_DE_PYTHON` de este mismo `verify.sh`, no del repositorio real (R160).
+VERIFY_MD = (
+    "# Verificación local\n"
+    "\n"
+    "> **Los cuatro números viajan juntos y el cuarto se deriva**: **3 / 2 / 2 / 1**.\n"
+    "> cuarto es `3 \u2212 1 \u2212 1`. Escrito a mano se quedó atrás tres rondas seguidas.\n"
+    "\n"
+    "| Variable | Uso |\n"
+    "| --- | --- |\n"
+    "| `SKIP_RUST` | `1` omite los pasos del plano de control y el chequeo de toolchain: "
+    "quedan **2**. |\n"
+    "| `SKIP_PYTHON` | `1` omite los pasos del plano de datos: quedan **2**. "
+    "Con los dos a `1`, quedan **1** (3 \u2212 1 \u2212 1). |\n"
+)
+
+#: `.github/copilot-instructions.md`, la cabecera que leen los agentes.
+COPILOT_MD = (
+    "# Instrucciones para agentes\n"
+    "\n"
+    "**`bash scripts/verify.sh`**, **3 pasos**, local (2 con `SKIP_RUST=1`, "
+    "2 con `SKIP_PYTHON=1`,\n"
+    "1 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los "
+    "cuatro es\nuna cifra inventada en la salida que lee el operador "
+    "(`3 \u2212 1 \u2212 1 = 1`).\n"
+    "\n"
+    "| documento | por qué |\n"
+    "| --- | --- |\n"
+    "| [`docs/verify.md`](../docs/verify.md) | los 3 pasos y qué comprueba cada uno |\n"
+)
 
 ROADMAP = """# Roadmap
 
@@ -161,6 +199,11 @@ def build_tree(root: Path) -> Path:
     )
     (root / "docs" / "roadmap.md").write_text(ROADMAP, encoding="utf-8", newline="")
     (root / "docs" / "targets.md").write_text(TARGETS, encoding="utf-8", newline="")
+    (root / "docs" / "verify.md").write_text(VERIFY_MD, encoding="utf-8", newline="")
+    (root / ".github").mkdir()
+    (root / ".github" / "copilot-instructions.md").write_text(
+        COPILOT_MD, encoding="utf-8", newline=""
+    )
     (root / "docs" / "adr").mkdir()
     (root / "docs" / "adr" / "0001-una-decision.md").write_text(
         "# 0001 · Una decisión\n", encoding="utf-8", newline=""
@@ -200,7 +243,7 @@ def build_tree(root: Path) -> Path:
                 "python_tests": 50,
                 "verify_steps": 3,
                 "verify_steps_without_rust": 2,
-                "docs_count": 7,
+                "docs_count": 8,
                 "adr_count": 1,
                 "control_plane_crates": 1,
                 "quality_bench_tasks": 3,
