@@ -8040,9 +8040,10 @@ def _idioma_ingles() -> bool:
 
     # Lo que se comprueba
 
-    1. El artefacto `examples/traduccion-v96.json` existe y su **censo esta medido**, no estimado:
-       numero de documentos versionados, numero con caracteres espanoles y palabras, cada uno con el
-       comando que lo produce.
+    1. El artefacto de la ronda vigente (`examples/traduccion-v<ronda>.json`, o el de la 96 si esta
+       ronda aun no lo tiene) existe y su **censo esta medido**, no estimado: numero de documentos
+       versionados, numero con caracteres espanoles y palabras, cada uno con el comando que lo
+       produce.
     2. Todo lote declara su `estado`. Si esta **cerrado o parcial**, declara `numeros_antes`,
        `numeros_despues` y `multiconjunto_identico: true`, y los dos numeros **coinciden**. Un lote
        que cambia una cifra no es una traduccion: es otra medicion.
@@ -8058,14 +8059,16 @@ def _idioma_ingles() -> bool:
     Que la traduccion sea buena. Eso no lo sabe una regla; lo que sabe es que no cambio una cifra y
     que no quedo prosa en espanol donde el artefacto dice que ya no hay.
     """
-    ruta = RAIZ / "examples" / "traduccion-v96.json"
-    documento = RAIZ / "docs" / "operations" / "traduccion-v96.md"
-    faltan = [str(f) for f in (ruta, documento) if not f.is_file()]
+    ruta = RAIZ / _doc_de_la_ronda("examples/traduccion-v{r}.json", "examples/traduccion-v96.json")
+    documento = RAIZ / _doc_de_la_ronda(
+        "docs/operations/traduccion-v{r}.md", "docs/operations/traduccion-v96.md"
+    )
+    faltan = [str(f.relative_to(RAIZ)) for f in (ruta, documento) if not f.is_file()]
     if faltan:
         return _falla(
             "regla 170",
             "falta el censo o el documento canonico de la traduccion",
-            [*faltan, "python scripts/traduccion-v96.py"],
+            [*faltan, "python scripts/traduccion-v97.py"],
         )
     datos = json.loads(ruta.read_text(encoding="utf-8"))
     censo = datos.get("censo") or {}

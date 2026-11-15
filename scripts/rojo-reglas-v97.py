@@ -20,6 +20,10 @@ RUTAS = RAIZ / "docs" / "operations" / "rutas-v97.md"
 PRESERVACION = RAIZ / "examples" / "preservacion-v97.json"
 POOL = RAIZ / "examples" / "pool-v97.json"
 CONDICIONES = RAIZ / "examples" / "dos-condiciones-v97.json"
+TRADUCCION = RAIZ / "examples" / "traduccion-v97.json"
+#: El primer documento que el artefacto declara traducido. Se muta para demostrar que la regla lo
+#: **abre y lo lee**: una regla que se cree lo que el artefacto dice de si mismo no verifica nada.
+TRADUCIDO = RAIZ / "docs" / "adr" / "0217-el-margen-en-estado.md"
 
 
 def corre(bandera: str) -> tuple[int, str]:
@@ -130,6 +134,35 @@ def rojo_de_condiciones(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
     return rojo_de_artefacto(CONDICIONES, "--solo-dos-condiciones", etiqueta, mutar)
 
 
+def rojo_de_traduccion(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
+    """R170: rompe el censo o un lote y comprueba que la regla lo ve."""
+    return rojo_de_artefacto(TRADUCCION, "--solo-idioma-ingles", etiqueta, mutar)
+
+
+def rojo_de_prosa(etiqueta: str, anadir: str) -> bool:
+    """R170: mete una frase en un documento declarado traducido y comprueba que la regla lo ve.
+
+    Es el unico rojo de la ronda que **no** rompe un JSON: rompe el documento. Una regla que solo
+    mira el artefacto se cree lo que el artefacto dice de si mismo, y eso es exactamente lo que R170
+    prohibe; este rojo demuestra que la regla abre el fichero.
+    """
+    original = TRADUCIDO.read_bytes()
+    try:
+        TRADUCIDO.write_bytes(original + anadir.encode("utf-8"))
+        codigo, cola = corre("--solo-idioma-ingles")
+    finally:
+        TRADUCIDO.write_bytes(original)
+    if codigo == 0:
+        print(f"  x {etiqueta}: la puerta siguio en VERDE con la prosa puesta")
+        return False
+    if TRADUCIDO.read_bytes() != original:
+        print(f"  x {etiqueta}: el documento no se restauro byte a byte")
+        return False
+    print(f"  ok {etiqueta}: rojo (rc={codigo}) y restaurado")
+    print(f"     {cola}")
+    return True
+
+
 def _cablear_sin_explicar(datos: dict) -> None:
     """Cablear una estrategia que no preserva, sin decir por que: R172.2."""
     for fila in datos["estrategias"]:
@@ -218,75 +251,135 @@ def _sin_quien_decide(datos: dict) -> None:
     datos["quien_decide"] = ""
 
 
+def _lote_que_cambia_una_cifra(datos: dict) -> None:
+    """Un lote que declara menos numeros despues que antes: la traduccion perdio una cifra."""
+    datos["lotes"][0]["numeros_despues"] = datos["lotes"][0]["numeros_antes"] - 1
+
+
+def _lote_sin_multiconjunto(datos: dict) -> None:
+    """Un lote que declara los totales iguales pero el multiconjunto distinto."""
+    datos["lotes"][0]["multiconjunto_identico"] = False
+
+
+def _censo_sin_comando(datos: dict) -> None:
+    """Un censo sin el comando que lo produce: una cifra que no se puede reproducir."""
+    datos["censo"]["comando"] = ""
+
+
+def _sin_el_contrato(datos: dict) -> None:
+    """Quitar el contrato de generacion del inventario de lo intocable."""
+    datos["lo_que_no_se_traduce"] = [
+        f for f in datos["lo_que_no_se_traduce"] if "instruccion-sistema" not in str(f.get("que"))
+    ]
+
+
+def _etapa(
+    titulo: str,
+    casos: list[tuple[str, Callable]],
+    aplicar: Callable[[str, Callable], bool],
+    bandera: str,
+) -> bool:
+    """Escribe, demuestra y restaura una familia de rojos. Devuelve si todos se cazaron."""
+    print(f"\n=== {titulo} ===")
+    resultados = [aplicar(etiqueta, mutar) for etiqueta, mutar in casos]
+    codigo, cola = corre(bandera)
+    print(f"\ntras restaurar: rc={codigo}")
+    print(f"  {cola}")
+    return codigo == 0 and all(resultados)
+
+
 def main() -> int:
+    """Demuestra los rojos de las seis reglas nuevas y deja el arbol como estaba."""
     # La salida de `check-rules.py` lleva acentos y flechas, y en Windows la consola no siempre es
     # UTF-8: sin esto el demostrador se cae con `UnicodeEncodeError` **despues** de haber mutado un
     # artefacto, y un rojo que tumba por codificacion no demuestra nada.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    print("=== ROJO DE R174 ===")
-    casos = [
-        ("ruta sin `fecha`", _sin_fecha),
-        ("tres rutas donde el minor nombra cuatro", _tres_rutas),
-        ("criterio de la ronda rebajado de 18 a 17", _criterio_rebajado),
-        ("ruta A aplazada dos rondas", _ruta_aplazada),
+
+    etapas = [
+        (
+            "ROJO DE R174",
+            [
+                ("ruta sin `fecha`", _sin_fecha),
+                ("tres rutas donde el minor nombra cuatro", _tres_rutas),
+                ("criterio de la ronda rebajado de 18 a 17", _criterio_rebajado),
+                ("ruta A aplazada dos rondas", _ruta_aplazada),
+            ],
+            rojo_de_ruta,
+            "--solo-ruta-con-fecha",
+        ),
+        (
+            "ROJO DE R172",
+            [
+                ("estrategia cableada con preserva < 1,00", _cablear_sin_explicar),
+                ("regresiva cableada sin marcarse `regresiva`", _regresiva_cableada),
+                ("artefacto sin el denominador declarado", _sin_denominador),
+                ("artefacto sin la ablacion", _sin_ablacion),
+                ("estrategia sin `destruidos`", _sin_destruidos),
+            ],
+            rojo_de_preservacion,
+            "--solo-composicion-preserva",
+        ),
+        (
+            "ROJO DE R173",
+            [
+                ("dos cuantizaciones del mismo modelo contadas como dos", _dos_cuantizaciones),
+                ("`modelos_distintos` escrito a mano", _modelos_contados_a_mano),
+                ("pool homogeneo declarado con siete modelos", _homogeneo_sin_serlo),
+                ("pool sin el techo del eje", _sin_techo),
+                ("celda sin `modelo`", _celda_sin_modelo),
+            ],
+            rojo_de_pool,
+            "--solo-pool-heterogeneo",
+        ),
+        (
+            "ROJO DE R171 · las dos condiciones y el techo",
+            [
+                ("condicion de compra rebajada a 72,60", _compra_rebajada),
+                ("`delta_puntos` del techo escrito a mano", _techo_escrito_a_mano),
+                ("el techo diciendo que paga MAS que la compra", _techo_que_paga_mas_que_la_compra),
+                ("artefacto sin `quien_decide`", _sin_quien_decide),
+            ],
+            rojo_de_condiciones,
+            "--solo-dos-condiciones",
+        ),
+        (
+            "ROJO DE R170 · el censo y el lote",
+            [
+                ("un lote que pierde una cifra", _lote_que_cambia_una_cifra),
+                ("un lote con el multiconjunto distinto", _lote_sin_multiconjunto),
+                ("un censo sin el comando que lo produce", _censo_sin_comando),
+                ("el inventario sin el contrato de generacion", _sin_el_contrato),
+            ],
+            rojo_de_traduccion,
+            "--solo-idioma-ingles",
+        ),
     ]
-    resultados = [rojo_de_ruta(etiqueta, mutar) for etiqueta, mutar in casos]
-    codigo, cola = corre("--solo-ruta-con-fecha")
+    todos = [_etapa(titulo, casos, aplicar, bandera) for titulo, casos, aplicar, bandera in etapas]
+
+    # Los dos unicos rojos que **no** rompen un JSON: rompen el documento. Una regla que solo mira
+    # el artefacto se cree lo que el artefacto dice de si mismo, y eso es lo que R170 prohibe. La
+    # primera version de este rojo no disparaba porque la frase de prueba **no tenia tildes**.
+    print("\n=== ROJO DE R170 · la prosa dentro del documento ===")
+    casos_prosa = [
+        ("prosa en espanol CON tildes", "\nLa traducci\u00f3n est\u00e1 mal escrita aqu\u00ed.\n"),
+        (
+            "prosa en espanol SIN tildes",
+            "\nLa traduccion no se ha terminado de verdad y se queda asi.\n",
+        ),
+    ]
+    todos.extend(rojo_de_prosa(etiqueta, texto) for etiqueta, texto in casos_prosa)
+    codigo, cola = corre("--solo-idioma-ingles")
     print(f"\ntras restaurar: rc={codigo}")
     print(f"  {cola}")
-    if codigo != 0:
-        return 1
-    if not all(resultados):
-        return 1
+    todos.append(codigo == 0)
 
-    print("\n=== ROJO DE R172 ===")
-    casos_r172 = [
-        ("estrategia cableada con preserva < 1,00 y sin explicacion", _cablear_sin_explicar),
-        ("regresiva cableada sin marcarse `regresiva`", _regresiva_cableada),
-        ("artefacto sin el denominador declarado", _sin_denominador),
-        ("artefacto sin la ablacion", _sin_ablacion),
-        ("estrategia sin `destruidos`", _sin_destruidos),
-    ]
-    resultados_r172 = [rojo_de_preservacion(etiqueta, mutar) for etiqueta, mutar in casos_r172]
-    codigo_r172, cola_r172 = corre("--solo-composicion-preserva")
-    print(f"\ntras restaurar: rc={codigo_r172}")
-    print(f"  {cola_r172}")
-    if codigo_r172 != 0 or not all(resultados_r172):
-        return 1
-
-    print("\n=== ROJO DE R173 ===")
-    casos_r173 = [
-        ("dos cuantizaciones del mismo modelo contadas como dos", _dos_cuantizaciones),
-        ("`modelos_distintos` escrito a mano y mas alto que la tabla", _modelos_contados_a_mano),
-        ("pool homogeneo declarado con siete modelos", _homogeneo_sin_serlo),
-        ("pool sin el techo del eje", _sin_techo),
-        ("celda sin `modelo`", _celda_sin_modelo),
-    ]
-    resultados_r173 = [rojo_de_pool(etiqueta, mutar) for etiqueta, mutar in casos_r173]
-    codigo_r173, cola_r173 = corre("--solo-pool-heterogeneo")
-    print(f"\ntras restaurar: rc={codigo_r173}")
-    print(f"  {cola_r173}")
-    if codigo_r173 != 0 or not all(resultados_r173):
-        return 1
-
-    print("\n=== ROJO DE R171 · las dos condiciones y el techo ===")
-    casos_r171 = [
-        ("condicion de compra rebajada a 72,60", _compra_rebajada),
-        ("`delta_puntos` del techo escrito a mano", _techo_escrito_a_mano),
-        ("el techo diciendo que paga MAS que la compra", _techo_que_paga_mas_que_la_compra),
-        ("artefacto sin `quien_decide`", _sin_quien_decide),
-    ]
-    resultados_r171 = [rojo_de_condiciones(etiqueta, mutar) for etiqueta, mutar in casos_r171]
-    codigo_r171, cola_r171 = corre("--solo-dos-condiciones")
-    print(f"\ntras restaurar: rc={codigo_r171}")
-    print(f"  {cola_r171}")
-    if codigo_r171 != 0 or not all(resultados_r171):
-        return 1
-
-    total = len(casos) + len(casos_r172) + len(casos_r173) + len(casos_r171)
-    print(f"\n{total} rojos demostrados y restaurados; las reglas vuelven a estar en verde")
-    return 0
+    total = sum(len(casos) for _, casos, _, _ in etapas) + len(casos_prosa)
+    if all(todos):
+        print(f"\n{total} rojos demostrados y restaurados; las reglas vuelven a estar en verde")
+        return 0
+    print(f"\n{total} rojos intentados y alguno NO se cazo: la puerta tiene un hueco")
+    return 1
 
 
 if __name__ == "__main__":

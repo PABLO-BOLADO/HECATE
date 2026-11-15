@@ -1,0 +1,167 @@
+{
+ "generado_por": "scripts/traduccion-v97.py",
+ "ronda": 97,
+ "regla": "R170 · el repo se publica en ingles, y traducir no cambia ninguna cifra",
+ "tickets": [
+  "T49",
+  "T50",
+  "T51",
+  "T52",
+  "T53",
+  "T54",
+  "T55",
+  "T56",
+  "T57",
+  "T58"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "censo": {
+  "md_versionados": 939,
+  "con_caracteres_espanoles": 906,
+  "palabras": 954217,
+  "comando": "git ls-files docs  +  regex [áéíóúüñ¿¡] sobre el contenido de cada .md versionado",
+  "horas_a_2000_palabras_por_hora": 477.1,
+  "ronda_96_como_referencia": {
+   "md_versionados": 923,
+   "con_caracteres_espanoles": 900,
+   "palabras": 943226
+  },
+  "lo_que_la_subio": "los documentos escritos entre la ronda 96 y esta, que nacen en espanol por costumbre y no por decision; el lote de esta ronda solo puede bajar la cifra, y la baja en 2"
+ },
+ "lotes": [
+  {
+   "lote": "los dos ADR de las rondas 95-96 que estaban en espanol",
+   "estado": "cerrado",
+   "traducidos": [
+    "docs/adr/0217-el-margen-en-estado.md",
+    "docs/adr/0218-la-etiqueta-era-la-que-mentia.md"
+   ],
+   "numeros_antes": 329,
+   "numeros_despues": 329,
+   "multiconjunto_identico": true,
+   "como_se_comprobo": "python scripts/cuenta-numeros-v96.py --compara <original de git> <traducido>, fichero por fichero, y despues el total",
+   "palabras": 2679,
+   "horas_estimadas": 1.3,
+   "detalle": [
+    {
+     "fichero": "docs/adr/0217-el-margen-en-estado.md",
+     "numeros_antes": 178,
+     "numeros_despues": 178,
+     "multiconjunto_identico": true,
+     "palabras": 1207,
+     "tildes_que_quedan": 0,
+     "sha256_del_original": "9f3f9e54dd654e6b79e3b026e5664a5fc956c2bdef88dd3b752e1df8fc896938"
+    },
+    {
+     "fichero": "docs/adr/0218-la-etiqueta-era-la-que-mentia.md",
+     "numeros_antes": 151,
+     "numeros_despues": 151,
+     "multiconjunto_identico": true,
+     "palabras": 1472,
+     "tildes_que_quedan": 0,
+     "sha256_del_original": "323ba4a0243dc476bd661505748097be45fd4301133f36bdf506f7800510ab81"
+    }
+   ]
+  },
+  {
+   "lote": "operations",
+   "estado": "propuesta_con_ADR",
+   "ficheros": 364,
+   "palabras": 388251,
+   "horas_estimadas": 194.1,
+   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 194.1 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
+   "solucion": "traducirlo por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues de cada documento (R170.3)",
+   "coste_en_horas": 194.1,
+   "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+   "ticket_de_la_ronda_siguiente": "T-lote-operations",
+   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 364 ficheros, 388251 palabras"
+  },
+  {
+   "lote": "benchmarks",
+   "estado": "propuesta_con_ADR",
+   "ficheros": 245,
+   "palabras": 217819,
+   "horas_estimadas": 108.9,
+   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 108.9 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
+   "solucion": "traducirlo por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues de cada documento (R170.3)",
+   "coste_en_horas": 108.9,
+   "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+   "ticket_de_la_ronda_siguiente": "T-lote-benchmarks",
+   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 245 ficheros, 217819 palabras"
+  },
+  {
+   "lote": "adr",
+   "estado": "propuesta_con_ADR",
+   "ficheros": 210,
+   "palabras": 196698,
+   "horas_estimadas": 98.3,
+   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 98.3 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
+   "solucion": "traducirlo por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues de cada documento (R170.3)",
+   "coste_en_horas": 98.3,
+   "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+   "ticket_de_la_ronda_siguiente": "T-lote-adr",
+   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 210 ficheros, 196698 palabras"
+  },
+  {
+   "lote": "docs raiz",
+   "estado": "propuesta_con_ADR",
+   "ficheros": 17,
+   "palabras": 34914,
+   "horas_estimadas": 17.5,
+   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 17.5 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
+   "solucion": "traducirlo por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues de cada documento (R170.3)",
+   "coste_en_horas": 17.5,
+   "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+   "ticket_de_la_ronda_siguiente": "T-lote-docs",
+   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 17 ficheros, 34914 palabras"
+  },
+  {
+   "lote": "architecture",
+   "estado": "propuesta_con_ADR",
+   "ficheros": 22,
+   "palabras": 31938,
+   "horas_estimadas": 16.0,
+   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 16.0 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
+   "solucion": "traducirlo por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues de cada documento (R170.3)",
+   "coste_en_horas": 16.0,
+   "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+   "ticket_de_la_ronda_siguiente": "T-lote-architecture",
+   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 22 ficheros, 31938 palabras"
+  },
+  {
+   "lote": "data-architecture, performance, deep-research",
+   "estado": "propuesta_con_ADR",
+   "ficheros": 9,
+   "palabras": 11096,
+   "horas_estimadas": 5.5,
+   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 5.5 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
+   "solucion": "traducirlo por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues de cada documento (R170.3)",
+   "coste_en_horas": 5.5,
+   "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
+   "ticket_de_la_ronda_siguiente": "T-lote-data-architecture,",
+   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 9 ficheros, 11096 palabras"
+  }
+ ],
+ "lo_que_no_se_traduce": [
+  {
+   "que": "examples/instruccion-sistema.txt",
+   "por_que": "es el contrato de generacion: se manda al modelo. Traducirlo cambia el sha256, cambia el contrato y todo lo medido deja de ser comparable (R14, R149)",
+   "sha256": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
+   "bytes": "34"
+  },
+  {
+   "que": "claves de los JSON de examples/**",
+   "por_que": "contrato de datos: las leen compute-capacity.py y los verificadores. Traducirlas rompe todos los lectores a la vez",
+   "sha256": "c27cff9baec2cf48d0252a6a28e6ea24a5cf7dd2208e5aa77450477890a35afb",
+   "bytes": "n/a (conjunto de claves)"
+  },
+  {
+   "que": "nombres de fichero de docs/**",
+   "por_que": "el prompt 97 prohibe renombrar en la ronda de traduccion: los nombres son enlaces en decenas de documentos y un renombrado mueve cifras de sitio, no de idioma",
+   "sha256": "70405a25405537f7c6b65bad84f7b28bf3755bba7156a155dc0a1477b45b8411",
+   "bytes": "n/a"
+  }
+ ],
+ "horas_totales_pendientes": 440.3
+}

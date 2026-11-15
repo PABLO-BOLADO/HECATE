@@ -1,173 +1,176 @@
-# ADR 0218 · Las dos fuentes no estaban retiradas: la etiqueta era la que mentía
+# ADR 0218 · The two sources were not retired: the label was the one lying
 
-- **Estado:** Aceptado
-- **Fecha:** 2026-11-14
-- **Ronda:** 96 · fase 3 (T29–T40)
-- **Reglas:** R84 (juez de tres componentes), R96, R123 (un concepto, una cifra), R126 (resolución
-  declarada), R136 (ningún ítem se alimenta de un instrumento retirado), R138 (instrumento y sistema
-  se separan), R145 (la regla se ejecuta en la ronda que la estrena), R165 (la fórmula efectiva
-  viaja con la cifra), R169 (nueva)
-- **Relacionado:** [0174](0174-no-retired-instrument.md) (los siete ítems declarados),
-  [0190](0190-retired-instruments-charged.md) (los dos que se cobraron),
-  [0113](0113-multi-component-judge.md) (el juez de tres componentes),
-  [0217](0217-el-margen-en-estado.md) (la ronda que puso el bar en el código),
-  [0206](0206-condicion-con-rampa.md) (la condición se deriva de la rampa),
+- **Status:** Accepted
+- **Date:** 2026-11-14
+- **Round:** 96 · phase 3 (T29–T40)
+- **Rules:** R84 (three-component judge), R96, R123 (one concept, one figure), R126 (declared
+  resolution), R136 (no item is fed by a retired instrument), R138 (instrument and system are
+  separated), R145 (the rule runs in the round that debuts it), R165 (the effective formula travels
+  with the figure), R169 (new)
+- **Related:** [0174](0174-no-retired-instrument.md) (the seven declared items),
+  [0190](0190-retired-instruments-charged.md) (the two that were charged),
+  [0113](0113-multi-component-judge.md) (the three-component judge),
+  [0217](0217-el-margen-en-estado.md) (the round that put the bar in the code),
+  [0206](0206-condicion-con-rampa.md) (the condition is derived from the ramp)
 
-## 1 · Qué se pidió
+## 1 · What was asked
 
-La fase 3 pedía re-medir `calidad_del_banco` y `tokens_por_tarea` con el juez de tres componentes
-**incluida la calibración**, y publicarlas con `fuente_retirada: false` o con la bajada.
+Phase 3 asked to re-measure `calidad_del_banco` and `tokens_por_tarea` with the three-component judge
+**including the calibration**, and to publish them with `fuente_retirada: false` or with the drop.
 
-La predicción escrita antes de medir (P5) era:
+The prediction written before measuring (P5) was:
 
-> las dos fuentes re-medidas dan `fuente_retirada: false` y **al menos una** conserva **≥ 1,0** de
-> margen.
+> the two re-measured sources give `fuente_retirada: false` and **at least one** keeps **≥ 1,0** of
+> margin.
 
-## 2 · Lo que salió: no había nada retirado
+## 2 · What came out: nothing had been retired
 
-La fórmula publicaba, para los dos ítems:
+The formula published, for both items:
 
-| ítem | `instrumento_de_la_fuente` publicado | `fuente` publicado |
+| item | `instrumento_de_la_fuente` published | `fuente` published |
 | --- | --- | --- |
-| `calidad_del_banco` | *juez de 1 componente (all-MiniLM-L6-v2, coseno, corte 0,7)* | `calidad-banco-v94-analisis.json` |
-| `tokens_por_tarea` | *generacion original de la v3.6.0, NO repetida* | `calidad-banco-v94-analisis.json` |
+| `calidad_del_banco` | *1-component judge (all-MiniLM-L6-v2, cosine, cut 0,7)* | `calidad-banco-v94-analisis.json` |
+| `tokens_por_tarea` | *original generation of v3.6.0, NOT repeated* | `calidad-banco-v94-analisis.json` |
 
-Y el artefacto que la fórmula nombra en `fuente` lo produce `scripts/analiza-banco-v94.py`, donde
-hay exactamente dos líneas que deciden:
+And the artifact the formula names in `fuente` is produced by `scripts/analiza-banco-v94.py`, where
+exactly two lines decide:
 
 ```python
 juez = TaskJudge()  # linea 190: el juez del ADR 0113, el vigente
 veredicto = juez.puntuar_una(...)  # linea 63: sin `calibracion=`
 ```
 
-**El juez de una componente de coseno no aparece en el camino que produce el 0,5082.** Y la
-«generación original de la v3.6.0» tampoco: el 39,44 tok sale de las 140 tareas con el contrato v94
-declarado.
+**The one-component cosine judge does not appear anywhere on the path that produces the 0.5082.** And
+neither does the "original generation of v3.6.0": the 39.44 tok comes from the 140 tasks with the v94
+contract declared.
 
-Los dos textos no están desactualizados: **nunca se contrastaron con `fuente`**. Salen de
-`PROCEDENCIA`, una tabla escrita a mano en `compute-capacity.py` que describe **dónde nació el ítem**
-(rondas 57 y 51). `fuente` dice dónde lee hoy. Los dos campos viajan en el mismo JSON y nadie los
-compara.
+The two texts are not out of date: **they were never compared against `fuente`**. They come from
+`PROCEDENCIA`, a table written by hand in `compute-capacity.py` that describes **where the item was
+born** (rounds 57 and 51). `fuente` says where it reads today. The two fields travel in the same JSON
+and nobody compares them.
 
-Es el patrón del ADR 0186 —*un control que existe y no gobierna*— con una etiqueta en lugar de un
-número. Y pesa más que un número, porque `fuente_retirada` es **exactamente** lo que R136 mira: una
-etiqueta falsa aquí hace que la regla vigile una excepción que ya no existe y deje de vigilar la
-que sí.
+It is the pattern of ADR 0186 —*a control that exists and does not govern*— with a label instead of a
+number. And it weighs more than a number, because `fuente_retirada` is **exactly** what R136 looks at:
+a false label here makes the rule watch an exception that no longer exists and stop watching the one
+that does.
 
-## 3 · El componente que falta, y su medida
+## 3 · The missing component, and its measure
 
-La calibración **no se puede añadir a ese artefacto**: es de tanda y exige confianzas declaradas por
-tarea. El volcado del ítem (`calidad-banco-v94.json`, 280 generaciones) **no trae `confianza`**, y el
-producto no la declara en la respuesta.
+The calibration **cannot be added to that artifact**: it is per-batch and it requires confidences
+declared per task. The item's dump (`calidad-banco-v94.json`, 280 generations) **does not carry
+`confianza`**, and the product does not declare it in the response.
 
-Sí se puede medir cuánto vale el componente, sobre el único volcado con confianzas y **sobre el
-mismo número de tareas**:
+What can be measured is what the component is worth, on the only dump with confidences and **over the
+same number of tasks**:
 
-| combinación | nota | Δ |
+| combination | score | Δ |
 | --- | ---: | ---: |
-| sin calibración (2 de 3, como el ítem) | 0,487012 | — |
-| con calibración (3 de 3) | 0,526539 | **+0,039527** |
+| without calibration (2 of 3, like the item) | 0,487012 | — |
+| with calibration (3 of 3) | 0,526539 | **+0,039527** |
 
-Fuente: `examples/emergence-raw-v2.json`, celda `qwen2.5-3b`, 140 tareas; publicado en
+Source: `examples/emergence-raw-v2.json`, cell `qwen2.5-3b`, 140 tasks; published in
 `examples/calidad-v90.json`.
 
-**El signo se publica: el ítem está sub-declarado.** Un ítem conservador no es un ítem inflado, y
-distinguirlo es la mitad del trabajo.
+**The sign is published: the item is under-declared.** A conservative item is not an inflated item,
+and telling them apart is half the work.
 
-**Y no se cobra.** Cobrarlo exige cambiar de volcado, y eso cambia a la vez la política y el contrato
-de generación: otro sistema (R14, R123). La ruta honesta es un contrato en el que el producto declare
-confianza; eso es `propuesta_con_ADR`, no un número estimado (R124).
+**And it is not charged.** Charging it means changing the dump, and that changes the policy and the
+generation contract at the same time: another system (R14, R123). The honest route is a contract in
+which the product declares confidence; that is `propuesta_con_ADR`, not an estimated number (R124).
 
-## 4 · La decisión
+## 4 · The decision
 
-> **Se corrigen las dos etiquetas de `PROCEDENCIA`. `calidad_del_banco` y `tokens_por_tarea` pasan a
-> `fuente_retirada: false`, con la ronda de medición que su `fuente` declara (94) y el instrumento
-> que su productor ejecuta de verdad.**
+> **The two `PROCEDENCIA` labels are corrected. `calidad_del_banco` and `tokens_por_tarea` become
+> `fuente_retirada: false`, with the measurement round their `fuente` declares (94) and the
+> instrument their producer actually executes.**
 
-| ítem | ronda antes | ronda ahora | instrumento ahora | valor | margen (puntos) |
+| item | round before | round now | instrument now | value | margin (points) |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `calidad_del_banco` | 57 | **94** | TaskJudge, 2 de 3 (calibración repartida) | 0,5082 | 1,9672 |
-| `tokens_por_tarea` | 51 | **94** | contrato v94 con `sha256` declarado, 140 tareas | 0,380325 | 1,859025 |
+| `calidad_del_banco` | 57 | **94** | TaskJudge, 2 of 3 (calibration shared out) | 0,5082 | 1,9672 |
+| `tokens_por_tarea` | 51 | **94** | v94 contract with declared `sha256`, 140 tasks | 0,380325 | 1,859025 |
 
-**Ningún valor se mueve.** La capacidad se queda en **69,27** y el delta es **+0,00**. Corregir una
-procedencia no es ganar un punto, y leerlo como tal sería R123 con otro nombre.
+**No value moves.** Capacity stays at **69,27** and the delta is **+0,00**. Correcting a provenance is
+not earning a point, and reading it as one would be R123 under another name.
 
-## 5 · Lo que la corrección descubre, y es lo importante
+## 5 · What the correction uncovers, and it is the important part
 
-Al quedar disponibles, los dos ítems entran en el tablero por su `margen_puntos`, y el tablero dice
-algo que ninguna de las cinco rondas anteriores dijo:
+Once available, the two items enter the board by their `margen_puntos`, and the board says something
+none of the five previous rounds said:
 
-| ítem disponible | margen (puntos) | condición |
+| available item | margin (points) | condition |
 | --- | ---: | --- |
-| `nodos_fisicos` | 3,3333 | **comprar hardware** (condición B del ADR 0061, 360 USD) |
-| `capacidad_solo_tejido` | 3,0000 | el tejido debe ganar 17 de los 22 discordantes (hoy 11) |
-| **`calidad_del_banco`** | **1,9672** | **ninguna** |
-| **`tokens_por_tarea`** | **1,8590** | **ninguna** |
-| `tareas_compuestas_resueltas` | 0,0492 | techo 0,0656: no paga un minor ni siendo perfecto |
+| `nodos_fisicos` | 3,3333 | **buy hardware** (condition B of ADR 0061, 360 USD) |
+| `capacidad_solo_tejido` | 3,0000 | the tissue must win 17 of the 22 discordant ones (today 11) |
+| **`calidad_del_banco`** | **1,9672** | **none** |
+| **`tokens_por_tarea`** | **1,8590** | **none** |
+| `tareas_compuestas_resueltas` | 0,0492 | ceiling 0,0656: it cannot pay a minor even by being perfect |
 
-Lo que falta para R38 son **1,65** puntos. **Dos márgenes sin condición lo superan por sí solos**, y
-llevaban tres rondas fuera del tablero porque una etiqueta escrita a mano decía que su instrumento
-estaba retirado.
+What is missing for R38 is **1,65** points. **Two margins with no condition beat that on their own**,
+and they had spent three rounds off the board because a hand-written label said their instrument was
+retired.
 
-**La conclusión que se reabre (R158):** las rondas 88–94 nombraron `tareas_compuestas_resueltas` como
-«el ítem del minor». Tenía 0,0492 puntos de margen. Mientras tanto el tablero escondía 1,9672 y
-1,8590 sin condición. **El ítem nombrado no era el más pequeño por ser el único: era el único que
-quedaba visible.** Esta conclusión se publica con su precio —ninguna cifra de la ronda sube— y se
-declara superada.
+**The conclusion that is reopened (R158):** rounds 88–94 named `tareas_compuestas_resueltas` as "the
+item for the minor". It had 0,0492 points of margin. Meanwhile the board was hiding 1,9672 and 1,8590
+with no condition. **The named item was not the smallest because it was the only one: it was the only
+one still visible.** This conclusion is published with its price —no figure of the round goes up— and
+declared superseded.
 
-## 6 · Lo que NO se hace
+## 6 · What is NOT done
 
-1. **No se mueve ningún valor.** Ni el 0,5082, ni el 0,380325, ni `META_TOKENS` (15,0), ni el corte
-   de «resuelta» (0,70).
-2. **No se estima la calibración.** No hay confianzas en el volcado del ítem y no se inventan.
-3. **No se cobra el margen disponible como progreso.** Que el margen exista no es que se haya
-   cobrado; el tablero lo dice en su propia lectura, ahora **derivada** y no escrita a mano.
-4. **No se rebaja ningún umbral** para que la corrección parezca una mejora (R169.4).
+1. **No value is moved.** Neither the 0,5082, nor the 0,380325, nor `META_TOKENS` (15,0), nor the
+   "solved" cut (0,70).
+2. **The calibration is not estimated.** There are no confidences in the item's dump and none are
+   invented.
+3. **The available margin is not charged as progress.** That the margin exists is not that it has
+   been earned; the board says so in its own reading, now **derived** and not written by hand.
+4. **No threshold is lowered** to make the correction look like an improvement (R169.4).
 
-## 7 · Un defecto encontrado por el camino, y arreglado en el mismo ADR
+## 7 · A defect found along the way, fixed in the same ADR
 
-La frase que el tablero publicaba como `lectura` era texto fijo con dos números calculados dentro:
+The sentence the board published as `lectura` was fixed text with two computed numbers inside:
 
 > «…el unico que los supera solo es `nodos_fisicos`, y exige comprar hardware.»
 
-Al corregir las dos etiquetas esa frase **siguió diciendo lo mismo** mientras el propio artefacto
-listaba tres ítems más por encima de 1,65. Habría viajado como lectura del tablero una afirmación que
-el tablero desmiente tres filas más arriba.
+When the two labels were corrected that sentence **kept saying the same thing** while the artifact
+itself listed three more items above 1,65. A statement the board contradicts three rows above would
+have travelled as the board's reading.
 
-Es el defecto de la ronda 95 —*un número que se mueve y una frase que no*— con prosa en lugar de
-cifra. Ahora `lectura` se **construye** desde las filas: cuántos disponibles hay, cuáles superan por sí
-solos lo que falta, y cuáles exigen condición. Una frase que no se recalcula no se puede distinguir
-de una escrita a mano.
+It is round 95's defect —*a number that moves and a sentence that does not*— with prose instead of a
+figure. Now `lectura` is **built** from the rows: how many available there are, which ones beat on
+their own what is missing, and which ones require a condition. A sentence that is not recomputed
+cannot be told apart from one written by hand.
 
-## 8 · R169, la regla que esta fase estrena
+## 8 · R169, the rule this phase debuts
 
-`scripts/check-rules.py --solo-ablacion-nombrada`, paso **147** de `verify.sh` (los cuatro números
-pasan a **147 / 142 / 140 / 135**). Exige cuatro cosas:
+`scripts/check-rules.py --solo-ablacion-nombrada`, step **147** of `verify.sh` (the four numbers move
+to **147 / 142 / 140 / 135**). It requires four things:
 
-1. Cinco estrategias, una de ellas la ablación, **en la misma sesión** (R3).
-2. **Las siete categorías** en cada estrategia, con `n`, `tejido` y `router`: una tabla a medias se
-   lee como convenga.
-3. Si el tejido **no** gana, `causa_nombrada` es obligatoria y **«no aplica» no vale** (R169.3).
-4. **`umbral_de_resuelta = 0,70`**: si alguien lo baja para que una estrategia pase, el paso se pone
-   rojo. Es la única forma de que R169.4 gobierne y no sea una frase.
+1. Five strategies, one of them the ablation, **in the same session** (R3).
+2. **The seven categories** in every strategy, with `n`, `tejido` and `router`: a half-built table is
+   read whichever way is convenient.
+3. If the tissue does **not** win, `causa_nombrada` is mandatory and **"not applicable" does not
+   count** (R169.3).
+4. **`umbral_de_resuelta = 0,70`**: if anyone lowers it so that a strategy passes, the step turns red.
+   It is the only way for R169.4 to govern instead of being a sentence.
 
-El rojo se demuestra: vaciar `causa_nombrada` y bajar el umbral a 0,60 tumba el paso, y se restaura.
+The red is demonstrated: emptying `causa_nombrada` and lowering the threshold to 0,60 takes the step
+down, and it is restored.
 
-## 9 · Qué queda pendiente, con nombre
+## 9 · What remains open, with a name
 
-- **Un contrato en el que el producto declare confianza por tarea**, que es lo único que permitiría
-  cobrar el 20 % de calibración en el ítem. Sin ese contrato, el ítem se mide con dos de tres y se
-  dice.
-- **El techo de `calidad_del_banco` no es 1,0 en la práctica**: ningún sistema acierta las 140. Su
-  margen de 1,9672 es el máximo teórico, y publicarlo como alcanzable sería el error de la ronda 95
-  al revés. Se publica como margen, no como promesa.
+- **A contract in which the product declares confidence per task**, which is the only thing that
+  would allow charging the 20 % of calibration into the item. Without that contract, the item is
+  measured with two of three and that is said.
+- **The ceiling of `calidad_del_banco` is not 1,0 in practice**: no system gets all 140 right. Its
+  1,9672 margin is the theoretical maximum, and publishing it as reachable would be round 95's error
+  the other way round. It is published as a margin, not as a promise.
 
-## 10 · Cómo se comprueba
+## 10 · How it is checked
 
 ```bash
-python scripts/formula-v96.py                            # el juicio, con 0 generaciones
-python scripts/margenes-v96.py                           # el tablero, con la lectura derivada
+python scripts/formula-v96.py                            # the judgement, with 0 generations
+python scripts/margenes-v96.py                           # the board, with the derived reading
 python scripts/compute-capacity.py --json | grep fuente_retirada
 python scripts/check-rules.py --solo-ablacion-nombrada   # R169
-python scripts/check-rules.py --solo-margen-con-unidad   # R168, sigue verde
+python scripts/check-rules.py --solo-margen-con-unidad   # R168, still green
 ```
