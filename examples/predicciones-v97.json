@@ -1,0 +1,84 @@
+{
+ "generado_por": "scripts/predicciones-v97.py",
+ "ronda": 97,
+ "fecha": "2026-11-14",
+ "base": "v4.3.14 (e243854)",
+ "regla": "R72 · la construccion ciega se demuestra, no se declara: el sello va sellado antes de medir",
+ "sello_antes_de_medir": true,
+ "serializacion_del_sello": "json.dumps(predicciones, ensure_ascii=False, sort_keys=True, separators=(',', ':'))",
+ "como_se_recalcula": ".venv/Scripts/python.exe scripts/predicciones-v97.py --verifica",
+ "que_cubre_el_sello": "la lista `predicciones` entera; NO cubre `medido`, `veredicto` ni `donde`, que se rellenan despues y romperian el sello si entraran",
+ "predicciones": [
+  {
+   "id": "P1",
+   "que": "el eje da +1.636 con 17 de 22 y +1.909 con 18 de 22, y ninguna de las dos cifras necesita una generacion",
+   "criterio": "fuera de banda (|delta - 1.636| > 0.001 o |delta - 1.909| > 0.001) -> la formula del eje o `discordantes` estan mal y H1 se retira",
+   "comando": ".venv/Scripts/python.exe -c \"print(round(69.27+(17/22-0.5)*6,4), round(69.27+(18/22-0.5)*6,4))\"",
+   "esperado": "70.9064 71.1791",
+   "medido": false,
+   "veredicto": null,
+   "donde": null
+  },
+  {
+   "id": "P2",
+   "que": "una composicion no destructiva preserva >= 55 de los 58 aciertos del pool",
+   "criterio": "< 45 -> el mecanismo sigue destruyendo y se publica como tal",
+   "comando": ".venv/Scripts/python.exe -c \"import json;d=json.load(open('examples/preservacion-v97.json'));print(d['aciertos_del_pool'], d['aciertos_de_la_composicion'])\"",
+   "esperado": "aciertos_de_la_composicion >= 55 sobre 58",
+   "medido": false,
+   "veredicto": null,
+   "donde": null
+  },
+  {
+   "id": "P3",
+   "que": "esa composicion convierte >= 7 de las 11 tareas que solo acierta el router",
+   "criterio": "< 3 -> preservar no basta y la ruta A se cierra `falsado` con su tabla (R174)",
+   "comando": ".venv/Scripts/python.exe -c \"import json;d=json.load(open('examples/preservacion-v97.json'));print(d['creados'])\"",
+   "esperado": "creados >= 7",
+   "medido": false,
+   "veredicto": null,
+   "donde": null
+  },
+  {
+   "id": "P4",
+   "que": "los tokens de esa composicion suben <= +15 % sobre la ablacion",
+   "criterio": "> +30 % -> gana por escribir mas, que es la ronda 95 otra vez, y no se cablea (R164)",
+   "comando": ".venv/Scripts/python.exe -c \"import json;d=json.load(open('examples/preservacion-v97.json'));print(d['tokens_relativos'])\"",
+   "esperado": "tokens_relativos <= 1.15",
+   "medido": false,
+   "veredicto": null,
+   "donde": null
+  },
+  {
+   "id": "P5",
+   "que": "el pool tiene modelos_distintos >= 2",
+   "criterio": "== 1 -> el pool es homogeneo, el intersticio no puede reclamarse (R173.3) y la ruta B pasa a exigir un modelo",
+   "comando": ".venv/Scripts/python.exe -c \"import json;d=json.load(open('examples/pool-v97.json'));print(d['modelos_distintos'], d['pool_homogeneo'])\"",
+   "esperado": "modelos_distintos >= 2",
+   "medido": false,
+   "veredicto": null,
+   "donde": null
+  },
+  {
+   "id": "P6",
+   "que": "la capacidad cierra < 70.92 y NO se emite v4.4.0",
+   "criterio": ">= 70.92 -> si hay minor y R38 se cumple",
+   "comando": ".venv/Scripts/python.exe scripts/compute-capacity.py --json",
+   "esperado": "capacidad < 70.92",
+   "medido": false,
+   "veredicto": null,
+   "donde": null
+  },
+  {
+   "id": "P7",
+   "que": "un lote de traduccion con multiconjunto de numeros identico",
+   "criterio": "si difiere -> el lote se revierte y se publica (R170.3)",
+   "comando": ".venv/Scripts/python.exe scripts/cuenta-numeros-v96.py --compara <antes> <despues>",
+   "esperado": "multiconjunto_identico: true",
+   "medido": false,
+   "veredicto": null,
+   "donde": null
+  }
+ ],
+ "sello_sha256": "909256ed259905fd3b904caae2ed6bbdb66eb049a5dd8b3fcd11a203d051d0ab"
+}

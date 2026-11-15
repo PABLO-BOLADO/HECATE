@@ -1,0 +1,981 @@
+{
+ "ronda": 97,
+ "base": "v4.3.14 (e243854)",
+ "tickets_declarados": 82,
+ "fases_declaradas": 9,
+ "reparto_declarado_en_el_prompt": [
+  8,
+  8,
+  12,
+  10,
+  10,
+  10,
+  8,
+  8,
+  8
+ ],
+ "reparto_contado_en_el_libro": [
+  8,
+  8,
+  12,
+  10,
+  10,
+  10,
+  8,
+  8,
+  8
+ ],
+ "presupuesto_declarado": 460,
+ "generaciones_por_fase": 420,
+ "margen_declarado": 40,
+ "nota_de_estados": "Los tickets y las fases no empezados usan `abierto`, no `pendiente`: R131 prohibe `pendiente`. Al cerrar, `cerrado` si la hipotesis se confirmo, `falsado` si se midio y no, `propuesta_con_ADR` si no se ejecuto. R51: los tres con su tabla o sus campos.",
+ "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige.",
+ "nota_hallazgo_ledger": "El §6 y el T3 del prompt 97 mandan `estado-ronda.py --iniciar 97 --fases 10 --tickets 86`. Ese script es de SOLO LECTURA y no acepta escritura: es la CUARTA ronda con el mismo comando inexistente (94, 95, 96, 97). El generador generico que la ronda 96 dejo en el arbol, `scripts/inicia-ledger.py`, sirve anadiendo el plan como dato y ya no clava el sufijo del acta de la ronda anterior.",
+ "nota_de_conteo": "El prompt declara 86 tickets y 10 fases (cabecera del §7, linea de cierre y §0.3), y su reparto escrito `8+8+12+10+10+10+8+8+6+6 = 86` es correcto sobre fases que NO estan escritas: las escritas son nueve (0 a 8) y sus rangos T1-T82 suman 82. Los dos ultimos sumandos (6 + 6) se fundieron en una fase 8 de ocho tickets. Gana el arbol: `tickets_declarados` 82 y `fases_declaradas` 9. Cuarto prompt seguido con el mismo defecto (94, 95, 96, 97). Documentado en docs/operations/desacuerdo-p97.md §2.",
+ "nota_de_horas": "El §7 declara 42 h y el T81 manda comparar contra 42, pero las nueve cabeceras de fase suman 59 h (5+4+10+8+7+9+5+6+5) y 42 no sale de ellas: 42 = 82 x 0,51, mientras que el factor que el mismo parrafo declara es 0,20. La ronda 96 sumo las cabeceras ([7,6,14,12,12,8,6,7,6] = 78) y esa es la serie contra la que se compara. `est_h` suma 59 y las dos cifras declaradas se publican al lado. Desacuerdo-p97 §3.",
+ "est_h_suma_de_las_cabeceras": 59,
+ "siguiente_fase": 1,
+ "cerrada": false,
+ "fases": [
+  {
+   "id": 0,
+   "titulo": "Fase 0 · La base, la puerta y el contador",
+   "tickets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8"
+   ],
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v97.md",
+   "verificado_con": "python scripts/check-fase.py 0",
+   "est_h": 5,
+   "real_h": 0.4,
+   "generaciones": 0,
+   "sha": "",
+   "nota": "el ledger declara 9 fases y 82 tickets: el reparto de 86 del prompt suma sobre dos fases que no estan escritas (desacuerdo-p97 2)"
+  },
+  {
+   "id": 1,
+   "titulo": "Fase 1 · H1 · la aritmetica, con su errata",
+   "tickets": [
+    "T9",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v97.md",
+   "verificado_con": "python scripts/check-fase.py 1",
+   "est_h": 4,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  },
+  {
+   "id": 2,
+   "titulo": "Fase 2 · H2 · la composicion que no destruye",
+   "tickets": [
+    "T17",
+    "T18",
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26",
+    "T27",
+    "T28"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "verificado_con": "python scripts/check-fase.py 2",
+   "est_h": 10,
+   "real_h": null,
+   "generaciones": 280,
+   "sha": ""
+  },
+  {
+   "id": 3,
+   "titulo": "Fase 3 · H3 · el pool, por primera vez",
+   "tickets": [
+    "T29",
+    "T30",
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T37",
+    "T38"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "verificado_con": "python scripts/check-fase.py 3",
+   "est_h": 8,
+   "real_h": null,
+   "generaciones": 140,
+   "sha": ""
+  },
+  {
+   "id": 4,
+   "titulo": "Fase 4 · La decision con fecha",
+   "tickets": [
+    "T39",
+    "T40",
+    "T41",
+    "T42",
+    "T43",
+    "T44",
+    "T45",
+    "T46",
+    "T47",
+    "T48"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "verificado_con": "python scripts/check-fase.py 4",
+   "est_h": 7,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  },
+  {
+   "id": 5,
+   "titulo": "Fase 5 · La traduccion: un lote, entero",
+   "tickets": [
+    "T49",
+    "T50",
+    "T51",
+    "T52",
+    "T53",
+    "T54",
+    "T55",
+    "T56",
+    "T57",
+    "T58"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "verificado_con": "python scripts/check-fase.py 5",
+   "est_h": 9,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  },
+  {
+   "id": 6,
+   "titulo": "Fase 6 · Los ejes y la capacidad",
+   "tickets": [
+    "T59",
+    "T60",
+    "T61",
+    "T62",
+    "T63",
+    "T64",
+    "T65",
+    "T66"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v97.md",
+   "verificado_con": "python scripts/check-fase.py 6",
+   "est_h": 5,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  },
+  {
+   "id": 7,
+   "titulo": "Fase 7 · La cascada y el release",
+   "tickets": [
+    "T67",
+    "T68",
+    "T69",
+    "T70",
+    "T71",
+    "T72",
+    "T73",
+    "T74"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-7-closures-v97.md",
+   "verificado_con": "python scripts/check-fase.py 7",
+   "est_h": 6,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  },
+  {
+   "id": 8,
+   "titulo": "Fase 8 · La deuda y el cierre",
+   "tickets": [
+    "T75",
+    "T76",
+    "T77",
+    "T78",
+    "T79",
+    "T80",
+    "T81",
+    "T82"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-8-closures-v97.md",
+   "verificado_con": "python scripts/check-fase.py 8",
+   "est_h": 5,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  }
+ ],
+ "tickets": [
+  {
+   "id": "T1",
+   "fase": 0,
+   "titulo": "Baseline con las trece cifras y los tres hechos demostrados",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v97.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T2",
+   "fase": 0,
+   "titulo": "Los tres hechos, con su comando",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v97.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T3",
+   "fase": 0,
+   "titulo": "El libro de obra de la ronda 97",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v97.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T4",
+   "fase": 0,
+   "titulo": "Enumerar las 171 reglas y contrastarlas",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v97.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T5",
+   "fase": 0,
+   "titulo": "Las siete predicciones, selladas antes de medir",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v97.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T6",
+   "fase": 0,
+   "titulo": "`preflight.sh` en verde, cronometrado y sabiendo fallar",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v97.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T7",
+   "fase": 0,
+   "titulo": "El contador de reglas sube en uno, demostrado",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v97.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T8",
+   "fase": 0,
+   "titulo": "ADR 0223 · la aritmetica del minor y las dos rutas",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v97.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T9",
+   "fase": 1,
+   "titulo": "La tabla del eje, ejecutada de 11 a 22 victorias",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v97.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T10",
+   "fase": 1,
+   "titulo": "La errata del traspaso 96, publicada con su precio",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v97.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T11",
+   "fase": 1,
+   "titulo": "El criterio de cierre de la ronda, escrito: 18 de 22",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v97.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T12",
+   "fase": 1,
+   "titulo": "`rutas-v97.md` con las cuatro rutas (R174)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v97.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T13",
+   "fase": 1,
+   "titulo": "R174 en `check-rules.py`, con su rojo",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v97.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T14",
+   "fase": 1,
+   "titulo": "Los margenes con su unidad, re-verificados (R168)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v97.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T15",
+   "fase": 1,
+   "titulo": "`audit-tickets.py` sin huerfanos",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v97.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T16",
+   "fase": 1,
+   "titulo": "El tablero ordenado por margen real y disponibilidad (R135)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v97.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T17",
+   "fase": 2,
+   "titulo": "El analisis de las 11 victorias del tejido y las 11 del router",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T18",
+   "fase": 2,
+   "titulo": "El diagnostico de la destruccion (R97)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T19",
+   "fase": 2,
+   "titulo": "La hipotesis de conversion, declarada antes de codificar",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T20",
+   "fase": 2,
+   "titulo": "La ablacion, definida antes de medir (R106/R169)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T21",
+   "fase": 2,
+   "titulo": "Sellar el volcado y los dos bancos antes de medir (R72)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T22",
+   "fase": 2,
+   "titulo": "La linea base reproducida sobre las 140",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T23",
+   "fase": 2,
+   "titulo": "La composicion no destructiva en `agregacion.py`",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T24",
+   "fase": 2,
+   "titulo": "Medirla sobre las 140",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T25",
+   "fase": 2,
+   "titulo": "La ablacion medida (R106)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T26",
+   "fase": 2,
+   "titulo": "`examples/preservacion-v97.json` (R172)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T27",
+   "fase": 2,
+   "titulo": "Contrastar P2, P3 y P4, cada una con su cifra",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T28",
+   "fase": 2,
+   "titulo": "R172 en `check-rules.py`, con su rojo",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v97.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.83
+  },
+  {
+   "id": "T29",
+   "fase": 3,
+   "titulo": "El inventario del pool, con su tabla (R173)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T30",
+   "fase": 3,
+   "titulo": "¿Es homogeneo? La cifra y la consecuencia",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T31",
+   "fase": 3,
+   "titulo": "El techo del eje, publicado junto al pool",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T32",
+   "fase": 3,
+   "titulo": "Que modelo anadiria heterogeneidad, con su tamano en disco",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T33",
+   "fase": 3,
+   "titulo": "El candidato sobre las 140, si existe en disco",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T34",
+   "fase": 3,
+   "titulo": "¿El candidato resuelve tareas que ninguno resuelve?",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T35",
+   "fase": 3,
+   "titulo": "Contrastar P5",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T36",
+   "fase": 3,
+   "titulo": "`examples/pool-v97.json` (R173)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T37",
+   "fase": 3,
+   "titulo": "R173 en `check-rules.py`, con su rojo",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T38",
+   "fase": 3,
+   "titulo": "El presupuesto ejecutado de la fase (R166)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v97.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T39",
+   "fase": 4,
+   "titulo": "Las dos condiciones, con la cifra de esta ronda (R171)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T40",
+   "fase": 4,
+   "titulo": "Lo que la compra NO desbloquea",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T41",
+   "fase": 4,
+   "titulo": "El estado de la ruta A al cerrar la fase 2",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T42",
+   "fase": 4,
+   "titulo": "El estado de la ruta B",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T43",
+   "fase": 4,
+   "titulo": "La hoja ciega de `creatividad`, emitida y sellada (R125)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T44",
+   "fase": 4,
+   "titulo": "Lo que el eje daria con las 71 sin resolver resueltas",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T45",
+   "fase": 4,
+   "titulo": "`examples/dos-condiciones-v97.json`",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T46",
+   "fase": 4,
+   "titulo": "R174 aplicada: la decision que se eleva",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T47",
+   "fase": 4,
+   "titulo": "ADR 0224 · la ruta de software se cierra o se extiende, con fecha",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T48",
+   "fase": 4,
+   "titulo": "El backlog en 15 o menos, con dueno, fecha y criterio",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.7
+  },
+  {
+   "id": "T49",
+   "fase": 5,
+   "titulo": "El censo actualizado (R170)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T50",
+   "fase": 5,
+   "titulo": "El coste real de los cinco lotes",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T51",
+   "fase": 5,
+   "titulo": "El lote 1, elegido por valor para un lector externo",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T52",
+   "fase": 5,
+   "titulo": "El extractor de numeros del lote, antes de traducir",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T53",
+   "fase": 5,
+   "titulo": "Traducir el ADR 0217 con el multiconjunto identico",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T54",
+   "fase": 5,
+   "titulo": "Traducir el ADR 0218 con el multiconjunto identico",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T55",
+   "fase": 5,
+   "titulo": "Traducir el README de operaciones",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T56",
+   "fase": 5,
+   "titulo": "Los checks con literales en espanol, probados en rojo",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T57",
+   "fase": 5,
+   "titulo": "El recuento de comprobaciones antes y despues",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T58",
+   "fase": 5,
+   "titulo": "ADR 0225 · la traduccion medida, no prometida",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v97.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.9
+  },
+  {
+   "id": "T59",
+   "fase": 6,
+   "titulo": "El eje con su resolucion nueva",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v97.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T60",
+   "fase": 6,
+   "titulo": "Los cuatro ejes en una tabla",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v97.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T61",
+   "fase": 6,
+   "titulo": "Sigma de pasos minimos, recalculada",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v97.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T62",
+   "fase": 6,
+   "titulo": "La capacidad con su doble delta (R103)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v97.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T63",
+   "fase": 6,
+   "titulo": "La comparacion sobre la interseccion, no sobre el total",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v97.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T64",
+   "fase": 6,
+   "titulo": "`docs/operations/resolucion-ejes-v97.md`",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v97.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T65",
+   "fase": 6,
+   "titulo": "ADR 0226 · el estado de la manifestacion, sin artefacto global",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v97.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T66",
+   "fase": 6,
+   "titulo": "`real-progress.md` con la cifra nueva",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v97.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T67",
+   "fase": 7,
+   "titulo": "La cascada, en el orden exacto y despues del ultimo documento",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-7-closures-v97.md",
+   "comando": "python scripts/check-fase.py 7",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T68",
+   "fase": 7,
+   "titulo": "Decision de release, con las dos delta",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-7-closures-v97.md",
+   "comando": "python scripts/check-fase.py 7",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T69",
+   "fase": 7,
+   "titulo": "ADR 0227 · decision de release, con las siete predicciones por fila",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-7-closures-v97.md",
+   "comando": "python scripts/check-fase.py 7",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T70",
+   "fase": 7,
+   "titulo": "Publicar las falsadas con su tabla (R108)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-7-closures-v97.md",
+   "comando": "python scripts/check-fase.py 7",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T71",
+   "fase": 7,
+   "titulo": "`docs/operations/prompt97-final.md`",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-7-closures-v97.md",
+   "comando": "python scripts/check-fase.py 7",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T72",
+   "fase": 7,
+   "titulo": "`check-fase.py 8` en verde",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-7-closures-v97.md",
+   "comando": "python scripts/check-fase.py 7",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T73",
+   "fase": 7,
+   "titulo": "La puerta desde el worktree, sobre el commit",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-7-closures-v97.md",
+   "comando": "python scripts/check-fase.py 7",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T74",
+   "fase": 7,
+   "titulo": "La etiqueta, despues de la puerta en verde",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-7-closures-v97.md",
+   "comando": "python scripts/check-fase.py 7",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T75",
+   "fase": 8,
+   "titulo": "`check-constancia.py` sobre la ronda 96",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-8-closures-v97.md",
+   "comando": "python scripts/check-fase.py 8",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T76",
+   "fase": 8,
+   "titulo": "La deuda del traspaso 96, una por una (las nueve)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-8-closures-v97.md",
+   "comando": "python scripts/check-fase.py 8",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T77",
+   "fase": 8,
+   "titulo": "Las etiquetas humanas: cuantas quedan (R125)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-8-closures-v97.md",
+   "comando": "python scripts/check-fase.py 8",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T78",
+   "fase": 8,
+   "titulo": "`audit-tickets.py` con cero huerfanos",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-8-closures-v97.md",
+   "comando": "python scripts/check-fase.py 8",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T79",
+   "fase": 8,
+   "titulo": "`docs/operations/reglas-que-gobiernan-v97.md` (R145)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-8-closures-v97.md",
+   "comando": "python scripts/check-fase.py 8",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T80",
+   "fase": 8,
+   "titulo": "El censo de idioma, otra vez",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-8-closures-v97.md",
+   "comando": "python scripts/check-fase.py 8",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T81",
+   "fase": 8,
+   "titulo": "El libro de obra en verde y las horas reales",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-8-closures-v97.md",
+   "comando": "python scripts/check-fase.py 8",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T82",
+   "fase": 8,
+   "titulo": "El traspaso, con generaciones declaradas y ejecutadas (R166)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-8-closures-v97.md",
+   "comando": "python scripts/check-fase.py 8",
+   "estimado_h": 0.62
+  }
+ ]
+}

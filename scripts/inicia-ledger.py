@@ -224,6 +224,193 @@ PLANES: dict[int, dict[str, object]] = {
             ),
         ],
     },
+    97: {
+        "base": "v4.3.14 (e243854)",
+        "sufijo": "v97",
+        "fases_declaradas": 9,
+        "tickets_declarados": 82,
+        "presupuesto_declarado": 460,
+        "margen_declarado": 40,
+        "reparto_declarado_en_el_prompt": [8, 8, 12, 10, 10, 10, 8, 8, 8],
+        "nota_de_conteo": (
+            "El prompt declara 86 tickets y 10 fases (cabecera del §7, linea de cierre y §0.3), y "
+            "su reparto escrito `8+8+12+10+10+10+8+8+6+6 = 86` es correcto sobre fases que NO "
+            "estan escritas: las escritas son nueve (0 a 8) y sus rangos T1-T82 suman 82. Los dos "
+            "ultimos sumandos (6 + 6) se fundieron en una fase 8 de ocho tickets. Gana el arbol: "
+            "`tickets_declarados` 82 y `fases_declaradas` 9. Cuarto prompt seguido con el mismo "
+            "defecto (94, 95, 96, 97). Documentado en docs/operations/desacuerdo-p97.md §2."
+        ),
+        "nota_de_horas": (
+            "El §7 declara 42 h y el T81 manda comparar contra 42, pero las nueve cabeceras de "
+            "fase suman 59 h (5+4+10+8+7+9+5+6+5) y 42 no sale de ellas: 42 = 82 x 0,51, mientras "
+            "que el factor que el mismo parrafo declara es 0,20. La ronda 96 sumo las cabeceras "
+            "([7,6,14,12,12,8,6,7,6] = 78) y esa es la serie contra la que se compara. `est_h` "
+            "suma 59 y las dos cifras declaradas se publican al lado. Desacuerdo-p97 §3."
+        ),
+        "nota_hallazgo_ledger": (
+            "El §6 y el T3 del prompt 97 mandan `estado-ronda.py --iniciar 97 --fases 10 "
+            "--tickets 86`. Ese script es de SOLO LECTURA y no acepta escritura: es la CUARTA "
+            "ronda con el mismo comando inexistente (94, 95, 96, 97). El generador generico que "
+            "la ronda 96 dejo en el arbol, `scripts/inicia-ledger.py`, sirve anadiendo el plan "
+            "como dato y ya no clava el sufijo del acta de la ronda anterior."
+        ),
+        "fases": [
+            (
+                0,
+                "La base, la puerta y el contador",
+                5,
+                0,
+                [
+                    "Baseline con las trece cifras y los tres hechos demostrados",
+                    "Los tres hechos, con su comando",
+                    "El libro de obra de la ronda 97",
+                    "Enumerar las 171 reglas y contrastarlas",
+                    "Las siete predicciones, selladas antes de medir",
+                    "`preflight.sh` en verde, cronometrado y sabiendo fallar",
+                    "El contador de reglas sube en uno, demostrado",
+                    "ADR 0223 · la aritmetica del minor y las dos rutas",
+                ],
+            ),
+            (
+                1,
+                "H1 · la aritmetica, con su errata",
+                4,
+                0,
+                [
+                    "La tabla del eje, ejecutada de 11 a 22 victorias",
+                    "La errata del traspaso 96, publicada con su precio",
+                    "El criterio de cierre de la ronda, escrito: 18 de 22",
+                    "`rutas-v97.md` con las cuatro rutas (R174)",
+                    "R174 en `check-rules.py`, con su rojo",
+                    "Los margenes con su unidad, re-verificados (R168)",
+                    "`audit-tickets.py` sin huerfanos",
+                    "El tablero ordenado por margen real y disponibilidad (R135)",
+                ],
+            ),
+            (
+                2,
+                "H2 · la composicion que no destruye",
+                10,
+                280,
+                [
+                    "El analisis de las 11 victorias del tejido y las 11 del router",
+                    "El diagnostico de la destruccion (R97)",
+                    "La hipotesis de conversion, declarada antes de codificar",
+                    "La ablacion, definida antes de medir (R106/R169)",
+                    "Sellar el volcado y los dos bancos antes de medir (R72)",
+                    "La linea base reproducida sobre las 140",
+                    "La composicion no destructiva en `agregacion.py`",
+                    "Medirla sobre las 140",
+                    "La ablacion medida (R106)",
+                    "`examples/preservacion-v97.json` (R172)",
+                    "Contrastar P2, P3 y P4, cada una con su cifra",
+                    "R172 en `check-rules.py`, con su rojo",
+                ],
+            ),
+            (
+                3,
+                "H3 · el pool, por primera vez",
+                8,
+                140,
+                [
+                    "El inventario del pool, con su tabla (R173)",
+                    "¿Es homogeneo? La cifra y la consecuencia",
+                    "El techo del eje, publicado junto al pool",
+                    "Que modelo anadiria heterogeneidad, con su tamano en disco",
+                    "El candidato sobre las 140, si existe en disco",
+                    "¿El candidato resuelve tareas que ninguno resuelve?",
+                    "Contrastar P5",
+                    "`examples/pool-v97.json` (R173)",
+                    "R173 en `check-rules.py`, con su rojo",
+                    "El presupuesto ejecutado de la fase (R166)",
+                ],
+            ),
+            (
+                4,
+                "La decision con fecha",
+                7,
+                0,
+                [
+                    "Las dos condiciones, con la cifra de esta ronda (R171)",
+                    "Lo que la compra NO desbloquea",
+                    "El estado de la ruta A al cerrar la fase 2",
+                    "El estado de la ruta B",
+                    "La hoja ciega de `creatividad`, emitida y sellada (R125)",
+                    "Lo que el eje daria con las 71 sin resolver resueltas",
+                    "`examples/dos-condiciones-v97.json`",
+                    "R174 aplicada: la decision que se eleva",
+                    "ADR 0224 · la ruta de software se cierra o se extiende, con fecha",
+                    "El backlog en 15 o menos, con dueno, fecha y criterio",
+                ],
+            ),
+            (
+                5,
+                "La traduccion: un lote, entero",
+                9,
+                0,
+                [
+                    "El censo actualizado (R170)",
+                    "El coste real de los cinco lotes",
+                    "El lote 1, elegido por valor para un lector externo",
+                    "El extractor de numeros del lote, antes de traducir",
+                    "Traducir el ADR 0217 con el multiconjunto identico",
+                    "Traducir el ADR 0218 con el multiconjunto identico",
+                    "Traducir el README de operaciones",
+                    "Los checks con literales en espanol, probados en rojo",
+                    "El recuento de comprobaciones antes y despues",
+                    "ADR 0225 · la traduccion medida, no prometida",
+                ],
+            ),
+            (
+                6,
+                "Los ejes y la capacidad",
+                5,
+                0,
+                [
+                    "El eje con su resolucion nueva",
+                    "Los cuatro ejes en una tabla",
+                    "Sigma de pasos minimos, recalculada",
+                    "La capacidad con su doble delta (R103)",
+                    "La comparacion sobre la interseccion, no sobre el total",
+                    "`docs/operations/resolucion-ejes-v97.md`",
+                    "ADR 0226 · el estado de la manifestacion, sin artefacto global",
+                    "`real-progress.md` con la cifra nueva",
+                ],
+            ),
+            (
+                7,
+                "La cascada y el release",
+                6,
+                0,
+                [
+                    "La cascada, en el orden exacto y despues del ultimo documento",
+                    "Decision de release, con las dos delta",
+                    "ADR 0227 · decision de release, con las siete predicciones por fila",
+                    "Publicar las falsadas con su tabla (R108)",
+                    "`docs/operations/prompt97-final.md`",
+                    "`check-fase.py 8` en verde",
+                    "La puerta desde el worktree, sobre el commit",
+                    "La etiqueta, despues de la puerta en verde",
+                ],
+            ),
+            (
+                8,
+                "La deuda y el cierre",
+                5,
+                0,
+                [
+                    "`check-constancia.py` sobre la ronda 96",
+                    "La deuda del traspaso 96, una por una (las nueve)",
+                    "Las etiquetas humanas: cuantas quedan (R125)",
+                    "`audit-tickets.py` con cero huerfanos",
+                    "`docs/operations/reglas-que-gobiernan-v97.md` (R145)",
+                    "El censo de idioma, otra vez",
+                    "El libro de obra en verde y las horas reales",
+                    "El traspaso, con generaciones declaradas y ejecutadas (R166)",
+                ],
+            ),
+        ],
+    },
 }
 
 
@@ -293,6 +480,11 @@ def main() -> int:
     margen = plan["margen_declarado"]
     reparto = [len(f[4]) for f in fases_plan]
 
+    # El nombre del acta viaja en el plan: la ronda 96 lo llevaba clavado en este bucle y una
+    # segunda ronda habria escrito actas con el sufijo de la anterior, que es un artefacto que
+    # existe y no se lee (R159).
+    sufijo = str(plan.get("sufijo", f"v{ronda}"))
+
     fases: list[dict[str, object]] = []
     tickets: list[dict[str, object]] = []
     contador = 0
@@ -308,7 +500,7 @@ def main() -> int:
                     "fase": fase,
                     "titulo": titulo_ticket,
                     "estado": "abierto",
-                    "artefacto": f"docs/operations/fase-{fase}-closures-v96.md",
+                    "artefacto": f"docs/operations/fase-{fase}-closures-{sufijo}.md",
                     "comando": f"python scripts/check-fase.py {fase}",
                     "estimado_h": round(est_h / len(titulos), 2),
                 }
@@ -319,7 +511,7 @@ def main() -> int:
                 "titulo": f"Fase {fase} · {titulo}",
                 "tickets": ids,
                 "estado": "abierto",
-                "artefacto": f"docs/operations/fase-{fase}-closures-v96.md",
+                "artefacto": f"docs/operations/fase-{fase}-closures-{sufijo}.md",
                 "verificado_con": f"python scripts/check-fase.py {fase}",
                 "est_h": est_h,
                 # R129 exige la clave en todas las fases; `None` declara "aun no medida", que es
@@ -358,6 +550,8 @@ def main() -> int:
         ),
         "nota_hallazgo_ledger": plan["nota_hallazgo_ledger"],
         "nota_de_conteo": plan["nota_de_conteo"],
+        "nota_de_horas": plan.get("nota_de_horas"),
+        "est_h_suma_de_las_cabeceras": sum(f[2] for f in fases_plan),
         "siguiente_fase": 0,
         "cerrada": False,
         "fases": fases,
