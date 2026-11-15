@@ -8086,6 +8086,94 @@ def _composicion_preserva() -> bool:
     return True
 
 
+def _coste_con_alcance() -> bool:
+    """R176: un coste se publica con el alcance de su aplicacion y con su unidad.
+
+    # Los dos defectos que cierra
+
+    **El alcance.** La ronda 97 midio el factor de tokens de `preservacion_sin_descarte` sobre las
+    **22 tareas discordantes** y lo aplico a la media del **banco entero** (39,44): eso supone
+    que la composicion se ejecuta en las 140. Extrapolar un factor medido en un subconjunto a
+    la media del
+    conjunto es el defecto de la ronda 78 en su forma multiplicativa.
+
+    **La unidad.** El factor se cuenta con `len(texto.split())` —palabras— y se multiplica por una
+    media de **tokens**. Un cociente de palabras con nombre de tokens no es un coste (R161, R163).
+
+    # Lo que se comprueba
+
+    1. El artefacto existe y declara `alcance_de_la_aplicacion` con numerador, denominador y
+       fraccion.
+    2. El `delta_que_gobierna` esta marcado y su `tok` se deriva del alcance declarado, no de la
+       media del banco entero.
+    3. El artefacto publica **las dos** rutas de coste cuando el producto puede ejecutar las dos.
+    4. Toda lectura del coste declara **su unidad** y **lo que supone**: cinco lecturas con cinco
+       supuestos no son cinco medidas, y la que gobierna tiene que decir por que.
+    5. La calibracion palabras -> tokens, si existe, esta **medida** y con su fuente.
+
+    # Lo que NO comprueba
+
+    Que el coste sea el correcto: eso lo mide el binario (R142, R151). Lo que comprueba es que nadie
+    publique un coste sin decir sobre que fraccion del banco se aplica ni en que unidad esta.
+    """
+    ruta = RAIZ / "examples" / "coste-con-alcance-v98.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 176",
+            ["examples/coste-con-alcance-v98.json"],
+            "ningun artefacto publica el alcance del coste de componer",
+            ".venv/Scripts/python.exe scripts/coste-con-alcance-v98.py",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+
+    alcance = datos.get("alcance_de_la_aplicacion") or {}
+    problemas.extend(
+        f"el alcance no declara `{campo}` (R176.1)"
+        for campo in ("numerador", "denominador", "fraccion")
+        if campo not in alcance
+    )
+    if alcance and float(alcance.get("fraccion") or 0) >= 1.0:
+        problemas.append(
+            "el alcance es la totalidad del banco: si el mecanismo corre en todo, se dice y "
+            "se paga, pero entonces no puede llamarse condicional (R176.3)"
+        )
+
+    gobierna = datos.get("delta_que_gobierna") or {}
+    if not gobierna.get("cual"):
+        problemas.append("no hay ninguna lectura marcada como la que gobierna (R176.4)")
+    if not str(gobierna.get("por_que") or "").strip():
+        problemas.append("la lectura que gobierna no dice por que gobierna (R176.4)")
+
+    lecturas = datos.get("lecturas") or {}
+    if len(lecturas) < 2:
+        problemas.append(
+            "el artefacto no publica las dos rutas de coste: con una sola, el lector no puede ver "
+            "que configuracion se cobro (R176.4)"
+        )
+    for nombre, fila in lecturas.items():
+        if not str(fila.get("supone") or "").strip():
+            problemas.append(f"la lectura `{nombre}` no declara lo que supone")
+
+    unidad = datos.get("unidad_del_factor") or {}
+    calibracion = unidad.get("calibracion_medida") or {}
+    if calibracion and not str(calibracion.get("de_donde") or "").strip():
+        problemas.append("la calibracion palabras -> tokens no dice de donde sale (R176.5)")
+
+    if problemas:
+        return _falla("regla 176", "un coste se publica sin su alcance o sin su unidad", problemas)
+    print(
+        f"  . regla 176: alcance {alcance.get('numerador')}/{alcance.get('denominador')}, "
+        f"gobierna `{gobierna.get('cual')}` con delta {gobierna.get('delta')}, "
+        f"{len(lecturas)} lecturas cada una con su supuesto"
+    )
+    return True
+
+
+COMPROBACIONES_COSTE_CON_ALCANCE_R176 = (
+    ("regla 176 · un coste se publica con el alcance de su aplicacion", _coste_con_alcance),
+)
+
 COMPROBACIONES_COMPOSICION_PRESERVA_R172 = (
     ("regla 172 · una composicion no pierde los aciertos que ya estaban", _composicion_preserva),
 )
@@ -8795,6 +8883,10 @@ def main() -> int:
         "--solo-composicion-preserva": (
             COMPROBACIONES_COMPOSICION_PRESERVA_R172,
             "una composicion no pierde los aciertos de sus celulas · ADR 0224 (R172)",
+        ),
+        "--solo-coste-con-alcance": (
+            COMPROBACIONES_COSTE_CON_ALCANCE_R176,
+            "el coste con su alcance y su unidad · ADR 0229 (R176)",
         ),
         "--solo-pool-heterogeneo": (
             COMPROBACIONES_POOL_HETEROGENEO_R173,

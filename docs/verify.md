@@ -58,9 +58,9 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 
 **Ciento cincuenta y un pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **152 / 147 / 145 / 140**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **153 / 148 / 146 / 141**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `152 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `153 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -381,8 +381,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **147**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **145**. Con los dos a `1`, quedan **140** (152 − 5 − 7, derivado desde la ronda 90). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **148**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **146**. Con los dos a `1`, quedan **141** (153 − 5 − 7, derivado desde la ronda 90). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

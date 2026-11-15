@@ -36,7 +36,7 @@
  "nota_de_conteo": "El prompt declara 84 tickets y 10 fases, y su reparto `8+8+12+10+8+8+8+8+8+6` suma 84 sobre diez fases escritas (0 a 9, rangos T1-T84). Es el primer prompt en cuatro rondas cuyo reparto cuadra con las fases que trae: la ronda 97 declaro 86 sobre nueve fases. Se comprueba, no se cree: `_validar()` aborta si el reparto no suma.",
  "nota_de_horas": "El §7 declara 52 h `ya con el factor aplicado` y el §10 suma 61 h (5+6+8+10+6+5+6+5+6+4). Ninguna de las dos sale del factor que el mismo parrafo declara: 84 x 0,21 = 17,6 h. Gana la tabla, que si es una suma: `est_h` total 61. Desacuerdo-p98 §4 (D1).",
  "est_h_suma_de_las_cabeceras": 61,
- "siguiente_fase": 1,
+ "siguiente_fase": 2,
  "cerrada": false,
  "fases": [
   {
@@ -73,11 +73,11 @@
     "T15",
     "T16"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v98.md",
    "verificado_con": "python scripts/check-fase.py 1",
    "est_h": 6,
-   "real_h": null,
+   "real_h": 0.16,
    "generaciones": 0,
    "sha": ""
   },
@@ -331,8 +331,8 @@
    "id": "T9",
    "fase": 1,
    "titulo": "Los tokens, tarea por tarea, en las dos rutas",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v98.md",
+   "estado": "cerrado",
+   "artefacto": "examples/coste-con-alcance-v98.json",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
@@ -340,8 +340,8 @@
    "id": "T10",
    "fase": 1,
    "titulo": "Las dos cuentas, ejecutadas",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v98.md",
+   "estado": "cerrado",
+   "artefacto": "examples/coste-con-alcance-v98.json",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
@@ -349,8 +349,8 @@
    "id": "T11",
    "fase": 1,
    "titulo": "El campo `alcance_de_la_aplicacion` en los artefactos (R176)",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v98.md",
+   "estado": "cerrado",
+   "artefacto": "examples/coste-con-alcance-v98.json",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
@@ -358,8 +358,8 @@
    "id": "T12",
    "fase": 1,
    "titulo": "La comprobacion `--solo-coste-con-alcance`, y su rojo",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v98.md",
+   "estado": "cerrado",
+   "artefacto": "scripts/check-rules.py",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
@@ -367,8 +367,8 @@
    "id": "T13",
    "fase": 1,
    "titulo": "La errata del 69,9970",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v98.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/errata-alcance-v98.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
@@ -376,8 +376,8 @@
    "id": "T14",
    "fase": 1,
    "titulo": "La tabla de 11 a 22 victorias, con el coste condicional",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v98.md",
+   "estado": "cerrado",
+   "artefacto": "examples/coste-con-alcance-v98.json",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
@@ -385,8 +385,8 @@
    "id": "T15",
    "fase": 1,
    "titulo": "El umbral `tok <= 51,03`, con su margen",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v98.md",
+   "estado": "cerrado",
+   "artefacto": "examples/coste-con-alcance-v98.json",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
@@ -394,8 +394,8 @@
    "id": "T16",
    "fase": 1,
    "titulo": "`margenes-v98.json` con los 25 items y su disponibilidad",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v98.md",
+   "estado": "cerrado",
+   "artefacto": "examples/margenes-v98.json",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.75
   },
@@ -1012,6 +1012,6 @@
    "estimado_h": 0.67
   }
  ],
- "real_h_medido_en_git": 0.68,
- "nota_de_horas_reales": "`real_h` de cada fase es el tiempo transcurrido entre los commits que la cierran, con un techo de 3 h por intervalo (dos corridas de `verify.sh` son ~1,5 h). Se deriva con `python scripts/cierra-fase-v98.py <fase>`; el transcurrido sin topar es 0.68 h y no se esconde."
+ "real_h_medido_en_git": 0.84,
+ "nota_de_horas_reales": "`real_h` de cada fase es el tiempo transcurrido entre los commits que la cierran, con un techo de 3 h por intervalo (dos corridas de `verify.sh` son ~1,5 h). Se deriva con `python scripts/cierra-fase-v98.py <fase>`; el transcurrido sin topar es 0.69 h y no se esconde."
 }

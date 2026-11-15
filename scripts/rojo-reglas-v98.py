@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Demuestra que cada regla nueva de la ronda 98 sabe fallar, y restaura (R1, R176-R178).
+
+# Por que existe
+
+Una comprobacion que no se ha visto en rojo no es una comprobacion: es una linea que devuelve
+`True`. Cada ronda desde la 87 paga un script como este, y siempre encuentra algo — la ronda 96
+descubrio que su check de idioma **solo miraba tildes** porque su propio rojo de prosa sin tildes
+seguia en verde.
+
+# Como funciona
+
+Cada caso **rompe** un artefacto (o un documento), ejecuta la bandera de su regla, comprueba que el
+codigo de salida **no** es cero, y restaura el original **en bytes** dentro de un `finally`. Una
+restauracion que devuelve CRLF deja el fichero modificado sin que cambie un caracter (ADR 0031).
+
+Uso::
+
+    .venv/Scripts/python.exe scripts/rojo-reglas-v98.py
+    .venv/Scripts/python.exe scripts/rojo-reglas-v98.py --solo-coste-con-alcance
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import subprocess
+import sys
+from collections.abc import Callable
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+PY = sys.executable
+
+COSTE = RAIZ / "examples" / "coste-con-alcance-v98.json"
+
+
+def corre(bandera: str) -> tuple[int, str]:
+    """Ejecuta una bandera de `check-rules.py` y devuelve `(codigo, ultima linea util)`."""
+    resultado = subprocess.run(
+        [PY, str(RAIZ / "scripts" / "check-rules.py"), bandera],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(RAIZ),
+        check=False,
+    )
+    lineas = [ln for ln in (resultado.stdout + resultado.stderr).splitlines() if ln.strip()]
+    return resultado.returncode, (lineas[-1] if lineas else "(sin salida)")
+
+
+def rojo_de_artefacto(
+    ruta: pathlib.Path, bandera: str, etiqueta: str, mutar: Callable[[dict], None]
+) -> bool:
+    """Aplica `mutar` a un artefacto JSON, comprueba que la regla lo caza y restaura.
+
+    La restauracion va en un `finally` y en bytes: una restauracion que devuelve CRLF deja el
+    fichero «modificado» sin que cambie un solo caracter.
+    """
+    if not ruta.is_file():
+        print(f"  x {etiqueta}: falta {ruta.relative_to(RAIZ)}")
+        return False
+    original = ruta.read_bytes()
+    datos = json.loads(original)
+    mutar(datos)
+    ruta.write_text(
+        json.dumps(datos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
+    try:
+        codigo, cola = corre(bandera)
+    finally:
+        ruta.write_bytes(original)
+    if ruta.read_bytes() != original:
+        print(f"  x {etiqueta}: el artefacto NO se restauro byte a byte")
+        return False
+    correcto = codigo != 0
+    print(f"  {'ok' if correcto else 'FALLO'} {etiqueta}: rojo (rc={codigo}) y restaurado")
+    if correcto:
+        print(f"     {cola}")
+    return correcto
+
+
+# --- R176 · el coste con su alcance y su unidad ------------------------------------------------
+
+
+def _sin_alcance(datos: dict) -> None:
+    datos.pop("alcance_de_la_aplicacion", None)
+
+
+def _alcance_total(datos: dict) -> None:
+    datos["alcance_de_la_aplicacion"] = {"numerador": 140, "denominador": 140, "fraccion": 1.0}
+
+
+def _sin_lectura_que_gobierna(datos: dict) -> None:
+    datos["delta_que_gobierna"] = {"delta": -0.3}
+
+
+def _gobierna_sin_por_que(datos: dict) -> None:
+    datos["delta_que_gobierna"]["por_que"] = ""
+
+
+def _una_sola_ruta(datos: dict) -> None:
+    datos["lecturas"] = {"uniforme_ronda_97": datos["lecturas"]["uniforme_ronda_97"]}
+
+
+def _lectura_sin_supuesto(datos: dict) -> None:
+    datos["lecturas"]["consistente_por_palabras"]["supone"] = ""
+
+
+def _calibracion_sin_fuente(datos: dict) -> None:
+    datos["unidad_del_factor"]["calibracion_medida"]["de_donde"] = ""
+
+
+CASOS_R176: list[tuple[str, Callable[[dict], None]]] = [
+    ("quitar el alcance de la aplicacion", _sin_alcance),
+    ("declarar alcance total y llamarlo condicional", _alcance_total),
+    ("no marcar cual lectura gobierna", _sin_lectura_que_gobierna),
+    ("la que gobierna sin decir por que", _gobierna_sin_por_que),
+    ("publicar una sola ruta de coste", _una_sola_ruta),
+    ("una lectura sin declarar lo que supone", _lectura_sin_supuesto),
+    ("la calibracion sin su fuente", _calibracion_sin_fuente),
+]
+
+
+def main() -> int:
+    # La salida de `check-rules.py` trae acentos y el terminal de Windows usa cp1252: sin esto, el
+    # script muere imprimiendo un rojo que **si** se cazo. Un rojo que no se puede imprimir no se
+    # puede demostrar.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    solo = next((a for a in sys.argv[1:] if a.startswith("--solo-")), None)
+
+    print("=== ROJO DE R176 · el coste con su alcance y su unidad ===")
+    resultados: list[bool] = []
+    for etiqueta, mutar in CASOS_R176:
+        if solo and solo != "--solo-coste-con-alcance":
+            continue
+        resultados.append(rojo_de_artefacto(COSTE, "--solo-coste-con-alcance", etiqueta, mutar))
+
+    codigo, cola = corre("--solo-coste-con-alcance")
+    print(f"\ntras restaurar: rc={codigo}")
+    print(f"  {cola}")
+    resultados.append(codigo == 0)
+
+    total = sum(1 for _ in CASOS_R176) if not solo else len(resultados) - 1
+    if all(resultados):
+        print(f"\n{total} rojos demostrados y restaurados; la regla vuelve a estar en verde")
+        return 0
+    print(f"\n{total} rojos intentados y alguno NO se cazo: la puerta tiene un hueco")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

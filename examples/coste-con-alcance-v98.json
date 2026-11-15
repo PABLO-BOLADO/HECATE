@@ -1,0 +1,178 @@
+{
+ "generado_por": "scripts/coste-con-alcance-v98.py",
+ "ronda": 98,
+ "reglas": [
+  "R133",
+  "R142",
+  "R158",
+  "R161",
+  "R163",
+  "R176"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "por_que_cero_generaciones": "lee los tokens de las 840 respuestas del volcado y la media del instrumento v94; no pregunta nada a ningun modelo (R138)",
+ "mecanismo": "preservacion_sin_descarte",
+ "alcance_de_la_aplicacion": {
+  "numerador": 22,
+  "denominador": 140,
+  "fraccion": 0.1571,
+  "que_es": "las tareas donde las celulas discrepan y por tanto hay algo que componer. En las 118 restantes el producto devuelve la mejor respuesta unica a su coste de siempre"
+ },
+ "unidad_del_factor": {
+  "lo_que_el_artefacto_de_la_97_mide": "palabras",
+  "como_se_ve": "`_mide_estrategia()` hace `tokens += len(texto.split())`, que cuenta palabras del texto de salida; 298 y 1468 se reproducen exactos asi, y no como tokens",
+  "lo_que_la_formula_usa": "tokens: `estado = 15 / tok` y `15 / 39,44 = 0,380325`",
+  "calibracion_medida": {
+   "tokens_por_palabra": 1.7456,
+   "de_donde": "suma de `tokens` del volcado / suma de palabras de las respuestas, sobre las 840 filas",
+   "media_de_tokens_de_las_3_consultadas": 169.8
+  },
+  "consecuencia": "un cociente de palabras con nombre de tokens multiplicado por una media de tokens no es un coste: es un numero con dos unidades (R161, R163)"
+ },
+ "tokens": {
+  "de_las_118_al_instrumento": 4653.9,
+  "de_las_22_con_la_ablacion": 867.7,
+  "de_las_22_compuestas_por_palabras": 2562.5,
+  "de_las_22_compuestas_por_celdas": 3735.6,
+  "palabras_de_las_22_con_la_composicion": 1468.0,
+  "factor_publicado_por_la_97": 4.9262
+ },
+ "lecturas": {
+  "uniforme_ronda_97": {
+   "tok": 194.289,
+   "supone": "que el cociente de palabras de las 22 se aplica a la media de tokens de las 140: mezcla la unidad y el alcance a la vez",
+   "delta": -0.9094,
+   "capacidad_17": 69.997,
+   "capacidad_18": 70.2697,
+   "cruza_17": false,
+   "cruza_18": false
+  },
+  "prompt_98_tal_cual": {
+   "tok": 47.797,
+   "supone": "que se pueden restar 298 palabras de 5 521,6 tokens y sumar 1 468 palabras al resultado: dos errores de unidad que se compensan en parte",
+   "delta": -0.1995,
+   "capacidad_17": 70.7069,
+   "capacidad_18": 70.9796,
+   "cruza_17": false,
+   "cruza_18": true
+  },
+  "incremental_sobre_el_instrumento": {
+   "tok": 54.028,
+   "supone": "que el banco cuesta lo que el instrumento dice (39,44 tok/tarea) y que a esas 22 tareas se les cobra solo lo que la composicion anade",
+   "delta": -0.3081,
+   "capacidad_17": 70.5983,
+   "capacidad_18": 70.871,
+   "cruza_17": false,
+   "cruza_18": false
+  },
+  "consistente_por_palabras": {
+   "tok": 51.546,
+   "supone": "una sola unidad: las 22 compuestas se llevan a tokens con la calibracion del volcado (1,7456 tokens por palabra)",
+   "delta": -0.268,
+   "capacidad_17": 70.6384,
+   "capacidad_18": 70.9111,
+   "cruza_17": false,
+   "cruza_18": false
+  },
+  "consistente_por_celdas": {
+   "tok": 59.925,
+   "supone": "una sola unidad y la otra punta: la composicion arrastra el contenido de las tres celdas consultadas, que el volcado mide tarea a tarea",
+   "delta": -0.39,
+   "capacidad_17": 70.5163,
+   "capacidad_18": 70.7891,
+   "cruza_17": false,
+   "cruza_18": false
+  }
+ },
+ "delta_que_gobierna": {
+  "cual": "incremental_sobre_el_instrumento",
+  "delta": -0.3081,
+  "por_que": "es la que conserva la linea base del instrumento (39,44 tok por tarea, que es de donde sale el estado 0,3803 de la formula) y cobra solo lo que la composicion anade sobre las 22. No mezcla unidades y no extrapola el coste de componer a las tareas donde no compone"
+ },
+ "umbral_de_tokens": {
+  "victorias": 18,
+  "delta_eje_de_18": 1.9091,
+  "falta_para_el_objetivo": 1.65,
+  "delta_tok_necesario": -0.2591,
+  "tok_maximo": 51.03,
+  "tok_que_gobierna": 54.028,
+  "margen_en_tokens": -3.0
+ },
+ "tabla_de_victorias": [
+  {
+   "victorias": 11,
+   "delta_eje": 0.0,
+   "capacidad": 68.9619,
+   "cruza": false
+  },
+  {
+   "victorias": 12,
+   "delta_eje": 0.2727,
+   "capacidad": 69.2347,
+   "cruza": false
+  },
+  {
+   "victorias": 13,
+   "delta_eje": 0.5455,
+   "capacidad": 69.5074,
+   "cruza": false
+  },
+  {
+   "victorias": 14,
+   "delta_eje": 0.8182,
+   "capacidad": 69.7801,
+   "cruza": false
+  },
+  {
+   "victorias": 15,
+   "delta_eje": 1.0909,
+   "capacidad": 70.0528,
+   "cruza": false
+  },
+  {
+   "victorias": 16,
+   "delta_eje": 1.3636,
+   "capacidad": 70.3256,
+   "cruza": false
+  },
+  {
+   "victorias": 17,
+   "delta_eje": 1.6364,
+   "capacidad": 70.5983,
+   "cruza": false
+  },
+  {
+   "victorias": 18,
+   "delta_eje": 1.9091,
+   "capacidad": 70.871,
+   "cruza": false
+  },
+  {
+   "victorias": 19,
+   "delta_eje": 2.1818,
+   "capacidad": 71.1437,
+   "cruza": true
+  },
+  {
+   "victorias": 20,
+   "delta_eje": 2.4545,
+   "capacidad": 71.4165,
+   "cruza": true
+  },
+  {
+   "victorias": 21,
+   "delta_eje": 2.7273,
+   "capacidad": 71.6892,
+   "cruza": true
+  },
+  {
+   "victorias": 22,
+   "delta_eje": 3.0,
+   "capacidad": 71.9619,
+   "cruza": true
+  }
+ ],
+ "veredicto": "el alcance del coste es real y se confirma; su cifra NO esta determinada por los artefactos, porque el factor esta en palabras y la formula en tokens. Con la lectura consistente, 18 de 22 queda en 70,9111 y NO cruza: faltan 0,0089",
+ "lo_que_no_dice": "no dice que cablear empeore las cosas: dice que el coste hay que medirlo en el binario, que es la fase 3, y que ninguna de las cinco lecturas se puede presentar como la buena sin medirla (R142)"
+}

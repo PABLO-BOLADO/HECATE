@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=152
+STEP_TOTAL=153
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1809,6 +1809,13 @@ if ! regla_con_hueco composicion-preserva \
   "toda estrategia publica preserva_los_aciertos, destruidos y creados, el denominador esta declarado antes de medir y ninguna cableada pierde en silencio" \
   "R172 declarada con su comando: python scripts/preservacion-v97.py"; then
   die "una composicion destruye aciertos que sus celulas ya tenian, o cablea una regresiva sin decirlo"
+fi
+
+section "un coste se publica con el alcance de su aplicacion (R176)"
+if ! regla_con_hueco coste-con-alcance \
+  "el alcance declarado con numerador y denominador, la lectura que gobierna con su por que, y las dos rutas de coste publicadas" \
+  "R176 declarada con su comando: python scripts/coste-con-alcance-v98.py"; then
+  die "un coste se publica sin decir sobre que fraccion del banco se aplica, o sin su unidad"
 fi
 
 section "el pool declara de que modelos es (R173)"
