@@ -46,6 +46,16 @@ backlog es lo que impide que se pierda entre rondas (R27, R150). Con ellos el ba
 | `V96-1` | **los cinco lotes de traducción que faltan**: 854 documentos, **419,1 h** medidas | 2026-11-14 | `docs/operations/traduccion-v96.md` §7 | ronda 97 | abierto | un lote entero traducido con el multiconjunto de números idéntico (R170.3) | no se elimina: es deuda con precio, y sin precio no se cierra |
 | `V96-2` | **una estrategia de agregación que gane 17 de 22 discordantes** con `p < 0,05` y ≤ +15 % de tokens | 2026-11-14 | `examples/ablacion-tejido-v96.json` | ronda 97 | abierto | el eje de capacidad pasa de 0,5000 y `p < 0,05` (P2 y P3 del prompt 96) | se elimina con ADR si dos rondas más no encuentran ninguna con neto positivo (R164) |
 
+**Dos abiertos nuevos de la ronda 97**, con dueño, fecha y criterio. Son las dos deudas que las rutas
+cerradas dejan medidas, y **ninguna es la misma ruta con otro nombre** (R174.3): `V97-1` cambia **lo
+que el pool es** y `V97-2` cambia **lo que componer cuesta**. La tercera ronda seguida de «una
+estrategia más» no se abre: cinco ya devolvieron cero. Con ellos el backlog queda en **11 de 15**.
+
+| id | título | abierto_en | dueño | deadline | estado | criterio_cierre | criterio_eliminacion |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `V97-1` | **un modelo de una familia ausente del pool** (7B Mistral o Phi), no otro tamaño de una que ya está: las siete células son llama, qwen2.5, qwen2.5-coder y smollm2 | 2026-11-15 | `docs/adr/0225-the-pool-was-the-ceiling.md` §«The candidate, and the figure that decides» | ronda 99 | abierto | resuelve **≥ 1 de las 71** que nadie resuelve con `p < 0,05` (`examples/candidato-v97.json` da hoy **2 de 71** con `p = 1,0000`) | se elimina con ADR si dos familias nuevas devuelven 0 de 71: entonces el techo no es el pool y habría que buscar en otra parte |
+| `V97-2` | **la composición que ya convierte se cobra ×4,93 tokens**: `preservacion_sin_descarte` convierte 9 de 11 y su neto es +0,7270 porque los tokens restan −0,9094 | 2026-11-15 | `examples/preservacion-v97.json` · `python/hecate/runtime/agregacion.py` | ronda 98 | abierto | convierte **≥ 7 de 11** con **≤ +15 %** de tokens, de modo que el neto sea positivo y se pueda cablear (R164) | no se elimina: es la única palanca de software con conversión medida, y su precio ya está pagado |
+
 **Los cuatro de hardware**, Ninguno de los cuatro de hardware se cierra con código: los cuatro
 exigen una placa física que no existe, y el [ADR 0061](../adr/0061-hardware-deferred.md) las aparca
 hasta que se cumpla la condición A (capacidad ≥ 80 %, motor 14/14, 4 transportes modelados, cascada al

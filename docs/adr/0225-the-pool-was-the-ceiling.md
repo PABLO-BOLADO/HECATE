@@ -44,7 +44,7 @@ Five obligations, all checkable (step **152**, `--solo-pool-heterogeneo`):
 **Seven cells, seven distinct models, and no model with two quantisations.**
 
 | cell | model | family | bytes |
-|---|---|---|---:|
+| --- | --- | --- | ---: |
 | `llama-3.2-3b` | `llama-3.2-3b` | llama-3.2 | 2 019 377 696 |
 | `qwen2.5-3b` | `qwen2.5-3b` | qwen2.5 | 2 104 932 768 |
 | `qwen2.5-0.5b` | `qwen2.5-0.5b` | qwen2.5 | 491 400 032 |
@@ -71,7 +71,7 @@ measured it on the **140** tasks under the **same generation contract** (system 
 field by field before scoring.
 
 | cell | resolved |
-|---|---:|
+| --- | ---: |
 | `llama-3.2-3b` | **58/140** |
 | `qwen2.5-coder-1.5b` (candidate) | **47/140** |
 | `qwen2.5-3b` | 45/140 |
@@ -108,7 +108,7 @@ The first run appended the candidate's 140 rows to `examples/emergence-raw-v2.js
 natural thing to do: it is the dump the whole round reads. And the axis **moved**:
 
 | | before | after |
-|---|---:|---:|
+| --- | ---: | ---: |
 | discordant tasks | **22** | **20** |
 | `solo_router` | 11 | **9** |
 | axis state | 0,5000 | **0,5500** |
@@ -128,7 +128,7 @@ would have been worth **+0,05 of axis state that nobody earned**. Two consequenc
 ## The budget, executed (R166)
 
 | | generations |
-|---|---:|
+| --- | ---: |
 | declared for the phase | 140 |
 | executed: rehearsal on a copy, 2 tasks | 2 |
 | executed: first real run, **wrong destination** | 140 |

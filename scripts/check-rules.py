@@ -7568,8 +7568,9 @@ def _dos_condiciones() -> bool:
 
     # Lo que se comprueba
 
-    1. El artefacto `examples/dos-condiciones-v96.json` existe y trae **las dos** filas, `release` y
-       `compra`, cada una con su `exige`, su `hoy` y su `con_la_compra`.
+    1. El artefacto de la ronda vigente (`examples/dos-condiciones-v<ronda>.json`, o el de la 96 si
+       esta ronda aun no lo tiene) existe y trae **las dos** filas, `release` y `compra`, cada una
+       con su `exige`, su `hoy` y su `con_la_compra`.
     2. La condicion de compra **sigue en 80,00** y el objetivo del release en **70,92**. Rebajar
        cualquiera de las dos para que la compra encaje es el umbral movil que R38 prohibe con otro
        nombre (R171.4).
@@ -7583,12 +7584,19 @@ def _dos_condiciones() -> bool:
 
     Que comprar sea buena idea. Eso es la condicion B, y la decide el titular.
     """
-    ruta = RAIZ / "examples" / "dos-condiciones-v96.json"
+    # El artefacto de la ronda, no el de la 96 escrito a mano: si la ronda 97 publica el suyo y la
+    # regla sigue leyendo el viejo, el nuevo queda **publicado y no leido**, que es justo el defecto
+    # que R149 describe (ADR 0149). `_doc_de_la_ronda` retrocede sola cuando esta ronda aun no lo ha
+    # escrito, asi que una ronda pasada sigue siendo verificable con su propio documento.
+    cual = _doc_de_la_ronda(
+        "examples/dos-condiciones-v{r}.json", "examples/dos-condiciones-v96.json"
+    )
+    ruta = RAIZ / cual
     if not ruta.is_file():
         return _falla(
             "regla 171",
             "faltan las dos condiciones en la misma tabla",
-            [str(ruta), "python scripts/hardware-v96.py"],
+            [cual, "python scripts/decision-v97.py"],
         )
     datos = json.loads(ruta.read_text(encoding="utf-8"))
     problemas: list[str] = []
@@ -7633,6 +7641,12 @@ def _dos_condiciones() -> bool:
             "cifras (R171.3)"
         )
 
+    problemas.extend(
+        _revisa_el_techo(datos, float(filas["release"]["hoy"]))
+        if datos.get("techo_del_software")
+        else []
+    )
+
     if problemas:
         return _falla("regla 171", "las dos condiciones no se publican juntas", problemas)
     print(
@@ -7641,6 +7655,51 @@ def _dos_condiciones() -> bool:
         f"{filas['compra']['cruza_con_la_compra']}) · decide el titular"
     )
     return True
+
+
+def _revisa_el_techo(datos: dict, capacidad: float) -> list[str]:
+    """El techo del software, **ejecutando su formula** en vez de creyendose su cifra.
+
+    # El defecto que esto cierra
+
+    Desde la ronda 95 hay un techo de software publicado y nadie lo habia calculado: se publicaba la
+    cifra que la ronda creia, y una cifra que no se recalcula es la clase de dato que el proyecto
+    persigue (ADR 0149). Aqui el `delta_puntos` se deriva de `(tejido/discordantes - 0,5) x 6` sobre
+    las **propias** cifras del artefacto, y la capacidad de `capacidad_hoy + delta`. Si el artefacto
+    dice otra cosa, rojo.
+
+    Y se comprueba lo que hace honesta la elevacion: el techo del software **paga menos** que la
+    compra. Si algun dia pagara mas, la elevacion al titular tendria otro enunciado y la frase
+    publicada seria falsa.
+    """
+    techo = datos["techo_del_software"]
+    try:
+        tejido = int(techo["a"]["tejido"])
+        discordantes = int(techo["a"]["discordantes"])
+        delta = round((tejido / discordantes - 0.5) * 0.06 * 100, 4)
+        esperada = round(capacidad + delta, 4)
+        publicado = round(float(techo["delta_puntos"]), 4)
+        capacidad_publicada = round(float(techo["capacidad"]), 4)
+        menos = round(capacidad_publicada - (capacidad + 3.3333), 4)
+        declarado_menos = round(float(techo["y_menos_que_la_compra"]), 4)
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        return ["el techo del software no trae las cifras que su formula necesita"]
+    problemas: list[str] = []
+    if publicado != delta:
+        problemas.append(
+            f"el techo publica delta {publicado} y su formula da {delta} sobre {tejido} de "
+            f"{discordantes}: el techo se ejecuta, no se escribe (R133)"
+        )
+    if capacidad_publicada != esperada:
+        problemas.append(
+            f"el techo publica capacidad {capacidad_publicada} y {capacidad} + {delta} = {esperada}"
+        )
+    if declarado_menos != menos:
+        problemas.append(
+            f"el techo dice pagar {declarado_menos} menos que la compra y son {menos}: la frase "
+            "que sostiene la elevacion tiene que ser cierta"
+        )
+    return problemas
 
 
 COMPROBACIONES_DOS_CONDICIONES_R171 = (

@@ -1,0 +1,205 @@
+{
+ "generado_por": "scripts/hoja-ciega-v97.py",
+ "ronda": 97,
+ "ticket": "T43",
+ "regla": "R125 · la etiqueta humana no la pone el sistema",
+ "que_es": "hoja ciega para que una persona etiquete las respuestas de esta categoria. La etiqueta NO la pone el sistema (R125)",
+ "categoria": "creatividad",
+ "n": 20,
+ "instrucciones": "para cada fila, escribe `correcta` o `incorrecta` en `etiqueta`, el motivo en una frase, y tu nombre o iniciales en `persona`. Una fila sin `persona` no se acepta.",
+ "lo_que_no_lleva_a_proposito": [
+  "la nota del juez",
+  "el componente de correccion",
+  "el componente de razonamiento"
+ ],
+ "sha256_de_las_filas": "a1ff3099154f3ae502e5cb6552ae06893194de19336754d541dba32bb910aabe",
+ "sello_verificado": true,
+ "por_que_el_sello_es_el_mismo": "las filas son las mismas que se sellaron en la ronda 95 y el sello se **recalcula** sobre ellas antes de escribir. Una hoja re-sellada despues de ver un resultado no es ciega (R72)",
+ "filas_selladas": 20,
+ "filas_etiquetadas_por_una_persona": 0,
+ "filas_firmadas": 0,
+ "estado": "emitida y sin firmar",
+ "lo_que_no_hace_el_sistema": "no rellena `etiqueta`, `motivo` ni `persona`. Mientras no haya una persona, la ruta C paga 0,0000 puntos y el hueco se publica como hueco",
+ "filas": [
+  {
+   "tarea": "x01",
+   "enunciado": "",
+   "respuesta_del_tejido": "El mar es el ojo del mundo,  \nUn espacio infinito y maravilloso.  \nEl agua es el límite de la vida,  \nY el mar es el hogar de los animales.",
+   "referencia": "ola que rompe en la arena blanca",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x02",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"Kitty Noir\"",
+   "referencia": "noche",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x03",
+   "enunciado": "",
+   "respuesta_del_tejido": "El invierno es una época de frío y nieve.",
+   "referencia": "frio que cala los huesos",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x04",
+   "enunciado": "",
+   "respuesta_del_tejido": "Un cielo de tormenta es un cielo lleno de lluvia, nubes y tormenta.",
+   "referencia": "nubes negras cargadas de lluvia",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x05",
+   "enunciado": "",
+   "respuesta_del_tejido": "¡Adiós! Espero que tengas un buen día.",
+   "referencia": "hasta pronto con carino",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x06",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"Viaje al Futuro: Una aventura en el tiempo\"",
+   "referencia": "el mapa sin destino",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x07",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"Estrella del Sol\"",
+   "referencia": "chispa",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x08",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"Panadería de calidad, sabor y satisfacción.\"",
+   "referencia": "pan de cada dia",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x09",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"El viento sopla en el bosque.\"",
+   "referencia": "la puerta se abrio sola",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x10",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"Voyager\"",
+   "referencia": "errante",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x11",
+   "enunciado": "",
+   "respuesta_del_tejido": "La lluvia es una belleza que nos encanta.",
+   "referencia": "golpea el cristal sin prisa",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x12",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"El Espacio en Colores\"",
+   "referencia": "silencio en rojo",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x13",
+   "enunciado": "",
+   "respuesta_del_tejido": "Rufus Rex",
+   "referencia": "trufa",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x14",
+   "enunciado": "",
+   "respuesta_del_tejido": "¡Hola!",
+   "referencia": "estimado colega",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x15",
+   "enunciado": "",
+   "respuesta_del_tejido": "La amistad es una fuerza que une a personas en una relación de confianza y comprensión.",
+   "referencia": "un hombro que no pregunta",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x16",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"Zapata Verde\"",
+   "referencia": "la esquina",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x17",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"El Viaje de la Historia: Un Podcast que Te Conecta con la Tierra y el Universo\"",
+   "referencia": "lo que quedo",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x18",
+   "enunciado": "",
+   "respuesta_del_tejido": "El otono es un tono suave y dulce, ideal para el ambiente de un salón o un café.",
+   "referencia": "hojas que caen sin ruido",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x19",
+   "enunciado": "",
+   "respuesta_del_tejido": "\"Alpine Peak\"",
+   "referencia": "aguja",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  },
+  {
+   "tarea": "x20",
+   "enunciado": "",
+   "respuesta_del_tejido": "El silencio es una fuerza poderosa que puede ser un tesoro o un obstáculo.",
+   "referencia": "el ruido que no existe",
+   "etiqueta": "",
+   "motivo": "",
+   "persona": ""
+  }
+ ]
+}

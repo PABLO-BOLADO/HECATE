@@ -1,0 +1,132 @@
+{
+ "generado_por": "scripts/decision-v97.py",
+ "ronda": 97,
+ "regla": "R171 · la condicion de compra y la del release se publican juntas (R174 para las rutas)",
+ "reglas": [
+  "R38",
+  "R125",
+  "R166",
+  "R171",
+  "R174"
+ ],
+ "tickets": [
+  "T39",
+  "T40",
+  "T44",
+  "T45",
+  "T46"
+ ],
+ "generaciones": 0,
+ "capacidad_hoy": 69.27,
+ "tabla": [
+  {
+   "condicion": "release",
+   "que_pide": "R38: la capacidad del sistema sube +2,00 sobre la base 68,92",
+   "exige": 70.92,
+   "hoy": 69.27,
+   "con_la_compra": 72.6033,
+   "cruza_con_la_compra": true,
+   "holgura": 1.6833
+  },
+  {
+   "condicion": "compra",
+   "que_pide": "ADR 0061 condicion A: 80 % de capacidad para comprar hardware",
+   "exige": 80.0,
+   "hoy": 69.27,
+   "con_la_compra": 72.6033,
+   "cruza_con_la_compra": false,
+   "holgura": -7.3967
+  }
+ ],
+ "el_numero_que_la_compra_daria": {
+  "capacidad": 72.6033,
+  "cruza_el_release": true,
+  "cruza_la_condicion_de_compra": false,
+  "la_frase_exacta": "72.6033 >= 70.92 (holgura +1.6833) y 72.6033 < 80.00 (faltan 7.3967)"
+ },
+ "el_coste": "360 USD (2 nodos fisicos, ~180 USD cada uno)",
+ "lo_que_la_compra_no_desbloquea": "la condicion de compra del ADR 0061 (80 %): con los dos nodos la capacidad es 72.6033, asi que **no** autoriza la siguiente compra ni cierra la deuda de hardware. Desbloquea el release y solo el release",
+ "quien_decide": "el titular (condicion B del ADR 0061). Esta ronda **no recomienda comprar ni dejar de comprar**: publica las dos cifras y eleva la decision (R171.3)",
+ "techo_del_software": {
+  "supuesto": "las 71 tareas que ni el tejido ni el router resuelven pasan a resolverlas **solo el tejido**. El router no las gana, asi que entran como victorias del tejido y el denominador crece con ellas",
+  "de": {
+   "tejido": 11,
+   "discordantes": 22
+  },
+  "a": {
+   "tejido": 82,
+   "discordantes": 93
+  },
+  "estado": 0.8817,
+  "delta_puntos": 2.2903,
+  "capacidad": 71.5603,
+  "cruza_el_objetivo": true,
+  "holgura_sobre_el_objetivo": 0.6403,
+  "por_que_no_se_alcanza": "la ronda 97 midio la septima celula sobre las 140 y resolvio **2 de las 71** con `p = 1,0000` (por azar se esperaban 23,8): ninguna celula del pool aporta tareas nuevas, y ninguna composicion puede inventar lo que ninguna sabe",
+  "y_menos_que_la_compra": -1.043,
+  "leido_como": "incluso el software PERFECTO da 71.5603, que cruza el release por +0.6403 y queda -1.0430 por debajo de los dos nodos"
+ },
+ "rutas": {
+  "A": {
+   "nombre": "la composicion no destructiva",
+   "criterio": "convertir >= 7 de las 11 del router sin perder ninguna de las 11 propias",
+   "estado": "falsado",
+   "fecha_de_evaluacion": "ronda 97",
+   "cifra": "convierte 9 de 11 y pierde 3: neto 17 de 22 = 0,7727, delta +1,6364 puntos",
+   "y_los_tokens": "x4,93 en el mismo producto: -0,9094 puntos; el neto +0,7270 deja 69,9970",
+   "artefacto": "examples/preservacion-v97.json",
+   "adr": "docs/adr/0224-route-a-closes-falsado.md"
+  },
+  "B": {
+   "nombre": "el pool",
+   "criterio": "`modelos_distintos` >= 2 y >= 1 de las 71 resueltas por la celula nueva",
+   "estado": "propuesta_con_adr",
+   "fecha_de_evaluacion": "ronda 97",
+   "cifra": "`modelos_distintos` 3 (cumplido) y **2 de las 71** resueltas con `p = 1,0000`: el criterio de tareas nuevas NO se cumple",
+   "propuesta": "un modelo de una **familia ausente del pool** (7B Mistral o Phi), con su descarga y su coste declarados; no otro tamano de una familia que ya esta",
+   "artefacto": "examples/pool-v97.json",
+   "adr": "docs/adr/0225-the-pool-was-the-ceiling.md"
+  },
+  "C": {
+   "nombre": "la firma humana",
+   "criterio": "20 filas de `creatividad` firmadas por una persona (R125)",
+   "estado": "abierta",
+   "fecha_de_evaluacion": "ronda 97",
+   "cifra": "hoja ciega emitida y sellada; **0 de 20 firmadas**: la etiqueta la pone una persona",
+   "artefacto": "examples/hoja-ciega-creatividad-v97.json",
+   "paga": 0.0,
+   "que_falta": "una persona, ~2 h, y ninguna decision tecnica"
+  },
+  "D": {
+   "nombre": "el hardware",
+   "criterio": "`nodos_fisicos` 3 de 3",
+   "estado": "en_vigor",
+   "fecha_de_evaluacion": "decision del titular, elevada en la ronda 97",
+   "cifra": "2 nodos, +3,3333 puntos, capacidad 72,6033",
+   "cruza_el_release": true,
+   "cruza_la_condicion_de_compra": false,
+   "coste": "360 USD (2 nodos fisicos, ~180 USD cada uno)",
+   "artefacto": "examples/dos-condiciones-v97.json"
+  }
+ },
+ "hoja_ciega": {
+  "ronda": 97,
+  "ticket": "T43",
+  "que_es": "hoja ciega para que una persona etiquete las respuestas de esta categoria. La etiqueta NO la pone el sistema (R125)",
+  "categoria": "creatividad",
+  "n": 20,
+  "filas_firmadas": 0,
+  "sha256_de_las_filas": "a1ff3099154f3ae502e5cb6552ae06893194de19336754d541dba32bb910aabe",
+  "se_sella_igual_que_en_la_ronda_95": "el sello no se recalcula aqui: si la hoja cambia, cambia el sello, y una hoja re-sellada despues de ver un resultado no es ciega (R72)",
+  "instrucciones": "para cada fila, escribe `correcta` o `incorrecta` en `etiqueta`, el motivo en una frase, y tu nombre o iniciales en `persona`. Una fila sin `persona` no se acepta.",
+  "estado": "emitida y sin firmar",
+  "lo_que_no_hace_el_sistema": "no rellena `etiqueta` ni `persona`. La ruta C paga 0,0000 puntos mientras no haya una persona, y publicar lo contrario seria la etiqueta poniendola el agente"
+ },
+ "decision": {
+  "estado": "elevada",
+  "a_quien": "el titular",
+  "con_fecha": "ronda 97 · 15 de noviembre de 2026",
+  "que_se_eleva": "las cuatro rutas cierran con su cifra y queda **una sola viva**: D. A se cerro `falsado` (convierte pero los tokens se comen la ganancia), B se cierra `propuesta_con_ADR` (2 de 71 con p = 1,0000), C no paga sin una persona, y D cruza el release (72.6033 >= 70.92) sin cruzar la condicion de compra (72.6033 < 80.00)",
+  "que_no_hace_esta_ronda": "no compra, no recomienda comprar y no abre una quinta ruta de software: R174.3 prohibe nombrar la misma ruta dos rondas seguidas sin criterio nuevo"
+ }
+}

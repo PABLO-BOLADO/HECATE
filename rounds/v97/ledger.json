@@ -34,7 +34,7 @@
  "nota_de_conteo": "El prompt declara 86 tickets y 10 fases (cabecera del §7, linea de cierre y §0.3), y su reparto escrito `8+8+12+10+10+10+8+8+6+6 = 86` es correcto sobre fases que NO estan escritas: las escritas son nueve (0 a 8) y sus rangos T1-T82 suman 82. Los dos ultimos sumandos (6 + 6) se fundieron en una fase 8 de ocho tickets. Gana el arbol: `tickets_declarados` 82 y `fases_declaradas` 9. Cuarto prompt seguido con el mismo defecto (94, 95, 96, 97). Documentado en docs/operations/desacuerdo-p97.md §2.",
  "nota_de_horas": "El §7 declara 42 h y el T81 manda comparar contra 42, pero las nueve cabeceras de fase suman 59 h (5+4+10+8+7+9+5+6+5) y 42 no sale de ellas: 42 = 82 x 0,51, mientras que el factor que el mismo parrafo declara es 0,20. La ronda 96 sumo las cabeceras ([7,6,14,12,12,8,6,7,6] = 78) y esa es la serie contra la que se compara. `est_h` suma 59 y las dos cifras declaradas se publican al lado. Desacuerdo-p97 §3.",
  "est_h_suma_de_las_cabeceras": 59,
- "siguiente_fase": 4,
+ "siguiente_fase": 5,
  "cerrada": false,
  "fases": [
   {
@@ -147,13 +147,14 @@
     "T47",
     "T48"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 4",
    "est_h": 7,
-   "real_h": null,
+   "real_h": 1.5,
    "generaciones": 0,
-   "sha": ""
+   "sha": "",
+   "nota": "las dos condiciones con la cifra de la ronda (72,6033 cruza 70,92 y no 80,00); A falsado, B propuesta_con_ADR, C abierta pagando 0 y D en vigor; el techo del software se calcula por primera vez: 71,5603, cruza y queda 1,0430 por debajo de los nodos; decision elevada al titular"
   },
   {
    "id": 5,
@@ -589,7 +590,7 @@
    "id": "T39",
    "fase": 4,
    "titulo": "Las dos condiciones, con la cifra de esta ronda (R171)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.7
@@ -598,7 +599,7 @@
    "id": "T40",
    "fase": 4,
    "titulo": "Lo que la compra NO desbloquea",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.7
@@ -607,25 +608,27 @@
    "id": "T41",
    "fase": 4,
    "titulo": "El estado de la ruta A al cerrar la fase 2",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0224-route-a-closes-falsado.md",
    "comando": "python scripts/check-fase.py 4",
-   "estimado_h": 0.7
+   "estimado_h": 0.7,
+   "verificado_con": "python scripts/check-fase.py 4"
   },
   {
    "id": "T42",
    "fase": 4,
    "titulo": "El estado de la ruta B",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-4-closures-v97.md",
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0225-the-pool-was-the-ceiling.md",
    "comando": "python scripts/check-fase.py 4",
-   "estimado_h": 0.7
+   "estimado_h": 0.7,
+   "verificado_con": "python scripts/check-fase.py 4"
   },
   {
    "id": "T43",
    "fase": 4,
    "titulo": "La hoja ciega de `creatividad`, emitida y sellada (R125)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.7
@@ -634,7 +637,7 @@
    "id": "T44",
    "fase": 4,
    "titulo": "Lo que el eje daria con las 71 sin resolver resueltas",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.7
@@ -643,7 +646,7 @@
    "id": "T45",
    "fase": 4,
    "titulo": "`examples/dos-condiciones-v97.json`",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.7
@@ -652,7 +655,7 @@
    "id": "T46",
    "fase": 4,
    "titulo": "R174 aplicada: la decision que se eleva",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.7
@@ -661,7 +664,7 @@
    "id": "T47",
    "fase": 4,
    "titulo": "ADR 0224 · la ruta de software se cierra o se extiende, con fecha",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.7
@@ -670,7 +673,7 @@
    "id": "T48",
    "fase": 4,
    "titulo": "El backlog en 15 o menos, con dueno, fecha y criterio",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "comando": "python scripts/check-fase.py 4",
    "estimado_h": 0.7

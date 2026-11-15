@@ -19,6 +19,7 @@ PY = sys.executable
 RUTAS = RAIZ / "docs" / "operations" / "rutas-v97.md"
 PRESERVACION = RAIZ / "examples" / "preservacion-v97.json"
 POOL = RAIZ / "examples" / "pool-v97.json"
+CONDICIONES = RAIZ / "examples" / "dos-condiciones-v97.json"
 
 
 def corre(bandera: str) -> tuple[int, str]:
@@ -124,6 +125,11 @@ def rojo_de_pool(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
     return rojo_de_artefacto(POOL, "--solo-pool-heterogeneo", etiqueta, mutar)
 
 
+def rojo_de_condiciones(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
+    """R171: rompe las dos condiciones o el techo y comprueba que la regla lo ve."""
+    return rojo_de_artefacto(CONDICIONES, "--solo-dos-condiciones", etiqueta, mutar)
+
+
 def _cablear_sin_explicar(datos: dict) -> None:
     """Cablear una estrategia que no preserva, sin decir por que: R172.2."""
     for fila in datos["estrategias"]:
@@ -190,6 +196,28 @@ def _celda_sin_modelo(datos: dict) -> None:
     datos["modelos_distintos_en_disco"] = 6
 
 
+def _compra_rebajada(datos: dict) -> None:
+    """Bajar la condicion de compra a lo que la compra da: el umbral movil de R171.4."""
+    for fila in datos["tabla"]:
+        if fila["condicion"] == "compra":
+            fila["exige"] = 72.6
+
+
+def _techo_escrito_a_mano(datos: dict) -> None:
+    """Publicar un `delta_puntos` que su propia formula no da (R133: el techo se ejecuta)."""
+    datos["techo_del_software"]["delta_puntos"] = 3.5
+
+
+def _techo_que_paga_mas_que_la_compra(datos: dict) -> None:
+    """Invertir el signo de la frase que sostiene la elevacion."""
+    datos["techo_del_software"]["y_menos_que_la_compra"] = 1.043
+
+
+def _sin_quien_decide(datos: dict) -> None:
+    """Quitar `quien_decide`: la ronda tomando una decision que es del titular."""
+    datos["quien_decide"] = ""
+
+
 def main() -> int:
     # La salida de `check-rules.py` lleva acentos y flechas, y en Windows la consola no siempre es
     # UTF-8: sin esto el demostrador se cae con `UnicodeEncodeError` **despues** de haber mutado un
@@ -242,7 +270,21 @@ def main() -> int:
     if codigo_r173 != 0 or not all(resultados_r173):
         return 1
 
-    total = len(casos) + len(casos_r172) + len(casos_r173)
+    print("\n=== ROJO DE R171 · las dos condiciones y el techo ===")
+    casos_r171 = [
+        ("condicion de compra rebajada a 72,60", _compra_rebajada),
+        ("`delta_puntos` del techo escrito a mano", _techo_escrito_a_mano),
+        ("el techo diciendo que paga MAS que la compra", _techo_que_paga_mas_que_la_compra),
+        ("artefacto sin `quien_decide`", _sin_quien_decide),
+    ]
+    resultados_r171 = [rojo_de_condiciones(etiqueta, mutar) for etiqueta, mutar in casos_r171]
+    codigo_r171, cola_r171 = corre("--solo-dos-condiciones")
+    print(f"\ntras restaurar: rc={codigo_r171}")
+    print(f"  {cola_r171}")
+    if codigo_r171 != 0 or not all(resultados_r171):
+        return 1
+
+    total = len(casos) + len(casos_r172) + len(casos_r173) + len(casos_r171)
     print(f"\n{total} rojos demostrados y restaurados; las reglas vuelven a estar en verde")
     return 0
 

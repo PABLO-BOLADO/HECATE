@@ -61,10 +61,17 @@ R51 makes it `cerrado`, `falsado` or `propuesta_con_ADR`.
 
 | route | state at the opening | state at the close | table |
 | --- | --- | --- | --- |
-| **A** | open · criterion 18 of 22 · round 97 | **pending phase 2 and phase 4** | `examples/preservacion-v97.json` |
-| **B** | open · criterion `modelos_distintos` ≥ 2 | **pending phase 3** | `examples/pool-v97.json` |
-| **C** | open · 20 rows, 0 signed | **pending phase 4** | `examples/hoja-ciega-creatividad-v95.json` |
-| **D** | waiting for the titular since round 94 | **pending the elevation (phase 4)** | `examples/dos-condiciones-v97.json` |
+| **A** | open · criterion 18 of 22 · round 97 | **`falsado`** — converts 9 of 11 and loses 3 → 17 of 22 = +1,6364; **×4,93 tokens** → −0,9094; net **+0,7270** → **69,9970** | `examples/preservacion-v97.json` |
+| **B** | open · criterion `modelos_distintos` ≥ 2 | **`propuesta_con_ADR`** — `modelos_distintos` **3** ✔ · **2 of 71** ✘ (`p = 1,0000`) | `examples/pool-v97.json` |
+| **C** | open · 20 rows, 0 signed | **open, pays 0,0000** — sheet emitted and sealed (`a1ff3099…`), **0 of 20 signed by a person** | `examples/hoja-ciega-creatividad-v97.json` |
+| **D** | waiting for the titular since round 94 | **in force** — **72,6033**, 360 USD, 2 nodes; crosses the release, does not cross the purchase condition | `examples/dos-condiciones-v97.json` |
+
+**Capacity opens and closes at 69,27**: no route crossed, so nothing is charged. The decision is
+elevated to the titular in [`../adr/0226-the-decision-with-a-date.md`](../adr/0226-the-decision-with-a-date.md),
+which also publishes the figure that had never been computed — the **software ceiling**: if all 71
+unresolved tasks were resolved on the tissue's side the axis would pay **+2,2903** → **71,5603**, which
+**crosses** 70,92 and is **1,0430 below** the two nodes. **Even perfect software pays less than the
+hardware**, and it is not reachable: the best cell resolves **2 of 71**.
 
 ## 6 · The one thing that cannot happen again
 

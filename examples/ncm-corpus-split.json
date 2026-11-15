@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 831,
+    "train": 833,
     "validacion": 91,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "4376656dcaec8ef83f202707fd969b7b7060e2f8aa135adff82176d3fff68493",
+      "sha256": "8f1128c3ff6e778a066705e95748417e1434a7a51caeb345a067d7b0422e8744",
       "cubo": 21
     },
     {
@@ -969,8 +969,13 @@
       "cubo": 29
     },
     {
+      "ruta": "docs/adr/0226-the-decision-with-a-date.md",
+      "sha256": "ea3e15fcbe3d07b6030357bc183b4e649a1e9fae9fd0c3ebc1fb8f2059ad749c",
+      "cubo": 3
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "c74383b75c2f126eac59ba98ef3428aec0752f321e05bb44dcf3632245fbddcb",
+      "sha256": "e4454771c8074681ef3e08b5130df5b4c484db1ef9d35afd50aef6accc47f8f3",
       "cubo": 0
     },
     {
@@ -2320,7 +2325,7 @@
     },
     {
       "ruta": "docs/operations/backlog.md",
-      "sha256": "7c4762381109f08bc711e24af736cab1c4d22b7f057e82d5a4bd8753d74f634f",
+      "sha256": "add954ef026ec5449e23c12878529f200c7d3e543dd2588d2119938c00934c5a",
       "cubo": 36
     },
     {
@@ -3007,6 +3012,11 @@
       "ruta": "docs/operations/fase-4-closures-v96.md",
       "sha256": "6c34040b48214a1ae8f2ecf258b087712ed525753997132d6513690421a9ba0a",
       "cubo": 35
+    },
+    {
+      "ruta": "docs/operations/fase-4-closures-v97.md",
+      "sha256": "317844a4da6a28778469b95522070cc00aec98c9c8525b7a5cb2c8cceafd3514",
+      "cubo": 36
     },
     {
       "ruta": "docs/operations/fase-5-closures-v75.md",
@@ -3760,7 +3770,7 @@
     },
     {
       "ruta": "docs/operations/rutas-v97.md",
-      "sha256": "ba6bbee8e60e0f9d8d4942aa07475d60069677e108c014834a307c4ab7b74d04",
+      "sha256": "864e3a017fde17ed79b9afebadf794a16d9d21f42d941dbfcc3e4b87f50e7f9c",
       "cubo": 59
     },
     {
@@ -4155,7 +4165,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "fdda1c0481818071e25993d677b5e73c72294e60459bdfdf8a5c573d01214356",
+      "sha256": "7803853a685e0ad535eb24352b9b40f86ba99e80d4093024984d0a94f0ea35e8",
       "cubo": 28
     },
     {
