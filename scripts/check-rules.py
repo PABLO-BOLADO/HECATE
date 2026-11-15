@@ -1920,7 +1920,78 @@ def regla_72_construccion_ciega() -> bool:  # noqa: PLR0911
             ["sin las dos fechas no se puede comprobar que el sello precede"],
         )
 
+    if not _sello_de_las_predicciones():
+        return False
+
     print(f"  . construccion ciega: {len(ciegos)} bancos, hash verificado, 0 tareas reutilizadas")
+    return True
+
+
+def _sello_de_las_predicciones() -> bool:
+    """R72 y R159: el sello de las predicciones de la ronda **existe y se relee**.
+
+    # Por que esta funcion existe
+
+    La ronda 97 escribio `examples/predicciones-v97.json` con siete predicciones selladas antes de
+    medir, y **nadie lo leia**: ni `verify.sh` ni `check-rules.py` lo nombraban. Un sello que se
+    publica y no se verifica es un sello que se puede reescribir despues de ver el resultado, que es
+    exactamente lo que R72 prohibe y lo que R159 castiga.
+
+    # Que se comprueba, y por que el veredicto va aparte
+
+    Se recalcula el `sha256` con la serializacion que el propio fichero declara. **No** se exige que
+    el fichero lleve los veredictos dentro: rellenar `medido`, `veredicto` y `donde` **rompe** el
+    sello —se comprobo ejecutando, y la ronda lo publica— asi que los veredictos viven en
+    `examples/predicciones-v97-resultado.json`, que cita el sello del que se deriva. Si alguien
+    rellena el fichero sellado, el recalculado deja de cuadrar y esto se pone rojo.
+
+    Returns:
+        `True` si el sello reproduce o si la ronda no publico predicciones.
+    """
+    import hashlib  # noqa: PLC0415
+    import json  # noqa: PLC0415
+
+    ruta = RAIZ / "examples" / "predicciones-v97.json"
+    if not ruta.is_file():
+        print("  - regla 72: la ronda no publico predicciones selladas")
+        return True
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    predicciones = datos.get("predicciones") or []
+    publicado = str(datos.get("sello_sha256") or "")
+    recalculado = hashlib.sha256(
+        json.dumps(predicciones, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
+    ).hexdigest()
+    if publicado != recalculado:
+        return _falla(
+            "regla 72",
+            "el sello de las predicciones no reproduce: se edito despues de sellarlo",
+            [f"publicado {publicado[:16]}…", f"recalculado {recalculado[:16]}…"],
+        )
+    if len(predicciones) != 7:
+        return _falla(
+            "regla 72",
+            f"hay {len(predicciones)} predicciones selladas y el contrato de la ronda son 7",
+            ["las siete de prompt97-baseline.md §3"],
+        )
+    resultado = RAIZ / "examples" / "predicciones-v97-resultado.json"
+    if resultado.is_file():
+        veredictos = json.loads(resultado.read_text(encoding="utf-8"))
+        if str(veredictos.get("sello_del_que_se_deriva") or "") != publicado:
+            return _falla(
+                "regla 72",
+                "el veredicto de las predicciones cita un sello que no es el publicado",
+                ["examples/predicciones-v97-resultado.json -> sello_del_que_se_deriva"],
+            )
+        ids = [f"P{i}" for i in range(1, 8)]
+        if [v.get("id") for v in veredictos.get("predicciones") or []] != ids:
+            return _falla(
+                "regla 72",
+                "el veredicto no cubre las siete predicciones",
+                ["examples/predicciones-v97-resultado.json -> predicciones"],
+            )
+    print(f"  . predicciones selladas antes de medir: {len(predicciones)}, sello intacto")
     return True
 
 

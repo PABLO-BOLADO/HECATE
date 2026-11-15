@@ -34,7 +34,7 @@
  "nota_de_conteo": "El prompt declara 86 tickets y 10 fases (cabecera del §7, linea de cierre y §0.3), y su reparto escrito `8+8+12+10+10+10+8+8+6+6 = 86` es correcto sobre fases que NO estan escritas: las escritas son nueve (0 a 8) y sus rangos T1-T82 suman 82. Los dos ultimos sumandos (6 + 6) se fundieron en una fase 8 de ocho tickets. Gana el arbol: `tickets_declarados` 82 y `fases_declaradas` 9. Cuarto prompt seguido con el mismo defecto (94, 95, 96, 97). Documentado en docs/operations/desacuerdo-p97.md §2.",
  "nota_de_horas": "El §7 declara 42 h y el T81 manda comparar contra 42, pero las nueve cabeceras de fase suman 59 h (5+4+10+8+7+9+5+6+5) y 42 no sale de ellas: 42 = 82 x 0,51, mientras que el factor que el mismo parrafo declara es 0,20. La ronda 96 sumo las cabeceras ([7,6,14,12,12,8,6,7,6] = 78) y esa es la serie contra la que se compara. `est_h` suma 59 y las dos cifras declaradas se publican al lado. Desacuerdo-p97 §3.",
  "est_h_suma_de_las_cabeceras": 59,
- "siguiente_fase": 7,
+ "siguiente_fase": 8,
  "cerrada": false,
  "fases": [
   {
@@ -215,13 +215,14 @@
     "T73",
     "T74"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 7",
    "est_h": 6,
-   "real_h": null,
+   "real_h": 2.5,
    "generaciones": 0,
-   "sha": ""
+   "sha": "",
+   "nota": "la cascada en su orden despues del ultimo .md; release v4.3.15 y NO v4.4.0 porque 69,27 < 70,92 y el delta de sistema sigue en -2,38; las siete predicciones una por fila con las DOS falsadas y su tabla (P2 preserva 0,7273 < 0,90; P4 tokens x4,9262 > 1,15) y con P3 cumplida en 9 de 11 con P(X>=9) = 3,27 %, que es la primera conversion en cinco rondas que una moneda no explica. Dos defectos propios publicados: el sello de las predicciones SI cubria medido/veredicto/donde al contrario de lo que decia su docstring (909256ed tal cual, ef44b2a7 sin los tres, 2dc3f0a4 con P1 rellena), asi que el veredicto va a un artefacto aparte que cita el sello y R72 pasa a leerlo (R159); y los cuatro numeros de la puerta no los gobernaba nadie —151/146/144/139 en OCHO sitios mientras el arbol tenia 152/147/145/140—, con seis reglas nuevas en check_metrics.py, los dos derivados leidos de verify.sh y sync_metrics corrigiendo los dos documentos en una pasada, SIN anadir ningun paso a la puerta. docs/verify.md gana la fila del paso 152 que le faltaba."
   },
   {
    "id": 8,

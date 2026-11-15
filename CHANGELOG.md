@@ -7,6 +7,54 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.15] - 2026-11-15
+
+### La composición convierte, y se lo cobra en tokens
+
+**Capacidad 69,27 → 69,27 (+0,00)** y **no hay minor**: R38 exige +2,00 de **sistema** y el delta de
+sistema con los umbrales de la `v4.1.0` sigue en **−2,38** ([ADR 0228](docs/adr/0228-release-decision.md)).
+El delta de definición es +6,91 y no cuenta: renegociar umbrales no es una mejora del binario.
+
+La ronda abrió con un disparo que se lee sin adjetivos —*«que componer deje de destruir los aciertos que
+sus células ya tienen; si no ocurre, la ruta de software se cierra con su tabla»*— y **ocurrió a medias,
+que es la verdad publicable**.
+
+- **La composición convierte: 9 de las 11 del router son suyas** (`p = 0,0327`). Cinco rondas dieron
+  cero; ésta no. `preservacion_sin_descarte` toma la base entera y de las demás solo la frase que ella
+  no dice, y sobre las 22 discordantes llega a **17 de 22 = 0,7727 → +1,6364 puntos → 70,9064**, que es
+  exactamente lo que la errata del traspaso 96 anunciaba para 17 ([ADR 0224](docs/adr/0224-route-a-closes-falsado.md)).
+- **Y pierde 3**: `preserva_los_aciertos` **0,7273**. La predicción P2 pedía ≥ 0,90 y quedó **falsada**.
+- **Y los tokens se multiplican por 4,93.** Como `tokens_por_tarea` tiene estado `15/tok`, eso resta
+  **−0,9094 puntos** en la misma fórmula: neto **+0,7270 → 69,9970**, por debajo de 70,92. La P4 pedía
+  ≤ +15 % y quedó **falsada**. **Convertir paga; pagarlo arrastrando tres células se lo cobra a sí
+  mismo.** No se cablea (R164, R143).
+- **El pool no es homogéneo**: **7 celdas, 7 modelos distintos, 0 recuantizados**, `modelos_distintos` **3**
+  entre las consultadas y `familias_distintas` **2**. Su techo viaja al lado: **22/140 = 15,7 %**.
+  La séptima célula (`qwen2.5-coder-1.5b`) resuelve **47/140** y solo **2 de las 71** que nadie resuelve,
+  donde el azar predice **23,8** (`p = 1,0000`): **no aporta ni una tarea nueva**
+  ([ADR 0225](docs/adr/0225-the-pool-was-the-ceiling.md)).
+- **El techo del software es 71,5603**: cruza el release por **+0,6403** y queda **1,0430 por debajo**
+  de los dos nodos, **y no se alcanza**. Incluso un tejido perfecto paga menos que el hardware
+  ([ADR 0226](docs/adr/0226-the-decision-with-a-date.md)).
+- **Σ resoluciones = 1,2727 < 2,00 = R38** ([ADR 0227](docs/adr/0227-the-four-axes-each-with-its-verdict.md)).
+  Frente a la 88 baja (el eje pasó de `n = 8` a `n = 22` y dos ejes se retiraron por sus controles) y
+  frente a la 96 **sube** (versatilidad se leía `1/5` cuando su fórmula es `ganadas / 2`): las dos
+  direcciones se publican con la causa que las produjo.
+- **Un lote de traducción entero**, con el multiconjunto de números idéntico: **329 → 329** (178→178,
+  151→151), leído del original en `git`, no de una copia ([ADR 0219](docs/adr/0219-publishing-in-english.md)).
+
+**Dos defectos propios, encontrados y publicados.** El sello de las siete predicciones **sí** cubría
+`medido`/`veredicto`/`donde` al contrario de lo que decía su docstring —comprobado ejecutando: tal cual
+`909256ed…`, sin los tres campos `ef44b2a7…`, con la P1 rellena `2dc3f0a4…`—, así que rellenarlos
+después de medir rompía el sello; el veredicto va a un artefacto aparte que **cita** el sello y **R72
+pasa a leerlo** (R159: existía y no lo leía nadie). Y **los cuatro números de la puerta no los gobernaba
+nadie**: `docs/verify.md` y `.github/copilot-instructions.md` decían **151 / 146 / 144 / 139** en ocho
+sitios mientras la puerta ya tenía **152 / 147 / 145 / 140**. Seis reglas nuevas en `check_metrics.py`,
+con los dos derivados leídos de `verify.sh`, y `sync_metrics.py` corrigió los dos documentos en una
+pasada. **No se añadió ningún paso a la puerta.**
+
+**Generaciones: 282 ejecutadas de 460 declaradas**, las dos desviaciones con su causa.
+
 ## [4.3.14] - 2026-11-14
 
 ### El tejido no gana, el cuello era la agregación, y se dice con su tabla

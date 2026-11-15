@@ -93,12 +93,44 @@ GIT_ENV_LEAKS: Final[frozenset[str]] = frozenset(
     {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR"}
 )
 
+
+def _pasos_por_plano() -> tuple[int, int]:
+    """Los pasos que aporta cada plano, leidos de `scripts/verify.sh`.
+
+    `metrics.json` declara `verify_steps` y `verify_steps_without_rust`; los otros dos numeros de
+    la puerta (sin Python y sin ninguno) son **derivados**, y hasta la ronda 97 nadie los escribia
+    desde una sola fuente: `docs/verify.md` y `.github/copilot-instructions.md` se quedaron en
+    `151 / 146 / 144 / 139` mientras el arbol ya estaba en `152 / 147 / 145 / 140`.
+
+    Returns:
+        `(STEPS_DE_RUST, STEPS_DE_PYTHON)`. Si `verify.sh` no los declara, `(5, 7)`, que es el
+        valor con el que la puerta se construyo; la comprobacion de `count-tests.sh` es la que
+        impide que se queden atras.
+    """
+    ruta = ROOT / "scripts" / "verify.sh"
+    if not ruta.is_file():
+        return 5, 7
+    texto = ruta.read_text(encoding="utf-8")
+    valores: list[int] = []
+    for nombre in ("STEPS_DE_RUST", "STEPS_DE_PYTHON"):
+        casado = re.search(rf"^{nombre}=(\d+)$", texto, re.MULTILINE)
+        valores.append(int(casado.group(1)) if casado else 0)
+    if valores[0] == 0 or valores[1] == 0:
+        return 5, 7
+    return valores[0], valores[1]
+
+
 #: Ficheros con reglas cuya presencia en el índice es opcional.
 #:
 #: Existe para que una regla pueda apuntar a un fichero que no siempre se versiona sin
 #: convertir la puerta en un fallo eterno. Hoy está vacío: todas las reglas apuntan a
 #: ficheros versionados.
 OPTIONAL_FILES: Final[frozenset[str]] = frozenset()
+
+#: El signo menos tipográfico que los documentos usan en la resta derivada
+#: (`152 − 5 − 7 = 140`). Va como escape porque `ruff` (RUF001) lo considera un carácter ambiguo
+#: dentro de un literal, y escribirlo crudo obliga a un `noqa` en cuatro sitios para decir lo mismo.
+MENOS: Final[str] = "\u2212"
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,6 +171,13 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
     version = metrics["version"]
     next_version = metrics["next_version"]
     banco = metrics.get("quality_bench_tasks")
+    # Los cuatro numeros de la puerta. Los dos primeros vienen de `metrics.json`; los otros dos se
+    # derivan con las constantes que `verify.sh` declara, para que no haya una cuarta copia.
+    de_rust, de_python = _pasos_por_plano()
+    step_count = int(steps)
+    no_rust = step_count - de_rust
+    no_python = step_count - de_python
+    sin_ninguno = step_count - de_rust - de_python
 
     return {
         "STATUS.md": [
@@ -310,6 +349,66 @@ def rules_for(metrics: dict[str, object]) -> dict[str, list[Rule]]:
                 r"^\| Architecture decisions \| \*\*\d+\*\* ADRs",
                 f"| Architecture decisions | **{adrs}** ADRs",
                 re.MULTILINE,
+            ),
+        ],
+        # Los cuatro números de la puerta, en los dos documentos que los publican. El cuarto es
+        # derivado: `verify_steps - STEPS_DE_RUST - STEPS_DE_PYTHON`. Estaban en ocho sitios y
+        # ninguno gobernado, así que se quedaron tres rondas atrás mientras la puerta crecía.
+        "docs/verify.md": [
+            Rule(
+                "los cuatro números juntos",
+                r"\*\*\d+ / \d+ / \d+ / \d+\*\*\.",
+                f"**{steps} / {no_rust} / {no_python} / {sin_ninguno}**.",
+            ),
+            Rule(
+                "la resta del cuarto, escrita",
+                "`\\d+ " + MENOS + " 5 " + MENOS + " 7`",
+                f"`{steps} {MENOS} 5 {MENOS} 7`",
+            ),
+            Rule(
+                "SKIP_RUST deja",
+                r"omite los pasos del plano de control y el chequeo de toolchain: quedan "
+                r"\*\*\d+\*\*",
+                "omite los pasos del plano de control y el chequeo de toolchain: quedan "
+                f"**{no_rust}**",
+            ),
+            Rule(
+                "SKIP_PYTHON deja",
+                r"omite los pasos del plano de datos: quedan \*\*\d+\*\*",
+                f"omite los pasos del plano de datos: quedan **{no_python}**",
+            ),
+            Rule(
+                "los dos SKIP dejan",
+                "Con los dos a `1`, quedan \\*\\*\\d+\\*\\* [(]\\d+ "
+                + MENOS
+                + " 5 "
+                + MENOS
+                + " 7",
+                f"Con los dos a `1`, quedan **{sin_ninguno}** ({steps} {MENOS} 5 {MENOS} 7",
+            ),
+        ],
+        ".github/copilot-instructions.md": [
+            Rule(
+                "los pasos de la puerta",
+                r"\*\*\d+ pasos\*\*, local \(\d+ con `SKIP_RUST=1`, \d+ con `SKIP_PYTHON=1`,",
+                f"**{steps} pasos**, local ({no_rust} con `SKIP_RUST=1`, "
+                f"{no_python} con `SKIP_PYTHON=1`,",
+            ),
+            Rule(
+                "sin ninguno de los dos",
+                r"^\d+ con las dos\)\.",
+                f"{sin_ninguno} con las dos).",
+                re.MULTILINE,
+            ),
+            Rule(
+                "la resta del cuarto, en las instrucciones",
+                "`\\d+ " + MENOS + " 5 " + MENOS + " 7 = \\d+`",
+                f"`{steps} {MENOS} 5 {MENOS} 7 = {sin_ninguno}`",
+            ),
+            Rule(
+                "el recuento del documento de la puerta",
+                r"los \d+ pasos y qué comprueba cada uno",
+                f"los {steps} pasos y qué comprueba cada uno",
             ),
         ],
     }

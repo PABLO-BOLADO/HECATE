@@ -58,9 +58,9 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 
 **Ciento cincuenta y un pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **151 / 146 / 144 / 139**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **152 / 147 / 145 / 140**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `151 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `152 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -217,6 +217,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 149 | La **condición del release y la de la compra se publican juntas** (Regla 171). | `python scripts/check-rules.py --solo-dos-condiciones` exige las dos filas con su `exige`, su `hoy` y su `con_la_compra`, `quien_decide` nombrado, lo que la compra **no** desbloquea y la frase con las dos cifras cuando cruza el release y no la compra. Bajar la condición de compra a 72,60 para que encaje, o publicar solo una de las dos filas, lo tumba. |
 | 150 | Una **ruta de software se cierra con fecha y criterio** (Regla 174). | `python scripts/check-rules.py --solo-ruta-con-fecha` exige las **cuatro** rutas del minor (A producto, B pool, C firma humana, D hardware) con `criterio`, `fecha`, `que_pasa_si_falla` y `coste` no vacíos, la `fecha` nombrando una ronda y **ninguna aplazada más de una ronda**, y el criterio de cierre de la ronda escrito (`18 of 22`). Dejar la `fecha` en blanco, borrar la ruta D, rebajar el criterio a 17 o aplazar la ruta A a la ronda 99 lo tumban; los cuatro rojos están en `scripts/rojo-reglas-v97.py`. |
 | 151 | Una **composición no pierde los aciertos que ya estaban** (Regla 172). | `python scripts/check-rules.py --solo-composicion-preserva` exige que `examples/preservacion-v97.json` traiga la ablación y que **toda estrategia publique `preserva_los_aciertos`, `destruidos` y `creados`**; que una estrategia cableada con `preserva < 1,00` explique qué perdió; y que el **denominador esté declarado antes de medir** (las 22 discordantes de la ronda 96, no las que produzca la estrategia nueva). Cablear una regresiva sin marcarla, quitar la ablación o borrar `destruidos` lo tumban; los cinco rojos están en `scripts/rojo-reglas-v97.py`. |
+| 152 | El **pool declara de qué modelos es**, y su techo viaja al lado (Regla 173). | `python scripts/check-rules.py --solo-pool-heterogeneo` exige la tabla `celula \| modelo \| sha256 \| bytes`, cuenta **`modelos_distintos` desde la tabla** en vez de creerlo del artefacto, comprueba que **dos cuantizaciones del mismo modelo cuentan como una** y que `pool_homogeneo` es cierto **si y solo si** hay un modelo, y publica el techo del eje (`discordantes / tareas`). Contar a mano, contar dos veces la misma célula o declarar homogéneo un pool de siete modelos lo tumban; los cinco rojos están en `scripts/rojo-reglas-v97.py`. |
 
 Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
 la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las
@@ -380,8 +381,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **139**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **137**. Con los dos a `1`, quedan **132** (144 − 5 − 7, derivado desde la ronda 90). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **147**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **145**. Con los dos a `1`, quedan **140** (152 − 5 − 7, derivado desde la ronda 90). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

@@ -1,0 +1,71 @@
+{
+ "generado_por": "scripts/predicciones-resultado-v97.py",
+ "ronda": 97,
+ "reglas": [
+  "R12",
+  "R72",
+  "R73",
+  "R108",
+  "R159"
+ ],
+ "generaciones": 0,
+ "sello_del_que_se_deriva": "909256ed259905fd3b904caae2ed6bbdb66eb049a5dd8b3fcd11a203d051d0ab",
+ "por_que_va_en_un_fichero_aparte": "rellenar `medido`, `veredicto` y `donde` dentro del fichero sellado ROMPE el sello: `_sello()` serializa la lista `predicciones` entera. Comprobado ejecutando: el sello sin esos tres campos da ef44b2a7… y el publicado es 909256ed…. Volver a sellar despues de ver el resultado es lo que R72 prohibe, asi que el veredicto vive al lado y el sellado se queda como se sello",
+ "como_se_recalcula": ".venv/Scripts/python.exe scripts/predicciones-v97.py --verifica",
+ "capacidad": 69.27,
+ "objetivo_del_release": 70.92,
+ "base_de_r38": 68.92,
+ "cumplidas": 5,
+ "falsadas": 2,
+ "predicciones": [
+  {
+   "id": "P1",
+   "criterio": "el eje da +1,636 con 17 de 22 y +1,909 con 18",
+   "medido": "17 -> 70.9064 · 18 -> 71.1791",
+   "cumplida": true,
+   "donde": "scripts/compute-capacity.py --json, formula del eje (peso 0,06 · 22 discordantes)"
+  },
+  {
+   "id": "P2",
+   "criterio": "la composicion preserva >= 90 % de los aciertos que ya tenia el tejido",
+   "medido": "0.7273",
+   "cumplida": false,
+   "donde": "examples/preservacion-v97.json -> preservacion_sin_descarte"
+  },
+  {
+   "id": "P3",
+   "criterio": "convierte >= 7 de las 11 tareas que solo acierta el router",
+   "medido": "9 de 11",
+   "cumplida": true,
+   "donde": "examples/preservacion-v97.json -> preservacion_sin_descarte.convierte_del_router"
+  },
+  {
+   "id": "P4",
+   "criterio": "los tokens suben <= +15 % sobre la ablacion",
+   "medido": "x4.9262",
+   "cumplida": false,
+   "donde": "examples/preservacion-v97.json -> preservacion_sin_descarte.factor_de_tokens"
+  },
+  {
+   "id": "P5",
+   "criterio": "el pool tiene modelos_distintos >= 2",
+   "medido": "3",
+   "cumplida": true,
+   "donde": "examples/pool-v97.json -> modelos_distintos"
+  },
+  {
+   "id": "P6",
+   "criterio": "la capacidad cierra < 70,92 y NO se emite v4.4.0",
+   "medido": "69.27",
+   "cumplida": true,
+   "donde": "scripts/compute-capacity.py --json"
+  },
+  {
+   "id": "P7",
+   "criterio": "un lote de traduccion con multiconjunto de numeros identico",
+   "medido": "329 -> 329",
+   "cumplida": true,
+   "donde": "examples/traduccion-v97.json -> lotes con estado `cerrado`"
+  }
+ ]
+}
