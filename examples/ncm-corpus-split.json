@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 824,
+    "train": 828,
     "validacion": 90,
     "test": 16
   },
@@ -2584,6 +2584,11 @@
       "cubo": 51
     },
     {
+      "ruta": "docs/operations/errata-traspaso-p96.md",
+      "sha256": "50bee7b1006b1caec8f985491a71327fb7f68edddfdf364f4e0c6a1666900cf7",
+      "cubo": 38
+    },
+    {
       "ruta": "docs/operations/etiquetas-humanas-v90.md",
       "sha256": "851d3ace9aa4c97135f0a0fdde1aa3304ad3741403aea98567165e746ccf40c2",
       "cubo": 95
@@ -2762,6 +2767,11 @@
       "ruta": "docs/operations/fase-1-closures-v96.md",
       "sha256": "8b9b64514d40cd04301cc836180e00ee9a6705b405908550741b7872d3c8a549",
       "cubo": 27
+    },
+    {
+      "ruta": "docs/operations/fase-1-closures-v97.md",
+      "sha256": "44a4c40c859f1212e6aff036953bbb70e5fc4d551d8ee0dca4bf78e757d5cd0f",
+      "cubo": 61
     },
     {
       "ruta": "docs/operations/fase-1-closures.md",
@@ -3734,6 +3744,11 @@
       "cubo": 12
     },
     {
+      "ruta": "docs/operations/rutas-v97.md",
+      "sha256": "ba6bbee8e60e0f9d8d4942aa07475d60069677e108c014834a307c4ab7b74d04",
+      "cubo": 59
+    },
+    {
       "ruta": "docs/operations/senal-consulta-v90.md",
       "sha256": "63a261bce824115a1856b37d087d61348efc3ce689c59070566166cb7829add9",
       "cubo": 57
@@ -3775,8 +3790,13 @@
     },
     {
       "ruta": "docs/operations/tablero-v96.md",
-      "sha256": "babdd6a224d47907e9b9d03dcdcd917d8f87f7f8d844f1f09432386247acfa3c",
+      "sha256": "767612a1d9c9531570cb6b048ed939d079f5ced4f28034bb28caf9467a5b340a",
       "cubo": 26
+    },
+    {
+      "ruta": "docs/operations/tablero-v97.md",
+      "sha256": "9e64d997e7be59fbbbee8e647d11442e8b50759706e35484ca9178edb7d6bc6b",
+      "cubo": 25
     },
     {
       "ruta": "docs/operations/techo-v91.md",
@@ -4120,7 +4140,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "41ced5ed37129394ad0a19933e4021267485d81c9d15711c054bc29da3b18741",
+      "sha256": "d4c7906ee2c1a364ec04ccf450bdb04d77f6b4fa9aa77025f0593bde4a8e5044",
       "cubo": 28
     },
     {
@@ -4577,7 +4597,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "c4fd3459cadf3727e76565268d96ebb4a0d53bd4b5f4eaf2029d7e118ce5d53f",
+      "sha256": "92f49eb0a5307090981075cf3461c61eab49d986361f844c90cf739fd6fa4de3",
       "cubo": 81
     }
   ],

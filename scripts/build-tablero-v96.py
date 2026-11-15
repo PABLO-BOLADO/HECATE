@@ -32,8 +32,25 @@ from pathlib import Path
 from typing import Final
 
 RAIZ: Final[Path] = Path(__file__).resolve().parents[1]
-SALIDA: Final[Path] = RAIZ / "docs" / "operations" / "tablero-v96.md"
-MARGENES: Final[Path] = RAIZ / "examples" / "margenes-v96.json"
+
+
+def _ronda_vigente() -> int:
+    """El numero de la ronda con ledger mas reciente, o 96 si no hay ninguna.
+
+    Clavar el numero en el generador produce, en cuanto abre una ronda nueva, un tablero que se
+    escribe en un fichero que **R135 no lee**: el documento existe y no gobierna (R159).
+    """
+    rondas = [
+        int(ruta.parent.name.removeprefix("v"))
+        for ruta in (RAIZ / "rounds").glob("v*/ledger.json")
+        if ruta.parent.name.removeprefix("v").isdigit()
+    ]
+    return max(rondas, default=96)
+
+
+RONDA: Final[int] = _ronda_vigente()
+SALIDA: Path = RAIZ / "docs" / "operations" / f"tablero-v{RONDA}.md"
+MARGENES: Path = RAIZ / "examples" / f"margenes-v{RONDA}.json"
 
 #: Antiguedad minima de los tres primeros puestos (R135, ADR 0179). Se repite aqui para que el
 #: generador pueda avisar ANTES de escribir un tablero que la puerta va a rechazar.
@@ -173,7 +190,7 @@ def _aviso_de_unidad(filas: list[dict[str, object]]) -> str:
         f"de esta tabla porque está arriba es el error de lectura que costó cinco rondas.\n\n"
         f"**Este tablero ordena; no decide.** La condición de cada ítem —comprar hardware, una "
         f"firma humana, un control negativo que lo retira— vive en "
-        f"`examples/margenes-v96.json`, con su `disponible` y su `motivo`."
+        f"`examples/margenes-v{RONDA}.json`, con su `disponible` y su `motivo`."
     )
 
 
@@ -189,9 +206,15 @@ def main() -> int:
 
     top = filas[:3]
     cuerpo = [
-        f"# El tablero ordenado por margen {POR} antigüedad · versión de la ronda 96",
+        # El numero de ronda del titulo sale de `RONDA` y no de una constante: clavado producia un
+        # tablero `-v97.md` con «versión de la ronda 96» dentro, que es el defecto del sufijo del
+        # acta otra vez (R159: un artefacto que existe y dice otra cosa).
+        f"# El tablero ordenado por margen {POR} antigüedad · versión de la ronda {RONDA}",
         "",
-        "- **Ronda**: 96 · **Regla**: R135 · **Sustituye a**: `tablero-v90.md` (`superado_por`)",
+        (
+            f"- **Ronda**: {RONDA} · **Regla**: R135 · **Sustituye a**: `tablero-v90.md` "
+            "(`superado_por`)"
+        ),
         "",
         "**El orden de ataque es el producto, no el margen.** Un ítem con margen 0 no sube por",
         "viejo, y un ítem viejo con margen enorme no es recuperable si nadie lo ha vuelto a medir.",

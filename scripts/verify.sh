@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=149
+STEP_TOTAL=150
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1795,6 +1795,13 @@ if ! regla_con_hueco dos-condiciones \
   "las dos condiciones en la misma tabla, la de compra sin rebajar, y quien decide nombrado" \
   "R171 declarada con su comando: python scripts/hardware-v96.py"; then
   die "falta una de las dos condiciones, o la compra se hizo encajar bajando la condicion de compra"
+fi
+
+section "una ruta de software se cierra con fecha y criterio (R174)"
+if ! regla_con_hueco ruta-con-fecha \
+  "las cuatro rutas con criterio, fecha, que_pasa_si_falla y coste, y el criterio de la ronda escrito" \
+  "R174 declarada con su comando: python scripts/rojo-reglas-v97.py"; then
+  die "una ruta del minor no tiene fecha o criterio, o se aplaza mas de una ronda"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

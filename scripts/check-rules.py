@@ -7277,7 +7277,7 @@ def _margen_con_unidad() -> bool:
     Si un item esta «disponible». Eso depende de R125, R121, R136 y R126 a la vez, y el artefacto
     lo declara con su motivo; R168 solo exige que el numero lleve unidad y que no exceda su techo.
     """
-    ruta = RAIZ / "examples" / "margenes-v96.json"
+    ruta = RAIZ / _doc_de_la_ronda("examples/margenes-v{r}.json", "examples/margenes-v96.json")
     if not ruta.is_file():
         return _falla("regla 168", "falta el artefacto de margenes con unidad", [str(ruta)])
     datos = json.loads(ruta.read_text(encoding="utf-8"))
@@ -7644,6 +7644,147 @@ def _dos_condiciones() -> bool:
 
 COMPROBACIONES_DOS_CONDICIONES_R171 = (
     ("regla 171 · la condicion del release y la de la compra, juntas", _dos_condiciones),
+)
+
+
+#: El documento canonico de las rutas del minor, en la ronda que las nombra (R174).
+RUTAS_DEL_MINOR: Final[Path] = RAIZ / "docs" / "operations" / "rutas-v97.md"
+
+#: Los cuatro campos de R174.1. Sin los cuatro, una ruta es una forma de aplazar una decision.
+CAMPOS_DE_UNA_RUTA: Final[tuple[str, ...]] = (
+    "criterio",
+    "fecha",
+    "que_pasa_si_falla",
+    "coste",
+)
+
+#: La ronda que abre el libro de rutas. Se copia aqui y no se lee del documento que se comprueba:
+#: una fecha que viaja con la ruta se puede aplazar sin que nadie lo note (R174.3).
+RONDA_DE_LAS_RUTAS: Final[int] = 97
+
+#: Cuantas rutas nombra el minor: A (producto), B (pool), C (firma humana) y D (hardware). Una
+#: tabla con tres se lee como convenga; R174 exige que la cuarta este declarada.
+RUTAS_DEL_MINOR_DECLARADAS: Final[int] = 4
+
+#: El criterio de cierre de la ronda, copiado del ADR 0223 y no leido del documento que se valida.
+#: Si se leyera de ahi, el documento podria cambiar su propio criterio y seguir en verde.
+CRITERIO_DEL_MINOR: Final[str] = "18 of 22"
+
+
+def _tabla_de_rutas(texto: str) -> list[dict[str, str]]:
+    """Las filas de la primera tabla del documento que tiene las cuatro columnas de R174.1.
+
+    Se busca la cabecera por contenido y no por posicion: el documento crece, y una tabla fija en la
+    linea 30 deja de ser la de las rutas en cuanto se anade una seccion arriba.
+    """
+    lineas = texto.splitlines()
+    for indice, linea in enumerate(lineas):
+        if not linea.strip().startswith("|"):
+            continue
+        cabecera = [c.strip().lower() for c in linea.strip().strip("|").split("|")]
+        if not all(campo in cabecera for campo in CAMPOS_DE_UNA_RUTA):
+            continue
+        clave_ruta = cabecera[0]
+        filas: list[dict[str, str]] = []
+        for siguiente in lineas[indice + 1 :]:
+            if not siguiente.strip().startswith("|"):
+                break
+            celdas = [c.strip() for c in siguiente.strip().strip("|").split("|")]
+            # La fila separadora (`| --- | ---: |`) y las de alineacion (`:---:`) no son datos:
+            # contarlas como ruta hace que la primera «ruta» del documento se llame `---` y que
+            # la regla acuse a un documento correcto. Se descartan por forma, no por posicion.
+            if all(re.fullmatch(r":?-{2,}:?", c) for c in celdas if c):
+                continue
+            if len(celdas) == len(cabecera):
+                filas.append(dict(zip(cabecera, celdas, strict=False)))
+        return filas if filas and clave_ruta else []
+    return []
+
+
+def _rondas_de_una_fecha(fecha: str) -> list[int]:
+    """Los numeros de ronda que la celda `fecha` nombra. `rounds 97-98` da dos."""
+    return [int(n) for n in re.findall(r"\b(\d{2})\b", fecha)]
+
+
+def _ruta_con_fecha() -> bool:
+    """R174: una ruta de software se cierra con fecha y criterio, o no es una ruta.
+
+    # El defecto que cierra
+
+    El traspaso de la ronda 96 dejo abiertas «una sexta estrategia» y «el pool» **sin fecha de
+    caducidad**. Cinco estrategias ya habian dado cero y el hardware --que cruza R38-- llevaba tres
+    rondas esperando una decision porque la ruta de software siempre parecia a una ronda de
+    distancia. **Una ruta sin criterio de cierre no es una ruta: es una forma de aplazar una
+    decision**, y el proyecto la habia usado cinco veces seguidas.
+
+    # Lo que se comprueba
+
+    1. `docs/operations/rutas-v97.md` existe y su tabla trae **las cuatro rutas** del minor.
+    2. Cada ruta declara, y no en blanco, `criterio`, `fecha`, `que_pasa_si_falla` y `coste`
+       (R174.1). `que_pasa_si_falla` puede ser `--` **solo en la ultima ruta**, que no tiene
+       siguiente.
+    3. La `fecha` de cada ruta nombra al menos una ronda, y **ninguna se aplaza mas de una ronda por
+       detras de la ronda que la nombra** (R174.3): aplazar dos rondas es exactamente el bucle que
+       la regla cierra.
+    4. El documento escribe el **criterio de cierre de la ronda** con su cifra, y esa cifra es la
+       del ADR 0223 (`18 of 22`), no la que al documento le convenga.
+
+    # Lo que NO comprueba
+
+    Que la ruta cumpla su criterio. Eso lo mide la fase que la evalua y lo publica con su tabla
+    (R51/R108); R174 solo exige que la ruta tenga fecha, criterio y salida, que es lo que impide que
+    se quede abierta para siempre.
+    """
+    if not RUTAS_DEL_MINOR.is_file():
+        return _falla(
+            "regla 174",
+            "no hay documento de rutas del minor",
+            [str(RUTAS_DEL_MINOR.relative_to(RAIZ))],
+        )
+    texto = RUTAS_DEL_MINOR.read_text(encoding="utf-8")
+    filas = _tabla_de_rutas(texto)
+    problemas: list[str] = []
+    if len(filas) < RUTAS_DEL_MINOR_DECLARADAS:
+        problemas.append(
+            f"el documento declara {len(filas)} rutas y el minor nombra "
+            f"{RUTAS_DEL_MINOR_DECLARADAS} (A producto, B pool, C firma humana, D hardware)"
+        )
+    for posicion, fila in enumerate(filas):
+        nombre = re.sub(r"[*`]", "", fila.get("route") or fila.get("ruta") or f"fila {posicion}")
+        problemas.extend(
+            f"{nombre}: no declara `{campo}` (R174.1)"
+            for campo in CAMPOS_DE_UNA_RUTA
+            if not (fila.get(campo) or "").strip()
+        )
+        fecha = (fila.get("fecha") or "").strip()
+        rondas = _rondas_de_una_fecha(fecha)
+        if fecha and not rondas:
+            problemas.append(f"{nombre}: la fecha `{fecha}` no nombra ninguna ronda")
+        if rondas and min(rondas) > RONDA_DE_LAS_RUTAS + 1:
+            problemas.append(
+                f"{nombre}: se evalua en la ronda {min(rondas)} y se nombra en la "
+                f"{RONDA_DE_LAS_RUTAS}; aplazarla dos rondas es el bucle que R174.3 cierra"
+            )
+        salida = (fila.get("que_pasa_si_falla") or "").strip()
+        es_la_ultima = posicion == len(filas) - 1
+        if salida in {"--", "-", "\u2014", "n/a"} and not es_la_ultima:
+            problemas.append(f"{nombre}: no dice que pasa si falla, y no es la ultima ruta")
+    if CRITERIO_DEL_MINOR not in texto:
+        problemas.append(
+            f"el documento no escribe el criterio de cierre de la ronda (`{CRITERIO_DEL_MINOR}`): "
+            "sin criterio no hay ruta que se pueda cerrar"
+        )
+    if problemas:
+        return _falla("regla 174", "una ruta no tiene fecha, criterio o salida", problemas)
+    print(
+        f"  . regla 174: {len(filas)} rutas, las cuatro con criterio, fecha, salida y coste; "
+        "ninguna aplazada mas de una ronda"
+    )
+    return True
+
+
+COMPROBACIONES_RUTA_CON_FECHA_R174 = (
+    ("regla 174 · una ruta se cierra con fecha y criterio", _ruta_con_fecha),
 )
 
 
@@ -8249,6 +8390,10 @@ def main() -> int:
         "--solo-dos-condiciones": (
             COMPROBACIONES_DOS_CONDICIONES_R171,
             "la condicion del release y la de la compra, publicadas juntas · ADR 0220 (R171)",
+        ),
+        "--solo-ruta-con-fecha": (
+            COMPROBACIONES_RUTA_CON_FECHA_R174,
+            "una ruta de software se cierra con fecha y criterio · ADR 0223 (R174)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

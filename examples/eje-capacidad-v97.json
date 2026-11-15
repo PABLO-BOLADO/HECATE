@@ -1,0 +1,119 @@
+{
+ "generado_por": "scripts/eje-v97.py",
+ "ronda": 97,
+ "reglas": [
+  "R78",
+  "R103",
+  "R126",
+  "R133",
+  "R167"
+ ],
+ "generaciones": 0,
+ "formula": "delta_puntos = (victorias / discordantes - 0.5) * 0.06 * 100",
+ "fuente_del_nivel": "examples/diagnostico-empate-v96.json · el_eje.solo_tejido",
+ "fuente_de_la_capacidad": "examples/dos-condiciones-v96.json · capacidad_hoy",
+ "nivel_de_hoy": 11,
+ "discordantes": 22,
+ "capacidad_de_hoy": 69.27,
+ "objetivo_del_release": 70.92,
+ "victorias_que_cruzan": 18,
+ "pasos_que_faltan": 7,
+ "tabla": [
+  {
+   "victorias": 11,
+   "estado": 0.5,
+   "delta_puntos": 0.0,
+   "capacidad": 69.27,
+   "cruza_el_objetivo": false,
+   "es_el_nivel_de_hoy": true
+  },
+  {
+   "victorias": 12,
+   "estado": 0.5455,
+   "delta_puntos": 0.2727,
+   "capacidad": 69.5427,
+   "cruza_el_objetivo": false,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 13,
+   "estado": 0.5909,
+   "delta_puntos": 0.5455,
+   "capacidad": 69.8155,
+   "cruza_el_objetivo": false,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 14,
+   "estado": 0.6364,
+   "delta_puntos": 0.8182,
+   "capacidad": 70.0882,
+   "cruza_el_objetivo": false,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 15,
+   "estado": 0.6818,
+   "delta_puntos": 1.0909,
+   "capacidad": 70.3609,
+   "cruza_el_objetivo": false,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 16,
+   "estado": 0.7273,
+   "delta_puntos": 1.3636,
+   "capacidad": 70.6336,
+   "cruza_el_objetivo": false,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 17,
+   "estado": 0.7727,
+   "delta_puntos": 1.6364,
+   "capacidad": 70.9064,
+   "cruza_el_objetivo": false,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 18,
+   "estado": 0.8182,
+   "delta_puntos": 1.9091,
+   "capacidad": 71.1791,
+   "cruza_el_objetivo": true,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 19,
+   "estado": 0.8636,
+   "delta_puntos": 2.1818,
+   "capacidad": 71.4518,
+   "cruza_el_objetivo": true,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 20,
+   "estado": 0.9091,
+   "delta_puntos": 2.4545,
+   "capacidad": 71.7245,
+   "cruza_el_objetivo": true,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 21,
+   "estado": 0.9545,
+   "delta_puntos": 2.7273,
+   "capacidad": 71.9973,
+   "cruza_el_objetivo": true,
+   "es_el_nivel_de_hoy": false
+  },
+  {
+   "victorias": 22,
+   "estado": 1.0,
+   "delta_puntos": 3.0,
+   "capacidad": 72.27,
+   "cruza_el_objetivo": true,
+   "es_el_nivel_de_hoy": false
+  }
+ ]
+}

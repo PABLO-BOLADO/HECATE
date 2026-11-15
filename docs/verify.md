@@ -56,11 +56,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**Ciento cuarenta y seis pasos**, en orden y con aborto al primer fallo:
+**Ciento cincuenta pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **149 / 144 / 142 / 137**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **150 / 145 / 143 / 138**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `147 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `150 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -215,6 +215,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 147 | La **ablación nombra el mecanismo, y no mueve el umbral** (Regla 169). | `python scripts/check-rules.py --solo-ablacion-nombrada` exige cinco estrategias con sus siete categorías, la causa nombrada cuando el tejido no gana, y `umbral_de_resuelta = 0,70`. Dejar `causa_nombrada` vacía o bajar el umbral a 0,60 lo tumba. |
 | 148 | El repo **se publica en inglés, y traducir no cambia una cifra** (Regla 170). | `python scripts/check-rules.py --solo-idioma-ingles` exige el censo medido, cada lote con su estado, los cinco campos de R51 cuando es `propuesta_con_ADR`, y que **ningún documento declarado traducido conserve prosa en español** —tildes o giros de dos palabras, con los bloques de código excluidos—. Devolver una frase en español a `docs/vision.md`, o declarar 193 números donde había 194, lo tumba. |
 | 149 | La **condición del release y la de la compra se publican juntas** (Regla 171). | `python scripts/check-rules.py --solo-dos-condiciones` exige las dos filas con su `exige`, su `hoy` y su `con_la_compra`, `quien_decide` nombrado, lo que la compra **no** desbloquea y la frase con las dos cifras cuando cruza el release y no la compra. Bajar la condición de compra a 72,60 para que encaje, o publicar solo una de las dos filas, lo tumba. |
+| 150 | Una **ruta de software se cierra con fecha y criterio** (Regla 174). | `python scripts/check-rules.py --solo-ruta-con-fecha` exige las **cuatro** rutas del minor (A producto, B pool, C firma humana, D hardware) con `criterio`, `fecha`, `que_pasa_si_falla` y `coste` no vacíos, la `fecha` nombrando una ronda y **ninguna aplazada más de una ronda**, y el criterio de cierre de la ronda escrito (`18 of 22`). Dejar la `fecha` en blanco, borrar la ruta D, rebajar el criterio a 17 o aplazar la ruta A a la ronda 99 lo tumban; los cuatro rojos están en `scripts/rojo-reglas-v97.py`. |
 
 Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
 la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las

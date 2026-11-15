@@ -53,8 +53,28 @@ from typing import Any, Final
 
 RAIZ: Final[Path] = Path(__file__).resolve().parent.parent
 EJ: Final[Path] = RAIZ / "examples"
-SALIDA: Final[Path] = EJ / "margenes-v96.json"
 RAMPA: Final[Path] = EJ / "rampa-compuestas-v94.json"
+
+
+def _ronda_vigente() -> int:
+    """El numero de la ronda mas reciente con ledger en `rounds/`, o 96 si no hay ninguna.
+
+    Hasta la ronda 96 este script escribia en `examples/margenes-v96.json` con el nombre clavado.
+    La ronda 97 pide **regenerar** el artefacto, y un generador que escribe siempre en la ronda
+    anterior produce un fichero nuevo que **la puerta no lee**: es el defecto de R159 en su forma
+    mas barata (un artefacto que existe y nadie mira). El numero se deriva de lo que hay en disco.
+    """
+    rondas = [
+        int(ruta.parent.name.removeprefix("v"))
+        for ruta in (RAIZ / "rounds").glob("v*/ledger.json")
+        if ruta.parent.name.removeprefix("v").isdigit()
+    ]
+    return max(rondas, default=96)
+
+
+#: Donde se escribe. Fuera de `Final` a proposito: se calcula despues de definir la funcion.
+SALIDA: Path = EJ / f"margenes-v{_ronda_vigente()}.json"
+
 
 #: Items cuyo estado esta acotado por una rampa medida, y el fichero del que se lee el techo.
 CON_RAMPA: Final[dict[str, str]] = {

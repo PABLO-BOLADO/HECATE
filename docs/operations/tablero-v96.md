@@ -1,6 +1,8 @@
 # El tablero ordenado por margen × antigüedad · versión de la ronda 96
 
 - **Ronda**: 96 · **Regla**: R135 · **Sustituye a**: `tablero-v90.md` (`superado_por`)
+- **`superado_por`**: [`tablero-v97.md`](tablero-v97.md) — R123: un concepto, una cifra. Este tablero
+  se conserva como registro de la ronda 96 y **deja de leerse** para decidir el orden de ataque.
 
 **El orden de ataque es el producto, no el margen.** Un ítem con margen 0 no sube por
 viejo, y un ítem viejo con margen enorme no es recuperable si nadie lo ha vuelto a medir.
