@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=153
+STEP_TOTAL=154
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -133,6 +133,9 @@ STEP_TOTAL=153
 # el cuarto pasa a 124; la resta da 125 (137 - 5 - 7). **Cuarta ronda con el mismo error en el
 # mismo numero**: ya no es un descuido, es que el cuarto no se calcula a mano. La derivacion existe
 # desde la ronda 90 justo para esto y aqui vuelve a acertar contra el papel.
+#
+# Ronda 98: dos pasos nuevos (R176 en la fase 1, R175 en la fase 2), los dos incondicionales, y las
+# cuatro constantes pasan a **154/149/147/142**.
 #
 # Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
 # 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
@@ -173,7 +176,7 @@ STEP_TOTAL=153
 STEPS_DE_RUST=5
 STEPS_DE_PYTHON=7
 # El total **documentado**, congelado antes de que los SKIP lo recorten. `docs/verify.md` lista los
-# 153 pasos del modo completo, así que su tabla se compara con este número y no con el recortado.
+# 154 pasos del modo completo, así que su tabla se compara con este número y no con el recortado.
 STEP_TOTAL_DOCUMENTADO=$STEP_TOTAL
 if [[ "$SKIP_RUST" == "1" ]]; then
   STEP_TOTAL=$((STEP_TOTAL - STEPS_DE_RUST))
@@ -1826,6 +1829,13 @@ if ! regla_con_hueco coste-con-alcance \
   "el alcance declarado con numerador y denominador, la lectura que gobierna con su por que, y las dos rutas de coste publicadas" \
   "R176 declarada con su comando: python scripts/coste-con-alcance-v98.py"; then
   die "un coste se publica sin decir sobre que fraccion del banco se aplica, o sin su unidad"
+fi
+
+section "una celula que no aporta no se dispara (R175)"
+if ! regla_con_hueco activacion-condicional \
+  "cada tarea publica celulas_disparadas y celulas_que_aportaron, una celula inerte no cuenta como usada, y las dos rutas de coste estan publicadas" \
+  "R175 declarada con su comando: python scripts/preservacion-v98.py"; then
+  die "una composicion se dispara sin decir que celulas aportaron, o cuenta como usada una que no aporta"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

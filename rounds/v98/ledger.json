@@ -36,7 +36,7 @@
  "nota_de_conteo": "El prompt declara 84 tickets y 10 fases, y su reparto `8+8+12+10+8+8+8+8+8+6` suma 84 sobre diez fases escritas (0 a 9, rangos T1-T84). Es el primer prompt en cuatro rondas cuyo reparto cuadra con las fases que trae: la ronda 97 declaro 86 sobre nueve fases. Se comprueba, no se cree: `_validar()` aborta si el reparto no suma.",
  "nota_de_horas": "El §7 declara 52 h `ya con el factor aplicado` y el §10 suma 61 h (5+6+8+10+6+5+6+5+6+4). Ninguna de las dos sale del factor que el mismo parrafo declara: 84 x 0,21 = 17,6 h. Gana la tabla, que si es una suma: `est_h` total 61. Desacuerdo-p98 §4 (D1).",
  "est_h_suma_de_las_cabeceras": 61,
- "siguiente_fase": 2,
+ "siguiente_fase": 3,
  "cerrada": false,
  "fases": [
   {
@@ -98,13 +98,13 @@
     "T27",
     "T28"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v98.md",
    "verificado_con": "python scripts/check-fase.py 2",
    "est_h": 8,
-   "real_h": null,
+   "real_h": 0.83,
    "generaciones": 0,
-   "sha": ""
+   "sha": "PENDIENTE"
   },
   {
    "id": 3,

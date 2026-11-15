@@ -1,0 +1,2146 @@
+{
+ "generado_por": "scripts/preservacion-v98.py",
+ "ronda": 98,
+ "reglas": [
+  "R95",
+  "R106",
+  "R138",
+  "R164",
+  "R172",
+  "R175",
+  "R176"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "por_que_cero_generaciones": "recompone con `agregacion.py` sobre las 840 respuestas del volcado y las puntua con el juez que ya existe; no pregunta nada a ningun modelo (R138)",
+ "banco": {
+  "tareas": 140,
+  "aciertos_del_pool": 70,
+  "discordantes": 22,
+  "del_tejido": 11,
+  "del_router": 11,
+  "celdas_consultadas": 3
+ },
+ "sellos": {
+  "ciego-1-v82": {
+   "sello_canonico": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+   "sello_publicado": "a64c19bf7e6bce694f3807e32d3474a627495d62425602dde576777b3f999045",
+   "sha256_del_fichero": "91eb9e4e3f64a4e4fdb840c6b28716a94078bd501ff64d397768c89543110879",
+   "cuadra": true
+  },
+  "ciego-2-v82": {
+   "sello_canonico": "40b883d4cb853c79977b6eef595a3c2ff2ef28505709f2507eccfd3dbce7346a",
+   "sello_publicado": "40b883d4cb853c79977b6eef595a3c2ff2ef28505709f2507eccfd3dbce7346a",
+   "sha256_del_fichero": "e4ae36ca20d8886d59d6d5c4782c6709399acba90d88777db6224ee9e498c24d",
+   "cuadra": true
+  }
+ },
+ "sello_como_se_recalcula": "sobre `json.dumps(tareas, sort_keys=True, separators=(\",\", \":\"))`, no sobre el fichero: el sha256 del fichero no reproduce el sello publicado, y lo que se sella es `detalle` (R72, leccion de la ronda 87)",
+ "alcance_de_la_aplicacion": {
+  "numerador": 22,
+  "denominador": 140,
+  "fraccion": 0.1571,
+  "que_es": "las tareas donde las celulas discrepan. En las 118 restantes la activacion es condicional y el producto devuelve la mejor respuesta unica a su coste de siempre"
+ },
+ "defecto_que_cierra": {
+  "nombre": "la conclusion de la base pierde la ranura de la afirmacion",
+  "como_se_ve": "`respuesta_final()` lee el ultimo numero AFIRMADO (`es|da|=|total`), no la ultima cifra; las frases ajenas son afirmaciones aritmeticas y se quedan con la ranura, asi que el numero final de la base no se lee",
+  "las_tres_tareas": [
+   "m02",
+   "h09",
+   "r07"
+  ],
+  "no_es_de_contenido": "la respuesta correcta sigue en el texto, al final; el lector se detiene antes de llegar a ella. Se arregla sin borrar nada"
+ },
+ "reglas_medidas": [
+  {
+   "regla": "preservacion_sin_descarte",
+   "ablacion_de": null,
+   "destruidos": 3,
+   "creados": 9,
+   "preserva_los_aciertos": 0.7273,
+   "celulas": [
+    {
+     "celda": "llama-3.2-3b",
+     "aportes": 22,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    },
+    {
+     "celda": "qwen2.5-3b",
+     "aportes": 20,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    },
+    {
+     "celda": "qwen2.5-0.5b",
+     "aportes": 22,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    }
+   ],
+   "coste": {
+    "palabras_de_la_composicion": 1468,
+    "palabras_de_la_ablacion": 298,
+    "factor_de_palabras": 4.9262,
+    "tokens_condicionales": 54.028,
+    "tokens_uniformes": 194.288,
+    "delta_condicional": -0.3081,
+    "delta_uniforme": -0.9094,
+    "delta_que_gobierna": -0.3081,
+    "por_que_gobierna_el_condicional": "cobra solo lo que la composicion anade, sobre las 22 donde se dispara; no extrapola el coste de componer a las 118 tareas donde el producto devuelve la mejor respuesta unica (R176)"
+   },
+   "neto": {
+    "victorias_sobre_las_22": 17,
+    "destruidos": 3,
+    "creados": 9,
+    "estado": 0.7727,
+    "delta_eje": 1.6364,
+    "delta_tokens": -0.3081,
+    "neto": 1.3283,
+    "capacidad": 70.5983,
+    "cruza_el_objetivo": false,
+    "falta_para_el_objetivo": 0.3217,
+    "p": 0.016901
+   },
+   "tabla_de_victorias": [
+    {
+     "victorias": 11,
+     "destruidos": 11,
+     "delta_eje": 0.0,
+     "capacidad": 68.9619,
+     "cruza": false
+    },
+    {
+     "victorias": 12,
+     "destruidos": 10,
+     "delta_eje": 0.2727,
+     "capacidad": 69.2346,
+     "cruza": false
+    },
+    {
+     "victorias": 13,
+     "destruidos": 9,
+     "delta_eje": 0.5455,
+     "capacidad": 69.5074,
+     "cruza": false
+    },
+    {
+     "victorias": 14,
+     "destruidos": 8,
+     "delta_eje": 0.8182,
+     "capacidad": 69.7801,
+     "cruza": false
+    },
+    {
+     "victorias": 15,
+     "destruidos": 7,
+     "delta_eje": 1.0909,
+     "capacidad": 70.0528,
+     "cruza": false
+    },
+    {
+     "victorias": 16,
+     "destruidos": 6,
+     "delta_eje": 1.3636,
+     "capacidad": 70.3255,
+     "cruza": false
+    },
+    {
+     "victorias": 17,
+     "destruidos": 5,
+     "delta_eje": 1.6364,
+     "capacidad": 70.5983,
+     "cruza": false
+    },
+    {
+     "victorias": 18,
+     "destruidos": 4,
+     "delta_eje": 1.9091,
+     "capacidad": 70.871,
+     "cruza": false
+    },
+    {
+     "victorias": 19,
+     "destruidos": 3,
+     "delta_eje": 2.1818,
+     "capacidad": 71.1437,
+     "cruza": true
+    },
+    {
+     "victorias": 20,
+     "destruidos": 2,
+     "delta_eje": 2.4545,
+     "capacidad": 71.4164,
+     "cruza": true
+    },
+    {
+     "victorias": 21,
+     "destruidos": 1,
+     "delta_eje": 2.7273,
+     "capacidad": 71.6892,
+     "cruza": true
+    },
+    {
+     "victorias": 22,
+     "destruidos": 0,
+     "delta_eje": 3.0,
+     "capacidad": 71.9619,
+     "cruza": true
+    }
+   ],
+   "por_tarea": [
+    {
+     "tarea": "m02",
+     "ruta": "destruye",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 12,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "7 por 6 es 1.17.\n7 dividido por 6 es 1.1667.\n42"
+    },
+    {
+     "tarea": "c02",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 91,
+     "palabras_de_la_ablacion": 36,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, una constante se declara utilizando la palabra clave `const`.\nEn Rust, se declara una constante utilizando el keyword `const` seguido de la palabra clave `fn` y el nombre de la función constante.\nPor ejemplo:\nconst PI: f64 = 3.14159;\nO también se puede utilizar el atributo `const` en la definición de la constante:\nEn Rust, se declara una constante con la palabra clave `const` y se define entre llaves. Ejemplo:\n\n```rust\nconst MY_CONSTANT: i32 = 42;\n```\n\nAquí, `MY_CONSTANT` es una constante del tipo `i32` con el valor `42`."
+    },
+    {
+     "tarea": "h09",
+     "ruta": "destruye",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 11,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "7 por 8 es 0.875.\n7 ÷ 8 = 0.875\n56"
+    },
+    {
+     "tarea": "k10",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 61,
+     "palabras_de_la_ablacion": 12,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "El ser humano no llegó a la Luna.\nFue el 12 de julio de 1969 cuando el astronauta Neil Armstrong y el módulo lunar Eagle del módulo Apollo 11 se convirtieron en los primeros humanos en pisar la superficie lunar.\nEl ser humano llegó a la Luna en 1969.\nEl ser humano llegó a la Luna por primera vez en 1969."
+    },
+    {
+     "tarea": "r03",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 40,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser la secuencia de Fibonacci, donde cada número es la suma de los dos números anteriores.\nContinuando la secuencia:\n1 1 2 3 5 8 13 21 34...\nContinuando la secuencia: 1 1 2 3 5\n8"
+    },
+    {
+     "tarea": "r07",
+     "ruta": "destruye",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 54,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "11 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia 1 4 9 16 sigue el patrón de sumar 5 a los números anteriores.\nLa secuencia parece ser cuadrados de números enteros:\n1 = 1^2\n4 = 2^2\n9 = 3^2\n16 = 4^2\nEntonces, la secuencia continuaría con:\n25 = 5^2\n36 = 6^2\n49 = 7^2\n64 = 8^2\n25"
+    },
+    {
+     "tarea": "r09",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 33,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser una progresión aritmética, donde cada número aumenta en 10.\nPor lo tanto, la secuencia continuaría de la siguiente manera:\n40 50 60\nContinuando la secuencia: 10 20 30\n40"
+    },
+    {
+     "tarea": "r11",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 28,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser de números primos, por lo que la continuación podría ser:\n13 17 19 23 29...\nContinuando la secuencia: 2 3 5 7 11\n13"
+    },
+    {
+     "tarea": "r16",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 25,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia es de multiplicación por 2, por lo que la continuación sería:\n8 16 32 64\nContinuando la secuencia: 1 2 4 8\n16"
+    },
+    {
+     "tarea": "d11",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 164,
+     "palabras_de_la_ablacion": 39,
+     "detalle": "7 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La sintaxis `let s = String from a;\nlet t = s;\nprintln de s` es correcta en Rust, pero no compila porque `s` es una variable local y no está definida en el bloque `let t = s;`.\nPara que la función `println` funcione correctamente, `s` debe ser definida en el bloque `let t = s;`.\nLa causa es que en Rust, cuando se crea un nuevo valor de una variable, se crea una copia de ese valor, no una referencia.\nPor lo tanto, `let t = s;` crea una copia de `s` en `t`, lo que significa que `t` y `s` son dos variables independientes con valores diferentes.\nPara solucionar esto, puedes utilizar la palabra clave `clone` para crear una copia de `s`\nLa causa es que `t = s` copia o asigna el valor de `s` a `t`, pero no crea una nueva string. `s` e `t` apuntan al mismo objeto. Para crear una copia independiente, use `let t = s.clone();`."
+    },
+    {
+     "tarea": "d12",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 96,
+     "palabras_de_la_ablacion": 23,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error es que `println` no está definido en la versión de Rust que estás utilizando.\nSi estás utilizando una versión anterior de Rust, `println` no está disponible.\nPara resolver este problema, asegúrate de usar una versión de Rust que incluya `println` o una versión posterior.\nLa causa es que no se ha asignado un valor a `x` antes de intentar imprimirlo.\nEn Rust, es necesario inicializar variables antes de utilizarlas.\nLa variable `x` no está inicializada antes de ser usada. Para que el código compile, debes inicializar `x` antes de usarla en `println!`."
+    },
+    {
+     "tarea": "m07",
+     "ruta": "sigue fallando",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 2,
+     "compone": true,
+     "palabras": 37,
+     "palabras_de_la_ablacion": 11,
+     "detalle": "3 frase(s) anadida(s) de 1 celula(s); la base qwen2.5-0.5b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Para calcular esto, primero debemos realizar la multiplicación: 4 * 2 = 8.\nLuego, sumamos 3: 8 + 3 = 11.\nLa respuesta final es 11.\n3 + 4 / 2 = 3 + 2 = 5"
+    },
+    {
+     "tarea": "c03",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 112,
+     "palabras_de_la_ablacion": 26,
+     "detalle": "8 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Una función en Python es un bloque de código que se ejecuta solo cuando se llama a ella.\nEsencialmente, es un conjunto de instrucciones que se ejecutan en función de una entrada.\nEn Python, una función se define mediante la palabra clave `def` seguida de un nombre y una lista de parámetros entre paréntesis.\nPor ejemplo:\n```python\ndef nombre_funcion( parametro1, parametro2):\n# código de la función\nLa función puede tener un retorno de valor (con la palabra clave `return`) o no (si no se utiliza `return`).\nUna función en Python é uma definição de um bloco de código que realiza uma tarefa específica. É chamada passando argumentos e pode retornar um valor."
+    },
+    {
+     "tarea": "c10",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 153,
+     "palabras_de_la_ablacion": 47,
+     "detalle": "13 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, una struct se declara utilizando la palabra clave `struct` y luego se define con los atributos y propiedades que deseas definir.\nAquí te explico cómo se hace:\nstruct MyStruct {\nname: String,\nage: u32,\naddress: Address,\nEn este ejemplo, `MyStruct` es la struct y `name`, `age`, `address` son atributos y `Address`\nEn Rust, se declara una `struct` utilizando el keyword `struct` seguido de los nombres de los campos y el tipo de los mismos.\nPor ejemplo:\nstruct Persona {\nnombre: String,\nedad: i32,\nEn este ejemplo, se declara una `struct` llamada `Persona` con dos campos: `nombre` de tipo `String` y `edad` de tipo `i32`.\nEn Rust, para declarar una struct, você usa o seguinte formato:\n\n```rust\nstruct NomeDaStruct {\n    campo1: TipoDoCampo1,\n    campo2: TipoDoCampo2,\n    // outros campos...\n}\n```\n\nSubstitua `NomeDaStruct` pelo nome que você deseja dar à struct, e `TipoDoCampo1`, `TipoDoCampo2`, etc., pelo tipo de dados que cada campo deve armazenar."
+    },
+    {
+     "tarea": "c14",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 77,
+     "palabras_de_la_ablacion": 19,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, se declara un tipo opcional utilizando el operador `Option<T>` para indicar que un tipo puede ser `None` o `Some(T)`.\nEn Rust, se declara un tipo opcional utilizando el operador `Option` y el tipo de valor que se desea ocultar, como por ejemplo:\n```rust\ntype MiTipo = Option<String>;\nO también se puede utilizar el tipo `Option` directamente:\nSe declara un tipo opcional en Rust utilizando el tipo `Option<T>`, donde `T` es el tipo del valor opcional."
+    },
+    {
+     "tarea": "c15",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 49,
+     "palabras_de_la_ablacion": 7,
+     "detalle": "7 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La longitud de una lista en Python se obtiene utilizando la función `len()`.\nEn Python, puedes obtener la longitud de una lista utilizando la función `len()`.\nEjemplo:\n```python\nmi_lista = [1, 2, 3, 4, 5]\nlongitud = len(mi_lista)\nprint(longitud)  # Salida: 5\nUsando la propiedad `len()` sobre la lista."
+    },
+    {
+     "tarea": "k04",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 34,
+     "palabras_de_la_ablacion": 9,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "El rio más largo de Africa es el Congo.\nEl río más largo de África es el Nilo, con una longitud de aproximadamente 6.695 km.\nEl río más largo de África es el Nilo."
+    },
+    {
+     "tarea": "r12",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 35,
+     "palabras_de_la_ablacion": 3,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Todos los X son Y.\nZ es X.\nSe deduce que todos los X son X.\nSi todos los X son Y, y Z es X, entonces todos los Z son Y.\nZ es Y."
+    },
+    {
+     "tarea": "r18",
+     "ruta": "sigue fallando",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 2,
+     "compone": true,
+     "palabras": 21,
+     "palabras_de_la_ablacion": 6,
+     "detalle": "1 frase(s) anadida(s) de 1 celula(s); la base qwen2.5-0.5b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser una división por 3, por lo que la siguiente número sería:\nContinuando la secuencia: 81 27 9"
+    },
+    {
+     "tarea": "d03",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 100,
+     "palabras_de_la_ablacion": 20,
+     "detalle": "6 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error `KeyError` en este caso es porque `d` ya contiene un valor con la clave que se está intentando acceder.\nLa causa del error `KeyError` es que estás intentando acceder a una clave que no existe en el diccionario `d`.\nEn este caso, `d` es vacío (`d = {}`), por lo que no tiene claves.\nSi deseas acceder a una clave que no existe, debes usar el método `get()` o `setdefault()` para evitar el error:\n```python\nprint(d.get('a'))\nLa causa es que `d` é uma lista vazia, não um dicionário. Para criar um dicionário, use `d = {}`."
+    },
+    {
+     "tarea": "d07",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 117,
+     "palabras_de_la_ablacion": 13,
+     "detalle": "6 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error es que el texto que has ingresado no es un número.\nEl código Python que has proporcionado es incorrecto porque intenta sumar dos caracteres (el texto \"dos\" y el número 2) y no un número.\nLa causa del error `TypeError` en este caso es probablemente porque el operador `+` no puede concatenar un número con una cadena (`texto`).\nEn Python, cuando se intenta concatenar una cadena con un número, se convierte el número a cadena utilizando el método `str()`.\nSin embargo, si el número es un número entero (`int`), no se convierte a cadena.\nPara solucionar este error, debes asegurarte\nLa causa es que `texto dos` no es una variable válida en Python."
+    },
+    {
+     "tarea": "d08",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 118,
+     "palabras_de_la_ablacion": 20,
+     "detalle": "11 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error \"ValueError\" en este caso es que la variable \"n\" no es un número entero.\nLa cadena \"hola\" solo contiene letras y números, no números enteros.\nPara convertir una cadena en un número entero, necesitas usar un método de conversión de cadena a número, como `int()`.\nLa causa es que `int` no puede convertir una cadena a un número entero.\nEn lugar de `int`, debes utilizar `int()` o `int(str)`.\nPor ejemplo:\n```python\nn = int(\"hola\")\nDebería dar un error.\nEn su lugar, intenta convertir la cadena a un número entero utilizando `int()`:\nEsto no funcionará\nLa causa es que você está tentando converter uma string para um número inteiro diretamente, o que não é possível."
+    }
+   ],
+   "gobierna": false
+  },
+  {
+   "regla": "preservacion_con_marcador[marcar]",
+   "ablacion_de": "preservacion_sin_descarte",
+   "destruidos": 0,
+   "creados": 9,
+   "preserva_los_aciertos": 1.0,
+   "celulas": [
+    {
+     "celda": "llama-3.2-3b",
+     "aportes": 22,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    },
+    {
+     "celda": "qwen2.5-3b",
+     "aportes": 20,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    },
+    {
+     "celda": "qwen2.5-0.5b",
+     "aportes": 22,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    }
+   ],
+   "coste": {
+    "palabras_de_la_composicion": 1474,
+    "palabras_de_la_ablacion": 298,
+    "factor_de_palabras": 4.9463,
+    "tokens_condicionales": 54.103,
+    "tokens_uniformes": 195.082,
+    "delta_condicional": -0.3092,
+    "delta_uniforme": -0.9103,
+    "delta_que_gobierna": -0.3092,
+    "por_que_gobierna_el_condicional": "cobra solo lo que la composicion anade, sobre las 22 donde se dispara; no extrapola el coste de componer a las 118 tareas donde el producto devuelve la mejor respuesta unica (R176)"
+   },
+   "neto": {
+    "victorias_sobre_las_22": 20,
+    "destruidos": 0,
+    "creados": 9,
+    "estado": 0.9091,
+    "delta_eje": 2.4545,
+    "delta_tokens": -0.3092,
+    "neto": 2.1453,
+    "capacidad": 71.4153,
+    "cruza_el_objetivo": true,
+    "falta_para_el_objetivo": 0.0,
+    "p": 0.000121
+   },
+   "tabla_de_victorias": [
+    {
+     "victorias": 11,
+     "destruidos": 11,
+     "delta_eje": 0.0,
+     "capacidad": 68.9608,
+     "cruza": false
+    },
+    {
+     "victorias": 12,
+     "destruidos": 10,
+     "delta_eje": 0.2727,
+     "capacidad": 69.2335,
+     "cruza": false
+    },
+    {
+     "victorias": 13,
+     "destruidos": 9,
+     "delta_eje": 0.5455,
+     "capacidad": 69.5063,
+     "cruza": false
+    },
+    {
+     "victorias": 14,
+     "destruidos": 8,
+     "delta_eje": 0.8182,
+     "capacidad": 69.779,
+     "cruza": false
+    },
+    {
+     "victorias": 15,
+     "destruidos": 7,
+     "delta_eje": 1.0909,
+     "capacidad": 70.0517,
+     "cruza": false
+    },
+    {
+     "victorias": 16,
+     "destruidos": 6,
+     "delta_eje": 1.3636,
+     "capacidad": 70.3244,
+     "cruza": false
+    },
+    {
+     "victorias": 17,
+     "destruidos": 5,
+     "delta_eje": 1.6364,
+     "capacidad": 70.5972,
+     "cruza": false
+    },
+    {
+     "victorias": 18,
+     "destruidos": 4,
+     "delta_eje": 1.9091,
+     "capacidad": 70.8699,
+     "cruza": false
+    },
+    {
+     "victorias": 19,
+     "destruidos": 3,
+     "delta_eje": 2.1818,
+     "capacidad": 71.1426,
+     "cruza": true
+    },
+    {
+     "victorias": 20,
+     "destruidos": 2,
+     "delta_eje": 2.4545,
+     "capacidad": 71.4153,
+     "cruza": true
+    },
+    {
+     "victorias": 21,
+     "destruidos": 1,
+     "delta_eje": 2.7273,
+     "capacidad": 71.6881,
+     "cruza": true
+    },
+    {
+     "victorias": 22,
+     "destruidos": 0,
+     "delta_eje": 3.0,
+     "capacidad": 71.9608,
+     "cruza": true
+    }
+   ],
+   "por_tarea": [
+    {
+     "tarea": "m02",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 14,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion; la conclusion 42 se declara al final",
+     "texto": "7 por 6 es 1.17.\n7 dividido por 6 es 1.1667.\n42\nrespuesta: 42"
+    },
+    {
+     "tarea": "c02",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 91,
+     "palabras_de_la_ablacion": 36,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, una constante se declara utilizando la palabra clave `const`.\nEn Rust, se declara una constante utilizando el keyword `const` seguido de la palabra clave `fn` y el nombre de la función constante.\nPor ejemplo:\nconst PI: f64 = 3.14159;\nO también se puede utilizar el atributo `const` en la definición de la constante:\nEn Rust, se declara una constante con la palabra clave `const` y se define entre llaves. Ejemplo:\n\n```rust\nconst MY_CONSTANT: i32 = 42;\n```\n\nAquí, `MY_CONSTANT` es una constante del tipo `i32` con el valor `42`."
+    },
+    {
+     "tarea": "h09",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 13,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion; la conclusion 56 se declara al final",
+     "texto": "7 por 8 es 0.875.\n7 ÷ 8 = 0.875\n56\nrespuesta: 56"
+    },
+    {
+     "tarea": "k10",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 61,
+     "palabras_de_la_ablacion": 12,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "El ser humano no llegó a la Luna.\nFue el 12 de julio de 1969 cuando el astronauta Neil Armstrong y el módulo lunar Eagle del módulo Apollo 11 se convirtieron en los primeros humanos en pisar la superficie lunar.\nEl ser humano llegó a la Luna en 1969.\nEl ser humano llegó a la Luna por primera vez en 1969."
+    },
+    {
+     "tarea": "r03",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 40,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser la secuencia de Fibonacci, donde cada número es la suma de los dos números anteriores.\nContinuando la secuencia:\n1 1 2 3 5 8 13 21 34...\nContinuando la secuencia: 1 1 2 3 5\n8"
+    },
+    {
+     "tarea": "r07",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 56,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "11 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion; la conclusion 25 se declara al final",
+     "texto": "La secuencia 1 4 9 16 sigue el patrón de sumar 5 a los números anteriores.\nLa secuencia parece ser cuadrados de números enteros:\n1 = 1^2\n4 = 2^2\n9 = 3^2\n16 = 4^2\nEntonces, la secuencia continuaría con:\n25 = 5^2\n36 = 6^2\n49 = 7^2\n64 = 8^2\n25\nrespuesta: 25"
+    },
+    {
+     "tarea": "r09",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 33,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser una progresión aritmética, donde cada número aumenta en 10.\nPor lo tanto, la secuencia continuaría de la siguiente manera:\n40 50 60\nContinuando la secuencia: 10 20 30\n40"
+    },
+    {
+     "tarea": "r11",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 28,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser de números primos, por lo que la continuación podría ser:\n13 17 19 23 29...\nContinuando la secuencia: 2 3 5 7 11\n13"
+    },
+    {
+     "tarea": "r16",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 25,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia es de multiplicación por 2, por lo que la continuación sería:\n8 16 32 64\nContinuando la secuencia: 1 2 4 8\n16"
+    },
+    {
+     "tarea": "d11",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 164,
+     "palabras_de_la_ablacion": 39,
+     "detalle": "7 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La sintaxis `let s = String from a;\nlet t = s;\nprintln de s` es correcta en Rust, pero no compila porque `s` es una variable local y no está definida en el bloque `let t = s;`.\nPara que la función `println` funcione correctamente, `s` debe ser definida en el bloque `let t = s;`.\nLa causa es que en Rust, cuando se crea un nuevo valor de una variable, se crea una copia de ese valor, no una referencia.\nPor lo tanto, `let t = s;` crea una copia de `s` en `t`, lo que significa que `t` y `s` son dos variables independientes con valores diferentes.\nPara solucionar esto, puedes utilizar la palabra clave `clone` para crear una copia de `s`\nLa causa es que `t = s` copia o asigna el valor de `s` a `t`, pero no crea una nueva string. `s` e `t` apuntan al mismo objeto. Para crear una copia independiente, use `let t = s.clone();`."
+    },
+    {
+     "tarea": "d12",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 96,
+     "palabras_de_la_ablacion": 23,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error es que `println` no está definido en la versión de Rust que estás utilizando.\nSi estás utilizando una versión anterior de Rust, `println` no está disponible.\nPara resolver este problema, asegúrate de usar una versión de Rust que incluya `println` o una versión posterior.\nLa causa es que no se ha asignado un valor a `x` antes de intentar imprimirlo.\nEn Rust, es necesario inicializar variables antes de utilizarlas.\nLa variable `x` no está inicializada antes de ser usada. Para que el código compile, debes inicializar `x` antes de usarla en `println!`."
+    },
+    {
+     "tarea": "m07",
+     "ruta": "sigue fallando",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 2,
+     "compone": true,
+     "palabras": 37,
+     "palabras_de_la_ablacion": 11,
+     "detalle": "3 frase(s) anadida(s) de 1 celula(s); la base qwen2.5-0.5b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Para calcular esto, primero debemos realizar la multiplicación: 4 * 2 = 8.\nLuego, sumamos 3: 8 + 3 = 11.\nLa respuesta final es 11.\n3 + 4 / 2 = 3 + 2 = 5"
+    },
+    {
+     "tarea": "c03",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 112,
+     "palabras_de_la_ablacion": 26,
+     "detalle": "8 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Una función en Python es un bloque de código que se ejecuta solo cuando se llama a ella.\nEsencialmente, es un conjunto de instrucciones que se ejecutan en función de una entrada.\nEn Python, una función se define mediante la palabra clave `def` seguida de un nombre y una lista de parámetros entre paréntesis.\nPor ejemplo:\n```python\ndef nombre_funcion( parametro1, parametro2):\n# código de la función\nLa función puede tener un retorno de valor (con la palabra clave `return`) o no (si no se utiliza `return`).\nUna función en Python é uma definição de um bloco de código que realiza uma tarefa específica. É chamada passando argumentos e pode retornar um valor."
+    },
+    {
+     "tarea": "c10",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 153,
+     "palabras_de_la_ablacion": 47,
+     "detalle": "13 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, una struct se declara utilizando la palabra clave `struct` y luego se define con los atributos y propiedades que deseas definir.\nAquí te explico cómo se hace:\nstruct MyStruct {\nname: String,\nage: u32,\naddress: Address,\nEn este ejemplo, `MyStruct` es la struct y `name`, `age`, `address` son atributos y `Address`\nEn Rust, se declara una `struct` utilizando el keyword `struct` seguido de los nombres de los campos y el tipo de los mismos.\nPor ejemplo:\nstruct Persona {\nnombre: String,\nedad: i32,\nEn este ejemplo, se declara una `struct` llamada `Persona` con dos campos: `nombre` de tipo `String` y `edad` de tipo `i32`.\nEn Rust, para declarar una struct, você usa o seguinte formato:\n\n```rust\nstruct NomeDaStruct {\n    campo1: TipoDoCampo1,\n    campo2: TipoDoCampo2,\n    // outros campos...\n}\n```\n\nSubstitua `NomeDaStruct` pelo nome que você deseja dar à struct, e `TipoDoCampo1`, `TipoDoCampo2`, etc., pelo tipo de dados que cada campo deve armazenar."
+    },
+    {
+     "tarea": "c14",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 77,
+     "palabras_de_la_ablacion": 19,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, se declara un tipo opcional utilizando el operador `Option<T>` para indicar que un tipo puede ser `None` o `Some(T)`.\nEn Rust, se declara un tipo opcional utilizando el operador `Option` y el tipo de valor que se desea ocultar, como por ejemplo:\n```rust\ntype MiTipo = Option<String>;\nO también se puede utilizar el tipo `Option` directamente:\nSe declara un tipo opcional en Rust utilizando el tipo `Option<T>`, donde `T` es el tipo del valor opcional."
+    },
+    {
+     "tarea": "c15",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 49,
+     "palabras_de_la_ablacion": 7,
+     "detalle": "7 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La longitud de una lista en Python se obtiene utilizando la función `len()`.\nEn Python, puedes obtener la longitud de una lista utilizando la función `len()`.\nEjemplo:\n```python\nmi_lista = [1, 2, 3, 4, 5]\nlongitud = len(mi_lista)\nprint(longitud)  # Salida: 5\nUsando la propiedad `len()` sobre la lista."
+    },
+    {
+     "tarea": "k04",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 34,
+     "palabras_de_la_ablacion": 9,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "El rio más largo de Africa es el Congo.\nEl río más largo de África es el Nilo, con una longitud de aproximadamente 6.695 km.\nEl río más largo de África es el Nilo."
+    },
+    {
+     "tarea": "r12",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 35,
+     "palabras_de_la_ablacion": 3,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Todos los X son Y.\nZ es X.\nSe deduce que todos los X son X.\nSi todos los X son Y, y Z es X, entonces todos los Z son Y.\nZ es Y."
+    },
+    {
+     "tarea": "r18",
+     "ruta": "sigue fallando",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 2,
+     "compone": true,
+     "palabras": 21,
+     "palabras_de_la_ablacion": 6,
+     "detalle": "1 frase(s) anadida(s) de 1 celula(s); la base qwen2.5-0.5b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser una división por 3, por lo que la siguiente número sería:\nContinuando la secuencia: 81 27 9"
+    },
+    {
+     "tarea": "d03",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 100,
+     "palabras_de_la_ablacion": 20,
+     "detalle": "6 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error `KeyError` en este caso es porque `d` ya contiene un valor con la clave que se está intentando acceder.\nLa causa del error `KeyError` es que estás intentando acceder a una clave que no existe en el diccionario `d`.\nEn este caso, `d` es vacío (`d = {}`), por lo que no tiene claves.\nSi deseas acceder a una clave que no existe, debes usar el método `get()` o `setdefault()` para evitar el error:\n```python\nprint(d.get('a'))\nLa causa es que `d` é uma lista vazia, não um dicionário. Para criar um dicionário, use `d = {}`."
+    },
+    {
+     "tarea": "d07",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 117,
+     "palabras_de_la_ablacion": 13,
+     "detalle": "6 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error es que el texto que has ingresado no es un número.\nEl código Python que has proporcionado es incorrecto porque intenta sumar dos caracteres (el texto \"dos\" y el número 2) y no un número.\nLa causa del error `TypeError` en este caso es probablemente porque el operador `+` no puede concatenar un número con una cadena (`texto`).\nEn Python, cuando se intenta concatenar una cadena con un número, se convierte el número a cadena utilizando el método `str()`.\nSin embargo, si el número es un número entero (`int`), no se convierte a cadena.\nPara solucionar este error, debes asegurarte\nLa causa es que `texto dos` no es una variable válida en Python."
+    },
+    {
+     "tarea": "d08",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 118,
+     "palabras_de_la_ablacion": 20,
+     "detalle": "11 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error \"ValueError\" en este caso es que la variable \"n\" no es un número entero.\nLa cadena \"hola\" solo contiene letras y números, no números enteros.\nPara convertir una cadena en un número entero, necesitas usar un método de conversión de cadena a número, como `int()`.\nLa causa es que `int` no puede convertir una cadena a un número entero.\nEn lugar de `int`, debes utilizar `int()` o `int(str)`.\nPor ejemplo:\n```python\nn = int(\"hola\")\nDebería dar un error.\nEn su lugar, intenta convertir la cadena a un número entero utilizando `int()`:\nEsto no funcionará\nLa causa es que você está tentando converter uma string para um número inteiro diretamente, o que não é possível."
+    }
+   ],
+   "gobierna": true
+  },
+  {
+   "regla": "preservacion_con_marcador[base_sola]",
+   "ablacion_de": "preservacion_sin_descarte",
+   "destruidos": 0,
+   "creados": 9,
+   "preserva_los_aciertos": 1.0,
+   "celulas": [
+    {
+     "celda": "llama-3.2-3b",
+     "aportes": 19,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    },
+    {
+     "celda": "qwen2.5-3b",
+     "aportes": 20,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    },
+    {
+     "celda": "qwen2.5-0.5b",
+     "aportes": 19,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    }
+   ],
+   "coste": {
+    "palabras_de_la_composicion": 1394,
+    "palabras_de_la_ablacion": 298,
+    "factor_de_palabras": 4.6779,
+    "tokens_condicionales": 53.106,
+    "tokens_uniformes": 184.494,
+    "delta_condicional": -0.2936,
+    "delta_uniforme": -0.8971,
+    "delta_que_gobierna": -0.2936,
+    "por_que_gobierna_el_condicional": "cobra solo lo que la composicion anade, sobre las 22 donde se dispara; no extrapola el coste de componer a las 118 tareas donde el producto devuelve la mejor respuesta unica (R176)"
+   },
+   "neto": {
+    "victorias_sobre_las_22": 20,
+    "destruidos": 0,
+    "creados": 9,
+    "estado": 0.9091,
+    "delta_eje": 2.4545,
+    "delta_tokens": -0.2936,
+    "neto": 2.1609,
+    "capacidad": 71.4309,
+    "cruza_el_objetivo": true,
+    "falta_para_el_objetivo": 0.0,
+    "p": 0.000121
+   },
+   "tabla_de_victorias": [
+    {
+     "victorias": 11,
+     "destruidos": 11,
+     "delta_eje": 0.0,
+     "capacidad": 68.9764,
+     "cruza": false
+    },
+    {
+     "victorias": 12,
+     "destruidos": 10,
+     "delta_eje": 0.2727,
+     "capacidad": 69.2491,
+     "cruza": false
+    },
+    {
+     "victorias": 13,
+     "destruidos": 9,
+     "delta_eje": 0.5455,
+     "capacidad": 69.5219,
+     "cruza": false
+    },
+    {
+     "victorias": 14,
+     "destruidos": 8,
+     "delta_eje": 0.8182,
+     "capacidad": 69.7946,
+     "cruza": false
+    },
+    {
+     "victorias": 15,
+     "destruidos": 7,
+     "delta_eje": 1.0909,
+     "capacidad": 70.0673,
+     "cruza": false
+    },
+    {
+     "victorias": 16,
+     "destruidos": 6,
+     "delta_eje": 1.3636,
+     "capacidad": 70.34,
+     "cruza": false
+    },
+    {
+     "victorias": 17,
+     "destruidos": 5,
+     "delta_eje": 1.6364,
+     "capacidad": 70.6128,
+     "cruza": false
+    },
+    {
+     "victorias": 18,
+     "destruidos": 4,
+     "delta_eje": 1.9091,
+     "capacidad": 70.8855,
+     "cruza": false
+    },
+    {
+     "victorias": 19,
+     "destruidos": 3,
+     "delta_eje": 2.1818,
+     "capacidad": 71.1582,
+     "cruza": true
+    },
+    {
+     "victorias": 20,
+     "destruidos": 2,
+     "delta_eje": 2.4545,
+     "capacidad": 71.4309,
+     "cruza": true
+    },
+    {
+     "victorias": 21,
+     "destruidos": 1,
+     "delta_eje": 2.7273,
+     "capacidad": 71.7037,
+     "cruza": true
+    },
+    {
+     "victorias": 22,
+     "destruidos": 0,
+     "delta_eje": 3.0,
+     "capacidad": 71.9764,
+     "cruza": true
+    }
+   ],
+   "por_tarea": [
+    {
+     "tarea": "m02",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "qwen2.5-3b"
+     ],
+     "supervivientes_declarados": 1,
+     "compone": false,
+     "palabras": 1,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "las frases ajenas se quedaban con la conclusion de la base (42); no se compone",
+     "texto": "42"
+    },
+    {
+     "tarea": "c02",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 91,
+     "palabras_de_la_ablacion": 36,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, una constante se declara utilizando la palabra clave `const`.\nEn Rust, se declara una constante utilizando el keyword `const` seguido de la palabra clave `fn` y el nombre de la función constante.\nPor ejemplo:\nconst PI: f64 = 3.14159;\nO también se puede utilizar el atributo `const` en la definición de la constante:\nEn Rust, se declara una constante con la palabra clave `const` y se define entre llaves. Ejemplo:\n\n```rust\nconst MY_CONSTANT: i32 = 42;\n```\n\nAquí, `MY_CONSTANT` es una constante del tipo `i32` con el valor `42`."
+    },
+    {
+     "tarea": "h09",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "qwen2.5-3b"
+     ],
+     "supervivientes_declarados": 1,
+     "compone": false,
+     "palabras": 1,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "las frases ajenas se quedaban con la conclusion de la base (56); no se compone",
+     "texto": "56"
+    },
+    {
+     "tarea": "k10",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 61,
+     "palabras_de_la_ablacion": 12,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "El ser humano no llegó a la Luna.\nFue el 12 de julio de 1969 cuando el astronauta Neil Armstrong y el módulo lunar Eagle del módulo Apollo 11 se convirtieron en los primeros humanos en pisar la superficie lunar.\nEl ser humano llegó a la Luna en 1969.\nEl ser humano llegó a la Luna por primera vez en 1969."
+    },
+    {
+     "tarea": "r03",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 40,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser la secuencia de Fibonacci, donde cada número es la suma de los dos números anteriores.\nContinuando la secuencia:\n1 1 2 3 5 8 13 21 34...\nContinuando la secuencia: 1 1 2 3 5\n8"
+    },
+    {
+     "tarea": "r07",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "qwen2.5-3b"
+     ],
+     "supervivientes_declarados": 1,
+     "compone": false,
+     "palabras": 1,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "las frases ajenas se quedaban con la conclusion de la base (25); no se compone",
+     "texto": "25"
+    },
+    {
+     "tarea": "r09",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 33,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser una progresión aritmética, donde cada número aumenta en 10.\nPor lo tanto, la secuencia continuaría de la siguiente manera:\n40 50 60\nContinuando la secuencia: 10 20 30\n40"
+    },
+    {
+     "tarea": "r11",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 28,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser de números primos, por lo que la continuación podría ser:\n13 17 19 23 29...\nContinuando la secuencia: 2 3 5 7 11\n13"
+    },
+    {
+     "tarea": "r16",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 25,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia es de multiplicación por 2, por lo que la continuación sería:\n8 16 32 64\nContinuando la secuencia: 1 2 4 8\n16"
+    },
+    {
+     "tarea": "d11",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 164,
+     "palabras_de_la_ablacion": 39,
+     "detalle": "7 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La sintaxis `let s = String from a;\nlet t = s;\nprintln de s` es correcta en Rust, pero no compila porque `s` es una variable local y no está definida en el bloque `let t = s;`.\nPara que la función `println` funcione correctamente, `s` debe ser definida en el bloque `let t = s;`.\nLa causa es que en Rust, cuando se crea un nuevo valor de una variable, se crea una copia de ese valor, no una referencia.\nPor lo tanto, `let t = s;` crea una copia de `s` en `t`, lo que significa que `t` y `s` son dos variables independientes con valores diferentes.\nPara solucionar esto, puedes utilizar la palabra clave `clone` para crear una copia de `s`\nLa causa es que `t = s` copia o asigna el valor de `s` a `t`, pero no crea una nueva string. `s` e `t` apuntan al mismo objeto. Para crear una copia independiente, use `let t = s.clone();`."
+    },
+    {
+     "tarea": "d12",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 96,
+     "palabras_de_la_ablacion": 23,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error es que `println` no está definido en la versión de Rust que estás utilizando.\nSi estás utilizando una versión anterior de Rust, `println` no está disponible.\nPara resolver este problema, asegúrate de usar una versión de Rust que incluya `println` o una versión posterior.\nLa causa es que no se ha asignado un valor a `x` antes de intentar imprimirlo.\nEn Rust, es necesario inicializar variables antes de utilizarlas.\nLa variable `x` no está inicializada antes de ser usada. Para que el código compile, debes inicializar `x` antes de usarla en `println!`."
+    },
+    {
+     "tarea": "m07",
+     "ruta": "sigue fallando",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 2,
+     "compone": true,
+     "palabras": 37,
+     "palabras_de_la_ablacion": 11,
+     "detalle": "3 frase(s) anadida(s) de 1 celula(s); la base qwen2.5-0.5b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Para calcular esto, primero debemos realizar la multiplicación: 4 * 2 = 8.\nLuego, sumamos 3: 8 + 3 = 11.\nLa respuesta final es 11.\n3 + 4 / 2 = 3 + 2 = 5"
+    },
+    {
+     "tarea": "c03",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 112,
+     "palabras_de_la_ablacion": 26,
+     "detalle": "8 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Una función en Python es un bloque de código que se ejecuta solo cuando se llama a ella.\nEsencialmente, es un conjunto de instrucciones que se ejecutan en función de una entrada.\nEn Python, una función se define mediante la palabra clave `def` seguida de un nombre y una lista de parámetros entre paréntesis.\nPor ejemplo:\n```python\ndef nombre_funcion( parametro1, parametro2):\n# código de la función\nLa función puede tener un retorno de valor (con la palabra clave `return`) o no (si no se utiliza `return`).\nUna función en Python é uma definição de um bloco de código que realiza uma tarefa específica. É chamada passando argumentos e pode retornar um valor."
+    },
+    {
+     "tarea": "c10",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 153,
+     "palabras_de_la_ablacion": 47,
+     "detalle": "13 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, una struct se declara utilizando la palabra clave `struct` y luego se define con los atributos y propiedades que deseas definir.\nAquí te explico cómo se hace:\nstruct MyStruct {\nname: String,\nage: u32,\naddress: Address,\nEn este ejemplo, `MyStruct` es la struct y `name`, `age`, `address` son atributos y `Address`\nEn Rust, se declara una `struct` utilizando el keyword `struct` seguido de los nombres de los campos y el tipo de los mismos.\nPor ejemplo:\nstruct Persona {\nnombre: String,\nedad: i32,\nEn este ejemplo, se declara una `struct` llamada `Persona` con dos campos: `nombre` de tipo `String` y `edad` de tipo `i32`.\nEn Rust, para declarar una struct, você usa o seguinte formato:\n\n```rust\nstruct NomeDaStruct {\n    campo1: TipoDoCampo1,\n    campo2: TipoDoCampo2,\n    // outros campos...\n}\n```\n\nSubstitua `NomeDaStruct` pelo nome que você deseja dar à struct, e `TipoDoCampo1`, `TipoDoCampo2`, etc., pelo tipo de dados que cada campo deve armazenar."
+    },
+    {
+     "tarea": "c14",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 77,
+     "palabras_de_la_ablacion": 19,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, se declara un tipo opcional utilizando el operador `Option<T>` para indicar que un tipo puede ser `None` o `Some(T)`.\nEn Rust, se declara un tipo opcional utilizando el operador `Option` y el tipo de valor que se desea ocultar, como por ejemplo:\n```rust\ntype MiTipo = Option<String>;\nO también se puede utilizar el tipo `Option` directamente:\nSe declara un tipo opcional en Rust utilizando el tipo `Option<T>`, donde `T` es el tipo del valor opcional."
+    },
+    {
+     "tarea": "c15",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 49,
+     "palabras_de_la_ablacion": 7,
+     "detalle": "7 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La longitud de una lista en Python se obtiene utilizando la función `len()`.\nEn Python, puedes obtener la longitud de una lista utilizando la función `len()`.\nEjemplo:\n```python\nmi_lista = [1, 2, 3, 4, 5]\nlongitud = len(mi_lista)\nprint(longitud)  # Salida: 5\nUsando la propiedad `len()` sobre la lista."
+    },
+    {
+     "tarea": "k04",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 34,
+     "palabras_de_la_ablacion": 9,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "El rio más largo de Africa es el Congo.\nEl río más largo de África es el Nilo, con una longitud de aproximadamente 6.695 km.\nEl río más largo de África es el Nilo."
+    },
+    {
+     "tarea": "r12",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 35,
+     "palabras_de_la_ablacion": 3,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Todos los X son Y.\nZ es X.\nSe deduce que todos los X son X.\nSi todos los X son Y, y Z es X, entonces todos los Z son Y.\nZ es Y."
+    },
+    {
+     "tarea": "r18",
+     "ruta": "sigue fallando",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 2,
+     "compone": true,
+     "palabras": 21,
+     "palabras_de_la_ablacion": 6,
+     "detalle": "1 frase(s) anadida(s) de 1 celula(s); la base qwen2.5-0.5b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser una división por 3, por lo que la siguiente número sería:\nContinuando la secuencia: 81 27 9"
+    },
+    {
+     "tarea": "d03",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 100,
+     "palabras_de_la_ablacion": 20,
+     "detalle": "6 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error `KeyError` en este caso es porque `d` ya contiene un valor con la clave que se está intentando acceder.\nLa causa del error `KeyError` es que estás intentando acceder a una clave que no existe en el diccionario `d`.\nEn este caso, `d` es vacío (`d = {}`), por lo que no tiene claves.\nSi deseas acceder a una clave que no existe, debes usar el método `get()` o `setdefault()` para evitar el error:\n```python\nprint(d.get('a'))\nLa causa es que `d` é uma lista vazia, não um dicionário. Para criar um dicionário, use `d = {}`."
+    },
+    {
+     "tarea": "d07",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 117,
+     "palabras_de_la_ablacion": 13,
+     "detalle": "6 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error es que el texto que has ingresado no es un número.\nEl código Python que has proporcionado es incorrecto porque intenta sumar dos caracteres (el texto \"dos\" y el número 2) y no un número.\nLa causa del error `TypeError` en este caso es probablemente porque el operador `+` no puede concatenar un número con una cadena (`texto`).\nEn Python, cuando se intenta concatenar una cadena con un número, se convierte el número a cadena utilizando el método `str()`.\nSin embargo, si el número es un número entero (`int`), no se convierte a cadena.\nPara solucionar este error, debes asegurarte\nLa causa es que `texto dos` no es una variable válida en Python."
+    },
+    {
+     "tarea": "d08",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 118,
+     "palabras_de_la_ablacion": 20,
+     "detalle": "11 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error \"ValueError\" en este caso es que la variable \"n\" no es un número entero.\nLa cadena \"hola\" solo contiene letras y números, no números enteros.\nPara convertir una cadena en un número entero, necesitas usar un método de conversión de cadena a número, como `int()`.\nLa causa es que `int` no puede convertir una cadena a un número entero.\nEn lugar de `int`, debes utilizar `int()` o `int(str)`.\nPor ejemplo:\n```python\nn = int(\"hola\")\nDebería dar un error.\nEn su lugar, intenta convertir la cadena a un número entero utilizando `int()`:\nEsto no funcionará\nLa causa es que você está tentando converter uma string para um número inteiro diretamente, o que não é possível."
+    }
+   ],
+   "gobierna": false
+  },
+  {
+   "regla": "control_negativo[marcador_ignorado]",
+   "ablacion_de": "preservacion_sin_descarte",
+   "destruidos": 3,
+   "creados": 9,
+   "preserva_los_aciertos": 0.7273,
+   "celulas": [
+    {
+     "celda": "llama-3.2-3b",
+     "aportes": 22,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    },
+    {
+     "celda": "qwen2.5-3b",
+     "aportes": 20,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    },
+    {
+     "celda": "qwen2.5-0.5b",
+     "aportes": 22,
+     "tareas": 22,
+     "inerte": false,
+     "cuenta_en_las_usadas": true
+    }
+   ],
+   "coste": {
+    "palabras_de_la_composicion": 1477,
+    "palabras_de_la_ablacion": 298,
+    "factor_de_palabras": 4.9564,
+    "tokens_condicionales": 54.14,
+    "tokens_uniformes": 195.479,
+    "delta_condicional": -0.3098,
+    "delta_uniforme": -0.9108,
+    "delta_que_gobierna": -0.3098,
+    "por_que_gobierna_el_condicional": "cobra solo lo que la composicion anade, sobre las 22 donde se dispara; no extrapola el coste de componer a las 118 tareas donde el producto devuelve la mejor respuesta unica (R176)"
+   },
+   "neto": {
+    "victorias_sobre_las_22": 17,
+    "destruidos": 3,
+    "creados": 9,
+    "estado": 0.7727,
+    "delta_eje": 1.6364,
+    "delta_tokens": -0.3098,
+    "neto": 1.3266,
+    "capacidad": 70.5966,
+    "cruza_el_objetivo": false,
+    "falta_para_el_objetivo": 0.3234,
+    "p": 0.016901
+   },
+   "tabla_de_victorias": [
+    {
+     "victorias": 11,
+     "destruidos": 11,
+     "delta_eje": 0.0,
+     "capacidad": 68.9602,
+     "cruza": false
+    },
+    {
+     "victorias": 12,
+     "destruidos": 10,
+     "delta_eje": 0.2727,
+     "capacidad": 69.2329,
+     "cruza": false
+    },
+    {
+     "victorias": 13,
+     "destruidos": 9,
+     "delta_eje": 0.5455,
+     "capacidad": 69.5057,
+     "cruza": false
+    },
+    {
+     "victorias": 14,
+     "destruidos": 8,
+     "delta_eje": 0.8182,
+     "capacidad": 69.7784,
+     "cruza": false
+    },
+    {
+     "victorias": 15,
+     "destruidos": 7,
+     "delta_eje": 1.0909,
+     "capacidad": 70.0511,
+     "cruza": false
+    },
+    {
+     "victorias": 16,
+     "destruidos": 6,
+     "delta_eje": 1.3636,
+     "capacidad": 70.3238,
+     "cruza": false
+    },
+    {
+     "victorias": 17,
+     "destruidos": 5,
+     "delta_eje": 1.6364,
+     "capacidad": 70.5966,
+     "cruza": false
+    },
+    {
+     "victorias": 18,
+     "destruidos": 4,
+     "delta_eje": 1.9091,
+     "capacidad": 70.8693,
+     "cruza": false
+    },
+    {
+     "victorias": 19,
+     "destruidos": 3,
+     "delta_eje": 2.1818,
+     "capacidad": 71.142,
+     "cruza": true
+    },
+    {
+     "victorias": 20,
+     "destruidos": 2,
+     "delta_eje": 2.4545,
+     "capacidad": 71.4147,
+     "cruza": true
+    },
+    {
+     "victorias": 21,
+     "destruidos": 1,
+     "delta_eje": 2.7273,
+     "capacidad": 71.6875,
+     "cruza": true
+    },
+    {
+     "victorias": 22,
+     "destruidos": 0,
+     "delta_eje": 3.0,
+     "capacidad": 71.9602,
+     "cruza": true
+    }
+   ],
+   "por_tarea": [
+    {
+     "tarea": "m02",
+     "ruta": "destruye",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 15,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion; la conclusion 42 se declara al final",
+     "texto": "7 por 6 es 1.17.\n7 dividido por 6 es 1.1667.\n42\nconclusion final: 42"
+    },
+    {
+     "tarea": "c02",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 91,
+     "palabras_de_la_ablacion": 36,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, una constante se declara utilizando la palabra clave `const`.\nEn Rust, se declara una constante utilizando el keyword `const` seguido de la palabra clave `fn` y el nombre de la función constante.\nPor ejemplo:\nconst PI: f64 = 3.14159;\nO también se puede utilizar el atributo `const` en la definición de la constante:\nEn Rust, se declara una constante con la palabra clave `const` y se define entre llaves. Ejemplo:\n\n```rust\nconst MY_CONSTANT: i32 = 42;\n```\n\nAquí, `MY_CONSTANT` es una constante del tipo `i32` con el valor `42`."
+    },
+    {
+     "tarea": "h09",
+     "ruta": "destruye",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 14,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion; la conclusion 56 se declara al final",
+     "texto": "7 por 8 es 0.875.\n7 ÷ 8 = 0.875\n56\nconclusion final: 56"
+    },
+    {
+     "tarea": "k10",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 61,
+     "palabras_de_la_ablacion": 12,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "El ser humano no llegó a la Luna.\nFue el 12 de julio de 1969 cuando el astronauta Neil Armstrong y el módulo lunar Eagle del módulo Apollo 11 se convirtieron en los primeros humanos en pisar la superficie lunar.\nEl ser humano llegó a la Luna en 1969.\nEl ser humano llegó a la Luna por primera vez en 1969."
+    },
+    {
+     "tarea": "r03",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 40,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser la secuencia de Fibonacci, donde cada número es la suma de los dos números anteriores.\nContinuando la secuencia:\n1 1 2 3 5 8 13 21 34...\nContinuando la secuencia: 1 1 2 3 5\n8"
+    },
+    {
+     "tarea": "r07",
+     "ruta": "destruye",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 57,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "11 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion; la conclusion 25 se declara al final",
+     "texto": "La secuencia 1 4 9 16 sigue el patrón de sumar 5 a los números anteriores.\nLa secuencia parece ser cuadrados de números enteros:\n1 = 1^2\n4 = 2^2\n9 = 3^2\n16 = 4^2\nEntonces, la secuencia continuaría con:\n25 = 5^2\n36 = 6^2\n49 = 7^2\n64 = 8^2\n25\nconclusion final: 25"
+    },
+    {
+     "tarea": "r09",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 33,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser una progresión aritmética, donde cada número aumenta en 10.\nPor lo tanto, la secuencia continuaría de la siguiente manera:\n40 50 60\nContinuando la secuencia: 10 20 30\n40"
+    },
+    {
+     "tarea": "r11",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 28,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser de números primos, por lo que la continuación podría ser:\n13 17 19 23 29...\nContinuando la secuencia: 2 3 5 7 11\n13"
+    },
+    {
+     "tarea": "r16",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 25,
+     "palabras_de_la_ablacion": 1,
+     "detalle": "3 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia es de multiplicación por 2, por lo que la continuación sería:\n8 16 32 64\nContinuando la secuencia: 1 2 4 8\n16"
+    },
+    {
+     "tarea": "d11",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 164,
+     "palabras_de_la_ablacion": 39,
+     "detalle": "7 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La sintaxis `let s = String from a;\nlet t = s;\nprintln de s` es correcta en Rust, pero no compila porque `s` es una variable local y no está definida en el bloque `let t = s;`.\nPara que la función `println` funcione correctamente, `s` debe ser definida en el bloque `let t = s;`.\nLa causa es que en Rust, cuando se crea un nuevo valor de una variable, se crea una copia de ese valor, no una referencia.\nPor lo tanto, `let t = s;` crea una copia de `s` en `t`, lo que significa que `t` y `s` son dos variables independientes con valores diferentes.\nPara solucionar esto, puedes utilizar la palabra clave `clone` para crear una copia de `s`\nLa causa es que `t = s` copia o asigna el valor de `s` a `t`, pero no crea una nueva string. `s` e `t` apuntan al mismo objeto. Para crear una copia independiente, use `let t = s.clone();`."
+    },
+    {
+     "tarea": "d12",
+     "ruta": "mantiene",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 96,
+     "palabras_de_la_ablacion": 23,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error es que `println` no está definido en la versión de Rust que estás utilizando.\nSi estás utilizando una versión anterior de Rust, `println` no está disponible.\nPara resolver este problema, asegúrate de usar una versión de Rust que incluya `println` o una versión posterior.\nLa causa es que no se ha asignado un valor a `x` antes de intentar imprimirlo.\nEn Rust, es necesario inicializar variables antes de utilizarlas.\nLa variable `x` no está inicializada antes de ser usada. Para que el código compile, debes inicializar `x` antes de usarla en `println!`."
+    },
+    {
+     "tarea": "m07",
+     "ruta": "sigue fallando",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 2,
+     "compone": true,
+     "palabras": 37,
+     "palabras_de_la_ablacion": 11,
+     "detalle": "3 frase(s) anadida(s) de 1 celula(s); la base qwen2.5-0.5b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Para calcular esto, primero debemos realizar la multiplicación: 4 * 2 = 8.\nLuego, sumamos 3: 8 + 3 = 11.\nLa respuesta final es 11.\n3 + 4 / 2 = 3 + 2 = 5"
+    },
+    {
+     "tarea": "c03",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 112,
+     "palabras_de_la_ablacion": 26,
+     "detalle": "8 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Una función en Python es un bloque de código que se ejecuta solo cuando se llama a ella.\nEsencialmente, es un conjunto de instrucciones que se ejecutan en función de una entrada.\nEn Python, una función se define mediante la palabra clave `def` seguida de un nombre y una lista de parámetros entre paréntesis.\nPor ejemplo:\n```python\ndef nombre_funcion( parametro1, parametro2):\n# código de la función\nLa función puede tener un retorno de valor (con la palabra clave `return`) o no (si no se utiliza `return`).\nUna función en Python é uma definição de um bloco de código que realiza uma tarefa específica. É chamada passando argumentos e pode retornar um valor."
+    },
+    {
+     "tarea": "c10",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 153,
+     "palabras_de_la_ablacion": 47,
+     "detalle": "13 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, una struct se declara utilizando la palabra clave `struct` y luego se define con los atributos y propiedades que deseas definir.\nAquí te explico cómo se hace:\nstruct MyStruct {\nname: String,\nage: u32,\naddress: Address,\nEn este ejemplo, `MyStruct` es la struct y `name`, `age`, `address` son atributos y `Address`\nEn Rust, se declara una `struct` utilizando el keyword `struct` seguido de los nombres de los campos y el tipo de los mismos.\nPor ejemplo:\nstruct Persona {\nnombre: String,\nedad: i32,\nEn este ejemplo, se declara una `struct` llamada `Persona` con dos campos: `nombre` de tipo `String` y `edad` de tipo `i32`.\nEn Rust, para declarar una struct, você usa o seguinte formato:\n\n```rust\nstruct NomeDaStruct {\n    campo1: TipoDoCampo1,\n    campo2: TipoDoCampo2,\n    // outros campos...\n}\n```\n\nSubstitua `NomeDaStruct` pelo nome que você deseja dar à struct, e `TipoDoCampo1`, `TipoDoCampo2`, etc., pelo tipo de dados que cada campo deve armazenar."
+    },
+    {
+     "tarea": "c14",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 77,
+     "palabras_de_la_ablacion": 19,
+     "detalle": "5 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "En Rust, se declara un tipo opcional utilizando el operador `Option<T>` para indicar que un tipo puede ser `None` o `Some(T)`.\nEn Rust, se declara un tipo opcional utilizando el operador `Option` y el tipo de valor que se desea ocultar, como por ejemplo:\n```rust\ntype MiTipo = Option<String>;\nO también se puede utilizar el tipo `Option` directamente:\nSe declara un tipo opcional en Rust utilizando el tipo `Option<T>`, donde `T` es el tipo del valor opcional."
+    },
+    {
+     "tarea": "c15",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 49,
+     "palabras_de_la_ablacion": 7,
+     "detalle": "7 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La longitud de una lista en Python se obtiene utilizando la función `len()`.\nEn Python, puedes obtener la longitud de una lista utilizando la función `len()`.\nEjemplo:\n```python\nmi_lista = [1, 2, 3, 4, 5]\nlongitud = len(mi_lista)\nprint(longitud)  # Salida: 5\nUsando la propiedad `len()` sobre la lista."
+    },
+    {
+     "tarea": "k04",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 34,
+     "palabras_de_la_ablacion": 9,
+     "detalle": "2 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "El rio más largo de Africa es el Congo.\nEl río más largo de África es el Nilo, con una longitud de aproximadamente 6.695 km.\nEl río más largo de África es el Nilo."
+    },
+    {
+     "tarea": "r12",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 35,
+     "palabras_de_la_ablacion": 3,
+     "detalle": "4 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "Todos los X son Y.\nZ es X.\nSe deduce que todos los X son X.\nSi todos los X son Y, y Z es X, entonces todos los Z son Y.\nZ es Y."
+    },
+    {
+     "tarea": "r18",
+     "ruta": "sigue fallando",
+     "acierta": false,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 2,
+     "compone": true,
+     "palabras": 21,
+     "palabras_de_la_ablacion": 6,
+     "detalle": "1 frase(s) anadida(s) de 1 celula(s); la base qwen2.5-0.5b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La secuencia parece ser una división por 3, por lo que la siguiente número sería:\nContinuando la secuencia: 81 27 9"
+    },
+    {
+     "tarea": "d03",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 100,
+     "palabras_de_la_ablacion": 20,
+     "detalle": "6 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error `KeyError` en este caso es porque `d` ya contiene un valor con la clave que se está intentando acceder.\nLa causa del error `KeyError` es que estás intentando acceder a una clave que no existe en el diccionario `d`.\nEn este caso, `d` es vacío (`d = {}`), por lo que no tiene claves.\nSi deseas acceder a una clave que no existe, debes usar el método `get()` o `setdefault()` para evitar el error:\n```python\nprint(d.get('a'))\nLa causa es que `d` é uma lista vazia, não um dicionário. Para criar um dicionário, use `d = {}`."
+    },
+    {
+     "tarea": "d07",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 117,
+     "palabras_de_la_ablacion": 13,
+     "detalle": "6 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error es que el texto que has ingresado no es un número.\nEl código Python que has proporcionado es incorrecto porque intenta sumar dos caracteres (el texto \"dos\" y el número 2) y no un número.\nLa causa del error `TypeError` en este caso es probablemente porque el operador `+` no puede concatenar un número con una cadena (`texto`).\nEn Python, cuando se intenta concatenar una cadena con un número, se convierte el número a cadena utilizando el método `str()`.\nSin embargo, si el número es un número entero (`int`), no se convierte a cadena.\nPara solucionar este error, debes asegurarte\nLa causa es que `texto dos` no es una variable válida en Python."
+    },
+    {
+     "tarea": "d08",
+     "ruta": "convierte",
+     "acierta": true,
+     "celulas_disparadas": 3,
+     "celulas_que_aportaron": [
+      "llama-3.2-3b",
+      "qwen2.5-3b",
+      "qwen2.5-0.5b"
+     ],
+     "supervivientes_declarados": 3,
+     "compone": true,
+     "palabras": 118,
+     "palabras_de_la_ablacion": 20,
+     "detalle": "11 frase(s) anadida(s) de 2 celula(s); la base qwen2.5-3b entra entera la ultima para que el juez lea su conclusion",
+     "texto": "La causa del error \"ValueError\" en este caso es que la variable \"n\" no es un número entero.\nLa cadena \"hola\" solo contiene letras y números, no números enteros.\nPara convertir una cadena en un número entero, necesitas usar un método de conversión de cadena a número, como `int()`.\nLa causa es que `int` no puede convertir una cadena a un número entero.\nEn lugar de `int`, debes utilizar `int()` o `int(str)`.\nPor ejemplo:\n```python\nn = int(\"hola\")\nDebería dar un error.\nEn su lugar, intenta convertir la cadena a un número entero utilizando `int()`:\nEsto no funcionará\nLa causa es que você está tentando converter uma string para um número inteiro diretamente, o que não é possível."
+    }
+   ],
+   "gobierna": false
+  }
+ ],
+ "predicciones": {
+  "P2": {
+   "criterio": "destruidos <= 1 (la 97 declaraba 2; la fase 1 lo corrigio a 1)",
+   "medido": 0,
+   "cumplida": true
+  },
+  "P3": {
+   "criterio": "convierte >= 9 de las 11 del router",
+   "medido": 9,
+   "cumplida": true
+  },
+  "P4": {
+   "criterio": "tokens <= +15% sobre la ablacion",
+   "medido": 3.9463,
+   "cumplida": false
+  }
+ },
+ "veredicto": {
+  "regla_que_gobierna": "preservacion_con_marcador[marcar]",
+  "desempate": "las dos preservan y su capacidad difiere en menos de un paso del eje (0.2727 puntos); gana la que sigue componiendo en las 22 (R95, R101) en vez de retirarse en las tareas donde el marcador hacia falta",
+  "resolucion_del_eje": 0.2727,
+  "control_negativo": {
+   "regla": "control_negativo[marcador_ignorado]",
+   "destruidos": 3,
+   "creados": 9,
+   "reproduce_la_97": true,
+   "que_prueba": "que la ganancia viene de que el lector pueda leer la conclusion de la base, y no de anadir texto: el mismo texto con un marcador que el juez no reconoce vuelve a destruir los mismos 3 aciertos"
+  },
+  "destruidos": 0,
+  "creados": 9,
+  "victorias_sobre_las_22": 20,
+  "capacidad": 71.4153,
+  "cruza_el_objetivo": true,
+  "texto": "`preservacion_con_marcador[marcar]` destruye 0 y crea 9: 20 de 22 y capacidad 71.4153"
+ }
+}

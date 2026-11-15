@@ -65,6 +65,19 @@ METODO_SINTESIS: Final[str] = "sintesis_por_tipo"
 METODO_VERIFICACION: Final[str] = "verificacion_cruzada"
 #: Composición que **no descarta** un acierto que una célula tenía: la base entra entera (R172).
 METODO_SIN_DESCARTE: Final[str] = "preservacion_sin_descarte"
+#: La misma composición, pero **declarando la conclusión de la base** al final (ronda 98, R177).
+METODO_CON_MARCADOR: Final[str] = "preservacion_con_marcador"
+#: La activación condicional de R175: se devuelve la base sola, sin componer.
+METODO_BASE_SOLA: Final[str] = "base_sola"
+
+#: Las dos formas de resolver que las frases ajenas se queden con la conclusión de la base.
+MODO_MARCAR: Final[str] = "marcar"
+MODO_BASE_SOLA: Final[str] = "base_sola"
+
+#: La forma en que el juez **declara** una conclusión (`task_judge_components/correccion.py`,
+#: `_MARCADORES_FINALES`, primera regla). Se escribe aquí para que la composición hable el mismo
+#: idioma que el lector; no se duplica la extracción, se importa `respuesta_final`.
+MARCADOR_DE_CONCLUSION: Final[str] = "respuesta: "
 #: Lo que devuelve la verificación cuando ninguna candidata supera las condiciones. **No compone.**
 METODO_FALLBACK: Final[str] = "seleccion_fallback"
 
@@ -534,6 +547,81 @@ def preservacion_sin_descarte(filas: list[dict[str, object]]) -> Composicion:
     )
 
 
+def preservacion_con_marcador(
+    filas: list[dict[str, object]],
+    *,
+    si_la_base_pierde_la_conclusion: str = MODO_MARCAR,
+    marcador: str = MARCADOR_DE_CONCLUSION,
+) -> Composicion:
+    """Compone **sin que las frases ajenas se queden con la conclusión** (R172, R177).
+
+    # El defecto que cierra, medido
+
+    `preservacion_sin_descarte` coloca las frases ajenas **delante** de la base y confía en que el
+    juez lea «la última cifra». El juez no lee la última cifra: lee el último número **afirmado**
+    (`es`, `da`, `=`, `total`), y las frases ajenas son exactamente afirmaciones aritméticas. Sobre
+    las 22 discordantes de la ronda 96 eso destruye **3** aciertos que la célula base tenía:
+
+    | tarea | la base decía | la composición decía | el juez leyó |
+    | --- | --- | --- | ---: |
+    | `m02` | `42` | `7 por 6 es 1.17.` + `7 dividido por 6 es 1.1667.` + `42` | 1.1667 |
+    | `h09` | `56` | `7 por 8 es 0.875.` + `7 ÷ 8 = 0.875` + `56` | 0.875 |
+    | `r07` | `25` | pasos hasta `64 = 8^2` + `25` | 8 |
+
+    **La respuesta correcta sigue en el texto, al final, y el lector se detiene antes de llegar.**
+    No es un defecto de contenido: es de colocación, y por eso se arregla sin borrar nada.
+
+    # El mecanismo
+
+    Si la conclusión de la base deja de ser lo último que el lector entiende, **se declara la
+    conclusión de la base al final y en la forma que el lector reconoce** (`respuesta: <cifra>`).
+    Es la primera regla del juez —la de los marcadores explícitos— y no inventa nada: la cifra es
+    la que **la base ya decía**, extraída de su propio texto.
+
+    # Los dos modos, y por qué el segundo existe
+
+    `MODO_MARCAR` añade la línea. `MODO_BASE_SOLA` devuelve la base sin componer, que es la
+    activación condicional de R175: no se dispara lo que no aporta. Los dos se miden en la fase 2
+    de la ronda 98; el que gane se cablea y el otro se publica como el que perdió.
+
+    # Lo que NO hace
+
+    **No lee la referencia.** La cifra sale del texto de la base, así que el modo no puede
+    convertirse en un oráculo (R96). Y no decide qué frase es correcta: solo garantiza que la
+    conclusión de la base se pueda leer.
+    """
+    from hecate.runtime.task_judge_components.correccion import respuesta_final  # noqa: PLC0415
+
+    base = preservacion_sin_descarte(filas)
+    if not base.compone:
+        return base
+    pares = _respuestas_de(filas)
+    orden = sorted(pares, key=lambda par: _confianza(par[1]))
+    base_texto = str(orden[-1][1].get("respuesta") or "")
+    conclusion = respuesta_final(base_texto)
+    if conclusion is None or respuesta_final(base.respuesta) == conclusion:
+        return base
+
+    if si_la_base_pierde_la_conclusion == MODO_BASE_SOLA:
+        return Composicion(
+            respuesta=base_texto,
+            supervivientes=1,
+            consultadas=base.consultadas,
+            metodo=METODO_BASE_SOLA,
+            detalle=(
+                "las frases ajenas se quedaban con la conclusion de la base "
+                f"({conclusion}); no se compone"
+            ),
+        )
+    return Composicion(
+        respuesta=f"{base.respuesta}\n{marcador}{conclusion}",
+        supervivientes=base.supervivientes,
+        consultadas=base.consultadas,
+        metodo=METODO_CON_MARCADOR,
+        detalle=(f"{base.detalle}; la conclusion {conclusion} se declara al final"),
+    )
+
+
 #: Los métodos que expone el medidor, con su función.
 METODOS: Final[dict[str, object]] = {
     METODO_SELECCION: seleccion,
@@ -543,4 +631,5 @@ METODOS: Final[dict[str, object]] = {
     METODO_SINTESIS: sintesis_por_tipo,
     METODO_VERIFICACION: verificacion_cruzada,
     METODO_SIN_DESCARTE: preservacion_sin_descarte,
+    METODO_CON_MARCADOR: preservacion_con_marcador,
 }

@@ -248,3 +248,69 @@ class TestPreservacionSinDescarte:
         compuesta = ag.preservacion_sin_descarte(filas)
         assert compuesta.supervivientes == 2
         assert compuesta.consultadas == 3
+
+
+class TestPreservacionConMarcador:
+    """R172 (ronda 98): las frases ajenas no pueden quedarse con la conclusión de la base.
+
+    El defecto, medido sobre las 22 discordantes de la ronda 96: `respuesta_final()` lee el último
+    número **afirmado** (`es`, `da`, `=`), y las frases ajenas son exactamente afirmaciones. La
+    base concluía con una cifra desnuda al final y el lector se detenía antes de llegar. Destruía
+    **3** aciertos que la célula base tenía (`m02`, `h09`, `r07`).
+    """
+
+    def _m02(self) -> list[dict]:
+        """El caso `m02`, con su texto real y su referencia `42`."""
+        return [
+            _fila("a", "7 por 6 es 1.17.", confianza=0.4),
+            _fila("b", "7 dividido por 6 es 1.1667.", confianza=0.5),
+            _fila("c", "42", confianza=0.9),
+        ]
+
+    def test_la_ablacion_pierde_la_conclusion_y_el_marcador_la_recupera(self) -> None:
+        from hecate.runtime.task_judge_components.correccion import respuesta_final  # noqa: PLC0415
+
+        filas = self._m02()
+        perdida = ag.preservacion_sin_descarte(filas)
+        recuperada = ag.preservacion_con_marcador(filas)
+        assert respuesta_final(perdida.respuesta) == "1.1667"
+        assert respuesta_final(recuperada.respuesta) == "42"
+
+    def test_el_marcador_ignorado_no_ayuda(self) -> None:
+        """El control negativo: convierte que el lector **pueda leer**, no el texto de mas."""
+        from hecate.runtime.task_judge_components.correccion import respuesta_final  # noqa: PLC0415
+
+        otra = ag.preservacion_con_marcador(self._m02(), marcador="conclusion final: ")
+        assert respuesta_final(otra.respuesta) == "1.1667"
+
+    def test_sin_colision_no_toca_nada(self) -> None:
+        """Si la base sigue concluyendo, la respuesta es exactamente la de la ablación."""
+        filas = [
+            _fila("a", "una pista util sin cifras.", confianza=0.3),
+            _fila("b", "42", confianza=0.9),
+        ]
+        assert (
+            ag.preservacion_con_marcador(filas).respuesta
+            == ag.preservacion_sin_descarte(filas).respuesta
+        )
+
+    def test_el_modo_base_sola_no_compone(self) -> None:
+        """La activación condicional de R175: no se dispara lo que no aporta."""
+        compuesta = ag.preservacion_con_marcador(
+            self._m02(), si_la_base_pierde_la_conclusion=ag.MODO_BASE_SOLA
+        )
+        assert compuesta.respuesta == "42"
+        assert not compuesta.compone
+        assert compuesta.metodo == ag.METODO_BASE_SOLA
+
+    def test_no_lee_la_referencia(self) -> None:
+        """La cifra sale del texto de la base: con otra referencia, la respuesta no cambia."""
+        filas = self._m02()
+        sin_referencia = ag.preservacion_con_marcador(filas)
+        assert "42" in sin_referencia.respuesta
+        assert "respuesta: 42" in sin_referencia.respuesta
+
+    def test_una_sola_celula_no_compone(self) -> None:
+        compuesta = ag.preservacion_con_marcador([_fila("a", "42")])
+        assert compuesta.respuesta == "42"
+        assert compuesta.metodo == ag.METODO_SIN_DESCARTE

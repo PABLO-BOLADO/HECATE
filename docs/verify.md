@@ -56,11 +56,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**153 pasos**, en orden y con aborto al primer fallo:
+**154 pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **153 / 148 / 146 / 141**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **154 / 149 / 147 / 142**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `153 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `154 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -219,6 +219,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 151 | Una **composición no pierde los aciertos que ya estaban** (Regla 172). | `python scripts/check-rules.py --solo-composicion-preserva` exige que `examples/preservacion-v97.json` traiga la ablación y que **toda estrategia publique `preserva_los_aciertos`, `destruidos` y `creados`**; que una estrategia cableada con `preserva < 1,00` explique qué perdió; y que el **denominador esté declarado antes de medir** (las 22 discordantes de la ronda 96, no las que produzca la estrategia nueva). Cablear una regresiva sin marcarla, quitar la ablación o borrar `destruidos` lo tumban; los cinco rojos están en `scripts/rojo-reglas-v97.py`. |
 | 152 | El **pool declara de qué modelos es**, y su techo viaja al lado (Regla 173). | `python scripts/check-rules.py --solo-pool-heterogeneo` exige la tabla `celula \| modelo \| sha256 \| bytes`, cuenta **`modelos_distintos` desde la tabla** en vez de creerlo del artefacto, comprueba que **dos cuantizaciones del mismo modelo cuentan como una** y que `pool_homogeneo` es cierto **si y solo si** hay un modelo, y publica el techo del eje (`discordantes / tareas`). Contar a mano, contar dos veces la misma célula o declarar homogéneo un pool de siete modelos lo tumban; los cinco rojos están en `scripts/rojo-reglas-v97.py`. |
 | 153 | Un **coste se publica con el alcance de su aplicación**, y con su unidad (Regla 176). | `python scripts/check-rules.py --solo-coste-con-alcance` exige las cinco cláusulas: el `alcance_de_la_aplicacion` con numerador y denominador escritos, la `unidad_del_factor` nombrada (palabras o tokens, nunca las dos a la vez), las cinco lecturas del coste con la que **gobierna** y su porqué, el `veredicto` que se sigue del delta y no del deseo, y que ninguna lectura reste palabras a tokens. Publicar `47,797` —que sale de `(5 521,6 − 298 + 1 468) / 140`, restando palabras de tokens— o dejar `gobierna` sin nombrar lo tumban; los siete rojos están en `scripts/rojo-reglas-v98.py`. |
+| 154 | Una **célula que no aporta no se dispara**, y su no-aporte se mide (Regla 175). | `python scripts/check-rules.py --solo-activacion-condicional` exige que cada tarea de `examples/preservacion-v98.json` publique `celulas_disparadas` y `celulas_que_aportaron`, que el recuento de aportantes cuadre con `supervivientes` (dos cifras para un concepto es R123), que una célula `inerte` no cuente como usada (R95), que estén **las dos rutas de coste** con la que gobierna marcada (R176) y que el artefacto **no publique ninguna puntuación previa de célula**: elegir por historial es un router y optimiza el baseline que el eje usa como rival (R7). Quitar los aportantes, contar una inerte como usada o añadir `celulas_usadas` lo tumban; los siete rojos están en `scripts/rojo-reglas-v98.py`. |
 
 Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
 la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las
@@ -382,8 +383,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **148**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **146**. Con los dos a `1`, quedan **141** (153 − 5 − 7, derivado desde la ronda 90). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **149**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **147**. Con los dos a `1`, quedan **142** (154 − 5 − 7, derivado desde la ronda 90). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

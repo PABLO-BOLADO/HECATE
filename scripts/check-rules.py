@@ -8174,6 +8174,123 @@ COMPROBACIONES_COSTE_CON_ALCANCE_R176 = (
     ("regla 176 · un coste se publica con el alcance de su aplicacion", _coste_con_alcance),
 )
 
+
+def _activacion_condicional() -> bool:
+    """R175: una celula que no aporta no se dispara, y su no-aporte se mide.
+
+    # El defecto que cierra
+
+    La composicion que convierte arrastra el contenido de las tres celulas en **todas** las tareas,
+    y solo hay algo que componer donde discrepan (**22 de 140**). Coordinar donde las celulas
+    coinciden es gastar en lo que no aporta, y ademas **se cobra**: es el `x4,9262` de la ronda 97.
+
+    # Lo que se comprueba
+
+    1. Toda agregacion publica `celulas_disparadas` y `celulas_que_aportaron` **por tarea**, y
+       cuando una celula se dispara y no aporta, la razon.
+    2. Las **dos rutas** de coste estan publicadas (`tokens_condicionales` y `tokens_uniformes`) con
+       la que gobierna marcada (R176).
+    3. Una celula con aporte 0 sobre el banco entero es `inerte` y **no cuenta** en
+       `celulas_usadas` (R95). Su no-aporte se publica con su cifra, no se omite.
+    4. El recuento de aportantes se contrasta contra `supervivientes`: si discrepan, se dice. Dos
+       formas de contar lo mismo que se separan en silencio dan dos cifras para un concepto (R123).
+    5. La regla **no elige por historial** (R7, R175.4): el artefacto no publica ninguna puntuacion
+       previa de celula ni ningun ranking usado para decidir.
+
+    # Lo que NO comprueba
+
+    Que la activacion condicional sea mejor: eso lo mide el binario con el neto del banco entero
+    (R164, R151). Comprueba que nadie publique una composicion sin decir que celulas aportaron y
+    cuales se dispararon para nada.
+    """
+    ruta = RAIZ / "examples" / "preservacion-v98.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 175",
+            ["examples/preservacion-v98.json"],
+            "ninguna composicion publica que celulas aportaron a cada respuesta",
+            ".venv/Scripts/python.exe scripts/preservacion-v98.py",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+
+    reglas = datos.get("reglas_medidas") or []
+    if not reglas:
+        problemas.append("el artefacto no publica ninguna regla medida (R175.1)")
+
+    for fila in reglas:
+        problemas.extend(_problemas_de_una_composicion(fila))
+
+    problemas.extend(
+        f"el artefacto publica `{clave}`, que es elegir por historial: eso es un router y "
+        "optimiza el baseline que el eje usa como rival (R7, R175.4)"
+        for clave in ("celulas_usadas", "ranking_por_historial", "puntuacion_previa_de_celula")
+        if clave in datos
+    )
+
+    if problemas:
+        return _falla(
+            "regla 175", "una composicion se dispara sin decir que celulas aportaron", problemas
+        )
+    tareas_totales = sum(len(f.get("por_tarea") or []) for f in reglas)
+    print(
+        f"  . regla 175: {len(reglas)} reglas y {tareas_totales} filas con "
+        "`celulas_disparadas`, `celulas_que_aportaron`, `inerte` y las dos rutas de coste"
+    )
+    return True
+
+
+def _problemas_de_una_composicion(fila: dict[str, object]) -> list[str]:
+    """Lo que le falta a una regla de composicion para poder publicarse (R175.1-R175.3)."""
+    nombre = str(fila.get("regla") or "(sin nombre)")
+    coste = fila.get("coste") or {}
+    problemas = [
+        f"`{nombre}` no publica las dos rutas de coste: falta `{campo}` (R175.2, R176)"
+        for campo in ("tokens_condicionales", "tokens_uniformes")
+        if campo not in coste
+    ]
+    if not str(coste.get("delta_que_gobierna") or "").strip():
+        problemas.append(f"`{nombre}` no marca cual de las dos rutas gobierna (R175.2)")
+
+    tareas = fila.get("por_tarea") or []
+    if not tareas:
+        problemas.append(f"`{nombre}` no publica el detalle por tarea (R175.1)")
+    for tarea in tareas:
+        problemas.extend(_problemas_de_una_tarea(nombre, tarea))
+
+    problemas.extend(
+        f"la celula `{celda.get('celda')}` no aporta nada y cuenta como usada (R175.3)"
+        for celda in (fila.get("celulas") or [])
+        if celda.get("inerte") and celda.get("cuenta_en_las_usadas")
+    )
+    return problemas
+
+
+def _problemas_de_una_tarea(nombre: str, tarea: dict[str, object]) -> list[str]:
+    """Lo que le falta a una fila del detalle por tarea (R175.1, R123)."""
+    ident = str(tarea.get("tarea") or "?")
+    problemas = [
+        f"`{nombre}` · {ident} no dice {que}"
+        for campo, que in (
+            ("celulas_que_aportaron", "que celulas aportaron (R175.1)"),
+            ("celulas_disparadas", "cuantas celulas se dispararon"),
+        )
+        if campo not in tarea
+    ]
+    aportan = tarea.get("celulas_que_aportaron")
+    declarados = tarea.get("supervivientes_declarados")
+    if isinstance(aportan, list) and isinstance(declarados, int) and len(aportan) != declarados:
+        problemas.append(
+            f"`{nombre}` · {ident} cuenta {len(aportan)} aportantes y declara "
+            f"{declarados} supervivientes: dos cifras para un concepto (R123, R175.4)"
+        )
+    return problemas
+
+
+COMPROBACIONES_ACTIVACION_CONDICIONAL_R175 = (
+    ("regla 175 · una celula que no aporta no se dispara", _activacion_condicional),
+)
+
 COMPROBACIONES_COMPOSICION_PRESERVA_R172 = (
     ("regla 172 · una composicion no pierde los aciertos que ya estaban", _composicion_preserva),
 )
@@ -8887,6 +9004,10 @@ def main() -> int:
         "--solo-coste-con-alcance": (
             COMPROBACIONES_COSTE_CON_ALCANCE_R176,
             "el coste con su alcance y su unidad · ADR 0229 (R176)",
+        ),
+        "--solo-activacion-condicional": (
+            COMPROBACIONES_ACTIVACION_CONDICIONAL_R175,
+            "una celula que no aporta no se dispara · ADR 0230 (R175)",
         ),
         "--solo-pool-heterogeneo": (
             COMPROBACIONES_POOL_HETEROGENEO_R173,

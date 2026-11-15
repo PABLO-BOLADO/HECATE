@@ -32,6 +32,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 PY = sys.executable
 
 COSTE = RAIZ / "examples" / "coste-con-alcance-v98.json"
+PRESERVACION = RAIZ / "examples" / "preservacion-v98.json"
 
 
 def corre(bandera: str) -> tuple[int, str]:
@@ -122,6 +123,49 @@ CASOS_R176: list[tuple[str, Callable[[dict], None]]] = [
 ]
 
 
+# --- R175 · una celula que no aporta no se dispara -------------------------------------------
+
+
+def _sin_aportantes(datos: dict) -> None:
+    datos["reglas_medidas"][1]["por_tarea"][0].pop("celulas_que_aportaron", None)
+
+
+def _sin_disparadas(datos: dict) -> None:
+    datos["reglas_medidas"][1]["por_tarea"][0].pop("celulas_disparadas", None)
+
+
+def _inerte_cuenta_como_usada(datos: dict) -> None:
+    datos["reglas_medidas"][1]["celulas"][0].update({"inerte": True, "cuenta_en_las_usadas": True})
+
+
+def _supervivientes_descuadrados(datos: dict) -> None:
+    tarea = datos["reglas_medidas"][1]["por_tarea"][0]
+    tarea["supervivientes_declarados"] = len(tarea["celulas_que_aportaron"]) + 1
+
+
+def _elige_por_historial(datos: dict) -> None:
+    datos["celulas_usadas"] = ["qwen2.5-3b"]
+
+
+def _una_sola_ruta_de_composicion(datos: dict) -> None:
+    datos["reglas_medidas"][1]["coste"].pop("tokens_uniformes", None)
+
+
+def _gobierna_sin_marcar_en_la_composicion(datos: dict) -> None:
+    datos["reglas_medidas"][1]["coste"].pop("delta_que_gobierna", None)
+
+
+CASOS_R175: list[tuple[str, Callable[[dict], None]]] = [
+    ("quitar `celulas_que_aportaron` de una tarea", _sin_aportantes),
+    ("quitar `celulas_disparadas` de una tarea", _sin_disparadas),
+    ("contar como usada una celula inerte", _inerte_cuenta_como_usada),
+    ("aportantes que no cuadran con `supervivientes`", _supervivientes_descuadrados),
+    ("elegir por historial (`celulas_usadas`)", _elige_por_historial),
+    ("publicar una sola ruta de coste", _una_sola_ruta_de_composicion),
+    ("no marcar cual ruta gobierna", _gobierna_sin_marcar_en_la_composicion),
+]
+
+
 def main() -> int:
     # La salida de `check-rules.py` trae acentos y el terminal de Windows usa cp1252: sin esto, el
     # script muere imprimiendo un rojo que **si** se cazo. Un rojo que no se puede imprimir no se
@@ -132,17 +176,35 @@ def main() -> int:
 
     print("=== ROJO DE R176 · el coste con su alcance y su unidad ===")
     resultados: list[bool] = []
+    intentados = 0
     for etiqueta, mutar in CASOS_R176:
         if solo and solo != "--solo-coste-con-alcance":
             continue
+        intentados += 1
         resultados.append(rojo_de_artefacto(COSTE, "--solo-coste-con-alcance", etiqueta, mutar))
 
-    codigo, cola = corre("--solo-coste-con-alcance")
-    print(f"\ntras restaurar: rc={codigo}")
-    print(f"  {cola}")
-    resultados.append(codigo == 0)
+    if not solo or solo == "--solo-coste-con-alcance":
+        codigo, cola = corre("--solo-coste-con-alcance")
+        print(f"\ntras restaurar: rc={codigo}")
+        print(f"  {cola}")
+        resultados.append(codigo == 0)
 
-    total = sum(1 for _ in CASOS_R176) if not solo else len(resultados) - 1
+    print("\n=== ROJO DE R175 · una celula que no aporta no se dispara ===")
+    for etiqueta, mutar in CASOS_R175:
+        if solo and solo != "--solo-activacion-condicional":
+            continue
+        intentados += 1
+        resultados.append(
+            rojo_de_artefacto(PRESERVACION, "--solo-activacion-condicional", etiqueta, mutar)
+        )
+
+    if not solo or solo == "--solo-activacion-condicional":
+        codigo, cola = corre("--solo-activacion-condicional")
+        print(f"\ntras restaurar: rc={codigo}")
+        print(f"  {cola}")
+        resultados.append(codigo == 0)
+
+    total = intentados
     if all(resultados):
         print(f"\n{total} rojos demostrados y restaurados; la regla vuelve a estar en verde")
         return 0
