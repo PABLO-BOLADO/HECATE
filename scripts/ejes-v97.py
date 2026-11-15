@@ -381,6 +381,7 @@ def _el_techo(dos_condiciones: dict[str, Any]) -> dict[str, Any]:
             "celula_candidata": candidato["celda"],
             "de_las_71": int(candidato["candidata"]["de_las_71"]),
             "p": float(candidato["potencia"]["p_de_resolver_k_de_71_al_azar"]),
+            "esperadas_por_azar": round(71 * float(candidato["potencia"]["p0"]), 1),
             "minimo_detectable": int(candidato["potencia"]["minimo_detectable"]),
         },
         "lectura": (
@@ -389,7 +390,8 @@ def _el_techo(dos_condiciones: dict[str, Any]) -> dict[str, Any]:
             f"{pool['techo_del_eje']['discordantes']} tareas de "
             f"{pool['techo_del_eje']['tareas']}, y "
             f"la septima celula aporto {candidato['candidata']['de_las_71']} donde el azar predice "
-            f"{candidato['potencia']['minimo_detectable']}"
+            f"{round(71 * float(candidato['potencia']['p0']), 1)} — y el minimo detectable, "
+            f"{candidato['potencia']['minimo_detectable']}, es lo que haria falta para afirmarlo"
         ),
     }
 
@@ -601,9 +603,11 @@ def _documento(datos: dict[str, Any]) -> str:
         (
             f"software one (**{software['capacidad']:.4f}**) crosses the objective and "
             "**is not reachable**, because it needs the 71 tasks that no cell resolves; the pool "
-            "one says how many of the 140 tasks the cells actually disagree on — **22** — and the "
-            f"seventh cell contributed **{pool.get('aporta_la_septima', 2)}** where chance "
-            "predicts 31."
+            f"one says how many of the {pool['tareas']} tasks the cells actually disagree on — "
+            f"**{pool['discordantes']}** — and the seventh cell contributed "
+            f"**{pool['de_las_71']}** where chance predicts "
+            f"**{pool['esperadas_por_azar']}** and the minimum detectable is "
+            f"**{pool['minimo_detectable']}**."
         ),
         "",
         "## 6 · Which step would pay, and which item it is",

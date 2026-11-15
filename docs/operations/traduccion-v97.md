@@ -17,6 +17,12 @@
 **The census is read from git, not from disk**: counting the working tree would count what is not
 published, and the number published has to be the one a reader can reproduce.
 
+> **Errata, added in phase 8 and not rewriting the row above.** The **939** was measured **before the
+> last two documents of this phase existed**. `git ls-tree -r 2f10793 -- docs` — the commit that closes
+> this phase — counts **941** `.md`. A count taken while the thing counted is still being written is the
+> phase-5 form of the round-87 defect. The re-measurement at the close of the round is in
+> [`fase-8-closures-v97.md`](fase-8-closures-v97.md) §8: **950 · 911 · 962 117 words · 481,1 h**.
+
 ## 2 · The batch: two ADRs, and why not four
 
 Prompt 97 §T51 names *"the four ADRs of rounds 95–96 that are in Spanish (`0217`, `0218`, `0220`,

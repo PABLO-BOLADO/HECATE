@@ -201,9 +201,10 @@
    "celula_candidata": "qwen2.5-coder-1.5b",
    "de_las_71": 2,
    "p": 1.0,
+   "esperadas_por_azar": 23.8,
    "minimo_detectable": 31
   },
-  "lectura": "los dos techos se publican juntos porque uno sin el otro enganya: el del software (71.5603) cruza y **no se alcanza**; el del pool son 22 tareas de 140, y la septima celula aporto 2 donde el azar predice 31"
+  "lectura": "los dos techos se publican juntos porque uno sin el otro enganya: el del software (71.5603) cruza y **no se alcanza**; el del pool son 22 tareas de 140, y la septima celula aporto 2 donde el azar predice 23.8 — y el minimo detectable, 31, es lo que haria falta para afirmarlo"
  },
  "lo_que_se_publica_sin_medir": "el nivel del eje de capacidad es el de la ablacion de la fase 2, no una re-medicion: re-medir el mismo dia con el mismo banco no anade informacion"
 }

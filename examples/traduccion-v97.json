@@ -17,11 +17,11 @@
  "generaciones": 0,
  "medido": true,
  "censo": {
-  "md_versionados": 939,
-  "con_caracteres_espanoles": 906,
-  "palabras": 954217,
+  "md_versionados": 950,
+  "con_caracteres_espanoles": 911,
+  "palabras": 962167,
   "comando": "git ls-files docs  +  regex [áéíóúüñ¿¡] sobre el contenido de cada .md versionado",
-  "horas_a_2000_palabras_por_hora": 477.1,
+  "horas_a_2000_palabras_por_hora": 481.1,
   "ronda_96_como_referencia": {
    "md_versionados": 923,
    "con_caracteres_espanoles": 900,
@@ -67,15 +67,15 @@
   {
    "lote": "operations",
    "estado": "propuesta_con_ADR",
-   "ficheros": 364,
-   "palabras": 388251,
-   "horas_estimadas": 194.1,
-   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 194.1 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
+   "ficheros": 368,
+   "palabras": 394158,
+   "horas_estimadas": 197.1,
+   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 197.1 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
    "solucion": "traducirlo por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues de cada documento (R170.3)",
-   "coste_en_horas": 194.1,
+   "coste_en_horas": 197.1,
    "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
    "ticket_de_la_ronda_siguiente": "T-lote-operations",
-   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 364 ficheros, 388251 palabras"
+   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 368 ficheros, 394158 palabras"
   },
   {
    "lote": "benchmarks",
@@ -93,28 +93,28 @@
   {
    "lote": "adr",
    "estado": "propuesta_con_ADR",
-   "ficheros": 210,
-   "palabras": 196698,
-   "horas_estimadas": 98.3,
-   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 98.3 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
+   "ficheros": 211,
+   "palabras": 198641,
+   "horas_estimadas": 99.3,
+   "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 99.3 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
    "solucion": "traducirlo por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues de cada documento (R170.3)",
-   "coste_en_horas": 98.3,
+   "coste_en_horas": 99.3,
    "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
    "ticket_de_la_ronda_siguiente": "T-lote-adr",
-   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 210 ficheros, 196698 palabras"
+   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 211 ficheros, 198641 palabras"
   },
   {
    "lote": "docs raiz",
    "estado": "propuesta_con_ADR",
    "ficheros": 17,
-   "palabras": 34914,
+   "palabras": 35014,
    "horas_estimadas": 17.5,
    "por_que_no_se_hace_en_esta_ronda": "el presupuesto de horas de la fase son 9 h y este lote solo son 17.5 h de traduccion tecnica revisada: no cabe entero, y un lote a medias deja el censo sin bajar de verdad",
    "solucion": "traducirlo por sub-lotes de un commit cada uno, con el multiconjunto de numeros comprobado antes y despues de cada documento (R170.3)",
    "coste_en_horas": 17.5,
    "condicion_de_reapertura": "una ronda cuyo presupuesto de horas cubra el lote entero; no se abre a medias",
    "ticket_de_la_ronda_siguiente": "T-lote-docs",
-   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 17 ficheros, 34914 palabras"
+   "comando_literal": "python scripts/cuenta-numeros-v96.py --compara <original> <traducido>  # 17 ficheros, 35014 palabras"
   },
   {
    "lote": "architecture",
@@ -163,5 +163,5 @@
    "bytes": "n/a"
   }
  ],
- "horas_totales_pendientes": 440.3
+ "horas_totales_pendientes": 444.3
 }

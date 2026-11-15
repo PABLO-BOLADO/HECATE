@@ -38,10 +38,10 @@
 │ ROUTE B (pool)             : 7 distinct models · candidate qwen2.5-coder-1.5b    │
 │ ROUTE D (hardware)         : 72,6033 crosses R38 · decision of the HOLDER        │
 │ composition wired          : NO (bank net: +0,7270, negative once tokens enter)   │
-│ translation                : 939 docs before / 939 after · batch 1 done          │
+| translation                : 950 docs at the close · 911 with Spanish · 481,1 h   |
 │ gate steps                 : 152/152 · 152 / 147 / 145 / 140                     │
 │ generations                : 460 declared · 282 executed  (R166)                 │
-│ tickets                    : 74 closed · 4 falsified · 4 propuesta_con_ADR        │
+│ tickets                    : 82 closed · 0 falsified · 0 con_ADR  (82 filas)     │
 │ new ADRs                   : 0223 … 0228                                         │
 ├──────────────────────────────────────────────────────────────────────────────────┤
 │ TRIGGER MET: partially · did it move closer to the objective? YES, 0,35 since base │
@@ -104,6 +104,20 @@ round and it is the whole of R73: the same 9 conversions would have been worthle
 | R126 read the `v88` document instead of the round's | read the function | the ADR-0149 defect, again |
 | `_rama_ausente()` crashed with a list | first red that reached that branch | `AttributeError: 'list' object has no attribute 'strip'` |
 
+### And the four the closing phase found, all of them green
+
+| defect | how it was caught | figure |
+| --- | --- | --- |
+| **this block announced 74 closed · 4 falsified · 4 `propuesta_con_ADR`** | read against the ledger | the ledger says **82 · 82 · 0 · 0**: the four-and-four were **routes**, counted as tickets |
+| R172–R174 governed in the gate and **were missing from `.github/copilot-instructions.md`** | `grep -c copilot-instructions scripts/check-rules.py` | **0** — fixed, and the gap published because it can reopen |
+| R51 and R55 had been reading **round 82's** closure | `--solo-cierre` answered *«60 tickets»* about a round that wrote none | **fifteen rounds**; fixed by emitting `round-closure-v97.json`, no code change needed |
+| `generaciones` was **one field with two meanings** | summing the phases gave **562 over a budget of 460** | declared vs executed split (R161) |
+| the phase-5 census published **939** where its own commit counts **941** | `git ls-tree -r 2f10793 -- docs` | measured before its own phase finished |
+| `ejes-v97.py` wrote *«chance predicts 31»* where 31 is the **minimum detectable** | read the generated document against the artifact | chance predicts **23,8**; corrected in the generator and regenerated |
+
+**Six more, and every one of them left a figure high or a check blind.** That is the pattern the round
+keeps meeting: **the instrument fails in the direction that flatters it.**
+
 ## 6 · The two conditions, side by side (R171)
 
 | condition | requires | today | with the purchase | crosses? |
@@ -127,4 +141,13 @@ knows.
 
 ---
 
-*Round 97 · closing · 2026-11-15 · `v4.3.15` · capacity 69,27 · 74 closed / 4 falsified / 4 with ADR.*
+*Round 97 · closing · 2026-11-15 · `v4.3.15` · capacity 69,27 · **82 tickets, 82 closed, 0 falsified,
+0 `propuesta_con_ADR`** — the ledger's own count, from `examples/round-closure-v97.json`.*
+
+> **What this block said before the closing phase, and what the tree says.** The draft announced
+> **74 closed · 4 falsified · 4 `propuesta_con_ADR`**, and nobody had derived it: the four-and-four were
+> the **states of the routes** (A `falsado`, B `propuesta_con_ADR`, C open, D in force), counted as if
+> they were tickets. The ledger and the nine phase records agree on **82 tickets, all `cerrado`** —
+> `python scripts/check-rules.py --solo-cierre` now prints *«82 tickets, 82 cerrados, 0 falsados»*.
+> **A figure typed into a closing block is the same defect as a field published and never read**, and it
+> is worse here, because the closing block is the only page some readers will read.

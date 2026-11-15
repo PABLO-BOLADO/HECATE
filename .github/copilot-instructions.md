@@ -139,6 +139,14 @@ R170 · **El repo se publica en inglés, y traducir no cambia una cifra.** No se
 contrato de generación, las claves de los JSON ni los literales de la puerta. *Paso 148.*
 R171 · **La condición del release y la de la compra son dos** y se publican juntas; la de compra
 no se rebaja, y la decisión se eleva al titular. *Paso 149.*
+R172 · **Una composición no puede perder lo que sus células ya aciertan.** Publica
+`preserva_los_aciertos`, `destruidos` y `creados` con su denominador declarado antes de medir, y una
+estrategia regresiva no se cablea aunque gane en una categoría. *Paso 151.*
+R173 · **El pool declara de qué modelos es, y su techo viaja al lado.** Dos cuantizaciones del mismo
+modelo no son dos células. *Paso 152.*
+R174 · **Una ruta de software se cierra con fecha y criterio**, con sus cuatro campos —`criterio`,
+`fecha`, `que_pasa_si_falla`, `coste`—; si no los cumple se cierra `falsado` con su tabla y la
+siguiente entra en vigor sin aplazarse otra vez. *Paso 150.*
 
 Cada una tiene su comprobación en `scripts/check-rules.py`, que es el paso 23 de `verify.sh`.
 

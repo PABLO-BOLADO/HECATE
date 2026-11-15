@@ -33,9 +33,9 @@
  "nota_hallazgo_ledger": "El §6 y el T3 del prompt 97 mandan `estado-ronda.py --iniciar 97 --fases 10 --tickets 86`. Ese script es de SOLO LECTURA y no acepta escritura: es la CUARTA ronda con el mismo comando inexistente (94, 95, 96, 97). El generador generico que la ronda 96 dejo en el arbol, `scripts/inicia-ledger.py`, sirve anadiendo el plan como dato y ya no clava el sufijo del acta de la ronda anterior.",
  "nota_de_conteo": "El prompt declara 86 tickets y 10 fases (cabecera del §7, linea de cierre y §0.3), y su reparto escrito `8+8+12+10+10+10+8+8+6+6 = 86` es correcto sobre fases que NO estan escritas: las escritas son nueve (0 a 8) y sus rangos T1-T82 suman 82. Los dos ultimos sumandos (6 + 6) se fundieron en una fase 8 de ocho tickets. Gana el arbol: `tickets_declarados` 82 y `fases_declaradas` 9. Cuarto prompt seguido con el mismo defecto (94, 95, 96, 97). Documentado en docs/operations/desacuerdo-p97.md §2.",
  "nota_de_horas": "El §7 declara 42 h y el T81 manda comparar contra 42, pero las nueve cabeceras de fase suman 59 h (5+4+10+8+7+9+5+6+5) y 42 no sale de ellas: 42 = 82 x 0,51, mientras que el factor que el mismo parrafo declara es 0,20. La ronda 96 sumo las cabeceras ([7,6,14,12,12,8,6,7,6] = 78) y esa es la serie contra la que se compara. `est_h` suma 59 y las dos cifras declaradas se publican al lado. Desacuerdo-p97 §3.",
- "est_h_suma_de_las_cabeceras": 59,
- "siguiente_fase": 8,
- "cerrada": false,
+ "est_h_suma_de_las_cabeceras": 59.0,
+ "siguiente_fase": null,
+ "cerrada": true,
  "fases": [
   {
    "id": 0,
@@ -54,10 +54,11 @@
    "artefacto": "docs/operations/fase-0-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 0",
    "est_h": 5,
-   "real_h": 0.4,
-   "generaciones": 0,
+   "real_h": 3.0,
    "sha": "b2a1305",
-   "nota": "el ledger declara 9 fases y 82 tickets: el reparto de 86 del prompt suma sobre dos fases que no estan escritas (desacuerdo-p97 2)"
+   "nota": "el ledger declara 9 fases y 82 tickets: el reparto de 86 del prompt suma sobre dos fases que no estan escritas (desacuerdo-p97 2)",
+   "generaciones_declaradas": 0,
+   "generaciones_ejecutadas": 0
   },
   {
    "id": 1,
@@ -76,10 +77,11 @@
    "artefacto": "docs/operations/fase-1-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 1",
    "est_h": 4,
-   "real_h": 0.5,
-   "generaciones": 0,
-   "sha": "",
-   "nota": "criterio 18 de 22 escrito antes de medir; R174 en paso 150 con 4 rojos"
+   "real_h": 3.0,
+   "sha": "ba8a7c6",
+   "nota": "criterio 18 de 22 escrito antes de medir; R174 en paso 150 con 4 rojos",
+   "generaciones_declaradas": 0,
+   "generaciones_ejecutadas": 0
   },
   {
    "id": 2,
@@ -102,10 +104,11 @@
    "artefacto": "docs/operations/fase-2-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 2",
    "est_h": 10,
-   "real_h": 0.6,
-   "generaciones": 280,
-   "sha": "",
-   "nota": "ruta A cerrada falsado con tabla: convierte 9 de 11 y pierde 3; neto +0,727 no cruza"
+   "real_h": 0.48,
+   "sha": "cf325a6",
+   "nota": "ruta A cerrada falsado con tabla: convierte 9 de 11 y pierde 3; neto +0,727 no cruza",
+   "generaciones_declaradas": 280,
+   "generaciones_ejecutadas": 0
   },
   {
    "id": 3,
@@ -126,11 +129,11 @@
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 3",
    "est_h": 8,
-   "real_h": 2.0,
-   "generaciones": 282,
-   "sha": "",
+   "real_h": 0.86,
+   "sha": "6b7e4e2",
    "nota": "el pool publica su tabla (7 celdas, 7 modelos, 0 recuantizados) y su techo (22/140); la septima celula resuelve 2 de las 71 que nadie resuelve y por azar se esperaban 23,8 (p = 1,0000), asi que la ruta B se cierra `propuesta_con_ADR`. 282 generaciones ejecutadas de 140: 2 de ensayo, 140 al volcado equivocado y 140 al bueno",
-   "generaciones_declaradas": 140
+   "generaciones_declaradas": 140,
+   "generaciones_ejecutadas": 282
   },
   {
    "id": 4,
@@ -151,10 +154,11 @@
    "artefacto": "docs/operations/fase-4-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 4",
    "est_h": 7,
-   "real_h": 1.5,
-   "generaciones": 0,
-   "sha": "",
-   "nota": "las dos condiciones con la cifra de la ronda (72,6033 cruza 70,92 y no 80,00); A falsado, B propuesta_con_ADR, C abierta pagando 0 y D en vigor; el techo del software se calcula por primera vez: 71,5603, cruza y queda 1,0430 por debajo de los nodos; decision elevada al titular"
+   "real_h": 0.54,
+   "sha": "f8c4a09",
+   "nota": "las dos condiciones con la cifra de la ronda (72,6033 cruza 70,92 y no 80,00); A falsado, B propuesta_con_ADR, C abierta pagando 0 y D en vigor; el techo del software se calcula por primera vez: 71,5603, cruza y queda 1,0430 por debajo de los nodos; decision elevada al titular",
+   "generaciones_declaradas": 0,
+   "generaciones_ejecutadas": 0
   },
   {
    "id": 5,
@@ -175,10 +179,11 @@
    "artefacto": "docs/operations/fase-5-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 5",
    "est_h": 9,
-   "real_h": 1.3,
-   "generaciones": 0,
-   "sha": "",
-   "nota": "un lote entero: los dos ADR con prosa en espanol (0217 y 0218), 329 numeros con multiconjunto identico leido de git; 0220 y 0221 ya estaban en ingles y se documenta en desacuerdo D6; el censo SUBE a 906 de 939 porque la ronda escribio 18 documentos nuevos en espanol, y eso se publica; 440,3 h pendientes declaradas"
+   "real_h": 0.41,
+   "sha": "2f10793",
+   "nota": "un lote entero: los dos ADR con prosa en espanol (0217 y 0218), 329 numeros con multiconjunto identico leido de git; 0220 y 0221 ya estaban en ingles y se documenta en desacuerdo D6; el censo SUBE a 906 de 939 porque la ronda escribio 18 documentos nuevos en espanol, y eso se publica; 440,3 h pendientes declaradas",
+   "generaciones_declaradas": 0,
+   "generaciones_ejecutadas": 0
   },
   {
    "id": 6,
@@ -197,10 +202,11 @@
    "artefacto": "docs/operations/fase-6-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 6",
    "est_h": 5,
-   "real_h": 5.0,
-   "generaciones": 0,
-   "sha": "",
-   "nota": "los cuatro ejes con su resolucion declarada y su veredicto, uno por eje y ninguno global (R82): capacidad 1/22 = 0,045455 -> 0,2727 puntos, cobertura y coherencia retiradas por sus propios controles, versatilidad 1/2 -> 1,0000; Sigma = 1,2727 < 2,00 = R38, no paga un minor. Dos correcciones publicadas: el nivel se lee del artefacto del eje y no del instrumento, que publica 0.0 en los retirados (0,671403 y 0,375 medidos); y la resolucion de versatilidad vuelve a 1/2 porque su formula es ganadas/2, con lo que la suma SUBE de 0,6727 a 1,2727 frente a la 96 y la subida viaja con su causa. R126 pasa a leer el artefacto de la ronda en vez del v88 y un eje que cuenta sin resolucion_declarada es rojo, no hueco declarado: 4 rojos demostrados (28 en la ronda) y _rama_ausente arreglado, que reventaba con listas y un rojo que revienta no es un rojo. ADR 0227; real-progress 69,27 y Sigma 1,2727 con fuente por fila."
+   "real_h": 0.81,
+   "sha": "d5fed99",
+   "nota": "los cuatro ejes con su resolucion declarada y su veredicto, uno por eje y ninguno global (R82): capacidad 1/22 = 0,045455 -> 0,2727 puntos, cobertura y coherencia retiradas por sus propios controles, versatilidad 1/2 -> 1,0000; Sigma = 1,2727 < 2,00 = R38, no paga un minor. Dos correcciones publicadas: el nivel se lee del artefacto del eje y no del instrumento, que publica 0.0 en los retirados (0,671403 y 0,375 medidos); y la resolucion de versatilidad vuelve a 1/2 porque su formula es ganadas/2, con lo que la suma SUBE de 0,6727 a 1,2727 frente a la 96 y la subida viaja con su causa. R126 pasa a leer el artefacto de la ronda en vez del v88 y un eje que cuenta sin resolucion_declarada es rojo, no hueco declarado: 4 rojos demostrados (28 en la ronda) y _rama_ausente arreglado, que reventaba con listas y un rojo que revienta no es un rojo. ADR 0227; real-progress 69,27 y Sigma 1,2727 con fuente por fila.",
+   "generaciones_declaradas": 0,
+   "generaciones_ejecutadas": 0
   },
   {
    "id": 7,
@@ -219,10 +225,11 @@
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 7",
    "est_h": 6,
-   "real_h": 2.5,
-   "generaciones": 0,
-   "sha": "",
-   "nota": "la cascada en su orden despues del ultimo .md; release v4.3.15 y NO v4.4.0 porque 69,27 < 70,92 y el delta de sistema sigue en -2,38; las siete predicciones una por fila con las DOS falsadas y su tabla (P2 preserva 0,7273 < 0,90; P4 tokens x4,9262 > 1,15) y con P3 cumplida en 9 de 11 con P(X>=9) = 3,27 %, que es la primera conversion en cinco rondas que una moneda no explica. Dos defectos propios publicados: el sello de las predicciones SI cubria medido/veredicto/donde al contrario de lo que decia su docstring (909256ed tal cual, ef44b2a7 sin los tres, 2dc3f0a4 con P1 rellena), asi que el veredicto va a un artefacto aparte que cita el sello y R72 pasa a leerlo (R159); y los cuatro numeros de la puerta no los gobernaba nadie —151/146/144/139 en OCHO sitios mientras el arbol tenia 152/147/145/140—, con seis reglas nuevas en check_metrics.py, los dos derivados leidos de verify.sh y sync_metrics corrigiendo los dos documentos en una pasada, SIN anadir ningun paso a la puerta. docs/verify.md gana la fila del paso 152 que le faltaba."
+   "real_h": 2.27,
+   "sha": "f22eac7",
+   "nota": "la cascada en su orden despues del ultimo .md; release v4.3.15 y NO v4.4.0 porque 69,27 < 70,92 y el delta de sistema sigue en -2,38; las siete predicciones una por fila con las DOS falsadas y su tabla (P2 preserva 0,7273 < 0,90; P4 tokens x4,9262 > 1,15) y con P3 cumplida en 9 de 11 con P(X>=9) = 3,27 %, que es la primera conversion en cinco rondas que una moneda no explica. Dos defectos propios publicados: el sello de las predicciones SI cubria medido/veredicto/donde al contrario de lo que decia su docstring (909256ed tal cual, ef44b2a7 sin los tres, 2dc3f0a4 con P1 rellena), asi que el veredicto va a un artefacto aparte que cita el sello y R72 pasa a leerlo (R159); y los cuatro numeros de la puerta no los gobernaba nadie —151/146/144/139 en OCHO sitios mientras el arbol tenia 152/147/145/140—, con seis reglas nuevas en check_metrics.py, los dos derivados leidos de verify.sh y sync_metrics corrigiendo los dos documentos en una pasada, SIN anadir ningun paso a la puerta. docs/verify.md gana la fila del paso 152 que le faltaba.",
+   "generaciones_declaradas": 0,
+   "generaciones_ejecutadas": 0
   },
   {
    "id": 8,
@@ -237,13 +244,14 @@
     "T81",
     "T82"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 8",
    "est_h": 5,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": ""
+   "real_h": 1.11,
+   "sha": "",
+   "generaciones_declaradas": 0,
+   "generaciones_ejecutadas": 0
   }
  ],
  "tickets": [
@@ -847,7 +855,7 @@
    "id": "T67",
    "fase": 7,
    "titulo": "La cascada, en el orden exacto y despues del ultimo documento",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.75
@@ -856,7 +864,7 @@
    "id": "T68",
    "fase": 7,
    "titulo": "Decision de release, con las dos delta",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.75
@@ -865,7 +873,7 @@
    "id": "T69",
    "fase": 7,
    "titulo": "ADR 0227 · decision de release, con las siete predicciones por fila",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.75
@@ -874,7 +882,7 @@
    "id": "T70",
    "fase": 7,
    "titulo": "Publicar las falsadas con su tabla (R108)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.75
@@ -883,7 +891,7 @@
    "id": "T71",
    "fase": 7,
    "titulo": "`docs/operations/prompt97-final.md`",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.75
@@ -892,7 +900,7 @@
    "id": "T72",
    "fase": 7,
    "titulo": "`check-fase.py 8` en verde",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.75
@@ -901,7 +909,7 @@
    "id": "T73",
    "fase": 7,
    "titulo": "La puerta desde el worktree, sobre el commit",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.75
@@ -910,7 +918,7 @@
    "id": "T74",
    "fase": 7,
    "titulo": "La etiqueta, despues de la puerta en verde",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-7-closures-v97.md",
    "comando": "python scripts/check-fase.py 7",
    "estimado_h": 0.75
@@ -919,7 +927,7 @@
    "id": "T75",
    "fase": 8,
    "titulo": "`check-constancia.py` sobre la ronda 96",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v97.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.62
@@ -928,7 +936,7 @@
    "id": "T76",
    "fase": 8,
    "titulo": "La deuda del traspaso 96, una por una (las nueve)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v97.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.62
@@ -937,7 +945,7 @@
    "id": "T77",
    "fase": 8,
    "titulo": "Las etiquetas humanas: cuantas quedan (R125)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v97.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.62
@@ -946,7 +954,7 @@
    "id": "T78",
    "fase": 8,
    "titulo": "`audit-tickets.py` con cero huerfanos",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v97.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.62
@@ -955,7 +963,7 @@
    "id": "T79",
    "fase": 8,
    "titulo": "`docs/operations/reglas-que-gobiernan-v97.md` (R145)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v97.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.62
@@ -964,7 +972,7 @@
    "id": "T80",
    "fase": 8,
    "titulo": "El censo de idioma, otra vez",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v97.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.62
@@ -973,7 +981,7 @@
    "id": "T81",
    "fase": 8,
    "titulo": "El libro de obra en verde y las horas reales",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v97.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.62
@@ -982,10 +990,15 @@
    "id": "T82",
    "fase": 8,
    "titulo": "El traspaso, con generaciones declaradas y ejecutadas (R166)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-8-closures-v97.md",
    "comando": "python scripts/check-fase.py 8",
    "estimado_h": 0.62
   }
- ]
+ ],
+ "nota_de_generaciones": "`generaciones_declaradas` y `generaciones_ejecutadas` son dos campos porque son dos magnitudes: el campo unico `generaciones` valia 280 en la fase 2 (presupuesto) y 282 en la fase 3 (ejecutadas), y sumarlas daba 562 sobre un presupuesto de 460. R161: un concepto, una cifra. La fase 3 se paso de 140 a 282 y el exceso viaja con su causa en su acta (R166).",
+ "generaciones_declaradas_total": 420,
+ "generaciones_ejecutadas_total": 282,
+ "real_h_medido_en_git": 12.48,
+ "nota_de_horas_reales": "`real_h` de cada fase es el tiempo transcurrido entre los commits que la cierran, con un techo de 3 h por intervalo —las dos corridas de `verify.sh` de una puerta son ~1,5 h, asi que un intervalo mas largo contiene una pausa—. Se publica medido, no estimado: `python scripts/cierre-v97.py` lo recalcula desde `git log`. El transcurrido **sin topar** es 24.94 h y no se esconde."
 }

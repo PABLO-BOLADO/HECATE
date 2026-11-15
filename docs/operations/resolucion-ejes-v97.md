@@ -91,7 +91,7 @@ a bank that grew made the count rise without the system improving.
 | pool, discordant of 140 | **22** (0.1571) | -- | measured |
 
 Both ceilings are published together because one without the other misleads: the
-software one (**71.5603**) crosses the objective and **is not reachable**, because it needs the 71 tasks that no cell resolves; the pool one says how many of the 140 tasks the cells actually disagree on — **22** — and the seventh cell contributed **2** where chance predicts 31.
+software one (**71.5603**) crosses the objective and **is not reachable**, because it needs the 71 tasks that no cell resolves; the pool one says how many of the 140 tasks the cells actually disagree on — **22** — and the seventh cell contributed **2** where chance predicts **23.8** and the minimum detectable is **31**.
 
 ## 6 · Which step would pay, and which item it is
 
