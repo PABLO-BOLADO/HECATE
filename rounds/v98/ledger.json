@@ -77,9 +77,9 @@
    "artefacto": "docs/operations/fase-1-closures-v98.md",
    "verificado_con": "python scripts/check-fase.py 1",
    "est_h": 6,
-   "real_h": 0.16,
+   "real_h": 0.48,
    "generaciones": 0,
-   "sha": ""
+   "sha": "087e3e8"
   },
   {
    "id": 2,
@@ -1012,6 +1012,6 @@
    "estimado_h": 0.67
   }
  ],
- "real_h_medido_en_git": 0.84,
- "nota_de_horas_reales": "`real_h` de cada fase es el tiempo transcurrido entre los commits que la cierran, con un techo de 3 h por intervalo (dos corridas de `verify.sh` son ~1,5 h). Se deriva con `python scripts/cierra-fase-v98.py <fase>`; el transcurrido sin topar es 0.69 h y no se esconde."
+ "real_h_medido_en_git": 1.16,
+ "nota_de_horas_reales": "`real_h` de cada fase es el tiempo transcurrido entre los commits que la cierran, con un techo de 3 h por intervalo (dos corridas de `verify.sh` son ~1,5 h). Se deriva con `python scripts/cierra-fase-v98.py <fase>`; el transcurrido sin topar es 1.16 h y no se esconde."
 }
