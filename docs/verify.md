@@ -56,7 +56,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**Ciento cincuenta y un pasos**, en orden y con aborto al primer fallo:
+**153 pasos**, en orden y con aborto al primer fallo:
 
 > **Los cuatro números viajan juntos y el cuarto se deriva**: **153 / 148 / 146 / 141**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
@@ -218,6 +218,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 150 | Una **ruta de software se cierra con fecha y criterio** (Regla 174). | `python scripts/check-rules.py --solo-ruta-con-fecha` exige las **cuatro** rutas del minor (A producto, B pool, C firma humana, D hardware) con `criterio`, `fecha`, `que_pasa_si_falla` y `coste` no vacíos, la `fecha` nombrando una ronda y **ninguna aplazada más de una ronda**, y el criterio de cierre de la ronda escrito (`18 of 22`). Dejar la `fecha` en blanco, borrar la ruta D, rebajar el criterio a 17 o aplazar la ruta A a la ronda 99 lo tumban; los cuatro rojos están en `scripts/rojo-reglas-v97.py`. |
 | 151 | Una **composición no pierde los aciertos que ya estaban** (Regla 172). | `python scripts/check-rules.py --solo-composicion-preserva` exige que `examples/preservacion-v97.json` traiga la ablación y que **toda estrategia publique `preserva_los_aciertos`, `destruidos` y `creados`**; que una estrategia cableada con `preserva < 1,00` explique qué perdió; y que el **denominador esté declarado antes de medir** (las 22 discordantes de la ronda 96, no las que produzca la estrategia nueva). Cablear una regresiva sin marcarla, quitar la ablación o borrar `destruidos` lo tumban; los cinco rojos están en `scripts/rojo-reglas-v97.py`. |
 | 152 | El **pool declara de qué modelos es**, y su techo viaja al lado (Regla 173). | `python scripts/check-rules.py --solo-pool-heterogeneo` exige la tabla `celula \| modelo \| sha256 \| bytes`, cuenta **`modelos_distintos` desde la tabla** en vez de creerlo del artefacto, comprueba que **dos cuantizaciones del mismo modelo cuentan como una** y que `pool_homogeneo` es cierto **si y solo si** hay un modelo, y publica el techo del eje (`discordantes / tareas`). Contar a mano, contar dos veces la misma célula o declarar homogéneo un pool de siete modelos lo tumban; los cinco rojos están en `scripts/rojo-reglas-v97.py`. |
+| 153 | Un **coste se publica con el alcance de su aplicación**, y con su unidad (Regla 176). | `python scripts/check-rules.py --solo-coste-con-alcance` exige las cinco cláusulas: el `alcance_de_la_aplicacion` con numerador y denominador escritos, la `unidad_del_factor` nombrada (palabras o tokens, nunca las dos a la vez), las cinco lecturas del coste con la que **gobierna** y su porqué, el `veredicto` que se sigue del delta y no del deseo, y que ninguna lectura reste palabras a tokens. Publicar `47,797` —que sale de `(5 521,6 − 298 + 1 468) / 140`, restando palabras de tokens— o dejar `gobierna` sin nombrar lo tumban; los siete rojos están en `scripts/rojo-reglas-v98.py`. |
 
 Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
 la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las

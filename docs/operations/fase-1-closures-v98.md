@@ -128,6 +128,33 @@ would have benefited from not publishing it.
 - **It does not move R38, condition A, or the criterion of route A′.**
 - **It does not weaken the gate.** The step count **goes up**, 152 → 153.
 
+## 11 · The defect the audit found in this very phase
+
+Adding step 153 left `docs/verify.md` **lying in three places at once**, and nothing in the gate
+noticed:
+
+| where | it said | it should have said |
+| --- | ---: | ---: |
+| the prose that opens the table | `Ciento cincuenta y un pasos` | **153 pasos** |
+| the number of rows in the table | 152 | 153 |
+| the row numbered 152 | `R173` (pool) | the gate's step 152 **was** R173… but only because R176 had been squeezed in **before** it, so the row described a different rule than the step |
+
+The cause is not carelessness with numbers, it is **placement**: the R176 section was inserted
+*before* R173 instead of appended after it, so every row from 152 down was describing the step
+before it. Moving the section to the end restores rows 1–152 untouched and makes **153** mean R176.
+
+**What was missing is a control, not a fix.** No step counted the table's rows, so a document that
+claims to say *what each step checks* could fall one step behind in the direction nobody checks —
+the operator reads one step fewer than the gate runs. `verify.sh` now compares, at the end, the
+number of rows (and the prose) against the frozen total:
+
+```text
+DIE: la puerta corre 153 pasos y docs/verify.md documenta 152
+```
+
+**Both clauses were seen failing** before being trusted (R1): the row was removed, the guard
+aborted, the file was restored byte for byte — twice, once per clause.
+
 ---
 
 *Round 98 · phase 1 · T9–T16 · 0 generations · the scope is 0,7099 points and the unit is −0,3081 · `g = 19`.*

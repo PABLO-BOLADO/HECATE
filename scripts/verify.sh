@@ -172,6 +172,9 @@ STEP_TOTAL=153
 # completo sigue siendo el que fija el total.
 STEPS_DE_RUST=5
 STEPS_DE_PYTHON=7
+# El total **documentado**, congelado antes de que los SKIP lo recorten. `docs/verify.md` lista los
+# 153 pasos del modo completo, así que su tabla se compara con este número y no con el recortado.
+STEP_TOTAL_DOCUMENTADO=$STEP_TOTAL
 if [[ "$SKIP_RUST" == "1" ]]; then
   STEP_TOTAL=$((STEP_TOTAL - STEPS_DE_RUST))
 fi
@@ -1811,18 +1814,18 @@ if ! regla_con_hueco composicion-preserva \
   die "una composicion destruye aciertos que sus celulas ya tenian, o cablea una regresiva sin decirlo"
 fi
 
-section "un coste se publica con el alcance de su aplicacion (R176)"
-if ! regla_con_hueco coste-con-alcance \
-  "el alcance declarado con numerador y denominador, la lectura que gobierna con su por que, y las dos rutas de coste publicadas" \
-  "R176 declarada con su comando: python scripts/coste-con-alcance-v98.py"; then
-  die "un coste se publica sin decir sobre que fraccion del banco se aplica, o sin su unidad"
-fi
-
 section "el pool declara de que modelos es (R173)"
 if ! regla_con_hueco pool-heterogeneo \
   "la tabla trae celula, modelo, bytes y sha256, modelos_distintos se cuenta de la tabla y el techo del eje se publica al lado" \
   "R173 declarada con su comando: python scripts/pool-v97.py"; then
   die "el pool no dice de que modelos es, o cuenta dos cuantizaciones del mismo modelo como dos celulas"
+fi
+
+section "un coste se publica con el alcance de su aplicacion (R176)"
+if ! regla_con_hueco coste-con-alcance \
+  "el alcance declarado con numerador y denominador, la lectura que gobierna con su por que, y las dos rutas de coste publicadas" \
+  "R176 declarada con su comando: python scripts/coste-con-alcance-v98.py"; then
+  die "un coste se publica sin decir sobre que fraccion del banco se aplica, o sin su unidad"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
@@ -1831,6 +1834,22 @@ fi
 # nació de añadir un paso sin renumerar, y nadie se enteró.
 if [[ "$STEP" -ne "$STEP_TOTAL" ]]; then
   die "se anunciaron $STEP_TOTAL pasos y se ejecutaron $STEP"
+fi
+
+# Y el documento que dice **que comprueba cada paso** tiene que tener una fila por paso. Sin esto,
+# `docs/verify.md` se queda atras en la direccion que no se nota: la puerta crece, la tabla no, y
+# el operador lee un paso menos del que corre. Paso en la ronda 98: el 153 se anadio a `verify.sh`
+# y la tabla se quedo en 152 filas con la 152 describiendo **otra** regla. Nada lo vigilaba.
+# La prosa tambien: decia «Ciento cincuenta y un pasos» con 152 filas y 153 pasos corriendo.
+VERIFY_MD="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/docs/verify.md"
+if [[ -f "$VERIFY_MD" ]]; then
+  FILAS_DOCUMENTADAS=$(grep -c '^| [0-9][0-9]* |' "$VERIFY_MD")
+  if [[ "$FILAS_DOCUMENTADAS" -ne "$STEP_TOTAL_DOCUMENTADO" ]]; then
+    die "la puerta corre $STEP_TOTAL_DOCUMENTADO pasos y docs/verify.md documenta $FILAS_DOCUMENTADAS"
+  fi
+  if ! grep -qF "**$STEP_TOTAL_DOCUMENTADO pasos**" "$VERIFY_MD"; then
+    die "docs/verify.md no abre con «**$STEP_TOTAL_DOCUMENTADO pasos**»: la prosa y la tabla no cuadran"
+  fi
 fi
 
 printf '\n%s%sTODO EN VERDE%s — %s\n' \

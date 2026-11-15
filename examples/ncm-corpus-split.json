@@ -4602,7 +4602,7 @@
     },
     {
       "ruta": "docs/operations/fase-1-closures-v98.md",
-      "sha256": "ca6106f93da5796d9edd2a879b620feb8711d7ddfedb4669ec5450b3a6371b26",
+      "sha256": "1f84b5ee34ae81853f6c37c0b54ba27ba34b94164e69bcc82532b624112256b8",
       "cubo": 88
     },
     {
@@ -4722,7 +4722,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "a09df180a9e06ce0055517249c97df5856b0f557479daca6883e6f99d5878741",
+      "sha256": "b25bab8085fe0cbc66a1cb4f5733ce6e8bc7a0055f496ba3d197b8d70d1e09e9",
       "cubo": 81
     }
   ],
