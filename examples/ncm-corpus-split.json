@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 851,
-    "validacion": 94,
+    "train": 865,
+    "validacion": 95,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "1b620df1a107363f985d9bc1d20fed1497db9181df43cdf2b4c89c38e960af86",
+      "sha256": "63d1136eb5f5870334b3e5d8f85d1c2d23d5d28cd824b102807d7447659f119e",
       "cubo": 21
     },
     {
@@ -579,6 +579,31 @@
       "cubo": 75
     },
     {
+      "ruta": "docs/adr/0131-when-corroboration-fires.md",
+      "sha256": "8af9a6073bbb3148aa672ac7c66562059376afd534137e2b953c3e089fdc1a9b",
+      "cubo": 2
+    },
+    {
+      "ruta": "docs/adr/0132-verification-by-type.md",
+      "sha256": "31908d1a0f61a9323ed4ee46ddba6457c86660ee5c1a4b207060ede8ce457463",
+      "cubo": 8
+    },
+    {
+      "ruta": "docs/adr/0133-composition-bank-share.md",
+      "sha256": "de4af1c817d033a6ffa59fd2729a978a24cab6cfeb52339bd43004c07b878657",
+      "cubo": 75
+    },
+    {
+      "ruta": "docs/adr/0134-versatility-by-type.md",
+      "sha256": "0a9cfa28153ec6c67e15354ac099ee9212be6cfc175d884a6cdd9b778c632398",
+      "cubo": 26
+    },
+    {
+      "ruta": "docs/adr/0135-capacity-at-open-and-close.md",
+      "sha256": "0336282a828796a6850b633e6e64db8fe8d4ccbf03f0c7fda61dc5c44254ab6c",
+      "cubo": 97
+    },
+    {
       "ruta": "docs/adr/0136-synthesis-by-type.md",
       "sha256": "99c664b754b7dfcebc1ee0e0902edcf38e5372a616510921ac1f84a5b091a817",
       "cubo": 76
@@ -990,7 +1015,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "bb0ce9a606be21210694895a863e97dead1a917b8016fa34c016d89287fd8c9a",
+      "sha256": "96adad0f6c3ef36738fd4b0725bc7830f0d8842991117d32abc3ed4fba6346bc",
       "cubo": 0
     },
     {
@@ -1202,6 +1227,11 @@
       "ruta": "docs/benchmarks/banco-ciego-v79.md",
       "sha256": "233bff0a64332da0df98d69ce51953054a3a3f7d91cd5cab78cd34f65257683d",
       "cubo": 49
+    },
+    {
+      "ruta": "docs/benchmarks/banco-composicion-v84.md",
+      "sha256": "f7dd34c81704fa69f1e84dd4991b2cdac9d0ac56e63bdb32bc23d01183057ed7",
+      "cubo": 36
     },
     {
       "ruta": "docs/benchmarks/banco-compuesto-v89.md",
@@ -2289,6 +2319,11 @@
       "cubo": 10
     },
     {
+      "ruta": "docs/operations/agregacion-por-tipo-v84.md",
+      "sha256": "d563e7a076899b6469336bc2265e7a231f159317702d8974ab426c7a73225a64",
+      "cubo": 46
+    },
+    {
       "ruta": "docs/operations/arm64-build.md",
       "sha256": "6c7916c57b10d53fce52517569b67f2e3a92cbb431b700ad60f37b257b8eaa09",
       "cubo": 38
@@ -2454,6 +2489,11 @@
       "cubo": 24
     },
     {
+      "ruta": "docs/operations/capacity-delta-v84.md",
+      "sha256": "f145cf9ae59136624067da155da9250d693704ab12d623b886d046da1abd7c18",
+      "cubo": 18
+    },
+    {
       "ruta": "docs/operations/capacity-projection-v86.md",
       "sha256": "08e13ff6f321e4d1a572c090888bb5ba93a3b163503cead59ce416a3cca19369",
       "cubo": 6
@@ -2594,6 +2634,11 @@
       "cubo": 71
     },
     {
+      "ruta": "docs/operations/diagnostico-corroboracion-v84.md",
+      "sha256": "e1208dc72b8315bc21dbe99e1f7310a9edb995ae9fbe8d2e019000ce9b0c2d18",
+      "cubo": 39
+    },
+    {
       "ruta": "docs/operations/diagnostico-instrumento-v87.md",
       "sha256": "2e29d9b9b18c54985ce52e66c4d59ada59a3fe06f50bd1739dd2cdb16f129d06",
       "cubo": 69
@@ -2672,6 +2717,11 @@
       "ruta": "docs/operations/fase-0-closures-v83.md",
       "sha256": "f4590aa4ced53d635beeaafaf09993fe2f7a78079d378cee854b3dbf58094f2a",
       "cubo": 12
+    },
+    {
+      "ruta": "docs/operations/fase-0-closures-v84.md",
+      "sha256": "985cd72264668ef54fb47a0b1956a6e81d5c62cdc4a4f6f741bad0b527775ff4",
+      "cubo": 98
     },
     {
       "ruta": "docs/operations/fase-0-closures-v88.md",
@@ -3604,6 +3654,16 @@
       "cubo": 74
     },
     {
+      "ruta": "docs/operations/prompt84-baseline.md",
+      "sha256": "20af9904206fb53fb055de822731faaeb3bd674ef4e3e21b48a02813cc444325",
+      "cubo": 16
+    },
+    {
+      "ruta": "docs/operations/prompt84-final.md",
+      "sha256": "b45238bdb42845cd4e0a35eebd2b2b1425901c78830613aa14ddcf67dd2ce826",
+      "cubo": 62
+    },
+    {
       "ruta": "docs/operations/prompt85-baseline.md",
       "sha256": "a798b89d1b45beb530e06bc1acd8b87c2c2fde74981da2266da50319147ec1b9",
       "cubo": 22
@@ -3869,6 +3929,11 @@
       "cubo": 5
     },
     {
+      "ruta": "docs/operations/sintesis-distincion-v84.md",
+      "sha256": "a04af6ef7e6107b24df1bc1f01795fc55d63df8045b392aae7a9f1d56374a272",
+      "cubo": 71
+    },
+    {
       "ruta": "docs/operations/sync-workflow.md",
       "sha256": "c898db277dd8dfb7ef7e5951430b88582679ee502844bbb7ae81a2493ee6bfb0",
       "cubo": 45
@@ -4064,6 +4129,11 @@
       "cubo": 26
     },
     {
+      "ruta": "docs/operations/versatilidad-por-tipo-v84.md",
+      "sha256": "1a5d713b544b38bf290f3cb9f1434f7aefbf8e1602daa040a0ad3b73a351ef1a",
+      "cubo": 65
+    },
+    {
       "ruta": "docs/operations/version-suffix.md",
       "sha256": "8fdf3ec5975c9d29221efcebd61fa8340e6992561d5d404f852c77dc681eb30a",
       "cubo": 4
@@ -4255,7 +4325,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "0a565153ded14104c2b45d4fa9f9bf554cb1b5e90028511f16d065d9214e4d9b",
+      "sha256": "2e60e91d95f744fbf7591639f4312d9bab5a93de1a784c853f6e560dea94ff37",
       "cubo": 28
     },
     {
@@ -4489,6 +4559,11 @@
       "ruta": "docs/benchmarks/latencias-cableadas-v81.md",
       "sha256": "663a7297489f5c4a1f59e1e9df4c4b2030bb02e94d0dc08ff7e54da578dbb684",
       "cubo": 89
+    },
+    {
+      "ruta": "docs/benchmarks/manifestacion-v84.md",
+      "sha256": "dfef9df37023b4bc45ba4732305090ec9843ec4dffd99471eb1c75138cd18e6a",
+      "cubo": 88
     },
     {
       "ruta": "docs/benchmarks/manifestacion-v89.md",
@@ -4732,7 +4807,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "313bb9cab2782fc0019964431f0197810c3262d0c8ba33fce2739fde931d0432",
+      "sha256": "c65855b4f2c2de322dbca70be0bb728c328d9bcba85f010ac5ffddd58b8d06f6",
       "cubo": 81
     }
   ],
