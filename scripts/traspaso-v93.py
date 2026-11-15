@@ -18,10 +18,11 @@ import json
 import pathlib
 import shutil
 import subprocess
+import tempfile
 
 RAIZ = pathlib.Path("c:/Users/josep/OneDrive/Escritorio/HECATE")
 LIBRO = RAIZ / "rounds" / "v93" / "ledger.json"
-RESPALDO = pathlib.Path("c:/tmp/ledger-v93-respaldo.json")
+RESPALDO = pathlib.Path(tempfile.gettempdir()) / "ledger-v93-respaldo.json"
 PY = str(RAIZ / ".venv/Scripts/python.exe")
 
 

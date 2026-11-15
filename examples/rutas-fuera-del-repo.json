@@ -1,0 +1,81 @@
+{
+    "_que_es": "Inventario de las rutas absolutas que los scripts del repositorio pueden nombrar, cada una con su motivo. R177: ningun documento de trabajo y ningun dato de una ronda viven fuera del repositorio sin declararse aqui.",
+    "regla": "R177",
+    "generado_por": "escrito a mano; lo verifica scripts/check-rules.py --solo-fuera-del-repo",
+    "por_que_existe": [
+        "La ronda 98 encontro que scripts/install-hooks.sh instruia `git commit -F /c/tmp/msg.txt`: el repositorio mandaba escribir fuera de si mismo.",
+        "Y scripts/traspaso-v93.py declaraba `RESPALDO = pathlib.Path(\"c:/tmp/ledger-v93-respaldo.json\")`: el respaldo de una ronda vivia en un directorio de borrado rapido.",
+        "Una instruccion que existe y no se cumple no es un control; una ruta que existe y no se declara tampoco. Esta tabla es la declaracion."
+    ],
+    "prohibidas": [
+        {
+            "prefijo": "C:/tmp",
+            "motivo": "directorio de borrado rapido en la raiz del disco: lo que se escribe aqui no es registro y nadie lo encuentra. Ni mensajes de commit, ni respaldos, ni documentos. Para mensajes de commit se usa %TEMP%; para documentos, el repositorio."
+        },
+        {
+            "prefijo": "/c/tmp",
+            "motivo": "la misma ruta con la forma de Git Bash. Prohibida por el mismo motivo."
+        }
+    ],
+    "permitidas": [
+        {
+            "prefijo": "C:/Users/josep/Projects/hecate-git",
+            "tipo": "infraestructura de git",
+            "motivo": "el gitdir. `.git` en el arbol es un puntero de 42 bytes a esta ruta, porque OneDrive corrompe un `.git` que vive dentro. Moverlo rompe todos los comandos de git."
+        },
+        {
+            "prefijo": "C:/Users/josep/Projects/hecate-target",
+            "tipo": "infraestructura de compilacion",
+            "motivo": "CARGO_TARGET_DIR. Sin el, el arbol se llena de artefactos de compilacion que OneDrive sincroniza."
+        },
+        {
+            "prefijo": "C:/Users/josep/Projects/hecate-gate-worktree",
+            "tipo": "infraestructura de la puerta",
+            "motivo": "el worktree donde corre verify.sh sobre el commit (R122). Es el sujeto que se verifica, no el arbol de trabajo."
+        },
+        {
+            "prefijo": "C:/Users/josep/Projects/hecate-caches",
+            "tipo": "cache de herramientas",
+            "motivo": "RUFF_CACHE_DIR, MYPY_CACHE_DIR, PYTEST_ADDOPTS, HYPOTHESIS_STORAGE_DIRECTORY y PYTHONPYCACHEPREFIX. Son 8 835 ficheros que cambian en cada lint y cada test; dentro de OneDrive son el churn que ya corrompio el arbol una vez."
+        },
+        {
+            "prefijo": "C:/hecate-engines",
+            "tipo": "motor y modelos",
+            "motivo": "el `llama-server.exe` compilado y los siete GGUF. Es la procedencia de las cifras publicadas de latencia y tokens: borrarlo falsea la procedencia, no libera espacio."
+        },
+        {
+            "prefijo": "C:/Users/josep/Projects",
+            "tipo": "raiz de los repos hermanos e infraestructura",
+            "motivo": "contiene el gitdir, el target, el worktree de la puerta y las caches, y es donde viven los repos hermanos (auto-tardeo, mesh-silos, el sitio). Se declara como prefijo porque un script de tools/pipeline nombra la raiz, no una subcarpeta."
+        },
+        {
+            "prefijo": "C:/Users/josep/AppData/Local/Temp",
+            "tipo": "temporal del sistema",
+            "motivo": "el %TEMP% de Windows. Es el sitio legitimo para un mensaje de commit o un volcado intermedio: el sistema lo limpia solo y no se sincroniza a ninguna nube. Sustituye al directorio de borrado rapido de la raiz."
+        },
+        {
+            "prefijo": "C:/Program Files/Git/bin/bash.exe",
+            "tipo": "herramienta del sistema",
+            "motivo": "el bash de Git. El `bash` que resuelve el PATH es el stub de WSL y no ejecuta nada: sale con codigo 1 sin hacer nada."
+        },
+        {
+            "prefijo": "C:/Program Files (x86)/Git/bin/bash.exe",
+            "tipo": "herramienta del sistema",
+            "motivo": "el mismo bash en una instalacion de 32 bits. Se declara aparte porque el parentesis no casa con el prefijo de arriba."
+        },
+        {
+            "prefijo": "C:/Users/josep/OneDrive/Escritorio",
+            "tipo": "arbol de trabajo (solo localizacion)",
+            "motivo": "la raiz del arbol sincronizado. Se nombra para LOCALIZAR repos hermanos y no para escribir: ningun script escribe aqui fuera de su propio repositorio."
+        },
+        {
+            "prefijo": "C:/otro/sitio",
+            "tipo": "ficticia",
+            "motivo": "ruta inventada que aparece en un ejemplo de documentacion y en un mensaje de un control. No existe ni se usa."
+        }
+    ],
+    "lo_que_no_hace": [
+        "No comprueba lo que un script escribe en tiempo de ejecucion: eso lo diria un seguimiento, no un grep. Comprueba lo que DECLARA, que es lo que se copia de una ronda a la siguiente.",
+        "No prohibe nombrar rutas externas: prohibe nombrarlas sin motivo escrito. La lista de arriba se puede ampliar, y ampliarla obliga a escribir por que."
+    ]
+}

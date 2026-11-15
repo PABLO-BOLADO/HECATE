@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=154
+STEP_TOTAL=155
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1836,6 +1836,13 @@ if ! regla_con_hueco activacion-condicional \
   "cada tarea publica celulas_disparadas y celulas_que_aportaron, una celula inerte no cuenta como usada, y las dos rutas de coste estan publicadas" \
   "R175 declarada con su comando: python scripts/preservacion-v98.py"; then
   die "una composicion se dispara sin decir que celulas aportaron, o cuenta como usada una que no aporta"
+fi
+
+section "ningun documento de trabajo vive fuera del repositorio (R177)"
+if ! regla_con_hueco fuera-del-repo \
+  "toda ruta externa tiene su motivo escrito en examples/rutas-fuera-del-repo.json, ninguna cae en el directorio de borrado rapido, y toda ruta absoluta de scripts/ y tools/ esta declarada o vive dentro del repo" \
+  "R177 declarada con su comando: python scripts/check-rules.py --solo-fuera-del-repo"; then
+  die "un script nombra una ruta fuera del repositorio sin declararla, o escribe en el directorio de borrado rapido"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

@@ -130,7 +130,7 @@ if [[ -n "$(git status --porcelain 2>/dev/null)" ]]; then
   printf '  cambios:\n' >&2
   git status --porcelain >&2
   printf '  commitea o descarta antes de publicar:\n' >&2
-  printf '    bash scripts/preflight.sh && git commit -F /c/tmp/msg.txt -- <rutas>\n' >&2
+  printf '    bash scripts/preflight.sh && git commit -F "$(mktemp)" -- <rutas>\n' >&2
   exit 1
 fi
 printf 'árbol limpio en %s: la puerta verifica el commit que se publica\n' \

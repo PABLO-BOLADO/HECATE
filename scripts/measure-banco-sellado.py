@@ -58,9 +58,9 @@ def _ruta(ruta: Path) -> str:
     """Ruta relativa a la raiz si esta dentro, absoluta si no.
 
     `relative_to` lanza `ValueError` cuando la ruta queda fuera del repositorio, y eso pasaba al
-    volcar a `/c/tmp` en las pruebas: el script moria **despues** de verificar el sello y antes de
-    traducir, con un traceback que parecia un fallo del sello. Un mensaje que acusa al guardian
-    equivocado es peor que no tener mensaje.
+    volcar a un directorio temporal durante las pruebas: el script moria **despues** de verificar
+    el sello y antes de traducir, con un traceback que parecia un fallo del sello. Un mensaje que
+    acusa al guardian equivocado es peor que no tener mensaje.
     """
     try:
         return ruta.relative_to(RAIZ).as_posix()

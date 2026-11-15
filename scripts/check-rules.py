@@ -8175,6 +8175,141 @@ COMPROBACIONES_COSTE_CON_ALCANCE_R176 = (
 )
 
 
+_PATRON_RUTA_ABSOLUTA = re.compile(
+    r"[Cc]:[/\\][A-Za-z0-9_.\-][A-Za-z0-9_.\-() ]*(?:[/\\][A-Za-z0-9_.\-][A-Za-z0-9_.\-() ]*)*"
+    r"|/c/[A-Za-z0-9_.\-][A-Za-z0-9_.\-() ]*(?:/[A-Za-z0-9_.\-][A-Za-z0-9_.\-() ]*)*"
+)
+
+
+def _problemas_de_la_tabla(datos: dict) -> list[str]:
+    """R177.1: toda entrada de la tabla lleva `prefijo` y `motivo`, y hay al menos una prohibida."""
+    problemas: list[str] = []
+    prohibidas = datos.get("prohibidas") or []
+    for entrada in [*(prohibidas), *(datos.get("permitidas") or [])]:
+        prefijo = str(entrada.get("prefijo") or "").strip()
+        if not prefijo:
+            problemas.append("una entrada de la tabla no declara `prefijo` (R177.1)")
+        if not str(entrada.get("motivo") or "").strip():
+            problemas.append(f"la ruta `{prefijo}` no dice por que se permite (R177.1)")
+    if not prohibidas:
+        problemas.append("la tabla no declara ninguna ruta prohibida: sin eso no prohibe nada")
+    return problemas
+
+
+def _rutas_absolutas_declaradas() -> dict[str, str]:
+    """Las rutas absolutas que aparecen en `scripts/` y `tools/`, con el fichero donde estan."""
+    halladas: dict[str, str] = {}
+    for carpeta in ("scripts", "tools"):
+        for fichero in sorted((RAIZ / carpeta).rglob("*")):
+            if not fichero.is_file() or fichero.suffix not in {".py", ".sh", ".ps1", ".mjs"}:
+                continue
+            if "__pycache__" in fichero.parts:
+                continue
+            try:
+                texto = fichero.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for encontrado in _PATRON_RUTA_ABSOLUTA.finditer(texto):
+                crudo = encontrado.group(0).replace("\\", "/").rstrip()
+                if crudo.lower().startswith("/c/"):
+                    crudo = "C:/" + crudo[3:]
+                halladas.setdefault(crudo, fichero.relative_to(RAIZ).as_posix())
+    return halladas
+
+
+def _clasifica_rutas(halladas: dict[str, str], datos: dict) -> tuple[list[str], set[str]]:
+    """R177.2 y R177.3: prohibidas y no declaradas. Devuelve los problemas y las usadas."""
+    prohibidas = [str(p.get("prefijo") or "").lower() for p in datos.get("prohibidas") or []]
+    permitidas = [str(p.get("prefijo") or "").lower() for p in datos.get("permitidas") or []]
+    raiz = RAIZ.as_posix().lower()
+    problemas: list[str] = []
+    usadas: set[str] = set()
+    for candidata, donde in sorted(halladas.items()):
+        baja = candidata.lower()
+        if any(baja.startswith(p) for p in prohibidas):
+            usadas.add(candidata)
+            problemas.append(f"`{candidata}` esta en una ruta PROHIBIDA, en {donde} (R177.2)")
+        elif baja.startswith(raiz):
+            continue
+        elif any(baja.startswith(p) for p in permitidas):
+            usadas.add(candidata)
+        else:
+            problemas.append(
+                f"`{candidata}` ({donde}) esta fuera del repositorio y no se declara en "
+                "examples/rutas-fuera-del-repo.json (R177.3)"
+            )
+    return problemas, usadas
+
+
+def _fuera_del_repositorio() -> bool:
+    """R177: ningun documento de trabajo vive fuera del repositorio sin declararse.
+
+    # El defecto que cierra
+
+    La ronda 98 escribio documentos de trabajo en el directorio de borrado rapido de la raiz del
+    disco, y los commiteo desde alli. Al buscarlo aparecio que **el repositorio lo mandaba**:
+
+    * `scripts/install-hooks.sh` imprimia, como la forma correcta de commitear, un `git commit -F`
+      con el mensaje escrito en ese mismo directorio de borrado rapido.
+    * `scripts/traspaso-v93.py` declaraba su `RESPALDO` del libro de una ronda en ese directorio.
+
+    Un agente que lee el repositorio copia lo que el repositorio dice. Si el repositorio manda
+    escribir fuera, escribir fuera es lo que hara, y ninguna de las 176 reglas lo miraba.
+
+    # Lo que se comprueba
+
+    1. `examples/rutas-fuera-del-repo.json` existe y **toda** ruta que declara lleva su `motivo`
+       escrito: una lista blanca sin razones es una lista blanca que crece sola.
+    2. Ningun script nombra una ruta bajo un prefijo **prohibido** (los dos de la tabla: el
+       directorio de borrado rapido de la raiz y su forma de Git Bash): no es sitio para un mensaje
+       de commit ni para un respaldo.
+    3. Toda ruta absoluta que aparece en `scripts/` y `tools/` esta **declarada** o vive **dentro
+       del repositorio**. Una ruta nueva sin declarar pone la regla en rojo, y declararla obliga a
+       escribir por que.
+
+    # Lo que NO comprueba
+
+    Lo que un script escribe en tiempo de ejecucion: eso lo diria un seguimiento, no un grep.
+    Comprueba lo que **declara**, que es lo que se copia de una ronda a la siguiente.
+    """
+    ruta = RAIZ / "examples" / "rutas-fuera-del-repo.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 177",
+            ["examples/rutas-fuera-del-repo.json"],
+            "ningun artefacto declara que rutas externas puede nombrar un script",
+            "escribir examples/rutas-fuera-del-repo.json con sus motivos",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas = _problemas_de_la_tabla(datos)
+    halladas = _rutas_absolutas_declaradas()
+    nuevos, usadas = _clasifica_rutas(halladas, datos)
+    problemas.extend(nuevos)
+
+    if problemas:
+        return _falla(
+            "regla 177", "un script nombra una ruta fuera del repositorio sin declararla", problemas
+        )
+    permitidas = datos.get("permitidas") or []
+    huerfanas = [
+        str(p.get("prefijo"))
+        for p in permitidas
+        if not any(u.lower().startswith(str(p.get("prefijo") or "").lower()) for u in usadas)
+    ]
+    print(
+        f"  . regla 177: {len(halladas)} rutas absolutas en scripts/ y tools/, "
+        f"{len(permitidas)} externas declaradas y ninguna bajo `tmp`"
+    )
+    if huerfanas:
+        print(f"    nota: declaradas y no usadas hoy -> {', '.join(huerfanas)}")
+    return True
+
+
+COMPROBACIONES_FUERA_DEL_REPO_R177 = (
+    ("regla 177 · ningun documento de trabajo vive fuera del repositorio", _fuera_del_repositorio),
+)
+
+
 def _activacion_condicional() -> bool:
     """R175: una celula que no aporta no se dispara, y su no-aporte se mide.
 
@@ -9004,6 +9139,10 @@ def main() -> int:
         "--solo-coste-con-alcance": (
             COMPROBACIONES_COSTE_CON_ALCANCE_R176,
             "el coste con su alcance y su unidad · ADR 0229 (R176)",
+        ),
+        "--solo-fuera-del-repo": (
+            COMPROBACIONES_FUERA_DEL_REPO_R177,
+            "ningun documento de trabajo fuera del repo · ADR 0231 (R177)",
         ),
         "--solo-activacion-condicional": (
             COMPROBACIONES_ACTIVACION_CONDICIONAL_R175,
