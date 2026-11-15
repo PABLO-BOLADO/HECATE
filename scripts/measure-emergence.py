@@ -86,6 +86,17 @@ CELULAS: Final[tuple[tuple[str, str], ...]] = (
     # elegir la misma, y el tejido no tiene a donde subir. Llama 3.2 3B da razonamiento 0,80 y
     # herramientas 1,00, un perfil distinto del de qwen2.5-3b (0,80 y 0,70).
     ("llama-3.2-3b", "Llama-3.2-3B-Instruct-Q4_K_M.gguf"),
+    # Prompt 97 · T32. La septima celda es la candidata del pool: esta en disco desde la ronda 81 y
+    # no estaba en el volcado, asi que era el unico modelo que podia subir el techo del eje (22 de
+    # 140 tareas) sin comprar hardware. Entra aqui **para medirla**, no para cablearla: la pregunta
+    # que responde es cuantas de las 71 tareas que ninguna celula resuelve resuelve ella (T34).
+    ("qwen2.5-coder-1.5b", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"),
+)
+
+#: Las claves que `_volcar` escribe. Todo lo demas que ya estuviera en el fichero se conserva: son
+#: notas fechadas de rondas anteriores, y borrarlas convierte una ampliacion en una perdida (R123).
+CLAVES_VOLCADO: Final[frozenset[str]] = frozenset(
+    {"tareas", "celdas", "juez", "veredicto", "filas"}
 )
 
 #: Las dos macros del banco. `tarea_con_herramienta!` se anadio en el prompt 48 y el regex tiene
@@ -406,50 +417,29 @@ def leer_previo(destino: Path, solo: str) -> dict[str, object] | None:
     return previo
 
 
-def componer_volcado(
-    tareas: int,
-    filas: list[dict[str, object]],
-    previo: dict[str, object] | None,
-    solo: str,
-    destino: Path,
-) -> dict[str, object]:
-    """Arma el volcado final, con o sin las filas que ya habia.
+def _extras_previos(destino: Path) -> dict[str, object]:
+    """Las claves del volcado que `_volcar` no escribe, para no perderlas al ampliarlo.
+
+    El volcado guarda **notas fechadas** de rondas anteriores (`veredicto_anterior_prompt48`,
+    `veredicto_prompt49_con_cinco_celulas`, `veredicto_prompt51_antes_de_reparar`, `nota_prompt51`).
+    `_volcar` reescribe un conjunto fijo de claves, asi que sin esto ampliar el volcado con una
+    celula nueva **borraba la historia** que otras rondas publicaron. Ampliar no puede destruir.
 
     Args:
-        tareas: Cuantas tareas se midieron.
-        filas: Filas medidas en esta pasada.
-        previo: Volcado anterior, si se esta ampliando.
-        solo: Celula anadida, si se esta ampliando.
-        destino: Destino, para recuperar el veredicto publicado.
+        destino: Volcado que se va a reescribir.
 
     Returns:
-        El volcado serializable.
+        Las claves ajenas al volcado, o un diccionario vacio si no hay previo legible.
     """
-    if previo is None:
-        celdas: list[dict[str, object]] = [
-            {"id": nombre, "fichero": fichero} for nombre, fichero in CELULAS
-        ]
-        todas = list(filas)
-        veredicto = veredicto_previo(destino)
-        extras: dict[str, object] = {}
-    else:
-        fichero = dict(CELULAS)[solo]
-        celdas = [*previo["celdas"], {"id": solo, "fichero": fichero}]  # type: ignore[index]
-        todas = [*previo["filas"], *filas]  # type: ignore[index]
-        veredicto = str(previo.get("veredicto", ""))
-        extras = {
-            clave: previo[clave]
-            for clave in ("veredicto_anterior_prompt48", "nota")
-            if clave in previo
-        }
-    return {
-        "tareas": tareas,
-        "celdas": celdas,
-        "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
-        "veredicto": veredicto,
-        "filas": todas,
-        **extras,
-    }
+    if not destino.is_file():
+        return {}
+    try:
+        previo = json.loads(destino.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+    if not isinstance(previo, dict):
+        return {}
+    return {clave: valor for clave, valor in previo.items() if clave not in CLAVES_VOLCADO}
 
 
 def _volcar(
@@ -476,6 +466,7 @@ def _volcar(
     vistas = {str(fila["celda"]) for fila in filas}
     completas = set(celdas) | vistas
     volcado = {
+        **_extras_previos(destino),
         "tareas": tareas,
         "celdas": [
             {"id": nombre, "fichero": fichero} for nombre, fichero in CELULAS if nombre in completas
@@ -531,7 +522,16 @@ def main() -> int:
         Cero si todo fue bien.
     """
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--json", type=Path, default=SALIDA)
+    parser.add_argument(
+        "--json",
+        type=Path,
+        default=None,
+        help=(
+            "volcado de salida. **Obligatorio con `--solo`**: el valor por defecto es el volcado "
+            "del prompt 47 (`emergence-raw.json`), que esta superado, y anadir una celula ahi la "
+            "deja fuera de la cifra que se publica sin que nada avise"
+        ),
+    )
     parser.add_argument("--limite", type=int, default=0, help="usa solo las N primeras tareas")
     parser.add_argument(
         "--banco",
@@ -573,6 +573,25 @@ def main() -> int:
         f"{len(tareas)} tareas de {origen} x {len(CELULAS)} celulas "
         f"= {len(tareas) * len(CELULAS)} medidas"
     )
+
+    # `--solo` **anade**, y hasta la ronda 97 no lo hacia. La ayuda lo prometia y el codigo
+    # reescribia el fichero solo con las filas de la celula nueva: las demas medidas desaparecian
+    # sin aviso. Un volcado que se destruye al ampliarlo es peor que no ampliarlo, asi que anadir
+    # una celula implica conservar las que ya estaban.
+    #
+    # Y el destino se nombra a mano. El valor por defecto es `emergence-raw.json`, superado por
+    # `-v2`: una celda nueva metida ahi queda fuera de la cifra publicada y nada lo dice. Un
+    # defecto silencioso que apunta a un artefacto viejo es el fallo que esta ronda persigue, asi
+    # que se cierra aqui en vez de en la cabeza del operador.
+    if argumentos.solo:
+        if argumentos.json is None:
+            raise SystemExit(
+                "--solo exige --json <volcado> nombrado a mano: el destino por defecto es "
+                "examples/emergence-raw.json, superado por examples/emergence-raw-v2.json"
+            )
+        argumentos.reanudar = True
+    if argumentos.json is None:
+        argumentos.json = SALIDA
 
     # `leer_previo` solo valida el uso de `--solo`: aborta si el volcado no existe o si la celula
     # ya estaba medida. El valor que devuelve no se usa porque el volcado se arma en `_volcar`.

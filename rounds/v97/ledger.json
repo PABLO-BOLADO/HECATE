@@ -34,7 +34,7 @@
  "nota_de_conteo": "El prompt declara 86 tickets y 10 fases (cabecera del §7, linea de cierre y §0.3), y su reparto escrito `8+8+12+10+10+10+8+8+6+6 = 86` es correcto sobre fases que NO estan escritas: las escritas son nueve (0 a 8) y sus rangos T1-T82 suman 82. Los dos ultimos sumandos (6 + 6) se fundieron en una fase 8 de ocho tickets. Gana el arbol: `tickets_declarados` 82 y `fases_declaradas` 9. Cuarto prompt seguido con el mismo defecto (94, 95, 96, 97). Documentado en docs/operations/desacuerdo-p97.md §2.",
  "nota_de_horas": "El §7 declara 42 h y el T81 manda comparar contra 42, pero las nueve cabeceras de fase suman 59 h (5+4+10+8+7+9+5+6+5) y 42 no sale de ellas: 42 = 82 x 0,51, mientras que el factor que el mismo parrafo declara es 0,20. La ronda 96 sumo las cabeceras ([7,6,14,12,12,8,6,7,6] = 78) y esa es la serie contra la que se compara. `est_h` suma 59 y las dos cifras declaradas se publican al lado. Desacuerdo-p97 §3.",
  "est_h_suma_de_las_cabeceras": 59,
- "siguiente_fase": 3,
+ "siguiente_fase": 4,
  "cerrada": false,
  "fases": [
   {
@@ -122,13 +122,15 @@
     "T37",
     "T38"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "verificado_con": "python scripts/check-fase.py 3",
    "est_h": 8,
-   "real_h": null,
-   "generaciones": 140,
-   "sha": ""
+   "real_h": 2.0,
+   "generaciones": 282,
+   "sha": "",
+   "nota": "el pool publica su tabla (7 celdas, 7 modelos, 0 recuantizados) y su techo (22/140); la septima celula resuelve 2 de las 71 que nadie resuelve y por azar se esperaban 23,8 (p = 1,0000), asi que la ruta B se cierra `propuesta_con_ADR`. 282 generaciones ejecutadas de 140: 2 de ensayo, 140 al volcado equivocado y 140 al bueno",
+   "generaciones_declaradas": 140
   },
   {
    "id": 4,
@@ -497,7 +499,7 @@
    "id": "T29",
    "fase": 3,
    "titulo": "El inventario del pool, con su tabla (R173)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8
@@ -506,7 +508,7 @@
    "id": "T30",
    "fase": 3,
    "titulo": "¿Es homogeneo? La cifra y la consecuencia",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8
@@ -515,7 +517,7 @@
    "id": "T31",
    "fase": 3,
    "titulo": "El techo del eje, publicado junto al pool",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8
@@ -524,7 +526,7 @@
    "id": "T32",
    "fase": 3,
    "titulo": "Que modelo anadiria heterogeneidad, con su tamano en disco",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8
@@ -533,7 +535,7 @@
    "id": "T33",
    "fase": 3,
    "titulo": "El candidato sobre las 140, si existe en disco",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8
@@ -542,7 +544,7 @@
    "id": "T34",
    "fase": 3,
    "titulo": "¿El candidato resuelve tareas que ninguno resuelve?",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8
@@ -551,7 +553,7 @@
    "id": "T35",
    "fase": 3,
    "titulo": "Contrastar P5",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8
@@ -560,7 +562,7 @@
    "id": "T36",
    "fase": 3,
    "titulo": "`examples/pool-v97.json` (R173)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8
@@ -569,7 +571,7 @@
    "id": "T37",
    "fase": 3,
    "titulo": "R173 en `check-rules.py`, con su rojo",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8
@@ -578,7 +580,7 @@
    "id": "T38",
    "fase": 3,
    "titulo": "El presupuesto ejecutado de la fase (R166)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v97.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.8

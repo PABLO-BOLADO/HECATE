@@ -18,6 +18,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 PY = sys.executable
 RUTAS = RAIZ / "docs" / "operations" / "rutas-v97.md"
 PRESERVACION = RAIZ / "examples" / "preservacion-v97.json"
+POOL = RAIZ / "examples" / "pool-v97.json"
 
 
 def corre(bandera: str) -> tuple[int, str]:
@@ -88,27 +89,39 @@ def _ruta_aplazada(texto: str) -> str:
     )
 
 
-def rojo_de_preservacion(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
-    """Aplica `mutar` al artefacto de preservacion, comprueba el rojo y restaura.
+def rojo_de_artefacto(
+    ruta: pathlib.Path, bandera: str, etiqueta: str, mutar: Callable[[dict], None]
+) -> bool:
+    """Aplica `mutar` a un artefacto JSON, comprueba que la regla lo caza y restaura.
 
     La restauracion va en un `finally` y en bytes: una restauracion que devuelve CRLF deja el
     fichero «modificado» sin que cambie un solo caracter (ADR 0031).
     """
-    original = PRESERVACION.read_bytes()
+    original = ruta.read_bytes()
     datos = json.loads(original)
     mutar(datos)
-    PRESERVACION.write_text(
+    ruta.write_text(
         json.dumps(datos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
     try:
-        codigo, cola = corre("--solo-composicion-preserva")
+        codigo, cola = corre(bandera)
     finally:
-        PRESERVACION.write_bytes(original)
+        ruta.write_bytes(original)
     correcto = codigo != 0
     print(f"  {'ok' if correcto else 'FALLO'} {etiqueta}: rojo (rc={codigo}) y restaurado")
     if correcto:
         print(f"     {cola}")
     return correcto
+
+
+def rojo_de_preservacion(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
+    """R172: rompe el artefacto de preservacion de aciertos y comprueba el rojo."""
+    return rojo_de_artefacto(PRESERVACION, "--solo-composicion-preserva", etiqueta, mutar)
+
+
+def rojo_de_pool(etiqueta: str, mutar: Callable[[dict], None]) -> bool:
+    """R173: rompe el pool y comprueba que la regla ve que no declara lo que es."""
+    return rojo_de_artefacto(POOL, "--solo-pool-heterogeneo", etiqueta, mutar)
 
 
 def _cablear_sin_explicar(datos: dict) -> None:
@@ -144,7 +157,45 @@ def _sin_destruidos(datos: dict) -> None:
         fila.pop("destruidos", None)
 
 
+def _dos_cuantizaciones(datos: dict) -> None:
+    """Dos filas con el mismo `modelo` y distinta `celula`: la falsificacion exacta de R173.2.
+
+    Se ajusta `modelos_distintos_en_disco` al numero real (6) para que el unico rojo sea el que
+    R173.2 existe para cazar: la fila repetida sigue sin declararse en `cuantizaciones_repetidas`.
+    """
+    for fila in datos["celdas"]:
+        if fila["celula"] == "qwen2.5-coder-0.5b":
+            fila["modelo"] = "qwen2.5-3b"
+    datos["modelos_distintos_en_disco"] = 6
+
+
+def _modelos_contados_a_mano(datos: dict) -> None:
+    """Publicar mas modelos de los que la tabla tiene: la cifra que se escribe y no se cuenta."""
+    datos["modelos_distintos_en_disco"] = 9
+
+
+def _homogeneo_sin_serlo(datos: dict) -> None:
+    """Declarar homogeneo un pool de siete modelos (R173.3)."""
+    datos["pool_homogeneo"] = True
+
+
+def _sin_techo(datos: dict) -> None:
+    """Quitar el techo del eje: el pool se publica sin decir cuanto puede moverse (R173.4)."""
+    datos["techo_del_eje"] = {}
+
+
+def _celda_sin_modelo(datos: dict) -> None:
+    """Una fila sin `modelo`: la tabla deja de decir de que modelo es la celula (R173.1)."""
+    datos["celdas"][0].pop("modelo", None)
+    datos["modelos_distintos_en_disco"] = 6
+
+
 def main() -> int:
+    # La salida de `check-rules.py` lleva acentos y flechas, y en Windows la consola no siempre es
+    # UTF-8: sin esto el demostrador se cae con `UnicodeEncodeError` **despues** de haber mutado un
+    # artefacto, y un rojo que tumba por codificacion no demuestra nada.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print("=== ROJO DE R174 ===")
     casos = [
         ("ruta sin `fecha`", _sin_fecha),
@@ -176,7 +227,22 @@ def main() -> int:
     if codigo_r172 != 0 or not all(resultados_r172):
         return 1
 
-    total = len(casos) + len(casos_r172)
+    print("\n=== ROJO DE R173 ===")
+    casos_r173 = [
+        ("dos cuantizaciones del mismo modelo contadas como dos", _dos_cuantizaciones),
+        ("`modelos_distintos` escrito a mano y mas alto que la tabla", _modelos_contados_a_mano),
+        ("pool homogeneo declarado con siete modelos", _homogeneo_sin_serlo),
+        ("pool sin el techo del eje", _sin_techo),
+        ("celda sin `modelo`", _celda_sin_modelo),
+    ]
+    resultados_r173 = [rojo_de_pool(etiqueta, mutar) for etiqueta, mutar in casos_r173]
+    codigo_r173, cola_r173 = corre("--solo-pool-heterogeneo")
+    print(f"\ntras restaurar: rc={codigo_r173}")
+    print(f"  {cola_r173}")
+    if codigo_r173 != 0 or not all(resultados_r173):
+        return 1
+
+    total = len(casos) + len(casos_r172) + len(casos_r173)
     print(f"\n{total} rojos demostrados y restaurados; las reglas vuelven a estar en verde")
     return 0
 

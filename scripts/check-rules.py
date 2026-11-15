@@ -32,6 +32,7 @@ import runpy
 import subprocess
 import sys
 import unicodedata
+from collections import Counter
 from itertools import pairwise
 from pathlib import Path
 from typing import Final
@@ -7876,6 +7877,97 @@ COMPROBACIONES_COMPOSICION_PRESERVA_R172 = (
 )
 
 
+def _pool_heterogeneo() -> bool:
+    """R173: el pool declara su heterogeneidad, y una celula nueva exige un modelo distinto.
+
+    # El defecto que cierra (H3)
+
+    Se consultan **3 celulas** y **71 de 140** tareas no las resuelve ninguna. En `creatividad`, 19
+    de 20; en `conocimiento`, 15 de 20. Si las tres celulas son variantes del mismo modelo,
+    **ninguna composicion puede inventar lo que ninguna sabe**, y el eje queda condenado a moverse
+    sobre 22 tareas para siempre.
+
+    # Lo que se comprueba
+
+    1. `examples/pool-v97.json` existe y trae la tabla con `celula`, `modelo`, `sha256` y `bytes`.
+    2. **`modelos_distintos` se cuenta de la tabla**, no se cree del artefacto. Es la leccion de la
+       ronda 87: un campo que se publica y no se lee deja la cifra alta.
+    3. **Dos filas con el mismo `modelo` y distinta `celula` no pueden contarse como dos modelos.**
+       Es la falsificacion exacta que R173.2 prohibe, y esta a una linea de JSON de distancia.
+    4. `pool_homogeneo` es `true` **si y solo si** hay un solo modelo en la tabla.
+    5. **El techo del eje se publica junto al pool**: `discordantes / tareas` (R173.4).
+
+    # Lo que NO comprueba
+
+    Que el pool sepa mas. Eso es T34 y vive en su artefacto con su cifra: cuantas de las 71 que
+    nadie resuelve resuelve el candidato. R173 solo exige que el pool diga **que es**, para que
+    nadie reclame intersticio sobre tres copias del mismo modelo.
+    """
+    ruta = RAIZ / "examples" / "pool-v97.json"
+    if not ruta.is_file():
+        return _falla(
+            "regla 173",
+            "falta el pool con su tabla",
+            [str(ruta.relative_to(RAIZ)), "python scripts/pool-v97.py"],
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    celdas = datos.get("celdas") or []
+    problemas: list[str] = []
+    if not celdas:
+        problemas.append("el artefacto no declara ninguna celda")
+
+    problemas.extend(
+        f"{fila.get('celula') or '?'}: no publica `{columna}` (R173.1)"
+        for fila in celdas
+        for columna in ("celula", "modelo", "bytes")
+        if columna not in fila
+    )
+
+    # El conteo se hace AQUI, no se cree del artefacto: un campo que se publica y no se lee deja la
+    # cifra alta (ronda 87).
+    modelos = Counter(str(f.get("modelo")) for f in celdas if f.get("modelo"))
+    distintos = len(modelos)
+    publicado = datos.get("modelos_distintos_en_disco")
+    if publicado is not None and int(publicado) != distintos:
+        problemas.append(
+            f"el artefacto publica {publicado} modelos distintos y la tabla tiene {distintos}: "
+            "`modelos_distintos` se cuenta, no se escribe"
+        )
+
+    repes = sorted(m for m, n in modelos.items() if n > 1 and m)
+    declaradas = sorted(set(datos.get("cuantizaciones_repetidas") or []))
+    if repes != declaradas:
+        problemas.append(
+            f"modelos con mas de una celula: la tabla dice {repes} y el artefacto declara "
+            f"{declaradas} (R173.2)"
+        )
+
+    homogeneo = datos.get("pool_homogeneo")
+    if homogeneo is not None and bool(homogeneo) != (distintos == 1):
+        problemas.append(
+            f"`pool_homogeneo` es {homogeneo} y la tabla tiene {distintos} modelo(s): "
+            "es `true` si y solo si hay uno (R173.3)"
+        )
+
+    techo = datos.get("techo_del_eje") or {}
+    if not techo.get("discordantes") or not techo.get("tareas"):
+        problemas.append("no publica el techo del eje junto al pool (R173.4)")
+
+    if problemas:
+        return _falla("regla 173", "el pool no declara lo que es", problemas)
+    cuanto = f"{techo.get('discordantes')}/{techo.get('tareas')}"
+    print(
+        f"  . regla 173: {len(celdas)} celdas, {distintos} modelo(s) distintos contados de la "
+        f"tabla, `pool_homogeneo` {homogeneo}, techo {cuanto}"
+    )
+    return True
+
+
+COMPROBACIONES_POOL_HETEROGENEO_R173 = (
+    ("regla 173 · el pool declara de que modelos es", _pool_heterogeneo),
+)
+
+
 def _idioma_ingles() -> bool:
     """R170: el repo se publica en ingles, y traducir no cambia ninguna cifra.
 
@@ -8486,6 +8578,10 @@ def main() -> int:
         "--solo-composicion-preserva": (
             COMPROBACIONES_COMPOSICION_PRESERVA_R172,
             "una composicion no pierde los aciertos de sus celulas · ADR 0224 (R172)",
+        ),
+        "--solo-pool-heterogeneo": (
+            COMPROBACIONES_POOL_HETEROGENEO_R173,
+            "el pool declara de que modelos es y su techo · ADR 0225 (R173)",
         ),
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,

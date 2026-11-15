@@ -1,0 +1,142 @@
+{
+ "generado_por": "scripts/candidato-v97.py",
+ "ronda": 97,
+ "reglas": [
+  "R71",
+  "R73",
+  "R152",
+  "R167",
+  "R173"
+ ],
+ "ticket": "T34",
+ "medido": true,
+ "celda": "qwen2.5-coder-1.5b",
+ "denominador_declarado_antes_de_medir": "las 71 tareas que ni el tejido ni el router resuelven en la ronda 96, de las 140 del banco. El denominador es fijo y no se elige despues de ver el numerador (ronda 78)",
+ "instrumento": "tejido = elegir_del_tejido entre las tres consultadas; router = la celula de mayor nota del pool; resuelta = nota del juez >= 0,70. Se reproduce la ronda 96 y se aborta si no da 71 y 22",
+ "contrato": {
+  "endpoint": "/v1/chat/completions",
+  "max_tokens": 96,
+  "temperature": 0.0,
+  "instruccion_sha256": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
+  "banco": "crates/core/mesh-quality/src/benchmark_quality.rs",
+  "juez": "mesh_quality::benchmark_quality::TaskSetEvaluator, aplicado en Rust",
+  "verificado": "campo por campo contra las 840 respuestas previas"
+ },
+ "por_celda": {
+  "llama-3.2-3b": 58,
+  "qwen2.5-3b": 45,
+  "qwen2.5-0.5b": 35,
+  "qwen2.5-coder-0.5b": 34,
+  "smollm2-360m": 27,
+  "smollm2-135m": 6
+ },
+ "consultadas": [
+  "llama-3.2-3b",
+  "qwen2.5-coder-1.5b",
+  "qwen2.5-3b"
+ ],
+ "ninguna": {
+  "tareas": 71,
+  "recalculadas": 71
+ },
+ "discordantes": {
+  "tareas": 22,
+  "recalculadas": 22
+ },
+ "candidata": {
+  "resueltas_de_140": 47,
+  "ids_resueltas": [
+   "c01",
+   "c02",
+   "c05",
+   "c06",
+   "c08",
+   "c09",
+   "c10",
+   "c16",
+   "c18",
+   "c19",
+   "d03",
+   "d06",
+   "d07",
+   "d09",
+   "d15",
+   "h02",
+   "h03",
+   "h04",
+   "h06",
+   "h08",
+   "h10",
+   "k10",
+   "k16",
+   "k19",
+   "m01",
+   "m02",
+   "m03",
+   "m04",
+   "m05",
+   "m06",
+   "m08",
+   "m09",
+   "m10",
+   "m11",
+   "m12",
+   "m13",
+   "m14",
+   "m15",
+   "m16",
+   "m17",
+   "m20",
+   "r02",
+   "r03",
+   "r04",
+   "r07",
+   "r11",
+   "r16"
+  ],
+  "tokens_por_tarea": 29.44,
+  "de_las_71": 2,
+  "ids_de_las_71": [
+   "d06",
+   "d09"
+  ]
+ },
+ "potencia": {
+  "p0": 0.3357,
+  "p0_que_es": "la fraccion de las 140 que la candidata resuelve sola",
+  "p_de_resolver_k_de_71_al_azar": 1.0,
+  "minimo_detectable": 31,
+  "leido_como": "P(X >= 2 | 71, p0 = 0.3357) = 1.0000"
+ },
+ "techo_del_eje": {
+  "antes": {
+   "tareas": 22,
+   "de": 140,
+   "fraccion": 0.1571
+  },
+  "despues": {
+   "tareas": 24,
+   "de": 140,
+   "fraccion": 0.1714
+  },
+  "por_que": "las tareas que solo resuelve la candidata pasan a ser discordantes en cuanto se la consulte: el techo es propiedad del pool, no de la composicion"
+ },
+ "si_entrara_en_el_pool": {
+  "consultadas_nuevas": [
+   "llama-3.2-3b",
+   "qwen2.5-coder-1.5b",
+   "qwen2.5-3b"
+  ],
+  "solo_tejido": 11,
+  "solo_router": 9,
+  "ambas": 49,
+  "ninguna": 71,
+  "discordantes": 20,
+  "estado": 0.55,
+  "no_es_una_ganancia": "de 22 discordantes a 20 y de estado 0,5000 a 0.5500. El movimiento lo produce el pool consultado, no el producto: cablear la candidata es un cambio que se mide contra la ablacion (R169)"
+ },
+ "veredicto": "cierra_la_ruta_b",
+ "lectura": "resuelve 2 de las 71 que nadie resuelve, y por azar —a su propia tasa base de 0.3357— se esperarian 23.8. p = 1.0000, muy por encima de 0,05: no aporta tareas nuevas, resuelve las mismas que las otras. El techo sigue en 22 y el pool **es** el techo. La mejor celda sola sigue siendo `llama-3.2-3b` con 58/140",
+ "lo_que_no_dice": "no dice que cablear la celda mejore al producto: eso exige medir el cableado contra la ablacion (R169) y pagar sus tokens. Aqui solo se responde si merece la pena intentarlo",
+ "filas_leidas": 140
+}

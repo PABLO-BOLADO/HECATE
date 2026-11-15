@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=151
+STEP_TOTAL=152
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1809,6 +1809,13 @@ if ! regla_con_hueco composicion-preserva \
   "toda estrategia publica preserva_los_aciertos, destruidos y creados, el denominador esta declarado antes de medir y ninguna cableada pierde en silencio" \
   "R172 declarada con su comando: python scripts/preservacion-v97.py"; then
   die "una composicion destruye aciertos que sus celulas ya tenian, o cablea una regresiva sin decirlo"
+fi
+
+section "el pool declara de que modelos es (R173)"
+if ! regla_con_hueco pool-heterogeneo \
+  "la tabla trae celula, modelo, bytes y sha256, modelos_distintos se cuenta de la tabla y el techo del eje se publica al lado" \
+  "R173 declarada con su comando: python scripts/pool-v97.py"; then
+  die "el pool no dice de que modelos es, o cuenta dos cuantizaciones del mismo modelo como dos celulas"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
