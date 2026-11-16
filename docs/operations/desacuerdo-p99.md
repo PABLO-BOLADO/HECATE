@@ -1170,8 +1170,11 @@ $ powershell -c "$c=Get-CimInstance Win32_Processor; $c.NumberOfCores; $c.Number
 ```
 
 6 113 − 1 500 = **4 613 MiB assignable**; 63,49 − 32 = **31,49 GB assignable**; 16 − 4 = **12 threads
-assignable**. The budget fits with room to spare, and the model this round measures is 468,6 MB, so
-VRAM is not the binding constraint — threads and RAM are not either.
+assignable**. The budget fits with room to spare, and the model this round measures is
+**468,63 MiB = 491 400 032 bytes**, so VRAM is not the binding constraint — threads and RAM are not
+either. (Part IV, §29, was written saying `468,6 MB`; 468,6 is the figure in **MiB**, and in MB it is
+491,4. The number was right and its unit was not, and §4 of `presupuesto-v99-silicio.md` carries the
+corrected form with both units.)
 
 What the tree does **not** have is a mechanism that enforces it. `host_guard.rs` says so itself:
 

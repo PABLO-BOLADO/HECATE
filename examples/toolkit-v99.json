@@ -1,0 +1,119 @@
+{
+ "_about": "Lo que el silicio tiene y lo que el compilador puede emitir, con la salida literal de cada sonda. La cuarta lectura del prompt 99 autoriza en su seccion 0.4 instalar el toolkit y recompilar con backend GPU; este artefacto es la medida de lo que esa autorizacion produjo, no la promesa de lo que produciria.",
+ "_generated_by": "scripts/toolkit-v99.py",
+ "ronda": 99,
+ "tickets": [
+  "T95",
+  "T97",
+  "T98",
+  "T99",
+  "T100",
+  "T101",
+  "T102"
+ ],
+ "fecha": "2026-11-16",
+ "driver": {
+  "detectado": true,
+  "driver_version": "621.14",
+  "gpu": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+  "vram_total_mib": 6113,
+  "compute_cap": "12.0",
+  "cuda_umd_del_driver": "13.5",
+  "salida_literal": "621.14, NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU, 6113 MiB, 12.0"
+ },
+ "toolkit": {
+  "directorio_existe": true,
+  "versiones_instaladas": [
+   "v13.5"
+  ],
+  "nvcc": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.5\\bin\\nvcc.EXE",
+  "nvcc_en_el_path": true,
+  "version_literal": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Sun_Oct_12_19:25:36_Pacific_Standard_Time_2026\nCuda compilation tools, release 13.5, V13.5.37\nBuild cuda_13.5.r13.5/compiler.39125733_0",
+  "version": "13.5",
+  "version_interna": "13.5.37",
+  "arquitecturas": [
+   "compute_75",
+   "compute_80",
+   "compute_86",
+   "compute_87",
+   "compute_88",
+   "compute_89",
+   "compute_90",
+   "compute_100",
+   "compute_110",
+   "compute_103",
+   "compute_120",
+   "compute_121",
+   "compute_107"
+  ],
+  "codigos": [
+   "sm_75",
+   "sm_80",
+   "sm_86",
+   "sm_87",
+   "sm_88",
+   "sm_89",
+   "sm_90",
+   "sm_100",
+   "sm_110",
+   "sm_103",
+   "sm_120",
+   "sm_121",
+   "sm_107"
+  ]
+ },
+ "compilador_host": {
+  "cl_en_el_path": false,
+  "cl": null,
+  "msvc_instalado": true,
+  "cl_instalado_en": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+  "vcvars64": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat",
+  "integracion_cuda_msbuild": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\MSBuild\\Microsoft\\VC\\v170\\BuildCustomizations\\CUDA 13.5.targets",
+  "gxx_en_el_path": true,
+  "gxx": "C:\\Users\\josep\\AppData\\Local\\Microsoft\\WinGet\\Packages\\BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\\mingw64\\bin\\g++.EXE",
+  "cuda_en_windows_exige": "MSVC (cl.exe); nvcc no acepta MinGW como compilador anfitrion. El cmake de MinGW ademas revienta al detectar MSVC, asi que se usa el nativo de Kitware."
+ },
+ "arquitectura": {
+  "comprobable": true,
+  "dispositivo": "12.0",
+  "sm_necesaria": "sm_120",
+  "esta_en_nvcc": true,
+  "codigos_de_nvcc": [
+   "sm_75",
+   "sm_80",
+   "sm_86",
+   "sm_87",
+   "sm_88",
+   "sm_89",
+   "sm_90",
+   "sm_100",
+   "sm_110",
+   "sm_103",
+   "sm_120",
+   "sm_121",
+   "sm_107"
+  ],
+  "cuando_se_comprueba": "antes de compilar, no despues del fallo (T99)"
+ },
+ "fuente": {
+  "existe": true,
+  "ruta": "C:\\hecate-engines\\llama.cpp",
+  "commit": "19cce69",
+  "arbol_sucio": false,
+  "lineas_sucias": 0
+ },
+ "build_gpu": {
+  "existe": false,
+  "directorio": "C:\\hecate-engines\\llama.cpp\\build-gpu"
+ },
+ "declaracion_r184": {
+  "backend": "cpu",
+  "n_gpu_layers": null,
+  "vram_disponible_mib": 6113
+ },
+ "bloqueo": {
+  "cual": "build-gpu no existe todavia: falta configurar y compilar",
+  "medido": true,
+  "se_arregla": "cmake -S . -B build-gpu -DGGML_CUDA=ON y ninja"
+ }
+}

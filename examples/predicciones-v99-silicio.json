@@ -1,0 +1,84 @@
+{
+ "_about": "The seven predictions of the silicon round, sealed before the first generation (R12, R72). Nothing here is a result: the verdict lives in examples/predicciones-v99-silicio-resultado.json and cites this seal. This file is left untouched for the whole round.",
+ "_generated_by": "written by hand before the measurements; sealed by scripts/predicciones-v99-silicio.py --sella",
+ "ronda": 99,
+ "mitad": "silicio",
+ "fecha_del_sello": "2026-11-16",
+ "por_que_antes": "R72: un banco que se construye sabiendo el resultado encuentra el resultado. Las siete se escriben y se sellan antes de que exista un solo binario con CUDA.",
+ "denominador_comun": "las mismas 140 tareas de examples/judge-tasks.json, con el mismo contrato de generacion de 34 bytes (sha256 ee21afed...)",
+ "cuerpo": {
+  "predicciones": [
+   {
+    "id": "P1",
+    "que": "el binario compilado con CUDA ve la tarjeta",
+    "prediccion": "build-gpu/bin/llama-server.exe --list-devices nombra un dispositivo CUDA y no responde (none)",
+    "criterio": "la salida de --list-devices no contiene '(none)' y contiene 'CUDA' o el nombre de la tarjeta",
+    "se_falsifica_si": "la salida sigue siendo 'Available devices:\\n  (none)' con el binario de build-gpu",
+    "comando": "C:/hecate-engines/llama.cpp/build-gpu/bin/llama-server.exe --list-devices",
+    "por_que_se_espera": "nvcc 13.5 emite sm_120, el dispositivo reporta compute capability 12.0, y 120 esta en nvcc --list-gpu-code (comprobado antes de compilar, T99)"
+   },
+   {
+    "id": "P2",
+    "que": "el factor de aceleracion sobre las mismas 140 tareas",
+    "prediccion": "el cociente B/A de tokens por segundo es >= 2,4176, que es el factor que satura el item",
+    "criterio": "throughput_B / throughput_A >= 2,4176 sobre el agregado suma(tokens)/sum(s) de las mismas 140 muestras",
+    "se_falsifica_si": "el cociente queda por debajo de 2,4176; entonces el item no satura y R38 no se paga por esta via",
+    "comando": "python scripts/velocidad-v99.py --factor",
+    "por_que_se_espera": "16,5449 tokens/s es el suelo de una CPU de 16 nucleos con un modelo de 0,5 B; una GPU Blackwell de 6 GB no deberia quedar por debajo del doble"
+   },
+   {
+    "id": "P3",
+    "que": "lo que la GPU paga exactamente",
+    "prediccion": "la capacidad sube 1,1728 puntos por el throughput y ni una milesima mas por la latencia",
+    "criterio": "capacidad_despues - capacidad_antes <= 1,20, y latencia_p50 conserva su estado 1,0000",
+    "se_falsifica_si": "la capacidad sube mas de 1,20 por el solo hecho de encender la GPU, lo que significaria que otro item se movio sin declararlo",
+    "comando": "python scripts/compute-capacity.py",
+    "por_que_se_espera": "D99-S4: throughput y latencia_p50 son dos lecturas de la misma medida, y latencia_p50 ya esta en 1,0000 (1298,1 ms contra una meta de 1430,0)"
+   },
+   {
+    "id": "P4",
+    "que": "la composicion cableada, medida contra su ablacion",
+    "prediccion": "corroborada+marcador preserva los aciertos de 15 de 22 celulas y aporta +0,7792 puntos netos",
+    "criterio": "preserva_los_aciertos >= 15/22 y el neto medido contra la ablacion es +0,7792 +- 0,05",
+    "se_falsifica_si": "la ablacion da un neto distinto, o destruye aciertos que las celulas ya tenian (R172)",
+    "comando": "python scripts/composicion-v99.py --ablacion",
+    "por_que_se_espera": "el 15 de 22 y el +0,7792 ya estan medidos en la ronda 89; lo que falta es cablearlo en ingress y volver a medirlo"
+   },
+   {
+    "id": "P5",
+    "que": "las cinco reglas nuevas muerden",
+    "prediccion": "R184, R185, R186, R187 y R188 pasan de verde a rojo al mutar su artefacto, y vuelven a verde al restaurarlo",
+    "criterio": "5 de 5 reglas demuestran verde -> rojo -> verde, con el fichero restaurado byte a byte",
+    "se_falsifica_si": "alguna regla sigue verde con su artefacto mutado, que es el defecto de la ronda 87: un control que existe y no gobierna",
+    "comando": "python scripts/rojo-reglas-v99-silicio.py",
+    "por_que_se_espera": "las cuatro reglas del idioma ya lo demuestran; el procedimiento esta probado"
+   },
+   {
+    "id": "P6",
+    "que": "la NPU",
+    "prediccion": "no hay forma de medir los TOPS de la NPU con las herramientas de esta maquina, asi que npu_tops sigue siendo Declared y R188 conserva su excepcion nombrada",
+    "criterio": "o existe una medida con su unidad y su fuente, o el artefacto publica medido: false con el motivo y la lista de lo que se intento",
+    "se_falsifica_si": "aparece una medida reproducible de los TOPS; entonces la NPU se promueve a Detected y R188 la deja enrutar",
+    "comando": "python scripts/npu-v99.py --veredicto",
+    "por_que_se_espera": "no hay OpenVINO ni driver de NPU expuesto, y el unico escritor de npu_tops en todo el arbol es with_declared_npu (D99-S5)"
+   },
+   {
+    "id": "P7",
+    "que": "el escritorio sobrevive al presupuesto de dispositivo",
+    "prediccion": "durante la corrida de 140 tareas en GPU, la VRAM libre no baja de 1500 MiB, la RAM libre no baja de 32 GB, y el escritorio responde a una sonda interactiva",
+    "criterio": "las tres condiciones se cumplen en cada una de las cinco corridas, con las cifras publicadas antes, durante y despues",
+    "se_falsifica_si": "alguna de las tres baja de su suelo en alguna corrida, o la sonda interactiva no responde",
+    "comando": "python scripts/dispositivo-v99.py --p7",
+    "por_que_se_espera": "el modelo mide 468,63 MiB (491 400 032 bytes) y caben 4613 MiB de VRAM; el riesgo no es la VRAM sino los hilos, y se reservan 4 de 16"
+   }
+  ],
+  "no_entra_en_el_sello": [
+   "el factor real de P2, que es lo que se mide",
+   "el numero de corridas que hagan falta para que P2 sea concluyente",
+   "cualquier cifra de capacidad posterior a la ronda"
+  ]
+ },
+ "veredicto_fuera_del_sello": "examples/predicciones-v99-silicio-resultado.json",
+ "serializacion": "sha256(json.dumps(cuerpo, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()",
+ "sha256_del_cuerpo": "64aad55e130c046e95fa495160929ce22949ebd0b4f8f96a067e963b6d38fa0a"
+}

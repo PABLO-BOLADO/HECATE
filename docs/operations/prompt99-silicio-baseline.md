@@ -92,9 +92,15 @@ measured rather than assumed:
 | RAM | **63,49 GB** | 32 GB | **31,49 GB** | `Win32_ComputerSystem.TotalPhysicalMemory` |
 | threads | **16** | 4 | **12** | `Win32_Processor.NumberOfCores` |
 
-The model this round measures is **468,6 MB** (`qwen2.5-0.5b-instruct-q4_k_m.gguf`, sha256
+The model this round measures is **468,63 MiB = 491 400 032 bytes**
+(`qwen2.5-0.5b-instruct-q4_k_m.gguf`, sha256
 `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db`), so VRAM is not the binding
 constraint and neither is RAM. **Threads are**, and they are the one the round must actually budget.
+
+**The unit matters here.** `docs/benchmarks/llama-cpp-setup.md` publishes this model as **468,6 MB**;
+468,6 is its size in **MiB**, and in MB it is **491,4**. The figure was right and the unit was not —
+which is the same defect R168 forbids for margins, and it is fixed in this round's budget document
+rather than repeated.
 
 What the tree does **not** have is a mechanism that enforces the reservation. `host_guard.rs` decides
 `Continue` / `Downgrade` / `Pause` from a `current_load` the caller supplies, at 0,70 / 0,80 / 0,85,

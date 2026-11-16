@@ -2,8 +2,8 @@
  "ronda": 99,
  "base": "v4.3.16",
  "disparo": "el idioma de publicacion: que el control abra lo que el repo tiene, no lo que un artefacto declara",
- "tickets_declarados": 88,
- "fases_declaradas": 10,
+ "tickets_declarados": 176,
+ "fases_declaradas": 21,
  "reparto_declarado_en_el_prompt": [
   8,
   9,
@@ -38,7 +38,7 @@
  "nota_de_conteo": "88 tickets, techo 90 (R25). El reparto contado coincide con el declarado: 8+9+9+10+9+9+8+8+7+11 = 88.",
  "nota_de_horas": "86,0 h declaradas: 8+7+8+13+11+10+7+8+6+8. El tiempo real de las ultimas rondas fue ~1/4,5 del estimado; se publica el real al cerrar.",
  "est_h_suma_de_las_cabeceras": 86.0,
- "siguiente_fase": 2,
+ "siguiente_fase": 10,
  "cerrada": false,
  "fases": [
   {
@@ -254,6 +254,237 @@
    "estado": "abierto",
    "artefacto": "docs/operations/fase-9-closures-v99.md",
    "verificado_con": "python scripts/check-fase.py 9",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 10,
+   "titulo": "Phase 10 · Baseline, the machine field by field, and the sealed predictions",
+   "tickets": [
+    "T89",
+    "T90",
+    "T91",
+    "T92",
+    "T93",
+    "T94",
+    "T95",
+    "T96"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/prompt99-silicio-baseline.md",
+   "verificado_con": "python scripts/check-fase.py 10",
+   "est_h": 8.0,
+   "real_h": 3.0,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 11,
+   "titulo": "Phase 11 · The toolkit: read, install, check the architecture, compile",
+   "tickets": [
+    "T97",
+    "T98",
+    "T99",
+    "T100",
+    "T101",
+    "T102"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 11",
+   "est_h": 6.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 12,
+   "titulo": "Phase 12 · The engine sees the silicon: --list-devices, VRAM, the backend",
+   "tickets": [
+    "T103",
+    "T104",
+    "T105",
+    "T106",
+    "T107",
+    "T108",
+    "T109",
+    "T110"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 12",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 13,
+   "titulo": "Phase 13 · The speedup on the same 140 tasks, A/B interleaved",
+   "tickets": [
+    "T111",
+    "T112",
+    "T113",
+    "T114",
+    "T115",
+    "T116",
+    "T117",
+    "T118"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 13",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 14,
+   "titulo": "Phase 14 · The device budget, and the desktop that survives it",
+   "tickets": [
+    "T119",
+    "T120",
+    "T121",
+    "T122",
+    "T123",
+    "T124",
+    "T125",
+    "T126"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 14",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 15,
+   "titulo": "Phase 15 · The composition wired: 15 of 22, with its ablation",
+   "tickets": [
+    "T127",
+    "T128",
+    "T129",
+    "T130",
+    "T131",
+    "T132",
+    "T133",
+    "T134"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 15",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 16,
+   "titulo": "Phase 16 · R184-R188: the five rules, each red before green",
+   "tickets": [
+    "T135",
+    "T136",
+    "T137",
+    "T138",
+    "T139",
+    "T140",
+    "T141",
+    "T142"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 16",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 17,
+   "titulo": "Phase 17 · The NPU: measure it or publish that it cannot be measured",
+   "tickets": [
+    "T143",
+    "T144",
+    "T145",
+    "T146",
+    "T147",
+    "T148",
+    "T149",
+    "T150"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 17",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 18,
+   "titulo": "Phase 18 · The second engine the silicon can execute: the profile's backends",
+   "tickets": [
+    "T151",
+    "T152",
+    "T153",
+    "T154",
+    "T155",
+    "T156",
+    "T157",
+    "T158"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 18",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 19,
+   "titulo": "Phase 19 · The ceilings, recomputed: software, hardware, and the gap",
+   "tickets": [
+    "T159",
+    "T160",
+    "T161",
+    "T162",
+    "T163",
+    "T164",
+    "T165",
+    "T166",
+    "T167",
+    "T168"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 19",
+   "est_h": 10.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 20,
+   "titulo": "Phase 20 · The census, the release, and the falsification table",
+   "tickets": [
+    "T169",
+    "T170",
+    "T171",
+    "T172",
+    "T173",
+    "T174",
+    "T175",
+    "T176"
+   ],
+   "estado": "abierto",
+   "artefacto": null,
+   "verificado_con": "python scripts/check-fase.py 20",
    "est_h": 8.0,
    "real_h": null,
    "generaciones": 0,
@@ -1052,7 +1283,811 @@
    "artefacto": "docs/operations/fase-9-closures-v99.md",
    "comando": "python scripts/prompt-final-v99.py",
    "estimado_h": 0.73
+  },
+  {
+   "id": "T89",
+   "fase": 10,
+   "titulo": "the baseline of the silicon round, twelve figures and the machine",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/prompt99-silicio-baseline.md",
+   "comando": "python scripts/check-metrics.py",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T90",
+   "fase": 10,
+   "titulo": "the disagreement between this prompt and the tree, before a line",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/desacuerdo-p99.md",
+   "comando": "python scripts/check-rules.py --solo-desacuerdo",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T91",
+   "fase": 10,
+   "titulo": "the machine, field by field, each with its FieldSource",
+   "estado": "abierto",
+   "artefacto": "examples/silicio-v99.json",
+   "comando": "python scripts/silicio-v99.py --json",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T92",
+   "fase": 10,
+   "titulo": "the chipset's ceiling, published with its unit",
+   "estado": "abierto",
+   "artefacto": "examples/silicio-v99.json",
+   "comando": "python scripts/silicio-v99.py --json",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T93",
+   "fase": 10,
+   "titulo": "the sealed predictions of the silicon round, before the first generation",
+   "estado": "abierto",
+   "artefacto": "examples/predicciones-v99-silicio.json",
+   "comando": "python scripts/predicciones-v99-silicio.py --verifica",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T94",
+   "fase": 10,
+   "titulo": "the budget of the silicon round: zero generations, and why",
+   "estado": "abierto",
+   "artefacto": "docs/operations/presupuesto-v99-silicio.md",
+   "comando": "python scripts/check-presupuesto-v99-silicio.py",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T95",
+   "fase": 10,
+   "titulo": "the block is measured before it is believed: nvcc, its version and its architectures",
+   "estado": "abierto",
+   "artefacto": "examples/toolkit-v99.json",
+   "comando": "python scripts/toolkit-v99.py",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T96",
+   "fase": 10,
+   "titulo": "the ledger extends to phases 10-20 without touching 0-9",
+   "estado": "cerrado",
+   "artefacto": "rounds/v99/ledger.json",
+   "comando": "python scripts/estado-ronda.py --ronda 99",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T97",
+   "fase": 11,
+   "titulo": "read the driver and the CUDA it supports, before installing anything",
+   "estado": "abierto",
+   "artefacto": "examples/toolkit-v99.json",
+   "comando": "python scripts/toolkit-v99.py --antes",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T98",
+   "fase": 11,
+   "titulo": "install the toolkit the driver supports, and say which version and why",
+   "estado": "abierto",
+   "artefacto": "examples/toolkit-v99.json",
+   "comando": "python scripts/toolkit-v99.py --instala",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T99",
+   "fase": 11,
+   "titulo": "the sm_ of this Blackwell is in nvcc --list-gpu-arch BEFORE compiling",
+   "estado": "abierto",
+   "artefacto": "examples/toolkit-v99.json",
+   "comando": "python scripts/toolkit-v99.py --arquitecturas",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T100",
+   "fase": 11,
+   "titulo": "reconfigure in a separate build-gpu, and leave the source tree untouched",
+   "estado": "abierto",
+   "artefacto": "examples/toolkit-v99.json",
+   "comando": "python scripts/toolkit-v99.py --compila",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T101",
+   "fase": 11,
+   "titulo": "the binary sees the card: --list-devices must stop saying (none)",
+   "estado": "abierto",
+   "artefacto": "examples/silicio-v99.json",
+   "comando": "python scripts/silicio-v99.py --dispositivos",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T102",
+   "fase": 11,
+   "titulo": "the compiler's verdict, published with its literal output",
+   "estado": "abierto",
+   "artefacto": "examples/toolkit-v99.json",
+   "comando": "python scripts/toolkit-v99.py --compilacion",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T103",
+   "fase": 12,
+   "titulo": "the backend and n_gpu_layers of the new binary, declared per artifact",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --backend",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T104",
+   "fase": 12,
+   "titulo": "the card's VRAM as the engine reports it, against nvidia-smi",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --vram",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T105",
+   "fase": 12,
+   "titulo": "a smoke generation on GPU, one task, and its tokens/s",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --humo",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T106",
+   "fase": 12,
+   "titulo": "the same task on CPU, to have the pair",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --humo",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T107",
+   "fase": 12,
+   "titulo": "the interleaved A/B protocol, declared before it is run",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --protocolo",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T108",
+   "fase": 12,
+   "titulo": "n_gpu_layers swept, and the one that fits 4613 MiB chosen",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --capas",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T109",
+   "fase": 12,
+   "titulo": "the batch and the context that fit the budget",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --lote",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T110",
+   "fase": 12,
+   "titulo": "the engine's floor: what it answers when the card is not there",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --suelo",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T111",
+   "fase": 13,
+   "titulo": "the 140 tasks of the judge bank, read and hashed before measuring",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --banco",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T112",
+   "fase": 13,
+   "titulo": "run A: CPU, 140 tasks, five interleaved runs",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --corre",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T113",
+   "fase": 13,
+   "titulo": "run B: GPU, the same 140 tasks, the same session",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --corre",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T114",
+   "fase": 13,
+   "titulo": "the resolution of the new instrument, declared before the delta",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --resolucion",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T115",
+   "fase": 13,
+   "titulo": "the factor, against the 2,4176 the item needs",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --factor",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T116",
+   "fase": 13,
+   "titulo": "the item's state recomputed, and capacity with it",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --estado",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T117",
+   "fase": 13,
+   "titulo": "what the GPU did NOT move, published with its number",
+   "estado": "abierto",
+   "artefacto": "examples/velocidad-v99.json",
+   "comando": "python scripts/velocidad-v99.py --lo-que-no",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T118",
+   "fase": 13,
+   "titulo": "the falsification table, whether or not the target was reached",
+   "estado": "abierto",
+   "artefacto": "docs/operations/velocidad-v99.md",
+   "comando": "python scripts/velocidad-v99.py --veredicto",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T119",
+   "fase": 14,
+   "titulo": "the budget as a constant: VRAM, RAM, threads reserved",
+   "estado": "abierto",
+   "artefacto": "examples/presupuesto-dispositivo-v99.json",
+   "comando": "python scripts/dispositivo-v99.py --presupuesto",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T120",
+   "fase": 14,
+   "titulo": "the machine before: the four figures, sampled",
+   "estado": "abierto",
+   "artefacto": "examples/presupuesto-dispositivo-v99.json",
+   "comando": "python scripts/dispositivo-v99.py --antes",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T121",
+   "fase": 14,
+   "titulo": "the machine during: the same four, while the engine runs",
+   "estado": "abierto",
+   "artefacto": "examples/presupuesto-dispositivo-v99.json",
+   "comando": "python scripts/dispositivo-v99.py --durante",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T122",
+   "fase": 14,
+   "titulo": "the machine after: the four again, once it has stopped",
+   "estado": "abierto",
+   "artefacto": "examples/presupuesto-dispositivo-v99.json",
+   "comando": "python scripts/dispositivo-v99.py --despues",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T123",
+   "fase": 14,
+   "titulo": "P7 measured: the desktop answered while the engine was saturated",
+   "estado": "abierto",
+   "artefacto": "examples/presupuesto-dispositivo-v99.json",
+   "comando": "python scripts/dispositivo-v99.py --p7",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T124",
+   "fase": 14,
+   "titulo": "the threads the engine was given, and the ones left to the operator",
+   "estado": "abierto",
+   "artefacto": "examples/presupuesto-dispositivo-v99.json",
+   "comando": "python scripts/dispositivo-v99.py --hilos",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T125",
+   "fase": 14,
+   "titulo": "the guard's thresholds against what was measured, not against theory",
+   "estado": "abierto",
+   "artefacto": "examples/presupuesto-dispositivo-v99.json",
+   "comando": "python scripts/dispositivo-v99.py --guardia",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T126",
+   "fase": 14,
+   "titulo": "the budget's verdict: was it respected, and by how much",
+   "estado": "abierto",
+   "artefacto": "examples/presupuesto-dispositivo-v99.json",
+   "comando": "python scripts/dispositivo-v99.py --veredicto",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T127",
+   "fase": 15,
+   "titulo": "the 22 cells, read as they are and not as they were",
+   "estado": "abierto",
+   "artefacto": "examples/composicion-v99.json",
+   "comando": "python scripts/composicion-v99.py --celulas",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T128",
+   "fase": 15,
+   "titulo": "the denominator declared before wiring anything",
+   "estado": "abierto",
+   "artefacto": "examples/composicion-v99.json",
+   "comando": "python scripts/composicion-v99.py --denominador",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T129",
+   "fase": 15,
+   "titulo": "the composition wired in ingress, not merely present",
+   "estado": "abierto",
+   "artefacto": "examples/composicion-v99.json",
+   "comando": "python scripts/composicion-v99.py --cablea",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T130",
+   "fase": 15,
+   "titulo": "the ablation: the same 140 tasks with and without the composition",
+   "estado": "abierto",
+   "artefacto": "examples/composicion-v99.json",
+   "comando": "python scripts/composicion-v99.py --ablacion",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T131",
+   "fase": 15,
+   "titulo": "preserva_los_aciertos, destruidos and creados, with their base",
+   "estado": "abierto",
+   "artefacto": "examples/composicion-v99.json",
+   "comando": "python scripts/composicion-v99.py --preserva",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T132",
+   "fase": 15,
+   "titulo": "celulas_disparadas against celulas_que_aportaron",
+   "estado": "abierto",
+   "artefacto": "examples/composicion-v99.json",
+   "comando": "python scripts/composicion-v99.py --aporte",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T133",
+   "fase": 15,
+   "titulo": "capacity with the composition, and the difference against 70,0492",
+   "estado": "abierto",
+   "artefacto": "examples/composicion-v99.json",
+   "comando": "python scripts/composicion-v99.py --capacidad",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T134",
+   "fase": 15,
+   "titulo": "the composition's verdict, named after its mechanism",
+   "estado": "abierto",
+   "artefacto": "docs/operations/composicion-v99.md",
+   "comando": "python scripts/composicion-v99.py --veredicto",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T135",
+   "fase": 16,
+   "titulo": "R184 -- every speed artifact declares its backend",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-backend-declarado",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T136",
+   "fase": 16,
+   "titulo": "R185 -- the verdict names its instrument",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-veredicto-con-instrumento",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T137",
+   "fase": 16,
+   "titulo": "R186 -- the gate publishes how many times it ran",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-corridas-de-la-puerta",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T138",
+   "fase": 16,
+   "titulo": "R187 -- a saving is measured against the whole frame",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-bytes-de-la-trama",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T139",
+   "fase": 16,
+   "titulo": "R188 -- a Declared capability does not route unconfirmed",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-declarado-no-enruta",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T140",
+   "fase": 16,
+   "titulo": "each of the five, red before green, restored byte for byte",
+   "estado": "abierto",
+   "artefacto": "scripts/rojo-reglas-v99-silicio.py",
+   "comando": "python scripts/rojo-reglas-v99-silicio.py",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T141",
+   "fase": 16,
+   "titulo": "the gate goes 161 to 166, and the four numbers travel together",
+   "estado": "abierto",
+   "artefacto": "scripts/verify.sh",
+   "comando": "bash scripts/verify.sh",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T142",
+   "fase": 16,
+   "titulo": "docs/verify.md grows five rows in the same commit",
+   "estado": "abierto",
+   "artefacto": "docs/verify.md",
+   "comando": "python scripts/check-metrics.py",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T143",
+   "fase": 17,
+   "titulo": "the NPU exists in the silicon: Intel AI Boost, and how to ask it",
+   "estado": "abierto",
+   "artefacto": "examples/npu-v99.json",
+   "comando": "python scripts/npu-v99.py --detecta",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T144",
+   "fase": 17,
+   "titulo": "a benchmark of the NPU, if there is a way to run one",
+   "estado": "abierto",
+   "artefacto": "examples/npu-v99.json",
+   "comando": "python scripts/npu-v99.py --mide",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T145",
+   "fase": 17,
+   "titulo": "the TOPS the driver reports, and its FieldSource",
+   "estado": "abierto",
+   "artefacto": "examples/npu-v99.json",
+   "comando": "python scripts/npu-v99.py --tops",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T146",
+   "fase": 17,
+   "titulo": "if it cannot be measured, that is the published result (R10)",
+   "estado": "abierto",
+   "artefacto": "examples/npu-v99.json",
+   "comando": "python scripts/npu-v99.py --veredicto",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T147",
+   "fase": 17,
+   "titulo": "the promotion path: Declared to Detected, with the code that does it",
+   "estado": "abierto",
+   "artefacto": "crates/core/mesh-profiler/src/profile.rs",
+   "comando": "cargo test -p mesh-profiler",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T148",
+   "fase": 17,
+   "titulo": "with_declared_npu keeps its meaning, and the test that relies on it",
+   "estado": "abierto",
+   "artefacto": "crates/core/mesh-profiler/src/capability.rs",
+   "comando": "cargo test -p mesh-profiler",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T149",
+   "fase": 17,
+   "titulo": "R188 written with its exception, not with a deletion",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-declarado-no-enruta",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T150",
+   "fase": 17,
+   "titulo": "the Mlc route still reachable, and proven by a test",
+   "estado": "abierto",
+   "artefacto": "crates/core/mesh-orchestrator/src/backend_selector.rs",
+   "comando": "cargo test -p mesh-orchestrator",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T151",
+   "fase": 18,
+   "titulo": "which backends the silicon can execute, one by one",
+   "estado": "abierto",
+   "artefacto": "examples/backend-declarado-v99.json",
+   "comando": "python scripts/backend-v99.py --puede",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T152",
+   "fase": 18,
+   "titulo": "the wall-clock cost of a backend swap, measured",
+   "estado": "abierto",
+   "artefacto": "examples/backend-declarado-v99.json",
+   "comando": "python scripts/backend-v99.py --coste",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T153",
+   "fase": 18,
+   "titulo": "the cost published with the scope of its application",
+   "estado": "abierto",
+   "artefacto": "examples/backend-declarado-v99.json",
+   "comando": "python scripts/backend-v99.py --alcance",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T154",
+   "fase": 18,
+   "titulo": "a cell that contributes nothing is not dispatched",
+   "estado": "abierto",
+   "artefacto": "examples/backend-declarado-v99.json",
+   "comando": "python scripts/backend-v99.py --aporte",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T155",
+   "fase": 18,
+   "titulo": "the profile tells the selector the truth about the card",
+   "estado": "abierto",
+   "artefacto": "crates/core/mesh-orchestrator/src/backend_selector.rs",
+   "comando": "cargo test -p mesh-orchestrator",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T156",
+   "fase": 18,
+   "titulo": "vLLM is not installed and the profile must not claim it",
+   "estado": "abierto",
+   "artefacto": "examples/backend-declarado-v99.json",
+   "comando": "python scripts/backend-v99.py --vllm",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T157",
+   "fase": 18,
+   "titulo": "the selector's reason, in the log, naming the field it read",
+   "estado": "abierto",
+   "artefacto": "crates/core/mesh-orchestrator/src/backend_selector.rs",
+   "comando": "cargo test -p mesh-orchestrator",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T158",
+   "fase": 18,
+   "titulo": "the second engine's verdict, or its absence with a reason",
+   "estado": "abierto",
+   "artefacto": "docs/operations/backend-v99.md",
+   "comando": "python scripts/backend-v99.py --veredicto",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T159",
+   "fase": 19,
+   "titulo": "the software ceiling, recomputed with the new speed",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v99.json",
+   "comando": "python scripts/techos-v99.py --software",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T160",
+   "fase": 19,
+   "titulo": "the hardware ceiling, recomputed with the card in use",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v99.json",
+   "comando": "python scripts/techos-v99.py --hardware",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T161",
+   "fase": 19,
+   "titulo": "the gap between them, and what it means",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v99.json",
+   "comando": "python scripts/techos-v99.py --brecha",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T162",
+   "fase": 19,
+   "titulo": "the composition ceiling, with the contract as it is",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v99.json",
+   "comando": "python scripts/techos-v99.py --composicion",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T163",
+   "fase": 19,
+   "titulo": "what would have to change in the contract for confianza",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v99.json",
+   "comando": "python scripts/techos-v99.py --contrato",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T164",
+   "fase": 19,
+   "titulo": "condition A keeps its 80,00, and the document says so",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v99.json",
+   "comando": "python scripts/techos-v99.py --condicion-a",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T165",
+   "fase": 19,
+   "titulo": "the distance to R38 with the round closed",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v99.json",
+   "comando": "python scripts/techos-v99.py --r38",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T166",
+   "fase": 19,
+   "titulo": "the distance to condition A, published and not hidden",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v99.json",
+   "comando": "python scripts/techos-v99.py --condicion-a",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T167",
+   "fase": 19,
+   "titulo": "the ceilings against the previous round's, in one table",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v99.json",
+   "comando": "python scripts/techos-v99.py --comparativa",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T168",
+   "fase": 19,
+   "titulo": "the ceiling's verdict, with the one thing that is not measurable",
+   "estado": "abierto",
+   "artefacto": "docs/operations/techos-v99.md",
+   "comando": "python scripts/techos-v99.py --veredicto",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T169",
+   "fase": 20,
+   "titulo": "the seven predictions, one by one, sealed and unopened until now",
+   "estado": "abierto",
+   "artefacto": "examples/predicciones-v99-silicio.json",
+   "comando": "python scripts/predicciones-v99-silicio.py --verifica",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T170",
+   "fase": 20,
+   "titulo": "the census: documents, ADRs, rules, steps, capacity",
+   "estado": "abierto",
+   "artefacto": "docs/operations/censo-v99.md",
+   "comando": "python scripts/censo-v99.py",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T171",
+   "fase": 20,
+   "titulo": "the debt, with its price, and the part that was not paid",
+   "estado": "abierto",
+   "artefacto": "docs/operations/censo-v99.md",
+   "comando": "python scripts/idioma-v99.py",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T172",
+   "fase": 20,
+   "titulo": "the unsimulated hardware, published as what it is",
+   "estado": "abierto",
+   "artefacto": "docs/operations/censo-v99.md",
+   "comando": "python scripts/censo-v99.py --hardware",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T173",
+   "fase": 20,
+   "titulo": "the release decision: minor or patch, and the arithmetic behind it",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0242-release-decision-v99-silicio.md",
+   "comando": "python scripts/check-capacity-delta.py --json",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T174",
+   "fase": 20,
+   "titulo": "the cascada, in the exact order the repository demands",
+   "estado": "abierto",
+   "artefacto": "examples/metrics.json",
+   "comando": "bash scripts/count-tests.sh",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T175",
+   "fase": 20,
+   "titulo": "the gate, once, on the commit, and read to the last step",
+   "estado": "abierto",
+   "artefacto": "docs/verify.md",
+   "comando": "bash scripts/verify.sh",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T176",
+   "fase": 20,
+   "titulo": "what this round did not do, with its reason and its price",
+   "estado": "abierto",
+   "artefacto": "docs/operations/censo-v99.md",
+   "comando": "python scripts/estado-ronda.py --ronda 99",
+   "estimado_h": 0.5
   }
  ],
- "real_h_medido_en_git": null
+ "real_h_medido_en_git": null,
+ "silicio": {
+  "fases": [
+   10,
+   20
+  ],
+  "tickets": [
+   "T89",
+   "T176"
+  ],
+  "por_que_empieza_en_10": "D99-S1: el libro ya tenia diez fases (0-9) cuando llego la cuarta lectura; las fases 2 a 9 son del idioma y llevan sus siete lotes medidos. El silicio va despues.",
+  "generaciones": 0
+ }
 }
