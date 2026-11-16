@@ -1,0 +1,44 @@
+{
+ "_about": "The GPU route of round 99, closed with its four fields (R150, R174). What this artifact records is a measured blocker, not a plan: the GPU exists, the toolkit does not, and installing it is a machine mutation the round is not authorised to make.",
+ "_generated_by": "written by hand from the T10/T11 probes; verified by scripts/check-rules.py --solo-ruta-con-fecha",
+ "ronda": 99,
+ "ticket": "T18",
+ "rama": "C",
+ "que_es": "el motor con GPU: instalar el CUDA Toolkit, recompilar llama.cpp con -DGGML_CUDA=ON y medir el A/B sobre las mismas 140 tareas",
+ "estado": "bloqueado",
+ "no_es_simulado": "R10: el hardware bloqueado se documenta, no se simula. No hay una sola cifra de GPU en esta ronda porque no hay binario que la produzca.",
+ "evidencia": {
+  "nvidia_smi": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU, 6113 MiB, 621.14",
+  "list_devices": "Available devices:\n  (none)",
+  "version_del_binario": "version: 0.7.0-dev (build 1, commit 19cce69), built with GNU 16.2.0 for Windows AMD64",
+  "nvcc_en_el_path": false,
+  "directorio_del_toolkit_existe": false,
+  "comandos": [
+   "nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader",
+   "\"C:/hecate-engines/llama.cpp/build/bin/llama-server.exe\" --list-devices",
+   "nvcc --version",
+   "Test-Path 'C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA'"
+  ]
+ },
+ "los_cuatro_campos": {
+  "criterio": "el binario responde a --list-devices con algo distinto de `(none)`, y el A/B intercalado sobre las mismas 140 tareas publica un factor CPU a GPU con su resolucion declarada (R126). Mientras --list-devices diga `(none)`, la ruta no ha empezado.",
+  "fecha": "ronda 100. La ruta no se aplaza mas alla: si la ronda 100 no instala el toolkit, la ruta se cierra `falsado` con su tabla y la capacidad se queda donde este.",
+  "que_pasa_si_falla": "el techo del software (71,5603) sigue siendo el limite alcanzable y la compra de hardware --360 USD, 108 USD por punto-- sigue elevada al titular. La capacidad no cruza R38 por la via de la velocidad y se publica que no cruza.",
+  "coste": "una descarga e instalacion del CUDA Toolkit de varios GB, una reconfiguracion de cmake y una recompilacion completa de llama.cpp (decenas de minutos). Es una mutacion de la maquina, con instalador desatendido, y no es del agente."
+ },
+ "por_que_no_se_ejecuta_aqui": "instalar un toolkit de varios GB en la maquina del operador es una mutacion del sistema que el prompt no autoriza. El prompt pide `recompilar con GPU` como ticket (T11) y su propia SECCION 12 espera el motor apagado al abrir. Un agente que instala controladores de GPU sin que se lo pidan ha confundido un ticket con un permiso.",
+ "que_desbloquea": {
+  "throughput": "el unico item de velocidad que la GPU paga sin tocar un token. Estado 0,4136, margen 1,1728 puntos, factor necesario x2,4177 para saturar.",
+  "latencia_p50": "NADA. Esta saturado en 1,0000 con 1298,1 ms contra una meta de 1430,0 ms. Quien espere que la GPU suba la latencia se lleva un cero."
+ },
+ "lo_que_la_ronda_puede_hacer_sin_el_toolkit": {
+  "capacidad_maxima": 70.0492,
+  "como": "cablear la composicion con la base `corroborada+marcador` (15 de 22, neto +0,7792) y ejecutar al menos una generacion para que el veredicto diga `en el binario` y no `enumeracion`",
+  "carencia_medida": {
+   "puntos": 0.8708,
+   "cuenta": "70,92 - (69,27 + 0,7792) = 70,92 - 70,0492 = 0,8708",
+   "por_que_no_se_suma_a_partir_de_los_dos_componentes": "el prompt nombra `0,87 por la base y 0,05 por el coste`, y 0,87 + 0,05 = 0,92, que no es la carencia medida (0,8708). Los dos componentes miden cosas distintas --uno cuenta aciertos que faltan, el otro compara 54,028 tokens contra el umbral 51,03-- y no son aditivos. Se publican por separado y la carencia se publica como la resta ejecutada, no como su suma"
+  },
+  "nota": "70,0492 no cruza 70,92. La ronda no promete el minor: promete saber cual de los tres escenarios es, y es el C."
+ }
+}

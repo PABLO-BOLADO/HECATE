@@ -2665,7 +2665,7 @@
     },
     {
       "ruta": "docs/operations/desacuerdo-p99.md",
-      "sha256": "569e65a34bada437c913a8667541d2fd2cdf52378589a74d9b748967a8ec828a",
+      "sha256": "0353daa2acd0a8be4d345a4ba34fd9b639ad5b5edddc18747c5965d9afec470b",
       "cubo": 34
     },
     {
@@ -4445,7 +4445,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "763944fdf63a30b8a892a44ac1e2e1db02815c4405f0890f74f23aae68a66dd4",
+      "sha256": "33e7b90f08913d2aa1b7bf10480e784baaa0bd555b5e36a6808df2ff3e799dd3",
       "cubo": 28
     },
     {
