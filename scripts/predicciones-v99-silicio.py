@@ -98,11 +98,20 @@ def verifica() -> int:
 
 
 def sella() -> int:
-    """Write the hash of the current body into the artifact."""
+    """Write the hash of the current body into the artifact.
+
+    # Why `newline="\n"`
+
+    `Path.write_text` translates `\n` to `os.linesep`, so on Windows this function used to write
+    CRLF while `.gitattributes` forces LF in the blob. The document then showed as modified the
+    moment it was sealed, and a gate that hashes the file would accuse a document nobody touched.
+    The end of line is not content, and this function no longer pretends it is.
+    """
     datos = json.loads(SELLADO.read_text(encoding="utf-8"))
     datos["serializacion"] = SERIALIZACION
     datos["sha256_del_cuerpo"] = _sellar(datos["cuerpo"])
-    SELLADO.write_text(json.dumps(datos, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    with SELLADO.open("w", encoding="utf-8", newline="\n") as salida:
+        salida.write(json.dumps(datos, indent=1, ensure_ascii=False) + "\n")
     print(f"  . sellado {datos['sha256_del_cuerpo']}")
     return 0
 
