@@ -23,7 +23,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use mesh_profiler::{FieldSource, NodeCapabilityProfile};
+use mesh_profiler::NodeCapabilityProfile;
 use mesh_worker_net::BackendKind;
 
 /// VRAM a partir de la cual el *batching* continuo de `vLLM` compensa.
@@ -144,8 +144,7 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::*;
-    use FieldSource;
-    use mesh_profiler::StorageKind;
+    use mesh_profiler::{FieldSource, StorageKind};
 
     /// Un perfil con la NPU **confirmada**: el campo se ha promovido a `Detected`.
     ///
