@@ -78,9 +78,9 @@ def _cuenta(texto: str) -> int:
 
 
 def _pendiente(texto: str) -> int:
-    """The `al abrir` cell of the `pendiente` row: today's truth, not the round's promise."""
+    """The `at open` cell of the pending row: today's truth, not the round's promise."""
     for celdas in _filas(texto):
-        if celdas and celdas[0].lower() == "pendiente" and len(celdas) >= 2:
+        if celdas and celdas[0].lower() in {"pendiente", "pending"} and len(celdas) >= 2:
             valor = _a_entero(celdas[1])
             if valor is not None:
                 return valor
@@ -91,7 +91,7 @@ def _deuda(texto: str, total_declarado: int) -> dict[str, int]:
     """The inherited debt: the `deuda` row, which carries two numbers (invoked and accounted)."""
     invocada = rendida = 0
     for celdas in _filas(texto):
-        if len(celdas) < 3 or celdas[0].lower() != "deuda":
+        if len(celdas) < 3 or celdas[0].lower() not in {"deuda", "debt"}:
             continue
         primera, segunda = _a_entero(celdas[1]), _a_entero(celdas[2])
         if primera is not None and segunda is not None:

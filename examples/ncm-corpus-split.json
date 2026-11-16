@@ -2645,7 +2645,7 @@
     },
     {
       "ruta": "docs/operations/desacuerdo-p99.md",
-      "sha256": "9e663e8e51a9bf045285a4b511548a19fa9abefd936c011efcba3dd9e7e769fc",
+      "sha256": "569e65a34bada437c913a8667541d2fd2cdf52378589a74d9b748967a8ec828a",
       "cubo": 34
     },
     {
@@ -3595,7 +3595,7 @@
     },
     {
       "ruta": "docs/operations/presupuesto-v99.md",
-      "sha256": "f17287168e623aee11c25f5689fb1bb42b4195e660945bd1355a7410dac97b3c",
+      "sha256": "9595f98fbcdd6283bc37a6bfb9f9b9215583efbd0915ce9483a66dcce243220b",
       "cubo": 56
     },
     {
@@ -3860,7 +3860,7 @@
     },
     {
       "ruta": "docs/operations/prompt99-baseline.md",
-      "sha256": "bd5ab54fc46c8153afee57b9f13b64495acd6bca177d58ffbfc24b6b4b249f7c",
+      "sha256": "f714aa9509b20574135a0c1f2441ea0a30c2ab70975defafc38d6e351478b48f",
       "cubo": 53
     },
     {

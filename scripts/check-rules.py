@@ -4528,7 +4528,11 @@ def regla_124_presupuesto_generacion() -> bool:
         celdas = [c.strip().replace("*", "") for c in linea.strip().strip("|").split("|")]
         if len(celdas) < 2:
             continue
-        if "total" in celdas[0].lower():
+        # La fila `total` se reconoce por **prefijo**, no por subcadena. Con `in`, una fila
+        # etiquetada `by declared total` --una lectura de la deuda, no un total-- contaba como fila
+        # `total` y disparaba el guard de ambiguedad de D99-12 (ronda 99). El prefijo acepta
+        # `total`, `total gen` y `total de la ronda`, y rechaza la que solo lo menciona.
+        if celdas[0].lower().startswith("total"):
             # La primera fila `total` manda y **no se sobrescribe**: la version anterior seguia el
             # bucle despues de leerla, asi que la ultima fila `total` del documento ganaba. Un
             # presupuesto con dos filas `total` --una de lo declarado y otra de la deuda heredada--

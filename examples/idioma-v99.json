@@ -41,10 +41,10 @@
  "censo": {
   "md_versionados_medidos": 1008,
   "documentos_sin_secuencias": 65,
-  "documentos_por_encima_del_umbral": 943,
-  "documentos_sin_tildes": 72,
-  "palabras_totales": 816269,
-  "palabras_por_encima_del_umbral": 756932
+  "documentos_por_encima_del_umbral": 942,
+  "documentos_sin_tildes": 73,
+  "palabras_totales": 818030,
+  "palabras_por_encima_del_umbral": 753305
  },
  "dos_denominadores": {
   "censo_md_versionados": 1008,
@@ -85,13 +85,6 @@
     "secuencias": 1,
     "ratio": 0.001024,
     "tildes_por_100_palabras": 0.0
-   },
-   {
-    "documento": "docs/operations/desacuerdo-p99.md",
-    "palabras": 3627,
-    "secuencias": 4,
-    "ratio": 0.001103,
-    "tildes_por_100_palabras": 0.331
    },
    {
     "documento": "docs/adr/0219-publishing-in-english.md",
@@ -6667,14 +6660,14 @@
     "tildes_por_100_palabras": 7.33
    }
   ],
-  "cuantos": 943,
-  "sellado": "d0ad37cd0a52f00106012628d39b81e43d444a267f60d114f46a26d2c551f6b1",
+  "cuantos": 942,
+  "sellado": "d15c659ee81247bd510426b032dbb02f4826c4269e67d5a6fda341119da28cff",
   "no_puede_crecer": true
  },
  "deuda": {
-  "documentos": 943,
-  "palabras": 756932,
-  "horas_a_2000_palabras_hora": 378.5,
+  "documentos": 942,
+  "palabras": 753305,
+  "horas_a_2000_palabras_hora": 376.7,
   "que_se_hace": "un lote por ronda (T85 cierra el censo despues del ultimo `.md`)"
  }
 }

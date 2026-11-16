@@ -580,6 +580,92 @@ $ grep -oE 'regla_con_hueco +[a-z0-9-]+' scripts/verify.sh | sort -u | wc -l
 **58 is the floor.** Every phase of this round re-runs that command and publishes it; a value below 58
 means a check was lost in a translation and R182 did not govern.
 
+## 12 bis · D99-L9 · the guard added in D99-12 matched by substring, and caught a reading
+
+Part I's **D99-12** taught R124 to take the *first* `total` row and to fail on more than one. Writing
+this round's budget exercised it immediately, and it failed on a row that is not a total:
+
+```text
+$ python scripts/check-rules.py --solo-presupuesto-generacion
+  x regla 124: el presupuesto tiene mas de una fila `total` y no se sabe cual manda
+      2 filas `total`: la de lo declarado y la de la deuda no pueden llamarse igual
+```
+
+The second row was `| **by declared total** | 420 − 282 = 138 | 200 | **338** |`, which is **a reading
+of the inherited debt**, not a total of the round. The check matched `"total" in celda`, a substring
+test, so `by declared total` counted as a total row.
+
+**Fixed by matching a prefix, not a substring**: `celdas[0].lower().startswith("total")`. That still
+accepts `| **total** |` (round 88's document, verified: one row, 360) and `| total gen |`, and it
+rejects a row that merely *mentions* the word. After the fix:
+
+```text
+$ python scripts/check-rules.py --solo-presupuesto-generacion
+  . presupuesto: 0 generaciones declaradas (limite 500)
+```
+
+**0 is this round's declaration**, and it is the right number twice over: the round translates, and
+translating does not call a model (R138).
+
+The lesson is the round's own: **a guard written to catch one ambiguity introduced a second**. The
+first was which `total` row wins; the second was what counts as one. Both were silent, and both would
+have read a real number as the wrong one — the first said 520 where the document said 480, the second
+said "ambiguous" where the document was unambiguous. Neither was caught by a green exit code; both by
+reading the *output*.
+
+## 12 ter · D99-L10 · translating the budget's headers turned R124 red, which is R182's whole reason
+
+While writing this round's budget I translated its table headers to English — `generaciones` →
+`generations`, `celulas` → `cells`, `estimado`/`real` → `estimated_min`/`actual_min` — and R124 went
+red inside the same minute:
+
+```text
+$ python scripts/check-rules.py --solo-presupuesto-generacion
+  x regla 124: el presupuesto no tiene sus columnas
+      celulas
+      estimado
+      real
+```
+
+**That is the defect the prompt's section 0.1 describes, reproduced on the first document.** R124
+looks for four words and one of them moved. And it is the **benign** outcome: the check went _red*. The
+dangerous outcome is the other one — a literal the gate *greps for a failure condition* that is
+translated stops being found, and the failure condition never fires. The gate stays green and blind.
+
+**The fix is the prompt's own rule, not a wider check.** Section 3.6 puts *"los literales que la
+puerta greppea"* in the list of things that are **not translated**, next to the generation contract and
+the JSON keys. `generaciones`, `celulas`, `estimado` and `real` are exactly that, so they stay Spanish
+inside an English document, and the document says so in a note above the table so the next translator
+does not undo it.
+
+**The round's own checker learned both spellings** for the two labels it reads and no rule reads
+(`pendiente`, `deuda`), because those are its own vocabulary, not the gate's.
+
+**What this proves about the round's premise.** D99-L1 said R178 already sees everything. This row adds
+the other half: the risk the prompt is worried about is **real**, and it is not "the check does not
+look" — it is "the check looks for a string that a translation can move". R182 is therefore necessary,
+and the case for it is now measured rather than argued.
+
+## 12 quater · D99-L11 · the round's first translation was its own budget, and the census noticed
+
+The census went from **943** documents above the threshold to **942** in one commit, without anybody
+claiming a translation. The cause is the same document: `docs/operations/presupuesto-v99.md` was
+written half in Spanish (`ratio 0,00142`, one sequence in 704 words) and R178 flagged it as **new
+debt** the moment it was committed:
+
+```text
+$ python scripts/check-rules.py --solo-idioma-vocabulario
+  x regla 178: ... `docs/operations/presupuesto-v99.md` esta por encima del umbral y no estaba en el
+    baseline: deuda de traduccion nueva (R178.4); escribelo en ingles o traducelo
+```
+
+**R178 caught a document created minutes earlier.** That is the strongest available evidence for
+D99-L1: the control is not looking at two documents, it is looking at all of them. The prompt's
+sentence *"los otros 941 no se abren nunca"* is refuted by the check catching document number 944.
+
+**The debt fell by one because the round paid one**, and the honest bookkeeping is to say so rather
+than to report 943 as if nothing had moved.
+
 ## 13 · What this part does not change
 
 - **The shot.** The round pays debt, not capacity. Capacity opens at **69,27**, closes at **69,27**, and

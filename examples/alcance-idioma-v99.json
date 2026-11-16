@@ -1,0 +1,130 @@
+{
+ "_about": "Cuantos documentos abre cada control de idioma, medido y no citado (T9, T10, T15, R180). Generado por scripts/alcance-idioma-v99.py; no editar a mano.",
+ "_generated_by": "scripts/alcance-idioma-v99.py --mide",
+ "ronda": 99,
+ "fase": 1,
+ "generaciones": 0,
+ "medido": true,
+ "por_que_cero_generaciones": "recorre `git ls-files` y aplica el detector; no genera",
+ "checks": {
+  "R170": {
+   "artefacto": "examples/traduccion-v96.json",
+   "existe": true,
+   "lotes_declarados": 6,
+   "documentos": [
+    "docs/vision.md"
+   ],
+   "abre": 1,
+   "por_que_este_artefacto": "`_doc_de_la_ronda('examples/traduccion-v{r}.json', 'examples/traduccion-v96.json')`: `traduccion-v99.json` no existe, asi que la regla retrocede a la 96 (D99-L2)",
+   "censo_que_publica": {
+    "md_versionados": 920,
+    "con_caracteres_espanoles": 902,
+    "palabras": 944991,
+    "comando": "git ls-files docs | *.md  +  regex [áéíóúüñ¿¡] sobre el contenido",
+    "horas_a_2000_palabras_por_hora": 472.5,
+    "conclusion": "la fase 4 declara 12 h; el censo mide 472 h de traduccion tecnica. No cabe en la ronda y se dice con la cifra delante"
+   },
+   "censo_de_que_ronda": 96
+  },
+  "R178": {
+   "artefacto": "examples/idioma-v98.json",
+   "existe": true,
+   "umbral": 0.0005,
+   "secuencias": 18,
+   "versionados": 1008,
+   "abre": 1008,
+   "por_que": "`_idioma_por_vocabulario()` llama a `_documentos_en_espanol()`, que recorre `git ls-files *.md` entero: la regla NO se limita al baseline (D99-L1)",
+   "por_encima_del_umbral": 942,
+   "nuevos_fuera_del_baseline": 0,
+   "primeros_nuevos": []
+  }
+ },
+ "documentos_abiertos_por_el_check": {
+  "R170": 1,
+  "R178": 1008,
+  "por_que_dos_y_no_uno": "publicar un solo numero para `el control del idioma` repetiria el defecto que el campo existe para cerrar: los dos checks abren conjuntos distintos (R159, R180.1)"
+ },
+ "documentos_declarados_traducidos": {
+  "R170": 1,
+  "por_que": "R170 trabaja sobre lo que el artefacto declara traducido, y hoy declara un documento de la ronda 96 (D99-L2)"
+ },
+ "los_dos_denominadores": {
+  "censo_md_versionados": 1008,
+  "metrics_docs_count": 996,
+  "divergencia": 12,
+  "por_que_no_coinciden": "`docs_count` cuenta `docs/**/*.md`; el censo cuenta todo `.md` versionado. Forzar la igualdad seria elegir el denominador despues de ver el numerador (R176)"
+ },
+ "banderas_unicas": {
+  "unicas": 58,
+  "suelo": 58,
+  "banderas": [
+   "ablacion-nombrada",
+   "activacion-condicional",
+   "adopcion-demostrada",
+   "antiguedad-fuente",
+   "brazo-no-truncado",
+   "cadencia-push",
+   "cifra-unica",
+   "cobertura-denominador",
+   "commit-fase",
+   "composicion-preserva",
+   "concepto-unico",
+   "conclusion-reabierta",
+   "condicion-derivada",
+   "condicion-rampa",
+   "constancia",
+   "consulta-adaptativa",
+   "contrato-coherente",
+   "contrato-de-la-ronda",
+   "contrato-tres-parametros",
+   "contrato-unico",
+   "coste-con-alcance",
+   "cota-inferior",
+   "cuello-con-tabla",
+   "curva-calidad-tokens",
+   "dos-condiciones",
+   "eje-no-invertido",
+   "etiqueta-humana",
+   "formula-efectiva",
+   "fuente-vigente",
+   "fuera-del-repo",
+   "funcion-con-args",
+   "hardware-decision",
+   "hardware-recalculado",
+   "idioma-ingles",
+   "idioma-vocabulario",
+   "instrumento-declarado",
+   "instrumento-del-producto",
+   "item-con-cola",
+   "latencia-rango",
+   "margen-con-unidad",
+   "meta-con-unidad",
+   "neto-del-banco",
+   "orden-fases",
+   "palanca-cableada",
+   "pool-heterogeneo",
+   "presupuesto-generacion",
+   "presupuesto-repartido",
+   "puerta-worktree",
+   "reglas-gobiernan",
+   "resolucion-eje",
+   "ruta-con-fecha",
+   "tablero-ordenado",
+   "techo-recalculado",
+   "techo-tickets",
+   "throughput-con-latencia",
+   "traspaso",
+   "verbosidad-con-nota",
+   "verificacion-celulas"
+  ]
+ },
+ "cumple_r180": {
+  "r178_abre_todo_lo_que_el_repo_tiene": true,
+  "r170_abre_lo_que_declara": true,
+  "ambos_mayor_que_cero": true,
+  "el_campo_existia_antes_de_esta_ronda": false,
+  "que_faltaba_y_que_se_publica": "El MECANISMO de R178 ya abria los 1 008; lo que no existia era el CAMPO que lo publica. R180.1 no se cumple por abrir mas documentos, se cumple por declarar cuantos abre cada check. Este artefacto lo declara por primera vez (D99-L1).",
+  "lo_que_sigue_faltando": "R170 abre 1, y lo abre de `traduccion-v96.json`: su censo es de la ronda 96 (D99-L2, D99-L3). Eso no lo arregla R180, lo arregla un `traduccion-v99.json`."
+ },
+ "sello": "2fa1ddd549566733a507d8b5f0dd84eb72fe35fe2417b73b36942db7551e1440"
+}
