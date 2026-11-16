@@ -437,3 +437,175 @@ python -c "import json;d=json.load(open('rounds/v97/ledger.json'));print(d['pres
 python -c "import json;d=json.load(open('rounds/v98/ledger.json'));print(d['presupuesto_declarado'],d['generaciones_declaradas_total'],d['generaciones_ejecutadas_total'])"
 python scripts/check-rules.py --solo-presupuesto-generacion
 ```
+
+---
+
+# Part II · The second reading of prompt 99 — the language round
+
+> **This part exists because prompt 99 was issued twice with two different shots.** The first asked to
+> turn the engine on with the GPU; this one asks to pay the translation debt and to make the language
+> control see the repository. The prompt itself replaces the earlier round (§3.5, *"El estado de la
+> ronda 99 que esta ronda sustituye"*), so both readings are kept: the twelve rows above are about
+> **the tree**, they are still true, and §3.5 and §5.3 of this prompt cite several of them by name.
+>
+> **Written before a single line of this round is touched**, on **2026-11-16**, from
+> `HEAD` = **`565a790`**, clean tree, capacity **69,27**.
+>
+> Numbering: `D99-L*` for the language round, so that no row of Part I is renumbered and the record
+> keeps the fact that there were two designs called prompt 99.
+
+## 9 · Summary of this part
+
+**Eight disagreements. One of them is the round's central finding turned inside out, and it is the one
+that decides what T9–T16 have to build.**
+
+| # | what | the prompt says | the tree says | class |
+| ---: | --- | --- | --- | --- |
+| **D99-L1** | **who does not see the debt** | *"R170 **y R178** leen los documentos que el artefacto declara traducidos, y el artefacto declara **2**"* | **R178 already recalculates all 1 008 documents.** `_idioma_por_vocabulario()` calls `_documentos_en_espanol()`, which runs `git ls-files *.md` and computes the ratio of every file, then flags the new ones. Its own output says *"1008 documentos recalculados ahora, 0 nuevos en espanol"* | **concept (the finding is half right)** |
+| **D99-L2** | how many documents R170 opens | **2** | **1**, and from the wrong round: `examples/traduccion-v99.json` does not exist, so `_doc_de_la_ronda` falls back to **`traduccion-v96.json`**, whose six lotes declare a single translated document (`docs/vision.md`) | **count** |
+| **D99-L3** | R170's census | not mentioned | **stale by three rounds**: it prints *"censo de 902 de 920 documentos (944 991 palabras)"*, the census of round 96, as if it were today's | **defect (stale artifact)** |
+| **D99-L4** | `.md` versionados medidos | **1 006** | **1 008** | **count (the round added two)** |
+| **D99-L5** | words and hours | **813 734** words · **756 177** above · **378,09 h** | **816 269** · **756 932** · **378,5 h** | **count** |
+| **D99-L6** | `docs_count` and the divergence | **993**, divergence **13** | **996**, divergence **12** | **count** |
+| **D99-L7** | documents without sequences / without accents | **63** / **71** | **65** / **72** | **count** |
+| **D99-L8** | the flag count that must not go down | not given | **58** unique flags in `verify.sh` today. The number T15 has to publish and R182.3 has to protect | **missing figure** |
+
+**None of the eight changes the round's shot.** But **D99-L1 changes what T9–T16 must build**, and it
+changes it in the direction that saves the round: R178 does not need a wider opening — it needs the
+**publication** of the number it already computes, which is the `documentos_abiertos_por_el_check`
+field R180 asks for. And it means the defect R170 has is **worse** than the prompt says, because it is
+not only narrow: it is **reading a three-round-old artifact**.
+
+## 10 · D99-L1 · R178 already opens everything; R170 opens one, from round 96
+
+The claim under test is the prompt's H2:
+
+```text
+R170 y R178 leen LOS DOCUMENTOS QUE EL ARTEFACTO DECLARA TRADUCIDOS, y el artefacto declara 2.
+Los otros 941 no se abren nunca.
+```
+
+**For R178 the claim is false.** `_idioma_por_vocabulario()` (line 8467 of `scripts/check-rules.py`)
+reads the sequences and the threshold from `examples/idioma-v98.json`, then calls
+`_documentos_en_espanol()`, which:
+
+1. runs `git ls-files *.md` — **every tracked markdown file**, not a declared list;
+2. strips fenced code blocks and inline code, so that quoting a Spanish console output is not prose;
+3. computes the ratio of each file against the 18 sequences;
+4. flags **`new` = ratio > threshold and not in the baseline**.
+
+Its live output names both numbers, and the second one is the scope:
+
+```text
+$ python scripts/check-rules.py --solo-idioma-vocabulario
+  . regla 178: 992 documentos medidos, 942 por encima del umbral 0.0005 (375.8 h de deuda publicada),
+    58 sin una sola tilde, y la autoprueba en rojo
+    nota: 1008 documentos recalculados ahora, 0 nuevos en espanol
+```
+
+**1 008 recalculated now.** R178 is not blind. What it does **not** do is block on the 943 old ones,
+and that is deliberate and correct under R178.4: *"Un documento del baseline que empeora se avisa, no
+se bloquea"*, because the instrument's resolution (one sequence in 2 000 words) cannot tell a new
+paragraph from a rewrite. Blocking there would leave the gate red for 943 documents forever, which is
+the same trap R124's ceiling has.
+
+**For R170 the claim is right in kind and wrong in number and in round.** `_idioma_ingles()` reads
+`examples/traduccion-v{r}.json`, and `_doc_de_la_ronda` resolves `traduccion-v99.json` first. That file
+does not exist, so it falls back to `traduccion-v96.json`:
+
+```text
+$ python -c "import json;d=json.load(open('examples/traduccion-v96.json'));
+             print(sum(len(l.get('documentos_traducidos') or []) for l in d['lotes']))"
+1
+```
+
+```text
+$ python scripts/check-rules.py --solo-idioma-ingles
+  . regla 170: censo de 902 de 920 documentos (944991 palabras); 1 traducidos sin prosa en
+    espanol; 6 lotes declarados
+```
+
+**1 document, and a census of 902 of 920 that belongs to round 96.** R170's prose check iterates
+`traducidos` and for each one calls `_problemas_de_la_prosa()`. Everything else in the repository is
+never opened by it. So the narrowness the prompt describes is **real for R170**, and it is compounded
+by a stale artifact nobody noticed because R170 resolves through a fallback that was designed for
+"this round has not written its artifact yet" and has now been silently true for three rounds.
+
+**What this changes in the plan.** T9–T16 were written to widen a check that already sees everything
+and to publish a number nobody computes. The corrected reading:
+
+- **T10's field** `documentos_abiertos_por_el_check` is still exactly right, and it now has **two**
+  values to publish, one per check: R170 computes **1**, R178 computes **1 008**. Publishing a single
+  number for "the language control" would repeat the defect the field exists to fix.
+- **T11's sealed baseline over the 1 008** is a **re-seal of what R178 already does**, not new
+  machinery: the baseline exists, is sealed, and recomputes. What is missing is that its size travels
+  in the artifact (`documentos_abiertos_por_el_check = 1008`) instead of only in a `print`.
+- **T9's "el alcance actual, medido"** must therefore report **1 and 1 008**, not "2".
+- **R170's real defect is D99-L3**, and it is worse than a narrow scope: an artifact from round 96
+  answers for round 99. Fixing the scope without fixing the artifact would widen the wrong census.
+
+## 11 · D99-L4 to D99-L7 · the counts, and why they moved
+
+`HEAD` is `565a790`, the phase 0 of this same round, and that commit **added five documents**
+(`desacuerdo-p99.md`, `prompt99-baseline.md`, `presupuesto-v99.md`, and the census and status files the
+cascade rewrites). Every count that depends on the number of files therefore moved, and the honest
+thing is to publish the movement rather than to edit the prompt's figures back.
+
+| figure | the prompt | the tree | why |
+| --- | ---: | ---: | --- |
+| `.md` versionados medidos | 1 006 | **1 008** | two new `.md` landed in phase 0 |
+| `docs_count` (`docs/**/*.md`) | 993 | **996** | three new documents under `docs/` |
+| divergence between the two denominators | 13 | **12** | the new files were not all under `docs/` |
+| words total | 813 734 | **816 269** | the new documents are words |
+| words above threshold | 756 177 | **756 932** | same |
+| hours of debt at 2 000 w/h | 378,09 | **378,5** | `756 932 / 2 000` |
+| without any sequence | 63 | **65** | two new documents are in English |
+| without a single accent | 71 | **72** | one new document has no accent |
+
+**The divergence between the two denominators is the point of T3 and it is not a defect.** `docs_count`
+counts `docs/**/*.md`; the census counts every tracked `.md`. Forcing them equal would be choosing the
+denominator after seeing the numerator (R176), which is the defect round 80 paid for. **T3 publishes
+both, their difference, and the reason — and does not reconcile them.**
+
+## 12 · D99-L8 · the flag count, which the prompt asks to publish and does not supply
+
+R182.3 and T15 both say the unique-flag count *"no baja"* and neither gives the number to compare
+against. Measured now, so the round has a floor:
+
+```text
+$ grep -oE 'regla_con_hueco +[a-z0-9-]+' scripts/verify.sh | sort -u | wc -l
+58
+```
+
+**58 is the floor.** Every phase of this round re-runs that command and publishes it; a value below 58
+means a check was lost in a translation and R182 did not govern.
+
+## 13 · What this part does not change
+
+- **The shot.** The round pays debt, not capacity. Capacity opens at **69,27**, closes at **69,27**, and
+  Δ is **+0,00** — published at §2.2 of the prompt, before any work.
+- **R38 stays 70,92** and the round stays **1,65 short**.
+- **Part I stays true.** D99-1 (the GPU exists, the binary does not see it), D99-3 (0,4136 governs,
+  margin 1,1728), D99-8 and D99-11/D99-12 (R124 now reads this round and prints 480) are cited by this
+  prompt's §5.3 and §3.5 and none of them is re-litigated here.
+- **Nothing is re-measured** (R14). Where an artifact does not exist or belongs to an older round —
+  R170's census, `traduccion-v99.json` — this part says so instead of filling the hole.
+
+## 14 · The commands of this part
+
+```bash
+# D99-L1: what each check actually opens
+python scripts/check-rules.py --solo-idioma-vocabulario   # prints "1008 documentos recalculados"
+python scripts/check-rules.py --solo-idioma-ingles        # prints "1 traducidos"; censo de 902 de 920
+
+# D99-L2 and D99-L3: the artifact R170 resolves to, and its size
+ls examples/traduccion-v9*.json
+python -c "import json;d=json.load(open('examples/traduccion-v96.json'));print(sum(len(l.get('documentos_traducidos') or []) for l in d['lotes']))"
+
+# D99-L4 to D99-L7: the two denominators and the words
+python scripts/idioma-v99.py --censo
+python -c "import json;print(json.load(open('examples/metrics.json'))['docs_count'])"
+
+# D99-L8: the floor
+grep -oE 'regla_con_hueco +[a-z0-9-]+' scripts/verify.sh | sort -u | wc -l
+```
