@@ -1,4 +1,4 @@
-# Capacidad demostrada: 69,27 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 70,44 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,7 +12,33 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 69.27**
+**CAPACIDAD: 70.44**
+
+> **La ronda 99 sube 1,17 puntos, de 69,27 a 70,44, y sube encendiendo hardware por primera vez.**
+> El binario con CUDA contesta `--list-devices` con `CUDA0: NVIDIA RTX PRO 500 Blackwell
+> Generation Laptop GPU (6085 MiB, 5050 MiB free)` donde el de CPU contestaba `(none)`, y sobre
+> las mismas 140 tareas hace **10,4945×** lo que hace en CPU (18,18 → 190,80 tok/s, medianas de
+> cinco corridas alternadas). El ítem `throughput` pasa de **0,4136** a **1,0000**: peso 0,02,
+> **+1,1728 puntos**, y son los 1,17 que la fórmula decía que pagaría. `latencia_p50` **no se movió
+> y no podía**: ya estaba en 1,0000 (1 298,1 ms contra una meta de 1 430,0), y D99-S4 lo predijo
+> antes de medir — las dos lecturas comparten denominador, así que un acelerón mueve las dos y la
+> que no tenía sitio se quedó quieta. **Una palanca, no dos.**
+>
+> **R38 no se paga: 70,44 contra 70,92, faltan 0,48.** Los 0,48 son de la composición y la
+> composición no se puede cablear, por tres puertas cerradas y cada una con su cifra. La que
+> cruzará el objetivo es `corroborada+marcador` — 15 de 22, +0,7792, **71,2192**, con 0,30 de
+> margen — y **destruye 7 de los 11 aciertos que las células ya tenían** (`preserva_los_aciertos`
+> 0,3636): R172 lo prohíbe con esas palabras. La única que preserva los 11 es `confianza+marcador`
+> — 20 de 22, cero destruidos, +2,1453, **72,5853** — y no se cablea porque el contrato no
+> transporta la confianza. Añadir ese campo **es una ronda**, y el documento lo dice en vez de
+> empezarla a la mitad. El veredicto completo, con las cinco estrategias y sus cuatro cifras, está
+> en [`silicio-v99.md`](silicio-v99.md).
+>
+> **El umbral de 19 victorias de la ronda 98 no es la condición que ata, y decirlo importa.** La
+> ronda 98 rechazó `corroborada` por sacar 15 contra un umbral de 19, y ese umbral era del coste
+> condicional. La condición que de verdad lo prohíbe es la **preservación**, y ningún recuento de
+> victorias la levanta: ganar 15 de 22 destruyendo 7 de los 11 que ya se acertaban es cambiar
+> aciertos por otros aciertos, no añadirlos.
 
 > **Round 98 does not move the figure either: 69,27 → 69,27, Δ +0,00, and both causes are named.**
 > The round tried two software levers and both are published with their tables. **Phase 3** measured
