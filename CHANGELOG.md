@@ -7,6 +7,55 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.17] - 2026-11-16
+
+### The cell squeezes its own silicon, and the silicon is measured before it is believed
+
+**Capacity 69,27 → 70,44 (+1,17)** and **there is no minor**: R38 asks for **+2,00** of *system* and
+the round is **0,83 short** of the threshold and **0,48 short** of the objective
+([ADR 0242](docs/adr/0242-release-decision-v99-silicio.md)).
+
+**For the first time in this project the engine uses the card.** `llama.cpp` was built with
+`GGML_CUDA=ON` and `CMAKE_CUDA_ARCHITECTURES=120`, and the binary now answers what it could not:
+
+```text
+Available devices:
+  CUDA0: NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU (6085 MiB, 5050 MiB free)
+```
+
+The A/B is **interleaved, five runs per arm, same model, same 140 tasks, `temperature = 0`**:
+**18,2267 tok/s on CPU against 192,4766 on the card, a factor of 10,4945**. The `throughput` item
+needed **2,4176×** to saturate; it saturated, and it paid its full **1,1728 points**.
+
+- **P1 holds, P2 holds, P3 holds, P4 is falsified as wireable, P6 is half falsified.**
+- **The composition cannot be paid, and the rule that forbids it is right.** `corroborada+marcador`
+  would take capacity to **71,2192** — it would pay R38 with 0,30 to spare — and it does it by
+  **destroying 7 of the 11** tasks the cells already got right. A capacity bought by destroying seven
+  correct answers is not capacity (R172).
+- **The only strategy that preserves every hit is not wireable**: `confianza+marcador`, 20 of 22, zero
+  destroyed, capacity **72,5853**, and `CompletionResponse` does not carry a confidence. It is a round,
+  not a ticket.
+- **`latencia_p50` did not move, and could not**: it was already saturated at 1,0000 against its
+  1 430 ms target. One speedup, one item — the round said so before measuring and it was right.
+
+**The NPU is present, detectable and not measurable.** `Intel(R) AI Boost` answers
+`Get-PnpDevice -Class ComputeAccelerator`, and there is no OpenVINO, no vendor API and **no detection
+path anywhere in the tree**: the only writer of `npu_tops` marks it `Declared` by construction. R188
+is written with its exception named instead of deleting `BackendKind::Mlc` — leaving a branch
+unreachable and an assertion red is not a rule, it is a deletion.
+
+**Five new rules, and the gate goes from 161 steps to 165** (160 without Rust, 158 without Python, 153
+with neither): R184 a declared backend is named as declared · R185 a verdict carries its instrument ·
+R186 the gate's four numbers travel together · R187 the frame's bytes are declared · R188 a `Declared`
+capability does not route.
+
+**The round also found six of its own tickets lying**: they were `closed` while citing an artefact that
+does not exist, three of them inventing a script that was never written. The book of works is **split
+in two** because it declared 176 tickets against a ceiling of 90
+([ADR 0243](docs/adr/0243-the-book-is-split.md)): **the silicon half is the book the gate reads**
+(11 phases, 88 tickets, four closed) and the language half is carried at `siguiente_fase: 2`, unread by
+nobody because `check-constancia.py --libro` runs on it in the preflight.
+
 ## [4.3.16] - 2026-11-16
 
 ### El cerco se hizo bien y la pieza no estaba

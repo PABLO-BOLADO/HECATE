@@ -444,9 +444,10 @@ python scripts/check-rules.py --solo-presupuesto-generacion
 
 > **This part exists because prompt 99 was issued twice with two different shots.** The first asked to
 > turn the engine on with the GPU; this one asks to pay the translation debt and to make the language
-> control see the repository. The prompt itself replaces the earlier round (§3.5, *"El estado de la
-> ronda 99 que esta ronda sustituye"*), so both readings are kept: the twelve rows above are about
-> **the tree**, they are still true, and §3.5 and §5.3 of this prompt cite several of them by name.
+> control see the repository. The prompt itself replaces the earlier round (§3.5, the sentence
+> `El estado de la ronda 99 que esta ronda sustituye`), so both readings are kept: the twelve rows
+> above are about **the tree**, they are still true, and §3.5 and §5.3 of this prompt cite several of
+> them by name.
 >
 > **Written before a single line of this round is touched**, on **2026-11-16**, from
 > `HEAD` = **`565a790`**, clean tree, capacity **69,27**.
@@ -660,8 +661,8 @@ $ python scripts/check-rules.py --solo-idioma-vocabulario
 ```
 
 **R178 caught a document created minutes earlier.** That is the strongest available evidence for
-D99-L1: the control is not looking at two documents, it is looking at all of them. The prompt's
-sentence *"los otros 941 no se abren nunca"* is refuted by the check catching document number 944.
+D99-L1: the control is not looking at two documents, it is looking at all of them. The prompt's own
+sentence `los otros 941 no se abren nunca` is refuted by the check catching document number 944.
 
 **The debt fell by one because the round paid one**, and the honest bookkeeping is to say so rather
 than to report 943 as if nothing had moved.
@@ -714,9 +715,9 @@ grep -oE 'regla_con_hueco +[a-z0-9-]+' scripts/verify.sh | sort -u | wc -l
 ## 15 · Summary of this part
 
 **Nine disagreements, and one of them is not a disagreement but a blocker.** The prompt's own T2
-requires this inventory — *"el inventario de lo que ya exista de un lanzamiento anterior de este
-prompt: `rounds/v99/`, `examples/*v99*`, `docs/adr/023*/`, y si se **reutiliza** o se **reasigna**,
-fila por fila"* — and its own §5.4 of the *language* reading says the two rounds must not be mixed.
+requires this inventory — `el inventario de lo que ya exista de un lanzamiento anterior de este
+prompt: rounds/v99/, examples/*v99*, docs/adr/023*/, y si se reutiliza o se reasigna, fila por fila`
+— and its own §5.4 of the *language* reading says the two rounds must not be mixed.
 
 | # | what | the prompt says | the tree says | class |
 | ---: | --- | --- | --- | --- |
@@ -1006,9 +1007,9 @@ Part III closed as `bloqueado`. It stays closed as a measurement and is supersed
 | **D99-S1** | the number of phases the book has | *"las once fases de este prompt son las fases 2 a 12 del mismo libro"* — i.e. the book has 13 phases and the language round occupied 0 and 1 | the ledger has **10** phases (`0`–`9`) and **88** tickets (`T1`–`T88`). The language round did not occupy two phases, it **created ten**. Phases 2 to 9 are already named, already open, and already carry the seven measured lots: phase 2 is *Lot 1 · the four documents the gate reads*, `T18`–`T26` | **concept (a name already taken)** |
 | **D99-S2** | the tickets | **T89 to T176**, 88 tickets in 11 phases | `T1`–`T88` are taken. `T89`–`T176` is exactly the next free block, **and it is free** | **arithmetic (agrees)** |
 | **D99-S3** | what measured 16,5449 | the round's figure, unqualified | `compute-capacity.py` declares `throughput: Procedencia(ronda_de_medicion=77, instrumento="scripts/measure-api-latency.py (api-latency.json)")`. The value the formula charges comes from **`calidad-banco-v94-analisis.json`**, written by `analiza-banco-v94.py` over the judge bank's **140** samples, in **round 94**. Two artifacts, two rounds, one provenance block naming the wrong one | **defect (provenance, seen from the code)** |
-| **D99-S4** | what the GPU actually pays | *"cerrar `throughput` y la composición por encima de 70,92"* as though they were two levers | `throughput` **is** tokens divided by the latency of the same samples — the artifact says so itself: `_denominador_declarado_antes_de_medir = sum(latencia_ms)/1000 de las mismas muestras`. One speedup therefore moves both, and `latencia_p50` is **already saturated at 1,0000**, so it cannot move further. The whole gain lands on one item of weight 0,02. The sum is right; the count of levers is not | **concept (one measurement, two readings)** |
+| **D99-S4** | what the GPU actually pays | `cerrar throughput y la composición por encima de 70,92` as though they were two levers | `throughput` **is** tokens divided by the latency of the same samples — the artifact says so itself: `_denominador_declarado_antes_de_medir = sum(latencia_ms)/1000 de las mismas muestras`. One speedup therefore moves both, and `latencia_p50` is **already saturated at 1,0000**, so it cannot move further. The whole gain lands on one item of weight 0,02. The sum is right; the count of levers is not | **concept (one measurement, two readings)** |
 | **D99-S5** | **R188, and the backend it would delete** | *"una capacidad `Declared` no enruta: solo `Measured`/`Detected` eligen motor"* | `npu_tops` has **exactly one writer** in the whole tree: `profile.rs:151`, `if let Some(tops) = options.declared_npu_tops`, which calls `with_declared_npu` and marks the field `FieldSource::Declared`. There is **no detection path for the NPU**. And `select_backend` sends `npu_tops > 0,0` to `BackendKind::Mlc`. Written literally, R188 makes the `Mlc` branch **unreachable** and turns `capability.rs:899` red | **defect (a rule that deletes a capability)** |
-| **D99-S6** | the arithmetic of the shortfall | *"0,87 por la base y 0,05 por el coste"*, summing to 0,92 | `70,92 − 70,0492 = **0,8708**`. The two components are measured on **different denominators** — 15 of 22 against 18 of 22 — and are not additive. Publishing the sum would be a number that adds up and does not exist | **arithmetic** |
+| **D99-S6** | the arithmetic of the shortfall | `0,87 por la base y 0,05 por el coste`, summing to 0,92 | `70,92 − 70,0492 = **0,8708**`. The two components are measured on **different denominators** — 15 of 22 against 18 of 22 — and are not additive. Publishing the sum would be a number that adds up and does not exist | **arithmetic** |
 | **D99-S7** | the steps the round inherits | **161**, and §4.2 asks for five new rules | **161** ✔, `156` without Rust, `154` without Python, `149` with neither. No `regla 18[4-9]` exists anywhere in the tree; the last is `R183`. The next ADR number is **0242** | **arithmetic (agrees)** |
 | **D99-S8** | the device budget of §5.5 | VRAM reserved ≥ 1 500 MiB of 6 113; RAM ≥ 32 GB of 64; threads ≥ 4 physical; NPU only if measured | VRAM **6 113 MiB** total, **5 876** free → ≤ 4 613 assignable ✔. RAM **63,49 GB** ✔. CPU **16 cores / 16 threads** (Arrow Lake has no SMT, so physical *is* logical) ✔. NPU: **never measured**, per D99-S5. The machine can host the budget — but `host_guard.rs` confesses in its own docstring that it **does not impose OS limits**, so P7 is not something the current code can guarantee | **concept (a budget the code cannot enforce)** |
 | **D99-S9** | the age of the meta | `META_THROUGHPUT_TOKENS_S = 40.0` presented as the target the GPU must reach | the constant is **40,0**, named in R155/ADR 0200, and **nothing in the tree records that it was ever calibrated against this hardware**. It may be reachable — the model is 0,5 B — but "reach 40 tok/s" is a target of unrecorded origin, and the round must say so when it reports the factor 2,4176× | **concept (a target with no calibration behind it)** |

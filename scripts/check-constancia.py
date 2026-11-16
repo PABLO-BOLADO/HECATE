@@ -164,11 +164,33 @@ def _problemas(datos: dict, *, solo_orden: bool) -> list[str]:
     return problemas
 
 
+def _libro_pedido() -> Path:
+    """El libro que pide `--libro <ruta>`, o el de la ronda mas alta.
+
+    # Por que existe `--libro`
+
+    R132 tiene techo de 90 tickets y obliga a **partir la ronda con ADR**. Un libro partido deja
+    dos: el que lee la puerta (el de la ronda mas alta) y el otro, que sin este flag **nadie
+    abriria** y por tanto no gobernaria nada. Un libro que no se abre es el defecto que R159
+    castiga, aplicado al libro de obra: existe, se versiona, y ninguno de sus campos se comprueba.
+    """
+    for indice, argumento in enumerate(sys.argv[1:]):
+        if argumento == "--libro":
+            siguientes = sys.argv[indice + 2 : indice + 3]
+            if not siguientes:
+                raise SystemExit("--libro necesita una ruta")
+            return (RAIZ / siguientes[0]).resolve()
+        if argumento.startswith("--libro="):
+            return (RAIZ / argumento.split("=", 1)[1]).resolve()
+    return LEDGER
+
+
 def main() -> int:
-    if not LEDGER.is_file():
-        print(f"CONSTANCIA EN ROJO · sin libro de obra: falta {LEDGER.relative_to(RAIZ)}")
+    libro = _libro_pedido()
+    if not libro.is_file():
+        print(f"CONSTANCIA EN ROJO · sin libro de obra: falta {libro.relative_to(RAIZ)}")
         return 1
-    datos = json.loads(LEDGER.read_text(encoding="utf-8"))
+    datos = json.loads(libro.read_text(encoding="utf-8"))
     fases = datos.get("fases") or []
     tickets = datos.get("tickets") or []
     calculada = next((f.get("id") for f in fases if f.get("estado") != "cerrado"), None)
@@ -199,8 +221,8 @@ def main() -> int:
         return 0
     cerradas = [f.get("id") for f in fases if f.get("estado") == "cerrado"]
     print(
-        f"constancia en verde: {len(fases)} fases, {len(tickets)} tickets, "
-        f"cerradas {cerradas or 'ninguna'}, siguiente {calculada}"
+        f"constancia en verde: {libro.parent.name}/{libro.name}, {len(fases)} fases, "
+        f"{len(tickets)} tickets, cerradas {cerradas or 'ninguna'}, siguiente {calculada}"
     )
     return 0
 

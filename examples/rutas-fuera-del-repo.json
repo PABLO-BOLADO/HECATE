@@ -77,6 +77,16 @@
             "prefijo": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA",
             "tipo": "herramienta del sistema",
             "motivo": "la raiz del CUDA toolkit. `scripts/motor-v99.py` la interroga para publicar si el toolkit esta instalado, que es lo que separa `la GPU existe y el motor no la ve` de `no hay GPU` (D99-1). Solo se lee; no se escribe nada dentro."
+        },
+        {
+            "prefijo": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools",
+            "tipo": "herramienta del sistema",
+            "motivo": "el compilador de Visual Studio 2022 BuildTools. `nvcc` **rechaza** MinGW como host compiler y `FindCUDAToolkit` de CMake muere sin el: es la unica razon por la que se instalo, y sin esa ruta no se puede compilar `llama.cpp` con GGML_CUDA en Windows. Tambien es donde viven las BuildCustomizations que el CUDA Toolkit copia a mano."
+        },
+        {
+            "prefijo": "C:/Program Files/Microsoft Visual Studio/2022",
+            "tipo": "herramienta del sistema",
+            "motivo": "la misma instalacion cuando cae en `Program Files` y no en `Program Files (x86)` (pasa con la edicion Community). El script sondea las dos rutas porque la de 64 y la de 32 bits no se distinguen desde CMake."
         }
     ],
     "lo_que_no_hace": [

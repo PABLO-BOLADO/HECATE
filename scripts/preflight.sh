@@ -16,6 +16,10 @@
 #   check-rules.py      -> las 127 reglas, sin el resto del gate
 #   check_metrics.py    -> la documentacion dice las mismas cifras que el arbol
 #   audit-tickets.py    -> cero huerfanos: cada ticket tiene su comando
+#   check-constancia.py --libro ... -> el SEGUNDO libro de la ronda 99 (ADR 0243). R132 parte la
+#                          ronda cuando pasa de 90 tickets, y la puerta solo abre el libro de la
+#                          ronda mas alta: sin esta linea el del idioma se versiona y no lo lee
+#                          nadie, que es el defecto de R159 aplicado al libro de obra.
 #
 # # Lo que NO comprueba, y se dice
 #
@@ -82,6 +86,11 @@ if [[ "$RAPIDO" == "0" ]]; then
   paso "check-rules.py"      "$PY" scripts/check-rules.py
   paso "check_metrics.py"    "$PY" scripts/check_metrics.py
   paso "audit-tickets.py"    "$PY" scripts/audit-tickets.py
+  # El segundo libro solo si existe: una ronda con un unico libro no tiene por que inventarlo.
+  if [[ -f rounds/v99/ledger-idioma.json ]]; then
+    paso "constancia (2. libro)" "$PY" scripts/check-constancia.py \
+      --libro rounds/v99/ledger-idioma.json
+  fi
 fi
 
 TOTAL="$(ms_de "$T0")"

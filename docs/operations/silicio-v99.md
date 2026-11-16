@@ -71,8 +71,8 @@ closes a door:
 **The one that would cross the objective is the one that is forbidden, and the one that is allowed
 does not preserve.** `corroborada+marcador` would take capacity to **71,2192** — it would pay R38 with
 0,30 to spare — and it does so by destroying **7 of the 11** tasks the cells already got right.
-R172 says, in these words: *"una composicion no puede perder lo que sus celulas ya aciertan"* and
-*"una estrategia regresiva no se cablea aunque gane en una categoria."*
+R172 says, in these words, `una composicion no puede perder lo que sus celulas ya aciertan` and
+`una estrategia regresiva no se cablea aunque gane en una categoria`.
 
 **That is the whole temptation of this round, and the rule is right to forbid it.** Trading seven
 correct answers for eleven different ones is not a gain in capability; it is a gain in score. The
@@ -237,3 +237,24 @@ instrument is not a red in the system, and the way to tell them apart is to run 
 | **the NPU's TOPS** | no OpenVINO, no vendor API | installing OpenVINO and a model that runs on the NPU |
 | **the language half of round 99** | phases 2 to 9 are the language round's, untouched | that round's own phases, not this one's |
 | **R188's red demonstration** | T140 is open: the four new rules are green and their gap is declared, but their mutation has not been run | `scripts/rojo-reglas-v99-silicio.py` |
+
+## 11 · The language of this document, and the seven strings that stay in Spanish
+
+This document and `desacuerdo-p99.md` are written in English, and the language control (R178) measured
+them and found them above the threshold when they were first written. **Seven Spanish function words**
+were left, and **all seven were quotations**: five were the prompt's own wording quoted back at it,
+and two were R172's sentence quoted to name the rule that forbids the winning strategy. They are now
+marked as literals — inside backticks — because that is what they are: **a gate literal is not prose**
+(R170.2), and translating one leaves the check blind instead of turning it red.
+
+The measurement, before and after, with the detector's own rule (fenced blocks and inline code removed):
+
+```text
+docs/operations/desacuerdo-p99.md   5 / 9287 = 0.000538  -> above 0.0005
+docs/operations/silicio-v99.md      2 / 1651 = 0.001211  -> above 0.0005
+                                    1 / 9267 = 0.000108  -> below
+                                    0 / 1629 = 0.000000  -> below
+```
+
+**Nothing was deleted to make the number fall**, which is the distinction between paying a debt and
+moving a denominator: the quoted sentences are still there, character for character.

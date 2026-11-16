@@ -1,32 +1,34 @@
 {
  "ronda": 99,
  "base": "v4.3.16",
- "disparo": "el idioma de publicacion: que el control abra lo que el repo tiene, no lo que un artefacto declara",
- "tickets_declarados": 176,
- "fases_declaradas": 21,
+ "disparo": "la celula exprime su propio silicio, y el silicio se mide antes de creerlo",
+ "tickets_declarados": 88,
+ "fases_declaradas": 11,
  "reparto_declarado_en_el_prompt": [
   8,
-  9,
-  9,
+  6,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
   10,
-  9,
-  9,
-  8,
-  8,
-  7,
-  11
+  8
  ],
  "reparto_contado_en_el_libro": [
   8,
-  9,
-  9,
+  6,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
   10,
-  9,
-  9,
-  8,
-  8,
-  7,
-  11
+  8
  ],
  "presupuesto_declarado": 0,
  "generaciones_por_fase": 0,
@@ -35,230 +37,12 @@
  "nota_de_generaciones": "Traducir no genera: la ronda declara 0 generaciones (R138 exige declararlo). Las 520 pendientes de las rondas 97 y 98 se retiran con ADR 0239, porque R124 prohibe abrir la ronda 100 por encima de 500 y esta ronda no las necesita. Ver presupuesto-v99.md.",
  "nota_de_estados": "El estado de un ticket se deriva de su acto: `cerrado` cuando su artefacto existe y su comando pasa. La fase se cierra cuando todos sus tickets lo estan.",
  "nota_de_comandos": "Cada ticket lleva el comando que lo verifica. Un ticket sin comando no existe (R29).",
- "nota_de_conteo": "88 tickets, techo 90 (R25). El reparto contado coincide con el declarado: 8+9+9+10+9+9+8+8+7+11 = 88.",
- "nota_de_horas": "86,0 h declaradas: 8+7+8+13+11+10+7+8+6+8. El tiempo real de las ultimas rondas fue ~1/4,5 del estimado; se publica el real al cerrar.",
- "est_h_suma_de_las_cabeceras": 86.0,
- "siguiente_fase": 10,
+ "nota_de_conteo": "88 tickets en 11 fases, techo 90 (R132). El reparto contado coincide con el declarado.",
+ "nota_de_horas": "`real_h` de una fase cerrada es el reloj de git entre el ultimo commit de la fase anterior y el de esta, sin techo porque ninguna pasa de 3 h. **La fase 11 no contiene su propio coste**: instalar CUDA Toolkit, VS BuildTools, CMake y compilar `llama.cpp` no produce commits, asi que el reloj mide 0,16 h y el tiempo de pared no esta en el instrumento. Se publica asi en vez de inventarlo.",
+ "est_h_suma_de_las_cabeceras": 88.0,
+ "siguiente_fase": 14,
  "cerrada": false,
  "fases": [
-  {
-   "id": 0,
-   "titulo": "Phase 0 · Baseline, the two denominators and the sealed predictions",
-   "tickets": [
-    "T1",
-    "T2",
-    "T3",
-    "T4",
-    "T5",
-    "T6",
-    "T7",
-    "T8"
-   ],
-   "estado": "cerrado",
-   "artefacto": "docs/operations/desacuerdo-p99.md",
-   "verificado_con": "python scripts/check-fase.py 0",
-   "est_h": 8.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": "b4d35ca"
-  },
-  {
-   "id": 1,
-   "titulo": "Phase 1 · That the control sees 1006 and not 2",
-   "tickets": [
-    "T9",
-    "T10",
-    "T11",
-    "T12",
-    "T13",
-    "T14",
-    "T15",
-    "T16",
-    "T17"
-   ],
-   "estado": "cerrado",
-   "artefacto": "examples/alcance-idioma-v99.json",
-   "verificado_con": "python scripts/check-fase.py 1",
-   "est_h": 7.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": null
-  },
-  {
-   "id": 2,
-   "titulo": "Phase 2 · Lot 1 · the four documents the gate reads by template",
-   "tickets": [
-    "T18",
-    "T19",
-    "T20",
-    "T21",
-    "T22",
-    "T23",
-    "T24",
-    "T25",
-    "T26"
-   ],
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "verificado_con": "python scripts/check-fase.py 2",
-   "est_h": 8.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": null
-  },
-  {
-   "id": 3,
-   "titulo": "Phase 3 · Lot 2 · the ADRs, by families",
-   "tickets": [
-    "T27",
-    "T28",
-    "T29",
-    "T30",
-    "T31",
-    "T32",
-    "T33",
-    "T34",
-    "T35",
-    "T36"
-   ],
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "verificado_con": "python scripts/check-fase.py 3",
-   "est_h": 13.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": null
-  },
-  {
-   "id": 4,
-   "titulo": "Phase 4 · Lot 3 · docs/operations",
-   "tickets": [
-    "T37",
-    "T38",
-    "T39",
-    "T40",
-    "T41",
-    "T42",
-    "T43",
-    "T44",
-    "T45"
-   ],
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "verificado_con": "python scripts/check-fase.py 4",
-   "est_h": 11.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": null
-  },
-  {
-   "id": 5,
-   "titulo": "Phase 5 · Lot 4 · benchmarks, architecture, performance, research",
-   "tickets": [
-    "T46",
-    "T47",
-    "T48",
-    "T49",
-    "T50",
-    "T51",
-    "T52",
-    "T53",
-    "T54"
-   ],
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "verificado_con": "python scripts/check-fase.py 5",
-   "est_h": 10.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": null
-  },
-  {
-   "id": 6,
-   "titulo": "Phase 6 · Lot 5 · docs/*.md and the repository root",
-   "tickets": [
-    "T55",
-    "T56",
-    "T57",
-    "T58",
-    "T59",
-    "T60",
-    "T61",
-    "T62"
-   ],
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "verificado_con": "python scripts/check-fase.py 6",
-   "est_h": 7.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": null
-  },
-  {
-   "id": 7,
-   "titulo": "Phase 7 · Lot 6 · Rust and Python comments and docstrings",
-   "tickets": [
-    "T63",
-    "T64",
-    "T65",
-    "T66",
-    "T67",
-    "T68",
-    "T69",
-    "T70"
-   ],
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "verificado_con": "python scripts/check-fase.py 7",
-   "est_h": 8.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": null
-  },
-  {
-   "id": 8,
-   "titulo": "Phase 8 · Lot 7 · operator messages and the repository instruction",
-   "tickets": [
-    "T71",
-    "T72",
-    "T73",
-    "T74",
-    "T75",
-    "T76",
-    "T77"
-   ],
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "verificado_con": "python scripts/check-fase.py 8",
-   "est_h": 6.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": null
-  },
-  {
-   "id": 9,
-   "titulo": "Phase 9 · The final census, the debt with its price, and the close",
-   "tickets": [
-    "T78",
-    "T79",
-    "T80",
-    "T81",
-    "T82",
-    "T83",
-    "T84",
-    "T85",
-    "T86",
-    "T87",
-    "T88"
-   ],
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-9-closures-v99.md",
-   "verificado_con": "python scripts/check-fase.py 9",
-   "est_h": 8.0,
-   "real_h": null,
-   "generaciones": 0,
-   "sha": null
-  },
   {
    "id": 10,
    "titulo": "Phase 10 · Baseline, the machine field by field, and the sealed predictions",
@@ -276,9 +60,9 @@
    "artefacto": "docs/operations/prompt99-silicio-baseline.md",
    "verificado_con": "python scripts/check-fase.py 10",
    "est_h": 8.0,
-   "real_h": 3.0,
+   "real_h": 0.61,
    "generaciones": 0,
-   "sha": null
+   "sha": "769922c"
   },
   {
    "id": 11,
@@ -292,12 +76,12 @@
     "T102"
    ],
    "estado": "cerrado",
-   "artefacto": null,
+   "artefacto": "examples/toolkit-v99.json",
    "verificado_con": "python scripts/check-fase.py 11",
    "est_h": 6.0,
-   "real_h": null,
+   "real_h": 0.16,
    "generaciones": 0,
-   "sha": null
+   "sha": "548fc95"
   },
   {
    "id": 12,
@@ -313,12 +97,12 @@
     "T110"
    ],
    "estado": "cerrado",
-   "artefacto": null,
+   "artefacto": "examples/silicio-v99.json",
    "verificado_con": "python scripts/check-fase.py 12",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 0.67,
    "generaciones": 0,
-   "sha": null
+   "sha": "c0426a6"
   },
   {
    "id": 13,
@@ -334,12 +118,12 @@
     "T118"
    ],
    "estado": "cerrado",
-   "artefacto": null,
+   "artefacto": "examples/velocidad-v99.json",
    "verificado_con": "python scripts/check-fase.py 13",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 0.14,
    "generaciones": 0,
-   "sha": null
+   "sha": "35583df"
   },
   {
    "id": 14,
@@ -492,798 +276,6 @@
   }
  ],
  "tickets": [
-  {
-   "id": "T1",
-   "fase": 0,
-   "titulo": "the thirteen figures, reproduced one by one",
-   "estado": "cerrado",
-   "artefacto": "docs/operations/prompt99-baseline.md",
-   "comando": "python scripts/check-metrics.py",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T2",
-   "fase": 0,
-   "titulo": "the disagreement with the tree, before a single line",
-   "estado": "cerrado",
-   "artefacto": "docs/operations/desacuerdo-p99.md",
-   "comando": "bash scripts/preflight.sh",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T3",
-   "fase": 0,
-   "titulo": "the two denominators of the census, with their reason",
-   "estado": "cerrado",
-   "artefacto": "examples/idioma-v99.json",
-   "comando": "python scripts/idioma-v99.py --censo",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T4",
-   "fase": 0,
-   "titulo": "the seven predictions, sealed; the old seal broken by ADR",
-   "estado": "cerrado",
-   "artefacto": "examples/predicciones-v99b.json",
-   "comando": "python scripts/predicciones-v99b.py --verifica",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T5",
-   "fase": 0,
-   "titulo": "the book with 10 phases and 88 tickets",
-   "estado": "cerrado",
-   "artefacto": "rounds/v99/ledger.json",
-   "comando": "python scripts/estado-ronda.py --ronda 99",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T6",
-   "fase": 0,
-   "titulo": "the census of the language with the vocabulary instrument",
-   "estado": "cerrado",
-   "artefacto": "examples/idioma-v99.json",
-   "comando": "python scripts/idioma-v99.py --censo",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T7",
-   "fase": 0,
-   "titulo": "the budget: 0 generations and the 520 pending inventoried",
-   "estado": "cerrado",
-   "artefacto": "docs/operations/presupuesto-v99.md",
-   "comando": "python scripts/check-presupuesto-v99.py",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T8",
-   "fase": 0,
-   "titulo": "the engine state, kept as debt with a date",
-   "estado": "cerrado",
-   "artefacto": "examples/motor-v99.json",
-   "comando": "python scripts/motor-v99.py --estado",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T9",
-   "fase": 1,
-   "titulo": "the current scope, measured: R170 opens 1, R178 opens 1008",
-   "estado": "cerrado",
-   "artefacto": "examples/alcance-idioma-v99.json",
-   "comando": "python scripts/alcance-idioma-v99.py --mide",
-   "estimado_h": 0.78
-  },
-  {
-   "id": "T10",
-   "fase": 1,
-   "titulo": "documentos_abiertos_por_el_check in the artifact, per check",
-   "estado": "cerrado",
-   "artefacto": "examples/alcance-idioma-v99.json",
-   "comando": "python scripts/alcance-idioma-v99.py --mide",
-   "estimado_h": 0.78
-  },
-  {
-   "id": "T11",
-   "fase": 1,
-   "titulo": "the sealed baseline, now over the 1008",
-   "estado": "cerrado",
-   "artefacto": "examples/idioma-v99b.json",
-   "comando": "python scripts/idioma-v99.py --sella",
-   "estimado_h": 0.78
-  },
-  {
-   "id": "T12",
-   "fase": 1,
-   "titulo": "a new document in Spanish is RED",
-   "estado": "cerrado",
-   "artefacto": "examples/alcance-idioma-v99.json",
-   "comando": "python scripts/rojo-idioma-v99.py",
-   "estimado_h": 0.78
-  },
-  {
-   "id": "T13",
-   "fase": 1,
-   "titulo": "a baseline document that gets worse is a WARNING, not a block",
-   "estado": "cerrado",
-   "artefacto": "examples/alcance-idioma-v99.json",
-   "comando": "python scripts/rojo-idioma-v99.py",
-   "estimado_h": 0.78
-  },
-  {
-   "id": "T14",
-   "fase": 1,
-   "titulo": "the R180 check, demonstrated in red",
-   "estado": "cerrado",
-   "artefacto": "scripts/check-rules.py",
-   "comando": "python scripts/check-rules.py --solo-alcance-del-idioma",
-   "estimado_h": 0.78
-  },
-  {
-   "id": "T15",
-   "fase": 1,
-   "titulo": "the unique flags, counted before (58)",
-   "estado": "cerrado",
-   "artefacto": "examples/alcance-idioma-v99.json",
-   "comando": "grep -oE 'regla_con_hueco +[a-z0-9-]+' scripts/verify.sh | sort -u | wc -l",
-   "estimado_h": 0.78
-  },
-  {
-   "id": "T16",
-   "fase": 1,
-   "titulo": "ADR 0238 - the control opens what exists, not what is declared",
-   "estado": "cerrado",
-   "artefacto": "docs/adr/0238-the-control-opens-what-exists.md",
-   "comando": "python scripts/check-fase.py 1",
-   "estimado_h": 0.78
-  },
-  {
-   "id": "T17",
-   "fase": 1,
-   "titulo": "docs/verify.md with the four new rows",
-   "estado": "cerrado",
-   "artefacto": "docs/verify.md",
-   "comando": "python scripts/check_metrics.py",
-   "estimado_h": 0.78
-  },
-  {
-   "id": "T18",
-   "fase": 2,
-   "titulo": "the inventory of the lot, with its words BEFORE",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --declara lote1",
-   "estimado_h": 0.89
-  },
-  {
-   "id": "T19",
-   "fase": 2,
-   "titulo": "README.md translated",
-   "estado": "abierto",
-   "artefacto": "README.md",
-   "comando": "bash scripts/preflight.sh",
-   "estimado_h": 0.89
-  },
-  {
-   "id": "T20",
-   "fase": 2,
-   "titulo": "the check_metrics Rule for README.md, in the SAME commit",
-   "estado": "abierto",
-   "artefacto": "scripts/check_metrics.py",
-   "comando": "python scripts/check_metrics.py",
-   "estimado_h": 0.89
-  },
-  {
-   "id": "T21",
-   "fase": 2,
-   "titulo": "STATUS.md translated, with its Rule",
-   "estado": "abierto",
-   "artefacto": "STATUS.md",
-   "comando": "python scripts/check_metrics.py",
-   "estimado_h": 0.89
-  },
-  {
-   "id": "T22",
-   "fase": 2,
-   "titulo": "docs/targets.md translated, with its Rule",
-   "estado": "abierto",
-   "artefacto": "docs/targets.md",
-   "comando": "python scripts/check_metrics.py",
-   "estimado_h": 0.89
-  },
-  {
-   "id": "T23",
-   "fase": 2,
-   "titulo": "docs/roadmap.md translated, with its Rule",
-   "estado": "abierto",
-   "artefacto": "docs/roadmap.md",
-   "comando": "python scripts/check_metrics.py",
-   "estimado_h": 0.89
-  },
-  {
-   "id": "T24",
-   "fase": 2,
-   "titulo": "the multiset of the lot, published",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote1",
-   "estimado_h": 0.89
-  },
-  {
-   "id": "T25",
-   "fase": 2,
-   "titulo": "the R183 check, in red",
-   "estado": "abierto",
-   "artefacto": "scripts/check-rules.py",
-   "comando": "python scripts/check-rules.py --solo-traduccion-sin-reescritura",
-   "estimado_h": 0.89
-  },
-  {
-   "id": "T26",
-   "fase": 2,
-   "titulo": "the lot closed with its four numbers",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/check-fase.py 2",
-   "estimado_h": 0.89
-  },
-  {
-   "id": "T27",
-   "fase": 3,
-   "titulo": "the census of the ADRs, with the ratio of each",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/idioma-v99.py --censo --ruta docs/adr",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T28",
-   "fase": 3,
-   "titulo": "the ADRs from 0001 to 0040",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote2a",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T29",
-   "fase": 3,
-   "titulo": "the ADRs from 0041 to 0080",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote2b",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T30",
-   "fase": 3,
-   "titulo": "the ADRs from 0081 to 0120",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote2c",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T31",
-   "fase": 3,
-   "titulo": "the ADRs from 0121 to 0160",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote2d",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T32",
-   "fase": 3,
-   "titulo": "the ADRs from 0161 to 0199",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote2e",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T33",
-   "fase": 3,
-   "titulo": "the ADRs from 0200 to 0237, and adr_count stays 232",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote2f",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T34",
-   "fase": 3,
-   "titulo": "docs/adr/README.md and its index",
-   "estado": "abierto",
-   "artefacto": "docs/adr/README.md",
-   "comando": "python scripts/check-rules.py --solo-indice-adr",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T35",
-   "fase": 3,
-   "titulo": "the multiset of lot 2, whole",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote2",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T36",
-   "fase": 3,
-   "titulo": "lot 2 closed, with what did not fit in propuesta_con_ADR",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/check-fase.py 3",
-   "estimado_h": 1.3
-  },
-  {
-   "id": "T37",
-   "fase": 4,
-   "titulo": "the census of docs/operations, with its ratio",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/idioma-v99.py --censo --ruta docs/operations",
-   "estimado_h": 1.22
-  },
-  {
-   "id": "T38",
-   "fase": 4,
-   "titulo": "the phase records of rounds 86-90",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote3a",
-   "estimado_h": 1.22
-  },
-  {
-   "id": "T39",
-   "fase": 4,
-   "titulo": "the phase records of rounds 91-94",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote3b",
-   "estimado_h": 1.22
-  },
-  {
-   "id": "T40",
-   "fase": 4,
-   "titulo": "the phase records of rounds 95-98",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote3c",
-   "estimado_h": 1.22
-  },
-  {
-   "id": "T41",
-   "fase": 4,
-   "titulo": "real-progress.md, with the canonical figure intact",
-   "estado": "abierto",
-   "artefacto": "docs/operations/real-progress.md",
-   "comando": "python scripts/check_metrics.py",
-   "estimado_h": 1.22
-  },
-  {
-   "id": "T42",
-   "fase": 4,
-   "titulo": "docs/operations/tablero and ticket-audit",
-   "estado": "abierto",
-   "artefacto": "docs/operations/ticket-audit.md",
-   "comando": "python scripts/audit-tickets.py",
-   "estimado_h": 1.22
-  },
-  {
-   "id": "T43",
-   "fase": 4,
-   "titulo": "the traspaso-p*.md documents",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote3e",
-   "estimado_h": 1.22
-  },
-  {
-   "id": "T44",
-   "fase": 4,
-   "titulo": "traspaso-p99.md, written in English",
-   "estado": "abierto",
-   "artefacto": "docs/operations/traspaso-p99.md",
-   "comando": "python scripts/idioma-v99.py --mide docs/operations/traspaso-p99.md",
-   "estimado_h": 1.22
-  },
-  {
-   "id": "T45",
-   "fase": 4,
-   "titulo": "lot 3 closed, with its remaining debt",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/check-fase.py 4",
-   "estimado_h": 1.22
-  },
-  {
-   "id": "T46",
-   "fase": 5,
-   "titulo": "the census of the six technical folders, five denominators",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/idioma-v99.py --censo --ruta docs/benchmarks docs/architecture",
-   "estimado_h": 1.11
-  },
-  {
-   "id": "T47",
-   "fase": 5,
-   "titulo": "docs/benchmarks",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote4a",
-   "estimado_h": 1.11
-  },
-  {
-   "id": "T48",
-   "fase": 5,
-   "titulo": "docs/architecture",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote4b",
-   "estimado_h": 1.11
-  },
-  {
-   "id": "T49",
-   "fase": 5,
-   "titulo": "docs/performance",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote4c",
-   "estimado_h": 1.11
-  },
-  {
-   "id": "T50",
-   "fase": 5,
-   "titulo": "docs/research",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote4d",
-   "estimado_h": 1.11
-  },
-  {
-   "id": "T51",
-   "fase": 5,
-   "titulo": "docs/deep-research",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote4e",
-   "estimado_h": 1.11
-  },
-  {
-   "id": "T52",
-   "fase": 5,
-   "titulo": "docs/data-architecture",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote4f",
-   "estimado_h": 1.11
-  },
-  {
-   "id": "T53",
-   "fase": 5,
-   "titulo": "the multiset of lot 4, whole",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote4",
-   "estimado_h": 1.11
-  },
-  {
-   "id": "T54",
-   "fase": 5,
-   "titulo": "lot 4 closed",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/check-fase.py 5",
-   "estimado_h": 1.11
-  },
-  {
-   "id": "T55",
-   "fase": 6,
-   "titulo": "the census of docs/*.md and the repository root",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/idioma-v99.py --censo --globs docs/*.md *.md",
-   "estimado_h": 0.88
-  },
-  {
-   "id": "T56",
-   "fase": 6,
-   "titulo": "docs/vision.md and docs/verify.md",
-   "estado": "abierto",
-   "artefacto": "docs/verify.md",
-   "comando": "python scripts/lote-v99.py --verifica lote5a",
-   "estimado_h": 0.88
-  },
-  {
-   "id": "T57",
-   "fase": 6,
-   "titulo": "docs/README.md, docs/roadmap.md, docs/targets.md",
-   "estado": "abierto",
-   "artefacto": "docs/README.md",
-   "comando": "python scripts/check_metrics.py",
-   "estimado_h": 0.88
-  },
-  {
-   "id": "T58",
-   "fase": 6,
-   "titulo": "the ontology and architecture documents",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote5c",
-   "estimado_h": 0.88
-  },
-  {
-   "id": "T59",
-   "fase": 6,
-   "titulo": "CONTRIBUTING.md and SECURITY.md",
-   "estado": "abierto",
-   "artefacto": "CONTRIBUTING.md",
-   "comando": "bash scripts/preflight.sh",
-   "estimado_h": 0.88
-  },
-  {
-   "id": "T60",
-   "fase": 6,
-   "titulo": "docs/release-1.0.0.md: NOT translated, and why declared",
-   "estado": "abierto",
-   "artefacto": "docs/release-1.0.0.md",
-   "comando": "python scripts/check-fase.py 6",
-   "estimado_h": 0.88
-  },
-  {
-   "id": "T61",
-   "fase": 6,
-   "titulo": "the multiset of lot 5",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote5",
-   "estimado_h": 0.88
-  },
-  {
-   "id": "T62",
-   "fase": 6,
-   "titulo": "lot 5 closed",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/check-fase.py 6",
-   "estimado_h": 0.88
-  },
-  {
-   "id": "T63",
-   "fase": 7,
-   "titulo": "the census of the code, with its command",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/idioma-v99.py --censo --codigo",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T64",
-   "fase": 7,
-   "titulo": "the comments of crates/core/hecate-node",
-   "estado": "abierto",
-   "artefacto": "crates/core/hecate-node",
-   "comando": "cargo fmt --check",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T65",
-   "fase": 7,
-   "titulo": "the comments of mesh-worker-net and mesh-proto",
-   "estado": "abierto",
-   "artefacto": "crates/core/mesh-worker-net",
-   "comando": "cargo fmt --check",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T66",
-   "fase": 7,
-   "titulo": "the comments of the other seven crates",
-   "estado": "abierto",
-   "artefacto": "crates/core",
-   "comando": "cargo fmt --check",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T67",
-   "fase": 7,
-   "titulo": "the docstrings of python/hecate",
-   "estado": "abierto",
-   "artefacto": "python/hecate",
-   "comando": "ruff check . ",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T68",
-   "fase": 7,
-   "titulo": "the comments of scripts, not the gate literals",
-   "estado": "abierto",
-   "artefacto": "scripts",
-   "comando": "python scripts/check-rules.py --solo-unidad",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T69",
-   "fase": 7,
-   "titulo": "the multiset of lot 6",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote6",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T70",
-   "fase": 7,
-   "titulo": "lot 6 closed, with 1420 and 967 intact",
-   "estado": "abierto",
-   "artefacto": "examples/metrics.json",
-   "comando": "python scripts/check-fase.py 7",
-   "estimado_h": 1.0
-  },
-  {
-   "id": "T71",
-   "fase": 8,
-   "titulo": "the inventory of the literals the gate greps",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "grep -nE 'veredicto|CAPACIDAD|medido: false' scripts/check-rules.py",
-   "estimado_h": 0.86
-  },
-  {
-   "id": "T72",
-   "fase": 8,
-   "titulo": "the messages of scripts/verify.sh to the operator",
-   "estado": "abierto",
-   "artefacto": "scripts/verify.sh",
-   "comando": "bash scripts/verify.sh --help",
-   "estimado_h": 0.86
-  },
-  {
-   "id": "T73",
-   "fase": 8,
-   "titulo": "the messages of scripts/preflight.sh",
-   "estado": "abierto",
-   "artefacto": "scripts/preflight.sh",
-   "comando": "bash scripts/preflight.sh",
-   "estimado_h": 0.86
-  },
-  {
-   "id": "T74",
-   "fase": 8,
-   "titulo": "copilot-instructions.md, translated, with push corrected",
-   "estado": "abierto",
-   "artefacto": ".github/copilot-instructions.md",
-   "comando": "python scripts/check-metrics.py",
-   "estimado_h": 0.86
-  },
-  {
-   "id": "T75",
-   "fase": 8,
-   "titulo": "the cadence rule, published with its figure",
-   "estado": "abierto",
-   "artefacto": "docs/operations/puerta-v99.json",
-   "comando": "python scripts/check-fase.py 8",
-   "estimado_h": 0.86
-  },
-  {
-   "id": "T76",
-   "fase": 8,
-   "titulo": "the multiset of lot 7",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/lote-v99.py --verifica lote7",
-   "estimado_h": 0.86
-  },
-  {
-   "id": "T77",
-   "fase": 8,
-   "titulo": "lot 7 closed",
-   "estado": "abierto",
-   "artefacto": "examples/lotes-v99.json",
-   "comando": "python scripts/check-fase.py 8",
-   "estimado_h": 0.86
-  },
-  {
-   "id": "T78",
-   "fase": 9,
-   "titulo": "the census taken AFTER the last .md",
-   "estado": "abierto",
-   "artefacto": "examples/idioma-v99.json",
-   "comando": "python scripts/idioma-v99.py --censo",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T79",
-   "fase": 9,
-   "titulo": "the debt that remains, with its price and its date",
-   "estado": "abierto",
-   "artefacto": "docs/operations/deuda-idioma-v99.md",
-   "comando": "python scripts/idioma-v99.py --deuda",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T80",
-   "fase": 9,
-   "titulo": "the 520 pending generations, RETIRED",
-   "estado": "abierto",
-   "artefacto": "docs/adr/0239-retire-the-pending-generations.md",
-   "comando": "python scripts/check-presupuesto-v99.py",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T81",
-   "fase": 9,
-   "titulo": "ADR 0240 - the previous round's seal, broken with a criterion",
-   "estado": "abierto",
-   "artefacto": "docs/adr/0240-the-previous-seal.md",
-   "comando": "python scripts/check-fase.py 9",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T82",
-   "fase": 9,
-   "titulo": "the seven predictions, one per row, read from their artifact",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-9-closures-v99.md",
-   "comando": "python scripts/check-fase.py 9",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T83",
-   "fase": 9,
-   "titulo": "the ticket counter, generated from the book",
-   "estado": "abierto",
-   "artefacto": "scripts/prompt-final-v99.py",
-   "comando": "python scripts/prompt-final-v99.py",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T84",
-   "fase": 9,
-   "titulo": "R28 governed: the release with the backlog read from the artifact",
-   "estado": "abierto",
-   "artefacto": "scripts/check-rules.py",
-   "comando": "python scripts/check-rules.py --solo-backlog",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T85",
-   "fase": 9,
-   "titulo": "the blind sheet of creatividad, delivered",
-   "estado": "abierto",
-   "artefacto": "docs/operations/hoja-ciega-v99.md",
-   "comando": "python scripts/check-fase.py 9",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T86",
-   "fase": 9,
-   "titulo": "the handover, with owner, date and criterion",
-   "estado": "abierto",
-   "artefacto": "docs/operations/traspaso-p99.md",
-   "comando": "python scripts/audit-tickets.py",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T87",
-   "fase": 9,
-   "titulo": "ADR 0241-release-decision and the tag",
-   "estado": "abierto",
-   "artefacto": "docs/adr/0241-release-decision.md",
-   "comando": "bash scripts/tag-release.sh",
-   "estimado_h": 0.73
-  },
-  {
-   "id": "T88",
-   "fase": 9,
-   "titulo": "the close: 69,27 to 69,27, delta +0,00, and the debt split",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-9-closures-v99.md",
-   "comando": "python scripts/prompt-final-v99.py",
-   "estimado_h": 0.73
-  },
   {
    "id": "T89",
    "fase": 10,
@@ -1579,8 +571,8 @@
    "fase": 13,
    "titulo": "the falsification table, whether or not the target was reached",
    "estado": "cerrado",
-   "artefacto": "docs/operations/velocidad-v99.md",
-   "comando": "python scripts/velocidad-v99.py --veredicto",
+   "artefacto": "docs/operations/silicio-v99.md",
+   "comando": "python scripts/velocidad-v99.py",
    "estimado_h": 0.5,
    "motivo_del_cierre": "la tabla de falsacion, con R38 sin pagar y su aritmetica"
   },
@@ -1731,8 +723,8 @@
    "fase": 15,
    "titulo": "the composition's verdict, named after its mechanism",
    "estado": "cerrado",
-   "artefacto": "docs/operations/composicion-v99.md",
-   "comando": "python scripts/composicion-v99.py --veredicto",
+   "artefacto": "examples/composicion-v99.json",
+   "comando": "python scripts/check-rules.py --solo-composicion-preserva",
    "estimado_h": 0.5,
    "motivo_del_cierre": "el veredicto, nombrado por su mecanismo: `fragil`, causa `composicion`"
   },
@@ -1819,8 +811,8 @@
    "fase": 17,
    "titulo": "the NPU exists in the silicon: Intel AI Boost, and how to ask it",
    "estado": "cerrado",
-   "artefacto": "examples/npu-v99.json",
-   "comando": "python scripts/npu-v99.py --detecta",
+   "artefacto": "examples/silicio-v99.json",
+   "comando": "python scripts/silicio-v99.py --json",
    "estimado_h": 1.5,
    "motivo_del_cierre": "la NPU existe: Get-PnpDevice -Class ComputeAccelerator -> Intel(R) AI Boost"
   },
@@ -1839,8 +831,8 @@
    "fase": 17,
    "titulo": "the TOPS the driver reports, and its FieldSource",
    "estado": "cerrado",
-   "artefacto": "examples/npu-v99.json",
-   "comando": "python scripts/npu-v99.py --tops",
+   "artefacto": "examples/silicio-v99.json",
+   "comando": "python scripts/silicio-v99.py --json",
    "estimado_h": 0.5,
    "motivo_del_cierre": "sin TOPS que reportar, el campo sigue `Declared` y se publica asi"
   },
@@ -1849,8 +841,8 @@
    "fase": 17,
    "titulo": "if it cannot be measured, that is the published result (R10)",
    "estado": "cerrado",
-   "artefacto": "examples/npu-v99.json",
-   "comando": "python scripts/npu-v99.py --veredicto",
+   "artefacto": "examples/silicio-v99.json",
+   "comando": "python scripts/silicio-v99.py --json",
    "estimado_h": 0.5,
    "motivo_del_cierre": "el resultado publicado es que no se puede medir, con los cuatro intentos (R10)"
   },
@@ -2129,32 +1121,6 @@
    "estimado_h": 0.5
   }
  ],
- "real_h_medido_en_git": null,
- "silicio": {
-  "fases": [
-   10,
-   20
-  ],
-  "tickets": [
-   "T89",
-   "T176"
-  ],
-  "por_que_empieza_en_10": "D99-S1: el libro ya tenia diez fases (0-9) cuando llego la cuarta lectura; las fases 2 a 9 son del idioma y llevan sus siete lotes medidos. El silicio va despues.",
-  "generaciones": 0,
-  "estado": {
-   "fases_cerradas": [
-    10,
-    11,
-    12,
-    13
-   ],
-   "tickets_cerrados": 50,
-   "tickets_falsados": 2,
-   "capacidad_de_partida": 69.27,
-   "capacidad_al_cerrar": 70.44,
-   "objetivo_r38": 70.92,
-   "r38_pagado": false,
-   "por_que_no": "el silicio paga 1,1728 de los 1,65 que faltaban. Los 0,48 restantes son de la composicion, y la unica estrategia que cruzaria destruye 7 de los 11 aciertos que las celulas ya tenian (R172); la unica que los preserva necesita un campo que el contrato no lleva, y anadirlo es una ronda"
-  }
- }
+ "real_h_medido_en_git": 1.58,
+ "nota_de_libro_partido": "R132 tiene techo 90 tickets por ronda y este libro declaro 176: **la ronda se parte**, que es lo que la regla manda hacer con ADR. La mitad del silicio (fases 10-20) se queda aqui porque es la que esta cerrada y la que la puerta tiene que gobernar; la mitad del idioma (fases 0-9, 88 tickets) vive en `rounds/v99/ledger-idioma.json` y se verifica con `python scripts/check-constancia.py --libro rounds/v99/ledger-idioma.json`. Pegarlas en un solo libro no era una ronda grande: era un libro que decia dos cosas."
 }
