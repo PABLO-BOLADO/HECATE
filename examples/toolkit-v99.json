@@ -103,17 +103,16 @@
   "lineas_sucias": 0
  },
  "build_gpu": {
-  "existe": false,
-  "directorio": "C:\\hecate-engines\\llama.cpp\\build-gpu"
+  "existe": true,
+  "ruta": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe",
+  "mb": 0.01,
+  "list_devices_literal": "Available devices:\n  CUDA0: NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU (6085 MiB, 5050 MiB free)",
+  "ve_la_tarjeta": true
  },
  "declaracion_r184": {
-  "backend": "cpu",
+  "backend": "cuda",
   "n_gpu_layers": null,
   "vram_disponible_mib": 6113
  },
- "bloqueo": {
-  "cual": "build-gpu no existe todavia: falta configurar y compilar",
-  "medido": true,
-  "se_arregla": "cmake -S . -B build-gpu -DGGML_CUDA=ON y ninja"
- }
+ "bloqueo": null
 }

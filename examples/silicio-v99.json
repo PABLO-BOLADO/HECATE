@@ -9,7 +9,7 @@
   "T101"
  ],
  "fecha": "2026-11-16",
- "medido_en": "2026-11-16T15:51:17+00:00",
+ "medido_en": "2026-11-16T16:36:43+00:00",
  "vocabulario_de_fuente": {
   "Measured": "medido por un benchmark de este script o del crate",
   "Detected": "reportado por el sistema operativo o el driver",
@@ -29,7 +29,7 @@
  "ram": {
   "detectado": true,
   "total_gb": 63.49,
-  "libre_gb": 31.81,
+  "libre_gb": 32.86,
   "asignables_despues_de_la_reserva": 31.49,
   "source": "Detected"
  },
@@ -72,7 +72,7 @@
    },
    {
     "sonda": "git grep with_declared_npu en crates/",
-    "resultado": 4
+    "resultado": 5
    }
   ]
  },
@@ -99,12 +99,16 @@
    "version_literal": "version: 0.7.0-dev (build 1, commit 19cce69)"
   },
   "gpu": {
-   "existe": false,
-   "ruta": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\llama-server.exe"
+   "existe": true,
+   "ruta": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe",
+   "mb": 0.01,
+   "list_devices_literal": "Available devices:\n  CUDA0: NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU (6085 MiB, 5050 MiB free)",
+   "ve_la_tarjeta": true,
+   "version_literal": "version: 0.7.0-dev (build 1, commit 19cce69)"
   },
-  "backend_declarado": "cpu",
+  "backend_declarado": "cuda",
   "declaracion_r184": {
-   "backend": "cpu",
+   "backend": "cuda",
    "n_gpu_layers": null,
    "vram_disponible_mib": 5876
   }

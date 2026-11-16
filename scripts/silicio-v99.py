@@ -14,6 +14,7 @@ Uso:
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -24,7 +25,27 @@ RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "examples" / "silicio-v99.json"
 LLAMA = Path("C:/hecate-engines/llama.cpp")
 BIN_CPU = LLAMA / "build" / "bin" / "llama-server.exe"
-BIN_GPU = LLAMA / "build-gpu" / "bin" / "llama-server.exe"
+
+#: El binario con CUDA. El generador de Visual Studio lo deja en `bin/Release`, y el de Ninja en
+#: `bin`; se buscan los dos porque la disposicion depende del generador y no del proyecto.
+BIN_GPU_CANDIDATOS = [
+    LLAMA / "build-gpu" / "bin" / "Release" / "llama-server.exe",
+    LLAMA / "build-gpu" / "bin" / "llama-server.exe",
+]
+
+#: Donde CUDA 13 deja el runtime en Windows. No esta en `bin`, esta en `bin\x64`, y sin esto el
+#: binario muere con 0xC0000135 (DLL no encontrada) sin decir cual — un fallo que se lee como «el
+#: binario esta roto» cuando lo que falta es una ruta.
+CUDA_RUNTIME = Path(r"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin\x64")
+
+
+def _bin_gpu() -> Path:
+    """El primer `llama-server.exe` de CUDA que exista, o la ruta esperada si no hay ninguno."""
+    for candidato in BIN_GPU_CANDIDATOS:
+        if candidato.exists():
+            return candidato
+    return BIN_GPU_CANDIDATOS[0]
+
 
 #: El presupuesto de dispositivo de la seccion 5.5, como constantes y no como prosa.
 RESERVA_VRAM_MIB = 1500
@@ -32,9 +53,17 @@ RESERVA_RAM_GB = 32.0
 RESERVA_HILOS = 4
 
 
-def _corre(cmd: list[str], timeout: int = 60) -> dict:
+def _corre(cmd: list[str], timeout: int = 60, entorno: dict | None = None) -> dict:
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace")
+        p = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            encoding="utf-8",
+            errors="replace",
+            env=entorno,
+        )
         return {"ok": p.returncode == 0, "out": (p.stdout or "").strip(), "err": (p.stderr or "").strip()}
     except FileNotFoundError:
         return {"ok": False, "out": "", "err": "no existe"}
@@ -151,15 +180,20 @@ def npu() -> dict:
 def binario(ruta: Path) -> dict:
     if not ruta.exists():
         return {"existe": False, "ruta": str(ruta)}
-    d = _corre([str(ruta), "--list-devices"], timeout=60)
-    v = _corre([str(ruta), "--version"], timeout=60)
+    # El runtime de CUDA 13 vive en `bin\x64`, no en `bin`. Se pasa el PATH al hijo en lugar de
+    # fiarse del del proceso: el binario muere con 0xC0000135 si falta, y no dice cual falta.
+    entorno = dict(os.environ)
+    if CUDA_RUNTIME.exists():
+        entorno["PATH"] = f"{CUDA_RUNTIME};{CUDA_RUNTIME.parent};{entorno.get('PATH', '')}"
+    d = _corre([str(ruta), "--list-devices"], timeout=120, entorno=entorno)
+    v = _corre([str(ruta), "--version"], timeout=60, entorno=entorno)
     salida = d["out"] or d["err"]
     return {
         "existe": True,
         "ruta": str(ruta),
         "mb": round(ruta.stat().st_size / 1e6, 2),
         "list_devices_literal": salida,
-        "ve_la_tarjeta": "(none)" not in salida,
+        "ve_la_tarjeta": "(none)" not in salida and "CUDA" in salida,
         "version_literal": (v["out"] or v["err"]).splitlines()[0] if (v["out"] or v["err"]) else None,
     }
 
@@ -178,7 +212,7 @@ def main() -> int:
     ig = igpu()
     n = npu()
     cpu_bin = binario(BIN_CPU)
-    gpu_bin = binario(BIN_GPU)
+    gpu_bin = binario(_bin_gpu())
 
     doc = {
         "_about": (
