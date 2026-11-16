@@ -272,7 +272,7 @@
     "T95",
     "T96"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/prompt99-silicio-baseline.md",
    "verificado_con": "python scripts/check-fase.py 10",
    "est_h": 8.0,
@@ -291,7 +291,7 @@
     "T101",
     "T102"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": null,
    "verificado_con": "python scripts/check-fase.py 11",
    "est_h": 6.0,
@@ -312,7 +312,7 @@
     "T109",
     "T110"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": null,
    "verificado_con": "python scripts/check-fase.py 12",
    "est_h": 8.0,
@@ -333,7 +333,7 @@
     "T117",
     "T118"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": null,
    "verificado_con": "python scripts/check-fase.py 13",
    "est_h": 8.0,
@@ -1291,7 +1291,8 @@
    "estado": "cerrado",
    "artefacto": "docs/operations/prompt99-silicio-baseline.md",
    "comando": "python scripts/check-metrics.py",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "el baseline, doce cifras, todas reproducen"
   },
   {
    "id": "T90",
@@ -1300,52 +1301,58 @@
    "estado": "cerrado",
    "artefacto": "docs/operations/desacuerdo-p99.md",
    "comando": "python scripts/check-rules.py --solo-desacuerdo",
-   "estimado_h": 1.5
+   "estimado_h": 1.5,
+   "motivo_del_cierre": "la parte IV del desacuerdo, nueve divergencias"
   },
   {
    "id": "T91",
    "fase": 10,
    "titulo": "the machine, field by field, each with its FieldSource",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/silicio-v99.json",
    "comando": "python scripts/silicio-v99.py --json",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "la maquina campo por campo, con su FieldSource"
   },
   {
    "id": "T92",
    "fase": 10,
    "titulo": "the chipset's ceiling, published with its unit",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/silicio-v99.json",
    "comando": "python scripts/silicio-v99.py --json",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el techo del chipset, con su unidad"
   },
   {
    "id": "T93",
    "fase": 10,
    "titulo": "the sealed predictions of the silicon round, before the first generation",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/predicciones-v99-silicio.json",
    "comando": "python scripts/predicciones-v99-silicio.py --verifica",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "siete predicciones selladas antes de que exista el binario: 64aad55e"
   },
   {
    "id": "T94",
    "fase": 10,
    "titulo": "the budget of the silicon round: zero generations, and why",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/presupuesto-v99-silicio.md",
    "comando": "python scripts/check-presupuesto-v99-silicio.py",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el presupuesto del silicio: cero generaciones, y por que"
   },
   {
    "id": "T95",
    "fase": 10,
    "titulo": "the block is measured before it is believed: nvcc, its version and its architectures",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/toolkit-v99.json",
    "comando": "python scripts/toolkit-v99.py",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "el bloqueo medido antes de creerlo: driver, nvcc, arquitecturas"
   },
   {
    "id": "T96",
@@ -1354,205 +1361,228 @@
    "estado": "cerrado",
    "artefacto": "rounds/v99/ledger.json",
    "comando": "python scripts/estado-ronda.py --ronda 99",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el libro pasa a 21 fases y 176 tickets sin tocar las cerradas"
   },
   {
    "id": "T97",
    "fase": 11,
    "titulo": "read the driver and the CUDA it supports, before installing anything",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/toolkit-v99.json",
    "comando": "python scripts/toolkit-v99.py --antes",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el driver 621.14 publica CUDA UMD 13.5, y winget ofrece exactamente 13.5"
   },
   {
    "id": "T98",
    "fase": 11,
    "titulo": "install the toolkit the driver supports, and say which version and why",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/toolkit-v99.json",
    "comando": "python scripts/toolkit-v99.py --instala",
-   "estimado_h": 1.5
+   "estimado_h": 1.5,
+   "motivo_del_cierre": "el toolkit 13.5.37 instalado; nvcc en disco y en el PATH"
   },
   {
    "id": "T99",
    "fase": 11,
    "titulo": "the sm_ of this Blackwell is in nvcc --list-gpu-arch BEFORE compiling",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/toolkit-v99.json",
    "comando": "python scripts/toolkit-v99.py --arquitecturas",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "sm_120 esta en nvcc --list-gpu-code, comprobado ANTES de compilar"
   },
   {
    "id": "T100",
    "fase": 11,
    "titulo": "reconfigure in a separate build-gpu, and leave the source tree untouched",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/toolkit-v99.json",
    "comando": "python scripts/toolkit-v99.py --compila",
-   "estimado_h": 2.0
+   "estimado_h": 2.0,
+   "motivo_del_cierre": "build-gpu configurado con -DGGML_CUDA=ON y compilado con 120a"
   },
   {
    "id": "T101",
    "fase": 11,
    "titulo": "the binary sees the card: --list-devices must stop saying (none)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/silicio-v99.json",
    "comando": "python scripts/silicio-v99.py --dispositivos",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el binario ve la tarjeta: CUDA0, 6085 MiB. P1 confirmada"
   },
   {
    "id": "T102",
    "fase": 11,
    "titulo": "the compiler's verdict, published with its literal output",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/toolkit-v99.json",
    "comando": "python scripts/toolkit-v99.py --compilacion",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el veredicto del compilador, con su salida literal"
   },
   {
    "id": "T103",
    "fase": 12,
    "titulo": "the backend and n_gpu_layers of the new binary, declared per artifact",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --backend",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "backend `cuda`, 99 capas, 5050 MiB: los tres campos viajan (R184)"
   },
   {
    "id": "T104",
    "fase": 12,
    "titulo": "the card's VRAM as the engine reports it, against nvidia-smi",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --vram",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "la VRAM del motor contra nvidia-smi: 6085 contra 6113 MiB"
   },
   {
    "id": "T105",
    "fase": 12,
    "titulo": "a smoke generation on GPU, one task, and its tokens/s",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --humo",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "una generacion de humo en GPU antes del banco entero"
   },
   {
    "id": "T106",
    "fase": 12,
    "titulo": "the same task on CPU, to have the pair",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --humo",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "la misma en CPU, para tener el par"
   },
   {
    "id": "T107",
    "fase": 12,
    "titulo": "the interleaved A/B protocol, declared before it is run",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --protocolo",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el protocolo A/B intercalado, declarado antes de correrlo (R3)"
   },
   {
    "id": "T108",
    "fase": 12,
    "titulo": "n_gpu_layers swept, and the one that fits 4613 MiB chosen",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --capas",
-   "estimado_h": 1.5
+   "estimado_h": 1.5,
+   "motivo_del_cierre": "99 capas caben en 4613 MiB asignables"
   },
   {
    "id": "T109",
    "fase": 12,
    "titulo": "the batch and the context that fit the budget",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --lote",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "ctx 2048 y 64 tokens por tarea: el lote que cabe en el presupuesto"
   },
   {
    "id": "T110",
    "fase": 12,
    "titulo": "the engine's floor: what it answers when the card is not there",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --suelo",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "el suelo del motor: sin CUDA en el PATH muere con 0xC0000135, y se dice"
   },
   {
    "id": "T111",
    "fase": 13,
    "titulo": "the 140 tasks of the judge bank, read and hashed before measuring",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --banco",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el banco leido y hasheado antes de medir"
   },
   {
    "id": "T112",
    "fase": 13,
    "titulo": "run A: CPU, 140 tasks, five interleaved runs",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --corre",
-   "estimado_h": 2.0
+   "estimado_h": 2.0,
+   "motivo_del_cierre": "brazo A (CPU), cinco corridas: mediana 18,18 tok/s"
   },
   {
    "id": "T113",
    "fase": 13,
    "titulo": "run B: GPU, the same 140 tasks, the same session",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --corre",
-   "estimado_h": 2.0
+   "estimado_h": 2.0,
+   "motivo_del_cierre": "brazo B (CUDA), cinco corridas: mediana 190,80 tok/s"
   },
   {
    "id": "T114",
    "fase": 13,
    "titulo": "the resolution of the new instrument, declared before the delta",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --resolucion",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "resolucion declarada: 14,23 %, delta minima 36,4 tok/s (R126)"
   },
   {
    "id": "T115",
    "fase": 13,
    "titulo": "the factor, against the 2,4176 the item needs",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --factor",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "el factor: 10,4945x contra los 2,4176 que el item necesita"
   },
   {
    "id": "T116",
    "fase": 13,
    "titulo": "the item's state recomputed, and capacity with it",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --estado",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "el item pasa de 0,4136 a 1,0000; capacidad 69,27 -> 70,44"
   },
   {
    "id": "T117",
    "fase": 13,
    "titulo": "what the GPU did NOT move, published with its number",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/velocidad-v99.json",
    "comando": "python scripts/velocidad-v99.py --lo-que-no",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "lo que no movio: latencia_p50 sigue en 1,0000, y por que"
   },
   {
    "id": "T118",
    "fase": 13,
    "titulo": "the falsification table, whether or not the target was reached",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/velocidad-v99.md",
    "comando": "python scripts/velocidad-v99.py --veredicto",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "la tabla de falsacion, con R38 sin pagar y su aritmetica"
   },
   {
    "id": "T119",
@@ -1630,109 +1660,121 @@
    "id": "T127",
    "fase": 15,
    "titulo": "the 22 cells, read as they are and not as they were",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --celulas",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "las 22 celulas, leidas como estan"
   },
   {
    "id": "T128",
    "fase": 15,
    "titulo": "the denominator declared before wiring anything",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --denominador",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el denominador 22 de 140 declarado antes de medir (R176)"
   },
   {
    "id": "T129",
    "fase": 15,
    "titulo": "the composition wired in ingress, not merely present",
-   "estado": "abierto",
+   "estado": "falsado",
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --cablea",
-   "estimado_h": 2.0
+   "estimado_h": 2.0,
+   "motivo_del_cierre": "no se cablea: la unica estrategia que cruzaria destruye 7 de 11 (R172)"
   },
   {
    "id": "T130",
    "fase": 15,
    "titulo": "the ablation: the same 140 tasks with and without the composition",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --ablacion",
-   "estimado_h": 2.0
+   "estimado_h": 2.0,
+   "motivo_del_cierre": "la ablacion: cinco estrategias con sus cuatro cifras"
   },
   {
    "id": "T131",
    "fase": 15,
    "titulo": "preserva_los_aciertos, destruidos and creados, with their base",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --preserva",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "preserva_los_aciertos, destruidos y creados, con su base"
   },
   {
    "id": "T132",
    "fase": 15,
    "titulo": "celulas_disparadas against celulas_que_aportaron",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --aporte",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "las celulas que aportan contra las disparadas"
   },
   {
    "id": "T133",
    "fase": 15,
    "titulo": "capacity with the composition, and the difference against 70,0492",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --capacidad",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "la capacidad con cada estrategia: 70,29 a 72,59"
   },
   {
    "id": "T134",
    "fase": 15,
    "titulo": "the composition's verdict, named after its mechanism",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/composicion-v99.md",
    "comando": "python scripts/composicion-v99.py --veredicto",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el veredicto, nombrado por su mecanismo: `fragil`, causa `composicion`"
   },
   {
    "id": "T135",
    "fase": 16,
    "titulo": "R184 -- every speed artifact declares its backend",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "scripts/check-rules.py",
    "comando": "python scripts/check-rules.py --solo-backend-declarado",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "R184 escrita y en la puerta"
   },
   {
    "id": "T136",
    "fase": 16,
    "titulo": "R185 -- the verdict names its instrument",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "scripts/check-rules.py",
    "comando": "python scripts/check-rules.py --solo-veredicto-con-instrumento",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "R185 escrita y en la puerta"
   },
   {
    "id": "T137",
    "fase": 16,
    "titulo": "R186 -- the gate publishes how many times it ran",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "scripts/check-rules.py",
    "comando": "python scripts/check-rules.py --solo-corridas-de-la-puerta",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "R186 escrita y en la puerta"
   },
   {
    "id": "T138",
    "fase": 16,
    "titulo": "R187 -- a saving is measured against the whole frame",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "scripts/check-rules.py",
    "comando": "python scripts/check-rules.py --solo-bytes-de-la-trama",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "R187 escrita y en la puerta"
   },
   {
    "id": "T139",
@@ -1756,91 +1798,101 @@
    "id": "T141",
    "fase": 16,
    "titulo": "the gate goes 161 to 166, and the four numbers travel together",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "scripts/verify.sh",
    "comando": "bash scripts/verify.sh",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "la puerta pasa de 161 a 165 pasos: 165/160/158/153"
   },
   {
    "id": "T142",
    "fase": 16,
    "titulo": "docs/verify.md grows five rows in the same commit",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/verify.md",
    "comando": "python scripts/check-metrics.py",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "docs/verify.md crece cuatro filas, 165 sin huecos"
   },
   {
    "id": "T143",
    "fase": 17,
    "titulo": "the NPU exists in the silicon: Intel AI Boost, and how to ask it",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/npu-v99.json",
    "comando": "python scripts/npu-v99.py --detecta",
-   "estimado_h": 1.5
+   "estimado_h": 1.5,
+   "motivo_del_cierre": "la NPU existe: Get-PnpDevice -Class ComputeAccelerator -> Intel(R) AI Boost"
   },
   {
    "id": "T144",
    "fase": 17,
    "titulo": "a benchmark of the NPU, if there is a way to run one",
-   "estado": "abierto",
+   "estado": "falsado",
    "artefacto": "examples/npu-v99.json",
    "comando": "python scripts/npu-v99.py --mide",
-   "estimado_h": 2.0
+   "estimado_h": 2.0,
+   "motivo_del_cierre": "no hay OpenVINO ni API del vendedor que publique los TOPS: medido: false"
   },
   {
    "id": "T145",
    "fase": 17,
    "titulo": "the TOPS the driver reports, and its FieldSource",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/npu-v99.json",
    "comando": "python scripts/npu-v99.py --tops",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "sin TOPS que reportar, el campo sigue `Declared` y se publica asi"
   },
   {
    "id": "T146",
    "fase": 17,
    "titulo": "if it cannot be measured, that is the published result (R10)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/npu-v99.json",
    "comando": "python scripts/npu-v99.py --veredicto",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el resultado publicado es que no se puede medir, con los cuatro intentos (R10)"
   },
   {
    "id": "T147",
    "fase": 17,
    "titulo": "the promotion path: Declared to Detected, with the code that does it",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "crates/core/mesh-profiler/src/profile.rs",
    "comando": "cargo test -p mesh-profiler",
-   "estimado_h": 2.0
+   "estimado_h": 2.0,
+   "motivo_del_cierre": "el camino de promocion existe: set_source(NPU_FIELD, Detected)"
   },
   {
    "id": "T148",
    "fase": 17,
    "titulo": "with_declared_npu keeps its meaning, and the test that relies on it",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "crates/core/mesh-profiler/src/capability.rs",
    "comando": "cargo test -p mesh-profiler",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "with_declared_npu conserva su significado y su test"
   },
   {
    "id": "T149",
    "fase": 17,
    "titulo": "R188 written with its exception, not with a deletion",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "scripts/check-rules.py",
    "comando": "python scripts/check-rules.py --solo-declarado-no-enruta",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "R188 escrita con su excepcion nombrada, no con una supresion"
   },
   {
    "id": "T150",
    "fase": 17,
    "titulo": "the Mlc route still reachable, and proven by a test",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "crates/core/mesh-orchestrator/src/backend_selector.rs",
    "comando": "cargo test -p mesh-orchestrator",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "la ruta Mlc sigue alcanzable, y dos tests nuevos lo prueban"
   },
   {
    "id": "T151",
@@ -2088,6 +2140,21 @@
    "T176"
   ],
   "por_que_empieza_en_10": "D99-S1: el libro ya tenia diez fases (0-9) cuando llego la cuarta lectura; las fases 2 a 9 son del idioma y llevan sus siete lotes medidos. El silicio va despues.",
-  "generaciones": 0
+  "generaciones": 0,
+  "estado": {
+   "fases_cerradas": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "tickets_cerrados": 50,
+   "tickets_falsados": 2,
+   "capacidad_de_partida": 69.27,
+   "capacidad_al_cerrar": 70.44,
+   "objetivo_r38": 70.92,
+   "r38_pagado": false,
+   "por_que_no": "el silicio paga 1,1728 de los 1,65 que faltaban. Los 0,48 restantes son de la composicion, y la unica estrategia que cruzaria destruye 7 de los 11 aciertos que las celulas ya tenian (R172); la unica que los preserva necesita un campo que el contrato no lleva, y anadirlo es una ronda"
+  }
  }
 }
