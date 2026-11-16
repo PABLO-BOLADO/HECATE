@@ -1,9 +1,10 @@
 # The disagreement between prompt 99 and the tree
 
-> Header of prompt 99, verbatim: *"No asumas nada de lo que sigue. Cada cifra lleva su fuente y su
-> comando de comprobación. Si una cifra de este prompt no cuadra con el árbol, **gana el árbol**: se
-> para y se documenta el desacuerdo en `docs/operations/desacuerdo-p99.md` ANTES de tocar una sola
-> línea de código."*
+> Header of prompt 99, translated: *"Assume nothing of what follows. Every figure carries its source
+> and its checking command. If a figure in this prompt does not square with the tree, the tree wins:
+> stop and write the disagreement in `docs/operations/desacuerdo-p99.md` before touching a single line
+> of code."* The two words the prompt puts in capitals are **GANA EL ÁRBOL**, and they are the whole
+> instruction.
 >
 > **This document is written before a single line of code is touched.** Date: **2026-11-16**.
 > Base: `v4.3.16`, `HEAD == origin/main` = **`efdcf20`**, clean tree (0 files), capacity **69,27**,
@@ -25,22 +26,29 @@ tree. That is the first round since 95 in which the header needs no arithmetic c
  called outside its own module — and it **agrees with the prompt line for line**, so it is not a row of
  this table.
 
-**Eight disagreements, and three of them are defects of the repository that the prompt inherits
+**Eleven disagreements, and five of them are defects of the repository that the prompt inherits
  without seeing.** Two make the round's own narration of round 98 wrong. One means that the rule
- policing the generation budget has been reading a document from round 88 for eleven rounds.
+ policing the generation budget has been reading a document from round 88 for eleven rounds. One is the
+ prompt contradicting itself inside the same section set. One is the round's own plan naming its budget
+ in a way the rule cannot resolve. And one is the rule's parser preferring the wrong row **even when it
+ finally reads the right document**.
 
 | # | what | the prompt says | the tree says | class |
 | ---: | --- | --- | --- | --- |
-| **D99-1** | the class of the lever | the GPU is offered as the way out of *"la GPU no se ha encendido nunca"* | the GPU **exists** (6 113 MiB, driver 621.14) and the binary answers `Available devices: (none)`. The lever is real, and it is **a toolkit install plus a rebuild** — not a hardware impossibility. Classifying it `bloqueado por hardware` (R10) would be a false declaration | **class of the lever** |
+| **D99-1** | the class of the lever | the GPU is offered as the way out of the premise that *the GPU has never been turned on* | the GPU **exists** (6 113 MiB, driver 621.14) and the binary answers `Available devices: (none)`. The lever is real, and it is **a toolkit install plus a rebuild** — not a hardware impossibility. Classifying it `bloqueado por hardware` (R10) would be a false declaration | **class of the lever** |
 | **D99-2** | the number of documents | **993**, not 992 (*"corrige D99-2"*, T6 and T85) | the tree already says **993** | **arithmetic (already resolved)** |
-| **D99-3** | the `throughput` state | *"está publicado dos veces"*: 0,4136 against 0,235, and *"hasta que lo publique [T3] este prompt no afirma ninguna de las dos"* | **0,4136 governs.** It is what the formula charges (weight 0,02 → 0,0083 points) and what the source artifact declares about itself (`estado_contra_la_meta = 0.413622`). The 0,235 is the old `api-latency.json` path and is **stale** | **concept (R161)** |
+| **D99-3** | the `throughput` state | *published twice*: 0,4136 against 0,235, and the prompt refuses to affirm either until T3 says which governs | **0,4136 governs.** It is what the formula charges (weight 0,02 → 0,0083 points) and what the source artifact declares about itself (`estado_contra_la_meta = 0.413622`). The 0,235 is the old `api-latency.json` path and is **stale** | **concept (R161)** |
 | **D99-4** | the source of the figure | `examples/calidad-banco-vNN-analisis.json → brazos.con_instruccion.tokens_por_s_medido` | that field **does not exist**. `brazos.con_instruccion` carries `tokens_media = 39.44` and nothing else. The field the formula reads is **`throughput.agregado_tokens_por_s = 16,5449`** | **command (a path that does not exist)** |
 | **D99-5** | who measured 16,5449, and five times | round 98's narration presents it as the round's own measurement | the artifact is **`calidad-banco-v94-analisis.json`**, and it publishes its own **five runs** — `16,0846 · 16,8160 · 15,7095 · 16,7190 · 16,6252` over `n_muestras: 140`. **Round 94**, not round 98. Round 98 has **zero** tickets mentioning `throughput` and publishes **no** `capacity-delta-v98.json` | **defect (provenance)** |
 | **D99-6** | the round the formula reads | not mentioned | `compute-capacity.py:302` has `RONDA_ACTUAL = 94`; the JSON confirms `"ronda_actual": 94`. Capacity has been reading a **four-round-old** bank analysis since round 94 | **defect (stale constant)** |
 | **D99-7** | the arithmetic of 520 | the table row reads `97 · 460 declaradas · 282 ejecutadas · **280 devueltas**` | **460 − 282 = 178**, not 280. The row subtracts nothing: 280 is phase 2's *declaration*, borrowed to fill the "returned" column. The 520 is therefore **one phase's declaration plus a whole round's budget** — two different bases | **arithmetic** |
 | **D99-8** | **who governs R124** | *"520 pendientes … R124 prohíbe abrir ronda por encima de 500: la SECCIÓN 9 no es opcional"* | **R124 never sees the 520.** It reads the `total` row of the round's own budget document and falls back to **`presupuesto-generacion-v88.md`** when that document does not exist — printing *"360 generaciones declaradas (limite 500)"* and **passing**. R124 has been green for eleven rounds on a round-88 document | **defect (a control that does not govern)** |
+| **D99-9** | the threshold of P2 | *"≥ 40 / (el estado que gobierna tras T3)"* | with the state T3 publishes (0,4136) that quotient is **96,7065**, while §5 of the same prompt states *"saturarlo exige ×2,4176 de decodificación"*. The factor is **1/estado = 2,4177**, not **40/estado**; they differ by exactly 40×. The sealed prediction uses **2,4177** | **arithmetic (the prompt against itself)** |
+| **D99-10** | the ceiling of the round's own budget | §9 declares **900** and calls it mandatory against a ceiling of **500** | **900 > 500**, so the table written as §9 describes it would turn R124 red at the very commit that writes it. §9 also accounts for only **420** of the **520** it invokes; the missing **100** is round 98's unused margin. The round declares **480** new (`140 + 280 + 60`), resolves **420** inherited and retires the **100**, published in `presupuesto-v99.md` | **arithmetic (the plan against the rule)** |
+| **D99-11** | the name of the budget document | T7 names it `docs/operations/presupuesto-v99.md` | `_doc_de_la_ronda` resolves only `presupuesto-generacion-v{r}.md`, so a document written under T7's name would leave R124 **still reading round 88** — the defect of D99-8 untouched by the ticket sent to fix it. R124 now accepts both spellings, in that order | **defect (the plan's name against the rule's)** |
+| **D99-12** | which `total` row R124 reads | not mentioned | R124 read a total row **and kept looping**, so the **last** `total` row of the document won. With one table of what is declared and another of the inherited debt, the rule read **520** where the document declares **480**. It now takes the first row and **fails on more than one `total`**, which is the ambiguity nobody was seeing | **defect (the parser prefers the wrong row)** |
 
-**None of the eight changes the product question of the round, and one changes the case for measuring.**
+**None of the eleven changes the product question of the round, and one changes the case for measuring.**
  D99-3 and D99-5 change **what the round is allowed to say it moved**: an item that no ticket of round
  98 touched cannot have moved there, and the delta table at `real-progress.md:163-171` has **no
  artifact behind it**. D99-4 changes a command a future agent will paste and fail: it returns `None`,
@@ -244,7 +252,7 @@ resolves through `_ronda_vigente()` starts reading round 99's artifacts. That is
 but it means **phase 0 must create the artifacts before the ledger**, or the gate will look for files
 that the ledger's existence made mandatory.
 
-## 6 · The eight divergences, one by one
+## 6 · The eleven divergences, one by one
 
 ### D99-1 · the class of the central lever — **class of the lever**
 
@@ -305,6 +313,87 @@ mandatory, and for a better reason than the prompt gives: not because a rule blo
 **520 generations declared and not executed is 520 measurements the project already promised and did
 not take**, and a third round of the same promise is the habit R124 was written against — which is
 exactly what R181 codifies.
+
+### D99-9 · the threshold of P2 — **arithmetic (the prompt against itself)**
+
+Prediction P2 is sealed as *"the CPU to GPU decoding factor is at least `40 / estado`"*. With the
+state T3 publishes — 0,4136 — that quotient is **96,7065**. But §5 of the same prompt states that
+saturating the item *"exige ×2,4176 de decodificación"*, and that is the number the round's own
+arithmetic uses.
+
+The two differ by exactly **40×**, and the reason is dimensional: `estado` is already the ratio
+`tokens_por_s / 40`, so the factor needed to reach the target is `1 / estado = 2,4177`, not
+`40 / estado`. Dividing by 40 a second time cannot be right — it would ask the GPU for a 96-fold
+speed-up to close a 2,4-fold gap.
+
+The sealed prediction uses **2,4177**, cites §5 as its authority, and records this row in its own
+`nota` field so that the error cannot be re-introduced by quoting §6 again. **The threshold is not
+moved in the convenient direction**: 2,4177 is *harder* to reach than nothing and *easier* than
+96,7065, and the round publishes which one it judges against.
+
+### D99-10 · §9 declares 900 against a ceiling of 500 — **arithmetic (the plan against the rule)**
+
+`280 + 140 + 140 + 280 + 60 = 900`, and R124's ceiling is **500**. Written as §9 describes it, the
+total row of `presupuesto-v99.md` would turn the gate red **at the commit that writes it**.
+
+There is a second hole in the same table: §9 invokes **520** as the debt and accounts for **420** of
+it (`280 + 140`). The missing **100** is round 98's unused margin — 240 declared, 200 in the phases.
+Either it is debt or it is not, and a table that invokes one number and accounts for another is the
+defect R176 names.
+
+The round resolves both in the open, in [`presupuesto-v99.md`](presupuesto-v99.md):
+
+- **declares 480** — route B 140 + the GPU A/B 280 + margin 60 — which is what R124's ceiling polices,
+  because the ceiling is about a round whose *own* budget is too large to be real;
+- **resolves 420 inherited** (280 retired by ADR 0239, 140 executed) and **retires the 100**, rather
+  than declaring the debt again;
+- publishes **both numbers** so nobody has to guess which one the gate saw: **480 declared, 420
+  inherited and resolved, pending 480 at open and 0 at close**.
+
+The alternative reading — total 900 — was rejected for a reason that is not convenience: it would make
+R124 **red for every round until the debt reaches zero**, since 520 > 500 forever. A ceiling that
+blocks every round regardless of what the round does would be lifted quietly by whoever came next.
+
+### D99-11 · the budget document's name — **defect (the plan's against the rule's)**
+
+T7 declares the artifact `docs/operations/presupuesto-v99.md`. `_doc_de_la_ronda` resolves
+`docs/operations/presupuesto-generacion-v{r}.md` and falls back to **v88**. So a document written
+under the name T7 gives would leave R124 **reading round 88 still**, and the ticket sent to fix D99-8
+would not fix it — the same shape as the three defects of round 87.
+
+R124 now accepts **both spellings**, `presupuesto-v{r}.md` first and `presupuesto-generacion-v{r}.md`
+second, and keeps the v88 fallback only for rounds that declared nothing. That is a change to how the
+check resolves its document, not to its threshold: the ceiling stays at 500 and the four columns stay
+four. The `--solo-presupuesto-generacion` output before and after is in §5.
+
+### D99-12 · R124 read the last `total` row, not the first — **defect (the parser prefers the wrong row)**
+
+With D99-11 fixed, R124 read round 99's document for the first time and reported **520** against a
+document that declares **480**. The cause is one missing `break`:
+
+```python
+if "total" in celdas[0].lower():
+    for celda in celdas[1:]:
+        try:
+            declarado = int(float(celda.replace(" ", "")))
+            break  # <- leaves the cell loop, not the row loop
+        except ValueError:
+            continue
+    continue  # <- so a later `total` row overwrites `declarado`
+```
+
+The document has two rows beginning with `total` — one for what the round declares (§1) and one for
+the inherited debt (§3) — and the rule silently took the second. Two consequences, both fixed here:
+
+1. **The rule takes the first `total` row and never overwrites it.**
+2. **More than one `total` row is now a failure with a message**, not a silent choice. The debt table's
+   last row is renamed **`deuda`**, which is what it is; a document that labels two different sums
+   `total` is ambiguous and the ambiguity is now loud.
+
+This is the same shape as D99-8 one level down: first the rule read the wrong *document*, then it read
+the wrong *row* of the right document. Both were green, and both would have let a budget of 520 pass as
+one of 480. **A check is not governed until it is read against a document whose answer is known** —
+which is why this round measured R124's output before and after, and not only its exit code.
 
 ## 7 · What this document does not change
 

@@ -1,0 +1,6680 @@
+{
+ "generado_por": "scripts/idioma-v99.py --censo",
+ "ronda": 99,
+ "fase": 0,
+ "tickets": [
+  "T6"
+ ],
+ "reglas": [
+  "R170",
+  "R178",
+  "R176",
+  "R126",
+  "R72"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "por_que_cero_generaciones": "el instrumento mide texto versionado con `git ls-files`; no llama a ningun modelo",
+ "instrumento": "scripts/idioma-v98.py (reutilizado: no se escribe un segundo contador)",
+ "secuencias": [
+  "a la",
+  "al que",
+  "con el",
+  "con la",
+  "de la",
+  "de las",
+  "de los",
+  "del que",
+  "en el",
+  "en la",
+  "es que",
+  "lo que",
+  "no se",
+  "para que",
+  "por el",
+  "por la",
+  "que se",
+  "se ha"
+ ],
+ "umbral": 0.0005,
+ "resolucion": "una secuencia en 2 000 palabras; por debajo de eso el instrumento no distingue un documento en espanol de uno en ingles (R126)",
+ "censo": {
+  "md_versionados_medidos": 1008,
+  "documentos_sin_secuencias": 65,
+  "documentos_por_encima_del_umbral": 943,
+  "documentos_sin_tildes": 72,
+  "palabras_totales": 816269,
+  "palabras_por_encima_del_umbral": 756932
+ },
+ "dos_denominadores": {
+  "censo_md_versionados": 1008,
+  "metrics_docs_count": 996,
+  "divergencia": 12,
+  "por_que_no_coinciden": "`docs_count` cuenta `docs/**/*.md`; el censo cuenta todo `.md` versionado, `rounds/`, `paper/` y el resto incluidos. Forzar la igualdad seria elegir el denominador despues de ver el numerador (R176)",
+  "que_comprueba_T6": "las dos cifras se publican con su denominador; lo que D99-2 corrige es que el prompt esperaba 993 y la cifra de `docs_count` ya era 993"
+ },
+ "autoprueba": {
+  "documento": "autoprueba-espanol-sin-tildes",
+  "palabras": 137,
+  "secuencias": 10,
+  "ratio": 0.072993,
+  "tildes_por_100_palabras": 0.0,
+  "umbral": 0.0005,
+  "veredicto": "rojo",
+  "por_que_existe": "espanol escrito sin una sola tilde: es el caso que R170 deja pasar en verde, y R178 tiene que ponerlo rojo leyendo lo que se escribe (R178.3)"
+ },
+ "baseline": {
+  "documentos": [
+   {
+    "documento": "docs/operations/fase-2-closures-v98.md",
+    "palabras": 1362,
+    "secuencias": 1,
+    "ratio": 0.000734,
+    "tildes_por_100_palabras": 0.294
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v97.md",
+    "palabras": 1171,
+    "secuencias": 1,
+    "ratio": 0.000854,
+    "tildes_por_100_palabras": 0.085
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v96.md",
+    "palabras": 977,
+    "secuencias": 1,
+    "ratio": 0.001024,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/operations/desacuerdo-p99.md",
+    "palabras": 3627,
+    "secuencias": 4,
+    "ratio": 0.001103,
+    "tildes_por_100_palabras": 0.331
+   },
+   {
+    "documento": "docs/adr/0219-publishing-in-english.md",
+    "palabras": 865,
+    "secuencias": 1,
+    "ratio": 0.001156,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/adr/0230-the-conclusion-the-fragments-were-taking.md",
+    "palabras": 851,
+    "secuencias": 1,
+    "ratio": 0.001175,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/adr/0226-the-decision-with-a-date.md",
+    "palabras": 836,
+    "secuencias": 1,
+    "ratio": 0.001196,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/adr/0222-release-decision.md",
+    "palabras": 786,
+    "secuencias": 1,
+    "ratio": 0.001272,
+    "tildes_por_100_palabras": 0.254
+   },
+   {
+    "documento": "docs/operations/desacuerdo-p98.md",
+    "palabras": 1500,
+    "secuencias": 2,
+    "ratio": 0.001333,
+    "tildes_por_100_palabras": 0.333
+   },
+   {
+    "documento": "docs/operations/desacuerdo-p97.md",
+    "palabras": 1567,
+    "secuencias": 3,
+    "ratio": 0.001914,
+    "tildes_por_100_palabras": 0.447
+   },
+   {
+    "documento": "docs/operations/reglas-p98.md",
+    "palabras": 976,
+    "secuencias": 2,
+    "ratio": 0.002049,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/targets.md",
+    "palabras": 6240,
+    "secuencias": 27,
+    "ratio": 0.004327,
+    "tildes_por_100_palabras": 1.058
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v96.md",
+    "palabras": 667,
+    "secuencias": 3,
+    "ratio": 0.004498,
+    "tildes_por_100_palabras": 0.75
+   },
+   {
+    "documento": "docs/operations/cadencia-v97.md",
+    "palabras": 549,
+    "secuencias": 3,
+    "ratio": 0.005464,
+    "tildes_por_100_palabras": 0.182
+   },
+   {
+    "documento": "docs/operations/cadencia-v98.md",
+    "palabras": 617,
+    "secuencias": 4,
+    "ratio": 0.006483,
+    "tildes_por_100_palabras": 0.162
+   },
+   {
+    "documento": "docs/benchmarks/ciego-1-p4-v79.md",
+    "palabras": 138,
+    "secuencias": 1,
+    "ratio": 0.007246,
+    "tildes_por_100_palabras": 7.246
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v80.md",
+    "palabras": 354,
+    "secuencias": 3,
+    "ratio": 0.008475,
+    "tildes_por_100_palabras": 9.605
+   },
+   {
+    "documento": "docs/operations/fase-7-closures-v80.md",
+    "palabras": 228,
+    "secuencias": 2,
+    "ratio": 0.008772,
+    "tildes_por_100_palabras": 10.526
+   },
+   {
+    "documento": "docs/operations/diagnostico-cobertura-coste-v82.md",
+    "palabras": 268,
+    "secuencias": 3,
+    "ratio": 0.011194,
+    "tildes_por_100_palabras": 5.597
+   },
+   {
+    "documento": "docs/benchmarks/ciego-2-p2-v79.md",
+    "palabras": 89,
+    "secuencias": 1,
+    "ratio": 0.011236,
+    "tildes_por_100_palabras": 12.36
+   },
+   {
+    "documento": "docs/README.md",
+    "palabras": 350,
+    "secuencias": 4,
+    "ratio": 0.011429,
+    "tildes_por_100_palabras": 14.0
+   },
+   {
+    "documento": "docs/operations/ticket-audit.md",
+    "palabras": 1384,
+    "secuencias": 17,
+    "ratio": 0.012283,
+    "tildes_por_100_palabras": 5.13
+   },
+   {
+    "documento": "docs/benchmarks/interfaces-v76.md",
+    "palabras": 325,
+    "secuencias": 4,
+    "ratio": 0.012308,
+    "tildes_por_100_palabras": 15.692
+   },
+   {
+    "documento": "docs/operations/reglas-p97.md",
+    "palabras": 1854,
+    "secuencias": 23,
+    "ratio": 0.012406,
+    "tildes_por_100_palabras": 3.776
+   },
+   {
+    "documento": "docs/adr/0106-formulacion-cierre.md",
+    "palabras": 401,
+    "secuencias": 5,
+    "ratio": 0.012469,
+    "tildes_por_100_palabras": 10.723
+   },
+   {
+    "documento": "docs/operations/confirmacion-fuente-retirada-v90.md",
+    "palabras": 79,
+    "secuencias": 1,
+    "ratio": 0.012658,
+    "tildes_por_100_palabras": 11.392
+   },
+   {
+    "documento": "docs/operations/ticket-audit-v76.md",
+    "palabras": 1333,
+    "secuencias": 17,
+    "ratio": 0.012753,
+    "tildes_por_100_palabras": 5.326
+   },
+   {
+    "documento": "docs/research/03-dual-mode-local-cluster.md",
+    "palabras": 1663,
+    "secuencias": 22,
+    "ratio": 0.013229,
+    "tildes_por_100_palabras": 10.884
+   },
+   {
+    "documento": "docs/operations/auditoria-transporte-v80.md",
+    "palabras": 446,
+    "secuencias": 6,
+    "ratio": 0.013453,
+    "tildes_por_100_palabras": 10.314
+   },
+   {
+    "documento": "docs/portability.md",
+    "palabras": 1012,
+    "secuencias": 14,
+    "ratio": 0.013834,
+    "tildes_por_100_palabras": 9.387
+   },
+   {
+    "documento": "docs/research/00-repo-inventory.md",
+    "palabras": 3272,
+    "secuencias": 46,
+    "ratio": 0.014059,
+    "tildes_por_100_palabras": 10.819
+   },
+   {
+    "documento": "docs/research/13-priority-matrix.md",
+    "palabras": 550,
+    "secuencias": 8,
+    "ratio": 0.014545,
+    "tildes_por_100_palabras": 10.545
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v79.md",
+    "palabras": 338,
+    "secuencias": 5,
+    "ratio": 0.014793,
+    "tildes_por_100_palabras": 8.876
+   },
+   {
+    "documento": "docs/benchmarks/ganancia-por-categoria-v86.md",
+    "palabras": 268,
+    "secuencias": 4,
+    "ratio": 0.014925,
+    "tildes_por_100_palabras": 16.418
+   },
+   {
+    "documento": "docs/benchmarks/composite-bank-qc-v76.md",
+    "palabras": 399,
+    "secuencias": 6,
+    "ratio": 0.015038,
+    "tildes_por_100_palabras": 10.276
+   },
+   {
+    "documento": "docs/benchmarks/holistica-ciego-1-v81.md",
+    "palabras": 332,
+    "secuencias": 5,
+    "ratio": 0.01506,
+    "tildes_por_100_palabras": 8.434
+   },
+   {
+    "documento": "docs/benchmarks/hardware-real.md",
+    "palabras": 531,
+    "secuencias": 8,
+    "ratio": 0.015066,
+    "tildes_por_100_palabras": 6.591
+   },
+   {
+    "documento": "docs/adr/0020-ncm-decision.md",
+    "palabras": 1038,
+    "secuencias": 16,
+    "ratio": 0.015414,
+    "tildes_por_100_palabras": 6.744
+   },
+   {
+    "documento": "docs/operations/prompt75-baseline.md",
+    "palabras": 582,
+    "secuencias": 9,
+    "ratio": 0.015464,
+    "tildes_por_100_palabras": 7.56
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v41.md",
+    "palabras": 644,
+    "secuencias": 10,
+    "ratio": 0.015528,
+    "tildes_por_100_palabras": 6.832
+   },
+   {
+    "documento": "docs/operations/auditoria-banco-v80.md",
+    "palabras": 386,
+    "secuencias": 6,
+    "ratio": 0.015544,
+    "tildes_por_100_palabras": 10.104
+   },
+   {
+    "documento": "docs/architecture.md",
+    "palabras": 897,
+    "secuencias": 14,
+    "ratio": 0.015608,
+    "tildes_por_100_palabras": 8.696
+   },
+   {
+    "documento": "docs/benchmarks/control-negativo-v79.md",
+    "palabras": 445,
+    "secuencias": 7,
+    "ratio": 0.01573,
+    "tildes_por_100_palabras": 11.685
+   },
+   {
+    "documento": "docs/adr/0073-specialized-vs-multipotential.md",
+    "palabras": 380,
+    "secuencias": 6,
+    "ratio": 0.015789,
+    "tildes_por_100_palabras": 11.842
+   },
+   {
+    "documento": "docs/adr/0014-multi-stream-transport.md",
+    "palabras": 1132,
+    "secuencias": 18,
+    "ratio": 0.015901,
+    "tildes_por_100_palabras": 10.601
+   },
+   {
+    "documento": "docs/adr/0116-verdict-is-how-much.md",
+    "palabras": 439,
+    "secuencias": 7,
+    "ratio": 0.015945,
+    "tildes_por_100_palabras": 8.884
+   },
+   {
+    "documento": "docs/data-architecture/modularity.md",
+    "palabras": 865,
+    "secuencias": 14,
+    "ratio": 0.016185,
+    "tildes_por_100_palabras": 11.214
+   },
+   {
+    "documento": "docs/benchmarks/composicion-por-pasos-v86.md",
+    "palabras": 364,
+    "secuencias": 6,
+    "ratio": 0.016484,
+    "tildes_por_100_palabras": 16.758
+   },
+   {
+    "documento": "docs/operations/ticket-audit-v80.md",
+    "palabras": 363,
+    "secuencias": 6,
+    "ratio": 0.016529,
+    "tildes_por_100_palabras": 10.744
+   },
+   {
+    "documento": "docs/portability-matrix.md",
+    "palabras": 481,
+    "secuencias": 8,
+    "ratio": 0.016632,
+    "tildes_por_100_palabras": 8.108
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v80.md",
+    "palabras": 239,
+    "secuencias": 4,
+    "ratio": 0.016736,
+    "tildes_por_100_palabras": 6.695
+   },
+   {
+    "documento": "docs/adr/0070-close-every-ticket.md",
+    "palabras": 415,
+    "secuencias": 7,
+    "ratio": 0.016867,
+    "tildes_por_100_palabras": 8.916
+   },
+   {
+    "documento": "docs/adr/0010-free-threading-decision.md",
+    "palabras": 406,
+    "secuencias": 7,
+    "ratio": 0.017241,
+    "tildes_por_100_palabras": 11.33
+   },
+   {
+    "documento": "docs/benchmarks/llama-cpp-setup.md",
+    "palabras": 461,
+    "secuencias": 8,
+    "ratio": 0.017354,
+    "tildes_por_100_palabras": 13.449
+   },
+   {
+    "documento": "docs/benchmarks/ncm-recovery-audit.md",
+    "palabras": 1026,
+    "secuencias": 18,
+    "ratio": 0.017544,
+    "tildes_por_100_palabras": 9.942
+   },
+   {
+    "documento": "docs/benchmarks/udp-transport.md",
+    "palabras": 678,
+    "secuencias": 12,
+    "ratio": 0.017699,
+    "tildes_por_100_palabras": 8.407
+   },
+   {
+    "documento": "docs/adr/0215-el-hardware-no-se-compra.md",
+    "palabras": 617,
+    "secuencias": 11,
+    "ratio": 0.017828,
+    "tildes_por_100_palabras": 9.887
+   },
+   {
+    "documento": "docs/benchmarks/latencias-cableadas-v81.md",
+    "palabras": 389,
+    "secuencias": 7,
+    "ratio": 0.017995,
+    "tildes_por_100_palabras": 8.483
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v81.md",
+    "palabras": 277,
+    "secuencias": 5,
+    "ratio": 0.018051,
+    "tildes_por_100_palabras": 7.22
+   },
+   {
+    "documento": "docs/architecture/specialized-or-multipotential.md",
+    "palabras": 492,
+    "secuencias": 9,
+    "ratio": 0.018293,
+    "tildes_por_100_palabras": 10.366
+   },
+   {
+    "documento": "docs/redundancy.md",
+    "palabras": 816,
+    "secuencias": 15,
+    "ratio": 0.018382,
+    "tildes_por_100_palabras": 6.618
+   },
+   {
+    "documento": "docs/deep-research/decomposition.md",
+    "palabras": 870,
+    "secuencias": 16,
+    "ratio": 0.018391,
+    "tildes_por_100_palabras": 8.736
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v84.md",
+    "palabras": 435,
+    "secuencias": 8,
+    "ratio": 0.018391,
+    "tildes_por_100_palabras": 11.264
+   },
+   {
+    "documento": "docs/operations/prompt89-baseline.md",
+    "palabras": 811,
+    "secuencias": 15,
+    "ratio": 0.018496,
+    "tildes_por_100_palabras": 11.097
+   },
+   {
+    "documento": "docs/deep-research/jev.md",
+    "palabras": 700,
+    "secuencias": 13,
+    "ratio": 0.018571,
+    "tildes_por_100_palabras": 11.429
+   },
+   {
+    "documento": "docs/swarm-routing.md",
+    "palabras": 807,
+    "secuencias": 15,
+    "ratio": 0.018587,
+    "tildes_por_100_palabras": 8.055
+   },
+   {
+    "documento": "docs/hardware-agnosticism.md",
+    "palabras": 645,
+    "secuencias": 12,
+    "ratio": 0.018605,
+    "tildes_por_100_palabras": 9.767
+   },
+   {
+    "documento": "docs/benchmarks/formulacion-adoptada-v79.md",
+    "palabras": 322,
+    "secuencias": 6,
+    "ratio": 0.018634,
+    "tildes_por_100_palabras": 9.317
+   },
+   {
+    "documento": "docs/benchmarks/free-threading.md",
+    "palabras": 322,
+    "secuencias": 6,
+    "ratio": 0.018634,
+    "tildes_por_100_palabras": 11.801
+   },
+   {
+    "documento": "docs/benchmarks/ciego-1-p3-v79.md",
+    "palabras": 106,
+    "secuencias": 2,
+    "ratio": 0.018868,
+    "tildes_por_100_palabras": 10.377
+   },
+   {
+    "documento": "docs/operations/backlog-p64-p68.md",
+    "palabras": 2014,
+    "secuencias": 38,
+    "ratio": 0.018868,
+    "tildes_por_100_palabras": 8.64
+   },
+   {
+    "documento": "docs/operations/two-machines-final.md",
+    "palabras": 211,
+    "secuencias": 4,
+    "ratio": 0.018957,
+    "tildes_por_100_palabras": 12.322
+   },
+   {
+    "documento": "docs/operations/robustez-pool2-v90.md",
+    "palabras": 472,
+    "secuencias": 9,
+    "ratio": 0.019068,
+    "tildes_por_100_palabras": 10.805
+   },
+   {
+    "documento": "docs/operations/diagnostico-juez-v86.md",
+    "palabras": 523,
+    "secuencias": 10,
+    "ratio": 0.01912,
+    "tildes_por_100_palabras": 13.767
+   },
+   {
+    "documento": "docs/audit/concurrency.md",
+    "palabras": 940,
+    "secuencias": 18,
+    "ratio": 0.019149,
+    "tildes_por_100_palabras": 11.383
+   },
+   {
+    "documento": "docs/operations/prompt74-baseline.md",
+    "palabras": 522,
+    "secuencias": 10,
+    "ratio": 0.019157,
+    "tildes_por_100_palabras": 7.28
+   },
+   {
+    "documento": "docs/operations/hardware-blocked-v40.md",
+    "palabras": 520,
+    "secuencias": 10,
+    "ratio": 0.019231,
+    "tildes_por_100_palabras": 9.038
+   },
+   {
+    "documento": "docs/adr/0023-four-modes-disposition.md",
+    "palabras": 775,
+    "secuencias": 15,
+    "ratio": 0.019355,
+    "tildes_por_100_palabras": 9.935
+   },
+   {
+    "documento": "docs/operations/diagnostico-jobqueue-v80.md",
+    "palabras": 361,
+    "secuencias": 7,
+    "ratio": 0.019391,
+    "tildes_por_100_palabras": 8.864
+   },
+   {
+    "documento": "docs/operations/logit-access.md",
+    "palabras": 464,
+    "secuencias": 9,
+    "ratio": 0.019397,
+    "tildes_por_100_palabras": 8.836
+   },
+   {
+    "documento": "docs/research/10-deep-research-2026-Q4.md",
+    "palabras": 3747,
+    "secuencias": 73,
+    "ratio": 0.019482,
+    "tildes_por_100_palabras": 7.793
+   },
+   {
+    "documento": "docs/operations/traspaso-p95.md",
+    "palabras": 819,
+    "secuencias": 16,
+    "ratio": 0.019536,
+    "tildes_por_100_palabras": 6.593
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v80.md",
+    "palabras": 356,
+    "secuencias": 7,
+    "ratio": 0.019663,
+    "tildes_por_100_palabras": 9.831
+   },
+   {
+    "documento": "docs/adr/0021-tls-ingress.md",
+    "palabras": 965,
+    "secuencias": 19,
+    "ratio": 0.019689,
+    "tildes_por_100_palabras": 9.223
+   },
+   {
+    "documento": "docs/benchmarks/casuisticas-v41.md",
+    "palabras": 809,
+    "secuencias": 16,
+    "ratio": 0.019778,
+    "tildes_por_100_palabras": 9.518
+   },
+   {
+    "documento": "docs/adr/0060-release-v403.md",
+    "palabras": 552,
+    "secuencias": 11,
+    "ratio": 0.019928,
+    "tildes_por_100_palabras": 9.783
+   },
+   {
+    "documento": "docs/benchmarks/telomerase.md",
+    "palabras": 450,
+    "secuencias": 9,
+    "ratio": 0.02,
+    "tildes_por_100_palabras": 11.111
+   },
+   {
+    "documento": "paper/hecate-v4.2.0-draft.md",
+    "palabras": 3267,
+    "secuencias": 66,
+    "ratio": 0.020202,
+    "tildes_por_100_palabras": 8.479
+   },
+   {
+    "documento": "docs/benchmarks/backend-federation-real.md",
+    "palabras": 544,
+    "secuencias": 11,
+    "ratio": 0.020221,
+    "tildes_por_100_palabras": 10.294
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v79.md",
+    "palabras": 544,
+    "secuencias": 11,
+    "ratio": 0.020221,
+    "tildes_por_100_palabras": 7.353
+   },
+   {
+    "documento": "docs/data-architecture/host-coexistence.md",
+    "palabras": 837,
+    "secuencias": 17,
+    "ratio": 0.020311,
+    "tildes_por_100_palabras": 11.828
+   },
+   {
+    "documento": "docs/adr/0013-quic-emulated-measurement.md",
+    "palabras": 984,
+    "secuencias": 20,
+    "ratio": 0.020325,
+    "tildes_por_100_palabras": 12.5
+   },
+   {
+    "documento": "docs/benchmarks/ciego-2-p3-v79.md",
+    "palabras": 98,
+    "secuencias": 2,
+    "ratio": 0.020408,
+    "tildes_por_100_palabras": 7.143
+   },
+   {
+    "documento": "docs/research/04-efficiency-upgrade.md",
+    "palabras": 1561,
+    "secuencias": 32,
+    "ratio": 0.0205,
+    "tildes_por_100_palabras": 9.801
+   },
+   {
+    "documento": "docs/operations/prompt67-plan.md",
+    "palabras": 535,
+    "secuencias": 11,
+    "ratio": 0.020561,
+    "tildes_por_100_palabras": 12.71
+   },
+   {
+    "documento": "docs/benchmarks/coherencia-v83.md",
+    "palabras": 389,
+    "secuencias": 8,
+    "ratio": 0.020566,
+    "tildes_por_100_palabras": 11.054
+   },
+   {
+    "documento": "docs/operations/instrumento-reparado-v87.md",
+    "palabras": 485,
+    "secuencias": 10,
+    "ratio": 0.020619,
+    "tildes_por_100_palabras": 8.866
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v79.md",
+    "palabras": 436,
+    "secuencias": 9,
+    "ratio": 0.020642,
+    "tildes_por_100_palabras": 6.193
+   },
+   {
+    "documento": "docs/benchmarks/ab-formulaciones-v79.md",
+    "palabras": 286,
+    "secuencias": 6,
+    "ratio": 0.020979,
+    "tildes_por_100_palabras": 6.294
+   },
+   {
+    "documento": "docs/benchmarks/scale-10.md",
+    "palabras": 523,
+    "secuencias": 11,
+    "ratio": 0.021033,
+    "tildes_por_100_palabras": 8.031
+   },
+   {
+    "documento": "paper/hecate-v4.3.0-draft.md",
+    "palabras": 5028,
+    "secuencias": 106,
+    "ratio": 0.021082,
+    "tildes_por_100_palabras": 8.91
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v79.md",
+    "palabras": 379,
+    "secuencias": 8,
+    "ratio": 0.021108,
+    "tildes_por_100_palabras": 6.332
+   },
+   {
+    "documento": "docs/benchmarks/ncm-head-v2-training.md",
+    "palabras": 615,
+    "secuencias": 13,
+    "ratio": 0.021138,
+    "tildes_por_100_palabras": 9.593
+   },
+   {
+    "documento": "docs/benchmarks/calibration.md",
+    "palabras": 851,
+    "secuencias": 18,
+    "ratio": 0.021152,
+    "tildes_por_100_palabras": 13.161
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v96.md",
+    "palabras": 989,
+    "secuencias": 21,
+    "ratio": 0.021234,
+    "tildes_por_100_palabras": 6.572
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v80.md",
+    "palabras": 278,
+    "secuencias": 6,
+    "ratio": 0.021583,
+    "tildes_por_100_palabras": 7.554
+   },
+   {
+    "documento": "docs/scm.md",
+    "palabras": 693,
+    "secuencias": 15,
+    "ratio": 0.021645,
+    "tildes_por_100_palabras": 10.534
+   },
+   {
+    "documento": "docs/adr/0029-ceiling-is-policy-not-bank.md",
+    "palabras": 918,
+    "secuencias": 20,
+    "ratio": 0.021786,
+    "tildes_por_100_palabras": 10.675
+   },
+   {
+    "documento": "docs/research/01-ncm-vs-diffusion-vs-tokenization.md",
+    "palabras": 1787,
+    "secuencias": 39,
+    "ratio": 0.021824,
+    "tildes_por_100_palabras": 9.513
+   },
+   {
+    "documento": "docs/benchmarks/ataque-hipotesis-v79.md",
+    "palabras": 594,
+    "secuencias": 13,
+    "ratio": 0.021886,
+    "tildes_por_100_palabras": 7.912
+   },
+   {
+    "documento": "docs/adr/0012-signed-gossip.md",
+    "palabras": 639,
+    "secuencias": 14,
+    "ratio": 0.021909,
+    "tildes_por_100_palabras": 7.825
+   },
+   {
+    "documento": "docs/adr/0009-transport-decision.md",
+    "palabras": 502,
+    "secuencias": 11,
+    "ratio": 0.021912,
+    "tildes_por_100_palabras": 12.749
+   },
+   {
+    "documento": "docs/benchmarks/tareas-ganadoras-v79.md",
+    "palabras": 365,
+    "secuencias": 8,
+    "ratio": 0.021918,
+    "tildes_por_100_palabras": 10.411
+   },
+   {
+    "documento": "docs/operations/diagnostico-versatilidad-v82.md",
+    "palabras": 273,
+    "secuencias": 6,
+    "ratio": 0.021978,
+    "tildes_por_100_palabras": 5.495
+   },
+   {
+    "documento": "docs/research/07-implementation-plan.md",
+    "palabras": 1729,
+    "secuencias": 38,
+    "ratio": 0.021978,
+    "tildes_por_100_palabras": 7.461
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v90.md",
+    "palabras": 724,
+    "secuencias": 16,
+    "ratio": 0.022099,
+    "tildes_por_100_palabras": 9.254
+   },
+   {
+    "documento": "docs/adr/0004-backend-federation.md",
+    "palabras": 497,
+    "secuencias": 11,
+    "ratio": 0.022133,
+    "tildes_por_100_palabras": 9.457
+   },
+   {
+    "documento": "docs/research/05-gap-analysis.md",
+    "palabras": 1535,
+    "secuencias": 34,
+    "ratio": 0.02215,
+    "tildes_por_100_palabras": 11.466
+   },
+   {
+    "documento": "docs/benchmarks/ncm-entropy.md",
+    "palabras": 857,
+    "secuencias": 19,
+    "ratio": 0.02217,
+    "tildes_por_100_palabras": 9.802
+   },
+   {
+    "documento": "docs/benchmarks/codec-size.md",
+    "palabras": 1082,
+    "secuencias": 24,
+    "ratio": 0.022181,
+    "tildes_por_100_palabras": 6.839
+   },
+   {
+    "documento": "docs/operations/rutas-r38-v89.md",
+    "palabras": 631,
+    "secuencias": 14,
+    "ratio": 0.022187,
+    "tildes_por_100_palabras": 8.082
+   },
+   {
+    "documento": "docs/adr/0088-band-070-cause.md",
+    "palabras": 585,
+    "secuencias": 13,
+    "ratio": 0.022222,
+    "tildes_por_100_palabras": 8.376
+   },
+   {
+    "documento": "docs/adr/0156-human-label.md",
+    "palabras": 629,
+    "secuencias": 14,
+    "ratio": 0.022258,
+    "tildes_por_100_palabras": 6.2
+   },
+   {
+    "documento": "tools/pipeline/README.md",
+    "palabras": 1121,
+    "secuencias": 25,
+    "ratio": 0.022302,
+    "tildes_por_100_palabras": 0.089
+   },
+   {
+    "documento": "docs/benchmarks/tap-to-lora.md",
+    "palabras": 538,
+    "secuencias": 12,
+    "ratio": 0.022305,
+    "tildes_por_100_palabras": 7.807
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v88.md",
+    "palabras": 493,
+    "secuencias": 11,
+    "ratio": 0.022312,
+    "tildes_por_100_palabras": 6.288
+   },
+   {
+    "documento": "docs/adr/0086-specialization-matrix.md",
+    "palabras": 627,
+    "secuencias": 14,
+    "ratio": 0.022329,
+    "tildes_por_100_palabras": 12.121
+   },
+   {
+    "documento": "docs/operations/medicion-latencia-v91.md",
+    "palabras": 928,
+    "secuencias": 21,
+    "ratio": 0.022629,
+    "tildes_por_100_palabras": 10.453
+   },
+   {
+    "documento": "docs/research/04-subword-tokenizer.md",
+    "palabras": 618,
+    "secuencias": 14,
+    "ratio": 0.022654,
+    "tildes_por_100_palabras": 10.518
+   },
+   {
+    "documento": "docs/benchmarks/odar-ab.md",
+    "palabras": 875,
+    "secuencias": 20,
+    "ratio": 0.022857,
+    "tildes_por_100_palabras": 8.457
+   },
+   {
+    "documento": "docs/research/06-architecture-proposal.md",
+    "palabras": 1312,
+    "secuencias": 30,
+    "ratio": 0.022866,
+    "tildes_por_100_palabras": 9.527
+   },
+   {
+    "documento": "docs/benchmarks/versatilidad-v80.md",
+    "palabras": 437,
+    "secuencias": 10,
+    "ratio": 0.022883,
+    "tildes_por_100_palabras": 13.272
+   },
+   {
+    "documento": "docs/research/README.md",
+    "palabras": 1397,
+    "secuencias": 32,
+    "ratio": 0.022906,
+    "tildes_por_100_palabras": 11.453
+   },
+   {
+    "documento": "docs/benchmarks/soak-test.md",
+    "palabras": 698,
+    "secuencias": 16,
+    "ratio": 0.022923,
+    "tildes_por_100_palabras": 9.599
+   },
+   {
+    "documento": "docs/research/02-heterogeneous-expert-composition.md",
+    "palabras": 1570,
+    "secuencias": 36,
+    "ratio": 0.02293,
+    "tildes_por_100_palabras": 7.58
+   },
+   {
+    "documento": "docs/architecture/expert-catalog.md",
+    "palabras": 872,
+    "secuencias": 20,
+    "ratio": 0.022936,
+    "tildes_por_100_palabras": 10.894
+   },
+   {
+    "documento": "docs/operations/traspaso-p94.md",
+    "palabras": 609,
+    "secuencias": 14,
+    "ratio": 0.022989,
+    "tildes_por_100_palabras": 7.718
+   },
+   {
+    "documento": "docs/benchmarks/k-comparison.md",
+    "palabras": 1080,
+    "secuencias": 25,
+    "ratio": 0.023148,
+    "tildes_por_100_palabras": 11.481
+   },
+   {
+    "documento": "docs/benchmarks/transport.md",
+    "palabras": 473,
+    "secuencias": 11,
+    "ratio": 0.023256,
+    "tildes_por_100_palabras": 13.531
+   },
+   {
+    "documento": "docs/architecture/tissue-topology.md",
+    "palabras": 1073,
+    "secuencias": 25,
+    "ratio": 0.023299,
+    "tildes_por_100_palabras": 9.599
+   },
+   {
+    "documento": "docs/performance/hot-paths.md",
+    "palabras": 1416,
+    "secuencias": 33,
+    "ratio": 0.023305,
+    "tildes_por_100_palabras": 10.381
+   },
+   {
+    "documento": "docs/adr/0059-capacity-metric.md",
+    "palabras": 771,
+    "secuencias": 18,
+    "ratio": 0.023346,
+    "tildes_por_100_palabras": 12.322
+   },
+   {
+    "documento": "docs/operations/hardware-estimate.md",
+    "palabras": 728,
+    "secuencias": 17,
+    "ratio": 0.023352,
+    "tildes_por_100_palabras": 9.615
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v82.md",
+    "palabras": 810,
+    "secuencias": 19,
+    "ratio": 0.023457,
+    "tildes_por_100_palabras": 7.407
+   },
+   {
+    "documento": "docs/operations/jueces-comparados-v90.md",
+    "palabras": 509,
+    "secuencias": 12,
+    "ratio": 0.023576,
+    "tildes_por_100_palabras": 9.823
+   },
+   {
+    "documento": "docs/benchmarks/pool-nuevo-v79.md",
+    "palabras": 635,
+    "secuencias": 15,
+    "ratio": 0.023622,
+    "tildes_por_100_palabras": 9.449
+   },
+   {
+    "documento": "docs/benchmarks/verificacion-v89.md",
+    "palabras": 1012,
+    "secuencias": 24,
+    "ratio": 0.023715,
+    "tildes_por_100_palabras": 9.98
+   },
+   {
+    "documento": "docs/deep-research/latency.md",
+    "palabras": 843,
+    "secuencias": 20,
+    "ratio": 0.023725,
+    "tildes_por_100_palabras": 9.964
+   },
+   {
+    "documento": "docs/adr/0003-halda-scheduling.md",
+    "palabras": 590,
+    "secuencias": 14,
+    "ratio": 0.023729,
+    "tildes_por_100_palabras": 7.966
+   },
+   {
+    "documento": "docs/adr/0145-no-heuristic-decomposer.md",
+    "palabras": 295,
+    "secuencias": 7,
+    "ratio": 0.023729,
+    "tildes_por_100_palabras": 10.508
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v89.md",
+    "palabras": 631,
+    "secuencias": 15,
+    "ratio": 0.023772,
+    "tildes_por_100_palabras": 9.509
+   },
+   {
+    "documento": "docs/operations/hardware-acquisition-v40.md",
+    "palabras": 462,
+    "secuencias": 11,
+    "ratio": 0.02381,
+    "tildes_por_100_palabras": 9.307
+   },
+   {
+    "documento": "docs/research/12-technology-inventory.md",
+    "palabras": 966,
+    "secuencias": 23,
+    "ratio": 0.02381,
+    "tildes_por_100_palabras": 10.145
+   },
+   {
+    "documento": "docs/research/03-ncm-injection-points.md",
+    "palabras": 1423,
+    "secuencias": 34,
+    "ratio": 0.023893,
+    "tildes_por_100_palabras": 9.065
+   },
+   {
+    "documento": "docs/benchmarks/especialistas-v78.md",
+    "palabras": 878,
+    "secuencias": 21,
+    "ratio": 0.023918,
+    "tildes_por_100_palabras": 8.428
+   },
+   {
+    "documento": "docs/adr/0026-ter-third-and-final-measurement.md",
+    "palabras": 789,
+    "secuencias": 19,
+    "ratio": 0.024081,
+    "tildes_por_100_palabras": 12.041
+   },
+   {
+    "documento": "docs/benchmarks/banco-creatividad-v86.md",
+    "palabras": 332,
+    "secuencias": 8,
+    "ratio": 0.024096,
+    "tildes_por_100_palabras": 7.53
+   },
+   {
+    "documento": "docs/benchmarks/shortfall-heterogeneous.md",
+    "palabras": 664,
+    "secuencias": 16,
+    "ratio": 0.024096,
+    "tildes_por_100_palabras": 9.789
+   },
+   {
+    "documento": "docs/audit/push-2026-10-27.md",
+    "palabras": 207,
+    "secuencias": 5,
+    "ratio": 0.024155,
+    "tildes_por_100_palabras": 12.56
+   },
+   {
+    "documento": "docs/benchmarks/exploration.md",
+    "palabras": 745,
+    "secuencias": 18,
+    "ratio": 0.024161,
+    "tildes_por_100_palabras": 11.007
+   },
+   {
+    "documento": "docs/operations/kv-access.md",
+    "palabras": 330,
+    "secuencias": 8,
+    "ratio": 0.024242,
+    "tildes_por_100_palabras": 8.485
+   },
+   {
+    "documento": "docs/operations/progress-diagnosis.md",
+    "palabras": 737,
+    "secuencias": 18,
+    "ratio": 0.024423,
+    "tildes_por_100_palabras": 12.483
+   },
+   {
+    "documento": "docs/benchmarks/confidence-auc.md",
+    "palabras": 573,
+    "secuencias": 14,
+    "ratio": 0.024433,
+    "tildes_por_100_palabras": 10.471
+   },
+   {
+    "documento": "docs/adr/0110-release-v80.md",
+    "palabras": 491,
+    "secuencias": 12,
+    "ratio": 0.02444,
+    "tildes_por_100_palabras": 9.776
+   },
+   {
+    "documento": "docs/operations/prompt88-baseline.md",
+    "palabras": 818,
+    "secuencias": 20,
+    "ratio": 0.02445,
+    "tildes_por_100_palabras": 7.457
+   },
+   {
+    "documento": "docs/architecture/v2-scalability.md",
+    "palabras": 1347,
+    "secuencias": 33,
+    "ratio": 0.024499,
+    "tildes_por_100_palabras": 10.616
+   },
+   {
+    "documento": "docs/operations/prompt86-final.md",
+    "palabras": 530,
+    "secuencias": 13,
+    "ratio": 0.024528,
+    "tildes_por_100_palabras": 10.0
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v76.md",
+    "palabras": 489,
+    "secuencias": 12,
+    "ratio": 0.02454,
+    "tildes_por_100_palabras": 7.771
+   },
+   {
+    "documento": "docs/benchmarks/router-slm.md",
+    "palabras": 1706,
+    "secuencias": 42,
+    "ratio": 0.024619,
+    "tildes_por_100_palabras": 9.496
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v80.md",
+    "palabras": 729,
+    "secuencias": 18,
+    "ratio": 0.024691,
+    "tildes_por_100_palabras": 7.956
+   },
+   {
+    "documento": "docs/research/25-multi-agent-references-v80.md",
+    "palabras": 728,
+    "secuencias": 18,
+    "ratio": 0.024725,
+    "tildes_por_100_palabras": 8.242
+   },
+   {
+    "documento": "docs/benchmarks/policy-confidence-intervals.md",
+    "palabras": 647,
+    "secuencias": 16,
+    "ratio": 0.02473,
+    "tildes_por_100_palabras": 10.201
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v86.md",
+    "palabras": 322,
+    "secuencias": 8,
+    "ratio": 0.024845,
+    "tildes_por_100_palabras": 11.18
+   },
+   {
+    "documento": "docs/telomerase.md",
+    "palabras": 844,
+    "secuencias": 21,
+    "ratio": 0.024882,
+    "tildes_por_100_palabras": 9.242
+   },
+   {
+    "documento": "docs/adr/0103-statistical-power.md",
+    "palabras": 522,
+    "secuencias": 13,
+    "ratio": 0.024904,
+    "tildes_por_100_palabras": 8.621
+   },
+   {
+    "documento": "docs/operations/cuello-v89.md",
+    "palabras": 562,
+    "secuencias": 14,
+    "ratio": 0.024911,
+    "tildes_por_100_palabras": 12.278
+   },
+   {
+    "documento": "docs/research/14-deep-research-2027-Q1.md",
+    "palabras": 2007,
+    "secuencias": 50,
+    "ratio": 0.024913,
+    "tildes_por_100_palabras": 8.421
+   },
+   {
+    "documento": "docs/adr/0054-route-c-nature-changed.md",
+    "palabras": 560,
+    "secuencias": 14,
+    "ratio": 0.025,
+    "tildes_por_100_palabras": 8.393
+   },
+   {
+    "documento": "docs/benchmarks/ab-v79.md",
+    "palabras": 480,
+    "secuencias": 12,
+    "ratio": 0.025,
+    "tildes_por_100_palabras": 8.958
+   },
+   {
+    "documento": "docs/benchmarks/analisis-49-v79.md",
+    "palabras": 400,
+    "secuencias": 10,
+    "ratio": 0.025,
+    "tildes_por_100_palabras": 11.25
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v75.md",
+    "palabras": 1199,
+    "secuencias": 30,
+    "ratio": 0.025021,
+    "tildes_por_100_palabras": 10.259
+   },
+   {
+    "documento": "docs/operations/ticket-audit-v81.md",
+    "palabras": 398,
+    "secuencias": 10,
+    "ratio": 0.025126,
+    "tildes_por_100_palabras": 7.035
+   },
+   {
+    "documento": "docs/operations/via-b-cost-benefit-v41.md",
+    "palabras": 477,
+    "secuencias": 12,
+    "ratio": 0.025157,
+    "tildes_por_100_palabras": 12.788
+   },
+   {
+    "documento": "docs/benchmarks/swarm-quality.md",
+    "palabras": 556,
+    "secuencias": 14,
+    "ratio": 0.02518,
+    "tildes_por_100_palabras": 9.712
+   },
+   {
+    "documento": "docs/benchmarks/banco-ciego-v79.md",
+    "palabras": 833,
+    "secuencias": 21,
+    "ratio": 0.02521,
+    "tildes_por_100_palabras": 9.124
+   },
+   {
+    "documento": "docs/benchmarks/ciego-1-p1-v79.md",
+    "palabras": 396,
+    "secuencias": 10,
+    "ratio": 0.025253,
+    "tildes_por_100_palabras": 8.838
+   },
+   {
+    "documento": "docs/operations/ticket-audit-v79.md",
+    "palabras": 435,
+    "secuencias": 11,
+    "ratio": 0.025287,
+    "tildes_por_100_palabras": 11.494
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v90.md",
+    "palabras": 710,
+    "secuencias": 18,
+    "ratio": 0.025352,
+    "tildes_por_100_palabras": 8.169
+   },
+   {
+    "documento": "docs/benchmarks/context-compression.md",
+    "palabras": 1458,
+    "secuencias": 37,
+    "ratio": 0.025377,
+    "tildes_por_100_palabras": 10.631
+   },
+   {
+    "documento": "docs/audit/lineage.md",
+    "palabras": 2009,
+    "secuencias": 51,
+    "ratio": 0.025386,
+    "tildes_por_100_palabras": 10.353
+   },
+   {
+    "documento": "docs/adr/0111-superiority-by-construction.md",
+    "palabras": 669,
+    "secuencias": 17,
+    "ratio": 0.025411,
+    "tildes_por_100_palabras": 12.407
+   },
+   {
+    "documento": "docs/data-architecture/model-zoo.md",
+    "palabras": 905,
+    "secuencias": 23,
+    "ratio": 0.025414,
+    "tildes_por_100_palabras": 10.829
+   },
+   {
+    "documento": "docs/deep-research/growth.md",
+    "palabras": 708,
+    "secuencias": 18,
+    "ratio": 0.025424,
+    "tildes_por_100_palabras": 10.028
+   },
+   {
+    "documento": "docs/benchmarks/oracle-router.md",
+    "palabras": 629,
+    "secuencias": 16,
+    "ratio": 0.025437,
+    "tildes_por_100_palabras": 14.149
+   },
+   {
+    "documento": "docs/adr/0061-hardware-deferred.md",
+    "palabras": 824,
+    "secuencias": 21,
+    "ratio": 0.025485,
+    "tildes_por_100_palabras": 10.073
+   },
+   {
+    "documento": "docs/benchmarks/cableado-shared-kv-v81.md",
+    "palabras": 274,
+    "secuencias": 7,
+    "ratio": 0.025547,
+    "tildes_por_100_palabras": 6.569
+   },
+   {
+    "documento": "docs/operations/diagnostico-coherencia-v82.md",
+    "palabras": 274,
+    "secuencias": 7,
+    "ratio": 0.025547,
+    "tildes_por_100_palabras": 5.474
+   },
+   {
+    "documento": "docs/benchmarks/quic-stress.md",
+    "palabras": 1135,
+    "secuencias": 29,
+    "ratio": 0.025551,
+    "tildes_por_100_palabras": 10.396
+   },
+   {
+    "documento": "docs/operations/prompt77-baseline.md",
+    "palabras": 623,
+    "secuencias": 16,
+    "ratio": 0.025682,
+    "tildes_por_100_palabras": 8.507
+   },
+   {
+    "documento": "docs/adr/0028-next-phase.md",
+    "palabras": 777,
+    "secuencias": 20,
+    "ratio": 0.02574,
+    "tildes_por_100_palabras": 11.068
+   },
+   {
+    "documento": "docs/architecture/cell-roles.md",
+    "palabras": 736,
+    "secuencias": 19,
+    "ratio": 0.025815,
+    "tildes_por_100_palabras": 11.685
+   },
+   {
+    "documento": "docs/benchmarks/expert-profiles.md",
+    "palabras": 1045,
+    "secuencias": 27,
+    "ratio": 0.025837,
+    "tildes_por_100_palabras": 11.005
+   },
+   {
+    "documento": "docs/ncm.md",
+    "palabras": 1509,
+    "secuencias": 39,
+    "ratio": 0.025845,
+    "tildes_por_100_palabras": 6.892
+   },
+   {
+    "documento": "docs/benchmarks/router-slm-exploration.md",
+    "palabras": 580,
+    "secuencias": 15,
+    "ratio": 0.025862,
+    "tildes_por_100_palabras": 11.207
+   },
+   {
+    "documento": "docs/operations/cuello-capacidad-v82.md",
+    "palabras": 580,
+    "secuencias": 15,
+    "ratio": 0.025862,
+    "tildes_por_100_palabras": 7.759
+   },
+   {
+    "documento": "docs/operations/resolucion-ejes-v95.md",
+    "palabras": 1003,
+    "secuencias": 26,
+    "ratio": 0.025922,
+    "tildes_por_100_palabras": 9.771
+   },
+   {
+    "documento": "docs/benchmarks/cableado-consensus-v81.md",
+    "palabras": 270,
+    "secuencias": 7,
+    "ratio": 0.025926,
+    "tildes_por_100_palabras": 7.407
+   },
+   {
+    "documento": "docs/adr/0087-paper.md",
+    "palabras": 501,
+    "secuencias": 13,
+    "ratio": 0.025948,
+    "tildes_por_100_palabras": 10.978
+   },
+   {
+    "documento": "docs/benchmarks/emergence.md",
+    "palabras": 1887,
+    "secuencias": 49,
+    "ratio": 0.025967,
+    "tildes_por_100_palabras": 11.5
+   },
+   {
+    "documento": "docs/architecture/backend-flags.md",
+    "palabras": 770,
+    "secuencias": 20,
+    "ratio": 0.025974,
+    "tildes_por_100_palabras": 9.74
+   },
+   {
+    "documento": "docs/benchmarks/profile-correction-v75.md",
+    "palabras": 1000,
+    "secuencias": 26,
+    "ratio": 0.026,
+    "tildes_por_100_palabras": 10.4
+   },
+   {
+    "documento": "docs/adr/0007-growth.md",
+    "palabras": 498,
+    "secuencias": 13,
+    "ratio": 0.026104,
+    "tildes_por_100_palabras": 8.434
+   },
+   {
+    "documento": "docs/adr/0143-release-v83-4.md",
+    "palabras": 306,
+    "secuencias": 8,
+    "ratio": 0.026144,
+    "tildes_por_100_palabras": 13.725
+   },
+   {
+    "documento": "docs/growth-protocol.md",
+    "palabras": 726,
+    "secuencias": 19,
+    "ratio": 0.026171,
+    "tildes_por_100_palabras": 9.091
+   },
+   {
+    "documento": "docs/adr/0026-pluricellular-ontology.md",
+    "palabras": 1448,
+    "secuencias": 38,
+    "ratio": 0.026243,
+    "tildes_por_100_palabras": 11.948
+   },
+   {
+    "documento": "docs/adr/0072-profile-correction.md",
+    "palabras": 457,
+    "secuencias": 12,
+    "ratio": 0.026258,
+    "tildes_por_100_palabras": 7.659
+   },
+   {
+    "documento": "docs/operations/arm64-cross-compile-v41.md",
+    "palabras": 457,
+    "secuencias": 12,
+    "ratio": 0.026258,
+    "tildes_por_100_palabras": 10.284
+   },
+   {
+    "documento": "docs/benchmarks/ncm-transformer-eval-v2.md",
+    "palabras": 913,
+    "secuencias": 24,
+    "ratio": 0.026287,
+    "tildes_por_100_palabras": 10.953
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v88.md",
+    "palabras": 532,
+    "secuencias": 14,
+    "ratio": 0.026316,
+    "tildes_por_100_palabras": 7.331
+   },
+   {
+    "documento": "docs/operations/resolucion-ejes-v88.md",
+    "palabras": 874,
+    "secuencias": 23,
+    "ratio": 0.026316,
+    "tildes_por_100_palabras": 9.954
+   },
+   {
+    "documento": "docs/research/16-deep-research-2024-2025.md",
+    "palabras": 1709,
+    "secuencias": 45,
+    "ratio": 0.026331,
+    "tildes_por_100_palabras": 9.245
+   },
+   {
+    "documento": "docs/architecture/v3-ingress-federation.md",
+    "palabras": 6909,
+    "secuencias": 182,
+    "ratio": 0.026342,
+    "tildes_por_100_palabras": 9.495
+   },
+   {
+    "documento": "docs/architecture/composite-task-format.md",
+    "palabras": 492,
+    "secuencias": 13,
+    "ratio": 0.026423,
+    "tildes_por_100_palabras": 7.52
+   },
+   {
+    "documento": "docs/benchmarks/odar-ts-v39.md",
+    "palabras": 1173,
+    "secuencias": 31,
+    "ratio": 0.026428,
+    "tildes_por_100_palabras": 10.23
+   },
+   {
+    "documento": "docs/benchmarks/sesgo-61-v79.md",
+    "palabras": 416,
+    "secuencias": 11,
+    "ratio": 0.026442,
+    "tildes_por_100_palabras": 8.173
+   },
+   {
+    "documento": "docs/adr/README.md",
+    "palabras": 19353,
+    "secuencias": 512,
+    "ratio": 0.026456,
+    "tildes_por_100_palabras": 4.95
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v88.md",
+    "palabras": 1096,
+    "secuencias": 29,
+    "ratio": 0.02646,
+    "tildes_por_100_palabras": 11.77
+   },
+   {
+    "documento": "docs/operations/prompt82-final.md",
+    "palabras": 831,
+    "secuencias": 22,
+    "ratio": 0.026474,
+    "tildes_por_100_palabras": 8.905
+   },
+   {
+    "documento": "docs/architecture/v4-strategy.md",
+    "palabras": 1018,
+    "secuencias": 27,
+    "ratio": 0.026523,
+    "tildes_por_100_palabras": 8.939
+   },
+   {
+    "documento": "docs/operations/fase-7-closures-v94.md",
+    "palabras": 942,
+    "secuencias": 25,
+    "ratio": 0.026539,
+    "tildes_por_100_palabras": 7.113
+   },
+   {
+    "documento": "docs/verify.md",
+    "palabras": 6354,
+    "secuencias": 169,
+    "ratio": 0.026597,
+    "tildes_por_100_palabras": 7.554
+   },
+   {
+    "documento": "docs/benchmarks/clopper-pearson.md",
+    "palabras": 601,
+    "secuencias": 16,
+    "ratio": 0.026622,
+    "tildes_por_100_palabras": 10.649
+   },
+   {
+    "documento": "docs/audit/residual-2026-10-23.md",
+    "palabras": 2171,
+    "secuencias": 58,
+    "ratio": 0.026716,
+    "tildes_por_100_palabras": 11.423
+   },
+   {
+    "documento": "docs/benchmarks/juez-comparacion-v81.md",
+    "palabras": 411,
+    "secuencias": 11,
+    "ratio": 0.026764,
+    "tildes_por_100_palabras": 9.976
+   },
+   {
+    "documento": "docs/adr/0024-ncm-vs-llm.md",
+    "palabras": 1008,
+    "secuencias": 27,
+    "ratio": 0.026786,
+    "tildes_por_100_palabras": 9.028
+   },
+   {
+    "documento": "docs/benchmarks/eje-cobertura-coste-ciego-1-v82.md",
+    "palabras": 224,
+    "secuencias": 6,
+    "ratio": 0.026786,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/benchmarks/eje-cobertura-coste-ciego-2-v82.md",
+    "palabras": 224,
+    "secuencias": 6,
+    "ratio": 0.026786,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/operations/wifi-gap.md",
+    "palabras": 373,
+    "secuencias": 10,
+    "ratio": 0.02681,
+    "tildes_por_100_palabras": 13.405
+   },
+   {
+    "documento": "docs/adr/0017-compact-codec.md",
+    "palabras": 1303,
+    "secuencias": 35,
+    "ratio": 0.026861,
+    "tildes_por_100_palabras": 7.828
+   },
+   {
+    "documento": "docs/operations/prompt78-baseline.md",
+    "palabras": 856,
+    "secuencias": 23,
+    "ratio": 0.026869,
+    "tildes_por_100_palabras": 10.397
+   },
+   {
+    "documento": "docs/adr/0164-ticket-ceiling.md",
+    "palabras": 409,
+    "secuencias": 11,
+    "ratio": 0.026895,
+    "tildes_por_100_palabras": 7.579
+   },
+   {
+    "documento": "docs/benchmarks/host-guarantee.md",
+    "palabras": 2156,
+    "secuencias": 58,
+    "ratio": 0.026902,
+    "tildes_por_100_palabras": 9.091
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v98.md",
+    "palabras": 742,
+    "secuencias": 20,
+    "ratio": 0.026954,
+    "tildes_por_100_palabras": 7.547
+   },
+   {
+    "documento": "docs/operations/fase-8-closures-v95.md",
+    "palabras": 704,
+    "secuencias": 19,
+    "ratio": 0.026989,
+    "tildes_por_100_palabras": 10.085
+   },
+   {
+    "documento": "docker/README.md",
+    "palabras": 703,
+    "secuencias": 19,
+    "ratio": 0.027027,
+    "tildes_por_100_palabras": 8.819
+   },
+   {
+    "documento": "docs/operations/e1-gap.md",
+    "palabras": 333,
+    "secuencias": 9,
+    "ratio": 0.027027,
+    "tildes_por_100_palabras": 7.207
+   },
+   {
+    "documento": "docs/benchmarks/docker-lab.md",
+    "palabras": 961,
+    "secuencias": 26,
+    "ratio": 0.027055,
+    "tildes_por_100_palabras": 11.238
+   },
+   {
+    "documento": "docs/benchmarks/baseline-random.md",
+    "palabras": 480,
+    "secuencias": 13,
+    "ratio": 0.027083,
+    "tildes_por_100_palabras": 11.25
+   },
+   {
+    "documento": "docs/operations/orden-celulas-v90.md",
+    "palabras": 406,
+    "secuencias": 11,
+    "ratio": 0.027094,
+    "tildes_por_100_palabras": 9.606
+   },
+   {
+    "documento": "docs/audit/estado-2026-10-23.md",
+    "palabras": 885,
+    "secuencias": 24,
+    "ratio": 0.027119,
+    "tildes_por_100_palabras": 8.249
+   },
+   {
+    "documento": "docs/roadmap.md",
+    "palabras": 2249,
+    "secuencias": 61,
+    "ratio": 0.027123,
+    "tildes_por_100_palabras": 9.293
+   },
+   {
+    "documento": "docs/benchmarks/tareas-ganadoras-v81.md",
+    "palabras": 553,
+    "secuencias": 15,
+    "ratio": 0.027125,
+    "tildes_por_100_palabras": 7.957
+   },
+   {
+    "documento": "docs/benchmarks/eje-capacidad-ciego-1-v82.md",
+    "palabras": 221,
+    "secuencias": 6,
+    "ratio": 0.027149,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/benchmarks/eje-capacidad-ciego-2-v82.md",
+    "palabras": 221,
+    "secuencias": 6,
+    "ratio": 0.027149,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/adr/0133-composition-bank-share.md",
+    "palabras": 368,
+    "secuencias": 10,
+    "ratio": 0.027174,
+    "tildes_por_100_palabras": 11.685
+   },
+   {
+    "documento": "docs/operations/fase-7-closures-v93.md",
+    "palabras": 735,
+    "secuencias": 20,
+    "ratio": 0.027211,
+    "tildes_por_100_palabras": 9.116
+   },
+   {
+    "documento": "docs/adr/0170-verificacion-adoptada.md",
+    "palabras": 660,
+    "secuencias": 18,
+    "ratio": 0.027273,
+    "tildes_por_100_palabras": 10.0
+   },
+   {
+    "documento": "docs/research/20-papers-master-index.md",
+    "palabras": 880,
+    "secuencias": 24,
+    "ratio": 0.027273,
+    "tildes_por_100_palabras": 10.0
+   },
+   {
+    "documento": "docs/benchmarks/independencia-bancos-v82.md",
+    "palabras": 293,
+    "secuencias": 8,
+    "ratio": 0.027304,
+    "tildes_por_100_palabras": 9.215
+   },
+   {
+    "documento": "docs/adr/0108-cell-communication.md",
+    "palabras": 549,
+    "secuencias": 15,
+    "ratio": 0.027322,
+    "tildes_por_100_palabras": 10.747
+   },
+   {
+    "documento": "docs/benchmarks/specialized-vs-multipotential-v75.md",
+    "palabras": 621,
+    "secuencias": 17,
+    "ratio": 0.027375,
+    "tildes_por_100_palabras": 10.789
+   },
+   {
+    "documento": "docs/benchmarks/ncm-v2-recovery.md",
+    "palabras": 584,
+    "secuencias": 16,
+    "ratio": 0.027397,
+    "tildes_por_100_palabras": 7.877
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v82.md",
+    "palabras": 437,
+    "secuencias": 12,
+    "ratio": 0.02746,
+    "tildes_por_100_palabras": 4.805
+   },
+   {
+    "documento": "docs/adr/0208-la-nota-se-paga-en-estructura.md",
+    "palabras": 910,
+    "secuencias": 25,
+    "ratio": 0.027473,
+    "tildes_por_100_palabras": 7.912
+   },
+   {
+    "documento": "docs/incidents/git-authorship.md",
+    "palabras": 728,
+    "secuencias": 20,
+    "ratio": 0.027473,
+    "tildes_por_100_palabras": 11.676
+   },
+   {
+    "documento": "docs/operations/etiquetas-humanas-v90.md",
+    "palabras": 509,
+    "secuencias": 14,
+    "ratio": 0.027505,
+    "tildes_por_100_palabras": 7.662
+   },
+   {
+    "documento": "docs/adr/0077-objective-at-fire.md",
+    "palabras": 653,
+    "secuencias": 18,
+    "ratio": 0.027565,
+    "tildes_por_100_palabras": 9.188
+   },
+   {
+    "documento": "docs/benchmarks/route-d-v41.md",
+    "palabras": 905,
+    "secuencias": 25,
+    "ratio": 0.027624,
+    "tildes_por_100_palabras": 9.724
+   },
+   {
+    "documento": "docs/operations/auditoria-fuentes-v90.md",
+    "palabras": 543,
+    "secuencias": 15,
+    "ratio": 0.027624,
+    "tildes_por_100_palabras": 6.446
+   },
+   {
+    "documento": "docs/adr/0127-aggregation-composes.md",
+    "palabras": 506,
+    "secuencias": 14,
+    "ratio": 0.027668,
+    "tildes_por_100_palabras": 9.881
+   },
+   {
+    "documento": "docs/operations/ganancia-por-categoria-v90.md",
+    "palabras": 578,
+    "secuencias": 16,
+    "ratio": 0.027682,
+    "tildes_por_100_palabras": 10.554
+   },
+   {
+    "documento": "docs/benchmarks/fiabilidad-escalable-v75.md",
+    "palabras": 577,
+    "secuencias": 16,
+    "ratio": 0.02773,
+    "tildes_por_100_palabras": 13.345
+   },
+   {
+    "documento": "docs/adr/0083-ttft-threshold-renegotiated.md",
+    "palabras": 684,
+    "secuencias": 19,
+    "ratio": 0.027778,
+    "tildes_por_100_palabras": 7.895
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v94.md",
+    "palabras": 612,
+    "secuencias": 17,
+    "ratio": 0.027778,
+    "tildes_por_100_palabras": 10.294
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v89.md",
+    "palabras": 504,
+    "secuencias": 14,
+    "ratio": 0.027778,
+    "tildes_por_100_palabras": 9.524
+   },
+   {
+    "documento": "docs/adr/0025-ncm-final-decision.md",
+    "palabras": 1365,
+    "secuencias": 38,
+    "ratio": 0.027839,
+    "tildes_por_100_palabras": 8.205
+   },
+   {
+    "documento": "docs/adr/0194-adoption-end-to-end.md",
+    "palabras": 610,
+    "secuencias": 17,
+    "ratio": 0.027869,
+    "tildes_por_100_palabras": 10.164
+   },
+   {
+    "documento": "docs/adr/0149-formula-respects-control.md",
+    "palabras": 574,
+    "secuencias": 16,
+    "ratio": 0.027875,
+    "tildes_por_100_palabras": 5.401
+   },
+   {
+    "documento": "docs/benchmarks/errata-coherencia-v83.md",
+    "palabras": 573,
+    "secuencias": 16,
+    "ratio": 0.027923,
+    "tildes_por_100_palabras": 7.679
+   },
+   {
+    "documento": "docs/architecture/pipeline.md",
+    "palabras": 931,
+    "secuencias": 26,
+    "ratio": 0.027927,
+    "tildes_por_100_palabras": 7.304
+   },
+   {
+    "documento": "docs/operations/ticket-audit-v77.md",
+    "palabras": 465,
+    "secuencias": 13,
+    "ratio": 0.027957,
+    "tildes_por_100_palabras": 10.538
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v95.md",
+    "palabras": 858,
+    "secuencias": 24,
+    "ratio": 0.027972,
+    "tildes_por_100_palabras": 7.11
+   },
+   {
+    "documento": "docs/operations/prompt71-baseline.md",
+    "palabras": 429,
+    "secuencias": 12,
+    "ratio": 0.027972,
+    "tildes_por_100_palabras": 8.159
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v81.md",
+    "palabras": 357,
+    "secuencias": 10,
+    "ratio": 0.028011,
+    "tildes_por_100_palabras": 9.524
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v82.md",
+    "palabras": 571,
+    "secuencias": 16,
+    "ratio": 0.028021,
+    "tildes_por_100_palabras": 9.982
+   },
+   {
+    "documento": "docs/operations/prompt73-closure.md",
+    "palabras": 1712,
+    "secuencias": 48,
+    "ratio": 0.028037,
+    "tildes_por_100_palabras": 8.061
+   },
+   {
+    "documento": "docs/adr/0081-two-outcomes-and-errors.md",
+    "palabras": 676,
+    "secuencias": 19,
+    "ratio": 0.028107,
+    "tildes_por_100_palabras": 10.207
+   },
+   {
+    "documento": "docs/operations/shell-detection.md",
+    "palabras": 497,
+    "secuencias": 14,
+    "ratio": 0.028169,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/benchmarks/federated-in-net.md",
+    "palabras": 816,
+    "secuencias": 23,
+    "ratio": 0.028186,
+    "tildes_por_100_palabras": 10.417
+   },
+   {
+    "documento": "docs/benchmarks/conformal-cascade-v39.md",
+    "palabras": 922,
+    "secuencias": 26,
+    "ratio": 0.0282,
+    "tildes_por_100_palabras": 8.46
+   },
+   {
+    "documento": "docs/operations/prompt93-final.md",
+    "palabras": 884,
+    "secuencias": 25,
+    "ratio": 0.028281,
+    "tildes_por_100_palabras": 7.805
+   },
+   {
+    "documento": "docs/operations/prompt66-baseline.md",
+    "palabras": 495,
+    "secuencias": 14,
+    "ratio": 0.028283,
+    "tildes_por_100_palabras": 10.101
+   },
+   {
+    "documento": "docs/adr/0117-release-v81.md",
+    "palabras": 812,
+    "secuencias": 23,
+    "ratio": 0.028325,
+    "tildes_por_100_palabras": 7.635
+   },
+   {
+    "documento": "docs/operations/fase-2-v41.md",
+    "palabras": 634,
+    "secuencias": 18,
+    "ratio": 0.028391,
+    "tildes_por_100_palabras": 8.833
+   },
+   {
+    "documento": "docs/benchmarks/ncm-transformer-small.md",
+    "palabras": 1620,
+    "secuencias": 46,
+    "ratio": 0.028395,
+    "tildes_por_100_palabras": 10.556
+   },
+   {
+    "documento": "docs/benchmarks/collective-intelligence-v76.md",
+    "palabras": 845,
+    "secuencias": 24,
+    "ratio": 0.028402,
+    "tildes_por_100_palabras": 8.757
+   },
+   {
+    "documento": "docs/operations/capacity-v82.md",
+    "palabras": 704,
+    "secuencias": 20,
+    "ratio": 0.028409,
+    "tildes_por_100_palabras": 8.807
+   },
+   {
+    "documento": "docs/adr/0190-retired-instruments-charged.md",
+    "palabras": 739,
+    "secuencias": 21,
+    "ratio": 0.028417,
+    "tildes_por_100_palabras": 9.066
+   },
+   {
+    "documento": "docs/operations/fase-8-closures-v92.md",
+    "palabras": 563,
+    "secuencias": 16,
+    "ratio": 0.028419,
+    "tildes_por_100_palabras": 9.414
+   },
+   {
+    "documento": "docs/architecture/juez-multi-componente-v81.md",
+    "palabras": 457,
+    "secuencias": 13,
+    "ratio": 0.028446,
+    "tildes_por_100_palabras": 10.722
+   },
+   {
+    "documento": "docs/benchmarks/methodology.md",
+    "palabras": 1546,
+    "secuencias": 44,
+    "ratio": 0.028461,
+    "tildes_por_100_palabras": 10.414
+   },
+   {
+    "documento": "docs/research/17-kv-cache-2024-2025.md",
+    "palabras": 667,
+    "secuencias": 19,
+    "ratio": 0.028486,
+    "tildes_por_100_palabras": 10.195
+   },
+   {
+    "documento": "docs/adr/0148-juez-auditoria.md",
+    "palabras": 351,
+    "secuencias": 10,
+    "ratio": 0.02849,
+    "tildes_por_100_palabras": 8.262
+   },
+   {
+    "documento": "docs/adr/0019-peer-verification-and-aggregation.md",
+    "palabras": 737,
+    "secuencias": 21,
+    "ratio": 0.028494,
+    "tildes_por_100_palabras": 11.398
+   },
+   {
+    "documento": "docs/operations/gate-timing-v88.md",
+    "palabras": 2280,
+    "secuencias": 65,
+    "ratio": 0.028509,
+    "tildes_por_100_palabras": 2.895
+   },
+   {
+    "documento": "docs/benchmarks/matriz-v80.md",
+    "palabras": 491,
+    "secuencias": 14,
+    "ratio": 0.028513,
+    "tildes_por_100_palabras": 12.627
+   },
+   {
+    "documento": "docs/benchmarks/ncm-federated.md",
+    "palabras": 526,
+    "secuencias": 15,
+    "ratio": 0.028517,
+    "tildes_por_100_palabras": 9.696
+   },
+   {
+    "documento": "CHANGELOG.md",
+    "palabras": 46369,
+    "secuencias": 1323,
+    "ratio": 0.028532,
+    "tildes_por_100_palabras": 8.575
+   },
+   {
+    "documento": "docs/benchmarks/failover-v41.md",
+    "palabras": 736,
+    "secuencias": 21,
+    "ratio": 0.028533,
+    "tildes_por_100_palabras": 9.647
+   },
+   {
+    "documento": "docs/adr/0098-homogeneous-format-bank.md",
+    "palabras": 525,
+    "secuencias": 15,
+    "ratio": 0.028571,
+    "tildes_por_100_palabras": 10.476
+   },
+   {
+    "documento": "docs/operations/capacity-delta-v78.md",
+    "palabras": 804,
+    "secuencias": 23,
+    "ratio": 0.028607,
+    "tildes_por_100_palabras": 10.821
+   },
+   {
+    "documento": "docs/audit/ncm-vs-spec.md",
+    "palabras": 2270,
+    "secuencias": 65,
+    "ratio": 0.028634,
+    "tildes_por_100_palabras": 10.705
+   },
+   {
+    "documento": "docs/adr/0179-control-corregido-por-su-artefacto.md",
+    "palabras": 803,
+    "secuencias": 23,
+    "ratio": 0.028643,
+    "tildes_por_100_palabras": 8.468
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v88.md",
+    "palabras": 768,
+    "secuencias": 22,
+    "ratio": 0.028646,
+    "tildes_por_100_palabras": 9.635
+   },
+   {
+    "documento": "docs/audit/divergences.md",
+    "palabras": 4185,
+    "secuencias": 120,
+    "ratio": 0.028674,
+    "tildes_por_100_palabras": 7.933
+   },
+   {
+    "documento": "docs/benchmarks/eje-capacidad-v82-final.md",
+    "palabras": 488,
+    "secuencias": 14,
+    "ratio": 0.028689,
+    "tildes_por_100_palabras": 8.402
+   },
+   {
+    "documento": "docs/benchmarks/coverage.md",
+    "palabras": 453,
+    "secuencias": 13,
+    "ratio": 0.028698,
+    "tildes_por_100_palabras": 10.596
+   },
+   {
+    "documento": "docs/adr/0203-release-decision.md",
+    "palabras": 730,
+    "secuencias": 21,
+    "ratio": 0.028767,
+    "tildes_por_100_palabras": 9.315
+   },
+   {
+    "documento": "docs/benchmarks/embedding-judge-in-quality.md",
+    "palabras": 868,
+    "secuencias": 25,
+    "ratio": 0.028802,
+    "tildes_por_100_palabras": 6.912
+   },
+   {
+    "documento": "docs/benchmarks/judge-multi-criteria.md",
+    "palabras": 590,
+    "secuencias": 17,
+    "ratio": 0.028814,
+    "tildes_por_100_palabras": 12.034
+   },
+   {
+    "documento": "docs/benchmarks/ncm-entropy-final.md",
+    "palabras": 831,
+    "secuencias": 24,
+    "ratio": 0.028881,
+    "tildes_por_100_palabras": 9.386
+   },
+   {
+    "documento": "docs/operations/fase-6-closures-v94.md",
+    "palabras": 831,
+    "secuencias": 24,
+    "ratio": 0.028881,
+    "tildes_por_100_palabras": 7.702
+   },
+   {
+    "documento": "docs/routing.md",
+    "palabras": 692,
+    "secuencias": 20,
+    "ratio": 0.028902,
+    "tildes_por_100_palabras": 6.936
+   },
+   {
+    "documento": "docs/adr/0068-metric-integrity.md",
+    "palabras": 863,
+    "secuencias": 25,
+    "ratio": 0.028969,
+    "tildes_por_100_palabras": 8.806
+   },
+   {
+    "documento": "crates/experimental/README.md",
+    "palabras": 172,
+    "secuencias": 5,
+    "ratio": 0.02907,
+    "tildes_por_100_palabras": 11.047
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v82.md",
+    "palabras": 550,
+    "secuencias": 16,
+    "ratio": 0.029091,
+    "tildes_por_100_palabras": 6.364
+   },
+   {
+    "documento": "docs/benchmarks/backend-federation.md",
+    "palabras": 515,
+    "secuencias": 15,
+    "ratio": 0.029126,
+    "tildes_por_100_palabras": 9.32
+   },
+   {
+    "documento": "docs/operations/prompt57-baseline.md",
+    "palabras": 446,
+    "secuencias": 13,
+    "ratio": 0.029148,
+    "tildes_por_100_palabras": 6.278
+   },
+   {
+    "documento": "docs/adr/0022-pipeline-failover.md",
+    "palabras": 1715,
+    "secuencias": 50,
+    "ratio": 0.029155,
+    "tildes_por_100_palabras": 8.163
+   },
+   {
+    "documento": "docs/benchmarks/fallback-final.md",
+    "palabras": 718,
+    "secuencias": 21,
+    "ratio": 0.029248,
+    "tildes_por_100_palabras": 13.649
+   },
+   {
+    "documento": "docs/adr/0152-ephemeral-port-flake.md",
+    "palabras": 478,
+    "secuencias": 14,
+    "ratio": 0.029289,
+    "tildes_por_100_palabras": 7.531
+   },
+   {
+    "documento": "docs/operations/hardware-decision-v95.md",
+    "palabras": 717,
+    "secuencias": 21,
+    "ratio": 0.029289,
+    "tildes_por_100_palabras": 11.297
+   },
+   {
+    "documento": "docs/benchmarks/cableado-state-sync-v81.md",
+    "palabras": 273,
+    "secuencias": 8,
+    "ratio": 0.029304,
+    "tildes_por_100_palabras": 10.989
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v89.md",
+    "palabras": 852,
+    "secuencias": 25,
+    "ratio": 0.029343,
+    "tildes_por_100_palabras": 9.977
+   },
+   {
+    "documento": "docs/operations/capacity-delta-v82.md",
+    "palabras": 579,
+    "secuencias": 17,
+    "ratio": 0.029361,
+    "tildes_por_100_palabras": 11.399
+   },
+   {
+    "documento": "docs/operations/prompt82-closure.md",
+    "palabras": 613,
+    "secuencias": 18,
+    "ratio": 0.029364,
+    "tildes_por_100_palabras": 7.83
+   },
+   {
+    "documento": "docs/adr/0006-telomerase.md",
+    "palabras": 544,
+    "secuencias": 16,
+    "ratio": 0.029412,
+    "tildes_por_100_palabras": 9.743
+   },
+   {
+    "documento": "docs/adr/0120-r38-reformulated.md",
+    "palabras": 476,
+    "secuencias": 14,
+    "ratio": 0.029412,
+    "tildes_por_100_palabras": 11.765
+   },
+   {
+    "documento": "docs/adr/0198-errata-0197.md",
+    "palabras": 714,
+    "secuencias": 21,
+    "ratio": 0.029412,
+    "tildes_por_100_palabras": 8.263
+   },
+   {
+    "documento": "docs/benchmarks/emergence-v2.md",
+    "palabras": 1122,
+    "secuencias": 33,
+    "ratio": 0.029412,
+    "tildes_por_100_palabras": 12.478
+   },
+   {
+    "documento": "docs/benchmarks/scale-20.md",
+    "palabras": 918,
+    "secuencias": 27,
+    "ratio": 0.029412,
+    "tildes_por_100_palabras": 8.932
+   },
+   {
+    "documento": "docs/operations/progress-history.md",
+    "palabras": 340,
+    "secuencias": 10,
+    "ratio": 0.029412,
+    "tildes_por_100_palabras": 12.647
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v96.md",
+    "palabras": 679,
+    "secuencias": 20,
+    "ratio": 0.029455,
+    "tildes_por_100_palabras": 8.247
+   },
+   {
+    "documento": "docs/benchmarks/specialization.md",
+    "palabras": 645,
+    "secuencias": 19,
+    "ratio": 0.029457,
+    "tildes_por_100_palabras": 12.868
+   },
+   {
+    "documento": "docs/research/18-heterogeneous-2024-2025.md",
+    "palabras": 475,
+    "secuencias": 14,
+    "ratio": 0.029474,
+    "tildes_por_100_palabras": 9.684
+   },
+   {
+    "documento": "docs/adr/0016-skill-moe-routing.md",
+    "palabras": 847,
+    "secuencias": 25,
+    "ratio": 0.029516,
+    "tildes_por_100_palabras": 7.32
+   },
+   {
+    "documento": "docs/operations/contribucion-marginal-v90.md",
+    "palabras": 406,
+    "secuencias": 12,
+    "ratio": 0.029557,
+    "tildes_por_100_palabras": 8.128
+   },
+   {
+    "documento": "docs/operations/diagnostico-capacidad-v82.md",
+    "palabras": 304,
+    "secuencias": 9,
+    "ratio": 0.029605,
+    "tildes_por_100_palabras": 4.934
+   },
+   {
+    "documento": "docs/adr/0177-adaptive-consultation.md",
+    "palabras": 506,
+    "secuencias": 15,
+    "ratio": 0.029644,
+    "tildes_por_100_palabras": 11.66
+   },
+   {
+    "documento": ".github/copilot-instructions.md",
+    "palabras": 2091,
+    "secuencias": 62,
+    "ratio": 0.029651,
+    "tildes_por_100_palabras": 7.7
+   },
+   {
+    "documento": "docs/benchmarks/ncm-transformer-training.md",
+    "palabras": 1987,
+    "secuencias": 59,
+    "ratio": 0.029693,
+    "tildes_por_100_palabras": 9.914
+   },
+   {
+    "documento": "docs/adr/0142-category-gain.md",
+    "palabras": 303,
+    "secuencias": 9,
+    "ratio": 0.029703,
+    "tildes_por_100_palabras": 12.871
+   },
+   {
+    "documento": "docs/benchmarks/thesis-v39.md",
+    "palabras": 1143,
+    "secuencias": 34,
+    "ratio": 0.029746,
+    "tildes_por_100_palabras": 11.199
+   },
+   {
+    "documento": "docs/adr/0085-two-bands.md",
+    "palabras": 437,
+    "secuencias": 13,
+    "ratio": 0.029748,
+    "tildes_por_100_palabras": 8.467
+   },
+   {
+    "documento": "docs/operations/tablero-v97.md",
+    "palabras": 336,
+    "secuencias": 10,
+    "ratio": 0.029762,
+    "tildes_por_100_palabras": 5.655
+   },
+   {
+    "documento": "docs/benchmarks/holistica-ciego-2-v81.md",
+    "palabras": 403,
+    "secuencias": 12,
+    "ratio": 0.029777,
+    "tildes_por_100_palabras": 8.685
+   },
+   {
+    "documento": "docs/operations/prompt79-baseline.md",
+    "palabras": 839,
+    "secuencias": 25,
+    "ratio": 0.029797,
+    "tildes_por_100_palabras": 9.893
+   },
+   {
+    "documento": "docs/operations/cadencia-v90.md",
+    "palabras": 637,
+    "secuencias": 19,
+    "ratio": 0.029827,
+    "tildes_por_100_palabras": 5.651
+   },
+   {
+    "documento": "docs/adr/0078-heterogeneous-roles.md",
+    "palabras": 603,
+    "secuencias": 18,
+    "ratio": 0.029851,
+    "tildes_por_100_palabras": 11.111
+   },
+   {
+    "documento": "docs/adr/0105-pool-specialists.md",
+    "palabras": 536,
+    "secuencias": 16,
+    "ratio": 0.029851,
+    "tildes_por_100_palabras": 9.328
+   },
+   {
+    "documento": "docs/data-architecture/profiling.md",
+    "palabras": 1273,
+    "secuencias": 38,
+    "ratio": 0.029851,
+    "tildes_por_100_palabras": 8.798
+   },
+   {
+    "documento": "docs/benchmarks/banco-v79-potencia.md",
+    "palabras": 569,
+    "secuencias": 17,
+    "ratio": 0.029877,
+    "tildes_por_100_palabras": 7.03
+   },
+   {
+    "documento": "docs/benchmarks/route-b-v40.md",
+    "palabras": 502,
+    "secuencias": 15,
+    "ratio": 0.02988,
+    "tildes_por_100_palabras": 8.167
+   },
+   {
+    "documento": "docs/adr/0178-hardware-decision.md",
+    "palabras": 435,
+    "secuencias": 13,
+    "ratio": 0.029885,
+    "tildes_por_100_palabras": 9.885
+   },
+   {
+    "documento": "docs/operations/ticket-audit-v82-rutas.md",
+    "palabras": 234,
+    "secuencias": 7,
+    "ratio": 0.029915,
+    "tildes_por_100_palabras": 8.12
+   },
+   {
+    "documento": "docs/adr/0201-truncated-arm.md",
+    "palabras": 568,
+    "secuencias": 17,
+    "ratio": 0.02993,
+    "tildes_por_100_palabras": 7.394
+   },
+   {
+    "documento": "docs/benchmarks/collective-intelligence-v77.md",
+    "palabras": 868,
+    "secuencias": 26,
+    "ratio": 0.029954,
+    "tildes_por_100_palabras": 8.641
+   },
+   {
+    "documento": "docs/adr/0114-pool-two-specialists.md",
+    "palabras": 534,
+    "secuencias": 16,
+    "ratio": 0.029963,
+    "tildes_por_100_palabras": 7.116
+   },
+   {
+    "documento": "docs/audit/goal-audit.md",
+    "palabras": 2235,
+    "secuencias": 67,
+    "ratio": 0.029978,
+    "tildes_por_100_palabras": 9.396
+   },
+   {
+    "documento": "docs/operations/capacity-report.md",
+    "palabras": 600,
+    "secuencias": 18,
+    "ratio": 0.03,
+    "tildes_por_100_palabras": 12.167
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v92.md",
+    "palabras": 933,
+    "secuencias": 28,
+    "ratio": 0.030011,
+    "tildes_por_100_palabras": 8.36
+   },
+   {
+    "documento": "docs/operations/prompt93-baseline.md",
+    "palabras": 865,
+    "secuencias": 26,
+    "ratio": 0.030058,
+    "tildes_por_100_palabras": 5.896
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v93.md",
+    "palabras": 632,
+    "secuencias": 19,
+    "ratio": 0.030063,
+    "tildes_por_100_palabras": 8.861
+   },
+   {
+    "documento": "docs/operations/auditoria-juez-v88.md",
+    "palabras": 598,
+    "secuencias": 18,
+    "ratio": 0.0301,
+    "tildes_por_100_palabras": 7.191
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v94.md",
+    "palabras": 764,
+    "secuencias": 23,
+    "ratio": 0.030105,
+    "tildes_por_100_palabras": 6.806
+   },
+   {
+    "documento": "docs/operations/diagnostico-corroboracion-v84.md",
+    "palabras": 895,
+    "secuencias": 27,
+    "ratio": 0.030168,
+    "tildes_por_100_palabras": 11.732
+   },
+   {
+    "documento": "docs/operations/hardware-recomendacion-v90.md",
+    "palabras": 729,
+    "secuencias": 22,
+    "ratio": 0.030178,
+    "tildes_por_100_palabras": 12.071
+   },
+   {
+    "documento": "docs/adr/0084-objective-at-fire-v2.md",
+    "palabras": 828,
+    "secuencias": 25,
+    "ratio": 0.030193,
+    "tildes_por_100_palabras": 10.266
+   },
+   {
+    "documento": "docs/benchmarks/ncm-residual.md",
+    "palabras": 528,
+    "secuencias": 16,
+    "ratio": 0.030303,
+    "tildes_por_100_palabras": 7.955
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v89.md",
+    "palabras": 495,
+    "secuencias": 15,
+    "ratio": 0.030303,
+    "tildes_por_100_palabras": 7.879
+   },
+   {
+    "documento": "docs/operations/tablero-v96.md",
+    "palabras": 363,
+    "secuencias": 11,
+    "ratio": 0.030303,
+    "tildes_por_100_palabras": 5.234
+   },
+   {
+    "documento": "docs/research/19-cascades-2023-2025.md",
+    "palabras": 660,
+    "secuencias": 20,
+    "ratio": 0.030303,
+    "tildes_por_100_palabras": 10.455
+   },
+   {
+    "documento": "docs/operations/hardware-decision-v90.md",
+    "palabras": 1286,
+    "secuencias": 39,
+    "ratio": 0.030327,
+    "tildes_por_100_palabras": 9.642
+   },
+   {
+    "documento": "docs/adr/0001-acceleration-ratio.md",
+    "palabras": 1252,
+    "secuencias": 38,
+    "ratio": 0.030351,
+    "tildes_por_100_palabras": 10.703
+   },
+   {
+    "documento": "docs/benchmarks/baseline-formato-v94.md",
+    "palabras": 626,
+    "secuencias": 19,
+    "ratio": 0.030351,
+    "tildes_por_100_palabras": 10.064
+   },
+   {
+    "documento": "docs/operations/two-machines-test.md",
+    "palabras": 1911,
+    "secuencias": 58,
+    "ratio": 0.030351,
+    "tildes_por_100_palabras": 8.163
+   },
+   {
+    "documento": "docs/architecture/cell-health.md",
+    "palabras": 1120,
+    "secuencias": 34,
+    "ratio": 0.030357,
+    "tildes_por_100_palabras": 10.625
+   },
+   {
+    "documento": "docs/benchmarks/cobertura-v80.md",
+    "palabras": 395,
+    "secuencias": 12,
+    "ratio": 0.03038,
+    "tildes_por_100_palabras": 8.608
+   },
+   {
+    "documento": "docs/benchmarks/composicion-por-paso-v78.md",
+    "palabras": 1050,
+    "secuencias": 32,
+    "ratio": 0.030476,
+    "tildes_por_100_palabras": 9.333
+   },
+   {
+    "documento": "docs/benchmarks/route-b-real-v41.md",
+    "palabras": 820,
+    "secuencias": 25,
+    "ratio": 0.030488,
+    "tildes_por_100_palabras": 9.634
+   },
+   {
+    "documento": "docs/benchmarks/tie-fix-measurements.md",
+    "palabras": 524,
+    "secuencias": 16,
+    "ratio": 0.030534,
+    "tildes_por_100_palabras": 8.588
+   },
+   {
+    "documento": "docs/benchmarks/redundancy.md",
+    "palabras": 491,
+    "secuencias": 15,
+    "ratio": 0.03055,
+    "tildes_por_100_palabras": 8.35
+   },
+   {
+    "documento": "docs/benchmarks/overhead-cableado-v81.md",
+    "palabras": 360,
+    "secuencias": 11,
+    "ratio": 0.030556,
+    "tildes_por_100_palabras": 9.722
+   },
+   {
+    "documento": "docs/benchmarks/confidence-router.md",
+    "palabras": 556,
+    "secuencias": 17,
+    "ratio": 0.030576,
+    "tildes_por_100_palabras": 13.489
+   },
+   {
+    "documento": "docs/research/09-corpus-split.md",
+    "palabras": 1044,
+    "secuencias": 32,
+    "ratio": 0.030651,
+    "tildes_por_100_palabras": 8.046
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v75.md",
+    "palabras": 1108,
+    "secuencias": 34,
+    "ratio": 0.030686,
+    "tildes_por_100_palabras": 9.386
+   },
+   {
+    "documento": "docs/operations/prompt91-final.md",
+    "palabras": 846,
+    "secuencias": 26,
+    "ratio": 0.030733,
+    "tildes_por_100_palabras": 8.511
+   },
+   {
+    "documento": "docs/benchmarks/integracion-http-v81.md",
+    "palabras": 390,
+    "secuencias": 12,
+    "ratio": 0.030769,
+    "tildes_por_100_palabras": 8.974
+   },
+   {
+    "documento": "docs/benchmarks/reference-policy-in-ingress.md",
+    "palabras": 780,
+    "secuencias": 24,
+    "ratio": 0.030769,
+    "tildes_por_100_palabras": 9.103
+   },
+   {
+    "documento": "docs/operations/fase-6-closures-v75.md",
+    "palabras": 1105,
+    "secuencias": 34,
+    "ratio": 0.030769,
+    "tildes_por_100_palabras": 8.778
+   },
+   {
+    "documento": "docs/benchmarks/judge-length-bias.md",
+    "palabras": 681,
+    "secuencias": 21,
+    "ratio": 0.030837,
+    "tildes_por_100_palabras": 8.37
+   },
+   {
+    "documento": "docs/architecture/capacity-metric.md",
+    "palabras": 1978,
+    "secuencias": 61,
+    "ratio": 0.030839,
+    "tildes_por_100_palabras": 9.707
+   },
+   {
+    "documento": "docs/benchmarks/instrumento-latencia-v79.md",
+    "palabras": 713,
+    "secuencias": 22,
+    "ratio": 0.030856,
+    "tildes_por_100_palabras": 6.311
+   },
+   {
+    "documento": "docs/operations/fase-7-closures-v91.md",
+    "palabras": 486,
+    "secuencias": 15,
+    "ratio": 0.030864,
+    "tildes_por_100_palabras": 7.407
+   },
+   {
+    "documento": "docs/operations/verificador-protocolo-v89.md",
+    "palabras": 972,
+    "secuencias": 30,
+    "ratio": 0.030864,
+    "tildes_por_100_palabras": 12.86
+   },
+   {
+    "documento": "docs/benchmarks/candidatos-v81.md",
+    "palabras": 356,
+    "secuencias": 11,
+    "ratio": 0.030899,
+    "tildes_por_100_palabras": 8.146
+   },
+   {
+    "documento": "docs/adr/0119-artifact-path.md",
+    "palabras": 452,
+    "secuencias": 14,
+    "ratio": 0.030973,
+    "tildes_por_100_palabras": 6.858
+   },
+   {
+    "documento": "docs/benchmarks/celula-sola-phase2-v82.md",
+    "palabras": 548,
+    "secuencias": 17,
+    "ratio": 0.031022,
+    "tildes_por_100_palabras": 16.241
+   },
+   {
+    "documento": "docs/operations/diagnostico-instrumento-v87.md",
+    "palabras": 741,
+    "secuencias": 23,
+    "ratio": 0.031039,
+    "tildes_por_100_palabras": 9.447
+   },
+   {
+    "documento": "docs/operations/prompt87-final.md",
+    "palabras": 483,
+    "secuencias": 15,
+    "ratio": 0.031056,
+    "tildes_por_100_palabras": 9.731
+   },
+   {
+    "documento": "docs/audit/quantization-consistency.md",
+    "palabras": 998,
+    "secuencias": 31,
+    "ratio": 0.031062,
+    "tildes_por_100_palabras": 10.922
+   },
+   {
+    "documento": "docs/operations/cadencia-v93.md",
+    "palabras": 611,
+    "secuencias": 19,
+    "ratio": 0.031097,
+    "tildes_por_100_palabras": 4.91
+   },
+   {
+    "documento": "docs/benchmarks/expert-profiles-v2.md",
+    "palabras": 771,
+    "secuencias": 24,
+    "ratio": 0.031128,
+    "tildes_por_100_palabras": 9.598
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v76.md",
+    "palabras": 514,
+    "secuencias": 16,
+    "ratio": 0.031128,
+    "tildes_por_100_palabras": 8.755
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v95.md",
+    "palabras": 546,
+    "secuencias": 17,
+    "ratio": 0.031136,
+    "tildes_por_100_palabras": 6.777
+   },
+   {
+    "documento": "docs/architecture/utility-matching.md",
+    "palabras": 770,
+    "secuencias": 24,
+    "ratio": 0.031169,
+    "tildes_por_100_palabras": 11.818
+   },
+   {
+    "documento": "docs/adr/0109-holistic-intelligence.md",
+    "palabras": 513,
+    "secuencias": 16,
+    "ratio": 0.031189,
+    "tildes_por_100_palabras": 7.018
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v77.md",
+    "palabras": 513,
+    "secuencias": 16,
+    "ratio": 0.031189,
+    "tildes_por_100_palabras": 12.476
+   },
+   {
+    "documento": "docs/operations/prompt83-final.md",
+    "palabras": 609,
+    "secuencias": 19,
+    "ratio": 0.031199,
+    "tildes_por_100_palabras": 9.195
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v88.md",
+    "palabras": 897,
+    "secuencias": 28,
+    "ratio": 0.031215,
+    "tildes_por_100_palabras": 7.692
+   },
+   {
+    "documento": "docs/benchmarks/quality.md",
+    "palabras": 1121,
+    "secuencias": 35,
+    "ratio": 0.031222,
+    "tildes_por_100_palabras": 10.705
+   },
+   {
+    "documento": "docs/adr/0182-release-decision.md",
+    "palabras": 575,
+    "secuencias": 18,
+    "ratio": 0.031304,
+    "tildes_por_100_palabras": 8.348
+   },
+   {
+    "documento": "docs/operations/deploy-radxa-jetson.md",
+    "palabras": 575,
+    "secuencias": 18,
+    "ratio": 0.031304,
+    "tildes_por_100_palabras": 7.13
+   },
+   {
+    "documento": "docs/operations/fase-9-closures-v94.md",
+    "palabras": 511,
+    "secuencias": 16,
+    "ratio": 0.031311,
+    "tildes_por_100_palabras": 7.828
+   },
+   {
+    "documento": "docs/adr/0075-remaining-tickets-v75.md",
+    "palabras": 1180,
+    "secuencias": 37,
+    "ratio": 0.031356,
+    "tildes_por_100_palabras": 10.169
+   },
+   {
+    "documento": "docs/operations/prompt65-baseline.md",
+    "palabras": 510,
+    "secuencias": 16,
+    "ratio": 0.031373,
+    "tildes_por_100_palabras": 11.373
+   },
+   {
+    "documento": "docs/operations/fase-6-closures-v95.md",
+    "palabras": 1178,
+    "secuencias": 37,
+    "ratio": 0.031409,
+    "tildes_por_100_palabras": 9.593
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v90.md",
+    "palabras": 1146,
+    "secuencias": 36,
+    "ratio": 0.031414,
+    "tildes_por_100_palabras": 7.243
+   },
+   {
+    "documento": "docs/adr/0026-bis-pluricellular-ontology-v2.md",
+    "palabras": 954,
+    "secuencias": 30,
+    "ratio": 0.031447,
+    "tildes_por_100_palabras": 12.159
+   },
+   {
+    "documento": "docs/benchmarks/inventions-ab-v39.md",
+    "palabras": 413,
+    "secuencias": 13,
+    "ratio": 0.031477,
+    "tildes_por_100_palabras": 10.654
+   },
+   {
+    "documento": "docs/adr/0051-hardware-is-not-simulated.md",
+    "palabras": 381,
+    "secuencias": 12,
+    "ratio": 0.031496,
+    "tildes_por_100_palabras": 8.924
+   },
+   {
+    "documento": "docs/architecture/specialized-vs-multipotential-final.md",
+    "palabras": 1173,
+    "secuencias": 37,
+    "ratio": 0.031543,
+    "tildes_por_100_palabras": 9.889
+   },
+   {
+    "documento": "docs/adr/0139-composition-by-steps.md",
+    "palabras": 317,
+    "secuencias": 10,
+    "ratio": 0.031546,
+    "tildes_por_100_palabras": 17.35
+   },
+   {
+    "documento": "docs/benchmarks/emergence-v3.md",
+    "palabras": 950,
+    "secuencias": 30,
+    "ratio": 0.031579,
+    "tildes_por_100_palabras": 11.263
+   },
+   {
+    "documento": "docs/benchmarks/final.md",
+    "palabras": 570,
+    "secuencias": 18,
+    "ratio": 0.031579,
+    "tildes_por_100_palabras": 11.754
+   },
+   {
+    "documento": "docs/operations/traspaso-v93.md",
+    "palabras": 380,
+    "secuencias": 12,
+    "ratio": 0.031579,
+    "tildes_por_100_palabras": 8.947
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v75.md",
+    "palabras": 538,
+    "secuencias": 17,
+    "ratio": 0.031599,
+    "tildes_por_100_palabras": 9.851
+   },
+   {
+    "documento": "docs/adr/0193-non-wired-lever-debt.md",
+    "palabras": 631,
+    "secuencias": 20,
+    "ratio": 0.031696,
+    "tildes_por_100_palabras": 9.192
+   },
+   {
+    "documento": "docs/benchmarks/mla-fp8.md",
+    "palabras": 599,
+    "secuencias": 19,
+    "ratio": 0.03172,
+    "tildes_por_100_palabras": 6.678
+   },
+   {
+    "documento": "docs/operations/fase-8-closures-v94.md",
+    "palabras": 944,
+    "secuencias": 30,
+    "ratio": 0.03178,
+    "tildes_por_100_palabras": 7.839
+   },
+   {
+    "documento": "docs/architecture/ingress-flow-v81.md",
+    "palabras": 566,
+    "secuencias": 18,
+    "ratio": 0.031802,
+    "tildes_por_100_palabras": 9.187
+   },
+   {
+    "documento": "docs/benchmarks/growth.md",
+    "palabras": 377,
+    "secuencias": 12,
+    "ratio": 0.03183,
+    "tildes_por_100_palabras": 8.753
+   },
+   {
+    "documento": "docs/benchmarks/weak-contribution.md",
+    "palabras": 534,
+    "secuencias": 17,
+    "ratio": 0.031835,
+    "tildes_por_100_palabras": 13.483
+   },
+   {
+    "documento": "docs/audit/routing-failure-analysis.md",
+    "palabras": 942,
+    "secuencias": 30,
+    "ratio": 0.031847,
+    "tildes_por_100_palabras": 11.146
+   },
+   {
+    "documento": "docs/audit/category-error.md",
+    "palabras": 879,
+    "secuencias": 28,
+    "ratio": 0.031854,
+    "tildes_por_100_palabras": 12.856
+   },
+   {
+    "documento": "docs/adr/0122-negative-control-v82.md",
+    "palabras": 845,
+    "secuencias": 27,
+    "ratio": 0.031953,
+    "tildes_por_100_palabras": 6.036
+   },
+   {
+    "documento": "docs/operations/fase-2-closures.md",
+    "palabras": 500,
+    "secuencias": 16,
+    "ratio": 0.032,
+    "tildes_por_100_palabras": 7.2
+   },
+   {
+    "documento": "docs/audit/network-security.md",
+    "palabras": 874,
+    "secuencias": 28,
+    "ratio": 0.032037,
+    "tildes_por_100_palabras": 9.382
+   },
+   {
+    "documento": "docs/benchmarks/two-machines-simulated.md",
+    "palabras": 655,
+    "secuencias": 21,
+    "ratio": 0.032061,
+    "tildes_por_100_palabras": 12.519
+   },
+   {
+    "documento": "docs/benchmarks/bancos-componibles-v88.md",
+    "palabras": 873,
+    "secuencias": 28,
+    "ratio": 0.032073,
+    "tildes_por_100_palabras": 12.6
+   },
+   {
+    "documento": "docs/adr/0052-release-v40.md",
+    "palabras": 561,
+    "secuencias": 18,
+    "ratio": 0.032086,
+    "tildes_por_100_palabras": 9.447
+   },
+   {
+    "documento": "docs/operations/backlog.md",
+    "palabras": 1900,
+    "secuencias": 61,
+    "ratio": 0.032105,
+    "tildes_por_100_palabras": 7.947
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v76.md",
+    "palabras": 654,
+    "secuencias": 21,
+    "ratio": 0.03211,
+    "tildes_por_100_palabras": 8.869
+   },
+   {
+    "documento": "docs/operations/traspaso-v90.md",
+    "palabras": 218,
+    "secuencias": 7,
+    "ratio": 0.03211,
+    "tildes_por_100_palabras": 7.798
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v92.md",
+    "palabras": 778,
+    "secuencias": 25,
+    "ratio": 0.032134,
+    "tildes_por_100_palabras": 8.355
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v77.md",
+    "palabras": 529,
+    "secuencias": 17,
+    "ratio": 0.032136,
+    "tildes_por_100_palabras": 13.233
+   },
+   {
+    "documento": "docs/adr/0053-route-b-falsified.md",
+    "palabras": 497,
+    "secuencias": 16,
+    "ratio": 0.032193,
+    "tildes_por_100_palabras": 10.463
+   },
+   {
+    "documento": "docs/operations/contraste-p2-v90.md",
+    "palabras": 1056,
+    "secuencias": 34,
+    "ratio": 0.032197,
+    "tildes_por_100_palabras": 9.375
+   },
+   {
+    "documento": "docs/adr/0046-route-c-ring-and-arm64.md",
+    "palabras": 527,
+    "secuencias": 17,
+    "ratio": 0.032258,
+    "tildes_por_100_palabras": 8.539
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v94.md",
+    "palabras": 743,
+    "secuencias": 24,
+    "ratio": 0.032301,
+    "tildes_por_100_palabras": 6.864
+   },
+   {
+    "documento": "docs/adr/0063-intelligence-scaling.md",
+    "palabras": 990,
+    "secuencias": 32,
+    "ratio": 0.032323,
+    "tildes_por_100_palabras": 13.03
+   },
+   {
+    "documento": "docs/benchmarks/roles-heterogeneos-v76.md",
+    "palabras": 835,
+    "secuencias": 27,
+    "ratio": 0.032335,
+    "tildes_por_100_palabras": 9.222
+   },
+   {
+    "documento": "docs/benchmarks/stability-v77.md",
+    "palabras": 402,
+    "secuencias": 13,
+    "ratio": 0.032338,
+    "tildes_por_100_palabras": 9.95
+   },
+   {
+    "documento": "docs/operations/fuentes-frescas-v90.md",
+    "palabras": 432,
+    "secuencias": 14,
+    "ratio": 0.032407,
+    "tildes_por_100_palabras": 6.25
+   },
+   {
+    "documento": "docs/benchmarks/pool-v79.md",
+    "palabras": 709,
+    "secuencias": 23,
+    "ratio": 0.03244,
+    "tildes_por_100_palabras": 12.976
+   },
+   {
+    "documento": "docs/adr/0102-blind-construction.md",
+    "palabras": 615,
+    "secuencias": 20,
+    "ratio": 0.03252,
+    "tildes_por_100_palabras": 5.854
+   },
+   {
+    "documento": "docs/benchmarks/eje-coherencia-ciego-1-v82.md",
+    "palabras": 245,
+    "secuencias": 8,
+    "ratio": 0.032653,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/benchmarks/eje-coherencia-ciego-2-v82.md",
+    "palabras": 245,
+    "secuencias": 8,
+    "ratio": 0.032653,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/operations/prompt95-baseline.md",
+    "palabras": 1010,
+    "secuencias": 33,
+    "ratio": 0.032673,
+    "tildes_por_100_palabras": 8.218
+   },
+   {
+    "documento": "docs/adr/0079-composite-bank.md",
+    "palabras": 550,
+    "secuencias": 18,
+    "ratio": 0.032727,
+    "tildes_por_100_palabras": 8.727
+   },
+   {
+    "documento": "docs/operations/reglas-p94.md",
+    "palabras": 550,
+    "secuencias": 18,
+    "ratio": 0.032727,
+    "tildes_por_100_palabras": 4.909
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v75.md",
+    "palabras": 397,
+    "secuencias": 13,
+    "ratio": 0.032746,
+    "tildes_por_100_palabras": 5.038
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v81.md",
+    "palabras": 397,
+    "secuencias": 13,
+    "ratio": 0.032746,
+    "tildes_por_100_palabras": 8.312
+   },
+   {
+    "documento": "docs/operations/model-inventory-v41.md",
+    "palabras": 366,
+    "secuencias": 12,
+    "ratio": 0.032787,
+    "tildes_por_100_palabras": 8.47
+   },
+   {
+    "documento": "docs/operations/reglas-que-gobiernan-v93.md",
+    "palabras": 518,
+    "secuencias": 17,
+    "ratio": 0.032819,
+    "tildes_por_100_palabras": 9.073
+   },
+   {
+    "documento": "docs/benchmarks/coherencia-v80.md",
+    "palabras": 396,
+    "secuencias": 13,
+    "ratio": 0.032828,
+    "tildes_por_100_palabras": 9.091
+   },
+   {
+    "documento": "docs/benchmarks/netem.md",
+    "palabras": 609,
+    "secuencias": 20,
+    "ratio": 0.032841,
+    "tildes_por_100_palabras": 9.195
+   },
+   {
+    "documento": "docs/operations/fase-8-closures-v93.md",
+    "palabras": 821,
+    "secuencias": 27,
+    "ratio": 0.032887,
+    "tildes_por_100_palabras": 7.674
+   },
+   {
+    "documento": "paper/hecate-v4.4.0-draft.md",
+    "palabras": 3405,
+    "secuencias": 112,
+    "ratio": 0.032893,
+    "tildes_por_100_palabras": 8.223
+   },
+   {
+    "documento": "docs/operations/volume-verdict-v381.md",
+    "palabras": 608,
+    "secuencias": 20,
+    "ratio": 0.032895,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/operations/prompt89-final.md",
+    "palabras": 729,
+    "secuencias": 24,
+    "ratio": 0.032922,
+    "tildes_por_100_palabras": 9.191
+   },
+   {
+    "documento": "docs/release-1.0.0.md",
+    "palabras": 486,
+    "secuencias": 16,
+    "ratio": 0.032922,
+    "tildes_por_100_palabras": 9.877
+   },
+   {
+    "documento": "docs/adr/0161-round-ledger.md",
+    "palabras": 425,
+    "secuencias": 14,
+    "ratio": 0.032941,
+    "tildes_por_100_palabras": 4.471
+   },
+   {
+    "documento": "docs/adr/0129-diagnose-before-attacking.md",
+    "palabras": 516,
+    "secuencias": 17,
+    "ratio": 0.032946,
+    "tildes_por_100_palabras": 12.403
+   },
+   {
+    "documento": "docs/benchmarks/eje-3-coherencia-v81.md",
+    "palabras": 394,
+    "secuencias": 13,
+    "ratio": 0.032995,
+    "tildes_por_100_palabras": 6.599
+   },
+   {
+    "documento": "docs/benchmarks/hybrid-1-v39.md",
+    "palabras": 605,
+    "secuencias": 20,
+    "ratio": 0.033058,
+    "tildes_por_100_palabras": 13.884
+   },
+   {
+    "documento": "docs/operations/volume-verdict-v39.md",
+    "palabras": 544,
+    "secuencias": 18,
+    "ratio": 0.033088,
+    "tildes_por_100_palabras": 7.537
+   },
+   {
+    "documento": "docs/operations/auditoria-juez-v80.md",
+    "palabras": 423,
+    "secuencias": 14,
+    "ratio": 0.033097,
+    "tildes_por_100_palabras": 7.565
+   },
+   {
+    "documento": "docs/benchmarks/motor-levers-v41.md",
+    "palabras": 604,
+    "secuencias": 20,
+    "ratio": 0.033113,
+    "tildes_por_100_palabras": 7.781
+   },
+   {
+    "documento": "docs/operations/techo-v91.md",
+    "palabras": 604,
+    "secuencias": 20,
+    "ratio": 0.033113,
+    "tildes_por_100_palabras": 10.265
+   },
+   {
+    "documento": "docs/operations/medida-tope256-v93.md",
+    "palabras": 332,
+    "secuencias": 11,
+    "ratio": 0.033133,
+    "tildes_por_100_palabras": 13.855
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v91.md",
+    "palabras": 965,
+    "secuencias": 32,
+    "ratio": 0.033161,
+    "tildes_por_100_palabras": 8.187
+   },
+   {
+    "documento": "docs/adr/0044-route-unblock-plans.md",
+    "palabras": 783,
+    "secuencias": 26,
+    "ratio": 0.033206,
+    "tildes_por_100_palabras": 7.918
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v91.md",
+    "palabras": 1084,
+    "secuencias": 36,
+    "ratio": 0.03321,
+    "tildes_por_100_palabras": 9.225
+   },
+   {
+    "documento": "docs/operations/version-suffix.md",
+    "palabras": 542,
+    "secuencias": 18,
+    "ratio": 0.03321,
+    "tildes_por_100_palabras": 11.808
+   },
+   {
+    "documento": "docs/adr/0005-moe-sharding.md",
+    "palabras": 572,
+    "secuencias": 19,
+    "ratio": 0.033217,
+    "tildes_por_100_palabras": 10.14
+   },
+   {
+    "documento": "docs/benchmarks/k-comparison-reference.md",
+    "palabras": 631,
+    "secuencias": 21,
+    "ratio": 0.033281,
+    "tildes_por_100_palabras": 9.35
+   },
+   {
+    "documento": "docs/research/15-priority-matrix-2027-Q1.md",
+    "palabras": 691,
+    "secuencias": 23,
+    "ratio": 0.033285,
+    "tildes_por_100_palabras": 11.577
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v95.md",
+    "palabras": 630,
+    "secuencias": 21,
+    "ratio": 0.033333,
+    "tildes_por_100_palabras": 6.825
+   },
+   {
+    "documento": "docs/operations/volume-verdict-v38-final.md",
+    "palabras": 780,
+    "secuencias": 26,
+    "ratio": 0.033333,
+    "tildes_por_100_palabras": 9.615
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v94.md",
+    "palabras": 899,
+    "secuencias": 30,
+    "ratio": 0.03337,
+    "tildes_por_100_palabras": 5.784
+   },
+   {
+    "documento": "docs/benchmarks/conformal-cascade.md",
+    "palabras": 1916,
+    "secuencias": 64,
+    "ratio": 0.033403,
+    "tildes_por_100_palabras": 10.23
+   },
+   {
+    "documento": "docs/benchmarks/logit-kv-integration.md",
+    "palabras": 479,
+    "secuencias": 16,
+    "ratio": 0.033403,
+    "tildes_por_100_palabras": 8.977
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v93.md",
+    "palabras": 568,
+    "secuencias": 19,
+    "ratio": 0.033451,
+    "tildes_por_100_palabras": 4.577
+   },
+   {
+    "documento": "docs/adr/0015-verdict-no-multiplexing.md",
+    "palabras": 776,
+    "secuencias": 26,
+    "ratio": 0.033505,
+    "tildes_por_100_palabras": 11.34
+   },
+   {
+    "documento": "docs/adr/0213-el-eje-se-cobra-con-el-banco-entero.md",
+    "palabras": 925,
+    "secuencias": 31,
+    "ratio": 0.033514,
+    "tildes_por_100_palabras": 8.432
+   },
+   {
+    "documento": "docs/adr/0167-verification-crosses-cells.md",
+    "palabras": 476,
+    "secuencias": 16,
+    "ratio": 0.033613,
+    "tildes_por_100_palabras": 11.134
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v81.md",
+    "palabras": 862,
+    "secuencias": 29,
+    "ratio": 0.033643,
+    "tildes_por_100_palabras": 6.845
+   },
+   {
+    "documento": "docs/operations/route-verdict-v41.md",
+    "palabras": 535,
+    "secuencias": 18,
+    "ratio": 0.033645,
+    "tildes_por_100_palabras": 10.467
+   },
+   {
+    "documento": "docs/adr/0066-thresholds-renegotiated.md",
+    "palabras": 1039,
+    "secuencias": 35,
+    "ratio": 0.033686,
+    "tildes_por_100_palabras": 8.758
+   },
+   {
+    "documento": "docs/adr/0095-latency-instrument.md",
+    "palabras": 564,
+    "secuencias": 19,
+    "ratio": 0.033688,
+    "tildes_por_100_palabras": 7.27
+   },
+   {
+    "documento": "docs/adr/0036-organization-state.md",
+    "palabras": 801,
+    "secuencias": 27,
+    "ratio": 0.033708,
+    "tildes_por_100_palabras": 9.488
+   },
+   {
+    "documento": "docs/operations/control-negativo-v90.md",
+    "palabras": 534,
+    "secuencias": 18,
+    "ratio": 0.033708,
+    "tildes_por_100_palabras": 8.427
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v80.md",
+    "palabras": 267,
+    "secuencias": 9,
+    "ratio": 0.033708,
+    "tildes_por_100_palabras": 8.989
+   },
+   {
+    "documento": "docs/operations/unidad-de-tokens-v90.md",
+    "palabras": 504,
+    "secuencias": 17,
+    "ratio": 0.03373,
+    "tildes_por_100_palabras": 10.317
+   },
+   {
+    "documento": "docs/benchmarks/interfaces-v75.md",
+    "palabras": 533,
+    "secuencias": 18,
+    "ratio": 0.033771,
+    "tildes_por_100_palabras": 13.884
+   },
+   {
+    "documento": "docs/adr/0033-judge-length-bias.md",
+    "palabras": 473,
+    "secuencias": 16,
+    "ratio": 0.033827,
+    "tildes_por_100_palabras": 7.822
+   },
+   {
+    "documento": "docs/benchmarks/cableado-self-correction-v81.md",
+    "palabras": 295,
+    "secuencias": 10,
+    "ratio": 0.033898,
+    "tildes_por_100_palabras": 8.475
+   },
+   {
+    "documento": "docs/benchmarks/gossip-recovery.md",
+    "palabras": 590,
+    "secuencias": 20,
+    "ratio": 0.033898,
+    "tildes_por_100_palabras": 7.627
+   },
+   {
+    "documento": "docs/benchmarks/pool-v80.md",
+    "palabras": 413,
+    "secuencias": 14,
+    "ratio": 0.033898,
+    "tildes_por_100_palabras": 12.591
+   },
+   {
+    "documento": "docs/operations/cadencia-v92.md",
+    "palabras": 826,
+    "secuencias": 28,
+    "ratio": 0.033898,
+    "tildes_por_100_palabras": 4.964
+   },
+   {
+    "documento": "docs/operations/prompt82-baseline.md",
+    "palabras": 855,
+    "secuencias": 29,
+    "ratio": 0.033918,
+    "tildes_por_100_palabras": 9.474
+   },
+   {
+    "documento": "docs/hosting.md",
+    "palabras": 1974,
+    "secuencias": 67,
+    "ratio": 0.033941,
+    "tildes_por_100_palabras": 11.145
+   },
+   {
+    "documento": "docs/operations/prompt68-baseline.md",
+    "palabras": 736,
+    "secuencias": 25,
+    "ratio": 0.033967,
+    "tildes_por_100_palabras": 8.288
+   },
+   {
+    "documento": "docs/operations/presupuesto-v95.md",
+    "palabras": 677,
+    "secuencias": 23,
+    "ratio": 0.033973,
+    "tildes_por_100_palabras": 9.749
+   },
+   {
+    "documento": "docs/operations/ablacion-adaptatividad-v90.md",
+    "palabras": 559,
+    "secuencias": 19,
+    "ratio": 0.033989,
+    "tildes_por_100_palabras": 12.165
+   },
+   {
+    "documento": "docs/benchmarks/ab-bus-v81.md",
+    "palabras": 353,
+    "secuencias": 12,
+    "ratio": 0.033994,
+    "tildes_por_100_palabras": 7.082
+   },
+   {
+    "documento": "docs/operations/capacity-delta-v77.md",
+    "palabras": 588,
+    "secuencias": 20,
+    "ratio": 0.034014,
+    "tildes_por_100_palabras": 10.034
+   },
+   {
+    "documento": "docs/adr/0159-release-decision.md",
+    "palabras": 823,
+    "secuencias": 28,
+    "ratio": 0.034022,
+    "tildes_por_100_palabras": 8.384
+   },
+   {
+    "documento": "docs/adr/0092-capacity-includes-composite.md",
+    "palabras": 529,
+    "secuencias": 18,
+    "ratio": 0.034026,
+    "tildes_por_100_palabras": 10.586
+   },
+   {
+    "documento": "docs/benchmarks/collective-intelligence-analysis-v77.md",
+    "palabras": 529,
+    "secuencias": 18,
+    "ratio": 0.034026,
+    "tildes_por_100_palabras": 11.531
+   },
+   {
+    "documento": "docs/benchmarks/ncm-surprise-router.md",
+    "palabras": 646,
+    "secuencias": 22,
+    "ratio": 0.034056,
+    "tildes_por_100_palabras": 10.217
+   },
+   {
+    "documento": "docs/adr/0209-el-coste-esta-en-dos-categorias.md",
+    "palabras": 675,
+    "secuencias": 23,
+    "ratio": 0.034074,
+    "tildes_por_100_palabras": 7.704
+   },
+   {
+    "documento": "docs/adr/0031-fallback-does-not-capture.md",
+    "palabras": 851,
+    "secuencias": 29,
+    "ratio": 0.034078,
+    "tildes_por_100_palabras": 11.281
+   },
+   {
+    "documento": "docs/benchmarks/ab-validated-v381.md",
+    "palabras": 704,
+    "secuencias": 24,
+    "ratio": 0.034091,
+    "tildes_por_100_palabras": 0.568
+   },
+   {
+    "documento": "docs/benchmarks/fragmentos-juez-corregido-v86.md",
+    "palabras": 352,
+    "secuencias": 12,
+    "ratio": 0.034091,
+    "tildes_por_100_palabras": 14.489
+   },
+   {
+    "documento": "docs/benchmarks/ttft-breakdown-v76.md",
+    "palabras": 643,
+    "secuencias": 22,
+    "ratio": 0.034215,
+    "tildes_por_100_palabras": 9.176
+   },
+   {
+    "documento": "docs/adr/0123-release-v82.md",
+    "palabras": 642,
+    "secuencias": 22,
+    "ratio": 0.034268,
+    "tildes_por_100_palabras": 9.034
+   },
+   {
+    "documento": "docs/adr/0199-contract-three-params.md",
+    "palabras": 525,
+    "secuencias": 18,
+    "ratio": 0.034286,
+    "tildes_por_100_palabras": 9.714
+   },
+   {
+    "documento": "docs/operations/release-decision-v39.md",
+    "palabras": 379,
+    "secuencias": 13,
+    "ratio": 0.034301,
+    "tildes_por_100_palabras": 10.29
+   },
+   {
+    "documento": "docs/adr/0027-category-error-and-restoration.md",
+    "palabras": 1311,
+    "secuencias": 45,
+    "ratio": 0.034325,
+    "tildes_por_100_palabras": 11.899
+   },
+   {
+    "documento": "docs/benchmarks/emergence-four-metrics.md",
+    "palabras": 728,
+    "secuencias": 25,
+    "ratio": 0.034341,
+    "tildes_por_100_palabras": 11.264
+   },
+   {
+    "documento": "docs/adr/0099-no-second-specialist.md",
+    "palabras": 495,
+    "secuencias": 17,
+    "ratio": 0.034343,
+    "tildes_por_100_palabras": 10.909
+   },
+   {
+    "documento": "docs/adr/0113-multi-component-judge.md",
+    "palabras": 611,
+    "secuencias": 21,
+    "ratio": 0.03437,
+    "tildes_por_100_palabras": 7.856
+   },
+   {
+    "documento": "docs/benchmarks/ciego-2-p4-v79.md",
+    "palabras": 116,
+    "secuencias": 4,
+    "ratio": 0.034483,
+    "tildes_por_100_palabras": 10.345
+   },
+   {
+    "documento": "docs/operations/rampa-ticks-v89.md",
+    "palabras": 753,
+    "secuencias": 26,
+    "ratio": 0.034529,
+    "tildes_por_100_palabras": 8.234
+   },
+   {
+    "documento": "docs/adr/0196-table-counter.md",
+    "palabras": 637,
+    "secuencias": 22,
+    "ratio": 0.034537,
+    "tildes_por_100_palabras": 8.477
+   },
+   {
+    "documento": "docs/operations/auditoria-pool-v80.md",
+    "palabras": 434,
+    "secuencias": 15,
+    "ratio": 0.034562,
+    "tildes_por_100_palabras": 8.986
+   },
+   {
+    "documento": "docs/operations/prompt81-baseline.md",
+    "palabras": 607,
+    "secuencias": 21,
+    "ratio": 0.034596,
+    "tildes_por_100_palabras": 7.578
+   },
+   {
+    "documento": "docs/operations/hardware-que-cambia-v90.md",
+    "palabras": 578,
+    "secuencias": 20,
+    "ratio": 0.034602,
+    "tildes_por_100_palabras": 10.381
+   },
+   {
+    "documento": "docs/operations/prompt75-status.md",
+    "palabras": 865,
+    "secuencias": 30,
+    "ratio": 0.034682,
+    "tildes_por_100_palabras": 9.48
+   },
+   {
+    "documento": "docs/operations/reglas-que-gobiernan-v91.md",
+    "palabras": 461,
+    "secuencias": 16,
+    "ratio": 0.034707,
+    "tildes_por_100_palabras": 8.677
+   },
+   {
+    "documento": "docs/operations/orden-instrumentos-v90.md",
+    "palabras": 288,
+    "secuencias": 10,
+    "ratio": 0.034722,
+    "tildes_por_100_palabras": 10.069
+   },
+   {
+    "documento": "docs/benchmarks/eje-4-versatilidad-v81.md",
+    "palabras": 374,
+    "secuencias": 13,
+    "ratio": 0.034759,
+    "tildes_por_100_palabras": 13.102
+   },
+   {
+    "documento": "docs/operations/sidecar-protocol-fix.md",
+    "palabras": 488,
+    "secuencias": 17,
+    "ratio": 0.034836,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/operations/prompt67-t5-metrica.md",
+    "palabras": 545,
+    "secuencias": 19,
+    "ratio": 0.034862,
+    "tildes_por_100_palabras": 12.11
+   },
+   {
+    "documento": "docs/operations/volume-verdict-v38.md",
+    "palabras": 631,
+    "secuencias": 22,
+    "ratio": 0.034865,
+    "tildes_por_100_palabras": 9.667
+   },
+   {
+    "documento": "docs/adr/0040-non-negotiable-rules.md",
+    "palabras": 1491,
+    "secuencias": 52,
+    "ratio": 0.034876,
+    "tildes_por_100_palabras": 9.993
+   },
+   {
+    "documento": "docs/adr/0212-formato-neto-negativo.md",
+    "palabras": 1060,
+    "secuencias": 37,
+    "ratio": 0.034906,
+    "tildes_por_100_palabras": 8.491
+   },
+   {
+    "documento": "docs/benchmarks/ncm-vs-zstd.md",
+    "palabras": 888,
+    "secuencias": 31,
+    "ratio": 0.03491,
+    "tildes_por_100_palabras": 9.234
+   },
+   {
+    "documento": "docs/architecture/specialized-vs-multipotential-final-v79.md",
+    "palabras": 544,
+    "secuencias": 19,
+    "ratio": 0.034926,
+    "tildes_por_100_palabras": 10.11
+   },
+   {
+    "documento": "docs/operations/docker-lab-v2.md",
+    "palabras": 143,
+    "secuencias": 5,
+    "ratio": 0.034965,
+    "tildes_por_100_palabras": 11.189
+   },
+   {
+    "documento": "docs/operations/politica-activa-v90.md",
+    "palabras": 715,
+    "secuencias": 25,
+    "ratio": 0.034965,
+    "tildes_por_100_palabras": 9.93
+   },
+   {
+    "documento": "docs/adr/0163-block-order.md",
+    "palabras": 400,
+    "secuencias": 14,
+    "ratio": 0.035,
+    "tildes_por_100_palabras": 4.5
+   },
+   {
+    "documento": "docs/benchmarks/juez-respuesta-final-v86.md",
+    "palabras": 457,
+    "secuencias": 16,
+    "ratio": 0.035011,
+    "tildes_por_100_palabras": 11.597
+   },
+   {
+    "documento": "docs/operations/fase-0-v41.md",
+    "palabras": 714,
+    "secuencias": 25,
+    "ratio": 0.035014,
+    "tildes_por_100_palabras": 7.843
+   },
+   {
+    "documento": "docs/adr/0002-host-guarantee.md",
+    "palabras": 1484,
+    "secuencias": 52,
+    "ratio": 0.03504,
+    "tildes_por_100_palabras": 11.658
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v77.md",
+    "palabras": 485,
+    "secuencias": 17,
+    "ratio": 0.035052,
+    "tildes_por_100_palabras": 10.103
+   },
+   {
+    "documento": "docs/operations/prompt90-final.md",
+    "palabras": 1054,
+    "secuencias": 37,
+    "ratio": 0.035104,
+    "tildes_por_100_palabras": 9.108
+   },
+   {
+    "documento": "docs/adr/0096-specialists-with-criterion.md",
+    "palabras": 484,
+    "secuencias": 17,
+    "ratio": 0.035124,
+    "tildes_por_100_palabras": 11.364
+   },
+   {
+    "documento": "docs/adr/0032-what-was-built-and-what-cannot-be.md",
+    "palabras": 854,
+    "secuencias": 30,
+    "ratio": 0.035129,
+    "tildes_por_100_palabras": 10.773
+   },
+   {
+    "documento": "docs/operations/capacity-delta-v81.md",
+    "palabras": 370,
+    "secuencias": 13,
+    "ratio": 0.035135,
+    "tildes_por_100_palabras": 9.189
+   },
+   {
+    "documento": "docs/adr/0055-no-orphan-tickets.md",
+    "palabras": 569,
+    "secuencias": 20,
+    "ratio": 0.035149,
+    "tildes_por_100_palabras": 6.327
+   },
+   {
+    "documento": "docs/benchmarks/pipeline-failover.md",
+    "palabras": 768,
+    "secuencias": 27,
+    "ratio": 0.035156,
+    "tildes_por_100_palabras": 7.812
+   },
+   {
+    "documento": "docs/benchmarks/contrato-v94.md",
+    "palabras": 739,
+    "secuencias": 26,
+    "ratio": 0.035183,
+    "tildes_por_100_palabras": 10.284
+   },
+   {
+    "documento": "docs/operations/resolucion-ejes-v94.md",
+    "palabras": 568,
+    "secuencias": 20,
+    "ratio": 0.035211,
+    "tildes_por_100_palabras": 9.155
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v88.md",
+    "palabras": 653,
+    "secuencias": 23,
+    "ratio": 0.035222,
+    "tildes_por_100_palabras": 7.963
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v76.md",
+    "palabras": 539,
+    "secuencias": 19,
+    "ratio": 0.03525,
+    "tildes_por_100_palabras": 10.204
+   },
+   {
+    "documento": "docs/adr/0011-tensorrt-decision.md",
+    "palabras": 397,
+    "secuencias": 14,
+    "ratio": 0.035264,
+    "tildes_por_100_palabras": 7.305
+   },
+   {
+    "documento": "docs/research/08-ncm-transformer-objective.md",
+    "palabras": 879,
+    "secuencias": 31,
+    "ratio": 0.035267,
+    "tildes_por_100_palabras": 9.101
+   },
+   {
+    "documento": "docs/operations/prompt96-baseline.md",
+    "palabras": 1446,
+    "secuencias": 51,
+    "ratio": 0.03527,
+    "tildes_por_100_palabras": 6.916
+   },
+   {
+    "documento": "docs/adr/0107-release-v79.md",
+    "palabras": 567,
+    "secuencias": 20,
+    "ratio": 0.035273,
+    "tildes_por_100_palabras": 7.76
+   },
+   {
+    "documento": "docs/adr/0174-no-retired-instrument.md",
+    "palabras": 737,
+    "secuencias": 26,
+    "ratio": 0.035278,
+    "tildes_por_100_palabras": 10.855
+   },
+   {
+    "documento": "docs/benchmarks/pool-actual-v81.md",
+    "palabras": 340,
+    "secuencias": 12,
+    "ratio": 0.035294,
+    "tildes_por_100_palabras": 12.353
+   },
+   {
+    "documento": "docs/adr/0216-release-decision.md",
+    "palabras": 793,
+    "secuencias": 28,
+    "ratio": 0.035309,
+    "tildes_por_100_palabras": 6.179
+   },
+   {
+    "documento": "docs/architecture/pesos-capacidad-v82.md",
+    "palabras": 424,
+    "secuencias": 15,
+    "ratio": 0.035377,
+    "tildes_por_100_palabras": 10.142
+   },
+   {
+    "documento": "docs/benchmarks/ncm-entropy-category.md",
+    "palabras": 508,
+    "secuencias": 18,
+    "ratio": 0.035433,
+    "tildes_por_100_palabras": 14.37
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v82.md",
+    "palabras": 395,
+    "secuencias": 14,
+    "ratio": 0.035443,
+    "tildes_por_100_palabras": 9.873
+   },
+   {
+    "documento": "docs/operations/formato-corto-v91.md",
+    "palabras": 1072,
+    "secuencias": 38,
+    "ratio": 0.035448,
+    "tildes_por_100_palabras": 7.09
+   },
+   {
+    "documento": "docs/adr/0134-versatility-by-type.md",
+    "palabras": 338,
+    "secuencias": 12,
+    "ratio": 0.035503,
+    "tildes_por_100_palabras": 8.284
+   },
+   {
+    "documento": "docs/adr/0184-verbosity-lever.md",
+    "palabras": 535,
+    "secuencias": 19,
+    "ratio": 0.035514,
+    "tildes_por_100_palabras": 6.542
+   },
+   {
+    "documento": "docs/adr/0187-curve-and-ceiling.md",
+    "palabras": 535,
+    "secuencias": 19,
+    "ratio": 0.035514,
+    "tildes_por_100_palabras": 8.972
+   },
+   {
+    "documento": "docs/adr/0080-no-remeasure-thesis.md",
+    "palabras": 506,
+    "secuencias": 18,
+    "ratio": 0.035573,
+    "tildes_por_100_palabras": 9.486
+   },
+   {
+    "documento": "docs/architecture/construccion-ciega-v82.md",
+    "palabras": 702,
+    "secuencias": 25,
+    "ratio": 0.035613,
+    "tildes_por_100_palabras": 8.832
+   },
+   {
+    "documento": "docs/operations/real-progress.md",
+    "palabras": 4631,
+    "secuencias": 165,
+    "ratio": 0.035629,
+    "tildes_por_100_palabras": 7.644
+   },
+   {
+    "documento": "docs/operations/fase-9-closures-v95.md",
+    "palabras": 870,
+    "secuencias": 31,
+    "ratio": 0.035632,
+    "tildes_por_100_palabras": 7.701
+   },
+   {
+    "documento": "docs/benchmarks/pool-v81.md",
+    "palabras": 617,
+    "secuencias": 22,
+    "ratio": 0.035656,
+    "tildes_por_100_palabras": 8.752
+   },
+   {
+    "documento": "docs/operations/fase-9-closures-v93.md",
+    "palabras": 784,
+    "secuencias": 28,
+    "ratio": 0.035714,
+    "tildes_por_100_palabras": 7.27
+   },
+   {
+    "documento": "docs/operations/prompt84-final.md",
+    "palabras": 475,
+    "secuencias": 17,
+    "ratio": 0.035789,
+    "tildes_por_100_palabras": 11.158
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v91.md",
+    "palabras": 753,
+    "secuencias": 27,
+    "ratio": 0.035857,
+    "tildes_por_100_palabras": 7.835
+   },
+   {
+    "documento": "docs/adr/0185-inverted-axis.md",
+    "palabras": 557,
+    "secuencias": 20,
+    "ratio": 0.035907,
+    "tildes_por_100_palabras": 7.899
+   },
+   {
+    "documento": "docs/benchmarks/control-negativo-versatilidad-v82.md",
+    "palabras": 362,
+    "secuencias": 13,
+    "ratio": 0.035912,
+    "tildes_por_100_palabras": 11.878
+   },
+   {
+    "documento": "docs/benchmarks/inteligencia-holistica-v80.md",
+    "palabras": 529,
+    "secuencias": 19,
+    "ratio": 0.035917,
+    "tildes_por_100_palabras": 8.696
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v81.md",
+    "palabras": 334,
+    "secuencias": 12,
+    "ratio": 0.035928,
+    "tildes_por_100_palabras": 8.084
+   },
+   {
+    "documento": "docs/benchmarks/control-negativo-capacidad-v82.md",
+    "palabras": 250,
+    "secuencias": 9,
+    "ratio": 0.036,
+    "tildes_por_100_palabras": 5.6
+   },
+   {
+    "documento": "docs/adr/0211-el-eje-mide-empate.md",
+    "palabras": 944,
+    "secuencias": 34,
+    "ratio": 0.036017,
+    "tildes_por_100_palabras": 7.839
+   },
+   {
+    "documento": "docs/adr/0175-board-ordering.md",
+    "palabras": 499,
+    "secuencias": 18,
+    "ratio": 0.036072,
+    "tildes_por_100_palabras": 10.22
+   },
+   {
+    "documento": "docs/operations/arm64-build.md",
+    "palabras": 194,
+    "secuencias": 7,
+    "ratio": 0.036082,
+    "tildes_por_100_palabras": 9.278
+   },
+   {
+    "documento": "docs/adr/0045-backlog-is-finite.md",
+    "palabras": 636,
+    "secuencias": 23,
+    "ratio": 0.036164,
+    "tildes_por_100_palabras": 9.591
+   },
+   {
+    "documento": "docs/operations/volume-verdict-v41.md",
+    "palabras": 636,
+    "secuencias": 23,
+    "ratio": 0.036164,
+    "tildes_por_100_palabras": 8.962
+   },
+   {
+    "documento": "docs/operations/capacity-delta-v80.md",
+    "palabras": 304,
+    "secuencias": 11,
+    "ratio": 0.036184,
+    "tildes_por_100_palabras": 8.224
+   },
+   {
+    "documento": "docs/benchmarks/ncm-tokenizer-v2-training.md",
+    "palabras": 359,
+    "secuencias": 13,
+    "ratio": 0.036212,
+    "tildes_por_100_palabras": 11.978
+   },
+   {
+    "documento": "docs/operations/torch-threads.md",
+    "palabras": 496,
+    "secuencias": 18,
+    "ratio": 0.03629,
+    "tildes_por_100_palabras": 0.202
+   },
+   {
+    "documento": "docs/adr/0058-release-v402.md",
+    "palabras": 661,
+    "secuencias": 24,
+    "ratio": 0.036309,
+    "tildes_por_100_palabras": 9.682
+   },
+   {
+    "documento": "docs/adr/0147-creativity-measured.md",
+    "palabras": 385,
+    "secuencias": 14,
+    "ratio": 0.036364,
+    "tildes_por_100_palabras": 8.571
+   },
+   {
+    "documento": "docs/adr/0168-ruta-v89.md",
+    "palabras": 605,
+    "secuencias": 22,
+    "ratio": 0.036364,
+    "tildes_por_100_palabras": 8.43
+   },
+   {
+    "documento": "docs/benchmarks/ncm-surprise.md",
+    "palabras": 852,
+    "secuencias": 31,
+    "ratio": 0.036385,
+    "tildes_por_100_palabras": 12.793
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v83.md",
+    "palabras": 577,
+    "secuencias": 21,
+    "ratio": 0.036395,
+    "tildes_por_100_palabras": 8.839
+   },
+   {
+    "documento": "docs/adr/0043-routing-line-closed.md",
+    "palabras": 987,
+    "secuencias": 36,
+    "ratio": 0.036474,
+    "tildes_por_100_palabras": 11.55
+   },
+   {
+    "documento": "docs/benchmarks/20-peticiones-v81.md",
+    "palabras": 329,
+    "secuencias": 12,
+    "ratio": 0.036474,
+    "tildes_por_100_palabras": 8.207
+   },
+   {
+    "documento": "docs/operations/volume-verdict-v40.md",
+    "palabras": 658,
+    "secuencias": 24,
+    "ratio": 0.036474,
+    "tildes_por_100_palabras": 8.511
+   },
+   {
+    "documento": "docs/operations/prompt73-baseline.md",
+    "palabras": 795,
+    "secuencias": 29,
+    "ratio": 0.036478,
+    "tildes_por_100_palabras": 7.296
+   },
+   {
+    "documento": "docs/operations/tablero-v93.md",
+    "palabras": 493,
+    "secuencias": 18,
+    "ratio": 0.036511,
+    "tildes_por_100_palabras": 8.316
+   },
+   {
+    "documento": "docs/operations/desacuerdo-p96.md",
+    "palabras": 1698,
+    "secuencias": 62,
+    "ratio": 0.036514,
+    "tildes_por_100_palabras": 7.067
+   },
+   {
+    "documento": "docs/operations/fase-9-closures-v92.md",
+    "palabras": 438,
+    "secuencias": 16,
+    "ratio": 0.03653,
+    "tildes_por_100_palabras": 7.306
+   },
+   {
+    "documento": "docs/adr/0057-route-d.md",
+    "palabras": 765,
+    "secuencias": 28,
+    "ratio": 0.036601,
+    "tildes_por_100_palabras": 10.458
+   },
+   {
+    "documento": "docs/operations/fase-6-closures-v90.md",
+    "palabras": 655,
+    "secuencias": 24,
+    "ratio": 0.036641,
+    "tildes_por_100_palabras": 7.481
+   },
+   {
+    "documento": "docs/adr/0101-objective-v4.md",
+    "palabras": 627,
+    "secuencias": 23,
+    "ratio": 0.036683,
+    "tildes_por_100_palabras": 10.048
+   },
+   {
+    "documento": "docs/operations/prompt80-baseline.md",
+    "palabras": 463,
+    "secuencias": 17,
+    "ratio": 0.036717,
+    "tildes_por_100_palabras": 11.015
+   },
+   {
+    "documento": "docs/operations/backlog-classified.md",
+    "palabras": 844,
+    "secuencias": 31,
+    "ratio": 0.03673,
+    "tildes_por_100_palabras": 8.768
+   },
+   {
+    "documento": "docs/operations/desacuerdo-p95.md",
+    "palabras": 844,
+    "secuencias": 31,
+    "ratio": 0.03673,
+    "tildes_por_100_palabras": 11.967
+   },
+   {
+    "documento": "docs/benchmarks/stability-v76.md",
+    "palabras": 245,
+    "secuencias": 9,
+    "ratio": 0.036735,
+    "tildes_por_100_palabras": 9.388
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v95.md",
+    "palabras": 1415,
+    "secuencias": 52,
+    "ratio": 0.036749,
+    "tildes_por_100_palabras": 9.329
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v91.md",
+    "palabras": 652,
+    "secuencias": 24,
+    "ratio": 0.03681,
+    "tildes_por_100_palabras": 7.669
+   },
+   {
+    "documento": "docs/adr/0188-hardware-recheck.md",
+    "palabras": 515,
+    "secuencias": 19,
+    "ratio": 0.036893,
+    "tildes_por_100_palabras": 10.68
+   },
+   {
+    "documento": "docs/operations/sync-workflow.md",
+    "palabras": 515,
+    "secuencias": 19,
+    "ratio": 0.036893,
+    "tildes_por_100_palabras": 9.126
+   },
+   {
+    "documento": "docs/architecture/pareto-dimensions.md",
+    "palabras": 596,
+    "secuencias": 22,
+    "ratio": 0.036913,
+    "tildes_por_100_palabras": 10.235
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v75.md",
+    "palabras": 1029,
+    "secuencias": 38,
+    "ratio": 0.036929,
+    "tildes_por_100_palabras": 9.038
+   },
+   {
+    "documento": "docs/operations/tabla-k-adaptativa-v90.md",
+    "palabras": 433,
+    "secuencias": 16,
+    "ratio": 0.036952,
+    "tildes_por_100_palabras": 11.085
+   },
+   {
+    "documento": "docs/benchmarks/resource-stability.md",
+    "palabras": 595,
+    "secuencias": 22,
+    "ratio": 0.036975,
+    "tildes_por_100_palabras": 6.387
+   },
+   {
+    "documento": "docs/adr/0097-latency-resolution-ceiling.md",
+    "palabras": 756,
+    "secuencias": 28,
+    "ratio": 0.037037,
+    "tildes_por_100_palabras": 9.259
+   },
+   {
+    "documento": "docs/benchmarks/emergence-four-metrics-v4.md",
+    "palabras": 486,
+    "secuencias": 18,
+    "ratio": 0.037037,
+    "tildes_por_100_palabras": 10.905
+   },
+   {
+    "documento": "docs/adr/0186-rules-must-govern.md",
+    "palabras": 593,
+    "secuencias": 22,
+    "ratio": 0.037099,
+    "tildes_por_100_palabras": 7.589
+   },
+   {
+    "documento": "docs/operations/capacidad-fuentes-v90.md",
+    "palabras": 512,
+    "secuencias": 19,
+    "ratio": 0.037109,
+    "tildes_por_100_palabras": 10.156
+   },
+   {
+    "documento": "docs/adr/0035-diagnosis-revised.md",
+    "palabras": 889,
+    "secuencias": 33,
+    "ratio": 0.03712,
+    "tildes_por_100_palabras": 9.786
+   },
+   {
+    "documento": "docs/operations/prompt60-baseline.md",
+    "palabras": 377,
+    "secuencias": 14,
+    "ratio": 0.037135,
+    "tildes_por_100_palabras": 9.549
+   },
+   {
+    "documento": "docs/benchmarks/ncm-efficiency-final-v2.md",
+    "palabras": 619,
+    "secuencias": 23,
+    "ratio": 0.037157,
+    "tildes_por_100_palabras": 9.047
+   },
+   {
+    "documento": "docs/benchmarks/comunicacion-v80.md",
+    "palabras": 618,
+    "secuencias": 23,
+    "ratio": 0.037217,
+    "tildes_por_100_palabras": 7.929
+   },
+   {
+    "documento": "docs/adr/0153-gate-in-worktree.md",
+    "palabras": 591,
+    "secuencias": 22,
+    "ratio": 0.037225,
+    "tildes_por_100_palabras": 8.291
+   },
+   {
+    "documento": "docs/adr/0042-thesis-v39.md",
+    "palabras": 857,
+    "secuencias": 32,
+    "ratio": 0.03734,
+    "tildes_por_100_palabras": 9.802
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v88.md",
+    "palabras": 482,
+    "secuencias": 18,
+    "ratio": 0.037344,
+    "tildes_por_100_palabras": 6.846
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v87.md",
+    "palabras": 348,
+    "secuencias": 13,
+    "ratio": 0.037356,
+    "tildes_por_100_palabras": 9.483
+   },
+   {
+    "documento": "docs/audit/redundancy-coverage.md",
+    "palabras": 428,
+    "secuencias": 16,
+    "ratio": 0.037383,
+    "tildes_por_100_palabras": 11.916
+   },
+   {
+    "documento": "docs/operations/capacity-delta-v84.md",
+    "palabras": 428,
+    "secuencias": 16,
+    "ratio": 0.037383,
+    "tildes_por_100_palabras": 13.785
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v95.md",
+    "palabras": 642,
+    "secuencias": 24,
+    "ratio": 0.037383,
+    "tildes_por_100_palabras": 7.632
+   },
+   {
+    "documento": "docs/benchmarks/ncm-comprexit.md",
+    "palabras": 615,
+    "secuencias": 23,
+    "ratio": 0.037398,
+    "tildes_por_100_palabras": 10.569
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v90.md",
+    "palabras": 588,
+    "secuencias": 22,
+    "ratio": 0.037415,
+    "tildes_por_100_palabras": 9.184
+   },
+   {
+    "documento": "docs/benchmarks/cascada-v82.md",
+    "palabras": 561,
+    "secuencias": 21,
+    "ratio": 0.037433,
+    "tildes_por_100_palabras": 9.091
+   },
+   {
+    "documento": "docs/benchmarks/hipotesis-no-efecto-v79.md",
+    "palabras": 534,
+    "secuencias": 20,
+    "ratio": 0.037453,
+    "tildes_por_100_palabras": 7.491
+   },
+   {
+    "documento": "docs/benchmarks/ncm-code-tokenizer.md",
+    "palabras": 534,
+    "secuencias": 20,
+    "ratio": 0.037453,
+    "tildes_por_100_palabras": 8.989
+   },
+   {
+    "documento": "docs/adr/0132-verification-by-type.md",
+    "palabras": 347,
+    "secuencias": 13,
+    "ratio": 0.037464,
+    "tildes_por_100_palabras": 14.409
+   },
+   {
+    "documento": "docs/adr/0130-release-v83.md",
+    "palabras": 479,
+    "secuencias": 18,
+    "ratio": 0.037578,
+    "tildes_por_100_palabras": 7.307
+   },
+   {
+    "documento": "docs/architecture/construccion-ciega.md",
+    "palabras": 691,
+    "secuencias": 26,
+    "ratio": 0.037627,
+    "tildes_por_100_palabras": 8.538
+   },
+   {
+    "documento": "docs/benchmarks/latency-reconciled-v75.md",
+    "palabras": 531,
+    "secuencias": 20,
+    "ratio": 0.037665,
+    "tildes_por_100_palabras": 10.358
+   },
+   {
+    "documento": "docs/operations/prompt92-final.md",
+    "palabras": 796,
+    "secuencias": 30,
+    "ratio": 0.037688,
+    "tildes_por_100_palabras": 6.91
+   },
+   {
+    "documento": "docs/benchmarks/eje-versatilidad-ciego-1-v82.md",
+    "palabras": 212,
+    "secuencias": 8,
+    "ratio": 0.037736,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/benchmarks/eje-versatilidad-ciego-2-v82.md",
+    "palabras": 212,
+    "secuencias": 8,
+    "ratio": 0.037736,
+    "tildes_por_100_palabras": 0.0
+   },
+   {
+    "documento": "docs/operations/diagnostico-coherencia-v83.md",
+    "palabras": 1351,
+    "secuencias": 51,
+    "ratio": 0.03775,
+    "tildes_por_100_palabras": 8.808
+   },
+   {
+    "documento": "docs/adr/0093-independent-validation-bank.md",
+    "palabras": 609,
+    "secuencias": 23,
+    "ratio": 0.037767,
+    "tildes_por_100_palabras": 7.718
+   },
+   {
+    "documento": "docs/benchmarks/ncm-corpus-frozen.md",
+    "palabras": 476,
+    "secuencias": 18,
+    "ratio": 0.037815,
+    "tildes_por_100_palabras": 10.504
+   },
+   {
+    "documento": "docs/adr/0118-capacity-4-axes.md",
+    "palabras": 1268,
+    "secuencias": 48,
+    "ratio": 0.037855,
+    "tildes_por_100_palabras": 10.095
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v90.md",
+    "palabras": 924,
+    "secuencias": 35,
+    "ratio": 0.037879,
+    "tildes_por_100_palabras": 7.9
+   },
+   {
+    "documento": "docs/adr/0094-composition-by-step.md",
+    "palabras": 554,
+    "secuencias": 21,
+    "ratio": 0.037906,
+    "tildes_por_100_palabras": 10.108
+   },
+   {
+    "documento": "docs/adr/0200-meta-units.md",
+    "palabras": 527,
+    "secuencias": 20,
+    "ratio": 0.037951,
+    "tildes_por_100_palabras": 7.59
+   },
+   {
+    "documento": "docs/operations/presupuesto-generacion-v91.md",
+    "palabras": 1473,
+    "secuencias": 56,
+    "ratio": 0.038018,
+    "tildes_por_100_palabras": 6.721
+   },
+   {
+    "documento": "docs/benchmarks/veredicto-v79.md",
+    "palabras": 762,
+    "secuencias": 29,
+    "ratio": 0.038058,
+    "tildes_por_100_palabras": 8.661
+   },
+   {
+    "documento": "docs/benchmarks/ab-v77.md",
+    "palabras": 394,
+    "secuencias": 15,
+    "ratio": 0.038071,
+    "tildes_por_100_palabras": 13.452
+   },
+   {
+    "documento": "docs/benchmarks/composicion-nicho-v82.md",
+    "palabras": 551,
+    "secuencias": 21,
+    "ratio": 0.038113,
+    "tildes_por_100_palabras": 9.256
+   },
+   {
+    "documento": "docs/benchmarks/udp-loss.md",
+    "palabras": 787,
+    "secuencias": 30,
+    "ratio": 0.038119,
+    "tildes_por_100_palabras": 9.657
+   },
+   {
+    "documento": "docs/adr/0183-instrument-matches-product.md",
+    "palabras": 472,
+    "secuencias": 18,
+    "ratio": 0.038136,
+    "tildes_por_100_palabras": 8.475
+   },
+   {
+    "documento": "docs/adr/0069-release-policy.md",
+    "palabras": 602,
+    "secuencias": 23,
+    "ratio": 0.038206,
+    "tildes_por_100_palabras": 9.635
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v94.md",
+    "palabras": 836,
+    "secuencias": 32,
+    "ratio": 0.038278,
+    "tildes_por_100_palabras": 8.134
+   },
+   {
+    "documento": "docs/operations/techo-v92.md",
+    "palabras": 600,
+    "secuencias": 23,
+    "ratio": 0.038333,
+    "tildes_por_100_palabras": 11.833
+   },
+   {
+    "documento": "docs/benchmarks/agregacion-v83.md",
+    "palabras": 756,
+    "secuencias": 29,
+    "ratio": 0.03836,
+    "tildes_por_100_palabras": 7.804
+   },
+   {
+    "documento": "docs/benchmarks/comunicacion-cableada-v81.md",
+    "palabras": 756,
+    "secuencias": 29,
+    "ratio": 0.03836,
+    "tildes_por_100_palabras": 10.185
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v93.md",
+    "palabras": 756,
+    "secuencias": 29,
+    "ratio": 0.03836,
+    "tildes_por_100_palabras": 4.497
+   },
+   {
+    "documento": "docs/benchmarks/juez-correccion-v83.md",
+    "palabras": 469,
+    "secuencias": 18,
+    "ratio": 0.03838,
+    "tildes_por_100_palabras": 10.661
+   },
+   {
+    "documento": "docs/operations/fase-7-closures-v90.md",
+    "palabras": 1171,
+    "secuencias": 45,
+    "ratio": 0.038429,
+    "tildes_por_100_palabras": 9.564
+   },
+   {
+    "documento": "docs/adr/0214-las-condiciones-del-minor.md",
+    "palabras": 780,
+    "secuencias": 30,
+    "ratio": 0.038462,
+    "tildes_por_100_palabras": 10.128
+   },
+   {
+    "documento": "docs/benchmarks/emergence-four-metrics-v2.md",
+    "palabras": 987,
+    "secuencias": 38,
+    "ratio": 0.038501,
+    "tildes_por_100_palabras": 12.766
+   },
+   {
+    "documento": "docs/operations/hardware-coste-v90.md",
+    "palabras": 831,
+    "secuencias": 32,
+    "ratio": 0.038508,
+    "tildes_por_100_palabras": 8.424
+   },
+   {
+    "documento": "docs/benchmarks/moe-sharding.md",
+    "palabras": 519,
+    "secuencias": 20,
+    "ratio": 0.038536,
+    "tildes_por_100_palabras": 11.561
+   },
+   {
+    "documento": "docs/adr/0210-la-nota-se-paga-en-longitud.md",
+    "palabras": 778,
+    "secuencias": 30,
+    "ratio": 0.03856,
+    "tildes_por_100_palabras": 4.499
+   },
+   {
+    "documento": "docs/adr/0181-techo-estructural.md",
+    "palabras": 829,
+    "secuencias": 32,
+    "ratio": 0.038601,
+    "tildes_por_100_palabras": 6.514
+   },
+   {
+    "documento": "docs/operations/prompt94-final.md",
+    "palabras": 984,
+    "secuencias": 38,
+    "ratio": 0.038618,
+    "tildes_por_100_palabras": 9.045
+   },
+   {
+    "documento": "docs/operations/road-to-hardware.md",
+    "palabras": 776,
+    "secuencias": 30,
+    "ratio": 0.03866,
+    "tildes_por_100_palabras": 10.18
+   },
+   {
+    "documento": "docs/operations/versatilidad-por-tipo-v84.md",
+    "palabras": 336,
+    "secuencias": 13,
+    "ratio": 0.03869,
+    "tildes_por_100_palabras": 11.012
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v82.md",
+    "palabras": 491,
+    "secuencias": 19,
+    "ratio": 0.038697,
+    "tildes_por_100_palabras": 8.147
+   },
+   {
+    "documento": "docs/operations/prompt78-resumen.md",
+    "palabras": 723,
+    "secuencias": 28,
+    "ratio": 0.038728,
+    "tildes_por_100_palabras": 8.16
+   },
+   {
+    "documento": "docs/operations/auditoria-juez-v89.md",
+    "palabras": 387,
+    "secuencias": 15,
+    "ratio": 0.03876,
+    "tildes_por_100_palabras": 6.718
+   },
+   {
+    "documento": "docs/operations/hardware-decision-v92.md",
+    "palabras": 516,
+    "secuencias": 20,
+    "ratio": 0.03876,
+    "tildes_por_100_palabras": 13.372
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v91.md",
+    "palabras": 954,
+    "secuencias": 37,
+    "ratio": 0.038784,
+    "tildes_por_100_palabras": 8.595
+   },
+   {
+    "documento": "docs/benchmarks/judge-agreement.md",
+    "palabras": 541,
+    "secuencias": 21,
+    "ratio": 0.038817,
+    "tildes_por_100_palabras": 6.654
+   },
+   {
+    "documento": "docs/adr/0191-release-decision.md",
+    "palabras": 746,
+    "secuencias": 29,
+    "ratio": 0.038874,
+    "tildes_por_100_palabras": 10.456
+   },
+   {
+    "documento": "docs/adr/0171-celula-3b.md",
+    "palabras": 617,
+    "secuencias": 24,
+    "ratio": 0.038898,
+    "tildes_por_100_palabras": 8.428
+   },
+   {
+    "documento": "docs/operations/reglas-p95.md",
+    "palabras": 1565,
+    "secuencias": 61,
+    "ratio": 0.038978,
+    "tildes_por_100_palabras": 11.374
+   },
+   {
+    "documento": "docs/benchmarks/thesis-v75.md",
+    "palabras": 718,
+    "secuencias": 28,
+    "ratio": 0.038997,
+    "tildes_por_100_palabras": 8.914
+   },
+   {
+    "documento": "docs/benchmarks/genealogia-bancos.md",
+    "palabras": 641,
+    "secuencias": 25,
+    "ratio": 0.039002,
+    "tildes_por_100_palabras": 11.076
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v89.md",
+    "palabras": 564,
+    "secuencias": 22,
+    "ratio": 0.039007,
+    "tildes_por_100_palabras": 4.61
+   },
+   {
+    "documento": "docs/operations/instrumento-y-r38-v90.md",
+    "palabras": 767,
+    "secuencias": 30,
+    "ratio": 0.039113,
+    "tildes_por_100_palabras": 9.387
+   },
+   {
+    "documento": "docs/adr/0049-capacities-that-never-existed.md",
+    "palabras": 409,
+    "secuencias": 16,
+    "ratio": 0.03912,
+    "tildes_por_100_palabras": 11.247
+   },
+   {
+    "documento": "docs/operations/route-verdict-v40.md",
+    "palabras": 766,
+    "secuencias": 30,
+    "ratio": 0.039164,
+    "tildes_por_100_palabras": 10.313
+   },
+   {
+    "documento": "docs/operations/fase-6-closures-v92.md",
+    "palabras": 713,
+    "secuencias": 28,
+    "ratio": 0.039271,
+    "tildes_por_100_palabras": 5.61
+   },
+   {
+    "documento": "docs/adr/0231-no-work-documents-outside-the-repository.md",
+    "palabras": 662,
+    "secuencias": 26,
+    "ratio": 0.039275,
+    "tildes_por_100_palabras": 9.819
+   },
+   {
+    "documento": "docs/operations/prompt87-baseline.md",
+    "palabras": 662,
+    "secuencias": 26,
+    "ratio": 0.039275,
+    "tildes_por_100_palabras": 7.553
+   },
+   {
+    "documento": "docs/adr/0207-release-decision.md",
+    "palabras": 839,
+    "secuencias": 33,
+    "ratio": 0.039333,
+    "tildes_por_100_palabras": 8.105
+   },
+   {
+    "documento": "docs/operations/prompt66-p65-gaps.md",
+    "palabras": 788,
+    "secuencias": 31,
+    "ratio": 0.03934,
+    "tildes_por_100_palabras": 10.66
+   },
+   {
+    "documento": "docs/adr/0034-judge-choice.md",
+    "palabras": 635,
+    "secuencias": 25,
+    "ratio": 0.03937,
+    "tildes_por_100_palabras": 8.346
+   },
+   {
+    "documento": "docs/operations/auditoria-codigo-v80.md",
+    "palabras": 457,
+    "secuencias": 18,
+    "ratio": 0.039387,
+    "tildes_por_100_palabras": 11.816
+   },
+   {
+    "documento": "docs/operations/volume-verdict-v39-rc2.md",
+    "palabras": 533,
+    "secuencias": 21,
+    "ratio": 0.0394,
+    "tildes_por_100_palabras": 10.507
+   },
+   {
+    "documento": "docs/operations/fase-3-closures.md",
+    "palabras": 505,
+    "secuencias": 20,
+    "ratio": 0.039604,
+    "tildes_por_100_palabras": 8.119
+   },
+   {
+    "documento": "docs/operations/prompt90-baseline.md",
+    "palabras": 883,
+    "secuencias": 35,
+    "ratio": 0.039638,
+    "tildes_por_100_palabras": 8.607
+   },
+   {
+    "documento": "docs/benchmarks/cableado-hypothesis-v81.md",
+    "palabras": 227,
+    "secuencias": 9,
+    "ratio": 0.039648,
+    "tildes_por_100_palabras": 11.894
+   },
+   {
+    "documento": "docs/operations/jetson-formateado.md",
+    "palabras": 479,
+    "secuencias": 19,
+    "ratio": 0.039666,
+    "tildes_por_100_palabras": 6.263
+   },
+   {
+    "documento": "docs/adr/0157-axis-resolution.md",
+    "palabras": 630,
+    "secuencias": 25,
+    "ratio": 0.039683,
+    "tildes_por_100_palabras": 8.889
+   },
+   {
+    "documento": "docs/adr/0189-cobertura-coste-correction.md",
+    "palabras": 403,
+    "secuencias": 16,
+    "ratio": 0.039702,
+    "tildes_por_100_palabras": 6.452
+   },
+   {
+    "documento": "docs/adr/0008-transport.md",
+    "palabras": 604,
+    "secuencias": 24,
+    "ratio": 0.039735,
+    "tildes_por_100_palabras": 12.252
+   },
+   {
+    "documento": "docs/operations/techo-v96.md",
+    "palabras": 176,
+    "secuencias": 7,
+    "ratio": 0.039773,
+    "tildes_por_100_palabras": 0.568
+   },
+   {
+    "documento": "docs/operations/fase-1-closures.md",
+    "palabras": 402,
+    "secuencias": 16,
+    "ratio": 0.039801,
+    "tildes_por_100_palabras": 10.945
+   },
+   {
+    "documento": "docs/adr/0100-release-v78.md",
+    "palabras": 954,
+    "secuencias": 38,
+    "ratio": 0.039832,
+    "tildes_por_100_palabras": 7.652
+   },
+   {
+    "documento": "docs/adr/0018-transport-frame-length.md",
+    "palabras": 753,
+    "secuencias": 30,
+    "ratio": 0.039841,
+    "tildes_por_100_palabras": 10.359
+   },
+   {
+    "documento": "docs/audit/README.md",
+    "palabras": 426,
+    "secuencias": 17,
+    "ratio": 0.039906,
+    "tildes_por_100_palabras": 11.972
+   },
+   {
+    "documento": "docs/benchmarks/hybrid-2-v39.md",
+    "palabras": 776,
+    "secuencias": 31,
+    "ratio": 0.039948,
+    "tildes_por_100_palabras": 9.665
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v96.md",
+    "palabras": 951,
+    "secuencias": 38,
+    "ratio": 0.039958,
+    "tildes_por_100_palabras": 7.676
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v90.md",
+    "palabras": 1001,
+    "secuencias": 40,
+    "ratio": 0.03996,
+    "tildes_por_100_palabras": 9.491
+   },
+   {
+    "documento": "docs/benchmarks/embedding-judge-in-ingress.md",
+    "palabras": 674,
+    "secuencias": 27,
+    "ratio": 0.040059,
+    "tildes_por_100_palabras": 11.128
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v79.md",
+    "palabras": 399,
+    "secuencias": 16,
+    "ratio": 0.0401,
+    "tildes_por_100_palabras": 6.015
+   },
+   {
+    "documento": "docs/operations/contrato-generacion-v92.md",
+    "palabras": 1571,
+    "secuencias": 63,
+    "ratio": 0.040102,
+    "tildes_por_100_palabras": 7.511
+   },
+   {
+    "documento": "docs/operations/cadencia-v88.md",
+    "palabras": 673,
+    "secuencias": 27,
+    "ratio": 0.040119,
+    "tildes_por_100_palabras": 6.984
+   },
+   {
+    "documento": "docs/operations/parallel-sessions.md",
+    "palabras": 623,
+    "secuencias": 25,
+    "ratio": 0.040128,
+    "tildes_por_100_palabras": 9.47
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v93.md",
+    "palabras": 922,
+    "secuencias": 37,
+    "ratio": 0.04013,
+    "tildes_por_100_palabras": 8.568
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v92.md",
+    "palabras": 1020,
+    "secuencias": 41,
+    "ratio": 0.040196,
+    "tildes_por_100_palabras": 6.471
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v96.md",
+    "palabras": 795,
+    "secuencias": 32,
+    "ratio": 0.040252,
+    "tildes_por_100_palabras": 7.296
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v92.md",
+    "palabras": 944,
+    "secuencias": 38,
+    "ratio": 0.040254,
+    "tildes_por_100_palabras": 7.733
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v80.md",
+    "palabras": 273,
+    "secuencias": 11,
+    "ratio": 0.040293,
+    "tildes_por_100_palabras": 10.623
+   },
+   {
+    "documento": "docs/operations/capacity-delta-v75.md",
+    "palabras": 1042,
+    "secuencias": 42,
+    "ratio": 0.040307,
+    "tildes_por_100_palabras": 9.597
+   },
+   {
+    "documento": "docs/benchmarks/eje-1-capacidad-v81.md",
+    "palabras": 471,
+    "secuencias": 19,
+    "ratio": 0.04034,
+    "tildes_por_100_palabras": 7.006
+   },
+   {
+    "documento": "docs/operations/fase-6-closures-v80.md",
+    "palabras": 272,
+    "secuencias": 11,
+    "ratio": 0.040441,
+    "tildes_por_100_palabras": 11.765
+   },
+   {
+    "documento": "docs/adr/0137-release-v83-3.md",
+    "palabras": 321,
+    "secuencias": 13,
+    "ratio": 0.040498,
+    "tildes_por_100_palabras": 9.034
+   },
+   {
+    "documento": "docs/benchmarks/ttft-breakdown-v77.md",
+    "palabras": 617,
+    "secuencias": 25,
+    "ratio": 0.040519,
+    "tildes_por_100_palabras": 8.914
+   },
+   {
+    "documento": "docs/benchmarks/banda-070-causa-v77.md",
+    "palabras": 1257,
+    "secuencias": 51,
+    "ratio": 0.040573,
+    "tildes_por_100_palabras": 9.547
+   },
+   {
+    "documento": "docs/benchmarks/tie-frequency.md",
+    "palabras": 542,
+    "secuencias": 22,
+    "ratio": 0.04059,
+    "tildes_por_100_palabras": 9.779
+   },
+   {
+    "documento": "docs/adr/0050-route-b-scope.md",
+    "palabras": 468,
+    "secuencias": 19,
+    "ratio": 0.040598,
+    "tildes_por_100_palabras": 10.897
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v93.md",
+    "palabras": 984,
+    "secuencias": 40,
+    "ratio": 0.04065,
+    "tildes_por_100_palabras": 7.317
+   },
+   {
+    "documento": "docs/benchmarks/ganancia-por-categoria-v88.md",
+    "palabras": 467,
+    "secuencias": 19,
+    "ratio": 0.040685,
+    "tildes_por_100_palabras": 12.634
+   },
+   {
+    "documento": "docs/operations/contraste-p4-v90.md",
+    "palabras": 442,
+    "secuencias": 18,
+    "ratio": 0.040724,
+    "tildes_por_100_palabras": 12.443
+   },
+   {
+    "documento": "docs/operations/prompt91-baseline.md",
+    "palabras": 1669,
+    "secuencias": 68,
+    "ratio": 0.040743,
+    "tildes_por_100_palabras": 8.268
+   },
+   {
+    "documento": "docs/adr/0121-blind-banks-v82.md",
+    "palabras": 687,
+    "secuencias": 28,
+    "ratio": 0.040757,
+    "tildes_por_100_palabras": 8.006
+   },
+   {
+    "documento": "docs/adr/0071-thesis-interstice-sum.md",
+    "palabras": 490,
+    "secuencias": 20,
+    "ratio": 0.040816,
+    "tildes_por_100_palabras": 10.816
+   },
+   {
+    "documento": "docs/benchmarks/thompson-vs-odar.md",
+    "palabras": 490,
+    "secuencias": 20,
+    "ratio": 0.040816,
+    "tildes_por_100_palabras": 10.612
+   },
+   {
+    "documento": "docs/architecture/branching.md",
+    "palabras": 661,
+    "secuencias": 27,
+    "ratio": 0.040847,
+    "tildes_por_100_palabras": 8.926
+   },
+   {
+    "documento": "docs/adr/0165-condition-derivation.md",
+    "palabras": 636,
+    "secuencias": 26,
+    "ratio": 0.040881,
+    "tildes_por_100_palabras": 7.862
+   },
+   {
+    "documento": "docs/operations/techo-v95.md",
+    "palabras": 1027,
+    "secuencias": 42,
+    "ratio": 0.040896,
+    "tildes_por_100_palabras": 9.153
+   },
+   {
+    "documento": "docs/operations/onedrive-shield.md",
+    "palabras": 660,
+    "secuencias": 27,
+    "ratio": 0.040909,
+    "tildes_por_100_palabras": 9.848
+   },
+   {
+    "documento": "docs/adr/0067-thesis-reframed.md",
+    "palabras": 513,
+    "secuencias": 21,
+    "ratio": 0.040936,
+    "tildes_por_100_palabras": 12.086
+   },
+   {
+    "documento": "docs/operations/prompt67-baseline.md",
+    "palabras": 1026,
+    "secuencias": 42,
+    "ratio": 0.040936,
+    "tildes_por_100_palabras": 10.721
+   },
+   {
+    "documento": "docs/operations/traspaso-v91.md",
+    "palabras": 879,
+    "secuencias": 36,
+    "ratio": 0.040956,
+    "tildes_por_100_palabras": 7.167
+   },
+   {
+    "documento": "docs/benchmarks/fallback-final-v2.md",
+    "palabras": 659,
+    "secuencias": 27,
+    "ratio": 0.040971,
+    "tildes_por_100_palabras": 9.56
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v92.md",
+    "palabras": 657,
+    "secuencias": 27,
+    "ratio": 0.041096,
+    "tildes_por_100_palabras": 9.741
+   },
+   {
+    "documento": "docs/operations/instrumento-calidad-v90.md",
+    "palabras": 559,
+    "secuencias": 23,
+    "ratio": 0.041145,
+    "tildes_por_100_palabras": 10.912
+   },
+   {
+    "documento": "docs/adr/0154-one-concept-one-number.md",
+    "palabras": 558,
+    "secuencias": 23,
+    "ratio": 0.041219,
+    "tildes_por_100_palabras": 7.706
+   },
+   {
+    "documento": "docs/operations/fase-5-closures-v90.md",
+    "palabras": 679,
+    "secuencias": 28,
+    "ratio": 0.041237,
+    "tildes_por_100_palabras": 8.395
+   },
+   {
+    "documento": "docs/benchmarks/eje-2-cobertura-v81.md",
+    "palabras": 387,
+    "secuencias": 16,
+    "ratio": 0.041344,
+    "tildes_por_100_palabras": 6.718
+   },
+   {
+    "documento": "docs/operations/contraste-p3-v91.md",
+    "palabras": 1353,
+    "secuencias": 56,
+    "ratio": 0.04139,
+    "tildes_por_100_palabras": 8.869
+   },
+   {
+    "documento": "docs/benchmarks/pool-v89.md",
+    "palabras": 1111,
+    "secuencias": 46,
+    "ratio": 0.041404,
+    "tildes_por_100_palabras": 10.351
+   },
+   {
+    "documento": "docs/adr/0074-hours-and-hardware-estimate.md",
+    "palabras": 362,
+    "secuencias": 15,
+    "ratio": 0.041436,
+    "tildes_por_100_palabras": 6.906
+   },
+   {
+    "documento": "docs/operations/fase-7-closures-v95.md",
+    "palabras": 1303,
+    "secuencias": 54,
+    "ratio": 0.041443,
+    "tildes_por_100_palabras": 8.442
+   },
+   {
+    "documento": "docs/adr/0151-release-v83-5.md",
+    "palabras": 410,
+    "secuencias": 17,
+    "ratio": 0.041463,
+    "tildes_por_100_palabras": 6.585
+   },
+   {
+    "documento": "docs/operations/cadencia-v91.md",
+    "palabras": 844,
+    "secuencias": 35,
+    "ratio": 0.041469,
+    "tildes_por_100_palabras": 6.872
+   },
+   {
+    "documento": "docs/operations/p50-honesto-v91.md",
+    "palabras": 892,
+    "secuencias": 37,
+    "ratio": 0.04148,
+    "tildes_por_100_palabras": 10.202
+   },
+   {
+    "documento": "docs/operations/prompt94-baseline.md",
+    "palabras": 795,
+    "secuencias": 33,
+    "ratio": 0.041509,
+    "tildes_por_100_palabras": 9.308
+   },
+   {
+    "documento": "docs/operations/ab-jueces-v90.md",
+    "palabras": 626,
+    "secuencias": 26,
+    "ratio": 0.041534,
+    "tildes_por_100_palabras": 9.105
+   },
+   {
+    "documento": "docs/adr/0205-funcion-sin-argumentos.md",
+    "palabras": 794,
+    "secuencias": 33,
+    "ratio": 0.041562,
+    "tildes_por_100_palabras": 9.824
+   },
+   {
+    "documento": "docs/adr/0082-release-v76.md",
+    "palabras": 577,
+    "secuencias": 24,
+    "ratio": 0.041594,
+    "tildes_por_100_palabras": 8.666
+   },
+   {
+    "documento": "docs/operations/notas-v90.md",
+    "palabras": 288,
+    "secuencias": 12,
+    "ratio": 0.041667,
+    "tildes_por_100_palabras": 15.278
+   },
+   {
+    "documento": "docs/operations/cadencia-v89.md",
+    "palabras": 647,
+    "secuencias": 27,
+    "ratio": 0.041731,
+    "tildes_por_100_palabras": 5.719
+   },
+   {
+    "documento": "docs/operations/techo-v93.md",
+    "palabras": 814,
+    "secuencias": 34,
+    "ratio": 0.041769,
+    "tildes_por_100_palabras": 11.179
+   },
+   {
+    "documento": "docs/operations/verbosidad-analisis-v91.md",
+    "palabras": 1124,
+    "secuencias": 47,
+    "ratio": 0.041815,
+    "tildes_por_100_palabras": 8.719
+   },
+   {
+    "documento": "docs/benchmarks/control-negativo-v81.md",
+    "palabras": 430,
+    "secuencias": 18,
+    "ratio": 0.04186,
+    "tildes_por_100_palabras": 9.767
+   },
+   {
+    "documento": "docs/benchmarks/inventions-ab-v38.md",
+    "palabras": 836,
+    "secuencias": 35,
+    "ratio": 0.041866,
+    "tildes_por_100_palabras": 11.244
+   },
+   {
+    "documento": "docs/benchmarks/route-b-local.md",
+    "palabras": 573,
+    "secuencias": 24,
+    "ratio": 0.041885,
+    "tildes_por_100_palabras": 8.551
+   },
+   {
+    "documento": "docs/adr/0037-release-v38.md",
+    "palabras": 644,
+    "secuencias": 27,
+    "ratio": 0.041925,
+    "tildes_por_100_palabras": 7.453
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v76.md",
+    "palabras": 477,
+    "secuencias": 20,
+    "ratio": 0.041929,
+    "tildes_por_100_palabras": 7.966
+   },
+   {
+    "documento": "docs/operations/traspaso-v89.md",
+    "palabras": 452,
+    "secuencias": 19,
+    "ratio": 0.042035,
+    "tildes_por_100_palabras": 7.965
+   },
+   {
+    "documento": "docs/operations/reglas-p96.md",
+    "palabras": 428,
+    "secuencias": 18,
+    "ratio": 0.042056,
+    "tildes_por_100_palabras": 7.009
+   },
+   {
+    "documento": "docs/operations/fase-7-closures-v92.md",
+    "palabras": 570,
+    "secuencias": 24,
+    "ratio": 0.042105,
+    "tildes_por_100_palabras": 5.789
+   },
+   {
+    "documento": "docs/operations/threshold-ceilings.md",
+    "palabras": 807,
+    "secuencias": 34,
+    "ratio": 0.042131,
+    "tildes_por_100_palabras": 9.17
+   },
+   {
+    "documento": "docs/benchmarks/control-negativo-coherencia-v82.md",
+    "palabras": 332,
+    "secuencias": 14,
+    "ratio": 0.042169,
+    "tildes_por_100_palabras": 6.325
+   },
+   {
+    "documento": "docs/adr/0166-bottleneck-with-table.md",
+    "palabras": 569,
+    "secuencias": 24,
+    "ratio": 0.042179,
+    "tildes_por_100_palabras": 10.369
+   },
+   {
+    "documento": "docs/benchmarks/fallback-final-v3.md",
+    "palabras": 545,
+    "secuencias": 23,
+    "ratio": 0.042202,
+    "tildes_por_100_palabras": 8.807
+   },
+   {
+    "documento": "docs/benchmarks/pareto-frontier-v75.md",
+    "palabras": 994,
+    "secuencias": 42,
+    "ratio": 0.042254,
+    "tildes_por_100_palabras": 9.759
+   },
+   {
+    "documento": "docs/adr/0180-per-round-controls.md",
+    "palabras": 757,
+    "secuencias": 32,
+    "ratio": 0.042272,
+    "tildes_por_100_palabras": 6.209
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v95.md",
+    "palabras": 733,
+    "secuencias": 31,
+    "ratio": 0.042292,
+    "tildes_por_100_palabras": 7.503
+   },
+   {
+    "documento": "docs/benchmarks/instrumento-latencia-v78.md",
+    "palabras": 662,
+    "secuencias": 28,
+    "ratio": 0.042296,
+    "tildes_por_100_palabras": 10.725
+   },
+   {
+    "documento": "docs/benchmarks/halda.md",
+    "palabras": 520,
+    "secuencias": 22,
+    "ratio": 0.042308,
+    "tildes_por_100_palabras": 6.731
+   },
+   {
+    "documento": "docs/operations/fase-4-closures-v89.md",
+    "palabras": 706,
+    "secuencias": 30,
+    "ratio": 0.042493,
+    "tildes_por_100_palabras": 8.357
+   },
+   {
+    "documento": "docs/operations/agregacion-por-tipo-v84.md",
+    "palabras": 400,
+    "secuencias": 17,
+    "ratio": 0.0425,
+    "tildes_por_100_palabras": 10.75
+   },
+   {
+    "documento": "docs/benchmarks/fallback-con-referencia.md",
+    "palabras": 705,
+    "secuencias": 30,
+    "ratio": 0.042553,
+    "tildes_por_100_palabras": 7.801
+   },
+   {
+    "documento": "docs/operations/configuracion-del-producto-v91.md",
+    "palabras": 1410,
+    "secuencias": 60,
+    "ratio": 0.042553,
+    "tildes_por_100_palabras": 8.369
+   },
+   {
+    "documento": "docs/operations/hardware-decision-v91.md",
+    "palabras": 728,
+    "secuencias": 31,
+    "ratio": 0.042582,
+    "tildes_por_100_palabras": 12.225
+   },
+   {
+    "documento": "docs/operations/cadencia-v95.md",
+    "palabras": 751,
+    "secuencias": 32,
+    "ratio": 0.04261,
+    "tildes_por_100_palabras": 5.859
+   },
+   {
+    "documento": "docs/benchmarks/banco-compuesto-v89.md",
+    "palabras": 774,
+    "secuencias": 33,
+    "ratio": 0.042636,
+    "tildes_por_100_palabras": 8.915
+   },
+   {
+    "documento": "docs/benchmarks/ncm-difficulty-v2.md",
+    "palabras": 516,
+    "secuencias": 22,
+    "ratio": 0.042636,
+    "tildes_por_100_palabras": 11.24
+   },
+   {
+    "documento": "docs/operations/calidad-del-banco-v90.md",
+    "palabras": 469,
+    "secuencias": 20,
+    "ratio": 0.042644,
+    "tildes_por_100_palabras": 11.301
+   },
+   {
+    "documento": "docs/benchmarks/composicion-bancos-v87.md",
+    "palabras": 398,
+    "secuencias": 17,
+    "ratio": 0.042714,
+    "tildes_por_100_palabras": 9.799
+   },
+   {
+    "documento": "docs/adr/0076-release-v75.md",
+    "palabras": 819,
+    "secuencias": 35,
+    "ratio": 0.042735,
+    "tildes_por_100_palabras": 8.181
+   },
+   {
+    "documento": "docs/operations/presupuesto-v93.md",
+    "palabras": 677,
+    "secuencias": 29,
+    "ratio": 0.042836,
+    "tildes_por_100_palabras": 8.567
+   },
+   {
+    "documento": "docs/adr/0065-r38-met-v410.md",
+    "palabras": 629,
+    "secuencias": 27,
+    "ratio": 0.042925,
+    "tildes_por_100_palabras": 10.175
+   },
+   {
+    "documento": "docs/adr/0158-push-cadence.md",
+    "palabras": 628,
+    "secuencias": 27,
+    "ratio": 0.042994,
+    "tildes_por_100_palabras": 7.484
+   },
+   {
+    "documento": "docs/operations/capacity-v87.md",
+    "palabras": 441,
+    "secuencias": 19,
+    "ratio": 0.043084,
+    "tildes_por_100_palabras": 7.937
+   },
+   {
+    "documento": "docs/benchmarks/judge-embedding.md",
+    "palabras": 764,
+    "secuencias": 33,
+    "ratio": 0.043194,
+    "tildes_por_100_palabras": 7.068
+   },
+   {
+    "documento": "docs/operations/tablero-v92.md",
+    "palabras": 347,
+    "secuencias": 15,
+    "ratio": 0.043228,
+    "tildes_por_100_palabras": 12.104
+   },
+   {
+    "documento": "docs/adr/0056-release-v401.md",
+    "palabras": 532,
+    "secuencias": 23,
+    "ratio": 0.043233,
+    "tildes_por_100_palabras": 9.023
+   },
+   {
+    "documento": "docs/operations/capacidad-solo-tejido-v90.md",
+    "palabras": 624,
+    "secuencias": 27,
+    "ratio": 0.043269,
+    "tildes_por_100_palabras": 6.571
+   },
+   {
+    "documento": "docs/operations/cadencia-v96.md",
+    "palabras": 785,
+    "secuencias": 34,
+    "ratio": 0.043312,
+    "tildes_por_100_palabras": 7.389
+   },
+   {
+    "documento": "docs/benchmarks/judge-migration.md",
+    "palabras": 738,
+    "secuencias": 32,
+    "ratio": 0.04336,
+    "tildes_por_100_palabras": 9.485
+   },
+   {
+    "documento": "docs/operations/nota-que-baja-v90.md",
+    "palabras": 553,
+    "secuencias": 24,
+    "ratio": 0.0434,
+    "tildes_por_100_palabras": 8.499
+   },
+   {
+    "documento": "docs/operations/protocolo-latencia-v92.md",
+    "palabras": 760,
+    "secuencias": 33,
+    "ratio": 0.043421,
+    "tildes_por_100_palabras": 9.079
+   },
+   {
+    "documento": "docs/adr/0162-session-handoff.md",
+    "palabras": 322,
+    "secuencias": 14,
+    "ratio": 0.043478,
+    "tildes_por_100_palabras": 7.764
+   },
+   {
+    "documento": "docs/benchmarks/emergence-four-metrics-v5.md",
+    "palabras": 597,
+    "secuencias": 26,
+    "ratio": 0.043551,
+    "tildes_por_100_palabras": 13.903
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v94.md",
+    "palabras": 872,
+    "secuencias": 38,
+    "ratio": 0.043578,
+    "tildes_por_100_palabras": 8.372
+   },
+   {
+    "documento": "docs/operations/techo-v94.md",
+    "palabras": 1170,
+    "secuencias": 51,
+    "ratio": 0.04359,
+    "tildes_por_100_palabras": 9.829
+   },
+   {
+    "documento": "docs/adr/0206-condicion-con-rampa.md",
+    "palabras": 917,
+    "secuencias": 40,
+    "ratio": 0.043621,
+    "tildes_por_100_palabras": 8.833
+   },
+   {
+    "documento": "docs/operations/prompt76-baseline.md",
+    "palabras": 550,
+    "secuencias": 24,
+    "ratio": 0.043636,
+    "tildes_por_100_palabras": 11.818
+   },
+   {
+    "documento": "docs/operations/contraste-p3-v90.md",
+    "palabras": 572,
+    "secuencias": 25,
+    "ratio": 0.043706,
+    "tildes_por_100_palabras": 8.566
+   },
+   {
+    "documento": "docs/benchmarks/fragmentos-v85.md",
+    "palabras": 457,
+    "secuencias": 20,
+    "ratio": 0.043764,
+    "tildes_por_100_palabras": 14.004
+   },
+   {
+    "documento": "docs/operations/fuente-retirada-v90.md",
+    "palabras": 297,
+    "secuencias": 13,
+    "ratio": 0.043771,
+    "tildes_por_100_palabras": 9.764
+   },
+   {
+    "documento": "docs/adr/0112-cell-bus-in-ingress.md",
+    "palabras": 571,
+    "secuencias": 25,
+    "ratio": 0.043783,
+    "tildes_por_100_palabras": 9.457
+   },
+   {
+    "documento": "docs/benchmarks/peticion-real-v81.md",
+    "palabras": 274,
+    "secuencias": 12,
+    "ratio": 0.043796,
+    "tildes_por_100_palabras": 7.664
+   },
+   {
+    "documento": "docs/operations/fase-2-closures-v75.md",
+    "palabras": 890,
+    "secuencias": 39,
+    "ratio": 0.04382,
+    "tildes_por_100_palabras": 9.775
+   },
+   {
+    "documento": "docs/adr/0125-coherence-vs-random.md",
+    "palabras": 592,
+    "secuencias": 26,
+    "ratio": 0.043919,
+    "tildes_por_100_palabras": 8.784
+   },
+   {
+    "documento": "docs/operations/banco-cobertura-v90.md",
+    "palabras": 658,
+    "secuencias": 29,
+    "ratio": 0.044073,
+    "tildes_por_100_palabras": 10.03
+   },
+   {
+    "documento": "docs/operations/presupuesto-generacion-v88.md",
+    "palabras": 499,
+    "secuencias": 22,
+    "ratio": 0.044088,
+    "tildes_por_100_palabras": 10.822
+   },
+   {
+    "documento": "docs/benchmarks/integracion-tejido-v80.md",
+    "palabras": 476,
+    "secuencias": 21,
+    "ratio": 0.044118,
+    "tildes_por_100_palabras": 8.193
+   },
+   {
+    "documento": "docs/operations/r38-v90.md",
+    "palabras": 882,
+    "secuencias": 39,
+    "ratio": 0.044218,
+    "tildes_por_100_palabras": 8.617
+   },
+   {
+    "documento": "docs/adr/0192-one-generation-contract.md",
+    "palabras": 995,
+    "secuencias": 44,
+    "ratio": 0.044221,
+    "tildes_por_100_palabras": 8.04
+   },
+   {
+    "documento": "docs/operations/cadencia-v94.md",
+    "palabras": 701,
+    "secuencias": 31,
+    "ratio": 0.044223,
+    "tildes_por_100_palabras": 5.849
+   },
+   {
+    "documento": "docs/adr/0090-release-v77.md",
+    "palabras": 791,
+    "secuencias": 35,
+    "ratio": 0.044248,
+    "tildes_por_100_palabras": 9.355
+   },
+   {
+    "documento": "docs/benchmarks/stability-v79.md",
+    "palabras": 429,
+    "secuencias": 19,
+    "ratio": 0.044289,
+    "tildes_por_100_palabras": 10.023
+   },
+   {
+    "documento": "docs/operations/presupuesto-generacion-v90.md",
+    "palabras": 677,
+    "secuencias": 30,
+    "ratio": 0.044313,
+    "tildes_por_100_palabras": 7.976
+   },
+   {
+    "documento": "docs/operations/capacity-report-v74.md",
+    "palabras": 519,
+    "secuencias": 23,
+    "ratio": 0.044316,
+    "tildes_por_100_palabras": 9.634
+   },
+   {
+    "documento": "docs/benchmarks/ncm-tokenizer-in-module.md",
+    "palabras": 834,
+    "secuencias": 37,
+    "ratio": 0.044365,
+    "tildes_por_100_palabras": 9.832
+   },
+   {
+    "documento": "docs/benchmarks/route-a-v40.md",
+    "palabras": 856,
+    "secuencias": 38,
+    "ratio": 0.044393,
+    "tildes_por_100_palabras": 11.098
+   },
+   {
+    "documento": "docs/operations/fase-6-closures-v91.md",
+    "palabras": 652,
+    "secuencias": 29,
+    "ratio": 0.044479,
+    "tildes_por_100_palabras": 10.276
+   },
+   {
+    "documento": "docs/operations/items-contrato-v92.md",
+    "palabras": 943,
+    "secuencias": 42,
+    "ratio": 0.044539,
+    "tildes_por_100_palabras": 8.802
+   },
+   {
+    "documento": "docs/adr/0197-release-decision.md",
+    "palabras": 561,
+    "secuencias": 25,
+    "ratio": 0.044563,
+    "tildes_por_100_palabras": 7.665
+   },
+   {
+    "documento": "docs/operations/numerador-cobertura-v90.md",
+    "palabras": 426,
+    "secuencias": 19,
+    "ratio": 0.044601,
+    "tildes_por_100_palabras": 9.859
+   },
+   {
+    "documento": "docs/benchmarks/collective-intelligence-validation-v77.md",
+    "palabras": 849,
+    "secuencias": 38,
+    "ratio": 0.044759,
+    "tildes_por_100_palabras": 7.303
+   },
+   {
+    "documento": "docs/operations/capacidad-item-por-item-v90.md",
+    "palabras": 601,
+    "secuencias": 27,
+    "ratio": 0.044925,
+    "tildes_por_100_palabras": 10.815
+   },
+   {
+    "documento": "docs/adr/0047-route-a-hidden-states.md",
+    "palabras": 599,
+    "secuencias": 27,
+    "ratio": 0.045075,
+    "tildes_por_100_palabras": 11.185
+   },
+   {
+    "documento": "docs/operations/prompt85-final.md",
+    "palabras": 442,
+    "secuencias": 20,
+    "ratio": 0.045249,
+    "tildes_por_100_palabras": 8.145
+   },
+   {
+    "documento": "docs/benchmarks/eje-capacidad-v81.md",
+    "palabras": 817,
+    "secuencias": 37,
+    "ratio": 0.045288,
+    "tildes_por_100_palabras": 8.078
+   },
+   {
+    "documento": "docs/benchmarks/pool-v83.md",
+    "palabras": 309,
+    "secuencias": 14,
+    "ratio": 0.045307,
+    "tildes_por_100_palabras": 9.385
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v93.md",
+    "palabras": 618,
+    "secuencias": 28,
+    "ratio": 0.045307,
+    "tildes_por_100_palabras": 9.709
+   },
+   {
+    "documento": "docs/adr/0140-projection-verified.md",
+    "palabras": 331,
+    "secuencias": 15,
+    "ratio": 0.045317,
+    "tildes_por_100_palabras": 11.48
+   },
+   {
+    "documento": "docs/adr/0048-papers-applied-and-closed.md",
+    "palabras": 507,
+    "secuencias": 23,
+    "ratio": 0.045365,
+    "tildes_por_100_palabras": 8.481
+   },
+   {
+    "documento": "docs/operations/contraste-p5-v90.md",
+    "palabras": 528,
+    "secuencias": 24,
+    "ratio": 0.045455,
+    "tildes_por_100_palabras": 8.144
+   },
+   {
+    "documento": "docs/adr/0135-capacity-at-open-and-close.md",
+    "palabras": 395,
+    "secuencias": 18,
+    "ratio": 0.04557,
+    "tildes_por_100_palabras": 5.823
+   },
+   {
+    "documento": "docs/operations/trampas-v81.md",
+    "palabras": 790,
+    "secuencias": 36,
+    "ratio": 0.04557,
+    "tildes_por_100_palabras": 12.658
+   },
+   {
+    "documento": "docs/adr/0138-judge-reads-whole-answer.md",
+    "palabras": 482,
+    "secuencias": 22,
+    "ratio": 0.045643,
+    "tildes_por_100_palabras": 12.448
+   },
+   {
+    "documento": "docs/benchmarks/bancos-ciegos-v82.md",
+    "palabras": 591,
+    "secuencias": 27,
+    "ratio": 0.045685,
+    "tildes_por_100_palabras": 8.122
+   },
+   {
+    "documento": "docs/benchmarks/creatividad-medida-v88.md",
+    "palabras": 591,
+    "secuencias": 27,
+    "ratio": 0.045685,
+    "tildes_por_100_palabras": 6.937
+   },
+   {
+    "documento": "docs/adr/0202-budget-priority.md",
+    "palabras": 567,
+    "secuencias": 26,
+    "ratio": 0.045855,
+    "tildes_por_100_palabras": 7.76
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v84.md",
+    "palabras": 457,
+    "secuencias": 21,
+    "ratio": 0.045952,
+    "tildes_por_100_palabras": 10.941
+   },
+   {
+    "documento": "docs/operations/dos-bancos-v90.md",
+    "palabras": 544,
+    "secuencias": 25,
+    "ratio": 0.045956,
+    "tildes_por_100_palabras": 8.088
+   },
+   {
+    "documento": "docs/adr/0064-r38-not-met-v411.md",
+    "palabras": 631,
+    "secuencias": 29,
+    "ratio": 0.045959,
+    "tildes_por_100_palabras": 9.192
+   },
+   {
+    "documento": "docs/benchmarks/ganancia-por-categoria-v89.md",
+    "palabras": 413,
+    "secuencias": 19,
+    "ratio": 0.046005,
+    "tildes_por_100_palabras": 13.317
+   },
+   {
+    "documento": "docs/adr/0062-web-api-latency.md",
+    "palabras": 1016,
+    "secuencias": 47,
+    "ratio": 0.04626,
+    "tildes_por_100_palabras": 8.858
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v91.md",
+    "palabras": 1835,
+    "secuencias": 85,
+    "ratio": 0.046322,
+    "tildes_por_100_palabras": 7.956
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v93.md",
+    "palabras": 754,
+    "secuencias": 35,
+    "ratio": 0.046419,
+    "tildes_por_100_palabras": 7.825
+   },
+   {
+    "documento": "docs/operations/volume-verdict-v39-rc1.md",
+    "palabras": 602,
+    "secuencias": 28,
+    "ratio": 0.046512,
+    "tildes_por_100_palabras": 11.462
+   },
+   {
+    "documento": "docs/operations/curva-binario-v92.md",
+    "palabras": 1354,
+    "secuencias": 63,
+    "ratio": 0.046529,
+    "tildes_por_100_palabras": 5.835
+   },
+   {
+    "documento": "docs/benchmarks/ab-v76.md",
+    "palabras": 278,
+    "secuencias": 13,
+    "ratio": 0.046763,
+    "tildes_por_100_palabras": 10.432
+   },
+   {
+    "documento": "docs/adr/0172-banco-compuesto-v89.md",
+    "palabras": 639,
+    "secuencias": 30,
+    "ratio": 0.046948,
+    "tildes_por_100_palabras": 8.138
+   },
+   {
+    "documento": "docs/adr/0144-composable-banks.md",
+    "palabras": 339,
+    "secuencias": 16,
+    "ratio": 0.047198,
+    "tildes_por_100_palabras": 10.914
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v91.md",
+    "palabras": 634,
+    "secuencias": 30,
+    "ratio": 0.047319,
+    "tildes_por_100_palabras": 7.256
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v89.md",
+    "palabras": 612,
+    "secuencias": 29,
+    "ratio": 0.047386,
+    "tildes_por_100_palabras": 12.255
+   },
+   {
+    "documento": "docs/operations/formula-v96.md",
+    "palabras": 843,
+    "secuencias": 40,
+    "ratio": 0.04745,
+    "tildes_por_100_palabras": 10.676
+   },
+   {
+    "documento": "docs/benchmarks/reference-policy-decision.md",
+    "palabras": 505,
+    "secuencias": 24,
+    "ratio": 0.047525,
+    "tildes_por_100_palabras": 10.891
+   },
+   {
+    "documento": "docs/benchmarks/collective-intelligence-v78.md",
+    "palabras": 1031,
+    "secuencias": 49,
+    "ratio": 0.047527,
+    "tildes_por_100_palabras": 8.05
+   },
+   {
+    "documento": "docs/benchmarks/compuesto-v93.md",
+    "palabras": 883,
+    "secuencias": 42,
+    "ratio": 0.047565,
+    "tildes_por_100_palabras": 10.079
+   },
+   {
+    "documento": "docs/benchmarks/policy-confidence-intervals-v2.md",
+    "palabras": 546,
+    "secuencias": 26,
+    "ratio": 0.047619,
+    "tildes_por_100_palabras": 10.44
+   },
+   {
+    "documento": "docs/operations/sintesis-distincion-v84.md",
+    "palabras": 525,
+    "secuencias": 25,
+    "ratio": 0.047619,
+    "tildes_por_100_palabras": 11.619
+   },
+   {
+    "documento": "docs/operations/tabla-k-v90.md",
+    "palabras": 399,
+    "secuencias": 19,
+    "ratio": 0.047619,
+    "tildes_por_100_palabras": 9.023
+   },
+   {
+    "documento": "docs/operations/senal-consulta-v90.md",
+    "palabras": 545,
+    "secuencias": 26,
+    "ratio": 0.047706,
+    "tildes_por_100_palabras": 10.826
+   },
+   {
+    "documento": "docs/operations/fase-3-closures-v92.md",
+    "palabras": 985,
+    "secuencias": 47,
+    "ratio": 0.047716,
+    "tildes_por_100_palabras": 10.051
+   },
+   {
+    "documento": "docs/benchmarks/banco-composicion-v84.md",
+    "palabras": 416,
+    "secuencias": 20,
+    "ratio": 0.048077,
+    "tildes_por_100_palabras": 10.817
+   },
+   {
+    "documento": "docs/operations/truncamiento-v93.md",
+    "palabras": 724,
+    "secuencias": 35,
+    "ratio": 0.048343,
+    "tildes_por_100_palabras": 9.254
+   },
+   {
+    "documento": "docs/operations/ticket-audit-v82.md",
+    "palabras": 433,
+    "secuencias": 21,
+    "ratio": 0.048499,
+    "tildes_por_100_palabras": 6.467
+   },
+   {
+    "documento": "docs/adr/0160-commit-per-phase.md",
+    "palabras": 430,
+    "secuencias": 21,
+    "ratio": 0.048837,
+    "tildes_por_100_palabras": 5.116
+   },
+   {
+    "documento": "docs/adr/0173-release-decision.md",
+    "palabras": 552,
+    "secuencias": 27,
+    "ratio": 0.048913,
+    "tildes_por_100_palabras": 10.688
+   },
+   {
+    "documento": "docs/operations/tablero-v90.md",
+    "palabras": 327,
+    "secuencias": 16,
+    "ratio": 0.04893,
+    "tildes_por_100_palabras": 11.009
+   },
+   {
+    "documento": "docs/benchmarks/metrica-29-final.md",
+    "palabras": 470,
+    "secuencias": 23,
+    "ratio": 0.048936,
+    "tildes_por_100_palabras": 9.149
+   },
+   {
+    "documento": "docs/operations/fase-6-closures-v93.md",
+    "palabras": 857,
+    "secuencias": 42,
+    "ratio": 0.049008,
+    "tildes_por_100_palabras": 7.585
+   },
+   {
+    "documento": "docs/benchmarks/judge-graded.md",
+    "palabras": 510,
+    "secuencias": 25,
+    "ratio": 0.04902,
+    "tildes_por_100_palabras": 8.431
+   },
+   {
+    "documento": "docs/operations/capacity-delta-v76.md",
+    "palabras": 408,
+    "secuencias": 20,
+    "ratio": 0.04902,
+    "tildes_por_100_palabras": 8.578
+   },
+   {
+    "documento": "docs/adr/0155-generation-budget.md",
+    "palabras": 530,
+    "secuencias": 26,
+    "ratio": 0.049057,
+    "tildes_por_100_palabras": 5.849
+   },
+   {
+    "documento": "docs/adr/0136-synthesis-by-type.md",
+    "palabras": 791,
+    "secuencias": 39,
+    "ratio": 0.049305,
+    "tildes_por_100_palabras": 13.021
+   },
+   {
+    "documento": "docs/operations/fase-0-closures-v79.md",
+    "palabras": 365,
+    "secuencias": 18,
+    "ratio": 0.049315,
+    "tildes_por_100_palabras": 4.932
+   },
+   {
+    "documento": "docs/benchmarks/stress-1000.md",
+    "palabras": 584,
+    "secuencias": 29,
+    "ratio": 0.049658,
+    "tildes_por_100_palabras": 9.075
+   },
+   {
+    "documento": "docs/adr/0091-objective-v3.md",
+    "palabras": 463,
+    "secuencias": 23,
+    "ratio": 0.049676,
+    "tildes_por_100_palabras": 9.503
+   },
+   {
+    "documento": "docs/operations/contraste-p6-v90.md",
+    "palabras": 602,
+    "secuencias": 30,
+    "ratio": 0.049834,
+    "tildes_por_100_palabras": 9.136
+   },
+   {
+    "documento": "docs/operations/presupuesto-generacion-v92.md",
+    "palabras": 859,
+    "secuencias": 43,
+    "ratio": 0.050058,
+    "tildes_por_100_palabras": 8.498
+   },
+   {
+    "documento": "docs/adr/0169-consenso-por-categoria.md",
+    "palabras": 477,
+    "secuencias": 24,
+    "ratio": 0.050314,
+    "tildes_por_100_palabras": 9.434
+   },
+   {
+    "documento": "docs/operations/fase-1-closures-v77.md",
+    "palabras": 474,
+    "secuencias": 24,
+    "ratio": 0.050633,
+    "tildes_por_100_palabras": 8.017
+   },
+   {
+    "documento": "docs/adr/0146-capacity-remide.md",
+    "palabras": 374,
+    "secuencias": 19,
+    "ratio": 0.050802,
+    "tildes_por_100_palabras": 9.626
+   },
+   {
+    "documento": "docs/adr/0128-judge-correction-vs-agreement.md",
+    "palabras": 433,
+    "secuencias": 22,
+    "ratio": 0.050808,
+    "tildes_por_100_palabras": 9.469
+   },
+   {
+    "documento": "docs/operations/prompt92-baseline.md",
+    "palabras": 1316,
+    "secuencias": 67,
+    "ratio": 0.050912,
+    "tildes_por_100_palabras": 9.195
+   },
+   {
+    "documento": "docs/adr/0176-instrument-change.md",
+    "palabras": 469,
+    "secuencias": 24,
+    "ratio": 0.051173,
+    "tildes_por_100_palabras": 10.448
+   },
+   {
+    "documento": "docs/operations/ttft-palancas-v77.md",
+    "palabras": 584,
+    "secuencias": 30,
+    "ratio": 0.05137,
+    "tildes_por_100_palabras": 7.705
+   },
+   {
+    "documento": "docs/benchmarks/control-negativo-cobertura-v82.md",
+    "palabras": 290,
+    "secuencias": 15,
+    "ratio": 0.051724,
+    "tildes_por_100_palabras": 6.207
+   },
+   {
+    "documento": "docs/operations/prompt84-baseline.md",
+    "palabras": 326,
+    "secuencias": 17,
+    "ratio": 0.052147,
+    "tildes_por_100_palabras": 11.656
+   },
+   {
+    "documento": "docs/adr/0126-specialist-distinto.md",
+    "palabras": 363,
+    "secuencias": 19,
+    "ratio": 0.052342,
+    "tildes_por_100_palabras": 9.366
+   },
+   {
+    "documento": "docs/operations/carril-datos.md",
+    "palabras": 496,
+    "secuencias": 26,
+    "ratio": 0.052419,
+    "tildes_por_100_palabras": 8.871
+   },
+   {
+    "documento": "docs/operations/prompt85-baseline.md",
+    "palabras": 362,
+    "secuencias": 19,
+    "ratio": 0.052486,
+    "tildes_por_100_palabras": 11.05
+   },
+   {
+    "documento": "docs/operations/model-inventory-v89.md",
+    "palabras": 341,
+    "secuencias": 18,
+    "ratio": 0.052786,
+    "tildes_por_100_palabras": 9.971
+   },
+   {
+    "documento": "docs/adr/0150-errata-0141.md",
+    "palabras": 302,
+    "secuencias": 16,
+    "ratio": 0.05298,
+    "tildes_por_100_palabras": 10.596
+   },
+   {
+    "documento": "docs/operations/prompt59-baseline.md",
+    "palabras": 396,
+    "secuencias": 21,
+    "ratio": 0.05303,
+    "tildes_por_100_palabras": 8.081
+   },
+   {
+    "documento": "docs/operations/fase-3-en-curso-v93.md",
+    "palabras": 509,
+    "secuencias": 27,
+    "ratio": 0.053045,
+    "tildes_por_100_palabras": 8.841
+   },
+   {
+    "documento": "docs/operations/bar-oficial.md",
+    "palabras": 542,
+    "secuencias": 29,
+    "ratio": 0.053506,
+    "tildes_por_100_palabras": 10.886
+   },
+   {
+    "documento": "docs/benchmarks/cascada-frontera-v41.md",
+    "palabras": 598,
+    "secuencias": 32,
+    "ratio": 0.053512,
+    "tildes_por_100_palabras": 7.358
+   },
+   {
+    "documento": "docs/operations/capacity-remide-v87.md",
+    "palabras": 547,
+    "secuencias": 30,
+    "ratio": 0.054845,
+    "tildes_por_100_palabras": 11.7
+   },
+   {
+    "documento": "docs/adr/0115-capacity-with-full-architecture.md",
+    "palabras": 634,
+    "secuencias": 35,
+    "ratio": 0.055205,
+    "tildes_por_100_palabras": 7.886
+   },
+   {
+    "documento": "docs/adr/0195-contract-coherence.md",
+    "palabras": 742,
+    "secuencias": 41,
+    "ratio": 0.055256,
+    "tildes_por_100_palabras": 7.278
+   },
+   {
+    "documento": "docs/operations/capacity-delta-v79.md",
+    "palabras": 343,
+    "secuencias": 19,
+    "ratio": 0.055394,
+    "tildes_por_100_palabras": 12.245
+   },
+   {
+    "documento": "docs/adr/0131-when-corroboration-fires.md",
+    "palabras": 503,
+    "secuencias": 28,
+    "ratio": 0.055666,
+    "tildes_por_100_palabras": 10.537
+   },
+   {
+    "documento": "docs/operations/failover-current-state.md",
+    "palabras": 429,
+    "secuencias": 24,
+    "ratio": 0.055944,
+    "tildes_por_100_palabras": 11.189
+   },
+   {
+    "documento": "docs/operations/contraste-p1-v90.md",
+    "palabras": 679,
+    "secuencias": 38,
+    "ratio": 0.055965,
+    "tildes_por_100_palabras": 10.162
+   },
+   {
+    "documento": "docs/benchmarks/manifestacion-v92.md",
+    "palabras": 633,
+    "secuencias": 36,
+    "ratio": 0.056872,
+    "tildes_por_100_palabras": 9.479
+   },
+   {
+    "documento": "docs/operations/prompt86-baseline.md",
+    "palabras": 204,
+    "secuencias": 12,
+    "ratio": 0.058824,
+    "tildes_por_100_palabras": 11.275
+   },
+   {
+    "documento": "docs/adr/0104-fragile-or-artifact.md",
+    "palabras": 623,
+    "secuencias": 37,
+    "ratio": 0.05939,
+    "tildes_por_100_palabras": 11.557
+   },
+   {
+    "documento": "docs/operations/capacity-projection-v86.md",
+    "palabras": 323,
+    "secuencias": 20,
+    "ratio": 0.06192,
+    "tildes_por_100_palabras": 12.693
+   },
+   {
+    "documento": "docs/operations/router-remido-v90.md",
+    "palabras": 573,
+    "secuencias": 36,
+    "ratio": 0.062827,
+    "tildes_por_100_palabras": 7.33
+   }
+  ],
+  "cuantos": 943,
+  "sellado": "d0ad37cd0a52f00106012628d39b81e43d444a267f60d114f46a26d2c551f6b1",
+  "no_puede_crecer": true
+ },
+ "deuda": {
+  "documentos": 943,
+  "palabras": 756932,
+  "horas_a_2000_palabras_hora": 378.5,
+  "que_se_hace": "un lote por ronda (T85 cierra el censo despues del ultimo `.md`)"
+ }
+}

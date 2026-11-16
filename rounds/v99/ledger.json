@@ -1,0 +1,1072 @@
+{
+ "ronda": 99,
+ "base": "v4.3.16",
+ "tickets_declarados": 88,
+ "fases_declaradas": 11,
+ "reparto_declarado_en_el_prompt": [
+  8,
+  12,
+  8,
+  10,
+  10,
+  8,
+  8,
+  6,
+  5,
+  6,
+  7
+ ],
+ "reparto_contado_en_el_libro": [
+  8,
+  12,
+  8,
+  10,
+  10,
+  8,
+  8,
+  6,
+  5,
+  6,
+  7
+ ],
+ "presupuesto_declarado": 480,
+ "generaciones_por_fase": 420,
+ "margen_declarado": 60,
+ "generaciones_heredadas_ejecutadas": 140,
+ "nota_de_generaciones": "480 = 140 Ruta B + 280 A/B de GPU + 60 de margen (R124, techo 500). Las 140 de la calibracion son deuda de la 98 que esta ronda ejecuta, no una declaracion nueva: viajan en `generaciones_heredadas_ejecutadas` para que nadie sume dos veces. Las 280 de la 97 y las 100 de margen de la 98 se retiran con ADR 0239. Ver docs/operations/presupuesto-v99.md",
+ "nota_de_estados": "El estado de un ticket se deriva de su acto, no se declara: `cerrado` cuando su artefacto existe y su comando pasa. La fase 0 se cierra en su commit.",
+ "nota_de_comandos": "Cada ticket lleva el comando que lo verifica. Un ticket sin comando no existe (R29).",
+ "nota_de_conteo": "88 tickets, techo 90 (R25). El reparto del prompt y el contado coinciden: 8+12+8+10+10+8+8+6+5+6+7 = 88.",
+ "nota_de_horas": "56,0 h declaradas: suma exacta de las once cabeceras. El tiempo real de las ultimas rondas fue ~1/4,5 del estimado; se publica el real al cerrar.",
+ "est_h_suma_de_las_cabeceras": 56.0,
+ "siguiente_fase": 1,
+ "cerrada": false,
+ "fases": [
+  {
+   "id": 0,
+   "titulo": "Phase 0 · Baseline, disagreements and sealed predictions",
+   "tickets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8"
+   ],
+   "estado": "cerrado",
+   "artefacto": "docs/operations/desacuerdo-p99.md",
+   "verificado_con": "python scripts/check-fase.py 0",
+   "est_h": 4.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 1,
+   "titulo": "Phase 1 · The engine on, with GPU",
+   "tickets": [
+    "T9",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/cuda-setup.md",
+   "verificado_con": "python scripts/check-fase.py 1",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 2,
+   "titulo": "Phase 2 · The 520 carried over: execute or retire",
+   "tickets": [
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26",
+    "T27",
+    "T28"
+   ],
+   "estado": "abierto",
+   "artefacto": "examples/arrastre-v99.json",
+   "verificado_con": "python scripts/check-fase.py 2",
+   "est_h": 5.0,
+   "real_h": null,
+   "generaciones": 140,
+   "sha": null
+  },
+  {
+   "id": 3,
+   "titulo": "Phase 3 · throughput with GPU, interleaved A/B",
+   "tickets": [
+    "T29",
+    "T30",
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T37",
+    "T38"
+   ],
+   "estado": "abierto",
+   "artefacto": "examples/ab-gpu-v99.json",
+   "verificado_con": "python scripts/check-fase.py 3",
+   "est_h": 6.5,
+   "real_h": null,
+   "generaciones": 280,
+   "sha": null
+  },
+  {
+   "id": 4,
+   "titulo": "Phase 4 · The composition that can be wired, with its base",
+   "tickets": [
+    "T39",
+    "T40",
+    "T41",
+    "T42",
+    "T43",
+    "T44",
+    "T45",
+    "T46",
+    "T47",
+    "T48"
+   ],
+   "estado": "abierto",
+   "artefacto": "examples/base-v99.json",
+   "verificado_con": "python scripts/check-fase.py 4",
+   "est_h": 6.5,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 5,
+   "titulo": "Phase 5 · The contract that does not carry the confidence",
+   "tickets": [
+    "T49",
+    "T50",
+    "T51",
+    "T52",
+    "T53",
+    "T54",
+    "T55",
+    "T56"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/architecture/contrato-v99.md",
+   "verificado_con": "python scripts/check-fase.py 5",
+   "est_h": 5.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 6,
+   "titulo": "Phase 6 · The payload, uncompressed",
+   "tickets": [
+    "T57",
+    "T58",
+    "T59",
+    "T60",
+    "T61",
+    "T62",
+    "T63",
+    "T64"
+   ],
+   "estado": "abierto",
+   "artefacto": "examples/trama-v99.json",
+   "verificado_con": "python scripts/check-fase.py 6",
+   "est_h": 5.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 7,
+   "titulo": "Phase 7 · The gate that runs twice",
+   "tickets": [
+    "T65",
+    "T66",
+    "T67",
+    "T68",
+    "T69",
+    "T70"
+   ],
+   "estado": "abierto",
+   "artefacto": "examples/puerta-v99.json",
+   "verificado_con": "python scripts/check-fase.py 7",
+   "est_h": 3.5,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 8,
+   "titulo": "Phase 8 · The four axes with their resolution",
+   "tickets": [
+    "T71",
+    "T72",
+    "T73",
+    "T74",
+    "T75"
+   ],
+   "estado": "abierto",
+   "artefacto": "examples/resolucion-ejes-v99.json",
+   "verificado_con": "python scripts/check-fase.py 8",
+   "est_h": 3.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 9,
+   "titulo": "Phase 9 · The two conditions and the cost per point",
+   "tickets": [
+    "T76",
+    "T77",
+    "T78",
+    "T79",
+    "T80",
+    "T81"
+   ],
+   "estado": "abierto",
+   "artefacto": "examples/dos-condiciones-v99.json",
+   "verificado_con": "python scripts/check-fase.py 9",
+   "est_h": 4.5,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  },
+  {
+   "id": 10,
+   "titulo": "Phase 10 · The close, the seven predictions and the release",
+   "tickets": [
+    "T82",
+    "T83",
+    "T84",
+    "T85",
+    "T86",
+    "T87",
+    "T88"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-10-closures-v99.md",
+   "verificado_con": "python scripts/check-fase.py 10",
+   "est_h": 5.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": null
+  }
+ ],
+ "tickets": [
+  {
+   "id": "T1",
+   "fase": 0,
+   "titulo": "the thirteen figures, reproduced one by one",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/prompt99-baseline.md",
+   "comando": "python scripts/check-metrics.py",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T2",
+   "fase": 0,
+   "titulo": "the disagreement between this prompt and the tree",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/desacuerdo-p99.md",
+   "comando": "bash scripts/preflight.sh",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T3",
+   "fase": 0,
+   "titulo": "the state and margin of throughput that govern",
+   "estado": "cerrado",
+   "artefacto": "examples/throughput-estado-v99.json",
+   "comando": "python scripts/margenes-v99.py --item throughput",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T4",
+   "fase": 0,
+   "titulo": "the seven predictions, sealed",
+   "estado": "cerrado",
+   "artefacto": "examples/predicciones-v99.json",
+   "comando": "python scripts/predicciones-v99.py --verifica",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T5",
+   "fase": 0,
+   "titulo": "the book of the round",
+   "estado": "cerrado",
+   "artefacto": "rounds/v99/ledger.json",
+   "comando": "python scripts/estado-ronda.py --ronda 99",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T6",
+   "fase": 0,
+   "titulo": "the census of the language and its debt",
+   "estado": "cerrado",
+   "artefacto": "examples/idioma-v99.json",
+   "comando": "python scripts/idioma-v99.py --censo",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T7",
+   "fase": 0,
+   "titulo": "the budget and its ceiling (R124)",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/presupuesto-v99.md",
+   "comando": "python scripts/check-presupuesto-v99.py",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T8",
+   "fase": 0,
+   "titulo": "the engine: what there is, where, and with which backend",
+   "estado": "cerrado",
+   "artefacto": "examples/motor-v99.json",
+   "comando": "python scripts/motor-v99.py --estado",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T9",
+   "fase": 1,
+   "titulo": "where the binary is and which backend it declares",
+   "estado": "abierto",
+   "artefacto": "examples/motor-v99.json",
+   "comando": "C:/hecate-engines/llama.cpp/build/bin/llama-server --version",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T10",
+   "fase": 1,
+   "titulo": "the toolkit: driver, version, real VRAM",
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/cuda-setup.md",
+   "comando": "nvidia-smi",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T11",
+   "fase": 1,
+   "titulo": "rebuild with -DGGML_CUDA=ON without patching the provider",
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/cuda-setup.md",
+   "comando": "cmake --build",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T12",
+   "fase": 1,
+   "titulo": "prove the new binary loads layers on the GPU",
+   "estado": "abierto",
+   "artefacto": "examples/motor-v99.json",
+   "comando": "llama-server --n-gpu-layers 99 --log-verbose",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T13",
+   "fase": 1,
+   "titulo": "which pool models fit in 6113 MiB, with the arithmetic",
+   "estado": "abierto",
+   "artefacto": "examples/vram-v99.json",
+   "comando": "python scripts/vram-v99.py",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T14",
+   "fase": 1,
+   "titulo": "the pool models that are missing, with their sha256",
+   "estado": "abierto",
+   "artefacto": "examples/pool-en-disco-v99.json",
+   "comando": "python scripts/pool-disco-v99.py",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T15",
+   "fase": 1,
+   "titulo": "the engine up and the contract verified",
+   "estado": "abierto",
+   "artefacto": "examples/motor-v99.json",
+   "comando": "curl -s http://127.0.0.1:8080/health",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T16",
+   "fase": 1,
+   "titulo": "two cells in parallel over the same VRAM",
+   "estado": "abierto",
+   "artefacto": "examples/vram-v99.json",
+   "comando": "python scripts/vram-v99.py --paralelo",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T17",
+   "fase": 1,
+   "titulo": "ADR 0238 - the backend of a speed figure is declared (R180)",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0238-backend-of-a-speed-figure.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T18",
+   "fase": 1,
+   "titulo": "the R180 check, demonstrated in red",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-backend-declarado",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T19",
+   "fase": 1,
+   "titulo": "llama-cpp-setup.md: CPU backend is no longer the state",
+   "estado": "abierto",
+   "artefacto": "docs/benchmarks/llama-cpp-setup.md",
+   "comando": "bash scripts/preflight.sh",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T20",
+   "fase": 1,
+   "titulo": "docs/verify.md with the new steps",
+   "estado": "abierto",
+   "artefacto": "docs/verify.md",
+   "comando": "python scripts/check_metrics.py",
+   "estimado_h": 0.67
+  },
+  {
+   "id": "T21",
+   "fase": 2,
+   "titulo": "the inventory of what 97 and 98 returned",
+   "estado": "abierto",
+   "artefacto": "examples/arrastre-v99.json",
+   "comando": "python scripts/arrastre-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T22",
+   "fase": 2,
+   "titulo": "the 280 of 97 are retired with their reason",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0239-retire-the-round-97-carry-over.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T23",
+   "fase": 2,
+   "titulo": "the 140 of 98: the judge calibration, executed",
+   "estado": "abierto",
+   "artefacto": "examples/calibracion-v99.json",
+   "comando": "python scripts/calibra-juez-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T24",
+   "fase": 2,
+   "titulo": "the calibration bound, with medido true or false and its command",
+   "estado": "abierto",
+   "artefacto": "examples/calibracion-v99.json",
+   "comando": "python scripts/calibra-juez-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T25",
+   "fase": 2,
+   "titulo": "route B: a model of an absent family, 140 generations",
+   "estado": "abierto",
+   "artefacto": "examples/ruta-b-v99.json",
+   "comando": "python scripts/ruta-b-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T26",
+   "fase": 2,
+   "titulo": "the verdict of route B",
+   "estado": "abierto",
+   "artefacto": "examples/ruta-b-v99.json",
+   "comando": "python scripts/ruta-b-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T27",
+   "fase": 2,
+   "titulo": "R181 and its check, demonstrated in red",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0240-a-budget-returned-twice.md",
+   "comando": "python scripts/check-rules.py --solo-presupuesto-reincidente",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T28",
+   "fase": 2,
+   "titulo": "the budget closed",
+   "estado": "abierto",
+   "artefacto": "docs/operations/presupuesto-v99.md",
+   "comando": "python scripts/check-presupuesto-v99.py --cierre",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T29",
+   "fase": 3,
+   "titulo": "the contract analysis, control arm without GPU",
+   "estado": "abierto",
+   "artefacto": "examples/calidad-banco-v99-analisis.json",
+   "comando": "python scripts/analiza-banco-v99.py --gpu 0",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T30",
+   "fase": 3,
+   "titulo": "the same bank, same contract, with GPU",
+   "estado": "abierto",
+   "artefacto": "examples/calidad-banco-v99-analisis.json",
+   "comando": "python scripts/analiza-banco-v99.py --gpu 99",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T31",
+   "fase": 3,
+   "titulo": "the interleaved A/B: both arms in the same session (R3)",
+   "estado": "abierto",
+   "artefacto": "examples/ab-gpu-v99.json",
+   "comando": "python scripts/ab-gpu-v99.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T32",
+   "fase": 3,
+   "titulo": "the measured factor and its declared resolution (R126)",
+   "estado": "abierto",
+   "artefacto": "examples/ab-gpu-v99.json",
+   "comando": "python scripts/ab-gpu-v99.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T33",
+   "fase": 3,
+   "titulo": "the state and margin that govern, with the formula executed (R133)",
+   "estado": "abierto",
+   "artefacto": "examples/margenes-v99.json",
+   "comando": "python scripts/margenes-v99.py --item throughput",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T34",
+   "fase": 3,
+   "titulo": "latencia_p50: it is published that it does NOT move, and why",
+   "estado": "abierto",
+   "artefacto": "examples/margenes-v99.json",
+   "comando": "python scripts/margenes-v99.py --item latencia_p50",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T35",
+   "fase": 3,
+   "titulo": "p95 and its non-charge, republished",
+   "estado": "abierto",
+   "artefacto": "examples/margenes-v99.json",
+   "comando": "python scripts/margenes-v99.py --item p95",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T36",
+   "fase": 3,
+   "titulo": "ADR 0241 - the speed item and its backend",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0241-the-speed-item-and-its-backend.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T37",
+   "fase": 3,
+   "titulo": "real-progress.md with the new figure and the two-reading table",
+   "estado": "abierto",
+   "artefacto": "docs/operations/real-progress.md",
+   "comando": "python scripts/check_metrics.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T38",
+   "fase": 3,
+   "titulo": "the software ceiling, recomputed with the GPU",
+   "estado": "abierto",
+   "artefacto": "examples/dos-condiciones-v99.json",
+   "comando": "python scripts/dos-condiciones-v99.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T39",
+   "fase": 4,
+   "titulo": "the five bases, re-derived from the dump (0 generations)",
+   "estado": "abierto",
+   "artefacto": "examples/base-v99.json",
+   "comando": "python scripts/base-v99.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T40",
+   "fase": 4,
+   "titulo": "corroborada+marcador: net and capacity",
+   "estado": "abierto",
+   "artefacto": "examples/base-v99.json",
+   "comando": "python scripts/base-v99.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T41",
+   "fase": 4,
+   "titulo": "the mark inside the binary, not in a script",
+   "estado": "abierto",
+   "artefacto": "crates/core/hecate-node/src/ingress.rs",
+   "comando": "cargo build -p hecate_node",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T42",
+   "fase": 4,
+   "titulo": "the three end-to-end tests of the mark",
+   "estado": "abierto",
+   "artefacto": "crates/core/hecate-node/tests/marca.rs",
+   "comando": "cargo test -p hecate_node --test marca",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T43",
+   "fase": 4,
+   "titulo": "P6: the base the binary CHOOSES, when executed",
+   "estado": "abierto",
+   "artefacto": "examples/base-v99-binario.json",
+   "comando": "python scripts/base-binario-v99.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T44",
+   "fase": 4,
+   "titulo": "R182 and its check, in red",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0242-the-verdict-names-its-instrument.md",
+   "comando": "python scripts/check-rules.py --solo-instrumento-del-veredicto",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T45",
+   "fase": 4,
+   "titulo": "the two shortfalls published separately",
+   "estado": "abierto",
+   "artefacto": "examples/dos-condiciones-v99.json",
+   "comando": "python scripts/dos-condiciones-v99.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T46",
+   "fase": 4,
+   "titulo": "preserva_los_aciertos with its denominator declared before measuring (R172)",
+   "estado": "abierto",
+   "artefacto": "examples/preservacion-v99.json",
+   "comando": "python scripts/preservacion-v99.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T47",
+   "fase": 4,
+   "titulo": "the net of the whole bank, with its scope (R164, R176)",
+   "estado": "abierto",
+   "artefacto": "examples/preservacion-v99.json",
+   "comando": "python scripts/preservacion-v99.py",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T48",
+   "fase": 4,
+   "titulo": "ADR 0243 - the composition that is wired, or the one retired, with its name",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0243-the-composition-that-is-wired.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.65
+  },
+  {
+   "id": "T49",
+   "fase": 5,
+   "titulo": "the contract, field by field, with what it does not carry today",
+   "estado": "abierto",
+   "artefacto": "docs/architecture/contrato-v99.md",
+   "comando": "bash scripts/preflight.sh",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T50",
+   "fase": 5,
+   "titulo": "per-response confidence: where it comes from and why it is not a router (R175.4)",
+   "estado": "abierto",
+   "artefacto": "docs/architecture/contrato-v99.md",
+   "comando": "bash scripts/preflight.sh",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T51",
+   "fase": 5,
+   "titulo": "the field, added to the contract, with its version and its compatibility",
+   "estado": "abierto",
+   "artefacto": "proto/hecate.proto",
+   "comando": "cargo test --workspace",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T52",
+   "fase": 5,
+   "titulo": "the cell emits the confidence and it is measured to vary",
+   "estado": "abierto",
+   "artefacto": "examples/confianza-v99.json",
+   "comando": "python scripts/confianza-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T53",
+   "fase": 5,
+   "titulo": "the base by confidence, measured in the binary with at least one generation",
+   "estado": "abierto",
+   "artefacto": "examples/base-v99-binario.json",
+   "comando": "python scripts/base-binario-v99.py --base confianza",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T54",
+   "fase": 5,
+   "titulo": "the comparison over the intersection, not between banks",
+   "estado": "abierto",
+   "artefacto": "examples/base-v99-binario.json",
+   "comando": "python scripts/base-binario-v99.py --base confianza",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T55",
+   "fase": 5,
+   "titulo": "the net of the whole bank with the new base",
+   "estado": "abierto",
+   "artefacto": "examples/dos-condiciones-v99.json",
+   "comando": "python scripts/dos-condiciones-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T56",
+   "fase": 5,
+   "titulo": "ADR 0244 - the confidence travels, or the composition is not wired",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0244-the-confidence-that-travels.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T57",
+   "fase": 6,
+   "titulo": "the real size of a forward frame and the weight of each part",
+   "estado": "abierto",
+   "artefacto": "examples/trama-v99.json",
+   "comando": "python scripts/trama-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T58",
+   "fase": 6,
+   "titulo": "quantize/dequantize exist and are NOT on the path",
+   "estado": "abierto",
+   "artefacto": "examples/trama-v99.json",
+   "comando": "python scripts/trama-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T59",
+   "fase": 6,
+   "titulo": "the i8 quantisation by blocks of 32 on the wire, with its error",
+   "estado": "abierto",
+   "artefacto": "examples/trama-v99.json",
+   "comando": "python scripts/trama-v99.py --cuantizado",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T60",
+   "fase": 6,
+   "titulo": "the saving against the whole frame, not against the header (R183)",
+   "estado": "abierto",
+   "artefacto": "examples/trama-v99.json",
+   "comando": "python scripts/trama-v99.py --cuantizado",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T61",
+   "fase": 6,
+   "titulo": "the R183 check, in red",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-ahorro-de-trama",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T62",
+   "fase": 6,
+   "titulo": "the bank note with the quantised payload",
+   "estado": "abierto",
+   "artefacto": "examples/calidad-banco-v99-analisis.json",
+   "comando": "python scripts/analiza-banco-v99.py",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T63",
+   "fase": 6,
+   "titulo": "the transport: TCP and QUIC with --frame-codec compact",
+   "estado": "abierto",
+   "artefacto": "crates/core/mesh-worker-net/tests/network_emulation.rs",
+   "comando": "cargo test -p mesh-worker-net network_emulation",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T64",
+   "fase": 6,
+   "titulo": "ADR 0245 - the compressed payload, or why it is not wired",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0245-the-payload-that-is-not-wired.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.62
+  },
+  {
+   "id": "T65",
+   "fase": 7,
+   "titulo": "the two runs, measured and published",
+   "estado": "abierto",
+   "artefacto": "examples/puerta-v99.json",
+   "comando": "python scripts/puerta-v99.py",
+   "estimado_h": 0.58
+  },
+  {
+   "id": "T66",
+   "fase": 7,
+   "titulo": "the repository instruction, corrected",
+   "estado": "abierto",
+   "artefacto": ".github/copilot-instructions.md",
+   "comando": "bash scripts/preflight.sh",
+   "estimado_h": 0.58
+  },
+  {
+   "id": "T67",
+   "fase": 7,
+   "titulo": "R184 and its check, in red",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0246-the-gate-publishes-its-runs.md",
+   "comando": "python scripts/check-rules.py --solo-corridas-de-la-puerta",
+   "estimado_h": 0.58
+  },
+  {
+   "id": "T68",
+   "fase": 7,
+   "titulo": "preflight.sh with its 90 s ceiling measured",
+   "estado": "abierto",
+   "artefacto": "examples/puerta-v99.json",
+   "comando": "bash scripts/preflight.sh",
+   "estimado_h": 0.58
+  },
+  {
+   "id": "T69",
+   "fase": 7,
+   "titulo": "HECATE_JOBS: same set of test ids and same verdicts as the serial run",
+   "estado": "abierto",
+   "artefacto": "examples/puerta-v99.json",
+   "comando": "HECATE_JOBS=4 bash scripts/verify.sh",
+   "estimado_h": 0.58
+  },
+  {
+   "id": "T70",
+   "fase": 7,
+   "titulo": "docs/verify.md with the 162 steps and the four numbers",
+   "estado": "abierto",
+   "artefacto": "docs/verify.md",
+   "comando": "python scripts/check_metrics.py",
+   "estimado_h": 0.58
+  },
+  {
+   "id": "T71",
+   "fase": 8,
+   "titulo": "the capacity axis, with the new base and its resolution",
+   "estado": "abierto",
+   "artefacto": "examples/resolucion-ejes-v99.json",
+   "comando": "python scripts/resolucion-ejes-v99.py",
+   "estimado_h": 0.6
+  },
+  {
+   "id": "T72",
+   "fase": 8,
+   "titulo": "the four axes with their negative control",
+   "estado": "abierto",
+   "artefacto": "examples/resolucion-ejes-v99.json",
+   "comando": "python scripts/resolucion-ejes-v99.py",
+   "estimado_h": 0.6
+  },
+  {
+   "id": "T73",
+   "fase": 8,
+   "titulo": "sum of minimum steps against 2,00",
+   "estado": "abierto",
+   "artefacto": "examples/resolucion-ejes-v99.json",
+   "comando": "python scripts/resolucion-ejes-v99.py",
+   "estimado_h": 0.6
+  },
+  {
+   "id": "T74",
+   "fase": 8,
+   "titulo": "the two retired axes stay retired and contribute 0",
+   "estado": "abierto",
+   "artefacto": "examples/resolucion-ejes-v99.json",
+   "comando": "python scripts/resolucion-ejes-v99.py",
+   "estimado_h": 0.6
+  },
+  {
+   "id": "T75",
+   "fase": 8,
+   "titulo": "ADR 0247 - the four axes of round 99",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0247-the-four-axes-of-round-99.md",
+   "comando": "python scripts/check-fase.py 8",
+   "estimado_h": 0.6
+  },
+  {
+   "id": "T76",
+   "fase": 9,
+   "titulo": "the two conditions, published together (R171)",
+   "estado": "abierto",
+   "artefacto": "examples/dos-condiciones-v99.json",
+   "comando": "python scripts/dos-condiciones-v99.py",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T77",
+   "fase": 9,
+   "titulo": "the number the purchase would give, present and read (R171.1)",
+   "estado": "abierto",
+   "artefacto": "examples/dos-condiciones-v99.json",
+   "comando": "python scripts/dos-condiciones-v99.py",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T78",
+   "fase": 9,
+   "titulo": "the cost per point with this round's figure",
+   "estado": "abierto",
+   "artefacto": "examples/dos-condiciones-v99.json",
+   "comando": "python scripts/dos-condiciones-v99.py",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T79",
+   "fase": 9,
+   "titulo": "the four routes, without adjectives",
+   "estado": "abierto",
+   "artefacto": "examples/dos-condiciones-v99.json",
+   "comando": "python scripts/dos-condiciones-v99.py",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T80",
+   "fase": 9,
+   "titulo": "the software ceiling and the hardware one, again",
+   "estado": "abierto",
+   "artefacto": "examples/dos-condiciones-v99.json",
+   "comando": "python scripts/dos-condiciones-v99.py",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T81",
+   "fase": 9,
+   "titulo": "ADR 0248 - the decision elevated for the sixth time",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0248-the-decision-elevated-again.md",
+   "comando": "python scripts/check-fase.py 9",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T82",
+   "fase": 10,
+   "titulo": "the seven predictions, one per row, read from their artifact (R159)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-10-closures-v99.md",
+   "comando": "python scripts/check-fase.py 10",
+   "estimado_h": 0.71
+  },
+  {
+   "id": "T83",
+   "fase": 10,
+   "titulo": "the ticket counter, generated from the book (R51)",
+   "estado": "abierto",
+   "artefacto": "scripts/prompt-final-v99.py",
+   "comando": "python scripts/prompt-final-v99.py",
+   "estimado_h": 0.71
+  },
+  {
+   "id": "T84",
+   "fase": 10,
+   "titulo": "R28 governed: the release is emitted with the backlog read from the artifact",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-rules.py --solo-backlog-gestionado",
+   "estimado_h": 0.71
+  },
+  {
+   "id": "T85",
+   "fase": 10,
+   "titulo": "the language census after the last .md, not before (corrects D99-2)",
+   "estado": "abierto",
+   "artefacto": "examples/idioma-v99.json",
+   "comando": "python scripts/idioma-v99.py --censo",
+   "estimado_h": 0.71
+  },
+  {
+   "id": "T86",
+   "fase": 10,
+   "titulo": "the blind sheet of creatividad, delivered (R125)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/hoja-ciega-v99.md",
+   "comando": "python scripts/check-fase.py 10",
+   "estimado_h": 0.71
+  },
+  {
+   "id": "T87",
+   "fase": 10,
+   "titulo": "the handover, with owner, date and criterion (R25)",
+   "estado": "abierto",
+   "artefacto": "docs/operations/traspaso-p99.md",
+   "comando": "python scripts/audit-tickets.py",
+   "estimado_h": 0.71
+  },
+  {
+   "id": "T88",
+   "fase": 10,
+   "titulo": "the release decision and the tag",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0249-release-decision.md",
+   "comando": "bash scripts/tag-release.sh",
+   "estimado_h": 0.71
+  }
+ ],
+ "real_h_medido_en_git": null
+}

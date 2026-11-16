@@ -72,6 +72,11 @@
             "prefijo": "C:/otro/sitio",
             "tipo": "ficticia",
             "motivo": "ruta inventada que aparece en un ejemplo de documentacion y en un mensaje de un control. No existe ni se usa."
+        },
+        {
+            "prefijo": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA",
+            "tipo": "herramienta del sistema",
+            "motivo": "la raiz del CUDA toolkit. `scripts/motor-v99.py` la interroga para publicar si el toolkit esta instalado, que es lo que separa `la GPU existe y el motor no la ve` de `no hay GPU` (D99-1). Solo se lee; no se escribe nada dentro."
         }
     ],
     "lo_que_no_hace": [

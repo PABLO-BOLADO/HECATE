@@ -4485,9 +4485,22 @@ def regla_124_presupuesto_generacion() -> bool:
     Es literalmente lo que el enunciado prohibe: *no se suma el maximo de cada item como si fuera
     simultaneo*. El total se **lee** de una fila que lo declare; la suma queda como respaldo para
     los documentos que no lo traen.
+
+    # Por que dos nombres y no uno (ronda 99, D99-11)
+
+    La ronda 99 declara su presupuesto en `docs/operations/presupuesto-v99.md` (T7), y esta regla
+    resolvia solo `presupuesto-generacion-v{r}.md`. Con el nombre que el plan usa, la regla habria
+    seguido leyendo el documento de la ronda 88 **y nadie lo habria notado**, que es exactamente el
+    defecto que la ronda 99 fue a buscar (D99-8). Se aceptan las dos formas, en ese orden, y el
+    retroceso historico de la ronda 88 se queda para las rondas que no declararon ninguna.
     """
-    ruta = _doc_de_la_ronda(
-        "docs/operations/presupuesto-generacion-v{r}.md",
+    ronda = _ronda_vigente()
+    candidatos = (
+        f"docs/operations/presupuesto-v{ronda}.md",
+        f"docs/operations/presupuesto-generacion-v{ronda}.md",
+    )
+    ruta = next(
+        (nombre for nombre in candidatos if (RAIZ / nombre).is_file()),
         "docs/operations/presupuesto-generacion-v88.md",
     )
     crudo = _texto(ruta)
@@ -4507,6 +4520,7 @@ def regla_124_presupuesto_generacion() -> bool:
         return _falla("regla 124", "el presupuesto no tiene sus columnas", faltan)
 
     declarado: int | None = None
+    filas_totales = 0
     suma = 0
     for linea in crudo.splitlines():
         if not linea.strip().startswith("|") or "---" in linea:
@@ -4515,6 +4529,13 @@ def regla_124_presupuesto_generacion() -> bool:
         if len(celdas) < 2:
             continue
         if "total" in celdas[0].lower():
+            # La primera fila `total` manda y **no se sobrescribe**: la version anterior seguia el
+            # bucle despues de leerla, asi que la ultima fila `total` del documento ganaba. Un
+            # presupuesto con dos filas `total` --una de lo declarado y otra de la deuda heredada--
+            # se leia por la segunda, y nadie sabia cual habia visto la puerta (ronda 99, D99-12).
+            filas_totales += 1
+            if declarado is not None:
+                continue
             for celda in celdas[1:]:
                 try:
                     declarado = int(float(celda.replace(" ", "")))
@@ -4529,6 +4550,17 @@ def regla_124_presupuesto_generacion() -> bool:
 
     pendientes = declarado if declarado is not None else suma
     origen = "declaradas" if declarado is not None else "sumadas de sus filas"
+    if filas_totales > 1:
+        return _falla(
+            "regla 124",
+            "el presupuesto tiene mas de una fila `total` y no se sabe cual manda",
+            [
+                (
+                    f"{filas_totales} filas `total`: la de lo declarado y la de la deuda "
+                    "no pueden llamarse igual"
+                )
+            ],
+        )
     if pendientes > 500:
         return _falla(
             "regla 124",

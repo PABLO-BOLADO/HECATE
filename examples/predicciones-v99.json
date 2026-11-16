@@ -1,0 +1,108 @@
+{
+    "_about": "The seven predictions of round 99, sealed before the first generation (R12, R72). The verdict does NOT live here: it lives in examples/predicciones-v99-resultado.json, which cites this seal. `sha256_del_cuerpo` is written by scripts/predicciones-v99.py --sella, never by hand.",
+    "_generated_by": "scripts/predicciones-v99.py --sella",
+    "ronda": 99,
+    "base": "v4.3.16",
+    "capacidad_de_apertura": 69.27,
+    "objetivo_r38": 70.92,
+    "faltan_puntos": 1.65,
+    "serializacion": "sha256(json.dumps(cuerpo, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()",
+    "cuerpo": {
+        "ronda": 99,
+        "sellado_en": "2026-11-16",
+        "antes_de_la_primera_generacion": true,
+        "el_veredicto_vive_en": "examples/predicciones-v99-resultado.json, que cita este sha256",
+        "predicciones": [
+            {
+                "id": "P1",
+                "enunciado": "With the GPU on, `throughput` reaches at least 40,00 tokens/s and the item saturates.",
+                "criterio_de_falsacion": "Below 40,00 tokens/s the gain is proportional: it is published as a fraction of the item and the round does not claim the saturation.",
+                "lo_mide": "examples/calidad-banco-v99-analisis.json",
+                "campo": "tokens_por_s_medido",
+                "umbral": 40.0,
+                "unidad": "tokens/s"
+            },
+            {
+                "id": "P2",
+                "enunciado": "The CPU to GPU decoding factor is at least 2,4177, which is what saturating the item requires from the state that governs.",
+                "criterio_de_falsacion": "Below 2,4177 the GPU does not pay the item and the shot splits in two: the item is published with the fraction it reached, not rounded up to the maximum.",
+                "lo_mide": "examples/ab-gpu-v99.json",
+                "campo": "factor_de_decodificacion",
+                "umbral": 2.4177,
+                "unidad": "veces",
+                "nota": "The prompt's section 6 states this threshold as `40 / estado`, which gives 96,7065. Section 5 of the same prompt states `saturarlo exige x2,4176 de decodificacion`, and that is the dimensional form: the factor is 1/estado, not 40/estado. See D99-9 in docs/operations/desacuerdo-p99.md."
+            },
+            {
+                "id": "P3",
+                "enunciado": "`latencia_p50` does not move from 1,0000, because it is already saturated against its target.",
+                "criterio_de_falsacion": "If the round attributes any part of the capacity rise to latency, it is reverted and the attribution is published.",
+                "lo_mide": "examples/margenes-v99.json",
+                "campo": "latencia_p50.estado",
+                "umbral": 1.0,
+                "unidad": "estado",
+                "nota": "1298,1 ms measured against a target of 1430,0 ms. There is nothing left for the GPU to pay here."
+            },
+            {
+                "id": "P4",
+                "enunciado": "`corroborada+marcador` gives 15 of 22 and a net of +0,7792, plus or minus 0,05.",
+                "criterio_de_falsacion": "Outside the band the dump changed and the base is not the one round 98 measured; the round reopens that ADR instead of adopting the new number.",
+                "lo_mide": "examples/base-v99.json",
+                "campo": "neto",
+                "umbral": 0.7792,
+                "banda": 0.05,
+                "unidad": "puntos"
+            },
+            {
+                "id": "P5",
+                "enunciado": "The closing capacity is at least 70,92 and a minor is emitted.",
+                "criterio_de_falsacion": "Below 70,92 the release is a patch, and the round publishes the breakdown of what was missing, block by block.",
+                "lo_mide": "examples/release-v99.json",
+                "campo": "capacidad_de_cierre",
+                "umbral": 70.92,
+                "unidad": "por ciento"
+            },
+            {
+                "id": "P6",
+                "enunciado": "The base the binary chooses, when it is executed, coincides with the offline enumeration: 15 of 22.",
+                "criterio_de_falsacion": "If it differs, the enumeration did not describe the product, and R182 was necessary: the verdict then names the enumeration, not the binary.",
+                "lo_mide": "examples/base-v99-binario.json",
+                "campo": "aciertos",
+                "umbral": 15,
+                "unidad": "de 22",
+                "generaciones_minimas": 1
+            },
+            {
+                "id": "P7",
+                "enunciado": "The payload saving measured against the whole frame is at least 2,5x, and the header is under 1 % of the frame.",
+                "criterio_de_falsacion": "Below 2,5x it is not wired, and the reconstruction error that prevents it is published.",
+                "lo_mide": "examples/trama-v99.json",
+                "campo": "factor_contra_la_trama",
+                "umbral": 2.5,
+                "unidad": "veces"
+            }
+        ],
+        "resoluciones_declaradas": {
+            "throughput": {
+                "delta_minima_tokens_por_s": 1.1065,
+                "porcentaje": 6.69,
+                "fuente": "examples/throughput-estado-v99.json::resolucion_declarada",
+                "nota": "The range of the five runs the v94 artifact publishes. A move smaller than this is the instrument breathing."
+            },
+            "ruta_b": {
+                "minimo_detectable_de_71": 31,
+                "fuente": "docs/operations/prompt99-baseline.md is silent here; the figure comes from the power table the prompt publishes (R73)"
+            }
+        },
+        "potencia_calculada_antes_de_concluir": {
+            "cola": "2 * min(P(X <= k), P(X >= k))",
+            "minimos_detectables": {
+                "8_de_8": 8,
+                "12_de_14": 12,
+                "20_de_28": 20,
+                "39_de_61": 39,
+                "83_de_140": 83
+            }
+        }
+    },
+    "sha256_del_cuerpo": "8c638866e39157696a37bbd876debfceec8139b80b6785601b7ffeee563781e8"
+}

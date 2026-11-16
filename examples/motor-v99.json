@@ -1,0 +1,88 @@
+{
+ "_about": "Que es el motor, donde esta y con que backend, medido con el binario y con nvidia-smi (T8). Generado por scripts/motor-v99.py; no editar a mano.",
+ "_generated_by": "scripts/motor-v99.py --estado",
+ "ronda": 99,
+ "fase": 0,
+ "generaciones": 0,
+ "medido": true,
+ "por_que_cero_generaciones": "interroga al binario y al driver; no genera ni un token",
+ "binario": {
+  "ruta": "C:\\hecate-engines\\llama.cpp\\build\\bin\\llama-server.exe",
+  "existe": true,
+  "bytes": 19430688,
+  "mb": 18.5,
+  "version_literal": "version: 0.7.0-dev (build 1, commit 19cce69)\nbuilt with GNU 16.2.0 for Windows AMD64",
+  "commit": "19cce69",
+  "compilado_con": "GNU 16.2.0",
+  "plataforma": "Windows AMD64"
+ },
+ "dispositivos": {
+  "salida_literal": "Available devices:\n  (none)",
+  "disponibles": [],
+  "backend_declarado": "cpu",
+  "n_gpu_layers_que_el_binario_puede_usar": 0,
+  "por_que": "`--list-devices` responde `(none)`: el binario se compilo sin CUDA. La GPU existe y el motor no la ve, que es el hallazgo 1 y el motivo de la fase 1."
+ },
+ "gpu": {
+  "nvidia_smi_literal": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU, 6113 MiB, 621.14",
+  "nombre": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+  "vram_total_mib": "6113 MiB",
+  "driver": "621.14",
+  "toolkit_cuda_instalado": false,
+  "directorio_del_toolkit": null
+ },
+ "modelos": {
+  "directorio": "C:\\hecate-engines\\models",
+  "existe": true,
+  "modelos": [
+   {
+    "nombre": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "bytes": 2019377696,
+    "mb": 1925.8
+   },
+   {
+    "nombre": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "bytes": 491400032,
+    "mb": 468.6,
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "por_que_este_se_hashea": "es el modelo que la ficha de la ronda fija; T14 hashea el pool entero"
+   },
+   {
+    "nombre": "qwen2.5-3b-instruct-q4_k_m.gguf",
+    "bytes": 2104932768,
+    "mb": 2007.4
+   },
+   {
+    "nombre": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+    "bytes": 491400064,
+    "mb": 468.6
+   },
+   {
+    "nombre": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "bytes": 1117320768,
+    "mb": 1065.6
+   },
+   {
+    "nombre": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    "bytes": 105454432,
+    "mb": 100.6
+   },
+   {
+    "nombre": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+    "bytes": 270590880,
+    "mb": 258.1
+   }
+  ]
+ },
+ "declaracion_r180": {
+  "backend": "cpu",
+  "n_gpu_layers": 0,
+  "vram_disponible_mib": "6113 MiB",
+  "nota": "toda cifra de velocidad de esta ronda viaja con estos tres campos (R180); hoy el backend es CPU porque el binario no enumera ningun dispositivo"
+ },
+ "premisa_de_la_ronda": {
+  "la_gpu_existe": true,
+  "el_motor_la_ve": false,
+  "que_falta": "el CUDA toolkit y una recompilacion con -DGGML_CUDA=ON; no es hardware que falte, es software que no esta instalado (D99-1)"
+ }
+}

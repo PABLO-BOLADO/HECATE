@@ -1,0 +1,55 @@
+{
+ "_about": "Estado y margen de `throughput`, resueltos por la formula y no por la prosa (T3, R161). Generado por scripts/margenes-v99.py; no editar a mano.",
+ "_generated_by": "scripts/margenes-v99.py --item throughput",
+ "item": "throughput",
+ "peso": 0.02,
+ "meta_tokens_por_s": 40.0,
+ "tokens_por_s_medido": 16.5449,
+ "estado_que_gobierna": 0.4136,
+ "margen_puntos": 1.1728,
+ "margen_estado": 41,
+ "comando_que_lo_decide": "python scripts/compute-capacity.py | grep throughput    # imprime el estado que la formula cobra",
+ "por_que_gobierna": "compute-capacity.py lee examples/calidad-banco-v94-analisis.json::throughput.agregado_tokens_por_s (16.5449) y lo divide por META_THROUGHPUT_TOKENS_S (40.0): 0.4136225. La lectura cuyo estado reproduce ese cociente es la que gobierna.",
+ "lecturas": [
+  {
+   "donde": "docs/operations/real-progress.md:170",
+   "estado": 0.4136,
+   "margen_puntos": 1.1728,
+   "desde": "ronda 94, recableado al contrato",
+   "vigente": true
+  },
+  {
+   "donde": "docs/operations/real-progress.md:363",
+   "estado": 0.235,
+   "margen_puntos": 1.53,
+   "desde": "tabla de la era v4.3.1",
+   "vigente": false,
+   "superado_por": "docs/operations/real-progress.md:170"
+  }
+ ],
+ "fuente_de_la_medida": {
+  "artefacto": "examples/calidad-banco-v94-analisis.json",
+  "corridas": [
+   16.0846,
+   16.816,
+   15.7095,
+   16.719,
+   16.6252
+  ],
+  "n_muestras": 140,
+  "estado_que_el_artefacto_declara": 0.413622
+ },
+ "resolucion_declarada": {
+  "corridas": 5.0,
+  "minima_tokens_por_s": 15.7095,
+  "maxima_tokens_por_s": 16.816,
+  "delta_minima_tokens_por_s": 1.1065,
+  "porcentaje": 6.69
+ },
+ "formula": {
+  "ronda_actual": 94,
+  "items_ponderados": 25,
+  "suma_de_pesos": 1.0
+ },
+ "aviso": "RONDA_ACTUAL sigue en 94: la formula lee un analisis de banco de cuatro rondas atras. Subirlo sin examples/calidad-banco-v99-analisis.json deja `throughput` en fuente_ausente, que es una bajada y se publica (R11)."
+}
