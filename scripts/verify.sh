@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=161
+STEP_TOTAL=165
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1892,6 +1892,34 @@ if ! regla_con_hueco traduccion-sin-reescritura \
   "un lote cerrado publica numeros distintos y apariciones del original y del traducido, su multiconjunto es identico y lleva el comando con el que se extrajo" \
   "R183 declarada con su comando: python scripts/check-rules.py --solo-traduccion-sin-reescritura"; then
   die "una traduccion cambio una cifra, o no la dejo recomputable"
+fi
+
+section "la velocidad declara su backend (R184)"
+if ! regla_con_hueco backend-declarado \
+  "toda cifra de velocidad publica backend, n_gpu_layers y vram_disponible_mib, el backend es uno que el motor ejecuta, y un backend acelerado lleva capas y VRAM" \
+  "R184 declarada con su comando: python scripts/check-rules.py --solo-backend-declarado"; then
+  die "una cifra de velocidad viaja sin decir sobre que se midio"
+fi
+
+section "el veredicto nombra su instrumento (R185)"
+if ! regla_con_hueco veredicto-con-instrumento \
+  "el veredicto publica el instrumento que lo produce, nombra un fichero que existe, y si afirma algo del binario declara al menos una generacion" \
+  "R185 declarada con su comando: python scripts/check-rules.py --solo-veredicto-con-instrumento"; then
+  die "un veredicto cita un numero sin decir de donde sale, o afirma algo de un binario que no corrio"
+fi
+
+section "la puerta declara sus corridas (R186)"
+if ! regla_con_hueco corridas-de-la-puerta \
+  "cada corrida de la puerta publica sus pasos y sus banderas, una corrida con fast hace menos pasos que una sin fast, y la corrida citada como buena no lleva fast" \
+  "R186 declarada con su comando: python scripts/check-rules.py --solo-corridas-de-la-puerta"; then
+  die "la puerta no publica con que condiciones corrio, o cita como buena una corrida con la bandera"
+fi
+
+section "el ahorro se mide contra la trama (R187)"
+if ! regla_con_hueco bytes-de-la-trama \
+  "el ahorro publica los bytes de la trama entera y los ahorrados, el ahorro cabe en la trama, y el porcentaje se recalcula desde los dos enteros" \
+  "R187 declarada con su comando: python scripts/check-rules.py --solo-bytes-de-la-trama"; then
+  die "un ahorro se mide contra la parte que se quiso mirar y no contra la trama"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

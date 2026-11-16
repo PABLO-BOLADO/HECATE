@@ -8989,6 +8989,299 @@ COMPROBACIONES_TRADUCCION_SIN_REESCRITURA_R183 = (
 )
 
 
+# ---------------------------------------------------------------------------------------------
+# Ronda 99 · mitad del silicio · R184 a R188 (ADRs 0242 a 0246)
+#
+# Las cinco nacen del mismo defecto que la ronda entera: una cifra que se publica sin decir con que
+# se midio. `throughput` llevaba cinco rondas alimentandose de dos artefactos que miden magnitudes
+# distintas (ADR 0200); el backend del motor decia `CPU` mientras el perfil decia `acelerado`; y la
+# puerta publicaba un numero de pasos que nadie habia declarado. Cada una se demuestra EN ROJO
+# antes de darse por buena.
+# ---------------------------------------------------------------------------------------------
+
+#: Los artefactos de velocidad de la ronda del silicio, los que llevan el backend declarado.
+VELOCIDAD_SILICIO = "examples/velocidad-v99.json"
+
+#: El artefacto del toolkit, que es donde se declara que se compilo y con que.
+TOOLKIT = "examples/toolkit-v99.json"
+
+#: Los dos backends que un perfil puede ejecutar, en el vocabulario de `BackendKind`.
+BACKENDS_EJECUTABLES = ("cpu", "cuda", "vulkan", "metal", "sycl", "rocm")
+
+
+def _backend_declarado() -> bool:
+    """R184: toda cifra de velocidad declara el backend con el que se midio.
+
+    # El defecto que cierra
+
+    Doce rondas publicaron `throughput` sin decir sobre que se habia medido. El perfil decia
+    `acelerado` y el binario decia `CPU`, y nada obligaba a que las dos frases se encontrasen. La
+    ronda 94 publico 16,5449 tokens/s y nadie pudo saber —leyendo el artefacto— si eran de CPU o de
+    GPU, porque el artefacto no lo decia.
+
+    # Lo que se comprueba
+
+    1. El artefacto de velocidad publica `backend`, `n_gpu_layers` y `vram_disponible_mib`.
+    2. `backend` es uno de los que el motor sabe ejecutar; un backend inventado no se puede medir.
+    3. Si `backend` no es `cpu`, `n_gpu_layers` es mayor que cero: un backend acelerado con cero
+       capas en la tarjeta es una CPU con un nombre caro.
+    4. Si `backend` no es `cpu`, `vram_disponible_mib` es mayor que cero.
+
+    # Lo que NO comprueba
+
+    Que el backend declarado sea el que de verdad corrio. Eso lo prueba el A/B de la fase 13 y el
+    `--list-devices` del binario; aqui se comprueba que la cifra **viaja con su contexto**, que es
+    lo que faltaba.
+    """
+    ruta = RAIZ / VELOCIDAD_SILICIO
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 184",
+            [VELOCIDAD_SILICIO],
+            "las cifras de velocidad del silicio no estan publicadas",
+            ".venv/Scripts/python.exe scripts/velocidad-v99.py --mide",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+
+    for campo in ("backend", "n_gpu_layers", "vram_disponible_mib"):
+        if campo not in datos:
+            problemas.append(f"el artefacto no publica `{campo}` (R184.1)")
+
+    backend = str(datos.get("backend") or "").strip().lower()
+    if backend and backend not in BACKENDS_EJECUTABLES:
+        problemas.append(
+            f"backend `{backend}` no es uno de los que el motor ejecuta: "
+            f"{', '.join(BACKENDS_EJECUTABLES)} (R184.2)"
+        )
+
+    capas = datos.get("n_gpu_layers")
+    vram = datos.get("vram_disponible_mib")
+    if backend and backend != "cpu":
+        if not isinstance(capas, int | float) or capas <= 0:
+            problemas.append(
+                f"backend `{backend}` con n_gpu_layers = {capas}: cero capas en la tarjeta es una "
+                "CPU con nombre caro (R184.3)"
+            )
+        if not isinstance(vram, int | float) or vram <= 0:
+            problemas.append(
+                f"backend `{backend}` con vram_disponible_mib = {vram}: sin VRAM no hay backend "
+                "acelerado que medir (R184.4)"
+            )
+
+    if problemas:
+        return _falla("regla 184", "la cifra de velocidad no declara su backend", problemas)
+    print(f"  . regla 184: backend `{backend}`, {capas} capas, {vram} MiB disponibles")
+    return True
+
+
+COMPROBACIONES_BACKEND_DECLARADO_R184 = (
+    ("regla 184 · la velocidad declara su backend", _backend_declarado),
+)
+
+
+def _veredicto_con_instrumento() -> bool:
+    """R185: el veredicto nombra el instrumento que lo produce.
+
+    # El defecto que cierra
+
+    La ronda 87 publico tres veredictos que citaban un numero y no citaban de donde salia. Un
+    veredicto sin instrumento es una opinion con formato de tabla: no se puede reproducir, asi que
+    no se puede falsar, y lo que no se puede falsar no es una medicion (R75).
+
+    # Lo que se comprueba
+
+    1. El veredicto publica `instrumento`, con el fichero o el comando que lo produce.
+    2. Si el texto del veredicto afirma algo sobre el binario, el artefacto publica
+       `generaciones >= 1`: una afirmacion sobre lo que el binario responde exige que el binario
+       haya respondido algo.
+    3. El instrumento nombra un fichero que existe, o un comando del repositorio.
+
+    # Por que la condicion 2 existe
+
+    Es la leccion del prompt 62 en forma de regla: cuatro capacidades «enviadas» y solo una en el
+    camino de la peticion. Un documento puede decir que el motor hace algo sin que el motor se haya
+    ejecutado ni una vez. `generaciones >= 1` es la prueba minima de que se ejecuto.
+    """
+    ruta = RAIZ / VELOCIDAD_SILICIO
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 185",
+            [VELOCIDAD_SILICIO],
+            "el veredicto de velocidad no esta publicado",
+            ".venv/Scripts/python.exe scripts/velocidad-v99.py --veredicto",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+
+    instrumento = str(datos.get("instrumento") or "").strip()
+    if not instrumento:
+        problemas.append("el veredicto no publica `instrumento` (R185.1)")
+
+    texto = str(datos.get("veredicto") or "").lower()
+    habla_del_binario = any(
+        palabra in texto for palabra in ("binario", "binary", "motor", "engine", "lista-devices")
+    )
+    generaciones = datos.get("generaciones")
+    if habla_del_binario and (not isinstance(generaciones, int) or generaciones < 1):
+        problemas.append(
+            f"el veredicto afirma algo sobre el binario y publica generaciones = {generaciones}: "
+            "sin una sola generacion no hay binario que haya respondido (R185.2)"
+        )
+
+    if instrumento:
+        candidatos = [parte for parte in instrumento.replace(",", " ").split() if "/" in parte]
+        for candidato in candidatos:
+            limpio = candidato.strip("()[]`\"'.")
+            if limpio and not (RAIZ / limpio).exists() and not limpio.startswith(("python", "bash")):
+                problemas.append(
+                    f"el instrumento nombra `{limpio}`, que no existe en el repositorio (R185.3)"
+                )
+
+    if problemas:
+        return _falla("regla 185", "el veredicto no nombra su instrumento", problemas)
+    print(f"  . regla 185: instrumento `{instrumento}`, {generaciones} generaciones")
+    return True
+
+
+COMPROBACIONES_VEREDICTO_CON_INSTRUMENTO_R185 = (
+    ("regla 185 · el veredicto nombra su instrumento", _veredicto_con_instrumento),
+)
+
+
+def _corridas_de_la_puerta() -> bool:
+    """R186: la puerta publica cuantas veces corrio, y con que.
+
+    # El defecto que cierra
+
+    La ronda 88 publico un `EXIT=0` que venia de una corrida con `HECATE_FAST=1`, es decir, de una
+    puerta a la que le faltaba un paso. El log era verde y la puerta no habia pasado. La defensa que
+    se adopto entonces fue prohibir la variable en el push; la que falta es que la **corrida**
+    declare sus condiciones, porque una prohibicion no se puede auditar a posteriori y una
+    declaracion si.
+
+    # Lo que se comprueba
+
+    1. El artefacto publica `corridas_de_la_puerta`, con una entrada por corrida.
+    2. Cada corrida declara `pasos`, `sin_rust`, `sin_python` y `fast`.
+    3. El numero de pasos de una corrida con `fast` es **menor** que el de una sin `fast`: si son
+       iguales, la bandera no hizo nada y alguien la esta usando para otra cosa.
+    4. La corrida que se cita como buena no lleva `fast`.
+    """
+    ruta = RAIZ / "examples" / "corridas-puerta-v99.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 186",
+            ["examples/corridas-puerta-v99.json"],
+            "la puerta no publica sus corridas",
+            ".venv/Scripts/python.exe scripts/corridas-puerta-v99.py --declara",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    corridas = datos.get("corridas_de_la_puerta") or []
+    if not corridas:
+        return _falla("regla 186", "no hay ninguna corrida declarada", ["`corridas_de_la_puerta` vacio"])
+    problemas: list[str] = []
+
+    for i, corrida in enumerate(corridas):
+        for campo in ("pasos", "sin_rust", "sin_python", "fast"):
+            if campo not in corrida:
+                problemas.append(f"corrida {i}: no declara `{campo}` (R186.2)")
+
+    normales = [c for c in corridas if not c.get("fast")]
+    rapidas = [c for c in corridas if c.get("fast")]
+    if normales and rapidas:
+        max_normal = max(int(c.get("pasos") or 0) for c in normales)
+        max_rapida = max(int(c.get("pasos") or 0) for c in rapidas)
+        if max_rapida >= max_normal:
+            problemas.append(
+                f"una corrida con `fast` hace {max_rapida} pasos y una sin `fast` hace "
+                f"{max_normal}: la bandera no salta nada, asi que no significa lo que dice (R186.3)"
+            )
+
+    buena = datos.get("corrida_buena")
+    if buena is not None:
+        cita = next((c for c in corridas if c.get("id") == buena), None)
+        if cita is None:
+            problemas.append(f"`corrida_buena` cita `{buena}`, que no esta entre las corridas (R186.4)")
+        elif cita.get("fast"):
+            problemas.append(
+                f"la corrida citada como buena (`{buena}`) lleva `fast`: una puerta con la bandera "
+                "no es la puerta (R186.4)"
+            )
+
+    if problemas:
+        return _falla("regla 186", "la puerta no declara sus corridas", problemas)
+    print(f"  . regla 186: {len(corridas)} corridas declaradas, buena `{buena}`")
+    return True
+
+
+COMPROBACIONES_CORRIDAS_DE_LA_PUERTA_R186 = (
+    ("regla 186 · la puerta declara sus corridas", _corridas_de_la_puerta),
+)
+
+
+def _bytes_de_la_trama() -> bool:
+    """R187: un ahorro se mide contra la trama entera, no contra la parte que se quiso mirar.
+
+    # El defecto que cierra
+
+    Es el mismo defecto que R176 cerro para los costes y que la ronda 80 cerro para la cobertura: un
+    cociente cuyo denominador se elige despues de ver el numerador. Un payload que baja de 900 a 300
+    bytes en el campo que se mira es «−66 %» sobre ese campo y «−3 %» sobre la trama, y las dos
+    frases son ciertas. La que se publica tiene que ser la que se declaro antes.
+
+    # Lo que se comprueba
+
+    1. El artefacto publica `bytes_de_la_trama` y `bytes_ahorrados`, los dos en bytes.
+    2. `bytes_ahorrados` no pasa de `bytes_de_la_trama`: un ahorro mayor que la trama es una
+       medida con dos denominadores.
+    3. El porcentaje que se publica, si se publica, se recalcula aqui desde los dos enteros y tiene
+       que coincidir.
+    """
+    ruta = RAIZ / "examples" / "trama-v99.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 187",
+            ["examples/trama-v99.json"],
+            "el ahorro de trama no esta medido",
+            ".venv/Scripts/python.exe scripts/trama-v99.py --mide",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+
+    trama = datos.get("bytes_de_la_trama")
+    ahorrados = datos.get("bytes_ahorrados")
+    if not isinstance(trama, int | float) or trama <= 0:
+        problemas.append(f"`bytes_de_la_trama` = {trama}: sin denominador no hay ahorro (R187.1)")
+    if not isinstance(ahorrados, int | float):
+        problemas.append(f"`bytes_ahorrados` = {ahorrados}: el ahorro no esta declarado (R187.1)")
+
+    if isinstance(trama, int | float) and isinstance(ahorrados, int | float) and trama > 0:
+        if ahorrados > trama:
+            problemas.append(
+                f"se ahorran {ahorrados} bytes de una trama de {trama}: el ahorro no cabe en lo que "
+                "se ahorra (R187.2)"
+            )
+        publicado = datos.get("porcentaje")
+        if publicado is not None:
+            calculado = round(100.0 * ahorrados / trama, 4)
+            if abs(float(publicado) - calculado) > 0.01:
+                problemas.append(
+                    f"el porcentaje publicado es {publicado} y el que sale de los dos enteros es "
+                    f"{calculado}: dos denominadores para un solo cociente (R187.3)"
+                )
+
+    if problemas:
+        return _falla("regla 187", "el ahorro no se mide contra la trama entera", problemas)
+    print(f"  . regla 187: {ahorrados} de {trama} bytes")
+    return True
+
+
+COMPROBACIONES_BYTES_DE_LA_TRAMA_R187 = (
+    ("regla 187 · el ahorro se mide contra la trama", _bytes_de_la_trama),
+)
+
+
 def _activacion_condicional() -> bool:
     """R175: una celula que no aporta no se dispara, y su no-aporte se mide.
 
@@ -9846,6 +10139,22 @@ def main() -> int:
         "--solo-traduccion-sin-reescritura": (
             COMPROBACIONES_TRADUCCION_SIN_REESCRITURA_R183,
             "una traduccion no es una reescritura · ADR 0241 (R183)",
+        ),
+        "--solo-backend-declarado": (
+            COMPROBACIONES_BACKEND_DECLARADO_R184,
+            "la velocidad declara su backend · ADR 0242 (R184)",
+        ),
+        "--solo-veredicto-con-instrumento": (
+            COMPROBACIONES_VEREDICTO_CON_INSTRUMENTO_R185,
+            "el veredicto nombra su instrumento · ADR 0243 (R185)",
+        ),
+        "--solo-corridas-de-la-puerta": (
+            COMPROBACIONES_CORRIDAS_DE_LA_PUERTA_R186,
+            "la puerta declara sus corridas · ADR 0244 (R186)",
+        ),
+        "--solo-bytes-de-la-trama": (
+            COMPROBACIONES_BYTES_DE_LA_TRAMA_R187,
+            "el ahorro se mide contra la trama · ADR 0245 (R187)",
         ),
         "--solo-activacion-condicional": (
             COMPROBACIONES_ACTIVACION_CONDICIONAL_R175,
