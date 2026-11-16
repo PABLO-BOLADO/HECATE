@@ -695,3 +695,283 @@ python -c "import json;print(json.load(open('examples/metrics.json'))['docs_coun
 # D99-L8: the floor
 grep -oE 'regla_con_hueco +[a-z0-9-]+' scripts/verify.sh | sort -u | wc -l
 ```
+
+---
+
+# Part III · The third reading of prompt 99 — the engine round, and the collision it lands on
+
+> **Prompt 99 has now been issued three times, with three different shots, and the third one lands on
+> top of the second.** Part I documented the engine reading's premises against the tree. Part II
+> documented the language reading, which is what the tree now *contains*. This part documents what
+> happens when the engine reading comes back: **the same rule numbers, the same ADR numbers and the
+> same round number are already taken.**
+>
+> **Written before a single line of this reading is touched**, on **2026-11-16**, from
+> `HEAD` = **`a74d641`**, clean tree, capacity **69,27**.
+>
+> Numbering: `D99-E*` for the engine reading, so that no row of Part I or Part II is renumbered.
+
+## 15 · Summary of this part
+
+**Nine disagreements, and one of them is not a disagreement but a blocker.** The prompt's own T2
+requires this inventory — *"el inventario de lo que ya exista de un lanzamiento anterior de este
+prompt: `rounds/v99/`, `examples/*v99*`, `docs/adr/023*/`, y si se **reutiliza** o se **reasigna**,
+fila por fila"* — and its own §5.4 of the *language* reading says the two rounds must not be mixed.
+
+| # | what | the prompt says | the tree says | class |
+| ---: | --- | --- | --- | --- |
+| **D99-E1** | **the round number** | round 99, the engine | `rounds/v99/` holds the **language** round: 88 tickets, 10 phases, 0 generations, phases 0 and 1 closed at `a74d641` | **collision (the round)** |
+| **D99-E2** | **R180 to R183** | backend declarado · presupuesto reincidente · instrumento del veredicto · ahorro de trama | **already implemented for the language**: the control opens what exists · the lot declares its size · the check moves with the translation · a translation is not a rewrite | **collision (four rule numbers)** |
+| **D99-E3** | **the ADR numbers** | 0238 backend · 0239 presupuesto devuelto · 0240 presupuesto reincidente · 0241 el ítem de velocidad | `0238-the-control-opens-what-exists.md`, `0239-a-lot-declares-its-size.md`, `0240-the-check-moves-with-the-translation.md`, `0241-a-translation-is-not-a-rewrite.md` **exist and are cited** | **collision (four ADR numbers)** |
+| **D99-E4** | **the gate steps** | **157** today, **162** after the five rules | **161** today (`156` without Rust). The language round already took 157 → 161 | **count** |
+| **D99-E5** | **the census and the ADRs** | 993 documents · 232 ADRs | **1001** documents · **236** ADRs | **count** |
+| **D99-E6** | **the generation budget** | **840** declared, 520 pending at open | the budget document in the tree declares **0** and retires the **520**: it is the language round's `presupuesto-v99.md` | **collision (the budget)** |
+| **D99-E7** | **H1's remedy** | *"se recompila con GPU"* (T11), as a ticket | **the CUDA toolkit is not installed**: `nvcc` is not on `PATH` and `C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA` does not exist. Installing it is a **multi-gigabyte machine mutation**, not a ticket | **blocker (machine, not tree)** |
+| **D99-E8** | the thirteen figures of §3.1 | capacity 69,27 · version 4.3.16 · 1420/967 · 140 tasks · R179 | **all reproduce**; only the file counts moved, and they moved because the language round added documents | **confirmed** |
+| **D99-E9** | the two findings H1 and H3 | GPU present and the binary compiled without it; the codec written and not on the wire | **both confirmed, exactly**, and both were already published in Part I §2 and §3 | **confirmed** |
+
+**D99-E7 is the one that decides the session.** H1's premise is true and its remedy is a machine
+mutation: a CUDA toolkit download in the gigabytes and a full `llama.cpp` recompile. That is not
+something an agent does to a machine unasked, and the round's own §12 step 3 expects the engine to be
+*"no hay motor escuchando (esperado al abrir)"* — which is exactly what the tree shows.
+
+## 16 · D99-E1 · the round number, and what "el prompt 100" means
+
+The language prompt said, in its own §0.3 and again in §3.7:
+
+```text
+La deuda de idioma NO se paga aquí: el prompt 100 es el transitorio de traducción completa.
+```
+
+And this prompt says the same thing from the other side:
+
+```text
+**La deuda de idioma NO se paga aquí: el prompt 100 es el transitorio de traducción completa.**
+```
+
+**Both prompts agree that the language work belongs to round 100.** But the tree has it in **round
+99**, because that is the prompt it was executed from, and it is committed:
+
+```text
+$ python scripts/estado-ronda.py --ronda 99
+RONDA 99 · SIGUIENTE FASE: 2 · tickets T18-T26
+base v4.3.16 · progreso 17/88 · commits 1/10
+fases cerradas: 0 (8 tk) · 1 (9 tk)
+```
+
+| what exists | where | its figures |
+| --- | --- | --- |
+| `rounds/v99/ledger.json` | the language round | 88 tickets · 10 phases · **0 generations** · phases 0–1 closed |
+| `examples/idioma-v99.json` | the census | 1013 measured · 942 above threshold · 377,2 h |
+| `examples/alcance-idioma-v99.json` | the reach of the control | R170 opens 1 · R178 opens 1013 |
+| `examples/lotes-v99.json` | the seven lots | 1210 documents · 1 278 589 words declared |
+| `examples/predicciones-v99b.json` | the sealed predictions | sha256 `72286ec0…` |
+| `examples/throughput-estado-v99.json` | the governing throughput | **0,4136 · margin 1,1728** |
+| `examples/motor-v99.json` | the engine probe | `--list-devices` → `(none)` · 6 113 MiB |
+| `docs/operations/presupuesto-v99.md` | the budget | **0 declared · 520 retired · pending 520** |
+
+**Two readings, and only one of them does not destroy committed work:**
+
+- **Reading A — reassign: this engine round takes 99 and the language round becomes 100.** It is what
+  both prompts literally say. It requires moving `rounds/v99/` → `rounds/v100/`, renaming **seven**
+  `examples/*-v99.json`, and re-citing every artifact reference inside the language documents. And it
+  **cannot rename the four ADRs**, because their numbers are cited in `docs/adr/README.md`, in
+  `docs/verify.md` steps 158–161, and in the closure records — and R123 forbids rewriting a dated
+  document to change what it says.
+- **Reading B — append: the language round keeps 99 and its numbers, and this engine round gets a
+  number of its own.** Nothing committed is moved, nothing is renamed, and no citation breaks.
+
+**The round takes Reading B, and says so here rather than discovering it at the first commit.** The
+concrete consequence is §17 and §18 below: **this reading's rules are R184 to R188 and its ADRs start
+at 0242**, and the step count starts from 161.
+
+**This is not a preference, it is the only option that keeps R123 intact.** Reassigning the ADR numbers
+would mean editing four ADRs that four other documents cite by number — the exact defect R123 exists to
+prevent.
+
+## 17 · D99-E2 and D99-E3 · the four rule numbers and the four ADR numbers that are taken
+
+| the prompt wants | the tree has it as | so this reading uses |
+| --- | --- | --- |
+| **R180** · toda cifra de velocidad declara su backend | `regla 180 · el control abre lo que el repo tiene` | **R184** |
+| **R181** · un presupuesto devuelto dos veces | `regla 181 · el lote declara su tamano antes` | **R185** |
+| **R182** · el veredicto nombra su instrumento | `regla 182 · el check se toca en el mismo commit` | **R186** |
+| **R183** · un ahorro contra la trama entera | `regla 183 · la traduccion no cambia una cifra` | **R187** |
+| **R184** · la puerta publica cuántas veces corrió | *free* | **R188** |
+| **ADR 0238** · the backend of a speed figure | `0238-the-control-opens-what-exists.md` | **0242** |
+| **ADR 0239** · the budget that was returned | `0239-a-lot-declares-its-size.md` | **0243** |
+| **ADR 0240** · the budget that cannot be declared again | `0240-the-check-moves-with-the-translation.md` | **0244** |
+| **ADR 0241** · the speed item and its backend | `0241-a-translation-is-not-a-rewrite.md` | **0245** |
+| **ADR 0242 to 0249** | *free* | **0246 to 0253** |
+
+**The substance of every rule is kept exactly as the prompt writes it.** What moves is the number, and
+the number moves because another rule with a different subject already holds it. A rule number is an
+address, not a claim; two rules cannot share one, and the one already committed and wired into the gate
+has the stronger claim.
+
+**This is the collision the prompt itself anticipated** — *"Dos versiones de este prompt pueden haber
+tocado los mismos números de ADR"* — and the inventory above is the answer it asked for.
+
+## 18 · D99-E4 · the steps start at 161, not 157
+
+The prompt's §3.1 says **157 / 152 / 150 / 145** today and **162 / 157 / 155 / 150** after its five
+rules. The tree says:
+
+```text
+$ python -c "import json;print(json.load(open('examples/metrics.json'))['verify_steps'])"
+161
+```
+
+**Four of the five steps already exist**: the language round added steps 158–161. Adding this
+reading's five rules takes the gate to **166 / 161 / 159 / 154**:
+
+```text
+166 − 5 = 161        (sin Rust)
+166 − 7 = 159        (sin Python)
+166 − 5 − 7 = 154    (sin las dos)
+```
+
+**The prompt's `162` is not wrong — it was written against a tree that had not yet gained the language
+round.** Publishing 162 here would be a figure invented in the output the operator reads, which is the
+defect `count-tests.sh` exists to abort on.
+
+## 19 · D99-E5 · the two counts that moved because the language round added documents
+
+| figure | the prompt | the tree | why |
+| --- | ---: | ---: | --- |
+| documents (`docs/**/*.md`) | 993 | **1001** | the language round wrote its closure record, its four ADRs, its budget and its disagreement |
+| ADRs | 232 | **236** | four ADRs 0238–0241 |
+
+**This is the same movement Part II §11 recorded, one phase further on**, and it is published the same
+way: the prompt's number is a dated reading, the tree's number is today's, and the tree wins.
+
+## 20 · D99-E6 · the budget document in the tree declares zero, not 840
+
+This reading declares **840 generations** and wants `docs/operations/presupuesto-v99.md` to say so. The
+file in the tree says:
+
+| qué | al abrir | al cerrar |
+| --- | ---: | ---: |
+| declaradas | 0 | 0 |
+| ejecutadas | 0 | 0 |
+| retiradas | 0 | 520 |
+| pendiente | 520 | **0** |
+
+**Both cannot be true of one document.** And the two claims are not even about the same thing: the
+language round's budget says *"translating does not call a model"*, and this reading's says *"840
+generations to calibrate, measure and compare"*.
+
+**Reading B's consequence**: this round writes **`docs/operations/presupuesto-v100.md`**, its own
+document, and **leaves `presupuesto-v99.md` alone** — it is the language round's, it is committed, and
+R123 forbids rewriting it to say something else.
+
+**And the debt of 520 stays where it is until the engine actually runs.** `check-presupuesto-v99.py
+--cierre` fails while anything is pending, which is the correct state until T27 of this reading closes
+it. Publishing `pendiente: 0` before executing a single generation would be the exact defect R181 was
+written against.
+
+## 21 · D99-E7 · the blocker: H1's remedy is a machine mutation, not a ticket
+
+**H1 is true, and Part I already proved it:**
+
+```text
+$ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU, 6113 MiB
+
+$ "C:/hecate-engines/llama.cpp/build/bin/llama-server.exe" --list-devices
+Available devices:
+  (none)
+```
+
+**The remedy T10 and T11 describe is not available on this machine as it stands:**
+
+```text
+$ nvcc --version
+nvcc: no se reconoce como un comando
+
+$ Test-Path 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA'
+False
+```
+
+**What T11 actually requires**, in order:
+
+1. Download and install the **CUDA Toolkit** — several gigabytes, a system-wide install, a driver-adjacent
+   component. Not a `pip install`.
+2. Reconfigure `llama.cpp` with `-DGGML_CUDA=ON` and the `-D_WIN32_WINNT=0x0A00` flags T11 names.
+3. Recompile — the full build, tens of minutes.
+4. Only then can T12 (`--n-gpu-layers 99 --log-verbose`) prove the layers reached the GPU.
+
+**The first step is a machine mutation with an unattended installer, and it is not mine to make.**
+The prompt's §12 step 3 checks the engine is *not* listening *"esperado al abrir"* — and it is not — but
+nothing in the prompt authorises installing a toolkit on the operator's machine.
+
+**So this reading stops at T10 and publishes the blocker**, the same way R10 demands hardware be
+documented and not simulated:
+
+- **`bloqueado` is not a legal ticket state** (R131 lists the five forbidden states). Each ticket that
+  depends on the toolkit closes **`falsado` with its table** — the measurement that says the toolkit is
+  absent, with the literal command — or **`propuesta_con_ADR`** with its five fields and the literal
+  installer command.
+- **It is not `bloqueado por hardware`** (D99-1 of Part I): the hardware exists and is idle. What is
+  missing is software, and software can be installed — by someone who owns the machine, on purpose.
+
+## 22 · D99-E8 and D99-E9 · what does reproduce
+
+**Thirteen of thirteen figures reproduce**, with the two file counts moved as §19 records:
+
+| # | figure | prompt | tree |
+| ---: | --- | ---: | ---: |
+| 1 | `Cargo.toml` version | 4.3.16 | **4.3.16** |
+| 2 | next version | 4.4.0 | **4.4.0** |
+| 3 | control-plane crates | 10 | **10** |
+| 4 | Rust tests | 1 420 | **1 420** |
+| 5 | Python tests | 967 | **967** |
+| 6 | gate steps | 157 | **161** (see §18) |
+| 7 | the other three | 152 / 150 / 145 | **156 / 154 / 149** |
+| 8 | documents | 993 | **1001** |
+| 9 | ADRs | 232 | **236** |
+| 10 | bench tasks | 140 | **140** |
+| 11 | last rule | R179 | **R183** |
+| 12 | capacity | 69,27 | **69,27** |
+| 13 | Δ system | −2,38 | **−2,38** |
+
+**And the two findings reproduce exactly**, without re-measuring them a third time (R14):
+
+- **H1**: the GPU is present (6 113 MiB) and the binary answers `Available devices: (none)`. Confirmed
+  in Part I §2 with both probes.
+- **H3**: `proto/hecate.proto:114` declares `float32`, and every call site of `quantize` outside its
+  definition is inside `kv_cache.rs`'s own tests — **zero calls from the request path**. Confirmed in
+  Part I §3.
+
+## 23 · What this part does not change
+
+- **Nothing committed by the language round moves.** No rename, no renumber, no rewrite of a dated
+  document. The four ADRs 0238–0241 keep their numbers because four other documents cite them.
+- **Capacity stays 69,27** and R38 stays 70,92. This part moves no figure.
+- **The 520 pending stay pending** until a generation actually executes. A budget that publishes
+  `pendiente: 0` without running anything is the defect R181 exists to forbid.
+- **The blocker is published, not simulated** (R10). The CUDA toolkit is absent; the hardware is not.
+
+## 24 · The commands of this part
+
+```bash
+# D99-E1: what the language round left
+python scripts/estado-ronda.py --ronda 99
+ls rounds/v99 examples/*v99* docs/adr/023[89]* docs/adr/024[01]*
+
+# D99-E2 and D99-E3: the numbers that are taken
+grep -n 'regla 18[0-3] ·' scripts/check-rules.py
+grep -c 'section "' scripts/verify.sh
+
+# D99-E4 and D99-E5: the counts
+python -c "import json;m=json.load(open('examples/metrics.json'));print(m['verify_steps'],m['docs_count'],m['adr_count'])"
+
+# D99-E6: the budget the tree declares
+python scripts/check-presupuesto-v99.py
+
+# D99-E7: the blocker, with its literal commands
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+"C:/hecate-engines/llama.cpp/build/bin/llama-server.exe" --list-devices
+nvcc --version
+Test-Path 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA'
+```
