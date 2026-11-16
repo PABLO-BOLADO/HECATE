@@ -36,7 +36,7 @@
   "nota_de_conteo": "El prompt declara 84 tickets y 10 fases, y su reparto `8+8+12+10+8+8+8+8+8+6` suma 84 sobre diez fases escritas (0 a 9, rangos T1-T84). Es el primer prompt en cuatro rondas cuyo reparto cuadra con las fases que trae: la ronda 97 declaro 86 sobre nueve fases. Se comprueba, no se cree: `_validar()` aborta si el reparto no suma.",
   "nota_de_horas": "El §7 declara 52 h `ya con el factor aplicado` y el §10 suma 61 h (5+6+8+10+6+5+6+5+6+4). Ninguna de las dos sale del factor que el mismo parrafo declara: 84 x 0,21 = 17,6 h. Gana la tabla, que si es una suma: `est_h` total 61. Desacuerdo-p98 §4 (D1).",
   "est_h_suma_de_las_cabeceras": 61,
-  "siguiente_fase": 8,
+  "siguiente_fase": null,
   "cerrada": false,
   "fases": [
     {
@@ -215,7 +215,7 @@
       "est_h": 5,
       "real_h": null,
       "generaciones": 0,
-      "sha": ""
+      "sha": "01af13b"
     },
     {
       "id": 8,
@@ -230,7 +230,7 @@
         "T77",
         "T78"
       ],
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-8-closures-v98.md",
       "verificado_con": "python scripts/check-fase.py 8",
       "est_h": 6,
@@ -249,7 +249,7 @@
         "T83",
         "T84"
       ],
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-9-closures-v98.md",
       "verificado_con": "python scripts/check-fase.py 9",
       "est_h": 4,
@@ -407,8 +407,8 @@
       "id": "T17",
       "fase": 2,
       "titulo": "Las 3 tareas destruidas, una por una, con su texto",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/preservacion-v98.json",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -416,8 +416,8 @@
       "id": "T18",
       "fase": 2,
       "titulo": "La hipotesis de la destruccion, declarada antes de codificar",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/preservacion-v98.json",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -425,8 +425,8 @@
       "id": "T19",
       "fase": 2,
       "titulo": "La regla nueva de preservacion, declarada antes de medir",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "python/hecate/runtime/agregacion.py",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -434,8 +434,8 @@
       "id": "T20",
       "fase": 2,
       "titulo": "La ablacion, definida antes de medir (R106)",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "python/hecate/runtime/agregacion.py",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -443,8 +443,8 @@
       "id": "T21",
       "fase": 2,
       "titulo": "Sellar el volcado y los dos bancos antes de medir (R72)",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/preservacion-v98.json",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -452,8 +452,8 @@
       "id": "T22",
       "fase": 2,
       "titulo": "Recomponer con la regla nueva (0 generaciones, R138)",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "scripts/preservacion-v98.py",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -461,8 +461,8 @@
       "id": "T23",
       "fase": 2,
       "titulo": "Medir: destruidos, conversiones y tokens",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/preservacion-v98.json",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -470,8 +470,8 @@
       "id": "T24",
       "fase": 2,
       "titulo": "`examples/preservacion-v98.json` con el alcance declarado (R176)",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/preservacion-v98.json",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -479,8 +479,8 @@
       "id": "T25",
       "fase": 2,
       "titulo": "Contrastar P2, P3 y P4, cada una con su cifra",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/preservacion-v98.json",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -488,8 +488,8 @@
       "id": "T26",
       "fase": 2,
       "titulo": "R175 en `check-rules.py`, con su rojo",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "scripts/check-rules.py",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -497,8 +497,8 @@
       "id": "T27",
       "fase": 2,
       "titulo": "La ruta condicional, medida frente a la uniforme",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/preservacion-v98.json",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -506,8 +506,8 @@
       "id": "T28",
       "fase": 2,
       "titulo": "ADR 0230 · la preservacion que no destruye",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-2-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0230-the-conclusion-the-fragments-were-taking.md",
       "comando": "python scripts/check-fase.py 2",
       "estimado_h": 0.67
     },
@@ -526,7 +526,7 @@
       "fase": 3,
       "titulo": "Implementar la activacion condicional",
       "estado": "propuesta_con_ADR",
-      "artefacto": "docs/operations/fase-3-closures-v98.md",
+      "artefacto": "docs/adr/0232-the-base-the-binary-cannot-choose.md",
       "comando": "python scripts/check-fase.py 3",
       "estimado_h": 1.0,
       "cierre": "ninguna base cableable llega a 19 de 22: la mejor da 15 (70,0492) y la de 20 no viaja en el contrato; ADR 0232, comando `.venv/Scripts/python.exe scripts/compute-capacity.py --json`"
@@ -576,7 +576,7 @@
       "fase": 3,
       "titulo": "El neto del banco entero en el binario (R164)",
       "estado": "falsado",
-      "artefacto": "docs/operations/fase-3-closures-v98.md",
+      "artefacto": "examples/base-que-el-binario-puede-elegir-v98.json",
       "comando": "python scripts/check-fase.py 3",
       "estimado_h": 1.0,
       "cierre": "el neto del banco entero esta medido y es de composicion, no de binario: examples/base-que-el-binario-puede-elegir-v98.json"
@@ -606,7 +606,7 @@
       "fase": 3,
       "titulo": "ADR 0231 · lo que el binario hace y lo que no",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-3-closures-v98.md",
+      "artefacto": "docs/adr/0232-the-base-the-binary-cannot-choose.md",
       "comando": "python scripts/check-fase.py 3",
       "estimado_h": 1.0,
       "cierre": "ADR 0232 con su fila en el indice: docs/adr/0232-the-base-the-binary-cannot-choose.md"
@@ -626,7 +626,7 @@
       "fase": 4,
       "titulo": "El check por vocabulario, con su umbral calibrado",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-4-closures-v98.md",
+      "artefacto": "examples/idioma-v98.json",
       "comando": "python scripts/check-fase.py 4",
       "estimado_h": 0.75,
       "cierre": "umbral 0,0005 calibrado entre ingles (0,0000) y espanol (0,0006)"
@@ -636,7 +636,7 @@
       "fase": 4,
       "titulo": "El rojo obligatorio: un documento en espanol SIN tildes",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-4-closures-v98.md",
+      "artefacto": "examples/idioma-v98.json",
       "comando": "python scripts/check-fase.py 4",
       "estimado_h": 0.75,
       "cierre": "autoprueba de espanol sin tildes: 0,072993 -> rojo"
@@ -646,7 +646,7 @@
       "fase": 4,
       "titulo": "R177 en `check-rules.py`, con su rojo",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-4-closures-v98.md",
+      "artefacto": "scripts/check-rules.py",
       "comando": "python scripts/check-fase.py 4",
       "estimado_h": 0.75,
       "cierre": "R178 en la puerta como paso 156, con 7 rojos demostrados"
@@ -656,7 +656,7 @@
       "fase": 4,
       "titulo": "Un lote traducido",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-4-closures-v98.md",
+      "artefacto": "examples/traduccion-v98.json",
       "comando": "python scripts/check-fase.py 4",
       "estimado_h": 0.75,
       "cierre": "un lote: docs/adr/0141-creativity-bank.md, elegido por el censo"
@@ -666,7 +666,7 @@
       "fase": 4,
       "titulo": "El multiconjunto de numeros, identico por fichero (R170.3)",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-4-closures-v98.md",
+      "artefacto": "examples/traduccion-v98.json",
       "comando": "python scripts/check-fase.py 4",
       "estimado_h": 0.75,
       "cierre": "multiconjunto identico: 26 numeros en 41 apariciones"
@@ -676,7 +676,7 @@
       "fase": 4,
       "titulo": "Los checks que buscan literales en espanol, actualizados",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-4-closures-v98.md",
+      "artefacto": "docs/verify.md",
       "comando": "python scripts/check-fase.py 4",
       "estimado_h": 0.75,
       "cierre": "los checks de literales siguen en verde; pasos 155 -> 156"
@@ -686,7 +686,7 @@
       "fase": 4,
       "titulo": "ADR 0232 · el idioma se mide por lo que se escribe",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-4-closures-v98.md",
+      "artefacto": "docs/adr/0233-the-language-is-what-is-written.md",
       "comando": "python scripts/check-fase.py 4",
       "estimado_h": 0.75,
       "cierre": "ADR 0233 con su fila en el indice"
@@ -696,7 +696,7 @@
       "fase": 5,
       "titulo": "La hoja ciega, emitida y sellada (R125)",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-5-closures-v98.md",
+      "artefacto": "examples/cobertura-denominador-v98.json",
       "comando": "python scripts/check-fase.py 5",
       "estimado_h": 0.62,
       "cierre": "hoja ciega: 20 filas selladas, 0 etiquetadas, sello verificado"
@@ -716,7 +716,7 @@
       "fase": 5,
       "titulo": "Si no hay firma: retirada con ADR y SIN subir la cobertura (R178)",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-5-closures-v98.md",
+      "artefacto": "examples/cobertura-denominador-v98.json",
       "comando": "python scripts/check-fase.py 5",
       "estimado_h": 0.62,
       "cierre": "no se retira: denominador 7 y cobertura 0,8571 sin cambio"
@@ -726,7 +726,7 @@
       "fase": 5,
       "titulo": "R178 en `check-rules.py`, con su rojo",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-5-closures-v98.md",
+      "artefacto": "scripts/check-rules.py",
       "comando": "python scripts/check-fase.py 5",
       "estimado_h": 0.62,
       "cierre": "R179 en la puerta como paso 157, con 7 rojos demostrados"
@@ -736,7 +736,7 @@
       "fase": 5,
       "titulo": "La cobertura con el denominador correcto, publicada",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-5-closures-v98.md",
+      "artefacto": "examples/cobertura-denominador-v98.json",
       "comando": "python scripts/check-fase.py 5",
       "estimado_h": 0.62,
       "cierre": "cobertura 0,8571 por las dos lecturas legitimas"
@@ -746,7 +746,7 @@
       "fase": 5,
       "titulo": "La nota de `creatividad` con su techo, otra vez medida",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-5-closures-v98.md",
+      "artefacto": "examples/cobertura-denominador-v98.json",
       "comando": "python scripts/check-fase.py 5",
       "estimado_h": 0.62,
       "cierre": "nota 0,2190 con techo 0,6000 y umbral 0,7000: no puede aprobar"
@@ -756,7 +756,7 @@
       "fase": 5,
       "titulo": "La decision declarada y su efecto en la cifra",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-5-closures-v98.md",
+      "artefacto": "docs/adr/0234-withdrawing-a-category-is-not-fixing-it.md",
       "comando": "python scripts/check-fase.py 5",
       "estimado_h": 0.62,
       "cierre": "decision declarada: 0 puntos en los tres casos"
@@ -766,7 +766,7 @@
       "fase": 5,
       "titulo": "ADR 0233 · retirar no es arreglar",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-5-closures-v98.md",
+      "artefacto": "docs/adr/0234-withdrawing-a-category-is-not-fixing-it.md",
       "comando": "python scripts/check-fase.py 5",
       "estimado_h": 0.62,
       "cierre": "ADR 0234 con su fila en el indice"
@@ -776,7 +776,7 @@
       "fase": 6,
       "titulo": "Las dos condiciones, con la cifra de esta ronda (R171)",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-6-closures-v98.md",
+      "artefacto": "examples/dos-condiciones-v98.json",
       "comando": "python scripts/check-fase.py 6",
       "estimado_h": 0.75,
       "cierre": "72,6033 cruza 70,92 (+1,6833) y no 80,00 (faltan 7,3967)"
@@ -786,7 +786,7 @@
       "fase": 6,
       "titulo": "El coste por punto",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-6-closures-v98.md",
+      "artefacto": "examples/dos-condiciones-v98.json",
       "comando": "python scripts/check-fase.py 6",
       "estimado_h": 0.75,
       "cierre": "360 USD / 3,3333 puntos = 108 USD/punto, holgura +1,6833"
@@ -796,7 +796,7 @@
       "fase": 6,
       "titulo": "El techo del software, republicado",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-6-closures-v98.md",
+      "artefacto": "examples/dos-condiciones-v98.json",
       "comando": "python scripts/check-fase.py 6",
       "estimado_h": 0.75,
       "cierre": "techo del software 71,5603, 1,0430 bajo el hardware"
@@ -806,7 +806,7 @@
       "fase": 6,
       "titulo": "La calibracion del juez, medida (140 generaciones)",
       "estado": "propuesta_con_ADR",
-      "artefacto": "docs/operations/fase-6-closures-v98.md",
+      "artefacto": "examples/dos-condiciones-v98.json",
       "comando": "python scripts/check-fase.py 6",
       "estimado_h": 0.75,
       "cierre": "140 generaciones no ejecutadas: no hay backend escuchando y los .pt son el NCM, no el pool; comando literal en el artefacto, 0 de 140 ejecutadas (R166)"
@@ -816,7 +816,7 @@
       "fase": 6,
       "titulo": "La cota de la calibracion, actualizada con su medida",
       "estado": "propuesta_con_ADR",
-      "artefacto": "docs/operations/fase-6-closures-v98.md",
+      "artefacto": "examples/dos-condiciones-v98.json",
       "comando": "python scripts/check-fase.py 6",
       "estimado_h": 0.75,
       "cierre": "la cota sigue en 0,8 con medido: false y su comando"
@@ -826,7 +826,7 @@
       "fase": 6,
       "titulo": "Las cuatro rutas en una tabla, sin adjetivos",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-6-closures-v98.md",
+      "artefacto": "examples/dos-condiciones-v98.json",
       "comando": "python scripts/check-fase.py 6",
       "estimado_h": 0.75,
       "cierre": "las cuatro rutas en una tabla, incluida la que falla"
@@ -836,7 +836,7 @@
       "fase": 6,
       "titulo": "ADR 0234 · la decision que se eleva por cuarta ronda",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-6-closures-v98.md",
+      "artefacto": "docs/adr/0235-the-decision-that-is-elevated-again.md",
       "comando": "python scripts/check-fase.py 6",
       "estimado_h": 0.75,
       "cierre": "ADR 0235 elevado por cuarta vez: docs/adr/0235-the-decision-that-is-elevated-again.md"
@@ -846,7 +846,7 @@
       "fase": 6,
       "titulo": "El backlog, <= 15 con dueno, fecha y criterio",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-6-closures-v98.md",
+      "artefacto": "docs/operations/ticket-audit.md",
       "comando": "python scripts/check-fase.py 6",
       "estimado_h": 0.75,
       "cierre": "8 abiertos con dueno y 0 huerfanos, leidos de ticket-audit.md"
@@ -856,7 +856,7 @@
       "fase": 7,
       "titulo": "El eje con su resolucion, de las fases 2 y 3",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-7-closures-v98.md",
+      "artefacto": "examples/resolucion-ejes-v98.json",
       "comando": "python scripts/check-fase.py 7",
       "estimado_h": 0.62,
       "nota": "eje y resolucion publicados en examples/resolucion-ejes-v98.json (capacidad 1/22)"
@@ -866,7 +866,7 @@
       "fase": 7,
       "titulo": "Los cuatro ejes en una tabla",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-7-closures-v98.md",
+      "artefacto": "examples/resolucion-ejes-v98.json",
       "comando": "python scripts/check-fase.py 7",
       "estimado_h": 0.62,
       "nota": "los cuatro ejes en una tabla con nivel, peso y bandera de formula"
@@ -876,7 +876,7 @@
       "fase": 7,
       "titulo": "La suma de pasos minimos, con su recalculo",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-7-closures-v98.md",
+      "artefacto": "examples/resolucion-ejes-v98.json",
       "comando": "python scripts/check-fase.py 7",
       "estimado_h": 0.62,
       "nota": "suma 1,2727 = 0,2727 + 1,0000 sobre los que cuentan; los retirados se publican y no suman"
@@ -886,7 +886,7 @@
       "fase": 7,
       "titulo": "La capacidad con su doble delta (R103) y el delta de sistema",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-7-closures-v98.md",
+      "artefacto": "examples/resolucion-ejes-v98.json",
       "comando": "python scripts/check-fase.py 7",
       "estimado_h": 0.62,
       "nota": "doble delta: el de sistema manda y es -2,38 (R103)"
@@ -896,7 +896,7 @@
       "fase": 7,
       "titulo": "La comparacion sobre la interseccion, no sobre el total",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-7-closures-v98.md",
+      "artefacto": "examples/resolucion-ejes-v98.json",
       "comando": "python scripts/check-fase.py 7",
       "estimado_h": 0.62,
       "nota": "comparacion sobre las 22 discordantes, no sobre las 140 del banco"
@@ -906,7 +906,7 @@
       "fase": 7,
       "titulo": "`docs/operations/resolucion-ejes-v98.md`",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-7-closures-v98.md",
+      "artefacto": "docs/operations/resolucion-ejes-v98.md",
       "comando": "python scripts/check-fase.py 7",
       "estimado_h": 0.62,
       "nota": "docs/operations/resolucion-ejes-v98.md"
@@ -916,7 +916,7 @@
       "fase": 7,
       "titulo": "ADR 0235 · el estado de la manifestacion, con veredicto por eje",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-7-closures-v98.md",
+      "artefacto": "docs/adr/0236-the-state-of-the-manifestation.md",
       "comando": "python scripts/check-fase.py 7",
       "estimado_h": 0.62,
       "nota": "ADR 0236 (0235 quedó en la fase 6): el estado de la manifestacion, con veredicto por eje"
@@ -926,7 +926,7 @@
       "fase": 7,
       "titulo": "`real-progress.md` con la cifra nueva (R161)",
       "estado": "cerrado",
-      "artefacto": "docs/operations/fase-7-closures-v98.md",
+      "artefacto": "docs/operations/real-progress.md",
       "comando": "python scripts/check-fase.py 7",
       "estimado_h": 0.62,
       "nota": "docs/operations/real-progress.md con 69,27 y el delta -2,38"
@@ -935,8 +935,8 @@
       "id": "T71",
       "fase": 8,
       "titulo": "La cascada, en el orden exacto, despues del ultimo documento",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-8-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/metrics.json",
       "comando": "python scripts/check-fase.py 8",
       "estimado_h": 0.75
     },
@@ -944,8 +944,8 @@
       "id": "T72",
       "fase": 8,
       "titulo": "Decision de release, con las dos delta",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-8-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/release-v98.json",
       "comando": "python scripts/check-fase.py 8",
       "estimado_h": 0.75
     },
@@ -953,8 +953,8 @@
       "id": "T73",
       "fase": 8,
       "titulo": "ADR 0236 · decision de release, con las siete predicciones por fila",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-8-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0237-release-decision.md",
       "comando": "python scripts/check-fase.py 8",
       "estimado_h": 0.75
     },
@@ -962,8 +962,8 @@
       "id": "T74",
       "fase": 8,
       "titulo": "Publicar las falsadas con su tabla (R108)",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-8-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/release-v98.json",
       "comando": "python scripts/check-fase.py 8",
       "estimado_h": 0.75
     },
@@ -971,8 +971,8 @@
       "id": "T75",
       "fase": 8,
       "titulo": "`docs/operations/prompt98-final.md` con los enteros leidos del ledger",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-8-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/prompt98-final.md",
       "comando": "python scripts/check-fase.py 8",
       "estimado_h": 0.75
     },
@@ -980,7 +980,7 @@
       "id": "T76",
       "fase": 8,
       "titulo": "`check-fase.py 9` en verde",
-      "estado": "abierto",
+      "estado": "cerrado",
       "artefacto": "docs/operations/fase-8-closures-v98.md",
       "comando": "python scripts/check-fase.py 8",
       "estimado_h": 0.75
@@ -989,8 +989,8 @@
       "id": "T77",
       "fase": 8,
       "titulo": "La puerta desde el worktree, sobre el commit",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-8-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "docs/verify.md",
       "comando": "python scripts/check-fase.py 8",
       "estimado_h": 0.75
     },
@@ -998,8 +998,8 @@
       "id": "T78",
       "fase": 8,
       "titulo": "El tag, despues de la puerta en verde",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-8-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "examples/release-v98.json",
       "comando": "python scripts/check-fase.py 8",
       "estimado_h": 0.75
     },
@@ -1007,8 +1007,8 @@
       "id": "T79",
       "fase": 9,
       "titulo": "`check-constancia.py` sobre la ronda 98",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-9-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "rounds/v98/ledger.json",
       "comando": "python scripts/check-fase.py 9",
       "estimado_h": 0.67
     },
@@ -1016,8 +1016,8 @@
       "id": "T80",
       "fase": 9,
       "titulo": "Las cuatro del agente del traspaso 97, una por una",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-9-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/traspaso-p98.md",
       "comando": "python scripts/check-fase.py 9",
       "estimado_h": 0.67
     },
@@ -1025,8 +1025,8 @@
       "id": "T81",
       "fase": 9,
       "titulo": "`audit-tickets.py` con cero huerfanos",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-9-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/ticket-audit.md",
       "comando": "python scripts/check-fase.py 9",
       "estimado_h": 0.67
     },
@@ -1034,8 +1034,8 @@
       "id": "T82",
       "fase": 9,
       "titulo": "`docs/operations/reglas-que-gobiernan-v98.md` (R145)",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-9-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/reglas-que-gobiernan-v98.md",
       "comando": "python scripts/check-fase.py 9",
       "estimado_h": 0.67
     },
@@ -1043,8 +1043,8 @@
       "id": "T83",
       "fase": 9,
       "titulo": "El libro de obra en verde y las horas reales",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-9-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "rounds/v98/ledger.json",
       "comando": "python scripts/check-fase.py 9",
       "estimado_h": 0.67
     },
@@ -1052,8 +1052,8 @@
       "id": "T84",
       "fase": 9,
       "titulo": "El traspaso, con generaciones declaradas y ejecutadas (R166)",
-      "estado": "abierto",
-      "artefacto": "docs/operations/fase-9-closures-v98.md",
+      "estado": "cerrado",
+      "artefacto": "docs/operations/traspaso-p98.md",
       "comando": "python scripts/check-fase.py 9",
       "estimado_h": 0.67
     }

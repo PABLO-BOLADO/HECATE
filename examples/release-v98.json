@@ -1,0 +1,104 @@
+{
+  "generado_por": "scripts/release-v98.py",
+  "ronda": 98,
+  "regla": "R38 (capacidad >= +2,00 o no hay minor), R103 (dos deltas), R108 (lo falsado con tabla), R166 (generaciones devueltas)",
+  "capacidad_al_abrir": 69.27,
+  "capacidad_al_cerrar": 69.27,
+  "delta_frente_al_release_anterior": 0.0,
+  "delta_frente_a_la_base_de_r38": 0.35,
+  "delta_de_sistema_vs_v4_1_0": -2.38,
+  "delta_de_definicion": 6.91,
+  "capacidad_con_umbrales_base": 62.36,
+  "cual_delta_cuenta": "el de sistema: los otros comparan contra definiciones distintas de la formula (R103)",
+  "base_de_r38": 68.92,
+  "objetivo": 70.92,
+  "falta": 1.65,
+  "se_emite_minor": false,
+  "version_emitida": "4.3.16",
+  "predicciones": [
+    {
+      "id": "P1",
+      "que": "el coste condicional es 47,80 ± 1,5 tok y `delta_tok` = -0,1995 ± 0,02",
+      "criterio": "fuera de banda -> la fraccion de tareas que pagan no es 22/140 y H1 se retira",
+      "medido": "54.028 tok y -0.3081 de delta (lectura incremental sobre el instrumento)",
+      "dentro_de_banda": false,
+      "veredicto": "falsada",
+      "por_que": "la lectura consistente no da 47,797: da 54,028. La diferencia no es el mecanismo, es que el enunciado resta 298 palabras de 5 521,6 tokens y suma 1 468 palabras al resultado, dos unidades distintas que se compensan en parte. El alcance (22 de 140) se confirma; su cifra, no",
+      "donde": "examples/coste-con-alcance-v98.json"
+    },
+    {
+      "id": "P2",
+      "que": "los aciertos destruidos bajan de 3 a <= 2",
+      "criterio": "sigue en 3 -> no hay 18 de 22",
+      "medido": "0",
+      "dentro_de_banda": true,
+      "veredicto": "cumplida",
+      "donde": "examples/preservacion-v98.json",
+      "nota": "la regla que gobierna es `preservacion_con_marcador[marcar]` y su control negativo vuelve a destruir 3: la ganancia viene de que el juez pueda leer la conclusion de la base"
+    },
+    {
+      "id": "P3",
+      "que": "las conversiones se mantienen en >= 9 de 11",
+      "criterio": "< 8 -> se compra preservacion",
+      "medido": "9",
+      "dentro_de_banda": true,
+      "veredicto": "cumplida",
+      "donde": "examples/preservacion-v98.json",
+      "nota": "destruye 0 y crea 9: 20 de 22 sobre el banco"
+    },
+    {
+      "id": "P4",
+      "que": "el condicional cuesta <= +15 % sobre la ablacion",
+      "criterio": "> +100 % -> gana escribiendo mas",
+      "medido": "3.9463",
+      "dentro_de_banda": false,
+      "veredicto": "falsada",
+      "donde": "examples/preservacion-v98.json"
+    },
+    {
+      "id": "P5",
+      "que": "en el binario, el neto del banco entero es > 0 y >= 18 de 22",
+      "criterio": "<= 0 o < 18 -> se revierte y se publica (R151, R164)",
+      "medido": "15 de 22 con umbral 19; capacidad 70.0492",
+      "dentro_de_banda": false,
+      "veredicto": "falsada",
+      "por_que": "la composicion solo gana con una base elegida por la `confianza` declarada, y el contrato no la transporta: `CompletionResponse` y `PromptResponse` no tienen ese campo",
+      "donde": "examples/base-que-el-binario-puede-elegir-v98.json"
+    },
+    {
+      "id": "P6",
+      "que": "la capacidad cierra < 70,92 y no se emite `v4.4.0`",
+      "criterio": ">= 70,92 -> si hay minor y R38 se cumple",
+      "medido": "69.27",
+      "dentro_de_banda": true,
+      "veredicto": "cumplida",
+      "donde": "examples/decision-v98.json"
+    },
+    {
+      "id": "P7",
+      "que": "el check de idioma falla con un documento en espanol sin una sola tilde",
+      "criterio": "pasa -> R177 no esta implementado y se dice",
+      "medido": "autoprueba `autoprueba-espanol-sin-tildes`: ratio 0.072993 con 0.0 tildes por 100 palabras -> rojo",
+      "dentro_de_banda": true,
+      "veredicto": "cumplida",
+      "donde": "examples/idioma-v98.json"
+    }
+  ],
+  "cumplidas": 4,
+  "falsadas": 3,
+  "las_que_movian_la_cifra": {
+    "P1": "falsada: el alcance se confirma, su cifra no",
+    "P2": "cumplida: 0 destruidos",
+    "P5": "falsada: 15 de 22 en el binario, umbral 19",
+    "lectura": "las tres predicciones que podian mover la cifra cierran dos falsadas y una cumplida, y la cumplida no basta sola: el acierto destruido baja y la base cableable no convierte lo que hacia falta"
+  },
+  "techos": {
+    "software": 71.5603,
+    "hardware": 72.6033,
+    "el_software_cruza_r38": true,
+    "ganar_el_minor_no_gana_la_comparacion": 1.043
+  },
+  "generaciones_declaradas": 240,
+  "generaciones_ejecutadas": 0,
+  "nota_de_generaciones": "0 de 240: la calibracion (140) y el binario (60) cierran `propuesta_con_ADR` con su comando literal, y las 40 de margen no se tocan. R166: se devuelven, no se gastan"
+}

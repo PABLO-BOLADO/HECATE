@@ -7,6 +7,37 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.16] - 2026-11-16
+
+### El cerco se hizo bien y la pieza no estaba
+
+**Capacidad 69,27 → 69,27 (+0,00)** y **no hay minor**: R38 exige +2,00 de **sistema** y el delta de
+sistema sigue en **−2,38** ([ADR 0237](docs/adr/0237-release-decision.md)).
+
+La ronda atacó el defecto que dejó abierta la 97 —el coste de la composición se medía en 22 tareas y
+se aplicaba a las 140— y lo **corrigió**: el alcance es **22/140 = 0,1571** y el factor ya no se
+extrapola ([ADR 0236](docs/adr/0236-the-state-of-the-manifestation.md), R176). Lo que la corrección
+**no** compró es el cruce, y eso se publica con su tabla:
+
+- **P1 falsada.** Donde se esperaba 47,80 ± 1,5 tok la lectura que gobierna da **54,028**. La
+  diferencia no es el mecanismo: la cifra del enunciado restaba 298 *palabras* de 5 521,6 *tokens*.
+  El umbral con 18 de 22 es **51,03** y se llega a **54,028**: faltan **3 tokens**.
+- **P4 falsada.** ×3,9463 sobre la ablación: gana por escribir más y no se cablea (R164).
+- **P5 falsada.** **15 de 22** contra un umbral de **19**, porque la composición solo gana con una base
+  elegida por una `confianza` declarada que **el contrato no transporta** ([ADR 0232](docs/adr/0232-the-base-the-binary-cannot-choose.md)).
+
+**P2, P3, P6 y P7 sí se cumplieron**, y P2 no es pequeña: **0 aciertos destruidos**, contra los 3 de
+la ronda 97. El mecanismo dejó de perder lo que sus células acertaban; lo que no hizo fue ganar lo
+suficiente para pagar sus tokens.
+
+**Las cuatro rutas, sin adjetivos.** Software medido **69,27**. Mejor base cableable **70,0492**, 0,87
+corta. Techo del software **71,5603**, que cruza R38 y **queda 1,0430 por debajo del hardware**:
+**ganar el minor no gana la comparación**. Hardware **72,6033**, 360 USD, decisión del titular.
+
+**0 de 240 generaciones ejecutadas, y las 240 devueltas** con su causa (R166): la calibración y la
+medida en el binario necesitan un backend de inferencia que no está escuchando, y los `.pt` del
+repositorio son el **NCM**, no los modelos del pool.
+
 ## [4.3.15] - 2026-11-15
 
 ### La composición convierte, y se lo cobra en tokens
