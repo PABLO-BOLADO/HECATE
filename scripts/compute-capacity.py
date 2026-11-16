@@ -615,6 +615,35 @@ def throughput_en_tokens_por_segundo(tareas_por_s: float, tokens_por_tarea: floa
     return tareas_por_s * tokens_por_tarea
 
 
+def _artefacto_de_velocidad() -> tuple[Path, dict] | None:
+    """El artefacto de velocidad **de la ronda del silicio**, o `None` si no existe.
+
+    # Por que esto va antes que todo lo demas
+
+    Hasta la ronda 99, el item `throughput` se alimentaba del analisis de un banco medido en la
+    ronda 94 con un motor **CPU**, y el artefacto no decia que era CPU. Doce rondas publicaron una
+    cifra de velocidad sin decir sobre que se habia medido (R184, D99-S3).
+
+    La ronda del silicio mide el motor de frente: mismo modelo, mismas tareas, mismo contrato, en
+    CPU y en GPU, alternado. Cuando ese artefacto existe, **es** la fuente: describe el motor que se
+    ejecuta hoy, con su backend declarado, y las dos cifras que publica son las que el item cobra.
+    El banco de la ronda 94 sigue siendo la fuente del acierto y de la calidad, que es lo que mide;
+    deja de serlo de la velocidad, que no midio.
+
+    # Por que no se reescribe el artefacto viejo
+
+    R123: el artefacto superado se marca, no se borra. `calidad-banco-v94-analisis.json` sigue en el
+    arbol y sigue leyendose para todo lo que no es velocidad.
+    """
+    ruta = EJEMPLOS / "velocidad-v99.json"
+    if not ruta.is_file():
+        return None
+    try:
+        return ruta, json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
 def _artefacto_de_throughput() -> tuple[Path, dict] | None:
     """El artefacto de throughput **de la ronda vigente**, o `None` si no hay uno vigente.
 
@@ -1047,7 +1076,20 @@ def medida_del_contrato_vigente() -> dict[str, tuple[float, str]]:
     # El orden importa y se declara: **medicion de la ronda primero**. Un artefacto de throughput o
     # una conversion describen el banco viejo; el analisis de la ronda describe el que se ejecuta.
     medido = _artefacto_de_throughput()
-    if con["tokens_por_s_medido"] is not None:
+    velocidad = _artefacto_de_velocidad()
+    if velocidad is not None:
+        # La ronda del silicio mide el motor de frente, con su backend declarado (R184). Va antes
+        # que ninguna otra fuente porque es la unica que describe el motor que se ejecuta hoy y la
+        # unica que dice si corrio en CPU o en GPU.
+        ruta_vel, datos_vel = velocidad
+        bloque = datos_vel.get("cuda") or {}
+        thr_tokens = float(bloque.get("agregado_tokens_por_s") or 0.0)
+        fuente_thr = (
+            f"examples/{ruta_vel.name} -> {thr_tokens:.4f} tokens/s sobre "
+            f"{bloque.get('tokens')} tokens en {bloque.get('segundos')} s, backend "
+            f"`{datos_vel.get('backend')}` con {datos_vel.get('n_gpu_layers')} capas (R184)"
+        )
+    elif con["tokens_por_s_medido"] is not None:
         thr_tokens = con["tokens_por_s_medido"]
         fuente_thr = f"{ruta.name} -> {thr_tokens:.4f} tokens/s medidos con R153 sobre 140 tareas"
     elif medido is not None:

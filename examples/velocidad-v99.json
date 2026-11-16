@@ -1,0 +1,505 @@
+{
+ "_about": "Tokens por segundo del mismo motor, mismo modelo y mismas tareas, en CPU y en GPU, medidos en la misma sesion y alternados. Es lo que P2 pregunta y lo que el item `throughput` cobra.",
+ "_generated_by": "scripts/velocidad-v99.py --mide",
+ "ronda": 99,
+ "tickets": [
+  "T111",
+  "T112",
+  "T113",
+  "T114",
+  "T115",
+  "T116",
+  "T117",
+  "T118"
+ ],
+ "fecha": "2026-11-16",
+ "medido_en": "2026-11-16T16:44:13+00:00",
+ "backend": "cuda",
+ "n_gpu_layers": 99,
+ "vram_disponible_mib": 5050,
+ "instrumento": "scripts/velocidad-v99.py (examples/velocidad-v99.json)",
+ "generaciones": 3200,
+ "modelo": {
+  "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+  "bytes": 491400032,
+  "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+ },
+ "contrato_de_generacion": {
+  "fichero": "examples/instruccion-sistema.txt",
+  "bytes": 34
+ },
+ "protocolo": {
+  "orden": "5 corridas alternadas A B A B A (R3)",
+  "tareas_por_corrida": 5,
+  "tokens_por_tarea": 64,
+  "temperatura": 0.0,
+  "hilos": 12,
+  "hilos_reservados_al_operador": 4,
+  "capas_en_la_tarjeta": 99
+ },
+ "corridas": [
+  {
+   "corrida": 1,
+   "cpu": {
+    "brazo": "cpu",
+    "capas": 0,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 3.432958,
+      "pared_segundos": 3.540336800040677,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.475976,
+      "pared_segundos": 3.58416790002957,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.4268899999999998,
+      "pared_segundos": 3.537808599998243,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.405674,
+      "pared_segundos": 3.5081039000069723,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.366943,
+      "pared_segundos": 3.4485034000244923,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 17.1084,
+    "agregado_tokens_por_s": 18.7042,
+    "media_de_las_tasas": 18.7062
+   },
+   "cuda": {
+    "brazo": "cuda",
+    "capas": 99,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 0.254673,
+      "pared_segundos": 0.3175354999839328,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.26359699999999997,
+      "pared_segundos": 0.27752939995843917,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.44880200000000003,
+      "pared_segundos": 0.472863300004974,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.30485700000000004,
+      "pared_segundos": 0.32717239996418357,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.27892500000000003,
+      "pared_segundos": 0.29168860003119335,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 1.5509,
+    "agregado_tokens_por_s": 206.3379,
+    "media_de_las_tasas": 215.2172
+   }
+  },
+  {
+   "corrida": 2,
+   "cpu": {
+    "brazo": "cpu",
+    "capas": 0,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 3.567679,
+      "pared_segundos": 3.6741276000393555,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.4828870000000003,
+      "pared_segundos": 3.5827882000012323,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.445169,
+      "pared_segundos": 3.5314654000103474,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.5001909999999996,
+      "pared_segundos": 3.6159767999779433,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.456502,
+      "pared_segundos": 3.5454078000038862,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 17.4524,
+    "agregado_tokens_por_s": 18.3356,
+    "media_de_las_tasas": 18.3383
+   },
+   "cuda": {
+    "brazo": "cuda",
+    "capas": 99,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 0.265275,
+      "pared_segundos": 0.3251851999666542,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.27019,
+      "pared_segundos": 0.2847962999949232,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.515678,
+      "pared_segundos": 0.5419672999996692,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.278589,
+      "pared_segundos": 0.29422059998614714,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.347392,
+      "pared_segundos": 0.36134709999896586,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 1.6771,
+    "agregado_tokens_por_s": 190.8028,
+    "media_de_las_tasas": 203.2394
+   }
+  },
+  {
+   "corrida": 3,
+   "cpu": {
+    "brazo": "cpu",
+    "capas": 0,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 3.5033600000000003,
+      "pared_segundos": 3.6026134000276215,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.4122220000000003,
+      "pared_segundos": 3.502124599996023,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.595808,
+      "pared_segundos": 3.720532000006642,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.488009,
+      "pared_segundos": 3.6019415999762714,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.671695,
+      "pared_segundos": 3.78568259999156,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 17.6711,
+    "agregado_tokens_por_s": 18.1087,
+    "media_de_las_tasas": 18.1204
+   },
+   "cuda": {
+    "brazo": "cuda",
+    "capas": 99,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 0.25597200000000003,
+      "pared_segundos": 0.314709700003732,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.261709,
+      "pared_segundos": 0.27530330000445247,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.524379,
+      "pared_segundos": 0.5564696000074036,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.287812,
+      "pared_segundos": 0.30588310002349317,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.291132,
+      "pared_segundos": 0.32684019999578595,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 1.621,
+    "agregado_tokens_por_s": 197.4085,
+    "media_de_las_tasas": 211.7644
+   }
+  },
+  {
+   "corrida": 4,
+   "cpu": {
+    "brazo": "cpu",
+    "capas": 0,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 3.533298,
+      "pared_segundos": 3.6265774999628775,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.509874,
+      "pared_segundos": 3.6135515000205487,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.710135,
+      "pared_segundos": 3.828848199977074,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.6510819999999997,
+      "pared_segundos": 3.7535445999819785,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.54649,
+      "pared_segundos": 3.6356735000154004,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 17.9509,
+    "agregado_tokens_por_s": 17.8264,
+    "media_de_las_tasas": 17.8346
+   },
+   "cuda": {
+    "brazo": "cuda",
+    "capas": 99,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 0.259001,
+      "pared_segundos": 0.32497409998904914,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.270533,
+      "pared_segundos": 0.2857242000172846,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.5269360000000001,
+      "pared_segundos": 0.555835000006482,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.280742,
+      "pared_segundos": 0.29617620003409684,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.34066,
+      "pared_segundos": 0.3682013999787159,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 1.6779,
+    "agregado_tokens_por_s": 190.7178,
+    "media_de_las_tasas": 204.1936
+   }
+  },
+  {
+   "corrida": 5,
+   "cpu": {
+    "brazo": "cpu",
+    "capas": 0,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 3.493254,
+      "pared_segundos": 3.60525039996719,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.619843,
+      "pared_segundos": 3.7160581999924034,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.521916,
+      "pared_segundos": 3.62775889999466,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.503418,
+      "pared_segundos": 3.6062676000292413,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 3.462094,
+      "pared_segundos": 3.5553301999461837,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 17.6005,
+    "agregado_tokens_por_s": 18.1813,
+    "media_de_las_tasas": 18.1854
+   },
+   "cuda": {
+    "brazo": "cuda",
+    "capas": 99,
+    "hilos": 12,
+    "muestras": [
+     {
+      "tokens": 64,
+      "segundos": 0.27249,
+      "pared_segundos": 0.33997030003229156,
+      "tarea": "Explica en dos frases que es un arbol de"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.274915,
+      "pared_segundos": 0.2979848000104539,
+      "tarea": "Escribe una funcion de Python que sume u"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.536394,
+      "pared_segundos": 0.5506763000157662,
+      "tarea": "Que diferencia hay entre latencia y rend"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.28080700000000003,
+      "pared_segundos": 0.2966008000075817,
+      "tarea": "Nombra tres causas de un cuello de botel"
+     },
+     {
+      "tokens": 64,
+      "segundos": 0.421147,
+      "pared_segundos": 0.4354173000319861,
+      "tarea": "Resume en una frase que hace un tokeniza"
+     }
+    ],
+    "tokens": 320,
+    "segundos": 1.7858,
+    "agregado_tokens_por_s": 179.1961,
+    "media_de_las_tasas": 193.3732
+   }
+  }
+ ],
+ "cpu": {
+  "corridas": [
+   18.7042,
+   18.3356,
+   18.1087,
+   17.8264,
+   18.1813
+  ],
+  "mediana_tokens_por_s": 18.1813,
+  "agregado_tokens_por_s": 18.2267,
+  "tokens": 1600,
+  "segundos": 87.7833
+ },
+ "cuda": {
+  "corridas": [
+   206.3379,
+   190.8028,
+   197.4085,
+   190.7178,
+   179.1961
+  ],
+  "mediana_tokens_por_s": 190.8028,
+  "agregado_tokens_por_s": 192.4766,
+  "tokens": 1600,
+  "segundos": 8.3127
+ },
+ "factor": 10.4945,
+ "factor_que_necesita_el_item": 2.4176,
+ "alcanza_para_saturar": true,
+ "resolucion": {
+  "declarada": "14.23 % del rango de las corridas de GPU sobre su mediana",
+  "delta_minima_detectable_tokens_por_s": 27.1418
+ },
+ "veredicto": "el motor con CUDA hace 10.4945x lo que hace en CPU, sobre las mismas 25 peticiones y el mismo modelo",
+ "lo_que_no_movio": {
+  "latencia_p50": "saturada en 1,0000 antes de esta ronda (1298,1 ms contra una meta de 1430,0): el item no tenia nada que ganar y no gano nada",
+  "por_que": "throughput y latencia_p50 son dos lecturas de la misma medida (D99-S4): el denominador del artefacto es sum(latencia_ms)/1000 de las mismas muestras"
+ }
+}
