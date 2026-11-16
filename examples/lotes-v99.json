@@ -1,0 +1,236 @@
+{
+ "_about": "Los siete lotes de traduccion de la ronda 99, con su tamano declarado ANTES de empezar (R181), los checks que tocan (R182) y el multiconjunto de cifras (R183). Generado por scripts/lote-v99.py; no editar a mano salvo los campos de trabajo.",
+ "_generated_by": "scripts/lote-v99.py --declara todos",
+ "ronda": 99,
+ "generaciones": 0,
+ "por_que_cero_generaciones": "traducir no llama a un modelo (R138)",
+ "total_declarado": 1210,
+ "total_palabras_declaradas": 1278589,
+ "lotes": [
+  {
+   "lote": "lote1",
+   "titulo": "the four documents the gate reads by template",
+   "fase": 2,
+   "estado": "declarado",
+   "globs": [
+    "README.md",
+    "STATUS.md",
+    "docs/targets.md",
+    "docs/roadmap.md"
+   ],
+   "documentos_declarados": 4,
+   "palabras_declaradas": 17462,
+   "documentos": [
+    "README.md",
+    "STATUS.md",
+    "docs/roadmap.md",
+    "docs/targets.md"
+   ],
+   "documentos_listados": 4,
+   "todos_listados": true,
+   "checks_tocados": [],
+   "cifras": {},
+   "documentos_traducidos": null,
+   "palabras_traducidas": null,
+   "_nota": "`check_metrics.py` compares literal templates on these four; translating one without its Rule leaves the gate blind (R182)"
+  },
+  {
+   "lote": "lote2",
+   "titulo": "the ADRs, by families",
+   "fase": 3,
+   "estado": "declarado",
+   "globs": [
+    "docs/adr/*.md"
+   ],
+   "documentos_declarados": 237,
+   "palabras_declaradas": 176229,
+   "documentos": [
+    "docs/adr/0001-acceleration-ratio.md",
+    "docs/adr/0002-host-guarantee.md",
+    "docs/adr/0003-halda-scheduling.md",
+    "docs/adr/0004-backend-federation.md",
+    "docs/adr/0005-moe-sharding.md",
+    "docs/adr/0006-telomerase.md",
+    "docs/adr/0007-growth.md",
+    "docs/adr/0008-transport.md"
+   ],
+   "documentos_listados": 8,
+   "todos_listados": false,
+   "checks_tocados": [],
+   "cifras": {},
+   "documentos_traducidos": null,
+   "palabras_traducidas": null,
+   "_nota": ""
+  },
+  {
+   "lote": "lote3",
+   "titulo": "docs/operations",
+   "fase": 4,
+   "estado": "declarado",
+   "globs": [
+    "docs/operations/*.md"
+   ],
+   "documentos_declarados": 420,
+   "palabras_declaradas": 298854,
+   "documentos": [
+    "docs/operations/ab-jueces-v90.md",
+    "docs/operations/ablacion-adaptatividad-v90.md",
+    "docs/operations/agregacion-por-tipo-v84.md",
+    "docs/operations/arm64-build.md",
+    "docs/operations/arm64-cross-compile-v41.md",
+    "docs/operations/auditoria-banco-v80.md",
+    "docs/operations/auditoria-codigo-v80.md",
+    "docs/operations/auditoria-fuentes-v90.md"
+   ],
+   "documentos_listados": 8,
+   "todos_listados": false,
+   "checks_tocados": [],
+   "cifras": {},
+   "documentos_traducidos": null,
+   "palabras_traducidas": null,
+   "_nota": ""
+  },
+  {
+   "lote": "lote4",
+   "titulo": "the six technical folders",
+   "fase": 5,
+   "estado": "declarado",
+   "globs": [
+    "docs/benchmarks/*.md",
+    "docs/architecture/*.md",
+    "docs/performance/*.md",
+    "docs/research/*.md",
+    "docs/deep-research/*.md",
+    "docs/data-architecture/*.md"
+   ],
+   "documentos_declarados": 311,
+   "palabras_declaradas": 224236,
+   "documentos": [
+    "docs/architecture/backend-flags.md",
+    "docs/architecture/branching.md",
+    "docs/architecture/capacity-metric.md",
+    "docs/architecture/cell-health.md",
+    "docs/architecture/cell-roles.md",
+    "docs/architecture/composite-task-format.md",
+    "docs/architecture/construccion-ciega-v82.md",
+    "docs/architecture/construccion-ciega.md"
+   ],
+   "documentos_listados": 8,
+   "todos_listados": false,
+   "checks_tocados": [],
+   "cifras": {},
+   "documentos_traducidos": null,
+   "palabras_traducidas": null,
+   "_nota": "seis carpetas, seis conjuntos; sumarlas sin declarar el conjunto seria elegir el denominador despues de ver el numerador (R176)"
+  },
+  {
+   "lote": "lote5",
+   "titulo": "docs/*.md at depth one and the repository root",
+   "fase": 6,
+   "estado": "declarado",
+   "globs": [
+    "*.md"
+   ],
+   "documentos_declarados": 19,
+   "palabras_declaradas": 68443,
+   "documentos": [
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "docs/README.md",
+    "docs/architecture.md",
+    "docs/growth-protocol.md",
+    "docs/hardware-agnosticism.md",
+    "docs/hosting.md"
+   ],
+   "documentos_listados": 8,
+   "todos_listados": false,
+   "checks_tocados": [],
+   "cifras": {},
+   "documentos_traducidos": null,
+   "palabras_traducidas": null,
+   "_nota": "el pathspec de git es recursivo, asi que `docs/*.md` trae todo el arbol y el lote conteria documentos de otros lotes; el filtro de profundidad lo deja en el nivel 1"
+  },
+  {
+   "lote": "lote6",
+   "titulo": "Rust and Python comments and docstrings",
+   "fase": 7,
+   "estado": "declarado",
+   "globs": [
+    "crates/**/*.rs",
+    "python/**/*.py"
+   ],
+   "documentos_declarados": 216,
+   "palabras_declaradas": 474740,
+   "documentos": [
+    "crates/core/hecate-node/src/cableado.rs",
+    "crates/core/hecate-node/src/ingress.rs",
+    "crates/core/hecate-node/src/lib.rs",
+    "crates/core/hecate-node/src/main.rs",
+    "crates/core/hecate-node/src/tap.rs",
+    "crates/core/hecate-node/src/tls.rs",
+    "crates/core/hecate-node/tests/bus_cableado.rs",
+    "crates/core/hecate-node/tests/emergence.rs"
+   ],
+   "documentos_listados": 8,
+   "todos_listados": false,
+   "checks_tocados": [],
+   "cifras": {},
+   "documentos_traducidos": null,
+   "palabras_traducidas": null,
+   "_nota": ""
+  },
+  {
+   "lote": "lote7",
+   "titulo": "operator messages and the repository instruction",
+   "fase": 8,
+   "estado": "declarado",
+   "globs": [
+    "scripts/verify.sh",
+    "scripts/preflight.sh",
+    ".github/copilot-instructions.md"
+   ],
+   "documentos_declarados": 3,
+   "palabras_declaradas": 18625,
+   "documentos": [
+    ".github/copilot-instructions.md",
+    "scripts/preflight.sh",
+    "scripts/verify.sh"
+   ],
+   "documentos_listados": 3,
+   "todos_listados": true,
+   "checks_tocados": [],
+   "cifras": {},
+   "documentos_traducidos": null,
+   "palabras_traducidas": null,
+   "_nota": "las banderas `regla_con_hueco` y los literales que la puerta greppea no se traducen (§3.6); traducirlos deja la puerta ciega sin ponerla roja"
+  }
+ ],
+ "fuera_de_los_lotes": {
+  "cuantos": 21,
+  "documentos": [
+   "crates/experimental/README.md",
+   "docker/README.md",
+   "docs/audit/README.md",
+   "docs/audit/category-error.md",
+   "docs/audit/concurrency.md",
+   "docs/audit/divergences.md",
+   "docs/audit/estado-2026-10-23.md",
+   "docs/audit/goal-audit.md",
+   "docs/audit/lineage.md",
+   "docs/audit/ncm-vs-spec.md",
+   "docs/audit/network-security.md",
+   "docs/audit/push-2026-10-27.md",
+   "docs/audit/quantization-consistency.md",
+   "docs/audit/redundancy-coverage.md",
+   "docs/audit/residual-2026-10-23.md",
+   "docs/audit/routing-failure-analysis.md",
+   "docs/incidents/git-authorship.md",
+   "paper/hecate-v4.2.0-draft.md",
+   "paper/hecate-v4.3.0-draft.md",
+   "paper/hecate-v4.4.0-draft.md",
+   "tools/pipeline/README.md"
+  ],
+  "por_que": "un denominador que no se toca tambien se publica (R176). Estos `.md` no caen en ningun glob de lote: son documentos fechados que R123 prohibe reescribir (`docs/audit/`, `docs/incidents/`), indices y carpetas que ninguna fase de la ronda declara. No se traducen en esta ronda y se dice aqui en vez de dejarlos fuera de la cuenta sin nombrarlos"
+ }
+}

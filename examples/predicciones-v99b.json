@@ -1,0 +1,123 @@
+{
+    "_about": "The seven predictions of round 99's language shot, sealed before the first translation (R12, R72). The verdict does NOT live here: it lives in examples/predicciones-v99b-resultado.json, which cites this seal. `sha256_del_cuerpo` is written by scripts/predicciones-v99b.py --sella, never by hand.",
+    "_replaces": "examples/predicciones-v99.json, sealed with the seven predictions of the engine round that prompt 99 section 3.5 replaces. That seal is broken by ADR 0240, not edited.",
+    "_generated_by": "scripts/predicciones-v99b.py --sella",
+    "ronda": 99,
+    "base": "v4.3.16",
+    "capacidad_de_apertura": 69.27,
+    "serializacion": "sha256(json.dumps(cuerpo, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()",
+    "cuerpo": {
+        "ronda": 99,
+        "disparo": "el idioma de publicacion: que el control abra lo que el repo tiene, no lo que un artefacto declara",
+        "sellado_en": "2026-11-16",
+        "antes_de_la_primera_traduccion": true,
+        "el_veredicto_vive_en": "examples/predicciones-v99b-resultado.json, que cita este sha256",
+        "estado_al_sellar": {
+            "md_versionados_medidos": 1008,
+            "documentos_por_encima_del_umbral": 942,
+            "palabras_por_encima_del_umbral": 753305,
+            "horas_de_deuda": 376.7,
+            "documentos_abiertos_R170": 1,
+            "documentos_abiertos_R178": 1008,
+            "banderas_unicas": 58,
+            "docs_count": 996,
+            "adr_count": 232,
+            "capacidad": 69.27,
+            "generaciones_pendientes": 520,
+            "nota": "las cifras del prompt (1006 / 943 / 813734 / 378,09) son de antes de la fase 0 de esta ronda; el sello usa las del arbol, que son las que ganan (D99-L4 a D99-L7)"
+        },
+        "predicciones": [
+            {
+                "id": "P1",
+                "enunciado": "The seven lots translate at least 40 000 words in total.",
+                "criterio_de_falsacion": "Below 25 000 words the real rate is half the declared one, and round 100's plan is redone with the measured figure. Between 25 000 and 40 000 the prediction is falsified and the rate is published as measured.",
+                "lo_mide": "examples/lotes-v99.json",
+                "campo": "palabras_traducidas_total",
+                "umbral": 40000,
+                "unidad": "palabras"
+            },
+            {
+                "id": "P2",
+                "enunciado": "Capacity closes at 69,27, delta 0,00: a translation does not move a figure.",
+                "criterio_de_falsacion": "Any movement means a translation changed a number, and the lot is reverted (R170.3, R183).",
+                "lo_mide": "examples/release-v99b.json",
+                "campo": "capacidad_de_cierre",
+                "umbral": 69.27,
+                "banda": 0.0,
+                "unidad": "por ciento"
+            },
+            {
+                "id": "P3",
+                "enunciado": "docs_count and adr_count do not change: no file is renamed or merged.",
+                "criterio_de_falsacion": "If either moves, a file was renamed or merged and it is reverted (R123).",
+                "lo_mide": "examples/metrics.json",
+                "campo": "docs_count and adr_count",
+                "umbral": [
+                    996,
+                    232
+                ],
+                "unidad": "ficheros",
+                "nota": "el prompt dice 993 porque conto antes de la fase 0; el sello usa 996, que es lo que el arbol declara al sellar"
+            },
+            {
+                "id": "P4",
+                "enunciado": "The language control opens every tracked document, not two: R178 already opens 1008, and R170's scope is published instead of assumed.",
+                "criterio_de_falsacion": "If the published count is lower than the tracked count for R178, R180 is not implemented and the round does not meet its shot.",
+                "lo_mide": "examples/alcance-idioma-v99.json",
+                "campo": "documentos_abiertos_por_el_check.R178",
+                "umbral": 1008,
+                "unidad": "documentos"
+            },
+            {
+                "id": "P5",
+                "enunciado": "The census falls between 47 and 95 documents below the threshold.",
+                "criterio_de_falsacion": "Outside the band the rate or the denominator is wrong, and the closing census is published with the divergence instead of the band.",
+                "lo_mide": "examples/idioma-v99.json",
+                "campo": "censo.documentos_por_encima_del_umbral",
+                "base": 942,
+                "banda": [
+                    47,
+                    95
+                ],
+                "unidad": "documentos menos"
+            },
+            {
+                "id": "P6",
+                "enunciado": "The unique flags of check-rules.py do not fall below 58.",
+                "criterio_de_falsacion": "Below 58 a check was lost in a translation and R182 did not govern.",
+                "lo_mide": "examples/alcance-idioma-v99.json",
+                "campo": "banderas_unicas.unicas",
+                "umbral": 58,
+                "unidad": "banderas"
+            },
+            {
+                "id": "P7",
+                "enunciado": "The pending generation budget closes at 0, with the 520 retired by ADR.",
+                "criterio_de_falsacion": "Above 0, R124 blocks round 100 and the block is published.",
+                "lo_mide": "docs/operations/presupuesto-v99.md",
+                "campo": "pendiente",
+                "umbral": 0,
+                "unidad": "generaciones"
+            }
+        ],
+        "resoluciones_declaradas": {
+            "idioma": {
+                "secuencias": 18,
+                "umbral": 0.0005,
+                "resolucion": "una secuencia en 2000 palabras",
+                "nota": "por debajo de eso el instrumento no distingue un documento en espanol de uno en ingles (R126)"
+            }
+        },
+        "potencia_calculada_antes_de_concluir": {
+            "cola": "2 * min(P(X <= k), P(X >= k))",
+            "minimos_detectables": {
+                "8_de_8": 8,
+                "12_de_14": 12,
+                "20_de_28": 20,
+                "39_de_61": 39,
+                "83_de_140": 83
+            }
+        }
+    },
+    "sha256_del_cuerpo": "72286ec01ead717206ebcacda4782eb7b043d3bf1d61741e6bbf2b9c5686449e"
+}

@@ -8664,6 +8664,331 @@ COMPROBACIONES_COBERTURA_DENOMINADOR_R179 = (
 )
 
 
+# ---------------------------------------------------------------------------------------------
+# Ronda 99 · R180 a R183 (ADRs 0238 a 0241)
+#
+# Las cuatro gobiernan la deuda de idioma, y las cuatro nacen del mismo defecto con cuatro caras:
+# un control que mide menos de lo que el repositorio tiene, un lote que descubre su tamano en vez de
+# declararlo, una traduccion que rompe el check que la lee, y un diff gigante que oculta un cambio
+# de cifra. Cada una se demuestra EN ROJO antes de darse por buena.
+# ---------------------------------------------------------------------------------------------
+
+#: Los documentos que el censo mide, para comparar el alcance sin creerse el artefacto.
+ALCANCE_IDIOMA = "examples/alcance-idioma-v99.json"
+
+#: Los siete lotes de traduccion de la ronda.
+LOTES = "examples/lotes-v99.json"
+
+#: El suelo de banderas unicas que R182.3 protege. Se **lee** del artefacto, no se escribe aqui.
+SUELO_DEFAULT = 0
+
+
+def _versionados_md() -> int:
+    """Los `.md` versionados que hay **ahora**, contados con `git ls-files`."""
+    import shutil  # noqa: PLC0415
+    import subprocess  # noqa: PLC0415
+
+    salida = subprocess.run(
+        [shutil.which("git") or "git", "-C", str(RAIZ), "ls-files", "*.md"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return sum(1 for linea in salida.stdout.splitlines() if linea.strip())
+
+
+def _banderas_unicas() -> int:
+    """Las banderas unicas de `verify.sh`, contadas del script y no del artefacto."""
+    import re  # noqa: PLC0415
+
+    texto = _texto("scripts/verify.sh")
+    if not texto:
+        return 0
+    return len(set(re.findall(r"regla_con_hueco +([a-z0-9-]+)", texto)))
+
+
+def _alcance_del_idioma() -> bool:
+    """R180: el control del idioma abre lo que el repositorio tiene, no lo que el artefacto declara.
+
+    # El defecto que cierra
+
+    R170 lee los documentos que el artefacto declara traducidos, y el artefacto de la ronda 96
+    declara **uno**. Los demas no se abren. Es R159 (un artefacto que existe y no se lee) aplicado
+    al control: la deuda esta medida y el control no la mira.
+
+    # Lo que se comprueba
+
+    1. El artefacto publica `documentos_abiertos_por_el_check` con **una entrada por check**, y
+       ninguna vale cero: un control que abre cero documentos no comprueba nada.
+    2. El numero de R178 **se cuenta aqui**, con `git ls-files *.md`, y tiene que coincidir con el
+       publicado. Un artefacto que se cree a si mismo no ha medido nada.
+    3. `documentos_declarados_traducidos` existe: sin el no hay con que comparar el alcance.
+    4. El censo completo esta publicado por documento, no solo por los traducidos.
+
+    # Lo que NO comprueba
+
+    Que R170 abra mas de lo que abre. Eso es un ticket de traduccion, no una regla: la regla exige
+    que el numero se **publique**, que es lo que faltaba (D99-L1).
+    """
+    ruta = RAIZ / ALCANCE_IDIOMA
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 180",
+            [ALCANCE_IDIOMA],
+            "el alcance del control del idioma no esta publicado",
+            ".venv/Scripts/python.exe scripts/alcance-idioma-v99.py --mide",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+
+    abiertos = datos.get("documentos_abiertos_por_el_check") or {}
+    if not abiertos:
+        problemas.append("el artefacto no publica `documentos_abiertos_por_el_check` (R180.1)")
+    else:
+        checks = [clave for clave in abiertos if clave.startswith("R")]
+        if not checks:
+            problemas.append("`documentos_abiertos_por_el_check` no nombra ningun check (R180.1)")
+        problemas.extend(
+            f"{clave}: el control abre {abiertos[clave]} documentos, y cero no es un control "
+            "(R180.1)"
+            for clave in checks
+            if int(abiertos[clave]) <= 0
+        )
+
+    declarados = datos.get("documentos_declarados_traducidos") or {}
+    if not declarados:
+        problemas.append("el artefacto no publica `documentos_declarados_traducidos` (R180.1)")
+
+    reales = _versionados_md()
+    publicado = int(abiertos.get("R178") or 0)
+    if reales and publicado != reales:
+        problemas.append(
+            f"R178 publica {publicado} documentos abiertos y el arbol tiene {reales}: el numero se "
+            "cuenta con `git ls-files`, no se declara (R180.1)"
+        )
+
+    censo = datos.get("los_dos_denominadores") or {}
+    if not censo:
+        problemas.append("el artefacto no publica los dos denominadores del censo (R180.2)")
+
+    if problemas:
+        return _falla(
+            "regla 180", "el control del idioma no abre lo que el repositorio tiene", problemas
+        )
+    print(
+        f"  . regla 180: {len(abiertos) - 1} checks con su alcance publicado, R178 abre "
+        f"{publicado} de {reales} versionados, y el numero se recuenta con `git ls-files`"
+    )
+    return True
+
+
+COMPROBACIONES_ALCANCE_DEL_IDIOMA_R180 = (
+    ("regla 180 · el control abre lo que el repo tiene", _alcance_del_idioma),
+)
+
+
+def _tamano_del_lote() -> bool:
+    """R181: un lote declara su tamano ANTES de empezar, y no crece a mitad.
+
+    # El defecto que cierra
+
+    La ronda 97 declaro las generaciones en una fase y las ejecuto en otra, y publico 562 sobre 460:
+    un campo con dos significados. La traduccion tiene la misma trampa: un lote que empieza con 12
+    documentos y cierra con 31 no declara su coste, lo descubre.
+
+    # Lo que se comprueba
+
+    1. Cada lote lleva `palabras_declaradas` y `documentos_declarados`, con o sin trabajo hecho: el
+       tamano se declara **antes**.
+    2. Un lote cerrado no puede haber traducido **mas** documentos de los que declaro. Si los
+       necesita, se parte en dos lotes, cada uno con su `propuesta_con_ADR`.
+    3. La suma de `documentos_declarados` de los lotes es igual al total declarado de la ronda.
+    """
+    ruta = RAIZ / LOTES
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 181",
+            [LOTES],
+            "los lotes de la ronda no estan declarados",
+            ".venv/Scripts/python.exe scripts/lote-v99.py --declara lote1",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    lotes = datos.get("lotes") or []
+    if not lotes:
+        return _falla("regla 181", "el artefacto no declara ningun lote", ["`lotes` esta vacio"])
+    problemas: list[str] = []
+    suma = 0
+    for lote in lotes:
+        nombre = str(lote.get("lote") or "?")
+        declarados = lote.get("documentos_declarados")
+        palabras = lote.get("palabras_declaradas")
+        if declarados is None:
+            problemas.append(
+                f"{nombre}: no declara `documentos_declarados` antes de empezar (R181.1)"
+            )
+            continue
+        if palabras is None:
+            problemas.append(
+                f"{nombre}: no declara `palabras_declaradas` antes de empezar (R181.1)"
+            )
+        suma += int(declarados)
+        traducidos = lote.get("documentos_traducidos")
+        if traducidos is not None and int(traducidos) > int(declarados):
+            problemas.append(
+                f"{nombre}: tradujo {traducidos} documentos y declaro {declarados}: el lote se "
+                "parte en dos con su `propuesta_con_ADR` (R181.2)"
+            )
+    total = datos.get("total_declarado")
+    if total is None:
+        problemas.append(
+            "el artefacto no declara `total_declarado`: la suma no tiene contra que cuadrar"
+        )
+    elif int(total) != suma:
+        problemas.append(
+            f"la suma de los lotes es {suma} y el total declarado es {total}: tienen que ser el "
+            "mismo entero (R181.3)"
+        )
+    if problemas:
+        return _falla("regla 181", "un lote declara su tamano a mitad", problemas)
+    print(f"  . regla 181: {len(lotes)} lotes, {suma} documentos declarados antes de traducir")
+    return True
+
+
+COMPROBACIONES_TAMANO_DEL_LOTE_R181 = (
+    ("regla 181 · el lote declara su tamano antes", _tamano_del_lote),
+)
+
+
+def _check_en_el_mismo_commit() -> bool:
+    """R182: traducir un documento que la puerta lee exige tocar su check en el MISMO commit.
+
+    # El defecto que cierra
+
+    `check-rules.py` busca literales en espanol y `check_metrics.py` compara plantillas literales
+    sobre `README.md`, `STATUS.md`, `docs/targets.md` y `docs/roadmap.md`. Traducir cualquiera de
+    esos documentos sin tocar su check deja la puerta **roja**, o peor, **verde falsa**: el check
+    deja de encontrar la cadena y su condicion de fallo no se dispara.
+
+    # Lo que se comprueba
+
+    1. Un lote que toca un documento que la puerta lee declara `checks_tocados`, cada uno con su
+       ruta y su bandera.
+    2. Cada check tocado declara `rojo_demostrado: true`: se repuso la cadena vieja y fallo.
+    3. El recuento de banderas unicas **no baja** del suelo que el artefacto de alcance publica.
+    """
+    ruta = RAIZ / LOTES
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 182",
+            [LOTES],
+            "los lotes de la ronda no estan declarados",
+            ".venv/Scripts/python.exe scripts/lote-v99.py --declara lote1",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+    for lote in datos.get("lotes") or []:
+        nombre = str(lote.get("lote") or "?")
+        for check in lote.get("checks_tocados") or []:
+            if not check.get("ruta"):
+                problemas.append(f"{nombre}: un check tocado no lleva su ruta (R182.1)")
+            if not check.get("bandera"):
+                problemas.append(
+                    f"{nombre}: el check {check.get('ruta')} no lleva su bandera (R182.1)"
+                )
+            if check.get("rojo_demostrado") is not True:
+                problemas.append(
+                    f"{nombre}: el check {check.get('ruta')} no se ha demostrado en rojo (R182.2): "
+                    "un rojo que no rompe nada se publica VERDE y se cree"
+                )
+
+    alcance = RAIZ / ALCANCE_IDIOMA
+    suelo = SUELO_DEFAULT
+    if alcance.is_file():
+        datos_alcance = json.loads(alcance.read_text(encoding="utf-8", errors="replace"))
+        suelo = int((datos_alcance.get("banderas_unicas") or {}).get("suelo") or 0)
+    actuales = _banderas_unicas()
+    if suelo and actuales < suelo:
+        problemas.append(
+            f"las banderas unicas bajaron a {actuales} desde el suelo {suelo}: un check se "
+            "perdio al traducir y R182 no goberno (R182.3)"
+        )
+
+    if problemas:
+        return _falla("regla 182", "una traduccion rompio el check que la lee", problemas)
+    tocados = sum(len(lote.get("checks_tocados") or []) for lote in datos.get("lotes") or [])
+    print(
+        f"  . regla 182: {tocados} checks tocados con su rojo demostrado, y {actuales} banderas "
+        f"unicas (suelo {suelo or 'sin declarar'})"
+    )
+    return True
+
+
+COMPROBACIONES_CHECK_EN_EL_MISMO_COMMIT_R182 = (
+    ("regla 182 · el check se toca en el mismo commit", _check_en_el_mismo_commit),
+)
+
+
+def _traduccion_sin_reescritura() -> bool:
+    """R183: una traduccion no es una reescritura; el multiconjunto de numeros es identico.
+
+    # El defecto que cierra
+
+    El diff de una traduccion es gigantesco y **oculta cambios de cifra**: un `git diff -w` sobre un
+    traducido no sirve. La ronda 98 ya tiene la maquinaria (`_problemas_de_un_lote()`), y lo que
+    falta es que la ronda **publique el multiconjunto**, no solo un booleano.
+
+    # Lo que se comprueba
+
+    1. Un lote cerrado publica `numeros_distintos` y `apariciones` **para el original y para el
+       traducido**: dos cifras, no una.
+    2. `multiconjunto_identico` es `true` en un lote cerrado. Si difiere, el lote se revierte.
+    3. El comando con el que se extrajeron los numeros esta declarado: un multiconjunto sin comando
+       no lo puede recomputar nadie.
+    """
+    ruta = RAIZ / LOTES
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 183",
+            [LOTES],
+            "los lotes de la ronda no estan declarados",
+            ".venv/Scripts/python.exe scripts/lote-v99.py --declara lote1",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+    cerrados = 0
+    for lote in datos.get("lotes") or []:
+        nombre = str(lote.get("lote") or "?")
+        if str(lote.get("estado") or "") != "cerrado":
+            continue
+        cerrados += 1
+        cifras = lote.get("cifras") or {}
+        for lado in ("original", "traducido"):
+            entrada = cifras.get(lado) or {}
+            if "numeros_distintos" not in entrada:
+                problemas.append(f"{nombre}/{lado}: no publica `numeros_distintos` (R183.1)")
+            if "apariciones" not in entrada:
+                problemas.append(f"{nombre}/{lado}: no publica `apariciones` (R183.1)")
+        if cifras.get("multiconjunto_identico") is not True:
+            problemas.append(
+                f"{nombre}: `multiconjunto_identico` no es true: una traduccion que cambia una "
+                "cifra es otra medicion, y el lote se revierte (R183.2)"
+            )
+        if not cifras.get("comando"):
+            problemas.append(f"{nombre}: el multiconjunto no lleva su comando (R183.3)")
+
+    if problemas:
+        return _falla("regla 183", "una traduccion cambio una cifra", problemas)
+    print(
+        f"  . regla 183: {cerrados} lote(s) cerrado(s) con su multiconjunto identico y su comando"
+    )
+    return True
+
+
+COMPROBACIONES_TRADUCCION_SIN_REESCRITURA_R183 = (
+    ("regla 183 · la traduccion no cambia una cifra", _traduccion_sin_reescritura),
+)
+
+
 def _activacion_condicional() -> bool:
     """R175: una celula que no aporta no se dispara, y su no-aporte se mide.
 
@@ -9505,6 +9830,22 @@ def main() -> int:
         "--solo-cobertura-denominador": (
             COMPROBACIONES_COBERTURA_DENOMINADOR_R179,
             "retirar una categoria no sube la cobertura · ADR 0234 (R179)",
+        ),
+        "--solo-alcance-del-idioma": (
+            COMPROBACIONES_ALCANCE_DEL_IDIOMA_R180,
+            "el control del idioma abre lo que el repo tiene · ADR 0238 (R180)",
+        ),
+        "--solo-tamano-del-lote": (
+            COMPROBACIONES_TAMANO_DEL_LOTE_R181,
+            "un lote declara su tamano antes de empezar · ADR 0239 (R181)",
+        ),
+        "--solo-check-en-el-mismo-commit": (
+            COMPROBACIONES_CHECK_EN_EL_MISMO_COMMIT_R182,
+            "traducir un documento toca su check en el mismo commit · ADR 0240 (R182)",
+        ),
+        "--solo-traduccion-sin-reescritura": (
+            COMPROBACIONES_TRADUCCION_SIN_REESCRITURA_R183,
+            "una traduccion no es una reescritura · ADR 0241 (R183)",
         ),
         "--solo-activacion-condicional": (
             COMPROBACIONES_ACTIVACION_CONDICIONAL_R175,

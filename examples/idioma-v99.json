@@ -39,16 +39,16 @@
  "umbral": 0.0005,
  "resolucion": "una secuencia en 2 000 palabras; por debajo de eso el instrumento no distingue un documento en espanol de uno en ingles (R126)",
  "censo": {
-  "md_versionados_medidos": 1008,
-  "documentos_sin_secuencias": 65,
+  "md_versionados_medidos": 1013,
+  "documentos_sin_secuencias": 70,
   "documentos_por_encima_del_umbral": 942,
-  "documentos_sin_tildes": 73,
-  "palabras_totales": 818030,
-  "palabras_por_encima_del_umbral": 753305
+  "documentos_sin_tildes": 78,
+  "palabras_totales": 821188,
+  "palabras_por_encima_del_umbral": 754357
  },
  "dos_denominadores": {
-  "censo_md_versionados": 1008,
-  "metrics_docs_count": 996,
+  "censo_md_versionados": 1013,
+  "metrics_docs_count": 1001,
   "divergencia": 12,
   "por_que_no_coinciden": "`docs_count` cuenta `docs/**/*.md`; el censo cuenta todo `.md` versionado, `rounds/`, `paper/` y el resto incluidos. Forzar la igualdad seria elegir el denominador despues de ver el numerador (R176)",
   "que_comprueba_T6": "las dos cifras se publican con su denominador; lo que D99-2 corrige es que el prompt esperaba 993 y la cifra de `docs_count` ya era 993"
@@ -1452,6 +1452,13 @@
     "tildes_por_100_palabras": 8.507
    },
    {
+    "documento": "docs/adr/README.md",
+    "palabras": 19917,
+    "secuencias": 512,
+    "ratio": 0.025707,
+    "tildes_por_100_palabras": 4.81
+   },
+   {
     "documento": "docs/adr/0028-next-phase.md",
     "palabras": 777,
     "secuencias": 20,
@@ -1634,13 +1641,6 @@
     "tildes_por_100_palabras": 8.173
    },
    {
-    "documento": "docs/adr/README.md",
-    "palabras": 19353,
-    "secuencias": 512,
-    "ratio": 0.026456,
-    "tildes_por_100_palabras": 4.95
-   },
-   {
     "documento": "docs/operations/fase-5-closures-v88.md",
     "palabras": 1096,
     "secuencias": 29,
@@ -1669,13 +1669,6 @@
     "tildes_por_100_palabras": 7.113
    },
    {
-    "documento": "docs/verify.md",
-    "palabras": 6354,
-    "secuencias": 169,
-    "ratio": 0.026597,
-    "tildes_por_100_palabras": 7.554
-   },
-   {
     "documento": "docs/benchmarks/clopper-pearson.md",
     "palabras": 601,
     "secuencias": 16,
@@ -1688,6 +1681,13 @@
     "secuencias": 58,
     "ratio": 0.026716,
     "tildes_por_100_palabras": 11.423
+   },
+   {
+    "documento": "docs/verify.md",
+    "palabras": 6842,
+    "secuencias": 183,
+    "ratio": 0.026747,
+    "tildes_por_100_palabras": 7.395
    },
    {
     "documento": "docs/benchmarks/juez-comparacion-v81.md",
@@ -6661,13 +6661,13 @@
    }
   ],
   "cuantos": 942,
-  "sellado": "d15c659ee81247bd510426b032dbb02f4826c4269e67d5a6fda341119da28cff",
+  "sellado": "76678bf254e9dae3ef34c2fb4f208db64b1fa17ea09c8bced7ee6f4aa7ade3ae",
   "no_puede_crecer": true
  },
  "deuda": {
   "documentos": 942,
-  "palabras": 753305,
-  "horas_a_2000_palabras_hora": 376.7,
+  "palabras": 754357,
+  "horas_a_2000_palabras_hora": 377.2,
   "que_se_hace": "un lote por ronda (T85 cierra el censo despues del ultimo `.md`)"
  }
 }

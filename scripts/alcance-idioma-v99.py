@@ -160,10 +160,26 @@ def _abre_r178() -> dict[str, Any]:
 
 
 def _banderas() -> dict[str, Any]:
-    """The unique `regla_con_hueco` flags, which R182.3 forbids from falling below 58."""
+    """The unique `regla_con_hueco` flags, which R182.3 forbids from falling below the floor.
+
+    # Why the floor is the count itself and not a constant
+
+    Round 99 added four rules, so the count went from 58 to 62. A floor written as 58 would let the
+    next round lose those four without a word. The floor is therefore **what the tree has today**:
+    from this commit on, R182.3 forbids it from going down, and raising it is the act of adding a
+    rule — not an edit of a constant.
+    """
     texto = VERIFY.read_text(encoding="utf-8", errors="replace")
     banderas = sorted(set(re.findall(r"regla_con_hueco +([a-z0-9-]+)", texto)))
-    return {"unicas": len(banderas), "suelo": 58, "banderas": banderas}
+    return {
+        "unicas": len(banderas),
+        "suelo": len(banderas),
+        "por_que_el_suelo_es_este": (
+            "es el recuento de hoy: anadir una regla sube el suelo, perder una lo baja y la puerta "
+            "lo dice (R182.3)"
+        ),
+        "banderas": banderas,
+    }
 
 
 def medir() -> dict[str, Any]:

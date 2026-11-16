@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=157
+STEP_TOTAL=161
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1857,6 +1857,41 @@ if ! regla_con_hueco cobertura-denominador \
   "el denominador es el que el banco declara, una categoria retirada cuenta como no cubierta, toda retirada lleva su ADR con sus tres cifras y nadie retira en la ronda en que mide" \
   "R179 declarada con su comando: python scripts/check-rules.py --solo-cobertura-denominador"; then
   die "retirar una categoria sube la cobertura, o una retirada no lleva sus tres cifras"
+fi
+
+# ---------------------------------------------------------------- Ronda 99 · el idioma y su control
+#
+# Las cuatro nacen del mismo defecto con cuatro caras: un control que mide menos de lo que el
+# repositorio tiene, un lote que descubre su tamano en vez de declararlo, una traduccion que rompe el
+# check que la lee, y un diff gigante que oculta un cambio de cifra. Las cuatro se demuestran en rojo
+# con `python scripts/rojo-reglas-v99.py` antes de darse por buenas.
+
+section "el control del idioma abre lo que el repositorio tiene (R180)"
+if ! regla_con_hueco alcance-del-idioma \
+  "el artefacto publica cuantos documentos abre cada check, ninguno vale cero, el numero de R178 se recuenta con git ls-files, y los dos denominadores del censo estan publicados" \
+  "R180 declarada con su comando: python scripts/check-rules.py --solo-alcance-del-idioma"; then
+  die "el control del idioma no publica lo que abre, o abre menos de lo que el arbol tiene"
+fi
+
+section "un lote declara su tamano antes de empezar (R181)"
+if ! regla_con_hueco tamano-del-lote \
+  "cada lote declara sus documentos y sus palabras antes de traducir, ninguno traduce mas de lo que declaro, y la suma de los lotes es el total declarado" \
+  "R181 declarada con su comando: python scripts/check-rules.py --solo-tamano-del-lote"; then
+  die "un lote crecio a mitad, o su tamano no cuadra con el total declarado de la ronda"
+fi
+
+section "traducir un documento toca su check en el mismo commit (R182)"
+if ! regla_con_hueco check-en-el-mismo-commit \
+  "cada check tocado lleva su ruta, su bandera y su rojo demostrado, y el recuento de banderas unicas no baja del suelo publicado" \
+  "R182 declarada con su comando: python scripts/check-rules.py --solo-check-en-el-mismo-commit"; then
+  die "una traduccion rompio el check que la lee, o se perdio un check sin que nadie lo viera"
+fi
+
+section "una traduccion no es una reescritura (R183)"
+if ! regla_con_hueco traduccion-sin-reescritura \
+  "un lote cerrado publica numeros distintos y apariciones del original y del traducido, su multiconjunto es identico y lleva el comando con el que se extrajo" \
+  "R183 declarada con su comando: python scripts/check-rules.py --solo-traduccion-sin-reescritura"; then
+  die "una traduccion cambio una cifra, o no la dejo recomputable"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

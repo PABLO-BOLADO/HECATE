@@ -38,7 +38,7 @@
  "nota_de_conteo": "88 tickets, techo 90 (R25). El reparto contado coincide con el declarado: 8+9+9+10+9+9+8+8+7+11 = 88.",
  "nota_de_horas": "86,0 h declaradas: 8+7+8+13+11+10+7+8+6+8. El tiempo real de las ultimas rondas fue ~1/4,5 del estimado; se publica el real al cerrar.",
  "est_h_suma_de_las_cabeceras": 86.0,
- "siguiente_fase": 0,
+ "siguiente_fase": 2,
  "cerrada": false,
  "fases": [
   {
@@ -54,13 +54,13 @@
     "T7",
     "T8"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/desacuerdo-p99.md",
    "verificado_con": "python scripts/check-fase.py 0",
    "est_h": 8.0,
    "real_h": null,
    "generaciones": 0,
-   "sha": null
+   "sha": "b4d35ca"
   },
   {
    "id": 1,
@@ -76,7 +76,7 @@
     "T16",
     "T17"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/alcance-idioma-v99.json",
    "verificado_con": "python scripts/check-fase.py 1",
    "est_h": 7.0,
@@ -337,7 +337,7 @@
    "id": "T9",
    "fase": 1,
    "titulo": "the current scope, measured: R170 opens 1, R178 opens 1008",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/alcance-idioma-v99.json",
    "comando": "python scripts/alcance-idioma-v99.py --mide",
    "estimado_h": 0.78
@@ -346,7 +346,7 @@
    "id": "T10",
    "fase": 1,
    "titulo": "documentos_abiertos_por_el_check in the artifact, per check",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/alcance-idioma-v99.json",
    "comando": "python scripts/alcance-idioma-v99.py --mide",
    "estimado_h": 0.78
@@ -355,7 +355,7 @@
    "id": "T11",
    "fase": 1,
    "titulo": "the sealed baseline, now over the 1008",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/idioma-v99b.json",
    "comando": "python scripts/idioma-v99.py --sella",
    "estimado_h": 0.78
@@ -364,7 +364,7 @@
    "id": "T12",
    "fase": 1,
    "titulo": "a new document in Spanish is RED",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/alcance-idioma-v99.json",
    "comando": "python scripts/rojo-idioma-v99.py",
    "estimado_h": 0.78
@@ -373,7 +373,7 @@
    "id": "T13",
    "fase": 1,
    "titulo": "a baseline document that gets worse is a WARNING, not a block",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/alcance-idioma-v99.json",
    "comando": "python scripts/rojo-idioma-v99.py",
    "estimado_h": 0.78
@@ -382,7 +382,7 @@
    "id": "T14",
    "fase": 1,
    "titulo": "the R180 check, demonstrated in red",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "scripts/check-rules.py",
    "comando": "python scripts/check-rules.py --solo-alcance-del-idioma",
    "estimado_h": 0.78
@@ -391,7 +391,7 @@
    "id": "T15",
    "fase": 1,
    "titulo": "the unique flags, counted before (58)",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/alcance-idioma-v99.json",
    "comando": "grep -oE 'regla_con_hueco +[a-z0-9-]+' scripts/verify.sh | sort -u | wc -l",
    "estimado_h": 0.78
@@ -400,7 +400,7 @@
    "id": "T16",
    "fase": 1,
    "titulo": "ADR 0238 - the control opens what exists, not what is declared",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0238-the-control-opens-what-exists.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 0.78
@@ -409,7 +409,7 @@
    "id": "T17",
    "fase": 1,
    "titulo": "docs/verify.md with the four new rows",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/verify.md",
    "comando": "python scripts/check_metrics.py",
    "estimado_h": 0.78
