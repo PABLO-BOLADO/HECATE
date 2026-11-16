@@ -36,8 +36,9 @@ are published with their tables, and a falsification that is re-run is not a fal
 | 8 | **ARM64** | the owner | no date | `cargo build --target aarch64-unknown-linux-gnu` green | hardware |
 | 9 | **R28 · the release is emitted with the backlog managed** | the agent | round 99 | a check that reads the backlog from the decision artifact | — |
 
-**Nine open of the fifteen allowed** (R25). **Three of them are not the agent's** (#2 is a person's,
-#6 the holder's, #7 and #8 need a second machine), so the agent's real queue is **five items**.
+**Nine open of the fifteen allowed** (R25). **Three of them are not the agent's**: item 2 is a
+person's, item 6 the holder's, and items 7 and 8 need a second machine. The agent's real queue is
+**five items**.
 
 ## 4 · The generations, declared against executed (R166)
 
