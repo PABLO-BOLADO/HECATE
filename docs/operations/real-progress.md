@@ -14,6 +14,22 @@
 
 **CAPACIDAD: 69.27**
 
+> **Round 98 does not move the figure either: 69,27 → 69,27, Δ +0,00, and both causes are named.**
+> The round tried two software levers and both are published with their tables. **Phase 3** measured
+> every base the binary *can* choose: the aggregation only wins (20 of 22) with the base ordered by
+> the declared `confianza`, and `CompletionResponse` does not carry a per-answer confidence, so that
+> base **cannot be wired**. The best wireable one is `corroborada`, 15 of 22 → **70,0492**, 0,87 short
+> ([`base-que-el-binario-puede-elegir-v98.json`](../../examples/base-que-el-binario-puede-elegir-v98.json),
+> [ADR 0232](../adr/0232-the-base-the-binary-cannot-choose.md)). **Phase 5** is worth **0** without a
+> human signature: `creatividad` scores 0,2190 against an instrument ceiling of 0,6000 and a threshold
+> of 0,7000, so no answer can be correct, and withdrawing the category would have raised the figure by
+> 0,2858 points without the system knowing anything new
+> ([ADR 0234](../adr/0234-withdrawing-a-category-is-not-fixing-it.md)). **Σ mínimum steps = 1,2727**
+> against the 2,00 of R38: one step in each axis, all at once, **does not pay a minor**
+> ([`resolucion-ejes-v98.md`](resolucion-ejes-v98.md), [ADR 0236](../adr/0236-the-state-of-the-manifestation.md)).
+> The delta that governs is the **system** one and it is **−2,38** (R103); the +6,91 is a different
+> definition of the same formula and the +0,35 compares against the base written in R38.
+
 > **La ronda 97 tampoco mueve la cifra: 69,27 → 69,27, Δ +0,00, y la causa está nombrada.** La ronda
 > se abrió con la hipótesis de que *componer no puede perder lo que sus células ya aciertan*, y la fase
 > 2 midió la composición que **no** pierde: `preservacion_sin_descarte` convierte **9 de 11** y solo

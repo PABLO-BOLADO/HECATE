@@ -1,0 +1,149 @@
+{
+  "generado_por": "scripts/resolucion-ejes-v98.py",
+  "ronda": 98,
+  "fase": 7,
+  "tickets": [
+    "T63",
+    "T64",
+    "T65",
+    "T66",
+    "T67",
+    "T68",
+    "T69",
+    "T70"
+  ],
+  "reglas": [
+    "R78",
+    "R82",
+    "R103",
+    "R121",
+    "R126",
+    "R144",
+    "R161"
+  ],
+  "generaciones": 0,
+  "ejes": [
+    {
+      "eje": "capacidad",
+      "item": "capacidad_solo_tejido",
+      "nivel": 0.5,
+      "peso": 0.06,
+      "peso_que_cobra": 0.06,
+      "discordantes": 22,
+      "entra_en_la_formula": true,
+      "retirada": false,
+      "resolucion_declarada": 0.045454545454545456,
+      "resolucion": "1 discordante de 22 = 0.045455 en el estado; para p < 0,05 con n = 140 hacen falta 83 de 140 y hoy hay 11",
+      "paso_minimo_en_puntos": 0.2727,
+      "por_que_no_aporta": null,
+      "evidencia_de_esta_ronda": "fase 3: la composicion solo gana con una base que el contrato no transporta; con la mejor base cableable la capacidad da 70.0492 y falta 0,87 para R38 (ADR 0232)"
+    },
+    {
+      "eje": "cobertura",
+      "item": "cobertura_coste",
+      "nivel": 0.671403,
+      "peso": 0.04,
+      "peso_que_cobra": 0.04,
+      "discordantes": null,
+      "entra_en_la_formula": false,
+      "retirada": true,
+      "resolucion_declarada": 0.015614023255813953,
+      "resolucion": "retirada de la formula por su control negativo (R144)",
+      "paso_minimo_en_puntos": 0.0625,
+      "por_que_no_aporta": "premia acertar menos: el cociente se mueve cuando el tejido **falla** mas, asi que la formula no la cobra (R121, R144)",
+      "evidencia_de_esta_ronda": "sin cambios en la ronda"
+    },
+    {
+      "eje": "coherencia",
+      "item": "coherencia",
+      "nivel": 0.375,
+      "peso": 0.03,
+      "peso_que_cobra": 0.0,
+      "discordantes": null,
+      "entra_en_la_formula": false,
+      "retirada": true,
+      "resolucion_declarada": 0.125,
+      "resolucion": "retirada de la formula por su control negativo (R121)",
+      "paso_minimo_en_puntos": 0.0,
+      "por_que_no_aporta": "su control negativo la iguala: barajar cuantas consultadas se aprovechan da la misma senal, asi que lo que mide no es la senal (R121)",
+      "evidencia_de_esta_ronda": "sin cambios en la ronda"
+    },
+    {
+      "eje": "versatilidad",
+      "item": "versatilidad",
+      "nivel": 0.0,
+      "peso": 0.02,
+      "peso_que_cobra": 0.02,
+      "discordantes": null,
+      "entra_en_la_formula": true,
+      "retirada": false,
+      "resolucion_declarada": 0.5,
+      "resolucion": "1 de 2 requeridas. **La rejilla se hizo mas gruesa en la ronda 97** (era 1 de 5): el paso vale 1,0000 puntos sin que el nivel se haya movido",
+      "paso_minimo_en_puntos": 1.0,
+      "por_que_no_aporta": null,
+      "evidencia_de_esta_ronda": "fase 5: `creatividad` sigue en 0 de 20 con techo 0,6000 contra umbral 0,7000; la categoria no puede aprobar y su firma humana sigue pendiente"
+    }
+  ],
+  "pasos_minimos": {
+    "cuenta": "suma de un paso minimo en cada eje que **entra en la formula**; el paso de un eje retirado se publica y no se suma (R121)",
+    "por_eje": {
+      "capacidad": 0.2727,
+      "cobertura": 0.0625,
+      "coherencia": 0.0,
+      "versatilidad": 1.0
+    },
+    "los_que_cuentan": [
+      "capacidad",
+      "versatilidad"
+    ],
+    "los_retirados": [
+      "cobertura",
+      "coherencia"
+    ],
+    "total": 1.2727,
+    "objetivo_de_r38": 2.0,
+    "paga_un_minor": false,
+    "lectura": "Σ resolucion de los que cuentan = 1.2727 < 2.0 = R38. Un paso minimo en cada eje **no paga un minor**: hacen falta dos pasos del eje que si cobra, o un item que no sea un eje (ADR 0157)"
+  },
+  "capacidad": {
+    "hoy": 69.27,
+    "delta_frente_al_release_anterior": 0.0,
+    "delta_frente_a_la_base_de_r38": 0.35,
+    "delta_de_sistema": -2.38,
+    "linea_base": 64.74,
+    "linea_base_de": "v4.1.0 (docs/operations/real-progress.md en 6ca7ba0)",
+    "cual_cuenta": "el delta de **sistema** es el que cuenta para R38: los otros dos comparan contra definiciones distintas de la formula (R103)",
+    "detalle_del_comprobador": {
+      "capacidad_vigente": 69.27,
+      "capacidad_con_umbrales_base": 62.36,
+      "linea_base": 64.74,
+      "linea_base_de": "v4.1.0 (docs/operations/real-progress.md en 6ca7ba0)",
+      "delta_sistema": -2.38,
+      "delta_definicion": 6.91,
+      "minimo": 2.0,
+      "cumple": false
+    }
+  },
+  "tejido_contra_mejor_celula": {
+    "discordantes": 22,
+    "solo_tejido": 11,
+    "solo_router": 11,
+    "p": 1.0,
+    "medible": false,
+    "denominador_declarado": "las 22 discordantes, no las 140 del banco de calidad: la comparacion se hace sobre la interseccion de lo que cada uno resuelve y el otro no (R172)",
+    "lectura": "11 contra 11 sobre 22 discordantes es una moneda: el eje de capacidad **no es medible** a esta resolucion, y se dice en vez de afirmar nada por debajo de ella (R126)"
+  },
+  "lo_que_esta_ronda_aporto_a_cada_eje": {
+    "capacidad": "nada al nivel: la composicion no se cablea porque su base no viaja en el contrato (fase 3, 70.0492 y no 70,92)",
+    "cobertura": "nada: fuera de la formula",
+    "coherencia": "nada: fuera de la formula",
+    "versatilidad": "nada al nivel: la categoria sigue sin firma humana"
+  },
+  "veredicto_por_eje": {
+    "capacidad": "manifiesta parcial",
+    "cobertura": "no manifiesta",
+    "coherencia": "no manifiesta",
+    "versatilidad": "no manifiesta"
+  },
+  "prohibido": "el veredicto `artefacto` global (R82): la superioridad es un teorema por construccion y lo que se mide es **cuanto se manifiesta hoy**, eje por eje"
+}

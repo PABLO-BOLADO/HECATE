@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 873,
-    "validacion": 96,
+    "train": 875,
+    "validacion": 97,
     "test": 16
   },
   "train": [
@@ -1040,7 +1040,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "fd330e8488c7d09240c2608ebd18bc30831faef305d789f0ddc89af490bc72fd",
+      "sha256": "3d9aeb549e9a3628624b6da7b719cc5817e5a4cecd91e2557237e676670e5f03",
       "cubo": 0
     },
     {
@@ -3314,6 +3314,11 @@
       "cubo": 91
     },
     {
+      "ruta": "docs/operations/fase-7-closures-v98.md",
+      "sha256": "3ae776b040dc4bece21914c31b2d439d0d5715ee8181f9275a127d7ab1c003e4",
+      "cubo": 11
+    },
+    {
       "ruta": "docs/operations/fase-8-closures-v92.md",
       "sha256": "7eb914625f67b714f4781fd563137c6b115148a635be7b661c72260a48e34f4d",
       "cubo": 41
@@ -3840,7 +3845,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "298064287f9b63127e4bb1c046de10b45b3f26e61991b11b89b566924717bcb7",
+      "sha256": "c9d2d2e35565aa139e245a267ed87cbb519aabf9695cd4c42e5e8d5cecd508a8",
       "cubo": 65
     },
     {
@@ -3917,6 +3922,11 @@
       "ruta": "docs/operations/resolucion-ejes-v97.md",
       "sha256": "e2cd75fda4cf2f3b2cf6ac5d24280ce7c5a7c3b7ebc004b8364852c1f95e36fb",
       "cubo": 17
+    },
+    {
+      "ruta": "docs/operations/resolucion-ejes-v98.md",
+      "sha256": "34fb3632ad4fbe699c90e203ec8b9ad29a9166e7b8fbf4ff5c93edbfbdb319ba",
+      "cubo": 66
     },
     {
       "ruta": "docs/operations/road-to-hardware.md",
@@ -4484,6 +4494,11 @@
       "ruta": "docs/adr/0229-the-scope-of-a-cost.md",
       "sha256": "a7d0c41940d96acfa86344f11606b654184ed38e7f20b4d91082d61eacd51d2e",
       "cubo": 87
+    },
+    {
+      "ruta": "docs/adr/0236-the-state-of-the-manifestation.md",
+      "sha256": "7ba7ebbc7f11551f5cb2f699cc8edc60d3934e3d4dc91faf002ce8879edf8665",
+      "cubo": 89
     },
     {
       "ruta": "docs/architecture/cell-health.md",
