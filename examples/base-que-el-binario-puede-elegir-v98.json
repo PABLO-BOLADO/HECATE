@@ -1,0 +1,139 @@
+{
+  "generado_por": "scripts/base-disponible-v98.py",
+  "ronda": 98,
+  "fase": 3,
+  "tickets": [
+    "T29",
+    "T30"
+  ],
+  "reglas": [
+    "R142",
+    "R164",
+    "R169",
+    "R175.4",
+    "R176",
+    "R150",
+    "R123"
+  ],
+  "generaciones": 0,
+  "medido": true,
+  "por_que_cero_generaciones": "todo sale de `examples/emergence-raw-v2.json` y del juez que ya existe (R138); este script no llama a ningun modelo",
+  "alcance_de_la_aplicacion": {
+    "numerador": 22,
+    "denominador": 140,
+    "que_es": "las tareas donde las celulas discrepan, que son donde la composicion se dispara"
+  },
+  "palabras_de_la_ablacion": 298,
+  "medidas": {
+    "una_celula[First]": {
+      "cableable_en_el_binario": true,
+      "por_que": "es lo que hace hoy `SkillAggregation::First`: una celula, su texto integro",
+      "destruidos": 11,
+      "creados": 11,
+      "preserva_los_aciertos": 0.0,
+      "palabras": 766,
+      "victorias_sobre_las_22": 11,
+      "delta_eje": 0.0,
+      "tokens_condicionales": 45.275,
+      "tokens_uniformes": 101.379,
+      "delta_tokens_que_gobierna": -0.1471,
+      "delta_tokens_uniforme": -0.6971,
+      "neto": -0.1471,
+      "capacidad": 69.1229,
+      "cruza_el_objetivo": false,
+      "falta_para_el_objetivo": 1.7971
+    },
+    "confianza+marcador": {
+      "cableable_en_el_binario": false,
+      "por_que": "la base se elige por la confianza que la celula declara: el contrato no la transporta",
+      "destruidos": 0,
+      "creados": 9,
+      "preserva_los_aciertos": 1.0,
+      "palabras": 1474,
+      "victorias_sobre_las_22": 20,
+      "delta_eje": 2.4545,
+      "tokens_condicionales": 54.103,
+      "tokens_uniformes": 195.082,
+      "delta_tokens_que_gobierna": -0.3092,
+      "delta_tokens_uniforme": -0.9103,
+      "neto": 2.1453,
+      "capacidad": 71.4153,
+      "cruza_el_objetivo": true,
+      "falta_para_el_objetivo": 0.0
+    },
+    "reclutamiento+marcador": {
+      "cableable_en_el_binario": true,
+      "por_que": "la base es la primera que respondio, en el orden en que el router la recluto",
+      "destruidos": 8,
+      "creados": 11,
+      "preserva_los_aciertos": 0.2727,
+      "palabras": 1487,
+      "victorias_sobre_las_22": 14,
+      "delta_eje": 0.8182,
+      "tokens_condicionales": 54.265,
+      "tokens_uniformes": 196.803,
+      "delta_tokens_que_gobierna": -0.3117,
+      "delta_tokens_uniforme": -0.9123,
+      "neto": 0.5065,
+      "capacidad": 69.7765,
+      "cruza_el_objetivo": false,
+      "falta_para_el_objetivo": 1.1435
+    },
+    "corroborada+marcador": {
+      "cableable_en_el_binario": true,
+      "por_que": "la base es la celula cuya conclusion repiten mas celulas: sale del texto, no del historial",
+      "destruidos": 7,
+      "creados": 11,
+      "preserva_los_aciertos": 0.3636,
+      "palabras": 1487,
+      "victorias_sobre_las_22": 15,
+      "delta_eje": 1.0909,
+      "tokens_condicionales": 54.265,
+      "tokens_uniformes": 196.803,
+      "delta_tokens_que_gobierna": -0.3117,
+      "delta_tokens_uniforme": -0.9123,
+      "neto": 0.7792,
+      "capacidad": 70.0492,
+      "cruza_el_objetivo": false,
+      "falta_para_el_objetivo": 0.8708
+    },
+    "mas_larga+marcador": {
+      "cableable_en_el_binario": true,
+      "por_que": "la base es el texto mas largo: es `SkillAggregation::Longest` con composicion encima",
+      "destruidos": 8,
+      "creados": 11,
+      "preserva_los_aciertos": 0.2727,
+      "palabras": 1487,
+      "victorias_sobre_las_22": 14,
+      "delta_eje": 0.8182,
+      "tokens_condicionales": 54.265,
+      "tokens_uniformes": 196.803,
+      "delta_tokens_que_gobierna": -0.3117,
+      "delta_tokens_uniforme": -0.9123,
+      "neto": 0.5065,
+      "capacidad": 69.7765,
+      "cruza_el_objetivo": false,
+      "falta_para_el_objetivo": 1.1435
+    }
+  },
+  "umbral_de_victorias_con_el_coste_condicional": 19,
+  "mejor_cableable": {
+    "regla": "corroborada+marcador",
+    "capacidad": 70.0492,
+    "victorias_sobre_las_22": 15,
+    "falta_para_el_objetivo": 0.8708
+  },
+  "no_se_cablea_porque": "ninguna base que el binario pueda elegir llega a 19 de 22: la mejor da 15 y la que si llega —la confianza declarada— no viaja en `CompletionResponse` ni en `PromptResponse`",
+  "mecanismo": "la ganancia no es el marcador, es la base: en las 11 tareas que solo acierta el tejido, la base por confianza es siempre `qwen2.5-3b` y la de reclutamiento siempre `llama-3.2-3b`, y coinciden en 0 de 22",
+  "veredicto": "fragil",
+  "veredicto_motivo": "fragil y no artefacto: la composicion si compone (sube de 11 a 14-17 de 22 frente a una celula sola), y lo que no se sostiene es la base con la que la fase 2 la midio",
+  "precio_de_cablearlo_de_verdad": {
+    "que_hace_falta": "anadir `confianza: Option<f32>` a `CompletionResponse` y propagarla por `PromptResponse`",
+    "reglas_que_toca": [
+      "R149"
+    ],
+    "trabajo": "medir los cinco backends y rehacer el contrato de generacion",
+    "no_es_un_ticket": "es una ronda",
+    "comando": ".venv/Scripts/python.exe scripts/compute-capacity.py --json"
+  }
+}
