@@ -19,14 +19,49 @@ PY = sys.executable
 RUTAS = RAIZ / "docs" / "operations" / "rutas-v97.md"
 PRESERVACION = RAIZ / "examples" / "preservacion-v97.json"
 POOL = RAIZ / "examples" / "pool-v97.json"
-CONDICIONES = RAIZ / "examples" / "dos-condiciones-v97.json"
-TRADUCCION = RAIZ / "examples" / "traduccion-v97.json"
-#: El artefacto de los cuatro ejes. La regla R126 lo lee **a el** desde la ronda 97, asi que aqui
-#: es donde se rompe: tocar el `v88` no probaria nada de lo que la puerta lee hoy.
-EJES = RAIZ / "examples" / "resolucion-ejes-v97.json"
-#: El primer documento que el artefacto declara traducido. Se muta para demostrar que la regla lo
-#: **abre y lo lee**: una regla que se cree lo que el artefacto dice de si mismo no verifica nada.
-TRADUCIDO = RAIZ / "docs" / "adr" / "0217-el-margen-en-estado.md"
+
+
+def _vigente(patron: str) -> pathlib.Path:
+    """El artefacto de la ronda **mas alta** que existe, no el de la ronda en que se escribio esto.
+
+    El defecto que esto cierra: `check-rules.py` lee el documento de la ronda vigente
+    (`dos-condiciones-v98.json` desde la 98), y este demostrador seguia rompiendo el `v97`. Mutar un
+    fichero que la regla ya no abre es una demostracion **vacia**: habria dado rojo sin que la
+    regla mirase. Resolviendolo por glob no vuelve a quedarse atras nunca.
+    """
+    candidatos = []
+    for ruta in RAIZ.glob(f"examples/{patron}"):
+        sufijo = ruta.stem.rsplit("-v", 1)[-1]
+        if sufijo.isdigit():
+            candidatos.append((int(sufijo), ruta))
+    if not candidatos:
+        raise SystemExit(f"no hay ningun `examples/{patron}` que romper")
+    return max(candidatos)[1]
+
+
+CONDICIONES = _vigente("dos-condiciones-v*.json")
+TRADUCCION = _vigente("traduccion-v*.json")
+#: El artefacto de los cuatro ejes. La regla R126 lee el de la ronda vigente, asi que aqui se rompe
+#: ese: tocar el `v88` no probaria nada de lo que la puerta lee hoy.
+EJES = _vigente("resolucion-ejes-v*.json")
+
+
+def _traducido_del_artefacto() -> pathlib.Path:
+    """El primer documento que el artefacto **vigente** declara traducido.
+
+    Estaba escrito a mano (`docs/adr/0217-el-margen-en-estado.md`) y la ronda 98 tradujo `0141`:
+    el demostrador seguia escribiendo prosa en un documento que el artefacto ya no nombraba, la
+    regla no lo abria y los dos rojos de prosa decian «verde» sobre un fichero intocable. Leyendolo
+    del artefacto, el rojo apunta siempre a lo que la regla va a leer.
+    """
+    datos = json.loads(TRADUCCION.read_text(encoding="utf-8"))
+    for lote in datos.get("lotes") or []:
+        for nombre in lote.get("traducidos") or []:
+            return RAIZ / nombre
+    raise SystemExit(f"`{TRADUCCION.name}` no declara ningun documento traducido que romper")
+
+
+TRADUCIDO = _traducido_del_artefacto()
 
 
 def corre(bandera: str) -> tuple[int, str]:
@@ -264,6 +299,15 @@ def _sin_quien_decide(datos: dict) -> None:
     datos["quien_decide"] = ""
 
 
+def _sin_el_numero_de_la_compra(datos: dict) -> None:
+    """Quitar `el_numero_que_la_compra_daria`: el control se quedaba sin nada que gobernar.
+
+    La ronda 98 publico su tabla sin este bloque y la regla paso: la condicion 5 se evaluaba sobre
+    un diccionario vacio y `cruza_el_release` salia falso. Este rojo demuestra el hueco cerrado.
+    """
+    datos.pop("el_numero_que_la_compra_daria", None)
+
+
 def _lote_que_cambia_una_cifra(datos: dict) -> None:
     """Un lote que declara menos numeros despues que antes: la traduccion perdio una cifra."""
     datos["lotes"][0]["numeros_despues"] = datos["lotes"][0]["numeros_antes"] - 1
@@ -382,6 +426,7 @@ def main() -> int:
                 ("`delta_puntos` del techo escrito a mano", _techo_escrito_a_mano),
                 ("el techo diciendo que paga MAS que la compra", _techo_que_paga_mas_que_la_compra),
                 ("artefacto sin `quien_decide`", _sin_quien_decide),
+                ("artefacto sin el numero que la compra daria", _sin_el_numero_de_la_compra),
             ],
             rojo_de_condiciones,
             "--solo-dos-condiciones",

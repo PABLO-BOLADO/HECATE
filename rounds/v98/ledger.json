@@ -171,7 +171,7 @@
          "est_h": 5,
          "real_h": null,
          "generaciones": 0,
-         "sha": ""
+         "sha": "9fd39a8"
       },
       {
          "id": 6,
@@ -186,13 +186,15 @@
             "T61",
             "T62"
          ],
-         "estado": "abierto",
+         "estado": "cerrado",
          "artefacto": "docs/operations/fase-6-closures-v98.md",
          "verificado_con": "python scripts/check-fase.py 6",
          "est_h": 6,
          "real_h": null,
-         "generaciones": 140,
-         "sha": ""
+         "generaciones": 0,
+         "sha": "",
+         "generaciones_declaradas": 140,
+         "nota_de_generaciones": "0 de 140 ejecutadas: T58 cierra propuesta_con_ADR porque no hay backend de inferencia ni los modelos del pool en el arbol. Las 140 se devuelven al presupuesto (R166)"
       },
       {
          "id": 7,
@@ -773,73 +775,81 @@
          "id": "T55",
          "fase": 6,
          "titulo": "Las dos condiciones, con la cifra de esta ronda (R171)",
-         "estado": "abierto",
+         "estado": "cerrado",
          "artefacto": "docs/operations/fase-6-closures-v98.md",
          "comando": "python scripts/check-fase.py 6",
-         "estimado_h": 0.75
+         "estimado_h": 0.75,
+         "cierre": "72,6033 cruza 70,92 (+1,6833) y no 80,00 (faltan 7,3967)"
       },
       {
          "id": "T56",
          "fase": 6,
          "titulo": "El coste por punto",
-         "estado": "abierto",
+         "estado": "cerrado",
          "artefacto": "docs/operations/fase-6-closures-v98.md",
          "comando": "python scripts/check-fase.py 6",
-         "estimado_h": 0.75
+         "estimado_h": 0.75,
+         "cierre": "360 USD / 3,3333 puntos = 108 USD/punto, holgura +1,6833"
       },
       {
          "id": "T57",
          "fase": 6,
          "titulo": "El techo del software, republicado",
-         "estado": "abierto",
+         "estado": "cerrado",
          "artefacto": "docs/operations/fase-6-closures-v98.md",
          "comando": "python scripts/check-fase.py 6",
-         "estimado_h": 0.75
+         "estimado_h": 0.75,
+         "cierre": "techo del software 71,5603, 1,0430 bajo el hardware"
       },
       {
          "id": "T58",
          "fase": 6,
          "titulo": "La calibracion del juez, medida (140 generaciones)",
-         "estado": "abierto",
+         "estado": "propuesta_con_ADR",
          "artefacto": "docs/operations/fase-6-closures-v98.md",
          "comando": "python scripts/check-fase.py 6",
-         "estimado_h": 0.75
+         "estimado_h": 0.75,
+         "cierre": "140 generaciones no ejecutadas: no hay backend escuchando y los .pt son el NCM, no el pool; comando literal en el artefacto, 0 de 140 ejecutadas (R166)"
       },
       {
          "id": "T59",
          "fase": 6,
          "titulo": "La cota de la calibracion, actualizada con su medida",
-         "estado": "abierto",
+         "estado": "propuesta_con_ADR",
          "artefacto": "docs/operations/fase-6-closures-v98.md",
          "comando": "python scripts/check-fase.py 6",
-         "estimado_h": 0.75
+         "estimado_h": 0.75,
+         "cierre": "la cota sigue en 0,8 con medido: false y su comando"
       },
       {
          "id": "T60",
          "fase": 6,
          "titulo": "Las cuatro rutas en una tabla, sin adjetivos",
-         "estado": "abierto",
+         "estado": "cerrado",
          "artefacto": "docs/operations/fase-6-closures-v98.md",
          "comando": "python scripts/check-fase.py 6",
-         "estimado_h": 0.75
+         "estimado_h": 0.75,
+         "cierre": "las cuatro rutas en una tabla, incluida la que falla"
       },
       {
          "id": "T61",
          "fase": 6,
          "titulo": "ADR 0234 · la decision que se eleva por cuarta ronda",
-         "estado": "abierto",
+         "estado": "cerrado",
          "artefacto": "docs/operations/fase-6-closures-v98.md",
          "comando": "python scripts/check-fase.py 6",
-         "estimado_h": 0.75
+         "estimado_h": 0.75,
+         "cierre": "ADR 0235 elevado por cuarta vez: docs/adr/0235-the-decision-that-is-elevated-again.md"
       },
       {
          "id": "T62",
          "fase": 6,
          "titulo": "El backlog, <= 15 con dueno, fecha y criterio",
-         "estado": "abierto",
+         "estado": "cerrado",
          "artefacto": "docs/operations/fase-6-closures-v98.md",
          "comando": "python scripts/check-fase.py 6",
-         "estimado_h": 0.75
+         "estimado_h": 0.75,
+         "cierre": "8 abiertos con dueno y 0 huerfanos, leidos de ticket-audit.md"
       },
       {
          "id": "T63",

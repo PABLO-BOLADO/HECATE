@@ -7788,6 +7788,14 @@ def _dos_condiciones() -> bool:
         problemas.append("no declara lo que la compra NO desbloquea, con su cifra")
 
     numero = datos.get("el_numero_que_la_compra_daria") or {}
+    if not numero:
+        # Un control que existe y no gobierna no es un control (ADR 0149). Sin este bloque, la
+        # condicion 5 se evaluaba sobre un diccionario vacio, `cruza_el_release` era falso y la
+        # ronda 98 pudo publicar su tabla **sin la frase que R171.3 exige** y pasar el paso.
+        problemas.append(
+            "no publica `el_numero_que_la_compra_daria`: sin el, la frase de R171.3 no se puede "
+            "comprobar y el control existe sin gobernar"
+        )
     cruza_release = bool(numero.get("cruza_el_release"))
     cruza_compra = bool(numero.get("cruza_la_condicion_de_compra"))
     if cruza_release and not cruza_compra and not numero.get("la_frase_exacta"):
