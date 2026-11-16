@@ -33,6 +33,7 @@ PY = sys.executable
 
 COSTE = RAIZ / "examples" / "coste-con-alcance-v98.json"
 PRESERVACION = RAIZ / "examples" / "preservacion-v98.json"
+IDIOMA = RAIZ / "examples" / "idioma-v98.json"
 
 
 def corre(bandera: str) -> tuple[int, str]:
@@ -166,6 +167,59 @@ CASOS_R175: list[tuple[str, Callable[[dict], None]]] = [
 ]
 
 
+# --- R178 · el idioma por vocabulario, no por tildes ------------------------------------------
+
+
+def _autoprueba_en_verde(datos: dict) -> None:
+    datos["autoprueba"]["veredicto"] = "verde"
+
+
+def _autoprueba_con_tildes(datos: dict) -> None:
+    datos["autoprueba"]["tildes_por_100_palabras"] = 4.5
+
+
+def _baseline_sin_sello(datos: dict) -> None:
+    datos["baseline"].pop("sellado", None)
+
+
+def _baseline_editado_a_mano(datos: dict) -> None:
+    datos["baseline"]["documentos"].append(
+        {"documento": "inventado.md", "palabras": 900, "secuencias": 30, "ratio": 0.033}
+    )
+
+
+def _baseline_puede_crecer(datos: dict) -> None:
+    datos["baseline"]["no_puede_crecer"] = False
+
+
+def _documento_en_espanol_fuera_del_baseline(datos: dict) -> None:
+    """El caso central de R178.4: un documento en espanol que el baseline no declara.
+
+    Se quita del baseline uno de los que **si** estan por encima del umbral. El check recalcula el
+    censo con `git ls-files`, lo encuentra sin declarar y tiene que poner rojo. Es exactamente lo
+    que pasaria al anadir un documento nuevo en espanol, sin tocar el indice de git.
+    """
+    fuera = max(datos["baseline"]["documentos"], key=lambda d: float(d["ratio"]))
+    datos["baseline"]["documentos"] = [
+        d for d in datos["baseline"]["documentos"] if d["documento"] != fuera["documento"]
+    ]
+
+
+def _sin_lo_que_no_se_traduce(datos: dict) -> None:
+    datos["lo_que_no_se_traduce"] = []
+
+
+CASOS_R178: list[tuple[str, Callable[[dict], None]]] = [
+    ("la autoprueba sin tildes sale en verde", _autoprueba_en_verde),
+    ("la autoprueba lleva tildes y no prueba el caso", _autoprueba_con_tildes),
+    ("el baseline sin sellar", _baseline_sin_sello),
+    ("editar el baseline a mano", _baseline_editado_a_mano),
+    ("un baseline que puede crecer", _baseline_puede_crecer),
+    ("un documento en espanol fuera del baseline", _documento_en_espanol_fuera_del_baseline),
+    ("no declarar lo que no se traduce", _sin_lo_que_no_se_traduce),
+]
+
+
 def main() -> int:
     # La salida de `check-rules.py` trae acentos y el terminal de Windows usa cp1252: sin esto, el
     # script muere imprimiendo un rojo que **si** se cazo. Un rojo que no se puede imprimir no se
@@ -200,6 +254,19 @@ def main() -> int:
 
     if not solo or solo == "--solo-activacion-condicional":
         codigo, cola = corre("--solo-activacion-condicional")
+        print(f"\ntras restaurar: rc={codigo}")
+        print(f"  {cola}")
+        resultados.append(codigo == 0)
+
+    print("\n=== ROJO DE R178 · el idioma por vocabulario, no por tildes ===")
+    for etiqueta, mutar in CASOS_R178:
+        if solo and solo != "--solo-idioma-vocabulario":
+            continue
+        intentados += 1
+        resultados.append(rojo_de_artefacto(IDIOMA, "--solo-idioma-vocabulario", etiqueta, mutar))
+
+    if not solo or solo == "--solo-idioma-vocabulario":
+        codigo, cola = corre("--solo-idioma-vocabulario")
         print(f"\ntras restaurar: rc={codigo}")
         print(f"  {cola}")
         resultados.append(codigo == 0)

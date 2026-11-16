@@ -8310,6 +8310,181 @@ COMPROBACIONES_FUERA_DEL_REPO_R177 = (
 )
 
 
+def _problemas_de_la_autoprueba(autoprueba: dict[str, object]) -> list[str]:
+    """Lo que le falta a la autoprueba de R178 para demostrar que el detector mide el idioma.
+
+    R178.3 pide que el caso que hoy pasa en verde ---espanol **sin una sola tilde**--- quede en
+    rojo. Si la autoprueba no existe, no tiene tildes o no sale roja, la regla no esta implementada
+    y decirlo es el resultado.
+    """
+    if not autoprueba:
+        return ["el artefacto no trae autoprueba: no se demuestra que el detector lea el idioma"]
+    problemas = []
+    if float(str(autoprueba.get("tildes_por_100_palabras") or 0)) != 0.0:
+        problemas.append(
+            "la autoprueba tiene tildes: no demuestra el caso que R170 deja pasar (R178.3)"
+        )
+    if str(autoprueba.get("veredicto") or "") != "rojo":
+        problemas.append(
+            "la autoprueba de espanol sin tildes no sale roja: el check no mide el idioma (R178.3)"
+        )
+    if float(str(autoprueba.get("ratio") or 0)) <= float(str(autoprueba.get("umbral") or 0)):
+        problemas.append("la autoprueba no supera el umbral, asi que no prueba nada (R178.2)")
+    return problemas
+
+
+def _problemas_del_baseline(baseline: dict[str, object]) -> list[str]:
+    """El baseline de R178: declara los documentos que ya estaban y **no puede crecer**."""
+    if not baseline or not baseline.get("documentos"):
+        return ["el artefacto no declara baseline: la deuda de traduccion se queda sin publicar"]
+    if baseline.get("no_puede_crecer") is not True:
+        return ["el baseline no declara que no puede crecer: una lista abierta se llena sola"]
+    problemas = []
+    publicado = str(baseline.get("sellado") or "")
+    documentos = baseline.get("documentos") or []
+    if not publicado:
+        problemas.append("el baseline no esta sellado (R72)")
+    elif _sello_de_lista(documentos) != publicado:
+        problemas.append(
+            "el sello del baseline no reproduce: alguien lo edito a mano y el sello no lo delata "
+            f"(publicado {publicado[:12]}..., recalculado {_sello_de_lista(documentos)[:12]}...)"
+        )
+    return problemas
+
+
+def _sello_de_lista(documentos: object) -> str:
+    """`sha256` canonico de una lista, para poder recomputar el sello desde el JSON publicado."""
+    import hashlib  # noqa: PLC0415
+
+    canonico = json.dumps(documentos, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonico.encode("utf-8")).hexdigest()
+
+
+def _documentos_en_espanol() -> dict[str, float]:
+    """El ratio de cada `.md` versionado, **recalculado ahora** y no leido del artefacto.
+
+    Se mide con las secuencias y el umbral que el artefacto declara, para que el generador y el
+    check no puedan separarse en silencio: si el generador cambia de lista, se regenera el artefacto
+    y el check lee la nueva.
+    """
+    import re  # noqa: PLC0415
+    import shutil  # noqa: PLC0415
+    import subprocess  # noqa: PLC0415
+
+    ruta = RAIZ / "examples" / "idioma-v98.json"
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    secuencias = [str(s) for s in (datos.get("secuencias") or [])]
+    if not secuencias:
+        return {}
+    patron = re.compile(r"\b(" + "|".join(re.escape(s) for s in secuencias) + r")\b")
+    palabra = re.compile(r"[A-Za-z\u00c0-\u024f]+")
+    salida = subprocess.run(
+        [shutil.which("git") or "git", "-C", str(RAIZ), "ls-files", "*.md"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    ratios: dict[str, float] = {}
+    for relativa in salida.stdout.splitlines():
+        if not relativa.strip():
+            continue
+        try:
+            texto = (RAIZ / relativa).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        texto = re.sub(r"```.*?```", " ", texto, flags=re.DOTALL)
+        texto = re.sub(r"`[^`\n]*`", " ", texto)
+        palabras = len(palabra.findall(texto))
+        if palabras < 50:
+            continue
+        ratios[relativa] = round(len(patron.findall(texto.lower())) / palabras, 6)
+    return ratios
+
+
+def _idioma_por_vocabulario() -> bool:
+    """R178: el idioma se comprueba por vocabulario, no por tildes.
+
+    # El defecto que cierra
+
+    R170 cuenta `[aeiou]` con tilde y `n` con virgulilla. Un documento escrito **en espanol sin una
+    sola tilde** pasa en verde, y el censo subio de 900 a 911 documentos en una ronda. El propio
+    traspaso lo admite: *«R170's red found its own check only looked at accents»*.
+
+    # Lo que se comprueba, y como
+
+    1. El artefacto `examples/idioma-v98.json` mide **secuencias de palabras funcion** del espanol,
+       normalizadas por la longitud del documento, y declara su umbral y su **resolucion** (R126).
+    2. La **autoprueba** es un documento en espanol **sin una sola tilde** y tiene que salir
+       **rojo**: es el caso que hoy pasa, y si no sale rojo la regla no esta implementada
+       (R178.3).
+    3. El **baseline** de los documentos que ya estaban en espanol se sella, y el sello
+       **recomputa** (R72). Un baseline sin sello es una lista blanca.
+    4. El check **recalcula** el censo con las secuencias del artefacto y pone rojo **todo documento
+       que no este en el baseline y supere el umbral**: la deuda vieja se publica, la nueva no entra
+       (R178.4).
+    5. El inventario de lo que **no se traduce** sigue nombrando el contrato de generacion y los
+       literales de la puerta: R170 no se retira, se le anade este check (R178.5).
+
+    # Lo que NO comprueba
+
+    Que la prosa sea buena, ni que la deuda se pague rapido. Comprueba que el instrumento lea **lo
+    que se escribe** y que no se pueda meter deuda nueva sin que la puerta lo diga.
+    """
+    ruta = RAIZ / "examples" / "idioma-v98.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 178",
+            ["examples/idioma-v98.json"],
+            "ningun artefacto mide el idioma por lo que se escribe: solo se miraban las tildes",
+            ".venv/Scripts/python.exe scripts/idioma-v98.py",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas = _problemas_de_la_autoprueba(datos.get("autoprueba") or {})
+    problemas.extend(_problemas_del_baseline(datos.get("baseline") or {}))
+    if not (datos.get("lo_que_no_se_traduce") or []):
+        problemas.append("el artefacto no declara lo que no se traduce (R170.5, R178.5)")
+
+    umbral = float(str(datos.get("umbral") or 0))
+    baseline = {
+        str(d.get("documento")) for d in ((datos.get("baseline") or {}).get("documentos") or [])
+    }
+    reales = _documentos_en_espanol() if umbral > 0 else {}
+    nuevos = sorted(
+        ruta_doc
+        for ruta_doc, ratio in reales.items()
+        if ratio > umbral and ruta_doc not in baseline
+    )
+    problemas.extend(
+        f"`{ruta_doc}` esta por encima del umbral y no estaba en el baseline: deuda de traduccion "
+        "nueva (R178.4); escribelo en ingles o traducelo"
+        for ruta_doc in nuevos[:10]
+    )
+    if len(nuevos) > 10:
+        problemas.append(f"... y {len(nuevos) - 10} documentos nuevos mas por encima del umbral")
+
+    if problemas:
+        return _falla("regla 178", "el idioma no se mide por lo que se escribe", problemas)
+    censo = datos.get("censo") or {}
+    deuda = datos.get("deuda") or {}
+    print(
+        f"  . regla 178: {censo.get('md_versionados_medidos')} documentos medidos, "
+        f"{censo.get('documentos_por_encima_del_umbral')} por encima del umbral {umbral} "
+        f"({deuda.get('horas_a_2000_palabras_hora')} h de deuda publicada), "
+        f"{censo.get('documentos_sin_tildes')} sin una sola tilde, y la autoprueba en rojo"
+    )
+    if reales:
+        print(
+            f"    nota: {len(reales)} documentos recalculados ahora, "
+            f"{len(nuevos)} nuevos en espanol"
+        )
+    return True
+
+
+COMPROBACIONES_IDIOMA_VOCABULARIO_R178 = (
+    ("regla 178 · el idioma se mide por lo que se escribe", _idioma_por_vocabulario),
+)
+
+
 def _activacion_condicional() -> bool:
     """R175: una celula que no aporta no se dispara, y su no-aporte se mide.
 
@@ -9143,6 +9318,10 @@ def main() -> int:
         "--solo-fuera-del-repo": (
             COMPROBACIONES_FUERA_DEL_REPO_R177,
             "ningun documento de trabajo fuera del repo · ADR 0231 (R177)",
+        ),
+        "--solo-idioma-vocabulario": (
+            COMPROBACIONES_IDIOMA_VOCABULARIO_R178,
+            "el idioma por vocabulario y no por tildes · ADR 0233 (R178)",
         ),
         "--solo-activacion-condicional": (
             COMPROBACIONES_ACTIVACION_CONDICIONAL_R175,

@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 868,
-    "validacion": 95,
+    "train": 869,
+    "validacion": 96,
     "test": 16
   },
   "train": [
@@ -630,7 +630,7 @@
     },
     {
       "ruta": "docs/adr/0141-creativity-bank.md",
-      "sha256": "eb8977ad9c5aa5c3bce1820d71c28a787f3d2c425e223039c1f6ea24498bff2f",
+      "sha256": "f4ead54d6e065a2c48a179a9c75b68719152873d3817ac7480dc2ed6258887d8",
       "cubo": 30
     },
     {
@@ -1024,8 +1024,13 @@
       "cubo": 9
     },
     {
+      "ruta": "docs/adr/0233-the-language-is-what-is-written.md",
+      "sha256": "9dae3a7cf91877e53e6ddf1a0507256c255094b3a09865cf931269a5980bd41d",
+      "cubo": 64
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "b2257738c4e331f1131cdb78df65354919866670f59928e798302329f4c60c77",
+      "sha256": "03cdb86053c93f13ea83e4a58c70aef3416fc0521b439749b89d275b2f631e67",
       "cubo": 0
     },
     {
@@ -4340,7 +4345,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "4f292a8fbd056505757609dfa6593e06c7c1cf073cef7d30fc81a2e0c65b5666",
+      "sha256": "1cca47750e6b29dc8a3f1f46b856b4fe7b55f2412a3d7cce4c6ae23b487f0b22",
       "cubo": 28
     },
     {
@@ -4746,6 +4751,11 @@
       "cubo": 87
     },
     {
+      "ruta": "docs/operations/fase-4-closures-v98.md",
+      "sha256": "8c7a273a7d9d128f19ef7501bc2eb2ad23c6b6b4d6e493cd15666eb981f9b53d",
+      "cubo": 86
+    },
+    {
       "ruta": "docs/operations/fase-9-closures-v92.md",
       "sha256": "e2e2ed02ceafb81e649e68c1ebaea105cdcdf551aaf502e006f9fceca6ea7e2d",
       "cubo": 86
@@ -4822,7 +4832,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "18c1ff3f6f22aea7e898ba04d9555106e65477635d1d7365e3d9feea88153fa8",
+      "sha256": "31e949d3ed5f75d3d31ef8a8141bab92ab2d9974dc3cd509a0113fe03cb55602",
       "cubo": 81
     }
   ],

@@ -24,10 +24,10 @@
 
 ## La puerta, y cómo se paga
 
-**`bash scripts/verify.sh`**, **155 pasos**, local (150 con `SKIP_RUST=1`, 148 con `SKIP_PYTHON=1`,
-143 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es
+**`bash scripts/verify.sh`**, **156 pasos**, local (151 con `SKIP_RUST=1`, 149 con `SKIP_PYTHON=1`,
+144 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es
 una cifra inventada en la salida que lee el operador. **El cuarto se deriva**
-(`155 − 5 − 7 = 143`) y `count-tests.sh` aborta si `STEP_TOTAL` no cuadra con las invocaciones de
+(`156 − 5 − 7 = 144`) y `count-tests.sh` aborta si `STEP_TOTAL` no cuadra con las invocaciones de
 `section`, así que la resta ya no se escribe a mano en ningún sitio que la puerta lea.
 
 Desde la ronda 88 el proceso cambia de **cadencia**, no de contenido (R127,
@@ -81,7 +81,7 @@ se salta es siempre el que hacía falta.
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la cifra canónica, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 155 pasos y qué comprueba cada uno |
+| [`docs/verify.md`](../docs/verify.md) | los 156 pasos y qué comprueba cada uno |
 | [`docs/operations/resolucion-ejes-v88.md`](../docs/operations/resolucion-ejes-v88.md) | **cuánto mueve un paso de cada eje** y por qué Σ = 1,79 < 2,00 |
 | [`docs/benchmarks/manifestacion-v88.md`](../docs/benchmarks/manifestacion-v88.md) | los cuatro ejes con nivel, cuello y resolución |
 
@@ -147,6 +147,16 @@ modelo no son dos células. *Paso 152.*
 R174 · **Una ruta de software se cierra con fecha y criterio**, con sus cuatro campos —`criterio`,
 `fecha`, `que_pasa_si_falla`, `coste`—; si no los cumple se cierra `falsado` con su tabla y la
 siguiente entra en vigor sin aplazarse otra vez. *Paso 150.*
+R175 · **Una célula que no aporta no se dispara**, y su no-aporte se mide: toda agregación publica
+`celulas_disparadas` y `celulas_que_aportaron`, una célula inerte no cuenta como usada, y las dos
+rutas de coste viajan juntas. No es un router: no se elige por historial. *Paso 154.*
+R176 · **Un coste se publica con el alcance de su aplicación**, con numerador y denominador; un
+factor medido en un subconjunto no se extrapola al banco entero sin declararlo. *Paso 153.*
+R177 · **Ningún documento de trabajo vive fuera del repositorio** sin declararse, y el directorio de
+borrado rápido está prohibido: los mensajes de commit van a `%TEMP%`. *Paso 155.*
+R178 · **El idioma se mide por lo que se escribe, no por las tildes**: censo por secuencias de
+palabras función, baseline sellado que no puede crecer, y un documento nuevo por encima del umbral
+es rojo. *Paso 156.*
 
 Cada una tiene su comprobación en `scripts/check-rules.py`, que es el paso 23 de `verify.sh`.
 

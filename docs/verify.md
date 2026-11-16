@@ -56,11 +56,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**155 pasos**, en orden y con aborto al primer fallo:
+**156 pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **155 / 150 / 148 / 143**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **156 / 151 / 149 / 144**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `155 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `156 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -221,6 +221,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 153 | Un **coste se publica con el alcance de su aplicación**, y con su unidad (Regla 176). | `python scripts/check-rules.py --solo-coste-con-alcance` exige las cinco cláusulas: el `alcance_de_la_aplicacion` con numerador y denominador escritos, la `unidad_del_factor` nombrada (palabras o tokens, nunca las dos a la vez), las cinco lecturas del coste con la que **gobierna** y su porqué, el `veredicto` que se sigue del delta y no del deseo, y que ninguna lectura reste palabras a tokens. Publicar `47,797` —que sale de `(5 521,6 − 298 + 1 468) / 140`, restando palabras de tokens— o dejar `gobierna` sin nombrar lo tumban; los siete rojos están en `scripts/rojo-reglas-v98.py`. |
 | 154 | Una **célula que no aporta no se dispara**, y su no-aporte se mide (Regla 175). | `python scripts/check-rules.py --solo-activacion-condicional` exige que cada tarea de `examples/preservacion-v98.json` publique `celulas_disparadas` y `celulas_que_aportaron`, que el recuento de aportantes cuadre con `supervivientes` (dos cifras para un concepto es R123), que una célula `inerte` no cuente como usada (R95), que estén **las dos rutas de coste** con la que gobierna marcada (R176) y que el artefacto **no publique ninguna puntuación previa de célula**: elegir por historial es un router y optimiza el baseline que el eje usa como rival (R7). Quitar los aportantes, contar una inerte como usada o añadir `celulas_usadas` lo tumban; los siete rojos están en `scripts/rojo-reglas-v98.py`. |
 | 155 | Ningún **documento de trabajo vive fuera del repositorio** sin declararse (Regla 177). | `python scripts/check-rules.py --solo-fuera-del-repo` exige que `examples/rutas-fuera-del-repo.json` declare **toda** ruta externa con su `motivo` escrito, que ninguna ruta caiga en el **directorio de borrado rápido** de la raíz (`C:/tmp`, `/c/tmp`) y que toda ruta absoluta de `scripts/` y `tools/` esté declarada o viva dentro del repositorio. Añadir un script que escriba un documento en el directorio de borrado rápido lo tumba: el rojo está demostrado en la ronda 98 inyectando `SALIDA = "C:/tmp/documento-de-trabajo.md"` en un script y viendo la regla caer y el fichero restaurarse byte a byte. |
+| 156 | El **idioma se mide por lo que se escribe**, no por cómo se acentúa (Regla 178). | `python scripts/check-rules.py --solo-idioma-vocabulario` exige que `examples/idioma-v98.json` mida **secuencias de palabras función** del español normalizadas por la longitud del documento, con su umbral y su **resolución declarada**; que la **autoprueba** —un texto en español **sin una sola tilde**— salga **roja**, porque es el caso que R170 deja pasar; que el **baseline** de los documentos que ya estaban en español esté **sellado** y su sello recompute (R72); que el check **recalcule** el censo y ponga rojo todo documento **fuera del baseline** que supere el umbral (R178.4); y que siga declarado lo que **no se traduce** (R170.5). El censo de la ronda 98: **990 documentos**, **953 por encima del umbral 0,0005** (**442,2 h** de deuda publicada), **47 sin una sola tilde**. Siete rojos demostrados en `scripts/rojo-reglas-v98.py`: autoprueba en verde, autoprueba con tildes, baseline sin sello, baseline editado a mano, baseline que puede crecer, documento en español fuera del baseline y el inventario vacío. |
 
 Los pasos **133–137** existen por el defecto más caro de la ronda 92: se publicó un trade —acortar
 la instrucción cuesta 0,0596 de nota y ahorra 67 tokens— medido sobre un brazo que **truncaba** las
@@ -384,8 +385,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **150**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **148**. Con los dos a `1`, quedan **143** (155 − 5 − 7, derivado desde la ronda 90). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **151**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **149**. Con los dos a `1`, quedan **144** (156 − 5 − 7, derivado por `verify.sh`). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

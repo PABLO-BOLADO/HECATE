@@ -1,56 +1,56 @@
-# ADR 0141 · El banco de creatividad tiene 20 tareas componibles
+# ADR 0141 · The creativity bank has 20 composable tasks
 
-- **Estado**: aceptado (el banco); la medición queda como propuesta con ADR
-- **Fecha**: 2026-11-09
-- **Ronda**: 86
-- **Reglas**: R114, R91
+- **Status**: accepted (the bank); the measurement stays as a proposal with an ADR
+- **Date**: 2026-11-09
+- **Round**: 86
+- **Rules**: R114, R91
 
-## Contexto
+## Context
 
-`creatividad` daba **1 de 20** con los seis métodos. No es que el tejido no sepa ser creativo: es que
-las 20 tareas tenían una **referencia de una sola pieza**, y ahí no hay nada que componer. Una tarea
-que una célula resuelve sola no distingue un tejido de una célula.
+`creatividad` gave **1 of 20** with the six methods. It is not that the tissue cannot be creative: it
+is that the 20 tasks had a **single-piece reference**, and there is nothing to compose there. A task
+that one cell solves on its own does not tell a tissue from a cell.
 
-## Opciones consideradas
+## Options considered
 
-| opción | motivo del descarte |
+| option | reason for discarding it |
 | --- | --- |
-| **A** · dejar el banco y declarar `creatividad` bloqueada por banco | correcto pero no avanza: el cuello queda sin plan |
-| **B** · construir las 20 tareas y **medirlas** en esta ronda | exige 120 generaciones nuevas de inferencia; esta ronda no las corre |
-| **C** · construir, sellar y declarar la medición con su ADR | **elegida** |
+| **A** · leave the bank and declare `creatividad` blocked by the bank | correct but it does not advance: the bottleneck is left without a plan |
+| **B** · build the 20 tasks and **measure them** in this round | requires 120 fresh inference generations; this round does not run them |
+| **C** · build, seal and declare the measurement with its ADR | **chosen** |
 
-Publicar un cero sin haber generado las respuestas sería publicar un cero **del banco**, no del
-tejido — exactamente el error que este banco existe para corregir.
+Publishing a zero without having generated the answers would be publishing a zero **of the bank**,
+not of the tissue — exactly the error this bank exists to correct.
 
-## La decisión
+## The decision
 
-20 tareas con tres condiciones comprobables en el artefacto:
+20 tasks with three conditions that can be checked in the artifact:
 
-| condición | criterio |
+| condition | criterion |
 | --- | --- |
-| referencia con varias piezas | ≥3 `keywords` obligatorias |
-| pide más de una perspectiva | `perspectivas: 2` |
-| roles declarados | `requires_roles: [Multipotential, Multipotential]` |
+| reference with several pieces | ≥3 mandatory `keywords` |
+| asks for more than one perspective | `perspectivas: 2` |
+| declared roles | `requires_roles: [Multipotential, Multipotential]` |
 
-La tercera no es decorativa: componer **dos especialistas del mismo nicho** no aporta perspectivas
-distintas. La tarea tiene que pedir dos miradas, no dos copias.
+The third is not decorative: composing **two specialists from the same niche** does not add distinct
+perspectives. The task has to ask for two viewpoints, not two copies.
 
-Sello `sha256` sobre `[[id, enunciado, referencia, sorted(keywords)]]` en orden de `id`, calculado
-**antes** de cualquier medición: `f58016597cbff7ea4887e6b2fdd214abd8126f4ebe977ae6b4bb1e34b980bdc9`.
+`sha256` seal over `[[id, enunciado, referencia, sorted(keywords)]]` in `id` order, computed
+**before** any measurement: `f58016597cbff7ea4887e6b2fdd214abd8126f4ebe977ae6b4bb1e34b980bdc9`.
 
-## La propuesta, con sus cinco campos
+## The proposal, with its five fields
 
-| campo | valor |
+| field | value |
 | --- | --- |
-| **por qué** | medir exige 120 generaciones (20 tareas × 6 células) que la ronda no corre |
-| **solución** | `scripts/measure-banco-creatividad-v86.py` con `--reanudar`, como el arnés de la ronda 79 |
-| **coste** | 3 h de inferencia + 2 h de análisis |
-| **condición** | el script existe y el banco está sellado — las dos cosas ciertas hoy |
-| **ticket siguiente** | ronda 87 · T1 |
+| **why** | measuring requires 120 generations (20 tasks × 6 cells) that the round does not run |
+| **solution** | `scripts/measure-banco-creatividad-v86.py` with `--reanudar`, like the round-79 harness |
+| **cost** | 3 h of inference + 2 h of analysis |
+| **condition** | the script exists and the bank is sealed — both true today |
+| **next ticket** | round 87 · T1 |
 
-## Lo que no se sabe
+## What is not known
 
-- Si el banco es componible **medido**, o sólo por construcción. Las tres condiciones son necesarias;
-  ninguna prueba que dos células juntas superen a la mejor sola.
-- Si `creatividad` es la categoría correcta para el intersticio. Es la hipótesis que el banco existe
-  para probar, no un resultado.
+- Whether the bank is composable **as measured**, or only by construction. The three conditions are
+  necessary; none proves that two cells together beat the best one alone.
+- Whether `creatividad` is the right category for the interstice. It is the hypothesis the bank
+  exists to test, not a result.

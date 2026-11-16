@@ -1,0 +1,60 @@
+{
+  "generado_por": "scripts/traduccion-v98.py",
+  "ronda": 98,
+  "regla": "R170",
+  "tickets": [
+    "T43",
+    "T44",
+    "T45"
+  ],
+  "generaciones": 0,
+  "medido": true,
+  "censo": {
+    "md_versionados": 992,
+    "con_caracteres_espanoles": 944,
+    "palabras": 931857,
+    "comando": "git ls-files '*.md' + regex [áéíóúüñ¿¡] sobre el contenido de cada .md versionado",
+    "horas_a_2000_palabras_por_hora": 465.9,
+    "ronda_97_como_referencia": {
+      "md_versionados": 950,
+      "con_caracteres_espanoles": 911,
+      "palabras": 962167
+    },
+    "que_cambio": "el censo se toma con la definicion de R170 (tildes) y **despues** del ultimo commit de la fase, como pide R178.4; el censo por vocabulario esta en examples/idioma-v98.json"
+  },
+  "lotes": [
+    {
+      "lote": "el ADR mas corto que seguia en espanol",
+      "estado": "cerrado",
+      "traducidos": [
+        "docs/adr/0141-creativity-bank.md"
+      ],
+      "numeros_antes": 41,
+      "numeros_despues": 41,
+      "multiconjunto_identico": true,
+      "como_se_comprobo": "python scripts/cuenta-numeros-v96.py sobre el original de `git show HEAD:` y el traducido: 26 numeros distintos en 41 apariciones, multiconjunto identico",
+      "palabras": 353,
+      "horas_estimadas": 0.2,
+      "por_que_este": "se eligio por el censo: el prompt nombraba 0217, 0218, 0220 y 0221, y los cuatro ya estaban en ingles desde la ronda 97; el censo dice que 0141 seguia en espanol"
+    }
+  ],
+  "lo_que_no_se_traduce": [
+    {
+      "que": "examples/instruccion-sistema.txt",
+      "por_que": "es el contrato de generacion: traducirlo deja de ser el mismo contrato",
+      "sha256": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2"
+    },
+    {
+      "que": "las claves de los JSON de examples/",
+      "por_que": "son el contrato de los artefactos; renombrarlas rompe a quien los lee",
+      "sha256": ""
+    },
+    {
+      "que": "los literales que greppea la puerta en scripts/",
+      "por_que": "traducirlos deja la puerta ciega sin ponerla roja (R170.5)",
+      "sha256": ""
+    }
+  ],
+  "horas_totales_pendientes": 465.9,
+  "nota_del_lote": "un lote por ronda: la deuda de traduccion son cientos de horas y se publica con su precio en examples/idioma-v98.json; lo que esta ronda garantiza es que no entra deuda nueva (R178.4)"
+}
