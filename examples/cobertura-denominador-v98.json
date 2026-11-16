@@ -1,0 +1,172 @@
+{
+  "generado_por": "scripts/cobertura-denominador-v98.py",
+  "ronda": 98,
+  "fase": 5,
+  "tickets": [
+    "T49",
+    "T51",
+    "T52",
+    "T53"
+  ],
+  "reglas": [
+    "R125",
+    "R179",
+    "R123",
+    "R168"
+  ],
+  "generaciones": 0,
+  "medido": true,
+  "por_que_cero_generaciones": "la nota de cada categoria y el techo del instrumento estan en examples/cobertura-v94.json y en examples/hoja-ciega-creatividad-v97.json; este script no llama a ningun modelo",
+  "denominador": {
+    "categorias_totales": 7,
+    "de_donde_sale": "el numero de categorias que el banco declara (`categorias_totales` de examples/cobertura-v94.json), no el de las que sobreviven a una retirada",
+    "no_baja_al_retirar": true
+  },
+  "categorias": [
+    {
+      "categoria": "codigo",
+      "estado": "cubierta",
+      "cuenta_en_el_denominador": true,
+      "ronda_de_la_medicion": 94,
+      "nota": 0.6465,
+      "acierto": 0.4,
+      "correctas": 8,
+      "n": 20,
+      "techo_del_instrumento": 0.8333,
+      "legible": true,
+      "puede_aprobar_ni_con_la_referencia": true,
+      "cobertura": 1.0,
+      "retirada": false
+    },
+    {
+      "categoria": "conocimiento",
+      "estado": "cubierta",
+      "cuenta_en_el_denominador": true,
+      "ronda_de_la_medicion": 94,
+      "nota": 0.4475,
+      "acierto": 0.15,
+      "correctas": 3,
+      "n": 20,
+      "techo_del_instrumento": 0.75,
+      "legible": true,
+      "puede_aprobar_ni_con_la_referencia": true,
+      "cobertura": 1.0,
+      "retirada": false
+    },
+    {
+      "categoria": "creatividad",
+      "estado": "no_cubierta",
+      "cuenta_en_el_denominador": true,
+      "ronda_de_la_medicion": 94,
+      "nota": 0.219,
+      "acierto": 0.0,
+      "correctas": 0,
+      "n": 20,
+      "techo_del_instrumento": 0.6,
+      "legible": false,
+      "puede_aprobar_ni_con_la_referencia": false,
+      "cobertura": 0.0,
+      "retirada": false,
+      "por_que_no_se_retira": "retirarla subiria la cobertura a 1,0000 sin que el sistema sepa nada nuevo: su techo es 0.6 y el umbral 0.7, asi que ninguna respuesta puede aprobar ni la referencia misma; lo que falla es el instrumento, no el denominador"
+    },
+    {
+      "categoria": "depuracion",
+      "estado": "cubierta",
+      "cuenta_en_el_denominador": true,
+      "ronda_de_la_medicion": 94,
+      "nota": 0.6415,
+      "acierto": 0.4,
+      "correctas": 8,
+      "n": 20,
+      "techo_del_instrumento": 0.6,
+      "legible": false,
+      "puede_aprobar_ni_con_la_referencia": false,
+      "cobertura": 1.0,
+      "retirada": false
+    },
+    {
+      "categoria": "matematicas",
+      "estado": "cubierta",
+      "cuenta_en_el_denominador": true,
+      "ronda_de_la_medicion": 94,
+      "nota": 0.7122,
+      "acierto": 0.9,
+      "correctas": 18,
+      "n": 20,
+      "techo_del_instrumento": 0.75,
+      "legible": true,
+      "puede_aprobar_ni_con_la_referencia": true,
+      "cobertura": 1.0,
+      "retirada": false
+    },
+    {
+      "categoria": "razonamiento",
+      "estado": "cubierta",
+      "cuenta_en_el_denominador": true,
+      "ronda_de_la_medicion": 94,
+      "nota": 0.4546,
+      "acierto": 0.3,
+      "correctas": 6,
+      "n": 20,
+      "techo_del_instrumento": 0.75,
+      "legible": true,
+      "puede_aprobar_ni_con_la_referencia": true,
+      "cobertura": 1.0,
+      "retirada": false
+    },
+    {
+      "categoria": "uso_herramientas",
+      "estado": "cubierta",
+      "cuenta_en_el_denominador": true,
+      "ronda_de_la_medicion": 94,
+      "nota": 0.4359,
+      "acierto": 0.3,
+      "correctas": 6,
+      "n": 20,
+      "techo_del_instrumento": 0.75,
+      "legible": true,
+      "puede_aprobar_ni_con_la_referencia": true,
+      "cobertura": 1.0,
+      "retirada": false
+    }
+  ],
+  "cobertura": {
+    "con_el_denominador_del_banco": 0.8571,
+    "cubiertas": 6,
+    "totales": 7,
+    "con_la_categoria_marcada_retirada": 0.8571,
+    "si_se_retirara_la_que_falta": 1.0,
+    "puntos_aparentes_por_retirar": 0.2858,
+    "las_dos_lecturas_legitimas_coinciden": true,
+    "por_que": "una categoria retirada cuenta como no cubierta y sigue en el denominador, asi que retirar no mueve el item; la unica cifra legitima es la primera"
+  },
+  "hoja_ciega": {
+    "artefacto": "examples/hoja-ciega-creatividad-v97.json",
+    "filas": 20,
+    "etiquetadas_por_una_persona": 0,
+    "firmadas": 0,
+    "estado": "emitida y sin firmar",
+    "sello_verificado": true,
+    "rondas_esperando": 4,
+    "que_significa": "R125: la etiqueta la pone una persona y el sistema no puede rellenarla. El hueco sigue declarado, no simulado"
+  },
+  "ingestor": {
+    "script": "scripts/ingiere-hoja-ciega-v95.py",
+    "se_niega_por_sello": true,
+    "se_niega_sin_persona": true,
+    "como_se_demostro": "two negativas sobre copias en %TEMP%: etiquetas inventadas con el sello viejo -> 'el sello no reproduce', y etiquetas validas sin persona -> '20 fila(s) sin persona'; las dos con rc=1"
+  },
+  "decision": {
+    "que_se_decide": "la categoria queda como esta: no se retira",
+    "por_que": "retirar no arregla el instrumento (techo 0,6000 contra umbral 0,7000) y solo cambiaria el denominador, que es exactamente lo que R179 prohibe",
+    "efecto_en_la_cifra": 0.0,
+    "efecto_en_los_tres_casos": {
+      "queda_como_esta": 0.0,
+      "retirada": 0.0,
+      "con_firma_humana": 0.0
+    },
+    "que_deshace_el_cero": "una firma humana sobre las 20 filas: con la etiqueta puesta la categoria podria cubrirse y el item valdria +0,2858 puntos. Sin firma vale 0, y se dice"
+  },
+  "veredicto": "fragil",
+  "veredicto_motivo": "la categoria no esta cubierta y no puede estarlo con este instrumento; el cero es cierto y el camino para deshacerlo esta nombrado (la firma humana, R125)"
+}

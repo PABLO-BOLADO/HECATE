@@ -8485,6 +8485,141 @@ COMPROBACIONES_IDIOMA_VOCABULARIO_R178 = (
 )
 
 
+def _problemas_del_denominador(datos: dict) -> list[str]:
+    """El denominador de la cobertura es el que el banco declara (R179.1, R179.2)."""
+    denominador = datos.get("denominador") or {}
+    cobertura = datos.get("cobertura") or {}
+    totales = float(str(denominador.get("categorias_totales") or 0))
+    if totales <= 0:
+        return ["el artefacto no declara `categorias_totales`: no hay denominador que comprobar"]
+    problemas = []
+    if denominador.get("no_baja_al_retirar") is not True:
+        problemas.append("el denominador no declara que no baja al retirar una categoria (R179.1)")
+    for retirada in datos.get("categorias") or []:
+        if not (retirada.get("retirada") or retirada.get("estado") == "retirada"):
+            continue
+        nombre = str(retirada.get("categoria"))
+        if retirada.get("cuenta_en_el_denominador") is not True:
+            problemas.append(
+                f"`{nombre}` esta retirada y no cuenta en el denominador: retirar no puede bajarlo"
+            )
+        problemas.extend(_problemas_de_una_retirada(nombre, retirada))
+    publicada = float(str(cobertura.get("con_el_denominador_del_banco") or 0))
+    cubiertas = float(str(cobertura.get("cubiertas") or 0))
+    if totales and abs(publicada - round(cubiertas / totales, 4)) > 0.0002:
+        problemas.append(
+            f"la cobertura publicada ({publicada}) no cuadra con cubiertas/totales "
+            f"({cubiertas}/{totales} = {round(cubiertas / totales, 4)}) (R179.1)"
+        )
+    return problemas
+
+
+def _problemas_de_una_retirada(nombre: str, retirada: dict) -> list[str]:
+    """Retirar exige ADR con las tres cifras, y la cobertura no puede moverse (R179.3)."""
+    if not retirada.get("adr"):
+        return [f"`{nombre}` se retira sin ADR (R179.2)"]
+    cifras = retirada.get("las_tres_cifras") or {}
+    problemas = [
+        f"`{nombre}` se retira sin `{campo}` (R179.3)"
+        for campo in (
+            "nota_de_la_categoria",
+            "techo_del_instrumento",
+            "cobertura_antes",
+            "cobertura_despues",
+        )
+        if cifras.get(campo) is None
+    ]
+    antes = cifras.get("cobertura_antes")
+    despues = cifras.get("cobertura_despues")
+    if antes is not None and despues is not None and float(str(antes)) != float(str(despues)):
+        problemas.append(
+            f"`{nombre}` sube la cobertura al retirarse ({antes} -> {despues}): retirar no puede "
+            "subirla (R179.3)"
+        )
+    return problemas
+
+
+def _problemas_de_la_ronda(datos: dict) -> list[str]:
+    """Una categoria no se retira en la misma ronda en que se mide su cobertura (R179.4)."""
+    problemas = []
+    ronda = int(str(datos.get("ronda") or 0))
+    for categoria in datos.get("categorias") or []:
+        if not (categoria.get("retirada") or categoria.get("estado") == "retirada"):
+            continue
+        if int(str(categoria.get("ronda_de_la_medicion") or 0)) == ronda:
+            problemas.append(
+                f"`{categoria.get('categoria')}` se retira en la misma ronda en que se mide su "
+                "cobertura: la decision y la medicion van en rondas distintas (R179.4)"
+            )
+    return problemas
+
+
+def _cobertura_denominador() -> bool:
+    """R179: retirar una categoria no sube la cobertura.
+
+    # El defecto que cierra
+
+    El traspaso de la ronda 97 propone, si no llega la firma humana, **retirar `creatividad`**
+    con su ADR. Con seis categorias cubiertas de seis supervivientes, `cobertura_de_categorias`
+    pasaria de **0,8571 a 1,0000**: **+0,2858 puntos por retirar la categoria que falla.** Eso es
+    elegir el
+    denominador despues de ver el numerador, y es el defecto de la ronda 78 en su forma mas barata.
+
+    # Lo que se comprueba
+
+    1. **El denominador es el que el banco declara**, no el de las supervivientes: una categoria
+       retirada **cuenta como no cubierta** y sigue en el denominador. El item no se mueve.
+    2. **Toda retirada lleva su ADR** y sus **tres cifras**: la nota de la categoria, el techo del
+       instrumento y la cobertura **antes y despues**, que tienen que ser **la misma**.
+    3. **La cobertura publicada cuadra con `cubiertas / totales`**, contando las retiradas como no
+       cubiertas. Dos cifras para un concepto es R123.
+    4. **Nadie retira una categoria en la misma ronda en que mide su cobertura**.
+    5. **La hoja ciega no se rellena sola** (R125): el artefacto publica cuantas filas etiqueto una
+       persona, y si son cero lo dice en vez de omitirlo.
+
+    # Lo que NO comprueba
+
+    Que la categoria se pueda cubrir. Eso depende del instrumento, y el artefacto publica su techo:
+    si el techo esta por debajo del umbral, **ninguna respuesta puede aprobar** y decirlo es el
+    resultado.
+    """
+    ruta = RAIZ / "examples" / "cobertura-denominador-v98.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 179",
+            ["examples/cobertura-denominador-v98.json"],
+            "nadie publica con que denominador se cobra la cobertura de categorias",
+            ".venv/Scripts/python.exe scripts/cobertura-denominador-v98.py",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas = _problemas_del_denominador(datos)
+    problemas.extend(_problemas_de_la_ronda(datos))
+
+    hoja = datos.get("hoja_ciega") or {}
+    if not hoja:
+        problemas.append("el artefacto no publica el estado de la hoja ciega (R125)")
+    elif int(str(hoja.get("firmadas") or 0)) > int(str(hoja.get("filas") or 0)):
+        problemas.append(
+            "la hoja ciega declara mas filas firmadas que filas tiene: se la rellena el sistema "
+            "(R125)"
+        )
+
+    if problemas:
+        return _falla("regla 179", "retirar una categoria sube la cobertura", problemas)
+    cobertura = datos.get("cobertura") or {}
+    print(
+        f"  . regla 179: denominador {datos['denominador']['categorias_totales']} del banco, "
+        f"cobertura {cobertura.get('con_el_denominador_del_banco')} sin cambio al retirar, "
+        f"{cobertura.get('puntos_aparentes_por_retirar')} puntos aparentes que no se cobran"
+    )
+    return True
+
+
+COMPROBACIONES_COBERTURA_DENOMINADOR_R179 = (
+    ("regla 179 · retirar una categoria no sube la cobertura", _cobertura_denominador),
+)
+
+
 def _activacion_condicional() -> bool:
     """R175: una celula que no aporta no se dispara, y su no-aporte se mide.
 
@@ -9322,6 +9457,10 @@ def main() -> int:
         "--solo-idioma-vocabulario": (
             COMPROBACIONES_IDIOMA_VOCABULARIO_R178,
             "el idioma por vocabulario y no por tildes · ADR 0233 (R178)",
+        ),
+        "--solo-cobertura-denominador": (
+            COMPROBACIONES_COBERTURA_DENOMINADOR_R179,
+            "retirar una categoria no sube la cobertura · ADR 0234 (R179)",
         ),
         "--solo-activacion-condicional": (
             COMPROBACIONES_ACTIVACION_CONDICIONAL_R175,

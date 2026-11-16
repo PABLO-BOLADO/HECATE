@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=156
+STEP_TOTAL=157
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -1850,6 +1850,13 @@ if ! regla_con_hueco idioma-vocabulario \
   "el censo se mide con secuencias de palabras funcion, la autoprueba de espanol sin una sola tilde sale roja, el baseline esta sellado y no puede crecer, y ningun documento nuevo supera el umbral" \
   "R178 declarada con su comando: python scripts/check-rules.py --solo-idioma-vocabulario"; then
   die "el check de idioma solo mira tildes, o entra deuda de traduccion nueva sin que la puerta lo diga"
+fi
+
+section "retirar una categoria no sube la cobertura (R179)"
+if ! regla_con_hueco cobertura-denominador \
+  "el denominador es el que el banco declara, una categoria retirada cuenta como no cubierta, toda retirada lleva su ADR con sus tres cifras y nadie retira en la ronda en que mide" \
+  "R179 declarada con su comando: python scripts/check-rules.py --solo-cobertura-denominador"; then
+  die "retirar una categoria sube la cobertura, o una retirada no lleva sus tres cifras"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

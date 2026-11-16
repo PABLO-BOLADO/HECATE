@@ -34,6 +34,7 @@ PY = sys.executable
 COSTE = RAIZ / "examples" / "coste-con-alcance-v98.json"
 PRESERVACION = RAIZ / "examples" / "preservacion-v98.json"
 IDIOMA = RAIZ / "examples" / "idioma-v98.json"
+COBERTURA = RAIZ / "examples" / "cobertura-denominador-v98.json"
 
 
 def corre(bandera: str) -> tuple[int, str]:
@@ -220,6 +221,127 @@ CASOS_R178: list[tuple[str, Callable[[dict], None]]] = [
 ]
 
 
+# --- R179 · retirar una categoria no sube la cobertura ------------------------------------------
+
+
+def _baja_el_denominador(datos: dict) -> None:
+    """El defecto exacto del traspaso 97: retirar baja el denominador y la cobertura sube."""
+    for categoria in datos["categorias"]:
+        if categoria["estado"] == "no_cubierta":
+            categoria["estado"] = "retirada"
+            categoria["retirada"] = True
+            categoria["cuenta_en_el_denominador"] = False
+            categoria["adr"] = "docs/adr/0234-retirar-no-es-arreglar.md"
+            categoria["las_tres_cifras"] = {
+                "nota_de_la_categoria": categoria["nota"],
+                "techo_del_instrumento": categoria["techo_del_instrumento"],
+                "cobertura_antes": 0.8571,
+                "cobertura_despues": 0.8571,
+            }
+    datos["denominador"]["categorias_totales"] = 6
+
+
+def _retirada_sin_adr(datos: dict) -> None:
+    for categoria in datos["categorias"]:
+        if categoria["estado"] == "no_cubierta":
+            categoria["estado"] = "retirada"
+            categoria["retirada"] = True
+            categoria["adr"] = ""
+            categoria["las_tres_cifras"] = {
+                "nota_de_la_categoria": categoria["nota"],
+                "techo_del_instrumento": categoria["techo_del_instrumento"],
+                "cobertura_antes": 0.8571,
+                "cobertura_despues": 0.8571,
+            }
+
+
+def _retirada_sin_las_tres_cifras(datos: dict) -> None:
+    for categoria in datos["categorias"]:
+        if categoria["estado"] == "no_cubierta":
+            categoria["estado"] = "retirada"
+            categoria["retirada"] = True
+            categoria["adr"] = "docs/adr/0234-retirar-no-es-arreglar.md"
+            categoria["las_tres_cifras"] = {"nota_de_la_categoria": categoria["nota"]}
+
+
+def _la_retirada_sube_la_cobertura(datos: dict) -> None:
+    for categoria in datos["categorias"]:
+        if categoria["estado"] == "no_cubierta":
+            categoria["estado"] = "retirada"
+            categoria["retirada"] = True
+            categoria["adr"] = "docs/adr/0234-retirar-no-es-arreglar.md"
+            categoria["las_tres_cifras"] = {
+                "nota_de_la_categoria": categoria["nota"],
+                "techo_del_instrumento": categoria["techo_del_instrumento"],
+                "cobertura_antes": 0.8571,
+                "cobertura_despues": 1.0,
+            }
+
+
+def _retirar_en_la_ronda_de_la_medicion(datos: dict) -> None:
+    for categoria in datos["categorias"]:
+        if categoria["estado"] == "no_cubierta":
+            categoria["estado"] = "retirada"
+            categoria["retirada"] = True
+            categoria["adr"] = "docs/adr/0234-retirar-no-es-arreglar.md"
+            categoria["ronda_de_la_medicion"] = datos["ronda"]
+            categoria["las_tres_cifras"] = {
+                "nota_de_la_categoria": categoria["nota"],
+                "techo_del_instrumento": categoria["techo_del_instrumento"],
+                "cobertura_antes": 0.8571,
+                "cobertura_despues": 0.8571,
+            }
+
+
+def _cobertura_que_no_cuadra(datos: dict) -> None:
+    datos["cobertura"]["con_el_denominador_del_banco"] = 0.9
+
+
+def _hoja_rellenada_por_el_sistema(datos: dict) -> None:
+    datos["hoja_ciega"]["firmadas"] = datos["hoja_ciega"]["filas"] + 1
+
+
+CASOS_R179: list[tuple[str, Callable[[dict], None]]] = [
+    ("bajar el denominador al retirar", _baja_el_denominador),
+    ("retirar sin ADR", _retirada_sin_adr),
+    ("retirar sin las tres cifras", _retirada_sin_las_tres_cifras),
+    ("que la retirada suba la cobertura", _la_retirada_sube_la_cobertura),
+    ("retirar en la ronda de la medicion", _retirar_en_la_ronda_de_la_medicion),
+    ("una cobertura que no cuadra con cubiertas/totales", _cobertura_que_no_cuadra),
+    ("una hoja ciega rellenada por el sistema", _hoja_rellenada_por_el_sistema),
+]
+
+
+def _una_regla(
+    solo: str | None,
+    bandera: str,
+    titulo: str,
+    ruta: pathlib.Path,
+    casos: list[tuple[str, Callable[[dict], None]]],
+) -> tuple[int, list[bool]]:
+    """Demuestra los rojos de **una** bandera y comprueba que tras restaurar vuelve al verde.
+
+    Devuelve cuantos casos se intentaron y los resultados. Se extrajo a una funcion porque cuatro
+    copias del mismo bloque dejaban `main` con catorce ramas y el lint lo tumbaba (PLR0912); una
+    regla nueva no deberia costar una refactorizacion de la funcion que las orquesta.
+    """
+    print(f"\n=== {titulo} ===")
+    resultados: list[bool] = []
+    intentados = 0
+    for etiqueta, mutar in casos:
+        if solo and solo != bandera:
+            continue
+        intentados += 1
+        resultados.append(rojo_de_artefacto(ruta, bandera, etiqueta, mutar))
+
+    if not solo or solo == bandera:
+        codigo, cola = corre(bandera)
+        print(f"\ntras restaurar: rc={codigo}")
+        print(f"  {cola}")
+        resultados.append(codigo == 0)
+    return intentados, resultados
+
+
 def main() -> int:
     # La salida de `check-rules.py` trae acentos y el terminal de Windows usa cp1252: sin esto, el
     # script muere imprimiendo un rojo que **si** se cazo. Un rojo que no se puede imprimir no se
@@ -228,54 +350,42 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     solo = next((a for a in sys.argv[1:] if a.startswith("--solo-")), None)
 
-    print("=== ROJO DE R176 · el coste con su alcance y su unidad ===")
     resultados: list[bool] = []
     intentados = 0
-    for etiqueta, mutar in CASOS_R176:
-        if solo and solo != "--solo-coste-con-alcance":
-            continue
-        intentados += 1
-        resultados.append(rojo_de_artefacto(COSTE, "--solo-coste-con-alcance", etiqueta, mutar))
+    for bandera, titulo, ruta, casos in (
+        (
+            "--solo-coste-con-alcance",
+            "ROJO DE R176 · el coste con su alcance y su unidad",
+            COSTE,
+            CASOS_R176,
+        ),
+        (
+            "--solo-activacion-condicional",
+            "ROJO DE R175 · una celula que no aporta no se dispara",
+            PRESERVACION,
+            CASOS_R175,
+        ),
+        (
+            "--solo-idioma-vocabulario",
+            "ROJO DE R178 · el idioma por vocabulario, no por tildes",
+            IDIOMA,
+            CASOS_R178,
+        ),
+        (
+            "--solo-cobertura-denominador",
+            "ROJO DE R179 · retirar una categoria no sube la cobertura",
+            COBERTURA,
+            CASOS_R179,
+        ),
+    ):
+        cuantos, suyos = _una_regla(solo, bandera, titulo, ruta, casos)
+        intentados += cuantos
+        resultados.extend(suyos)
 
-    if not solo or solo == "--solo-coste-con-alcance":
-        codigo, cola = corre("--solo-coste-con-alcance")
-        print(f"\ntras restaurar: rc={codigo}")
-        print(f"  {cola}")
-        resultados.append(codigo == 0)
-
-    print("\n=== ROJO DE R175 · una celula que no aporta no se dispara ===")
-    for etiqueta, mutar in CASOS_R175:
-        if solo and solo != "--solo-activacion-condicional":
-            continue
-        intentados += 1
-        resultados.append(
-            rojo_de_artefacto(PRESERVACION, "--solo-activacion-condicional", etiqueta, mutar)
-        )
-
-    if not solo or solo == "--solo-activacion-condicional":
-        codigo, cola = corre("--solo-activacion-condicional")
-        print(f"\ntras restaurar: rc={codigo}")
-        print(f"  {cola}")
-        resultados.append(codigo == 0)
-
-    print("\n=== ROJO DE R178 · el idioma por vocabulario, no por tildes ===")
-    for etiqueta, mutar in CASOS_R178:
-        if solo and solo != "--solo-idioma-vocabulario":
-            continue
-        intentados += 1
-        resultados.append(rojo_de_artefacto(IDIOMA, "--solo-idioma-vocabulario", etiqueta, mutar))
-
-    if not solo or solo == "--solo-idioma-vocabulario":
-        codigo, cola = corre("--solo-idioma-vocabulario")
-        print(f"\ntras restaurar: rc={codigo}")
-        print(f"  {cola}")
-        resultados.append(codigo == 0)
-
-    total = intentados
     if all(resultados):
-        print(f"\n{total} rojos demostrados y restaurados; la regla vuelve a estar en verde")
+        print(f"\n{intentados} rojos demostrados y restaurados; la regla vuelve a estar en verde")
         return 0
-    print(f"\n{total} rojos intentados y alguno NO se cazo: la puerta tiene un hueco")
+    print(f"\n{intentados} rojos intentados y alguno NO se cazo: la puerta tiene un hueco")
     return 1
 
 
