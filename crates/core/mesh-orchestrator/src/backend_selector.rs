@@ -23,11 +23,14 @@
 
 use serde::{Deserialize, Serialize};
 
-use mesh_profiler::NodeCapabilityProfile;
+use mesh_profiler::{FieldSource, NodeCapabilityProfile};
 use mesh_worker_net::BackendKind;
 
 /// VRAM a partir de la cual el *batching* continuo de `vLLM` compensa.
 pub const VLLM_VRAM_THRESHOLD_GB: f64 = 12.0;
+
+/// El campo del perfil del que depende la rama `MLC-LLM`, y que R188 vigila.
+pub const NPU_FIELD: &str = "npu_tops";
 
 /// Elección de motor para un nodo, con su justificación.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -41,8 +44,23 @@ pub struct BackendChoice {
 }
 
 /// Elige el motor que corresponde a un perfil.
+///
+/// # R188 · una capacidad declarada no enruta sin confirmar
+///
+/// La rama de `MLC-LLM` es la única que depende de un campo que **solo** puede escribirse por
+/// declaración: no hay detección de NPU en `mesh-profiler`, así que `npu_tops` entra siempre por
+/// [`mesh_profiler::NodeCapabilityProfile::with_declared_npu`] y queda marcado `Declared`.
+///
+/// La regla no prohíbe la rama: prohíbe que **enrute un campo que nadie ha confirmado**. Un
+/// `Declared` que no se ha promovido a `Detected` o `Measured` no elige motor, y el nodo cae a
+/// `llama.cpp`, que es el único que rinde en CPU pura. La razón lo dice con el nombre del campo y
+/// el de su origen, para que el log no obligue a adivinarlo.
+///
+/// La excepción está **nombrada y no implícita**: para que un NPU enrute, alguien tiene que
+/// promoverlo (`set_source(NPU_FIELD, FieldSource::Detected)`), y ese acto es lo que se audita.
 #[must_use]
 pub fn select_backend(profile: &NodeCapabilityProfile) -> BackendChoice {
+    let npu_source = profile.source(NPU_FIELD);
     let (kind, reason) = if profile.gpu_vram_gb >= VLLM_VRAM_THRESHOLD_GB {
         (
             BackendKind::Vllm,
@@ -59,12 +77,23 @@ pub fn select_backend(profile: &NodeCapabilityProfile) -> BackendChoice {
                 profile.gpu_vram_gb
             ),
         )
-    } else if profile.npu_tops > 0.0 {
+    } else if profile.npu_tops > 0.0 && npu_source.is_trustworthy() {
         (
             BackendKind::Mlc,
             format!(
-                "sin VRAM y {:.1} TOPS de NPU: MLC compila para el NPU",
-                profile.npu_tops
+                "sin VRAM y {:.1} TOPS de NPU ({}): MLC compila para el NPU",
+                profile.npu_tops,
+                npu_source.as_str()
+            ),
+        )
+    } else if profile.npu_tops > 0.0 {
+        (
+            BackendKind::LlamaCpp,
+            format!(
+                "sin VRAM y {:.1} TOPS de NPU declarados pero no confirmados ({}): R188 no deja \
+                 enrutar un campo que nadie ha medido",
+                profile.npu_tops,
+                npu_source.as_str()
             ),
         )
     } else {
@@ -115,10 +144,15 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::*;
+    use FieldSource;
     use mesh_profiler::StorageKind;
 
+    /// Un perfil con la NPU **confirmada**: el campo se ha promovido a `Detected`.
+    ///
+    /// R188 exige que la rama de `MLC-LLM` no enrute sobre un `Declared`, así que el ayudante
+    /// que la ejercita tiene que promover el campo igual que lo haría un detector real.
     fn profile(node_id: &str, vram: f64, npu: f64) -> NodeCapabilityProfile {
-        NodeCapabilityProfile {
+        let mut p = NodeCapabilityProfile {
             node_id: node_id.to_owned(),
             cpu_cores: 8,
             cpu_ghz: 3.0,
@@ -132,7 +166,11 @@ mod tests {
             disk_type: StorageKind::Ssd,
             disk_read_mbps: 2000.0,
             ..NodeCapabilityProfile::default()
+        };
+        if npu > 0.0 {
+            p.set_source(NPU_FIELD, FieldSource::Detected);
         }
+        p
     }
 
     #[test]
@@ -148,9 +186,41 @@ mod tests {
     }
 
     #[test]
-    fn a_npu_without_gpu_gets_mlc() {
+    fn a_confirmed_npu_without_gpu_gets_mlc() {
         let choice = select_backend(&profile("t14", 0.0, 8.0));
         assert_eq!(choice.kind, BackendKind::Mlc);
+        assert!(choice.reason.contains("detected"));
+    }
+
+    /// R188 · la prueba de que la regla muerde.
+    ///
+    /// Un `npu_tops` que solo está **declarado** —el único estado en que el árbol sabe ponerlo,
+    /// porque no hay detección de NPU— no elige motor. El nodo cae a `llama.cpp` y la razón
+    /// nombra el campo y su origen, que es lo que separa «no se puede» de «no se ha medido».
+    #[test]
+    fn a_declared_npu_does_not_route() {
+        let mut declarado = profile("t14-declarado", 0.0, 0.0);
+        declarado.npu_tops = 8.0;
+        declarado.set_source(NPU_FIELD, FieldSource::Declared);
+
+        let choice = select_backend(&declarado);
+        assert_eq!(
+            choice.kind,
+            BackendKind::LlamaCpp,
+            "un Declared no puede enrutar a MLC (R188)"
+        );
+        assert!(choice.reason.contains("declarados pero no confirmados"));
+        assert!(choice.reason.contains("declared"));
+    }
+
+    /// La otra mitad de R188: `is_trustworthy()` es la puerta, y `Absent` no pasa.
+    #[test]
+    fn an_absent_npu_source_does_not_route() {
+        let mut ausente = profile("t14-sin-origen", 0.0, 0.0);
+        ausente.npu_tops = 8.0;
+        ausente.set_source(NPU_FIELD, FieldSource::Absent);
+
+        assert_eq!(select_backend(&ausente).kind, BackendKind::LlamaCpp);
     }
 
     #[test]
