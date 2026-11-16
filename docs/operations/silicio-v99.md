@@ -193,3 +193,47 @@ python scripts/check-rules.py --solo-composicion-preserva
 # R188
 cargo test -p mesh_orchestrator backend_selector
 ```
+
+## 9 · The one failure the gate found, and what it taught
+
+The gate ran 165 steps and stopped at **one** red:
+
+```
+FAILED tests/python/test_transformer_objective.py::test_el_entrenador_lee_el_manifiesto_fijo
+E       AssertionError: assert 1005 == 1006
+```
+
+**The sequencing rule of this repository is explicit and this round broke it.** The cascade is run
+**after the last `.md`**, in the exact order `count-tests.sh` → `build-corpus-split.py` →
+`sync_metrics.py` → `check_metrics.py`. This round ran the cascade, and *then* wrote ADR 0242. One
+document more than the split had counted, and the test that compares `train + validacion + test`
+against the tree caught it immediately.
+
+**That is the test doing exactly what it exists for**, and the note in
+`docs/operations/real-progress.md` says why: the NCM split's figures moved three times in prompt 57
+because documentation was being counted live. The split is frozen per path — `int(sha256(ruta)[:8],
+16) % 100` — so a new file cannot move any other file, but the *total* is still checked, and a
+document written after the split is a document outside it.
+
+Re-running the cascade fixed it: **1 006 documents, 892 train / 98 validacion / 16 test**, and the
+test passes.
+
+**A second red was mine and not the tree's**, and it is worth writing down because it will happen to
+the next agent: running `pytest` from PowerShell, two tests in `test_tag_guard.py` fail with an empty
+`stderr` containing *"para instalar"* — the Windows Store WSL stub's message. `bash` on the PowerShell
+`PATH` is the stub, not Git's bash, so the tag guard's own test harness could not run. Putting
+`C:\Program Files\Git\bin` first on `PATH` makes 13 of 13 pass. **`verify.sh` never sees this**,
+because it runs under Git's bash already; it only bites the agent who runs a suite by hand.
+
+The distinction matters and is the round's own lesson applied to itself: a red produced by the
+instrument is not a red in the system, and the way to tell them apart is to run the second instrument.
+
+## 10 · What the round leaves open, named
+
+| open | why | what would close it |
+| --- | --- | --- |
+| **R38 is 0,48 short** | the composition cannot be wired without breaking R172 or changing the contract | a round that adds `confianza: Option<f32>` to `CompletionResponse` (R149) |
+| **P7 is unmeasured** | `host_guard` imposes no OS limit, by its own docstring | a measured budget run, phases 14's remaining tickets |
+| **the NPU's TOPS** | no OpenVINO, no vendor API | installing OpenVINO and a model that runs on the NPU |
+| **the language half of round 99** | phases 2 to 9 are the language round's, untouched | that round's own phases, not this one's |
+| **R188's red demonstration** | T140 is open: the four new rules are green and their gap is declared, but their mutation has not been run | `scripts/rojo-reglas-v99-silicio.py` |
