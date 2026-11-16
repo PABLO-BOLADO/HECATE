@@ -40,6 +40,20 @@ re-retired every round is not a retirement; it is a number being moved from colu
 | 98 | 240 | 0 | 240 | retired |
 | **deuda abierta** | **0** | | | |
 
+## 3 · Pending, in the two columns the checker reads
+
+Pending is not `declared − executed`: a document written before anything runs would report a
+failure of the plan instead of a fact. It is what the round **leaves unresolved**, published as it
+stands at open and as it commits to stand at close.
+
+| | al abrir | al cerrar |
+| --- | ---: | ---: |
+| pendiente | 0 | 0 |
+
+**Both are zero and neither is a promise deferred**: the round owes nothing because it generates
+nothing. What it *spends* — 1 400 completions across the two arms of the A/B — is measurement, and
+it is declared in phase 13's artifact with its own denominator, not here.
+
 ## 3 · What this round would have to declare if it measured with a model it trained
 
 Nothing, because it does not train one. The model it runs is

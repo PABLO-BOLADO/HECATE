@@ -31,7 +31,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+#: The document R124 resolves for this round, in the order the rule tries them.
 DOC = ROOT / "docs" / "operations" / "presupuesto-v99.md"
+
+#: The round has a second budget, and it is a different document on purpose.
+#:
+#: The silicon half declares its own zero rather than editing the language half's, because a
+#: document dated by a round that has not closed is a document being rewritten, and R124 resolves
+#: `presupuesto-v99.md` first. That means **R124 does not govern this file** until the language
+#: document is marked `superado_por`; `--documento` exists so the silicon figure can still be
+#: checked, and the checker says out loud which document it read.
+DOC_SILICIO = ROOT / "docs" / "operations" / "presupuesto-v99-silicio.md"
 
 #: The ceiling R124 enforces on the total row.
 TECHO = 500
@@ -40,11 +51,12 @@ TECHO = 500
 COLUMNAS = ("generaciones", "celulas", "estimado", "real")
 
 
-def _texto() -> str:
+def _texto(documento: Path | None = None) -> str:
     """The document, or a clean failure: a missing budget is not a neutral state."""
-    if not DOC.is_file():
-        raise SystemExit(f"no existe {DOC.relative_to(ROOT)}: el presupuesto no esta declarado")
-    return DOC.read_text(encoding="utf-8")
+    objetivo = documento or DOC
+    if not objetivo.is_file():
+        raise SystemExit(f"no existe {objetivo.relative_to(ROOT)}: el presupuesto no esta declarado")
+    return objetivo.read_text(encoding="utf-8")
 
 
 def _celdas(linea: str) -> list[str]:
@@ -104,10 +116,17 @@ def _deuda(texto: str, total_declarado: int) -> dict[str, int]:
     }
 
 
-def comprueba(cierre: bool = False) -> int:  # noqa: FBT001, FBT002
+def comprueba(cierre: bool = False, documento: Path | None = None) -> int:  # noqa: FBT001, FBT002
     """Run the four checks and report."""
-    texto = _texto()
+    texto = _texto(documento)
     plano = texto.lower()
+
+    if documento is not None:
+        # The check says which document it read. A green line that does not name its source is the
+        # defect D99-10 describes: the round published "verde" for eleven rounds while R124 was
+        # reading a document from round 88.
+        leido = documento.relative_to(ROOT)
+        print(f"  . documento leido: {leido} (no es el que R124 resuelve por defecto)")
 
     faltan = [columna for columna in COLUMNAS if columna not in plano]
     if faltan:
@@ -149,8 +168,21 @@ def main(argv: list[str] | None = None) -> int:
     """Parse the flag and run the check."""
     parser = argparse.ArgumentParser(description="Presupuesto de generacion de la ronda 99 (R124)")
     parser.add_argument("--cierre", action="store_true", help="exige pendiente == 0")
+    parser.add_argument(
+        "--documento",
+        type=Path,
+        default=None,
+        help=(
+            "comprueba otro presupuesto de la misma ronda (por ejemplo el de la mitad del silicio) "
+            "y dice cual leyo. R124 resuelve presupuesto-v99.md primero, asi que este flag no "
+            "cambia lo que la puerta lee"
+        ),
+    )
     args = parser.parse_args(argv)
-    return comprueba(cierre=args.cierre)
+    documento = None
+    if args.documento is not None:
+        documento = args.documento if args.documento.is_absolute() else ROOT / args.documento
+    return comprueba(cierre=args.cierre, documento=documento)
 
 
 if __name__ == "__main__":
