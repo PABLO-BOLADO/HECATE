@@ -975,3 +975,264 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 nvcc --version
 Test-Path 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA'
 ```
+
+---
+
+# Part IV · The silicon round (phases 10-20, T89-T176)
+
+> The fourth reading of prompt 99 in one day. The first three were the engine, the language, and the
+> engine again; **this one is the silicon**: measure what the machine has, choose the engine the
+> machine can actually execute, and keep the machine usable while doing it. Date: **2026-11-16**.
+> Base: `v4.3.16`, `HEAD` = **`35c5fcd`**, clean tree (0 files), capacity **69,27**, `verify_steps`
+> **161**, `docs_count` **1001**, `adr_count` **236**, last rule **R183**.
+
+## 25 · Summary of this part
+
+**This is the first re-issue of prompt 99 that does not collide with the one before it.** §0.5
+declares the continuation explicitly — phases 2 to 12 of the same book, tickets T89 to T176, a **new**
+seal at `examples/predicciones-v99-silicio.json`, the budget in a **new** document, and exactly one
+artifact marked `superado_por`. That last one is `examples/ruta-gpu-v99.json`, and it is the artifact
+Part III closed as `bloqueado`. It stays closed as a measurement and is superseded as a permission.
+
+**Nine disagreements. Four are defects of the tree that the silicon round inherits, and two of them
+ decide how a rule must be written.** The one that matters most is D99-S5: R188, written exactly as
+ the prompt words it, **deletes a backend**. The one that governs the arithmetic is D99-S4:
+ `throughput` and `latencia_p50` are two readings of one measurement, so the round's lever pays
+ **one** item and not two — and the prompt's own promise, 69,27 + 1,1728 + 0,7792 = 71,2220, is right
+ for a reason it does not state.
+
+| # | what | the prompt says | the tree says | class |
+| ---: | --- | --- | --- | --- |
+| **D99-S1** | the number of phases the book has | *"las once fases de este prompt son las fases 2 a 12 del mismo libro"* — i.e. the book has 13 phases and the language round occupied 0 and 1 | the ledger has **10** phases (`0`–`9`) and **88** tickets (`T1`–`T88`). The language round did not occupy two phases, it **created ten**. Phases 2 to 9 are already named, already open, and already carry the seven measured lots: phase 2 is *Lot 1 · the four documents the gate reads*, `T18`–`T26` | **concept (a name already taken)** |
+| **D99-S2** | the tickets | **T89 to T176**, 88 tickets in 11 phases | `T1`–`T88` are taken. `T89`–`T176` is exactly the next free block, **and it is free** | **arithmetic (agrees)** |
+| **D99-S3** | what measured 16,5449 | the round's figure, unqualified | `compute-capacity.py` declares `throughput: Procedencia(ronda_de_medicion=77, instrumento="scripts/measure-api-latency.py (api-latency.json)")`. The value the formula charges comes from **`calidad-banco-v94-analisis.json`**, written by `analiza-banco-v94.py` over the judge bank's **140** samples, in **round 94**. Two artifacts, two rounds, one provenance block naming the wrong one | **defect (provenance, seen from the code)** |
+| **D99-S4** | what the GPU actually pays | *"cerrar `throughput` y la composición por encima de 70,92"* as though they were two levers | `throughput` **is** tokens divided by the latency of the same samples — the artifact says so itself: `_denominador_declarado_antes_de_medir = sum(latencia_ms)/1000 de las mismas muestras`. One speedup therefore moves both, and `latencia_p50` is **already saturated at 1,0000**, so it cannot move further. The whole gain lands on one item of weight 0,02. The sum is right; the count of levers is not | **concept (one measurement, two readings)** |
+| **D99-S5** | **R188, and the backend it would delete** | *"una capacidad `Declared` no enruta: solo `Measured`/`Detected` eligen motor"* | `npu_tops` has **exactly one writer** in the whole tree: `profile.rs:151`, `if let Some(tops) = options.declared_npu_tops`, which calls `with_declared_npu` and marks the field `FieldSource::Declared`. There is **no detection path for the NPU**. And `select_backend` sends `npu_tops > 0,0` to `BackendKind::Mlc`. Written literally, R188 makes the `Mlc` branch **unreachable** and turns `capability.rs:899` red | **defect (a rule that deletes a capability)** |
+| **D99-S6** | the arithmetic of the shortfall | *"0,87 por la base y 0,05 por el coste"*, summing to 0,92 | `70,92 − 70,0492 = **0,8708**`. The two components are measured on **different denominators** — 15 of 22 against 18 of 22 — and are not additive. Publishing the sum would be a number that adds up and does not exist | **arithmetic** |
+| **D99-S7** | the steps the round inherits | **161**, and §4.2 asks for five new rules | **161** ✔, `156` without Rust, `154` without Python, `149` with neither. No `regla 18[4-9]` exists anywhere in the tree; the last is `R183`. The next ADR number is **0242** | **arithmetic (agrees)** |
+| **D99-S8** | the device budget of §5.5 | VRAM reserved ≥ 1 500 MiB of 6 113; RAM ≥ 32 GB of 64; threads ≥ 4 physical; NPU only if measured | VRAM **6 113 MiB** total, **5 876** free → ≤ 4 613 assignable ✔. RAM **63,49 GB** ✔. CPU **16 cores / 16 threads** (Arrow Lake has no SMT, so physical *is* logical) ✔. NPU: **never measured**, per D99-S5. The machine can host the budget — but `host_guard.rs` confesses in its own docstring that it **does not impose OS limits**, so P7 is not something the current code can guarantee | **concept (a budget the code cannot enforce)** |
+| **D99-S9** | the age of the meta | `META_THROUGHPUT_TOKENS_S = 40.0` presented as the target the GPU must reach | the constant is **40,0**, named in R155/ADR 0200, and **nothing in the tree records that it was ever calibrated against this hardware**. It may be reachable — the model is 0,5 B — but "reach 40 tok/s" is a target of unrecorded origin, and the round must say so when it reports the factor 2,4176× | **concept (a target with no calibration behind it)** |
+
+**None of the nine changes what the round is for.** D99-S1 changes the **numbering** of the round and is
+the one that must be settled before the ledger is touched: the silicon phases are **10 to 20**, not 2
+to 12, because 2 to 9 exist. D99-S3 and D99-S4 change **what the round may claim**: the item it moves
+is one, its provenance is round 94's, and its instrument is `analiza-banco-v94.py` and not the latency
+harness the code names. D99-S5 changes **how a rule must be written** — and the round, which is about
+measuring silicon, is the one round that can pay the price of writing it correctly, because the NPU
+detection it needs is the same measurement it is here to make. D99-S6, D99-S2 and D99-S7 are
+arithmetic, and two of the three agree. D99-S8 and D99-S9 are the two things the round must **measure
+rather than assert**: whether the desktop survives, and whether 40 tok/s was ever a real target.
+
+## 26 · D99-S1 · the phases 2 to 9 are already taken, and by the other half of the round
+
+The prompt's §0.5 says, verbatim:
+
+```
+Las once fases de este prompt son las fases 2 a 12 del mismo libro.
+```
+
+Read literally, this asserts that the book has thirteen phases and that the language half occupied
+**two** of them — 0 and 1 — leaving 2 to 12 for silicon. The prompt knows phases 0 and 1 are closed,
+because it says so. What it does not know is how many phases the language half **created**:
+
+```bash
+$ python -c "
+import json
+d=json.load(open('rounds/v99/ledger.json',encoding='utf-8'))
+print(len(d['fases']), 'fases,', len(d['tickets']), 'tickets')
+for f in d['fases']: print(' ', f['id'], f['estado'], f['tickets'][0]+'-'+f['tickets'][-1], f['titulo'][:48])
+"
+10 fases, 88 tickets
+  0 cerrado T1-T8   Phase 0 · Baseline, the two denominators and the sea
+  1 cerrado T9-T17  Phase 1 · That the control sees 1006 and not 2
+  2 abierto T18-T26 Phase 2 · Lot 1 · the four documents the gate reads by template
+  3 abierto T27-T36 Phase 3 · Lot 2 · the ADRs, by families
+  4 abierto T37-T45 Phase 4 · Lot 3 · docs/operations
+  5 abierto T46-T54 Phase 5 · Lot 4 · benchmarks, architecture, performance
+  6 abierto T55-T62 Phase 6 · Lot 5 · docs/*.md and the repository root
+  7 abierto T63-T70 Phase 7 · Lot 6 · Rust and Python comments and docstrings
+  8 abierto T71-T77 Phase 8 · Lot 7 · operator messages and the repository
+  9 abierto T78-T88 Phase 9 · The final census, the debt with its price
+```
+
+Ten phases, and every one of 2 to 9 is **named, open, and already carries a measured lot** — the seven
+lots of `examples/lotes-v99.json`, 1 210 documents and 1,28 M words between them. Renumbering them to
+make room for silicon would break the identity `fase -> artefacto` that `scripts/check-fase.py`
+enforces, and would silently re-point every closed ticket of the language half at a different phase.
+
+**The tree wins.** The silicon round's phases are **10 to 20** — eleven phases, T89 to T176, appended
+after phase 9 and touching nothing of 0 to 9. The prompt's *count* is honoured exactly: eleven phases,
+eighty-eight tickets. Only the *numbers* move, and they move because the book already had ten chapters
+when this prompt arrived.
+
+## 27 · D99-S4 · one measurement read twice, and the round pays one item
+
+The prompt treats `throughput` and the composition as two levers that together cross 70,92. The
+arithmetic works:
+
+```
+69,27 (hoy) + 1,1728 (throughput saturado) + 0,7792 (composicion corroborada+marcador) = 71,2220
+```
+
+What does not work is the count of levers. The throughput artifact declares its own denominator, in its
+own words:
+
+```bash
+$ python -c "
+import json;t=json.load(open('examples/calidad-banco-v94-analisis.json',encoding='utf-8'))['throughput']
+print(t['protocolo']); print(t['_denominador_declarado_antes_de_medir'])
+"
+5 corridas sobre las muestras del brazo, agregado por suma(tokens)/sum(s)
+sum(latencia_ms)/1000 de las mismas muestras
+```
+
+`throughput = tokens / (sum of the latencies of the same samples)`. It is **not an independent
+measurement**: it is `latencia`, divided into a token count. Therefore a speedup raises `throughput`
+**and** lowers `latencia_p50` at the same time — and `latencia_p50` is already at **1,0000** (1 298,1 ms
+against a 1 430,0 ms meta), so it is capped and cannot move. The consequence is exact and worth stating
+because it sets the round's ceiling:
+
+- **the GPU's entire payoff is one item of weight 0,02, worth 1,1728 points**, not two;
+- and it is worth that only if the speedup reaches **40 / 16,5449 = 2,4176×**, because that is the
+  factor that saturates the item.
+
+So the round's own promise — *"cerrar `throughput` y la composición por encima de 70,92"* — is right,
+and it rests on a single number that P1 must produce: **2,4176× on the same 140 tasks**. If the GPU
+delivers it, capacity lands at 71,2220. If it delivers half of it, capacity lands at 70,63 and **R38 is
+not paid**. There is no third lever hidden in the silicon.
+
+## 28 · D99-S5 · R188 deletes a backend unless it is written with its exception
+
+The prompt's §4.2 asks for a rule stating that a `Declared` capability does not route. The tree makes
+that rule impossible as written, and the reason is one line in `profile.rs`:
+
+```rust
+// crates/core/mesh-profiler/src/profile.rs:151-152
+if let Some(tops) = options.declared_npu_tops {
+    profile = profile.with_declared_npu(tops);
+}
+```
+
+That is the **only** writer of `npu_tops` in the entire workspace:
+
+```bash
+$ grep -rn 'npu_tops' --include=*.rs crates/ | grep -v test | grep -v '///'
+crates/core/mesh-profiler/src/capability.rs:260:    pub npu_tops: f64,
+crates/core/mesh-profiler/src/capability.rs:318:    pub fn with_declared_npu(mut self, npu_tops: f64) -> Self {
+crates/core/mesh-profiler/src/capability.rs:319:        self.npu_tops = npu_tops;
+crates/core/mesh-profiler/src/profile.rs:152:        profile = profile.with_declared_npu(tops);
+```
+
+and `with_declared_npu` marks it, by construction:
+
+```rust
+self.sources.insert("npu_tops".to_owned(), FieldSource::Declared);
+```
+
+There is **no** detection path for the NPU — no `sysfs` read, no `dxdiag`, no vendor API. So
+`npu_tops` is *always* `Declared`, and `select_backend` routes on it:
+
+```rust
+} else if profile.npu_tops > 0.0 {
+    (BackendKind::Mlc, format!("sin VRAM y {:.1} TOPS de NPU: MLC compila para el NPU", profile.npu_tops))
+}
+```
+
+**A rule that only lets `Measured` and `Detected` choose the engine makes `BackendKind::Mlc`
+unreachable.** It also turns `capability.rs:899` red — `old_laptop().with_declared_npu(11.0)` expects
+`NPU_CLASS` from `acceleration_ratio()`, and the monotonicity assertion `cpu_class < npu_class` that
+follows it depends on the same field.
+
+The honest reading, and the one the round writes:
+
+> **R188** — a `Declared` capability does not choose the engine **unconfirmed**. It must be promoted to
+> `Detected` or `Measured` before it routes; an item that cannot be promoted declares its exception and
+> its reason, and the exception is named in the rule rather than implied by the code.
+
+And the round is the only round that can pay for it, because **the NPU detection R188 needs is the
+silicon measurement this round exists to make**. If the NPU cannot be measured — which is the current
+state — the `Mlc` branch keeps its route and the artifact records `confirmado: false`, which is a
+legal state (R10): declared, not simulated.
+
+## 29 · D99-S8 · a budget the code cannot enforce
+
+§5.5 sets a device budget: reserve at least 1 500 MiB of VRAM, 32 GB of RAM and 4 physical threads, so
+the machine stays usable. The machine can host it — measured, not assumed:
+
+```bash
+$ nvidia-smi --query-gpu=memory.total,memory.free --format=csv,noheader
+6113 MiB, 5876 MiB
+$ powershell -c "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB"
+63.49
+$ powershell -c "$c=Get-CimInstance Win32_Processor; $c.NumberOfCores; $c.NumberOfLogicalProcessors"
+16
+16
+```
+
+6 113 − 1 500 = **4 613 MiB assignable**; 63,49 − 32 = **31,49 GB assignable**; 16 − 4 = **12 threads
+assignable**. The budget fits with room to spare, and the model this round measures is 468,6 MB, so
+VRAM is not the binding constraint — threads and RAM are not either.
+
+What the tree does **not** have is a mechanism that enforces it. `host_guard.rs` says so itself:
+
+```rust
+//! `Continue` y `Downgrade` en cada muestra, y el nodo pasaria el dia cargando y descargando
+```
+
+and its three thresholds — `DEFAULT_CPU_THRESHOLD = 0.70`, `DEFAULT_MEMORY_THRESHOLD = 0.80`,
+`DEFAULT_PAUSE_THRESHOLD = 0.85` — are decided from a sampled `current_load` that the **caller** has to
+supply. The guard does not sample, does not set priority, does not cap `n_threads`. So P7 (*"el
+escritorio sigue vivo"*) is not a property the code has today; it is a property the round must
+**measure**, and the honest form of the measurement is: state the budget, run under it, and report the
+machine's own figures before, during and after.
+
+## 30 · What this part does not change
+
+- **Nothing of phases 0 to 9 moves.** Their tickets, their lots, their measured words and their two
+  closed phases stay exactly as the language half left them.
+- **`examples/ruta-gpu-v99.json` keeps its `bloqueado`.** It records a measurement that was true when
+  it was taken. What changes is the **permission**, and that is recorded as `superado_por` with the
+  section that grants it (R123).
+- **Capacity stays 69,27** and R38 stays 70,92. This part moves no figure.
+- **The 520 retired generations stay retired.** The silicon round generates **zero** — it probes
+  hardware and compiles; it does not produce a single token.
+- **Nothing is installed before the disagreement is written.** §0.4 authorises the install; it does
+  not authorise installing before the reading is on disk.
+
+## 31 · The commands of this part
+
+```bash
+# D99-S1: the ten phases the book already has
+python -c "
+import json
+d=json.load(open('rounds/v99/ledger.json',encoding='utf-8'))
+print(len(d['fases']),'fases',len(d['tickets']),'tickets','siguiente:',d['siguiente_fase'])
+"
+
+# D99-S2, D99-S7: the free blocks
+grep -c 'regla 18[4-9] ·' scripts/check-rules.py || echo "0: R184-R188 libres"
+ls docs/adr/ | grep -E '^024' | tail -1
+
+# D99-S3: who the code says measured the throughput, and who did
+grep -n -A3 '"throughput": Procedencia(' scripts/compute-capacity.py
+python -c "
+import json;t=json.load(open('examples/calidad-banco-v94-analisis.json',encoding='utf-8'))['throughput']
+print(t['agregado_tokens_por_s'], t['estado_contra_la_meta'], t['n_muestras'])
+"
+
+# D99-S4: one measurement read twice
+python -c "
+import json;t=json.load(open('examples/calidad-banco-v94-analisis.json',encoding='utf-8'))['throughput']
+print(t['_denominador_declarado_antes_de_medir'])
+print('factor para saturar:', round(40.0/t['agregado_tokens_por_s'],4))
+"
+
+# D99-S5: the only writer of npu_tops, and the route that depends on it
+grep -rn 'with_declared_npu' --include=*.rs crates/ | grep -v test
+grep -n -A3 'npu_tops > 0.0' crates/core/mesh-orchestrator/src/backend_selector.rs
+
+# D99-S8: the device budget, measured
+nvidia-smi --query-gpu=memory.total,memory.free --format=csv,noheader
+powershell -c "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB"
+powershell -c "$c=Get-CimInstance Win32_Processor; $c.NumberOfCores; $c.NumberOfLogicalProcessors"
+grep -n 'THRESHOLD' crates/core/mesh-orchestrator/src/host_guard.rs

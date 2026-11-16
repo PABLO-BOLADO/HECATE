@@ -1,0 +1,94 @@
+{
+    "_about": "The silicon round of round 99, phases 2-12 (T89-T176). Probe by probe, with its literal output: what the machine has before and after the toolkit install the titular authorised in section 0.4.",
+    "_generated_by": "scripts/silicio-v99.py, from the probes it runs",
+    "ronda": 99,
+    "mitad": "silicio",
+    "fases": [
+        2,
+        12
+    ],
+    "tickets": [
+        "T89",
+        "T176"
+    ],
+    "generaciones": 0,
+    "por_que_cero_generaciones": "sondea hardware y compila; no genera ni un token",
+    "medido": true,
+    "antes_del_toolkit": {
+        "fecha": "2026-11-16",
+        "nvidia_smi_cabecera": "NVIDIA-SMI 621.14   KMD Version: 621.14   CUDA UMD Version: 13.5",
+        "gpu": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+        "vram_total_mib": 6113,
+        "driver": "621.14",
+        "cuda_umd_del_driver": "13.5",
+        "list_devices": "Available devices:\n  (none)",
+        "binario": {
+            "ruta": "C:/hecate-engines/llama.cpp/build/bin/llama-server.exe",
+            "mb": 18.5,
+            "version": "0.7.0-dev (build 1, commit 19cce69)",
+            "compilado_con": "GNU 16.2.0 for Windows AMD64",
+            "backend": "cpu",
+            "n_gpu_layers": 0
+        },
+        "nvcc_en_el_path": false,
+        "directorio_del_toolkit_existe": false,
+        "winget": {
+            "disponible": true,
+            "ruta": "C:\\Users\\josep\\AppData\\Local\\Microsoft\\WindowsApps\\winget.exe",
+            "paquete": "Nvidia.CUDA",
+            "version_ofrecida": "13.5",
+            "por_que_esa_version": "el driver publica CUDA UMD 13.5; instalar un toolkit mas nuevo compila pero no ejecuta"
+        },
+        "fuente_de_llama_cpp": "C:/hecate-engines/llama.cpp",
+        "fuente_existe": true
+    },
+    "despues_del_toolkit": null,
+    "declaracion_r184": {
+        "backend": "cpu",
+        "n_gpu_layers": 0,
+        "vram_disponible_mib": 6113,
+        "nota": "toda cifra de velocidad de esta ronda viaja con estos tres campos; hoy el backend es CPU porque el binario no enumera ningun dispositivo"
+    },
+    "el_cuello": {
+        "cual": "el backend del motor y la credibilidad del perfil",
+        "no_es": "el algoritmo",
+        "por_que": "doce rondas moviendo instrumento no podian mover lo que el instrumento mide en una maquina cuyo perfil dice `acelerado` y cuyo binario dice `CPU`",
+        "tabla": [
+            {
+                "componente": "backend del motor",
+                "cifra": "CPU, --list-devices (none), toolkit ausente",
+                "es_el_cuello": "si, y el unico que se arregla en horas"
+            },
+            {
+                "componente": "la NPU, invisible",
+                "cifra": "npu_tops solo por with_declared_npu()",
+                "es_el_cuello": "si, y es habilidad dormida"
+            },
+            {
+                "componente": "throughput",
+                "cifra": "estado 0,4136, margen 1,1728",
+                "es_el_cuello": "si, y es el unico item de velocidad que la GPU paga"
+            },
+            {
+                "componente": "latencia_p50",
+                "cifra": "1,0000 saturado (1298,1 ms vs 1430,0)",
+                "es_el_cuello": "no: no hay nada que ganar"
+            },
+            {
+                "componente": "base de la composicion",
+                "cifra": "15 de 22",
+                "es_el_cuello": "si, y 0,8708 puntos de la carencia"
+            },
+            {
+                "componente": "comunicacion entre nodos",
+                "cifra": "pipeline p50 0,39 / 0,89 / 2,68 ms",
+                "es_el_cuello": "no: el cable es ~1 % de la latencia"
+            },
+            {
+                "componente": "puerta",
+                "cifra": "dos corridas por push, 2 x 27-45 min",
+                "es_el_cuello": "si, y no es de la formula"
+            }
+        ]
+    }
+}
