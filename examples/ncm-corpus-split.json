@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 889,
-    "validacion": 97,
+    "train": 891,
+    "validacion": 98,
     "test": 16
   },
   "train": [
@@ -2665,7 +2665,7 @@
     },
     {
       "ruta": "docs/operations/desacuerdo-p99.md",
-      "sha256": "0353daa2acd0a8be4d345a4ba34fd9b639ad5b5edddc18747c5965d9afec470b",
+      "sha256": "ab816ec03c13bb05e37548502f98455c7651002c1f15908de26fee0409b3d791",
       "cubo": 34
     },
     {
@@ -3619,6 +3619,11 @@
       "cubo": 22
     },
     {
+      "ruta": "docs/operations/presupuesto-v99-silicio.md",
+      "sha256": "5a4ffe845ffc693da6ea82c2b161a600f598e0985d4a60e193e51c3b4d4fd277",
+      "cubo": 10
+    },
+    {
       "ruta": "docs/operations/presupuesto-v99.md",
       "sha256": "9595f98fbcdd6283bc37a6bfb9f9b9215583efbd0915ce9483a66dcce243220b",
       "cubo": 56
@@ -3889,6 +3894,11 @@
       "cubo": 53
     },
     {
+      "ruta": "docs/operations/prompt99-silicio-baseline.md",
+      "sha256": "7a11ba94aca1b479b9edc29a93c82eae9aeca16ced34cc6f3a6a4c91127191c2",
+      "cubo": 2
+    },
+    {
       "ruta": "docs/operations/protocolo-latencia-v92.md",
       "sha256": "8e74e5e385c2bd8eac87a2542e484f81f4e27ca80563334250018ea47c1196f4",
       "cubo": 12
@@ -3905,7 +3915,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "c9d2d2e35565aa139e245a267ed87cbb519aabf9695cd4c42e5e8d5cecd508a8",
+      "sha256": "4ad43fa7a9be8118923a747c5d2d52524580cdb6af24a6882fdcbd50adf24d3e",
       "cubo": 65
     },
     {
@@ -4896,6 +4906,11 @@
       "cubo": 83
     },
     {
+      "ruta": "docs/operations/silicio-v99.md",
+      "sha256": "57ce24f5b2358b0780e52f5f2e57bdd78e67ec969a7dde262543152bfc557a34",
+      "cubo": 88
+    },
+    {
       "ruta": "docs/operations/tabla-k-v90.md",
       "sha256": "0d63ea19ee20e158b7b20ec9c6785d2537209ac5fdbb8395d97318f4f9c58941",
       "cubo": 81
@@ -4937,7 +4952,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "04840246ef1c1bf7cf6eefeaddb788345b2d52c6c68d336010a50af59c1ae29c",
+      "sha256": "b81bd0b067ce77b4609c0c6a05dbf558a96ebc5a7af92ea8deb239962254f5ca",
       "cubo": 81
     }
   ],
